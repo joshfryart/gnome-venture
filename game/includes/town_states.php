@@ -203,8 +203,14 @@ function town_state_banner_html(array $state, string $placeName): string
             . ($mark === 'done' ? '✓' : ($now ? e((string)$si) : '')) . '</span><span class="stb-lab">' . e((string)$sl) . ($mark === 'done' ? '<span class="visually-hidden"> (done)</span>' : '') . '</span></li>';
     }
     $h .= '</ol>';
-    if (($m = (string)($state['means'] ?? '')) !== '') $h .= '<p class="stb-means">' . e($m) . '</p>';
-    if (($n = (string)($state['next'] ?? '')) !== '') $h .= '<p class="stb-next"><b>Next:</b> ' . e($n) . '</p>';
+    // 2.9.0: a slim strip; what it means and the next step open with a tap (details), so the picture and the page stay the main thing
+    $m = (string)($state['means'] ?? ''); $n = (string)($state['next'] ?? '');
+    if ($m !== '' || $n !== '') {
+        $h .= '<details class="stb-more"><summary>What this means</summary>';
+        if ($m !== '') $h .= '<p class="stb-means">' . e($m) . '</p>';
+        if ($n !== '') $h .= '<p class="stb-next"><b>Next:</b> ' . e($n) . '</p>';
+        $h .= '</details>';
+    }
     return $h . '</section>';
 }
 

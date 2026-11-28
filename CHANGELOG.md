@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.9.1
+- **The town / stop state banner is now one slim strip** (icon, name, three ladder dots, the state word on the far right). A tap on "What this means" opens the shop line and the Next step. Same on town, Here and shop pages.
+
 ## 2.9.0
 - **Landscape phone: the Trail menu in the dock now has "Way on"** (Walk to the way on), which was missing when the Trail buttons fold into the dock.
 
