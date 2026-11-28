@@ -231,8 +231,7 @@
   }
   function shortLand(vw, vh) {
     if (!(vw > 600 && vh < 460 && vw > vh)) return 0;
-    var q = /[?&]dk=(\d+)/.exec(location.search), v = q ? parseInt(q[1], 10) : 75;
-    return v === 65 ? 0.65 : 0.75;
+    return 0.75;
   }
   function geom(W) {
     var A = AMP, pw = K < 1 ? 330 : W < 720 ? 170 : W < 900 ? 244 : 300, cw = pw + 136, half = (W - cw) / 2;
@@ -515,23 +514,12 @@
     base.after = '<span class="pip" aria-hidden="true">▴</span>';
     var ep = p.energy[1] ? Math.round(100 * p.energy[0] / p.energy[1]) : 0, hp = p.hp, hpp = hp && hp[1] ? Math.round(100 * hp[0] / hp[1]) : 0;
     if (K < 1) {   // 2.9.3: the wide plate: energy over health, level over the clock, the petals big on the right
-      var pl = (/[?&]pl=(\d)/.exec(location.search) || [0, '1'])[1];   // 2.9.3 draft: which wide-plate layout (1-5)
-      base.cls += ' wide pl' + pl;
-      var tm = p.time ? dialSVG() + '<span class="dk-tm">' + esc(p.time) + '</span> <span class="tag">d' + ((+p.day || 0) + 1) + '</span>' : '';
+      base.cls += ' wide';
+      var tm = p.time ? dialSVG() + '<span class="dk-tm">' + esc(p.time) + '</span>' : '', dy = '<span class="dayp">Day ' + ((+p.day || 0) + 1) + '</span>';
       var bE = '<progress max="100" value="' + ep + '"></progress>', bH = hp ? '<progress class="hp" max="100" value="' + hpp + '"></progress>' : '', bX = '<progress class="xp" max="100" value="' + p.xp + '"></progress>';
-      var nE = p.energy[0] + '/' + p.energy[1], nH = hp ? hp[0] + '/' + hp[1] : '';
-      if (pl === '2') {   // one row of five gauges: icon and number over a thin bar
-        base.inner = '<span class="g"><b>\u26a1 ' + nE + '</b>' + bE + '</span><span class="g"><b>\u2764\ufe0f ' + nH + '</b>' + bH + '</span><span class="g"><b>\ud83c\udf31 ' + p.level + '</b>' + bX + '</span><span class="g t"><b>' + tm + '</b></span><span class="g t"><b>' + petal() + ' ' + p.coins + '</b></span>';
-      } else if (pl === '3') {   // two wide bars on top, the rest as a line of chips under them
-        base.inner = '<span class="b1">\u26a1' + bE + '<b class="bn">' + nE + '</b></span><span class="b2">\u2764\ufe0f' + bH + '<b class="bn">' + nH + '</b></span><span class="c1">\ud83c\udf31 Lv ' + p.level + '</span><span class="c2">' + tm + '</span><span class="c3">' + petal() + ' ' + p.coins + '</span>';
-      } else if (pl === '4') {   // a big clock on the left, three thin bars stacked, petals on the right
-        base.inner = '<span class="k">' + tm.replace('dk-tm', 'dk-tm big') + '</span><span class="s1">\u26a1' + bE + '<b class="bn">' + nE + '</b></span><span class="s2">\u2764\ufe0f' + bH + '<b class="bn">' + nH + '</b></span><span class="s3">\ud83c\udf31 <b>' + p.level + '</b>' + bX + '</span><span class="pz">' + petal() + '<span class="tag">' + p.coins + '</span></span>';
-      } else if (pl === '5') {   // numbers only, no bars: big and easy to read; the bars show in the full status panel
-        base.inner = '<span class="n">\u26a1 <b>' + nE + '</b></span><span class="n">\u2764\ufe0f <b>' + nH + '</b></span><span class="n">\ud83c\udf31 <b>' + p.level + '</b></span><span class="n">' + tm + '</span><span class="n">' + petal() + ' <b>' + p.coins + '</b></span>';
-      } else {   // 1: energy over health, level over the clock, petals big on the right
-        base.inner = '<span class="a1">\u26a1' + bE + '<b class="bn">' + nE + '</b></span>' + (hp ? '<span class="a2">\u2764\ufe0f' + bH + '<b class="bn">' + nH + '</b></span>' : '<span class="a2"></span>')
-          + '<span class="a3">\ud83c\udf31 <b>' + p.level + '</b>' + bX + '</span><span class="a4">' + tm + '</span><span class="a5">' + petal() + '<span class="tag">' + p.coins + '</span></span>';
-      }
+      // one row of three gauges (a number over a thin bar), then the clock, the day and the petals centred under them
+      base.inner = '<span class="g"><b>\u26a1 ' + p.energy[0] + '/' + p.energy[1] + '</b>' + bE + '</span>' + (hp ? '<span class="g"><b>\u2764\ufe0f ' + hp[0] + '/' + hp[1] + '</b>' + bH + '</span>' : '<span class="g"></span>')
+        + '<span class="g"><b>\ud83c\udf31 Lv ' + p.level + '</b>' + bX + '</span><span class="r2">' + tm + dy + petal() + '<span class="tag">' + p.coins + '</span></span>';
       return pc(base);
     }
     base.inner = '<span>\u26a1<progress max="100" value="' + ep + '"></progress><b class="bn">' + p.energy[0] + '/' + p.energy[1] + '</b></span>'
