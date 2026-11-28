@@ -1,0 +1,163 @@
+# Village errands of Wren's Journey v2: one in-depth side quest for each of the 17 off-road villages on the Maplewold's map that are not on
+# the main line (2026-11-28; claude/PROPOSAL-HOLLOW-MASTER.md 17, claude/proposal-stop-states.md 3.1; notes: claude/maplewold-side-quests-notes.md).
+# TEXT ONLY: nothing reads this file yet. The same rows and grammar as journey_errands.txt (Q and S rows, see its header), kept in a file of its
+# own so the counts of journey_errands.txt (63 errands) stay as the lint and tests/quest_data.php want them until the errands engine takes these in.
+# The pages and carried things named here are in journey_extras_villages.txt.
+#
+# Q | id | area code | zone # | kind | giver | trigger | repeat | level | reward | extra (first time only) | title | intro | outro
+# S | errand id | kind | spec | qty | alt (kind:spec:qty, a second, peaceful way; - = none) | label
+#
+# id:      area code, "v", the village's zone and number (its location slug: v-na-2-1 = na-v21), its name.
+# area:    the area that owns the village in the data. 7 are the Maplewold's (NA). 10 are border villages drawn on the Maplewold's map that
+#          belong to Maizehollow (CA, 4), Mistmoor (NWE, 4) and Blossomreach (EA, 2): their rows carry their own area, band level and band pay.
+# giver:   the village's stop type (its keeper). Each (area, zone, type) here names one village only. The villagers named in the text are the
+#          stop's own folk (stop_folk_ensure(), made from the village's slug, the same on every world).
+# trigger: regular@zone:Z (a Regular at a village of that zone: three things done there). No tier trigger, so an errand is on offer while
+#          its village is still a ruin. Nothing here is on the main line, and no chapter step names one of these ids.
+# Step kinds used (all of journey_errands.txt's): talk, find, escort, deliver, plant, defeat (always with a peaceful alt), act, visit.
+# Acts are real stop acts of that stop type (stop_acts.txt), so each one also feeds one of the village's three bars. One act is in words
+# until it exists (nwe-v23-hazelmere: "judge the conker final").
+# Seeds: every crop or flower a step asks for is in Twigg's start 14 or in the area's own start five (seed_ladder.txt, gate ''), and most
+# steps take either of two. Treasure seeds are given, never asked for.
+# Pay: band 1 c=110-130, xp=90-110 (a long errand: more than the 50-90 of the short ones); band 2 c=200-220, xp=280-300; band 5 c=900, xp=2,000.
+# Each counts as one errand for the Standing row "Folk: errands" (cap 2 of 5: master doc 17.3), so no Seal depends on them.
+
+# ================================================================ The Maplewold's own (NA, band 1): 7
+# Acornby (v-na-2-1, camp, Old Maplewood). Broken in the picture: the fire ring and the log seats.
+Q|na-v21-acornby|NA|2|deliver|camp|regular@zone:2|once|5|c=110,xp=90,fp=2|page=acornby-seventh-seat,item=oak-log:2|The Seventh Seat|Rue Wickerby has relaid the fire ring at Acornby and rolled the log seats back round it. There are six. There were seven, Rue says, and the seventh went off down the hill by itself the year the fire went out. Sorrel Rushworth has offered to build a new one. The Beaver Foreman has offered to gnaw one. Neither offer has been taken up, because they are not speaking.|The old seat goes back in its gap, a bit mossy, and fits. Sorrel Rushworth says the joinery is poor. The Beaver Foreman says it is a log. Both sit on it to prove the point, and Rue hands round the supper before either can get up.
+S|na-v21-acornby|find|the seventh seat|1|-|Find the seventh log seat. It rolled down the Acornby path and stopped against the hollow trunk. A squirrel is using it as a table.
+S|na-v21-acornby|escort|who:the seventh seat,from:off,to:giver|1|-|Roll it home to the camp. It only wants to go downhill. Go slowly and reason with it.
+S|na-v21-acornby|deliver|item:oak-log/birch-log/pine-log:2,to:giver|1|-|Bring 2 logs for the woodpile: oak, birch or pine. The squirrel will count them.
+S|na-v21-acornby|act|firewood|1|-|Collect firewood at the camp. Stack it under cover. Rue likes it dry.
+S|na-v21-acornby|deliver|meal:1,to:giver|1|-|Bring 1 home-cooked meal for the first full ring. Seven seats, seven spoons.
+
+# Birchhollow (v-na-2-2, workshop, Old Maplewood). Broken in the picture: the barn doors are off.
+Q|na-v22-birchhollow|NA|2|deliver|workshop|regular@zone:2|once|6|c=120,xp=100,fp=2|page=birchhollow-loan-book,item=timber-plank:2|The Door That Was Lent|The workshop at Birchhollow has one barn door hung and a gap where the other goes. Elm Crumblewick says it was not lost. It was lent, and he has it in the book: "one door, to be returned". Hazel Nettlebed has read the book. It does not say to whom.|The door goes up on new hinges and shuts with a sound like a full stop. Elm Crumblewick writes "returned" in the book, and the date, and "in fair condition, some boots". Hazel Nettlebed measures the new footbridge and writes that down too.
+S|na-v22-birchhollow|talk|Hazel Nettlebed|1|-|Ask Hazel Nettlebed. She has written down everything a door could be used for. The list is long. Number nine is "bridge".
+S|na-v22-birchhollow|find|the lent door|1|-|Find the door. It is lying across the brook on the birch path, with boot prints on it. It has been a good bridge.
+S|na-v22-birchhollow|deliver|item:timber-plank:3,to:off|1|-|Bring 3 Timber Planks to the brook. A brook that has had a bridge will want one.
+S|na-v22-birchhollow|escort|who:the barn door,from:off,to:giver|1|-|Carry the door home to the workshop. It is wider than you are. Mind the birches.
+S|na-v22-birchhollow|act|tinker|1|-|Mend something at the workshop: the hinges. Elm will hold the door and give advice.
+
+# Mossgate (v-na-2-3, shrine, Old Maplewood). Broken in the picture: the bell is on the ground, moss over the gate.
+Q|na-v23-mossgate|NA|2|deliver|shrine|regular@zone:2|once|7|c=120,xp=100,fp=2|page=mossgate-bell-note,seed=pecan:1|The Bell in the Moss|The dawn bell of Mossgate is on the ground by the gate, mouth up, full of moss. Nettle Cobblefield has a tripod and a hoist ready and has not used them. Posy Mossgrove, a snail and a pilgrim, went to sleep in the bell some weeks ago. It would be rude to tip her out, the keeper says. One asks.|The bell goes up at first light and rings once, a low green note, and bits of moss come down like slow rain. Posy Mossgrove puts her head out of her new bed, says "noted", and goes back in. In the bowl by the gate, where your offering was, there is one pecan. Nobody saw who left it.
+S|na-v23-mossgate|talk|Posy Mossgrove|1|-|Ask Posy Mossgrove about the bell. Speak up. She answers one thing a day and she is still on yesterday's.
+S|na-v23-mossgate|deliver|item:mint/lettuce/strawberry:3,to:giver|1|-|She will move for a damp bed with a bowl left beside it. Bring 3 mint, lettuce or strawberries for the bowl.
+S|na-v23-mossgate|act|moss_tend|1|-|Tend the moss. Lift it out of the bell in one piece and lay it by the gatepost. It glows a little when moved.
+S|na-v23-mossgate|deliver|item:rope:2,to:giver|1|-|Bring 2 Rope for the hoist. Nettle has the knots ready.
+S|na-v23-mossgate|act|dawn_bell|1|-|Ring the dawn bell. Once is plenty. It has had a long time to think of it.
+
+# Shellhollow (v-na-3-1, jetty, Foghorn Shallows). Broken in the picture: planks missing over the water, the lanterns out.
+Q|na-v31-shellhollow|NA|3|deliver|jetty|regular@zone:3|once|8|c=120,xp=100,fp=2|page=shellhollow-plank-tally,item=rope:2|Three Planks Short|The jetty at Shellhollow goes out, stops for the width of three planks, and goes on. Yarrow Mossgrove has hung a net over the gap and calls it a bridge. Nobody else does. Down on the sand Willa Gillyflower is building a boat, and three of its planks are greyer than the rest, with nail holes in a row.|Three grey planks go back where the nail holes say. Bunty Brambleby walks out to the pier end for the first time since the gap, lights the far lantern and gives her opinion of tomorrow's weather, which is rain. Willa's boat is launched the same evening on new wood. It floats. She had not been sure.
+S|na-v31-shellhollow|talk|Willa Gillyflower|1|-|Ask Willa Gillyflower about her boat. She will tell you the whole of it. The planks come up near the end.
+S|na-v31-shellhollow|deliver|item:driftwood/timber-plank:3,to:giver|1|-|Bring 3 Driftwood or Timber Planks for the boat. Then the jetty can have its own back.
+S|na-v31-shellhollow|act|twist_rope|1|-|Twist rope at the jetty, for the lashings. Yarrow would like the net back.
+S|na-v31-shellhollow|deliver|item:beeswax:1,to:giver|1|-|Bring 1 Beeswax for the far lantern. Nobody has been able to reach it to trim it.
+S|na-v31-shellhollow|visit|giver|1|-|Walk to the pier end and back. Dry.
+
+# Pebblestead (v-na-3-2, ferry, Foghorn Shallows). Broken in the picture: the flat boat half sunk, the bell rope snapped.
+Q|na-v32-pebblestead|NA|3|lost|ferry|regular@zone:3|once|9|c=130,xp=110,fp=2|page=pebblestead-crab-signals,title=Reads Crab|One Word, by Crab|Burdock Oakenpot keeps the toll book at Pebblestead, and the book says Wick Kettleby the porter went over with one crate on the day the boat settled on the bottom. It does not say he came back. A crab comes across at low tide most days and waves two small flags on the rock pool. Burdock has written the signals down. It is the same word each time.|Wick Kettleby steps onto the landing, puts the crate down and goes on talking. Burdock Oakenpot takes out the toll that was paid in advance and writes "arrived". Fennel Crumblewick hangs the new bell rope. The crab is given a page of its own in the toll book and signals something long. Wick says it is not polite and he did not teach it that.
+S|na-v32-pebblestead|talk|the crab with the flags|1|-|Watch the crab on the rock pool. Two flags, four waves. Burdock reads it out. "Boat."
+S|na-v32-pebblestead|deliver|item:river-clay:2,item:rope:1,to:giver|1|-|Bring 2 River Clay for the hull and 1 Rope for the bell. Fennel Crumblewick says the boat floats in principle.
+S|na-v32-pebblestead|act|oar_ferry|1|-|Take an oar on the first crossing. Fennel steers. Bail if asked.
+S|na-v32-pebblestead|find|Wick Kettleby|1|-|Find Wick Kettleby on the far landing. He is sitting on the crate. He has a great deal to tell you.
+S|na-v32-pebblestead|escort|who:wick-kettleby,from:off,to:giver|1|-|Bring him home across the water, and the crate. He will talk the whole way. The crab rides on the crate.
+
+# Iciclecrest (v-na-4-1, tower, The Frostbitten North). Broken in the picture: the top rungs and platform gone, a crack up the wall.
+Q|na-v41-iciclecrest|NA|4|deliver|tower|regular@zone:4|once|11|c=130,xp=110,fp=2|page=iciclecrest-fourth-road,mark=1|Three Roads and a Long Way|From the top of Iciclecrest tower you can see three roads and a very long way. Sorrel Fiddlewood has a map that says so. She drew it from memory, at the bottom, because the top rungs are gone and the platform with them. Moss Windlass, the watcher, has been watching from a chair at the tower foot, and mentions it daily.|Three roads, as the map says. And a fourth line that is not on it, thin and green, running under the snow from lamp to lamp where the stops are lit. Sorrel Fiddlewood looks for a long time. Then she draws it in, dotted, and writes "wakes where folk walk". Moss Windlass goes up with a flask and does not come down till supper.
+S|na-v41-iciclecrest|deliver|item:timber-plank:3,to:giver|1|-|Bring 3 Timber Planks for the rungs and the platform. Moss Windlass will check each one for splinters.
+S|na-v41-iciclecrest|act|dress_stone|1|-|Dress stone at the tower, to pin the crack in the wall. Small taps.
+S|na-v41-iciclecrest|find|the frozen pond/the ice cave/the aurora ledge|3|-|Sorrel wants three things checked before she inks them: the frozen pond, the ice cave and the aurora ledge. Find all 3 on the Iciclecrest road.
+S|na-v41-iciclecrest|act|scan_horizon|1|-|Scan the horizon from the new platform. Count the roads. Count again.
+S|na-v41-iciclecrest|visit|giver|1|-|Tell Sorrel Fiddlewood what you counted.
+
+# Snowcombe (v-na-4-2, spring, The Frostbitten North). Broken in the picture: the pipe cracked, no steam.
+Q|na-v42-snowcombe|NA|4|creature|spring|regular@zone:4|once|12|c=130,xp=110,fp=2|page=snowcombe-egg-test,title=Egg Timer|The Hare on the Hot Pipe|The pools at Snowcombe are the warmth of a forgotten cup of tea. Elm Wickerby tests them the proper way, with an egg, and the egg has been in since Tuesday. The pipe from the spring is cracked somewhere up the slope. Barnaby Nettlebed sits in the least cold pool with his hat on and says he will get out when it is adequate.|The Frost Hare goes off over the ridge with its ears flat. The pipe is patched and the egg is done in four minutes. Barnaby Nettlebed says "adequate" and sinks to the chin.;;The Frost Hare agrees that a pool is warmer than a pipe, and is given the small one by the wall. It sits in it with its ears out. The egg is done in four minutes, and Barnaby Nettlebed says "adequate".;;The Frost Hare tries the straw, turns round three times and stays. The pipe is patched while it sleeps. The egg is done in four minutes. Barnaby Nettlebed says "adequate", and Elm Wickerby writes it on the bath-house door.
+S|na-v42-snowcombe|find|the cracked pipe|1|-|Follow the pipe up the slope to the crack. Look for the one patch with no snow on it. Something is asleep there.
+S|na-v42-snowcombe|defeat|creature:frost-hare|1|deliver:item:straw-mulch:2,item:oats:2,to:off:1|Shift the Frost Hare off the pipe: beat it, charm it, or make it a bed further up with 2 Straw Mulch and 2 oats.
+S|na-v42-snowcombe|deliver|item:river-clay/pine-resin:2,to:giver|1|-|Bring 2 River Clay or Pine Resin to stop the crack. Elm will hold the pipe and talk.
+S|na-v42-snowcombe|act|egg_boil|1|-|Boil an egg in the top pool. This is the test. Elm will time it.
+S|na-v42-snowcombe|visit|giver|1|-|Tell Barnaby Nettlebed the result.
+
+# ================================================================ Maizehollow's border villages on the Maplewold's map (CA, band 2): 4
+# Frondthorpe (v-ca-2-2, orchard, The Quetzal Tangle; off Larkbrook). Broken in the picture: the terraces and fence down, the press seized.
+Q|ca-v22-frondthorpe|CA|2|garden|orchard|regular@zone:2|once|18|c=200,xp=280,fp=2|page=frondthorpe-two-shoots,seed=cacao:1|Two From One Stone|The orchard at Frondthorpe is cut into the hill in steps, and the rains have taken the bottom two. Bunty Puddlefoot, who picks, says there is nothing to pick and no step to pick it from. Tuck Fiddlewood, who presses, is asleep against the press. One old avocado tree is still bearing at the top. A stone from that tree gives two trees if a stranger plants it, Bunty says, crossly, as a fact.|The terrace holds through the next rain. In the morning there are paw prints across it, large ones, set down between the rows with care. Tuck Fiddlewood wakes up, looks at them, and oils the press. Where the stone went in, two shoots come up. Bunty Puddlefoot says "told you" and gives you a seed from the tin on the high shelf.
+S|ca-v22-frondthorpe|deliver|item:timber-plank/building-stone:3,to:giver|1|-|Bring 3 Timber Planks or Building Stone to shore up the bottom terrace. Bunty Puddlefoot will say where. Then where instead.
+S|ca-v22-frondthorpe|plant|crop:black-bean/corn:3|1|-|Grow black beans or corn and harvest 3. Roots hold a step better than planks do.
+S|ca-v22-frondthorpe|plant|flower:marigold:2|1|-|Grow 2 marigold to bloom, for the terrace edge.
+S|ca-v22-frondthorpe|deliver|item:black-bean/corn:3,item:cut-marigold:2,to:giver|1|-|Hand in the 3 and the 2 marigold at the orchard.
+S|ca-v22-frondthorpe|act|shake_tree|1|-|Shake the old tree. One avocado is yours to eat. Plant the stone where Bunty points.
+
+# Orchiddell (v-ca-2-3, herb, The Quetzal Tangle; off Poppynook). Broken in the picture: the hives tipped over, a hole in the croft thatch.
+Q|ca-v23-orchiddell|CA|2|garden|herb|regular@zone:2|once|19|c=200,xp=280,fp=2|page=orchiddell-bee-string,seed=cardamom:1|A Hole in the Thatch|Juniper Oakenpot has stood the hives of Orchiddell upright again, in a row, level to a hair. They are empty. The bees moved into the hole in the croft thatch when the hives went over, and they like it there. Tansy Crumblewick cannot mend the roof with bees in it, and has said so to the bees.|The bees come down in one long brown string and go in at the first hive as if it had been their idea. Tansy Crumblewick goes up the ladder with new thatch and stops with one handful left. A hummingbird has been using the hole as a door. She leaves it a window. She says the bundle was the wrong size anyway.
+S|ca-v23-orchiddell|talk|Juniper Oakenpot|1|-|Ask Juniper Oakenpot how a hive of bees is moved. It is not. It is invited.
+S|ca-v23-orchiddell|plant|flower:marigold:3|1|-|Grow 3 marigold to bloom. Bees go where the flowers are.
+S|ca-v23-orchiddell|deliver|item:cut-marigold:3,item:beeswax:1,to:giver|1|-|Hand in the 3 marigold and 1 Beeswax. The wax is rubbed inside the hive so it smells of home.
+S|ca-v23-orchiddell|act|pick_herbs|1|-|Gather herbs at the croft, and clear the bramble from the bed by the hives while you are there.
+S|ca-v23-orchiddell|visit|giver|1|-|Come back when the bees have had time to think. A walk to the next stop and back will do.
+
+# Stonethorpe (v-ca-4-1, spring, Smokecap Volcanoes; off Larkbrook). Broken in the picture: the pools silted, no steam.
+Q|ca-v41-stonethorpe|CA|4|deliver|spring|regular@zone:4|once|24|c=220,xp=300,fp=2|page=stonethorpe-ash-book,title=Bucket Carrier|Ash for the Beds|The pools at Stonethorpe are full to the lip with fine grey ash off the mountain. Fennel Fiddlewood digs out a bucket a day and gives it to anyone who passes, because ash grows beans. Nobody much passes. Hazel Dewdrop sits on the edge of the empty pool in a towel and says the steam will come, and that it is a nice towel in the meantime.|The pool runs clear and the steam comes up at first light, as Hazel Dewdrop said it would. Folk from the two stops below come up the road with empty buckets and stay for the bath. Fennel Fiddlewood gives away ash, beans and towels till dark and is very happy. The towels will want counting.
+S|ca-v41-stonethorpe|act|chores|1|-|Lend a hand at the spring: dig one pool clear of ash. It fills two buckets.
+S|ca-v41-stonethorpe|deliver|item:ash-bucket:2,from:giver,to:stop*2|1|-|Carry the 2 buckets of ash down the mountain to 2 other stops. Their beds will want it.
+S|ca-v41-stonethorpe|plant|crop:black-bean/corn:3|1|-|Grow black beans or corn and harvest 3. A pinch of the ash in the bed does no harm.
+S|ca-v41-stonethorpe|deliver|item:black-bean/corn:3,to:giver|1|-|Bring the 3 back up to Stonethorpe, for the pot.
+S|ca-v41-stonethorpe|act|soak|1|-|Take a long soak in the clear pool. Hazel Dewdrop will move up.
+
+# Flintcove (v-ca-4-2, workshop, Smokecap Volcanoes; off Poppynook). Broken in the picture: the forge cold, its chimney fallen.
+Q|ca-v42-flintcove|CA|4|deliver|workshop|regular@zone:4|once|25|c=220,xp=300,fp=2|page=flintcove-door-notes,item=flint:2|The Comal|The forge at Flintcove is cold and its chimney is in the yard. The one comal in the village cracked across the middle the same winter, and tortillas have been cooked on a hot stone since, one at a time. Bunty Windlass could mend both. Bunty is shy, and leaves notes. The note on the forge door says: "Need flint, 3. Need stone, 2. Need somebody to ask Orla."|The forge draws, the comal rings flat, and the first tortilla comes off it round, which the old folk say they had forgotten tortillas were. Orla Wickerby eats four and says the chimney leans. It does not. The note on the door now says "Open". Under it, smaller: "Please knock."
+S|ca-v42-flintcove|talk|Orla Wickerby|1|-|Ask Orla Wickerby to rebuild the chimney. Orla will say no, and then ask what stone you have.
+S|ca-v42-flintcove|deliver|item:building-stone:2,to:giver|1|-|Bring 2 Building Stone for the chimney.
+S|ca-v42-flintcove|deliver|item:flint:3,to:giver|1|-|Bring 3 Flint Nodules to strike the forge alight. Bunty will leave a note that says thank you.
+S|ca-v42-flintcove|act|tinker|1|-|Mend something at the workshop: the comal. Hold it flat while Bunty hammers.
+S|ca-v42-flintcove|deliver|item:tomatillo/corn:3,to:giver|1|-|Bring 3 tomatillos or corn for the first batch off it.
+
+# ================================================================ Mistmoor's border villages on the Maplewold's map (NWE, band 2): 4
+# Fernden (v-nwe-2-2, camp, Fernhollow Wood; off Windbottom). Broken in the picture: the fire ring cold, the tents down.
+Q|nwe-v22-fernden|NWE|2|garden|camp|regular@zone:2|once|18|c=200,xp=280,fp=2|page=fernden-pudding-thirds,seed=gooseberry:1|Hedgerow Pudding|Wick Fiddlewood means to boil the Fernden pudding for the first proper fire the camp has had in years. The trouble is the recipe. Dilly Lanternby knows the first third of it. Wick knows the middle. The last third was the old cook's, who told nobody and is said to have taken it to the next camp along.|The pudding goes into the pot in a cloth, and Wick Fiddlewood stands over it with a spoon, waiting to be told the last third. Nobody comes. It boils until the stars are out, and it is right. The last third was "leave it alone", Dilly Lanternby says, which is why nobody could ever be told it. In the morning there is a ring of small toadstools where the pot stood.
+S|nwe-v22-fernden|talk|Dilly Lanternby|1|-|Ask Dilly Lanternby for the first third. It is "what the hedge gives". Dilly is sure of that much.
+S|nwe-v22-fernden|deliver|item:bilberries/wild-strawberries:3,to:giver|1|-|Bring 3 Bilberries or Wild Strawberries from the hedges and the wood.
+S|nwe-v22-fernden|plant|crop:rye/barley:3|1|-|The middle third is grain. Grow rye or barley and harvest 3.
+S|nwe-v22-fernden|deliver|item:rye/barley:3,to:giver|1|-|Hand in the 3 at the camp. Wick has the cloth ready.
+S|nwe-v22-fernden|act|firewood|1|-|Collect firewood. A pudding boils a long time, and nobody knows how long.
+
+# Hazelmere (v-nwe-2-3, orchard, Fernhollow Wood; off Windburrow). Broken in the picture: the fence down, the press seized.
+Q|nwe-v23-hazelmere|NWE|2|lost|orchard|regular@zone:2|once|19|c=200,xp=280,fp=2|page=hazelmere-score-book,title=Conker Judge|The Conker Final|In the press-house at Hazelmere two conkers hang on one nail, each on its string. Rue Oakenpot says they are the two finalists of the last Hazelmere conker match, which stood at three all when the lamps went out and everyone went home. One was Rue's grandmother's. The other belonged to a miller from Windburrow, and so does the title, Rue says, until somebody plays it off.|Rue Oakenpot's grandmother's conker wins at the fourth strike. The miller's goes to powder, and the miller cheers louder than anyone, being free of it at last. Sorrel Tumblethorn has already picked a bucket of new conkers for next year. The winner goes back on the nail, alone, with the date under it.
+S|nwe-v23-hazelmere|talk|Rue Oakenpot|1|-|Ask Rue Oakenpot to see the score book. Three all. The last line says "light stopped play".
+S|nwe-v23-hazelmere|deliver|item:timber-plank:2,to:giver|1|-|Bring 2 Timber Planks for a stile over the hedge. A match needs a crowd, and the crowd needs a way in.
+S|nwe-v23-hazelmere|find|the miller of Windburrow|1|-|Find the miller at Windburrow. The family has been champion ever since without playing, and is tired of it.
+S|nwe-v23-hazelmere|escort|who:the miller of Windburrow,from:stop,to:giver|1|-|Walk the miller to Hazelmere. It is two stretches and one stile.
+S|nwe-v23-hazelmere|act|judge the conker final|1|-|Judge the final. Stand well back. Count aloud.
+
+# Froststead (v-nwe-4-1, workshop, The Long Night Fells; off Windbottom). Broken in the picture: tools and work left in the yard.
+Q|nwe-v41-froststead|NWE|4|deliver|workshop|regular@zone:4|once|24|c=220,xp=300,fp=2|page=froststead-sled-chalk,seed=cloudberry:1|One Runner|The big sled of Froststead used to take everything over the Fells: flour up, wool down. It is in the yard on one runner. Posy Burrowby and Tilly Windlass mean to mend it, and have begun by asking it things. How far it went. What it carried. Who waxed it. They chalk the answers they can guess on the side of the sled.|The sled runs straight and quiet behind you and comes home lighter by one parcel. Posy Burrowby chalks the day's answers on its side: how far, what load, who waxed it. The last one is your name. Tilly Windlass has found cloudberries under the snow where the sled turned, and wants to know who planted them. Nobody did. You are given one for seed.
+S|nwe-v41-froststead|deliver|item:birch-log/pine-log:2,to:giver|1|-|Bring 2 Birch or Pine Logs for the new runner.
+S|nwe-v41-froststead|act|saw_planks|1|-|Saw planks at the workshop. Tilly will ask why you hold the saw like that.
+S|nwe-v41-froststead|deliver|item:beeswax:2,to:giver|1|-|Bring 2 Beeswax to wax both runners. Old and new should slide alike.
+S|nwe-v41-froststead|deliver|item:mitten-parcel:1,from:giver,to:stop|1|-|Pull the first load out on the sled: 1 parcel of mittens, knitted while the glue dried, to the next stop along.
+S|nwe-v41-froststead|visit|giver|1|-|Come back and say how it ran. They have left a space in the chalk.
+
+# Sleetford (v-nwe-4-2, tower, The Long Night Fells; off Windburrow). Broken in the picture: the beacon basket down, the wall cracked.
+Q|nwe-v42-sleetford|NWE|4|creature|tower|regular@zone:4|once|25|c=220,xp=300,fp=2|page=sleetford-corrections,mark=1|The Lee Side|The windbreak at Sleetford tower is down, a line of stones in the snow, and the beacon blows out as often as Wick Nettlebed lights it. Wick has counted. A flock of ptarmigan has settled in the one gap where the wall still gives shelter, which is where the mending has to start. Sage Hollowell has drawn them on the map, as a feature.|The ptarmigan go off across the Fells in one white grumble. The wall goes up, the beacon is lit, and it stays lit. Wick Nettlebed crosses out the old list and starts a new one with one line on it.;;The ptarmigan agree to the outside of the wall, in a row, where they can see who is coming. The beacon is lit and stays lit. Wick Nettlebed counts the flock each evening now, with the lamps.;;The heather goes in below the tower, and the flock moves down to it by nightfall, one at a time, as if none of them had thought of it first. The wall goes up and the beacon stays lit. Sage Hollowell rubs the birds off the map and draws them in again, lower down.
+S|nwe-v42-sleetford|talk|Wick Nettlebed|1|-|Ask Wick Nettlebed about the beacon. Lit forty times, out forty times. Wick has the list.
+S|nwe-v42-sleetford|defeat|creature:ptarmigan-flock|1|plant:flower:heather:3:1|Move the Ptarmigan Flock out of the gap: beat it, charm it, or grow 3 heather to bloom for a lee of their own.
+S|nwe-v42-sleetford|deliver|item:building-stone:3,to:giver|1|-|Bring 3 Building Stone and set the wall back up, low stones first.
+S|nwe-v42-sleetford|act|signal_fire|1|-|Light the beacon. Stand back and wait. It is waiting too.
+S|nwe-v42-sleetford|visit|giver|1|-|Tell Sage Hollowell the wind has changed. Sage will want to know by how much.
+
+# ================================================================ Blossomreach's border villages on the Maplewold's map (EA, band 5): 2
+# Brambleburrow (v-ea-2-3, shrine, Bamboo Whisperwood; off Honeythorpe). Broken in the picture: ivy over the gate, the lanterns down.
+Q|ea-v23-brambleburrow|EA|2|garden|shrine|regular@zone:2|once|48|c=900,xp=2000,fp=2|page=brambleburrow-fox-stone,seed=yuzu:1|A Persimmon for the Fox|There is a flat stone by the gate of Brambleburrow shrine with a hollow worn in it the size of one fruit. Willa Marrowby, who rings the bell, says it was the fox's. A fruit was left there each dusk, the fox came for it, and the gate was never without a watcher. She says this very quietly. Fig Oakenpot, the keeper, is asleep on the step and has faded to the colour of the gate.|The gate is red again, and Fig Oakenpot, who slept through the painting, has one red elbow. In the morning one persimmon is gone from the stone and the other has been moved a little, to the middle. At dusk there is a fox by the gate, sitting very straight. Willa Marrowby rings the bell for it, once, almost loud enough to hear.
+S|ea-v23-brambleburrow|talk|Willa Marrowby|1|-|Ask Willa Marrowby about the stone. Stand close. She rings the bell the way she talks.
+S|ea-v23-brambleburrow|plant|crop:persimmon:2|1|-|Grow persimmons and harvest 2. One for the stone and one in case.
+S|ea-v23-brambleburrow|deliver|item:red-ochre:2,to:giver|1|-|Bring 2 Red Ochre for the gate. Yarrow Hollowell will mix it, and ask where you dug it.
+S|ea-v23-brambleburrow|act|make_wish|1|-|Make an offering at the shrine while the paint dries. Do not lean on the gate.
+S|ea-v23-brambleburrow|deliver|item:persimmon:2,to:giver|1|-|Leave the 2 persimmons on the flat stone at dusk. Then go and sit somewhere else.
+
+# Sprayholt (v-ea-3-1, jetty, Pearlwave Shore; off Clovercove). Broken in the picture: the nets rotted on the rail, the lanterns out.
+Q|ea-v31-sprayholt|EA|3|deliver|jetty|regular@zone:3|once|51|c=900,xp=2000,fp=2|page=sprayholt-tide-rail,title=Wave-Watcher|The Wave-Watcher's Almanac|Down the rail of Sprayholt jetty there are notches, one for each tide, cut by whoever was up. They stop at a post. Rook Thistledown has gone on keeping the count in his head, and says low water is at noon. The sea was low at ten. Rook says the sea is early. Basil Burrowby could settle it, having slept on the jetty through every tide for years, but cannot be asked until he wakes.|The new notch goes in beside the post, at the hour the sea says. Rook Thistledown counts back along the rail and finds he has been one tide out since the lamps went, and that the moon was right. He says so, which costs him. Basil Burrowby wakes, looks at the notch, says "about time" and hangs the first mussels on the rack.
+S|ea-v31-sprayholt|talk|Rook Thistledown|1|-|Ask Rook Thistledown for the count. He will give it to you, with reasons.
+S|ea-v31-sprayholt|deliver|item:rope:2,to:giver|1|-|Bring 2 Rope to splice the mooring lines and hang the mussel rack again.
+S|ea-v31-sprayholt|act|twist_rope|1|-|Twist rope at the jetty. Basil Burrowby mends nets in his sleep and will pass you an end.
+S|ea-v31-sprayholt|deliver|item:blue-mussels:3,to:giver|1|-|Bring 3 Blue Mussels picked at low water. Note the hour the rocks were bare. That is the proof.
+S|ea-v31-sprayholt|visit|giver|1|-|Tell Rook when the rocks were bare. Then cut today's notch in the rail.
