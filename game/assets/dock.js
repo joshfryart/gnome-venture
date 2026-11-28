@@ -225,10 +225,17 @@
     k = Math.min(k, Math.max(1, 0.28 * vh / DH));
     k = Math.max(1, Math.round(k * 4) / 4);
     if (k === 1) { if (vh < 340) smallDock = true; else if (vh >= 380) smallDock = false; if (smallDock) k = 0.75; } else smallDock = false;   // very short views (about 640x260): a smaller dock, 75%, so the page keeps more of the height; it stays small until the window grows past 380 px (an address bar moving the height does not flip it)
+    var sq = shortLand(vw, vh);   // 2.9.3: a landscape phone gets a smaller dock (more height for the page) with the pieces spread out and a wider status plate
+    if (sq) k = sq;
     return k;
   }
+  function shortLand(vw, vh) {
+    if (!(vw > 600 && vh < 460 && vw > vh)) return 0;
+    var q = /[?&]dk=(\d+)/.exec(location.search), v = q ? parseInt(q[1], 10) : 75;
+    return v === 65 ? 0.65 : 0.75;
+  }
   function geom(W) {
-    var A = AMP, pw = W < 720 ? 170 : W < 900 ? 244 : 300, cw = pw + 136, half = (W - cw) / 2;
+    var A = AMP, pw = K < 1 ? 330 : W < 720 ? 170 : W < 900 ? 244 : 300, cw = pw + 136, half = (W - cw) / 2;
     function ay(x) { var d = x < half ? half - x : (x > W - half ? x - (W - half) : 0); return A * (1 - (d / half) * (d / half)); }
     function sl(x) { return x < half ? 2 * A * (half - x) / (half * half) : (x > W - half ? -2 * A * (x - (W - half)) / (half * half) : 0); }
     return { dh: DH, A: A, pw: pw, half: half, ay: ay, sl: sl };
@@ -464,9 +471,9 @@
 
   /* ---- the chain of pieces along the curve ---- */
   function chain(W, g) {
-    var pw = g.pw, mw = Math.max(58, Math.min(72, (W - pw - 2 * 64 - 8) / 4)), menus = {}, i;
+    var pw = g.pw, aw = K < 1 ? 78 : 64, mw = K < 1 ? Math.max(70, Math.min(104, (W - pw - 2 * aw - 8) / 4)) : Math.max(58, Math.min(72, (W - pw - 2 * 64 - 8) / 4)), menus = {}, i;
     D.menus.forEach(function (m) { menus[m.k] = m; });
-    var core = [{ k: 'm', m: 'you', w: mw }, { k: 'm', m: 'hobby', w: mw }, { k: 'aL', w: 64 }, { k: 'plate', w: pw }, { k: 'aR', w: 64 }, { k: 'm', m: 'out', w: mw }, { k: 'm', m: 'tog', w: mw }];
+    var core = [{ k: 'm', m: 'you', w: mw }, { k: 'm', m: 'hobby', w: mw }, { k: 'aL', w: aw }, { k: 'plate', w: pw }, { k: 'aR', w: aw }, { k: 'm', m: 'out', w: mw }, { k: 'm', m: 'tog', w: mw }];
     var coreW = core.reduce(function (a, o) { return a + o.w; }, 0), gn = Math.max(1, Math.ceil(((W - coreW) / 2) / 58) + 1), it, n, total, tabs, has1, x, row0 = '', row1 = '', main = '';
     if (gn % 2 === 0) gn++;
     var ghL = [], ghR = [];
@@ -507,6 +514,15 @@
     base.attrs = 'id="dockplate" aria-label="Status, tap for more" aria-expanded="' + open + '"';
     base.after = '<span class="pip" aria-hidden="true">▴</span>';
     var ep = p.energy[1] ? Math.round(100 * p.energy[0] / p.energy[1]) : 0, hp = p.hp, hpp = hp && hp[1] ? Math.round(100 * hp[0] / hp[1]) : 0;
+    if (K < 1) {   // 2.9.3: the wide plate: energy over health, level over the clock, the petals big on the right
+      base.cls += ' wide';
+      base.inner = '<span class="a1">\u26a1<progress max="100" value="' + ep + '"></progress><b class="bn">' + p.energy[0] + '/' + p.energy[1] + '</b></span>'
+        + (hp ? '<span class="a2">\u2764\ufe0f<progress class="hp" max="100" value="' + hpp + '"></progress><b class="bn">' + hp[0] + '/' + hp[1] + '</b></span>' : '<span class="a2"></span>')
+        + '<span class="a3">\ud83c\udf31 <b>' + p.level + '</b><progress class="xp" max="100" value="' + p.xp + '"></progress></span>'
+        + '<span class="a4">' + (p.time ? dialSVG() + '<span class="dk-tm">' + esc(p.time) + '</span> <span class="tag">d' + ((+p.day || 0) + 1) + '</span>' : '') + '</span>'
+        + '<span class="a5">' + petal() + '<span class="tag">' + p.coins + '</span></span>';
+      return pc(base);
+    }
     base.inner = '<span>\u26a1<progress max="100" value="' + ep + '"></progress><b class="bn">' + p.energy[0] + '/' + p.energy[1] + '</b></span>'
       + '<span>\ud83c\udf31 <b>' + p.level + '</b><progress class="xp" max="100" value="' + p.xp + '"></progress></span>'
       + (hp ? '<span>\u2764\ufe0f<progress class="hp" max="100" value="' + hpp + '"></progress><b class="bn">' + hp[0] + '/' + hp[1] + '</b></span>' : '<span></span>')
