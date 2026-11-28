@@ -28,7 +28,7 @@ $log = function (array $l, string $act, string $kind) use ($uid, $today) {
 };
 
 echo "== stop_marks_open = 0: everything as before\n";
-ok('settings default off on a fresh install', setting('stop_marks_open') === '0' && setting('perk_old_retired') === '0' && setting('mark_decay') === '0');
+ok('settings: stop_marks_open defaults to 1, stored 0 on this install (2.8.101: default on; the suite harness installs it 0); the others default off', settings_schema()['stop_marks_open']['default'] === '1' && setting('stop_marks_open') === '0' && setting('perk_old_retired') === '0' && setting('mark_decay') === '0');
 ok('stop_is_place: a village yes; the town, a haven, a wonder no', stop_is_place($poppy) && !stop_is_place($market) && !stop_is_place($shack) && !stop_is_place($wonder));
 ok('no perk popover at the town', stop_perk_body($u(), $market) === '' && stop_do($u(), $market, 'mend_board', [])[0] === false);
 stop_prog_set($uid, (int)$poppy['id'], 'meter:cheer', 50, ['d' => gmdate('Y-m-d', strtotime($today() . ' 12:00:00 UTC -5 days'))]);

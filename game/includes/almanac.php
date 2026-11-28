@@ -235,7 +235,9 @@ function almanac_pic(string $key, string $size = 'md'): string
             if ($type === 'landmark') return ($rel = ph_path('lm-' . $l['kind'])) !== '' ? art_img($rel, $size, '') : '';
             require_once __DIR__ . '/stop_pass.php';
             $svg = stop_svg(stop_type_of($l), 'icon', 'almstop-svg');
-            return $svg === '' ? '' : '<span class="almstop almstop-' . e($size) . '">' . $svg . '</span>';
+            $saTag = '';
+            if (setting('stop_art_states_open') === '1' && !empty($GLOBALS['CURRENT_USER']['id'])) { require_once __DIR__ . '/stop_art.php'; if (stop_art_on()) $saTag = '<span class="sart-dot sart-dot-' . e(stop_art_state((int)$GLOBALS['CURRENT_USER']['id'], $l)) . '" aria-hidden="true"></span>'; }   // 2.8.101 stop art states: the kind icon + its state badge
+            return $svg === '' ? '' : '<span class="almstop almstop-' . e($size) . '">' . $svg . $saTag . '</span>';
     }
     return '';
 }

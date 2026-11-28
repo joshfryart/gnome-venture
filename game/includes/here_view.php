@@ -43,7 +43,7 @@ function here_kind(array $node): string
 {
     $k = loc_real_kind($node);
     if (in_array($k, ['market', 'hub'], true)) return 'town';
-    if ($k === 'village') return on_road((int)$node['id']) ? 'stop' : 'village';
+    if ($k === 'village') return on_road((int)$node['id']) || (setting('stop_art_states_open') === '1' && (function (): bool { require_once __DIR__ . '/stop_art.php'; return stop_art_on(); })()) ? 'stop' : 'village';   // 2.8.101 stop art states (owner's decision 2): off-road villages get the kind + landscape scenes too (gate view: no painted paths, so one path is fine)
     return in_array($k, ['haven', 'wonder', 'delve', 'lair'], true) ? $k : '';
 }
 
@@ -740,6 +740,18 @@ function here_view(array $u, array $node, bool $debug = false, string $open = ''
             $opts['cls'] = 'tstate-' . $tsSt . ($tsSt !== 'fixed' && $twin === $file ? ' tstate-filter' : '');
             if ($twin !== $file) $opts['src'] = 'assets/img/scenes/' . $twin;
             $tsCap = '<div class="tstate-cap">' . town_chip_html((int)$u['id'], $tsRid) . town_wren_html((int)$u['id'], $tsRid) . '</div>';
+        }
+    }
+    if (in_array($kind, ['stop', 'haven'], true) && !$peek && setting('stop_art_states_open') === '1') {   // 2.8.101 stop art states: the state twin of the scene (else the fixed one under a filter), the life layers and a caption
+        require_once __DIR__ . '/stop_art.php';
+        if (stop_art_on() && in_array((string)($node['kind'] ?? ''), ['village', 'haven'], true)) {
+            $saSt = stop_art_state_here((int)$u['id'], $node);
+            $saLayers = stop_art_layers((int)$u['id'], $node);
+            $saFile = $kind === 'stop' ? stop_art_scene($key, $saSt) : here_layout_file($key);
+            $opts['cls'] = trim(($opts['cls'] ?? '') . ' ' . stop_art_cls($saFile, $saSt) . ' ' . implode(' ', array_map(fn($l) => 'sart-l-' . $l, $saLayers)));
+            if ($saFile !== here_layout_file($key)) $opts['src'] = 'assets/img/scenes/' . $saFile;
+            if ($kind === 'stop' && ($saDress = stop_art_dress($L, $saLayers, (string)($node['landscape'] ?? ''))) !== []) $opts['dress'] = array_merge($opts['dress'] ?? [], $saDress);
+            $tsCap .= stop_art_caption_html((int)$u['id'], $node, $saLayers);
         }
     }
     $h = hub_scene($key, array_merge($exits, $spots), $sprites, $opts) . $tsCap;

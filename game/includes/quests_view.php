@@ -141,11 +141,11 @@ function tasks_requests(array $u, bool $hub): void
     }
     echo '<h2>📌 Requests</h2><p class="help">Orders pinned on town boards and errands from rest-stop villagers, soonest deadline first.</p>';
     if ($errands && $errands[0]['days_left'] < $orderSoon) {
-        tasks_errands_box($errands);
+        tasks_errands_box($errands, $u);
         tasks_orders($u, $hub);
     } else {
         tasks_orders($u, $hub);
-        tasks_errands_box($errands);
+        tasks_errands_box($errands, $u);
     }
 }
 
@@ -182,9 +182,14 @@ function tasks_orders(array $u, bool $hub): void
 }
 
 /** Rest-stop errands the gnome carries (already sorted), read-only. They're done at the stop. */
-function tasks_errands_box(array $list): void
+function tasks_errands_box(array $list, ?array $u = null): void
 {
     echo '<h3>🧺 Errands</h3>';
+    $sg = '';   // 2.8.101 Sights v2: the Sight lines are errands too, in this one list ("on the Trail")
+    if ($u && setting('sights_v2_open') === '1') { require_once __DIR__ . '/trail_sights.php'; $sg = sights_v2_errands_html($u); }
+    if ($u && setting('maplewold_side_quests_open') === '1') { require_once __DIR__ . '/village_quests.php'; $sg .= village_quests_errands_html($u); }   // 2.8.101 Maplewold side quests: the village errands under way
+    if ($sg !== '') echo '<div class="box qsec sgerrands"><ul class="qlist">' . $sg . '</ul></div>';
+    if (!$list && $sg !== '') return;
     if (!$list) {
         echo '<div class="box"><p class="muted">No errands carried. Villagers at rest stops ask for them.</p></div>';
         return;

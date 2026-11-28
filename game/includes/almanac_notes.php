@@ -106,6 +106,7 @@ function almanac_place_notes(array $u, string $slug): string
         if (landmark_rebuilt_by($lm, $uid)) $L[] = '🧱 You made this place safe for yourself.';
         if ($plaque = restored_line($lm)) $L[] = $plaque;   // the plaque: how many gnomes, and the Founder
     }
+    if (setting('stop_art_states_open') === '1') { require_once __DIR__ . '/stop_art.php'; if (($pair = stop_art_almanac_pair_html($uid, $l)) !== '') $L[] = $pair; }   // 2.8.101 stop art states: as you found it, as it stands
     return almanac_notes_box($L);
 }
 

@@ -41,6 +41,7 @@ ok('Maple & Furrow sells staples, flower seeds and the region guide', count($sta
 
 // the gnome stands in the town at 10:00 of its own day, rich, with every keeper at the counter
 setg('npc_clockwork', '0');
+setg('seed_ladder_open', '0');   // 2.8.101: the seed ladder is on by default; this suite tests town states alone (goldens recorded before the ladder)
 q('UPDATE users SET location_id = ?, location = ?, region_id = ?, game_day = 10, game_minute = 600, coins = 1000000, guest = 0 WHERE id = ?', [(int)$town['id'], 'The Maplewold', $na, $uid]);
 q("DELETE FROM expeditions WHERE user_id = ? AND status = 'active'", [$uid]);
 $U = fn() => q_one('SELECT * FROM users WHERE id = ?', [$uid]);
@@ -110,7 +111,7 @@ if (!$have) done();
 require_once APP_ROOT . '/includes/town_states.php';
 
 echo "== the setting\n";
-ok('town_states_open defaults to 0 and is in the settings list', array_key_exists('town_states_open', settings_schema()) && (string)settings_schema()['town_states_open']['default'] === '0');
+ok('town_states_open defaults to 1 and is in the settings list (2.8.101)', array_key_exists('town_states_open', settings_schema()) && (string)settings_schema()['town_states_open']['default'] === '1');
 ok('its label starts Hollow-style and says it needs lasting marks', str_contains((string)settings_schema()['town_states_open']['label'], 'Lasting marks'));
 setg('stop_marks_open', '1'); setg('town_states_open', '0'); $clean();
 ok('off: every town is Thriving (as today)', town_state($uid, $na) === 'fixed' && town_state($uid, $ca) === 'fixed');

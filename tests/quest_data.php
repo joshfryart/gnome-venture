@@ -31,7 +31,7 @@ $plantIs = function (string $slug, bool $flower): bool { $k = q_val('SELECT kind
 $oldThreads = count(stops_file_rows('stop_threads.txt'));
 
 echo "== journey_v2_open = 0: none of it\n";
-ok('setting defaults to 0', setting('journey_v2_open') === '0');
+ok('setting defaults to 1, stored 0 on this install (2.8.101: default on; the suite harness installs it 0)', settings_schema()['journey_v2_open']['default'] === '1' && setting('journey_v2_open') === '0');
 ok('no errands, no extras', journey_errands() === [] && journey_side_errands() === [] && array_sum(array_map('count', journey_extras())) === 0);
 ok('no stop-state text, no band lines', stop_state_text('market', false) === '' && stop_band_lines('NA') === ['A' => [], 'C' => [], 'P' => []]);
 ok('stop_threads() is stop_threads.txt only', count(stop_threads()) === $oldThreads && !isset(stop_threads()['na-s05']) && !isset(stop_threads()['cast-pell-b2']), (string)count(stop_threads()));
@@ -162,6 +162,39 @@ foreach ($errands as $id => $q) {
     }
 }
 ok('every area, zone, item, creature, place, chapter and extra named by an errand exists', !$bad, implode('; ', array_slice($bad, 0, 12)));
+
+echo "== village errands (data/journey_errands_villages.txt, the 17 Maplewold side quests; includes/village_quests.php)\n";
+require_once APP_ROOT . '/includes/village_quests.php';
+setg('maplewold_side_quests_open', '1');
+$vq = village_quests();
+$vx = village_quest_extras();
+$fileVQ = count(array_filter(catalog_lines('journey_errands_villages.txt'), fn($r) => $r[0] === 'Q'));
+ok('17 village errands, all side quests, every row parsed, no id shared with journey_errands.txt', count($vq) === 17 && $fileVQ === 17 && !array_diff(array_column($vq, 'kind'), QUEST_SIDE_KINDS) && !array_intersect_key($vq, $errands));
+$bad = []; $vGiven = [];
+foreach ($vq as $id => $q) {
+    if (!isset($R[$q['area']]) || !q_val('SELECT 1 FROM zones WHERE region_id = ? AND zone_num = ?', [$R[$q['area']], (int)$q['zone']])) $bad[] = "$id area/zone";
+    if (!village_quest_loc($q)) $bad[] = "$id village {$q['loc_slug']}";
+    if (count($q['steps']) < 3 || count($q['steps']) > 5 || $q['title'] === '' || $q['intro'] === '' || $q['outro'] === '') $bad[] = "$id is incomplete";
+    if ($q['kind'] === 'creature' && substr_count($q['outro'], ';;') !== 2) $bad[] = "$id endings";
+    foreach (quest_extra_parts($q['extra']) as [$k, $v]) {
+        if ($k === 'page') { $vGiven[] = "PAGE:$v"; if (!isset($vx['PAGE'][$v])) $bad[] = "$id page $v"; }
+        elseif ($k === 'seed') { if (!$plantIs(explode(':', $v)[0], false)) $bad[] = "$id seed $v"; }
+        elseif ($k === 'item') { if (!$has('items', explode(':', $v)[0])) $bad[] = "$id item $v"; }
+        elseif (!in_array($k, ['title', 'mark'], true)) $bad[] = "$id extra $k";
+    }
+    foreach ($q['steps'] as $s) {
+        if (!in_array($s['kind'], VILLAGE_QUEST_KINDS, true)) $bad[] = "$id step kind {$s['kind']}";
+        if ($s['kind'] === 'defeat' && $s['alt'] === '-') $bad[] = "$id fight without a peaceful way";
+        foreach (array_filter([[$s['kind'], $s['spec']], $s['alt'] !== '-' ? array_slice(journey_v2_alt($s), 0, 2) : null]) as [$kind, $spec]) {
+            $sp = $specOf($spec);
+            foreach ($itemsOf($spec) as $i) { if (isset($vx['ITEM'][$i])) $vGiven[] = "ITEM:$i"; elseif (!$has('items', $i)) $bad[] = "$id item $i"; }
+            if (isset($sp['creature']) && !$has('creatures', $sp['creature'])) $bad[] = "$id creature {$sp['creature']}";
+            foreach (['from', 'to'] as $k) if (isset($sp[$k]) && !in_array(preg_replace('/\*\d+$/', '', $sp[$k]), ['giver', 'stop', 'off'], true)) $bad[] = "$id place {$sp[$k]}";
+        }
+    }
+}
+foreach ($vx as $type => $rows) foreach ($rows as $slug => $r) if (!in_array("$type:$slug", $vGiven, true)) $bad[] = "$type $slug is given by nothing";
+ok('every village, item, creature, place, page and carried thing of a village errand exists, and every page and thing is given', !$bad, implode('; ', array_slice($bad, 0, 12)));
 
 echo "== threads (data/stop_threads_v2.txt through stop_threads())\n";
 $threads = stop_threads();

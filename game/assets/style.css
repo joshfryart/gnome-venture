@@ -9255,3 +9255,51 @@ label.check input[type=checkbox] { width: 24px; height: 24px; flex: none; }
   body.dock-on main:has(> header.ph):has(> nav.tabs):has(> .shopwrap):has(> section.stb) > .tstate-shop { grid-row: 6; }
   body.dock-on main:has(> header.ph):has(> nav.tabs):has(> .shopwrap):has(> section.stb) > .shopwrap { grid-row: 7; }
 }
+
+/* ---- 2.8.101 Stop art states (includes/stop_art.php): a stop drawn Ruined / Being worked on / Fixed for each gnome. The fixed picture stands in
+   under a filter until its twin is drawn (.sart-filter); badges on the trail strip, the maps and the Almanac. ---- */
+.hubscene.sart-filter.sart-ruin .pix.back, .ph.sart-filter.sart-ruin .ph-art img, .sart-fig img.sart-filter.sart-ruin { filter: saturate(.35) brightness(.82) sepia(.15); }
+.hubscene.sart-filter.sart-work .pix.back, .ph.sart-filter.sart-work .ph-art img { filter: saturate(.7) brightness(.95); }
+.lmscene-work { filter: saturate(.7) brightness(.95); }
+.sart-cap { margin: 6px 0 0; padding: 4px 10px; font-size: 14px; font-weight: 700; border-radius: 8px; background: var(--stb-bg, var(--surface-2, #f3ead6)); color: var(--stb-ink, inherit); box-shadow: 0 0 0 2px var(--stb-line, transparent); }
+.sart-cap-ruin { --stb-bg: var(--danger-soft); --stb-ink: var(--danger-ink); --stb-line: var(--danger-line); }
+.sart-cap-work { --stb-bg: var(--accent-soft); --stb-ink: var(--accent-ink); --stb-line: var(--accent-line); }
+.sart-cap-fixed { --stb-bg: var(--brand-soft); --stb-ink: var(--brand-ink); --stb-line: var(--brand-line); }
+img.sart-filter.sart-ruin { filter: grayscale(.7) brightness(.85); }
+img.sart-filter.sart-work { filter: saturate(.7); }
+.sart-q { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 2px dashed currentColor; border-radius: 8px; font-weight: 800; opacity: .6; }
+.sart-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+.sart-tag-ruin { background: var(--danger-soft); color: var(--danger-ink); }
+.sart-tag-work { background: var(--accent-soft); color: var(--accent-ink); }
+.sart-tag-fixed { background: var(--brand-soft); color: var(--brand-ink); }
+.almstop { position: relative; }
+.sart-dot { position: absolute; left: -2px; bottom: -2px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--surface, #fff); }
+.sart-dot-unknown { background: #a39f8f; }
+.sart-dot-ruin { background: #8b8680; }
+.sart-dot-work { background: #e8a317; }
+.sart-dot-fixed { background: #3f8f3f; }
+.sart-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+.sart-pair .help { grid-column: 1 / -1; margin: 0; }
+.sart-fig { margin: 0; }
+.sart-fig img { width: 100%; height: auto; image-rendering: pixelated; border-radius: 6px; }
+.sart-fig figcaption { font-size: 12px; font-weight: 700; text-align: center; }
+.sart-count .sart-wren { margin: 4px 0 0; font-size: 14px; }
+
+/* ==== 2.8.101 Sights v2 slices 4-8, 10 (sights_v2_open): stamps, the area count, Sight errands, the Almanac head, the grey leaf on a resting Sight ==== */
+.sgv2 .sgstamp small{display:block;margin-top:2px}
+.sgres .sgarea{margin:2px 0;font-weight:700;text-align:center}
+.sgv2area{margin:0 0 10px}
+.sgv2area ul{list-style:none;margin:4px 0 0;padding:0}
+.sgv2area li{margin:2px 0}
+.sgerrands .tag{white-space:nowrap}
+.tilemap .tmleaf{pointer-events:none}
+/* ==== end 2.8.101 Sights v2 ==== */
+/* ==== 2.8.101 Maplewold side quests (includes/village_quests.php): the quest card on an off-road village's Here page and place list ==== */
+.vquest h3{margin:0 0 6px}
+.vquest p{margin:4px 0}
+.vquest form.inline{display:inline-block;margin:4px 6px 0 0}
+.vquest__step b{white-space:nowrap}
+.vquest__alt{margin-top:8px}
+.vquest--locked,.vquest--done{opacity:.85}
+.vquest-row .tag{white-space:nowrap}
+/* ==== end 2.8.101 Maplewold side quests ==== */

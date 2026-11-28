@@ -1,0 +1,7 @@
+# Sights v2 (2.8.101, claude/proposal-sights-rework.md section 3 "Rest-stop bars", slice 6): which bar of the nearer stop a Sight use feeds (+3, a miss +1), with Lasting marks on.
+# slug | bar (repairs, larder, cheer). A Sight not listed: crossings and things built (bridges, mills, wagons, walls, gates, signs) Repairs; fishing, food and seeds Larder; the rest Cheer (sights_v2_bar()).
+236-wildflowers|larder
+236-dandelions|cheer
+scarecrow|repairs
+haybales|larder
+pondmill|repairs

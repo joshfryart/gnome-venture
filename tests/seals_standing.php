@@ -35,7 +35,7 @@ ok('every area has a tier', count(REGION_TIERS) === 14 && !array_diff(array_keys
 ok('every tier 3-5 area has a door in GATE_NEEDS', !array_diff(array_keys(array_filter(REGION_TIERS, fn($t) => $t >= 3)), array_keys(GATE_NEEDS)));
 
 echo "== seals_open = 0: everything as before\n";
-ok('setting defaults to 0 on a fresh install', setting('seals_open') === '0' && setting('seal_threshold') === '78');
+ok('setting defaults to 1, stored 0 on this install (2.8.101: default on; the suite harness installs it 0)', settings_schema()['seals_open']['default'] === '1' && setting('seals_open') === '0' && setting('seal_threshold') === '78');
 setg('seals_open', '0');
 $allOpen = true; foreach ($R as $c => $id) if (!region_gate_open($uid, $id)) $allOpen = false;
 ok('every region is open', $allOpen);

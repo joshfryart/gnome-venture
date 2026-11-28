@@ -99,8 +99,8 @@ function mv2_without(string $file, callable $fn)
 }
 
 echo "== 8.1 off = unchanged (World v2 off)\n";
-ok('map_v2_open defaults to 0 on a fresh install', setting('map_v2_open') === '0');
-ok('the setting is in the settings schema with a label', isset(settings_schema()['map_v2_open']['label']) && settings_schema()['map_v2_open']['default'] === '0');
+ok('map_v2_open defaults to 1, stored 0 on this install (2.8.101: default on; the suite harness installs it 0)', settings_schema()['map_v2_open']['default'] === '1' && setting('map_v2_open') === '0');
+ok('the setting is in the settings schema with a label', isset(settings_schema()['map_v2_open']['label']) && settings_schema()['map_v2_open']['default'] === '1');   // 2.8.101: default on
 $h = mv2_hashes_fresh();
 $bad = mv2_diff($h, $G['world_v1']);
 ok('with it 0 every map is byte-for-byte as before (14 regions x region map, focus map, layout; world map; positions)', count($h) === 44 && !$bad, implode(',', $bad));

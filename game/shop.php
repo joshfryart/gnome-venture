@@ -176,6 +176,7 @@ if (($shop['shop_type'] ?? '') === 'florist') { require_once __DIR__ . '/include
             if ($d > ($backLeft[(int)$r['id']] ?? 0)) { $slDrawer[(int)$r['id']] = $d; $backLeft[(int)$r['id']] = $d; }
             return (int)$r['current_stock'] > 0 || ($backLeft[(int)$r['id']] ?? 0) > 0;
         }));
+        seed_ladder_almanac_unlock((int)$u['id']);   // 2.8.101: the Almanac page "The seed shelves"
         foreach (seed_ladder_new_lines($u, $sid, true) as $slNew) echo '<div class="flash ok sl-new">🌱 ' . e($slNew) . '</div>';
         echo seed_ladder_wren_html($u, $sid);
         if (is_admin()) echo '<p class="help sl-admin">🪜 Seed ladder: you see ' . ($slAsNew ? 'the shelf of a new gnome' : 'every row, with its gate') . '. <a href="' . e(url('shop.php?id=' . $sid . ($slAsNew ? '' : '&view=new'))) . '">' . ($slAsNew ? 'View as yourself' : 'View as a new gnome') . '</a></p>';

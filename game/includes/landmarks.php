@@ -607,11 +607,15 @@ function landmark_scene_slug(string $kind, string $name): string
 }
 
 /** assets/img/wonders/{kind}-{slug}.png (480x270 pixel scene) for this landmark as <img>, or '' when none is drawn (the panel then looks as it always did). */
-function landmark_scene(array $lm, bool $ruined = false): string
+function landmark_scene(array $lm, bool $ruined = false, string $state = ''): string
 {
     $kind = (string)($lm['kind'] ?? '');
     if (!in_array($kind, ['haven', 'wonder', 'delve', 'lair'], true)) return '';
     $file = landmark_scene_slug($kind, (string)$lm['name']) . '.png';
+    if ($state === 'work' && !$ruined) {   // 2.8.101 stop art states: a haven under repair: assets/img/wonders/work/<same name>, else the live picture half greyed
+        if (($w = art_path('assets/img/wonders/work/' . $file)) !== '') return '<img class="lmscene pix" src="' . e(url($w)) . '" width="480" height="270" alt="' . e((string)$lm['name']) . '" loading="lazy" decoding="async">';
+        if (($w = art_path('assets/img/wonders/' . $file)) !== '') return '<img class="lmscene pix lmscene-work" src="' . e(url($w)) . '" width="480" height="270" alt="' . e((string)$lm['name']) . '" loading="lazy" decoding="async">';
+    }
     $drawn = false;   // 2.7.00: a ruined place with its own ruin picture (assets/img/wonders/ruin/<same name>) shows that instead of the greyed live picture
     $rel = $ruined ? art_path('assets/img/wonders/ruin/' . $file) : '';
     if ($rel !== '') $drawn = true; else $rel = art_path('assets/img/wonders/' . $file);
@@ -639,7 +643,11 @@ function landmark_panel(array $u, array $node, string $back = ''): string   // $
         . '<button class="' . $cls . '"' . ($disabled ? ' disabled' : '') . '>' . $label . '</button></form> ';
     $cleared = (int)q_val('SELECT clears FROM landmark_clears WHERE user_id = ? AND landmark_id = ?', [$uid, $id]);
     $h = '<div class="box lmpanel lm-' . e($lm['kind']) . '">'
-        . landmark_scene($lm, in_array($lm['kind'], ['haven', 'wonder', 'delve'], true) && !landmark_rebuilt_by($lm, $uid) && !empty($lm['ruined']))   // v2.0.86
+        . (function () use ($lm, $uid): string {   // v2.0.86; 2.8.101 stop art states: a haven with a repair stage done shows its under-repair picture
+            $ruinedNow = in_array($lm['kind'], ['haven', 'wonder', 'delve'], true) && !landmark_rebuilt_by($lm, $uid) && !empty($lm['ruined']);
+            if ($ruinedNow && $lm['kind'] === 'haven' && setting('stop_art_states_open') === '1') { require_once __DIR__ . '/stop_art.php'; if (stop_art_on() && stop_art_haven_state($uid, (int)$lm['location_id']) === 'work') return landmark_scene($lm, false, 'work'); }
+            return landmark_scene($lm, $ruinedNow);
+        })()
         . ($newJig !== null && jigsaw_open() ? '<p class="lmjig">🧩 New jigsaw! <b>' . e($newJig) . '</b> is in your <a href="' . e(url('jigsaw.php')) . '">puzzle room</a>.</p>' : '');
     if (in_array($lm['kind'], ['haven', 'wonder', 'delve'], true)) {
         require_once __DIR__ . '/rebuild.php';

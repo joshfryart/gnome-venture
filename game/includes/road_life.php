@@ -463,7 +463,7 @@ function road_journal_html(int $uid): string
         $h .= '<br><small>' . implode(' · ', $names) . '</small></li>';
     }
     // v2.3.x: a fold (closed) under the passport, with the page count on its summary, so the Stop tab stays short on a phone
-    return $h === '' ? '' : '<details class="box fold roadjournal" id="journal"><summary>📓 Road Journal <small class="muted">' . $allN . ' / ' . $allPages . ' pages</small></summary><p class="help">Sketch the sights you meet on the roads. A full page pays.</p><ul class="rj-list">' . $h . '</ul></details>';
+    return $h === '' ? '' : '<details class="box fold roadjournal" id="journal"><summary>📓 Road Journal <small class="muted">' . $allN . ' / ' . $allPages . ' pages</small></summary><p class="help">' . (setting('sights_v2_open') === '1' ? 'Sketch the road moments you meet. A full page pays.' : 'Sketch the sights you meet on the roads. A full page pays.') . '</p><ul class="rj-list">' . $h . '</ul></details>';
 }
 
 /** A strange sight (wilds). */

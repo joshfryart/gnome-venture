@@ -380,9 +380,10 @@ function stop_type_of(array $loc): string
 }
 
 /** Header art for a stop type: scenes/stop-<type>.png, or the market hamlet's picture when that type has no file (e.g. a type added in Admin). '' if neither exists. */
-function stop_art_file(string $type): string
+function stop_art_file(string $type, string $state = 'fixed'): string
 {
     $dir = __DIR__ . '/../assets/img/scenes/';
+    if (in_array($state, ['ruin', 'work'], true) && preg_match('/^[a-z0-9_-]+$/', $type) && is_file($dir . 'stop-' . $type . '-' . $state . '.png')) return 'stop-' . $type . '-' . $state . '.png';   // 2.8.101 stop art states: the drawn twin, else the fixed file below
     if (preg_match('/^[a-z0-9_-]+$/', $type) && is_file($dir . 'stop-' . $type . '.png')) return 'stop-' . $type . '.png';
     return is_file($dir . 'stop-market.png') ? 'stop-market.png' : '';
 }
@@ -633,7 +634,12 @@ function stop_pool(array $loc, ?array $now = null, int $uid = 0): array
     usort($answer, fn($x, $y) => crc32('ans|' . $day . '|' . $loc['slug'] . '|' . $x['slug']) <=> crc32('ans|' . $day . '|' . $loc['slug'] . '|' . $y['slug']));   // a different two each day, not always the first two in the file
     $answer = array_slice($answer, 0, 2);
     $thread = $uid > 0 ? stop_thread_offer($uid, $loc) : null;
-    return ['offer' => array_merge($special, $answer, $thread ? [$thread] : [], $hapActs, $core, $extra, $upgrades), 'later' => $later, 'tiers' => $lockedUp, 'happening' => $hap];
+    $offer = array_merge($special, $answer, $thread ? [$thread] : [], $hapActs, $core, $extra, $upgrades);
+    if ($uid > 0 && setting('maplewold_side_quests_open') === '1') {   // 2.8.101 Maplewold side quests: the act a village quest step asks for is on offer to that gnome (when its time is now)
+        require_once __DIR__ . '/village_quests.php';
+        if (($vqa = village_quest_pool_act($uid, $loc)) && !in_array($vqa['slug'], array_column($offer, 'slug'), true)) array_unshift($offer, $vqa);
+    }
+    return ['offer' => $offer, 'later' => $later, 'tiers' => $lockedUp, 'happening' => $hap];
 }
 
 /**

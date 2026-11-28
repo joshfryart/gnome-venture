@@ -1,0 +1,29 @@
+# What the 17 village errands of journey_errands_villages.txt give the first time, and the things carried in their steps (2026-11-28;
+# claude/PROPOSAL-HOLLOW-MASTER.md 17; notes: claude/maplewold-side-quests-notes.md). Read by includes/village_quests.php (2.8.101). The same rows
+# as journey_extras.txt (see its header), kept in a file of its own so that file's counts stay as the lint wants them. No pipe inside a field.
+#
+# PAGE   | slug | title | text              (an Almanac page; counts for the Standing "pages" row)
+# ITEM   | slug | Name | what it is         (carried for an errand, never sold or kept)
+
+# ---------------------------------------------------------------- Almanac pages (17): one a village
+PAGE|acornby-seventh-seat|The Seventh Seat|Seven log seats round the Acornby fire, drawn from above. The seventh is mossier than the rest. Two signatures under it, one of them a tooth mark.
+PAGE|birchhollow-loan-book|The Birchhollow Loan Book|"One door, to be returned." Under it, in newer ink: "Returned, in fair condition, some boots." And under that: "One bridge, lent to a brook."
+PAGE|mossgate-bell-note|The Bell in the Moss|A rubbing of the Mossgate bell, taken while it lay on the ground. The moss came out on the paper too, as a soft green ring.
+PAGE|shellhollow-plank-tally|Three Planks Short|A drawing of the Shellhollow jetty with three planks shaded grey. An arrow goes from them to a boat, and another arrow comes back.
+PAGE|pebblestead-crab-signals|Signals, by Crab|Burdock Oakenpot's table of crab signals: two flags, four waves. Every row reads "boat" except the last, which he has declined to write out.
+PAGE|iciclecrest-fourth-road|The Fourth Road|Sorrel Fiddlewood's sheet from the tower top. Three roads in ink, and a fourth in green dots under the snow, lamp to lamp, marked "wakes where folk walk".
+PAGE|snowcombe-egg-test|The Egg Test|Elm Wickerby's record of the top pool: one egg, since Tuesday. Then a line across the page. Then: one egg, four minutes. "Adequate. B. N."
+PAGE|frondthorpe-two-shoots|Two From One Stone|A pressed avocado leaf and a sketch of two shoots from one stone. Paw prints go across the corner of the page. They were there before the sketch.
+PAGE|orchiddell-bee-string|The Bee String|A drawing of the day the Orchiddell bees came down from the thatch in one line. The hole they left is drawn too, with a small bird in it.
+PAGE|stonethorpe-ash-book|Ash for the Beds|Fennel Fiddlewood's list of who took a bucket of ash and what they brought back: beans, corn, a towel that was not theirs.
+PAGE|flintcove-door-notes|Notes on the Forge Door|Three notes in a small careful hand, pinned one over another. "Need flint." "Thank you." "Open. Please knock."
+PAGE|fernden-pudding-thirds|Hedgerow Pudding, in Thirds|The Fernden pudding as far as anyone has it: what the hedge gives, then grain, then a cloth. The last third is written in at last: "leave it alone".
+PAGE|hazelmere-score-book|The Hazelmere Score Book|The last page of the conker book. Three all, "light stopped play", and a long gap. Then, in fresh ink, the fourth strike.
+PAGE|froststead-sled-chalk|Chalk off the Sled|A copy of the chalk on the big sled's side: how far, what load, who waxed it. The first answers are guesses. The last three are not.
+PAGE|sleetford-corrections|Corrections to the Fells|Sage Hollowell's sheet of the Long Night Fells with a wall redrawn, a flock moved and, in the margin, "wind: less".
+PAGE|brambleburrow-fox-stone|The Fox's Stone|A rubbing of the flat stone by the Brambleburrow gate, with the hollow worn in it. There is a paw print in red paint on the back of the page.
+PAGE|sprayholt-tide-rail|The Tide Rail|A strip of paper rubbed along the Sprayholt rail: a notch a tide, a long bare stretch, a post, and one new notch at the hour the sea said.
+
+# ---------------------------------------------------------------- carried things (2)
+ITEM|ash-bucket|Bucket of Ash|Fine grey ash dug from the Stonethorpe pools. Beans like it.
+ITEM|mitten-parcel|Parcel of Mittens|Mittens knitted at Froststead while the glue dried. No two pairs match.

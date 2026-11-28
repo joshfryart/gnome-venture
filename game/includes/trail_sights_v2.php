@@ -2,8 +2,9 @@
 declare(strict_types=1);
 
 /**
- * Sights v2 (2.8.99, claude/proposal-sights-rework.md "one tap, one gift, one stamp"), slices 1 to 3 of its section 5.1. Everything here is dark behind the
- * setting sights_v2_open (default 0): with it off nothing in this file is called and the Sights work exactly as before.
+ * Sights v2 (2.8.99, claude/proposal-sights-rework.md "one tap, one gift, one stamp"), slices 1 to 3 of its section 5.1; 2.8.101 adds slices 4 to 8 and 10
+ * (stamps and the area count, errands, the bar feed, Standing and Lasting marks, the garden Sight, the wording; slice 9, the puzzle, is not built). Everything
+ * here is behind the setting sights_v2_open (default 1 since 2.8.101): with it off nothing in this file is called and the Sights work exactly as before.
  *  - the card: name, one line, "Gives:" words, at most one errand line (your next step only), one villager line (only when one is there now), one Almanac line,
  *    one button with the verb and the noun. A resting Sight says "Resting. Back in N sleeps."; a Sight waiting for its time says when, with no button.
  *  - tap the picture on the map: the gnome walks there (trail_go) and the card opens.
@@ -18,6 +19,9 @@ function sights_v2_on(): bool
 {
     return setting('sights_v2_open') === '1';
 }
+
+/** 2.8.101: under v2 a villager's chance to be at a Sight (trail_sight_folk_here, rows without a clockwork schedule) is scaled to this share. */
+const SIGHTS_V2_FOLK_PCT = 60;
 
 /** The seven words a "Gives:" line may use, in the order they are shown (things you can hold first). */
 const SIGHTS_V2_GIVE_WORDS = ['food', 'seeds', 'things', 'Petals', 'a boost', 'know-how', 'a tip'];
@@ -207,7 +211,9 @@ function sights_v2_card_html(array $u, array $sc, array $m, array $loc, bool $ne
     foreach (trail_sight_quest_notes($uid, $slug) as [$qt, , , $st]) if ($st === 'next') { $lines[] = '<p class="sgv2l sgq">📜 Errand: <b>' . e($qt) . '</b> (your next step)</p>'; break; }
     foreach (trail_sight_folk_here($slug, $now, $uid) as $fh) { $lines[] = sights_v2_folk_line($u, $sc, $m, $fh, $now, $near, $exp); break; }
     $seen = false; try { $seen = (bool)q_val('SELECT 1 FROM trail_sight_first WHERE user_id = ? AND slug = ?', [$uid, $slug]); } catch (Throwable $e) {}
-    $lines[] = '<p class="sgv2l sgpage">📖 ' . ($seen ? 'Its page is in Wren\'s Almanac.' : 'First visit: a new page for Wren\'s Almanac.') . '</p>';
+    $stamp = $seen ? sights_v2_stamp($uid, $row) : null;   // 2.8.101 slice 4: a Sight already seen shows its stamps ("Wishes 3 of 10") with the named prize
+    if ($stamp) $lines[] = '<p class="sgv2l sgstamp">🪨 ' . e(sights_v2_stamp_line($stamp)) . ($stamp['prize'] !== '' && $stamp['have'] < $stamp['goal'] ? ' <small class="muted">' . e($stamp['prize']) . '</small>' : '') . '</p>';
+    else $lines[] = '<p class="sgv2l sgpage">📖 ' . ($seen ? 'Its page is in Wren\'s Almanac.' : 'First visit: a new page for Wren\'s Almanac.') . '</p>';
     $label = sights_v2_button_label($row, $name);
     if ($m['left'] < 1) $act = '<p class="sgrest">' . e(sights_v2_rest_line(sights_v2_rest_sleeps($u, $sc, $row))) . '</p>';
     elseif ($row['when'] !== '-' && !trail_sight_cond_ok((string)$row['when'], $now)) $act = '<p class="sgrest">' . e(sights_v2_gate_line($row)) . '</p>';
@@ -286,10 +292,278 @@ function sights_v2_result_html(): string
     if (($r['lucky'] ?? '') !== '') $h .= '<p class="sglucky">' . e((string)$r['lucky']) . '</p>';
     if (($r['hint'] ?? '') !== '') $h .= '<p class="sghint">' . e((string)$r['hint']) . '</p>';
     if (!empty($r['page'])) $h .= '<p class="sgpage">📖 New page for Wren\'s Almanac</p>';
+    if (($r['area'] ?? '') !== '') $h .= '<p class="sgarea">' . e((string)$r['area']) . '</p>';   // 2.8.101 slice 4: "Sights of the Maplewold 15 of 82"
+    if (($r['also'] ?? '') !== '') $also = (string)$r['also'];   // 2.8.101 slice 6: the bar of the nearer stop ("Cloverholt Cheer +3")
     if ($also !== '') $h .= '<p class="sgalso">Also: ' . e($also) . '</p>';
     if (($r['rest'] ?? '') !== '') $h .= '<p class="sgrest">' . e((string)$r['rest']) . '</p>';
     $h .= '<p class="actrow"><a class="btn primary" href="' . e(url('adventure.php')) . '" data-pop-close>Lovely</a></p>';
     return '<dialog class="picker hubpop sginline sgpromote sgres" id="hubpop-tsightres" aria-labelledby="hubpop-tsightres-t" open><div class="pickbox">'
         . '<div class="pickhead"><h3 id="hubpop-tsightres-t">' . e((string)($r['icon'] ?? '🔎')) . ' ' . e((string)($r['title'] ?? 'A Sight')) . '</h3><a class="pickx" href="' . e(url('adventure.php')) . '" data-pop-close aria-label="Close">✕</a></div>'
         . '<div class="hubcard sgcards">' . $h . '</div></div></dialog>';
+}
+
+// ================================================================ 2.8.101: slices 4 to 8 and 10 (slice 9, the one-move puzzle, is not built)
+
+// ---------------------------------------------------------------- slice 4: stamps (the old tallies, "Wishes 3 of 10")
+
+/**
+ * The stamp of a Sight row for this gnome: its tally (the first tally= token, or $key) with the goal the row's own tokens name (tn= / tl= of that key:
+ * the smallest goal not passed yet, else the last) and the prize at that goal. null = the row counts nothing.
+ * ['key', 'label' => 'Wishes', 'have', 'goal' (0 = no goal), 'prize' => 'At 10: the page The Dandelion Clocks' or ''].
+ */
+function sights_v2_stamp(int $uid, array $row, string $key = ''): ?array
+{
+    $toks = trail_sight_tokens((string)$row['rewards']);
+    if ($key === '') foreach ($toks as $t) if (str_starts_with($t['tok'], 'tally=')) { $key = substr($t['tok'], 6); break; }
+    if ($key === '') return null;
+    $goals = [];
+    foreach ($toks as $t) if ($t['cond'] !== '' && preg_match_all('/(?:^|[\/,])t[nl]=' . preg_quote($key, '/') . ':(\d+)/', $t['cond'], $mm)) foreach ($mm[1] as $g) $goals[(int)$g] ??= $t['tok'];
+    ksort($goals);
+    $have = 0; try { $have = (int)(trail_sight_tallies($uid)[$key] ?? 0); } catch (Throwable $e) {}
+    $goal = 0; foreach (array_keys($goals) as $g) { $goal = $g; if ($g >= $have) break; }
+    $prize = '';
+    if ($goal > 0) {
+        $tok = $goals[$goal]; [$k, $v] = array_pad(explode('=', $tok, 2), 2, '');
+        $what = match ($k) {
+            'page' => 'the page ' . (trail_sight_pages()[$v][2] ?? ucfirst(str_replace('-', ' ', $v))),
+            'title' => 'the title ' . $v,
+            default => 'a prize',
+        };
+        $prize = 'At ' . $goal . ': ' . $what;
+    }
+    return ['key' => $key, 'label' => ucfirst(str_replace(['-', '_'], ' ', $key)), 'have' => $have, 'goal' => $goal, 'prize' => $prize];
+}
+
+/** "Stamps: Wishes 3 of 10" (past the goal: "10 of 10"; no goal: "Stamps: Wishes 3"). */
+function sights_v2_stamp_line(array $s): string
+{
+    return 'Stamps: ' . $s['label'] . ' ' . ($s['goal'] > 0 ? min($s['have'], $s['goal']) . ' of ' . $s['goal'] : $s['have']);
+}
+
+// ---------------------------------------------------------------- slice 4: the Sights of an area (trail_sight_seen)
+
+/** [slug => true]: the Sights that stand on the roads inside one area (both ends in it; a road between two areas belongs to neither). Cached. */
+function sights_v2_area_slugs(int $rid): array
+{
+    static $c = [];
+    if (isset($c[$rid])) return $c[$rid];
+    require_once __DIR__ . '/trail_art.php';
+    $all = trail_sights_all(); $au = trail_authored_all(); $out = [];
+    foreach (q('SELECT r.id FROM routes r JOIN locations la ON la.id = r.a_id JOIN locations lb ON lb.id = r.b_id WHERE la.region_id = ? AND lb.region_id = ?', [$rid, $rid])->fetchAll(PDO::FETCH_COLUMN) as $route) {
+        foreach ((array)($au[(string)$route]['sections'] ?? []) as $s) foreach ((array)($s['objs'] ?? []) as $ob) {
+            $key = (string)($ob[2] ?? '');
+            if (strncmp($key, 'lm-', 3) === 0 && isset($all[substr($key, 3)])) $out[substr($key, 3)] = true;
+        }
+    }
+    return $c[$rid] = $out;
+}
+
+/** The areas a Sight use on this road counts for: the area(s) of its two ends whose list has the Sight, else the start's area (counted, in no area's total). */
+function sights_v2_use_regions(int $route, string $slug): array
+{
+    $r = q_one('SELECT la.region_id ra, lb.region_id rb FROM routes r JOIN locations la ON la.id = r.a_id JOIN locations lb ON lb.id = r.b_id WHERE r.id = ?', [$route]);
+    if (!$r) return [];
+    $rs = array_values(array_unique([(int)$r['ra'], (int)$r['rb']]));
+    $in = array_values(array_filter($rs, fn($x) => isset(sights_v2_area_slugs($x)[$slug])));
+    return $in ?: [$rs[0]];
+}
+
+/** Note a Sight as seen in an area (insert only). true = new (the first visit there). */
+function sights_v2_seen_add(int $uid, int $rid, string $slug): bool
+{
+    if ($uid < 1 || $rid < 1) return false;
+    trail_sights_ensure_tables();
+    try {
+        if (q_val('SELECT 1 FROM trail_sight_seen WHERE user_id = ? AND region_id = ? AND slug = ?', [$uid, $rid, $slug])) return false;
+        db_insert('trail_sight_seen', ['user_id' => $uid, 'region_id' => $rid, 'slug' => $slug]);
+        return true;
+    } catch (Throwable $e) { return false; }
+}
+
+/** Forget this request's backfill memo (tests). */
+function sights_v2_seen_reset(): void
+{
+    $GLOBALS['gv_sights_v2_bf'] = [];
+}
+
+/**
+ * Backfill once per gnome (the private tally seen#bf): Maplewold Sights from trail_sight_first, the rest from trail_sight_uses (the road says the area).
+ * Visits older than that on a shared Sight whose cooldown row is gone count in no area (the news post says so).
+ */
+function sights_v2_seen_backfill(int $uid): void
+{
+    if ($uid < 1 || isset($GLOBALS['gv_sights_v2_bf'][$uid])) return;
+    $GLOBALS['gv_sights_v2_bf'][$uid] = true;
+    trail_sights_ensure_tables();
+    try {
+        if ((int)(trail_sight_tallies($uid)['seen#bf'] ?? 0) > 0) return;
+        $na = (int)q_val("SELECT id FROM regions WHERE code = 'NA'");
+        if ($na > 0) foreach (q('SELECT slug FROM trail_sight_first WHERE user_id = ?', [$uid])->fetchAll(PDO::FETCH_COLUMN) as $s) if (isset(sights_v2_area_slugs($na)[$s])) sights_v2_seen_add($uid, $na, (string)$s);
+        foreach (q('SELECT DISTINCT route_id, slug FROM trail_sight_uses WHERE user_id = ?', [$uid])->fetchAll() as $r) foreach (sights_v2_use_regions((int)$r['route_id'], (string)$r['slug']) as $rid) sights_v2_seen_add($uid, $rid, (string)$r['slug']);
+        trail_sight_tally_set($uid, 'seen#bf', 1);
+    } catch (Throwable $e) { /* no tables yet */ }
+}
+
+/** [seen, total] Sights of an area for this gnome. */
+function sights_v2_area_count(int $uid, int $rid): array
+{
+    $area = sights_v2_area_slugs($rid);
+    sights_v2_seen_backfill($uid);
+    $have = 0;
+    try { foreach (q('SELECT slug FROM trail_sight_seen WHERE user_id = ? AND region_id = ?', [$uid, $rid])->fetchAll(PDO::FETCH_COLUMN) as $s) if (isset($area[$s])) $have++; } catch (Throwable $e) {}
+    return [$have, count($area)];
+}
+
+/** "Sights of the Maplewold 15 of 82" ('' for an area with no Sights). */
+function sights_v2_area_line(int $uid, int $rid): string
+{
+    [$have, $tot] = sights_v2_area_count($uid, $rid);
+    if ($tot < 1) return '';
+    $n = (string)q_val('SELECT gnomish_name FROM regions WHERE id = ?', [$rid]);
+    return 'Sights of ' . (str_starts_with($n, 'The ') ? 'the ' . substr($n, 4) : $n) . ' ' . $have . ' of ' . $tot;
+}
+
+/** The head of the Almanac's Sights chapter: one line per area the gnome has seen a Sight in, and the area they stand in. */
+function sights_v2_almanac_head_html(array $u): string
+{
+    $uid = (int)$u['id'];
+    sights_v2_seen_backfill($uid);
+    $rids = [];
+    try { $rids = array_map('intval', q('SELECT DISTINCT region_id FROM trail_sight_seen WHERE user_id = ?', [$uid])->fetchAll(PDO::FETCH_COLUMN)); } catch (Throwable $e) {}
+    $here = (int)q_val('SELECT region_id FROM locations WHERE id = ?', [(int)($u['location_id'] ?? 0)]);
+    if ($here > 0 && !in_array($here, $rids, true)) array_unshift($rids, $here);
+    $h = '';
+    foreach ($rids as $rid) if (($l = sights_v2_area_line($uid, $rid)) !== '' && preg_match('/^(.*) (\d+ of \d+)$/', $l, $m)) $h .= '<li>📖 ' . e($m[1]) . ' <b>' . e($m[2]) . '</b></li>';
+    return $h === '' ? '' : '<div class="sgv2area"><p class="help">Wren\'s Almanac: every Sight you use puts its page here.</p><ul>' . $h . '</ul></div>';
+}
+
+// ---------------------------------------------------------------- slice 5: errands (the Sight quest lines in the one errand list), the Journey step, Standing
+
+/** The open Sight lines as errand list rows ("on the Trail", the next step and where). '' when none. */
+function sights_v2_errands_html(array $u): string
+{
+    $h = '';
+    foreach (trail_sight_quests_of((int)$u['id']) as [$q, $done, $isDone]) {
+        if ($isDone) continue;
+        $next = '';
+        foreach ($q['beats'] as $i => $b) if (!in_array($i, $done, true) && trail_sight_beat_open($q, $done, $i)) { $next = $b[1] . ($b[0] !== '' && $b[0][0] !== '@' ? ' (' . trail_sight_label($b[0])[0] . ')' : ''); break; }
+        $h .= '<li>' . e($q['icon']) . ' <b>' . e($q['title']) . '</b> <span class="tag">on the Trail</span> <small class="muted">' . count($done) . ' of ' . count($q['beats']) . '</small>'
+            . '<br><small class="muted">' . ($next !== '' ? 'Next: ' . e($next) . ' · ' : '') . 'From ' . e(trail_sight_split_who($q['giver'])[0]) . '</small></li>';
+    }
+    return $h;
+}
+
+/** Journey v2 step kind `sight`: a slug (that Sight used, ever), area / zone (N different Sights of the chapter's area), kind:K (N Sights of that kind). [now, goal]. */
+function sights_v2_journey_eval(int $uid, int $rid, string $spec, int $qty): array
+{
+    $spec = trim($spec); $qty = max(1, $qty);
+    try {
+        if ($spec === 'area' || str_starts_with($spec, 'area') || str_starts_with($spec, 'zone')) { [$have, $tot] = sights_v2_area_count($uid, $rid); return [$have, min($qty, max(1, $tot))]; }
+        if (str_starts_with($spec, 'kind:')) {
+            $k = explode(':', $spec)[1] ?? '';
+            $n = count(array_filter(q('SELECT slug FROM trail_sight_first WHERE user_id = ?', [$uid])->fetchAll(PDO::FETCH_COLUMN), fn($s) => in_array($k, sights5_kinds((string)$s), true)));
+            return [$n, $qty];
+        }
+        return [(int)(bool)q_val('SELECT 1 FROM trail_sight_first WHERE user_id = ? AND slug = ?', [$uid, $spec]), 1];
+    } catch (Throwable $e) { return [0, 0]; }
+}
+
+/** The area of a Sight line: the one holding most of its Sights (ties: the lower id). 0 = none. */
+function sights_v2_quest_region(array $q): int
+{
+    static $c = [];
+    if (isset($c[$q['slug']])) return $c[$q['slug']];
+    $best = 0; $bn = 0;
+    foreach (q('SELECT id FROM regions ORDER BY id')->fetchAll(PDO::FETCH_COLUMN) as $rid) {
+        $area = sights_v2_area_slugs((int)$rid);
+        $n = count(array_filter($q['beats'], fn($b) => isset($area[$b[0]])));
+        if ($n > $bn) { $bn = $n; $best = (int)$rid; }
+    }
+    return $c[$q['slug']] = $best;
+}
+
+/** Standing, Folk errands: finished Sight lines of this area, one errand each, at most 2 (of the row's 5). */
+function sights_v2_standing_errands(int $uid, int $rid): int
+{
+    $all = trail_sight_quests(); $n = 0;
+    try { foreach (q('SELECT quest FROM user_sight_quests WHERE user_id = ? AND done_at IS NOT NULL', [$uid])->fetchAll(PDO::FETCH_COLUMN) as $qs) if (isset($all[$qs]) && sights_v2_quest_region($all[$qs]) === $rid) $n++; } catch (Throwable $e) {}
+    return min(2, $n);
+}
+
+// ---------------------------------------------------------------- slice 6: the bar feed ("Also: Cloverholt Cheer +3"); slice 7: Lasting marks on Sights
+
+/** The bar a Sight feeds: data/trail_sight_bars.txt (slug|bar) first; else crossings and things built (mills, wagons, walls) Repairs; fishing, food, seeds Larder; the rest Cheer. */
+function sights_v2_bar(array $row): string
+{
+    static $file = null;
+    if ($file === null) { $file = []; foreach (trail_sight_data_lines('bars') as $l) { [$s, $b] = array_pad(array_map('trim', explode('|', $l, 2)), 2, ''); if (in_array($b, ['repairs', 'larder', 'cheer'], true)) $file[$s] = $b; } }
+    $slug = (string)($row['slug'] ?? '');
+    if (isset($file[$slug])) return $file[$slug];
+    $kinds = $slug !== '' ? sights5_kinds($slug) : [];
+    if (in_array('crossing', $kinds, true)) return 'repairs';
+    if (in_array('fishing', $kinds, true)) return 'larder';
+    if (in_array('rest', $kinds, true)) return 'cheer';
+    if (preg_match('/bridge|ford|mill|wagon|wall|fence|gate|stile|causeway|cart|well|hut|lock|dam|post|sign/', $slug . ' ' . strtolower((string)($row['verb'] ?? '')))) return 'repairs';
+    $g = sights_v2_gives($row + ['rewards' => '']);
+    return in_array('food', $g, true) || in_array('seeds', $g, true) ? 'larder' : 'cheer';
+}
+
+/** The nearer stop of the road (a location id): the first half of the sections = where the walk started, the rest = where it goes. */
+function sights_v2_bar_stop(array $exp, array $sc): int
+{
+    $S = max(1, (int)($sc['st']['S'] ?? 1));
+    return (int)$sc['st']['sec'] * 2 + 1 <= $S ? (int)$exp['from_id'] : (int)$exp['to_id'];
+}
+
+/** Feed +3 (a miss: +1) to one bar of a rest stop the gnome has been to, with Lasting marks on. The "Also:" line ("Cloverholt Cheer +3"), or ''. */
+function sights_v2_bar_feed(array $u, array $loc, string $bar, bool $half): string
+{
+    $uid = (int)$u['id'];
+    if (setting('stop_marks_open') !== '1' || !$loc) return '';
+    require_once __DIR__ . '/stops.php'; require_once __DIR__ . '/roads.php';
+    if (!stop_marks_active($uid) || !stop_is_place($loc) || !place_known($uid, $loc) || !isset(STOP_METERS[$bar])) return '';
+    $was = isset(mark_latched($uid, (int)$loc['id'])[$bar]);
+    $pts = $half ? 1 : 3;
+    mark_bar_add($uid, $loc, $bar, $pts);
+    return $loc['name'] . ' ' . STOP_METERS[$bar][1] . ($was ? ' kept up' : ' +' . $pts);
+}
+
+/** The Lasting marks context of a Sight on this road: route, from / to (the road's two ends), land. */
+function sights_v2_mark_ctx(array $exp, array $sc): array
+{
+    $route = (int)substr((string)($sc['row']['map_key'] ?? ''), 6);
+    if ($route < 1) $route = (int)($exp['route_id'] ?? 0);
+    return array_filter(['route' => [(string)$route], 'from' => [(int)$exp['from_id']], 'to' => [(int)$exp['to_id']], 'land' => (string)(exp_scene($exp)['land'] ?? '')], fn($v) => $v !== '' && $v !== []);
+}
+
+/** [stop check %, gather extra %] of the gnome's Lasting marks on this road's Sights (0, 0 with Lasting marks off). */
+function sights_v2_marks(int $uid, array $exp, array $sc): array
+{
+    if (setting('stop_marks_open') !== '1') return [0, 0];
+    require_once __DIR__ . '/stop_mark_hooks.php';
+    $ctx = sights_v2_mark_ctx($exp, $sc);
+    return [mark_fx($uid, 'check', $ctx), mark_fx($uid, 'gather', $ctx)];
+}
+
+// ---------------------------------------------------------------- slice 8: the garden Sight of each area
+
+/** [area code => [Sight slug, flower slug]] from data/trail_sight_garden.txt (test override: $GLOBALS['gv_sight_garden_rows']). */
+function sights_v2_garden_rows(): array
+{
+    if (isset($GLOBALS['gv_sight_garden_rows'])) return $GLOBALS['gv_sight_garden_rows'];
+    static $c = null;
+    if ($c === null) { $c = []; foreach (trail_sight_data_lines('garden') as $l) { $p = array_map('trim', explode('|', $l)); if (count($p) >= 3) $c[$p[0]] = [$p[1], $p[2]]; } }
+    return $c;
+}
+
+/** The first visit to an area's garden Sight: 1 seed of the area's native flower (give_item; a gift never opens or closes a shelf of the seed ladder). The line, or ''. */
+function sights_v2_garden_gift(int $uid, int $rid, string $slug): string
+{
+    $code = (string)q_val('SELECT code FROM regions WHERE id = ?', [$rid]);
+    [$gs, $fl] = sights_v2_garden_rows()[$code] ?? ['', ''];
+    if ($gs !== $slug || $fl === '') return '';
+    $p = q_one('SELECT p.seed_item_id, i.name FROM plants p JOIN items i ON i.id = p.seed_item_id WHERE p.slug = ?', [$fl]);
+    if (!$p) return '';
+    give_item($uid, (int)$p['seed_item_id'], 1);
+    return '🌱 1 × ' . $p['name'] . ' (a flower of this area, for your garden)';
 }

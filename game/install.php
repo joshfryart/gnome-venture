@@ -97,6 +97,11 @@ if (is_post()) {
             foreach (settings_schema() as $k => $def) {
                 set_setting($k, (string)$def['default']);
             }
+            // 2.8.101: the test install (tests/walk.sh WALK_SETTINGS) can start with some settings changed, e.g. the Hollow features off, before
+            // anything is imported. Only names of the settings list, set by the server's environment, never by the page.
+            foreach (preg_split('/\s+/', trim((string)getenv('GV_INSTALL_SETTINGS'))) as $kv) {
+                if (preg_match('/^([a-z0-9_]+)=(.*)$/', $kv, $m) && array_key_exists($m[1], settings_schema())) set_setting($m[1], $m[2]);
+            }
             set_setting('site_name', $v['site_name'] ?: 'Gnome Venture');
             // Links in emails: the address used to install (the admin can change it in Game settings)
             $host = preg_replace('/[^A-Za-z0-9.:\-\[\]]/', '', (string)($_SERVER['HTTP_HOST'] ?? 'localhost'));
@@ -110,6 +115,7 @@ if (is_post()) {
             }
             set_setting('db_version', APP_VERSION);
             setting('__reload__');
+            if (setting('seed_ladder_open') === '1') set_setting('seed_ladder_since', now());   // 2.8.101 the seed ladder is on from the start: every gnome of a fresh install is new to it (none is an "old gnome" who keeps its seeds)
             seed_starter_content();
             $uid = db_insert('users', [
                 'username' => $v['admin_user'], 'email' => strtolower($v['admin_email']),

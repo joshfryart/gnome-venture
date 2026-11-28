@@ -89,7 +89,7 @@ function validate_input(array $fields, string $table, int $id): array
                 break;
             case 'select':
                 if (!array_key_exists($raw, $def['options'])) { $errors[] = "Pick a valid $label."; break; }
-                $row[$name] = $raw;
+                $row[$name] = isset($def['null_option']) && $raw === $def['null_option'] ? null : $raw;   // 2.8.101: a select may stand for NULL (the seed ladder's "By the rule")
                 break;
             case 'fk':
                 if ($raw === '' || $raw === '0') {
@@ -340,7 +340,7 @@ if ($action === 'edit' || $action === 'new') {
       <input type="hidden" name="do" value="save">
       <input type="hidden" name="id" value="<?= (int)($record['id'] ?? 0) ?>">
       <?php foreach ($fields as $name => $def):
-          $val = $record[$name] ?? '';
+          $val = $record[$name] ?? ($def['null_option'] ?? '');   // 2.8.101: NULL shows as the select's null option
           $n = 'f[' . e($name) . ']'; ?>
         <?php if ($def['type'] === 'bool'): ?>
           <label class="check"><input type="checkbox" name="<?= $n ?>" value="1" <?= (int)$val ? 'checked' : '' ?>> <?= e(f_label($name, $def)) ?></label>

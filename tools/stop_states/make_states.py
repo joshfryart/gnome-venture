@@ -9,6 +9,9 @@ Hard pixels only (nearest neighbour, no soft edges), so the Hearth Pop look stay
   work   = stepped-diagonal / hand-mask blend of ruin and fixed + builder's props (scaffold, ladder, planks, lantern)
 Proposal: claude/proposal-stop-states.md (sections 4 and 5).
 
+Every stop picture (slices 2-4 of the stop proposal): python3 tools/stop_states/make_states.py stops [--sheets DIR]
+(see stops_recipe.py for what it writes).
+
 Town recipe (claude/proposal-town-states.md section 2, slice 2): run from the repo root
 
     python3 tools/stop_states/make_states.py town [--out DIR] [--sheet SHEET.png]
@@ -1318,13 +1321,19 @@ def town_main(out, sheet, check_only=False, only=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('recipe', nargs='?', default='stop', choices=('stop', 'town'))
+    ap.add_argument('recipe', nargs='?', default='stop', choices=('stop', 'town', 'stops'))
     ap.add_argument('--out', default=None)
     ap.add_argument('--look', default='grassland_maplewold')
     ap.add_argument('--kinds', default='mill,shrine,ferry')
     ap.add_argument('--sheet', default=None, help='town: contact sheet path (3 towns x 3 states, 2x + 1x)')
     ap.add_argument('--only', default=None, help='town: comma list of layout keys (town-ca,town,stop-market) to make')
+    ap.add_argument('--sheets', default=None, help='stops: folder for the contact sheets (one per kind, 2x + 1x)')
+    ap.add_argument('--check', action='store_true', help='stops: build and assert, write nothing')
     o = ap.parse_args()
+    if o.recipe == 'stops':                     # every stop twin, header, small picture, badge, dress prop: stops_recipe.py
+        import stops_recipe
+        stops_recipe.main(o.out, o.sheets, o.only.split(',') if o.only else None, o.check)
+        return
     if o.recipe == 'town':
         town_main(o.out or SCENES, o.sheet, only=o.only.split(',') if o.only else None)
         return

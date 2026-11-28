@@ -140,7 +140,13 @@ if (!$hub && !in_array($node['kind'], ['market', 'hub'], true)) {
     <?= place_switcher_html($node, 'here') ?>
     <?php if (setting('ppal_open') === '1' || is_admin()) { require_once __DIR__ . '/includes/puzzle_pals.php'; echo ppal_here_html($u, (int)$node['id']); }   // a waiting Puzzle Pal shows on the Here page too, not only World ?>
     <?php if (stop_is_place($node)): $stType = stop_type_of($node); ?>
+      <?php $saSt = setting('stop_art_states_open') === '1' ? (function () use ($uid, $node): string { require_once __DIR__ . '/includes/stop_art.php'; return stop_art_on() && in_array($node['kind'], ['village', 'haven'], true) ? stop_art_state_here($uid, $node) : ''; })() : '';   // 2.8.101 stop art states ?>
+      <?php if ($saSt !== ''): $saArt = stop_art_file($stType, $saSt); ?>
+      <?= str_replace('<header class="ph', '<header class="ph ' . e(stop_art_cls($saArt, $saSt)), place_header_html($saArt, $node['name'], 'Rest stop · ' . (string)$node['region'], $node['name'], '', [$road ? '🛣️ ' . e($road['name']) : '🌿 Hidden village, off the road', stop_art_here_tag_html($uid, $node)])) ?>
+      <?= stop_art_banner_html($uid, $node) ?>
+      <?php else: ?>
       <?= place_header_html(stop_art_file($stType), $node['name'], 'Rest stop · ' . (string)$node['region'], $node['name'], '', [$road ? '🛣️ ' . e($road['name']) : '🌿 Hidden village, off the road']) ?>
+      <?php endif; ?>
     <?php else: ?>
       <h1><?= $kindIcons[$node['kind']] ?? '📍' ?> <?= e($node['name']) ?></h1>
       <?= scene_place_banner($node, $node['name']) ?>
@@ -150,6 +156,7 @@ if (!$hub && !in_array($node['kind'], ['market', 'hub'], true)) {
     <?php if (stop_is_place($node)): ?>
       <?php /* v2.0.65: the "Rest stop · a small village on the road …" line is gone: the place header says rest stop, and the road is a chip there */ ?>
       <?= local_panel($u, $node) ?>
+      <?php if (setting('maplewold_side_quests_open') === '1') { require_once __DIR__ . '/includes/village_quests.php'; echo village_quest_card_html($u, $node, 'town.php'); }   // 2.8.101 Maplewold side quests ?>
       <?php $mine = q_one('SELECT id, garden_name FROM plots WHERE user_id = ? AND village_id = ?', [$uid, $node['id']]);
       if ($mine): ?><p>🏡 Your garden <a href="<?= e(url('garden.php')) ?>"><b><?= eu($mine['garden_name'] ?: 'Garden') ?></b></a> is here.</p><?php endif; ?>
     <?php else: ?>

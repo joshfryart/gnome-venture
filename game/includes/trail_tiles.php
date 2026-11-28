@@ -644,6 +644,7 @@ function trail_view_html(array $u, array $exp, array $sc, bool $busy, bool $figh
     $sightMarks = [];   // v2.6.68 Trail Sights: where a Sight is ready (a gold ! over the landmark)
     $sightAll = !$busy ? trail_sights_marks($u, $sc) : [];
     foreach ($sightAll as $sm) $sightMarks[$sm['x'] . ',' . $sm['y']] = $sm['left'] > 0;   // 2.7.01: a used-up Sight keeps a faded spyglass (false)
+    if ($sightAll && function_exists('sights_v2_on') && sights_v2_on()) foreach ($sightAll as $sm) if ($sm['left'] < 1) $sightMarks[$sm['x'] . ',' . $sm['y']] = 'leaf:' . sights_v2_rest_sleeps($u, $sc, $sm['row']);   // 2.8.101 Sights v2: a resting Sight shows a grey leaf with the sleeps left
     $folkMap = !$busy ? trail_sights_folk_on_map($u, $exp, $sc, $sightAll, true) : [];
     $sgTaps = $sightAll && $phase === 'section' && function_exists('sights_v2_on') && sights_v2_on() ? sights_v2_map_taps($sc, $sightAll) : [];   // 2.8.99 Sights v2: a tap on a Sight's picture walks there and opens its card
     $folkTiles = []; foreach ($folkMap as $fi => $fe) $folkTiles[$fe[0] . ',' . $fe[1]] = $fi;   // tap a villager: their card   // villagers out and about at a Sight now

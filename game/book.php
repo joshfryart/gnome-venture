@@ -479,6 +479,7 @@ page_header('My Almanac');
   <div class="spread<?= $openId ? ' reading' : '' ?>">
     <div class="leaf left">
       <h2><?= e($chapterLabel($tab)) ?> <small><?= (int)($chapters[$tab]['have'] ?? 0) ?>/<?= (int)($chapters[$tab]['total'] ?? 0) ?></small></h2>
+      <?php if ($tab === 'Sights' && isset($u) && $u && setting('sights_v2_open') === '1') { require_once __DIR__ . '/includes/trail_sights.php'; echo sights_v2_almanac_head_html($u); }   // 2.8.101 Sights v2: "Sights of the Maplewold 15 of 82" ?>
       <details class="toc" id="toc" open><summary>Contents</summary>
       <?php foreach ($byCat as $cat => $list):
           if ($fcat !== '' && $cat !== $fcat) continue;

@@ -42,7 +42,7 @@ ok('7 lair overrides at band top (45 tier 4, 55 tier 5)', count($lairs) === 7 &&
 ok('pf_creatures_v2.txt: one base row for each creature, 17 cells', array_keys($pfFile) == $slugs && !array_filter($pfFile, fn($c) => count($c) !== 17 || $c[2] !== '='), json_encode(array_diff($slugs, array_keys($pfFile))));
 
 echo "== world_v2_open = 0: none of it\n";
-ok('setting defaults to 0', setting('world_v2_open') === '0');
+ok('setting defaults to 1, stored 0 on this install (2.8.101: default on; the suite harness installs it 0)', settings_schema()['world_v2_open']['default'] === '1' && setting('world_v2_open') === '0');
 ok('no v2 creature in the world', !q_val("SELECT 1 FROM creatures WHERE slug IN ({$inList($slugs)})"));
 ok('no new item in the world', !q_val('SELECT 1 FROM items WHERE name IN (' . $inList(array_keys(CREATURES_V2_ITEMS)) . ')'));
 ok('pfd_creature_rows() does not read pf_creatures_v2.txt', !array_intersect_key(pfd_creature_rows(true), $rows) && pfd_creature_v2_path() === '');

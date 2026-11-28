@@ -183,7 +183,7 @@ function trail_sight_to_known(string $v): bool
 /** Make the Sights tables if the Upgrade database run has not yet (the admin page uses this; the game falls back to the file and no cooldown). */
 function trail_sights_ensure_tables(): bool
 {
-    try { q('SELECT 1 FROM trail_sight_rows LIMIT 1'); q('SELECT 1 FROM trail_sight_uses LIMIT 1'); q('SELECT 1 FROM trail_sight_first LIMIT 1'); q('SELECT 1 FROM user_sight_quests LIMIT 1'); q('SELECT 1 FROM user_sight_titles LIMIT 1'); q('SELECT 1 FROM trail_sight_tally LIMIT 1'); trail_sights_ensure_items(); trail_sights_ensure_pages(); return true; } catch (Throwable $e) {}
+    try { q('SELECT 1 FROM trail_sight_rows LIMIT 1'); q('SELECT 1 FROM trail_sight_uses LIMIT 1'); q('SELECT 1 FROM trail_sight_seen LIMIT 1'); q('SELECT 1 FROM trail_sight_first LIMIT 1'); q('SELECT 1 FROM user_sight_quests LIMIT 1'); q('SELECT 1 FROM user_sight_titles LIMIT 1'); q('SELECT 1 FROM trail_sight_tally LIMIT 1'); trail_sights_ensure_items(); trail_sights_ensure_pages(); return true; } catch (Throwable $e) {}
     try {
         require_once __DIR__ . '/action_log.php';
         $sqlite = db()->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite';
@@ -428,12 +428,14 @@ function trail_sight_do(array $u, array &$exp, string $slug, array $opt = []): a
     }
     $lucky = $ok; $half = false;
     if ($v2) { $hasLuck = ($pick && !trail_sight_free_pick($row)) || ($row['check'] !== '-' && str_contains($row['check'], ':')); $half = !$ok || $toolHint !== ''; $ok = true; }   // v2: every use pays; a miss (or no tool) at half
+    $v2Marks = $v2 ? sights_v2_marks((int)$u['id'], $exp, $sc) : [0, 0];   // 2.8.101 slice 7: Lasting marks of this road (stop check, gather extra)
+    if ($v2 && !empty($hasLuck) && !$lucky && mark_roll($v2Marks[0])) { $lucky = true; $half = $toolHint !== ''; $chkNotes[] = '🌟 Your lasting mark: lucky after all'; }
     $kfish = $ok ? sights5_kind_take_fish($u, $slug) : 0;   // fifth pass: a waiting "next fishing Sight pays more" tip is taken before this Sight's own rewards can set a new one
     $lines = $chkNotes;
     $first = false;
     try { $first = !q_val('SELECT 1 FROM trail_sight_first WHERE user_id = ? AND slug = ?', [(int)$u['id'], $slug]); } catch (Throwable $e) { /* table missing: no first-time bonus */ }
     if ($ok) {   // tally=<key> counts this use for the gnome (a private cairn, a collection); conditions tl=<key>:N see the new count
-        foreach (trail_sight_tokens($row['rewards']) as $t) if (str_starts_with($t['tok'], 'tally=') && ($t['cond'] === '' || trail_sight_cond_ok($t['cond'], $now))) { trail_sight_tally_add((int)$u['id'], substr($t['tok'], 6)); trail_sight_tally_add((int)$u['id'], substr($t['tok'], 6) . '@' . (int)($now['gd'] ?? 0)); try { q("DELETE FROM trail_sight_tally WHERE user_id = ? AND tkey LIKE '%@%' AND tkey NOT LIKE ?", [(int)$u['id'], '%@' . (int)($now['gd'] ?? 0)]); } catch (Throwable $e) { } foreach (sights6_tally_hook($u, substr($t['tok'], 6)) as $s6l) $lines[] = $s6l; $now['tl'] = trail_sight_tallies((int)$u['id']); $lines[] = '🪨 ' . substr($t['tok'], 6) . ' ' . ($now['tl'][substr($t['tok'], 6)] ?? 0); }
+        foreach (trail_sight_tokens($row['rewards']) as $t) if (str_starts_with($t['tok'], 'tally=') && ($t['cond'] === '' || trail_sight_cond_ok($t['cond'], $now))) { trail_sight_tally_add((int)$u['id'], substr($t['tok'], 6)); trail_sight_tally_add((int)$u['id'], substr($t['tok'], 6) . '@' . (int)($now['gd'] ?? 0)); try { q("DELETE FROM trail_sight_tally WHERE user_id = ? AND tkey LIKE '%@%' AND tkey NOT LIKE ?", [(int)$u['id'], '%@' . (int)($now['gd'] ?? 0)]); } catch (Throwable $e) { } foreach (sights6_tally_hook($u, substr($t['tok'], 6)) as $s6l) $lines[] = $s6l; $now['tl'] = trail_sight_tallies((int)$u['id']); $lines[] = '🪨 ' . ($v2 && ($stp = sights_v2_stamp((int)$u['id'], $row, substr($t['tok'], 6))) ? substr(sights_v2_stamp_line($stp), 8) : substr($t['tok'], 6) . ' ' . ($now['tl'][substr($t['tok'], 6)] ?? 0)); }   // 2.8.101 v2: a stamp, "Wishes 3 of 10"
     }
     if ($ok) {   // 2.7.06 streak=<key>: using the Sight on consecutive game days builds a streak (a missed day starts again at 1); conditions sk=<key>:N see it
         $gdNow = (int)($now['gd'] ?? 0); $bumped = false;
@@ -484,6 +486,7 @@ function trail_sight_do(array $u, array &$exp, string $slug, array $opt = []): a
             trail_sight_tally_set((int)$u['id'], $loanKey, 0);
         }
         if ($kfish > 0) { $plain[] = 'fish=' . $kfish; array_unshift($lines, '🎣 the tip pays off'); }   // fifth pass: nextkind=fishing:fish=N
+        if ($v2 && $v2Marks[1] > 0 && mark_roll($v2Marks[1])) foreach ($plain as $pt) if (preg_match('/^(item|crop|find|fish|seed)=/', $pt)) { $plain[] = $pt; $lines[] = '🌟 Your lasting mark: one more'; break; }   // 2.8.101 slice 7: gather extra
         if ($half) $plain = array_values(array_filter(array_map(fn($t) => sights_v2_half_tok($t), $plain), fn($t) => $t !== ''));   // v2 half pay: things at half the chance (Petals and XP: the scale below)
         $lines = array_merge($plain ? stop_rewards($u, $loc, implode(',', $plain), max(0.25, (int)setting('sights_reward_pct') / 100) * ($half ? 0.5 : 1.0)) : [], $lines);
     } elseif ($row['fail_en'] > 0) {   // a slip costs a little energy (never below 0)
@@ -525,9 +528,15 @@ function trail_sight_do(array $u, array &$exp, string $slug, array $opt = []): a
     } catch (Throwable $e) { /* table missing before Upgrade database: no cooldown, the energy still counts */ }
     trail_sight_state_reset();
     if ($v2) {   // the result card (sights_v2_result_html)
+        $areaLine = ''; $alsoLine = '';   // 2.8.101: seen in its area (slice 4), the garden Sight's seed (slice 8), the bar of the nearer stop (slice 6)
+        foreach (sights_v2_use_regions($route, $slug) as $i => $sRid) {
+            if (sights_v2_seen_add((int)$u['id'], $sRid, $slug) && ($gl = sights_v2_garden_gift((int)$u['id'], $sRid, $slug)) !== '') $lines[] = $gl;
+            if ($i === 0) $areaLine = sights_v2_area_line((int)$u['id'], $sRid);
+        }
+        $alsoLine = sights_v2_bar_feed($u, q_one('SELECT * FROM locations WHERE id = ?', [sights_v2_bar_stop($exp, $sc)]) ?: [], sights_v2_bar($row), $half);
         [$leftNow] = trail_sight_state((int)$u['id'], $sc, $row);
         sights_v2_result_set(['icon' => (string)$row['icon'], 'title' => sights_v2_button_label($row, trail_sight_label($slug)[0]), 'text' => $said, 'lines' => array_values(array_map('strval', array_merge($lines, $qlines))),
-            'lucky' => !empty($hasLuck) ? ($lucky ? 'Lucky: you get the full share.' : 'Not lucky this time: half a share.') : '', 'hint' => $toolHint, 'page' => $first,
+            'lucky' => !empty($hasLuck) ? ($lucky ? 'Lucky: you get the full share.' : 'Not lucky this time: half a share.') : '', 'hint' => $toolHint, 'page' => $first, 'area' => $areaLine, 'also' => $alsoLine,
             'rest' => $leftNow > 0 ? 'You can do this ' . $leftNow . ' more time' . ($leftNow === 1 ? '' : 's') . ' before it rests.' : sights_v2_rest_line(sights_v2_rest_sleeps($u, $sc, $row), 'Resting now.')]);
     }
     if (random_int(1, 40) === 1) { try { q('DELETE FROM trail_sight_uses WHERE got_at < ?', [time() - 120 * 86400]); } catch (Throwable $e) {} }   // old cooldown rows (the longest cooldown is 40 days)

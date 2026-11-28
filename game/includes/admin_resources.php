@@ -11,6 +11,7 @@ declare(strict_types=1);
 function admin_resources(): array
 {
     $hour = ['type' => 'hour', 'min' => 0, 'max' => 23];
+    $slGateCol = (function (): bool { try { q('SELECT ladder_gate FROM shop_stock LIMIT 1'); return true; } catch (Throwable $e) { return false; } })();   // 2.8.100 the seed ladder (the column is made on first use on an install that upgraded before it)
     return [
         'users' => [
             'table' => 'users', 'label' => 'Players', 'title_col' => 'username',
@@ -237,7 +238,7 @@ function admin_resources(): array
         ],
         'shop_stock' => [
             'table' => 'shop_stock', 'label' => 'Shop stock', 'title_col' => 'id',
-            'list' => ['id', 'shop_id', 'item_id', 'current_stock', 'max_stock', 'current_price', 'restock_chance'],
+            'list' => array_merge(['id', 'shop_id', 'item_id', 'current_stock', 'max_stock', 'current_price', 'restock_chance'], $slGateCol ? ['ladder_gate'] : []),   // 2.8.101: the seed ladder gate in the list too
             'filters' => ['shop_id', 'item_id'],
             'fields' => [
                 'shop_id' => ['type' => 'fk', 'table' => 'shops', 'show' => 'name', 'label' => 'Shop', 'required' => true],
@@ -248,9 +249,9 @@ function admin_resources(): array
                 'restock_chance' => ['type' => 'int', 'min' => 0, 'max' => 100, 'help' => '% chance it restocks each restock cycle'],
                 'current_stock' => ['type' => 'int', 'min' => 0],
                 'current_price' => ['type' => 'int', 'min' => 0],
-            ] + ((function (): bool { try { q('SELECT ladder_gate FROM shop_stock LIMIT 1'); return true; } catch (Throwable $e) { return false; } })()
-                ? ['ladder_gate' => ['type' => 'select', 'label' => 'Seed ladder gate', 'options' => ['' => 'On the shelf from the start', 'm1' => 'm1 Kitchen row (Twigg\'s)', 'm2' => 'm2 Herb shelf (Twigg\'s)', 'm3' => 'm3 Field sacks (Twigg\'s)', 'm4' => 'm4 Top shelf (Twigg\'s)',
-                    'r1' => 'r1 Sown (town)', 'r2' => 'r2 Mending (town)', 'r3' => 'r3 Merry (town)', 'r4' => 'r4 Thriving (town)'], 'help' => 'seed_ladder_open (2.8.100): which gate puts this seed on a gnome\'s shelf. Only seed rows of Twigg\'s and the region seed shops use it']] : []),   // 2.8.100 the seed ladder (the column is made on first use on an install that upgraded before it)
+            ] + ($slGateCol
+                ? ['ladder_gate' => ['type' => 'select', 'label' => 'Seed ladder gate', 'null_option' => '-', 'options' => ['-' => 'By the rule (filled in by the game: the start shelves of data/seed_ladder.txt, the rest by price)', '' => 'On the shelf from the start', 'm1' => 'm1 Kitchen row (Twigg\'s)', 'm2' => 'm2 Herb shelf (Twigg\'s)', 'm3' => 'm3 Field sacks (Twigg\'s)', 'm4' => 'm4 Top shelf (Twigg\'s)',
+                    'r1' => 'r1 Sown (town)', 'r2' => 'r2 Mending (town)', 'r3' => 'r3 Merry (town)', 'r4' => 'r4 Thriving (town)'], 'help' => 'Seed ladder: which shelf this seed is on for a new gnome; the m shelves open at Twigg\'s as a gnome grows 5 / 10 / 16 / 24 different crops (or mends stops), the r shelves at a town as it grows that area\'s plants (or helps the town). Only seed rows of Twigg\'s and the region seed shops use it; other rows leave it on By the rule']] : []),   // 2.8.100 the seed ladder (the column is made on first use on an install that upgraded before it)
         ],
         'encyclopedia_entries' => [
             'table' => 'encyclopedia_entries', 'label' => 'Almanac entries', 'title_col' => 'title',

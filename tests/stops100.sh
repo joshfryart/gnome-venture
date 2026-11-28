@@ -8,7 +8,8 @@ rm -f "$GAME/config.php"; rm -rf "${GAME:?}/data"; mkdir -p "$GAME/data"
 [ -f "$GAME/includes/festival.php" ] || printf '<?php\nif (!function_exists("festival_ensure_items")) { function festival_ensure_items(): void {} }\n' > "$GAME/includes/festival.php"   # another agent's half-written file: stub in the temp copy only
 BASE=http://127.0.0.1:$PORT
 LOG=$(mktemp)
-php -d session.save_path=/tmp -d display_errors=1 -S 127.0.0.1:$PORT -t "$GAME" "$ROUTER" >$LOG 2>&1 & PID=$!; sleep 1
+# 2.8.101: installed with the Hollow features off (they are on by default), so this suite sees the world as before
+GV_INSTALL_SETTINGS="stop_marks_open=0 seals_open=0 world_v2_open=0 journey_v2_open=0 town_states_open=0 map_v2_open=0" php -d session.save_path=/tmp -d display_errors=1 -S 127.0.0.1:$PORT -t "$GAME" "$ROUTER" >$LOG 2>&1 & PID=$!; sleep 1
 trap "kill $PID 2>/dev/null" EXIT
 C=$(mktemp); H=$(mktemp)
 csrf() { grep -o 'name="csrf" value="[^"]*"' "$1" | head -1 | sed 's/.*value="\([^"]*\)".*/\1/'; }

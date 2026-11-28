@@ -51,7 +51,7 @@ $plant = fn(string $slug) => q_one('SELECT * FROM plants WHERE slug = ?', [$slug
 
 echo "== off: nothing loads, nothing moves\n";
 setg('stop_marks_open', '0');
-ok('setting defaults to 0', setting('stop_marks_open') === '0');
+ok('setting defaults to 1, stored 0 on this install (2.8.101: default on; the suite harness installs it 0)', settings_schema()['stop_marks_open']['default'] === '1' && setting('stop_marks_open') === '0');
 ok('helpers are inert: mark_fx 0, context empty, plot owner unread', mark_fx($uid, 'sell') === 0 && mark_ctx_here($uid) === [] && mark_ctx_item(1) === [] && mark_plot_owner(1) === 0);
 ok('mark_more / mark_less: at least 1 unit when a mark fires, nothing at 0%', mark_more(10, 1) === 1 && mark_more(1000, 2) === 20 && mark_more(10, 0) === 0
     && mark_less(10, 1) === 9 && mark_less(1, 2, 1) === 1 && mark_less(500, 0) === 500 && mark_less(0, 2) === 0);

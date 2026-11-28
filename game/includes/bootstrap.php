@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 define('APP_ROOT', dirname(__DIR__));
-define('APP_VERSION', '2.8.100');
+define('APP_VERSION', '2.8.101');
 
 if (!is_file(APP_ROOT . '/config.php')) {
     http_response_code(503);
@@ -716,6 +716,7 @@ if (setting('upg_pantry_reprice') !== '1') { require_once __DIR__ . '/pantry.php
 if (setting('upg_meal_tiers2') !== '1') { require_once __DIR__ . '/catalog.php'; meal_tiers_boot(); }   // 2.7.03: hearty snacks (smoked trout...) become Meals, once
 if (setting('world_v2_open') === '1' && setting('world_v2_done') !== '1') { require_once __DIR__ . '/world_v2.php'; boot_step('world_v2', 'world_v2_boot'); }   // 2026-11-28: the world v2 changes, once, when the setting is switched on
 if (setting('world_v2_open') === '1' && setting('creatures_v2_done') !== '1') { require_once __DIR__ . '/creatures_v2.php'; boot_step('creatures_v2', 'creatures_v2_boot'); }   // 2026-11-28: the Lv 38-55 creatures and the tier 4-5 lair guardians, once, when world v2 is switched on
+if (setting('stop_art_states_open') === '1' && setting('stop_marks_open') === '1' && setting('stop_art_types_done') !== '1') { require_once __DIR__ . '/stop_art.php'; boot_step('stop_art_types', 'stop_art_types_sync'); }   // 2.8.101 stop art states: the catalogue type draws the picture (owner's decision 1), once, when both are on
 market_boot();   // v1.0.0 wave 2b: the market Almanac page exists even where db_version was set by hand (a dev copy)
 
 send_security_headers();
