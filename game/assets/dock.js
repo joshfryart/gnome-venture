@@ -515,7 +515,7 @@
     var ep = p.energy[1] ? Math.round(100 * p.energy[0] / p.energy[1]) : 0, hp = p.hp, hpp = hp && hp[1] ? Math.round(100 * hp[0] / hp[1]) : 0;
     if (K < 1) {   // 2.9.3: the wide plate: energy over health, level over the clock, the petals big on the right
       base.cls += ' wide';
-      var tm = p.time ? dialSVG() + '<span class="dk-tm">' + esc(p.time) + '</span>' : '', dy = '<span class="dayp">Day ' + ((+p.day || 0) + 1) + '</span>';
+      var tm = p.time ? dialSVG() + '<span class="dk-tm">' + esc(p.time) + '</span>' : '', dy = '<span class="dayp">Day ' + (p.dayno || ((+p.day || 0) + 1)) + '</span>';
       var bE = '<progress max="100" value="' + ep + '"></progress>', bH = hp ? '<progress class="hp" max="100" value="' + hpp + '"></progress>' : '', bX = '<progress class="xp" max="100" value="' + p.xp + '"></progress>';
       // one row of three gauges (a number over a thin bar), then the clock, the day and the petals centred under them
       base.inner = '<span class="g"><b>\u26a1 ' + p.energy[0] + '/' + p.energy[1] + '</b>' + bE + '</span>' + (hp ? '<span class="g"><b>\u2764\ufe0f ' + hp[0] + '/' + hp[1] + '</b>' + bH + '</span>' : '<span class="g"></span>')
@@ -525,7 +525,7 @@
     base.inner = '<span>\u26a1<progress max="100" value="' + ep + '"></progress><b class="bn">' + p.energy[0] + '/' + p.energy[1] + '</b></span>'
       + '<span>\ud83c\udf31 <b>' + p.level + '</b><progress class="xp" max="100" value="' + p.xp + '"></progress></span>'
       + (hp ? '<span>\u2764\ufe0f<progress class="hp" max="100" value="' + hpp + '"></progress><b class="bn">' + hp[0] + '/' + hp[1] + '</b></span>' : '<span></span>')
-      + '<span>' + (p.time ? dialSVG() + '<span class="dk-tm">' + esc(p.time) + '</span> <span class="tag">' + 'd' + ((+p.day || 0) + 1) + '</span> ' : '') + petal() + ' <span class="tag">' + p.coins + '</span></span>';
+      + '<span>' + (p.time ? dialSVG() + '<span class="dk-tm">' + esc(p.time) + '</span> <span class="tag">' + 'd' + (p.dayno || ((+p.day || 0) + 1)) + '</span> ' : '') + petal() + ' <span class="tag">' + p.coins + '</span></span>';
     return pc(base);
   }
   function actPiece(side, a, base) {

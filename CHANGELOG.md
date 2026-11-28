@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.9.4
+- **The day a gnome sees counts from their own first day.** It was the days since the season epoch (Day 330-odd on a new gnome). The dock plate, header pill, Hovel, rest summary and tour all use it. Seasons and weather still follow the calendar.
+
 ## 2.9.3
 - **Landscape phone dock is smaller and roomier:** drawn at 75% (more height for the page), with the buttons spread out and a wider status plate: energy, health and level gauges on top, and the clock, a gold Day pill and the petals centred under them.
 

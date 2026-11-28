@@ -189,7 +189,8 @@ function dock_status(array $u): array
             $gs = gclock_state($u);
             $plate['time'] = sprintf('%02d:%02d', intdiv($gs['minute'], 60) % 24, $gs['minute'] % 60);
             $plate['day'] = (int)$gs['day'];
-            $rows[] = ['🕐', 'Day ' . ((int)$gs['day'] + 1), $plate['time']];
+            $plate['dayno'] = gclock_day_no($gs);
+            $rows[] = ['🕐', 'Day ' . $plate['dayno'], $plate['time']];
         }
         require_once __DIR__ . '/health.php';
         if (hp_on()) { [$hp, $hpm] = hp_display($u); $rows[] = ['❤️', 'Health', $hp . '/' . $hpm]; $plate['hp'] = [(int)$hp, (int)$hpm]; }
