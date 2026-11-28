@@ -449,7 +449,12 @@ function trail_art_svg(array $map, array $state): string
         if (isset($state['sights'][$ox . ',' . $oy]) && strncmp((string)$key, 'lm-', 3) === 0) {   // v2.6.68: a Sight here (Trail Sights); true = ready, false = used up for now
             $ready = !empty($state['sights'][$ox . ',' . $oy]);
             $mx = $X + $bw * $k / 2; $my = max(14.0, $Y - 4);
-            if (trail_mark_file('', 'sight') !== '') {   // 2.7.01: the drawn spyglass over the sprite, a small gold ! on its corner while ready, faded when used up
+            $leaf = $state['sights'][$ox . ',' . $oy];
+            if (is_string($leaf) && str_starts_with($leaf, 'leaf:')) {   // 2.8.101 Sights v2: resting, a grey leaf with the sleeps left
+                $ln = (int)substr($leaf, 5);
+                $items[] = [$oy + .9, $ox, '<g class="tmleaf"><title>' . e('Resting: back in ' . max(1, $ln) . ' sleep' . (max(1, $ln) === 1 ? '' : 's')) . '</title><path d="M' . $n($mx - 11) . ' ' . $n($my + 9) . 'C' . $n($mx - 13) . ' ' . $n($my - 8) . ' ' . $n($mx + 2) . ' ' . $n($my - 13) . ' ' . $n($mx + 12) . ' ' . $n($my - 12) . 'C' . $n($mx + 13) . ' ' . $n($my + 2) . ' ' . $n($mx + 2) . ' ' . $n($my + 12) . ' ' . $n($mx - 11) . ' ' . $n($my + 9) . 'Z" fill="#a4ab9f" stroke="#2b1c26" stroke-width="1.5"/>'
+                    . '<text x="' . $n($mx + 1) . '" y="' . $n($my + 4.5) . '" text-anchor="middle" font-size="12" font-weight="700" fill="#2b1c26">' . ($ln > 0 ? $ln : '') . '</text></g>'];
+            } elseif (trail_mark_file('', 'sight') !== '') {   // 2.7.01: the drawn spyglass over the sprite, a small gold ! on its corner while ready, faded when used up
                 $s = 26;
                 $items[] = [$oy + .9, $ox, '<g class="' . ($ready ? 'tmsight' : 'tmsightx') . '"' . ($ready ? '' : ' opacity=".55"') . '><image href="' . e(trail_art_url('mark/sight.png')) . '" x="' . $n($mx - $s / 2) . '" y="' . $n($my - $s / 2) . '" width="' . $s . '" height="' . $s . '" image-rendering="pixelated"/>'
                     . ($ready ? '<circle cx="' . $n($mx + $s / 2 - 2) . '" cy="' . $n($my - $s / 2 + 3) . '" r="6.5" fill="#f5b82e" stroke="#2b1c26" stroke-width="1.5"/><text x="' . $n($mx + $s / 2 - 2) . '" y="' . $n($my - $s / 2 + 6.5) . '" text-anchor="middle" font-size="10" font-weight="700" fill="#2b1c26">!</text>' : '') . '</g>'];

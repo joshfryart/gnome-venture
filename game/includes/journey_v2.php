@@ -27,6 +27,7 @@ declare(strict_types=1);
  *   puzzle   pic:slug,tier:advanced|expert  that jigsaw finished at that tier or better (hook: ppal_on_solve)
  *   seal     leaf | standing:P | seals:A/B | seals:N   all earlier steps / Standing (awards the Seal) / those Seals / N Seals
  *   act      slug                   (as an alt) that rest stop act done on N different game days
+ *   sight    slug | area | kind:K   2.8.101 (Sights v2 on): that Sight used, ever / N different Sights of the area / N Sights of that kind (crossing ...)
  * WHERE: a place name, "stop" (a village of the chapter's zone), "hearth" (a village you adopted or founded), "off" (any place off the road);
  * a named place this world does not have counts as anywhere in the area. A step whose places do not exist here (or whose feature is closed)
  * is shown as done, without latching.
@@ -310,6 +311,10 @@ function journey_v2_eval(array $u, array $ch, ?array $row, string $kind, string 
             return journey_v2_seal_eval($uid, $rid, $sp, $before);
         case 'act':
             return [(int)q_val('SELECT COUNT(DISTINCT day) FROM stop_log WHERE user_id = ? AND act = ?', [$uid, $spec]), $qty];
+        case 'sight':   // 2.8.101 Sights v2: a Sight used (ever), N Sights of the area, N of a kind; read live, so earlier uses count
+            if (setting('sights_v2_open') !== '1') return [0, 0];
+            require_once __DIR__ . '/trail_sights.php';
+            return sights_v2_journey_eval($uid, $rid, $spec, $qty);
         default:   // deliver, escort: only their button finishes them
             return [0, $qty];
     }
@@ -595,6 +600,7 @@ function journey_v2_how(array $t): array
         'puzzle' => ['Games → Jigsaw: finish the picture on Advanced or Expert.', 'jigsaw.php'],
         'seal' => ['Keep going: Wren binds the page when everything above is done.', 'book.php?ch=Journey'],
         'find' => ['At a road stop choose 🌿 Wander off the path; side paths lead to it.', 'world.php'],
+        'sight' => ['Tap a Sight\'s picture on the Trail map and do the thing.', 'world.php'],
         default => ['', 'world.php'],
     };
 }

@@ -9284,3 +9284,13 @@ img.sart-filter.sart-work { filter: saturate(.7); }
 .sart-fig img { width: 100%; height: auto; image-rendering: pixelated; border-radius: 6px; }
 .sart-fig figcaption { font-size: 12px; font-weight: 700; text-align: center; }
 .sart-count .sart-wren { margin: 4px 0 0; font-size: 14px; }
+
+/* ==== 2.8.101 Sights v2 slices 4-8, 10 (sights_v2_open): stamps, the area count, Sight errands, the Almanac head, the grey leaf on a resting Sight ==== */
+.sgv2 .sgstamp small{display:block;margin-top:2px}
+.sgres .sgarea{margin:2px 0;font-weight:700;text-align:center}
+.sgv2area{margin:0 0 10px}
+.sgv2area ul{list-style:none;margin:4px 0 0;padding:0}
+.sgv2area li{margin:2px 0}
+.sgerrands .tag{white-space:nowrap}
+.tilemap .tmleaf{pointer-events:none}
+/* ==== end 2.8.101 Sights v2 ==== */

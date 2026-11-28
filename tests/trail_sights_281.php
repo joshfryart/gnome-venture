@@ -6,6 +6,7 @@
 // php tests/trail_sights_281.php GAME_DIR   (an installed game, player "sprout"; walk.sh installs one).
 $_SERVER['SCRIPT_NAME'] = '/adventure.php';
 require $argv[1] . '/includes/bootstrap.php';
+set_setting('sights_v2_open', '0'); setting('__reload__');   // 2.8.101: Sights v2 is on by default; this suite checks the old Sights
 require_once $argv[1] . '/includes/adventure.php';
 require_once $argv[1] . '/includes/trail_sights.php';
 require_once $argv[1] . '/includes/tools.php';

@@ -438,7 +438,8 @@ function trail_sight_folk_here(string $slug, array $now, int $uid = 0): array
         if ($cw === false) continue;
         if ($cw === null && !str_contains($f['when'], 'dp=') && !trail_sight_folk_role_hours($f['who'], $now)) continue;   // 2026-11-14: a row with no dp= follows the villager's role (trail_sight_folk_role_hours)
         if (!trail_sight_folk_available($f['who'])) continue;
-        if ($cw === null && $f['chance'] < 100 && hollow_unit('sgf|' . $uid . '|' . $slug . '|' . $f['who'] . '|' . $i . '|' . $day) * 100 >= $f['chance']) continue;
+        $fch = $cw === null && sights_v2_on() ? (int)round($f['chance'] * SIGHTS_V2_FOLK_PCT / 100) : $f['chance'];   // 2.8.101 Sights v2: villagers turn up less often (decision: scale the chance down; their schedule, when they have one, still rules)
+        if ($cw === null && $fch < 100 && hollow_unit('sgf|' . $uid . '|' . $slug . '|' . $f['who'] . '|' . $i . '|' . $day) * 100 >= $fch) continue;
         $out[] = $f + ['idx' => $i];
     }
     return $out;
@@ -966,6 +967,7 @@ function trail_sights_cards_html(array $u, array $sc, array $marks, ?array $exp 
 /** The "📜 Sight quests" box of the Tasks page: lines begun and not finished (with their beats), and a count of finished ones. '' when none. */
 function trail_sight_quests_box(array $u): string
 {
+    if (sights_v2_on()) return '';   // 2.8.101 Sights v2: the lines are errands now, in the one errand list (sights_v2_errands_html)
     $mine = trail_sight_quests_of((int)$u['id']);
     if (!$mine) return '';
     $open = ''; $fin = 0;

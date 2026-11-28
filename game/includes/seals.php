@@ -264,6 +264,7 @@ function region_standing_live(int $uid, int $rid): array
     $p['threads'] = 5 * min(1, $fin / 3);
     $errands = (int)q_val("SELECT COUNT(*) FROM stop_errands e JOIN stop_folk f ON f.id = e.folk_id JOIN locations l ON l.id = f.location_id
                            WHERE e.user_id = ? AND e.status = 'done' AND l.region_id = ?", [$uid, $rid]);
+    if (setting('sights_v2_open') === '1') { require_once __DIR__ . '/trail_sights.php'; $errands += sights_v2_standing_errands($uid, $rid); }   // 2.8.101 Sights v2: a finished Sight errand of the area, at most 2
     $p['errands'] = 5 * min(1, $errands / 5);
 
     // Garden: share of the area's staple and uncommon crops grown; native flowers grown (1 = 2 points, 3 = 4); Seed Bed (TODO)
@@ -284,11 +285,17 @@ function region_standing_live(int $uid, int $rid): array
     $keys = [];
     foreach ($places as $l) $keys[] = ($l['kind'] === 'village' ? 'village:' : 'landmark:') . $l['slug'];
     foreach (q('SELECT DISTINCT p.slug FROM plant_regions pr JOIN plants p ON p.id = pr.plant_id WHERE pr.region_id = ?', [$rid])->fetchAll(PDO::FETCH_COLUMN) as $s) $keys[] = 'plant:' . $s;
-    if ($keys) {
+    $keySets = [$keys];
+    if (setting('sights_v2_open') === '1') {   // 2.8.101 Sights v2: the area's Sight pages join the row (weight stays 5). The sim: with them in the count a non-fighter needs about
+        require_once __DIR__ . '/trail_sights.php';   // 40 more pages (the Maplewold 73 of 121, not 24 of 39) and loses up to 3 points, under the 2-point slack, so the row takes the better of the two
+        $withSights = $keys; foreach (array_keys(sights_v2_area_slugs($rid)) as $s) $withSights[] = 'sight:' . $s;
+        $keySets[] = $withSights;
+    }
+    foreach ($keySets as $ks => $keys) if ($keys) {
         $in = implode(',', array_fill(0, count($keys), '?'));
         $total = (int)q_val("SELECT COUNT(*) FROM encyclopedia_entries WHERE unlock_key IN ($in)", $keys);
         $have = (int)q_val("SELECT COUNT(*) FROM user_encyclopedia ue JOIN encyclopedia_entries e ON e.id = ue.entry_id WHERE ue.user_id = ? AND e.unlock_key IN ($in)", array_merge([$uid], $keys));
-        if ($total > 0) $p['pages'] = 5 * min(1, $have / max(1, (int)ceil(STANDING_PAGES_FULL * $total)));
+        if ($total > 0) { $pg = 5 * min(1, $have / max(1, (int)ceil(STANDING_PAGES_FULL * $total))); if ($ks === 0 || $pg > $p['pages']) $p['pages'] = $pg; }
     }
     foreach (STANDING_TODO_ROWS as $k) $p[$k] = 0.0;
     return $p;

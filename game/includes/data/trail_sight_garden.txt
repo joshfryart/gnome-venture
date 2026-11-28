@@ -1,0 +1,16 @@
+# Sights v2 (2.8.101, claude/proposal-sights-rework.md section 3 "Gardening", slice 8): one garden Sight per area. The first time a gnome uses it in that area it gives
+# 1 seed of the area's flower (for sure, once; give_item, so the seed ladder's shelves are not touched). area code | Sight slug (one of the area's own Sights) | flower slug (plants, tier flower)
+NA|236-wildflowers|coneflower
+CA|grassland-the-daisy-ring|cosmos
+NWE|forest-the-bluebell-glade|bluebell
+EA|grassland-the-daisy-ring|chrysanthemum
+CB|wetland-the-lily-pad-ford|white-ginger-lily
+SA|rainforest-the-orchid-tree|cattleya
+OC|forest-the-bluebell-glade|kangaroo-paw
+SE|coast-the-dune-grass-sweep|sea-daffodil
+EE|grassland-the-wind-combed-meadow|chamomile
+MENA|desert-the-cactus-garden|atlas-daisy
+CSA|grassland-the-wind-combed-meadow|blue-poppy
+WCA|grassland-the-daisy-ring|wild-gardenia
+ESA|grassland-the-wind-combed-meadow|cape-daisy
+SEA|rainforest-the-orchid-tree|moth-orchid
