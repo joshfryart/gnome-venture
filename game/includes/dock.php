@@ -462,7 +462,7 @@ function dock_foe(int $uid): ?array
         $out = ['pf' => $pf, 'snack' => $qs, 'name' => (string)$c['name'], 'level' => (int)$c['level'], 'hp' => max(0, $hp), 'max' => max(1, $max), 'size' => (string)$c['size'], 'text' => (string)$c['description'], 'img' => '', 'book' => ''];
         try {   // 2.9.6: the Creature tab's picture, its Almanac page (only when the Almanac has one for it) and the gnome's own health and energy. Never its drops.
             $slug = (string)($c['slug'] ?? '');
-            if ($slug !== '' && ($rel = creature_image($slug)) !== '') $out['img'] = url($rel);
+            if ($slug !== '' && ($rel = creature_image($slug, true)) !== '') $out['img'] = url($rel);
             if ($slug !== '' && ($en = q_one('SELECT id, chapter FROM encyclopedia_entries WHERE unlock_key = ?', ['creature:' . $slug]))) $out['book'] = url('book.php?ch=' . urlencode((string)$en['chapter']) . '&open=' . (int)$en['id'] . '#e' . (int)$en['id']);
             require_once __DIR__ . '/health.php';
             if (hp_on() && (int)$exp['max_hp'] > 0) $out['you'] = [max(0, (int)$exp['hp']), (int)$exp['max_hp']];

@@ -608,9 +608,9 @@
     var c1 = h ? '<div><h4>You</h4>' + h + '</div>' : '';
     h = '';
     if (t.clock) h += card('🕕 ' + esc(t.clock.time), '<span class="dk-pill">Day ' + t.clock.dayno + '</span>', '', esc((t.clock.part ? t.clock.part + ' · ' : '') + (t.clock.tired ? 'bedtime' : 'tired at ' + t.clock.tiredAt)));
-    if (t.season) { var sn = t.season.name + ' ' + t.season.day + ' of ' + t.season.len, ss = t.season.wicon + ' ' + t.season.weather + ' · ' + t.season.tomorrow + ' tomorrow'; h += srow({ icon: t.season.icon, title: sn, sub: esc(ss), subTxt: ss, href: t.season.href }); }
+    if (t.season) { var sn = t.season.name + ' ' + t.season.day + ' of ' + t.season.len, ss = t.season.wicon + ' ' + t.season.weather + ' \u00b7 ' + t.season.tomorrow + ' tomorrow', sv = t.season.wicon + ' ' + t.season.weather + ' \u2192 ' + t.season.tomorrow; h += srow({ icon: t.season.icon, title: sn, sub: esc(sv), subTxt: ss, href: t.season.href }); }
     if (t.petals !== undefined) h += card(petal() + ' Petals', num(t.petals));
-    if (t.boosts) { var bt = t.boosts.n + ' boost' + (t.boosts.n === 1 ? '' : 's'), bs = t.boosts.name + ' ends in ' + hm(t.boosts.left); h += srow({ icon: '✨', title: bt, sub: esc(bs), subTxt: bs, tab: 'rail' }); }
+    if (t.boosts) { var bt = t.boosts.n + ' boost' + (t.boosts.n === 1 ? '' : 's'), bs = t.boosts.name + ' ends in ' + hm(t.boosts.left); h += srow({ icon: '✨', title: t.boosts.name, v: esc(hm(t.boosts.left)), soon: true, sub: esc(bt), subTxt: bt + ', ' + bs, tab: 'rail' }); }
     var c2 = h ? '<div><h4>Today</h4>' + h + '</div>' : '';
     var rows = (N.here || []).slice(); if (D.wren) rows.push(D.wren);
     var c3 = rows.length ? '<div><h4>Here and next</h4>' + rows.map(hereRow).join('') + '</div>' : '';
