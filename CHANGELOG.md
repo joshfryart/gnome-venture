@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.9.3
+- **Landscape phone dock is smaller and roomier:** drawn at 75% (more height for the page), with the buttons spread out and a wider status plate: energy, health and level gauges on top, and the clock, a gold Day pill and the petals centred under them.
+
 ## 2.9.2
 - **Town and stop state lines sit under the villagers on a wide screen** (the shop line, Wren's note), instead of below the picture. A narrow screen keeps them under the picture.
 - **"R 8 of 15" is now plain words:** "The region is 8% mended; Mending starts at 15%." Wren's area line reads "region 30% mended, Thriving at 50%".
