@@ -1982,3 +1982,11 @@ body.dock-on:has(#pfight.pf-v1, #pfi:not([hidden])) .dockroot .dk-msg { display:
 .dockroot.dk-small .dk-pc .dk-in { padding-inline: 0; }
 .dockroot.dk-small .dk-pc .dk-lb { font-size: 12px; letter-spacing: -0.2px; }
 .dockroot.dk-small .dockslip .dk-pc .dk-lb { font-size: 11px; letter-spacing: -0.1px; }
+
+/* 2.9.3 landscape phone: the wide status plate (dock.js platePiece, K < 1): three gauges (number over a thin bar), then the clock, the day and the petals centred under them */
+.dockroot .dk-pc.dk-plate.dk-wide .dk-in { grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; padding: 9px 14px 5px; gap: 2px 16px; align-items: center; }
+.dockroot .dk-plate.dk-wide .dk-g { display: flex; flex-direction: column; align-items: stretch; gap: 3px; font-size: 12px; }
+.dockroot .dk-plate.dk-wide .dk-g progress { height: 6px; }
+.dockroot .dk-plate.dk-wide .dk-r2 { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 13px; }
+.dockroot .dk-plate.dk-wide .dk-dayp { padding: 0 8px; border-radius: 999px; background: var(--dk-accent, #e8a317); color: #2a1a10; font-weight: 800; }
+.dockroot .dk-plate.dk-wide .dk-r2 .dk-tag { font-size: 14px; }
