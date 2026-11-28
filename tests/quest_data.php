@@ -31,7 +31,7 @@ $plantIs = function (string $slug, bool $flower): bool { $k = q_val('SELECT kind
 $oldThreads = count(stops_file_rows('stop_threads.txt'));
 
 echo "== journey_v2_open = 0: none of it\n";
-ok('setting defaults to 0', setting('journey_v2_open') === '0');
+ok('setting defaults to 1, stored 0 on this install (2.8.101: default on; the suite harness installs it 0)', settings_schema()['journey_v2_open']['default'] === '1' && setting('journey_v2_open') === '0');
 ok('no errands, no extras', journey_errands() === [] && journey_side_errands() === [] && array_sum(array_map('count', journey_extras())) === 0);
 ok('no stop-state text, no band lines', stop_state_text('market', false) === '' && stop_band_lines('NA') === ['A' => [], 'C' => [], 'P' => []]);
 ok('stop_threads() is stop_threads.txt only', count(stop_threads()) === $oldThreads && !isset(stop_threads()['na-s05']) && !isset(stop_threads()['cast-pell-b2']), (string)count(stop_threads()));

@@ -34,7 +34,7 @@ $regular = function (array $v) use ($uid) { foreach (['a', 'b', 'c'] as $i => $k
 $at = fn(int $locId) => q('UPDATE users SET location_id = ? WHERE id = ?', [$locId, $uid]);
 
 echo "== journey_v2_open = 0: the old journey, exactly\n";
-ok('setting defaults to 0', setting('journey_v2_open') === '0');
+ok('setting defaults to 1, stored 0 on this install (2.8.101: default on; the suite harness installs it 0)', settings_schema()['journey_v2_open']['default'] === '1' && setting('journey_v2_open') === '0');
 $oldSlugs = array_column(journey_chapters(), 'slug');
 ok('the 14 old chapters, the Sugar Shack first', count($oldSlugs) === 14 && $oldSlugs[0] === 'maplewold-sugar-shack', implode(',', $oldSlugs));
 ok('no v2 chapter is seeded while off', !q_val('SELECT 1 FROM quest_chapters WHERE engine = 1'));

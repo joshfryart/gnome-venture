@@ -941,7 +941,10 @@ function post_update_news(string $from): void
         . "[*][b]Errands[/b]: the old Sight quests are listed with your other errands now, and a finished one counts for Folk in Standing (up to 2). Sight pages count in Standing's Almanac pages too.\n"
         . "[*][b]Rest stops[/b]: a Sight adds a little to one bar of the nearer stop (\"Also: Cloverholt Cheer +3\"), with Lasting marks on.\n"
         . "[*][b]Gardens[/b]: one garden Sight in each area gives a seed of a local flower on your first visit.\n"
-        . "[*][b]Resting[/b]: a used Sight shows a grey leaf with the sleeps until it is back. The road events of the walk are now called [b]road moments[/b].[/list]"],
+        . "[*][b]Resting[/b]: a used Sight shows a grey leaf with the sleeps until it is back. The road events of the walk are now called [b]road moments[/b].\n"
+        . "[*][b]Rest stops in ruins[/b]: each village stop is drawn Ruined, Being worked on or Fixed for you, from its Repairs bar. Wren notes when the scaffolding goes up and when a stop is mended.\n"
+        . "[*][b]Maplewold side quests[/b]: the 17 villages off the road each have one long errand once you are a Regular there.\n"
+        . "[*][b]The seed shelves[/b]: a new Almanac page explains which seeds the shops show you and how more come onto your shelf.[/list]"],
 ];
     foreach (UPDATE_NEWS as $v => $post) {
         if (version_compare((string)$v, $from, '>') && version_compare((string)$v, APP_VERSION, '<=')) $todo[(string)$v] = $post;

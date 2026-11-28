@@ -28,7 +28,7 @@ $walkFrom = function (int $locId, int $routeId) use ($uid, $u) {
 };
 
 echo "== world_v2_open = 0: the world as before\n";
-ok('setting defaults to 0 on a fresh install', setting('world_v2_open') === '0');
+ok('setting defaults to 1, stored 0 on this install (2.8.101: default on; the suite harness installs it 0)', settings_schema()['world_v2_open']['default'] === '1' && setting('world_v2_open') === '0');
 ok('region levels are REGION_LEVELS', $lv() == REGION_LEVELS, json_encode($lv()));
 ok('19 roads, road_pairs() = ROAD_PAIRS', (int)q_val('SELECT COUNT(*) FROM roads') === count(ROAD_PAIRS) && road_pairs() === ROAD_PAIRS);
 ok('the importer skipped the world_v2 zones: no Maplewold zone 5 or 6, no Cattailmere', !q_val("SELECT 1 FROM zones z JOIN regions g ON g.id = z.region_id WHERE g.code = 'NA' AND z.zone_num > 4") && !$loc('Cattailmere') && !$loc('Granitegate'));

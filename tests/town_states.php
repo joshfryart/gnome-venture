@@ -111,7 +111,7 @@ if (!$have) done();
 require_once APP_ROOT . '/includes/town_states.php';
 
 echo "== the setting\n";
-ok('town_states_open defaults to 0 and is in the settings list', array_key_exists('town_states_open', settings_schema()) && (string)settings_schema()['town_states_open']['default'] === '0');
+ok('town_states_open defaults to 1 and is in the settings list (2.8.101)', array_key_exists('town_states_open', settings_schema()) && (string)settings_schema()['town_states_open']['default'] === '1');
 ok('its label starts Hollow-style and says it needs lasting marks', str_contains((string)settings_schema()['town_states_open']['label'], 'Lasting marks'));
 setg('stop_marks_open', '1'); setg('town_states_open', '0'); $clean();
 ok('off: every town is Thriving (as today)', town_state($uid, $na) === 'fixed' && town_state($uid, $ca) === 'fixed');

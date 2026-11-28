@@ -4,7 +4,9 @@ set -u
 GAME=$1; PORT=$2; ROUTER=$3
 BASE=http://127.0.0.1:$PORT
 TD="${TMPDIR:-/tmp}"   # scratch files (cookies, pages, php log): honour TMPDIR so parallel runs do not clobber each other
-php -d session.save_path=/tmp -S 127.0.0.1:$PORT -t $GAME $ROUTER >$TD/walk-php.log 2>&1 &
+# 2.8.101: WALK_SETTINGS="name=value ..." installs with those settings (install.php reads GV_INSTALL_SETTINGS before it imports anything), so a
+# boot step behind a setting never runs; ci_suites.sh uses it to install the older suites with the Hollow features off.
+GV_INSTALL_SETTINGS="${WALK_SETTINGS:-}" php -d session.save_path=/tmp -S 127.0.0.1:$PORT -t $GAME $ROUTER >$TD/walk-php.log 2>&1 &
 PID=$!
 for _ in $(seq 1 50); do curl -s -o /dev/null "$BASE/install.php" && break; sleep 0.2; done   # wait until the server answers (a fixed sleep 1 lost the race on a busy box)
 trap "kill $PID 2>/dev/null" EXIT
@@ -19,6 +21,7 @@ echo "== install"
 get install.php >/dev/null
 post install.php -d driver=sqlite -d "site_name=Gnome Venture" -d base_url= -d admin_user=admin -d admin_email=a@b.local -d admin_pass=TestPassword123 -d admin_pass2=TestPassword123 >/dev/null
 grep -q 'All planted' $TD/walk-post.html && echo "installed" || { echo "INSTALL FAILED"; grep -oE 'flash err[^<]*<[^<]*' $TD/walk-post.html; exit 1; }
+[ -n "${WALK_SETTINGS:-}" ] && echo "installed with: $WALK_SETTINGS"
 db "SELECT username, onboarded, tour_step, (SELECT COUNT(*) FROM plots) FROM users"
 
 echo "== admin is sent to the welcome flow"

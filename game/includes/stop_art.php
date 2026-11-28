@@ -261,6 +261,7 @@ function stop_art_dress(array $L, array $layers, string $landscape): array
 /** Write the catalogue type (data/stop_perks.txt) into locations.stop_type for every village that has one. Returns rows changed (0 on a second run). */
 function stop_art_types_sync(): int
 {
+    require_once __DIR__ . '/stops.php';   // stops_file_rows() / stop_types(): the boot step runs before any page has loaded stops.php
     $cat = [];
     foreach (mark_catalogue() as $p) if ($p['loc_id'] > 0 && isset(stop_types()[$p['type']])) $cat[$p['loc_id']] = $p['type'];
     $n = 0;

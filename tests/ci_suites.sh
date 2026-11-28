@@ -15,13 +15,19 @@ if [ -n "${SHARDS:-}" ] && [ "$SHARDS" -gt 1 ]; then
 fi
 # RETRY_SUITES: browser suites (a real Chromium on a shared runner) get one more go when they fail; a retried pass is reported as "ok (retry)" and does not fail the run
 RETRY_SUITES="${RETRY_SUITES:-}"
+# 2.8.101: the Hollow features are on by default. The suites that walk.sh installs for them (not the self-installing ones, which play with the defaults)
+# get these settings stored as 0 before the first page loads, so their "off = exactly as before" checks see the world as before (World v2's boot step
+# changes the world once). Each Hollow suite switches its own features on. HOLLOW_ON_SUITES: suites installed with the defaults instead.
+HOLLOW_OFF="${HOLLOW_OFF:-stop_marks_open=0 seals_open=0 world_v2_open=0 journey_v2_open=0 town_states_open=0 map_v2_open=0}"
+HOLLOW_ON_SUITES="${HOLLOW_ON_SUITES:-}"
 PORT=${PORT_BASE:-8810}; BAD=0; N=0
 run_one() {
   local s=$1 T rc RC
   PORT=$((PORT+10))   # 10 ports a suite: some suites open a second server on PORT+1 (catfish), which must never be the next suite's port
   T=$(mktemp -d); cp -r "$HERE/../game" "$T/game"; rm -rf "$T/game/data" "$T/game/config.php"; mkdir -p "$T/game/data"
   if ! echo " $SELF_INSTALLING " | grep -q " $s "; then
-    TMPDIR="$T" bash "$HERE/walk.sh" "$T/game" "$PORT" "$HERE/router.php" >"$T/walk.out" 2>&1
+    local ws="$HOLLOW_OFF"; echo " $HOLLOW_ON_SUITES " | grep -q " $s " && ws=""
+    WALK_SETTINGS="$ws" TMPDIR="$T" bash "$HERE/walk.sh" "$T/game" "$PORT" "$HERE/router.php" >"$T/walk.out" 2>&1
     grep -q "^installed" "$T/walk.out" || { echo "FAIL $s: walk.sh could not install"; rm -rf "$T"; return 1; }
     PORT=$((PORT+1))
   fi
