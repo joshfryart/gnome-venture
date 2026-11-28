@@ -442,5 +442,5 @@ function hub_scene(string $key, array $hotspots, array $sprites, array $opts): s
         }
         $out .= '</ul></details>';
     }
-    return $out . '</div>';
+    return $out . (($opts['side'] ?? '') !== '' ? '<div class="hubside">' . $opts['side'] . '</div>' : '') . '</div>';   // 2.9.2: words about the place (town / stop state lines) inside the scene, so a wide screen puts them under the villagers
 }
