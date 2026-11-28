@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.9.0
+- **Landscape phone: the Trail menu in the dock now has "Way on"** (Walk to the way on), which was missing when the Trail buttons fold into the dock.
+
 ## 2.8.101
 - **Hollow features are now ON by default (a site that already saved a value keeps it).** Lasting marks (`stop_marks_open`), Seals and Expedition Standing (`seals_open`), World v2 (`world_v2_open`, its one-time world and creature steps run on the first page load), Wren's Journey v2 (`journey_v2_open`), Town states (`town_states_open`) and Map v2 (`map_v2_open`) join Sights v2, the seed ladder, stop pictures and the Maplewold side quests, which were already on. Tests that check the old behaviour now install with those switches off: `tests/ci_suites.sh` passes them to `tests/walk.sh` (`WALK_SETTINGS`), which hands them to `install.php` through the server's environment (`GV_INSTALL_SETTINGS`, read only at install), so World v2's one-time step never runs for them; the self-installing `roads097`, `roadlife` and `stops100` do the same; the walk.sh playthrough itself runs with everything on. Still off: Trail fog weather, the old-perk retirement, the Delve redo, Puzzles, Jigsaw, Puzzle Pals, Treks, Gourmand, guests and the other non-Hollow switches.
 - **Stop pictures: the one-time stop type step no longer fails on the first page load** (`stop_art_types` called `stops_file_rows()` before `stops.php` was loaded).
