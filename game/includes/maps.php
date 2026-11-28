@@ -744,7 +744,7 @@ function region_map_svg(array $u, int $regionId, int $selId = 0, bool $focus = f
             . '<circle class="dot' . ($seen ? '' : ' new') . '" r="' . $r . '" fill="' . $fillC . '" stroke="' . $strokeC . '" stroke-width="2.5"' . ($seen ? '' : ' stroke-dasharray="4 3"') . '/>'
             . ($isFar ? '<text y="5" text-anchor="middle" font-size="14" font-weight="700" fill="#6b4a00" transform="rotate(' . ($sideRot[$it['side']] ?? 0) . ')">➜</text>'
                 : '<text y="' . ($isTown ? 6 : 5) . '" text-anchor="middle" font-size="' . ($isTown ? 16 : ($small ? 11 : 13)) . '"' . ($seen || $art !== '' ? '' : ' opacity="0.7"') . '>' . ($isMe ? '🎩' : $icon) . '</text>')
-            . $badge . $ruin . $palMark . $lab;
+            . $badge . $ruin . ($seen && !$isTown && !$isFar && setting('stop_art_states_open') === '1' ? (function () use ($uid, $l, $r): string { require_once __DIR__ . '/stop_art.php'; return stop_art_badge_svg($uid, $l, $r); })() : '') . $palMark . $lab;   // 2.8.101 stop art states: the state badge
         $inner = '<g class="ms">' . $inner . '</g>';
         $g = '<g class="rmp k-' . $k . ($isMe ? ' here' : '') . (isset($onRoute[$id]) && !$isMe ? ' onroute' : '') . ($seen ? '' : ' new') . '" transform="translate(' . $x . ' ' . $y . ')">';
         $g .= $isMe ? '<g aria-current="location">' . $inner . '</g>'
@@ -926,8 +926,12 @@ function journey_stops(array $exp): array
 }
 
 /** Small route picture for a place (the rest-stop art; towns get the market, villages the inn). */
-function route_stop_img(array $loc, string $class): string
+function route_stop_img(array $loc, string $class, int $uid = 0): string
 {
+    if ($uid > 0 && setting('stop_art_states_open') === '1') {   // 2.8.101 stop art states: the real stop type in its state for this gnome; unknown = the "?" ghost
+        require_once __DIR__ . '/stop_art.php';
+        if (($sa = stop_art_route_img($loc, $class, $uid)) !== '') return $sa;
+    }
     $pic = ($loc['kind'] ?? '') === 'market' ? 'market' : (($loc['kind'] ?? '') === 'village' ? 'inn' : 'camp');
     return '<img class="' . $class . '" src="' . e(url('assets/img/stops/' . $pic . '.png')) . '" alt="" aria-hidden="true">';
 }
@@ -948,7 +952,7 @@ function route_ribbon_html(array $u, array $exp, ?array $wi, int $level): string
     $total = max(1, (int)$exp['steps_total']);
     $step = $active ? min((int)$exp['step'], $total) : $total + 1;   // finished: the token stands at the far end
     $uid = (int)$u['id'];
-    $items = [route_stop_img($j['from'], 'stop')];
+    $items = [route_stop_img($j['from'], 'stop', $uid)];
     if ($step === 0) $items[] = 'tok';
     for ($k = 1; $k <= $total; $k++) {
         $pin = $k <= $step ? 'a-pin-done.png' : 'a-pin-todo.png';
@@ -956,7 +960,7 @@ function route_ribbon_html(array $u, array $exp, ?array $wi, int $level): string
         $items[] = route_img($pin, 'pin');
         if ($k === $step || ($k === $total && $step > $total)) $items[] = 'tok';
     }
-    $items[] = route_stop_img($j['to'], 'stop');
+    $items[] = route_stop_img($j['to'], 'stop', $uid);
     $tokAt = (int)array_search('tok', $items, true);
     $band = '';
     foreach ($items as $i => $it) {
@@ -990,7 +994,7 @@ function route_fold_html(array $u, array $exp, ?array $wi): string
         $seen = $behind || $next || $isGoal || ($st['kind'] === 'market') || place_known($uid, $st);
         $note = $behind ? ((int)$st['id'] === (int)$j['from']['id'] ? 'you left here' : 'visited') : ($next ? 'next stop' : ($isGoal ? 'goal' : ''));
         $pin = $isGoal ? 'a-pin-stop.png' : ($behind ? 'a-pin-done.png' : 'a-pin-todo.png');
-        $li .= '<li class="' . ($behind ? '' : 'todo') . '">' . route_img($pin, 'pinv') . route_stop_img($st, 'st')
+        $li .= '<li class="' . ($behind ? '' : 'todo') . '">' . route_img($pin, 'pinv') . route_stop_img($st, 'st', $uid)
             . '<span><b>' . e($seen ? (string)$st['name'] : '???') . '</b>' . ($note !== '' ? '<small>' . e($note) . '</small>' : '') . '</span></li>';
     }
     $opts = $wi ? '<p class="routeopts">' . dest_opts_html($u) . '</p>' : '';

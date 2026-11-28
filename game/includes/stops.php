@@ -380,9 +380,10 @@ function stop_type_of(array $loc): string
 }
 
 /** Header art for a stop type: scenes/stop-<type>.png, or the market hamlet's picture when that type has no file (e.g. a type added in Admin). '' if neither exists. */
-function stop_art_file(string $type): string
+function stop_art_file(string $type, string $state = 'fixed'): string
 {
     $dir = __DIR__ . '/../assets/img/scenes/';
+    if (in_array($state, ['ruin', 'work'], true) && preg_match('/^[a-z0-9_-]+$/', $type) && is_file($dir . 'stop-' . $type . '-' . $state . '.png')) return 'stop-' . $type . '-' . $state . '.png';   // 2.8.101 stop art states: the drawn twin, else the fixed file below
     if (preg_match('/^[a-z0-9_-]+$/', $type) && is_file($dir . 'stop-' . $type . '.png')) return 'stop-' . $type . '.png';
     return is_file($dir . 'stop-market.png') ? 'stop-market.png' : '';
 }

@@ -269,11 +269,20 @@ function mark_after(array $u, array $loc, array $a, string $note, bool $fest): a
         require_once __DIR__ . '/town_states.php';
         if (town_states_on()) $townBefore = town_state($uid, (int)$loc['region_id']);
     }
+    $artBefore = isset($byBar['repairs']) && ($loc['kind'] ?? '') === 'village' && setting('stop_art_states_open') === '1' && !isset(mark_latched($uid, (int)$loc['id'])['repairs']) ? mark_bar_get($uid, (int)$loc['id'], 'repairs') : -1;   // 2.8.101 stop art states: Wren's lines when the picture changes
     foreach ($byBar as $bar => $pts) {
         $was = isset(mark_latched($uid, (int)$loc['id'])[$bar]);
         [, $perk] = mark_bar_add($uid, $loc, $bar, $pts);
         $lines[] = STOP_METERS[$bar][0] . ' ' . STOP_METERS[$bar][1] . ($was ? ' kept up' : ' +' . $pts);
         if ($perk) $lines[] = '🌟 ' . STOP_METERS[$bar][1] . ' is ' . strtolower(MARK_BARS[$bar]) . ' at ' . $loc['name'] . ', for good. ' . trim($perk['icon'] . ' ' . $perk['name'] . ($perk['effect'] !== '' ? ': ' . $perk['effect'] : '')) . '.';
+    }
+    if ($artBefore >= 0) {
+        require_once __DIR__ . '/stop_art.php';
+        if (stop_art_on()) {
+            stop_art_reset();
+            $latchedNow = isset(mark_latched($uid, (int)$loc['id'])['repairs']);
+            if (($al = stop_art_change_line($artBefore, $latchedNow ? 100 : mark_bar_get($uid, (int)$loc['id'], 'repairs'), $latchedNow, (string)$loc['name'])) !== '') $lines[] = $al;
+        }
     }
     if ($townBefore !== '') {
         town_states_reset();

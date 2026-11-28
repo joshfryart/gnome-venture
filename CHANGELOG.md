@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.8.101
+- **Stop pictures: Ruined, Being worked on, Fixed (`stop_art_states_open`, Admin, Settings, Rest stops; default On; needs Lasting marks on).** Slices 1, 4, 5 and 6 of `claude/proposal-stop-states.md`, `includes/stop_art.php`. Off = stop pictures as before.
+  - **Every village stop is drawn in its state for each gnome**, worked out on each view, never stored: Ruined until Repairs reaches 34, Being worked on from 34, Fixed for good once Repairs is full. The home village and a stop the gnome knows well (local or pillar) start at Being worked on. Towns are not part of it (Town states). Havens follow their own repair: ruined, a stage done, rebuilt
+  - **The stop page has a state banner** (the town banner, reused): the state word, the ladder Ruined / Being worked on / Fixed, the next step with the real Repairs numbers ("Repairs 12 of 34"), and what full Larder (crates and sacks) and Cheer (bunting and lanterns) add. The Here picture gets the state twin when one is drawn, else the fixed picture greyed, and a line under it ("Ruined: Repairs 12 · stocked")
+  - **Pictures by name, with fallback:** `here-<layout>-ruin.png` / `-work.png`, `here-stop-<kind>-ruin.png`, `stop-<kind>-ruin.png`, `stops/<kind>-ruin.png`, `map/state-<state>.png`, `here-stop-dress-<layer>-<landscape>.png`, `wonders/work/<haven>.png`; a missing one falls back to the fixed picture
+  - **The catalogue type draws the picture:** each village takes its stop type from the perk catalogue once (123 of 146 change, e.g. Poppyburrow becomes an inn). **Off-road villages** now use the kind + landscape scenes instead of the one village picture
+  - **Small markers:** the trail strip and route list show the real stop type in its state ("?" before the first visit), both region maps carry a state badge, the Almanac stop icon a state dot, and a mended stop's Almanac page shows "As you found it" beside "As it stands" with the day it was mended
+  - **Wren:** "The scaffolding is up at Poppyburrow. Wren has started a fresh drawing." at Repairs 34, "Poppyburrow is mended. Wren pastes the old drawing beside the new one." at the latch; with Seals on, her area page counts "Mended 4 of 12 · under repair 3 · still in ruins 5" under her note
+  - Tests: `tests/stop_art_states.sh`
+
 ## 2.8.100
 - **Links to Mossbottom on the maps open its Here picture.** The old world map, the new delve-down world map and the mycelium world map pointed at the town-square list; they now go to `here.php?hub=1` (the list when the Here pictures are off).
 - **Town states, switched off behind `town_states_open` (Admin, Settings; default Off; needs Lasting marks on).** Slices 0, 1, 3, 4 and 5 of `claude/proposal-town-states.md` (the pictures come separately). With it on:

@@ -385,6 +385,7 @@ function stop_perk_body(array $u, array $node): string
     $id = 'pkm' . (int)$node['id'];
     $today = gclock_my_date();
     $scene = stop_art_file(stop_type_of($node));
+    if (setting('stop_art_states_open') === '1') { require_once __DIR__ . '/stop_art.php'; if (stop_art_on()) $scene = stop_art_file(stop_type_of($node), stop_art_state_here((int)$u['id'], $node)); }   // 2.8.101 stop art states: the header in its state
     $n = count($perks);
     $h = '<div class="pkban' . ($scene === '' ? ' noimg' : '') . '">' . ($scene !== '' ? '<img src="' . e(url('assets/img/scenes/' . $scene)) . '" alt="">' : '')
         . '<div class="pkbt"><b>' . e((string)$node['name']) . '</b><span class="pkmedals">';
