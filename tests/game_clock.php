@@ -1142,16 +1142,15 @@ if ($cr) {
     ok('missing ingredients: refused before resting', $r === false && (int)urow($uid)['game_day'] === 0, $m);
     q("DELETE FROM expeditions WHERE user_id = ?", [$uid]);
 } else { echo "  skip camp meal (no cooking recipe in test world)\n"; }
-// 2.9.4 the day a gnome sees counts from their own first day, not from the season epoch
-$born = '2026-11-27 10:00:00'; $e0 = game_clock_days_from_epoch('2026-11-27');
-ok('day no: the day the gnome was made is Day 1', gclock_day_no(['game_day' => $e0, 'created_at' => $born]) === 1);
-ok('day no: two sleeps later is Day 3', gclock_day_no(['game_day' => $e0 + 2, 'created_at' => $born]) === 3);
-ok('day no: a gnome with no made-date keeps game_day + 1', gclock_day_no(['game_day' => 5]) === 6);
-ok('day no: never below 1', gclock_day_no(['game_day' => 0, 'created_at' => $born]) === 1);
-ok('day no: gclock_state carries the made-date', gclock_day_no(gclock_state(['game_day' => $e0 + 4, 'game_minute' => 360, 'created_at' => $born])) === 5);
-
-cfg(['game_clock_on' => '0']);
-setu($uid, ['location_id' => $home ?: null, 'game_day' => 0, 'game_minute' => 360, 'carry_minutes' => 0]);
+// 2.9.5 the day a gnome sees counts game days (sleeps), from where the gnome began
+$bd = game_clock_days_from_epoch('2026-11-27'); set_setting('gclock_started', '2026-11-27 10:00:00'); setting('__reload__');
+ok('day no: a gnome put on the start day is on Day 1', gclock_day_no(['game_day' => $bd]) === 1);
+ok('day no: two sleeps later is Day 3, not a real-day count', gclock_day_no(['game_day' => $bd + 2]) === 3);
+ok('day no: a gnome made after the start (game_day 0) is Day 1', gclock_day_no(['game_day' => 0]) === 1);
+ok('day no: ten sleeps later it is Day 11', gclock_day_no(['game_day' => 10]) === 11);
+ok('day no: gclock_state result works too', gclock_day_no(gclock_state(['game_day' => $bd + 4, 'game_minute' => 360])) === 5);
+set_setting('gclock_started', ''); setting('__reload__');
+ok('day no: no start recorded keeps game_day + 1', gclock_day_no(['game_day' => 5]) === 6);
 
 echo $fails ? "\n$fails FAILED\n" : "\nall ok\n";
 exit($fails ? 1 : 0);

@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.9.5
+- **The day a gnome sees counts game days (sleeps), not real days.** 2.9.4 counted from the real sign-up date. Now: a gnome that was on the one-time start counts from that day; a gnome made after it counts from 1.
+
 ## 2.9.4
 - **The day a gnome sees counts from their own first day.** It was the days since the season epoch (Day 330-odd on a new gnome). The dock plate, header pill, Hovel, rest summary and tour all use it. Seasons and weather still follow the calendar.
 
