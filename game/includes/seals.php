@@ -265,6 +265,7 @@ function region_standing_live(int $uid, int $rid): array
     $errands = (int)q_val("SELECT COUNT(*) FROM stop_errands e JOIN stop_folk f ON f.id = e.folk_id JOIN locations l ON l.id = f.location_id
                            WHERE e.user_id = ? AND e.status = 'done' AND l.region_id = ?", [$uid, $rid]);
     if (setting('sights_v2_open') === '1') { require_once __DIR__ . '/trail_sights.php'; $errands += sights_v2_standing_errands($uid, $rid); }   // 2.8.101 Sights v2: a finished Sight errand of the area, at most 2
+    if (setting('maplewold_side_quests_open') === '1') { require_once __DIR__ . '/village_quests.php'; $errands += village_quests_standing_errands($uid, $rid); }   // 2.8.101 Maplewold side quests: under the same cap of 2 as the Sight errands
     $p['errands'] = 5 * min(1, $errands / 5);
 
     // Garden: share of the area's staple and uncommon crops grown; native flowers grown (1 = 2 points, 3 = 4); Seed Bed (TODO)

@@ -9294,3 +9294,12 @@ img.sart-filter.sart-work { filter: saturate(.7); }
 .sgerrands .tag{white-space:nowrap}
 .tilemap .tmleaf{pointer-events:none}
 /* ==== end 2.8.101 Sights v2 ==== */
+/* ==== 2.8.101 Maplewold side quests (includes/village_quests.php): the quest card on an off-road village's Here page and place list ==== */
+.vquest h3{margin:0 0 6px}
+.vquest p{margin:4px 0}
+.vquest form.inline{display:inline-block;margin:4px 6px 0 0}
+.vquest__step b{white-space:nowrap}
+.vquest__alt{margin-top:8px}
+.vquest--locked,.vquest--done{opacity:.85}
+.vquest-row .tag{white-space:nowrap}
+/* ==== end 2.8.101 Maplewold side quests ==== */

@@ -1,6 +1,13 @@
 # Changelog
 
 ## 2.8.101
+- **Maplewold side quests (`maplewold_side_quests_open`, Admin, Settings, Hollow; default On).** The 17 off-road villages on the Maplewold's map (Acornby to Sprayholt, master doc section 17) each ask for one long errand of 5 steps, from the text of `data/journey_errands_villages.txt` and `journey_extras_villages.txt`, read by the new `includes/village_quests.php`. Off = the quests are hidden and every page is as before.
+  - **Offered on the village's own Here page and place list** once the gnome is a Regular at a village of that zone; "Take it on", then one step at a time with a button or by doing the thing (a stop act, a harvest, a fight or the peaceful way, Sights on the Trail). Never timed, nothing to fail, never needed by Wren's main line.
+  - **Listed with your errands** (Requests tab): the step you are on and the village.
+  - **Rewards with the game's own functions:** Petals, XP and friendship, then the first-time extra: an Almanac page (17 new pages, chapter Villages), a treasure seed as a gift, a title, a hidden place shown on the map, or a few things. Each finished quest counts for Standing's "Folk: errands" under the cap of 2 it shares with Sight errands.
+  - **Engine:** a step's stop act is put on that village's list of things to do for the gnome who needs it (so doing it feeds the village's bar); an act the village does not offer is a button. Carried things (a bucket of ash, a parcel of mittens) are handed over with the step.
+  - **Old saves:** nothing to convert; the table `user_village_quests` is new (Upgrade database) and the Almanac pages are added once, never changed.
+  - Tests: `tests/maplewold_side_quests.sh` (new: all 17 load, every step can be done, rewards and seeds, a walk through The Seventh Seat, the Snowcombe hare both ways, Standing cap, pages once, off = hidden, the pages over HTTP); `tests/quest_data.sh` lints the new file too.
 - **The seed ladder is finished and on by default (`seed_ladder_open`, default On).** Off = every shop sells everything, exactly as before.
   - **A fresh install starts with the ladder:** every gnome of a new install is new to it (the install stamps `seed_ladder_since`). A server that upgrades keeps the rule of 2.8.100: gnomes made before it was switched on keep every seed they held, planted or grew.
   - **Almanac page "The seed shelves"** (General chapter, Places, next to Mossbottom Market): what the shelves are, the numbers of each back shelf, one harvest keeps a seed, a shelf never closes, the bottom drawer and the special order, in plain words. It opens the first time a gnome visits Twigg's or a town's seed shop.

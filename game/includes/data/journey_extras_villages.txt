@@ -1,5 +1,5 @@
 # What the 17 village errands of journey_errands_villages.txt give the first time, and the things carried in their steps (2026-11-28;
-# claude/PROPOSAL-HOLLOW-MASTER.md 17; notes: claude/maplewold-side-quests-notes.md). TEXT ONLY: nothing reads this file yet. The same rows
+# claude/PROPOSAL-HOLLOW-MASTER.md 17; notes: claude/maplewold-side-quests-notes.md). Read by includes/village_quests.php (2.8.101). The same rows
 # as journey_extras.txt (see its header), kept in a file of its own so that file's counts stay as the lint wants them. No pipe inside a field.
 #
 # PAGE   | slug | title | text              (an Almanac page; counts for the Standing "pages" row)

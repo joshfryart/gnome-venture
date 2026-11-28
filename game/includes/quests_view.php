@@ -187,6 +187,7 @@ function tasks_errands_box(array $list, ?array $u = null): void
     echo '<h3>🧺 Errands</h3>';
     $sg = '';   // 2.8.101 Sights v2: the Sight lines are errands too, in this one list ("on the Trail")
     if ($u && setting('sights_v2_open') === '1') { require_once __DIR__ . '/trail_sights.php'; $sg = sights_v2_errands_html($u); }
+    if ($u && setting('maplewold_side_quests_open') === '1') { require_once __DIR__ . '/village_quests.php'; $sg .= village_quests_errands_html($u); }   // 2.8.101 Maplewold side quests: the village errands under way
     if ($sg !== '') echo '<div class="box qsec sgerrands"><ul class="qlist">' . $sg . '</ul></div>';
     if (!$list && $sg !== '') return;
     if (!$list) {

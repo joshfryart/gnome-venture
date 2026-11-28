@@ -38,6 +38,7 @@ $kindIcons = ['village' => '🏡', 'haven' => '🏕️', 'wonder' => '✨', 'lai
 <?php endif; ?>
 <?php $hv = $peek ? here_hub_view($u, $debug, $open) : here_view($u, $node, $debug, $open); $gate = !empty($GLOBALS['gnav_gate']); ?>
 <?= $hv ?>
+<?php if (!$peek && setting('maplewold_side_quests_open') === '1') { require_once __DIR__ . '/includes/village_quests.php'; echo village_quest_card_html($u, $node, 'here.php'); }   // 2.8.101 Maplewold side quests ?>
 <?= $peek ? '' : gnav_tools_html($u, 'here.php', !$gate) ?>
 <?php if (!$gate): ?><p class="heretools">
   <a class="btn alt" href="<?= e(url($peek ? 'town.php?hub=1' : 'town.php')) ?>"><?= in_array($node['kind'], ['market', 'hub'], true) ? '🏘️ Town square' : '🪧 This place (list)' ?></a>

@@ -1,7 +1,7 @@
 # Village errands of Wren's Journey v2: one in-depth side quest for each of the 17 off-road villages on the Maplewold's map that are not on
 # the main line (2026-11-28; claude/PROPOSAL-HOLLOW-MASTER.md 17, claude/proposal-stop-states.md 3.1; notes: claude/maplewold-side-quests-notes.md).
-# TEXT ONLY: nothing reads this file yet. The same rows and grammar as journey_errands.txt (Q and S rows, see its header), kept in a file of its
-# own so the counts of journey_errands.txt (63 errands) stay as the lint and tests/quest_data.php want them until the errands engine takes these in.
+# Read by includes/village_quests.php (2.8.101, setting maplewold_side_quests_open). The same rows and grammar as journey_errands.txt (Q and S rows, see its header), kept in a file of its
+# own so the counts of journey_errands.txt (63 errands) stay as the lint and tests/quest_data.php want them; lint: tests/quest_data.php and tests/maplewold_side_quests.php.
 # The pages and carried things named here are in journey_extras_villages.txt.
 #
 # Q | id | area code | zone # | kind | giver | trigger | repeat | level | reward | extra (first time only) | title | intro | outro
