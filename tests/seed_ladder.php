@@ -108,12 +108,13 @@ require_once APP_ROOT . '/includes/seed_ladder.php';
 
 echo "== the setting\n";
 $sch = settings_schema();
-ok('seed_ladder_open defaults to 0 and is in the settings list', array_key_exists('seed_ladder_open', $sch) && (string)$sch['seed_ladder_open']['default'] === '0');
+ok('seed_ladder_open defaults to 1 (on by default from 2.8.101) and is in the settings list', array_key_exists('seed_ladder_open', $sch) && (string)$sch['seed_ladder_open']['default'] === '1');
 ok('it sits beside town_states_open (Hollow group)', ($k = array_keys($sch)) && array_search('seed_ladder_open', $k, true) === array_search('town_states_open', $k, true) + 1);
 ok('its label starts "Seed ladder:"', str_starts_with((string)$sch['seed_ladder_open']['label'], 'Seed ladder:'));
-ok('off: seed_ladder_on() is false', !seed_ladder_on());
+ok('off (set to 0 above, as every off check in this file does): seed_ladder_on() is false', !seed_ladder_on());
 
 echo "== slice 0: data (the 14, the 14 fives, the gate rule)\n";
+q("UPDATE shop_stock SET ladder_gate = NULL");   // 2.8.101: the ladder is on by default, so the install already filled the gates; start this check from an unfilled shelf
 $n1 = seed_ladder_ensure();
 $gates = function () use ($seedShopIds): array { $o = []; foreach (q('SELECT st.id, st.shop_id, st.ladder_gate FROM shop_stock st JOIN items i ON i.id = st.item_id WHERE i.category = \'seed\' AND st.shop_id IN (' . implode(',', $seedShopIds) . ') ORDER BY st.id')->fetchAll() as $r) $o[(int)$r['id']] = $r['ladder_gate']; return $o; };
 $g1 = $gates();

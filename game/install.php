@@ -110,6 +110,7 @@ if (is_post()) {
             }
             set_setting('db_version', APP_VERSION);
             setting('__reload__');
+            if (setting('seed_ladder_open') === '1') set_setting('seed_ladder_since', now());   // 2.8.101 the seed ladder is on from the start: every gnome of a fresh install is new to it (none is an "old gnome" who keeps its seeds)
             seed_starter_content();
             $uid = db_insert('users', [
                 'username' => $v['admin_user'], 'email' => strtolower($v['admin_email']),

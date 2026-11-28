@@ -134,6 +134,7 @@ function fresh_start_player(int $uid): array
         try { $del("DELETE FROM garden_react_notes WHERE plot_id IN ($plotIds)", [$uid]); } catch (Throwable $e) {}
 
         market_fresh_start($uid);   // v1.0.0 wave 2b: item quality, orders, market buys, baskets
+        require_once __DIR__ . '/seed_ladder.php'; seed_ladder_fresh_start($uid);   // 2.8.101 the seed ladder: its gates, seeds and orders go; the gnome starts over as a new gnome
         social_fresh_start($uid);   // v1.0.0 wave 3: friends, blocks, stamps, goal shares, First Week, festival rows (before the gardens go)
         // ---- Votes / admires on or by this player ----
         $del('DELETE FROM gotm_votes WHERE user_id = ? OR entry_id IN (SELECT id FROM gotm_entries WHERE user_id = ?)', [$uid, $uid]);

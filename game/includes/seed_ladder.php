@@ -170,13 +170,13 @@ function seed_ladder_rule(int $shopId): array
     return $g;
 }
 
-/** Fill ladder_gate of the seed rows that have none (never an Admin's value). Returns rows set. Safe to run any number of times. */
-function seed_ladder_ensure(): int
+/** Fill ladder_gate of the seed rows that have none (never an Admin's value). Returns rows set. Safe to run any number of times; once a request unless $again. */
+function seed_ladder_ensure(bool $again = false): int
 {
     static $ran = false;
     seed_ladder_tables();
     if (seed_ladder_on() && setting('seed_ladder_since') === '') { set_setting('seed_ladder_since', now()); setting('__reload__'); }
-    if ($ran) return 0;
+    if ($ran && !$again) return 0;
     $ran = true;
     $shops = q("SELECT DISTINCT st.shop_id FROM shop_stock st JOIN items i ON i.id = st.item_id JOIN shops s ON s.id = st.shop_id JOIN locations l ON l.id = s.location_id
                 WHERE i.category = 'seed' AND s.shop_type = 'seeds' AND l.kind IN ('hub', 'market') AND st.ladder_gate IS NULL")->fetchAll(PDO::FETCH_COLUMN);
@@ -720,4 +720,50 @@ function seed_ladder_locked_html(array $u, array $shop, array $locked, bool $ope
     }
     $h .= '<p class="help">' . ($open ? ($left > 0 ? 'A special order: ' . SEED_LADDER_ORDER_SEEDS . ' seeds at twice the top price, one a day. Grow it once and it stays on your shelf.' : 'You have made today’s special order.') : 'Special orders are taken at the counter.') . '</p></details>';
     return $h;
+}
+
+// ---------------------------------------------------------------- the Almanac page and Fresh start (2.8.101)
+
+const SEED_LADDER_PAGE = 'The seed shelves';
+
+/** The page "The seed shelves" (chapter General, with the other Places pages such as Mossbottom Market), in plain words; the numbers come from the rules above. */
+function seed_ladder_page_body(): string
+{
+    $n = SEED_LADDER_NEED;
+    $start = count(array_filter(seed_ladder_data()['hub'], fn($g) => $g === ''));
+    return "🌱 The seed shops do not put every packet out for a new gnome. [b]Twigg’s Seed Emporium[/b] in Mossbottom starts you with $start seeds, and the seed shop of each region town starts you with five: the seeds that area’s story asks for first. The rest come onto [i]your[/i] shelf as you grow and mend.\n\n"
+        . "[b]Twigg’s back shelves:[/b] grow {$n['m1']}, {$n['m2']}, {$n['m3']} and {$n['m4']} different crops, anywhere in the Hollow, and one more shelf comes out each time. Mending the road works too: a bar of any stop at " . SEED_LADDER_BAR_FLOOR . ", then your first full bar, then the Maplewold town mending (or 3 full bars), then the Maplewold thriving (or any Seal, or 8 full bars).\n"
+        . "[b]A region town’s back shelves:[/b] harvest {$n['r1']} of its staples, {$n['r2']} of its plants, {$n['r3']} of its flowers and {$n['r4']} of its plants. Or help the town: a bar of the town at " . SEED_LADDER_BAR_FLOOR . ", the town mending, Cheer full at the town or at 2 of its villages, the town thriving or the area’s Seal. A second garden in an area also opens its first back shelf.\n\n"
+        . "[b]One harvest and it stays:[/b] grow any crop once (from a gift, a find, a trade or a saved seed) and its seed is on your shelf for good. A seed that a step of Wren’s Journey or an errand asks for is always on the shelf, and so is this week’s Village Show crop.\n"
+        . "[b]A shelf never closes:[/b] once it is out, it stays out.\n"
+        . "[b]Sold out?[/b] A seed from the first shelf still sells from the bottom drawer: " . SEED_LADDER_DRAWER . " a day for you, at the top price.\n"
+        . "[b]Special order:[/b] any seed not on your shelf yet can be ordered at the counter, " . SEED_LADDER_ORDER_SEEDS . ' seeds at ' . (SEED_LADDER_ORDER_MULT === 2 ? 'twice' : SEED_LADDER_ORDER_MULT . ' times') . " the top price, once a day.\n\n"
+        . "Every gnome has its own shelves. The shop, its stock and its prices are the same for everyone, and gnomes who were playing before the shelves came keep every seed they had.";
+}
+
+/** Make the page once (only while the ladder is on). Returns its id (0 when off). */
+function seed_ladder_ensure_page(): int
+{
+    if (!seed_ladder_on()) return 0;
+    $id = (int)q_val("SELECT id FROM encyclopedia_entries WHERE chapter = 'General' AND title = ?", [SEED_LADDER_PAGE]);
+    if ($id) return $id;
+    try {
+        return (int)db_insert('encyclopedia_entries', ['chapter' => 'General', 'category' => 'Places', 'title' => SEED_LADDER_PAGE, 'body' => seed_ladder_page_body(),
+            'unlock_key' => 'seedladder', 'hint' => 'Visit Twigg’s Seed Emporium or a town’s seed shop.', 'sort_order' => 6]);   // 6: right after Mossbottom Market (5)
+    } catch (PDOException $e) { return (int)q_val("SELECT id FROM encyclopedia_entries WHERE chapter = 'General' AND title = ?", [SEED_LADDER_PAGE]); }   // made at the same moment
+}
+
+/** A gnome opens a ladder shop: the page is unlocked for it (once). */
+function seed_ladder_almanac_unlock(int $uid): void
+{
+    if ($uid < 1 || !seed_ladder_ensure_page()) return;
+    unlock_entries($uid, 'seedladder');
+}
+
+/** Admin Fresh start of one gnome (edge case 14): its gates, seeds and orders go, and it starts over as a new gnome (no snapshot of the starter kit). Inside the caller's transaction. */
+function seed_ladder_fresh_start(int $uid): void
+{
+    foreach (['seed_ladder_gates', 'seed_ladder_items', 'seed_ladder_orders'] as $t) { try { q("DELETE FROM $t WHERE user_id = ?", [$uid]); } catch (Throwable $e) { /* not made on this install yet */ } }
+    try { db_insert('seed_ladder_gates', ['user_id' => $uid, 'shop_id' => 0, 'gate' => 'snap', 'opened_at' => now(), 'seen' => 1]); } catch (Throwable $e) {}
+    seed_ladder_reset();
 }
