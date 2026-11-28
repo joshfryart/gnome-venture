@@ -70,11 +70,11 @@ setg('stop_marks_open', '1'); setg('town_states_open', '1');
 echo "== the town's state array with the real numbers\n";
 $force('ruin');
 $s = town_state_info($uid, $na);
-ok('Run low: R 5, next step to Mending', $s['key'] === 'ruin' && $s['next'] === 'Mend 1 more village in The Maplewold to reach Mending (R 5 of 15).', json_encode($s));
+ok('Run low: R 5, next step to Mending', $s['key'] === 'ruin' && $s['next'] === 'Mend 1 more village in The Maplewold to reach Mending. The region is 5% mended; Mending starts at 15%.', json_encode($s));
 ok('Run low: the shop line', $s['means'] === 'The shop door is always open. Back room: empty for now.', $s['means']);
 $force('work');
 $s = town_state_info($uid, $na);
-ok('Mending: R 15, 7 more points = 4 villages to Thriving', $s['key'] === 'work' && $s['next'] === 'Mend 4 more villages in The Maplewold to reach Thriving (R 15 of 50).', json_encode($s));
+ok('Mending: R 15, 7 more points = 4 villages to Thriving', $s['key'] === 'work' && $s['next'] === 'Mend 4 more villages in The Maplewold to reach Thriving. The region is 15% mended; Thriving starts at 50%.', json_encode($s));
 ok('Mending: the shop line', $s['means'] === 'The shop door is always open. Back room: 5 staple seeds a day kept for you.', $s['means']);
 $meter($others[1], 40); $meter($others[2], 40); $meter($others[3], 40); $meter($others[4], 40); $meter($others[5], 40); $meter($others[6], 40); $meter($others[7], 40); town_states_reset();
 $s = town_state_info($uid, $na);
@@ -113,7 +113,7 @@ if ($PORT > 0) {
     curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_COOKIEJAR => $ck, CURLOPT_COOKIEFILE => $ck, CURLOPT_POST => true, CURLOPT_POSTFIELDS => http_build_query(['csrf' => $m[1] ?? '', 'username' => 'sprout', 'password' => 'TestPass123!'])]);
     curl_exec($c); curl_close($c); unset($c);   // the cookie jar is written when the handle goes
     $pages = fn() => ['town' => $get('town.php'), 'here' => $get('here.php'), 'shop' => $get('shop.php?id=' . (int)$shop['id'])];
-    $R = ['ruin' => 'R 5 of 15', 'work' => 'R 15 of 50', 'fixed' => 'The whole region is mended.'];
+    $R = ['ruin' => '5% mended; Mending starts at 15%', 'work' => '15% mended; Thriving starts at 50%', 'fixed' => 'The whole region is mended.'];
     $W = ['ruin' => 'Run low', 'work' => 'Mending', 'fixed' => 'Thriving'];
     foreach (['ruin', 'work', 'fixed'] as $st) {
         echo "== pages, $st\n";

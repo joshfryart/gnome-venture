@@ -166,11 +166,11 @@ function town_wren_html(int $uid, int $rid): string
     return '<div class="tstate-wren"><p class="tstate-story">' . e(TOWN_STORY_LINE) . '</p><p>✉️ <b>Wren:</b> “' . e(TOWN_WREN_ARRIVAL) . '”</p></div>';
 }
 
-/** Wren's area page: "Town: Mending (R 30 of 50)", for looks only. */
+/** Wren's area page: "Town: Mending (region 30% mended, Thriving at 50%)", for looks only. */
 function town_state_count_html(int $uid, int $rid): string
 {
     if (!town_states_on() || $rid < 1 || !town_of_region($rid)) return '';
-    return '<p class="help tstate-count">🏘️ Town: ' . e(town_state_name(town_state($uid, $rid))) . ' (R ' . town_r_best($uid, $rid) . ' of ' . TOWN_FIXED_AT . ')</p>';
+    return '<p class="help tstate-count">🏘️ Town: ' . e(town_state_name(town_state($uid, $rid))) . ' (region ' . town_r_best($uid, $rid) . '% mended, Thriving at ' . TOWN_FIXED_AT . '%)</p>';
 }
 
 // ---------------------------------------------------------------- the state banner (owner: "have the town or stop state clearly marked on the page")
@@ -250,7 +250,7 @@ function town_state_info(int $uid, int $rid): array
     else {
         [$to, $at] = $st === 'ruin' ? ['work', TOWN_WORK_AT] : ['fixed', TOWN_FIXED_AT];
         $k = max(1, town_villages_to($p, $at));
-        $next = 'Mend ' . $k . ' more ' . ($k === 1 ? 'village' : 'villages') . ' in ' . $region . ' to reach ' . town_state_name($to) . ' (R ' . $p['r'] . ' of ' . $at . ').';
+        $next = 'Mend ' . $k . ' more ' . ($k === 1 ? 'village' : 'villages') . ' in ' . $region . ' to reach ' . town_state_name($to) . '. The region is ' . $p['r'] . '% mended; ' . town_state_name($to) . ' starts at ' . $at . '%.';
     }
     return ['key' => $st, 'steps' => $steps, 'kicker' => 'Town state', 'means' => 'The shop door is always open. Back room: ' . $back, 'next' => $next];
 }

@@ -171,7 +171,7 @@ ok('Mending lines name F of N and what is left', $L[0] === 'Carts are getting th
 $clean(); db_insert('region_seals', ['user_id' => $uid, 'region_id' => $na, 'earned_at' => now()]); $fresh();
 $L = town_state_lines($uid, $na);
 ok('Thriving lines name the region', $L[0] === 'Every stall is up and the lamps are all lit.' && $L[1] === 'The roads of The Maplewold carry goods again. You did that.', json_encode($L));
-ok('Wren\'s area count: "Town: Thriving (R 5 of 50)"', str_contains(town_state_count_html($uid, $na), 'Town: Thriving (R 5 of 50)'), town_state_count_html($uid, $na));
+ok('Wren\'s area count: "Town: Thriving (region 5% mended, Thriving at 50%)"', str_contains(town_state_count_html($uid, $na), 'Town: Thriving (region 5% mended, Thriving at 50%)'), town_state_count_html($uid, $na));
 ok('the story line', TOWN_STORY_LINE === 'The towns kept one lamp lit and the door open. Then the carts stopped coming.');
 $clean(); $fresh();
 ok('Wren\'s arrival line at a Run low town', str_contains(town_wren_html($uid, $na), 'They never shut. They just ran out. Mend the villages and the carts come back.') && str_contains(town_wren_html($uid, $na), TOWN_STORY_LINE));

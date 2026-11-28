@@ -290,6 +290,8 @@ body.dock-on .cbed { cursor: pointer; }
   body.dock-on .hubscene > * { grid-column: 1; }
   body.dock-on .hubscene > .hubstage { grid-column: 1; grid-row: 1 / span 6; width: calc(var(--imgh) * 1.769); max-width: none; margin: 0; }
   body.dock-on .hubscene > .hubstreet { grid-column: 2; grid-row: 1; margin: 0; padding: 6px; max-height: var(--imgh); overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px; align-content: start; justify-content: stretch; }
+  body.dock-on .hubscene > .hubside { grid-column: 2; grid-row: 2; align-self: start; margin: 4px 0 0; max-height: calc(var(--imgh, 300px) - 60px); overflow-y: auto; }   /* 2.9.2: the state lines sit under the villagers */
+  body.dock-on .hubside .tstate-cap { margin: 0; }
   body.dock-on .hubstreet > li { display: block; }
   body.dock-on .hubstreet .hubst { flex-direction: row; justify-content: flex-start; gap: 6px; min-width: 0; min-height: 40px; padding: 2px 6px 2px 2px; background: rgba(30, 20, 10, .55); border-radius: 8px; }
   body.dock-on .hubstreet .hubst .stp { width: 32px; height: 40px; flex: none; }
