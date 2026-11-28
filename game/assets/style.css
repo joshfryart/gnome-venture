@@ -9243,12 +9243,24 @@ label.check input[type=checkbox] { width: 24px; height: 24px; flex: none; }
 .stb-tag-fixed { --stb-bg: var(--brand-soft); --stb-ink: var(--brand-ink); --stb-line: var(--brand-line); }
 .ph-chips .chip:has(> .stb-tag) { padding: 0; background: none; box-shadow: none; }
 .hereinfo .stb-tag { margin-left: 6px; }
-@media (min-width: 721px) {
-  .stb { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(300px, 1.3fr); column-gap: 24px; align-items: center; }
-  .stb-ladder { margin: 0; }
-  .stb-means, .stb-next { grid-column: 1 / -1; }
-  .stb .stb-means { margin-top: 10px; }
-}
+/* 2.9.0: the banner is one slim strip (icon, name, ladder dots, the state word on the far right); a tap opens what it means and the next step */
+.stb { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 0 10px; margin: 8px 0; padding: 3px 10px 3px 10px; border-left-width: 5px; min-height: 40px; }
+.stb-head, .stb-head > div { display: contents; }
+.stb-icon { grid-column: 1; grid-row: 1; font-size: 22px; }
+.stb-kick { grid-column: 2; grid-row: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.stb-ladder { grid-column: 3; grid-row: 1; margin: 0; align-items: center; }
+.stb-step { flex: none; width: 20px; min-height: 0; gap: 0; }
+.stb-step + .stb-step::before { top: 50%; height: 2px; margin-top: -1px; }
+.stb-lab { display: none; }
+.stb-pip { width: 14px; height: 14px; font-size: 9px; box-shadow: 0 0 0 2px var(--stb-line); }
+.stb-step.is-done .stb-pip { box-shadow: 0 0 0 2px var(--stb-ink); }
+.stb-step.is-now .stb-pip { width: 16px; height: 16px; margin-top: 0; font-size: 10px; background: var(--stb-ink); color: var(--stb-bg); box-shadow: 0 0 0 2px var(--stb-ink); }
+.stb .stb-word { grid-column: 4; grid-row: 1; font-size: 17px; text-align: right; white-space: nowrap; }
+.stb-more { grid-column: 1 / -1; grid-row: 2; padding: 0 0 4px; }
+.stb-more > summary { cursor: pointer; font-size: 12px; font-weight: 700; opacity: .85; min-height: 28px; display: flex; align-items: center; }
+.stb-more[open] > summary { margin-bottom: 2px; }
+.stb-means, .stb-next { font-size: 14px; }
+@media (max-width: 520px) { .stb-kick { font-size: 11px; } .stb .stb-word { font-size: 15px; } }
 /* The shop's landscape grid (dock.css) numbers its rows; with a state banner it and the back-room line sit under the picture and tabs, above the shelves */
 @media (orientation: landscape) {
   body.dock-on main:has(> header.ph):has(> nav.tabs):has(> .shopwrap):has(> section.stb) > section.stb { grid-row: 5; }
