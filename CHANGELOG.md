@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.9.6
+- **The status popover is readable on every screen.** It no longer sits inside the scaled dock, so its text is full size on phones. It opens above the dock, its tabs and rows are easy to tap, and a long list scrolls inside it. Close it with the X, Escape or a tap outside.
+- **Now tab:** three columns. You: energy (when it next fills, or when it is full), health, level and XP to go, stat points. Today: clock and day, season and weather, petals, and a boost that is about to end. Here and next: where you are (with its state), your trip, what is ready to collect, your next task, and Wren's next step (or your First Week card).
+- **Pots, boosts, tasks tab:** pots and jars with time left, boosts with what they do (the time turns amber near the end), tasks with progress bars, ready ones first. The tab shows how many things are ready. Empty columns are left out.
+- **More tab:** The game, Staff (staff only) and This device (theme, then Log out on its own).
+- **Creature tab:** the creature's picture, its health and yours, your energy, and a link to its Almanac page when it has one.
+
 ## 2.9.5
 - **The day a gnome sees counts game days (sleeps), not real days.** 2.9.4 counted from the real sign-up date. Now: a gnome that was on the one-time start counts from that day; a gnome made after it counts from 1.
 
