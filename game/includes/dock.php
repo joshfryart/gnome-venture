@@ -468,6 +468,7 @@ function dock_page_spec(string $page): array
                     dock_remote('Sights', '🔎', ['sel' => '.trailfoot .trailsights']),
                     dock_remote('Gather', '🧺', ['sel' => '.trailfoot [data-pop="hubpop-tgather"]']),
                     dock_remote('Wander', '🌿', ['sel' => '.trailfoot [data-pop="hubpop-twander"]']),
+                    dock_remote('Way on', '🚶', ['sel' => '.trailfoot form:has(input[value="trail_walkon"]) button']),   // 2.9.0: the Walk to the way on button is hidden in short landscape, so the menu carries it
                     dock_remote('Sneak', '🤫', ['sel' => '.trailfoot form:has(input[name="mode"][value="sneak"]) button']),
                     dock_remote('Hunt', '🏹', ['sel' => '.trailfoot form:has(input[name="mode"][value="hunt"]) button']),
                     dock_remote('Turn back', '↩️', ['sel' => '.trailfoot form:has(input[value="trail_back"]) button']),
