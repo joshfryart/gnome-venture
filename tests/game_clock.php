@@ -1142,6 +1142,14 @@ if ($cr) {
     ok('missing ingredients: refused before resting', $r === false && (int)urow($uid)['game_day'] === 0, $m);
     q("DELETE FROM expeditions WHERE user_id = ?", [$uid]);
 } else { echo "  skip camp meal (no cooking recipe in test world)\n"; }
+// 2.9.4 the day a gnome sees counts from their own first day, not from the season epoch
+$born = '2026-11-27 10:00:00'; $e0 = game_clock_days_from_epoch('2026-11-27');
+ok('day no: the day the gnome was made is Day 1', gclock_day_no(['game_day' => $e0, 'created_at' => $born]) === 1);
+ok('day no: two sleeps later is Day 3', gclock_day_no(['game_day' => $e0 + 2, 'created_at' => $born]) === 3);
+ok('day no: a gnome with no made-date keeps game_day + 1', gclock_day_no(['game_day' => 5]) === 6);
+ok('day no: never below 1', gclock_day_no(['game_day' => 0, 'created_at' => $born]) === 1);
+ok('day no: gclock_state carries the made-date', gclock_day_no(gclock_state(['game_day' => $e0 + 4, 'game_minute' => 360, 'created_at' => $born])) === 5);
+
 cfg(['game_clock_on' => '0']);
 setu($uid, ['location_id' => $home ?: null, 'game_day' => 0, 'game_minute' => 360, 'carry_minutes' => 0]);
 

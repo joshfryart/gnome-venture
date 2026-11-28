@@ -49,17 +49,21 @@ function gclock_state(array $u): array
     $min = max(0, (int)($u['game_minute'] ?? GAME_WAKE_MINUTE));
     $date = hollow_date_add(hollow_season_epoch(), $day);
     return [
-        'day' => $day, 'minute' => $min, 'tick' => $day * 1440 + $min, 'date' => $date,
+        'day' => $day, 'born' => (string)($u['created_at'] ?? ''), 'minute' => $min, 'tick' => $day * 1440 + $min, 'date' => $date,
         'hour' => intdiv($min, 60) % 24, 'dow' => (int)gmdate('w', hollow_day_number($date) * 86400),
         'tired' => $min >= GAME_TIRED_MINUTE,
     ];
 }
 
-/** The day number a player sees, everywhere (status pill, dock plate, hovel, rest summary, tour): the game clock's day, counted from 1.
+/** The day number a player sees, everywhere (status pill, dock plate, hovel, rest summary, tour): the gnome's own day, counted from 1 (see below).
  *  users.game_day is 0-based inside the database; show this instead. Takes a users row or a gclock_state() result. */
 function gclock_day_no(array $s): int
 {
-    return max(0, (int)($s['day'] ?? $s['game_day'] ?? 0)) + 1;
+    $d = max(0, (int)($s['day'] ?? $s['game_day'] ?? 0));
+    $born = (string)($s['born'] ?? $s['created_at'] ?? '');
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}/', $born)) return $d + 1;
+    // 2.9.4: counted from the gnome's own first day (game_day itself is days since the season epoch, so a new gnome used to start on Day 330-odd)
+    return max(1, $d - game_clock_days_from_epoch(substr($born, 0, 10)) + 1);
 }
 
 /** The 'Y-m-d' personal systems pass to hollow_season / weather. */
