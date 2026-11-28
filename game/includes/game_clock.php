@@ -49,7 +49,7 @@ function gclock_state(array $u): array
     $min = max(0, (int)($u['game_minute'] ?? GAME_WAKE_MINUTE));
     $date = hollow_date_add(hollow_season_epoch(), $day);
     return [
-        'day' => $day, 'born' => (string)($u['created_at'] ?? ''), 'minute' => $min, 'tick' => $day * 1440 + $min, 'date' => $date,
+        'day' => $day, 'minute' => $min, 'tick' => $day * 1440 + $min, 'date' => $date,
         'hour' => intdiv($min, 60) % 24, 'dow' => (int)gmdate('w', hollow_day_number($date) * 86400),
         'tired' => $min >= GAME_TIRED_MINUTE,
     ];
@@ -60,10 +60,14 @@ function gclock_state(array $u): array
 function gclock_day_no(array $s): int
 {
     $d = max(0, (int)($s['day'] ?? $s['game_day'] ?? 0));
-    $born = (string)($s['born'] ?? $s['created_at'] ?? '');
-    if (!preg_match('/^\d{4}-\d{2}-\d{2}/', $born)) return $d + 1;
-    // 2.9.4: counted from the gnome's own first day (game_day itself is days since the season epoch, so a new gnome used to start on Day 330-odd)
-    return max(1, $d - game_clock_days_from_epoch(substr($born, 0, 10)) + 1);
+    // 2.9.5: game days (sleeps) since the gnome began. users.game_day is 0-based for a gnome made after the one-time start, but a gnome that was there at the
+    // one-time start (gclock_start_all) was put on that day's number (days since the season epoch, 330-odd): count from there. Never real days.
+    $at = (string)setting('gclock_started');
+    if (preg_match('/^\d{4}-\d{2}-\d{2}/', $at)) {
+        $b = game_clock_days_from_epoch(substr($at, 0, 10));
+        if ($b > 0 && $d >= $b) return $d - $b + 1;
+    }
+    return $d + 1;
 }
 
 /** The 'Y-m-d' personal systems pass to hollow_season / weather. */

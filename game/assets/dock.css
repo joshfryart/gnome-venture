@@ -110,17 +110,6 @@ body.dock-on { --dock-h: 106px; }
 .dockroot .dockslip .dk-pc .dk-badge{border-color:var(--dk-bg)}
 .dockroot .dockslip .dk-pc .dk-chip{background:var(--dk-felt)}
 .dockroot .dockslip .dk-gname{position:absolute;pointer-events:none;font-size:10px;font-weight:800;color:var(--dk-ink);background:var(--dk-felt);padding:1px 6px;border:1px solid var(--dk-accentink);animation:dkrise .22s steps(4) both}
-.dockroot .dk-pop{position:absolute;pointer-events:auto;animation:dkrise .22s steps(4) both;color:var(--dk-fg);--dk-fill:var(--dk-surface);--dk-ring:var(--dk-line2)}
-.dockroot .dk-pop svg.dk-ps{position:absolute;left:-16px;top:-16px;overflow:visible;pointer-events:none}
-.dockroot .dk-pop .dk-body{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:0 14px;padding:8px 12px 10px;font-size:11px}
-.dockroot .dk-pop h4{grid-column:auto;margin:0 0 3px;font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:var(--dk-muted)}
-.dockroot .dk-pop .dk-row{display:flex;gap:6px;align-items:center;min-height:25px;width:100%;text-align:left;font:inherit;font-size:11px;font-weight:600;background:none;border:0;border-top:1px solid var(--dk-line);color:var(--dk-fg);padding:0}
-.dockroot .dk-pop .dk-row b{margin-left:auto;font-weight:800}
-.dockroot .dk-pop button.dk-row{cursor:pointer;min-height:28px}
-.dockroot .dk-pop button.dk-row::after{content:"›";margin-left:6px;color:var(--focus);font-weight:800;font-size:14px}
-.dockroot .dk-pop button.dk-row b{margin-left:auto}
-.dockroot .dk-pop .dk-util{grid-column:1/-1;display:flex;gap:6px;margin-top:6px}
-.dockroot .dk-pop .dk-util button{font:inherit;font-size:11px;font-weight:700;padding:3px 8px;min-height:28px;background:var(--dk-bg);color:var(--dk-fg);border:2px solid var(--dk-line2);cursor:pointer;border-radius:0}
 .dockroot .dockslip .dk-pc.dk-do{--dk-fill:var(--dk-brand);--dk-ring:#1f3d1c;--dk-tx:#fff}
 :root[data-theme="dark"] .dockroot .dockslip .dk-pc.dk-do{--dk-tx:#1c110a}
 .dockroot .dockslip .dk-pc.dk-iconly .dk-lb{display:none}
@@ -161,15 +150,8 @@ body.dock-on { --dock-h: 106px; }
   .dockroot .dockfb li li { display: inline; margin-left: 8px; }
   .dockroot .dockfb a { color: var(--dk-ink); }
 }
-/* popover tabs and the three-column rail tab */
-.dockroot .dk-poptabs { grid-column: 1 / -1; display: flex; gap: 4px; margin-bottom: 4px; }
-.dockroot .dk-poptabs button { font: inherit; font-size: 11px; font-weight: 700; min-height: 30px; padding: 0 10px; background: var(--dk-surface2); color: var(--dk-fg); border: 2px solid var(--dk-line); border-radius: 0; cursor: pointer; }
-.dockroot .dk-poptabs button[aria-selected="true"] { background: var(--dk-felt); color: var(--dk-ink); border-color: var(--dk-accent); }
-.dockroot .dk-pop.dk-wide .dk-body { grid-template-columns: 1fr 1fr 1fr; }
-.dockroot .dk-row.dk-empty { color: var(--dk-muted); font-weight: 400; }
-.dockroot .dk-util button { margin-top: 4px; }
 @media (prefers-reduced-motion: reduce) {
-  .dockroot .dockslip .dk-pc, .dockroot .dockslip.dk-ghost .dk-pc, .dockroot .dockslip .dk-gname, .dockroot .dk-pop { animation: none; }
+  .dockroot .dockslip .dk-pc, .dockroot .dockslip.dk-ghost .dk-pc, .dockroot .dockslip .dk-gname, .dockroot .dk-sheet { animation: none; }
   .dockroot .dock, .dockroot .dk-pc { transition: none; }
 }
 
@@ -1990,3 +1972,78 @@ body.dock-on:has(#pfight.pf-v1, #pfi:not([hidden])) .dockroot .dk-msg { display:
 .dockroot .dk-plate.dk-wide .dk-r2 { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 13px; }
 .dockroot .dk-plate.dk-wide .dk-dayp { padding: 0 8px; border-radius: 999px; background: var(--dk-accent, #e8a317); color: #2a1a10; font-weight: 800; }
 .dockroot .dk-plate.dk-wide .dk-r2 .dk-tag { font-size: 14px; }
+
+/* 2.9.6: the status popover (claude/proposal-dock-tabs.md). It is NOT inside the scaled dock stage: a fixed box in real CSS px above the dock, like the bell's
+   .dk-msgpop, so its text is the size written here on every screen. Tab row fixed, the body scrolls. Cards are read only; rows (44 px, a chevron) are tappable;
+   a row that wants a tap now has a gold left edge. Nothing under 11 px. */
+.dockroot .dk-sheet { --sh-bg: #2c1d12; --sh-card: #3a281a; --sh-line: #6b4a2b; --sh-ol: #1b110a; --sh-fg: #f2e4c0; --sh-mu: #c9a96a; --sh-gold: #ffcf6a; --sh-amber: #ffb84a;
+  position: fixed; left: 0; right: 0; margin: 0 auto; bottom: calc(var(--dock-h, 106px) + env(safe-area-inset-bottom, 0px) + 6px); z-index: 47; width: min(640px, calc(100vw - 16px));
+  max-height: calc(100dvh - var(--dock-h, 106px) - env(safe-area-inset-bottom, 0px) - 12px); display: flex; flex-direction: column; box-sizing: border-box;
+  background: var(--sh-bg); color: var(--sh-fg); border: 3px solid var(--sh-ol); box-shadow: 0 0 0 2px var(--sh-line) inset, 0 6px 20px rgba(0, 0, 0, .5); pointer-events: auto;
+  font: 600 13px/1.3 var(--font, system-ui, sans-serif); user-select: text; -webkit-user-select: text; }
+.dockroot .dk-sheet[hidden] { display: none; }
+.dockroot .dk-sheet.dk-rise { animation: dkrise .22s steps(4) both; }
+.dockroot .dk-sheet *, .dockroot .dk-sheet *::before, .dockroot .dk-sheet *::after { box-sizing: border-box; }
+.dockroot .dk-stabs { display: flex; gap: 6px; padding: 6px 10px 2px; flex: none; min-width: 0; }
+.dockroot .dk-stab { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-bottom: 2px; padding: 0 12px; font: 800 13px/1.1 var(--font, system-ui, sans-serif); color: var(--sh-fg); background: var(--sh-card); border: 2px solid var(--sh-line); border-radius: 0; cursor: pointer; white-space: nowrap; min-width: 0; }
+.dockroot .dk-stab[aria-selected="true"] { background: #4a3320; border-color: var(--sh-gold); color: #fff3d0; }
+.dockroot .dk-stab:focus-visible, .dockroot .dk-sheet a:focus-visible, .dockroot .dk-sheet button:focus-visible, .dockroot .dk-sbody:focus-visible { outline: 3px solid var(--sh-gold); outline-offset: 1px; }
+.dockroot .dk-stab .dk-n { min-width: 18px; height: 18px; padding: 0 5px; display: inline-grid; place-items: center; font-size: 11px; font-weight: 800; background: var(--sh-gold); color: #2a1a10; border-radius: 9px; }
+.dockroot .dk-stab.dk-sx { margin-left: auto; width: 44px; padding: 0; justify-content: center; font-size: 18px; color: var(--sh-mu); flex: none; }
+.dockroot .dk-sbody { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 6px 10px 8px; scrollbar-width: thin; scrollbar-color: var(--sh-line) var(--sh-ol); }
+.dockroot .dk-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-items: start; }
+.dockroot .dk-cols > div { min-width: 0; }
+.dockroot .dk-sheet h4 { margin: 0 0 4px; min-height: 18px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--sh-mu); font-weight: 800; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.dockroot .dk-sheet h4 a { display: inline-flex; align-items: center; min-height: 44px; margin: -13px 0; color: var(--sh-gold); text-transform: none; letter-spacing: 0; font-size: 11px; white-space: nowrap; }
+.dockroot .dk-card { background: var(--sh-card); border: 1px solid var(--sh-line); padding: 6px 8px; margin-bottom: 6px; min-width: 0; }
+.dockroot .dk-ct { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 800; }
+.dockroot .dk-ct > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dockroot .dk-ct > span:last-child { flex: none; }
+.dockroot .dk-sheet small { display: block; color: var(--sh-mu); font-size: 11px; font-weight: 600; margin-top: 2px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dockroot .dk-sheet progress { display: block; width: 100%; height: 7px; margin-top: 4px; appearance: none; -webkit-appearance: none; background: var(--sh-ol); border: 1px solid var(--sh-line); border-radius: 0; color: #e8a317; }
+.dockroot .dk-sheet progress::-webkit-progress-bar { background: var(--sh-ol); }
+.dockroot .dk-sheet progress::-webkit-progress-value { background: currentColor; }
+.dockroot .dk-sheet progress::-moz-progress-bar { background: currentColor; }
+.dockroot .dk-sheet progress.dk-h { color: #c0392b; }
+.dockroot .dk-sheet progress.dk-x { color: #7ab55c; }
+.dockroot .dk-sheet progress.dk-g { color: var(--sh-gold); }
+.dockroot .dk-pill { display: inline-block; padding: 0 7px; border-radius: 999px; font-weight: 800; font-size: 11px; white-space: nowrap; background: #e8a317; color: #2a1a10; margin-right: 4px; }
+.dockroot .dk-pill.dk-ruin { background: #6b1f33; color: #ffd7de; }
+.dockroot .dk-pill.dk-work { background: #6a4a12; color: #ffe2a0; }
+.dockroot .dk-pill.dk-fixed { background: #24502c; color: #cdf3c8; }
+.dockroot .dk-sheet .dk-srow { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 3px 8px; margin-bottom: 4px; background: var(--sh-card); border: 1px solid var(--sh-line); font: 700 13px/1.25 var(--font, system-ui, sans-serif); color: var(--sh-fg); text-decoration: none; width: 100%; text-align: left; min-width: 0; }
+.dockroot .dk-sheet button.dk-srow { cursor: pointer; }
+.dockroot .dk-srow .dk-ri { flex: none; width: 20px; text-align: center; }
+.dockroot .dk-srow .dk-rm { flex: 1 1 auto; min-width: 0; }
+.dockroot .dk-srow .dk-rt { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dockroot .dk-srow .dk-rv { flex: none; font-weight: 800; text-align: right; white-space: nowrap; }
+.dockroot .dk-srow .dk-rv.dk-soon { color: var(--sh-amber); }
+.dockroot .dk-srow.dk-go::after { content: "›"; flex: none; color: var(--sh-gold); font-weight: 800; font-size: 18px; line-height: 1; }
+.dockroot .dk-srow.dk-hot { border-left: 4px solid var(--sh-gold); padding-left: 5px; }
+.dockroot .dk-srow:hover, .dockroot .dk-sbtn:hover { border-color: #8a6a44; }
+.dockroot .dk-srow.dk-hot:hover { border-left-color: var(--sh-gold); }
+.dockroot .dk-smute { color: var(--sh-mu); font-size: 12px; padding: 4px 2px; }
+.dockroot .dk-smute a { color: var(--sh-gold); display: inline-flex; align-items: center; min-height: 44px; margin-right: 12px; }
+.dockroot .dk-sbtn, .dockroot .dk-sdev .thb, .dockroot .dk-sdev form button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0 12px; margin: 0 0 6px; background: var(--sh-card); border: 2px solid var(--sh-line); border-radius: 0; box-shadow: none;
+  font: 800 13px/1.2 var(--font, system-ui, sans-serif); color: var(--sh-fg); text-decoration: none; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dockroot .dk-sdev form { margin: 0; display: block; }
+.dockroot .dk-sdev .themeform { display: block; }
+.dockroot .dk-sdev .thl { display: inline; }
+.dockroot .dk-sdev .th-to-light { display: none; }
+:root[data-theme="dark"] .dockroot .dk-sdev .th-to-light { display: flex; }
+:root[data-theme="dark"] .dockroot .dk-sdev .th-to-dark { display: none; }
+.dockroot .dk-sdev .dk-out { margin-top: 22px; }
+.dockroot .dk-sdev .dk-out button { border-color: #8a3340; color: #ffd7de; }
+.dockroot .dk-foe { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+.dockroot .dk-foe > div { min-width: 0; }
+.dockroot .dk-foepic { display: grid; place-items: center; background: var(--sh-ol); border: 1px solid var(--sh-line); aspect-ratio: 1; max-width: 132px; }
+.dockroot .dk-foepic img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.dockroot .dk-foe p { margin: 0 0 8px; font-size: 13px; font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
+.dockroot .dk-sheet img.dk-pt { width: 14px; height: 14px; vertical-align: -2px; image-rendering: pixelated; }
+@media (min-width: 616px) {   /* the popover is 600 px or more wide: three columns */
+  .dockroot .dk-cols.dk-c3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); }
+  .dockroot .dk-cols.dk-c3.dk-now { grid-template-columns: minmax(0, 1fr) minmax(0, .82fr) minmax(0, 1.28fr); }
+  .dockroot .dk-cols.dk-c2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .dockroot .dk-foe { grid-template-columns: 132px minmax(0, 1fr) minmax(0, 1fr); }
+  .dockroot .dk-foe.dk-nopic { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}

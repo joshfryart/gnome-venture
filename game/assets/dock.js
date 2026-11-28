@@ -566,34 +566,140 @@
   }
   function slipHTML(W, g) {
     if (!slip) return '';
-    if (slip === 'status') return popHTML(W, g);
+    if (slip === 'status') return '';   // 2.9.6: the popover is its own fixed box (drawSheet)
     return stripList().map(function (s) { return stripHTML(s, W, g); }).join('');
   }
 
-  function popHTML(W, g) {
-    var w = Math.min(460, W - 24), h, x, y, body = '', tabs = [['now', 'Now'], ['rail', 'Pots, boosts, tasks'], ['more', 'More']];
-    if (D.foe) tabs.unshift(['foe', 'Creature']);
-    function rows(list, empty) {
-      if (!list.length) return '<div class="row empty">' + esc(empty) + '</div>';
-      return list.map(function (r) { return (r[2] ? '<a class="row" href="' + esc(r[2]) + '">' : '<div class="row">') + '<span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b>' + (r[2] ? '</a>' : '</div>'); }).join('');
+  /* ---- 2.9.6: the status popover (claude/proposal-dock-tabs.md). A fixed box in real CSS px above the dock (not inside the scaled stage), tabs Creature (in a
+     fight), Now, Pots/boosts/tasks and More, a close X. Data: D.now (includes/dock.php dock_now()), D.rail (dock_rail()), D.more, D.foe, and D.wren (asked for when
+     the popover opens: dockstate.php?pop=1). A row with nothing to show is not drawn. ---- */
+  var sheet = null, sheetKey = '', sheetTab = '', wrenBusy = false;
+  function num(n) { return (+n || 0).toLocaleString('en-US'); }
+  function clk(s) { s = Math.max(0, Math.round(+s || 0)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+  function hm(s) { s = Math.max(0, Math.round(+s || 0)); if (s >= 86400) { var d = Math.floor(s / 86400), h0 = Math.floor((s % 86400) / 3600); return d + 'd' + (h0 ? ' ' + h0 + 'h' : ''); } if (s >= 3600) { var m0 = Math.floor((s % 3600) / 60); return Math.floor(s / 3600) + 'h' + (m0 ? ' ' + ('0' + m0).slice(-2) + 'm' : ''); } return s >= 60 ? Math.floor(s / 60) + 'm' : Math.max(1, s) + 's'; }
+  function pct(a, b) { return b > 0 ? Math.max(0, Math.min(100, Math.round(100 * a / b))) : 0; }
+  function bar(v, cls) { return '<progress' + (cls ? ' class="dk-' + cls + '"' : '') + ' max="100" value="' + v + '"></progress>'; }
+  function card(title, val, mid, sub) {
+    return '<div class="dk-card"><div class="dk-ct"><span>' + title + '</span><span>' + (val || '') + '</span></div>' + (mid || '') + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
+  }
+  /* a row: o = { icon, title, sub (html), v (html), href, tab (opens a popover tab), hot, cls } */
+  function srow(o) {
+    var go = !!(o.href || o.tab), tag = o.href ? 'a' : o.tab ? 'button' : 'div', cls = 'dk-srow' + (go ? ' dk-go' : '') + (o.hot ? ' dk-hot' : '');
+    var at = o.href ? ' href="' + esc(o.href) + '"' : o.tab ? ' type="button" data-poptab="' + esc(o.tab) + '"' : '';
+    return '<' + tag + ' class="' + cls + '"' + at + ' title="' + esc(o.title) + '"' + (go ? ' aria-label="' + esc(o.title + (o.subTxt ? ', ' + o.subTxt : '')) + '"' : '') + '><span class="dk-ri" aria-hidden="true">' + esc(o.icon || '') + '</span>'
+      + '<span class="dk-rm"><span class="dk-rt">' + esc(o.title) + '</span>' + (o.mid || '') + (o.sub ? '<small>' + o.sub + '</small>' : '') + '</span>' + (o.v ? '<span class="dk-rv' + (o.soon ? ' dk-soon' : '') + '">' + o.v + '</span>' : '') + '</' + tag + '>';
+  }
+  function hereRow(r) {
+    var sub = (r.pill ? '<span class="dk-pill dk-' + esc(r.tone || '') + '">' + esc(r.pill) + '</span>' : '') + esc(r.sub || '');
+    return srow({ icon: r.icon, title: r.title, sub: sub, subTxt: (r.pill ? r.pill + ' ' : '') + (r.sub || ''), href: r.href, hot: r.hot });
+  }
+  function nowTab() {
+    var N = D.now || {}, y = N.you || {}, t = N.today || {}, h = '', e = y.energy, line = '';
+    if (e) {
+      if (e.clock) line = e.tired ? 'Tired. Time for bed' : 'Sleep refills it' + (e.next !== undefined ? ' · +1 in ' + clk(e.next) : '');
+      else if (e.full !== undefined) line = '+' + (e.amt || 1) + ' every ' + hm(e.per) + ' · full in ' + hm(e.full);
+      var et = '⚡ Energy', ev = num(e.n) + ' / ' + num(e.max);
+      h += e.clock && e.tired && e.rest ? srow({ icon: '⚡', title: 'Energy ' + num(e.n) + ' / ' + num(e.max), mid: bar(pct(e.n, e.max)), sub: esc(line), subTxt: line, href: e.rest, hot: true })
+        : card(et, ev, bar(pct(e.n, e.max)), line ? esc(line) : '');
     }
-    if (popTab === 'foe' && D.foe) {
-      body = '<div><h4>' + esc(D.foe.name) + '</h4><div class="row"><span>Level</span><b>' + D.foe.level + '</b></div><div class="row"><span>Health</span><b>' + D.foe.hp + '/' + D.foe.max + '</b></div><div class="row"><span>Size</span><b>' + esc(D.foe.size) + '</b></div></div><div><h4>About</h4><div class="row"><span>' + esc(D.foe.text) + '</span></div></div>';
-      h = 150;
-    } else if (popTab === 'rail') {
-      body = '<div><h4>🍳 Pots</h4>' + rows(D.rail.pots, 'None cooking') + '</div><div><h4>✨ Boosts</h4>' + rows(D.rail.boosts, 'No boosts. Eat or cook something.') + '</div><div><h4>📋 Tasks</h4>' + rows(D.rail.tasks, 'No job yet') + '</div>';
-      h = 96 + 28 * Math.max(1, D.rail.pots.length, D.rail.boosts.length, D.rail.tasks.length);
-    } else if (popTab === 'more') {
-      body = '<div><h4>The game</h4>' + D.more.map(function (r) { return '<a class="row" href="' + esc(r[1]) + '"><span>' + esc(r[0]) + '</span></a>'; }).join('') + '</div><div><h4>You</h4><div class="util"><!--dkTHEME--><!--dkLOGOUT--></div></div>';
-      h = 96 + 28 * Math.max(3, D.more.length);
-    } else {
-      body = '<div><h4>Right now</h4>' + D.rows.map(function (r) { return '<div class="row"><span>' + (r[0] === '\ud83e\ude99' ? petal() : esc(r[0])) + '</span>' + esc(r[1]) + '<b>' + esc(r[2]) + '</b></div>'; }).join('') + '</div>'
-        + '<div><h4>Jump to</h4>' + D.links.map(function (r) { return '<a class="row" href="' + esc(r[2]) + '">' + esc(r[0]) + (r[1] ? '<b>' + esc(r[1]) + '</b>' : '') + '</a>'; }).join('') + '</div>';
-      h = 96 + 28 * Math.max(D.rows.length, D.links.length);
-    }
-    h = Math.max(150, Math.min(Math.max(150, window.innerHeight / K - DH - 24), h)); x = W / 2 - w / 2; y = g.A + 3 - h;
-    return '<div class="pop' + (popTab === 'rail' ? ' wide' : '') + '" data-pl="' + x + ',' + y + ',' + w + ',' + h + '" role="dialog" aria-label="Status">' + pieceSVG(w, h, 0, 0, 1, 0, 0)
-      + '<div class="body"><div class="poptabs" role="tablist">' + tabs.map(function (t) { return '<button type="button" role="tab" data-poptab="' + t[0] + '" aria-selected="' + (popTab === t[0]) + '">' + esc(t[1]) + '</button>'; }).join('') + '</div>' + body + '</div></div>';
+    if (y.hp) h += card('❤️ Health', num(y.hp[0]) + ' / ' + num(y.hp[1]), bar(pct(y.hp[0], y.hp[1]), 'h'), y.hp[0] < y.hp[1] ? 'A meal or a rest heals' : '');
+    if (y.level) h += card('🌱 Level ' + y.level.n, y.level.pct + '%', bar(y.level.pct, 'x'), y.level.to > 0 ? num(y.level.to) + ' XP to Level ' + (y.level.n + 1) : '');
+    if (y.stats) h += srow({ icon: '✨', title: y.stats.n + ' stat point' + (y.stats.n === 1 ? '' : 's'), href: y.stats.href, hot: true });
+    var c1 = h ? '<div><h4>You</h4>' + h + '</div>' : '';
+    h = '';
+    if (t.clock) h += card('🕕 ' + esc(t.clock.time), '<span class="dk-pill">Day ' + t.clock.dayno + '</span>', '', esc((t.clock.part ? t.clock.part + ' · ' : '') + (t.clock.tired ? 'bedtime' : 'tired at ' + t.clock.tiredAt)));
+    if (t.season) { var sn = t.season.name + ' ' + t.season.day + ' of ' + t.season.len, ss = t.season.wicon + ' ' + t.season.weather + ' \u00b7 ' + t.season.tomorrow + ' tomorrow', sv = t.season.wicon + ' ' + t.season.weather + ' \u2192 ' + t.season.tomorrow; h += srow({ icon: t.season.icon, title: sn, sub: esc(sv), subTxt: ss, href: t.season.href }); }
+    if (t.petals !== undefined) h += card(petal() + ' Petals', num(t.petals));
+    if (t.boosts) { var bt = t.boosts.n + ' boost' + (t.boosts.n === 1 ? '' : 's'), bs = t.boosts.name + ' ends in ' + hm(t.boosts.left); h += srow({ icon: '✨', title: t.boosts.name, v: esc(hm(t.boosts.left)), soon: true, sub: esc(bt), subTxt: bt + ', ' + bs, tab: 'rail' }); }
+    var c2 = h ? '<div><h4>Today</h4>' + h + '</div>' : '';
+    var rows = (N.here || []).slice(); if (D.wren) rows.push(D.wren);
+    var c3 = rows.length ? '<div><h4>Here and next</h4>' + rows.map(hereRow).join('') + '</div>' : '';
+    var n = (c1 ? 1 : 0) + (c2 ? 1 : 0) + (c3 ? 1 : 0);
+    return '<div class="dk-cols dk-c' + n + (n === 3 ? ' dk-now' : '') + '">' + c1 + c2 + c3 + '</div>';
+  }
+  var PERIOD = { daily: '☀️', weekly: '📅', monthly: '🌕' };
+  function railTab() {
+    var R = D.rail || {}, cook = R.cook || [], fx = R.fx || [], jobs = R.jobs || [], cols = [];
+    if (cook.length) cols.push('<div><h4><span>🍳 Pots and jars</span>' + (R.kitchen ? '<a href="' + esc(R.kitchen) + '">Kitchen ›</a>' : '') + '</h4>' + cook.map(function (p) {
+      var ic = p.k === 'jar' ? '🫙' : '🍲';
+      if (p.ready) return srow({ icon: ic, title: p.name, sub: 'Ready · collect', subTxt: 'Ready, collect', href: p.href, hot: true });
+      if (p.pal) return srow({ icon: '🧩', title: p.name, sub: esc(p.pal + ' is tending') });
+      return srow({ icon: ic, title: p.name, mid: bar(pct(p.total - p.left, p.total)), v: esc(hm(p.left)) });
+    }).join('') + '</div>');
+    if (fx.length) cols.push('<div><h4><span>✨ Boosts</span></h4>' + fx.map(function (f) {
+      return srow({ icon: f.icon, title: f.name, sub: esc(f.what), v: f.left === null || f.left === undefined ? '' : esc(hm(f.left)), soon: f.left !== null && f.left !== undefined && f.left < 600 });
+    }).join('') + '</div>');
+    if (jobs.length) cols.push('<div><h4><span>📋 Tasks</span>' + (R.tasksUrl ? '<a href="' + esc(R.tasksUrl) + '">All tasks ›</a>' : '') + '</h4>' + jobs.map(function (j) {
+      if (j.ready) return srow({ icon: '✋', title: j.title, sub: 'Done · hand in' + (j.reward > 0 ? ' · ' + petal() + ' ' + num(j.reward) : ''), subTxt: 'Done, hand in', href: j.href, hot: true });
+      return srow({ icon: PERIOD[j.period] || '📋', title: j.title, mid: bar(pct(j.d, j.m), 'g'), v: j.d + '/' + j.m, href: j.href });
+    }).join('') + '</div>');
+    if (!cols.length) return '<p class="dk-smute">Nothing cooking, no boosts, no tasks.<br>' + (R.kitchen ? '<a href="' + esc(R.kitchen) + '">Kitchen ›</a>' : '') + (R.tasksUrl ? '<a href="' + esc(R.tasksUrl) + '">Tasks ›</a>' : '') + '</p>';
+    return '<div class="dk-cols dk-c' + cols.length + '">' + cols.join('') + '</div>';
+  }
+  function moreTab() {
+    var game = (D.more || []).filter(function (r) { return !r[2]; }), staff = (D.more || []).filter(function (r) { return r[2]; }), cols = [];
+    function btn(r) { return '<a class="dk-sbtn" href="' + esc(r[1]) + '">' + esc(r[0]) + '</a>'; }
+    cols.push('<div><h4>The game</h4>' + game.map(btn).join('') + '</div>');
+    if (staff.length) cols.push('<div><h4>Staff</h4>' + staff.map(btn).join('') + '</div>');
+    cols.push('<div class="dk-sdev"><h4>This device</h4><!--dkTHEME--><div class="dk-out"><!--dkLOGOUT--></div></div>');
+    return '<div class="dk-cols dk-c' + cols.length + '">' + cols.join('') + '</div>';
+  }
+  function foeTab() {
+    var f = D.foe, pic = f.img ? '<div class="dk-foepic"><img src="' + esc(f.img) + '" alt="' + esc(f.name) + '"></div>' : '', you = '';
+    if (f.you) you = card('💚 You', num(f.you[0]) + ' / ' + num(f.you[1]), bar(pct(f.you[0], f.you[1]), 'x'), f.energy !== undefined ? '⚡ ' + num(f.energy) + ' energy' : '');
+    else if (f.energy !== undefined) you = card('⚡ Energy', num(f.energy));
+    return '<div class="dk-foe' + (pic ? '' : ' dk-nopic') + '">' + pic
+      + '<div><h4><span>' + esc(f.name) + '</span></h4>' + card('❤️ Creature', num(f.hp) + ' / ' + num(f.max), bar(pct(f.hp, f.max), 'h'), 'Level ' + f.level + (f.size ? ' · ' + esc(f.size.charAt(0).toUpperCase() + f.size.slice(1)) : '')) + you + '</div>'
+      + '<div><h4>About</h4>' + (f.text ? '<p>' + esc(f.text) + '</p>' : '') + (f.book ? srow({ icon: '📖', title: 'Almanac page', href: f.book }) : '') + '</div></div>';
+  }
+  function sheetTabs() {
+    var t = [['now', 'Now'], ['rail', 'Pots, boosts, tasks'], ['more', 'More']];
+    if (D.foe) t.unshift(['foe', 'Creature']);
+    return t;
+  }
+  function sheetHTML() {
+    var tabs = sheetTabs(), cnt = D.rail && D.rail.count > 0 ? D.rail.count : 0, body;
+    if (!tabs.some(function (t) { return t[0] === popTab; })) popTab = 'now';
+    body = popTab === 'foe' ? foeTab() : popTab === 'rail' ? railTab() : popTab === 'more' ? moreTab() : nowTab();
+    return '<div class="dk-stabs" role="tablist" aria-label="Status">' + tabs.map(function (t) {
+      var on = popTab === t[0], n = t[0] === 'rail' && cnt ? cnt : 0;
+      return '<button type="button" class="dk-stab" role="tab" id="dkst-' + t[0] + '" aria-controls="dkspanel" aria-selected="' + on + '" tabindex="' + (on ? 0 : -1) + '" data-poptab="' + t[0] + '"' + (n ? ' aria-label="' + esc(t[1]) + ', ' + n + ' ready"' : '') + '>' + esc(t[1]) + (n ? '<b class="dk-n" aria-hidden="true">' + n + '</b>' : '') + '</button>';
+    }).join('') + '<button type="button" class="dk-stab dk-sx" data-popx aria-label="Close">✕</button></div>'
+      + '<div class="dk-sbody" role="tabpanel" id="dkspanel" aria-labelledby="dkst-' + popTab + '" tabindex="0">' + body + '</div>';
+  }
+  function sheetEl() {
+    if (!sheet) { sheet = document.createElement('div'); sheet.className = 'dk-sheet'; sheet.id = 'dockpop'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-label', 'Status'); sheet.hidden = true; root.appendChild(sheet); }
+    return sheet;
+  }
+  function hideSheet() {
+    if (!sheet || sheet.hidden) return;
+    var had = sheet.contains(document.activeElement);
+    sheet.hidden = true; sheet.innerHTML = ''; sheetKey = '';
+    if (had) { var pl = document.getElementById('dockplate'); if (pl) try { pl.focus(); } catch (x) {} }
+  }
+  function drawSheet() {
+    if (slip !== 'status') { hideSheet(); return; }
+    var s = sheetEl(), html = sheetHTML(), was = !s.hidden;
+    if (was && html === sheetKey) return;   // nothing changed: keep the scroll and the focus
+    var b0 = s.querySelector('.dk-sbody'), top = b0 && sheetTab === popTab ? b0.scrollTop : 0, ft = s.contains(document.activeElement) && document.activeElement.getAttribute('data-poptab');
+    s.innerHTML = html.replace('<!--dkTHEME-->', D.themeForm || '').replace('<!--dkLOGOUT-->', D.logoutForm || '');
+    sheetKey = html; sheetTab = popTab;
+    s.hidden = false; s.classList.toggle('dk-rise', !was);
+    var b1 = s.querySelector('.dk-sbody'); if (b1 && top) b1.scrollTop = top;
+    if (!was || ft) { var tb = s.querySelector('.dk-stab[aria-selected="true"]'); if (tb) try { tb.focus({ preventScroll: true }); } catch (x) {} }   // open: the selected tab; a tab change keeps the focus on the tab row
+    if (!was) askWren();
+  }
+  function askWren() {   // the Now tab's last row (Wren's next step, or the First Week card): asked for each time the popover opens; a failure leaves the tab as it is
+    if (wrenBusy || !D.stateUrl || !window.fetch) return;
+    wrenBusy = true;
+    fetch(D.stateUrl + (D.stateUrl.indexOf('?') < 0 ? '?' : '&') + 'pop=1', { credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch' } }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      wrenBusy = false; if (!j || !D) return;
+      takeState(j); if (slip === 'status') render();
+    }).catch(function () { wrenBusy = false; });
+  }
+  function takeState(j) {
+    if (j.plate) D.plate = j.plate; if (j.tod) D.tod = j.tod; if (j.now) D.now = j.now; if (j.rail) D.rail = j.rail;
+    if (j.hasOwnProperty('wren')) D.wren = j.wren;
   }
 
   /* ---- render ---- */
@@ -631,8 +737,8 @@
     document.body.classList.add('dock-ready');
   }
   function render() {
-    if (!D || !mq.matches) { if (stage) stage.innerHTML = ''; document.body.classList.remove('dock-ready'); return; }
-    if (D.play && !playOpen) { renderRail(); return; }
+    if (!D || !mq.matches) { if (stage) stage.innerHTML = ''; hideSheet(); document.body.classList.remove('dock-ready'); return; }
+    if (D.play && !playOpen) { hideSheet(); renderRail(); return; }
     if (rail) rail.hidden = true;
     document.body.classList.remove('dock-rail');
     var VW = root.clientWidth || window.innerWidth, W, g, old = stage && stage.querySelector('.dockslip'), oldN = old ? old.querySelectorAll('.dk-pc').length : 0;
@@ -652,8 +758,9 @@
     var same = key === lastKey;
     root.setAttribute('data-tod', tod());   // v2.8.55: the clock lights the arch (dock.css); a page swap or a plate refresh brings a new D.tod
     var pieces = chain(W, g);   // sets LAMP (the x of the current menu) and SEAMS
-    stage.innerHTML = pref(defs() + '<div class="dock">' + bandSVG(W, g, LAMP) + pieces + overSVG(W, g, SEAMS, LAMP) + '</div><div class="dockslip' + (same ? ' still' : '') + '">' + slipHTML(W, g) + '</div>').replace('<!--dkTHEME-->', D.themeForm).replace('<!--dkLOGOUT-->', D.logoutForm);
+    stage.innerHTML = pref(defs() + '<div class="dock">' + bandSVG(W, g, LAMP) + pieces + overSVG(W, g, SEAMS, LAMP) + '</div><div class="dockslip' + (same ? ' still' : '') + '">' + slipHTML(W, g) + '</div>');
     position(stage);
+    drawSheet();
     if (!same && old && oldN && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {   // the old strip comes apart (last piece first) while the new one snaps together
       old.className = 'dockslip dk-ghost'; old.style.setProperty('--n', String(oldN)); stage.appendChild(old);
       clearTimeout(ghostTimer); ghostTimer = setTimeout(function () { if (old.parentNode) old.parentNode.removeChild(old); }, 700);
@@ -673,6 +780,7 @@
   root.addEventListener('click', function (e) {
     var m = e.target.closest('[data-m]'), a = e.target.closest('button[data-act]'), p = e.target.closest('#dockplate'), pt = e.target.closest('[data-poptab]');
     if (pt) { popTab = pt.getAttribute('data-poptab'); render(); return; }
+    if (e.target.closest('[data-popx]')) { slip = null; render(); return; }
     if (e.target.closest('[data-rail="fs"]')) { if (isFs()) { fsAuto = false; fsLeave(); } else fsEnter(); return; }
     if (e.target.closest('[data-rail="open"]')) { playOpen = true; render(); return; }
     var qx = e.target.closest('[data-qx]'), qb = e.target.closest('[data-quick]'), pk;
@@ -702,6 +810,13 @@
         if (ok) history.back(); else location.href = D.home;
       }
     }
+  });
+  root.addEventListener('keydown', function (e) {   // the popover's tab row: arrow keys, Home and End move between the tabs
+    var t = e.target.closest && e.target.closest('.dk-stab[role="tab"]'), tabs, i, n;
+    if (!t || slip !== 'status') return;
+    tabs = sheetTabs().map(function (x) { return x[0]; }); n = tabs.length; i = tabs.indexOf(popTab);
+    if (e.key === 'ArrowRight') i = (i + 1) % n; else if (e.key === 'ArrowLeft') i = (i + n - 1) % n; else if (e.key === 'Home') i = 0; else if (e.key === 'End') i = n - 1; else return;
+    e.preventDefault(); popTab = tabs[i]; render();
   });
   root.addEventListener('pointerdown', function (e) {   // hold the Quick piece to clear it (the x does the same; a held press never also counts as a tap)
     var b = e.target.closest('[data-quick="use"]');
@@ -784,9 +899,9 @@
   function refreshPlate() {
     if (!D || !D.stateUrl || stBusy) return;
     stBusy = true;
-    fetch(D.stateUrl, { credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch' } }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    fetch(D.stateUrl + (slip === 'status' ? (D.stateUrl.indexOf('?') < 0 ? '?' : '&') + 'pop=1' : ''), { credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch' } }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
       stBusy = false; if (!j || !j.plate || !D) return;
-      D.plate = j.plate; if (j.rows) D.rows = j.rows; if (j.links) D.links = j.links; if (j.tod) D.tod = j.tod;
+      takeState(j);
       if (typeof j.garden === 'number') D.menus.forEach(function (m) { m.tiles.forEach(function (t) { if (t.slug === 'garden') t.badge = j.garden > 0 ? String(j.garden) : ''; }); });
       render(); energyFx(); timeFx();
     }).catch(function () { stBusy = false; });

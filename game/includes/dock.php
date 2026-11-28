@@ -170,48 +170,196 @@ function dock_tod(array $u): string
     }
 }
 
-/** The status plate and its popover: numbers and the few links the menu cannot reach (stat points, ready pots and jars, the trip). */
+/** The status plate's numbers (2.9.6: the popover's rows moved to dock_now() and dock_rail()). */
 function dock_status(array $u): array
 {
     try { $fresh = q_one('SELECT * FROM users WHERE id = ?', [(int)$u['id']]); if ($fresh) $u = $fresh; } catch (Throwable $e) {}   // v2.8.43: the plate shows the numbers as they are NOW (an action earlier in this request moved the clock, coins and energy after $u was loaded)
     $plate = ['energy' => [0, 1], 'level' => (int)$u['level'], 'xp' => 0, 'time' => '', 'day' => 0, 'coins' => (int)$u['coins']];
-    $rows = [];
-    $links = [];
     try {
         [$e, $emax] = current_energy($u);
         $plate['energy'] = [(int)$e, (int)$emax];
         $lo = xp_for_level((int)$u['level']);
         $hi = xp_for_level((int)$u['level'] + 1);
         $plate['xp'] = (int)round(100 * max(0, min(1, ((int)$u['xp'] - $lo) / max(1, $hi - $lo))));
-        $rows[] = ['⚡', 'Energy', $e . '/' . $emax . ((string)energy_line($u) !== '' ? ' · ' . energy_next_text($u) : '')];
-        $rows[] = ['🌱', 'Level ' . (int)$u['level'], number_format((int)$u['xp']) . ' / ' . number_format($hi) . ' XP'];
         if (gclock_on()) {
             $gs = gclock_state($u);
             $plate['time'] = sprintf('%02d:%02d', intdiv($gs['minute'], 60) % 24, $gs['minute'] % 60);
             $plate['day'] = (int)$gs['day'];
             $plate['dayno'] = gclock_day_no($gs);
-            $rows[] = ['🕐', 'Day ' . $plate['dayno'], $plate['time']];
         }
         require_once __DIR__ . '/health.php';
-        if (hp_on()) { [$hp, $hpm] = hp_display($u); $rows[] = ['❤️', 'Health', $hp . '/' . $hpm]; $plate['hp'] = [(int)$hp, (int)$hpm]; }
-        $rows[] = ['🪙', 'Petals', number_format((int)$u['coins'])];
-        require_once __DIR__ . '/hollow_clock.php';
-        $hn = hollow_now(hollow_user_region($u));
-        $links[] = [$hn['season_emoji'] . ' ' . $hn['season_label'] . ' ' . (int)$hn['season_day'] . ' ' . $hn['weather_emoji'], '', url('town.php?view=stop&tab=seasons#seasons')];
-        if ((int)$u['stat_points'] > 0) $links[] = ['✨ Stat points', (string)(int)$u['stat_points'], url('gnome.php?tab=stats')];
-        require_once __DIR__ . '/crafting.php';
-        require_once __DIR__ . '/pantry.php';
-        if (cook_pots_on() && ($pots = cook_ready_count((int)$u['id'])) > 0) $links[] = ['🍳 Pots ready', (string)$pots, craft_url('cooking')];
-        if (($jars = pantry_ready_count((int)$u['id'])) > 0) $links[] = ['🫙 Jars ready', (string)$jars, craft_url('pantry')];
-        require_once __DIR__ . '/destination.php';
-        if (function_exists('dest_status') && ($ds = dest_status($u))) {   // the trip strip is gone in dock mode: it is here (walking: the trail; standing still: the route card)
-            require_once __DIR__ . '/adventure.php';
-            $links[] = ['🏁 Trip: ' . dest_name((int)$u['id'], $ds[0]), (int)$ds[1] . ' stop' . ($ds[1] === 1 ? '' : 's'), url(active_expedition((int)$u['id']) ? 'adventure.php' : 'world.php#gopanel')];
-        }
+        if (hp_on()) { [$hp, $hpm] = hp_display($u); $plate['hp'] = [(int)$hp, (int)$hpm]; }
     } catch (Throwable $e) {
         error_log('dock_status: ' . $e->getMessage());   // the plate is never worth a broken page
     }
-    return ['plate' => $plate, 'rows' => $rows, 'links' => $links, 'tod' => dock_tod($u)];
+    return ['plate' => $plate, 'tod' => dock_tod($u)];
+}
+
+/**
+ * 2.9.6: the popover's Now tab (claude/proposal-dock-tabs.md, section 2). Numbers, not sentences: assets/dock.js writes the words.
+ * ['you' => [...], 'today' => [...], 'here' => [rows]]; a here row is ['k', 'icon', 'title', 'sub', 'href', 'hot', 'pill'?, 'tone'?].
+ * Each piece is looked up on its own: one that throws is left out (and logged), the rest still show. A piece with nothing to show is not sent.
+ */
+function dock_now(array $u): array
+{
+    try { $fresh = q_one('SELECT * FROM users WHERE id = ?', [(int)$u['id']]); if ($fresh) $u = $fresh; } catch (Throwable $e) {}
+    $uid = (int)$u['id'];
+    $you = []; $today = []; $here = [];
+    $clock = gclock_on();
+    $part = function (string $what, callable $f) { try { $f(); } catch (Throwable $e) { error_log('dock_now ' . $what . ': ' . $e->getMessage()); } };
+    $part('energy', function () use ($u, $clock, &$you) {
+        [$e, $max] = current_energy($u);
+        $en = ['n' => (int)$e, 'max' => (int)$max, 'clock' => $clock];
+        $next = energy_next_secs($u);
+        if ($clock) {
+            $en['tired'] = gclock_state($u)['tired'];
+            if ($en['tired']) $en['rest'] = url('hovel.php?t=sleep');   // the card becomes a row to the bed
+            if ($next !== null) $en['next'] = $next;   // below the trickle cap: "+1 in 2:10"
+        } elseif ($next !== null && $e < $max) {
+            [$amt, $per] = energy_tick();
+            $en['next'] = $next;
+            $en['full'] = $next + (int)max(0, (int)ceil(($max - $e) / max(1, $amt)) - 1) * $per;   // the next tick, then one tick a period until full
+            $en['amt'] = $amt; $en['per'] = $per;
+        }
+        $you['energy'] = $en;
+    });
+    $part('health', function () use ($u, &$you) {
+        require_once __DIR__ . '/health.php';
+        if (hp_on()) { [$hp, $hpm] = hp_display($u); $you['hp'] = [(int)$hp, (int)$hpm]; }
+    });
+    $part('level', function () use ($u, &$you) {
+        $lv = (int)$u['level']; $xp = (int)$u['xp'];
+        $lo = xp_for_level($lv); $hi = xp_for_level($lv + 1);
+        $you['level'] = ['n' => $lv, 'pct' => (int)floor(100 * max(0, min(1, ($xp - $lo) / max(1, $hi - $lo)))), 'to' => max(0, $hi - $xp)];
+    });
+    if ((int)($u['stat_points'] ?? 0) > 0) $you['stats'] = ['n' => (int)$u['stat_points'], 'href' => url('gnome.php?tab=stats')];
+    $part('today', function () use ($u, $clock, &$today) {
+        require_once __DIR__ . '/hollow_clock.php';
+        $gs = $clock ? gclock_state($u) : null;
+        if ($gs) $today['clock'] = ['time' => sprintf('%02d:%02d', intdiv($gs['minute'], 60) % 24, $gs['minute'] % 60), 'dayno' => gclock_day_no($gs), 'tired' => $gs['tired'], 'tiredAt' => sprintf('%02d:%02d', intdiv(GAME_TIRED_MINUTE, 60), GAME_TIRED_MINUTE % 60)];
+        $region = hollow_user_region($u);
+        $hn = hollow_now($region, null, $gs);
+        if ($gs) $today['clock']['part'] = $hn['daypart_label'];
+        $tw = hollow_weather_info(hollow_weather($region, hollow_date_add($hn['date'], 1)), 'day');
+        $today['season'] = ['icon' => $hn['season_emoji'], 'name' => $hn['season_label'], 'day' => (int)$hn['season_day'], 'len' => (int)$hn['season_length'],
+            'wicon' => $hn['weather_emoji'], 'weather' => $hn['weather_label'], 'tomorrow' => $tw['emoji'], 'href' => url('town.php?view=stop&tab=seasons#seasons')];
+    });
+    $today['petals'] = (int)$u['coins'];
+    $part('boosts', function () use ($u, &$today) {   // owner's answer 3: one row on Now only while a boost is about to end
+        $fx = active_effects($u);
+        $soon = null;
+        foreach ($fx as $f) if (!isset($f[4]) && (int)$f[3] < 600 && ($soon === null || (int)$f[3] < (int)$soon[3])) $soon = $f;
+        if ($soon) $today['boosts'] = ['n' => count($fx), 'name' => (string)$soon[1], 'left' => (int)$soon[3]];
+    });
+    $exp = null;
+    $part('place', function () use ($u, $uid, &$here, &$exp) {
+        require_once __DIR__ . '/adventure.php';
+        $exp = active_expedition($uid);
+        if ($exp) {   // on the road: the trail, no state pill
+            $to = q_one('SELECT name FROM locations WHERE id = ?', [(int)$exp['to_id']]);
+            $here[] = ['k' => 'place', 'icon' => '🥾', 'title' => ($exp['kind'] ?? 'walk') === 'explore' ? 'Off the path' : 'Walking to ' . (string)($to['name'] ?? 'the next stop'), 'sub' => 'Step ' . min((int)$exp['step'] + 1, max(1, (int)$exp['steps_total'])) . ' of ' . max(1, (int)$exp['steps_total']), 'href' => url('adventure.php'), 'hot' => false];
+            return;
+        }
+        $loc = player_node($u);
+        $row = ['k' => 'place', 'icon' => '📍', 'title' => (string)$loc['name'], 'sub' => '', 'href' => url(gnav_on() ? 'here.php' : 'town.php'), 'hot' => false];
+        $kind = (string)($loc['kind'] ?? ''); $bits = [];
+        if ($kind === 'market') {
+            require_once __DIR__ . '/town_states.php';
+            if (town_states_on() && (int)($loc['region_id'] ?? 0) > 0 && ($st = town_state_at($uid, $loc)) !== '') { $row['pill'] = TOWN_STATE_NAMES[$st] ?? ''; $row['tone'] = $st; }
+        } elseif ($kind === 'village' || $kind === 'haven') {
+            require_once __DIR__ . '/stop_art.php';
+            if (stop_art_on()) {
+                $st = stop_art_state_here($uid, $loc);
+                $row['pill'] = STOP_ART_STEPS[$st][1] ?? ''; $row['tone'] = $st;
+                if ($kind === 'village' && !isset(mark_latched($uid, (int)$loc['id'])['repairs']) && ($rp = mark_bar_get($uid, (int)$loc['id'], 'repairs')) > 0) $bits[] = 'Repairs ' . $rp;   // no "0": a row part with nothing to show is left out
+            }
+        }
+        if (empty($row['pill'])) unset($row['pill'], $row['tone']);
+        if ((int)($loc['region_id'] ?? 0) > 0) {
+            require_once __DIR__ . '/trail_sights.php'; require_once __DIR__ . '/trail_sights_v2.php';
+            if (sights_v2_on()) { [$have, $tot] = sights_v2_area_count($uid, (int)$loc['region_id']); if ($tot > 0 && $have > 0) $bits[] = 'Sights ' . $have . '/' . $tot; }
+        }
+        $row['sub'] = implode(' · ', $bits);
+        $here[] = $row;
+    });
+    $part('trip', function () use ($u, $uid, &$here, &$exp) {
+        require_once __DIR__ . '/destination.php';
+        if (!function_exists('dest_status') || !($ds = dest_status($u))) return;
+        $here[] = ['k' => 'trip', 'icon' => '🏁', 'title' => 'Trip: ' . dest_name($uid, $ds[0]), 'sub' => (int)$ds[1] . ' stop' . ((int)$ds[1] === 1 ? '' : 's') . ' left', 'href' => url($exp ? 'adventure.php' : 'world.php#gopanel'), 'hot' => false];
+    });
+    $part('ready', function () use ($u, $uid, &$here) {
+        require_once __DIR__ . '/crafting.php';
+        require_once __DIR__ . '/pantry.php';
+        $pots = cook_pots_on() ? cook_ready_count($uid) : 0;
+        $jars = pantry_ready_count($uid);
+        $crops = dock_garden_ready($u);
+        $bits = [];
+        if ($pots > 0) $bits[] = $pots . ' pot' . ($pots === 1 ? '' : 's');
+        if ($jars > 0) $bits[] = $jars . ' jar' . ($jars === 1 ? '' : 's');
+        if ($crops > 0) $bits[] = $crops . ' crop' . ($crops === 1 ? '' : 's');
+        if (!$bits) return;
+        $href = $pots > 0 ? craft_url('cooking') : ($jars > 0 ? craft_url('pantry') : url('garden.php'));
+        $here[] = ['k' => 'ready', 'icon' => '🧺', 'title' => 'Ready to collect', 'sub' => implode(' · ', $bits), 'href' => $href, 'hot' => true];
+    });
+    $part('task', function () use ($u, &$here) {
+        $jobs = dock_jobs($u);
+        if (!$jobs) return;
+        $j = $jobs[0];   // ready to hand in first, then the closest to done
+        $here[] = ['k' => 'task', 'icon' => $j['ready'] ? '✋' : '📋', 'title' => $j['title'], 'sub' => $j['ready'] ? 'Done · hand in' : 'Task · ' . $j['d'] . ' of ' . $j['m'], 'href' => $j['href'], 'hot' => $j['ready']];
+    });
+    return ['you' => $you, 'today' => $today, 'here' => $here];
+}
+
+/** The gnome's active tasks for the dock: ready to hand in first, then by the share done. Each ['title', 'd', 'm', 'period', 'reward', 'ready', 'href']. */
+function dock_jobs(array $u): array
+{
+    $uid = (int)$u['id'];
+    require_once __DIR__ . '/jobs.php';
+    $out = [];
+    foreach (q("SELECT * FROM user_jobs WHERE user_id = ? AND status = 'active' ORDER BY id", [$uid])->fetchAll() as $j) {
+        $multi = (int)$j['stages'] > 1;
+        $d = $multi ? (int)$j['stages_paid'] : (int)$j['progress'];
+        $m = max(1, $multi ? (int)$j['stages'] : (int)$j['qty']);
+        $ready = false;
+        try {
+            $k = (string)$j['kind'];
+            if ($k === 'deliver_part' || ((str_starts_with($k, 'deliver') || $k === 'p_deliver') && !empty($j['target_item_id']))) $ready = job_deliver_stock($uid, $j)['have'] >= max(1, (int)$j['qty'] - (int)$j['progress']);
+        } catch (Throwable $e) { $ready = false; }
+        $out[] = ['title' => (string)$j['title'], 'd' => min($d, $m), 'm' => $m, 'period' => (string)$j['period'], 'reward' => (int)$j['reward_coins'], 'ready' => $ready, 'href' => url('jobs.php')];
+    }
+    usort($out, fn($a, $b) => [(int)$b['ready'], $b['d'] / $b['m']] <=> [(int)$a['ready'], $a['d'] / $a['m']]);
+    return $out;
+}
+
+/**
+ * The Now tab's last row, asked for only when the popover opens (dockstate.php?pop=1): it is not cheap (a chapter's tasks are evaluated).
+ * While Wren's First Week runs its card stands in for the Journey step (owner's answer 7). Null when there is nothing to show.
+ */
+function dock_wren(array $u): ?array
+{
+    $uid = (int)$u['id'];
+    try {
+        require_once __DIR__ . '/first_week.php';
+        if (first_week_on() && ($fw = first_week_state($uid, true)) && !$fw['complete']) {
+            $c = first_week_today_card($uid);
+            if (!$c) return null;   // today's card is claimed: nothing until the next one unlocks
+            $done = count(array_filter($c['tasks'], fn($t) => !empty($t[4])));
+            return ['k' => 'wren', 'icon' => '🐦', 'title' => 'First Week, day ' . (int)$c['day'] . ': ' . $c['title'], 'sub' => $c['done'] ? 'Done · claim it' : $done . ' of ' . count($c['tasks']) . ' done', 'href' => url('firstweek.php'), 'hot' => (bool)$c['done']];
+        }
+        require_once __DIR__ . '/journey.php';
+        $ch = journey_current($u);
+        if (!$ch) return null;
+        $hint = journey_next_hint($u, $ch, journey_status($u, $ch));
+        if (!$hint) return null;
+        $text = trim((string)$hint[0]); $sub = 'Journey';
+        if (preg_match('/\((\d+ of \d+) so far\)/', $text, $m)) { $sub .= ' · ' . $m[1] . ' so far'; $text = trim(str_replace($m[0], '', $text)); }
+        $text = preg_replace('/\s+\./', '.', $text);
+        $first = preg_split('/(?<=[.!?])\s/', $text, 2)[0];
+        return ['k' => 'wren', 'icon' => '🧭', 'title' => 'Wren: ' . rtrim($first, '.'), 'sub' => $sub, 'href' => url((string)$hint[1]), 'hot' => false];
+    } catch (Throwable $e) {
+        error_log('dock_wren: ' . $e->getMessage());
+        return null;
+    }
 }
 
 /** What the right rail showed (ready pots, boosts, tasks), for the popover's second tab: the dock folds the rail in, so wide screens lose nothing. */
@@ -219,27 +367,46 @@ function dock_rail(array $u): array
 {
     $uid = (int)$u['id'];
     $pots = $boosts = $tasks = [];
+    $cook = $fx = $jobs = [];
+    $count = 0;
     try {
         require_once __DIR__ . '/crafting.php';
-        foreach (cook_pots_list($uid) as $p) {
-            if (!empty($p['pal'])) $pots[] = [(string)$p['name'], '🧩 ' . $p['pal'] . ' tending', ''];
-            elseif ($p['left'] <= 0) $pots[] = [(string)$p['name'], 'Ready, collect', craft_url('cooking')];
-            else $pots[] = [(string)$p['name'], effect_time((int)$p['left']), ''];
+        require_once __DIR__ . '/pantry.php';
+        $kitchen = craft_url('cooking');
+        if (cook_pots_on()) {
+            $at = [];
+            foreach (q('SELECT id, started_at, ready_at FROM cook_pots WHERE user_id = ? AND collected_at IS NULL', [$uid])->fetchAll() as $r) $at[(int)$r['id']] = max(0, (int)strtotime($r['ready_at'] . ' UTC') - (int)strtotime($r['started_at'] . ' UTC'));
+            foreach (cook_pots_list($uid) as $p) {
+                if (!empty($p['pal'])) $pots[] = [(string)$p['name'], '🧩 ' . $p['pal'] . ' tending', ''];
+                elseif ($p['left'] <= 0) $pots[] = [(string)$p['name'], 'Ready, collect', $kitchen];
+                else $pots[] = [(string)$p['name'], effect_time((int)$p['left']), ''];
+                if (!empty($p['idle'])) continue;   // a pal between two cooks: nothing on the stove
+                $ready = empty($p['pal']) && (int)$p['left'] <= 0;
+                if ($ready) $count++;
+                $cook[] = ['k' => 'pot', 'name' => (string)$p['name'], 'ready' => $ready, 'left' => (int)$p['left'], 'total' => max((int)$p['left'], $at[(int)$p['id']] ?? 0), 'pal' => (string)($p['pal'] ?? ''), 'href' => $kitchen];
+            }
         }
-        foreach (active_effects($u) as $fx) {
-            [$ic, $nm, $what] = $fx;
-            $boosts[] = [$ic . ' ' . ($nm === 'Meal' ? $what : $nm), effect_left($fx), ''];
+        foreach (pantry_jars_list($uid) as $j) {
+            $ready = (int)$j['left'] <= 0;
+            if ($ready) $count++;
+            $cook[] = ['k' => 'jar', 'name' => (string)$j['name'] . ((int)$j['qty'] > 1 ? ' ×' . (int)$j['qty'] : ''), 'ready' => $ready, 'left' => (int)$j['left'], 'total' => max((int)$j['left'], pantry_seconds($j)), 'pal' => '', 'href' => craft_url('pantry')];
         }
-        foreach (q("SELECT period, title, qty, progress, stages, stages_paid FROM user_jobs WHERE user_id = ? AND status = 'active' ORDER BY id", [$uid])->fetchAll() as $j) {
-            $multi = (int)$j['stages'] > 1;
-            $d = $multi ? (int)$j['stages_paid'] : (int)$j['progress'];
-            $m = max(1, $multi ? (int)$j['stages'] : (int)$j['qty']);
-            $tasks[] = [(string)$j['title'], min($d, $m) . '/' . $m, url('jobs.php')];
+        usort($cook, fn($a, $b) => [(int)$b['ready'], $a['pal'] !== '' ? 1 : 0] <=> [(int)$a['ready'], $b['pal'] !== '' ? 1 : 0]);   // ready first, then cooking, then pal-tended
+        foreach (active_effects($u) as $f) {
+            [$ic, $nm, $what] = $f;
+            $boosts[] = [$ic . ' ' . ($nm === 'Meal' ? $what : $nm), effect_left($f), ''];
+            $sleep = isset($f[4]);
+            $fx[] = ['icon' => (string)$ic, 'name' => (string)$nm, 'what' => (string)$what, 'left' => $sleep ? null : (int)$f[3]];
+        }
+        foreach (dock_jobs($u) as $j) {
+            $tasks[] = [$j['title'], $j['d'] . '/' . $j['m'], $j['href']];
+            if ($j['ready']) $count++;
+            $jobs[] = $j;
         }
     } catch (Throwable $e) {
         error_log('dock_rail: ' . $e->getMessage());
     }
-    return ['pots' => $pots, 'boosts' => $boosts, 'tasks' => $tasks];
+    return ['pots' => $pots, 'boosts' => $boosts, 'tasks' => $tasks, 'cook' => $cook, 'fx' => $fx, 'jobs' => $jobs, 'count' => $count, 'kitchen' => craft_url('cooking'), 'tasksUrl' => url('jobs.php')];
 }
 
 /** The popover's third tab: what the old menu sheet kept at its foot (feedback, rules, privacy, the site's own pages, staff tools) plus Log out. */
@@ -254,8 +421,8 @@ function dock_more(array $u, string $page): array
     } catch (Throwable $e) {
         error_log('dock_more: ' . $e->getMessage());
     }
-    if (in_array($u['role'] ?? '', ['admin', 'mod'], true)) $links[] = ['🛡️ Moderation', url('modtools.php')];
-    if (($u['role'] ?? '') === 'admin') $links[] = ['🛠️ Admin panel', url('admin/index.php')];
+    if (in_array($u['role'] ?? '', ['admin', 'mod'], true)) $links[] = ['🛡️ Moderation', url('modtools.php'), 1];   // [2] = 1: the Staff column (2.9.6)
+    if (($u['role'] ?? '') === 'admin') $links[] = ['🛠️ Admin panel', url('admin/index.php'), 1];
     return $links;
 }
 
@@ -284,7 +451,7 @@ function dock_foe(int $uid): ?array
         if (!$c) return null;
         $hp = isset($enc['hp']) ? (int)$enc['hp'] : (int)$c['hp'];
         $max = isset($enc['max']) ? (int)$enc['max'] : (int)$c['hp'];
-        $pf = false; $qs = false;
+        $pf = false; $qs = false; $u = null;
         try {
             require_once __DIR__ . '/pfight_game.php'; require_once __DIR__ . '/quick_slot.php';
             $u = q_one('SELECT * FROM users WHERE id = ?', [$uid]);
@@ -292,7 +459,16 @@ function dock_foe(int $uid): ?array
             $qk = $u ? quick_get($u) : null;
             if ($qk && $u) foreach (fight_snacks($u) as $sn) if ($sn['id'] === (int)$qk['id']) $qs = true;
         } catch (Throwable $e) {}
-        return ['pf' => $pf, 'snack' => $qs, 'name' => (string)$c['name'], 'level' => (int)$c['level'], 'hp' => max(0, $hp), 'max' => max(1, $max), 'size' => (string)$c['size'], 'text' => (string)$c['description']];
+        $out = ['pf' => $pf, 'snack' => $qs, 'name' => (string)$c['name'], 'level' => (int)$c['level'], 'hp' => max(0, $hp), 'max' => max(1, $max), 'size' => (string)$c['size'], 'text' => (string)$c['description'], 'img' => '', 'book' => ''];
+        try {   // 2.9.6: the Creature tab's picture, its Almanac page (only when the Almanac has one for it) and the gnome's own health and energy. Never its drops.
+            $slug = (string)($c['slug'] ?? '');
+            if ($slug !== '' && ($rel = creature_image($slug, true)) !== '') $out['img'] = url($rel);
+            if ($slug !== '' && ($en = q_one('SELECT id, chapter FROM encyclopedia_entries WHERE unlock_key = ?', ['creature:' . $slug]))) $out['book'] = url('book.php?ch=' . urlencode((string)$en['chapter']) . '&open=' . (int)$en['id'] . '#e' . (int)$en['id']);
+            require_once __DIR__ . '/health.php';
+            if (hp_on() && (int)$exp['max_hp'] > 0) $out['you'] = [max(0, (int)$exp['hp']), (int)$exp['max_hp']];
+            if ($u) $out['energy'] = (int)current_energy($u)[0];
+        } catch (Throwable $e) { error_log('dock_foe: ' . $e->getMessage()); }
+        return $out;
     } catch (Throwable $e) { return null; }
 }
 
@@ -546,7 +722,7 @@ function dock_html(array $u, string $page): string
     try { require_once __DIR__ . '/quick_slot.php'; $quick = quick_get($u); } catch (Throwable $e) { error_log('dock quick: ' . $e->getMessage()); }
     $back = $page . (($qs = (string)($_SERVER['QUERY_STRING'] ?? '')) !== '' && preg_match('~^[A-Za-z0-9=&_.-]*$~', $qs) ? '?' . $qs : '');   // where a dock form sends the gnome back to (quick.php uses safe_back())
     $data = [
-        'menus' => $menus, 'here' => $here, 'plate' => $st['plate'], 'rows' => $st['rows'], 'links' => $st['links'], 'tod' => $st['tod'],
+        'menus' => $menus, 'here' => $here, 'plate' => $st['plate'], 'tod' => $st['tod'], 'now' => dock_now($u),
         'actions' => dock_actions($u, $page), 'themeForm' => theme_toggle('th-dock'), 'rail' => dock_rail($u), 'more' => dock_more($u, $page),
         'logoutForm' => '<form method="post" action="' . e(url('logout.php')) . '" class="inline" data-noajax="1">' . csrf_field() . '<button type="submit">Log out</button></form>', 'unread' => msg_unread((int)$u['id']) ? 1 : 0,
         'quick' => $quick, 'csrf' => csrf_token(), 'quickUrl' => url('quick.php'), 'stateUrl' => url('dockstate.php'), 'back' => $back,
