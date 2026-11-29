@@ -314,7 +314,6 @@ function dv2_enc_step(array &$sc, int $x, int $y): bool
     return true;
 }
 
-/** Walk to a tile on the floor. Server side checks: seen, a way there, not busy. Torch burns per step. Returns [ok, message]. */
 /** A2 lasting marks: 1 when this walk's first step in the delve is free (a charge for it, taken now); 0 when the torch is out or none fits. */
 function dv2_mark_free_step(int $uid, array $lm, int $torch): int
 {
@@ -324,6 +323,7 @@ function dv2_mark_free_step(int $uid, array $lm, int $torch): int
     return mark_charge_fire_one($uid, 'torch_step_in_a_named_delve', ['delve' => [$s, str_replace('-', '_', $s)], 'region' => mark_region_code((int)($lm['region_id'] ?? 0))]) ? 1 : 0;
 }
 
+/** Walk to a tile on the floor. Server side checks: seen, a way there, not busy. Torch burns per step. Returns [ok, message]. */
 function dv2_walk(array $u, array &$exp, array &$sc, int $tx, int $ty): array
 {
     if ($exp['status'] !== 'active') return [false, 'This is over.'];
