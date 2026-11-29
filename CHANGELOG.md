@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.9.84
+- **Lasting-mark percentages now give exactly what they say.** A "+1% XP" mark on small awards used to round up to a whole point every time (2 XP became 3). The part under one unit now waits and is paid when it adds up, for XP, garden XP, dish energy, healing, selling coins, stop coins and the chance to spot hidden places. Shown numbers (prices, walk times, cook times, boosts, watering, fast travel) round down.
+- **Marks that name a kind of moment now only work then.** "Acts at stops" XP marks need a stop act; rest marks tell eating, rest acts and trail rests apart; the shrimp paste jar works on coast walks that end at Sandpiperglen; the saddle-blanket dice only on chats; the five "road to a lair" marks only on the road to the lair.
+- **A walk that is already free keeps its "first walk" charge.** The 1-energy-less walk mark is no longer spent on a Wayfinder road, a staff walk or fireflies.
+- Tests: `tests/stop_marks_s1.sh` (new), `tests/stop_marks_rows.sh` (new: every number mark row, its text, scope and site).
+
 ## 2.9.83
 - **A refused Wander, or a Trail button pressed when no walk is active, no longer drops you on the world map.** It returns to the Here page (or the walk) with the reason shown.
 
