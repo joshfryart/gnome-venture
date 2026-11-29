@@ -698,7 +698,7 @@ function seed_ladder_order(array $u, int $stockId): array
 }
 
 /** The folded "Not on the shelf yet" list under a shop's stock: one hint per gate, the seeds by name, a Special order button each. */
-function seed_ladder_locked_html(array $u, array $shop, array $locked, bool $open): string
+function seed_ladder_locked_html(array $u, array $shop, array $locked, bool $open, bool $leaf = false): string
 {
     if (!$locked) return '';
     $sid = (int)$shop['id'];
@@ -709,7 +709,8 @@ function seed_ladder_locked_html(array $u, array $shop, array $locked, bool $ope
         if (empty($locked[$g])) continue;
         $h .= '<div class="sl-gate"><p class="sl-hint">' . e(seed_ladder_gate_line($u, $sid, $g)) . '</p><ul>';
         foreach ($locked[$g] as $r) {
-            $h .= '<li class="sl-lrow"><span>' . e((string)$r['name']) . '</span>';
+            $h .= '<li class="sl-lrow"><span>' . e((string)$r['name'])
+                . ($leaf && known_stalls_leaf((int)$u['id'], (int)($r['iid'] ?? $r['item_id'] ?? 0), true) ? ' ' . known_stalls_badge('sl-newleaf') : '') . '</span>';   // 2.9.82 Known at the Stalls
             if ($left > 0) {
                 $h .= '<form method="post" action="' . e(url('shop.php?id=' . $sid)) . '">' . csrf_field() . '<input type="hidden" name="do" value="sl_order"><input type="hidden" name="stock" value="' . (int)$r['id'] . '">'
                     . '<button class="btn small alt">Special order: ' . SEED_LADDER_ORDER_SEEDS . ' for ' . number_format(SEED_LADDER_ORDER_SEEDS * seed_ladder_order_price($u, $r)) . '</button></form>';

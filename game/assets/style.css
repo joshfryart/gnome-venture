@@ -6757,6 +6757,13 @@ details.itmcell, label.itmcell { display: block; grid-row: auto; grid-template-r
   .itm__n { font-size: 12px; } .itm__foot { font-size: 11px; }
   .itm__gem { left: -9px; top: -9px; width: 26px; height: 26px; } .itm--u .itm__gem { width: 26px; height: 28px; } .itm--r .itm__gem { width: 28px; height: 28px; } .itm--l .itm__gem { width: 32px; height: 32px; }
   .itm__ic, .itm__svg { max-width: 96px; } .itm__emo { font-size: 48px; }
+/* 2.9.82 Known at the Stalls: the "New to you" leaf (img/ico/ico-new-leaf.png, 16 px art, 2x via srcset) on the left edge under the rarity gem,
+   clear of the price chip (top right), the count (bottom right) and the state / W badges (bottom left); it never takes a tap */
+.itm__new { position: absolute; z-index: 3; left: -7px; top: 21px; width: 16px; height: 16px; line-height: 0; pointer-events: none; }
+.itm--l .itm__new { top: 26px; }
+.itm__new > img, .snewleaf__b > img, .sl-newleaf > img { display: block; width: 16px; height: 16px; image-rendering: pixelated; }
+.snewleaf__b, .sl-newleaf { display: inline-block; vertical-align: -3px; line-height: 0; }
+.snewleaf { margin: 4px 0; }
 .itm__kind--quiet { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* "Seeds" is plain from the picture: screen readers only */
 /* v2.4.80: seed picker: the count is a green chip in the tile's foot; the popover (dialog.seedpop) holds the info and the quantity */
 .pickgrid .itm .pccount:not([hidden]) { position: static; min-width: 0; padding: 1px 5px; background: var(--itm-ok); color: var(--itm-ok-ink); font: 800 11px/1.3 var(--font); box-shadow: 0 0 0 1px rgba(42, 26, 16, .6); }

@@ -34,6 +34,7 @@ declare(strict_types=1);
  *                       off (stone felt: sold out, too dear, broken, can't use), locked (padlock badge), done (tick badge)
  *   flag        string  corner flag text, top left ('New', 'Rare taste!'); plain text
  *   flagClass   string  'taste' for the gold taste flag
+ *   leaf        bool    2.9.82 Known at the Stalls: the "New to you" leaf on the left edge under the gem (known_stalls_badge(), items_ever.php)
  *   pressed     ?bool   aria-pressed on a button (pickers); null = no attribute
  *   tag         string  'button' (default) | 'summary' | 'div' | 'span' | 'a' (give attrs['href'])
  *   class       string  extra classes on the square (hooks: 'spick', 'pcard gcard' ...)
@@ -42,6 +43,7 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/items.php';
+require_once __DIR__ . '/items_ever.php';   // known_stalls_badge()
 
 const ITEM_SQUARE_KINDS = [' Seed Packet' => 'Seed packet', ' Seeds' => 'Seeds', ' Seedling' => 'Seedling', ' Cutting' => 'Cutting'];
 
@@ -122,6 +124,7 @@ function item_square(array $o): string
     $inner = '<span class="itm__win">' . $icon . '<i class="itm__gem" aria-hidden="true"></i></span>'
         . $priceH . $wantB . '<span class="itm__stack"><span class="itm__mid"><span class="itm__foot">' . $foot . '</span>' . $count . '</span>'
         . '<span class="itm__rib"><span class="itm__name">' . e($base) . '</span></span></span>'
+        . (!empty($o['leaf']) ? known_stalls_badge() : '')
         . ($flag !== '' ? '<span class="itm__flag' . (($o['flagClass'] ?? '') === 'taste' ? ' itm__flag--taste' : '') . '">' . e($flag) . '</span>' : '');
 
     $tag = in_array($o['tag'] ?? 'button', ['button', 'summary', 'div', 'span', 'a'], true) ? (string)($o['tag'] ?? 'button') : 'button';
