@@ -34,9 +34,9 @@ const MARK_SLUG_WORDS = ['mend'];
 const MARK_TOOL_TRIG = ['staff' => 'staff_wear', 'rod' => 'rod_wear', 'pick' => 'rock_pick_wear', 'net' => 'bug_net_wear'];
 /** Flags (A5/A6): the page each script shows (scope page=, proposal "Flags: page -> file"). */
 const MARK_FLAG_PAGES = [
-    'garden.php' => ['garden'], 'index.php' => ['today_page'], 'gnome.php' => ['today_page', 'gnome_home'], 'profile.php' => ['gnome_home'],
-    'hovel.php' => ['gnome_home', 'kitchen_recipes_tea'], 'here.php' => ['stop_page', 'route_menu'], 'town.php' => ['stop_page', 'route_menu'],
-    'adventure.php' => ['walk_view_route_maps', 'delve'], 'inventory.php' => ['satchel', 'seed_packets'], 'world.php' => ['world_map'],
+    'garden.php' => ['garden'], 'index.php' => ['today_page'], 'gnome.php' => ['today_page', 'gnome_home', 'kitchen_recipes_tea'], 'profile.php' => ['gnome_home'],
+    'hovel.php' => ['gnome_home', 'kitchen_recipes_tea'], 'here.php' => ['stop_page', 'route_menu'], 'town.php' => ['stop_page', 'route_menu', 'passport'],
+    'adventure.php' => ['walk_view_route_maps', 'delve'], 'inventory.php' => ['satchel', 'seed_packets', 'kitchen_recipes_tea'], 'workshop.php' => ['kitchen_recipes_tea'], 'world.php' => ['world_map', 'route_menu'],
     'shop.php' => ['shops'], 'market.php' => ['shops'], 'kitchen.php' => ['kitchen_recipes_tea'], 'passport.php' => ['passport'],
     'villagers.php' => ['friends'], 'folk.php' => ['friends'],
 ];

@@ -1366,6 +1366,7 @@ function arrive(array $u, array &$exp): void
     $to = q_one('SELECT * FROM locations WHERE id = ?', [$exp['to_id']]);
     q('UPDATE users SET location_id = ?, location = ?, arrived_at = ? WHERE id = ?', [$to['id'], $to['region'], now(), $u['id']]);
     $exp['status'] = 'done';
+    if (($exp['kind'] ?? 'walk') === 'walk' && (int)($exp['route_id'] ?? 0) > 0) { require_once __DIR__ . '/stop_mark_flags_b.php'; mark_road_note((int)$u['id'], (int)$exp['route_id']); }   // lasting marks s6b: the road walked to its end
     exp_log($exp, '🏡 You arrive at ' . $to['name'] . '.');
     if (($mc = mark_walk_coin((int)$u['id'], $exp)) !== '') exp_log($exp, $mc);   // A4 lasting marks: a coin on a road walk, when you arrive
     if ($amb = road_arrival_line($to)) exp_log($exp, $amb);   // v1.9.3: the stop's own ambience for this time of day

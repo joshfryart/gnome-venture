@@ -144,6 +144,8 @@ function here_route_info(array $u, array $r, int $goalRoute, string $back): arra
         if ($closed) $body .= '<div class="box notice gatenote closednote">' . closed_tag_html($closed) . $closed['html'] . '</div>';   // still tappable: Set off says the same words
         $body .= here_form('adventure.php', ['do' => 'start', 'route_id' => $rid], ($closed ? 'Closed · ' : '') . '▶ Set off' . ($cost ? ' · ⚡' . $cost : ' · free'), $closed ? 'btn isclosed' : 'btn');
     }
+    $fx = mark_flag_fx($uid, 'route', ['u' => $u, 'r' => $r, 'from' => (int)$r['a_id'] === (int)$to['id'] ? (int)$r['b_id'] : (int)$r['a_id'], 'surface' => 'here', 'cost' => $cost]);   // lasting marks s6b: the route-menu flags
+    if ($fx['tag']) $body .= '<p class="muted mkf-route">' . implode(' · ', $fx['tag']) . '</p>';
     if ($closed) { $chip = 'Closed · ' . $closed['short']; $label = 'Closed: ' . $label; }   // the picture's exit and its chip (the card above keeps the cost line)
     return ['gate' => $gate, 'closed' => $closed, 'rid' => $rid, 'to_id' => (int)$to['id'], 'name' => $name, 'label' => $label, 'chip' => $chip, 'cls' => $cls, 'emoji' => $isRoad ? '🛣️' : '🌿', 'card' => $body, 'goal' => $goal, 'road' => $isRoad, 'cost' => $cost, 'steps' => (int)$r['steps'],
             'locked' => $lock !== null || $ruin || $shift];

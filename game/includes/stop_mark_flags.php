@@ -73,11 +73,12 @@ function mark_flag_fx(int $uid, string $slot, array $ctx = []): array
     if ($uid < 1 || !mark_hooks_on()) return $out;
     require_once __DIR__ . '/stops.php';
     $seen = [];
+    $table = MARK_FLAG_FX + MARK_FLAG_FX_B;
     foreach (mark_held($uid) as $p) {
         $k = (string)$p['key'];
-        if ($p['class'] !== 'F' || isset($seen[$k]) || (MARK_FLAG_FX[$k][0] ?? '') !== $slot) continue;
+        if ($p['class'] !== 'F' || isset($seen[$k]) || !in_array($slot, explode('|', (string)($table[$k][0] ?? '')), true)) continue;
         $seen[$k] = true;
-        $fn = MARK_FLAG_FX[$k][1];
+        $fn = $table[$k][1];
         if ($fn === '' || !function_exists($fn)) continue;
         try {
             $r = $fn($uid, $p, $ctx);
@@ -525,3 +526,5 @@ function mkf_moon_phase(int $uid, array $p, array $ctx): array
     $ph = moon_phase((int)$di);
     return ['tag' => '🌙 ' . $ph['icon'] . ' ' . e((string)$ph['name'])];
 }
+
+require_once __DIR__ . '/stop_mark_flags_b.php';   // s6b: the route menu, satchel, World map and other pages (MARK_FLAG_FX_B)

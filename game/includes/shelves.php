@@ -73,6 +73,7 @@ function sh_bag_entries(array $u, array $items, string $hid): array
     $inUse = [];   // the tool of each job the gnome uses now
     foreach (array_keys(TOOL_TYPES) as $tt) if ($bt = best_tool($uid, $tt)) $inUse[(int)$bt['id']] = true;
     $newSince = gmdate('Y-m-d H:i:s', time() - 3600);   // "New": got in the last hour
+    $mkNode = mark_hooks_on() ? player_node($u) : null;   // lasting marks s6b: the satchel flags read where the gnome stands
     $out = [];
     foreach ($items as $i) {
         $id = (int)$i['id'];
@@ -136,6 +137,12 @@ function sh_bag_entries(array $u, array $items, string $hid): array
               . ($status === 'use' ? ' <span class="tag shok">In use</span>' : ($isTool ? ' <span class="tag">Spare</span>' : '')) . ($flag !== '' ? ' <span class="tag shflag">' . e($flag) . '</span>' : '');
         $sub = 'You have <b>×' . number_format((int)$i['qty']) . '</b>' . ($price > 0 ? ' · worth ' . money($price) . ' each' : '');
         $small = implode(' · ', array_filter([$status === 'use' ? 'in use' : '', $broken ? 'broken' : '', $untasted ? '✨' . ($perm ? 'rare taste' : 'untasted') : '']));   // the ×count is the badge on the tile's icon
+        if ($mkNode !== null && !$broken) {   // lasting marks s6b: what the satchel info flags add to a tile (tags, a small line, a panel line)
+            $mkFx = mark_flag_fx($uid, 'satchel_item', ['u' => $u, 'item' => $i, 'IL' => $IL, 'node' => $mkNode, 'wear' => $wear]);
+            if ($mkFx['tag']) $tags .= ' ' . implode(' ', $mkFx['tag']);
+            if ($mkFx['text']) $small = implode(' · ', array_filter(array_merge([$small], $mkFx['text'])));
+            if ($mkFx['line']) $b = implode('', $mkFx['line']) . $b;
+        }
         $out[] = [
             'id' => $id, 'item' => $i, 'name' => (string)$i['name'], 'count' => (int)$i['qty'], 'status' => $status, 'group' => $g, 'flag' => $flag, 'rarity' => $rl,
             'small' => e($small), 'tags' => $tags, 'sub' => $sub, 'panel' => $b . ($acts ? '<div class="p2acts shacts">' . implode('', $acts) . '</div>' : ''),

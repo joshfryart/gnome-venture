@@ -199,6 +199,9 @@ function stops100_schema(string $PK, string $ID, string $END): array
         day VARCHAR(10) NOT NULL,
         PRIMARY KEY (user_id, item_id)
     )$END";
+    // lasting marks s6b: four small logs the info flags read (stop_mark_flags_b.php); written only while marks are on
+    require_once __DIR__ . '/stop_mark_flags_b.php';
+    foreach (mkf_b_schema($ID, $END) as $sql) $t[] = $sql;
     // 2.8.100 town states (town_states.php): the best state a gnome reached for a region's town (0 Run low, 1 Mending, 2 Thriving), written only when it rises
     $t[] = "CREATE TABLE IF NOT EXISTS town_state_best (
         user_id $ID NOT NULL,
