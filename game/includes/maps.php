@@ -341,7 +341,7 @@ function world_map_svg(array $u, ?int $sel = null): string
     $walking = (bool)active_expedition($uid);
     $here = player_node($u);
     $go = [];   // places you can set off to from where you stand: id => [route id, steps]
-    if (!$walking) foreach (visible_routes($u, (int)$here['id']) as $r) $go[(int)$r['to']['id']] = [(int)$r['id'], (int)$r['steps']];
+    if (!$walking) foreach (visible_routes($u, (int)$here['id']) as $r) $go[(int)$r['to']['id']] = [(int)$r['id'], (int)$r['steps'], $r['closed']];   // 2.9.8: the closed mark, for the tap card
     [$hx, $hy] = HUB_MAP;
     if ($art !== '') {   // the cavern picture (640x360 = 1000x560 units): its caverns, tunnels and Mossbottom replace the drawn sea and islands
         $svg = '<svg class="worldmap art" viewBox="0 0 1000 560" role="img" aria-label="Map of the Hollow">'
@@ -432,7 +432,7 @@ function world_map_svg(array $u, ?int $sel = null): string
         $what = $known ? ($kindWord[$k] ?? 'Place') . (isset($onRoad[$id]) ? ' on the road' : ' off the road') . ' · ' . $l['region']
             . ($ruin === '🔨' ? ' · you’re repairing it' : ($ruin ? ' · in ruins: go there to take on the repair' : '')) : 'A stop on the road you haven’t visited yet';
         $attrs = ' data-place="' . $id . '" data-name="' . e($known ? $l['name'] : '???') . '" data-what="' . e($what) . '" data-go="' . e(url('world.php?go=' . $id . '#gopanel')) . '"'
-            . (isset($go[$id]) ? ' data-route="' . $go[$id][0] . '" data-steps="' . $go[$id][1] . '"' : '')
+            . (isset($go[$id]) ? ' data-route="' . $go[$id][0] . '" data-steps="' . $go[$id][1] . '"' . ($go[$id][2] ? ' data-closed="' . e($go[$id][2]['short']) . '" data-closed-why="' . e($go[$id][2]['why']) . '"' : '') : '')
             . ((int)$here['id'] === $id ? ' data-here="1"' : '');
         $dots .= map_mark($x, $y,
             '<circle r="' . ($known ? 6 : 4) . '" fill="' . ($known ? ($kindFill[$k] ?? '#fffaf0') : '#b8ab90') . '" stroke="#6b5232" stroke-width="' . ($known ? 2 : 1) . '"/>'
@@ -776,7 +776,7 @@ function region_map_svg(array $u, int $regionId, int $selId = 0, bool $focus = f
     require_once __DIR__ . '/map_gates.php';
     foreach (map_region_gates($u, $L, $items) as $g) {
         $door = $g['kind'] === 'door';
-        $svg .= map_gate_svg($g['x'], $g['y'], $g['why'], 18, $door ? $g['off'][0] * 1.15 : 0, $door ? $g['off'][1] * 1.15 : 0, $g['id']);
+        $svg .= map_gate_svg($g['x'], $g['y'], $g['c'] ?? $g['why'], 18, $door ? $g['off'][0] * 1.15 : 0, $door ? $g['off'][1] * 1.15 : 0, $g['id']);
     }
     if ($caption) {
         [$txt, [$lx, $ly]] = $caption;

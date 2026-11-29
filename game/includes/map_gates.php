@@ -12,6 +12,8 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/seals.php';
 require_once __DIR__ . '/world_v2.php';
+require_once __DIR__ . '/roads.php';   // place_known()
+require_once __DIR__ . '/closed_roads.php';   // 2.9.8: a gate is a closed mark (closed_mark()): its words, its one-line reason, a tool badge on a tunnel or a pass
 
 /** Gates show at all: the Seals are on and there is a gnome. */
 function map_gates_on(array $u): bool
@@ -19,26 +21,27 @@ function map_gates_on(array $u): bool
     return seals_on() && (int)($u['id'] ?? 0) > 0;
 }
 
-/** The Warden's words for walking from region $from into region $to ('' = open). Cached per request (the Standing sums are not cheap). */
-function map_gate_crossing(int $uid, int $from, int $to): string
+/** The closed mark for walking from region $from into region $to (null = open). Cached per request (the Standing sums are not cheap). */
+function map_gate_crossing(int $uid, int $from, int $to): ?array
 {
-    if ($from < 1 || $to < 1 || $from === $to) return '';
+    if ($from < 1 || $to < 1 || $from === $to) return null;
     $c = &$GLOBALS['gv_map_gates'];
     $k = "$uid:$from>$to";
-    if (!isset($c[$k])) $c[$k] = seal_warden_message($uid, $from, $to);
-    return $c[$k];
+    if (!isset($c[$k])) { $p = seal_warden_message_parts($uid, $from, $to); $c[$k] = $p ? closed_mark('seal', seal_warden_join($p), $p['short'], seal_warden_html($p)) : []; }
+    return $c[$k] ?: null;
 }
 
-/** Either way across a road leg: the words of the closed direction ('' when both are open). */
-function map_gate_leg(int $uid, int $ra, int $rb): string
+/** Either way across a road leg: the mark of the closed direction (null when both are open). */
+function map_gate_leg(int $uid, int $ra, int $rb): ?array
 {
-    return map_gate_crossing($uid, $ra, $rb) ?: map_gate_crossing($uid, $rb, $ra);
+    return map_gate_crossing($uid, $ra, $rb) ?? map_gate_crossing($uid, $rb, $ra);
 }
 
 /** Forget the cached words (tests: a Seal was just granted in the same request). */
 function map_gates_flush(): void
 {
     $GLOBALS['gv_map_gates'] = [];
+    closed_roads_flush();
 }
 
 /** region id of each location id (cached per request) */
@@ -50,27 +53,26 @@ function map_gate_region_of(int $locId): int
 }
 
 /**
- * The door on the paths out of a WORLD_V2_DOORS place, for this gnome: the refusal start_expedition() would give for the first closed path
- * out of the region ('' when every one is open, or the place is no door).
+ * The door on the paths out of a WORLD_V2_DOORS place, for this gnome: the closed mark (road_closed(), the refusal start_expedition() would
+ * give) of the first closed path out of the region (null when every one is open, or the place is no door).
  */
-function map_gate_door(int $uid, array $place): string
+function map_gate_door(int $uid, array $place): ?array
 {
-    if (!world_v2_on() || !isset(WORLD_V2_DOORS[(string)($place['name'] ?? '')])) return '';
-    $from = q_one('SELECT * FROM locations WHERE id = ?', [(int)$place['id']]);
-    if (!$from) return '';
-    foreach (q('SELECT a_id, b_id FROM routes WHERE a_id = ? OR b_id = ? ORDER BY id', [(int)$from['id'], (int)$from['id']])->fetchAll() as $rt) {
-        $toId = (int)$rt['a_id'] === (int)$from['id'] ? (int)$rt['b_id'] : (int)$rt['a_id'];
-        $to = q_one('SELECT * FROM locations WHERE id = ?', [$toId]);
+    if (!world_v2_on() || !isset(WORLD_V2_DOORS[(string)($place['name'] ?? '')])) return null;
+    $from = closed_loc((int)$place['id']);
+    if (!$from) return null;
+    foreach (q('SELECT * FROM routes WHERE a_id = ? OR b_id = ? ORDER BY id', [(int)$from['id'], (int)$from['id']])->fetchAll() as $rt) {
+        $to = closed_loc((int)$rt['a_id'] === (int)$from['id'] ? (int)$rt['b_id'] : (int)$rt['a_id']);
         if (!$to || (int)$to['region_id'] === (int)$from['region_id']) continue;
-        $why = world_v2_door_refusal($uid, $from, $to) ?: map_gate_crossing($uid, (int)$from['region_id'], (int)$to['region_id']);
-        if ($why !== '') return $why;
+        if ($c = road_closed(['id' => $uid], $rt, (int)$from['id'])) return $c;
     }
-    return '';
+    return null;
 }
 
 /** "Closed: needs the Maizehollow and Mistmoor Seals" (the label); the door's own sentence when it is not a Warden tier door. */
-function map_gate_short(string $why): string
+function map_gate_short(string|array $why): string
 {
+    if (is_array($why)) return (string)$why['label'];
     if (preg_match('/door: (needs [^.]+)\./u', $why, $m)) return 'Closed: ' . $m[1];
     $s = trim((string)preg_replace('/^🛡️\s*The Warden:\s*/u', '', $why));
     return 'Closed: ' . rtrim($s, '. ');
@@ -81,29 +83,40 @@ function map_gate_short(string $why): string
  * $dx/$dy = an offset inside the scaled group (beside a place marker). Two posts and two bars, red with a dark and a light outline so it
  * reads on dark art and light maps; a 44 px tap target; a focus ring. Tap, Enter or focus shows the Warden's words (site.js / mapv2.js).
  */
-function map_gate_svg(float $x, float $y, string $why, float $size = 26, float $dx = 0, float $dy = 0, string $id = '', float $hit = 0): string
+function map_gate_svg(float $x, float $y, string|array $why, float $size = 26, float $dx = 0, float $dy = 0, string $id = '', float $hit = 0): string
 {
     $k = round($size / 26, 3);
     $short = map_gate_short($why);
-    $shape = 'M-11-12h5v24h-5z M6-12h5v24h-5z M-6-7h12v4h-12z M-6 2h12v4h-12z';
+    $badge = is_array($why) ? (string)($why['badge'] ?? '') : '';
+    $words = is_array($why) ? (string)$why['why'] : $why;
     $hitR = $hit > 0 ? $hit : max(22.0, $size * 0.85);
-    return '<g class="mk mgate" transform="translate(' . round($x, 1) . ' ' . round($y, 1) . ')" tabindex="0" role="button" aria-label="' . e($short) . '" data-gate="' . e($why) . '"'
+    return '<g class="mk mgate' . ($badge !== '' ? ' mgate-' . e($badge) : '') . '" transform="translate(' . round($x, 1) . ' ' . round($y, 1) . ')" tabindex="0" role="button" aria-label="' . e($short) . '" data-gate="' . e($words) . '"'
         . ($id !== '' ? ' data-gid="' . e($id) . '"' : '') . '>'
         . '<g class="ms"><g transform="translate(' . round($dx, 1) . ' ' . round($dy, 1) . ')"><title>' . e($short) . '</title>'
         . '<circle class="hit" r="' . round($hitR, 1) . '" fill="#ffffff" fill-opacity="0"/>'
         . '<circle class="gfoc" r="' . round($size * 0.62, 1) . '" fill="none" stroke="#ffe38a" stroke-width="2.5"/>'
-        . '<g transform="scale(' . $k . ')"><path d="' . $shape . '" fill="none" stroke="#14110a" stroke-width="5" stroke-linejoin="round"/>'
-        . '<path d="' . $shape . '" fill="#c0392b" stroke="#fff7e6" stroke-width="1.8" stroke-linejoin="round"/></g></g></g></g>';
+        . '<g transform="scale(' . $k . ')">' . map_gate_shape($badge) . '</g></g></g></g>';
 }
 
-/** The icon alone (a sheet row, the legend). */
-function map_gate_icon(): string
+/** The gate drawing in a 30-unit box round (0, 0): two posts and two bars, red with a dark and a light outline; a tunnel or a pass adds a small lantern or staff badge. */
+function map_gate_shape(string $badge = ''): string
 {
     $shape = 'M-11-12h5v24h-5z M6-12h5v24h-5z M-6-7h12v4h-12z M-6 2h12v4h-12z';
-    return '<svg class="mv2-ico mgate-ico" viewBox="-15 -15 30 30" aria-hidden="true"><path d="' . $shape . '" fill="none" stroke="#14110a" stroke-width="5" stroke-linejoin="round"/><path d="' . $shape . '" fill="#c0392b" stroke="#fff7e6" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+    $h = '<path d="' . $shape . '" fill="none" stroke="#14110a" stroke-width="5" stroke-linejoin="round"/><path d="' . $shape . '" fill="#c0392b" stroke="#fff7e6" stroke-width="1.8" stroke-linejoin="round"/>';
+    if ($badge === 'lantern') $h .= '<g class="gbadge" transform="translate(8.5 -8.5)"><circle r="6.2" fill="#fff7e6" stroke="#14110a" stroke-width="1.6"/>'
+        . '<path d="M-1.6-2.4a1.6 1.6 0 0 1 3.2 0" fill="none" stroke="#14110a" stroke-width="1.1"/><rect x="-2.4" y="-2.4" width="4.8" height="5.2" rx="0.8" fill="#f0b429" stroke="#14110a" stroke-width="1.1"/><path d="M-3 3.4h6" stroke="#14110a" stroke-width="1.3"/></g>';
+    elseif ($badge === 'staff') $h .= '<g class="gbadge" transform="translate(8.5 -8.5)"><circle r="6.2" fill="#fff7e6" stroke="#14110a" stroke-width="1.6"/>'
+        . '<path d="M-2.6 4.2L1.4-2.2" stroke="#7a4a1c" stroke-width="1.9" stroke-linecap="round"/><path d="M1.4-2.2a1.7 1.7 0 1 1 2.2-1.6" fill="none" stroke="#7a4a1c" stroke-width="1.6" stroke-linecap="round"/></g>';
+    return $h;
 }
 
-/** World map: [road id => Warden's words] for every road with a closed crossing (either way along it). */
+/** The icon alone (a sheet row, a list row's Closed tag, the legend). $badge: '' | lantern | staff. */
+function map_gate_icon(string $badge = ''): string
+{
+    return '<svg class="mv2-ico mgate-ico" viewBox="-15 -15 30 30" aria-hidden="true">' . map_gate_shape($badge) . '</svg>';
+}
+
+/** World map: [road id => closed mark] for every road with a closed Seal crossing (either way along it). */
 function map_world_gates(array $u): array
 {
     if (!map_gates_on($u)) return [];
@@ -114,7 +127,7 @@ function map_world_gates(array $u): array
         for ($i = 1; $i < count($nodes); $i++) {
             $ra = map_gate_region_of($nodes[$i - 1]); $rb = map_gate_region_of($nodes[$i]);
             if ($ra === $rb || !$ra || !$rb) continue;
-            if (($why = map_gate_leg($uid, $ra, $rb)) !== '') { $out[(int)$rd['id']] = $why; break; }
+            if ($why = map_gate_leg($uid, $ra, $rb)) { $out[(int)$rd['id']] = $why; break; }
         }
     }
     return $out;
@@ -127,10 +140,24 @@ function map_world_gates(array $u): array
  */
 function map_region_gates(array $u, array $L, ?array $drawn = null): array
 {
-    if (!map_gates_on($u)) return [];
-    $uid = (int)$u['id'];
+    $uid = (int)($u['id'] ?? 0);
+    if ($uid < 1) return [];
     $S = $L['slots'] ?? [];
     $out = [];
+    // 2.9.8: a tunnel or a pass the gnome lacks the tool for: a gate with a lantern or staff badge halfway along its trail (whatever seals_open says;
+    // only to a place found: an unfound one stays "?")
+    foreach ($L['trails'] ?? [] as $t) {
+        $fid = (int)$t['from']; $tid = (int)$t['to'];
+        if (!isset($S[$fid], $S[$tid]) || ($drawn !== null && (!isset($drawn[$tid]) || !isset($drawn[$fid])))) continue;
+        $rt = q_one('SELECT * FROM routes WHERE (a_id = ? AND b_id = ?) OR (a_id = ? AND b_id = ?) ORDER BY id LIMIT 1', [$fid, $tid, $tid, $fid]);
+        if (!$rt || !rk_of((int)$rt['id']) || !place_known($uid, $S[$tid]['loc'])) continue;
+        if (!($c = road_closed($u, $rt, $fid)) || $c['kind'] !== 'tool') continue;
+        [$A, $B] = [[(float)$S[$fid]['x'], (float)$S[$fid]['y']], [(float)$S[$tid]['x'], (float)$S[$tid]['y']]];
+        $q = isset($t['root']['c'], $t['pts']) ? [$t['pts'][0], $t['root']['c'], $t['pts'][1]] : null;   // Map v2 draws the trail as a curve
+        [$x, $y] = $q ? [0.25 * $q[0][0] + 0.5 * $q[1][0] + 0.25 * $q[2][0], 0.25 * $q[0][1] + 0.5 * $q[1][1] + 0.25 * $q[2][1]] : [($A[0] + $B[0]) / 2, ($A[1] + $B[1]) / 2];
+        $out[] = ['id' => 't' . (int)$rt['id'], 'x' => $x, 'y' => $y, 'why' => $c['why'], 'c' => $c, 'at' => 0, 'kind' => 'tool'];
+    }
+    if (!map_gates_on($u)) return $out;
     foreach ($L['roads'] ?? [] as $rd) {
         $nodes = $rd['nodes'];
         for ($i = 1; $i < count($nodes); $i++) {
@@ -138,8 +165,8 @@ function map_region_gates(array $u, array $L, ?array $drawn = null): array
             if (!$a || !$b) continue;
             $ra = map_gate_region_of((int)$nodes[$i - 1]); $rb = map_gate_region_of((int)$nodes[$i]);
             if ($ra === $rb || !$ra || !$rb) continue;
-            if (($why = map_gate_leg($uid, $ra, $rb)) !== '') {
-                $out[] = ['id' => 'r' . (int)$rd['id'], 'x' => ((float)$a['x'] + (float)$b['x']) / 2, 'y' => ((float)$a['y'] + (float)$b['y']) / 2, 'why' => $why, 'at' => 0, 'kind' => 'road'];
+            if ($c = map_gate_leg($uid, $ra, $rb)) {
+                $out[] = ['id' => 'r' . (int)$rd['id'], 'x' => ((float)$a['x'] + (float)$b['x']) / 2, 'y' => ((float)$a['y'] + (float)$b['y']) / 2, 'why' => $c['why'], 'c' => $c, 'at' => 0, 'kind' => 'road'];
             }
             break;   // one crossing a road
         }
@@ -147,7 +174,7 @@ function map_region_gates(array $u, array $L, ?array $drawn = null): array
     if (world_v2_on()) foreach ($S as $id => $s) {
         if (($s['type'] ?? '') !== 'off' || !isset(WORLD_V2_DOORS[(string)($s['loc']['name'] ?? '')])) continue;
         if ($drawn !== null && !isset($drawn[$id])) continue;
-        if (($why = map_gate_door($uid, $s['loc'])) !== '') $out[] = ['id' => 'd' . (int)$id, 'x' => (float)$s['x'], 'y' => (float)$s['y'], 'why' => $why, 'at' => (int)$id, 'kind' => 'door',
+        if ($c = map_gate_door($uid, $s['loc'])) $out[] = ['id' => 'd' . (int)$id, 'x' => (float)$s['x'], 'y' => (float)$s['y'], 'why' => $c['why'], 'c' => $c, 'at' => (int)$id, 'kind' => 'door',
             'off' => map_gate_door_offset($L, (int)$id, 16.0, array_map(fn($g) => [$g['x'] + ($g['off'][0] ?? 0), $g['y'] + ($g['off'][1] ?? 0)], $out))];
     }
     return $out;

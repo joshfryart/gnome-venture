@@ -74,9 +74,9 @@ foreach ([['NA', 'CA'], ['NA', 'NWE'], ['CB', 'SA'], ['MENA', 'CSA'], ['EA', 'SE
 $w = world_map_svg($u());
 ok('the delve-down world map draws one gate per closed road', ngates($w) === 12, (string)ngates($w));
 ok('the gate is labelled for a screen reader: "Closed: needs the Maizehollow and Mistmoor Seals"', str_contains($w, 'aria-label="Closed: needs the Maizehollow and Mistmoor Seals"'));
-ok('...and carries the Warden\'s words (what Standing is missing)', (bool)preg_match('/data-gate="🛡️ The Warden: Tier 3 door: needs the Maizehollow and Mistmoor Seals\. Maizehollow \d+%: [^"]*Places found/u', $w));
+ok('...and carries the Warden\'s words (2.9.8: the three short lines)', (bool)preg_match('/data-gate="🛡️ The Warden: This door needs the Maizehollow and Mistmoor Seals\. You hold 0 of 2\. Nearest: [A-Za-z]+ \d+% of \d+%\. Earn a Seal by/u', $w));
 ok('...a keyboard can reach it (tabindex, role button)', str_contains($w, 'class="mk mgate" transform="translate(') && str_contains($w, 'tabindex="0" role="button"'));
-ok('the Clovercove road says all 14 Seals', str_contains($w, 'aria-label="Closed: needs all 14 area Seals"'));
+ok('the Clovercove road says all 14 Seals', str_contains($w, 'aria-label="Closed: needs all 14 Seals"'));
 setg('map_v2_open', '0');
 ok('the old pixel-art world map draws the same 12 gates', ngates(world_map_svg($u())) === 12);
 setg('map_v2_open', '1');
@@ -87,10 +87,12 @@ $by = []; foreach ($M['gates'] as $g) $by[$g['kind'] === 'door' ? (string)$M['L'
 ok('gates at Granitegate, the Owl\'s Den, the Ferry Landing and on the Clovercove road', isset($by['Granitegate'], $by['Den of the Great White Owl'], $by['Ferry Landing'], $by['road']) && count($M['gates']) === 4, implode(',', array_keys($by)));
 ok('Granitegate: the Maplewold Seal', str_contains($by['Granitegate']['why'] ?? '', 'Maplewold Seal'));
 ok('the Den: the Great White Owl', str_contains($by['Den of the Great White Owl']['why'] ?? '', 'Great White Owl'));
-ok('the Ferry Landing: the tier 3 door (both tier 2 Seals)', str_contains($by['Ferry Landing']['why'] ?? '', 'Tier 3 door: needs the Maizehollow and Mistmoor Seals'));
+ok('the Ferry Landing: the tier 3 door (both tier 2 Seals)', str_contains($by['Ferry Landing']['why'] ?? '', 'This door needs the Maizehollow and Mistmoor Seals'));
 $blk = region_map_block($u(), $R['NA']);
 ok('the lit floor map draws the 4 gates and a sheet row for each', ngates($blk) === 4 && substr_count($blk, 'class="mv2-grp mv2-gategrp"') === 4);
-ok('the label text is in the HTML', str_contains($blk, 'aria-label="Closed: The Northern Rim Pass opens once the Great White Owl has been beaten or charmed"'));
+ok('the label text is in the HTML', str_contains($blk, 'aria-label="Closed: opens when the Great White Owl is beaten or charmed"'));
+ok('...and the Owl\'s own words (the walk\'s refusal) in its data and its sheet row', str_contains($blk, 'data-gate="The Northern Rim Pass opens once the Great White Owl has been beaten or charmed."'));
+ok('2.9.8: a road gate\'s sheet row folds the Standing rows in "Show the full list"', str_contains($blk, '<details class="wardenmore"><summary>Show the full list</summary>'));
 ok('the map key names the gate', str_contains($blk, 'closed Seal door'));
 // the map agrees with the walk: visible_routes() (the Warden words a walk is refused with) from each door place
 foreach (['Granitegate', 'Den of the Great White Owl', 'Ferry Landing'] as $name) {
@@ -100,7 +102,7 @@ foreach (['Granitegate', 'Den of the Great White Owl', 'Ferry Landing'] as $name
 }
 setg('map_v2_open', '0');
 $old = region_map_svg($u(), $R['NA']);
-ok('the old Maplewold map: the Clovercove crossing gate (doors on places not found yet stay hidden)', ngates($old) === 1 && str_contains($old, 'Closed: needs all 14 area Seals'), (string)ngates($old));
+ok('the old Maplewold map: the Clovercove crossing gate (doors on places not found yet stay hidden)', ngates($old) === 1 && str_contains($old, 'Closed: needs all 14 Seals'), (string)ngates($old));
 unlock_entries($uid, 'village:' . $loc('Granitegate')['slug']);
 ok('...once Granitegate is found its door shows too', ngates(region_map_svg($u(), $R['NA'])) === 2);
 setg('map_v2_open', '1');
@@ -142,7 +144,7 @@ $caV = (int)(json_decode((string)q_val('SELECT nodes FROM roads WHERE id = ?', [
 q('UPDATE users SET location_id = ? WHERE id = ?', [$caV, $uid]);
 $node = q_one('SELECT * FROM locations WHERE id = ?', [$caV]);
 $card = here_routes_card($u(), $node, 'here.php');
-ok('at the last Maizehollow stop: a gate on the way into Sunsprinkle, with the Warden\'s words on its card', ngates($card) === 1 && str_contains($card, 'class="box notice gatenote"') && str_contains($card, 'Closed: needs the Maizehollow and Mistmoor Seals'), (string)ngates($card));
+ok('at the last Maizehollow stop: a gate on the way into Sunsprinkle, with the Warden\'s words on its card', ngates($card) === 1 && str_contains($card, 'class="box notice gatenote closednote"') && str_contains($card, 'Closed: needs the Maizehollow and Mistmoor Seals'), (string)ngates($card));
 setg('seals_open', '0');
 $card = here_routes_card($u(), $node, 'here.php');
 ok('seals off: no gate and no Warden note', ngates($card) === 0 && !str_contains($card, 'gatenote'));
