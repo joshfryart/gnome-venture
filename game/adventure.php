@@ -636,8 +636,8 @@ if ($trailPop): ?><dialog class="picker hubpop trailpop<?= $pfAct ? ' pfdlg' : '
     <div class="choicelist">
       <?= $tLast ? act_choice('trail_arrive', '🏡', 'Head into ' . $to['name'], 'Walk in · free', '', 'primary') : act_choice('trail_next', '🍄', 'Continue along the Trail', 'Section ' . ((int)$trailSc['st']['sec'] + 2) . ' of ' . (int)$trailSc['st']['S'] . ' · free', '', 'primary') ?>
     </div>
-    <form method="post" class="inline"><?= csrf_field() ?><input type="hidden" name="do" value="trail_stay"><button class="btn alt small">👣 Not yet <small>look around</small></button></form>
-    <form method="post" class="inline"><?= csrf_field() ?><input type="hidden" name="do" value="trail_back"><button class="btn alt small">↩️ Turn back <small>free</small></button></form>
+    <div class="tpalt"><?php /* 2.9.10: Not yet and Turn back side by side, so a long place name does not push Turn back under the dock */ ?><form method="post" class="inline"><?= csrf_field() ?><input type="hidden" name="do" value="trail_stay"><button class="btn alt small">👣 Not yet <small>look around</small></button></form>
+    <form method="post" class="inline"><?= csrf_field() ?><input type="hidden" name="do" value="trail_back"><button class="btn alt small">↩️ Turn back <small>free</small></button></form></div>
   </div></div></dialog>
   <?php else: ?>
     <p class="help">Tap a lit tile to walk. ⚔️ and ✨ wait on some tiles. Reach 🚪 to go on. Walking is free.</p>

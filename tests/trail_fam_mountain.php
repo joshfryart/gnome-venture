@@ -34,6 +34,7 @@ ok('same input, same strip', $h === trail_fam_mountain($ctx([$mark($wall, 2, 2),
 ok('altitude rises with more Sights', trail_fam_mountain_altitude(1, [])['lvl'] === 0 && trail_fam_mountain_altitude(7, [])['lvl'] === 3);
 ok('mist at dawn and in fog, said in words', trail_fam_mountain_altitude(2, ['dp' => 'dawn'])['mist'] && str_contains(trail_fam_mountain_altitude(2, ['we' => 'fog'])['text'], 'misty') && !trail_fam_mountain_altitude(2, ['dp' => 'day'])['mist']);
 ok('a wall-less stretch has no rings text but still the strip', ($x = trail_fam_mountain($ctx([$mark($goat)]))) !== '' && !str_contains($x, 'Echo wall:'));
+ok('a wall-less stretch draws no empty rings picture (2.9.10: it left a blank block)', !str_contains(trail_fam_mountain($ctx([$mark($goat)])), 'tfm-svg'));
 $full = 20000 - (20000 % 28) + 14; $new = 20000 - (20000 % 28);
 $note = fn(int $di) => preg_match('#<p class="tfm-note">(.*?)</p>#', trail_fam_mountain($ctx([$mark($wall)], [3, 8.0, $di])), $m) ? $m[1] : '';   // 2.7.08: the moon pill always explains the rule; the promise is in the echo-wall note
 ok('full or new moon: the note promises a second pebble; a quarter does not', str_contains($note($full), 'second pebble') && str_contains($note($new), 'second pebble') && $note($new + 7) !== '' && !str_contains($note($new + 7), 'second pebble'), $note($full) . ' / ' . $note($new + 7));

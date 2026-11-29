@@ -68,7 +68,7 @@ function trail_fam_mountain(array $ctx): string
     $rep = trail_fam_mountain_replies($marks);
     $h = '<section class="tfmountain tfm-a' . $alt['lvl'] . ($alt['mist'] ? ' tfm-mist' : '') . '" aria-label="Echo chain">'
         . '<div class="tfm-h"><span aria-hidden="true">🏔️</span> <b>' . e($alt['text']) . '</b> ' . moon_pill((string)$moon['icon'], (string)$moon['name'], 'A new or full moon makes the echo clearest: a second pebble may fall.') . '</div>'
-        . trail_fam_mountain_svg($rep, $hasWall, $moon);
+        . ($hasWall ? trail_fam_mountain_svg($rep, $hasWall, $moon) : '');   // 2.9.10: no echo wall, no rings: the empty svg left a blank block in the card
     if ($hasWall) {
         $tl = (int)(($now['tl'] ?? [])['echo-cheeks'] ?? 0);
         $h .= '<p class="tfm-note">Echo wall: shout the right rhythm (short and long) and it answers. ';
