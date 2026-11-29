@@ -91,7 +91,7 @@ function page_header(string $title, bool $admin = false): void
 <?php if (!$admin && $page === 'welcome.php'): ?><script src="<?= e(url('assets/welcome.js?v=' . APP_VERSION)) ?>" defer></script><?php endif; /* v2.4.96: basket swap */ ?>
 <?php if (!$admin && $page === 'pest.php'): ?><script src="<?= e(url('assets/pest.js?v=' . APP_VERSION)) ?>" defer></script>
 <?php endif; /* v1.4.8: assets/pest.js (Pest Patrol) */ ?>
-<?php if (!$admin && $page === 'adventure.php'): ?><script src="<?= e(url('assets/stage.js?v=' . APP_VERSION)) ?>" defer></script><script src="<?= e(url('assets/hoop.js?v=' . APP_VERSION)) ?>" defer></script>
+<?php if (!$admin && $page === 'adventure.php'): ?><script src="<?= e(url('assets/stage.js?v=' . APP_VERSION)) ?>" defer></script><link rel="stylesheet" href="<?= e(url('assets/wander-scroll.css?v=' . APP_VERSION)) ?>"><script src="<?= e(url('assets/wander-scroll.js?v=' . APP_VERSION)) ?>" defer></script>
 <?php endif; /* v2.0.43: the Adventure stage */ ?>
 <?php if (!$admin && $page === 'villagers.php'): ?><script src="<?= e(url('assets/stage.js?v=' . APP_VERSION)) ?>" defer></script>
 <?php endif; /* v2.0.68: the home interior shown after a Knock needs the stage */ ?>
