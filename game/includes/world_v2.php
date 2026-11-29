@@ -259,7 +259,7 @@ function world_v2_door_refusal(int $uid, array $from, array $to): string
 
 /**
  * 2.9.8: the same door as a short line for the closed-road mark ('Opens when the Great White Owl is beaten or charmed'), from
- * world_v2_door_refusal() itself ('' when it lets the gnome through). [kind owl|seal|tide, short].
+ * world_v2_door_refusal() itself ('' when it lets the gnome through). [kind owl|sealdoor|tide, short].
  */
 function world_v2_door_short(int $uid, array $from, array $to): array
 {
@@ -267,7 +267,7 @@ function world_v2_door_short(int $uid, array $from, array $to): array
     $door = WORLD_V2_DOORS[(string)$from['name']] ?? '';
     return match ($door) {
         'owl' => ['owl', 'Opens when the Great White Owl is beaten or charmed'],
-        'seal' => ['seal', 'Needs the ' . seal_area_name((int)$from['region_id']) . ' Seal'],
+        'seal' => ['sealdoor', 'Needs the ' . seal_area_name((int)$from['region_id']) . ' Seal'],
         default => ['tide', 'Opens when the Seals open the tier ' . region_tier_of(seal_region_code((int)$to['region_id'])) . ' doors'],
     };
 }

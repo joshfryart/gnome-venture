@@ -214,6 +214,7 @@ function visible_routes(array $u, int $locId): array
         require_once __DIR__ . '/closed_roads.php';
         $r['closed'] = road_closed($u, $r, $locId);
         $r['gate'] = $r['closed'] && $r['closed']['kind'] !== 'tool' ? $r['closed']['why'] : '';
+        if ($sign && $r['gate'] === '' && !seals_on()) $r['gate'] = world_v2_door_refusal((int)$u['id'], closed_loc($locId) ?? [], $r['to']);   // seals off: the door still refuses (not marked; the 2.8.85 words kept)
         $out[] = $r;
     }
     return $out;

@@ -15,7 +15,7 @@ require_once __DIR__ . '/world_v2.php';
 require_once __DIR__ . '/road_kinds.php';
 
 /**
- * A closed mark: ['kind' => seal|owl|tide|tool, 'why' => the refusal, word for word (plain text), 'short' => one line ('Needs the Maplewold Seal'),
+ * A closed mark: ['kind' => seal|owl|sealdoor|tide|tool, 'why' => the refusal, word for word (plain text), 'short' => one line ('Needs the Maplewold Seal'),
  * 'label' => 'Closed: needs the Maplewold Seal', 'html' => the refusal as HTML (the Warden's three lines and a "Show the full list" fold),
  * 'badge' => '' | lantern | staff (the small mark on the gate of a tunnel or a pass)].
  */
