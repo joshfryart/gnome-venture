@@ -178,8 +178,9 @@ ok('watchers_trail_mix: ending at Flintburrow: not; starting there: ready', $wal
 $saltH = (int)$cat['salt_crusted_catch']['loc_id'];
 $reset(); $latch('salt_crusted_catch');
 $s0 = $qty('sea-salt');
-ok('salt_crusted_catch: from Salthollow: ready; to it: not', $walkReady($naTown, $saltH) === [] && $walkReady($saltH, $naTown) === ['salt_crusted_catch']);
-mark_charges_fire($uid, $W, mark_ctx_walk($saltH, $naTown));
+$findReady = fn(int $from, int $to) => array_column(mark_charges_ready($uid, MARK_TRIG_FIND, mark_ctx_walk($from, $to)), 'key');
+ok('salt_crusted_catch: nothing at the start of a walk; the first find of a walk from Salthollow: ready; to it: not', $walkReady($saltH, $naTown) === [] && $findReady($naTown, $saltH) === [] && $findReady($saltH, $naTown) === ['salt_crusted_catch']);
+mark_charges_fire($uid, MARK_TRIG_FIND, mark_ctx_walk($saltH, $naTown));
 ok('...one pinch of sea salt', $qty('sea-salt') === $s0 + 1);
 $brine = (int)$cat['lamp_in_the_window']['loc_id'];
 $reset(); $latch('lamp_in_the_window');

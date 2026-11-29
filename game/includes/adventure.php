@@ -260,9 +260,15 @@ function start_expedition(array $u, int $routeId): array
     if (rk_of((int)$route['id'])) { require_once __DIR__ . '/almanac_pages.php'; almanac_unlock_2700((int)$u['id'], 'roadkinds'); }   // 2.7.00: the Special roads page
     $rkSecs = function_exists('trail_sections') ? max(1, (int)trail_sections($route)) : max(1, (int)$route['steps']);
     $rkDefer = $trail && (rk_of((int)$route['id'])['kind'] ?? '') === 'toll';   // a toll road on the tile map is charged when the toll is answered (rk_toll_apply)
+    $mkSaved = 0;
+    $mkWalkIds = ['from' => (int)$here['id'], 'to' => $to, 'route' => (int)$route['id']];
+    $mkPct = walk_mark_pct($u, (int)$here['id'], $to, (int)$route['id']);   // F05 lasting marks: % less game time for this walk (0 with marks off)
     if (!$rkDefer) {
-        gclock_charge((int)$u['id'], 'travel', $rkSecs);   // sleep-days: game time per trail section
-        if ($rkMin > 0) rk_charge_travel((int)$u['id'], $rkSecs, $rkMin);
+        if ($mkPct > 0) $mkSaved = walk_charge_minutes($u, $mkWalkIds, $rkSecs, gclock_time_cost('travel') + max(0, (int)$rkMin));
+        else {
+            gclock_charge((int)$u['id'], 'travel', $rkSecs);   // sleep-days: game time per trail section
+            if ($rkMin > 0) rk_charge_travel((int)$u['id'], $rkSecs, $rkMin);
+        }
     }
     $gc = gnome_combat($u, true);
     $gc['max_hp'] += mark_fx((int)$u['id'], 'hp', mark_ctx_walk((int)$here['id'], $to, (int)$route['id']));   // F20 lasting marks: on this road
@@ -290,10 +296,11 @@ function start_expedition(array $u, int $routeId): array
     }
     $rkScene = $trail && trail_scene_make((int)$u['id'], $newExp, $route, (int)$route['b_id'] === (int)$here['id'] && (int)$route['a_id'] !== (int)$here['id']);
     if ($rkScene) q('UPDATE expeditions SET steps_total = ?, arrive_at = ? WHERE id = ?', [trail_sections($route), now(), $newExp]);   // 2d: sections instead of steps and minutes
-    if ($rkDefer && !$rkScene) { gclock_charge((int)$u['id'], 'travel', $rkSecs); }   // no tile map to ask the toll on: the plain road's time
+    if ($rkDefer && !$rkScene) { if ($mkPct > 0) $mkSaved = walk_charge_minutes($u, $mkWalkIds, $rkSecs, gclock_time_cost('travel')); else gclock_charge((int)$u['id'], 'travel', $rkSecs); }   // no tile map to ask the toll on: the plain road's time
     $mkTaken = mark_charges_take((int)$u['id'], $mkWalk);
     $mkLess = count(array_filter($mkTaken, fn($p) => $p['family'] === 'A1'));
     $mkNote = implode('', array_map(fn($l) => ' 🏅 ' . $l . '.', array_merge($mkLess ? [$mkLess . ' energy less (a lasting mark)'] : [], mark_charge_lines($mkTaken))));
+    if ($mkSaved > 0) $mkNote .= ' 🏅 ' . $mkSaved . ' game min quicker (a lasting mark).';
     return [true, '🍄 You step onto the mycelium. ' . ($quickWalk && !$quick ? '💨 Quick walk. ' : '') . ($cost ? '(−' . $cost . ' energy)' : ($roadFree ? '🧭 A Wayfinder knows the road: no energy used.' : ($preMk > 0 ? '' : '🦯 Your staff makes light work of it: no energy used.')))
         . ($staffWear ? ' ' . $staffWear : '') . ($rkNote !== '' ? ' ' . $rkNote : '') . $mkNote];
 }
@@ -471,7 +478,7 @@ function give_find(array $u, array $scene): string
         $rich = max(0, climate_fx((int)$scene['region_id'])['finds'] ?? 0);
     }
     // Gathering comes first: what the landscape offers, if the gnome carries the right tool.
-    $hint = '';
+    $hint = mark_walk_find_gift($uid);   // A3 lasting marks: the first find of a walk from a stop (salt_crusted_catch)
     if (random_int(1, 100) <= 60 && ($g = gather_on_walk($u, (string)$scene['land']))) {
         if (!str_starts_with($g, '👀')) return $hint . $g;
         $hint .= $g . ' ';

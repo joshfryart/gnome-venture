@@ -8,7 +8,7 @@ declare(strict_types=1);
  * A charge is a perk of class D (data/stop_perks.txt) with a trig= in its scope. It fires once per game day (the gnome's sleep,
  * mark_daily_use) at the first event that fits. Where it fits:
  *   stop triggers (MARK_TRIG_STOP): at the perk's own stop (ctx at), unless the perk names a region;
- *   walk triggers: a walk that starts (from=here), ends (to=here) or starts or ends (at=here / no place) at the perk's own stop;
+ *   walk triggers (a walk starts; or the first find of a walk, with that walk's ends): a walk that starts (from=here), ends (to=here) or starts or ends (at=here / no place) at the perk's own stop;
  *     with region= any walk of that region whose ends fit its land; with after=rest_here any walk once you rested at the stop this game day;
  *   any other trigger: anywhere, or in the perk's region when its scope says here (at= / from= / to=);
  *   always: the rest of its scope (region, items, land, weather...) and, for an act or a wonder check, the act kinds or stat it names.
@@ -22,6 +22,8 @@ require_once __DIR__ . '/stop_mark_hooks.php';
 const MARK_TRIG_STOP = ['first_visit_to_the_stop', 'first_act_of_a_kind_at_the_stop', 'first_rest_act_at_the_stop', 'first_sale_at_the_stops_stall',
     'first_buy_at_the_stops_stall', 'first_gift_to_the_stops_folk', 'lost_contest_replay', 'first_dish_eaten_cooked_at_the_stop'];
 const MARK_TRIG_WALK = 'first_walk_from_to_the_stop';
+const MARK_TRIG_FIND = 'first_find_on_a_walk';   // A3: the first thing found while a walk is on (give_find)
+const MARK_TRIG_WALKS = [MARK_TRIG_WALK, MARK_TRIG_FIND];   // walk triggers: the walk's ends decide
 /** Triggers whose effect may name what it applies to: act kinds, or the stat of a wonder check. */
 const MARK_TRIG_WORDS = [
     'first_act_of_a_kind_at_the_stop' => ['check', 'pick', 'power', 'lore', 'craft', 'collect', 'tend', 'contest', 'rest', 'buy', 'swap', 'snack', 'gossip', 'mend'],
@@ -55,7 +57,7 @@ function mark_charge_fits(array $p, string $trig, array $ctx): bool
     $words = mark_charge_words($p, $trig);
     if ($words && !in_array((string)($ctx['kind'] ?? ''), $words, true) && !array_intersect(array_intersect($words, MARK_SLUG_WORDS), explode('_', (string)($ctx['slug'] ?? '')))) return false;
     if (in_array($trig, MARK_TRIG_STOP, true)) return isset($p['scope']['region']) || ($p['loc_id'] > 0 && (int)($ctx['at'] ?? 0) === $p['loc_id']);
-    if ($trig === MARK_TRIG_WALK) {
+    if (in_array($trig, MARK_TRIG_WALKS, true)) {
         if (isset($p['scope']['region']) || isset($p['scope']['after'])) return true;   // a road of the region (region / land checked above) / after a rest there
         $id = (int)$p['loc_id'];
         if ($id < 1) return false;
@@ -142,7 +144,19 @@ function mark_craft_back(int $uid, array $mkAct, array $ins): string
 function mark_walk_coin(int $uid, array $exp): string
 {
     if (($exp['kind'] ?? 'walk') !== 'walk' || !mark_hooks_on()) return '';
-    return mark_coins_line(mark_coins_on($uid, 'coin_on_a_road_walk', mark_ctx_loc((int)($exp['to_id'] ?? 0))));
+    return mark_coins_line(mark_coins_on($uid, 'coin_on_a_road_walk', mark_ctx_walk((int)($exp['from_id'] ?? 0), (int)($exp['to_id'] ?? 0), (int)($exp['route_id'] ?? 0)) + ['walk_id' => (int)($exp['id'] ?? 0)]));
+}
+
+/** A3 "the first thing you find on a walk from X": fires on a find while a walk is on; returns '🏅 lines. ' or ''. */
+function mark_walk_find_gift(int $uid): string
+{
+    if ($uid < 1 || !mark_hooks_on()) return '';
+    require_once __DIR__ . '/stops.php';
+    if (!array_filter(mark_held($uid), fn($p) => in_array(MARK_TRIG_FIND, $p['scope']['trig'] ?? [], true))) return '';
+    $e = q_one("SELECT from_id, to_id, route_id FROM expeditions WHERE user_id = ? AND status = 'active' AND kind = 'walk' ORDER BY id DESC LIMIT 1", [$uid]);
+    if (!$e) return '';
+    $lines = mark_charge_lines(mark_charges_fire($uid, MARK_TRIG_FIND, mark_ctx_walk((int)$e['from_id'], (int)$e['to_id'], (int)$e['route_id'])));
+    return $lines ? '🏅 ' . implode(', ', $lines) . '. ' : '';
 }
 
 /** mark_charges_ready, then take them all. */

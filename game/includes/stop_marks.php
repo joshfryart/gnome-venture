@@ -31,7 +31,7 @@ declare(strict_types=1);
  *   group (item group words), items (crop slugs), delve (slug of the delve name), route,
  *   act (stop = during a stop act at that stop), heal (eat / rest / trail), tokind (kind of a walk's end: village, lair, wonder...),
  *   tag (act tags: STOP_TAG_WORDS keys + MARK_ACT_EXTRA_TAGS), fest (['1'] on a stop calendar day, [] otherwise; only stop acts pass it); we / dp / se default to the gnome's clock.
- *   A scope value 'here' is the perk's own stop; `from=here` also fits an act done at that stop (ctx at). A perk whose scope names a
+ *   A scope value 'here' is the perk's own stop (from / to / at may also give another stop by its location slug); `from=here` also fits an act done at that stop (ctx at). A perk whose scope names a
  *   key the caller does not pass does not apply. Until perk_old_retired, a call site takes the larger of the old 7-day perk and
  *   mark_pct, never both (proposal-stop-perks.md section 8, migration 2).
  */
@@ -319,12 +319,23 @@ function mark_family_code(string $family): string
     return '';
 }
 
+/** The id of a village, market or haven by slug (0 when there is none): a from / to / at value may be a location slug. */
+function mark_loc_id(string $slug): int
+{
+    static $ids = null;
+    if ($ids === null) {
+        $ids = [];
+        foreach (q("SELECT id, slug FROM locations WHERE kind IN ('village', 'market', 'haven')")->fetchAll() as $r) $ids[(string)$r['slug']] = (int)$r['id'];
+    }
+    return $ids[$slug] ?? 0;
+}
+
 /** Does a perk's scope fit this event? Every key the perk names must match $ctx (we / dp / se fall back to the gnome's clock). */
 function mark_scope_fits(array $p, array $ctx): bool
 {
     foreach ($p['scope'] as $k => $vals) {
         if (!in_array($k, MARK_SCOPE_KEYS, true)) continue;   // trig=, page=: where a hook goes, not a condition
-        $vals = array_map(fn($v) => $v === 'here' ? (string)$p['loc_id'] : $v, $vals);
+        $vals = array_map(fn($v) => $v === 'here' ? (string)$p['loc_id'] : (in_array($k, ['from', 'to', 'at'], true) && !ctype_digit((string)$v) ? (string)mark_loc_id((string)$v) : $v), $vals);   // from / to / at may also name a place by its slug
         $have = match ($k) {
             'we' => $ctx['we'] ?? gclock_my_weather(isset($ctx['region']) ? (string)$ctx['region'] : null),
             'dp' => $ctx['dp'] ?? hollow_daypart(),

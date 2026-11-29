@@ -12,7 +12,7 @@ Row: key | region | stop | loc slug | type | bar | icon | name | effect | family
 - key: the perk name as a slug (unique; stored in stop_marks.perk_key, so it never changes once shipped)
 - class: W world, P place, D daily charge, F flag
 - scope: '/'-separated key=value list in the act "when" grammar (stop_marks.php MARK_SCOPE_KEYS); '-' = none.
-  `here` as a value = the perk's own stop. trig= (daily charges) and page= (flags) say where a hook goes.
+  `here` as a value = the perk's own stop; a from / to / at value may also be a location slug (v-ea-1-3 = Poppywell). trig= (daily charges) and page= (flags) say where a hook goes.
 - size: the number in the family's unit, sign = direction (-2 = 2% less walk time); daily charges 1, A4 its coins, flags 0
 - hook: site = wired at its game site (stop_mark_hooks.php, stop_mark_charges.php); page = a flag shown on its page's strip;
   todo = its hook is not built yet (HOOK_TODO), so the perk never fires
@@ -104,6 +104,10 @@ SCOPE_FIX = {
     'singed_boot_rack': 'from=here/tokind=lair',
     'web_brushed_rafters': 'from=here/tokind=lair',
     'wolf_watch_rail': 'from=here/tokind=lair',
+    # Perk plan s3 (claude/perk-plans/s3-walk-time.md): "both ways" walks name both stops (a from / to / at value may be a location slug), the first find of a walk
+    'tarred_flat_bottom': 'from=here,v-ea-1-3/to=here,v-ea-1-3',
+    'outrigger_lashed_tight': 'from=here,v-oc-1-3/to=here,v-oc-1-3/we=storm,wind',
+    'salt_crusted_catch': 'from=here/trig=first_find_on_a_walk',
 }
 
 
@@ -128,7 +132,7 @@ CHARGE_FIX = {
     'stile_over_the_hedge': (None, 'to=here/trig=first_walk_from_to_the_stop'),
     'flatbread_for_the_pocket': (None, 'from=here/trig=first_walk_from_to_the_stop'),
     'watchers_trail_mix': ('Once a day, the first walk that starts at Flintburrow (the road up to Condor\'s Crag too) costs 1 less energy', 'from=here/trig=first_walk_from_to_the_stop'),
-    'salt_crusted_catch': ('Once a day, the first walk that starts at Salthollow puts one pinch of sea salt (sea-salt) in your satchel', None),
+    'salt_crusted_catch': ('Once a day, the first thing you find on a walk that starts at Salthollow comes with one pinch of sea salt (sea-salt) in your satchel', None),
     'new_rope_on_the_well': ('Once a day, the first craft act at Poppywell that costs energy costs 1 less (cooking acts are craft acts)', None),
     'pebble_in_the_boot': ('1 in 20 chance a walk between two places turns up a coin when you arrive', None),
     'marigold_for_the_teapot': ('First visit to the Floating Flower Market each day: one marigold (cut-marigold)', None),

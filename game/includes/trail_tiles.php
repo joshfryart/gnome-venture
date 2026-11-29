@@ -429,7 +429,7 @@ function trail_toll(array $u, array &$exp, bool $pay): array
     [$ok, $msg] = rk_toll_set($u, $sc, $pay);
     if (!$ok) return [false, $msg];
     if (!trail_save($sc)) return [false, 'That already happened. Look again.'];   // the compare-and-swap: a double tap or a second tab lands here and pays nothing
-    return [true, rk_toll_apply($u, $pay, (int)$sc['st']['S'])];
+    return [true, rk_toll_apply($u, $pay, (int)$sc['st']['S'], ['from' => (int)$exp['from_id'], 'to' => (int)$exp['to_id'], 'route' => (int)$exp['route_id']])];
 }
 
 /** Sneak or Hunt (or back to a normal walk): the stance for the rest of this walk. Free. [ok, message] */

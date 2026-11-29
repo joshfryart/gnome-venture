@@ -264,7 +264,7 @@ function mark_heal(int $uid, int $n, array $ctx): int
 
 /**
  * A4: the few-coins perks whose trigger is $trig ('coin_on_a_road_walk', 'first_sale_at_the_stops_stall', 'first_act_of_a_kind_at_the_stop',
- * 'first_rest_act_at_the_stop'). A road walk find: 1 in 20; a "first" trigger: once a game day per perk (mark_daily_use). A perk tied to a
+ * 'first_rest_act_at_the_stop'). A finished road walk: 1 in 20 (one roll per walk, seeded by the walk id); a "first" trigger: once a game day per perk (mark_daily_use). A perk tied to a
  * stop's own act or stall and naming no place counts at its own stop. All A4 perks share MARK_A4_CEILING coins a game day. Pays and returns the coins.
  */
 function mark_coins_on(int $uid, string $trig, array $ctx): int
@@ -276,7 +276,8 @@ function mark_coins_on(int $uid, string $trig, array $ctx): int
         if ($p['family'] !== 'A4' || !in_array($trig, $p['scope']['trig'] ?? [], true) || !mark_scope_fits($p, $ctx)) continue;
         $own = !array_intersect(['at', 'from', 'region'], array_keys($p['scope'])) && $trig !== 'coin_on_a_road_walk';
         if ($own && (int)($ctx['at'] ?? 0) !== (int)$p['loc_id']) continue;
-        $fires = $trig === 'coin_on_a_road_walk' ? random_int(1, 20) === 1 : mark_daily_use($uid, (string)$p['key']);
+        $wid = (int)($ctx['walk_id'] ?? 0);
+        $fires = $trig === 'coin_on_a_road_walk' ? ($wid > 0 ? hollow_unit('roadcoin|' . $uid . '|' . $wid . '|' . $p['key']) < 0.05 : random_int(1, 20) === 1) : mark_daily_use($uid, (string)$p['key']);   // a finished walk rolls once, seeded by its id
         if ($fires) $coins += mark_daycoin($uid, (string)$p['key'], max(1, (int)$p['size']));
     }
     if ($coins > 0) q('UPDATE users SET coins = coins + ? WHERE id = ?', [$coins, $uid]);

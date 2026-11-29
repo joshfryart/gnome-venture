@@ -14,6 +14,12 @@
 - **A mark's gift is kept when it could not land.** A free item at its stack limit, healing at full health or energy at full energy no longer uses up the day's charge.
 - Tests: `tests/stop_marks_s4.sh` (new).
 
+- **Walk-time marks now save real time on tile walks.** The 23 "walks take N% less time" marks cut the game minutes a walk costs (also on toll, overgrown and flooded roads), and the route planner shows the minutes the walk will really take. A mark under one minute is carried over until it adds up.
+- **"Both ways" walk marks work both ways.** Tarred Flat-Bottom and Outrigger Lashed Tight now fit a walk between exactly their two stops in either direction.
+- **Salt-Crusted Catch comes with the first find of a walk from Salthollow**, as its words say, instead of at the start of the walk.
+- **Pebble in the Boot rolls once per finished walk** (1 in 20), the same roll every time for the same walk.
+- Tests: `tests/stop_marks_walks.sh` (new).
+
 ## 2.9.83
 - **A refused Wander, or a Trail button pressed when no walk is active, no longer drops you on the world map.** It returns to the Here page (or the walk) with the reason shown.
 

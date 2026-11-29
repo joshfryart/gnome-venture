@@ -13,6 +13,8 @@ declare(strict_types=1);
  * Everything here is a plain function: no state of its own except the toll choice, kept in the Trail scene ('toll' 1 paid, 0 refused, missing = not asked yet).
  */
 
+require_once __DIR__ . '/stop_mark_hooks.php';
+
 const RK_FERRY_PETALS = 20;
 const RK_TOLL_PETALS = 10;
 const RK_SLOW_MIN = 10;          // game minutes added per section on an overgrown or a flooded road
@@ -191,16 +193,16 @@ function rk_toll_set(array $u, array &$sc, bool $pay): array
 }
 
 /** After the scene was saved with the answer: take the Petals and the time. Returns the line to show. A toll that cannot be paid any more (the Petals were spent meanwhile) counts as the old road. */
-function rk_toll_apply(array $u, bool $pay, int $sections): string
+function rk_toll_apply(array $u, bool $pay, int $sections, array $walk = []): string
 {
     $uid = (int)$u['id'];
     if ($pay && take_petals($uid, RK_TOLL_PETALS, 'toll road')) {
         rk_ensure_items();
         if (($rid = item_id_by_slug('toll-receipt')) > 0) give_item($uid, $rid, 1);
-        rk_charge_travel($uid, $sections, RK_TOLL_MIN);
+        walk_charge_minutes($u, $walk, $sections, RK_TOLL_MIN);
         return '🪙 You pay ' . RK_TOLL_PETALS . ' Petals. The toll road is quicker and quieter.';
     }
-    rk_charge_travel($uid, $sections, gclock_time_cost_or('travel', 10));
+    walk_charge_minutes($u, $walk, $sections, gclock_time_cost_or('travel', 10));
     return $pay ? 'You could not pay the toll after all: you take the old road.' : 'You take the old road.';
 }
 
@@ -210,4 +212,45 @@ function rk_charge_travel(int $uid, int $sections, int $minPerSection): void
     if (!gclock_on() || $minPerSection <= 0) return;
     gclock_ledger_snap($uid);
     game_spend($uid, $minPerSection * max(1, $sections));
+}
+
+/** F05 lasting marks: % less game time for this walk; 0 with marks off or when the old Spring in Step is larger (never both). */
+function walk_mark_pct(array $u, int $fromId, int $toId, int $routeId): int
+{
+    if ((int)($u['id'] ?? 0) < 1 || !mark_hooks_on()) return 0;
+    [, $mk] = mark_vs_old((int)$u['id'], 'walk', mark_ctx_walk($fromId, $toId, $routeId), 'spring_step', 'perk_spring_step');
+    return max(0, $mk);
+}
+
+/** A walk's game minutes after $pct % less, rounded down (what the planner shows), never under 1 minute a section. */
+function walk_game_minutes(int $minutes, int $sections, int $pct): int
+{
+    return mark_less(max(0, $minutes), $pct, max(1, $sections));
+}
+
+/** Charge $perSection game minutes for each of $sections, less this walk's F05 marks. $walk = ['from','to','route']. Returns minutes saved. */
+function walk_charge_minutes(array $u, array $walk, int $sections, int $perSection): int
+{
+    $uid = (int)$u['id'];
+    $pct = walk_mark_pct($u, (int)($walk['from'] ?? 0), (int)($walk['to'] ?? 0), (int)($walk['route'] ?? 0));
+    if ($pct <= 0) { rk_charge_travel($uid, $sections, $perSection); return 0; }   // exactly the old charge
+    if (!gclock_on() || $perSection <= 0) return 0;
+    $base = $perSection * max(1, $sections);
+    $saved = mark_more_kept($uid, 'walk', $base, $pct);   // exact on average (the part under a minute waits)
+    $m = max(min($base, max(1, $sections)), $base - $saved);
+    gclock_ledger_snap($uid);
+    game_spend($uid, $m);
+    return $base - $m;
+}
+
+/** Game minutes the planner shows for one leg (what start_expedition charges, old-road time on a toll road): marks, tiles and clock on; else null. */
+function walk_game_minutes_shown(array $u, array $route, int $fromId): ?int
+{
+    if (!mark_hooks_on() || !gclock_on()) return null;
+    require_once __DIR__ . '/trail_tiles.php';
+    if (!trail_on()) return null;
+    $to = (int)$route['a_id'] === $fromId ? (int)$route['b_id'] : (int)$route['a_id'];
+    $secs = max(1, trail_sections($route));
+    [$rkMin] = rk_start_costs($u, $route);
+    return walk_game_minutes((gclock_time_cost('travel') + max(0, (int)$rkMin)) * $secs, $secs, walk_mark_pct($u, $fromId, $to, (int)$route['id']));
 }
