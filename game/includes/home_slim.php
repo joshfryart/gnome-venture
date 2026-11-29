@@ -792,6 +792,8 @@ function home_slim_today_html(array $u, array $needs): string
 {
     $uid = (int)$u['id'];
     $h = '<div class="hs-cols"><div class="hs-main">';
+    require_once __DIR__ . '/stop_mark_flags.php';
+    $h .= mark_today_flags_html($u);   // lasting marks: the Today flags (the greeting header is not drawn on the slim home)
     $teaOn = tea_open_for($u);
     $h .= home_slim_things_html($u);   // the bed's and the window's cards (opened by the things in the room picture)
     if ($teaOn) { require_once __DIR__ . '/tea_view.php'; $h .= tea_dialog_html($u, isset($_GET['tea'])); }   // the kettle's popover (opened by the kettle in the banner; ?tea=1 draws it open here)

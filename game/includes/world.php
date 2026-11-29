@@ -422,6 +422,7 @@ function buy_from_shop(array $u, int $stockId, int $qty): array
     give_item((int)$u['id'], (int)$s['item_id'], $qty);
     $mkLine = mark_buy_charges((int)$u['id'], (int)$s['sid'], (int)$s['item_id'], (string)$s['item_category'], (string)$s['name']);   // A3 lasting marks: one extra
     db()->commit();
+    if (mark_hooks_on()) { require_once __DIR__ . '/stop_mark_flags.php'; mark_last_buy_note((int)$u['id'], (int)$s['item_id'], (int)$cost, $qty); }   // No Bargain Without Tea: what was paid, for every gnome
     return [true, "You buy $qty × {$s['name']}" . ($back > 0 ? ' (' . $back . ($drawer ? ' from the bottom drawer)' : ' from the back room)') : '') . ' for ' . number_format($cost) . ' ' . setting('currency_name') . '.' . ($mkLine !== '' ? ' ' . $mkLine . '.' : ''), $cost, (string)$s['name']];
 }
 

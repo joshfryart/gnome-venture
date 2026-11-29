@@ -7,6 +7,7 @@ declare(strict_types=1);
  * Flag: setting gnav_on (admin preview works while it is off). Art is optional: no PNG = drawn backdrop, no sprite file = placeholder/emoji.
  */
 require_once __DIR__ . '/hub_scene.php';
+require_once __DIR__ . '/stop_mark_flags.php';   // lasting marks: the stop flags on a Do here card
 require_once __DIR__ . '/adventure.php';
 require_once __DIR__ . '/destination.php';
 require_once __DIR__ . '/roads.php';
@@ -419,7 +420,8 @@ function here_do_block(array $u, array $node, string $back, array $a, bool $isDo
         . (!empty($a['now']) ? '<p><b>Right now</b> · ' . e(hollow_weather_info(stop_now($node)['we'], stop_now($node)['dp'])['label']) . '</p>' : '')
         . ($blurb !== '' ? '<p class="st-blurb">' . e($blurb) . '</p>' : '')
         . ($isDone ? '<p class="muted dodone">✔ Done today. Come back tomorrow!</p>'
-            : '<div class="doacts">' . str_replace('<input type="hidden" name="do" value="local">', '<input type="hidden" name="back" value="' . e($back) . '"><input type="hidden" name="do" value="local">', local_act_buttons($u, $node, $a, false)) . '</div>');
+            : (($mkFx = mark_flag_fx((int)$u['id'], 'stop_act', ['u' => $u, 'loc' => $node, 'a' => $a])) && $mkFx['tag'] ? '<p class="help mkf-tags">' . implode(' ', $mkFx['tag']) . '</p>' : '') . implode('', $mkFx['line'] ?? [])   // lasting marks: the act flags
+            . '<div class="doacts">' . str_replace('<input type="hidden" name="do" value="local">', '<input type="hidden" name="back" value="' . e($back) . '"><input type="hidden" name="do" value="local">', local_act_buttons($u, $node, $a, false)) . '</div>');
 }
 
 /** The result line of an action done in a popover. */

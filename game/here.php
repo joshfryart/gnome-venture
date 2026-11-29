@@ -29,6 +29,7 @@ $kindIcons = ['village' => '🏡', 'haven' => '🏕️', 'wonder' => '✨', 'lai
 <?php $tsRid = !$peek && $node['kind'] === 'market' && setting('town_states_open') === '1' ? (function () use ($node): int { require_once __DIR__ . '/includes/town_states.php'; return town_states_on() ? (int)$node['region_id'] : 0; })() : 0;   // 2.8.100 state banner ?>
 <p class="hereinfo"><span class="muted">🕰️ It’s <?= e(hour_label(gclock_my_hour())) ?> in the Hollow, <?= e(gclock_my_weekday()) ?></span><?= $tsRid ? ' ' . town_tag_html($uid, $tsRid) : '' ?></p>
 <?= $tsRid ? town_banner_html($uid, $tsRid, (string)$node['name']) : '' ?>
+<?php if (!$peek && mark_hooks_on() && stop_is_place($node)) { require_once __DIR__ . '/includes/stop_mark_flags.php'; echo implode('', mark_flag_fx($uid, 'stop_page', ['u' => $u, 'loc' => $node])['line']); } /* lasting marks: The Parrot Repeats It */ ?>
 <?php if ($peek): ?><p class="hereinfo"><span class="muted">🍄 Reachable from anywhere: you look in without walking.</span> <a class="btn alt small" href="<?= e(url('town.php?hub=1')) ?>">🏘️ Town square</a> <a class="btn alt small" href="<?= e(url('here.php')) ?>">↩️ Back to <?= e((string)player_node($u)['name']) ?></a></p>
 <?php else: require_once __DIR__ . '/includes/explore.php'; ?>
 <?= wander_step_once('road') /* v2.5.49: the gnome stepping back onto the road, once (art optional) */ ?>

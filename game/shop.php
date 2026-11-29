@@ -184,7 +184,8 @@ if (($shop['shop_type'] ?? '') === 'florist') { require_once __DIR__ . '/include
     require_once __DIR__ . '/includes/pfdeck.php';
     if (!pfd_gear_open($u)) $stock = array_values(array_filter($stock, fn($r) => !pfd_gear_slug((string)$r['slug'])));   // 2.7.08: belts only for admins (or everyone once pfight_v1 is on for all)
     usort($stock, fn($a, $b) => [shop_cat_rank($a), $a['name']] <=> [shop_cat_rank($b), $b['name']]);   // v0.7.83: grouped in chip order
-    $leafOn = known_stalls_on((int)$u['id']);   // 2.9.82 Known at the Stalls: a leaf on every shelf item this gnome has never owned ?>
+    $leafOn = known_stalls_on((int)$u['id']);   // 2.9.82 Known at the Stalls: a leaf on every shelf item this gnome has never owned
+    require_once __DIR__ . '/includes/stop_mark_flags.php'; $mkRegion = mark_hooks_on() ? mkf_here_region($u) : '';   // the other shop flags (stop_mark_flags.php): what each held flag adds to a tile ?>
   <div class="shopwrap">
   <?= $open ? shop_basket_html('buy', url('shop.php?id=' . $sid)) : '' ?>
   <?= shop_chips($stock, 'buy') ?>
@@ -229,6 +230,9 @@ if (($shop['shop_type'] ?? '') === 'florist') { require_once __DIR__ . '/include
               . '<figcaption><span class="spk">Puzzle piece it gives</span> <b class="spn">' . e($wpc[0]) . '</b> <span class="spv">' . e(ucfirst($wpc[1])) . ' ' . (int)$wpc[2] . '</span></figcaption></figure>';
       }
       $priceHtml = money($myPrice) . ($myPrice < (int)$s['current_price'] ? ' <s class="muted">' . number_format((int)$s['current_price']) . '</s>' : '');
+      $mkFx = mark_flag_fx((int)$u['id'], 'shop_item', ['u' => $u, 'shop' => $shop, 'stock' => $s, 'item_id' => (int)$s['iid'], 'owned' => (int)($owned[(int)$s['iid']] ?? 0), 'region' => $mkRegion]);
+      if ($mkFx['tag']) $tags = array_merge($tags, $mkFx['tag']);
+      if ($mkFx['line']) $info .= implode('', $mkFx['line']);
       echo shop_tile(['id' => (int)$s['id'], 'item' => $item, 'piece' => $wearPiece, 'price' => $myPrice, 'max' => (int)$s['current_stock'] + $back, 'priceHtml' => $priceHtml, 'mini' => shop_mini(implode(' ', $tags)),
           'tags' => $tags, 'info' => $info, 'dim' => $read || $beltLow || (bool)$wearBlock, 'offNote' => $read ? '✔ Read' : ($beltLow ? 'Level ' . $beltNeed : ($wearBlock ? 'Locked' : '')), 'badge' => (string)((int)$s['current_stock'] + $back), 'mode' => 'buy', 'action' => url('shop.php?id=' . $sid), 'open' => (bool)$open, 'basket' => true,
           'coins' => $open ? $fresh : null, 'newLeaf' => $leafOn && known_stalls_leaf((int)$u['id'], (int)$s['iid'], true)]);

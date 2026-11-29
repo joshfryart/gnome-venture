@@ -119,6 +119,15 @@ function hp_heal_pct(array $u, int $pct): int
     return $new - $hp;
 }
 
+/** What hp_heal_pct($u, $pct) would give, without storing anything (the stop perk The Hollow Tells You Twice). */
+function hp_heal_preview(array $u, int $pct): int
+{
+    if (!hp_on() || $pct <= 0) return 0;
+    [$hp, $max] = hp_get($u);
+    if ($hp >= $max) return 0;
+    return min($max, $hp + max(1, (int)ceil($max * $pct / 100))) - $hp;
+}
+
 /** Heal exactly $n health points (a crop). Returns the health gained. */
 function hp_heal_points(array $u, int $n): int
 {

@@ -25,6 +25,7 @@ declare(strict_types=1);
  *   mark_daily_use(int $uid, string $perkKey): bool          takes it (once per game day; false if gone or not held)
  *   mark_daycoin(int $uid, string $perkKey, int $coins): int A4 coins allowed now (all A4 perks share MARK_A4_CEILING a game day)
  *   mark_flag(int $uid, string $keyOrFamily): bool           a held flag perk by key, or any of a flag family ('info'/'A5', 'looks'/'A6')
+ *   stop_mark_flag(int $uid, string $key): bool             (stop_mark_flags.php) an exact flag key held, marks on; mark_flag_fx($uid, $slot, $ctx) gives what the held flags of a page slot add
  *   $family: a short name (sell, buy, xp, gxp, walk, cook, meal, buff, heal, harvest, gather, water, seed, friend, stopcoin, check,
  *   pest, travel, spot, hp, torch, restenergy, trailseed) or its code F01-F23.
  *   $ctx keys (MARK_SCOPE_KEYS): from / to / at = location ids; region = region code; land, type (stop type), kind (act kind),

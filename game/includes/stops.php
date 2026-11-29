@@ -190,6 +190,15 @@ function stops100_schema(string $PK, string $ID, string $END): array
         used INT NOT NULL DEFAULT 1,
         PRIMARY KEY (user_id, day, perk_key)
     )$END";
+    // lasting marks: what a gnome paid the last time it bought each item (No Bargain Without Tea; stop_mark_flags.php), written only while marks are on
+    $t[] = "CREATE TABLE IF NOT EXISTS mark_last_buy (
+        user_id $ID NOT NULL,
+        item_id $ID NOT NULL,
+        total INT NOT NULL DEFAULT 0,
+        qty INT NOT NULL DEFAULT 1,
+        day VARCHAR(10) NOT NULL,
+        PRIMARY KEY (user_id, item_id)
+    )$END";
     // 2.8.100 town states (town_states.php): the best state a gnome reached for a region's town (0 Run low, 1 Mending, 2 Thriving), written only when it rises
     $t[] = "CREATE TABLE IF NOT EXISTS town_state_best (
         user_id $ID NOT NULL,

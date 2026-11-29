@@ -8,6 +8,7 @@
  *  - notice board (what is coming up, what needs help, what others did lately)
  * See claude/plan-living-stops.md. Nothing here is random per view; everything derives from (player, stop, UTC day).
  */
+require_once __DIR__ . '/stop_mark_flags.php';   // lasting marks: the notice board flag
 
 const STOP_METERS = [
     'repairs' => ['🔨', 'Repairs', 'needs mending'],
@@ -322,7 +323,7 @@ function stop_board_html(array $u, array $loc): string
 {
     $uid = (int)$u['id'];
     $lid = (int)$loc['id'];
-    $h = '<div class="st-board"><h3 class="st-h">📋 Notice board</h3>';
+    $h = '<div class="st-board"><h3 class="st-h">📋 Notice board</h3>' . implode('', mark_flag_fx($uid, 'stop_board', ['u' => $u, 'loc' => $loc])['line']);   // lasting marks: News from Three Roads
     $next = stop_cal_next($loc);
     $h .= '<h4>Coming up</h4>';
     if ($next) {

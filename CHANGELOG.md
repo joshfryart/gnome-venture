@@ -19,6 +19,9 @@
 - **Salt-Crusted Catch comes with the first find of a walk from Salthollow**, as its words say, instead of at the start of the walk.
 - **Pebble in the Boot rolls once per finished walk** (1 in 20), the same roll every time for the same walk.
 - Tests: `tests/stop_marks_walks.sh` (new).
+- **22 "flag" marks now show what their text says, on the page.** Stalls: Knows Every Alley (how many you carry), No Bargain Without Tea (what you paid last time), Stallholder's Wink (a small olive on goods native to where you stand), Steel Pans on the Quay (over or under the usual price on the Isles). Stop pages: Measured Twice and Rehung Echo Bell (the number to roll and your bonus on each check), Seen Through Clear Glass, A Story From the Spider, Sees Itself in Obsidian, Reads the Leaves, The Hollow Tells You Twice, The Parrot Repeats It, News from Three Roads. Today page: nine lines (the day after tomorrow's weather, Maizehollow festivals, the Isles sea, days left in the season, the next low tide, when the weather changes, a pest warning, the Mistmoor stops not done yet, the moon).
+- Seven of those marks have new wording that says exactly what is shown (Measured Twice, Rehung Echo Bell, An Opinion on Every Fish, Smells Rain Coming, Conch Telegraph, Town Crier's Second Wind, Stallholder's Wink).
+- Tests: `tests/stop_mark_flags.sh` (new: every flag with the mark, without it, and with lasting marks off).
 
 ## 2.9.83
 - **A refused Wander, or a Trail button pressed when no walk is active, no longer drops you on the world map.** It returns to the Here page (or the walk) with the reason shown.
