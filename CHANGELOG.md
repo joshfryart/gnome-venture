@@ -26,6 +26,10 @@
 - **22 of those flag texts reworded to match what they show:** the level on the route menu is the recommended level, one land per walk, the day you last walked a road to its end, wind "up" today, last stop by game days, and so on.
 - Under the hood: four small logs (`mark_road_log`, `mark_stop_days`, `mark_heard`, `mark_pest_log`) are written only while lasting marks are on; `travel_quote()` and `sell_quote_each()` give the exact numbers the real travel and sale use.
 - Tests: `tests/stop_mark_flags_b.sh` (new: every flag of the batch, with the mark, without it, and with lasting marks off).
+- **The 78 "looks" marks are wired: 51 show something now, 27 wait for their picture.** Poppies by the gate, a fox at dusk, frogs and herons on rainy days, the Milky Way over a clear-night garden, a kite, prayer flags and a tin windmill on windy days in the yard; a painted egg, shell string, lanterns, an amber bead and a blue door in the hovel; a cross-stitch border on the Perks card; mittens in the portrait while it snows; amber dusk, tin-roof rain and a drum on Today; zebra stripes, a longtail wake, circling gulls and footprints on route maps; glow moss and fireflies in delves; a still mere, piazza lamps and a marigold garland on stop pages; a wax-print lining and falling gold sand in the satchel; jade stamps and sandpiper tracks in the passport; steam over a busy cooking pot. Each look is drawn with shapes or a picture the game already has, only when its condition holds (weather, day part, season, festival, land).
+- **Looks that still need a picture say so.** Their header chip is greyed with "(picture coming)" until the art file (`assets/img/perks/<key>.png`) is added, then it shows by itself.
+- Ten looks texts now say what you see (dragonfly over your garden, weathercock outside the window, the Perks card border and more). The Passport and recipe-book flags also show on the pages you reach through their redirects.
+- Tests: `tests/stop_mark_looks.sh` (new).
 
 ## 2.9.83
 - **A refused Wander, or a Trail button pressed when no walk is active, no longer drops you on the world map.** It returns to the Here page (or the walk) with the reason shown.

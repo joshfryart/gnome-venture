@@ -1,7 +1,7 @@
 <?php
 // Lasting marks, hooks part 2 (includes/stop_mark_charges.php): place-scoped number perks by scope kind and the place-stack ceiling,
 // the daily charges A1-A3 at their sites (once a game day, back after a sleep, only where they fit), hook=todo perks never fire,
-// flags A5/A6 render on their pages, and with stop_marks_open = 0 nothing changes. Run by stop_marks_hooks2.sh on a walk.sh install.
+// flags render as a header chip (A6 looks are tested in stop_mark_looks.php), and with stop_marks_open = 0 nothing changes. Run by stop_marks_hooks2.sh on a walk.sh install.
 $_SERVER['SCRIPT_NAME'] = '/index.php';
 require $argv[1] . '/includes/bootstrap.php';
 require_once APP_ROOT . '/includes/stops.php';
