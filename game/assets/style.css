@@ -9315,3 +9315,17 @@ img.sart-filter.sart-work { filter: saturate(.7); }
 .vquest--locked,.vquest--done{opacity:.85}
 .vquest-row .tag{white-space:nowrap}
 /* ==== end 2.8.101 Maplewold side quests ==== */
+
+/* 2.9.7 Map gates: a closed Seal door is a red gate (includes/map_gates.php). The shape and the "Closed:" label carry it, not the colour alone.
+   Tap, Enter or focus shows the Warden's words: the world map's card, the Map v2 sheet, else a small popover under the map (site.js gvGatePop). */
+.mgate { cursor: pointer; outline: none; }
+.mgate .gfoc { display: none; }
+.mgate:focus-visible .gfoc { display: inline; stroke: var(--focus); }
+.rmap .mgate .ms { transform: none; }
+.mgatehost { position: relative; }
+.mgatepop { position: absolute; left: 8px; bottom: 8px; z-index: 3; max-width: min(340px, calc(100% - 16px)); margin: 0; padding: 8px 40px 8px 10px; box-shadow: var(--shadow-2); }
+.mgatepop p { margin: 4px 0 0; }
+.mgatepop .mapcardx { position: absolute; top: 0; right: 0; width: var(--tap); height: var(--tap); border: 0; background: none; font-size: 18px; cursor: pointer; color: var(--ink); }
+.mv2-row.gate .mgate-ico { padding: 3px; }
+.gatenote { margin: 6px 0; }
+.mapzoom .mapcard, .mgatepop { max-height: calc(100% - 16px); overflow-y: auto; }

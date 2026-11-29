@@ -152,6 +152,27 @@
       if (a.classList.contains('mv2-stopl') && vp.scrollIntoView) vp.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
     }, true);
 
+    // 2.9.7: a closed Seal door (.mgate): tap, Enter / Space or focus shows its row (the Warden's words) in the sheet
+    function showGate(gt) {
+      var id = gt.getAttribute('data-gid') || '', grps = sheet.querySelectorAll('.mv2-grp'), g = null;
+      for (var j = 0; j < grps.length; j++) { var on = grps[j].getAttribute('data-gate') === id; grps[j].hidden = !on; if (on) g = grps[j]; }
+      if (!g) return;
+      if (t1) t1.textContent = g.getAttribute('data-t1');
+      if (t2) t2.textContent = g.getAttribute('data-t2');
+      setOpen(true);
+    }
+    svg.addEventListener('click', function (ev) {
+      var gt = ev.target.closest('.mgate');
+      if (!gt || dragged) return;
+      ev.preventDefault();
+      showGate(gt);
+    });
+    svg.addEventListener('keydown', function (ev) {
+      var gt = ev.target.closest('.mgate');
+      if (gt && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); ev.stopPropagation(); showGate(gt); }
+    });
+    svg.addEventListener('focusin', function (ev) { var gt = ev.target.closest('.mgate'); if (gt) showGate(gt); });
+
     // drag to pan, two fingers to pinch
     var pts = {}, start = null, pinch = null;
     function local(ev) { var r = vp.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; }
@@ -217,7 +238,7 @@
       ev.preventDefault();
     });
     svg.addEventListener('focusin', function (ev) {   // a marker reached with Tab is brought into view
-      var g = ev.target.closest('.rmp'), p = posOf(g);
+      var g = ev.target.closest('.rmp, .mgate'), p = posOf(g);
       if (!p) return;
       var w = vw() / st.s, x0 = st.cx - w / 2, y0 = st.cy - visH() / (2 * st.s);
       if (p[0] < x0 + 10 || p[0] > x0 + w - 10 || p[1] < y0 + 10 || p[1] > y0 + visH() / st.s - 10) centerOn(p[0], p[1], true);

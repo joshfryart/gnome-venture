@@ -1097,6 +1097,8 @@ function gvMaps() {
         if (!prim) try { sessionStorage.setItem('gvMapView', JSON.stringify(v)); } catch (e) { /* private window: fine */ }
       },
       onTap: function (ev) {
+        var gt = ev.target.closest('.mgate');   // 2.9.7: a closed Seal door: the Warden's words in the card
+        if (gt) { ev.preventDefault(); gateCard(gt); return; }
         var m = ev.target.closest('.mk.place');
         if (!m) { card.hidden = true; return; }
         ev.preventDefault();
@@ -1125,6 +1127,22 @@ function gvMaps() {
         card.hidden = false;
       }
     });
+    function gateCard(gt) {
+      card.textContent = '';
+      var x = document.createElement('button');
+      x.type = 'button'; x.className = 'mapcardx'; x.textContent = '✕'; x.setAttribute('aria-label', 'Close');
+      x.addEventListener('click', function () { card.hidden = true; gt.focus(); });
+      var h = document.createElement('b'); h.textContent = gt.getAttribute('aria-label');
+      var p = document.createElement('p'); p.className = 'help'; p.textContent = gt.getAttribute('data-gate');
+      card.appendChild(x); card.appendChild(h); card.appendChild(p);
+      card.hidden = false;
+    }
+    svg.addEventListener('focusin', function (ev) { var gt = ev.target.closest && ev.target.closest('.mgate'); if (gt) gateCard(gt); });
+    svg.addEventListener('keydown', function (ev) {
+      var gt = ev.target.closest && ev.target.closest('.mgate');
+      if (gt && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); gateCard(gt); }
+      else if (ev.key === 'Escape') card.hidden = true;
+    });
     function centre(x, y, z) { zp.show([x - W / z / 2, y - H / z / 2, W / z, H / z]); }
     if (zp.view() && zp.view().length === 4) zp.apply(); else centre(me[0], me[1], window.innerWidth < 720 ? Math.max(2, 1.5 / pxPer()) : 1);
     var fold = box.closest('details');
@@ -1139,6 +1157,43 @@ function gvMaps() {
       else if (k === 'me') centre(me[0], me[1], Math.max(zp.zoom(), 3 / pxPer()));
       else centre(500, 280, 1);
     });
+  });
+}
+/* 2.9.7: a closed Seal door (.mgate) on a map with no card of its own (the old region map, the Routes card's little map): tap, Enter or focus
+   opens a small popover under the map with the Warden's words; Escape, ✕ or a tap elsewhere closes it. The world map (.mapzoom) and the
+   Map v2 widget (.mv2, mapv2.js) show the words in their own card / sheet. One delegated set of listeners, so it survives in-place page swaps. */
+function gvGatePop(gt) {
+  var host = gt.closest('svg'); host = host && host.parentNode;
+  if (!host) return;
+  var pop = host.querySelector(':scope > .mgatepop');
+  if (!pop) {
+    pop = document.createElement('div'); pop.className = 'mgatepop box'; pop.setAttribute('role', 'status');
+    host.classList.add('mgatehost'); host.appendChild(pop);
+  }
+  pop.textContent = '';
+  var x = document.createElement('button');
+  x.type = 'button'; x.className = 'mapcardx'; x.textContent = '✕'; x.setAttribute('aria-label', 'Close');
+  x.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); pop.hidden = true; gt.focus(); });
+  var h = document.createElement('b'); h.textContent = gt.getAttribute('aria-label');
+  var p = document.createElement('p'); p.className = 'help'; p.textContent = gt.getAttribute('data-gate');
+  pop.appendChild(x); pop.appendChild(h); pop.appendChild(p);
+  pop.hidden = false;
+  window.gvGateShown = Date.now();
+}
+function gvGateOwn(t) { return t && t.closest && t.closest('.mgate') && !t.closest('.mapzoom, .mv2') ? t.closest('.mgate') : null; }
+if (!window.gvGateBound) {
+  window.gvGateBound = true;
+  document.addEventListener('click', function (ev) {
+    var gt = gvGateOwn(ev.target);
+    if (gt) { ev.preventDefault(); ev.stopPropagation(); gvGatePop(gt); return; }
+    if ((ev.target.closest && ev.target.closest('.mgatepop')) || Date.now() - (window.gvGateShown || 0) < 500) return;   // the click that follows the focus of a tapped gate
+    document.querySelectorAll('.mgatepop:not([hidden])').forEach(function (p) { p.hidden = true; });
+  }, true);
+  document.addEventListener('focusin', function (ev) { var gt = gvGateOwn(ev.target); if (gt) gvGatePop(gt); });
+  document.addEventListener('keydown', function (ev) {
+    var gt = gvGateOwn(ev.target);
+    if (gt && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); gvGatePop(gt); }
+    else if (ev.key === 'Escape') document.querySelectorAll('.mgatepop:not([hidden])').forEach(function (p) { p.hidden = true; });
   });
 }
 /* v1.6.0: mycelium maps: the All / Folk / Quests / Gathering chips show or hide the overlays (CSS keys off data-f on .mycbox).
