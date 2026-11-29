@@ -148,7 +148,7 @@
     var e = el('div', 'pft-pc' + (i.ghost ? ' ghost' : '') + (i.gone ? ' gone' : '') + (i.rank ? ' last' : '')); e.style.width = aw + 'px'; e.style.height = (ah + th) + 'px'; if (i.id) e.dataset.pid = i.id;
     var gs = el('div', 'pft-gsh'); gs.style.cssText = 'left:' + (aw * .1) + 'px;top:' + (ah - aw * .05) + 'px;width:' + (aw * .8) + 'px;height:' + (aw * .16) + 'px'; e.appendChild(gs);
     var c2 = el('canvas'); c2.width = cv.width; c2.height = cv.height; try { c2.getContext('2d').drawImage(cv, 0, 0); } catch (x) {} c2.style.cssText = 'left:0;top:0;width:' + aw + 'px;height:' + ah + 'px;filter:' + (ring + stack).trim(); e.appendChild(c2);
-    if (!fly && i.type && !i.ghost && (i.who === 'me' || i.who === 'foe')) { var ch = el('div', 'pft-chip'); ch.textContent = i.type.charAt(0).toUpperCase() + i.type.slice(1) + ' ' + i.val; ch.style.background = TYC[i.type] || '#6b4f35'; ch.style.top = (ah + th + 2) + 'px'; ch.style.fontSize = Math.max(10, Math.min(14, aw * .13)) + 'px'; e.appendChild(ch); }
+    if (!fly && i.val && !i.ghost && (i.who === 'me' || i.who === 'foe')) { var nb = el('div', 'pft-num'), fs = Math.max(12, aw * .19); nb.textContent = i.val; nb.title = (i.type ? i.type.charAt(0).toUpperCase() + i.type.slice(1) + ' ' : '') + i.val; nb.style.background = TYC[i.type] || '#6b4f35'; nb.style.fontSize = fs + 'px'; nb.style.minWidth = (fs * 1.45) + 'px'; nb.style.height = (fs * 1.45) + 'px'; nb.style.left = (-aw * .04) + 'px'; nb.style.top = (ah - fs * 1.2) + 'px'; e.appendChild(nb); }   // the number on the piece, bottom left corner, in the type colour
     if (!fly && i.rank) { var tg = el('div', 'pft-tag ' + (i.who === 'foe' ? 'foe' : 'me')); tg.textContent = String(i.rank); tg.title = (i.who === 'foe' ? 'Creature' : 'You') + ' played this' + (i.rank === 2 ? ' (latest)' : ''); e.appendChild(tg); }
     e.style.transformOrigin = (aw / 2) + 'px ' + ah + 'px';
     return { el: e, cvs: c2, ax: aw / 2, ay: ah };
@@ -160,7 +160,7 @@
     var cells = Array.prototype.slice.call(S.board.querySelectorAll('.pfb-cell')).filter(function (c) { return !c.classList.contains('pfb-lit') && !(c.dataset.id && S.waits[c.dataset.id]); });
     var list = cells.map(function (c) { return pcInfo(S, c); }).filter(Boolean);
     var play = list.filter(function (i) { return (i.who === 'me' || i.who === 'foe') && !i.gone && !i.ghost && i.id; }).sort(function (a, b) { return (+a.id) - (+b.id); }), last = play.slice(-2);
-    last.forEach(function (i, k) { i.rank = k + 1; });
+    if (!S.root.classList.contains('pf-opening')) last.forEach(function (i, k) { i.rank = k + 1; });   // no 'newest' marks while the opening is being set
     list.sort(function (a, b) { return a.cy - b.cy; }).forEach(function (i) { var n = buildPc(S, i); n.el.style.transform = 'translate(' + (i.cx - n.ax) + 'px,' + (i.cy - n.ay) + 'px)'; n.el.dataset.t = n.el.style.transform; n.el.style.zIndex = String(Math.round(i.cy)); L.appendChild(n.el); });
   }
   function dust(S, x, y, size) {
