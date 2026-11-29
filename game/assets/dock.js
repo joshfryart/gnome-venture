@@ -548,7 +548,7 @@
   function pinKey() { return 'dkpin:' + location.pathname + ':' + ((D && D.actions && D.actions.pinKey) || ''); }
   function pinFolded() { try { return sessionStorage.getItem(pinKey()) === '1'; } catch (x) { return false; } }
   function pinFold(v) { try { if (v) sessionStorage.setItem(pinKey(), '1'); else sessionStorage.removeItem(pinKey()); } catch (x) {} }
-  function pinSide() { var p = D && D.actions && D.actions.pin, a = p && ACT && ACT[p]; return a && a.menu && a.menu.length && !a.why ? p : ''; }   // the side whose strip is pinned, '' when none
+  function pinSide() { var p = D && D.actions && D.actions.pin, a = p && ACT && ACT[p]; return a && a.menu && a.menu.some(function (t) { return t.why !== 'n/a'; }) && !a.why ? p : ''; }   // the side whose strip is pinned, '' when none (or when the page has none of its buttons)
   function pinOn() { return !!pinSide() && !pinFolded(); }
   function stripList() {
     var m, a;
