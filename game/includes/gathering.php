@@ -68,6 +68,14 @@ function gather_candidates(string $land, ?string $tool = null): array
         && ($g['landscapes'] === 'any' || in_array($land, array_map('trim', explode(',', $g['landscapes'])), true))));
 }
 
+/** F11 lasting marks: the context of a gather (its land, where the gnome stands; on a walk also the walk's end and road). */
+function mark_ctx_gather(int $uid, string $land): array
+{
+    $ctx = ['land' => $land] + mark_ctx_here($uid);
+    if (mark_hooks_on() && function_exists('active_expedition') && ($ex = active_expedition($uid))) $ctx += ['to' => (int)$ex['to_id'], 'route' => (int)$ex['route_id']];
+    return $ctx;
+}
+
 /**
  * Try to gather something in this landscape. Returns a journal line, or null if there's nothing to gather
  * here (then the caller gives an ordinary find). Without the right tool it sometimes returns a hint instead.
@@ -132,7 +140,7 @@ function gather_on_walk(array $u, string $land, ?string $tool = null, bool $sure
     $sense = function_exists('eff_mod') ? eff_mod($u, 'sense') : 0;
     if ($sense > 0 && random_int(1, 100) <= 5 * $sense) $qty++;
     require_once __DIR__ . '/stop_mark_hooks.php';
-    if (mark_roll(mark_fx($uid, 'gather', ['land' => $land] + mark_ctx_here($uid)))) $qty++;   // F11 lasting marks: one extra
+    if (mark_roll(mark_fx($uid, 'gather', mark_ctx_gather($uid, $land)))) $qty++;   // F11 lasting marks: one extra
     $rainbow = q_val('SELECT ev_gather_until FROM users WHERE id = ?', [$uid]);
     if ($rainbow && strtotime($rainbow . ' UTC') > time()) $qty *= 2;   // a rainbow (v0.7.31)
     give_item($uid, (int)$pick['item_id'], $qty);

@@ -56,6 +56,7 @@ $close = fn() => url(rtrim($base, '?'));
 $things = array_sum(array_map(fn($e) => $e['count'], $all));
 ?>
 <div class="pantry2 shelves shbag<?= $landing ? ' shbagtiles' : '' ?>">
+<?= implode('', mark_flag_fx($uid, 'satchel_top', ['u' => $u, 'top' => true])['line']) /* lasting marks s6b: Nose for Masala */ ?>
 <?php if ($landing): // v2.5.0: 8 square tiles; each opens a sheet with that group's things (search, chips, sort inside) ?>
 <?= sh_search('', '', '🔍 Search ' . count($all) . ' things in your satchel…') ?>
 <p class="muted p2title shcount"><?= count($all) ?> kind<?= count($all) === 1 ? '' : 's' ?> · <?= number_format($things) ?> thing<?= $things === 1 ? '' : 's' ?></p>

@@ -1,7 +1,7 @@
 <?php
 // Lasting marks, hooks part 2 (includes/stop_mark_charges.php): place-scoped number perks by scope kind and the place-stack ceiling,
 // the daily charges A1-A3 at their sites (once a game day, back after a sleep, only where they fit), hook=todo perks never fire,
-// flags A5/A6 render on their pages, and with stop_marks_open = 0 nothing changes. Run by stop_marks_hooks2.sh on a walk.sh install.
+// flags render as a header chip (A6 looks are tested in stop_mark_looks.php), and with stop_marks_open = 0 nothing changes. Run by stop_marks_hooks2.sh on a walk.sh install.
 $_SERVER['SCRIPT_NAME'] = '/index.php';
 require $argv[1] . '/includes/bootstrap.php';
 require_once APP_ROOT . '/includes/stops.php';
@@ -38,7 +38,7 @@ q('UPDATE users SET location_id = ?, coins = 100000, energy = 50 WHERE id = ?', 
 echo "== catalogue: a hook column; the todo perks are daily charges\n";
 $todo = array_keys(array_filter($cat, fn($p) => $p['hook'] === 'todo'));
 ok('every perk has a hook (site / page / todo)', !array_filter($cat, fn($p) => !in_array($p['hook'], ['site', 'page', 'todo'], true)));
-ok('6 todo, all daily charges: ' . implode(', ', $todo), count($todo) === 6 && !array_filter($todo, fn($k) => $cat[$k]['class'] !== 'D'));
+ok('no todo perks left: ' . implode(', ', $todo), $todo === []);
 ok('every flag is a page hook', !array_filter($cat, fn($p) => $p['class'] === 'F' && $p['hook'] !== 'page'));
 
 $clover = (int)$cat['oatcake_for_the_road']['loc_id'];
@@ -85,7 +85,8 @@ $atKey = $pick('F15', 'at');
 if ($atKey !== '') {
     $reset(); $latch($atKey);
     $p = $cat[$atKey];
-    ok("act perk at=here ($atKey): at its stop only", mark_pct($uid, 'stopcoin', mark_ctx_loc($p['loc_id']) + ['group' => ['energy'], 'kind' => 'check']) > 0
+    $own = array_intersect_key($p['scope'], array_flip(['fest', 'tag']));
+    ok("act perk at=here ($atKey): at its stop only", mark_pct($uid, 'stopcoin', mark_ctx_loc($p['loc_id']) + ['group' => ['energy'], 'kind' => 'check'] + $own) > 0
         && mark_pct($uid, 'stopcoin', mark_ctx_loc($p['loc_id'] === $naTown ? $clover : $naTown) + ['group' => ['energy']]) === 0);
 }
 echo "== place-stack ceiling: world cap + 4 (XP + 2) at one event\n";
@@ -94,7 +95,7 @@ foreach (['F03' => 2, 'F05' => 4, 'F10' => 4] as $fam => $stack) {
     foreach ($cat as $k => $p) if ($p['family'] === $fam && $p['class'] === 'P') $latch($k);
     $most = 0;
     foreach ($cat as $p) if ($p['family'] === $fam && $p['class'] === 'P') {
-        $ctx = ['items' => $p['scope']['items'] ?? [], 'region' => $p['scope']['region'][0] ?? $p['region'], 'land' => $p['scope']['land'] ?? [], 'group' => ['food', 'fish', 'energy']];
+        $ctx = ['items' => $p['scope']['items'] ?? [], 'region' => $p['scope']['region'][0] ?? $p['region'], 'land' => $p['scope']['land'] ?? [], 'group' => ['food', 'fish', 'energy'], 'act' => 'stop', 'heal' => 'rest', 'kind' => 'chat', 'tokind' => 'lair'];
         if ($p['loc_id'] > 0) $ctx += ['at' => $p['loc_id'], 'from' => $p['loc_id'], 'to' => $p['loc_id']];
         $most = max($most, mark_place($uid, $fam, $ctx));
     }
@@ -186,10 +187,11 @@ ok("a failed Grit check in $hr: no; a Lore check elsewhere: no; a Lore check in 
     && mark_charges_fire($uid, 'failed_check_at_a_wonder', ['kind' => 'lore', 'region' => 'NA']) === []
     && count(mark_charges_fire($uid, 'failed_check_at_a_wonder', ['kind' => 'lore', 'region' => $hr])) === 1);
 
-echo "== hook=todo never fires\n";
+echo "== the six former todo perks have their hooks (plan s4)\n";
 $reset(); $latch('bakers_peel'); $latch('fire_watch_basket');
-ok('bakers_peel and fire_watch_basket: nothing ready', mark_charges_ready($uid, 'first_dish_cooked_with_a_named_crop', ['items' => ['rye']]) === []
-    && mark_charges_ready($uid, 'torch_step_in_a_named_delve', ['region' => $cat['fire_watch_basket']['region']]) === []);
+ok('bakers_peel: ready for a bread cook, not for a dish with rye', count(mark_charges_ready($uid, 'first_dish_cooked', ['group' => ['bread', 'dish']])) === 1
+    && mark_charges_ready($uid, 'first_dish_cooked', ['group' => ['dish'], 'items' => ['rye']]) === []);
+ok('fire_watch_basket: ready for a step in the Fynbos Fire Trails', count(mark_charges_ready($uid, 'torch_step_in_a_named_delve', ['delve' => ['fynbos_fire_trails'], 'region' => $cat['fire_watch_basket']['region']])) === 1);
 
 echo "== flags: the strip on its pages only\n";
 $reset(); $latch('known_at_the_stalls'); $latch('the_bees_know_you');

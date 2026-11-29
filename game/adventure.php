@@ -36,7 +36,7 @@ if (is_post()) {
             [$ok, $msg] = start_expedition($u, (int)($_POST['route_id'] ?? 0));
         }
         flash($msg, $ok ? 'ok' : 'err');
-        redirect($ok ? 'adventure.php' : 'world.php');
+        redirect($ok ? 'adventure.php' : (gnav_on() ? 'here.php' : 'world.php'));   // 2.9.83: a refusal keeps you where you are (the Here page), not on the world map
     }
     if ($do === 'dest_forget' || $do === 'dest_opts') {   // v0.9.3
         require_once __DIR__ . '/includes/destination.php';
@@ -53,7 +53,7 @@ if (is_post()) {
         [$ok, $msg] = explore_start($u);
         if ($ok && ($wsNew = active_expedition($uid))) $_SESSION['wander_move'] = ['id' => (int)$wsNew['id'], 'do' => 'start', 'from' => 0, 'found' => 0, 't' => time()];   // 2.9.81: the wander scroll unrolls
         flash($msg, $ok ? 'ok' : 'err');
-        redirect($ok ? 'adventure.php' : 'world.php');
+        redirect($ok ? 'adventure.php' : (active_expedition($uid) ? 'adventure.php' : (gnav_on() ? 'here.php' : 'world.php')));   // 2.9.83: a refused Wander keeps you on your page, with the reason, instead of the world map
     }
     if ($do === 'explore_back' || $do === 'explore_road') {   // v0.7.61: from a place you found off the path
         require_once __DIR__ . '/includes/explore.php';
@@ -61,7 +61,7 @@ if (is_post()) {
         flash($msg, $ok ? 'ok' : 'err');
         redirect($ok ? ($do === 'explore_road' ? (gnav_on() ? 'here.php' : 'world.php') : 'adventure.php') : (gnav_on() ? 'here.php' : 'town.php'));
     }
-    if (!$exp) redirect('world.php');
+    if (!$exp) redirect(gnav_on() ? 'here.php' : 'world.php');   // 2.9.83: no walk any more (a second tap): back to the Here page
 
     db()->beginTransaction();
     // v1.2.2: lock this gnome first (serialises two logins), refresh the user row, THEN re-read the expedition

@@ -8,6 +8,7 @@ declare(strict_types=1);
  *   today_html($u, $ctx, $o)   where the cards go. today_head_html($u, $ctx) is the greeting header.
  * Only one of index.php?news=all and gnome.php?tab=today draws it per request (helper_slot() is memoised per request).
  */
+require_once __DIR__ . '/stop_mark_flags.php';   // lasting marks: the Today flags
 
 function today_prepare(array $u, bool $allNews = false): array
 {
@@ -69,12 +70,15 @@ function today_head_html(array $u, array $c, array $o = []): string
     $fc = hollow_forecast(hollow_user_region($u), 3);
     $fx = active_effects($u);
     $ds = dest_status($u);
-    $h = '<div class="box todayhead' . (isset($o['class']) ? ' ' . e($o['class']) : '') . '">'
-        . "\n  " . '<div class="tavatar">' . gnome_avatar_pals($u, (int)($o['px'] ?? 64)) . '</div>'
-        . "\n  <div>\n    " . '<h1>' . e($c['hello']) . ', ' . e(gnome_name($u)) . '!</h1>'
-        . "\n    " . '<p class="todayfx tline"><span>📍 ' . e(player_location($u)) . '</span> <span>' . hollow_chip(hollow_user_region($u), 'hollow') . '</span>'
+    require_once __DIR__ . '/stop_mark_looks.php';
+    $mkl = mark_looks_today($u);   // A6 looks (lasting marks): amber hour, rain, sky, chorus, drum, cedar ...
+    $h = '<div class="box todayhead' . (isset($o['class']) ? ' ' . e($o['class']) : '') . $mkl['cls'] . '">' . $mkl['in']
+        . "\n  " . '<div class="tavatar">' . gnome_avatar_pals($u, (int)($o['px'] ?? 64), 'today') . '</div>'
+        . "\n  <div>\n    " . '<h1>' . e($c['hello']) . ', ' . e(gnome_name($u)) . '!</h1>' . $mkl['cedar']
+        . "\n    " . '<p class="todayfx tline"><span>📍 ' . e(player_location($u)) . '</span> <span>' . hollow_chip(hollow_user_region($u), 'hollow') . '</span>' . $mkl['drum']
         . ($fc ? ' <span class="muted">Tomorrow: ' . e($fc[1]['emoji'] . ' ' . $fc[1]['wlabel']) . '</span>' : '')
         . ($fx ? ' <a href="' . e(url('gnome.php?tab=stats#effects')) . '">✨ ' . implode(' ', array_map(fn($f) => e($f[0] . ' ' . $f[2]), array_slice($fx, 0, 2))) . (count($fx) > 2 ? ' +' . (count($fx) - 2) : '') . '</a>' : '') . '</p>'   // two boosts at most: the full list with times is on Stats
+        . (($mkT = mark_today_flags_html($u, $fc)) !== '' ? "\n    " . $mkT : '')   // lasting marks: the Today flags
         . "\n    " . ($ds ? '<p class="todayfx"><a href="' . e(url('world.php#gopanel')) . '">🏁 Heading to ' . e(dest_name((int)$u['id'], $ds[0])) . ' · ' . (int)$ds[1] . ' stop' . ($ds[1] === 1 ? '' : 's') . ' left</a></p>' : '')
         . "\n    " . calling_today_line($u)
         . "\n  </div>\n</div>\n";

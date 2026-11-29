@@ -284,7 +284,7 @@ function craft(array &$u, int $recipeId, int|string $want = 1): array
             if ($res[0]) $done[] = $res[2];
         }
         $cost = ($info['cost'] ? '−' . $info['cost'] . ' ⚡' : '') . ($info['fee'] ? ($info['cost'] ? ', ' : '') . '−' . money($info['fee']) : '');
-        return [true, cook_collect_msg($done, 'Made', $cost) . ($info['clamped'] ? ' Only ' . $info['qty'] . ' fit your stock, energy and pots.' : '')];
+        return [true, cook_collect_msg($done, 'Made', $cost) . ($info['clamped'] ? ' Only ' . $info['qty'] . ' fit your stock, energy and pots.' : '') . ($info['mk'] ? ' ' . implode(' ', $info['mk']) : '')];
     }
     $energy = craft_energy_cost($u, $cat, (int)$r['energy']);
     $stock = craft_stock($uid, (string)$r['ingredients'], (int)$r['id']);
@@ -526,6 +526,7 @@ function cook_start(array $u, array $r, int|string $want, int $station, bool $ca
             return [false, $short(), $none];
         }
     }
+    [$mkExtra, $mkLines] = cook_mark_charges($uid, $r, $stock);   // lasting marks: one extra dish / one ingredient back, once a game day
     $secs = $pots ? cook_seconds($u, $r) : 0;   // pots off: ready at once
     $luck = calling_perk($u, 'extra_dish_pct');
     $ids = [];
@@ -538,19 +539,39 @@ function cook_start(array $u, array $r, int|string $want, int $station, bool $ca
             $dishes += $makes;
             $extra += $makes;
         }
+        $dishes += $mkExtra;   // the first pot only
+        $mkExtra = 0;
         $row = ['user_id' => $uid, 'recipe_id' => (int)$r['id'], 'makes' => $makes, 'dishes' => $dishes,
             'started_at' => now(), 'ready_at' => gmdate('Y-m-d H:i:s', time() + $secs), 'score' => $score];
         if (gclock_on() && $secs > 0) $row['ready_tick'] = gclock_user_tick($uid) + gclock_pot_minutes($secs);   // sleep-days: the pot cooks on the gnome's own clock
         $ids[] = db_insert('cook_pots', $row);
     }
     db()->commit();
-    $info = ['ids' => $ids, 'qty' => $qty, 'cost' => $cost, 'fee' => $fee, 'clamped' => $clamped];
+    $info = ['ids' => $ids, 'qty' => $qty, 'cost' => $cost, 'fee' => $fee, 'clamped' => $clamped, 'mk' => $mkLines];
     $name = (string)q_val('SELECT name FROM items WHERE id = ?', [$r['output_item_id']]);
     $spent = ($cost ? '−' . $cost . ' ⚡' : '') . ($fee ? ($cost ? ', ' : '') . '−' . money($fee) : '');
     $msg = '🍳 Cooking ' . $qty . ' × ' . $name . ($pots ? ' in ' . count($ids) . ' pot' . (count($ids) === 1 ? '' : 's') : '') . ($spent ? ' (' . $spent . ')' : '')
         . '. ' . ($secs > 0 ? 'Ready in ' . cook_time_text($secs) . ': come back and collect.' : 'Ready now.');
     if ($clamped) $msg .= ' Only ' . $qty . ' fit your stock, energy and free pots.';
+    if ($mkLines) $msg .= ' ' . implode(' ', $mkLines);
     return [true, $msg, $info];
+}
+
+/** Lasting marks at a cook (A3: one extra of a dish its scope names; A2: one ingredient back): [extra dishes, lines]. Takes the charges. */
+function cook_mark_charges(int $uid, array $r, array $stock): array
+{
+    if (!mark_hooks_on()) return [0, []];
+    $ready = mark_charges_ready($uid, 'first_dish_cooked', mark_ctx_here($uid) + mark_ctx_item((int)$r['output_item_id']));
+    $back = 0;
+    foreach ($stock as $s) if ((int)$s['id'] > 0) { $back = (int)$s['id']; break; }
+    $pick = [];
+    foreach (['A3', 'A2'] as $f) foreach ($ready as $p) if ($p['family'] === $f && ($f === 'A3' || $back)) { $pick[] = $p; break; }
+    [$extra, $lines] = [0, []];
+    foreach (mark_charges_take($uid, $pick) as $p) {
+        if ($p['family'] === 'A3') { $extra = 1; $lines[] = '🏅 One extra (a lasting mark).'; }
+        else { give_item($uid, $back, 1); $lines[] = '🏅 +1 × ' . q_val('SELECT name FROM items WHERE id = ?', [$back]) . ' back (a lasting mark).'; }
+    }
+    return [$extra, $lines];
 }
 
 /**

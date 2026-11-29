@@ -151,6 +151,11 @@ function craft_area_header(string $tab, array $canBy = []): void
 <?php if ($sc): ?>
 <figure class="cmap-scene">
   <img src="<?= e(url('assets/img/craftmap/' . $tab . '.png')) ?>" alt="<?= e($sc['alt']) ?>" width="900" height="600">
+  <?php if ($tab === 'cooking' && mark_hooks_on() && ($mkU = current_user())) {   // A6 look (lasting marks): steam over a busy pot
+      require_once __DIR__ . '/stop_mark_looks.php';
+      [$mkCss, $mkSvg] = mark_looks_host((int)$mkU['id'], 'kitchen', ['cook_busy' => fn() => cook_pots_on() && cook_pots_busy((int)$mkU['id']) > 0]);
+      if ($mkSvg !== '') echo $mkCss . '<svg class="mkl-kit" viewBox="0 0 900 600" preserveAspectRatio="none" aria-hidden="true" focusable="false">' . $mkSvg . '</svg>';
+  } ?>
   <?php $pick = (string)($_GET['o'] ?? '');
   foreach ($sc['hot'] as [$id, $label, $x, $y, $w, $h, $to]): $tag = is_array($to); ?>
     <a class="cmap-hs hs-<?= e($tab . '-' . $id) ?>" href="<?= e(url($qs($tag ? 'o=' . $id : $to))) ?>"<?= $tag ? ' data-pop="pop-' . e($tab . '-' . $id) . '"' : '' ?> aria-label="<?= e($label) . (!empty($canBy[$id]) ? ': ' . (int)$canBy[$id] . ' you can make now' : '') ?>"<?= $tag && $pick === $id ? ' aria-current="true"' : '' ?>><span><?= e($label) ?></span><?= !empty($canBy[$id]) ? '<b class="cmap-bang" aria-hidden="true" title="' . (int)$canBy[$id] . ' you can make now">!</b>' : '' ?></a>

@@ -1,5 +1,42 @@
 # Changelog
 
+## 2.9.84
+Lasting marks: every one of the 540 perks now does what its text says, where the text says. Marks off: the game is as before.
+
+**Numbers and rounding**
+- **Percentages give exactly what they say.** A "+1% XP" mark on small awards used to round up to a whole point every time (2 XP became 3). The part under one unit now waits and is paid when it adds up (XP, garden XP, dish energy, healing, selling coins, stop coins, the chance to spot hidden places). Shown numbers (prices, walk times, cook times, boosts, watering, fast travel) round down.
+- **Marks that name a kind of moment only work then.** "Acts at stops" XP marks need a stop act; rest marks tell eating, rest acts and trail rests apart; the shrimp paste jar works on coast walks that end at Sandpiperglen; the saddle-blanket dice only on chats; the five "road to a lair" marks only on the road to the lair.
+
+**Stall perks**
+- **Market-stall marks work at the region's market.** The 22 "stalls in a land" marks, the village stall marks and three stall charges (Crates on the Quay, Grilled-Fish Night, Noodles Sold from the Wok) apply at the market town shop of their region, and their text names the market. Preserved-Lemon Jar and Press Stones now name seeds the market stocks.
+- A seed-shelf special order pays the "first seed you buy" extra.
+
+**Walk time**
+- **Walk-time marks save real time on tile walks.** The 23 "walks take N% less time" marks cut the game minutes a walk costs (toll, overgrown and flooded roads too); the route planner shows the minutes the walk really takes.
+- "Both ways" marks (Tarred Flat-Bottom, Outrigger Lashed Tight) fit a walk between their two stops in either direction.
+
+**Daily charges**
+- **The six unfinished marks work:** Cedar-Shaving Broom and Supper on a Banana Leaf (an ingredient back), Fire-Watch Basket and Lamp at the Caravan Gate (the first torch step of the day is free), Trued Boomerang (an empty walk find looks once more), Baker's Peel (one extra bread).
+- **Region-wide marks cover the whole region** (Says It Back Twice, The Baboon Has Your Towel, Bowl Under the Bridge, Ash-Baked Eggs, the four "first walk on a ... road of the region" marks).
+- **Walk marks follow their words.** "Starts at"/"ends at" marks check the right end; The Cold Plunge needs a rest at the Sauna first; Salt-Crusted Catch comes with the first find; Pebble in the Boot rolls once per finished walk; Driftwood Fence Mended counts the mend act; Head in the Clouds also re-rolls a failed Lore problem in a delve.
+- A walk that is already free (Wayfinder road, staff, fireflies) keeps its 1-energy-less charge; a gift that could not land (stack full, health or energy full) keeps the day's charge.
+
+**Conditions and typos**
+- 15 marks now check the condition their text names: festival days (Drum Skins Pulled Tight), fishing and gathering acts, craft and trading checks, weather, season and day part for rest marks, and the named delve for three torch marks (Storm Lantern Rehung, Bridge-Walker's Lamp, Wall-Walker's Lamp). Typos fixed: the stew's "by day", the marigold gift (now a real cut marigold).
+
+**Info flags**
+- **All 60 info flags show their thing on the page:** shop tiles (carry count, last price paid, native olive, over/under the usual price), stop checks and acts, stop page and notice board, the Today page, the route menu, the satchel, the World map notes, villagers, garden, recipes, tea, passport and the Songlines. 29 flag texts reworded to say exactly what is shown.
+- Under the hood: small logs (`mark_last_buy`, `mark_road_log`, `mark_stop_days`, `mark_heard`, `mark_pest_log`) are written only while lasting marks are on.
+
+**Looks flags**
+- **The 78 looks marks are wired: 51 show something now, 27 wait for their picture** (greyed "(picture coming)" chip until `assets/img/perks/<key>.png` exists; list in `claude/perk-art-backlog.md`). Each look shows only when its condition holds. Ten looks texts say what you see.
+
+**Tests**
+- New suites: `stop_marks_s1`, `stop_marks_rows`, `stop_marks_stalls`, `stop_marks_conditions`, `stop_perks_lint`, `stop_marks_s4`, `stop_marks_walks`, `stop_mark_flags`, `stop_mark_flags_b`, `stop_mark_looks`.
+
+## 2.9.83
+- **A refused Wander, or a Trail button pressed when no walk is active, no longer drops you on the world map.** It returns to the Here page (or the walk) with the reason shown.
+
 ## 2.9.82
 - **The Trail menu stays open on a walk.** On a Trail tile walk in landscape (phones and computers), the dock's "On the Trail" strip (Sights, Gather, Wander, Way on, Sneak, Hunt, Turn back) is open from the moment the page loads. It stays open after you tap one of its tiles, after the page updates in place, and when you tap the map. Opening another dock menu (You, Hobbies, Out & about, Together, the status plate) shows that menu instead; closing it brings the Trail strip back. Tap the Trail button to fold the strip away for the rest of this walk if you want more room; tap it again to bring it back. A new walk starts with it open. In a fight the Fight menu works as before and nothing is pinned. Greyed tiles (no Sights, nothing to gather) stay visible, greyed. Portrait (no dock) is unchanged.
 - **The map makes room for it.** While the strip is open the Trail map shrinks so its bottom stays above the strip (915x412, 844x390 and 667x375 with the dock at 75%, and 1280x800); the page also pads for it, so the notes under the map can be scrolled clear. On the 75% dock the strip's tiles are drawn a little larger so each is at least a 44 px finger target.
@@ -16,6 +53,7 @@
 ## 2.9.81
 - **Off the path is now a real scroll that rolls as you walk.** The ring map ("the hoop") on the "Off the path near <village>" page is replaced by a parchment map between two wooden rollers. The steps you have walked are inked on it; the steps ahead are still blank paper or rolled up. Go deeper unrolls the next step in 0.9 s while a ragged ink line crosses the blank paper. Step back takes the ink off again and slides back. Head to the road rolls the scroll all the way up to the village, where Wander off is the main button. Keep exploring shuffles the scroll a little. When you open the wander, the scroll unrolls once. The gnome stays in the middle and bobs as he walks. With reduced motion everything changes at once, and without JavaScript the page shows where you are, with the same buttons.
 - **A tag on the scroll counts the places still hidden near the stop.** It hangs by a cord from the right roller: "Off the road near Cloverholt: 2 of 4 places left to find", with one wax seal per place. A seal shows the picture of each place you have found. A dotted "?" stands for each place not found yet, with no name and no kind. When none are left it reads "All 4 places near Cloverholt found". The count uses the list that finding a place draws from: the side paths from the stop and its road neighbours, plus, with World v2, the side-path villages you have found. A place you found from somewhere else, or one that sits near two stops, counts on every list it is on.
+- **Marks now check the condition their text names.** Festival-day, fishing-and-gathering, craft and haggling marks, the weather, season and day-part rest marks, and the three named-delve lamps only work then; "by day" and "after dawn" typos fixed. Tests: `tests/stop_perks_lint.sh` (new: every catalogue row reachable), `tests/stop_marks_conditions.sh` (new).
 - **A find plays on the scroll.** The scroll rocks and the tag swings. On the map a flag goes up with the place's picture and a wax seal stamps down. The number of places left flips, and a gold card with a 44 px Visit button slides in. Every place found on this wander keeps its flag on the step where you found it: the expedition now keeps that list (new nullable column `expeditions.found`, added by the usual migration; older wanders without it simply have no flags, and "Visit" still works from the session).
 - **Every region has its own underground scroll (14).** There is no sky. A cave roof runs along the top of the map: roots in the Maplewold, stalactites in the Rainroot Reaches, icicles in Mistmoor, crystals in Spicepeak and the Dunewhisper, coral in the Sunsprinkle Isles and the Coralscatter. The map also has glowing lichen, and underground lakes in the coast, island and wetland regions ("the Mirrorlake shingle"). Each region has its own parchment, ink, roller wood, roller caps (brass, bamboo, coral, crystal, ice, root, bone or stone) and ground: a real trail ground picture of that region. Each also has its own landmarks and plants from the trail art, and a "here be ..." sketch of one of its creatures on the blank paper ahead.
 - **One rail of moves under the scroll, in map order:** Head to the road, Step back, Keep exploring, Go deeper, then Gather here (the gather box) and More (the notes). On a landscape phone (915x412 and 844x390, with the dock at 75%) the rail sits above the dock with 44 px buttons. On a computer it is the same design, larger. In portrait the scroll stands above the rail, which is two columns. The info chip ("Coast · 5 steps out · Hard · danger level 4"), the Latest slip (now with the "it gets dangerous" warning) and the dock's Wander menu (Found place, Gather) are all kept. During an event card off the path, a small copy of the scroll stands beside the card.

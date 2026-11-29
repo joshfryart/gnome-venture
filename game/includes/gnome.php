@@ -326,9 +326,11 @@ function add_xp(int $uid, int $n, string $source = ''): ?int
     $earned = $n;   // v1.2.0: player mentors: what the gnome earned before any newcomer bonus
     if ($n > 0) {   // 2.6.33: Bright Mood perk
         require_once __DIR__ . '/player_perks.php';
-        [$bm, $mk] = mark_vs_old($uid, 'xp', mark_ctx_here($uid), 'bright_mood', 'perk_bright_mood');   // F03 lasting marks: the larger of the two
+        $xpCtx = mark_ctx_here($uid);
+        if ($xpCtx && ($act = mark_act_ctx()) && (int)($act['at'] ?? 0) === (int)($xpCtx['at'] ?? -1)) $xpCtx['act'] = 'stop';   // F03: "acts at stops"
+        [$bm, $mk] = mark_vs_old($uid, 'xp', $xpCtx, 'bright_mood', 'perk_bright_mood');   // F03 lasting marks: the larger of the two
         if ($bm > 0) $n += max(1, (int)round($n * $bm / 100));
-        $n += mark_more($n, $mk);
+        $n += mark_more_kept($uid, 'xp', $n, $mk);
     }
     if ($n > 0) {
         require_once __DIR__ . '/mentors120.php';
@@ -379,7 +381,8 @@ function add_garden_xp(int $plotId, int $n, array $markCtx = []): ?int
 {
     $p = q_one('SELECT garden_level, garden_xp FROM plots WHERE id = ?', [$plotId]);
     if (!$p) return null;
-    $n += mark_more($n, mark_fx(mark_plot_owner($plotId), 'gxp', $markCtx));   // F04 lasting marks ($markCtx: the crop, for crop perks)
+    $owner = mark_plot_owner($plotId);
+    $n += mark_more_kept($owner, 'gxp', $n, mark_fx($owner, 'gxp', $markCtx));   // F04 lasting marks ($markCtx: the crop, for crop perks)
     $xp = (int)$p['garden_xp'] + $n;
     $level = (int)$p['garden_level'];
     while ($xp >= garden_xp_for_level($level + 1)) {
@@ -649,7 +652,7 @@ function eat_item(array $u, int $itemId, ?bool $confirm = null): array
             $mkCtx = mark_ctx_here($uid) + mark_ctx_item((int)$item['id']);   // F07 lasting marks: energy from dishes, the larger of it and Seasoned
             [$sn, $mk] = mark_vs_old($uid, 'meal', $mkCtx, 'seasoned', 'perk_seasoned');
             if ($homeCooked && $sn > 0) $n += max(1, (int)round($n * $sn / 100));   // 2.6.33
-            if ($item['category'] === 'food') $n += mark_more($n, $mk);
+            if ($item['category'] === 'food') $n += mark_more_kept($uid, 'meal', $n, $mk);
             $pct = ($item['category'] === 'food' && strncmp((string)$item['slug'], 'bought-', 7) !== 0) ? calling_perk($u, 'meal_energy_pct') : 0;   // v0.9.1 (v0.9.4: a percent, not +1): home-cooked meals only
             if ($pct > 0) $n += max(1, (int)round($n * $pct / 100));
             // whole numbers written into the SQL so the comparison is numeric (SQLite compares bound values as text)
@@ -717,13 +720,19 @@ function gnome_name(array $u): string
  * v2.0.88: gnome_avatar() plus the Puzzle Pals the gnome has taken along (companions at the feet). gnome_avatar() itself stays plain because trek.php, trek_art.php
  * and scene.php re-embed its svg. Cheap gate first: setting off or a tiny avatar = the plain avatar with no query and no extra file loaded.
  */
-function gnome_avatar_pals(array $u, int $size = 96): string
+function gnome_avatar_pals(array $u, int $size = 96, bool|string $looks = false): string
 {
     require_once __DIR__ . '/gnome25.php';
     $svg = gnome25_avatar($u, $size) ?: gnome_avatar($u, $size);   // v2.5.33: the 2.5D gnome wherever the avatar is shown (My Gnome, Today, nav, profile)
-    if ($size < 30 || setting('ppal_party') !== '1') return $svg;
+    $mkCss = '';
+    if ($looks !== false && $size >= 30 && !empty($u['id']) && mark_hooks_on()) {   // A6 looks (lasting marks): true = every avatar look (profile), 'today' = the mittens only
+        require_once __DIR__ . '/stop_mark_looks.php';
+        $svg = mark_looks_avatar($u, $svg, $looks === 'today' ? ['knitted_while_you_waited'] : []);
+        $mkCss = str_contains($svg, 'mkl-av') ? mark_looks_css() : '';
+    }
+    if ($size < 30 || setting('ppal_party') !== '1') return $mkCss . $svg;
     require_once __DIR__ . '/puzzle_pals.php';
-    return ppal_avatar($u, $size, $svg);
+    return $mkCss . ppal_avatar($u, $size, $svg);
 }
 
 function gnome_avatar(array $u, int $size = 96): string

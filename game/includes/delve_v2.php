@@ -13,6 +13,7 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/delve_route.php';
+require_once __DIR__ . '/stop_mark_flags.php';   // lasting marks s6b: the info flags
 require_once __DIR__ . '/delve_stamp.php';
 
 /** Floor objects by node kind for a generated floor (the last spot is the farthest room: the way down E, or the guardian B). */
@@ -313,6 +314,15 @@ function dv2_enc_step(array &$sc, int $x, int $y): bool
     return true;
 }
 
+/** A2 lasting marks: 1 when this walk's first step in the delve is free (a charge for it, taken now); 0 when the torch is out or none fits. */
+function dv2_mark_free_step(int $uid, array $lm, int $torch): int
+{
+    require_once __DIR__ . '/stop_mark_hooks.php';
+    if ($torch < 1 || !$lm || !mark_hooks_on()) return 0;
+    $s = dv2_slug($lm);
+    return mark_charge_fire_one($uid, 'torch_step_in_a_named_delve', ['delve' => [$s, str_replace('-', '_', $s)], 'region' => mark_region_code((int)($lm['region_id'] ?? 0))]) ? 1 : 0;
+}
+
 /** Walk to a tile on the floor. Server side checks: seen, a way there, not busy. Torch burns per step. Returns [ok, message]. */
 function dv2_walk(array $u, array &$exp, array &$sc, int $tx, int $ty): array
 {
@@ -336,16 +346,18 @@ function dv2_walk(array $u, array &$exp, array &$sc, int $tx, int $ty): array
     $wet = 0;
     $met = false;
     $n = count($path);
+    $free = $n > 0 ? dv2_mark_free_step($uid, (array)$sc['lm'], $torch) : 0;   // A2 lasting marks: the first step of the day in this delve burns no torch
     foreach ($path as $i => [$px, $py]) {
         $walked[] = [$px, $py];
         $pt = tm_tile($map, $px, $py);
-        $torch = max(0, $torch - dv_step_cost($pt));
+        $torch = max(0, $torch - max(0, dv_step_cost($pt) - ($i === 0 ? $free : 0)));
         tm_reveal($sc['seen'], $map['w'], $map['h'], $px, $py, dv2_light($uid, $torch));
         if ($pt === 'W') $wet++;
         if ($i === $n - 1 && $live) break;   // the object at the end has its own say
         if (dv2_enc_step($sc, $px, $py)) { $met = true; [$tx, $ty] = [$px, $py]; $live = false; break; }   // a wandering creature stops the walk here
     }
     $msg = [];
+    if ($free) $msg[] = '🏅 A lasting mark: your first step did not burn the torch.';
     if ($wet > 0) {   // hazard ground: the delve's own effect, a tile at a time
         $fx = dv_hazard_fx(dv2_slug((array)$sc['lm']), dv2_level($sc, $exp));
         $lost = $fx['n'] * $wet;
@@ -415,6 +427,8 @@ function dv2_menu_html(array $u, array $exp, array $sc, bool $busy): string
     $o .= '<form method="post" class="dv2routeform">' . csrf_field() . '<input type="hidden" name="do" value="route">';
     $atRow = $at === null ? -1 : (int)dv_route_node($route, $at)['row'];
     $last = count($route['rows']) - 1;
+    $mkKinds = [];   // lasting marks s6b: Songline Hummed Back (the kinds of room walked into on earlier runs of the Red Rock Songlines)
+    if (dv2_slug((array)$sc['lm']) === 'the-red-rock-songlines' && ($mkT = mark_flag_fx((int)$u['id'], 'delve_menu', ['u' => $u, 'lm' => $sc['lm']])['text'])) $mkKinds = explode(',', $mkT[0]);
     foreach ($route['rows'] as $r => $row) {   // v2.6.38: the whole route stays on show: the path you took lit, the other rooms of rows behind you greyed out
         $past = $r <= $atRow;
         $o .= '<div class="dv2row' . ($past ? ' past' : ($r === $atRow + 1 ? ' next' : '')) . '" data-row="' . $r . '"><span class="dv2stage" aria-hidden="true">' . ($r === $last ? '★' : $r + 1) . '</span>';
@@ -426,7 +440,8 @@ function dv2_menu_html(array $u, array $exp, array $sc, bool $busy): string
             $size = $known && isset($n['tier']) && $n['kind'] !== 'boss' ? ' <small>' . DV2_SIZE[$n['tier']] . '</small>' : '';
             $off = $past && !$was;   // a room you passed by: can't be picked any more
             $cls = 'dv2node' . ($isChoice ? ' go' : '') . ($was ? ' was' : '') . ($was && $n['id'] === $at ? ' here' : '') . ($off ? ' off' : '') . (!$known ? ' unk' : '') . ($n['kind'] === 'boss' ? ' boss' : '');
-            if ($isChoice) $o .= '<button type="submit" class="' . $cls . '" name="pick" value="' . e($n['id']) . '"><span class="dv2ico" aria-hidden="true">' . $ico . '</span>' . e($label) . $size . '</button>';
+            $mkDot = $isChoice && in_array($n['kind'], $mkKinds, true) ? '<span class="dv2tick mkf" data-mkf="songline_hummed_back" aria-hidden="true">•</span><span class="vh">walked before</span>' : '';   // ART BACKLOG A5: a songline dot
+            if ($isChoice) $o .= '<button type="submit" class="' . $cls . '" name="pick" value="' . e($n['id']) . '"><span class="dv2ico" aria-hidden="true">' . $ico . '</span>' . e($label) . $size . $mkDot . '</button>';
             else $o .= '<span class="' . $cls . '"' . ($known && !$off ? '' : ' role="img" aria-label="' . ($off ? 'Not taken' : 'Not yet seen') . '"') . '><span class="dv2ico" aria-hidden="true">' . $ico . '</span>' . ($known ? e($label) : '') . $size . ($was ? '<span class="dv2tick" aria-hidden="true">✓</span>' : '') . '</span>';
         }
         $o .= '</div>';
@@ -492,8 +507,10 @@ function dv2_floor_html(array $u, array $exp, array $sc, bool $busy, bool $fight
     $light = dv2_light($uid, $torch) + 1;
     require_once __DIR__ . '/fight_scene.php';
     [$fightOver_html, $fightDock, $fightOver] = fight_map_over($u, $exp, $sc, $win, $fightOver);   // a fight (or its end scene) plays over the floor; the gnome is the stage's then
+    require_once __DIR__ . '/stop_mark_looks.php';
+    $mkl = mark_looks_delve($u, $exp, $torch, dv2_slug((array)$sc['lm']), $win, (int)$sc['x'], (int)$sc['y']);   // A6 looks (lasting marks): glow moss, Coralscatter blue-green, fireflies
     $svg = tm_render_svg($map, $land, ['px' => $sc['x'], 'py' => $sc['y'], 'seen' => $sc['seen'], 'x0' => $win['x0'], 'y0' => $win['y0'], 'cols' => DM_VIEW, 'rows' => DM_VIEW,
-        'light' => $light, 'haz' => [$haz[0], $haz[2]], 'tokens' => $tokens, 'walk' => $walk, 'me' => $fightOver ? '' : trek_art_me($u)]);
+        'light' => $light, 'haz' => [$haz[0], $haz[2]], 'tokens' => $tokens, 'walk' => $walk, 'me' => $fightOver ? '' : trek_art_me($u)] + ($mkl['glow'] !== '' ? ['glow' => $mkl['glow']] : []));
     $btn = '';
     for ($j = 0; $j < DM_VIEW; $j++) {
         for ($i = 0; $i < DM_VIEW; $i++) {
@@ -524,8 +541,8 @@ function dv2_floor_html(array $u, array $exp, array $sc, bool $busy, bool $fight
     if ($walk) $data .= ' data-walk="' . e(implode(';', array_map(fn($p) => $p[0] . ',' . $p[1], $walk['p']))) . '"';
     $legend = '<span>✨ Find</span><span>⚔️ Creature</span><span>🪤 Trap</span><span>🎁 Chest</span><span>🕳️ Way down</span>'
         . (strpos(implode('', $map['t']), 'W') !== false ? '<span>' . $haz[0] . ' ' . e($haz[1]) . ' (' . ($hfx['kind'] === 'hp' ? '-' . $hfx['n'] . ' ❤️' : '-' . ($hfx['n'] + DV_HAZARD_COST) . ' 🔦') . ')</span>' : '');
-    return '<div class="tmwrap dv2wrap tm-' . e($land) . ($busy ? ' busy' : '') . '"><form method="post" class="tmform">' . csrf_field() . '<input type="hidden" name="do" value="go">'
-        . '<div class="tilemap tm-cave' . ($fightOver ? ' tm-fight' : '') . '" role="group" aria-label="Delve floor"' . $data . '><div class="tmview"><div class="tmstage">' . $svg
+    return $mkl['css'] . '<div class="tmwrap dv2wrap tm-' . e($land) . ($busy ? ' busy' : '') . '"><form method="post" class="tmform">' . csrf_field() . '<input type="hidden" name="do" value="go">'
+        . '<div class="tilemap tm-cave' . ($fightOver ? ' tm-fight' : '') . '" role="group" aria-label="Delve floor"' . $data . '><div class="tmview"><div class="tmstage">' . $svg . $mkl['svg']
         . '<svg class="tmpv" viewBox="0 0 ' . (DM_VIEW * TM_UNIT) . ' ' . (DM_VIEW * TM_UNIT) . '" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg><span class="tmchip" hidden></span>'
         . '<div class="tmgrid">' . $btn . '</div>' . $fightOver_html . '</div></div></div></form>' . $fightDock . '<p class="tmlegend" aria-hidden="true">' . $legend . '</p></div>';
 }

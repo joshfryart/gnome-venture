@@ -371,6 +371,7 @@ function tm_render_svg(array $map, string $theme, array $state): string
 {
     $C = TM_UNIT;
     $P = tm_palette($theme);
+    if (!empty($state['glow'])) $P['glow'] = (string)$state['glow'];   // lasting marks A6 (glow moss, Coralscatter): the torch's glow colour
     $w = $map['w'];
     $h = $map['h'];
     $seen = (string)($state['seen'] ?? '');

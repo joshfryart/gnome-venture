@@ -390,7 +390,7 @@ function gclock_camp_cook(int $uid, array $r): string
     [$ok, $msg, $info] = cook_start($u, $r, 1, 1, true);
     if (!$ok) return 'The camp meal did not work out: ' . $msg;
     foreach ($info['ids'] as $id) q('UPDATE cook_pots SET ready_tick = ?, ready_at = ? WHERE id = ?', [gclock_user_tick($uid), now(), $id]);
-    return '🍲 Your camp meal is ready to collect.';
+    return '🍲 Your camp meal is ready to collect.' . (($info['mk'] ?? []) ? ' ' . implode(' ', $info['mk']) : '');
 }
 
 function gclock_rest_do(int $uid, string $key, array $u): array

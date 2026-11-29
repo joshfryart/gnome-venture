@@ -13,6 +13,7 @@ declare(strict_types=1);
  * Every form posts where it did before: inventory.php (eat / read / open_packet / mend) and crafting.php (make / collect / collect_all).
  */
 require_once __DIR__ . '/items.php';
+require_once __DIR__ . '/stop_mark_flags.php';   // lasting marks s6b: the info flags
 require_once __DIR__ . '/crafting.php';
 require_once __DIR__ . '/tools.php';
 require_once __DIR__ . '/almanac.php';
@@ -73,6 +74,7 @@ function sh_bag_entries(array $u, array $items, string $hid): array
     $inUse = [];   // the tool of each job the gnome uses now
     foreach (array_keys(TOOL_TYPES) as $tt) if ($bt = best_tool($uid, $tt)) $inUse[(int)$bt['id']] = true;
     $newSince = gmdate('Y-m-d H:i:s', time() - 3600);   // "New": got in the last hour
+    $mkNode = mark_hooks_on() ? player_node($u) : null;   // lasting marks s6b: the satchel flags read where the gnome stands
     $out = [];
     foreach ($items as $i) {
         $id = (int)$i['id'];
@@ -136,6 +138,12 @@ function sh_bag_entries(array $u, array $items, string $hid): array
               . ($status === 'use' ? ' <span class="tag shok">In use</span>' : ($isTool ? ' <span class="tag">Spare</span>' : '')) . ($flag !== '' ? ' <span class="tag shflag">' . e($flag) . '</span>' : '');
         $sub = 'You have <b>×' . number_format((int)$i['qty']) . '</b>' . ($price > 0 ? ' · worth ' . money($price) . ' each' : '');
         $small = implode(' · ', array_filter([$status === 'use' ? 'in use' : '', $broken ? 'broken' : '', $untasted ? '✨' . ($perm ? 'rare taste' : 'untasted') : '']));   // the ×count is the badge on the tile's icon
+        if ($mkNode !== null && !$broken) {   // lasting marks s6b: what the satchel info flags add to a tile (tags, a small line, a panel line)
+            $mkFx = mark_flag_fx($uid, 'satchel_item', ['u' => $u, 'item' => $i, 'IL' => $IL, 'node' => $mkNode, 'wear' => $wear]);
+            if ($mkFx['tag']) $tags .= ' ' . implode(' ', $mkFx['tag']);
+            if ($mkFx['text']) $small = implode(' · ', array_filter(array_merge([$small], $mkFx['text'])));
+            if ($mkFx['line']) $b = implode('', $mkFx['line']) . $b;
+        }
         $out[] = [
             'id' => $id, 'item' => $i, 'name' => (string)$i['name'], 'count' => (int)$i['qty'], 'status' => $status, 'group' => $g, 'flag' => $flag, 'rarity' => $rl,
             'small' => e($small), 'tags' => $tags, 'sub' => $sub, 'panel' => $b . ($acts ? '<div class="p2acts shacts">' . implode('', $acts) . '</div>' : ''),
@@ -232,7 +240,9 @@ function sh_craft_entries(array $u, string $tab, array $recipes, array $stations
         $pic = $known && $item ? sh_icon($item, 'lg') : '❔';
         $head = '<div class="shdh"><span class="p2big" aria-hidden="true">' . $pic . '</span><span class="p2dt"><b class="p2name">' . e((string)$r['name']) . '</b>'
               . '<span class="p2tags">' . ($tw ? '<span class="tag">' . $tw[0] . ' ' . e($tw[1]) . '</span>' : '<span class="tag">' . CRAFT_CATEGORIES[$tab][1] . ' ' . e(strtolower(CRAFT_CATEGORIES[$tab][0])) . '</span>')
-              . (!empty($r['new']) ? ' <span class="tag">new!</span>' : '') . '</span>'
+              . (!empty($r['new']) ? ' <span class="tag">new!</span>' : '')
+              . ($known && $tab === 'cooking' && ($mkTg = mark_flag_fx($uid, 'recipe_item', ['u' => $u, 'tab' => $tab, 'recipe' => (int)$r['id']])['tag']) ? ' ' . implode(' ', $mkTg) : '')   // lasting marks s6b: Rice-Paper Labels
+              . '</span>'
               . '<small class="p2sub">' . ($known ? ($tab === 'cooking' ? e(buff_text($r['effects'], $u, true, (int)$r['output_item_id'])) : 'Makes ' . (int)$r['output_qty'] . ' × ' . e((string)$r['out_name']) . (($ff = item_food_line((string)$r['effects'], $u, true, (int)$r['output_item_id'])) !== '' ? ' · ' . e($ff) : '')) : 'Not discovered yet') . '</small></span>';
         if ($known) {
             $when = ($cost ? '⚡<b>' . $cost . '</b> each' : 'No energy') . ($fee ? ' · ' . money($fee) . ' each' : '') . ($timeTxt ? ' · ⏱ <b>' . e($timeTxt) . '</b>' : '')

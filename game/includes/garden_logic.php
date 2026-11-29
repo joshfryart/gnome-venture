@@ -1017,6 +1017,38 @@ function nice_time(int $s): string
 }
 
 /**
+ * What a no-till bed's weeds will be after $hours more garden hours, read only: the weed lines of bed_tick() run forward from its upkeep clock
+ * (mulch wears down an hour at a time, bare soil weeds faster, wind speeds weeds up). Night-Scented Bed uses it to mark beds that will need pulling.
+ */
+function garden_weeds_after(array $t, int $hours): int
+{
+    $weeds = clamp100((int)($t['weeds'] ?? 0));
+    if (($t['method'] ?? '') !== 'notill' || $hours < 1) return $weeds;
+    $plotId = (int)($t['plot_id'] ?? 0);
+    $gOn = gclock_on() && $plotId > 0;
+    $nowT = $gOn ? gclock_plot_vnow($plotId) : time();
+    $last = ts($t['maint_at'] ?? null) ?: $nowT;
+    $owner = $plotId > 0 ? (q_one('SELECT u.* FROM users u JOIN plots p ON p.user_id = u.id WHERE p.id = ?', [$plotId]) ?: []) : [];
+    if (calling_perk($owner, 'no_weeds') > 0) return $weeds;
+    $weedSlow = max(1, calling_perk($owner, 'weed_slow', 1));
+    if (!empty($t['_hedge'])) $weedSlow *= 2;
+    $weedClim = max(0.1, 1 + (int)($t['_clim']['weeds'] ?? 0) / 100);
+    $weedMulched = max(1, (int)round(max(1, (int)setting('notill_weed_hours')) * $weedSlow / $weedClim));
+    $weedBare = max(1, (int)round(max(1, (int)setting('notill_weed_hours_bare')) * $weedSlow / $weedClim));
+    $mulchForever = calling_perk($owner, 'mulch_forever') > 0;
+    $mulch = (int)($t['mulch'] ?? 0);
+    $hourIndex = intdiv(max($last, $nowT), 3600);   // the upkeep clock is caught up when the bed is shown: look ahead from now
+    for ($h = 1; $h <= $hours; $h++) {
+        $abs = $hourIndex + $h;
+        $bare = $mulch <= 0;
+        if (!$mulchForever) $mulch = max(0, $mulch - 1);
+        $period = function_exists('garden_wind_weeds') ? garden_wind_weeds($plotId, $abs * 3600, $bare ? $weedBare : $weedMulched) : ($bare ? $weedBare : $weedMulched);
+        if ($abs % max(1, $period) === 0) $weeds = clamp100($weeds + 1);
+    }
+    return $weeds;
+}
+
+/**
  * The Soil Probe's advice (v0.7.30): the crops this gnome knows that would do best in this square right now.
  * Scores: the square's level of the crop's favourite nutrient, native speed here, and whether the soil is rich enough.
  * Returns up to $n of [plant, why].

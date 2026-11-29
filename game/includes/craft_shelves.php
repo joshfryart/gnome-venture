@@ -123,6 +123,7 @@ $potsOn = $tab === 'cooking' && cook_pots_on() && $stations['cooking'] !== 0;   
     <?php endif; ?>
   </div>
 </section>
+<?= implode('', mark_flag_fx($uid, 'craft_top', ['u' => $u, 'tab' => $tab])['line']) /* lasting marks s6b: Mill-Clock Regular */ ?>
 <?php // v2.4.0: the long list is a closed fold: the scene popovers do the crafting. It opens by itself for a tapped object, a search, a List pick or an open recipe (and without JS) ?>
 <details class="craftall<?= $pop ? ' craftall--pop' : '' ?>" id="shelves-all"<?= ($pop || $obj || $qs !== '' || $show !== '' || $selId > 0) ? ' open' : '' ?>><summary><b>All recipes</b> <small class="muted"><?= $n['ready'] ?> ready · <?= $n['missing'] ?> missing · <?= $n['unknown'] ?> to discover</small></summary>
 <div class="p2head shhead craftallhd">

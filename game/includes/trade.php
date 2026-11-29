@@ -315,6 +315,7 @@ function buy_listing(array $u, int $listingId, int $qty): array
     notify((int)$l['seller_id'], '🏷️ ' . pname($u) . ' bought ' . $qty . ' × ' . $l['name'] . ' from your stall. You earn ' . money($cost - $tax)
         . ($tax ? ' (after ' . money($tax) . ' market fee)' : '') . '.');
     db()->commit();
+    if (mark_hooks_on()) { require_once __DIR__ . '/stop_mark_flags.php'; mark_last_buy_note($uid, (int)$l['item_id'], $cost, $qty); }   // No Bargain Without Tea
     return [true, 'You buy ' . $qty . ' × ' . $l['name'] . ' for ' . money($cost) . '.'];
 }
 

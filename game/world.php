@@ -168,6 +168,8 @@ if ($mv2 !== ''): ?>
   </div>
 <?php endif; ?>
 <?= region_panel($u, $mapRegion) ?>
+<?php $mkNotes = implode('', mark_flag_fx((int)$u['id'], 'world_map', ['u' => $u, 'rid' => $mapRegion])['line']);   // lasting marks s6b: the World-map flags
+if ($mkNotes !== ''): ?><section class="box mkf-notes"><h3>📜 Map notes</h3><?= $mkNotes ?></section><?php endif; ?>
 <?php endif; ?>
 <?php if (!$gn): ?>
 <div class="mapfolds">
@@ -240,7 +242,8 @@ $GL = LANDSCAPES[$gatherLand] ?? ['🌱', ucfirst($gatherLand)]; ?>
           <form method="post" class="inline"><?= csrf_field() ?><input type="hidden" name="do" value="travel"><input type="hidden" name="region_id" value="<?= (int)$r['id'] ?>"><button class="btn small alt isclosed">Why?</button></form>
         <?php elseif (!can_fast_travel($u, (int)$r['id'])): ?><span class="muted">🔒 walk there first</span><?php else: ?>
           <form method="post" class="inline"><?= csrf_field() ?><input type="hidden" name="do" value="travel"><input type="hidden" name="region_id" value="<?= (int)$r['id'] ?>">
-            <button class="btn small">🧭 Travel<?php $tc = seek_travel_cost($u, (int)$r['id']); ?> · <?= $tc > 0 ? money($tc) : 'free' ?></button></form><?php endif; ?></span>
+            <button class="btn small">🧭 Travel<?php $tc = seek_travel_cost($u, (int)$r['id']); ?> · <?= $tc > 0 ? money($tc) : 'free' ?></button></form>
+          <?= implode(' ', mark_flag_fx((int)$u['id'], 'fasttravel', ['u' => $u, 'rid' => (int)$r['id']])['tag']) /* lasting marks s6b: Lizard on the Bollard */ ?><?php endif; ?></span>
       </div>
     <?php endforeach; ?>
     </div>

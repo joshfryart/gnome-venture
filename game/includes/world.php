@@ -265,6 +265,27 @@ function travel_blocked(array $u): string
     return '';
 }
 
+/**
+ * What a fast travel to a region costs this gnome right now: ['free' => bool, 'cost' => Petals, 'energy' => energy, 'mkFrom' => mark ctx, 'mkFt' => the A1 charge ready for it].
+ * travel_to() pays exactly this (lasting marks s6b: the World page's Lizard on the Bollard shows the energy you would have left).
+ */
+function travel_quote(array $u, int $regionId): array
+{
+    $home = home_region($u);
+    require_once __DIR__ . '/journey.php';
+    $free = ($home && (int)$home['id'] === (int)$regionId) || journey_benefit((int)$u['id'], 'free_travel', (int)$regionId);   // v0.7.65: a Journey project
+    $cost = $free ? 0 : (int)setting('travel_cost');
+    $energy = $free ? 0 : (int)setting('travel_energy');
+    // v0.9.1: calling perks (Wayfinder): a Petals discount and less energy, by calling tier
+    $cost = (int)round($cost * (100 - calling_perk($u, 'fast_travel_discount')) / 100);
+    $energy = max(0, $energy - calling_perk($u, 'fast_travel_energy_minus'));
+    $mkFrom = mark_ctx_here((int)$u['id']);   // lasting marks: a fast travel starts where the gnome stands
+    $cost = mark_less($cost, mark_fx((int)$u['id'], 'travel', $mkFrom));   // F18 fast travel cost
+    $mkFt = mark_charges_ready((int)$u['id'], 'fast_travel', $mkFrom);   // A1 lasting marks: 1 energy less, taken once the travel is paid
+    $energy = mark_charge_energy($mkFt, $energy);
+    return ['free' => $free, 'cost' => $cost, 'energy' => $energy, 'mkFrom' => $mkFrom, 'mkFt' => $mkFt];
+}
+
 function travel_to(array $u, int $regionId): array
 {
     if (($why = travel_blocked($u)) !== '') return [false, $why];
@@ -278,18 +299,7 @@ function travel_to(array $u, int $regionId): array
     if (!can_fast_travel($u, (int)$target['id'])) {   // v0.7.43: walk there once first
         return [false, 'You haven’t been to ' . $target['gnomish_name'] . ' yet. Walk the roads there once (recommended level ' . region_min_level((int)$target['id']) . '), then you can travel straight there any time.'];
     }
-    $home = home_region($u);
-    require_once __DIR__ . '/journey.php';
-    $free = ($home && (int)$home['id'] === (int)$target['id']) || journey_benefit((int)$u['id'], 'free_travel', (int)$target['id']);   // v0.7.65: a Journey project
-    $cost = $free ? 0 : (int)setting('travel_cost');
-    $energy = $free ? 0 : (int)setting('travel_energy');
-    // v0.9.1: calling perks (Wayfinder): a Petals discount and less energy, by calling tier
-    $cost = (int)round($cost * (100 - calling_perk($u, 'fast_travel_discount')) / 100);
-    $energy = max(0, $energy - calling_perk($u, 'fast_travel_energy_minus'));
-    $mkFrom = mark_ctx_here((int)$u['id']);   // lasting marks: a fast travel starts where the gnome stands
-    $cost = mark_less($cost, mark_fx((int)$u['id'], 'travel', $mkFrom));   // F18 fast travel cost
-    $mkFt = mark_charges_ready((int)$u['id'], 'fast_travel', $mkFrom);   // A1 lasting marks: 1 energy less, taken once the travel is paid
-    $energy = mark_charge_energy($mkFt, $energy);
+    ['free' => $free, 'cost' => $cost, 'energy' => $energy, 'mkFrom' => $mkFrom, 'mkFt' => $mkFt] = travel_quote($u, (int)$target['id']);
     db()->beginTransaction();
     $market = q_val("SELECT id FROM locations WHERE region_id = ? AND kind = 'market' ORDER BY id LIMIT 1", [$target['id']]);
     if (q('UPDATE users SET coins = coins - ?, energy = energy - ?, location = ?, location_id = ?, arrived_at = ? WHERE id = ? AND coins >= ? AND energy >= ?',
@@ -422,6 +432,7 @@ function buy_from_shop(array $u, int $stockId, int $qty): array
     give_item((int)$u['id'], (int)$s['item_id'], $qty);
     $mkLine = mark_buy_charges((int)$u['id'], (int)$s['sid'], (int)$s['item_id'], (string)$s['item_category'], (string)$s['name']);   // A3 lasting marks: one extra
     db()->commit();
+    if (mark_hooks_on()) { require_once __DIR__ . '/stop_mark_flags.php'; mark_last_buy_note((int)$u['id'], (int)$s['item_id'], (int)$cost, $qty); }   // No Bargain Without Tea: what was paid, for every gnome
     return [true, "You buy $qty × {$s['name']}" . ($back > 0 ? ' (' . $back . ($drawer ? ' from the bottom drawer)' : ' from the back room)') : '') . ' for ' . number_format($cost) . ' ' . setting('currency_name') . '.' . ($mkLine !== '' ? ' ' . $mkLine . '.' : ''), $cost, (string)$s['name']];
 }
 
@@ -572,6 +583,21 @@ function shop_sell_bonus(int $uid, int $shopId): int
     return (int)(journey_benefit($uid, 'sell_bonus', $rid) ?? 0);
 }
 
+/**
+ * What a shop pays this gnome for ONE of an item right now: the first chunk's price sell_to_shop() pays, with the F01 lasting mark on top (never past the
+ * buy-back floor). The part under one coin that sell_to_shop carries over between sales is not counted, so this is never more than the sale gives.
+ * Read-only (the Shell-Weight Scales on the satchel tile).
+ */
+function sell_quote_each(array $u, array $item, int $shopId): int
+{
+    $uid = (int)$u['id'];
+    $each = sell_price_with_bonus($item, $u, shop_sell_bonus($uid, $shopId));
+    $mk = mark_fx($uid, 'sell', mark_ctx_shop($shopId, (int)$item['id']));
+    if ($mk <= 0) return $each;
+    $room = ($cap = shop_buy_floor((int)$item['id'], $u)) === null ? $each : max(0, $cap - $each);
+    return $each + min($room, mark_more($each, $mk));
+}
+
 function sell_to_shop(array $u, int $itemId, int $qty, int $shopId = 0): array
 {
     $item = q_one("SELECT * FROM items WHERE id = ? AND category IN ('produce','flower','food','part','forage','arrangement','packet')", [$itemId]);
@@ -596,7 +622,7 @@ function sell_to_shop(array $u, int $itemId, int $qty, int $shopId = 0): array
         if ($mk > 0) $room += (($cap = shop_buy_floor($itemId, $u)) === null ? $each : max(0, $cap - $each)) * $n;
         try { market_volume_add($itemId, $n); } catch (PDOException $e) { /* pressure is a nicety */ }   // v1.0.0: selling lots of one thing lowers its price a little
     }
-    $total += min($room, mark_more($total, $mk));
+    $total += min($room, mark_more_kept((int)$u['id'], 'sell', $total, $mk));
     q('UPDATE users SET coins = coins + ? WHERE id = ?', [$total, $u['id']]);
     $mkLine = implode('. ', array_filter(array_merge([mark_coins_line(mark_coins_on((int)$u['id'], 'first_sale_at_the_stops_stall', $mkCtx))],   // A4: a stall's first sale of the game day
         array_map(fn($l) => '🏅 ' . $l, mark_charge_lines(mark_charges_fire((int)$u['id'], 'first_sale_at_the_stops_stall', $mkCtx))))));   // A3: the stallholder adds something
