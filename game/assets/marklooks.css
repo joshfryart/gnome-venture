@@ -1,0 +1,82 @@
+/* Lasting marks A6 "looks" (includes/stop_mark_looks.php, data/mark_looks.php). Decoration only: aria-hidden, CSS motion, off for reduced motion.
+   Pictures drop in as assets/img/perks/<key>.png (no code). Loaded the first time a look renders on a page. */
+.mkl-yard,.mkl-map,.mkl-kit{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;display:block}
+.mkl-i,.mkl-pin,.mkl-kite,.mkl-flags,.mkl-petal,.mkl-fly,.mkl-bead,.mkl-aurora,.mkl-orbit,.mkl-shadow{transform-box:fill-box;transform-origin:center}
+.mkl-orbit{transform-box:view-box;transform-origin:0 0;animation:mkl-spin 9s linear infinite}
+.mkl-i.se-spring{filter:hue-rotate(0deg)}.mkl-i.se-summer{filter:hue-rotate(90deg)}.mkl-i.se-autumn{filter:hue-rotate(200deg)}.mkl-i.se-winter{filter:hue-rotate(300deg)}
+.mkl-av{pointer-events:none}
+.mkl-lampglow{fill:#ffd56a;opacity:.4}
+.mkl-bluedoor{mix-blend-mode:color}
+.mkl-bead.glow circle{fill:#ffc44d;filter:drop-shadow(0 0 3px #ffb02e)}
+.mkl-shimmer{animation:mkl-glow 3s ease-in-out infinite}
+.mkl-mere{mix-blend-mode:multiply}
+/* motion */
+.mkl-fx-bob{animation:mkl-bob 2.4s ease-in-out infinite}
+.mkl-fx-sway,.mkl-kite,.mkl-flags{animation:mkl-sway 3.2s ease-in-out infinite}
+.mkl-fx-drift{animation:mkl-drift 6s ease-in-out infinite alternate}
+.mkl-fx-fly{animation:mkl-fly 9s ease-in-out infinite alternate}
+.mkl-fx-spin,.mkl-pin{animation:mkl-spin 6s linear infinite}
+.mkl-pin.fast{animation-duration:1.5s}
+.mkl-fx-glow,.mkl-aurora{animation:mkl-glow 5s ease-in-out infinite}
+.mkl-fx-cross{animation:mkl-cross 20s linear 1 forwards}
+.mkl-fx-rise{animation:mkl-rise 4s ease-in infinite}
+.mkl-petal{animation:mkl-petal 9s linear infinite}
+.mkl-petal:nth-of-type(2n){animation-delay:-3s}.mkl-petal:nth-of-type(3n){animation-delay:-6s}.mkl-petal:nth-of-type(5n){animation-delay:-1.5s}
+.mkl-fly{animation:mkl-glow 1.8s ease-in-out infinite}
+.mkl-fly:nth-of-type(2){animation-delay:-.6s}.mkl-fly:nth-of-type(3){animation-delay:-1.2s}
+@keyframes mkl-bob{50%{transform:translateY(-3px)}}
+@keyframes mkl-sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes mkl-drift{to{transform:translateX(30px)}}
+@keyframes mkl-fly{to{transform:translateX(60px) translateY(-6px)}}
+@keyframes mkl-spin{to{transform:rotate(360deg)}}
+@keyframes mkl-glow{0%,100%{opacity:.25}50%{opacity:.6}}
+@keyframes mkl-cross{to{transform:translateX(120px)}}
+@keyframes mkl-rise{0%{transform:translateY(0);opacity:.9}100%{transform:translateY(-10px);opacity:0}}
+@keyframes mkl-petal{0%{transform:translate(0,-10px);opacity:0}15%{opacity:.9}100%{transform:translate(-60px,240px);opacity:0}}
+@keyframes mkl-fall{to{background-position:0 12px}}
+/* header chip of a looks perk whose picture is not drawn yet */
+.mk-flag.mk-soon{opacity:.6;font-style:italic}
+/* the Garden's Beds tab: image looks as a thin strip */
+.mkl-strip{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0;min-height:0}
+.mkl-strip-i{width:32px;height:32px;image-rendering:pixelated;object-fit:contain}
+/* Today header (positions per key) */
+.todayhead{position:relative}
+.todayhead>.mkl,.todayhead .mkl-in{pointer-events:none}
+.todayhead.mkl-amber{background:linear-gradient(135deg,rgba(255,196,120,.35),rgba(255,160,80,.18))}
+.todayhead>.mkl-k-tin_roof_drumming{position:absolute;left:0;right:0;top:0;height:6px;background:repeating-linear-gradient(100deg,rgba(120,140,170,.55) 0 2px,transparent 2px 7px);background-size:14px 12px;animation:mkl-fall 1s linear infinite}
+.todayhead>.mkl-k-sky_underfoot{position:absolute;left:0;right:0;bottom:0;height:10px;background:linear-gradient(0deg,rgba(135,190,235,.7),rgba(135,190,235,0))}
+.todayhead>.mkl-k-knows_the_chorus{position:absolute;right:12px;top:6px;font-style:normal;opacity:.55;letter-spacing:4px}
+.todayhead>.mkl-k-monkey_has_the_soap{position:absolute;left:0;bottom:2px;width:24px;height:24px}
+.todayhead>.mkl-k-condor_country{position:absolute;right:20px;top:4px;opacity:.35}
+.todayhead>.mkl-k-post_by_canoe{position:absolute;left:0;bottom:0}
+.todayhead>.mkl-k-seal_off_the_slipway{position:absolute;right:6px;bottom:0}
+.todayhead>.mkl-k-the_stones_hum_back{position:absolute;left:30%;bottom:0;opacity:.4}
+.todayhead>.mkl-k-yawn_across_the_water{position:absolute;right:30%;bottom:0;opacity:.5}
+.todayhead .mkl-k-rhythm_in_the_feet,.todayhead .mkl-k-hush_under_the_cedars{display:inline-block;vertical-align:middle;margin-left:4px}
+/* tile-walk map */
+.tmwrap.mkl-zebra{border:6px solid transparent;border-image:repeating-linear-gradient(45deg,#222 0 6px,#f4f4f0 6px 12px) 6}
+.tmwrap.mkl-salt{box-shadow:inset 0 0 0 3px rgba(255,255,255,.7),inset 0 0 12px 4px rgba(255,255,255,.55)}
+/* satchel band */
+.mkl-band{position:relative;width:100%;height:40px;overflow:hidden;margin:0 0 6px;border-radius:6px;pointer-events:none}
+.mkl-band .mkl-k-borrowed_shell{position:absolute;left:0;bottom:2px;width:32px;height:32px}
+.mkl-band.mkl-wax-0{background:repeating-linear-gradient(45deg,#c8431f 0 8px,#f2c230 8px 16px)}
+.mkl-band.mkl-wax-1{background:radial-gradient(circle at 12px 12px,#2f6fd0 0 6px,transparent 7px),#f2c230;background-size:24px 24px}
+.mkl-band.mkl-wax-2{background:repeating-linear-gradient(90deg,#3a9a4a 0 6px,#f4f0e0 6px 10px,#c8431f 10px 16px)}
+.mkl-band.mkl-wax-3{background:conic-gradient(from 45deg at 50% 50%,#7a2c8a 0 25%,#f2c230 0 50%,#7a2c8a 0 75%,#f2c230 0);background-size:20px 20px}
+.mkl-band.mkl-wax-4{background:repeating-radial-gradient(circle at 20px 20px,#d0453a 0 4px,#f4f0e0 4px 8px)}
+.mkl-band.mkl-wax-5{background:linear-gradient(135deg,#1c6e8c 25%,transparent 25%) 0 0/16px 16px,linear-gradient(225deg,#f2c230 25%,#1c6e8c 25%) 0 0/16px 16px}
+.mkl-sand{position:absolute;left:0;right:0;top:0;height:100%}
+.mkl-sand i{position:absolute;top:0;width:4px;height:4px;border-radius:50%;background:#e0b94a;animation:mkl-sandfall 2.2s ease-in 1 forwards}
+.mkl-sand i:nth-child(1){left:6%}.mkl-sand i:nth-child(2){left:14%;animation-delay:.2s}.mkl-sand i:nth-child(3){left:22%;animation-delay:.5s}.mkl-sand i:nth-child(4){left:31%;animation-delay:.1s}
+.mkl-sand i:nth-child(5){left:40%;animation-delay:.4s}.mkl-sand i:nth-child(6){left:49%;animation-delay:.7s}.mkl-sand i:nth-child(7){left:57%;animation-delay:.3s}.mkl-sand i:nth-child(8){left:65%;animation-delay:.6s}
+.mkl-sand i:nth-child(9){left:73%;animation-delay:.15s}.mkl-sand i:nth-child(10){left:81%;animation-delay:.45s}.mkl-sand i:nth-child(11){left:89%;animation-delay:.25s}.mkl-sand i:nth-child(12){left:95%;animation-delay:.55s}
+@keyframes mkl-sandfall{to{transform:translateY(34px);opacity:.2}}
+/* passport */
+.st-stamp.mkl-jade{filter:hue-rotate(95deg) saturate(1.1)}
+.st-pass.mkl-sandpiper .st-regions{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cg fill='none' stroke='%23775533' stroke-width='1'%3E%3Cpath d='M4 4l2 5M6 4l0 5M8 4l-2 5'/%3E%3Cpath d='M16 14l2 5M18 14l0 5M20 14l-2 5'/%3E%3C/g%3E%3C/svg%3E") repeat-y;background-size:24px 24px;background-position:right top}
+/* stop page */
+.mk-bars li.mkl-garland,.mk-plaque.mkl-garland{border:3px dotted #f0a020;border-radius:8px}
+.mk-bars li.mkl-garland::before{content:"🌼 "}
+/* the Perks card's cross-stitch border */
+.mkl-xstitch{border:4px dashed #c0392b;outline:3px dashed #222;outline-offset:-8px;border-radius:6px;padding:4px}
+@media (prefers-reduced-motion:reduce){.mkl,.mkl *,.mkl-i,.mkl-pin,.mkl-kite,.mkl-flags,.mkl-petal,.mkl-fly,.mkl-aurora,.mkl-orbit,.mkl-shimmer,.mkl-sand i,.todayhead>.mkl{animation:none!important}}

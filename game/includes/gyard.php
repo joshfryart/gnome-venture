@@ -172,8 +172,14 @@ function gyard_html(array $u, array $plot, array $built, string $biddy, array $n
             if ($nReady <= 6) $legend .= '<li><a class="hubchip" href="' . e(url('garden.php?t=pic&o=' . $key)) . '" data-pop="' . $id . '"><span class="hubchip-t">' . e($name) . '</span> <small class="hubchip-c">ready</small></a></li>';
         }
     }
+    $mkLooks = '';   // A6 looks (lasting marks): the yard's pictures, between the buildings and their tap boxes
+    if (function_exists('mark_hooks_on') && mark_hooks_on()) {
+        require_once __DIR__ . '/stop_mark_looks.php';
+        [$mkCss, $mkSvg] = mark_looks_host((int)$u['id'], 'yard', mark_looks_plot_facts($plot, $built));
+        if ($mkSvg !== '') $mkLooks = $mkCss . '<svg class="mkl-yard" viewBox="0 0 480 270" preserveAspectRatio="none" aria-hidden="true" focusable="false">' . $mkSvg . '</svg>';
+    }
     return '<link rel="stylesheet" href="' . e(url('assets/gyard.css?v=' . APP_VERSION)) . '">'
-        . '<div class="box gtab gyard" id="gyard"><div class="gy-scene"><img class="gy-ground" src="' . e(url('assets/img/gyard/ground.png')) . '" alt="The garden yard">' . $sprites . $hits . '</div>'
+        . '<div class="box gtab gyard" id="gyard"><div class="gy-scene"><img class="gy-ground" src="' . e(url('assets/img/gyard/ground.png')) . '" alt="The garden yard">' . $sprites . $mkLooks . $hits . '</div>'
         . '<p class="help gy-hint">Tap a building to open it. A gold ! means something is ready.</p>'
         . ($legend !== '' ? '<ul class="hubleg">' . $legend . '</ul>' : '')
         . '<p class="gy-tools"><a class="btn alt" href="' . e(url('garden.php?t=bld&list=1')) . '">List version</a></p>'

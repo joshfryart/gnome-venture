@@ -720,13 +720,19 @@ function gnome_name(array $u): string
  * v2.0.88: gnome_avatar() plus the Puzzle Pals the gnome has taken along (companions at the feet). gnome_avatar() itself stays plain because trek.php, trek_art.php
  * and scene.php re-embed its svg. Cheap gate first: setting off or a tiny avatar = the plain avatar with no query and no extra file loaded.
  */
-function gnome_avatar_pals(array $u, int $size = 96): string
+function gnome_avatar_pals(array $u, int $size = 96, bool|string $looks = false): string
 {
     require_once __DIR__ . '/gnome25.php';
     $svg = gnome25_avatar($u, $size) ?: gnome_avatar($u, $size);   // v2.5.33: the 2.5D gnome wherever the avatar is shown (My Gnome, Today, nav, profile)
-    if ($size < 30 || setting('ppal_party') !== '1') return $svg;
+    $mkCss = '';
+    if ($looks !== false && $size >= 30 && !empty($u['id']) && mark_hooks_on()) {   // A6 looks (lasting marks): true = every avatar look (profile), 'today' = the mittens only
+        require_once __DIR__ . '/stop_mark_looks.php';
+        $svg = mark_looks_avatar($u, $svg, $looks === 'today' ? ['knitted_while_you_waited'] : []);
+        $mkCss = str_contains($svg, 'mkl-av') ? mark_looks_css() : '';
+    }
+    if ($size < 30 || setting('ppal_party') !== '1') return $mkCss . $svg;
     require_once __DIR__ . '/puzzle_pals.php';
-    return ppal_avatar($u, $size, $svg);
+    return $mkCss . ppal_avatar($u, $size, $svg);
 }
 
 function gnome_avatar(array $u, int $size = 96): string

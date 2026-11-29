@@ -807,7 +807,13 @@ function here_view(array $u, array $node, bool $debug = false, string $open = ''
         }
     }
     if ($tsCap !== '') $opts['side'] = $tsCap;
+    $mkCss = '';
+    if (!$peek && mark_hooks_on() && stop_is_place($node)) {   // A6 looks (lasting marks): still mere, piazza lamps, star-tile floor
+        require_once __DIR__ . '/stop_mark_looks.php';
+        if ($cb = mark_looks_stop_cb($u, $node, (string)$key, $mkCss)) $opts['looks'] = $cb;
+    }
     $h = hub_scene($key, array_merge($exits, $spots), $sprites, $opts);
+    $h = $mkCss . $h;
     if ($gate && $canWander) $h .= '<form method="post" action="' . e(url('adventure.php')) . '" id="wanderform" hidden>' . csrf_field() . '<input type="hidden" name="do" value="explore"></form>';
     if ($more) $h .= '<p><a class="btn alt" href="' . e($more['href']) . '">' . e($more['label']) . '</a></p>';
     if ((int)($u['home_village_id'] ?? 0) === (int)$node['id']) $h .= '<p class="herehovel"><a class="btn alt" href="' . e(url('hovel.php')) . '">🏠 Hovel</a></p>';   // your home village: the way into your hovel

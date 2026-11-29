@@ -427,18 +427,19 @@ function mark_flag(int $uid, string $keyOrFamily): bool
 function mark_bars_html(int $uid, int $lid): string
 {
     $h = '<ul class="st-meters mk-bars">';
+    $garland = mark_hooks_on() && (require_once __DIR__ . '/stop_mark_looks.php') && mark_looks_garland($uid, $lid);   // A6 look: the marigold garland (Spicepeak)
     foreach (STOP_METERS as $bar => [$ico, $lab]) {
         $perk = mark_perk_for($lid, $bar);
         $pname = $perk ? $perk['icon'] . ' ' . $perk['name'] : '';
         if (isset(mark_latched($uid, $lid)[$bar])) {
-            $h .= '<li class="mk-full"><span>' . $ico . ' ' . e($lab) . '</span> <b class="mk-stamp">' . e(strtoupper(MARK_BARS[$bar])) . ' ✔</b>' . ($pname !== '' ? ' <small>' . e($pname) . '</small>' : '') . '</li>';
+            $h .= '<li class="mk-full' . ($garland ? ' mkl-garland' : '') . '"><span>' . $ico . ' ' . e($lab) . '</span> <b class="mk-stamp">' . e(strtoupper(MARK_BARS[$bar])) . ' ✔</b>' . ($pname !== '' ? ' <small>' . e($pname) . '</small>' : '') . '</li>';
             continue;
         }
         $v = mark_bar_get($uid, $lid, $bar);
         $h .= '<li><label>' . $ico . ' ' . e($lab) . ' <meter min="0" max="100" low="30" high="70" optimum="100" value="' . $v . '">' . $v . '%</meter> ' . $v . '%</label>'
             . ($pname !== '' ? ' <small class="muted">· ' . e($pname) . '</small>' : '') . '</li>';
     }
-    return $h . '</ul>';
+    return ($garland ? mark_looks_css() : '') . $h . '</ul>';
 }
 
 /** Plaque lines under a stop's name, one per full bar: "🪧 The Straightened Signpost: Mended by Bramble. Kept up 12 times." */
@@ -456,6 +457,14 @@ function mark_plaque_html(array $u, array $loc): string
 
 /** The "Lasting marks" card of the Perks page: per stop with progress, three pips and the names of its latched perks; then the totals. */
 function mark_card_html(int $uid): string
+{
+    $h = mark_card_inner($uid);
+    if (!mark_hooks_on()) return $h;
+    require_once __DIR__ . '/stop_mark_looks.php';
+    return isset(mark_looks_held($uid)['cross_stitch_awning']) ? mark_looks_css() . '<div class="mkl-xstitch">' . $h . '</div>' : $h;   // A6 look: the cross-stitch border of the Perks card
+}
+
+function mark_card_inner(int $uid): string
 {
     $held = mark_held($uid);
     $na = count(array_filter($held, fn($p) => in_array($p['region'], ['NA'], true) || in_array($p['stop'], ['Larkbrook', 'Windbottom', 'Honeythorpe'], true)));

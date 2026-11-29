@@ -265,9 +265,24 @@ function mark_flags_on(int $uid, string $page): array
 function mark_flags_html(int $uid, string $script): string
 {
     $flags = [];
-    foreach (MARK_FLAG_PAGES[$script] ?? [] as $page) foreach (mark_flags_on($uid, $page) as $p) $flags[$p['key']] = $p;
+    $pages = MARK_FLAG_PAGES[$script] ?? [];
+    if ($script === 'town.php' && (string)($_GET['view'] ?? '') === 'passport') $pages[] = 'passport';   // passport.php only redirects here
+    if ($script === 'inventory.php' && (string)($_GET['tab'] ?? '') === 'craft') $pages[] = 'kitchen_recipes_tea';   // kitchen.php only redirects here
+    foreach (array_unique($pages) as $page) foreach (mark_flags_on($uid, $page) as $p) $flags[$p['key']] = $p;
     if (!$flags) return '';
     $h = '<p class="mk-flags help">';
-    foreach ($flags as $p) $h .= '<span class="mk-flag mk-' . ($p['family'] === 'A6' ? 'looks' : 'info') . '" title="' . e($p['effect']) . '">' . e($p['icon'] . ' ' . $p['name']) . '</span> ';
-    return $h . '</p>';
+    $anySoon = false;
+    foreach ($flags as $p) {
+        $soon = $p['family'] === 'A6' && !mark_look_drawable_key((string)$p['key']);   // a looks perk whose picture is not drawn yet
+        $anySoon = $anySoon || $soon;
+        $h .= '<span class="mk-flag mk-' . ($p['family'] === 'A6' ? 'looks' : 'info') . ($soon ? ' mk-soon' : '') . '" title="' . e($p['effect'] . ($soon ? ' (picture coming)' : '')) . '">' . e($p['icon'] . ' ' . $p['name']) . '</span> ';
+    }
+    return ($anySoon ? mark_looks_css() : '') . $h . '</p>';   // the stylesheet holds the greyed "picture coming" chip
+}
+
+/** mark_look_drawable() from the looks file (loaded on demand). */
+function mark_look_drawable_key(string $key): bool
+{
+    require_once __DIR__ . '/stop_mark_looks.php';
+    return mark_look_drawable($key);
 }

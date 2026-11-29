@@ -507,8 +507,10 @@ function dv2_floor_html(array $u, array $exp, array $sc, bool $busy, bool $fight
     $light = dv2_light($uid, $torch) + 1;
     require_once __DIR__ . '/fight_scene.php';
     [$fightOver_html, $fightDock, $fightOver] = fight_map_over($u, $exp, $sc, $win, $fightOver);   // a fight (or its end scene) plays over the floor; the gnome is the stage's then
+    require_once __DIR__ . '/stop_mark_looks.php';
+    $mkl = mark_looks_delve($u, $exp, $torch, dv2_slug((array)$sc['lm']), $win, (int)$sc['x'], (int)$sc['y']);   // A6 looks (lasting marks): glow moss, Coralscatter blue-green, fireflies
     $svg = tm_render_svg($map, $land, ['px' => $sc['x'], 'py' => $sc['y'], 'seen' => $sc['seen'], 'x0' => $win['x0'], 'y0' => $win['y0'], 'cols' => DM_VIEW, 'rows' => DM_VIEW,
-        'light' => $light, 'haz' => [$haz[0], $haz[2]], 'tokens' => $tokens, 'walk' => $walk, 'me' => $fightOver ? '' : trek_art_me($u)]);
+        'light' => $light, 'haz' => [$haz[0], $haz[2]], 'tokens' => $tokens, 'walk' => $walk, 'me' => $fightOver ? '' : trek_art_me($u)] + ($mkl['glow'] !== '' ? ['glow' => $mkl['glow']] : []));
     $btn = '';
     for ($j = 0; $j < DM_VIEW; $j++) {
         for ($i = 0; $i < DM_VIEW; $i++) {
@@ -539,8 +541,8 @@ function dv2_floor_html(array $u, array $exp, array $sc, bool $busy, bool $fight
     if ($walk) $data .= ' data-walk="' . e(implode(';', array_map(fn($p) => $p[0] . ',' . $p[1], $walk['p']))) . '"';
     $legend = '<span>✨ Find</span><span>⚔️ Creature</span><span>🪤 Trap</span><span>🎁 Chest</span><span>🕳️ Way down</span>'
         . (strpos(implode('', $map['t']), 'W') !== false ? '<span>' . $haz[0] . ' ' . e($haz[1]) . ' (' . ($hfx['kind'] === 'hp' ? '-' . $hfx['n'] . ' ❤️' : '-' . ($hfx['n'] + DV_HAZARD_COST) . ' 🔦') . ')</span>' : '');
-    return '<div class="tmwrap dv2wrap tm-' . e($land) . ($busy ? ' busy' : '') . '"><form method="post" class="tmform">' . csrf_field() . '<input type="hidden" name="do" value="go">'
-        . '<div class="tilemap tm-cave' . ($fightOver ? ' tm-fight' : '') . '" role="group" aria-label="Delve floor"' . $data . '><div class="tmview"><div class="tmstage">' . $svg
+    return $mkl['css'] . '<div class="tmwrap dv2wrap tm-' . e($land) . ($busy ? ' busy' : '') . '"><form method="post" class="tmform">' . csrf_field() . '<input type="hidden" name="do" value="go">'
+        . '<div class="tilemap tm-cave' . ($fightOver ? ' tm-fight' : '') . '" role="group" aria-label="Delve floor"' . $data . '><div class="tmview"><div class="tmstage">' . $svg . $mkl['svg']
         . '<svg class="tmpv" viewBox="0 0 ' . (DM_VIEW * TM_UNIT) . ' ' . (DM_VIEW * TM_UNIT) . '" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg><span class="tmchip" hidden></span>'
         . '<div class="tmgrid">' . $btn . '</div>' . $fightOver_html . '</div></div></div></form>' . $fightDock . '<p class="tmlegend" aria-hidden="true">' . $legend . '</p></div>';
 }

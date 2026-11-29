@@ -427,6 +427,7 @@ $tb = fn(int $n, string $cls = '') => $n > 0 ? ' <span class="tbadge' . $cls . '
   <a class="<?= $tab === 'grow' ? 'on' : '' ?>" href="<?= e(url('garden.php?t=grow')) ?>"><span class="tabic">📐</span> Grow</a>
 </nav>
 <?php if ($tab === 'beds'): ?>
+<?php if (mark_hooks_on()) { require_once __DIR__ . '/includes/stop_mark_looks.php'; if (mark_looks_held($uid)) echo mark_looks_strip_html($uid, mark_look_env($uid, 'yard', mark_looks_plot_facts($plot, $built))); }   // A6 looks (lasting marks): the yard's pictures as a thin strip ?>
 <details class="helpfold gardeninfo"><summary>📍 <?= $here && $here['region'] ? e($here['region']) : 'This garden' ?> · about this spot</summary>   <?php /* v1.0.1: folded so the yard comes first on a phone */ ?>
 <p class="help">📍 <?= $here && $here['region'] ? e($here['region']) . ($here['region_real'] ? ' (' . e($here['region_real']) . ')' : '') : 'Somewhere on Earth' ?>.
   Crops native to <?= $here && $here['region'] ? e($here['region']) : 'this region' ?> grow <?= (int)setting('native_bonus_percent') ?>% faster here.
