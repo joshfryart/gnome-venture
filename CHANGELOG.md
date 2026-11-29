@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.9.9
+- **Every door that turns you back is marked Closed, Seals on or off.** With the Seals off, the Owl's door (Den of the Great White Owl, Northern Rim Pass), Granitegate's door and the Ferry Landing's tide door still refuse the walk, but showed no mark. Now they carry the red gate, **Closed** and the one-line reason on the maps, the Go tab, the Here page's Routes card and little map, the route lists and the GPS, with exactly the words the walk is refused with. With the Seals on, the Ferry Landing door shows the Warden's words of the Seal door it waits on. The mark goes as soon as the door opens (the Owl beaten or charmed). Seal crossings stay unmarked with the Seals off, since the walk does not check them then.
+- **A door's gate on a region map shows only once you have found its place** (Granitegate, the Owl's Den, the Ferry Landing), as on the older maps, so the map does not give away a name you have not found yet.
+
 ## 2.9.8
 - **Every closed road is marked.** A road the game would refuse (a Seal door on a border, the Owl's door, Granitegate's door, a tunnel without a good enough lantern, a mountain pass without a good enough walking staff) now says **Closed** with the red gate and one line on why ("Needs the Maplewold Seal", "Needs a Sturdy lantern", "Opens when the Great White Owl is beaten or charmed"). It shows on the Go tab's route cards, the Here page's Routes card and its little map, the world map's tap card, the region maps (a tunnel or pass gate carries a small lantern or staff mark), the GPS panel and popover, and Fast travel (a Seal-locked region says Closed, not "walk there first"). The row or button stays: tap it to read the full reason. The mark goes as soon as the door opens or the tool is in your satchel.
 - **The GPS says when its route runs through a closed road**: which leg, why, and how far it can take you.

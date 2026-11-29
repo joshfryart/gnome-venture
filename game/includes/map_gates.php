@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 /**
  * 2.9.7 Map gates: every Seal door that is CLOSED for this gnome is drawn as a small red gate on the maps (world map, region maps,
- * the Go tab's region map and the Routes card's little map on the Here page). Only while seals_open is on; the v2 doors only while
- * world_v2_open is on too. Nothing here decides a door: the words come from the game's own refusals (seal_warden_message() for a
+ * the Go tab's region map and the Routes card's little map on the Here page). Seal crossings only while seals_open is on; the v2 doors
+ * (Granitegate, the Owl, Ferry Landing) while world_v2_open is on, whatever seals_open says (2.9.9: they refuse with the Seals off too). Nothing here decides a door: the words come from the game's own refusals (seal_warden_message() for a
  * road crossing, world_v2_door_refusal() then the crossing for the Granitegate, Owl and Ferry Landing paths, the same order
  * start_expedition() checks them), so a gate shows exactly where a walk would be refused, and goes once the door opens.
  * Guests and grandfathered crossings come out open because road_gate_open() says so.
@@ -157,8 +157,8 @@ function map_region_gates(array $u, array $L, ?array $drawn = null): array
         [$x, $y] = $q ? [0.25 * $q[0][0] + 0.5 * $q[1][0] + 0.25 * $q[2][0], 0.25 * $q[0][1] + 0.5 * $q[1][1] + 0.25 * $q[2][1]] : [($A[0] + $B[0]) / 2, ($A[1] + $B[1]) / 2];
         $out[] = ['id' => 't' . (int)$rt['id'], 'x' => $x, 'y' => $y, 'why' => $c['why'], 'c' => $c, 'at' => 0, 'kind' => 'tool'];
     }
-    if (!map_gates_on($u)) return $out;
-    foreach ($L['roads'] ?? [] as $rd) {
+    // a Seal crossing only while seals_open is on (the walk checks it only then); 2.9.9: the v2 doors below whatever it says (they refuse with the Seals off too)
+    if (map_gates_on($u)) foreach ($L['roads'] ?? [] as $rd) {
         $nodes = $rd['nodes'];
         for ($i = 1; $i < count($nodes); $i++) {
             $a = $S[$nodes[$i - 1]] ?? null; $b = $S[$nodes[$i]] ?? null;
@@ -174,6 +174,7 @@ function map_region_gates(array $u, array $L, ?array $drawn = null): array
     if (world_v2_on()) foreach ($S as $id => $s) {
         if (($s['type'] ?? '') !== 'off' || !isset(WORLD_V2_DOORS[(string)($s['loc']['name'] ?? '')])) continue;
         if ($drawn !== null && !isset($drawn[$id])) continue;
+        if (!place_known($uid, $s['loc'])) continue;   // 2.9.9: a door on a place not found yet stays hidden (its words name the place), on every map
         if ($c = map_gate_door($uid, $s['loc'])) $out[] = ['id' => 'd' . (int)$id, 'x' => (float)$s['x'], 'y' => (float)$s['y'], 'why' => $c['why'], 'c' => $c, 'at' => (int)$id, 'kind' => 'door',
             'off' => map_gate_door_offset($L, (int)$id, 16.0, array_map(fn($g) => [$g['x'] + ($g['off'][0] ?? 0), $g['y'] + ($g['off'][1] ?? 0)], $out))];
     }

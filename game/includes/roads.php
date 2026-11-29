@@ -210,11 +210,11 @@ function visible_routes(array $u, int $locId): array
         [$r['walk_min'], $r['quick']] = route_walk_minutes($u, $r);   // v0.9.7: minutes for this gnome, and whether it is a quick walk
         // 2.9.8: closed for this gnome? road_closed() asks the walk's own refusals in start_expedition()'s order (a door, the Seal crossing, a tunnel
         // or a pass without the tool). 'closed' = the mark (the card still shows, greyed; the walk is refused with its words); 'gate' = the words of
-        // a Seal, Owl or Granitegate door (2.8.85 / 2.9.7: the red gate on the little map), '' for a tool or an open road.
+        // a Seal, Owl, Granitegate or tide door (2.8.85 / 2.9.7: the red gate on the little map), '' for a tool or an open road. 2.9.9: the
+        // Owl, Granitegate and tide doors are marked with the Seals off too (they refuse then).
         require_once __DIR__ . '/closed_roads.php';
         $r['closed'] = road_closed($u, $r, $locId);
         $r['gate'] = $r['closed'] && $r['closed']['kind'] !== 'tool' ? $r['closed']['why'] : '';
-        if ($sign && $r['gate'] === '' && !seals_on()) $r['gate'] = world_v2_door_refusal((int)$u['id'], closed_loc($locId) ?? [], $r['to']);   // seals off: the door still refuses (not marked; the 2.8.85 words kept)
         $out[] = $r;
     }
     return $out;

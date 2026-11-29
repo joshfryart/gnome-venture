@@ -6,7 +6,9 @@ declare(strict_types=1);
  * Routes card, the Go tab, the GPS, Fast travel and the maps). Nothing here decides a door: it asks the functions start_expedition() and
  * travel_to() refuse with, in the same order (a signposted World v2 path's door, then the Seal door on the crossing, then a tunnel or a
  * pass without the tool), so the mark is exactly where a walk would be refused and goes the moment the door opens.
- * Seal, Owl, Granitegate and tide doors are marked only while seals_open is on (as the 2.9.7 map gates); a tunnel or a pass is marked always.
+ * 2.9.9: the Owl, Granitegate and tide doors are marked whenever world_v2_door_refusal() refuses (whatever seals_open says: with the Seals off
+ * the Owl and Granitegate doors still refuse, and the tide door refuses only then); a Seal crossing is marked only while seals_open is on (the
+ * walk checks it only then); a tunnel or a pass is marked always.
  * Costs (ferry Petals, energy), danger and places not found yet are not "closed". See claude/closed-roads-inventory.md.
  */
 
@@ -58,13 +60,13 @@ function road_closed_find(array $u, array $route, int $fromId): ?array
     $toId = (int)$route['a_id'] === $fromId ? (int)$route['b_id'] : (int)$route['a_id'];
     $from = closed_loc($fromId); $to = closed_loc($toId);
     if (!$from || !$to) return null;
+    // 1. a signposted World v2 path out of its region (start_expedition: side path, world_v2_door_refusal), whatever seals_open says (2.9.9)
+    if (($route['kind'] ?? 'road') === 'side' && world_v2_signposted_from(['to' => $to] + $route, $fromId) && ($why = world_v2_door_refusal($uid, $from, $to)) !== '') {
+        [$kind, $short] = world_v2_door_short($uid, $from, $to);
+        return closed_mark($kind, $why, $short);
+    }
     if (seals_on()) {
-        // 1. a signposted World v2 path out of its region (start_expedition: side path, world_v2_door_refusal)
-        if (($route['kind'] ?? 'road') === 'side' && world_v2_signposted_from(['to' => $to] + $route, $fromId) && ($why = world_v2_door_refusal($uid, $from, $to)) !== '') {
-            [$kind, $short] = world_v2_door_short($uid, $from, $to);
-            return closed_mark($kind, $why, $short);
-        }
-        // 2. the Seal door on the crossing (start_expedition: seal_warden_message)
+        // 2. the Seal door on the crossing (start_expedition: seal_warden_message, only while seals_open is on)
         $fr = (int)($from['region_id'] ?? 0); $tr = (int)($to['region_id'] ?? 0);
         if ($fr && $tr && $fr !== $tr && ($p = seal_warden_message_parts($uid, $fr, $tr))) return closed_mark('seal', seal_warden_join($p), $p['short'], seal_warden_html($p));
     }

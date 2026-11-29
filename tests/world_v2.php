@@ -126,6 +126,7 @@ ok('...signposted from the Den, closed until the Owl is beaten', $vr && str_cont
 [$okR, $msgR] = $walkFrom((int)$owl['id'], (int)$rim['id']);
 ok('...and the walk is refused', !$okR && str_contains($msgR, 'Owl'), $msgR);
 db_insert('landmark_clears', ['user_id' => $uid, 'landmark_id' => (int)q_val('SELECT id FROM landmarks WHERE location_id = ?', [$owl['id']]), 'clears' => 1, 'first_at' => now(), 'last_at' => now()]);
+if (function_exists('closed_roads_flush')) closed_roads_flush();   // 2.9.9: the door's closed mark is cached per request (a real Owl win is its own request)
 ok('...open once the Owl is beaten', world_v2_door_refusal($uid, $owl, $loc(q_val('SELECT name FROM locations WHERE id = ?', [(int)$rim['a_id'] === (int)$owl['id'] ? $rim['b_id'] : $rim['a_id']])) ?: []) === '' && $visible($owl, (int)$rim['id'])['gate'] === '');
 $high = $out($gran, 'CA');
 ok('the Cairnback Climb high road leads from Granitegate into Maizehollow', (bool)$high);

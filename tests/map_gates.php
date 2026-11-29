@@ -1,7 +1,8 @@
 <?php
 // 2.9.7 Map gates (includes/map_gates.php): a closed Seal door is a red gate on the world map (old and Map v2), the region maps (old and Map v2,
 // with the Granitegate, Owl and Ferry Landing doors) and the Routes card's little map. Gates follow the game's own refusals: one on exactly
-// the closed crossings, gone once the Seal is granted or the Owl beaten, none with seals_open 0, none for a guest or a grandfathered crossing.
+// the closed crossings, gone once the Seal is granted or the Owl beaten, no crossing gate with seals_open 0 (2.9.9: the v2 doors that still
+// refuse keep theirs), none for a guest or a grandfathered crossing.
 // Run by map_gates.sh on a walk.sh install (installed with the Hollow features off): php tests/map_gates.php GAME
 $GAME = rtrim($argv[1] ?? '', '/');
 $_SERVER['SCRIPT_NAME'] = '/index.php';
@@ -57,7 +58,8 @@ ok('World v2 booted', setting('world_v2_done') === '1');
 setg('map_v2_open', '1');
 ok('Map v2 is drawing the world and the Maplewold', map_v2_world_on() && map_v2_region_on('NA'));
 ok('seals off: still no gates on the delve-down world map', ngates(world_map_svg($u())) === 0);
-ok('seals off: no gates on the Maplewold lit floor map, though the Owl and Granitegate doors refuse a walk', ngates(region_map_block($u(), $R['NA'])) === 0 && !str_contains(region_map_block($u(), $R['NA']), 'mv2-gategrp'));
+$g0 = map2_model($u(), $R['NA'], 0, 0, 0)['gates'] ?? [];
+ok('seals off: the Maplewold lit floor map has no Seal crossing gate; only the doors that refuse a walk (2.9.9)', !array_filter($g0, fn($g) => $g['kind'] === 'road') && ngates(region_map_block($u(), $R['NA'])) === count($g0), json_encode(array_column($g0, 'kind')));
 
 echo "== seals_open 1: a fresh gnome\n";
 setg('seals_open', '1');
@@ -82,6 +84,12 @@ ok('the old pixel-art world map draws the same 12 gates', ngates(world_map_svg($
 setg('map_v2_open', '1');
 
 echo "== the Maplewold region map: the doors\n";
+$doorKeys = [];
+foreach (['Granitegate', 'Den of the Great White Owl', 'Ferry Landing'] as $name) { $p = $loc($name); $doorKeys[] = ($p['kind'] === 'village' ? 'village:' : 'landmark:') . $p['slug']; }
+$gNone = map2_model($u(), $R['NA'], 0, 0, 0)['gates'];
+ok('2.9.9: doors on places not found yet stay hidden (their words name the place): only the Clovercove road gate', array_column($gNone, 'kind') === ['road'], json_encode(array_column($gNone, 'kind')));
+foreach ($doorKeys as $k) unlock_entries($uid, $k);
+map_gates_flush();
 $M = map2_model($u(), $R['NA'], 0, 0, 0);
 $by = []; foreach ($M['gates'] as $g) $by[$g['kind'] === 'door' ? (string)$M['L']['slots'][$g['at']]['loc']['name'] : 'road'] = $g;
 ok('gates at Granitegate, the Owl\'s Den, the Ferry Landing and on the Clovercove road', isset($by['Granitegate'], $by['Den of the Great White Owl'], $by['Ferry Landing'], $by['road']) && count($M['gates']) === 4, implode(',', array_keys($by)));
@@ -101,10 +109,14 @@ foreach (['Granitegate', 'Den of the Great White Owl', 'Ferry Landing'] as $name
     ok("$name: the gate's words are the walk's refusal", $gate !== '' && $gate === ($by[$name]['why'] ?? '-'), $gate);
 }
 setg('map_v2_open', '0');
+foreach ($doorKeys as $k) q('DELETE FROM user_encyclopedia WHERE user_id = ? AND entry_id IN (SELECT id FROM encyclopedia_entries WHERE unlock_key = ?)', [$uid, $k]);
+map_gates_flush();
 $old = region_map_svg($u(), $R['NA']);
 ok('the old Maplewold map: the Clovercove crossing gate (doors on places not found yet stay hidden)', ngates($old) === 1 && str_contains($old, 'Closed: needs all 14 Seals'), (string)ngates($old));
 unlock_entries($uid, 'village:' . $loc('Granitegate')['slug']);
 ok('...once Granitegate is found its door shows too', ngates(region_map_svg($u(), $R['NA'])) === 2);
+foreach ($doorKeys as $k) unlock_entries($uid, $k);
+map_gates_flush();
 setg('map_v2_open', '1');
 
 echo "== a door opens: its gate goes\n";

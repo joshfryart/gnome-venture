@@ -36,4 +36,4 @@ Not a walk refusal: a destination closed for repairs (`journey_lock()`) and a ru
 
 ## When marks show
 
-One function, `road_closed()` (includes/closed_roads.php), asks the same functions in the same order as `start_expedition()`. Seal, Owl, Granitegate and tide doors are marked only while `seals_open` is 1 (as the 2.9.7 map gates); tunnels and passes are marked always (they refuse whatever the setting).
+One function, `road_closed()` (includes/closed_roads.php), asks the same functions in the same order as `start_expedition()`. 2.9.9: the Owl, Granitegate and tide doors are marked whenever `world_v2_door_refusal()` refuses, whatever `seals_open` says (with Seals off the Owl and Granitegate doors still refuse and the tide door refuses only then; with Seals on the tide door defers to the Seal crossing, marked with the Warden's words). Seal crossings (`seal_warden_message()`) are marked only while `seals_open` is 1, since the walk checks them only then. Tunnels and passes are marked always (they refuse whatever the setting).

@@ -126,7 +126,7 @@ function here_route_info(array $u, array $r, int $goalRoute, string $back): arra
     $lock = ($to['slug'] ?? '') !== '' ? journey_lock($uid, 'place', (string)$to['slug']) : null;
     $lm = in_array($to['kind'], ['wonder', 'lair', 'haven', 'delve'], true) ? landmark_at((int)$to['id']) : null;
     $ruin = $lm && landmark_in_ruins($lm, $uid);
-    $gate = setting('seals_open') === '1' ? (string)($r['gate'] ?? '') : '';   // 2.9.7: a closed Seal door (visible_routes' Warden words): a red gate on the little map, the words on the card
+    $gate = (string)($r['gate'] ?? '');   // 2.9.7: a closed door (visible_routes' refusal words); 2.9.9: whatever seals_open says (road_closed() decides)
     $closed = $r['closed'] ?? null;   // 2.9.8: any closed road (a door, a Seal crossing, a tunnel or a pass without the tool): greyed, "Closed" and why
     $body = '<p><b>' . e($name) . '</b> · ' . ($isRoad ? '🛣️ Trail' : '🌿 side path') . '</p><p class="muted">' . e($chip) . ' ' . go_level_chip($lvl, $dMin, $dMax) . '</p>';
     if ($lock) {

@@ -2,12 +2,14 @@
 // 2.9.8 Closed roads (includes/closed_roads.php): every road the game refuses for an access reason (a Seal crossing, the Owl and Granitegate
 // doors, a tunnel or a pass without the tool) carries "Closed" and a one-line reason in every list (route list, Routes card, plain list, world
 // map card data, the GPS plan and Fast travel), with the walk's own words; an open road carries none; the mark goes once the door opens or the
-// tool is in the satchel; with seals_open 0 there is no Seal or door mark (tunnels and passes still refuse, so they stay marked).
+// tool is in the satchel; with seals_open 0 there is no Seal crossing mark (the walk does not check it then), but the Owl, Granitegate and
+// Ferry Landing (tide) doors still refuse, so they stay marked (2.9.9), as do tunnels and passes.
 // Run by closed_roads.sh on a walk.sh install (installed with the Hollow features off): php tests/closed_roads.php GAME
 $GAME = rtrim($argv[1] ?? '', '/');
 $_SERVER['SCRIPT_NAME'] = '/index.php';
 require $GAME . '/includes/bootstrap.php';
 require_once APP_ROOT . '/includes/maps.php';
+require_once APP_ROOT . '/includes/map_v2.php';
 require_once APP_ROOT . '/includes/map_gates.php';
 require_once APP_ROOT . '/includes/here_view.php';
 require_once APP_ROOT . '/includes/closed_roads.php';
@@ -42,8 +44,8 @@ $reset();
 $expect = function (array $route, int $fromId) use ($uid, $u): string {
     $from = q_one('SELECT * FROM locations WHERE id = ?', [$fromId]);
     $to = q_one('SELECT * FROM locations WHERE id = ?', [(int)$route['a_id'] === $fromId ? (int)$route['b_id'] : (int)$route['a_id']]);
+    if (($route['kind'] ?? '') === 'side' && world_v2_signposted_from(['to' => $to] + $route, $fromId) && world_v2_door_refusal($uid, $from, $to) !== '') return 'door';
     if (seals_on()) {
-        if (($route['kind'] ?? '') === 'side' && world_v2_signposted_from(['to' => $to] + $route, $fromId) && world_v2_door_refusal($uid, $from, $to) !== '') return 'door';
         if ((int)$from['region_id'] !== (int)$to['region_id'] && !road_gate_open($uid, (int)$from['region_id'], (int)$to['region_id'])) return 'seal';
     }
     $k = rk_of((int)$route['id']);
@@ -69,7 +71,7 @@ $sweep = function () use ($u, $expect): array {
     return $n;
 };
 
-echo "== seals_open 0, World v2 on: the doors are not marked; tunnels and passes still are\n";
+echo "== seals_open 0, World v2 on: the Owl, Granitegate and tide doors and tunnels and passes are marked; Seal crossings are not\n";
 setg('seals_open', '0'); setg('world_v2_open', '1'); world_v2_boot(); setting('__reload__'); setg('map_v2_open', '1');
 ok('World v2 booted', setting('world_v2_done') === '1');
 q("INSERT INTO user_encyclopedia (user_id, entry_id, unlocked_at) SELECT ?, id, ? FROM encyclopedia_entries WHERE unlock_key LIKE 'village:%' OR unlock_key LIKE 'landmark:%'", [$uid, now()]);   // every place found: every side path shows
@@ -78,8 +80,30 @@ map_gates_flush();
 ok("every way out of every place agrees with the rules ($c0 closed, $o0 open)", !$bad0, implode('; ', $bad0));
 $kinds = [];
 foreach (q('SELECT * FROM locations')->fetchAll() as $l) foreach (visible_routes($u(), (int)$l['id']) as $r) if ($r['closed']) $kinds[$r['closed']['kind']] = true;
-ok('seals off: only tunnels and passes are marked (no Seal, Owl or Granitegate mark)', array_keys($kinds) === ['tool'], json_encode(array_keys($kinds)));
+ksort($kinds);
+ok('seals off: the Owl, Granitegate and Ferry Landing doors and tools are marked, no Seal crossing', array_keys($kinds) === ['owl', 'sealdoor', 'tide', 'tool'], json_encode(array_keys($kinds)));
 ok('seals off: no Seal gate on the world map', map_world_gates($u()) === []);
+$owl = $loc('Den of the Great White Owl'); $gg = $loc('Granitegate'); $fl = $loc('Ferry Landing'); $cl = $loc('Cloverholt');
+$offCases = [];
+foreach ([[$owl, 'owl'], [$gg, 'sealdoor'], [$fl, 'tide']] as [$p, $kind]) foreach (visible_routes($u(), (int)$p['id']) as $r) if ($r['closed'] && $r['closed']['kind'] === $kind && !isset($offCases[$kind])) $offCases[$kind] = [$p, $r];
+ok('seals off: found the Owl, Granitegate and Ferry Landing door marks', count($offCases) === 3, implode(',', array_keys($offCases)));
+foreach ($offCases as $kind => [$p, $r]) {
+    $at((int)$p['id']);
+    [$okW, $msg] = start_expedition($u(), (int)$r['id']);
+    ok("seals off, $kind: the walk from {$p['name']} is refused with the mark's words (world_v2_door_refusal)", !$okW && $msg === $r['closed']['why'] && $msg === world_v2_door_refusal($uid, $p, $r['to']), $msg . ' | ' . $r['closed']['why']);
+    q("DELETE FROM expeditions WHERE user_id = ?", [$uid]);
+    $card = here_routes_card($u(), $p, 'here.php');
+    ok("seals off, $kind: the Routes card at {$p['name']} says Closed with the reason (and its pin on the little map, when the far end is on it, has the gate)", ntags($card) >= 2 && str_contains($card, e($r['closed']['short'])) && (!str_contains($card, 'data-route="' . (int)$r['id'] . '"') || str_contains($card, 'data-gid="h' . (int)$r['id'] . '"')), ntags($card) . ' ' . substr_count($card, 'class="mk mgate') . ' ' . (int)str_contains($card, e($r['closed']['short'])));
+}
+ok('seals off: the tide door says the tide is out', str_starts_with($offCases['tide'][1]['closed']['why'] ?? '', 'The tide is out'));
+$naMap = map2_model($u(), $R['NA'], 0, 0, 0)['gates'] ?? [];
+ok('seals off: the Maplewold map draws door gates (and no road gate)', $naMap && !array_filter($naMap, fn($g) => $g['kind'] === 'road') && array_filter($naMap, fn($g) => $g['kind'] === 'door'), json_encode(array_column($naMap, 'kind')));
+$cross0 = q_one("SELECT r.* FROM routes r JOIN locations la ON la.id = r.a_id JOIN locations lb ON lb.id = r.b_id WHERE (la.region_id = ? AND lb.region_id = ?) OR (la.region_id = ? AND lb.region_id = ?) ORDER BY r.id LIMIT 1", [$R['CA'], $R['CB'], $R['CB'], $R['CA']]);
+$caEnd0 = (int)((int)q_val('SELECT region_id FROM locations WHERE id = ?', [(int)$cross0['a_id']]) === $R['CA'] ? $cross0['a_id'] : $cross0['b_id']);
+$xr = array_values(array_filter(visible_routes($u(), $caEnd0), fn($r) => (int)$r['id'] === (int)$cross0['id']))[0] ?? null;
+$at($caEnd0);
+ok('seals off: a Seal-only crossing is not marked (the walk does not check the Seal door then)', $xr && $xr['closed'] === null && !str_contains(here_routes_card($u(), closed_loc($caEnd0), 'here.php'), 'Needs the Maizehollow'));
+$at($naTown);
 
 echo "== seals_open 1: a fresh gnome who has found every place\n";
 setg('seals_open', '1');
@@ -89,10 +113,15 @@ $kinds = [];
 foreach (q('SELECT * FROM locations')->fetchAll() as $l) foreach (visible_routes($u(), (int)$l['id']) as $r) if ($r['closed']) $kinds[$r['closed']['kind']] = true;
 ksort($kinds);
 ok('Seal crossings, the Owl and Granitegate doors and tools are all marked', array_keys($kinds) === ['owl', 'seal', 'sealdoor', 'tool'], json_encode(array_keys($kinds)));
+$flR = array_values(array_filter(visible_routes($u(), (int)$fl['id']), fn($r) => (int)$r['to']['region_id'] !== (int)$fl['region_id']))[0] ?? null;
+$at((int)$fl['id']);
+[$okF, $msgF] = $flR ? start_expedition($u(), (int)$flR['id']) : [true, ''];
+ok('seals on: the Ferry Landing door defers to the Seal gate, marked with the Warden\'s words the walk is refused with', $flR && ($flR['closed']['kind'] ?? '') === 'seal' && !$okF && $msgF === $flR['closed']['why'], $msgF . ' | ' . json_encode($flR['closed'] ?? null));
+q("DELETE FROM expeditions WHERE user_id = ?", [$uid]);
+$at($naTown);
 
 echo "== the words are the walk's own (start_expedition refuses with exactly these)\n";
 $cases = [];
-$owl = $loc('Den of the Great White Owl'); $gg = $loc('Granitegate'); $cl = $loc('Cloverholt'); $ic = $loc('Iciclecrest');
 foreach ([[$owl, 'owl'], [$gg, 'sealdoor'], [$cl, 'tool']] as [$p, $kind]) foreach (visible_routes($u(), (int)$p['id']) as $r) if ($r['closed'] && $r['closed']['kind'] === $kind && !isset($cases[$kind])) $cases[$kind] = [$p, $r];
 $cross = q_one("SELECT r.*, la.region_id ra, lb.region_id rb FROM routes r JOIN locations la ON la.id = r.a_id JOIN locations lb ON lb.id = r.b_id WHERE la.region_id = ? AND lb.region_id = ?", [$R['CA'], $R['CB']])
     ?: q_one("SELECT r.*, lb.region_id ra, la.region_id rb FROM routes r JOIN locations la ON la.id = r.a_id JOIN locations lb ON lb.id = r.b_id WHERE lb.region_id = ? AND la.region_id = ?", [$R['CA'], $R['CB']]);
@@ -160,7 +189,15 @@ ok('...and Fast travel has no Closed row', ntags(gnav_tools_html($u(), 'here.php
 echo "== seals_open 0 again: no Seal marks for a gnome with no Seals\n";
 $reset();
 setg('seals_open', '0');
-ok('no Seal gate on the world map, no Closed row in Fast travel, no GPS mark', map_world_gates($u()) === [] && ntags(gnav_tools_html($u(), 'here.php')) === 0 && dest_plan($u(), $sun)['closed_at'] === null);
+$pl0 = dest_plan($u(), $sun);
+ok('no Seal gate on the world map, no Closed row in Fast travel, no Seal mark on the GPS plan (a v2 door it runs through still is)', map_world_gates($u()) === [] && !str_contains(gnav_tools_html($u(), 'here.php'), 'class="rrow closed"')
+    && !array_filter($pl0['stops'], fn($st) => ($st['closed']['kind'] ?? '') === 'seal'), json_encode(array_map(fn($st) => $st['closed']['kind'] ?? '', $pl0['stops'])));
+ok('...but the Owl door is still marked (it still refuses)', (bool)array_filter(visible_routes($u(), (int)$owl['id']), fn($r) => $r['closed'] && $r['closed']['kind'] === 'owl'));
+db_insert('landmark_clears', ['user_id' => $uid, 'landmark_id' => $owlLm, 'clears' => 1, 'first_at' => now(), 'last_at' => now()]);
+map_gates_flush();
+$owlOut = array_values(array_filter(visible_routes($u(), (int)$owl['id']), fn($r) => (int)$r['to']['region_id'] !== (int)$owl['region_id']));
+ok('seals off, the Owl beaten: the Owl mark is gone (and no Owl gate on the Maplewold map)', $owlOut && !array_filter($owlOut, fn($r) => $r['closed'] && $r['closed']['kind'] === 'owl')
+    && !array_filter(map2_model($u(), $R['NA'], 0, 0, 0)['gates'] ?? [], fn($g) => ($g['c']['kind'] ?? '') === 'owl'));
 
 $reset();
 setg('seals_open', '0'); setg('world_v2_open', '0'); setg('map_v2_open', '0');
