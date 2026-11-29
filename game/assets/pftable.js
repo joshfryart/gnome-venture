@@ -99,6 +99,8 @@
     S.root.style.setProperty('--pft-k', S.k.toFixed(3));
     S.root.style.setProperty('--pft-dy', Math.round(h * .08) + 'px'); S.root.style.setProperty('--pft-dx', '0px');
     S.root.style.setProperty('--pft-fs', Math.round(Math.min(h * .3, w * .24)) + 'px');
+    var br = b.getBoundingClientRect(), sr = S.wrap.getBoundingClientRect(), hw = Math.floor(br.left - sr.left - w * .015 - 10);   // the Played list fits left of the board (the pieces stand over the board's edge)
+    S.root.style.setProperty('--pft-histw', Math.max(0, hw) + 'px'); S.root.classList.toggle('pft-nohist', hw < 120);
     if (S.world) syncPieces(S);
   }
   function rel(S, r) { var s = S.wrap.getBoundingClientRect(); return { x: r.left - s.left + r.width / 2, y: r.top - s.top + r.height / 2, w: r.width, h: r.height, l: r.left - s.left, t: r.top - s.top }; }
@@ -118,7 +120,7 @@
   /* 1. pick: the piece flies into the gnome's hand and floats; put back: it returns */
   function syncHand(S) {
     var picked = S.hand.querySelector('.pf-tile[aria-pressed="true"]'), planned = S.board.querySelector('.pfb-planned');
-    if (picked) { var i = picked.dataset.i; if (!S.fl || S.fl.i !== i) { if (S.fl) retire(S, false); lift(S, picked); } }
+    if (picked) { var i = picked.dataset.i; if (!S.fl || S.fl.i !== i) { if (S.fl) retire(S, false); lift(S, picked); } else if (picked.classList.contains('pfv-flipping')) reface(S, picked); }
     else if (S.fl && !planned && !S.fl.committed) retire(S, true);
   }
   /* where a picked piece floats: over the gnome's head, inside the stage, and moved off the board when the stage is small (a phone): left of it, else above it */
@@ -128,6 +130,13 @@
     var over = function (q) { return q.x + hw > b.l && q.x - hw < b.l + b.w && q.y + hh + 6 > b.t && q.y - hh - 6 < b.t + b.h; };
     if (over(p)) { if (b.l - hw >= hw) p.x = b.l - hw; else if (b.t - hh - 6 >= hh + 8) p.y = b.t - hh - 6; }
     return p;
+  }
+  /* Flip redraws the hand piece (pfboardv1.js redrawTile, then pfv-flipping): the held copy takes the new face */
+  function reface(S, tile) {
+    var o = S.fl; if (!o || o.flipT) return;
+    function draw() { var src = tile.querySelector('canvas'), dst = S.fl === o && o.el.querySelector('canvas'); if (!src || !dst || !src.width) return; dst.width = src.width; dst.height = src.height; try { dst.getContext('2d').drawImage(src, 0, 0); } catch (e) {} return dst; }
+    var d = draw(); if (d && !reduce && d.animate) d.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)', offset: .5 }, { transform: 'scaleX(1)' }], { duration: 360, easing: 'ease-in-out' });
+    o.flipT = setTimeout(function () { o.flipT = 0; draw(); }, 520);   // and once more when the hand piece has settled
   }
   function lift(S, tile) {
     var cv = tile.querySelector('canvas'), r = tile.getBoundingClientRect(), a = rel(S, r), w = Math.max(40, r.width), h = Math.max(30, r.height), hp = heldPt(S, w, h);

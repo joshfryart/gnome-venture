@@ -128,6 +128,18 @@ const SLUG = 'garden-snail';   // a rigged creature: the fight engine draws it
     await p.waitForTimeout(500);
     ck(`${tag}: tapping a piece opens its piece card`, await p.evaluate(() => { const i = document.getElementById('pf-inspect'); return !!i && !i.hidden && i.getBoundingClientRect().height > 0; }), true);
     await shot(p, `${w}x${h}-6-card`);
+    if (w === 1280) {   // Flip with a piece held: the held copy takes the flipped face, still held
+      let fi = -1; for (let j = 0; j < 5 && fi < 0; j++) { if (!(await tile(p, j).count())) break; await tile(p, j).click(); await p.waitForTimeout(650); if (await p.locator('#pf-flip:not([disabled])').count()) fi = j; else { await tile(p, j).click(); await p.waitForTimeout(400); } }
+      if (fi < 0) console.log('note: no piece in this hand can flip; Flip not checked');
+      else {
+        const face = () => p.evaluate(() => { const c = document.querySelector('.pft-fl canvas'); return c ? c.toDataURL() : ''; });
+        const tface = () => p.evaluate((i) => document.querySelectorAll('#pf-hand .pf-tile')[i].querySelector('canvas').toDataURL(), fi);
+        const f0 = await face(); await p.click('#pf-flip'); await p.waitForTimeout(1200); const f1 = await face(), t1 = await tface(), s1 = await state(p);
+        ck(`${tag}: Flip with the piece held: the held copy shows the flipped face, still held`, [f1 !== f0, f1 === t1, s1.held], [true, true, true]);
+        await shot(p, `${w}x${h}-7-flipped`);
+        await tile(p, fi).click(); await p.waitForTimeout(650);
+      }
+    }
     ck(`${tag}: no page or console error`, L.errs, []);
     await c.close();
   }
@@ -201,6 +213,35 @@ const SLUG = 'garden-snail';   // a rigged creature: the fight engine draws it
     ck(`${tag} quick turns: End turn fired by itself, the next turn has the table`, [L.posts.slice(n).some(x => /pfb_play/.test(x)), +s.turn, s.table, s.stage], [true, t0 + 1, true, true]);
     ck(`${tag} quick turns: no page or console error`, L.errs, []);
     sql(`UPDATE pf_decks SET quick_turns=0 WHERE user_id=(SELECT id FROM users WHERE username='sprout')`);
+    await c.close();
+  }
+  // ---------- 8. a whole fight from the pre-fight screen with the table on: the opening, then every turn (the first piece that fits, else Pass) to the end
+  {
+    setv('pfight_table', '1');
+    const { c, p, L, tag } = await open(1280, 800);
+    await fight(p, null); await built(p);
+    let turns = 0, tableEvery = true, end = null;
+    for (; turns < 40; turns++) {
+      if (await p.locator('#pfv-res').isVisible().catch(() => false)) { end = 'card'; break; }
+      if (!(await p.locator('#pfight[data-mode=board]').count())) { end = 'gone'; break; }
+      tableEvery = tableEvery && !!(await state(p)).stage;
+      let placed = false; const n = await p.locator('#pf-hand .pf-tile').count();
+      for (let j = 0; j < n && !placed; j++) {
+        const t = tile(p, j); if ((await t.getAttribute('aria-disabled')) === 'true') continue;
+        await t.click(); await p.waitForTimeout(350);
+        if (await p.locator('#pfb-board .pfb-lit').count()) { await p.locator('#pfb-board .pfb-lit').first().click(); await p.waitForTimeout(350); placed = true; }
+        else { await t.click(); await p.waitForTimeout(200); }
+      }
+      if (!(await p.locator('#pf-go:not([disabled])').count())) { end = 'stuck'; break; }
+      await p.click('#pf-go'); await p.waitForTimeout(400); await quiet(p); await p.waitForTimeout(300);
+    }
+    if (!end) await p.waitForSelector('#pfv-res', { state: 'visible', timeout: 25000 }).then(() => { end = 'card'; }).catch(() => {});
+    const won = await p.evaluate(() => { try { return JSON.parse(document.getElementById('pf-data').textContent).won || null; } catch (e) { return null; } });
+    await shot(p, 'full-fight-end');
+    console.log(`${tag} full fight: ${turns} turns, ended with ${end}, won: ${won}`);
+    ck(`${tag} full fight from the pre-fight screen: played to its result card, the table on every turn`, [end, tableEvery], ['card', true]);
+    if (end === 'card') { await Promise.all([p.waitForResponse(x => x.request().method() === 'POST', { timeout: 10000 }).catch(() => {}), p.click('#pf-end')]); await p.waitForTimeout(1500); ck(`${tag} full fight: the card's button ends it`, await p.locator('#pfight[data-mode=board]').count(), 0); }
+    ck(`${tag} full fight: no page or console error`, L.errs, []);
     await c.close();
   }
   await br.close(); console.log('pftable: done'); process.exit(fails ? 1 : 0);

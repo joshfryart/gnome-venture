@@ -83,7 +83,7 @@
 .pft-fe-foe .pfc-top .pfc-foe .pfc-av img.aimg { visibility: hidden; }   /* only when the creature has a rig; otherwise its still picture stays */
 /* readability: the two newest plays are ringed in the owner's colour and numbered; the pieces have a foot stripe */
 /* what has been played: the history chips become a numbered list on the stage */
-.pf-table .pfv-bwrap > .pfc-histrow { position: absolute; z-index: 3; left: 1.5cqw; top: 20cqh; width: min(30cqw, 230px); margin: 0; padding: 6px 8px; background: #3d2a1c; border: 2px solid var(--pft-thread); box-sizing: border-box; display: block; max-height: 20cqh; overflow: hidden; }
+.pf-table .pfv-bwrap > .pfc-histrow { position: absolute; z-index: 2; left: 1.5cqw; top: 20cqh; width: min(30cqw, 230px, var(--pft-histw, 230px)); margin: 0; padding: 6px 8px; background: #3d2a1c; border: 2px solid var(--pft-thread); box-sizing: border-box; display: block; max-height: 20cqh; overflow: hidden; }
 .pf-table .pfv-bwrap > .pfc-histrow::before { content: "PLAYED"; display: block; font: 700 10px/1.2 system-ui, sans-serif; letter-spacing: .08em; color: #c9a96e; margin-bottom: 3px; }
 .pf-table .pfc-histrow .pf-hist { display: flex; flex-direction: column; gap: 3px; margin: 0; padding: 0; overflow: hidden; }
 .pf-table .pfc-histrow .pfc-piles, .pf-table .pfc-histrow .pfc-pile, .pf-table .pfc-histrow #pf-skip { display: none !important; }
@@ -129,7 +129,7 @@
 @keyframes pft-gone { 0% { opacity: 1; margin-top: 0; } 30% { opacity: 1; margin-top: -10px; filter: brightness(1.5); } 100% { opacity: 0; margin-top: -42px; filter: brightness(1); } }
 @keyframes pft-spent { 0% { opacity: 1; rotate: 0deg; scale: 1; } 25% { opacity: 1; scale: 1.1; filter: brightness(1.6); } 100% { opacity: 0; scale: .55; rotate: -14deg; margin-top: -30px; } }
 @media (prefers-reduced-motion: reduce) { .pft-pc.pft-score > canvas, .pft-pc.pft-struck > canvas { animation: none; } .pft-pc.pft-leave, .pft-pc.pft-used { animation-duration: .01s; } }
-.pft-stage.pft-holding > .pfc-histrow { visibility: hidden; }   /* the held piece floats where the list is */
+.pft-stage.pft-holding > .pfc-histrow, .pf-table.pft-nohist .pfv-bwrap > .pfc-histrow { visibility: hidden; }   /* the held piece floats where the list is; no room left of the board */   /* the held piece floats where the list is */
 .pf-table .pfb-cell:focus-visible { opacity: .85; outline: 3px solid Highlight; outline-offset: -3px; }   /* keyboard focus stays visible on the (undrawn) cell */
 /* the first-turn hint under the creature's bars (pfboardv1.js .pf-barhint, centred on the bar): the bar sits at the stage's right edge here, so the hint hangs to the left of it and wraps */
 .pf-table .pf-barhint { animation: none; transform: translateX(-85%); white-space: normal; width: max-content; max-width: min(240px, 70vw); }
