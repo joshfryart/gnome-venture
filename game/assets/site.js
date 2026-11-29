@@ -1137,17 +1137,24 @@ function gvMaps() {
         card.hidden = false;
       }
     });
+    var gateShut = false;   // 2.9.11: closing the card moves focus back to the gate; that must not open the card again
     function gateCard(gt) {
       card.textContent = '';
       var x = document.createElement('button');
       x.type = 'button'; x.className = 'mapcardx'; x.textContent = '✕'; x.setAttribute('aria-label', 'Close');
-      x.addEventListener('click', function () { card.hidden = true; gt.focus(); });
+      x.addEventListener('click', function () { card.hidden = true; gateShut = true; try { gt.focus({ preventScroll: true }); } catch (e) {} setTimeout(function () { gateShut = false; }, 0); });
       var h = document.createElement('b'); h.textContent = gt.getAttribute('aria-label');
-      var p = document.createElement('p'); p.className = 'help'; p.textContent = gt.getAttribute('data-gate');
-      card.appendChild(x); card.appendChild(h); card.appendChild(p);
+      card.appendChild(x); card.appendChild(h);
+      // 2.9.11: short: the label says what is needed, so the card keeps the 'You hold ...' line; how to earn a Seal is one tap away
+      var words = (gt.getAttribute('data-gate') || '').replace(/^\s*\S*\s*The Warden:\s*/, '').trim();
+      var parts = words.split(/(?<=\.)\s+/), keep = [], how = [];
+      parts.forEach(function (t) { if (/^Earn /.test(t)) how.push(t); else if (/(needs the|needs all|^This door needs|opens when you hold)/.test(t) && parts.length > 1) return; else keep.push(t); });
+      var p = document.createElement('p'); p.className = 'help'; p.textContent = keep.join(' ') || words;
+      card.appendChild(p);
+      if (how.length) { var d = document.createElement('details'); d.className = 'gatehow'; var sm = document.createElement('summary'); sm.textContent = 'How do I get a Seal?'; d.appendChild(sm); var hp = document.createElement('p'); hp.className = 'help'; hp.textContent = how.join(' '); d.appendChild(hp); card.appendChild(d); }
       card.hidden = false;
     }
-    svg.addEventListener('focusin', function (ev) { var gt = ev.target.closest && ev.target.closest('.mgate'); if (gt) gateCard(gt); });
+    svg.addEventListener('focusin', function (ev) { var gt = ev.target.closest && ev.target.closest('.mgate'); if (gt && !gateShut) gateCard(gt); });
     svg.addEventListener('keydown', function (ev) {
       var gt = ev.target.closest && ev.target.closest('.mgate');
       if (gt && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); gateCard(gt); }
