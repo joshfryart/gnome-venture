@@ -228,6 +228,17 @@ FLAG_TEXT_FIX = {
     'first_flush': 'The tea menu shows, beside each tea you can brew, how its boost differs from the cup you are on',
     'mill_clock_regular': 'Your recipe book shows how long until your next busy cooking pot is done',
     'the_best_view_in_the_hollow': 'Your Tea Journal marks the named teas still to find that you already hold every part for',
+    # perk plan s7 (claude/perk-plans/s7-looks-flags-and-art.md): the A6 looks texts that now say what the picture really shows
+    'jade_wings_over_the_water': 'A jade dragonfly hovers over your garden for a day after you water (looks only)',
+    'egret_on_the_buffalo': 'After rain an egret stands in your garden (looks only)',
+    'swallowtail_hour': 'At midday a swallowtail rests in your garden while something grows there (looks only)',
+    'dominoes_under_the_sea_grape': 'A set of dominoes sits on a table in your garden (looks only)',
+    'woven_basket_lid': 'A woven Savanna basket sits on your hovel shelf (looks only)',
+    'amber_bead_on_a_string': 'An amber bead on a string hangs by your hovel door and glows at dusk (looks only)',
+    'mended_wind_vane': 'A weathercock outside your hovel window turns with the wind (looks only)',
+    'stork_wheel_back_on_the_pole': 'A stork nests outside your hovel window in spring and summer (looks only)',
+    'gull_proof_hat': 'On coast walks, gulls circle your gnome on the route map but never land (looks only)',
+    'cross_stitch_awning': 'Your Perks card gets a red and black cross-stitch border (looks only)',
     'drinks_through_its_feet': "Your passport shows on each region's page how many stamps are left and what filling the page pays",
 }
 
