@@ -603,7 +603,7 @@
   }
 
   /** 2.6.78: the result card of a fight that is over waits (the server marks the fight pfv-endwait) until the last turn has been replayed in full, then it fades in. A skipped or absent replay shows it at once. */
-  function endReveal() { if (!root.classList.contains('pfv-endwait')) return; root.classList.remove('pfv-endwait'); root.classList.add('pfv-endin'); }
+  function endReveal() { if (!root.classList.contains('pfv-endwait')) return; root.classList.remove('pfv-endwait'); root.classList.add('pfv-endin'); var eb = document.getElementById('pf-end'); if (eb && !playing) eb.disabled = false; }
   /** 2.6.79 (Josh: "reload still occurring on End turn"): nothing reloads (checked on an emulated phone, no navigation, no plain submit), but the turn is swapped in place and for a moment the board and hand are EMPTY until the new script has drawn them: it looks like a quick reload.
    So the old fight is snapshotted when a form is sent (canvases copied) and shown, frozen, over the new fight until the new board is drawn; then it goes. */
   /* 2.6.96 (owner: "I started a new combat after winning an old one ... resolves on refresh"): the snapshot was taken on EVERY form sent from the fight, the result card's Collect / Continue and Run too, and it then waited
@@ -774,6 +774,7 @@
     if (go) go.addEventListener('click', costAsk, true);
     if (pform && FREEP) pform.addEventListener('submit', function (e) { if (submitted || playing) { e.preventDefault(); return; } submitted = true; go.disabled = true; undo.disabled = true; });
     root.addEventListener('submit', ghostSnap, true);
+    root.addEventListener('click', function (ev) { if (playing && data.won && !ev.defaultPrevented) stopPlay(true); });   // 2.9.81: the turn that ends the fight: a tap anywhere on the fight skips its replay, so the result card (and its button) is never more than a tap away
     ghostShow();
     if (data.bar !== undefined && data.barmax) setBar(willReplay && data.replay0 && data.replay0.bar !== undefined ? data.replay0.bar : data.bar, data.barmax);   // 2.6.80: the N/100 number is there from the first frame
     if (willReplay && data.replay0) { setFh(data.replay0.fh || 0, data.fhmax); setHp(data.replay0.hp); setGuard(data.replay0.g); setFoeGuard(data.replay0.fg); }   // 2.6.88: until the replay reaches the piece that changes them the bars show what they were before the turn
