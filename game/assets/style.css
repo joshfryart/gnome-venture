@@ -9334,12 +9334,12 @@ img.sart-filter.sart-work { filter: saturate(.7); }
    the word Closed and a one-line reason; its row or button stays tappable (greyed) and says why. */
 .closedtag { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px 1px 2px; border-radius: 999px; background: #a8241f; color: #fff; font: 800 12px/1.5 var(--font); white-space: nowrap; vertical-align: middle; }
 .closedtag .mgate-ico { width: 20px; height: 20px; padding: 1px; border-radius: 50%; background: #fff7e6; }
-.closedwhy { font-weight: 600; color: var(--danger-ink); overflow-wrap: break-word; }
+.closedwhy { font-weight: 700; color: inherit; overflow-wrap: break-word; }
 .closednote .closedtag { margin-bottom: 2px; }
 .closednote p { margin: 4px 0; }
 .warden { margin: 4px 0; }
 .wardenmore { margin: 4px 0 0; font-size: 13px; }
-.wardenmore summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; font-weight: 600; }
+.wardenmore summary { cursor: pointer; padding: 6px 0; font-weight: 600; }
 .wardenmore ul { margin: 4px 0 0; padding-left: 18px; }
 .btn.isclosed, .btn.isclosed:hover { background: var(--line-2, #8f8470); color: var(--ink); filter: saturate(.3); box-shadow: none; }
 .rcard--closed { grid-template-areas: "art ribbon ribbon" "art kind kind" "closed closed closed" "meta meta go"; }
