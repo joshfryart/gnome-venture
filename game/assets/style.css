@@ -857,10 +857,9 @@ form.option .optbtn { display: flex; width: 100%; max-width: 420px; align-items:
   .advgrid.fighting { display: flex; flex-direction: column; }
   .advgrid.fighting .encounter { order: -1; }
   .advgrid.fighting .mapwrap { max-height: 170px; overflow: hidden; }
-  .advgrid.withrings.fighting .mapwrap { max-height: none; overflow: visible; }
-  .advgrid.withrings.fighting .mapwrap .journeymap.rings { max-width: 270px; margin: 0 auto; }
+  .advgrid.wmini.fighting .wscroll.mini { max-width: 420px; margin: 0 auto; }
 }
-@media (min-width: 900px) { .advgrid.withrings { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 14px; align-items: start; } .advgrid.withrings .mapwrap { margin: 0; } }
+@media (min-width: 900px) { .advgrid.wmini { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 14px; align-items: start; } .advgrid.wmini .wscroll.mini { margin: 0; } }
 /* road track (v1.2.3: old .board / .bnode mycelium board removed, unused) */
 .track { display: flex; align-items: center; flex-wrap: wrap; margin: 8px 0; }
 .track .sp { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 0; background: var(--surface-2); border: 2px solid var(--line-2); font-size: 15px; opacity: .6; }
@@ -1238,9 +1237,7 @@ body[data-area] .tabs a.on { background: var(--area-solid); color: var(--on-fill
 .mapfold > summary { font-weight: 600; }
 .roadline { margin: 8px 0 0; }
 .mapwrap { margin: 8px 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-.worldmap, .journeymap { width: 100%; height: auto; display: block; border-radius: var(--radius); box-shadow: var(--shadow); }
-.journeymap { max-width: 700px; }
-.journeymap.rings { max-width: 360px; }
+.worldmap { width: 100%; height: auto; display: block; border-radius: var(--radius); box-shadow: var(--shadow); }
 .mapwrap.small { max-width: 700px; }
 .worldmap a:hover circle:first-of-type { fill-opacity: .25; }
 @media (max-width: 720px) { .worldmap { min-width: 760px; } .mapwrap::after { content: '← swipe to see the whole map →'; display: block; text-align: center; font-size: 13px; color: var(--muted); } }
@@ -2966,8 +2963,6 @@ body.yardwhole .yardzoom .yz-b { display: inline; }
 @media (max-width: 720px) {
   main nav.tabs a, main nav.chips a, main nav.ccfilter a { min-height: 40px; display: inline-flex; align-items: center; }
   .btn.small, .advbtns .btn, .st-opt, .duel + .advbtns .btn { min-height: 40px; }
-  /* walk: the road strip is full size and scrolls (its words stay 12px or more) */
-  .journeymap:not(.rings) { min-width: 640px; }
   /* World: the road line says it scrolls, and names don't break mid-word */
   .mname { overflow-wrap: break-word; hyphens: auto; }
   .metro.scrolls::after { content: '← swipe along the road →'; display: block; text-align: center; font-size: 13px; color: var(--muted); }
@@ -3481,9 +3476,9 @@ input:user-invalid, select:user-invalid, textarea:user-invalid { border-color: v
 /* travel screen: centre the stack */
 main:has(> .advgrid) > p.status, main:has(> .advgrid) > .routestrip { max-width: 700px; margin-inline: auto; text-align: center; }
 main:has(> .advgrid) > .routestrip .routeopts { justify-content: center; }
-.advgrid:not(.withrings) .mapwrap.small, .advgrid:not(.withrings) .advlatest, .advgrid:not(.withrings) .encounter { max-width: 700px; margin-inline: auto; }
-.advgrid:not(.withrings) .advlatest { text-align: center; }
-.advgrid:not(.withrings):not(.fighting) .encounter { text-align: center; }
+.advgrid:not(.wmini) .mapwrap.small, .advgrid:not(.wmini) .advlatest, .advgrid:not(.wmini) .encounter { max-width: 700px; margin-inline: auto; }
+.advgrid:not(.wmini) .advlatest { text-align: center; }
+.advgrid:not(.wmini):not(.fighting) .encounter { text-align: center; }
 @media (min-width: 721px) {
   :root { --hdr: 40px; --strip: 34px; }
   .banner .tagline, .userbar > strong { display: none; }
@@ -3768,8 +3763,8 @@ dialog.tkr::backdrop { background: rgba(42, 26, 16, .78); backdrop-filter: blur(
 @media (min-width: 721px) {
   .advgrid.fighting { display: flex; flex-direction: column; }
   .advgrid.fighting .encounter { order: -1; }
-  .advgrid.fighting:not(.withrings) .mapwrap { max-height: 150px; overflow: hidden; }
-  .advgrid.fighting:not(.withrings) .mapwrap.small { margin-block: 4px; }
+  .advgrid.fighting:not(.wmini) .mapwrap { max-height: 150px; overflow: hidden; }
+  .advgrid.fighting:not(.wmini) .mapwrap.small { margin-block: 4px; }
 }
 @media (max-width: 720px) { .encounter .fightbtns.choicelist { grid-template-columns: 1fr; } }
 .encounter .fightbtns.choicelist > form:first-child .choice-body { text-align: center; align-items: center; }   /* v1.8.7: Attack, the full-width tile, reads centred */
@@ -4862,7 +4857,7 @@ dialog.tkscene.onstage, dialog.tkfoe.onstage { position: fixed; margin: 0; }
   body:has(.advgrid) .rail { display: none; }
   .advgrid { display: grid; grid-template-columns: 480px minmax(0, 1fr); gap: 16px; align-items: start; }
   .advgrid .encounter { max-width: none; max-height: calc(100dvh - 200px); overflow-y: auto; }
-  .advgrid.withrings { grid-template-columns: 480px minmax(0, 1fr); }
+  .advgrid.wmini { grid-template-columns: 480px minmax(0, 1fr); }
   .advgrid.fighting { display: grid; }
   .advgrid.fighting .encounter { order: 0; }
   .advgrid.fighting .mapwrap { max-height: none; }
@@ -4872,16 +4867,8 @@ dialog.tkscene.onstage, dialog.tkfoe.onstage { position: fixed; margin: 0; }
   .advgrid.fighting #advstage { order: -2; width: 100%; max-width: 480px; margin: 0 auto 8px; }
 }
 
-/* ===== v2.0.44 the hoop map ===== */
-.journeymap.rings.hoopmap { max-width: 250px; margin: 0 auto; box-shadow: none; border-radius: 0; background: transparent; }
-.hoopmap .hr { cursor: pointer; outline: none; }
-.hoopmap .hr:focus-visible circle:last-child { stroke: #fff3c8; }
-.hoopcap { margin: 6px 0 0; text-align: center; font-size: 14px; line-height: 1.35; min-height: 2.7em; }
-/* v2.1.10 phone: a smaller hoop map leaves more room for the action card; in a fight it is not needed, so it goes */
-@media (max-width: 720px) {
-  .journeymap.rings.hoopmap { max-width: 170px; }
-  .advgrid.fighting .hoopmap, .advgrid.fighting .hoopcap { display: none; }
-}
+/* 2.9.81: in a fight off the path the small wander scroll is not needed on a phone, so it goes */
+@media (max-width: 720px) { .advgrid.fighting .wscroll.mini { display: none; } }
 
 /* v2.0.45 Adventure cards: fade in when a new one is swapped in; someone met on the road stands on the stage, not under a harsh box */
 @media (prefers-reduced-motion: no-preference) {
@@ -4940,19 +4927,19 @@ body[data-area] main .routebox .legname { border-bottom: 0; padding-bottom: 0; }
 .routefold .routeopts { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; align-items: center; margin-top: 10px; font-size: 14px; }
 .advjournal .jpeek { display: none; }
 @media (max-width: 720px) {
-  .advgrid:not(.withrings):not(.fighting) { display: flex; flex-direction: column; gap: 8px; }
-  .advgrid:not(.withrings):not(.fighting) .mapcol { display: contents; }
-  .advgrid:not(.withrings):not(.fighting) #advstage { order: 1; width: 100%; max-width: none; margin: 0 0 2px; }
-  .advgrid:not(.withrings):not(.fighting) .routebox { order: 2; margin: 0; }
-  .advgrid:not(.withrings):not(.fighting) > .encounter { order: 3; width: 100%; max-width: none; box-sizing: border-box; margin: 0; padding: 10px; text-align: left; }
-  .advgrid:not(.withrings):not(.fighting) .roadline { margin: 2px 0 8px; font-size: 15px; line-height: 1.4; }
-  .advgrid:not(.withrings):not(.fighting) .encounter .choicelist { max-width: none; margin: 0; }
-  .advgrid:not(.withrings):not(.fighting) .encounter .choice { min-height: 56px; padding: 10px 12px; }
-  .advgrid:not(.withrings):not(.fighting) .advlatest,
-  .advgrid:not(.withrings):not(.fighting) .roadresult { order: 4; width: 100%; max-width: none; box-sizing: border-box; margin: 0; text-align: left; }
-  .advgrid:not(.withrings):not(.fighting) .routefold { order: 5; margin: 0; }
-  .advgrid:not(.withrings):not(.fighting) .mapwrap { order: 6; width: 100%; max-width: none; margin: 0; overflow: hidden; }
-  .advgrid:not(.withrings):not(.fighting) .tmlinks { order: 7; margin: 0; text-align: center; }
+  .advgrid:not(.wmini):not(.fighting) { display: flex; flex-direction: column; gap: 8px; }
+  .advgrid:not(.wmini):not(.fighting) .mapcol { display: contents; }
+  .advgrid:not(.wmini):not(.fighting) #advstage { order: 1; width: 100%; max-width: none; margin: 0 0 2px; }
+  .advgrid:not(.wmini):not(.fighting) .routebox { order: 2; margin: 0; }
+  .advgrid:not(.wmini):not(.fighting) > .encounter { order: 3; width: 100%; max-width: none; box-sizing: border-box; margin: 0; padding: 10px; text-align: left; }
+  .advgrid:not(.wmini):not(.fighting) .roadline { margin: 2px 0 8px; font-size: 15px; line-height: 1.4; }
+  .advgrid:not(.wmini):not(.fighting) .encounter .choicelist { max-width: none; margin: 0; }
+  .advgrid:not(.wmini):not(.fighting) .encounter .choice { min-height: 56px; padding: 10px 12px; }
+  .advgrid:not(.wmini):not(.fighting) .advlatest,
+  .advgrid:not(.wmini):not(.fighting) .roadresult { order: 4; width: 100%; max-width: none; box-sizing: border-box; margin: 0; text-align: left; }
+  .advgrid:not(.wmini):not(.fighting) .routefold { order: 5; margin: 0; }
+  .advgrid:not(.wmini):not(.fighting) .mapwrap { order: 6; width: 100%; max-width: none; margin: 0; overflow: hidden; }
+  .advgrid:not(.wmini):not(.fighting) .tmlinks { order: 7; margin: 0; text-align: center; }
   /* v2.0.55: a slimmer ribbon on a phone: smaller strip and pieces, goal + stops left + danger on one line */
   .routebox { padding: 6px 8px 7px; }
   .routebox .legname { font-size: 14px; margin: 0 0 2px; }
@@ -4971,10 +4958,10 @@ body[data-area] main .routebox .legname { border-bottom: 0; padding-bottom: 0; }
   .routebox .meta img.flag { width: 14px; height: 18px; flex: none; }
   .routebox .meta .pips img { width: 9px; height: 9px; }
   /* a fight keeps the ribbon under the scene and the Route fold under the fight card */
-  .advgrid.fighting:not(.withrings) .routebox { order: -1; margin: 0; }
-  .advgrid.fighting:not(.withrings) .routefold { order: 1; margin: 0; }
+  .advgrid.fighting:not(.wmini) .routebox { order: -1; margin: 0; }
+  .advgrid.fighting:not(.wmini) .routefold { order: 1; margin: 0; }
   /* v2.0.53: in a fight the route info fades away so the fight options get the room */
-  .advgrid.fighting:not(.withrings) .routebox, .advgrid.fighting:not(.withrings) .routefold { overflow: hidden; animation: routefade .7s ease .5s forwards; }
+  .advgrid.fighting:not(.wmini) .routebox, .advgrid.fighting:not(.wmini) .routefold { overflow: hidden; animation: routefade .7s ease .5s forwards; }
   /* v2.0.51: on a phone the closed Journal shows only the newest line; tap to open the rest */
   .advjournal:not([open]) > summary { flex-wrap: wrap; }
   .advjournal:not([open]) .jpeek { display: block; flex: 1 0 100%; font-size: 13px; font-weight: 400; color: var(--muted); margin-top: 2px; }
@@ -4984,7 +4971,7 @@ body[data-area] main .routebox .legname { border-bottom: 0; padding-bottom: 0; }
 .encounter > .advlatest, .encounter > .roadresult { margin: 0 0 10px; width: 100%; max-width: none; box-sizing: border-box; }
 .worldlink { text-align: center; margin: 8px 0; }
 @keyframes routefade { 0% { opacity: 1; max-height: 240px; } 70% { opacity: 0; max-height: 240px; } 100% { opacity: 0; max-height: 0; padding-top: 0; padding-bottom: 0; margin: 0; border-width: 0; visibility: hidden; } }
-@media (max-width: 720px) and (prefers-reduced-motion: reduce) { .advgrid.fighting:not(.withrings) .routebox, .advgrid.fighting:not(.withrings) .routefold { animation-duration: .01s; animation-delay: 0s; } }
+@media (max-width: 720px) and (prefers-reduced-motion: reduce) { .advgrid.fighting:not(.wmini) .routebox, .advgrid.fighting:not(.wmini) .routefold { animation-duration: .01s; animation-delay: 0s; } }
 
 /* v2.0.56: a tighter fight on a phone so the buttons fit without so much scrolling */
 @media (max-width: 720px) {
@@ -6087,18 +6074,15 @@ label.itmcell > input:checked + .itm::after { width: 30px; height: 30px; top: -1
 .wfold > .gx { margin-top: 6px; }
 @media (max-width: 720px) {
   body:has(.advgrid.wander) main > h1, body:has(.advgrid.wander) main > p.status { display: none; }
-  .advgrid.wander { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 8px; align-items: start; }
+  .advgrid.wander { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-items: start; }
   .advgrid.wander .mapcol, .advgrid.wander > .encounter { display: contents; }
   .advgrid.wander #advstage { display: none; }
-  .advgrid.wander .mapwrap { grid-column: 1; grid-row: 1 / span 3; align-self: center; width: auto; max-width: none; margin: 0; overflow: visible; }
-  .advgrid.wander .mapwrap::after { display: none; }
-  .advgrid.wander .journeymap.rings.hoopmap { max-width: 112px; }
-  .advgrid.wander .hoopcap { margin: 2px 0 0; min-height: 0; font-size: 11px; }
-  .advgrid.wander .hoopcap-tip, .advgrid.wander .tmlinks { display: none; }
-  .advgrid.wander .wanderinfo { display: block; grid-column: 2; font-size: 13px; line-height: 1.35; text-align: left; }
-  .advgrid.wander .roadresult, .advgrid.wander .advlatest, .advgrid.wander .roadline, .advgrid.wander .scenecard, .advgrid.wander .meetcard, .advgrid.wander .probq { grid-column: 2; margin: 0; text-align: left; font-size: 13px; line-height: 1.35; }
-  .advgrid.wander > .encounter > :not(.roadresult):not(.advlatest):not(.roadline):not(.scenecard):not(.meetcard):not(.probq) { grid-column: 1 / -1; }
-  .advgrid.wander h3.probq { margin: 0; font-size: 14px; line-height: 1.35; text-align: left; }   /* v2.1.13: a problem card sits beside the map too */
+  .advgrid.wander .wscroll.mini { grid-column: 1 / -1; grid-row: auto; }
+  .advgrid.wander .tmlinks { display: none; }
+  .advgrid.wander .wanderinfo { display: block; grid-column: 1; font-size: 13px; line-height: 1.35; text-align: left; }
+  .advgrid.wander .roadresult, .advgrid.wander .advlatest, .advgrid.wander .roadline, .advgrid.wander .scenecard, .advgrid.wander .meetcard, .advgrid.wander .probq { grid-column: 1; margin: 0; text-align: left; font-size: 13px; line-height: 1.35; }
+  .advgrid.wander > .encounter > :where(:not(.roadresult):not(.advlatest):not(.roadline):not(.scenecard):not(.meetcard):not(.probq)) { grid-column: 1 / -1; }   /* 2.9.81: :where keeps it light, so a short landscape phone's dock layout (dock.css) still places the choices, More and Gather (it used to win and lay the choices over the picture and rings) */
+  .advgrid.wander h3.probq { margin: 0; font-size: 14px; line-height: 1.35; text-align: left; }   /* v2.1.13: a problem card sits under the map too */
   .advgrid.wander p.probq { margin: 0; font-size: 12px; text-align: left; }
   .advgrid.wander .choicelist form.option { margin: 0; }
   .advgrid.wander .scenecard, .advgrid.wander .meetcard { padding: 0; box-shadow: none; background: none; border: 0; }   /* v2.1.12: an event card sits beside the map */
@@ -7323,7 +7307,7 @@ dialog.wanderpop .hubcard { padding: 8px 10px calc(10px + var(--sab, 0px)); }
 dialog.wanderpop .advgrid.wander .choicelist { order: 1; }
 dialog.wanderpop .advgrid.wander .wfold { order: 5; }
 dialog.wanderpop .advgrid.wander details:not(.wfold) { order: 6; }
-dialog.wanderpop .worldlink, dialog.wanderpop .hoopcap { display: none; }
+dialog.wanderpop .worldlink { display: none; }
 dialog.wanderpop .wfold { border-top: 0; }
 /* 2.5.16: the wander card (nothing in front of you): header, result, moves, gather */
 dialog.trailpop.wanderpop .pickbox { width: min(400px, 94vw); }
@@ -8761,7 +8745,7 @@ dialog.clpick .hpick-act { margin-top: 8px; }
 }
 /* 2.7.55: when a puzzle fight ends on the trail or a wander map, the result card sits over the map and the page stays ONE centred column (it jumped to the map-left, text-right desktop grid); the encounter text goes under the map */
 @media (min-width: 1000px) {
-  .advgrid.pfres, .advgrid.pfres.withrings { grid-template-columns: minmax(0, 480px); justify-content: center; }
+  .advgrid.pfres, .advgrid.pfres.wmini { grid-template-columns: minmax(0, 480px); justify-content: center; }
   .advgrid.pfres .encounter { max-width: 480px; max-height: none; margin-inline: auto; width: 100%; box-sizing: border-box; }
   .advgrid.pfres .encounter:not(:has(h3, p, .choicelist, button, form, img, svg, canvas)) { display: none; }
 }
@@ -9282,10 +9266,32 @@ label.check input[type=checkbox] { width: 24px; height: 24px; flex: none; }
 .hubscene.sart-filter.sart-ruin .pix.back, .ph.sart-filter.sart-ruin .ph-art img, .sart-fig img.sart-filter.sart-ruin { filter: saturate(.35) brightness(.82) sepia(.15); }
 .hubscene.sart-filter.sart-work .pix.back, .ph.sart-filter.sart-work .ph-art img { filter: saturate(.7) brightness(.95); }
 .lmscene-work { filter: saturate(.7) brightness(.95); }
-.sart-cap { margin: 6px 0 0; padding: 4px 10px; font-size: 14px; font-weight: 700; border-radius: 8px; background: var(--stb-bg, var(--surface-2, #f3ead6)); color: var(--stb-ink, inherit); box-shadow: 0 0 0 2px var(--stb-line, transparent); }
-.sart-cap-ruin { --stb-bg: var(--danger-soft); --stb-ink: var(--danger-ink); --stb-line: var(--danger-line); }
-.sart-cap-work { --stb-bg: var(--accent-soft); --stb-ink: var(--accent-ink); --stb-line: var(--accent-line); }
-.sart-cap-fixed { --stb-bg: var(--brand-soft); --stb-ink: var(--brand-ink); --stb-line: var(--brand-line); }
+.sart-cap { margin: 6px 0 0; padding: 5px 9px 6px; font-size: 13px; line-height: 1.25; border-radius: 8px; background: var(--stb-bg, var(--surface-2, #f3ead6)); color: var(--stb-ink, inherit); box-shadow: 0 0 0 2px var(--stb-line, transparent); }
+.sart-cap-ruin { --stb-bg: var(--danger-soft); --stb-ink: var(--danger-ink); --stb-line: var(--danger-line); --sartc-fill: #d8463a; }   /* red in both themes (the dark --danger is orange, too near the amber of work) */
+.sart-cap-work { --stb-bg: var(--accent-soft); --stb-ink: var(--accent-ink); --stb-line: var(--accent-line); --sartc-fill: var(--accent); }
+.sart-cap-fixed { --stb-bg: var(--brand-soft); --stb-ink: var(--brand-ink); --stb-line: var(--brand-line); --sartc-fill: var(--brand-line); }
+/* 2.9.81 the stop-state card (stop_art_card_html): the state and "Repairs 46 of 100", a bar that fills (tick at the 'work' mark), Larder and Cheer, the next step.
+   The page script (assets/hubscene.js) sets each fill's width and animates it from the last value seen at this stop; .sartwN is the no-script width. */
+.sartc-top { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 8px; font-size: 14px; }
+.sartc-num { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sartc-gain { margin-left: 4px; font-size: 12px; font-weight: 800; color: var(--stb-ink); animation: sartc-gain 2.4s ease-out forwards; }
+@keyframes sartc-gain { 0% { opacity: 0; } 12% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
+.sartc-bar { position: relative; height: 10px; margin: 4px 0 0; border-radius: 999px; background: rgba(0, 0, 0, .16); background: color-mix(in srgb, var(--stb-ink, #000) 20%, transparent); box-shadow: inset 0 0 0 1px var(--stb-line, transparent); }
+.sartc-fill, .sartc-mfill { position: absolute; left: 0; top: 0; bottom: 0; max-width: 100%; border-radius: 999px; background: var(--sartc-fill, var(--accent)); transition: width .8s cubic-bezier(.2, .7, .2, 1); }
+.sartc-tick { position: absolute; left: 34%; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; background: var(--stb-ink, currentColor); opacity: .75; }
+.sartc-marks { position: relative; height: 12px; margin: 1px 0 0; font-size: 10px; line-height: 12px; font-weight: 700; opacity: .85; }
+.sartc-mwork { position: absolute; left: 34%; transform: translateX(-50%); }
+.sartc-mfixed { position: absolute; right: 0; }
+.sartc-tick.sartc-tick-h, .sartc-mwork.sartc-tick-h { left: 25%; }
+.sartc-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 18px; margin: 4px 0 0; font-size: 12px; font-weight: 600; }
+.sartc-chip { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.sartc-mini { position: relative; display: inline-block; width: 40px; height: 6px; border-radius: 999px; background: rgba(0, 0, 0, .16); background: color-mix(in srgb, var(--stb-ink, #000) 20%, transparent); overflow: hidden; }
+.sartc-mfill { --sartc-fill: var(--accent); }
+.sartc-chip.is-full .sartc-mfill { --sartc-fill: var(--brand-line); }
+.sartc-cv { font-variant-numeric: tabular-nums; }
+.sartc-next { text-align: center; margin: 3px 0 0; font-size: 12px; font-weight: 600; opacity: .92; }
+.sartw0 { width: 0%; } .sartw5 { width: 5%; } .sartw10 { width: 10%; } .sartw15 { width: 15%; } .sartw20 { width: 20%; } .sartw25 { width: 25%; } .sartw30 { width: 30%; } .sartw35 { width: 35%; } .sartw40 { width: 40%; } .sartw45 { width: 45%; } .sartw50 { width: 50%; } .sartw55 { width: 55%; } .sartw60 { width: 60%; } .sartw65 { width: 65%; } .sartw70 { width: 70%; } .sartw75 { width: 75%; } .sartw80 { width: 80%; } .sartw85 { width: 85%; } .sartw90 { width: 90%; } .sartw95 { width: 95%; } .sartw100 { width: 100%; }
+@media (prefers-reduced-motion: reduce) { .sartc-fill, .sartc-mfill { transition: none; } .sartc-gain { animation: none; } }
 img.sart-filter.sart-ruin { filter: grayscale(.7) brightness(.85); }
 img.sart-filter.sart-work { filter: saturate(.7); }
 .sart-q { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 2px dashed currentColor; border-radius: 8px; font-weight: 800; opacity: .6; }

@@ -1,0 +1,330 @@
+/* 2.9.81 the wander scroll (includes/wander_scroll.php, assets/wander-scroll.js). "Off the path near <village>" as a real scroll of parchment between two rollers.
+   The page has a strict CSP: no style attributes, so every position is a class. A step (cell) is .wc-N (sets --c), the depth is .wd-N on the scroll (sets --d).
+   The strip and the ruler sit at --d; the script animates a move by setting --d (and a few classes) through the style object: transform and opacity only,
+   plus the clip-path of the first unroll. Without JavaScript the page is simply drawn in its end state. Underground: no sky, a cave roof, lichen, lakes. */
+.wscroll { --fdx: 58px; --fup: 0px; --sw: 116px; --mh: 300px; --rh: 24px; --rw: 30px; --MT: 4px; --gyf: .74; --gk: .6; --fh: 90px; --gy0: -166px; --tw: 236px;
+  --ML: calc(var(--rw) + 4px); --gy: calc(var(--mh) * var(--gyf)); --ink: #f2e4c0; --muted: #c9a96e; --line: #74462a; --gold: #e8a317; --gold2: #f5cf6a; --surface: #3d2a1c;
+  position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 8px; margin: 0 auto 10px; max-width: 1180px; color: var(--ink); font-size: 12px; line-height: 1.3; }
+.wscroll .pix { image-rendering: pixelated; }
+.wscroll img, .wscroll svg { max-width: none; max-height: none; }   /* the game caps svg and img at their parent's width: the strip is 0 wide on purpose */
+.wscroll .ws-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+/* the header: title and the info chip (over the map's top left in landscape, above the scroll in portrait) */
+.wscroll .ws-head { order: 1; display: flex; flex-direction: column; gap: 4px; }
+body[data-area] main .wscroll h1.ws-ttl, main .wscroll h1.ws-ttl, main .wscroll h2.ws-spot { background: none; border: 0; padding: 0; letter-spacing: 0; }
+.wscroll .ws-ttl { margin: 0; font-size: 16px; line-height: 20px; color: var(--ink); font-weight: 700; text-shadow: 0 1px 0 #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wscroll .ws-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; margin: 0; padding: 0 8px; border: 1px solid #8a6a9a; background: rgba(42,26,16,.92); border-radius: 4px; font-size: 12px; white-space: nowrap; align-self: flex-start; color: var(--ink); max-width: 100%; overflow: hidden; }
+.wscroll .ws-chip img { width: 16px; height: 16px; }
+.wscroll .ws-chip b { color: var(--gold2); }
+.wscroll .ws-head .seekchip, .wscroll .ws-head > :not(.ws-ttl):not(.ws-chip) { margin: 0; font-size: 12px; }
+/* the scroll */
+.wscroll .ws-scroll { order: 2; position: relative; height: calc(var(--MT) + var(--mh) + var(--rh) + 4px); margin: 5px 0; transform-origin: 50% 100%; }
+.wscroll .ws-shadow { position: absolute; left: 18px; right: 18px; top: 8px; bottom: -6px; background: rgba(0,0,0,.5); border-radius: 6px; filter: blur(5px); transform-origin: 0 50%; transition: transform .45s ease; }
+.wscroll .ws-sheet { position: absolute; inset: 0; }
+.wscroll .ws-paper { position: absolute; top: 0; bottom: 0; left: calc(var(--rw) - 8px); right: calc(var(--rw) - 8px); background: var(--paper); border-top: 2px solid var(--edge); border-bottom: 2px solid var(--edge); overflow: hidden; }
+.wscroll .ws-paper::before { content: ""; position: absolute; inset: 0; background: radial-gradient(rgba(110,70,25,.12) 1px, transparent 1.5px) 0 0/7px 7px, radial-gradient(rgba(255,255,255,.18) 1px, transparent 1.5px) 3px 4px/11px 11px; }
+.wscroll .ws-paper::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 9px 8px -8px rgba(90,55,20,.6), inset 0 -9px 8px -8px rgba(90,55,20,.6); }
+.wscroll .ws-curl { position: absolute; top: 1px; bottom: 1px; width: 16px; z-index: 3; transition: transform .3s; }
+.wscroll .ws-curl.l { left: calc(var(--rw) - 2px); background: linear-gradient(90deg, rgba(60,30,8,.75), var(--paper) 45%, rgba(255,250,230,.8) 60%, rgba(120,80,30,0)); transform-origin: 0 50%; }
+.wscroll .ws-curl.r { right: calc(var(--rw) - 2px); background: linear-gradient(270deg, rgba(60,30,8,.75), var(--paper) 45%, rgba(255,250,230,.8) 60%, rgba(120,80,30,0)); transform-origin: 100% 50%; }
+/* rollers: striped cylinders that turn (the grain slides), wrapped paper, end caps */
+.wscroll .ws-roll { position: absolute; top: -5px; bottom: -5px; width: var(--rw); z-index: 4; }
+.wscroll .ws-roll.l { left: 0; }
+.wscroll .ws-roll.r { right: 0; }
+.wscroll .ws-cyl { position: absolute; inset: 6px 0; border: 2px solid #1e1008; border-radius: 4px; overflow: hidden; background: linear-gradient(90deg, var(--w1) 0 14%, var(--w2) 14% 34%, var(--w3) 34% 52%, var(--w2) 52% 80%, var(--w1) 80%); }
+.wscroll .ws-gr { position: absolute; top: 0; bottom: 0; left: -12px; right: -12px; background: repeating-linear-gradient(90deg, rgba(20,8,2,.32) 0 2px, transparent 2px 12px); }
+.wscroll .ws-wrap { position: absolute; left: 2px; right: 2px; top: 10px; bottom: 10px; background: var(--paper); border-left: 2px solid rgba(60,30,10,.7); border-right: 2px solid rgba(60,30,10,.7); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.wscroll .ws-wrap .ws-gr { background: repeating-linear-gradient(90deg, rgba(90,55,20,.45) 0 1px, transparent 1px 6px); }
+.wscroll .ws-wrap::after, .wscroll .ws-cyl::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(30,12,2,.55), transparent 30%, rgba(255,245,215,.35) 46%, transparent 62%, rgba(30,12,2,.6)); pointer-events: none; }
+.wscroll .ws-wrap span { position: relative; z-index: 1; writing-mode: vertical-rl; transform: rotate(180deg); font: italic 700 11px Georgia, serif; color: var(--mapink); white-space: nowrap; background: color-mix(in srgb, var(--paper) 88%, transparent); padding: 4px 1px; max-height: 100%; overflow: hidden; }
+.wscroll .ws-cyl.bamboo::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(180deg, transparent 0 34px, rgba(40,50,10,.6) 34px 37px); z-index: 1; }
+.wscroll .ws-cap { position: absolute; left: -5px; right: -5px; height: 12px; border: 2px solid #1e1008; border-radius: 3px; background: linear-gradient(90deg, var(--c1), var(--c2) 40%, var(--c3) 55%, var(--c1)); z-index: 2; }
+.wscroll .ws-cap.t { top: 0; }
+.wscroll .ws-cap.b { bottom: 0; }
+.wscroll .ws-cap::after { content: ""; position: absolute; left: 50%; width: 12px; margin-left: -6px; height: 7px; border: 2px solid #1e1008; background: linear-gradient(90deg, var(--c1), var(--c3) 50%, var(--c1)); }
+.wscroll .ws-cap.t::after { top: -8px; border-radius: 5px 5px 1px 1px; }
+.wscroll .ws-cap.b::after { bottom: -8px; border-radius: 1px 1px 5px 5px; }
+.wscroll .ws-cap.coral { border-radius: 8px; }
+.wscroll .ws-cap.coral::after { width: 18px; margin-left: -9px; border-radius: 50%; }
+.wscroll .ws-cap.crystal { clip-path: polygon(8% 0, 92% 0, 100% 50%, 92% 100%, 8% 100%, 0 50%); filter: drop-shadow(0 0 4px var(--c3)); }
+.wscroll .ws-cap.ice { opacity: .92; filter: drop-shadow(0 0 3px #bfe8ff); }
+.wscroll .ws-cap.root { border-radius: 6px; background: repeating-linear-gradient(60deg, var(--c1) 0 3px, var(--c2) 3px 6px); }
+.wscroll .ws-cap.bone { border-radius: 6px; }
+.wscroll .ws-cap.bone::after { border-radius: 50%; width: 16px; margin-left: -8px; }
+/* the map window */
+.wscroll .ws-win { position: absolute; left: var(--ML); right: var(--ML); top: var(--MT); height: calc(var(--mh) + var(--rh)); z-index: 2; }
+.wscroll .ws-map { position: absolute; left: 0; top: 0; width: 100%; height: var(--mh); overflow: hidden; background: var(--paper); color: var(--mapink); }
+.wscroll .ws-strip { position: absolute; left: 50%; top: 0; width: 0; height: 100%; transform: translateX(calc(-1 * (var(--d) + .5) * var(--sw))); will-change: transform; }
+.wscroll .ws-strip > *, .wscroll .ws-hint > * { position: absolute; }
+.wscroll .ws-ground { top: 0; bottom: 0; left: 0; width: 0; filter: brightness(.7) saturate(.72) sepia(.2) contrast(1.08); }
+.wscroll .ws-gt { position: absolute; top: 0; bottom: 0; left: calc(var(--t) * 960px); width: 960px; background: 0 var(--gy0)/960px 596px no-repeat; image-rendering: pixelated; }
+.wscroll .ws-gt.mir { transform: scaleX(-1); }
+.wscroll .ws-hz { top: 0; bottom: 0; left: calc(var(--c) * var(--sw) - 20px); width: calc(var(--sw) + 40px); }
+.wscroll .ws-hz.hard { background: linear-gradient(90deg, transparent, rgba(232,134,42,.13) 20%, rgba(232,134,42,.13) 80%, transparent); }
+.wscroll .ws-hz.wild { background: linear-gradient(90deg, transparent, rgba(150,30,24,.26) 20%, rgba(150,30,24,.26) 80%, transparent); }
+.wscroll .ws-hz.deep { background: linear-gradient(90deg, transparent, rgba(80,40,140,.34) 20%, rgba(80,40,140,.34) 80%, transparent); }
+.wscroll .ws-g { width: calc(64px * var(--gk)); height: calc(96px * var(--gk)); }
+.wscroll .ws-g.t { left: calc((var(--c) + .14) * var(--sw) - 32px * var(--gk)); top: calc(var(--mh) * .44 - 96px * var(--gk)); }
+.wscroll .ws-g.b { left: calc((var(--c) + .84) * var(--sw) - 32px * var(--gk)); top: calc(var(--mh) * .96 - 96px * var(--gk)); }
+.wscroll .ws-lm { width: calc(158px * var(--gk)); left: calc((var(--c) + .5) * var(--sw) - 79px * var(--gk)); top: calc(var(--mh) - 4px - 58px * var(--gk)); }
+.wscroll .ws-lm.wet { top: calc(var(--mh) - 30px - 58px * var(--gk)); }
+.wscroll .ws-lc { width: 5px; height: 5px; border-radius: 50%; background: var(--lichen); box-shadow: 0 0 6px 2px var(--lichen); opacity: .75; animation: wsglow 3.2s ease-in-out infinite alternate; }
+.wscroll .ws-lc.v0 { left: calc((var(--c) + .12) * var(--sw)); top: 24%; }
+.wscroll .ws-lc.v1 { left: calc((var(--c) + .37) * var(--sw)); top: 58%; animation-delay: -1.1s; }
+.wscroll .ws-lc.v2 { left: calc((var(--c) + .61) * var(--sw)); top: 36%; animation-delay: -2.3s; }
+.wscroll .ws-lc.v3 { left: calc((var(--c) + .83) * var(--sw)); top: 71%; animation-delay: -.6s; }
+.wscroll .ws-lc.v4 { left: calc((var(--c) + .48) * var(--sw)); top: 47%; animation-delay: -1.7s; }
+.wscroll .ws-lc.v5 { left: calc((var(--c) + .22) * var(--sw)); top: 82%; animation-delay: -2.8s; }
+@keyframes wsglow { from { opacity: .35; } to { opacity: .95; } }
+.wscroll .ws-lake { position: absolute; left: 0; right: 0; bottom: 0; height: 28px; background: linear-gradient(#12414a, #0b2e36 60%, #082229); border-top: 2px solid #2f6f72; box-shadow: 0 -3px 6px rgba(120,220,220,.25); }
+.wscroll .ws-lake::before { content: ""; position: absolute; inset: 4px 0 0; background: repeating-linear-gradient(90deg, transparent 0 22px, rgba(160,240,240,.35) 22px 34px, transparent 34px 61px) 0 4px/100% 2px no-repeat, repeating-linear-gradient(90deg, transparent 0 40px, rgba(160,240,240,.25) 40px 48px, transparent 48px 77px) 0 13px/100% 2px no-repeat; }
+.wscroll .ws-lk { left: calc(var(--c) * var(--sw) + 20px); bottom: 6px; font: italic 700 11px Georgia, serif; color: #bfeeea; white-space: nowrap; text-shadow: 0 1px 0 #041418; }
+.wscroll .ws-tr { left: calc((var(--c) - .5) * var(--sw)); width: var(--sw); height: 60px; top: calc(var(--gy) - 30px); color: var(--mapink); overflow: visible; }
+.wscroll .ws-roof { left: calc(var(--c) * var(--sw)); width: calc(2 * var(--sw) + 1px); height: 48px; top: 0; }
+.wscroll .ws-village { left: calc(.5 * var(--sw) - 112px); top: calc(var(--gy) - 58px); width: 80px; text-align: center; font: italic 700 11.5px/1.15 Georgia, serif; color: var(--mapink); text-shadow: 0 0 2px var(--paper), 0 0 2px var(--paper); }
+.wscroll .ws-village img { width: 32px; height: 32px; display: block; margin: 0 auto 1px; }
+.wscroll .ws-cover { left: 0; top: 0; bottom: 0; width: 6000px; background: var(--paper); transform: translateX(calc((var(--d) + 1.45) * var(--sw))); will-change: transform; }
+.wscroll.wd-0 .ws-cover { transform: translateX(calc(.95 * var(--sw))); }
+.wscroll .ws-cover::before { content: ""; position: absolute; inset: 0; background: radial-gradient(rgba(110,70,25,.13) 1px, transparent 1.5px) 0 0/7px 7px; opacity: .9; }
+.wscroll .ws-sk { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: .38; color: var(--mapink); }
+.wscroll .ws-edge { position: absolute; left: -7px; top: 0; width: 12px; height: 100%; color: var(--mapink); }
+.wscroll .ws-wet { position: absolute; left: -10px; top: 0; width: 26px; height: 100%; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--mapink) 45%, transparent) 45%, transparent); opacity: 0; }
+.wscroll .ws-hint { left: 0; top: 0; height: 100%; width: 0; }
+.wscroll .ws-hatch { left: calc(var(--c) * var(--sw) + 6px); width: calc(var(--sw) - 12px); top: calc(var(--mh) * .56); height: calc(var(--mh) * .3); border: 1.5px dashed #a8322a; border-radius: 10px; opacity: .7; background: repeating-linear-gradient(45deg, #a8322a 0 1.6px, transparent 1.6px 7px); }
+.wscroll .ws-hatch.deep { border-color: #6a4aa8; background: repeating-linear-gradient(45deg, #6a4aa8 0 1.6px, transparent 1.6px 7px), repeating-linear-gradient(-45deg, #6a4aa8 0 1.6px, transparent 1.6px 7px); }
+.wscroll .ws-here { left: calc((var(--c) + .45) * var(--sw) - 24px); top: calc(var(--mh) * .5); font: italic 11.5px/12px Georgia, serif; color: var(--mapink); white-space: nowrap; text-shadow: 0 0 2px var(--paper), 0 0 2px var(--paper), 0 0 3px var(--paper); }
+.wscroll .ws-here img { display: block; width: 40px; height: auto; filter: grayscale(1) sepia(1) contrast(.8) brightness(.95); opacity: .6; }
+.wscroll .ws-q { left: calc((var(--c) + .3) * var(--sw)); top: calc(var(--mh) * .3); font: 700 18px Georgia, serif; color: var(--mapink); opacity: .45; }
+.wscroll .ws-vig { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(20,10,4,.55), rgba(20,10,4,.12) 35%, transparent 60%, rgba(10,20,24,.25)), linear-gradient(90deg, rgba(20,10,4,.25), transparent 12%, transparent 88%, rgba(20,10,4,.25)); }
+/* the gnome stays in the middle; the map moves under him */
+.wscroll .ws-gn { position: absolute; z-index: 3; left: calc(50% - 32px); top: calc(var(--gy) - 76px); width: 64px; height: 80px; }
+.wscroll .ws-gw { display: block; width: 64px; height: 80px; overflow: hidden; transition: transform .15s; }
+.wscroll .ws-gw img { display: block; width: 64px; height: 80px; }
+.wscroll .ws-gw img.g25 { width: 512px; }
+.wscroll .ws-gn.back .ws-gw { transform: scaleX(-1); }
+.wscroll .ws-gn.walk img { animation: wswalk var(--dur, .9s) ease-in-out; }
+@keyframes wswalk { 0%, 100% { transform: none; } 12%, 37%, 62%, 87% { transform: translateY(-4px) rotate(-2deg); } 25%, 50%, 75% { transform: translateY(0) rotate(1.5deg); } }
+.wscroll .ws-gn.hop img { animation: wshop .5s ease-out both; }
+@keyframes wshop { 0% { transform: translateY(-14px); opacity: 0; } 60% { transform: translateY(2px); opacity: 1; } 100% { transform: none; } }
+.wscroll .ws-mv { position: absolute; inset: 0; z-index: 3; pointer-events: none; transition: opacity .2s; }
+.wscroll .ws-map.moving .ws-mv { opacity: 0; }
+.wscroll .ws-ar { position: absolute; top: calc(var(--gy) - 16px); height: 0; border-top: 3px dashed var(--mapink); }
+.wscroll .ws-ar::after { content: ""; position: absolute; top: -8px; border: 6.5px solid transparent; }
+.wscroll .ws-ar.fwd { left: calc(50% + 36px); width: 50px; }
+.wscroll .ws-ar.fwd::after { right: -12px; border-left: 10px solid var(--mapink); border-right: 0; }
+.wscroll .ws-ar.bk { left: calc(50% - 74px); width: 32px; border-top-style: solid; }
+.wscroll .ws-ar.bk::after { left: -12px; border-right: 10px solid var(--mapink); border-left: 0; }
+.wscroll .ws-mi { position: absolute; width: 24px; height: 24px; }
+.wscroll .ws-mi.fwd { left: calc(50% + 100px); top: calc(var(--gy) - 28px); transform: rotate(-90deg); }
+.wscroll .ws-mi.bk { left: calc(50% - 104px); top: calc(var(--gy) - 28px); }
+.wscroll .ws-mi.rm { left: calc(50% - 12px); top: calc(var(--gy) + 6px); }
+/* the places found on this trip: a flag on its step with the place's picture and a wax seal */
+.wscroll .ws-flag { z-index: 2; left: calc((var(--c) + .5) * var(--sw) - 38px); top: calc(var(--gy) - var(--fh)); height: var(--fh); width: 4px; }
+/* a second and third place found on one step: higher up the pole in portrait; in landscape further back on the step and a little lower, clear of the header */
+.wscroll .ws-flag.s2 { left: calc((var(--c) + .5) * var(--sw) - 38px - var(--fdx)); top: calc(var(--gy) - var(--fh) - var(--fup)); height: calc(var(--fh) + var(--fup)); }
+.wscroll .ws-flag.s3 { left: calc((var(--c) + .5) * var(--sw) - 38px - 2 * var(--fdx)); top: calc(var(--gy) - var(--fh) - 2 * var(--fup)); height: calc(var(--fh) + 2 * var(--fup)); }
+.wscroll .ws-pole { position: absolute; left: 0; bottom: 0; top: 0; width: 3px; background: var(--mapink); transform-origin: 50% 100%; }
+.wscroll .ws-fth { position: absolute; left: -49px; top: 0; width: 48px; height: 30px; object-fit: cover; border: 2px solid var(--mapink); outline: 1px solid var(--gold); background: #efe0b8; box-shadow: 2px 2px 0 rgba(58,28,8,.4); transform-origin: 100% 50%; }
+.wscroll .ws-fth.ws-home { object-fit: contain; padding: 2px; }
+.wscroll .ws-wax { position: absolute; left: -54px; top: 20px; width: 16px; height: 16px; border-radius: 50%; background: #a8322a; border: 2px solid #6a1a14; box-shadow: inset 2px 2px 0 rgba(255,160,140,.4), 0 1px 0 rgba(0,0,0,.4); }
+.wscroll .ws-ring { position: absolute; left: -58px; top: 16px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #a8322a; opacity: 0; }
+.wscroll .ws-flab { position: absolute; top: -1px; right: 56px; text-align: right; font: italic 700 11.5px/1.15 Georgia, serif; color: #3a1c08; white-space: nowrap; text-shadow: 0 0 2px var(--paper), 0 0 2px var(--paper), 1px 1px 0 var(--paper), -1px -1px 0 var(--paper); }
+/* portrait: the name goes under the picture (not on the gnome's own step, where he stands) */
+@media (max-width: 699px) and (orientation: portrait), (max-width: 559px) {
+  .wscroll:not(.mini) .ws-flab { right: 4px; top: 36px; }
+  .wscroll:not(.mini) .ws-flag.cur .ws-flab { display: none; }
+}
+.wscroll .ws-flag.new .ws-pole { animation: wsgrow .25s ease-out both; }
+.wscroll .ws-flag.new .ws-fth { animation: wsunfurl .3s ease-out .15s both; }
+.wscroll .ws-flag.new .ws-wax { animation: wsstamp .55s cubic-bezier(.3,.6,.4,1) .35s both; }
+.wscroll .ws-flag.new .ws-ring { animation: wsring .5s ease-out .62s both; }
+.wscroll .ws-flag.new .ws-flab { animation: wsfade .3s .55s both; }
+@keyframes wsgrow { from { transform: scaleY(0); } to { transform: none; } }
+@keyframes wsunfurl { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes wsstamp { 0% { transform: translateY(-26px) scale(2.3); opacity: 0; } 45% { transform: translateY(0) scale(.82); opacity: 1; } 65% { transform: scale(1.14); } 82% { transform: scale(.95); } 100% { transform: none; opacity: 1; } }
+@keyframes wsring { 0% { transform: scale(.5); opacity: .85; } 100% { transform: scale(2); opacity: 0; } }
+@keyframes wsfade { from { opacity: 0; } to { opacity: 1; } }
+/* the ruler under the map, a cell per step */
+.wscroll .ws-rulerw { position: absolute; left: 0; top: var(--mh); width: 100%; height: var(--rh); overflow: hidden; border-top: 2px solid var(--mapink); background: var(--paper); }
+.wscroll .ws-ruler { position: absolute; left: 50%; top: 0; height: 100%; width: 0; transform: translateX(calc(-1 * (var(--d) + .5) * var(--sw))); will-change: transform; }
+.wscroll .ws-cell { position: absolute; top: 0; bottom: 0; left: calc(var(--c) * var(--sw)); width: var(--sw); border-right: 1px solid var(--mapink); font-size: 11px; font-weight: 700; line-height: calc(var(--rh) - 2px); color: #2a1608; text-align: center; white-space: nowrap; overflow: hidden; transition: opacity .3s; }
+.wscroll .ws-cell.road { background: #c9b48a; }
+.wscroll .ws-cell.gentle { background: #6fae4f; }
+.wscroll .ws-cell.medium { background: #e2c862; }
+.wscroll .ws-cell.hard { background: #e8862a; }
+.wscroll .ws-cell.wild { background: #c2412f; }
+.wscroll .ws-cell.deep { background: #7a5ab8; color: #f2e4c0; }
+.wscroll .ws-cell.now { box-shadow: inset 0 0 0 2px #3a1c08; background-image: linear-gradient(rgba(255,255,255,.35), rgba(255,255,255,.35)); }
+.wscroll .ws-cell.un { opacity: .55; }
+.wscroll .ws-neat { position: absolute; left: 0; top: 0; width: 100%; height: calc(var(--mh) + var(--rh)); border: 1px solid var(--mapink); box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--mapink); pointer-events: none; z-index: 6; }
+/* the places-left tag, hung by a cord from the right roller's top cap */
+.wscroll .ws-tag { position: absolute; z-index: 7; right: 6px; top: 12px; width: var(--tw); background: var(--paper); border: 2px solid var(--mapink); border-radius: 3px 3px 10px 3px; padding: 6px 8px; color: var(--mapink); box-shadow: 2px 3px 0 rgba(40,20,5,.45); transform-origin: 85% -30px; }
+.wscroll .ws-tag::before { content: ""; position: absolute; inset: 3px; border: 1px dashed color-mix(in srgb, var(--mapink) 40%, transparent); border-radius: 2px 2px 8px 2px; pointer-events: none; }
+.wscroll .ws-eyelet { position: absolute; top: -6px; left: 85%; margin-left: -6px; width: 12px; height: 12px; border-radius: 50%; background: var(--paper); border: 2px solid var(--mapink); }
+.wscroll .ws-eyelet::after { content: ""; position: absolute; inset: 2px; border-radius: 50%; background: #2a1a10; }
+.wscroll .ws-cord { position: absolute; z-index: 7; top: calc(12px + 2px); right: calc(.15 * var(--tw) + 6px); width: calc(.15 * var(--tw) + 10px + var(--ML) - var(--rw) / 2); height: 2px; background: var(--cord); transform-origin: 0 50%; transform: translateX(100%) rotate(-24deg); transform-origin: 0 50%; }
+.wscroll .ws-tag.swing { animation: wsswing 1s ease-in-out .15s; }
+@keyframes wsswing { 0% { transform: none; } 25% { transform: rotate(2.6deg); } 55% { transform: rotate(-1.8deg); } 80% { transform: rotate(.8deg); } 100% { transform: none; } }
+.wscroll .ws-ey { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; opacity: .8; }
+.wscroll .ws-spot { margin: 0 0 1px; font: 700 16px/18px Georgia, serif; color: var(--mapink); }
+.wscroll .ws-ln { font-size: 12px; line-height: 15px; margin-bottom: 4px; }
+.wscroll .ws-ln b { font-size: 13px; }
+.wscroll .ws-kp { font: italic 11px/13px Georgia, serif; margin-top: 4px; opacity: .9; }
+.wscroll .ws-slots { display: flex; gap: 3px; flex-wrap: wrap; }
+.wscroll .ws-slot { position: relative; width: 22px; height: 22px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center; font-style: normal; }
+.wscroll .ws-slot.f { background: #a8322a; border: 2px solid #6a1a14; box-shadow: inset 1px 1px 0 rgba(255,160,140,.45), 0 1px 0 rgba(0,0,0,.35); }
+.wscroll .ws-sp { position: absolute; inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); border-radius: 50%; border: 1px solid #5a120c; object-fit: cover; background: #c9a96e; }
+.wscroll .ws-sp.ws-home { background: #efe0b8; object-fit: contain; padding: 2px; }
+.wscroll .ws-slot.q { border: 2px dotted color-mix(in srgb, var(--mapink) 70%, transparent); color: color-mix(in srgb, var(--mapink) 80%, transparent); font: 700 12px/1 Georgia, serif; background: rgba(255,255,255,.25); }
+.wscroll .ws-slot.new { animation: wsstamp .55s cubic-bezier(.3,.6,.4,1) .45s both; }
+.wscroll .ws-flip { position: relative; display: inline-block; perspective: 120px; min-width: .7em; text-align: center; }
+.wscroll .ws-flip .o, .wscroll .ws-flip .nn { display: inline-block; backface-visibility: hidden; transform-origin: 50% 55%; }
+.wscroll .ws-flip .o { position: absolute; left: 0; right: 0; top: 0; opacity: 0; }
+.wscroll .ws-flip.go .o { animation: wsflipout .22s ease-in .55s both; }
+.wscroll .ws-flip.go .nn { animation: wsflipin .26s ease-out .77s both; }
+@keyframes wsflipout { from { transform: none; opacity: 1; } to { transform: rotateX(90deg); opacity: 0; } }
+@keyframes wsflipin { from { transform: rotateX(-90deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.wscroll .ws-tick { width: 14px; height: 14px; vertical-align: -2px; }
+.wscroll .ws-allf { color: #2f6b3a; font-weight: 700; }
+/* the Latest slip and the gold card of the place found */
+.wscroll .ws-slip { order: 5; z-index: 6; background: #f3e6c4; border: 1px solid #7a4a1f; padding: 3px 6px; box-shadow: 2px 2px 0 rgba(58,28,8,.35); font: italic 12px/15px Georgia, "Times New Roman", serif; color: var(--mapink, #4a2a12); }
+.wscroll .ws-slip b { color: #7a2a12; }
+.wscroll .ws-slip img { width: 14px; height: 14px; vertical-align: -2px; margin-right: 2px; }
+.wscroll .ws-warn { display: block; font-style: normal; font-size: 11px; color: #8a2a10; }
+.wscroll .ws-slip.upd { animation: wsslipin .35s ease-out; }
+@keyframes wsslipin { from { opacity: .2; translate: 0 -4px; } to { opacity: 1; translate: none; } }
+.wscroll .ws-card { order: 4; z-index: 6; display: flex; align-items: center; gap: 7px; padding: 2px 4px; background: rgba(42,26,16,.95); border: 2px solid var(--gold); border-radius: 4px; box-shadow: 2px 3px 0 rgba(20,10,4,.45); }
+.wscroll .ws-card.new { animation: wscardin .4s ease-out .65s both; }
+@keyframes wscardin { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+.wscroll .ws-thumb { width: 56px; height: 40px; flex: none; border: 2px solid #6a4a2a; border-radius: 3px; object-fit: cover; background: #efe0b8; }
+.wscroll .ws-thumb.ws-home { object-fit: contain; padding: 4px; }
+.wscroll .ws-ft { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+.wscroll .ws-ft b { font-size: 12.5px; line-height: 1.12; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wscroll .ws-ft small { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the rail: the moves in map order (road, back, keep exploring, deeper), then Gather and More. Real forms. */
+.wscroll .ws-rail { order: 3; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+.wscroll .ws-f { margin: 0; display: flex; min-width: 0; }
+.wscroll .ws-f-back { order: 1; } .wscroll .ws-f-deeper, .wscroll .ws-f-explore { order: 2; } .wscroll .ws-f-return { order: 3; } .wscroll .ws-f-roam { order: 4; } .wscroll .ws-rail .gather { order: 5; } .wscroll .ws-rail .more { order: 6; }
+.wscroll .ws-b { position: relative; display: flex; align-items: center; gap: 6px; flex: 1; width: 100%; min-height: 50px; min-width: 0; padding: 3px 6px; background: var(--surface); border: 2px solid var(--line); border-radius: 4px; color: var(--ink); font: inherit; text-align: left; text-decoration: none; box-shadow: inset 0 -3px 0 rgba(0,0,0,.28); margin: 0; cursor: pointer; transition: transform .08s; box-sizing: border-box; }
+.wscroll .ws-b:active { transform: translateY(1px) scale(.98); }
+.wscroll .ws-b:focus-visible { outline: 3px solid var(--gold2); outline-offset: 1px; }
+.wscroll .ws-b[disabled], .wscroll .ws-b[aria-disabled="true"] { opacity: .45; cursor: default; }
+.wscroll .ws-ic { width: 24px; height: 24px; flex: none; }
+.wscroll .ws-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.wscroll .ws-tx b { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wscroll .ws-sl { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.wscroll .ws-sl small { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wscroll .ws-cost { font-style: normal; font-size: 12px; font-weight: 700; color: var(--gold2); border: 1px solid #b07a10; background: #4a3008; border-radius: 3px; padding: 0 5px 0 3px; display: inline-flex; align-items: center; gap: 1px; line-height: 16px; flex: none; margin-left: auto; }
+.wscroll .ws-cost img { width: 12px; height: 12px; }
+.wscroll .ws-cost.free { color: var(--muted); border-color: #6a4a2a; background: transparent; font-weight: 400; padding: 0 5px; }
+.wscroll .ws-b.primary { background: #2f6b3a; border-color: #5fae5a; }
+.wscroll .ws-b.primary .ws-sl small { color: #cfe8c0; }
+.wscroll .ws-b.stack b { font-size: 13px; white-space: nowrap; }
+.wscroll .ws-visit { flex: none; width: auto; min-height: 44px; padding: 3px 10px; gap: 5px; background: #2f6b3a; border-color: #5fae5a; }
+.wscroll .ws-f-visit { flex: none; }
+/* first load: the scroll unrolls open from closed */
+.wscroll.opening .ws-sheet { animation: wsopenclip 1.15s cubic-bezier(.35,.1,.25,1) .1s both; }
+.wscroll.opening .ws-roll.r { animation: wsopenroll 1.15s cubic-bezier(.35,.1,.25,1) .1s both; }
+.wscroll.opening .ws-shadow { animation: wsopenshadow 1.15s cubic-bezier(.35,.1,.25,1) .1s both; }
+.wscroll.opening .ws-gr { animation: wsspinB .2s linear .1s 6; }
+.wscroll.opening .ws-gn img { animation: wshop .5s ease-out 1.1s both; }
+.wscroll.opening .ws-rail, .wscroll.opening .ws-card, .wscroll.opening .ws-slip { animation: wsrailin .35s ease-out 1s both; }
+.wscroll.opening .ws-tag { animation: wsswing 1s ease-in-out 1.05s; }
+@keyframes wsopenclip { from { clip-path: inset(-12px calc(100% - var(--rw)) -12px 0); } to { clip-path: inset(-12px 0 -12px 0); } }
+@keyframes wsopenroll { from { transform: translateX(var(--odx, -600px)); } to { transform: none; } }
+@keyframes wsopenshadow { from { transform: scaleX(.06); } to { transform: none; } }
+@keyframes wsrailin { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+/* a find waits (its first frame) until the move that made it has played: assets/wander-scroll.js takes ws-wait off */
+.wscroll.ws-wait .new, .wscroll.ws-wait .new *, .wscroll.ws-wait .go * { animation-play-state: paused !important; }
+/* a move: the rollers turn, the rolled edges swell, the ink front's wet glint */
+.wscroll.spinF .ws-shadow { transform: translateX(-5px); }
+.wscroll.spinB .ws-shadow { transform: translateX(5px); }
+.wscroll.spinF .ws-curl, .wscroll.spinB .ws-curl { animation: wscurl var(--dur, .9s) ease-in-out; }
+@keyframes wscurl { 0%, 100% { transform: none; } 50% { transform: scaleX(1.7); } }
+.wscroll.spinF .ws-gr { animation: wsspinF .2s linear var(--spins, 4); }
+.wscroll.spinB .ws-gr { animation: wsspinB .2s linear var(--spins, 4); }
+.wscroll .ws-wrap .ws-gr { animation-duration: .1s; }
+@keyframes wsspinF { from { transform: translateX(0); } to { transform: translateX(-12px); } }
+@keyframes wsspinB { from { transform: translateX(-12px); } to { transform: translateX(0); } }
+.wscroll.inking .ws-wet { animation: wswet var(--dur, .9s) ease-in-out; }
+@keyframes wswet { 0% { opacity: 0; } 35% { opacity: 1; } 100% { opacity: 0; } }
+.wscroll.rock .ws-scroll { animation: wsrock .6s ease-in-out; }
+@keyframes wsrock { 0% { transform: none; } 20% { transform: rotate(-.6deg) translateY(-1px); } 45% { transform: rotate(.5deg); } 70% { transform: rotate(-.25deg); } 100% { transform: none; } }
+
+/* landscape and wider: the header, the Latest slip and the found card sit over the map; the rail is one row under the scroll */
+@media (min-width: 700px), (orientation: landscape) and (min-width: 560px) {
+  .wscroll { --sw: 160px; --mh: 210px; --rw: 42px; --gyf: .71; --gk: .75; --fh: 50px; --fdx: 170px; --fup: -14px; --gy0: -241px; --tw: 244px; --ML: calc(var(--rw) + 5px); display: block; padding-top: 0; }
+  .wscroll .ws-head { position: absolute; z-index: 6; left: calc(var(--ML) + 6px); top: calc(var(--MT) + 9px); max-width: calc(50% - var(--ML) - 30px); padding: 3px 8px 5px; background: rgba(42,26,16,.94); border: 2px solid var(--line); border-radius: 4px; box-shadow: 2px 3px 0 rgba(20,10,4,.45); }
+  .wscroll .ws-chip { background: transparent; }
+  .wscroll .ws-slip { position: absolute; left: calc(50% - 30px); top: calc(var(--MT) + 14px); width: 158px; overflow: hidden; transform: rotate(-.8deg); font-size: 11.5px; line-height: 14px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; }
+  .wscroll .ws-card { position: absolute; left: calc(var(--ML) + 4px); top: calc(5px + var(--MT) + var(--mh) - 58px); width: 330px; max-width: calc(50% - var(--ML) - 4px); height: 54px; box-sizing: border-box; }
+  .wscroll .ws-rail { grid-template-columns: minmax(0, 170fr) minmax(0, 185fr) minmax(0, 186fr) minmax(0, 186fr) minmax(0, 78fr) minmax(0, 60fr); margin-top: 7px; }
+  .wscroll .ws-rail > * { order: 0; }
+  .wscroll .ws-b { min-height: 48px; }
+  .wscroll .ws-b.stack { flex-direction: column; justify-content: center; gap: 2px; padding: 3px 2px; text-align: center; }
+  .wscroll .ws-b.stack b { font-size: 12px; }
+  .wscroll .ws-here { top: calc(var(--mh) * .66); left: calc((var(--c) + .75) * var(--sw) - 24px); }
+  .wscroll .ws-here img { width: 46px; }
+  .wscroll .ws-ar.fwd { width: 90px; }
+  .wscroll .ws-mi.fwd { left: calc(50% + 134px); }
+  .wscroll .ws-ar.bk { left: calc(50% - 84px); width: 42px; }
+  .wscroll .ws-mi.bk { left: calc(50% - 112px); }
+}
+/* a short landscape phone (the dock at 75%): a little less map, so the rail sits above the dock */
+@media (min-width: 700px) and (max-height: 400px), (orientation: landscape) and (min-width: 560px) and (max-height: 400px) { .wscroll { --mh: 194px; --gy0: -249px; } .wscroll .ws-b { min-height: 44px; } .wscroll .ws-rail { margin-top: 6px; } }
+@media (min-width: 760px) and (max-width: 879px) { .wscroll { --tw: 214px; } .wscroll .ws-slip { width: 140px; left: calc(50% - 30px); } .wscroll .ws-card { width: 300px; } }
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 380px) { .wscroll { --mh: 186px; --gy0: -253px; } }
+/* a narrow landscape phone: a narrower tag, the chip may take two lines, the Latest slip moves to the blank paper at the bottom right */
+@media (orientation: landscape) and (min-width: 560px) and (max-width: 759px) {
+  .wscroll { --tw: 180px; }
+  .wscroll .ws-chip { display: block; white-space: normal; font-size: 11px; line-height: 15px; padding: 2px 6px; }
+  .wscroll .ws-chip img { vertical-align: -3px; }
+  .wscroll .ws-ttl { font-size: 14px; }
+  .wscroll .ws-thumb { display: none; }
+  .wscroll .ws-ft small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wscroll .ws-rail { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr) 62px 52px; gap: 5px; }
+  .wscroll .ws-rail .ws-f .ws-ic { display: none; }
+  .wscroll .ws-tx b { font-size: 12px; }
+  .wscroll .ws-b.stack b { font-size: 11px; white-space: normal; line-height: 12px; }
+  .wscroll .ws-b.stack .ws-ic { display: none; }
+  .wscroll .ws-slip { left: auto; right: calc(var(--ML) + 8px); top: calc(var(--MT) + var(--mh) - 72px); width: 150px; -webkit-line-clamp: 3; line-clamp: 3; }
+  .wscroll .ws-mv { display: none; }
+  .wscroll .ws-tag .ws-kp { display: none; }
+  .wscroll .ws-card { max-width: calc(50% - var(--ML) - 40px); }
+}
+/* a computer screen: the same design, larger */
+@media (min-width: 1100px) and (min-height: 700px) {
+  .wscroll { --sw: 200px; --mh: 330px; --rw: 48px; --gk: .95; --fh: 64px; --fdx: 210px; --fup: -14px; --gy0: -151px; --tw: 270px; }
+  .wscroll .ws-gn { transform: scale(1.25); transform-origin: 50% 100%; }
+  .wscroll .ws-slip { width: 200px; top: calc(var(--MT) + 24px); font-size: 12.5px; line-height: 16px; }
+  .wscroll .ws-b { min-height: 54px; }
+}
+/* off the path with something in front of you (an event card): the scroll is small, beside the card; no rail, tag or slips */
+.wscroll.mini { --sw: 90px; --mh: 150px; --rw: 22px; --gk: .45; --fh: 40px; --fdx: 70px; --fup: -10px; --gy0: -271px; --ML: calc(var(--rw) + 4px); display: block; margin: 0; }
+.wscroll.mini .ws-head { display: none; }
+.wscroll.mini .ws-village, .wscroll.mini .ws-flab, .wscroll.mini .ws-here, .wscroll.mini .ws-lk { display: none; }
+.wscroll.mini .ws-wrap span { display: none; }
+.wscroll.mini .ws-cell { font-size: 11px; }
+/* reduced motion: every change is instant */
+@media (prefers-reduced-motion: reduce) {
+  .wscroll *, .wscroll *::before, .wscroll *::after, .wscroll { animation: none !important; transition: none !important; }
+}
+
+/* steps, depths and ground tiles (generated): .wc-N = cell N, .wd-N = the depth on the scroll, .gt-N = a 960 px ground tile */
+.wscroll .wc-0{--c:0} .wscroll .wc-1{--c:1} .wscroll .wc-2{--c:2} .wscroll .wc-3{--c:3} .wscroll .wc-4{--c:4} .wscroll .wc-5{--c:5} .wscroll .wc-6{--c:6} .wscroll .wc-7{--c:7} .wscroll .wc-8{--c:8} .wscroll .wc-9{--c:9} .wscroll .wc-10{--c:10} .wscroll .wc-11{--c:11} .wscroll .wc-12{--c:12} .wscroll .wc-13{--c:13} .wscroll .wc-14{--c:14} .wscroll .wc-15{--c:15} .wscroll .wc-16{--c:16} .wscroll .wc-17{--c:17} .wscroll .wc-18{--c:18} .wscroll .wc-19{--c:19} .wscroll .wc-20{--c:20} .wscroll .wc-21{--c:21} .wscroll .wc-22{--c:22} .wscroll .wc-23{--c:23} .wscroll .wc-24{--c:24} .wscroll .wc-25{--c:25} .wscroll .wc-26{--c:26} .wscroll .wc-27{--c:27} .wscroll .wc-28{--c:28} .wscroll .wc-29{--c:29} .wscroll .wc-30{--c:30} .wscroll .wc-31{--c:31} .wscroll .wc-32{--c:32} .wscroll .wc-33{--c:33} .wscroll .wc-34{--c:34} .wscroll .wc-35{--c:35} .wscroll .wc-36{--c:36} .wscroll .wc-37{--c:37} .wscroll .wc-38{--c:38} .wscroll .wc-39{--c:39} .wscroll .wc-40{--c:40} .wscroll .wc-41{--c:41} .wscroll .wc-42{--c:42} .wscroll .wc-43{--c:43} .wscroll .wc-44{--c:44} .wscroll .wc-45{--c:45} .wscroll .wc-46{--c:46} .wscroll .wc-47{--c:47} .wscroll .wc-48{--c:48} .wscroll .wc-49{--c:49} .wscroll .wc-50{--c:50} .wscroll .wc-51{--c:51} .wscroll .wc-52{--c:52} .wscroll .wc-53{--c:53} .wscroll .wc-54{--c:54} .wscroll .wc-55{--c:55} .wscroll .wc-56{--c:56} .wscroll .wc-57{--c:57} .wscroll .wc-58{--c:58} .wscroll .wc-59{--c:59} .wscroll .wc-60{--c:60} .wscroll .wc-61{--c:61} .wscroll .wc-62{--c:62} .wscroll .wc-63{--c:63} .wscroll .wc-64{--c:64}
+.wscroll.wd-0{--d:0} .wscroll.wd-1{--d:1} .wscroll.wd-2{--d:2} .wscroll.wd-3{--d:3} .wscroll.wd-4{--d:4} .wscroll.wd-5{--d:5} .wscroll.wd-6{--d:6} .wscroll.wd-7{--d:7} .wscroll.wd-8{--d:8} .wscroll.wd-9{--d:9} .wscroll.wd-10{--d:10} .wscroll.wd-11{--d:11} .wscroll.wd-12{--d:12} .wscroll.wd-13{--d:13} .wscroll.wd-14{--d:14} .wscroll.wd-15{--d:15} .wscroll.wd-16{--d:16} .wscroll.wd-17{--d:17} .wscroll.wd-18{--d:18} .wscroll.wd-19{--d:19} .wscroll.wd-20{--d:20} .wscroll.wd-21{--d:21} .wscroll.wd-22{--d:22} .wscroll.wd-23{--d:23} .wscroll.wd-24{--d:24} .wscroll.wd-25{--d:25} .wscroll.wd-26{--d:26} .wscroll.wd-27{--d:27} .wscroll.wd-28{--d:28} .wscroll.wd-29{--d:29} .wscroll.wd-30{--d:30} .wscroll.wd-31{--d:31} .wscroll.wd-32{--d:32} .wscroll.wd-33{--d:33} .wscroll.wd-34{--d:34} .wscroll.wd-35{--d:35} .wscroll.wd-36{--d:36} .wscroll.wd-37{--d:37} .wscroll.wd-38{--d:38} .wscroll.wd-39{--d:39} .wscroll.wd-40{--d:40} .wscroll.wd-41{--d:41} .wscroll.wd-42{--d:42} .wscroll.wd-43{--d:43} .wscroll.wd-44{--d:44} .wscroll.wd-45{--d:45} .wscroll.wd-46{--d:46} .wscroll.wd-47{--d:47} .wscroll.wd-48{--d:48} .wscroll.wd-49{--d:49} .wscroll.wd-50{--d:50} .wscroll.wd-51{--d:51} .wscroll.wd-52{--d:52} .wscroll.wd-53{--d:53} .wscroll.wd-54{--d:54} .wscroll.wd-55{--d:55} .wscroll.wd-56{--d:56} .wscroll.wd-57{--d:57} .wscroll.wd-58{--d:58} .wscroll.wd-59{--d:59} .wscroll.wd-60{--d:60} .wscroll.wd-61{--d:61} .wscroll.wd-62{--d:62} .wscroll.wd-63{--d:63} .wscroll.wd-64{--d:64}
+.wscroll .gt-m1{--t:-1} .wscroll .gt-0{--t:0} .wscroll .gt-1{--t:1} .wscroll .gt-2{--t:2} .wscroll .gt-3{--t:3} .wscroll .gt-4{--t:4} .wscroll .gt-5{--t:5} .wscroll .gt-6{--t:6} .wscroll .gt-7{--t:7} .wscroll .gt-8{--t:8} .wscroll .gt-9{--t:9} .wscroll .gt-10{--t:10} .wscroll .gt-11{--t:11} .wscroll .gt-12{--t:12} .wscroll .gt-13{--t:13} .wscroll .gt-14{--t:14} .wscroll .gt-15{--t:15}
+/* the 14 regions: parchment, ink, edge, roller wood (w1-w3), roller caps (c1-c3), lichen, the tag cord; the ground is a real trail ground picture of the region */
+.wscroll.rg-na{--paper:#ecd9a8;--mapink:#4a2a12;--edge:#8a6436;--w1:#4a2a14;--w2:#8a5a2c;--w3:#b9813f;--c1:#7a5410;--c2:#e8a317;--c3:#f5cf6a;--lichen:#9be36a;--cord:#7a2a12} .wscroll.rg-na .ws-gt{background-image:url(img/trail/ground/314-2-r.png)}
+.wscroll.rg-ca{--paper:#eadaa2;--mapink:#2f3a14;--edge:#7a6a2a;--w1:#5a3a0a;--w2:#a07a1a;--w3:#e0b84a;--c1:#2a5a4a;--c2:#4fae8a;--c3:#a0e8c8;--lichen:#5fe0b0;--cord:#2f5a2a} .wscroll.rg-ca .ws-gt{background-image:url(img/trail/ground/324-2-r.png)}
+.wscroll.rg-cb{--paper:#f0e2b8;--mapink:#1f4a5a;--edge:#5a8a8a;--w1:#5a6a1a;--w2:#a0b050;--w3:#dcdc8a;--c1:#b8503a;--c2:#f08a6a;--c3:#ffd0b8;--lichen:#7fe8ff;--cord:#1f4a5a} .wscroll.rg-cb .ws-gt{background-image:url(img/trail/ground/243-2-r.png)}
+.wscroll.rg-sa{--paper:#e6d2a2;--mapink:#3a2a1a;--edge:#7a6040;--w1:#2a1a10;--w2:#5a3a24;--w3:#8a6a4a;--c1:#4a4a48;--c2:#8a8a84;--c3:#c8c8c0;--lichen:#b4ff7a;--cord:#3a2a1a} .wscroll.rg-sa .ws-gt{background-image:url(img/trail/ground/250-2-r.png)}
+.wscroll.rg-nwe{--paper:#e4dcc4;--mapink:#2a3440;--edge:#6a7480;--w1:#2a3038;--w2:#56606a;--w3:#8a96a0;--c1:#7aa8c8;--c2:#c8e8ff;--c3:#ffffff;--lichen:#a8d8ff;--cord:#2a3440} .wscroll.rg-nwe .ws-gt{background-image:url(img/trail/ground/358-1-r.png)}
+.wscroll.rg-se{--paper:#efdcae;--mapink:#3a3a1a;--edge:#8a7a4a;--w1:#4a2a14;--w2:#8a5a2c;--w3:#c08a4a;--c1:#a0482a;--c2:#d0704a;--c3:#f0a080;--lichen:#ffe08a;--cord:#6a4a1a} .wscroll.rg-se .ws-gt{background-image:url(img/trail/ground/258-1-r.png)}
+.wscroll.rg-ee{--paper:#ebdfba;--mapink:#4a2a1a;--edge:#8a7050;--w1:#6a6a64;--w2:#d8d4c4;--w3:#f4f0e4;--c1:#3a3a3a;--c2:#6a6a6a;--c3:#9a9a9a;--lichen:#c0ff9a;--cord:#4a2a1a} .wscroll.rg-ee .ws-gt{background-image:url(img/trail/ground/263-2-r.png)}
+.wscroll.rg-mena{--paper:#f0d79a;--mapink:#6a2a10;--edge:#a06a2a;--w1:#5a3410;--w2:#9a6a2a;--w3:#d8a85a;--c1:#6a4a10;--c2:#d8a030;--c3:#fff0a0;--lichen:#ffcf6a;--cord:#8a2a10} .wscroll.rg-mena .ws-gt{background-image:url(img/trail/ground/402-2-r.png)}
+.wscroll.rg-wca{--paper:#e2cf96;--mapink:#2a2a10;--edge:#6a5a2a;--w1:#3a160a;--w2:#6a2a14;--w3:#9a4a24;--c1:#1f3a14;--c2:#3f6a24;--c3:#6a9a3a;--lichen:#7aff8a;--cord:#2a4a1a} .wscroll.rg-wca .ws-gt{background-image:url(img/trail/ground/413-2-r.png)}
+.wscroll.rg-esa{--paper:#edd49a;--mapink:#5a2a0a;--edge:#9a6a2a;--w1:#4a2a0a;--w2:#8a5a20;--w3:#c8904a;--c1:#a89878;--c2:#e8dcc0;--c3:#fffaf0;--lichen:#ffd27a;--cord:#5a2a0a} .wscroll.rg-esa .ws-gt{background-image:url(img/trail/ground/283-1-r.png)}
+.wscroll.rg-csa{--paper:#ead8b0;--mapink:#3a1a3a;--edge:#7a5a6a;--w1:#2a1a14;--w2:#5a3a2a;--w3:#8a6a4a;--c1:#5a3a8a;--c2:#9a6ad0;--c3:#e0c0ff;--lichen:#d0a0ff;--cord:#c0402a} .wscroll.rg-csa .ws-gt{background-image:url(img/trail/ground/436-2-r.png)}
+.wscroll.rg-ea{--paper:#f2e2c2;--mapink:#5a1a1a;--edge:#9a4a3a;--w1:#2a0a0a;--w2:#7a1a14;--w3:#b8322a;--c1:#7a5a10;--c2:#e8b830;--c3:#fff0b0;--lichen:#ffb0d0;--cord:#b8322a} .wscroll.rg-ea .ws-gt{background-image:url(img/trail/ground/444-2-r.png)}
+.wscroll.rg-sea{--paper:#e4d8a8;--mapink:#1a3a2a;--edge:#5a7a5a;--w1:#3a2410;--w2:#7a5428;--w3:#b08850;--c1:#2a4a2a;--c2:#4a7a3a;--c3:#8ab86a;--lichen:#9affd0;--cord:#1a3a2a} .wscroll.rg-sea .ws-gt{background-image:url(img/trail/ground/295-2-r.png)}
+.wscroll.rg-oc{--paper:#f2dcb2;--mapink:#6a2a1a;--edge:#a0603a;--w1:#4a2414;--w2:#8a4a24;--w3:#c87a3a;--c1:#c0504a;--c2:#f08070;--c3:#ffc8b8;--lichen:#7affff;--cord:#6a2a1a} .wscroll.rg-oc .ws-gt{background-image:url(img/trail/ground/471-1-r.png)}

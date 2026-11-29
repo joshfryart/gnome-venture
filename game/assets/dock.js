@@ -899,9 +899,12 @@
   function refreshPlate() {
     if (!D || !D.stateUrl || stBusy) return;
     stBusy = true;
-    fetch(D.stateUrl + (slip === 'status' ? (D.stateUrl.indexOf('?') < 0 ? '?' : '&') + 'pop=1' : ''), { credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch' } }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    var su = D.stateUrl + (slip === 'status' ? (D.stateUrl.indexOf('?') < 0 ? '?' : '&') + 'pop=1' : '');
+    if (document.querySelector('.sartcard')) su += (su.indexOf('?') < 0 ? '?' : '&') + 'sart=1';   // 2.9.81: the stop-state card on the page comes back too (its bars load as you work)
+    fetch(su, { credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch' } }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
       stBusy = false; if (!j || !j.plate || !D) return;
       takeState(j);
+      if (j.sart && window.gvSartTake) window.gvSartTake(j.sart);
       if (typeof j.garden === 'number') D.menus.forEach(function (m) { m.tiles.forEach(function (t) { if (t.slug === 'garden') t.badge = j.garden > 0 ? String(j.garden) : ''; }); });
       render(); energyFx(); timeFx();
     }).catch(function () { stBusy = false; });

@@ -224,16 +224,103 @@ function stop_art_here_tag_html(int $uid, array $node): string
     return town_state_tag_html(stop_art_info($uid, $node));
 }
 
-/** One line under the Here picture: "Under repair: Repairs 60" ('' when off or not a stop). */
+/** Under the Here picture: the stop-state card (stop_art_card_html; 2.9.81). '' when off or not a stop. */
 function stop_art_caption_html(int $uid, array $node, array $layers = []): string
 {
-    if (!stop_art_on() || !in_array((string)($node['kind'] ?? ''), ['village', 'haven'], true)) return '';
+    return stop_art_card_html($uid, $node, $layers);
+}
+
+/** The card for where the gnome stands now (for background replies: town.php's Do here / Rest stop JSON, dockstate.php). '' when off or not at a stop. */
+function stop_art_card_here(array $u): string
+{
+    if (!stop_art_on()) return '';
+    if (!function_exists('player_node')) require_once __DIR__ . '/adventure.php';
+    $u = q_one('SELECT * FROM users WHERE id = ?', [(int)$u['id']]) ?: $u;
+    $node = player_node($u);
+    if (!in_array((string)($node['kind'] ?? ''), ['village', 'haven'], true)) return '';
+    stop_art_reset(); mark_latched((int)$u['id'], (int)$node['id'], true);
+    return stop_art_card_html((int)$u['id'], $node, stop_art_layers((int)$u['id'], $node));
+}
+
+/** The numbers behind the card: [now, max, label, the 'work' mark] of the Repairs bar (a village) or the repair stages (a haven). max 0 = no bar (a haven that never fell). */
+function stop_art_card_nums(int $uid, array $node, string $st): array
+{
+    $lid = (int)$node['id'];
+    if (($node['kind'] ?? '') !== 'haven') return [mark_bar_get($uid, $lid, 'repairs'), 100, 'Repairs', STOP_ART_WORK_AT];
+    require_once __DIR__ . '/rebuild.php';
+    $all = count(REBUILD_STAGES);
+    $lm = q_one("SELECT * FROM landmarks WHERE location_id = ? AND kind = 'haven' LIMIT 1", [$lid]);
+    if (!$lm || empty($lm['ruined'])) return [0, 0, 'Stage', 1];
+    if ($st === 'fixed') return [$all, $all, 'Stage', 1];
+    $n = (int)q_val('SELECT stage FROM landmark_repairs WHERE user_id = ? AND landmark_id = ? AND dropped_at IS NULL', [$uid, (int)$lm['id']]);
+    return [max(0, min($all, $n)), $all, 'Stage', 1];
+}
+
+/** A fill that the page script (assets/hubscene.js, gvSartBars) sets to data-v of data-m and animates from the value it last saw; the class is the no-script width (steps of 5). */
+function stop_art_fill(string $key, int $v, int $max, string $cls): string
+{
+    $pct = $max > 0 ? (int)round(100 * $v / $max) : 0;
+    return '<span class="' . $cls . ' sartw' . (int)(round($pct / 5) * 5) . '" data-sfill="' . e($key) . '" data-v="' . $v . '" data-m="' . $max . '"></span>';
+}
+
+/**
+ * 2.9.81 (owner: "a bar that loads as you work, auto update, slightly more info"): the stop-state card under the villagers (landscape) or the picture.
+ * Row 1: the state word and "Repairs 46 of 100" (a haven: "Stage 1 of 4"). Row 2: the bar (role=progressbar), a tick at the 'work' mark, the end 'fixed'.
+ * Row 3: Larder and Cheer as mini bars (n/100, or "full"), and a lamp chip. Row 4: one line of what the next step does (stop_art_info's next, trimmed).
+ * data-sart-lid / -now / -max / -state: the page script animates the fill from the last value it saw at this stop; tests read them. '' when off or not a stop.
+ */
+function stop_art_card_html(int $uid, array $node, array $layers = []): string
+{
+    if (!stop_art_on() || $uid < 1 || !in_array((string)($node['kind'] ?? ''), ['village', 'haven'], true)) return '';
     $st = stop_art_state_here($uid, $node);
-    $rep = ($node['kind'] ?? '') === 'village' ? mark_bar_get($uid, (int)$node['id'], 'repairs') : -1;
-    $line = STOP_ART_STEPS[$st][0] . ' ' . stop_art_word($st) . ($st !== 'fixed' && $rep >= 0 ? ': Repairs ' . $rep : '');
-    $life = array_intersect_key(['stocked' => 'stocked', 'merry' => 'merry', 'lamp' => 'lamp lit'], array_flip($layers));
-    if ($life) $line .= ' · ' . implode(', ', $life);
-    return '<p class="sart-cap sart-cap-' . $st . '">' . e($line) . '</p>';
+    $lid = (int)$node['id'];
+    $haven = ($node['kind'] ?? '') === 'haven';
+    $info = stop_art_info($uid, $node);
+    [$now, $max, $lab, $mark] = stop_art_card_nums($uid, $node, $st);
+    $num = $max > 0 ? $lab . ' ' . $now . ' of ' . $max : '';
+    $h = '<div class="sart-cap sartcard sart-cap-' . $st . '" data-sart-lid="' . $lid . '" data-sart-now="' . $now . '" data-sart-max="' . $max . '" data-sart-state="' . $st . '">'
+        . '<p class="sartc-top"><b class="sartc-word">' . STOP_ART_STEPS[$st][0] . ' ' . e(stop_art_word($st)) . '</b>'
+        . ($num !== '' ? ' <span class="sartc-num">' . e($num) . '</span>' : '') . '</p>';
+    if ($max > 0) {
+        $h .= '<div class="sartc-bar" role="progressbar" aria-label="' . e($haven ? 'Repair stages' : 'Repairs') . '" aria-valuemin="0" aria-valuemax="' . $max . '" aria-valuenow="' . $now . '" aria-valuetext="' . e($num . ': ' . stop_art_word($st)) . '">'
+            . stop_art_fill($lid . ':main', $now, $max, 'sartc-fill')
+            . '<span class="sartc-tick' . ($haven ? ' sartc-tick-h' : '') . '" aria-hidden="true"></span></div>'
+            . '<p class="sartc-marks" aria-hidden="true"><span class="sartc-mwork' . ($haven ? ' sartc-tick-h' : '') . '">work</span><span class="sartc-mfixed">fixed</span></p>';
+    }
+    $held = mark_latched($uid, $lid);
+    $chips = '';
+    foreach (['larder' => 'stocked', 'cheer' => 'merry'] as $bar => $word) {
+        [$ico, $name] = [['larder' => '🧺', 'cheer' => '🎈'][$bar], ucfirst($bar)];
+        $v = mark_bar_get($uid, $lid, $bar);
+        $full = isset($held[$bar]);
+        $chips .= '<span class="sartc-chip' . ($full ? ' is-full' : '') . '"><span class="sartc-cn">' . $ico . ' ' . $name . '</span>'
+            . '<span class="sartc-mini" role="progressbar" aria-label="' . $name . '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' . $v . '" aria-valuetext="' . e($name . ' ' . ($full ? 'full: ' . $word : $v . ' of 100')) . '">' . stop_art_fill($lid . ':' . $bar, $v, 100, 'sartc-mfill') . '</span>'
+            . '<span class="sartc-cv">' . e($full ? 'full · ' . $word : $v . '/100') . '</span></span>';
+    }
+    if (in_array('lamp', $layers, true)) $chips .= '<span class="sartc-chip sartc-lamp">🏮 lamp lit</span>';
+    $h .= '<p class="sartc-chips">' . $chips . '</p>';
+    $next = stop_art_next_line($uid, $node, $st, $info, $now, $max, $mark);
+    if ($next !== '') $h .= '<p class="sartc-next">' . e($next) . '</p>';
+    return $h . '</div>';
+}
+
+/** The card's one line of what the next step does: stop_art_info's next step without its numbers (the bar shows them) and what is left to go; fixed: the Larder or Cheer step. */
+function stop_art_next_line(int $uid, array $node, string $st, array $info, int $now, int $max, int $mark): string
+{
+    $lid = (int)$node['id'];
+    $first = fn(string $s) => trim((string)preg_replace('/\s*\([^)]*\)/', '', (string)preg_split('/(?<=\.)\s/', $s)[0]));
+    if ($st === 'fixed') {
+        $held = mark_latched($uid, $lid);
+        if (!isset($held['larder'])) return 'Fill Larder for crates and sacks by the door (' . (100 - mark_bar_get($uid, $lid, 'larder')) . ' to go).';
+        if (!isset($held['cheer'])) return 'Larder full: the shelves are stocked. Fill Cheer for bunting and lanterns (' . (100 - mark_bar_get($uid, $lid, 'cheer')) . ' to go).';
+        return 'Mended, stocked and merry for good.';
+    }
+    $line = $first((string)$info['next']);
+    if ($max <= 0 || $line === '') return $line;
+    $goal = ($node['kind'] ?? '') === 'haven' ? $max : ($st === 'ruin' ? $mark : $max);
+    $left = max(0, $goal - $now);
+    if ($left > 0 && $left !== $goal && !(($node['kind'] ?? '') === 'haven' && $st === 'ruin')) $line = rtrim($line, '.') . ' (' . $left . ' to go).';
+    return $line;
 }
 
 /** The overlay layers on the Here picture (opts['dress'] of hub_scene), only where a dress picture is drawn: here-stop-dress-<layer>-<landscape>.png. */

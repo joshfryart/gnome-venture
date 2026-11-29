@@ -161,6 +161,7 @@
     f.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
     ask(f.hasAttribute('data-sform') ? f.getAttribute('action') : box.getAttribute('data-url'), { method: 'POST', body: fd, credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch' } }).then(function (res) {
       fill(box, res);
+      if (res && res.sart && window.gvSartTake) window.gvSartTake(res.sart);   // 2.9.81: the stop-state card follows (a Rest stop card action)
       var qz = box.querySelector('.quizbox') || (fd.get('do') === 'answer' ? box.querySelector('.vmsg') : null);   // 2.8.59: the Library's question (or its answer) comes back at the top of the card: bring it into view
       if (qz && qz.scrollIntoView) qz.scrollIntoView({ block: 'nearest' });
     });
@@ -190,6 +191,7 @@
       }
       else { fill(box, res); }
       gvToastsFrom(res);
+      if (res && res.sart && window.gvSartTake) window.gvSartTake(res.sart);   // 2.9.81: the stop-state card's bars follow what the activity did
       if (res.perks) {   // the Perks card follows what the activity did to the meters (keeps the meter tab you were on)
         var pk = document.querySelector('#hubpop-perks .hubcard');
         if (pk) {
@@ -258,4 +260,48 @@
     var id = (d.id || '').replace('hroute-', '');
     card.querySelectorAll('a.rmpin').forEach(function (a) { a.classList.toggle('sel', a.getAttribute('data-route') === id); });
   }, true);
+})();
+
+/* 2.9.81 the stop-state card under the Here picture (includes/stop_art.php, stop_art_card_html): its bars "load" as the gnome works. Each fill
+   ([data-sfill] = "<stop id>:<bar>", data-v of data-m) is set to its value and, when the value differs from the last one seen at this stop
+   (sessionStorage, else this page's memory), it starts there and slides to the new one (the CSS transition, off under prefers-reduced-motion).
+   Runs on load, after an in-place page swap (gv:swapped) and when a background reply brings a fresh card (window.gvSartTake: the Do here
+   popover's town.php reply, and the dock's dockstate.php refresh after any background post). */
+(function () {
+  'use strict';
+  var mem = {};
+  function read(k) { try { var v = sessionStorage.getItem('gvSart:' + k); if (v !== null) return parseInt(v, 10); } catch (e) {} return mem.hasOwnProperty(k) ? mem[k] : null; }
+  function keep(k, v) { mem[k] = v; try { sessionStorage.setItem('gvSart:' + k, String(v)); } catch (e) {} }
+  function pct(v, m) { return m > 0 ? Math.max(0, Math.min(100, 100 * v / m)) : 0; }
+  function bars(root) {
+    (root || document).querySelectorAll('.sartcard [data-sfill]').forEach(function (el) {
+      var k = el.getAttribute('data-sfill'), v = parseInt(el.getAttribute('data-v'), 10) || 0, m = parseInt(el.getAttribute('data-m'), 10) || 0;
+      var was = read(k), to = pct(v, m) + '%';
+      if (was === null) was = 0;   // first time at this stop: it fills from empty
+      if (was !== v && !el.hasAttribute('data-sdone')) {
+        el.style.transition = 'none'; el.style.width = pct(was, m) + '%';
+        void el.offsetWidth;
+        el.style.transition = '';
+        if (/:main$/.test(k) && v > was && read(k) !== null) {   // a rise seen at this stop: "+10" by the number for a moment
+          var num = el.closest('.sartcard').querySelector('.sartc-num');
+          if (num && !num.querySelector('.sartc-gain')) { var g = document.createElement('span'); g.className = 'sartc-gain'; g.textContent = '+' + (v - was); num.appendChild(g); }
+        }
+      }
+      el.style.width = to;
+      el.setAttribute('data-sdone', '1');
+      keep(k, v);
+    });
+  }
+  window.gvSartBars = bars;
+  window.gvSartTake = function (html) {
+    if (!html || typeof html !== 'string') return;
+    var t = document.createElement('template'); t.innerHTML = html.trim();
+    var nc = t.content.querySelector('.sartcard'); if (!nc) return;
+    var oc = document.querySelector('.sartcard[data-sart-lid="' + nc.getAttribute('data-sart-lid') + '"]');
+    if (!oc) return;
+    oc.parentNode.replaceChild(nc, oc);   // unchanged numbers: the fills stay where they are (the last value seen is the same)
+    bars(nc.parentNode);
+  };
+  document.addEventListener('DOMContentLoaded', function () { bars(); });
+  document.addEventListener('gv:swapped', function () { bars(); });
 })();
