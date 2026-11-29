@@ -141,7 +141,7 @@ function here_route_info(array $u, array $r, int $goalRoute, string $back): arra
         $cls = trim(($goal ? 'goal' : '') . ($closed ? ' closed' : ''));
         if ($goal) $body .= '<p>🧭 This is the next leg of your route.</p>';
         if ($closed) $body .= '<div class="box notice gatenote closednote">' . closed_tag_html($closed) . $closed['html'] . '</div>';   // still tappable: Set off says the same words
-        $body .= here_form('adventure.php', ['do' => 'start', 'route_id' => $rid], ($closed ? 'Closed · ' : '') . '▶ Set off' . ($cost ? ' (⚡' . $cost . ')' : ' (free)'), $closed ? 'btn isclosed' : 'btn');
+        $body .= here_form('adventure.php', ['do' => 'start', 'route_id' => $rid], ($closed ? 'Closed · ' : '') . '▶ Set off' . ($cost ? ' · ⚡' . $cost : ' · free'), $closed ? 'btn isclosed' : 'btn');
     }
     if ($closed) { $chip = 'Closed · ' . $closed['short']; $label = 'Closed: ' . $label; }   // the picture's exit and its chip (the card above keeps the cost line)
     return ['gate' => $gate, 'closed' => $closed, 'rid' => $rid, 'to_id' => (int)$to['id'], 'name' => $name, 'label' => $label, 'chip' => $chip, 'cls' => $cls, 'emoji' => $isRoad ? '🛣️' : '🌿', 'card' => $body, 'goal' => $goal, 'road' => $isRoad, 'cost' => $cost, 'steps' => (int)$r['steps'],
@@ -198,18 +198,58 @@ function here_routes_map(array $u, array $node, array $infos): string
         }
     }
     $r = max(8.0, $w / 17);   // a pin is about 38 px wide on a phone
-    $pin = function (float $x, float $y, string $inner, string $cls, string $name) use ($r): string {
-        return '<circle class="rp ' . $cls . '" cx="' . round($x) . '" cy="' . round($y) . '" r="' . round($r) . '"/><text class="rg" x="' . round($x) . '" y="' . round($y + $r * 0.38) . '" text-anchor="middle" font-size="' . round($r * 1.15) . '">' . $inner . '</text>'
-            . ($name !== '' ? '<text class="rn" x="' . round($x) . '" y="' . round($y + $r * 1.9) . '" text-anchor="middle" font-size="' . round($r * 0.75) . '">' . e($name) . '</text>' : '');
+    $pin = function (float $x, float $y, string $inner, string $cls) use ($r): string {
+        return '<circle class="rp ' . $cls . '" cx="' . round($x) . '" cy="' . round($y) . '" r="' . round($r) . '"/><text class="rg" x="' . round($x) . '" y="' . round($y + $r * 0.38) . '" text-anchor="middle" font-size="' . round($r * 1.15) . '">' . $inner . '</text>';
     };
+    // 2.9.10 route review: the labels piled on each other, on other pins and off the edge. Now every pin is drawn first, then each label (a long
+    // name shortened, the full one stays in the pin's aria-label) goes below, above, right or left of its pin, wherever it covers no pin, no label
+    // and stays inside the view; the gate goes first, on a free corner of its pin. "You are here" is the hat's own title (the hat says it).
+    $fs = $r * 0.75;
+    $boxes = [[(float)$here['x'] - $r, (float)$here['y'] - $r, (float)$here['x'] + $r, (float)$here['y'] + $r]];   // what is already on the map
+    foreach ($pins as $p) $boxes[] = [(float)$p['s']['x'] - $r, (float)$p['s']['y'] - $r, (float)$p['s']['x'] + $r, (float)$p['s']['y'] + $r];
+    $hit = function (array $b) use (&$boxes): float {
+        $a = 0.0;
+        foreach ($boxes as $o) $a += max(0.0, min($b[2], $o[2]) - max($b[0], $o[0])) * max(0.0, min($b[3], $o[3]) - max($b[1], $o[1]));
+        return $a;
+    };
+    $place = function (float $x, float $y, string $name) use ($r, $fs, $vx, $vy, $w, $h, $hit, &$boxes): string {
+        if (mb_strlen($name) > 16) $name = rtrim(mb_substr($name, 0, 15)) . '…';
+        $tw = mb_strlen($name) * $fs * 0.62 + $fs * 0.4; $th = $fs * 1.15;
+        $best = null;
+        foreach ([[0, $r * 1.15, 'middle'], [0, -$r * 1.15 - $th, 'middle'], [$r * 1.15, -$th / 2, 'start'], [-$r * 1.15, -$th / 2, 'end']] as $k => [$dx, $dy, $anc]) {
+            $l = $anc === 'middle' ? $x - $tw / 2 : ($anc === 'start' ? $x + $dx : $x + $dx - $tw);
+            $l = max($vx + 2, min($vx + $w - 2 - $tw, $l));   // inside the view
+            $t = max($vy + 1, min($vy + $h - 1 - $th, $y + $dy));
+            $b = [$l, $t, $l + $tw, $t + $th];
+            $cost = $hit($b) + ($k * 0.01);
+            if ($best === null || $cost < $best[0]) $best = [$cost, $b];
+            if ($cost < 1) break;
+        }
+        $b = $best[1];
+        $boxes[] = $b;
+        return '<text class="rn" x="' . round(($b[0] + $b[2]) / 2) . '" y="' . round($b[3] - $th * 0.22) . '" text-anchor="middle" font-size="' . round($fs) . '">' . e($name) . '</text>';
+    };
+    $labels = '';
     foreach ($pins as $k => $p) {
         $unk = $p['i']['name'] === '???' || $p['i']['name'] === '';
         $svg .= '<a class="rmpin' . ($k === 0 ? ' sel' : '') . '" href="' . e(url('here.php?o=routes#hroute-' . (int)$p['i']['rid'])) . '" data-route="' . (int)$p['i']['rid'] . '" aria-label="' . e($unk ? 'An unvisited place' : $p['i']['name']) . '">'
-            . $pin((float)$p['s']['x'], (float)$p['s']['y'], $unk ? '?' : e($p['i']['emoji'] ?? '📍'), $unk ? 'q' : '', $unk ? '' : $p['i']['name']) . '</a>';
+            . $pin((float)$p['s']['x'], (float)$p['s']['y'], $unk ? '?' : e($p['i']['emoji'] ?? '📍'), $unk ? 'q' : '') . '</a>';
     }
+    $svg .= '<g class="rmyou"><title>You are here</title>' . $pin((float)$here['x'], (float)$here['y'], '🎩', 'you') . '</g>';
     require_once __DIR__ . '/map_gates.php';
-    foreach ($pins as $p) if (!empty($p['i']['closed'])) $svg .= map_gate_svg((float)$p['s']['x'] + ((float)$p['s']['x'] + $r * 1.8 > $vx + $w ? -$r * 1.05 : $r * 1.05), (float)$p['s']['y'] + ((float)$p['s']['y'] - $r * 1.7 < $vy ? $r * 0.95 : -$r * 0.95), $p['i']['closed'], $r * 1.3, 0, 0, 'h' . (int)$p['i']['rid'], $r * 1.1);   // 2.9.7: a closed Seal door on this way out (2.9.8: any closed road, a tool badge on a tunnel or a pass)
-    $svg .= '<g class="rmyou">' . $pin((float)$here['x'], (float)$here['y'], '🎩', 'you', 'You are here') . '</g></svg>';
+    $gates = '';
+    foreach ($pins as $p) if (!empty($p['i']['closed'])) {   // 2.9.7: a closed Seal door on this way out (2.9.8: any closed road, a tool badge on a tunnel or a pass)
+        $px = (float)$p['s']['x']; $py = (float)$p['s']['y']; $g = $r * 0.65; $best = null;
+        foreach ([[1, -1], [-1, -1], [1, 1], [-1, 1]] as [$sx, $sy]) {
+            $gx = max($vx + $g, min($vx + $w - $g, $px + $sx * $r * 1.05)); $gy = max($vy + $g, min($vy + $h - $g, $py + $sy * $r * 0.95));
+            $c = $hit([$gx - $g, $gy - $g, $gx + $g, $gy + $g]) - ($r * $r);   // its own pin is always under a corner
+            if ($best === null || $c < $best[0]) $best = [$c, $gx, $gy];
+        }
+        $boxes[] = [$best[1] - $g, $best[2] - $g, $best[1] + $g, $best[2] + $g];
+        $gates .= map_gate_svg($best[1], $best[2], $p['i']['closed'], $r * 1.3, 0, 0, 'h' . (int)$p['i']['rid'], $r * 1.1);
+    }
+    foreach ($pins as $p) if (!($p['i']['name'] === '???' || $p['i']['name'] === '')) $labels .= $place((float)$p['s']['x'], (float)$p['s']['y'], (string)$p['i']['name']);
+    $svg .= '<g class="rmlabels">' . $labels . '</g>' . $gates . '</svg>';
     return '<div class="rmapbox">' . $svg . '</div>';
 }
 
