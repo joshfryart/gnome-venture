@@ -8,11 +8,13 @@ declare(strict_types=1);
  * A charge is a perk of class D (data/stop_perks.txt) with a trig= in its scope. It fires once per game day (the gnome's sleep,
  * mark_daily_use) at the first event that fits. Where it fits:
  *   stop triggers (MARK_TRIG_STOP): at the perk's own stop (ctx at), unless the perk names a region;
- *   walk triggers: a walk that starts or ends at the perk's own stop;
+ *   walk triggers: a walk that starts (from=here), ends (to=here) or starts or ends (at=here / no place) at the perk's own stop;
+ *     with region= any walk of that region whose ends fit its land; with after=rest_here any walk once you rested at the stop this game day;
  *   any other trigger: anywhere, or in the perk's region when its scope says here (at= / from= / to=);
  *   always: the rest of its scope (region, items, land, weather...) and, for an act or a wonder check, the act kinds or stat it names.
  * What it does: A1 = 1 energy less (the site), A2 = something back (the site), A3 = the item in brackets in its effect, or 1 energy,
- * or a little health; "one extra" = the site gives one more of the thing. A perk with hook=todo in the catalogue never fires.
+ * or a little health; "one extra" = the site gives one more of the thing. A3 gifts that would be lost (item at its stack limit, health full,
+ * energy full) are kept for later. hook=todo in the catalogue means "never fires": none left.
  */
 
 require_once __DIR__ . '/stop_mark_hooks.php';
@@ -22,9 +24,11 @@ const MARK_TRIG_STOP = ['first_visit_to_the_stop', 'first_act_of_a_kind_at_the_s
 const MARK_TRIG_WALK = 'first_walk_from_to_the_stop';
 /** Triggers whose effect may name what it applies to: act kinds, or the stat of a wonder check. */
 const MARK_TRIG_WORDS = [
-    'first_act_of_a_kind_at_the_stop' => ['check', 'pick', 'power', 'lore', 'craft', 'collect', 'tend', 'contest', 'rest', 'buy', 'swap', 'snack', 'gossip'],
+    'first_act_of_a_kind_at_the_stop' => ['check', 'pick', 'power', 'lore', 'craft', 'collect', 'tend', 'contest', 'rest', 'buy', 'swap', 'snack', 'gossip', 'mend'],
     'failed_check_at_a_wonder' => ['grit', 'nimble', 'hardiness', 'lore', 'sense', 'charm', 'luck'],
 ];
+/** Words of MARK_TRIG_WORDS that name acts by a whole `_` word of their slug (mend_board), not by act kind. */
+const MARK_SLUG_WORDS = ['mend'];
 const MARK_TOOL_TRIG = ['staff' => 'staff_wear', 'rod' => 'rod_wear', 'pick' => 'rock_pick_wear', 'net' => 'bug_net_wear'];
 /** Flags (A5/A6): the page each script shows (scope page=, proposal "Flags: page -> file"). */
 const MARK_FLAG_PAGES = [
@@ -49,9 +53,16 @@ function mark_charge_fits(array $p, string $trig, array $ctx): bool
     $here = array_intersect_key($p['scope'], array_flip(['at', 'from', 'to']));
     if (!mark_scope_fits(['scope' => array_diff_key($p['scope'], $here)] + $p, $ctx)) return false;
     $words = mark_charge_words($p, $trig);
-    if ($words && !in_array((string)($ctx['kind'] ?? ''), $words, true)) return false;
+    if ($words && !in_array((string)($ctx['kind'] ?? ''), $words, true) && !array_intersect(array_intersect($words, MARK_SLUG_WORDS), explode('_', (string)($ctx['slug'] ?? '')))) return false;
     if (in_array($trig, MARK_TRIG_STOP, true)) return isset($p['scope']['region']) || ($p['loc_id'] > 0 && (int)($ctx['at'] ?? 0) === $p['loc_id']);
-    if ($trig === MARK_TRIG_WALK) return $p['loc_id'] > 0 && in_array($p['loc_id'], [(int)($ctx['from'] ?? 0), (int)($ctx['to'] ?? 0)], true);
+    if ($trig === MARK_TRIG_WALK) {
+        if (isset($p['scope']['region']) || isset($p['scope']['after'])) return true;   // a road of the region (region / land checked above) / after a rest there
+        $id = (int)$p['loc_id'];
+        if ($id < 1) return false;
+        [$from, $to] = [(int)($ctx['from'] ?? 0), (int)($ctx['to'] ?? 0)];
+        if (isset($here['from']) || isset($here['to'])) return (isset($here['from']) && $from === $id) || (isset($here['to']) && $to === $id);
+        return $from === $id || $to === $id;   // at=here or no place: either end
+    }
     return !$here || (string)($ctx['region'] ?? '') === (string)$p['region'];
 }
 
@@ -63,6 +74,8 @@ function mark_charges_ready(int $uid, string $trig, array $ctx): array
     $out = [];
     foreach (mark_held($uid) as $p) {
         if ($p['class'] !== 'D' || $p['family'] === 'A4' || $p['hook'] === 'todo' || !in_array($trig, $p['scope']['trig'] ?? [], true)) continue;
+        if (in_array('rest_here', $p['scope']['after'] ?? [], true)
+            && !q_val("SELECT 1 FROM stop_log WHERE user_id = ? AND location_id = ? AND day = ? AND kind = 'rest'", [$uid, (int)$p['loc_id'], gclock_my_date()])) continue;
         if (mark_charge_fits($p, $trig, $ctx) && mark_daily_available($uid, (string)$p['key'])) $out[] = $p;
     }
     return $out;
@@ -76,11 +89,60 @@ function mark_charges_take(int $uid, array $ready): array
 {
     $taken = [];
     foreach ($ready as $p) {
+        if ($p['family'] === 'A3' && !mark_charge_lands($uid, $p)) continue;   // a gift that would be lost is kept for later
         if (!mark_daily_use($uid, (string)$p['key'])) continue;
         $p['line'] = $p['family'] === 'A3' ? mark_charge_gift($uid, $p) : '';
         $taken[] = $p;
     }
     return $taken;
+}
+
+/** Would an A3's own gift land? Its item has room, health is not full (and persists), energy is not full. A "one extra" always lands (the site pays it). */
+function mark_charge_lands(int $uid, array $p): bool
+{
+    $fx = (string)$p['effect'];
+    if (preg_match('/\(([a-z0-9]+(?:-[a-z0-9]+)*)\)/', $fx, $m) && ($iid = item_id_by_slug($m[1]))) {
+        $max = (int)q_val('SELECT max_stack FROM items WHERE id = ?', [$iid]);
+        return $max <= 0 || (int)q_val('SELECT COALESCE(SUM(qty), 0) FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, $iid]) < $max;
+    }
+    if (preg_match('/heals (\d+) health/', $fx)) {
+        require_once __DIR__ . '/health.php';
+        if (!hp_on()) return false;
+        $hp = hp_get(q_one('SELECT * FROM users WHERE id = ?', [$uid]));
+        return (int)$hp[0] < (int)$hp[1];
+    }
+    if (preg_match('/\b1 (more )?energy\b/', $fx)) {
+        $u = q_one('SELECT * FROM users WHERE id = ?', [$uid]);
+        return (int)$u['energy'] < max_energy($u);
+    }
+    return true;
+}
+
+/** The first ready charge for $trig (that passes $ok), taken; null when none. For sites that have one effect to give (a re-roll, a replay...). */
+function mark_charge_fire_one(int $uid, string $trig, array $ctx, ?callable $ok = null): ?array
+{
+    $ready = mark_charges_ready($uid, $trig, $ctx);
+    if ($ok) $ready = array_values(array_filter($ready, $ok));
+    foreach ($ready as $p) {
+        if ($t = mark_charges_take($uid, [$p])) return $t[0];
+    }
+    return null;
+}
+
+/** A stop craft (A2): one of its ingredients given back; returns the line ('' for none). */
+function mark_craft_back(int $uid, array $mkAct, array $ins): string
+{
+    if (!$mkAct || !$ins || !($iid = item_id_by_slug((string)$ins[0][0]))) return '';
+    if (!mark_charge_fire_one($uid, 'craft_ingredients_back', $mkAct)) return '';
+    give_item($uid, $iid, 1);
+    return '🏅 +1 × ' . q_val('SELECT name FROM items WHERE id = ?', [$iid]) . ' back (a lasting mark)';
+}
+
+/** A4 pebble_in_the_boot: a walk (not a delve or an explore) that arrives; returns the coin line. */
+function mark_walk_coin(int $uid, array $exp): string
+{
+    if (($exp['kind'] ?? 'walk') !== 'walk' || !mark_hooks_on()) return '';
+    return mark_coins_line(mark_coins_on($uid, 'coin_on_a_road_walk', mark_ctx_loc((int)($exp['to_id'] ?? 0))));
 }
 
 /** mark_charges_ready, then take them all. */

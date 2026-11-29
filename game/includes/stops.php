@@ -892,6 +892,7 @@ function stop_do(array $u, array $loc, string $slug, array $in): array
     $note = '';
     $msg = '';
     $mkAct = mark_ctx_act($loc, $a, $energy);   // lasting marks: this act (place, kind, type, tags, festival, the stop's clock)
+    if ($mkAct) $mkAct['slug'] = $slug;   // the act's own slug (a perk that names "mend" matches a word of it)
     mark_act_ctx($mkAct);
     $mkCharge = [];   // lines of the A1-A3 lasting marks taken by this act
     db()->beginTransaction();
@@ -918,7 +919,7 @@ function stop_do(array $u, array $loc, string $slug, array $in): array
                 [$stat, $dc, $label] = [$opts[$i][0], (int)$opts[$i][1], $opts[$i][2]];
                 [$ok] = stop_check($fresh, $stat, $dc);
                 if (!$ok && mark_roll(mark_fx($uid, 'check', $mkAct))) $ok = true;   // F16 lasting marks: a kinder check
-                if (!$ok && mark_charges_fire($uid, 'failed_stop_check_re_roll', $mkAct)) [$ok] = stop_check($fresh, $stat, $dc);   // A2 lasting marks: rolled again
+                if (!$ok && mark_charge_fire_one($uid, 'failed_stop_check_re_roll', $mkAct)) [$ok] = stop_check($fresh, $stat, $dc);   // A2 lasting marks: rolled again
                 $lines = stop_rewards($fresh, $loc, $ok ? $win : $lose, 1.0, $seed);
                 $msg = $icon . ' ' . ($ok ? ($lineWin !== '' ? $lineWin : 'It goes well.') : ($lineLose !== '' ? $lineLose : 'It doesn’t go your way.'));
                 $note = $stat . ($ok ? ' ok' : ' miss');
@@ -965,6 +966,7 @@ function stop_do(array $u, array $loc, string $slug, array $in): array
                 }
                 give_item($uid, $oid, $oq);
                 $lines[] = '+' . $oq . ' × ' . q_val('SELECT name FROM items WHERE id = ?', [$oid]);
+                if (($mkB = mark_craft_back($uid, $mkAct, $ins)) !== '') $lines[] = $mkB;   // A2 lasting marks: one ingredient back
                 $lines = array_merge($lines, stop_rewards($fresh, $loc, $win, 1.0, $seed));
                 $msg = $icon . ' ' . ($lineWin !== '' ? $lineWin : 'Made, and well made.');
                 break;
@@ -1124,7 +1126,7 @@ function stop_do(array $u, array $loc, string $slug, array $in): array
         $msg = trim($msg);
     }
     if ($kind !== 'thread' || stop_marks_active($uid)) $lines = array_merge($lines ?? [], stop_living_after($u, $loc, $a, $note));   // v2.5.72: the place remembers (lasting marks: a thread beat feeds its bar too)
-    if ($kind === 'contest' && $note === 'miss' && mark_charges_fire($uid, 'lost_contest_replay', $mkAct)) {   // A2 lasting marks: a lost contest can be played again today
+    if ($kind === 'contest' && $note === 'miss' && mark_charge_fire_one($uid, 'lost_contest_replay', $mkAct)) {   // A2 lasting marks: a lost contest can be played again today
         q('DELETE FROM stop_log WHERE user_id = ? AND location_id = ? AND act = ? AND day = ?', [$uid, (int)$loc['id'], $slug, $day]);
         $lines[] = '🔁 You can play it again today (a lasting mark)';
     }
