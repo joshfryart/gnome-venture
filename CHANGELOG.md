@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.9.83
+- **A refused Wander, or a Trail button pressed when no walk is active, no longer drops you on the world map.** It returns to the Here page (or the walk) with the reason shown.
+
 ## 2.9.82
 - **The Trail menu stays open on a walk.** On a Trail tile walk in landscape (phones and computers), the dock's "On the Trail" strip (Sights, Gather, Wander, Way on, Sneak, Hunt, Turn back) is open from the moment the page loads. It stays open after you tap one of its tiles, after the page updates in place, and when you tap the map. Opening another dock menu (You, Hobbies, Out & about, Together, the status plate) shows that menu instead; closing it brings the Trail strip back. Tap the Trail button to fold the strip away for the rest of this walk if you want more room; tap it again to bring it back. A new walk starts with it open. In a fight the Fight menu works as before and nothing is pinned. Greyed tiles (no Sights, nothing to gather) stay visible, greyed. Portrait (no dock) is unchanged.
 - **The map makes room for it.** While the strip is open the Trail map shrinks so its bottom stays above the strip (915x412, 844x390 and 667x375 with the dock at 75%, and 1280x800); the page also pads for it, so the notes under the map can be scrolled clear. On the 75% dock the strip's tiles are drawn a little larger so each is at least a 44 px finger target.
