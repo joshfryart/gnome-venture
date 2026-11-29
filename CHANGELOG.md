@@ -1,35 +1,38 @@
 # Changelog
 
 ## 2.9.84
-- **Lasting-mark percentages now give exactly what they say.** A "+1% XP" mark on small awards used to round up to a whole point every time (2 XP became 3). The part under one unit now waits and is paid when it adds up, for XP, garden XP, dish energy, healing, selling coins, stop coins and the chance to spot hidden places. Shown numbers (prices, walk times, cook times, boosts, watering, fast travel) round down.
-- **Marks that name a kind of moment now only work then.** "Acts at stops" XP marks need a stop act; rest marks tell eating, rest acts and trail rests apart; the shrimp paste jar works on coast walks that end at Sandpiperglen; the saddle-blanket dice only on chats; the five "road to a lair" marks only on the road to the lair.
-- **A walk that is already free keeps its "first walk" charge.** The 1-energy-less walk mark is no longer spent on a Wayfinder road, a staff walk or fireflies.
-- Tests: `tests/stop_marks_s1.sh` (new), `tests/stop_marks_rows.sh` (new: every number mark row, its text, scope and site).
-- **Market-stall marks now work at the region's market.** The 22 "stalls in a land" marks, the village stall marks and the three stall charges (Crates on the Quay, Grilled-Fish Night, Noodles Sold from the Wok) now apply at the market town shop of their region, and their text names the market. Two marks that named goods no stall sells (preserved lemon jar, press stones) now name two seeds the market stocks.
-- **A seed-shelf special order now pays the "first seed you buy" extra** when you hold that mark.
-- Tests: `tests/stop_marks_stalls.sh` (new: every stall mark can fire at a real shop).
-- **The six unfinished lasting marks now work.** Cedar-Shaving Broom (a craft act at Cragmead or anywhere in the Dunewhisper gives an ingredient back), Fire-Watch Basket and Lamp at the Caravan Gate (the first torch step of the day in their delve is free), Supper on a Banana Leaf (a dish cooked in the Monsoon Tangle gives an ingredient back), Trued Boomerang (a walk that turns up nothing looks once more) and Baker's Peel (the first bread you cook comes out with one extra). Their texts now say exactly this.
-- **Region-wide marks cover the whole region.** Says It Back Twice, The Baboon Has Your Towel, Bowl Under the Bridge, Ash-Baked Eggs and the four "first walk on a ... road of the region" marks work at any stop or road of their region, as their text says.
-- **Walk marks follow their words.** "Starts at" and "ends at" marks (Stile Over the Hedge, Flatbread for the Pocket, Watcher's Trail Mix, Salt-Crusted Catch) check the right end of the walk; The Cold Plunge needs a rest at the Northern Lights Sauna first; Driftwood Fence Mended counts the mend act; Head in the Clouds also rolls a failed Lore problem in a delve again; Pebble in the Boot pays when a walk arrives.
-- **A mark's gift is kept when it could not land.** A free item at its stack limit, healing at full health or energy at full energy no longer uses up the day's charge.
-- Tests: `tests/stop_marks_s4.sh` (new).
+Lasting marks: every one of the 540 perks now does what its text says, where the text says. Marks off: the game is as before.
 
-- **Walk-time marks now save real time on tile walks.** The 23 "walks take N% less time" marks cut the game minutes a walk costs (also on toll, overgrown and flooded roads), and the route planner shows the minutes the walk will really take. A mark under one minute is carried over until it adds up.
-- **"Both ways" walk marks work both ways.** Tarred Flat-Bottom and Outrigger Lashed Tight now fit a walk between exactly their two stops in either direction.
-- **Salt-Crusted Catch comes with the first find of a walk from Salthollow**, as its words say, instead of at the start of the walk.
-- **Pebble in the Boot rolls once per finished walk** (1 in 20), the same roll every time for the same walk.
-- Tests: `tests/stop_marks_walks.sh` (new).
-- **22 "flag" marks now show what their text says, on the page.** Stalls: Knows Every Alley (how many you carry), No Bargain Without Tea (what you paid last time), Stallholder's Wink (a small olive on goods native to where you stand), Steel Pans on the Quay (over or under the usual price on the Isles). Stop pages: Measured Twice and Rehung Echo Bell (the number to roll and your bonus on each check), Seen Through Clear Glass, A Story From the Spider, Sees Itself in Obsidian, Reads the Leaves, The Hollow Tells You Twice, The Parrot Repeats It, News from Three Roads. Today page: nine lines (the day after tomorrow's weather, Maizehollow festivals, the Isles sea, days left in the season, the next low tide, when the weather changes, a pest warning, the Mistmoor stops not done yet, the moon).
-- Seven of those marks have new wording that says exactly what is shown (Measured Twice, Rehung Echo Bell, An Opinion on Every Fish, Smells Rain Coming, Conch Telegraph, Town Crier's Second Wind, Stallholder's Wink).
-- Tests: `tests/stop_mark_flags.sh` (new: every flag with the mark, without it, and with lasting marks off).
-- **Thirty-seven more info flags now show their thing.** Route menu: place level, land, day part you arrive in, weather there, the game day you last walked a road, a never-walked reed, the way back (with its cost, or Closed), a lair boss's level, a new-today Isles wonder, what is on at the far stop, and the energy you have left after a fast travel. Satchel: gatherable lands, how long ago you got a seed, a crop's native region, what a thing sells for in town, how many recipes use it, a worn-tool spanner, how a seed would grow where you stand, and a ladle with the dishes you can cook. World map: a Map notes box (bars per stop, zones with places left, days since each stop, weather where you hold a mark, where the wind is up) and your walked Mistmoor roads drawn darker. Also last chat day on villagers, "heard this one before" in chats, garden pest/weed/watering marks, recipe and tea notes, passport page counts and first-visit days, and dots on Songlines forks you walked before.
-- **22 of those flag texts reworded to match what they show:** the level on the route menu is the recommended level, one land per walk, the day you last walked a road to its end, wind "up" today, last stop by game days, and so on.
-- Under the hood: four small logs (`mark_road_log`, `mark_stop_days`, `mark_heard`, `mark_pest_log`) are written only while lasting marks are on; `travel_quote()` and `sell_quote_each()` give the exact numbers the real travel and sale use.
-- Tests: `tests/stop_mark_flags_b.sh` (new: every flag of the batch, with the mark, without it, and with lasting marks off).
-- **The 78 "looks" marks are wired: 51 show something now, 27 wait for their picture.** Poppies by the gate, a fox at dusk, frogs and herons on rainy days, the Milky Way over a clear-night garden, a kite, prayer flags and a tin windmill on windy days in the yard; a painted egg, shell string, lanterns, an amber bead and a blue door in the hovel; a cross-stitch border on the Perks card; mittens in the portrait while it snows; amber dusk, tin-roof rain and a drum on Today; zebra stripes, a longtail wake, circling gulls and footprints on route maps; glow moss and fireflies in delves; a still mere, piazza lamps and a marigold garland on stop pages; a wax-print lining and falling gold sand in the satchel; jade stamps and sandpiper tracks in the passport; steam over a busy cooking pot. Each look is drawn with shapes or a picture the game already has, only when its condition holds (weather, day part, season, festival, land).
-- **Looks that still need a picture say so.** Their header chip is greyed with "(picture coming)" until the art file (`assets/img/perks/<key>.png`) is added, then it shows by itself.
-- Ten looks texts now say what you see (dragonfly over your garden, weathercock outside the window, the Perks card border and more). The Passport and recipe-book flags also show on the pages you reach through their redirects.
-- Tests: `tests/stop_mark_looks.sh` (new).
+**Numbers and rounding**
+- **Percentages give exactly what they say.** A "+1% XP" mark on small awards used to round up to a whole point every time (2 XP became 3). The part under one unit now waits and is paid when it adds up (XP, garden XP, dish energy, healing, selling coins, stop coins, the chance to spot hidden places). Shown numbers (prices, walk times, cook times, boosts, watering, fast travel) round down.
+- **Marks that name a kind of moment only work then.** "Acts at stops" XP marks need a stop act; rest marks tell eating, rest acts and trail rests apart; the shrimp paste jar works on coast walks that end at Sandpiperglen; the saddle-blanket dice only on chats; the five "road to a lair" marks only on the road to the lair.
+
+**Stall perks**
+- **Market-stall marks work at the region's market.** The 22 "stalls in a land" marks, the village stall marks and three stall charges (Crates on the Quay, Grilled-Fish Night, Noodles Sold from the Wok) apply at the market town shop of their region, and their text names the market. Preserved-Lemon Jar and Press Stones now name seeds the market stocks.
+- A seed-shelf special order pays the "first seed you buy" extra.
+
+**Walk time**
+- **Walk-time marks save real time on tile walks.** The 23 "walks take N% less time" marks cut the game minutes a walk costs (toll, overgrown and flooded roads too); the route planner shows the minutes the walk really takes.
+- "Both ways" marks (Tarred Flat-Bottom, Outrigger Lashed Tight) fit a walk between their two stops in either direction.
+
+**Daily charges**
+- **The six unfinished marks work:** Cedar-Shaving Broom and Supper on a Banana Leaf (an ingredient back), Fire-Watch Basket and Lamp at the Caravan Gate (the first torch step of the day is free), Trued Boomerang (an empty walk find looks once more), Baker's Peel (one extra bread).
+- **Region-wide marks cover the whole region** (Says It Back Twice, The Baboon Has Your Towel, Bowl Under the Bridge, Ash-Baked Eggs, the four "first walk on a ... road of the region" marks).
+- **Walk marks follow their words.** "Starts at"/"ends at" marks check the right end; The Cold Plunge needs a rest at the Sauna first; Salt-Crusted Catch comes with the first find; Pebble in the Boot rolls once per finished walk; Driftwood Fence Mended counts the mend act; Head in the Clouds also re-rolls a failed Lore problem in a delve.
+- A walk that is already free (Wayfinder road, staff, fireflies) keeps its 1-energy-less charge; a gift that could not land (stack full, health or energy full) keeps the day's charge.
+
+**Conditions and typos**
+- 15 marks now check the condition their text names: festival days (Drum Skins Pulled Tight), fishing and gathering acts, craft and trading checks, weather, season and day part for rest marks, and the named delve for three torch marks (Storm Lantern Rehung, Bridge-Walker's Lamp, Wall-Walker's Lamp). Typos fixed: the stew's "by day", the marigold gift (now a real cut marigold).
+
+**Info flags**
+- **All 60 info flags show their thing on the page:** shop tiles (carry count, last price paid, native olive, over/under the usual price), stop checks and acts, stop page and notice board, the Today page, the route menu, the satchel, the World map notes, villagers, garden, recipes, tea, passport and the Songlines. 29 flag texts reworded to say exactly what is shown.
+- Under the hood: small logs (`mark_last_buy`, `mark_road_log`, `mark_stop_days`, `mark_heard`, `mark_pest_log`) are written only while lasting marks are on.
+
+**Looks flags**
+- **The 78 looks marks are wired: 51 show something now, 27 wait for their picture** (greyed "(picture coming)" chip until `assets/img/perks/<key>.png` exists; list in `claude/perk-art-backlog.md`). Each look shows only when its condition holds. Ten looks texts say what you see.
+
+**Tests**
+- New suites: `stop_marks_s1`, `stop_marks_rows`, `stop_marks_stalls`, `stop_marks_conditions`, `stop_perks_lint`, `stop_marks_s4`, `stop_marks_walks`, `stop_mark_flags`, `stop_mark_flags_b`, `stop_mark_looks`.
 
 ## 2.9.83
 - **A refused Wander, or a Trail button pressed when no walk is active, no longer drops you on the world map.** It returns to the Here page (or the walk) with the reason shown.
