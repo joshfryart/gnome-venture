@@ -1,0 +1,153 @@
+<?php
+// 2.9.7 Map gates (includes/map_gates.php): a closed Seal door is a red gate on the world map (old and Map v2), the region maps (old and Map v2,
+// with the Granitegate, Owl and Ferry Landing doors) and the Routes card's little map. Gates follow the game's own refusals: one on exactly
+// the closed crossings, gone once the Seal is granted or the Owl beaten, none with seals_open 0, none for a guest or a grandfathered crossing.
+// Run by map_gates.sh on a walk.sh install (installed with the Hollow features off): php tests/map_gates.php GAME
+$GAME = rtrim($argv[1] ?? '', '/');
+$_SERVER['SCRIPT_NAME'] = '/index.php';
+require $GAME . '/includes/bootstrap.php';
+require_once APP_ROOT . '/includes/maps.php';
+require_once APP_ROOT . '/includes/map_gates.php';
+require_once APP_ROOT . '/includes/here_view.php';
+$fails = 0;
+function ok(string $what, bool $cond, string $extra = ''): void { global $fails; echo ($cond ? 'ok   ' : 'FAIL ') . $what . ($cond ? '' : "  ($extra)") . "\n"; if (!$cond) $fails++; }
+function setg(string $k, string $v): void { set_setting($k, $v); setting('__reload__'); map_v2_flush(); map_gates_flush(); }
+function ngates(string $html): int { return substr_count($html, 'class="mk mgate"'); }
+
+// Arrange: the probe gnome, level 1 at the Maplewold's market, home the Maplewold, nothing found, no Seals, no visits elsewhere
+$R = []; foreach (q('SELECT id, code FROM regions')->fetchAll() as $r) $R[$r['code']] = (int)$r['id'];
+$naTown = (int)q_val("SELECT id FROM locations WHERE region_id = ? AND kind = 'market' ORDER BY id LIMIT 1", [$R['NA']]);
+$uid = (int)q_val("SELECT id FROM users WHERE username = 'gateprobe'");
+if (!$uid) {
+    q("INSERT INTO users (username, email, password_hash, gnome_name, onboarded, level, region_id, location_id, created_at) VALUES ('gateprobe', 'gateprobe@b.local', 'x', 'Probe', 1, 1, ?, ?, '2020-01-01 00:00:00')", [$R['NA'], $naTown]);
+    $uid = (int)q_val("SELECT id FROM users WHERE username = 'gateprobe'");
+}
+$u = fn() => q_one('SELECT * FROM users WHERE id = ?', [$uid]);
+$reset = function () use ($uid, $R) {
+    foreach (['region_seals', 'landmark_clears', 'plots'] as $t) q("DELETE FROM $t WHERE user_id = ?", [$uid]);
+    q('DELETE FROM region_visits WHERE user_id = ? AND region_id <> ?', [$uid, $R['NA']]);
+    q('UPDATE users SET guest = 0 WHERE id = ?', [$uid]);
+    map_gates_flush();
+};
+$reset();
+$loc = fn(string $name) => q_one('SELECT * FROM locations WHERE name = ? ORDER BY id LIMIT 1', [$name]) ?: [];
+/** the roads with a closed crossing by the real door (road_gate_open), either way along a leg */
+$expectRoads = function () use ($uid): array {
+    $out = [];
+    foreach (q('SELECT id, nodes FROM roads ORDER BY id')->fetchAll() as $rd) {
+        $n = array_map('intval', json_decode((string)$rd['nodes'], true) ?: []);
+        for ($i = 1; $i < count($n); $i++) {
+            $a = (int)q_val('SELECT region_id FROM locations WHERE id = ?', [$n[$i - 1]]); $b = (int)q_val('SELECT region_id FROM locations WHERE id = ?', [$n[$i]]);
+            if ($a !== $b && (!road_gate_open($uid, $a, $b) || !road_gate_open($uid, $b, $a))) { $out[] = (int)$rd['id']; break; }
+        }
+    }
+    return $out;
+};
+$roadId = fn(string $a, string $b) => (int)q_val('SELECT id FROM roads WHERE name = ?', [q_val('SELECT gnomish_name FROM regions WHERE code = ?', [$a]) . ' – ' . q_val('SELECT gnomish_name FROM regions WHERE code = ?', [$b])]);
+
+echo "== seals_open 0: no gates anywhere\n";
+setg('seals_open', '0'); setg('world_v2_open', '0'); setg('map_v2_open', '0');
+ok('the install has the Hollow features stored 0', setting('seals_open') === '0' && setting('world_v2_open') === '0');
+ok('no world gates (World v1)', map_world_gates($u()) === [] && ngates(world_map_svg($u())) === 0);
+ok('no gates on the Maplewold region map (World v1)', ngates(region_map_svg($u(), $R['NA'])) === 0);
+
+echo "== World v2 and Map v2 on\n";
+setg('world_v2_open', '1'); world_v2_boot(); setting('__reload__');
+ok('World v2 booted', setting('world_v2_done') === '1');
+setg('map_v2_open', '1');
+ok('Map v2 is drawing the world and the Maplewold', map_v2_world_on() && map_v2_region_on('NA'));
+ok('seals off: still no gates on the delve-down world map', ngates(world_map_svg($u())) === 0);
+ok('seals off: no gates on the Maplewold lit floor map, though the Owl and Granitegate doors refuse a walk', ngates(region_map_block($u(), $R['NA'])) === 0 && !str_contains(region_map_block($u(), $R['NA']), 'mv2-gategrp'));
+
+echo "== seals_open 1: a fresh gnome\n";
+setg('seals_open', '1');
+$want = $expectRoads();
+$got = array_keys(map_world_gates($u()));
+sort($want); sort($got);
+ok('world gates are exactly the roads road_gate_open() closes', $got === $want, json_encode([$got, $want]));
+ok('12 closed crossings for a fresh Maplewold gnome (the tier 3-5 doors and Clovercove)', count($got) === 12, (string)count($got));
+foreach ([['CA', 'CB'], ['CA', 'SA'], ['NWE', 'SE'], ['NWE', 'EE'], ['NA', 'Clovercove']] as [$a, $b]) {
+    $id = $b === 'Clovercove' ? (int)q_val("SELECT id FROM roads WHERE name LIKE '% – Clovercove'") : $roadId($a, $b);
+    ok("a gate on the road $a - $b", isset(map_world_gates($u())[$id]));
+}
+foreach ([['NA', 'CA'], ['NA', 'NWE'], ['CB', 'SA'], ['MENA', 'CSA'], ['EA', 'SEA']] as [$a, $b]) ok("no gate on the open road $a - $b (tier 2, or the same tier)", !isset(map_world_gates($u())[$roadId($a, $b)]));
+$w = world_map_svg($u());
+ok('the delve-down world map draws one gate per closed road', ngates($w) === 12, (string)ngates($w));
+ok('the gate is labelled for a screen reader: "Closed: needs the Maizehollow and Mistmoor Seals"', str_contains($w, 'aria-label="Closed: needs the Maizehollow and Mistmoor Seals"'));
+ok('...and carries the Warden\'s words (what Standing is missing)', (bool)preg_match('/data-gate="🛡️ The Warden: Tier 3 door: needs the Maizehollow and Mistmoor Seals\. Maizehollow \d+%: [^"]*Places found/u', $w));
+ok('...a keyboard can reach it (tabindex, role button)', str_contains($w, 'class="mk mgate" transform="translate(') && str_contains($w, 'tabindex="0" role="button"'));
+ok('the Clovercove road says all 14 Seals', str_contains($w, 'aria-label="Closed: needs all 14 area Seals"'));
+setg('map_v2_open', '0');
+ok('the old pixel-art world map draws the same 12 gates', ngates(world_map_svg($u())) === 12);
+setg('map_v2_open', '1');
+
+echo "== the Maplewold region map: the doors\n";
+$M = map2_model($u(), $R['NA'], 0, 0, 0);
+$by = []; foreach ($M['gates'] as $g) $by[$g['kind'] === 'door' ? (string)$M['L']['slots'][$g['at']]['loc']['name'] : 'road'] = $g;
+ok('gates at Granitegate, the Owl\'s Den, the Ferry Landing and on the Clovercove road', isset($by['Granitegate'], $by['Den of the Great White Owl'], $by['Ferry Landing'], $by['road']) && count($M['gates']) === 4, implode(',', array_keys($by)));
+ok('Granitegate: the Maplewold Seal', str_contains($by['Granitegate']['why'] ?? '', 'Maplewold Seal'));
+ok('the Den: the Great White Owl', str_contains($by['Den of the Great White Owl']['why'] ?? '', 'Great White Owl'));
+ok('the Ferry Landing: the tier 3 door (both tier 2 Seals)', str_contains($by['Ferry Landing']['why'] ?? '', 'Tier 3 door: needs the Maizehollow and Mistmoor Seals'));
+$blk = region_map_block($u(), $R['NA']);
+ok('the lit floor map draws the 4 gates and a sheet row for each', ngates($blk) === 4 && substr_count($blk, 'class="mv2-grp mv2-gategrp"') === 4);
+ok('the label text is in the HTML', str_contains($blk, 'aria-label="Closed: The Northern Rim Pass opens once the Great White Owl has been beaten or charmed"'));
+ok('the map key names the gate', str_contains($blk, 'closed Seal door'));
+// the map agrees with the walk: visible_routes() (the Warden words a walk is refused with) from each door place
+foreach (['Granitegate', 'Den of the Great White Owl', 'Ferry Landing'] as $name) {
+    $p = $loc($name);
+    $gate = ''; foreach (visible_routes($u(), (int)$p['id']) as $r) if ((int)$r['to']['region_id'] !== (int)$p['region_id'] && $r['gate'] !== '') $gate = $r['gate'];
+    ok("$name: the gate's words are the walk's refusal", $gate !== '' && $gate === ($by[$name]['why'] ?? '-'), $gate);
+}
+setg('map_v2_open', '0');
+$old = region_map_svg($u(), $R['NA']);
+ok('the old Maplewold map: the Clovercove crossing gate (doors on places not found yet stay hidden)', ngates($old) === 1 && str_contains($old, 'Closed: needs all 14 area Seals'), (string)ngates($old));
+unlock_entries($uid, 'village:' . $loc('Granitegate')['slug']);
+ok('...once Granitegate is found its door shows too', ngates(region_map_svg($u(), $R['NA'])) === 2);
+setg('map_v2_open', '1');
+
+echo "== a door opens: its gate goes\n";
+$owlLm = (int)q_val('SELECT id FROM landmarks WHERE location_id = ?', [(int)$loc('Den of the Great White Owl')['id']]);
+db_insert('landmark_clears', ['user_id' => $uid, 'landmark_id' => $owlLm, 'clears' => 1, 'first_at' => now(), 'last_at' => now()]);
+map_gates_flush();
+$names = fn() => array_map(fn($g) => $g['kind'] === 'door' ? (string)map2_model($u(), $R['NA'], 0, 0, 0)['L']['slots'][$g['at']]['loc']['name'] : 'road', map2_model($u(), $R['NA'], 0, 0, 0)['gates']);
+ok('the Owl beaten: no gate at the Den', !in_array('Den of the Great White Owl', $names(), true) && count($names()) === 3, implode(',', $names()));
+db_insert('region_seals', ['user_id' => $uid, 'region_id' => $R['NA'], 'earned_at' => now()]);
+map_gates_flush();
+ok('the Maplewold Seal: no gate at Granitegate', !in_array('Granitegate', $names(), true), implode(',', $names()));
+foreach (['CA', 'NWE'] as $c) db_insert('region_seals', ['user_id' => $uid, 'region_id' => $R[$c], 'earned_at' => now()]);
+map_gates_flush();
+ok('both tier 2 Seals: no gate at the Ferry Landing (only Clovercove left)', $names() === ['road'], implode(',', $names()));
+$g2 = map_world_gates($u());
+ok('...and the four tier 3 roads lose their gates on the world map', !array_intersect([$roadId('CA', 'CB'), $roadId('CA', 'SA'), $roadId('NWE', 'SE'), $roadId('NWE', 'EE')], array_keys($g2)) && count($g2) === 8, json_encode(array_keys($g2)));
+$want = $expectRoads(); $got = array_keys($g2); sort($want); sort($got);
+ok('...still exactly the closed crossings', $got === $want, json_encode([$got, $want]));
+ok('...and the world map draws 8', ngates(world_map_svg($u())) === 8);
+
+echo "== guests and grandfathered crossings\n";
+$reset();
+q('UPDATE users SET guest = 1 WHERE id = ?', [$uid]); map_gates_flush();
+ok('a guest: no road gates on the world map (road_gate_open lets a guest through)', map_world_gates($u()) === [] && ngates(world_map_svg($u())) === 0);
+$gm = map2_model($u(), $R['NA'], 0, 0, 0)['gates'];
+ok('a guest: no road crossing gate on the region map', !array_filter($gm, fn($g) => $g['kind'] === 'road'));
+q('UPDATE users SET guest = 0 WHERE id = ?', [$uid]);
+db_insert('region_visits', ['user_id' => $uid, 'region_id' => $R['CB'], 'first_at' => now()]);
+map_gates_flush();
+$g3 = map_world_gates($u());
+ok('walked to Sunsprinkle before: the CA - CB road has no gate (grandfathered)', !isset($g3[$roadId('CA', 'CB')]) && isset($g3[$roadId('CA', 'SA')]));
+ok('...nor the Ferry Landing into Sunsprinkle', !in_array('Ferry Landing', $names(), true), implode(',', $names()));
+
+echo "== the Routes card's little map (Here page)\n";
+$reset();
+$caV = (int)(json_decode((string)q_val('SELECT nodes FROM roads WHERE id = ?', [$roadId('CA', 'CB')]), true)[1] ?? 0);
+q('UPDATE users SET location_id = ? WHERE id = ?', [$caV, $uid]);
+$node = q_one('SELECT * FROM locations WHERE id = ?', [$caV]);
+$card = here_routes_card($u(), $node, 'here.php');
+ok('at the last Maizehollow stop: a gate on the way into Sunsprinkle, with the Warden\'s words on its card', ngates($card) === 1 && str_contains($card, 'class="box notice gatenote"') && str_contains($card, 'Closed: needs the Maizehollow and Mistmoor Seals'), (string)ngates($card));
+setg('seals_open', '0');
+$card = here_routes_card($u(), $node, 'here.php');
+ok('seals off: no gate and no Warden note', ngates($card) === 0 && !str_contains($card, 'gatenote'));
+q('UPDATE users SET location_id = ? WHERE id = ?', [$naTown, $uid]);
+
+$reset();
+echo $fails ? "$fails FAILED\n" : "ok\n";
+exit($fails ? 1 : 0);

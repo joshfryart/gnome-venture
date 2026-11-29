@@ -125,6 +125,7 @@ function here_route_info(array $u, array $r, int $goalRoute, string $back): arra
     $lock = ($to['slug'] ?? '') !== '' ? journey_lock($uid, 'place', (string)$to['slug']) : null;
     $lm = in_array($to['kind'], ['wonder', 'lair', 'haven', 'delve'], true) ? landmark_at((int)$to['id']) : null;
     $ruin = $lm && landmark_in_ruins($lm, $uid);
+    $gate = setting('seals_open') === '1' ? (string)($r['gate'] ?? '') : '';   // 2.9.7: a closed Seal door (visible_routes' Warden words): a red gate on the little map, the words on the card
     $body = '<p><b>' . e($name) . '</b> · ' . ($isRoad ? '🛣️ Trail' : '🌿 side path') . '</p><p class="muted">' . e($chip) . ' ' . go_level_chip($lvl, $dMin, $dMax) . '</p>';
     if ($lock) {
         $cls = 'locked';
@@ -137,9 +138,10 @@ function here_route_info(array $u, array $r, int $goalRoute, string $back): arra
     } else {
         $cls = $goal ? 'goal' : '';
         if ($goal) $body .= '<p>🧭 This is the next leg of your route.</p>';
+        if ($gate !== '') $body .= '<p class="box notice gatenote">' . e($gate) . '</p>';
         $body .= here_form('adventure.php', ['do' => 'start', 'route_id' => $rid], '▶ Set off' . ($cost ? ' (⚡' . $cost . ')' : ' (free)'));
     }
-    return ['rid' => $rid, 'to_id' => (int)$to['id'], 'name' => $name, 'label' => $label, 'chip' => $chip, 'cls' => $cls, 'emoji' => $isRoad ? '🛣️' : '🌿', 'card' => $body, 'goal' => $goal, 'road' => $isRoad, 'cost' => $cost, 'steps' => (int)$r['steps'],
+    return ['gate' => $gate, 'rid' => $rid, 'to_id' => (int)$to['id'], 'name' => $name, 'label' => $label, 'chip' => $chip, 'cls' => $cls, 'emoji' => $isRoad ? '🛣️' : '🌿', 'card' => $body, 'goal' => $goal, 'road' => $isRoad, 'cost' => $cost, 'steps' => (int)$r['steps'],
             'locked' => $lock !== null || $ruin || $shift];
 }
 
@@ -202,6 +204,8 @@ function here_routes_map(array $u, array $node, array $infos): string
         $svg .= '<a class="rmpin' . ($k === 0 ? ' sel' : '') . '" href="' . e(url('here.php?o=routes#hroute-' . (int)$p['i']['rid'])) . '" data-route="' . (int)$p['i']['rid'] . '" aria-label="' . e($unk ? 'An unvisited place' : $p['i']['name']) . '">'
             . $pin((float)$p['s']['x'], (float)$p['s']['y'], $unk ? '?' : e($p['i']['emoji'] ?? '📍'), $unk ? 'q' : '', $unk ? '' : $p['i']['name']) . '</a>';
     }
+    require_once __DIR__ . '/map_gates.php';
+    foreach ($pins as $p) if (($p['i']['gate'] ?? '') !== '') $svg .= map_gate_svg((float)$p['s']['x'] + $r * 1.05, (float)$p['s']['y'] - $r * 0.95, (string)$p['i']['gate'], $r * 1.3, 0, 0, 'h' . (int)$p['i']['rid'], $r * 1.1);   // 2.9.7: a closed Seal door on this way out
     $svg .= '<g class="rmyou">' . $pin((float)$here['x'], (float)$here['y'], '🎩', 'you', 'You are here') . '</g></svg>';
     return '<div class="rmapbox">' . $svg . '</div>';
 }
