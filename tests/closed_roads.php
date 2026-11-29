@@ -171,6 +171,33 @@ ok('Fast travel: the Seal-locked regions say Closed (not "walk there first")', n
 q('UPDATE users SET dest_id = NULL WHERE id = ?', [$uid]);
 ok('the Maplewold Market plan to Maizehollow (open) has no mark', ($p2 = dest_plan($u(), (int)q_val("SELECT id FROM locations WHERE region_id = ? AND kind = 'market'", [$R['CA']]))) && $p2['closed_at'] === null);
 
+echo "== 2.9.10 route review: the Here strip, the Trail Route fold, the map list\n";
+$at($caEnd);
+q('UPDATE users SET dest_id = ? WHERE id = ?', [$sun, $uid]);
+$rs = dest_resume_html($u());
+ok('Heading-to strip, first road closed: Set off is greyed with "Closed" (it stayed green before)', str_contains($rs, 'class="btn small isclosed" aria-disabled="true">Closed · ▶ Set off') && ntags($rs) === 1, $rs);
+ok('...the closed pill sits in its own group (no longer a stretched span)', str_contains($rs, '<span class="drclosed"><span class="closedtag">'), $rs);
+$at($naTown);
+$rs = dest_resume_html($u());
+ok('Heading-to strip, a road closed further on: Set off stays live, the mark says "further on"', str_contains($rs, '<button class="btn small">▶ Set off') && str_contains($rs, 'further on') && ntags($rs) === 1, $rs);
+$hon = $loc('Honeythorpe');
+$r236 = q_one('SELECT * FROM routes WHERE (a_id = ? AND b_id = ?) OR (a_id = ? AND b_id = ?)', [$naTown, (int)$cl['id'], (int)$cl['id'], $naTown]);
+q('UPDATE users SET dest_id = ? WHERE id = ?', [(int)$hon['id'], $uid]);
+$hp = dest_plan($u(), (int)$hon['id']);
+[$okT, $msgT] = $r236 ? start_expedition($u(), (int)$r236['id']) : [false, 'no route'];
+$exp = active_expedition($uid);
+$fold = $exp ? route_fold_html($u(), $exp, dest_walk_info($u(), $exp)) : '';
+ok('Trail Route fold, walking to Cloverholt with the GPS set on Honeythorpe behind a closed road: the goal carries the Closed mark', $okT && $hp && $hp['closed_at'] !== null && str_contains($fold, 'class="rfclosed"') && ntags($fold) === 1, $msgT . ' ' . json_encode($hp['closed_at'] ?? null) . ' ' . strip_tags($fold));
+q("DELETE FROM expeditions WHERE user_id = ?", [$uid]);
+q('UPDATE users SET dest_id = NULL WHERE id = ?', [$uid]);
+$fold = $exp ? route_fold_html($u(), $exp, null) : '';
+ok('...with no GPS goal there is no Closed mark in the fold', $fold !== '' && ntags($fold) === 0);
+$fen = $loc('Fenmead');
+$at((int)$fen['id']);
+$M = map2_model($u(), (int)$fen['region_id'], 0, 0, 0);
+ok('map list standing at Fenmead (a stop with no places off the road): the map selects Fenmead itself, not nothing (the browser then reopened Cloverbottom)', $M && (int)$M['sel'] === (int)$fen['id'] && str_contains(map2_sheet_html($M), 'Near Fenmead') && str_contains(map2_sheet_html($M), 'No places off the road here'), json_encode($M['sel'] ?? null));
+$at($naTown);
+
 echo "== doors open: the marks go\n";
 $owlLm = (int)q_val('SELECT id FROM landmarks WHERE location_id = ?', [(int)$owl['id']]);
 db_insert('landmark_clears', ['user_id' => $uid, 'landmark_id' => $owlLm, 'clears' => 1, 'first_at' => now(), 'last_at' => now()]);

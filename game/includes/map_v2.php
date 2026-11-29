@@ -578,8 +578,11 @@ function map2_model(array $u, int $regionId, int $selId, int $nearId, int $atId)
     $sel = 0;
     if ($nearId && isset($L['slots'][$nearId], $groups[$nearId]) && in_array($L['slots'][$nearId]['type'], ['stop', 'town'], true)) $sel = $nearId;
     if (!$sel && $atId && ($L['slots'][$atId]['type'] ?? '') === 'off') $sel = $stopOf($atId);
-    if (!$sel && $selId) $sel = $stopOf($selId);
-    if (!$sel && $hereId) $sel = $stopOf($hereId);
+    // 2.9.10: a stop (or town) with no places off the road selects itself (an empty group): it used to select nothing, and the map then reopened
+    // on whatever stop this browser had looked at last (Fenmead read "Near Cloverbottom")
+    $stopOrSelf = fn(int $id): int => $stopOf($id) ?: (in_array($L['slots'][$id]['type'] ?? '', ['stop', 'town'], true) ? $id : 0);
+    if (!$sel && $selId) $sel = $stopOrSelf($selId);
+    if (!$sel && $hereId) $sel = $stopOrSelf($hereId);
     if ($atId && (($L['slots'][$atId]['type'] ?? '') !== 'off' || (int)($L['slots'][$atId]['near'] ?? 0) !== $sel)) $atId = 0;
     $ruins = array_fill_keys(array_map('intval', q("SELECT DISTINCT m.location_id FROM landmarks m WHERE m.kind IN ('haven', 'wonder', 'delve') AND m.ruined = 1
         AND NOT EXISTS (SELECT 1 FROM landmark_rebuilds b WHERE b.landmark_id = m.id AND b.user_id = ?)", [$uid])->fetchAll(PDO::FETCH_COLUMN)), true);
@@ -744,12 +747,14 @@ function map2_sheet_html(array $M): string
     $L = $M['L']; $S = $L['slots']; $sel = (int)$M['sel']; $code = e($M['code']);
     $rows = '';
     $t1 = 'Places off the road'; $t2 = 'Tap a stop or a place';
-    foreach ($M['groups'] as $sid => $list) {
+    $groups = $M['groups'];
+    if ($sel && !isset($groups[$sel]) && isset($S[$sel])) $groups[$sel] = [];   // 2.9.10: the selected stop has no places off the road: its own row, said so
+    foreach ($groups as $sid => $list) {
         $stop = $S[$sid];
         $snm = map2_stop_name($M, $sid);
         $nf = 0; foreach ($list as $pid) if ($M['seen'][$pid]) $nf++;
         $g1 = $snm !== '' ? 'Near ' . $snm : 'Near a stop you have not visited';
-        $g2 = $nf . ' found, ' . (count($list) - $nf) . ' not found yet';
+        $g2 = $list ? $nf . ' found, ' . (count($list) - $nf) . ' not found yet' : 'No places off the road here';
         if ($sid === $sel) { $t1 = $g1; $t2 = $g2; }
         $isHere = $sid === (int)$M['here'];
         $r = '<li class="mv2-row stop" id="mv2-r-' . $sid . '"><span class="mv2-ico mv2-dot' . ($stop['type'] === 'town' ? ' town' : '') . '" aria-hidden="true"></span>'
