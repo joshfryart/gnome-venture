@@ -328,6 +328,8 @@ function hovel_room_svg(array $u, array $chosen, string $mode = 'crop', array $o
     $svg = '<svg class="hroom hroom-' . ($full ? 'full' : 'crop') . ($things !== null ? ' hroom-things' . (!empty($o['lamp']) ? ' lamp-on' : '') : '') . ($dp !== '' ? ' dp-' . e(preg_replace('/[^a-z]/', '', $dp)) : '') . '" viewBox="' . $vb . '"'
         . ($taps ? ' role="group" aria-label="' . e('Your room. ' . implode(', ', $names) . '. Tap a thing to change it.') . '"'
             : ($things !== null ? ' role="group" aria-label="' . e('Your hovel. ' . implode(', ', $names) . '. Tap a thing to use it.') . '"' : ($tea ? ' role="group" aria-label="' . e('Your hovel. ' . implode(', ', $names) . '. Tap the kettle to brew tea.') . '"' : ' role="img" aria-label="' . e('Your hovel. ' . implode(', ', $names)) . '"'))) . ' focusable="false">';
+    require_once __DIR__ . '/stop_mark_looks.php';
+    [$mkCss, $mkLooks] = mark_looks_host((int)($u['id'] ?? 0), 'room', $dp !== '' && in_array($dp, ['dawn', 'day', 'dusk', 'night'], true) ? ['dp' => $dp] : []);   // A6 looks (lasting marks)
     $back = hovel_art('scenes/hovel-room.png');
     $kart = ['src' => '', 'tier' => 0];
     if ($back !== '') {
@@ -365,6 +367,7 @@ function hovel_room_svg(array $u, array $chosen, string $mode = 'crop', array $o
         $lx = (int)$lamp['x'] + intdiv((int)$lamp['w'], 2); $ly = (int)$lamp['y'] + 6;
         $svg .= '<defs><radialGradient id="hr-lampg"><stop offset="0" stop-color="#fff3b0" stop-opacity=".85"/><stop offset=".45" stop-color="#ffd98a" stop-opacity=".4"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient></defs>'
             . hovel_steam_svg($kart['tier'])
+            . $mkLooks
             . hovel_gnome_svg($u, $cat['gnome'])
             . '<rect class="hr-tint" x="0" y="0" width="' . $W . '" height="' . $H . '" aria-hidden="true"/>'
             . '<circle class="hr-lampglow" cx="' . $lx . '" cy="' . $ly . '" r="34" fill="url(#hr-lampg)" aria-hidden="true"/>'
@@ -380,16 +383,16 @@ function hovel_room_svg(array $u, array $chosen, string $mode = 'crop', array $o
             }
             if (isset($things[$id])) $svg .= hovel_thing_svg($t, $things[$id]);
         }
-        return $svg . '</svg>';
+        return $mkCss . $svg . '</svg>';
     }
     if ($tea) {   // the kettle is painted into scenes/hovel-room.png at about x 320-350, y 163-185: a 64 x 64 tap area around it, inside the banner crop and clear of the lamp's and the shelf's
         [$kx, $ky, $kw, $kh] = HOVEL_KETTLE_HIT;
         $svg .= '<a class="hd hd-kettle" href="' . e(url('gnome.php?tea=1') . '#htea') . '" data-hdlg="htea" aria-label="The kettle. Brew a cup of tea"><title>The kettle. Brew a cup of tea</title>'
             . '<rect class="hd-hit" x="' . $kx . '" y="' . $ky . '" width="' . $kw . '" height="' . $kh . '"/></a>';
     }
-    $svg .= hovel_gnome_svg($u, $cat['gnome']);
+    $svg .= $mkLooks . hovel_gnome_svg($u, $cat['gnome']);
     $svg .= '<rect class="hr-tint" x="0" y="0" width="' . $W . '" height="' . $H . '" aria-hidden="true"/>';
-    return $svg . '</svg>';
+    return $mkCss . $svg . '</svg>';
 }
 
 /** The latest post (News or Release notes) and whether this gnome has seen it: ['post' => row|null, 'unread' => bool]. */
@@ -792,6 +795,8 @@ function home_slim_today_html(array $u, array $needs): string
 {
     $uid = (int)$u['id'];
     $h = '<div class="hs-cols"><div class="hs-main">';
+    require_once __DIR__ . '/stop_mark_flags.php';
+    $h .= mark_today_flags_html($u);   // lasting marks: the Today flags (the greeting header is not drawn on the slim home)
     $teaOn = tea_open_for($u);
     $h .= home_slim_things_html($u);   // the bed's and the window's cards (opened by the things in the room picture)
     if ($teaOn) { require_once __DIR__ . '/tea_view.php'; $h .= tea_dialog_html($u, isset($_GET['tea'])); }   // the kettle's popover (opened by the kettle in the banner; ?tea=1 draws it open here)

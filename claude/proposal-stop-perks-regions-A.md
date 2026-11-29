@@ -269,7 +269,7 @@ Stop types to set in Admin > Places:
 |  |  | Larder | Terrace Offering | 🪴 | Quinoa and cassava harvests: 3% more chance of a seed back | +3% | P `items=local:` quinoa, cassava | F13 |
 |  |  | Cheer | Head in the Clouds | ☁️ | Once a day, a failed Lore check at the Sky City Ruins or at any other wonder or delve of the Rainroot Reaches is rolled again | 1 a day | D here | A2 |
 | Flintburrow | tower | Repairs | Re-roped Crag Path | 🪢 | +1 max health in fights on the road to Condor's Crag | +1 | P `from=` (that road) | F20 |
-|  |  | Larder | Watcher's Trail Mix | 🎒 | Once a day, the first walk that starts at Flintburrow or runs along the road to Condor's Crag costs 1 less energy | 1 a day | D here | A1 |
+|  |  | Larder | Watcher's Trail Mix | 🎒 | Once a day, the first walk that starts at Flintburrow (the road up to Condor's Crag too) costs 1 less energy | 1 a day | D here | A1 |
 |  |  | Cheer | Sized Up the Condor | 🦅 | The route menu shows a lair boss's level before you set out | flag | F | A5 |
 | Highcove | spring | Repairs | Recut Stone Tubs | 🛁 | Rest acts at Highcove give 1 more energy before dusk | +1 | P `from=` `dp=dawn,day` | F22 |
 |  |  | Larder | Cooling in the Stream | 🍊 | Naranjilla, tree tomato, quinoa and cassava harvests: 2% chance of one extra | +2% | P `items=local:` naranjilla, tamarillo, quinoa, cassava | F10 |

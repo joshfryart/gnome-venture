@@ -6,6 +6,7 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/stops.php';
+require_once __DIR__ . '/stop_mark_flags.php';   // lasting marks s6b: the info flags
 
 /** Inline SVG for a stop type: kind 'icon' or 'stamp'. currentColor, so CSS tints it (and dark mode works). */
 function stop_svg(string $type, string $kind = 'icon', string $class = ''): string
@@ -139,19 +140,21 @@ function stop_stamp(int $uid, array $loc): array
         foreach (stop_sets_check($uid) as $m) $msgs[] = $m;
         calling_event($uid, 'page', 'stop:' . $loc['slug'], 1);
     }
+    require_once __DIR__ . '/stop_mark_flags_b.php';
+    mark_stop_day_note($uid, (int)$loc['id'], $new);   // lasting marks s6b: the game day of the first and the last visit
     require_once __DIR__ . '/stop_mark_hooks.php';
     foreach (mark_charge_lines(mark_charges_fire($uid, 'first_visit_to_the_stop', mark_ctx_loc((int)$loc['id']))) as $m) $msgs[] = '🏅 ' . $m;   // A3 lasting marks: the first visit this game day
     return [$new, $msgs];
 }
 
 /** One stamp tile. */
-function stop_stamp_tile(array $s, ?array $stamp): string
+function stop_stamp_tile(array $s, ?array $stamp, string $first = '', string $cls = ''): string
 {
     $types = stop_types();
     $t = $types[$s['type']] ?? null;
     if ($stamp) {
-        return '<div class="st-stamp has" data-sh="' . (int)($t['hue'] ?? 100) . '" title="' . e($s['name']) . ' · ' . e((string)($t['name'] ?? '')) . ' · stamped ' . e(substr((string)$stamp['first_at'], 0, 10)) . '">'
-            . stop_svg($s['type'], 'stamp', 'st-stamp-art') . '<b>' . e($s['name']) . '</b><small>' . e((string)($t['name'] ?? '')) . '</small></div>';
+        return '<div class="st-stamp has' . ($cls !== '' ? ' ' . e($cls) : '') . '" data-sh="' . (int)($t['hue'] ?? 100) . '" title="' . e($s['name']) . ' · ' . e((string)($t['name'] ?? '')) . ' · stamped ' . e(substr((string)$stamp['first_at'], 0, 10)) . '">'
+            . stop_svg($s['type'], 'stamp', 'st-stamp-art') . '<b>' . e($s['name']) . '</b><small>' . e((string)($t['name'] ?? '')) . '</small>' . ($first !== '' ? '<small class="mkf" data-mkf="guest_book_in_the_bark">' . e($first) . '</small>' : '') . '</div>';
     }
     return '<div class="st-stamp" title="' . e($s['name']) . ' · not yet visited"><span class="st-stamp-ghost" aria-hidden="true">?</span><b>' . e($s['name']) . '</b><small>not yet visited</small></div>';
 }
@@ -198,7 +201,9 @@ function stop_passport_html(array $u, string $afterSum = ''): string
         }
         $groups[] = '<li class="st-setgroup"><b>' . $label . '</b></li>' . $todo . $done;   // still to do first, finished ones after
     }
-    $h = '<div class="st-pass"><section class="box st-sum" aria-label="Passport summary"><p class="st-sumline"><b>' . $have . '</b> of ' . $roadTotal . ' road stops stamped</p>'
+    $mkc = [];   // A6 looks (lasting marks): jade stamps, sandpiper tracks
+    if (function_exists('mark_hooks_on') && mark_hooks_on()) { require_once __DIR__ . '/stop_mark_looks.php'; $mkc = mark_looks_classes($uid, 'passport'); }
+    $h = ($mkc ? mark_looks_css() : '') . '<div class="st-pass' . (isset($mkc['sandpipers_in_the_margins']) ? ' ' . e($mkc['sandpipers_in_the_margins']) : '') . '"><section class="box st-sum" aria-label="Passport summary"><p class="st-sumline"><b>' . $have . '</b> of ' . $roadTotal . ' road stops stamped</p>'
         . '<progress max="' . max(1, $roadTotal) . '" value="' . min($have, $roadTotal) . '" aria-label="Road stops stamped"></progress>'
         . '<p class="st-summeta">' . ($setsAll ? $setsDone . ' of ' . $setsAll . ' sets done · ' : '') . 'hidden villages you find count too</p>' . $afterSum . '</section>';
     if ($setsAll) {
@@ -237,8 +242,10 @@ function stop_passport_html(array $u, string $afterSum = ''): string
         $isHere = $list[0]['region_id'] == $here;
         $full = $n >= count($list);
         $row = '<details class="fold st-region' . ($full ? ' full' : '') . '"' . ($n > 0 && $isHere ? ' open' : '') . '><summary><b>' . ($full ? '✅ ' : '') . e($region) . '</b>'
-            . '<progress max="' . count($list) . '" value="' . $n . '" aria-hidden="true"></progress><small class="muted">' . $n . ' / ' . count($list) . '</small></summary><div class="st-stamps">';
-        foreach ($list as $s) $row .= stop_stamp_tile($s, $stamps[(int)$s['id']] ?? null);
+            . '<progress max="' . count($list) . '" value="' . $n . '" aria-hidden="true"></progress><small class="muted">' . $n . ' / ' . count($list)
+            . (($mkR = mark_flag_fx($uid, 'passport_region', ['code' => (string)($list[0]['region_code'] ?? ''), 'left' => count($list) - $n, 'claimed' => $claimed])['text']) ? ' · ' . e(implode(' · ', $mkR)) : '')   // lasting marks s6b: Drinks Through Its Feet
+            . '</small></summary><div class="st-stamps">';
+        foreach ($list as $s) $row .= stop_stamp_tile($s, $stamps[(int)$s['id']] ?? null, isset($stamps[(int)$s['id']]) ? (string)(mark_flag_fx($uid, 'passport_stamp', ['loc' => (int)$s['id']])['text'][0] ?? '') : '', isset($mkc['jade_in_the_ink']) && (string)($s['region_code'] ?? '') === 'CA' ? $mkc['jade_in_the_ink'] : '');   // lasting marks s6b: Guest Book in the Bark
         $row .= '</div></details>';
         if ($n > 0 || $isHere) $started .= $row;
         else { $later .= $row; $laterN++; }

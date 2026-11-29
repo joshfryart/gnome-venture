@@ -7,6 +7,7 @@ declare(strict_types=1);
  * Flag: setting gnav_on (admin preview works while it is off). Art is optional: no PNG = drawn backdrop, no sprite file = placeholder/emoji.
  */
 require_once __DIR__ . '/hub_scene.php';
+require_once __DIR__ . '/stop_mark_flags.php';   // lasting marks: the stop flags on a Do here card
 require_once __DIR__ . '/adventure.php';
 require_once __DIR__ . '/destination.php';
 require_once __DIR__ . '/roads.php';
@@ -143,6 +144,8 @@ function here_route_info(array $u, array $r, int $goalRoute, string $back): arra
         if ($closed) $body .= '<div class="box notice gatenote closednote">' . closed_tag_html($closed) . $closed['html'] . '</div>';   // still tappable: Set off says the same words
         $body .= here_form('adventure.php', ['do' => 'start', 'route_id' => $rid], ($closed ? 'Closed · ' : '') . '▶ Set off' . ($cost ? ' · ⚡' . $cost : ' · free'), $closed ? 'btn isclosed' : 'btn');
     }
+    $fx = mark_flag_fx($uid, 'route', ['u' => $u, 'r' => $r, 'from' => (int)$r['a_id'] === (int)$to['id'] ? (int)$r['b_id'] : (int)$r['a_id'], 'surface' => 'here', 'cost' => $cost]);   // lasting marks s6b: the route-menu flags
+    if ($fx['tag']) $body .= '<p class="muted mkf-route">' . implode(' · ', $fx['tag']) . '</p>';
     if ($closed) { $chip = 'Closed · ' . $closed['short']; $label = 'Closed: ' . $label; }   // the picture's exit and its chip (the card above keeps the cost line)
     return ['gate' => $gate, 'closed' => $closed, 'rid' => $rid, 'to_id' => (int)$to['id'], 'name' => $name, 'label' => $label, 'chip' => $chip, 'cls' => $cls, 'emoji' => $isRoad ? '🛣️' : '🌿', 'card' => $body, 'goal' => $goal, 'road' => $isRoad, 'cost' => $cost, 'steps' => (int)$r['steps'],
             'locked' => $lock !== null || $ruin || $shift];
@@ -419,7 +422,8 @@ function here_do_block(array $u, array $node, string $back, array $a, bool $isDo
         . (!empty($a['now']) ? '<p><b>Right now</b> · ' . e(hollow_weather_info(stop_now($node)['we'], stop_now($node)['dp'])['label']) . '</p>' : '')
         . ($blurb !== '' ? '<p class="st-blurb">' . e($blurb) . '</p>' : '')
         . ($isDone ? '<p class="muted dodone">✔ Done today. Come back tomorrow!</p>'
-            : '<div class="doacts">' . str_replace('<input type="hidden" name="do" value="local">', '<input type="hidden" name="back" value="' . e($back) . '"><input type="hidden" name="do" value="local">', local_act_buttons($u, $node, $a, false)) . '</div>');
+            : (($mkFx = mark_flag_fx((int)$u['id'], 'stop_act', ['u' => $u, 'loc' => $node, 'a' => $a])) && $mkFx['tag'] ? '<p class="help mkf-tags">' . implode(' ', $mkFx['tag']) . '</p>' : '') . implode('', $mkFx['line'] ?? [])   // lasting marks: the act flags
+            . '<div class="doacts">' . str_replace('<input type="hidden" name="do" value="local">', '<input type="hidden" name="back" value="' . e($back) . '"><input type="hidden" name="do" value="local">', local_act_buttons($u, $node, $a, false)) . '</div>');
 }
 
 /** The result line of an action done in a popover. */
@@ -803,7 +807,13 @@ function here_view(array $u, array $node, bool $debug = false, string $open = ''
         }
     }
     if ($tsCap !== '') $opts['side'] = $tsCap;
+    $mkCss = '';
+    if (!$peek && mark_hooks_on() && stop_is_place($node)) {   // A6 looks (lasting marks): still mere, piazza lamps, star-tile floor
+        require_once __DIR__ . '/stop_mark_looks.php';
+        if ($cb = mark_looks_stop_cb($u, $node, (string)$key, $mkCss)) $opts['looks'] = $cb;
+    }
     $h = hub_scene($key, array_merge($exits, $spots), $sprites, $opts);
+    $h = $mkCss . $h;
     if ($gate && $canWander) $h .= '<form method="post" action="' . e(url('adventure.php')) . '" id="wanderform" hidden>' . csrf_field() . '<input type="hidden" name="do" value="explore"></form>';
     if ($more) $h .= '<p><a class="btn alt" href="' . e($more['href']) . '">' . e($more['label']) . '</a></p>';
     if ((int)($u['home_village_id'] ?? 0) === (int)$node['id']) $h .= '<p class="herehovel"><a class="btn alt" href="' . e(url('hovel.php')) . '">🏠 Hovel</a></p>';   // your home village: the way into your hovel

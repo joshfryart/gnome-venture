@@ -65,7 +65,10 @@ page_header('Trading Post');
                WHERE l.qty > 0 AND " . gnome_in_play_sql('s') . ($search !== '' ? ' AND LOWER(i.name) LIKE ?' : '') . ' ORDER BY i.name, l.price LIMIT 60',
         $search !== '' ? ['%' . mb_strtolower($search) . '%'] : [])->fetchAll();
     $IL = item_lookups();
-    $leafOn = known_stalls_on($uid); ?>
+    $leafOn = known_stalls_on($uid);
+    require_once __DIR__ . '/includes/stop_mark_flags.php';   // the shop flags (stop_mark_flags.php): carry count, last price paid, native olive
+    $mkOwned = []; $mkRegion = '';
+    if (mark_hooks_on()) { foreach (q('SELECT item_id, qty FROM user_items WHERE user_id = ? AND qty > 0', [$uid])->fetchAll() as $mo) $mkOwned[(int)$mo['item_id']] = (int)$mo['qty']; $mkRegion = mkf_here_region($u); } ?>
   <form method="get" class="inline search"><input type="hidden" name="t" value="buy">
     <input name="q" value="<?= e($search) ?>" placeholder="Search: radish, sapling, geode…"> <button class="btn small">Search</button></form>
   <?php if (!$rows): ?><p class="muted">Nothing for sale<?= $search !== '' ? ' matching “' . e($search) . '”' : '' ?> yet. Be the first: put something on your stall!</p>
@@ -77,8 +80,9 @@ page_header('Trading Post');
           $it = ['id' => $r['item_id']] + $r;
           $info = '<p class="help">Sold by ' . profile_link(['id' => $r['seller_id']], (string)$r['seller']) . '</p>' . item_origin_html($it, $IL)
               . ($mineRow ? '<p class="help">Your own listing. Manage it on My stall.</p>' : '');
+          $mkFx = mark_flag_fx($uid, 'shop_item', ['u' => $u, 'shop' => null, 'stock' => null, 'item_id' => (int)$r['item_id'], 'owned' => (int)($mkOwned[(int)$r['item_id']] ?? 0), 'region' => $mkRegion]);
           echo shop_tile(['id' => (int)$r['id'], 'item' => $it, 'price' => (int)$r['price'], 'max' => (int)$r['qty'], 'mini' => '<span class="sby">' . e((string)$r['seller']) . '</span>',
-              'info' => $info, 'badge' => (string)(int)$r['qty'], 'badgeTitle' => 'Available', 'mode' => 'buy', 'action' => url('market.php?t=buy'),
+              'tags' => $mkFx['tag'], 'info' => $info . implode('', $mkFx['line']), 'badge' => (string)(int)$r['qty'], 'badgeTitle' => 'Available', 'mode' => 'buy', 'action' => url('market.php?t=buy'),
               'open' => !$mineRow && !$why, 'qtyName' => 'qty', 'fields' => ['id' => (int)$r['id']], 'dim' => $mineRow, 'offNote' => $mineRow ? 'Yours' : '',
               'coins' => !$mineRow && !$why ? (int)$u['coins'] : null, 'newLeaf' => $leafOn && !$mineRow && known_stalls_leaf($uid, (int)$r['item_id'], true)]);   // 2.9.82 Known at the Stalls
       endforeach; ?>

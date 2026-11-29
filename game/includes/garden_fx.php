@@ -390,7 +390,7 @@ function garden_pest_pass(array $plot, array &$tiles, array $plants): array
                 if ($sum > 0 && $r < min(60.0, $sum)) {
                     $r2 = hollow_unit('pestkind|' . $t['id'] . '|' . $d0) * $sum;
                     foreach ($ch as $slug => $c) {
-                        if ($r2 < $c) { $t['pest'] = $slug; $t['pest_at'] = now(); $infested++; $changed = true; break; }
+                        if ($r2 < $c) { $t['pest'] = $slug; $t['pest_at'] = now(); $infested++; $changed = true; require_once __DIR__ . '/stop_mark_flags_b.php'; mark_pest_note((int)$t['id'], $plotId, $d0); break; }   // lasting marks s6b: a pest landed on this game day
                         $r2 -= $c;
                     }
                     if (!empty($t['pest'])) break;

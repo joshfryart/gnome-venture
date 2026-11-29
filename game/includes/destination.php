@@ -7,6 +7,7 @@ declare(strict_types=1);
  */
 require_once __DIR__ . '/adventure.php';
 require_once __DIR__ . '/roads.php';
+require_once __DIR__ . '/road_kinds.php';
 require_once __DIR__ . '/closed_roads.php';   // 2.9.8: a leg through a closed door says so
 
 /** The routes from a place the gnome may walk: roads, plus side paths to places on a road or ones they've found. [to id => route] */
@@ -99,7 +100,7 @@ function dest_plan(array $u, int $toId): ?array
         if (!$loc) return null;
         [$lo, $hi] = route_danger($u, $r);
         [$mins, $quick] = route_walk_minutes($u, $r);   // v0.9.7: a road far below you is a quick walk
-        $stops[] = ['loc' => $loc, 'route' => $r, 'steps' => (int)$r['steps'], 'energy' => route_energy($u, $r), 'lo' => $lo, 'hi' => $hi, 'minutes' => $mins, 'quick' => $quick,
+        $stops[] = ['loc' => $loc, 'route' => $r, 'steps' => (int)$r['steps'], 'energy' => route_energy($u, $r), 'lo' => $lo, 'hi' => $hi, 'minutes' => $mins, 'quick' => $quick, 'game_minutes' => walk_game_minutes_shown($u, $r, $at),
             'closed' => road_closed($u, $r, $at)];   // 2.9.8: the planner walks every road; a closed one is marked (the walk there would be refused with these words)
         $at = $to;
     }
@@ -164,6 +165,8 @@ function dest_panel(array $u, int $toId, bool $continue = false): string
     $n = count($stops);
     $steps = $energy = $mins = $quickN = 0;
     foreach ($stops as $s) { $steps += $s['steps']; $energy += $s['energy']; $mins += $s['minutes']; $quickN += $s['quick'] ? 1 : 0; }
+    $gm = array_map(fn($s) => $s['game_minutes'] ?? null, $stops);
+    if ($stops && !in_array(null, $gm, true)) $mins = array_sum($gm);   // lasting marks, tile walk, game clock: the game minutes the walk will charge
     $h = '<div class="box destpanel" id="gopanel">' . $head . $forget . '</div>';
     $h .= '<p class="dppills"><span class="dppill">' . $steps . ' steps</span><span class="dppill">⚡' . $energy . '</span>'
         . '<span class="dppill">⏱ ' . ($mins > 0 ? nice_time($mins * 60) : 'no time') . '</span>' . ($quickN ? '<span class="dppill">💨 ' . $quickN . ' quick walk' . ($quickN === 1 ? '' : 's') . '</span>' : '') . '</p>';

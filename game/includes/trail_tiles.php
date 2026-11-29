@@ -18,6 +18,7 @@ require_once __DIR__ . '/delve_map.php';
 require_once __DIR__ . '/tilemap.php';
 require_once __DIR__ . '/here_schema.php';
 require_once __DIR__ . '/trail_art.php';
+require_once __DIR__ . '/stop_mark_hooks.php';
 
 const TRAIL_W = 11;
 const TRAIL_H = 7;
@@ -318,11 +319,21 @@ function trail_roll_event(array $u, array &$exp): void
     if (random_int(1, 100) <= 40) {
         $scene = exp_scene($exp);
         if ($line = road_line($scene, ['seed' => road_line_seed($exp, (int)$exp['step'] + 1)])) exp_log($exp, '🍃 ' . $line);
+        trail_mark_look_again($u, $exp);
         return;
     }
     $keep = (int)$exp['step'];
     next_step($u, $exp);
     $exp['step'] = $keep;
+}
+
+/** A2 lasting marks (trued_boomerang): a walk that turned up nothing between two stretches looks once more, once a game day. */
+function trail_mark_look_again(array $u, array &$exp): void
+{
+    if (!mark_hooks_on()) return;
+    $scene = exp_scene($exp);
+    if (!mark_charge_fire_one((int)$u['id'], 'an_empty_walk_find', ['region' => scene_region_code($scene), 'land' => (string)$scene['land']])) return;
+    exp_log($exp, find_popup('🪃 You look once more (a lasting mark): ' . give_find($u, $scene)));
 }
 
 /** What to tell a gnome whose walk crosses a shut tool gate: the first shut gate on the path, or null when the path crosses none. Pure. */
@@ -418,7 +429,7 @@ function trail_toll(array $u, array &$exp, bool $pay): array
     [$ok, $msg] = rk_toll_set($u, $sc, $pay);
     if (!$ok) return [false, $msg];
     if (!trail_save($sc)) return [false, 'That already happened. Look again.'];   // the compare-and-swap: a double tap or a second tab lands here and pays nothing
-    return [true, rk_toll_apply($u, $pay, (int)$sc['st']['S'])];
+    return [true, rk_toll_apply($u, $pay, (int)$sc['st']['S'], ['from' => (int)$exp['from_id'], 'to' => (int)$exp['to_id'], 'route' => (int)$exp['route_id']])];
 }
 
 /** Sneak or Hunt (or back to a normal walk): the stance for the rest of this walk. Free. [ok, message] */
@@ -720,8 +731,10 @@ function trail_view_html(array $u, array $exp, array $sc, bool $busy, bool $figh
     }
     $data = ' data-clamp="1" data-tile="' . TM_UNIT . '" data-cols="' . DM_VIEW . '" data-rows="' . DM_VIEW . '" data-x0="' . $win['x0'] . '" data-y0="' . $win['y0'] . '" data-px="' . $sc['x'] . '" data-py="' . $sc['y'] . '" data-mw="' . $w . '" data-mh="' . $h . '" data-open="' . $open . '"';
     if ($walk) $data .= ' data-walk="' . e(implode(';', array_map(fn($p) => $p[0] . ',' . $p[1], $walk['p']))) . '"' . $extData;
-    $out = trail_strip_html($u, $exp, $sc) . '<div class="tmwrap tm-' . e($land) . ($busy ? ' busy' : '') . '"><form method="post" class="tmform">' . csrf_field() . '<input type="hidden" name="do" value="trail_go">'
-        . '<div class="tilemap tm-cave tm-trail' . ($fightOver ? ' tm-fight' : '') . '" role="group" aria-label="The Trail, section ' . ((int)$sc['st']['sec'] + 1) . ' of ' . (int)$sc['st']['S'] . '"' . $data . '><div class="tmview">' . $extSvg . '<div class="tmstage">' . $svg
+    require_once __DIR__ . '/stop_mark_looks.php';
+    $mkl = mark_looks_map($u, $exp, $land, $win, $sc, $walk);   // A6 looks (lasting marks): zebra border, wake, gulls ...
+    $out = trail_strip_html($u, $exp, $sc) . $mkl['css'] . '<div class="tmwrap tm-' . e($land) . ($busy ? ' busy' : '') . $mkl['cls'] . '"><form method="post" class="tmform">' . csrf_field() . '<input type="hidden" name="do" value="trail_go">'
+        . '<div class="tilemap tm-cave tm-trail' . ($fightOver ? ' tm-fight' : '') . '" role="group" aria-label="The Trail, section ' . ((int)$sc['st']['sec'] + 1) . ' of ' . (int)$sc['st']['S'] . '"' . $data . '><div class="tmview">' . $extSvg . '<div class="tmstage">' . $svg . $mkl['svg']
         . '<svg class="tmpv" viewBox="0 0 ' . (DM_VIEW * TM_UNIT) . ' ' . (DM_VIEW * TM_UNIT) . '" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg><span class="tmchip" hidden></span>'
         . '<div class="tmgrid">' . $btn . '</div>' . $fightOver_html . '</div></div></div></form>' . $fightDock
         . ($art && !empty($map['art']['caption']) ? '<p class="tmcap">' . e((string)$map['art']['caption']) . '</p>' : '')

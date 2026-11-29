@@ -150,17 +150,22 @@ function npc_talk(array $u, int $npcId): array
     $f = friendship($uid, $npcId);
     $before = friend_level((int)$f['points']);
     require_once __DIR__ . '/stop_mark_hooks.php';
-    $gain += mark_friend_extra($uid, mark_ctx_here($uid));   // F14 lasting marks
+    $gain += mark_friend_extra($uid, mark_ctx_here($uid) + ['kind' => 'chat']);   // F14 lasting marks
     $new = friend_add($uid, $npcId, $gain, ['talks' => (int)$f['talks'] + 1]);
     db()->commit();
     // v0.9.1: the chat counted (it is once a day, checked above), so it pays XP
     $chatXp = (int)setting('friend_chat_xp');
     if ($chatXp > 0) add_xp($uid, $chatXp, 'Chatting with folk');
     $xpNote = $chatXp > 0 ? ', +' . $chatXp . ' XP' : '';
-    $lines = TALK_LINES[$npc['personality']] ?? TALK_LINES['Cheerful'];
-    $line = $lines[random_int(0, count($lines) - 1)];
+    $persKey = isset(TALK_LINES[$npc['personality']]) ? (string)$npc['personality'] : 'Cheerful';
+    $lines = TALK_LINES[$persKey];
+    $lineIdx = random_int(0, count($lines) - 1);
+    $line = $lines[$lineIdx];
+    require_once __DIR__ . '/stop_mark_flags_b.php';
+    $heardBefore = mark_hooks_on() && mark_heard_has($uid, $persKey, $lineIdx);   // lasting marks s6b: A Vow Against Repeating Yourself (the log is written for every gnome)
+    mark_heard_note($uid, $persKey, $lineIdx);
     if ((int)$npc['mood'] < 30) $line = 'They seem a bit down today. ' . $line;
-    $msg = '💬 ' . $npc['name'] . ': “' . $line . '”' . (random_int(1, 3) === 1 ? ' ' . TALK_TIPS[array_rand(TALK_TIPS)] : '') . ' (+' . $gain . ' friendship' . ($fav ? ', doubled: this is their favourite place' : '') . $xpNote . ')';
+    $msg = '💬 ' . $npc['name'] . ': “' . $line . '”' . ($heardBefore && stop_mark_flag($uid, 'a_vow_against_repeating_yourself') ? ' (you have heard this one before)' : '') . (random_int(1, 3) === 1 ? ' ' . TALK_TIPS[array_rand(TALK_TIPS)] : '') . ' (+' . $gain . ' friendship' . ($fav ? ', doubled: this is their favourite place' : '') . $xpNote . ')';
     // Good friends sometimes have a little something for you
     if ($before['index'] >= 3 && random_int(1, 100) <= 15) {
         $gift = q_one("SELECT i.id, i.name FROM npc_schedules s JOIN shop_stock st ON st.shop_id = s.shop_id JOIN items i ON i.id = st.item_id
@@ -225,7 +230,7 @@ function npc_gift(array $u, int $npcId, int $itemId, bool $door = false): array
     if ($key && !in_array($key, $known, true)) $known[] = $key;
     $before = friend_level((int)$f['points']);
     require_once __DIR__ . '/stop_mark_hooks.php';
-    if ($pts > 0) $pts += mark_friend_extra($uid, mark_ctx_here($uid) + mark_ctx_item($itemId));   // F14 lasting marks
+    if ($pts > 0) $pts += mark_friend_extra($uid, mark_ctx_here($uid) + mark_ctx_item($itemId) + ['kind' => 'gift']);   // F14 lasting marks
     $new = friend_add($uid, $npcId, $pts, ['gifts' => (int)$f['gifts'] + 1, 'known' => json_encode($known)]);
     q('UPDATE npcs SET mood = ? WHERE id = ?', [min(100, (int)$npc['mood'] + ($pts > 0 ? 2 : -1)), $npcId]);
     db()->commit();

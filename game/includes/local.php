@@ -8,6 +8,7 @@ require_once __DIR__ . '/place_ui.php';
  */
 
 require_once __DIR__ . '/stops.php';
+require_once __DIR__ . '/stop_mark_flags.php';   // lasting marks: what the A5 info flags add to a page
 require_once __DIR__ . '/stop_folk.php';
 require_once __DIR__ . '/stop_pass.php';
 require_once __DIR__ . '/stop_adopt.php';
@@ -73,7 +74,8 @@ function local_act_buttons(array $u, array $loc, array $a, bool $locked): string
                 if (count($pp) !== 3 || !isset(GNOME_STATS[$pp[0]])) continue;
                 [$stat, $dc, $label] = [$pp[0], (int)$pp[1], stop_say($pp[2], $loc, $folk)];
                 $chance = $dc <= 0 ? 100 : max(5, min(95, (21 - ($dc - eff_mod($u, $stat))) * 5));
-                $h .= choice_row(GNOME_STATS[$stat][1], $label, $dc > 0 ? GNOME_STATS[$stat][0] . ' check · ' . stop_chance_word($chance) . $en : ltrim($en, ' ·'), $dc > 0 ? [$chance . '%', choice_odds_class($chance)] : '', '', 'name="opt" value="' . $i . '"' . $dis);
+                $mkTx = $dc > 0 ? mark_flag_fx((int)$u['id'], 'stop_check', ['u' => $u, 'stat' => $stat, 'dc' => $dc, 'mod' => eff_mod($u, $stat)])['text'] : [];   // lasting marks: Measured Twice (the die number), Rehung Echo Bell (your bonus)
+                $h .= choice_row(GNOME_STATS[$stat][1], $label, $dc > 0 ? GNOME_STATS[$stat][0] . ' check · ' . stop_chance_word($chance) . $en . ($mkTx ? ' · ' . implode(' · ', $mkTx) : '') : ltrim($en, ' ·'), $dc > 0 ? [$chance . '%', choice_odds_class($chance)] : '', '', 'name="opt" value="' . $i . '"' . $dis);
             }
             return local_form($slug, $h, 'choiceform');
         case 'pick':
@@ -269,6 +271,7 @@ function local_act_card(array $u, array $loc, array $a, bool $isDone, string $wh
     $name = e((string)$a['name']);
     $flag = !empty($a['now']) ? '<span class="gcard__flag">Right now</span>' : ((int)$a['tier'] > 0 && ($isDone || $why === '') ? '<span class="gcard__flag">Built here</span>' : '');
     $id = 'dowhy-' . preg_replace('/[^a-z0-9_-]/i', '', $slug);
+    $mkFx = ['tag' => [], 'line' => []];
     if ($isDone) {
         $meta = ['✔ Done today'];
         $attr = ' disabled';
@@ -277,6 +280,8 @@ function local_act_card(array $u, array $loc, array $a, bool $isDone, string $wh
         $attr = ' aria-disabled="true" aria-describedby="' . $id . '"';
     } else {
         $meta = local_act_meta($u, $loc, $a, $folk);
+        $mkFx = mark_flag_fx((int)$u['id'], 'stop_act', ['u' => $u, 'loc' => $loc, 'a' => $a]);   // lasting marks: dot, web, points, best act, rest preview
+        $meta = array_merge($meta, $mkFx['tag']);
         $attr = ' data-sheet aria-haspopup="dialog"';
     }
     $h = '<div class="gcell"><button type="button" class="gcard docard"' . $attr . '>' . $flag
@@ -288,6 +293,7 @@ function local_act_card(array $u, array $loc, array $a, bool $isDone, string $wh
         $h .= '<dialog class="isheet dosheet" aria-label="' . $name . '"><button type="button" class="sheetx" data-sheetx aria-label="Close">✕</button>'
             . '<div class="shead"><span class="sico doart" aria-hidden="true">' . $pimg . '</span><b class="sname">' . e((string)$a['icon']) . ' ' . $name . '</b></div>'
             . ($blurb !== '' ? '<p class="st-blurb">' . e($blurb) . '</p>' : '')
+            . implode('', $mkFx['line'] ?? [])
             . '<div class="doacts">' . local_act_buttons($u, $loc, $a, false) . '</div></dialog>';
     }
     return $h . '</div>';
@@ -509,7 +515,7 @@ function local_panel(array $u, array $loc): string
     }
     $acts .= '</div>';
     if ($shelf !== '') $h .= '<div class="mkstall"><h3 class="st-h">🛒 For sale</h3><div class="shopwrap">' . item_grid($shelf) . '</div></div>';
-    $h .= $head . $acts;
+    $h .= implode('', mark_flag_fx($uid, 'stop_page', ['u' => $u, 'loc' => $loc])['line']) . $head . $acts;   // lasting marks: The Parrot Repeats It
     if ($pool['later']) {
         $h .= '<details class="st-later"><summary>🕰️ Other times here (' . count($pool['later']) . ')</summary><ul>';
         foreach ($pool['later'] as $a) $h .= '<li>' . e((string)$a['icon']) . ' <b>' . e((string)$a['name']) . '</b> <small class="muted">' . e(stop_cond_text((string)$a['cond'])) . '</small></li>';

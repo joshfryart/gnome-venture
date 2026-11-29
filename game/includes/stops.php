@@ -190,6 +190,18 @@ function stops100_schema(string $PK, string $ID, string $END): array
         used INT NOT NULL DEFAULT 1,
         PRIMARY KEY (user_id, day, perk_key)
     )$END";
+    // lasting marks: what a gnome paid the last time it bought each item (No Bargain Without Tea; stop_mark_flags.php), written only while marks are on
+    $t[] = "CREATE TABLE IF NOT EXISTS mark_last_buy (
+        user_id $ID NOT NULL,
+        item_id $ID NOT NULL,
+        total INT NOT NULL DEFAULT 0,
+        qty INT NOT NULL DEFAULT 1,
+        day VARCHAR(10) NOT NULL,
+        PRIMARY KEY (user_id, item_id)
+    )$END";
+    // lasting marks s6b: four small logs the info flags read (stop_mark_flags_b.php); written only while marks are on
+    require_once __DIR__ . '/stop_mark_flags_b.php';
+    foreach (mkf_b_schema($ID, $END) as $sql) $t[] = $sql;
     // 2.8.100 town states (town_states.php): the best state a gnome reached for a region's town (0 Run low, 1 Mending, 2 Thriving), written only when it rises
     $t[] = "CREATE TABLE IF NOT EXISTS town_state_best (
         user_id $ID NOT NULL,
@@ -439,6 +451,13 @@ function stop_assign_all(): int
 }
 
 // ---------------------------------------------------------------- time
+
+/** A calendar day (a festival) at this stop on the gnome's game day (the day that doubles bar gains). */
+function stop_fest_today(array $loc, ?array $now = null): bool
+{
+    $now ??= stop_now($loc);
+    return !empty(stop_happenings()[(string)($now['hp'] ?? '')]['cal']);
+}
 
 /** What the Hollow is like at this stop right now: ['dp' => , 'se' => , 'we' => ]. setting stop_daypart_force is for testing. */
 function stop_now(array $loc): array
@@ -728,7 +747,7 @@ function stop_rewards(array $u, array $loc, string $spec, float $f = 1.0, string
         switch ($k) {
             case 'c':
                 $n = (int)round(((int)$p[0] + (int)($p[1] ?? 0) * $lvl) * $pct * $f);
-                if (($act = mark_act_ctx()) && ($act['at'] ?? 0) === (int)$loc['id']) $n += mark_more($n, mark_fx($uid, 'stopcoin', $act));   // F15 lasting marks: coins from a stop act
+                if (($act = mark_act_ctx()) && ($act['at'] ?? 0) === (int)$loc['id']) $n += mark_more_kept($uid, 'stopcoin', $n, mark_fx($uid, 'stopcoin', $act));   // F15 lasting marks: coins from a stop act
                 if ($n > 0) { q('UPDATE users SET coins = coins + ? WHERE id = ?', [$n, $uid]); $lines[] = '+' . $n . ' ' . setting('currency_name'); }
                 break;
             case 'xp':
@@ -884,7 +903,8 @@ function stop_do(array $u, array $loc, string $slug, array $in): array
     $icon = (string)$a['icon'];
     $note = '';
     $msg = '';
-    $mkAct = mark_hooks_on() ? mark_ctx_loc((int)$loc['id']) + ['kind' => $kind, 'type' => stop_type_of($loc), 'group' => $energy > 0 ? ['energy'] : []] : [];   // lasting marks: this act
+    $mkAct = mark_ctx_act($loc, $a, $energy);   // lasting marks: this act (place, kind, type, tags, festival, the stop's clock)
+    if ($mkAct) $mkAct['slug'] = $slug;   // the act's own slug (a perk that names "mend" matches a word of it)
     mark_act_ctx($mkAct);
     $mkCharge = [];   // lines of the A1-A3 lasting marks taken by this act
     db()->beginTransaction();
@@ -911,7 +931,7 @@ function stop_do(array $u, array $loc, string $slug, array $in): array
                 [$stat, $dc, $label] = [$opts[$i][0], (int)$opts[$i][1], $opts[$i][2]];
                 [$ok] = stop_check($fresh, $stat, $dc);
                 if (!$ok && mark_roll(mark_fx($uid, 'check', $mkAct))) $ok = true;   // F16 lasting marks: a kinder check
-                if (!$ok && mark_charges_fire($uid, 'failed_stop_check_re_roll', $mkAct)) [$ok] = stop_check($fresh, $stat, $dc);   // A2 lasting marks: rolled again
+                if (!$ok && mark_charge_fire_one($uid, 'failed_stop_check_re_roll', $mkAct)) [$ok] = stop_check($fresh, $stat, $dc);   // A2 lasting marks: rolled again
                 $lines = stop_rewards($fresh, $loc, $ok ? $win : $lose, 1.0, $seed);
                 $msg = $icon . ' ' . ($ok ? ($lineWin !== '' ? $lineWin : 'It goes well.') : ($lineLose !== '' ? $lineLose : 'It doesn’t go your way.'));
                 $note = $stat . ($ok ? ' ok' : ' miss');
@@ -958,6 +978,7 @@ function stop_do(array $u, array $loc, string $slug, array $in): array
                 }
                 give_item($uid, $oid, $oq);
                 $lines[] = '+' . $oq . ' × ' . q_val('SELECT name FROM items WHERE id = ?', [$oid]);
+                if (($mkB = mark_craft_back($uid, $mkAct, $ins)) !== '') $lines[] = $mkB;   // A2 lasting marks: one ingredient back
                 $lines = array_merge($lines, stop_rewards($fresh, $loc, $win, 1.0, $seed));
                 $msg = $icon . ' ' . ($lineWin !== '' ? $lineWin : 'Made, and well made.');
                 break;
@@ -1028,7 +1049,7 @@ function stop_do(array $u, array $loc, string $slug, array $in): array
                 if ($cost > 0) $lines[] = '−' . $cost . ' ' . $cur;
                 $lines = array_merge($lines, stop_rewards($fresh, $loc, $win, 1.0, $seed));
                 if (($mkEn = mark_fx($uid, 'restenergy', $mkAct)) > 0) { apply_event_effect(q_one('SELECT * FROM users WHERE id = ?', [$uid]), 'energy:' . $mkEn); $lines[] = '+' . $mkEn . ' energy (a lasting mark)'; }   // F22 lasting marks
-                $healed = hp_heal_pct($fresh, mark_heal($uid, (int)($p['heal'] ?? (preg_match('/soak|room_rest|spring/', $slug) ? 100 : hp_pct('hp_rest_percent', 50))), $mkAct));   // v2.3.5: baths and soaks heal fully, other rests by half; + F09 lasting marks
+                $healed = hp_heal_pct($fresh, mark_heal($uid, (int)($p['heal'] ?? (preg_match('/soak|room_rest|spring/', $slug) ? 100 : hp_pct('hp_rest_percent', 50))), $mkAct + ['heal' => 'rest']));   // v2.3.5: baths and soaks heal fully, other rests by half; + F09 lasting marks
                 if ($healed > 0) $lines[] = '+' . $healed . ' ❤️';
                 $msg = $icon . ' ' . ($lineWin !== '' ? $lineWin : 'You rest a while.');
                 break;
@@ -1117,7 +1138,7 @@ function stop_do(array $u, array $loc, string $slug, array $in): array
         $msg = trim($msg);
     }
     if ($kind !== 'thread' || stop_marks_active($uid)) $lines = array_merge($lines ?? [], stop_living_after($u, $loc, $a, $note));   // v2.5.72: the place remembers (lasting marks: a thread beat feeds its bar too)
-    if ($kind === 'contest' && $note === 'miss' && mark_charges_fire($uid, 'lost_contest_replay', $mkAct)) {   // A2 lasting marks: a lost contest can be played again today
+    if ($kind === 'contest' && $note === 'miss' && mark_charge_fire_one($uid, 'lost_contest_replay', $mkAct)) {   // A2 lasting marks: a lost contest can be played again today
         q('DELETE FROM stop_log WHERE user_id = ? AND location_id = ? AND act = ? AND day = ?', [$uid, (int)$loc['id'], $slug, $day]);
         $lines[] = '🔁 You can play it again today (a lasting mark)';
     }

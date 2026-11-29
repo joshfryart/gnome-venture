@@ -119,6 +119,15 @@ function hp_heal_pct(array $u, int $pct): int
     return $new - $hp;
 }
 
+/** What hp_heal_pct($u, $pct) would give, without storing anything (the stop perk The Hollow Tells You Twice). */
+function hp_heal_preview(array $u, int $pct): int
+{
+    if (!hp_on() || $pct <= 0) return 0;
+    [$hp, $max] = hp_get($u);
+    if ($hp >= $max) return 0;
+    return min($max, $hp + max(1, (int)ceil($max * $pct / 100))) - $hp;
+}
+
 /** Heal exactly $n health points (a crop). Returns the health gained. */
 function hp_heal_points(array $u, int $n): int
 {
@@ -127,9 +136,9 @@ function hp_heal_points(array $u, int $n): int
     [$hp, $max] = hp_get($u);
     if ($hp >= $max) return 0;
     require_once __DIR__ . '/stop_mark_hooks.php';   // 2.6.33: Good Bones perk; F09 lasting marks, the larger of the two
-    [$gb, $mk] = mark_vs_old($uid, 'heal', mark_ctx_here($uid), 'good_bones', 'perk_good_bones');
+    [$gb, $mk] = mark_vs_old($uid, 'heal', mark_ctx_here($uid) + ['heal' => 'eat'], 'good_bones', 'perk_good_bones');
     if ($gb > 0) $n += max(1, (int)round($n * $gb / 100));
-    $n += mark_more($n, $mk);
+    $n += mark_more_kept($uid, 'heal', $n, $mk);
     $new = min($max, $hp + $n);
     $loc = (int)q_val('SELECT location_id FROM users WHERE id = ?', [$uid]);
     hp_store($uid, $new, $max, hp_clock_runs($uid, $loc));

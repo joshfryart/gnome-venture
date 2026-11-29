@@ -25,11 +25,14 @@ declare(strict_types=1);
  *   mark_daily_use(int $uid, string $perkKey): bool          takes it (once per game day; false if gone or not held)
  *   mark_daycoin(int $uid, string $perkKey, int $coins): int A4 coins allowed now (all A4 perks share MARK_A4_CEILING a game day)
  *   mark_flag(int $uid, string $keyOrFamily): bool           a held flag perk by key, or any of a flag family ('info'/'A5', 'looks'/'A6')
+ *   stop_mark_flag(int $uid, string $key): bool             (stop_mark_flags.php) an exact flag key held, marks on; mark_flag_fx($uid, $slot, $ctx) gives what the held flags of a page slot add
  *   $family: a short name (sell, buy, xp, gxp, walk, cook, meal, buff, heal, harvest, gather, water, seed, friend, stopcoin, check,
  *   pest, travel, spot, hp, torch, restenergy, trailseed) or its code F01-F23.
  *   $ctx keys (MARK_SCOPE_KEYS): from / to / at = location ids; region = region code; land, type (stop type), kind (act kind),
- *   group (item group words), items (crop slugs), delve (slug of the delve name), route; we / dp / se default to the gnome's clock.
- *   A scope value 'here' is the perk's own stop; `from=here` also fits an act done at that stop (ctx at). A perk whose scope names a
+ *   group (item group words), items (crop slugs), delve (slug of the delve name), route,
+ *   act (stop = during a stop act at that stop), heal (eat / rest / trail), tokind (kind of a walk's end: village, lair, wonder...),
+ *   tag (act tags: STOP_TAG_WORDS keys + MARK_ACT_EXTRA_TAGS), fest (['1'] on a stop calendar day, [] otherwise; only stop acts pass it); we / dp / se default to the gnome's clock.
+ *   A scope value 'here' is the perk's own stop (from / to / at may also give another stop by its location slug); `from=here` also fits an act done at that stop (ctx at). A perk whose scope names a
  *   key the caller does not pass does not apply. Until perk_old_retired, a call site takes the larger of the old 7-day perk and
  *   mark_pct, never both (proposal-stop-perks.md section 8, migration 2).
  */
@@ -50,7 +53,7 @@ const MARK_PLACE_STACK = ['F03' => 2, 'F20' => 1, 'F21' => 1, 'F22' => 1];
 const MARK_PLACE_STACK_DEFAULT = 4;
 const MARK_A4_CEILING = 10;   // coins a game day from all A4 perks together
 const MARK_FLAG_FAMILIES = ['info' => 'A5', 'looks' => 'A6'];
-const MARK_SCOPE_KEYS = ['from', 'to', 'at', 'region', 'land', 'type', 'kind', 'group', 'items', 'delve', 'route', 'we', 'dp', 'se'];
+const MARK_SCOPE_KEYS = ['from', 'to', 'at', 'region', 'land', 'type', 'kind', 'group', 'items', 'delve', 'route', 'we', 'dp', 'se', 'act', 'heal', 'tokind', 'tag', 'fest'];
 const MARK_ANSWER_ACTS = ['mend_board', 'tidy_yard', 'fill_shelf', 'hang_lanterns'];
 const MARK_TYPE_LEAN = ['market' => 'larder', 'mill' => 'repairs', 'inn' => 'larder', 'shrine' => 'repairs', 'jetty' => 'repairs', 'herb' => 'larder',
     'workshop' => 'repairs', 'orchard' => 'larder', 'ferry' => 'repairs', 'tower' => 'larder', 'spring' => 'repairs', 'camp' => 'larder'];   // proposal 2, step 3
@@ -317,12 +320,23 @@ function mark_family_code(string $family): string
     return '';
 }
 
+/** The id of a village, market or haven by slug (0 when there is none): a from / to / at value may be a location slug. */
+function mark_loc_id(string $slug): int
+{
+    static $ids = null;
+    if ($ids === null) {
+        $ids = [];
+        foreach (q("SELECT id, slug FROM locations WHERE kind IN ('village', 'market', 'haven')")->fetchAll() as $r) $ids[(string)$r['slug']] = (int)$r['id'];
+    }
+    return $ids[$slug] ?? 0;
+}
+
 /** Does a perk's scope fit this event? Every key the perk names must match $ctx (we / dp / se fall back to the gnome's clock). */
 function mark_scope_fits(array $p, array $ctx): bool
 {
     foreach ($p['scope'] as $k => $vals) {
         if (!in_array($k, MARK_SCOPE_KEYS, true)) continue;   // trig=, page=: where a hook goes, not a condition
-        $vals = array_map(fn($v) => $v === 'here' ? (string)$p['loc_id'] : $v, $vals);
+        $vals = array_map(fn($v) => $v === 'here' ? (string)$p['loc_id'] : (in_array($k, ['from', 'to', 'at'], true) && !ctype_digit((string)$v) ? (string)mark_loc_id((string)$v) : $v), $vals);   // from / to / at may also name a place by its slug
         $have = match ($k) {
             'we' => $ctx['we'] ?? gclock_my_weather(isset($ctx['region']) ? (string)$ctx['region'] : null),
             'dp' => $ctx['dp'] ?? hollow_daypart(),
@@ -413,18 +427,19 @@ function mark_flag(int $uid, string $keyOrFamily): bool
 function mark_bars_html(int $uid, int $lid): string
 {
     $h = '<ul class="st-meters mk-bars">';
+    $garland = mark_hooks_on() && (require_once __DIR__ . '/stop_mark_looks.php') && mark_looks_garland($uid, $lid);   // A6 look: the marigold garland (Spicepeak)
     foreach (STOP_METERS as $bar => [$ico, $lab]) {
         $perk = mark_perk_for($lid, $bar);
         $pname = $perk ? $perk['icon'] . ' ' . $perk['name'] : '';
         if (isset(mark_latched($uid, $lid)[$bar])) {
-            $h .= '<li class="mk-full"><span>' . $ico . ' ' . e($lab) . '</span> <b class="mk-stamp">' . e(strtoupper(MARK_BARS[$bar])) . ' ✔</b>' . ($pname !== '' ? ' <small>' . e($pname) . '</small>' : '') . '</li>';
+            $h .= '<li class="mk-full' . ($garland ? ' mkl-garland' : '') . '"><span>' . $ico . ' ' . e($lab) . '</span> <b class="mk-stamp">' . e(strtoupper(MARK_BARS[$bar])) . ' ✔</b>' . ($pname !== '' ? ' <small>' . e($pname) . '</small>' : '') . '</li>';
             continue;
         }
         $v = mark_bar_get($uid, $lid, $bar);
         $h .= '<li><label>' . $ico . ' ' . e($lab) . ' <meter min="0" max="100" low="30" high="70" optimum="100" value="' . $v . '">' . $v . '%</meter> ' . $v . '%</label>'
             . ($pname !== '' ? ' <small class="muted">· ' . e($pname) . '</small>' : '') . '</li>';
     }
-    return $h . '</ul>';
+    return ($garland ? mark_looks_css() : '') . $h . '</ul>';
 }
 
 /** Plaque lines under a stop's name, one per full bar: "🪧 The Straightened Signpost: Mended by Bramble. Kept up 12 times." */
@@ -442,6 +457,14 @@ function mark_plaque_html(array $u, array $loc): string
 
 /** The "Lasting marks" card of the Perks page: per stop with progress, three pips and the names of its latched perks; then the totals. */
 function mark_card_html(int $uid): string
+{
+    $h = mark_card_inner($uid);
+    if (!mark_hooks_on()) return $h;
+    require_once __DIR__ . '/stop_mark_looks.php';
+    return isset(mark_looks_held($uid)['cross_stitch_awning']) ? mark_looks_css() . '<div class="mkl-xstitch">' . $h . '</div>' : $h;   // A6 look: the cross-stitch border of the Perks card
+}
+
+function mark_card_inner(int $uid): string
 {
     $held = mark_held($uid);
     $na = count(array_filter($held, fn($p) => in_array($p['region'], ['NA'], true) || in_array($p['stop'], ['Larkbrook', 'Windbottom', 'Honeythorpe'], true)));

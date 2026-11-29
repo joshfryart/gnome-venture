@@ -12,6 +12,7 @@ require_once __DIR__ . '/items.php';   // v1.5.2: ph_img (placeholders)
 require_once __DIR__ . '/adventure.php';
 require_once __DIR__ . '/world.php';
 require_once __DIR__ . '/climate.php';   // v0.8.9
+require_once __DIR__ . '/stop_mark_flags.php';   // lasting marks s6b: Cartographer's Corrections
 require_once __DIR__ . '/map_v2.php';   // 2.8.93: Map v2 (setting map_v2_open, off by default)
 require_once __DIR__ . '/maps_myc.php';   // v1.6.0: mycelium maps (map_style: fallback style when a map picture is missing; classic keeps the functions below)
 
@@ -620,7 +621,8 @@ function region_map_svg(array $u, int $regionId, int $selId = 0, bool $focus = f
             $walked = $a['seen'] && $b['seen'];
             $d = $line($a, $b);
             if ($art !== '') $case .= '<path class="rcase" d="' . $d . '" stroke="#2a1a10" stroke-width="9" stroke-linecap="round" fill="none"/>';
-            $lines .= '<path class="road' . ($walked ? '' : ' unwalked') . '" d="' . $d . '" stroke="#7a5a3a" stroke-width="5"'
+            $mkDark = mkf_road_walked($uid, (string)$reg['code'], (int)$list[$i - 1], (int)$list[$i]);   // lasting marks s6b: Cartographer's Corrections
+            $lines .= '<path class="road' . ($walked ? '' : ' unwalked') . '" d="' . $d . '" stroke="' . ($mkDark ? '#3a2614" data-mkf="cartographers_corrections' : '#7a5a3a') . '" stroke-width="5"'
                 . ($walked ? '' : ' stroke-dasharray="7 7" stroke-opacity="0.75"') . ' stroke-linecap="round" fill="none"><title>' . e($rd['name']) . '</title></path>';
         }
     }

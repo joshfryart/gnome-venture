@@ -83,7 +83,7 @@ Zones: Thornacre Plains (grassland), Coffeecloud Highlands (mountain), Rift Lake
 | Summitglen | tower | Repairs | 🧯 Fire-Watch Basket | Once a day, the first torch step in the Fynbos Fire Trails is not used up | 1 a day | D to= | A2 |
 |  |  | Larder | 🥜 Lookout's Tamarind Twist | Walks in Thornacre Savanna's grassland and desert zones take 2% less time | -2% | P region=ESA | F05 |
 |  |  | Cheer | 🦓 Counting the Herds | Zebra stripes run along the border of your grassland route maps in the Savanna (looks only) | flag | F | A6 |
-| Pinecombe | spring | Repairs | ♨️ Relined Rift Pool | Rest acts at Pinecombe give 1 more energy after dawn | +1 | P from= | F22 |
+| Pinecombe | spring | Repairs | ♨️ Relined Rift Pool | Rest acts at Pinecombe give 1 more energy at dawn | +1 | P from= | F22 |
 |  |  | Larder | 🌱 Steam-Bed Ensete | Enset, teff, collard greens and banana harvests: 2% more chance of a seed back | +2% | P items=local | F13 |
 |  |  | Cheer | 🐒 The Baboon Has Your Towel | Once a day, a lost contest at Pinecombe or anywhere else in the Savanna can be played again | 1 a day | D from= | A2 |
 | Echoford | shrine | Repairs | 🔔 Rehung Echo Bell | Stop checks name the stat they will test before you choose | flag | F | A5 |

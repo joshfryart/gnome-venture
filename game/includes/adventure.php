@@ -241,7 +241,6 @@ function start_expedition(array $u, int $routeId): array
     $trail = trail_on();   // tile walk: one energy to step on, the rest of the Trail is free; a timer walk is unchanged
     $cost = $trail ? trail_base_cost($u, $route) : route_energy($u, $route);
     $mkWalk = mark_charges_ready((int)$u['id'], 'first_walk_from_to_the_stop', mark_ctx_walk((int)$here['id'], $to, (int)$route['id']));   // A1/A3 lasting marks: taken once the walk starts
-    $cost = mark_charge_energy($mkWalk, $cost);
     $staffWear = null;
     $roadFree = $cost === 0;   // v0.9.1: a Master Wayfinder's road walk is already free
     if ($cost > 0 && staff_free((int)$u['id'])) {   // v0.7.30: the walking staff carries you (v0.7.86: and wears a little); v0.9.1: a free walk doesn't touch the staff
@@ -250,6 +249,8 @@ function start_expedition(array $u, int $routeId): array
     }
     $quick = q('UPDATE users SET ev_quickwalk = 0 WHERE id = ? AND ev_quickwalk = 1', [$u['id']])->rowCount() === 1;   // fireflies (v0.7.31): an instant walk, free roads too (v0.9.1 review)
     if ($quick) $cost = 0;
+    $preMk = $cost;
+    $cost = mark_charge_energy($mkWalk, $cost);   // A1 after Wayfinder, staff and fireflies: a walk already free keeps its charge
     if ($cost > 0 && !spend_energy((int)$u['id'], $cost)) return [false, "You need $cost energy for this walk. Rest or eat something first."];
     [$rkMin, $rkPetals, $rkNote] = rk_start_costs($u, $route);   // 2.7.00 road kinds: a ferry takes Petals, an overgrown or flooded road takes longer, a toll road settles its time at the first stretch
     if ($rkPetals > 0 && !take_petals((int)$u['id'], $rkPetals, 'ferry')) {
@@ -259,9 +260,15 @@ function start_expedition(array $u, int $routeId): array
     if (rk_of((int)$route['id'])) { require_once __DIR__ . '/almanac_pages.php'; almanac_unlock_2700((int)$u['id'], 'roadkinds'); }   // 2.7.00: the Special roads page
     $rkSecs = function_exists('trail_sections') ? max(1, (int)trail_sections($route)) : max(1, (int)$route['steps']);
     $rkDefer = $trail && (rk_of((int)$route['id'])['kind'] ?? '') === 'toll';   // a toll road on the tile map is charged when the toll is answered (rk_toll_apply)
+    $mkSaved = 0;
+    $mkWalkIds = ['from' => (int)$here['id'], 'to' => $to, 'route' => (int)$route['id']];
+    $mkPct = walk_mark_pct($u, (int)$here['id'], $to, (int)$route['id']);   // F05 lasting marks: % less game time for this walk (0 with marks off)
     if (!$rkDefer) {
-        gclock_charge((int)$u['id'], 'travel', $rkSecs);   // sleep-days: game time per trail section
-        if ($rkMin > 0) rk_charge_travel((int)$u['id'], $rkSecs, $rkMin);
+        if ($mkPct > 0) $mkSaved = walk_charge_minutes($u, $mkWalkIds, $rkSecs, gclock_time_cost('travel') + max(0, (int)$rkMin));
+        else {
+            gclock_charge((int)$u['id'], 'travel', $rkSecs);   // sleep-days: game time per trail section
+            if ($rkMin > 0) rk_charge_travel((int)$u['id'], $rkSecs, $rkMin);
+        }
     }
     $gc = gnome_combat($u, true);
     $gc['max_hp'] += mark_fx((int)$u['id'], 'hp', mark_ctx_walk((int)$here['id'], $to, (int)$route['id']));   // F20 lasting marks: on this road
@@ -289,11 +296,12 @@ function start_expedition(array $u, int $routeId): array
     }
     $rkScene = $trail && trail_scene_make((int)$u['id'], $newExp, $route, (int)$route['b_id'] === (int)$here['id'] && (int)$route['a_id'] !== (int)$here['id']);
     if ($rkScene) q('UPDATE expeditions SET steps_total = ?, arrive_at = ? WHERE id = ?', [trail_sections($route), now(), $newExp]);   // 2d: sections instead of steps and minutes
-    if ($rkDefer && !$rkScene) { gclock_charge((int)$u['id'], 'travel', $rkSecs); }   // no tile map to ask the toll on: the plain road's time
+    if ($rkDefer && !$rkScene) { if ($mkPct > 0) $mkSaved = walk_charge_minutes($u, $mkWalkIds, $rkSecs, gclock_time_cost('travel')); else gclock_charge((int)$u['id'], 'travel', $rkSecs); }   // no tile map to ask the toll on: the plain road's time
     $mkTaken = mark_charges_take((int)$u['id'], $mkWalk);
     $mkLess = count(array_filter($mkTaken, fn($p) => $p['family'] === 'A1'));
     $mkNote = implode('', array_map(fn($l) => ' 🏅 ' . $l . '.', array_merge($mkLess ? [$mkLess . ' energy less (a lasting mark)'] : [], mark_charge_lines($mkTaken))));
-    return [true, '🍄 You step onto the mycelium. ' . ($quickWalk && !$quick ? '💨 Quick walk. ' : '') . ($cost ? '(−' . $cost . ' energy)' : ($roadFree ? '🧭 A Wayfinder knows the road: no energy used.' : '🦯 Your staff makes light work of it: no energy used.'))
+    if ($mkSaved > 0) $mkNote .= ' 🏅 ' . $mkSaved . ' game min quicker (a lasting mark).';
+    return [true, '🍄 You step onto the mycelium. ' . ($quickWalk && !$quick ? '💨 Quick walk. ' : '') . ($cost ? '(−' . $cost . ' energy)' : ($roadFree ? '🧭 A Wayfinder knows the road: no energy used.' : ($preMk > 0 ? '' : '🦯 Your staff makes light work of it: no energy used.')))
         . ($staffWear ? ' ' . $staffWear : '') . ($rkNote !== '' ? ' ' . $rkNote : '') . $mkNote];
 }
 
@@ -470,7 +478,7 @@ function give_find(array $u, array $scene): string
         $rich = max(0, climate_fx((int)$scene['region_id'])['finds'] ?? 0);
     }
     // Gathering comes first: what the landscape offers, if the gnome carries the right tool.
-    $hint = ($mc = mark_coins_line(mark_coins_on($uid, 'coin_on_a_road_walk', mark_ctx_here($uid)))) !== '' ? $mc . '. ' : '';   // A4 lasting marks
+    $hint = mark_walk_find_gift($uid);   // A3 lasting marks: the first find of a walk from a stop (salt_crusted_catch)
     if (random_int(1, 100) <= 60 && ($g = gather_on_walk($u, (string)$scene['land']))) {
         if (!str_starts_with($g, '👀')) return $hint . $g;
         $hint .= $g . ' ';
@@ -1300,7 +1308,7 @@ function rest_heal(array &$exp): void
     $max = (int)$exp['max_hp'];
     if ($pct <= 0 || (int)$exp['hp'] >= $max || (int)$exp['hp'] <= 0) return;
     $n = max(1, (int)round($max * $pct / 100));
-    if (mark_hooks_on()) $n = mark_heal((int)$exp['user_id'], $n, mark_ctx_walk((int)$exp['from_id'], (int)$exp['to_id'], (int)$exp['route_id']) + ['group' => 'trail']);   // F09 lasting marks: resting on a trail
+    if (mark_hooks_on()) $n = mark_heal((int)$exp['user_id'], $n, mark_ctx_walk((int)$exp['from_id'], (int)$exp['to_id'], (int)$exp['route_id']) + ['group' => 'trail', 'heal' => 'trail']);   // F09 lasting marks: resting on a trail
     $n = min($max - (int)$exp['hp'], $n);
     $exp['hp'] = (int)$exp['hp'] + $n;
     $log = json_decode((string)$exp['log'], true) ?: [];
@@ -1334,6 +1342,10 @@ function solve_problem(array $u, array &$exp, int $option): void
     $stat = isset(GNOME_STATS[$o['stat']]) ? $o['stat'] : 'grit';
     $roll = d(20);
     $total = $roll + eff_mod($u, $stat) + calling_perk($u, 'wonder_bonus');   // v0.9.1: Seedkeepers read puzzles better
+    if ($total < (int)$o['dc'] && ($exp['kind'] ?? 'walk') === 'delve' && mark_hooks_on() && mark_charge_fire_one((int)$u['id'], 'failed_check_at_a_wonder', ['kind' => $stat, 'region' => scene_region_code(exp_scene($exp))])) {   // A2 lasting marks: a failed check in a delve is rolled again
+        $total = d(20) + eff_mod($u, $stat) + calling_perk($u, 'wonder_bonus');
+        exp_log($exp, '🏅 A lasting mark: rolled again, ' . $total . '.');
+    }
     $name = GNOME_STATS[$stat][0];
     if ($total >= (int)$o['dc']) {
         $pct = outlevel_percent($u, (int)$exp['level']);   // v0.7.75: outgrown areas give less XP
@@ -1354,7 +1366,9 @@ function arrive(array $u, array &$exp): void
     $to = q_one('SELECT * FROM locations WHERE id = ?', [$exp['to_id']]);
     q('UPDATE users SET location_id = ?, location = ?, arrived_at = ? WHERE id = ?', [$to['id'], $to['region'], now(), $u['id']]);
     $exp['status'] = 'done';
+    if (($exp['kind'] ?? 'walk') === 'walk' && (int)($exp['route_id'] ?? 0) > 0) { require_once __DIR__ . '/stop_mark_flags_b.php'; mark_road_note((int)$u['id'], (int)$exp['route_id']); }   // lasting marks s6b: the road walked to its end
     exp_log($exp, '🏡 You arrive at ' . $to['name'] . '.');
+    if (($mc = mark_walk_coin((int)$u['id'], $exp)) !== '') exp_log($exp, $mc);   // A4 lasting marks: a coin on a road walk, when you arrive
     if ($amb = road_arrival_line($to)) exp_log($exp, $amb);   // v1.9.3: the stop's own ambience for this time of day
     if (unlock_entries((int)$u['id'], 'village:' . $to['slug'])) {
         exp_log($exp, '📖 New Almanac page: ' . $to['name'] . '!');

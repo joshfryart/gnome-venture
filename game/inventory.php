@@ -163,5 +163,6 @@ if ($view === 'belt') {   // v0.7.88: the toolbelt, by job. Its mend forms post 
     exit;
 }
 require_once __DIR__ . '/includes/satchel_view.php';   // Shelves (mockup design 3): quick bar, foldable type shelves of pills, the pick opens inline
+if (mark_hooks_on()) { require_once __DIR__ . '/includes/stop_mark_looks.php'; echo mark_looks_satchel($u); }   // A6 looks (lasting marks): the satchel band
 satchel_view($u);
 page_footer();

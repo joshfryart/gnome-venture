@@ -389,12 +389,14 @@ function hub_scene(string $key, array $hotspots, array $sprites, array $opts): s
     if ($chrome) {   // rooms and sites are the backdrop (boxes), dressing sits on them, creatures stand in front so they stay tappable
         foreach ($hotspots as $h) $svg .= hub_hotspot_box($h, $L);
         $svg .= $anim;
+        if (is_callable($opts['looks'] ?? null)) $svg .= ($opts['looks'])($W, $H, $path);   // lasting marks A6 looks (stop page)
         foreach ($opts['dress'] ?? [] as $d) {
             $svg .= '<g class="dress" data-dress="' . e(hub_id((string)$d['k'])) . '">' . (($d['src'] ?? '') !== '' ? '<image class="pix" href="' . e((string)$d['src']) . '" x="' . (int)$d['x'] . '" y="' . (int)$d['y'] . '" width="' . (int)$d['w'] . '" height="' . (int)$d['h'] . '" image-rendering="pixelated"/>' : '') . '</g>';
         }
         foreach ($items as $it) $svg .= $it[1];
     } else {
         $svg .= $anim;
+        if (is_callable($opts['looks'] ?? null)) $svg .= ($opts['looks'])($W, $H, $path);   // lasting marks A6 looks (stop page)
         foreach ($items as $it) $svg .= $it[1];
         foreach ($hotspots as $h) $svg .= hub_hotspot($h, $L);
     }
