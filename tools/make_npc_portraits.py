@@ -499,30 +499,25 @@ def bracken():
     # compound eyes: a glossy dark bezel of facets round each locked eye
     for ex in (31, 49):
         ring = Me(ex, 50, 4, 4) & ~Me(ex, 50, 2.6, 2.6) & head
-        a = L.arr(); a[ring & K.solid(L), :3] = BEETLE[3]; L.put(a)
+        a = L.arr(); a[ring & K.solid(L), :3] = BEETLE[2]; L.put(a)
         fac = ring & (((PX + YY) % 2) == 0)
-        a = L.arr(); a[fac, :3] = BEETLE[2]; L.put(a)
+        a = L.arr(); a[fac, :3] = BEETLE[1]; L.put(a)
         hi = ring & (PX <= ex - 1) & (YY <= 49)
         a = L.arr(); a[hi & fac, :3] = BEETLE_L[1]; L.put(a)
-        L.eye(ex, 50, BEETLE[1])
-    # brows: chunky ridge brows - left flat and focused, right cocked up (mischief)
-    K.brow(L, 31, 45, -1, BEETLE[3], tilt=1, w=5, thick=2, lit=BEETLE_L[1])
+        L.eye(ex, 50, BEETLE[1], ly=-1)
+    # brows: both raised and soft (curious, kind)
+    K.brow(L, 31, 44, -1, BEETLE[3], tilt=-1, w=5, thick=2, lit=BEETLE_L[1])
     K.brow(L, 49, 44, 1, BEETLE[3], tilt=-1, w=5, thick=2, lit=BEETLE_L[1])
     for x in (23, 55): pxs(L, [(x, 56), (x + 1, 56), (x + 2, 56)], PETAL[1]); L.px(x + 1, 55, PETAL[0])
     # nose: lit wet tip, underside row, nostrils
     snout_nose(L, 40, 55, 4.2, 3.2, BEETLE_L, cast=2, nostrils=((38, 57), (42, 57)), wet=True)
-    # mouth: open lopsided grin, buck tooth, tongue, lit lower lip; right corner hooks up with a dimple
-    mo = [(33, 60), (34, 61), (35, 62), (36, 62), (37, 63), (38, 63), (39, 63), (40, 63), (41, 63), (42, 63), (43, 62), (44, 62), (45, 61), (46, 60), (47, 59)]
+    # mouth: soft closed smile with a lit lower lip (friendly, no teeth); mandibles are short tucked tusks
+    mo = [(34, 59), (35, 60), (36, 61), (37, 61), (38, 62), (39, 62), (40, 62), (41, 62), (42, 62), (43, 61), (44, 61), (45, 60), (46, 59)]
     pxs(L, mo, INK)
-    pxs(L, [(x, 62) for x in range(37, 43)], INK)
-    pxs(L, [(x, 61) for x in range(35, 46)], INK)
-    pxs(L, [(39, 61), (40, 61)], CREAM); L.px(40, 62, SHIRT[2]); L.px(39, 62, CREAM)
-    pxs(L, [(42, 62), (43, 61), (44, 61)], PETAL[1])
-    pxs(L, [(38, 64), (39, 64), (40, 64), (41, 64)], BEETLE_L[1]); L.px(48, 59, BEETLE[3])
-    # mandibles: hooked, lit along the top edge, ink tips
+    pxs(L, [(37, 62), (38, 63), (39, 63), (40, 63), (41, 63), (42, 63), (43, 62)], BEETLE_L[1]); L.px(47, 58, BEETLE[3]); L.px(33, 58, BEETLE[3])
     for sx in (1, -1):
-        mm = tube(L, [(40 + sx * 14.5, 54, 1.2), (40 + sx * 14, 59, 1.1), (40 + sx * 11.5, 63, .8), (40 + sx * 9.5, 64, .4)], BEETLE_L, cast=1, spec=False)[0]
-        L.px(40 + sx * 10, 64, BEETLE[3]); K.darken(L, Ml((40 + sx * 15, 57, 40 + sx * 14, 60)) & mm)
+        mm = tube(L, [(40 + sx * 14.5, 55, 1.1), (40 + sx * 14.3, 58, 1.0), (40 + sx * 13.2, 60.5, .5)], BEETLE_L, cast=1, spec=False)[0]
+        L.px(40 + sx * 13, 61, BEETLE[3])
     # fern frond: stem tube, paired leaflets (each casts on the one below) with a midrib, fiddlehead curl
     body = K.solid(L).copy()
     stem = tube(L, [(66, 30, .8), (65, 64, .8), (65.5, 99, .9)], FERN, spec=False)[0]
