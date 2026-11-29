@@ -168,7 +168,7 @@
     syncPieces(S);
   }
   /* readability (three reviews agreed): pieces are drawn upright and face-on, projected from the cell centres of the tilted plane. The plane keeps the felt, the grid and the hit-testing;
-     its cells are invisible. Each piece: the real art at hand size with thickness, its number inside its corner, and for the two newest plays an outline and a 1/2 tag. */
+     its cells are invisible. Each piece: the real art at hand size with thickness, its number once (the art's own, top left), and for the two newest plays an outline and a 1/2 tag. */
   var TYC = { hurt: '#c2412f', guard: '#3d7fb0', heal: '#58a043', charm: '#d4689a', soothe: '#7d67c0', trick: '#8a6ad0', item: '#d09a2c' };
   function realCv(S, c, who) {   // the real piece, drawn again at hand size from the board's own data (pfparts.js), so the face is sharp
     var P = window.PFParts, p = S.pd && S.pd[c.dataset.id], d = S.dj || {};
@@ -189,13 +189,6 @@
     var real = realCv(S, c, who);
     return { c: c, cv: real || cv, cx: r.x, cy: r.y + r.h * .16, pw: r.w * .9, who: who, ghost: c.classList.contains('pfb-planned'), gone: c.classList.contains('pfb-gone'), fx: fxOf(c), type: m ? m[1] : '', val: m ? m[2] : '', id: c.dataset.id };
   }
-  /* the number is part of the picture of the piece (bottom left corner, inside it), so it flies, spins, shrinks and leaves with the piece and can never come off it */
-  function numberOn(cx, W, H, val, col) {
-    var s = Math.max(18, W * .17), t = String(val), x = W * .16, y = H * .82 - s, ctx = cx;   // inside the body of the piece, clear of the knobs
-    ctx.save(); ctx.font = '900 ' + Math.round(s * .78) + 'px system-ui, sans-serif'; var w = Math.max(s, ctx.measureText(t).width + s * .5);
-    ctx.fillStyle = col; ctx.fillRect(x, y, w, s); ctx.lineWidth = Math.max(2, s * .12); ctx.strokeStyle = '#1a0f08'; ctx.strokeRect(x + ctx.lineWidth / 2, y + ctx.lineWidth / 2, w - ctx.lineWidth, s - ctx.lineWidth);
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = Math.max(2, s * .16); ctx.strokeStyle = '#1a0f08'; ctx.strokeText(t, x + w / 2, y + s / 2 + s * .04); ctx.fillStyle = '#fff'; ctx.fillText(t, x + w / 2, y + s / 2 + s * .04); ctx.restore();
-  }
   /* the thickness (amber side = yours, violet = the creature's, a dark foot) and the white ring of a newest play are drawn into the piece's own canvas, once: a stack of CSS
      drop-shadows on every piece was re-filtered on every frame the stage moved (2-3 frames a second on a software-drawn page) */
   function tint(cv, col) { var t = el('canvas'); t.width = cv.width; t.height = cv.height; var x = t.getContext('2d'); x.drawImage(cv, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, t.width, t.height); return t; }
@@ -212,7 +205,7 @@
     var side = i.who === 'foe' ? '#4e3a8a' : i.who === 'me' ? '#9a6414' : '#4a2c1a';
     var e = el('div', 'pft-pc' + (i.ghost ? ' ghost' : '') + (i.gone ? ' gone' : '') + (i.rank ? ' last' : '')); e.style.width = aw + 'px'; e.style.height = (ah + th) + 'px'; if (i.id) e.dataset.pid = i.id;
     var gs = el('div', 'pft-gsh'); gs.style.cssText = 'left:' + (aw * .1) + 'px;top:' + (ah - aw * .05) + 'px;width:' + (aw * .8) + 'px;height:' + (aw * .16) + 'px'; e.appendChild(gs);
-    var c2 = el('canvas'); c2.width = cv.width; c2.height = cv.height; try { var cx2 = c2.getContext('2d'); cx2.drawImage(cv, 0, 0); if (i.val && !i.ghost && (i.who === 'me' || i.who === 'foe')) numberOn(cx2, c2.width, c2.height, i.val, TYC[i.type] || '#6b4f35'); } catch (x) {}
+    var c2 = el('canvas'); c2.width = cv.width; c2.height = cv.height; try { c2.getContext('2d').drawImage(cv, 0, 0); } catch (x) {}   // the number is the piece art's own (top left, pfparts num): one number per piece
     var out = c2, pad = 0, sc = cv.width ? cv.width / aw : 1;
     if (!plain && cv.width) { try { var b = slab(c2, sc, th, side, !!i.rank); out = b.cv; pad = b.rp / sc; } catch (x) { out = c2; pad = 0; } }
     out.style.cssText = 'left:' + (-pad) + 'px;top:' + (-pad) + 'px;width:' + (aw + 2 * pad) + 'px;height:' + (out.height / sc) + 'px'; e.appendChild(out);

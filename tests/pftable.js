@@ -228,9 +228,9 @@ const SLUG = 'garden-snail';   // a rigged creature: the fight engine draws it
       let placed = false; const n = await p.locator('#pf-hand .pf-tile').count();
       for (let j = 0; j < n && !placed; j++) {
         const t = tile(p, j); if ((await t.getAttribute('aria-disabled')) === 'true') continue;
-        await t.click(); await p.waitForTimeout(350);
-        if (await p.locator('#pfb-board .pfb-lit').count()) { await p.locator('#pfb-board .pfb-lit').first().click(); await p.waitForTimeout(350); placed = true; }
-        else { await t.click(); await p.waitForTimeout(200); }
+        await t.click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(350);   // a turn swap can replace the hand under the click: try the next one
+        if (await p.locator('#pfb-board .pfb-lit').count()) { await p.locator('#pfb-board .pfb-lit').first().click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(350); placed = true; }
+        else { await t.click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(200); }
       }
       if (!(await p.locator('#pf-go:not([disabled])').count())) { end = 'stuck'; break; }
       await p.click('#pf-go'); await p.waitForTimeout(400); await quiet(p); await p.waitForTimeout(300);
