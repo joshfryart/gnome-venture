@@ -28,7 +28,8 @@
 .pf-table .pfb-cell.pf-ghost { opacity: .55; }
 /* the top row (gnome health and guard, the creature card, the creature) becomes an overlay on the stage */
 .pf-table .pfv-bwrap > .pfc-top { position: absolute; inset: 0; z-index: 3; display: block; margin: 0; padding: 0; background: none; border: 0; box-shadow: none; pointer-events: none; }
-.pf-table .pfc-top > * { pointer-events: auto; }
+.pf-table .pfc-top > *, .pf-table .pfc-top .pfc-foe > * { pointer-events: none; }   /* taps go through the cards to the board under them */
+.pf-table .pfc-top .pf-bars { pointer-events: auto; }
 .pf-table .pfc-top .pfc-me { position: absolute; left: 1.5cqw; top: 2cqh; display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; background: #3d2a1c; border: 2px solid var(--pft-thread); min-width: 0; width: max-content; max-width: 44cqw; }
 .pf-table .pfc-top .pfc-meav { display: flex; align-items: center; gap: 6px; }
 .pf-table .pfc-top .pfc-meav > .pfc-av { display: none; }
@@ -69,12 +70,6 @@
 .pft-stage.pft-stun .pfc-foe .pfc-av img.aimg { animation: pft-wob .45s ease-in-out 4; filter: grayscale(.35) drop-shadow(0 4px 0 rgba(0, 0, 0, .35)); }
 @keyframes pft-wob { 25% { transform: rotate(4deg); } 75% { transform: rotate(-4deg); } }
 .pft-bubble { position: absolute; z-index: 7; padding: 3px 8px; background: #fff3c8; border: 2px solid #2a1a10; color: #2a1a10; font: 700 12px/1.3 system-ui, sans-serif; white-space: nowrap; pointer-events: none; }
-/* phone, upright: tray is one row, tilt is a little lower */
-@media (max-width: 560px) {
-  .pf-table .pfc-top .pfc-me { transform: scale(.9); transform-origin: 0 0; }
-  .pf-table .pfc-top .pfc-foe .pfc-fname { width: min(48cqw, 200px); }
-  .pf-table .pfc-top .pf-bars { width: min(48cqw, 200px); }
-}
 @media (prefers-reduced-motion: reduce) { .pft-fl.pft-held, .pf-table .pfb-cell.pfb-lit, .pft-stars, .pft-shake { animation: none; } }
 /* the idle "last plays" box gives its room to the table; the piece card (#pf-inspect) stays */
 .pf-table .pfv-dockidle { display: none; }
@@ -110,3 +105,15 @@
 .pft-num { position: absolute; z-index: 2; box-sizing: border-box; display: grid; place-items: center; padding: 0 3px; color: #fff; font-family: system-ui, sans-serif; font-weight: 900; line-height: 1; border: 2px solid #1a0f08; text-shadow: 0 1px 0 #1a0f08; }
 .pft-pc.gone { opacity: .45; }
 .pf-table:not(.pf-playing) .pft-pc.gone { display: none; }
+
+/* a small stage (a phone, or a short landscape window): the stage itself is the container. Drop the Played list (the game's own dock and chips still list the plays), shrink the cards */
+@container (max-width: 620px) {
+  .pf-table .pfv-bwrap > .pfc-histrow { display: none; }
+  .pf-table .pfc-top .pfc-me { padding: 3px 5px; font-size: 11px; }
+  .pf-table .pfc-top .pfc-foe .pfc-fname { width: min(46cqw, 190px); padding: 4px 6px 22px; }
+  .pf-table .pfc-top .pf-bars { width: min(46cqw, 190px); top: calc(2cqh + 34px); padding: 0 6px 4px; }
+}
+@container (max-height: 330px) {
+  .pf-table .pfv-bwrap > .pfc-histrow { display: none; }
+  .pf-table .pfc-top .pfc-me { padding: 2px 4px; }
+}

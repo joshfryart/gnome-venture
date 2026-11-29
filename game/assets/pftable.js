@@ -60,8 +60,8 @@
     var eng = FE.create(host, { flat: true, cols: cols, rows: rows, scale: sc, speed: 1, terrain: function () { return ''; } });
     var av = S.top.querySelector('.pfc-foe .pfc-av'), ar = av ? rel(S, av.getBoundingClientRect()) : { x: w * .85, y: h * .2, h: h * .28 };
     function colOf(x) { return (x - c / 2) / (c + 1); } function rowOf(y) { return (y - c * .86) / (c + 1); }
-    eng.add('me', { rig: 'gnome', sheet: cfg.gnome || 'assets/img/fight/rig-gnome.png', col: colOf(w * .13), row: rowOf(h * .97), side: 'me', name: 'You', hp: 20 });
-    eng.add('foe', { rig: slug, sheet: cfg.foe ? cfg.foe(slug) : 'assets/img/fight/rig-' + slug + '.png', col: colOf(ar.x), row: rowOf(ar.t + ar.h * .96), flip: true, side: 'foe', name: slug, hp: 12 });
+    eng.add('me', { rig: 'gnome', sheet: cfg.gnome || (cfg.base || 'assets/img/fight/') + 'rig-gnome.png', col: colOf(w * .13), row: rowOf(h * .97), side: 'me', name: 'You', hp: 20 });
+    eng.add('foe', { rig: slug, sheet: cfg.foe ? cfg.foe(slug) : (cfg.base || 'assets/img/fight/') + 'rig-' + slug + '.png', col: colOf(ar.x), row: rowOf(ar.t + ar.h * .96), flip: true, side: 'foe', name: slug, hp: 12 });
     S.eng = eng; S.feW = w; S.feH = h; S.wrap.classList.add('pft-fe-on'); if (S.gnome) S.gnome.style.display = 'none';
   }
   function pose(S, id, names) { if (!S.eng) return; for (var i = 0; i < names.length; i++) { try { var r = S.eng.pose(id, names[i]); if (r && r.length) return; } catch (e) {} } }
@@ -217,9 +217,9 @@
     var fn = S.root.querySelector('.pfv-row .step .fn'), on = !!fn;
     if (on && !S.foeTurn) {
       S.foeTurn = true; S.foeSeen = false; if (reduce) return;
-      var bubble = S.top.querySelector('.pf-intent-bubble img'), fp = foePt(S), w = 64, h = 48;
+      var bub = S.top.querySelector('.pf-intent-bubble'), bubble = bub && bub.querySelector('img'), fp = foePt(S), w = 64, h = 48, ty = /: ([a-z]+)/.exec((bub && bub.getAttribute('aria-label')) || '');
       var f = el('div', 'pft-fl'); f.style.width = w + 'px'; f.style.height = h + 'px';
-      var sl = el('div', 'pft-slab'); if (bubble && bubble.src) { var im = el('img'); im.src = bubble.src; im.alt = ''; sl.appendChild(im); } f.appendChild(sl);
+      var sl = el('div', 'pft-slab'); if (ty && TYC[ty[1]]) sl.style.background = TYC[ty[1]]; sl.style.boxShadow = '0 6px 0 #1a0f08'; if (bubble && bubble.src) { var im = el('img'); im.src = bubble.src; im.alt = ''; sl.appendChild(im); } f.appendChild(sl);
       S.wrap.appendChild(f); S.ifl = f; f.style.transform = T(fp.x, fp.y + 10, .6, 0, 0, w, h);
       fly(f, [{ transform: T(fp.x, fp.y + 10, .6, 0, 0, w, h) }, { transform: T(fp.x - 6, fp.y - 8, 1, 0, 0, w, h) }], 420, null, function () { f.classList.add('pft-held'); });
       clearTimeout(S.stunTimer); S.stunTimer = setTimeout(function () { if (S.ifl && S.foeTurn && !S.foeSeen) stun(S); }, 2200);
