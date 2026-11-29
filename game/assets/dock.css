@@ -2121,3 +2121,15 @@ body.dock-on:has(#pfight.pf-v1, #pfi:not([hidden])) .dockroot .dk-msg { display:
   body.dock-on dialog.hubpop:not(.pfdlg):not(.trailpop)[open] { align-items: flex-start; padding-top: 4px; padding-bottom: 0; }
   body.dock-on dialog.hubpop:not(.pfdlg):not(.trailpop) .pickbox { max-height: calc(100dvh - var(--dock-h, 106px) - 10px); overflow-y: auto; }
 }
+
+/* 2.9.10 route review: tap targets at least 44 px on a touch screen for the GPS and route controls the reviews measured at 21-36 px:
+   the Heading-to strip's Set off, the GPS panel's forget x and its stop-list fold, popover close x, the map list's Go and the map's zoom buttons,
+   the Routes card rows, the Warden's "Show the full list", the Fast travel "Why?" and the Go tab's Full map */
+@media (pointer: coarse) {
+  body.dock-on .destresume .btn, body.dock-on .destpanel .dpx, body.dock-on .picker .pickhead .pickx, body.dock-on .mv2-go, body.dock-on .mv2-ctl .btn,
+  body.dock-on .rzctl .btn, body.dock-on .gomaphead .btn, body.dock-on .rrow .btn { min-height: 44px; min-width: 44px; }
+  body.dock-on .picker .pickhead .pickx { width: 44px; height: 44px; }
+  body.dock-on .destresume a.small { display: inline-flex; align-items: center; min-height: 44px; }
+  body.dock-on .dpplan > summary { min-height: 44px; }
+  body.dock-on details.hroute > summary, body.dock-on details.wardenmore > summary { min-height: 44px; padding-block: 10px; box-sizing: border-box; }   /* list-item kept: the fold marker stays */
+}
