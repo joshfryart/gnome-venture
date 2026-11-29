@@ -314,6 +314,15 @@ function dv2_enc_step(array &$sc, int $x, int $y): bool
 }
 
 /** Walk to a tile on the floor. Server side checks: seen, a way there, not busy. Torch burns per step. Returns [ok, message]. */
+/** A2 lasting marks: 1 when this walk's first step in the delve is free (a charge for it, taken now); 0 when the torch is out or none fits. */
+function dv2_mark_free_step(int $uid, array $lm, int $torch): int
+{
+    require_once __DIR__ . '/stop_mark_hooks.php';
+    if ($torch < 1 || !$lm || !mark_hooks_on()) return 0;
+    $s = dv2_slug($lm);
+    return mark_charge_fire_one($uid, 'torch_step_in_a_named_delve', ['delve' => [$s, str_replace('-', '_', $s)], 'region' => mark_region_code((int)($lm['region_id'] ?? 0))]) ? 1 : 0;
+}
+
 function dv2_walk(array $u, array &$exp, array &$sc, int $tx, int $ty): array
 {
     if ($exp['status'] !== 'active') return [false, 'This is over.'];
@@ -336,16 +345,18 @@ function dv2_walk(array $u, array &$exp, array &$sc, int $tx, int $ty): array
     $wet = 0;
     $met = false;
     $n = count($path);
+    $free = $n > 0 ? dv2_mark_free_step($uid, (array)$sc['lm'], $torch) : 0;   // A2 lasting marks: the first step of the day in this delve burns no torch
     foreach ($path as $i => [$px, $py]) {
         $walked[] = [$px, $py];
         $pt = tm_tile($map, $px, $py);
-        $torch = max(0, $torch - dv_step_cost($pt));
+        $torch = max(0, $torch - max(0, dv_step_cost($pt) - ($i === 0 ? $free : 0)));
         tm_reveal($sc['seen'], $map['w'], $map['h'], $px, $py, dv2_light($uid, $torch));
         if ($pt === 'W') $wet++;
         if ($i === $n - 1 && $live) break;   // the object at the end has its own say
         if (dv2_enc_step($sc, $px, $py)) { $met = true; [$tx, $ty] = [$px, $py]; $live = false; break; }   // a wandering creature stops the walk here
     }
     $msg = [];
+    if ($free) $msg[] = '🏅 A lasting mark: your first step did not burn the torch.';
     if ($wet > 0) {   // hazard ground: the delve's own effect, a tile at a time
         $fx = dv_hazard_fx(dv2_slug((array)$sc['lm']), dv2_level($sc, $exp));
         $lost = $fx['n'] * $wet;

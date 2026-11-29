@@ -18,6 +18,7 @@ require_once __DIR__ . '/delve_map.php';
 require_once __DIR__ . '/tilemap.php';
 require_once __DIR__ . '/here_schema.php';
 require_once __DIR__ . '/trail_art.php';
+require_once __DIR__ . '/stop_mark_hooks.php';
 
 const TRAIL_W = 11;
 const TRAIL_H = 7;
@@ -318,11 +319,21 @@ function trail_roll_event(array $u, array &$exp): void
     if (random_int(1, 100) <= 40) {
         $scene = exp_scene($exp);
         if ($line = road_line($scene, ['seed' => road_line_seed($exp, (int)$exp['step'] + 1)])) exp_log($exp, '🍃 ' . $line);
+        trail_mark_look_again($u, $exp);
         return;
     }
     $keep = (int)$exp['step'];
     next_step($u, $exp);
     $exp['step'] = $keep;
+}
+
+/** A2 lasting marks (trued_boomerang): a walk that turned up nothing between two stretches looks once more, once a game day. */
+function trail_mark_look_again(array $u, array &$exp): void
+{
+    if (!mark_hooks_on()) return;
+    $scene = exp_scene($exp);
+    if (!mark_charge_fire_one((int)$u['id'], 'an_empty_walk_find', ['region' => scene_region_code($scene), 'land' => (string)$scene['land']])) return;
+    exp_log($exp, find_popup('🪃 You look once more (a lasting mark): ' . give_find($u, $scene)));
 }
 
 /** What to tell a gnome whose walk crosses a shut tool gate: the first shut gate on the path, or null when the path crosses none. Pure. */

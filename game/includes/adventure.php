@@ -471,7 +471,7 @@ function give_find(array $u, array $scene): string
         $rich = max(0, climate_fx((int)$scene['region_id'])['finds'] ?? 0);
     }
     // Gathering comes first: what the landscape offers, if the gnome carries the right tool.
-    $hint = ($mc = mark_coins_line(mark_coins_on($uid, 'coin_on_a_road_walk', mark_ctx_here($uid)))) !== '' ? $mc . '. ' : '';   // A4 lasting marks
+    $hint = '';
     if (random_int(1, 100) <= 60 && ($g = gather_on_walk($u, (string)$scene['land']))) {
         if (!str_starts_with($g, '👀')) return $hint . $g;
         $hint .= $g . ' ';
@@ -1335,6 +1335,10 @@ function solve_problem(array $u, array &$exp, int $option): void
     $stat = isset(GNOME_STATS[$o['stat']]) ? $o['stat'] : 'grit';
     $roll = d(20);
     $total = $roll + eff_mod($u, $stat) + calling_perk($u, 'wonder_bonus');   // v0.9.1: Seedkeepers read puzzles better
+    if ($total < (int)$o['dc'] && ($exp['kind'] ?? 'walk') === 'delve' && mark_hooks_on() && mark_charge_fire_one((int)$u['id'], 'failed_check_at_a_wonder', ['kind' => $stat, 'region' => scene_region_code(exp_scene($exp))])) {   // A2 lasting marks: a failed check in a delve is rolled again
+        $total = d(20) + eff_mod($u, $stat) + calling_perk($u, 'wonder_bonus');
+        exp_log($exp, '🏅 A lasting mark: rolled again, ' . $total . '.');
+    }
     $name = GNOME_STATS[$stat][0];
     if ($total >= (int)$o['dc']) {
         $pct = outlevel_percent($u, (int)$exp['level']);   // v0.7.75: outgrown areas give less XP
@@ -1356,6 +1360,7 @@ function arrive(array $u, array &$exp): void
     q('UPDATE users SET location_id = ?, location = ?, arrived_at = ? WHERE id = ?', [$to['id'], $to['region'], now(), $u['id']]);
     $exp['status'] = 'done';
     exp_log($exp, '🏡 You arrive at ' . $to['name'] . '.');
+    if (($mc = mark_walk_coin((int)$u['id'], $exp)) !== '') exp_log($exp, $mc);   // A4 lasting marks: a coin on a road walk, when you arrive
     if ($amb = road_arrival_line($to)) exp_log($exp, $amb);   // v1.9.3: the stop's own ambience for this time of day
     if (unlock_entries((int)$u['id'], 'village:' . $to['slug'])) {
         exp_log($exp, '📖 New Almanac page: ' . $to['name'] . '!');
