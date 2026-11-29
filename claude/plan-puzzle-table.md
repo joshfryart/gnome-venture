@@ -14,7 +14,9 @@ Opt-in re-skin. Setting `pfight_table`: `0` off (default), `admin`, `1` everyone
 - The board plane is the v1 board tilted back 38 degrees (`rotateX`), scaled to the stage. Its cells stay for taps/drops/lit spots but are not drawn.
 - Every piece is drawn again upright at hand size from the board's own data (`#pf-data`, `PFParts.piece`), with a drop-shadow stack for thickness (amber side = yours, violet = the creature's), a number badge in the bottom-left corner, and for the two newest plays a white outline and a 1/2 tag (not during the opening).
 - Picking a piece (aria-pressed) flies a copy of it into the gnome's hand; Undo or deselecting returns it; a planned move keeps it held. New pieces on the board slam in from their owner's hand: wind-up pose, spin, afterimages, landing squash and hop, dust, shake. A creature turn that places nothing drops the piece it lifted and the creature is stunned (`hit` pose) with "Move lost".
+- Resolving, leaving and struck pieces mirror the v1 cell classes (`pfb-scoring`, `pfb-leaving`/`pfb-gone`, `pfv-used`, `pfv-struck`): pop, rise-and-fade with dust, spin-and-shrink, hit shake. The number is drawn into the piece's own canvas, so it never leaves the piece. A held piece floats above the gnome's head so it never covers the board.
 - Reduced motion: no flights; pieces just appear.
+- Safety: `build()` is wrapped; any failure removes `pf-table` and leaves the plain v1 board. The fight-engine mount is optional (the old gnome picture stays if it fails). Observers detach when the fight page is replaced. The overlay is `aria-hidden`; the v1 cells keep their names, are undrawn (`opacity:0`) but keep a visible keyboard focus ring.
 
 ## Not done / known
 - Portrait phones: the stage is short because the v1 layout reserves the piece-card dock; the Played list is hidden there.
@@ -22,7 +24,7 @@ Opt-in re-skin. Setting `pfight_table`: `0` off (default), `admin`, `1` everyone
 - The opening turn's first pieces appear without a throw when the page is first drawn.
 - Quick turns (`data.quick`) are untested.
 - Fixed pixel/percent layout numbers and `setTimeout` waits; check on a slow device.
-- Not tested in the real PHP game (only in the demo, desktop and both phone orientations); run the repo suites.
+- Not tested in the real PHP game (only in the demo: desktop, both phone orientations, reduced motion, and the table-off demo build); run the repo suites.
 
 ## Test checklist (pfight_table = admin)
 Fresh fight, all turns to a win and a defeat; pick / Undo / re-pick; plan a spot then End turn; creature move lost; Flip; piece card (tap a piece); zoom unaffected; desktop, portrait, landscape; reduced motion; setting `0` loads none of the new files.

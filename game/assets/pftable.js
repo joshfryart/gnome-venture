@@ -1,9 +1,11 @@
 /* pftable: the isometric puzzle table (opt-in with pftable.css; setting pfight_table).
    It does not touch a rule or the v1 board script. It adds a stage around the board (backdrop, gnome, creature), then watches the v1 DOM:
    - a piece you pick (aria-pressed) flies into the gnome's hand and floats while you decide; Undo / picking nothing sends it back to the hand;
-   - a piece that appears on the board (yours or the creature's) is hidden while a copy flies from its owner's hand, arcs over the spot and SLAMS down (dust, a shake of the board);
+   - a piece that appears on the board (yours or the creature's) is hidden while a copy is thrown from its owner's hand, spins over the spot and lands (squash, hop, dust, a shake of the board);
+   - resolving / leaving / struck pieces mirror the v1 cell classes (pfb-scoring, pfb-leaving, pfv-used, pfv-struck);
    - when the creature's turn shows no piece, the piece it lifted drops, it is stunned for a moment and holds nothing until its next turn.
-   The gnome picture comes from window.PFT_ART.gnome when a page gives one, else the head picture of the status bar. Reduced motion: no flights, pieces just appear. */
+   The actors are the fight engine's rigs (window.PFT_FE: gnome sheet and art base); without them the gnome picture comes from window.PFT_ART.gnome or the status bar head. Reduced motion: no flights, pieces just appear.
+   Any failure while building leaves the plain v1 board (pf-table is removed). */
 (function () {
   'use strict';
   if (window.__pft) return; window.__pft = 1;
@@ -17,13 +19,14 @@
     (function wait() {
       if (!root.isConnected) return;
       if (!root.querySelector('.pfv-bwrap') || !root.querySelector('.pfb-world') || !root.querySelector('.pfc-top')) { if (tries++ < 100) setTimeout(wait, 50); return; }
-      build(root);
+      try { build(root); } catch (e) { root.classList.remove('pf-table'); try { console.warn('pftable: off for this fight', e); } catch (x) {} }
     })();
   }
   function el(tag, cls) { var e = document.createElement(tag); if (cls) e.className = cls; return e; }
   function T(x, y, sc, rx, rz, w, h) { return 'translate(' + (x - w / 2) + 'px,' + (y - h / 2) + 'px) scale(' + sc + ') rotateX(' + rx + 'deg) rotateZ(' + rz + 'deg)'; }
 
   var S0 = null;
+  function watch(root, target, opts, fn) { var mo = new MutationObserver(function () { if (!root.isConnected) return mo.disconnect(); fn(); }); mo.observe(target, opts); return mo; }
   function build(root) {
     var wrap = root.querySelector('.pfv-bwrap'), board = root.querySelector('.pfb-board'), world = root.querySelector('.pfb-world'), top = root.querySelector('.pfc-top'), hand = root.querySelector('#pf-hand');
     var pd = {}; try { var dj = JSON.parse(document.getElementById('pf-data').textContent); (dj.pcs || []).concat(dj.gone || []).forEach(function (p) { pd[p.id] = p; }); S0 = dj; } catch (e) {}
@@ -41,10 +44,10 @@
     var nonce = (root.querySelector('[name=nonce]') || {}).value, prev = window.__pftK, carried = !!(prev && prev.n === nonce && prev.k);   // the next turn of the same fight: pieces new since the last page slam in
     if (carried) S.known = prev.k; window.__pftK = { n: nonce, k: S.known };
     sweep(S, !carried); syncHand(S);
-    new MutationObserver(function () { if (!root.isConnected) return; sweep(S, false); }).observe(board, { childList: true, subtree: true });   // the v1 script may rebuild .pfb-world: watch the board
-    new MutationObserver(function () { if (!root.isConnected) return; syncHand(S); }).observe(root, { attributes: true, attributeFilter: ['aria-pressed', 'class'], subtree: true, childList: false });
-    new MutationObserver(function () { if (!root.isConnected) return; stepWatch(S); }).observe(root.querySelector('.pfv-row') || root, { childList: true, subtree: true, characterData: true });
-    new MutationObserver(function () { if (!root.isConnected) return; mirrorFx(S); }).observe(board, { attributes: true, attributeFilter: ['class'], subtree: true });
+    watch(root, board, { childList: true, subtree: true }, function () { sweep(S, false); });   // the v1 script may rebuild .pfb-world: watch the board
+    watch(root, root, { attributes: true, attributeFilter: ['aria-pressed', 'class'], subtree: true }, function () { syncHand(S); });
+    watch(root, root.querySelector('.pfv-row') || root, { childList: true, subtree: true, characterData: true }, function () { stepWatch(S); });
+    watch(root, board, { attributes: true, attributeFilter: ['class'], subtree: true }, function () { mirrorFx(S); });
     var go = root.querySelector('#pf-go'); if (go) go.addEventListener('click', function () { if (S.fl) S.fl.committed = true; }, true);
   }
 
@@ -52,17 +55,19 @@
      Pictures: window.PFT_FE = { gnome: url, foe: function (slug) { return url; } } (the game: assets/img/fight/rig-<slug>.png, the gnome from gnome_parts.php); without the engine or a rig the old pictures stay. */
   function slugOf(S) { var n = S.top.querySelector('.pfc-fname b'); return n ? n.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : ''; }
   function mountEngine(S) {
-    var FE = window.FightEngine; if (!FE || !FE.DATA || reduce && false) return;
+    var FE = window.FightEngine; if (!FE || !FE.DATA || !FE.create) return;
     var slug = slugOf(S), cfg = window.PFT_FE || {}, rigs = FE.DATA.rigs || {}; if (!rigs[slug]) return;
     var w = S.wrap.clientWidth, h = S.wrap.clientHeight; if (!w || !h) return;
     if (S.eng) { try { S.eng.destroy(); } catch (e) {} if (S.feHost) S.feHost.remove(); }
     var host = el('div', 'pft-fe'); S.wrap.appendChild(host); S.feHost = host;
     var cols = Math.max(6, Math.round(w / 68)), c = w / cols - 1, rows = Math.ceil(h / (c + 1)) + 1, sc = Math.max(.5, Math.min(2.4, .56 * h / (2.5 * c)));
-    var eng = FE.create(host, { flat: true, cols: cols, rows: rows, scale: sc, speed: 1, terrain: function () { return ''; } });
+    var eng; try { eng = FE.create(host, { flat: true, cols: cols, rows: rows, scale: sc, speed: 1, terrain: function () { return ''; } }); } catch (e) { host.remove(); S.feHost = null; S.eng = null; return; }
     var av = S.top.querySelector('.pfc-foe .pfc-av'), ar = av ? rel(S, av.getBoundingClientRect()) : { x: w * .85, y: h * .2, h: h * .28 };
     function colOf(x) { return (x - c / 2) / (c + 1); } function rowOf(y) { return (y - c * .86) / (c + 1); }
+    try {
     eng.add('me', { rig: 'gnome', sheet: cfg.gnome || (cfg.base || 'assets/img/fight/') + 'rig-gnome.png', col: colOf(w * .13), row: rowOf(h * .97), side: 'me', name: 'You', hp: 20 });
     eng.add('foe', { rig: slug, sheet: cfg.foe ? cfg.foe(slug) : (cfg.base || 'assets/img/fight/') + 'rig-' + slug + '.png', col: colOf(ar.x), row: rowOf(ar.t + ar.h * .96), flip: true, side: 'foe', name: slug, hp: 12 });
+    } catch (e) { try { eng.destroy(); } catch (x) {} host.remove(); S.feHost = null; S.eng = null; return; }
     S.eng = eng; S.feW = w; S.feH = h; S.wrap.classList.add('pft-fe-on'); if (S.gnome) S.gnome.style.display = 'none';
   }
   function pose(S, id, names) { if (!S.eng) return; for (var i = 0; i < names.length; i++) { try { var r = S.eng.pose(id, names[i]); if (r && r.length) return; } catch (e) {} } }
@@ -127,8 +132,8 @@
     }
     syncPieces(S);
   }
-  /* readability (three reviews agreed): pieces are drawn UPRIGHT on an iso base plate in the owner's colour, projected from the cell centres of the tilted plane.
-     The plane keeps the felt, the grid and the hit-testing; its cells are invisible. Each piece: a plate with real thickness, the v1 art standing on it, an effect chip, and for the two newest plays a number tag. */
+  /* readability (three reviews agreed): pieces are drawn upright and face-on, projected from the cell centres of the tilted plane. The plane keeps the felt, the grid and the hit-testing;
+     its cells are invisible. Each piece: the real art at hand size with thickness, its number inside its corner, and for the two newest plays an outline and a 1/2 tag. */
   var TYC = { hurt: '#c2412f', guard: '#3d7fb0', heal: '#58a043', charm: '#d4689a', soothe: '#7d67c0', trick: '#8a6ad0', item: '#d09a2c' };
   function realCv(S, c, who) {   // the real piece, drawn again at hand size from the board's own data (pfparts.js), so the face is sharp
     var P = window.PFParts, p = S.pd && S.pd[c.dataset.id], d = S.dj || {};
@@ -179,7 +184,7 @@
   }
   function syncPieces(S) {
     if (!S.board || !S.board.isConnected) return;
-    var L = S.pcl; if (!L) { L = S.pcl = el('div', 'pft-pcs'); S.wrap.insertBefore(L, S.top); }
+    var L = S.pcl; if (!L) { L = S.pcl = el('div', 'pft-pcs'); L.setAttribute('aria-hidden', 'true'); S.wrap.insertBefore(L, S.top); }
     var keep = Array.prototype.filter.call(L.children, function (n) { return n.classList.contains('pft-flying'); }); L.innerHTML = ''; keep.forEach(function (n) { L.appendChild(n); });
     var cells = Array.prototype.slice.call(S.board.querySelectorAll('.pfb-cell')).filter(function (c) { return !c.classList.contains('pfb-lit') && !(c.dataset.id && S.waits[c.dataset.id]); });
     var list = cells.map(function (c) { return pcInfo(S, c); }).filter(Boolean);
