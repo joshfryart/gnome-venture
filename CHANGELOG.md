@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.9.11
+- **World map: the closed-gate card closes with its X** (closing it moved focus back to the gate, which opened the card again). The card is shorter: the label, the "You hold 3 of 14" line, and "How do I get a Seal?" folded.
+
 ## 2.9.10
 - **The GPS route panel uses the room.** On the Go tab the route panel now spans the box above the map: the plan and its stops on one side, the Closed note and Set off on the other. Stop names no longer run under their level badge, and a closed leg's reason wraps.
 - **Set off is greyed when the first road is closed** in the "Heading to" strip on the Here page, as in the route panel. The Closed mark there is a pill again, not a long red bar.
