@@ -9283,10 +9283,32 @@ label.check input[type=checkbox] { width: 24px; height: 24px; flex: none; }
 .hubscene.sart-filter.sart-ruin .pix.back, .ph.sart-filter.sart-ruin .ph-art img, .sart-fig img.sart-filter.sart-ruin { filter: saturate(.35) brightness(.82) sepia(.15); }
 .hubscene.sart-filter.sart-work .pix.back, .ph.sart-filter.sart-work .ph-art img { filter: saturate(.7) brightness(.95); }
 .lmscene-work { filter: saturate(.7) brightness(.95); }
-.sart-cap { margin: 6px 0 0; padding: 4px 10px; font-size: 14px; font-weight: 700; border-radius: 8px; background: var(--stb-bg, var(--surface-2, #f3ead6)); color: var(--stb-ink, inherit); box-shadow: 0 0 0 2px var(--stb-line, transparent); }
-.sart-cap-ruin { --stb-bg: var(--danger-soft); --stb-ink: var(--danger-ink); --stb-line: var(--danger-line); }
-.sart-cap-work { --stb-bg: var(--accent-soft); --stb-ink: var(--accent-ink); --stb-line: var(--accent-line); }
-.sart-cap-fixed { --stb-bg: var(--brand-soft); --stb-ink: var(--brand-ink); --stb-line: var(--brand-line); }
+.sart-cap { margin: 6px 0 0; padding: 5px 9px 6px; font-size: 13px; line-height: 1.25; border-radius: 8px; background: var(--stb-bg, var(--surface-2, #f3ead6)); color: var(--stb-ink, inherit); box-shadow: 0 0 0 2px var(--stb-line, transparent); }
+.sart-cap-ruin { --stb-bg: var(--danger-soft); --stb-ink: var(--danger-ink); --stb-line: var(--danger-line); --sartc-fill: #d8463a; }   /* red in both themes (the dark --danger is orange, too near the amber of work) */
+.sart-cap-work { --stb-bg: var(--accent-soft); --stb-ink: var(--accent-ink); --stb-line: var(--accent-line); --sartc-fill: var(--accent); }
+.sart-cap-fixed { --stb-bg: var(--brand-soft); --stb-ink: var(--brand-ink); --stb-line: var(--brand-line); --sartc-fill: var(--brand-line); }
+/* 2.9.81 the stop-state card (stop_art_card_html): the state and "Repairs 46 of 100", a bar that fills (tick at the 'work' mark), Larder and Cheer, the next step.
+   The page script (assets/hubscene.js) sets each fill's width and animates it from the last value seen at this stop; .sartwN is the no-script width. */
+.sartc-top { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 8px; font-size: 14px; }
+.sartc-num { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sartc-gain { margin-left: 4px; font-size: 12px; font-weight: 800; color: var(--stb-ink); animation: sartc-gain 2.4s ease-out forwards; }
+@keyframes sartc-gain { 0% { opacity: 0; } 12% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
+.sartc-bar { position: relative; height: 10px; margin: 4px 0 0; border-radius: 999px; background: rgba(0, 0, 0, .16); background: color-mix(in srgb, var(--stb-ink, #000) 20%, transparent); box-shadow: inset 0 0 0 1px var(--stb-line, transparent); }
+.sartc-fill, .sartc-mfill { position: absolute; left: 0; top: 0; bottom: 0; max-width: 100%; border-radius: 999px; background: var(--sartc-fill, var(--accent)); transition: width .8s cubic-bezier(.2, .7, .2, 1); }
+.sartc-tick { position: absolute; left: 34%; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; background: var(--stb-ink, currentColor); opacity: .75; }
+.sartc-marks { position: relative; height: 12px; margin: 1px 0 0; font-size: 10px; line-height: 12px; font-weight: 700; opacity: .85; }
+.sartc-mwork { position: absolute; left: 34%; transform: translateX(-50%); }
+.sartc-mfixed { position: absolute; right: 0; }
+.sartc-tick.sartc-tick-h, .sartc-mwork.sartc-tick-h { left: 25%; }
+.sartc-chips { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 3px 0 0; font-size: 12px; font-weight: 600; }
+.sartc-chip { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.sartc-mini { position: relative; display: inline-block; width: 40px; height: 6px; border-radius: 999px; background: rgba(0, 0, 0, .16); background: color-mix(in srgb, var(--stb-ink, #000) 20%, transparent); overflow: hidden; }
+.sartc-mfill { --sartc-fill: var(--accent); }
+.sartc-chip.is-full .sartc-mfill { --sartc-fill: var(--brand-line); }
+.sartc-cv { font-variant-numeric: tabular-nums; }
+.sartc-next { margin: 2px 0 0; font-size: 12px; font-weight: 600; opacity: .92; }
+.sartw0 { width: 0%; } .sartw5 { width: 5%; } .sartw10 { width: 10%; } .sartw15 { width: 15%; } .sartw20 { width: 20%; } .sartw25 { width: 25%; } .sartw30 { width: 30%; } .sartw35 { width: 35%; } .sartw40 { width: 40%; } .sartw45 { width: 45%; } .sartw50 { width: 50%; } .sartw55 { width: 55%; } .sartw60 { width: 60%; } .sartw65 { width: 65%; } .sartw70 { width: 70%; } .sartw75 { width: 75%; } .sartw80 { width: 80%; } .sartw85 { width: 85%; } .sartw90 { width: 90%; } .sartw95 { width: 95%; } .sartw100 { width: 100%; }
+@media (prefers-reduced-motion: reduce) { .sartc-fill, .sartc-mfill { transition: none; } .sartc-gain { animation: none; } }
 img.sart-filter.sart-ruin { filter: grayscale(.7) brightness(.85); }
 img.sart-filter.sart-work { filter: saturate(.7); }
 .sart-q { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 2px dashed currentColor; border-radius: 8px; font-weight: 800; opacity: .6; }
