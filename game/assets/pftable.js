@@ -58,7 +58,7 @@
     var eng = FE.create(host, { flat: true, cols: cols, rows: rows, scale: sc, speed: 1, terrain: function () { return ''; } });
     var av = S.top.querySelector('.pfc-foe .pfc-av'), ar = av ? rel(S, av.getBoundingClientRect()) : { x: w * .85, y: h * .2, h: h * .28 };
     function colOf(x) { return (x - c / 2) / (c + 1); } function rowOf(y) { return (y - c * .86) / (c + 1); }
-    eng.add('me', { rig: 'gnome', sheet: cfg.gnome || 'assets/img/fight/rig-gnome.png', col: colOf(w * .14), row: rowOf(h * .985), side: 'me', name: 'You', hp: 20 });
+    eng.add('me', { rig: 'gnome', sheet: cfg.gnome || 'assets/img/fight/rig-gnome.png', col: colOf(w * .13), row: rowOf(h * .97), side: 'me', name: 'You', hp: 20 });
     eng.add('foe', { rig: slug, sheet: cfg.foe ? cfg.foe(slug) : 'assets/img/fight/rig-' + slug + '.png', col: colOf(ar.x), row: rowOf(ar.t + ar.h * .96), flip: true, side: 'foe', name: slug, hp: 12 });
     S.eng = eng; S.feW = w; S.feH = h; S.wrap.classList.add('pft-fe-on'); if (S.gnome) S.gnome.style.display = 'none';
   }
@@ -69,10 +69,9 @@
   function fit(S) {
     if (S.eng && (Math.abs(S.wrap.clientWidth - S.feW) > 4 || Math.abs(S.wrap.clientHeight - S.feH) > 4)) { clearTimeout(S.feT); S.feT = setTimeout(function () { if (S.root.isConnected) mountEngine(S); }, 120); }
     var w = S.wrap.clientWidth, h = S.wrap.clientHeight, b = S.board, bw = b.offsetWidth, bh = b.offsetHeight; if (!w || !h || !bw || !bh) return;
-    var bb = (bw + bh) / Math.SQRT2;   // width of the diamond the board makes; its height is half of that (tilt 60 deg)
-    S.k = Math.max(.2, Math.min(w * .72 / bb, h * .56 / (bb * .5)));
+    S.k = Math.max(.2, Math.min(w * .62 / bw, h * .46 / (bh * Math.cos(38 * Math.PI / 180))));   // a straight grid, tilted back 38 degrees: the faces of the pieces stay readable
     S.root.style.setProperty('--pft-k', S.k.toFixed(3));
-    S.root.style.setProperty('--pft-dy', Math.round(h * .06) + 'px'); S.root.style.setProperty('--pft-dx', Math.round(w * .05) + 'px');
+    S.root.style.setProperty('--pft-dy', Math.round(h * .08) + 'px'); S.root.style.setProperty('--pft-dx', '0px');
     S.root.style.setProperty('--pft-fs', Math.round(Math.min(h * .3, w * .24)) + 'px');
     if (S.world) syncPieces(S);
   }
@@ -131,23 +130,20 @@
   function pcInfo(S, c) {
     var cv = c.querySelector('canvas'); if (!cv || !cv.width) return null;
     var r = rel(S, c.getBoundingClientRect()), lab = c.getAttribute('aria-label') || '', m = /, ([a-z]+) (\d+)\./.exec(lab);
-    return { c: c, cv: cv, cx: r.x, cy: r.y, pw: r.w * .56, who: ownerOf(c) || (c.classList.contains('pfb-env') ? 'env' : 'none'), ghost: c.classList.contains('pfb-planned'), gone: c.classList.contains('pfb-gone'), type: m ? m[1] : '', val: m ? m[2] : '', id: c.dataset.id };
+    return { c: c, cv: cv, cx: r.x, cy: r.y, pw: r.w * .64, ph: r.h * .4, who: ownerOf(c) || (c.classList.contains('pfb-env') ? 'env' : 'none'), ghost: c.classList.contains('pfb-planned'), gone: c.classList.contains('pfb-gone'), type: m ? m[1] : '', val: m ? m[2] : '', id: c.dataset.id };
   }
   function buildPc(S, i) {
-    var pw = Math.max(34, i.pw), ph2 = pw / 2, th = Math.max(7, pw * .15), cv = i.cv, aw = pw * 1.22, ah = cv.width ? aw * cv.height / cv.width : aw * .7;
-    var own = i.who === 'foe' ? '#cbb6f5' : i.who === 'me' ? '#ffd96b' : '#c9a96e', dk = i.who === 'foe' ? '#4e3a8a' : i.who === 'me' ? '#8a5a12' : '#4a2c1a', dk2 = i.who === 'foe' ? '#33266b' : i.who === 'me' ? '#5e3a08' : '#321d10';
-    var ox = (aw - pw) / 2;
-    var e = el('div', 'pft-pc' + (i.ghost ? ' ghost' : '') + (i.gone ? ' gone' : '') + (i.rank ? ' last' : '')); e.style.width = pw + 'px'; e.style.height = (ah + ph2 + th) + 'px';
-    var sv = '<svg width="' + pw + '" height="' + (ph2 + th + 2) + '" viewBox="0 0 ' + pw + ' ' + (ph2 + th + 2) + '" style="top:' + (ah - ph2 / 2) + 'px">' +
-      '<polygon points="0,' + ph2 / 2 + ' ' + pw / 2 + ',' + ph2 + ' ' + pw / 2 + ',' + (ph2 + th) + ' 0,' + (ph2 / 2 + th) + '" fill="' + dk + '" stroke="#1a0f08" stroke-width="1.5"/>' +
-      '<polygon points="' + pw / 2 + ',' + ph2 + ' ' + pw + ',' + ph2 / 2 + ' ' + pw + ',' + (ph2 / 2 + th) + ' ' + pw / 2 + ',' + (ph2 + th) + '" fill="' + dk2 + '" stroke="#1a0f08" stroke-width="1.5"/>' +
-      '<polygon points="' + pw / 2 + ',0 ' + pw + ',' + ph2 / 2 + ' ' + pw / 2 + ',' + ph2 + ' 0,' + ph2 / 2 + '" fill="' + own + '" stroke="' + (i.rank ? '#fff' : '#1a0f08') + '" stroke-width="' + (i.rank ? 3 : 1.5) + '"/></svg>';
-    e.innerHTML = sv;
+    var pw = Math.max(34, i.pw), ph2 = Math.max(20, i.ph), th = Math.max(7, pw * .13), cv = i.cv, aw = pw * 1.32, ah = cv.width ? aw * cv.height / cv.width : aw * .7, ox = (aw - pw) / 2, top = ah - ph2 * .45;
+    var own = i.who === 'foe' ? '#cbb6f5' : i.who === 'me' ? '#ffd96b' : '#c9a96e', dk = i.who === 'foe' ? '#4e3a8a' : i.who === 'me' ? '#8a5a12' : '#4a2c1a';
+    var e = el('div', 'pft-pc' + (i.ghost ? ' ghost' : '') + (i.gone ? ' gone' : '') + (i.rank ? ' last' : '')); e.style.width = pw + 'px'; e.style.height = (top + ph2 + th) + 'px';
+    e.innerHTML = '<svg width="' + pw + '" height="' + (ph2 + th + 2) + '" viewBox="0 0 ' + pw + ' ' + (ph2 + th + 2) + '" style="top:' + top + 'px">' +
+      '<rect x="0" y="' + ph2 + '" width="' + pw + '" height="' + th + '" fill="' + dk + '" stroke="#1a0f08" stroke-width="1.5"/>' +
+      '<polygon points="' + (pw * .06) + ',0 ' + (pw * .94) + ',0 ' + pw + ',' + ph2 + ' 0,' + ph2 + '" fill="' + own + '" stroke="' + (i.rank ? '#fff' : '#1a0f08') + '" stroke-width="' + (i.rank ? 3 : 1.5) + '"/></svg>';
     var c2 = el('canvas'); c2.width = cv.width; c2.height = cv.height; try { c2.getContext('2d').drawImage(cv, 0, 0); } catch (x) {} c2.style.cssText = 'left:' + (-ox) + 'px;top:0;width:' + aw + 'px;height:' + ah + 'px'; e.appendChild(c2);
-    if (i.type && !i.ghost && (i.who === 'me' || i.who === 'foe')) { var ch = el('div', 'pft-chip'); ch.textContent = i.type.charAt(0).toUpperCase() + i.type.slice(1) + ' ' + i.val; ch.style.background = TYC[i.type] || '#6b4f35'; ch.style.top = (ah + ph2 / 2 + th - 1) + 'px'; ch.style.fontSize = Math.max(10, Math.min(14, pw * .15)) + 'px'; e.appendChild(ch); }
+    if (i.type && !i.ghost && (i.who === 'me' || i.who === 'foe')) { var ch = el('div', 'pft-chip'); ch.textContent = i.type.charAt(0).toUpperCase() + i.type.slice(1) + ' ' + i.val; ch.style.background = TYC[i.type] || '#6b4f35'; ch.style.top = (top + ph2 + th - 2) + 'px'; ch.style.fontSize = Math.max(10, Math.min(14, pw * .15)) + 'px'; e.appendChild(ch); }
     if (i.rank) { var tg = el('div', 'pft-tag ' + (i.who === 'foe' ? 'foe' : 'me')); tg.textContent = String(i.rank); tg.title = (i.who === 'foe' ? 'Creature' : 'You') + ' played this' + (i.rank === 2 ? ' (latest)' : ''); e.appendChild(tg); }
-    e.style.transformOrigin = (pw / 2) + 'px ' + ah + 'px';
-    return { el: e, ax: pw / 2, ay: ah };
+    var ay = top + ph2 / 2; e.style.transformOrigin = (pw / 2) + 'px ' + ay + 'px';
+    return { el: e, ax: pw / 2, ay: ay };
   }
   function syncPieces(S) {
     if (!S.board || !S.board.isConnected) return;
@@ -176,10 +172,12 @@
     if (S.fl && who === 'me') { S.fl.el.remove(); S.fl.tile.classList.remove('pft-away'); S.fl = null; S.wrap.classList.remove('pft-holding'); }
     if (who === 'foe' && S.ifl) { S.ifl.remove(); S.ifl = null; S.foeSeen = true; }
     pose(S, who === 'me' ? 'me' : 'foe', who === 'me' ? ['pluck', 'attack'] : ['attack', 'slam', 'charge', 'pounce', 'hop', 'peck', 'strike', 'smash']);
-    function T2(x, y, sc) { return 'translate(' + (x - n.ax) + 'px,' + (y - n.ay) + 'px) scale(' + sc + ')'; }
-    var f0 = T2(from.x, from.y, .6), f3 = T2(info.cx, info.cy, 1);
-    fly(n.el, [{ transform: f0, offset: 0 }, { transform: T2((from.x + info.cx) / 2, Math.min(from.y, info.cy) - up, 1.15), offset: .5, easing: 'ease-out' }, { transform: T2(info.cx, info.cy - up * .3, 1.05), offset: .78 }, { transform: f3, offset: 1, easing: 'cubic-bezier(.7,0,1,.7)' }], 760, 'linear', function () {
-      delete S.waits[id]; n.el.remove();
+    function T2(x, y, sc, rot) { return 'translate(' + (x - n.ax) + 'px,' + (y - n.ay) + 'px) scale(' + sc + ') rotate(' + (rot || 0) + 'deg)'; }
+    var sgn = who === 'me' ? 1 : -1, ap = Math.min(from.y, info.cy) - S.wrap.clientHeight * .36, mx = (from.x + info.cx) / 2;
+    var sh = el('div', 'pft-shadow'); sh.style.left = (info.cx - info.pw * .45) + 'px'; sh.style.top = (info.cy - info.ph * .2) + 'px'; sh.style.width = (info.pw * .9) + 'px'; sh.style.height = (info.ph * .5) + 'px'; S.pcl.appendChild(sh);
+    if (sh.animate) sh.animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: .5, transform: 'scale(1)' }], { duration: 700, easing: 'ease-in', fill: 'forwards' });
+    fly(n.el, [{ transform: T2(from.x, from.y, .55, 0), offset: 0 }, { transform: T2(from.x + (mx - from.x) * .6, ap + (from.y - ap) * .25, .95, 200 * sgn), offset: .3, easing: 'ease-out' }, { transform: T2(mx, ap, 1.05, 400 * sgn), offset: .5 }, { transform: T2(info.cx - (info.cx - mx) * .35, ap + (info.cy - ap) * .55, 1.05, 620 * sgn), offset: .78, easing: 'ease-in' }, { transform: T2(info.cx, info.cy, 1, 720 * sgn), offset: 1, easing: 'cubic-bezier(.7,0,1,.7)' }], 900, 'linear', function () {
+      sh.remove(); delete S.waits[id]; n.el.remove();
       var live = S.board.querySelector('.pfb-cell[data-id="' + id + '"]'); if (live) live.classList.remove('pft-wait');
       syncPieces(S); dust(S, info.cx, info.cy, Math.max(40, info.pw));
       [S.board, S.pcl].forEach(function (b) { b.classList.remove('pft-shake'); void b.offsetWidth; b.classList.add('pft-shake'); });
