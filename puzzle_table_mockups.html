@@ -36,7 +36,7 @@ button.go{background:var(--grn);color:#10240a;border-color:#2f5a2a}
 button:disabled{opacity:.45;cursor:default}
 ul.notes{margin:0;padding-left:18px;color:var(--muted);font-size:12.5px;display:grid;gap:3px}
 /* svg pieces */
-.pn{font:800 15px system-ui,sans-serif;fill:#fff3c8;stroke:#2a1a10;stroke-width:3.2px;paint-order:stroke;text-anchor:middle}
+.pn{font:800 21px system-ui,sans-serif;fill:#fff3c8;stroke:#1a0f08;stroke-width:4.4px;paint-order:stroke;text-anchor:middle}
 .st{font:700 11px system-ui,sans-serif;fill:#f2e4c0}
 .sm{font:600 9.5px system-ui,sans-serif;fill:#c9a96e;letter-spacing:.06em}
 .fly{transition:transform .5s cubic-bezier(.25,1,.4,1)}
@@ -95,6 +95,8 @@ ul.notes{margin:0;padding-left:18px;color:var(--muted);font-size:12.5px;display:
   <ul class="notes">
     <li>Hand lives in the dock, pieces stand on the dirt strip. Nav (Map, Bag, Pals) stays on the left, Put back and Slam on the right.</li>
     <li>Creature card sits left of the creature: type, Yield, Block, then its next moves as mini pieces.</li>
+    <li>v2: one thick slab sprite (about twice as deep) is used in the hand, in flight, on the board, in the card and in the log. Owner shows on the rim and a stripe along the slab foot.</li>
+    <li>v2 readability: the last two plays get a glowing footprint and a numbered tag (1 then 2). The Played list names who played what, oldest first, newest outlined.</li>
   </ul>
 </section>
 
@@ -136,19 +138,22 @@ var ICON={
  soothe:'<path d="M-10,-6 q5,-6 10,0 t10,0 v3 q-5,6 -10,0 t-10,0Z"/><path d="M-10,4 q5,-6 10,0 t10,0 v3 q-5,6 -10,0 t-10,0Z"/>',
  item:'<path d="M-8,-4 H8 L9,10 H-9Z"/><path d="M-4,-4 Q0,-12 4,-4Z"/>'
 };
-/* a slab: ground centre at 0,0, 100 wide, 14 thick. e = edge knobs [NE,SE,SW,NW]: 1 knob, -1 hole, 0 flat */
+/* a slab: ground centre at 0,0, 100 wide, TH thick (30: about twice the first mockup). e = edge knobs [NE,SE,SW,NW]: 1 knob, -1 hole, 0 flat */
+var TH=30;
 function piece(p){
-  var c=TY[p.t],top=c,lt=sh(c,1.2),sl=sh(c,.64),sr=sh(c,.48),stitch=p.o==='foe'?'#e5d6ff':'#ffd96b',e=p.e||[0,0,0,0];
-  var mids=[[25,-26.5,7,-3.5],[25,-1.5,7,3.5],[-25,-1.5,-7,3.5],[-25,-26.5,-7,-3.5]],kn='';
+  var c=TY[p.t],top=c,lt=sh(c,1.22),sl=sh(c,.66),sr=sh(c,.46),foe=p.o==='foe',own=foe?'#cbb6f5':'#ffd96b',e=p.e||[0,0,0,0],cy=-TH;
+  var mids=[[25,cy-12.5,7,-3.5],[25,cy+12.5,7,3.5],[-25,cy+12.5,-7,3.5],[-25,cy-12.5,-7,-3.5]],kn='';
   e.forEach(function(v,k){var m=mids[k];
-    if(v===1)kn+='<ellipse cx="'+(m[0]+m[2])+'" cy="'+(m[1]+m[3])+'" rx="8" ry="4.2" fill="'+top+'" stroke="'+sr+'" stroke-width="1.2"/>';
+    if(v===1)kn+='<ellipse cx="'+(m[0]+m[2])+'" cy="'+(m[1]+m[3])+'" rx="8" ry="4.2" fill="'+top+'" stroke="'+sr+'" stroke-width="1.4"/>';
     else if(v===-1)kn+='<ellipse cx="'+(m[0]-m[2]*.35)+'" cy="'+(m[1]-m[3]*.35)+'" rx="6" ry="3.1" fill="'+sr+'" opacity=".8"/>';});
-  return '<g class="pc"><polygon points="-50,-14 0,11 0,25 -50,0" fill="'+sl+'"/><polygon points="0,11 50,-14 50,0 0,25" fill="'+sr+'"/>'+
-   '<polygon points="0,-39 50,-14 0,11 -50,-14" fill="'+top+'" stroke="'+sr+'" stroke-width="1.2"/>'+
-   '<polygon points="0,-33 41,-14 0,5 -41,-14" fill="'+lt+'" opacity=".5"/>'+
-   '<polygon points="0,-30 36,-14 0,2 -36,-14" fill="none" stroke="'+stitch+'" stroke-width="1.4" stroke-dasharray="4 3"/>'+kn+
-   '<g fill="#fff3c8" stroke="rgba(30,15,5,.6)" stroke-width="1" transform="translate(0,-22) scale(.85)">'+ICON[p.t]+'</g>'+
-   '<text class="pn" x="0" y="1">'+p.v+'</text></g>';
+  return '<g class="pc"><polygon points="-50,'+cy+' 0,'+(cy+25)+' 0,25 -50,0" fill="'+sl+'"/><polygon points="0,'+(cy+25)+' 50,'+cy+' 50,0 0,25" fill="'+sr+'"/>'+
+   '<polygon points="-50,-7 0,18 0,25 -50,0" fill="'+own+'"/><polygon points="0,18 50,-7 50,0 0,25" fill="'+sh(own,.7)+'"/>'+
+   '<polygon points="-50,'+cy+' 0,'+(cy+25)+' 0,25 -50,0 -50,'+cy+'" fill="none" stroke="#1a0f08" stroke-width="1.2"/><polygon points="0,'+(cy+25)+' 50,'+cy+' 50,0 0,25" fill="none" stroke="#1a0f08" stroke-width="1.2"/>'+
+   '<polygon points="0,'+(cy-25)+' 50,'+cy+' 0,'+(cy+25)+' -50,'+cy+'" fill="'+top+'" stroke="'+own+'" stroke-width="2.6"/>'+
+   '<polygon points="0,'+(cy-19)+' 41,'+cy+' 0,'+(cy+19)+' -41,'+cy+'" fill="'+lt+'" opacity=".5"/>'+
+   '<polygon points="0,'+(cy-16)+' 36,'+cy+' 0,'+(cy+16)+' -36,'+cy+'" fill="none" stroke="'+own+'" stroke-width="1.4" stroke-dasharray="4 3"/>'+kn+
+   '<g fill="#fff3c8" stroke="rgba(30,15,5,.7)" stroke-width="1.1" transform="translate(0,'+(cy-6)+') scale(1)">'+ICON[p.t]+'</g>'+
+   '<text class="pn" x="0" y="'+(cy+17)+'">'+p.v+'</text></g>';
 }
 var GNOME='<g class="bob"><ellipse cx="0" cy="2" rx="46" ry="11" fill="rgba(0,0,0,.35)"/>'+
  '<path d="M-28,-2 l-6,-14 h24 l4,14z" fill="#3a2414"/><path d="M10,-2 l-2,-14 h24 l6,14z" fill="#2c1a0e"/>'+
@@ -187,22 +192,22 @@ var FOEMV=[P('guard',4,[1,0,-1,0],'foe'),P('hurt',5,[0,1,0,-1],'foe')];
 var CFG={
  desk:{W:1280,H:720,N:5,tw:130,bx:660,by:318,hz:250,
   dock:{y:604,nav:true},hdr:{x:24,y:34,t:'PUZZLE FIGHT · TURN 3',sub:'Your move'},
-  gnome:{x:235,y:566,s:1.15},foe:{x:1015,y:226,s:1.1},hs:.92,bsK:.96,
-  info:{x:600,y:34,w:262,fs:13},hud:{x:24,y:70,w:190,fs:12},
+  gnome:{x:235,y:566,s:1.15},foe:{x:1015,y:226,s:1.1},hs:.92,bsK:1,
+  info:{x:600,y:34,w:262,fs:13},hud:{x:24,y:70,w:190,fs:12},log:{x:24,y:150,w:222,fs:12.5,n:4},
   tray:{cx:640,y:672,sp:120,ts:.95},act:{x:944,y:628,w:150,h:48,gap:16},pre:{x:640,y:596,fs:14},
   pre0:[{i:2,j:2,t:'guard',v:3,e:[0,-1,1,0],o:'me'},{i:3,j:1,t:'hurt',v:5,e:[1,0,0,-1],o:'foe'},{i:1,j:3,t:'heal',v:2,e:[-1,0,0,1],o:'me'}],
   target:{i:2,j:3},fA:{i:3,j:2},nav:[['MAP',24],['BAG',108],['PALS',192]]},
  port:{W:390,H:800,N:4,tw:82,bx:195,by:408,hz:228,
   dock:{y:644,nav:false},hdr:{x:14,y:32,t:'PUZZLE FIGHT · TURN 3',sub:'Your move'},
-  gnome:{x:70,y:556,s:.85},foe:{x:318,y:340,s:.95},hs:.66,bsK:.96,
-  info:{x:12,y:62,w:200,fs:12},hud:{x:168,y:534,w:210,fs:11},
+  gnome:{x:70,y:556,s:.85},foe:{x:318,y:340,s:.95},hs:.66,bsK:1,
+  info:{x:12,y:62,w:200,fs:12},hud:{x:168,y:534,w:210,fs:11},log:{x:12,y:168,w:196,fs:11,n:3},
   tray:{cx:195,y:742,sp:70,ts:.64},act:{x:22,y:652,w:166,h:38,gap:10},pre:{x:195,y:640,fs:12},
   pre0:[{i:1,j:1,t:'guard',v:3,e:[0,-1,1,0],o:'me'},{i:2,j:0,t:'hurt',v:5,e:[1,0,0,-1],o:'foe'}],
   target:{i:1,j:2},fA:{i:2,j:1},top:true},
  land:{W:800,H:360,N:3,tw:104,bx:400,by:156,hz:120,
   dock:{y:284,nav:true,small:true},hdr:{x:10,y:20,t:'FIGHT · TURN 3',sub:''},
-  gnome:{x:150,y:272,s:.62},foe:{x:626,y:156,s:.66},hs:.55,bsK:.96,
-  info:{x:440,y:8,w:128,fs:10},hud:{x:8,y:34,w:116,fs:9.5},
+  gnome:{x:150,y:272,s:.62},foe:{x:626,y:156,s:.66},hs:.55,bsK:1,
+  info:{x:440,y:8,w:128,fs:10},hud:{x:8,y:34,w:116,fs:9.5},log:{x:8,y:96,w:128,fs:9.5,n:2},
   tray:{cx:400,y:328,sp:62,ts:.5},act:{x:588,y:300,w:98,h:36,gap:8},pre:{x:400,y:278,fs:11},
   pre0:[{i:1,j:1,t:'guard',v:3,e:[0,-1,1,0],o:'me'},{i:2,j:0,t:'hurt',v:5,e:[1,0,0,-1],o:'foe'}],
   target:{i:1,j:2},fA:{i:2,j:1},nav:[['MAP',8],['BAG',60],['PALS',112]]}
@@ -222,7 +227,7 @@ SP.q=function(s){return this.svg.querySelector(s);};
 
 SP.reset=function(first){
   this.tok++;this.busy=false;this.playing=false;this.held=null;this.target=null;this.yv=18;this.bv=6;this.hp=20;
-  this.placed=this.c.pre0.map(function(o){return {i:o.i,j:o.j,t:o.t,v:o.v,e:o.e,o:o.o};});
+  this.placed=this.c.pre0.map(function(o,k){return {i:o.i,j:o.j,t:o.t,v:o.v,e:o.e,o:o.o,q:k+1};});this.seq=this.placed.length;
   this.tray=HAND.map(function(){return {state:'tray'};});
   this.build();
   this.say('<b>Your move.</b> Tap a piece in the hand, or press Play.');
@@ -248,10 +253,10 @@ SP.build=function(){
   for(j=0;j<N;j++)for(i=0;i<N;i++)s+='<polygon points="'+this.poly(i,j,1)+'" fill="'+((i+j)%2?'#3a5d34':'#31502b')+'"/>';
   var a=this.iso(.16,.16),b=this.iso(N-.16,.16),d=this.iso(N-.16,N-.16),e2=this.iso(.16,N-.16);
   s+='<polygon points="'+a+' '+b+' '+d+' '+e2+'" fill="none" stroke="#e8a317" stroke-width="1.6" stroke-dasharray="6 5" opacity=".75"/>';
-  s+='<g id="hl"></g><g id="pcs"></g></g>';
+  s+='<g id="hl"></g><g id="pcs"></g><g id="tags"></g></g>';
   /* gnome (front) */
   var g=c.gnome;s+='<g id="gnome" transform="translate('+g.x+','+g.y+') scale('+g.s+')">'+GNOME+'</g>';
-  s+=this.hudSVG()+this.infoSVG()+this.dockSVG();
+  s+=this.hudSVG()+this.infoSVG()+'<g id="log"></g>'+this.dockSVG();
   s+='<g id="cells"></g><g id="fly"></g><g id="fx"></g>';
   this.host.innerHTML='<svg class="scene" viewBox="0 0 '+c.W+' '+c.H+'" role="img" aria-label="Puzzle fight mockup">'+s+'</svg>';
   this.svg=this.host.firstChild;
@@ -311,10 +316,21 @@ SP.drawTray=function(){var me=this,L=this.q('#fly'),ts=this.c.tray.ts;
     el.style.transform=me.tf(me.slot(k),ts);el.innerHTML=piece(p);L.appendChild(el);});
 };
 SP.drawBoard=function(){
-  var arr=this.placed.slice().sort(function(a,b){return (a.i+a.j)-(b.i+b.j)||a.j-b.j;}),s='',bs=this.bs(),me=this;
-  arr.forEach(function(p){var c=me.iso(p.i+.5,p.j+.5);s+='<g transform="translate('+c[0]+','+c[1]+') scale('+bs+')">'+piece(p)+'</g>';});
-  this.q('#pcs').innerHTML=s;
+  var arr=this.placed.slice().sort(function(a,b){return (a.i+a.j)-(b.i+b.j)||a.j-b.j;}),s='',tg='',bs=this.bs(),me=this,seq=this.seq;
+  arr.forEach(function(p){var c=me.iso(p.i+.5,p.j+.5),last=p.q>seq-2;
+    if(last)s+='<polygon class="lg" points="'+me.poly(p.i,p.j,1.04)+'" fill="'+(p.o==='foe'?'rgba(203,182,245,.35)':'rgba(255,217,107,.38)')+'" stroke="'+(p.o==='foe'?'#cbb6f5':'#ffd96b')+'" stroke-width="3"/>';
+    s+='<g transform="translate('+c[0]+','+c[1]+') scale('+bs+')">'+piece(p)+'</g>';
+    if(last){var r=9+bs*3,tx=c[0]+bs*34,ty=c[1]-bs*(TH+30);
+      tg+='<g><circle cx="'+tx+'" cy="'+ty+'" r="'+r+'" fill="#fff3c8" stroke="'+(p.o==='foe'?'#6b4fb0':'#a8741a')+'" stroke-width="3"/><text x="'+tx+'" y="'+(ty+r*.38)+'" text-anchor="middle" style="font:800 '+(r*1.15)+'px system-ui,sans-serif;fill:#2a1a10">'+(p.q-(seq-2)+1)+'</text></g>';}});
+  this.q('#pcs').innerHTML=s;this.q('#tags').innerHTML=tg;this.drawLog();
 };
+SP.drawLog=function(){var L=this.c.log,fs=L.fs,rh=fs*2.2,pad=7,rows=this.placed.slice().sort(function(a,b){return a.q-b.q;}).slice(-L.n),seq=this.seq,h=fs*1.6+rows.length*rh+pad*1.5,s=panel(L.x,L.y,L.w,h);
+  s+='<text class="sm" style="font-size:'+(fs*.82)+'px" x="'+(L.x+pad+2)+'" y="'+(L.y+fs*1.2+2)+'">PLAYED, OLDEST FIRST</text>';
+  rows.forEach(function(p,k){var y=L.y+fs*1.6+pad*.5+k*rh,last=p.q>seq-2,col=p.o==='foe'?'#cbb6f5':'#ffd96b';
+    s+='<rect x="'+(L.x+pad)+'" y="'+y+'" width="'+(L.w-pad*2)+'" height="'+(rh-3)+'" fill="'+(last?'#5a3d26':'#2a1a10')+'" stroke="'+(last?col:'#6b4f35')+'" stroke-width="'+(last?2:1)+'"/>';
+    var sc=rh*1.35/100;s+='<g transform="translate('+(L.x+pad+rh*.8)+','+(y+rh*.5)+') scale('+sc+')">'+piece(p)+'</g>';
+    s+='<text class="st" style="font-size:'+fs+'px;font-weight:700;fill:'+col+'" x="'+(L.x+pad+rh*1.7)+'" y="'+(y+rh*.62)+'">'+(last?(p.q-(seq-2)+1)+'  ':'')+(p.o==='foe'?'Hog':'You')+'  '+NM[p.t]+' '+p.v+'</text>';});
+  this.q('#log').innerHTML=s;};
 SP.occ=function(i,j){return this.placed.some(function(p){return p.i===i&&p.j===j;});};
 SP.legal=function(){var N=this.c.N,out=[],me=this;
   for(var j=0;j<N;j++)for(var i=0;i<N;i++){if(me.occ(i,j))continue;
@@ -405,7 +421,7 @@ SP.slam=async function(){
   await this.slamTo(el,cell);
   if(p.t==='hurt'){this.yv=Math.max(0,this.yv-p.v);this.setBar('yf',this.yv,24,this.yv+'/24','yt');}
   await this.w(380);
-  this.placed.push({i:cell.i,j:cell.j,t:p.t,v:p.v,e:p.e,o:'me'});this.drawBoard();el.remove();
+  this.placed.push({i:cell.i,j:cell.j,t:p.t,v:p.v,e:p.e,o:'me',q:++this.seq});this.drawBoard();el.remove();
   this.tray[k].state='used';this.held=null;this.target=null;this.busy=false;
 };
 SP.bubble=function(txt,x,y,ms){var fx=this.q('#fx'),g=document.createElementNS('http://www.w3.org/2000/svg','g'),fs=this.c.info.fs*.95,w=txt.length*fs*.56+16;
@@ -422,7 +438,7 @@ SP.foeMove=async function(n,ok){
     el.setAttribute('class','fly');this.q('#foe').classList.remove('fhold');
     await this.slamTo(el,this.c.fA);
     this.bv+=p.v;this.setBar('bf',this.bv,24,String(this.bv),'bt');
-    await this.w(380);this.placed.push({i:this.c.fA.i,j:this.c.fA.j,t:p.t,v:p.v,e:p.e,o:'foe'});this.drawBoard();el.remove();
+    await this.w(380);this.placed.push({i:this.c.fA.i,j:this.c.fA.j,t:p.t,v:p.v,e:p.e,o:'foe',q:++this.seq});this.drawBoard();el.remove();
   }else{
     var b=this.bubble('No spot left!',fh[0]-6,fh[1]-this.c.tw*.34,0);
     this.say('<b>Move lost.</b> Your Guard shut the spot it wanted. Nothing to place...');
