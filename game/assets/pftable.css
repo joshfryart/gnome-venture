@@ -16,7 +16,7 @@
 /* the board plane */
 .pf-table .pfb-board { position: relative; z-index: 2; transform-origin: 50% 50%; transform: translate(var(--pft-dx, 0px), var(--pft-dy)) scale(var(--pft-k)) rotateX(38deg); transform-style: flat; background: transparent; border: 0; box-shadow: none; overflow: visible; touch-action: none; }
 .pf-table .pfb-world { background: var(--pft-felt); box-shadow: inset 0 0 0 4px #2a1a10, inset 0 0 0 6px rgba(232, 163, 23, .55); box-shadow: none;
-  filter: drop-shadow(0 2px 0 var(--pft-wood)) drop-shadow(0 2px 0 var(--pft-wood)) drop-shadow(0 2px 0 var(--pft-wood)) drop-shadow(0 2px 0 var(--pft-wood)) drop-shadow(0 2px 0 var(--pft-wood)) drop-shadow(0 2px 0 var(--pft-wood)) drop-shadow(0 2px 0 var(--pft-wood)) drop-shadow(0 2px 0 var(--pft-wood)) drop-shadow(0 2px 0 var(--pft-wood)) drop-shadow(0 2px 0 var(--pft-wood)) drop-shadow(0 2px 0 var(--pft-side)) drop-shadow(0 2px 0 var(--pft-side)); }
+  box-shadow: 0 20px 0 var(--pft-wood), 0 24px 0 var(--pft-side); }   /* the table's edge: a rectangle, so a box-shadow (a stack of drop-shadow filters re-filtered the whole board on every frame) */
 .pf-table .pfb-world .gc { background: rgba(255, 255, 255, .05); border: 0; outline: 2px solid rgba(0, 0, 0, .3); outline-offset: -1px; }
 .pf-table .pfb-world .gc:nth-child(2n) { background: rgba(0, 0, 0, .1); }
 .pf-table .pfb-zoom { display: none; }
@@ -43,6 +43,8 @@
 /* gnome (front) and creature sprites */
 .pft-gnome { position: absolute; z-index: 4; left: 1cqw; bottom: 1cqh; height: min(44cqh, 34cqw); aspect-ratio: 1 / 1; pointer-events: none; transform-origin: 50% 100%; transition: transform .3s; }
 .pft-gnome img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; image-rendering: pixelated; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .3)); }
+.pft-gnome.pft-strip { aspect-ratio: 44 / 56; overflow: hidden; }
+.pft-gnome.pft-strip img { width: 813.6%; max-width: none; object-fit: fill; }   /* the first frame of the 8-frame side strip (pfight.css .pfc-g25) */
 .pft-stage.pft-holding .pft-gnome { transform: rotate(-3deg) translateY(-2px); }
 .pft-gnome::after { content: ""; position: absolute; left: 66%; top: 33%; width: 9%; height: 5%; background: #f0c9a0; border: 2px solid #2a1a10; border-radius: 0; opacity: 0; transition: opacity .2s; }
 .pft-stage.pft-holding .pft-gnome::after { opacity: 1; }
@@ -56,7 +58,7 @@
 .pft-slab img { width: 60%; height: 60%; image-rendering: pixelated; object-fit: contain; }
 .pf-table .pf-hand .pf-tile.pft-away { opacity: 0; outline: 2px dashed #9a6b3f; outline-offset: -4px; pointer-events: auto; }
 /* the hand: slabs standing on the dock */
-.pf-table .pf-hand .pf-tile { filter: drop-shadow(0 1px 0 var(--pft-side)) drop-shadow(0 2px 0 var(--pft-side)) drop-shadow(0 3px 0 var(--pft-side)) drop-shadow(0 4px 0 var(--pft-side)) drop-shadow(0 5px 0 var(--pft-side)) drop-shadow(0 6px 0 var(--pft-side)) drop-shadow(0 7px 0 var(--pft-side)) drop-shadow(0 8px 0 var(--pft-side)); }
+.pf-table .pf-hand .pf-tile { filter: drop-shadow(0 2px 0 var(--pft-side)) drop-shadow(0 2px 0 var(--pft-side)) drop-shadow(0 4px 0 var(--pft-side)); }   /* an 8px slab: chained drop-shadows add up (0..8 in steps of 2); eight of them made a 36px streak and cost most of the frame */
 .pf-table .pf-hand .pf-tile:hover:not(.pft-away) { transform: translateY(-6px); }
 /* dust and the shock ring when a slab lands */
 .pft-dust { position: absolute; z-index: 5; width: 7px; height: 7px; background: #e6d7ae; pointer-events: none; }
@@ -78,8 +80,7 @@
 .pft-fe { position: absolute; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; }
 .pft-fe .fe-hud { display: none; }
 .pft-fe.fe-stage { padding: 0; border: 0; background: none; }
-.pft-fe-on .pfc-top .pfc-foe .pfc-av img.aimg, .pft-fe-on .pfc-top .pfc-foe .pfc-av .pf-intent-bubble { }
-.pft-fe-on .pfc-top .pfc-foe .pfc-av img.aimg { visibility: hidden; }
+.pft-fe-foe .pfc-top .pfc-foe .pfc-av img.aimg { visibility: hidden; }   /* only when the creature has a rig; otherwise its still picture stays */
 /* readability: the two newest plays are ringed in the owner's colour and numbered; the pieces have a foot stripe */
 /* what has been played: the history chips become a numbered list on the stage */
 .pf-table .pfv-bwrap > .pfc-histrow { position: absolute; z-index: 3; left: 1.5cqw; top: 20cqh; width: min(30cqw, 230px); margin: 0; padding: 6px 8px; background: #3d2a1c; border: 2px solid var(--pft-thread); box-sizing: border-box; display: block; max-height: 20cqh; overflow: hidden; }
@@ -130,3 +131,6 @@
 @media (prefers-reduced-motion: reduce) { .pft-pc.pft-score > canvas, .pft-pc.pft-struck > canvas { animation: none; } .pft-pc.pft-leave, .pft-pc.pft-used { animation-duration: .01s; } }
 .pft-stage.pft-holding > .pfc-histrow { visibility: hidden; }   /* the held piece floats where the list is */
 .pf-table .pfb-cell:focus-visible { opacity: .85; outline: 3px solid Highlight; outline-offset: -3px; }   /* keyboard focus stays visible on the (undrawn) cell */
+/* the first-turn hint under the creature's bars (pfboardv1.js .pf-barhint, centred on the bar): the bar sits at the stage's right edge here, so the hint hangs to the left of it and wraps */
+.pf-table .pf-barhint { animation: none; transform: translateX(-85%); white-space: normal; width: max-content; max-width: min(240px, 70vw); }
+.pf-table .pf-barhint::before { left: 85%; }

@@ -31,12 +31,16 @@ function pfight_table_on(array $u): bool
     return $v === '1' || ($v === 'admin' && ($u['role'] ?? '') === 'admin');
 }
 
-/** The table look's picture settings for pftable.js: the player's own gnome sheet (gnome_rig.php) and where the creature sheets are. Markup only; nothing secret. */
-function pfight_table_cfg(array $u): string
+/** The table look's settings for pftable.js, as a JSON data block (the strict Content-Security-Policy runs no inline script): the player's own gnome sheet (gnome_rig.php),
+ * the creature's slug and where the creature sheets are, and the fight engine scripts pftable.js loads itself when the page does not have them yet (a fight that arrives by an in-place swap runs no
+ * script tag in it except the data-rerun ones; adventure.php already loads them when the fight_scene setting is on). Markup only; nothing secret. */
+function pfight_table_cfg(array $u, string $slug = ''): string
 {
     require_once __DIR__ . '/gnome_rig.php';
-    $cfg = ['gnome' => gnome_rig_url($u), 'base' => url('assets/img/fight/')];
-    return '<script>window.PFT_FE=Object.assign(window.PFT_FE||{},' . json_encode($cfg, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES) . ');</script>';
+    $js = [];
+    foreach (['fightrigs.js', 'fightarch.js', 'fightengine.js'] as $f) $js[] = url('assets/' . $f . '?v=' . APP_VERSION);
+    $cfg = ['gnome' => gnome_rig_url($u), 'base' => url('assets/img/fight/'), 'js' => $js, 'slug' => preg_match('/^[a-z0-9-]+$/', $slug) ? $slug : ''];
+    return '<script type="application/json" id="pft-cfg">' . json_encode($cfg, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES) . '</script>';
 }
 
 /**
@@ -998,7 +1002,7 @@ function pfight_board_html(array $u, array &$enc, array $c, array $s): string
     }
     $h .= '<script type="application/json" id="pf-data">' . json_encode($data, JSON_HEX_TAG | JSON_HEX_AMP) . '</script>';
     if (isset($v['v1'])) { require_once __DIR__ . '/pfintro.php'; $h .= pfi_card_html($u, 'adventure', true); }   // 2.7.57: the intro card (open the first time, hidden after: the help sheet opens it again)
-    return $h . '</div><link rel="stylesheet" href="' . e(url('assets/pfight.css?v=' . APP_VERSION)) . '"><script src="' . e(url('assets/pfx.js?v=' . APP_VERSION)) . '" data-rerun defer></script><script src="' . e(url('assets/' . (isset($v['v1']) ? 'pfparts47.js' : 'pfparts.js') . '?v=' . APP_VERSION)) . '" data-rerun defer></script>' . (isset($v['v1']) ? '<link rel="stylesheet" href="' . e(url('assets/pfv1.css?v=' . APP_VERSION)) . '"><script src="' . e(url('assets/pfv1box.js?v=' . APP_VERSION)) . '" data-rerun defer></script><script src="' . e(url('assets/pfanim.js?v=' . APP_VERSION)) . '" data-rerun defer></script><script src="' . e(url('assets/pfboardv1.js?v=' . APP_VERSION)) . '" data-rerun defer></script>' . (pfight_table_on($u) ? pfight_table_cfg($u) . '<link rel="stylesheet" href="' . e(url('assets/fightengine.css?v=' . APP_VERSION)) . '"><script src="' . e(url('assets/fightrigs.js?v=' . APP_VERSION)) . '" defer></script><script src="' . e(url('assets/fightarch.js?v=' . APP_VERSION)) . '" defer></script><script src="' . e(url('assets/fightengine.js?v=' . APP_VERSION)) . '" defer></script><link rel="stylesheet" href="' . e(url('assets/pftable.css?v=' . APP_VERSION)) . '"><script src="' . e(url('assets/pftable.js?v=' . APP_VERSION)) . '" defer></script>' : '')   // v1 (stage C): its own board script (a fork of pfboard.js), so the old one stays as it is
+    return $h . '</div><link rel="stylesheet" href="' . e(url('assets/pfight.css?v=' . APP_VERSION)) . '"><script src="' . e(url('assets/pfx.js?v=' . APP_VERSION)) . '" data-rerun defer></script><script src="' . e(url('assets/' . (isset($v['v1']) ? 'pfparts47.js' : 'pfparts.js') . '?v=' . APP_VERSION)) . '" data-rerun defer></script>' . (isset($v['v1']) ? '<link rel="stylesheet" href="' . e(url('assets/pfv1.css?v=' . APP_VERSION)) . '"><script src="' . e(url('assets/pfv1box.js?v=' . APP_VERSION)) . '" data-rerun defer></script><script src="' . e(url('assets/pfanim.js?v=' . APP_VERSION)) . '" data-rerun defer></script><script src="' . e(url('assets/pfboardv1.js?v=' . APP_VERSION)) . '" data-rerun defer></script>' . (pfight_table_on($u) ? pfight_table_cfg($u, (string)($c['slug'] ?? '')) . '<link rel="stylesheet" href="' . e(url('assets/fightengine.css?v=' . APP_VERSION)) . '"><link rel="stylesheet" href="' . e(url('assets/pftable.css?v=' . APP_VERSION)) . '"><script src="' . e(url('assets/pftable.js?v=' . APP_VERSION)) . '" data-rerun defer></script>' : '')   // v1 (stage C): its own board script (a fork of pfboard.js), so the old one stays as it is
         : '<script src="' . e(url('assets/pfboard.js?v=' . APP_VERSION)) . '" data-rerun defer></script>');
 }
 
