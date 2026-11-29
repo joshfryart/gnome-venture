@@ -44,6 +44,7 @@
     new MutationObserver(function () { if (!root.isConnected) return; sweep(S, false); }).observe(board, { childList: true, subtree: true });   // the v1 script may rebuild .pfb-world: watch the board
     new MutationObserver(function () { if (!root.isConnected) return; syncHand(S); }).observe(root, { attributes: true, attributeFilter: ['aria-pressed', 'class'], subtree: true, childList: false });
     new MutationObserver(function () { if (!root.isConnected) return; stepWatch(S); }).observe(root.querySelector('.pfv-row') || root, { childList: true, subtree: true, characterData: true });
+    new MutationObserver(function () { if (!root.isConnected) return; mirrorFx(S); }).observe(board, { attributes: true, attributeFilter: ['class'], subtree: true });
     var go = root.querySelector('#pf-go'); if (go) go.addEventListener('click', function () { if (S.fl) S.fl.committed = true; }, true);
   }
 
@@ -78,7 +79,7 @@
     if (S.world) syncPieces(S);
   }
   function rel(S, r) { var s = S.wrap.getBoundingClientRect(); return { x: r.left - s.left + r.width / 2, y: r.top - s.top + r.height / 2, w: r.width, h: r.height, l: r.left - s.left, t: r.top - s.top }; }
-  function handPt(S) { var q = actRect(S, 'me'); if (q) return { x: q.l + q.w * .74, y: q.t + q.h * .4 }; var r = S.gnome.getBoundingClientRect(), s = S.wrap.getBoundingClientRect(); return { x: r.left - s.left + r.width * .7, y: r.top - s.top + r.height * .36 }; }
+  function handPt(S) { var q = actRect(S, 'me'); if (q) return { x: q.l + q.w * .5, y: Math.max(34, q.t - 18) }; /* above the head: a held piece never covers the board */ var r = S.gnome.getBoundingClientRect(), s = S.wrap.getBoundingClientRect(); return { x: r.left - s.left + r.width * .7, y: r.top - s.top + r.height * .36 }; }
   function foePt(S) { var q = actRect(S, 'foe'); if (q) return { x: q.l + q.w * .12, y: q.t + q.h * .5 }; var a = S.top.querySelector('.pfc-foe .pfc-av'); if (!a) return { x: S.wrap.clientWidth * .8, y: S.wrap.clientHeight * .2 }; var r = a.getBoundingClientRect(), s = S.wrap.getBoundingClientRect(); return { x: r.left - s.left + r.width * .12, y: r.top - s.top + r.height * .5 }; }
   function mkFl(S, canvas, w, h) {
     var f = el('div', 'pft-fl'); f.style.width = w + 'px'; f.style.height = h + 'px';
@@ -102,14 +103,14 @@
     var f = mkFl(S, cv, w, h); tile.classList.add('pft-away'); S.fl = { i: tile.dataset.i, el: f, tile: tile, w: w, h: h };
     S.wrap.classList.add('pft-holding');
     f.style.transform = T(a.x, a.y, 1, 0, 0, w, h);
-    fly(f, [{ transform: T(a.x, a.y, 1, 0, 0, w, h) }, { transform: T(hp.x, hp.y - 6, 1.15, 0, 0, w, h) }], 520, null, function () { f.classList.add('pft-held'); });
+    fly(f, [{ transform: T(a.x, a.y, 1, 0, 0, w, h) }, { transform: T(hp.x, hp.y - 6, .95, 0, 0, w, h) }], 520, null, function () { f.classList.add('pft-held'); });
   }
   function retire(S, back) {
     var o = S.fl; S.fl = null; S.wrap.classList.remove('pft-holding'); if (!o) return;
     o.el.classList.remove('pft-held');
     if (!back) { o.el.remove(); o.tile.classList.remove('pft-away'); return; }
     var a = rel(S, o.tile.getBoundingClientRect()), hp = handPt(S);
-    fly(o.el, [{ transform: T(hp.x, hp.y - 6, 1.15, 0, 0, o.w, o.h) }, { transform: T(a.x, a.y, 1, 0, 0, o.w, o.h) }], 480, null, function () { o.el.remove(); o.tile.classList.remove('pft-away'); });
+    fly(o.el, [{ transform: T(hp.x, hp.y - 6, .95, 0, 0, o.w, o.h) }, { transform: T(a.x, a.y, 1, 0, 0, o.w, o.h) }], 480, null, function () { o.el.remove(); o.tile.classList.remove('pft-away'); });
   }
 
   /* 2. a piece that appears on the board slams down from its owner's hand */
@@ -135,11 +136,25 @@
     var rar = p.m && d.mods && d.mods[p.m] ? d.mods[p.m][2] : null;
     try { return P.piece({ size: 'hand', owner: who, ik: p.ik, st: p.st, ws: p.ws, type: p.t, tag: p.tag, m: p.m, rar: rar, edges: p.e, num: p.v, tint: d.tint }); } catch (e) { return null; }
   }
+  function fxOf(c) { var l = c.classList; return l.contains('pfv-used') ? 'used' : (l.contains('pfb-leaving') || l.contains('pfb-gone')) ? 'leave' : l.contains('pfb-scoring') ? 'score' : l.contains('pfv-struck') ? 'struck' : ''; }
+  function applyFx(S, n, i) {   // resolving / leaving, mirrored from the v1 cell; a rebuilt node continues the same animation instead of restarting it
+    var key = (i.id || '') + ':' + i.fx; S.fxT = S.fxT || {}; if (!i.fx || !i.id) return;
+    var first = !S.fxT[key]; if (first) S.fxT[key] = Date.now(); var late = Date.now() - S.fxT[key];
+    n.el.classList.add('pft-' + i.fx); n.el.style.setProperty('--pft-late', (-late) + 'ms');
+    if (first && (i.fx === 'leave' || i.fx === 'used') && !reduce) dust(S, i.cx, i.cy - i.pw * .1, Math.max(40, i.pw));
+  }
   function pcInfo(S, c) {
     var cv = c.querySelector('canvas'); if (!cv || !cv.width) return null;
     var r = rel(S, c.getBoundingClientRect()), lab = c.getAttribute('aria-label') || '', m = /, ([a-z]+) (\d+)\./.exec(lab), who = ownerOf(c) || (c.classList.contains('pfb-env') ? 'env' : 'none');
     var real = realCv(S, c, who);
-    return { c: c, cv: real || cv, cx: r.x, cy: r.y + r.h * .16, pw: r.w * .9, who: who, ghost: c.classList.contains('pfb-planned'), gone: c.classList.contains('pfb-gone'), type: m ? m[1] : '', val: m ? m[2] : '', id: c.dataset.id };
+    return { c: c, cv: real || cv, cx: r.x, cy: r.y + r.h * .16, pw: r.w * .9, who: who, ghost: c.classList.contains('pfb-planned'), gone: c.classList.contains('pfb-gone'), fx: fxOf(c), type: m ? m[1] : '', val: m ? m[2] : '', id: c.dataset.id };
+  }
+  /* the number is part of the picture of the piece (bottom left corner, inside it), so it flies, spins, shrinks and leaves with the piece and can never come off it */
+  function numberOn(cx, W, H, val, col) {
+    var s = Math.max(18, W * .17), t = String(val), x = W * .16, y = H * .82 - s, ctx = cx;   // inside the body of the piece, clear of the knobs
+    ctx.save(); ctx.font = '900 ' + Math.round(s * .78) + 'px system-ui, sans-serif'; var w = Math.max(s, ctx.measureText(t).width + s * .5);
+    ctx.fillStyle = col; ctx.fillRect(x, y, w, s); ctx.lineWidth = Math.max(2, s * .12); ctx.strokeStyle = '#1a0f08'; ctx.strokeRect(x + ctx.lineWidth / 2, y + ctx.lineWidth / 2, w - ctx.lineWidth, s - ctx.lineWidth);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = Math.max(2, s * .16); ctx.strokeStyle = '#1a0f08'; ctx.strokeText(t, x + w / 2, y + s / 2 + s * .04); ctx.fillStyle = '#fff'; ctx.fillText(t, x + w / 2, y + s / 2 + s * .04); ctx.restore();
   }
   function buildPc(S, i, fly) {
     var cv = i.cv, aw = Math.max(40, i.pw), ah = cv.width ? aw * cv.height / cv.width : aw * .8, th = Math.max(6, aw * .085);
@@ -147,11 +162,20 @@
     for (var k = 1; k <= Math.round(th); k++) stack += ' drop-shadow(0 1px 0 ' + (k > th - 2 ? '#1a0f08' : side) + ')';
     var e = el('div', 'pft-pc' + (i.ghost ? ' ghost' : '') + (i.gone ? ' gone' : '') + (i.rank ? ' last' : '')); e.style.width = aw + 'px'; e.style.height = (ah + th) + 'px'; if (i.id) e.dataset.pid = i.id;
     var gs = el('div', 'pft-gsh'); gs.style.cssText = 'left:' + (aw * .1) + 'px;top:' + (ah - aw * .05) + 'px;width:' + (aw * .8) + 'px;height:' + (aw * .16) + 'px'; e.appendChild(gs);
-    var c2 = el('canvas'); c2.width = cv.width; c2.height = cv.height; try { c2.getContext('2d').drawImage(cv, 0, 0); } catch (x) {} c2.style.cssText = 'left:0;top:0;width:' + aw + 'px;height:' + ah + 'px;filter:' + (ring + stack).trim(); e.appendChild(c2);
-    if (!fly && i.val && !i.ghost && (i.who === 'me' || i.who === 'foe')) { var nb = el('div', 'pft-num'), fs = Math.max(10, aw * .13); nb.textContent = i.val; nb.title = (i.type ? i.type.charAt(0).toUpperCase() + i.type.slice(1) + ' ' : '') + i.val; nb.style.background = TYC[i.type] || '#6b4f35'; nb.style.fontSize = fs + 'px'; nb.style.minWidth = (fs * 1.4) + 'px'; nb.style.height = (fs * 1.4) + 'px'; nb.style.left = (aw * .07) + 'px'; nb.style.top = (ah - fs * 1.4 - aw * .09) + 'px'; e.appendChild(nb); }   // the number on the piece, bottom left corner, in the type colour
+    var c2 = el('canvas'); c2.width = cv.width; c2.height = cv.height; try { var cx2 = c2.getContext('2d'); cx2.drawImage(cv, 0, 0); if (i.val && !i.ghost && (i.who === 'me' || i.who === 'foe')) numberOn(cx2, c2.width, c2.height, i.val, TYC[i.type] || '#6b4f35'); } catch (x) {} c2.style.cssText = 'left:0;top:0;width:' + aw + 'px;height:' + ah + 'px;filter:' + (ring + stack).trim(); e.appendChild(c2);
     if (!fly && i.rank) { var tg = el('div', 'pft-tag ' + (i.who === 'foe' ? 'foe' : 'me')); tg.textContent = String(i.rank); tg.title = (i.who === 'foe' ? 'Creature' : 'You') + ' played this' + (i.rank === 2 ? ' (latest)' : ''); e.appendChild(tg); }
     e.style.transformOrigin = (aw / 2) + 'px ' + ah + 'px';
     return { el: e, cvs: c2, ax: aw / 2, ay: ah };
+  }
+  function mirrorFx(S) {
+    if (!S.pcl) return;
+    Array.prototype.forEach.call(S.board.querySelectorAll('.pfb-cell[data-id]'), function (c) {
+      var n = S.pcl.querySelector('.pft-pc[data-pid="' + c.dataset.id + '"]'); if (!n) return;
+      var fx = fxOf(c), cur = /pft-(leave|used|score|struck)/.exec(n.className);
+      if ((cur && cur[1]) === fx) return;
+      n.classList.remove('pft-leave', 'pft-used', 'pft-score', 'pft-struck'); void n.offsetWidth;
+      if (fx) { var i = pcInfo(S, c); if (i) { i.fx = fx; applyFx(S, { el: n }, i); } }
+    });
   }
   function syncPieces(S) {
     if (!S.board || !S.board.isConnected) return;
@@ -161,7 +185,7 @@
     var list = cells.map(function (c) { return pcInfo(S, c); }).filter(Boolean);
     var play = list.filter(function (i) { return (i.who === 'me' || i.who === 'foe') && !i.gone && !i.ghost && i.id; }).sort(function (a, b) { return (+a.id) - (+b.id); }), last = play.slice(-2);
     if (!S.root.classList.contains('pf-opening')) last.forEach(function (i, k) { i.rank = k + 1; });   // no 'newest' marks while the opening is being set
-    list.sort(function (a, b) { return a.cy - b.cy; }).forEach(function (i) { var n = buildPc(S, i); n.el.style.transform = 'translate(' + (i.cx - n.ax) + 'px,' + (i.cy - n.ay) + 'px)'; n.el.dataset.t = n.el.style.transform; n.el.style.zIndex = String(Math.round(i.cy)); L.appendChild(n.el); });
+    list.sort(function (a, b) { return a.cy - b.cy; }).forEach(function (i) { var n = buildPc(S, i); n.el.style.transform = 'translate(' + (i.cx - n.ax) + 'px,' + (i.cy - n.ay) + 'px)'; n.el.dataset.t = n.el.style.transform; applyFx(S, n, i); n.el.style.zIndex = String(Math.round(i.cy)); L.appendChild(n.el); });
   }
   function dust(S, x, y, size) {
     for (var i = 0; i < 8; i++) {
