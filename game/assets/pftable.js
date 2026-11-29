@@ -74,7 +74,7 @@
     S.root.style.setProperty('--pft-k', S.k.toFixed(3));
     S.root.style.setProperty('--pft-dy', Math.round(h * .06) + 'px'); S.root.style.setProperty('--pft-dx', Math.round(w * .05) + 'px');
     S.root.style.setProperty('--pft-fs', Math.round(Math.min(h * .3, w * .24)) + 'px');
-    if (S.world) marks(S);
+    if (S.world) syncPieces(S);
   }
   function rel(S, r) { var s = S.wrap.getBoundingClientRect(); return { x: r.left - s.left + r.width / 2, y: r.top - s.top + r.height / 2, w: r.width, h: r.height, l: r.left - s.left, t: r.top - s.top }; }
   function handPt(S) { var q = actRect(S, 'me'); if (q) return { x: q.l + q.w * .74, y: q.t + q.h * .4 }; var r = S.gnome.getBoundingClientRect(), s = S.wrap.getBoundingClientRect(); return { x: r.left - s.left + r.width * .7, y: r.top - s.top + r.height * .36 }; }
@@ -123,18 +123,41 @@
       var who = ownerOf(c); if (first || !who || reduce) continue;
       slam(S, c, id, who);
     }
-    marks(S);
+    syncPieces(S);
   }
-  /* readability: the two newest plays (highest piece ids) get a ring in the owner's colour and a number tag, 1 then 2 */
-  function marks(S) {
-    var cells = Array.prototype.slice.call(S.world.querySelectorAll('.pfb-cell[data-id]')).filter(function (c) { return ownerOf(c) && !c.classList.contains('pfb-gone') && !c.classList.contains('pfb-planned'); });
-    cells.sort(function (a, b) { return (+a.dataset.id) - (+b.dataset.id); });
-    var last = cells.slice(-2), old = S.tags || []; old.forEach(function (t) { t.remove(); }); S.tags = [];
-    cells.forEach(function (c) { c.classList.remove('pft-last', 'pft-lme', 'pft-lfoe'); });
-    last.forEach(function (c, k) {
-      c.classList.add('pft-last', ownerOf(c) === 'me' ? 'pft-lme' : 'pft-lfoe'); if (c.classList.contains('pft-wait')) return;
-      var r = rel(S, c.getBoundingClientRect()), t = el('div', 'pft-tag ' + (ownerOf(c) === 'me' ? 'me' : 'foe')); t.textContent = String(k + 1 + (2 - last.length)); t.style.left = r.x + 'px'; t.style.top = (r.t + r.h * .3) + 'px'; t.title = (ownerOf(c) === 'me' ? 'You' : 'Creature') + ' played this' + (k + 1 === last.length ? ' (latest)' : ''); S.wrap.appendChild(t); S.tags.push(t);
-    });
+  /* readability (three reviews agreed): pieces are drawn UPRIGHT on an iso base plate in the owner's colour, projected from the cell centres of the tilted plane.
+     The plane keeps the felt, the grid and the hit-testing; its cells are invisible. Each piece: a plate with real thickness, the v1 art standing on it, an effect chip, and for the two newest plays a number tag. */
+  var TYC = { hurt: '#c2412f', guard: '#3d7fb0', heal: '#58a043', charm: '#d4689a', soothe: '#7d67c0', trick: '#8a6ad0', item: '#d09a2c' };
+  function pcInfo(S, c) {
+    var cv = c.querySelector('canvas'); if (!cv || !cv.width) return null;
+    var r = rel(S, c.getBoundingClientRect()), lab = c.getAttribute('aria-label') || '', m = /, ([a-z]+) (\d+)\./.exec(lab);
+    return { c: c, cv: cv, cx: r.x, cy: r.y, pw: r.w * .56, who: ownerOf(c) || (c.classList.contains('pfb-env') ? 'env' : 'none'), ghost: c.classList.contains('pfb-planned'), gone: c.classList.contains('pfb-gone'), type: m ? m[1] : '', val: m ? m[2] : '', id: c.dataset.id };
+  }
+  function buildPc(S, i) {
+    var pw = Math.max(34, i.pw), ph2 = pw / 2, th = Math.max(7, pw * .15), cv = i.cv, aw = pw * 1.22, ah = cv.width ? aw * cv.height / cv.width : aw * .7;
+    var own = i.who === 'foe' ? '#cbb6f5' : i.who === 'me' ? '#ffd96b' : '#c9a96e', dk = i.who === 'foe' ? '#4e3a8a' : i.who === 'me' ? '#8a5a12' : '#4a2c1a', dk2 = i.who === 'foe' ? '#33266b' : i.who === 'me' ? '#5e3a08' : '#321d10';
+    var ox = (aw - pw) / 2;
+    var e = el('div', 'pft-pc' + (i.ghost ? ' ghost' : '') + (i.gone ? ' gone' : '') + (i.rank ? ' last' : '')); e.style.width = pw + 'px'; e.style.height = (ah + ph2 + th) + 'px';
+    var sv = '<svg width="' + pw + '" height="' + (ph2 + th + 2) + '" viewBox="0 0 ' + pw + ' ' + (ph2 + th + 2) + '" style="top:' + (ah - ph2 / 2) + 'px">' +
+      '<polygon points="0,' + ph2 / 2 + ' ' + pw / 2 + ',' + ph2 + ' ' + pw / 2 + ',' + (ph2 + th) + ' 0,' + (ph2 / 2 + th) + '" fill="' + dk + '" stroke="#1a0f08" stroke-width="1.5"/>' +
+      '<polygon points="' + pw / 2 + ',' + ph2 + ' ' + pw + ',' + ph2 / 2 + ' ' + pw + ',' + (ph2 / 2 + th) + ' ' + pw / 2 + ',' + (ph2 + th) + '" fill="' + dk2 + '" stroke="#1a0f08" stroke-width="1.5"/>' +
+      '<polygon points="' + pw / 2 + ',0 ' + pw + ',' + ph2 / 2 + ' ' + pw / 2 + ',' + ph2 + ' 0,' + ph2 / 2 + '" fill="' + own + '" stroke="' + (i.rank ? '#fff' : '#1a0f08') + '" stroke-width="' + (i.rank ? 3 : 1.5) + '"/></svg>';
+    e.innerHTML = sv;
+    var c2 = el('canvas'); c2.width = cv.width; c2.height = cv.height; try { c2.getContext('2d').drawImage(cv, 0, 0); } catch (x) {} c2.style.cssText = 'left:' + (-ox) + 'px;top:0;width:' + aw + 'px;height:' + ah + 'px'; e.appendChild(c2);
+    if (i.type && !i.ghost && (i.who === 'me' || i.who === 'foe')) { var ch = el('div', 'pft-chip'); ch.textContent = i.type.charAt(0).toUpperCase() + i.type.slice(1) + ' ' + i.val; ch.style.background = TYC[i.type] || '#6b4f35'; ch.style.top = (ah + ph2 / 2 + th - 1) + 'px'; ch.style.fontSize = Math.max(10, Math.min(14, pw * .15)) + 'px'; e.appendChild(ch); }
+    if (i.rank) { var tg = el('div', 'pft-tag ' + (i.who === 'foe' ? 'foe' : 'me')); tg.textContent = String(i.rank); tg.title = (i.who === 'foe' ? 'Creature' : 'You') + ' played this' + (i.rank === 2 ? ' (latest)' : ''); e.appendChild(tg); }
+    e.style.transformOrigin = (pw / 2) + 'px ' + ah + 'px';
+    return { el: e, ax: pw / 2, ay: ah };
+  }
+  function syncPieces(S) {
+    if (!S.board || !S.board.isConnected) return;
+    var L = S.pcl; if (!L) { L = S.pcl = el('div', 'pft-pcs'); S.wrap.insertBefore(L, S.top); }
+    var keep = Array.prototype.filter.call(L.children, function (n) { return n.classList.contains('pft-flying'); }); L.innerHTML = ''; keep.forEach(function (n) { L.appendChild(n); });
+    var cells = Array.prototype.slice.call(S.board.querySelectorAll('.pfb-cell')).filter(function (c) { return !c.classList.contains('pfb-lit') && !(c.dataset.id && S.waits[c.dataset.id]); });
+    var list = cells.map(function (c) { return pcInfo(S, c); }).filter(Boolean);
+    var play = list.filter(function (i) { return (i.who === 'me' || i.who === 'foe') && !i.gone && !i.ghost && i.id; }).sort(function (a, b) { return (+a.id) - (+b.id); }), last = play.slice(-2);
+    last.forEach(function (i, k) { i.rank = k + 1; });
+    list.sort(function (a, b) { return a.cy - b.cy; }).forEach(function (i) { var n = buildPc(S, i); n.el.style.transform = 'translate(' + (i.cx - n.ax) + 'px,' + (i.cy - n.ay) + 'px)'; n.el.style.zIndex = String(Math.round(i.cy)); L.appendChild(n.el); });
   }
   function dust(S, x, y, size) {
     for (var i = 0; i < 8; i++) {
@@ -146,20 +169,20 @@
     if (r.animate) { var ra = r.animate([{ transform: 'scaleY(.5) scale(.4)', opacity: .8 }, { transform: 'scaleY(.5) scale(1.4)', opacity: 0 }], { duration: 450, easing: 'ease-out' }); ra.onfinish = function () { r.remove(); }; } else r.remove();
   }
   function slam(S, c, id, who) {
-    var cv = c.querySelector('canvas'), r = c.getBoundingClientRect(), t = rel(S, r), lw = c.offsetWidth || 60, lh = c.offsetHeight || 60, k = S.k;
-    S.waits[id] = 1; c.classList.add('pft-wait');
-    var from = who === 'me' ? handPt(S) : foePt(S), f = mkFl(S, cv, lw, lh), up = Math.max(60, S.wrap.clientHeight * .28);
+    var info = pcInfo(S, c); if (!info) return;
+    S.waits[id] = 1; c.classList.add('pft-wait'); syncPieces(S);
+    var n = buildPc(S, info), from = who === 'me' ? handPt(S) : foePt(S), up = Math.max(60, S.wrap.clientHeight * .28);
+    n.el.classList.add('pft-flying'); n.el.style.zIndex = '9999'; S.pcl.appendChild(n.el);
     if (S.fl && who === 'me') { S.fl.el.remove(); S.fl.tile.classList.remove('pft-away'); S.fl = null; S.wrap.classList.remove('pft-holding'); }
     if (who === 'foe' && S.ifl) { S.ifl.remove(); S.ifl = null; S.foeSeen = true; }
     pose(S, who === 'me' ? 'me' : 'foe', who === 'me' ? ['pluck', 'attack'] : ['attack', 'slam', 'charge', 'pounce', 'hop', 'peck', 'strike', 'smash']);
-    var hs = Math.min(1.2, Math.max(.5, 64 / Math.max(lw, 1) * 1.6));
-    var f0 = T(from.x, from.y, hs, 0, 0, lw, lh), f1 = T((from.x + t.x) / 2, Math.min(from.y, t.y) - up, k * 1.25, 30, 20, lw, lh), f2 = T(t.x, t.y - up * .35, k * 1.1, 60, 45, lw, lh), f3 = T(t.x, t.y, k, 60, 45, lw, lh);
-    f.style.transform = f0;
-    fly(f, [{ transform: f0, offset: 0 }, { transform: f1, offset: .5, easing: 'ease-out' }, { transform: f2, offset: .78 }, { transform: f3, offset: 1, easing: 'cubic-bezier(.7,0,1,.7)' }], 760, 'linear', function () {
-      delete S.waits[id]; f.remove();
-      var live = S.board.querySelector('.pfb-cell[data-id="' + id + '"]'); if (live) live.classList.remove('pft-wait'); marks(S);
-      dust(S, t.x, t.y, Math.max(40, Math.abs(r.width)));
-      S.board.classList.remove('pft-shake'); void S.board.offsetWidth; S.board.classList.add('pft-shake');
+    function T2(x, y, sc) { return 'translate(' + (x - n.ax) + 'px,' + (y - n.ay) + 'px) scale(' + sc + ')'; }
+    var f0 = T2(from.x, from.y, .6), f3 = T2(info.cx, info.cy, 1);
+    fly(n.el, [{ transform: f0, offset: 0 }, { transform: T2((from.x + info.cx) / 2, Math.min(from.y, info.cy) - up, 1.15), offset: .5, easing: 'ease-out' }, { transform: T2(info.cx, info.cy - up * .3, 1.05), offset: .78 }, { transform: f3, offset: 1, easing: 'cubic-bezier(.7,0,1,.7)' }], 760, 'linear', function () {
+      delete S.waits[id]; n.el.remove();
+      var live = S.board.querySelector('.pfb-cell[data-id="' + id + '"]'); if (live) live.classList.remove('pft-wait');
+      syncPieces(S); dust(S, info.cx, info.cy, Math.max(40, info.pw));
+      [S.board, S.pcl].forEach(function (b) { b.classList.remove('pft-shake'); void b.offsetWidth; b.classList.add('pft-shake'); });
     });
   }
 
