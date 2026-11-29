@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.9.81
+- **Puzzle fights: the result card waits for the last turn to finish playing.** The win or defeat card no longer shows over the replay of the final moves (with a Collect / Continue button that did nothing until the replay ended): it fades in when the replay is over, and its button works at once. A tap anywhere on the fight during that last replay skips it straight to the card. (The 2.6.78 hold was beaten by the full-screen fight's card rule.) Test: tests/pf_endwait.sh.
+
 ## 2.9.11
 - **World map: the closed-gate card closes with its X** (closing it moved focus back to the gate, which opened the card again). The card is shorter: the label, the "You hold 3 of 14" line, and "How do I get a Seal?" folded.
 
