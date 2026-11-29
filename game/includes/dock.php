@@ -436,6 +436,8 @@ function dock_actions(array $u, string $page): array
     $out = [];
     foreach (['L', 'R'] as $s) $out[$s] = array_key_exists($s, $spec) ? $spec[$s] : $def[$s];   // null = an empty slot
     $out['watch'] = !empty($spec['watch']);   // the script redraws the dock when this page's own buttons change (select mode, disabled buttons)
+    if (!empty($spec['pin'])) { $out['pin'] = (string)$spec['pin']; $out['pinKey'] = (string)($spec['pinKey'] ?? ''); }   // 2.9.82: this side's strip stays open (the Trail); pinKey = the walk, so a fold lasts only for that walk
+    if (isset($spec['stance'])) $out['stance'] = (string)$spec['stance'];
     return $out;
 }
 
@@ -647,11 +649,15 @@ function dock_page_spec(string $page): array
                     dock_remote('Gather', '🧺', ['sel' => '.trailfoot [data-pop="hubpop-tgather"]']),
                     dock_remote('Wander', '🌿', ['sel' => '.trailfoot [data-pop="hubpop-twander"]']),
                     dock_remote('Way on', '🚶', ['sel' => '.trailfoot form:has(input[value="trail_walkon"]) button']),   // 2.9.0: the Walk to the way on button is hidden in short landscape, so the menu carries it
-                    dock_remote('Sneak', '🤫', ['sel' => '.trailfoot form:has(input[name="mode"][value="sneak"]) button']),
-                    dock_remote('Hunt', '🏹', ['sel' => '.trailfoot form:has(input[name="mode"][value="hunt"]) button']),
+                    dock_remote('Sneak', '🤫', ['sel' => '.trailfoot form:has(input[name="mode"][value="sneak"]) button'], ['press' => 1, 'onLabel' => 'Sneaking']),   // 2.9.82: a stance: the page button's aria-pressed lights the tile (ON tag, label, aria-pressed)
+                    dock_remote('Hunt', '🏹', ['sel' => '.trailfoot form:has(input[name="mode"][value="hunt"]) button'], ['press' => 1, 'onLabel' => 'Hunting']),
                     dock_remote('Turn back', '↩️', ['sel' => '.trailfoot form:has(input[value="trail_back"]) button']),
                 ], '', '', 'On the Trail');
-            return ['watch' => true, 'L' => dock_remote('Quick', '＋', ['quick' => 'use']), 'R' => $R];
+            $scA = null;
+            if (!$enc && $exA) try { $scA = function_exists('trail_scene') ? trail_scene($exA) : null; } catch (Throwable $e) { $scA = null; }
+            if (!$scA) return ['watch' => true, 'L' => dock_remote('Quick', '＋', ['quick' => 'use']), 'R' => $R];
+            // 2.9.82: on a Trail tile walk the right strip is always open (dock.js pins it; a tap on Trail folds it for this walk). stance = the current way of walking.
+            return ['watch' => true, 'L' => dock_remote('Quick', '＋', ['quick' => 'use']), 'R' => $R, 'pin' => 'R', 'pinKey' => (string)$exA['id'], 'stance' => (string)($scA['st']['stance'] ?? '')];
         case 'town.php':
             // Do here: the page's own small actions (wave, sit, snack, rock-paper-scissors, festival, quiz). Greyed when the page does not offer them.
             return ['watch' => true, 'L' => dock_action('Do here', '🎈', '', [

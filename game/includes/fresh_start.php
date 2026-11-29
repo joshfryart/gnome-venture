@@ -66,6 +66,7 @@ const FRESH_USER_TABLES = [
 
 /** Same, for tables that are created on first use by their feature: a missing table is skipped. */
 const FRESH_LAZY_TABLES = [
+    'user_items_ever' => 'user_id',   // 2.9.82: a fresh start forgets what was owned (Known at the Stalls' leaves come back)
     'cats' => 'user_id', 'catfish_state' => 'user_id', 'cat_book' => 'user_id', 'cat_ribbons' => 'user_id', 'catfish_items' => 'user_id',
     'ppal_releases' => 'user_id', 'ppal_found' => 'user_id', 'ppal_trophies' => 'user_id', 'ppal_spawns' => 'user_id', 'ppal_jobs' => 'user_id',
     'user_hybrids' => 'user_id', 'trek_ms' => 'user_id', 'trek_runs' => 'user_id', 'stop_prog' => 'user_id',

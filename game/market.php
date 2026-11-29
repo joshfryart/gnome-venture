@@ -64,7 +64,8 @@ page_header('Trading Post');
                JOIN items i ON i.id = l.item_id JOIN users s ON s.id = l.seller_id
                WHERE l.qty > 0 AND " . gnome_in_play_sql('s') . ($search !== '' ? ' AND LOWER(i.name) LIKE ?' : '') . ' ORDER BY i.name, l.price LIMIT 60',
         $search !== '' ? ['%' . mb_strtolower($search) . '%'] : [])->fetchAll();
-    $IL = item_lookups(); ?>
+    $IL = item_lookups();
+    $leafOn = known_stalls_on($uid); ?>
   <form method="get" class="inline search"><input type="hidden" name="t" value="buy">
     <input name="q" value="<?= e($search) ?>" placeholder="Search: radish, sapling, geode…"> <button class="btn small">Search</button></form>
   <?php if (!$rows): ?><p class="muted">Nothing for sale<?= $search !== '' ? ' matching “' . e($search) . '”' : '' ?> yet. Be the first: put something on your stall!</p>
@@ -79,7 +80,7 @@ page_header('Trading Post');
           echo shop_tile(['id' => (int)$r['id'], 'item' => $it, 'price' => (int)$r['price'], 'max' => (int)$r['qty'], 'mini' => '<span class="sby">' . e((string)$r['seller']) . '</span>',
               'info' => $info, 'badge' => (string)(int)$r['qty'], 'badgeTitle' => 'Available', 'mode' => 'buy', 'action' => url('market.php?t=buy'),
               'open' => !$mineRow && !$why, 'qtyName' => 'qty', 'fields' => ['id' => (int)$r['id']], 'dim' => $mineRow, 'offNote' => $mineRow ? 'Yours' : '',
-              'coins' => !$mineRow && !$why ? (int)$u['coins'] : null]);
+              'coins' => !$mineRow && !$why ? (int)$u['coins'] : null, 'newLeaf' => $leafOn && !$mineRow && known_stalls_leaf($uid, (int)$r['item_id'], true)]);   // 2.9.82 Known at the Stalls
       endforeach; ?>
     </div></div></div>
   <?php endif; ?>

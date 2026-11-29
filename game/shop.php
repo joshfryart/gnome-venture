@@ -183,7 +183,8 @@ if (($shop['shop_type'] ?? '') === 'florist') { require_once __DIR__ . '/include
     }
     require_once __DIR__ . '/includes/pfdeck.php';
     if (!pfd_gear_open($u)) $stock = array_values(array_filter($stock, fn($r) => !pfd_gear_slug((string)$r['slug'])));   // 2.7.08: belts only for admins (or everyone once pfight_v1 is on for all)
-    usort($stock, fn($a, $b) => [shop_cat_rank($a), $a['name']] <=> [shop_cat_rank($b), $b['name']]);   // v0.7.83: grouped in chip order ?>
+    usort($stock, fn($a, $b) => [shop_cat_rank($a), $a['name']] <=> [shop_cat_rank($b), $b['name']]);   // v0.7.83: grouped in chip order
+    $leafOn = known_stalls_on((int)$u['id']);   // 2.9.82 Known at the Stalls: a leaf on every shelf item this gnome has never owned ?>
   <div class="shopwrap">
   <?= $open ? shop_basket_html('buy', url('shop.php?id=' . $sid)) : '' ?>
   <?= shop_chips($stock, 'buy') ?>
@@ -230,11 +231,11 @@ if (($shop['shop_type'] ?? '') === 'florist') { require_once __DIR__ . '/include
       $priceHtml = money($myPrice) . ($myPrice < (int)$s['current_price'] ? ' <s class="muted">' . number_format((int)$s['current_price']) . '</s>' : '');
       echo shop_tile(['id' => (int)$s['id'], 'item' => $item, 'piece' => $wearPiece, 'price' => $myPrice, 'max' => (int)$s['current_stock'] + $back, 'priceHtml' => $priceHtml, 'mini' => shop_mini(implode(' ', $tags)),
           'tags' => $tags, 'info' => $info, 'dim' => $read || $beltLow || (bool)$wearBlock, 'offNote' => $read ? '✔ Read' : ($beltLow ? 'Level ' . $beltNeed : ($wearBlock ? 'Locked' : '')), 'badge' => (string)((int)$s['current_stock'] + $back), 'mode' => 'buy', 'action' => url('shop.php?id=' . $sid), 'open' => (bool)$open, 'basket' => true,
-          'coins' => $open ? $fresh : null]);
+          'coins' => $open ? $fresh : null, 'newLeaf' => $leafOn && known_stalls_leaf((int)$u['id'], (int)$s['iid'], true)]);
   endforeach; ?>
   </div></div>
   </div>
-  <?= $slOn ? seed_ladder_locked_html($u, $shop, $slLocked, (bool)$open) : '' ?>
+  <?= $slOn ? seed_ladder_locked_html($u, $shop, $slLocked, (bool)$open, $leafOn) : '' ?>
   <?php if ($stock && $friendOff): ?><p class="help">💛 Prices include your friends discount.</p><?php endif; ?>
   <?php if (!$stock): ?><p class="muted">The shelves are bare. New stock arrives every <?= (int)$shop['restock_minutes'] ?> minutes or so.</p><?php endif; ?>
 

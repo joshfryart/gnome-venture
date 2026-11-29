@@ -128,7 +128,7 @@ body.dock-on { --dock-h: 106px; }
 @media (orientation: landscape) {
   .dockroot { display: block; }
   body.dock-on header.banner, body.dock-on .statusstrip, body.dock-on .bottombar, body.dock-on nav.side, body.dock-on .rail, body.dock-on .tripstrip { display: none !important; }   /* the trip is in the popover now */
-  body.dock-on .wrap { padding-bottom: calc(var(--dock-h) + env(safe-area-inset-bottom, 0px) + 16px); justify-content: center; }
+  body.dock-on .wrap { padding-bottom: calc(var(--dock-h) + var(--dock-strip-h, 0px) + env(safe-area-inset-bottom, 0px) + 16px); justify-content: center; }   /* 2.9.82: + the always-open Trail strip (dock.js sets --dock-strip-h) */
   body.dock-on footer { padding-bottom: calc(var(--dock-h) + env(safe-area-inset-bottom, 0px) + 12px); }
   body.dock-on .toasts { bottom: calc(var(--dock-h) + env(safe-area-inset-bottom, 0px) + 12px); }
   /* the message list: the rail is gone, so it sits under the top of the page, as on a phone */
@@ -251,6 +251,7 @@ body.dock-on .cbed { cursor: pointer; }
   html body.dock-on .advgrid:has(> .mapcol > .trailstrip) .trailfoot { gap: 3px; margin: 0; flex-wrap: nowrap; }   /* v2.8.40: on a wide landscape screen the buttons stay (a row); on a phone's height they are hidden below */
   html body.dock-on .advgrid:has(> .mapcol > .trailstrip) .trailfoot .btn, html body.dock-on .advgrid:has(> .mapcol > .trailstrip) .trailfoot form { min-height: 24px; padding: 1px 3px; font-size: 10px; line-height: 1.1; flex: 1 1 0; min-width: 0; }
   html body.dock-on .advgrid:has(> .mapcol > .trailstrip) .trailfoot .btn small { display: none; }
+  html body.dock-on .advgrid:has(> .mapcol > .trailstrip) .trailfoot .btn small.stmark { display: inline-block; font-size: 9px; line-height: 11px; }   /* 2.9.82: the stance's ✓ ON tag stays */
   html body.dock-on .advgrid:has(> .mapcol > .trailstrip) details.routefold > summary { padding: 1px 6px; min-height: 0; font-size: 11px; }
   body.dock-on .hs-banner { grid-template-columns: minmax(0, 1fr); justify-items: center; }
   body.dock-on .hs-banner .hs-room { max-width: calc(var(--imgh-room) * 1.77); width: 100%; margin-inline: auto; }
@@ -2124,4 +2125,18 @@ body.dock-on:has(#pfight.pf-v1, #pfi:not([hidden])) .dockroot .dk-msg { display:
   body.dock-on .destresume a.small { display: inline-flex; align-items: center; min-height: 44px; }
   body.dock-on .dpplan > summary { min-height: 44px; }
   body.dock-on details.hroute > summary, body.dock-on details.wardenmore > summary { min-height: 44px; padding-block: 10px; box-sizing: border-box; }   /* list-item kept: the fold marker stays */
+}
+
+/* 2.9.82: a stance tile in use (Sneak, Hunt on the Trail strip): lifted with the gold rings like any lit tile, plus a warm lit fill, a dark inset frame
+   and a "✓ ON" tag under it, and the name says Sneaking / Hunting, so it reads as on without colour (shape, text and aria-pressed="true") */
+.dockroot .dockslip .dk-pc.dk-pressed { --dk-en: #ffc83a; --dk-enhi: #fff3c8; --dk-lbc: #2a1a10; }
+.dockroot .dockslip .dk-pc.dk-pressed .dk-glow { display: inline; stroke: #ffe9a0; }
+.dockroot .dockslip .dk-pc.dk-pressed .dk-in { box-shadow: inset 0 0 0 2px #2a1a10, inset 0 0 0 4px #fff3c8; }
+.dockroot .dockslip .dk-pc.dk-pressed .dk-lb { font-weight: 900; }
+.dockroot .dockslip .dk-pc .dk-onmark { position: absolute; z-index: 3; left: 50%; bottom: -9px; translate: -50% 0; white-space: nowrap; background: #2a1a10; color: #ffe9a0; font-size: 9px; font-weight: 900; line-height: 12px; padding: 0 4px; border: 1px solid #ffe9a0; letter-spacing: .3px; pointer-events: none; }
+.dockroot.dk-small .dockslip .dk-pc .dk-onmark { font-size: 11px; line-height: 13px; bottom: -11px; }
+/* 2.9.82: while the Trail strip is pinned open above the dock (dock.js: body.dock-pinstrip, --dock-strip-h = its height), the map shrinks so its bottom stays
+   above the strip (the page's own top padding and the map's frame are the 20px) instead of being covered */
+@media (orientation: landscape) {
+  html body.dock-on.dock-pinstrip .advgrid:has(> .mapcol > .trailstrip) { --mapw: min(680px, 52vw, max(160px, calc((100dvh - var(--dock-h, 106px) - var(--dock-strip-h, 0px) - 20px) * 9 / 7))); }
 }

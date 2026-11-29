@@ -45,6 +45,8 @@ function give_item(int $userId, int $itemId, int $qty): bool
         return q('UPDATE user_items SET qty = qty + ?, got_at = ? WHERE user_id = ? AND item_id = ?', [$qty, now(), $userId, $itemId])->rowCount() === 1;
     }
     unlock_entries($userId, 'item:' . q_val('SELECT slug FROM items WHERE id = ?', [$itemId]));
+    require_once __DIR__ . '/items_ever.php';
+    item_ever_note($userId, $itemId);   // 2.9.82: owned at least once (Known at the Stalls' leaf); the stack row goes at 0, this stays
     return true;
 }
 
