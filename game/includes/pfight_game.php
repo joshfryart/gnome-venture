@@ -24,6 +24,13 @@ function pfight_v1_on(array $u): bool
     return $v === '1' || ($v === 'admin' && ($u['role'] ?? '') === 'admin');
 }
 
+/** Setting pfight_table: 0 off (the default), admin = admins only, 1 = everyone. The isometric table look for a v1 board fight (assets/pftable.css and pftable.js re-skin the same board; no rule changes). */
+function pfight_table_on(array $u): bool
+{
+    $v = setting('pfight_table');
+    return $v === '1' || ($v === 'admin' && ($u['role'] ?? '') === 'admin');
+}
+
 /**
  * 2.7.01 learner rules (claude/reviews-2026-11-13/learn.md): a gnome's first fights (setting pfight_learner_n, default 3; 0 = off) are gentler: creature pieces x0.8,
  * creature tags off, no Thornburst in the environment's deck. Careless play at level 1-2 goes from 76% to 98% wins with fights as long as before.
@@ -983,7 +990,7 @@ function pfight_board_html(array $u, array &$enc, array $c, array $s): string
     }
     $h .= '<script type="application/json" id="pf-data">' . json_encode($data, JSON_HEX_TAG | JSON_HEX_AMP) . '</script>';
     if (isset($v['v1'])) { require_once __DIR__ . '/pfintro.php'; $h .= pfi_card_html($u, 'adventure', true); }   // 2.7.57: the intro card (open the first time, hidden after: the help sheet opens it again)
-    return $h . '</div><link rel="stylesheet" href="' . e(url('assets/pfight.css?v=' . APP_VERSION)) . '"><script src="' . e(url('assets/pfx.js?v=' . APP_VERSION)) . '" data-rerun defer></script><script src="' . e(url('assets/' . (isset($v['v1']) ? 'pfparts47.js' : 'pfparts.js') . '?v=' . APP_VERSION)) . '" data-rerun defer></script>' . (isset($v['v1']) ? '<link rel="stylesheet" href="' . e(url('assets/pfv1.css?v=' . APP_VERSION)) . '"><script src="' . e(url('assets/pfv1box.js?v=' . APP_VERSION)) . '" data-rerun defer></script><script src="' . e(url('assets/pfanim.js?v=' . APP_VERSION)) . '" data-rerun defer></script><script src="' . e(url('assets/pfboardv1.js?v=' . APP_VERSION)) . '" data-rerun defer></script>'   // v1 (stage C): its own board script (a fork of pfboard.js), so the old one stays as it is
+    return $h . '</div><link rel="stylesheet" href="' . e(url('assets/pfight.css?v=' . APP_VERSION)) . '"><script src="' . e(url('assets/pfx.js?v=' . APP_VERSION)) . '" data-rerun defer></script><script src="' . e(url('assets/' . (isset($v['v1']) ? 'pfparts47.js' : 'pfparts.js') . '?v=' . APP_VERSION)) . '" data-rerun defer></script>' . (isset($v['v1']) ? '<link rel="stylesheet" href="' . e(url('assets/pfv1.css?v=' . APP_VERSION)) . '"><script src="' . e(url('assets/pfv1box.js?v=' . APP_VERSION)) . '" data-rerun defer></script><script src="' . e(url('assets/pfanim.js?v=' . APP_VERSION)) . '" data-rerun defer></script><script src="' . e(url('assets/pfboardv1.js?v=' . APP_VERSION)) . '" data-rerun defer></script>' . (pfight_table_on($u) ? '<link rel="stylesheet" href="' . e(url('assets/pftable.css?v=' . APP_VERSION)) . '"><script src="' . e(url('assets/pftable.js?v=' . APP_VERSION)) . '" defer></script>' : '')   // v1 (stage C): its own board script (a fork of pfboard.js), so the old one stays as it is
         : '<script src="' . e(url('assets/pfboard.js?v=' . APP_VERSION)) . '" data-rerun defer></script>');
 }
 
