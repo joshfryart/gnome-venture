@@ -6,6 +6,7 @@ require_once __DIR__ . '/includes/explore.php';   // v0.7.84: region_lands(), st
 require_once __DIR__ . '/includes/roads.php';
 require_once __DIR__ . '/includes/maps.php';
 require_once __DIR__ . '/includes/place_ui.php';
+require_once __DIR__ . '/includes/closed_roads.php';   // 2.9.8: region_closed(), closed_tag_html()
 $u = require_login();
 
 if (is_post()) {
@@ -235,7 +236,9 @@ $GL = LANDSCAPES[$gatherLand] ?? ['🌱', ucfirst($gatherLand)]; ?>
       <div class="rrow<?= $isHere ? ' here' : '' ?>">
         <a href="<?= e(url('world.php?tab=map&r=' . (int)$r['id'] . '#regionmap')) ?>"><b><?= e($r['gnomish_name']) ?></b></a> <?= $badge(max(1, (int)$r['min_level'])) ?> <?= $isHome ? '🏡' : '' ?><?= $hasGuide ? '📗' : '' ?>
         <span class="rlands" role="group" aria-label="Lands here" title="Lands here"><?php foreach (region_lands((int)$r['id']) as $rl): $RL = LANDSCAPES[$rl] ?? null; if ($RL): ?><span role="img" aria-label="<?= e($RL[1]) ?>" title="<?= e($RL[1]) ?>"><?= ph_or_emoji('land-' . $rl, $RL[0], 20) /* v1.5.2 */ ?></span><?php endif; endforeach; ?></span>
-        <span class="rgo"><?php if ($isHere): ?><b>🎩 Here</b><?php elseif (!can_fast_travel($u, (int)$r['id'])): ?><span class="muted">🔒 walk there first</span><?php else: ?>
+        <span class="rgo"><?php if ($isHere): ?><b>🎩 Here</b><?php elseif ($shut = region_closed($u, (int)$r['id'])):   /* 2.9.8: a Seal-locked region: Closed and why (tap: the Warden's words) */ ?><?= closed_tag_html($shut) ?>
+          <form method="post" class="inline"><?= csrf_field() ?><input type="hidden" name="do" value="travel"><input type="hidden" name="region_id" value="<?= (int)$r['id'] ?>"><button class="btn small alt isclosed">Why?</button></form>
+        <?php elseif (!can_fast_travel($u, (int)$r['id'])): ?><span class="muted">🔒 walk there first</span><?php else: ?>
           <form method="post" class="inline"><?= csrf_field() ?><input type="hidden" name="do" value="travel"><input type="hidden" name="region_id" value="<?= (int)$r['id'] ?>">
             <button class="btn small">🧭 Travel<?php $tc = seek_travel_cost($u, (int)$r['id']); ?> · <?= $tc > 0 ? money($tc) : 'free' ?></button></form><?php endif; ?></span>
       </div>

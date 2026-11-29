@@ -1115,6 +1115,16 @@ function gvMaps() {
           var go = document.createElement('button');
           go.type = 'button'; go.className = 'btn small';
           go.textContent = 'Go → (' + m.getAttribute('data-steps') + ' steps)';
+          var shut = m.getAttribute('data-closed');   // 2.9.8: a closed road: say why; the button stays (greyed) and the walk is refused with the same words
+          if (shut) {
+            var cl = document.createElement('p'); cl.className = 'closedline';
+            var tg = document.createElement('span'); tg.className = 'closedtag'; tg.textContent = 'Closed';
+            cl.appendChild(tg); cl.appendChild(document.createTextNode(' ' + shut));
+            var cw = document.createElement('p'); cw.className = 'help closedwords'; cw.textContent = m.getAttribute('data-closed-why') || '';
+            card.appendChild(cl); card.appendChild(cw);
+            go.className = 'btn small isclosed'; go.setAttribute('aria-disabled', 'true');
+            go.textContent = 'Closed · Go → (' + m.getAttribute('data-steps') + ' steps)';
+          }
           go.addEventListener('click', function () { goForm.querySelector('[name=route_id]').value = route; goForm.submit(); });
           q.appendChild(go);
         } else if (m.getAttribute('data-go')) {   // v0.7.98: directions there (the first walk only)

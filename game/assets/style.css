@@ -9329,3 +9329,32 @@ img.sart-filter.sart-work { filter: saturate(.7); }
 .mv2-row.gate .mgate-ico { padding: 3px; }
 .gatenote { margin: 6px 0; }
 .mapzoom .mapcard, .mgatepop { max-height: calc(100% - 16px); overflow-y: auto; }
+
+/* 2.9.8 Closed roads: every road the game would refuse (a Seal, Owl or Granitegate door, a tunnel or a pass without the tool) carries the red gate,
+   the word Closed and a one-line reason; its row or button stays tappable (greyed) and says why. */
+.closedtag { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px 1px 2px; border-radius: 999px; background: #a8241f; color: #fff; font: 800 12px/1.5 var(--font); white-space: nowrap; vertical-align: middle; }
+.closedtag .mgate-ico { width: 20px; height: 20px; padding: 1px; border-radius: 50%; background: #fff7e6; }
+.closedwhy { font-weight: 600; color: var(--danger-ink); overflow-wrap: break-word; }
+.closednote .closedtag { margin-bottom: 2px; }
+.closednote p { margin: 4px 0; }
+.warden { margin: 4px 0; }
+.wardenmore { margin: 4px 0 0; font-size: 13px; }
+.wardenmore summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; font-weight: 600; }
+.wardenmore ul { margin: 4px 0 0; padding-left: 18px; }
+.btn.isclosed, .btn.isclosed:hover { background: var(--line-2, #8f8470); color: var(--ink); filter: saturate(.3); box-shadow: none; }
+.rcard--closed { grid-template-areas: "art ribbon ribbon" "art kind kind" "closed closed closed" "meta meta go"; }
+.rcard--closed .rcard__art, .rcard--closed .rcard__ribbon { filter: grayscale(.85) opacity(.75); }
+.rcard__closed { grid-area: closed; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; min-width: 0; color: var(--gx-felt-ink); }
+.rcard__closed .closedwhy { color: var(--gx-felt-ink); }
+.rcard--closed .rcard__go { background: #b9ad95; box-shadow: 0 0 0 2px var(--ol); }
+.trow.closed > details > summary > b { opacity: .75; }
+.trow.closed > details > summary .closedwhy { font-size: 13px; }
+.rrow.closed .rgo { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.rpleg.closed { color: var(--danger-ink); font-weight: 600; }
+.hubsvg .hs.closed .ring { fill: rgba(168, 36, 31, .55); stroke-dasharray: 4 3; }
+.hubchip.closed { border-style: dashed; }
+.mapcard .closedline { margin: 6px 0 0; }
+.mapcard .closedline .closedtag { padding-left: 8px; }
+.mapcard .closedwords { margin: 4px 0; }
+.mv2-row.gate .gatewhy { display: block; font-size: 13px; }
+.mv2-row.gate .gatewhy .warden { margin: 2px 0; }
