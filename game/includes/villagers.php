@@ -2,6 +2,7 @@
 declare(strict_types=1);
 /** v2.0.39: the Villagers page — every villager in one place (the ones you haven't met are shadows), with a detail panel that opens in place. */
 require_once __DIR__ . '/friends.php';
+require_once __DIR__ . '/stop_mark_flags.php';   // lasting marks s6b: the info flags
 require_once __DIR__ . '/npc_life.php';
 require_once __DIR__ . '/folk_list.php';
 require_once __DIR__ . '/scene.php';
@@ -80,7 +81,8 @@ function villagers_grid(array $u, array $all, array $g): string
         $h .= '<a class="vcard" href="' . e(url('villagers.php?id=' . $id)) . '" data-vopen="' . $id . '">' . npc_portrait($n, 'small')
             . '<b>' . e($n['name']) . (npc_birthday_today($n) ? ' 🎂' : '') . '</b>'
             . '<small class="muted">💛 ' . e($n['level']['name']) . '</small>'
-            . '<small>' . ($n['here'] ? '<span class="good">here now</span> · ' : '') . e((string)$n['now']['what']) . '</small></a>';
+            . '<small>' . ($n['here'] ? '<span class="good">here now</span> · ' : '') . e((string)$n['now']['what']) . '</small>'
+            . (($mkT = mark_flag_fx((int)$u['id'], 'friend_grid', ['u' => $u, 'npc' => $id])['text']) ? '<small class="muted">' . e(implode(' · ', $mkT)) . '</small>' : '') . '</a>';   // lasting marks s6b: One Question Each
     }
     $h .= '</div>';
     if ($hidUnmet) $h .= '<p class="help vunmetline">' . $hidUnmet . ' more not met yet. <a href="' . e(url('villagers.php?f=unmet')) . '">Show them</a></p>';
@@ -161,6 +163,7 @@ function villager_panel(array $u, int $nid, string $msg = '', bool $ok = true): 
     } else {
         $h .= '<p class="help">Not anywhere you can reach right now. Find them in town or knock when they’re home.</p>';
     }
+    $h .= implode('', mark_flag_fx($uid, 'friend_panel', ['u' => $u, 'npc' => $nid])['line']);   // lasting marks s6b: One Question Each (the game day of your last chat)
     $h .= '</div></div>';
     if ($here) $h = str_replace('<div class="npchead">', npc_home_scene($u, $npc, $now) . '<div class="npchead">', $h);   // v2.0.46: at home with you: the home interior
     if ($bday) $h .= '<p class="bday">🎂 It’s ' . e($npc['name']) . '’s birthday today! A gift counts three times as much.</p>';

@@ -672,6 +672,12 @@ function tile_view(array $t, array $plants, bool $owner = true, array $covers = 
         $badge .= '<em class="pestb" aria-hidden="true">' . e($pd['icon']) . '</em>';
         $label .= ' · ' . e((string)$pd['name']) . ' (slowing it down)';
     }
+    if ($owner && mark_hooks_on() && !empty($t['plot_id']) && mark_plot_owner((int)$t['plot_id']) === (int)(current_user()['id'] ?? 0)) {   // lasting marks s6b: the garden flags of your own beds
+        require_once __DIR__ . '/stop_mark_flags.php';
+        $mkFx = mark_flag_fx((int)(current_user()['id'] ?? 0), 'garden_tile', ['t' => $t, 'p' => $p ?? null, 'info' => $info ?? null]);
+        foreach ($mkFx['text'] as $mkT) $label .= ' · ' . e($mkT);
+        foreach ($mkFx['tag'] as $mkB) $badge .= preg_replace('~<span class="mkf"([^>]*)>(.*?)</span>~s', '<i class="mkf"$1>$2</i>', $mkB);
+    }
     if ($owner) $label .= ' · soil ' . (function_exists('soil_words') ? soil_words($t)['fertility'] : 'fertility ' . (int)$t['fertility']);   // v2.3.100: same word as the panel
     if ($cls !== 'wild' || $icon !== '') {
         if (str_contains($cls, 'thirsty')) $badge .= '<i>💧</i>';

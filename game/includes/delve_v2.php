@@ -13,6 +13,7 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/delve_route.php';
+require_once __DIR__ . '/stop_mark_flags.php';   // lasting marks s6b: the info flags
 require_once __DIR__ . '/delve_stamp.php';
 
 /** Floor objects by node kind for a generated floor (the last spot is the farthest room: the way down E, or the guardian B). */
@@ -426,6 +427,8 @@ function dv2_menu_html(array $u, array $exp, array $sc, bool $busy): string
     $o .= '<form method="post" class="dv2routeform">' . csrf_field() . '<input type="hidden" name="do" value="route">';
     $atRow = $at === null ? -1 : (int)dv_route_node($route, $at)['row'];
     $last = count($route['rows']) - 1;
+    $mkKinds = [];   // lasting marks s6b: Songline Hummed Back (the kinds of room walked into on earlier runs of the Red Rock Songlines)
+    if (dv2_slug((array)$sc['lm']) === 'the-red-rock-songlines' && ($mkT = mark_flag_fx((int)$u['id'], 'delve_menu', ['u' => $u, 'lm' => $sc['lm']])['text'])) $mkKinds = explode(',', $mkT[0]);
     foreach ($route['rows'] as $r => $row) {   // v2.6.38: the whole route stays on show: the path you took lit, the other rooms of rows behind you greyed out
         $past = $r <= $atRow;
         $o .= '<div class="dv2row' . ($past ? ' past' : ($r === $atRow + 1 ? ' next' : '')) . '" data-row="' . $r . '"><span class="dv2stage" aria-hidden="true">' . ($r === $last ? '★' : $r + 1) . '</span>';
@@ -437,7 +440,8 @@ function dv2_menu_html(array $u, array $exp, array $sc, bool $busy): string
             $size = $known && isset($n['tier']) && $n['kind'] !== 'boss' ? ' <small>' . DV2_SIZE[$n['tier']] . '</small>' : '';
             $off = $past && !$was;   // a room you passed by: can't be picked any more
             $cls = 'dv2node' . ($isChoice ? ' go' : '') . ($was ? ' was' : '') . ($was && $n['id'] === $at ? ' here' : '') . ($off ? ' off' : '') . (!$known ? ' unk' : '') . ($n['kind'] === 'boss' ? ' boss' : '');
-            if ($isChoice) $o .= '<button type="submit" class="' . $cls . '" name="pick" value="' . e($n['id']) . '"><span class="dv2ico" aria-hidden="true">' . $ico . '</span>' . e($label) . $size . '</button>';
+            $mkDot = $isChoice && in_array($n['kind'], $mkKinds, true) ? '<span class="dv2tick mkf" data-mkf="songline_hummed_back" aria-hidden="true">•</span><span class="vh">walked before</span>' : '';   // ART BACKLOG A5: a songline dot
+            if ($isChoice) $o .= '<button type="submit" class="' . $cls . '" name="pick" value="' . e($n['id']) . '"><span class="dv2ico" aria-hidden="true">' . $ico . '</span>' . e($label) . $size . $mkDot . '</button>';
             else $o .= '<span class="' . $cls . '"' . ($known && !$off ? '' : ' role="img" aria-label="' . ($off ? 'Not taken' : 'Not yet seen') . '"') . '><span class="dv2ico" aria-hidden="true">' . $ico . '</span>' . ($known ? e($label) : '') . $size . ($was ? '<span class="dv2tick" aria-hidden="true">✓</span>' : '') . '</span>';
         }
         $o .= '</div>';

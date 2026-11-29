@@ -13,6 +13,7 @@ declare(strict_types=1);
  * World map: map2-world.png (640 x 360 art over the same 1000 x 560 unit view box), positions from data/world_v2_layout.json.
  */
 
+require_once __DIR__ . '/stop_mark_flags.php';   // lasting marks s6b: Cartographer's Corrections
 require_once __DIR__ . '/scene.php';
 require_once __DIR__ . '/world_v2.php';
 
@@ -629,7 +630,8 @@ function region_map2_svg(array $M): string
             $walked = $M['seen'][$rd['nodes'][$i - 1]] && $M['seen'][$rd['nodes'][$i]];
             $d = $line($a, $b);
             $case .= '<path class="rcase" d="' . $d . '" stroke="#14110a" stroke-width="9" stroke-linecap="round" fill="none"/>';
-            $lines .= '<path class="road' . ($walked ? '' : ' unwalked') . '" d="' . $d . '" stroke="#f4ead0" stroke-width="5"'
+            $mkDark = mkf_road_walked((int)(current_user()['id'] ?? 0), (string)$M['code'], (int)$rd['nodes'][$i - 1], (int)$rd['nodes'][$i]);   // lasting marks s6b: Cartographer's Corrections
+            $lines .= '<path class="road' . ($walked ? '' : ' unwalked') . '" d="' . $d . '" stroke="' . ($mkDark ? '#3a2614" data-mkf="cartographers_corrections' : '#f4ead0') . '" stroke-width="5"'
                 . ($walked ? '' : ' stroke-dasharray="7 7" stroke-opacity="0.75"') . ' stroke-linecap="round" fill="none"><title>' . e($rd['name']) . '</title></path>';
         }
     }

@@ -168,6 +168,8 @@ if ($mv2 !== ''): ?>
   </div>
 <?php endif; ?>
 <?= region_panel($u, $mapRegion) ?>
+<?php $mkNotes = implode('', mark_flag_fx((int)$u['id'], 'world_map', ['u' => $u, 'rid' => $mapRegion])['line']);   // lasting marks s6b: the World-map flags
+if ($mkNotes !== ''): ?><section class="box mkf-notes"><h3>📜 Map notes</h3><?= $mkNotes ?></section><?php endif; ?>
 <?php endif; ?>
 <?php if (!$gn): ?>
 <div class="mapfolds">

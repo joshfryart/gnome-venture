@@ -157,10 +157,15 @@ function npc_talk(array $u, int $npcId): array
     $chatXp = (int)setting('friend_chat_xp');
     if ($chatXp > 0) add_xp($uid, $chatXp, 'Chatting with folk');
     $xpNote = $chatXp > 0 ? ', +' . $chatXp . ' XP' : '';
-    $lines = TALK_LINES[$npc['personality']] ?? TALK_LINES['Cheerful'];
-    $line = $lines[random_int(0, count($lines) - 1)];
+    $persKey = isset(TALK_LINES[$npc['personality']]) ? (string)$npc['personality'] : 'Cheerful';
+    $lines = TALK_LINES[$persKey];
+    $lineIdx = random_int(0, count($lines) - 1);
+    $line = $lines[$lineIdx];
+    require_once __DIR__ . '/stop_mark_flags_b.php';
+    $heardBefore = mark_hooks_on() && mark_heard_has($uid, $persKey, $lineIdx);   // lasting marks s6b: A Vow Against Repeating Yourself (the log is written for every gnome)
+    mark_heard_note($uid, $persKey, $lineIdx);
     if ((int)$npc['mood'] < 30) $line = 'They seem a bit down today. ' . $line;
-    $msg = '💬 ' . $npc['name'] . ': “' . $line . '”' . (random_int(1, 3) === 1 ? ' ' . TALK_TIPS[array_rand(TALK_TIPS)] : '') . ' (+' . $gain . ' friendship' . ($fav ? ', doubled: this is their favourite place' : '') . $xpNote . ')';
+    $msg = '💬 ' . $npc['name'] . ': “' . $line . '”' . ($heardBefore && stop_mark_flag($uid, 'a_vow_against_repeating_yourself') ? ' (you have heard this one before)' : '') . (random_int(1, 3) === 1 ? ' ' . TALK_TIPS[array_rand(TALK_TIPS)] : '') . ' (+' . $gain . ' friendship' . ($fav ? ', doubled: this is their favourite place' : '') . $xpNote . ')';
     // Good friends sometimes have a little something for you
     if ($before['index'] >= 3 && random_int(1, 100) <= 15) {
         $gift = q_one("SELECT i.id, i.name FROM npc_schedules s JOIN shop_stock st ON st.shop_id = s.shop_id JOIN items i ON i.id = st.item_id

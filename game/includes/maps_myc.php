@@ -14,6 +14,8 @@ const MYC_VER = '160b';   // bump this whenever the strata, scenery or glyph dra
 const MYC_STRATA = [['Topsoil', 0, 28], ['Clay', 28, 45], ['Deep rock', 45, 62], ['Bedrock', 62, 9999]];
 const MYC_PXR = 24;   // map units per root of depth
 
+require_once __DIR__ . '/stop_mark_flags.php';   // lasting marks s6b: Cartographer's Corrections
+
 /** v1.6.0: is the mycelium style on? (admin → Settings → map_style) */
 function myc_on(): bool
 {
@@ -892,7 +894,7 @@ function myc_region_svg_one(array $u, array $D, int $selId, bool $wide, string $
         $walked = $items[$a]['seen'] && $items[$b]['seen'];
         if (isset($onRoute[$a], $onRoute[$b])) $thr .= '<path d="' . $d . '" class="mroutegl"/><path d="' . $d . '" class="mroute"/>';
         if ($kind === 'side') $thr .= '<path d="' . $d . '" class="hy off thin2"><title>A side path</title></path>';
-        elseif ($walked) $thr .= '<path d="' . $d . '" class="hyglow"/><path d="' . $d . '" class="hy on"><title>' . e($rname) . '</title></path>';
+        elseif ($walked) $thr .= '<path d="' . $d . '" class="hyglow"/><path d="' . $d . '" class="hy on' . ((mkf_road_walked($uid, (string)$reg['code'], (int)$a, (int)$b)) ? ' mkf-walked" style="stroke:#3a2614" data-mkf="cartographers_corrections' : '') . '"><title>' . e($rname) . '</title></path>';
         else $thr .= '<path d="' . $d . '" class="hy off"><title>' . e($rname) . ' (not walked yet)</title></path>';
     }
     $svg .= '<g class="mthreads">' . $thr . '</g>';

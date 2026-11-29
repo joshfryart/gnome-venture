@@ -8,6 +8,7 @@ declare(strict_types=1);
  */
 require_once __DIR__ . '/tea.php';
 require_once __DIR__ . '/items.php';
+require_once __DIR__ . '/stop_mark_flags.php';   // lasting marks s6b: the info flags
 
 /** Where the kettle link goes for this viewer (slim home: the Today tab with the popover open; else the Hovel's tea page). */
 function tea_url(bool $slim, array $x = []): string
@@ -154,11 +155,17 @@ function tea_journal_html(array $u, array $have): string
     $uid = (int)$u['id'];
     $j = tea_journal($uid);
     $h = '<section class="tea-jm" id="htea-jr" data-tea-jm aria-labelledby="htea-jh"><button type="button" class="tea-veil" data-tea-jclose tabindex="-1" aria-label="Close the journal"></button>'
-        . '<div class="tea-jbox" data-tea-jbox><div class="tea-jhd"><h3 id="htea-jh">Tea Journal · ' . $j['n'] . ' of ' . $j['total'] . ' found</h3>'
+        . '<div class="tea-jbox" data-tea-jbox><div class="tea-jhd"><h3 id="htea-jh">Tea Journal · ' . $j['n'] . ' of ' . $j['total'] . ' found%%JR%%</h3>'
         . '<button type="button" class="tea-x" data-tea-jclose aria-label="Close the journal">×</button></div><div class="tea-jb">' . tea_kettle_html($u) . '<ul class="tea-jl">';
     $unk = '';
+    $mkReady = 0;
     foreach (tea_named() as $slug => $t) {
-        if (!isset($j['found'][$slug])) { $unk .= '<li class="unk"><span class="tea-ics"><span class="tea-ico q" aria-hidden="true">?</span></span><span class="tx"><b>???</b><span>' . e(tea_hint($t)) . '</span></span></li>'; continue; }
+        if (!isset($j['found'][$slug])) {
+            $mkTg = mark_flag_fx($uid, 'tea_journal', ['u' => $u, 't' => $t, 'have' => $have])['tag'];   // lasting marks s6b: The Best View in the Hollow
+            $mkReady += count($mkTg);
+            $unk .= '<li class="unk"><span class="tea-ics"><span class="tea-ico q" aria-hidden="true">?</span></span><span class="tx"><b>???</b><span>' . e(tea_hint($t)) . '</span>' . ($mkTg ? '<span>' . implode(' ', $mkTg) . '</span>' : '') . '</span></li>';
+            continue;
+        }
         $f = $j['found'][$slug];
         $h .= '<li class="got">' . tea_icons_html(tea_recipe($t), $have, tea_lacks($t, array_keys($have))) . '<span class="tx"><b>' . e($t['name']) . '</b>'
             . ($t['note'] !== '' ? '<span>' . e($t['note']) . '</span>' : '') . '<small>brewed ' . $f['times'] . ($f['times'] === 1 ? ' time' : ' times') . '</small></span></li>';
@@ -166,7 +173,7 @@ function tea_journal_html(array $u, array $have): string
     $left = $j['total'] - $j['n'];
     $h .= $unk . '</ul><p class="tea-jn">' . ($left > 0 ? e($left . ' named tea' . ($left === 1 ? '' : 's') . ' still to find. A real recipe gets its name, a stamp here and a slightly stronger cup. ') : 'Every tea found. ')
         . e('Any other mix is a ' . TEA_HOUSE . ' and still works.') . '</p></div></div></section>';
-    return $h;
+    return str_replace('%%JR%%', $mkReady > 0 ? ' · ' . $mkReady . ' ready to try' : '', $h);
 }
 
 /** The stamp row under the header: one tiny round stamp per named tea (found = coloured), and n/total. Opens the journal. */
@@ -194,7 +201,7 @@ function tea_drawer_html(array $u, array $have, array $sel): string
         $names = array_map(fn($ps) => in_array($ps, $r['miss'], true) ? '<span class="lack">' . e($ING[$ps]['name'] ?? $ps) . '</span>' : e($ING[$ps]['name'] ?? $ps), $r['parts']);   // every recipe lists what it needs; the ones you lack are marked
         $R .= '<div class="tea-rrow" data-tea-row="' . e($r['slug']) . '">' . tea_icons_html($r['parts'], $have, $r['miss']) . '<span class="tx"><b>' . e($r['name']) . '</b>'
             . '<span class="ing">Needs ' . implode(', ', $names) . '</span>'
-            . ($r['can'] ? '<span class="bf">' . e($r['buff']) . '</span>' : '<span class="need">' . e($r['need']) . '</span>') . '</span>'
+            . ($r['can'] ? '<span class="bf">' . e($r['buff']) . '</span>' . implode('', mark_flag_fx((int)$u['id'], 'tea_row', ['u' => $u, 'parts' => $r['parts'], 'tier' => $tier])['line']) : '<span class="need">' . e($r['need']) . '</span>') . '</span>'   // lasting marks s6b: First Flush
             . ($r['can'] ? '<button type="button" class="tea-fill" data-tea-fill="' . e($r['slug']) . '" data-tea-parts="' . e(implode(',', $r['parts'])) . '" aria-pressed="false">Fill</button>' : '') . '</div>';
     }
     $grid = function (array $groups) use ($ING, $have, $sel): string {

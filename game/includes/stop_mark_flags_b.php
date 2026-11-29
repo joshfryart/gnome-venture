@@ -498,3 +498,263 @@ function mkf_masala(int $uid, array $p, array $ctx): array
     }
     return [];
 }
+
+// ---------------------------------------------------------------- the World map (slot world_map; ctx: u, rid = the region the map shows)
+
+function mkf_map_code(array $ctx): string
+{
+    return mark_region_code((int)($ctx['rid'] ?? 0));
+}
+
+function mkf_beacon_bars(int $uid, array $p, array $ctx): array
+{
+    $code = mkf_map_code($ctx);
+    if ($code === '') return [];
+    $rows = [];
+    foreach (mkf_region_stops($code) as $l) {
+        $lid = (int)$l['id'];
+        $latched = mark_latched($uid, $lid);
+        $bits = [];
+        foreach (STOP_METERS as $bar => $m) $bits[] = $m[0] . ' ' . (isset($latched[$bar]) ? '✔' : (int)mark_bar_get($uid, $lid, $bar));
+        $rows[] = '<b>' . e((string)$l['name']) . '</b> ' . implode(' ', $bits);
+    }
+    return $rows ? ['line' => '🗼 Your bars: ' . implode('<br>', $rows)] : [];
+}
+
+function mkf_zone_unfound(int $uid, array $p, array $ctx): array
+{
+    $rid = (int)($ctx['rid'] ?? 0);
+    if (mkf_map_code($ctx) !== 'NA') return [];
+    $rows = [];
+    foreach (q('SELECT id, name FROM zones WHERE region_id = ? ORDER BY zone_num', [$rid])->fetchAll() as $z) {
+        $n = 0;
+        foreach (q("SELECT * FROM locations WHERE zone_id = ? AND kind <> 'market'", [(int)$z['id']])->fetchAll() as $l) if (!place_known($uid, $l)) $n++;
+        $rows[] = e((string)$z['name']) . ': ' . ($n > 0 ? $n . ' not found' : 'all found');
+    }
+    return $rows ? ['line' => '🧭 ' . implode(' · ', $rows)] : [];
+}
+
+function mkf_stop_last_days(int $uid, array $p, array $ctx): array
+{
+    $code = mkf_map_code($ctx);
+    if ($code === '') return [];
+    $days = mkf_stop_days($uid);
+    $rows = [];
+    foreach (mkf_region_stops($code) as $l) {
+        $d = $days[(int)$l['id']]['last'] ?? '';
+        $n = $d !== '' ? mkf_days_ago($d) : -1;
+        $rows[] = '<b>' . e((string)$l['name']) . '</b>: ' . ($n < 0 ? 'not since your log' : ($n === 0 ? 'today' : $n . ' game day' . ($n === 1 ? '' : 's') . ' ago'));
+    }
+    return $rows ? ['line' => '⭐ Last visit: ' . implode('<br>', $rows)] : [];
+}
+
+function mkf_beacon_chain(int $uid, array $p, array $ctx): array
+{
+    $codes = [];
+    foreach (mark_held($uid) as $m) if ((string)($m['region'] ?? '') !== '') $codes[(string)$m['region']] = true;
+    $bits = [];
+    foreach (mkf_regions() as $code => [, $name]) {
+        if (!isset($codes[$code])) continue;
+        $wi = hollow_weather_info(gclock_my_weather($code), hollow_daypart());
+        $bits[] = e($name) . ' ' . $wi['emoji'] . ' ' . e((string)$wi['label']);
+    }
+    return $bits ? ['line' => '⛅ Where you hold a mark: ' . implode(' · ', $bits)] : [];
+}
+
+function mkf_wind_up(int $uid, array $p, array $ctx): array
+{
+    $up = [];
+    foreach (mkf_regions() as $code => [, $name]) if (in_array(gclock_my_weather($code), ['wind', 'storm'], true)) $up[] = e($name);
+    return ['line' => $up ? '💨 Wind up today: ' . implode(', ', $up) : '💨 Still air everywhere today'];
+}
+
+/** The route joining two places ('' => 0): one cached query. */
+function mkf_edge_route(int $a, int $b): int
+{
+    $c = &mkf_cache();
+    if (!isset($c['edges'])) {
+        $c['edges'] = [];
+        foreach (q('SELECT id, a_id, b_id FROM routes')->fetchAll() as $r) {
+            $c['edges'][(int)$r['a_id'] . '>' . (int)$r['b_id']] = (int)$r['id'];
+            $c['edges'][(int)$r['b_id'] . '>' . (int)$r['a_id']] = (int)$r['id'];
+        }
+    }
+    return $c['edges'][$a . '>' . $b] ?? 0;
+}
+
+/** Cartographer's Corrections: is this segment of a Mistmoor road one the gnome has really walked? (false for any other region, or without the perk) */
+function mkf_road_walked(int $uid, string $code, int $a, int $b): bool
+{
+    if ($code !== 'NWE' || !stop_mark_flag($uid, 'cartographers_corrections')) return false;
+    $rid = mkf_edge_route($a, $b);
+    return $rid > 0 && array_key_exists($rid, mkf_walked_routes($uid));
+}
+
+// ---------------------------------------------------------------- friends, passport, delve
+
+/** @return array<int,string> npc id => last chat day (a game day) */
+function mkf_last_talks(int $uid): array
+{
+    $c = &mkf_cache();
+    if (!isset($c['talks'][$uid])) {
+        $c['talks'][$uid] = [];
+        foreach (q('SELECT npc_id, last_talk FROM npc_friends WHERE user_id = ?', [$uid])->fetchAll() as $r) if ((string)$r['last_talk'] !== '') $c['talks'][$uid][(int)$r['npc_id']] = (string)$r['last_talk'];
+    }
+    return $c['talks'][$uid];
+}
+
+/** ctx: npc (id). 'line' is for the villager's own page, 'text' for the small line on the grid card. */
+function mkf_last_chat(int $uid, array $p, array $ctx): array
+{
+    $day = mkf_last_talks($uid)[(int)($ctx['npc'] ?? 0)] ?? '';
+    $w = $day === '' ? 'never' : ($day === gclock_my_date() ? 'today' : mkf_day_text($day));
+    return ['line' => '🗓️ Last chat: ' . e($w), 'text' => '🗓️ ' . ($day === '' ? 'never chatted' : 'last chat ' . ($w === 'today' ? 'today' : $w))];
+}
+
+/** "250 coins, 40 XP, 2 × Rope" for a set reward spec ("c=250,xp=40,item=rope:2"), read only: nothing is given. */
+function mkf_reward_words(string $spec): string
+{
+    $out = [];
+    foreach (array_filter(array_map('trim', explode(',', $spec))) as $tok) {
+        [$k, $v] = array_pad(explode('=', $tok, 2), 2, '');
+        $q = explode(':', $v);
+        if ($k === 'c' && (int)$q[0] > 0) $out[] = number_format((int)$q[0]) . ' ' . setting('currency_name');
+        elseif ($k === 'xp' && (int)$q[0] > 0) $out[] = (int)$q[0] . ' XP';
+        elseif ($k === 'item' && ($name = (string)q_val('SELECT name FROM items WHERE slug = ?', [$q[0] ?? ''])) !== '') $out[] = max(1, (int)($q[1] ?? 1)) . ' × ' . $name;
+    }
+    return implode(', ', $out);
+}
+
+/** The passport's region row (ctx: code, left = stamps still to get, claimed = [set id => true]). */
+function mkf_region_page(int $uid, array $p, array $ctx): array
+{
+    $left = (int)($ctx['left'] ?? 0);
+    $bits = [$left > 0 ? $left . ' to go' : 'page full'];
+    $code = (string)($ctx['code'] ?? '');
+    if ($code !== '' && $left > 0) {
+        $c = &mkf_cache();
+        $c['regsets'] ??= q("SELECT id, target, reward FROM stop_sets WHERE active = 1 AND scope = 'region'")->fetchAll();
+        foreach ($c['regsets'] as $s) {
+            if ((string)$s['target'] !== $code || isset(($ctx['claimed'] ?? [])[(int)$s['id']])) continue;
+            if (($w = mkf_reward_words((string)$s['reward'])) !== '') $bits[] = 'page pays ' . $w;
+        }
+    }
+    return ['text' => implode(' · ', $bits)];
+}
+
+/** One stamp tile (ctx: loc = the stop's id): the game day of the first stamp, when the log knows it. */
+function mkf_first_stamp(int $uid, array $p, array $ctx): array
+{
+    $first = mkf_stop_days($uid)[(int)($ctx['loc'] ?? 0)]['first'] ?? null;
+    return $first ? ['text' => 'first: ' . mkf_day_text($first)] : [];
+}
+
+/** Red Rock Songlines: the kinds of room this gnome walked into on earlier runs (ctx: lm). text = the kinds, comma separated. */
+function mkf_songline_kinds(int $uid, array $p, array $ctx): array
+{
+    $lm = $ctx['lm'] ?? null;
+    if (!$lm || !function_exists('dv2_slug') || dv2_slug((array)$lm) !== 'the-red-rock-songlines') return [];
+    require_once __DIR__ . '/delve_route.php';
+    $kinds = [];
+    foreach (q("SELECT route, stages, picks FROM landmark_runs WHERE user_id = ? AND landmark_id = ? AND route IS NOT NULL AND route <> ''", [$uid, (int)$lm['id']])->fetchAll() as $run) {
+        $picks = json_decode((string)$run['picks'], true);
+        if (!is_array($picks) || !$picks) continue;
+        $byId = [];
+        foreach (dv_route((string)$run['route'], dv2_slug((array)$lm), (int)$run['stages'])['rows'] as $row) foreach ($row as $n) $byId[(string)$n['id']] = (string)$n['kind'];
+        foreach ($picks as $id) if (isset($byId[(string)$id])) $kinds[$byId[(string)$id]] = true;
+    }
+    return $kinds ? ['text' => implode(',', array_keys($kinds))] : [];
+}
+
+// ---------------------------------------------------------------- garden (slot garden_tile; ctx: u, t = the bed, p = its plant or null, info = tile_info or null)
+
+function mkf_pest_lately(int $uid, array $p, array $ctx): array
+{
+    $t = $ctx['t'] ?? [];
+    $plot = (int)($t['plot_id'] ?? 0);
+    if ($plot < 1) return [];
+    $c = &mkf_cache();
+    if (!isset($c['pests'][$plot])) {
+        $today = gclock_plot_date($plot);
+        $c['pests'][$plot] = [];
+        try {
+            if (mkf_b_tables()) foreach (q('SELECT DISTINCT tile_id FROM mark_pest_log WHERE plot_id = ? AND day IN (?, ?)', [$plot, $today, hollow_date_add($today, -1)])->fetchAll(PDO::FETCH_COLUMN) as $id) $c['pests'][$plot][(int)$id] = true;
+        } catch (Throwable $e) { /* no log */ }
+    }
+    return isset($c['pests'][$plot][(int)($t['id'] ?? 0)]) ? ['tag' => '🐦 pest lately', 'text' => 'a pest lately'] : [];   // ART BACKLOG A4: a guinea-fowl badge
+}
+
+function mkf_weeds_soon(int $uid, array $p, array $ctx): array
+{
+    $t = $ctx['t'] ?? [];
+    if (($t['method'] ?? '') !== 'notill' || (int)($t['weeds'] ?? 0) >= 40 || garden_weeds_after($t, 24) < 40) return [];
+    return ['tag' => '🌙 weeds soon', 'text' => 'weeds need pulling within a garden day'];   // ART BACKLOG A6: a night-flower badge
+}
+
+function mkf_water_lasts(int $uid, array $p, array $ctx): array
+{
+    $info = $ctx['info'] ?? null;
+    if (!$info || !empty($info['ready']) || !empty($info['thirsty']) || (int)($info['wet_left'] ?? 0) <= 0) return [];
+    if (gclock_on()) return ['tag' => '💧 till you sleep', 'text' => 'watered until you sleep'];   // ART BACKLOG A6: a sundial badge
+    $h = (int)ceil((int)$info['wet_left'] / 3600);
+    return ['tag' => '💧 ' . $h . 'h', 'text' => 'watered for about ' . $h . ' hour' . ($h === 1 ? '' : 's')];
+}
+
+// ---------------------------------------------------------------- kitchen and tea
+
+/** recipe id => times made */
+function mkf_recipes_made(int $uid): array
+{
+    $c = &mkf_cache();
+    if (!isset($c['made'][$uid])) {
+        $c['made'][$uid] = [];
+        foreach (q('SELECT recipe_id, made FROM user_recipes WHERE user_id = ?', [$uid])->fetchAll() as $r) $c['made'][$uid][(int)$r['recipe_id']] = (int)$r['made'];
+    }
+    return $c['made'][$uid];
+}
+
+/** ctx: recipe (id), tab */
+function mkf_never_cooked(int $uid, array $p, array $ctx): array
+{
+    if (($ctx['tab'] ?? '') !== 'cooking') return [];
+    $made = mkf_recipes_made($uid);
+    $rid = (int)($ctx['recipe'] ?? 0);
+    return isset($made[$rid]) && $made[$rid] < 1 ? ['tag' => '🏷️ never cooked'] : [];
+}
+
+function mkf_next_pot(int $uid, array $p, array $ctx): array
+{
+    if (($ctx['tab'] ?? '') !== 'cooking' || !cook_pots_on()) return [];
+    $busy = []; $ready = 0;
+    foreach (cook_pots_list($uid) as $pot) {
+        if (!empty($pot['pal']) || !empty($pot['idle']) || (int)($pot['id'] ?? 0) < 1) continue;
+        if ((int)$pot['left'] > 0) $busy[] = (int)$pot['left']; else $ready++;
+    }
+    if (!$busy) return ['line' => '⏲️ ' . ($ready > 0 ? 'No pot is cooking: ' . $ready . ' ready to collect' : 'All pots free')];
+    $secs = min($busy);
+    $txt = gclock_on() ? gclock_span_text((int)ceil($secs / 60)) : nice_time($secs);
+    return ['line' => '⏲️ Next pot done in ' . e($txt)];
+}
+
+function mkf_tea_vs_cup(int $uid, array $p, array $ctx): array
+{
+    $u = $ctx['u'] ?? null;
+    $today = $u ? tea_today($u) : null;
+    if (!$today || empty($ctx['parts'])) return [];
+    $cup = tea_cup((array)$ctx['parts'], (int)($ctx['tier'] ?? 0));
+    if (!$cup['ok']) return [];
+    $bits = [];
+    foreach (TEA_STATS as $s => $name) {
+        $d = (int)($cup['buff'][$s] ?? 0) - (int)($today['buff'][$s] ?? 0);
+        if ($d !== 0) $bits[] = $name . ' ' . mkf_signed($d);
+    }
+    return ['line' => '<span class="bf">vs your cup: ' . e($bits ? implode(' · ', $bits) : 'same as your cup') . '</span>'];
+}
+
+/** A tea still to find whose parts you all hold (ctx: t = the named tea, have = ingredient slug => row). */
+function mkf_tea_ready_to_try(int $uid, array $p, array $ctx): array
+{
+    $t = $ctx['t'] ?? null;
+    if (!$t || tea_lacks($t, array_keys((array)($ctx['have'] ?? [])))) return [];
+    return ['tag' => '🍵 you hold every part'];
+}
