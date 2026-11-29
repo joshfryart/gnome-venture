@@ -2,6 +2,7 @@
 
 ## 2.9.81
 - **Puzzle fights: the result card waits for the last turn to finish playing.** The win or defeat card no longer shows over the replay of the final moves (with a Collect / Continue button that did nothing until the replay ended): it fades in when the replay is over, and its button works at once. A tap anywhere on the fight during that last replay skips it straight to the card. (The 2.6.78 hold was beaten by the full-screen fight's card rule.) Test: tests/pf_endwait.sh.
+- **Wander off the road: the place you just found can be visited again in landscape.** "Visit <place> now" was a second button list that the landscape dock layout put under the moves, out of sight; it is now the first row of the one list (Go deeper, Keep exploring, Step back, Head to the road), each a full 44 px finger target on a touch screen, under the status chip. The dock's Wander menu has a **Found place** entry (greyed when nothing was found). On a short phone (about 667 px wide) the choices no longer lie over the picture and rings.
 
 ## 2.9.11
 - **World map: the closed-gate card closes with its X** (closing it moved focus back to the gate, which opened the card again). The card is shorter: the label, the "You hold 3 of 14" line, and "How do I get a Seal?" folded.
