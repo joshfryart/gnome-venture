@@ -494,6 +494,25 @@ function world_map2_svg(array $u, ?int $sel = null): string
     $hly = (int)round(((float)($W['hub']['label_y'] ?? $W['hub']['y'] + 30)) * $sy) - $hy;
     $svg .= '<a href="' . e(url(hub_entry_url())) . '" aria-label="Mossbottom hub"><title>Mossbottom: the hub, reachable from anywhere</title>'
         . map_mark($hx, $hy, '<text y="8" text-anchor="middle" font-size="28">🍄</text>' . map2_plate(0, $hly, 'Mossbottom', 13)) . '</a>';
+    // 2.9.7: a red gate on each road with a Seal door closed for this gnome, halfway along its thread
+    require_once __DIR__ . '/map_gates.php';
+    $gates = map_world_gates($u);
+    $avoid = [];   // the region name plates (layout label boxes) and the town markers
+    if ($gates) foreach (REGION_MAP as $code => $p) {
+        if (!isset($W['regions'][$code])) continue;
+        $g = $W['regions'][$code];
+        $lb = $g['label'] ?? [$g['x'] - 30, $g['y'] + $g['ry'] + 2, $g['x'] + 30, $g['y'] + $g['ry'] + 14];
+        $avoid[] = [$lb[0] * $sx - 4, $lb[1] * $sy - 4, $lb[2] * $sx + 4, $lb[3] * $sy + 26];
+        [$cx, $cy] = world2_xy((float)$g['x'], (float)$g['y']);
+        $avoid[] = [$cx - 12, $cy - 12, $cx + 12, $cy + 12];
+    }
+    foreach ($gates as $roadId => $why) {
+        foreach ($curves as $cv) if (($cv['road'] ?? 0) === $roadId && count($cv['poly']) >= 2) {
+            [$gx, $gy] = map_gate_road_point(fn(float $t) => map_poly_at($cv['poly'], $t), $avoid);
+            $svg .= map_gate_svg($gx, $gy, $why);
+            break;
+        }
+    }
     $me = player_map_pos($u);
     if ($me) {
         $svg .= map_mark($me[0], $me[1], '<circle r="15" fill="#ffe66b" fill-opacity="0.55" stroke="#d9a520" stroke-width="3"><title>You are here</title></circle>'
@@ -566,7 +585,9 @@ function map2_model(array $u, int $regionId, int $selId, int $nearId, int $atId)
         AND NOT EXISTS (SELECT 1 FROM landmark_rebuilds b WHERE b.landmark_id = m.id AND b.user_id = ?)", [$uid])->fetchAll(PDO::FETCH_COLUMN)), true);
     $pp = [];
     if (setting('ppal_open') === '1' || is_admin()) { require_once __DIR__ . '/puzzle_pals.php'; $pp = ppal_map_spawns($u); }
-    return ['reg' => $reg, 'code' => $code, 'L' => $L, 'seen' => $seen, 'groups' => $groups, 'sel' => $sel, 'at' => $atId, 'here' => $hereId,
+    require_once __DIR__ . '/map_gates.php';   // 2.9.7: the Seal doors closed for this gnome (every slot is drawn on this map)
+    $gates = map_region_gates($u, $L);
+    return ['gates' => $gates, 'reg' => $reg, 'code' => $code, 'L' => $L, 'seen' => $seen, 'groups' => $groups, 'sel' => $sel, 'at' => $atId, 'here' => $hereId,
         'plots' => $plots, 'home' => (int)($u['home_village_id'] ?? 0), 'ruins' => $ruins, 'pp' => $pp, 'rid' => $regionId, 'u' => $u,
         'tags' => setting('journey_v2_open') === '1'];
 }
@@ -702,6 +723,10 @@ function region_map2_svg(array $M): string
             . '</g>';
         if ($isMe) $top .= $g; else $svg .= $g;
     }
+    foreach ($M['gates'] ?? [] as $g) {   // 2.9.7: red gates (road crossings mid-leg, doors beside their place); a tap opens its row in the sheet
+        $door = $g['kind'] === 'door';
+        $svg .= map_gate_svg($g['x'], $g['y'], $g['why'], 15, $door ? $g['off'][0] : 0, $door ? $g['off'][1] : 0, $g['id']);
+    }
     return $svg . $top . '</svg>';
 }
 
@@ -746,6 +771,11 @@ function map2_sheet_html(array $M): string
         }
         $rows .= '<ul class="mv2-grp" data-stop="' . $sid . '" data-t1="' . e($g1) . '" data-t2="' . e($g2) . '"' . ($sid === $sel ? '' : ' hidden') . '>' . $r . '</ul>';
     }
+    foreach ($M['gates'] ?? [] as $g) {   // 2.9.7: one hidden group per closed gate; mapv2.js shows it when the gate is tapped or focused
+        $short = map_gate_short($g['why']);
+        $rows .= '<ul class="mv2-grp mv2-gategrp" data-gate="' . e($g['id']) . '" data-t1="' . e($short) . '" data-t2="' . e($g['kind'] === 'door' ? 'A door off the road' : 'A Seal door on the road') . '" hidden>'
+            . '<li class="mv2-row gate">' . map_gate_icon() . '<span class="mv2-rt"><b>' . e($short) . '</b><small>' . e($g['why']) . '</small></span></li></ul>';
+    }
     return '<section class="mv2-sheet open" aria-label="Places near the chosen stop">'
         . '<button type="button" class="mv2-hd" aria-expanded="true" aria-controls="mv2-rows-' . $code . '"><span><b class="mv2-t1" aria-live="polite">' . e($t1) . '</b><small class="mv2-t2">' . e($t2) . '</small></span><span class="mv2-ch">Hide</span></button>'
         . '<div class="mv2-rows" id="mv2-rows-' . $code . '">' . $rows . '</div></section>';
@@ -776,6 +806,7 @@ function region_map_block(array $u, int $regionId, int $selId = 0, bool $focus =
     $h = $S[$M['here']] ?? $S[$M['L']['town']];
     $legend = '';
     foreach (MAPV2_KIND_WORD as $k => $w) $legend .= '<li>' . map2_row_icon($k, true) . ' ' . $w . '</li>';
+    if (!empty($M['gates'])) $legend .= '<li>' . map_gate_icon() . ' closed Seal door</li>';   // 2.9.7
     $legend .= '<li><span class="mv2-key root" aria-hidden="true"></span> root to a place you have found</li><li><span class="mv2-key root un" aria-hidden="true"></span> not found yet</li><li>❔ not visited</li><li>🎩 you</li>';
     return '<div class="mv2" data-region="' . e($M['code']) . '" data-lv="' . e(rl_spread_ver()) . '" data-sel="' . (int)$M['sel'] . '" data-here="' . (int)$h['x'] . ' ' . (int)$h['y'] . '"' . ($focus ? ' data-focus="1"' : '') . '>'
         . '<div class="mv2-vp" tabindex="0" role="group" aria-label="' . e('Map of ' . $M['reg']['gnomish_name'] . '. Drag to look around, plus and minus to zoom.') . '">'

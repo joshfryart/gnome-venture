@@ -357,7 +357,7 @@ function world_map_svg(array $u, ?int $sel = null): string
         $svg .= map_blob('HUB', $hx, $hy, 26, '#9b8a6a');
     }
     // Roads, drawn from the roads themselves so the stops sit right on them
-    $roads = q('SELECT name, nodes FROM roads')->fetchAll();
+    $roads = q('SELECT id, name, nodes FROM roads')->fetchAll();
     foreach ($roads as $rd) {
         $nodes = array_map('intval', json_decode((string)$rd['nodes'], true) ?: []);
         if (count($nodes) < 2 || !isset($pos[$nodes[0]], $pos[end($nodes)])) continue;
@@ -476,6 +476,26 @@ function world_map_svg(array $u, ?int $sel = null): string
     // The hub
     $svg .= '<a href="' . e(url(hub_entry_url())) . '" aria-label="Mossbottom hub"><title>Mossbottom: the hub, reachable from anywhere</title>'
         . map_mark($hx, $hy, '<text y="8" text-anchor="middle" font-size="28">🍄</text>' . map_text('Mossbottom', 46, 14)) . '</a>';
+    // 2.9.7: a red gate on each road with a Seal door closed for this gnome, at the middle of the road's curve
+    require_once __DIR__ . '/map_gates.php';
+    $gates = map_world_gates($u);
+    $avoid = [];   // the region name plates and level lines
+    if ($gates) foreach (REGION_MAP as $code => $p) {
+        if (!isset($regions[$code])) continue;
+        $ny = ($p[4] ?? 'b') === 't' ? -$p[3] - 10 : 26; $hw = mb_strlen((string)$regions[$code]['gnomish_name']) * 4.6 + 4;
+        $avoid[] = [$p[0] - $hw, $p[1] + min($ny - 14, $ny + 17 - 14), $p[0] + $hw, $p[1] + max($ny + 4, $ny + 17 + 4)];
+        $avoid[] = [$p[0] - 14, $p[1] - 14, $p[0] + 14, $p[1] + 14];
+    }
+    foreach ($roads as $rd) {
+        $rid = (int)($rd['id'] ?? 0);
+        if (!isset($gates[$rid])) continue;
+        $nodes = array_map('intval', json_decode((string)$rd['nodes'], true) ?: []);
+        if (count($nodes) < 2 || !isset($pos[$nodes[0]], $pos[end($nodes)])) continue;
+        $a = $pos[$nodes[0]]; $b = $pos[end($nodes)];
+        $c = road_ctrl($a, $b);
+        [$gx, $gy] = map_gate_road_point(fn(float $t) => map_bez($a, $c, $b, $t), $avoid);
+        $svg .= map_gate_svg($gx, $gy, $gates[$rid]);
+    }
     // You, on top of everything
     $me = player_map_pos($u);
     if ($me) {
@@ -751,6 +771,12 @@ function region_map_svg(array $u, int $regionId, int $selId = 0, bool $focus = f
             : '<a href="' . e(url('world.php?go=' . $id . '#gopanel')) . '" aria-label="' . e(($isFar ? 'Road on to ' . $it['farname'] . ': ' : '') . $name . (isset($pp[$id]) ? ' · a Puzzle Pal waits here' : '')) . '">' . $inner . '</a>';
         $g .= '</g>';
         if ($isMe) $top .= $g; else $svg .= $g;   // you, on top
+    }
+    // 2.9.7: red gates on the Seal doors closed for this gnome: on a road where it crosses into the next area, beside a door's place
+    require_once __DIR__ . '/map_gates.php';
+    foreach (map_region_gates($u, $L, $items) as $g) {
+        $door = $g['kind'] === 'door';
+        $svg .= map_gate_svg($g['x'], $g['y'], $g['why'], 18, $door ? $g['off'][0] * 1.15 : 0, $door ? $g['off'][1] * 1.15 : 0, $g['id']);
     }
     if ($caption) {
         [$txt, [$lx, $ly]] = $caption;
