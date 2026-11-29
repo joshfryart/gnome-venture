@@ -21,17 +21,13 @@
     var found = +(sc.getAttribute('data-found') || 0);
     var prev = readDepth(id);
     keepDepth(id, d);
-    // the find's pieces (flag, seal, number, card) wait for the move to finish
-    var finds = found ? Array.prototype.slice.call(sc.querySelectorAll('.ws-flag.new, .ws-slot.new, .ws-card.new')) : [];
-    var flips = found ? Array.prototype.slice.call(sc.querySelectorAll('.ws-flip.go')) : [];
     if (rm()) return;   // reduced motion: the page as drawn, nothing moves
-    finds.forEach(function (e) { e.classList.remove('new'); });
-    flips.forEach(function (e) { e.classList.remove('go'); });
+    if (found) sc.classList.add('ws-wait');   // the find's pieces (flag, seal, number, card) hold their first frame until the move is done
     if (!mv && prev !== null && prev !== d) { mv = d > prev ? 'deeper' : (d === 0 ? 'return' : 'back'); from = prev; }   // an event card came in between
     if (from === null) from = prev === null ? d : prev;
     if (mv === 'start' || (!mv && prev === null)) { open(sc); return; }
     var dur = move(sc, mv, from, d);
-    if (found) later(dur + 60, function () { findPlay(sc, finds, flips); });
+    if (found) later(dur + 60, function () { findPlay(sc); });
   }
 
   // first load: the right roller rolls out while the sheet is revealed, the rail fades up, the gnome hops in
@@ -83,11 +79,10 @@
   }
 
   // a find: the scroll rocks, the tag swings, the flag grows and its wax seal stamps down, the slot stamps, the number flips, the gold card slides in
-  function findPlay(sc, finds, flips) {
+  function findPlay(sc) {
+    sc.classList.remove('ws-wait');
     restart(sc, 'rock');
     restart(sc.querySelector('.ws-tag'), 'swing');
-    finds.forEach(function (e) { restart(e, 'new'); });
-    flips.forEach(function (e) { restart(e, 'go'); });
     restart(sc.querySelector('.ws-slip'), 'upd');
     later(1400, function () { sc.classList.remove('rock'); });
   }

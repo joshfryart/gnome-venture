@@ -2,11 +2,11 @@
    The page has a strict CSP: no style attributes, so every position is a class. A step (cell) is .wc-N (sets --c), the depth is .wd-N on the scroll (sets --d).
    The strip and the ruler sit at --d; the script animates a move by setting --d (and a few classes) through the style object: transform and opacity only,
    plus the clip-path of the first unroll. Without JavaScript the page is simply drawn in its end state. Underground: no sky, a cave roof, lichen, lakes. */
-.wscroll { --sw: 116px; --mh: 300px; --rh: 24px; --rw: 30px; --MT: 4px; --gyf: .74; --gk: .6; --fh: 110px; --fhs: 64px; --gy0: -166px; --tw: 236px;
+.wscroll { --fdx: 58px; --fup: 0px; --sw: 116px; --mh: 300px; --rh: 24px; --rw: 30px; --MT: 4px; --gyf: .74; --gk: .6; --fh: 90px; --gy0: -166px; --tw: 236px;
   --ML: calc(var(--rw) + 4px); --gy: calc(var(--mh) * var(--gyf)); --ink: #f2e4c0; --muted: #c9a96e; --line: #74462a; --gold: #e8a317; --gold2: #f5cf6a; --surface: #3d2a1c;
-  position: relative; display: flex; flex-direction: column; gap: 8px; margin: 0 auto 10px; max-width: 1180px; color: var(--ink); font-size: 12px; line-height: 1.3; }
+  position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 8px; margin: 0 auto 10px; max-width: 1180px; color: var(--ink); font-size: 12px; line-height: 1.3; }
 .wscroll .pix { image-rendering: pixelated; }
-.wscroll img { max-width: none; }
+.wscroll img, .wscroll svg { max-width: none; max-height: none; }   /* the game caps svg and img at their parent's width: the strip is 0 wide on purpose */
 .wscroll .ws-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 /* the header: title and the info chip (over the map's top left in landscape, above the scroll in portrait) */
 .wscroll .ws-head { order: 1; display: flex; flex-direction: column; gap: 4px; }
@@ -119,14 +119,20 @@ body[data-area] main .wscroll h1.ws-ttl, main .wscroll h1.ws-ttl, main .wscroll 
 .wscroll .ws-mi.rm { left: calc(50% - 12px); top: calc(var(--gy) + 6px); }
 /* the places found on this trip: a flag on its step with the place's picture and a wax seal */
 .wscroll .ws-flag { z-index: 2; left: calc((var(--c) + .5) * var(--sw) - 38px); top: calc(var(--gy) - var(--fh)); height: var(--fh); width: 4px; }
-.wscroll .ws-flag.s2 { top: calc(var(--gy) - var(--fh) - var(--fhs)); height: calc(var(--fh) + var(--fhs)); }
-.wscroll .ws-flag.s3 { top: calc(var(--gy) - var(--fh) - 2 * var(--fhs)); height: calc(var(--fh) + 2 * var(--fhs)); }
+/* a second and third place found on one step: higher up the pole in portrait; in landscape further back on the step and a little lower, clear of the header */
+.wscroll .ws-flag.s2 { left: calc((var(--c) + .5) * var(--sw) - 38px - var(--fdx)); top: calc(var(--gy) - var(--fh) - var(--fup)); height: calc(var(--fh) + var(--fup)); }
+.wscroll .ws-flag.s3 { left: calc((var(--c) + .5) * var(--sw) - 38px - 2 * var(--fdx)); top: calc(var(--gy) - var(--fh) - 2 * var(--fup)); height: calc(var(--fh) + 2 * var(--fup)); }
 .wscroll .ws-pole { position: absolute; left: 0; bottom: 0; top: 0; width: 3px; background: var(--mapink); transform-origin: 50% 100%; }
 .wscroll .ws-fth { position: absolute; left: -49px; top: 0; width: 48px; height: 30px; object-fit: cover; border: 2px solid var(--mapink); outline: 1px solid var(--gold); background: #efe0b8; box-shadow: 2px 2px 0 rgba(58,28,8,.4); transform-origin: 100% 50%; }
-.wscroll .ws-fth.vh { object-fit: contain; padding: 2px; }
+.wscroll .ws-fth.ws-home { object-fit: contain; padding: 2px; }
 .wscroll .ws-wax { position: absolute; left: -54px; top: 20px; width: 16px; height: 16px; border-radius: 50%; background: #a8322a; border: 2px solid #6a1a14; box-shadow: inset 2px 2px 0 rgba(255,160,140,.4), 0 1px 0 rgba(0,0,0,.4); }
 .wscroll .ws-ring { position: absolute; left: -58px; top: 16px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #a8322a; opacity: 0; }
 .wscroll .ws-flab { position: absolute; top: -1px; right: 56px; text-align: right; font: italic 700 11.5px/1.15 Georgia, serif; color: #3a1c08; white-space: nowrap; text-shadow: 0 0 2px var(--paper), 0 0 2px var(--paper), 1px 1px 0 var(--paper), -1px -1px 0 var(--paper); }
+/* portrait: the name goes under the picture (not on the gnome's own step, where he stands) */
+@media (max-width: 699px) and (orientation: portrait), (max-width: 559px) {
+  .wscroll:not(.mini) .ws-flab { right: 4px; top: 36px; }
+  .wscroll:not(.mini) .ws-flag.cur .ws-flab { display: none; }
+}
 .wscroll .ws-flag.new .ws-pole { animation: wsgrow .25s ease-out both; }
 .wscroll .ws-flag.new .ws-fth { animation: wsunfurl .3s ease-out .15s both; }
 .wscroll .ws-flag.new .ws-wax { animation: wsstamp .55s cubic-bezier(.3,.6,.4,1) .35s both; }
@@ -167,7 +173,7 @@ body[data-area] main .wscroll h1.ws-ttl, main .wscroll h1.ws-ttl, main .wscroll 
 .wscroll .ws-slot { position: relative; width: 22px; height: 22px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center; font-style: normal; }
 .wscroll .ws-slot.f { background: #a8322a; border: 2px solid #6a1a14; box-shadow: inset 1px 1px 0 rgba(255,160,140,.45), 0 1px 0 rgba(0,0,0,.35); }
 .wscroll .ws-sp { position: absolute; inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); border-radius: 50%; border: 1px solid #5a120c; object-fit: cover; background: #c9a96e; }
-.wscroll .ws-sp.vh { background: #efe0b8; object-fit: contain; padding: 2px; }
+.wscroll .ws-sp.ws-home { background: #efe0b8; object-fit: contain; padding: 2px; }
 .wscroll .ws-slot.q { border: 2px dotted color-mix(in srgb, var(--mapink) 70%, transparent); color: color-mix(in srgb, var(--mapink) 80%, transparent); font: 700 12px/1 Georgia, serif; background: rgba(255,255,255,.25); }
 .wscroll .ws-slot.new { animation: wsstamp .55s cubic-bezier(.3,.6,.4,1) .45s both; }
 .wscroll .ws-flip { position: relative; display: inline-block; perspective: 120px; min-width: .7em; text-align: center; }
@@ -190,10 +196,10 @@ body[data-area] main .wscroll h1.ws-ttl, main .wscroll h1.ws-ttl, main .wscroll 
 .wscroll .ws-card.new { animation: wscardin .4s ease-out .65s both; }
 @keyframes wscardin { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
 .wscroll .ws-thumb { width: 56px; height: 40px; flex: none; border: 2px solid #6a4a2a; border-radius: 3px; object-fit: cover; background: #efe0b8; }
-.wscroll .ws-thumb.vh { object-fit: contain; padding: 4px; }
+.wscroll .ws-thumb.ws-home { object-fit: contain; padding: 4px; }
 .wscroll .ws-ft { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
 .wscroll .ws-ft b { font-size: 12.5px; line-height: 1.12; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wscroll .ws-ft small { font-size: 11px; color: var(--muted); }
+.wscroll .ws-ft small { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* the rail: the moves in map order (road, back, keep exploring, deeper), then Gather and More. Real forms. */
 .wscroll .ws-rail { order: 3; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
 .wscroll .ws-f { margin: 0; display: flex; min-width: 0; }
@@ -227,6 +233,8 @@ body[data-area] main .wscroll h1.ws-ttl, main .wscroll h1.ws-ttl, main .wscroll 
 @keyframes wsopenroll { from { transform: translateX(var(--odx, -600px)); } to { transform: none; } }
 @keyframes wsopenshadow { from { transform: scaleX(.06); } to { transform: none; } }
 @keyframes wsrailin { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+/* a find waits (its first frame) until the move that made it has played: assets/wander-scroll.js takes ws-wait off */
+.wscroll.ws-wait .new, .wscroll.ws-wait .new *, .wscroll.ws-wait .go * { animation-play-state: paused !important; }
 /* a move: the rollers turn, the rolled edges swell, the ink front's wet glint */
 .wscroll.spinF .ws-shadow { transform: translateX(-5px); }
 .wscroll.spinB .ws-shadow { transform: translateX(5px); }
@@ -244,7 +252,7 @@ body[data-area] main .wscroll h1.ws-ttl, main .wscroll h1.ws-ttl, main .wscroll 
 
 /* landscape and wider: the header, the Latest slip and the found card sit over the map; the rail is one row under the scroll */
 @media (min-width: 700px), (orientation: landscape) and (min-width: 560px) {
-  .wscroll { --sw: 160px; --mh: 210px; --rw: 42px; --gyf: .71; --gk: .75; --fh: 50px; --fhs: 36px; --gy0: -241px; --tw: 244px; --ML: calc(var(--rw) + 5px); display: block; padding-top: 0; }
+  .wscroll { --sw: 160px; --mh: 210px; --rw: 42px; --gyf: .71; --gk: .75; --fh: 50px; --fdx: 170px; --fup: -14px; --gy0: -241px; --tw: 244px; --ML: calc(var(--rw) + 5px); display: block; padding-top: 0; }
   .wscroll .ws-head { position: absolute; z-index: 6; left: calc(var(--ML) + 6px); top: calc(var(--MT) + 9px); max-width: calc(50% - var(--ML) - 30px); padding: 3px 8px 5px; background: rgba(42,26,16,.94); border: 2px solid var(--line); border-radius: 4px; box-shadow: 2px 3px 0 rgba(20,10,4,.45); }
   .wscroll .ws-chip { background: transparent; }
   .wscroll .ws-slip { position: absolute; left: calc(50% - 30px); top: calc(var(--MT) + 14px); width: 158px; overflow: hidden; transform: rotate(-.8deg); font-size: 11.5px; line-height: 14px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; }
@@ -285,13 +293,13 @@ body[data-area] main .wscroll h1.ws-ttl, main .wscroll h1.ws-ttl, main .wscroll 
 }
 /* a computer screen: the same design, larger */
 @media (min-width: 1100px) and (min-height: 700px) {
-  .wscroll { --sw: 200px; --mh: 330px; --rw: 48px; --gk: .95; --fh: 64px; --fhs: 40px; --gy0: -151px; --tw: 270px; }
+  .wscroll { --sw: 200px; --mh: 330px; --rw: 48px; --gk: .95; --fh: 64px; --fdx: 210px; --fup: -14px; --gy0: -151px; --tw: 270px; }
   .wscroll .ws-gn { transform: scale(1.25); transform-origin: 50% 100%; }
   .wscroll .ws-slip { width: 200px; top: calc(var(--MT) + 24px); font-size: 12.5px; line-height: 16px; }
   .wscroll .ws-b { min-height: 54px; }
 }
 /* off the path with something in front of you (an event card): the scroll is small, beside the card; no rail, tag or slips */
-.wscroll.mini { --sw: 90px; --mh: 150px; --rw: 22px; --gk: .45; --fh: 40px; --fhs: 26px; --gy0: -271px; --ML: calc(var(--rw) + 4px); display: block; margin: 0; }
+.wscroll.mini { --sw: 90px; --mh: 150px; --rw: 22px; --gk: .45; --fh: 40px; --fdx: 70px; --fup: -10px; --gy0: -271px; --ML: calc(var(--rw) + 4px); display: block; margin: 0; }
 .wscroll.mini .ws-head { display: none; }
 .wscroll.mini .ws-village, .wscroll.mini .ws-flab, .wscroll.mini .ws-here, .wscroll.mini .ws-lk { display: none; }
 .wscroll.mini .ws-wrap span { display: none; }

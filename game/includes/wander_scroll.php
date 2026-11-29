@@ -154,7 +154,7 @@ function wander_slots_html(array $rows, int $total, int $newId = 0): string
 {
     $o = '<span class="ws-slots" role="img" aria-label="' . count($rows) . ' of ' . $total . ' places found">';
     foreach ($rows as $r) {
-        $pic = $r['picture'] !== '' ? '<img class="ws-sp" src="' . e(url($r['picture'])) . '" alt="" decoding="async">' : wander_img('ico/ico-home.png', 'ws-sp vh pix');
+        $pic = $r['picture'] !== '' ? '<img class="ws-sp" src="' . e(url($r['picture'])) . '" alt="" decoding="async">' : wander_img('ico/ico-home.png', 'ws-sp ws-home pix');
         $o .= '<i class="ws-slot f' . ((int)$r['id'] === $newId ? ' new' : '') . '" title="' . e($r['name']) . '">' . $pic . '</i>';
     }
     for ($i = count($rows); $i < $total; $i++) $o .= '<i class="ws-slot q" title="Not found yet">?</i>';
@@ -252,8 +252,8 @@ function wander_scroll_html(array $u, array $exp, array $opt = []): string
         $n = $per[$f['d']] = ($per[$f['d']] ?? 0) + 1;
         if ($n > 3) continue;
         $pic = explore_place_picture($l);
-        $s .= '<div class="ws-flag wc-' . min($f['d'], WANDER_CELLS) . ' s' . $n . ($f['id'] === $newId ? ' new' : '') . '"><i class="ws-pole"></i>'
-            . ($pic !== '' ? '<img class="ws-fth" src="' . e(url($pic)) . '" alt="" decoding="async">' : wander_img('ico/ico-home.png', 'ws-fth vh pix'))
+        $s .= '<div class="ws-flag wc-' . min($f['d'], WANDER_CELLS) . ' s' . $n . ($f['d'] === $d ? ' cur' : '') . ($f['id'] === $newId ? ' new' : '') . '"><i class="ws-pole"></i>'
+            . ($pic !== '' ? '<img class="ws-fth" src="' . e(url($pic)) . '" alt="" decoding="async">' : wander_img('ico/ico-home.png', 'ws-fth ws-home pix'))
             . '<i class="ws-ring"></i><i class="ws-wax"></i><span class="ws-flab">' . wander_wrap2((string)$l['name']) . '</span></div>';
     }
     // the blank parchment still rolled out ahead (its ragged ink front is where the next step will be inked)
@@ -333,7 +333,7 @@ function wander_scroll_html(array $u, array $exp, array $opt = []): string
             $pic = explore_place_picture($l);
             $kind = ['village' => 'Village', 'haven' => 'Haven', 'wonder' => 'Wonder', 'delve' => 'Delve', 'lair' => 'Lair'][$l['kind']] ?? 'Place';
             $o .= '<div class="ws-card' . ($last['id'] === $newId ? ' new' : '') . '">'
-                . ($pic !== '' ? '<img class="ws-thumb" src="' . e(url($pic)) . '" alt="" decoding="async">' : wander_img('ico/ico-home.png', 'ws-thumb vh pix'))
+                . ($pic !== '' ? '<img class="ws-thumb" src="' . e(url($pic)) . '" alt="" decoding="async">' : wander_img('ico/ico-home.png', 'ws-thumb ws-home pix'))
                 . '<span class="ws-ft"><b>' . e((string)$l['name']) . '</b><small>' . $kind . ' · step ' . $last['d'] . (count($trip) > 1 ? ' · ' . count($trip) . ' pinned this trip' : ' · on your map') . '</small></span>'
                 . ($sess === (int)$l['id'] ? '<form method="post" action="' . e(url('adventure.php')) . '" class="ws-f ws-f-visit">' . csrf_field() . '<input type="hidden" name="do" value="visit"><input type="hidden" name="place" value="' . (int)$l['id'] . '">'
                     . '<button class="ws-b ws-visit" aria-label="Visit ' . e((string)$l['name']) . ' now">' . wander_img('ico/wander-visit.png', 'ws-ic pix') . '<b>Visit</b></button></form>' : '')

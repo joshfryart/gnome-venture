@@ -332,7 +332,8 @@ function explore_place_picture(array $l): string
 {
     require_once __DIR__ . '/landmarks.php';
     $kind = (string)($l['kind'] ?? '');
-    if (in_array($kind, ['haven', 'wonder', 'delve', 'lair'], true) && ($p = art_path('assets/img/wonders/' . landmark_scene_slug($kind, (string)$l['name']) . '.png')) !== '') return $p;
+    $kinds = array_unique(array_filter(array_merge(array_map('strval', q('SELECT kind FROM landmarks WHERE location_id = ?', [(int)$l['id']])->fetchAll(PDO::FETCH_COLUMN)), [$kind])));   // the landmark's own kind names its picture (a wonder place can hold a delve)
+    foreach ($kinds as $k) if (in_array($k, ['haven', 'wonder', 'delve', 'lair'], true) && ($p = art_path('assets/img/wonders/' . landmark_scene_slug($k, (string)$l['name']) . '.png')) !== '') return $p;
     if ($kind === 'village' && ($p = art_path('assets/img/villages/' . slugify(str_replace(["'", '’'], '', (string)$l['name'])) . '.png')) !== '') return $p;
     return '';
 }
