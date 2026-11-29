@@ -38,7 +38,7 @@ q('UPDATE users SET location_id = ?, coins = 100000, energy = 50 WHERE id = ?', 
 echo "== catalogue: a hook column; the todo perks are daily charges\n";
 $todo = array_keys(array_filter($cat, fn($p) => $p['hook'] === 'todo'));
 ok('every perk has a hook (site / page / todo)', !array_filter($cat, fn($p) => !in_array($p['hook'], ['site', 'page', 'todo'], true)));
-ok('6 todo, all daily charges: ' . implode(', ', $todo), count($todo) === 6 && !array_filter($todo, fn($k) => $cat[$k]['class'] !== 'D'));
+ok('no todo perks left: ' . implode(', ', $todo), $todo === []);
 ok('every flag is a page hook', !array_filter($cat, fn($p) => $p['class'] === 'F' && $p['hook'] !== 'page'));
 
 $clover = (int)$cat['oatcake_for_the_road']['loc_id'];
@@ -187,10 +187,11 @@ ok("a failed Grit check in $hr: no; a Lore check elsewhere: no; a Lore check in 
     && mark_charges_fire($uid, 'failed_check_at_a_wonder', ['kind' => 'lore', 'region' => 'NA']) === []
     && count(mark_charges_fire($uid, 'failed_check_at_a_wonder', ['kind' => 'lore', 'region' => $hr])) === 1);
 
-echo "== hook=todo never fires\n";
+echo "== the six former todo perks have their hooks (plan s4)\n";
 $reset(); $latch('bakers_peel'); $latch('fire_watch_basket');
-ok('bakers_peel and fire_watch_basket: nothing ready', mark_charges_ready($uid, 'first_dish_cooked_with_a_named_crop', ['items' => ['rye']]) === []
-    && mark_charges_ready($uid, 'torch_step_in_a_named_delve', ['region' => $cat['fire_watch_basket']['region']]) === []);
+ok('bakers_peel: ready for a bread cook, not for a dish with rye', count(mark_charges_ready($uid, 'first_dish_cooked', ['group' => ['bread', 'dish']])) === 1
+    && mark_charges_ready($uid, 'first_dish_cooked', ['group' => ['dish'], 'items' => ['rye']]) === []);
+ok('fire_watch_basket: ready for a step in the Fynbos Fire Trails', count(mark_charges_ready($uid, 'torch_step_in_a_named_delve', ['delve' => ['fynbos_fire_trails'], 'region' => $cat['fire_watch_basket']['region']])) === 1);
 
 echo "== flags: the strip on its pages only\n";
 $reset(); $latch('known_at_the_stalls'); $latch('the_bees_know_you');

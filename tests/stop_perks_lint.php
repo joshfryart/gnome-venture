@@ -38,7 +38,7 @@ $FAMILY_KEYS = [
     'F21' => ['delve', 'region'], 'F22' => [...$L, ...$ACT], 'F23' => $L,
 ];
 // s4 builds these; this list may only shrink.
-$TODO_PENDING = ['bakers_peel', 'cedar_shaving_broom', 'fire_watch_basket', 'lamp_at_the_caravan_gate', 'supper_on_a_banana_leaf', 'trued_boomerang'];
+$TODO_PENDING = [];   // s4 built all six
 
 // Villages the world generator adds later (not in a fresh install): matched by name at run time, so "no place" is expected on a bare install.
 $NO_PLACE_OK = ['cleared_channels', 'rice_in_the_turn_ups', 'frog_on_the_gatepost', 'this_years_stone', 'goat_track_pickings', 'counted_from_the_top'];
@@ -52,6 +52,7 @@ foreach ($cat as $key => $p) {
     if ((int)$p['loc_id'] < 1 && !in_array($key, $NO_PLACE_OK, true)) bad($key, 'no place');
     foreach ($p['scope'] as $k => $vals) {
         if ($k === 'trig' || $k === 'page') continue;
+        if ($k === 'after') { if ($vals !== ['rest_here']) bad($key, 'after= must be rest_here'); continue; }   // read by mark_charges_ready, not a scope key
         if (!in_array($k, MARK_SCOPE_KEYS, true)) { bad($key, "unknown key $k"); continue; }
         if (isset($vocab[$k])) foreach ($vals as $v) if ($v !== 'here' && !in_array($v, $vocab[$k], true)) bad($key, "$k=$v not in vocab");
         if (preg_match('/^F\d\d$/', $fam) && isset($FAMILY_KEYS[$fam])) {

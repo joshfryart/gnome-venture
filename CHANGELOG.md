@@ -8,6 +8,11 @@
 - **Market-stall marks now work at the region's market.** The 22 "stalls in a land" marks, the village stall marks and the three stall charges (Crates on the Quay, Grilled-Fish Night, Noodles Sold from the Wok) now apply at the market town shop of their region, and their text names the market. Two marks that named goods no stall sells (preserved lemon jar, press stones) now name two seeds the market stocks.
 - **A seed-shelf special order now pays the "first seed you buy" extra** when you hold that mark.
 - Tests: `tests/stop_marks_stalls.sh` (new: every stall mark can fire at a real shop).
+- **The six unfinished lasting marks now work.** Cedar-Shaving Broom (a craft act at Cragmead or anywhere in the Dunewhisper gives an ingredient back), Fire-Watch Basket and Lamp at the Caravan Gate (the first torch step of the day in their delve is free), Supper on a Banana Leaf (a dish cooked in the Monsoon Tangle gives an ingredient back), Trued Boomerang (a walk that turns up nothing looks once more) and Baker's Peel (the first bread you cook comes out with one extra). Their texts now say exactly this.
+- **Region-wide marks cover the whole region.** Says It Back Twice, The Baboon Has Your Towel, Bowl Under the Bridge, Ash-Baked Eggs and the four "first walk on a ... road of the region" marks work at any stop or road of their region, as their text says.
+- **Walk marks follow their words.** "Starts at" and "ends at" marks (Stile Over the Hedge, Flatbread for the Pocket, Watcher's Trail Mix, Salt-Crusted Catch) check the right end of the walk; The Cold Plunge needs a rest at the Northern Lights Sauna first; Driftwood Fence Mended counts the mend act; Head in the Clouds also rolls a failed Lore problem in a delve again; Pebble in the Boot pays when a walk arrives.
+- **A mark's gift is kept when it could not land.** A free item at its stack limit, healing at full health or energy at full energy no longer uses up the day's charge.
+- Tests: `tests/stop_marks_s4.sh` (new).
 
 ## 2.9.83
 - **A refused Wander, or a Trail button pressed when no walk is active, no longer drops you on the world map.** It returns to the Here page (or the walk) with the reason shown.
