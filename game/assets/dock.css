@@ -2114,3 +2114,10 @@ body.dock-on:has(#pfight.pf-v1, #pfi:not([hidden])) .dockroot .dk-msg { display:
   body.dock-on dialog.trailpop.trailsmall .hubcard h3 { margin: 0 0 2px; }
   body.dock-on dialog.trailpop.trailsmall .hubcard > .help { margin: 0 0 4px; }
 }
+
+/* 2.9.10 route review: a Here popover (GPS, Routes, Fast travel...) on a short landscape phone starts at the top and ends above the dock, scrolling
+   inside: it was capped at the screen height and centred, so with a Closed note its lower buttons sat behind the dock and its title was cut at the top */
+@media (orientation: landscape) and (max-height: 520px) {
+  body.dock-on dialog.hubpop:not(.pfdlg):not(.trailpop)[open] { align-items: flex-start; padding-top: 4px; padding-bottom: 0; }
+  body.dock-on dialog.hubpop:not(.pfdlg):not(.trailpop) .pickbox { max-height: calc(100dvh - var(--dock-h, 106px) - 10px); overflow-y: auto; }
+}

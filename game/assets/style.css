@@ -9345,6 +9345,8 @@ img.sart-filter.sart-work { filter: saturate(.7); }
 .closedtag .mgate-ico { width: 20px; height: 20px; padding: 1px; border-radius: 50%; background: #fff7e6; }
 .closedwhy { font-weight: 700; color: inherit; overflow-wrap: break-word; }
 .closednote .closedtag { margin-bottom: 2px; }
+.closednote details.closedmore > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }   /* 2.9.10: the Warden's words folded in the GPS popover */
+.closednote details.closedmore > summary::before { content: "▸"; margin-right: 6px; } .closednote details.closedmore[open] > summary::before { content: "▾"; }
 .closednote p { margin: 4px 0; }
 .warden { margin: 4px 0; }
 .wardenmore { margin: 4px 0 0; font-size: 13px; }

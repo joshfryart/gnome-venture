@@ -854,7 +854,7 @@ function gnav_tools_html(array $u, string $back, bool $buttons = true): string
         $pl = dest_plan($u, (int)$ds[0]['id']);
         $sc = $pl && $pl['closed_at'] !== null ? $pl['stops'][$pl['closed_at']] : null;   // 2.9.8: the GPS route runs through a closed road
         $gps = '<p>🏁 Heading to <b>' . e(dest_name($uid, $ds[0])) . '</b> · ' . (int)$ds[1] . ' stop' . ($ds[1] === 1 ? '' : 's') . ' left</p>'
-            . ($sc ? '<div class="box notice gatenote closednote">' . closed_tag_html($sc['closed']) . '<p>' . ($pl['closed_at'] === 0 ? 'The next road is closed.' : 'The road into ' . e(dest_name($uid, $sc['loc'])) . ' is closed, leg ' . ($pl['closed_at'] + 1) . ' of ' . count($pl['stops']) . '.') . '</p>' . $sc['closed']['html']
+            . ($sc ? '<div class="box notice gatenote closednote">' . closed_tag_html($sc['closed']) . '<p>' . ($pl['closed_at'] === 0 ? 'The next road is closed.' : 'The road into ' . e(dest_name($uid, $sc['loc'])) . ' is closed, leg ' . ($pl['closed_at'] + 1) . ' of ' . count($pl['stops']) . '.') . '</p>' . '<details class="closedmore"><summary>Why, and how it opens</summary>' . $sc['closed']['html'] . '</details>'   // 2.9.10: folded, so the popover fits a phone
                 . '<p><a class="btn small alt" href="' . e(url('world.php#gopanel')) . '">See the route</a></p></div>' : '')
             . here_form('adventure.php', ['do' => 'dest_forget', 'back' => $back], '✕ Forget route', 'btn alt')
             . '<p class="routeopts">' . dest_opts_html($u) . '</p>';
