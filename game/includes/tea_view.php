@@ -201,7 +201,7 @@ function tea_drawer_html(array $u, array $have, array $sel): string
         $names = array_map(fn($ps) => in_array($ps, $r['miss'], true) ? '<span class="lack">' . e($ING[$ps]['name'] ?? $ps) . '</span>' : e($ING[$ps]['name'] ?? $ps), $r['parts']);   // every recipe lists what it needs; the ones you lack are marked
         $R .= '<div class="tea-rrow" data-tea-row="' . e($r['slug']) . '">' . tea_icons_html($r['parts'], $have, $r['miss']) . '<span class="tx"><b>' . e($r['name']) . '</b>'
             . '<span class="ing">Needs ' . implode(', ', $names) . '</span>'
-            . ($r['can'] ? '<span class="bf">' . e($r['buff']) . '</span>' . implode('', mark_flag_fx((int)$u['id'], 'tea_row', ['u' => $u, 'parts' => $r['parts'], 'tier' => $tier])['line']) : '<span class="need">' . e($r['need']) . '</span>') . '</span>'   // lasting marks s6b: First Flush
+            . ($r['can'] ? '<span class="bf">' . e($r['buff']) . '</span>' . implode('', mark_flag_fx((int)$u['id'], 'tea_row', ['u' => $u, 'parts' => $r['parts'], 'tier' => $tier])['tag']) : '<span class="need">' . e($r['need']) . '</span>') . '</span>'   // lasting marks s6b: First Flush
             . ($r['can'] ? '<button type="button" class="tea-fill" data-tea-fill="' . e($r['slug']) . '" data-tea-parts="' . e(implode(',', $r['parts'])) . '" aria-pressed="false">Fill</button>' : '') . '</div>';
     }
     $grid = function (array $groups) use ($ING, $have, $sel): string {

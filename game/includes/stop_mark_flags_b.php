@@ -748,7 +748,7 @@ function mkf_tea_vs_cup(int $uid, array $p, array $ctx): array
         $d = (int)($cup['buff'][$s] ?? 0) - (int)($today['buff'][$s] ?? 0);
         if ($d !== 0) $bits[] = $name . ' ' . mkf_signed($d);
     }
-    return ['line' => '<span class="bf">vs your cup: ' . e($bits ? implode(' · ', $bits) : 'same as your cup') . '</span>'];
+    return ['tag' => '<span class="bf">vs your cup: ' . e($bits ? implode(' · ', $bits) : 'same as your cup') . '</span>'];
 }
 
 /** A tea still to find whose parts you all hold (ctx: t = the named tea, have = ingredient slug => row). */

@@ -445,13 +445,13 @@ $firstTea = array_key_first($named);
 $parts = tea_recipe($named[$firstTea]);
 $cup = tea_cup($parts, 0);
 q('UPDATE users SET tea_day = NULL, tea = NULL, tea_name = NULL WHERE id = ?', [$uid]);
-$none = mark_flag_fx($uid, 'tea_row', ['u' => $u(), 'parts' => $parts, 'tier' => 0])['line'];
+$none = mark_flag_fx($uid, 'tea_row', ['u' => $u(), 'parts' => $parts, 'tier' => 0])['tag'];
 ok('first_flush: no cup today: nothing to compare', $none === []);
 q('UPDATE users SET tea_day = ?, tea = ?, tea_name = ? WHERE id = ?', [tea_day_key($u()), json_encode($cup['buff'] ?: ['grit' => 1]), 'Test', $uid]);
-$same = mark_flag_fx($uid, 'tea_row', ['u' => $u(), 'parts' => $parts, 'tier' => 0])['line'];
+$same = mark_flag_fx($uid, 'tea_row', ['u' => $u(), 'parts' => $parts, 'tier' => 0])['tag'];
 ok('first_flush: the same cup: "same as your cup"', !$cup['buff'] || ($same && str_contains(strip_tags($same[0]), 'same as your cup')), json_encode($same));
 q('UPDATE users SET tea_day = ?, tea = ?, tea_name = ? WHERE id = ?', [tea_day_key($u()), json_encode(['luck' => 1]), 'Test', $uid]);
-$diff = mark_flag_fx($uid, 'tea_row', ['u' => $u(), 'parts' => $parts, 'tier' => 0])['line'];
+$diff = mark_flag_fx($uid, 'tea_row', ['u' => $u(), 'parts' => $parts, 'tier' => 0])['tag'];
 ok('first_flush: a different cup: the stat differences', $diff && str_contains(strip_tags($diff[0]), 'vs your cup') && str_contains(strip_tags($diff[0]), 'Luck −1'), json_encode($diff));
 q('UPDATE users SET tea_day = NULL, tea = NULL, tea_name = NULL WHERE id = ?', [$uid]);
 // best view in the hollow
