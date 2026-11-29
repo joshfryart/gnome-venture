@@ -231,7 +231,7 @@ Stop types to set in Admin > Places:
 | Sandbottom | camp | Repairs | Tent Ropes Against the Wind | ⛺ | Once a day, the first walk on a desert road of the Dunewhisper costs 1 less energy (Sandbottom's ropes hold) | 1 a day | D | A1 dayfree |
 |  |  | Larder | Supper Buried in Hot Sand | 🍢 | Pots you cook while in the Dunewhisper's coast and desert zones cook 2% faster | -2% | P region=MENA | F06 cook |
 |  |  | Cheer | What the Dunes Said | 👣 | On desert walks your gnome leaves footprints on the route map that fade behind you (looks only) | flag | F | A6 looks |
-| Spice Souk (haven) | market | Repairs | Roof Cloth, Stretched Tight | 🧶 | Haggle checks at the Spice Souk are 3% kinder | +3% | P | F16 check |
+| Spice Souk (haven) | market | Repairs | Roof Cloth, Stretched Tight | 🧶 | Haggling and trading checks at the Spice Souk are 3% kinder | +3% | P | F16 check |
 |  |  | Larder | Pinch From Every Basket | 🌶️ | First visit to the Spice Souk each day: one pinch of cumin (`cumin`) | 1 a day | D | A3 daygift |
 |  |  | Cheer | No Bargain Without Tea | 🫖 | Shop pages show what you paid the last time you bought each thing | flag | F | A5 info |
 

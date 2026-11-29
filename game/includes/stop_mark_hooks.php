@@ -227,6 +227,27 @@ function mark_act_ctx(?array $set = null, bool $clear = false): array
     return $now;
 }
 
+const MARK_ACT_EXTRA_TAGS = ['fish', 'gather'];   // tag= values beyond STOP_TAG_WORDS (mark_act_tags)
+
+/** An act's tags for tag= scopes: stop_act_tags, plus fish (it can pay fish, or its name says fishing) and gather (it can pay a find or a crop). */
+function mark_act_tags(array $a): array
+{
+    $tags = stop_act_tags($a);
+    $rw = (string)($a['win'] ?? '') . ',' . (string)($a['lose'] ?? '');
+    if (preg_match('/(^|,)\s*fish=/', $rw) || preg_match('/\bfish(ing)?\b/', strtolower((string)($a['name'] ?? '')))) $tags[] = 'fish';
+    if (preg_match('/(^|,)\s*(find|crop)=/', $rw)) $tags[] = 'gather';
+    return array_values(array_unique($tags));
+}
+
+/** The context of a stop act (stop_do): place, kind, stop type, energy group, act tags, festival day, the stop's clock. [] while marks are off. */
+function mark_ctx_act(array $loc, array $a, int $energy): array
+{
+    if (!mark_hooks_on()) return [];
+    $now = stop_now($loc);
+    return mark_ctx_loc((int)$loc['id']) + ['kind' => (string)($a['kind'] ?? ''), 'type' => stop_type_of($loc), 'group' => $energy > 0 ? ['energy'] : [],
+        'tag' => mark_act_tags($a), 'fest' => stop_fest_today($loc, $now) ? ['1'] : [], 'we' => (string)$now['we'], 'dp' => (string)$now['dp'], 'se' => (string)$now['se']];
+}
+
 // ---------------------------------------------------------------- one-line hooks used by several sites
 
 /** F14: a chat or gift with folk: 1 more friendship point when the mark's chance comes up. */

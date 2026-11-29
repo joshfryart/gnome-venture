@@ -145,7 +145,7 @@ function stop_living_after(array $u, array $loc, array $a, string $note = ''): a
     $uid = (int)$u['id'];
     $lid = (int)$loc['id'];
     $lines = [];
-    $fest = !empty(stop_happenings()[(string)(stop_now($loc)['hp'] ?? '')]['cal']);
+    $fest = stop_fest_today($loc);
     if (stop_marks_active($uid)) return mark_after($u, $loc, $a, $note, $fest);   // lasting marks: points per game day, a full bar latches
     foreach (stop_act_moves($a) as [$m, $amt]) {
         if ($amt > 0 && $fest) $amt *= 2;

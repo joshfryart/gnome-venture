@@ -440,6 +440,13 @@ function stop_assign_all(): int
 
 // ---------------------------------------------------------------- time
 
+/** A calendar day (a festival) at this stop on the gnome's game day (the day that doubles bar gains). */
+function stop_fest_today(array $loc, ?array $now = null): bool
+{
+    $now ??= stop_now($loc);
+    return !empty(stop_happenings()[(string)($now['hp'] ?? '')]['cal']);
+}
+
 /** What the Hollow is like at this stop right now: ['dp' => , 'se' => , 'we' => ]. setting stop_daypart_force is for testing. */
 function stop_now(array $loc): array
 {
@@ -884,7 +891,7 @@ function stop_do(array $u, array $loc, string $slug, array $in): array
     $icon = (string)$a['icon'];
     $note = '';
     $msg = '';
-    $mkAct = mark_hooks_on() ? mark_ctx_loc((int)$loc['id']) + ['kind' => $kind, 'type' => stop_type_of($loc), 'group' => $energy > 0 ? ['energy'] : []] : [];   // lasting marks: this act
+    $mkAct = mark_ctx_act($loc, $a, $energy);   // lasting marks: this act (place, kind, type, tags, festival, the stop's clock)
     mark_act_ctx($mkAct);
     $mkCharge = [];   // lines of the A1-A3 lasting marks taken by this act
     db()->beginTransaction();

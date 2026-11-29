@@ -85,7 +85,8 @@ $atKey = $pick('F15', 'at');
 if ($atKey !== '') {
     $reset(); $latch($atKey);
     $p = $cat[$atKey];
-    ok("act perk at=here ($atKey): at its stop only", mark_pct($uid, 'stopcoin', mark_ctx_loc($p['loc_id']) + ['group' => ['energy'], 'kind' => 'check']) > 0
+    $own = array_intersect_key($p['scope'], array_flip(['fest', 'tag']));
+    ok("act perk at=here ($atKey): at its stop only", mark_pct($uid, 'stopcoin', mark_ctx_loc($p['loc_id']) + ['group' => ['energy'], 'kind' => 'check'] + $own) > 0
         && mark_pct($uid, 'stopcoin', mark_ctx_loc($p['loc_id'] === $naTown ? $clover : $naTown) + ['group' => ['energy']]) === 0);
 }
 echo "== place-stack ceiling: world cap + 4 (XP + 2) at one event\n";

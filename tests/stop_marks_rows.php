@@ -29,20 +29,18 @@ const MARK_SITE_KEYS = [
     'F12' => ['items', 'group'],                                       // garden_logic.php water_seconds
     'F13' => ['items', 'group'],                                       // garden_logic.php seed back
     'F14' => ['at', 'region', 'land', 'items', 'group', 'kind'],       // stop_folk.php, friends.php (chat / gift)
-    'F15' => ['at', 'region', 'land', 'kind', 'type', 'group'],        // stops.php stop_rewards (mkAct)
-    'F16' => ['at', 'region', 'land', 'kind', 'type', 'group', 'from', 'to', 'route'],   // stop checks and trail sights
+    'F15' => ['at', 'region', 'land', 'kind', 'type', 'group', 'tag', 'fest'],        // stops.php stop_rewards (mkAct)
+    'F16' => ['at', 'region', 'land', 'kind', 'type', 'group', 'tag', 'fest', 'from', 'to', 'route'],   // stop checks and trail sights
     'F17' => ['items', 'group'],                                       // garden_fx.php pest_chances
     'F18' => ['at', 'region', 'land'],                                 // world.php travel_to
     'F19' => ['from', 'at', 'to', 'region', 'land', 'route', 'tokind'],// explore.php spot chance
     'F20' => ['from', 'at', 'to', 'region', 'land', 'route', 'tokind'],// adventure.php start_expedition max health
     'F21' => ['delve', 'region'],                                      // delve_v2.php dv2_fuel
-    'F22' => ['at', 'region', 'land', 'kind', 'type', 'group'],        // stops.php rest act energy
+    'F22' => ['at', 'region', 'land', 'kind', 'type', 'group', 'tag', 'fest'],        // stops.php rest act energy
     'F23' => ['at', 'region', 'land'],                                 // fast travel seed
 ];
 /** Perk keys flagged by step 3 that another slice fixes (P3 land rows, P4 village stalls, P9 delve slugs). Remove a key when its slice fixes it. */
 const KNOWN_OPEN = [
-    // P9: F21 delve lamps (delve slug matches no name; `to` never passed) (2)
-    'bridge_walkers_lamp', 'wall_walkers_lamp',
 ];
 
 $uid = (int)q_val("SELECT id FROM users WHERE username = 'sprout'");

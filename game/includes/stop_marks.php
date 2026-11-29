@@ -29,7 +29,8 @@ declare(strict_types=1);
  *   pest, travel, spot, hp, torch, restenergy, trailseed) or its code F01-F23.
  *   $ctx keys (MARK_SCOPE_KEYS): from / to / at = location ids; region = region code; land, type (stop type), kind (act kind),
  *   group (item group words), items (crop slugs), delve (slug of the delve name), route,
- *   act (stop = during a stop act at that stop), heal (eat / rest / trail), tokind (kind of a walk's end: village, lair, wonder...); we / dp / se default to the gnome's clock.
+ *   act (stop = during a stop act at that stop), heal (eat / rest / trail), tokind (kind of a walk's end: village, lair, wonder...),
+ *   tag (act tags: STOP_TAG_WORDS keys + MARK_ACT_EXTRA_TAGS), fest (['1'] on a stop calendar day, [] otherwise; only stop acts pass it); we / dp / se default to the gnome's clock.
  *   A scope value 'here' is the perk's own stop; `from=here` also fits an act done at that stop (ctx at). A perk whose scope names a
  *   key the caller does not pass does not apply. Until perk_old_retired, a call site takes the larger of the old 7-day perk and
  *   mark_pct, never both (proposal-stop-perks.md section 8, migration 2).
@@ -51,7 +52,7 @@ const MARK_PLACE_STACK = ['F03' => 2, 'F20' => 1, 'F21' => 1, 'F22' => 1];
 const MARK_PLACE_STACK_DEFAULT = 4;
 const MARK_A4_CEILING = 10;   // coins a game day from all A4 perks together
 const MARK_FLAG_FAMILIES = ['info' => 'A5', 'looks' => 'A6'];
-const MARK_SCOPE_KEYS = ['from', 'to', 'at', 'region', 'land', 'type', 'kind', 'group', 'items', 'delve', 'route', 'we', 'dp', 'se', 'act', 'heal', 'tokind'];
+const MARK_SCOPE_KEYS = ['from', 'to', 'at', 'region', 'land', 'type', 'kind', 'group', 'items', 'delve', 'route', 'we', 'dp', 'se', 'act', 'heal', 'tokind', 'tag', 'fest'];
 const MARK_ANSWER_ACTS = ['mend_board', 'tidy_yard', 'fill_shelf', 'hang_lanterns'];
 const MARK_TYPE_LEAN = ['market' => 'larder', 'mill' => 'repairs', 'inn' => 'larder', 'shrine' => 'repairs', 'jetty' => 'repairs', 'herb' => 'larder',
     'workshop' => 'repairs', 'orchard' => 'larder', 'ferry' => 'repairs', 'tower' => 'larder', 'spring' => 'repairs', 'camp' => 'larder'];   // proposal 2, step 3
