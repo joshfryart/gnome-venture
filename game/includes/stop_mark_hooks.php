@@ -4,7 +4,7 @@ declare(strict_types=1);
  * Lasting marks, hooks part 1 (claude/proposal-stop-perks.md section 4 and "Hook list"): the number families F01-F23 and the A4 coins,
  * called at the real game sites (shops, travel, walks, kitchen, garden, gathering, friends, stops, health, delves).
  * Behind stop_marks_open: while it is 0 every helper here returns 0 or the number unchanged, without loading the stop code, so the
- * game is exactly as before. Caps live in stop_marks.php (mark_pct). Rounding: a mark that fires moves its number by at least 1 unit.
+ * game is exactly as before. Caps live in stop_marks.php (mark_pct). Rounding: shown numbers round down (mark_more/mark_less); awards keep the part under one unit per gnome and family and pay it when whole (mark_more_kept), so over time a perk gives exactly its text.
  * Until perk_old_retired, a site takes the larger of the old 7-day perk and the mark, never both (mark_vs_old).
  */
 
@@ -21,16 +21,38 @@ function mark_fx(int $uid, string $family, array $ctx = []): int
     return mark_pct($uid, $family, $ctx);
 }
 
-/** What a "more" mark of $pct adds to $n: at least 1 when it fires. */
+/** What a "more" mark of $pct adds to $n: rounded down, no minimum. */
 function mark_more(int $n, int $pct): int
 {
-    return $pct > 0 && $n > 0 ? max(1, (int)round($n * $pct / 100)) : 0;
+    return $pct > 0 && $n > 0 ? intdiv($n * $pct, 100) : 0;
 }
 
-/** $n after a "less" mark of $pct: at least 1 less when it fires, never under $floor. */
+/** $n after a "less" mark of $pct: rounded down, never under $floor. */
 function mark_less(int $n, int $pct, int $floor = 0): int
 {
-    return $pct > 0 && $n > $floor ? max($floor, $n - max(1, (int)round($n * $pct / 100))) : $n;
+    return $pct > 0 && $n > $floor ? max($floor, $n - intdiv($n * $pct, 100)) : $n;
+}
+
+/** An award moved by a "more" mark: exact on average. The part under one unit waits per gnome and family (stop_prog, location 0, k carry:<code>, n = hundredths). */
+function mark_more_kept(int $uid, string $family, int $n, int $pct): int
+{
+    if ($pct <= 0 || $n <= 0 || $uid < 1 || !mark_hooks_on()) return 0;
+    require_once __DIR__ . '/stops.php';
+    $code = mark_family_code($family);
+    if ($code === '') return 0;
+    $exact = $n * $pct;   // hundredths of a unit
+    $k = 'carry:' . $code;
+    try {
+        $row = q_one('SELECT n FROM stop_prog WHERE user_id = ? AND location_id = 0 AND k = ?', [$uid, $k]);
+        $raw = $row ? (int)$row['n'] : 0;
+        $tot = max(0, min(99, $raw)) + $exact;
+        $left = $tot % 100;
+        if (!$row) db_insert('stop_prog', ['user_id' => $uid, 'location_id' => 0, 'k' => $k, 'n' => $left, 'data' => null, 'updated_at' => now()]);
+        elseif ($left !== $raw && q('UPDATE stop_prog SET n = ?, updated_at = ? WHERE user_id = ? AND location_id = 0 AND k = ? AND n = ' . $raw, [$left, now(), $uid, $k])->rowCount() !== 1) return intdiv($exact, 100);
+        return intdiv($tot, 100);
+    } catch (PDOException $e) {
+        return intdiv($exact, 100);   // another request wrote the carry first: this award without it (never more than the text)
+    }
 }
 
 /** A chance mark: true $pct times in 100. */
@@ -87,6 +109,7 @@ function mark_ctx_walk(int $fromId, int $toId, int $routeId = 0): array
     $ctx = $a + ['region' => $b['region'] ?? ''];
     if ($fromId > 0) $ctx['from'] = $fromId;
     if ($toId > 0) $ctx['to'] = $toId;
+    if ($toId > 0 && mark_hooks_on() && ($t = mark_loc_row($toId))) $ctx['tokind'] = (string)$t['kind'];   // F20: the road to a lair
     if ($routeId > 0) $ctx['route'] = $routeId;
     $ctx['land'] = array_values(array_unique(array_filter([(string)($a['land'] ?? ''), (string)($b['land'] ?? '')])));
     return array_filter($ctx, fn($v) => $v !== '' && $v !== []);
@@ -215,7 +238,7 @@ function mark_friend_extra(int $uid, array $ctx): int
 /** F09: healing points $n with the heal marks that fit $ctx added. */
 function mark_heal(int $uid, int $n, array $ctx): int
 {
-    return $n + mark_more($n, mark_fx($uid, 'heal', $ctx));
+    return $n + mark_more_kept($uid, 'heal', $n, mark_fx($uid, 'heal', $ctx));
 }
 
 /**

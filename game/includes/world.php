@@ -596,7 +596,7 @@ function sell_to_shop(array $u, int $itemId, int $qty, int $shopId = 0): array
         if ($mk > 0) $room += (($cap = shop_buy_floor($itemId, $u)) === null ? $each : max(0, $cap - $each)) * $n;
         try { market_volume_add($itemId, $n); } catch (PDOException $e) { /* pressure is a nicety */ }   // v1.0.0: selling lots of one thing lowers its price a little
     }
-    $total += min($room, mark_more($total, $mk));
+    $total += min($room, mark_more_kept((int)$u['id'], 'sell', $total, $mk));
     q('UPDATE users SET coins = coins + ? WHERE id = ?', [$total, $u['id']]);
     $mkLine = implode('. ', array_filter(array_merge([mark_coins_line(mark_coins_on((int)$u['id'], 'first_sale_at_the_stops_stall', $mkCtx))],   // A4: a stall's first sale of the game day
         array_map(fn($l) => '🏅 ' . $l, mark_charge_lines(mark_charges_fire((int)$u['id'], 'first_sale_at_the_stops_stall', $mkCtx))))));   // A3: the stallholder adds something

@@ -163,7 +163,7 @@ function stop_chat(array $u, array $loc, int $folkId, ?string $lineText = null):
     }
     $before = stop_friend_points($uid, $folkId);
     require_once __DIR__ . '/stop_mark_hooks.php';
-    $new = stop_friend_add($uid, $folkId, max(1, (int)setting('stop_chat_fp')) + mark_friend_extra($uid, mark_ctx_loc((int)$loc['id'])));   // + F14 lasting marks
+    $new = stop_friend_add($uid, $folkId, max(1, (int)setting('stop_chat_fp')) + mark_friend_extra($uid, mark_ctx_loc((int)$loc['id']) + ['kind' => 'chat']));   // + F14 lasting marks
     calling_event($uid, 'talk', 'stop:' . $folk['id'], 1, ['npc' => 'stop-' . $folk['id']]);
     return [true, $line . ' (💛 +' . ($new - $before) . ')'];
 }
@@ -200,7 +200,7 @@ function stop_gift(array $u, array $loc, int $folkId, int $itemId): array
     $pts = in_array($item['category'], ['food', 'flower', 'produce', 'arrangement'], true) ? 4 : 2;
     $pts = (int)round($pts * (1 + 0.08 * max(0, eff_mod($u, 'charm'))));
     require_once __DIR__ . '/stop_mark_hooks.php';
-    $pts += mark_friend_extra($uid, mark_ctx_loc((int)$loc['id']) + mark_ctx_item($itemId));   // F14 lasting marks
+    $pts += mark_friend_extra($uid, mark_ctx_loc((int)$loc['id']) + mark_ctx_item($itemId) + ['kind' => 'gift']);   // F14 lasting marks
     $kept = (bool)mark_charges_take($uid, array_filter(mark_charges_ready($uid, 'first_gift_to_the_stops_folk', mark_ctx_loc((int)$loc['id'])), fn($p) => mark_charge_item_ok($p, (string)$item['category'])));
     if ($kept) give_item($uid, $itemId, 1);   // A2 lasting marks: the first gift here this game day is not used up
     $before = stop_friend_points($uid, $folkId);

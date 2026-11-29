@@ -94,7 +94,7 @@ foreach (['F03' => 2, 'F05' => 4, 'F10' => 4] as $fam => $stack) {
     foreach ($cat as $k => $p) if ($p['family'] === $fam && $p['class'] === 'P') $latch($k);
     $most = 0;
     foreach ($cat as $p) if ($p['family'] === $fam && $p['class'] === 'P') {
-        $ctx = ['items' => $p['scope']['items'] ?? [], 'region' => $p['scope']['region'][0] ?? $p['region'], 'land' => $p['scope']['land'] ?? [], 'group' => ['food', 'fish', 'energy']];
+        $ctx = ['items' => $p['scope']['items'] ?? [], 'region' => $p['scope']['region'][0] ?? $p['region'], 'land' => $p['scope']['land'] ?? [], 'group' => ['food', 'fish', 'energy'], 'act' => 'stop', 'heal' => 'rest', 'kind' => 'chat', 'tokind' => 'lair'];
         if ($p['loc_id'] > 0) $ctx += ['at' => $p['loc_id'], 'from' => $p['loc_id'], 'to' => $p['loc_id']];
         $most = max($most, mark_place($uid, $fam, $ctx));
     }

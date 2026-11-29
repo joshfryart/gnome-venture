@@ -28,6 +28,7 @@ $latch = function (string $key) use ($uid, $cat, &$fake): void {
 };
 $reset = function () use ($uid): void {
     foreach (['stop_marks', 'stop_mark_use', 'player_perks'] as $t) q("DELETE FROM $t WHERE user_id = ?", [$uid]);
+    q("DELETE FROM stop_prog WHERE user_id = ? AND location_id = 0 AND k LIKE 'carry:%'", [$uid]);
     mark_held($uid, true);
     player_perks_active($uid, true);
 };
@@ -53,8 +54,8 @@ echo "== off: nothing loads, nothing moves\n";
 setg('stop_marks_open', '0');
 ok('setting defaults to 1, stored 0 on this install (2.8.101: default on; the suite harness installs it 0)', settings_schema()['stop_marks_open']['default'] === '1' && setting('stop_marks_open') === '0');
 ok('helpers are inert: mark_fx 0, context empty, plot owner unread', mark_fx($uid, 'sell') === 0 && mark_ctx_here($uid) === [] && mark_ctx_item(1) === [] && mark_plot_owner(1) === 0);
-ok('mark_more / mark_less: at least 1 unit when a mark fires, nothing at 0%', mark_more(10, 1) === 1 && mark_more(1000, 2) === 20 && mark_more(10, 0) === 0
-    && mark_less(10, 1) === 9 && mark_less(1, 2, 1) === 1 && mark_less(500, 0) === 500 && mark_less(0, 2) === 0);
+ok('mark_more / mark_less: rounded down, no minimum', mark_more(10, 1) === 0 && mark_more(250, 1) === 2 && mark_more(1000, 2) === 20 && mark_more(10, 0) === 0
+    && mark_less(10, 1) === 10 && mark_less(100, 1) === 99 && mark_less(1, 2, 1) === 1 && mark_less(500, 0) === 500 && mark_less(0, 2) === 0);
 
 echo "== F01 sell (sell_to_shop)\n";
 $tomato = (int)q_val("SELECT id FROM items WHERE slug = 'tomato'");
@@ -67,11 +68,11 @@ $sale = function () use ($u, $uid, $tomato): array {
 };
 [[$p0, $got0], [$p1, $got1, $floor]] = $both(['level_scales'], $sale);
 ok('off: the shop price', $got0 === $p0, "$got0 vs $p0");
-ok('on: +1% (at least 1), never past the buy-back floor', $got1 === $p1 + min(mark_more($p1, 1), $floor === null ? PHP_INT_MAX : max(0, $floor - $p1)), "$got1 vs $p1 floor " . var_export($floor, true));
+ok('on: +1% (at least 1), never past the buy-back floor', $got1 === $p1 + min(intdiv($p1, 100), $floor === null ? PHP_INT_MAX : max(0, $floor - $p1)), "$got1 vs $p1 floor " . var_export($floor, true));
 
 echo "== F02 buy (shop_price)\n";
 [$off, $on] = $both(['porters_crate'], fn() => shop_price($u(), 1000, 0));
-ok("1% less: $off -> $on", $on === $off - max(1, (int)round($off / 100)), "$off $on");
+ok("1% less: $off -> $on", $on === $off - intdiv($off, 100), "$off $on");
 
 echo "== F03 XP (add_xp)\n";
 $xpDelta = function () use ($uid): int { $b = (int)q_val('SELECT xp FROM users WHERE id = ?', [$uid]); add_xp($uid, 300, 'test'); return (int)q_val('SELECT xp FROM users WHERE id = ?', [$uid]) - $b; };
@@ -114,7 +115,7 @@ ok('home-cooked dish at dawn or by day: 2%, else 0 (' . hollow_daypart() . ')', 
 
 echo "== F08 boost length (buff_minutes)\n";
 [$off, $on] = $both(['packed_by_the_cook'], fn() => buff_minutes($u(), 300, $soup));
-ok("home-cooked: 2% longer: $off -> $on", $on === $off + mark_more($off, 2), "$off $on");
+ok("home-cooked: 2% longer: $off -> $on", $on === $off + intdiv($off * 2, 100), "$off $on");
 [$off2, $on2] = $both(['packed_by_the_cook'], fn() => buff_minutes($u(), 300, $tomato));
 ok('a raw crop: unchanged', $off2 === $on2);
 
@@ -125,12 +126,14 @@ ok('an EE healing place perk and an EE forest/mountain village', $eeKey !== '' &
 q('UPDATE users SET location_id = ? WHERE id = ?', [(int)$ee['id'], $uid]);
 $heal = function () use ($u, $uid): int { setg('hp_persist', '1'); hp_store($uid, 1, hp_max($u()), false); return hp_heal_points($u(), 10); };
 [$off, $on] = $both([$eeKey], $heal);
-ok("region perk: 10 -> 11 health ($off -> $on)", $off === 10 && $on === 11, "$off $on");
+ok("region rest perk: eating is not a rest, 10 -> 10 ($off -> $on)", $off === 10 && $on === 10, "$off $on");
+[$off, $on] = $both([$eeKey], fn() => mark_heal($uid, 50, mark_ctx_loc((int)$ee['id']) + ['kind' => 'rest', 'heal' => 'rest']));
+ok("region rest perk: a rest act heals 50 -> 51 ($off -> $on)", $off === 50 && $on === 51, "$off $on");
 q('UPDATE users SET location_id = ? WHERE id = ?', [$naTown, $uid]);
-setg('walk_rest_heal_percent', '20');
+setg('walk_rest_heal_percent', '50');
 $rest = function () use ($uid, $naTown): int { $e = ['max_hp' => 100, 'hp' => 10, 'log' => '["a step"]', 'user_id' => $uid, 'from_id' => $naTown, 'to_id' => $naTown, 'route_id' => 0, 'status' => 'active']; rest_heal($e); return $e['hp'] - 10; };
 [$off, $on] = $both(['dry_woodpile'], $rest);
-ok("a trail rest heals 2% more: $off -> $on", $off === 20 && $on === 21, "$off $on");
+ok("a trail rest heals 2% more: $off -> $on", $off === 50 && $on === 51, "$off $on");
 
 echo "== F10 harvest extra, F13 seed back, F12 watering, F17 pests (garden)\n";
 $oats = $plant('oats');
@@ -169,8 +172,8 @@ ok('a gift of a tool: 0', $on === 0);
 ok('off: never an extra point', $off === 0);
 [$off, $on] = $both(['fireside_regular'], fn() => mark_fx($uid, 'check', ['at' => $naTown, 'kind' => 'check']));
 ok('stop checks 1% kinder', $off === 0 && $on === 1);
-[$off, $on] = $both(['swept_steps'], fn() => mark_more(14, mark_fx($uid, 'spot', mark_ctx_walk($naTown, $naTown))));
-ok('spotting: 14 -> 15', $off === 0 && $on === 1);
+[$off, $on] = $both(['swept_steps'], function () use ($uid, $naTown) { $s = 0; for ($i = 0; $i < 100; $i++) $s += mark_more_kept($uid, 'spot', 14, mark_fx($uid, 'spot', mark_ctx_walk($naTown, $naTown))); return $s; });
+ok("spotting: 1% of 14 over 100 tries pays 14 whole points ($off -> $on)", $off === 0 && $on === 14, "$off $on");
 [$off, $on] = $both(['rice_in_the_turn_ups'], fn() => mark_fx($uid, 'trailseed', mark_ctx_here($uid)));
 ok('seed on fast travel: +1%', $off === 0 && $on === 1);
 
@@ -207,16 +210,19 @@ $travel = function () use ($u, $uid, $ca, $naTown): int {
     return $b - (int)q_val('SELECT coins FROM users WHERE id = ?', [$uid]);
 };
 [$off, $on] = $both(['beaver_tight_hull'], $travel);
-ok("1% less: $off -> $on", $off > 0 && $on === $off - max(1, (int)round($off / 100)), "$off $on");
+ok("1% less: $off -> $on", $off > 0 && $on === $off - intdiv($off, 100), "$off $on");
 q('UPDATE users SET location_id = ?, location = ? WHERE id = ?', [$naTown, 'The Maplewold', $uid]);
 
 echo "== F20 max health on a road, F21 torch steps\n";
 $flint = $cat['re_roped_crag_path']['loc_id'] ?? 0;
 if ($flint) {
-    [$off, $on] = $both(['re_roped_crag_path'], fn() => mark_fx($uid, 'hp', mark_ctx_walk($flint, $naTown)));
-    ok('+1 max health on a road from its stop', $off === 0 && $on === 1);
-    [, $on] = $both(['re_roped_crag_path'], fn() => mark_fx($uid, 'hp', mark_ctx_walk($naTown, $flint)));
-    ok('...not on a road from elsewhere', $on === 0);
+    $crag = (int)q_val("SELECT id FROM locations WHERE kind = 'lair' AND name = ?", ["Condor's Crag"]);
+    [$off, $on] = $both(['re_roped_crag_path'], fn() => mark_fx($uid, 'hp', mark_ctx_walk($flint, $crag)));
+    ok('+1 max health on the road from its stop to the lair', $crag > 0 && $off === 0 && $on === 1);
+    [, $on] = $both(['re_roped_crag_path'], fn() => mark_fx($uid, 'hp', mark_ctx_walk($flint, $naTown)));
+    ok('...not on a road from it to somewhere else', $on === 0);
+    [, $on] = $both(['re_roped_crag_path'], fn() => mark_fx($uid, 'hp', mark_ctx_walk($crag, $flint)));
+    ok('...not on the walk back from the lair', $on === 0);
 } else echo "   (Flintburrow not in this world: skipped)\n";
 [$off, $on] = $both(['beacon_basket_refilled'], fn() => dv2_fuel($uid, 'standard', ['name' => 'Test Hollow', 'region_id' => $R['NA']]));
 ok("a Maplewold delve: +1 torch step ($off -> $on)", $on === $off + 1);

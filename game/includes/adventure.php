@@ -241,7 +241,6 @@ function start_expedition(array $u, int $routeId): array
     $trail = trail_on();   // tile walk: one energy to step on, the rest of the Trail is free; a timer walk is unchanged
     $cost = $trail ? trail_base_cost($u, $route) : route_energy($u, $route);
     $mkWalk = mark_charges_ready((int)$u['id'], 'first_walk_from_to_the_stop', mark_ctx_walk((int)$here['id'], $to, (int)$route['id']));   // A1/A3 lasting marks: taken once the walk starts
-    $cost = mark_charge_energy($mkWalk, $cost);
     $staffWear = null;
     $roadFree = $cost === 0;   // v0.9.1: a Master Wayfinder's road walk is already free
     if ($cost > 0 && staff_free((int)$u['id'])) {   // v0.7.30: the walking staff carries you (v0.7.86: and wears a little); v0.9.1: a free walk doesn't touch the staff
@@ -250,6 +249,8 @@ function start_expedition(array $u, int $routeId): array
     }
     $quick = q('UPDATE users SET ev_quickwalk = 0 WHERE id = ? AND ev_quickwalk = 1', [$u['id']])->rowCount() === 1;   // fireflies (v0.7.31): an instant walk, free roads too (v0.9.1 review)
     if ($quick) $cost = 0;
+    $preMk = $cost;
+    $cost = mark_charge_energy($mkWalk, $cost);   // A1 after Wayfinder, staff and fireflies: a walk already free keeps its charge
     if ($cost > 0 && !spend_energy((int)$u['id'], $cost)) return [false, "You need $cost energy for this walk. Rest or eat something first."];
     [$rkMin, $rkPetals, $rkNote] = rk_start_costs($u, $route);   // 2.7.00 road kinds: a ferry takes Petals, an overgrown or flooded road takes longer, a toll road settles its time at the first stretch
     if ($rkPetals > 0 && !take_petals((int)$u['id'], $rkPetals, 'ferry')) {
@@ -293,7 +294,7 @@ function start_expedition(array $u, int $routeId): array
     $mkTaken = mark_charges_take((int)$u['id'], $mkWalk);
     $mkLess = count(array_filter($mkTaken, fn($p) => $p['family'] === 'A1'));
     $mkNote = implode('', array_map(fn($l) => ' 🏅 ' . $l . '.', array_merge($mkLess ? [$mkLess . ' energy less (a lasting mark)'] : [], mark_charge_lines($mkTaken))));
-    return [true, '🍄 You step onto the mycelium. ' . ($quickWalk && !$quick ? '💨 Quick walk. ' : '') . ($cost ? '(−' . $cost . ' energy)' : ($roadFree ? '🧭 A Wayfinder knows the road: no energy used.' : '🦯 Your staff makes light work of it: no energy used.'))
+    return [true, '🍄 You step onto the mycelium. ' . ($quickWalk && !$quick ? '💨 Quick walk. ' : '') . ($cost ? '(−' . $cost . ' energy)' : ($roadFree ? '🧭 A Wayfinder knows the road: no energy used.' : ($preMk > 0 ? '' : '🦯 Your staff makes light work of it: no energy used.')))
         . ($staffWear ? ' ' . $staffWear : '') . ($rkNote !== '' ? ' ' . $rkNote : '') . $mkNote];
 }
 
@@ -1300,7 +1301,7 @@ function rest_heal(array &$exp): void
     $max = (int)$exp['max_hp'];
     if ($pct <= 0 || (int)$exp['hp'] >= $max || (int)$exp['hp'] <= 0) return;
     $n = max(1, (int)round($max * $pct / 100));
-    if (mark_hooks_on()) $n = mark_heal((int)$exp['user_id'], $n, mark_ctx_walk((int)$exp['from_id'], (int)$exp['to_id'], (int)$exp['route_id']) + ['group' => 'trail']);   // F09 lasting marks: resting on a trail
+    if (mark_hooks_on()) $n = mark_heal((int)$exp['user_id'], $n, mark_ctx_walk((int)$exp['from_id'], (int)$exp['to_id'], (int)$exp['route_id']) + ['group' => 'trail', 'heal' => 'trail']);   // F09 lasting marks: resting on a trail
     $n = min($max - (int)$exp['hp'], $n);
     $exp['hp'] = (int)$exp['hp'] + $n;
     $log = json_decode((string)$exp['log'], true) ?: [];

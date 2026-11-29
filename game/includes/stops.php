@@ -728,7 +728,7 @@ function stop_rewards(array $u, array $loc, string $spec, float $f = 1.0, string
         switch ($k) {
             case 'c':
                 $n = (int)round(((int)$p[0] + (int)($p[1] ?? 0) * $lvl) * $pct * $f);
-                if (($act = mark_act_ctx()) && ($act['at'] ?? 0) === (int)$loc['id']) $n += mark_more($n, mark_fx($uid, 'stopcoin', $act));   // F15 lasting marks: coins from a stop act
+                if (($act = mark_act_ctx()) && ($act['at'] ?? 0) === (int)$loc['id']) $n += mark_more_kept($uid, 'stopcoin', $n, mark_fx($uid, 'stopcoin', $act));   // F15 lasting marks: coins from a stop act
                 if ($n > 0) { q('UPDATE users SET coins = coins + ? WHERE id = ?', [$n, $uid]); $lines[] = '+' . $n . ' ' . setting('currency_name'); }
                 break;
             case 'xp':
@@ -1028,7 +1028,7 @@ function stop_do(array $u, array $loc, string $slug, array $in): array
                 if ($cost > 0) $lines[] = '−' . $cost . ' ' . $cur;
                 $lines = array_merge($lines, stop_rewards($fresh, $loc, $win, 1.0, $seed));
                 if (($mkEn = mark_fx($uid, 'restenergy', $mkAct)) > 0) { apply_event_effect(q_one('SELECT * FROM users WHERE id = ?', [$uid]), 'energy:' . $mkEn); $lines[] = '+' . $mkEn . ' energy (a lasting mark)'; }   // F22 lasting marks
-                $healed = hp_heal_pct($fresh, mark_heal($uid, (int)($p['heal'] ?? (preg_match('/soak|room_rest|spring/', $slug) ? 100 : hp_pct('hp_rest_percent', 50))), $mkAct));   // v2.3.5: baths and soaks heal fully, other rests by half; + F09 lasting marks
+                $healed = hp_heal_pct($fresh, mark_heal($uid, (int)($p['heal'] ?? (preg_match('/soak|room_rest|spring/', $slug) ? 100 : hp_pct('hp_rest_percent', 50))), $mkAct + ['heal' => 'rest']));   // v2.3.5: baths and soaks heal fully, other rests by half; + F09 lasting marks
                 if ($healed > 0) $lines[] = '+' . $healed . ' ❤️';
                 $msg = $icon . ' ' . ($lineWin !== '' ? $lineWin : 'You rest a while.');
                 break;
