@@ -2,6 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /*CSS*/
+/*PFTENGCSS*/
 /*PFTCSS*/
 /* ================= playable demo glue (the game's own stylesheets above are untouched) ================= */
 body{padding-bottom:calc(var(--bar,56px) + 8px)}
@@ -66,4 +67,5 @@ main>.note{margin:8px 0 0}
 <script>/*PFD*/</script>
 <script>/*VIEWS*/</script>
 <script>/*GLUE*/</script>
-<script>window.PFT_ART=/*PFTART*/{};/*PFT*/</script>
+<script>/*PFTENG*/</script>
+<script>window.PFT_ART=/*PFTART*/{};window.PFT_FE={sheets:/*PFTFE*/{},gnome:null,foe:function(s){return this.sheets[s];}};window.PFT_FE.gnome=window.PFT_FE.sheets.gnome;/*PFT*/</script>

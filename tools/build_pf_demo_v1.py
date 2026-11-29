@@ -116,5 +116,14 @@ put('/*PFTCSS*/', '' if notable else rd('game/assets/pftable.css'))
 gb = io.BytesIO(); full.resize((full.size[0] * 3, full.size[1] * 3), Image.NEAREST).save(gb, 'PNG')
 fqq = Image.new('RGBA', (max(full.size) * 3,) * 2); fz = full.resize((full.size[0] * 3, full.size[1] * 3), Image.NEAREST); fqq.paste(fz, ((fqq.size[0] - fz.size[0]) // 2, fqq.size[1] - fz.size[1])); gb = io.BytesIO(); fqq.save(gb, 'PNG')
 put('/*PFTART*/{}', js({'gnome': 'data:image/png;base64,' + base64.b64encode(gb.getvalue()).decode()}))
+# the fight engine (rigged 2.5D gnome and creature): its scripts and the rig sheets for the demo's creatures
+eng_js = ''.join(rd('game/assets/' + f) for f in ['fightrigs.js', 'fightarch.js', 'fightengine.js'])
+sheets = {'gnome': uri('game/assets/img/fight/rig-gnome.png')}
+for c in data['creatures']:
+    f = 'game/assets/img/fight/rig-%s.png' % c['slug']
+    if os.path.isfile(f): sheets[c['slug']] = uri(f)
+put('/*PFTFE*/{}', js(sheets))
+put('/*PFTENG*/', '' if notable else esc(eng_js))
+put('/*PFTENGCSS*/', '' if notable else rd('game/assets/fightengine.css'))
 put('/*PFT*/', '' if notable else esc(rd('game/assets/pftable.js')))
 open(OUT, 'w', encoding='utf-8').write(page); print(OUT, len(page) // 1024, 'KB')
