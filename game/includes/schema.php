@@ -1630,5 +1630,7 @@ function schema_statements(string $driver): array
     [$slt, $sli, $slc] = seed_ladder_schema($PK, $ID, $END);
     require_once __DIR__ . '/village_quests.php';   // 2.8.101 Maplewold side quests: user_village_quests
     [$vqt, $vqi, $vqc] = village_quests_schema($PK, $ID, $END);
+    require_once __DIR__ . '/items_ever.php';   // 2.9.82 user_items_ever: items a gnome has owned at least once (Known at the Stalls)
+    $vqt = array_merge($vqt, items_ever_schema($ID, $END));
     return [array_merge($t, $st, $mt, $gt, $pt, $bt, $ment, $s169t, $trt, $rtt, $wst, $pzt, $ppt, $gmt, $hrt, $gct, $hst, $pfdt, $wrt, $teat, $s6t, $qkt, $jvt, $slt, $vqt), array_merge($i, $si, $mi, $gi, $pi, $bi, $mei, $s169i, $tri, $rti, $wsi, $pzi, $ppi, $gmi, $hri, $gci, $hsi, $teai, $s6i, $qki, $jvi, $sli, $vqi), array_merge($c, $sc, $mc, $gc, $pc, $bc, $mec, $s169c, $trc, $rtc, $wsc, $pzc, $ppc, $gmc, $hrc, $gcc, $hsc, $teac, $s6c, $qkc, $jvc, $slc, $vqc)];
 }

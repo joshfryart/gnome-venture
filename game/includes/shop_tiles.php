@@ -61,7 +61,8 @@ function shop_mini(string $html): string
  *  dim (bool), badge (string), mode ('buy'|'sell'), action (form URL), open (bool: show the form), qtyName ('qty[ID]' default or 'qty'),
  *  fields (name => value hidden inputs, in order), totalLabel (override "Total"/"You get"), each (text after the price, default 'each'), counts (title for the badge), basket (bool: offer "Add to basket"; needs a .basket form in the .shopwrap).
  *  v2.0.67: coins (?int: the buyer's Petals; a price above it shows "Short N" on stone felt), offNote (words on a dim tile: "Sold out today"),
- *  flag ('New'), icon (html replacing the item picture on the tile and in the sheet). The mini html is read for ⭐ (wanted) and ↑ / ↓ (price trend);
+ *  flag ('New'), icon (html replacing the item picture on the tile and in the sheet), newLeaf (bool, 2.9.82 Known at the Stalls: the "New to you" leaf
+ *  on the square and a line in the sheet; the caller decides with known_stalls_leaf()). The mini html is read for ⭐ (wanted) and ↑ / ↓ (price trend);
  *  any other words in it become a small note chip. A numeric badge is the corner count, '✔' the done badge.
  */
 function shop_tile(array $o): string
@@ -121,7 +122,7 @@ function shop_tile(array $o): string
     $sq = item_square(['item' => $i, 'rarity' => $rl, 'icon' => $icon, 'count' => $count,
         'countLabel' => (string)($o['badgeTitle'] ?? ($mode === 'buy' ? 'On the shelf' : 'You have')),
         'price' => $price, 'trend' => $trend, 'trendWord' => $trend === '' ? '' : ($mode === 'sell' ? ($trend === 'up' ? ', pays more today' : ', pays less today') : ($trend === 'up' ? ', dearer today' : ', cheaper today')),
-        'chips' => $chips, 'states' => array_values(array_unique($states)), 'flag' => (string)($o['flag'] ?? ''),
+        'chips' => $chips, 'states' => array_values(array_unique($states)), 'flag' => (string)($o['flag'] ?? ''), 'leaf' => !empty($o['newLeaf']),
         'class' => 'spick', 'attrs' => ['data-sheet' => true, 'aria-haspopup' => 'dialog']]);
     // v2.4.0: what eating it gives (energy and buff), for anything edible
     $foodH = '';
@@ -130,5 +131,7 @@ function shop_tile(array $o): string
         . $sq
         . '<dialog class="isheet" aria-label="' . e((string)$i['name']) . '"><button type="button" class="sheetx" data-sheetx aria-label="Close">✕</button>'
         . '<div class="shead"><span class="sico" aria-hidden="true">' . ($icon !== '' ? $icon : item_icon($i)) . '</span><b class="sname">' . e((string)$i['name']) . '</b> <span class="rarword r' . $rl . '">' . e($rw) . '</span></div>'
-        . ($tags ? '<p class="stags">' . implode(' ', $tags) . '</p>' : '') . $descH . $foodH . $info . $form . '</dialog></div>';
+        . ($tags ? '<p class="stags">' . implode(' ', $tags) . '</p>' : '') . $descH . $foodH
+        . (!empty($o['newLeaf']) ? '<p class="help snewleaf">' . known_stalls_badge('snewleaf__b') . ' You have never owned one.</p>' : '')   // 2.9.82 Known at the Stalls
+        . $info . $form . '</dialog></div>';
 }
