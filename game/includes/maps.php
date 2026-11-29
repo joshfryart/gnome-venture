@@ -1012,6 +1012,18 @@ function route_fold_html(array $u, array $exp, ?array $wi): string
     $uid = (int)$u['id'];
     $dir = ($j['ti'] !== null && $j['fi'] !== null && $j['ti'] < $j['fi']) ? -1 : 1;
     $goalId = $wi ? (int)$wi['loc']['id'] : (int)$j['to']['id'];
+    // 2.9.10: a stop behind a closed road on the GPS plan gets the Closed mark, as every other route list does (2.9.8)
+    $shutAt = [];
+    $goalShut = null;
+    if ($wi) {
+        require_once __DIR__ . '/destination.php';
+        require_once __DIR__ . '/closed_roads.php';
+        $pl = dest_plan($u, $goalId);
+        if ($pl && $pl['closed_at'] !== null) {
+            foreach ($pl['stops'] as $ps) if ($ps['closed']) $shutAt[(int)$ps['loc']['id']] = $ps['closed'];
+            $goalShut = $pl['stops'][$pl['closed_at']]['closed'];
+        }
+    }
     $li = '';
     foreach ($j['stops'] as $i => $st) {
         $behind = $j['fi'] !== null && ($i - $j['fi']) * $dir <= 0;
@@ -1021,7 +1033,10 @@ function route_fold_html(array $u, array $exp, ?array $wi): string
         $note = $behind ? ((int)$st['id'] === (int)$j['from']['id'] ? 'you left here' : 'visited') : ($next ? 'next stop' : ($isGoal ? 'goal' : ''));
         $pin = $isGoal ? 'a-pin-stop.png' : ($behind ? 'a-pin-done.png' : 'a-pin-todo.png');
         $li .= '<li class="' . ($behind ? '' : 'todo') . '">' . route_img($pin, 'pinv') . route_stop_img($st, 'st', $uid)
-            . '<span><b>' . e($seen ? (string)$st['name'] : '???') . '</b>' . ($note !== '' ? '<small>' . e($note) . '</small>' : '') . '</span></li>';
+            . '<span><b>' . e($seen ? (string)$st['name'] : '???') . '</b>' . ($note !== '' ? '<small>' . e($note) . '</small>' : '')
+            . (!$behind && isset($shutAt[(int)$st['id']]) ? '<small class="rfclosed">' . closed_tag_html($shutAt[(int)$st['id']]) . '</small>'
+                : (!$behind && $isGoal && $goalShut ? '<small class="rfclosed">' . closed_tag_html($goalShut, false) . ' behind a closed road</small>' : ''))
+            . '</span></li>';
     }
     $opts = $wi ? '<p class="routeopts">' . dest_opts_html($u) . '</p>' : '';
     return '<details class="routefold"><summary>Route <small>' . count($j['stops']) . ' stops</small></summary><div class="in"><ol class="routelist">' . $li . '</ol>' . $opts . '</div></details>';

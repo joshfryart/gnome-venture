@@ -2047,3 +2047,22 @@ body.dock-on:has(#pfight.pf-v1, #pfi:not([hidden])) .dockroot .dk-msg { display:
   .dockroot .dk-foe { grid-template-columns: 132px minmax(0, 1fr) minmax(0, 1fr); }
   .dockroot .dk-foe.dk-nopic { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
+
+/* 2.9.10 route review (claude/route-review/g1..g4): the Go tab GPS route panel (#gopanel, dest_panel) sat in the 190 px left column of .gomap,
+   so a long plan or a Closed note ran 2-3 words a line and Set off ended screens down under the dock. With a panel the Go box stacks:
+   title + help, the panel full width, then the map. The panel itself is two columns: title, facts and stop list | Closed note and Set off. */
+@media (orientation: landscape) {
+  body.dock-on .gomap:has(> .destpanel) > .gomaphead { grid-column: 1 / -1; grid-row: 1; }
+  body.dock-on .gomap:has(> .destpanel) > .help { grid-column: 1 / -1; grid-row: 2; }
+  body.dock-on .gomap > .destpanel { grid-column: 1 / -1; grid-row: 3; min-width: 0; margin: 0 0 10px;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; gap: 0 18px; align-items: start; }
+  body.dock-on .gomap:has(> .destpanel) > .mapwrap { grid-column: 1 / -1; grid-row: 4; }
+  body.dock-on .gomap > .destpanel > * { grid-column: 1; min-width: 0; }
+  body.dock-on .gomap > .destpanel > .dphead { grid-row: 1; }
+  body.dock-on .gomap > .destpanel > .dppills { grid-row: 2; }
+  body.dock-on .gomap > .destpanel > .dpplan, body.dock-on .gomap > .destpanel > .dpone { grid-row: 3 / span 2; }
+  body.dock-on .gomap > .destpanel > .dpclosed { grid-column: 2; grid-row: 1 / span 3; margin: 0 0 8px; }
+  body.dock-on .gomap > .destpanel > .destgo, body.dock-on .gomap > .destpanel > .dpfast, body.dock-on .gomap > .destpanel > p.muted { grid-column: 2; grid-row: 4; margin-top: 0; }
+  body.dock-on .gomap > .destpanel:not(:has(> .dpclosed)) > .destgo, body.dock-on .gomap > .destpanel:not(:has(> .dpclosed)) > p.muted { grid-row: 1 / span 3; }
+  body.dock-on .gomap > .destpanel .dpopts { margin-top: 0; }
+}

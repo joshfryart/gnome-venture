@@ -2215,7 +2215,12 @@ a.mpill:focus-visible .mdot { outline: 3px solid var(--focus); outline-offset: 2
 
 /* v1.0.4: carry on along a route from a town or rest stop */
 .destresume { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 12px; margin: 0 0 10px; }
-.destresume span { flex: 1 1 auto; }
+.destresume > .drwhere { flex: 0 1 auto; min-width: 0; }
+.destresume:not(.hasclosed) > .drwhere { flex-grow: 1; }
+/* 2.9.10: the closed pill keeps its own width (it was stretched into a long red bar by the rule above when it matched every span), its reason wraps beside it,
+   and Set off + Route stay together at the end of the line */
+.destresume > .drclosed { flex: 1 1 14em; min-width: 0; line-height: 1.5; }
+.destresume > .drgo { flex: none; display: inline-flex; align-items: center; gap: 10px; margin-left: auto; white-space: nowrap; }
 
 /* v1.1.0: Jobs & Quests */
 .jqtabs { margin-bottom: 8px; }
@@ -4929,6 +4934,7 @@ body[data-area] main .routebox .legname { border-bottom: 0; padding-bottom: 0; }
 .routefold .routelist .st { width: 44px; height: 44px; }
 .routefold .routelist li b { display: block; }
 .routefold .routelist li small { color: var(--muted); }
+.routefold .routelist li small.rfclosed { display: block; margin-top: 2px; color: var(--danger-ink, #a8241f); font-weight: 600; }   /* 2.9.10: Closed mark on a stop behind a closed road (route_fold_html) */
 .routefold .routelist li + li::before { content: ''; position: absolute; left: 11px; top: -18px; width: 6px; height: 30px; background: url("img/route/a-thread-done-v.png") 0 0 / 6px 6px repeat-y; image-rendering: pixelated; }
 .routefold .routelist li.todo::before { background-image: url("img/route/a-thread-todo-v.png"); }
 .routefold .routeopts { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; align-items: center; margin-top: 10px; font-size: 14px; }
@@ -5112,10 +5118,11 @@ body[data-area] main .ph h1, main .ph h1 { margin: 0; padding: 0; background: no
 .dptrack .rpmark { flex: none; width: 40px; height: 40px; display: grid; place-items: center; background: var(--surface); border: 2px solid var(--line); font-size: 1.2rem; z-index: 1; }
 .dptrack .rp.next .rpmark { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
 .dptrack .rp.dest .rpmark { background: var(--brand-soft); border-color: var(--brand); }
-.dptrack .rpname { flex: 1; min-width: 0; font-weight: 700; }
+.dptrack .rpname { flex: 1; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
 .dptrack .rpname small { display: block; font-weight: 400; color: var(--muted); font-size: .8rem; }
 .dptrack .rplv { flex: none; padding: 2px 7px; border: 1px solid var(--line); font-size: .8rem; }
-.dptrack .rpleg { margin: 0 0 0 52px; min-height: 22px; display: flex; align-items: center; font-size: .8rem; color: var(--muted); }
+.dptrack .rpleg { margin: 0 0 0 52px; min-height: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; font-size: .8rem; color: var(--muted); min-width: 0; }
+.dptrack .rpleg .closedwhy { flex: 1 1 12em; min-width: 0; }   /* 2.9.10: a closed leg's reason wraps under the pill, not one word a line past the edge */
 .dpopts { display: flex; gap: 6px; margin-top: 8px; }
 .dpopts .destopt { flex: 1; display: flex; align-items: center; gap: 6px; margin: 0; padding: 8px; min-height: 44px; border: 1px solid var(--line); background: var(--surface-2); white-space: normal; font-size: .85rem; }
 .dpfast { margin: 8px 0 0; }

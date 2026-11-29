@@ -316,12 +316,16 @@ function dest_resume_html(array $u): string
     $ds = dest_status($u);
     if (!$ds || active_expedition((int)$u['id'])) return '';
     [$loc, $left] = $ds;
-    return '<form method="post" action="' . e(url('adventure.php')) . '" class="box destresume">' . csrf_field()
+    $pl = dest_plan($u, (int)$loc['id']);
+    $shut = $pl ? $pl['closed_at'] : null;
+    // 2.9.10: the closed mark sits in its own group (it used to stretch into a long red bar), and when the FIRST road is closed Set off is greyed
+    // with "Closed" as in dest_panel() (tapping it still gets the refusal and its words)
+    return '<form method="post" action="' . e(url('adventure.php')) . '" class="box destresume' . ($shut !== null ? ' hasclosed' : '') . '">' . csrf_field()
         . '<input type="hidden" name="do" value="start"><input type="hidden" name="dest" value="' . (int)$loc['id'] . '">'
         . (((int)($u['dest_auto'] ?? 1)) ? '<input type="hidden" name="dest_auto" value="1">' : '') . (((int)($u['dest_pause_towns'] ?? 0)) ? '<input type="hidden" name="dest_pause" value="1">' : '')
-        . '<span>🏁 Heading to <b>' . e(dest_name((int)$u['id'], $loc)) . '</b> · ' . (int)$left . ' stop' . ($left === 1 ? '' : 's') . ' left</span> '
-        . ((($pl = dest_plan($u, (int)$loc['id'])) && $pl['closed_at'] !== null) ? closed_tag_html($pl['stops'][$pl['closed_at']]['closed']) . ($pl['closed_at'] > 0 ? ' <small class="muted">further on</small>' : '') . ' ' : '')   // 2.9.8
-        . '<button class="btn small">▶ Set off</button> <a class="small" href="' . e(url('world.php#gopanel')) . '">Route</a></form>';
+        . '<span class="drwhere">🏁 Heading to <b>' . e(dest_name((int)$u['id'], $loc)) . '</b> · ' . (int)$left . ' stop' . ($left === 1 ? '' : 's') . ' left</span> '
+        . ($shut !== null ? '<span class="drclosed">' . closed_tag_html($pl['stops'][$shut]['closed']) . ($shut > 0 ? ' <small class="muted">further on</small>' : '') . '</span> ' : '')   // 2.9.8
+        . '<span class="drgo"><button class="btn small' . ($shut === 0 ? ' isclosed" aria-disabled="true' : '') . '">' . ($shut === 0 ? 'Closed · ' : '') . '▶ Set off</button> <a class="small" href="' . e(url('world.php#gopanel')) . '">Route</a></span></form>';
 }
 
 /**
