@@ -97,15 +97,25 @@ function rk_start_check(array $u, array $route): ?string
 {
     $k = rk_of((int)$route['id']);
     if (!$k) return null;
-    if ($k['kind'] === 'tunnel' || $k['kind'] === 'pass') {
-        $type = rk_tool($k['kind']);
-        if (function_exists('tool_tier') && tool_tier((int)$u['id'], $type) < $k['tier']) {
-            $names = [1 => 'Worn', 2 => 'Sturdy', 3 => 'Fine', 4 => 'Masterwork'];
-            return ($k['kind'] === 'tunnel' ? 'A dark tunnel: bring a lantern' : 'A steep mountain pass: bring a walking staff') . ' of tier ' . $k['tier'] . ' (' . ($names[$k['tier']] ?? '') . ') or better.';
-        }
-    }
+    if ($t = rk_tool_refusal($u, $route)) return $t['why'];
     if ($k['kind'] === 'ferry' && (int)($u['coins'] ?? 0) < RK_FERRY_PETALS) return 'The ferry costs ' . RK_FERRY_PETALS . ' Petals and you do not have them.';
     return null;
+}
+
+/**
+ * 2.9.8: a tunnel or a pass the gnome lacks the tool for (the closed-road mark and rk_start_check() share it):
+ * ['why' => the refusal, 'short' => 'Needs a Sturdy lantern', 'tool' => lantern|staff, 'tier' => n], or null.
+ */
+function rk_tool_refusal(array $u, array $route): ?array
+{
+    $k = rk_of((int)($route['id'] ?? 0));
+    if (!$k || ($k['kind'] !== 'tunnel' && $k['kind'] !== 'pass')) return null;
+    $type = rk_tool($k['kind']);
+    if (!function_exists('tool_tier')) require_once __DIR__ . '/tools.php';
+    if (tool_tier((int)$u['id'], $type) >= $k['tier']) return null;
+    $names = [1 => 'Worn', 2 => 'Sturdy', 3 => 'Fine', 4 => 'Masterwork'];
+    return ['why' => ($k['kind'] === 'tunnel' ? 'A dark tunnel: bring a lantern' : 'A steep mountain pass: bring a walking staff') . ' of tier ' . $k['tier'] . ' (' . ($names[$k['tier']] ?? '') . ') or better.',
+        'short' => 'Needs ' . an(($names[$k['tier']] ?? 'better') . ' ' . ($type === 'lantern' ? 'lantern' : 'walking staff')), 'tool' => $type, 'tier' => $k['tier']];
 }
 
 /**

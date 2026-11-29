@@ -257,6 +257,21 @@ function world_v2_door_refusal(int $uid, array $from, array $to): string
         : 'The tide is out: the ferry to ' . (string)($to['region'] ?? 'the far shore') . ' runs once the Seals open the tier ' . region_tier_of(seal_region_code((int)$to['region_id'])) . ' doors.';
 }
 
+/**
+ * 2.9.8: the same door as a short line for the closed-road mark ('Opens when the Great White Owl is beaten or charmed'), from
+ * world_v2_door_refusal() itself ('' when it lets the gnome through). [kind owl|seal|tide, short].
+ */
+function world_v2_door_short(int $uid, array $from, array $to): array
+{
+    if (world_v2_door_refusal($uid, $from, $to) === '') return ['', ''];
+    $door = WORLD_V2_DOORS[(string)$from['name']] ?? '';
+    return match ($door) {
+        'owl' => ['owl', 'Opens when the Great White Owl is beaten or charmed'],
+        'seal' => ['seal', 'Needs the ' . seal_area_name((int)$from['region_id']) . ' Seal'],
+        default => ['tide', 'Opens when the Seals open the tier ' . region_tier_of(seal_region_code((int)$to['region_id'])) . ' doors'],
+    };
+}
+
 /** A v2 path out of its region (routes_from() row with 'to', walked from $fromId) is signposted: it shows, and can be walked door allowing, without first finding the far end. */
 function world_v2_signposted_from(array $route, int $fromId): bool
 {
