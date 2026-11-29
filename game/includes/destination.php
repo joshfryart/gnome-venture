@@ -7,6 +7,7 @@ declare(strict_types=1);
  */
 require_once __DIR__ . '/adventure.php';
 require_once __DIR__ . '/roads.php';
+require_once __DIR__ . '/closed_roads.php';   // 2.9.8: a leg through a closed door says so
 
 /** The routes from a place the gnome may walk: roads, plus side paths to places on a road or ones they've found. [to id => route] */
 function dest_edges(int $uid, int $locId): array
@@ -98,10 +99,13 @@ function dest_plan(array $u, int $toId): ?array
         if (!$loc) return null;
         [$lo, $hi] = route_danger($u, $r);
         [$mins, $quick] = route_walk_minutes($u, $r);   // v0.9.7: a road far below you is a quick walk
-        $stops[] = ['loc' => $loc, 'route' => $r, 'steps' => (int)$r['steps'], 'energy' => route_energy($u, $r), 'lo' => $lo, 'hi' => $hi, 'minutes' => $mins, 'quick' => $quick];
+        $stops[] = ['loc' => $loc, 'route' => $r, 'steps' => (int)$r['steps'], 'energy' => route_energy($u, $r), 'lo' => $lo, 'hi' => $hi, 'minutes' => $mins, 'quick' => $quick,
+            'closed' => road_closed($u, $r, $at)];   // 2.9.8: the planner walks every road; a closed one is marked (the walk there would be refused with these words)
         $at = $to;
     }
-    return ['path' => $path, 'stops' => $stops];
+    $shut = null;
+    foreach ($stops as $i => $st) if ($st['closed']) { $shut = $i; break; }
+    return ['path' => $path, 'stops' => $stops, 'closed_at' => $shut];   // closed_at: the index of the first closed leg, or null
 }
 
 /** Location ids along the remembered route, starting with where the gnome is (for the map to highlight). [] when not heading anywhere. */
@@ -176,7 +180,7 @@ function dest_panel(array $u, int $toId, bool $continue = false): string
         $h .= '<li class="rp here"><span class="rpmark">🎩</span><span class="rpname">' . e(dest_name($uid, $here)) . '<small>you are here</small></span></li>';
         foreach ($stops as $i => $s) {
             $last = $i === $n - 1;
-            $h .= '<li class="rpleg">' . $s['steps'] . ' steps · ⚡' . $s['energy'] . ($s['quick'] ? ' · 💨 quick walk' : '') . '</li>';
+            $h .= '<li class="rpleg' . ($s['closed'] ? ' closed' : '') . '">' . ($s['closed'] ? closed_tag_html($s['closed']) . ' · ' : '') . $s['steps'] . ' steps · ⚡' . $s['energy'] . ($s['quick'] ? ' · 💨 quick walk' : '') . '</li>';
             $h .= '<li class="rp ' . ($last ? 'dest' : ($i === 0 ? 'next' : 'ahead')) . '"><span class="rpmark">' . ($last ? '🏁' : dest_icon($s['loc'])) . '</span><span class="rpname">' . e(dest_name($uid, $s['loc']))
                 . '<small>' . ($last ? 'destination' : ($i === 0 ? 'next stop' : '')) . '</small></span><span class="rplv">Lv ' . $s['lo'] . ($s['hi'] > $s['lo'] ? '–' . $s['hi'] : '') . '</span></li>';
         }
@@ -191,12 +195,21 @@ function dest_panel(array $u, int $toId, bool $continue = false): string
         require_once __DIR__ . '/seek.php';
         $fast = '<p class="dpfast"><a class="btn alt" href="' . e(url('world.php?tab=travel#fasttravel')) . '">🧭 Fast travel to ' . e((string)$to['region_name']) . ' · ' . money(seek_travel_cost($u, $rid)) . '</a></p>';
     }
+    $shut = $plan['closed_at'];   // 2.9.8: the way runs through a closed road: say so plainly, with the words the walk would be refused with
+    if ($shut !== null) {
+        $sc = $stops[$shut]['closed'];
+        $legFrom = $shut === 0 ? $here : $stops[$shut - 1]['loc'];
+        $h .= '<div class="box notice gatenote closednote dpclosed">' . closed_tag_html($sc) . '<p class="dpclosedwhere">'
+            . ($shut === 0 ? 'The first road, to ' . e(dest_name($uid, $stops[0]['loc'])) . ', is closed.'
+                : 'The way is closed between ' . e(dest_name($uid, $legFrom)) . ' and ' . e(dest_name($uid, $stops[$shut]['loc'])) . ' (leg ' . ($shut + 1) . ' of ' . $n . '). The GPS can take you as far as ' . e(dest_name($uid, $legFrom)) . '.')
+            . '</p>' . $sc['html'] . '</div>';
+    }
     if ($busy) return $h . $fast . '<p class="muted">Finish the walk you’re on first.</p></div>';
     $first = $plan['path'][0];
     $h .= '<form method="post" action="' . e(url('adventure.php')) . '" class="destgo">' . csrf_field()
         . '<input type="hidden" name="do" value="start"><input type="hidden" name="dest" value="' . $toId . '">'
         . '<p class="dpopts">' . dest_opts_html($u) . '</p>' . $fast
-        . '<div class="dpgobar"><button class="btn dpset">▶ Set off · ' . (int)$first['steps'] . ' steps to ' . e(dest_name($uid, $stops[0]['loc'])) . '</button></div></form>';
+        . '<div class="dpgobar"><button class="btn dpset' . ($shut === 0 ? ' isclosed" aria-disabled="true' : '') . '">' . ($shut === 0 ? 'Closed · ' : '') . '▶ Set off · ' . (int)$first['steps'] . ' steps to ' . e(dest_name($uid, $stops[0]['loc'])) . '</button></div></form>';
     return $h . '</div>';
 }
 
@@ -303,11 +316,16 @@ function dest_resume_html(array $u): string
     $ds = dest_status($u);
     if (!$ds || active_expedition((int)$u['id'])) return '';
     [$loc, $left] = $ds;
-    return '<form method="post" action="' . e(url('adventure.php')) . '" class="box destresume">' . csrf_field()
+    $pl = dest_plan($u, (int)$loc['id']);
+    $shut = $pl ? $pl['closed_at'] : null;
+    // 2.9.10: the closed mark sits in its own group (it used to stretch into a long red bar), and when the FIRST road is closed Set off is greyed
+    // with "Closed" as in dest_panel() (tapping it still gets the refusal and its words)
+    return '<form method="post" action="' . e(url('adventure.php')) . '" class="box destresume' . ($shut !== null ? ' hasclosed' : '') . '">' . csrf_field()
         . '<input type="hidden" name="do" value="start"><input type="hidden" name="dest" value="' . (int)$loc['id'] . '">'
         . (((int)($u['dest_auto'] ?? 1)) ? '<input type="hidden" name="dest_auto" value="1">' : '') . (((int)($u['dest_pause_towns'] ?? 0)) ? '<input type="hidden" name="dest_pause" value="1">' : '')
-        . '<span>🏁 Heading to <b>' . e(dest_name((int)$u['id'], $loc)) . '</b> · ' . (int)$left . ' stop' . ($left === 1 ? '' : 's') . ' left</span> '
-        . '<button class="btn small">▶ Set off</button> <a class="small" href="' . e(url('world.php#gopanel')) . '">Route</a></form>';
+        . '<span class="drwhere">🏁 Heading to <b>' . e(dest_name((int)$u['id'], $loc)) . '</b> · ' . (int)$left . ' stop' . ($left === 1 ? '' : 's') . ' left</span> '
+        . ($shut !== null ? '<span class="drclosed">' . closed_tag_html($pl['stops'][$shut]['closed']) . ($shut > 0 ? ' <small class="muted">further on</small>' : '') . '</span> ' : '')   // 2.9.8
+        . '<span class="drgo"><button class="btn small' . ($shut === 0 ? ' isclosed" aria-disabled="true' : '') . '">' . ($shut === 0 ? 'Closed · ' : '') . '▶ Set off</button> <a class="small" href="' . e(url('world.php#gopanel')) . '">Route</a></span></form>';
 }
 
 /**

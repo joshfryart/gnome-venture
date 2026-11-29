@@ -824,5 +824,5 @@ function trail_resume_html(array $u): string
     $to = (string)q_val('SELECT name FROM locations WHERE id = ?', [$r['to']]);
     $st = json_decode((string)$r['state'], true) ?: [];
     return '<form method="post" action="' . e(url('adventure.php')) . '" class="box destresume trailui">' . csrf_field() . '<input type="hidden" name="do" value="trail_resume">'
-        . '<span>🍄 Your walk to <b>' . e($to) . '</b> is waiting (section ' . ((int)($st['sec'] ?? 0) + 1) . ' of ' . (int)($st['S'] ?? 1) . ').</span> <button class="btn small">↩ Resume it</button></form>';
+        . '<span class="drwhere">🍄 Your walk to <b>' . e($to) . '</b> is waiting (section ' . ((int)($st['sec'] ?? 0) + 1) . ' of ' . (int)($st['S'] ?? 1) . ').</span> <button class="btn small">↩ Resume it</button></form>';
 }

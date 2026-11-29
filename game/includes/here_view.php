@@ -10,6 +10,7 @@ require_once __DIR__ . '/hub_scene.php';
 require_once __DIR__ . '/adventure.php';
 require_once __DIR__ . '/destination.php';
 require_once __DIR__ . '/roads.php';
+require_once __DIR__ . '/closed_roads.php';   // 2.9.8: closed_tag_html()
 require_once __DIR__ . '/landmarks.php';
 require_once __DIR__ . '/rebuild.php';
 require_once __DIR__ . '/journey.php';
@@ -125,7 +126,8 @@ function here_route_info(array $u, array $r, int $goalRoute, string $back): arra
     $lock = ($to['slug'] ?? '') !== '' ? journey_lock($uid, 'place', (string)$to['slug']) : null;
     $lm = in_array($to['kind'], ['wonder', 'lair', 'haven', 'delve'], true) ? landmark_at((int)$to['id']) : null;
     $ruin = $lm && landmark_in_ruins($lm, $uid);
-    $gate = setting('seals_open') === '1' ? (string)($r['gate'] ?? '') : '';   // 2.9.7: a closed Seal door (visible_routes' Warden words): a red gate on the little map, the words on the card
+    $gate = (string)($r['gate'] ?? '');   // 2.9.7: a closed door (visible_routes' refusal words); 2.9.9: whatever seals_open says (road_closed() decides)
+    $closed = $r['closed'] ?? null;   // 2.9.8: any closed road (a door, a Seal crossing, a tunnel or a pass without the tool): greyed, "Closed" and why
     $body = '<p><b>' . e($name) . '</b> · ' . ($isRoad ? '🛣️ Trail' : '🌿 side path') . '</p><p class="muted">' . e($chip) . ' ' . go_level_chip($lvl, $dMin, $dMax) . '</p>';
     if ($lock) {
         $cls = 'locked';
@@ -136,12 +138,13 @@ function here_route_info(array $u, array $r, int $goalRoute, string $back): arra
     } elseif ($shift) {
         $body .= '<p class="box notice">🧑‍🌾 You’re on a tending shift at the community garden. Finish it before you set off.</p>';
     } else {
-        $cls = $goal ? 'goal' : '';
+        $cls = trim(($goal ? 'goal' : '') . ($closed ? ' closed' : ''));
         if ($goal) $body .= '<p>🧭 This is the next leg of your route.</p>';
-        if ($gate !== '') $body .= '<p class="box notice gatenote">' . e($gate) . '</p>';
-        $body .= here_form('adventure.php', ['do' => 'start', 'route_id' => $rid], '▶ Set off' . ($cost ? ' (⚡' . $cost . ')' : ' (free)'));
+        if ($closed) $body .= '<div class="box notice gatenote closednote">' . closed_tag_html($closed) . $closed['html'] . '</div>';   // still tappable: Set off says the same words
+        $body .= here_form('adventure.php', ['do' => 'start', 'route_id' => $rid], ($closed ? 'Closed · ' : '') . '▶ Set off' . ($cost ? ' · ⚡' . $cost : ' · free'), $closed ? 'btn isclosed' : 'btn');
     }
-    return ['gate' => $gate, 'rid' => $rid, 'to_id' => (int)$to['id'], 'name' => $name, 'label' => $label, 'chip' => $chip, 'cls' => $cls, 'emoji' => $isRoad ? '🛣️' : '🌿', 'card' => $body, 'goal' => $goal, 'road' => $isRoad, 'cost' => $cost, 'steps' => (int)$r['steps'],
+    if ($closed) { $chip = 'Closed · ' . $closed['short']; $label = 'Closed: ' . $label; }   // the picture's exit and its chip (the card above keeps the cost line)
+    return ['gate' => $gate, 'closed' => $closed, 'rid' => $rid, 'to_id' => (int)$to['id'], 'name' => $name, 'label' => $label, 'chip' => $chip, 'cls' => $cls, 'emoji' => $isRoad ? '🛣️' : '🌿', 'card' => $body, 'goal' => $goal, 'road' => $isRoad, 'cost' => $cost, 'steps' => (int)$r['steps'],
             'locked' => $lock !== null || $ruin || $shift];
 }
 
@@ -195,18 +198,58 @@ function here_routes_map(array $u, array $node, array $infos): string
         }
     }
     $r = max(8.0, $w / 17);   // a pin is about 38 px wide on a phone
-    $pin = function (float $x, float $y, string $inner, string $cls, string $name) use ($r): string {
-        return '<circle class="rp ' . $cls . '" cx="' . round($x) . '" cy="' . round($y) . '" r="' . round($r) . '"/><text class="rg" x="' . round($x) . '" y="' . round($y + $r * 0.38) . '" text-anchor="middle" font-size="' . round($r * 1.15) . '">' . $inner . '</text>'
-            . ($name !== '' ? '<text class="rn" x="' . round($x) . '" y="' . round($y + $r * 1.9) . '" text-anchor="middle" font-size="' . round($r * 0.75) . '">' . e($name) . '</text>' : '');
+    $pin = function (float $x, float $y, string $inner, string $cls) use ($r): string {
+        return '<circle class="rp ' . $cls . '" cx="' . round($x) . '" cy="' . round($y) . '" r="' . round($r) . '"/><text class="rg" x="' . round($x) . '" y="' . round($y + $r * 0.38) . '" text-anchor="middle" font-size="' . round($r * 1.15) . '">' . $inner . '</text>';
     };
+    // 2.9.10 route review: the labels piled on each other, on other pins and off the edge. Now every pin is drawn first, then each label (a long
+    // name shortened, the full one stays in the pin's aria-label) goes below, above, right or left of its pin, wherever it covers no pin, no label
+    // and stays inside the view; the gate goes first, on a free corner of its pin. "You are here" is the hat's own title (the hat says it).
+    $fs = $r * 0.75;
+    $boxes = [[(float)$here['x'] - $r, (float)$here['y'] - $r, (float)$here['x'] + $r, (float)$here['y'] + $r]];   // what is already on the map
+    foreach ($pins as $p) $boxes[] = [(float)$p['s']['x'] - $r, (float)$p['s']['y'] - $r, (float)$p['s']['x'] + $r, (float)$p['s']['y'] + $r];
+    $hit = function (array $b) use (&$boxes): float {
+        $a = 0.0;
+        foreach ($boxes as $o) $a += max(0.0, min($b[2], $o[2]) - max($b[0], $o[0])) * max(0.0, min($b[3], $o[3]) - max($b[1], $o[1]));
+        return $a;
+    };
+    $place = function (float $x, float $y, string $name) use ($r, $fs, $vx, $vy, $w, $h, $hit, &$boxes): string {
+        if (mb_strlen($name) > 16) $name = rtrim(mb_substr($name, 0, 15)) . '…';
+        $tw = mb_strlen($name) * $fs * 0.62 + $fs * 0.4; $th = $fs * 1.15;
+        $best = null;
+        foreach ([[0, $r * 1.15, 'middle'], [0, -$r * 1.15 - $th, 'middle'], [$r * 1.15, -$th / 2, 'start'], [-$r * 1.15, -$th / 2, 'end']] as $k => [$dx, $dy, $anc]) {
+            $l = $anc === 'middle' ? $x - $tw / 2 : ($anc === 'start' ? $x + $dx : $x + $dx - $tw);
+            $l = max($vx + 2, min($vx + $w - 2 - $tw, $l));   // inside the view
+            $t = max($vy + 1, min($vy + $h - 1 - $th, $y + $dy));
+            $b = [$l, $t, $l + $tw, $t + $th];
+            $cost = $hit($b) + ($k * 0.01);
+            if ($best === null || $cost < $best[0]) $best = [$cost, $b];
+            if ($cost < 1) break;
+        }
+        $b = $best[1];
+        $boxes[] = $b;
+        return '<text class="rn" x="' . round(($b[0] + $b[2]) / 2) . '" y="' . round($b[3] - $th * 0.22) . '" text-anchor="middle" font-size="' . round($fs) . '">' . e($name) . '</text>';
+    };
+    $labels = '';
     foreach ($pins as $k => $p) {
         $unk = $p['i']['name'] === '???' || $p['i']['name'] === '';
         $svg .= '<a class="rmpin' . ($k === 0 ? ' sel' : '') . '" href="' . e(url('here.php?o=routes#hroute-' . (int)$p['i']['rid'])) . '" data-route="' . (int)$p['i']['rid'] . '" aria-label="' . e($unk ? 'An unvisited place' : $p['i']['name']) . '">'
-            . $pin((float)$p['s']['x'], (float)$p['s']['y'], $unk ? '?' : e($p['i']['emoji'] ?? '📍'), $unk ? 'q' : '', $unk ? '' : $p['i']['name']) . '</a>';
+            . $pin((float)$p['s']['x'], (float)$p['s']['y'], $unk ? '?' : e($p['i']['emoji'] ?? '📍'), $unk ? 'q' : '') . '</a>';
     }
+    $svg .= '<g class="rmyou"><title>You are here</title>' . $pin((float)$here['x'], (float)$here['y'], '🎩', 'you') . '</g>';
     require_once __DIR__ . '/map_gates.php';
-    foreach ($pins as $p) if (($p['i']['gate'] ?? '') !== '') $svg .= map_gate_svg((float)$p['s']['x'] + $r * 1.05, (float)$p['s']['y'] - $r * 0.95, (string)$p['i']['gate'], $r * 1.3, 0, 0, 'h' . (int)$p['i']['rid'], $r * 1.1);   // 2.9.7: a closed Seal door on this way out
-    $svg .= '<g class="rmyou">' . $pin((float)$here['x'], (float)$here['y'], '🎩', 'you', 'You are here') . '</g></svg>';
+    $gates = '';
+    foreach ($pins as $p) if (!empty($p['i']['closed'])) {   // 2.9.7: a closed Seal door on this way out (2.9.8: any closed road, a tool badge on a tunnel or a pass)
+        $px = (float)$p['s']['x']; $py = (float)$p['s']['y']; $g = $r * 0.65; $best = null;
+        foreach ([[1, -1], [-1, -1], [1, 1], [-1, 1]] as [$sx, $sy]) {
+            $gx = max($vx + $g, min($vx + $w - $g, $px + $sx * $r * 1.05)); $gy = max($vy + $g, min($vy + $h - $g, $py + $sy * $r * 0.95));
+            $c = $hit([$gx - $g, $gy - $g, $gx + $g, $gy + $g]) - ($r * $r);   // its own pin is always under a corner
+            if ($best === null || $c < $best[0]) $best = [$c, $gx, $gy];
+        }
+        $boxes[] = [$best[1] - $g, $best[2] - $g, $best[1] + $g, $best[2] + $g];
+        $gates .= map_gate_svg($best[1], $best[2], $p['i']['closed'], $r * 1.3, 0, 0, 'h' . (int)$p['i']['rid'], $r * 1.1);
+    }
+    foreach ($pins as $p) if (!($p['i']['name'] === '???' || $p['i']['name'] === '')) $labels .= $place((float)$p['s']['x'], (float)$p['s']['y'], (string)$p['i']['name']);
+    $svg .= '<g class="rmlabels">' . $labels . '</g>' . $gates . '</svg>';
     return '<div class="rmapbox">' . $svg . '</div>';
 }
 
@@ -230,7 +273,8 @@ function here_routes_card(array $u, array $node, string $back): string
     $h = here_routes_map($u, $node, array_map(fn($r) => $r[2], $rows)) . '<p class="muted">Tap a place on the map, or a row. One tap travels.</p><ul class="trows">';
     $first = true;
     foreach ($rows as [, , $i]) {
-        $h .= '<li class="trow"><details id="hroute-' . (int)$i['rid'] . '" class="hroute' . ($i['cls'] !== '' ? ' ' . e($i['cls']) : '') . '"' . ($first ? ' open' : '') . '><summary><b>' . e($i['name']) . '</b> <span class="muted">' . e($i['chip']) . '</span></summary>' . $i['card'] . '</details></li>';
+        $h .= '<li class="trow' . ($i['closed'] ? ' closed' : '') . '"><details id="hroute-' . (int)$i['rid'] . '" class="hroute' . ($i['cls'] !== '' ? ' ' . e($i['cls']) : '') . '"' . ($first ? ' open' : '') . '><summary><b>' . e($i['name']) . '</b> '
+            . ($i['closed'] ? closed_tag_html($i['closed']) : '<span class="muted">' . e($i['chip']) . '</span>') . '</summary>' . $i['card'] . '</details></li>';   // 2.9.8: a closed way out says so in its row
         $first = false;
     }
     return $h . '</ul>';
@@ -818,7 +862,7 @@ function here_layout_ctx(array $node, string $kind): array
 function here_text_list(array $u, array $node): string
 {
     $h = '<ul>';
-    foreach (visible_routes($u, (int)$node['id']) as $r) $h .= '<li><a href="' . e(url('world.php')) . '">' . e(here_place_name((int)$u['id'], $r['to'])) . '</a></li>';
+    foreach (visible_routes($u, (int)$node['id']) as $r) $h .= '<li><a href="' . e(url('world.php')) . '">' . e(here_place_name((int)$u['id'], $r['to'])) . '</a>' . ($r['closed'] ? ' ' . closed_tag_html($r['closed']) : '') . '</li>';
     return $h . '</ul>';
 }
 
@@ -838,14 +882,20 @@ function gnav_tools_html(array $u, string $back, bool $buttons = true): string
     $rows = '';
     foreach (all_regions() as $r) {
         $isHere = $r['gnomish_name'] === $here;
-        $go = $isHere ? '<b>🎩 Here</b>' : (!can_fast_travel($u, (int)$r['id']) ? '<span class="muted">🔒 walk there first</span>'
-            : here_form('world.php', ['do' => 'travel', 'region_id' => (int)$r['id']], '🧭 Travel · ' . (($tc = seek_travel_cost($u, (int)$r['id'])) > 0 ? money($tc) : 'free'), 'btn small', $busy));
-        $rows .= '<li class="rrow' . ($isHere ? ' here' : '') . '"><a href="' . e(url('world.php?tab=map&r=' . (int)$r['id'] . '#regionmap')) . '"><b>' . e((string)$r['gnomish_name']) . '</b></a> ' . $go . '</li>';
+        $shut = $isHere ? null : region_closed($u, (int)$r['id']);   // 2.9.8: a Seal-locked region says so (it used to read "walk there first")
+        $go = $isHere ? '<b>🎩 Here</b>' : ($shut ? closed_tag_html($shut) . here_form('world.php', ['do' => 'travel', 'region_id' => (int)$r['id']], 'Why?', 'btn small alt isclosed', $busy)
+            : (!can_fast_travel($u, (int)$r['id']) ? '<span class="muted">🔒 walk there first</span>'
+            : here_form('world.php', ['do' => 'travel', 'region_id' => (int)$r['id']], '🧭 Travel · ' . (($tc = seek_travel_cost($u, (int)$r['id'])) > 0 ? money($tc) : 'free'), 'btn small', $busy)));
+        $rows .= '<li class="rrow' . ($isHere ? ' here' : '') . ($shut ? ' closed' : '') . '"><a href="' . e(url('world.php?tab=map&r=' . (int)$r['id'] . '#regionmap')) . '"><b>' . e((string)$r['gnomish_name']) . '</b></a> ' . $go . '</li>';
     }
     $ds = dest_status($u);
     $gps = '<p class="help">Tap a place on the map and pick “Head to” to set a goal. The route is remembered and each stop offers the next leg.</p>';
     if ($ds) {
+        $pl = dest_plan($u, (int)$ds[0]['id']);
+        $sc = $pl && $pl['closed_at'] !== null ? $pl['stops'][$pl['closed_at']] : null;   // 2.9.8: the GPS route runs through a closed road
         $gps = '<p>🏁 Heading to <b>' . e(dest_name($uid, $ds[0])) . '</b> · ' . (int)$ds[1] . ' stop' . ($ds[1] === 1 ? '' : 's') . ' left</p>'
+            . ($sc ? '<div class="box notice gatenote closednote">' . closed_tag_html($sc['closed']) . '<p>' . ($pl['closed_at'] === 0 ? 'The next road is closed.' : 'The road into ' . e(dest_name($uid, $sc['loc'])) . ' is closed, leg ' . ($pl['closed_at'] + 1) . ' of ' . count($pl['stops']) . '.') . '</p>' . '<details class="closedmore"><summary>Why, and how it opens</summary>' . $sc['closed']['html'] . '</details>'   // 2.9.10: folded, so the popover fits a phone
+                . '<p><a class="btn small alt" href="' . e(url('world.php#gopanel')) . '">See the route</a></p></div>' : '')
             . here_form('adventure.php', ['do' => 'dest_forget', 'back' => $back], '✕ Forget route', 'btn alt')
             . '<p class="routeopts">' . dest_opts_html($u) . '</p>';
     }

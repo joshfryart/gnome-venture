@@ -50,8 +50,14 @@ foreach (['NA', 'CA', 'NWE'] as $c) ok("tier 1/2 $c is open", region_gate_open($
 ok('tier 3 CB closed with no Seals', !region_gate_open($uid, $R['CB']));
 ok('CA -> CB road closed', !road_gate_open($uid, $R['CA'], $R['CB']));
 $w = seal_warden_message($uid, $R['CA'], $R['CB']);
-ok('Warden names the door and both Seals', str_contains($w, 'Tier 3 door: needs the Maizehollow and Mistmoor Seals'), $w);
-ok('Warden lists the Standing of Maizehollow with missing rows', (bool)preg_match('/Maizehollow \d+%: .*Places found/', $w), $w);
+ok('Warden names the door and both Seals (line 1)', str_contains($w, 'This door needs the Maizehollow and Mistmoor Seals.'), $w);
+ok('2.9.8: line 2 says how far: "You hold 0 of 2. Nearest: Maizehollow N% of 78%."', (bool)preg_match('/You hold 0 of 2\. Nearest: (Maizehollow|Mistmoor) \d+% of \d+%\./', $w), $w);
+ok('2.9.8: line 3 says how to earn a Seal', str_contains($w, 'Earn a Seal by lighting and raising stops, mending with Wren and finding places.'), $w);
+ok('2.9.8: the plain text has no Standing rows (short enough for a flash message)', !str_contains($w, 'Places found') && mb_strlen($w) < 260, $w);
+$wp = seal_warden_message_parts($uid, $R['CA'], $R['CB']);
+ok('Warden lists the Standing of Maizehollow with missing rows (the full list)', (bool)preg_match('/Maizehollow \d+%: .*Places found/', implode(' ', $wp['rows'] ?? [])), json_encode($wp));
+$wh = seal_warden_html($wp);
+ok('2.9.8: the HTML folds the rows in "Show the full list"', str_contains($wh, '<details class="wardenmore"><summary>Show the full list</summary>') && str_contains($wh, 'Places found') && str_contains($wh, 'Seal at '), $wh);
 echo "   warden: $w\n";
 $give = fn(string $c) => db_insert('region_seals', ['user_id' => $uid, 'region_id' => $R[$c], 'earned_at' => now()]);
 $give('CA');
@@ -70,10 +76,10 @@ ok('inside tier 3: CB -> SA open', road_gate_open($uid, $R['CB'], $R['SA']));
 ok('inside tier 4: MENA -> WCA open (the road, once in tier 4)', road_gate_open($uid, $R['MENA'], $R['WCA']));
 ok('down a tier is never closed: MENA -> SE, CSA -> EE, EA -> CSA', road_gate_open($uid, $R['MENA'], $R['SE']) && road_gate_open($uid, $R['CSA'], $R['EE']) && road_gate_open($uid, $R['EA'], $R['CSA']));
 ok('tier 5 EA from CSA needs the Spicepeak Seal', !road_gate_open($uid, $R['CSA'], $R['EA']) && str_contains(seal_warden_message($uid, $R['CSA'], $R['EA']), 'Spicepeak Seal'));
-ok('SA -> OC needs any one tier 4 Seal', !road_gate_open($uid, $R['SA'], $R['OC']) && str_contains(seal_warden_message($uid, $R['SA'], $R['OC']), 'needs one Seal of'));
+ok('SA -> OC needs any one tier 4 Seal', !road_gate_open($uid, $R['SA'], $R['OC']) && str_contains(seal_warden_message($uid, $R['SA'], $R['OC']), 'needs one of the'));
 $give('ESA');
 ok('...the ESA Seal is one: SA -> OC open', road_gate_open($uid, $R['SA'], $R['OC']));
-ok('Clovercove NA -> EA needs all 14 Seals', !road_gate_open($uid, $R['NA'], $R['EA']) && str_contains(seal_warden_message($uid, $R['NA'], $R['EA']), 'all 14 area Seals'));
+ok('Clovercove NA -> EA needs all 14 Seals', !road_gate_open($uid, $R['NA'], $R['EA']) && str_contains(seal_warden_message($uid, $R['NA'], $R['EA']), 'Clovercove opens when you hold all 14 Seals.'));
 q('DELETE FROM region_seals WHERE user_id = ?', [$uid]);
 
 echo "== grandfathering, guests, no trap\n";
@@ -124,7 +130,7 @@ if ($cross) {
 q('UPDATE users SET location_id = ?, location = ?, coins = 100000, energy = 50 WHERE id = ?', [$naTown, 'The Maplewold', $uid]);
 setg('travel_needs_visit', '0');
 [$okT, $msgT] = travel_to($u(), $R['CB']);
-ok('fast travel to a closed tier 3 region is refused by the Warden', !$okT && str_contains($msgT, 'Tier 3 door'), $msgT);
+ok('fast travel to a closed tier 3 region is refused by the Warden', !$okT && str_contains($msgT, 'Sunsprinkle Isles opens when you hold the Maizehollow and Mistmoor Seals.'), $msgT);
 ok('can_fast_travel says no too (map, seek, calling trips)', !can_fast_travel($u(), $R['CB']));
 ok('...while CA (tier 2) is fine', can_fast_travel($u(), $R['CA']));
 setg('travel_needs_visit', '1');

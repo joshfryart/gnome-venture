@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.9.10
+- **The GPS route panel uses the room.** On the Go tab the route panel now spans the box above the map: the plan and its stops on one side, the Closed note and Set off on the other. Stop names no longer run under their level badge, and a closed leg's reason wraps.
+- **Set off is greyed when the first road is closed** in the "Heading to" strip on the Here page, as in the route panel. The Closed mark there is a pill again, not a long red bar.
+- **The Trail's Route fold marks a goal behind a closed road**, and the strip over the Trail map wraps instead of hiding the road kind (Toll road, Ferry, Tunnel, Pass) and your health.
+- **Trail page fits:** the action buttons sit above the Route fold, larger on a computer; the Journal stays above the dock; the arrive card and the Here popovers (GPS, Routes) end above the dock on a phone; the GPS popover folds the Warden's words.
+- **Tidier maps and lists:** the Routes card's little map places names clear of each other and of the pins; the Mountain card has no empty block; the region map list at a stop with no side places names that stop (Fenmead read "Near Cloverbottom"); larger tap targets on the GPS controls.
+
+## 2.9.9
+- **Every door that turns you back is marked Closed, Seals on or off.** With the Seals off, the Owl's door (Den of the Great White Owl, Northern Rim Pass), Granitegate's door and the Ferry Landing's tide door still refuse the walk, but showed no mark. Now they carry the red gate, **Closed** and the one-line reason on the maps, the Go tab, the Here page's Routes card and little map, the route lists and the GPS, with exactly the words the walk is refused with. With the Seals on, the Ferry Landing door shows the Warden's words of the Seal door it waits on. The mark goes as soon as the door opens (the Owl beaten or charmed). Seal crossings stay unmarked with the Seals off, since the walk does not check them then.
+- **A door's gate on a region map shows only once you have found its place** (Granitegate, the Owl's Den, the Ferry Landing), as on the older maps, so the map does not give away a name you have not found yet.
+
+## 2.9.8
+- **Every closed road is marked.** A road the game would refuse (a Seal door on a border, the Owl's door, Granitegate's door, a tunnel without a good enough lantern, a mountain pass without a good enough walking staff) now says **Closed** with the red gate and one line on why ("Needs the Maplewold Seal", "Needs a Sturdy lantern", "Opens when the Great White Owl is beaten or charmed"). It shows on the Go tab's route cards, the Here page's Routes card and its little map, the world map's tap card, the region maps (a tunnel or pass gate carries a small lantern or staff mark), the GPS panel and popover, and Fast travel (a Seal-locked region says Closed, not "walk there first"). The row or button stays: tap it to read the full reason. The mark goes as soon as the door opens or the tool is in your satchel.
+- **The GPS says when its route runs through a closed road**: which leg, why, and how far it can take you.
+- **The Warden is shorter.** Three lines: what opens the door, how far you are ("You hold 3 of 14. Nearest: Maplewold 62% of 78%."), and how to earn a Seal. The row-by-row Standing numbers are folded under "Show the full list".
+
 ## 2.9.7
 - **Seal doors on the maps.** Every door that is still closed for you shows as a small red gate: on the world map halfway along the road, on the region maps where the road leaves the area and beside Granitegate, the Owl's Den and the Ferry Landing, and on the Routes card's little map. Tap or focus a gate to read the Warden's words (what it needs and what Standing is missing). It goes as soon as the door opens; with the Seals off there are none.
 

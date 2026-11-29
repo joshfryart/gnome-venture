@@ -2047,3 +2047,89 @@ body.dock-on:has(#pfight.pf-v1, #pfi:not([hidden])) .dockroot .dk-msg { display:
   .dockroot .dk-foe { grid-template-columns: 132px minmax(0, 1fr) minmax(0, 1fr); }
   .dockroot .dk-foe.dk-nopic { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
+
+/* 2.9.10 route review (claude/route-review/g1..g4): the Go tab GPS route panel (#gopanel, dest_panel) sat in the 190 px left column of .gomap,
+   so a long plan or a Closed note ran 2-3 words a line and Set off ended screens down under the dock. With a panel the Go box stacks:
+   title + help, the panel full width, then the map. The panel itself is two columns: title, facts and stop list | Closed note and Set off. */
+@media (orientation: landscape) {
+  body.dock-on .gomap:has(> .destpanel) > .gomaphead { grid-column: 1 / -1; grid-row: 1; }
+  body.dock-on .gomap:has(> .destpanel) > .help { grid-column: 1 / -1; grid-row: 2; }
+  body.dock-on .gomap > .destpanel { grid-column: 1 / -1; grid-row: 3; min-width: 0; margin: 0 0 10px;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; gap: 0 18px; align-items: start; }
+  body.dock-on .gomap:has(> .destpanel) > .mapwrap { grid-column: 1 / -1; grid-row: 4; }
+  body.dock-on .gomap > .destpanel > * { grid-column: 1; min-width: 0; }
+  body.dock-on .gomap > .destpanel > .dphead { grid-row: 1; }
+  body.dock-on .gomap > .destpanel > .dppills { grid-row: 2; }
+  body.dock-on .gomap > .destpanel > .dpplan, body.dock-on .gomap > .destpanel > .dpone { grid-row: 3 / span 2; }
+  body.dock-on .gomap > .destpanel > .dpclosed { grid-column: 2; grid-row: 1 / span 3; margin: 0 0 8px; }
+  body.dock-on .gomap > .destpanel > .destgo, body.dock-on .gomap > .destpanel > .dpfast, body.dock-on .gomap > .destpanel > p.muted { grid-column: 2; grid-row: 4; margin-top: 0; }
+  body.dock-on .gomap > .destpanel:not(:has(> .dpclosed)) > .destgo, body.dock-on .gomap > .destpanel:not(:has(> .dpclosed)) > p.muted { grid-row: 1 / span 3; }
+  body.dock-on .gomap > .destpanel .dpopts { margin-top: 0; }
+}
+
+/* 2.9.10 route review: the Trail page in landscape (map left, info column right).
+   - fixed rows in the info column: strip, toll/camp card, weather/family card, the hint, the action buttons, then the Route fold
+     (the buttons sat above or below the hint depending on the card; an open fold pushed them under the dock; the toll buttons ended at the dock)
+   - the strip wraps to a second line instead of cutting the road-kind chip and the HP number under the full-screen button
+   - text at least 11 px; the compact 10 px buttons only on a phone's height; larger buttons and text on a desktop */
+@media (orientation: landscape) {
+  /* six rows, the map spans them and the last one takes the slack: over 12 auto rows (with a 16 px row gap) the map's uncropped height was spread
+     into empty rows, so the grid was ~80 px taller than the map and pushed the Journal and Region map under the dock */
+  html body.dock-on .advgrid:has(> .mapcol > .trailstrip) { row-gap: 0; grid-template-rows: repeat(5, auto) 1fr; }
+  html body.dock-on .advgrid:has(> .mapcol > .trailstrip) > .mapcol > .tmwrap { grid-row: 1 / span 6; }
+  html body.dock-on .advgrid:has(> .mapcol > .trailstrip) > .mapcol > .tollcard, html body.dock-on .advgrid:has(> .mapcol > .trailstrip) > .mapcol > .campcard { grid-row: 2; }
+  html body.dock-on .advgrid:has(> .mapcol > .trailstrip) > .mapcol > .trailfam { grid-row: 3; }
+  html body.dock-on .advgrid:has(> .mapcol > .trailstrip) > .panel { grid-row: 4; }
+  html body.dock-on .advgrid:has(> .mapcol > .trailstrip) > .mapcol > div.trailui:has(> .trailfoot) { grid-row: 5; }
+  html body.dock-on .advgrid:has(> .mapcol > .trailstrip) > .mapcol > details.routefold { grid-row: 6; }
+  html body.dock-on .advgrid:has(> .mapcol > .trailstrip) .trailstrip { flex-wrap: wrap; white-space: normal; row-gap: 0; }
+  html body.dock-on .advgrid:has(> .mapcol > .trailstrip) .trailstrip > b { flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html body.dock-on .advgrid:has(> .mapcol > .trailstrip) .trailstrip > span { flex: none; white-space: nowrap; }
+  html body.dock-on .advgrid:has(> .mapcol > .trailstrip) > .mapcol > .tmwrap > .tmlegend, html body.dock-on .advgrid:has(> .mapcol > .trailstrip) > .mapcol > .tmwrap > .tmcap { font-size: 11px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  /* phone: tap rows at least 44 px (Route fold, Journal); the Wonder card's 16-slot sticker album folds away (the count line stays) */
+  html body.dock-on .advgrid:has(> .mapcol > .trailstrip) details.routefold > summary { min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  body.dock-on .advjournal > summary { min-height: 44px; display: flex; align-items: center; }
+  html body.dock-on .advgrid:has(> .mapcol > .trailstrip) .tfwonder .tfw-album { display: none; }
+  html body.dock-on .advgrid:has(> .mapcol > .trailstrip) .tfwonder .tfw-chip ~ .tfw-chip { display: none; }
+}
+@media (orientation: landscape) and (min-height: 521px) {
+  html body.dock-on .advgrid:has(> .mapcol > .trailstrip) > .mapcol > :not(.tmwrap), html body.dock-on .advgrid:has(> .mapcol > .trailstrip) > .panel { font-size: 13px; line-height: 1.3; }
+  html body.dock-on .advgrid:has(> .mapcol > .trailstrip) .trailstrip { font-size: 13px; padding-block: 4px; }
+  html body.dock-on .advgrid:has(> .mapcol > .trailstrip) > .mapcol > .tmwrap > .tmlegend, html body.dock-on .advgrid:has(> .mapcol > .trailstrip) > .mapcol > .tmwrap > .tmcap { font-size: 12px; }
+  html body.dock-on .advgrid:has(> .mapcol > .trailstrip) .trailfoot { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 6px; margin-bottom: 6px; }
+  html body.dock-on .advgrid:has(> .mapcol > .trailstrip) .trailfoot .btn { min-height: 36px; padding: 4px 8px; font-size: 13px; line-height: 1.2; flex: 1 1 auto; }
+  html body.dock-on .advgrid:has(> .mapcol > .trailstrip) .trailfoot form { min-height: 36px; padding: 0; font-size: 13px; flex: 1 1 auto; display: flex; }
+  html body.dock-on .advgrid:has(> .mapcol > .trailstrip) .trailfoot form .btn { width: 100%; }
+  html body.dock-on .advgrid:has(> .mapcol > .trailstrip) details.routefold > summary { min-height: 32px; font-size: 13px; }
+  html body.dock-on .advgrid:has(> .mapcol > .trailstrip) .trailfam > *, html body.dock-on .advgrid:has(> .mapcol > .trailstrip) .trailfam details, html body.dock-on .advgrid:has(> .mapcol > .trailstrip) .trailfam summary { font-size: 13px; }
+}
+
+/* 2.9.10 route review: the Trail arrive / way-on card (#trailpop.trailsmall) on a short landscape phone: it was centred at 70dvh and a long place name
+   (two-line title and button) put Turn back under the dock. It now starts near the top and ends above the dock, scrolling inside if it must. */
+@media (orientation: landscape) and (max-height: 520px) {
+  body.dock-on dialog.trailpop.trailsmall[open] { align-items: flex-start; }
+  body.dock-on dialog.trailpop.trailsmall .pickbox { margin-top: 6px; max-height: calc(100dvh - var(--dock-h, 106px) - 14px); overflow-y: auto; }
+  body.dock-on dialog.trailpop.trailsmall .hubcard h3 { margin: 0 0 2px; }
+  body.dock-on dialog.trailpop.trailsmall .hubcard > .help { margin: 0 0 4px; }
+}
+
+/* 2.9.10 route review: a Here popover (GPS, Routes, Fast travel...) on a short landscape phone starts at the top and ends above the dock, scrolling
+   inside: it was capped at the screen height and centred, so with a Closed note its lower buttons sat behind the dock and its title was cut at the top */
+@media (orientation: landscape) and (max-height: 520px) {
+  body.dock-on dialog.hubpop:not(.pfdlg):not(.trailpop)[open] { align-items: flex-start; padding-top: 4px; padding-bottom: 0; }
+  body.dock-on dialog.hubpop:not(.pfdlg):not(.trailpop) .pickbox { max-height: calc(100dvh - var(--dock-h, 106px) - 10px); overflow-y: auto; }
+}
+
+/* 2.9.10 route review: tap targets at least 44 px on a touch screen for the GPS and route controls the reviews measured at 21-36 px:
+   the Heading-to strip's Set off, the GPS panel's forget x and its stop-list fold, popover close x, the map list's Go and the map's zoom buttons,
+   the Routes card rows, the Warden's "Show the full list", the Fast travel "Why?" and the Go tab's Full map */
+@media (pointer: coarse) {
+  body.dock-on .destresume .btn, body.dock-on .destpanel .dpx, body.dock-on .picker .pickhead .pickx, body.dock-on .mv2-go, body.dock-on .mv2-ctl .btn,
+  body.dock-on .rzctl .btn, body.dock-on .gomaphead .btn, body.dock-on .rrow .btn { min-height: 44px; min-width: 44px; }
+  body.dock-on .picker .pickhead .pickx { width: 44px; height: 44px; }
+  body.dock-on .destresume a.small { display: inline-flex; align-items: center; min-height: 44px; }
+  body.dock-on .dpplan > summary { min-height: 44px; }
+  body.dock-on details.hroute > summary, body.dock-on details.wardenmore > summary { min-height: 44px; padding-block: 10px; box-sizing: border-box; }   /* list-item kept: the fold marker stays */
+}

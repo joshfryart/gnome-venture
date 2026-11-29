@@ -61,7 +61,8 @@ function go_panel_html(array $u, array $node, string $here, callable $badge, arr
           $far = $to['kind'] === 'market' && $to['region'] !== $node['region']; ?>
         <li><form method="post" action="<?= e(url('adventure.php')) ?>" class="goform"><?= csrf_field() ?>
           <input type="hidden" name="do" value="start"><input type="hidden" name="route_id" value="<?= (int)$r['id'] ?>">
-          <button class="rcard<?= $isRoad ? '' : ' rcard--side' ?>" aria-label="<?= e('Go to ' . $to['name'] . ' (' . $kindWord . ', ' . ($isRoad ? 'road' : 'side path') . ')') ?>">
+          <?php $shut = $r['closed'] ?? null; /* 2.9.8: a closed road stays a card (greyed, still tappable: the walk is refused with the same words) */ ?>
+          <button class="rcard<?= $isRoad ? '' : ' rcard--side' ?><?= $shut ? ' rcard--closed' : '' ?>"<?= $shut ? ' aria-disabled="true"' : '' ?> aria-label="<?= e(($shut ? 'Closed: ' . $shut['short'] . '. ' : '') . 'Go to ' . $to['name'] . ' (' . $kindWord . ', ' . ($isRoad ? 'road' : 'side path') . ')') ?>">
             <span class="rcard__art"><?= go_route_art($to) ?></span>
             <span class="rcard__ribbon"><span class="rcard__name"><?= e($to['name']) ?></span></span>
             <?php if (!$seen): ?><span class="rcard__flag">new</span><?php endif; ?>
@@ -73,10 +74,11 @@ function go_panel_html(array $u, array $node, string $here, callable $badge, arr
               <?php if (gclock_on()): ?><span class="pchip" title="Game time: <?= (int)gclock_time_cost('travel') ?> min per section">🕐 <?= e(gclock_span_text(gclock_time_cost('travel') * max(1, function_exists('trail_sections') ? trail_sections($r) : (int)$r['steps']))) ?></span><?php endif; ?>
               <?php require_once __DIR__ . '/road_kinds.php'; if ($rkc = rk_of((int)$r['id'])): ?><span class="pchip pchip--kind" title="<?= e(rk_text($rkc['kind'], $rkc['tier'])) ?>"><?= e(rk_label($rkc)) ?></span><?php endif; /* 2.7.00 road kinds */ ?>
               <?php if (!empty($r['quick'])): ?><span class="pchip">💨 <?= e(nice_time((int)$r['walk_min'] * 60)) ?></span><?php endif; ?>
-              <?php if (!empty($r['gate'])): ?><span class="pchip pchip--gate" title="<?= e($r['gate']) ?>">🛡️ Seal door</span><?php endif; /* 2.8.85: the Warden says what is missing when you try */ ?>
+
               <?= go_level_chip($lvl, $dMin, $dMax) ?>
             </span>
-            <span class="rcard__go" aria-hidden="true">Go ›</span>
+            <?php if ($shut): ?><span class="rcard__closed"><?= closed_tag_html($shut) ?></span><?php endif; /* 2.8.85 Seal door chip, 2.9.8: every closed road, with its one-line reason */ ?>
+            <span class="rcard__go" aria-hidden="true"><?= $shut ? 'Why ›' : 'Go ›' ?></span>
           </button>
         </form></li>
       <?php endforeach; ?>
