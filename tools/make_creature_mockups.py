@@ -429,10 +429,10 @@ def medium(t):
     sniff = .25 < t < .53; tw = sniff and (int(round(t * N)) % 2 == 0)
     fk = .5 + .5 * wave(t, 2) * (.6 + .4 * wave(t, 6)) + (.35 if tw else 0)     # lantern flickers + gulps on each sniff
     lean = hdy / 6                                                               # weight shifts onto the forelegs
-    def leg(hx_, fx, sw, far, front=False):
+    def leg(hx_, fx, sw, far, front=False, y0=4):
         kx = (hx_ + fx) / 2 + sw * .5 * wave(t, 1) + (lean * 1.4 if front else -lean * .5)
         ky = by + 14 + (lean * 1.2 if front else 0)
-        lp = [(hx_ + (lean if front else 0), by + 4 + (lean if front else 0), 3.3), (kx, ky, 2.4), (fx, gy - 3, 2.0)]
+        lp = [(hx_ + (lean if front else 0), by + y0 + (lean if front else 0), 3.3), (kx, ky, 2.4), (fx, gy - 3, 2.0)]
         m, _ = tube(L, lp, ROOT, far=far, cast=1)
         A, C = tube_uv(lp, 24)                                                   # pass 4: root fibre + a knee knot + rootlets
         K.grain(L, m & fibre(A, C, seed=int(hx_), ln=4), ROOT)
@@ -485,6 +485,10 @@ def medium(t):
     fuzz_blob(L, tor, 29, by + 1, 90, dens=.1, seed=7, where=(K.YY > by + 6) & (K.XX < 36))
     K.darken(L, tor & (K.YY > by + 7.5 + .7 * brt) & (K.XX < 34))
     K.self_shadow(L, capm, tor, near=1, far=2, deep=1)
+    # near-side legs (the far pair is drawn behind the barrel): diagonal stance so four legs read at a glance
+    for hx_n, fx_n, sw_n, fr_n in ((33, 30, -1, False), (41, 40, 1, True)):
+        ln_ = leg(hx_n, fx_n, sw_n, False, front=fr_n, y0=9)
+        K.darken(L, ln_ & (K.YY < by + 13) & ~K.emissive(L))                    # belly shadow on the leg tops
     gl = 3.0 + .5 * fk
     cx_ = 41 + .4 * lean
     bowl(L, cx_, by + 3, gl + 1.6, gl + 1.6, SOCK)
