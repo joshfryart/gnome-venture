@@ -168,47 +168,101 @@ function seal_road_needs(string $fc, string $tc): array
     return GATE_NEEDS[$tc] ?? [];
 }
 
-/** The Warden's words at a closed door: what it needs and what Standing is missing. '' when the door is open. */
+/** Roads whose door is named after where it leads (line 1 of the Warden: "Clovercove opens when you hold all 14 Seals."). */
+const GATE_ROAD_NAMES = ['NA>EA' => 'Clovercove'];
+
+/** The Warden's words at a closed door (plain text: the three short lines, for a flash message). '' when the door is open. */
 function seal_warden_message(int $uid, int $from, int $to): string
 {
-    if (road_gate_open($uid, $from, $to)) return '';
-    return seal_warden_text($uid, seal_road_needs(seal_region_code($from), seal_region_code($to)), region_tier_of(seal_region_code($to)));
+    $p = seal_warden_message_parts($uid, $from, $to);
+    return $p ? seal_warden_join($p) : '';
+}
+
+/** The same door as parts (seal_warden_parts()), or null when it is open. */
+function seal_warden_message_parts(int $uid, int $from, int $to): ?array
+{
+    if (road_gate_open($uid, $from, $to)) return null;
+    $fc = seal_region_code($from); $tc = seal_region_code($to);
+    return seal_warden_parts($uid, seal_road_needs($fc, $tc), region_tier_of($tc), GATE_ROAD_NAMES[$fc . '>' . $tc] ?? '');
 }
 
 /** The Warden's words for a region as a whole (fast travel): '' when region_gate_open(). */
 function seal_region_warden_message(int $uid, int $rid): string
 {
-    if (seal_region_gate_open($uid, $rid)) return '';
-    $code = seal_region_code($rid);
-    return seal_warden_text($uid, GATE_NEEDS[$code] ?? [], region_tier_of($code));
+    $p = seal_region_warden_parts($uid, $rid);
+    return $p ? seal_warden_join($p) : '';
 }
 
-/** "Tier 3 door: needs the Maizehollow and Mistmoor Seals. Maizehollow 62%: Places found 4/10, ..." */
-function seal_warden_text(int $uid, array $alts, int $tier): string
+/** The fast-travel door of a region as parts, or null when it is open. */
+function seal_region_warden_parts(int $uid, int $rid): ?array
 {
-    if (!$alts) return '';
+    if (seal_region_gate_open($uid, $rid)) return null;
+    $code = seal_region_code($rid);
+    return seal_warden_parts($uid, GATE_NEEDS[$code] ?? [], region_tier_of($code), seal_area_name($rid));
+}
+
+/** Plain text (lines 1 to 3; no Standing rows): "🛡️ The Warden: This door needs ... You hold ... Earn a Seal by ..." */
+function seal_warden_text(int $uid, array $alts, int $tier, string $toName = ''): string
+{
+    $p = seal_warden_parts($uid, $alts, $tier, $toName);
+    return $p ? seal_warden_join($p) : '';
+}
+
+function seal_warden_join(array $p): string
+{
+    return '🛡️ The Warden: ' . implode(' ', $p['lines']);
+}
+
+/**
+ * 2.9.8: the Warden in three short lines, and the old row-by-row numbers apart (for a "Show the full list" fold):
+ * ['short' => 'Needs the Maizehollow and Mistmoor Seals', 'lines' => [what opens it, how far the gnome is, how to earn a Seal], 'rows' => [one line per missing area], 'tier' => n]
+ * or null when nothing is needed.
+ */
+function seal_warden_parts(int $uid, array $alts, int $tier, string $toName = ''): ?array
+{
+    if (!$alts) return null;
     $held = seals_held($uid);
-    $names = fn(array $codes) => implode(' and ', array_map(fn($c) => seal_area_name(seal_region_id($c)), $codes));
+    $thr = seal_threshold();
+    $nm = fn(string $c) => seal_area_name(seal_region_id($c));
+    $list = function (array $names, string $and): string {   // "A", "A and B", "A, B and C"
+        return count($names) < 2 ? (string)($names[0] ?? '') : implode(', ', array_slice($names, 0, -1)) . ' ' . $and . ' ' . end($names);
+    };
+    $st = &$GLOBALS['gv_warden_st'];   // per request (the all-14 door sums 14 areas; map_gates_flush() forgets it)
+    $standing = function (string $c) use ($uid, &$st): array { return $st[$uid . ':' . $c] ??= region_standing($uid, seal_region_id($c)); };
     if (count($alts) === 1) {
         $need = $alts[0];
-        $head = 'Tier ' . $tier . ' door: needs ' . (count($need) > 3 ? 'all ' . count($need) . ' area Seals' : 'the ' . $names($need) . ' Seal' . (count($need) === 1 ? '' : 's')) . '.';
+        $what = count($need) > 3 ? 'all ' . count($need) . ' Seals' : 'the ' . $list(array_map($nm, $need), 'and') . ' Seal' . (count($need) === 1 ? '' : 's');
         $missing = array_values(array_diff($need, $held));
+        $have = count($need) - count($missing);
+        $done = count($need) === 1 ? '' : 'You hold ' . $have . ' of ' . count($need) . '. ';
     } else {
-        $head = 'Tier ' . $tier . ' door: needs one Seal of: ' . implode(', ', array_map(fn($a) => $names($a), $alts)) . '.';
+        $what = 'one of the ' . $list(array_map(fn($a) => $list(array_map($nm, $a), 'and'), $alts), 'or') . ' Seals';
         $best = null;   // the nearest alternative by Standing
-        foreach ($alts as $a) { $p = 0; foreach (array_diff($a, $held) as $c) $p -= 100 - region_standing($uid, seal_region_id($c))['total']; if ($best === null || $p > $best[0]) $best = [$p, $a]; }
+        foreach ($alts as $a) { $p = 0; foreach (array_diff($a, $held) as $c) $p -= 100 - $standing($c)['total']; if ($best === null || $p > $best[0]) $best = [$p, $a]; }
         $missing = array_values(array_diff($best[1], $held));
+        $done = 'You hold none of them yet. ';
     }
-    $parts = [];
-    foreach (array_slice($missing, 0, 3) as $c) {
-        $rid = seal_region_id($c);
-        $st = region_standing($uid, $rid);
+    $near = null;
+    foreach ($missing as $c) { $t = $standing($c)['total']; if ($near === null || $t > $near[1]) $near = [$c, $t]; }
+    $l1 = $toName !== '' ? $toName . ' opens when you hold ' . $what . '.' : 'This door needs ' . $what . '.';
+    $l2 = $done . ($near ? ($done === '' ? '' : 'Nearest: ') . $nm($near[0]) . ' ' . (int)floor($near[1]) . '% of ' . $thr . '%' . ($done === '' ? ' Standing' : '') . '.' : '');
+    $rows = [];
+    foreach ($missing as $c) {
+        $s = $standing($c);
         $gaps = [];
-        foreach ($st['rows'] as $k => $r) if ($r['pts'] < $r['max'] && empty($r['todo'])) $gaps[] = $r['label'] . ' ' . rtrim(rtrim(number_format($r['pts'], 1), '0'), '.') . '/' . $r['max'];
-        $parts[] = seal_area_name($rid) . ' ' . (int)floor($st['total']) . '%' . ($gaps ? ': ' . implode(', ', array_slice($gaps, 0, 5)) : '');
+        foreach ($s['rows'] as $r) if ($r['pts'] < $r['max'] && empty($r['todo'])) $gaps[] = $r['label'] . ' ' . rtrim(rtrim(number_format($r['pts'], 1), '0'), '.') . '/' . $r['max'];
+        $rows[] = $nm($c) . ' ' . (int)floor($s['total']) . '%' . ($gaps ? ': ' . implode(', ', $gaps) : '');
     }
-    if (count($missing) > 3) $parts[] = '+' . (count($missing) - 3) . ' more';
-    return '🛡️ The Warden: ' . $head . ($parts ? ' ' . implode('. ', $parts) . '.' : '') . ' (Seal at ' . seal_threshold() . '% Standing.)';
+    $rows[] = '(Seal at ' . $thr . '% Standing.)';
+    return ['short' => 'Needs ' . $what, 'lines' => [$l1, trim($l2), 'Earn a Seal by lighting and raising stops, mending with Wren and finding places.'], 'rows' => $rows, 'tier' => $tier];
+}
+
+/** The Warden as HTML: the three lines, then the Standing rows in a "Show the full list" fold. */
+function seal_warden_html(array $p): string
+{
+    $h = '<p class="warden">🛡️ <b>The Warden:</b> ' . implode('<br>', array_map('e', $p['lines'])) . '</p>';
+    if ($p['rows']) $h .= '<details class="wardenmore"><summary>Show the full list</summary><ul>' . implode('', array_map(fn($r) => '<li>' . e($r) . '</li>', $p['rows'])) . '</ul></details>';
+    return $h;
 }
 
 // ---------------------------------------------------------------- Standing
