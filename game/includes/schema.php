@@ -1534,6 +1534,7 @@ function schema_statements(string $driver): array
         ['expeditions', 'depth', 'INT NOT NULL DEFAULT 0'],
         ['expeditions', 'chain', 'VARCHAR(40) NULL'],   // v2.0.79: the road card that follows on the next space (a chain)
         ['expeditions', 'trail', 'TEXT NULL'],   // v2.0.45: the depths walked in order on a wander (the hoop map's thread)
+        ['expeditions', 'found', 'TEXT NULL'],   // 2.9.81: the places found on a wander, JSON [{id, d (the step)}] (the wander scroll's flags; NULL on older rows)
         ['users', 'town_spot_id', 'INT NULL'],                   // v0.7.22 where in town a gnome is (for "gnomes here")
         ['users', 'town_seen', 'DATETIME NULL'],
         ['users', 'town_hidden', 'INT NOT NULL DEFAULT 0'],

@@ -254,23 +254,38 @@ function explore_deeper(array $u, array &$exp, int $delta = 1): void
     }
 }
 
-/** Maybe find a hidden village or landmark of this region. Returns the log line, or null if there's nothing left to find here. */
-function explore_discover(array $u, array $exp, int $pct = 100): ?string
+/**
+ * 2.9.81 wander scroll: the road stops whose side paths count for a wander from $from: the stop, the stops either side of it on the road (v0.7.61)
+ * and, with world_v2_open, the side-path villages already found (world_v2_discover_near). explore_discover() and explore_places_left() share it.
+ */
+function explore_near_ids(int $uid, array $from): array
+{
+    $near = [(int)$from['id']];
+    foreach (q("SELECT a_id, b_id FROM routes WHERE kind = 'road' AND (a_id = ? OR b_id = ?)", [$from['id'], $from['id']])->fetchAll() as $r) {
+        $near[] = (int)$r['a_id'] === (int)$from['id'] ? (int)$r['b_id'] : (int)$r['a_id'];
+    }
+    if (setting('world_v2_open') === '1') { require_once __DIR__ . '/world_v2.php'; $near = world_v2_discover_near($uid, $near); }   // world v2: the paths beyond Cattailmere and Granitegate
+    return array_values(array_unique($near));
+}
+
+/** 2.9.81: every place at the end of a side path from those stops, in this region, known or not (one row per side path, as explore_discover has always drawn from). */
+function explore_side_places(int $uid, array $from): array
+{
+    if (!$from || empty($from['region_id'])) return [];
+    $in = implode(',', array_map('intval', explore_near_ids($uid, $from)));
+    return q("SELECT l.* FROM locations l JOIN routes r ON r.b_id = l.id AND r.kind = 'side' WHERE l.region_id = ? AND r.a_id IN ($in) ORDER BY l.id", [$from['region_id']])->fetchAll();
+}
+
+/** Maybe find a hidden village or landmark of this region. Returns the log line, or null if there's nothing left to find here. 2.9.81: the find is added to the expedition's found list (explore_found_add). */
+function explore_discover(array $u, array &$exp, int $pct = 100): ?string
 {
     $uid = (int)$u['id'];
     $from = q_one('SELECT * FROM locations WHERE id = ?', [$exp['from_id']]);
     if (!$from || !$from['region_id']) return null;
     $depth = (int)$exp['depth'];
     $want = $depth <= 2 ? ['village', 'haven'] : ($depth <= 4 ? ['wonder', 'village', 'haven'] : ['lair', 'wonder']);
-    // v0.7.61: only places whose side path leaves from this stop or the stops either side of it on the road
-    $near = [(int)$from['id']];
-    foreach (q("SELECT a_id, b_id FROM routes WHERE kind = 'road' AND (a_id = ? OR b_id = ?)", [$from['id'], $from['id']])->fetchAll() as $r) {
-        $near[] = (int)$r['a_id'] === (int)$from['id'] ? (int)$r['b_id'] : (int)$r['a_id'];
-    }
-    if (setting('world_v2_open') === '1') { require_once __DIR__ . '/world_v2.php'; $near = world_v2_discover_near($uid, $near); }   // world v2: the paths beyond Cattailmere and Granitegate
-    $in = implode(',', array_map('intval', array_unique($near)));
     $candidates = [];
-    foreach (q("SELECT l.* FROM locations l JOIN routes r ON r.b_id = l.id AND r.kind = 'side' WHERE l.region_id = ? AND r.a_id IN ($in) ORDER BY l.id", [$from['region_id']])->fetchAll() as $l) {
+    foreach (explore_side_places($uid, $from) as $l) {   // v0.7.61: only places whose side path leaves from this stop or the stops either side of it on the road
         if (place_known($uid, $l)) continue;
         $candidates[in_array($l['kind'], $want, true) ? 0 : 1][] = $l;
     }
@@ -283,11 +298,74 @@ function explore_discover(array $u, array $exp, int $pct = 100): ?string
     $xp = outlevel_scale(5 + 2 * $depth, $pct);   // v0.7.75: outgrown areas give less XP
     add_xp($uid, $xp);
     $_SESSION['explore_found'] = (int)$l['id'];   // v0.7.61: offer a visit right now
+    explore_found_add($exp, (int)$l['id'], $depth);   // 2.9.81: and keep it on the expedition, with the step (the scroll's flags)
     $icon = ['village' => '🏡', 'haven' => '🏕️', 'wonder' => '✨', 'lair' => '🐉'][$l['kind']] ?? '📍';
     // v0.7.77: a ruined haven, wonder or delve can be repaired by whoever finds it
     $ruin = q_val("SELECT 1 FROM landmarks m WHERE m.location_id = ? AND m.kind IN ('haven', 'wonder', 'delve') AND m.ruined = 1 AND NOT EXISTS (SELECT 1 FROM landmark_rebuilds b WHERE b.landmark_id = m.id AND b.user_id = ?)", [$l['id'], $uid]);   // v0.7.88: per gnome
     return '🗺️ Through the trees you spot ' . $icon . ' ' . $l['name'] . '! It’s on your map now: a side path from ' . ($anchor ?: 'the road') . '. (+' . $xp . ' XP, new Almanac page)'
         . ($ruin ? ' It’s fallen into ruin: visit it to make it safe for yourself.' : '');
+}
+
+/**
+ * 2.9.81: the places-left tag. [found, total, found rows] for the hidden places near a road stop: the same list explore_discover() draws from
+ * (each place once), found = place_known(). Rows: id, name, kind, picture (a URL path under assets/img, '' when the place has none). It never
+ * returns anything about a place not found yet except that it counts.
+ */
+function explore_places_left(array $u, int $fromId): array
+{
+    $from = q_one('SELECT * FROM locations WHERE id = ?', [$fromId]);
+    if (!$from) return [0, 0, []];
+    $seen = [];
+    $rows = [];
+    $total = 0;
+    foreach (explore_side_places((int)$u['id'], $from) as $l) {
+        if (isset($seen[(int)$l['id']])) continue;
+        $seen[(int)$l['id']] = true;
+        $total++;
+        if (place_known((int)$u['id'], $l)) $rows[] = ['id' => (int)$l['id'], 'name' => (string)$l['name'], 'kind' => (string)$l['kind'], 'picture' => explore_place_picture($l)];
+    }
+    return [count($rows), $total, $rows];
+}
+
+/** 2.9.81: a found place's picture for the wax seals and flags: its scene (assets/img/wonders/<kind>-<slug>.png) or its village picture, else ''. */
+function explore_place_picture(array $l): string
+{
+    require_once __DIR__ . '/landmarks.php';
+    $kind = (string)($l['kind'] ?? '');
+    if (in_array($kind, ['haven', 'wonder', 'delve', 'lair'], true) && ($p = art_path('assets/img/wonders/' . landmark_scene_slug($kind, (string)$l['name']) . '.png')) !== '') return $p;
+    if ($kind === 'village' && ($p = art_path('assets/img/villages/' . slugify(str_replace(["'", '’'], '', (string)$l['name'])) . '.png')) !== '') return $p;
+    return '';
+}
+
+/** 2.9.81: the places found on this expedition, in order: [['id' => location id, 'd' => the step it was found at], ...] (expeditions.found, JSON; NULL on older rows). */
+function explore_found_list(array $exp): array
+{
+    $out = [];
+    foreach ((array)(json_decode((string)($exp['found'] ?? ''), true) ?: []) as $f) {
+        if (is_array($f) && (int)($f['id'] ?? 0) > 0) $out[] = ['id' => (int)$f['id'], 'd' => max(0, (int)($f['d'] ?? 0))];
+    }
+    return $out;
+}
+
+/** 2.9.81: add a find to the expedition's list (once per place); save_exp() stores it. */
+function explore_found_add(array &$exp, int $placeId, int $depth): void
+{
+    $list = explore_found_list($exp);
+    foreach ($list as $f) if ($f['id'] === $placeId) return;
+    $list[] = ['id' => $placeId, 'd' => max(0, $depth)];
+    $exp['found'] = json_encode(array_slice($list, -40));
+}
+
+/** 2.9.81: does expeditions.found exist? A server that has not run the 2.9.81 migration yet simply keeps no list (one probe a request). $add: add it now (never inside a transaction: MySQL would commit it). */
+function explore_found_col(bool $add = false): bool
+{
+    static $have = null;
+    if ($have) return true;
+    try { q('SELECT found FROM expeditions LIMIT 1'); return $have = true; } catch (Throwable $e) { $have = false; }
+    if ($add && !db()->inTransaction()) {
+        try { db()->exec('ALTER TABLE expeditions ADD COLUMN found TEXT NULL'); return $have = true; } catch (Throwable $e) { error_log('explore_found_col: ' . $e->getMessage()); }
+    }
+    return false;
 }
 
 /** Back to the road. Always free. */
