@@ -633,8 +633,9 @@ function dock_page_spec(string $page): array
             $exA = function_exists('active_expedition') ? active_expedition((int)$uA['id']) : null;
             $enc = $exA && !empty($exA['encounter']);
             $wander = $exA && ($exA['kind'] ?? '') === 'explore' && !$enc;
-            if ($wander) {   // off the path: the moves, Gather (opens the page's own fold) and the way back to the road
+            if ($wander) {   // off the path: Visit the place just found (greyed when there is none), the moves, Gather (opens the page's own fold) and the way back to the road
                 return ['watch' => true, 'L' => dock_remote('Quick', '＋', ['quick' => 'use']), 'R' => dock_action('Wander', '🌿', '', [
+                    dock_remote('Found place', '🚶', ['doForm' => 'visit']),   // 2.9.81: the Visit button for a place wandering just found
                     dock_remote('Go deeper', '🌿', ['doForm' => 'deeper']), dock_remote('Keep exploring', '🔁', ['doForm' => 'roam']), dock_remote('Step back', '↩️', ['doForm' => 'back']),
                     dock_remote('Gather', '🧺', ['sel' => 'details.wgather > summary']), dock_remote('To the road', '🛣️', ['doForm' => 'return']),
                 ], '', '', 'Wander')];

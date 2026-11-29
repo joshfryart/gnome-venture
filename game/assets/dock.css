@@ -379,6 +379,18 @@ body.dock-on .cbed { cursor: pointer; }
   body.dock-on .advgrid.wander .panel .choice .choice-body { min-width: 0; }
   body.dock-on .advgrid.wander .panel .choice .choice-title { font-size: .8rem; }
 }
+/* 2.9.81: Wander, landscape: the heading row (title and status chip) is its own row above the picture, rings and choices, never over the choice column;
+   Visit (the place just found) is the first row of the one choice list; on a touch screen each choice is a full 44 px finger target */
+@media (orientation: landscape) {
+  body.dock-on main:has(> .advgrid.wander) > p.status { position: static; align-self: center; }
+  body.dock-on main:has(> .advgrid.wander) > .advgrid.wander { margin-top: 4px; }
+  body.dock-on .advgrid.wander.withrings > .panel > .choicelist { margin: 0; }
+  body.dock-on .advgrid.wander .panel .choicelist .choiceform:has(> .wfound) { grid-column: 1 / -1; }
+}
+@media (orientation: landscape) and (pointer: coarse) {
+  body.dock-on .advgrid.wander .panel .choicelist { gap: 4px; }
+  body.dock-on .advgrid.wander .panel .choice { min-height: 44px; }
+}
 
 /* the dock's message bell (far right, beside Together) and its popover */
 .dockroot .dk-msg { position: fixed; right: 6px; bottom: calc(var(--dock-h, 106px) * .2); z-index: 46; width: 40px; height: 40px; padding: 0; border: 2px solid #2a1a10; border-radius: 50%; background: #f2e4c0; display: none; align-items: center; justify-content: center; pointer-events: auto; cursor: pointer; }

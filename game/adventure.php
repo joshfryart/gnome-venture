@@ -609,11 +609,9 @@ if ($trailPop): ?><dialog class="picker hubpop trailpop<?= $pfAct ? ' pfdlg' : '
   <?php if ($dep + 1 >= $warnAt && $dep < $warnAt): ?>
     <p class="flash err">⚠️ Past here it gets dangerous: danger level <?= $nextLvl ?>. Only go on if you’re feeling strong; heading back is always free.</p>
   <?php endif; ?>
-  <?php $foundId = (int)($_SESSION['explore_found'] ?? 0);
-  if ($foundId && ($fl = q_one('SELECT id, name FROM locations WHERE id = ?', [$foundId]))): ?>
-    <div class="choicelist"><?= act_choice('visit', '🚶', 'Visit ' . $fl['name'] . ' now', 'You can come straight back to exploring afterwards', '', 'primary', '<input type="hidden" name="place" value="' . $foundId . '">') ?></div>
-  <?php endif; ?>
+  <?php $foundId = (int)($_SESSION['explore_found'] ?? 0); $fl = $foundId ? q_one('SELECT id, name FROM locations WHERE id = ?', [$foundId]) : null; ?>
   <div class="choicelist">   <?php // v1.9.3: .choice rows: what it costs and how hard it is, in the sub line ?>
+  <?php if ($fl): // the place just found, first in the one list (2.9.81: it was a second list, which the landscape dock layout put under this one, out of sight) ?><?= act_choice('visit', '🚶', 'Visit ' . $fl['name'] . ' now', 'You can come straight back to exploring afterwards', '', 'primary wfound', '<input type="hidden" name="place" value="' . $foundId . '">') ?><?php endif; ?>
   <?= act_choice('deeper', '🌿', 'Go deeper', $nextTier . ' · danger ' . $nextLvl, ['⚡1', 'cost'], 'primary') ?>
   <?php if ($dep >= 1): ?><?= act_choice('roam', '🔁', 'Keep exploring', $hereTier . ' · danger ' . explore_level($u, $dep, $exp), ['⚡1', 'cost']) ?><?php endif; ?>
   <?php if ($dep >= 2): ?><?= act_choice('back', '↩️', 'Step back', explore_tier($dep - 1)[0] . ' · danger ' . explore_level($u, $dep - 1, $exp), ['⚡1', 'cost']) ?><?php endif; ?>

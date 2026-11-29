@@ -6097,7 +6097,7 @@ label.itmcell > input:checked + .itm::after { width: 30px; height: 30px; top: -1
   .advgrid.wander .hoopcap-tip, .advgrid.wander .tmlinks { display: none; }
   .advgrid.wander .wanderinfo { display: block; grid-column: 2; font-size: 13px; line-height: 1.35; text-align: left; }
   .advgrid.wander .roadresult, .advgrid.wander .advlatest, .advgrid.wander .roadline, .advgrid.wander .scenecard, .advgrid.wander .meetcard, .advgrid.wander .probq { grid-column: 2; margin: 0; text-align: left; font-size: 13px; line-height: 1.35; }
-  .advgrid.wander > .encounter > :not(.roadresult):not(.advlatest):not(.roadline):not(.scenecard):not(.meetcard):not(.probq) { grid-column: 1 / -1; }
+  .advgrid.wander > .encounter > :where(:not(.roadresult):not(.advlatest):not(.roadline):not(.scenecard):not(.meetcard):not(.probq)) { grid-column: 1 / -1; }   /* 2.9.81: :where keeps it light, so a short landscape phone's dock layout (dock.css) still places the choices, More and Gather (it used to win and lay the choices over the picture and rings) */
   .advgrid.wander h3.probq { margin: 0; font-size: 14px; line-height: 1.35; text-align: left; }   /* v2.1.13: a problem card sits beside the map too */
   .advgrid.wander p.probq { margin: 0; font-size: 12px; text-align: left; }
   .advgrid.wander .choicelist form.option { margin: 0; }
@@ -6107,6 +6107,7 @@ label.itmcell > input:checked + .itm::after { width: 30px; height: 30px; top: -1
   .advgrid.wander .scenecard .bigfoe, .advgrid.wander .meetcard .bigfoe { font-size: 20px; }
   .advgrid.wander .meetcard .meet-who { justify-content: flex-start; gap: 6px; }
   .advgrid.wander .choicelist { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 0; margin: 0; }
+  .advgrid.wander .choicelist > .choiceform:has(> .wfound) { grid-column: 1 / -1; }   /* 2.9.81: Visit the place just found: a full row above the moves */
   .advgrid.wander .choicelist .choice { position: relative; min-height: 44px; padding: 5px 6px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; text-align: left; }
   .advgrid.wander .choicelist .choice::after { content: none; }
   .advgrid.wander .choicelist .choice-ico { display: none; }
