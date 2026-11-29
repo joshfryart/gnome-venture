@@ -107,6 +107,6 @@
 .pft-pc > canvas { position: absolute; image-rendering: pixelated; }
 .pft-gsh { position: absolute; background: rgba(0, 0, 0, .35); border-radius: 50%; }
 .pft-pcs .pft-pc.pft-flying > .pft-gsh { display: none; }
-.pft-num { position: absolute; z-index: 2; box-sizing: border-box; display: grid; place-items: center; padding: 0 3px; color: #fff; font-family: system-ui, sans-serif; font-weight: 900; line-height: 1; border: 3px solid #1a0f08; text-shadow: 0 2px 0 #1a0f08; }
+.pft-num { position: absolute; z-index: 2; box-sizing: border-box; display: grid; place-items: center; padding: 0 3px; color: #fff; font-family: system-ui, sans-serif; font-weight: 900; line-height: 1; border: 2px solid #1a0f08; text-shadow: 0 1px 0 #1a0f08; }
 .pft-pc.gone { opacity: .45; }
 .pf-table:not(.pf-playing) .pft-pc.gone { display: none; }
