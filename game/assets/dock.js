@@ -311,7 +311,7 @@
     if (r.doForm) { t = formBtn(r.doForm, r.firstOn); if (!t || t.dis) return { why: 'none' }; return { badge: attrCount(r.count) }; }
     if (r.focus) { e = q1(r.focus); return !e || e.disabled ? { why: 'n/a' } : {}; }   /* a piece that focuses a field (the Find box) */
     if (r.once && onceLock) return { why: 'busy' };   /* one tap per page load: greyed until the in-place swap lands */
-    if (r.sel) { e = q1(r.sel); if (!e) return r.href || r.post ? {} : { why: 'n/a' }; if (e.disabled) return { why: 'none' }; return e.getAttribute('aria-pressed') === 'true' ? { on: true } : {}; }   /* v2.8.56: a page button that says aria-pressed="true" (Sneak, Hunt on the Trail) shows as the lit, ringed tile */
+    if (r.sel) { e = q1(r.sel); if (!e) return r.href || r.post ? {} : { why: 'n/a' }; if (e.disabled) return { why: 'none' }; var ap = e.getAttribute('aria-pressed'); return ap === 'true' ? { on: true, pr: 'true' } : ap === 'false' ? { pr: 'false' } : {}; }   /* v2.8.56: a page button that says aria-pressed="true" (Sneak, Hunt on the Trail) shows as the lit, ringed tile */
     return {};
   }
   var onceLock = false;
@@ -390,7 +390,7 @@
     if (t.remote && t.remote.select === 'garden') { o.rem = remKey({ sel: '.selbar [data-sel="on"]' }); o.why = q1('.selbar') ? '' : 'n/a'; return o; }
     if (t.remote && t.remote.foe) { o.rem = remKey(t.remote); o.why = D.foe ? '' : 'none'; return o; }
     if (t.remote && t.remote.tool) { o.why = q1('.selbar') ? '' : 'n/a'; o.rem = remKey(t.remote); o.badge = tool === t.remote.tool ? '\u25cf' : ''; return o; }
-    if (t.remote && (t.remote.doForm || t.remote.sel || t.remote.focus)) { r = resolveOne(t); o.why = r.why || t.why; o.badge = r.badge || t.badge; o.rem = remKey(t.remote); if (r.on) o.on = true; }
+    if (t.remote && (t.remote.doForm || t.remote.sel || t.remote.focus)) { r = resolveOne(t); o.why = r.why || t.why; o.badge = r.badge || t.badge; o.rem = remKey(t.remote); if (r.on) o.on = true; if (t.press && r.pr) { o.pr = r.pr; if (r.on && t.onLabel) o.label = t.onLabel; } }   /* 2.9.82: a stance (Sneak, Hunt): a toggle tile, aria-pressed, and its in-use name */
     return o;
   }
   function finalAct(a) {
@@ -541,27 +541,38 @@
   }
 
   /* ---- strips and the popover ---- */
+  /* 2.9.82: a pinned strip (dock.php "pin": the Trail on a tile walk) is open whenever no other strip is: from the page load, after a tile tap, after an in-place
+     swap. Another menu replaces it while that menu is open; when it closes the pinned strip comes back. A tap on its own piece folds it for this walk
+     (sessionStorage, keyed by the walk: a new walk starts open again); a second tap unfolds it. A fight sends no pin, so the Fight menu works as before. */
+  var PIN_TOP = 0, pinH = 0;
+  function pinKey() { return 'dkpin:' + location.pathname + ':' + ((D && D.actions && D.actions.pinKey) || ''); }
+  function pinFolded() { try { return sessionStorage.getItem(pinKey()) === '1'; } catch (x) { return false; } }
+  function pinFold(v) { try { if (v) sessionStorage.setItem(pinKey(), '1'); else sessionStorage.removeItem(pinKey()); } catch (x) {} }
+  function pinSide() { var p = D && D.actions && D.actions.pin, a = p && ACT && ACT[p]; return a && a.menu && a.menu.length && !a.why ? p : ''; }   // the side whose strip is pinned, '' when none
+  function pinOn() { return !!pinSide() && !pinFolded(); }
   function stripList() {
     var m, a;
     if (slip === 'sel') return tendOn ? tendStrips() : selStrips();
     if (slip === 'actL' || slip === 'actR') {
       a = ACT[slip === 'actL' ? 'L' : 'R'];
-      return a ? [{ items: a.menu.map(function (t) { return { href: t.href, label: t.label, icon: t.icon, badge: t.badge, why: t.why, on: false, rem: t.rem }; }), label: a.mlabel || a.label, flat: true, side: 'C', en: 'l' }] : [];
+      return a ? [{ items: a.menu.map(function (t) { return { href: t.href, label: t.label, icon: t.icon, badge: t.badge, why: t.why, on: !!(t.pr && t.on), pr: t.pr, rem: t.rem }; }), label: a.mlabel || a.label, flat: true, side: 'C', en: 'l', pin: pinSide() === (slip === 'actL' ? 'L' : 'R') }] : [];
     }
     D.menus.forEach(function (x) { if (x.k === slip) m = x; });
     return m ? [{ items: m.tiles, label: m.name, flat: false, side: (slip === 'you' || slip === 'hobby') ? 'L' : 'R', en: m.k }] : [];
   }
   function stripHTML(s, W, g) {
-    var n = s.items.length, th = 54, per = Math.floor((W / 2 - 16) / Math.max(1, n)), tw = s.small ? Math.max(44, Math.min(50, per)) : Math.max(44, Math.min(58, per)), o = '', prev = 0;
+    var n = s.items.length, th = 54, per = Math.floor((W / 2 - 16) / Math.max(1, n)), tw = s.small ? Math.max(44, Math.min(50, per)) : Math.max(44, Math.min(58, per)), o = '', prev = 0, top = 0;
+    if (s.pin) { var fing = Math.ceil(46 / K); th = Math.max(th, fing); tw = Math.max(tw, Math.min(fing, Math.floor((W - 16) / Math.max(1, n)))); }   // 2.9.82: the always-open strip keeps a 44 px finger target on the 75% dock
     var startX = s.flat ? W / 2 - n * tw / 2 : (s.side === 'L' ? 8 : W - 8 - n * tw);
     s.items.forEach(function (t, i) {
       var r = i < n - 1 ? (i % 2 ? -1 : 1) : 0, l = i > 0 ? -prev : 0, ps, fromRight = s.flat || s.side !== 'R', rem = t.rem !== undefined && !t.why, link = t.href && !t.why && !rem;
-      prev = r; ps = place(g, startX + tw * (i + .5), -(th / 2 + 9));
-      o += pc({ x: ps.x - tw / 2, y: ps.y - th / 2 - (t.on ? 4 : 0), w: tw, h: th, rot: ps.rot, tabs: [0, r, 0, l], seed: i + 40, en: t.cls === 'do' ? 'hobby' : t.cls === 'danger' ? 'tog' : (s.en || 'l'), dis: !!t.why, ring: !!t.on, tag: rem ? 'button' : link ? 'a' : 'span', cls: 'tile' + (t.on ? ' on' : '') + (t.why ? ' dis' : '') + (t.cls ? ' ' + t.cls : ''),
-        attrs: (rem ? 'data-rem="' + t.rem + '"' : link ? 'href="' + esc(t.href) + '"' : 'aria-disabled="true"') + (t.on ? ' aria-current="page"' : '') + ' aria-label="' + esc(t.label) + '"', o: fromRight ? i : n - 1 - i, fx: fromRight ? 22 : -22,
-        inner: ic(t.icon) + '<span class="lb">' + esc(t.label) + '</span>' + (t.badge && !t.why ? '<b class="badge">' + esc(t.badge) + '</b>' : '') + (t.why ? '<span class="chip">' + esc(t.why) + '</span>' : '') });
+      prev = r; ps = place(g, startX + tw * (i + .5), -(th / 2 + 9)); top = Math.min(top, ps.y - th / 2 - (t.on ? 4 : 0) - (t.why ? 12 : 0) - 6);
+      o += pc({ x: ps.x - tw / 2, y: ps.y - th / 2 - (t.on ? 4 : 0), w: tw, h: th, rot: ps.rot, tabs: [0, r, 0, l], seed: i + 40, en: t.cls === 'do' ? 'hobby' : t.cls === 'danger' ? 'tog' : (s.en || 'l'), dis: !!t.why, ring: !!t.on, lamp: !!(t.pr && t.on), tag: rem ? 'button' : link ? 'a' : 'span', cls: 'tile' + (t.on ? ' on' : '') + (t.pr && t.on ? ' pressed' : '') + (t.why ? ' dis' : '') + (t.cls ? ' ' + t.cls : ''),
+        attrs: (rem ? 'data-rem="' + t.rem + '"' : link ? 'href="' + esc(t.href) + '"' : 'aria-disabled="true"') + (t.pr ? ' aria-pressed="' + (t.on ? 'true' : 'false') + '"' : t.on ? ' aria-current="page"' : '') + ' aria-label="' + esc(t.label) + '"', o: fromRight ? i : n - 1 - i, fx: fromRight ? 22 : -22,
+        inner: ic(t.icon) + '<span class="lb">' + esc(t.label) + '</span>' + (t.badge && !t.why ? '<b class="badge">' + esc(t.badge) + '</b>' : '') + (t.why ? '<span class="chip">' + esc(t.why) + '</span>' : '') + (t.pr && t.on && !t.why ? '<span class="onmark" aria-hidden="true">\u2713 ON</span>' : '') });
     });
     var f = place(g, startX + tw / 2, -(th / 2 + 9)), up = s.items.some(function (t) { return t.why; }) ? 14 : 0;   // the name sits above the "why" tags
+    if (s.pin) PIN_TOP = Math.min(top, Math.round(f.y - th / 2 - 26 - up));   // 2.9.82: how far the pinned strip reaches above the dock (dock units), for --dock-strip-h
     return o + '<div class="gname" data-pl="' + startX + ',' + Math.round(f.y - th / 2 - 26 - up) + '">' + esc(s.label) + '</div>';
   }
   function slipHTML(W, g) {
@@ -737,8 +748,9 @@
     document.body.classList.add('dock-ready');
   }
   function render() {
-    if (!D || !mq.matches) { if (stage) stage.innerHTML = ''; hideSheet(); document.body.classList.remove('dock-ready'); return; }
-    if (D.play && !playOpen) { hideSheet(); renderRail(); return; }
+    if (!D || !mq.matches) { if (stage) stage.innerHTML = ''; hideSheet(); stripH(0); document.body.classList.remove('dock-ready'); return; }
+    if (D.play && !playOpen) { hideSheet(); stripH(0); renderRail(); return; }
+    PIN_TOP = 0;
     if (rail) rail.hidden = true;
     document.body.classList.remove('dock-rail');
     var VW = root.clientWidth || window.innerWidth, W, g, old = stage && stage.querySelector('.dockslip'), oldN = old ? old.querySelectorAll('.dk-pc').length : 0;
@@ -749,6 +761,8 @@
     tPaint();
     if (selOn) { if (slip !== 'status') slip = 'sel'; } else if (slip === 'sel') slip = null;   // select mode shows its two strips by itself
     ACT = { L: finalAct(D.actions.L), R: finalAct(D.actions.R) };
+    var pinned = pinOn() && !selOn && !qMode;
+    if (pinned && !slip) slip = 'act' + pinSide();   // 2.9.82: the pinned strip is open whenever nothing else is
     var key = slip || '';
     K = scaleFor(VW, window.innerHeight); W = Math.round(VW / K); LW = W; g = geom(W);
     root.classList.toggle('dk-small', K < 1);   // 2.8.74: the 75% dock bumps its label size so the text still renders near 10px (dock.css)
@@ -760,6 +774,8 @@
     var pieces = chain(W, g);   // sets LAMP (the x of the current menu) and SEAMS
     stage.innerHTML = pref(defs() + '<div class="dock">' + bandSVG(W, g, LAMP) + pieces + overSVG(W, g, SEAMS, LAMP) + '</div><div class="dockslip' + (same ? ' still' : '') + '">' + slipHTML(W, g) + '</div>');
     position(stage);
+    if (pinned && slip === 'act' + pinSide()) pinH = Math.max(0, Math.round(-PIN_TOP * K));   // another menu over it: keep the room it had
+    stripH(pinned ? pinH : 0);
     drawSheet();
     if (!same && old && oldN && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {   // the old strip comes apart (last piece first) while the new one snaps together
       old.className = 'dockslip dk-ghost'; old.style.setProperty('--n', String(oldN)); stage.appendChild(old);
@@ -771,6 +787,13 @@
     document.dispatchEvent(new Event('gv:dockdrawn'));   // the tour points at dock pieces; they are new elements after every draw
   }
   function open(k) { slip = slip === k ? null : k; render(); }
+  function stripH(px) {   // 2.9.82: the room the pinned strip takes above the dock: the Trail layout shrinks its map by it (dock.css), the page pads for it
+    var v = px + 'px', was = document.body.style.getPropertyValue('--dock-strip-h');
+    document.body.classList.toggle('dock-pinstrip', px > 0);
+    if (was === v) return;
+    document.body.style.setProperty('--dock-strip-h', v);
+    if (was) setTimeout(function () { try { window.dispatchEvent(new Event('resize')); } catch (e) {} }, 60);
+  }
   document.addEventListener('click', function (e) {   // the Set as Quick button (quickPanel) lives in the page's picker dialog, outside the dock
     var qs = e.target.closest ? e.target.closest('[data-qset]') : null;
     if (!qs || !D || !D.quickUrl) return;
@@ -804,7 +827,13 @@
     if (p) { open('status'); return; }
     if (a && !a.disabled) {
       var side = a.getAttribute('data-act'), act = ACT[side];
-      if (act && act.menu.length) { open('act' + side); return; }
+      if (act && act.menu.length) {
+        if (side === pinSide()) {   // 2.9.82: the pinned strip's own piece folds it (for this walk) or brings it back
+          if (slip === 'act' + side) { pinFold(true); slip = null; } else { pinFold(false); slip = 'act' + side; }
+          render(); return;
+        }
+        open('act' + side); return;
+      }
       if (act && !act.href && act.label === 'Back') {   // Back: one step back in the game, else home
         var ok = false; try { ok = history.length > 1 && document.referrer && new URL(document.referrer).origin === location.origin; } catch (x) { ok = false; }
         if (ok) history.back(); else location.href = D.home;
@@ -824,7 +853,8 @@
     if (b && !e.target.closest('[data-qx]')) { b.classList.add('dk-holding'); lpT = setTimeout(function () { lp = true; b.classList.remove('dk-holding'); postTo(D.quickUrl, { do: 'clear', back: D.back }); }, 650); }
   });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { root.addEventListener(ev, function () { clearTimeout(lpT); Array.prototype.forEach.call(root.querySelectorAll('.dk-holding'), function (x) { x.classList.remove('dk-holding'); }); }); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && slip) { slip = null; render(); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && slip && !isPinSlip()) { slip = null; render(); } });
+  function isPinSlip() { var p = pinSide(); return !!p && slip === 'act' + p && pinOn(); }   // the pinned strip: Escape and a tap on the page leave it open
   document.addEventListener('click', function (e) {   /* community Select mode: a tap on a bed picks or drops it */
     var b = tendOn && e.target.closest && e.target.closest('.cbed[data-bed]'), k;
     if (!b || e.target.closest('button')) return;
@@ -838,7 +868,7 @@
     q1('.selbar [data-q="none"]') && q1('.selbar [data-q="none"]').click();
     setTimeout(function () { var b = q1(G_TOOL[tool]); if (b && gCount() === 1) b.click(); }, 40);
   }, true);
-  document.addEventListener('click', function (e) { if (D && D.play && playOpen && !slip && e.target.isConnected && !root.contains(e.target)) { playOpen = false; render(); return; } if (slip && e.target.isConnected && !root.contains(e.target)) { slip = null; render(); } });   // a click on a piece re-draws the dock, so its target is no longer in the page: that is a click inside
+  document.addEventListener('click', function (e) { if (D && D.play && playOpen && !slip && e.target.isConnected && !root.contains(e.target)) { playOpen = false; render(); return; } if (slip && !isPinSlip() && e.target.isConnected && !root.contains(e.target)) { slip = null; render(); } });   // a click on a piece re-draws the dock, so its target is no longer in the page: that is a click inside
 
   /* v2.8.06: energy feedback. Spend: the bar glows, then drains while a "-x" ghost floats up from its edge. Gain: it fills, glows, "+x" rises. Replaces the "(-1 energy)" words in messages. */
   var lastEn = null, enAnim = null;
