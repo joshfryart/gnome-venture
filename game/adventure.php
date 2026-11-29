@@ -51,6 +51,7 @@ if (is_post()) {
     }
     if ($do === 'explore') {
         [$ok, $msg] = explore_start($u);
+        if ($ok && ($wsNew = active_expedition($uid))) $_SESSION['wander_move'] = ['id' => (int)$wsNew['id'], 'do' => 'start', 'from' => 0, 'found' => 0, 't' => time()];   // 2.9.81: the wander scroll unrolls
         flash($msg, $ok ? 'ok' : 'err');
         redirect($ok ? 'adventure.php' : 'world.php');
     }
@@ -136,6 +137,7 @@ if (is_post()) {
             elseif ($do === 'leave') lair_leave($exp);
         } elseif (($exp['kind'] ?? 'walk') === 'explore') {
             $logBefore = count(json_decode((string)$exp['log'], true) ?: []);   // v1.3.0: a quiet step rests
+            $wsDepth = (int)$exp['depth']; $wsFound = count(explore_found_list($exp));   // 2.9.81: the wander scroll animates the move from here
             if ($do === 'deeper') explore_deeper($u, $exp);
             elseif ($do === 'roam') explore_deeper($u, $exp, 0);
             elseif ($do === 'back') explore_deeper($u, $exp, -1);
@@ -143,6 +145,10 @@ if (is_post()) {
             elseif ($do === 'visit' && explore_visit($u, $exp, (int)($_POST['place'] ?? 0))) $visited = true;
             elseif ($do === 'gather') explore_gather($u, $exp, (string)($_POST['tool'] ?? ''));   // v0.7.80
             if (in_array($do, ['deeper', 'roam', 'back'], true)) rest_after_explore($exp, $logBefore);   // v1.3.0
+            if (in_array($do, ['deeper', 'roam', 'back', 'return'], true)) {   // 2.9.81: what the wander scroll animates on the next page (assets/wander-scroll.js): the move, the depth it started from, a place just found
+                $wsList = explore_found_list($exp);
+                $_SESSION['wander_move'] = ['id' => (int)$exp['id'], 'do' => $do, 'from' => $wsDepth, 'found' => count($wsList) > $wsFound ? (int)end($wsList)['id'] : 0, 't' => time()];
+            }
         } elseif (in_array($do, ['trail_go', 'trail_walkon', 'trail_next', 'trail_prev', 'trail_stay', 'trail_back', 'trail_arrive', 'trail_wander', 'trail_stance', 'trail_toll', 'trail_camp', 'gather', 'sight', 'sightgive', 'sightchat', 'sightgift', 'trail_mapscrap', 'trail_chalk'], true) && ($exp['kind'] ?? 'walk') === 'walk' && trail_scene($exp)) {   // graphical navigation 2d
             if ($do === 'trail_go' && sights_v2_on() && is_scalar($_POST['gosg'] ?? null) && preg_match('/^[a-z0-9-]+$/', (string)$_POST['gosg'])) { [$tok, $tmsg] = sights_v2_go($u, $exp, (string)$_POST['gosg']); if ($tok) $_POST['back'] = 'adventure.php?sg=1&sgs=' . $_POST['gosg']; }   // 2.8.99 Sights v2: a tap on a Sight's picture walks there and opens its card
             elseif ($do === 'trail_go') { $xy = explode(',', (string)($_POST['go'] ?? '')); [$tok, $tmsg] = trail_go($u, $exp, (int)($xy[0] ?? -1), (int)($xy[1] ?? -1)); }
@@ -316,6 +322,48 @@ if ($wanderView) {
     if (!$enc) { echo wander_card_html($u, $exp, $last, $log, $from, $L); if ($pfStageRes !== '') echo '<dialog class="picker hubpop trailpop pfdlg pfst" open aria-label="Fight result"><div class="pickbox"><div class="hubcard trailui pfst-res">' . $pfStageRes . '<p class="actrow pfst-act"><button type="button" class="btn primary" data-pfst-dismiss>Back to the map</button></p></div></div></dialog>'; page_footer(); exit; }   // (the result card comes after the wander card, so it is the modal on top; no id: the wander card has #trailpop)   // nothing in front of you: the purpose-built wander card
     ob_start();   // something in front of you: the usual encounter popover (fight, choice, meeting), the old page hidden behind it
 }
+// 2.9.81: off the path with nothing in front of you (or just back on the road from there): the wander scroll (includes/wander_scroll.php).
+// The moves are its rail (real forms); assets/wander-scroll.js animates the move just made ($_SESSION['wander_move'], once).
+if (($last['kind'] ?? '') === 'explore' && !$wanderView && !$enc && ($exp || ($last['status'] ?? '') === 'done')) {
+    $wsMove = null;   // the move to animate, once (an event card in between keeps it for the page after)
+    if (is_array($wm = $_SESSION['wander_move'] ?? null)) { unset($_SESSION['wander_move']); if ((int)($wm['id'] ?? 0) === (int)$last['id'] && time() - (int)($wm['t'] ?? 0) <= 300) $wsMove = $wm; }
+    require_once __DIR__ . '/includes/wander_scroll.php';
+    require_once __DIR__ . '/includes/gathering.php';
+    explore_found_col(true);   // a server that has not run the 2.9.81 migration: add expeditions.found now (outside any transaction)
+    $dep = $exp ? (int)$exp['depth'] : 0;
+    $wsNotes = '';
+    $wsWarn = '';
+    if ($exp) {
+        [$hereTier] = explore_tier(max(1, $dep));
+        [$nextTier] = explore_tier($dep + 1);
+        $nextLvl = explore_level($u, $dep + 1, $exp);
+        $warnAt = (int)setting('explore_warn_from');
+        $deepAt = (int)setting('explore_deep_from');
+        $outPct = $dep > 0 ? outlevel_percent($u, explore_level($u, $dep, $exp)) : 100;
+        $rl = $dep > 0 ? road_line($scene, ['seed' => road_line_seed($exp, count($log)), 'record' => false]) : null;   // v1.9.3: the line this step will log
+        if ($dep + 1 >= $warnAt && $dep < $warnAt) $wsWarn = '⚠️ Past here it gets dangerous: danger level ' . $nextLvl . '. Heading back is always free.';
+        $wsNotes = ($rl ? '<p class="roadline">🍃 ' . e($rl) . '</p>' : '')
+            . '<p class="help">' . ($dep > 0 ? 'You’re in <b>' . e($hereTier) . '</b> country (danger level ' . explore_level($u, $dep, $exp) . '). ' : '')
+            . 'Deeper is <b>' . e($nextTier) . '</b>, danger level ' . $nextLvl . ($dep + 1 >= (int)setting('explore_wild_from') ? ' (bosses roam out there!)' : '') . '.' . ($dep + 1 >= $deepAt ? ' The deep wilds are matched to your own level.' : '')
+            . ' Each step out is a little harder than the last. The further you go, the better the finds, and the more likely you are to spot a hidden village or landmark.</p>'
+            . ($outPct < 100 ? '<p class="help">🌱 You’ve outgrown these parts: XP and Petals here are ' . $outPct . '%. Items are the same. Head for the deep wilds (step ' . $deepAt . ') for a real challenge.</p>' : '');
+    }
+    $wsNotes .= '<p class="help">If you’re knocked out, you wake up on the road with all your things.</p><p class="help">Every place near a road stop is found for good: the tag on the scroll counts the ones still hidden near here.</p>';
+    $wsLatest = $log ? trim(preg_replace('/\s+/u', ' ', (string)end($log))) : '';
+    if ($pfStageRes !== '') echo '<dialog class="picker hubpop trailpop pfdlg pfst" id="trailpop" open aria-label="Fight result"><div class="pickbox"><div class="hubcard trailui pfst-res">' . $pfStageRes . '<p class="actrow pfst-act"><button type="button" class="btn primary" data-pfst-dismiss>Back to the map</button></p></div></div></dialog>';
+    if ($exp && fight_scene_on() && fight_finale_pending($exp)) echo fight_finale_html($u, $exp, null);   // a fight off the path just ended: its end scene plays first
+    echo wander_scroll_html($u, $exp ?: $last, ['latest' => $wsLatest, 'warn' => $wsWarn, 'move' => $wsMove ?? []]);
+    $pop = fn(string $id, string $title, string $body, bool $open) => '<dialog class="picker hubpop wspop" id="' . $id . '" aria-labelledby="' . $id . '-t"' . ($open ? ' open' : '') . '><div class="pickbox"><div class="pickhead"><h3 id="' . $id . '-t">' . $title . '</h3>'
+        . '<a class="pickx" href="' . e(url('adventure.php')) . '" data-pop-close aria-label="Close">✕</a></div><div class="hubcard">' . $body . '</div></div></dialog>';
+    $gOpen = !empty($_GET['g']) || !empty($_SESSION['gather_reveal']);
+    if ($exp && $dep >= 1) echo $pop('hubpop-wgather', '🧺 Gather here', gather_here_box($u, explore_land($exp), url('adventure.php'), ''), $gOpen);   // v0.7.80 (v2.1.11: open when a find has just come in)
+    echo $pop('hubpop-wmore', 'More', $wsNotes, !empty($_GET['m']));
+    echo '<div class="gardenwrap"><details class="panel box advjournal"' . ($exp ? '' : ' open') . '><summary><b>Journal</b> <small class="muted">(' . count($log) . ')</small>' . ($log ? '<span class="jpeek">' . e((string)end($log)) . '</span>' : '') . '</summary><ul class="journal">';
+    foreach (array_reverse(array_slice($log, -25)) as $line) echo '<li>' . e($line) . '</li>';
+    echo '</ul></details></div><p class="tmlinks worldlink"><a href="' . e(url('world.php?tab=map#regionmap')) . '">🗺️ Region map →</a></p>';
+    page_footer();
+    exit;
+}
 ?>
 <?php $isExplore = ($last['kind'] ?? 'walk') === 'explore'; $kind = $last['kind'] ?? 'walk'; $isWalk = !in_array($kind, ['delve', 'lair', 'explore'], true);   // v2.0.51: a road walk gets the route ribbon instead of the heading, status line and route strip ?>
 <?php if ($kind === 'delve' || $kind === 'lair'): ?>
@@ -338,7 +386,7 @@ if ($wi && !$isWalk): ?>
 </div>
 <?php endif; ?>
 <?php $hasMap = $trailSc || $wanderView || $mapMode || ($dv2Scene && $dv2Scene['map']); $fighting = $enc && $enc['type'] === 'creature'; $wander = $isExplore && $exp && !$fighting;   // v2.1.11: the phone wander layout (map left, info right, actions in a grid, gather in a fold); v2.1.12: event cards use it too ?>
-<div class="advgrid<?= $dv2Scene || $kind === 'delve' ? ' dv2' : '' ?><?= $isExplore ? ' withrings' : '' ?><?= $fighting ? ' fighting' : '' ?><?= $fighting && $hasMap && fight_scene_on() && !pfight_on($u) ? ' fsover' : '' ?><?= $wander ? ' wander' : '' ?><?= $fighting && pfight_on($u) ? ' pfover' : '' ?><?= $pfStageRes !== '' ? ' pfres' : '' ?>">
+<div class="advgrid<?= $dv2Scene || $kind === 'delve' ? ' dv2' : '' ?><?= $isExplore ? ' wmini' : '' ?><?= $fighting ? ' fighting' : '' ?><?= $fighting && $hasMap && fight_scene_on() && !pfight_on($u) ? ' fsover' : '' ?><?= $wander ? ' wander' : '' ?><?= $fighting && pfight_on($u) ? ' pfover' : '' ?><?= $pfStageRes !== '' ? ' pfres' : '' ?>">
 <div class="mapcol"<?= $fighting && pfight_on($u) ? ' inert aria-hidden="true"' : '' ?>>
 <?php if ($pfStageRes !== ''): /* pfight_stage: the result card over the map's place, with one button to send it away (assets/pfstage.js); nothing is kept server side */ ?><dialog class="picker hubpop trailpop pfdlg pfst"<?= $enc ? '' : ' id="trailpop"' ?> open aria-label="Fight result"><div class="pickbox"><div class="hubcard trailui pfst-res"><?= $pfStageRes ?><p class="actrow pfst-act"><button type="button" class="btn primary" data-pfst-dismiss>Back to the map</button></p></div></div></dialog><?php endif; ?>
 <?php $pfAct = $fighting && pfight_on($u);   // puzzle combat: no old stage, no old dock
@@ -391,11 +439,9 @@ elseif ($exp && !$trailSc && !$fsc && !$pfAct && !($overMap && !$hasMap)) { echo
 <?php elseif ($isWalk): ?>
 <?= route_ribbon_html($u, $last, $wi, (int)$scene['level']) ?>
 <?php else: ?>
-<div class="mapwrap small">
-<?php if (in_array($kind, ['delve', 'lair'], true)): ?><?= mycelium_track($last) ?>
-<?php else: ?><?= journey_map_svg($u, $last) ?>
+<?php if (in_array($kind, ['delve', 'lair'], true)): ?><div class="mapwrap small"><?= mycelium_track($last) ?></div>
+<?php elseif ($isExplore): require_once __DIR__ . '/includes/wander_scroll.php'; /* 2.9.81: off the path, something in front of you: the wander scroll, small */ ?><?= wander_scroll_html($u, $last, ['mini' => true]) ?>
 <?php endif; ?>
-</div>
 <?php if ($dmScene): ?><p class="tmlinks"><a data-inplace href="<?= e(url('adventure.php?view=map')) ?>">🗺️ Show the map</a></p><?php endif; ?>
 <?php endif; ?>
 <?php if ($wander): [$wTier] = explore_tier(max(1, (int)$last['depth'])); ?>
@@ -587,41 +633,6 @@ if ($trailPop): ?><dialog class="picker hubpop trailpop<?= $pfAct ? ' pfdlg' : '
     </div>
     <p class="help">You keep everything you find, whenever you leave. If you’re knocked out, you wake up at the entrance.</p>
   <?php endif; ?>
-
-<?php elseif ($isExplore):
-    $dep = (int)$exp['depth'];
-    $nextLvl = explore_level($u, $dep + 1, $exp); [$nextTier] = explore_tier($dep + 1);
-    [$hereTier] = explore_tier(max(1, $dep));
-    $warnAt = (int)setting('explore_warn_from');   // v0.7.74: the step where it turns dangerous, and where the wild starts
-    $wildAt = (int)setting('explore_wild_from');
-    $deepAt = (int)setting('explore_deep_from');   // v0.7.75: the deep wilds, matched to your own level
-    $outPct = $dep > 0 ? outlevel_percent($u, explore_level($u, $dep, $exp)) : 100; ?>
-  <?php $rl = $dep > 0 ? road_line($scene, ['seed' => road_line_seed($exp, count($log)), 'record' => false]) : null;   // v1.9.3: the line this step will log ?>
-  <h3<?= $rl ? ' class="roadline"' : '' ?>><?= $rl ? '🍃 ' . e($rl) : ($dep === 0 ? 'The wild mycelium stretches away from the road…' : 'The threads tangle on ahead…') ?></h3>
-  <?php ob_start(); ?>
-  <p class="help"><?= $dep > 0 ? 'You’re in <b>' . e($hereTier) . '</b> country (danger level ' . explore_level($u, $dep, $exp) . '). ' : '' ?>
-    Deeper is <b><?= e($nextTier) ?></b>, danger level <?= $nextLvl ?><?= $dep + 1 >= $wildAt ? ' (bosses roam out there!)' : '' ?>.<?= $dep + 1 >= $deepAt ? ' The deep wilds are matched to your own level.' : '' ?>
-    Each step out is a little harder than the last. The further you go, the better the finds, and the more likely you are to spot a hidden village or landmark.</p>
-  <?php if ($outPct < 100): // v0.7.75: an outgrown area ?>
-    <p class="help">🌱 You’ve outgrown these parts: XP and Petals here are <?= $outPct ?>%. Items are the same. Head for the deep wilds (step <?= $deepAt ?>) for a real challenge.</p>
-  <?php endif; ?>
-  <?php $wmore = ob_get_clean(); ?>
-  <?php if ($dep + 1 >= $warnAt && $dep < $warnAt): ?>
-    <p class="flash err">⚠️ Past here it gets dangerous: danger level <?= $nextLvl ?>. Only go on if you’re feeling strong; heading back is always free.</p>
-  <?php endif; ?>
-  <?php $foundId = (int)($_SESSION['explore_found'] ?? 0); $fl = $foundId ? q_one('SELECT id, name FROM locations WHERE id = ?', [$foundId]) : null; ?>
-  <div class="choicelist">   <?php // v1.9.3: .choice rows: what it costs and how hard it is, in the sub line ?>
-  <?php if ($fl): // the place just found, first in the one list (2.9.81: it was a second list, which the landscape dock layout put under this one, out of sight) ?><?= act_choice('visit', '🚶', 'Visit ' . $fl['name'] . ' now', 'You can come straight back to exploring afterwards', '', 'primary wfound', '<input type="hidden" name="place" value="' . $foundId . '">') ?><?php endif; ?>
-  <?= act_choice('deeper', '🌿', 'Go deeper', $nextTier . ' · danger ' . $nextLvl, ['⚡1', 'cost'], 'primary') ?>
-  <?php if ($dep >= 1): ?><?= act_choice('roam', '🔁', 'Keep exploring', $hereTier . ' · danger ' . explore_level($u, $dep, $exp), ['⚡1', 'cost']) ?><?php endif; ?>
-  <?php if ($dep >= 2): ?><?= act_choice('back', '↩️', 'Step back', explore_tier($dep - 1)[0] . ' · danger ' . explore_level($u, $dep - 1, $exp), ['⚡1', 'cost']) ?><?php endif; ?>
-  <?= act_choice('return', '🛣️', 'Head to the road', 'Free · keep everything', ['free', 'free']) ?>
-  </div>
-  <details class="wfold wmore"><summary>More</summary><?= $wmore ?><p class="help">If you’re knocked out, you wake up on the road with all your things.</p></details>   <?php // v2.1.11: the long notes, folded ?>
-  <?php if ($dep >= 1): $gOpen = !$wanderView && !empty($_SESSION['gather_reveal']);   // v2.1.11: gather lives in a fold, open when a find has just come in ?>
-  <details class="wfold wgather"<?= $gOpen ? ' open' : '' ?>><summary>🧺 Gather here</summary><?= gather_here_box($u, explore_land($exp), url('adventure.php'), '') ?></details>   <?php // v0.7.80 ?>
-  <?php endif; ?>
-
 
 <?php elseif ($trailSc): // graphical navigation 2d: nothing in front of you. Text is centered here, always. ?>
   <?php $tPhase = (string)$trailSc['st']['phase']; $tLast = (int)$trailSc['st']['sec'] + 1 >= (int)$trailSc['st']['S'];
