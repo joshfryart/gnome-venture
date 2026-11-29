@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.9.7
+- **Seal doors on the maps.** Every door that is still closed for you shows as a small red gate: on the world map halfway along the road, on the region maps where the road leaves the area and beside Granitegate, the Owl's Den and the Ferry Landing, and on the Routes card's little map. Tap or focus a gate to read the Warden's words (what it needs and what Standing is missing). It goes as soon as the door opens; with the Seals off there are none.
+
 ## 2.9.6
 - **The status popover is readable on every screen.** It no longer sits inside the scaled dock, so its text is full size on phones. It opens above the dock, its tabs and rows are easy to tap, and a long list scrolls inside it. Close it with the X, Escape or a tap outside.
 - **Now tab:** three columns. You: energy (when it next fills, or when it is full), health, level and XP to go, stat points. Today: clock and day, season and weather, petals, and a boost that is about to end. Here and next: where you are (with its state), your trip, what is ready to collect, your next task, and Wren's next step (or your First Week card).
