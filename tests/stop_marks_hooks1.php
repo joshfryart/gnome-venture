@@ -234,12 +234,12 @@ ok("a named delve ($grotto): +1", $on === $off + 1, "$off $on");
 
 echo "== A4 coins\n";
 $reset(); setg('stop_marks_open', '1');
-$drift = $cat['grilled_fish_night']['loc_id'] ?? 0;
+$shopOf = fn(string $code) => (int)q_val("SELECT s.id FROM shops s JOIN locations l ON l.id = s.location_id JOIN regions r ON r.id = l.region_id WHERE r.code = ? AND s.shop_type = 'seeds'", [$code]);
 $latch('grilled_fish_night'); $latch('pebble_in_the_boot');
-$c1 = mark_coins_on($uid, 'first_sale_at_the_stops_stall', ['at' => $drift]);
-$c2 = mark_coins_on($uid, 'first_sale_at_the_stops_stall', ['at' => $drift]);
-ok("first sale at its stop's stall: 2 coins, once a game day ($c1, $c2)", $c1 === 2 && $c2 === 0);
-ok('a sale at another stop: nothing', mark_coins_on($uid, 'first_sale_at_the_stops_stall', ['at' => $naTown]) === 0);
+ok('a sale at another region\'s market: nothing', mark_coins_on($uid, 'first_sale_at_the_stops_stall', mark_ctx_shop($shopOf('NA'), $tomato)) === 0);
+$c1 = mark_coins_on($uid, 'first_sale_at_the_stops_stall', mark_ctx_shop($shopOf('WCA'), $tomato));
+$c2 = mark_coins_on($uid, 'first_sale_at_the_stops_stall', mark_ctx_shop($shopOf('WCA'), $tomato));
+ok("first sale at the Greatcanopy Market: 2 coins, once a game day ($c1, $c2)", $c1 === 2 && $c2 === 0);
 $sum = 0; for ($i = 0; $i < 400; $i++) $sum += mark_coins_on($uid, 'coin_on_a_road_walk', []);
 ok("road walk coins turn up, and all A4 coins stop at the 10-a-day ceiling ($sum + 2)", $sum > 0 && $sum + 2 <= MARK_A4_CEILING);
 setg('stop_marks_open', '0');

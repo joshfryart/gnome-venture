@@ -41,17 +41,6 @@ const MARK_SITE_KEYS = [
 ];
 /** Perk keys flagged by step 3 that another slice fixes (P3 land rows, P4 village stalls, P9 delve slugs). Remove a key when its slice fixes it. */
 const KNOWN_OPEN = [
-    // P3: F01/F02 land rows, no shop of that land in the region (22)
-    'thirteen_ears_to_the_dozen', 'repainted_stall_numbers', 'patched_awnings', 'leek_by_the_yard',
-    'restitched_sailcloth_shade', 'reef_fish_on_the_coals', 'salt_blocks_squared', 'caravan_sacks',
-    'swept_colonnade', 'oil_jar_shelf', 'sunflower_husk_sweep', 'whitewashed_arcade',
-    'last_basket_of_the_day', 'laterite_kerb_stones', 'red_ochre_stall_posts', 'restrung_awnings',
-    'picketed_caravan_line', 'napa_by_the_cartload', 'sea_salt_pans', 'patched_tarpaulins',
-    'crated_starfruit', 'seed_tin_with_a_tight_lid',
-    // P4: village stall rows, the stop has no shops row (9)
-    'smoked_over_alder', 'scoured_salt_scales', 'smoke_rack_of_marsh_fish', 'smoked_catfish_basket',
-    'tilapia_on_a_reed', 'bailed_out_flower_boat', 'bailed_and_balanced', 'press_stones_rolled_home',
-    'preserved_lemon_jar',
     // P9: F21 delve lamps (delve slug matches no name; `to` never passed) (2)
     'bridge_walkers_lamp', 'wall_walkers_lamp',
 ];

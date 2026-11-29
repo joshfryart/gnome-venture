@@ -693,8 +693,10 @@ function seed_ladder_order(array $u, int $stockId): array
         return [false, 'A special order of ' . $n . ' × ' . $s['name'] . ' costs ' . number_format($cost) . ' ' . setting('currency_name') . '.', 0];
     }
     give_item($uid, (int)$s['item_id'], $n);
+    if (!function_exists('mark_buy_charges')) require_once __DIR__ . '/stop_mark_hooks.php';
+    $mkLine = mark_buy_charges($uid, (int)$s['sid'], (int)$s['item_id'], (string)$s['category'], (string)$s['name']);   // A3 lasting marks: one extra (s2-stalls)
     db()->commit();
-    return [true, '📦 Special order: ' . $n . ' × ' . $s['name'] . ' for ' . number_format($cost) . ' ' . setting('currency_name') . '. Grow it once and the keeper puts it on your shelf for good.', $cost];
+    return [true, '📦 Special order: ' . $n . ' × ' . $s['name'] . ' for ' . number_format($cost) . ' ' . setting('currency_name') . '. Grow it once and the keeper puts it on your shelf for good.' . ($mkLine !== '' ? ' ' . $mkLine . '.' : ''), $cost];
 }
 
 /** The folded "Not on the shelf yet" list under a shop's stock: one hint per gate, the seeds by name, a Special order button each. */

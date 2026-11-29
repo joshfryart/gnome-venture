@@ -127,6 +127,44 @@ def place_key(p):
 def slug(s):
     return re.sub(r'[^a-z0-9]+', '_', s.lower().replace("'", '').replace('’', '')).strip('_')[:40]
 
+# s2-stalls (claude/perk-plans/s2-stalls.md): stall perks moved onto the region's market town shop, text says so. key -> (effect, scope)
+STALL_FIX = {
+    'thirteen_ears_to_the_dozen': ('Stalls at Maizehollow Market pay 2% more for what you sell', 'region=CA'),
+    'repainted_stall_numbers': ('Stalls at Maizehollow Market charge 2% less', 'region=CA'),
+    'patched_awnings': ('Stalls at Mistmoor Market pay 2% more for what you sell', 'region=NWE'),
+    'leek_by_the_yard': ('Stalls at Mistmoor Market charge 2% less', 'region=NWE'),
+    'restitched_sailcloth_shade': ('Stalls at the Sunsprinkle Isles Market pay 2% more for what you sell', 'region=CB'),
+    'reef_fish_on_the_coals': ('Stalls at the Sunsprinkle Isles Market charge 2% less', 'region=CB'),
+    'salt_blocks_squared': ('Stalls at the Rainroot Reaches Market pay 2% more for what you sell', 'region=SA'),
+    'caravan_sacks': ('Stalls at the Rainroot Reaches Market charge 2% less', 'region=SA'),
+    'swept_colonnade': ('Stalls at Olivewhistle Shore Market charge 2% less', 'region=SE'),
+    'oil_jar_shelf': ('Stalls at Olivewhistle Shore Market pay 2% more for what you sell', 'region=SE'),
+    'sunflower_husk_sweep': ('Stalls at Birchbramble Steppe Market pay 2% more for what you sell', 'region=EE'),
+    'whitewashed_arcade': ('Stalls at the Dunewhisper Market pay 2% more for what you sell', 'region=MENA'),
+    'last_basket_of_the_day': ('Stalls at the Dunewhisper Market charge 2% less', 'region=MENA'),
+    'laterite_kerb_stones': ('Stalls at the Greatcanopy Market pay 2% more for what you sell', 'region=WCA'),
+    'red_ochre_stall_posts': ('Stalls at Thornacre Savanna Market pay 2% more for what you sell', 'region=ESA'),
+    'restrung_awnings': ('Stalls at Spicepeak Market pay 2% more for what you sell', 'region=CSA'),
+    'picketed_caravan_line': ('Stalls at Spicepeak Market charge 2% less', 'region=CSA'),
+    'napa_by_the_cartload': ('Stalls at Blossomreach Market pay 2% more for what you sell', 'region=EA'),
+    'sea_salt_pans': ('Stalls at Blossomreach Market charge 2% less', 'region=EA'),
+    'patched_tarpaulins': ('Stalls at the Monsoon Tangle Market charge 2% less', 'region=SEA'),
+    'crated_starfruit': ('Stalls at the Monsoon Tangle Market pay 2% more for what you sell', 'region=SEA'),
+    'seed_tin_with_a_tight_lid': ('Stalls at the Coralscatter Market charge 2% less', 'region=OC'),
+    'smoked_over_alder': ('Fish sell for 3% more at Mistmoor Market, where Spraywell smokes them', 'region=NWE/group=fish'),
+    'scoured_salt_scales': ("The Sunsprinkle Isles Market pays 3% more for sea salt and shells (sea-salt, spiral-shell), weighed on Saltgate's scales", 'region=CB/items=sea-salt,spiral-shell'),
+    'smoke_rack_of_marsh_fish': ("Birchbramble Steppe Market pays 3% more for perch and minnows (perch, minnow) off Reedby's smoke-rack", 'region=EE/items=perch,minnow'),
+    'smoked_catfish_basket': ("The Greatcanopy Market pays 3% more for smoked and dried goods, packed in Fenmead's baskets", 'region=WCA/group=dried'),
+    'tilapia_on_a_reed': ("Thornacre Savanna Market pays 3% more for golden carp and trout (golden-carp, trout), strung on Bogmead's reeds", 'region=ESA/items=golden-carp,trout'),
+    'bailed_out_flower_boat': ("Spicepeak Market pays 3% more for flowers you sell, brought by the Floating Flower Market's boats", 'region=CSA/group=flower'),
+    'bailed_and_balanced': ("The Monsoon Tangle Market pays 3% more for dishes you sell, brought by the Floating Market's boats", 'region=SEA/group=dish'),
+    'press_stones_rolled_home': ('Olive and grape seeds at Olivewhistle Shore Market cost 3% less (olive-seed, grape-seed)', 'region=SE/items=olive-seed,grape-seed'),
+    'preserved_lemon_jar': ('Cumin and sesame seeds at the Dunewhisper Market cost 3% less (cumin-seed, sesame-seed)', 'region=MENA/items=cumin-seed,sesame-seed'),
+    'crates_on_the_quay': ("Once a day, the first seed you buy at any stall in Olivewhistle Shore comes with one extra (Driftmead's crates)", 'region=SE/trig=first_buy_at_the_stops_stall'),
+    'grilled_fish_night': ("The first thing you sell each day at the Greatcanopy Market pays 2 coins more (Driftglen's grill)", 'region=WCA/trig=first_sale_at_the_stops_stall'),
+    'noodles_sold_from_the_wok': ('The first dish you sell each day at the Monsoon Tangle Market pays 2 coins more', 'region=SEA/group=dish/trig=first_sale_at_the_stops_stall'),
+}
+
 
 def main_types():
     sec = A.read(A.F_MAIN).split('## 5.', 1)[1]
@@ -228,8 +266,12 @@ def main():
         loc = locs.get(p.stop.lower(), '-') if db else '-'
         if db and loc == '-':
             unmatched.add(f'{p.stop} ({p.region})')
-        rows.append([k, p.region, p.stop, loc, typ, p.bar.lower(), p.icon, p.name, p.effect.replace('|', '/').replace('`', ''),
-                     p.fam, p.cls, SCOPE_FIX.get(k) or scope_of(p), size_num(p), imp, hook_of(k, p.cls)])
+        eff, scp = STALL_FIX.get(k, (p.effect.replace('|', '/').replace('`', ''), SCOPE_FIX.get(k) or scope_of(p)))
+        rows.append([k, p.region, p.stop, loc, typ, p.bar.lower(), p.icon, p.name, eff,
+                     p.fam, p.cls, scp, size_num(p), imp, hook_of(k, p.cls)])
+    missing = set(STALL_FIX) - keys
+    if missing:
+        raise SystemExit(f'STALL_FIX keys not in catalogue: {missing}')
     with open(OUT, 'w', encoding='utf-8') as f:
         f.write('# Generated by claude/tools_export_stop_perks.py from the four proposal-stop-perks*.md files: do not edit by hand.\n'
                 '# Lasting marks (stop_marks.php): 180 stops x 3 bars = 540 perks. Impact = value points per game day (proposal-perk-impact.csv).\n'

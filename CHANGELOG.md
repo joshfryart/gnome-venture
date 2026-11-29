@@ -5,6 +5,9 @@
 - **Marks that name a kind of moment now only work then.** "Acts at stops" XP marks need a stop act; rest marks tell eating, rest acts and trail rests apart; the shrimp paste jar works on coast walks that end at Sandpiperglen; the saddle-blanket dice only on chats; the five "road to a lair" marks only on the road to the lair.
 - **A walk that is already free keeps its "first walk" charge.** The 1-energy-less walk mark is no longer spent on a Wayfinder road, a staff walk or fireflies.
 - Tests: `tests/stop_marks_s1.sh` (new), `tests/stop_marks_rows.sh` (new: every number mark row, its text, scope and site).
+- **Market-stall marks now work at the region's market.** The 22 "stalls in a land" marks, the village stall marks and the three stall charges (Crates on the Quay, Grilled-Fish Night, Noodles Sold from the Wok) now apply at the market town shop of their region, and their text names the market. Two marks that named goods no stall sells (preserved lemon jar, press stones) now name two seeds the market stocks.
+- **A seed-shelf special order now pays the "first seed you buy" extra** when you hold that mark.
+- Tests: `tests/stop_marks_stalls.sh` (new: every stall mark can fire at a real shop).
 
 ## 2.9.83
 - **A refused Wander, or a Trail button pressed when no walk is active, no longer drops you on the world map.** It returns to the Here page (or the walk) with the reason shown.
