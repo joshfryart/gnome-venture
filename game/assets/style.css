@@ -9179,7 +9179,7 @@ label.check input[type=checkbox] { width: 24px; height: 24px; flex: none; }
 .mv2.on .mv2-svg { width: 100%; height: 100%; max-width: none; border-radius: 0; box-shadow: none; user-select: none; -webkit-user-select: none; }
 .mv2.on .mv2-ctl { position: absolute; top: 8px; right: 8px; flex-direction: column; z-index: 3; }
 .mv2.on .mv2-ctl .btn { width: var(--tap); height: var(--tap); padding: 0; background: rgba(14, 15, 9, .88); color: #ece8da; border-color: #3a3d30; }
-.mv2.on .mv2-sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; background: rgba(20, 22, 14, .96); color: #ece8da; border: 0; border-top: 1px solid #3a3d30; border-radius: 14px 14px 0 0; }
+.mv2.on .mv2-sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; background: rgb(20, 22, 14); color: #ece8da; border: 0; border-top: 1px solid #3a3d30; border-radius: 14px 14px 0 0; }
 .mv2.on .mv2-hd small, .mv2.on .mv2-rt small { color: #b5b09f; }
 .mv2.on .mv2-ch { color: #f0c85a; }
 .mv2.on .mv2-row, .mv2.on .mv2-stops .mv2-row { border-color: #3a3d30; }
@@ -9360,7 +9360,8 @@ img.sart-filter.sart-work { filter: saturate(.7); }
 .rcard--closed .rcard__go { background: #b9ad95; box-shadow: 0 0 0 2px var(--ol); }
 .trow.closed > details > summary > b { opacity: .75; }
 .trow.closed > details > summary .closedwhy { font-size: 13px; }
-.rrow.closed .rgo { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.rrow.closed .rgo { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; white-space: normal; min-width: 0; max-width: 100%; }   /* 2.9.10: a long reason wraps (it ran 31 px past the page) */
+.regionlist .rrow .rgo:has(> .closedtag) { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 6px; white-space: normal; min-width: 0; max-width: 100%; }
 .rpleg.closed { color: var(--danger-ink); font-weight: 600; }
 .hubsvg .hs.closed .ring { fill: rgba(168, 36, 31, .55); stroke-dasharray: 4 3; }
 .hubchip.closed { border-style: dashed; }
