@@ -69,9 +69,8 @@ GROUP_WORDS = {   # effect words -> item group (region files; families that act 
 GROUP_FAMS = {'F01', 'F02', 'F06', 'F07', 'F08'}
 
 
-# Daily charges whose hook is too big for now (stop_mark_charges.php): torch steps in a named delve, an empty walk find,
-# a stop craft that fails (stop crafts cannot fail), a dish cooked at a stop fire, a dish cooked with a named crop (no crop in its scope).
-HOOK_TODO = {'fire_watch_basket', 'lamp_at_the_caravan_gate', 'trued_boomerang', 'cedar_shaving_broom', 'supper_on_a_banana_leaf', 'bakers_peel'}
+# hook=todo perks (the catalogue's hook column): all six were built 2026-11-29 (perk plan s4), so none are left.
+HOOK_TODO = set()
 
 
 # Scope overrides applied last (perk plans 2026-11-29, claude/perk-plans/). key -> full scope string.
@@ -105,6 +104,34 @@ SCOPE_FIX = {
     'singed_boot_rack': 'from=here/tokind=lair',
     'web_brushed_rafters': 'from=here/tokind=lair',
     'wolf_watch_rail': 'from=here/tokind=lair',
+}
+
+
+# Perk plan s4 (claude/perk-plans/s4-charges-and-todo.md): charges, the six todo perks, region-wide scopes. key -> (effect or None, scope or None).
+# None keeps what the catalogue (or an earlier override) gave. Applied last.
+CHARGE_FIX = {
+    'cedar_shaving_broom': ('Once a day, the first craft act you do at Cragmead or anywhere else in the Dunewhisper gives one of its ingredients back', 'region=MENA/trig=craft_ingredients_back'),
+    'fire_watch_basket': (None, 'delve=fynbos_fire_trails/trig=torch_step_in_a_named_delve'),
+    'lamp_at_the_caravan_gate': (None, 'delve=snowleopard_ledges/trig=torch_step_in_a_named_delve'),
+    'supper_on_a_banana_leaf': ('Once a day, the first dish you cook while you are anywhere in the Monsoon Tangle gives one ingredient back (served on Canopyford\'s banana leaf)', 'region=SEA/trig=first_dish_cooked'),
+    'trued_boomerang': ('Once a day, when a walk in the Coralscatter turns up nothing between two stretches, your gnome looks once more (Oasiswick\'s boomerang comes back)', 'region=OC/trig=an_empty_walk_find'),
+    'bakers_peel': ('Once a day, the first bread you cook (a loaf, buns, flatbread and the like) comes out with one extra (Windburrow\'s peel)', 'group=bread/trig=first_dish_cooked'),
+    'says_it_back_twice': (None, 'region=SE/trig=lost_contest_replay'),
+    'the_baboon_has_your_towel': (None, 'region=ESA/trig=lost_contest_replay'),
+    'bowl_under_the_bridge': ('Once a day, the first crop you give to a villager at any stop in Birchbramble Steppe is not used up (Mossknoll\'s bowl)', 'region=EE/trig=first_gift_to_the_stops_folk'),
+    'ash_baked_eggs': (None, 'region=SE/trig=first_dish_eaten_cooked_at_the_stop'),
+    'banana_leaf_thatch': (None, 'region=ESA/land=grassland/trig=first_walk_from_to_the_stop'),
+    'caulked_delta_boat': (None, 'region=CSA/land=wetland/trig=first_walk_from_to_the_stop'),
+    'saddle_on_the_rail': (None, 'region=SA/land=grassland,desert/trig=first_walk_from_to_the_stop'),
+    'tent_ropes_against_the_wind': (None, 'region=MENA/land=desert/trig=first_walk_from_to_the_stop'),
+    'the_cold_plunge': ('Once a day, your first walk after a rest act at the Northern Lights Sauna costs 1 less energy', 'after=rest_here/trig=first_walk_from_to_the_stop'),
+    'stile_over_the_hedge': (None, 'to=here/trig=first_walk_from_to_the_stop'),
+    'flatbread_for_the_pocket': (None, 'from=here/trig=first_walk_from_to_the_stop'),
+    'watchers_trail_mix': ('Once a day, the first walk that starts at Flintburrow (the road up to Condor\'s Crag too) costs 1 less energy', 'from=here/trig=first_walk_from_to_the_stop'),
+    'salt_crusted_catch': ('Once a day, the first walk that starts at Salthollow puts one pinch of sea salt (sea-salt) in your satchel', None),
+    'new_rope_on_the_well': ('Once a day, the first craft act at Poppywell that costs energy costs 1 less (cooking acts are craft acts)', None),
+    'pebble_in_the_boot': ('1 in 20 chance a walk between two places turns up a coin when you arrive', None),
+    'marigold_for_the_teapot': ('First visit to the Floating Flower Market each day: one marigold (cut-marigold)', None),
 }
 
 
@@ -291,6 +318,8 @@ def main():
         eff, scp = STALL_FIX.get(k, (p.effect.replace('|', '/').replace('`', ''), SCOPE_FIX.get(k) or scope_of(p)))
         cfx, csc = COND_FIX.get(k, (None, None))
         eff, scp = cfx or eff, csc or scp
+        kfx, ksc = CHARGE_FIX.get(k, (None, None))
+        eff, scp = kfx or eff, ksc or scp
         rows.append([k, p.region, p.stop, loc, typ, p.bar.lower(), p.icon, p.name, eff,
                      p.fam, p.cls, scp, size_num(p), imp, hook_of(k, p.cls)])
     missing = set(STALL_FIX) - keys
@@ -299,6 +328,9 @@ def main():
     for x in COND_FIX:
         if x not in keys:
             raise SystemExit(f'COND_FIX key {x} is not a perk')
+    for x in CHARGE_FIX:
+        if x not in keys:
+            raise SystemExit(f'CHARGE_FIX key {x} is not a perk')
     with open(OUT, 'w', encoding='utf-8') as f:
         f.write('# Generated by claude/tools_export_stop_perks.py from the four proposal-stop-perks*.md files: do not edit by hand.\n'
                 '# Lasting marks (stop_marks.php): 180 stops x 3 bars = 540 perks. Impact = value points per game day (proposal-perk-impact.csv).\n'
