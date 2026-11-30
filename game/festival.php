@@ -28,7 +28,9 @@ page_header($f ? $f['name'] : 'Festivals');
 ?>
 <?php if ($f):
     $goal = festival_goal($f); $st = $goal ? hollow_goal_state($goal) : null; $flags = festival_flags($f['run'], $uid); $got = festival_flag_today($f['run'], $uid);
-    $stalls = festival_stalls($f, $uid); ?>
+    $stalls = festival_stalls($f, $uid);
+    require_once __DIR__ . '/includes/items_ever.php';
+    $leafOn = known_stalls_on($uid);   // 2.9.89 Known at the Stalls ?>
 <div class="box festhero">
   <h1><?= e($f['icon'] . ' ' . $f['name']) ?></h1>
   <p class="festdates">Day <?= (int)$f['day'] ?> of <?= (int)$f['days'] ?> · <?= e(festival_left_text((int)$f['left'], gclock_on() ? (int)$f['left_days'] : null)) ?><?= gclock_on() && (int)$f['left_days'] <= 0 ? '' : ' left' ?><?= $season ? ' · ' . e($season) : '' ?></p>
@@ -77,7 +79,7 @@ page_header($f ? $f['name'] : 'Festivals');
       <?php foreach ($s['goods'] as $g): $left = $g['limit'] - $g['bought']; ?>
         <?= sink_tile(['id' => (int)$g['item']['id'], 'item' => $g['item'], 'price' => (int)$g['price'], 'action' => url('festival.php'), 'verb' => $g['qty'] > 1 ? 'Buy ×' . $g['qty'] : 'Buy', 'do' => 'buy',
             'fields' => ['stall' => $s['key'], 'idx' => (int)$g['idx']], 'open' => $left > 0, 'dim' => $left < 1, 'coins' => (int)$u['coins'], 'badge' => (string)max(0, $left), 'badgeTitle' => 'Left for you',
-            'note' => 'You have all you can carry', 'offNote' => 'Sold out', 'mini' => '']) ?>
+            'note' => 'You have all you can carry', 'offNote' => 'Sold out', 'mini' => '', 'newLeaf' => $leafOn && known_stalls_leaf($uid, (int)$g['item']['id'], true)]) ?>
       <?php endforeach; ?>
       </div></div></div>
     </div>

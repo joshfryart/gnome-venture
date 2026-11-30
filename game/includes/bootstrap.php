@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 define('APP_ROOT', dirname(__DIR__));
-define('APP_VERSION', '2.9.88');
+define('APP_VERSION', '2.9.89');
 
 if (!is_file(APP_ROOT . '/config.php')) {
     http_response_code(503);
@@ -624,6 +624,10 @@ if (setting('db_version') !== APP_VERSION && (int)setting('boot_retry_after') <=
                 set_setting('gclock_started', gmdate('Y-m-d H:i:s'));
             }
         });
+        boot_step('perk_old_retire_2989', function () {   // 2.9.89: the old 7-day perks are retired by default (perk_old_retired): settle every gnome who still has one, once (player_perks_retire_pay)
+            require_once __DIR__ . '/player_perks.php';
+            player_perks_retire_all();
+        });
         boot_step('pfight_live_2757', function () {   // 2.7.57 (Josh): puzzle combat with the v1 rules goes live for everyone, once. Only on a world upgraded from before 2.7.57 (a fresh install has the defaults on);
             if (setting('pfight_live_2757') !== '') return;   // marker: a later admin Off is kept on every later upgrade
             if (version_compare((string)setting('db_version'), '2.7.57', '<')) {
@@ -717,6 +721,7 @@ if (setting('upg_meal_tiers2') !== '1') { require_once __DIR__ . '/catalog.php';
 if (setting('world_v2_open') === '1' && setting('world_v2_done') !== '1') { require_once __DIR__ . '/world_v2.php'; boot_step('world_v2', 'world_v2_boot'); }   // 2026-11-28: the world v2 changes, once, when the setting is switched on
 if (setting('world_v2_open') === '1' && setting('creatures_v2_done') !== '1') { require_once __DIR__ . '/creatures_v2.php'; boot_step('creatures_v2', 'creatures_v2_boot'); }   // 2026-11-28: the Lv 38-55 creatures and the tier 4-5 lair guardians, once, when world v2 is switched on
 if (setting('stop_art_states_open') === '1' && setting('stop_marks_open') === '1' && setting('stop_art_types_done') !== '1') { require_once __DIR__ . '/stop_art.php'; boot_step('stop_art_types', 'stop_art_types_sync'); }   // 2.8.101 stop art states: the catalogue type draws the picture (owner's decision 1), once, when both are on
+if (setting('route_steps_authored_2989') !== '1') boot_step('route_steps_authored', function () { require_once __DIR__ . '/trail_art.php'; trail_steps_match_authored(); set_setting('route_steps_authored_2989', '1'); });   // 2.9.89 (g3#20): a route's steps match its authored stretches, once, on every site (fresh or upgraded, whatever the version)
 market_boot();   // v1.0.0 wave 2b: the market Almanac page exists even where db_version was set by hand (a dev copy)
 
 send_security_headers();

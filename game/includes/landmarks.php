@@ -388,6 +388,11 @@ function delve_chest(array $u, array &$exp): void
         $gid = $code ? item_id_by_slug(guide_item_slug($code)) : 0;
         if ($gid) { give_item($uid, $gid, 1); exp_log($exp, '📗 Tucked under the gold: a Gardening Guide!'); $loot[$gid] = [$gid, ($loot[$gid][1] ?? 0) + 1, 'rare']; }
     }
+    if (!empty($exp['_dv2']) && $lm) {   // 2.9.89: the delve-only keepsake of a redo delve: always on the first clear, then a chance (includes/delve_loot.php)
+        require_once __DIR__ . '/delve_loot.php';
+        $first = !q_one('SELECT id FROM landmark_clears WHERE user_id = ? AND landmark_id = ?', [$uid, (int)$lm['id']]);
+        if ($dl = dv_loot_give($uid, dv2_slug($lm), $first ? 100 : dv_loot_pct())) { exp_log($exp, '🏺 Only found here: ' . $dl['name'] . '!'); $loot[(int)$dl['id']] = [(int)$dl['id'], 1, 'rare']; }
+    }
     add_xp($uid, 10 + 2 * $lvl);
     exp_log($exp, '⭐ Delve cleared! +' . (10 + 2 * $lvl) . ' XP');
     require_once __DIR__ . '/chest.php';
@@ -681,10 +686,13 @@ function landmark_panel(array $u, array $node, string $back = ''): string   // $
                 . '<h4>🧺 Today’s pantry</h4>';
             require_once __DIR__ . '/shop_tiles.php';   // v2.0.17: the same picture tiles + sheet as the shops
             $h .= '<div class="shopwrap"><div class="itmwrap"><div class="itms">';
+            require_once __DIR__ . '/items_ever.php';
+            $leafOn = known_stalls_on($uid);   // 2.9.89 Known at the Stalls: a haven's pantry is a stall too
             foreach (haven_pantry($lm, $uid) as [$it, $price]) {
                 $row = q_one('SELECT * FROM items WHERE id = ?', [(int)$it['id']]) ?: $it;
                 $done = landmark_done_today($uid, $id, 'buy' . (int)$it['id']);
                 $h .= shop_tile(['id' => (int)$it['id'], 'item' => $row, 'price' => $price, 'max' => 1, 'dim' => $done, 'offNote' => $done ? 'Back tomorrow' : '', 'badge' => $done ? '✔' : '', 'badgeTitle' => 'Bought today',
+                    'newLeaf' => $leafOn && known_stalls_leaf($uid, (int)$it['id'], true),
                     'info' => $done ? '<p class="help">Bought today. Back tomorrow.</p>'
                         : shop_oneform(url('landmark.php'), ['do' => 'buy', 'lm' => $id, 'item_id' => (int)$it['id']] + ($back !== '' ? ['back' => $back] : []), money($price), 'Buy')]);
             }
@@ -708,9 +716,11 @@ function landmark_panel(array $u, array $node, string $back = ''): string   // $
             break;
         case 'delve':
             $done = landmark_done_today($uid, $id, 'delve');
-            $h .= '<h3>🕳️ A delve <small class="muted">danger level ' . (int)$lm['level'] . '–' . ((int)$lm['level'] + DELVE_ROOMS + 1) . '</small></h3>'
-                . '<p>' . DELVE_ROOMS . ' rooms of creatures, traps and treasure, and a guarded chest at the bottom. Climb out whenever you like with what you’ve found.</p>'
-                . $form('delve', '🕳️ Go in <span class="cost">⚡1' . e(gclock_cost_tag(null, null, 'landmark')) . (tool_tier($uid, 'lantern') ? ', rooms free (🏮)' : ', then ⚡1 and ' . (gclock_on() ? gclock_time_cost('landmark') . ' min ' : '') . 'a room') . '</span>', '', $done)
+            $dvSt = dv_on() ? dv_stages((int)$lm['level']) : 0;   // 2.9.89: the redo is on by default: its own words (stages by torchlight, no energy per room)
+            $h .= '<h3>🕳️ A delve <small class="muted">danger level ' . (int)$lm['level'] . '–' . ((int)$lm['level'] + ($dvSt ?: DELVE_ROOMS) + 1) . '</small></h3>'
+                . ($dvSt ? '<p>' . $dvSt . ' stages down: pick your way on the route, walk each floor by torchlight (creatures, traps, finds and chests), and face the guardian and its chest at the bottom. Climb out whenever you like with what you’ve found.</p>'
+                    : '<p>' . DELVE_ROOMS . ' rooms of creatures, traps and treasure, and a guarded chest at the bottom. Climb out whenever you like with what you’ve found.</p>')
+                . $form('delve', '🕳️ Go in <span class="cost">⚡1' . e(gclock_cost_tag(null, null, 'landmark')) . ($dvSt ? (tool_tier($uid, 'lantern') ? ', more torch (🏮)' : '') : (tool_tier($uid, 'lantern') ? ', rooms free (🏮)' : ', then ⚡1 and ' . (gclock_on() ? gclock_time_cost('landmark') . ' min ' : '') . 'a room')) . '</span>', '', $done)
                 . '<p class="help">' . ($done ? '✔️ Explored today. ' : '') . 'Once a day.' . ($cleared ? ' Cleared ' . $cleared . ' time' . ($cleared === 1 ? '' : 's') . '.' : '')
                 . ((int)$lm['level'] > (int)$u['level'] + 4 ? ' ⚠️ Well above your gnome level.' : '') . '</p>';
             $h .= landmark_runs_html($uid, $id);

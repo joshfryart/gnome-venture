@@ -90,3 +90,23 @@ function closed_tag_html(array $c, bool $reason = true): string
     require_once __DIR__ . '/map_gates.php';
     return '<span class="closedtag">' . map_gate_icon($c['badge'] ?? '') . '<b>Closed</b></span>' . ($reason ? ' <span class="closedwhy">' . e($c['short']) . '</span>' : '');
 }
+
+/**
+ * 2.9.89 (route review g3#21): a place in ruins is not a closed road: the walk there is allowed (to take on the repair), so its Set off stays
+ * enabled and the row shows this "Ruined" state pill instead. True when $loc is a haven, wonder, lair or delve still in ruins for this gnome.
+ */
+function route_dest_ruined(int $uid, array $loc): bool
+{
+    if (!in_array((string)($loc['kind'] ?? ''), ['wonder', 'lair', 'haven', 'delve'], true) || empty($loc['id'])) return false;
+    require_once __DIR__ . '/landmarks.php';
+    require_once __DIR__ . '/rebuild.php';
+    $lm = landmark_at((int)$loc['id']);
+    return $lm !== null && landmark_in_ruins($lm, $uid);
+}
+
+/** The "🏚️ Ruined" state pill (the stop-art state tag's look). */
+function ruined_pill_html(): string
+{
+    return '<span class="sart-tag sart-tag-ruin ruinpill">🏚️ Ruined</span>';
+}
+

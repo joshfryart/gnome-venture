@@ -442,7 +442,7 @@
     popEl.querySelector('.pfv-popx').addEventListener('click', closePop);
   }
   function boardTap(ev) {
-    if (playing) { stopPlay(true); return true; }   // 2.6.96: a tap on the board skips the replay (the Skip button is far from the thumb)
+    if (playing) { if (!(ev.target.closest && ev.target.closest('.pfb-zoom'))) skipNow(); return true; }   // 2.6.96: a tap on the board skips the replay (the Skip button is far from the thumb); 2.9.89: not a tap on the zoom buttons
     var m = ev.target.closest('.mkb');
     if (m) { var e = dispEnvs()[+m.dataset.ev]; if (e) showPop({ t: 'ev', k: e.kind, rot: e.kind === 'gust' ? ROT[e.dir] : 0, y: e.y }); return true; }
     var g = ev.target.closest('.gc[data-ter]');
@@ -518,7 +518,7 @@
       if (p) PFAnim.fire(ev, p, pfaChain(ev.id), pfaCtx(step));
     } catch (e) {}
   }
-  function setSpd(v) { SPD = v === 2 ? 2 : v === 1.25 ? 1.25 : v === 0 ? 0 : 1; try { window.localStorage.setItem('pfvspd', String(SPD)); } catch (e) {} drawLegend(); if (!SPD && playing) stopPlay(true); }
+  function setSpd(v) { SPD = v === 2 ? 2 : v === 1.25 ? 1.25 : v === 0 ? 0 : 1; try { window.localStorage.setItem('pfvspd', String(SPD)); } catch (e) {} drawLegend(); if (!SPD && playing) skipNow(); }
   function onKey(ev) { if (ev.key === 'Escape') { if (sheetEl) closeSheet(); else closePop(); } }
 
   // ---- the replay: it starts from the ground, forecast and aim as they stood before the turn; each terrain event flashes its mark and what it hit; used-up pieces leave after their side's chain
@@ -774,7 +774,14 @@
     if (go) go.addEventListener('click', costAsk, true);
     if (pform && FREEP) pform.addEventListener('submit', function (e) { if (submitted || playing) { e.preventDefault(); return; } submitted = true; go.disabled = true; undo.disabled = true; });
     root.addEventListener('submit', ghostSnap, true);
-    root.addEventListener('click', function (ev) { if (playing && data.won && !ev.defaultPrevented) stopPlay(true); });   // 2.9.81: the turn that ends the fight: a tap anywhere on the fight skips its replay, so the result card (and its button) is never more than a tap away
+    root.addEventListener('click', function (ev) { if (playing && !ev.defaultPrevented && (data.won || !(ev.target.closest && ev.target.closest(NOSKIP)))) skipNow(); });   // 2.9.81: the turn that ends the fight: a tap anywhere on the fight skips its replay, so the result card (and its button) is never more than a tap away; 2.9.89 (owner): every turn's replay, unless the tap is on a control
+    // 2.9.89: the skip happens as the finger (or the mouse button) comes up, not at the click: on a busy phone the click can come a few hundred ms later. A finger that moves (a scroll,
+    // a pinch: the browser cancels the pointer) is not a tap. The click of that same tap is then eaten (a click at the same place within 0.9 s), so it does not also open a piece card
+    // or pick a spot on the board that has just been drawn.
+    root.addEventListener('pointerdown', function (ev) { skipDown = null; if (!playing || ev.isPrimary === false || (ev.button !== undefined && ev.button > 0)) return; if (!data.won && ev.target.closest && ev.target.closest(NOSKIP)) return; skipDown = { id: ev.pointerId, x: ev.clientX, y: ev.clientY }; });
+    root.addEventListener('pointercancel', function () { skipDown = null; });
+    root.addEventListener('pointerup', function (ev) { var d = skipDown; skipDown = null; if (!d || !playing || d.id !== ev.pointerId || Math.abs(ev.clientX - d.x) > 12 || Math.abs(ev.clientY - d.y) > 12) return; skipNow(); skipEat = { x: ev.clientX, y: ev.clientY }; clearTimeout(skipEatT); skipEatT = setTimeout(function () { skipEat = false; }, 900); });
+    root.addEventListener('click', function (ev) { if (!skipEat) return; var near = Math.abs(ev.clientX - skipEat.x) < 16 && Math.abs(ev.clientY - skipEat.y) < 16; skipEat = false; clearTimeout(skipEatT); if (near) { ev.stopPropagation(); ev.preventDefault(); } }, true);   // only the click of that tap (the redraw can drop it, then a tap elsewhere is a plain tap)
     ghostShow();
     if (data.bar !== undefined && data.barmax) setBar(willReplay && data.replay0 && data.replay0.bar !== undefined ? data.replay0.bar : data.bar, data.barmax);   // 2.6.80: the N/100 number is there from the first frame
     if (willReplay && data.replay0) { setFh(data.replay0.fh || 0, data.fhmax); setHp(data.replay0.hp); setGuard(data.replay0.g); setFoeGuard(data.replay0.fg); }   // 2.6.88: until the replay reaches the piece that changes them the bars show what they were before the turn
@@ -1472,6 +1479,11 @@
     if (gone.length && skipped !== true) { Array.prototype.forEach.call(gone, function (c) { c.classList.add('pfb-leaving'); }); playTimers.push(setTimeout(afterLeave, T1(1350 * RF, 800 * RF))); }
     else afterLeave();
   }
+  /** 2.9.89 (owner): a skip by the player (a tap on the fight, Skip, speed set to skip): the replay jumps to the turn's end state. Nothing is posted and no state changes: the page already holds it.
+      The event lets the table look (assets/pftable.js) finish or drop its throws at once. A control (End turn, Undo, the hand, the piece card, Skip, zoom) is not a skip tap. */
+  var NOSKIP = 'button, a, input, select, textarea, label, summary, [role="button"], [role="dialog"], #pf-hand, .pf-tray, .pf-tile, #pf-inspect, .pfv-pop, .pfb-zoom, #pf-opts, .pf-heldrow, #pf-plan';
+  var skipEat = false, skipEatT = 0, skipDown = null;
+  function skipNow() { if (!playing) return; try { root.dispatchEvent(new CustomEvent('pfv-skip')); } catch (e) {} stopPlay(true); }
   function maybeReplay() {
     var P = window.PFParts;
     if (replayed || playing) return;
@@ -1644,7 +1656,7 @@
   }
   var inspX = document.getElementById('pfi-x'); if (inspX) inspX.addEventListener('click', function () { insp.hidden = true; picked = null; Array.prototype.forEach.call(boardEl.querySelectorAll('.pfb-picked'), function (c) { c.classList.remove('pfb-picked'); }); });
   var planElX = document.getElementById('pf-plan'); if (planElX) planElX.addEventListener('click', function () { planElX.classList.toggle('open'); });
-  if (skipBtn) skipBtn.addEventListener('click', function () { stopPlay(true); });
+  if (skipBtn) skipBtn.addEventListener('click', function () { skipNow(); });
   window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
   if (window.__pfbOff) window.__pfbOff();   // a swapped-in copy of this script: let go of the old one's listeners and timer
   document.addEventListener('pfparts-ready', render);

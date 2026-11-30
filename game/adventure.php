@@ -157,7 +157,7 @@ if (is_post()) {
             elseif ($do === 'trail_prev') [$tok, $tmsg] = trail_prev($u, $exp);
             elseif ($do === 'trail_stay') [$tok, $tmsg] = trail_stay($u, $exp);
             elseif ($do === 'gather') [$tok, $tmsg] = trail_gather($u, $exp, (string)($_POST['tool'] ?? ''));
-            elseif ($do === 'sight') { $sgp = fn(string $k): string => is_scalar($_POST[$k] ?? null) ? (string)$_POST[$k] : ''; [$tok, $tmsg] = trail_sight_do($u, $exp, $sgp('slug'), ($sgp('pick') !== '' && ctype_digit($sgp('pick')) ? ['pick' => (int)$sgp('pick')] : []) + ($sgp('reward') !== '' && ctype_digit($sgp('reward')) ? ['reward' => (int)$sgp('reward')] : [])); }   // v2.6.68 Trail Sights (POST values may be arrays: only scalars count)
+            elseif ($do === 'sight') { $sgp = fn(string $k): string => is_scalar($_POST[$k] ?? null) ? (string)$_POST[$k] : ''; [$tok, $tmsg] = trail_sight_do($u, $exp, $sgp('slug'), ($sgp('pick') !== '' && ctype_digit($sgp('pick')) ? ['pick' => (int)$sgp('pick')] : []) + ($sgp('reward') !== '' && ctype_digit($sgp('reward')) ? ['reward' => (int)$sgp('reward')] : []) + ($sgp('pzk') !== '' ? ['pzk' => substr($sgp('pzk'), 0, 32)] : [])); }   // v2.6.68 Trail Sights (POST values may be arrays: only scalars count)
             elseif ($do === 'sightchat') { $sgp = fn(string $k): string => is_scalar($_POST[$k] ?? null) ? (string)$_POST[$k] : ''; [$tok, $tmsg] = trail_sight_folk_talk($u, $exp, 'chat', $sgp('fk')); }
             elseif ($do === 'sightgift') { $sgp = fn(string $k): string => is_scalar($_POST[$k] ?? null) ? (string)$_POST[$k] : ''; [$tok, $tmsg] = trail_sight_folk_talk($u, $exp, 'gift', $sgp('fk'), (int)$sgp('item_id')); }
             elseif ($do === 'sightgive') { $sgp = fn(string $k): string => is_scalar($_POST[$k] ?? null) ? (string)$_POST[$k] : ''; [$tok, $tmsg] = trail_sight_give($u, $exp, $sgp('slug'), $sgp('idx') !== '' && ctype_digit($sgp('idx')) ? (int)$sgp('idx') : -1, $sgp('reward') !== '' && ctype_digit($sgp('reward')) ? (int)$sgp('reward') : -1); }   // v2.6.68 Trail Sights
@@ -370,7 +370,7 @@ if (($last['kind'] ?? '') === 'explore' && !$wanderView && !$enc && ($exp || ($l
 <?php if ($kind === 'delve' || $kind === 'lair'): ?>
 <h1><?= $kind === 'delve' ? '🕳️' : '🐉' ?> <?= e($from['name']) ?></h1>
 <p class="status<?= $dv2Scene ? ' dv2status' : '' ?>">
-  <?= $kind === 'delve' ? ($dv2Scene ? 'Stage <b>' . min((int)$last['steps_total'], (int)$last['depth'] + 1) . '</b>/' . (int)$last['steps_total'] : 'Room <b>' . (int)$last['depth'] . '</b>/' . DELVE_ROOMS) . ' · ' : '' ?>danger level <?= (int)$last['level'] ?>
+  <?= $kind === 'delve' ? (($dv2Scene || ($last['status'] !== 'active' && (int)$last['steps_total'] !== DELVE_ROOMS)) ? 'Stage <b>' . min((int)$last['steps_total'], (int)$last['depth'] + ($last['status'] === 'done' && (int)$last['depth'] >= (int)$last['steps_total'] ? 0 : 1)) . '</b>/' . (int)$last['steps_total'] : 'Room <b>' . (int)$last['depth'] . '</b>/' . DELVE_ROOMS) . ' · ' : '' ?>danger level <?= (int)$last['level'] ?>
 <?php elseif ($isExplore): [$tierName] = explore_tier((int)$last['depth']); ?>
 <h1>🌿 Off the path near <?= e($from['name']) ?></h1>
 <?php require_once __DIR__ . '/includes/seek.php'; echo seek_chip($u, $exp);   // v0.7.97 ?>

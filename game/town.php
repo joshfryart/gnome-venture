@@ -142,7 +142,7 @@ if (!$hub && !in_array($node['kind'], ['market', 'hub'], true)) {
     <?php if (stop_is_place($node)): $stType = stop_type_of($node); ?>
       <?php $saSt = setting('stop_art_states_open') === '1' ? (function () use ($uid, $node): string { require_once __DIR__ . '/includes/stop_art.php'; return stop_art_on() && in_array($node['kind'], ['village', 'haven'], true) ? stop_art_state_here($uid, $node) : ''; })() : '';   // 2.8.101 stop art states ?>
       <?php if ($saSt !== ''): $saArt = stop_art_file($stType, $saSt); ?>
-      <?= str_replace('<header class="ph', '<header class="ph ' . e(stop_art_cls($saArt, $saSt)), place_header_html($saArt, $node['name'], 'Rest stop · ' . (string)$node['region'], $node['name'], '', [$road ? '🛣️ ' . e($road['name']) : '🌿 Hidden village, off the road', stop_art_here_tag_html($uid, $node)])) ?>
+      <?= str_replace(['<header class="ph', '</figure>'], ['<header class="ph ' . e(stop_art_cls($saArt, $saSt)), stop_art_hearth_header_html($uid, $node) . '</figure>'], place_header_html($saArt, $node['name'], 'Rest stop · ' . (string)$node['region'], $node['name'], '', [$road ? '🛣️ ' . e($road['name']) : '🌿 Hidden village, off the road', stop_art_here_tag_html($uid, $node)])) ?>
       <?= stop_art_banner_html($uid, $node) ?>
       <?php else: ?>
       <?= place_header_html(stop_art_file($stType), $node['name'], 'Rest stop · ' . (string)$node['region'], $node['name'], '', [$road ? '🛣️ ' . e($road['name']) : '🌿 Hidden village, off the road']) ?>

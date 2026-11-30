@@ -222,7 +222,7 @@ function walk_mark_pct(array $u, int $fromId, int $toId, int $routeId): int
     return max(0, $mk);
 }
 
-/** A walk's game minutes after $pct % less, rounded down (what the planner shows), never under 1 minute a section. */
+/** A walk's game minutes after $pct % less, at least 1 minute less when it fires (what the planner shows), never under 1 minute a section. */
 function walk_game_minutes(int $minutes, int $sections, int $pct): int
 {
     return mark_less(max(0, $minutes), $pct, max(1, $sections));
@@ -236,7 +236,7 @@ function walk_charge_minutes(array $u, array $walk, int $sections, int $perSecti
     if ($pct <= 0) { rk_charge_travel($uid, $sections, $perSection); return 0; }   // exactly the old charge
     if (!gclock_on() || $perSection <= 0) return 0;
     $base = $perSection * max(1, $sections);
-    $saved = mark_more_kept($uid, 'walk', $base, $pct);   // exact on average (the part under a minute waits)
+    $saved = mark_more($base, $pct);   // at least 1 minute when it fires (2.9.89), never under 1 minute a section below
     $m = max(min($base, max(1, $sections)), $base - $saved);
     gclock_ledger_snap($uid);
     game_spend($uid, $m);

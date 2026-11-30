@@ -46,19 +46,19 @@ Tag: [S] Sonnet, [H] Haiku, [J] Joshua.
 - [x] (2026-10-31) 26 floors in `delve_floors.txt`, lint clean: Beaverdam 10 (Haiku draft, dam_wall + log_jam redrawn), Salt Mine 8, Firefly 8 (Opus, draft copy in `claude/drafts/delve_floors_salt_firefly.txt`). Names, titles, rule lines are DRAFT. The floor title + rule now go in the log when an authored floor opens. Delve-only loot not wired.
 - [ ] [H] Per delve: draft 8 floors (4 small, 3 standard, 1 large/boss) from name + landscape + rule list. Names, rule lines, signature creature, 1 delve-only item name.
 - [ ] [S] Lint all; reject and send back failures to Haiku; Sonnet hand-fixes signature + boss floors; check uniqueness (no copied layouts, names unique).
-- [ ] [S] Wire delve-only loot (item rows with placeholder icon).
+- [x] [S] Wire delve-only loot (item rows with placeholder icon). 2.9.89: `includes/delve_loot.php`, emoji icons, one per delve.
 - [ ] [J] Approves floor names + loot names. Draws art (floor tiles, loot icons, creatures).
 - [ ] [S] Screenshot each delve for Joshua; commit.
 
 ## 5. Moods, sizes, pal skills
-- [ ] [S] Grotto (glowcaps light tiles), Flooded (water costs torch), Mine (rails fast travel, cave-ins), lair-adjacent roamer.
-- [ ] [S] Grotto Glim spots traps; Lantern Lark +1 light via `ppal_skills`.
-- [ ] [H] One-line mood text for all 14 delves.
-- [ ] [S] Tests per mood.
+- [x] [S] Grotto (glowcaps light tiles), Flooded (water costs torch), Mine (rails fast travel; cave-ins NOT built), lair-adjacent roamer. 2.9.89, setting `dv_moods`.
+- [x] [S] Grotto Glim spots traps; Lantern Lark +1 light via `ppal_skills`. (2.9.89)
+- [x] [H] One-line mood text for all 14 delves (`DV_MOOD_LINE`, DRAFT).
+- [x] [S] Tests per mood (`tests/delve_moods.sh`).
 
 ## 6. Other 11 delves, waves of about 4
-- [ ] [H] Draft floors per wave (8 per delve, grow to 12 later).
-- [ ] [S] Lint + fix + unique check.
+- [x] [H] Draft floors per wave (8 per delve, grow to 12 later). 2.9.89: all 11 done in one go (88 floors, DRAFT names).
+- [x] [S] Lint + fix + unique check.
 - [ ] [J] Approves names per wave, draws art.
 - [ ] [S] Commit per wave. Empty pool = generator fallback, so partial is safe.
 

@@ -1,6 +1,6 @@
 <?php
-// Lasting marks, plan s1 (claude/perk-plans/s1-numbers-and-partials.md): awards are exact on average (the rounding carry), shown numbers
-// round down, and the partial perks do what their text says: F03 acts at stops, F09 rest vs trail rest vs eating, F11 coast walks that end at a
+// Lasting marks, plan s1 (claude/perk-plans/s1-numbers-and-partials.md): since 2.9.89 (claude/perk-rounding-decision.md) a number perk that fires
+// gives at least 1 unit, on awards and shown numbers alike, and the old rounding carry is ignored; the partial perks do what their text says: F03 acts at stops, F09 rest vs trail rest vs eating, F11 coast walks that end at a
 // stop, F14 chats, F20 the road to a lair, A1 after free walks. Run by stop_marks_s1.sh on a walk.sh install: php tests/stop_marks_s1.php GAME
 $_SERVER['SCRIPT_NAME'] = '/index.php';
 require $argv[1] . '/includes/bootstrap.php';
@@ -38,7 +38,7 @@ q('UPDATE users SET location_id = ?, coins = 100000, energy = 50 WHERE id = ?', 
 setg('stop_marks_open', '0');
 $reset();
 
-echo "== 1. rounding: 1% of a 2 XP award, 50 times, is exactly +1 XP (paid on the 50th)\n";
+echo "== 1. rounding: a 5% XP mark on a 2 XP award gives +1 every time (at least 1)\n";
 $xpRun = function () use ($uid): array {
     $d = [];
     for ($i = 0; $i < 50; $i++) { $b = (int)q_val('SELECT xp FROM users WHERE id = ?', [$uid]); add_xp($uid, 2, 'test'); $d[] = (int)q_val('SELECT xp FROM users WHERE id = ?', [$uid]) - $b; }
@@ -49,29 +49,37 @@ setg('stop_marks_open', '0'); $off = $xpRun();
 ok('off: no carry row is written', $carryRows() === 0);
 setg('stop_marks_open', '1'); $on = $xpRun();
 $diff = array_map(fn($a, $b) => $a - $b, $on, $off);
-ok('on: +1 XP over 50 awards of 2 (' . array_sum($diff) . ')', array_sum($diff) === 1, json_encode($diff));
-ok('the one extra comes on the 50th award', $diff[49] === 1 && array_sum(array_slice($diff, 0, 49)) === 0, json_encode($diff));
-ok('the carry waits at 0 hundredths', (int)q_val("SELECT n FROM stop_prog WHERE user_id = ? AND location_id = 0 AND k = 'carry:F03'", [$uid]) === 0);
+ok('on: +1 XP on each of 50 awards of 2 (' . array_sum($diff) . ')', array_sum($diff) === 50 && min($diff) === 1, json_encode($diff));
+ok('on: no carry row is written', $carryRows() === 0);
+q("INSERT INTO stop_prog (user_id, location_id, k, n, data, updated_at) VALUES (?, 0, 'carry:F03', 99, NULL, ?)", [$uid, now()]);   // a carry left by 2.9.84-2.9.88
+$b = (int)q_val('SELECT xp FROM users WHERE id = ?', [$uid]); add_xp($uid, 2, 'test'); $d = (int)q_val('SELECT xp FROM users WHERE id = ?', [$uid]) - $b;
+ok("an old carry row is ignored: +1 on a 2 XP award, the row is left as it was ($d)", $d === $off[0] + 1
+    && (int)q_val("SELECT n FROM stop_prog WHERE user_id = ? AND location_id = 0 AND k = 'carry:F03'", [$uid]) === 99);
+$b = (int)q_val('SELECT xp FROM users WHERE id = ?', [$uid]); add_xp($uid, 0, 'test'); $d = (int)q_val('SELECT xp FROM users WHERE id = ?', [$uid]) - $b;
+ok("an award of 0 stays 0 ($d)", $d === 0);
 setg('stop_marks_open', '0');
 
-echo "== 2. the carry is per family\n";
+echo "== 2. mark_more_kept is mark_more now (no carry)\n";
 $reset(); $latch('up_with_the_lark'); $latch('dry_woodpile');
 setg('stop_marks_open', '1');
-ok('xp 50 at 1%: 0 (half a unit waits)', mark_more_kept($uid, 'xp', 50, 1) === 0);
+ok('xp 50 at 1%: 1 (at least 1)', mark_more_kept($uid, 'xp', 50, 1) === 1);
 ok('heal 50 at 2%: 1', mark_more_kept($uid, 'heal', 50, 2) === 1);
-ok('xp 50 at 1% again: 1 (its own carry)', mark_more_kept($uid, 'xp', 50, 1) === 1);
-ok('two carry rows', $carryRows() === 2);
+ok('xp 50 at 1% again: 1', mark_more_kept($uid, 'xp', 50, 1) === 1);
+ok('xp 0 at 5%: 0', mark_more_kept($uid, 'xp', 0, 5) === 0);
+ok('no carry rows', $carryRows() === 0);
+ok('two perks of 1% and 2% stack to 3% first: 1 on 10, not 2', mark_more(10, 1 + 2) === 1);
 setg('stop_marks_open', '0');
 ok('off: mark_more_kept is 0 and writes nothing', mark_more_kept($uid, 'xp', 500, 5) === 0);
 
-echo "== 3. shown numbers round down (a 1% discount on 5 coins saves 0)\n";
-[$off, $on] = (function () use ($reset, $latch, $u) {
+echo "== 3. shown numbers: at least 1 less when it fires (a 1% discount on 5 coins saves 1), never under 1 coin\n";
+[$off, $on, $off1, $on1] = (function () use ($reset, $latch, $u) {
     $reset(); $latch('porters_crate');
-    setg('stop_marks_open', '0'); $off = shop_price($u(), 5, 0);
-    setg('stop_marks_open', '1'); $on = shop_price($u(), 5, 0);
-    setg('stop_marks_open', '0'); return [$off, $on];
+    setg('stop_marks_open', '0'); $off = shop_price($u(), 5, 0); $off1 = shop_price($u(), 1, 0);
+    setg('stop_marks_open', '1'); $on = shop_price($u(), 5, 0); $on1 = shop_price($u(), 1, 0);
+    setg('stop_marks_open', '0'); return [$off, $on, $off1, $on1];
 })();
-ok("shop price 5: $off -> $on", $off === 5 && $on === 5, "$off $on");
+ok("shop price 5: $off -> $on", $off === 5 && $on === 4, "$off $on");
+ok("shop price 1: $off1 -> $on1 (never under 1 coin)", $off1 === 1 && $on1 === 1, "$off1 $on1");
 
 echo "== 4. F03: acts at stops only\n";
 $k = 'fiddle_in_the_corner';   // Mistmoor's forest and coast zones (its own stop, Larkden, is grassland)
@@ -190,6 +198,7 @@ q('UPDATE users SET location_id = ?, ev_quickwalk = 0 WHERE id = ?', [$naTown, $
 
 echo "== 12. marks off: nothing moves and no carry is written\n";
 $reset();
+q("DELETE FROM stop_prog WHERE user_id = ? AND location_id = 0 AND k LIKE 'carry:%'", [$uid]);
 ok('off: mark_more_kept 0', mark_more_kept($uid, 'xp', 1000, 5) === 0 && mark_more_kept($uid, 'heal', 1000, 5) === 0);
 ok('off: no carry rows', $carryRows() === 0);
 

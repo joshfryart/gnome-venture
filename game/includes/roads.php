@@ -51,7 +51,7 @@ const ROADS_ALMANAC = "🛣️ [b]Roads[/b] run between the towns of neighbourin
     . "appears on the road for good.\n\n"
     . "🏕️ [b]Havens[/b] are safe stops: rest by the fire, stay the night for a boost, and browse a little pantry. "
     . "✨ [b]Wonders[/b] can be investigated once a day; each has its own skill that works best. "
-    . "🕳️ [b]Delves[/b] are five rooms of creatures, traps and treasure with a guarded chest at the bottom. "
+    . "🕳️ [b]Delves[/b] are a route of stages down, floors of creatures, traps and treasure walked by torchlight, with a guarded chest at the bottom. "
     . "🐉 [b]Lairs[/b] are home to the Hollow’s legendary creatures. Beat one for a hoard, and the first time for a ribbon and a treasure seed.";
 
 /** Lay the roads (once per world; Admin can edit routes afterwards). */

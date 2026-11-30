@@ -291,7 +291,7 @@
     T_THEN.forEach(function (t) { var n = tPicked(t[3]).length; then.push({ label: t[2], icon: t[1], badge: n ? String(n) : '', rem: remKey({ tendgo: t[0] }), why: n ? '' : 'pick', cls: 'do' }); });
     return [{ items: pick, label: 'Pick beds', side: 'L', flat: false, small: true }, { items: then, label: 'Then do this to the picked ones', side: 'R', flat: false, small: true }];
   }
-  var REM = [], ACT = { L: null, R: null }, selOn = false, qMode = false, lp = false, lpT = 0;
+  var REM = [], ACT = { L: null, R: null }, hdPage = 0, selOn = false, qMode = false, lp = false, lpT = 0;
   function q1(sel) { try { return document.querySelector(sel); } catch (e) { return null; } }
   function formBtn(doVal, firstOn) {   // firstOn: take the first matching form whose button is enabled (else the first match, disabled)
     var fs = document.querySelectorAll('main form'), i, f, inp, b, first = null, o;
@@ -318,7 +318,16 @@
   function remoteGo(spec) {   // looked up again at the moment of the tap: the page may have been swapped since the dock was drawn
     var t, e;
     if (!spec) return;
-    if (spec.dlg) { if (spec.dlg.isConnected) { if (window.gvOpenDlg) window.gvOpenDlg(spec.dlg); else if (spec.dlg.showModal) spec.dlg.showModal(); } return; }
+    if (spec.page) { hdPage += spec.page; return 'keep'; }   /* 2.9.89: a long Do here strip: the next or previous page of tiles */
+    if (spec.dlg) {
+      if (!spec.dlg.isConnected && spec.dlg.id) spec.dlg = document.getElementById(spec.dlg.id) || spec.dlg;   /* 2.9.89: the page was swapped in place since the draw: the same card by its id */
+      if (spec.dlg.isConnected) {
+        document.querySelectorAll('dialog.hubpop[open]').forEach(function (o) { if (o !== spec.dlg && o.close) o.close(); });   // one card at a time, as a tap on the picture does
+        if (window.gvOpenDlg) window.gvOpenDlg(spec.dlg); else if (spec.dlg.showModal) spec.dlg.showModal();
+        if (window.gvHubLazy) window.gvHubLazy(spec.dlg);   /* a card that loads when it opens (a town place) */
+      }
+      return;
+    }
     if (spec.node) { if (spec.node.isConnected) spec.node.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); return; }   // may be an SVG link (no click())
     if (spec.tend) { tendOn = spec.tend === 'on'; tSel = {}; tPaint(); return; }
     if (spec.tendpick) { tSel = {}; if (spec.tendpick !== 'none') { var tp = T_PICK.filter(function (p) { return p[0] === spec.tendpick; })[0]; tBeds().filter(tp[3]).forEach(function (e) { tSel[e.getAttribute('data-bed')] = 1; }); } tPaint(); return 'keep'; }
@@ -428,10 +437,30 @@
       if (!o.menu.length) o.why = 'none';
       return o;
     }
-    if (a.remote && a.remote.hereDo) {   // the Here picture: a few more doable things that the picture has no room for (hidden cards from the server); each tile opens its card
-      var ds = [].slice.call(document.querySelectorAll('dialog[data-xname]')).slice(0, a.remote.hereDo);
-      o.menu = ds.map(function (e) { return { label: e.getAttribute('data-xname'), icon: 'dohere', href: '', menu: [], why: e.hasAttribute('data-done') ? 'done today' : '', badge: '', mlabel: '', remote: {}, cands: [], rem: remKey({ dlg: e }) }; });   /* 2.8.64: one done in place today shows as done (each activity once a game day) */
+    if (a.remote && a.remote.hereDo) {   // the Here picture: every doable thing the picture has no spot for (hidden cards from the server, includes/here_view.php here_extra_do); each tile opens its card
+      var ds = [].slice.call(document.querySelectorAll('main dialog[data-xname]')), en = D.plate && D.plate.energy ? +D.plate.energy[0] : -1;   /* 2.9.89: all of them (it was the first three), read again at every draw */
+      o.menu = ds.map(function (e) {
+        var cost = parseInt(e.getAttribute('data-energy'), 10) || 0, why = e.hasAttribute('data-done') ? 'done today' : (cost > 0 && en >= 0 && en < cost ? 'no energy' : '');   /* 2.8.64: done in place today = done (once a game day); 2.9.89: not enough energy for it */
+        return { label: e.getAttribute('data-xname'), icon: e.getAttribute('data-xicon') || 'dohere', href: '', menu: [], why: why, badge: '', mlabel: '', remote: {}, cands: [], rem: remKey({ dlg: e }) };
+      });
+      o.big = true;   // a long list pages (stripHTML), finger-sized tiles
       if (!o.menu.length) o.why = 'nothing more';
+      return o;
+    }
+    if (a.remote && a.remote.townDo) {   /* 2.9.89: town.php: every thing the page offers to do, read from the page at each draw (after an in-place swap too) */
+      var tm = [];
+      [].forEach.call(document.querySelectorAll('main button.docard'), function (b) {   // a rest stop's activity cards: the card opens its sheet; done today = disabled, not now = aria-disabled
+        var lb = b.querySelector('.gcard__label'), nm = (lb ? lb.textContent : b.textContent).replace(/\s+/g, ' ').trim();
+        tm.push({ label: nm, icon: 'dohere', href: '', menu: [], why: b.disabled ? 'done today' : b.getAttribute('aria-disabled') === 'true' ? 'not now' : '', badge: '', mlabel: '', remote: {}, cands: [], rem: remKey({ node: b }) });
+      });
+      [].forEach.call(document.querySelectorAll('main form.tact button.act:not([name="togo"])'), function (b) {   // a town place's own buttons (order, read, answer the question...)
+        var dv = b.form && b.form.querySelector('input[name="do"]'), c; if (!dv || dv.value !== 'act') return;   // the festival stall is the Festival tile below
+        c = b.cloneNode(true); [].forEach.call(c.querySelectorAll('.cost'), function (x) { x.remove(); });
+        tm.push({ label: c.textContent.replace(/\s+/g, ' ').trim(), icon: 'dohere', href: '', menu: [], why: b.disabled ? 'closed' : '', badge: '', mlabel: '', remote: {}, cands: [], rem: remKey({ node: b }) });
+      });
+      (a.menu || []).map(finalItem).forEach(function (t) { if (!t.why) tm.push(t); });   // wave, sit, snack, game, festival: only when this page has them
+      o.menu = tm; o.big = true;
+      if (!tm.length) o.why = 'nothing here';
       return o;
     }
     if (a.remote && a.remote.select === 'tend') {
@@ -465,7 +494,7 @@
     if (mo || !window.MutationObserver) return;
     main = document.querySelector('main'); if (!main) return;
     mo = new MutationObserver(function () { if (D && D.actions.watch) { clearTimeout(t); t = setTimeout(render, 120); } });
-    mo.observe(main, { subtree: true, attributes: true, attributeFilter: ['hidden', 'disabled', 'open'], childList: true, characterData: true });
+    mo.observe(main, { subtree: true, attributes: true, attributeFilter: ['hidden', 'disabled', 'open', 'data-done'], childList: true, characterData: true });
   }
 
   /* ---- the chain of pieces along the curve ---- */
@@ -555,20 +584,35 @@
     if (slip === 'sel') return tendOn ? tendStrips() : selStrips();
     if (slip === 'actL' || slip === 'actR') {
       a = ACT[slip === 'actL' ? 'L' : 'R'];
-      return a ? [{ items: a.menu.map(function (t) { return { href: t.href, label: t.label, icon: t.icon, badge: t.badge, why: t.why, on: !!(t.pr && t.on), pr: t.pr, rem: t.rem }; }), label: a.mlabel || a.label, flat: true, side: 'C', en: 'l', pin: pinSide() === (slip === 'actL' ? 'L' : 'R') }] : [];
+      return a ? [{ items: a.menu.map(function (t) { return { href: t.href, label: t.label, icon: t.icon, badge: t.badge, why: t.why, on: !!(t.pr && t.on), pr: t.pr, rem: t.rem }; }), label: a.mlabel || a.label, flat: true, side: 'C', en: 'l', pin: pinSide() === (slip === 'actL' ? 'L' : 'R'), big: !!a.big }] : [];
     }
     D.menus.forEach(function (x) { if (x.k === slip) m = x; });
     return m ? [{ items: m.tiles, label: m.name, flat: false, side: (slip === 'you' || slip === 'hobby') ? 'L' : 'R', en: m.k }] : [];
   }
+  function pageItems(s, W) {   /* 2.9.89: a long strip (the Here page's Do here: every doable thing the picture has no spot for) keeps finger-sized tiles and pages: at most 7 tiles a row, the last one
+     "More" (and the first "Back" after the first page), so nothing is squeezed below 44 px or runs off the screen */
+    var fing = Math.ceil(46 / K), cap = Math.max(3, Math.min(7, Math.floor((W - 16) / (fing + 8)))), all = s.items, pages, per, from;
+    if (all.length <= cap) { hdPage = 0; return { items: all, fing: fing, label: s.label }; }
+    per = cap - 2;   // first page: cap-1 things and More; the middle ones: Back, cap-2 things, More; the last: Back and the rest (at most cap-1)
+    pages = all.length - (cap - 1) <= cap - 1 ? 2 : 2 + Math.ceil((all.length - 2 * (cap - 1)) / per);
+    hdPage = Math.max(0, Math.min(pages - 1, hdPage));
+    if (hdPage === 0) from = 0; else from = (cap - 1) + (hdPage - 1) * per;
+    var last = hdPage === pages - 1, take = hdPage === 0 ? cap - 1 : (last ? all.length - from : per), it = all.slice(from, from + take);
+    if (hdPage > 0) it.unshift({ label: 'Back', icon: '\u2039', rem: remKey({ page: -1 }), why: '', nav: true, aria: 'Back: page ' + hdPage + ' of ' + pages });
+    if (!last) it.push({ label: 'More', icon: '\u203a', rem: remKey({ page: 1 }), why: '', badge: String(all.length - from - take), nav: true, aria: 'More: page ' + (hdPage + 2) + ' of ' + pages });
+    return { items: it, fing: fing, label: s.label + ' \u00b7 ' + (hdPage + 1) + '/' + pages };
+  }
   function stripHTML(s, W, g) {
+    if (s.big) { var pg = pageItems(s, W); s = { items: pg.items, label: pg.label, flat: s.flat, side: s.side, en: s.en, pin: s.pin, big: true, fing: pg.fing }; }
     var n = s.items.length, th = 54, per = Math.floor((W / 2 - 16) / Math.max(1, n)), tw = s.small ? Math.max(44, Math.min(50, per)) : Math.max(44, Math.min(58, per)), o = '', prev = 0, top = 0;
     if (s.pin) { var fing = Math.ceil(46 / K); th = Math.max(th, fing); tw = Math.max(tw, Math.min(fing, Math.floor((W - 16) / Math.max(1, n)))); }   // 2.9.82: the always-open strip keeps a 44 px finger target on the 75% dock
+    if (s.big) { th = Math.max(th, s.fing); tw = Math.max(s.fing, Math.min(s.fing + 14, Math.floor((W - 16) / Math.max(1, n)))); }   // 2.9.89: the paged Do here strip: 44 px tiles (pageItems keeps them on the screen)
     var startX = s.flat ? W / 2 - n * tw / 2 : (s.side === 'L' ? 8 : W - 8 - n * tw);
     s.items.forEach(function (t, i) {
       var r = i < n - 1 ? (i % 2 ? -1 : 1) : 0, l = i > 0 ? -prev : 0, ps, fromRight = s.flat || s.side !== 'R', rem = t.rem !== undefined && !t.why, link = t.href && !t.why && !rem;
       prev = r; ps = place(g, startX + tw * (i + .5), -(th / 2 + 9)); top = Math.min(top, ps.y - th / 2 - (t.on ? 4 : 0) - (t.why ? 12 : 0) - 6);
       o += pc({ x: ps.x - tw / 2, y: ps.y - th / 2 - (t.on ? 4 : 0), w: tw, h: th, rot: ps.rot, tabs: [0, r, 0, l], seed: i + 40, en: t.cls === 'do' ? 'hobby' : t.cls === 'danger' ? 'tog' : (s.en || 'l'), dis: !!t.why, ring: !!t.on, lamp: !!(t.pr && t.on), tag: rem ? 'button' : link ? 'a' : 'span', cls: 'tile' + (t.on ? ' on' : '') + (t.pr && t.on ? ' pressed' : '') + (t.why ? ' dis' : '') + (t.cls ? ' ' + t.cls : ''),
-        attrs: (rem ? 'data-rem="' + t.rem + '"' : link ? 'href="' + esc(t.href) + '"' : 'aria-disabled="true"') + (t.pr ? ' aria-pressed="' + (t.on ? 'true' : 'false') + '"' : t.on ? ' aria-current="page"' : '') + ' aria-label="' + esc(t.label) + '"', o: fromRight ? i : n - 1 - i, fx: fromRight ? 22 : -22,
+        attrs: (rem ? 'data-rem="' + t.rem + '"' : link ? 'href="' + esc(t.href) + '"' : 'aria-disabled="true"') + (t.pr ? ' aria-pressed="' + (t.on ? 'true' : 'false') + '"' : t.on ? ' aria-current="page"' : '') + ' aria-label="' + esc(t.aria || t.label) + '"' + (t.why && !t.nav ? ' title="' + esc(t.label + ': ' + t.why) + '"' : ''), o: fromRight ? i : n - 1 - i, fx: fromRight ? 22 : -22,
         inner: ic(t.icon) + '<span class="lb">' + esc(t.label) + '</span>' + (t.badge && !t.why ? '<b class="badge">' + esc(t.badge) + '</b>' : '') + (t.why ? '<span class="chip">' + esc(t.why) + '</span>' : '') + (t.pr && t.on && !t.why ? '<span class="onmark" aria-hidden="true">\u2713 ON</span>' : '') });
     });
     var f = place(g, startX + tw / 2, -(th / 2 + 9)), up = s.items.some(function (t) { return t.why; }) ? 14 : 0;   // the name sits above the "why" tags
@@ -764,6 +808,7 @@
     var pinned = pinOn() && !selOn && !qMode;
     if (pinned && !slip) slip = 'act' + pinSide();   // 2.9.82: the pinned strip is open whenever nothing else is
     var key = slip || '';
+    if (key !== lastKey) hdPage = 0;   // 2.9.89: a Do here strip opens on its first page
     K = scaleFor(VW, window.innerHeight); W = Math.round(VW / K); LW = W; g = geom(W);
     root.classList.toggle('dk-small', K < 1);   // 2.8.74: the 75% dock bumps its label size so the text still renders near 10px (dock.css)
     if (!stage) { stage = document.createElement('div'); stage.className = 'dockstage'; root.appendChild(stage); }
@@ -1035,4 +1080,44 @@
   var dockMo = window.MutationObserver ? new MutationObserver(function () { clearTimeout(msgUpdate.t); msgUpdate.t = setTimeout(msgUpdate, 150); }) : null;
   if (dockMo) { var cw = document.querySelector('.chrome2'); if (cw) dockMo.observe(cw, { subtree: true, childList: true, characterData: true }); }
   try { if (readData()) { watch(); render(); msgUpdate(); energyFx(); timeFx(); } stripEnergyWords(); } catch (err) { document.body.classList.remove('dock-ready'); if (window.console) console.warn('dock: ' + (err && err.message)); }
+
+  /* 2.9.89: portrait, and any window where the dock is not drawn: a tap on the header's pill row (clock, energy, petals) opens the same status sheet, as a bottom
+     sheet. Its opener (assets/dock-sheet.js) loads on the first tap and builds the tabs with the functions above; nothing here runs in landscape. */
+  var psSrc = ((document.currentScript && document.currentScript.src) || '').replace(/dock\.js(\?|$)/, 'dock-sheet.js$1'), psLoading = false;
+  window.gvDockSheet = {
+    on: function () { return !!D && !mq.matches; },
+    tabs: function () { return D ? sheetTabs().map(function (t) { return t[0]; }) : []; },
+    html: function (tab) { var keep = popTab; popTab = tab; try { return sheetHTML().replace('<!--dkTHEME-->', D.themeForm || '').replace('<!--dkLOGOUT-->', D.logoutForm || ''); } finally { popTab = keep; } },
+    take: function (j) { if (D && j) takeState(j); },
+    url: function () { return D && D.stateUrl ? D.stateUrl + (D.stateUrl.indexOf('?') < 0 ? '?' : '&') + 'pop=1' : ''; }
+  };
+  function psPill(t) { return t && t.closest ? t.closest('.userbar .hdr-pill') : null; }
+  function psOpen(pill) {
+    if (window.gvPSheet) { window.gvPSheet.open(pill); return; }
+    window.gvPSheetWant = pill;
+    if (psLoading || !psSrc) return;
+    psLoading = true;
+    var s = document.createElement('script'); s.src = psSrc; s.async = true;
+    s.onerror = function () { psLoading = false; if (s.parentNode) s.parentNode.removeChild(s); if (pill.href) location.href = pill.href; };
+    document.head.appendChild(s);
+  }
+  function psMark() {   // the pills say they open a dialog; the two plain ones become buttons (the clock stays a link: a new tab still goes to its page)
+    if (!D) return;
+    Array.prototype.forEach.call(document.querySelectorAll('.userbar .hdr-pill'), function (p) {
+      p.setAttribute('aria-haspopup', 'dialog');
+      if (p.tagName !== 'A') { p.setAttribute('role', 'button'); p.tabIndex = 0; }
+    });
+  }
+  document.addEventListener('click', function (e) {   // capture: before the page's own link handling (assets/site.js)
+    var p = psPill(e.target);
+    if (!p || !D || mq.matches || e.defaultPrevented || e.button > 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault(); psOpen(p);
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    var p = psPill(e.target);
+    if (!p || p.tagName === 'A' || !D || mq.matches || (e.key !== 'Enter' && e.key !== ' ')) return;
+    e.preventDefault(); psOpen(p);
+  });
+  document.addEventListener('gv:swapped', psMark);
+  psMark();
 })();

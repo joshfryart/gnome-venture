@@ -280,7 +280,7 @@ function travel_quote(array $u, int $regionId): array
     $cost = (int)round($cost * (100 - calling_perk($u, 'fast_travel_discount')) / 100);
     $energy = max(0, $energy - calling_perk($u, 'fast_travel_energy_minus'));
     $mkFrom = mark_ctx_here((int)$u['id']);   // lasting marks: a fast travel starts where the gnome stands
-    $cost = mark_less($cost, mark_fx((int)$u['id'], 'travel', $mkFrom));   // F18 fast travel cost
+    $cost = mark_less($cost, mark_fx((int)$u['id'], 'travel', $mkFrom), 1);   // F18 fast travel cost: at least 1 less, never under 1 coin (0 stays 0)
     $mkFt = mark_charges_ready((int)$u['id'], 'fast_travel', $mkFrom);   // A1 lasting marks: 1 energy less, taken once the travel is paid
     $energy = mark_charge_energy($mkFt, $energy);
     return ['free' => $free, 'cost' => $cost, 'energy' => $energy, 'mkFrom' => $mkFrom, 'mkFt' => $mkFt];
@@ -622,7 +622,7 @@ function sell_to_shop(array $u, int $itemId, int $qty, int $shopId = 0): array
         if ($mk > 0) $room += (($cap = shop_buy_floor($itemId, $u)) === null ? $each : max(0, $cap - $each)) * $n;
         try { market_volume_add($itemId, $n); } catch (PDOException $e) { /* pressure is a nicety */ }   // v1.0.0: selling lots of one thing lowers its price a little
     }
-    $total += min($room, mark_more_kept((int)$u['id'], 'sell', $total, $mk));
+    $total += min($room, mark_more($total, $mk));
     q('UPDATE users SET coins = coins + ? WHERE id = ?', [$total, $u['id']]);
     $mkLine = implode('. ', array_filter(array_merge([mark_coins_line(mark_coins_on((int)$u['id'], 'first_sale_at_the_stops_stall', $mkCtx))],   // A4: a stall's first sale of the game day
         array_map(fn($l) => '🏅 ' . $l, mark_charge_lines(mark_charges_fire((int)$u['id'], 'first_sale_at_the_stops_stall', $mkCtx))))));   // A3: the stallholder adds something

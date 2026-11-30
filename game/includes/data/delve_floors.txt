@@ -1,5 +1,5 @@
 # Delve floors (v2.3.1, the delve redo). Format and characters: see the top of includes/delve_floors.php. Check with: php tools/lint_delve_floors.php
-# A block: "@delve-slug/floor_name", then tier:, rule:, sig:, for:, optional title:, then the rows. The pool is empty until the floors are authored (step 4 of claude/checklist-delves.md).
+# A block: "@delve-slug/floor_name", then tier:, rule:, sig:, for:, optional title:, then the rows. 2.9.89: all 14 delves have floors. Mood tiles (only in a delve of that mood, DV_MOOD): G glowcaps, = rails, R + r a prowler's beat.
 
 # Beaverdam Tunnels: 10 floors (4 small, 4 standard, 1 large, 1 boss). DRAFT names, titles and rule lines: waiting for Joshua.
 # Drafted by Haiku (claude/drafts/delve_floors_beaverdam.txt); dam_wall and log_jam redrawn in review (straight corridor, 3 dead rows).
@@ -195,17 +195,17 @@ title: The Guardian Hall
 
 @salt-mine-galleries/cart_siding
 tier: small
-rule: An old cart siding. The salt room hides a chest, and a brine puddle sits on the west track.
+rule: An old cart siding. Ride the rails round to the way down; the salt room hides a chest.
 sig: no
 for: fight,treasure
 title: The Cart Siding
 #########
-#S......#
-#.#####.#
-#.#1..#.#
-#.#.F.C.#
-#.#,,##.#
-#.W.T.#.#
+#S======#
+#.#####=#
+#.#1..#=#
+#.#.F.C=#
+#.#,,##=#
+#.W.T.#=#
 #.....#E#
 #########
 
@@ -259,16 +259,16 @@ title: The Collapsed Drift
 
 @salt-mine-galleries/rail_gallery
 tier: standard
-rule: Two long rail lines round the old weigh room. The only way into it is past the lower seam.
+rule: Two long rail lines round the old weigh room. Ride the side rails; the only way in is past the lower seam.
 sig: yes
 for: fight,treasure
 title: The Rail Gallery
 #############
 #S..........#
-#.#########.#
-#.#,,,1,,,#.#
-#.#.#####.#.#
-#...#.C.#...#
+#=#########=#
+#=#,,,1,,,#=#
+#=#.#####.#=#
+#=..#.C.#..=#
 ###.#...#.###
 #...#.F.#...#
 #.#.##.##.#.#
@@ -348,7 +348,7 @@ for: fight,mystery
 title: The Glow Pocket
 #########
 ##S..,###
-#..,...##
+#..,..G##
 #.WW.1..#
 #.WW.F..#
 ##...T..#
@@ -415,7 +415,7 @@ title: The Firefly Hall
 #.##.....##.#
 #.#..WWW..#.#
 #...WW1WW...#
-#..W.....W..#
+#..W..G..W..#
 #..W..C..W..#
 #..W..F..W..#
 #...WW.WW...#
@@ -452,14 +452,14 @@ for: mystery,fight
 title: The Glowcap Garden
 #############
 #S...,..#...#
-#.,.....#.3.#
+#.,.G...#.3.#
 #..#.#..#...#
 #.....,.D..M#
 #,.#.#..#...#
 #...F...###.#
 ###.#####...#
 #.....K.#.2.#
-#.WW....#...#
+#.WW..G.#...#
 #..W.T..#...#
 #.....,.#..E#
 #############
@@ -482,4 +482,1616 @@ title: The Swarm Hall
 #.##.....##.#
 #..1.....2..#
 #...........#
+#############
+
+# Jaguar Root Caves: 8 floors (4 small, 3 standard, 1 boss). Mood: grotto (G glowcaps). W = drip pool. DRAFT names, titles and rule lines (2.9.89): waiting for Joshua.
+
+@jaguar-root-caves/root_hollow
+tier: small
+rule: A hollow under one great root. Glowcaps light the bend, and something waits by the first find.
+sig: no
+for: fight,mystery
+title: The Root Hollow
+#########
+#S..#...#
+#.G.#.1.#
+#...,.F.#
+##.##.###
+#..T..G.#
+#.#####.#
+#2.....E#
+#########
+
+@jaguar-root-caves/vine_cellar
+tier: small
+rule: A cellar of hanging vines. The chest sits behind the glowcap, the drip pool by the way down.
+sig: no
+for: treasure,puzzle
+title: The Vine Cellar
+#########
+#S.,....#
+#.###.#.#
+#.#C..#1#
+#.#.G.#.#
+#...#...#
+###.#W#.#
+#2..T.WE#
+#########
+
+@jaguar-root-caves/drip_door
+tier: small
+rule: A root door shuts the east room. The key lies by the way in.
+sig: no
+for: fight,puzzle
+title: The Drip Door
+#########
+#S..#...#
+#.K.#.2.#
+#...D.F.#
+#.W.#...#
+#WW.#####
+#..T..G.#
+#1.....E#
+#########
+
+@jaguar-root-caves/glowcap_nook
+tier: small
+rule: Glowcaps grow in a nook of pillars. A chest waits in the middle.
+sig: no
+for: treasure,mystery
+title: The Glowcap Nook
+#########
+#S.....##
+#.#G#.1.#
+#.#.#.#.#
+#...C...#
+##.#.#.##
+#2.G.T..#
+##W...E##
+#########
+
+@jaguar-root-caves/great_roots
+tier: standard
+rule: The great roots of the jungle hold up the roof. Glowcaps grow along them, and the chest is tucked between.
+sig: yes
+for: fight,treasure
+title: The Great Roots
+#############
+#S..,..#....#
+#.###..#.1..#
+#.#G...#..G.#
+#.#..F.....##
+#.####.###..#
+#...C#.#W...#
+###.##.#WW#.#
+#G..........#
+#.###.##.##.#
+#..2#..T#...#
+#...#G..#..E#
+#############
+
+@jaguar-root-caves/root_door
+tier: standard
+rule: A wall of roots splits the cave. The key is on this side, the shrine and the way down beyond the door.
+sig: no
+for: mystery,puzzle
+title: The Root Door
+#############
+#S...#...,..#
+#.,..#.1....#
+#..K.#..###.#
+#....D..#M..#
+###.##..#...#
+#..T.#.G#.#.#
+#.#..#....#.#
+#.#.G#.####.#
+#.#..#.#.G..#
+#2##.#.#.##.#
+#...,#.....E#
+#############
+
+@jaguar-root-caves/den_trail
+tier: standard
+rule: A trail of claw marks winds past a drip pool. Something big walked here.
+sig: no
+for: fight,mystery
+title: The Den Trail
+#############
+#S.....#....#
+#.#.##.#.##.#
+#.#..#...#..#
+#.##.#####.##
+#....W..1..G#
+##.#WWW.#.#.#
+#..#.W..#.#.#
+#.##...F#...#
+#..G.##.###.#
+##.#..T.....#
+#2...#....#E#
+#############
+
+@jaguar-root-caves/root_throne
+tier: standard
+rule: The guardian sleeps on a throne of roots, its chest at its back.
+sig: no
+for: boss
+title: The Root Throne
+#############
+#S..#...#...#
+#.G.#.1.#.G.#
+#...........#
+##.###.###.##
+#.....,.....#
+#.#.#,B,#.#.#
+#.#.#.C.#.#.#
+#...#...#...#
+###.#####.###
+#.T.........#
+#....G.2....#
+#############
+
+# Pirate-gull Grottoes: 8 floors (4 small, 3 standard, 1 large boss). Mood: grotto (G glowcaps). W = seawater. DRAFT names (2.9.89).
+
+@pirate-gull-grottoes/gull_roost
+tier: small
+rule: A roost of thieving gulls. Glowcaps grow where the droppings are thickest.
+sig: no
+for: fight,mystery
+title: The Gull Roost
+#########
+#S...####
+#.##..1.#
+#..G#.#.#
+#.#...F.#
+#.#W#.#.#
+#.T.W...#
+##2..#.E#
+#########
+
+@pirate-gull-grottoes/stolen_stash
+tier: small
+rule: The gulls hide what they steal here. A chest sits in the far corner.
+sig: no
+for: treasure,puzzle
+title: The Stolen Stash
+#########
+#S.,#..C#
+#...#.#.#
+#.G...#1#
+###.#.#.#
+#2..#...#
+#.#WW##.#
+#..T...E#
+#########
+
+@pirate-gull-grottoes/tide_gate
+tier: small
+rule: An old gate holds back the lower grotto. The key hangs beyond the seawater.
+sig: no
+for: fight,puzzle
+title: The Tide Gate
+#########
+#S..W...#
+#.#.W.K.#
+#.#.###.#
+#.F...#.#
+###D#####
+#1....G.#
+#.T....E#
+#########
+
+@pirate-gull-grottoes/shell_cove
+tier: small
+rule: A cove of shells. One find sits in a seawater ring, the chest on dry sand.
+sig: no
+for: treasure,mystery
+title: The Shell Cove
+#########
+#S.....##
+#.WWW.G.#
+#.W1W...#
+#.....C.#
+##.#.##.#
+#..#T...#
+#2..G..E#
+#########
+
+@pirate-gull-grottoes/gull_cathedral
+tier: standard
+rule: A grotto as tall as a church, full of gull nests. Their hoard is in the middle chamber.
+sig: yes
+for: fight,treasure
+title: The Gull Cathedral
+#############
+#S...,...#..#
+#.#####.##.1#
+#.#...#.....#
+#.#.G.#.##.##
+#...#...#...#
+###.#.C.#.#.#
+#WW.#...#.#.#
+#W..##F##.G.#
+#..........##
+#.##.###.#..#
+#2.T...#...E#
+#############
+
+@pirate-gull-grottoes/gull_ledges
+tier: standard
+rule: Narrow ledges over the sea. The shrine room is locked; its key is near the way in.
+sig: no
+for: mystery,puzzle
+title: The Gull Ledges
+#############
+#S..#.......#
+#.K.#.#####.#
+#...#.#M..#.#
+##.##.#...#.#
+#.....D...#.#
+#.###.#####.#
+#.#G.....T..#
+#.#.###W###.#
+#...#1WWW...#
+###.#.W.#.#.#
+#2....#...#E#
+#############
+
+@pirate-gull-grottoes/echo_grotto
+tier: standard
+rule: Every squawk echoes ten times here. A gull with a sharp beak guards the turn.
+sig: no
+for: fight,mystery
+title: The Echo Grotto
+#############
+#S.......#..#
+#.##.###.#.1#
+#.#G.#...F..#
+#.#..#.#.##.#
+#....#.#....#
+####.#.####.#
+#..T.#..G...#
+#.##.##.###.#
+#.#WW.....#.#
+#.#W..##..#.#
+#2....#...#E#
+#############
+
+@pirate-gull-grottoes/gull_king_nest
+tier: large
+rule: The gull king's nest, heaped with stolen shine. The guardian stands over the chest.
+sig: no
+for: boss
+title: The Gull King's Nest
+###############
+#S...#.....#..#
+#.##.#.###.#..#
+#.#..G..#.....#
+#.#.###.#.###.#
+#...#.......#.#
+###.#.#,B,#.#.#
+#...#.#.C.#...#
+#.###.#...#.###
+#.....##.##...#
+#.#WW.......#.#
+#.#WWW.###..#.#
+#..1...#2..G#.#
+#.##T..#....T.#
+###############
+
+# Mangrove Root Maze: 8 floors (4 small, 3 standard, 1 boss). Mood: roamer (R + r, a prowler from the Hurricane Crab's lair). W = tidal mud. DRAFT names (2.9.89).
+
+@mangrove-root-maze/root_tangle
+tier: small
+rule: A tangle of roots over the mud. A crab from the lair scuttles the middle path.
+sig: no
+for: fight,mystery
+title: The Root Tangle
+#########
+#S..#...#
+#.#.#.1.#
+#.#...#.#
+#.###.#.#
+#.Rrrr..#
+#.#.#.#.#
+#..F..#E#
+#########
+
+@mangrove-root-maze/mud_flats
+tier: small
+rule: Open mud flats. One find sits in the deep mud, the chest on a root.
+sig: no
+for: treasure,puzzle
+title: The Mud Flats
+#########
+#S.,..C.#
+#.WWW.#.#
+#.W1W...#
+#.....#.#
+##.##.#.#
+#2..T...#
+#.WW...E#
+#########
+
+@mangrove-root-maze/crab_door
+tier: small
+rule: A gate of woven roots shuts the lower path. The key hangs in the far corner.
+sig: no
+for: fight,puzzle
+title: The Crab Door
+#########
+#S..#..K#
+#.#.#.#.#
+#.#...#.#
+#.###.#.#
+#...#...#
+###D#####
+#1.F..WE#
+#########
+
+@mangrove-root-maze/heron_pools
+tier: small
+rule: Pools round a root island. The prowler circles it; slip by on the outside.
+sig: no
+for: treasure,mystery
+title: The Heron Pools
+#########
+#S...#..#
+#.#..#C.#
+#..Rrrr.#
+#.#r##r.#
+#.#rrrr.#
+#.T...#2#
+#1...EW.#
+#########
+
+@mangrove-root-maze/root_maze
+tier: standard
+rule: The heart of the maze. The prowler walks the long root across it; time your crossing.
+sig: yes
+for: fight,treasure
+title: The Root Maze
+#############
+#S..#.....#.#
+#.#.#.###.#.#
+#.#...#1....#
+#.###.#.###.#
+#...#.#...#.#
+###.#.###.#.#
+#...Rrrrrr..#
+#.#.#.###.#.#
+#.#C#.#F..#.#
+#.#.#.#.#.#.#
+#2..#...#WWE#
+#############
+
+@mangrove-root-maze/tide_locks
+tier: standard
+rule: Tide locks of root and mud. The shrine is behind a gate; the key is by the way in.
+sig: no
+for: mystery,puzzle
+title: The Tide Locks
+#############
+#S...#......#
+#.,..#.####.#
+#.K..#.#M.#.#
+#....#.#..#.#
+##.###.#D##.#
+#......#....#
+#.####.####.#
+#.#WW#......#
+#.#WWW..#.#.#
+#.#.1#.T#.#.#
+#2.........E#
+#############
+
+@mangrove-root-maze/crab_walk
+tier: standard
+rule: A ring of roots in the middle of the floor. The prowler walks it round and round.
+sig: no
+for: fight,mystery
+title: The Crab Walk
+#############
+#S....#.....#
+#.##..#.#1#.#
+#..#.....#..#
+##.#.###.#.##
+#..#.#rrrr..#
+#.##.#r##r#.#
+#....#rrRr..#
+##.#.#...#.##
+#..F.#.#.#..#
+#.####.#.##.#
+#2.T...#...E#
+#############
+
+@mangrove-root-maze/hurricane_hold
+tier: standard
+rule: The guardian holds a hollow ringed by mud. Its chest lies right behind it.
+sig: no
+for: boss
+title: The Hurricane Hold
+#############
+#S...#...#..#
+#.##.#.#.#..#
+#..#...#....#
+##.#####.##.#
+#.....,.....#
+#.###,B,###.#
+#.#WW.C.WW#.#
+#.#WWW.WWW#.#
+#...........#
+#.##.#.#.##.#
+#1...#T#...2#
+#############
+
+# Anaconda Hollows: 8 floors (4 small, 3 standard, 1 boss). Mood: flooded (W reedy creek). DRAFT names (2.9.89).
+
+@anaconda-hollows/creek_bend
+tier: small
+rule: The creek bends through the hollow. You will have to wade it once.
+sig: no
+for: fight,mystery
+title: The Creek Bend
+#########
+#S..WW..#
+#.#.W.#.#
+#.#.WW1.#
+#...#W..#
+##F.#W#.#
+#..T.W..#
+#2...W.E#
+#########
+
+@anaconda-hollows/reed_bed
+tier: small
+rule: A bed of reeds and shallow water. The chest sits high and dry in the corner.
+sig: no
+for: treasure,puzzle
+title: The Reed Bed
+#########
+#S...#C.#
+#.WW...W#
+#.W1#.WW#
+#..W#...#
+##..#.#.#
+#2.T..#.#
+#..WW..E#
+#########
+
+@anaconda-hollows/snake_door
+tier: small
+rule: A creek runs past a locked burrow. The key lies on the far bank.
+sig: no
+for: fight,puzzle
+title: The Snake Door
+#########
+#S.W.#..#
+#..W.#1.#
+#K.W.D..#
+#..W.#.F#
+#.WW.####
+#..T....#
+#2W....E#
+#########
+
+@anaconda-hollows/hollow_log
+tier: small
+rule: A hollow log bridges the creek. The chest waits on the far side.
+sig: no
+for: treasure,mystery
+title: The Hollow Log
+#########
+#S.,#...#
+#.#.#.1.#
+#.#...#.#
+#.W.C.W.#
+#.#WWW#.#
+#.......#
+#2.T##.E#
+#########
+
+@anaconda-hollows/long_creek
+tier: standard
+rule: The long creek winds all through the hollows. The great snake's chest lies on its west bank.
+sig: yes
+for: fight,treasure
+title: The Long Creek
+#############
+#S...#......#
+#.##.#.####.#
+#.#..W..1.#.#
+#.#.#WW##.#.#
+#...#.W...#.#
+###.#.WW#.###
+#C..#.#W#...#
+#.#.F.#W..#.#
+#.#.###WW.#.#
+#.#...#.W.#.#
+#2..#...WW.E#
+#############
+
+@anaconda-hollows/flooded_burrows
+tier: standard
+rule: Flooded burrows. The way down is behind a locked door, and its key is near the way in.
+sig: no
+for: mystery,puzzle
+title: The Flooded Burrows
+#############
+#S..#...W...#
+#.K.#.#.W.#.#
+#...#.#WW.#.#
+##.##.#...#.#
+#.....#.###.#
+#.###.#.....#
+#.#M#.#.###.#
+#.#.......#.#
+#.##W##.###D#
+#..WWW#.#...#
+#2..W.T.#1.E#
+#############
+
+@anaconda-hollows/anaconda_coils
+tier: standard
+rule: The passages coil like a sleeping snake. Something is awake at the middle.
+sig: no
+for: fight,mystery
+title: The Anaconda Coils
+#############
+#S......#...#
+#.#####.#.#.#
+#.#...#...#.#
+#.#.#.#####.#
+#...#.WW..F.#
+#####.W#.####
+#.....W#....#
+#.#####.###.#
+#.#1..T.#...#
+#.#.#####.#.#
+#2........#E#
+#############
+
+@anaconda-hollows/queen_hollow
+tier: standard
+rule: The guardian coils in the deepest hollow, around its chest.
+sig: no
+for: boss
+title: The Queen's Hollow
+#############
+#S..W...W...#
+#.#.W.#.W.#.#
+#...WW#WW...#
+###..,,,..###
+#1..,,B,,..2#
+#.#..,C,..#.#
+#.#WW...WW#.#
+#....#T#....#
+##.#.....#.##
+#..#.WWW.#..#
+#........W..#
+#############
+
+# Sea-cave Smugglers' Run: 8 floors (4 small, 3 standard, 1 boss). Mood: flooded (W rock pool). DRAFT names (2.9.89).
+
+@sea-cave-smugglers-run/smugglers_steps
+tier: small
+rule: Steps cut by smugglers lead down past a rock pool.
+sig: no
+for: fight,mystery
+title: The Smugglers' Steps
+#########
+#S.#....#
+#..#.##.#
+#.W..#1.#
+##W#.#..#
+#..#F...#
+#.T##W#.#
+#2.....E#
+#########
+
+@sea-cave-smugglers-run/barrel_store
+tier: small
+rule: Old barrels line the walls. One of them is still full.
+sig: no
+for: treasure,puzzle
+title: The Barrel Store
+#########
+#S....C.#
+#.###.#.#
+#.#1..#.#
+#.#.###.#
+#..W.W..#
+###.#.#.#
+#2T...#E#
+#########
+
+@sea-cave-smugglers-run/tide_lock
+tier: small
+rule: A smugglers' door holds the tide out of the lower cave. The key is up by the lamp hook.
+sig: no
+for: fight,puzzle
+title: The Tide Lock
+#########
+#S..#.K.#
+#.#.#...#
+#.#...#.#
+#.###.#.#
+#.F.#D###
+#WW.#..1#
+#..T#..E#
+#########
+
+@sea-cave-smugglers-run/lantern_cove
+tier: small
+rule: A cove where the smugglers hung a lantern. The chest is in a dry nook.
+sig: no
+for: treasure,mystery
+title: The Lantern Cove
+#########
+#S...W..#
+#.##.W#.#
+#.#C.WW.#
+#...##1.#
+##.#....#
+#..W.##.#
+#2..T..E#
+#########
+
+@sea-cave-smugglers-run/smugglers_run
+tier: standard
+rule: The run itself, cave after cave. The smugglers' chest sits in its own little room.
+sig: yes
+for: fight,treasure
+title: The Smugglers' Run
+#############
+#S....#.....#
+#.###.#.###.#
+#.#C#...#1#.#
+#.#.#####.#.#
+#...W.....#.#
+###.WWW.#.#.#
+#...#.W.#...#
+#.###.WW###.#
+#.#F.......W#
+#.#.##.###WW#
+#2..T#.....E#
+#############
+
+@sea-cave-smugglers-run/rum_cellars
+tier: standard
+rule: Rum cellars under the cliff. The shrine is locked away; the key is in the west cellar.
+sig: no
+for: mystery,puzzle
+title: The Rum Cellars
+#############
+#S..#.......#
+#.#.#.#####.#
+#.#K#.#M..#.#
+#.#.#.#...#.#
+#...#.##D##.#
+##.##.......#
+#....W.####.#
+#.##WW.#..#.#
+#.#.W..#.1#.#
+#.#.##.##.#.#
+#2..T......E#
+#############
+
+@sea-cave-smugglers-run/echo_tunnels
+tier: standard
+rule: Tunnels that boom with the surf. A smuggler's guard dog still keeps watch.
+sig: no
+for: fight,mystery
+title: The Echo Tunnels
+#############
+#S.....W....#
+#.#.##.W.##.#
+#.#..#WW.#..#
+#.##.#...#.##
+#....#.#.F..#
+####.#.#.####
+#....#.#....#
+#.####.####.#
+#.#1..W..T#.#
+#.#.##W##.#.#
+#2..#.W.#..E#
+#############
+
+@sea-cave-smugglers-run/smugglers_vault
+tier: standard
+rule: The smugglers' vault. Its guardian never left.
+sig: no
+for: boss
+title: The Smugglers' Vault
+#############
+#S..#.....#.#
+#.#.#.###.#.#
+#.#...#1....#
+#.###.#.###.#
+#.....,.....#
+###.#,B,#.###
+#...#.C.#...#
+#.#W#...#W#.#
+#.#WW#.#WW#.#
+#...........#
+#2.#..T..#..#
+#############
+
+# Rose-red Canyon City: 8 floors (4 small, 3 standard, 1 large boss). Mood: roamer (R + r, a scarab from the Tomb of the Sand Scarab). W = cistern water. DRAFT names (2.9.89).
+
+@rose-red-canyon-city/carved_street
+tier: small
+rule: A street carved into the canyon wall. A scarab rolls along the cross street.
+sig: no
+for: fight,mystery
+title: The Carved Street
+#########
+#S.#....#
+#..#.1#.#
+#.....#.#
+##.#Rrrr#
+#..#...F#
+#.T.#.#.#
+#2....#E#
+#########
+
+@rose-red-canyon-city/tomb_shelf
+tier: small
+rule: Shelves cut for old jars. The chest is on the top shelf, past the cistern.
+sig: no
+for: treasure,puzzle
+title: The Tomb Shelf
+#########
+#S..#..C#
+#.#.#.#.#
+#.#...#.#
+#.##W##.#
+#..1W...#
+###.#.#.#
+#2..T.#E#
+#########
+
+@rose-red-canyon-city/cistern_door
+tier: small
+rule: A carved door shuts the cistern room. The key lies on a ledge up top.
+sig: no
+for: fight,puzzle
+title: The Cistern Door
+#########
+#S..#K..#
+#.#.#.#.#
+#.#.....#
+#.#######
+#.F..D..#
+#WW.##1.#
+#..T##.E#
+#########
+
+@rose-red-canyon-city/sun_court
+tier: small
+rule: A sunny court open to the sky. The scarab rolls across it; slip past behind it.
+sig: no
+for: treasure,mystery
+title: The Sun Court
+#########
+#S...#.C#
+#.##.#..#
+#..1.W..#
+##.#.#.##
+#.......#
+#.Rrrrr.#
+#2.T#..E#
+#########
+
+@rose-red-canyon-city/canyon_city
+tier: standard
+rule: The old city's main street. The scarab rolls its whole length, and the chest is in the treasury above.
+sig: yes
+for: fight,treasure
+title: The Canyon City
+#############
+#S..#.....#.#
+#.#.#.###.#.#
+#.#...#C#...#
+#.###.#.#.###
+#...#.....#.#
+###.#Rrrrrr.#
+#1..#.#.#.#.#
+#.###.#.#.#.#
+#...F.......#
+#.#.###.###.#
+#2..#.T.#..E#
+#############
+
+@rose-red-canyon-city/tomb_quarter
+tier: standard
+rule: The tomb quarter. A shrine sits in the sealed east tombs; the key is near the way in.
+sig: no
+for: mystery,puzzle
+title: The Tomb Quarter
+#############
+#S..K#......#
+#.,..#.####.#
+#....#.#M.#.#
+##.###.#..#.#
+#..1.#.##.#.#
+#.##.#....#.#
+#.#..####.#.#
+#.#W.#....#.#
+#.##.#.####.#
+#..T.D..W...#
+#2...#.....E#
+#############
+
+@rose-red-canyon-city/scarab_road
+tier: standard
+rule: A ring road round an old well. The scarab rolls round it all day.
+sig: no
+for: fight,mystery
+title: The Scarab Road
+#############
+#S....#.....#
+#.##..#.###.#
+#..#....#1..#
+##.#.##.#.###
+#..#.#rrrr..#
+#.##.#r##r#.#
+#....#rRrr..#
+##.#.#.##.#.#
+#..F.#.#W.#.#
+#.####.#.##.#
+#2..T......E#
+#############
+
+@rose-red-canyon-city/scarab_hall
+tier: large
+rule: The great hall of the canyon city. The guardian stands before the city's chest.
+sig: no
+for: boss
+title: The Scarab Hall
+###############
+#S...#...#....#
+#.##.#.#.#.##.#
+#.#....#...#..#
+#.#.####.###.##
+#...#.......#.#
+###.#.#,B,#.#.#
+#.....#.C.#...#
+#.###.#...#.#.#
+#.#...##.##.#.#
+#.#.#.......#.#
+#...#.##W##...#
+#.###..WWW..#.#
+#1...T..W..2#.#
+###############
+
+# The Canopy Bridges: 8 floors (4 small, 3 standard, 1 boss). Mood: roamer (R + r, a silver spider from the Hollow of the Silverback Spider). W = rotten planks. DRAFT names (2.9.89).
+
+@the-canopy-bridges/rope_walk
+tier: small
+rule: A rope walk between two trunks. A spider patrols the middle bridge.
+sig: no
+for: fight,mystery
+title: The Rope Walk
+#########
+#S..#...#
+#.#.#.1.#
+#.#.....#
+#.##.##.#
+#.Rrrrr.#
+#.#.#.#.#
+#2.F.W.E#
+#########
+
+@the-canopy-bridges/nest_platform
+tier: small
+rule: A platform round an old nest. Mind the rotten planks on the way to the chest.
+sig: no
+for: treasure,puzzle
+title: The Nest Platform
+#########
+#S.W..C.#
+#.##.##.#
+#..1....#
+##.#W##.#
+#..#..#.#
+#.T..#..#
+#2..W..E#
+#########
+
+@the-canopy-bridges/high_gate
+tier: small
+rule: A gate of lashed poles shuts the lower platform. The key hangs up high.
+sig: no
+for: fight,puzzle
+title: The High Gate
+#########
+#S.#..K.#
+#..#.##.#
+#.....#.#
+###.#.#.#
+#.F.#D###
+#.W.#..1#
+#..T#..E#
+#########
+
+@the-canopy-bridges/leaf_loop
+tier: small
+rule: A loop of bridges round a hollow trunk. The spider walks it round; go the long way.
+sig: no
+for: treasure,mystery
+title: The Leaf Loop
+#########
+#S......#
+#.#.##..#
+#..Rrrr.#
+#.#r##r.#
+#.#rrrr.#
+#1.C..T2#
+#..W...E#
+#########
+
+@the-canopy-bridges/the_canopy
+tier: standard
+rule: The top of the canopy. The spider walks the long bridge; the chest is in a hut above it.
+sig: yes
+for: fight,treasure
+title: The Canopy
+#############
+#S...#......#
+#.##.#.####.#
+#.#..W..#1..#
+#.#.##..#.#.#
+#...#..C#.#.#
+###.#.###.#.#
+#..Rrrrrrr..#
+#.#.#.#.#.#.#
+#.#F#.#.#W#.#
+#.#.#...#.#.#
+#2..#.T....E#
+#############
+
+@the-canopy-bridges/spider_stair
+tier: standard
+rule: A stair of platforms round a trunk. The shrine hut is locked; the key is by the way in.
+sig: no
+for: mystery,puzzle
+title: The Spider Stair
+#############
+#S..#.....#.#
+#.K.#.###.#.#
+#...#.#M#...#
+##.##.#.#.###
+#.....#D#...#
+#.###.....#.#
+#.#W#.###.#.#
+#.#W..#1#...#
+#.#.#.#.#.#.#
+#...#...#.#.#
+#2.T#.....#E#
+#############
+
+@the-canopy-bridges/vine_bridges
+tier: standard
+rule: Vine bridges ring a great trunk. The spider circles it without rest.
+sig: no
+for: fight,mystery
+title: The Vine Bridges
+#############
+#S.....#....#
+#.###..#.##.#
+#.#1..W..#..#
+#.#.#.##.#.##
+#...#rrrr...#
+###.#r##r##.#
+#...#rrRr...#
+#.###.#.#.#.#
+#.#F..#.#.#.#
+#.#.#...#.#.#
+#2..#..T#..E#
+#############
+
+@the-canopy-bridges/silverback_web
+tier: standard
+rule: The guardian sits in a great silver web, the chest caught in its strands.
+sig: no
+for: boss
+title: The Silverback Web
+#############
+#S..W...W..1#
+#.#.#.#.#.#.#
+#...........#
+##.##.#.##.##
+#..#.,,,.#..#
+#.##.,B,.##.#
+#....,C,....#
+#.##.....##.#
+#..#.#T#.#..#
+##.#.#.#.#.##
+#2.........W#
+#############
+
+# Fynbos Fire Trails: 8 floors (4 small, 3 standard, 1 boss). No mood of the four (plain): W = embers. DRAFT names (2.9.89).
+
+@fynbos-fire-trails/ash_path
+tier: small
+rule: A path of warm ash between burnt shrubs. Embers still glow in two places.
+sig: no
+for: fight,mystery
+title: The Ash Path
+#########
+#S..W...#
+#.#.#.#.#
+#.#.1.#.#
+#.###F#.#
+#...W...#
+###.#.#.#
+#2.T..#E#
+#########
+
+@fynbos-fire-trails/protea_patch
+tier: small
+rule: A patch of proteas the fire left standing. The chest is in the top corner.
+sig: no
+for: treasure,puzzle
+title: The Protea Patch
+#########
+#S...#.C#
+#.#W.#..#
+#.#..1#.#
+#..W#...#
+##.#..#.#
+#2.T#W..#
+#.....#E#
+#########
+
+@fynbos-fire-trails/firebreak
+tier: small
+rule: A firebreak with a locked shed. The key hangs on a burnt post up top.
+sig: no
+for: fight,puzzle
+title: The Firebreak
+#########
+#S..#..K#
+#.#.#.#.#
+#.#...#.#
+#.###W#.#
+#.F.#D###
+#W..#..1#
+#..T#..E#
+#########
+
+@fynbos-fire-trails/sugarbird_nook
+tier: small
+rule: A nook where sugarbirds drink. The chest sits among the flowers.
+sig: no
+for: treasure,mystery
+title: The Sugarbird Nook
+#########
+#S.#....#
+#..#.##.#
+#.W..1#.#
+##.##.C.#
+#..W..#.#
+#.T##.#.#
+#2...W.E#
+#########
+
+@fynbos-fire-trails/fire_trails
+tier: standard
+rule: The old fire trails cross and cross again. The ranger's chest is hidden at a crossing.
+sig: yes
+for: fight,treasure
+title: The Fire Trails
+#############
+#S...W....#.#
+#.##.#.##.#.#
+#.#..#..#...#
+#.#.###.#.###
+#...#C..W...#
+###.#.###.#.#
+#1..W.#...#.#
+#.#.#.#.#.#.#
+#.#...F.#...#
+#.###.###W#.#
+#2..W...T..E#
+#############
+
+@fynbos-fire-trails/burnt_kraal
+tier: standard
+rule: A burnt stone kraal. Its little shrine is locked; the key is near the way in.
+sig: no
+for: mystery,puzzle
+title: The Burnt Kraal
+#############
+#S..#...#...#
+#.K.#.#.#.#.#
+#...#.#...#.#
+##.##.#####.#
+#.....W.....#
+#.###.###.###
+#.#M#.#1#...#
+#.#D#.#.#.#.#
+#.#.......#.#
+#.#.###W###.#
+#2..#.T....E#
+#############
+
+@fynbos-fire-trails/smoke_ridges
+tier: standard
+rule: Smoke hangs over the ridges. Something that likes the heat waits on the middle path.
+sig: no
+for: fight,mystery
+title: The Smoke Ridges
+#############
+#S....#.....#
+#.###.#.#.#.#
+#.#.....#.#.#
+#.#.###.#W#.#
+#...#1..#.W.#
+###.#####.#.#
+#...W.F.....#
+#.#.###.###.#
+#.#.#...#...#
+#.#.#.#T#.#.#
+#2....#....E#
+#############
+
+@fynbos-fire-trails/fire_kopje
+tier: standard
+rule: The guardian sits on a rocky kopje the fire never reached. Its chest is at its feet.
+sig: no
+for: boss
+title: The Fire Kopje
+#############
+#S..#.....#.#
+#.#.#.###.#.#
+#.#.......#.#
+#.##W###W##.#
+#....,,,....#
+###.#,B,#.###
+#...#,C,#...#
+#.#.#...#.#.#
+#.#W.....W#.#
+#.##.#T#.##.#
+#1...#.#...2#
+#############
+
+# Snowleopard Ledges: 8 floors (4 small, 3 standard, 1 boss). Mood: mine (= old ore-cart rails along the ledges). W = ice patch. DRAFT names (2.9.89).
+
+@snowleopard-ledges/ice_ledge
+tier: small
+rule: A ledge with an old cart rail along it. Ride it across, and mind the ice.
+sig: no
+for: fight,mystery
+title: The Ice Ledge
+#########
+#S.#....#
+#..#.1#.#
+#=====..#
+#.#.#.#.#
+#.F.#.T.#
+#.W.#.#.#
+#2....#E#
+#########
+
+@snowleopard-ledges/cart_ledge
+tier: small
+rule: The cart rail runs down the cliff side. The chest sits where the rail begins.
+sig: no
+for: treasure,puzzle
+title: The Cart Ledge
+#########
+#S..#..C#
+#.#.#.#=#
+#.#...#=#
+#.###.#=#
+#..1W..=#
+###.###=#
+#2.T..=E#
+#########
+
+@snowleopard-ledges/ore_door
+tier: small
+rule: A miners' door shuts the lower ledge. The key is up by the rail.
+sig: no
+for: fight,puzzle
+title: The Ore Door
+#########
+#S..#.K.#
+#.#.#.#.#
+#.#=====#
+#.#.#####
+#.F.D...#
+###.#=1.#
+#..T#==E#
+#########
+
+@snowleopard-ledges/leopard_perch
+tier: small
+rule: The snow leopard's perch, high and cold. A rail runs along its foot.
+sig: no
+for: treasure,mystery
+title: The Leopard Perch
+#########
+#S......#
+#.##W##.#
+#.#1..#.#
+#.#.C.#.#
+#.##.##.#
+#..=====#
+#2..T..E#
+#########
+
+@snowleopard-ledges/the_ledges
+tier: standard
+rule: The long ledges themselves. The rail runs round the whole cliff; the miners' chest is in a cave off it.
+sig: yes
+for: fight,treasure
+title: The Ledges
+#############
+#S==========#
+#.#########=#
+#.#1....W.#=#
+#.#.#####.#=#
+#...#C.F..#=#
+###.#.###.#=#
+#...#...#.#=#
+#.#####.#.#=#
+#.......#..=#
+#.#W###.#####
+#2..T......E#
+#############
+
+@snowleopard-ledges/frozen_drift
+tier: standard
+rule: A frozen drift with a shrine in a locked hut. The key is near the way in.
+sig: no
+for: mystery,puzzle
+title: The Frozen Drift
+#############
+#S..#...#...#
+#.K.#.#.#.#.#
+#...#.#...#.#
+##.##.#####.#
+#.....======#
+#.#####.#####
+#.#M..#.#.1.#
+#.#...D.#...#
+#.#####.#.#.#
+#..W....=.#.#
+#2..T.#.=..E#
+#############
+
+@snowleopard-ledges/snow_tunnels
+tier: standard
+rule: Tunnels under the snow. A rail runs along the bottom, and something hunts the middle.
+sig: no
+for: fight,mystery
+title: The Snow Tunnels
+#############
+#S....#.....#
+#.###.#.###.#
+#.#1#...#...#
+#.#.#####.###
+#...W.....F.#
+###.###.#####
+#.....#.....#
+#.###.#.###.#
+#.#=======#.#
+#.#.#T#.#.#.#
+#2..#...#..E#
+#############
+
+@snowleopard-ledges/leopard_crag
+tier: standard
+rule: The guardian waits on the crag at the end of the rail, the miners' last chest behind it.
+sig: no
+for: boss
+title: The Leopard Crag
+#############
+#S..#.....#.#
+#.#.#.###.#.#
+#.#=========#
+#.#.#.#.#.#.#
+#...#,,,#...#
+###.#,B,#.###
+#...#,C,#...#
+#.#W#...#W#.#
+#.#.##.##.#.#
+#...........#
+#1.T..#..W.2#
+#############
+
+# The Long Wall Walk: 8 floors (4 small, 3 standard, 1 large boss). Mood: roamer (R + r, a jade dragonfly from the Lair of the Jade Dragon-fly). W = loose stones. DRAFT names (2.9.89).
+
+@the-long-wall-walk/wall_top
+tier: small
+rule: The top of the wall. A dragonfly hunts along the middle walk.
+sig: no
+for: fight,mystery
+title: The Wall Top
+#########
+#S.....##
+#.###..W#
+#...#.#.#
+###.#.#.#
+#.Rrrrr.#
+#.#1#.#.#
+#..F...E#
+#########
+
+@the-long-wall-walk/watchtower_store
+tier: small
+rule: A watchtower's store room. The chest is up the tower steps.
+sig: no
+for: treasure,puzzle
+title: The Watchtower Store
+#########
+#S..#.C.#
+#.#.#.#.#
+#.#.....#
+#.##W##.#
+#1.....W#
+###.#.#.#
+#2.T#..E#
+#########
+
+@the-long-wall-walk/gatehouse
+tier: small
+rule: A gatehouse on the wall. The key hangs in the guard room above.
+sig: no
+for: fight,puzzle
+title: The Gatehouse
+#########
+#S..#K..#
+#.#.#.#.#
+#.#.....#
+#.#####D#
+#.F.W#..#
+#..#.#1.#
+#..T.#.E#
+#########
+
+@the-long-wall-walk/beacon_loop
+tier: small
+rule: A beacon tower with a walk round it. The dragonfly circles the beacon; time your step.
+sig: no
+for: treasure,mystery
+title: The Beacon Loop
+#########
+#S..#...#
+#.#.#.1.#
+#.#.....#
+#..Rrrr.#
+#.#r##r.#
+#C.rrrr.#
+#2.W.T.E#
+#########
+
+@the-long-wall-walk/the_long_wall
+tier: standard
+rule: The long wall itself. The dragonfly patrols its whole length; cross it when its back is turned.
+sig: yes
+for: fight,treasure
+title: The Long Wall
+#############
+#S..#.......#
+#.#.#.#####.#
+#.#...#1..#.#
+#.#####.#.#.#
+#...........#
+#Rrrrrrrrrr.#
+#.#.#.#.#.#.#
+#.#C#.#F#.#.#
+#.###.###.#.#
+#...W.....#.#
+#2..#..T...E#
+#############
+
+@the-long-wall-walk/garrison
+tier: standard
+rule: An old garrison in the wall. The shrine is in a locked room; the key is near the way in.
+sig: no
+for: mystery,puzzle
+title: The Garrison
+#############
+#S..#.....#.#
+#.K.#.###.#.#
+#...#.#M#...#
+##.##.#D#.###
+#.....#.#...#
+#.###.#.###.#
+#.#1..#.....#
+#.#.####.##.#
+#.#....W..#.#
+#.####.##.#.#
+#2..T......E#
+#############
+
+@the-long-wall-walk/windy_steps
+tier: standard
+rule: Windy steps down the wall's inside. The dragonfly hunts the stair landing.
+sig: no
+for: fight,mystery
+title: The Windy Steps
+#############
+#S.....#....#
+#.#.##.#.##.#
+#.#..#...#..#
+#.##.#####.##
+#....#Rrrr..#
+###.##.##r#.#
+#..1.#.rrr..#
+#.##.#.##.#.#
+#..F.#.#..#.#
+#.####.#W##.#
+#2..T......E#
+#############
+
+@the-long-wall-walk/jade_tower
+tier: large
+rule: The jade tower at the end of the wall. The guardian keeps the tower's chest.
+sig: no
+for: boss
+title: The Jade Tower
+###############
+#S...#.....#..#
+#.##.#.###.#..#
+#.#.....#.....#
+#.#.###.#.###.#
+#...#.......#.#
+###.#.#,B,#.#.#
+#...#.#.C.#...#
+#.#.#.#...#.#.#
+#.#...##.##.#.#
+#.###.......#.#
+#...W.#.#.W...#
+#.#.#.#1#.#.#.#
+#2..#...T...#.#
+###############
+
+# The Red Rock Songlines: 8 floors (4 small, 3 standard, 1 boss). No mood of the four (plain): W = soft sand. DRAFT names (2.9.89).
+
+@the-red-rock-songlines/song_path
+tier: small
+rule: A song path painted on the rock. Soft sand has drifted over part of it.
+sig: no
+for: fight,mystery
+title: The Song Path
+#########
+#S...#..#
+#.##.#1.#
+#.#..W..#
+#.#.##F.#
+#..W....#
+##.##.#.#
+#2..T.#E#
+#########
+
+@the-red-rock-songlines/ochre_cave
+tier: small
+rule: A cave where ochre was dug for paint. A chest waits in the far corner.
+sig: no
+for: treasure,puzzle
+title: The Ochre Cave
+#########
+#S.#...C#
+#..#.#..#
+#.W..#W.#
+##.#1...#
+#..##.#.#
+#.T...#.#
+#2.W...E#
+#########
+
+@the-red-rock-songlines/dreaming_door
+tier: small
+rule: A painted door shuts the lower cave. The key rests on a ledge up top.
+sig: no
+for: fight,puzzle
+title: The Dreaming Door
+#########
+#S...#K.#
+#.##.#..#
+#.#.....#
+#.####D##
+#.F.W#..#
+#..#.#1.#
+#..T.#.E#
+#########
+
+@the-red-rock-songlines/waterhole
+tier: small
+rule: A waterhole ringed with soft sand. The chest sits beside it.
+sig: no
+for: treasure,mystery
+title: The Waterhole
+#########
+#S......#
+#.#.WW#.#
+#.#W1W#.#
+#...C...#
+###.#.###
+#2..T...#
+#.#W...E#
+#########
+
+@the-red-rock-songlines/the_songlines
+tier: standard
+rule: Where the old songs cross. The singers' chest is hidden at the crossing.
+sig: yes
+for: fight,treasure
+title: The Songlines
+#############
+#S.....#....#
+#.#.##.#.##.#
+#.#..#...#..#
+#.##.#W###.##
+#....WW..1..#
+##.#..W.#.#.#
+#..#.#..#.#.#
+#.##.#.C#...#
+#..F.#.###.##
+##.#...W....#
+#2...#..#..E#
+#############
+
+@the-red-rock-songlines/rock_art_cave
+tier: standard
+rule: A cave of rock art. Its shrine is behind a locked door; the key is near the way in.
+sig: no
+for: mystery,puzzle
+title: The Rock Art Cave
+#############
+#S..K#......#
+#.,..#.####.#
+#.#..#.#..#.#
+#.#.##.#M.#.#
+#...#..##D#.#
+###.#.#.....#
+#...#.#.###.#
+#.#1#.#...#.#
+#.#.###.#.#.#
+#...W...#.#.#
+#2..T.#...#E#
+#############
+
+@the-red-rock-songlines/dune_passage
+tier: standard
+rule: A passage between red dunes. Something waits where the sand is deepest.
+sig: no
+for: fight,mystery
+title: The Dune Passage
+#############
+#S...#......#
+#.##.#.####.#
+#.#..W.#1...#
+#.#.##.#.####
+#...#..#....#
+###.#.##.##.#
+#...#.F...#.#
+#.###.###.#.#
+#...W.#T#.#.#
+#.#.#.#.#.#.#
+#2#...#...#E#
+#############
+
+@the-red-rock-songlines/ancestor_rock
+tier: standard
+rule: The guardian sits under the ancestor rock, the oldest chest of the songlines at its back.
+sig: no
+for: boss
+title: The Ancestor Rock
+#############
+#S..W.....#.#
+#.#.#.###.#.#
+#.#.......#.#
+#.##.#.#.##.#
+#....,,,....#
+###.#,B,#.###
+#...#.C.#...#
+#.#.#...#.#.#
+#.#W##.##W#.#
+#...........#
+#1.T..W....2#
 #############

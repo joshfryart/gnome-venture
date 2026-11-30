@@ -79,9 +79,9 @@ ok('the table user_items_ever exists and the older gnome was filled once (row 0)
 ok('leaves = never-owned items (' . count(array_filter($got)) . ' of ' . count($got) . ')', $want === $got, json_encode(array_keys(array_filter($want, fn($v, $k) => $v !== $got[$k], ARRAY_FILTER_USE_BOTH))));
 ok('some leaves and some without', count(array_filter($got)) > 0 && count(array_filter($got)) < count($got));
 ok('an owned item has no leaf', !array_filter($t1, fn($t) => $t[0] === $owned1 && $t[1]));
-ok('the badge: title, aria-label and hidden text "New to you", 16 px art with a 2x srcset',
+ok('the badge: title, aria-label and hidden text "New to you", 16 px art, the 32 px art in a width srcset (2.9.89: 24 px on wide screens)',
     str_contains($h1, '<span class="itm__new" role="img" title="New to you" aria-label="New to you">') && str_contains($h1, '<span class="vh">New to you</span>')
-    && preg_match('~ico-new-leaf\.png[^"]*" srcset="[^"]*ico-new-leaf-2x\.png[^" ]* 2x" width="16" height="16" alt=""~', $h1));
+    && preg_match('~ico-new-leaf\.png[^"]*" srcset="[^"]*ico-new-leaf\.png[^" ]* 16w, [^"]*ico-new-leaf-2x\.png[^" ]* 32w" sizes="\(min-width: 1000px\) 24px, 16px" width="16" height="16" alt=""~', $h1));
 if (str_contains($h1, 'class="sl-locked"')) ok('the seed ladder\'s "Not on the shelf yet" list: leaves too', str_contains($h1, '<span class="sl-newleaf" role="img" title="New to you"'));
 else echo "   (no seed ladder list on this shelf)\n";
 ok('the sheet of a leafed item says so', str_contains($h1, 'You have never owned one.'));
@@ -114,7 +114,7 @@ ok('no leaf, no strip', !str_contains($hOff, 'itm__new') && !str_contains($hOff,
 setg('stop_marks_open', '1');
 
 echo "== not on non-shelf pages\n";
-foreach (['shop.php?id=' . $sid . '&tab=sell' => 'the Sell tab', 'inventory.php' => 'the Satchel', 'market.php?t=stall' => 'My stall', 'here.php' => 'the stop page'] as $p => $name) {
+foreach (['shop.php?id=' . $sid . '&tab=sell' => 'the Sell tab', 'inventory.php' => 'the Satchel', 'market.php?t=stall' => 'My stall'] as $p => $name) {   // 2.9.89: a stop's stall has leaves now (tests/leaf_scope.php)
     $hp = $get($p);
     ok("$name: no leaf", strlen($hp) > 500 && !str_contains($hp, 'itm__new') && !str_contains($hp, 'New to you'));
 }

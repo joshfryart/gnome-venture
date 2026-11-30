@@ -36,7 +36,7 @@ $k = 'drum_skins_pulled_tight';
 $with([$k]);
 $base = $at($k) + ['group' => ['energy'], 'kind' => 'check'];
 ok('no festival: 0', mark_pct($uid, 'stopcoin', $base + ['fest' => []]) === 0);
-ok('festival day: 3', mark_pct($uid, 'stopcoin', $base + ['fest' => ['1']]) === 3);
+ok('festival day: 4 (2.9.89: raised from 3)', mark_pct($uid, 'stopcoin', $base + ['fest' => ['1']]) === 4);
 ok('fest not passed: 0', mark_pct($uid, 'stopcoin', $base) === 0);
 ok('twice gives the same number', mark_pct($uid, 'stopcoin', $base + ['fest' => ['1']]) === mark_pct($uid, 'stopcoin', $base + ['fest' => ['1']]));
 
@@ -44,8 +44,8 @@ echo "== F15 fishing and gathering acts (tag)\n";
 $k = 'pandanus_rope_rails';
 $with([$k]);
 $base = $at($k) + ['group' => ['energy'], 'kind' => 'collect'];
-ok('fish act: 3', mark_pct($uid, 'stopcoin', $base + ['tag' => ['fish']]) === 3);
-ok('gather act: 3', mark_pct($uid, 'stopcoin', $base + ['tag' => ['gather']]) === 3);
+ok('fish act: 4 (2.9.89: raised from 3)', mark_pct($uid, 'stopcoin', $base + ['tag' => ['fish']]) === 4);
+ok('gather act: 4', mark_pct($uid, 'stopcoin', $base + ['tag' => ['gather']]) === 4);
 ok('play act: 0', mark_pct($uid, 'stopcoin', $base + ['tag' => ['play']]) === 0);
 
 echo "== F16 craft and trade checks\n";

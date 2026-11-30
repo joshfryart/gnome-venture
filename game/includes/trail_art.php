@@ -224,6 +224,28 @@ function trail_decor_edit(int $routeId, int $sec): ?array
     return $all[$routeId . ':' . $sec] ?? null;
 }
 
+/**
+ * 2.9.89 (route review g3#20): a route whose authored trail map (data/trail_maps/*_30x18.json) has more stretches than routes.steps never
+ * walks its last ones: the lair routes 389, 402 and 415 had 5 stretches and steps 4 (the walk said "Section x of 4", the 5th, with the lair's
+ * gates and the boss, was never reached), and 315, 327, 340, 363 and 377 had 5 and steps 3 (roads.php gives a side path 2 + level / 8 steps).
+ * Sets steps to the authored count where the route row is the authored one (its two places carry the map's from / to names) and its steps are
+ * fewer; never lowers a count, never touches a route with no map. Walks already under way keep their own section count (the Trail scene's S and
+ * expeditions.steps_total were fixed when they started), so only new walks see the extra stretch. Idempotent; returns the routes changed.
+ */
+function trail_steps_match_authored(): int
+{
+    $n = 0;
+    foreach (trail_authored_all() as $id => $r) {
+        $want = min(6, count($r['sections'] ?? []));
+        $row = q_one('SELECT r.id, r.steps, la.name AS an, lb.name AS bn FROM routes r JOIN locations la ON la.id = r.a_id JOIN locations lb ON lb.id = r.b_id WHERE r.id = ?', [(int)$id]);
+        if (!$row || $want < 1 || (int)$row['steps'] >= $want) continue;
+        $names = [(string)$row['an'], (string)$row['bn']];
+        if (!in_array((string)($r['from'] ?? ''), $names, true) || !in_array((string)($r['to'] ?? ''), $names, true)) continue;   // another site's route under that id
+        $n += q('UPDATE routes SET steps = ? WHERE id = ? AND steps = ?', [$want, (int)$id, (int)$row['steps']])->rowCount();
+    }
+    return $n;
+}
+
 /** How many sections an authored route has (0 = not authored). */
 function trail_authored_count(int $routeId): int
 {
@@ -412,13 +434,19 @@ function trail_art_svg(array $map, array $state): string
     $o .= '<defs><linearGradient id="tmfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' . $under . '" stop-opacity="0"/><stop offset="1" stop-color="' . $under . '" stop-opacity="1"/></linearGradient>'
         . '<linearGradient id="tmfadex" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="' . $under . '" stop-opacity="1"/><stop offset="1" stop-color="' . $under . '" stop-opacity="0"/></linearGradient></defs>';
     $o .= '<rect width="' . $W . '" height="' . $H . '" fill="' . $under . '"/>';
-    $o .= '<image href="' . e(trail_ground_url((int)$art['route'], (int)$art['sec'] + 1, trail_art_sfx($art))) . '" x="' . $n(-$x0 * $C) . '" y="' . $n(-$y0 * $C - TRAIL_ART_PAD * $k)
-        . '" width="' . $n($map['w'] * $C) . '" height="' . $n(($map['h'] * TRAIL_ART_PX + TRAIL_ART_PAD) * $k) . '"/>';
+    $img = '<image href="' . e(trail_ground_url((int)$art['route'], (int)$art['sec'] + 1, trail_art_sfx($art))) . '" x="' . $n(-$x0 * $C) . '" y="' . $n(-$y0 * $C - TRAIL_ART_PAD * $k)
+        . '" width="' . $n($map['w'] * $C) . '" height="' . $n(($map['h'] * TRAIL_ART_PX + TRAIL_ART_PAD) * $k) . '"';
+    $o .= $img . '/>';
+    // 2.9.89 (route review g3#19): where the window runs past the map's left or right edge (the 9-wide desktop view at a map edge) the ground
+    // goes on as its mirror image under a light shade, instead of a flat band of the edge colour; the tiles there stay walls
+    $lx0 = -$x0 * $C; $rx0 = ($map['w'] - $x0) * $C;
+    $past = '';
+    if ($lx0 > 0 && $lx0 < $W) $past .= $img . ' transform="matrix(-1 0 0 1 ' . $n(2 * $lx0) . ' 0)"/><rect x="0" y="0" width="' . $n($lx0) . '" height="' . $H . '" fill="#0b0a08" opacity=".32"/>';
+    if ($rx0 > 0 && $rx0 < $W) $past .= $img . ' transform="matrix(-1 0 0 1 ' . $n(2 * $rx0) . ' 0)"/><rect x="' . $n($rx0) . '" y="0" width="' . $n($W - $rx0) . '" height="' . $H . '" fill="#0b0a08" opacity=".32"/>';
+    if ($past !== '') $o .= '<g class="tmpast">' . $past . '</g>';
     // v2.5.49: the picture stops at the last row with a hard line; the ground fades into shade over the bottom half tile (and the left edge), so the map does not end on a ruler
     $by = ($map['h'] - $y0) * $C;
     if ($by > 0 && $by < $H + $C) $o .= '<rect x="0" y="' . $n($by - .6 * $C) . '" width="' . $W . '" height="' . $n(.6 * $C) . '" fill="url(#tmfade)"/>';
-    $lx0 = -$x0 * $C;
-    if ($lx0 > 0 && $lx0 < $W) $o .= '<rect x="' . $n($lx0) . '" y="0" width="' . $n(.5 * $C) . '" height="' . $H . '" fill="url(#tmfadex)"/>';
     $walk = $state['walk'] ?? null;
     if ($walk && count($walk['p']) > 1) {
         $o .= '<g class="tmfeet">';

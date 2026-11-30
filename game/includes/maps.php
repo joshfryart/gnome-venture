@@ -480,8 +480,9 @@ function world_map_svg(array $u, ?int $sel = null): string
     // 2.9.7: a red gate on each road with a Seal door closed for this gnome, at the middle of the road's curve
     require_once __DIR__ . '/map_gates.php';
     $gates = map_world_gates($u);
+    $tools = map_tool_gates($u);   // 2.9.89: tunnels and passes without the lantern or staff
     $avoid = [];   // the region name plates and level lines
-    if ($gates) foreach (REGION_MAP as $code => $p) {
+    if ($gates || $tools) foreach (REGION_MAP as $code => $p) {
         if (!isset($regions[$code])) continue;
         $ny = ($p[4] ?? 'b') === 't' ? -$p[3] - 10 : 26; $hw = mb_strlen((string)$regions[$code]['gnomish_name']) * 4.6 + 4;
         $avoid[] = [$p[0] - $hw, $p[1] + min($ny - 14, $ny + 17 - 14), $p[0] + $hw, $p[1] + max($ny + 4, $ny + 17 + 4)];
@@ -496,6 +497,20 @@ function world_map_svg(array $u, ?int $sel = null): string
         $c = road_ctrl($a, $b);
         [$gx, $gy] = map_gate_road_point(fn(float $t) => map_bez($a, $c, $b, $t), $avoid);
         $svg .= map_gate_svg($gx, $gy, $gates[$rid]);
+        $avoid[] = [$gx - 13, $gy - 13, $gx + 13, $gy + 13];
+    }
+    // 2.9.89: a tunnel or a pass with its lantern or staff badge: halfway along its side trail when the place it leads to is drawn, else beside the stop
+    foreach ($tools as $t) {
+        if (!isset($pos[$t['on']])) continue;
+        [$x, $y] = $pos[$t['on']];
+        $mid = isset($places[$t['off']], $pos[$t['off']]) && ($sideOf[$t['off']] ?? 0) === $t['on'] ? [($x + $pos[$t['off']][0]) / 2, ($y + $pos[$t['off']][1]) / 2] : null;
+        if ($mid && !array_filter($avoid, fn($b) => $mid[0] > $b[0] - 11 && $mid[0] < $b[2] + 11 && $mid[1] > $b[1] - 11 && $mid[1] < $b[3] + 11)) [$gx, $gy] = $mid;   // halfway, unless that is on a name plate
+        else {
+            $o = $pos[$t['off']] ?? [$x, $y - 1];
+            [$gx, $gy] = map_gate_spot((float)$x, (float)$y, 15.0, $avoid, (float)($o[0] - $x), (float)($o[1] - $y) ?: -1.0);
+        }
+        $svg .= map_gate_svg($gx, $gy, $t['c'], 22, 0, 0, $t['id']);
+        $avoid[] = [$gx - 11, $gy - 11, $gx + 11, $gy + 11];
     }
     // You, on top of everything
     $me = player_map_pos($u);
@@ -532,9 +547,9 @@ function map_bez(array $a, array $c, array $b, float $t): array
  * Markers sit in a .ms group that site.js scales (--zs) so they stay a readable size as the map zooms.
  * $selId = the place being looked at (world.php?go=ID), always named.
  */
-function region_map_svg(array $u, int $regionId, int $selId = 0, bool $focus = false): string
+function region_map_svg(array $u, int $regionId, int $selId = 0, bool $focus = false, bool $whole = false): string
 {
-    if (map_v2_on() && ($M = map2_model($u, $regionId, $selId, 0, 0))) return region_map2_svg($M);   // 2.8.93 Map v2: the lit floor map (callers that want the whole widget use region_map_block)
+    if (map_v2_on() && ($M = map2_model($u, $regionId, $selId, 0, 0))) return region_map2_svg($whole ? $M + ['whole' => true] : $M);   // 2.9.89 $whole: Wren's whole map (every stop with its state badge)   // 2.8.93 Map v2: the lit floor map (callers that want the whole widget use region_map_block)
     require_once __DIR__ . '/region_layout.php';
     require_once __DIR__ . '/scene.php';
     $reg = q_one('SELECT * FROM regions WHERE id = ?', [$regionId]);
@@ -558,7 +573,7 @@ function region_map_svg(array $u, int $regionId, int $selId = 0, bool $focus = f
     $items = [];
     foreach ($L['slots'] as $id => $s) {
         $seen = $s['type'] === 'far' || $s['type'] === 'town' || place_known($uid, $s['loc']);
-        if ($s['type'] === 'off' && !$seen) continue;
+        if ($s['type'] === 'off' && !$seen && !($whole && in_array((string)$s['loc']['kind'], ['village', 'haven'], true))) continue;   // 2.9.89 the whole map: every stop of the area, found or not
         $items[$id] = ['x' => (float)$s['x'], 'y' => (float)$s['y'], 'r' => $s['r'], 'loc' => $s['loc'], 'type' => $s['type'], 'k' => $s['type'] === 'off' ? $s['kind'] : 'village',
             'side' => $s['side'], 'farname' => $s['farname'], 'seen' => $seen, 'anchor' => $s['anchor'], 'ruin' => isset($ruins[$id])];
     }
@@ -706,7 +721,7 @@ function region_map_svg(array $u, int $regionId, int $selId = 0, bool $focus = f
         if ($id === 0) { $gap = 0; continue; }
         if (isset($labels[$id])) continue;
         $it = $items[$id];
-        if ($it['type'] === 'stop' && !$it['seen']) continue;   // ❔ says it all
+        if (in_array($it['type'], ['stop', 'off'], true) && !$it['seen']) continue;   // ❔ says it all (2.9.89: an unfound place on the whole map too)
         if ($gap === 0 && $it['type'] === 'town') continue;   // the town has its corner caption
         $txt = $it['type'] === 'far' ? $it['farname'] : mb_strimwidth((string)$it['loc']['name'], 0, 28, '…');
         $try = ['below', 'above', 'right', 'left', 'below+', 'below-', 'above+', 'above-', 'se', 'sw', 'ne', 'nw'];
@@ -723,7 +738,7 @@ function region_map_svg(array $u, int $regionId, int $selId = 0, bool $focus = f
     }
     foreach ($order as $id) {   // v2.0.61: no room at this size: named below the marker once zoomed in
         $it = $items[$id];
-        if (isset($labels[$id]) || $it['type'] === 'town' || ($it['type'] === 'stop' && !$it['seen'])) continue;
+        if (isset($labels[$id]) || $it['type'] === 'town' || (in_array($it['type'], ['stop', 'off'], true) && !$it['seen'])) continue;
         $txt = $it['type'] === 'far' ? $it['farname'] : mb_strimwidth((string)$it['loc']['name'], 0, 28, '…');
         $labels[$id] = [$wrap($txt), [$it['x'], $it['y'] + $it['r'] + 2 + $FS, 'middle'], true];
     }
@@ -766,7 +781,7 @@ function region_map_svg(array $u, int $regionId, int $selId = 0, bool $focus = f
             . '<circle class="dot' . ($seen ? '' : ' new') . '" r="' . $r . '" fill="' . $fillC . '" stroke="' . $strokeC . '" stroke-width="2.5"' . ($seen ? '' : ' stroke-dasharray="4 3"') . '/>'
             . ($isFar ? '<text y="5" text-anchor="middle" font-size="14" font-weight="700" fill="#6b4a00" transform="rotate(' . ($sideRot[$it['side']] ?? 0) . ')">➜</text>'
                 : '<text y="' . ($isTown ? 6 : 5) . '" text-anchor="middle" font-size="' . ($isTown ? 16 : ($small ? 11 : 13)) . '"' . ($seen || $art !== '' ? '' : ' opacity="0.7"') . '>' . ($isMe ? '🎩' : $icon) . '</text>')
-            . $badge . $ruin . ($seen && !$isTown && !$isFar && setting('stop_art_states_open') === '1' ? (function () use ($uid, $l, $r): string { require_once __DIR__ . '/stop_art.php'; return stop_art_badge_svg($uid, $l, $r); })() : '') . $palMark . $lab;   // 2.8.101 stop art states: the state badge
+            . $badge . $ruin . (($seen || $whole) && !$isTown && !$isFar && setting('stop_art_states_open') === '1' ? (function () use ($uid, $l, $r): string { require_once __DIR__ . '/stop_art.php'; return stop_art_badge_svg($uid, $l, $r); })() : '') . $palMark . $lab;   // 2.8.101 stop art states: the state badge
         $inner = '<g class="ms">' . $inner . '</g>';
         $g = '<g class="rmp k-' . $k . ($isMe ? ' here' : '') . (isset($onRoute[$id]) && !$isMe ? ' onroute' : '') . ($seen ? '' : ' new') . '" transform="translate(' . $x . ' ' . $y . ')">';
         $g .= $isMe ? '<g aria-current="location">' . $inner . '</g>'
@@ -814,7 +829,7 @@ function region_nav(array $u, int $sel): string
  * v0.9.3: a road as a "metro line": a coloured track with a big round stop for every place on it, town to town.
  * Every stop is a link to its "Head to" panel; the stop you're at is filled (🎩), visited stops are solid, new ones hollow (❔).
  */
-function road_board(array $u, array $stops, int $hereId = 0, string $name = ''): string
+function road_board(array $u, array $stops, int $hereId = 0, string $name = '', string $viewRegion = ''): string
 {
     if (!$stops) return '';
     $uid = (int)$u['id'];
@@ -831,6 +846,7 @@ function road_board(array $u, array $stops, int $hereId = 0, string $name = ''):
         $cls = 'mstop' . ($isTown ? ' town' : '') . ($isMe ? ' here' : '') . ($seen ? ' seen' : ' new') . (isset($mine[$id]) ? ' safe' : '') . ($i === 0 ? ' first' : '') . ($i === $n - 1 ? ' last' : '');
         $tag = $isMe ? 'span' : 'a';
         $sub = $isTown && !str_contains((string)$st['name'], (string)$st['region']) ? '<small>' . e((string)$st['region']) . '</small>' : '';
+        if ($sub === '' && !$isTown && $viewRegion !== '' && (string)$st['region'] !== $viewRegion) $sub = '<small class="tag rtag">' . e((string)$st['region']) . '</small>';   // 2.9.89: a stop across the border (Map tab)
         $li .= '<li class="' . $cls . '"><' . $tag . ' class="mpill"' . ($isMe ? ' aria-current="location"' : ' href="' . e(url('world.php?go=' . $id . '#gopanel')) . '"')
             . ' title="' . e($seen ? (string)$st['name'] : 'Not visited yet') . '">'
             . '<span class="mdot">' . ($isMe ? '🎩' : ($isTown ? '🏘️' : ($seen ? $vL[0] : '❔'))) . (isset($mine[$id]) ? '<i>🏡</i>' : '') . '</span>'
@@ -881,7 +897,7 @@ function region_panel(array $u, int $regionId): string
                 if ($st = q_one('SELECT id, name, slug, kind, landscape, region FROM locations WHERE id = ?', [$id])) $stops[] = $st;
             }
             if ($stops && (int)$stops[0]['id'] !== (int)$town['id']) $stops = array_reverse($stops);   // start from this region's town
-            $h .= road_board($u, $stops, (int)$here['id'], (string)$rd['name']);
+            $h .= road_board($u, $stops, (int)$here['id'], (string)$rd['name'], (string)$reg['gnomish_name']);
         }
     }
     // Off-road places: found ones by name, the rest as a count

@@ -28,7 +28,7 @@ $latch = function (string $key) use ($uid, $cat, &$fake): void {
 };
 $reset = function () use ($uid): void {
     foreach (['stop_marks', 'stop_mark_use', 'player_perks'] as $t) q("DELETE FROM $t WHERE user_id = ?", [$uid]);
-    q("DELETE FROM stop_prog WHERE user_id = ? AND location_id = 0 AND k LIKE 'carry:%'", [$uid]);
+    q("DELETE FROM stop_prog WHERE user_id = ? AND location_id = 0 AND k LIKE 'carry:%'", [$uid]);   // 2.9.89: no longer written (old saves may have them)
     mark_held($uid, true);
     player_perks_active($uid, true);
 };
@@ -54,8 +54,8 @@ echo "== off: nothing loads, nothing moves\n";
 setg('stop_marks_open', '0');
 ok('setting defaults to 1, stored 0 on this install (2.8.101: default on; the suite harness installs it 0)', settings_schema()['stop_marks_open']['default'] === '1' && setting('stop_marks_open') === '0');
 ok('helpers are inert: mark_fx 0, context empty, plot owner unread', mark_fx($uid, 'sell') === 0 && mark_ctx_here($uid) === [] && mark_ctx_item(1) === [] && mark_plot_owner(1) === 0);
-ok('mark_more / mark_less: rounded down, no minimum', mark_more(10, 1) === 0 && mark_more(250, 1) === 2 && mark_more(1000, 2) === 20 && mark_more(10, 0) === 0
-    && mark_less(10, 1) === 10 && mark_less(100, 1) === 99 && mark_less(1, 2, 1) === 1 && mark_less(500, 0) === 500 && mark_less(0, 2) === 0);
+ok('mark_more / mark_less: rounded, at least 1 when it fires (2.9.89)', mark_more(10, 1) === 1 && mark_more(250, 1) === 3 && mark_more(1000, 2) === 20 && mark_more(10, 0) === 0 && mark_more(0, 5) === 0
+    && mark_less(10, 1) === 9 && mark_less(100, 1) === 99 && mark_less(1, 2, 1) === 1 && mark_less(2, 2, 1) === 1 && mark_less(500, 0) === 500 && mark_less(0, 2) === 0);
 
 echo "== F01 sell (sell_to_shop)\n";
 $tomato = (int)q_val("SELECT id FROM items WHERE slug = 'tomato'");
@@ -68,7 +68,7 @@ $sale = function () use ($u, $uid, $tomato): array {
 };
 [[$p0, $got0], [$p1, $got1, $floor]] = $both(['level_scales'], $sale);
 ok('off: the shop price', $got0 === $p0, "$got0 vs $p0");
-ok('on: +1% (at least 1), never past the buy-back floor', $got1 === $p1 + min(intdiv($p1, 100), $floor === null ? PHP_INT_MAX : max(0, $floor - $p1)), "$got1 vs $p1 floor " . var_export($floor, true));
+ok('on: +1% (at least 1), never past the buy-back floor', $got1 === $p1 + min(mark_more($p1, 1), $floor === null ? PHP_INT_MAX : max(0, $floor - $p1)), "$got1 vs $p1 floor " . var_export($floor, true));
 
 echo "== F02 buy (shop_price)\n";
 [$off, $on] = $both(['porters_crate'], fn() => shop_price($u(), 1000, 0));
@@ -77,7 +77,7 @@ ok("1% less: $off -> $on", $on === $off - intdiv($off, 100), "$off $on");
 echo "== F03 XP (add_xp)\n";
 $xpDelta = function () use ($uid): int { $b = (int)q_val('SELECT xp FROM users WHERE id = ?', [$uid]); add_xp($uid, 300, 'test'); return (int)q_val('SELECT xp FROM users WHERE id = ?', [$uid]) - $b; };
 [$off, $on] = $both(['up_with_the_lark'], $xpDelta);
-ok("+1% XP: $off -> $on", $on - $off >= 3 && $on - $off <= 4, "$off $on");
+ok("+2% XP (2.9.89: the text says 2%, at least 1): $off -> $on", $on - $off >= 6 && $on - $off <= 8, "$off $on");
 $reset(); $latch('up_with_the_lark');
 db_insert('player_perks', ['user_id' => $uid, 'perk_key' => 'bright_mood', 'meter' => 'cheer', 'until' => gmdate('Y-m-d', strtotime(gclock_my_date() . ' 12:00 UTC +3 days')), 'from_location_id' => 0]);
 player_perks_active($uid, true);
@@ -111,11 +111,11 @@ ok("2% less: $off -> $on", $off === 600 && $on === 588, "$off $on");
 echo "== F07 dish energy (eat_item, its context)\n";
 $soup = $recipeItem('garden-vegetable-soup');
 [, $on] = $both(['second_breakfast'], fn() => mark_fx($uid, 'meal', mark_ctx_here($uid) + mark_ctx_item($soup)));
-ok('home-cooked dish at dawn or by day: 2%, else 0 (' . hollow_daypart() . ')', $on === (in_array(hollow_daypart(), ['dawn', 'day'], true) ? 2 : 0), (string)$on);
+ok('home-cooked dish at dawn or by day: 5% (2.9.89), else 0 (' . hollow_daypart() . ')', $on === (in_array(hollow_daypart(), ['dawn', 'day'], true) ? 5 : 0), (string)$on);
 
 echo "== F08 boost length (buff_minutes)\n";
 [$off, $on] = $both(['packed_by_the_cook'], fn() => buff_minutes($u(), 300, $soup));
-ok("home-cooked: 2% longer: $off -> $on", $on === $off + intdiv($off * 2, 100), "$off $on");
+ok("home-cooked: 2% longer, at least 1 minute: $off -> $on", $on === $off + mark_more($off, 2), "$off $on");
 [$off2, $on2] = $both(['packed_by_the_cook'], fn() => buff_minutes($u(), 300, $tomato));
 ok('a raw crop: unchanged', $off2 === $on2);
 
@@ -173,7 +173,7 @@ ok('off: never an extra point', $off === 0);
 [$off, $on] = $both(['fireside_regular'], fn() => mark_fx($uid, 'check', ['at' => $naTown, 'kind' => 'check']));
 ok('stop checks 1% kinder', $off === 0 && $on === 1);
 [$off, $on] = $both(['swept_steps'], function () use ($uid, $naTown) { $s = 0; for ($i = 0; $i < 100; $i++) $s += mark_more_kept($uid, 'spot', 14, mark_fx($uid, 'spot', mark_ctx_walk($naTown, $naTown))); return $s; });
-ok("spotting: 1% of 14 over 100 tries pays 14 whole points ($off -> $on)", $off === 0 && $on === 14, "$off $on");
+ok("spotting: 4% of 14 gives at least 1 point on each of 100 tries ($off -> $on)", $off === 0 && $on === 100, "$off $on");
 [$off, $on] = $both(['rice_in_the_turn_ups'], fn() => mark_fx($uid, 'trailseed', mark_ctx_here($uid)));
 ok('seed on fast travel: +1%', $off === 0 && $on === 1);
 
@@ -187,7 +187,7 @@ $coinsFor = function (array $act) use ($u, $uid, $naTown): int {
     return (int)q_val('SELECT coins FROM users WHERE id = ?', [$uid]) - $b;
 };
 [$off, $on] = $both(['sound_nets'], fn() => $coinsFor(['at' => $naTown, 'group' => ['energy']]));
-ok("an act that cost energy pays 2% more: $off -> $on", $on === $off + mark_more($off, 2), "$off $on");
+ok("an act that cost energy pays 8% more (2.9.89), at least 1: $off -> $on", $on === $off + mark_more($off, 8), "$off $on");
 [, $on] = $both(['sound_nets'], fn() => $coinsFor([]));
 ok('rewards outside a stop act (a trail sight): unchanged', $on === $off);
 [, $on] = $both(['sound_nets'], fn() => $coinsFor(['at' => $naTown, 'group' => []]));

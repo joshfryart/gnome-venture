@@ -747,7 +747,7 @@ function stop_rewards(array $u, array $loc, string $spec, float $f = 1.0, string
         switch ($k) {
             case 'c':
                 $n = (int)round(((int)$p[0] + (int)($p[1] ?? 0) * $lvl) * $pct * $f);
-                if (($act = mark_act_ctx()) && ($act['at'] ?? 0) === (int)$loc['id']) $n += mark_more_kept($uid, 'stopcoin', $n, mark_fx($uid, 'stopcoin', $act));   // F15 lasting marks: coins from a stop act
+                if (($act = mark_act_ctx()) && ($act['at'] ?? 0) === (int)$loc['id']) $n += mark_more($n, mark_fx($uid, 'stopcoin', $act));   // F15 lasting marks: coins from a stop act
                 if ($n > 0) { q('UPDATE users SET coins = coins + ? WHERE id = ?', [$n, $uid]); $lines[] = '+' . $n . ' ' . setting('currency_name'); }
                 break;
             case 'xp':

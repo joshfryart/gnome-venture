@@ -384,7 +384,7 @@ function mkf_rest_numbers(int $uid, array $u, array $loc, array $a): array
     $sure += mark_fx($uid, 'restenergy', $ctx);
     $prm = stop_spec_params((string)$a['spec']);
     $pct = (int)($prm['heal'] ?? (preg_match('/soak|room_rest|spring/', (string)$a['slug']) ? 100 : hp_pct('hp_rest_percent', 50)));
-    $pct += mark_more($pct, mark_fx($uid, 'heal', $ctx + ['heal' => 'rest']));   // the part under one point is kept for later: never shown
+    $pct += mark_more($pct, mark_fx($uid, 'heal', $ctx + ['heal' => 'rest']));   // at least 1 point when it fires (as the rest act gives)
     return ['energy' => $sure, 'maybe' => $maybe, 'heal' => hp_heal_preview($u, $pct)];
 }
 

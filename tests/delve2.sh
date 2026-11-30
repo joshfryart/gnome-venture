@@ -37,6 +37,7 @@ dbx "UPDATE settings SET value='100000' WHERE name='event_chance'"; dbx "INSERT 
 dbx "UPDATE users SET tour_step=0, level=30, stat_grit=26, stat_hardiness=26, stat_nimble=22, energy=500, coins=5000 WHERE id=$SID"
 dbx "UPDATE expeditions SET status='done' WHERE user_id=$SID"
 
+dbx "INSERT OR REPLACE INTO settings (name, value) VALUES ('pfight_open','0')"   # 2.9.89: puzzle combat is on by default (2.7.57); this suite plays the fights with the old buttons (value=attack), as delvemap does
 echo "== unit tests (no database)"
 php "$HERE/delve2.php" unit "$GAME" > $A 2>&1; tail -1 $A | grep -q 'all unit tests passed' && chk "tests/delve2.php unit" 1 || { chk "tests/delve2.php unit" 0; grep FAIL $A | head; }
 
@@ -57,6 +58,7 @@ dstate() { php "$HERE/delve2.php" state "$GAME" $(EXPID); }
 jq1() { php -r '$j=json_decode(stream_get_contents(STDIN),true); echo '"$1"';'; }
 
 echo "== flag off: the old delve is untouched"
+dbx "INSERT OR REPLACE INTO settings (name, value) VALUES ('delve_v2','0')"   # 2.9.89: on by default; off is set here
 read DID DLOC DLAND DNAME <<< "$(pick delve 0)"; echo "   $DNAME ($DLAND)"; goto $DLOC
 lmact -d do=delve -d lm=$DID
 EX=$(EXPID)
@@ -159,6 +161,10 @@ post adventure.php -d do=palskill:mw-samara-spin >/dev/null; adv
 chk "using it marks it used (disabled, Used this fight) or ends the fight" "$({ ! grep -q 'value="palskill:mw-samara-spin"' $A || grep -q 'Used this fight' $A || grep -q '<span class="o-r">used</span>' $A; } && echo 1)"
 resolve; adv; post adventure.php -d do=leave >/dev/null
 dbx "DELETE FROM ppal_found WHERE user_id=$SID; DELETE FROM settings WHERE name IN ('ppal_open','ppal_party','ppal_boons')"
+
+echo "== 2.9.89 in-process checks on this default install (tests/delve_v2_play.php check: the flip mid-delve, leave and come back, knocked out, pal skills)"
+php -d session.save_path=/tmp "$HERE/delve_v2_play.php" "$GAME" check > $A 2>&1; grep -E '^  (ok|FAIL|skip)' $A
+chk "delve_v2_play.php check" "$([ "$(tail -1 $A)" = ok ] && ! grep -q 'skip pal' $A && echo 1)"
 
 echo
 if [ $FAILS -eq 0 ]; then echo "all delve v2 checks passed"; else echo "$FAILS FAILED"; exit 1; fi

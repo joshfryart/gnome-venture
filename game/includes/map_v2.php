@@ -498,8 +498,9 @@ function world_map2_svg(array $u, ?int $sel = null): string
     // 2.9.7: a red gate on each road with a Seal door closed for this gnome, halfway along its thread
     require_once __DIR__ . '/map_gates.php';
     $gates = map_world_gates($u);
+    $tools = map_tool_gates($u);   // 2.9.89: tunnels and passes without the lantern or staff, as on the region maps
     $avoid = [];   // the region name plates (layout label boxes) and the town markers
-    if ($gates) foreach (REGION_MAP as $code => $p) {
+    if ($gates || $tools) foreach (REGION_MAP as $code => $p) {
         if (!isset($W['regions'][$code])) continue;
         $g = $W['regions'][$code];
         $lb = $g['label'] ?? [$g['x'] - 30, $g['y'] + $g['ry'] + 2, $g['x'] + 30, $g['y'] + $g['ry'] + 14];
@@ -511,8 +512,20 @@ function world_map2_svg(array $u, ?int $sel = null): string
         foreach ($curves as $cv) if (($cv['road'] ?? 0) === $roadId && count($cv['poly']) >= 2) {
             [$gx, $gy] = map_gate_road_point(fn(float $t) => map_poly_at($cv['poly'], $t), $avoid);
             $svg .= map_gate_svg($gx, $gy, $why);
+            $avoid[] = [$gx - 13, $gy - 13, $gx + 13, $gy + 13];
             break;
         }
+    }
+    // 2.9.89: a tunnel or a pass (a side path: its far end is not drawn on this map) has its badged gate beside the road stop it leaves from,
+    // on the side of the place it leads to, clear of the other stops, the name plates and the other gates
+    if ($tools) foreach ($places as $id => $l) $avoid[] = [$pos[$id][0] - 7, $pos[$id][1] - 7, $pos[$id][0] + 7, $pos[$id][1] + 7];
+    foreach ($tools as $t) {
+        if (!isset($pos[$t['on']])) continue;
+        [$x, $y] = $pos[$t['on']];
+        $o = $pos[$t['off']] ?? [$x, $y - 1];
+        [$gx, $gy] = map_gate_spot((float)$x, (float)$y, 15.0, array_filter($avoid, fn($b) => !($b[0] <= $x && $x <= $b[2] && $b[1] <= $y && $y <= $b[3] && $b[2] - $b[0] < 15)), (float)($o[0] - $x), (float)($o[1] - $y) ?: -1.0);
+        $svg .= map_gate_svg($gx, $gy, $t['c'], 22, 0, 0, $t['id']);
+        $avoid[] = [$gx - 11, $gy - 11, $gx + 11, $gy + 11];
     }
     $me = player_map_pos($u);
     if ($me) {
@@ -662,6 +675,7 @@ function region_map2_svg(array $M): string
     }
     $hat = '<circle r="15" fill="#ffe66b" fill-opacity="0.45" stroke="#d9a520" stroke-width="3"/><text y="6" text-anchor="middle" font-size="15">🎩</text>';
     $top = '';
+    $labs = [];   // 2.9.89: the name labels, drawn last in their own layer (map2_labels_svg); mapv2.js places them on screen
     // places off the road
     foreach ($S as $id => $s) {
         if ($s['type'] !== 'off') continue;
@@ -672,11 +686,12 @@ function region_map2_svg(array $M): string
             . ($f ? '<circle r="10.5" fill="#0e0f09" stroke="' . MAPV2_KIND_COL[$k] . '" stroke-width="2"/>' : '<circle r="9" fill="#0e0f09" stroke="#a39f8f" stroke-width="2" stroke-dasharray="2.4 2.4"/>')
             . map2_glyph($k, $f, $f ? 1.2 : 1.05);
         if ($f) {
-            $inner .= map2_plate(0, 19.8, mb_strlen($nm) > 15 ? mb_substr($nm, 0, 14) . '…' : $nm, 7.3);
+            $labs[] = ['for' => $id, 'x' => (int)$s['x'], 'y' => (int)$s['y'], 'r' => 10.5, 'txt' => mb_strlen($nm) > 18 ? mb_substr($nm, 0, 17) . '…' : $nm, 'k' => 'place', 'stop' => $near,
+                'pri' => $isMe ? 0 : ($id === (int)$M['at'] ? 1 : ($near === $sel && $sel ? 3 : 7)), 'side' => 'b', 'cls' => ($near === $sel && $sel ? ' on' : '') . ($isMe ? ' here' : '')];   // 2.9.89: in the label layer
             if (isset($M['plots'][$id])) $inner .= '<text x="9" y="-6" text-anchor="middle" font-size="9">' . ($id === $M['home'] ? '🏡' : '🌱') . '</text>';
             if (isset($M['ruins'][$id])) $inner .= '<text x="-9" y="-6" text-anchor="middle" font-size="8">🏚️</text>';
             if (setting('stop_art_states_open') === '1') { require_once __DIR__ . '/stop_art.php'; $inner .= stop_art_badge_svg((int)$M['u']['id'], $s['loc'], 10); }   // 2.8.101 stop art states: the state badge
-        }
+        } elseif (!empty($M['whole']) && setting('stop_art_states_open') === '1') { require_once __DIR__ . '/stop_art.php'; $inner .= stop_art_badge_svg((int)$M['u']['id'], $s['loc'], 10); }   // 2.9.89 Wren's whole map: unfound stops carry the "not visited" badge
         if (isset($M['pp'][$id]) && !$isMe) $inner .= map2_pal($M['pp'][$id], 10);
         if ($isMe) $inner .= $hat;
         $label = $f ? $nm . ', ' . (MAPV2_KIND_WORD[$k] ?? 'Place') . ' off the road' : 'A place not found yet';
@@ -694,12 +709,9 @@ function region_map2_svg(array $M): string
         $x = (int)$s['x']; $y = (int)$s['y']; $isMe = $id === $here; $isSel = $id === $sel;
         if ($s['type'] === 'far') {
             $nm = (string)$s['farname'];
-            [$lx, $ly, $anc] = ['E' => [-14, 4, 'end'], 'W' => [14, 4, 'start'], 'N' => [0, 22, 'middle'], 'S' => [0, -14, 'middle']][$s['side']] ?? [0, 22, 'middle'];
-            $w = mb_strlen($nm) * 7.8 * 0.59 + 8; $rx = $anc === 'end' ? $lx - $w : ($anc === 'start' ? $lx : $lx - $w / 2);
             $inner = '<circle class="hit" r="24" fill="#ffffff" fill-opacity="0"/><circle r="9" fill="#0e0f09" stroke="#f0c85a" stroke-width="2"/>'
-                . '<text y="4.5" text-anchor="middle" font-size="12" font-weight="700" fill="#f0c85a" transform="rotate(' . ($sideRot[$s['side']] ?? 0) . ')">➜</text>'
-                . '<g class="plate"><rect x="' . round($rx, 1) . '" y="' . ($ly - 7.5) . '" width="' . round($w, 1) . '" height="11" rx="2" fill="#0e0f09" fill-opacity="0.88"/>'
-                . '<text x="' . $lx . '" y="' . $ly . '" text-anchor="' . $anc . '" font-size="7.8" font-weight="700" fill="#f4ead0">' . e($nm) . '</text></g>';
+                . '<text y="4.5" text-anchor="middle" font-size="12" font-weight="700" fill="#f0c85a" transform="rotate(' . ($sideRot[$s['side']] ?? 0) . ')">➜</text>';
+            $labs[] = ['for' => $id, 'x' => $x, 'y' => $y, 'r' => 9, 'txt' => $nm, 'k' => 'exit', 'stop' => 0, 'pri' => 6, 'side' => ['E' => 'l', 'W' => 'r', 'N' => 'b', 'S' => 't'][$s['side']] ?? 'b', 'cls' => ''];
             $svg .= '<g class="rmp mv2-exit" transform="translate(' . $x . ' ' . $y . ')"><a href="' . e(url('world.php?go=' . $id . '#gopanel')) . '" aria-label="' . e('Road on to ' . $nm) . '"><g class="ms">' . $inner . '</g></a></g>';
             continue;
         }
@@ -715,14 +727,15 @@ function region_map2_svg(array $M): string
             . (!$seen ? '<text y="2.6" text-anchor="middle" font-size="7">❔</text>' : '')
             . (isset($M['plots'][$id]) ? '<text x="8" y="-5" text-anchor="middle" font-size="9">' . ($id === $M['home'] ? '🏡' : '🌱') . '</text>' : '')
             . (isset($M['pp'][$id]) && !$isMe ? map2_pal($M['pp'][$id], 11) : '')
-            . ($seen && !$isTown && setting('stop_art_states_open') === '1' ? (function () use ($M, $s): string { require_once __DIR__ . '/stop_art.php'; return stop_art_badge_svg((int)$M['u']['id'], $s['loc'], 8); })() : '')   // 2.8.101 stop art states: the state badge
-            . ($nm !== '' && ($isTown || $list || $isSel) ? map2_plate(max(38 - $x, min($W - 38 - $x, 0)), -12.6, $nm, 7.8, $isSel ? '#ffe38a' : '#f4ead0') : '')
+            . (($seen || !empty($M['whole'])) && !$isTown && setting('stop_art_states_open') === '1' ? (function () use ($M, $s): string { require_once __DIR__ . '/stop_art.php'; return stop_art_badge_svg((int)$M['u']['id'], $s['loc'], 8); })() : '')   // 2.8.101 stop art states: the state badge
             . ($isMe ? $hat : '');
+        if ($nm !== '' && ($isTown || $list || $isSel || $isMe)) $labs[] = ['for' => $id, 'x' => $x, 'y' => $y, 'r' => $isMe ? 15 : ($isTown ? 8.4 : 6.6), 'txt' => $nm, 'k' => $isTown ? 'town' : 'stop',
+            'stop' => $list ? $id : 0, 'pri' => $isMe ? 0 : ($isSel ? 2 : ($isTown ? 4 : 5)), 'side' => 't', 'cls' => ($isSel ? ' on sel' : '') . ($isMe ? ' here' : '')];
         $label = $nm !== '' ? $nm : 'A stop on the road you have not visited yet';
         if ($list) $label .= ', ' . count($list) . ' ' . (count($list) === 1 ? 'place' : 'places') . ' off the road, ' . $nf . ' found';
         $cls = 'rmp mv2-stop' . ($isTown ? ' k-town' : '') . ($seen ? '' : ' new') . ($isSel ? ' on' : '') . ($isMe ? ' here' : '');
         $href = $list ? map2_near_url($rid, $id) : url('world.php?go=' . $id . '#gopanel');
-        $g = '<g class="' . $cls . '"' . ($list ? ' data-stop="' . $id . '"' : '') . ' transform="translate(' . $x . ' ' . $y . ')">'
+        $g = '<g class="' . $cls . '"' . ($list ? ' data-stop="' . $id . '"' : '') . ' data-sid="' . $id . '" transform="translate(' . $x . ' ' . $y . ')">'   // 2.9.89 data-sid: every stop (Map notes chips)
             . ($isMe && !$list ? '<g aria-current="location"><g class="ms"><title>' . e($label) . ' (you are here)</title>' . $inner . '</g></g>'
                 : '<a href="' . e($href) . '" aria-label="' . e($label . ($isMe ? ' (you are here)' : '')) . '"' . ($isMe ? ' aria-current="location"' : '') . '><g class="ms">' . $inner . '</g></a>')
             . '</g>';
@@ -732,7 +745,35 @@ function region_map2_svg(array $M): string
         $door = $g['kind'] === 'door';
         $svg .= map_gate_svg($g['x'], $g['y'], $g['c'] ?? $g['why'], 15, $door ? $g['off'][0] : 0, $door ? $g['off'][1] : 0, $g['id']);
     }
-    return $svg . $top . '</svg>';
+    return $svg . $top . map2_labels_svg($labs) . '</svg>';
+}
+
+const MAPV2_LABEL_PX = 12;   // 2.9.89: the name labels' size on screen at every zoom (mapv2.js scales the layer by 1 / zoom); 11 px is the floor
+
+/**
+ * 2.9.89 The name labels of the region map, in one layer over everything: [['for' => slot id, 'x', 'y' => the marker, 'r' => its radius (units),
+ * 'txt', 'k' => place|stop|town|exit, 'stop' => the stop it belongs to (0 = none), 'pri' => 0 first .. 7 last, 'side' => t|b|l|r preferred, 'cls']].
+ * Each sits on its preferred side of its marker (the view without JavaScript); mapv2.js keeps them MAPV2_LABEL_PX on screen and places them
+ * greedily (priority order: you are here, the place being looked at, the chosen stop and its places, the town, stops, exits, the rest), trying
+ * 8 sides and then two leader distances, so no label covers another, a red gate or a marker; one with no room is hidden until there is.
+ */
+function map2_labels_svg(array $labs): string
+{
+    if (!$labs) return '';
+    usort($labs, fn($a, $b) => [$a['pri'], $a['for']] <=> [$b['pri'], $b['for']]);
+    $fs = MAPV2_LABEL_PX; $h = round($fs * 1.44, 1);
+    $o = '<g class="mv2-labels" aria-hidden="true">';
+    foreach ($labs as $l) {
+        $w = round(mb_strlen($l['txt']) * $fs * 0.59 + 8, 1);
+        $r = (float)$l['r'];
+        [$dx, $dy] = match ($l['side']) { 't' => [0, -$r - 2 - $h / 2], 'l' => [-$r - 2 - $w / 2, 0], 'r' => [$r + 2 + $w / 2, 0], default => [0, $r + 2 + $h / 2] };
+        $o .= '<g class="mv2-lab k-' . $l['k'] . $l['cls'] . '"' . ($l['stop'] ? ' data-stop="' . (int)$l['stop'] . '"' : '') . ' data-for="' . (int)$l['for'] . '" data-mx="' . $l['x'] . '" data-my="' . $l['y'] . '" data-mr="' . $r . '" data-pri="' . (int)$l['pri'] . '" data-side="' . $l['side'] . '"'
+            . ' transform="translate(' . round($l['x'] + $dx, 1) . ' ' . round($l['y'] + $dy, 1) . ')">'
+            . '<line class="ldr" x1="0" y1="0" x2="0" y2="0" stroke="#f4ead0" stroke-width="1.5" stroke-opacity="0.8"/>'
+            . '<rect x="' . -$w / 2 . '" y="' . -$h / 2 . '" width="' . $w . '" height="' . $h . '" rx="3" fill="#0e0f09" fill-opacity="0.9"/>'
+            . '<text y="' . round($fs * 0.36, 1) . '" text-anchor="middle" font-size="' . $fs . '" font-weight="700" fill="' . (str_contains($l['cls'], 'sel') ? '#ffe38a' : '#f4ead0') . '">' . e($l['txt']) . '</text></g>';
+    }
+    return $o . '</g>';
 }
 
 /** One role tag ('' when tags are off, the place is not found, or it has no role). */
@@ -741,6 +782,16 @@ function map2_role_tag(array $M, int $id): string
     $role = (string)($M['L']['slots'][$id]['role'] ?? '');
     if (!$M['tags'] || !$M['seen'][$id] || $role === '') return '';
     return $role === 'main' ? ' <span class="tag">Main line</span>' : ' <span class="tag alt">Side quest</span>';
+}
+
+/**
+ * 2.9.89: the small region chip on a sheet or stop-list row for a place across the border (a stop or place of a neighbouring region drawn on this
+ * region's map); '' for this region's own places, so a crowded list stays quiet.
+ */
+function map2_region_tag(array $M, int $id): string
+{
+    $r = (string)($M['L']['slots'][$id]['loc']['region'] ?? '');
+    return $r !== '' && $r !== (string)$M['reg']['gnomish_name'] ? ' <span class="tag rtag" title="' . e('In ' . $r . ', across the border') . '">' . e($r) . '</span>' : '';
 }
 
 /** The bottom sheet: one group of rows per stop with places, all hidden but the selected one. */
@@ -760,7 +811,7 @@ function map2_sheet_html(array $M): string
         if ($sid === $sel) { $t1 = $g1; $t2 = $g2; }
         $isHere = $sid === (int)$M['here'];
         $r = '<li class="mv2-row stop" id="mv2-r-' . $sid . '"><span class="mv2-ico mv2-dot' . ($stop['type'] === 'town' ? ' town' : '') . '" aria-hidden="true"></span>'
-            . '<span class="mv2-rt"><b>' . e($snm !== '' ? $snm : 'A stop you have not visited yet') . '</b><small>' . ($stop['type'] === 'town' ? 'Town' : 'Stop on the road') . map2_role_tag($M, $sid) . '</small></span>'
+            . '<span class="mv2-rt"><b>' . e($snm !== '' ? $snm : 'A stop you have not visited yet') . '</b><small>' . ($stop['type'] === 'town' ? 'Town' : 'Stop on the road') . map2_role_tag($M, $sid) . map2_region_tag($M, $sid) . '</small></span>'
             . ($isHere ? '<span class="chip">You are here</span>' : '<a class="btn small mv2-go" href="' . e(url('world.php?go=' . $sid . '#gopanel')) . '" aria-label="' . e('Go to ' . ($snm !== '' ? $snm : 'this stop')) . '">Go</a>') . '</li>';
         foreach ($list as $pid) {
             $p = $S[$pid]; $f = $M['seen'][$pid]; $k = isset(MAPV2_GLYPH[$p['kind']]) ? (string)$p['kind'] : 'village';
@@ -769,11 +820,11 @@ function map2_sheet_html(array $M): string
             if ($f) {
                 $nm = (string)$p['loc']['name'];
                 $r .= '<li class="mv2-row found' . $at . '" id="mv2-r-' . $pid . '">' . map2_row_icon($k, true)
-                    . '<span class="mv2-rt"><b>' . e($nm) . '</b><small>' . e((MAPV2_KIND_WORD[$k] ?? 'Place') . ' · off the road from ' . $where) . map2_role_tag($M, $pid) . (isset($M['ruins'][$pid]) ? ' 🏚️' : '') . '</small></span>'
+                    . '<span class="mv2-rt"><b>' . e($nm) . '</b><small>' . e((MAPV2_KIND_WORD[$k] ?? 'Place') . ' · off the road from ' . $where) . map2_role_tag($M, $pid) . map2_region_tag($M, $pid) . (isset($M['ruins'][$pid]) ? ' 🏚️' : '') . '</small></span>'
                     . ($pid === (int)$M['here'] ? '<span class="chip">You are here</span>' : '<a class="btn small mv2-go" href="' . e(url('world.php?go=' . $pid . '#gopanel')) . '" aria-label="' . e('Go to ' . $nm) . '">Go</a>') . '</li>';
             } else {
                 $r .= '<li class="mv2-row unfound' . $at . '" id="mv2-r-' . $pid . '">' . map2_row_icon($k, false)
-                    . '<span class="mv2-rt"><b>A place not found yet</b><small>' . e('Wander off the road near ' . $where . ' to find it') . '</small></span><span class="chip">?</span></li>';
+                    . '<span class="mv2-rt"><b>A place not found yet</b><small>' . e('Wander off the road near ' . $where . ' to find it') . map2_region_tag($M, $pid) . '</small></span><span class="chip">?</span></li>';
             }
         }
         $rows .= '<ul class="mv2-grp" data-stop="' . $sid . '" data-t1="' . e($g1) . '" data-t2="' . e($g2) . '"' . ($sid === $sel ? '' : ' hidden') . '>' . $r . '</ul>';
@@ -799,13 +850,13 @@ function map2_stops_html(array $M): string
         $nf = 0; foreach ($list as $pid) if ($M['seen'][$pid]) $nf++;
         $nm = map2_stop_name($M, $sid);
         $h .= '<a class="mv2-stopl" href="' . e(map2_near_url((int)$M['rid'], $sid)) . '" data-stop="' . $sid . '"' . ($sid === (int)$M['sel'] ? ' aria-current="true"' : '') . '>'
-            . '<span>' . e($nm !== '' ? $nm : 'A stop you have not visited yet') . '</span><span class="chip">' . $nf . '/' . count($list) . ' found</span></a>';
+            . '<span>' . e($nm !== '' ? $nm : 'A stop you have not visited yet') . map2_region_tag($M, $sid) . '</span><span class="chip">' . $nf . '/' . count($list) . ' found</span></a>';
     }
     return $h === '' ? '' : '<nav class="mv2-stops" aria-label="Stops with places off the road"><h4>Stops with places off the road</h4>' . $h . '</nav>';
 }
 
-/** The v2 region map widget (map, controls, bottom sheet, stop list), or '' when this region is not on v2. */
-function region_map_block(array $u, int $regionId, int $selId = 0, bool $focus = false, int $nearId = 0, int $atId = 0): string
+/** The v2 region map widget (map, controls, bottom sheet, stop list), or '' when this region is not on v2. $top: drawn above the map (2.9.89: the Map notes strip and toggles). */
+function region_map_block(array $u, int $regionId, int $selId = 0, bool $focus = false, int $nearId = 0, int $atId = 0, string $top = ''): string
 {
     if (!map_v2_on()) return '';
     $M = map2_model($u, $regionId, $selId, $nearId, $atId);
@@ -819,7 +870,7 @@ function region_map_block(array $u, int $regionId, int $selId = 0, bool $focus =
     if (isset($gk['lantern'])) $legend .= '<li>' . map_gate_icon('lantern') . ' closed: needs a better lantern</li>';   // 2.9.8
     if (isset($gk['staff'])) $legend .= '<li>' . map_gate_icon('staff') . ' closed: needs a better walking staff</li>';
     $legend .= '<li><span class="mv2-key root" aria-hidden="true"></span> root to a place you have found</li><li><span class="mv2-key root un" aria-hidden="true"></span> not found yet</li><li>❔ not visited</li><li>🎩 you</li>';
-    return '<div class="mv2" data-region="' . e($M['code']) . '" data-lv="' . e(rl_spread_ver()) . '" data-sel="' . (int)$M['sel'] . '" data-here="' . (int)$h['x'] . ' ' . (int)$h['y'] . '"' . ($focus ? ' data-focus="1"' : '') . '>'
+    return '<div class="mv2" data-region="' . e($M['code']) . '" data-lv="' . e(rl_spread_ver()) . '" data-sel="' . (int)$M['sel'] . '" data-here="' . (int)$h['x'] . ' ' . (int)$h['y'] . '"' . ($focus ? ' data-focus="1"' : '') . '>' . $top
         . '<div class="mv2-vp" tabindex="0" role="group" aria-label="' . e('Map of ' . $M['reg']['gnomish_name'] . '. Drag to look around, plus and minus to zoom.') . '">'
         . region_map2_svg($M)
         . '<div class="mv2-ctl" hidden><button type="button" class="btn small" data-z="in" aria-label="Zoom in">＋</button><button type="button" class="btn small" data-z="out" aria-label="Zoom out">−</button><button type="button" class="btn small alt" data-z="fit" aria-label="Fit the whole map">Fit</button></div>'

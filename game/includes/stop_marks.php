@@ -292,6 +292,10 @@ function mark_after(array $u, array $loc, array $a, string $note, bool $fest): a
         $t = town_of_region((int)$loc['region_id']);
         if ($t && ($tl = town_lift_line($townBefore, town_state($uid, (int)$loc['region_id']), (string)$t['name'])) !== '') $lines[] = $tl;
     }
+    if (isset($byBar['repairs']) && setting('stop_art_states_open') === '1') {   // 2.9.89: Wren's Mending / Thriving letter when this add lifts the area (once per gnome per area)
+        require_once __DIR__ . '/stop_art.php';
+        if (stop_art_on()) { stop_art_reset(); if (function_exists('town_states_reset')) town_states_reset(); stop_art_wren_check($uid, $loc); }
+    }
     return $lines;
 }
 

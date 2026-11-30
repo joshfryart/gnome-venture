@@ -149,7 +149,7 @@ q('UPDATE expeditions SET encounter = NULL WHERE id = ?', [$exp['id']]); $exp = 
 echo "== foggy weather (setting trail_fog_weather)\n";
 set_setting('weather_force', 'fog'); setting('__reload__');
 [$sok, $exp] = $begin(); $sc = trail_scene($exp);
-ok('setting off (the default): foggy weather leaves the Trail clear', $sok && !sights4_fog_on($sc['st']) && (settings_schema()['trail_fog_weather']['default'] ?? '') === '0', json_encode($sc['st']['fog'] ?? null));
+ok('setting off (2.9.89: on by default, set 0 here): foggy weather leaves the Trail clear', $sok && !sights4_fog_on($sc['st']) && (settings_schema()['trail_fog_weather']['default'] ?? '') === '1', json_encode($sc['st']['fog'] ?? null));
 set_setting('trail_fog_weather', '1'); setting('__reload__');
 [$sok, $exp] = $begin(); $sc = trail_scene($exp);
 ok('setting on: the first stretch of a walk in foggy weather is in fog, and the log says so', $sok && sights4_fog_on($sc['st']) && str_contains($logOf($exp), 'Fog lies on the Trail today'), json_encode([$sc['st']['fog'] ?? null, $logOf($exp)]));

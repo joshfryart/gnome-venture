@@ -162,10 +162,39 @@
     ask(f.hasAttribute('data-sform') ? f.getAttribute('action') : box.getAttribute('data-url'), { method: 'POST', body: fd, credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch' } }).then(function (res) {
       fill(box, res);
       if (res && res.sart && window.gvSartTake) window.gvSartTake(res.sart);   // 2.9.81: the stop-state card follows (a Rest stop card action)
+      xdoSync();   // 2.9.89: what was done may change the place's list of things to do (the dock's Do here strip)
       var qz = box.querySelector('.quizbox') || (fd.get('do') === 'answer' ? box.querySelector('.vmsg') : null);   // 2.8.59: the Library's question (or its answer) comes back at the top of the card: bring it into view
       if (qz && qz.scrollIntoView) qz.scrollIntoView({ block: 'nearest' });
     });
   }, true);
+  /* 2.9.89: the hidden "Do here" cards (includes/here_view.php here_extra_do, in a .hxdo box) are fetched again after an activity done in place (here.php?xdo=1)
+     and swapped in: new ones appear, ones the stop no longer offers go, done ones are marked. The card that is open stays where it is (moving an open modal
+     would close it); only its data-* marks are brought up to date. The dock redraws from them (its observer on main). */
+  var xdoT = 0, xdoN = 0;
+  function xdoSync() {
+    var w = document.querySelector('main .hxdo[data-xdo]');
+    if (!w || !window.fetch) return;
+    clearTimeout(xdoT);
+    xdoT = setTimeout(function () {
+      var n = ++xdoN;
+      fetch(w.getAttribute('data-xdo'), { credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch' } }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (html) {
+        if (n !== xdoN || !html || !w.isConnected) return;
+        var t = document.createElement('template'); t.innerHTML = html.trim();
+        var nw = t.content.querySelector('.hxdo'); if (!nw) return;
+        var open = w.querySelector('dialog[open]'), before = !!open;
+        [].slice.call(w.children).forEach(function (d) { if (d !== open) w.removeChild(d); });
+        [].slice.call(nw.children).forEach(function (d) {
+          if (open && d.id === open.id) {
+            ['data-done', 'data-energy', 'data-xname', 'data-xicon'].forEach(function (a) { if (d.hasAttribute(a)) open.setAttribute(a, d.getAttribute(a)); else open.removeAttribute(a); });
+            before = false; return;
+          }
+          if (open && before) w.insertBefore(d, open); else w.appendChild(d);
+        });
+        document.dispatchEvent(new Event('gv:xdo'));
+      }).catch(function () {});
+    }, 250);
+  }
+  window.gvXdoSync = xdoSync;
   /* v2.5.67: a Do here / Stall popover posts in place: the activity comes back with what happened at the top (instead of the page reloading and the result landing
      in a banner behind the popover). Without script the form posts as before and the result is flashed. */
   document.addEventListener('submit', function (ev) {
@@ -191,6 +220,7 @@
       }
       else { fill(box, res); }
       gvToastsFrom(res);
+      xdoSync();   // 2.9.89: the other hidden cards follow (an act that answered a meter moves the stop's list on): the dock's Do here strip is current without a reload
       if (res && res.sart && window.gvSartTake) window.gvSartTake(res.sart);   // 2.9.81: the stop-state card's bars follow what the activity did
       if (res.perks) {   // the Perks card follows what the activity did to the meters (keeps the meter tab you were on)
         var pk = document.querySelector('#hubpop-perks .hubcard');
@@ -238,6 +268,7 @@
     if (link && link.click) { ev.preventDefault(); var dlg = a.closest('dialog.hubpop'); if (dlg && window.gvCloseDlg) gvCloseDlg(dlg); link.click(); }
   });
   document.addEventListener('DOMContentLoaded', function () { document.querySelectorAll('dialog.hubpop[open]').forEach(lazyLoad); });
+  window.gvHubLazy = lazyLoad;   // 2.9.89: the dock's Do here strip opens a hidden card (a town place) without a tap on the picture: its content loads the same way
 
   /* Routes card: a pin on the little map picks that route's row (opens it, closes the others); the first row starts open */
   document.addEventListener('click', function (ev) {

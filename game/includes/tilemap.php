@@ -365,6 +365,7 @@ function tm_dot(float $cx, float $cy, float $r): string
  *   haz      [icon, tint] optional: W tiles get a tinted bed and a small icon (delve v2 hazards)
  *   tokens   [[x, y, icon, ring ('gold'|'ember'), done, locked]]    walk   ['p' => [[x,y], ...]] the path just walked, or null
  *   me       inner svg of the walker's picture ('' = a plain gnome emoji)
+ *   marks    [[x, y, icon, tint, opacity?]] optional ground marks (2.9.89 delve moods): a tinted patch and a small icon
  * Never draws a tile that has not been seen.
  */
 function tm_render_svg(array $map, string $theme, array $state): string
@@ -457,6 +458,15 @@ function tm_render_svg(array $map, string $theme, array $state): string
             $o .= '<circle class="tmft" data-i="' . $i . '" cx="' . (($fx - $x0) * $C + $C / 2) . '" cy="' . (($fy - $y0) * $C + $C / 2) . '" r="4" fill="' . $P['glow'] . '" opacity=".75"/>';
         }
         $o .= '</g>';
+    }
+    // 2.9.89 ground marks (delve moods: glowcaps, rails, a prowler's beat): a soft tinted patch and a small icon, under the tokens
+    foreach ($state['marks'] ?? [] as $mk) {
+        [$mx, $my, $mi, $mt] = $mk;
+        if ($mx < $x0 || $mx >= $x0 + $cols || $my < $y0 || $my >= $y0 + $rows || !$vis($mx, $my) || ($mx === $px && $my === $py)) continue;
+        $X = ($mx - $x0) * $C;
+        $Y = ($my - $y0) * $C;
+        $o .= '<g class="tmmark" opacity="' . htmlspecialchars((string)($mk[4] ?? '.85'), ENT_QUOTES, 'UTF-8') . '"><path fill="' . htmlspecialchars((string)$mt, ENT_QUOTES, 'UTF-8') . '" opacity=".45" d="' . tm_rr($X + 4, $Y + 4, $C - 8, $C - 8, 10) . '"/>'
+            . '<text x="' . ($X + $C / 2) . '" y="' . tm_n($Y + $C / 2 + 5) . '" font-size="14" text-anchor="middle">' . htmlspecialchars((string)$mi, ENT_QUOTES, 'UTF-8') . '</text></g>';
     }
     // spot tokens
     foreach ($state['tokens'] ?? [] as $tk) {

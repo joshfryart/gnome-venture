@@ -366,6 +366,18 @@ function trail_go(array $u, array &$exp, int $tx, int $ty): array
     $shut = function_exists('tool_tier') && !empty($map['art']['gates']) ? trail_gates_closed($map['art'], fn(string $type): int => tool_tier((int)$u['id'], $type)) : [];
     $path = tm_path($map, $sc['x'], $sc['y'], $tx, $ty, trail_gate($sc, $tx, $ty, $shut));
     if (!$path && $shut && ($open = tm_path($map, $sc['x'], $sc['y'], $tx, $ty, trail_gate($sc, $tx, $ty))) && ($why = trail_gate_message($shut, $open)) !== null) return [false, $why];   // only a tool gate is in the way: say which
+    if (!$path) {   // 2.9.89: only a find not yet picked up is in the way (in fog it may not even be drawn): walk on to the first one and pick it up there
+        $sc3 = $sc; foreach ($sc3['st']['tokens'] as $ti => $tk) if ($tk[2] === 'F') $sc3['st']['tokens'][$ti][3] = 1;
+        $p3 = tm_path($map, $sc['x'], $sc['y'], $tx, $ty, trail_gate($sc3, $tx, $ty, $shut)) ?: [];
+        foreach ($p3 as $k => [$px, $py]) {
+            $ti = trail_token_at($sc, $px, $py);
+            if ($ti >= 0 && (int)$sc['st']['tokens'][$ti][3] === 0 && $sc['st']['tokens'][$ti][2] === 'F') {
+                $path = array_slice($p3, 0, $k + 1);
+                [$tx, $ty] = [$px, $py]; $t = tm_tile($map, $tx, $ty);
+                break;
+            }
+        }
+    }
     if (!$path) {   // v2.6.40: a fixed fight (E, M) sits in the only way: say so instead of 'no way'
         $easyMini = exp_easy_cap($u, $exp) > 0;   // an easy road turns an extra mini-boss into a find, so it blocks nothing
         $sc2 = $sc; foreach ($sc2['st']['tokens'] as $ti => $tk) if ($tk[2] === 'E' || ($tk[2] === 'M' && !$easyMini)) $sc2['st']['tokens'][$ti][3] = 1;
@@ -555,6 +567,11 @@ function trail_strip_html(array $u, array $exp, array $sc): string
     require_once __DIR__ . '/road_kinds.php';   // 2.7.00 road kinds
     $rid = (int)substr((string)($sc['row']['map_key'] ?? ''), 6); $rk = rk_of($rid);
     if ($rk) $o .= '<span class="tkind" title="' . e(rk_text($rk['kind'], $rk['tier'])) . '">' . e(rk_label($rk)) . '</span>';
+    require_once __DIR__ . '/trail_sights.php';
+    if (sights4_fog_on((array)$sc['st'])) {   // 2.9.89: the strip says why the finds are hidden (foggy weather, or a Sight's fog)
+        $wf = sights4_weather_fog($exp);
+        $o .= '<span class="tkind tfog" title="' . ($wf ? 'Foggy weather today: each new stretch you walk into lies in fog. ' : 'A Sight told of fog on this stretch. ') . 'Finds show only when you are next to them; the way on is not hidden.">🌫️ ' . ($wf ? 'Foggy weather' : 'Fog') . '</span>';
+    }
     $o .= '</div>';
     if (rk_toll_open($rid, (array)$sc['st']) && empty($exp['encounter'])) {
         $o .= '<div class="trailui tollcard" role="group" aria-label="Toll road"><p>' . e(rk_text('toll')) . '</p>'
