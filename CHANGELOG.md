@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.9.87
+- **Gather here (Wander and Trail popover): the tool belt shows properly.** In landscape and on desktop its column had shrunk to about 8 px, so the belt was squashed behind the picture. It now has its own column: the leather belt in two rows, the tool you hold and its uses left under it.
+
 ## 2.9.86
 - **The "Heading to ..." route strip on the Here page is one slim row down with the villagers** (a big box above the picture before). Set off and Route stay at its end; the closed mark still shows.
 
