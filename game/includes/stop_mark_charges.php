@@ -35,10 +35,11 @@ const MARK_TOOL_TRIG = ['staff' => 'staff_wear', 'rod' => 'rod_wear', 'pick' => 
 /** Flags (A5/A6): the page each script shows (scope page=, proposal "Flags: page -> file"). */
 const MARK_FLAG_PAGES = [
     'garden.php' => ['garden'], 'index.php' => ['today_page'], 'gnome.php' => ['today_page', 'gnome_home', 'kitchen_recipes_tea'], 'profile.php' => ['gnome_home'],
-    'hovel.php' => ['gnome_home', 'kitchen_recipes_tea'], 'here.php' => ['stop_page', 'route_menu'], 'town.php' => ['stop_page', 'route_menu', 'passport'],
-    'adventure.php' => ['walk_view_route_maps', 'delve'], 'inventory.php' => ['satchel', 'seed_packets', 'kitchen_recipes_tea'], 'workshop.php' => ['kitchen_recipes_tea'], 'world.php' => ['world_map', 'route_menu'],
+    'hovel.php' => ['gnome_home', 'kitchen_recipes_tea'], 'here.php' => ['stop_page', 'route_menu', 'stalls'], 'town.php' => ['stop_page', 'route_menu', 'passport', 'stalls'],
+    'adventure.php' => ['walk_view_route_maps', 'delve'], 'inventory.php' => ['satchel', 'seed_packets', 'kitchen_recipes_tea'], 'workshop.php' => ['kitchen_recipes_tea'], 'world.php' => ['world_map', 'route_menu', 'stalls'],
     'shop.php' => ['shops'], 'market.php' => ['shops'], 'kitchen.php' => ['kitchen_recipes_tea'], 'passport.php' => ['passport'],
     'villagers.php' => ['friends'], 'folk.php' => ['friends'],
+    'marketday.php' => ['stalls'], 'festival.php' => ['stalls'],   // 2.9.89 stalls: Market Day, festival stalls, a stop's stall, a haven's pantry (Known at the Stalls)
 ];
 
 /** The act kinds / stat words a charge's effect names for its trigger ([] = any). */

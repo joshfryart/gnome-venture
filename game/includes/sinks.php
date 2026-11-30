@@ -464,6 +464,8 @@ function sink_shop_panel(array $u, array $shop, bool $open): string
     require_once __DIR__ . '/shop_tiles.php';   // v2.0.17: same picture tiles + sheet as the other shops
     if ($kind === 'curio') {
         $stock = curio_stock($uid);
+        require_once __DIR__ . '/items_ever.php';
+        $leafOn = known_stalls_on($uid);   // 2.9.89 Known at the Stalls
         $h .= '<section class="box curios" id="curios"><h2>🗝️ The Curio Cabinet</h2>'
             . '<p class="help">Rare pieces for a fine yard. Changes in <b>' . e(nice_time(curio_reset_in())) . '</b> (Mondays). Up to '
             . (int)setting('curio_item_limit') . ' of each a week.</p><div class="shopwrap"><div class="itmwrap"><div class="itms">';
@@ -474,7 +476,8 @@ function sink_shop_panel(array $u, array $shop, bool $open): string
             $h .= sink_tile(['id' => (int)$it['id'], 'item' => $it, 'price' => (int)$r['price'], 'action' => $action, 'verb' => 'Buy', 'do' => 'sink_curio',
                 'fields' => ['slug' => $it['slug']], 'open' => $open && !$sold, 'dim' => $sold, 'coins' => $open ? (int)$u['coins'] : null, 'badge' => $sold ? '✔' : '', 'badgeTitle' => 'Bought',
                 'note' => $sold ? '✔ Limit bought this week' : '', 'offNote' => $sold ? '✔ Bought' : '', 'mini' => '🌼+' . (int)$r['def']['appeal'],
-                'tags' => ['<span class="tag">🌼 +' . (int)$r['def']['appeal'] . ' appeal</span>', '<span class="tag">' . (int)$r['def']['w'] . '×' . (int)$r['def']['h'] . '</span>']]);
+                'tags' => ['<span class="tag">🌼 +' . (int)$r['def']['appeal'] . ' appeal</span>', '<span class="tag">' . (int)$r['def']['w'] . '×' . (int)$r['def']['h'] . '</span>'],
+                'newLeaf' => $leafOn && known_stalls_leaf($uid, (int)$it['id'], true)]);
         }
         if (!$stock) $h .= '<p class="muted">The cabinet is empty this week.</p>';
         $h .= '</div></div></div></section>';

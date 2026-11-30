@@ -78,6 +78,8 @@ SCOPE_FIX = {
     'fiddle_in_the_corner': 'region=NWE/land=forest,coast/act=stop',
     'ridge_top_stories': 'region=EE/land=forest,mountain/act=stop',
     'fritters_while_you_wait': 'region=MENA/land=coast,desert/act=stop',
+    # 2.9.89 owner decision: Known at the Stalls' leaf shows on ALL stalls (Market Day, festival, stop stalls, haven pantries), not only shop shelves
+    'known_at_the_stalls': 'page=shops,stalls',   # text: FLAG_TEXT_FIX
     'liana_rope_triple_plaited': 'region=WCA/land=grassland,rainforest/act=stop',
     'it_says_it_back': 'region=ESA/land=grassland,mountain/act=stop',
     'after_the_downpour': 'region=SEA/land=coast,rainforest/act=stop',
@@ -199,6 +201,7 @@ STALL_FIX = {
 
 # Perk plan s6a (claude/perk-plans/s6a-flags-shops-stop-today.md): the A5 flag texts that now say what the page really shows. key -> effect (scope unchanged).
 FLAG_TEXT_FIX = {
+    'known_at_the_stalls': 'Shop shelves and every stall put a small leaf on anything you have never owned',   # 2.9.89: all stalls (SCOPE_FIX)
     'measured_twice': 'Stop checks also show the number you need to roll on the die',
     'rehung_echo_bell': 'Stop checks show your bonus in the stat they test',
     'an_opinion_on_every_fish': 'The Today page also shows the weather the day after tomorrow',
