@@ -1035,4 +1035,44 @@
   var dockMo = window.MutationObserver ? new MutationObserver(function () { clearTimeout(msgUpdate.t); msgUpdate.t = setTimeout(msgUpdate, 150); }) : null;
   if (dockMo) { var cw = document.querySelector('.chrome2'); if (cw) dockMo.observe(cw, { subtree: true, childList: true, characterData: true }); }
   try { if (readData()) { watch(); render(); msgUpdate(); energyFx(); timeFx(); } stripEnergyWords(); } catch (err) { document.body.classList.remove('dock-ready'); if (window.console) console.warn('dock: ' + (err && err.message)); }
+
+  /* 2.9.89: portrait, and any window where the dock is not drawn: a tap on the header's pill row (clock, energy, petals) opens the same status sheet, as a bottom
+     sheet. Its opener (assets/dock-sheet.js) loads on the first tap and builds the tabs with the functions above; nothing here runs in landscape. */
+  var psSrc = ((document.currentScript && document.currentScript.src) || '').replace(/dock\.js(\?|$)/, 'dock-sheet.js$1'), psLoading = false;
+  window.gvDockSheet = {
+    on: function () { return !!D && !mq.matches; },
+    tabs: function () { return D ? sheetTabs().map(function (t) { return t[0]; }) : []; },
+    html: function (tab) { var keep = popTab; popTab = tab; try { return sheetHTML().replace('<!--dkTHEME-->', D.themeForm || '').replace('<!--dkLOGOUT-->', D.logoutForm || ''); } finally { popTab = keep; } },
+    take: function (j) { if (D && j) takeState(j); },
+    url: function () { return D && D.stateUrl ? D.stateUrl + (D.stateUrl.indexOf('?') < 0 ? '?' : '&') + 'pop=1' : ''; }
+  };
+  function psPill(t) { return t && t.closest ? t.closest('.userbar .hdr-pill') : null; }
+  function psOpen(pill) {
+    if (window.gvPSheet) { window.gvPSheet.open(pill); return; }
+    window.gvPSheetWant = pill;
+    if (psLoading || !psSrc) return;
+    psLoading = true;
+    var s = document.createElement('script'); s.src = psSrc; s.async = true;
+    s.onerror = function () { psLoading = false; if (s.parentNode) s.parentNode.removeChild(s); if (pill.href) location.href = pill.href; };
+    document.head.appendChild(s);
+  }
+  function psMark() {   // the pills say they open a dialog; the two plain ones become buttons (the clock stays a link: a new tab still goes to its page)
+    if (!D) return;
+    Array.prototype.forEach.call(document.querySelectorAll('.userbar .hdr-pill'), function (p) {
+      p.setAttribute('aria-haspopup', 'dialog');
+      if (p.tagName !== 'A') { p.setAttribute('role', 'button'); p.tabIndex = 0; }
+    });
+  }
+  document.addEventListener('click', function (e) {   // capture: before the page's own link handling (assets/site.js)
+    var p = psPill(e.target);
+    if (!p || !D || mq.matches || e.defaultPrevented || e.button > 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault(); psOpen(p);
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    var p = psPill(e.target);
+    if (!p || p.tagName === 'A' || !D || mq.matches || (e.key !== 'Enter' && e.key !== ' ')) return;
+    e.preventDefault(); psOpen(p);
+  });
+  document.addEventListener('gv:swapped', psMark);
+  psMark();
 })();

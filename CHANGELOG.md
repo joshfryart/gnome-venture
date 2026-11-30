@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.9.89
+- **Portrait: the top status pills open the status sheet.** On a phone held upright (and any window where the landscape dock is not drawn), a tap on the clock, energy or petals pill in the header opens the same sheet as the dock's status plate: Creature (in a fight), Now, Pots/boosts/tasks and More, with the same content. It is a bottom sheet fitted to the screen (16 px gutters, at most 80% of the height, scrolls inside, one column, 44 px tabs and rows). Escape, a tap outside or ✕ closes it and the focus goes back to the pill. Fresh numbers come from the status call when it opens (a skeleton shows meanwhile). Its script (`assets/dock-sheet.js`) loads only on the first tap; the landscape dock is unchanged. New test `dock_sheet_portrait`.
+
 ## 2.9.88
 - **Wander off from the middle of a route now shows the wander scroll.** It used to show the old "Off the Trail" popover over the Trail map. The map behind a popover stays only for something in front of you (a fight or a choice). New test `wander_midroute`.
 
