@@ -454,6 +454,7 @@ function here_do_reply(array $u, string $slug, string $msg, bool $ok, string $ba
     $node = player_node($u);
     $a = null;
     if (stop_is_place($node)) foreach (stop_pool($node, null, (int)$u['id'])['offer'] as $x) if ((string)$x['slug'] === $slug) { $a = $x; break; }
+    if (!$a && $ok && stop_is_place($node) && isset(stop_acts()[$slug])) $a = stop_acts()[$slug];   // 2.9.89: what it did moved the stop's list on (a meter it answered is met): the card still shows the result and "Done today", not an error
     header('Content-Type: application/json; charset=utf-8');
     if (!$a) { echo json_encode(['ok' => false, 'msg' => $msg !== '' ? $msg : 'That is not here any more.', 'html' => ''], JSON_UNESCAPED_SLASHES); exit; }
     $done = stop_done_today((int)$u['id'], (int)$node['id']);   // 2.8.64: each activity once a game day here
@@ -826,34 +827,87 @@ function here_view(array $u, array $node, bool $debug = false, string $open = ''
     if ($gate && $canWander) $h .= '<form method="post" action="' . e(url('adventure.php')) . '" id="wanderform" hidden>' . csrf_field() . '<input type="hidden" name="do" value="explore"></form>';
     if ($more) $h .= '<p><a class="btn alt" href="' . e($more['href']) . '">' . e($more['label']) . '</a></p>';
     if ((int)($u['home_village_id'] ?? 0) === (int)$node['id']) $h .= '<p class="herehovel"><a class="btn alt" href="' . e(url('hovel.php')) . '">🏠 Hovel</a></p>';   // your home village: the way into your hovel
-    return $h . here_extra_do($u, $node, $back, $spots);
+    return $h . here_extra_do($u, $node, $back, $spots, $kind, $L, $peek);   // 2.9.89: every doable thing the picture does not show
 }
 
 /**
- * The doable things a rest stop has that its picture does not show (the picture has room for a few "Do" spots): up to three more, chosen for this visit
- * (a stable pick from the visit key), as hidden cards with the same inside as the picture's own. The dock's "Do here" strip opens them (assets/dock.js, hereDo);
- * without the dock they are never seen. 2.8.64: activities done here today are left out (each is once a game day), so the strip only offers what can still be done.
+ * 2.9.89: every doable thing at this place that its picture does not show, in the order the dock's "Do here" strip lists them (assets/dock.js, hereDo).
+ * The picture has room for a few "Do" spots (and a stall front, and the town's named places); before 2.9.89 only three more acts were offered, and acts done
+ * today were left out, so the rest showed up only after a reload. Now it is all of them:
+ *   ['t' => 'act', 'a' => stop act row, 'done' => bool]   a rest stop's activity (stop_pool offer) that has no "Do" front on the picture; done today = listed, greyed
+ *   ['t' => 'spot', 'k' => key, 's' => town_spots row]   a town's named place (a third special...) that its picture has no slot for
+ * Pure read. $L = the picture's layout, $spots = here_spots() for it.
  */
-function here_extra_do(array $u, array $node, string $back, array $spots): string
+function here_extra_list(array $u, array $node, array $spots, string $kind, array $L, bool $peek = false): array
 {
-    if (!stop_is_place($node) || !dock_on($u)) return '';
-    require_once __DIR__ . '/local.php';
-    $fronts = 0; $stall = false;
-    foreach ($spots as $sp) { if (str_starts_with((string)$sp['id'], 's-do')) $fronts++; elseif (str_starts_with((string)$sp['id'], 's-shops')) $stall = true; }
-    $pool = stop_pool($node, null, (int)$u['id']);
-    $visit = stop_visit_key($u);
-    $done = stop_done_today((int)$u['id'], (int)$node['id']);   // 2.8.64: each activity once a game day here
-    $offer = $stall ? array_values(array_filter($pool['offer'], fn($a) => !in_array((string)$a['kind'], ['buy', 'snack'], true))) : $pool['offer'];
-    $rest = array_values(array_filter(array_slice($offer, $fronts), fn($a) => !in_array((string)$a['slug'], $done, true)));
-    usort($rest, fn($a, $b) => crc32($visit . $a['slug']) <=> crc32($visit . $b['slug']));
-    $h = '';
-    foreach (array_slice($rest, 0, 3) as $n => $a) {
-        $id = 'x-do-' . ($n + 1);
-        $h .= '<dialog class="picker hubpop" id="hubpop-' . $id . '" data-xname="' . e((string)$a['name']) . '" aria-labelledby="hubpop-' . $id . '-t"><div class="pickbox"><div class="pickhead"><h3 id="hubpop-' . $id . '-t">' . e((string)$a['name']) . '</h3>'
-            . '<button type="button" class="pickx" data-pop-close aria-label="Close">✕</button></div><div class="hubcard"><div class="doblock" data-slug="' . e((string)$a['slug']) . '" data-post="' . e(url('town.php')) . '">'
-            . here_do_block($u, $node, $back, $a, false) . '</div></div></div></dialog>';
+    $out = [];
+    if (!$peek && stop_is_place($node)) {
+        require_once __DIR__ . '/local.php';
+        $fronts = 0; $stall = false;
+        foreach ($spots as $sp) { if (preg_match('/^s-do(-\d+)?$/', (string)$sp['id'])) $fronts++; elseif (str_starts_with((string)$sp['id'], 's-shops')) $stall = true; }
+        $pool = stop_pool($node, null, (int)$u['id']);
+        $done = stop_done_today((int)$u['id'], (int)$node['id']);   // 2.8.64: each activity once a game day here
+        $offer = $stall ? array_values(array_filter($pool['offer'], fn($a) => !in_array((string)$a['kind'], ['buy', 'snack'], true))) : $pool['offer'];   // the stall front shows those
+        $todo = $later = [];
+        foreach (array_slice($offer, $fronts) as $a) {
+            if (in_array((string)$a['slug'], $done, true)) $later[] = ['t' => 'act', 'a' => $a, 'done' => true];
+            else $todo[] = ['t' => 'act', 'a' => $a, 'done' => false];
+        }
+        $out = array_merge($todo, $later);   // what can still be done first, in the stop's own order; the ones done today after them
     }
-    return $h;
+    if ($kind === 'town') {
+        $slots = [];
+        foreach ($L['spots'] ?? [] as $s) $slots[(string)($s['as'] ?? $s['k'])] = true;
+        foreach (here_town_spots($node) as $k => $s) {
+            if ($k === 'special' || isset($slots[$k])) continue;   // 'special' = the first special again (here_town_spots), drawn as special1
+            if (!in_array($k, ['green', 'teahouse', 'board', 'library'], true) && !preg_match('/^special\d+$/', (string)$k)) continue;
+            $out[] = ['t' => 'spot', 'k' => (string)$k, 's' => $s];
+        }
+    }
+    return $out;
+}
+
+/**
+ * The hidden cards for here_extra_list(): one <dialog data-xname> each, with the same inside as the picture's own cards (an act's buttons post in place,
+ * assets/hubscene.js; a town place loads its card when it opens). The dock's "Do here" strip lists and opens them; without the dock they are never seen.
+ * data-done = done today (greyed tile "done today"), data-energy = what the act costs (greyed "no energy" when the plate shows less), data-xicon = its emoji.
+ */
+function here_extra_do(array $u, array $node, string $back, array $spots, string $kind = '', array $L = [], bool $peek = false): string
+{
+    if (!dock_on($u)) return '';
+    $h = '';
+    foreach (here_extra_list($u, $node, $spots, $kind, $L, $peek) as $x) {
+        if ($x['t'] === 'act') {
+            $a = $x['a'];
+            $id = 'x-do-' . preg_replace('/[^a-z0-9_-]/', '-', strtolower((string)$a['slug']));
+            $inner = '<div class="doblock" data-slug="' . e((string)$a['slug']) . '" data-post="' . e(url('town.php')) . '">' . here_do_block($u, $node, $back, $a, $x['done']) . '</div>';
+            $attrs = ' data-xicon="' . e((string)$a['icon']) . '"' . ($x['done'] ? ' data-done="1"' : '') . ((int)($a['energy'] ?? 0) > 0 ? ' data-energy="' . (int)$a['energy'] . '"' : '');
+            $name = (string)$a['name'];
+        } else {
+            $s = $x['s']; $hq = ($node['kind'] ?? '') === 'hub' ? 'hub=1&' : '';
+            $id = 'x-sp-' . (int)$s['id'];
+            $inner = here_lazy_card(url('town.php?' . $hq . 'spot=' . (int)$s['id'] . '&frag=1'), url('town.php'), 'Open full page ›', '');
+            $attrs = ' data-xicon="' . e((string)($s['icon'] ?? '✨')) . '"';
+            $name = (string)$s['name'];
+        }
+        $h .= '<dialog class="picker hubpop" id="hubpop-' . $id . '" data-xname="' . e($name) . '"' . $attrs . ' aria-labelledby="hubpop-' . $id . '-t"><div class="pickbox"><div class="pickhead"><h3 id="hubpop-' . $id . '-t">' . e($name) . '</h3>'
+            . '<button type="button" class="pickx" data-pop-close aria-label="Close">✕</button></div><div class="hubcard">' . $inner . '</div></div></dialog>';
+    }
+    return '<div class="hxdo" data-xdo="' . e(url(($peek ? 'here.php?hub=1&' : 'here.php?') . 'xdo=1')) . '">' . $h . '</div>';   // 2.9.89: assets/hubscene.js refreshes this box in place after each activity (here_extra_fragment)
+}
+
+/**
+ * 2.9.89: just the hidden "Do here" cards of the place the gnome stands in (here.php?xdo=1, asked in the background after each activity done in place):
+ * an activity can change what the stop offers (a meter it answered, a thread it moved on), so the dock's strip follows without a reload. '' = no picture.
+ */
+function here_extra_fragment(array $u, array $node, bool $peek = false): string
+{
+    $kind = here_kind($node);
+    $found = here_layout_find(here_layouts_all(), $kind, (string)($node['landscape'] ?? ''), (string)($node['slug'] ?? ''), here_layout_ctx($node, $kind));
+    if (!$found) return '';
+    $back = $peek ? 'here.php?hub=1' : 'here.php';
+    $spots = here_spots($u, $node, $found[1], $back, $kind);
+    return here_extra_do($u, $node, $back, $spots, $kind, $found[1], $peek);
 }
 
 /**

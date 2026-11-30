@@ -18,6 +18,11 @@ if (!gnav_on() && !is_admin()) redirect($peek ? 'town.php?hub=1' : 'town.php');
 refresh_energy($u);
 if (!$peek && active_expedition($uid)) redirect('adventure.php');   // the walk is the Here page now (Here tab lit): no message
 $node = $peek ? (here_hub_node() ?? player_node($u)) : player_node($u);
+if (!empty($_GET['xdo']) && ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'fetch') {   // 2.9.89: the hidden Do here cards alone (assets/hubscene.js refreshes the dock's strip after an activity)
+    header('Content-Type: text/html; charset=utf-8');
+    echo here_extra_fragment($u, $node, $peek);
+    exit;
+}
 $open = preg_match('/^[A-Za-z0-9_-]{1,40}$/', (string)($_GET['o'] ?? '')) ? (string)$_GET['o'] : '';
 $debug = is_admin() && !empty($_GET['debug']);
 page_header($node['name']);
