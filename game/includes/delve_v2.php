@@ -15,6 +15,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/delve_route.php';
 require_once __DIR__ . '/stop_mark_flags.php';   // lasting marks s6b: the info flags
 require_once __DIR__ . '/delve_stamp.php';
+require_once __DIR__ . '/delve_loot.php';   // 2.9.89: delve-only loot
 
 /** Floor objects by node kind for a generated floor (the last spot is the farthest room: the way down E, or the guardian B). */
 const DV2_GEN = [
@@ -67,6 +68,91 @@ function dv2_glim(array &$sc, int $uid): void
     foreach (dv_find_all($sc['map'], 'T') as [$x, $y]) {
         if (max(abs($x - (int)$sc['x']), abs($y - (int)$sc['y'])) <= 3 && dv2_live($sc, $x, $y)) tm_reveal($sc['seen'], $sc['map']['w'], $sc['map']['h'], $x, $y, 0);
     }
+}
+
+/** 2.9.89 delve moods (glowcaps, rails, the prowler) on? Setting dv_moods (default on); off = G, = and the beat are plain ground. */
+function dv2_moods_on(): bool
+{
+    $v = setting('dv_moods');
+    return $v === '' || $v === '1';
+}
+
+/**
+ * A generated floor gets its delve's mood too (authored floors draw it by hand): grotto = a few glowcaps on plain ground, mine = rails along the
+ * longest straight run, roamer = a prowler's beat on a straight run away from the way in (not on the guardian's floor). Same seed = same dressing.
+ */
+function dv2_mood_dress(array $map, string $seed, string $slug, string $tier, string $kind): array
+{
+    $mood = dv_mood($slug);
+    if (!in_array($mood, ['grotto', 'mine', 'roamer'], true) || !$map['entry'] || ($mood === 'roamer' && $kind === 'boss')) return $map;
+    $rows = $map['t'];
+    [$sx, $sy] = $map['entry'];
+    $rng = tm_rng('dvmood|' . $seed . '|' . $slug);
+    if ($mood === 'grotto') {
+        $cand = [];
+        foreach ($rows as $y => $r) for ($x = 0, $n = strlen($r); $x < $n; $x++) if ($r[$x] === '.' && max(abs($x - $sx), abs($y - $sy)) > 1) $cand[] = [$x, $y];
+        for ($i = 0, $want = ['small' => 3, 'standard' => 4, 'large' => 5][$tier] ?? 3; $i < $want && $cand; $i++) {
+            $j = $rng(0, count($cand) - 1);
+            [$x, $y] = $cand[$j];
+            $rows[$y][$x] = 'G';
+            array_splice($cand, $j, 1);
+        }
+        return tm_parse($rows);
+    }
+    $ok = $mood === 'mine' ? '.,' : '.';
+    $runs = [];   // straight runs: [[x, y], ...]
+    foreach ([[1, 0], [0, 1]] as [$dx, $dy]) {
+        for ($y = 0; $y < $map['h']; $y++) {
+            for ($x = 0; $x < $map['w']; $x++) {
+                $px = $x - $dx; $py = $y - $dy;
+                if (strpos($ok, tm_tile($map, $x, $y)) === false || strpos($ok, tm_tile($map, $px, $py)) !== false) continue;   // the start of a run
+                $run = [];
+                for ($cx = $x, $cy = $y; strpos($ok, tm_tile($map, $cx, $cy)) !== false; $cx += $dx, $cy += $dy) {
+                    if ($mood === 'roamer' && abs($cx - $sx) + abs($cy - $sy) <= 2) break;
+                    $run[] = [$cx, $cy];
+                }
+                if (count($run) >= ($mood === 'mine' ? 4 : 3)) $runs[] = $run;
+            }
+        }
+    }
+    if (!$runs) return $map;
+    usort($runs, fn($a, $b) => count($b) <=> count($a) ?: $a[0][1] <=> $b[0][1] ?: $a[0][0] <=> $b[0][0]);
+    $run = array_slice($runs[$rng(0, min(1, count($runs) - 1))], 0, $mood === 'mine' ? 9 : 6);
+    foreach ($run as $i => [$x, $y]) $rows[$y][$x] = $mood === 'mine' ? '=' : ($i === 0 ? 'R' : 'r');
+    return tm_parse($rows);
+}
+
+/** Glowcaps light their patch: every glowcap already seen shows the 8 tiles around it. */
+function dv2_glow_reveal(array &$sc): void
+{
+    if (empty($sc['map']) || !dv2_moods_on()) return;
+    $m = $sc['map'];
+    for ($pass = 0; $pass < 3; $pass++) {
+        $before = $sc['seen'];
+        foreach (dv_find_all($m, 'G') as [$x, $y]) if (tm_seen_get($sc['seen'], $m['w'], $m['h'], $x, $y)) tm_reveal($sc['seen'], $m['w'], $m['h'], $x, $y, 1);
+        if ($sc['seen'] === $before) break;
+    }
+}
+
+/** The prowler of this floor (moods on, a valid beat, not met yet): its beat, else null. */
+function dv2_roamer(array $sc): ?array
+{
+    if (empty($sc['map']) || empty($sc['st']['f']) || !empty($sc['st']['f']['rg']) || !dv2_moods_on()) return null;
+    $c = dv_roamer_chain($sc['map']);
+    return $c && !isset($c['bad']) ? $c : null;
+}
+
+/** Where the prowler stands now: [x, y], or null. */
+function dv2_roamer_pos(array $sc): ?array
+{
+    $c = dv2_roamer($sc);
+    return $c ? dv_roamer_at($c, (int)($sc['st']['f']['rk'] ?? 0)) : null;
+}
+
+/** Is the gnome at (x,y) caught by the prowler at $p (on it or right next to it)? */
+function dv2_roamer_near(?array $p, int $x, int $y): bool
+{
+    return $p !== null && abs($p[0] - $x) + abs($p[1] - $y) <= 1;
 }
 
 /** Make the scene of a new v2 delve: the route (from a seed), standing at the route menu. False if it could not be made (the caller falls back to the old delve). */
@@ -125,7 +211,10 @@ function dv2_gen_floor(string $seed, string $tier, string $kind, string $slug = 
 /** The map of a floor state: an authored floor from the pool, or a generated one. */
 function dv2_floor_map(array $f): ?array
 {
-    if (($f['k'] ?? '') === 'g') return dv2_gen_floor((string)$f['gs'], (string)$f['ti'], (string)$f['kd'], (string)($f['sl'] ?? ''));
+    if (($f['k'] ?? '') === 'g') {
+        $m = dv2_gen_floor((string)$f['gs'], (string)$f['ti'], (string)$f['kd'], (string)($f['sl'] ?? ''));
+        return ($f['sl'] ?? '') !== '' && dv2_moods_on() ? dv2_mood_dress($m, (string)$f['gs'], (string)$f['sl'], (string)$f['ti'], (string)$f['kd']) : $m;   // 2.9.89: the delve's mood
+    }
     $all = dv_floors();
     return isset($all[$f['k']]) ? $all[$f['k']]['map'] : null;
 }
@@ -201,11 +290,23 @@ function dv2_pick(array $u, array &$exp, array &$sc, string $nodeId): array
     $sc['seen'] = tm_seen_new($sc['map']['w'], $sc['map']['h']);
     tm_reveal($sc['seen'], $sc['map']['w'], $sc['map']['h'], $sc['x'], $sc['y'], dv2_light($uid, $f['t']) + 1);
     dv2_glim($sc, $uid);
+    dv2_glow_reveal($sc);
     $exp['level'] = dv2_level($sc, $exp, $node['kind'] === 'boss');
     exp_log($exp, ($node['kind'] === 'boss' ? '🛡️ The guardian’s hall. ' : '🔦 You step into the next chamber. ') . 'Danger level ' . (int)$exp['level'] . '.');
     if ($f['k'] !== 'g' && ($af = dv_floors()[$f['k']] ?? null) && $af['title'] !== '') exp_log($exp, '📜 ' . $af['title'] . '. ' . $af['rule']);
+    if (($ml = dv2_mood_note($sc)) !== '') exp_log($exp, $ml);   // 2.9.89: the floor has its delve's mood on it
     dv2_save($sc);
     return [true, ''];
+}
+
+/** The mood line of a floor that shows its delve's mood (glowcaps, rails or a prowler on it), else ''. */
+function dv2_mood_note(array $sc): string
+{
+    if (empty($sc['map']) || !dv2_moods_on()) return '';
+    $mood = dv_mood(dv2_slug((array)$sc['lm']));
+    $ch = DV_MOOD_CHARS[$mood] ?? '';
+    if ($ch === '' || strpbrk(implode('', $sc['map']['t']), $ch) === false || ($mood === 'roamer' && !dv2_roamer($sc))) return '';
+    return DV_MOOD_INFO[$mood][0] . ' ' . (DV_MOOD_LINE[dv2_slug((array)$sc['lm'])] ?? '') . ' ' . DV_MOOD_INFO[$mood][2];
 }
 
 /** Resolve a quick card (shrine: heal; mole: a small find). Counts as a cleared stage. */
@@ -268,8 +369,14 @@ function dv2_touch(array $u, array &$exp, array &$sc, string $t, int $x, int $y)
             exp_log($exp, '🪤 ' . $p['text']);
         }
     } elseif ($t === 'C') {
-        if ($boss) { delve_chest($u, $exp); return; }
-        dv2_found($u, $exp, fn() => ['🎁 A chest! ' . give_find($u, exp_scene($exp)) . ' ' . give_find($u, exp_scene($exp))], 'The chest creaks open!', 'The chest holds…', false);
+        if ($boss) { $exp['_dv2'] = 1; delve_chest($u, $exp); unset($exp['_dv2']); return; }   // 2.9.89: _dv2 = the guardian's chest of a redo delve (its delve-only keepsake)
+        $sig = ($sc['st']['f']['k'] ?? 'g') !== 'g' && !empty(dv_floors()[$sc['st']['f']['k']]['sig']);
+        $slug = dv2_slug((array)$sc['lm']);
+        dv2_found($u, $exp, function () use ($u, $exp, $sig, $slug, $uid) {
+            $l = ['🎁 A chest! ' . give_find($u, exp_scene($exp)) . ' ' . give_find($u, exp_scene($exp))];
+            if ($sig && ($dl = dv_loot_give($uid, $slug, dv_loot_pct()))) $l[] = '🏺 Only found here: ' . $dl['name'] . '!';   // 2.9.89: a signature floor's chest may hold the delve's keepsake
+            return $l;
+        }, 'The chest creaks open!', 'The chest holds…', false);
     } elseif ($t === 'K') {
         $sc['st']['f']['key'] = 1;
         exp_log($exp, '🗝️ A rusty key. It might open a door nearby.');
@@ -278,6 +385,14 @@ function dv2_touch(array $u, array &$exp, array &$sc, string $t, int $x, int $y)
         $sc['st']['f']['t'] = dv2_fuel($uid, (string)$sc['st']['f']['ti'], (array)$sc['lm']);
         exp_log($exp, '🕯️ A moss shrine. Your hurts mend and your torch burns bright again.');
     } elseif ($t === 'E') {
+        if (dv2_roamer($sc)) {   // 2.9.89: slipped past the prowler without being caught
+            $slug = dv2_slug((array)$sc['lm']);
+            dv2_found($u, $exp, function () use ($u, $exp, $slug, $uid) {
+                $l = ['🐾 You slipped past the prowler unseen. Something it dropped: ' . give_find($u, exp_scene($exp))];
+                if ($dl = dv_loot_give($uid, $slug, dv_loot_pct())) $l[] = '🏺 Only found here: ' . $dl['name'] . '!';
+                return $l;
+            }, 'Slipped past!', 'It dropped…', true);
+        }
         $exp['depth'] = (int)$exp['depth'] + 1;
         $exp['step'] = (int)$exp['depth'];
         $sc['st']['f'] = null;
@@ -369,18 +484,34 @@ function dv2_walk(array $u, array &$exp, array &$sc, int $tx, int $ty): array
     $met = false;
     $n = count($path);
     $free = $n > 0 ? dv2_mark_free_step($uid, (array)$sc['lm'], $torch) : 0;   // A2 lasting marks: the first step of the day in this delve burns no torch
+    $moods = dv2_moods_on();
+    $roam = dv2_roamer($sc);   // 2.9.89: the prowler moves one tile for each of your steps
+    $caught = false;
+    $rails = 0;
+    [$fx, $fy] = [$sc['x'], $sc['y']];
     foreach ($path as $i => [$px, $py]) {
         $walked[] = [$px, $py];
         $pt = tm_tile($map, $px, $py);
-        $torch = max(0, $torch - max(0, dv_step_cost($pt) - ($i === 0 ? $free : 0)));
+        $cost = dv_step_cost_at($map, $fx, $fy, $px, $py, $moods);   // 2.9.89: glowcap light and rail rides cost nothing
+        $ride = $moods && $pt === '=' && tm_tile($map, $fx, $fy) === '=';
+        if ($ride) $rails++;
+        [$fx, $fy] = [$px, $py];
+        $torch = max(0, $torch - max(0, $cost - ($i === 0 ? $free : 0)));
         tm_reveal($sc['seen'], $map['w'], $map['h'], $px, $py, dv2_light($uid, $torch));
         if (dv2_pal($uid, DV2_PAL_GLIM)) { $gx = $sc['x']; $gy = $sc['y']; [$sc['x'], $sc['y']] = [$px, $py]; dv2_glim($sc, $uid); [$sc['x'], $sc['y']] = [$gx, $gy]; }
         if ($pt === 'W') $wet++;
+        if ($roam) {
+            $hit = dv2_roamer_near(dv_roamer_at($roam, (int)($sc['st']['f']['rk'] ?? 0)), $px, $py);   // you walked into it
+            if (!$hit) { $sc['st']['f']['rk'] = (int)($sc['st']['f']['rk'] ?? 0) + 1; $hit = dv2_roamer_near(dv_roamer_at($roam, (int)$sc['st']['f']['rk']), $px, $py); }   // it walked into you
+            if ($hit) { $caught = true; [$tx, $ty] = [$px, $py]; $live = false; break; }
+        }
         if ($i === $n - 1 && $live) break;   // the object at the end has its own say
-        if (dv2_enc_step($sc, $px, $py)) { $met = true; [$tx, $ty] = [$px, $py]; $live = false; break; }   // a wandering creature stops the walk here
+        if (!$ride && dv2_enc_step($sc, $px, $py)) { $met = true; [$tx, $ty] = [$px, $py]; $live = false; break; }   // a wandering creature stops the walk here (not while riding the rails)
     }
+    dv2_glow_reveal($sc);
     $msg = [];
     if ($free) $msg[] = '🏅 A lasting mark: your first step did not burn the torch.';
+    if ($rails > 1) $msg[] = '🛤️ You ride the cart along the rails.';
     if ($wet > 0) {   // hazard ground: the delve's own effect, a tile at a time
         $fx = dv_hazard_fx(dv2_slug((array)$sc['lm']), dv2_level($sc, $exp));
         $lost = $fx['n'] * $wet;
@@ -399,6 +530,11 @@ function dv2_walk(array $u, array &$exp, array &$sc, int $tx, int $ty): array
     $sc['x'] = $tx;
     $sc['y'] = $ty;
     if ($met && dv2_fight($u, $exp, dv2_enc_level($u, $sc, $exp), '👣 Something was waiting in the dark: ')) $msg[] = '👣 A creature jumps out of the dark!';
+    if ($caught) {   // 2.9.89: the prowler caught you: a fight a level above the stage, and it is gone from this floor
+        $sc['st']['f']['rg'] = 1;
+        if (dv2_fight($u, $exp, dv2_level($sc, $exp) + 1, '🐾 The prowler catches you: ')) $msg[] = '🐾 The prowler catches you!';
+        else exp_log($exp, '🐾 The prowler sniffs at you and wanders off.');
+    }
     if ($live) dv2_touch($u, $exp, $sc, $t, $tx, $ty);
     dv2_save($sc);
     if (count($walked) > 1) $_SESSION['dm_walk'] = ['e' => (int)$exp['id'], 't' => time(), 'p' => $walked];
@@ -420,6 +556,10 @@ function dv2_party_html(array $u, array $exp, ?array $sc): string
         $max = dv2_fuel((int)$u['id'], (string)$f['ti'], (array)($sc['lm'] ?? []));
         $pct = $max > 0 ? max(0, min(100, (int)round(100 * (int)$f['t'] / $max))) : 0;
         $o .= '<span class="dv2torch" title="Each step burns the torch. At 0 the light shrinks, nothing else happens.">🔦<svg class="dv2bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect width="' . $pct . '" height="10"/></svg><b>' . (int)$f['t'] . '</b></span>';
+    }
+    if ($sc && dv2_moods_on() && ($mood = dv_mood(dv2_slug((array)($sc['lm'] ?? [])))) !== 'plain') {   // 2.9.89: the delve's mood, its rule in the title
+        [$mi, $mn, $mr] = DV_MOOD_INFO[$mood];
+        $o .= '<span class="dv2chip dv2mood" title="' . e((DV_MOOD_LINE[dv2_slug((array)$sc['lm'])] ?? '') . ' ' . $mr) . '">' . $mi . ' ' . e($mn) . '</span>';
     }
     if ($exp['status'] === 'active' && !$exp['encounter']) {
         $o .= '<form method="post" class="inline dv2leave" data-confirm="Climb back out? You keep what you found, but this delve is done for today.">' . csrf_field() . '<input type="hidden" name="do" value="leave"><button class="btn ghost" aria-label="Climb back out">🪜 Leave</button></form>';
@@ -510,6 +650,20 @@ function dv2_floor_html(array $u, array $exp, array $sc, bool $busy, bool $fight
             $tokens[] = [$x, $y, $ico, $ring, $done];
         }
     }
+    $marks = [];   // 2.9.89 delve moods on the ground: glowcaps, rails, the prowler's beat
+    $rpos = dv2_roamer_pos($sc);
+    if (dv2_moods_on()) {
+        $roamOn = $rpos !== null;
+        foreach ($map['t'] as $y => $row) {
+            for ($x = 0; $x < $w; $x++) {
+                $t = $row[$x];
+                if ($t === 'G') $marks[] = [$x, $y, '🍄', '#7fe0a8'];
+                elseif ($t === '=') $marks[] = [$x, $y, '🛤️', '#b08a5a'];
+                elseif (($t === 'r' || $t === 'R') && $roamOn) $marks[] = [$x, $y, '🐾', '#8a3b3b', '.45'];
+            }
+        }
+    }
+    if ($rpos && tm_seen_get($sc['seen'], $w, $h, $rpos[0], $rpos[1]) && !($rpos[0] === $sc['x'] && $rpos[1] === $sc['y'])) $tokens[] = [$rpos[0], $rpos[1], '🐾', 'ember', false];
     $gate = dv2_gate($sc);
     $reach = tm_reach($map, $sc['x'], $sc['y'], $gate);
     $open = str_repeat('0', $w * $h);
@@ -534,7 +688,7 @@ function dv2_floor_html(array $u, array $exp, array $sc, bool $busy, bool $fight
     require_once __DIR__ . '/stop_mark_looks.php';
     $mkl = mark_looks_delve($u, $exp, $torch, dv2_slug((array)$sc['lm']), $win, (int)$sc['x'], (int)$sc['y']);   // A6 looks (lasting marks): glow moss, Coralscatter blue-green, fireflies
     $svg = tm_render_svg($map, $land, ['px' => $sc['x'], 'py' => $sc['y'], 'seen' => $sc['seen'], 'x0' => $win['x0'], 'y0' => $win['y0'], 'cols' => DM_VIEW, 'rows' => DM_VIEW,
-        'light' => $light, 'haz' => [$haz[0], $haz[2]], 'tokens' => $tokens, 'walk' => $walk, 'me' => $fightOver ? '' : trek_art_me($u)] + ($mkl['glow'] !== '' ? ['glow' => $mkl['glow']] : []));
+        'light' => $light, 'haz' => [$haz[0], $haz[2]], 'tokens' => $tokens, 'marks' => $marks, 'walk' => $walk, 'me' => $fightOver ? '' : trek_art_me($u)] + ($mkl['glow'] !== '' ? ['glow' => $mkl['glow']] : []));
     $btn = '';
     for ($j = 0; $j < DM_VIEW; $j++) {
         for ($i = 0; $i < DM_VIEW; $i++) {
@@ -555,6 +709,8 @@ function dv2_floor_html(array $u, array $exp, array $sc, bool $busy, bool $fight
                 if ($me && $live) $tap = !$busy;
                 if ($t === 'S') $label = 'The way in';
                 if ($t === 'W') $label = $haz[1] . ': ' . ($hfx['kind'] === 'hp' ? 'hurts ' . $hfx['n'] . ' health' : 'costs ' . ($hfx['n'] + DV_HAZARD_COST) . ' torch') . ' a step';
+                if ($marks && $label === '') $label = ['G' => 'Glowcaps: no torch needed next to them', '=' => 'Rails: ride from rail to rail for free', 'r' => 'The prowler’s beat', 'R' => 'The prowler’s beat'][$t] ?? '';   // 2.9.89 moods
+                if ($rpos && $rpos[0] === $x && $rpos[1] === $y) $label = 'The prowler: keep away from it';
             }
             if ($me) { $cls .= ' here'; $label = 'You are here'; }
             $dis = !$tap || ($me && !$live);
@@ -564,7 +720,10 @@ function dv2_floor_html(array $u, array $exp, array $sc, bool $busy, bool $fight
     $data = ' data-tile="' . TM_UNIT . '" data-cols="' . DM_VIEW . '" data-rows="' . DM_VIEW . '" data-x0="' . $win['x0'] . '" data-y0="' . $win['y0'] . '" data-px="' . $sc['x'] . '" data-py="' . $sc['y'] . '" data-mw="' . $w . '" data-mh="' . $h . '" data-open="' . $open . '"';
     if ($walk) $data .= ' data-walk="' . e(implode(';', array_map(fn($p) => $p[0] . ',' . $p[1], $walk['p']))) . '"';
     $legend = '<span>✨ Find</span><span>⚔️ Creature</span><span>🪤 Trap</span><span>🎁 Chest</span><span>🕳️ Way down</span>'
-        . (strpos(implode('', $map['t']), 'W') !== false ? '<span>' . $haz[0] . ' ' . e($haz[1]) . ' (' . ($hfx['kind'] === 'hp' ? '-' . $hfx['n'] . ' ❤️' : '-' . ($hfx['n'] + DV_HAZARD_COST) . ' 🔦') . ')</span>' : '');
+        . (strpos(implode('', $map['t']), 'W') !== false ? '<span>' . $haz[0] . ' ' . e($haz[1]) . ' (' . ($hfx['kind'] === 'hp' ? '-' . $hfx['n'] . ' ❤️' : '-' . ($hfx['n'] + DV_HAZARD_COST) . ' 🔦') . ')</span>' : '')
+        . (dv2_moods_on() && strpos(implode('', $map['t']), 'G') !== false ? '<span>🍄 Glowcaps (no torch next to them)</span>' : '')
+        . (dv2_moods_on() && strpos(implode('', $map['t']), '=') !== false ? '<span>🛤️ Rails (free rail to rail)</span>' : '')
+        . ($rpos ? '<span>🐾 Prowler (don’t get next to it)</span>' : '');
     return $mkl['css'] . '<div class="tmwrap dv2wrap tm-' . e($land) . ($busy ? ' busy' : '') . '"><form method="post" class="tmform">' . csrf_field() . '<input type="hidden" name="do" value="go">'
         . '<div class="tilemap tm-cave' . ($fightOver ? ' tm-fight' : '') . '" role="group" aria-label="Delve floor"' . $data . '><div class="tmview"><div class="tmstage">' . $svg . $mkl['svg']
         . '<svg class="tmpv" viewBox="0 0 ' . (DM_VIEW * TM_UNIT) . ' ' . (DM_VIEW * TM_UNIT) . '" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg><span class="tmchip" hidden></span>'

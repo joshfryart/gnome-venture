@@ -262,7 +262,11 @@ function item_emoji(array $i): string
         foreach (q('SELECT produce_item_id, kind FROM plants WHERE produce_item_id IS NOT NULL')->fetchAll() as $r) $kinds[(int)$r['produce_item_id']] = $r['kind'];
     }
     require_once __DIR__ . '/catalog.php';
-    if (str_starts_with($sl = item_slug_of($i), 'aug-')) {   // 2.7.58: a tool augment has no art yet: its part family's icon (Hide Binding 🐾, Plate Edge 🐚) instead of the generic supply box
+    if (str_starts_with($sl = item_slug_of($i), 'dvl-')) {   // 2.9.89: delve-only loot has no art yet: its own emoji
+        require_once __DIR__ . '/delve_loot.php';
+        foreach (DV_LOOT as [$ls, , $ic]) if ($ls === $sl) return $ic;
+    }
+    if (str_starts_with($sl, 'aug-')) {   // 2.7.58: a tool augment has no art yet: its part family's icon (Hide Binding 🐾, Plate Edge 🐚) instead of the generic supply box
         require_once __DIR__ . '/augments.php';
         require_once __DIR__ . '/parts.php';
         if (isset(AUG_DEFS[$sl], PART_FAMILY_ICONS[AUG_DEFS[$sl][1]])) return PART_FAMILY_ICONS[AUG_DEFS[$sl][1]];

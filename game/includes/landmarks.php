@@ -388,6 +388,11 @@ function delve_chest(array $u, array &$exp): void
         $gid = $code ? item_id_by_slug(guide_item_slug($code)) : 0;
         if ($gid) { give_item($uid, $gid, 1); exp_log($exp, '📗 Tucked under the gold: a Gardening Guide!'); $loot[$gid] = [$gid, ($loot[$gid][1] ?? 0) + 1, 'rare']; }
     }
+    if (!empty($exp['_dv2']) && $lm) {   // 2.9.89: the delve-only keepsake of a redo delve: always on the first clear, then a chance (includes/delve_loot.php)
+        require_once __DIR__ . '/delve_loot.php';
+        $first = !q_one('SELECT id FROM landmark_clears WHERE user_id = ? AND landmark_id = ?', [$uid, (int)$lm['id']]);
+        if ($dl = dv_loot_give($uid, dv2_slug($lm), $first ? 100 : dv_loot_pct())) { exp_log($exp, '🏺 Only found here: ' . $dl['name'] . '!'); $loot[(int)$dl['id']] = [(int)$dl['id'], 1, 'rare']; }
+    }
     add_xp($uid, 10 + 2 * $lvl);
     exp_log($exp, '⭐ Delve cleared! +' . (10 + 2 * $lvl) . ' XP');
     require_once __DIR__ . '/chest.php';
