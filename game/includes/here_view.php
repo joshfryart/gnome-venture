@@ -133,14 +133,14 @@ function here_route_info(array $u, array $r, int $goalRoute, string $back): arra
     if ($lock) {
         $cls = 'locked';
         $body .= journey_lock_note($lock, $name);
-    } elseif ($ruin) {
-        $cls = 'ruin';
-        $body .= '<p class="box notice">🏚️ ' . e($name) . ' is in ruins. Make it safe first.</p><p><a class="btn" href="' . e(url('world.php')) . '">Repair it on the World page</a></p>';
     } elseif ($shift) {
         $body .= '<p class="box notice">🧑‍🌾 You’re on a tending shift at the community garden. Finish it before you set off.</p>';
     } else {
-        $cls = trim(($goal ? 'goal' : '') . ($closed ? ' closed' : ''));
+        // 2.9.89 (g3#21): a destination in ruins can be walked to (start_expedition allows it: the repair is taken on there), so Set off stays
+        // enabled with the Ruined pill; only a truly closed road greys it
+        $cls = trim(($goal ? 'goal' : '') . ($closed ? ' closed' : '') . ($ruin ? ' ruin' : ''));
         if ($goal) $body .= '<p>🧭 This is the next leg of your route.</p>';
+        if ($ruin) $body .= '<p class="ruinline">' . ruined_pill_html() . ' ' . e($name) . ' is in ruins: walk there to take on the repair.</p>';
         if ($closed) $body .= '<div class="box notice gatenote closednote">' . closed_tag_html($closed) . $closed['html'] . '</div>';   // still tappable: Set off says the same words
         $body .= here_form('adventure.php', ['do' => 'start', 'route_id' => $rid], ($closed ? 'Closed · ' : '') . '▶ Set off' . ($cost ? ' · ⚡' . $cost : ' · free'), $closed ? 'btn isclosed' : 'btn');
     }
@@ -148,7 +148,7 @@ function here_route_info(array $u, array $r, int $goalRoute, string $back): arra
     if ($fx['tag']) $body .= '<p class="muted mkf-route">' . implode(' · ', $fx['tag']) . '</p>';
     if ($closed) { $chip = 'Closed · ' . $closed['short']; $label = 'Closed: ' . $label; }   // the picture's exit and its chip (the card above keeps the cost line)
     return ['gate' => $gate, 'closed' => $closed, 'rid' => $rid, 'to_id' => (int)$to['id'], 'name' => $name, 'label' => $label, 'chip' => $chip, 'cls' => $cls, 'emoji' => $isRoad ? '🛣️' : '🌿', 'card' => $body, 'goal' => $goal, 'road' => $isRoad, 'cost' => $cost, 'steps' => (int)$r['steps'],
-            'locked' => $lock !== null || $ruin || $shift];
+            'locked' => $lock !== null || $shift, 'ruin' => $ruin];
 }
 
 /** The id of the route the GPS is following (its first leg), or 0. */
@@ -277,7 +277,7 @@ function here_routes_card(array $u, array $node, string $back): string
     $first = true;
     foreach ($rows as [, , $i]) {
         $h .= '<li class="trow' . ($i['closed'] ? ' closed' : '') . '"><details id="hroute-' . (int)$i['rid'] . '" class="hroute' . ($i['cls'] !== '' ? ' ' . e($i['cls']) : '') . '"' . ($first ? ' open' : '') . '><summary><b>' . e($i['name']) . '</b> '
-            . ($i['closed'] ? closed_tag_html($i['closed']) : '<span class="muted">' . e($i['chip']) . '</span>') . '</summary>' . $i['card'] . '</details></li>';   // 2.9.8: a closed way out says so in its row
+            . ($i['closed'] ? closed_tag_html($i['closed']) : (!empty($i['ruin']) ? ruined_pill_html() . ' ' : '') . '<span class="muted">' . e($i['chip']) . '</span>') . '</summary>' . $i['card'] . '</details></li>';   // 2.9.8: a closed way out says so in its row
         $first = false;
     }
     return $h . '</ul>';

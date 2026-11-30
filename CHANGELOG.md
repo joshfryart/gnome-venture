@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.9.89
+- **Map labels no longer pile up (Map tab region map and the Go tab's map).** Place names now sit in their own layer and keep one size on screen (12 px) at every zoom, so they are never smaller than 11 px. Each name is placed so it covers no other name, no red gate and no marker: it tries all sides of its place, then a little further out with a thin leader line; a name with no room hides until you zoom in. "You are here", the place you are looking at and the chosen stop's places get their names first.
+- **The "Near <place>" list never covers more than 40% of the map.** On a phone on its side it starts folded as a one-line strip at the bottom (tap to open); open, it scrolls inside 40% of the map's height. Its header and Go buttons are 44 px tap targets.
+- **Tunnels and mountain passes on the world map.** A tunnel or pass you lack the lantern or walking staff for now has its red gate with the lantern or staff badge on the world map too (both the new and the old world map), beside the stop the path leaves from, with the same words on its card as on the region maps.
+- **Gates on the fallback maps.** The mycelium maps (shown when a map picture is missing) now draw the same red gates and cards: Seal crossings, tunnels and passes, and the Granitegate, Owl and Ferry Landing doors.
+- **Region tags on the Map tab.** In the "Near" list and the stop list, a stop or place from a neighbouring region carries a small chip with its region's name (e.g. "Maizehollow"). This region's own places have none, so crowded lists stay quiet. The road boards under the old map do the same.
+- **Set off to a place in ruins.** The Here page's Routes card no longer greys Set off for a ruined destination: you can walk there (to take on the repair). The row, the Go card and the route panel show a "Ruined" pill. A truly closed road still says Closed.
+- **Trail map edge.** Where the map window runs past the map's edge (the wide view at an edge), the ground goes on as a shaded mirror image instead of a flat band of colour.
+- **No double "You step onto the mycelium" message.** With the dock on, the line shows once (as the dock's message), not also as a bubble over your gnome.
+- **Dock labels on a phone on its side are at least 11 px.** The small dock's labels, numbers, clock and chips were 7.9 to 10.8 px; they are larger now (menu tiles use a smaller icon to make room).
+- **Lair routes walk all their stretches (route data fix).** Eight lair routes had 5 drawn stretches but only 3 or 4 steps, so the walk said "Section x of 4" and never reached the last stretch with the lair's approach and boss (e.g. Tussockgate to the Lair of the Grey Wolf King). A one-time fix on every site sets those routes' steps to their drawn stretches (only where the route is the drawn one and only upwards); walks already under way keep their own count.
+
 ## 2.9.88
 - **Wander off from the middle of a route now shows the wander scroll.** It used to show the old "Off the Trail" popover over the Trail map. The map behind a popover stays only for something in front of you (a fight or a choice). New test `wander_midroute`.
 

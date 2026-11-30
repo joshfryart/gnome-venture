@@ -134,6 +134,52 @@ function map_world_gates(array $u): array
 }
 
 /**
+ * 2.9.89: the tunnels and passes this gnome lacks the lantern or staff for, for the world maps (the same closed mark as the region maps'
+ * lantern / staff gates: road_closed(), kind tool): [['id' => 't' . route id, 'route', 'on' => the end on a road (else the first end),
+ * 'off' => the other end, 'region' => region id, 'c' => closed mark]]. Only to a place found (as on the region maps: an unfound one stays "?").
+ */
+function map_tool_gates(array $u): array
+{
+    $uid = (int)($u['id'] ?? 0);
+    if ($uid < 1) return [];
+    require_once __DIR__ . '/road_kinds.php';
+    $onRoad = [];
+    foreach (q("SELECT a_id, b_id FROM routes WHERE kind = 'road'")->fetchAll() as $rt) $onRoad[(int)$rt['a_id']] = $onRoad[(int)$rt['b_id']] = true;
+    $out = [];
+    foreach (rk_all() as $rid => $k) {
+        if ($k['kind'] !== 'tunnel' && $k['kind'] !== 'pass') continue;
+        $rt = q_one('SELECT * FROM routes WHERE id = ?', [(int)$rid]);
+        if (!$rt) continue;
+        [$a, $b] = [(int)$rt['a_id'], (int)$rt['b_id']];
+        if (!isset($onRoad[$a]) && isset($onRoad[$b])) [$a, $b] = [$b, $a];
+        $la = closed_loc($a); $lb = closed_loc($b);
+        if (!$la || !$lb || !place_known($uid, $lb)) continue;
+        if (!($c = road_closed($u, $rt, $a)) || $c['kind'] !== 'tool') continue;
+        $out[] = ['id' => 't' . (int)$rid, 'route' => (int)$rid, 'on' => $a, 'off' => $b, 'region' => (int)$la['region_id'], 'c' => $c];
+    }
+    return $out;
+}
+
+/**
+ * 2.9.89: a free spot $d units from (x, y) for a gate beside a marker: the one of eight directions farthest from the boxes ([[x0, y0, x1, y1]]),
+ * the preferred direction ($ux, $uy: towards the place it leads to) winning ties. [x, y].
+ */
+function map_gate_spot(float $x, float $y, float $d, array $boxes, float $ux = 0, float $uy = -1): array
+{
+    $best = null;
+    $dirs = [[$ux, $uy], [1, -1], [-1, -1], [1, 1], [-1, 1], [0, -1.3], [1.3, 0], [-1.3, 0], [0, 1.3]];
+    foreach ([1.0, 1.8, 2.6] as $ring => $m) foreach ($dirs as $k => [$dx, $dy]) {   // further out only when nothing near is clear (a stop inside a name plate)
+        $l = hypot($dx, $dy) ?: 1.0;
+        $px = $x + $dx / $l * $d * $m; $py = $y + $dy / $l * $d * $m;
+        $clear = 99.0;
+        foreach ($boxes as [$x0, $y0, $x1, $y1]) $clear = min($clear, hypot(max($x0 - $px, 0, $px - $x1), max($y0 - $py, 0, $py - $y1)));
+        $score = min($clear, 14.0) - $k * 0.05 - $ring * 4;
+        if ($best === null || $score > $best[0]) $best = [$score, [$px, $py]];
+    }
+    return $best[1];
+}
+
+/**
  * A region map (layout $L of region_layout()): the closed gates, as [['id', 'x', 'y', 'why', 'at' => slot id or 0, 'kind' => road|door]].
  * A road: at the middle of the leg where it crosses into the other region (the edge of the area along the road). A door: beside its place
  * ($drawn = the slot ids drawn on this map; a door on a place the map hides is not shown).

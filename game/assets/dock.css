@@ -2144,3 +2144,14 @@ body.dock-on:has(#pfight.pf-v1, #pfi:not([hidden])) .dockroot .dk-msg { display:
 @media (orientation: landscape) {
   html body.dock-on.dock-pinstrip .advgrid:has(> .mapcol > .trailstrip) { --mapw: min(680px, 52vw, max(160px, calc((100dvh - var(--dock-h, 106px) - var(--dock-strip-h, 0px) - 20px) * 9 / 7))); }
 }
+
+/* 2.9.89 (route review g4#15): the 75% dock (a landscape phone, a very short window: dock.js K = 0.75, tiles a little smaller again by their
+   own tilt) drew its words at 7.9 to 10.8 px. In dock units they are now 15.5 px, so every label, the plate's numbers, the clock, the chips
+   and the menu's name render at 11 px or more on screen; the long ones wrap or tighten instead of growing the tiles. */
+.dockroot.dk-small .dk-pc .dk-lb, .dockroot.dk-small .dockslip .dk-pc .dk-lb { font-size: 15.5px; letter-spacing: -0.5px; line-height: 1; white-space: normal; overflow-wrap: anywhere; }
+.dockroot.dk-small .dk-pc.dk-plate .dk-in, .dockroot.dk-small .dk-pc.dk-plate .dk-in b, .dockroot.dk-small .dk-tm, .dockroot.dk-small .dk-dayp, .dockroot.dk-small .dk-plate.dk-wide .dk-r2 .dk-tag { font-size: 15.5px; letter-spacing: -0.4px; }
+body.dock-on .dockroot.dk-small .dk-pc .dk-chip, body.dock-on .dockroot.dk-small .dockslip .dk-pc .dk-chip, .dockroot.dk-small .dk-pip, .dockroot.dk-small .dockslip .dk-gname { font-size: 15.5px; letter-spacing: -0.3px; line-height: 17px; }
+.dockroot.dk-small .dockslip .dk-pc .dk-in { padding: 2px 1px 0; }
+.dockroot.dk-small .dockslip .dk-pc .dk-ic { width: 20px; height: 20px; font-size: 12px; }
+.dockroot.dk-small .dockslip .dk-pc .dk-lb { letter-spacing: -1px; word-spacing: -1px; margin-top: 0; }
+body.dock-on .dockroot.dk-small .dk-pc .dk-chip { white-space: nowrap; padding: 0 3px; }

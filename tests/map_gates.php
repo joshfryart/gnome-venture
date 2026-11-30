@@ -162,6 +162,47 @@ $card = here_routes_card($u(), $node, 'here.php');
 ok('seals off: no gate and no Warden note', ngates($card) === 0 && !str_contains($card, 'gatenote'));
 q('UPDATE users SET location_id = ? WHERE id = ?', [$naTown, $uid]);
 
+echo "== 2.9.89 tunnels and passes on the world maps; gates on the mycelium fallback maps\n";
+require_once APP_ROOT . '/includes/maps_myc.php';
+require_once APP_ROOT . '/includes/road_kinds.php';
+$reset();
+q('DELETE FROM user_items WHERE user_id = ?', [$uid]); q('DELETE FROM user_encyclopedia WHERE user_id = ?', [$uid]);
+setg('seals_open', '1');
+$tun = 0;
+foreach (rk_all() as $rid => $k) if ($k['kind'] === 'tunnel' && (int)q_val('SELECT l.region_id FROM routes r JOIN locations l ON l.id = r.a_id WHERE r.id = ?', [$rid]) === $R['NA']) { $tun = (int)$rid; break; }
+$tr = q_one('SELECT * FROM routes WHERE id = ?', [$tun]);
+ok('a Maplewold tunnel in the road kinds', $tun > 0 && $tr);
+$know = function (int $locId) use ($uid): void {
+    $l = q_one('SELECT * FROM locations WHERE id = ?', [$locId]);
+    $key = ($l['kind'] === 'village' ? 'village:' : 'landmark:') . $l['slug'];
+    foreach (q('SELECT id FROM encyclopedia_entries WHERE unlock_key = ?', [$key])->fetchAll(PDO::FETCH_COLUMN) as $eid) q('INSERT OR IGNORE INTO user_encyclopedia (user_id, entry_id, unlocked_at) VALUES (?, ?, ?)', [$uid, (int)$eid, now()]);
+};
+ok('the tunnel\'s far place not found yet: no tunnel gate on the world maps (it stays "?", as on the region maps)', !array_filter(map_tool_gates($u()), fn($t) => $t['route'] === $tun));
+$know((int)$tr['a_id']); $know((int)$tr['b_id']); map_gates_flush();
+$tg = array_values(array_filter(map_tool_gates($u()), fn($t) => $t['route'] === $tun))[0] ?? null;
+ok('found, no lantern: map_tool_gates has it, a lantern badge and the walk\'s words', $tg && $tg['c']['badge'] === 'lantern' && $tg['c']['kind'] === 'tool' && $tg['c']['why'] === (road_closed($u(), $tr, $tg['on'])['why'] ?? '-'), json_encode($tg['c'] ?? null));
+$gid = 'data-gid="t' . $tun . '"';
+$lab = 'aria-label="' . e($tg['c']['label'] ?? '-') . '"';
+$w2 = world_map_svg($u());
+ok('the delve-down world map (Map v2) draws it: the gate with its lantern badge, its label and the walk\'s words on its card', map_v2_world_on() && str_contains($w2, $gid) && str_contains($w2, 'class="mk mgate mgate-lantern"') && str_contains($w2, $lab) && str_contains($w2, 'data-gate="' . e($tg['c']['why']) . '"'));
+ok('...the same as the region map\'s gate (one gate id, one badge)', str_contains(region_map_block($u(), $R['NA']), $gid));
+setg('map_v2_open', '0');
+$w1 = world_map_svg($u());
+ok('the old pixel-art world map draws it too', str_contains($w1, $gid) && str_contains($w1, 'mgate-lantern') && str_contains($w1, $lab));
+$mw = myc_world_svg($u());
+ok('the mycelium world map (no map art): the tunnel gate and the closed Seal crossings', str_contains($mw, $gid) && str_contains($mw, 'data-gid="w') && str_contains($mw, 'mgate-lantern'));
+$mr = myc_region_block($u(), $R['NA'], 0, true);
+ok('the mycelium Maplewold map: the tunnel gate (its trail) and the Clovercove crossing gate, with their words', str_contains($mr, $gid) && str_contains($mr, 'data-gid="r') && str_contains($mr, 'Closed: needs all 14 Seals') && str_contains($mr, $lab));
+ok('...the same gates the region maps draw for the places it shows', count(array_filter(map_region_gates($u(), region_layout('NA', false)), fn($g) => $g['id'] === 't' . $tun)) === 1);
+setg('seals_open', '0');
+ok('seals off: the mycelium maps keep the tunnel gate and lose the Seal crossings', str_contains(myc_region_block($u(), $R['NA'], 0, true), $gid) && !str_contains(myc_region_block($u(), $R['NA'], 0, true), 'Closed: needs all 14 Seals') && !str_contains(myc_world_svg($u()), 'data-gid="w'));
+setg('seals_open', '1'); setg('map_v2_open', '1');
+$lan = 0; foreach (q('SELECT id, effects FROM items WHERE effects LIKE ?', ['%"tool":%'])->fetchAll() as $it) { $f = json_decode((string)$it['effects'], true) ?: []; if (($f['tool'] ?? '') === 'lantern' && (int)($f['tier'] ?? $f['power'] ?? 1) >= (int)rk_of($tun)['tier']) $lan = (int)$it['id']; }
+if ($lan) give_item($uid, $lan, 1);
+map_gates_flush();
+ok('with a good enough lantern the tunnel gate is gone from every map', $lan && !str_contains(world_map_svg($u()), $gid) && !str_contains(myc_world_svg($u()), $gid) && !str_contains(myc_region_block($u(), $R['NA'], 0, true), $gid));
+q('DELETE FROM user_items WHERE user_id = ?', [$uid]); q('DELETE FROM user_encyclopedia WHERE user_id = ?', [$uid]);
+
 $reset();
 echo $fails ? "$fails FAILED\n" : "ok\n";
 exit($fails ? 1 : 0);

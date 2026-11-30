@@ -38,6 +38,87 @@
       svg.classList.toggle('far', st.s < 1.25);
       var r = Math.max(24, 22 / (st.s * zs)).toFixed(1);
       for (var i = 0; i < hits.length; i++) hits[i].setAttribute('r', r);
+      layout(zs);
+    }
+
+    // 2.9.89: the name labels (includes/map_v2.php map2_labels_svg) keep one size on screen (12 px) at every zoom and are placed greedily in
+    // priority order: 8 sides of the marker, then the same sides further out with a leader line; a label never covers another label, a red gate
+    // or a marker, and one with no room is hidden (its name stays in the marker's link). Screen pixels throughout.
+    var labs = Array.prototype.slice.call(svg.querySelectorAll('.mv2-lab')).map(function (g) {
+      var t = g.querySelector('text'), w = 0;
+      try { w = t.getComputedTextLength(); } catch (e) { w = 0; }
+      if (!w) w = (t.textContent || '').length * 12 * 0.59;
+      return { g: g, rect: g.querySelector('rect'), ldr: g.querySelector('.ldr'), mx: +g.getAttribute('data-mx'), my: +g.getAttribute('data-my'), mr: +g.getAttribute('data-mr'),
+        pri: +g.getAttribute('data-pri'), side: g.getAttribute('data-side') || 'b', stop: g.getAttribute('data-stop'), place: g.classList.contains('k-place'), w: w + 10, h: 17.3 };
+    });
+    labs.forEach(function (l) { l.rect.setAttribute('x', (-l.w / 2).toFixed(1)); l.rect.setAttribute('width', l.w.toFixed(1)); });
+    var obst = [];   // the markers the labels keep off: [x, y, radius in units, extra offset x, y (a door's gate beside its place)]
+    Array.prototype.forEach.call(svg.querySelectorAll('.rmp'), function (m) {
+      var p = posOf(m);
+      if (!p) return;
+      var r = m.classList.contains('mv2-p') ? (m.classList.contains('unfound') ? 9 : 10.5) : m.classList.contains('mv2-exit') ? 9 : m.classList.contains('k-town') ? 8.4 : 6.6;
+      if (m.classList.contains('here')) r = 15;
+      obst.push([p[0], p[1], r, 0, 0, false]);
+    });
+    Array.prototype.forEach.call(svg.querySelectorAll('.mgate'), function (gt) {
+      var p = posOf(gt), inner = gt.querySelector('.ms > g'), off = posOf(inner) || [0, 0], sc = /scale\(\s*([\d.]+)/.exec((gt.querySelector('g[transform^="scale"]') || gt).getAttribute('transform') || '');
+      if (p) obst.push([p[0], p[1], 16 * (sc ? parseFloat(sc[1]) : 0.58), off[0], off[1], true]);   // a square: the posts and the tool badge
+    });
+    var DIRS = { b: [0, 1], t: [0, -1], r: [1, 0], l: [-1, 0] };
+    var ORDER = { b: ['b', 't', 'r', 'l', 'br', 'bl', 'tr', 'tl'], t: ['t', 'b', 'r', 'l', 'tr', 'tl', 'br', 'bl'], l: ['l', 'r', 't', 'b', 'tl', 'bl', 'tr', 'br'], r: ['r', 'l', 't', 'b', 'tr', 'br', 'tl', 'bl'] };
+    function layout(zs) {
+      if (!labs.length) return;
+      var s = st.s, vx = st.cx - vw() / (2 * s), vy = st.cy - visH() / (2 * s), W = vw(), H = vh(), far = st.s < 1.25;
+      // a marker keeps its middle clear (a label may touch its rim when the map is small); a gate is a square kept wholly clear
+      var circ = obst.map(function (o) { return [(o[0] - vx) * s + o[3] * zs * s, (o[1] - vy) * s + o[4] * zs * s, o[5] ? o[2] * zs * s + 2 : Math.max(5, o[2] * zs * s * Math.min(1, 0.55 + s * 0.2)), o[5]]; });
+      var placed = [];
+      if (ctl && !ctl.hidden && ctl.offsetWidth) {   // the zoom buttons sit over the map: keep labels from under them
+        var vr = vp.getBoundingClientRect(), cr = ctl.getBoundingClientRect();
+        placed.push([cr.left - vr.left, cr.top - vr.top, cr.right - vr.left, cr.bottom - vr.top]);
+      }
+      function free(b, soft) {   // soft: the you-are-here label may cover the rim of a marker (never its middle, a gate or a label)
+        for (var i = 0; i < placed.length; i++) { var q = placed[i]; if (b[0] < q[2] + 2 && b[2] > q[0] - 2 && b[1] < q[3] + 2 && b[3] > q[1] - 2) return false; }
+        for (var j = 0; j < circ.length; j++) {
+          var c = circ[j], dx = Math.max(b[0] - c[0], 0, c[0] - b[2]), dy = Math.max(b[1] - c[1], 0, c[1] - b[3]);
+          var cr = c[3] ? c[2] : soft ? Math.min(c[2], 7) : c[2];
+          if (c[3] ? dx < cr && dy < cr : dx * dx + dy * dy < cr * cr) return false;
+        }
+        return true;
+      }
+      var order = labs.slice().sort(function (a, b) {
+        var pa = a.pri, pb = b.pri;
+        if (sel && a.stop === String(sel) && pa > 3) pa = 3;
+        if (sel && b.stop === String(sel) && pb > 3) pb = 3;
+        return pa - pb;
+      });
+      for (var i = 0; i < order.length; i++) {
+        var l = order[i], cx = (l.mx - vx) * s, cy = (l.my - vy) * s, r = l.mr * zs * s, done = null;
+        var hide = cx < -40 || cy < -40 || cx > W + 40 || cy > H + 40 || (far && l.place && !(sel && l.stop === String(sel)) && l.pri > 1);
+        if (!hide) {
+          var sides = ORDER[l.side] || ORDER.b;
+          for (var k = 0; k < (l.pri <= 2 ? 6 : 3) && !done; k++) {   // you are here, the place looked at and the chosen stop may go further out on a leader
+            var gap = 2 + k * 14;
+            for (var n = 0; n < sides.length && !done; n++) {
+              var d = sides[n], ux = (d.indexOf('r') >= 0 ? 1 : d.indexOf('l') >= 0 ? -1 : 0), uy = (d.indexOf('b') >= 0 ? 1 : d.indexOf('t') >= 0 ? -1 : 0);
+              var diag = ux && uy, rr = diag ? r * 0.72 : r;
+              var x = cx + ux * (rr + gap + (ux ? l.w / 2 : 0)), y = cy + uy * (rr + gap + (uy ? l.h / 2 : 0));
+              var b = [x - l.w / 2, y - l.h / 2, x + l.w / 2, y + l.h / 2];
+              var mx0 = -vx * s, my0 = -vy * s;   // keep inside the map picture
+              if (b[0] < Math.max(mx0, 0) + 1 || b[2] > Math.min(mx0 + MW * s, W) - 1 || b[1] < Math.max(my0, 0) + 1 || b[3] > Math.min(my0 + MH * s, H) - 1) continue;   // inside the picture and the view
+              if (free(b, l.pri === 0 && k >= 1)) done = [x, y, b, k > 0 ? [ux, uy] : null];
+            }
+          }
+        }
+        if (!done) { l.g.style.display = 'none'; continue; }
+        placed.push(done[2]);
+        l.g.style.display = '';
+        l.g.setAttribute('transform', 'translate(' + (vx + done[0] / s).toFixed(2) + ' ' + (vy + done[1] / s).toFixed(2) + ') scale(' + (1 / s).toFixed(4) + ')');
+        if (done[3]) {   // a leader from the marker's edge to the label
+          var ex = cx - done[0], ey = cy - done[1], len = Math.hypot(ex, ey) || 1;
+          l.ldr.setAttribute('x1', (ex - ex / len * r).toFixed(1)); l.ldr.setAttribute('y1', (ey - ey / len * r).toFixed(1));
+          l.ldr.style.display = '';
+        } else l.ldr.style.display = 'none';
+      }
     }
     function draw() {
       var w = vw() / st.s, h = vh() / st.s;
@@ -108,6 +189,7 @@
           history.replaceState(history.state, '', u.toString());
         } catch (e) { /* old browser: the address just does not follow */ }
       }
+      if (opts.noMove) draw();   // 2.9.89: the chosen stop's labels come first
       save();
     }
 
@@ -117,6 +199,8 @@
     var here = (box.getAttribute('data-here') || '').split(' ').map(Number);
     if (!sel && mem && mem.sel && !/[?&]near=/.test(window.location.search)) select(mem.sel, 0, { noMove: true, noUrl: true });
     else select(sel, (/[?&]at=(\d+)/.exec(window.location.search) || [])[1] | 0, { noMove: true, noUrl: true });
+    // 2.9.89: on a phone on its side the "Near" sheet starts folded (a 44 px strip), so the map keeps its height; its header opens it
+    if (window.matchMedia && window.matchMedia('(max-height: 520px) and (orientation: landscape)').matches) setOpen(false);
     if (focusMode && here.length === 2) centerOn(here[0], here[1], false, sHome());
     else if (mem && typeof mem.s === 'number' && !/[?&]near=/.test(window.location.search)) go({ s: mem.s, cx: mem.cx, cy: mem.cy }, false);
     else if (sel && stopPos(sel)) { var sp = stopPos(sel); centerOn(sp[0], sp[1], false, sHome()); }

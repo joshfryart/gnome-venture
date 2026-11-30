@@ -956,6 +956,9 @@ function myc_region_svg_one(array $u, array $D, int $selId, bool $wide, string $
         if ($isMe) $top .= $g; else $nodes .= $g;
     }
     $svg .= $nodes . $top;
+    // 2.9.89: the red gates of the closed roads, as on the region maps (map_region_gates: a Seal crossing mid-leg, a tunnel or a pass with its
+    // lantern / staff badge mid-trail, a Granitegate / Owl / Ferry Landing door beside its place); a tap opens the Warden's words (site.js gvGatePop)
+    $svg .= myc_region_gates_svg($u, $items, $D['roads'], $W, $cy1 + 40, array_merge(array_values($labels), array_map(fn($x) => $x[0], array_values($small))));
     // you
     if (isset($items[$hereId])) {
         $it = $items[$hereId];
@@ -963,6 +966,42 @@ function myc_region_svg_one(array $u, array $D, int $selId, bool $wide, string $
     }
     $svg .= '<g class="mov">' . $ov['g'] . $ov['f'] . $ov['q'] . '</g>';
     return $svg . '</svg>';
+}
+
+/**
+ * 2.9.89: the closed gates on a mycelium region map: its drawn items and roads given to map_region_gates() as a layout (slots with x, y, type and
+ * place; the side trails from each place's anchor; the roads in order), so the gates are exactly the region maps' ones. Size 22 units.
+ */
+function myc_region_gates_svg(array $u, array $items, array $roads, float $W, float $H, array $names = []): string
+{
+    require_once __DIR__ . '/map_gates.php';
+    $slots = []; $trails = []; $rd = [];
+    foreach ($items as $id => $it) {
+        $slots[(int)$id] = ['type' => $it['type'] === 'far' ? 'far' : $it['type'], 'x' => (float)$it['x'], 'y' => (float)$it['y'], 'loc' => $it['loc']];
+        if ($it['type'] === 'off' && !empty($it['anchor']) && isset($items[$it['anchor']])) $trails[] = ['from' => (int)$it['anchor'], 'to' => (int)$id];
+    }
+    foreach ($roads as $i => [$name, $list]) $rd[] = ['id' => $i + 1, 'name' => $name, 'nodes' => array_values(array_filter(array_map('intval', $list), fn($n) => isset($slots[$n])))];
+    $L = ['slots' => $slots, 'trails' => $trails, 'roads' => $rd, 'w' => $W, 'h' => $H];
+    $o = '';
+    $marks = [];   // the markers: a road or trail gate slides along its leg off them and off the name labels ($names, [x0, y0, x1, y1])
+    foreach ($items as $it) $marks[] = [(float)$it['x'] - 16, (float)$it['y'] - 14, (float)$it['x'] + 16, (float)$it['y'] + 14];
+    $legs = [];
+    foreach ($rd as $r) for ($i = 1; $i < count($r['nodes']); $i++) $legs['r' . $r['id']][] = [$r['nodes'][$i - 1], $r['nodes'][$i]];
+    foreach (map_region_gates($u, $L, $slots) as $g) {
+        $door = $g['kind'] === 'door';
+        if (!$door) {   // its leg: the crossing (road) or the trail (tool) whose middle it is on
+            $ends = null;
+            foreach ($trails as $t) if (abs(($slots[$t['from']]['x'] + $slots[$t['to']]['x']) / 2 - $g['x']) < 0.5 && abs(($slots[$t['from']]['y'] + $slots[$t['to']]['y']) / 2 - $g['y']) < 0.5) $ends = [$t['from'], $t['to']];
+            foreach ($legs[$g['id']] ?? [] as [$a, $b]) if (abs(($slots[$a]['x'] + $slots[$b]['x']) / 2 - $g['x']) < 0.5 && abs(($slots[$a]['y'] + $slots[$b]['y']) / 2 - $g['y']) < 0.5) $ends = [$a, $b];
+            if ($ends) {
+                [$A, $B] = [[$slots[$ends[0]]['x'], $slots[$ends[0]]['y']], [$slots[$ends[1]]['x'], $slots[$ends[1]]['y']]];
+                [$g['x'], $g['y']] = map_gate_road_point(fn(float $t) => [$A[0] + ($B[0] - $A[0]) * $t, $A[1] + ($B[1] - $A[1]) * $t], array_merge($names, $marks));
+            }
+        }
+        $marks[] = [$g['x'] - 12, $g['y'] - 12, $g['x'] + 12, $g['y'] + 12];
+        $o .= map_gate_svg($g['x'], $g['y'], $g['c'] ?? $g['why'], 22, $door ? $g['off'][0] * 1.4 : 0, $door ? $g['off'][1] * 1.4 : 0, $g['id']);
+    }
+    return $o === '' ? '' : '<g class="mgates">' . $o . '</g>';
 }
 
 /** The filter chips shared by the world and region maps. */
@@ -1157,16 +1196,38 @@ function myc_world_svg(array $u, ?int $sel = null): string
         // threads between regions
         $cy_ = []; $boxes = [];
         foreach ($regs as $id => $g) $boxes[$id] = [$g['x'] - $g['bw'] / 2, $g['y'] - 26, $g['x'] + $g['bw'] / 2, $g['y'] + $g['bh'] - 26];
-        $thr = '';
+        $thr = ''; $thrQ = [];
         foreach ($edges as $ei => [$a, $b]) {
             $A = [$regs[$a]['x'], $regs[$a]['y']]; $B = [$regs[$b]['x'], $regs[$b]['y']];
             $skip = array_values(array_filter($boxes, fn($bx, $id) => $id !== $a && $id !== $b, ARRAY_FILTER_USE_BOTH));
             $c = myc_thread_ctrl($A, $B, $skip, $ei);
+            $thrQ[$ei] = [$A, $c, $B];
             $d = 'M' . myc_f($A[0]) . ' ' . myc_f($A[1]) . 'Q' . myc_f($c[0]) . ' ' . myc_f($c[1]) . ' ' . myc_f($B[0]) . ' ' . myc_f($B[1]);
             $walked = in_array($a, $been, true) && in_array($b, $been, true);
             $thr .= $walked ? '<path d="' . $d . '" class="hyglow"/><path d="' . $d . '" class="hy on"/>' : '<path d="' . $d . '" class="hy off"/>';
         }
         $s .= '<g class="mthreads">' . $thr . '</g>';
+        // 2.9.89: the red gates, as on the other world maps: a closed Seal crossing halfway along the thread between two regions (map_gate_leg,
+        // seals_open on), a tunnel or a pass without the lantern or staff (map_tool_gates) as a badged gate on its region's chamber rim
+        require_once __DIR__ . '/map_gates.php';
+        $gsvg = ''; $gbox = array_values($boxes);
+        if (map_gates_on($u)) foreach ($edges as $ei => [$a, $b]) {
+            if (!isset($thrQ[$ei]) || !($why = map_gate_leg((int)$u['id'], $a, $b))) continue;
+            [$A, $c, $B] = $thrQ[$ei];
+            [$gx, $gy] = map_gate_road_point(fn(float $t) => map_bez($A, $c, $B, $t), $gbox);
+            $gsvg .= map_gate_svg($gx, $gy, $why, 24, 0, 0, 'w' . $a . '-' . $b);
+            $gbox[] = [$gx - 13, $gy - 13, $gx + 13, $gy + 13];
+        }
+        $seenTool = [];
+        foreach (map_tool_gates($u) as $t) {
+            $rg = (int)$t['region'];
+            if (!isset($regs[$rg]) || isset($seenTool[$rg . $t['c']['badge']])) continue;   // one lantern and one staff gate a chamber
+            $seenTool[$rg . $t['c']['badge']] = true;
+            $others = array_merge(array_values(array_diff_key($boxes, [$rg => 1])), array_slice($gbox, count($boxes)));
+            [$gx, $gy] = map_gate_spot((float)$regs[$rg]['x'], (float)$regs[$rg]['y'], 40.0, $others, $t['c']['badge'] === 'lantern' ? -1.0 : 1.0, -0.4);
+            $gsvg .= map_gate_svg($gx, $gy, $t['c'], 22, 0, 0, $t['id']);
+            $gbox[] = [$gx - 12, $gy - 12, $gx + 12, $gy + 12];
+        }
         // chambers
         $nodes = ''; $ovq = ''; $ovf = '';
         foreach ($regs as $id => $g) {
@@ -1212,7 +1273,7 @@ function myc_world_svg(array $u, ?int $sel = null): string
             . '<g transform="translate(' . myc_f($hx) . ' ' . myc_f($sy - 6) . ')"><ellipse rx="34" ry="30" cy="-12" class="mhit"/><path d="M-20 0q0-26 20-26t20 26z" fill="#d9573f"/><rect x="-6" y="-2" width="12" height="14" rx="4" fill="#f4e9d2"/>'
             . '<circle cx="-8" cy="-14" r="3" fill="#fff6e0"/><circle cx="6" cy="-19" r="3.4" fill="#fff6e0"/><circle cx="10" cy="-8" r="2.4" fill="#fff6e0"/>'
             . '<text y="' . 26 . '" text-anchor="middle" class="mlbl mlbl-hub">Mossbottom</text></g></a>';
-        $s .= $nodes . $hub . '<g class="mov">' . $ovf . $ovq . '</g></svg>';
+        $s .= $nodes . $hub . ($gsvg !== '' ? '<g class="mgates">' . $gsvg . '</g>' : '') . '<g class="mov">' . $ovf . $ovq . '</g></svg>';
         $out .= $s;
     }
     return '<div class="mycbox mycworldbox" data-f="all"><div class="mychead"><span class="mybadge">Level 1 at the top, deeper as you grow</span></div>'

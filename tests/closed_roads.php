@@ -226,6 +226,45 @@ $owlOut = array_values(array_filter(visible_routes($u(), (int)$owl['id']), fn($r
 ok('seals off, the Owl beaten: the Owl mark is gone (and no Owl gate on the Maplewold map)', $owlOut && !array_filter($owlOut, fn($r) => $r['closed'] && $r['closed']['kind'] === 'owl')
     && !array_filter(map2_model($u(), $R['NA'], 0, 0, 0)['gates'] ?? [], fn($g) => ($g['c']['kind'] ?? '') === 'owl'));
 
+echo "== 2.9.89 (g3#21) a place in ruins: Set off stays (the walk there is allowed), with the Ruined pill; a closed road is never offered\n";
+$reset();
+$open = $shut = null;
+foreach (q("SELECT location_id FROM landmarks WHERE ruined = 1 AND kind IN ('haven', 'wonder', 'delve') ORDER BY id")->fetchAll(PDO::FETCH_COLUMN) as $lid) {
+    foreach (q('SELECT * FROM routes WHERE a_id = ? OR b_id = ? ORDER BY id', [(int)$lid, (int)$lid])->fetchAll() as $rt) {
+        $from = (int)$rt['a_id'] === (int)$lid ? (int)$rt['b_id'] : (int)$rt['a_id'];
+        $c = road_closed($u(), $rt, $from);
+        if (!$c && !$open) $open = [$rt, $from, (int)$lid];
+        if ($c && !$shut) $shut = [$rt, $from, (int)$lid];
+    }
+}
+ok('a route to a place in ruins with an open road', $open !== null);
+$know = function (int $locId) use ($uid): void {
+    $l = q_one('SELECT * FROM locations WHERE id = ?', [$locId]);
+    foreach (q('SELECT id FROM encyclopedia_entries WHERE unlock_key = ?', [($l['kind'] === 'village' ? 'village:' : 'landmark:') . $l['slug']])->fetchAll(PDO::FETCH_COLUMN) as $eid) q('INSERT OR IGNORE INTO user_encyclopedia (user_id, entry_id, unlocked_at) VALUES (?, ?, ?)', [$uid, (int)$eid, now()]);
+};
+if ($open) {
+    [$rt, $from, $lid] = $open;
+    $know($lid); $at($from);
+    ok('...route_dest_ruined() says so', route_dest_ruined($uid, closed_loc($lid)));
+    $vr = array_values(array_filter(visible_routes($u(), $from), fn($r) => (int)$r['id'] === (int)$rt['id']))[0] ?? null;
+    $i = $vr ? here_route_info($u(), $vr, 0, 'here.php') : null;
+    ok('Here Routes row: the Ruined pill and an enabled Set off (not greyed, not "make it safe first")', $i && str_contains($i['card'], 'ruinpill') && str_contains($i['card'], '▶ Set off') && !str_contains($i['card'], 'isclosed') && !str_contains($i['card'], 'Make it safe first') && !$i['locked'], $i ? strip_tags($i['card']) : 'no route');
+    $card = here_routes_card($u(), closed_loc($from), 'here.php');
+    ok('...the row\'s summary carries the pill too', (bool)preg_match('/<summary>.{0,400}ruinpill/su', $card));
+    $dp = dest_panel($u(), $lid);
+    ok('the Go tab\'s route panel: the Ruined pill and Set off enabled', str_contains($dp, 'ruinpill') && str_contains($dp, 'class="btn dpset"') && !str_contains($dp, 'dpset isclosed'));
+    [$okStart, $msg] = start_expedition($u(), (int)$rt['id']);
+    ok('...and the walk there really starts', $okStart === true, (string)$msg);
+    q('DELETE FROM expeditions WHERE user_id = ?', [$uid]);
+}
+if ($shut) {
+    [$rt, $from, $lid] = $shut;
+    $know($lid); $at($from);
+    $vr = array_values(array_filter(visible_routes($u(), $from), fn($r) => (int)$r['id'] === (int)$rt['id']))[0] ?? null;
+    $i = $vr ? here_route_info($u(), $vr, 0, 'here.php') : null;
+    ok('a place in ruins behind a closed road: Set off stays greyed (Closed), the closed tag wins', $i && str_contains($i['card'], 'btn isclosed') && str_contains($i['card'], 'Closed · '), $i ? strip_tags($i['card']) : 'no route');
+} else echo "ok   (no place in ruins behind a closed road on this install: the closed case is covered by the tunnel and Seal checks above)\n";
+
 $reset();
 setg('seals_open', '0'); setg('world_v2_open', '0'); setg('map_v2_open', '0');
 echo $fails ? "$fails FAILED\n" : "ok\n";
