@@ -169,7 +169,8 @@ function dest_panel(array $u, int $toId, bool $continue = false): string
     if ($stops && !in_array(null, $gm, true)) $mins = array_sum($gm);   // lasting marks, tile walk, game clock: the game minutes the walk will charge
     $h = '<div class="box destpanel" id="gopanel">' . $head . $forget . '</div>';
     $h .= '<p class="dppills"><span class="dppill">' . $steps . ' steps</span><span class="dppill">⚡' . $energy . '</span>'
-        . '<span class="dppill">⏱ ' . ($mins > 0 ? nice_time($mins * 60) : 'no time') . '</span>' . ($quickN ? '<span class="dppill">💨 ' . $quickN . ' quick walk' . ($quickN === 1 ? '' : 's') . '</span>' : '') . '</p>';
+        . '<span class="dppill">⏱ ' . ($mins > 0 ? nice_time($mins * 60) : 'no time') . '</span>' . ($quickN ? '<span class="dppill">💨 ' . $quickN . ' quick walk' . ($quickN === 1 ? '' : 's') . '</span>' : '')
+        . (place_known($uid, $to) && route_dest_ruined($uid, $to) ? ' ' . ruined_pill_html() : '') . '</p>';   // 2.9.89: in ruins, and Set off stays (the walk is allowed)
     $passed = [];
     if ((int)($u['dest_id'] ?? 0) === $toId) $passed = array_values(array_filter(dest_trail($u), fn($id) => $id !== (int)$here['id']));   // v0.9.5: stops already passed on this journey
     if ($n > 1 || $passed) {   // a single hop has nothing to list

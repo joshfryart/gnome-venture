@@ -66,7 +66,7 @@ function go_panel_html(array $u, array $node, string $here, callable $badge, arr
             <span class="rcard__art"><?= go_route_art($to) ?></span>
             <span class="rcard__ribbon"><span class="rcard__name"><?= e($to['name']) ?></span></span>
             <?php if (!$seen): ?><span class="rcard__flag">new</span><?php endif; ?>
-            <span class="rcard__kind"><?= $kindIcons[loc_real_kind($to)] ?? ($tL ? $tL[0] : '📍') ?> <?= e($kindWord) ?> · <?= $isRoad ? '🛣️ road' : '🌿 side path' ?><?= $far ? ' · in ' . e((string)$to['region']) : '' ?></span>
+            <span class="rcard__kind"><?= $kindIcons[loc_real_kind($to)] ?? ($tL ? $tL[0] : '📍') ?> <?= e($kindWord) ?> · <?= $isRoad ? '🛣️ road' : '🌿 side path' ?><?= $far ? ' · in ' . e((string)$to['region']) : '' ?><?= !$shut && $seen && route_dest_ruined((int)$u['id'], $to) ? ' ' . ruined_pill_html() : '' /* 2.9.89: a ruined place can be walked to (Go stays): its state pill */ ?></span>
             <span class="rcard__meta">
               <?php if ($dir): ?><span class="pchip">🧭 <?= e($dir) ?></span><?php endif; ?>
               <span class="pchip"><?= (int)$r['steps'] ?> steps</span>

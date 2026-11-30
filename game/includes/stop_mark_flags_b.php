@@ -506,17 +506,29 @@ function mkf_map_code(array $ctx): string
     return mark_region_code((int)($ctx['rid'] ?? 0));
 }
 
-function mkf_beacon_bars(int $uid, array $p, array $ctx): array
+/** 2.9.89: a region's stops with the gnome's three bars: [['id', 'name', 'bars' => [bar => ['n' => 0-100, 'full' => latched]]]] (Answered Beacon line, Map notes). */
+function mkf_beacon_bar_rows(int $uid, string $code): array
 {
-    $code = mkf_map_code($ctx);
-    if ($code === '') return [];
-    $rows = [];
-    foreach (mkf_region_stops($code) as $l) {
+    $c = &mkf_cache();   // read twice on the Map tab (the line and the Map notes): once per request
+    if (isset($c['bars'][$uid][$code])) return $c['bars'][$uid][$code];
+    $out = [];
+    foreach ($code === '' ? [] : mkf_region_stops($code) as $l) {
         $lid = (int)$l['id'];
         $latched = mark_latched($uid, $lid);
+        $bars = [];
+        foreach (STOP_METERS as $bar => $m) $bars[$bar] = isset($latched[$bar]) ? ['n' => 100, 'full' => true] : ['n' => (int)mark_bar_get($uid, $lid, $bar), 'full' => false];
+        $out[] = ['id' => $lid, 'name' => (string)$l['name'], 'bars' => $bars];
+    }
+    return $c['bars'][$uid][$code] = $out;
+}
+
+function mkf_beacon_bars(int $uid, array $p, array $ctx): array
+{
+    $rows = [];
+    foreach (mkf_beacon_bar_rows($uid, mkf_map_code($ctx)) as $r) {
         $bits = [];
-        foreach (STOP_METERS as $bar => $m) $bits[] = $m[0] . ' ' . (isset($latched[$bar]) ? '✔' : (int)mark_bar_get($uid, $lid, $bar));
-        $rows[] = '<b>' . e((string)$l['name']) . '</b> ' . implode(' ', $bits);
+        foreach (STOP_METERS as $bar => $m) $bits[] = $m[0] . ' ' . ($r['bars'][$bar]['full'] ? '✔' : $r['bars'][$bar]['n']);
+        $rows[] = '<b>' . e($r['name']) . '</b> ' . implode(' ', $bits);
     }
     return $rows ? ['line' => '🗼 Your bars: ' . implode('<br>', $rows)] : [];
 }
@@ -534,17 +546,20 @@ function mkf_zone_unfound(int $uid, array $p, array $ctx): array
     return $rows ? ['line' => '🧭 ' . implode(' · ', $rows)] : [];
 }
 
+/** 2.9.89: "today", "3 game days ago" or "not since your log" for a stop (Star-Counter's Chart line, Map notes). */
+function mkf_last_visit_text(int $uid, int $lid): string
+{
+    $d = mkf_stop_days($uid)[$lid]['last'] ?? '';
+    $n = $d !== '' ? mkf_days_ago($d) : -1;
+    return $n < 0 ? 'not since your log' : ($n === 0 ? 'today' : $n . ' game day' . ($n === 1 ? '' : 's') . ' ago');
+}
+
 function mkf_stop_last_days(int $uid, array $p, array $ctx): array
 {
     $code = mkf_map_code($ctx);
     if ($code === '') return [];
-    $days = mkf_stop_days($uid);
     $rows = [];
-    foreach (mkf_region_stops($code) as $l) {
-        $d = $days[(int)$l['id']]['last'] ?? '';
-        $n = $d !== '' ? mkf_days_ago($d) : -1;
-        $rows[] = '<b>' . e((string)$l['name']) . '</b>: ' . ($n < 0 ? 'not since your log' : ($n === 0 ? 'today' : $n . ' game day' . ($n === 1 ? '' : 's') . ' ago'));
-    }
+    foreach (mkf_region_stops($code) as $l) $rows[] = '<b>' . e((string)$l['name']) . '</b>: ' . mkf_last_visit_text($uid, (int)$l['id']);
     return $rows ? ['line' => '⭐ Last visit: ' . implode('<br>', $rows)] : [];
 }
 

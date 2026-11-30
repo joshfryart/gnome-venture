@@ -1428,7 +1428,8 @@ function gvPageToasts() {
     if (document.body.classList.contains('dock-on') && /^[\u2212-]\d+\s*(energy|\u26a1)\.?$/i.test(x.textContent.trim())) { x.remove(); return; }   // v2.8.08: the dock bar shows energy use
     var d = document.createElement('div'); d.className = 'flash ok'; d.textContent = x.textContent.trim(); if (d.textContent && !nodes.some(function (n) { return n.textContent === d.textContent; })) nodes.push(d); x.remove();
     var view = document.querySelector('.tilemap .tmview');
-    if (view && d.textContent && !view.querySelector('.fightscene')) { var pop = document.createElement('div'); pop.className = 'tmpop'; pop.setAttribute('aria-hidden', 'true'); pop.textContent = d.textContent; view.appendChild(pop); setTimeout(function () { pop.remove(); }, 4200); }
+    // 2.9.89 (route review g1#16): with the dock on, the line already shows as the dock's toast: no second bubble over the gnome
+    if (view && d.textContent && !view.querySelector('.fightscene') && !document.body.classList.contains('dock-on')) { var pop = document.createElement('div'); pop.className = 'tmpop'; pop.setAttribute('aria-hidden', 'true'); pop.textContent = d.textContent; view.appendChild(pop); setTimeout(function () { pop.remove(); }, 4200); }
   });
   if (nodes.length) gvShowToasts(nodes);
 }
