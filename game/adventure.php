@@ -315,6 +315,7 @@ if (!empty($_SESSION['pfv_res'])) { require_once __DIR__ . '/includes/pfdeck_vie
 // graphical navigation 2d: Wander off the Trail plays in a popover over the Trail's section; when the wander ends the walk is picked up again
 $wanderView = null;
 if ($exp && ($exp['kind'] ?? '') === 'explore' && ($snap = trail_snapshot($u))) $wanderView = trail_snapshot_view($u, $snap, $exp);
+if ($wanderView && !$enc) $wanderView = null;   // 2.9.88: wandering off from the middle of a route shows the wander scroll like any other wander; the Trail map behind is only for something in front of you (a fight, a choice)
 if ($pfRes !== '') { if (($trailSc || $wanderView || ($exp && ($exp['kind'] ?? '') === 'explore')) && pfight_stage_on($u)) $pfStageRes = $pfRes; else echo $pfRes; }   // pfight_stage: on a Trail map, behind a wander off the Trail, or off the road with no map, the card of a fight that was run from is shown over the map's place (below), not above it
 if ($wanderView) {
     $wOver = $exp && fight_scene_on() && (($enc && ($enc['type'] ?? '') === 'creature' && !pfight_on($u)) || fight_finale_pending($exp));   // (a puzzle fight never draws the old stage)   // a fight off the Trail still plays on the map behind it
