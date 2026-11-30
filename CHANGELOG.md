@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.9.89
+- **Puzzle Sights: the 47 pick Sights are a one-move puzzle** (Sights v2 slice 9 of `claude/proposal-sights-rework.md`; setting `sights_puzzle_open`, on by default, the kill switch). The card shows a small 3x3 board of puzzle-combat pieces with one gap and a hand of 2 or 3 pieces, one for each of the Sight's own choices ("Leaf boat", "Bark boat", "Petal boat"). Tap the piece that fits the gap: it fits = lucky, the row in full; another piece = a miss, half a share, the miss line, '"Bark boat" was the piece that fit', and the Sight rests (the Sights v2 rule for every miss: no fail, no retry). Payout, rest time, stamps, the area count ("Sights of <area> N of M"), errands, bars and Standing are exactly those of any Sight.
+- The board is fixed per gnome, Sight, stretch, try and game day (a reload shows the same one; the winning piece sits where the old right answer was). The server checks the move with the fight board's own `pfb_check()`; the form carries the board's key, so a stale page (a new game day), a replay or a double submit is refused before any energy is spent. Needs Sights v2 and puzzle combat for the gnome; guests, free picks and `sights_puzzle_open` 0 keep the plain buttons.
+- 40 layouts in `includes/data/sight_puzzles.txt`, written by `tools/gen_sight_puzzles.py`, which proves each with `pfb_check()` (a legal board, the winner fits and links, no decoy fits as it is or flipped). Drawn by the fight's piece renderer (`assets/pfparts47.js`) in a read-only board (`assets/sight-puzzle.js`, `assets/sight-puzzle.css`); 44 px moves, keyboard, screen-reader words for the gap and each piece, reduced motion; with no script the moves are a plain list of buttons. The Almanac page of a puzzle Sight says it is a one-move puzzle.
+- Files: `includes/sight_puzzle.php` (new), `includes/trail_sights.php`, `includes/trail_sights_v2.php`, `includes/trail_sight_extras.php`, `adventure.php`, `includes/functions.php`. New test `sights_puzzle` (PHP and Chromium at 915x412, 430x900, 1280x800 and with no script).
+
 ## 2.9.88
 - **Wander off from the middle of a route now shows the wander scroll.** It used to show the old "Off the Trail" popover over the Trail map. The map behind a popover stays only for something in front of you (a fight or a choice). New test `wander_midroute`.
 

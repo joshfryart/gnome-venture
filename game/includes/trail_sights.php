@@ -13,6 +13,7 @@ require_once __DIR__ . '/trail_sights_3a.php';   // 2.7.08 third pass A: buff2=,
 require_once __DIR__ . '/trail_sights_6.php';   // sixth pass B: Sights shared across players (notes, chalk, the cairn count)
 require_once __DIR__ . '/trail_sights_5.php';   // fifth pass: an item as a check alternative, a villager's check with a miss line, any-of takes over a category, scoped shop discounts, Sight kinds (nextkind=), a season quest limit
 require_once __DIR__ . '/trail_sights_v2.php';   // 2.8.99 Sights v2 (setting sights_v2_open, default 0): the simpler card, no fail, the result card
+require_once __DIR__ . '/sight_puzzle.php';   // 2.9.89 Sights v2 slice 9: the one-move puzzle of the pick Sights (setting sights_puzzle_open)
 require_once __DIR__ . '/trail_sights_4.php';   // fourth pass: fog (nxt=fog, nxt=lit), a named stretch (sec=), penalties (lose:), a check that depends on the conditions
 
 const TRAIL_SIGHT_HINTS = ['weather', 'season', 'away', 'creature', 'tide', 'moon', 'snore', 'webhum', 'glow', 'rut', 'firstroom'];   // snore webhum glow rut firstroom: 2.7.08 third pass A (trail_sights_3a.php)   // hint=<kind>: a true line from the game state (tide and moon: 2.7.08)
@@ -391,6 +392,8 @@ function trail_sight_do(array $u, array &$exp, string $slug, array $opt = []): a
     if ($pick && $choose && trail_sight_free_pick($row)) { if (isset($opt['pick']) && !isset($opt['reward'])) $opt['reward'] = $opt['pick']; if (isset($opt['reward']) && !isset($opt['pick'])) $opt['pick'] = $opt['reward']; }   // 2.7.08: a free pick: the chosen label is its reward
     if ($choose && (!isset($opt['reward']) || (int)$opt['reward'] < 0 || (int)$opt['reward'] >= count($choose))) return [false, 'Choose your reward.'];   // 2.7.00
     if ($pick && !$sure && (!isset($opt['pick']) || (int)$opt['pick'] < 0 || (int)$opt['pick'] >= $pick[0])) return [false, 'Choose one.'];   // a villager with nocheck settles a pick too
+    $pz = $pick && !$sure && $v2 && sight_puzzle_on($u) ? sight_puzzle_for($u, $sc, $row) : null;   // 2.9.89 slice 9: a pick Sight is a one-move puzzle; the move is checked on the board (pfb_check)
+    if ($pz && isset($opt['pzk']) && (string)$opt['pzk'] !== $pz['key']) return [false, 'The puzzle board has changed. Here is the new one.'];   // a board of another day or try (a double submit, a stale page): nothing is spent
     $toolHint = $v2 ? sights_v2_tool_hint((int)$u['id'], $row) : '';   // v2: without the tool it pays half, with a tip
     if ($row['tool'] !== '-' && !$v2) {   // needs a gathering tool of at least this tier
         require_once __DIR__ . '/gathering.php';
@@ -421,7 +424,7 @@ function trail_sight_do(array $u, array &$exp, string $slug, array $opt = []): a
     if (!spend_energy((int)$u['id'], $row['energy'], 'sight')) return [false, 'You need ' . $row['energy'] . ' energy for that.'];   // time: setting time_sight (10 game minutes); an energy-free Sight still takes the time
     if ($walkId > 0) trail_sight_walk_count((int)$u['id'], $walkId);   // a use counts toward the walk's cap, win or lose
     $ok = true; $chkNotes = [];
-    if ($pick && !$sure) $ok = trail_sight_free_pick($row) || (int)($opt['pick'] ?? -1) === trail_sight_pick_right($u, $sc, $row);   // 2.7.08: a free pick has no wrong answer
+    if ($pick && !$sure) $ok = $pz ? sight_puzzle_check($pz, (int)($opt['pick'] ?? -1)) : (trail_sight_free_pick($row) || (int)($opt['pick'] ?? -1) === trail_sight_pick_right($u, $sc, $row));   // 2.7.08: a free pick has no wrong answer
     elseif ($row['check'] !== '-' && str_contains($row['check'], ':') && !$sure) {   // 2.7.06: stat:dc+stat:dc = either passes; fifth pass: item:slug = an item is the other way; nextkind= tips lower each difficulty
         $kb = sights5_kind_take_bonus($u, $slug); if ($kb > 0) $chkNotes[] = '🤝 +' . $kb . ' from the tip you were given';
         [$ok, $itemNotes] = sights5_check_roll($u, (string)$row['check'], $kb); $chkNotes = array_merge($chkNotes, $itemNotes);
@@ -536,7 +539,8 @@ function trail_sight_do(array $u, array &$exp, string $slug, array $opt = []): a
         $alsoLine = sights_v2_bar_feed($u, q_one('SELECT * FROM locations WHERE id = ?', [sights_v2_bar_stop($exp, $sc)]) ?: [], sights_v2_bar($row), $half);
         [$leftNow] = trail_sight_state((int)$u['id'], $sc, $row);
         sights_v2_result_set(['icon' => (string)$row['icon'], 'title' => sights_v2_button_label($row, trail_sight_label($slug)[0]), 'text' => $said, 'lines' => array_values(array_map('strval', array_merge($lines, $qlines))),
-            'lucky' => !empty($hasLuck) ? ($lucky ? 'Lucky: you get the full share.' : 'Not lucky this time: half a share.') : '', 'hint' => $toolHint, 'page' => $first, 'area' => $areaLine, 'also' => $alsoLine,
+            'lucky' => !empty($hasLuck) ? ($pz ? sight_puzzle_result_lines($pz, (int)($opt['pick'] ?? -1), $lucky)[0] : ($lucky ? 'Lucky: you get the full share.' : 'Not lucky this time: half a share.')) : '',
+            'hint' => trim($toolHint . ' ' . ($pz ? sight_puzzle_result_lines($pz, (int)($opt['pick'] ?? -1), $lucky)[1] : '')), 'puzzle' => $pz ? ($lucky ? 'won' : 'missed') : '', 'page' => $first, 'area' => $areaLine, 'also' => $alsoLine,
             'rest' => $leftNow > 0 ? 'You can do this ' . $leftNow . ' more time' . ($leftNow === 1 ? '' : 's') . ' before it rests.' : sights_v2_rest_line(sights_v2_rest_sleeps($u, $sc, $row), 'Resting now.')]);
     }
     if (random_int(1, 40) === 1) { try { q('DELETE FROM trail_sight_uses WHERE got_at < ?', [time() - 120 * 86400]); } catch (Throwable $e) {} }   // old cooldown rows (the longest cooldown is 40 days)

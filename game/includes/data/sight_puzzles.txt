@@ -1,0 +1,44 @@
+# Sight puzzles (2.9.89, Sights v2 slice 9): one-move puzzles for the pick Sights. Written by tools/gen_sight_puzzles.py; every row is proven there
+# (and again by tests/sights_puzzle.php) with the fight board's own pfb_check(): the board is legal, the winning piece fits the gap and links, no decoy fits as it is or flipped.
+# id | gap x,y | the 3x3 board, rows top to bottom joined by " ; ", cells left to right joined by " " ("_" = the gap) | the winning piece | decoy | decoy
+# a piece = type/knob family/column family: its edges are pfb_author_edges() (left = hole of the type's family, right = knob, top and bottom = the column family; hurt, charm, trick knob on top)
+sz01|1,1|heal/body/mind guard/mind/mind charm/body/body ; heal/mind/mind _ charm/craft/body ; guard/mind/mind heal/body/mind hurt/body/body|soothe/mind/mind|soothe/body/mind|soothe/mind/body
+sz02|1,1|hurt/mind/craft heal/craft/craft item/mind/mind ; trick/mind/craft _ guard/craft/mind ; hurt/mind/craft soothe/mind/craft heal/mind/mind|heal/body/craft|heal/mind/craft|item/body/craft
+sz03|1,0|hurt/craft/body _ item/body/mind ; trick/body/body hurt/mind/craft heal/body/mind ; trick/mind/body charm/body/craft guard/body/mind|trick/craft/craft|trick/mind/craft|hurt/craft/craft
+sz04|0,1|soothe/mind/body soothe/craft/mind item/mind/mind ; _ soothe/craft/mind item/craft/mind ; soothe/mind/body soothe/mind/mind soothe/mind/mind|soothe/mind/body|charm/mind/craft|hurt/mind/craft
+sz05|1,2|charm/mind/mind charm/mind/body soothe/body/body ; hurt/craft/mind trick/craft/body item/mind/body ; hurt/craft/mind _ guard/body/body|trick/body/body|soothe/body/craft|item/body/craft
+sz06|1,0|guard/mind/mind _ charm/body/mind ; guard/craft/mind trick/mind/mind charm/mind/mind ; soothe/mind/mind charm/body/mind hurt/craft/mind|charm/mind/mind|charm/mind/craft|charm/mind/body
+sz07|0,1|heal/craft/mind item/mind/craft soothe/mind/body ; _ heal/mind/craft heal/mind/body ; heal/body/mind guard/mind/craft heal/body/body|item/mind/mind|item/body/mind|item/mind/body
+sz08|2,1|hurt/mind/mind charm/body/craft guard/mind/mind ; charm/mind/mind charm/craft/craft _ ; hurt/mind/mind charm/body/craft guard/mind/mind|item/craft/mind|item/craft/craft|trick/craft/craft
+sz09|1,2|charm/body/body guard/craft/craft trick/body/body ; charm/mind/body heal/body/craft hurt/body/body ; charm/mind/body _ charm/mind/body|heal/mind/craft|hurt/mind/body|charm/mind/body
+sz10|0,0|_ soothe/craft/body item/craft/mind ; soothe/craft/mind item/body/body guard/craft/mind ; item/mind/mind heal/mind/body soothe/body/mind|item/mind/mind|item/mind/craft|item/mind/body
+sz11|2,0|hurt/craft/mind item/craft/mind _ ; charm/body/mind guard/body/mind hurt/body/mind ; trick/body/mind guard/mind/mind charm/mind/mind|trick/body/mind|trick/body/craft|charm/body/mind
+sz12|0,2|hurt/mind/body soothe/mind/craft heal/craft/craft ; trick/mind/body soothe/mind/craft soothe/mind/craft ; _ soothe/craft/craft item/mind/craft|trick/mind/body|guard/mind/craft|trick/mind/craft
+sz13|0,2|trick/craft/craft item/body/craft guard/body/mind ; hurt/mind/craft soothe/mind/craft soothe/craft/mind ; _ item/mind/craft soothe/body/mind|trick/craft/craft|trick/mind/craft|trick/craft/mind
+sz14|1,1|charm/body/mind guard/body/craft guard/body/body ; hurt/craft/mind _ heal/mind/body ; trick/body/mind guard/mind/craft heal/mind/body|item/mind/craft|item/craft/craft|item/body/craft
+sz15|1,1|charm/mind/craft charm/mind/body charm/body/mind ; hurt/body/craft _ trick/mind/mind ; trick/craft/craft trick/body/body hurt/body/mind|hurt/craft/body|hurt/craft/mind|hurt/craft/craft
+sz16|1,0|soothe/craft/body _ charm/body/body ; item/craft/body item/mind/mind charm/craft/body ; guard/mind/body heal/mind/mind charm/mind/body|item/mind/mind|trick/mind/craft|item/mind/body
+sz17|1,2|guard/craft/mind item/body/body hurt/mind/body ; heal/mind/mind soothe/craft/body trick/body/body ; item/mind/mind _ hurt/mind/body|soothe/body/body|soothe/body/mind|item/body/body
+sz18|1,0|charm/mind/body _ item/craft/mind ; charm/mind/body soothe/craft/body item/mind/mind ; hurt/craft/body item/mind/body heal/body/mind|heal/craft/body|heal/body/body|heal/craft/mind
+sz19|0,1|heal/craft/body trick/body/craft guard/mind/body ; _ trick/mind/craft heal/body/body ; heal/mind/body charm/mind/craft soothe/craft/body|guard/craft/body|trick/craft/mind|guard/craft/craft
+sz20|1,2|item/craft/body trick/mind/body charm/mind/craft ; item/body/body hurt/mind/body charm/craft/craft ; item/body/body _ trick/body/craft|hurt/craft/body|soothe/craft/mind|heal/craft/craft
+sz21|0,0|_ soothe/body/mind hurt/craft/mind ; heal/craft/mind item/craft/mind trick/craft/mind ; item/craft/mind item/body/mind hurt/mind/mind|soothe/mind/mind|soothe/mind/craft|soothe/mind/body
+sz22|0,2|trick/mind/mind charm/body/body hurt/body/mind ; charm/mind/mind charm/body/body hurt/body/mind ; _ trick/craft/body trick/body/mind|charm/craft/mind|charm/craft/craft|heal/craft/body
+sz23|2,2|trick/craft/mind trick/mind/mind heal/body/craft ; charm/body/mind hurt/craft/mind item/body/craft ; hurt/body/mind hurt/craft/mind _|item/mind/craft|trick/mind/body|item/mind/mind
+sz24|0,0|_ soothe/craft/mind trick/mind/craft ; hurt/mind/body heal/body/mind hurt/craft/craft ; trick/mind/body heal/body/mind hurt/body/craft|hurt/mind/body|hurt/mind/mind|hurt/craft/body
+sz25|2,0|item/craft/mind trick/mind/craft _ ; heal/mind/mind charm/mind/craft soothe/body/body ; item/body/mind hurt/mind/craft soothe/mind/body|soothe/craft/body|soothe/craft/craft|item/craft/body
+sz26|0,2|trick/body/mind hurt/mind/mind soothe/mind/body ; hurt/body/mind hurt/craft/mind item/mind/body ; _ charm/craft/mind item/craft/body|trick/mind/mind|heal/mind/craft|guard/mind/craft
+sz27|1,1|trick/mind/body charm/craft/craft trick/mind/body ; hurt/body/body _ trick/mind/body ; trick/body/body hurt/craft/craft trick/mind/body|hurt/craft/craft|charm/craft/craft|hurt/craft/mind
+sz28|1,1|soothe/mind/body charm/body/craft hurt/mind/mind ; item/mind/body _ trick/craft/mind ; guard/craft/body trick/mind/craft charm/mind/mind|charm/craft/craft|soothe/craft/mind|soothe/craft/body
+sz29|1,0|item/body/mind _ soothe/mind/body ; soothe/body/mind guard/body/craft guard/body/body ; heal/mind/mind heal/body/craft guard/craft/body|guard/mind/craft|guard/mind/mind|guard/mind/body
+sz30|0,1|trick/body/body hurt/craft/mind item/mind/body ; _ charm/body/mind guard/body/body ; hurt/mind/body charm/craft/mind item/body/body|hurt/mind/body|hurt/mind/craft|hurt/body/body
+sz31|2,1|soothe/body/craft hurt/mind/mind soothe/craft/body ; guard/mind/craft charm/mind/mind _ ; guard/mind/craft charm/mind/mind heal/mind/body|heal/craft/body|guard/craft/body|heal/craft/craft
+sz32|1,2|charm/body/mind hurt/mind/body charm/craft/craft ; charm/craft/mind trick/mind/body charm/body/craft ; charm/craft/mind _ trick/mind/craft|trick/craft/body|trick/craft/craft|hurt/craft/body
+sz33|1,0|trick/body/body _ heal/craft/body ; trick/body/body hurt/body/craft guard/craft/body ; charm/mind/body charm/craft/craft item/body/body|hurt/mind/craft|soothe/mind/mind|charm/mind/craft
+sz34|0,1|guard/body/craft hurt/mind/body heal/mind/body ; _ charm/body/body guard/body/body ; guard/mind/craft charm/mind/body soothe/craft/body|heal/mind/craft|hurt/mind/mind|heal/mind/body
+sz35|1,2|guard/craft/mind trick/body/mind guard/body/craft ; guard/craft/mind trick/mind/mind soothe/craft/craft ; soothe/body/mind _ guard/craft/craft|hurt/body/mind|hurt/craft/mind|hurt/body/craft
+sz36|0,0|_ guard/craft/craft trick/mind/craft ; soothe/mind/body heal/body/craft hurt/craft/craft ; heal/craft/body item/mind/craft charm/body/craft|item/body/body|item/craft/body|item/mind/body
+sz37|2,0|heal/mind/mind heal/body/body _ ; item/mind/mind heal/body/body hurt/body/body ; guard/craft/mind item/mind/body charm/craft/body|hurt/mind/body|charm/mind/body|hurt/mind/craft
+sz38|2,2|item/body/body hurt/body/craft guard/craft/craft ; item/craft/body trick/craft/craft item/mind/craft ; item/body/body hurt/body/craft _|guard/body/craft|guard/body/mind|guard/body/body
+sz39|2,0|soothe/mind/mind heal/craft/craft _ ; soothe/mind/mind heal/mind/craft soothe/body/mind ; item/mind/mind soothe/mind/craft heal/craft/mind|item/mind/mind|item/mind/body|item/mind/craft
+sz40|0,2|hurt/body/mind guard/body/mind guard/craft/mind ; hurt/craft/mind item/mind/mind heal/craft/mind ; _ item/body/mind guard/body/mind|charm/craft/mind|charm/body/mind|soothe/craft/body

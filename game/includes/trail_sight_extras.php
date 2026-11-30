@@ -146,11 +146,16 @@ function trail_sights_ensure_almanac(): void
     foreach ($rows as $r) {
         $sort++;
         try {
-            if (q_val('SELECT 1 FROM encyclopedia_entries WHERE unlock_key = ?', ['sight:' . $r['slug']])) continue;
+            $pzTxt = function_exists('sight_puzzle_row') && sight_puzzle_row($r) ? ' It is a one-move puzzle: a little board with one gap, and the piece whose knobs fit the gap is the lucky choice.' : '';   // 2.9.89 slice 9
+            if (q_val('SELECT 1 FROM encyclopedia_entries WHERE unlock_key = ?', ['sight:' . $r['slug']])) {
+                if ($pzTxt !== '') q('UPDATE encyclopedia_entries SET body = REPLACE(body, ?, ?) WHERE unlock_key = ?', [' It takes a steady hand (a pick check).', $pzTxt, 'sight:' . $r['slug']]);   // only the page as it was written (an admin edit without that sentence stands)
+                continue;
+            }
             [$name, $cap] = trail_sight_label($r['slug']);
             $body = $r['icon'] . ' ' . ($cap !== '' ? $cap : $name) . "\n\n[b]What you can do:[/b] " . $r['verb'] . '.'
                 . ($r['tool'] !== '-' ? ' You need a ' . (GATHER_TOOL_NOUN[explode(':', $r['tool'])[0]] ?? 'tool') . '.' : '')
-                . ($r['check'] !== '-' ? ' It takes a steady hand (a ' . implode(' or ', array_map(fn($a) => explode(':', $a)[0], explode('+', $r['check']))) . ' check).' : '')
+                . ($pzTxt !== '' ? $pzTxt : '')
+                . ($r['check'] !== '-' && $pzTxt === '' ? ' It takes a steady hand (a ' . implode(' or ', array_map(fn($a) => explode(':', $a)[0], explode('+', $r['check']))) . ' check).' : '')
                 . "\n\nStand next to it on the Trail to try.";
             db_insert('encyclopedia_entries', ['chapter' => 'Sights', 'category' => trail_sight_category($r['slug']), 'title' => $name, 'body' => $body,
                 'unlock_key' => 'sight:' . $r['slug'], 'hint' => 'A big landmark on the Trail. Use it to learn about it.', 'sort_order' => $sort]);

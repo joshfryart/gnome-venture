@@ -1,0 +1,27 @@
+/* 2.9.89 Sights v2 slice 9: the one-move puzzle in a Sight card (includes/sight_puzzle.php, assets/sight-puzzle.js).
+   Without the script (no .spz-live) the board is hidden and the hand is a plain list of buttons. */
+.spz{display:block;margin:4px 0 0}
+.spz .spz-board,.spz .spz-js,.spz .spz-hp,.spz .spz-tip{display:none}
+.spz.spz-live .spz-tip{display:block}
+.spz.spz-live .spz-board{display:block}
+.spz.spz-live .spz-js{display:inline}
+.spz.spz-live .spz-nojs{display:none}
+.spz-ask{margin:0 0 6px}
+.spz-play{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.spz-board{position:relative;flex:none;width:min(194px,56vw);aspect-ratio:194/167;border-radius:8px;background:radial-gradient(circle at 50% 45%,#f3e6c4,#d9c394);box-shadow:inset 0 0 0 2px rgba(80,55,20,.35)}
+.spz-board canvas{position:absolute;image-rendering:pixelated;pointer-events:none}
+.spz-gap{position:absolute;box-sizing:border-box;border:2px dashed #b07a12;border-radius:6px;background:rgba(255,236,170,.45);animation:spz-glow 1.6s ease-in-out infinite alternate}
+@keyframes spz-glow{from{background:rgba(255,236,170,.3)}to{background:rgba(255,236,170,.7)}}
+.spz-hand{display:flex;flex-direction:column;gap:6px;flex:1 1 160px;min-width:0}
+.spz .spz-move{display:flex;align-items:center;gap:8px;min-height:44px;min-width:44px;margin:0;text-align:left;justify-content:flex-start;white-space:normal}
+.spz .spz-hcv{flex:none;width:52px;height:auto;image-rendering:pixelated}
+.spz .spz-lb{min-width:0}
+.spz .spz-move:focus-visible{outline:3px solid var(--focus,#ffd54a);outline-offset:2px}
+.spz .spz-move.spz-chosen{box-shadow:0 0 0 3px #e8a317}
+.spz .spz-move.spz-off{opacity:.45}
+.spz .spz-move[aria-disabled=true]{cursor:default}
+.spz-drop{opacity:0;transform:scale(.7);transition:opacity .3s ease-out,transform .3s ease-out}
+.spz-drop.spz-in{opacity:1;transform:none}
+.spz-tip{margin:6px 0 0;font-size:.85em}
+@media (max-height:480px){.spz-board{width:150px}.spz .spz-hcv{width:42px}.spz.spz-live .spz-tip{display:none}}
+@media (prefers-reduced-motion:reduce){.spz-gap{animation:none}.spz-drop{transition:none;opacity:1;transform:none}}
