@@ -659,13 +659,14 @@ function dock_page_spec(string $page): array
             // 2.9.82: on a Trail tile walk the right strip is always open (dock.js pins it; a tap on Trail folds it for this walk). stance = the current way of walking.
             return ['watch' => true, 'L' => dock_remote('Quick', '＋', ['quick' => 'use']), 'R' => $R, 'pin' => 'R', 'pinKey' => (string)$exA['id'], 'stance' => (string)($scA['st']['stance'] ?? '')];
         case 'town.php':
-            // Do here: the page's own small actions (wave, sit, snack, rock-paper-scissors, festival, quiz). Greyed when the page does not offer them.
+            // Do here: everything the page offers to do (2.9.89, assets/dock.js townDo): a rest stop's activity cards (done today greyed), a town place's own buttons
+            // (eat, read, the librarian's question...), and the small social actions (wave, sit, snack, rock-paper-scissors, festival) when the page has them. A long list pages.
             return ['watch' => true, 'L' => dock_action('Do here', '🎈', '', [
                     dock_remote('Wave', '👋', ['doForm' => 'wave']), dock_remote('Sit', '🪑', ['doForm' => 'bench']), dock_remote('Snack', '🍎', ['doForm' => 'snack']),
                     dock_remote('Game', '✊', ['doForm' => 'rps']), dock_remote('Festival', '🎪', ['doForm' => 'festival']),
-                ], '', '', 'Do here'), 'R' => dock_action('World', '🌍', $u('world.php'))];
+                ], '', '', 'Do here', ['townDo' => 1]), 'R' => dock_action('World', '🌍', $u('world.php'))];
         case 'here.php':
-            // Do here: the doable things on this stop's picture (its "Do" spots, the first three), each opening that spot's own card in place
+            // Do here: every doable thing at this place that its picture has no spot for (2.9.89: all of them, done today greyed; it was the first three), each opening its card in place
             return ['watch' => true, 'L' => dock_remote('Do here', '🎈', ['hereDo' => 3], ['mlabel' => 'Do here']), 'R' => dock_remote('Menu', '🧭', ['hereMenu' => 1], ['mlabel' => 'Menu'])];
         case 'world.php':
             return ['watch' => true, 'L' => dock_action('Here', 'here', $u('here.php')), 'R' => dock_action('Explore', '🧭', '', [], '', '', '', [], [dock_remote('Explore', '🧭', ['doForm' => 'explore'])])];

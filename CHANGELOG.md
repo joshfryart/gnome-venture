@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.9.89
+- **Do here (dock, Here page) lists every activity the picture has no spot for.** It was the first three, and acts done today dropped out, so the rest showed up only after a reload. Now all of them are listed. Ones done today stay in the list, greyed "done today", and come last. An act you lack the energy for says "no energy". A long list pages with More / Back tiles, at most 7 tiles of 44 px or more per page, all above the dock. Spots drawn on the picture stay on the picture and are not repeated in the list.
+- **Do here follows what you do, with no reload.** After each activity done in its card, the hidden cards are fetched again in the background (`here.php?xdo=1`), and the strip redraws. New acts appear, ones the stop no longer offers go, and done ones grey out. An act that moved the stop's list on (it met a meter) now shows its result and "Done today" in its card. Before, the card showed only the message, styled as an error, and the tile stayed open.
+- **Town places with no slot on a town picture** (a third special place, such as Mossbottom's Mentors' Hall) are in Do here too. Their card loads when the strip opens it.
+- **town.php: Do here lists everything the page offers.** That is each rest-stop activity card (done today greyed) and a town place's own buttons. Wave, Sit, Snack, Game and Festival show only when the page has them. The page swaps in place and the strip follows.
+- New test `dock_do_here` (PHP: every activity at every rest stop and every town place is on the picture or a Do here card, none in both. Chromium at 915x412 and 1280x800: all cards listed and paged, four activities in a row, a hotspot act and the next strip act, no page load, town.php and Mossbottom).
+
 ## 2.9.88
 - **Wander off from the middle of a route now shows the wander scroll.** It used to show the old "Off the Trail" popover over the Trail map. The map behind a popover stays only for something in front of you (a fight or a choice). New test `wander_midroute`.
 
