@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * Sights v2 (2.8.99, claude/proposal-sights-rework.md "one tap, one gift, one stamp"), slices 1 to 3 of its section 5.1; 2.8.101 adds slices 4 to 8 and 10
- * (stamps and the area count, errands, the bar feed, Standing and Lasting marks, the garden Sight, the wording; slice 9, the puzzle, is not built). Everything
+ * (stamps and the area count, errands, the bar feed, Standing and Lasting marks, the garden Sight, the wording); 2.9.89 adds slice 9, the one-move puzzle (sight_puzzle.php). Everything
  * here is behind the setting sights_v2_open (default 1 since 2.8.101): with it off nothing in this file is called and the Sights work exactly as before.
  *  - the card: name, one line, "Gives:" words, at most one errand line (your next step only), one villager line (only when one is there now), one Almanac line,
  *    one button with the verb and the noun. A resting Sight says "Resting. Back in N sleeps."; a Sight waiting for its time says when, with no button.
@@ -223,6 +223,7 @@ function sights_v2_card_html(array $u, array $sc, array $m, array $loc, bool $ne
         $cost = (int)$row['energy'] > 0 ? '⚡' . (int)$row['energy'] : 'free';
         $head = '<form method="post" class="inline sgv2do' . ($pk || $ch ? ' sgpick' : '') . '">' . csrf_field() . '<input type="hidden" name="do" value="sight"><input type="hidden" name="slug" value="' . e($slug) . '">';
         if ($ch) $act = $head . '<span class="muted">' . e($label) . ' (' . $cost . '). Choose one:</span>' . implode('', array_map(fn($i, $o) => '<button class="btn" name="reward" value="' . $i . '">' . e($row['icon']) . ' ' . e((trail_sight_free_pick($row) ? $pk[1][$i] . ': ' : '') . $o[1]) . '</button>', array_keys($ch), $ch)) . '</form>';
+        elseif ($pk && empty($exp['encounter']) && sight_puzzle_on($u) && ($pz = sight_puzzle_for($u, $sc, $row))) $act = sight_puzzle_form_html($pz, $row, $slug, $label, $cost);   // 2.9.89 slice 9: the one-move puzzle (includes/sight_puzzle.php)
         elseif ($pk) $act = $head . '<span class="muted">' . e($label) . ' (' . $cost . '). Choose one:</span>' . implode('', array_map(fn($i, $lb) => '<button class="btn" name="pick" value="' . $i . '">' . e($row['icon']) . ' ' . e($lb) . '</button>', array_keys($pk[1]), $pk[1])) . '</form>';
         else $act = $head . '<button class="btn">' . e($row['icon']) . ' ' . e($label) . ' <small>' . $cost . '</small></button></form>';
     }
