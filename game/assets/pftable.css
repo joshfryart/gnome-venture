@@ -6,13 +6,13 @@
 #pfight.pf-table { --pft-side: #2a1a10; --pft-wood: #4a2c1a; --pft-felt: #3f6b3a; --pft-felt2: #365f33; --pft-thread: #e8a317; --pft-k: 1; --pft-dy: 0px; }
 .pf-table .pfv-bwrap.pft-stage { position: relative; container-type: size; overflow: hidden; background: #3a5c32; isolation: isolate; border: 2px solid #9a6b3f; }
 /* backdrop: sky, tree line, mown lawn (flat bands) */
-.pft-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; filter: brightness(.62);
+.pft-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none;   /* 2.9.89 (slow phones): the colours are the old ones at brightness(.62), baked in: a filter over the whole stage was redrawn with it */
   background:
-    linear-gradient(#1f3a24, #1f3a24) 0 34% / 100% 3% no-repeat,
+    linear-gradient(#132416, #132416) 0 34% / 100% 3% no-repeat,
     repeating-linear-gradient(90deg, rgba(0, 0, 0, .0) 0 6.25%, rgba(0, 0, 0, .12) 6.25% 12.5%) 0 37% / 100% 63% no-repeat,
-    linear-gradient(#28404d, #28404d) 0 0 / 100% 37% no-repeat,
-    #3a5c32; }
-.pft-bg::after { content: ""; position: absolute; left: 0; right: 0; top: 30%; height: 7%; background: repeating-linear-gradient(90deg, #1f3a24 0 5%, transparent 5% 7%, #1f3a24 7% 13%, transparent 13% 16%); clip-path: polygon(0 100%, 0 40%, 6% 0, 12% 40%, 18% 10%, 25% 45%, 32% 0, 40% 40%, 47% 10%, 55% 45%, 62% 0, 70% 40%, 76% 10%, 84% 40%, 90% 0, 96% 40%, 100% 20%, 100% 100%); }
+    linear-gradient(#192830, #192830) 0 0 / 100% 37% no-repeat,
+    #24391f; }
+.pft-bg::after { content: ""; position: absolute; left: 0; right: 0; top: 30%; height: 7%; background: repeating-linear-gradient(90deg, #132416 0 5%, transparent 5% 7%, #132416 7% 13%, transparent 13% 16%); clip-path: polygon(0 100%, 0 40%, 6% 0, 12% 40%, 18% 10%, 25% 45%, 32% 0, 40% 40%, 47% 10%, 55% 45%, 62% 0, 70% 40%, 76% 10%, 84% 40%, 90% 0, 96% 40%, 100% 20%, 100% 100%); }
 /* the board plane */
 .pf-table .pfb-board { position: relative; z-index: 2; transform-origin: 50% 50%; transform: translate(var(--pft-dx, 0px), var(--pft-dy)) scale(var(--pft-k)) rotateX(38deg); transform-style: flat; background: transparent; border: 0; box-shadow: none; overflow: visible; touch-action: none; }
 .pf-table .pfb-world { background: var(--pft-felt); box-shadow: inset 0 0 0 4px #2a1a10, inset 0 0 0 6px rgba(232, 163, 23, .55); box-shadow: none;
@@ -92,6 +92,7 @@
 .pf-table .pfb-cell:not(.pfb-lit) { opacity: 0; filter: none; }
 .pf-table .pfb-cell.pfb-lit { background: rgba(255, 244, 160, .5); outline: 4px dashed #fff3a0; outline-offset: -4px; }
 .pft-pcs { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.pft-pcs, .pft-fe { contain: strict; }   /* 2.9.89 (slow phones): the pieces layer and the actors lay out on their own, so the many forced layouts of a turn (the v1 fit, the actors' frames) do not redo the whole stage */
 .pft-pc { position: absolute; left: 0; top: 0; will-change: transform; }
 .pft-pc.ghost { opacity: .55; }
 .pft-pc.gone { opacity: .45; }
