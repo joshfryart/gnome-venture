@@ -330,7 +330,7 @@ function add_xp(int $uid, int $n, string $source = ''): ?int
         if ($xpCtx && ($act = mark_act_ctx()) && (int)($act['at'] ?? 0) === (int)($xpCtx['at'] ?? -1)) $xpCtx['act'] = 'stop';   // F03: "acts at stops"
         [$bm, $mk] = mark_vs_old($uid, 'xp', $xpCtx, 'bright_mood', 'perk_bright_mood');   // F03 lasting marks: the larger of the two
         if ($bm > 0) $n += max(1, (int)round($n * $bm / 100));
-        $n += mark_more_kept($uid, 'xp', $n, $mk);
+        $n += mark_more($n, $mk);
     }
     if ($n > 0) {
         require_once __DIR__ . '/mentors120.php';
@@ -382,7 +382,7 @@ function add_garden_xp(int $plotId, int $n, array $markCtx = []): ?int
     $p = q_one('SELECT garden_level, garden_xp FROM plots WHERE id = ?', [$plotId]);
     if (!$p) return null;
     $owner = mark_plot_owner($plotId);
-    $n += mark_more_kept($owner, 'gxp', $n, mark_fx($owner, 'gxp', $markCtx));   // F04 lasting marks ($markCtx: the crop, for crop perks)
+    $n += mark_more($n, mark_fx($owner, 'gxp', $markCtx));   // F04 lasting marks ($markCtx: the crop, for crop perks)
     $xp = (int)$p['garden_xp'] + $n;
     $level = (int)$p['garden_level'];
     while ($xp >= garden_xp_for_level($level + 1)) {
@@ -652,7 +652,7 @@ function eat_item(array $u, int $itemId, ?bool $confirm = null): array
             $mkCtx = mark_ctx_here($uid) + mark_ctx_item((int)$item['id']);   // F07 lasting marks: energy from dishes, the larger of it and Seasoned
             [$sn, $mk] = mark_vs_old($uid, 'meal', $mkCtx, 'seasoned', 'perk_seasoned');
             if ($homeCooked && $sn > 0) $n += max(1, (int)round($n * $sn / 100));   // 2.6.33
-            if ($item['category'] === 'food') $n += mark_more_kept($uid, 'meal', $n, $mk);
+            if ($item['category'] === 'food') $n += mark_more($n, $mk);
             $pct = ($item['category'] === 'food' && strncmp((string)$item['slug'], 'bought-', 7) !== 0) ? calling_perk($u, 'meal_energy_pct') : 0;   // v0.9.1 (v0.9.4: a percent, not +1): home-cooked meals only
             if ($pct > 0) $n += max(1, (int)round($n * $pct / 100));
             // whole numbers written into the SQL so the comparison is numeric (SQLite compares bound values as text)

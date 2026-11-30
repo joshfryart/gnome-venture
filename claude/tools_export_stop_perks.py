@@ -290,6 +290,58 @@ COND_FIX = {
 }
 
 
+# Perk rounding (claude/perk-rounding-decision.md, 2.9.89): these families move their number by at least 1 unit when the perk fires
+# (stop_mark_hooks.php mark_more / mark_less). family -> (regex of the percent phrase in the effect, words inserted after it).
+# Applied last to W and P rows, after every other override.
+ROUND_UP = {
+    'F01': (r'\d+% more(?: for (?:what you sell|perch and minnows|golden carp and trout|sea salt and shells|flowers you sell|smoked and dried goods|dishes you sell))?(?: \([a-z0-9, -]+\))?', ', at least 1 coin'),
+    'F02': (r'\d+% less(?: \([a-z0-9, -]+\))?', ', at least 1 coin'),
+    'F03': (r'\d+% more XP', ', at least 1 XP'),
+    'F04': (r'\d+% more garden XP', ', at least 1'),
+    'F05': (r'\d+% less time', ', at least 1 minute less'),
+    'F06': (r'\d+% faster', ', at least 1 second faster'),
+    'F07': (r'\d+% more energy', ', at least 1 energy'),
+    'F08': (r'\d+% longer', ', at least 1 minute longer'),
+    'F09': (r'(?:heals? \d+% more|\d+% stronger)', ', at least 1 health point'),
+    'F12': (r'\d+% longer', ', at least 1 second longer'),
+    'F15': (r'\d+% more coins', ', at least 1 coin'),
+    'F18': (r'\d+% less', ', at least 1 coin less'),
+    'F19': (r'\d+% better chance to spot hidden things', ', at least 1 in 100 more'),
+}
+# Families whose typical base is so small that the minimum of 1 is the whole effect (median: stop act XP 5, dish energy 5,
+# stop act coins 12, spot chance 14): the stated figure rises to the cap a single perk of its class may reach
+# (W: the family's world cap in stop_marks.php MARK_FAMILIES, P: MARK_PLACE_STACK). (family, class) -> new size.
+# The world rows of one family together stay within its world cap (tests/stop_marks.php "the budget"): F03 has two, so SIZE_RAISE_KEY shares its 5.
+SIZE_RAISE = {
+    ('F03', 'P'): 2,
+    ('F07', 'W'): 5, ('F07', 'P'): 4,
+    ('F15', 'W'): 8, ('F15', 'P'): 4,
+    ('F19', 'W'): 4, ('F19', 'P'): 4,
+}
+SIZE_RAISE_KEY = {'up_with_the_lark': 2, 'tailwind': 3}   # F03 world rows: 1 + 2 -> 2 + 3 = the world cap 5
+
+
+def round_up_text(key, fam, cls, eff, size):
+    """(effect, size) after the 2.9.89 rounding rule: the raised figure (SIZE_RAISE) and the 'at least 1' words (ROUND_UP)."""
+    if fam not in ROUND_UP or cls not in ('W', 'P'):
+        return eff, size
+    rx, words = ROUND_UP[fam]
+    new = SIZE_RAISE_KEY.get(key, SIZE_RAISE.get((fam, cls)))
+    if new is not None:
+        n = abs(int(size))
+        if new < n:
+            raise SystemExit(f'SIZE_RAISE would lower {fam} {cls}: {n} -> {new}')
+        size = ('-' if size.startswith('-') else '') + str(new)
+        eff, k = re.subn(r'\b%d%%' % n, f'{new}%', eff, count=1)
+        if k != 1:
+            raise SystemExit(f'no {n}% in {eff!r}')
+    m = list(re.finditer(rx, eff))
+    if len(m) != 1:
+        raise SystemExit(f'ROUND_UP {fam}: {len(m)} matches in {eff!r}')
+    e = m[0].end()
+    return eff[:e] + words + ('' if e == len(eff) or eff[e] in ',.' else ',') + eff[e:], size
+
+
 def scope_of(p):
     parts = []
     if p.file == A.F_MAIN:
@@ -371,8 +423,9 @@ def main():
         kfx, ksc = CHARGE_FIX.get(k, (None, None))
         eff, scp = kfx or eff, ksc or scp
         eff = FLAG_TEXT_FIX.get(k, eff)
+        eff, size = round_up_text(k, p.fam, p.cls, eff, size_num(p))
         rows.append([k, p.region, p.stop, loc, typ, p.bar.lower(), p.icon, p.name, eff,
-                     p.fam, p.cls, scp, size_num(p), imp, hook_of(k, p.cls)])
+                     p.fam, p.cls, scp, size, imp, hook_of(k, p.cls)])
     missing = set(STALL_FIX) - keys
     if missing:
         raise SystemExit(f'STALL_FIX keys not in catalogue: {missing}')

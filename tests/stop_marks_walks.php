@@ -72,7 +72,7 @@ $reset();
 foreach ($cat as $k => $p) if ($p['family'] === 'F05') $latch($k);
 $pct = walk_mark_pct($u(), $naTown, $to, (int)$route['id']);
 $spent = $walk($naTown, $route);
-ok("every F05 perk latched: $pct% at most 10, spent matches", $pct <= 10 && $spent === 300 - intdiv(300 * $pct, 100), "$pct $spent");
+ok("every F05 perk latched: $pct% at most 10, spent matches", $pct <= 10 && $spent === 300 - mark_more(300, $pct), "$pct $spent");
 
 echo "== 3. floor and no-ops\n";
 $reset(); $latch('border_lamp');
@@ -94,7 +94,7 @@ if ($slow) {
     $reset(); $latch('border_lamp');
     $base = (100 + rk_start_costs($u(), $slow)[0]) * trail_sections($slow);
     $sp = $walk($naTown, $slow);
-    ok('slow road: spent is the base less 1%', $sp !== null && ($sp === $base - intdiv($base * 1, 100) || $sp === $base - intdiv($base * 1, 100) - 1) && $sp >= trail_sections($slow), "$sp $base");
+    ok('slow road: spent is the base less 1%, at least 1 minute', $sp !== null && $sp === max(trail_sections($slow), $base - mark_more($base, 1)) && $sp >= trail_sections($slow), "$sp $base");
 } else echo "   (no slow road from the Maplewold Market in this world: skipped)\n";
 
 echo "== 5. toll answers\n";
@@ -105,11 +105,11 @@ ok('old road: 297', $minute() === 897, (string)($minute() - 600));
 $reset(); $latch('border_lamp');
 q('UPDATE users SET coins = 1000, game_minute = 600 WHERE id = ?', [$uid]); unset($GLOBALS['gclock_ledger']);
 rk_toll_apply($u(), true, 3, $ids);
-ok('paid: 15 the first time (0.15 carried)', $minute() === 615, (string)($minute() - 600));
+ok('paid: 15 less at least 1 minute = 14 (2.9.89: no carry)', $minute() === 614, (string)($minute() - 600));
 q('UPDATE users SET coins = 1000, game_minute = 600 WHERE id = ?', [$uid]); unset($GLOBALS['gclock_ledger']);
 $reset(); $latch('border_lamp');
 for ($i = 0; $i < 7; $i++) { unset($GLOBALS['gclock_ledger']); rk_toll_apply($u(), true, 3, $ids); }
-ok('7 paid tolls: 105 less the carried minute = 104', $minute() - 600 === 104, (string)($minute() - 600));
+ok('7 paid tolls: 7 x 14 = 98 (at least 1 minute less each)', $minute() - 600 === 98, (string)($minute() - 600));
 setg('stop_marks_open', '0');
 q('UPDATE users SET game_minute = 600 WHERE id = ?', [$uid]); unset($GLOBALS['gclock_ledger']);
 rk_toll_apply($u(), false, 3, $ids);

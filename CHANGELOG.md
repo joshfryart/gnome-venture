@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.9.89
+- **Lasting-mark number perks give at least 1 again when they fire.** This is the rule from before 2.9.84: a 1-3% mark on a small award, price, walk, pot, boost, watering or fast travel now moves it by at least 1 unit straight away. The carried fraction is gone. Old carry rows in a save are ignored. A price never drops below 1 coin, and a walk never drops below 1 minute per section. With lasting marks off, nothing changes.
+- **The perk texts say so.** Every percent perk of these families now reads "..., at least 1 coin / XP / minute / energy ...". Where the base is always small, the stated figure is raised to the cap, because the minimum was already the whole effect: XP world perks 2% and 3% (5% together), dish energy 5% (world) and 4% (place), stop-act coins 8% (world) and 4% (place), spotting hidden things 4%. The reasons are in claude/perk-rounding-decision.md. Tests updated: `stop_marks_s1`, `stop_marks_hooks1`, `stop_marks_walks`.
+
 ## 2.9.88
 - **Wander off from the middle of a route now shows the wander scroll.** It used to show the old "Off the Trail" popover over the Trail map. The map behind a popover stays only for something in front of you (a fight or a choice). New test `wander_midroute`.
 

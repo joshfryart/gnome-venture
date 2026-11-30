@@ -1,5 +1,7 @@
 # Plan s1: number families and partials (lasting marks)
 
+> 2.9.89: the rounding part (D1-D4, W1, the carry) is reverted: see claude/perk-rounding-decision.md.
+
 Planner: Opus, 2026-11-29, branch ccr-45ffe12f-9cokuo (2.9.82). Input: `claude/perk-audit.md` P5, P10, the PARTIAL rows of F03/F09/F11/F14/F20,
 the 38-of-540 coverage gap. Every claim below was re-checked in code and on a probe install (`/tmp/s1/game`, port 9910, default settings).
 Doer: Sonnet. Do the work items in order. Do not touch dock.js/css, dock.php, style.css. Do not bump APP_VERSION (the orchestrator does).
