@@ -9412,3 +9412,39 @@ img.sart-filter.sart-work { filter: saturate(.7); }
 .metro .mname small.tag.rtag { display: inline-block; margin: 2px 0 0; }
 .mv2-stopl .tag.rtag { margin-left: 6px; }
 .ruinline { margin: 4px 0; }
+
+/* 2.9.89 Map notes (includes/map_notes.php, mapv2.js): the bars strip and the "On the map" toggles above the map, number chips on the map, a stop's
+   card, the per-stop table in a Notes fold (closed), stops with nothing yet greyed */
+.mvn-top { margin: 6px 0 8px; }
+.mvn-strip { margin: 0 0 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; }
+.mvn-sum { white-space: nowrap; font-size: 14px; }
+.mvn-tog { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.mvn-togl { font-size: 14px; color: var(--muted); }
+.mvn-tog .mvn-lay { min-height: var(--tap); min-width: var(--tap); padding: 0 12px; }
+body .mvn-tog .btn.mvn-lay[aria-pressed="true"] { background: #f0c85a; background-image: none; color: #14110a; border-color: #14110a; box-shadow: 0 0 0 2px #f0c85a; font-weight: 700; opacity: 1; }
+.mv2-svg .mvn-chips { pointer-events: none; }
+.mv2-svg .mvn-chip rect { fill: #f0c85a; stroke: #14110a; stroke-width: 1.5; }
+.mv2-svg .mvn-chip text { fill: #14110a; }
+.mv2-svg .mvn-chip.z rect { fill: #4a4636; }
+.mv2-svg .mvn-chip.z text { fill: #d8d2bd; }
+.mv2-svg .mvn-chip.full rect { fill: #7fc08a; }
+.mvn-card { position: absolute; top: 8px; left: 8px; z-index: 4; display: flex; align-items: flex-start; gap: 6px; max-width: min(300px, calc(100% - 76px)); padding: 6px 4px 6px 12px;
+  background: rgba(20, 22, 14, .95); color: #ece8da; border: 1px solid #3a3d30; border-radius: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, .45); font-size: 14px; }
+.mvn-card[hidden] { display: none; }
+.mvn-ct { flex: 1; min-width: 0; padding-top: 4px; }
+.mvn-ct b, .mvn-ct span, .mvn-ct small { display: block; }
+.mvn-ct small { color: #b5b09f; font-size: 13px; }
+.mvn-cg { min-height: var(--tap); min-width: var(--tap); display: inline-flex; align-items: center; justify-content: center; }
+.mvn-cg[hidden], .mvn-cl[hidden] { display: none; }
+.mvn-cx { flex: none; width: var(--tap); height: var(--tap); background: transparent; border: 0; color: #f0c85a; font-size: 22px; line-height: 1; cursor: pointer; }
+@media (max-height: 520px) and (orientation: landscape) { .mvn-card { left: auto; right: 8px; } }   /* the zoom buttons are on the left there */
+.mkf-notes .mvn-fold { margin-top: 6px; }
+.mvn-scroll { overflow-x: auto; }
+.mvn-tab { width: 100%; border-collapse: collapse; font-size: 14px; }
+.mvn-tab th, .mvn-tab td { padding: 5px 8px; text-align: right; border-top: 1px solid var(--line); white-space: nowrap; }
+.mvn-tab th:first-child { text-align: left; white-space: normal; }
+.mvn-tab thead th { border-top: 0; font-size: 13px; color: var(--muted); font-weight: 600; }
+.mvn-tab td.mvn-last { text-align: left; }
+.mvn-tab tr.zero { color: var(--muted); opacity: .6; }
+.mvn-tab tbody th { font-weight: 600; }
+@media (max-width: 440px) { .mvn-tab .mvn-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } .mvn-tab th, .mvn-tab td { padding: 5px 5px; } }

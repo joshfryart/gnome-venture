@@ -735,7 +735,7 @@ function region_map2_svg(array $M): string
         if ($list) $label .= ', ' . count($list) . ' ' . (count($list) === 1 ? 'place' : 'places') . ' off the road, ' . $nf . ' found';
         $cls = 'rmp mv2-stop' . ($isTown ? ' k-town' : '') . ($seen ? '' : ' new') . ($isSel ? ' on' : '') . ($isMe ? ' here' : '');
         $href = $list ? map2_near_url($rid, $id) : url('world.php?go=' . $id . '#gopanel');
-        $g = '<g class="' . $cls . '"' . ($list ? ' data-stop="' . $id . '"' : '') . ' transform="translate(' . $x . ' ' . $y . ')">'
+        $g = '<g class="' . $cls . '"' . ($list ? ' data-stop="' . $id . '"' : '') . ' data-sid="' . $id . '" transform="translate(' . $x . ' ' . $y . ')">'   // 2.9.89 data-sid: every stop (Map notes chips)
             . ($isMe && !$list ? '<g aria-current="location"><g class="ms"><title>' . e($label) . ' (you are here)</title>' . $inner . '</g></g>'
                 : '<a href="' . e($href) . '" aria-label="' . e($label . ($isMe ? ' (you are here)' : '')) . '"' . ($isMe ? ' aria-current="location"' : '') . '><g class="ms">' . $inner . '</g></a>')
             . '</g>';
@@ -855,8 +855,8 @@ function map2_stops_html(array $M): string
     return $h === '' ? '' : '<nav class="mv2-stops" aria-label="Stops with places off the road"><h4>Stops with places off the road</h4>' . $h . '</nav>';
 }
 
-/** The v2 region map widget (map, controls, bottom sheet, stop list), or '' when this region is not on v2. */
-function region_map_block(array $u, int $regionId, int $selId = 0, bool $focus = false, int $nearId = 0, int $atId = 0): string
+/** The v2 region map widget (map, controls, bottom sheet, stop list), or '' when this region is not on v2. $top: drawn above the map (2.9.89: the Map notes strip and toggles). */
+function region_map_block(array $u, int $regionId, int $selId = 0, bool $focus = false, int $nearId = 0, int $atId = 0, string $top = ''): string
 {
     if (!map_v2_on()) return '';
     $M = map2_model($u, $regionId, $selId, $nearId, $atId);
@@ -870,7 +870,7 @@ function region_map_block(array $u, int $regionId, int $selId = 0, bool $focus =
     if (isset($gk['lantern'])) $legend .= '<li>' . map_gate_icon('lantern') . ' closed: needs a better lantern</li>';   // 2.9.8
     if (isset($gk['staff'])) $legend .= '<li>' . map_gate_icon('staff') . ' closed: needs a better walking staff</li>';
     $legend .= '<li><span class="mv2-key root" aria-hidden="true"></span> root to a place you have found</li><li><span class="mv2-key root un" aria-hidden="true"></span> not found yet</li><li>❔ not visited</li><li>🎩 you</li>';
-    return '<div class="mv2" data-region="' . e($M['code']) . '" data-lv="' . e(rl_spread_ver()) . '" data-sel="' . (int)$M['sel'] . '" data-here="' . (int)$h['x'] . ' ' . (int)$h['y'] . '"' . ($focus ? ' data-focus="1"' : '') . '>'
+    return '<div class="mv2" data-region="' . e($M['code']) . '" data-lv="' . e(rl_spread_ver()) . '" data-sel="' . (int)$M['sel'] . '" data-here="' . (int)$h['x'] . ' ' . (int)$h['y'] . '"' . ($focus ? ' data-focus="1"' : '') . '>' . $top
         . '<div class="mv2-vp" tabindex="0" role="group" aria-label="' . e('Map of ' . $M['reg']['gnomish_name'] . '. Drag to look around, plus and minus to zoom.') . '">'
         . region_map2_svg($M)
         . '<div class="mv2-ctl" hidden><button type="button" class="btn small" data-z="in" aria-label="Zoom in">＋</button><button type="button" class="btn small" data-z="out" aria-label="Zoom out">−</button><button type="button" class="btn small alt" data-z="fit" aria-label="Fit the whole map">Fit</button></div>'

@@ -44,6 +44,7 @@
     // 2.9.89: the name labels (includes/map_v2.php map2_labels_svg) keep one size on screen (12 px) at every zoom and are placed greedily in
     // priority order: 8 sides of the marker, then the same sides further out with a leader line; a label never covers another label, a red gate
     // or a marker, and one with no room is hidden (its name stays in the marker's link). Screen pixels throughout.
+    var chips = [], layer = 'off', card = null;   // 2.9.89 Map notes (set up below)
     var labs = Array.prototype.slice.call(svg.querySelectorAll('.mv2-lab')).map(function (g) {
       var t = g.querySelector('text'), w = 0;
       try { w = t.getComputedTextLength(); } catch (e) { w = 0; }
@@ -67,7 +68,7 @@
     var DIRS = { b: [0, 1], t: [0, -1], r: [1, 0], l: [-1, 0] };
     var ORDER = { b: ['b', 't', 'r', 'l', 'br', 'bl', 'tr', 'tl'], t: ['t', 'b', 'r', 'l', 'tr', 'tl', 'br', 'bl'], l: ['l', 'r', 't', 'b', 'tl', 'bl', 'tr', 'br'], r: ['r', 'l', 't', 'b', 'tr', 'br', 'tl', 'bl'] };
     function layout(zs) {
-      if (!labs.length) return;
+      if (!labs.length && !chips.length) return;
       var s = st.s, vx = st.cx - vw() / (2 * s), vy = st.cy - visH() / (2 * s), W = vw(), H = vh(), far = st.s < 1.25;
       // a marker keeps its middle clear (a label may touch its rim when the map is small); a gate is a square kept wholly clear
       var circ = obst.map(function (o) { return [(o[0] - vx) * s + o[3] * zs * s, (o[1] - vy) * s + o[4] * zs * s, o[5] ? o[2] * zs * s + 2 : Math.max(5, o[2] * zs * s * Math.min(1, 0.55 + s * 0.2)), o[5]]; });
@@ -75,6 +76,10 @@
       if (ctl && !ctl.hidden && ctl.offsetWidth) {   // the zoom buttons sit over the map: keep labels from under them
         var vr = vp.getBoundingClientRect(), cr = ctl.getBoundingClientRect();
         placed.push([cr.left - vr.left, cr.top - vr.top, cr.right - vr.left, cr.bottom - vr.top]);
+      }
+      if (card && !card.hidden) {   // 2.9.89: the Map notes card sits over the map too
+        var vr2 = vp.getBoundingClientRect(), kr = card.getBoundingClientRect();
+        placed.push([kr.left - vr2.left, kr.top - vr2.top, kr.right - vr2.left, kr.bottom - vr2.top]);
       }
       function free(b, soft) {   // soft: the you-are-here label may cover the rim of a marker (never its middle, a gate or a label)
         for (var i = 0; i < placed.length; i++) { var q = placed[i]; if (b[0] < q[2] + 2 && b[2] > q[0] - 2 && b[1] < q[3] + 2 && b[3] > q[1] - 2) return false; }
@@ -91,7 +96,33 @@
         if (sel && b.stop === String(sel) && pb > 3) pb = 3;
         return pa - pb;
       });
+      // 2.9.89 Map notes: the number chips go after the first labels (you are here, the place looked at, the chosen stop) and before the rest
+      var chipsDone = false;
+      function placeChips() {
+        chipsDone = true;
+        var on = layer !== 'off';
+        for (var c = 0; c < chips.length; c++) {
+          var ch = chips[c], got = null;
+          if (on) {
+            var ccx = (ch.mx - vx) * s, ccy = (ch.my - vy) * s, cr2 = ch.mr * zs * s * 0.8;
+            var cand = [[1, -1], [-1, -1], [1, 1], [-1, 1], [0, -1], [0, 1], [1, 0], [-1, 0]];
+            for (var q = 0; q < cand.length && !got; q++) {
+              var ux2 = cand[q][0], uy2 = cand[q][1];
+              var x2 = ccx + ux2 * (cr2 + 1 + ch.w / 2), y2 = ccy + uy2 * (cr2 + 1 + ch.h / 2);
+              var b2 = [x2 - ch.w / 2, y2 - ch.h / 2, x2 + ch.w / 2, y2 + ch.h / 2];
+              if (b2[0] < 1 || b2[1] < 1 || b2[2] > W - 1 || b2[3] > visH() - 1) continue;
+              if (free(b2, true)) got = [x2, y2, b2];
+            }
+          }
+          if (!got) { ch.g.style.display = 'none'; continue; }
+          placed.push(got[2]);
+          ch.g.style.display = '';
+          ch.g.setAttribute('transform', 'translate(' + (vx + got[0] / s).toFixed(2) + ' ' + (vy + got[1] / s).toFixed(2) + ') scale(' + (1 / s).toFixed(4) + ')');
+        }
+      }
       for (var i = 0; i < order.length; i++) {
+        var ep = order[i].pri; if (sel && order[i].stop === String(sel) && ep > 3) ep = 3;
+        if (!chipsDone && ep > 3) placeChips();
         var l = order[i], cx = (l.mx - vx) * s, cy = (l.my - vy) * s, r = l.mr * zs * s, done = null;
         var hide = cx < -40 || cy < -40 || cx > W + 40 || cy > H + 40 || (far && l.place && !(sel && l.stop === String(sel)) && l.pri > 1);
         if (!hide) {
@@ -119,6 +150,7 @@
           l.ldr.style.display = '';
         } else l.ldr.style.display = 'none';
       }
+      if (!chipsDone) placeChips();
     }
     function draw() {
       var w = vw() / st.s, h = vh() / st.s;
@@ -161,6 +193,7 @@
     function select(stop, place, opts) {
       opts = opts || {};
       sel = stop || 0;
+      if (!sel || place) hideCard();
       var els = svg.querySelectorAll('[data-stop]');
       for (var i = 0; i < els.length; i++) els[i].classList.toggle('on', !!sel && els[i].getAttribute('data-stop') === String(sel));
       svg.classList.toggle('sel', !!sel);
@@ -191,6 +224,79 @@
       }
       if (opts.noMove) draw();   // 2.9.89: the chosen stop's labels come first
       save();
+    }
+
+    // 2.9.89 Map notes (includes/map_notes.php): the bars of each stop come from the notes table; the toggle row above the map picks the number
+    // each stop's chip shows (Off by default; remembered in this browser per player, never needed), a tap on a stop shows its card
+    var notes = {}, LAYERS = { repairs: 0, larder: 1, cheer: 2 }, WORDS = ['Repairs', 'Larder', 'Cheer'];
+    var ntop = document.querySelector('.mvn-top[data-region="' + (box.getAttribute('data-region') || '') + '"]'), ntab = document.querySelector('.mvn-tab[data-region="' + (box.getAttribute('data-region') || '') + '"]');
+    var nkey = 'gv-mapnotes:' + (ntop ? ntop.getAttribute('data-u') || '' : '');
+    function hideCard() { if (card && !card.hidden) { card.hidden = true; draw(); } }
+    function chipText(n) {
+      if (layer === 'done') return String(n.f.reduce(function (a, b) { return a + b; }, 0));
+      var i = LAYERS[layer];
+      return n.f[i] ? '\u2714' : String(n.b[i]);
+    }
+    function showCard(id, goHref) {
+      var n = notes[id];
+      if (!card || !n || layer === 'off') { hideCard(); return; }
+      var bits = WORDS.map(function (w, i) { return w + ' ' + (n.f[i] ? 'full \u2714' : n.b[i]); });
+      card.querySelector('.mvn-cn').textContent = n.name;
+      card.querySelector('.mvn-cb').textContent = bits.join(', ');
+      var cl = card.querySelector('.mvn-cl'), cg = card.querySelector('.mvn-cg');
+      cl.textContent = n.last ? 'Last visit: ' + n.last : ''; cl.hidden = !n.last;
+      if (goHref) { cg.setAttribute('href', goHref); cg.hidden = false; } else cg.hidden = true;
+      card.hidden = false;
+      card.setAttribute('data-sid', id);
+      draw();
+    }
+    function setLayer(k, keep) {
+      layer = Object.prototype.hasOwnProperty.call(LAYERS, k) || k === 'done' ? k : 'off';
+      if (ntop) Array.prototype.forEach.call(ntop.querySelectorAll('.mvn-lay'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-layer') === layer ? 'true' : 'false'); });
+      chips.forEach(function (c) {
+        var t = chipText(c.n);
+        c.t.textContent = t;
+        c.w = Math.max(24, t.length * 7.6 + 12);
+        c.r.setAttribute('x', (-c.w / 2).toFixed(1)); c.r.setAttribute('width', c.w.toFixed(1));
+        c.g.setAttribute('class', 'mvn-chip' + (t === '0' ? ' z' : t === '\u2714' ? ' full' : ''));
+      });
+      svg.classList.toggle('mvn-on', layer !== 'off');
+      if (!keep) { try { localStorage.setItem(nkey, layer); } catch (e) { /* no storage: the choice lasts this page */ } }
+      if (layer === 'off' && card) card.hidden = true;
+      draw();
+    }
+    if (ntop && ntab) {
+      Array.prototype.forEach.call(ntab.querySelectorAll('tr.mvn-row[data-b]'), function (tr) {
+        notes[tr.getAttribute('data-stop')] = { name: tr.getAttribute('data-name') || '', b: tr.getAttribute('data-b').split(' ').map(Number), f: (tr.getAttribute('data-f') || '0 0 0').split(' ').map(Number), last: tr.getAttribute('data-last') || '' };
+      });
+      var NS = 'http://www.w3.org/2000/svg', layerG = document.createElementNS(NS, 'g');
+      layerG.setAttribute('class', 'mvn-chips'); layerG.setAttribute('aria-hidden', 'true');
+      svg.insertBefore(layerG, svg.querySelector('.mv2-labels'));
+      Object.keys(notes).forEach(function (id) {
+        var m = svg.querySelector('[data-sid="' + id + '"]') || svg.querySelector('.mv2-p[data-id="' + id + '"]'), p = posOf(m);
+        if (!p) return;
+        var g = document.createElementNS(NS, 'g'), r = document.createElementNS(NS, 'rect'), t = document.createElementNS(NS, 'text');
+        r.setAttribute('y', '-9'); r.setAttribute('height', '18'); r.setAttribute('rx', '9');
+        t.setAttribute('y', '4.3'); t.setAttribute('text-anchor', 'middle'); t.setAttribute('font-size', '12'); t.setAttribute('font-weight', '700');
+        g.appendChild(r); g.appendChild(t); g.style.display = 'none'; g.setAttribute('data-for', id);
+        layerG.appendChild(g);
+        var mr = m.classList.contains('here') ? 15 : m.classList.contains('mv2-p') ? 10.5 : m.classList.contains('k-town') ? 8.4 : 6.6;
+        chips.push({ g: g, r: r, t: t, n: notes[id], mx: p[0], my: p[1], mr: mr, w: 24, h: 18 });
+      });
+      card = document.createElement('div');
+      card.className = 'mvn-card'; card.hidden = true; card.setAttribute('role', 'status');
+      card.innerHTML = '<div class="mvn-ct"><b class="mvn-cn"></b><span class="mvn-cb"></span><small class="mvn-cl" hidden></small></div>'
+        + '<a class="btn small mvn-cg" hidden>Go</a><button type="button" class="mvn-cx" aria-label="Close the notes card">\u00d7</button>';
+      vp.appendChild(card);
+      card.querySelector('.mvn-cx').addEventListener('click', function () { hideCard(); });
+      var tg = ntop.querySelector('.mvn-tog');
+      if (tg) {
+        tg.hidden = false;
+        tg.addEventListener('click', function (ev) { var b = ev.target.closest('.mvn-lay'); if (b) setLayer(b.getAttribute('data-layer')); });
+      }
+      var saved = 'off';
+      try { saved = localStorage.getItem(nkey) || 'off'; } catch (e) { saved = 'off'; }
+      setLayer(saved, true);
     }
 
     // opening view
@@ -226,13 +332,23 @@
     var dragged = false;
     box.addEventListener('click', function (ev) {
       if (dragged) { ev.preventDefault(); ev.stopPropagation(); dragged = false; return; }
+      var ns = layer !== 'off' && ev.target.closest('.mv2-stop[data-sid]:not([data-stop])');   // 2.9.89: a stop with no places off the road shows its notes card first (Go is on it)
+      if (ns && notes[ns.getAttribute('data-sid')]) {
+        var na = ns.querySelector('a');
+        ev.preventDefault();
+        select(0, 0, { noMove: true });
+        showCard(ns.getAttribute('data-sid'), na ? na.getAttribute('href') : '');
+        return;
+      }
       var a = ev.target.closest('a[href*="near="]');
       if (!a || !box.contains(a)) return;
       var href = a.getAttribute('href') || '', n = (/[?&]near=(\d+)/.exec(href) || [])[1] | 0, at = (/[?&]at=(\d+)/.exec(href) || [])[1] | 0;
       if (!n) return;
       ev.preventDefault();
-      if (n === sel && !at && !a.classList.contains('mv2-stopl')) select(0, 0, { noMove: true });
-      else select(n, at);
+      if (n === sel && !at && !a.classList.contains('mv2-stopl')) {
+        if (layer !== 'off' && notes[String(n)] && (!card || card.hidden || card.getAttribute('data-sid') !== String(n))) showCard(String(n), '');   // the chosen stop (where you stand) shows its card first
+        else select(0, 0, { noMove: true });
+      } else { select(n, at); if (!at) showCard(String(n), ''); }
       if (a.classList.contains('mv2-stopl') && vp.scrollIntoView) vp.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
     }, true);
 
@@ -262,7 +378,7 @@
     function local(ev) { var r = vp.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; }
     function count() { return Object.keys(pts).length; }
     vp.addEventListener('pointerdown', function (ev) {
-      if (ev.target.closest('.mv2-sheet, .mv2-ctl')) return;
+      if (ev.target.closest('.mv2-sheet, .mv2-ctl, .mvn-card')) return;
       if (ev.pointerType === 'mouse' && ev.button !== 0) return;
       pts[ev.pointerId] = local(ev);
       dragged = false;
@@ -308,7 +424,7 @@
 
     // keyboard: arrows pan, + − zoom, 0 fits, Escape clears
     vp.addEventListener('keydown', function (ev) {
-      if (ev.target.closest('.mv2-sheet, .mv2-ctl')) return;
+      if (ev.target.closest('.mv2-sheet, .mv2-ctl, .mvn-card')) return;
       var k = ev.key, step = 48 / st.s;
       if (k === 'ArrowLeft') centerOn(st.cx - step, st.cy, true);
       else if (k === 'ArrowRight') centerOn(st.cx + step, st.cy, true);

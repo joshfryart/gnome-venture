@@ -145,7 +145,10 @@ $mapRegion = $selRegion ?? ((int)($node['region_id'] ?? 0) ?: (int)($regionList[
   <?php require_once __DIR__ . '/includes/letters.php'; echo letters_box($u) . landmark_panel($u, $node);   // v2.5.49: the Lost Letter and the place's own panel were only on the old Go stack ?>
 <?php endif; ?>
 <?php if (!$gn || $selRegion !== null): ?>
-<?php $mv2 = region_map_block($u, $mapRegion, $goId, false, (int)($_GET['near'] ?? 0), (int)($_GET['at'] ?? 0));   // 2.8.93 Map v2 ('' unless this region is on the lit floor map)
+<?php require_once __DIR__ . '/includes/map_notes.php';
+$mapNotes = map_notes_parts($u, $mapRegion);   // 2.9.89: the World-map flags of lasting marks (Map notes)
+$mv2 = region_map_block($u, $mapRegion, $goId, false, (int)($_GET['near'] ?? 0), (int)($_GET['at'] ?? 0), $mapNotes['top']);   // 2.8.93 Map v2 ('' unless this region is on the lit floor map); 2.9.89: the bars strip and the "On the map" toggles above it
+$mapNotesTop = $mv2 !== '' && $mapNotes['top'] !== '';
 if ($mv2 !== ''): ?>
   <div class="regionmapbox" id="regionmap">
     <?= region_nav($u, $mapRegion) ?>
@@ -168,8 +171,7 @@ if ($mv2 !== ''): ?>
   </div>
 <?php endif; ?>
 <?= region_panel($u, $mapRegion) ?>
-<?php $mkNotes = implode('', mark_flag_fx((int)$u['id'], 'world_map', ['u' => $u, 'rid' => $mapRegion])['line']);   // lasting marks s6b: the World-map flags
-if ($mkNotes !== ''): ?><section class="box mkf-notes"><h3>📜 Map notes</h3><?= $mkNotes ?></section><?php endif; ?>
+<?= map_notes_box($mapNotes, $mapNotesTop)   /* lasting marks s6b: the World-map flags; 2.9.89: the per-stop lists in a Notes fold */ ?>
 <?php endif; ?>
 <?php if (!$gn): ?>
 <div class="mapfolds">
