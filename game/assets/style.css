@@ -6766,7 +6766,7 @@ details.itmcell, label.itmcell { display: block; grid-row: auto; grid-template-r
 .snewleaf { margin: 4px 0; }
 /* 2.9.89: on wide screens (desktop squares are about 140 px) the leaf is 24 px from the 32 px art (srcset sizes in items_ever.php KNOWN_STALLS_SIZES);
    still under the gem (it ends 17 px down), clear of the price chip, the count and the bottom-left badges */
-@media (min-width: 1024px) {
+@media (min-width: 1000px) {
   .itm__new { left: -9px; top: 21px; width: 24px; height: 24px; } .itm--l .itm__new { top: 27px; }
   .itm__new > img, .snewleaf__b > img, .sl-newleaf > img { width: 24px; height: 24px; }
   .snewleaf__b, .sl-newleaf { vertical-align: -6px; }

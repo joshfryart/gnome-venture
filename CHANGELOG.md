@@ -2,7 +2,8 @@
 
 ## 2.9.89
 - **Known at the Stalls: the "New to you" leaf is on every stall now** (owner decision), not only shop shelves and the Trading Post: Market Day (wanted goods and the townsfolk stalls), festival stalls, the Curio Cabinet, a stop's stall (the stop page shelf and the Stall row on the Here picture) and a haven's pantry (World panel and the Haven shop card). Not on the pet shop or your own listings. The perk's scope is page=shops,stalls (its text: "Shop shelves and every stall..."); those pages show its chip. Lasting marks off or the perk not held: no leaf and no extra query. Test: tests/leaf_scope.{sh,php,js}.
-- **The leaf is 24 px on desktop** (screens 1024 px and wider, from the 32 px art; srcset by width), 16 px on phones; still clear of the price, the count and the buttons.
+- **The leaf is 24 px on desktop** (screens 1000 px and wider, from the 32 px art; srcset by width), 16 px on phones; still clear of the price, the count and the buttons.
+- **Tests: every daily-charge row is checked on its own** (tests/stop_marks_charges_rows; the audit gap "only per-slice suites cover the daily charges"). For all 91 class D rows (A1-A4): its trigger has a site that passes its scope keys, the stop / shop / act kind it needs exists, the effect text names what the code pays; it fires with the context its scope names exactly once a game day (used up, back the next day), pays what the text says (the item, 1 energy, N health, one extra at the shop, A1 one energy less, A4 coins), and stays off with each scope key wrong and with lasting marks off. All 91 pass; no row needed a fix.
 
 ## 2.9.88
 - **Wander off from the middle of a route now shows the wander scroll.** It used to show the old "Off the Trail" popover over the Trail map. The map behind a popover stays only for something in front of you (a fight or a choice). New test `wander_midroute`.

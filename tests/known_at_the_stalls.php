@@ -81,7 +81,7 @@ ok('some leaves and some without', count(array_filter($got)) > 0 && count(array_
 ok('an owned item has no leaf', !array_filter($t1, fn($t) => $t[0] === $owned1 && $t[1]));
 ok('the badge: title, aria-label and hidden text "New to you", 16 px art, the 32 px art in a width srcset (2.9.89: 24 px on wide screens)',
     str_contains($h1, '<span class="itm__new" role="img" title="New to you" aria-label="New to you">') && str_contains($h1, '<span class="vh">New to you</span>')
-    && preg_match('~ico-new-leaf\.png[^"]*" srcset="[^"]*ico-new-leaf\.png[^" ]* 16w, [^"]*ico-new-leaf-2x\.png[^" ]* 32w" sizes="\(min-width: 1024px\) 24px, 16px" width="16" height="16" alt=""~', $h1));
+    && preg_match('~ico-new-leaf\.png[^"]*" srcset="[^"]*ico-new-leaf\.png[^" ]* 16w, [^"]*ico-new-leaf-2x\.png[^" ]* 32w" sizes="\(min-width: 1000px\) 24px, 16px" width="16" height="16" alt=""~', $h1));
 if (str_contains($h1, 'class="sl-locked"')) ok('the seed ladder\'s "Not on the shelf yet" list: leaves too', str_contains($h1, '<span class="sl-newleaf" role="img" title="New to you"'));
 else echo "   (no seed ladder list on this shelf)\n";
 ok('the sheet of a leafed item says so', str_contains($h1, 'You have never owned one.'));

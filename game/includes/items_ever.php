@@ -139,5 +139,5 @@ function known_stalls_badge(string $cls = 'itm__new'): string
         . e(url('assets/img/ico/ico-new-leaf.png')) . ' 16w, ' . e(url('assets/img/ico/ico-new-leaf-2x.png')) . ' 32w" sizes="' . KNOWN_STALLS_SIZES . '" width="16" height="16" alt="" aria-hidden="true"><span class="vh">New to you</span></span>';
 }
 
-/** The leaf's shown size for srcset: keep in step with the @media (min-width: 1024px) rule of .itm__new in assets/style.css. */
-const KNOWN_STALLS_SIZES = '(min-width: 1024px) 24px, 16px';
+/** The leaf's shown size for srcset: keep in step with the @media (min-width: 1000px) rule of .itm__new in assets/style.css. */
+const KNOWN_STALLS_SIZES = '(min-width: 1000px) 24px, 16px';

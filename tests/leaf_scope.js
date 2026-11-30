@@ -29,7 +29,7 @@ const php = (code) => execFileSync('php', ['-d', 'session.save_path=/tmp', '-r',
   const pages = [['shop', '/shop.php?id=' + sid], ['ladder', '/shop.php?id=' + sid], ['market', '/market.php?t=buy'], ['marketday', '/marketday.php']];
   for (const [w, h, touch] of [[1280, 800, false], [915, 412, true], [430, 900, true]]) {
     const tag = `[${w}x${h}]`;
-    const want = w >= 1024 ? 24 : 16;
+    const want = w >= 1000 ? 24 : 16;
     const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch });
     const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e)));
     await p.goto(base + '/login.php'); await p.fill('input[name=username]', 'sprout'); await p.fill('input[name=password]', 'TestPass123!');
