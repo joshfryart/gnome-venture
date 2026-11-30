@@ -7,7 +7,7 @@ declare(strict_types=1);
  * game is exactly as before. Caps live in stop_marks.php (mark_pct). Rounding (2.9.89, as before 2.9.84): a mark that fires moves its number by at least 1 unit
  * (mark_more/mark_less round to the nearest unit, minimum 1), on awards and shown numbers alike; the perk texts say "at least 1" (claude/perk-rounding-decision.md).
  * The 2.9.84 carry (stop_prog rows k carry:<code>) is no longer read or written: rows an older save has are left and ignored.
- * Until perk_old_retired, a site takes the larger of the old 7-day perk and the mark, never both (mark_vs_old).
+ * Until perk_old_retired (default on since 2.9.89: the old perk counts 0 then), a site takes the larger of the old 7-day perk and the mark, never both (mark_vs_old).
  */
 
 function mark_hooks_on(): bool

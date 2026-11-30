@@ -4100,6 +4100,7 @@ nav.tabs:has(+ .shopwrap), .shopwrap ~ nav.tabs { justify-content: center; }
 .dv2status { display: none; }
 .dv2wrap .tmlegend { margin-top: 2px; }
 @media (max-width: 720px) { .advgrid:not(.fighting):has(.dv2strip) #advstage { display: none; } }
+.advgrid:not(.fighting):has(.dv2wrap) #advstage { display: none; }   /* 2.9.89: on a delve floor the map is the picture (as on the Trail): the scene picture (often an outdoor one) is not drawn over it */
 .dv2route { margin: 8px 0; padding: 10px 8px 6px; text-align: center; border: 2px solid var(--line); border-radius: 12px; background: linear-gradient(var(--surface-2), var(--surface)); }
 .dv2lead { margin: 0 0 8px; font-weight: 700; color: var(--accent-ink); letter-spacing: .02em; }
 .dv2row { position: relative; display: flex; justify-content: center; align-items: stretch; gap: 8px; margin: 0 0 12px; flex-wrap: wrap; }
@@ -8260,6 +8261,7 @@ details.sgq summary{cursor:pointer}
 /* 2.7.00 road kinds: the kind chip on a route card and the toll card on the Trail */
 .pchip--kind { font-weight: 600; }
 .trailstrip .tkind { margin-left: auto; font-size: .85rem; opacity: .95; }
+.trailstrip .tkind + .tfog { margin-left: .5rem; }   /* 2.9.89: the fog chip after the road kind */
 .tollcard { margin: .4rem 0; padding: .6rem .7rem; border: 1px solid rgba(255, 255, 255, .18); border-radius: 8px; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .tollcard p { flex: 1 1 100%; margin: 0 0 .2rem; }
 .campcard { margin: .4rem 0; padding: .6rem .7rem; border: 1px solid rgba(255, 255, 255, .18); border-radius: 8px; }

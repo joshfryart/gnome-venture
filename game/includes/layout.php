@@ -27,6 +27,8 @@ function page_header(string $title, bool $admin = false): void
     $page = basename((string)($_SERVER['SCRIPT_NAME'] ?? ''));
     if ($u && !$onboarding) {
         require_once __DIR__ . '/trade.php';
+        require_once __DIR__ . '/player_perks.php';
+        player_perks_retire_pay((int)$u['id']);   // 2.9.89: the old 7-day perks retired: settle this gnome once (a notice, shown just below)
         show_notices((int)$u['id']);   // gifts, trades, stall sales, job news
     }
     if ($u && !$onboarding && !$admin && ($ct = calling_tier($u)) > (int)($u['calling_tier_seen'] ?? 0)) {   // v0.9.1: a new calling tier, said once

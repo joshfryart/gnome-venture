@@ -8,6 +8,9 @@ declare(strict_types=1);
  * "title: Shown name" (optional), then the ASCII rows. Lines starting with # followed by a space are comments (a row never has a space).
  * Row characters: # wall, . floor, "," rough floor, S way in, E way down, 1-9 a find (pickup), K key, D locked door, W hazard (costs extra torch),
  * T trap, C chest, B guardian, M shrine, F foe.
+ * 2.9.89 delve moods (plan step 5; only in a delve of that mood, see DV_MOOD): G glowcaps (grotto: they light the ground around them, steps there burn
+ * no torch), = rails (mine: a step from rail to rail rides the cart, no torch), R the prowler's lair-side start and r its patrol (lair-adjacent: a
+ * roaming creature walks the line one tile for each of your steps; next to it, it catches you).
  */
 
 require_once __DIR__ . '/tilemap.php';
@@ -18,7 +21,7 @@ const DV_TORCH_SLACK = 1.3;                                          // a floor 
 const DV_HAZARD_COST = 2;                                            // a hazard tile costs this many torch steps
 const DV_FOR = ['fight', 'treasure', 'mystery', 'puzzle', 'boss'];
 const DV_MAX_FINDS = 6;                                              // fewer than 7 finds a floor (the 7 dots are the progress bar)
-const DV_ROWCHARS = '#.,SE123456789KDWTCBMF';
+const DV_ROWCHARS = '#.,SE123456789KDWTCBMFG=Rr';
 /** What the hazard tile W is in each delve: [icon, name, ground tint]. Icons are emoji placeholders until Joshua draws them. */
 const DV_HAZARD = [
     'beaverdam-tunnels' => ['💧', 'Shallow water', '#3f6f8c'], 'jaguar-root-caves' => ['🌧️', 'Drip pool', '#46705e'],
@@ -51,6 +54,119 @@ const DV_HAZARD_FX = [
     'the-red-rock-songlines' => ['torch', 3, '🏜️ Soft sand drags at every step.'],
 ];
 const DV_HAZARD_FX_ANY = ['torch', 2, '💧 Water splashes at your torch.'];
+
+/**
+ * 2.9.89 delve moods (plan step 5): one floor rule per delve. grotto = glowcaps (G), mine = rails (=), roamer = a prowler from the lair next door (R + r;
+ * the four delves in the same zone as their region's lair), flooded = the water hazard is the rule (W, DV_HAZARD_FX), plain = only the hazard.
+ */
+const DV_MOOD = [
+    'beaverdam-tunnels' => 'flooded', 'jaguar-root-caves' => 'grotto', 'mangrove-root-maze' => 'roamer', 'anaconda-hollows' => 'flooded',
+    'sea-cave-smugglers-run' => 'flooded', 'pirate-gull-grottoes' => 'grotto', 'salt-mine-galleries' => 'mine', 'rose-red-canyon-city' => 'roamer',
+    'the-canopy-bridges' => 'roamer', 'fynbos-fire-trails' => 'plain', 'snowleopard-ledges' => 'mine', 'the-long-wall-walk' => 'roamer',
+    'firefly-caves' => 'grotto', 'the-red-rock-songlines' => 'plain',
+    'hollow-peak' => 'mine',   // World v2's fifteenth delve: no authored floors yet (generated floors get its rails)
+];
+/** What a mood is: [icon, chip name, the rule in one line]. */
+const DV_MOOD_INFO = [
+    'grotto' => ['🍄', 'Glowcaps', 'Glowcaps light the ground around them: steps next to a glowcap burn no torch.'],
+    'mine' => ['🛤️', 'Rails', 'Old cart rails: a step from rail to rail rides the cart and burns no torch.'],
+    'roamer' => ['🐾', 'Prowler', 'A prowler from the lair next door walks its beat. Get next to it and it catches you; slip past for a bonus.'],
+    'flooded' => ['💧', 'Flooded', 'Water lies everywhere down here: wading costs extra.'],
+    'plain' => ['⛰️', 'Rough going', 'Only the ground itself fights you here.'],
+];
+/** One line of mood text per delve (the log when you go in, the chip's title). */
+const DV_MOOD_LINE = [
+    'beaverdam-tunnels' => 'The beavers flooded half their tunnels. Cold water at every turn.',
+    'jaguar-root-caves' => 'Glowcaps sprout on the jungle roots and light the way for free.',
+    'mangrove-root-maze' => 'Something from the Hurricane Crab’s lair scuttles the root paths. Keep out of its reach.',
+    'anaconda-hollows' => 'The creek runs through every hollow. Wading is slow.',
+    'sea-cave-smugglers-run' => 'The tide is in. Rock pools fill the smugglers’ caves.',
+    'pirate-gull-grottoes' => 'Glowcaps cling to the grotto walls where the gulls do not reach.',
+    'salt-mine-galleries' => 'The miners left their rails. Ride the carts along them.',
+    'rose-red-canyon-city' => 'A scarab from the tomb next door rolls along the carved streets.',
+    'the-canopy-bridges' => 'A silver spider from the hollow tree walks the bridges. Do not get caught.',
+    'fynbos-fire-trails' => 'Embers still glow under the shrubs. Mind your feet.',
+    'snowleopard-ledges' => 'Old ore-cart rails run along the ledges. Ride them.',
+    'the-long-wall-walk' => 'A jade dragonfly from the oasis patrols the wall.',
+    'firefly-caves' => 'Glowcaps grow among the fireflies. Their light is free.',
+    'the-red-rock-songlines' => 'Soft sand drifts over the old song paths.',
+    'hollow-peak' => 'The long-gone miners left their rails all the way down.',
+];
+/** Which mood characters a delve's floors may use. */
+const DV_MOOD_CHARS = ['grotto' => 'G', 'mine' => '=', 'roamer' => 'Rr'];
+
+/** The mood of a delve ('plain' when it has none). */
+function dv_mood(string $slug): string
+{
+    return DV_MOOD[$slug] ?? 'plain';
+}
+
+/** Is (x,y) lit by a glowcap (a G on it or on one of its 8 neighbours)? */
+function dv_glow_lit(array $map, int $x, int $y): bool
+{
+    for ($dy = -1; $dy <= 1; $dy++) for ($dx = -1; $dx <= 1; $dx++) if (tm_tile($map, $x + $dx, $y + $dy) === 'G') return true;
+    return false;
+}
+
+/** Torch cost of the step (fx,fy) -> (tx,ty) with the mood rules: hazard 2, rail to rail 0, glowcap-lit 0, else 1. $moods false = the plain rule. */
+function dv_step_cost_at(array $map, int $fx, int $fy, int $tx, int $ty, bool $moods = true): int
+{
+    $t = tm_tile($map, $tx, $ty);
+    if (!$moods || $t === 'W') return dv_step_cost($t);
+    if ($t === '=' && tm_tile($map, $fx, $fy) === '=') return 0;
+    return dv_glow_lit($map, $tx, $ty) ? 0 : 1;
+}
+
+/**
+ * The prowler's beat: R and the r tiles, in walking order from R. Returns null when the floor has no R, ['bad' => why] when the beat is broken,
+ * else ['p' => [[x, y], ...], 'loop' => bool]. A line is walked there and back, a loop (its last tile next to R) round and round.
+ */
+function dv_roamer_chain(array $map): ?array
+{
+    $cells = [];
+    $start = null;
+    foreach ($map['t'] as $y => $row) {
+        for ($x = 0, $n = strlen($row); $x < $n; $x++) {
+            if ($row[$x] === 'R') { if ($start !== null) return ['bad' => 'more than one R']; $start = [$x, $y]; }
+            if ($row[$x] === 'R' || $row[$x] === 'r') $cells[$x . ',' . $y] = [$x, $y];
+        }
+    }
+    if ($start === null) return $cells ? ['bad' => 'r tiles without an R'] : null;
+    $nb = function (array $c) use ($cells): array {
+        $o = [];
+        foreach ([[1, 0], [-1, 0], [0, 1], [0, -1]] as [$dx, $dy]) if (isset($cells[($c[0] + $dx) . ',' . ($c[1] + $dy)])) $o[] = [$c[0] + $dx, $c[1] + $dy];
+        return $o;
+    };
+    foreach ($cells as $c) if (count($nb($c)) > 2) return ['bad' => 'the beat forks at ' . $c[0] . ',' . $c[1]];
+    $order = [$start];
+    $in = [$start[0] . ',' . $start[1] => true];
+    for ($cur = $start; ;) {
+        $next = null;
+        foreach ($nb($cur) as $c) if (!isset($in[$c[0] . ',' . $c[1]])) { $next = $c; break; }
+        if ($next === null) break;
+        $order[] = $next;
+        $in[$next[0] . ',' . $next[1]] = true;
+        $cur = $next;
+    }
+    if (count($order) !== count($cells)) return ['bad' => count($nb($start)) === 2 ? 'R must be at an end of its beat' : 'the beat is not one line from R'];
+    if (count($order) < 3) return ['bad' => 'the beat is shorter than 3 tiles'];
+    $last = end($order);
+    $loop = count($order) >= 4 && abs($last[0] - $start[0]) + abs($last[1] - $start[1]) === 1;
+    if (count($nb($start)) === 2 && !$loop) return ['bad' => 'R must be at an end of its beat'];
+    return ['p' => $order, 'loop' => $loop];
+}
+
+/** Where the prowler stands after $k of your steps. */
+function dv_roamer_at(array $chain, int $k): array
+{
+    $p = $chain['p'];
+    $n = count($p);
+    if ($n < 2) return $p[0];
+    if ($chain['loop']) return $p[$k % $n];
+    $period = 2 * ($n - 1);
+    $i = $k % $period;
+    return $p[$i < $n ? $i : $period - $i];
+}
 
 /** Parse floor text. Returns ['floors' => [key => floor], 'errors' => [strings]]. A floor is not linted here (see dv_floor_lint). */
 function dv_floor_parse(string $text): array
@@ -147,7 +263,7 @@ function dv_costs(array $map, int $sx, int $sy, bool $doorOpen): array
             $ny = $cy + $dy;
             if (!tm_walkable($map, $nx, $ny, $gate)) continue;
             $k = $ny * $w + $nx;
-            $c = $dist[$cur] + dv_step_cost($map['t'][$ny][$nx]);
+            $c = $dist[$cur] + dv_step_cost_at($map, $cx, $cy, $nx, $ny);
             if (!isset($dist[$k]) || $c < $dist[$k]) { $dist[$k] = $c; $todo[$k] = $c; }
         }
     }
@@ -223,6 +339,14 @@ function dv_floor_lint(array $f): array
     if ($count('K') > 1 || $count('D') > 1) $bad[] = 'at most one key and one door';
     if (($count('K') > 0) !== ($count('D') > 0)) $bad[] = 'key and door come together';
     if ($count('M') > 1) $bad[] = 'at most one shrine';
+    $moodCh = DV_MOOD_CHARS[dv_mood((string)($f['slug'] ?? ''))] ?? '';
+    foreach (['G' => 'glowcaps', '=' => 'rails', 'R' => 'a prowler', 'r' => 'a prowler'] as $ch => $what) {
+        if ($count($ch) && strpos($moodCh, $ch) === false) $bad[] = $what . ' (' . $ch . ') only in a delve of that mood';
+    }
+    if (($rc = dv_roamer_chain($map)) !== null) {
+        if (isset($rc['bad'])) $bad[] = 'prowler: ' . $rc['bad'];
+        elseif ($map['entry']) foreach ($rc['p'] as [$rx, $ry]) if (abs($rx - $map['entry'][0]) + abs($ry - $map['entry'][1]) <= 2) { $bad[] = 'prowler beat too close to the way in'; break; }
+    }
     if (count(dv_finds($map)) > DV_MAX_FINDS) $bad[] = 'more than ' . DV_MAX_FINDS . ' finds';
     if (in_array('treasure', $f['for'], true) && $count('C') + count(dv_finds($map)) < 2) $bad[] = 'a treasure floor needs at least 2 chests or finds';
     if ($bad || !$map['entry']) return $bad ?: ['no S'];

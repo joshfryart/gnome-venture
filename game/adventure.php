@@ -370,7 +370,7 @@ if (($last['kind'] ?? '') === 'explore' && !$wanderView && !$enc && ($exp || ($l
 <?php if ($kind === 'delve' || $kind === 'lair'): ?>
 <h1><?= $kind === 'delve' ? '🕳️' : '🐉' ?> <?= e($from['name']) ?></h1>
 <p class="status<?= $dv2Scene ? ' dv2status' : '' ?>">
-  <?= $kind === 'delve' ? ($dv2Scene ? 'Stage <b>' . min((int)$last['steps_total'], (int)$last['depth'] + 1) . '</b>/' . (int)$last['steps_total'] : 'Room <b>' . (int)$last['depth'] . '</b>/' . DELVE_ROOMS) . ' · ' : '' ?>danger level <?= (int)$last['level'] ?>
+  <?= $kind === 'delve' ? (($dv2Scene || ($last['status'] !== 'active' && (int)$last['steps_total'] !== DELVE_ROOMS)) ? 'Stage <b>' . min((int)$last['steps_total'], (int)$last['depth'] + ($last['status'] === 'done' && (int)$last['depth'] >= (int)$last['steps_total'] ? 0 : 1)) . '</b>/' . (int)$last['steps_total'] : 'Room <b>' . (int)$last['depth'] . '</b>/' . DELVE_ROOMS) . ' · ' : '' ?>danger level <?= (int)$last['level'] ?>
 <?php elseif ($isExplore): [$tierName] = explore_tier((int)$last['depth']); ?>
 <h1>🌿 Off the path near <?= e($from['name']) ?></h1>
 <?php require_once __DIR__ . '/includes/seek.php'; echo seek_chip($u, $exp);   // v0.7.97 ?>

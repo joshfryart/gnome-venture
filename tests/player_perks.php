@@ -10,6 +10,7 @@ require_once $argv[1] . '/includes/player_perks.php';
 $fails = 0;
 function ok(string $what, bool $cond, string $extra = ''): void { global $fails; echo ($cond ? '  ok   ' : '  FAIL ') . $what . ($cond ? '' : "  $extra") . "\n"; if (!$cond) $fails++; }
 db_migrate(db(), 'sqlite');
+set_setting('perk_old_retired', '0'); setting('__reload__');   // 2.9.89: the old perks are retired by default; this suite checks them running (perk_old_retire.php checks the retirement)
 $uid = (int)q_val("SELECT id FROM users ORDER BY id LIMIT 1");
 $locs = array_map('intval', q("SELECT id FROM locations WHERE kind = 'village' ORDER BY id LIMIT 6")->fetchAll(PDO::FETCH_COLUMN));
 q('DELETE FROM player_perks WHERE user_id = ?', [$uid]);

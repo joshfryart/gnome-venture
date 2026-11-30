@@ -2172,3 +2172,29 @@ body.dock-on .dockroot.dk-small .dk-pc .dk-chip, body.dock-on .dockroot.dk-small
 .dockroot.dk-small .dockslip .dk-pc .dk-ic { width: 20px; height: 20px; font-size: 12px; }
 .dockroot.dk-small .dockslip .dk-pc .dk-lb { letter-spacing: -1px; word-spacing: -1px; margin-top: 0; }
 body.dock-on .dockroot.dk-small .dk-pc .dk-chip { white-space: nowrap; padding: 0 3px; }
+/* 2.9.89: a delve (the redo, delve_v2) in landscape above the dock, like the Trail (v2.8.31): the floor map on the left as high as the room, the stage /
+   torch / party strip, the legend's chips and the journal in a column on its right. The route menu between floors drops the scene picture so the
+   rows fit above the dock; the heading is slim. */
+@media (orientation: landscape) {
+  body.dock-on main:has(> .advgrid.dv2) > h1 { font-size: 18px; margin: 2px 0; line-height: 1.15; }
+  html body.dock-on .advgrid.dv2:has(> .mapcol > .dv2wrap) { --mapw: min(680px, calc((100dvh - var(--dock-h, 106px) - 34px) * 9 / 7)); display: grid; grid-template-columns: var(--mapw) minmax(0, 340px); column-gap: 10px; align-items: start; align-content: start; justify-content: center; }
+  html body.dock-on .advgrid.dv2:has(> .mapcol > .dv2wrap) > .mapcol { display: contents; }
+  html body.dock-on .advgrid.dv2:has(> .mapcol > .dv2wrap) > .mapcol > * { grid-column: 2; margin-block: 0 6px; min-width: 0; }
+  html body.dock-on .advgrid.dv2:has(> .mapcol > .dv2wrap) > .mapcol > .tmwrap { grid-column: 1; grid-row: 1 / span 12; margin: 2px 0 0; min-width: 0; width: 100%; max-width: none; }
+  html body.dock-on .advgrid.dv2:has(> .mapcol > .dv2wrap) > .mapcol > .tmwrap > .tmlegend { margin: 2px 0 0; font-size: 10px; flex-wrap: wrap; white-space: normal; }
+  html body.dock-on .advgrid.dv2:has(> .mapcol > .dv2wrap) .tilemap .tmview { aspect-ratio: 9 / 7; }
+  html body.dock-on .advgrid.dv2:has(> .mapcol > .dv2wrap) .tilemap .tmstage { width: 100%; margin: calc(-100% / 9) 0; }
+  html body.dock-on .advgrid.dv2:has(> .mapcol > .dv2wrap) > :not(.mapcol) { grid-column: 2; min-width: 0; }
+  html body.dock-on .advgrid.dv2:has(> .mapcol > .dv2wrap) .dv2strip { margin: 0; }
+  html body.dock-on .advgrid.dv2:has(> .mapcol > .dv2wrap) .dv2chip, html body.dock-on .advgrid.dv2:has(> .mapcol > .dv2wrap) .dv2m { font-size: 12px; }
+  html body.dock-on .advgrid.dv2:not(.fighting):has(.dv2route) #advstage { display: none; }
+  html body.dock-on .advgrid.dv2 .dv2route { margin: 2px 0 6px; padding: 6px 8px 2px; }
+  html body.dock-on .advgrid.dv2 .dv2row { margin-bottom: 8px; }
+  html body.dock-on .advgrid.dv2 .dv2node { min-height: 44px; padding: 2px 10px; flex-direction: row; gap: 6px; }
+  html body.dock-on .advgrid.dv2 .dv2node small { margin-left: 2px; }
+  html body.dock-on .advgrid.dv2 .dv2routeform { display: flex; justify-content: center; align-items: center; gap: 6px 18px; flex-wrap: wrap; }   /* the stages run left to right, so the whole route and the strip fit above the dock */
+  html body.dock-on .advgrid.dv2 .dv2routeform > .dv2row { flex-direction: column; justify-content: center; margin: 0; padding-top: 26px; }
+  html body.dock-on .advgrid.dv2 .dv2routeform > .dv2row + .dv2row::before { left: -13px; top: 50%; height: 0; width: 8px; border-left: 0; border-top: 2px dotted var(--line-2); }
+  html body.dock-on .advgrid.dv2 .dv2routeform .dv2stage { left: 50%; top: 0; transform: translateX(-50%); }
+  html body.dock-on .advgrid.dv2 .encounter:not(:has(h3, p, .choicelist, button, form, img, svg, canvas)) { display: none; }
+}

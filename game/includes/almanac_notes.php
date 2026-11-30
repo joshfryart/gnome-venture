@@ -89,7 +89,7 @@ function almanac_place_notes(array $u, string $slug): string
     if (($lm = q_one('SELECT * FROM landmarks WHERE location_id = ?', [$l['id']]))) {
         $what = ['haven' => '🏕️ A haven: rest by the fire, stay the night for a stat boost, and buy from the pantry, once a day each.',
                  'wonder' => '✨ A wonder: a puzzle or trial to solve with your stats, for a reward.',
-                 'delve' => '🕳️ A delve: five rooms underground, a chest at the bottom. You keep what you find, whenever you climb out.',
+                 'delve' => '🕳️ A delve: a route of stages underground, each floor walked by torchlight, a guarded chest at the bottom. You keep what you find, whenever you climb out.',
                  'lair' => '🐉 A lair: home of a legendary boss. Beat it for a great prize.'][$lm['kind']] ?? '';
         if ($what) $L[] = $what;
         require_once __DIR__ . '/landmarks.php';

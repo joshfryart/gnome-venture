@@ -88,3 +88,12 @@ From `claude/proposal-stop-states.md` (2.2, 5.2, 5.3). 2.9.89 uses the drawn 2.8
 |---|---|---|---|---|---|
 | `scenes/here-stop-dress-desk-<landscape>_<look>.png` (9 looks) | Here picture of the gnome's Hearth stop, once the area's Seal is held | Wren's folding desk with papers and a drawing board, to stand beside her handcart (the proposal says "Wren's handcart and desk") | about 20x14 | not shown (the handcart alone) | P3 |
 | `scenes/here-stop-dress-banner-<look>-2x.png` (optional) | Stop page header flag (`town.php`, `.sart-hflag`) | A 2x banner so the header flag is not scaled from 12x13 | 24x26 | the 12x13 banner, scaled | P3 |
+## D. Delve redo, 2.9.89 (moods + delve-only loot): shown now as emoji, no code needed beyond wiring a PNG path
+Not perk art, logged here so the art workflow has one list. Today: emoji placeholders (`DV_MOOD_INFO`, `DV_LOOT` in `includes/delve_floors.php` / `includes/delve_loot.php`; floor marks drawn by `tm_render_svg` `marks`).
+| Thing | Where it shows | What to draw | Size 1x (2x) | Now | Prio |
+|---|---|---|---|---|---|
+| Glowcap tile (G) | Delve floors of the grotto delves (Jaguar Root Caves, Pirate-gull Grottoes, Firefly Caves) | Cluster of glowing cave mushrooms on cave floor, soft green glow | 42x42 map tile | 🍄 on a green patch | P1 |
+| Rail tile (=) | Delve floors of the mine delves (Salt Mine Galleries, Snowleopard Ledges, World v2 Hollow Peak) | Straight mine-cart rail section (needs a horizontal and a vertical variant, ideally corners) | 42x42 map tile | 🛤️ on a brown patch | P1 |
+| Prowler token + beat | Delve floors of the prowler delves (Mangrove Root Maze: crab, Rose-red Canyon City: scarab, The Canopy Bridges: silver spider, The Long Wall Walk: jade dragonfly) | One small creature token per delve (matches its lair boss) and a faint paw/track mark for the beat | 32x32 token, 42x42 track | 🐾 token, 🐾 faint marks | P2 |
+| Mood chip icons | Delve party strip chip (Glowcaps, Rails, Prowler, Flooded, Rough going) | 5 small icons | 16x16 (32x32) | 🍄 🛤️ 🐾 💧 ⛰️ | P3 |
+| Delve-only keepsakes (15 items, slugs `dvl-*`) | Satchel, chest animation, shops | Gnawed Dam Stick, Jaguar Root Knot, Mangrove Pearl, Shed Anaconda Scale, Smuggler's Brass Token, Gull's Hoard Button, Rose Salt Crystal, Carved Rose Tile, Bridge-rope Knot, Fire-opened Cone, Snow Leopard Whisker, Wall Brick Stamp, Firefly Jar, Song Stone, Miner's Lamp Hook | item icon size (as other `items` art) | emoji from `DV_LOOT` | P2 |
