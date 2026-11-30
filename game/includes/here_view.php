@@ -806,6 +806,7 @@ function here_view(array $u, array $node, bool $debug = false, string $open = ''
             $tsCap .= stop_art_caption_html((int)$u['id'], $node, $saLayers);
         }
     }
+    if (!$peek) { require_once __DIR__ . '/destination.php'; $tsCap = dest_resume_html($u) . $tsCap; }   // 2.9.86: the 'Heading to ...' strip sits down with the villagers (it was a big box above the picture)
     if ($tsCap !== '') $opts['side'] = $tsCap;
     $mkCss = '';
     if (!$peek && mark_hooks_on() && stop_is_place($node)) {   // A6 looks (lasting marks): still mere, piazza lamps, star-tile floor

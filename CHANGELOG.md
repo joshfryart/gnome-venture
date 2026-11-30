@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.9.86
+- **The "Heading to ..." route strip on the Here page is one slim row down with the villagers** (a big box above the picture before). Set off and Route stay at its end; the closed mark still shows.
+
 ## 2.9.85
 - **Puzzle fights: an opt-in table look (admin setting `pfight_table`, off by default).** The gnome stands on the left and the creature on the right; pieces are thrown in and land on the board with their real faces, thickness and their number (once, top left). Looks only: the rules, `assets/pfboardv1.js` and what a turn sends are unchanged (checked: the same clicks post the same moves with the look on and off). `0` = off (the default), `admin` = admin accounts only, `1` = everyone.
 - With it on: picking a piece lifts it into the gnome's hand (on a small stage it floats left of the board, never over it); picking nothing or Undo puts it back; Flip turns the held piece too; a planned spot keeps it held until End turn. The creature's pieces are thrown from the creature. A creature that loses its turn drops the piece it lifted and shows "Move lost". The two newest plays are ringed and tagged 1 / 2. Reduced motion: no flights, pieces just appear. A creature with no fight-engine rig (311 of 428) keeps its still picture; the gnome is rigged either way. The result card still waits for the last replay and a tap still skips it.
