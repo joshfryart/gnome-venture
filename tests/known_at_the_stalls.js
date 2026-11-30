@@ -1,7 +1,9 @@
 // 2.9.82 Known at the Stalls in a real Chromium: the Maplewold Market seed shop with the perk held, on a landscape phone (915x412, touch)
-// and a desktop (1280x800). Every leafed square: the leaf shows (16 px, inside the viewport once scrolled to), covers neither the price
+// and a desktop (1280x800). Every leafed square: the leaf shows (16 px on a phone, 24 px from 1000 px wide: the wk-leaf change; inside the viewport once scrolled to), covers neither the price
 // chip, the count, the W badge nor the state badge, takes no tap (a tap there opens the sheet), the square stays a 44 px finger target,
 // and the sheet's Buy button is clear. Screenshots go to SHOTS (default: the system temp dir).
+// 2.9.89: the counter is opened for the run (the shop's keepers on shift all day, no clockwork outings), so the sheet's Buy is pressed for real: a never-owned item's
+// sheet says "You have never owned one.", Buy buys it (it is in the bag), and on the next page its square has no leaf and its sheet no "never owned" line. No console errors.
 //   node tests/known_at_the_stalls.js BASE GAMEDIR   (tests/known_at_the_stalls.sh runs it after the PHP checks)
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
@@ -20,11 +22,15 @@ const php = (code) => execFileSync('php', ['-d', 'session.save_path=/tmp', '-r',
     db_insert('stop_marks', ['user_id' => $uid, 'location_id' => $p['loc_id'], 'bar' => $p['bar'], 'perk_key' => 'known_at_the_stalls', 'filled_on' => date('Y-m-d'), 'latched_at' => now(), 'kept' => 0]);
     q("DELETE FROM expeditions WHERE user_id = ? AND status = 'active'", [$uid]); q('UPDATE users SET location_id = ?, coins = 100000, tour_step = 0 WHERE id = ?', [$p['loc_id'], $uid]);   // no Wren's tour box over the shelf
     echo (int)q_val("SELECT id FROM shops WHERE location_id = ? AND open = 1 AND shop_type = 'seeds' ORDER BY id LIMIT 1", [$p['loc_id']]);`);
+  // the counter open all day for this run (the earlier runs always met a closed counter, so Buy was never pressed)
+  const staff = php(`$sid = ${sid}; set_setting('npc_clockwork', '0'); q("UPDATE npc_schedules SET days = 'all', start_hour = 0, end_hour = 0 WHERE shop_id = ? AND activity = 'working'", [$sid]); echo count(staff_on_duty($sid));`);
+  ck(`the shop's counter is open for the run (${staff} on shift)`, +staff > 0);
+  const owned = (name) => +php(`echo (int)q_val("SELECT COALESCE(SUM(ui.qty), 0) FROM user_items ui JOIN items i ON i.id = ui.item_id WHERE ui.user_id = (SELECT id FROM users WHERE username = 'sprout') AND i.name = ?", [${JSON.stringify(name)}]);`);   // by name: the square's data-id is the shelf row
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--no-sandbox'] }).catch(() => chromium.launch({ args: ['--no-sandbox'] }));
   for (const [w, h, touch] of [[915, 412, true], [1280, 800, false]]) {
     const tag = `[${w}x${h}]`;
     const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch });
-    const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e)));
+    const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e))); p.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
     await p.goto(base + '/login.php'); await p.fill('input[name=username]', 'sprout'); await p.fill('input[name=password]', 'TestPass123!');
     await Promise.all([p.waitForNavigation(), p.press('input[name=password]', 'Enter')]);
     // Act: open the shop
@@ -56,7 +62,7 @@ const php = (code) => execFileSync('php', ['-d', 'session.save_path=/tmp', '-r',
       return out;
     });
     for (const x of r) {
-      ck(`${tag} ${x.name}: the leaf shows at 16 px, art loaded`, x.w === 16 && x.h === 16 && x.loaded, x);
+      ck(`${tag} ${x.name}: the leaf shows at ${w >= 1000 ? 24 : 16} px, art loaded`, x.w === (w >= 1000 ? 24 : 16) && x.h === (w >= 1000 ? 24 : 16) && x.loaded, x);
       ck(`${tag} ${x.name}: in view when its square is`, x.inView, x);
       ck(`${tag} ${x.name}: covers no price, count, W badge or name`, x.covers.length === 0, x.covers);
       ck(`${tag} ${x.name}: a tap on the leaf is a tap on the square`, x.tapGoesToSquare, x.hit);
@@ -78,12 +84,27 @@ const php = (code) => execFileSync('php', ['-d', 'session.save_path=/tmp', '-r',
       if (s && s.go) ck(`${tag} the sheet's Buy button: nothing over it, a finger target`, s.goTop && s.goH >= (touch ? 43.5 : 30), s);
       else console.log(`   ${tag} (no Buy button: the counter is closed now)`);
       await p.screenshot({ path: path.join(shots, `known_at_the_stalls-${w}x${h}-sheet.png`) });
+      // 2.9.89: press Buy for real; the item is bought and its leaf is gone on the next page
+      if (s && s.go) {
+        const it = await p.evaluate(() => { const d = document.querySelector('dialog.isheet[open]'), t = d.closest('.stile'); return { id: t ? t.dataset.id : null, name: d.getAttribute('aria-label') }; });
+        const before = owned(it.name);
+        const go = p.locator('dialog.isheet[open] .sgo'); const gb = await go.boundingBox();
+        await Promise.all([p.waitForNavigation({ timeout: 15000 }).catch(() => {}), touch ? p.touchscreen.tap(gb.x + gb.width / 2, gb.y + gb.height / 2) : go.click()]);
+        await p.waitForLoadState('networkidle').catch(() => {});
+        const after = owned(it.name);
+        const t2 = await p.evaluate((id) => { const t = document.querySelector('.stile[data-id="' + id + '"]'); return t ? { leaf: !!t.querySelector('.itm__new'), line: !!t.querySelector('.snewleaf') } : null; }, it.id);
+        const flash = await p.evaluate(() => [...document.querySelectorAll('.flash, .flashes, [role=status]')].map(e => e.textContent.trim()).join(' | ').slice(0, 200));
+        console.log(`   ${tag} bought ${it.name} (shelf row ${it.id}): ${before} -> ${after}; flash: ${flash}`);
+        ck(`${tag} Buy in the leafed sheet buys ${it.name} (it is in the bag)`, after > before, [before, after]);
+        ck(`${tag} next page: ${it.name}'s square has no leaf and its sheet no "never owned" line`, !!t2 && !t2.leaf && !t2.line, t2);
+        await p.screenshot({ path: path.join(shots, `known_at_the_stalls-${w}x${h}-bought.png`) });
+      } else ck(`${tag} the sheet of a never-owned item has a Buy button (the counter is open)`, false, s);
     }
     ck(`${tag} no page errors`, errs.length === 0, errs);
     await c.close();
   }
   await b.close();
-  php(`q("DELETE FROM stop_marks WHERE perk_key = 'known_at_the_stalls'"); set_setting('stop_marks_open', '0');`);
+  php(`q("DELETE FROM stop_marks WHERE perk_key = 'known_at_the_stalls'"); set_setting('stop_marks_open', '0'); set_setting('npc_clockwork', '1');`);
   console.log('screenshots: ' + shots);
   console.log('known_at_the_stalls: done');
   process.exit(fails ? 1 : 0);

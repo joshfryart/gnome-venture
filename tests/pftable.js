@@ -244,5 +244,86 @@ const SLUG = 'garden-snail';   // a rigged creature: the fight engine draws it
     ck(`${tag} full fight: no page or console error`, L.errs, []);
     await c.close();
   }
+  // ---------- 9. (2.9.89) a whole real fight to DEFEAT with the table on: the gnome comes in weak (5 health), the fight starts from its pre-fight screen and every turn is
+  //            really played (Pass, or the first piece that fits when a pass is not allowed) until the creature wins; the card after the replay, its button; then the next fight starts clean
+  {
+    setv('pfight_table', '1');
+    const { c, p, L, tag } = await open(1280, 800);
+    seed('fight', 'small', 'no', 'aphid-swarm');
+    sql(`UPDATE expeditions SET hp = 5 WHERE user_id = (SELECT id FROM users WHERE username = 'sprout') AND status = 'active'`);   // the gnome's own health before the fight (not a seeded fight state)
+    await p.goto(base + '/adventure.php', { waitUntil: 'networkidle' }); if (await p.locator('#pfv-go').count()) await p.click('#pfv-go'); await quiet(p); await built(p);
+    let turns = 0, end = null, tableEvery = true;
+    for (; turns < 60; turns++) {
+      if (await p.locator('#pfv-res').isVisible().catch(() => false)) { end = 'card'; break; }
+      if (!(await p.locator('#pfight[data-mode=board]').count())) { end = 'gone'; break; }
+      tableEvery = tableEvery && !!(await state(p)).stage;
+      if (!(await p.locator('#pf-go:not([disabled])').count())) {   // no pass here: play the first piece that fits
+        const n = await p.locator('#pf-hand .pf-tile').count();
+        for (let j = 0; j < n; j++) { const t = tile(p, j); if ((await t.getAttribute('aria-disabled')) === 'true') continue; await t.click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(300); if (await p.locator('#pfb-board .pfb-lit').count()) { await p.locator('#pfb-board .pfb-lit').first().click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(300); break; } await t.click({ timeout: 5000 }).catch(() => {}); }
+      }
+      if (!(await p.locator('#pf-go:not([disabled])').count())) { end = 'stuck'; break; }
+      await p.evaluate(SAMPLER); await p.click('#pf-go'); await p.waitForTimeout(400); await quiet(p); await p.waitForTimeout(300);
+    }
+    if (!end) await p.waitForSelector('#pfv-res', { state: 'visible', timeout: 25000 }).then(() => { end = 'card'; }).catch(() => {});
+    const res = await p.evaluate(() => { try { const d = JSON.parse(document.getElementById('pf-data').textContent); return { won: d.won || null }; } catch (e) { return null; } });
+    const tl = await p.evaluate(() => window.__tl || []), pl = tl.filter(x => x.pl), r0 = tl.find(x => x.res), b0 = tl.find(x => x.btn === true);
+    await shot(p, 'defeat-full-end');
+    console.log(`${tag} full fight to defeat: ${turns} turns, ended with ${end}, ${JSON.stringify(res)}, ${await p.evaluate(() => (document.querySelector('#pfv-res') || {}).textContent || '').then(t => t.replace(/\s+/g, ' ').trim().slice(0, 120))}`);
+    ck(`${tag} full fight to defeat (from the pre-fight screen, real turns, the table on every turn): the defeat's result card`, [end, tableEvery, res && res.won], ['card', true, 'defeat']);   // data.won holds how it ended: 'defeat' when the creature wins
+    ck(`${tag} full defeat: the last turn is replayed, the card comes after it and its button works at once`, [pl.length > 10, tl.some(x => x.pl && x.res), !!r0 && !!pl.length && r0.at >= pl[pl.length - 1].at, !!b0 && !!r0 && b0.at - r0.at <= 100], [true, false, true, true]);
+    if (end === 'card') { await Promise.all([p.waitForResponse(x => x.request().method() === 'POST', { timeout: 10000 }).catch(() => {}), p.click('#pf-end')]); await p.waitForTimeout(1500); ck(`${tag} full defeat: the card's button ends the fight`, await p.locator('#pfight[data-mode=board]').count(), 0); }
+    // the next fight starts clean: the table built afresh, turn 1, nothing left over from the last one
+    seed('fight', 'small', 'no', 'aphid-swarm'); await p.goto(base + '/adventure.php', { waitUntil: 'networkidle' }); if (await p.locator('#pfv-go').count()) await p.click('#pfv-go'); await quiet(p); const ok = await built(p); await p.waitForTimeout(600);
+    const nx = await p.evaluate(() => ({ turn: (document.getElementById('pfight') || {}).dataset.turn, res: !!document.querySelector('#pfv-res'), left: document.querySelectorAll('.pft-fl, .pft-flying, .pft-bubble, .pft-wait, .pft-stun').length,
+      stages: document.querySelectorAll('.pft-stage').length, fe: document.querySelectorAll('.pft-fe').length <= 1 }));   // the actors may be parked on a slow runner (pftable.js fpsWatch)
+    ck(`${tag} after the defeat the next fight starts clean (one stage, turn 1, no card, nothing left over)`, [ok, nx], [true, { turn: '1', res: false, left: 0, stages: 1, fe: true }]);
+    ck(`${tag} full defeat: no page or console error`, L.errs, []);
+    await c.close();
+  }
+  // ---------- 10. (2.9.89) touch only (no mouse): an emulated phone, every step by a tap: pick, tap again (put back), pick, tap a lit spot, Undo, re-pick, place, End turn,
+  //            then the piece card by a tap on a board piece (there is no tap-and-hold in the v1 fight: picking a hand piece shows its card too)
+  for (const [w, h] of [[844, 390], [390, 664]]) {
+    setv('pfight_table', '1');
+    const { c, p, L, tag } = await open(w, h);
+    const tp = async (loc) => { await loc.scrollIntoViewIfNeeded().catch(() => {}); const b = await loc.boundingBox(); await p.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); };
+    await p.evaluate(() => { window.__mouse = 0; document.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') window.__mouse++; }, true); });
+    await fight(p, 'plain'); await built(p); await p.evaluate(() => { window.__mouse = 0; window.__ptypes = {}; document.addEventListener('pointerdown', e => { window.__ptypes[e.pointerType] = (window.__ptypes[e.pointerType] || 0) + 1; }, true); });
+    const S = [];
+    await tp(tile(p, 0)); await p.waitForTimeout(650); S.push(await state(p));
+    await tp(tile(p, 0)); await p.waitForTimeout(650); S.push(await state(p));
+    await tp(tile(p, 1)); await p.waitForTimeout(650); S.push(await state(p));
+    const card = await p.evaluate(() => { const i = document.getElementById('pf-inspect'); return !!i && !i.hidden && i.getBoundingClientRect().height > 0; });
+    await tp(p.locator('#pfb-board .pfb-lit').first()); await p.waitForTimeout(400); const planned = await p.locator('#pfb-board .pfb-planned').count();
+    await tp(p.locator('#pf-undo')); await p.waitForTimeout(650); S.push(await state(p));
+    await tp(tile(p, 1)); await p.waitForTimeout(500); await tp(p.locator('#pfb-board .pfb-lit').first()); await p.waitForTimeout(400);
+    const t0 = +(await state(p)).turn; await tp(p.locator('#pf-go')); await p.waitForFunction(() => { const f = document.getElementById('pfight'); return f && f.classList.contains('pf-playing'); }, null, { timeout: 8000 }).catch(() => {}); await quiet(p); await built(p); await p.waitForTimeout(500);
+    const s2 = await state(p);
+    await tp(p.locator('#pfb-board .pfb-cell[data-id]').first()); await p.waitForTimeout(500);
+    const card2 = await p.evaluate(() => { const i = document.getElementById('pf-inspect'); return !!i && !i.hidden && i.getBoundingClientRect().height > 0; });
+    const pt = await p.evaluate(() => window.__ptypes);
+    ck(`${tag} touch only: tap picks (held), tap again puts it back, tap picks another`, [S[0].held, S[0].away, S[1].held, S[1].away, S[2].held], [true, 1, false, 0, true]);
+    ck(`${tag} touch only: a picked hand piece shows its piece card; a tap on a lit spot plans it; Undo puts it back`, [card, planned > 0, S[3].held, S[3].away], [true, true, false, 0]);
+    ck(`${tag} touch only: End turn by a tap: the next turn with the table, pieces in the stage`, [+s2.turn, s2.table, s2.pcs.filter(q => !inside(q, s2.stageR, 6)).length], [t0 + 1, true, 0]);
+    ck(`${tag} touch only: a tap on a board piece opens its piece card`, card2, true);
+    ck(`${tag} touch only: every tap was a touch pointer (no mouse)`, [!!pt.touch, pt.mouse || 0], [true, 0]);
+    await shot(p, `${w}x${h}-touch-card`);
+    ck(`${tag} touch only: no page or console error`, L.errs, []);
+    await c.close();
+  }
+  // ---------- 11. (2.9.89) zoom: the plain v1 fight zooms by wheel and pinch (its + / - buttons are hidden in every v1 fight, pfv1.css); with the table look zoom is off on purpose (its buttons hidden, the wheel and a pinch do not
+  //            zoom the tilted plane, which would pull the cells away from the upright pieces drawn over them)
+  for (const t of ['0', '1']) {
+    setv('pfight_table', t);
+    const { c, p, L, tag } = await open(1280, 800);
+    await fight(p, 'plain'); if (t === '1') await built(p); await p.waitForTimeout(400);
+    const bx = await p.locator('#pfb-board').boundingBox(); await p.mouse.move(bx.x + bx.width / 2, bx.y + bx.height / 2);
+    await p.mouse.wheel(0, -300); await p.waitForTimeout(300);
+    const z = await p.evaluate(() => { const wd = document.querySelector('.pfb-world'), zb = document.querySelector('.pfb-zoom'); return { tf: wd ? wd.style.transform : '', btn: !!zb && getComputedStyle(zb).display !== 'none' }; });
+    const s = await state(p);
+    if (t === '0') ck(`${tag} table off: the wheel zooms the play area (the v1 fight never shows the zoom buttons: pfv1.css)`, [z.btn, /scale/.test(z.tf)], [false, true]);
+    else ck(`${tag} table on: zoom is off (no buttons, the wheel does not zoom the plane), every piece still over the stage`, [z.btn, z.tf, s.pcs.filter(q => !inside(q, s.stageR, 6)).length], [false, '', 0]);
+    ck(`${tag} zoom (table ${t}): no page or console error`, L.errs, []);
+    await c.close();
+  }
   await br.close(); console.log('pftable: done'); process.exit(fails ? 1 : 0);
 })().catch(e => { console.log('FAIL ' + e.stack); process.exit(1); });
