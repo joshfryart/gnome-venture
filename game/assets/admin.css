@@ -167,3 +167,22 @@ body.admin input[type="file"]::file-selector-button:hover, body.admin input[type
 body.admin main table:not(.grid):not(.cover) { width: 100%; border-collapse: collapse; }
 body.admin main table:not(.grid):not(.cover) th { text-align: left; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); border-bottom: 2px dashed var(--line-2); padding: 6px 8px; }
 body.admin main table:not(.grid):not(.cover) td { border-bottom: 1px dashed var(--line-2); padding: 6px 8px; font-size: 13px; }
+
+/* 2.9.89: Admin > Settings, the "Export / import settings" fold: rows wrap on a phone, every control at least 44 px */
+details.xfer { margin: 12px 0; }
+details.xfer > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.xfer .xfer-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px 0; }
+.xfer .xfer-row form { margin: 0; }
+.xfer .xfer-row .btn, .xfer .xfer-row label.check { min-height: 44px; }
+.xfer .xfer-row label.check { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
+.xfer .xfer-file { display: flex; flex-direction: column; gap: 4px; flex: 1 1 240px; min-width: 0; margin: 0; }
+.xfer .xfer-file input[type=file] { min-height: 44px; max-width: 100%; }
+.xfer .xfer-h { margin: 14px 0 4px; font-size: 16px; }
+.xfer .xfer-sum .chip { display: inline-block; margin: 2px 0; }
+body.admin main table.xfer-tbl td code { overflow-wrap: anywhere; }
+.xfer tr.xs-change td:last-child { color: var(--brand-ink); font-weight: 600; }
+.xfer tr.xs-invalid td:last-child, .xfer tr.xs-excluded td:last-child { color: var(--danger); }
+.xfer tr.xs-same td, .xfer tr.xs-unknown td { color: var(--muted); }
+/* while the fold is open the section chips stop sticking: on a phone they are five rows tall and would cover the preview */
+body.admin main:has(details.xfer[open]) .chips.jump { position: static; }
+#xfer { scroll-margin-top: calc(var(--hdr, 52px) + 8px); }
