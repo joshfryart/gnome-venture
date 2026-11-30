@@ -5,7 +5,7 @@ declare(strict_types=1);
  * called at the real game sites (shops, travel, walks, kitchen, garden, gathering, friends, stops, health, delves).
  * Behind stop_marks_open: while it is 0 every helper here returns 0 or the number unchanged, without loading the stop code, so the
  * game is exactly as before. Caps live in stop_marks.php (mark_pct). Rounding: shown numbers round down (mark_more/mark_less); awards keep the part under one unit per gnome and family and pay it when whole (mark_more_kept), so over time a perk gives exactly its text.
- * Until perk_old_retired, a site takes the larger of the old 7-day perk and the mark, never both (mark_vs_old).
+ * Until perk_old_retired (default on since 2.9.89: the old perk counts 0 then), a site takes the larger of the old 7-day perk and the mark, never both (mark_vs_old).
  */
 
 function mark_hooks_on(): bool

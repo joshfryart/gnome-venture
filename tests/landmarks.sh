@@ -8,6 +8,7 @@ dbx() { php -r '$p=new PDO("sqlite:'$GAME'/data/game.sqlite"); $p->exec($argv[1]
 C=/tmp/lm-ck; rm -f $C; curl -s -c $C -b $C $BASE/login.php > /tmp/l.html; curl -s -c $C -b $C -X POST $BASE/login.php --data-urlencode "csrf=$(csrf /tmp/l.html)" -d username=sprout -d 'password=TestPass123!' -o /dev/null
 SID=$(db "SELECT id FROM users WHERE username='sprout'"); RID=$(db "SELECT region_id FROM users WHERE id=$SID"); dbx "UPDATE settings SET value='100000' WHERE name='event_chance'"
 dbx "UPDATE expeditions SET status='done' WHERE user_id=$SID"; dbx "UPDATE users SET level=6, energy=40, coins=1000, tour_step=0 WHERE id=$SID"
+dbx "DELETE FROM settings WHERE name='delve_v2'"; dbx "INSERT INTO settings (name, value) VALUES ('delve_v2','0')"   # 2.9.89: the delve redo is on by default; this suite covers the old five-room delve
 goto() { dbx "UPDATE users SET location_id=$1 WHERE id=$SID"; curl -s -b $C -c $C $BASE/world.php > /tmp/l.html; }
 lmact() { curl -s -b $C -c $C $BASE/world.php > /tmp/l.html; curl -s -b $C -c $C -X POST $BASE/landmark.php --data-urlencode "csrf=$(csrf /tmp/l.html)" "$@" -o /dev/null -w "%{redirect_url} "; curl -s -b $C -c $C $BASE/world.php > /tmp/l2.html; grep -oE 'class="(pztitle|pzbig)">[^<]*|flash (ok|err)">[^<]*' /tmp/l2.html | sed 's/.*">//' | tr '\n' ' ' | cut -c1-200; grep -oE '<li>[^<]*' /tmp/l2.html | sed 's/<li>//' | tr '\n' ',' | cut -c1-160; echo; }
 pick() { db "SELECT lm.id||' '||lm.location_id FROM landmarks lm WHERE lm.kind='$1' AND lm.region_id=$RID ORDER BY lm.id LIMIT 1"; }

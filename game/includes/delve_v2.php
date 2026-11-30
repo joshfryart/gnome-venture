@@ -42,10 +42,31 @@ function dv2_fuel(int $uid, string $tier, array $lm = []): int
     return DV_TORCH[$tier] + DV2_TORCH_LANTERN * tool_tier($uid, 'lantern') + $mk;
 }
 
-/** Light radius: the usual, or 1 tile once the torch is out. */
+/** 2.9.89 (plan step 5, pal skills on the floor): is this Puzzle Pal taken along? 'dw-lantern-lark' = +1 light, 'cs-grotto-glim' = spots traps. */
+const DV2_PAL_LARK = 'dw-lantern-lark';
+const DV2_PAL_GLIM = 'cs-grotto-glim';
+function dv2_pal(int $uid, string $key): bool
+{
+    try {   // ppal_equipped() keeps its own per-request cache
+        require_once __DIR__ . '/puzzle_pals.php';
+        if (ppal_party_on()) foreach (ppal_equipped($uid) as $e) if ((string)($e['pal']['key'] ?? '') === $key) return true;
+    } catch (Throwable $e) { error_log('dv2_pal: ' . $e->getMessage()); }
+    return false;
+}
+
+/** Light radius: the usual, or 1 tile once the torch is out; a Lantern Lark taken along adds 1 either way. */
 function dv2_light(int $uid, int $torch): int
 {
-    return $torch > 0 ? dm_reveal_radius($uid) : 1;
+    return ($torch > 0 ? dm_reveal_radius($uid) : 1) + (dv2_pal($uid, DV2_PAL_LARK) ? 1 : 0);
+}
+
+/** A Grotto Glim taken along spots the traps (T) within 3 tiles of the gnome, even in the dark: they are marked seen. */
+function dv2_glim(array &$sc, int $uid): void
+{
+    if (empty($sc['map']) || !dv2_pal($uid, DV2_PAL_GLIM)) return;
+    foreach (dv_find_all($sc['map'], 'T') as [$x, $y]) {
+        if (max(abs($x - (int)$sc['x']), abs($y - (int)$sc['y'])) <= 3 && dv2_live($sc, $x, $y)) tm_reveal($sc['seen'], $sc['map']['w'], $sc['map']['h'], $x, $y, 0);
+    }
 }
 
 /** Make the scene of a new v2 delve: the route (from a seed), standing at the route menu. False if it could not be made (the caller falls back to the old delve). */
@@ -179,6 +200,7 @@ function dv2_pick(array $u, array &$exp, array &$sc, string $nodeId): array
     [$sc['x'], $sc['y']] = $sc['map']['entry'];
     $sc['seen'] = tm_seen_new($sc['map']['w'], $sc['map']['h']);
     tm_reveal($sc['seen'], $sc['map']['w'], $sc['map']['h'], $sc['x'], $sc['y'], dv2_light($uid, $f['t']) + 1);
+    dv2_glim($sc, $uid);
     $exp['level'] = dv2_level($sc, $exp, $node['kind'] === 'boss');
     exp_log($exp, ($node['kind'] === 'boss' ? '🛡️ The guardian’s hall. ' : '🔦 You step into the next chamber. ') . 'Danger level ' . (int)$exp['level'] . '.');
     if ($f['k'] !== 'g' && ($af = dv_floors()[$f['k']] ?? null) && $af['title'] !== '') exp_log($exp, '📜 ' . $af['title'] . '. ' . $af['rule']);
@@ -352,6 +374,7 @@ function dv2_walk(array $u, array &$exp, array &$sc, int $tx, int $ty): array
         $pt = tm_tile($map, $px, $py);
         $torch = max(0, $torch - max(0, dv_step_cost($pt) - ($i === 0 ? $free : 0)));
         tm_reveal($sc['seen'], $map['w'], $map['h'], $px, $py, dv2_light($uid, $torch));
+        if (dv2_pal($uid, DV2_PAL_GLIM)) { $gx = $sc['x']; $gy = $sc['y']; [$sc['x'], $sc['y']] = [$px, $py]; dv2_glim($sc, $uid); [$sc['x'], $sc['y']] = [$gx, $gy]; }
         if ($pt === 'W') $wet++;
         if ($i === $n - 1 && $live) break;   // the object at the end has its own say
         if (dv2_enc_step($sc, $px, $py)) { $met = true; [$tx, $ty] = [$px, $py]; $live = false; break; }   // a wandering creature stops the walk here
@@ -409,7 +432,8 @@ function dv2_party_html(array $u, array $exp, ?array $sc): string
             if (function_exists('pj_pals')) foreach (pj_pals((int)$u['id']) as $p) $by[$p['key']] = $p;
             foreach (ppal_equipped($u) as $e) {
                 $p = $by[$e['pal']['key']] ?? null;
-                $o .= '<span class="dv2m">' . ppal_sticker_html((string)$e['pal']['key'], 28, true) . ' <b>' . e((string)$e['pal']['name']) . '</b>' . ($p ? ' Lv ' . (int)$p['a'] . ' · ' . (int)$p['hp'] . '/' . (int)$p['max'] . ' ❤️' : '') . '</span>';
+                $sk = ['dw-lantern-lark' => ' · 🔦 +1 light', 'cs-grotto-glim' => ' · 🪤 spots traps'][(string)$e['pal']['key']] ?? '';   // 2.9.89: the pal skills that work on a floor
+                $o .= '<span class="dv2m">' . ppal_sticker_html((string)$e['pal']['key'], 28, true) . ' <b>' . e((string)$e['pal']['name']) . '</b>' . ($p ? ' Lv ' . (int)$p['a'] . ' · ' . (int)$p['hp'] . '/' . (int)$p['max'] . ' ❤️' : '') . e($sk) . '</span>';
             }
         }
     } catch (Throwable $e) { error_log('dv2_party_html: ' . $e->getMessage()); }
@@ -465,7 +489,7 @@ function dv2_floor_html(array $u, array $exp, array $sc, bool $busy, bool $fight
     $map = $sc['map'];
     $w = $map['w'];
     $h = $map['h'];
-    $win = tm_window($sc['x'], $sc['y'], DM_VIEW, DM_VIEW);
+    $win = tm_window_clamped($sc['x'], $sc['y'], DM_VIEW, DM_VIEW, (int)$w, (int)$h);   // 2.9.89: kept inside the floor (as on the Trail), so a small floor fills the view instead of dark rows past its edge
     $land = (string)(exp_scene($exp)['land'] ?? 'forest');
     $uid = (int)$u['id'];
     $torch = (int)$sc['st']['f']['t'];

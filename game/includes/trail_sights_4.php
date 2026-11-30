@@ -6,7 +6,7 @@ declare(strict_types=1);
  *  1. FOG: `nxt=fog` = the next stretch lies in fog: its finds are not drawn on the map until the gnome stands next to one (they are still there and still
  *     picked up by walking onto them), and `nxt=peek` cannot see into it. `nxt=lit` = a lit path (the Lantern Path): no stretch of this walk is in fog from
  *     now on (a pending fog is dropped, a fog on the stretch you stand in lifts). Walk state: st.fog = [stretches as walked], st.lit = 1.
- *     Setting trail_fog_weather (default 0 = off): foggy WEATHER puts every newly entered stretch in fog too.
+ *     Setting trail_fog_weather (default 1 = on since 2.9.89): foggy WEATHER puts every newly entered stretch in fog too.
  *  2. A NAMED stretch: `sec=<route id>.<stretch 1-6 as drawn>:<effect>` aims an effect at one stretch of one route instead of "the next one". It waits
  *     (private tally `sec#route#stretch#effect`) until a walk of this gnome enters that stretch, on this walk or a later one.
  *  3. PENALTIES: a reward token with `lose:` in front is paid on a LOST check instead of a win: `lose:time=20`, `lose:nxt=fog`, `lose:sec=...`.
@@ -43,7 +43,7 @@ function sights4_fog_pending(array $st): bool
     return empty($st['lit']) && in_array('fog', (array)($st['nxt'] ?? []), true);
 }
 
-/** Does foggy weather fog the Trail? (Setting trail_fog_weather, default off: an owner switch.) $exp = the walk. */
+/** Does foggy weather fog the Trail? (Setting trail_fog_weather, default on since 2.9.89; 0 = off.) $exp = the walk. The weather is the gnome's own (sleep-days clock). */
 function sights4_weather_fog(array $exp): bool
 {
     if (setting('trail_fog_weather') !== '1') return false;

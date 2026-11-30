@@ -708,9 +708,11 @@ function landmark_panel(array $u, array $node, string $back = ''): string   // $
             break;
         case 'delve':
             $done = landmark_done_today($uid, $id, 'delve');
-            $h .= '<h3>🕳️ A delve <small class="muted">danger level ' . (int)$lm['level'] . '–' . ((int)$lm['level'] + DELVE_ROOMS + 1) . '</small></h3>'
-                . '<p>' . DELVE_ROOMS . ' rooms of creatures, traps and treasure, and a guarded chest at the bottom. Climb out whenever you like with what you’ve found.</p>'
-                . $form('delve', '🕳️ Go in <span class="cost">⚡1' . e(gclock_cost_tag(null, null, 'landmark')) . (tool_tier($uid, 'lantern') ? ', rooms free (🏮)' : ', then ⚡1 and ' . (gclock_on() ? gclock_time_cost('landmark') . ' min ' : '') . 'a room') . '</span>', '', $done)
+            $dvSt = dv_on() ? dv_stages((int)$lm['level']) : 0;   // 2.9.89: the redo is on by default: its own words (stages by torchlight, no energy per room)
+            $h .= '<h3>🕳️ A delve <small class="muted">danger level ' . (int)$lm['level'] . '–' . ((int)$lm['level'] + ($dvSt ?: DELVE_ROOMS) + 1) . '</small></h3>'
+                . ($dvSt ? '<p>' . $dvSt . ' stages down: pick your way on the route, walk each floor by torchlight (creatures, traps, finds and chests), and face the guardian and its chest at the bottom. Climb out whenever you like with what you’ve found.</p>'
+                    : '<p>' . DELVE_ROOMS . ' rooms of creatures, traps and treasure, and a guarded chest at the bottom. Climb out whenever you like with what you’ve found.</p>')
+                . $form('delve', '🕳️ Go in <span class="cost">⚡1' . e(gclock_cost_tag(null, null, 'landmark')) . ($dvSt ? (tool_tier($uid, 'lantern') ? ', more torch (🏮)' : '') : (tool_tier($uid, 'lantern') ? ', rooms free (🏮)' : ', then ⚡1 and ' . (gclock_on() ? gclock_time_cost('landmark') . ' min ' : '') . 'a room')) . '</span>', '', $done)
                 . '<p class="help">' . ($done ? '✔️ Explored today. ' : '') . 'Once a day.' . ($cleared ? ' Cleared ' . $cleared . ' time' . ($cleared === 1 ? '' : 's') . '.' : '')
                 . ((int)$lm['level'] > (int)$u['level'] + 4 ? ' ⚠️ Well above your gnome level.' : '') . '</p>';
             $h .= landmark_runs_html($uid, $id);

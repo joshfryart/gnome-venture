@@ -14,6 +14,7 @@ echo "== gear recipes: $(db "SELECT COUNT(*) FROM recipes WHERE slug IN ('hiking
 HOME=$(db "SELECT home_village_id FROM users WHERE id=$SID"); give wayfarer-s-staff 1
 free=0; for i in $(seq 20); do dbx "UPDATE expeditions SET status='done' WHERE user_id=$SID"; dbx "UPDATE users SET location_id=$HOME, energy=30, energy_updated_at=datetime('now') WHERE id=$SID"; curl -s -b $C -c $C $BASE/world.php > /tmp/g.html; curl -s -b $C -c $C -X POST $BASE/adventure.php --data-urlencode "csrf=$(csrf /tmp/g.html)" -d do=explore -o /dev/null; [ "$(db "SELECT energy FROM users WHERE id=$SID")" = 30 ] && free=$((free+1)); done; echo "== staff (65%): $free of 20 trips off the path were free"
 dbx "UPDATE expeditions SET status='done' WHERE user_id=$SID"
+dbx "DELETE FROM settings WHERE name='delve_v2'"; dbx "INSERT INTO settings (name, value) VALUES ('delve_v2','0')"   # 2.9.89: the delve redo is on by default; this suite covers the old five-room delve
 give tin-lantern 1; DL=$(db "SELECT lm.id||' '||lm.location_id FROM landmarks lm WHERE kind='delve' LIMIT 1"); read DID DLOC <<< "$DL"
 dbx "DELETE FROM landmark_uses WHERE user_id=$SID"; dbx "UPDATE users SET location_id=$DLOC, energy=20, level=20, stat_grit=20, stat_hardiness=20 WHERE id=$SID"
 curl -s -b $C -c $C $BASE/world.php > /tmp/g.html; echo "== lantern: panel says '$(grep -oE 'rooms free \(🏮\)' /tmp/g.html)'"; curl -s -b $C -c $C -X POST $BASE/landmark.php --data-urlencode "csrf=$(csrf /tmp/g.html)" -d do=delve -d lm=$DID -o /dev/null

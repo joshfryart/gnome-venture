@@ -624,6 +624,10 @@ if (setting('db_version') !== APP_VERSION && (int)setting('boot_retry_after') <=
                 set_setting('gclock_started', gmdate('Y-m-d H:i:s'));
             }
         });
+        boot_step('perk_old_retire_2989', function () {   // 2.9.89: the old 7-day perks are retired by default (perk_old_retired): settle every gnome who still has one, once (player_perks_retire_pay)
+            require_once __DIR__ . '/player_perks.php';
+            player_perks_retire_all();
+        });
         boot_step('pfight_live_2757', function () {   // 2.7.57 (Josh): puzzle combat with the v1 rules goes live for everyone, once. Only on a world upgraded from before 2.7.57 (a fresh install has the defaults on);
             if (setting('pfight_live_2757') !== '') return;   // marker: a later admin Off is kept on every later upgrade
             if (version_compare((string)setting('db_version'), '2.7.57', '<')) {
