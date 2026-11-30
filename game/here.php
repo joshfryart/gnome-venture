@@ -34,11 +34,11 @@ $kindIcons = ['village' => '🏡', 'haven' => '🏕️', 'wonder' => '✨', 'lai
 <?php else: require_once __DIR__ . '/includes/explore.php'; ?>
 <?= wander_step_once('road') /* v2.5.49: the gnome stepping back onto the road, once (art optional) */ ?>
 <?= trail_resume_html($u) /* a walk put away by Wander off the Trail */ ?>
-<?= dest_resume_html($u) ?>
 <?= explore_comeback_html($node) /* a place found while wandering: back to exploring or back to the road */ ?>
 <?php endif; ?>
 <?php $hv = $peek ? here_hub_view($u, $debug, $open) : here_view($u, $node, $debug, $open); $gate = !empty($GLOBALS['gnav_gate']); ?>
 <?= $hv ?>
+<?= !$peek && !str_contains($hv, 'destresume') ? (function () use ($u) { require_once __DIR__ . '/includes/destination.php'; return dest_resume_html($u); })() : '' /* 2.9.86: shown with the villagers when the picture is there, else here */ ?>
 <?php if (!$peek && setting('maplewold_side_quests_open') === '1') { require_once __DIR__ . '/includes/village_quests.php'; echo village_quest_card_html($u, $node, 'here.php'); }   // 2.8.101 Maplewold side quests ?>
 <?= $peek ? '' : gnav_tools_html($u, 'here.php', !$gate) ?>
 <?php if (!$gate): ?><p class="heretools">
