@@ -2,7 +2,10 @@
 declare(strict_types=1);
 /**
  * 2.9.82: "has this gnome ever owned this item?" and the leaf badge of the stop perk Known at the Stalls (Maplewold Market, Cheer, A5 flag,
- * scope page=shops: shop.php and market.php, MARK_FLAG_PAGES): "Shop shelves put a small leaf on anything you have never owned".
+ * scope page=shops,stalls, MARK_FLAG_PAGES): "Shop shelves and every stall put a small leaf on anything you have never owned".
+ * 2.9.89 (owner: the leaf shows on ALL stalls): shops (shop.php Buy shelves, the Curio Cabinet, the seed ladder's locked list), other gnomes'
+ * market listings (market.php), Market Day (marketday.php: wanted goods and the townsfolk stalls), festival stalls (festival.php), a stop's
+ * stall (town.php shelf, here.php Stall front rows) and a haven's pantry (world.php / here.php). Not: the pet shop, the gnome's own listings.
  *
  * Source of truth: user_items_ever (user_id, item_id), one row the first time a stack of the item arrives (give_item() adds it on the
  * insert branch, the same spot that opens the Almanac page "item:<slug>"). user_items alone cannot say it: a stack row is deleted at 0,
@@ -111,8 +114,14 @@ function known_stalls_on(int $uid): bool
 {
     if ($uid < 1 || setting('stop_marks_open') !== '1') return false;
     require_once __DIR__ . '/stop_mark_charges.php';
-    foreach (mark_flags_on($uid, 'shops') as $p) if ($p['key'] === 'known_at_the_stalls') return true;
+    foreach (['shops', 'stalls'] as $page) foreach (mark_flags_on($uid, $page) as $p) if ($p['key'] === 'known_at_the_stalls') return true;   // mark_held is cached: no query per call
     return false;
+}
+
+/** 2.9.89: the leaf after a stall row's name (' ' + badge), or '' (perk not held / marks off / owned before). For list rows, not item squares. */
+function known_stalls_row_leaf(int $uid, int $itemId): string
+{
+    return known_stalls_leaf($uid, $itemId) ? ' ' . known_stalls_badge('sl-newleaf') : '';
 }
 
 /** Should this shelf item wear the leaf? (perk held and never owned) */
@@ -121,8 +130,14 @@ function known_stalls_leaf(int $uid, int $itemId, ?bool $on = null): bool
     return ($on ?? known_stalls_on($uid)) && $itemId > 0 && !item_ever_owned($uid, $itemId);
 }
 
-/** The leaf badge: a 16 px pixel leaf (2x art for hi-dpi), "New to you" as its title, its aria-label and hidden text. $cls: itm__new (corner of an item square) or a list row's class. */
+/** The leaf badge: a pixel leaf, 16 px on phones and 24 px on wide screens (2.9.89; style.css .itm__new), "New to you" as its title, its aria-label
+ *  and hidden text. srcset by width: the 16 px art at 16 px on a 1x screen, the 32 px art for a 2x screen or the 24 px desktop size.
+ *  $cls: itm__new (corner of an item square) or a list row's class. */
 function known_stalls_badge(string $cls = 'itm__new'): string
 {
-    return '<span class="' . e($cls) . '" role="img" title="New to you" aria-label="New to you"><img src="' . e(url('assets/img/ico/ico-new-leaf.png')) . '" srcset="' . e(url('assets/img/ico/ico-new-leaf-2x.png')) . ' 2x" width="16" height="16" alt="" aria-hidden="true"><span class="vh">New to you</span></span>';
+    return '<span class="' . e($cls) . '" role="img" title="New to you" aria-label="New to you"><img src="' . e(url('assets/img/ico/ico-new-leaf.png')) . '" srcset="'
+        . e(url('assets/img/ico/ico-new-leaf.png')) . ' 16w, ' . e(url('assets/img/ico/ico-new-leaf-2x.png')) . ' 32w" sizes="' . KNOWN_STALLS_SIZES . '" width="16" height="16" alt="" aria-hidden="true"><span class="vh">New to you</span></span>';
 }
+
+/** The leaf's shown size for srcset: keep in step with the @media (min-width: 1024px) rule of .itm__new in assets/style.css. */
+const KNOWN_STALLS_SIZES = '(min-width: 1024px) 24px, 16px';

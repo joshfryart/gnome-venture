@@ -39,6 +39,8 @@ page_header('Market day');
 
 <?php
 $wanted = market_wanted();
+require_once __DIR__ . '/includes/items_ever.php';
+$leafOn = known_stalls_on($uid);   // 2.9.89 Known at the Stalls: a leaf on every wanted good and stall good this gnome has never owned
 $wantedRows = [];
 if ($wanted) {
     $ids = implode(',', array_map('intval', array_keys($wanted)));
@@ -54,7 +56,7 @@ if ($wanted) {
         echo shop_tile(['id' => (int)$r['id'], 'item' => $r, 'price' => $each, 'max' => $have, 'priceHtml' => money($each), 'mini' => shop_mini(market_chip($r)), 'tags' => [market_chip($r)],
             'info' => '<p class="help">👜 You have ' . $have . '.</p><p class="help">About ' . money($each) . ' each: the shop works out the exact price.</p>', 'badge' => (string)$have, 'badgeTitle' => 'You have',
             'mode' => 'sell', 'action' => url($self), 'open' => $on && $reach && $have > 0, 'qtyName' => 'qty', 'each' => 'each, about', 'totalLabel' => 'About',
-            'fields' => ['item' => (int)$r['id']] + ($hub ? ['hub' => 1] : [])]);
+            'fields' => ['item' => (int)$r['id']] + ($hub ? ['hub' => 1] : []), 'newLeaf' => $leafOn && known_stalls_leaf($uid, (int)$r['id'], true)]);
     endforeach; ?>
   </div></div></div>
   <p class="help">Shops pay the same prices, in every town. The ↑ ↓ marks on a shop’s Sell tab show what is up or down.</p>
@@ -74,7 +76,7 @@ if ($wanted) {
         $info = ($had ? '<p class="help">You bought ' . $had . ' today.</p>' : '') . ($left < 1 ? '<p class="help">Sold out for you today.</p>' : '<p class="help">You can buy ' . $left . ' more today.</p>');
         echo shop_tile(['id' => (int)$it['id'], 'item' => $it, 'price' => (int)$g['price'], 'max' => $left, 'mini' => market_is_wanted((int)$it['id']) ? '⭐' : '', 'info' => $info,
             'badge' => $left > 0 ? (string)$left : '', 'badgeTitle' => 'You can buy', 'dim' => $left < 1, 'offNote' => 'Sold out today', 'coins' => $reach ? (int)$u['coins'] : null, 'mode' => 'buy', 'action' => url($self), 'open' => $reach && $left > 0, 'qtyName' => 'qty',
-            'fields' => ['npc' => (int)$n['id'], 'item' => (int)$it['id']] + ($hub ? ['hub' => 1] : [])]);
+            'fields' => ['npc' => (int)$n['id'], 'item' => (int)$it['id']] + ($hub ? ['hub' => 1] : []), 'newLeaf' => $leafOn && known_stalls_leaf($uid, (int)$it['id'], true)]);
     endforeach; ?>
     </div></div></div>
   </div>

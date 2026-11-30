@@ -435,7 +435,13 @@ function here_result_html(string $msg, bool $ok): string
 /** The inside of one stall row (its name and Buy button or "Done"), with the result of the try just made on top. */
 function here_stall_row_html(array $u, array $node, string $back, array $a, bool $isDone, string $msg = '', bool $ok = true): string
 {
-    return '<p><b>' . e((string)$a['icon']) . ' ' . e((string)$a['name']) . '</b></p>' . here_result_html($msg, $ok)
+    require_once __DIR__ . '/items_ever.php';
+    $leaf = '';
+    if (known_stalls_on((int)$u['id'])) {   // 2.9.89 Known at the Stalls: the leaf when what this stall sells was never owned (no query without the perk)
+        $iid = (string)$a['kind'] === 'snack' ? (int)(stop_snack($node)[0]['id'] ?? 0) : item_id_by_slug(explode(':', (string)$a['spec'])[0]);
+        $leaf = known_stalls_row_leaf((int)$u['id'], (int)$iid);
+    }
+    return '<p><b>' . e((string)$a['icon']) . ' ' . e((string)$a['name']) . '</b>' . $leaf . '</p>' . here_result_html($msg, $ok)
         . ($isDone ? '<p class="muted dodone">✔ Done today. Come back tomorrow!</p>'
             : '<div class="doacts">' . str_replace('<input type="hidden" name="do" value="local">', '<input type="hidden" name="back" value="' . e($back) . '"><input type="hidden" name="do" value="local">', local_act_buttons($u, $node, $a, false)) . '</div>');
 }
@@ -485,11 +491,12 @@ function here_stall_fronts(array $u, array $node, string $back, int $fronts): ar
 function here_haven_shop_card(array $u, array $lm, string $back): string
 {
     require_once __DIR__ . '/landmarks.php';
+    require_once __DIR__ . '/items_ever.php';
     $uid = (int)$u['id'];
     $rows = '';
     foreach (haven_pantry($lm, $uid) as [$it, $price]) {
         $done = landmark_done_today($uid, (int)$lm['id'], 'buy' . (int)$it['id']);
-        $rows .= '<li class="stallrow"><b>' . e((string)$it['name']) . '</b> <span class="muted">' . money($price) . '</span> '
+        $rows .= '<li class="stallrow"><b>' . e((string)$it['name']) . '</b>' . known_stalls_row_leaf($uid, (int)$it['id']) . ' <span class="muted">' . money($price) . '</span> '
             . ($done ? '<span class="muted">✔ bought today</span>' : here_form('landmark.php', ['do' => 'buy', 'lm' => (int)$lm['id'], 'item_id' => (int)$it['id'], 'back' => $back], 'Buy · ' . money($price), 'btn small')) . '</li>';
     }
     return '<p class="muted">🧺 Today’s pantry. One of each a day; it changes tomorrow.</p>' . ($rows !== '' ? '<ul class="stallrows">' . $rows . '</ul>' : '<p class="muted">The shelves are bare today.</p>');

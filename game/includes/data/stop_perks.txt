@@ -5,7 +5,7 @@
 # key | region | stop | loc slug (- = matched by name) | stop type | bar | icon | name | effect | family | class W/P/D/F | scope | size | impact | hook
 level_scales | NA | Maplewold Market | market-na | market | repairs | ⚖️ | Level Scales | Everything you sell in a shop sells for 1% more | F01 | W | - | 1 | 0.80 | site
 bakers_thirteenth | NA | Maplewold Market | market-na | market | larder | 🥯 | Baker's Thirteenth | Once a day, the first food you buy in a shop comes with one extra | A3 | D | trig=first_food_bought_in_a_shop | 1 | 4.00 | site
-known_at_the_stalls | NA | Maplewold Market | market-na | market | cheer | 🧺 | Known at the Stalls | Shop shelves put a small leaf on anything you have never owned | A5 | F | page=shops | 0 | 0.00 | page
+known_at_the_stalls | NA | Maplewold Market | market-na | market | cheer | 🧺 | Known at the Stalls | Shop shelves and every stall put a small leaf on anything you have never owned | A5 | F | page=shops,stalls | 0 | 0.00 | page
 the_straightened_signpost | NA | Poppyburrow | v-na-1-1 | inn | repairs | 🪧 | The Straightened Signpost | Walks on the Maplewold's forest, grassland and wetland roads take 2% less time | F05 | P | region=NA/land=forest,grassland,wetland | -2 | 0.55 | site
 second_breakfast | NA | Poppyburrow | v-na-1-1 | inn | larder | 🥞 | Second Breakfast | Home-cooked dishes eaten at dawn or by day give 2% more energy | F07 | W | dp=dawn,day/group=homecooked | 2 | 0.81 | site
 a_bed_with_your_name_on | NA | Poppyburrow | v-na-1-1 | inn | cheer | 🛏️ | A Bed With Your Name On | Rest acts at any inn give 1 more energy | F22 | W | type=inn | 1 | 0.90 | site

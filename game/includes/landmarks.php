@@ -681,10 +681,13 @@ function landmark_panel(array $u, array $node, string $back = ''): string   // $
                 . '<h4>🧺 Today’s pantry</h4>';
             require_once __DIR__ . '/shop_tiles.php';   // v2.0.17: the same picture tiles + sheet as the shops
             $h .= '<div class="shopwrap"><div class="itmwrap"><div class="itms">';
+            require_once __DIR__ . '/items_ever.php';
+            $leafOn = known_stalls_on($uid);   // 2.9.89 Known at the Stalls: a haven's pantry is a stall too
             foreach (haven_pantry($lm, $uid) as [$it, $price]) {
                 $row = q_one('SELECT * FROM items WHERE id = ?', [(int)$it['id']]) ?: $it;
                 $done = landmark_done_today($uid, $id, 'buy' . (int)$it['id']);
                 $h .= shop_tile(['id' => (int)$it['id'], 'item' => $row, 'price' => $price, 'max' => 1, 'dim' => $done, 'offNote' => $done ? 'Back tomorrow' : '', 'badge' => $done ? '✔' : '', 'badgeTitle' => 'Bought today',
+                    'newLeaf' => $leafOn && known_stalls_leaf($uid, (int)$it['id'], true),
                     'info' => $done ? '<p class="help">Bought today. Back tomorrow.</p>'
                         : shop_oneform(url('landmark.php'), ['do' => 'buy', 'lm' => $id, 'item_id' => (int)$it['id']] + ($back !== '' ? ['back' => $back] : []), money($price), 'Buy')]);
             }

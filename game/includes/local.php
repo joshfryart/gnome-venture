@@ -182,8 +182,10 @@ function local_buy_tile(array $u, array $loc, array $a, bool $isDone, bool $lock
     $fields = ($t !== 'do' ? ['t' => $t] : []) + ['do' => 'local', 'kind' => (string)$a['slug']];
     $info = '<p class="help">Buy ' . $qty . ' × ' . e((string)$item['name']) . '. You have ' . $have . '.</p>'
         . ($isDone ? '<p class="help">✔ Done today. Come back tomorrow!</p>' : ($locked ? '<p class="help">Come back later.</p>' : shop_oneform('', $fields, money($price) . ' for ' . $qty, 'Buy')));
+    require_once __DIR__ . '/items_ever.php';
     return shop_tile(['id' => (int)$a['id'], 'item' => $item, 'price' => $price, 'max' => 1, 'priceHtml' => money($price), 'mini' => '×' . $qty,
-        'dim' => $off, 'offNote' => $isDone ? 'Done' : ($locked ? 'Later' : ''), 'badge' => $isDone ? '✔' : ($have > 0 ? (string)$have : ''), 'badgeTitle' => $isDone ? 'Done today' : 'You have', 'info' => $info]);
+        'dim' => $off, 'offNote' => $isDone ? 'Done' : ($locked ? 'Later' : ''), 'badge' => $isDone ? '✔' : ($have > 0 ? (string)$have : ''), 'badgeTitle' => $isDone ? 'Done today' : 'You have', 'info' => $info,
+        'newLeaf' => known_stalls_leaf((int)$u['id'], (int)$item['id'])]);   // 2.9.89 Known at the Stalls: a stop's stall
 }
 
 /** v2.0.67: the short meta chunks under a Do card's sign (escaped HTML each). Never cut: the row wraps between chunks. */
