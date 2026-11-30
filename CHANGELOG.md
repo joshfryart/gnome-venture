@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.9.89
+- **Wren's last page: the whole map of an area.** Wren's area page (Almanac → Journey) has a fold "Wren's last page: the whole map of ..." with the region map (Map v2 or the old map) where every village and haven of the area carries its state badge (Fixed, Being worked on, Ruined, Not visited yet), found or not (unfound places stay unnamed), a key with the counts, and the list of every stop in its state. It opens by itself and says so once every stop of the area is mended. The normal region map is unchanged.
+- **The Hearth layer on a stop.** The gnome's own Hearth stop of an area (their adopted or founded stop there with the highest tier, the "Stops: Hearth" Standing row), or any stop raised to tier 2 (for everyone), shows a banner on the ridge of its main building in the Here picture, a flag on the stop page header picture and a "your Hearth" / "a Hearth" chip on the stop card. With the area's Seal held, Wren's handcart stands beside it. It uses the banner and handcart props drawn in 2.8.101; shapes stand in for a landscape with none, and Wren's desk is still to draw (`claude/perk-art-backlog.md`, "Stop-states art").
+- **Wren's letters, by event.** A letter from Wren arrives (the 📬 line on the next page and the Welcome back list) the first time the gnome stands in an area (her cover note), when the area first reaches Mending and when it first reaches Thriving. Once per gnome per area per event; a gnome already Mending when this ships gets no back letters; a jump straight to Thriving sends one letter. Lasting marks or stop pictures off: no letters.
+- Fixed on the way: the stop dress props drawn in 2.8.101 (`here-stop-dress-<prop>-<landscape>_<look>.png`) were never found (the code looked for `-<landscape>.png`) and the `do` box was read as x y w h (it is x0 y0 x1 y1). The props are now found by landscape, so the Larder "stocked" crates show at the foot of a stocked stop's main building.
+- Files: `includes/stop_art.php`, `includes/hub_scene.php` (dress layers can be markup, and show in the circles look too), `includes/maps.php` and `includes/map_v2.php` (the whole-map mode), `includes/journey_view.php`, `includes/here_view.php`, `includes/stop_marks.php`, `town.php`, `assets/style.css`. New test `stop_states_finish`.
+
 ## 2.9.88
 - **Wander off from the middle of a route now shows the wander scroll.** It used to show the old "Off the Trail" popover over the Trail map. The map behind a popover stays only for something in front of you (a fight or a choice). New test `wander_midroute`.
 

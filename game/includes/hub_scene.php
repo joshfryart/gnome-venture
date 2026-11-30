@@ -390,13 +390,12 @@ function hub_scene(string $key, array $hotspots, array $sprites, array $opts): s
         foreach ($hotspots as $h) $svg .= hub_hotspot_box($h, $L);
         $svg .= $anim;
         if (is_callable($opts['looks'] ?? null)) $svg .= ($opts['looks'])($W, $H, $path);   // lasting marks A6 looks (stop page)
-        foreach ($opts['dress'] ?? [] as $d) {
-            $svg .= '<g class="dress" data-dress="' . e(hub_id((string)$d['k'])) . '">' . (($d['src'] ?? '') !== '' ? '<image class="pix" href="' . e((string)$d['src']) . '" x="' . (int)$d['x'] . '" y="' . (int)$d['y'] . '" width="' . (int)$d['w'] . '" height="' . (int)$d['h'] . '" image-rendering="pixelated"/>' : '') . '</g>';
-        }
+        $svg .= hub_dress_svg($opts['dress'] ?? []);
         foreach ($items as $it) $svg .= $it[1];
     } else {
         $svg .= $anim;
         if (is_callable($opts['looks'] ?? null)) $svg .= ($opts['looks'])($W, $H, $path);   // lasting marks A6 looks (stop page)
+        $svg .= hub_dress_svg($opts['dress'] ?? []);   // 2.9.89: dressing in the circles look too (stop-state layers)
         foreach ($items as $it) $svg .= $it[1];
         foreach ($hotspots as $h) $svg .= hub_hotspot($h, $L);
     }
@@ -445,4 +444,14 @@ function hub_scene(string $key, array $hotspots, array $sprites, array $opts): s
         $out .= '</ul></details>';
     }
     return $out . (($opts['side'] ?? '') !== '' ? '<div class="hubside">' . $opts['side'] . '</div>' : '') . '</div>';   // 2.9.2: words about the place (town / stop state lines) inside the scene, so a wide screen puts them under the villagers
+}
+
+/** The dressing layers: a picture ('src' at x / y / w / h) or ready SVG markup built by the game ('svg', never user text: the Hearth shape of stop_art.php). */
+function hub_dress_svg(array $dress): string
+{
+    $svg = '';
+    foreach ($dress as $d) {
+        $svg .= '<g class="dress" data-dress="' . e(hub_id((string)$d['k'])) . '">' . (($d['src'] ?? '') !== '' ? '<image class="pix" href="' . e((string)$d['src']) . '" x="' . (int)$d['x'] . '" y="' . (int)$d['y'] . '" width="' . (int)$d['w'] . '" height="' . (int)$d['h'] . '" image-rendering="pixelated"/>' : (string)($d['svg'] ?? '')) . '</g>';
+    }
+    return $svg;
 }

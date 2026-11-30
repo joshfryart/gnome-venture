@@ -112,8 +112,76 @@ function stop_art_layers(int $uid, array $node): array
         elseif (mark_bar_get($uid, $lid, $bar) >= STOP_ART_HALF_AT) $out[] = $layer . '1';
     }
     require_once __DIR__ . '/stop_adopt.php';
-    if (stop_tier($lid) >= 1) $out[] = 'lamp';   // shared: every gnome sees the lit post
+    $tier = stop_tier($lid);
+    if ($tier >= 1) $out[] = 'lamp';   // shared: every gnome sees the lit post
+    if (stop_art_hearth_is($uid, $node, $tier)) {   // 2.9.89: the Hearth layer (2.2): the ridge banner; Wren's handcart once the area's Seal is held
+        $out[] = 'hearth';
+        $rid = (int)($node['region_id'] ?? 0);
+        if ($rid > 0) { require_once __DIR__ . '/seals.php'; if (seal_held($uid, $rid)) $out[] = 'hearthcart'; }
+    }
     return $out;
+}
+
+// ---------------------------------------------------------------- 2.9.89 the Hearth layer (proposal 2.2)
+
+/** Raised stops (shared Hearth): a stop built to this tier or higher carries the banner for every gnome. */
+const STOP_ART_HEARTH_TIER = 2;
+
+/** The gnome's Hearth stop of an area (the "Stops: Hearth" Standing row): their adopted or founded stop there with the highest tier (ties: the first adopted). 0 = none. */
+function stop_art_hearth_lid(int $uid, int $rid): int
+{
+    if ($uid < 1 || $rid < 1) return 0;
+    $c = &stop_art_cache();
+    $k = 'hearth:' . $uid . ':' . $rid;
+    if (!isset($c['home'][$k])) $c['home'][$k] = (int)q_val('SELECT a.location_id FROM stop_adoptions a JOIN locations l ON l.id = a.location_id WHERE l.region_id = ? AND (a.user_id = ? OR a.founder_id = ?) ORDER BY a.tier DESC, a.id LIMIT 1', [$rid, $uid, $uid]);
+    return $c['home'][$k];
+}
+
+/** Does this stop carry the Hearth layer for this gnome? Their own Hearth stop of the area (personal), or a stop raised to STOP_ART_HEARTH_TIER (shared). */
+function stop_art_hearth_is(int $uid, array $node, ?int $tier = null): bool
+{
+    if (!stop_art_on() || $uid < 1 || !in_array((string)($node['kind'] ?? ''), ['village', 'haven'], true)) return false;
+    $lid = (int)($node['id'] ?? 0);
+    if ($tier === null) { require_once __DIR__ . '/stop_adopt.php'; $tier = stop_tier($lid); }
+    if ($tier >= STOP_ART_HEARTH_TIER) return true;
+    $rid = (int)($node['region_id'] ?? 0);
+    return $lid > 0 && $lid === stop_art_hearth_lid($uid, $rid);
+}
+
+/**
+ * The Hearth layer drawn in markup until its sprites are drawn (claude/perk-art-backlog.md, "Stop-states art"): a banner on the ridge of the stop's
+ * main building (the layout's 'do' box) and, with the area's Seal held, Wren's handcart at the box's foot. SVG shapes in the scene's own units,
+ * no inline style (the colours are classes in style.css). A drawn here-stop-dress-hearth-<landscape>.png replaces the banner shape (stop_art_dress).
+ */
+function stop_art_hearth_svg(int $x, int $y, bool $cart, int $cx = 0, int $cy = 0): string
+{
+    $h = $x === -999 ? '' : '<g class="sart-hearth" transform="translate(' . $x . ' ' . $y . ')"><title>Hearth</title>'
+        . '<rect class="sart-hearth-pole" x="-1" y="-30" width="2" height="30"/>'
+        . '<path class="sart-hearth-flag" d="M1 -30 H19 L15 -24 L19 -18 H1 Z"/>'
+        . '<path class="sart-hearth-mark" d="M6 -22 L10 -26 L14 -22 V-20 H6 Z"/></g>';   // $x -999: the cart alone
+    if ($cart) {
+        $h .= '<g class="sart-hearthcart" transform="translate(' . $cx . ' ' . $cy . ')"><title>Wren\'s handcart</title>'
+            . '<rect class="sart-cart-bed" x="-14" y="-14" width="24" height="8"/>'
+            . '<rect class="sart-cart-load" x="-11" y="-19" width="8" height="5"/><rect class="sart-cart-paper" x="-2" y="-18" width="9" height="4"/>'
+            . '<path class="sart-cart-pole" d="M10 -12 L20 -16" />'
+            . '<circle class="sart-cart-wheel" cx="-7" cy="-4" r="4"/><circle class="sart-cart-wheel" cx="5" cy="-4" r="4"/></g>';
+    }
+    return $h;
+}
+
+/** The Hearth mark as a small picture: the drawn banner of the stop's landscape (stop_art_dress_file), else a CSS flag. $cls: sart-hflag (the header) or sart-hflag-chip (the card). */
+function stop_art_hearth_mark(array $node, string $cls): string
+{
+    $f = stop_art_dress_file('banner', (string)($node['landscape'] ?? ''));
+    if ($f !== '') return '<img class="pix ' . $cls . ' sart-hflag-img" src="' . e(url($f)) . '" alt="" width="12" height="13" aria-hidden="true">';
+    return '<span class="sart-hflag ' . ($cls === 'sart-hflag' ? '' : $cls) . '" aria-hidden="true"><span class="sart-hflag-cloth"></span></span>';
+}
+
+/** The flag on the stop page's header picture when the stop carries the Hearth layer ('' otherwise). */
+function stop_art_hearth_header_html(int $uid, array $node): string
+{
+    if (!stop_art_hearth_is($uid, $node)) return '';
+    return stop_art_hearth_mark($node, 'sart-hflag');
 }
 
 // ---------------------------------------------------------------- pictures
@@ -298,6 +366,8 @@ function stop_art_card_html(int $uid, array $node, array $layers = []): string
             . '<span class="sartc-cv">' . e($full ? 'full · ' . $word : $v . '/100') . '</span></span>';
     }
     if (in_array('lamp', $layers, true)) $chips .= '<span class="sartc-chip sartc-lamp">🏮 lamp lit</span>';
+    if (in_array('hearth', $layers, true)) $chips .= '<span class="sartc-chip sartc-hearth">' . stop_art_hearth_mark($node, 'sart-hflag-chip') . ' '
+        . ($lid === stop_art_hearth_lid($uid, (int)($node['region_id'] ?? 0)) ? 'your Hearth' : 'a Hearth') . (in_array('hearthcart', $layers, true) ? ' · Wren\'s handcart' : '') . '</span>';   // 2.9.89 the Hearth layer
     $h .= '<p class="sartc-chips">' . $chips . '</p>';
     $next = stop_art_next_line($uid, $node, $st, $info, $now, $max, $mark);
     if ($next !== '') $h .= '<p class="sartc-next">' . e($next) . '</p>';
@@ -323,18 +393,51 @@ function stop_art_next_line(int $uid, array $node, string $st, array $info, int 
     return $line;
 }
 
-/** The overlay layers on the Here picture (opts['dress'] of hub_scene), only where a dress picture is drawn: here-stop-dress-<layer>-<landscape>.png. */
+/** A drawn dress prop (path from the web root): here-stop-dress-<name>-<landscape>.png, else the landscape's look (2.9.89: the props are drawn per look,
+ *  here-stop-dress-<name>-<landscape>_<style>.png, e.g. banner-coast_driftwood). '' when none. */
+function stop_art_dress_file(string $name, string $landscape): string
+{
+    static $c = [];
+    $name = preg_replace('/[^a-z0-9]/', '', $name); $landscape = preg_replace('/[^a-z0-9_]/', '', $landscape);
+    if ($name === '' || $landscape === '') return '';
+    return $c[$name . ':' . $landscape] ??= (function () use ($name, $landscape): string {
+        $d = APP_ROOT . '/assets/img/scenes/';
+        if (is_file($d . 'here-stop-dress-' . $name . '-' . $landscape . '.png')) return 'assets/img/scenes/here-stop-dress-' . $name . '-' . $landscape . '.png';
+        $g = glob($d . 'here-stop-dress-' . $name . '-' . $landscape . '_*.png') ?: [];
+        sort($g);
+        return $g ? 'assets/img/scenes/' . basename($g[0]) : '';
+    })();
+}
+
+/** The overlay layers on the Here picture (opts['dress'] of hub_scene): the drawn props (stop_art_dress_file); the Hearth falls back to shapes. */
 function stop_art_dress(array $L, array $layers, string $landscape): array
 {
     $box = null;
     foreach ($L['spots'] ?? [] as $s) if (($s['k'] ?? '') === 'do' && isset($s['box'])) { $box = $s['box']; break; }
     if (!$box) return [];
-    [$bx, $by, $bw, $bh] = array_map('intval', array_values($box) + [0, 0, 0, 0]);
+    [$bx, $by, $x1, $y1] = array_map('intval', array_values($box) + [0, 0, 0, 0]);   // 2.9.89: a box is x0 y0 x1 y1 (here_hit_box); 2.8.101 read it as x y w h
+    $bw = max(0, $x1 - $bx); $bh = max(0, $y1 - $by);
     $out = [];
-    foreach ($layers as $layer) {
+    $W = (int)($L['w'] ?? 480);
+    if (in_array('hearth', $layers, true)) {   // 2.9.89 the Hearth (2.2): the ridge banner on the top edge of the do box, Wren's handcart at its foot, door side (the drawn props, else shapes)
+        $cart = in_array('hearthcart', $layers, true);
+        $ban = stop_art_dress_file('banner', $landscape);
+        $hc = $cart ? stop_art_dress_file('handcart', $landscape) : '';
+        if ($ban !== '') {
+            [$w, $h] = @getimagesize(APP_ROOT . '/' . $ban) ?: [12, 13];
+            $out[] = ['k' => 'sart-hearth', 'src' => url($ban), 'x' => $bx + (int)(($bw - $w) / 2), 'y' => $by - $h + 3, 'w' => $w, 'h' => $h];
+        }
+        if ($cart && $hc !== '') {
+            [$w, $h] = @getimagesize(APP_ROOT . '/' . $hc) ?: [22, 9];
+            $out[] = ['k' => 'sart-hearthcart', 'src' => url($hc), 'x' => max(0, min($bx + $bw - $w - 4, $W - $w - 2)), 'y' => $by + $bh - $h, 'w' => $w, 'h' => $h];
+        }
+        if ($ban === '' || ($cart && $hc === '')) $out[] = ['k' => 'sart-hearth-shape', 'svg' => ($ban === '' ? stop_art_hearth_svg($bx + (int)($bw / 2), $by + 2, false) : '')
+            . ($cart && $hc === '' ? stop_art_hearth_svg(-999, -999, true, max(16, min($bx + $bw - 14, $W - 24)), $by + $bh) : '')];
+    }
+    foreach (array_diff($layers, ['hearth', 'hearthcart']) as $layer) {
         $base = rtrim($layer, '1');
-        $f = 'assets/img/scenes/here-stop-dress-' . $layer . '-' . $landscape . '.png';
-        if (!is_file(APP_ROOT . '/' . $f)) continue;
+        $f = stop_art_dress_file($layer, $landscape);
+        if ($f === '') continue;
         [$w, $h] = @getimagesize(APP_ROOT . '/' . $f) ?: [0, 0];
         if ($w < 1) continue;
         $y = $base === 'merry' ? $by - (int)($h / 2) : $by + $bh - $h;   // merry on the top edge, stocked at the foot
@@ -407,4 +510,134 @@ function stop_art_almanac_pair_html(int $uid, array $loc): string
     $fig = fn(string $f, string $cap, string $state) => $f === '' ? '' : '<figure class="sart-fig"><img class="pix ' . e(stop_art_cls($f, $state)) . '" src="' . e(url('assets/img/scenes/' . $f)) . '" alt="' . e($cap) . '" loading="lazy" decoding="async"><figcaption>' . e($cap) . '</figcaption></figure>';
     return '<div class="sart-pair">' . $fig($was, 'As you found it', 'ruin') . $fig($now, 'As it stands', 'fixed')
         . ($row ? '<p class="help">Mended on ' . e((string)$row['filled_on']) . '.</p>' : '') . '</div>';
+}
+
+// ---------------------------------------------------------------- 2.9.89 Wren's last page: the whole map of an area (proposal 6, slice 6)
+
+/** Every stop of an area (villages and havens) with its state for this gnome: [['loc' => row, 'state' => fixed|work|ruin|unknown, 'known' => bool], ...], found ones by name first. */
+function stop_art_whole_rows(int $uid, int $rid): array
+{
+    require_once __DIR__ . '/roads.php';   // place_known()
+    $out = [];
+    foreach (q("SELECT * FROM locations WHERE region_id = ? AND kind IN ('village', 'haven') ORDER BY name", [$rid])->fetchAll() as $l) {
+        $st = stop_art_state($uid, $l);
+        $out[] = ['loc' => $l, 'state' => $st, 'known' => $st !== 'unknown' || place_known($uid, $l)];
+    }
+    usort($out, fn($a, $b) => [!$a['known'], $a['known'] ? (string)$a['loc']['name'] : (int)$a['loc']['id']] <=> [!$b['known'], $b['known'] ? (string)$b['loc']['name'] : (int)$b['loc']['id']]);   // found stops by name, then the unfound (no hint of their names)
+    return $out;
+}
+
+/** Are all the area's stops mended for this gnome? Every village fixed, and no haven still ruined or under repair (an unvisited intact haven does not count against it). */
+function stop_art_whole_done(int $uid, int $rid): bool
+{
+    $any = false;
+    foreach (stop_art_whole_rows($uid, $rid) as $r) {
+        if ($r['loc']['kind'] === 'village') { $any = true; if ($r['state'] !== 'fixed') return false; }
+        elseif (in_array($r['state'], ['ruin', 'work'], true)) return false;
+    }
+    return $any;
+}
+
+/**
+ * Wren's last page for an area: the region map (Map v2 sheet or the old map) with every stop of the area wearing its state badge (map/state-*.png),
+ * found or not, and the list of every stop in its state. A fold on Wren's area page; open by itself once every stop is mended. '' when off.
+ * The proposal's line: "drawn with every stop in its fixed state for this gnome, or its current state where not: an honest map, never a reproach".
+ */
+function stop_art_whole_map_html(array $u, int $rid): string
+{
+    if (!stop_art_on() || $rid < 1) return '';
+    $uid = (int)$u['id'];
+    $rows = stop_art_whole_rows($uid, $rid);
+    if (!$rows) return '';
+    $area = (string)q_val('SELECT gnomish_name FROM regions WHERE id = ?', [$rid]);
+    $done = stop_art_whole_done($uid, $rid);
+    require_once __DIR__ . '/maps.php';
+    require_once __DIR__ . '/map_v2.php';
+    $map = region_map_svg($u, $rid, 0, false, true);
+    $list = '';
+    $n = ['fixed' => 0, 'work' => 0, 'ruin' => 0, 'unknown' => 0];
+    foreach ($rows as $r) {
+        $st = $r['state']; $n[$st]++;
+        $l = $r['loc'];
+        $badge = 'assets/img/map/state-' . $st . '.png';
+        $name = $r['known'] ? (string)$l['name'] : ($l['kind'] === 'haven' ? 'A haven' : 'A village');
+        $list .= '<li class="sart-wl sart-wl-' . $st . '" data-lid="' . (int)$l['id'] . '" data-state="' . $st . '">'
+            . (is_file(APP_ROOT . '/' . $badge) ? '<img class="pix sart-wl-b" src="' . e(url($badge)) . '" alt="" width="12" height="12">' : '')
+            . '<span class="sart-wl-n">' . e($name) . '</span> <span class="sart-wl-s">' . e(stop_art_word($st)) . '</span></li>';
+    }
+    $line = $done ? 'Every stop in ' . $area . ' is mended. Wren has drawn the whole map: her last page for it is done.'
+        : 'Wren draws every stop of ' . $area . ' as it stands for you: mended, under repair or still in ruins. The page fills in as you go.';
+    $legend = '';
+    foreach (['fixed' => 'Fixed', 'work' => 'Being worked on', 'ruin' => 'Ruined', 'unknown' => 'Not visited yet'] as $k => $w) {
+        $f = 'assets/img/map/state-' . $k . '.png';
+        $legend .= '<li>' . (is_file(APP_ROOT . '/' . $f) ? '<img class="pix" src="' . e(url($f)) . '" alt="" width="12" height="12"> ' : '') . e($w) . ' ' . $n[$k] . '</li>';
+    }
+    return '<details class="sart-whole' . ($done ? ' is-done' : '') . '" id="sart-whole-' . $rid . '" data-done="' . ($done ? 1 : 0) . '"' . ($done ? ' open' : '') . '>'
+        . '<summary>🗺️ Wren\'s last page: the whole map of ' . e($area) . ($done ? ' <span class="sart-tag sart-tag-fixed">🌟 all mended</span>' : '') . '</summary>'
+        . '<p class="sart-wren">✉️ ' . e($line) . '</p>'
+        . ($map !== '' ? '<div class="sart-whole-map">' . $map . '</div>' : '')
+        . '<ul class="maplegend sart-whole-key" aria-label="Map key">' . $legend . '</ul>'
+        . '<ul class="sart-whole-list" aria-label="' . e('Every stop of ' . $area) . '">' . $list . '</ul></details>';
+}
+
+// ---------------------------------------------------------------- 2.9.89 Wren's letters, by event (proposal 6: "Wren's cover note of an area (arrival letter, by event)")
+
+/** The letters: arrive = the first time the gnome stands in an area; mending / thriving = the area first reaches that state (the town state ladder). */
+const STOP_ART_WREN_LETTERS = [
+    'arrive' => 'A letter from Wren about {area}: “' . STOP_ART_WREN_NOTE . '”',
+    'mending' => 'A letter from Wren: “A cart got through to {town} today. I heard the wheels from my desk. {area} is mending, and so is my drawing of it.”',
+    'thriving' => 'A letter from Wren: “{area} is thriving. Every lamp in {town} is lit and the roads are busy again. I have started the whole map of it on my last page. Come and look.”',
+];
+
+/** The area's state rank for the letters: 0 Run low, 1 Mending, 2 Thriving (town_state when town states are on, else the same rule from the villages and the Seal). */
+function stop_art_area_rank(int $uid, int $rid): int
+{
+    require_once __DIR__ . '/town_states.php';
+    if (town_states_on()) return TOWN_STATE_RANK[town_state($uid, $rid)] ?? 0;
+    require_once __DIR__ . '/seals.php';
+    if (seal_held($uid, $rid)) return 2;
+    $r = town_region_repair($uid, $rid);
+    return $r >= TOWN_FIXED_AT ? 2 : ($r >= TOWN_WORK_AT ? 1 : 0);
+}
+
+/** Mark a letter as sent (stop_prog row on the area's town, k = wren:<event>). True only for the request that wrote it: once per gnome per area per event. */
+function stop_art_wren_once(int $uid, int $tid, string $event): bool
+{
+    if (q_val('SELECT 1 FROM stop_prog WHERE user_id = ? AND location_id = ? AND k = ?', [$uid, $tid, 'wren:' . $event])) return false;
+    try { db_insert('stop_prog', ['user_id' => $uid, 'location_id' => $tid, 'k' => 'wren:' . $event, 'n' => 1, 'data' => null, 'updated_at' => now()]); return true; }
+    catch (PDOException $e) { return false; }   // another request sent it
+}
+
+/**
+ * Send Wren's letters that are due for the area of $node (into the notices: the 📬 line on the next page and the Welcome back list).
+ * Arrival: the first time this runs for the area. Mending / Thriving: when the area's state rises past the rank last seen; the first look only records
+ * the rank (a gnome already Mending when this ships gets no back letters). A jump straight to Thriving sends one letter. Off: nothing. Returns the events sent.
+ */
+function stop_art_wren_check(int $uid, array $node): array
+{
+    if (!stop_art_on() || $uid < 1) return [];
+    $rid = (int)($node['region_id'] ?? 0);
+    if ($rid < 1 || ($node['kind'] ?? '') === 'hub') return [];
+    require_once __DIR__ . '/town_states.php';
+    require_once __DIR__ . '/stops.php';
+    $t = town_of_region($rid);
+    if (!$t) return [];
+    $tid = (int)$t['id'];
+    $sent = [];
+    $vars = ['{area}' => (string)q_val('SELECT gnomish_name FROM regions WHERE id = ?', [$rid]), '{town}' => (string)$t['name']];
+    $rank = stop_art_area_rank($uid, $rid);
+    $seen = q_one('SELECT n FROM stop_prog WHERE user_id = ? AND location_id = ? AND k = ?', [$uid, $tid, 'wren:rank']);
+    if (!$seen) {
+        try { db_insert('stop_prog', ['user_id' => $uid, 'location_id' => $tid, 'k' => 'wren:rank', 'n' => $rank, 'data' => null, 'updated_at' => now()]); } catch (PDOException $e) {}
+    } elseif ($rank > (int)$seen['n'] && q('UPDATE stop_prog SET n = ?, updated_at = ? WHERE user_id = ? AND location_id = ? AND k = ? AND n < ?', [$rank, now(), $uid, $tid, 'wren:rank', $rank])->rowCount() === 1) {
+        $ev = $rank >= 2 ? 'thriving' : 'mending';
+        if ($rank >= 2) stop_art_wren_once($uid, $tid, 'mending');   // skipped over: never sent later
+        if (stop_art_wren_once($uid, $tid, $ev)) $sent[] = $ev;
+    }
+    if (stop_art_wren_once($uid, $tid, 'arrive')) array_unshift($sent, 'arrive');
+    if ($sent) {
+        require_once __DIR__ . '/trade.php';   // notify()
+        foreach ($sent as $ev) notify($uid, strtr(STOP_ART_WREN_LETTERS[$ev], $vars));
+    }
+    return $sent;
 }

@@ -81,3 +81,10 @@ jade_in_the_ink, sandpipers_in_the_margins (+ carp_in_the_millpond and blue_door
   spider web (a_story_from_the_spider), never-done sparkle dot (seen_through_clear_glass, optional), tea-cup price tag (no_bargain_without_tea).
 - s6b (A5 route menu, satchel, world map, delve, friends, garden, kitchen, passport): see `claude/perk-plans/s6b-*.md` §5 when written.
 - s1-s5: number and charge perks, no art expected.
+
+## Stop-states art
+From `claude/proposal-stop-states.md` (2.2, 5.2, 5.3). 2.9.89 uses the drawn 2.8.101 prop sheet (`scenes/here-stop-dress-<prop>-<landscape>_<look>.png`: banner, handcart, stocked, bunting, lantern, lamppost) for the Hearth layer; shapes in markup stand in only where a file is missing. Still to draw:
+| File | Page / host | What to draw | Size 1x | Today | Prio |
+|---|---|---|---|---|---|
+| `scenes/here-stop-dress-desk-<landscape>_<look>.png` (9 looks) | Here picture of the gnome's Hearth stop, once the area's Seal is held | Wren's folding desk with papers and a drawing board, to stand beside her handcart (the proposal says "Wren's handcart and desk") | about 20x14 | not shown (the handcart alone) | P3 |
+| `scenes/here-stop-dress-banner-<look>-2x.png` (optional) | Stop page header flag (`town.php`, `.sart-hflag`) | A 2x banner so the header flag is not scaled from 12x13 | 24x26 | the 12x13 banner, scaled | P3 |
