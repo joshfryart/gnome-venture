@@ -676,7 +676,7 @@ function region_map2_svg(array $M): string
             if (isset($M['plots'][$id])) $inner .= '<text x="9" y="-6" text-anchor="middle" font-size="9">' . ($id === $M['home'] ? '🏡' : '🌱') . '</text>';
             if (isset($M['ruins'][$id])) $inner .= '<text x="-9" y="-6" text-anchor="middle" font-size="8">🏚️</text>';
             if (setting('stop_art_states_open') === '1') { require_once __DIR__ . '/stop_art.php'; $inner .= stop_art_badge_svg((int)$M['u']['id'], $s['loc'], 10); }   // 2.8.101 stop art states: the state badge
-        }
+        } elseif (!empty($M['whole']) && setting('stop_art_states_open') === '1') { require_once __DIR__ . '/stop_art.php'; $inner .= stop_art_badge_svg((int)$M['u']['id'], $s['loc'], 10); }   // 2.9.89 Wren's whole map: unfound stops carry the "not visited" badge
         if (isset($M['pp'][$id]) && !$isMe) $inner .= map2_pal($M['pp'][$id], 10);
         if ($isMe) $inner .= $hat;
         $label = $f ? $nm . ', ' . (MAPV2_KIND_WORD[$k] ?? 'Place') . ' off the road' : 'A place not found yet';
@@ -715,7 +715,7 @@ function region_map2_svg(array $M): string
             . (!$seen ? '<text y="2.6" text-anchor="middle" font-size="7">❔</text>' : '')
             . (isset($M['plots'][$id]) ? '<text x="8" y="-5" text-anchor="middle" font-size="9">' . ($id === $M['home'] ? '🏡' : '🌱') . '</text>' : '')
             . (isset($M['pp'][$id]) && !$isMe ? map2_pal($M['pp'][$id], 11) : '')
-            . ($seen && !$isTown && setting('stop_art_states_open') === '1' ? (function () use ($M, $s): string { require_once __DIR__ . '/stop_art.php'; return stop_art_badge_svg((int)$M['u']['id'], $s['loc'], 8); })() : '')   // 2.8.101 stop art states: the state badge
+            . (($seen || !empty($M['whole'])) && !$isTown && setting('stop_art_states_open') === '1' ? (function () use ($M, $s): string { require_once __DIR__ . '/stop_art.php'; return stop_art_badge_svg((int)$M['u']['id'], $s['loc'], 8); })() : '')   // 2.8.101 stop art states: the state badge
             . ($nm !== '' && ($isTown || $list || $isSel) ? map2_plate(max(38 - $x, min($W - 38 - $x, 0)), -12.6, $nm, 7.8, $isSel ? '#ffe38a' : '#f4ead0') : '')
             . ($isMe ? $hat : '');
         $label = $nm !== '' ? $nm : 'A stop on the road you have not visited yet';

@@ -806,6 +806,7 @@ function here_view(array $u, array $node, bool $debug = false, string $open = ''
             $tsCap .= stop_art_caption_html((int)$u['id'], $node, $saLayers);
         }
     }
+    if (!$peek && setting('stop_art_states_open') === '1' && (int)($node['region_id'] ?? 0) > 0) { require_once __DIR__ . '/stop_art.php'; stop_art_wren_check((int)$u['id'], $node); }   // 2.9.89 Wren's letters: arriving in an area, the area Mending or Thriving (once each)
     if (!$peek) { require_once __DIR__ . '/destination.php'; $tsCap = dest_resume_html($u) . $tsCap; }   // 2.9.86: the 'Heading to ...' strip sits down with the villagers (it was a big box above the picture)
     if ($tsCap !== '') $opts['side'] = $tsCap;
     $mkCss = '';
