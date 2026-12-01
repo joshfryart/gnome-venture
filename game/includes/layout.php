@@ -127,6 +127,7 @@ function page_header(string $title, bool $admin = false): void
 <?php if (!$admin && $u && $page === 'gnome.php' && function_exists('home_slim_on') && home_slim_on()): /* the interactive hovel room on the slim home's Today tab (lamp switch, the gnome's bubble); on every tab of the page, because the tabs swap in place (AJAX_PAGES) */ ?><script src="<?= e(url('assets/hovelroom.js?v=' . APP_VERSION)) ?>" defer></script><?php endif; ?>
 <?php if (!$admin && $u && $page === 'workshop.php'): ?><script src="<?= e(url('assets/workshop.js?v=' . APP_VERSION)) ?>" defer></script><?php endif; /* graphical navigation: crafting sections in the workshop popovers */ ?>
 <?php if (!$admin && $u && in_array($page, ['inventory.php', 'workshop.php'], true)): ?><script src="<?= e(url('assets/craftpop.js?v=' . APP_VERSION)) ?>" defer></script><script src="<?= e(url('assets/shpop.js?v=' . APP_VERSION)) ?>" defer></script><?php endif; /* v2.4.0: crafting scene popovers */ ?>
+<?php if (!$admin && $u && !$onboarding) echo layout_rb_assets(); /* 2.9.90 rebuild the area: actfx.css / crate.css / rebuild.css and actfx.js, each when its file is there and its switch is on */ ?>
 </head>
 <body class="<?= $admin ? 'admin' : 'game' ?><?= !$admin && $u && !$onboarding && dock_on($u) ? ' dock-on' : '' ?>"<?= $admin ? '' : ' data-area="' . e(page_area($page)) . '"' ?><?= !$admin && (in_array($page, AJAX_PAGES, true) || !empty($GLOBALS['AJAX_PAGE'])) ? ' data-ajax' : '' ?>>
 <a class="skip" href="#main">Skip to content</a>
@@ -215,11 +216,26 @@ if ($u && !$admin && !$onboarding && !in_array($page, ['adventure.php', 'world.p
   </div>
 <?php endforeach; ?>
 <?php foreach (take_flashes() as $f): if ($f['msg'] === '') continue; ?>
-  <div class="flash <?= e($f['type']) ?>" role="<?= $f['type'] === 'err' ? 'alert' : 'status' ?>"><?= e($f['msg']) ?></div>
+  <div class="flash <?= e($f['type']) ?>" role="<?= $f['type'] === 'err' ? 'alert' : 'status' ?>"<?= flash_fx_attr($f) ?>><?= e($f['msg']) ?></div>
 <?php endforeach; ?>
 <?php endif;
     if ($u && !$admin && !$onboarding && setting('stop_marks_open') === '1') { require_once __DIR__ . '/stop_mark_hooks.php'; echo mark_flags_html((int)$u['id'], $page); }   // A5/A6 lasting marks held for this page
     if (!$admin && !$onboarding && $tourStep > 0) echo tour_box($tourStep, $tourAsk, $tourArrived);
+}
+
+/**
+ * 2.9.90 rebuild the area (claude/plan-rebuild-final.md 7.3, 8): the stylesheets and the script of the build tasks, each only when its file is
+ * there and its switch is on, with Lasting marks on. actfx.css + actfx.js: act_fx_on. crate.css: repair_items_on. rebuild.css: area_rebuild_on.
+ */
+function layout_rb_assets(): string
+{
+    if (setting('stop_marks_open') !== '1') return '';
+    $dir = dirname(__DIR__) . '/assets/';
+    $h = '';
+    foreach (['actfx.css' => 'act_fx_on', 'crate.css' => 'repair_items_on', 'rebuild.css' => 'area_rebuild_on'] as $f => $sw)
+        if (setting($sw) === '1' && is_file($dir . $f)) $h .= '<link rel="stylesheet" href="' . e(url('assets/' . $f . '?v=' . APP_VERSION)) . '">';
+    if (setting('act_fx_on') === '1' && is_file($dir . 'actfx.js')) $h .= '<script src="' . e(url('assets/actfx.js?v=' . APP_VERSION)) . '" defer></script>';
+    return $h;
 }
 
 /** "just now", "5 min ago", "2 h ago", "3 days ago". Self-contained: layout.php runs on every page (v0.7.60 fix). */
@@ -239,7 +255,7 @@ function msglog_ago(int $s): string
 function msglog_render(): array
 {
     $log = $_SESSION['msglog'] ?? [];
-    foreach ($log as &$m) $m['new'] = 0;
+    foreach ($log as &$m) { $m['new'] = 0; unset($m['fx']); }   // 2.9.90: an act effect plays once, while its line is new
     unset($m);
     $add = [];
     if (!empty($_SESSION['new_pages'])) {
@@ -257,7 +273,7 @@ function msglog_render(): array
         if ($items) $add[] = ['k' => 'pages', 'items' => $items];
     }
     foreach (take_prizes() as $pz) $add[] = ['k' => 'prize'] + $pz;
-    foreach (take_flashes() as $f) if ($f['msg'] !== '') $add[] = ['k' => 'flash', 'type' => $f['type'] === 'err' ? 'err' : 'ok', 'msg' => $f['msg']];
+    foreach (take_flashes() as $f) if ($f['msg'] !== '') $add[] = ['k' => 'flash', 'type' => $f['type'] === 'err' ? 'err' : 'ok', 'msg' => $f['msg']] + (!empty($f['fx']) ? ['fx' => $f['fx']] : []);   // 2.9.90: an act effect rides along while new
     foreach (array_reverse($add) as $m) {
         if (($m['k'] ?? '') === 'flash') {   // v2.3.94: a repeat replaces the older line, so the log is not 20 copies of "Pick some squares first"
             $log = array_values(array_filter($log, fn($o) => !(($o['k'] ?? '') === 'flash' && $o['msg'] === $m['msg'])));
@@ -266,7 +282,7 @@ function msglog_render(): array
     }
     $log = array_slice($log, 0, 20);
     $_SESSION['msglog'] = $log;
-    $lis = '';
+    $lis = $lisFx = '';
     $new = 0;
     foreach ($log as $m) {
         $new += (int)$m['new'];
@@ -287,10 +303,14 @@ function msglog_render(): array
             $body = e($m['msg']);
             $cls = $m['type'];
         }
-        $lis .= '<li class="ml ' . $cls . ($m['new'] ? ' new' : '') . '">' . $body . ' ' . $when . '</li>';
+        $liA = '<li class="ml ' . $cls . ($m['new'] ? ' new' : '') . '"';
+        $liB = '>' . $body . ' ' . $when . '</li>';
+        $lis .= $liA . $liB;
+        $lisFx .= $liA . ($m['new'] && ($m['k'] ?? '') === 'flash' ? flash_fx_attr($m) : '') . $liB;   // 2.9.90: data-fx on the new flash line, in one list only (the side one)
     }
     $list = $lis !== '' ? '<ul class="mllist">' . $lis . '</ul>' : '<p class="muted mlempty">Nothing yet. Messages about what you do show up here.</p>';
-    $side = '<section class="msglog mlside" aria-label="Messages"><h3>🔔 Messages' . ($new ? ' <b class="mlnew">' . $new . ' new</b>' : '') . '</h3>' . $list . '</section>';
+    $listFx = $lisFx !== '' ? '<ul class="mllist">' . $lisFx . '</ul>' : $list;
+    $side = '<section class="msglog mlside" aria-label="Messages"><h3>🔔 Messages' . ($new ? ' <b class="mlnew">' . $new . ' new</b>' : '') . '</h3>' . $listFx . '</section>';
     $latest = $log[0] ?? null;
     $peek = $latest ? trim(html_entity_decode(strip_tags($latest['k'] === 'flash' ? $latest['msg'] : ($latest['k'] === 'prize' ? $latest['icon'] . ' ' . $latest['title'] . ' ' . $latest['big'] : '📖 New Almanac page')))) : 'No messages yet';
     $top = '<details class="msglog top' . ($new ? ' hasnew' : '') . ($latest && $latest['new'] && ($latest['type'] ?? '') === 'err' ? ' haserr' : '') . '"><summary><span class="mlbell" aria-label="Messages">🔔</span><span class="mlpeek">' . e(mb_strimwidth($peek, 0, 90, '…')) . '</span>'

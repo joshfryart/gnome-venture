@@ -15,6 +15,7 @@ $BASE = $argv[2];
 $fails = 0;
 function ok(string $what, bool $cond, string $extra = ''): void { global $fails; echo ($cond ? 'ok   ' : 'FAIL ') . $what . ($cond ? '' : "  ($extra)") . "\n"; if (!$cond) $fails++; }
 function setg(string $k, string $v): void { set_setting($k, $v); setting('__reload__'); mkf_cache_reset(); }
+setg('repair_items_on', '0');   // 2.9.90 core pin (plan-rebuild-final.md 10): no repair crates, so this suite keeps testing the bars as before
 $uid = (int)q_val("SELECT id FROM users WHERE username = 'sprout'");
 ok('player sprout exists', $uid > 0);
 $u = fn() => q_one('SELECT * FROM users WHERE id = ?', [$uid]);

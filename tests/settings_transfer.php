@@ -118,6 +118,12 @@ ok('int range', settings_validate_value($schema['stop_core'], '9')[0] === false 
 ok('select options', settings_validate_value($schema['season_mode'], 'real')[0] && !settings_validate_value($schema['season_mode'], 'x')[0]);
 ok('bool 0/1 only', settings_validate_value($schema['registration_open'], '1')[0] && !settings_validate_value($schema['registration_open'], 'yes')[0]);
 ok('text length', !settings_validate_value($schema['motd'], str_repeat('a', 5001))[0]);
+foreach (['act_fx_on', 'repair_items_on', 'area_rebuild_on', 'repair_leads_on'] as $k)   // 2.9.90 rebuild the area: four switches and repair_free_gates travel
+    ok("2.9.90 $k: a 0 / 1 switch, default 1, travels", isset($schema[$k]) && $schema[$k]['default'] === '1' && settings_transfer_excluded($k, $schema[$k]) === '' && settings_validate_value($schema[$k], '0')[0] && !settings_validate_value($schema[$k], '2')[0]);
+ok('2.9.90 repair_free_gates: int 0-20, default 4, travels', isset($schema['repair_free_gates']) && $schema['repair_free_gates']['default'] === '4' && settings_transfer_excluded('repair_free_gates', $schema['repair_free_gates']) === ''
+    && settings_validate_value($schema['repair_free_gates'], '20')[0] && !settings_validate_value($schema['repair_free_gates'], '21')[0] && !settings_validate_value($schema['repair_free_gates'], '1.5')[0]);
+$pr = settings_import_preview($file(['repair_free_gates' => '6', 'act_fx_on' => '0']));
+ok('2.9.90 an import file can carry them', $pr['ok'] && ($pr['changes']['repair_free_gates'] ?? '') === '6' && ($pr['changes']['act_fx_on'] ?? '') === '0', $pr['changes'] ?? $pr);
 
 echo "== only admins\n";
 foreach (['player' => $player, 'nobody' => null] as $who => $u) {
