@@ -336,6 +336,7 @@ function journey_hand_in(array $u, int $chapterId): array
         return [false, 'That stage is already done.'];
     }
     db()->commit();
+    require_once __DIR__ . '/journey_v2.php'; journey_v2_stage_charge($uid);   // 2.9.90 rebuild the area: the hand-in takes 30 game minutes (never blocks)
     if (setting('seals_open') === '1') { require_once __DIR__ . '/seals.php'; region_seal_check($uid, (int)$ch['region_id']); }   // 2.8.85: a stage moves the Repair row of Standing
     $nextSt = journey_status(q_one('SELECT * FROM users WHERE id = ?', [$uid]) ?: $u, $ch);   // v1.0.0: say what comes next
     $tail = $nextSt['complete'] ? ' Everything is built: finish the chapter!' : ($nextSt['next_stage'] ? ' Next: ' . preg_replace('/\s*\(.*\)$/', '', (string)$nextSt['next_stage']['label']) . '.' : '');

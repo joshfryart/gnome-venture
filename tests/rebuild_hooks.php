@@ -74,7 +74,7 @@ $lid = (int)$vloc['id'];
 $GLOBALS['rblid'] = $lid;
 $moveTo = function () use ($uid, $lid): void {
     q("DELETE FROM expeditions WHERE user_id = ? AND status = 'active'", [$uid]);
-    q('UPDATE users SET location_id = ?, coins = 100000, energy = 50 WHERE id = ?', [$lid, $uid]);
+    q('UPDATE users SET location_id = ?, coins = 100000, energy = 50, game_minute = 360 WHERE id = ?', [$lid, $uid]);   // 2.9.90 times: acts take minutes by kind now, so each go starts at 06:00 (the offer follows the time of day)
 };
 $mend = $acts['mend_board'];
 $runMend = function (int $start) use ($uid, $vloc, $lid, $u, $mend, $reset): array {   // mend_board (Repairs) with the bar at $start: [lines, bar after]
