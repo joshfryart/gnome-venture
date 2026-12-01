@@ -161,6 +161,7 @@
     f.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
     ask(f.hasAttribute('data-sform') ? f.getAttribute('action') : box.getAttribute('data-url'), { method: 'POST', body: fd, credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch' } }).then(function (res) {
       fill(box, res);
+      if (res && window.gvActFx) { var rfx = res.fx || ((res.toasts || []).filter(function (t) { return t && t.fx; })[0] || {}).fx; if (rfx) window.gvActFx(rfx, box.querySelector('.vmsg') || box); }   // 2.9.90: the act effect (assets/actfx.js), after the result is on screen
       if (res && res.sart && window.gvSartTake) window.gvSartTake(res.sart);   // 2.9.81: the stop-state card follows (a Rest stop card action)
       xdoSync();   // 2.9.89: what was done may change the place's list of things to do (the dock's Do here strip)
       var qz = box.querySelector('.quizbox') || (fd.get('do') === 'answer' ? box.querySelector('.vmsg') : null);   // 2.8.59: the Library's question (or its answer) comes back at the top of the card: bring it into view
@@ -185,7 +186,7 @@
         [].slice.call(w.children).forEach(function (d) { if (d !== open) w.removeChild(d); });
         [].slice.call(nw.children).forEach(function (d) {
           if (open && d.id === open.id) {
-            ['data-done', 'data-energy', 'data-xname', 'data-xicon'].forEach(function (a) { if (d.hasAttribute(a)) open.setAttribute(a, d.getAttribute(a)); else open.removeAttribute(a); });
+            ['data-done', 'data-energy', 'data-xname', 'data-xicon', 'data-late'].forEach(function (a) { if (d.hasAttribute(a)) open.setAttribute(a, d.getAttribute(a)); else open.removeAttribute(a); });
             before = false; return;
           }
           if (open && before) w.insertBefore(d, open); else w.appendChild(d);
@@ -209,6 +210,7 @@
     ask(box.getAttribute('data-post'), { method: 'POST', body: fd, credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch' } }).then(function (res) {
       if (res.html) {
         box.innerHTML = res.html; var r = box.querySelector('.doresult'); if (r && r.scrollIntoView) r.scrollIntoView({ block: 'nearest' });
+        if (res.fx && window.gvActFx) window.gvActFx(res.fx, r || box);   // 2.9.90: the act effect (assets/actfx.js) by the result line, which is already shown
         var dlg = box.closest('dialog');   /* 2.8.64: done today (each activity once a game day): its spot dims and the dock's Do here strip shows it as done */
         if (dlg && box.querySelector('.dodone')) {
           dlg.setAttribute('data-done', '1');

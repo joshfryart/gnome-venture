@@ -55,6 +55,34 @@ function arrange(): array
     return [$u, $n];
 }
 
+// 2.9.90 rebuild the area (plan sections 7.1, 8): 'fx' = Lasting marks and act animations on, and, when includes/repair_needs.php is absent, a stand-in
+// that says the stop's repair gate holds (the 📦 tile); prints "fx ready <stub 0|1>". 'fxoff' = the stand-in removed, the switches back to 0.
+const DDH_STUB = '/includes/repair_needs.php';
+if ($mode === 'fx' || $mode === 'fxoff') {
+    $f = $argv[1] . DDH_STUB;
+    $mine = is_file($f) && str_contains((string)file_get_contents($f), 'dock_do_here stand-in');
+    if ($mode === 'fxoff') {
+        if ($mine) unlink($f);
+        set_setting('stop_marks_open', '0'); set_setting('act_fx_on', '0');
+        echo "fx off\n"; exit(0);
+    }
+    set_setting('stop_marks_open', '1'); set_setting('act_fx_on', '1'); set_setting('repair_items_on', '1'); setting('__reload__');
+    $u = q_one("SELECT * FROM users WHERE username = 'sprout'");
+    q('DELETE FROM stop_log WHERE user_id = ?', [$u['id']]);
+    q('UPDATE users SET energy = 200, game_minute = 600 WHERE id = ?', [$u['id']]);
+    if (!is_file($f)) {
+        file_put_contents($f, "<?php\ndeclare(strict_types=1);\n// dock_do_here stand-in for the repair crates file (plan section 4 signatures): the gate of every village holds.\n"
+            . "function repair_gates_on(): bool { return stop_marks_on() && setting('repair_items_on') === '1'; }\n"
+            . "function repair_gate_state(int \$uid, array \$loc): array { return [0, 34, 1, 0, []]; }\n"
+            . "function repair_gate_filter(int \$uid, array \$loc, int \$cur, int \$pts): int { return \$pts; }\n"
+            . "function repair_gate_lines(int \$uid, array \$loc): array { return []; }\n"
+            . "function repair_gate_row_html(int \$uid, array \$loc): string { return '<div id=\"crate\">📦 crate (stand-in)</div>'; }\n");
+        $mine = true;
+    }
+    echo 'fx ready ' . ($mine ? 1 : 0) . "\n";
+    exit(0);
+}
+
 if ($mode === 'arrange') {
     [$u, $n] = arrange();
     $p = pic($u, $n);

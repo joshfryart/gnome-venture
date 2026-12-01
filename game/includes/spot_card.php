@@ -71,6 +71,25 @@ function spot_card_reply(array $u, bool $hub, int $spotId, string $msg = '', boo
     header('Content-Type: application/json; charset=utf-8');
     if (!$spot) { echo json_encode(['ok' => false, 'msg' => $msg !== '' ? $msg : 'That place is not here.', 'html' => ''], JSON_UNESCAPED_SLASHES); exit; }
     $u = q_one('SELECT * FROM users WHERE id = ?', [(int)$u['id']]);
-    echo json_encode(['ok' => $ok, 'msg' => $msg, 'html' => spot_card_html($u, $spot, $hub, $msg, $ok), 'toasts' => take_toasts()], JSON_UNESCAPED_SLASHES);
+    $html = spot_card_html($u, $spot, $hub, $msg, $ok);
+    $toasts = take_toasts();
+    $fx = spot_fx_reply($toasts);   // 2.9.90: a town square act's effect (assets/actfx.js), once
+    echo json_encode(['ok' => $ok, 'msg' => $msg, 'html' => $html, 'toasts' => $toasts] + $fx, JSON_UNESCAPED_SLASHES);
     exit;
+}
+
+/**
+ * 2.9.90 rebuild the area (claude/plan-rebuild-final.md 4, 8): the fx key of the in-place reply, ['fx' => payload] or [] (act_fx_on 0, Lasting
+ * marks off, includes/act_fx.php missing, nothing done). Same as here_fx_reply() of here_view.php, without loading that file.
+ * @param list<array> $toasts take_toasts(); they lose an fx a flash of this request put on them
+ */
+function spot_fx_reply(array &$toasts): array
+{
+    if (!function_exists('rb_fx_ready') || !rb_fx_ready() || !function_exists('act_fx_reply')) {
+        foreach ($toasts as &$t) unset($t['fx']);
+        unset($t);
+        return [];
+    }
+    $fx = act_fx_reply($toasts);
+    return $fx ? ['fx' => $fx] : [];
 }

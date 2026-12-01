@@ -13,7 +13,7 @@ async function tiles(p) {
   return p.evaluate((TILE) => {
     const plate = document.querySelector('#dockplate'), pt = plate ? plate.getBoundingClientRect().top : 1e9;
     return { plateTop: pt, name: (document.querySelector('.dockroot .dockslip:not(.dk-ghost) .dk-gname') || {}).textContent || '',
-      list: [...document.querySelectorAll(TILE)].map(e => { const r = e.getBoundingClientRect(); return { label: e.getAttribute('aria-label'), dis: e.getAttribute('aria-disabled') === 'true', why: (e.querySelector('.dk-chip') || {}).textContent || '', w: r.width, h: r.height, t: r.top, b: r.bottom, l: r.left, r: r.right }; }) };
+      list: [...document.querySelectorAll(TILE)].map(e => { const r = e.getBoundingClientRect(); return { label: e.getAttribute('aria-label'), href: e.getAttribute('href'), dis: e.getAttribute('aria-disabled') === 'true', why: (e.querySelector('.dk-chip') || {}).textContent || '', w: r.width, h: r.height, t: r.top, b: r.bottom, l: r.left, r: r.right }; }) };
   }, TILE);
 }
 const isNav = t => /^(More|Back):/.test(t.label);
@@ -75,7 +75,7 @@ async function closeCards(p) { await p.keyboard.press('Escape'); await p.waitFor
     await p.evaluate(() => { window.__stay = 'same page'; });
     const nCards = await p.evaluate(() => document.querySelectorAll('main dialog[data-xname]').length);
     // Assert: the strip lists every hidden card (not the first three), finger-sized and above the dock, paged
-    let A = await allTiles(p);
+    let A = await allTiles(p);   // (effects and Lasting marks are off here: the 2.9.90 part at the end turns them on)
     ck(`${tag} the stop has more than 7 things the picture has no spot for (arrange)`, nCards > 7, nCards);
     ck(`${tag} the Do here strip lists every one of them (${A.tiles.length} = ${nCards} cards, not capped at 3)`, A.tiles.length === nCards, A.tiles.map(t => t.label));
     ck(`${tag} the labels are the cards' names, each once`, new Set(A.tiles.map(t => t.label)).size === A.tiles.length);
@@ -159,6 +159,33 @@ async function closeCards(p) { await p.keyboard.press('Escape'); await p.waitFor
       ck(`${tag} Mossbottom: its card opens from the strip and loads (${ld})`, ld !== '' && !/Loading/.test(ld), ld);
       if (shots) await p.screenshot({ path: path.join(shots, `dodock-${w}-hub.png`) });
     }
+    // 2.9.90 rebuild the area: with Lasting marks and act animations on, an act done from the strip's card answers with fx (and plays it); while a
+    // repair gate holds, the 📦 tile is first in the strip and goes to the stop card's crate row
+    arrange();
+    const fxr = execFileSync('php', ['-d', 'session.save_path=/tmp', path.join(__dirname, 'dock_do_here.php'), game, 'fx']).toString().trim();
+    try {
+      await p.goto(base + '/here.php', { waitUntil: 'networkidle' }); await settle(p);
+      A = await allTiles(p);
+      if (/ 1$/.test(fxr)) {
+        const first = A.pages[0].list[0] || {};
+        ck(`${tag} a repair gate holds: the 📦 Crate tile is first in the Do here strip`, first.label === 'Crate' && !first.dis, A.pages[0].list.map(t => t.label));
+        const href = first.href;   // read on the strip's first page
+        ck(`${tag} the Crate tile links to the card's crate row (#crate)`, /here\.php#crate$/.test(href || ''), href);
+      } else console.log('skip the 📦 tile (the real repair crates file is there: its own suite)');
+      let fx = null;
+      const onResp = async (r) => { if (/town\.php/.test(r.url()) && r.request().method() === 'POST') { try { const j = await r.json(); if (j && 'html' in j) fx = j.fx || false; } catch (e) {} } };
+      p.on('response', onResp);
+      const t0 = A.tiles.find(t => !t.dis && t.label !== 'Crate');
+      if (t0 && await tapTile(p, t0.label)) {
+        await p.evaluate(() => { window.__afx = 0; new MutationObserver(() => { if (document.querySelector('.afx')) window.__afx = 1; }).observe(document.documentElement, { childList: true, subtree: true }); });
+        const res = await actInOpenCard(p);
+        ck(`${tag} an act from the strip (${t0.label}): the reply has fx ${JSON.stringify(fx)}`, !!(fx && fx.k), { res, fx });
+        ck(`${tag} and its effect played (assets/actfx.js)`, await p.evaluate(() => window.__afx === 1));
+        await closeCards(p);
+      } else ck(`${tag} a strip activity to do with effects on`, false, A.tiles.map(t => t.label));
+      p.off('response', onResp);
+      ck(`${tag} no script errors with effects on`, errs.length === 0, errs);
+    } finally { execFileSync('php', ['-d', 'session.save_path=/tmp', path.join(__dirname, 'dock_do_here.php'), game, 'fxoff']); }
     await c.close();
   }
   await b.close();

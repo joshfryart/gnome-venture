@@ -462,8 +462,54 @@ function here_do_reply(array $u, string $slug, string $msg, bool $ok, string $ba
     $html = in_array((string)$a['kind'], ['buy', 'snack'], true) ? here_stall_row_html($u, $node, $back, $a, $isDone, $msg, $ok) : here_do_block($u, $node, $back, $a, $isDone, $msg, $ok);
     [$hdrE, $hdrMax] = current_energy($u);   // the header pills follow the result (assets/hubscene.js)
     require_once __DIR__ . '/stops.php';
-    echo json_encode(['ok' => $ok, 'msg' => $msg, 'html' => $html, 'toasts' => take_toasts(), 'perks' => stop_perk_body($u, $node), 'sart' => (function () use ($u): string { if (setting('stop_art_states_open') !== '1') return ''; require_once __DIR__ . '/stop_art.php'; return stop_art_card_here($u); })(), 'hdr' => ['energy' => (int)$hdrE, 'max' => (int)$hdrMax, 'title' => energy_line($u), 'next' => energy_next_text($u), 'coins' => (int)$u['coins'], 'coins_label' => money((int)$u['coins']), 'coins_text' => number_format((int)$u['coins'])]], JSON_UNESCAPED_SLASHES);
+    $toasts = take_toasts();
+    $fx = here_fx_reply($toasts);   // 2.9.90: the act effect (assets/actfx.js), once
+    echo json_encode(['ok' => $ok, 'msg' => $msg, 'html' => $html, 'toasts' => $toasts, 'perks' => stop_perk_body($u, $node), 'sart' => (function () use ($u): string { if (setting('stop_art_states_open') !== '1') return ''; require_once __DIR__ . '/stop_art.php'; return stop_art_card_here($u); })(), 'hdr' => ['energy' => (int)$hdrE, 'max' => (int)$hdrMax, 'title' => energy_line($u), 'next' => energy_next_text($u), 'coins' => (int)$u['coins'], 'coins_label' => money((int)$u['coins']), 'coins_text' => number_format((int)$u['coins'])]] + $fx, JSON_UNESCAPED_SLASHES);
     exit;
+}
+
+/**
+ * 2.9.90 rebuild the area (claude/plan-rebuild-final.md 4, 8): the fx key of an in-place JSON reply (here_do_reply, spot_card_reply): ['fx' => payload]
+ * or [] (act_fx_on 0, Lasting marks off, includes/act_fx.php missing, nothing done). The toasts lose an fx a flash of this request put on them.
+ * @param list<array> $toasts take_toasts()
+ */
+function here_fx_reply(array &$toasts): array
+{
+    if (!function_exists('rb_fx_ready') || !rb_fx_ready() || !function_exists('act_fx_reply')) {
+        foreach ($toasts as &$t) unset($t['fx']);
+        unset($t);
+        return [];
+    }
+    $fx = act_fx_reply($toasts);
+    return $fx ? ['fx' => $fx] : [];
+}
+
+/**
+ * 2.9.90: why a stop act cannot start now because it would run past the stop's closing time (plan section 3): "Too late today (needs 45 min before
+ * 22:00)." The minutes are the act's own (stop_time_key, gclock_stop_key of game_clock.php when that is there). '' = it can start (or the stop is
+ * shut anyway: the card says so), the game clock is off, or the act takes no time.
+ */
+function here_too_late(array $u, array $node, array $a): string
+{
+    if (!function_exists('gclock_on') || !gclock_on() || !function_exists('stop_time_key')) return '';
+    $min = gclock_time_cost(stop_time_key($a));
+    if ($min <= 0) return '';
+    $why = gclock_closed_reason($u, $node, $min);
+    if ($why === null || !str_starts_with($why, 'Too late')) return '';
+    $close = gclock_place_hours($node)[1];
+    return 'Too late today (needs ' . $min . ' min before ' . sprintf('%02d:%02d', intdiv($close, 60) % 24, $close % 60) . ').';
+}
+
+/**
+ * 2.9.90 repair crates (plan 7.1): the stop's Repairs bar is held at a gate (repair_gate_state of repair_needs.php says held): the Do here strip
+ * shows a 📦 tile first, which goes to the crate row (#crate) of the stop card. False when the gates task's file is missing or its switch is off.
+ */
+function here_crate_held(array $u, array $node): bool
+{
+    if (($node['kind'] ?? '') !== 'village' || setting('stop_marks_open') !== '1' || setting('repair_items_on') !== '1' || !function_exists('rb_fn') || !rb_fn('repair_needs', 'repair_gate_state')) return false;
+    if (function_exists('repair_gates_on') && !repair_gates_on()) return false;
+    try { $st = (array)repair_gate_state((int)$u['id'], $node); } catch (Throwable $e) { return false; }
+    return !empty($st[2]);
 }
 
 /** v2.5.49: the stall fronts of a rest stop (a layout spot that behaves as 'shops'; the market stop pictures' stall). The stop's own stalls are its buy / snack activities
@@ -836,6 +882,7 @@ function here_view(array $u, array $node, bool $debug = false, string $open = ''
  * today were left out, so the rest showed up only after a reload. Now it is all of them:
  *   ['t' => 'act', 'a' => stop act row, 'done' => bool]   a rest stop's activity (stop_pool offer) that has no "Do" front on the picture; done today = listed, greyed
  *   ['t' => 'spot', 'k' => key, 's' => town_spots row]   a town's named place (a third special...) that its picture has no slot for
+ *   ['t' => 'crate']   2.9.90: first, while the stop's Repairs bar is held at a repair gate (the 📦 tile goes to the card's #crate row)
  * Pure read. $L = the picture's layout, $spots = here_spots() for it.
  */
 function here_extra_list(array $u, array $node, array $spots, string $kind, array $L, bool $peek = false): array
@@ -854,6 +901,7 @@ function here_extra_list(array $u, array $node, array $spots, string $kind, arra
             else $todo[] = ['t' => 'act', 'a' => $a, 'done' => false];
         }
         $out = array_merge($todo, $later);   // what can still be done first, in the stop's own order; the ones done today after them
+        if (here_crate_held($u, $node)) array_unshift($out, ['t' => 'crate']);   // 2.9.90: the 📦 tile first while a repair gate holds
     }
     if ($kind === 'town') {
         $slots = [];
@@ -877,11 +925,16 @@ function here_extra_do(array $u, array $node, string $back, array $spots, string
     if (!dock_on($u)) return '';
     $h = '';
     foreach (here_extra_list($u, $node, $spots, $kind, $L, $peek) as $x) {
+        if ($x['t'] === 'crate') {   // 2.9.90: no card: the tile goes to the stop card's crate row
+            $h .= '<a class="hxcrate" hidden href="' . e(url(($peek ? 'here.php?hub=1' : 'here.php') . '#crate')) . '" data-xname="Crate" data-xicon="📦" data-xhref="' . e(url(($peek ? 'here.php?hub=1' : 'here.php') . '#crate')) . '"></a>';
+            continue;
+        }
         if ($x['t'] === 'act') {
             $a = $x['a'];
             $id = 'x-do-' . preg_replace('/[^a-z0-9_-]/', '-', strtolower((string)$a['slug']));
             $inner = '<div class="doblock" data-slug="' . e((string)$a['slug']) . '" data-post="' . e(url('town.php')) . '">' . here_do_block($u, $node, $back, $a, $x['done']) . '</div>';
-            $attrs = ' data-xicon="' . e((string)$a['icon']) . '"' . ($x['done'] ? ' data-done="1"' : '') . ((int)($a['energy'] ?? 0) > 0 ? ' data-energy="' . (int)$a['energy'] . '"' : '');
+            $late = $x['done'] ? '' : here_too_late($u, $node, $a);   // 2.9.90: greyed "too late" (the act's own minutes would run past closing)
+            $attrs = ' data-xicon="' . e((string)$a['icon']) . '"' . ($x['done'] ? ' data-done="1"' : '') . ((int)($a['energy'] ?? 0) > 0 ? ' data-energy="' . (int)$a['energy'] . '"' : '') . ($late !== '' ? ' data-late="' . e($late) . '"' : '');
             $name = (string)$a['name'];
         } else {
             $s = $x['s']; $hq = ($node['kind'] ?? '') === 'hub' ? 'hub=1&' : '';

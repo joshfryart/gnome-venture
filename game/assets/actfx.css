@@ -1,0 +1,83 @@
+/* 2.9.90 rebuild the area: act animations (claude/plan-rebuild-final.md section 8; assets/actfx.js window.gvActFx). Emoji and CSS only.
+   CSP style-src 'self': every look is a class here. actfx.js places the box with el.animate() (left / top), never a style attribute.
+   One overlay div.afx (aria-hidden, no pointer events) of 160 x 96 near the anchor; 3-8 span.afx-i inside. Classes:
+     afx-m main icon (bigger)     afx-s spread (afx-n1..n8 pick a slot)     afx-b burst (afx-n1..n8 pick a direction)
+     afx-n1..n8 slot + stagger    afx-w1..w9 wait (tenths of a second, after the stagger)     afx-t2..t12 duration (tenths)     afx-x2 / x3 repeats
+     animation: afx-swing afx-burst afx-arc (afx-arcR mirrored) afx-drop afx-sweep (new keyframes) and afx-pop afx-shake afx-wig afx-flip afx-no
+     afx-stamp afx-rise afx-petal (style.css) afx-glow (dkglow, dock.css; no effect without it). afx-fadein: appears with an opacity fade.
+   Reduced motion / slow device: one afx-still icon, an opacity fade of 0.4 s. */
+.afx { position: fixed; left: 0; top: 0; z-index: 66; width: 160px; height: 96px; pointer-events: none; overflow: hidden; font-size: 20px; line-height: 1; user-select: none; }
+.afx-i { position: absolute; left: calc(50% - .5em); top: calc(50% - .5em); width: 1em; height: 1em; text-align: center; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", system-ui, sans-serif; animation-duration: .5s; animation-timing-function: ease-out; animation-fill-mode: both; transform-origin: 50% 60%; }
+.afx-m { font-size: 1.6em; }
+.afx-word { width: auto; left: 0; right: 0; margin: 0 auto; top: calc(50% - .7em); height: auto; max-width: max-content; padding: 2px 8px; white-space: nowrap; font: 800 18px/1.2 system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #9b2a14; background: #fff6dc; border: 3px solid #9b2a14; border-radius: 4px; }
+.afx-dot { font-size: .7em; }
+
+/* the slots (afx-s) and burst directions (afx-b) of the eight staggered items */
+.afx-n1 { --bx: -58px; --by: -30px; --ax: -60px; --dx: -40px; --r: 300deg; animation-delay: 0s; }
+.afx-n2 { --bx: 56px; --by: -28px; --ax: 60px; --dx: 30px; --r: -280deg; animation-delay: .04s; }
+.afx-n3 { --bx: 0px; --by: -42px; --ax: -50px; --dx: -10px; --r: 340deg; animation-delay: .08s; }
+.afx-n4 { --bx: -48px; --by: 26px; --ax: 50px; --dx: 44px; --r: -320deg; animation-delay: .12s; }
+.afx-n5 { --bx: 50px; --by: 28px; --ax: -56px; --dx: -26px; --r: 260deg; animation-delay: .16s; }
+.afx-n6 { --bx: -70px; --by: 0px; --ax: 56px; --dx: 18px; --r: -360deg; animation-delay: .2s; }
+.afx-n7 { --bx: 70px; --by: 4px; --ax: -44px; --dx: -50px; --r: 320deg; animation-delay: .24s; }
+.afx-n8 { --bx: 22px; --by: 40px; --ax: 44px; --dx: 36px; --r: -300deg; animation-delay: .28s; }
+.afx-s.afx-n1 { left: 18%; top: 58%; }
+.afx-s.afx-n2 { left: 72%; top: 54%; }
+.afx-s.afx-n3 { left: 45%; top: 12%; }
+.afx-s.afx-n4 { left: 30%; top: 22%; }
+.afx-s.afx-n5 { left: 60%; top: 20%; }
+.afx-s.afx-n6 { left: 8%; top: 30%; }
+.afx-s.afx-n7 { left: 82%; top: 30%; }
+.afx-s.afx-n8 { left: 45%; top: 66%; }
+.afx-arcR { --ax: 60px; }
+.afx-w1 { animation-delay: .1s; } .afx-w2 { animation-delay: .2s; } .afx-w3 { animation-delay: .3s; } .afx-w4 { animation-delay: .4s; } .afx-w5 { animation-delay: .5s; }
+.afx-w6 { animation-delay: .6s; } .afx-w7 { animation-delay: .7s; } .afx-w8 { animation-delay: .8s; } .afx-w9 { animation-delay: .9s; }
+.afx-t2 { animation-duration: .2s; } .afx-t3 { animation-duration: .3s; } .afx-t4 { animation-duration: .4s; } .afx-t5 { animation-duration: .5s; } .afx-t6 { animation-duration: .6s; }
+.afx-t7 { animation-duration: .7s; } .afx-t8 { animation-duration: .8s; } .afx-t9 { animation-duration: .9s; } .afx-t10 { animation-duration: 1s; } .afx-t12 { animation-duration: 1.2s; }
+.afx-x2 { animation-iteration-count: 2; } .afx-x3 { animation-iteration-count: 3; }
+
+.afx-swing { animation-name: fxSwing; transform-origin: 50% 90%; }
+.afx-burst { animation-name: fxBurst; }
+.afx-arc { animation-name: fxArc; }
+.afx-drop { animation-name: fxDrop; }
+.afx-sweep { animation-name: fxSweep; }
+.afx-pop { animation-name: gvPop; }
+.afx-shake { animation-name: gvshake; }
+.afx-wig { animation-name: gvWig; }
+.afx-flip { animation-name: gvFlip; }
+.afx-no { animation-name: gvNo; }
+.afx-stamp { animation-name: gvStamp; }
+.afx-rise { animation-name: gvRise; }
+.afx-petal { animation-name: gvPetal; animation-timing-function: linear; }
+.afx-glow { animation-name: dkglow; border-radius: 50%; }
+.afx-fadein { opacity: 0; transition: opacity .2s ease-out; }
+.afx-fadein.afx-on { opacity: 1; }
+.afx-fadein.afx-n2 { transition-delay: .12s; } .afx-fadein.afx-n3 { transition-delay: .24s; } .afx-fadein.afx-n4 { transition-delay: .36s; }
+
+/* the milestone banner (a second effect): under the header, rises in (dkrise), petals fall from it */
+.afx-ban { position: fixed; left: 0; right: 0; top: 0; z-index: 66; width: max-content; max-width: calc(100vw - 32px); margin: 0 auto; padding: 6px 14px; pointer-events: none; overflow: visible;
+  font: 800 15px/1.25 system-ui, sans-serif; color: #2a1a10; background: #f2e4c0; border: 3px solid #2a1a10; border-radius: 6px; box-shadow: 0 4px 14px rgba(0, 0, 0, .3);
+  animation: dkrise .45s ease-out both; text-align: center; white-space: normal; }
+.afx-ban .afx-i { top: 100%; font-size: 18px; }
+.afx-ban .afx-s.afx-n1 { left: 6%; } .afx-ban .afx-s.afx-n2 { left: 28%; } .afx-ban .afx-s.afx-n3 { left: 50%; } .afx-ban .afx-s.afx-n4 { left: 72%; } .afx-ban .afx-s.afx-n5 { left: 92%; }
+
+/* the still icon (reduced motion, slow device): shown, then an opacity fade of 0.4 s */
+.afx-still { font-size: 1.6em; animation: none; opacity: 1; transition: opacity .4s linear; }
+.afx-still.afx-out, .afx-ban.afx-out { opacity: 0; transition: opacity .4s linear; }
+
+/* small landscape screens (the 915 x 412 dock): smaller emoji */
+@media (max-height: 419px) {
+  .afx { font-size: 16px; }
+  .afx-word { font-size: 15px; }
+  .afx-ban { font-size: 13px; padding: 4px 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .afx-i, .afx-ban { animation: none !important; }
+  .afx-fadein { transition: none; opacity: 1; }
+}
+
+@keyframes fxArc { 0% { transform: translate(var(--ax, -60px), 14px) scale(.7); opacity: 0; } 15% { opacity: 1; } 50% { transform: translate(calc(var(--ax, -60px) / 2), -26px) scale(1); } 100% { transform: translate(0, 0) scale(1); opacity: 1; } }
+@keyframes fxBurst { 0% { transform: translate(0, 0) scale(.3); opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(var(--bx, 0px), var(--by, -30px)) scale(1); opacity: 0; } }
+@keyframes fxSwing { 0% { transform: rotate(-35deg); } 45% { transform: rotate(28deg); } 70% { transform: rotate(-8deg); } 100% { transform: rotate(0); } }
+@keyframes fxDrop { 0% { transform: translateY(-46px); opacity: 0; } 20% { opacity: 1; } 65% { transform: translateY(4px); } 82% { transform: translateY(-5px); } 100% { transform: translateY(0); opacity: 1; } }
+@keyframes fxSweep { 0% { transform: translateX(-50px) rotate(-10deg); opacity: 0; } 20% { opacity: 1; } 55% { transform: translateX(40px) rotate(10deg); } 100% { transform: translateX(0) rotate(0); opacity: 1; } }
