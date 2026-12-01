@@ -23,6 +23,7 @@ curl -s -c $J -b $J "$BASE/login.php" -o $TD/l.html
 curl -s -c $J -b $J -X POST "$BASE/login.php" --data-urlencode "csrf=$(tok $TD/l.html)" -d username=sprout --data-urlencode 'password=TestPass123!' -o /dev/null
 setg() { php -r '$_SERVER["SCRIPT_NAME"] = "/index.php"; require $argv[1] . "/includes/bootstrap.php"; set_setting($argv[2], $argv[3]);' "$GAME" "$1" "$2"; }
 page() { curl -s -b $J -c $J "$BASE/$1" -o $TD/p.html -w '%{http_code}'; }
+present() { for f in actfx.css actfx.js crate.css rebuild.css; do [ -e "$GAME/assets/$f" ] && echo "assets/$f"; done | sort -u | tr '\n' ' ' | sed 's/ $//'; }   # a build task's real file (2.9.90 task 4: crate.css)
 links() { grep -o 'assets/\(actfx\|crate\|rebuild\)\.\(css\|js\)' $TD/p.html | sort -u | tr '\n' ' ' | sed 's/ $//'; }
 echo "== HTTP"
 for m in 0 1; do

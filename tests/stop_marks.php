@@ -204,6 +204,28 @@ if ($lore) {
     $sum = 0; foreach (array_keys(MARK_BARS) as $b) $sum += stop_meter_get($uid, (int)$market['id'], $b);
     ok('an act at the town feeds a bar', $okDo && $sum > 0, $msg);
 } else ok('the town offers an act that needs no pick today', false);
+echo "== 2.9.90 repair crates on (repair_needs.php): decay under a paid gate, the latch waits for the crate\n";
+if (rb_load('repair_needs')) {
+    setg('stop_marks_open', '1'); setg('repair_items_on', '1');
+    $cbv = q_one("SELECT l.* FROM locations l JOIN regions g ON g.id = l.region_id WHERE g.code = 'CB' AND l.kind = 'village' ORDER BY l.id LIMIT 1");
+    $cid = (int)$cbv['id'];
+    q('DELETE FROM stop_prog WHERE user_id = ?', [$uid]); q('DELETE FROM stop_marks WHERE user_id = ?', [$uid]); mark_latched($uid, $cid, true);
+    stop_prog_set($uid, $cid, 'meter:repairs', 40, ['d' => $today(), 'mk' => 1]);
+    ok('a tier 3 village at Repairs 40: gate 34 counts as paid (first read)', repair_gate_paid($uid, $cbv) === 34);
+    setg('mark_decay', '1');
+    $sleep(5);
+    ok('mark_decay 1, 5 days: the bar drops to 35, the paid gate stays', mark_bar_get($uid, $cid, 'repairs') === 35 && repair_gate_paid($uid, $cbv) === 34);
+    setg('mark_decay', '0');
+    stop_prog_set($uid, $cid, 'meter:repairs', 95, ['d' => $today(), 'mk' => 1]);
+    q("UPDATE stop_prog SET n = 67 WHERE user_id = ? AND location_id = ? AND k = 'gate:repairs'", [$uid, $cid]);
+    ok('95 + 11 with gate 100 unpaid: held at 99, no latch, 7 banked', mark_bar_add($uid, $cbv, 'repairs', 11) === [99, null] && !isset(mark_latched($uid, $cid)['repairs']) && repair_bank($uid, $cid) === 7);
+    $fine = (string)q_val("SELECT i.slug FROM gatherables g JOIN items i ON i.id = g.item_id WHERE g.rarity = 'uncommon' ORDER BY i.base_price LIMIT 1");
+    give_item($uid, (int)q_val("SELECT id FROM items WHERE slug = 'timber-plank'"), 2); give_item($uid, (int)q_val('SELECT id FROM items WHERE slug = ?', [$fine]), 1);
+    $pl = repair_plan($uid, $cbv);
+    [$okC, $msgC] = repair_crate_hand_in($u(), $cbv, 100, repair_crate_pick($uid, $pl['gates'][100], 'CB')['pick']);
+    ok('the crate: latched with its perk line', $okC && isset(mark_latched($uid, $cid, true)['repairs']) && str_contains($msgC, 'for good'), $msgC);
+    setg('repair_items_on', '0');
+}
 setg('stop_marks_open', '0');
 foreach (['stop_marks', 'stop_mark_use', 'stop_prog', 'stop_log', 'player_perks'] as $t) q("DELETE FROM $t WHERE user_id = ?", [$uid]);
 echo $fails ? "$fails FAILED\n" : "all ok\n";
