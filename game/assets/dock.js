@@ -438,10 +438,11 @@
       return o;
     }
     if (a.remote && a.remote.hereDo) {   // the Here picture: every doable thing the picture has no spot for (hidden cards from the server, includes/here_view.php here_extra_do); each tile opens its card
-      var ds = [].slice.call(document.querySelectorAll('main dialog[data-xname]')), en = D.plate && D.plate.energy ? +D.plate.energy[0] : -1;   /* 2.9.89: all of them (it was the first three), read again at every draw */
+      var ds = [].slice.call(document.querySelectorAll('main dialog[data-xname], main .hxdo a[data-xhref]')), en = D.plate && D.plate.energy ? +D.plate.energy[0] : -1;   /* 2.9.89: all of them (it was the first three), read again at every draw; 2.9.90: the 📦 crate tile (a link, first) */
       o.menu = ds.map(function (e) {
-        var cost = parseInt(e.getAttribute('data-energy'), 10) || 0, why = e.hasAttribute('data-done') ? 'done today' : (cost > 0 && en >= 0 && en < cost ? 'no energy' : '');   /* 2.8.64: done in place today = done (once a game day); 2.9.89: not enough energy for it */
-        return { label: e.getAttribute('data-xname'), icon: e.getAttribute('data-xicon') || 'dohere', href: '', menu: [], why: why, badge: '', mlabel: '', remote: {}, cands: [], rem: remKey({ dlg: e }) };
+        if (e.hasAttribute('data-xhref')) return { label: e.getAttribute('data-xname'), icon: e.getAttribute('data-xicon') || '📦', href: e.getAttribute('data-xhref'), menu: [], why: '', badge: '', mlabel: '', remote: {}, cands: [] };   /* 2.9.90: goes to the stop card's crate row */
+        var cost = parseInt(e.getAttribute('data-energy'), 10) || 0, why = e.hasAttribute('data-done') ? 'done today' : e.hasAttribute('data-late') ? 'too late' : (cost > 0 && en >= 0 && en < cost ? 'no energy' : '');   /* 2.8.64: done in place today = done (once a game day); 2.9.89: not enough energy for it; 2.9.90: it would run past closing */
+        return { label: e.getAttribute('data-xname'), icon: e.getAttribute('data-xicon') || 'dohere', href: '', menu: [], why: why, whyLong: why === 'too late' ? e.getAttribute('data-late') : '', badge: '', mlabel: '', remote: {}, cands: [], rem: remKey({ dlg: e }) };
       });
       o.big = true;   // a long list pages (stripHTML), finger-sized tiles
       if (!o.menu.length) o.why = 'nothing more';
@@ -584,7 +585,7 @@
     if (slip === 'sel') return tendOn ? tendStrips() : selStrips();
     if (slip === 'actL' || slip === 'actR') {
       a = ACT[slip === 'actL' ? 'L' : 'R'];
-      return a ? [{ items: a.menu.map(function (t) { return { href: t.href, label: t.label, icon: t.icon, badge: t.badge, why: t.why, on: !!(t.pr && t.on), pr: t.pr, rem: t.rem }; }), label: a.mlabel || a.label, flat: true, side: 'C', en: 'l', pin: pinSide() === (slip === 'actL' ? 'L' : 'R'), big: !!a.big }] : [];
+      return a ? [{ items: a.menu.map(function (t) { return { href: t.href, label: t.label, icon: t.icon, badge: t.badge, why: t.why, whyLong: t.whyLong, on: !!(t.pr && t.on), pr: t.pr, rem: t.rem }; }), label: a.mlabel || a.label, flat: true, side: 'C', en: 'l', pin: pinSide() === (slip === 'actL' ? 'L' : 'R'), big: !!a.big }] : [];
     }
     D.menus.forEach(function (x) { if (x.k === slip) m = x; });
     return m ? [{ items: m.tiles, label: m.name, flat: false, side: (slip === 'you' || slip === 'hobby') ? 'L' : 'R', en: m.k }] : [];
@@ -612,7 +613,7 @@
       var r = i < n - 1 ? (i % 2 ? -1 : 1) : 0, l = i > 0 ? -prev : 0, ps, fromRight = s.flat || s.side !== 'R', rem = t.rem !== undefined && !t.why, link = t.href && !t.why && !rem;
       prev = r; ps = place(g, startX + tw * (i + .5), -(th / 2 + 9)); top = Math.min(top, ps.y - th / 2 - (t.on ? 4 : 0) - (t.why ? 12 : 0) - 6);
       o += pc({ x: ps.x - tw / 2, y: ps.y - th / 2 - (t.on ? 4 : 0), w: tw, h: th, rot: ps.rot, tabs: [0, r, 0, l], seed: i + 40, en: t.cls === 'do' ? 'hobby' : t.cls === 'danger' ? 'tog' : (s.en || 'l'), dis: !!t.why, ring: !!t.on, lamp: !!(t.pr && t.on), tag: rem ? 'button' : link ? 'a' : 'span', cls: 'tile' + (t.on ? ' on' : '') + (t.pr && t.on ? ' pressed' : '') + (t.why ? ' dis' : '') + (t.cls ? ' ' + t.cls : ''),
-        attrs: (rem ? 'data-rem="' + t.rem + '"' : link ? 'href="' + esc(t.href) + '"' : 'aria-disabled="true"') + (t.pr ? ' aria-pressed="' + (t.on ? 'true' : 'false') + '"' : t.on ? ' aria-current="page"' : '') + ' aria-label="' + esc(t.aria || t.label) + '"' + (t.why && !t.nav ? ' title="' + esc(t.label + ': ' + t.why) + '"' : ''), o: fromRight ? i : n - 1 - i, fx: fromRight ? 22 : -22,
+        attrs: (rem ? 'data-rem="' + t.rem + '"' : link ? 'href="' + esc(t.href) + '"' : 'aria-disabled="true"') + (t.pr ? ' aria-pressed="' + (t.on ? 'true' : 'false') + '"' : t.on ? ' aria-current="page"' : '') + ' aria-label="' + esc(t.aria || t.label) + '"' + (t.why && !t.nav ? ' title="' + esc(t.label + ': ' + (t.whyLong || t.why)) + '"' : ''), o: fromRight ? i : n - 1 - i, fx: fromRight ? 22 : -22,
         inner: ic(t.icon) + '<span class="lb">' + esc(t.label) + '</span>' + (t.badge && !t.why ? '<b class="badge">' + esc(t.badge) + '</b>' : '') + (t.why ? '<span class="chip">' + esc(t.why) + '</span>' : '') + (t.pr && t.on && !t.why ? '<span class="onmark" aria-hidden="true">\u2713 ON</span>' : '') });
     });
     var f = place(g, startX + tw / 2, -(th / 2 + 9)), up = s.items.some(function (t) { return t.why; }) ? 14 : 0;   // the name sits above the "why" tags
@@ -980,6 +981,7 @@
       stBusy = false; if (!j || !j.plate || !D) return;
       takeState(j);
       if (j.sart && window.gvSartTake) window.gvSartTake(j.sart);
+      if (j.fx && window.gvActFx) window.gvActFx(j.fx, null);   // 2.9.90: a background reply that carries an act effect (assets/actfx.js; anchor: the tile tapped)
       if (typeof j.garden === 'number') D.menus.forEach(function (m) { m.tiles.forEach(function (t) { if (t.slug === 'garden') t.badge = j.garden > 0 ? String(j.garden) : ''; }); });
       render(); energyFx(); timeFx();
     }).catch(function () { stBusy = false; });
