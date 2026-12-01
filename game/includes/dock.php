@@ -278,6 +278,7 @@ function dock_now(array $u): array
         if ((int)($loc['region_id'] ?? 0) > 0) {
             require_once __DIR__ . '/trail_sights.php'; require_once __DIR__ . '/trail_sights_v2.php';
             if (sights_v2_on()) { [$have, $tot] = sights_v2_area_count($uid, (int)$loc['region_id']); if ($tot > 0 && $have > 0) $bits[] = 'Sights ' . $have . '/' . $tot; }
+            if (setting('area_rebuild_on') === '1' && rb_fn('area_rebuild', 'area_rb_figure') && ($rbf = area_rb_figure($uid, (int)$loc['region_id'])) !== '') $bits[] = 'Rebuilt ' . $rbf;   // 2.9.90 rebuild the area: one figure on the Now tab (never on the plate)
         }
         $row['sub'] = implode(' · ', $bits);
         $here[] = $row;

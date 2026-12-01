@@ -184,6 +184,28 @@ $act = null;
 foreach (stop_acts() as $a) if (mark_act_bars($a, stop_type_of($clo))[0] === 'repairs' && mark_base_points($a) >= 4) { $act = $a; break; }
 $lines = mark_after($U(), $clo, $act, '', false);
 ok('mark_after: the latch that lifts the area sends the Mending letter at once', count($notes()) === 2 && str_contains($lastNote(), 'is mending'), json_encode([$lines, $notes()]));
+if (is_file(APP_ROOT . '/includes/area_rebuild.php') && setting('area_rebuild_on') === '1') {
+    // 2.9.90 rebuild the area: the Rebuild milestone letters (area_rebuild.php) come after Wren's state letters of the same act, in milestone order
+    $clean(); q("DELETE FROM stop_prog WHERE user_id = ? AND k LIKE 'rb:%'", [$uid]); $relatch();
+    stop_art_wren_check($uid, $pop); area_rb_reset(); area_rb_tenths($uid, $na);   // the arrival letter; the first look at Rebuild % (silent)
+    $stamp((int)$clo['id']); $meter((int)$clo['id'], 99); $fresh(); area_rb_reset();
+    $lines = mark_after($U(), $clo, $act, '', false);
+    $n = $notes();
+    $b15 = area_rb_tenths($uid, $na) >= 150;
+    ok('2.9.90: letters in order: arrival, Mending, then First cart (when the act took Rebuild to 15%)', count($n) === ($b15 ? 3 : 2) && str_contains($n[1], 'is mending') && (!$b15 || str_contains($n[2], 'first cart')), json_encode([$n, area_rb_tenths($uid, $na)]));
+    $last = null;
+    foreach ($naVillages as $v) { if ($v === (int)$clo['id'] || isset(mark_latched($uid, $v)['repairs'])) continue; if ($last === null) { $last = $v; continue; } $latch($v); area_rb_reset(); if (area_rb_raw($uid, $na) >= 750) break; }
+    $lv = q_one('SELECT * FROM locations WHERE id = ?', [$last]);
+    $stamp($last); $meter($last, 99); $fresh(); area_rb_reset();
+    $k0 = count($notes());
+    $act2 = null;
+    foreach (stop_acts() as $a) if (mark_act_bars($a, stop_type_of($lv))[0] === 'repairs' && mark_base_points($a) >= 4) { $act2 = $a; break; }
+    $lines = mark_after($U(), $lv, $act2, '', false);
+    $new = array_slice($notes(), $k0);
+    $want = array_merge(['is thriving'], $b15 ? [] : ['first cart'], ['Scaffolds', 'half mended', 'Market day']);
+    $pos = array_map(function ($w) use ($new) { foreach ($new as $i => $t) if (str_contains($t, $w)) return $i; return -1; }, $want);
+    ok('2.9.90: an act that passes 34 and 75: Thriving first, then the 34, 50 and 75 letters in order', !in_array(-1, $pos, true) && $pos === range(0, count($want) - 1) && count($new) === count($want), json_encode([$new, area_rb_tenths($uid, $na)]));
+}
 
 if ($PORT > 0) {
     echo "== the pages\n";

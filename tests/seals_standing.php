@@ -58,6 +58,16 @@ $wp = seal_warden_message_parts($uid, $R['CA'], $R['CB']);
 ok('Warden lists the Standing of Maizehollow with missing rows (the full list)', (bool)preg_match('/Maizehollow \d+%: .*Places found/', implode(' ', $wp['rows'] ?? [])), json_encode($wp));
 $wh = seal_warden_html($wp);
 ok('2.9.8: the HTML folds the rows in "Show the full list"', str_contains($wh, '<details class="wardenmore"><summary>Show the full list</summary>') && str_contains($wh, 'Places found') && str_contains($wh, 'Seal at '), $wh);
+$rbOn = function_exists('stop_marks_on') && stop_marks_on() && setting('area_rebuild_on') === '1' && is_file(APP_ROOT . '/includes/area_rebuild.php');
+ok('2.9.90: the fold has a Rebuild row only with Lasting marks and Rebuild on (now ' . ($rbOn ? 'on' : 'off') . ')', (bool)preg_grep('/^Maizehollow: Rebuilt \d+\.\d% \(does not open doors\)$|^Mistmoor: Rebuilt \d+\.\d% \(does not open doors\)$/', $wp['rows']) === $rbOn, json_encode($wp['rows']));
+if (is_file(APP_ROOT . '/includes/area_rebuild.php')) {
+    $mk0 = setting('stop_marks_open'); setg('stop_marks_open', '1'); setg('area_rebuild_on', '1');
+    $wp2 = seal_warden_message_parts($uid, $R['CA'], $R['CB']);
+    ok('2.9.90: marks on: one fold row "<area>: Rebuilt n.n% (does not open doors)", before the Seal line', count(preg_grep('/: Rebuilt \d+\.\d% \(does not open doors\)$/', $wp2['rows'])) === 1 && str_starts_with(end($wp2['rows']), '(Seal at '), json_encode($wp2['rows']));
+    ok('2.9.90: ...the Warden\'s three lines carry no Rebuild number', count($wp2['lines']) === 3 && !preg_grep('/Rebuil/', $wp2['lines']) && !str_contains(seal_warden_message($uid, $R['CA'], $R['CB']), 'Rebuil'));
+    ok('2.9.90: ...and the gate stays shut on Standing alone', !road_gate_open($uid, $R['CA'], $R['CB']));
+    setg('stop_marks_open', $mk0);
+}
 echo "   warden: $w\n";
 $give = fn(string $c) => db_insert('region_seals', ['user_id' => $uid, 'region_id' => $R[$c], 'earned_at' => now()]);
 $give('CA');

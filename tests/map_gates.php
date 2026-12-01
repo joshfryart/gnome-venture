@@ -101,6 +101,8 @@ ok('the lit floor map draws the 4 gates and a sheet row for each', ngates($blk) 
 ok('the label text is in the HTML', str_contains($blk, 'aria-label="Closed: opens when the Great White Owl is beaten or charmed"'));
 ok('...and the Owl\'s own words (the walk\'s refusal) in its data and its sheet row', str_contains($blk, 'data-gate="The Northern Rim Pass opens once the Great White Owl has been beaten or charmed."'));
 ok('2.9.8: a road gate\'s sheet row folds the Standing rows in "Show the full list"', str_contains($blk, '<details class="wardenmore"><summary>Show the full list</summary>'));
+$rbOn = function_exists('stop_marks_on') && stop_marks_on() && setting('area_rebuild_on') === '1' && is_file(APP_ROOT . '/includes/area_rebuild.php');
+ok('2.9.90: the sheet row\'s fold has the Rebuild row only with Lasting marks and Rebuild on (now ' . ($rbOn ? 'on' : 'off') . ')', str_contains($blk, '(does not open doors)') === $rbOn);
 ok('the map key names the gate', str_contains($blk, 'closed Seal door'));
 // the map agrees with the walk: visible_routes() (the Warden words a walk is refused with) from each door place
 foreach (['Granitegate', 'Den of the Great White Owl', 'Ferry Landing'] as $name) {

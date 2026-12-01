@@ -253,8 +253,20 @@ function seal_warden_parts(int $uid, array $alts, int $tier, string $toName = ''
         foreach ($s['rows'] as $r) if ($r['pts'] < $r['max'] && empty($r['todo'])) $gaps[] = $r['label'] . ' ' . rtrim(rtrim(number_format($r['pts'], 1), '0'), '.') . '/' . $r['max'];
         $rows[] = $nm($c) . ' ' . (int)floor($s['total']) . '%' . ($gaps ? ': ' . implode(', ', $gaps) : '');
     }
+    if ($near && ($rb = seal_rb_row($uid, seal_region_id($near[0]), $nm($near[0]))) !== '') $rows[] = $rb;   // 2.9.90: Rebuild % of the nearest area, in the fold only
     $rows[] = '(Seal at ' . $thr . '% Standing.)';
     return ['short' => 'Needs ' . $what, 'lines' => [$l1, trim($l2), 'Earn a Seal by lighting and raising stops, mending with Wren and finding places.'], 'rows' => $rows, 'tier' => $tier];
+}
+
+/**
+ * 2.9.90 rebuild the area (claude/plan-rebuild-final.md 6.4): one fold row "The Maplewold: Rebuilt 46.3% (does not open doors)". Never in the
+ * Warden's three lines (one number there, Standing, opens the door). '' while includes/area_rebuild.php is missing or area_rebuild_on is 0.
+ */
+function seal_rb_row(int $uid, int $rid, string $name): string
+{
+    if ($uid < 1 || $rid < 1 || setting('area_rebuild_on') !== '1' || !rb_fn('area_rebuild', 'area_rb_figure')) return '';
+    try { $f = area_rb_figure($uid, $rid); } catch (Throwable $e) { return ''; }
+    return $f === '' ? '' : $name . ': Rebuilt ' . $f . ' (does not open doors)';
 }
 
 /** The Warden as HTML: the three lines, then the Standing rows in a "Show the full list" fold. */

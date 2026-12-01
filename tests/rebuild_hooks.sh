@@ -28,7 +28,9 @@ echo "== HTTP"
 for m in 0 1; do
   setg stop_marks_open $m
   for p in garden.php here.php town.php; do ck "marks $m: $p renders" "$(page $p)" 200; done
-  ck "marks $m: no rebuild assets without their files" "$(links)" ""
+  # the real files a merged build task ships (2.9.90 task 5: rebuild.css) are linked with marks on; none with marks off
+  REAL=""; [ $m = 1 ] && for f in actfx.css actfx.js crate.css rebuild.css; do [ -e "$GAME/assets/$f" ] && REAL="$REAL assets/$f"; done
+  ck "marks $m: no rebuild assets without their files" "$(links)" "$(echo $REAL | tr ' ' '\n' | sort -u | tr '\n' ' ' | sed 's/ $//')"
 done
 # stand-in asset files, only where the real ones are absent (this is the suite's own copy of game/)
 for f in actfx.css crate.css rebuild.css actfx.js; do [ -e "$GAME/assets/$f" ] || { echo "/* rebuild_hooks stand-in */" > "$GAME/assets/$f"; MADE="$MADE $GAME/assets/$f"; }; done
