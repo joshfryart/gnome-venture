@@ -71,9 +71,26 @@ Same size as every other item picture (drawn at 64, shown at 24 / 40 / 64 CSS px
 | `scenes/here-stop-dress-desk-<landscape>_<look>.png` | about 20x14, scene units (480x270 canvas), 1x only | none | Wren's desk beside her handcart (Hearth + Seal). Same 9 `<landscape>_<look>` as the banner files: `coast_driftwood desert_adobe forest_pinewood grassland_maplewold island_palm mountain_granite rainforest_canopy tundra_frost wetland_reed` |
 | `scenes/here-stop-dress-banner-<landscape>_<look>-2x.png` | the 2x of the existing 12x13 banner: 24x26 | (is the 2x) | stop page header flag (`.sart-hflag`) and card chip |
 
-## 7. Perk looks (unchanged, as `claude/perk-art-backlog.md` A/B)
-`assets/img/perks/<key>.png` + `<key>-2x.png` (variants `<key>-<variant>.png`), box size from `includes/data/mark_looks.php`.
-A5 icons: `assets/img/ico/ico-<name>.png` (16x16) + `ico-<name>-2x.png` (32x32).
+## 7. Perk looks and lasting-marks info icons
+Looks (as `claude/perk-art-backlog.md` A/B): `assets/img/perks/<key>.png` (+ `<key>-2x.png`; if both exist the 2x is used, drawn at the box size),
+box size from `includes/data/mark_looks.php`. Variants: `egg_on_the_windowsill-spring|summer|autumn|winter.png` (the season of the day; a season
+not drawn falls back to `egg_on_the_windowsill.png`, then the reused ico-egg), `star_tile_floor-<scene key>.png` (one per hot-spring stop scene).
+Hosts checked in a browser: yard, hovel room, avatar (profile), Today header (the slim home's room picture: cedar / drum in the time tag,
+the others over the picture), tile-walk map, stop scene.
+
+Info icons (s6a / s6b section 5), `assets/img/ico/ico-<name>.png` + `-2x`; replace the glyph where the flag shows:
+| File | 1x | Replaces |
+|---|---|---|
+| `ico/ico-olive-badge.png` | 16x16 | 🫒 stallholders_wink |
+| `ico/ico-spider-web.png` | 16x16 | 🕸️ a_story_from_the_spider |
+| `ico/ico-never-done.png` | 10x10 | the green CSS dot, seen_through_clear_glass |
+| `ico/ico-tea-price.png` | 16x16 | 🫖 no_bargain_without_tea |
+| `ico/ico-reed-sprig.png` | 16x16 | 🌾 poled_every_channel |
+| `ico/ico-guinea-fowl.png` | 12x12 | 🐦 guinea_fowl_alarm |
+| `ico/ico-night-flower.png` | 12x12 | 🌙 night_scented_bed |
+| `ico/ico-sundial.png` | 12x12 | 💧 sundial_on_the_quay |
+| `ico/ico-songline-dot.png` | 8x8 | • songline_hummed_back |
+Not wired (plain-text slots, no picture possible there): 🔧 tinkers_squint, 🥄 nose_for_masala.
 
 ## Checked by
 `tests/art_wiring/` (suite `art_wiring`): drops placeholder PNGs for each group into a temp install, checks they show at 915x412 and
