@@ -74,6 +74,7 @@ if ($cmd === 'drop' || $cmd === 'clean' || $cmd === 'list') {
             if ($cmd === 'drop') aw_png(APP_ROOT . '/' . $p, $pw, $ph); else @unlink(APP_ROOT . '/' . $p);
             $n++;
         }
+        if (!$two && $cmd !== 'list') @unlink(APP_ROOT . '/' . substr($rel, 0, -4) . '-2x.png');   // a real -2x of a 1x-only probe file (the shipped perk art) would stand in for the placeholder
     }
     if ($cmd !== 'list') echo ($cmd === 'drop' ? 'dropped ' : 'cleaned ') . $n . "\n";
     exit(0);

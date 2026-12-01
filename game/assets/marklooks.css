@@ -5,6 +5,8 @@
 .mkl-orbit{transform-box:view-box;transform-origin:0 0;animation:mkl-spin 9s linear infinite}
 .mkl-i.se-spring{filter:hue-rotate(0deg)}.mkl-i.se-summer{filter:hue-rotate(90deg)}.mkl-i.se-autumn{filter:hue-rotate(200deg)}.mkl-i.se-winter{filter:hue-rotate(300deg)}
 .mkl-av{pointer-events:none}
+/* 2.9.90 the drawn looks are pixel art scaled 2-3x: keep the pixels square */
+.mkl-i,.mkl-av,img.mkl{image-rendering:pixelated}
 .mkl-lampglow{fill:#ffd56a;opacity:.4}
 .mkl-bluedoor{mix-blend-mode:color}
 .mkl-bead.glow circle{fill:#ffc44d;filter:drop-shadow(0 0 3px #ffb02e)}

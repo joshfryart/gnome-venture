@@ -137,7 +137,7 @@ if ($e = $start('Jaguar Root Caves')) {
     ok('glowcaps: a seen glowcap lights the 8 tiles around it', tm_seen_get($sc['seen'], 9, 9, 7, 6) && tm_seen_get($sc['seen'], 9, 9, 5, 4) && !tm_seen_get($sc['seen'], 9, 9, 3, 5));
     $sc = $put($e, 'jaguar-root-caves/root_hollow');
     $html = dv2_floor_html($uu(), $e, $sc, false);
-    ok('glowcaps: drawn on the floor, named on the tile and in the legend', substr_count($html, 'class="tmmark"') >= 1 && strpos($html, 'Glowcaps: no torch') !== false && strpos($html, '🍄 Glowcaps (no torch') !== false);
+    ok('glowcaps: drawn on the floor, named on the tile and in the legend', substr_count($html, 'class="tmmark') >= 1 && strpos($html, 'Glowcaps: no torch') !== false && strpos($html, '🍄 Glowcaps (no torch') !== false);
     ok('the party strip shows the mood chip with its rule', strpos(dv2_party_html($uu(), $e, $sc), 'dv2mood') !== false && strpos(dv2_party_html($uu(), $e, $sc), 'Glowcaps') !== false);
     $cfg(['dv_moods' => '0']);
     $sc = $put($e, 'jaguar-root-caves/root_hollow');
@@ -193,7 +193,7 @@ if ($e = $start('Mangrove Root Maze')) {
     dv2_touch($uu(), $e, $sc, 'E', $ex, $ey);
     ok('caught on the way: no sneak bonus', $have() === $h0 + 1);
     $it = q_one('SELECT * FROM items WHERE slug = ?', [$item]);
-    ok('the keepsake is a tradable misc item with its emoji (no art yet)', $it && $it['category'] === 'misc' && (int)$it['tradable'] === 1 && item_emoji($it) === '🦪' && item_icon($it) === '🦪', json_encode($it));
+    ok('the keepsake is a tradable misc item with its emoji, shown as its drawn picture once there', $it && $it['category'] === 'misc' && (int)$it['tradable'] === 1 && item_emoji($it) === '🦪' && (item_icon($it) === '🦪' || str_contains(item_icon($it), 'items/dvl-mangrove-pearl.png')), json_encode($it));
     $cfg(['dv_loot_pct' => '0']);
     $sc = $put($e, 'mangrove-root-maze/root_maze');   // a signature floor with a chest
     [$cx, $cy] = dv_find_all($sc['map'], 'C')[0];

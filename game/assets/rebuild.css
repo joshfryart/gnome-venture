@@ -37,7 +37,7 @@
               linear-gradient(225deg, var(--accent) 25%, transparent 25%) 0 0 / 12px 8px repeat-x,
               linear-gradient(var(--surface-2), var(--surface-2)); }
 /* drawn banner pieces (claude/art-wiring-contract.md 3): the class is only set by area_rb_banner_html when the file exists, so a missing file is never asked for */
-.rb-scaf.rb-art-scaffold { background: url(img/actfx/banner-scaffold.png) 0 50% / 32px 16px repeat-x, linear-gradient(var(--surface-2), var(--surface-2)); image-rendering: pixelated; box-shadow: none; }
+.rb-scaf.rb-art-scaffold { padding-top: 17px; background: url(img/actfx/banner-scaffold.png) 0 0 / 32px 16px repeat-x, linear-gradient(var(--surface-2), var(--surface-2)); image-rendering: pixelated; box-shadow: none; }
 .rb-scaf.rb-art-scaffold.rb-art2 { background-image: image-set(url(img/actfx/banner-scaffold.png) 1x, url(img/actfx/banner-scaffold-2x.png) 2x), linear-gradient(var(--surface-2), var(--surface-2)); }
 .rb-bunt.rb-art-bunting { padding-top: 14px; background: url(img/actfx/banner-bunting.png) 0 0 / 32px 16px repeat-x, linear-gradient(var(--surface-2), var(--surface-2)); image-rendering: pixelated; }
 .rb-bunt.rb-art-bunting.rb-art2 { background-image: image-set(url(img/actfx/banner-bunting.png) 1x, url(img/actfx/banner-bunting-2x.png) 2x), linear-gradient(var(--surface-2), var(--surface-2)); }

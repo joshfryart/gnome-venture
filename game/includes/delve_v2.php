@@ -677,7 +677,7 @@ function dv2_floor_html(array $u, array $exp, array $sc, bool $busy, bool $fight
                 $t = $row[$x];
                 if ($t === 'G') $marks[] = $glow !== '' ? [$x, $y, '🍄', '#7fe0a8', '1', $glow] : [$x, $y, '🍄', '#7fe0a8'];
                 elseif ($t === '=') $marks[] = ($ra = dv2_rail_art($map, $x, $y)) !== '' ? [$x, $y, '🛤️', '#b08a5a', '1', $ra] : [$x, $y, '🛤️', '#b08a5a'];
-                elseif (($t === 'r' || $t === 'R') && $roamOn) $marks[] = [$x, $y, '🐾', '#8a3b3b', '.45'] + ($track !== '' ? [5 => $track] : []);
+                elseif (($t === 'r' || $t === 'R') && $roamOn) $marks[] = $track !== '' ? [$x, $y, '🐾', '#8a3b3b', '.8', $track] : [$x, $y, '🐾', '#8a3b3b', '.45'];   // the drawn track is faint by itself
             }
         }
     }

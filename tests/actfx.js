@@ -56,7 +56,7 @@ const gone = async (p) => p.evaluate(() => !document.querySelector('.afx, .afx-b
     await play(p, { k: 'tend', r: 'win', i: '🌿', latch: 'repairs', ms: 34, crate: 0 }, '.hubscene');
     await p.waitForTimeout(800);
     s = await probe(p);
-    const word = await p.evaluate(() => (document.querySelector('.afx .afx-word') || {}).textContent || '');
+    const word = await p.evaluate(() => { const e = document.querySelector('.afx .afx-word'); return e ? (e.textContent || e.getAttribute('data-word') || '') : ''; });   // 2.9.90: a drawn stamp sprite keeps its word in data-word
     const banTxt = await p.evaluate(() => (document.querySelector('.afx-ban') || {}).textContent || '');
     ck(`${tag} latch: the stamp word "${word}" and the 🌟 burst`, word === 'Mended' && s.n >= 3 && s.n <= 12, s);
     ck(`${tag} milestone: the banner "${banTxt.replace(/🌸/g, '').trim()}" under the header, in the view`, /Scaffolds up/.test(banTxt) && await p.evaluate(() => { const r = document.querySelector('.afx-ban').getBoundingClientRect(); return r.top >= 0 && r.left >= 0 && r.right <= document.documentElement.clientWidth && r.width > 0; }));
