@@ -130,6 +130,9 @@ function stop_friend_add(int $uid, int $folkId, int $n): int
 /** The line a villager says today, from stop_chat.txt: the most specific line that fits the time, season, weather and personality. */
 function stop_chat_line(array $u, array $loc, array $folk): string
 {
+    // 2.9.90 rebuild the area (plan section 9): the stop's mender talks about the Repairs bar (includes/repair_leads.php); '' = the line below as before
+    if (setting('repair_leads_on') === '1' && setting('stop_marks_open') === '1' && function_exists('rb_fn') && rb_fn('repair_leads', 'lead_stop_line')
+        && ($lead = lead_stop_line((int)$u['id'], $loc, $folk)) !== '') return $lead;
     static $lines = null;
     if ($lines === null) $lines = stops_file_rows('stop_chat.txt');
     $now = stop_now($loc);

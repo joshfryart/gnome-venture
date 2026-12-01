@@ -92,6 +92,14 @@ foreach (['ruin' => ['ruin' => 'now', 'work' => 'todo', 'fixed' => 'todo'], 'wor
     $b = town_banner_html($uid, $na, (string)$town['name']);
     ok("$st: the ladder marks the right pip", $marks($b) === $want, json_encode($marks($b)));
 }
+if (is_file(APP_ROOT . '/includes/area_rebuild.php')) {
+    $force('work');
+    $b = town_banner_html($uid, $na, (string)$town['name']);
+    ok('2.9.90: the banner gains the Rebuild bar under the ladder; word, ladder and fold stay', str_contains($b, '<div class="rb-ban">') && strpos($b, 'stb-ladder') < strpos($b, 'rb-ban') && strpos($b, 'rb-ban') < strpos($b, 'stb-more') && str_contains($b, '<p class="stb-word">Mending</p>') && $marks($b) === ['ruin' => 'done', 'work' => 'now', 'fixed' => 'todo'], $b);
+    setg('area_rebuild_on', '0');
+    ok('2.9.90: area_rebuild_on 0: the banner as before', !str_contains(town_banner_html($uid, $na, (string)$town['name']), 'rb-ban'));
+    setg('area_rebuild_on', '1');
+}
 setg('town_states_open', '0'); town_states_reset();
 ok('setting off: no banner, no tag', town_banner_html($uid, $na, 'X') === '' && town_tag_html($uid, $na) === '');
 setg('town_states_open', '1');

@@ -4087,6 +4087,8 @@ nav.tabs:has(+ .shopwrap), .shopwrap ~ nav.tabs { justify-content: center; }
 .dv2strip { margin: 6px 0 8px; display: grid; gap: 6px; }
 .dv2top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .dv2chip { font-size: 14px; color: var(--ink); padding: 4px 10px; display: inline-block; line-height: 1.3; border: 1px solid var(--line); border-radius: 12px; background: var(--accent-soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dv2chip .dv2moodi { width: 16px; height: 16px; vertical-align: -3px; image-rendering: pixelated; }   /* 2.9.90 a drawn mood icon (claude/art-wiring-contract.md 4) */
+.tmmark-art image, image.tmtokart { image-rendering: pixelated; }   /* 2.9.90 the drawn delve tiles (42 px) and tokens are drawn ~1.8x: square pixels (claude/art-wiring-contract.md 4) */
 .dv2torch { flex: 1 1 120px; display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); }
 .dv2leave { margin: 0 0 0 auto; }
 .dv2leave .btn { min-height: 44px; min-width: 44px; padding: 0 12px; background: transparent; color: var(--muted); border: 1px solid var(--line-2); box-shadow: none; }
@@ -9434,6 +9436,7 @@ img.sart-hflag-chip.sart-hflag-img { width: 12px; height: 13px; margin-right: 2p
 /* lasting marks, info flags on pages (includes/stop_mark_flags.php) */
 .mkf { white-space: nowrap; }
 .mkf-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--itm-ok, #3a7); vertical-align: middle; }
+.mkf-ico { vertical-align: -2px; image-rendering: pixelated; }   /* 2.9.90 a drawn info icon in place of its emoji (claude/art-wiring-contract.md 7) */
 .mkf-today { gap: 4px 10px; }
 .mkf-today .mkf { white-space: normal; }   /* the Today lines can be long lists: they wrap */
 

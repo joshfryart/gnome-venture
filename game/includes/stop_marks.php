@@ -173,7 +173,9 @@ function mark_bar_add(int $uid, array $loc, string $bar, int $pts): array
         mark_latched($uid, $lid, true);
         return [100, null];
     }
-    $v = mark_bar_get($uid, $lid, $bar) + max(0, $pts);
+    $cur = mark_bar_get($uid, $lid, $bar);
+    $pts = mark_gate_filter($uid, $loc, $bar, $cur, $pts);   // 2.9.90 repair crates: a Repairs bar holds at an unpaid gate (repair_needs.php banks the rest)
+    $v = $cur + max(0, $pts);
     if ($v < 100) {
         stop_prog_set($uid, $lid, 'meter:' . $bar, $v, ['d' => gclock_my_date(), 'mk' => 1]);
         return [$v, null];
@@ -273,12 +275,19 @@ function mark_after(array $u, array $loc, array $a, string $note, bool $fest): a
         if (town_states_on()) $townBefore = town_state($uid, (int)$loc['region_id']);
     }
     $artBefore = isset($byBar['repairs']) && ($loc['kind'] ?? '') === 'village' && setting('stop_art_states_open') === '1' && !isset(mark_latched($uid, (int)$loc['id'])['repairs']) ? mark_bar_get($uid, (int)$loc['id'], 'repairs') : -1;   // 2.8.101 stop art states: Wren's lines when the picture changes
+    $gated = isset($byBar['repairs']) && mark_gates_ready();   // 2.9.90 repair crates (repair_needs.php): the Repairs line says what was really added
     foreach ($byBar as $bar => $pts) {
         $was = isset(mark_latched($uid, (int)$loc['id'])[$bar]);
-        [, $perk] = mark_bar_add($uid, $loc, $bar, $pts);
-        $lines[] = STOP_METERS[$bar][0] . ' ' . STOP_METERS[$bar][1] . ($was ? ' kept up' : ' +' . $pts);
-        if ($perk) $lines[] = '🌟 ' . STOP_METERS[$bar][1] . ' is ' . strtolower(MARK_BARS[$bar]) . ' at ' . $loc['name'] . ', for good. ' . trim($perk['icon'] . ' ' . $perk['name'] . ($perk['effect'] !== '' ? ': ' . $perk['effect'] : '')) . '.';
+        $before = ($gated && $bar === 'repairs' && !$was) ? mark_bar_get($uid, (int)$loc['id'], 'repairs') : -1;
+        [$now, $perk] = mark_bar_add($uid, $loc, $bar, $pts);
+        $add = $before >= 0 ? max(0, $now - $before) : $pts;
+        $lines[] = STOP_METERS[$bar][0] . ' ' . STOP_METERS[$bar][1] . ($was ? ' kept up' : ($add !== $pts ? ($add > 0 ? ' +' . $add . ' (' . $now . ')' : ' held at ' . $now) : ' +' . $pts));
+        if ($perk) {
+            $lines[] = '🌟 ' . STOP_METERS[$bar][1] . ' is ' . strtolower(MARK_BARS[$bar]) . ' at ' . $loc['name'] . ', for good. ' . trim($perk['icon'] . ' ' . $perk['name'] . ($perk['effect'] !== '' ? ': ' . $perk['effect'] : '')) . '.';
+            rb_fx_note(['latch' => $bar]);   // 2.9.90: the second effect (stamp word) of act_fx.php
+        }
     }
+    if ($gated) foreach ((array)repair_gate_lines($uid, $loc) as $gl) if (is_string($gl) && $gl !== '') $lines[] = $gl;   // held / free-crate lines
     if ($artBefore >= 0) {
         require_once __DIR__ . '/stop_art.php';
         if (stop_art_on()) {
@@ -296,7 +305,40 @@ function mark_after(array $u, array $loc, array $a, string $note, bool $fest): a
         require_once __DIR__ . '/stop_art.php';
         if (stop_art_on()) { stop_art_reset(); if (function_exists('town_states_reset')) town_states_reset(); stop_art_wren_check($uid, $loc); }
     }
+    if (isset($byBar['repairs']) && mark_area_ready()) foreach ((array)area_rb_after($u, $loc) as $al) if (is_string($al) && $al !== '') $lines[] = $al;   // 2.9.90 Rebuild milestones (area_rebuild.php)
     return $lines;
+}
+
+// ---------------------------------------------------------------- 2.9.90 rebuild the area: hooks into the files of the other build tasks
+// (claude/plan-rebuild-final.md section 4). Each is guarded: a missing file, its switch at 0 or Lasting marks off = the game as before.
+
+/** Repair crates can be shown and said: Lasting marks on, repair_items_on 1, includes/repair_needs.php there. */
+function mark_gates_ready(): bool
+{
+    return stop_marks_on() && setting('repair_items_on') === '1' && rb_fn('repair_needs', 'repair_gate_filter') && function_exists('repair_gate_lines') && function_exists('repair_gate_row_html');
+}
+
+/** Rebuild milestones can run: Lasting marks on, area_rebuild_on 1, includes/area_rebuild.php there. */
+function mark_area_ready(): bool
+{
+    return stop_marks_on() && setting('area_rebuild_on') === '1' && rb_fn('area_rebuild', 'area_rb_after');
+}
+
+/**
+ * The points a bar add may really give (mark_bar_add). Only the Repairs bar, only with Lasting marks on and repair_needs.php there.
+ * repair_gate_filter() is asked whatever repair_items_on says, so with the switch at 0 it can pay a bank in (plan 5.4); it must not call
+ * mark_bar_add itself (a nested add skips the filter). Never below 0.
+ */
+function mark_gate_filter(int $uid, array $loc, string $bar, int $cur, int $pts): int
+{
+    static $in = false;
+    if ($bar !== 'repairs' || $in || !stop_marks_on() || !rb_fn('repair_needs', 'repair_gate_filter')) return $pts;
+    $in = true;
+    try {
+        return max(0, (int)repair_gate_filter($uid, $loc, $cur, max(0, $pts)));
+    } finally {
+        $in = false;
+    }
 }
 
 // ---------------------------------------------------------------- hooks
@@ -442,6 +484,8 @@ function mark_bars_html(int $uid, int $lid): string
         $v = mark_bar_get($uid, $lid, $bar);
         $h .= '<li><label>' . $ico . ' ' . e($lab) . ' <meter min="0" max="100" low="30" high="70" optimum="100" value="' . $v . '">' . $v . '%</meter> ' . $v . '%</label>'
             . ($pname !== '' ? ' <small class="muted">· ' . e($pname) . '</small>' : '') . '</li>';
+        if ($bar === 'repairs' && mark_gates_ready() && ($loc = q_one('SELECT * FROM locations WHERE id = ?', [$lid]))
+            && ($crate = (string)repair_gate_row_html($uid, $loc)) !== '') $h .= '<li class="mk-crate">' . $crate . '</li>';   // 2.9.90 repair crates: the crate row under the Repairs bar ('' when none)
     }
     return ($garland ? mark_looks_css() : '') . $h . '</ul>';
 }

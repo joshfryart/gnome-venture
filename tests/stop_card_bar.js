@@ -19,6 +19,39 @@ const { execFileSync } = require('child_process');
   const r0 = await read();
   if (r0.now !== 20 || Math.abs(r0.w - r0.full * 0.2) > 2) bad.push('start: want Repairs 20 = 20% wide, got ' + JSON.stringify(r0));
   if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/test-before.png' });
+  // 2.9.90 repair crates: the crate row under the Repairs bar (plan 7.2): 44 px tap targets, text 12 px or more, no horizontal scroll, no style attribute
+  const crate = async (pg, label, sel) => {
+    const c = await pg.evaluate(s => {
+      const w = document.querySelector(s + ' .sartc-crate#crate'), row = w && w.querySelector('.crate');
+      if (!row) return null;
+      const sum = row.querySelector('.crate-give > summary'), more = row.querySelector('.crate-more > summary');
+      const small = [...row.querySelectorAll('*')].filter(e => e.offsetParent && e.childNodes.length && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 12).length;
+      const r = row.getBoundingClientRect(), card = w.closest('.sartcard').getBoundingClientRect();
+      return { sum: sum ? sum.getBoundingClientRect().height : -1, sumW: sum ? sum.getBoundingClientRect().width : 0, more: more ? more.getBoundingClientRect().height : -1, small,
+        inCard: r.left >= card.left - 1 && r.right <= card.right + 1, scroll: document.documentElement.scrollWidth > window.innerWidth + 1, styled: !!row.querySelector('[style]') || row.hasAttribute('style'), rowW: r.width };
+    }, sel);
+    if (!c) { bad.push(label + ': no crate row on the card'); return null; }
+    if (c.sum < 44) bad.push(label + ': the Hand in button is under 44 px high (' + c.sum + ')');
+    if (c.more >= 0 && c.more < 44) bad.push(label + ': the What is this fold is under 44 px high (' + c.more + ')');
+    if (c.small) bad.push(label + ': ' + c.small + ' text nodes under 12 px');
+    if (!c.inCard) bad.push(label + ': the row spills out of the card');
+    if (c.scroll) bad.push(label + ': horizontal scroll');
+    if (c.styled) bad.push(label + ': a style attribute');
+    console.log(label + ': crate row ok-ish ' + JSON.stringify(c));
+    return c;
+  };
+  await crate(page, '915x412 dock', card);
+  for (const [w, h, label] of [[390, 844, 'portrait 390x844'], [1280, 800, 'desktop 1280x800']]) {
+    const c2 = await b.newContext({ viewport: { width: w, height: h }, hasTouch: w < 500, isMobile: w < 500 });
+    const p2 = await c2.newPage();
+    await p2.goto(base + '/login.php');
+    await p2.fill('input[name=username]', 'sprout'); await p2.fill('input[name=password]', 'TestPass123!');
+    await p2.press('input[name=password]', 'Enter'); await p2.waitForLoadState('load');
+    await p2.goto(base + '/here.php');
+    const r = await crate(p2, label, card);
+    if (r && w < 500 && r.sumW < r.rowW - 24) bad.push(label + ': the Hand in button is not full width (' + r.sumW + ' of ' + r.rowW + ')');
+    await c2.close();
+  }
   // 1) a Do here activity posted in place (no page swap): the card comes back in the reply and the fill slides
   const dlgId = await page.evaluate(s => { const d = document.querySelector('.doblock[data-slug="' + s + '"]'); const g = d && d.closest('dialog'); return g ? g.id : ''; }, slug);
   if (!dlgId) { console.log('BAR FAIL: no Do here card for ' + slug); await b.close(); return; }

@@ -257,9 +257,12 @@ function gclock_tile_grow(array $t, ?array $p, ?int $today = null): array
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Where a gnome can rest (decisions 21-25, 26-28, 30-33). Settings: inn_fee_petals 110, inn_chore_minutes 240,
+// Where a gnome can rest (decisions 21-25, 26-28, 30-33). Settings: inn_fee_petals 110, inn_chore_minutes 180 (2.9.90, was 240),
 // bench_sleep_energy_pct 30, villager_sleep_friend_level 4 (index in FRIEND_LEVELS), camping_gear_nap_charges 2.
 // ---------------------------------------------------------------------------------------------------------------------
+
+/** 2.9.90 rebuild the area (claude/plan-rebuild-final.md section 3): inn chores take 3 game hours (was 4). A stored live row wins. */
+const GCLOCK_INN_CHORE_MINUTES = 180;
 
 function gclock_setting_int(string $name, int $default): int
 {
@@ -328,7 +331,7 @@ function gclock_rest_options(array $u): array
         return $out;
     }
     $fee = gclock_inn_fee($uid);
-    $chore = gclock_setting_int('inn_chore_minutes', 240);
+    $chore = gclock_setting_int('inn_chore_minutes', GCLOCK_INN_CHORE_MINUTES);
     $opt('inn_pay', 'Rent a room at the inn', 'sleep', $fee . ' ' . setting('currency_name'), (int)$u['coins'] >= $fee, 'Not enough ' . setting('currency_name') . '.');
     $opt('inn_chores', 'Help around the inn for a bed', 'sleep', ($chore / 60) . ' game hours of chores');
     $opt('bench', 'Sleep on a bench in the park', 'sleep', 'free, only ' . gclock_setting_int('bench_sleep_energy_pct', 30) . '% energy back');
@@ -408,7 +411,7 @@ function gclock_rest_do(int $uid, string $key, array $u): array
             if (!game_sleep($uid)) { q('UPDATE users SET coins = coins + ? WHERE id = ?', [$fee, $uid]); return [false, 'Something stirred. Try again.']; }
             return [true, 'A proper bed. A new day: energy full.'];
         case 'inn_chores':
-            if (!game_spend($uid, gclock_setting_int('inn_chore_minutes', 240))) return [false, 'Something stirred. Try again.'];
+            if (!game_spend($uid, gclock_setting_int('inn_chore_minutes', GCLOCK_INN_CHORE_MINUTES))) return [false, 'Something stirred. Try again.'];
             return game_sleep($uid) ? [true, 'You swept and stacked all evening, then slept well. A new day: energy full.'] : [false, 'Something stirred. Try again.'];
         case 'camp_sleep': case 'camp_nap':
             $gear = gclock_gear_item_id();
@@ -622,11 +625,65 @@ const GCLOCK_TIME_DEFAULTS = [
     'arrange' => 10, 'seed' => 10, 'shift' => 480, 'sapling' => 10, 'tend' => 10, 'repair' => 480,
     'lair' => 120, 'landmark' => 20, 'stop' => 15, 'water_other' => 10,
     'sight' => 10,         // v2.6.68: using a Trail Sight (the big set pieces on a map)
+    // 2.9.90 rebuild the area (claude/plan-rebuild-final.md section 3): town acts by their energy (0 / 1-4 / 5-8+), a library read or quiz,
+    // a journey stage hand-in. Charged only while act_time_by_kind is on (gclock_act_time_on); off = free, as before.
+    'town_lo' => 10, 'town_mid' => 20, 'town_hi' => 40, 'town_read' => 10, 'journey_stage' => 30,
 ];
+
+// ---------------------------------------------------------------------------------------------------------------------
+// 2.9.90 rebuild the area (plan-rebuild-final.md sections 2-3): stop act minutes by kind, as a % of time_stop (nearest 5 minutes).
+// Switch act_time_by_kind (needs Lasting marks on): 0 = every stop act costs time_stop and town acts / journey stages are free, as before.
+// ---------------------------------------------------------------------------------------------------------------------
+
+/** Stop act kind => its time group (act_<group>); every other kind (check, craft, tend) is work, keyed by the act's own energy. */
+const GCLOCK_ACT_KIND_GROUP = [
+    'buy' => 'buy', 'snack' => 'buy', 'swap' => 'buy', 'seedswap' => 'buy',
+    'gossip' => 'quick', 'pick' => 'quick', 'power' => 'quick', 'collect' => 'quick',
+    'contest' => 'round', 'thread' => 'round',
+    'lore' => 'sit', 'rest' => 'sit',
+];
+
+/** Default % of time_stop per group (settings act_pct_<group>, 0-800). */
+const GCLOCK_ACT_PCT = ['buy' => 0, 'quick' => 67, 'round' => 133, 'sit' => 200, 'work_e0' => 100, 'work_e1' => 200, 'work_e2' => 300, 'work_e3' => 400];
+
+/** Stop acts take time by kind, town acts and journey stages take time: act_time_by_kind 1 and Lasting marks on. */
+function gclock_act_time_on(): bool
+{
+    return setting('act_time_by_kind') === '1' && setting('stop_marks_open') === '1';
+}
+
+/**
+ * The time key of a stop act row (section 3): 'stop' while the switch is off; else act_buy / act_quick / act_round / act_sit by kind,
+ * or act_work_e0 .. act_work_e3 by the act's own energy from its data row (3 or more = e3), whatever a lasting mark later makes free.
+ */
+function gclock_stop_key(array $a): string
+{
+    if (!gclock_act_time_on()) return 'stop';
+    $g = GCLOCK_ACT_KIND_GROUP[(string)($a['kind'] ?? '')] ?? null;
+    return 'act_' . ($g ?? 'work_e' . min(3, max(0, (int)($a['energy'] ?? 0))));
+}
+
+/** Minutes of a stop act group: intdiv(time_stop * pct + 250, 500) * 5, the nearest 5 minutes. A changed time_stop scales every row. */
+function gclock_act_minutes(string $group): int
+{
+    $v = setting('act_pct_' . $group);
+    $pct = $v === '' ? (GCLOCK_ACT_PCT[$group] ?? 100) : max(0, min(800, (int)$v));
+    return intdiv(gclock_time_cost('stop') * $pct + 250, 500) * 5;
+}
+
+/** The time key of a town act (section 3): town_read for a library read or quiz, else town_lo / town_mid / town_hi by its energy; null = free (switch off). */
+function gclock_town_key(array $a): ?string
+{
+    if (!gclock_act_time_on()) return null;
+    if (in_array((string)($a['kind'] ?? ''), ['read', 'quiz'], true)) return 'town_read';
+    $e = max(0, (int)($a['energy'] ?? 0));
+    return $e === 0 ? 'town_lo' : ($e <= 4 ? 'town_mid' : 'town_hi');
+}
 
 /** Game minutes one unit of an action costs (0 = free). */
 function gclock_time_cost(string $key): int
 {
+    if (str_starts_with($key, 'act_') && isset(GCLOCK_ACT_PCT[substr($key, 4)])) return gclock_act_minutes(substr($key, 4));   // 2.9.90: stop act by kind
     $v = setting('time_' . $key);
     return $v === '' ? (GCLOCK_TIME_DEFAULTS[$key] ?? 0) : max(0, (int)$v);
 }
@@ -783,7 +840,7 @@ function gclock_settings(): array
         'tired_surcharge_pct_per_hour' => $i('extra energy cost per game hour past 22:00 (%)', 10, 0, 100),
         'bench_sleep_energy_pct' => $i('a night on a bench gives this % of max energy', 30, 0, 100),
         'inn_fee_petals' => $i('inn room price (Petals)', 110, 0, 100000),
-        'inn_chore_minutes' => $i('inn chores for a bed take this many game minutes', 240, 0, 960),
+        'inn_chore_minutes' => $i('inn chores for a bed take this many game minutes (2.9.90: 180, was 240)', GCLOCK_INN_CHORE_MINUTES, 0, 960),
         'villager_sleep_friend_level' => $i('villager lets you sleep over from this friendship level (0 = first, 4 = best)', 4, 0, 6),
         'camping_gear_nap_charges' => $i('camping gear: naps per gear (a full sleep uses it up)', 2, 1, 10),
         'camping_gear_price' => $i('camping gear shop price (Petals)', 100, 1, 100000),
@@ -807,6 +864,11 @@ function gclock_settings(): array
         'grow_days_by_tier' => ['label' => 'Sleep-days: sleeps a crop needs for growth tiers 1-6 (six numbers, comma separated)', 'type' => 'text', 'default' => '1,2,3,5,7,10'],
     ];
     foreach (GCLOCK_TIME_DEFAULTS as $k => $m) $out['time_' . $k] = $i('game minutes an action costs: ' . $k . ' (0 = free)', $m, 0, 1440);
+    // 2.9.90 rebuild the area (claude/plan-rebuild-final.md sections 2-3): stop acts by kind, town acts, journey stages
+    $out['act_time_by_kind'] = ['label' => 'Sleep-days: stop acts take time by kind (buying free, a quick go 10 min, a round 20, a long sit 30, work 15 / 30 / 45 / 60 min by its energy, all as % of time_stop); town acts take 10 / 20 / 40 min (library 10) with the busy check and tired surcharge; a journey stage hand-in takes 30 min. Needs Lasting marks on. Off = every stop act costs time_stop, town acts and stages are free, as before (2.9.90)', 'type' => 'select', 'default' => '1', 'options' => ['0' => 'Off', '1' => 'On']];
+    $pctLabel = ['buy' => 'buy, snack, swap, seed swap', 'quick' => 'gossip, pick, power, collect', 'round' => 'contest, story thread', 'sit' => 'lore, rest',
+        'work_e0' => 'check, craft, tend with 0 energy', 'work_e1' => 'check, craft, tend with 1 energy', 'work_e2' => 'check, craft, tend with 2 energy', 'work_e3' => 'check, craft, tend with 3+ energy'];
+    foreach (GCLOCK_ACT_PCT as $g => $pct) $out['act_pct_' . $g] = $i('stop act time by kind: ' . $pctLabel[$g] . ' takes this % of time_stop, to the nearest 5 minutes (2.9.90)', $pct, 0, 800);
     return $out;
 }
 
@@ -977,7 +1039,11 @@ function gclock_cost_guide(?array $u = null): array
         ['Work on a landmark repair', 'shown on the button', $t('repair') . ' (same rule as a shift)'],
         ['Visit a landmark', $e(1), $t('landmark')],
         ['Enter a lair', $e(2), $t('lair')],
-        ['Rest-stop activity', 'shown on the activity', $t('stop')],
+        ['Rest-stop activity', 'shown on the activity', gclock_act_time_on()   // 2.9.90: by kind (section 3)
+            ? 'by kind: buying ' . $t('act_buy') . ', a quick go ' . $t('act_quick') . ', a round ' . $t('act_round') . ', a long sit ' . $t('act_sit') . ', work ' . $t('act_work_e0') . ' to ' . $t('act_work_e3') . ' by its energy'
+            : $t('stop')],
+        ...(gclock_act_time_on() ? [['Something in a market town (the Green, teahouse, library)', 'shown on the button', $t('town_lo') . ' / ' . $t('town_mid') . ' / ' . $t('town_hi') . ' by its energy (library ' . $t('town_read') . ')'],
+            ['Hand in a journey stage', 'none', $t('journey_stage')]] : []),
         ['Plant a sapling', 'shown on the button', $t('sapling')],
         ['Tend (pals, community beds)', 'shown on the button', $t('tend')],
         ['Water a friend’s plot', 'shown on the button', $t('water_other')],
@@ -1003,7 +1069,7 @@ function gclock_option_effect(array $u, array $o): string
     $key = (string)($o['key'] ?? '');
     $pct = $key === 'bench' ? gclock_setting_int('bench_sleep_energy_pct', 30) : 100;
     $new = $pct >= 100 ? $max : max($en, (int)floor($max * $pct / 100));
-    $extra = $key === 'inn_chores' ? ' · the chores take ' . gclock_span_text(gclock_setting_int('inn_chore_minutes', 240)) . ' first' : '';
+    $extra = $key === 'inn_chores' ? ' · the chores take ' . gclock_span_text(gclock_setting_int('inn_chore_minutes', GCLOCK_INN_CHORE_MINUTES)) . ' first' : '';
     return 'clock ' . $fmt($s['minute']) . ' → 06:00 next day (+' . gclock_span_text(1440 - $s['minute'] + GAME_WAKE_MINUTE) . ') · energy ' . $en . ' → ' . $new . ' (+' . ($new - $en) . ')' . $extra;
 }
 

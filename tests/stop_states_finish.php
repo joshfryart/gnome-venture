@@ -26,6 +26,7 @@ require_once APP_ROOT . '/includes/world_v2.php';
 $fails = 0;
 function ok(string $what, bool $cond, string $extra = ''): void { global $fails; echo ($cond ? 'ok   ' : 'FAIL ') . $what . ($cond ? '' : "  ($extra)") . "\n"; if (!$cond) $fails++; }
 function setg(string $k, string $v): void { set_setting($k, $v); setting('__reload__'); }
+setg('repair_items_on', '0');   // 2.9.90 core pin (plan-rebuild-final.md 10): no repair crates, so this suite keeps testing the bars as before
 function done(): void { global $fails; echo $fails ? "$fails FAILED\n" : "ok\n"; exit($fails ? 1 : 0); }
 
 $uid = (int)q_val("SELECT id FROM users WHERE username = 'sprout'");
@@ -100,7 +101,8 @@ db_insert('region_seals', ['user_id' => $uid, 'region_id' => $na, 'earned_at' =>
 $lay = stop_art_layers($uid, $pop);
 ok("the area's Seal held: Wren's handcart joins the Hearth", in_array('hearthcart', $lay, true) && str_contains(stop_art_card_html($uid, $pop, $lay), "Wren's handcart"));
 $dress = stop_art_dress($fakeL, $lay, 'coast');
-ok('...the drawn handcart at the foot of the building, door side', count($dress) === 2 && $dress[1]['k'] === 'sart-hearthcart' && str_contains((string)$dress[1]['src'], 'here-stop-dress-handcart-coast_') && $dress[1]['x'] === 220 - $dress[1]['w'] - 4 && $dress[1]['y'] === 140 - $dress[1]['h'], json_encode($dress));
+$deskOk = count($dress) === 2 || (count($dress) === 3 && $dress[2]['k'] === 'sart-hearthdesk' && str_contains((string)$dress[2]['src'], 'here-stop-dress-desk-coast_') && $dress[2]['x'] === max(0, $dress[1]['x'] - $dress[2]['w'] - 2) && $dress[2]['y'] === 140 - $dress[2]['h']);   // 2.9.90: Wren's desk beside the cart once drawn (art-wiring-contract 6)
+ok('...the drawn handcart at the foot of the building, door side (and Wren\'s desk beside it when drawn)', $deskOk && $dress[1]['k'] === 'sart-hearthcart' && str_contains((string)$dress[1]['src'], 'here-stop-dress-handcart-coast_') && $dress[1]['x'] === 220 - $dress[1]['w'] - 4 && $dress[1]['y'] === 140 - $dress[1]['h'], json_encode($dress));
 $dress = stop_art_dress($fakeL, $lay, 'nowhere');
 ok('...no drawn cart: the shape, inside the picture', count($dress) === 1 && str_contains($dress[0]['svg'], 'sart-hearthcart') && str_contains($dress[0]['svg'], 'translate(206 140)'), json_encode($dress));
 setg('stop_art_states_open', '0'); $fresh();
@@ -182,7 +184,30 @@ $stamp((int)$clo['id']); $meter((int)$clo['id'], 99); $fresh();
 $act = null;
 foreach (stop_acts() as $a) if (mark_act_bars($a, stop_type_of($clo))[0] === 'repairs' && mark_base_points($a) >= 4) { $act = $a; break; }
 $lines = mark_after($U(), $clo, $act, '', false);
-ok('mark_after: the latch that lifts the area sends the Mending letter at once', count($notes()) === 2 && str_contains($lastNote(), 'is mending'), json_encode([$lines, $notes()]));
+$n = $notes();   // 2.9.90: with area_rebuild_on a Rebuild milestone letter (First cart) may follow Wren's, never come before it (plan-rebuild-final 6.2)
+ok('mark_after: the latch that lifts the area sends the Mending letter at once', (count($n) === 2 || (count($n) === 3 && setting('area_rebuild_on') === '1' && str_contains($n[2], 'first cart'))) && str_contains($n[1], 'is mending'), json_encode([$lines, $n]));
+if (is_file(APP_ROOT . '/includes/area_rebuild.php') && setting('area_rebuild_on') === '1') {
+    // 2.9.90 rebuild the area: the Rebuild milestone letters (area_rebuild.php) come after Wren's state letters of the same act, in milestone order
+    $clean(); q("DELETE FROM stop_prog WHERE user_id = ? AND k LIKE 'rb:%'", [$uid]); $relatch();
+    stop_art_wren_check($uid, $pop); area_rb_reset(); area_rb_tenths($uid, $na);   // the arrival letter; the first look at Rebuild % (silent)
+    $stamp((int)$clo['id']); $meter((int)$clo['id'], 99); $fresh(); area_rb_reset();
+    $lines = mark_after($U(), $clo, $act, '', false);
+    $n = $notes();
+    $b15 = area_rb_tenths($uid, $na) >= 150;
+    ok('2.9.90: letters in order: arrival, Mending, then First cart (when the act took Rebuild to 15%)', count($n) === ($b15 ? 3 : 2) && str_contains($n[1], 'is mending') && (!$b15 || str_contains($n[2], 'first cart')), json_encode([$n, area_rb_tenths($uid, $na)]));
+    $last = null;
+    foreach ($naVillages as $v) { if ($v === (int)$clo['id'] || isset(mark_latched($uid, $v)['repairs'])) continue; if ($last === null) { $last = $v; continue; } $latch($v); area_rb_reset(); if (area_rb_raw($uid, $na) >= 750) break; }
+    $lv = q_one('SELECT * FROM locations WHERE id = ?', [$last]);
+    $stamp($last); $meter($last, 99); $fresh(); area_rb_reset();
+    $k0 = count($notes());
+    $act2 = null;
+    foreach (stop_acts() as $a) if (mark_act_bars($a, stop_type_of($lv))[0] === 'repairs' && mark_base_points($a) >= 4) { $act2 = $a; break; }
+    $lines = mark_after($U(), $lv, $act2, '', false);
+    $new = array_slice($notes(), $k0);
+    $want = array_merge(['is thriving'], $b15 ? [] : ['first cart'], ['Scaffolds', 'half mended', 'Market day']);
+    $pos = array_map(function ($w) use ($new) { foreach ($new as $i => $t) if (str_contains($t, $w)) return $i; return -1; }, $want);
+    ok('2.9.90: an act that passes 34 and 75: Thriving first, then the 34, 50 and 75 letters in order', !in_array(-1, $pos, true) && $pos === range(0, count($want) - 1) && count($new) === count($want), json_encode([$new, area_rb_tenths($uid, $na)]));
+}
 
 if ($PORT > 0) {
     echo "== the pages\n";

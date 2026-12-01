@@ -655,9 +655,12 @@ function home_slim_banner_html(array $u, array $chosen, string $tab, string $hel
             'lamp' => ['href' => url('gnome.php?lamp=' . ($lamp ? 'off' : 'on')), 'label' => 'The lamp. Switch the light', 'attr' => ' data-hlamp role="button" aria-pressed="' . ($lamp ? 'true' : 'false') . '"'],
             'door' => ['href' => $doorHref, 'label' => $doorLabel],
         ];
+        require_once __DIR__ . '/stop_mark_looks.php';
+        $mkl = mark_looks_today($u);   // 2.9.90: the Today header's A6 looks (cedar, condor, canoe, drum ...) on the slim home's room picture too (they were only on the old header)
         if ($rest && $rest['main']) $things['bed'] = ['href' => url('gnome.php?thing=bed') . '#hp-bed', 'label' => 'Your bed. Sleep or nap', 'attr' => ' data-hdlg="hp-bed"', 'cls' => $first ? 'pulse' : ''];
         $h = '<section class="hs-banner" aria-label="Your hovel">'
-            . '<div class="hs-pic hs-room">' . hovel_room_svg($u, $chosen, 'full', ['things' => $things, 'lamp' => $lamp, 'daypart' => $dp]) . $tagHtml
+            . '<div class="hs-pic hs-room mkl-today' . $mkl['cls'] . '">' . hovel_room_svg($u, $chosen, 'full', ['things' => $things, 'lamp' => $lamp, 'daypart' => $dp]) . $mkl['in']
+            . ($mkl['cedar'] . $mkl['drum'] !== '' ? substr($tagHtml, 0, -7) . $mkl['cedar'] . $mkl['drum'] . '</span>' : $tagHtml)   // the picture is the header here (the side column is hidden under the dock)
             . ($first ? '<span class="hs-hint">Tap things in the room</span>' : '')
             . '<span class="hs-say" role="status" hidden></span></div>'
             . '<div class="hs-side"><h1 class="hs-hi">' . e($hello) . ', ' . e((string)strtok(gnome_name($u), ' ')) . '!</h1>';

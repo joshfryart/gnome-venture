@@ -106,14 +106,59 @@ function safe_back(string $default): string
     return preg_match('~^[a-z0-9_/-]+\.php(\?[A-Za-z0-9=&_.-]*)?$~', $b) && !str_contains($b, '..') && !str_starts_with($b, '/') ? $b : $default;
 }
 
+/**
+ * 2.9.90 rebuild the area (claude/plan-rebuild-final.md section 4): load an optional feature file includes/<name>.php once, when it exists.
+ * Every call into a file of another build task goes through this (or rb_fn) and is skipped when it says false: a missing file = feature off.
+ */
+function rb_load(string $name): bool
+{
+    static $seen = [];
+    if (isset($seen[$name])) return $seen[$name];
+    if (!preg_match('/^[a-z0-9_]{1,40}$/', $name)) return $seen[$name] = false;
+    $f = __DIR__ . '/' . $name . '.php';
+    if (!is_file($f)) return $seen[$name] = false;
+    require_once $f;
+    return $seen[$name] = true;
+}
+
+/** 2.9.90: the function $fn is there to call (already defined, or defined by includes/<file>.php once loaded). */
+function rb_fn(string $file, string $fn): bool
+{
+    return function_exists($fn) || (rb_load($file) && function_exists($fn));
+}
+
+/** 2.9.90: act animations are on (setting act_fx_on, Lasting marks on) and the collector exists (includes/act_fx.php). */
+function rb_fx_ready(): bool
+{
+    return setting('act_fx_on') === '1' && setting('stop_marks_open') === '1' && rb_fn('act_fx', 'act_fx_note') && function_exists('act_fx_take');
+}
+
+/** 2.9.90: note an act effect for this request (act_fx_note of includes/act_fx.php); nothing when act_fx_on or Lasting marks are off or the file is missing. */
+function rb_fx_note(array $fx): void
+{
+    if (rb_fx_ready()) act_fx_note($fx);
+}
+
 function flash(string $msg, string $type = 'ok'): void
 {
     $q = $_SESSION['flash'] ?? [];
     $last = end($q);
-    if ($last && $last['msg'] === $msg && $last['type'] === $type) return;   // v2.3.94: no stacked repeats
+    $fx = (function_exists('act_fx_take') && rb_fx_ready()) ? act_fx_take() : null;   // 2.9.90: the act effect pending in this request rides on the flash it makes (once)
+    if ($last && $last['msg'] === $msg && $last['type'] === $type) {   // v2.3.94: no stacked repeats
+        if (is_array($fx) && $fx) { $q[array_key_last($q)]['fx'] = $fx; $_SESSION['flash'] = $q; }
+        return;
+    }
     if (count($q) >= 20) array_shift($q);                                    // and the queue is capped
-    $q[] = ['msg' => $msg, 'type' => $type];
+    $q[] = ['msg' => $msg, 'type' => $type] + (is_array($fx) && $fx ? ['fx' => $fx] : []);
     $_SESSION['flash'] = $q;
+}
+
+/** 2.9.90: the data-fx attribute (with a leading space) for a flash entry that carries an act effect, else ''. JSON in an attribute, escaped. */
+function flash_fx_attr(array $f): string
+{
+    if (empty($f['fx']) || !is_array($f['fx'])) return '';
+    $j = json_encode($f['fx'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    return is_string($j) ? ' data-fx="' . e($j) . '"' : '';
 }
 
 /**
@@ -164,7 +209,7 @@ function take_toasts(): array
             $msg = (string)($m['msg'] ?? '');
             $type = ($m['type'] ?? '') === 'err' ? 'err' : 'ok';
         }
-        if ($msg !== '') array_unshift($out, ['type' => $type, 'msg' => $msg]);   // oldest first
+        if ($msg !== '') array_unshift($out, ['type' => $type, 'msg' => $msg] + (!empty($m['fx']) && is_array($m['fx']) ? ['fx' => $m['fx']] : []));   // oldest first; 2.9.90: a flash's act effect rides along
     }
     return $out;
 }
@@ -809,6 +854,12 @@ function settings_schema(): array
         'maplewold_side_quests_open' => ['label' => 'Hollow: Maplewold side quests: the 17 off-road villages on the Maplewold\'s map (Acornby to Sprayholt) each ask for one long errand of 5 steps, offered on the village\'s own page once you are a Regular there; it is listed with your errands, pays Petals, XP and a first-time extra (an Almanac page, a seed, a title, a map mark or a few things), and counts for Standing under the errands cap of 2. Never needed for the main story. Off = the quests are hidden (2.8.101)', 'type' => 'select', 'default' => '1', 'options' => ['0' => 'Off', '1' => 'On']],
         'map_v2_open' => ['label' => 'Map v2: the lit floor region maps and the delve-down world map. Places off the road are spread over the cavern floor, each joined to its stop by a thick root; a list opens from the bottom of the map. Needs World v2 on (the new maps are drawn for that world); a region whose new picture or positions are missing keeps its old map. Off = the maps as before (2.8.93)', 'type' => 'select', 'default' => '1', 'options' => ['0' => 'Off', '1' => 'On']],
         'stop_art_states_open' => ['label' => 'Stop pictures: every village rest stop (and haven) is drawn Ruined, Being worked on or Fixed for each gnome, from its Repairs bar (34 = the scaffolding goes up, full = fixed for good; the home village and a stop the gnome knows well start at Being worked on; havens follow their own repair). The stop page shows the state, the trail strip, region map and Almanac carry it, stocked and merry layers follow Larder and Cheer, and each village takes the stop type of the perk catalogue. Towns are not part of it (Town states). Needs Lasting marks on. Off = stop pictures as before (2.8.101)', 'type' => 'select', 'default' => '1', 'options' => ['0' => 'Off', '1' => 'On']],
+        // 2.9.90 rebuild the area (claude/plan-rebuild-final.md section 2): four switches and one number, each a no-op with Lasting marks off
+        'act_fx_on' => ['label' => 'Rebuild the area: act animations, a short emoji effect after a stop act, a crate hand-in, a full bar or a Rebuild milestone (assets/actfx.js). Reduced motion and slow devices get one still icon. Needs Lasting marks on. Off = no effect, no script (2.9.90)', 'type' => 'select', 'default' => '1', 'options' => ['0' => 'Off', '1' => 'On']],
+        'repair_items_on' => ['label' => 'Rebuild the area: repair crates. A village Repairs bar holds at 33, 66 and 99 until the gnome hands in a crate of materials (data/repair_needs.txt) on the stop card; points earned meanwhile are banked and paid in with the crate. No crates at the market towns or havens, none for Larder or Cheer. Needs Lasting marks on. Off = bars as before; a bank is paid in on its next read (2.9.90)', 'type' => 'select', 'default' => '1', 'options' => ['0' => 'Off', '1' => 'On']],
+        'repair_free_gates' => ['label' => 'Rebuild the area: repair crates Wren leaves for a new gnome (the first gates that use the tier 1 row are paid when the bar reaches them; a gnome who already has that many full Repairs bars gets none) (2.9.90)', 'type' => 'int', 'default' => '4', 'min' => 0, 'max' => 20],
+        'area_rebuild_on' => ['label' => 'Rebuild the area: Rebuild % of each area (from the Repairs bars of its villages) on the stop card, the town banner and Wren\'s area page, with milestones at 15, 34, 50, 75 and 100 (letters, Petals, finds, a title). It does not feed Standing or the town states. Needs Lasting marks on. Off = no Rebuild % (2.9.90)', 'type' => 'select', 'default' => '1', 'options' => ['0' => 'Off', '1' => 'On']],
+        'repair_leads_on' => ['label' => 'Rebuild the area: repair leads, the stop\'s mender and the area lead say a line by the Repairs bar (low, held, paid, work, done) and story beats on Wren\'s area page. Needs Lasting marks on. Off = no lead lines (2.9.90)', 'type' => 'select', 'default' => '1', 'options' => ['0' => 'Off', '1' => 'On']],
         'seal_threshold' => ['label' => 'Seals: Expedition Standing (percent) that earns an area\'s Seal (2.8.85)', 'type' => 'int', 'default' => '78', 'min' => 1, 'max' => 100],
         'gotm_thanks'        => ['label' => 'Garden of the Month: Petals for every other entry', 'type' => 'int', 'default' => '50', 'min' => 0, 'max' => 1000000],
     ] + social100_settings() + market100_settings() + garden100_settings() + mentors120_settings() + social169_settings() + nudge_settings() + trek_settings() + dm_settings() + hp_settings() + gclock_settings() + ico_settings() + here_settings() + dock_settings() + sights6_settings();   // v1.2.0: mentors. v1.6.8: reminder emails. v1.8.0: Treks

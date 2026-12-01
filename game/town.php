@@ -47,7 +47,8 @@ if (is_post()) {
     }
     if ($ajax && ($_POST['card'] ?? '') === 'stop') {   // v2.5.53: the Rest stop popover comes back with the result
         header('Content-Type: application/json; charset=utf-8');
-        echo json_encode(['ok' => $ok, 'msg' => $msg, 'html' => stop_slim_card_html(require_login(), player_node(require_login()), $hub, $msg, $ok), 'toasts' => take_toasts(), 'sart' => setting('stop_art_states_open') === '1' ? (function (): string { require_once __DIR__ . '/includes/stop_art.php'; return stop_art_card_here(require_login()); })() : ''], JSON_UNESCAPED_SLASHES);
+        $tz = take_toasts(); require_once __DIR__ . '/includes/here_view.php'; $fxr = here_fx_reply($tz);   // 2.9.90: acts done from the Rest stop card play their effect too
+        echo json_encode(['ok' => $ok, 'msg' => $msg, 'html' => stop_slim_card_html(require_login(), player_node(require_login()), $hub, $msg, $ok), 'toasts' => $tz] + $fxr + ['sart' => setting('stop_art_states_open') === '1' ? (function (): string { require_once __DIR__ . '/includes/stop_art.php'; return stop_art_card_here(require_login()); })() : ''], JSON_UNESCAPED_SLASHES);
         exit;
     }
     if ($ajax && $do === 'answer' && $ok && !empty($_SESSION['prizes'])) {   // 2.8.59: the answer shows in the Library popover itself (not only as a toast that fades); it still goes into Messages

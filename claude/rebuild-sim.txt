@@ -1,0 +1,50 @@
+# Rebuild the area: simulation (claude/rebuild-sim.php, read only)
+Data: a walk.sh install (World v2 on, 2.9.89 world), repair_needs.txt, region_locals.txt, gatherables. Expected values, no dice. Model and assumptions: the header of claude/rebuild-sim.php.
+Times: section 3 (2-energy act 45 min, 1-energy 30, walk 20 between stops). Old = 15 min an act, no crates. Days = game days of one focused gnome on that area.
+
+## 1. Game days to Rebuild 15% / 50% / 100% per area, and goods
+| Area | Tier | Villages | Entry level | Crates, new times | No crates, new times | No crates, old times | Petals of goods per stop | Petals of goods, area | Hours gathering crates |
+|---|---|---|---|---|---|---|---|---|---|
+| NA The Maplewold | 1 | 12 | L1 (L4 for tools) | 1.1 / 5.2 / 21.1 | 1.1 / 5.2 / 19.3 | 1.1 / 5.1 / 19.2 | 24 | 288 | 1.6 h |
+| CA Maizehollow | 2 | 10 | L15 (L21 for tools) | 0.4 / 1.8 / 5.6 | 0.4 / 1.6 / 5.0 | 0.2 / 1.1 / 3.3 | 72 | 720 | 7.2 h |
+| NWE Mistmoor | 2 | 10 | L15 (L24 for tools) | 0.4 / 1.9 / 6.3 | 0.4 / 1.6 / 5.0 | 0.2 / 0.8 / 2.8 | 66 | 660 | 18.6 h |
+| CB The Sunsprinkle Isles | 3 | 10 | L25 | 0.4 / 1.8 / 6.3 | 0.4 / 1.6 / 5.0 | 0.2 / 0.8 / 2.7 | 120 | 1200 | 20.3 h |
+| SA The Rainroot Reaches | 3 | 11 | L25 (L31 for tools) | 0.5 / 1.8 / 6.7 | 0.5 / 1.7 / 5.5 | 0.3 / 0.9 / 2.9 | 126 | 1386 | 16.5 h |
+| SE Olivewhistle Shore | 3 | 10 | L25 (L28 for tools) | 0.4 / 1.9 / 6.8 | 0.4 / 1.6 / 5.0 | 0.2 / 0.8 / 2.6 | 126 | 1260 | 26.7 h |
+| EE Birchbramble Steppe | 3 | 10 | L25 | 0.4 / 1.7 / 6.1 | 0.4 / 1.6 / 5.0 | 0.2 / 0.8 / 2.7 | 128 | 1280 | 17.7 h |
+| MENA The Dunewhisper | 4 | 11 | L35 (L44 for tools) | 0.5 / 2.0 / 8.2 | 0.5 / 1.7 / 5.5 | 0.3 / 0.9 / 2.9 | 295 | 3245 | 43.1 h |
+| CSA Spicepeak | 4 | 11 | L35 (L44 for tools) | 0.5 / 2.2 / 9.2 | 0.5 / 1.7 / 5.5 | 0.3 / 0.9 / 2.9 | 295 | 3245 | 55.4 h |
+| WCA The Greatcanopy | 4 | 11 | L35 (L41 for tools) | 0.5 / 1.8 / 7.8 | 0.5 / 1.7 / 5.5 | 0.3 / 0.9 / 2.9 | 287 | 3157 | 33.5 h |
+| ESA Thornacre Savanna | 4 | 10 | L35 (L38 for tools) | 0.4 / 1.8 / 7.8 | 0.4 / 1.6 / 5.0 | 0.2 / 0.8 / 2.6 | 279 | 2790 | 40.7 h |
+| EA Blossomreach | 5 | 10 | L45 (L48 for tools) | 0.4 / 1.9 / 8.8 | 0.4 / 1.6 / 5.0 | 0.2 / 0.8 / 2.6 | 510 | 5100 | 61.7 h |
+| SEA The Monsoon Tangle | 5 | 11 | L45 (L51 for tools) | 0.5 / 2.0 / 9.6 | 0.5 / 1.7 / 5.5 | 0.3 / 0.9 / 2.9 | 487 | 5357 | 63.4 h |
+| OC The Coralscatter | 5 | 11 | L45 | 0.5 / 2.2 / 12.8 | 0.5 / 1.7 / 5.5 | 0.3 / 0.9 / 2.9 | 780 | 8580 | 115.1 h |
+- Per stop = one non-home village of the tier (all its gates). Area = every village (Maplewold home village: 3 Birch Log). Prices: item base_price (what the goods sell for).
+- "L28 for tools": a gate asks a find that needs a better tool than the entry level has; the area is simulated at that level.
+
+## 2. Per tier (mean of its areas)
+| Tier | Days to 100%, crates | Days to 100%, no crates | Crate delay | Petals of goods per area |
+|---|---|---|---|---|
+| 1 | 21.1 | 19.3 | +9% | 288 |
+| 2 | 6.0 | 5.0 | +19% | 690 |
+| 3 | 6.5 | 5.1 | +27% | 1281 |
+| 4 | 8.2 | 5.4 | +53% | 3109 |
+| 5 | 10.4 | 5.3 | +95% | 6345 |
+
+## 3. Coralscatter: rare and meal supply
+- Needed for the whole area (11 villages): 22 rare finds, 55 uncommon-or-rare finds, 33 home-cooked meals, 176 building materials, 88 Coir Fibre, 55 Spiral Shell.
+- Rare finds that grow in the Coralscatter zones (island, coast, forest, desert), with a Fine tool (level 28; the area opens at L45): 9. Fastest: Firefly Glow (net, forest, 55 Petals, 12 min each); Moonfish (rod, coast/island, 85 Petals, 28 min each); Geode (pick, desert, 80 Petals, 44 min each); Desert Glass (pick, desert, 70 Petals, 44 min each); Fossil Shell (pick, desert, 75 Petals, 44 min each).
+- 22 rare finds at the fastest rate: about 4.4 game hours of gathering (0.3 game days if nothing else is done). Rare finds are also bought and traded; not modelled.
+- Meals: 77 meal or feast recipes in the game; cheapest meal sells for 59 Petals. 33 meals = about 22.0 game hours at 40 min each (est), 1947 Petals of goods.
+- Coralscatter goods: 8580 Petals for the area, 780 per stop. Areas by goods: OC 8580, SEA 5357, EA 5100, MENA 3245, CSA 3245, WCA 3157, ESA 2790, SA 1386, EE 1280, SE 1260, CB 1200, CA 720, NWE 660, NA 288.
+
+## 4. Mistmoor and Rainroot: is {a} reachable at the area's entry level?
+- Mistmoor {a} Sphagnum Moss: grows in zone 4 (tundra, hard, from L24). Area entry L15; tool forage level 3. Reachable: not at entry: 9 levels later (L24). 20 min a unit there.
+- Mistmoor {b} Cottongrass: grows in zone 4 (tundra, hard, from L24). Area entry L15; tool forage level 3. Reachable: not at entry: 9 levels later (L24). 20 min a unit there.
+- The Rainroot Reaches {a} Palm Trunk: grows in zone 3 (rainforest, hard, from L31). Area entry L25; tool axe level 3. Reachable: not at entry: 6 levels later (L31). 4 min a unit there.
+- The Rainroot Reaches {b} Fiddlehead Ferns: grows in zone 3 (rainforest, hard, from L31). Area entry L25; tool forage level 3. Reachable: not at entry: 6 levels later (L31). 4 min a unit there.
+
+## 5. Headline
+- Maplewold (tier 1, 4 free crates): Rebuild 100% in 21.1 game days with crates, 19.3 without.
+- Coralscatter (hardest): Rebuild 100% in 12.8 game days with crates, 5.5 without; 8580 Petals of goods.
+- All 14 areas: 123 game days with crates, 87 without (+41%).

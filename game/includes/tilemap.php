@@ -363,9 +363,10 @@ function tm_dot(float $cx, float $cy, float $r): string
  *   px, py   the walker (the lantern is centred on it)      seen   the fog bitset
  *   x0, y0, cols, rows   the window (see tm_window)          light  radius in tiles that is lit now (the rest of what was seen is dimmer)
  *   haz      [icon, tint] optional: W tiles get a tinted bed and a small icon (delve v2 hazards)
- *   tokens   [[x, y, icon, ring ('gold'|'ember'), done, locked]]    walk   ['p' => [[x,y], ...]] the path just walked, or null
+ *   tokens   [[x, y, icon, ring ('gold'|'ember'), done, locked, marker name?, picture url?]]  ([6] is the Trail's marker name, trail_art.php)    walk   ['p' => [[x,y], ...]] the path just walked, or null
  *   me       inner svg of the walker's picture ('' = a plain gnome emoji)
- *   marks    [[x, y, icon, tint, opacity?]] optional ground marks (2.9.89 delve moods): a tinted patch and a small icon
+ *   marks    [[x, y, icon, tint, opacity?, picture url?]] optional ground marks (2.9.89 delve moods): a tinted patch and a small icon, or (2.9.90) the
+ *            drawn tile picture filling the tile when the caller found one (art_drop_href, claude/art-wiring-contract.md 4)
  * Never draws a tile that has not been seen.
  */
 function tm_render_svg(array $map, string $theme, array $state): string
@@ -465,6 +466,10 @@ function tm_render_svg(array $map, string $theme, array $state): string
         if ($mx < $x0 || $mx >= $x0 + $cols || $my < $y0 || $my >= $y0 + $rows || !$vis($mx, $my) || ($mx === $px && $my === $py)) continue;
         $X = ($mx - $x0) * $C;
         $Y = ($my - $y0) * $C;
+        if (!empty($mk[5])) {   // 2.9.90: a drawn tile
+            $o .= '<g class="tmmark tmmark-art" opacity="' . htmlspecialchars((string)($mk[4] ?? '1'), ENT_QUOTES, 'UTF-8') . '"><image href="' . htmlspecialchars((string)$mk[5], ENT_QUOTES, 'UTF-8') . '" x="' . $X . '" y="' . $Y . '" width="' . $C . '" height="' . $C . '" image-rendering="pixelated"/></g>';
+            continue;
+        }
         $o .= '<g class="tmmark" opacity="' . htmlspecialchars((string)($mk[4] ?? '.85'), ENT_QUOTES, 'UTF-8') . '"><path fill="' . htmlspecialchars((string)$mt, ENT_QUOTES, 'UTF-8') . '" opacity=".45" d="' . tm_rr($X + 4, $Y + 4, $C - 8, $C - 8, 10) . '"/>'
             . '<text x="' . ($X + $C / 2) . '" y="' . tm_n($Y + $C / 2 + 5) . '" font-size="14" text-anchor="middle">' . htmlspecialchars((string)$mi, ENT_QUOTES, 'UTF-8') . '</text></g>';
     }
@@ -476,7 +481,8 @@ function tm_render_svg(array $map, string $theme, array $state): string
         $cx = ($tx - $x0) * $C + $C / 2;
         $cy = ($ty - $y0) * $C + $C / 2;
         $o .= '<g class="tmtok' . ($done ? ' done' : '') . ($locked ? ' locked' : '') . '"' . ($done ? ' opacity=".55"' : '') . '><circle cx="' . $cx . '" cy="' . $cy . '" r="16" fill="' . ($locked ? '#9a8f80' : $P['cream']) . '" stroke="' . ($ring === 'ember' ? $P['ember'] : $P['gold']) . '" stroke-width="2.5"/>'
-            . '<text x="' . $cx . '" y="' . tm_n($cy + 6) . '" font-size="17" text-anchor="middle">' . htmlspecialchars($icon, ENT_QUOTES, 'UTF-8') . '</text></g>';
+            . (!empty($tk[7]) ? '<image class="tmtokart" href="' . htmlspecialchars((string)$tk[7], ENT_QUOTES, 'UTF-8') . '" x="' . ($cx - 16) . '" y="' . ($cy - 16) . '" width="32" height="32" image-rendering="pixelated"/>'   // 2.9.90: a drawn token
+                : '<text x="' . $cx . '" y="' . tm_n($cy + 6) . '" font-size="17" text-anchor="middle">' . htmlspecialchars($icon, ENT_QUOTES, 'UTF-8') . '</text>') . '</g>';
     }
     // hazard tiles: a small icon on the tinted bed (no disc: it is ground, not a thing to pick up)
     if (isset($state['haz'])) {

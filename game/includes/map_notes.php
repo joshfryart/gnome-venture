@@ -41,7 +41,7 @@ function map_notes_parts(array $u, int $rid): array
         $tog = '';
         foreach (MAP_NOTES_LAYERS as $k => [$ic, $w]) $tog .= '<button type="button" class="btn small alt mvn-lay" data-layer="' . $k . '" aria-pressed="' . ($k === 'off' ? 'true' : 'false') . '">' . ($ic !== '' ? $ic . ' ' : '') . e($w) . '</button>';
         $out['top'] = '<div class="mvn-top" data-region="' . e($code) . '" data-u="' . $uid . '">'
-            . '<p class="mvn-strip" data-mkf="answered_beacon">🗼 <b>Your bars</b> ' . implode(' ', $bits) . '</p>'
+            . '<p class="mvn-strip" data-mkf="answered_beacon">🗼 <b>Your bars</b> ' . implode(' ', $bits) . map_notes_rb($uid, $rid) . '</p>'
             . '<div class="mvn-tog" role="group" aria-label="Numbers on the map" hidden><span class="mvn-togl">On the map:</span>' . $tog . '</div></div>';
     }
     $tab = '';
@@ -71,6 +71,14 @@ function map_notes_parts(array $u, int $rid): array
     }
     $out['box'] = $other . $tab;
     return $out;
+}
+
+/** 2.9.90 rebuild the area (claude/plan-rebuild-final.md 7.1): the area's Rebuild %, one figure, at the end of the strip ('' when off or the file is missing). */
+function map_notes_rb(int $uid, int $rid): string
+{
+    if ($uid < 1 || $rid < 1 || setting('area_rebuild_on') !== '1' || !rb_fn('area_rebuild', 'area_rb_figure')) return '';
+    try { $f = area_rb_figure($uid, $rid); } catch (Throwable $e) { return ''; }
+    return $f === '' ? '' : ' <span class="mvn-sum rb-sum">🧱 Rebuilt <b>' . $f . '</b></span>';
 }
 
 /** The notes box; the strip goes in it unless it was already drawn above the map. */

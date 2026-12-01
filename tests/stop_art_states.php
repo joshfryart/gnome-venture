@@ -23,6 +23,7 @@ require_once APP_ROOT . '/includes/almanac_notes.php';
 $fails = 0;
 function ok(string $what, bool $cond, string $extra = ''): void { global $fails; echo ($cond ? 'ok   ' : 'FAIL ') . $what . ($cond ? '' : "  ($extra)") . "\n"; if (!$cond) $fails++; }
 function setg(string $k, string $v): void { set_setting($k, $v); setting('__reload__'); }
+setg('repair_items_on', '0');   // 2.9.90 core pin (plan-rebuild-final.md 10): no repair crates, so this suite keeps testing the bars as before
 function done(): void { global $fails; echo $fails ? "$fails FAILED\n" : "ok\n"; exit($fails ? 1 : 0); }
 
 $uid = (int)q_val("SELECT id FROM users WHERE username = 'sprout'");
@@ -306,6 +307,28 @@ if ($PORT > 0) {
     ok('no PHP warnings on the pages', !preg_match('/(Warning|Notice|Deprecated|Fatal error)<\/b>:/', $h . $t . $a));
     $goTo(q_one('SELECT * FROM locations WHERE id = ?', [$home]));
 }
+echo "== 2.9.90 repair crates (repair_items_on 1, repair_needs.php): Maplewold is tier 1 (gate 100 only), the latch waits for the crate\n";
+if (rb_load('repair_needs') && $act) {
+    $gclean = function () use ($uid) { q("DELETE FROM stop_prog WHERE user_id = ? AND (k LIKE 'gate%' OR k = 'gatelesson')", [$uid]); $r = &repair_req(); $r = ['lines' => [], 'held' => []]; };
+    $clean(); $gclean(); setg('stop_marks_open', '1'); setg('stop_art_states_open', '1'); setg('repair_items_on', '1'); setg('repair_free_gates', '4');
+    $stamp((int)$clo['id']); $meter((int)$clo['id'], 30); $fresh();
+    $lines = mark_after($U(), $clo, $act, '', false);
+    ok('gates on: crossing 34 in a tier 1 area is not held (the scaffolding line as before)', in_array('🔨 The scaffolding is up at Cloverholt. Wren has started a fresh drawing.', $lines, true), json_encode($lines));
+    $meter((int)$clo['id'], 99); $fresh(); q('DELETE FROM stop_log WHERE user_id = ?', [$uid]);
+    $lines = mark_after($U(), $clo, $act, '', false);
+    ok('gates on, a free crate left: Wren pays gate 100, the latch and her line', in_array('🌟 Cloverholt is mended. Wren pastes the old drawing beside the new one.', $lines, true) && in_array('Wren left a crate here. Next stop, bring your own: 3 Birch Log.', $lines, true), json_encode($lines));
+    $clean(); $gclean(); db_insert('stop_prog', ['user_id' => $uid, 'location_id' => 0, 'k' => 'gatefree', 'n' => 99, 'data' => '{"old":0}', 'updated_at' => now()]);
+    $stamp((int)$clo['id']); $meter((int)$clo['id'], 50); $fresh(); repair_gate_paid($uid, $clo); $meter((int)$clo['id'], 99); $fresh();   // first read under 90
+    $lines = mark_after($U(), $clo, $act, '', false); $fresh();
+    ok('no free crates left: held at 99, no latch, the held line', !isset(mark_latched($uid, (int)$clo['id'], true)['repairs']) && mark_bar_get($uid, (int)$clo['id'], 'repairs') === 99
+        && !preg_grep('/is mended/', $lines) && (bool)preg_grep('/^Hand in the crate \(3 Birch Log\)\. \d+ banked\.$/', $lines), json_encode($lines));
+    $c = stop_art_caption_html($uid, $clo);
+    ok('the card gains the crate row (id="crate") and says why the bar holds', str_contains($c, 'class="sartc-crate" id="crate"') && str_contains($c, 'crate of 3 Birch Log')
+        && str_contains($c, 'aria-valuetext="99 of 100, held until the crate is handed in"') && str_contains($c, 'Held at 99. The crate: 3 Birch Log.'), strip_tags($c));
+    setg('repair_items_on', '0'); $fresh();
+    ok('switch back off: no crate row (the pin)', !str_contains(stop_art_caption_html($uid, $clo), 'sartc-crate'));
+    $clean(); $gclean();
+} else echo "skip (repair_needs.php not there)\n";
 $clean();
 setg('stop_marks_open', '0');
 done();

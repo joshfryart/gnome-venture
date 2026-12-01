@@ -553,6 +553,16 @@ function journey_v2_step_act(array $u, int $taskId): array
     return [true, '✅ ' . preg_replace('/\s*\(.*\)$/', '', (string)$t['label']) . ': done!'];
 }
 
+/**
+ * 2.9.90 rebuild the area (claude/plan-rebuild-final.md section 3): a journey stage hand-in takes game time (time_journey_stage, 30 min),
+ * charged after a good hand-in (journey_hand_in of journey.php, v1 and v2 chapters). Never blocks: no closing hours, no busy check, no energy.
+ * Nothing while act_time_by_kind or Lasting marks are off (free, as before) or the game clock is off.
+ */
+function journey_v2_stage_charge(int $uid): void
+{
+    if (function_exists('gclock_act_time_on') && gclock_act_time_on()) gclock_charge($uid, 'journey_stage');
+}
+
 // ---------------------------------------------------------------- words
 
 /** "Or: …" under a step with a second way to finish it. */

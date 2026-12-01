@@ -270,6 +270,7 @@ function town_cost_label(array $a): string
     if ($a['cost_item'] === 'anyseed') $bits[] = '1 seed';
     elseif ($a['cost_item'] === 'anyfood') $bits[] = '1 food';
     elseif ($a['cost_item'] !== '') $bits[] = '1 × ' . (q_val('SELECT name FROM items WHERE slug = ?', [$a['cost_item']]) ?: $a['cost_item']);
+    if (gclock_on() && ($tk = gclock_town_key($a)) !== null && ($m = gclock_time_cost($tk)) > 0) $bits[] = '🕐' . gclock_span_text($m);   // 2.9.90: its game time (section 3)
     return implode(' · ', $bits);
 }
 
@@ -298,6 +299,15 @@ function town_note_use(int $uid, int $actionId): void
     }
 }
 
+/**
+ * 2.9.90 rebuild the area (claude/plan-rebuild-final.md sections 4, 8): note the effect of a done town act for this request (rb_fx_note of
+ * functions.php, a no-op while act_fx_on or Lasting marks are off or includes/act_fx.php is missing). $k: town | read | quiz; $r: win | miss | done.
+ */
+function town_fx(array $a, string $k, string $r): void
+{
+    if (function_exists('rb_fx_note')) rb_fx_note(['k' => $k, 'r' => $r, 'i' => (string)($a['spot_icon'] ?? '') ?: '🏘️']);
+}
+
 /** Do something in town. Results are shown as a prize box; returns [ok, error message]. */
 /** The take-away version of a town's teahouse drink (v0.7.37): an item you can drink later from the satchel. */
 function town_tea_item(string $region): int
@@ -323,10 +333,27 @@ function town_act(array $u, int $actionId, bool $toGo = false, int $pickId = 0):
     require_once __DIR__ . '/journey.php';
     if ($jc = journey_lock($uid, 'spot', (string)$a['spot_slug'])) return [false, '🚧 ' . $a['spot_name'] . ' is closed for repairs. Help rebuild it in Wren’s Journey (' . $jc['region'] . ': ' . $jc['title'] . ').'];
     if (q_val("SELECT 1 FROM expeditions WHERE user_id = ? AND status = 'active'", [$uid])) return [false, 'Finish your walk first.'];
+    // 2.9.90 rebuild the area (claude/plan-rebuild-final.md section 3): with act_time_by_kind on, a town act takes game time (10 / 20 / 40 min by
+    // its energy, library 10) through spend_energy (busy check, tired surcharge); the town's closing hours are checked first. Off: free, as before.
+    $timeKey = gclock_town_key($a);
+    if ($timeKey !== null && ($why = gclock_closed_reason($u, q_one('SELECT open_minute, close_minute FROM locations WHERE id = ?', [(int)($u['location_id'] ?? 0)]) ?: null, gclock_time_cost($timeKey)))) {
+        return [false, $a['spot_name'] . ': ' . $why];
+    }
     db()->beginTransaction();
     town_note_use($uid, (int)$a['id']);   // 2.8.60: no daily limit any more (do it as often as you like); the use is only noted
     $e = (int)$a['energy'];
-    if ($e > 0 && q('UPDATE users SET energy = energy - ? WHERE id = ? AND energy >= ?', [$e, $uid, $e])->rowCount() !== 1) {
+    if ($timeKey !== null) {
+        try {
+            $paid = spend_energy($uid, $e, $timeKey);
+        } catch (UserError $x) {   // still busy with a long job
+            db()->rollBack();
+            return [false, $x->getMessage()];
+        }
+        if (!$paid) {
+            db()->rollBack();
+            return [false, 'You need ' . $e . ' energy for that.'];
+        }
+    } elseif ($e > 0 && q('UPDATE users SET energy = energy - ? WHERE id = ? AND energy >= ?', [$e, $uid, $e])->rowCount() !== 1) {
         db()->rollBack();
         return [false, 'You need ' . $e . ' energy for that.'];
     }
@@ -366,6 +393,7 @@ function town_act(array $u, int $actionId, bool $toGo = false, int $pickId = 0):
         give_item($uid, $teaId, $n);
         db()->commit();
         calling_event($uid, 'townact', (string)$a['slug'], 1, ['spot' => (string)$a['spot_slug'], 'kind' => (string)$a['kind'], 'region' => (string)$a['region']]);   // v0.9.4 N11: a take-away drink counts too
+        town_fx($a, 'town', 'win');   // 2.9.90
         prize((string)($a['spot_icon'] ?: '☕'), $a['spot_name'], 'To go, please!', array_merge($lines,
             ['+' . $n . ' × ' . q_val('SELECT name FROM items WHERE id = ?', [$teaId]), 'Drink it from your Satchel whenever you like.']));
         return [true, ''];
@@ -390,6 +418,7 @@ function town_act(array $u, int $actionId, bool $toGo = false, int $pickId = 0):
         }
     }
     db()->commit();
+    town_fx($a, $a['kind'] === 'read' ? 'read' : 'town', $a['kind'] === 'read' ? 'done' : ($win ? 'win' : 'miss'));   // 2.9.90: the act effect (act_fx.php)
     if ($win || $a['kind'] === 'read') calling_event($uid, 'townact', (string)$a['slug'], 1, ['spot' => (string)$a['spot_slug'], 'kind' => (string)$a['kind'], 'region' => (string)$a['region']]);   // v0.9.4 N11
     prize((string)($a['spot_icon'] ?: '🏘️'), $a['spot_name'] . ': ' . $a['label'], $text, $lines);
     return [true, ''];
@@ -510,6 +539,7 @@ function town_quiz_answer(array $u, string $token, string $choice): array
         add_xp((int)$u['id'], 1);
         $lines[] = '+1 XP for trying';
     }
+    town_fx($a, 'quiz', $right ? 'win' : 'miss');   // 2.9.90: quiz right / wrong
     prize((string)($a['spot_icon'] ?: '🧠'), $a['spot_name'], $right ? (string)$a['success_text'] : (string)($a['fail_text'] ?: 'Not quite!'), $lines);
     return [true, ''];
 }

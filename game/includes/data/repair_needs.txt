@@ -1,0 +1,21 @@
+# Repair crates (2.9.90, claude/plan-rebuild-final.md section 5): what a village's Repairs bar needs at its gates (34, 67, 100).
+# Read by includes/repair_needs.php (its own parser). A tier's gates are the rows present: tier 1 has 100 only, tier 2 34 and 100, tiers 3-5 all three.
+# T | tier | gate | needs        R | region code | gate | needs (overrides the tier row for that region)
+# Tokens: a, b = the region's two local finds (region_locals.txt); built = any mix of Dressed Stone, Timber Plank, Rope;
+# fine = an uncommon or rare find; rare = a rare find (taken before fine); meal = a home-cooked meal or feast.
+# The home village of a gnome, in any region, uses the tier 1 row with that region's {a}.
+T|1|100|a:3
+T|2|34|a:3
+T|2|100|b:2,built:1
+T|3|34|a:4
+T|3|67|built:2,b:2
+T|3|100|built:2,fine:1
+T|4|34|a:5
+T|4|67|built:5,b:3
+T|4|100|built:3,fine:2,meal:1
+T|5|34|a:6
+T|5|67|built:8,b:4,fine:1
+T|5|100|built:4,rare:1,fine:2,meal:2
+R|OC|34|a:8
+R|OC|67|built:11,b:5,fine:2
+R|OC|100|built:5,rare:2,fine:3,meal:3

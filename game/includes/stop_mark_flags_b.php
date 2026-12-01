@@ -56,6 +56,13 @@ const MARK_FLAG_FX_B = [
 
 // ---------------------------------------------------------------- the four small logs
 
+/** 2.9.90: a drawn badge (assets/img/ico/ico-<name>.png, claude/art-wiring-contract.md 7) or the emoji. */
+function mkf_ico_b(string $name, string $emoji, int $px): string
+{
+    require_once __DIR__ . '/items.php';
+    return ico_drop($name, $emoji, $px);
+}
+
 function mkf_b_schema(string $ID, string $END): array
 {
     return [
@@ -286,7 +293,8 @@ function mkf_never_walked(int $uid, array $p, array $ctx): array
 {
     $rid = (int)($ctx['r']['id'] ?? 0);
     if ($rid < 1 || array_key_exists($rid, mkf_walked_routes($uid))) return [];
-    return ['tag' => '🌾 never walked'];   // ART BACKLOG A1: a small reed sprig
+    require_once __DIR__ . '/items.php';
+    return ['tag' => ico_drop('reed-sprig', '🌾') . ' never walked'];   // ART BACKLOG A1: a small reed sprig (2.9.90: shown once drawn)
 }
 
 function mkf_back_cost(int $uid, array $p, array $ctx): array
@@ -696,23 +704,23 @@ function mkf_pest_lately(int $uid, array $p, array $ctx): array
             if (mkf_b_tables()) foreach (q('SELECT DISTINCT tile_id FROM mark_pest_log WHERE plot_id = ? AND day IN (?, ?)', [$plot, $today, hollow_date_add($today, -1)])->fetchAll(PDO::FETCH_COLUMN) as $id) $c['pests'][$plot][(int)$id] = true;
         } catch (Throwable $e) { /* no log */ }
     }
-    return isset($c['pests'][$plot][(int)($t['id'] ?? 0)]) ? ['tag' => '🐦 pest lately', 'text' => 'a pest lately'] : [];   // ART BACKLOG A4: a guinea-fowl badge
+    return isset($c['pests'][$plot][(int)($t['id'] ?? 0)]) ? ['tag' => mkf_ico_b('guinea-fowl', '🐦', 12) . ' pest lately', 'text' => 'a pest lately'] : [];   // ART BACKLOG A4: a guinea-fowl badge (2.9.90: shown once drawn)
 }
 
 function mkf_weeds_soon(int $uid, array $p, array $ctx): array
 {
     $t = $ctx['t'] ?? [];
     if (($t['method'] ?? '') !== 'notill' || (int)($t['weeds'] ?? 0) >= 40 || garden_weeds_after($t, 24) < 40) return [];
-    return ['tag' => '🌙 weeds soon', 'text' => 'weeds need pulling within a garden day'];   // ART BACKLOG A6: a night-flower badge
+    return ['tag' => mkf_ico_b('night-flower', '🌙', 12) . ' weeds soon', 'text' => 'weeds need pulling within a garden day'];   // ART BACKLOG A6: a night-flower badge (2.9.90: shown once drawn)
 }
 
 function mkf_water_lasts(int $uid, array $p, array $ctx): array
 {
     $info = $ctx['info'] ?? null;
     if (!$info || !empty($info['ready']) || !empty($info['thirsty']) || (int)($info['wet_left'] ?? 0) <= 0) return [];
-    if (gclock_on()) return ['tag' => '💧 till you sleep', 'text' => 'watered until you sleep'];   // ART BACKLOG A6: a sundial badge
+    if (gclock_on()) return ['tag' => mkf_ico_b('sundial', '💧', 12) . ' till you sleep', 'text' => 'watered until you sleep'];   // ART BACKLOG A6: a sundial badge (2.9.90: shown once drawn)
     $h = (int)ceil((int)$info['wet_left'] / 3600);
-    return ['tag' => '💧 ' . $h . 'h', 'text' => 'watered for about ' . $h . ' hour' . ($h === 1 ? '' : 's')];
+    return ['tag' => mkf_ico_b('sundial', '💧', 12) . ' ' . $h . 'h', 'text' => 'watered for about ' . $h . ' hour' . ($h === 1 ? '' : 's')];
 }
 
 // ---------------------------------------------------------------- kitchen and tea

@@ -5,6 +5,8 @@
 .mkl-orbit{transform-box:view-box;transform-origin:0 0;animation:mkl-spin 9s linear infinite}
 .mkl-i.se-spring{filter:hue-rotate(0deg)}.mkl-i.se-summer{filter:hue-rotate(90deg)}.mkl-i.se-autumn{filter:hue-rotate(200deg)}.mkl-i.se-winter{filter:hue-rotate(300deg)}
 .mkl-av{pointer-events:none}
+/* 2.9.90 the drawn looks are pixel art scaled 2-3x: keep the pixels square */
+.mkl-i,.mkl-av,img.mkl{image-rendering:pixelated}
 .mkl-lampglow{fill:#ffd56a;opacity:.4}
 .mkl-bluedoor{mix-blend-mode:color}
 .mkl-bead.glow circle{fill:#ffc44d;filter:drop-shadow(0 0 3px #ffb02e)}
@@ -40,19 +42,19 @@
 .mkl-strip{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0;min-height:0}
 .mkl-strip-i{width:32px;height:32px;image-rendering:pixelated;object-fit:contain}
 /* Today header (positions per key) */
-.todayhead{position:relative}
-.todayhead>.mkl,.todayhead .mkl-in{pointer-events:none}
-.todayhead.mkl-amber{background:linear-gradient(135deg,rgba(255,196,120,.35),rgba(255,160,80,.18))}
-.todayhead>.mkl-k-tin_roof_drumming{position:absolute;left:0;right:0;top:0;height:6px;background:repeating-linear-gradient(100deg,rgba(120,140,170,.55) 0 2px,transparent 2px 7px);background-size:14px 12px;animation:mkl-fall 1s linear infinite}
-.todayhead>.mkl-k-sky_underfoot{position:absolute;left:0;right:0;bottom:0;height:10px;background:linear-gradient(0deg,rgba(135,190,235,.7),rgba(135,190,235,0))}
-.todayhead>.mkl-k-knows_the_chorus{position:absolute;right:12px;top:6px;font-style:normal;opacity:.55;letter-spacing:4px}
-.todayhead>.mkl-k-monkey_has_the_soap{position:absolute;left:0;bottom:2px;width:24px;height:24px}
-.todayhead>.mkl-k-condor_country{position:absolute;right:20px;top:4px;opacity:.35}
-.todayhead>.mkl-k-post_by_canoe{position:absolute;left:0;bottom:0}
-.todayhead>.mkl-k-seal_off_the_slipway{position:absolute;right:6px;bottom:0}
-.todayhead>.mkl-k-the_stones_hum_back{position:absolute;left:30%;bottom:0;opacity:.4}
-.todayhead>.mkl-k-yawn_across_the_water{position:absolute;right:30%;bottom:0;opacity:.5}
-.todayhead .mkl-k-rhythm_in_the_feet,.todayhead .mkl-k-hush_under_the_cedars{display:inline-block;vertical-align:middle;margin-left:4px}
+.mkl-today{position:relative}
+.mkl-today>.mkl,.mkl-today .mkl-in{pointer-events:none}
+.mkl-today.mkl-amber{background:linear-gradient(135deg,rgba(255,196,120,.35),rgba(255,160,80,.18))}
+.mkl-today>.mkl-k-tin_roof_drumming{position:absolute;left:0;right:0;top:0;height:6px;background:repeating-linear-gradient(100deg,rgba(120,140,170,.55) 0 2px,transparent 2px 7px);background-size:14px 12px;animation:mkl-fall 1s linear infinite}
+.mkl-today>.mkl-k-sky_underfoot{position:absolute;left:0;right:0;bottom:0;height:10px;background:linear-gradient(0deg,rgba(135,190,235,.7),rgba(135,190,235,0))}
+.mkl-today>.mkl-k-knows_the_chorus{position:absolute;right:12px;top:6px;font-style:normal;opacity:.55;letter-spacing:4px}
+.mkl-today>.mkl-k-monkey_has_the_soap{position:absolute;left:0;bottom:2px;width:24px;height:24px}
+.mkl-today>.mkl-k-condor_country{position:absolute;right:20px;top:4px;opacity:.35}
+.mkl-today>.mkl-k-post_by_canoe{position:absolute;left:0;bottom:0}
+.mkl-today>.mkl-k-seal_off_the_slipway{position:absolute;right:6px;bottom:0}
+.mkl-today>.mkl-k-the_stones_hum_back{position:absolute;left:30%;bottom:0;opacity:.4}
+.mkl-today>.mkl-k-yawn_across_the_water{position:absolute;right:30%;bottom:0;opacity:.5}
+.mkl-today .mkl-k-rhythm_in_the_feet,.mkl-today .mkl-k-hush_under_the_cedars{display:inline-block;vertical-align:middle;margin-left:4px}
 /* tile-walk map */
 .tmwrap.mkl-zebra{border:6px solid transparent;border-image:repeating-linear-gradient(45deg,#222 0 6px,#f4f4f0 6px 12px) 6}
 .tmwrap.mkl-salt{box-shadow:inset 0 0 0 3px rgba(255,255,255,.7),inset 0 0 12px 4px rgba(255,255,255,.55)}
@@ -79,4 +81,4 @@
 .mk-bars li.mkl-garland::before{content:"🌼 "}
 /* the Perks card's cross-stitch border */
 .mkl-xstitch{border:4px dashed #c0392b;outline:3px dashed #222;outline-offset:-8px;border-radius:6px;padding:4px}
-@media (prefers-reduced-motion:reduce){.mkl,.mkl *,.mkl-i,.mkl-pin,.mkl-kite,.mkl-flags,.mkl-petal,.mkl-fly,.mkl-aurora,.mkl-orbit,.mkl-shimmer,.mkl-sand i,.todayhead>.mkl{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.mkl,.mkl *,.mkl-i,.mkl-pin,.mkl-kite,.mkl-flags,.mkl-petal,.mkl-fly,.mkl-aurora,.mkl-orbit,.mkl-shimmer,.mkl-sand i,.mkl-today>.mkl{animation:none!important}}

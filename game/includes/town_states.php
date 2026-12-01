@@ -170,7 +170,25 @@ function town_wren_html(int $uid, int $rid): string
 function town_state_count_html(int $uid, int $rid): string
 {
     if (!town_states_on() || $rid < 1 || !town_of_region($rid)) return '';
-    return '<p class="help tstate-count">🏘️ Town: ' . e(town_state_name(town_state($uid, $rid))) . ' (region ' . town_r_best($uid, $rid) . '% mended, Thriving at ' . TOWN_FIXED_AT . '%)</p>';
+    return '<p class="help tstate-count">🏘️ Town: ' . e(town_state_name(town_state($uid, $rid))) . ' (region ' . town_r_best($uid, $rid) . '% mended, Thriving at ' . TOWN_FIXED_AT . '%)</p>'
+        . town_rb_html('count', $uid, $rid);   // 2.9.90 rebuild the area: the Rebuild bar and the parts list under it
+}
+
+/**
+ * 2.9.90 rebuild the area (claude/plan-rebuild-final.md 6, 7.1): the Rebuild % pieces of includes/area_rebuild.php for the town banner ('banner')
+ * and Wren's area page ('count'). '' while the file is missing, area_rebuild_on is 0 or Lasting marks are off. Town states stay on R.
+ */
+function town_rb_html(string $where, int $uid, int $rid): string
+{
+    if ($uid < 1 || $rid < 1 || setting('area_rebuild_on') !== '1' || !stop_marks_on() || !rb_fn('area_rebuild', 'area_rb_banner_html')) return '';
+    $u = q_one('SELECT * FROM users WHERE id = ?', [$uid]);
+    if (!$u) return '';
+    try {
+        return $where === 'banner' ? area_rb_banner_html($u, $rid) : area_rb_count_html($u, $rid);
+    } catch (Throwable $e) {
+        error_log('town_rb_html: ' . $e->getMessage());
+        return '';
+    }
 }
 
 // ---------------------------------------------------------------- the state banner (owner: "have the town or stop state clearly marked on the page")
@@ -259,7 +277,12 @@ function town_state_info(int $uid, int $rid): array
 function town_banner_html(int $uid, int $rid, string $placeName): string
 {
     if (!town_states_on() || $rid < 1) return '';
-    return town_state_banner_html(town_state_info($uid, $rid), $placeName);
+    $h = town_state_banner_html(town_state_info($uid, $rid), $placeName);
+    $rb = $h !== '' ? town_rb_html('banner', $uid, $rid) : '';   // 2.9.90: the Rebuild bar and its milestone strips, inside the banner, under the ladder
+    if ($rb === '') return $h;
+    $at = strpos($h, '<details class="stb-more">');
+    if ($at === false) $at = strrpos($h, '</section>');
+    return $at === false ? $h : substr($h, 0, $at) . $rb . substr($h, $at);
 }
 
 /** The small tag for a region town's header chip row ('' when off, or the hub). */

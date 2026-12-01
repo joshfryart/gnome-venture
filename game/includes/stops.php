@@ -883,7 +883,8 @@ function stop_do(array $u, array $loc, string $slug, array $in): array
     $pool = stop_pool($loc, null, $uid);
     $offered = array_column($pool['offer'], null, 'slug');
     if (!isset($offered[$slug])) return [false, 'That isn’t on offer here right now.'];
-    if ($why = gclock_closed_reason($u, $loc, gclock_time_cost('stop'))) return [false, $why];
+    $timeKey = stop_time_key($a + ['slug' => $slug]);   // 2.9.90: the act's own time key (gclock_stop_key, game_clock.php); 'stop' until that is there or its switch is off
+    if ($why = gclock_closed_reason($u, $loc, gclock_time_cost($timeKey))) return [false, $why];
     $visit = stop_visit_key($u);
     // 2.8.64: each activity once a game day at this stop (the same act again is refused until the gnome's next game day; a different act is fine).
     // 2.8.60's removals stay: no per-visit slots, no daily cap per stop, no rest cap and no "tired" halving. Energy, coin and item costs still apply.
@@ -918,7 +919,7 @@ function stop_do(array $u, array $loc, string $slug, array $in): array
         db_insert('stop_log', ['user_id' => $uid, 'location_id' => (int)$loc['id'], 'visit_key' => $again ? substr($visit, 0, 19) . '#' . ($again + 1) : $visit,
             'day' => $day, 'act' => $slug, 'kind' => $kind, 'note' => '', 'at' => now()]);
         [$energy, $mkCharge] = mark_act_charges($uid, $mkAct, $energy);   // A1-A3 lasting marks: the first act / first rest here this game day
-        if (!spend_energy($uid, $energy, 'stop')) throw new UserError('You need ' . $energy . ' energy for that.');
+        if (!spend_energy($uid, $energy, $timeKey)) throw new UserError('You need ' . $energy . ' energy for that.');
         $fresh = q_one('SELECT * FROM users WHERE id = ?', [$uid]);
         $lines = [];
         $spec = (string)$a['spec'];
@@ -1143,7 +1144,32 @@ function stop_do(array $u, array $loc, string $slug, array $in): array
         $lines[] = '🔁 You can play it again today (a lasting mark)';
     }
     calling_event($uid, 'townact', 'stop:' . $slug, 1, ['stop' => (string)$loc['slug']]);
+    rb_fx_note(stop_fx_payload($kind, $slug, $note, $icon));   // 2.9.90: the act effect (act_fx.php); nothing while act_fx_on, Lasting marks or the file is off
     return [true, trim($msg . ($lines ? ' (' . implode(', ', $lines) . ')' : ''))];
+}
+
+/**
+ * 2.9.90 rebuild the area: the time key of a stop act (claude/plan-rebuild-final.md section 3). gclock_stop_key() of game_clock.php when it is
+ * there (it says 'stop' with its switch off); a key that is not a plain word falls back to 'stop'.
+ */
+function stop_time_key(array $a): string
+{
+    if (!function_exists('gclock_stop_key')) return 'stop';
+    $k = (string)gclock_stop_key($a);
+    return preg_match('/^[a-z0-9_]{1,40}$/', $k) ? $k : 'stop';
+}
+
+/** Acts whose effect is their own (section 8): k is the slug; every other act gives its kind. */
+const STOP_FX_SLUGS = ['mend_board', 'tidy_yard', 'fill_shelf', 'hang_lanterns'];
+
+/** 2.9.90: the fx payload of a done stop act (section 4): k = kind or slug, r = win | near | miss | done from the act's note, i = its icon. */
+function stop_fx_payload(string $kind, string $slug, string $note, string $icon): array
+{
+    $r = 'win';
+    if (preg_match('/(^|\s)miss$|^seen /', $note)) $r = 'miss';
+    elseif (in_array($note, ['near', 'draw'], true)) $r = 'near';
+    elseif ($note === 'done') $r = 'done';
+    return ['k' => in_array($slug, STOP_FX_SLUGS, true) ? $slug : $kind, 'r' => $r, 'i' => $icon];
 }
 
 /** Today's food at the bake stall: an edible crop of this region. [item row, price for 2] */

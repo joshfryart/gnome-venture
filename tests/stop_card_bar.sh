@@ -26,6 +26,12 @@ if ($cmd === 'go') {
     q('DELETE FROM stop_marks WHERE user_id = ? AND location_id = ?', [$uid, (int)$l['id']]);
     if (!q_val('SELECT 1 FROM stop_stamps WHERE user_id = ? AND location_id = ?', [$uid, (int)$l['id']])) db_insert('stop_stamps', ['user_id' => $uid, 'location_id' => (int)$l['id'], 'first_at' => now(), 'visits' => 1]);
     stop_prog_set($uid, (int)$l['id'], 'meter:repairs', 20, ['d' => gclock_my_date(), 'mk' => 1]);
+    if (rb_load('repair_needs')) {   // 2.9.90 repair crates: no free crate left and the crate's items in the satchel, so the card shows the Hand in row
+        q("DELETE FROM stop_prog WHERE user_id = ? AND (k LIKE 'gate%' OR (location_id = 0 AND k = 'gatefree'))", [$uid]);
+        db_insert('stop_prog', ['user_id' => $uid, 'location_id' => 0, 'k' => 'gatefree', 'n' => 99, 'data' => '{"old":0}', 'updated_at' => now()]);
+        $pl = repair_plan($uid, $l);
+        foreach ((array)($pl['gates'][repair_next_gate($pl, repair_gate_paid($uid, $l))] ?? []) as [$t, $n]) if (in_array($t, ['a', 'b'], true)) give_item($uid, (int)q_val('SELECT id FROM items WHERE slug = ?', [repair_locals($pl['code'])[$t]]), $n);
+    }
     echo "ok\n"; exit;
 }
 foreach (['stop_marks_open' => '1', 'stop_art_states_open' => '1', 'nav_dock' => '1'] as $k => $v) set_setting($k, $v);
