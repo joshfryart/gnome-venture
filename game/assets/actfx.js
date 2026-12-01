@@ -5,7 +5,9 @@
    Rules: one effect per act (cap 0.8 s); a second only for a full bar (latch, cap 1.2 s) or a Rebuild milestone (ms, a banner under the header), starting
    0.25 s before the first ends; everything is gone by 2.0 s. The result text is already on screen: nothing waits for this. A tap anywhere (pointerdown)
    removes it. Reduced motion, or a slow device (window.__pftSlow, sessionStorage pftslow, or this file's own 10-frame check): one still icon that fades.
-   CSP-safe: classes of assets/actfx.css only; the box is placed with el.animate() (left / top), so no style attribute is ever written. */
+   CSP-safe: classes of assets/actfx.css only; the box is placed with el.animate() (left / top), so no style attribute is ever written.
+   Art (claude/art-wiring-contract.md 1, 2): the drawn sprites come in the script tag's data-afx-art manifest ({name: [1x, 2x]}, built server-side from
+   the files that exist); an icon whose sprite is there shows an <img> in its span, any other keeps its emoji (no request for a missing file). */
 (function () {
   'use strict';
   if (window.gvActFx) return;
@@ -14,6 +16,10 @@
   var live = [], timers = [], lastTap = null, lastTapAt = 0, probed = false;
   var WORD = { repairs: 'Mended', larder: 'Stocked', cheer: 'Merry' };
   var MS = { 15: ['🛒', 'First cart'], 34: ['🪜', 'Scaffolds up'], 50: ['🧱', 'Half mended'], 75: ['🎪', 'Market day back'], 100: ['🏡', 'Rebuilt'] };
+  var STAMP = { repairs: 'stamp-mended', larder: 'stamp-stocked', cheer: 'stamp-merry' }, MSART = { 15: 'cart', 34: 'scaffold' };
+  var EMO = { '🔨': 'hammer', '📦': 'crate', '🏮': 'lanterns', '🎀': 'ribbon', '🎗️': 'ribbon', '⭕': 'ring', '🛒': 'cart', '🪜': 'scaffold', '🏗️': 'scaffold' };
+  var ART = {};
+  try { var tag = document.querySelector('script[data-afx-art]'); if (tag) ART = JSON.parse(tag.getAttribute('data-afx-art') || '{}') || {}; } catch (e) { ART = {}; }
 
   function slow() {
     if (window.__pftSlow || window.__afxSlow) return true;
@@ -82,8 +88,24 @@
     if (!d) { var m = null; try { m = document.querySelector('dialog:modal'); } catch (e) {} d = m; }
     return d || document.body;
   }
-  function span(e, cls) { var s = document.createElement('span'); s.className = 'afx-i ' + cls; s.textContent = e; return s; }
-  function many(e, n, cls) { var a = []; for (var j = 1; j <= n; j++) a.push(span(e, cls + ' afx-n' + j)); return a; }
+  /* the picture of a sprite name (an <img>, no style attribute) or null when it is not drawn */
+  function sprite(nm) {
+    var a = nm && Object.prototype.hasOwnProperty.call(ART, nm) ? ART[nm] : null;
+    if (!a || !a[0]) return null;
+    var im = document.createElement('img');
+    im.className = 'afx-img pix'; im.alt = ''; im.width = 32; im.height = 32; im.decoding = 'async';
+    if (a[1]) im.srcset = a[0] + ' 1x, ' + a[1] + ' 2x';
+    im.src = a[0];
+    return im;
+  }
+  /* an icon: the sprite nm (else the one drawn for emoji e) when there is one, else the emoji */
+  function span(e, cls, nm) {
+    var s = document.createElement('span'); s.className = 'afx-i ' + cls;
+    var im = sprite(nm || EMO[e]);
+    if (im) { s.classList.add('afx-art'); s.appendChild(im); } else s.textContent = e;
+    return s;
+  }
+  function many(e, n, cls, nm) { var a = []; for (var j = 1; j <= n; j++) a.push(span(e, cls + ' afx-n' + j, nm)); return a; }
 
   /* the act effect: [spans, ms] (section 8 table). Unknown kinds: the icon pops. */
   function recipe(fx) {
@@ -104,15 +126,15 @@
       case 'rest': return [many('💤', 3, 'afx-s afx-rise afx-t6'), 800];
       case 'buy': case 'snack': return [[span('🪙', 'afx-s afx-n3 afx-rise afx-t3'), span(ic, 'afx-m afx-drop afx-w2 afx-t4')], 600];
       case 'swap': case 'seedswap': return [[span(ic, 'afx-arc afx-n1 afx-t6'), span(ic, 'afx-arc afx-arcR afx-n2 afx-t6')], 700];
-      case 'gossip': return [[span('💬', 'afx-s afx-n4 afx-pop afx-t3'), span('💬', 'afx-s afx-n5 afx-pop afx-w3 afx-t4')], 700];
+      case 'gossip': return [[span('💬', 'afx-s afx-n4 afx-pop afx-t3', 'bell'), span('💬', 'afx-s afx-n5 afx-pop afx-w3 afx-t4', 'bell')], 700];
       case 'thread': return [[span('📜', 'afx-m afx-flip afx-t8')], 800];
       case 'mend_board': return [[span('🔨', 'afx-m afx-swing afx-t2 afx-x3'), span('✨', 'afx-b afx-n3 afx-burst afx-w6 afx-t2')], 800];
       case 'tidy_yard': return [many('🪵', 3, 'afx-s afx-drop afx-t5'), 800];
       case 'fill_shelf': return [many('🧺', 3, 'afx-s afx-sweep afx-t5'), 800];
       case 'hang_lanterns': { var l = many('🏮', 4, 'afx-s afx-fadein'); l.push(span('🏮', 'afx-m afx-glow afx-w5 afx-t3')); return [l, 800]; }
-      case 'town': return miss ? [[span(ic, 'afx-m afx-shake afx-t5')], 500] : [[span(ic, 'afx-m afx-pop afx-t3'), span('🪙', 'afx-s afx-n2 afx-rise afx-w3 afx-t4')], 700];
+      case 'town': return miss ? [[span(ic, 'afx-m afx-shake afx-t5')], 500] : [[span(ic, 'afx-m afx-pop afx-t3'), span('🪙', 'afx-s afx-n2 afx-rise afx-w3 afx-t4', 'wheel')], 700];
       case 'read': return [[span('📖', 'afx-m afx-flip afx-t6')], 600];
-      case 'quiz': return miss ? [[span('✖', 'afx-m afx-no afx-t5')], 500] : [[span('✔', 'afx-m afx-stamp afx-t6')], 600];
+      case 'quiz': return miss ? [[span('✖', 'afx-m afx-no afx-t5')], 500] : [[span('✔', 'afx-m afx-stamp afx-t6', 'bell')], 600];
       case 'crate': { var it = ic === '📦' ? '🪵' : ic; return [[span(it, 'afx-arc afx-n1 afx-t4'), span(it, 'afx-arc afx-n3 afx-t4'), span(it, 'afx-arc afx-arcR afx-n2 afx-t4'), span('📦', 'afx-m afx-stamp afx-w5 afx-t3')], 800]; }
       default: return k === '' ? [[], 0] : [[span(ic, 'afx-m afx-pop afx-t4')], 500];
     }
@@ -123,6 +145,9 @@
     if (fx.crate) return '📦';
     return String(fx.i || '') || '✨';
   }
+  /* the sprite of a milestone: the cart (15), the scaffold (34), the area's keepsake (100, fx.a = the region code) */
+  function msArt(fx) { return +fx.ms === 100 ? (/^[a-z]{2,4}$/.test(String(fx.a || '')) ? 'keep-' + fx.a : '') : (MSART[+fx.ms] || ''); }
+  function stillArt(fx) { return fx.latch ? '' : (+fx.ms && MS[+fx.ms]) ? msArt(fx) : (fx.crate ? 'crate' : ''); }
   function anchorFor(a) {
     if (a && a.nodeType === 1 && vis(a)) {
       var d = a.querySelector ? a.querySelector('.doresult') : null;
@@ -143,7 +168,8 @@
     var m = MS[+fx.ms]; if (!m) return null;
     var b = document.createElement('div');
     b.className = 'afx-ban'; b.setAttribute('aria-hidden', 'true');
-    b.textContent = m[0] + ' ' + m[1];
+    var im = sprite(msArt(fx));
+    if (im) { im.className = 'afx-banimg pix'; b.appendChild(im); b.appendChild(document.createTextNode(' ' + m[1])); } else b.textContent = m[0] + ' ' + m[1];
     if (!still) many('🌸', 5, 'afx-s afx-petal afx-t12').forEach(function (s) { b.appendChild(s); });
     var hdr = document.querySelector('body > header, header.top, .hdr'), hr = vis(hdr), y = hr && hr.bottom < window.innerHeight / 2 ? Math.round(hr.bottom + 6) : 8;
     return [b, y];
@@ -161,7 +187,7 @@
     host.appendChild(ov); live.push(ov);
     moveTo(ov, p.x, p.y);
     if (still) {   // one still icon, an opacity fade of 0.4 s
-      var s = span(stillIcon(fx), 'afx-still');
+      var s = span(stillIcon(fx), 'afx-still', stillArt(fx));
       ov.appendChild(s);
       var bb = MS[+fx.ms] ? banner(fx, true) : null;
       if (bb) { host.appendChild(bb[0]); live.push(bb[0]); moveTo(bb[0], 0, bb[1]); }
@@ -179,7 +205,9 @@
     if (second) {
       later(function () {
         if (WORD[fx.latch]) {
-          ov.appendChild(span(WORD[fx.latch], 'afx-word afx-stamp afx-t6'));
+          var st = sprite(STAMP[fx.latch]), w = span(WORD[fx.latch], 'afx-word afx-stamp afx-t6');
+          if (st) { w.textContent = ''; w.classList.add('afx-art', 'afx-wordart'); w.appendChild(st); w.setAttribute('data-word', WORD[fx.latch]); }
+          ov.appendChild(w);
           many('🌟', 6, 'afx-b afx-burst afx-w3 afx-t8').forEach(function (x) { ov.appendChild(x); });
         }
         var bb = banner(fx, false);

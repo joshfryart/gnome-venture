@@ -183,6 +183,42 @@ function ph_or_emoji(string $name, string $emoji, int $px = 20, string $alt = ''
     return ph_img($name, $px, $alt) ?: e($emoji);
 }
 
+/**
+ * 2.9.90 art wiring (claude/art-wiring-contract.md): a dropped picture under assets/img/{actfx,delve,items,scenes,ico}/ (the 1x file) and its optional
+ * <name>-2x.png, or null when the 1x file is not there (the caller keeps its emoji / shape). Server-side only: a missing file never reaches the page.
+ * @return array{rel: string, src: string, src2: string}|null
+ */
+function art_drop(string $rel): ?array
+{
+    static $c = [];
+    if (array_key_exists($rel, $c)) return $c[$rel];
+    if (!preg_match('#^assets/img/(actfx|delve|items|scenes|ico)/[a-z0-9][a-z0-9_-]*\.png$#', $rel) || str_ends_with($rel, '-2x.png') || !is_file(APP_ROOT . '/' . $rel)) return $c[$rel] = null;
+    $r2 = substr($rel, 0, -4) . '-2x.png';
+    return $c[$rel] = ['rel' => $rel, 'src' => url($rel), 'src2' => is_file(APP_ROOT . '/' . $r2) ? url($r2) : ''];
+}
+
+/** 2.9.90: a dropped picture (art_drop) as <img> at $w x $h CSS px, with srcset when its -2x is there; '' when the file is missing. */
+function art_drop_img(string $rel, int $w, int $h, string $cls, string $alt = ''): string
+{
+    $a = art_drop($rel);
+    if (!$a) return '';
+    return '<img class="pix ' . e($cls) . '" src="' . e($a['src']) . '"' . ($a['src2'] !== '' ? ' srcset="' . e($a['src']) . ' 1x, ' . e($a['src2']) . ' 2x"' : '')
+        . ' width="' . $w . '" height="' . $h . '" alt="' . e($alt) . '"' . ($alt === '' ? ' aria-hidden="true"' : '') . ' decoding="async">';
+}
+
+/** 2.9.90: a lasting-marks info icon (claude/art-wiring-contract.md 7: assets/img/ico/ico-<name>.png + -2x) at $px CSS px, else the emoji (already escaped). */
+function ico_drop(string $name, string $emoji, int $px = 16): string
+{
+    return art_drop_img('assets/img/ico/ico-' . $name . '.png', $px, $px, 'mkf-ico') ?: $emoji;
+}
+
+/** 2.9.90: the href for an SVG <image> of a dropped picture: the -2x file when there is one (sharper when scaled), else the 1x; '' when missing. */
+function art_drop_href(string $rel): string
+{
+    $a = art_drop($rel);
+    return $a ? ($a['src2'] !== '' ? $a['src2'] : $a['src']) : '';
+}
+
 /** menu icons: the menu entries that have an icon, nav-{slug} (placeholder assets/img/ph/nav-{slug}.svg; real art uploaded in Admin → Images as nav-{slug}.png). slug => label */
 const NAV_ICONS = ['gnome' => 'My Gnome', 'almanac' => 'Almanac', 'satchel' => 'Satchel', 'crafting' => 'Crafting', 'garden' => 'Garden', 'arranging' => 'Arranging',
     'world' => 'World', 'town' => 'Town', 'villagers' => 'Villagers', 'seasons' => 'Seasons', 'passport' => 'Passport', 'games' => 'Games', 'trading' => 'Trading',
@@ -240,6 +276,7 @@ function item_pic(array $i, string $size = 'md', string $alt = '', bool $ph = tr
         $img = (string)(($m['id'][(int)($i['id'] ?? 0)] ?? '') ?: ($m['slug'][(string)($i['slug'] ?? '')] ?? ''));
     }
     $rel = $img === '' ? '' : art_path(str_replace('{shape}', 'straight', $img));
+    if ($rel === '' && str_starts_with($dsl = item_slug_of($i), 'dvl-')) $rel = (string)(art_drop('assets/img/items/' . $dsl . '.png')['rel'] ?? '');   // 2.9.90: delve-only loot, a dropped picture (claude/art-wiring-contract.md 5)
     if ($rel === '' && $ph && ($slug = item_slug_of($i)) !== '') $rel = ph_path($slug);   // v1.5.2: placeholder, real art (and flower art) first
     return $rel === '' ? '' : art_img($rel, $size, $alt !== '' ? $alt : (string)($i['name'] ?? ''));
 }

@@ -543,6 +543,19 @@ function dv2_walk(array $u, array &$exp, array &$sc, int $tx, int $ty): array
 
 // ------------------------------------------------------------------ view
 
+/** 2.9.90 the drawn rail tile for the = at (x,y) (claude/art-wiring-contract.md 4): rail-h / rail-v / a corner rail-ne|nw|se|sw (named by the two sides the
+ *  rail leaves; a missing corner uses rail-h), as an SVG href; '' when that picture is not drawn (the emoji mark stays). */
+function dv2_rail_art(array $map, int $x, int $y): string
+{
+    $r = fn(int $dx, int $dy): bool => tm_tile($map, $x + $dx, $y + $dy) === '=';
+    [$n, $s, $e, $wv] = [$r(0, -1), $r(0, 1), $r(1, 0), $r(-1, 0)];
+    $k = 'h';
+    if (($n || $s) && !$e && !$wv) $k = 'v';
+    elseif (($n xor $s) && ($e xor $wv)) $k = ($n ? 'n' : 's') . ($e ? 'e' : 'w');
+    $f = art_drop_href('assets/img/delve/rail-' . $k . '.png');
+    return $f !== '' || $k === 'h' || $k === 'v' ? $f : art_drop_href('assets/img/delve/rail-h.png');
+}
+
 const DV2_TOKEN = ['F' => ['⚔️', 'ember'], 'B' => ['🛡️', 'ember'], 'T' => ['🪤', 'ember'], 'C' => ['🎁', 'gold'], 'K' => ['🗝️', 'gold'], 'D' => ['🚪', 'gold'], 'M' => ['🕯️', 'gold'], 'E' => ['🕳️', 'gold']];
 const DV2_KIND = ['fight' => ['⚔️', 'Creature'], 'treasure' => ['💰', 'Treasure'], 'mystery' => ['❓', 'Mystery'], 'puzzle' => ['🧩', 'Puzzle'], 'shrine' => ['🕯️', 'Shrine'], 'mole' => ['⛏️', 'Mo the mole'], 'boss' => ['🛡️', 'The guardian']];
 const DV2_SIZE = ['small' => 'short', 'standard' => 'medium', 'large' => 'long'];
@@ -559,7 +572,8 @@ function dv2_party_html(array $u, array $exp, ?array $sc): string
     }
     if ($sc && dv2_moods_on() && ($mood = dv_mood(dv2_slug((array)($sc['lm'] ?? [])))) !== 'plain') {   // 2.9.89: the delve's mood, its rule in the title
         [$mi, $mn, $mr] = DV_MOOD_INFO[$mood];
-        $o .= '<span class="dv2chip dv2mood" title="' . e((DV_MOOD_LINE[dv2_slug((array)$sc['lm'])] ?? '') . ' ' . $mr) . '">' . $mi . ' ' . e($mn) . '</span>';
+        require_once __DIR__ . '/items.php';   // 2.9.90: the drawn chip icon (claude/art-wiring-contract.md 4), else the emoji
+        $o .= '<span class="dv2chip dv2mood" title="' . e((DV_MOOD_LINE[dv2_slug((array)$sc['lm'])] ?? '') . ' ' . $mr) . '">' . (art_drop_img('assets/img/delve/mood-' . $mood . '.png', 16, 16, 'dv2moodi') ?: $mi) . ' ' . e($mn) . '</span>';
     }
     if ($exp['status'] === 'active' && !$exp['encounter']) {
         $o .= '<form method="post" class="inline dv2leave" data-confirm="Climb back out? You keep what you found, but this delve is done for today.">' . csrf_field() . '<input type="hidden" name="do" value="leave"><button class="btn ghost" aria-label="Climb back out">🪜 Leave</button></form>';
@@ -583,6 +597,7 @@ function dv2_party_html(array $u, array $exp, ?array $sc): string
 /** The route menu: the rows of the route, the nodes you can go to now are buttons (kind shown), the rest are "?" (or what you chose). */
 function dv2_menu_html(array $u, array $exp, array $sc, bool $busy): string
 {
+    require_once __DIR__ . '/items.php';   // 2.9.90 art_drop_img: the songline dot once drawn
     $route = $sc['route'];
     $at = $sc['st']['at'];
     $choices = $busy || !empty($sc['st']['q']) ? [] : dv_route_choices($route, $at);
@@ -604,7 +619,7 @@ function dv2_menu_html(array $u, array $exp, array $sc, bool $busy): string
             $size = $known && isset($n['tier']) && $n['kind'] !== 'boss' ? ' <small>' . DV2_SIZE[$n['tier']] . '</small>' : '';
             $off = $past && !$was;   // a room you passed by: can't be picked any more
             $cls = 'dv2node' . ($isChoice ? ' go' : '') . ($was ? ' was' : '') . ($was && $n['id'] === $at ? ' here' : '') . ($off ? ' off' : '') . (!$known ? ' unk' : '') . ($n['kind'] === 'boss' ? ' boss' : '');
-            $mkDot = $isChoice && in_array($n['kind'], $mkKinds, true) ? '<span class="dv2tick mkf" data-mkf="songline_hummed_back" aria-hidden="true">•</span><span class="vh">walked before</span>' : '';   // ART BACKLOG A5: a songline dot
+            $mkDot = $isChoice && in_array($n['kind'], $mkKinds, true) ? '<span class="dv2tick mkf" data-mkf="songline_hummed_back" aria-hidden="true">' . (art_drop_img('assets/img/ico/ico-songline-dot.png', 8, 8, 'mkf-ico') ?: '•') . '</span><span class="vh">walked before</span>' : '';   // ART BACKLOG A5: a songline dot
             if ($isChoice) $o .= '<button type="submit" class="' . $cls . '" name="pick" value="' . e($n['id']) . '"><span class="dv2ico" aria-hidden="true">' . $ico . '</span>' . e($label) . $size . $mkDot . '</button>';
             else $o .= '<span class="' . $cls . '"' . ($known && !$off ? '' : ' role="img" aria-label="' . ($off ? 'Not taken' : 'Not yet seen') . '"') . '><span class="dv2ico" aria-hidden="true">' . $ico . '</span>' . ($known ? e($label) : '') . $size . ($was ? '<span class="dv2tick" aria-hidden="true">✓</span>' : '') . '</span>';
         }
@@ -652,18 +667,22 @@ function dv2_floor_html(array $u, array $exp, array $sc, bool $busy, bool $fight
     }
     $marks = [];   // 2.9.89 delve moods on the ground: glowcaps, rails, the prowler's beat
     $rpos = dv2_roamer_pos($sc);
+    require_once __DIR__ . '/items.php';   // 2.9.90 art_drop_href: the drawn tiles and token (claude/art-wiring-contract.md 4), else the emoji marks
     if (dv2_moods_on()) {
         $roamOn = $rpos !== null;
+        $glow = art_drop_href('assets/img/delve/glowcap.png');
+        $track = art_drop_href('assets/img/delve/prowler-track.png');
         foreach ($map['t'] as $y => $row) {
             for ($x = 0; $x < $w; $x++) {
                 $t = $row[$x];
-                if ($t === 'G') $marks[] = [$x, $y, '🍄', '#7fe0a8'];
-                elseif ($t === '=') $marks[] = [$x, $y, '🛤️', '#b08a5a'];
-                elseif (($t === 'r' || $t === 'R') && $roamOn) $marks[] = [$x, $y, '🐾', '#8a3b3b', '.45'];
+                if ($t === 'G') $marks[] = $glow !== '' ? [$x, $y, '🍄', '#7fe0a8', '1', $glow] : [$x, $y, '🍄', '#7fe0a8'];
+                elseif ($t === '=') $marks[] = ($ra = dv2_rail_art($map, $x, $y)) !== '' ? [$x, $y, '🛤️', '#b08a5a', '1', $ra] : [$x, $y, '🛤️', '#b08a5a'];
+                elseif (($t === 'r' || $t === 'R') && $roamOn) $marks[] = [$x, $y, '🐾', '#8a3b3b', '.45'] + ($track !== '' ? [5 => $track] : []);
             }
         }
     }
-    if ($rpos && tm_seen_get($sc['seen'], $w, $h, $rpos[0], $rpos[1]) && !($rpos[0] === $sc['x'] && $rpos[1] === $sc['y'])) $tokens[] = [$rpos[0], $rpos[1], '🐾', 'ember', false];
+    if ($rpos && tm_seen_get($sc['seen'], $w, $h, $rpos[0], $rpos[1]) && !($rpos[0] === $sc['x'] && $rpos[1] === $sc['y']))
+        $tokens[] = [$rpos[0], $rpos[1], '🐾', 'ember', false, false, art_drop_href('assets/img/delve/prowler-' . preg_replace('/[^a-z0-9-]/', '', dv2_slug((array)($sc['lm'] ?? []))) . '.png')];
     $gate = dv2_gate($sc);
     $reach = tm_reach($map, $sc['x'], $sc['y'], $gate);
     $open = str_repeat('0', $w * $h);

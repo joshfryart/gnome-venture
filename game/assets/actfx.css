@@ -11,6 +11,10 @@
 .afx-m { font-size: 1.6em; }
 .afx-word { width: auto; left: 0; right: 0; margin: 0 auto; top: calc(50% - .7em); height: auto; max-width: max-content; padding: 2px 8px; white-space: nowrap; font: 800 18px/1.2 system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #9b2a14; background: #fff6dc; border: 3px solid #9b2a14; border-radius: 4px; }
 .afx-dot { font-size: .7em; }
+/* drawn sprites (claude/art-wiring-contract.md 1, 2): an <img> fills its icon's 1em box; a stamp is a 48 px picture, the banner icon sits in the line */
+.afx-img { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.afx-wordart { width: 48px; height: 48px; left: calc(50% - 24px); right: auto; top: calc(50% - 24px); margin: 0; padding: 0; max-width: none; background: none; border: 0; border-radius: 0; }
+.afx-banimg { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -.25em; image-rendering: pixelated; }
 
 /* the slots (afx-s) and burst directions (afx-b) of the eight staggered items */
 .afx-n1 { --bx: -58px; --by: -30px; --ax: -60px; --dx: -40px; --r: 300deg; animation-delay: 0s; }
@@ -69,6 +73,7 @@
 @media (max-height: 419px) {
   .afx { font-size: 16px; }
   .afx-word { font-size: 15px; }
+  .afx-wordart { width: 40px; height: 40px; left: calc(50% - 20px); top: calc(50% - 20px); }
   .afx-ban { font-size: 13px; padding: 4px 10px; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -141,7 +141,11 @@ function mark_look_drawable(string $key): bool
     $row = mark_looks_reg()[$key] ?? null;
     if (!$row) return true;
     if ($row['prim'] !== 'img') return true;
-    return mark_look_src($key, (string)($row['reuse'] ?? ''), (string)($row['variant'] ?? '')) !== '';
+    if ($row['host'] === 'stop' || ($row['variant'] ?? '') === 'season') {   // 2.9.90: drawn per scene / per season only (star_tile_floor-<scene>.png, egg-<season>.png): any one counts
+        $dir = (string)($GLOBALS['gv_perk_img_dir'] ?? '') ?: APP_ROOT . '/assets/img/perks';
+        if (glob($dir . '/' . $key . '-*.png')) return true;
+    }
+    return mark_look_src($key, (string)($row['reuse'] ?? '')) !== '';
 }
 
 /** The stylesheet link, the first time a look renders in a request. */
@@ -271,7 +275,9 @@ function mark_look_one_svg(array $row, array $env): string
         $inner = '';
         if ($row['host'] === 'stop' && $row['prim'] === 'img') { $row['box'] = [0, 0, (float)($env['W'] ?? 100), (float)($env['H'] ?? 100)]; $row['variant'] = (string)($env['scene'] ?? ''); }   // the floor overlay: the whole scene, one picture per scene
         if ($row['prim'] === 'img') {
-            $src = mark_look_src($key, (string)($row['reuse'] ?? ''), (string)($row['variant'] ?? ''));
+            $var = (string)($row['variant'] ?? '');
+            if ($var === 'season') $var = (string)($env['se'] ?? '');   // 2.9.90: the painted egg's -spring / -summer / -autumn / -winter file (was looked up as "-season")
+            $src = mark_look_src($key, (string)($row['reuse'] ?? ''), $var);
             if ($src === '') return '';
             $ox = $oy = 0;
             if ($row['host'] === 'map') { $ox = (float)($env['gx'] ?? 0); $oy = (float)($env['gy'] ?? 0); }

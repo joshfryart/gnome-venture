@@ -234,8 +234,22 @@ function layout_rb_assets(): string
     $h = '';
     foreach (['actfx.css' => 'act_fx_on', 'crate.css' => 'repair_items_on', 'rebuild.css' => 'area_rebuild_on'] as $f => $sw)
         if (setting($sw) === '1' && is_file($dir . $f)) $h .= '<link rel="stylesheet" href="' . e(url('assets/' . $f . '?v=' . APP_VERSION)) . '">';
-    if (setting('act_fx_on') === '1' && is_file($dir . 'actfx.js')) $h .= '<script src="' . e(url('assets/actfx.js?v=' . APP_VERSION)) . '" defer></script>';
+    if (setting('act_fx_on') === '1' && is_file($dir . 'actfx.js')) $h .= '<script src="' . e(url('assets/actfx.js?v=' . APP_VERSION)) . '" defer' . layout_afx_art() . '></script>';
     return $h;
+}
+
+/** 2.9.90 art wiring (claude/art-wiring-contract.md 1, 2): the act sprites and area keepsakes that are drawn, as a data-afx-art manifest for actfx.js
+ *  ({name: [1x url, 2x url or '']}); '' when none is drawn (actfx.js keeps its emoji, and never asks for a file that is not there). */
+function layout_afx_art(): string
+{
+    static $h = null;
+    if ($h !== null) return $h;
+    require_once __DIR__ . '/items.php';
+    $m = [];
+    $names = ['hammer', 'crate', 'scaffold', 'lanterns', 'stamp-mended', 'stamp-stocked', 'stamp-merry', 'ribbon', 'ring', 'wheel', 'bell', 'cart'];
+    foreach (['na', 'ca', 'nwe', 'cb', 'se', 'sa', 'ee', 'mena', 'csa', 'wca', 'esa', 'ea', 'sea', 'oc'] as $a) $names[] = 'keep-' . $a;
+    foreach ($names as $n) if (($a = art_drop('assets/img/actfx/' . $n . '.png')) !== null) $m[$n] = [$a['src'], $a['src2']];
+    return $h = $m ? ' data-afx-art="' . e((string)json_encode($m, JSON_UNESCAPED_SLASHES)) . '"' : '';
 }
 
 /** "just now", "5 min ago", "2 h ago", "3 days ago". Self-contained: layout.php runs on every page (v0.7.60 fix). */

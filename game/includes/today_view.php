@@ -72,7 +72,7 @@ function today_head_html(array $u, array $c, array $o = []): string
     $ds = dest_status($u);
     require_once __DIR__ . '/stop_mark_looks.php';
     $mkl = mark_looks_today($u);   // A6 looks (lasting marks): amber hour, rain, sky, chorus, drum, cedar ...
-    $h = '<div class="box todayhead' . (isset($o['class']) ? ' ' . e($o['class']) : '') . $mkl['cls'] . '">' . $mkl['in']
+    $h = '<div class="box todayhead mkl-today' . (isset($o['class']) ? ' ' . e($o['class']) : '') . $mkl['cls'] . '">' . $mkl['in']
         . "\n  " . '<div class="tavatar">' . gnome_avatar_pals($u, (int)($o['px'] ?? 64), 'today') . '</div>'
         . "\n  <div>\n    " . '<h1>' . e($c['hello']) . ', ' . e(gnome_name($u)) . '!</h1>' . $mkl['cedar']
         . "\n    " . '<p class="todayfx tline"><span>📍 ' . e(player_location($u)) . '</span> <span>' . hollow_chip(hollow_user_region($u), 'hollow') . '</span>' . $mkl['drum']

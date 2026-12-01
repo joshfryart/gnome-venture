@@ -208,7 +208,8 @@ function mkf_last_paid(int $uid, array $p, array $ctx): array
     $total = (int)$r['total'];
     $each = intdiv($total + intdiv($qty, 2), $qty);
     $day = (string)$r['day'];
-    return ['tag' => '🫖 last ' . number_format($each) . ' each',
+    require_once __DIR__ . '/items.php';
+    return ['tag' => ico_drop('tea-price', '🫖') . ' last ' . number_format($each) . ' each',   // 2.9.90: the drawn tea-cup price tag when there is one (s6a A4)
         'line' => 'Last time you paid ' . number_format($total) . ' for ' . $qty . ' (' . number_format($each) . ' each)' . ($day !== '' ? ', game day ' . e(date('j M', (int)strtotime($day . ' 12:00:00 UTC'))) : '') . '.'];
 }
 
@@ -231,7 +232,9 @@ function mkf_native_here(int $uid, array $p, array $ctx): array
     $code = (string)($ctx['region'] ?? '');
     $reg = $code !== '' ? (mkf_regions()[$code] ?? null) : null;
     if (!$reg || empty(mkf_native_items($reg[0])[(int)($ctx['item_id'] ?? 0)])) return [];
-    return ['tag' => '<span role="img" aria-label="Native here">🫒</span>', 'line' => 'Native to ' . e($reg[1]) . '.'];
+    require_once __DIR__ . '/items.php';
+    return ['tag' => '<span role="img" aria-label="Native here">' . ico_drop('olive-badge', '🫒') . '</span>',   // 2.9.90: the drawn olive badge (s6a A1)
+        'line' => 'Native to ' . e($reg[1]) . '.'];
 }
 
 /** The % a shelf price sits above (+) or under (−) the stall's usual price: usual = the middle of the restock range plus the shop's markup. Null without a range. */
@@ -291,7 +294,8 @@ function mkf_never_done(int $uid, array $p, array $ctx): array
 {
     $slug = (string)($ctx['a']['slug'] ?? '');
     if ($slug === '' || isset(mkf_acts_done($uid)[$slug])) return [];
-    return ['tag' => '<i class="mkf-dot" aria-hidden="true"></i><span class="vh">Never done</span>'];
+    require_once __DIR__ . '/items.php';
+    return ['tag' => (art_drop_img('assets/img/ico/ico-never-done.png', 10, 10, 'mkf-ico') ?: '<i class="mkf-dot" aria-hidden="true"></i>') . '<span class="vh">Never done</span>'];   // 2.9.90: a drawn sparkle (s6a A3), else the CSS dot
 }
 
 function mkf_lore_unheard(int $uid, array $p, array $ctx): array
@@ -299,7 +303,8 @@ function mkf_lore_unheard(int $uid, array $p, array $ctx): array
     $a = $ctx['a'] ?? [];
     $slug = (string)($a['slug'] ?? '');
     if ($slug === '' || (string)($a['kind'] ?? '') !== 'lore' || isset(mkf_acts_done($uid)[$slug])) return [];
-    return ['tag' => '🕸️ not heard yet'];
+    require_once __DIR__ . '/items.php';
+    return ['tag' => ico_drop('spider-web', '🕸️') . ' not heard yet'];   // 2.9.90: the drawn web (s6a A2)
 }
 
 function mkf_fest(array $loc): bool

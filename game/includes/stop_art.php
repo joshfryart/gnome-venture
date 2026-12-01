@@ -173,7 +173,8 @@ function stop_art_hearth_svg(int $x, int $y, bool $cart, int $cx = 0, int $cy = 
 function stop_art_hearth_mark(array $node, string $cls): string
 {
     $f = stop_art_dress_file('banner', (string)($node['landscape'] ?? ''));
-    if ($f !== '') return '<img class="pix ' . $cls . ' sart-hflag-img" src="' . e(url($f)) . '" alt="" width="12" height="13" aria-hidden="true">';
+    $f2 = $f !== '' && is_file(APP_ROOT . '/' . substr($f, 0, -4) . '-2x.png') ? substr($f, 0, -4) . '-2x.png' : '';   // 2.9.90: the optional 24 x 26 banner (claude/art-wiring-contract.md 6)
+    if ($f !== '') return '<img class="pix ' . $cls . ' sart-hflag-img" src="' . e(url($f)) . '"' . ($f2 !== '' ? ' srcset="' . e(url($f)) . ' 1x, ' . e(url($f2)) . ' 2x"' : '') . ' alt="" width="12" height="13" aria-hidden="true">';
     return '<span class="sart-hflag ' . ($cls === 'sart-hflag' ? '' : $cls) . '" aria-hidden="true"><span class="sart-hflag-cloth"></span></span>';
 }
 
@@ -410,7 +411,7 @@ function stop_art_dress_file(string $name, string $landscape): string
     return $c[$name . ':' . $landscape] ??= (function () use ($name, $landscape): string {
         $d = APP_ROOT . '/assets/img/scenes/';
         if (is_file($d . 'here-stop-dress-' . $name . '-' . $landscape . '.png')) return 'assets/img/scenes/here-stop-dress-' . $name . '-' . $landscape . '.png';
-        $g = glob($d . 'here-stop-dress-' . $name . '-' . $landscape . '_*.png') ?: [];
+        $g = array_values(array_filter(glob($d . 'here-stop-dress-' . $name . '-' . $landscape . '_*.png') ?: [], fn($p) => !str_ends_with($p, '-2x.png')));   // 2.9.90: a -2x file is never the 1x picture
         sort($g);
         return $g ? 'assets/img/scenes/' . basename($g[0]) : '';
     })();
@@ -436,7 +437,12 @@ function stop_art_dress(array $L, array $layers, string $landscape): array
         }
         if ($cart && $hc !== '') {
             [$w, $h] = @getimagesize(APP_ROOT . '/' . $hc) ?: [22, 9];
-            $out[] = ['k' => 'sart-hearthcart', 'src' => url($hc), 'x' => max(0, min($bx + $bw - $w - 4, $W - $w - 2)), 'y' => $by + $bh - $h, 'w' => $w, 'h' => $h];
+            $cx0 = max(0, min($bx + $bw - $w - 4, $W - $w - 2));
+            $out[] = ['k' => 'sart-hearthcart', 'src' => url($hc), 'x' => $cx0, 'y' => $by + $bh - $h, 'w' => $w, 'h' => $h];
+            if (($dk = stop_art_dress_file('desk', $landscape)) !== '') {   // 2.9.90: Wren's desk beside her handcart, once drawn (claude/art-wiring-contract.md 6)
+                [$dw, $dh] = @getimagesize(APP_ROOT . '/' . $dk) ?: [20, 14];
+                $out[] = ['k' => 'sart-hearthdesk', 'src' => url($dk), 'x' => max(0, $cx0 - $dw - 2), 'y' => $by + $bh - $dh, 'w' => $dw, 'h' => $dh];
+            }
         }
         if ($ban === '' || ($cart && $hc === '')) $out[] = ['k' => 'sart-hearth-shape', 'svg' => ($ban === '' ? stop_art_hearth_svg($bx + (int)($bw / 2), $by + 2, false) : '')
             . ($cart && $hc === '' ? stop_art_hearth_svg(-999, -999, true, max(16, min($bx + $bw - 14, $W - 24)), $by + $bh) : '')];

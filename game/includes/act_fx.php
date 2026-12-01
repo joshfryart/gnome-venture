@@ -10,6 +10,8 @@ declare(strict_types=1);
  *   k   stop act kinds (check craft tend contest pick power collect lore rest buy snack swap seedswap gossip thread), the named acts
  *       (mend_board tidy_yard fill_shelf hang_lanterns), town square acts: 'town' (r win = done, miss = failed), 'read' (library read),
  *       'quiz' (r win = right, miss = wrong); 'crate' for a crate hand-in. Anything else plays the plain recipe (icon pop).
+ *   a   optional, only with a milestone: the area's region code in lower case (na, mena ...), so actfx.js can show its drawn keepsake at 100
+ *       (claude/art-wiring-contract.md 2). Left out of the payload when empty.
  * Notes merge: a later k / r / i replaces the earlier; latch keeps the first; ms keeps the highest; crate is sticky.
  * Every call is guarded by core (rb_fx_note, rb_fx_ready): with act_fx_on 0 or Lasting marks off nothing is kept and take gives null.
  */
@@ -39,6 +41,7 @@ function act_fx_clean(array $fx): array
     $i = trim((string)($fx['i'] ?? ''));
     $latch = (string)($fx['latch'] ?? '');
     $ms = (int)($fx['ms'] ?? 0);
+    $area = strtolower((string)($fx['a'] ?? ''));
     return [
         'k' => preg_match('/^[a-z0-9_]{1,40}$/', $k) ? $k : '',
         'r' => in_array($r, ACT_FX_R, true) ? $r : '',
@@ -46,7 +49,7 @@ function act_fx_clean(array $fx): array
         'latch' => in_array($latch, ACT_FX_LATCH, true) ? $latch : '',
         'ms' => in_array($ms, ACT_FX_MS, true) ? $ms : 0,
         'crate' => !empty($fx['crate']) ? 1 : 0,
-    ];
+    ] + (preg_match('/^[a-z]{2,4}$/', $area) ? ['a' => $area] : []);
 }
 
 /** Has the payload anything to play? */
@@ -63,6 +66,7 @@ function act_fx_merge(array $a, array $b): array
     if ($a['latch'] === '') $a['latch'] = $b['latch'];
     $a['ms'] = max($a['ms'], $b['ms']);
     $a['crate'] = $a['crate'] || $b['crate'] ? 1 : 0;
+    if (isset($b['a'])) $a['a'] = $b['a'];
     return $a;
 }
 

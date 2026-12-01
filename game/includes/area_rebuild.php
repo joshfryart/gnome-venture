@@ -247,7 +247,7 @@ function area_rb_after(array $u, array $loc): array
         if ($ln !== '') $lines[] = $ln;
         $top = $ms;
     }
-    if ($top > 0 && function_exists('rb_fx_note')) rb_fx_note(['ms' => $top]);
+    if ($top > 0 && function_exists('rb_fx_note')) rb_fx_note(['ms' => $top, 'a' => strtolower((string)q_val('SELECT code FROM regions WHERE id = ?', [$rid]))]);   // a: the keepsake (art wiring)
     return $lines;
 }
 
@@ -278,12 +278,16 @@ function area_rb_banner_html(array $u, int $rid): string
     $h = '<div class="rb-ban">'
         . '<p class="rb-line">🧱 <b>Rebuilt ' . area_rb_pct($b) . '</b>' . ($next ? ' <small class="rb-next">Next: ' . e($next[1]) . ' at ' . $next[0] . '%</small>' : '') . '</p>'
         . area_rb_bar_html($b);
-    if (isset($held[15]) || $b >= 150) $h .= '<p class="rb-ms rb-cart">🛒 <span>The first cart came through.</span></p>';
-    if (isset($held[34]) || $b >= 340) $h .= '<p class="rb-ms rb-strip rb-scaf"><span>🏗️ Scaffolds up</span></p>';
-    if (isset($held[75]) || $b >= 750) $h .= '<p class="rb-ms rb-strip rb-bunt"><span>🎪 Market day is back</span></p>';
+    require_once __DIR__ . '/items.php';   // art_drop: the drawn banner pieces and keepsake (claude/art-wiring-contract.md 2, 3), else the emoji and CSS strips
+    $strip = fn(string $n): string => ($a = art_drop('assets/img/actfx/banner-' . $n . '.png')) ? ' rb-art-' . $n . ($a['src2'] !== '' ? ' rb-art2' : '') : '';
+    if (isset($held[15]) || $b >= 150) $h .= '<p class="rb-ms rb-cart">' . (art_drop_img('assets/img/actfx/banner-cart.png', 16, 16, 'rb-artico') ?: '🛒') . ' <span>The first cart came through.</span></p>';
+    if (isset($held[34]) || $b >= 340) $h .= '<p class="rb-ms rb-strip rb-scaf' . $strip('scaffold') . '"><span>🏗️ Scaffolds up</span></p>';
+    if (isset($held[75]) || $b >= 750) $h .= '<p class="rb-ms rb-strip rb-bunt' . $strip('bunting') . '"><span>🎪 Market day is back</span></p>';
     if (isset($held[100]) || $b >= 1000) {
         $day = (int)($held[100]['data']['day'] ?? 0);
-        $h .= '<p class="rb-ms rb-plaque">🏆 <span>Rebuilt by ' . e(function_exists('gnome_name') ? gnome_name($u) : (string)($u['username'] ?? '')) . ($day > 0 ? ', game day ' . $day : '') . '.</span></p>';
+        $code = strtolower((string)q_val('SELECT code FROM regions WHERE id = ?', [$rid]));
+        $keep = preg_match('/^[a-z]{2,4}$/', $code) ? art_drop_img('assets/img/actfx/keep-' . $code . '.png', 32, 32, 'rb-keep') : '';
+        $h .= '<p class="rb-ms rb-plaque">🏆 ' . $keep . '<span>Rebuilt by ' . e(function_exists('gnome_name') ? gnome_name($u) : (string)($u['username'] ?? '')) . ($day > 0 ? ', game day ' . $day : '') . '.</span></p>';
     }
     return $h . '</div>';
 }
