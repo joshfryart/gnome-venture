@@ -1,0 +1,23 @@
+# Repair lead lines (2.9.90 rebuild the area, claude/plan-rebuild-final.md section 9): what a village's mender says about its Repairs bar.
+# Read by includes/repair_leads.php (lead_stop_line). The mender is the stop's first active villager in slot order, a stop_folk row: no names live here.
+# state | personality (or any) | line
+# States: low (bar 0-33), held (a crate gate holds the bar), paid (a crate just handed in: the bar within 4 points of the paid gate), work (34-99), done (full).
+# A personality's own lines win over the "any" lines of the same state. Tags: {folk} the mender, {place} the stop, {item} the crate (held only).
+# Max 140 characters, no em dash. Shown in curly quotes, like data/stop_chat.txt.
+low|any|Roof's been like that since my gran. Nobody's job, see.
+low|any|We sweep round the hole. It's a tidy hole, as holes go.
+low|any|Somebody will fix it, they said. That was years ago. I think they meant you.
+low|Grumpy|Don't look at the roof. I don't. It's easier that way.
+low|Chatty|Everyone on the road has a theory about that roof. None of them involve a hammer.
+held|any|We can go on once there's {item}. I'd fetch it, but I'd have to stop holding this up.
+held|any|Ladder's ready. Hands are ready. {item} is not, yet.
+held|Grumpy|{item}. Not much to ask. I asked anyway.
+held|Fussy|{item}, and the good sort. I'll know.
+paid|any|That'll do it. Stand back. No, further.
+paid|any|Crate's in. The hammering starts after tea. Possibly during.
+work|any|Scaffold's up. First time {place} has had a ladder in years.
+work|any|Two more days, I said. I say that every day. It's still true.
+work|Shy|It's coming along. I put a nail in. Just the one. It's a good nail.
+done|any|Mended. I keep looking up at it. Habit.
+done|any|Rain came last night. It stayed outside. Lovely.
+done|Proud|Best roof on the road. Tell them at the next stop.
