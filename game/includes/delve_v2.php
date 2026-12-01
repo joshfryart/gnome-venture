@@ -682,7 +682,7 @@ function dv2_floor_html(array $u, array $exp, array $sc, bool $busy, bool $fight
         }
     }
     if ($rpos && tm_seen_get($sc['seen'], $w, $h, $rpos[0], $rpos[1]) && !($rpos[0] === $sc['x'] && $rpos[1] === $sc['y']))
-        $tokens[] = [$rpos[0], $rpos[1], '🐾', 'ember', false, false, art_drop_href('assets/img/delve/prowler-' . preg_replace('/[^a-z0-9-]/', '', dv2_slug((array)($sc['lm'] ?? []))) . '.png')];
+        $tokens[] = [$rpos[0], $rpos[1], '🐾', 'ember', false, false, '', art_drop_href('assets/img/delve/prowler-' . preg_replace('/[^a-z0-9-]/', '', dv2_slug((array)($sc['lm'] ?? []))) . '.png')];
     $gate = dv2_gate($sc);
     $reach = tm_reach($map, $sc['x'], $sc['y'], $gate);
     $open = str_repeat('0', $w * $h);

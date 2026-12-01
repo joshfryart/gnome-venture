@@ -192,8 +192,8 @@ $other = null;
 foreach (stop_acts() as $a) if ($a['kind'] !== 'lore' && $a['kind'] !== 'buy') { $other = $a; break; }
 $fxA = fn(array $a) => mark_flag_fx($uid, 'stop_act', ['u' => $u(), 'loc' => $vloc, 'a' => $a]);
 $both = implode('', $fxA($lore)['tag']);
-ok('a lore act never done: the dot and the web', str_contains($both, 'mkf-dot') && str_contains($both, 'Never done') && str_contains($both, '🕸️ not heard yet'), $both);
-ok('a non-lore act never done: the dot only', ($t = implode('', $fxA($other)['tag'])) !== '' && str_contains($t, 'mkf-dot') && !str_contains($t, '🕸️'), $t);
+ok('a lore act never done: the dot and the web', str_contains($both, 'mkf-dot') && str_contains($both, 'Never done') && (str_contains($both, '🕸️ not heard yet') || (bool)preg_match('~ico-spider-web\.png[^>]*> not heard yet~', $both)), $both);   // 2.9.90: the drawn web icon once ico/ico-spider-web.png is there, else the emoji
+ok('a non-lore act never done: the dot only', ($t = implode('', $fxA($other)['tag'])) !== '' && str_contains($t, 'mkf-dot') && !str_contains($t, '🕸️') && !str_contains($t, 'ico-spider-web'), $t);
 db_insert('stop_log', ['user_id' => $uid, 'location_id' => $village, 'visit_key' => 'k1', 'day' => '2000-01-01', 'act' => $lore['slug'], 'kind' => 'lore', 'note' => '', 'at' => now()]);
 mkf_cache_reset();
 ok('after one go at the lore act (anywhere): neither', $fxA($lore)['tag'] === []);

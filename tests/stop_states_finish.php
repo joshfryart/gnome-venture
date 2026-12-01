@@ -101,7 +101,8 @@ db_insert('region_seals', ['user_id' => $uid, 'region_id' => $na, 'earned_at' =>
 $lay = stop_art_layers($uid, $pop);
 ok("the area's Seal held: Wren's handcart joins the Hearth", in_array('hearthcart', $lay, true) && str_contains(stop_art_card_html($uid, $pop, $lay), "Wren's handcart"));
 $dress = stop_art_dress($fakeL, $lay, 'coast');
-ok('...the drawn handcart at the foot of the building, door side', count($dress) === 2 && $dress[1]['k'] === 'sart-hearthcart' && str_contains((string)$dress[1]['src'], 'here-stop-dress-handcart-coast_') && $dress[1]['x'] === 220 - $dress[1]['w'] - 4 && $dress[1]['y'] === 140 - $dress[1]['h'], json_encode($dress));
+$deskOk = count($dress) === 2 || (count($dress) === 3 && $dress[2]['k'] === 'sart-hearthdesk' && str_contains((string)$dress[2]['src'], 'here-stop-dress-desk-coast_') && $dress[2]['x'] === max(0, $dress[1]['x'] - $dress[2]['w'] - 2) && $dress[2]['y'] === 140 - $dress[2]['h']);   // 2.9.90: Wren's desk beside the cart once drawn (art-wiring-contract 6)
+ok('...the drawn handcart at the foot of the building, door side (and Wren\'s desk beside it when drawn)', $deskOk && $dress[1]['k'] === 'sart-hearthcart' && str_contains((string)$dress[1]['src'], 'here-stop-dress-handcart-coast_') && $dress[1]['x'] === 220 - $dress[1]['w'] - 4 && $dress[1]['y'] === 140 - $dress[1]['h'], json_encode($dress));
 $dress = stop_art_dress($fakeL, $lay, 'nowhere');
 ok('...no drawn cart: the shape, inside the picture', count($dress) === 1 && str_contains($dress[0]['svg'], 'sart-hearthcart') && str_contains($dress[0]['svg'], 'translate(206 140)'), json_encode($dress));
 setg('stop_art_states_open', '0'); $fresh();
