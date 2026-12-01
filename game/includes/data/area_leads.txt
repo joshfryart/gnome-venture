@@ -1,0 +1,140 @@
+# Area lead beats (2.9.90 rebuild the area, claude/plan-rebuild-final.md section 9). Read by includes/repair_leads.php (lead_part_html).
+# The lead who says a line is found in the database (npcs or stop_folk): no names of leads live here. The story cast may only be quoted.
+# area code (or * = every area) | part (a journey chapter slug, town, haven, or * = any part of the area) | beat 1-5 | line
+# Beats: 1 what broke (first talk, Rebuild under 15%), no ask. 2 the next stage, {need} = its items and how many the gnome holds.
+#   3 short thanks (part half done, or Rebuild 34%+). 4 the part is done. 5 the area's Seal is held: Wren arrives (no next lead, no next area).
+# Lookup: area + part, then * + part (town, haven), then area + *. Tags: {need} (beat 2 only), {folk} the lead, {place} the area.
+# Max 140 characters, no em dash. Shown in curly quotes.
+
+# ---- The Maplewold (NA), tier 1
+NA|*|1|The roof went in the winter. The sap doesn't know that. It's running anyway.
+NA|*|2|Next it wants {need}. I'd help, but I'm holding the bucket.
+NA|*|3|Better. Somebody's noticed. So have I.
+NA|*|4|Done. The whole prairie smells of syrup and nobody is complaining.
+NA|*|5|Wren's on the road, on the lit side, walking slowly. She waved at a lamp.
+NA|maplewold-m1-first-lamp|4|First jar's yours. Second is Wren's. Don't mix them up.
+NA|maplewold-m2-hand-it-back|1|The tinkers were by. 'Four planks.' 'Five.' It leaks, is the point.
+NA|maplewold-m2-hand-it-back|4|It holds. It mostly holds.
+NA|maplewold-m3-lost-lantern|1|The ferrywoman names every boat. She'd like to see them.
+NA|maplewold-m3-lost-lantern|4|There's the Patient Heron, she says. Hello, you.
+NA|maplewold-m4-dam-debt|1|Beavers owe six logs. We owe the beavers nine. Write that down.
+NA|maplewold-m4-dam-debt|4|Ledger's square. First time since the Quiet.
+NA|maplewold-m5-three-chairs|1|Three chairs short. I counted twice.
+NA|maplewold-m5-three-chairs|4|Sit. That one's yours now.
+NA|maplewold-m6-one-stone|1|One stone a year. My knees want company.
+NA|maplewold-m6-one-stone|4|Walkers counted this year: one. That is up from none.
+NA|maplewold-m7-the-lighting|1|Every lamp wants lighting on the same night. Hobb has a list. The list has a list.
+NA|maplewold-m7-the-lighting|4|Lit, end to end. You could read a letter on that road now.
+NA|town|1|No carts, no stamps. The clerk's ink is going dry.
+NA|town|4|Stamped. And again. Lovely.
+
+# ---- Maizehollow (CA), tier 2
+CA|*|1|Granary door's off. The maize does not mind. The mice are thrilled.
+CA|*|2|Next it wants {need}. The mice want nothing. They have everything.
+CA|*|3|Coming along. The mice have filed a complaint.
+CA|*|4|Sacks in, door on. First full count since the Quiet. I counted twice.
+CA|*|5|Wren's cart came up the Flats this morning. She stopped to read a sack.
+CA|maizehollow-c2-the-lost-trader|1|Pell keeps reading out that address. Third bend, he says. The bend is there. The stall is not.
+CA|maizehollow-c2-the-lost-trader|4|There's a stall at the third bend. Pell read the sign aloud. Twice.
+CA|maizehollow-c3-cisterns|1|Cistern's dry. Morelby has his ear to the ground again. The ground says nothing new.
+CA|maizehollow-c3-cisterns|4|Water in the cistern. The Barrens have two cups now. Morelby heard it first.
+CA|maizehollow-c4-the-beacon|1|Hobb gives the beacon nought percent. I'd give it a pile of stones. We're both right.
+CA|maizehollow-c4-the-beacon|4|Beacon's lit. Hobb gave it a hundred percent. He looked surprised.
+
+# ---- Mistmoor (NWE), tier 2
+NWE|*|1|It's a bridge on one side. We need the other side.
+NWE|*|2|Next we need {need}. The fog can't help. It has tried.
+NWE|*|3|Halfway. I can stand in the middle of it and feel smug.
+NWE|*|4|Dry feet. I'd forgotten. The carters found the right hedge, too.
+NWE|*|5|Wren came out of the fog with her handcart. She says the view is grey. She's right.
+NWE|mistmoor-n2-the-ley-walk|1|Three stones down. Morelby says hello to each. They don't say it back yet.
+NWE|mistmoor-n2-the-ley-walk|4|Stones upright. Morelby bowed to them. The bright thing has gone off to sulk.
+NWE|mistmoor-n3-a-smuggler-wants-out|1|Fenna says there's a gnome in the caves who wants a stall. I say he wants a door.
+NWE|mistmoor-n3-a-smuggler-wants-out|4|The honest stall sold a turnip today. The seller looked shocked.
+NWE|mistmoor-n4-lamps-in-the-fog|1|On the Fells a goat is weather. Today it's fog, with a chance of goat.
+NWE|mistmoor-n4-lamps-in-the-fog|4|Each lamp sees the next one. The goats have opinions. Nobody asked them.
+
+# ---- The Sunsprinkle Isles (CB), tier 3
+CB|*|1|A lamp nobody keeps is still a lamp. Bring oil.
+CB|*|2|The tower wants {need}. The boats want the light. I want a sit down.
+CB|*|3|Halfway up. The gulls have moved back in. Rent free, as usual.
+CB|*|4|Light's on. The supply boats came in after dark and nobody hit anything.
+CB|*|5|Wren's boat came in by the new light. She says it's the brightest page she has bound.
+
+# ---- Olivewhistle Shore (SE), tier 3
+SE|*|1|The sails are fine. It is the hill that moved.
+SE|*|2|For the mill: {need}. The hill can stay where it has moved to.
+SE|*|3|Sails turn when the wind is agreeable. It's agreeable more often now.
+SE|*|4|Mill's grinding. The hill moved back a bit, out of respect.
+SE|*|5|Wren walked up the hill with her cart. She says it's further than it looks. It is.
+
+# ---- Rainroot (SA), tier 3
+SA|*|1|Jetty goes halfway. So do the canoes.
+SA|*|2|The jetty wants {need}. The canoes will wait. They've had practice.
+SA|*|3|Jetty goes three quarters now. So do the canoes. Progress.
+SA|*|4|Jetty goes all the way. The canoes are very pleased with themselves.
+SA|*|5|Wren came in by canoe. She kept her pages dry. Mostly.
+
+# ---- Birchbramble (EE), tier 3
+EE|*|1|Hay's wet. Barn's wetter. Start with the roof.
+EE|*|2|For the barn: {need}. The hay's in no hurry. It's too wet to hurry.
+EE|*|3|Roof's half on. The hay under it is half dry. That's sums.
+EE|*|4|Barn's dry. Hay's dry. I'm dry. First time all three.
+EE|*|5|Wren slept in the new barn last night. She says it smells of summer.
+
+# ---- Dunewhisper (MENA), tier 4
+MENA|*|1|It turns if you push. I've been pushing since spring.
+MENA|*|2|It needs {need}. Then I can stop pushing and start watching.
+MENA|*|3|It turns by itself for an hour at a time. I don't know what to do with my hands.
+MENA|*|4|It turns. All day. I've taken up sitting.
+MENA|*|5|Wren came over the dunes at dusk. She stopped at the wheel and listened a while.
+
+# ---- Spicepeak (CSA), tier 4
+CSA|*|1|Twelve walls down. Tea grows on the thirteenth.
+CSA|*|2|The terraces want {need}. The tea's on the thirteenth. It's patient.
+CSA|*|3|Six walls up. The tea has started looking down the hill. Curious, I think.
+CSA|*|4|Thirteen walls, all standing. First proper picking in years.
+CSA|*|5|Wren climbed the terraces with her cart. She's resting on wall seven.
+
+# ---- Greatcanopy (WCA), tier 4
+WCA|*|1|No platform, no stories. I've been telling them to a stump.
+WCA|*|2|For the platform: {need}. The stump's a good listener, but it's a stump.
+WCA|*|3|Half a platform. I've moved up from the stump. The stump took it well.
+WCA|*|4|Platform's up. Somebody told a story last night. Everyone stayed to the end.
+WCA|*|5|Wren climbed up to the platform and asked for a story. I told her yours.
+
+# ---- Thornacre (ESA), tier 4
+ESA|*|1|Handle's there. Pump's there. They've not met in years.
+ESA|*|2|The pump wants {need}. Then the handle and the pump can be introduced.
+ESA|*|3|Handle and pump are on speaking terms. Not pumping terms, yet.
+ESA|*|4|Water. From the pump. On purpose. The herds are queuing.
+ESA|*|5|Wren's cart came in at the waterhole. She had a cup before she said hello.
+
+# ---- Blossomreach (EA), tier 5
+EA|*|1|It was red. It was also a bridge.
+EA|*|2|For the bridge: {need}. Red paint later. Bridge first.
+EA|*|3|Half a bridge, half red. It's a start, and it faces the right way.
+EA|*|4|It's red. It's a bridge. Both at once again.
+EA|*|5|Wren crossed the red bridge slowly, counting the planks. She got it right.
+
+# ---- Monsoon Tangle (SEA), tier 5
+SEA|*|1|Four stilts left of twelve. The boats are being brave.
+SEA|*|2|The boathouse wants {need}. The boats are brave, but not that brave.
+SEA|*|3|Eight stilts of twelve. The boats have stopped holding their breath.
+SEA|*|4|Twelve stilts. The boats sleep indoors now. They snore.
+SEA|*|5|Wren's boat tied up at the new boathouse. She asked which stilt was yours.
+
+# ---- Coralscatter (OC), tier 5
+OC|*|1|Furthest garden there is. Somebody lit a lamp here last year. Not us.
+OC|*|2|The reef garden wants {need}. It's far to bring, I know. Everything is far from here.
+OC|*|3|The garden's half up. Whoever lit that lamp would like it, I think.
+OC|*|4|Furthest garden there is, and it's growing. The lamp's still lit. Still not us.
+OC|*|5|Wren came all this way. She sat by the reef a long time and wrote nothing down.
+
+# ---- Every area: the town square and the havens (when the area has no line of its own)
+*|town|1|The square's gone quiet. The fountain's dry and the noticeboard is blank.
+*|town|3|The square's coming back. Somebody put a bench out to see what happens.
+*|town|4|Square's mended. The noticeboard has notices. One is about the noticeboard.
+*|haven|1|The haven's a ruin. Good walls, though. Walls are the hard part, they say.
+*|haven|3|The haven's half back. The fire's lit, at least.
+*|haven|4|Haven's mended. There's a kettle on, and room for one more.

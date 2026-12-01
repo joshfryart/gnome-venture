@@ -70,6 +70,7 @@ function journey_chapter_box(array $u, array $ch, array $st, string $back = ''):
         <?php else: ?>
           <div class="jintro"><?php if ($npc): ?><a href="<?= e(url('villagers.php?id=' . (int)$npc['id'])) ?>"><?= npc_portrait($npc, 'small') ?></a><?php endif; ?>
             <div class="ptext"><?= format_text((string)$ch['intro']) ?></div></div>
+          <?php if (!$npc && setting('repair_leads_on') === '1' && setting('stop_marks_open') === '1' && function_exists('rb_fn') && rb_fn('repair_leads', 'lead_link_html')) echo lead_link_html($ch);   // 2.9.90: no townsfolk giver, so the part's lead (a villager row) ?>
           <?php if (!$row['done_at'] && trim((string)($ch['locks'] ?? '')) !== ''):   // v0.7.66: what stays closed until it's done
               $names = [];
               foreach (array_filter(array_map('trim', explode(',', (string)$ch['locks']))) as $l) {
