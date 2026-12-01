@@ -12,6 +12,6 @@ MENA|red-ochre|desert-sage
 WCA|laterite-clay|palm-trunk
 ESA|flint|red-ochre
 CSA|slate-shard|pine-resin
-EA|pine-log|slate-shard
+EA|pine-log|river-clay
 SEA|coir-fibre|palm-trunk
 OC|coir-fibre|spiral-shell

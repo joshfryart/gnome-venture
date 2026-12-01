@@ -340,9 +340,12 @@ function stop_art_fill(string $key, int $v, int $max, string $cls): string
 function stop_art_card_html(int $uid, array $node, array $layers = []): string
 {
     if (!stop_art_on() || $uid < 1 || !in_array((string)($node['kind'] ?? ''), ['village', 'haven'], true)) return '';
+    $haven = ($node['kind'] ?? '') === 'haven';
+    $gates = !$haven && rb_fn('repair_needs', 'repair_gate_settle');   // 2.9.90 repair crates (repair_needs.php): a waiting bank is paid in on this read
+    if ($gates && repair_gate_settle($uid, $node) > 0) { stop_art_reset(); mark_latched($uid, (int)$node['id'], true); }
+    $gate = $gates && repair_gates_on() ? repair_gate_state($uid, $node) : [];
     $st = stop_art_state_here($uid, $node);
     $lid = (int)$node['id'];
-    $haven = ($node['kind'] ?? '') === 'haven';
     $info = stop_art_info($uid, $node);
     [$now, $max, $lab, $mark] = stop_art_card_nums($uid, $node, $st);
     $num = $max > 0 ? $lab . ' ' . $now . ' of ' . $max : '';
@@ -350,10 +353,11 @@ function stop_art_card_html(int $uid, array $node, array $layers = []): string
         . '<p class="sartc-top"><b class="sartc-word">' . STOP_ART_STEPS[$st][0] . ' ' . e(stop_art_word($st)) . '</b>'
         . ($num !== '' ? ' <span class="sartc-num">' . e($num) . '</span>' : '') . '</p>';
     if ($max > 0) {
-        $h .= '<div class="sartc-bar" role="progressbar" aria-label="' . e($haven ? 'Repair stages' : 'Repairs') . '" aria-valuemin="0" aria-valuemax="' . $max . '" aria-valuenow="' . $now . '" aria-valuetext="' . e($num . ': ' . stop_art_word($st)) . '">'
+        $h .= '<div class="sartc-bar" role="progressbar" aria-label="' . e($haven ? 'Repair stages' : 'Repairs') . '" aria-valuemin="0" aria-valuemax="' . $max . '" aria-valuenow="' . $now . '" aria-valuetext="' . e(!empty($gate[2]) ? $now . ' of ' . $max . ', held until the crate is handed in' : $num . ': ' . stop_art_word($st)) . '">'
             . stop_art_fill($lid . ':main', $now, $max, 'sartc-fill')
             . '<span class="sartc-tick' . ($haven ? ' sartc-tick-h' : '') . '" aria-hidden="true"></span></div>'
             . '<p class="sartc-marks" aria-hidden="true"><span class="sartc-mwork' . ($haven ? ' sartc-tick-h' : '') . '">work</span><span class="sartc-mfixed">fixed</span></p>';
+        if ($gate && ($crate = (string)repair_gate_row_html($uid, $node)) !== '') $h .= '<div class="sartc-crate" id="crate">' . $crate . '</div>';   // 2.9.90: the crate row under the Repairs bar
     }
     $held = mark_latched($uid, $lid);
     $chips = '';
@@ -369,6 +373,8 @@ function stop_art_card_html(int $uid, array $node, array $layers = []): string
     if (in_array('hearth', $layers, true)) $chips .= '<span class="sartc-chip sartc-hearth">' . stop_art_hearth_mark($node, 'sart-hflag-chip') . ' '
         . ($lid === stop_art_hearth_lid($uid, (int)($node['region_id'] ?? 0)) ? 'your Hearth' : 'a Hearth') . (in_array('hearthcart', $layers, true) ? ' · Wren\'s handcart' : '') . '</span>';   // 2.9.89 the Hearth layer
     $h .= '<p class="sartc-chips">' . $chips . '</p>';
+    $rid = (int)($node['region_id'] ?? 0);   // 2.9.90 Rebuild % of the area (area_rebuild.php): one row under the bars
+    if ($rid > 0 && setting('area_rebuild_on') === '1' && rb_fn('area_rebuild', 'area_rb_row_html') && ($rb = (string)area_rb_row_html($uid, $rid)) !== '') $h .= '<div class="sartc-rb">' . $rb . '</div>';
     $next = stop_art_next_line($uid, $node, $st, $info, $now, $max, $mark);
     if ($next !== '') $h .= '<p class="sartc-next">' . e($next) . '</p>';
     return $h . '</div>';
@@ -385,6 +391,7 @@ function stop_art_next_line(int $uid, array $node, string $st, array $info, int 
         if (!isset($held['cheer'])) return 'Larder full: the shelves are stocked. Fill Cheer for bunting and lanterns (' . (100 - mark_bar_get($uid, $lid, 'cheer')) . ' to go).';
         return 'Mended, stocked and merry for good.';
     }
+    if (($node['kind'] ?? '') === 'village' && rb_fn('repair_needs', 'repair_gate_next_line') && ($held = repair_gate_next_line($uid, $node)) !== '') return $held;   // 2.9.90: why the bar stands still
     $line = $first((string)$info['next']);
     if ($max <= 0 || $line === '') return $line;
     $goal = ($node['kind'] ?? '') === 'haven' ? $max : ($st === 'ruin' ? $mark : $max);
