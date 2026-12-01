@@ -183,7 +183,8 @@ $stamp((int)$clo['id']); $meter((int)$clo['id'], 99); $fresh();
 $act = null;
 foreach (stop_acts() as $a) if (mark_act_bars($a, stop_type_of($clo))[0] === 'repairs' && mark_base_points($a) >= 4) { $act = $a; break; }
 $lines = mark_after($U(), $clo, $act, '', false);
-ok('mark_after: the latch that lifts the area sends the Mending letter at once', count($notes()) === 2 && str_contains($lastNote(), 'is mending'), json_encode([$lines, $notes()]));
+$n = $notes();   // 2.9.90: with area_rebuild_on a Rebuild milestone letter (First cart) may follow Wren's, never come before it (plan-rebuild-final 6.2)
+ok('mark_after: the latch that lifts the area sends the Mending letter at once', (count($n) === 2 || (count($n) === 3 && setting('area_rebuild_on') === '1' && str_contains($n[2], 'first cart'))) && str_contains($n[1], 'is mending'), json_encode([$lines, $n]));
 if (is_file(APP_ROOT . '/includes/area_rebuild.php') && setting('area_rebuild_on') === '1') {
     // 2.9.90 rebuild the area: the Rebuild milestone letters (area_rebuild.php) come after Wren's state letters of the same act, in milestone order
     $clean(); q("DELETE FROM stop_prog WHERE user_id = ? AND k LIKE 'rb:%'", [$uid]); $relatch();

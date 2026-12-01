@@ -56,7 +56,7 @@ curl -s -c $J -b $J "$BASE/login.php" -o $TD/l.html
 curl -s -c $J -b $J -X POST "$BASE/login.php" --data-urlencode "csrf=$(tok $TD/l.html)" -d username=sprout --data-urlencode 'password=TestPass123!' -o /dev/null
 # the crate form's fields from the page just fetched: "loc gate pick csrf"
 form() { perl -0ne 'if (/<form method="post" action="[^"]*crate\.php" class="crate-form">(.*?)<\/form>/s) { my $f = $1; my %v; $v{$1} = $2 while $f =~ /name="(\w+)" value="([^"]*)"/g; print "$v{loc} $v{gate} $v{pick} $v{csrf}\n"; }' "$1"; }
-post() { curl -s -b $J -c $J -X POST "$BASE/crate.php" -H 'Accept: text/html' -d loc=$1 -d gate=$2 -d pick=$3 --data-urlencode "csrf=$4" -d back=here.php -o /dev/null -w '%{http_code} %{redirect_url}'; }
+post() { curl -s -b $J -c $J -X POST "$BASE/crate.php" -H 'Accept: text/html' -d loc=$1 -d gate=$2 -d pick=$3 --data-urlencode "csrf=$4" -d back=here.php ${5:+-d _n=$5} -o /dev/null -w '%{http_code} %{redirect_url}'; }
 flashes() { grep -oE '(class="flash (ok|err)"[^>]*>|<li class="ml (ok|err) new">|<span class="mlpeek">)[^<]*(<img[^>]*>[^<]*)*' "$1" | sed 's/<[^>]*>//g'; }   # the flash line, or the message log (icons are images)
 
 echo "== HTTP"
@@ -109,7 +109,7 @@ read -r FL FG FP FC <<<"$(form $TD/p.html)"
 ck 'no CSRF token: 400' "$(curl -s -b $J -X POST "$BASE/crate.php" -d loc=$FL -d gate=$FG -d pick=$FP -o /dev/null -w '%{http_code}')" 400
 ck 'GET crate.php: redirect' "$(curl -s -b $J "$BASE/crate.php" -o /dev/null -w '%{http_code}')" 302
 H away >/dev/null
-post $FL $FG $FP $FC >/dev/null
+post $FL $FG $FP $FC away >/dev/null   # its own _n (a freshly drawn form): the same body as the resend above, within 2 s, is the double-tap guard's
 curl -s -b $J -c $J "$BASE/here.php" -o $TD/p4.html
 ck 'standing elsewhere: refused' "$(flashes $TD/p4.html | grep -m1 -c 'Stand at that village')" 1
 ck 'standing elsewhere: nothing taken' "$(H state | cut -d' ' -f1-2)" "0 4"
