@@ -139,6 +139,9 @@ ok('Granitegate: "Closed: needs the Maplewold Seal"', ($cases['sealdoor'][1]['cl
 ok('a tunnel or a pass: "Closed: needs a Sturdy lantern" or "...a Sturdy walking staff", with its badge', (bool)preg_match('/^Closed: needs a (Sturdy|Fine) (lantern|walking staff)$/', $cases['tool'][1]['closed']['label'] ?? '') && in_array($cases['tool'][1]['closed']['badge'] ?? '', ['lantern', 'staff'], true), json_encode($cases['tool'][1]['closed'] ?? null));
 ok('the crossing: "Closed: needs the Maizehollow and Mistmoor Seals" and the Warden\'s fold', ($cases['crossing'][1]['closed']['label'] ?? '') === 'Closed: needs the Maizehollow and Mistmoor Seals' && str_contains($cases['crossing'][1]['closed']['html'] ?? '', 'Show the full list'));
 
+$rbOn = function_exists('stop_marks_on') && stop_marks_on() && setting('area_rebuild_on') === '1' && is_file(APP_ROOT . '/includes/area_rebuild.php');
+ok('2.9.90: the Warden\'s fold has the Rebuild row only with Lasting marks and Rebuild on (now ' . ($rbOn ? 'on' : 'off') . '); never in the label', str_contains($cases['crossing'][1]['closed']['html'] ?? '', '(does not open doors)') === $rbOn && !str_contains($cases['crossing'][1]['closed']['label'] ?? '', 'Rebuil'));
+
 echo "== the places a road is shown\n";
 $at($caEnd); $node = q_one('SELECT * FROM locations WHERE id = ?', [$caEnd]);
 $nClosed = count(array_filter(visible_routes($u(), $caEnd), fn($r) => $r['closed']));

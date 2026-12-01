@@ -173,6 +173,13 @@ $clean(); db_insert('region_seals', ['user_id' => $uid, 'region_id' => $na, 'ear
 $L = town_state_lines($uid, $na);
 ok('Thriving lines name the region', $L[0] === 'Every stall is up and the lamps are all lit.' && $L[1] === 'The roads of The Maplewold carry goods again. You did that.', json_encode($L));
 ok('Wren\'s area count: "Town: Thriving (region 5% mended, Thriving at 50%)"', str_contains(town_state_count_html($uid, $na), 'Town: Thriving (region 5% mended, Thriving at 50%)'), town_state_count_html($uid, $na));
+if (is_file(APP_ROOT . '/includes/area_rebuild.php')) {
+    $cnt = town_state_count_html($uid, $na);
+    ok('2.9.90: Wren\'s area count gains the Rebuild line and bar (the town line stays first)', strpos($cnt, 'tstate-count') < strpos($cnt, 'rb-count') && (bool)preg_match('~rebuilt <b>\d+(\.\d)?%</b>~', $cnt) && str_contains($cnt, 'rbbar'), $cnt);
+    setg('area_rebuild_on', '0');
+    ok('2.9.90: area_rebuild_on 0: the count as before', !str_contains(town_state_count_html($uid, $na), 'rb-count'));
+    setg('area_rebuild_on', '1');
+}
 ok('the story line', TOWN_STORY_LINE === 'The towns kept one lamp lit and the door open. Then the carts stopped coming.');
 $clean(); $fresh();
 ok('Wren\'s arrival line at a Run low town', str_contains(town_wren_html($uid, $na), 'They never shut. They just ran out. Mend the villages and the carts come back.') && str_contains(town_wren_html($uid, $na), TOWN_STORY_LINE));
