@@ -36,6 +36,8 @@ const php = (code) => execFileSync('php', ['-d', 'session.save_path=/tmp', '-r',
     await Promise.all([p.waitForNavigation(), p.press('input[name=password]', 'Enter')]);
     for (const [name, url] of pages) {
       await p.goto(base + url, { waitUntil: 'networkidle' });
+      // LEAF_FONT='"DejaVu Sans"' plays the CI runner's wide fallback font (names wrap to 3 lines on the 88 px squares) on a machine that has a narrow one
+      if (process.env.LEAF_FONT) await p.evaluate(f => document.documentElement.style.setProperty('--font', f), process.env.LEAF_FONT);
       if (name === 'ladder') {
         const has = await p.locator('details.sl-locked').count();
         if (!has) { ck(`${tag} ladder: the "Not on the shelf yet" list is on the seed shop`, false); continue; }
@@ -72,7 +74,10 @@ const php = (code) => execFileSync('php', ['-d', 'session.save_path=/tmp', '-r',
           leaf.scrollIntoView({ block: 'center' });
           const sq = leaf.closest('.itm'); const lb = box(leaf); const sb = box(sq); const img = leaf.querySelector('img');
           const covers = [];
-          for (const sel of ['.itm__price', '.itm__n', '.itm__want', '.itm__name', '.itm__flag']) for (const e of sq.querySelectorAll(sel)) if (ov(lb, box(e))) covers.push(sel);
+          for (const sel of ['.itm__price', '.itm__n', '.itm__want', '.itm__flag']) for (const e of sq.querySelectorAll(sel)) if (ov(lb, box(e))) covers.push(sel);
+          // the name: its lines of text, not its box (a centred 3-line name, a wide fallback font, fills the ribbon's width while its words stay clear of the leaf)
+          for (const e of sq.querySelectorAll('.itm__name')) { const rg = document.createRange(); rg.selectNodeContents(e);
+            if ([...rg.getClientRects()].some(q => q.width > 0 && ov(lb, { t: q.top, b: q.bottom, l: q.left, r: q.right }))) covers.push('.itm__name'); }
           const hit = document.elementFromPoint((lb.l + lb.r) / 2, (lb.t + lb.b) / 2);
           out.push({ name: sq.querySelector('.itm__name').textContent.trim(), w: lb.w, h: lb.h, loaded: !!img && img.complete && img.naturalWidth > 0, src: img ? img.currentSrc : '',
             covers, sq: [Math.round(sb.w), Math.round(sb.h)], tap: !!hit && (hit === sq || sq.contains(hit)) && getComputedStyle(leaf).pointerEvents === 'none',

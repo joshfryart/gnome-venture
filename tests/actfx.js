@@ -12,7 +12,7 @@ const ck = (what, cond, extra) => { if (cond) console.log('ok   ' + what); else 
 const arrange = () => execFileSync('php', ['-d', 'session.save_path=/tmp', path.join(__dirname, 'actfx.php'), game, 'arrange']).toString().trim();
 async function login(b, w, h, touch, extra) {
   const c = await b.newContext(Object.assign({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch }, extra || {}));
-  const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e)));
+  const p = await c.newPage(); const errs = []; p.on('pageerror', e => { if (!/Transition was aborted/.test(String(e))) errs.push(String(e)); });   // a cross-document view transition (style.css) cut short by an emulated phone's viewport: Chromium's, site-wide, as in pftable.js / pf_tapskip.js
   await p.goto(base + '/login.php'); await p.fill('input[name=username]', 'sprout'); await p.fill('input[name=password]', 'TestPass123!');
   await Promise.all([p.waitForNavigation(), p.press('input[name=password]', 'Enter')]);
   return { c, p, errs };

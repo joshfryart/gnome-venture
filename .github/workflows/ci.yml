@@ -78,7 +78,8 @@ jobs:
           PORT_BASE: '8800'
           SHARD: ${{ matrix.shard }}
           SHARDS: '4'
-          RETRY_SUITES: 'pftable cook stop_card_bar stop_states_finish known_at_the_stalls trail_mini wander_layout wander_midroute wander_scroll dock_trail_strip pbox_v1 fight_scene fight_scene_trail here heredo catfish pfboard_v1_page pfv1_charm pfengine_js gnome_wear puzzle_pals tour gourmand pfdeck_v1'   # browser or timing-sensitive suites get one retry; a pass on retry is logged as flaky pfdeck_v1 settings_transfer dock_sheet_portrait sights_puzzle leaf_scope 'map_labels map_notes pftable 'delve_v2_play pf_tapskip dock_do_here'
+          # browser or timing-sensitive suites get one retry; a pass on retry is logged as flaky
+          RETRY_SUITES: 'pftable cook stop_card_bar stop_states_finish known_at_the_stalls trail_mini wander_layout wander_midroute wander_scroll dock_trail_strip pbox_v1 fight_scene fight_scene_trail here heredo catfish pfboard_v1_page pfv1_charm pfengine_js gnome_wear puzzle_pals tour gourmand pfdeck_v1 settings_transfer dock_sheet_portrait sights_puzzle leaf_scope map_labels map_notes delve_v2_play pf_tapskip dock_do_here'
 
   upgrade:
     name: Upgrade from an older release
