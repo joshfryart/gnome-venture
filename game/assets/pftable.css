@@ -153,6 +153,7 @@
     --pft-gutter: 44px;                         /* left and right of the board seat */
     --pft-rise: 14px;                           /* the top row's upright pieces stand this far above the board */
     --pft-hold-scale: .7;
+    --pft-hintl: 30px;                          /* the hint line under the context row (pfv1.css: 2.5em of 12px; 1.3em under 700 px high) */
     gap: 4px; }
   /* the stage keeps the room it is given (pfboardv1.js may set a height on it to centre the column: not with the table) */
   #pfight.pf-table.pft-built.pfv-fit > .pfv-bwrap.pft-stage { flex: 1 1 0 !important; height: auto !important; min-height: 0; }
@@ -182,16 +183,27 @@
   .pf-table.pft-built .pfc-top .pfc-foe .pfc-fname > * { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .pf-table.pft-built .pfc-top .pf-bars { position: static; grid-column: 2; grid-row: 2; width: auto; min-width: 0; top: auto; right: auto; padding: 0 8px 5px; border-top: 0; }
 
-  /* the context row: the legend, and over it (same 44 px row, so nothing jumps) the piece card or the set-aside options when there are any */
+  /* the context row: the legend, and over it (same 44 px row, so nothing jumps) the piece card or the set-aside options when there are any.
+     The card alone: the whole row, name and effect on two lines. With options: the options take the row (the card keeps its close button at the end)
+     and the card's name and effect lie over the hint line under it, which only repeated them while a piece is held. */
   #pfight.pf-table.pft-built.pfv-fit > .pfv-legend { height: 44px; min-height: 44px; box-sizing: border-box; margin: 0; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; }
   #pfight.pf-table.pft-built.pfv-fit > .pfv-pair { position: relative; z-index: 3; height: 44px; margin-top: -48px; gap: 6px; background: #2b1d14; visibility: hidden; pointer-events: none; }
   #pfight.pf-table.pft-built.pfv-fit > .pfv-pair:has(> .pfv-dock .pf-inspect:not([hidden])), #pfight.pf-table.pft-built.pfv-fit > .pfv-pair:has(> .pf-opts:not([hidden])) { visibility: visible; pointer-events: auto; }
-  #pfight.pf-table.pft-built.pfv-fit .pfv-pair .pfv-dock { flex: 1 1 0; min-width: 96px; height: 44px; padding: 0; border-radius: 0; }   /* the piece card keeps a slice of the row beside the options */
+  #pfight.pf-table.pft-built.pfv-fit .pfv-pair .pfv-dock { flex: 1 1 0; min-width: 44px; height: 44px; padding: 0; border-radius: 0; }
   #pfight.pf-table.pft-built.pfv-fit .pfv-pair .pfv-dock .pf-inspect { padding: 0 0 0 8px; align-items: center; }
   #pfight.pf-table.pft-built.pfv-fit .pfv-pair .pfv-dock .pf-inspect .pfi-x { min-width: 44px; min-height: 44px; }
   #pfight.pf-table.pft-built.pfv-fit .pfv-pair .pfv-dock .pf-inspect .pfi-art { display: none; }   /* the held piece at the gnome's hand is the picture */
-  #pfight.pf-table.pft-built.pfv-fit .pfv-pair .pfv-dock .pf-inspect .pf-itext { flex: 1 1 0; min-width: 0; display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; line-height: 1.25; }
-  #pfight.pf-table.pft-built.pfv-fit .pfv-pair .pf-opts { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 4px; height: 44px; padding: 0 0 0 2px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  #pfight.pf-table.pft-built.pfv-fit .pfv-pair .pfv-dock .pf-inspect .pf-itext { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; overflow: hidden; font-size: 12px; line-height: 14px; }
+  #pfight.pf-table.pft-built.pfv-fit .pfv-pair .pfv-dock .pf-inspect .pf-itext > b { margin: 0; font-size: 13px; line-height: 15px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  #pfight.pf-table.pft-built.pfv-fit .pfv-pair .pfv-dock .pf-inspect .pf-itext > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: #e6d7ae; }
+  /* with options: the card is its close button at the end of the row; its text goes down onto the hint line (one line, name first) */
+  #pfight.pf-table.pft-built.pfv-fit .pfv-pair:has(> .pf-opts:not([hidden])) > .pfv-dock { order: 2; flex: 0 0 44px; position: static; container-type: normal; }   /* not a containing block: the text below is placed on the pair */
+  #pfight.pf-table.pft-built.pfv-fit .pfv-pair:has(> .pf-opts:not([hidden])) > .pfv-dock .pf-inspect { position: static; height: 44px; padding: 0; overflow: visible; background: none; }
+  #pfight.pf-table.pft-built.pfv-fit .pfv-pair:has(> .pf-opts:not([hidden])) > .pfv-dock .pf-inspect .pf-itext { position: absolute; left: 0; right: 0; top: calc(100% + 4px); height: var(--pft-hintl, 16px); display: block; padding: 0 6px; box-sizing: border-box;
+    background: #2b1d14; font-size: 12px; line-height: var(--pft-hintl, 16px); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #pfight.pf-table.pft-built.pfv-fit .pfv-pair:has(> .pf-opts:not([hidden])) > .pfv-dock .pf-inspect .pf-itext > b { display: inline; margin-right: 6px; font-size: 12px; line-height: inherit; }
+  #pfight.pf-table.pft-built.pfv-fit .pfv-pair:has(> .pf-opts:not([hidden])) > .pfv-dock .pf-inspect .pf-itext > span { display: inline; }
+  #pfight.pf-table.pft-built.pfv-fit .pfv-pair .pf-opts { order: 1; flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: flex-start; gap: 4px; height: 44px; padding: 0 0 0 2px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
   #pfight.pf-table.pft-built.pfv-fit .pfv-pair .pf-opts .btn.pf-chipbtn { position: relative; flex: none; height: 32px; min-height: 32px; width: auto; margin: 0; padding: 0 8px 0 19px; overflow: visible; box-sizing: border-box;
     border: 0 solid transparent; border-radius: 0; background: none; box-shadow: none; color: #f2e4c0; font: 800 13px/1 var(--font, system-ui, sans-serif); white-space: nowrap; text-shadow: none;
     border-image-source: url(img/pfight/btn/pc-s-felt-hf.svg); border-image-slice: 0 6 0 20 fill; border-image-width: 0 6px 0 20px; border-image-repeat: stretch;
@@ -245,8 +257,19 @@
   #pfight.pf-table.pft-built.pfv-fit .pf-buttons :is(.pf-box, #pf-undo, #pf-go, #pf-flip, #pf-hint, .pf-runf .btn):not(:disabled):active { transform: translateY(2px); filter: none; box-shadow: none; }
   #pfight.pf-table.pft-built.pfv-fit .pf-buttons :is(.pf-box, #pf-undo, #pf-go, #pf-flip, #pf-hint, .pf-runf .btn):focus-visible { outline: 2px solid #a9d6ea; outline-offset: 2px; z-index: 3; }
 }
+@media (orientation: portrait) and (max-width: 999px) and (max-height: 700px) {
+  #pfight.pf-table.pft-built.pfv-fit { --pft-hintl: 16px; }
+}
 @media (orientation: portrait) and (max-width: 999px) and (max-width: 370px) {
   #pfight.pf-table.pft-built.pfv-fit { --pft-gutter: 40px; }
+  /* 360 wide with all six pieces (Run too): tighter labels, so End turn keeps its whole word. The text stays clear of the knob (14 px) and the blank (16 px);
+     every piece keeps at least 44 x 44 px of its own (the icon pieces 60 px wide, 16 of it under the next piece's blank) */
+  #pfight.pf-table.pft-built.pfv-fit .pf-buttons :is(#pf-undo, #pf-go, #pf-flip, #pf-hint, .pf-runf .btn) { padding-left: 18px; padding-right: 16px; font-size: 14px; letter-spacing: 0; }
+  #pfight.pf-table.pft-built.pfv-fit .pf-buttons :is(#pf-hint, .pf-runf .btn) { min-width: 60px; gap: 2px; }
+  #pfight.pf-table.pft-built.pfv-fit .pf-buttons :is(#pf-hint, #pf-go:last-child),
+  #pfight.pf-table.pft-built.pfv-fit .pf-buttons:not(:has(#pf-hint, .pf-runf)) #pf-flip,
+  #pfight.pf-table.pft-built.pfv-fit .pf-buttons:not(:has(#pf-hint)) .pf-runf .btn { padding-right: 8px; }
+  #pfight.pf-table.pft-built.pfv-fit .pf-buttons #pf-go { font-size: 15px; }
 }
 @media (orientation: portrait) and (max-width: 999px) and (prefers-reduced-motion: reduce) {
   #pfight.pf-table.pft-built.pfv-fit .pf-buttons :is(.pf-box, #pf-undo, #pf-go, #pf-flip, #pf-hint, .pf-runf .btn), #pfight.pf-table.pft-built.pfv-fit .pfv-pair .pf-opts .btn.pf-chipbtn { transition: none; }
