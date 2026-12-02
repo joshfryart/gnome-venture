@@ -186,7 +186,8 @@
     var go = function (box) {
       var nw = img.naturalWidth, nh = img.naturalHeight, H = holder.clientHeight, W = holder.clientWidth, fw = nw / n; if (!nw || !nh || !H || !W) return;
       box = box || { l: 0, t: 0, r: 1, b: 1 };
-      var s = Math.min(H / ((box.b - box.t) * nh), (W - 4) / ((box.r - box.l) * fw)), si = Math.floor(s); if (si >= 1 && si / s >= .85) s = si;
+      var sn = parseFloat(getComputedStyle(S.root).getPropertyValue('--pft-snap')) || .85;   // the desktop asks for whole pixels only when they cost almost nothing (the actors stay one size)
+      var s = Math.min(H / ((box.b - box.t) * nh), (W - 4) / ((box.r - box.l) * fw)), si = Math.floor(s); if (si >= 1 && si / s >= sn) s = si;
       var iw = nw * s, ih = nh * s, iy = H - box.b * ih, ix = side === 'me' ? 4 - box.l * fw * s : W - 4 - box.r * fw * s;   // at the box's outer edge, feet on its bottom
       [['--pft-iw', iw], ['--pft-ih', ih], ['--pft-ix', ix], ['--pft-iy', iy], ['--pft-icr', iw - fw * s]].forEach(function (v) { holder.style.setProperty(v[0], Math.round(v[1]) + 'px'); });
       iw = fw * s;
@@ -198,7 +199,7 @@
     if (img.complete && img.naturalWidth) run(); else img.addEventListener('load', run, { once: true });
   }
   function fitStills(S) { fitStill(S, S.top.querySelector('.pfc-foe .pfc-av'), 'foe'); fitStill(S, S.gnome, 'me'); }
-  /* the zones (portrait and landscape phones), measured in the stage; null when the layout has none (desktop: its old fractions stay) */
+  /* the zones (portrait and landscape phones, the desktop), measured in the stage; null when the layout has none (a window that is neither: the old fractions stay) */
   function zones(S) {
     if (!S.seat || !S.seat.offsetWidth || !S.spotMe || !S.spotMe.offsetWidth) return null;
     return { seat: rel(S, S.seat.getBoundingClientRect()), me: rel(S, S.spotMe.getBoundingClientRect()), foe: rel(S, S.spotFoe.getBoundingClientRect()) };
@@ -206,7 +207,7 @@
   function pose(S, id, names) { if (!S.eng) return; for (var i = 0; i < names.length; i++) { try { var r = S.eng.pose(id, names[i]); if (r && r.length) return; } catch (e) {} } }
   function actRect(S, id) { var a = S.eng && S.eng.acts && S.eng.acts[id]; return a && a.body ? rel(S, a.body.getBoundingClientRect()) : null; }
 
-  /* the Played list: on the stage, or (pftable.css sets --pft-hist: rail, the landscape phone) back where v1 put it, in the right rail. Checked on every fit (a turn of the phone). */
+  /* the Played list: on the stage, or (pftable.css sets --pft-hist: rail, the landscape phone and the desktop) back where v1 put it, in the right rail. Checked on every fit (a turn of the phone). */
   function placeHist(S) {
     var hr = S.hist, home = S.histHome; if (!hr || !home || !home.p) return;
     var rail = getComputedStyle(S.root).getPropertyValue('--pft-hist').trim() === 'rail';
@@ -219,15 +220,18 @@
     if (S.eng && (Math.abs(S.wrap.clientWidth - S.feW) > 4 || Math.abs(S.wrap.clientHeight - S.feH) > 4)) { clearTimeout(S.feT); S.feT = setTimeout(function () { if (S.root.isConnected) mountEngine(S); }, 120); }
     var w = S.wrap.clientWidth, h = S.wrap.clientHeight, b = S.board, bw = b.offsetWidth, bh = b.offsetHeight; if (!w || !h || !bw || !bh) return;
     var Z = zones(S);
-    if (Z) {   // phones: the board fills its seat (between the cards and the apron, inside the gutters), always centred on the stage; the actors stand in the side gutters it leaves
+    if (Z) {   // phones and the desktop: the board fills its seat (between the cards and the apron, inside the gutters), always centred on the stage; the actors stand in the side gutters it leaves
       var cb = 0; [S.top.querySelector('.pfc-me'), S.top.querySelector('.pf-bars')].forEach(function (n) { if (n && n.offsetHeight) cb = Math.max(cb, rel(S, n.getBoundingClientRect()).t + n.offsetHeight); });
       var st = cb + Z.seat.t, sb = Z.seat.t + Z.seat.h, sh = Math.max(20, sb - st), cos = Math.cos(38 * Math.PI / 180);   // seat top: under the cards, plus the rise of the top row's pieces (--pft-rise)
       /* the actors: one box height H for both, feet on the spots' ground line; each box is the side gutter the centred board leaves (12 px clear: the pieces' tabs stand over
          the board's edge). H is the spots' height (--pft-act), lowered until both drawn actors fit their gutter's width; the board only gives up width so that the gnome
          and an ordinary creature (drawn up to RC_MAX x as wide as tall) keep FLOOR px. A wider creature is held to its gutter's width (its height drops below H). */
-      var rat = S.rat || {}, rg = rat.me || .8, rc = rat.foe || 1, A = Z.me.h, F = Math.min(A, FLOOR), cx = S.wrap.clientLeft + w / 2;
+      /* the floor and the widest ordinary creature can be set in CSS (--pft-floor in px, --pft-rcmax): the desktop sets the floor to the full height, so the actors never shrink
+         for the board there and a wide creature never makes the gnome smaller (it is held to its gutter alone) */
+      var zs = getComputedStyle(S.root), fl = parseFloat(zs.getPropertyValue('--pft-floor')), rm = parseFloat(zs.getPropertyValue('--pft-rcmax'));
+      var rat = S.rat || {}, rg = rat.me || .8, rc = rat.foe || 1, A = Z.me.h, F = Math.min(A, fl > 0 ? fl : FLOOR), RC = rm > 0 ? rm : RC_MAX, cx = S.wrap.clientLeft + w / 2;
       var gw = function (half) { return Math.floor(Math.min(cx - half - 12 - Z.me.l, Z.foe.l + Z.foe.w - (cx + half) - 12)); };   // a gutter box's width beside a board half that wide
-      var need = Math.ceil(F * Math.max(rg, Math.min(rc, RC_MAX))) + 5;   // the drawn floor-size actor, plus its 4 px off the stage's edge (and 1 for rounding)
+      var need = Math.ceil(F * Math.max(rg, Math.min(rc, RC))) + 5;   // the drawn floor-size actor, plus its 4 px off the stage's edge (and 1 for rounding)
       S.k = Math.max(.2, Math.min(Z.seat.w / bw, sh / (bh * cos)));
       S.k = Math.max(.2, Math.min(S.k, 2 * (Math.min(cx - 12 - Z.me.l, Z.foe.l + Z.foe.w - cx - 12) - need) / bw));
       S.root.style.setProperty('--pft-k', S.k.toFixed(3));

@@ -200,9 +200,9 @@
   html body #pfight#pfight.pf-table.pft-built.pfv-fit > .pf-buttons { gap: 0; justify-content: flex-start; align-items: center; height: 48px; margin: 0; padding: 0 2px; }
 }
 
-/* ---- shared by the portrait phone and the landscape phone (the rails): the stage zones, the one-box creature card, the action buttons as puzzle pieces.
+/* ---- shared by the portrait phone, the landscape phone (the rails) and the desktop: the stage zones, the one-box creature card, the action buttons as puzzle pieces.
    The button rules carry #pfight#pfight: pfv1.css styles the landscape buttons with "html body #pfight.pf-v1.pf-v1.pf-v1 > .pf-buttons :is(#pf-undo, ...)" (two ids), and these must win there too. */
-@media (orientation: portrait) and (max-width: 999px), (orientation: landscape) and (max-height: 599px) and (min-width: 560px) {
+@media (orientation: portrait) and (max-width: 999px), (orientation: landscape) and (max-height: 599px) and (min-width: 560px), (min-width: 1000px) and (min-height: 600px) {
   /* stage zones */
   .pf-table.pft-built .pft-stage > .pft-seat { display: block; left: var(--pft-gutter); right: var(--pft-gutter); top: var(--pft-rise); bottom: calc(var(--pft-handh) + var(--pft-apron)); }   /* its top is moved under the cards by the script */
   /* the actors: ONE box height for the gnome and the creature, feet on one ground line. The spots measure the most (--pft-act); pftable.js fit() centres the board and sets
@@ -299,7 +299,7 @@
   html body #pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons:not(:has(#pf-hint)) .pf-runf .btn { padding-right: 8px; }
   html body #pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons #pf-go { font-size: 15px; }
 }
-@media (orientation: portrait) and (max-width: 999px) and (prefers-reduced-motion: reduce), (orientation: landscape) and (max-height: 599px) and (min-width: 560px) and (prefers-reduced-motion: reduce) {
+@media (orientation: portrait) and (max-width: 999px) and (prefers-reduced-motion: reduce), (orientation: landscape) and (max-height: 599px) and (min-width: 560px) and (prefers-reduced-motion: reduce), (min-width: 1000px) and (min-height: 600px) and (prefers-reduced-motion: reduce) {
   html body #pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons :is(.pf-box, #pf-undo, #pf-go, #pf-flip, #pf-hint, .pf-runf .btn), html body #pfight#pfight.pf-table.pft-built.pfv-fit .pfv-pair .pf-opts .btn.pf-chipbtn { transition: none; }
 }
 
@@ -347,6 +347,12 @@
   html body #pfight#pfight.pf-table.pft-built.pfv-fit .pfv-pair .pf-inspect .pf-itext { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; font-size: 12px; line-height: 15px; }
   html body #pfight#pfight.pf-table.pft-built.pfv-fit .pfv-pair .pf-inspect .pf-itext > b { margin: 0; font-size: 13px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   html body #pfight#pfight.pf-table.pft-built.pfv-fit .pfv-pair .pf-inspect .pf-itext > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; color: #e6d7ae; }
+  html body #pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons :is(.pf-box, #pf-hint, .pf-runf .btn)::before { content: none; }   /* v1's word plates: the icon pieces keep their names (aria-label) */
+  /* "Your turn": centred on the stage, not over the legend */
+  html body #pfight#pfight.pf-table.pft-built.pfv-fit > .pf-turn { grid-column: 2; grid-row: 1 / -1; }
+}
+/* ---- the landscape rails and the desktop: the set-aside options as 44 px socket pieces, the action pieces as the portrait chain wrapped after End turn (two rows) */
+@media (orientation: landscape) and (max-height: 599px) and (min-width: 560px), (min-width: 1000px) and (min-height: 600px) {
   html body #pfight#pfight.pf-table.pft-built.pfv-fit .pfv-pair .pf-opts { display: flex; flex-wrap: wrap; gap: 4px 0; height: auto; padding: 0 0 2px; overflow: visible; }
   html body #pfight#pfight.pf-table.pft-built.pfv-fit .pfv-pair .pf-opts[hidden] { display: none; }
   html body #pfight#pfight.pf-table.pft-built.pfv-fit .pfv-pair .pf-opts .btn.pf-chipbtn { position: relative; flex: 1 1 auto; height: 44px; min-height: 44px; min-width: 0; margin: 0; padding: 0 8px 0 20px; overflow: visible; box-sizing: border-box; justify-content: center;
@@ -365,8 +371,55 @@
   html body #pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons #pf-flip,
   html body #pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons:not(:has(#pf-flip)) > .pf-runf,
   html body #pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons:not(:has(#pf-flip, .pf-runf)) #pf-hint { margin-left: 0; }   /* the second row starts at the rail's edge, its blank open */
-  html body #pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons :is(.pf-box, #pf-hint, .pf-runf .btn)::before { content: none; }   /* v1's word plates: the icon pieces keep their names (aria-label) */
   html body #pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons :is(.pf-box, #pf-hint, .pf-runf .btn)::after { content: none; }   /* v1's 36 px pieces needed a bigger tap box; these are 44 px */
-  /* "Your turn": centred on the stage, not over the legend */
-  html body #pfight#pfight.pf-table.pft-built.pfv-fit > .pf-turn { grid-column: 2; grid-row: 1 / -1; }
+}
+
+/* ================= Desktop (claude/proposal-table-layout.md section 3, with the phone owner decisions) =================
+   Same media test as pfv1.css / pfboardv1.js fitDesk. The stage keeps its column and now also takes the hand's row: the hand stands in the stage's front strip,
+   right under the board (no box of its own). The board is centred on the stage and as large as its seat allows; the gnome and the creature are ONE height on
+   one ground line in the side gutters (a bit smaller than the old gnome). Here there is room, so the actors never shrink for the board (--pft-floor): the board
+   gives up width for the gnome and an ordinary creature, and a wide one is held to its gutter alone (the gnome keeps his height). The Played list is back in
+   v1's own column (every play, scrolls, never hidden while a piece is held); the action pieces are the phone chain (variant A) with icons and words. */
+@media (min-width: 1000px) and (min-height: 600px) {
+  #pfight.pf-table.pft-built.pfv-fit {
+    --pft-hist: rail;                               /* read by pftable.js: the Played list stays in v1's column */
+    --pft-act: min(22cqh, 18cqw);                   /* gnome and creature: one height (the old gnome was about 270 drawn): 137 px at 1280 x 800, 182 at 1920 x 1080 */
+    --pft-actw-me: calc(var(--pft-act) * 1.05); --pft-actw-foe: calc(var(--pft-act) * 1.15);   /* until measured (pftable.js: --pft-acth, --pft-actg) */
+    --pft-floor: 9999;                              /* px: the actors never shrink for the board here */
+    --pft-rcmax: 1.15;                              /* creatures up to 1.15 x as wide as tall stand as tall as the gnome; wider ones are held to their gutter */
+    --pft-gutter: 4px;
+    --pft-handh: calc(var(--pfv-hh, 100px) + 18px); /* the hand strip: a piece (pfboardv1.js fitDesk sizes it) + 10 over + 8 under */
+    --pft-apron: 12px;
+    --pft-rise: 30px;                               /* the far row's upright pieces are tall: keep them under the cards */
+    --pft-hold-scale: .72;
+    --pft-snap: .97;                                /* a still picture is drawn at whole pixels only within 3% (on a phone 15%): the creature stays as tall as the gnome */
+    --pft-cardw: min(40cqw, 290px); }
+  /* the stage spans the hand's row too; the hand lies over its front strip (a dashed thread on top), every piece whole */
+  html body #pfight#pfight.pf-table.pft-built.pfv-fit > .pfv-bwrap.pft-stage { grid-row: 1 / 9; }
+  html body #pfight#pfight.pf-table.pft-built.pfv-fit > .pf-tray { grid-column: 1; grid-row: 8; align-self: end; position: relative; z-index: 4; display: flex; align-items: center; justify-content: center;
+    height: var(--pft-handh); box-sizing: border-box; margin: 0 2px 2px; padding: 10px 14px 8px; overflow: visible;
+    background: linear-gradient(rgba(20, 12, 6, 0), rgba(20, 12, 6, .3)); border-top: 2px dashed rgba(232, 163, 23, .45); }
+  html body #pfight#pfight.pf-table.pft-built.pfv-fit .pf-tray .pf-hand { padding: 0; overflow: visible; }
+  /* the cards: a little larger than on a phone */
+  .pf-table.pft-built .pfc-top .pfc-me { padding: 7px 11px; font-size: 12px; }
+  .pf-table.pft-built .pfc-top .pfc-foe .pfc-fname { padding: 7px 11px 0; }
+  .pf-table.pft-built .pfc-top .pfc-foe .pfc-fname > b { font-size: 17px; line-height: 20px; }
+  .pf-table.pft-built .pfc-top .pfc-foe .pfc-fname > small { font-size: 12.5px; line-height: 16px; }
+  .pf-table.pft-built .pfc-top .pf-bars { padding: 5px 11px 8px; }
+  .pf-table.pft-built .pfc-top .pfc-me .pf-hp { font-size: 14px; }
+  /* the action pieces under the rail's lists: two rows (Box, Undo, End turn | Flip, Run, Hint); Box, Run and Hint show their word beside the icon */
+  html body #pfight#pfight.pf-table.pft-built.pfv-fit > .pf-buttons { grid-row: var(--rbtn, 7 / 9); grid-column: var(--pc1) / span 2; padding: 0 0 2px; }
+  html body #pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons :is(.pf-box, #pf-hint, .pf-runf .btn)::before { order: 2; padding: 0; background: none; color: inherit; border-radius: 0; font: 800 14px/1 var(--font, system-ui, sans-serif); }
+  html body #pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons .pf-box::before { content: "Box"; }
+  html body #pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons #pf-hint::before { content: "Hint"; }
+  html body #pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons .pf-runf .btn::before { content: "Run"; }
+  html body #pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons #pf-hint small { order: 3; }
+  html body #pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons .pf-box { padding-right: 24px; }
+  html body #pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons :is(#pf-undo, #pf-flip) { padding-left: 22px; padding-right: 22px; font-size: 15px; }   /* the word clear of the next piece's blank */
+  html body #pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons #pf-flip::first-letter { font-size: inherit; }   /* the arrow glyph stays on a desktop */
+  html body #pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons :is(#pf-undo, #pf-go, #pf-flip, #pf-hint, .pf-runf .btn):disabled { opacity: 1; }   /* v1's dimming: the flat dark felt says it */
+  /* "Your turn": centred on the stage, not over the rail's lists */
+  html body #pfight#pfight.pf-table.pft-built.pfv-fit > .pf-turn { grid-column: 1; grid-row: 1 / 9; }
+  /* the engine's round ground shadows stay where it placed the actors (they are moved and scaled to the ground line): the drawn feet shadow is enough */
+  .pf-table.pft-built .pft-fe .fe-sh { display: none; }
 }
