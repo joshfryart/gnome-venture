@@ -1,0 +1,143 @@
+/* Mockup: puzzle-fight action buttons drawn as jigsaw pieces (Stitched Toy).
+   Mockup only. The piece frames are pixel art (1 art px = 2 CSS px, --px) in action-pieces/*.svg,
+   built by a small generator; they are used as border-image 9-slices so the BUTTON BOX stays a plain
+   rectangle >= 44 px high (the tap target); the shape is cosmetic.
+   Shape key in the file names: pc-<size l|s>-<scheme felt|moss|off>-<left f|h><right f|k>.svg
+   f = flat, h = hole (blank), k = knob (tab). */
+
+:root {
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --felt: #2b1d14;          /* fight page ground under the buttons (sampled from the build) */
+  --ink: #2a1a10;
+  --cream: #f2e4c0;
+  --paper: #fff3c8;
+  --thread: #e8a317;
+  --focus: #a9d6ea;         /* dark-theme focus ring */
+  --pc-drop: #140c07;       /* warm foot shadow, not black */
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #1b120c; color: var(--cream); font: 400 14px/1.4 var(--font); }
+body { padding: 24px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+h2 { font-size: 15px; font-weight: 800; margin: 0 0 8px; color: var(--cream); }
+.cap { margin: 6px 0 0; max-width: 390px; color: #c9a96e; font-size: 12px; }
+
+/* ------------------------------------------------------------------ the piece */
+.pc {
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  flex: none;
+  height: 44px; min-width: 44px;
+  margin: 0; padding: 0 8px 0 10px;
+  border: 0; border-radius: 0; background: none;
+  border-style: solid; border-color: transparent; border-width: 0;
+  border-image-source: url("action-pieces/pc-l-felt-ff.svg");
+  border-image-slice: 0 6 0 20 fill;
+  border-image-width: 0 6px 0 20px;
+  border-image-outset: 0;
+  border-image-repeat: stretch;
+  color: var(--cream);
+  font: 800 15px/1 var(--font); letter-spacing: .01em; white-space: nowrap; text-decoration: none;
+  filter: drop-shadow(0 2px 0 var(--pc-drop));
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 60ms ease-out, filter 60ms ease-out;
+}
+/* the box is an icon piece: 44 px of it stays its own once Undo's blank covers its knob */
+.pc.pf-box { min-width: 60px; }
+.pc .ico { width: 20px; height: 20px; flex: none; display: block; }
+.pc small { font: 800 13px/1 var(--font); }
+
+/* blank on the left: the cut is 16 px wide, so the label starts after it */
+.pc.pc-h { padding-left: 20px; border-image-source: url("action-pieces/pc-l-felt-hf.svg"); }
+/* tab on the right: the 14 px knob is inside the box (a CSS filter clips border-image-outset in Chromium),
+   and the next piece overlaps it by 16 px, so its blank sits over the knob. Seated knobs therefore belong
+   to the next piece's hit area; the seam is the straight edge. */
+.pc.pc-k { padding-right: 22px; border-image-source: url("action-pieces/pc-l-felt-fk.svg"); border-image-slice: 0 20 0 20 fill; border-image-width: 0 20px 0 20px; }
+.pc.pc-h.pc-k { border-image-source: url("action-pieces/pc-l-felt-hk.svg"); }
+
+/* primary: moss with a gold running stitch (the one signature move) */
+.pc.pc-moss { color: var(--paper); border-image-source: url("action-pieces/pc-l-moss-ff.svg"); }
+.pc.pc-moss.pc-h { border-image-source: url("action-pieces/pc-l-moss-hf.svg"); }
+.pc.pc-moss.pc-k { border-image-source: url("action-pieces/pc-l-moss-fk.svg"); }
+.pc.pc-moss.pc-h.pc-k { border-image-source: url("action-pieces/pc-l-moss-hk.svg"); }
+.pc.pc-moss { font-size: 16px; text-shadow: 0 2px 0 #2f5a2a; }
+.pc.pc-moss::before {
+  content: ""; position: absolute; left: 22px; right: 8px; top: 6px; bottom: 8px; pointer-events: none;
+  background:
+    repeating-linear-gradient(90deg, var(--thread) 0 4px, transparent 4px 8px) top / 100% 2px no-repeat,
+    repeating-linear-gradient(90deg, var(--thread) 0 4px, transparent 4px 8px) bottom / 100% 2px no-repeat;
+}
+.pc.pc-moss:not(.pc-h)::before { left: 8px; }
+
+/* disabled: same silhouette, flat dark felt with a dim rim, no foot shadow, no stitch */
+.pc:disabled, .pc[aria-disabled="true"] { cursor: default; filter: none; color: #9c8a70; text-shadow: none; border-image-source: url("action-pieces/pc-l-off-ff.svg"); }
+.pc.pc-h:disabled, .pc.pc-h[aria-disabled="true"] { border-image-source: url("action-pieces/pc-l-off-hf.svg"); }
+.pc.pc-k:disabled, .pc.pc-k[aria-disabled="true"] { border-image-source: url("action-pieces/pc-l-off-fk.svg"); }
+.pc.pc-h.pc-k:disabled, .pc.pc-h.pc-k[aria-disabled="true"] { border-image-source: url("action-pieces/pc-l-off-hk.svg"); }
+.pc:disabled::before, .pc[aria-disabled="true"]::before { display: none; }
+.pc:disabled .ico { filter: grayscale(1) contrast(.8); opacity: .7; }
+
+/* hover (pointer devices), pressed (the piece sinks 2 px onto its shadow), focus */
+@media (hover: hover) { .pc:not(:disabled):hover, .pc.is-hover { filter: drop-shadow(0 2px 0 var(--pc-drop)) brightness(1.07); } }
+.pc:not(:disabled):active, .pc.is-press { transform: translateY(2px); filter: none; }
+.pc:focus { outline: none; }
+.pc:focus-visible, .pc.is-focus { outline: 2px solid var(--focus); outline-offset: 2px; z-index: 3; }
+@media (prefers-reduced-motion: reduce) { .pc { transition: none; } }
+
+/* small pieces (option buttons): 32 px drawn, 44 px hit */
+.pc.pc-s { height: 32px; font-size: 13px; padding: 0 8px 0 10px; border-image-source: url("action-pieces/pc-s-felt-ff.svg"); }
+.pc.pc-s.pc-h { padding-left: 19px; border-image-source: url("action-pieces/pc-s-felt-hf.svg"); }
+.pc.pc-s.pc-k { padding-right: 22px; border-image-source: url("action-pieces/pc-s-felt-fk.svg"); }
+.pc.pc-s.pc-h.pc-k { border-image-source: url("action-pieces/pc-s-felt-hk.svg"); }
+.pc.pc-s::after { content: ""; position: absolute; left: 0; right: 0; top: -6px; bottom: -6px; }
+
+/* ------------------------------------------------------------------ the row */
+.pf-buttons { display: flex; align-items: center; height: 54px; padding: 0 8px; background: var(--felt); }
+/* pieces of one chain overlap by the knob width + one art pixel, so the two outlines become one seam */
+/* a piece with a blank seats onto the knob before it (order-proof: no sibling selector) */
+.pf-buttons > .pc-h { margin-left: -16px; }
+
+/* Variant A: one chain, End turn in the middle and the widest */
+.v-a #pf-go { flex: 1 1 auto; min-width: 0; }
+/* Variant B: the tools chain left, End turn on its own as the last piece to place */
+.v-b .pf-box { order: 1; }
+.v-b #pf-undo { order: 2; }
+.v-b #pf-flip { order: 3; }
+.v-b #pf-hint { order: 4; }
+.v-b #pf-go { order: 9; flex: 1 1 auto; min-width: 0; margin-left: 6px; }
+
+/* phones: Undo and Flip keep their words and drop the icon, so End turn stays the widest piece at 360 px.
+   Box and Hint are icon pieces (with names). Wider rows (landscape rail, desktop) show both. */
+.pf-buttons :is(#pf-undo, #pf-flip) .ico { display: none; }
+.landscape .pf-buttons :is(#pf-undo, #pf-flip) .ico, .sheet .st .ico { display: block; }
+
+/* option buttons (".pf-opts .btn") in the proposed 44 px context row */
+.pf-opts { display: flex; align-items: center; gap: 8px; height: 50px; padding: 0 8px; background: var(--felt); }
+.pf-opts .pf-opts-h { font-size: 12px; color: #c9a96e; margin-right: 2px; }
+
+/* ------------------------------------------------------------------ mockup frames (context is the current build's screenshot) */
+.frame { position: relative; overflow: hidden; background: var(--felt); }
+.frame.portrait { width: 390px; height: 664px; }
+.frame.portrait.w360 { width: 360px; height: 600px; }
+.ctx { background-image: url("now-portrait-5x5-held.png"); background-size: 390px 664px; background-repeat: no-repeat; image-rendering: pixelated; }
+.ctx-top { height: 408px; background-position: 0 0; }
+.ctx-line { height: 20px; background-position: 0 -458px; }
+.ctx-bottom { height: 132px; background-position: 0 -532px; }
+.w360 .ctx { background-size: 360px 613px; }
+.w360 .ctx-top { height: 360px; }
+.w360 .ctx-line { height: 18px; background-position: 0 -423px; }
+.w360 .ctx-bottom { height: 122px; background-position: 0 -491px; }
+
+.frame.landscape { width: 844px; height: 390px; background: url("now-landscape-5x5-idle.png") 0 0 / 844px 390px no-repeat; image-rendering: pixelated; }
+.landscape .rail { position: absolute; left: 494px; top: 258px; width: 306px; height: 100px; background: var(--felt); padding: 4px 3px; display: flex; flex-direction: column; gap: 6px; }
+.landscape .pf-buttons { height: 44px; padding: 0; background: none; }
+.landscape .pf-buttons.go-row #pf-go { flex: 1 1 auto; margin-left: 0; }
+
+.sheet { width: 600px; background: var(--felt); padding: 16px; }
+.sheet .row { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 10px 0; border-top: 2px dashed #4a2c1a; }
+.sheet .row:first-of-type { border-top: 0; }
+.sheet .lab { width: 100%; font-size: 12px; color: #c9a96e; }
+.sheet .w360box { width: 360px; outline: 1px dashed #74462a; }
+.sheet .w360box .pf-buttons { padding: 0 8px; }
+.sheet .st { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font-size: 11px; color: #c9a96e; }

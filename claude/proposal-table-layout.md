@@ -167,3 +167,66 @@ Same edits as landscape; only the custom property values differ (`@container (mi
 2. Landscape: Played back in the v1 rail, column template, toast.
 3. Desktop: property values only.
 4. Timers, then opening throws.
+
+---
+
+## Action buttons as pieces
+
+Mockup only, no game code changed: `claude/mockups/table-layout/action-pieces.html` + `action-pieces.css`, art in `action-pieces/` (generator `gen_pieces.py`). Shots: `action-pieces-portrait.png` (B, 390x664, piece held), `action-pieces-portrait-alt.png` (A), `action-pieces-landscape.png` (B, 844x390), `action-pieces-states.png` (360 px rows, every state, option pieces). The context around the row is the current build's screenshot.
+
+### Diagnosis
+- Portrait (`pfv1.css` 322 to 326, 443, 583): plain rectangles; emoji for Box, Hint, Flip, Run (`pfight_game.php` line 954: 🧩 💡 ⇅ 🏃).
+- Landscape and desktop already chain the buttons as pieces (`pfv1.css` 1199 to 1222, inside the `@media` block at 1168), but that version breaks the identity: rounded corners and round SVG arcs, five unrelated hues (gold, green, blue, purple, pink), a near-black pocket `#1d120a`, labels on dark plates. Each hue says nothing, and End turn is not the loudest piece.
+- Portrait and landscape use two unrelated button languages.
+
+### Recommendation: variant B, "tools chain + lone End turn"
+- **Box, Undo, Flip, Hint (and Run)** lock into one chain: knob into blank, one shared 2 px seam. They are *felt* pieces (`#4a3426`) with cream piping (`#c9a96e`, the hand pieces' rim colour) and cream labels: ghost weight, as DESIGN.md asks for non-primary buttons.
+- **End turn** stands 6 px past the chain's last knob, takes the rest of the row (100 px at 360, 144 at 390), moss `#3f7a37` with the umber outline and a gold running stitch (`#e8a317`). The stitch is the one signature move. Its blank faces the chain's last knob: the last piece to place.
+- Why B over A (one chain, End turn in the middle, `action-pieces-portrait-alt.png`): in A, Undo and End turn touch with no gap, and the seated knob zone hands taps to the next piece. A slip ends the turn, and that cannot be undone. B keeps a gap around the one move you can't take back, and puts it at the thumb's end of the row.
+- Every piece has the same shape: the chain pieces have a blank on the left and a tab on the right, Box has a flat left, End turn a flat right. So the shape does not depend on which buttons are present (Flip, Hint and Run come and go). No `:first-child` logic and no JS.
+- **Option buttons** (`.pf-opts .btn.pf-chipbtn`, built in `pfboardv1.js` `showJoinChips`): 32 px felt pieces with a blank on the left (a socket: "add to"), 44 px hit area through `::after`. They need the 44 px context row from section 1, item 6.
+- **Legend and speed chips** (Environment, Thorn, Rain, ?, 1x) stay chips. They show state, and a piece shape would say "press me".
+- **Icons**: Box `ico/ico-jigsaw-box.svg`, Hint `ico/ico-bulb.svg` plus the count, Undo `ico/ico-undo.svg`. Flip needs a new icon in the same style (mockup: `action-pieces/ico-flip.svg`, two arrows). On phones Undo and Flip show words only, so End turn stays the widest piece at 360. The landscape rail and desktop show icon and word.
+
+### Shape approach
+- Pixel art, 1 art px = 2 CSS px (`--px`): 22 art px high (44 px), stepped 1 px corners, 1 art px outline, a light top row, a 2-row shaded foot. The round knob is the hand pieces' `body` knob (parts48 `socks`), redrawn at this scale.
+- Each piece is a CSS `border-image` 9-slice: left cap 20 px (holds the blank), stretch, right cap 6 px (flat) or 20 px (with the 14 px knob). The button box is a plain rectangle, at least 44 px high. The shape is cosmetic and never shrinks the tap target.
+- The knob sits inside the box: Chromium clips `border-image-outset` under a CSS `filter`. The next piece overlaps it by 16 px (`margin-left: -16px` on every piece with a blank), so its blank sits exactly over the knob. The blank's rim pixels are the knob's outline pixels, so a seated joint is one line.
+- Art files: 24 SVGs of crisp rects (`pc-<l|s>-<felt|moss|off>-<f|h><f|k>.svg`, about 3 to 5 KB each), or the same as data URIs in the stylesheet. Both are allowed by CSP `style-src 'self'`, and so is the existing data-URI approach.
+
+### States
+| State | Look |
+|---|---|
+| default | felt or moss, 2 px warm foot shadow (`drop-shadow(0 2px 0 #140c07)`, follows the knob) |
+| hover (pointer only) | `brightness(1.07)` |
+| pressed | `translateY(2px)`, no shadow: the piece sinks onto its foot |
+| focus-visible | 2 px `#a9d6ea` ring, offset 2, `z-index` over neighbours |
+| disabled | same shape, flat dark felt `#35261b`, dim rim `#6b4e36`, text `#9c8a70`, no shadow, no stitch, icon greyed |
+| End turn as Pass (`#pf-go.pfv-pass`) | felt (tool) piece, not moss |
+| Hint, none left | disabled piece showing 0 |
+
+Reduced motion: the 60 ms press transition is removed. The 2 px drop stays, because it is a state, not an animation.
+
+### Accessibility
+- Contrast: cream on felt 9.2:1, `#fff3c8` on moss 4.7:1 (AA for 16 px bold), moss against the felt ground 3.1:1 and piping 7.3:1 (component boundary, 1.4.11). Disabled text is 5:1, still readable.
+- Tap targets (measured at 360 and 390): every piece's own area is at least 44x44. Box needs `min-width: 60px`, because Undo's blank covers 16 px of it. The opts' 44 px comes from `::after`.
+- Icon-only Box and Hint keep their existing `aria-label`s. The `<img>` icons get `alt=""`. Disabled state still uses the `disabled` attribute, so it is not shown by colour alone.
+
+### Files and selectors to change
+- `game/includes/pfight_game.php` line 954: replace the emoji with `<img class="ico" src=… alt="">` (box, bulb, flip, run). No shape classes are needed if the CSS keys on ids.
+- `game/assets/pfv1.css`
+  - Portrait `.pf-v1 .pf-buttons` (322 to 326), `.pf-v1.pfv-fit .pf-buttons .btn` (443, 444), `.pf-v1 .pf-buttons .pfv-hintb` (583: drop the 16 px radius and `align-self`), `#pf-go.pfv-pass` (533).
+  - Replace the landscape and desktop chain at 1199 to 1222 (data-URI pictures, `::before` plates, `::after` hit areas) with the same piece rules. Landscape becomes two rows: the chain on top, End turn across the rail under it.
+  - New: `.pf-v1 .pf-buttons :is(.pf-box, #pf-undo, #pf-flip, #pf-hint, .pf-runf .btn, #pf-go)` piece rules; `order` Box 1, Undo 2, Flip 3, Hint 4, Run 5, End turn 9.
+- `game/assets/pfv1.css` or `pftable.css`: `.pf-opts .pf-chipbtn` as 32 px socket pieces in the 44 px context row.
+- `game/assets/img/pfight/btn/` (new): the 24 SVGs and `ico-flip.svg`; build script in `tools/` (the mockup's `gen_pieces.py`).
+- `pfboardv1.js`: no change. It already toggles `disabled`, `pfv-pass` and the hint count.
+
+### Risks
+- `--pfv-btn` is 48 px on some sizes (`pfboardv1.js` line 848). The art is 44 px, so it needs a 24-art-px set or a centred 44 px piece in a 48 px row. Don't stretch it vertically.
+- Long labels: "Confirm start" (first turn) is about 100 px. That fits only because Flip and Hint are absent at the start; check it. Run adds about 50 px: at 360 with Run, End turn drops to about 55 px, so Run must move (to the landscape second row, or behind Box).
+- Up to 6 option buttons, with longer "next to X ←" labels: more than 3 at 360 need a second 44 px row or a fold. The context row must not change height mid-turn.
+- Text zoom: the piece height is fixed at 44 px and labels don't wrap. At 200% zoom the row overflows; let it wrap into two rows (`flex-wrap`) and accept a dangling knob.
+- Hit testing: a seated knob belongs to the next piece. That is harmless inside the tools chain, and it is the reason End turn sits apart.
+- Light theme: the fight ground stays dark felt, so the pieces are the same in both themes. Check that this is true on desktop.
+- Not tested: Safari and Firefox rendering of SVG `border-image` with `fill` and `crispEdges`, and real fingers.

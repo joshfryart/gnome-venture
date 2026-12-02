@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: action buttons as puzzle pieces</title>
+<link rel="stylesheet" href="action-pieces.css">
+</head>
+<body>
+
+<!-- Variant B (recommended): tools chain + End turn on its own. Context = current build, piece held. -->
+<section>
+  <h2>B. Tools chain + lone End turn (recommended)</h2>
+  <div class="frame portrait v-b" id="p-b">
+    <div class="ctx ctx-top"></div>
+    <div class="pf-opts" id="pf-opts" role="group" aria-label="Add to your group">
+      <button type="button" class="btn pc pc-s pc-h">+ Soothe ←</button>
+      <button type="button" class="btn pc pc-s pc-h">+ Rest →</button>
+      <button type="button" class="btn pc pc-s pc-h">+ Soothe →</button>
+    </div>
+    <div class="ctx ctx-line"></div>
+    <div class="pf-buttons">
+      <a class="btn pf-box pc pc-k" href="#" title="Your puzzle box" aria-label="Puzzle box"><img class="ico" src="../../../game/assets/img/ico/ico-jigsaw-box.svg" alt=""></a>
+      <button type="button" class="btn pc pc-h pc-k" id="pf-undo"><img class="ico" src="../../../game/assets/img/ico/ico-undo.svg" alt="">Undo</button>
+      <button class="btn primary pc pc-moss pc-h" id="pf-go">End turn</button>
+      <button type="button" class="btn pfv-hintb pc pc-h pc-k" id="pf-hint" aria-label="Hint: light the spot a careful player would pick (free; 3 left)"><img class="ico" src="../../../game/assets/img/ico/ico-bulb.svg" alt=""><small>3</small></button>
+      <button type="button" class="btn pfv-flipb pc pc-h pc-k" id="pf-flip" aria-label="Flip: swap the top and bottom edges of the piece you picked"><img class="ico" src="action-pieces/ico-flip.svg" alt="">Flip</button>
+    </div>
+    <div class="ctx ctx-bottom"></div>
+  </div>
+  <p class="cap">Box, Undo, Flip and Hint lock into one chain (knob into blank, shared 2 px seam). End turn stands 20 px apart, moss with a gold stitch; the chain's last knob points at its blank. Tools are felt with cream piping (ghost); option buttons are 32 px blanks with a 44 px hit area.</p>
+</section>
+
+<!-- Variant A: one chain, real DOM order -->
+<section>
+  <h2>A. One chain, End turn in the middle</h2>
+  <div class="frame portrait v-a" id="p-a">
+    <div class="ctx ctx-top"></div>
+    <div class="pf-opts" role="group" aria-label="Add to your group">
+      <button type="button" class="btn pc pc-s pc-h">+ Soothe ←</button>
+      <button type="button" class="btn pc pc-s pc-h">+ Rest →</button>
+      <button type="button" class="btn pc pc-s pc-h">+ Soothe →</button>
+    </div>
+    <div class="ctx ctx-line"></div>
+    <div class="pf-buttons">
+      <a class="btn pf-box pc pc-k" href="#" aria-label="Puzzle box"><img class="ico" src="../../../game/assets/img/ico/ico-jigsaw-box.svg" alt=""></a>
+      <button type="button" class="btn pc pc-h pc-k" id="pf-undo"><img class="ico" src="../../../game/assets/img/ico/ico-undo.svg" alt="">Undo</button>
+      <button class="btn primary pc pc-moss pc-h pc-k" id="pf-go">End turn</button>
+      <button type="button" class="btn pfv-flipb pc pc-h pc-k" id="pf-flip" aria-label="Flip"><img class="ico" src="action-pieces/ico-flip.svg" alt="">Flip</button>
+      <button type="button" class="btn pfv-hintb pc pc-h" id="pf-hint" aria-label="Hint (3 left)"><img class="ico" src="../../../game/assets/img/ico/ico-bulb.svg" alt=""><small>3</small></button>
+    </div>
+    <div class="ctx ctx-bottom"></div>
+  </div>
+  <p class="cap">Matches today's DOM order. Undo and End turn touch with no gap: a mis-tap ends the turn. Kept as the alternative.</p>
+</section>
+
+<!-- Landscape right rail, variant B -->
+<section>
+  <h2>B. Landscape 844x390, right rail</h2>
+  <div class="frame landscape v-b" id="l-b">
+    <div class="rail">
+      <div class="pf-buttons">
+        <a class="btn pf-box pc pc-k" href="#" aria-label="Puzzle box"><img class="ico" src="../../../game/assets/img/ico/ico-jigsaw-box.svg" alt=""></a>
+        <button type="button" class="btn pc pc-h pc-k" id="pf-undo" disabled><img class="ico" src="../../../game/assets/img/ico/ico-undo.svg" alt="">Undo</button>
+        <button type="button" class="btn pfv-flipb pc pc-h pc-k" id="pf-flip" disabled><img class="ico" src="action-pieces/ico-flip.svg" alt="">Flip</button>
+        <button type="button" class="btn pfv-hintb pc pc-h pc-k" id="pf-hint" aria-label="Hint (3 left)"><img class="ico" src="../../../game/assets/img/ico/ico-bulb.svg" alt=""><small>3</small></button>
+      </div>
+      <div class="pf-buttons go-row">
+        <button class="btn primary pc pc-moss pc-h" id="pf-go">End turn</button>
+      </div>
+    </div>
+  </div>
+  <p class="cap">Idle turn: Undo and Flip disabled (grey felt, no shadow), End turn shown enabled for contrast. Two rows; End turn spans the rail under the thumb.</p>
+</section>
+
+<!-- States sheet -->
+<section>
+  <h2>States, 360 px, option pieces</h2>
+  <div class="sheet" id="sheet">
+    <div class="row"><span class="lab">B at 360 px wide (content 344)</span>
+      <div class="w360box v-b"><div class="pf-buttons">
+        <a class="btn pf-box pc pc-k" href="#" aria-label="Puzzle box"><img class="ico" src="../../../game/assets/img/ico/ico-jigsaw-box.svg" alt=""></a>
+        <button type="button" class="btn pc pc-h pc-k" id="pf-undo"><img class="ico" src="../../../game/assets/img/ico/ico-undo.svg" alt="">Undo</button>
+        <button class="btn primary pc pc-moss pc-h" id="pf-go">End turn</button>
+        <button type="button" class="btn pc pc-h pc-k" id="pf-hint" aria-label="Hint (3 left)"><img class="ico" src="../../../game/assets/img/ico/ico-bulb.svg" alt=""><small>3</small></button>
+        <button type="button" class="btn pc pc-h pc-k" id="pf-flip"><img class="ico" src="action-pieces/ico-flip.svg" alt="">Flip</button>
+      </div></div>
+    </div>
+    <div class="row"><span class="lab">A at 360 px wide</span>
+      <div class="w360box v-a"><div class="pf-buttons">
+        <a class="btn pf-box pc pc-k" href="#" aria-label="Puzzle box"><img class="ico" src="../../../game/assets/img/ico/ico-jigsaw-box.svg" alt=""></a>
+        <button type="button" class="btn pc pc-h pc-k" id="pf-undo"><img class="ico" src="../../../game/assets/img/ico/ico-undo.svg" alt="">Undo</button>
+        <button class="btn primary pc pc-moss pc-h pc-k" id="pf-go">End turn</button>
+        <button type="button" class="btn pc pc-h pc-k" id="pf-flip"><img class="ico" src="action-pieces/ico-flip.svg" alt="">Flip</button>
+        <button type="button" class="btn pc pc-h" id="pf-hint" aria-label="Hint (3 left)"><img class="ico" src="../../../game/assets/img/ico/ico-bulb.svg" alt=""><small>3</small></button>
+      </div></div>
+    </div>
+    <div class="row"><span class="lab">Tool piece: default, hover, focus, pressed (sinks 2 px, shadow gone), disabled</span>
+      <span class="st"><button class="pc pc-h pc-k"><img class="ico" src="../../../game/assets/img/ico/ico-undo.svg" alt="">Undo</button>default</span>
+      <span class="st"><button class="pc pc-h pc-k is-hover"><img class="ico" src="../../../game/assets/img/ico/ico-undo.svg" alt="">Undo</button>hover</span>
+      <span class="st"><button class="pc pc-h pc-k is-focus"><img class="ico" src="../../../game/assets/img/ico/ico-undo.svg" alt="">Undo</button>focus</span>
+      <span class="st"><button class="pc pc-h pc-k is-press"><img class="ico" src="../../../game/assets/img/ico/ico-undo.svg" alt="">Undo</button>pressed</span>
+      <span class="st"><button class="pc pc-h pc-k" disabled><img class="ico" src="../../../game/assets/img/ico/ico-undo.svg" alt="">Undo</button>disabled</span>
+    </div>
+    <div class="row"><span class="lab">End turn: default, focus, pressed, disabled, Pass (free pass: felt, not moss)</span>
+      <span class="st"><button class="pc pc-moss pc-h">End turn</button>default</span>
+      <span class="st"><button class="pc pc-moss pc-h is-focus">End turn</button>focus</span>
+      <span class="st"><button class="pc pc-moss pc-h is-press">End turn</button>pressed</span>
+      <span class="st"><button class="pc pc-moss pc-h" disabled>End turn</button>disabled</span>
+      <span class="st"><button class="pc pc-h">Pass</button>pass</span>
+    </div>
+    <div class="row"><span class="lab">Hint: 3 left, none left (disabled)</span>
+      <span class="st"><button class="pc pc-h pc-k"><img class="ico" src="../../../game/assets/img/ico/ico-bulb.svg" alt=""><small>3</small></button>3 left</span>
+      <span class="st"><button class="pc pc-h pc-k" disabled><img class="ico" src="../../../game/assets/img/ico/ico-bulb.svg" alt=""><small>0</small></button>0 left</span>
+    </div>
+    <div class="row"><span class="lab">Option buttons (.pf-opts .btn): 32 px blank-left pieces, hit area 44 px; pressed; long label</span>
+      <div class="pf-opts">
+        <button class="pc pc-s pc-h">+ Soothe ←</button>
+        <button class="pc pc-s pc-h is-press">+ Rest →</button>
+        <button class="pc pc-s pc-h is-focus">+ Calm Charm →</button>
+      </div>
+    </div>
+  </div>
+  <p class="cap">Legend and speed chips (Environment, Thorn, Rain, ?, 1x) stay chips: they show state, and a piece shape would say "press me".</p>
+</section>
+
+</body>
+</html>
