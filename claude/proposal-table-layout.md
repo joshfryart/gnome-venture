@@ -51,7 +51,12 @@ Read top to bottom: threat (chips, creature card), board, what I am holding, my 
 4. **Piece card**: in the apron, right of the held piece (about 184x56): name and effect, close button. Held piece and its text are now neighbours. Drop the thumbnail in the card on this layout (the held piece is the thumbnail).
 5. **Played list**: the same apron slot when nothing is held: last 2 plays (this is v1's `.pfv-dockidle`, un-hidden and moved with the dock).
 6. **Context row** under the stage, fixed 44 px: legend chips plus the hint line when idle; the option buttons at full 44 px height when the held piece has options. Same grid row, so no jump.
-7. Hand (72), buttons (44), site bars: unchanged.
+7. Hand: side padding (see owner notes) so edge pieces are not clipped. Buttons (44), site bars: unchanged.
+
+**Owner notes (Josh, annotated `now-portrait-5x5-idle.png`):**
+- Yellow bracket under the board = dead green strip in the stage. The apron (item 2) takes it: gnome, creature, held piece and piece card live there.
+- Gnome and creature are the SAME size, a bit smaller than the gnome now (about 150 px): set both to one `height: min(27cqh, 96px)` box; scale each sprite to fit the box so a tall creature cannot outgrow the gnome.
+- Yellow bracket on the hand = first and last hand pieces touch or clip the screen edge (left piece's tab and right piece's right side are cut). Item 7 is changed: the hand strip gets side padding of at least one piece tab (about 12 px) and `scroll-padding`, so no piece is cut at rest. Check at 360 wide too.
 
 Small extreme (360x600): same zones; gutter drops to 40 px, actors to 80 px. Cell about 46x31 (now 27x18).
 
