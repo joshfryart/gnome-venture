@@ -129,8 +129,8 @@
   /* phones (pftable.css): the gnome and the creature are ONE size, the spot's height. A rig's frame and a still picture are mostly empty (the gnome's 64x80 frame has 16 px
      under his boots), so the drawn pixels are measured (opaque) and those are fitted: the full height of the spot, or its width for a wide creature, feet on the spot's
      bottom edge, at its outer edge. A rig: a CSS scale and translate on the actor, from its feet (the engine keeps placing it); a still picture: its size and place in its
-     box (fitStill). Until a picture is measured its whole frame is fitted. The board is then fitted between the two (setEx, fit). */
-  var OPQ = {};
+     box (fitStill). Until a picture is measured its whole frame is fitted. Each fit reports the drawn width / height (setRat); fit() centres the board and sizes the two boxes from it. */
+  var OPQ = {}, FLOOR = 64, RC_MAX = 1.2;   // phones: the smallest actor height the board makes room for; the widest creature (drawn width / height) that still gets it
   function opaque(src, cols, rows, cb, first) {   // the drawn part of one frame (fractions), the frames of a sheet laid over each other (a rig's parts each sit at their rest place), or the first frame only; null if unreadable
     var key = src + '|' + cols + '|' + rows + '|' + (first ? 1 : 0), o = OPQ[key];
     if (o && o.q) { o.q.push(cb); return; }
@@ -150,29 +150,31 @@
     im.onerror = function () { done(null); };
     im.src = src;
   }
-  function setEx(S, side, x) {   // where an actor's drawn pixels end towards the board (stage px); the board is fitted between them (fit), so a change fits it again
-    S.ex = S.ex || {}; x = Math.round(x); if (S.ex[side] != null && Math.abs(S.ex[side] - x) < 2) return;
-    S.ex[side] = x; if (!S.exQ) S.exQ = (window.requestAnimationFrame || setTimeout)(function () { S.exQ = 0; if (S.root.isConnected) fit(S); });
+  function setRat(S, side, r) {   // an actor's drawn width / height; the actor boxes are sized from it (fit), so a change fits again
+    S.rat = S.rat || {}; if (!(r > 0)) return; if (S.rat[side] && Math.abs(S.rat[side] / r - 1) < .01) return;
+    S.rat[side] = r; if (!S.exQ) S.exQ = (window.requestAnimationFrame || setTimeout)(function () { S.exQ = 0; if (S.root.isConnected) fit(S); });
   }
   function sizeActs(S, eng, host, Z, sheets) {
+    S.puts = {};
     ['me', 'foe'].forEach(function (id) {
-      var a = eng.acts[id], z = Z[id]; if (!a || !a.rig) return;
+      var a = eng.acts[id]; if (!a || !a.rig) return;
       a.el.classList.add('pft-act-' + id);
       var base = rel(S, a.el.getBoundingClientRect()), ax = base.x, ay = base.t + base.h;   // read before any scale: the actor's feet, as the engine placed it
       var put = function (box) {
         if (!S.root.isConnected || !host.isConnected) return;
         var bw = a.body.offsetWidth, bh = a.body.offsetHeight; if (!bw || !bh) return;
-        box = box || { l: 0, t: 0, r: 1, b: 1 };
+        box = put.box = box || put.box || { l: 0, t: 0, r: 1, b: 1 };
+        var z = (S.box && S.box[id]) || Z[id];   // the actor's box (fit), else its spot
         var l = a.flip ? 1 - box.r : box.l, r = a.flip ? 1 - box.l : box.r;   // a flipped sprite (the creature) is drawn mirrored
-        var f = Math.min(z.h / ((box.b - box.t) * bh), z.w / ((r - l) * bw)), pad = 4;
-        var tx = (id === 'me' ? z.l + pad - (l - .5) * bw * f : z.l + z.w - pad - (r - .5) * bw * f) - ax;   // at the spot's outer edge
-        setEx(S, id, ax + tx + ((id === 'me' ? r : l) - .5) * bw * f);
+        setRat(S, id, (r - l) * bw / ((box.b - box.t) * bh));
+        var f = Math.min(z.h / ((box.b - box.t) * bh), (z.w - 4) / ((r - l) * bw)), pad = 4;
+        var tx = (id === 'me' ? z.l + pad - (l - .5) * bw * f : z.l + z.w - pad - (r - .5) * bw * f) - ax;   // at the box's outer edge
         var ty = z.t + z.h + (1 - box.b) * bh * f - ay;
         host.style.setProperty('--pft-s-' + id, f.toFixed(3)); host.style.setProperty('--pft-tx-' + id, Math.round(tx) + 'px'); host.style.setProperty('--pft-ty-' + id, Math.round(ty) + 'px');
         var av = id === 'foe' && S.top.querySelector('.pfc-foe .pfc-av');   // the intent bubble sits at the creature as drawn
         if (av) { av.style.setProperty('--pft-vl', Math.round(ax + tx + (l - .5) * bw * f - z.l) + 'px'); av.style.setProperty('--pft-vt', Math.round(z.h - (box.b - box.t) * bh * f) + 'px'); av.style.setProperty('--pft-vw', Math.round((r - l) * bw * f) + 'px'); }
       };
-      put(null);
+      S.puts[id] = put; put(null);
       if (a.rig.kind === 'parts' && a.rig.cols && sheets[id]) opaque(sheets[id], a.rig.cols.length, 2, put);
     });
   }
@@ -184,12 +186,12 @@
     var go = function (box) {
       var nw = img.naturalWidth, nh = img.naturalHeight, H = holder.clientHeight, W = holder.clientWidth, fw = nw / n; if (!nw || !nh || !H || !W) return;
       box = box || { l: 0, t: 0, r: 1, b: 1 };
-      var s = Math.min(H / ((box.b - box.t) * nh), W / ((box.r - box.l) * fw)), si = Math.floor(s); if (si >= 1 && si / s >= .85) s = si;
+      var s = Math.min(H / ((box.b - box.t) * nh), (W - 4) / ((box.r - box.l) * fw)), si = Math.floor(s); if (si >= 1 && si / s >= .85) s = si;
       var iw = nw * s, ih = nh * s, iy = H - box.b * ih, ix = side === 'me' ? 4 - box.l * fw * s : W - 4 - box.r * fw * s;   // at the box's outer edge, feet on its bottom
       [['--pft-iw', iw], ['--pft-ih', ih], ['--pft-ix', ix], ['--pft-iy', iy], ['--pft-icr', iw - fw * s]].forEach(function (v) { holder.style.setProperty(v[0], Math.round(v[1]) + 'px'); });
       iw = fw * s;
       if (side === 'me' ? S.wrap.classList.contains('pft-fe-on') : S.wrap.classList.contains('pft-fe-foe')) return;   // the rig stands in for it
-      var hl = rel(S, holder.getBoundingClientRect()).l; setEx(S, side, hl + ix + (side === 'me' ? box.r : box.l) * iw);
+      setRat(S, side, (box.r - box.l) * fw / ((box.b - box.t) * nh));
       if (side === 'foe') { holder.style.setProperty('--pft-vl', Math.round(ix + box.l * iw) + 'px'); holder.style.setProperty('--pft-vt', Math.round(iy + box.t * ih) + 'px'); holder.style.setProperty('--pft-vw', Math.round((box.r - box.l) * iw) + 'px'); }
     };
     var run = function () { opaque(img.currentSrc || img.src, n, 1, go, n > 1); };
@@ -217,16 +219,25 @@
     if (S.eng && (Math.abs(S.wrap.clientWidth - S.feW) > 4 || Math.abs(S.wrap.clientHeight - S.feH) > 4)) { clearTimeout(S.feT); S.feT = setTimeout(function () { if (S.root.isConnected) mountEngine(S); }, 120); }
     var w = S.wrap.clientWidth, h = S.wrap.clientHeight, b = S.board, bw = b.offsetWidth, bh = b.offsetHeight; if (!w || !h || !bw || !bh) return;
     var Z = zones(S);
-    if (Z) {   // portrait: the board fills its seat (between the cards and the apron, inside the gutters), centred in it
+    if (Z) {   // phones: the board fills its seat (between the cards and the apron, inside the gutters), always centred on the stage; the actors stand in the side gutters it leaves
       var cb = 0; [S.top.querySelector('.pfc-me'), S.top.querySelector('.pf-bars')].forEach(function (n) { if (n && n.offsetHeight) cb = Math.max(cb, rel(S, n.getBoundingClientRect()).t + n.offsetHeight); });
       var st = cb + Z.seat.t, sb = Z.seat.t + Z.seat.h, sh = Math.max(20, sb - st), cos = Math.cos(38 * Math.PI / 180);   // seat top: under the cards, plus the rise of the top row's pieces (--pft-rise)
-      fitStills(S);
-      var ex = S.ex || {}, sl = Math.max(Z.seat.l, (ex.me != null ? ex.me : Z.me.l + Z.me.w) + 12), sr = Math.min(Z.seat.l + Z.seat.w, (ex.foe != null ? ex.foe : Z.foe.l) - 12);   // the board stands between the gnome and the creature as drawn, never over them (12 px: the pieces' tabs stand over the board's edge)
-      S.k = Math.max(.2, Math.min(Math.max(20, sr - sl) / bw, sh / (bh * cos)));
+      /* the actors: one box height H for both, feet on the spots' ground line; each box is the side gutter the centred board leaves (12 px clear: the pieces' tabs stand over
+         the board's edge). H is the spots' height (--pft-act), lowered until both drawn actors fit their gutter's width; the board only gives up width so that the gnome
+         and an ordinary creature (drawn up to RC_MAX x as wide as tall) keep FLOOR px. A wider creature is held to its gutter's width (its height drops below H). */
+      var rat = S.rat || {}, rg = rat.me || .8, rc = rat.foe || 1, A = Z.me.h, F = Math.min(A, FLOOR), cx = S.wrap.clientLeft + w / 2;
+      var gw = function (half) { return Math.floor(Math.min(cx - half - 12 - Z.me.l, Z.foe.l + Z.foe.w - (cx + half) - 12)); };   // a gutter box's width beside a board half that wide
+      var need = Math.ceil(F * Math.max(rg, Math.min(rc, RC_MAX))) + 5;   // the drawn floor-size actor, plus its 4 px off the stage's edge (and 1 for rounding)
+      S.k = Math.max(.2, Math.min(Z.seat.w / bw, sh / (bh * cos)));
+      S.k = Math.max(.2, Math.min(S.k, 2 * (Math.min(cx - 12 - Z.me.l, Z.foe.l + Z.foe.w - cx - 12) - need) / bw));
       S.root.style.setProperty('--pft-k', S.k.toFixed(3));
+      var G = Math.max(8, gw(bw * S.k / 2)), H = Math.round(Math.max(F, Math.min(A, (G - 4) / rg, (G - 4) / rc))), gt = Z.me.t + Z.me.h;
+      S.box = { me: { l: Z.me.l, t: gt - H, w: G, h: H, x: Z.me.l + G / 2 }, foe: { l: Z.foe.l + Z.foe.w - G, t: gt - H, w: G, h: H, x: Z.foe.l + Z.foe.w - G / 2 } };
+      S.root.style.setProperty('--pft-acth', H + 'px'); S.root.style.setProperty('--pft-actg', G + 'px');
+      fitStills(S); if (S.puts) { if (S.puts.me) S.puts.me(); if (S.puts.foe) S.puts.foe(); }
       var bx = S.wrap.clientLeft + b.offsetLeft + bw / 2, by = S.wrap.clientTop + b.offsetTop + bh / 2;   // the plane's untransformed centre, in the same box as rel()
       var dh = bh * cos * S.k, cy = Math.max((st + sb) / 2, sb - dh / 2);   // a board held to the width (the actors beside it) stands on the front of its seat, by the actors' feet
-      S.root.style.setProperty('--pft-dx', Math.round((sl + sr) / 2 - bx) + 'px'); S.root.style.setProperty('--pft-dy', Math.round(cy - by) + 'px');
+      S.root.style.setProperty('--pft-dx', Math.round(cx - bx) + 'px'); S.root.style.setProperty('--pft-dy', Math.round(cy - by) + 'px');
       S.root.classList.add('pft-nohist');
       if (S.world) queueSync(S);
       return;
@@ -272,10 +283,11 @@
      under the board's front edge. Read once per pick. */
   function holdK(S) { var v = parseFloat(getComputedStyle(S.root).getPropertyValue('--pft-hold-scale')); return v > 0 && v < 2 ? v : .95; }
   function heldAtHand(S, Z, w, h) {
-    var q = actRect(S, 'me') || Z.me, k = S.hs = holdK(S), hw = w * k / 2, hh = h * k / 2, W = S.wrap.clientWidth, b = rel(S, S.board.getBoundingClientRect());
-    var over = function (p) { return p.x + hw > b.l && p.x - hw < b.l + b.w && p.y + hh > b.t && p.y - hh < b.t + b.h; };
+    var q = actRect(S, 'me') || (S.box && S.box.me) || Z.me, k = S.hs = holdK(S), hw = w * k / 2, hh = h * k / 2, W = S.wrap.clientWidth, b = rel(S, S.board.getBoundingClientRect());
+    var over = function (p) { return p.x + hw + 3 > b.l && p.x - hw - 3 < b.l + b.w && p.y + hh > b.t && p.y - hh < b.t + b.h; };   // 3 px clear of the board's sides
     var fix = function (p) { p.y = Math.max(hh + 2, Math.min(p.y, Z.me.t + Z.me.h - hh - 2)); p.x = Math.max(hw + 2, Math.min(W - hw - 2, p.x)); return p; };   // never into the hand strip, never out of the stage
     var p = { x: q.l + q.w * .72 + hw - 6, y: q.t + q.h * .5 };
+    if (over(p)) { var g = fix({ x: Math.max(hw + 2, b.l - hw - 4), y: p.y }); if (!over(g)) return g; }   // the board is centred: the gnome's gutter, the piece held closer in (over his front)
     if (over(p)) p.y = b.t + b.h + hh + 3;   // off the board: just under its front edge
     p = fix(p); if (!over(p)) return p;
     var up = fix({ x: q.l + q.w * .4, y: q.t - hh + 4 });   // a short stage: no room under the board, so the gnome holds it up over his hat
