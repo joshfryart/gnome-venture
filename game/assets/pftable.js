@@ -55,7 +55,7 @@
     gi.src = art || (head && head.src) || ''; gi.alt = ''; gi.setAttribute('aria-hidden', 'true'); g.appendChild(gi); wrap.appendChild(g); S.gnome = g;
     var st = el('div', 'pft-stars'); st.textContent = '✦✦✦'; st.setAttribute('aria-hidden', 'true'); wrap.appendChild(st);
     wrap.appendChild(top);   // the status row becomes an overlay of the stage (pftable.css)
-    var hr = root.querySelector('.pfc-histrow'); if (hr) wrap.appendChild(hr);   // the played list too
+    var hr = root.querySelector('.pfc-histrow'); if (hr) { S.hist = hr; S.histHome = { p: hr.parentNode, n: hr.nextSibling }; wrap.appendChild(hr); }   // the played list too (a landscape phone keeps it in v1's rail: placeHist)
     ['pft-seat', 'pft-spot pft-spot-me', 'pft-spot pft-spot-foe'].forEach(function (c) { var z = el('div', c); z.setAttribute('aria-hidden', 'true'); wrap.appendChild(z); });   // the portrait zones (pftable.css): empty boxes the script measures
     S.seat = wrap.querySelector('.pft-seat'); S.spotMe = wrap.querySelector('.pft-spot-me'); S.spotFoe = wrap.querySelector('.pft-spot-foe');
     root.classList.add('pft-built');
@@ -133,7 +133,7 @@
       a.el.classList.add('pft-act-' + p[0]); host.style.setProperty('--pft-s-' + p[0], f.toFixed(3));
     });
   }
-  /* the portrait zones, measured in the stage; null when the layout has none (landscape, desktop: their old fractions stay) */
+  /* the zones (portrait and landscape phones), measured in the stage; null when the layout has none (desktop: its old fractions stay) */
   function zones(S) {
     if (!S.seat || !S.seat.offsetWidth || !S.spotMe || !S.spotMe.offsetWidth) return null;
     return { seat: rel(S, S.seat.getBoundingClientRect()), me: rel(S, S.spotMe.getBoundingClientRect()), foe: rel(S, S.spotFoe.getBoundingClientRect()) };
@@ -141,8 +141,16 @@
   function pose(S, id, names) { if (!S.eng) return; for (var i = 0; i < names.length; i++) { try { var r = S.eng.pose(id, names[i]); if (r && r.length) return; } catch (e) {} } }
   function actRect(S, id) { var a = S.eng && S.eng.acts && S.eng.acts[id]; return a && a.body ? rel(S, a.body.getBoundingClientRect()) : null; }
 
+  /* the Played list: on the stage, or (pftable.css sets --pft-hist: rail, the landscape phone) back where v1 put it, in the right rail. Checked on every fit (a turn of the phone). */
+  function placeHist(S) {
+    var hr = S.hist, home = S.histHome; if (!hr || !home || !home.p) return;
+    var rail = getComputedStyle(S.root).getPropertyValue('--pft-hist').trim() === 'rail';
+    if (rail && hr.parentNode === S.wrap) home.p.insertBefore(hr, home.n && home.n.parentNode === home.p ? home.n : null);
+    else if (!rail && hr.parentNode !== S.wrap) S.wrap.appendChild(hr);
+  }
   /* size and place the tilted board, and the creature, to the stage */
   function fit(S) {
+    placeHist(S);
     if (S.eng && (Math.abs(S.wrap.clientWidth - S.feW) > 4 || Math.abs(S.wrap.clientHeight - S.feH) > 4)) { clearTimeout(S.feT); S.feT = setTimeout(function () { if (S.root.isConnected) mountEngine(S); }, 120); }
     var w = S.wrap.clientWidth, h = S.wrap.clientHeight, b = S.board, bw = b.offsetWidth, bh = b.offsetHeight; if (!w || !h || !bw || !bh) return;
     var Z = zones(S);
