@@ -81,8 +81,8 @@
 .pft-fe .fe-hud { display: none; }
 .pft-fe.fe-stage { padding: 0; border: 0; background: none; }
 .pft-fe-foe .pfc-top .pfc-foe .pfc-av img.aimg { visibility: hidden; }
-.pft-fe .fe-act.pft-act-me { scale: var(--pft-s-me, 1); }   /* portrait: each actor scaled to its spot, from its feet (pftable.js sizeActs) */
-.pft-fe .fe-act.pft-act-foe { scale: var(--pft-s-foe, 1); }   /* only when the creature has a rig; otherwise its still picture stays */
+.pft-fe .fe-act.pft-act-me { scale: var(--pft-s-me, 1); translate: var(--pft-tx-me, 0px) var(--pft-ty-me, 0px); }   /* phones: each actor scaled to its spot, from its feet, its drawn pixels standing on the spot's bottom (pftable.js sizeActs) */
+.pft-fe .fe-act.pft-act-foe { scale: var(--pft-s-foe, 1); translate: var(--pft-tx-foe, 0px) var(--pft-ty-foe, 0px); }   /* only when the creature has a rig; otherwise its still picture stays */
 /* readability: the two newest plays are ringed in the owner's colour and numbered; the pieces have a foot stripe */
 /* what has been played: the history chips become a numbered list on the stage */
 .pf-table .pfv-bwrap > .pfc-histrow { position: absolute; z-index: 2; left: 1.5cqw; top: 20cqh; width: min(30cqw, 230px, var(--pft-histw, 230px)); margin: 0; padding: 6px 8px; background: #3d2a1c; border: 2px solid var(--pft-thread); box-sizing: border-box; display: block; max-height: 20cqh; overflow: hidden; }
@@ -148,9 +148,11 @@
   #pfight.pf-table.pft-built.pfv-fit {
     --pft-hw: min(74px, calc((100vw - 40px) / 4.6));   /* a hand piece: five fit between the 14 px side paddings */
     --pft-handh: calc(var(--pft-hw) * .89 + 10px);     /* the hand strip: a piece (82 x 73 art) + 6 over + 4 under */
-    --pft-act: min(27cqh, 96px);                /* gnome and creature: one box (cq: the stage) */
-    --pft-apron: clamp(30px, 10cqh, 56px);      /* between the board's front edge and the hand: the actors' feet and the held piece */
-    --pft-gutter: 44px;                         /* left and right of the board seat */
+    --pft-act: min(25cqh, 96px);                /* gnome and creature: one height (cq: the stage) */
+    --pft-actw-me: calc(var(--pft-act) * 1.05);
+    --pft-actw-foe: calc(var(--pft-act) * 1.15);/* a wide creature may be a little wider than tall */
+    --pft-apron: 6px;                           /* between the board's front edge and the hand */
+    --pft-gutter: 4px;                          /* the seat's outer limit: pftable.js narrows it to the room between the gnome and the creature as drawn */
     --pft-rise: 14px;                           /* the top row's upright pieces stand this far above the board */
     --pft-hold-scale: .7;
     --pft-hintl: 30px;                          /* the hint line under the context row (pfv1.css: 2.5em of 12px; 1.3em under 700 px high) */
@@ -203,20 +205,41 @@
 @media (orientation: portrait) and (max-width: 999px), (orientation: landscape) and (max-height: 599px) and (min-width: 560px) {
   /* stage zones */
   .pf-table.pft-built .pft-stage > .pft-seat { display: block; left: var(--pft-gutter); right: var(--pft-gutter); top: var(--pft-rise); bottom: calc(var(--pft-handh) + var(--pft-apron)); }   /* its top is moved under the cards by the script */
-  .pf-table.pft-built .pft-stage > .pft-spot { display: block; bottom: var(--pft-handh); height: var(--pft-act); width: calc(var(--pft-act) * 1.05); }
-  .pf-table.pft-built .pft-stage > .pft-spot-me { left: 2px; }
-  .pf-table.pft-built .pft-stage > .pft-spot-foe { right: 2px; }
-  .pf-table.pft-built .pft-gnome { left: 2px; bottom: var(--pft-handh); height: var(--pft-act); }
-  .pf-table.pft-built .pfc-top .pfc-foe .pfc-av { right: 2px; bottom: var(--pft-handh); width: calc(var(--pft-act) * 1.05); height: var(--pft-act); max-width: none; max-height: none; }
-  .pf-table.pft-built .pfc-top .pfc-foe .pfc-av > img { width: 100%; height: 100%; max-width: none; object-fit: contain; object-position: 50% 100%; image-rendering: pixelated; }
+  /* the actors: ONE box height (--pft-act) for the gnome and the creature, feet on one ground line. pftable.js (sizeActs, fitStill) scales each picture so its drawn pixels, not its
+     transparent frame, fill that height (a wide one is held to the box's width: --pft-actw-*), nearest neighbour, and stands them on the line. */
+  .pf-table.pft-built .pft-stage > .pft-spot { display: block; bottom: var(--pft-handh); height: var(--pft-act); }
+  .pf-table.pft-built .pft-stage > .pft-spot-me { left: 2px; width: var(--pft-actw-me); }
+  .pf-table.pft-built .pft-stage > .pft-spot-foe { right: 2px; width: var(--pft-actw-foe); }
+  .pf-table.pft-built .pft-gnome { left: 2px; bottom: var(--pft-handh); width: var(--pft-actw-me); height: var(--pft-act); aspect-ratio: auto; }
+  .pf-table.pft-built .pft-gnome img { position: absolute; left: var(--pft-ix, 0px); top: var(--pft-iy, 0px); width: var(--pft-iw, 100%); height: var(--pft-ih, 100%); max-width: none; image-rendering: pixelated; }
+  .pf-table.pft-built .pft-gnome.pft-strip { overflow: hidden; }
+  .pf-table.pft-built .pft-gnome.pft-strip img { width: var(--pft-iw, 813.6%); object-fit: fill; clip-path: inset(0 var(--pft-icr, 87.7%) 0 0); }   /* the first of the 8 frames */
+  .pf-table.pft-built .pfc-top .pfc-foe .pfc-av { right: 2px; bottom: var(--pft-handh); width: var(--pft-actw-foe); height: var(--pft-act); max-width: none; max-height: none; font-size: calc(var(--pft-act) * .8); line-height: 1; text-align: right; }
+  .pf-table.pft-built .pfc-top .pfc-foe .pfc-av > img { position: absolute; left: var(--pft-ix, 0px); top: var(--pft-iy, 0px); width: var(--pft-iw, 100%); height: var(--pft-ih, 100%); max-width: none; max-height: none; object-fit: contain; object-position: 50% 100%; image-rendering: pixelated; }
+  .pf-table.pft-built .pfc-top .pfc-foe .pf-intent-bubble { left: min(calc(100% - 44px), calc(var(--pft-vl, 30%) + var(--pft-vw, 40%) - 30px)); top: max(-40px, calc(var(--pft-vt, 0px) - 30px)); }   /* over the creature's head as drawn, on the side away from the board */
   .pf-table.pft-built .pft-fl.pft-held::after { display: none; }   /* the held piece touches the hand: no shadow under it */
 
-  /* the cards: your health top left; the creature's name and bars ONE box top right (a grid: the name and the bars are in different parents) */
-  .pf-table.pft-built .pfv-bwrap > .pfc-top { display: grid; grid-template-columns: minmax(0, 1fr) var(--pft-cardw, min(50cqw, 200px)); grid-template-rows: auto auto; align-content: start; align-items: start; column-gap: 8px; padding: 4px; box-sizing: border-box; }
-  .pf-table.pft-built .pfc-top .pfc-me { position: static; grid-column: 1; grid-row: 1 / span 2; justify-self: start; max-width: 100%; padding: 3px 6px; font-size: 11px; }
-  .pf-table.pft-built .pfc-top .pfc-foe .pfc-fname { position: static; grid-column: 2; grid-row: 1; width: auto; min-width: 0; padding: 4px 8px 3px; border-bottom: 0; }
+  /* the cards: two felt panels of ONE height, your health top left, the creature top right. The creature's name and its bars are in different parents, so the panel
+     is drawn once behind both (the grid's ::before over the same cells) and the name and the bars lie in it bare: one box, one edge, whatever the stage width.
+     The creature panel: name (big; a long one takes two lines, never cut), the lv / temper / hand line, then the Yield bar with the guard beside it (the player's guard has the same 46 px). */
+  .pf-table.pft-built .pfv-bwrap > .pfc-top { display: grid; grid-template-columns: auto var(--pft-cardw, minmax(0, 1fr)); grid-template-rows: auto auto; justify-content: space-between; align-content: start; align-items: stretch; column-gap: 8px; padding: 4px; box-sizing: border-box; }
+  .pf-table.pft-built .pfv-bwrap > .pfc-top::before { content: ""; grid-column: 2; grid-row: 1 / span 2; }
+  .pf-table.pft-built .pfv-bwrap > .pfc-top::before, .pf-table.pft-built .pfc-top .pfc-me { background: #3d2a1c; border: 2px solid var(--pft-thread); outline: 1px dashed rgba(232, 163, 23, .32); outline-offset: -5px; box-sizing: border-box; }
+  .pf-table.pft-built .pfc-top .pfc-me { position: static; grid-column: 1; grid-row: 1 / span 2; justify-self: start; justify-content: center; gap: 5px; max-width: 100%; padding: 5px 9px; font-size: 11px; }
+  .pf-table.pft-built .pfc-top .pfc-foe .pfc-fname { position: relative; z-index: 1; grid-column: 2; grid-row: 1; width: auto; min-width: 0; inset: auto; margin: 0; gap: 0; padding: 5px 9px 0; background: none; border: 0; }
   .pf-table.pft-built .pfc-top .pfc-foe .pfc-fname > * { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .pf-table.pft-built .pfc-top .pf-bars { position: static; grid-column: 2; grid-row: 2; width: auto; min-width: 0; top: auto; right: auto; padding: 0 8px 5px; border-top: 0; }
+  .pf-table.pft-built .pfc-top .pfc-foe .pfc-fname > b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: break-word; font: 800 15px/17px var(--font, system-ui, sans-serif); color: #fff3c8; letter-spacing: .01em; }   /* a long name takes a second line rather than being cut */
+  .pf-table.pft-built .pfc-top .pfc-foe .pfc-fname > small { font: 600 11.5px/14px system-ui, sans-serif; color: #e6cf9c; }
+  .pf-table.pft-built .pfc-top .pf-bars { position: relative; z-index: 1; grid-column: 2; grid-row: 2; display: grid; grid-template-columns: minmax(0, 1fr) 46px; align-content: start; gap: 4px 6px; width: auto; min-width: 0; top: auto; right: auto; margin: 0; padding: 4px 9px 6px; background: none; border: 0; }
+  .pf-table.pft-built .pfc-top .pf-bars > .pf-fhp { grid-column: 1; grid-row: 1; width: auto; }
+  .pf-table.pft-built .pfc-top .pf-bars > .pf-fguard { grid-column: 2; grid-row: 1; }
+  .pf-table.pft-built .pfc-top .pf-bars > .pf-bar { grid-column: 1 / -1; width: auto; max-width: none; margin: 0; }   /* the charm bar, when the creature has one: its own line under them */
+  /* the meters in both panels: 16 px, their numbers 11 px (they were 13 px and 10 px) */
+  .pf-table.pft-built .pfc-top :is(.pf-guard, .pf-fhp, .pf-fguard) { height: 16px; }
+  .pf-table.pft-built .pfc-top :is(.pf-guard, .pf-fhp, .pf-fguard) > b { font: 700 11px/12px system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+  .pf-table.pft-built .pfc-top :is(.pf-guard, .pf-fguard)::before { font-size: 9px; line-height: 12px; }
+  .pf-table.pft-built .pfc-top .pfc-me .pf-hp { gap: 4px; font: 700 13px/16px system-ui, sans-serif; color: #fff3c8; font-variant-numeric: tabular-nums; }
+  .pf-table.pft-built .pfc-top .pfc-me .pf-hp progress { height: 16px; }
 
   /* ---- the action buttons as puzzle pieces (proposal "Action buttons as pieces", variant A: one chain, End turn in the middle).
      Pixel-art frames (img/pfight/btn, 1 art px = 2 px) as border-image 9-slices: the button box stays a plain rectangle 44 px high, the shape is cosmetic.
@@ -289,8 +312,9 @@
   #pfight.pf-table.pft-built.pfv-fit {
     --pft-hist: rail;                             /* read by pftable.js: the Played list stays in the rail */
     --pft-rail: clamp(220px, 28vw, 260px);        /* the tool rail */
-    --pft-act: min(36cqh, 124px);                 /* gnome and creature: one box, a bit smaller than the old gnome (about 150) */
-    --pft-gutter: calc(var(--pft-act) * .8 + 8px);/* left and right of the board seat: an actor stands in each */
+    --pft-act: min(32cqh, 112px);                 /* gnome and creature: one height, a bit smaller than the old gnome (about 150) */
+    --pft-actw-me: calc(var(--pft-act) * 1.05); --pft-actw-foe: calc(var(--pft-act) * 1.15);
+    --pft-gutter: 4px;                            /* the seat's outer limit: pftable.js narrows it to the room between the gnome and the creature as drawn */
     --pft-handh: 6px;                             /* no hand strip here: the actors' feet stand just above the stage's bottom edge */
     --pft-apron: 10px;
     --pft-rise: 24px;                             /* the far row's upright pieces are tall here (big cells): keep them under the cards */
@@ -299,8 +323,6 @@
     --pc1: 3; --rdock: 3; --rbtn: 5; }
   html body #pfight#pfight.pf-table.pft-built.pfv-fit { grid-template-columns: var(--pfr-hand, 76px) minmax(0, 1fr) calc((var(--pft-rail) - 8px) / 2) calc((var(--pft-rail) - 8px) / 2);
     grid-template-rows: auto auto minmax(0, 1fr) auto auto; column-gap: 8px; padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); }
-  .pf-table.pft-built .pft-stage > .pft-spot { width: calc(var(--pft-act) * .95); }   /* a little wider than the gutter: a long creature may reach under the board's front corner */
-  .pf-table.pft-built .pfc-top .pfc-foe .pfc-av { width: calc(var(--pft-act) * .95); }
   /* the hand rail: every piece whole (its tabs stick out of its box by a few px on both sides) */
   html body #pfight#pfight.pf-table.pft-built.pfv-fit > .pf-tray { padding: 0 3px; overflow: visible; }
   /* status chips: wrap to a second line instead of cutting the aim */
