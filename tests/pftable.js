@@ -4,7 +4,7 @@
 //  - admin: a player does not get it, an admin does; 1: everyone; the engine is loaded by pftable.js when the page has none (a fight met by an in-place swap)
 //  - pick / deselect / re-pick / place / Undo / re-place / End turn post exactly the moves they post with the table off
 //  - win and defeat: the result card only after the last replay, its button works, it ends the fight (pf_endwait expectations)
-//  - the creature losing its turn shows "Move lost"; tapping a piece opens the piece card; reduced motion = no flights; quick turns still end the turn
+//  - the creature losing its turn shows "Loses its turn"; tapping a piece opens the piece card; reduced motion = no flights; quick turns still end the turn
 //  - desktop 1280x800, landscape phones 915x412 and 844x390, portrait 430x900: no page / console error, pieces inside the stage, the held piece clear of the board
 const { chromium } = require('playwright');
 const { execSync } = require('child_process');
@@ -172,14 +172,14 @@ const SLUG = 'garden-snail';   // a rigged creature: the fight engine draws it
     await c.close();
   }
 
-  // ---------- 5. the creature loses its turn: "Move lost"
+  // ---------- 5. the creature loses its turn: "Loses its turn"
   {
     const { c, p, L, tag } = await open(1280, 800);
     seed('fight', 'small', 'no', SLUG); seed('notes', 'slow');
     await p.goto(base + '/adventure.php', { waitUntil: 'domcontentloaded' });
-    const lost = await p.waitForFunction(() => [...document.querySelectorAll('.pft-bubble')].some(b => /Move lost/.test(b.textContent)), null, { timeout: 20000, polling: 50 }).then(() => true).catch(() => false);
+    const lost = await p.waitForFunction(() => [...document.querySelectorAll('.pft-bubble')].some(b => /Loses its turn/.test(b.textContent)), null, { timeout: 20000, polling: 50 }).then(() => true).catch(() => false);
     await shot(p, 'stun');
-    ck(`${tag}: the creature loses its turn: "Move lost" on the stage`, lost, true);
+    ck(`${tag}: the creature loses its turn: "Loses its turn" on the stage`, lost, true);
     await quiet(p); ck(`${tag}: no page or console error (stun)`, L.errs, []);
     await c.close();
   }

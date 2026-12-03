@@ -73,6 +73,7 @@
 @keyframes pft-wob { 25% { transform: rotate(4deg); } 75% { transform: rotate(-4deg); } }
 .pft-bubble { position: absolute; z-index: 7; padding: 3px 8px; background: #fff3c8; border: 2px solid #2a1a10; color: #2a1a10; font: 700 12px/1.3 system-ui, sans-serif; white-space: nowrap; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .pft-fl.pft-held, .pf-table .pfb-cell.pfb-lit, .pft-stars, .pft-shake { animation: none; } }
+.pf-table .pf-turn small { font-size: max(11px, .68rem); }   /* the turn banner's second line was 10.2 px */
 /* the idle "last plays" box gives its room to the table; the piece card (#pf-inspect) stays */
 .pf-table .pfv-dockidle { display: none; }
 
@@ -81,6 +82,7 @@
 .pft-fe .fe-hud { display: none; }
 .pft-fe.fe-stage { padding: 0; border: 0; background: none; }
 .pft-fe-foe .pfc-top .pfc-foe .pfc-av img.aimg { visibility: hidden; }
+.pft-probe { position: absolute; width: 0; height: 0; visibility: hidden; pointer-events: none; }   /* pftable.js posedBox: reads where a rig's part is drawn, then goes */
 .pft-fe .fe-act.pft-act-me { scale: var(--pft-s-me, 1); translate: var(--pft-tx-me, 0px) var(--pft-ty-me, 0px); }   /* phones: each actor scaled to its spot, from its feet, its drawn pixels standing on the spot's bottom (pftable.js sizeActs) */
 .pft-fe .fe-act.pft-act-foe { scale: var(--pft-s-foe, 1); translate: var(--pft-tx-foe, 0px) var(--pft-ty-foe, 0px); }   /* only when the creature has a rig; otherwise its still picture stays */
 /* readability: the two newest plays are ringed in the owner's colour and numbered; the pieces have a foot stripe */
@@ -171,12 +173,16 @@
   /* the context row: the legend, and over it (same 44 px row, so nothing jumps) the piece card or the set-aside options when there are any.
      The card alone: the whole row, name and effect on two lines. With options: the options take the row (the card keeps its close button at the end)
      and the card's name and effect lie over the hint line under it, which only repeated them while a piece is held. */
-  #pfight.pf-table.pft-built.pfv-fit > .pfv-legend { height: 44px; min-height: 44px; box-sizing: border-box; margin: 0; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; }
+  #pfight.pf-table.pft-built.pfv-fit > .pfv-legend { height: 44px; min-height: 44px; box-sizing: border-box; margin: 0; flex-wrap: nowrap; align-items: stretch; overflow-x: auto; overflow-y: hidden; }
+  /* its chips are buttons (what a piece of the environment does, help, the replay speed): the whole 44 px row to tap, help and speed 44 px wide, text 11 px (was 26 px high, 10 px) */
+  #pfight.pf-table.pft-built.pfv-fit .pfv-legend .tg { min-height: 44px; font-size: 11px; }
+  #pfight.pf-table.pft-built.pfv-fit .pfv-legend .tg:is(.qm, .spd) { min-width: 44px; justify-content: center; }
+  #pfight.pf-table.pft-built.pfv-fit .pfv-row .tg { font-size: 11px; }   /* the turn chips: 10.5 px in v1 */
   #pfight.pf-table.pft-built.pfv-fit > .pfv-pair { position: relative; z-index: 3; height: 44px; margin-top: -48px; gap: 6px; background: #2b1d14; visibility: hidden; pointer-events: none; }
   #pfight.pf-table.pft-built.pfv-fit > .pfv-pair:has(> .pfv-dock .pf-inspect:not([hidden])), #pfight.pf-table.pft-built.pfv-fit > .pfv-pair:has(> .pf-opts:not([hidden])) { visibility: visible; pointer-events: auto; }
-  #pfight.pf-table.pft-built.pfv-fit .pfv-pair .pfv-dock { flex: 1 1 0; min-width: 44px; height: 44px; padding: 0; border-radius: 0; }
+  #pfight.pf-table.pft-built.pfv-fit .pfv-pair .pfv-dock { flex: 1 1 0; min-width: 44px; height: 44px; padding: 0; border: 0; border-radius: 0; outline: 2px solid rgba(242, 228, 192, .28); outline-offset: -2px; }   /* an outline, not a border: the close button keeps the whole 44 px (a 2 px border left it 40) */
   #pfight.pf-table.pft-built.pfv-fit .pfv-pair .pfv-dock .pf-inspect { padding: 0 0 0 8px; align-items: center; }
-  #pfight.pf-table.pft-built.pfv-fit .pfv-pair .pfv-dock .pf-inspect .pfi-x { min-width: 44px; min-height: 44px; }
+  #pfight.pf-table.pft-built.pfv-fit .pfv-pair .pfv-dock .pf-inspect .pfi-x { min-width: 44px; min-height: 44px; align-self: stretch; }
   #pfight.pf-table.pft-built.pfv-fit .pfv-pair .pfv-dock .pf-inspect .pfi-art { display: none; }   /* the held piece at the gnome's hand is the picture */
   #pfight.pf-table.pft-built.pfv-fit .pfv-pair .pfv-dock .pf-inspect .pf-itext { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; overflow: hidden; font-size: 12px; line-height: 14px; }
   #pfight.pf-table.pft-built.pfv-fit .pfv-pair .pfv-dock .pf-inspect .pf-itext > b { margin: 0; font-size: 13px; line-height: 15px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -330,8 +336,8 @@
   html body #pfight#pfight.pf-table.pft-built.pfv-fit .pfv-row .tg.aim { order: 9; flex: 1 1 100%; max-width: 100%; }   /* the aim gets the second line to itself (cut with an ellipsis there only) */
   /* the legend: one block across the rail, chips wrap */
   html body #pfight#pfight.pf-table.pft-built.pfv-fit > .pfv-legend { grid-row: 2; grid-column: 3 / span 2; flex-wrap: wrap; align-content: flex-start; gap: 3px; overflow: visible; margin: 0 0 4px; }
-  html body #pfight#pfight.pf-table.pft-built.pfv-fit .pfv-legend .tg { flex: 1 1 auto; min-height: 30px; padding: 0 6px; }
-  html body #pfight#pfight.pf-table.pft-built.pfv-fit .pfv-legend .tg.qm, html body #pfight#pfight.pf-table.pft-built.pfv-fit .pfv-legend .tg.spd { flex: 0 0 auto; min-width: 44px; min-height: 36px; }
+  html body #pfight#pfight.pf-table.pft-built.pfv-fit .pfv-legend .tg { flex: 1 1 auto; min-height: 44px; padding: 0 6px; }   /* buttons: 44 px to tap (were 30 and 36) */
+  html body #pfight#pfight.pf-table.pft-built.pfv-fit .pfv-legend .tg.qm, html body #pfight#pfight.pf-table.pft-built.pfv-fit .pfv-legend .tg.spd { flex: 0 0 auto; min-width: 44px; min-height: 44px; }
   /* the Played list: v1's list, across the rail, scrolls (newest on top); the draw piles and Skip under it */
   html body #pfight#pfight.pf-table.pft-built.pfv-fit .pfc-histrow > .pf-hist { grid-column: 3 / span 2; grid-row: 3; margin: 0 0 4px; }
   html body #pfight#pfight.pf-table.pft-built.pfv-fit .pfc-histrow > :is(.pfc-piles, #pf-skip) { grid-column: 3 / span 2; grid-row: 4; }
@@ -419,9 +425,9 @@
   html body #pfight#pfight.pf-table.pft-built.pfv-fit .pfc-histrow > .pf-hist { grid-column: 1; grid-row: 2; position: relative; z-index: 5; align-self: start; box-sizing: border-box; max-height: calc(100% - 6px); margin: 6px 0 0 8px; padding: 0 2px 0 0; scrollbar-width: thin; scrollbar-color: #9a6b3f #2b1d14; }
   /* row 2, right: the environment's next pieces, help and speed; two chips to a line */
   html body #pfight#pfight.pf-table.pft-built.pfv-fit > .pfv-legend { grid-column: 3; grid-row: 2; position: relative; z-index: 5; align-self: start; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px; box-sizing: border-box; max-height: calc(100% - 6px); margin: 6px 8px 0 0; padding: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: #9a6b3f #2b1d14; }
-  html body #pfight#pfight.pf-table.pft-built.pfv-fit .pfv-legend .tg { flex: 1 1 40%; min-width: 0; min-height: 32px; margin: 0; box-sizing: border-box; }
+  html body #pfight#pfight.pf-table.pft-built.pfv-fit .pfv-legend .tg { flex: 1 1 40%; min-width: 0; min-height: 44px; margin: 0; box-sizing: border-box; }
   html body #pfight#pfight.pf-table.pft-built.pfv-fit .pfv-legend .tg.envlab { order: 0; flex: 1 1 auto; }
-  html body #pfight#pfight.pf-table.pft-built.pfv-fit .pfv-legend .tg:is(.qm, .spd) { order: 1; flex: 0 0 auto; min-width: 44px; min-height: 32px; }
+  html body #pfight#pfight.pf-table.pft-built.pfv-fit .pfv-legend .tg:is(.qm, .spd) { order: 1; flex: 0 0 auto; min-width: 44px; min-height: 44px; }
   html body #pfight#pfight.pf-table.pft-built.pfv-fit .pfv-legend .tg.envp { order: 2; }
   /* row 2, middle: the hint line on top (two lines at most, always the same height), under it the piece card with its options, or the plan, or the rewind note */
   html body #pfight#pfight.pf-table.pft-built.pfv-fit > .pf-preview { position: relative; z-index: 5; align-self: start; justify-self: center; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; box-sizing: border-box; width: min(100%, 560px); height: 34px; max-height: 34px; margin: 6px 0 0; padding: 0 4px; overflow: hidden;

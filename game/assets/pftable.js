@@ -110,11 +110,11 @@
     S.eng = eng; S.feW = w; S.feH = h; S.wrap.classList.add('pft-fe-on'); S.wrap.classList.toggle('pft-fe-foe', foeRig); if (S.gnome) S.gnome.style.display = 'none';
   }
   /* the engine's idle breath lifts the whole body 4% of a cell (6 to 9 px here) every 1.6 s: on the table the feet then leave the ground line and the actor stands taller
-     than the other one for half of the time. Here the breath is a squash from the feet (the body's transform origin is its bottom centre): the boots stay on the line. */
+     than the other one for half of the time. Here the breath is a small squash from the feet (1.2% of the height: under 2 px on the tallest actor) (the body's transform origin is its bottom centre): the boots stay on the line. */
   function plant(eng) {
     ['me', 'foe'].forEach(function (id) {
       var a = eng.acts && eng.acts[id]; if (!a || !a.idle || !a.body || !a.body.animate) return;
-      try { a.idle.cancel(); a.idle = a.body.animate([{ transform: 'scale(1, 1)' }, { transform: 'scale(.99, 1.02)' }, { transform: 'scale(1, 1)' }], { duration: 1600, iterations: reduce ? 1 : Infinity, easing: 'ease-in-out', delay: reduce ? 0 : -Math.random() * 1600 }); if (reduce) a.idle.finish(); } catch (e) {}
+      try { a.idle.cancel(); a.idle = a.body.animate([{ transform: 'scale(1, 1)' }, { transform: 'scale(.993, 1.012)' }, { transform: 'scale(1, 1)' }], { duration: 1600, iterations: reduce ? 1 : Infinity, easing: 'ease-in-out', delay: reduce ? 0 : -Math.random() * 1600 }); if (reduce) a.idle.finish(); } catch (e) {}
     });
   }
   /* 2.9.89 (slow devices): the rigged actors cost the most per frame (on a desktop CPU slowed 4x they halved the frame rate of a turn). When a turn's replay runs under 20 frames
@@ -151,9 +151,25 @@
       try {
         var W = im.naturalWidth, H = im.naturalHeight, fw = Math.floor(W / cols), fh = Math.floor(H / rows); if (!fw || !fh) return done(null);
         var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var x = cv.getContext('2d'); x.drawImage(im, 0, 0);
-        var d = x.getImageData(0, 0, W, H).data, l = fw, t = fh, r = -1, b = -1, i, y, fx, fy, mw = first ? fw : W, mh = first ? fh : H;
-        for (y = 0; y < mh; y++) for (fy = y % fh, i = 0; i < mw; i++) if (d[(y * W + i) * 4 + 3] > 24) { fx = i % fw; if (fx < l) l = fx; if (fx > r) r = fx; if (fy < t) t = fy; if (fy > b) b = fy; }
-        done(r < 0 ? null : { l: l / fw, t: t / fh, r: (r + 1) / fw, b: (b + 1) / fh });
+        var d = x.getImageData(0, 0, W, H).data, l = fw, t = fh, r = -1, b = -1, i, y, fx, fy, mw = first ? fw : W, mh = first ? fh : H, per = [], q;
+        for (y = 0; y < mh; y++) for (fy = y % fh, i = 0; i < mw; i++) if (d[(y * W + i) * 4 + 3] > 24) {
+          fx = i % fw; if (fx < l) l = fx; if (fx > r) r = fx; if (fy < t) t = fy; if (fy > b) b = fy;
+          q = per[(i - fx) / fw] || (per[(i - fx) / fw] = { l: fw, t: fh, r: -1, b: -1 }); if (fx < q.l) q.l = fx; if (fx > q.r) q.r = fx; if (fy < q.t) q.t = fy; if (fy > q.b) q.b = fy;
+        }
+        /* each frame's own drawn part (a rig: one part per column), as the corners of its outline's convex hull: a part that a pose turns is then read point by point
+           (posedBox), exactly, not as one big turned rectangle */
+        var c, pts, lo, hi, hull, cross = function (o, a, b) { return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); };
+        if (!first && cols > 1) for (c = 0; c < per.length; c++) {
+          q = per[c]; if (!q) continue; pts = [];
+          for (fy = q.t; fy <= q.b; fy++) { lo = -1; hi = -1; for (y = fy; y < H; y += fh) for (fx = q.l; fx <= q.r; fx++) if (d[(y * W + c * fw + fx) * 4 + 3] > 24) { if (lo < 0 || fx < lo) lo = fx; if (fx > hi) hi = fx; }
+            if (lo >= 0) pts.push([lo, fy], [lo, fy + 1], [hi + 1, fy], [hi + 1, fy + 1]); }
+          pts.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }); hull = [];
+          for (i = 0; i < pts.length; i++) { while (hull.length >= 2 && cross(hull[hull.length - 2], hull[hull.length - 1], pts[i]) <= 0) hull.pop(); hull.push(pts[i]); }
+          for (i = pts.length - 2, lo = hull.length + 1; i >= 0; i--) { while (hull.length >= lo && cross(hull[hull.length - 2], hull[hull.length - 1], pts[i]) <= 0) hull.pop(); hull.push(pts[i]); }
+          q.hull = hull.map(function (v) { return [v[0] / fw, v[1] / fh]; });
+        }
+        for (i = 0; i < per.length; i++) if (per[i]) per[i] = { l: per[i].l / fw, t: per[i].t / fh, r: (per[i].r + 1) / fw, b: (per[i].b + 1) / fh, hull: per[i].hull };
+        done(r < 0 ? null : { l: l / fw, t: t / fh, r: (r + 1) / fw, b: (b + 1) / fh, per: per });
       } catch (e) { done(null); }
     };
     im.onerror = function () { done(null); };
@@ -162,6 +178,32 @@
   function setRat(S, side, r) {   // an actor's drawn width / height; the actor boxes are sized from it (fit), so a change fits again
     S.rat = S.rat || {}; if (!(r > 0)) return; if (S.rat[side] && Math.abs(S.rat[side] / r - 1) < .01) return;
     S.rat[side] = r; if (!S.exQ) S.exQ = (window.requestAnimationFrame || setTimeout)(function () { S.exQ = 0; if (S.root.isConnected) fit(S); });
+  }
+  /* A rig as it STANDS: its sheet shows every part at its rest place, but the idle pose lifts a neck, tips a hat or tucks a tail, so the standing figure is a few percent taller or
+     shorter than the sheet says (a heron 3% taller, the gnome 2%). The corners of each shown part's outline (opaque: per[].hull) are laid into its own element for a moment as empty points and read
+     back through all the joints' transforms; their bounds, as fractions of the body's box, is the figure to fit. null when the rig cannot be read (the sheet's own box is used then). */
+  function rest(a) {   // the actor at the first beat of its idle pose, not wherever its breath, nod or fidget happens to be; returns the way back (call it within the same frame: nothing is drawn in between)
+    var held = []; try { (a.el.getAnimations ? a.el.getAnimations({ subtree: true }) : []).forEach(function (an) { try { held.push([an, an.currentTime]); an.currentTime = 0; } catch (x) {} }); } catch (x) {}
+    return function () { held.forEach(function (h) { try { h[0].currentTime = h[1]; } catch (x) {} }); };
+  }
+  function posedBox(a, per) {
+    try {
+      var pics = a.spr.querySelectorAll('.fe-part'), n = a.rig.cols.length, l = 1e9, t = 1e9, r = -1e9, b = -1e9, i, k, e, hid, probes = [];
+      var back = rest(a), bq = a.body.getBoundingClientRect();
+      if (!bq.width || !bq.height || !per) { back(); return null; }
+      for (i = 0; i < pics.length; i++) {
+        e = pics[i]; if (!e.style.backgroundImage) continue;
+        var col = n > 1 ? Math.round(parseFloat(e.style.backgroundPosition) / 100 * (n - 1)) : 0, pb = per[col]; if (!pb) continue;
+        for (hid = false, k = e; k && k !== a.spr; k = k.parentNode) if (k.style.opacity === '0' || getComputedStyle(k).opacity === '0') { hid = true; break; }   // a part a pose has not shown (an eyelid, a quirk)
+        if (hid) continue;
+        if (parseFloat(e.style.backgroundPosition.split(' ')[1]) < 50 && a.rig.parts.length > 1) continue;   // the ink copy (row 1) alone: it is the paint plus the outline
+        (pb.hull || [[pb.l, pb.t], [pb.r, pb.t], [pb.l, pb.b], [pb.r, pb.b]]).forEach(function (v) { var pr = el('i', 'pft-probe'); pr.style.left = (v[0] * 100) + '%'; pr.style.top = (v[1] * 100) + '%'; e.appendChild(pr); probes.push(pr); });
+      }
+      probes.forEach(function (pr) { var q = pr.getBoundingClientRect(); if (q.left < l) l = q.left; if (q.top < t) t = q.top; if (q.right > r) r = q.right; if (q.bottom > b) b = q.bottom; });
+      probes.forEach(function (pr) { pr.remove(); }); back();
+      if (r <= l || b <= t) return null;
+      return { l: (l - bq.left) / bq.width, t: (t - bq.top) / bq.height, r: (r - bq.left) / bq.width, b: (b - bq.top) / bq.height, posed: true };
+    } catch (x) { return null; }
   }
   function sizeActs(S, eng, host, Z, sheets) {
     S.puts = {};
@@ -174,17 +216,24 @@
         var bw = a.body.offsetWidth, bh = a.body.offsetHeight; if (!bw || !bh) return;
         box = put.box = box || put.box || { l: 0, t: 0, r: 1, b: 1 };
         var z = (S.box && S.box[id]) || Z[id];   // the actor's box (fit), else its spot
-        var l = a.flip ? 1 - box.r : box.l, r = a.flip ? 1 - box.l : box.r;   // a flipped sprite (the creature) is drawn mirrored
+        var l = a.flip && !box.posed ? 1 - box.r : box.l, r = a.flip && !box.posed ? 1 - box.l : box.r;   // a flipped sprite (the creature) is drawn mirrored; a posed box was read as drawn
         setRat(S, id, (r - l) * bw / ((box.b - box.t) * bh));
         var f = Math.min(z.h / ((box.b - box.t) * bh), (z.w - 4) / ((r - l) * bw)), pad = 4;
         var tx = (S.mid ? z.l + z.w / 2 - ((l + r) / 2 - .5) * bw * f : id === 'me' ? z.l + pad - (l - .5) * bw * f : z.l + z.w - pad - (r - .5) * bw * f) - ax;   // at the box's outer edge (the desktop: in its middle)
         var ty = z.t + z.h + (1 - box.b) * bh * f - ay;
-        host.style.setProperty('--pft-s-' + id, f.toFixed(3)); host.style.setProperty('--pft-tx-' + id, Math.round(tx) + 'px'); host.style.setProperty('--pft-ty-' + id, Math.round(ty) + 'px');
+        host.style.setProperty('--pft-s-' + id, f.toFixed(3)); host.style.setProperty('--pft-tx-' + id, Math.round(tx) + 'px'); host.style.setProperty('--pft-ty-' + id, ty.toFixed(2) + 'px');
+        /* the feet as placed: the body's own box is read back and the last pixel or two taken up (the actor's origin is the engine's, and the stage may start on a fraction of a pixel),
+           so the rig's boots and a still picture's feet stand on the very same line */
+        var back = rest(a), bq = a.body.getBoundingClientRect(), sq = S.wrap.getBoundingClientRect(), err = (z.t + z.h) - (bq.top - sq.top + box.b * bq.height); back();
+        if (bq.height && Math.abs(err) > .2 && Math.abs(err) < 12) { ty += err; host.style.setProperty('--pft-ty-' + id, ty.toFixed(2) + 'px'); }
         var av = id === 'foe' && S.top.querySelector('.pfc-foe .pfc-av');   // the intent bubble sits at the creature as drawn
         if (av) { S.top.style.setProperty('--pft-fvt', Math.max(0, Math.round(z.h - (box.b - box.t) * bh * f)) + 'px'); av.style.setProperty('--pft-vl', Math.round(ax + tx + (l - .5) * bw * f - z.l) + 'px'); av.style.setProperty('--pft-vt', Math.round(z.h - (box.b - box.t) * bh * f) + 'px'); av.style.setProperty('--pft-vw', Math.round((r - l) * bw * f) + 'px'); }
       };
       S.puts[id] = put; put(null);
-      if (a.rig.kind === 'parts' && a.rig.cols && sheets[id]) opaque(sheets[id], a.rig.cols.length, 2, put);
+      if (a.rig.kind === 'parts' && a.rig.cols && sheets[id]) opaque(sheets[id], a.rig.cols.length, 2, function (box) {
+        if (!host.isConnected) return; put(box);   // the sheet's box at once; the standing figure when the engine has drawn a few frames (its springs start from nowhere), and once more when they have settled
+        [350, 1300].forEach(function (ms) { setTimeout(function () { if (!S.root.isConnected || !host.isConnected || S.eng !== eng) return; var pb = box && posedBox(a, box.per), k = pb ? (pb.b - pb.t) / (box.b - box.t) : 0; if (k > .92 && k < 1.08) put(pb); }, ms); });   // within 8% of the sheet's figure, or it was caught in a fidget (a stretch, a hat off): the last good box stays
+      });
     });
   }
   /* a still picture (the creature with no rig, the gnome when the actors are parked) in its box: its drawn pixels fill the box's height (or width), whole pixels when that
@@ -195,10 +244,10 @@
     var go = function (box) {
       var nw = img.naturalWidth, nh = img.naturalHeight, H = holder.clientHeight, W = holder.clientWidth, fw = nw / n; if (!nw || !nh || !H || !W) return;
       box = box || { l: 0, t: 0, r: 1, b: 1 };
-      var sn = parseFloat(getComputedStyle(S.root).getPropertyValue('--pft-snap')) || .85;   // the desktop asks for whole pixels only when they cost almost nothing (the actors stay one size)
+      var sn = parseFloat(getComputedStyle(S.root).getPropertyValue('--pft-snap')) || .97;   // whole pixels only when they cost almost nothing (under 3%): the creature stays as tall as the gnome
       var s = Math.min(H / ((box.b - box.t) * nh), (W - 4) / ((box.r - box.l) * fw)), si = Math.floor(s); if (si >= 1 && si / s >= sn) s = si;
-      var iw = nw * s, ih = nh * s, iy = H - box.b * ih, ix = S.mid ? (W - (box.l + box.r) * fw * s) / 2 : side === 'me' ? 4 - box.l * fw * s : W - 4 - box.r * fw * s;   // at the box's outer edge (the desktop: in its middle), feet on its bottom
-      [['--pft-iw', iw], ['--pft-ih', ih], ['--pft-ix', ix], ['--pft-iy', iy], ['--pft-icr', iw - fw * s]].forEach(function (v) { holder.style.setProperty(v[0], Math.round(v[1]) + 'px'); });
+      var iw = Math.round(nw * s), ih = Math.round(nh * s); s = ih / nh; var iy = H - box.b * ih, ix = S.mid ? (W - (box.l + box.r) * fw * s) / 2 : side === 'me' ? 4 - box.l * fw * s : W - 4 - box.r * fw * s;   // at the box's outer edge (the desktop: in its middle), feet on its bottom
+      [['--pft-iw', iw], ['--pft-ih', ih], ['--pft-ix', Math.round(ix)], ['--pft-iy', iy.toFixed(2)], ['--pft-icr', Math.round(iw - fw * s)]].forEach(function (v) { holder.style.setProperty(v[0], v[1] + 'px'); });   // whole-pixel size; the feet exactly on the box's bottom (the ground line)
       iw = fw * s;
       if (side === 'me' ? S.wrap.classList.contains('pft-fe-on') : S.wrap.classList.contains('pft-fe-foe')) return;   // the rig stands in for it
       setRat(S, side, (box.r - box.l) * fw / ((box.b - box.t) * nh));

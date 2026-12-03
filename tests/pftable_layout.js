@@ -4,7 +4,7 @@
 //  - no page error, no console error or warning, no sideways scroll;
 //  - the board's centre is the stage's centre (1 px);
 //  - the gnome and the creature, as DRAWN (their pixels are read from a screenshot of the stage with everything else hidden), are clear of the board and of every
-//    piece on it, stand on one ground line (2 px) and are one height (2 px); a creature drawn wider than --pft-rcmax x its height may be shorter, never taller;
+//    piece on it, stand on one ground line and are one height (2 px, or 2.5% of the gnome's height on a big stage; the rigs are read at the first beat of their idle pose); a creature drawn wider than --pft-rcmax x its height may be shorter, never taller;
 //  - the desktop's info over the actors (your health; the creature's name and Yield bar) is inside the stage and covers neither the board, a piece, the action
 //    pieces nor the hand, and is centred over its actor;
 //  - every hand piece is whole (not cut by the stage, the panel or the window);
@@ -44,7 +44,8 @@ const measure = () => {
     taps.push({ name, w: Math.round(b.width), h: Math.round(b.height), ok: at(0) && at(-21) && at(21) && b.width >= 43.5 }); };
   root.querySelectorAll('.pf-buttons :is(.pf-box, #pf-undo, #pf-go, #pf-flip, #pf-hint, .pf-runf .btn)').forEach(e => hit(e, e.id || (e.classList.contains('pf-box') ? 'box' : 'run')));
   root.querySelectorAll('#pfi-x').forEach(e => { if (shown(document.getElementById('pf-inspect'))) hit(e, 'card-close'); });
-  root.querySelectorAll('.pfv-legend button.tg').forEach(e => hit(e, 'legend ' + (e.textContent || '').trim().slice(0, 12)));
+  const under = (e) => { const b = e.getBoundingClientRect(), n = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !!(n && n.closest && n.closest('.pfv-pair')); };   // a phone: the piece card lies over the legend's row while a piece is held, on purpose
+  root.querySelectorAll('.pfv-legend button.tg').forEach(e => { if (!under(e)) hit(e, 'legend ' + (e.textContent || '').trim().slice(0, 12)); });
   root.querySelectorAll('.pf-opts:not([hidden]) .btn').forEach(e => hit(e, 'option'));
   // text under 11 px (drawn text only: the node has a box and its element is shown)
   const tiny = []; const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -69,20 +70,23 @@ const drawn = async (p) => {
   const st = await p.evaluate(() => {
     const root = document.getElementById('pfight'), stage = document.querySelector('.pft-stage'), undo = [];
     const set = (e, k, v) => { undo.push([e, k, e.style.getPropertyValue(k), e.style.getPropertyPriority(k)]); e.style.setProperty(k, v, 'important'); };
-    document.getAnimations().forEach(a => { try { a.pause(); const t = a.effect && a.effect.target; if (t && t.closest && t.closest('.pft-fe')) a.currentTime = 0; } catch (e) {} });   // the rigs at rest: their idle breathing and fidgets move the hat and the head by a few px
     Array.from(root.children).forEach(e => { if (e !== stage) set(e, 'visibility', 'hidden'); });
-    stage.querySelectorAll('.pft-bg, .pfb-board, .pft-pcs, .pfc-me, .pfc-fname, .pf-bars, .pf-intent-bubble, .pft-fl, .pft-stars, .pft-bubble, .fe-sh, .fe-hud, .pft-dust, .pft-ring').forEach(e => set(e, 'visibility', 'hidden'));
+    stage.querySelectorAll('.pft-bg, .pfb-board, .pft-pcs, .pfc-top, .pfc-histrow, .pf-intent-bubble, .pft-fl, .pft-stars, .pft-bubble, .fe-sh, .fe-hud, .pft-dust, .pft-ring').forEach(e => set(e, 'visibility', 'hidden'));   // .pfc-top: its cards and the panel drawn behind them (::before)
+    stage.querySelectorAll('.pfc-foe .pfc-av').forEach(e => set(e, 'visibility', 'visible'));
     stage.querySelectorAll('.fe-body, .pfc-av img, .pft-gnome img, .pft-gnome').forEach(e => set(e, 'filter', 'none'));
     set(stage, 'background', 'rgb(255,0,255)'); window.__pftUndo = undo;
     const b = stage.getBoundingClientRect(); return { x: Math.ceil(b.left) + 4, y: Math.ceil(b.top) + 4, width: Math.floor(b.width) - 9, height: Math.floor(b.height) - 9 };
   });
-  await p.waitForTimeout(450);   // the hat and the scarf (springs) settle
+  // a rig is alive (it breathes, nods, fidgets): it is read at the first beat of its idle pose, the pose pftable.js fits (posedBox); its hat and scarf (springs) get 450 ms to settle
+  await p.evaluate(() => { window.__pftHeld = []; document.getAnimations().forEach(a => { try { const t = a.effect && a.effect.target; if (t && t.closest && t.closest('.pft-fe')) { window.__pftHeld.push([a, a.currentTime, a.playState]); a.pause(); a.currentTime = 0; } } catch (e) {} }); });
+  await p.waitForTimeout(450);
   const buf = await p.screenshot({ clip: st }); if (process.env.KEYSHOT) require('fs').writeFileSync(process.env.KEYSHOT, buf);
-  await p.evaluate(() => { (window.__pftUndo || []).reverse().forEach(u => { if (u[2]) u[0].style.setProperty(u[1], u[2], u[3]); else u[0].style.removeProperty(u[1]); }); window.__pftUndo = null; document.getAnimations().forEach(a => { try { a.play(); } catch (e) {} }); });
+  await p.evaluate(() => { (window.__pftUndo || []).reverse().forEach(u => { if (u[2]) u[0].style.setProperty(u[1], u[2], u[3]); else u[0].style.removeProperty(u[1]); }); window.__pftUndo = null;
+    (window.__pftHeld || []).forEach(h => { try { h[0].currentTime = h[1]; if (h[2] === 'running') h[0].play(); } catch (e) {} }); window.__pftHeld = null; });
   const im = PNG.sync.read(buf), W = im.width, H = im.height, d = im.data, out = {}, sc = W / st.width;
   for (const [nm, x0, x1] of [['me', 0, W >> 1], ['foe', W >> 1, W]]) {
     let l = W, t = H, r = -1, b = -1;
-    for (let y = 0; y < H; y++) for (let x = x0; x < x1; x++) { const i = (y * W + x) * 4; if (Math.abs(d[i] - KEY[0]) + Math.abs(d[i + 1] - KEY[1]) + Math.abs(d[i + 2] - KEY[2]) > 60) { if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; if (y > b) b = y; } }
+    for (let y = 0; y < H; y++) for (let x = x0; x < x1; x++) { const i = (y * W + x) * 4; if (Math.abs(d[i] - KEY[0]) + Math.abs(d[i + 1] - KEY[1]) + Math.abs(d[i + 2] - KEY[2]) > 150) { if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; if (y > b) b = y; } }   // 150: a pixel at least half covered (a scaled rig's edge is soft)
     out[nm] = r < 0 ? null : { l: st.x + l / sc, t: st.y + t / sc, r: st.x + (r + 1) / sc, b: st.y + (b + 1) / sc };
     if (out[nm]) { out[nm].w = out[nm].r - out[nm].l; out[nm].h = out[nm].b - out[nm].t; }
   }
@@ -100,9 +104,9 @@ const rules = (m, d, tag) => {
       const hitPc = m.pcs.filter(q => over(a, q, 2)).length; if (hitPc) out.push(`${who} over ${hitPc} piece(s)`);
       if (!inside(a, m.stage, 1)) out.push(who + ' out of the stage'); }
     if (d.me && d.foe) {
-      const wide = d.foe.w / d.foe.h > m.rcmax - .02, dh = d.foe.h - d.me.h;
-      if (dh > 2 || (dh < -2 && !wide)) out.push(`actors not one height: gnome ${d.me.h.toFixed(0)}, creature ${d.foe.h.toFixed(0)} (${(d.foe.w / d.foe.h).toFixed(2)} wide)`);
-      if (Math.abs(d.me.b - d.foe.b) > 2) out.push(`not one ground line: gnome ${d.me.b.toFixed(0)}, creature ${d.foe.b.toFixed(0)}`);
+      const wide = d.foe.w / d.foe.h > m.rcmax - .02, dh = d.foe.h - d.me.h, T = Math.max(2, d.me.h * .025);   // 2 px; 2.5% on a big stage (under 4 px at 150): a scaled rig's soft edge and its hat spring
+      if (dh > T || (dh < -T && !wide)) out.push(`actors not one height: gnome ${d.me.h.toFixed(0)}, creature ${d.foe.h.toFixed(0)} (${(d.foe.w / d.foe.h).toFixed(2)} wide)`);
+      if (Math.abs(d.me.b - d.foe.b) > T) out.push(`not one ground line: gnome ${d.me.b.toFixed(0)}, creature ${d.foe.b.toFixed(0)}`);
       if (m.ground != null && (Math.abs(d.me.b - m.ground) > 2 || Math.abs(d.foe.b - m.ground) > 2)) out.push(`off the ground line ${m.ground.toFixed(0)}: gnome ${d.me.b.toFixed(0)}, creature ${d.foe.b.toFixed(0)}`);
     }
   }
