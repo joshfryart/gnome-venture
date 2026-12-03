@@ -62,7 +62,13 @@
     root.classList.add('pft-built');
     fit(S); mountEngine(S); fpsWatch(S);
     var ro = window.ResizeObserver ? new ResizeObserver(function () { if (!root.isConnected) return ro.disconnect(); fit(S); }) : null;
-    if (ro) { ro.observe(wrap); ro.observe(board); } else window.addEventListener('resize', function () { fit(S); });
+    if (ro) { ro.observe(wrap); ro.observe(board); [S.seat, S.spotMe, S.spotFoe].forEach(function (z) { if (z) ro.observe(z); }); } else window.addEventListener('resize', function () { fit(S); });   // the seat and the spots too: they follow the hand strip and the cards (CSS), and a fit made while those were still settling (a ratio just measured, the hand being dealt) must not be the last one
+    /* the board is seated again when a replay ends (played out or skipped): a fit made in the middle of one (the window resized, an actor just measured) can catch the board
+       where v1 holds it for a moment (a bump, a height being set), and no size changes afterwards to correct it */
+    watch(root, root, { attributes: true, attributeFilter: ['class'] }, function () {
+      var pl = root.classList.contains('pf-playing'); if (S.wasPl && !pl) [80, 600].forEach(function (ms) { setTimeout(function () { if (root.isConnected) fit(S); }, ms); });
+      S.wasPl = pl;
+    });
     var nonce = (root.querySelector('[name=nonce]') || {}).value, prev = window.__pftK, carried = !!(prev && prev.n === nonce && prev.k);   // the next turn of the same fight: pieces new since the last page slam in
     if (carried) S.known = prev.k; window.__pftK = { n: nonce, k: S.known };
     sweep(S, !carried); syncHand(S);
@@ -176,6 +182,16 @@
     im.onerror = function () { done(null); };
     im.src = src;
   }
+  /* a rig's drawn width / height as the board is fitted to it. The figure read from the standing rig (posedBox) differs a little from load to load (its springs, a breath), and the
+     board must not: the first reading is kept (this browser, per sheet) and only replaced when a later one is over 4% off, so two fights with one creature seat the board the same
+     to the pixel, and from the second fight on the board does not re-fit 350 ms after the page is drawn. */
+  var RAT = {};
+  function steady(key, r, posed) {
+    var k = 'pft-rat:' + key, c = RAT[k]; if (!(c > 0)) { try { c = parseFloat(window.localStorage.getItem(k)); } catch (e) {} }
+    if (posed && (!(c > 0) || Math.abs(r / c - 1) > .04)) { c = r; try { window.localStorage.setItem(k, r.toFixed(4)); } catch (e) {} }
+    if (c > 0) RAT[k] = c;
+    return c > 0 ? c : r;
+  }
   function setRat(S, side, r) {   // an actor's drawn width / height; the actor boxes are sized from it (fit), so a change fits again
     S.rat = S.rat || {}; if (!(r > 0)) return; if (S.rat[side] && Math.abs(S.rat[side] / r - 1) < .01) return;
     S.rat[side] = r; if (!S.exQ) S.exQ = (window.requestAnimationFrame || setTimeout)(function () { S.exQ = 0; if (S.root.isConnected) fit(S); });
@@ -218,7 +234,7 @@
         box = put.box = box || put.box || { l: 0, t: 0, r: 1, b: 1 };
         var z = (S.box && S.box[id]) || Z[id];   // the actor's box (fit), else its spot
         var l = a.flip && !box.posed ? 1 - box.r : box.l, r = a.flip && !box.posed ? 1 - box.l : box.r;   // a flipped sprite (the creature) is drawn mirrored; a posed box was read as drawn
-        setRat(S, id, (r - l) * bw / ((box.b - box.t) * bh));
+        var rr = (r - l) * bw / ((box.b - box.t) * bh); setRat(S, id, sheets[id] && rr > 0 ? steady(sheets[id], rr, !!box.posed) : rr);
         var f = Math.min(z.h / ((box.b - box.t) * bh), (z.w - 4) / ((r - l) * bw)), pad = 4;
         var tx = (S.mid ? z.l + z.w / 2 - ((l + r) / 2 - .5) * bw * f : id === 'me' ? z.l + pad - (l - .5) * bw * f : z.l + z.w - pad - (r - .5) * bw * f) - ax;   // at the box's outer edge (the desktop: in its middle)
         var ty = z.t + z.h + (1 - box.b) * bh * f - ay;
