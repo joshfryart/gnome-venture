@@ -458,7 +458,7 @@
     var cv = c.querySelector('canvas'); if (!cv || !cv.width) return null;
     var r = rel(S, c.getBoundingClientRect()), lab = c.getAttribute('aria-label') || '', m = /, ([a-z]+) (\d+)\./.exec(lab), who = ownerOf(c) || (c.classList.contains('pfb-env') ? 'env' : 'none');
     var real = realCv(S, c, who);
-    return { c: c, cv: real || cv, cx: r.x, cy: r.y + r.h * .5, pw: r.w * .94, who: who, ghost: c.classList.contains('pfb-planned'), gone: c.classList.contains('pfb-gone'), fx: fxOf(c), type: m ? m[1] : '', val: m ? m[2] : '', id: c.dataset.id };
+    return { c: c, cv: real || cv, cx: r.x, cy: r.y, pw: r.w * .8, who: who, ghost: c.classList.contains('pfb-planned'), gone: c.classList.contains('pfb-gone'), fx: fxOf(c), type: m ? m[1] : '', val: m ? m[2] : '', id: c.dataset.id };
   }
   /* the thickness (amber side = yours, violet = the creature's, a dark foot) and the white ring of a newest play are drawn into the piece's own canvas, once: a stack of CSS
      drop-shadows on every piece was re-filtered on every frame the stage moved (2-3 frames a second on a software-drawn page) */
@@ -474,7 +474,7 @@
   function buildPc(S, i, fly, plain) {
     var cv = i.cv, aw = Math.max(40, i.pw), ah = cv.width ? aw * cv.height / cv.width : aw * .8, th = Math.max(3, aw * .045);
     var side = i.who === 'foe' ? '#4e3a8a' : i.who === 'me' ? '#9a6414' : '#4a2c1a';
-    var e = el('div', 'pft-pc' + (i.ghost ? ' ghost' : '') + (i.gone ? ' gone' : '') + (i.rank ? ' last' : '')); e.style.width = aw + 'px'; e.style.height = (ah + th) + 'px'; if (i.id) e.dataset.pid = i.id;
+    var e = el('div', 'pft-pc' + (i.ghost ? ' ghost' : '') + (i.gone ? ' gone' : '') + (i.rank ? ' last' : '')); e.style.width = aw + 'px'; e.style.height = ((ah + th) * .788) + 'px'; if (i.id) e.dataset.pid = i.id;
     var gs = el('div', 'pft-gsh'); gs.style.cssText = 'left:' + (aw * .1) + 'px;top:' + (ah - aw * .05) + 'px;width:' + (aw * .8) + 'px;height:' + (aw * .16) + 'px'; e.appendChild(gs); gs.hidden = true;
     var out, pad = 0, sc = cv.width ? cv.width / aw : 1, key = i.id && cv.width ? [i.id, i.who, i.rank || 0, Math.round(aw), plain ? 1 : 0, cv.width].join('|') : '', hit = key && S.sc && S.sc[key];
     if (hit) { out = el('canvas'); out.width = hit.cv.width; out.height = hit.cv.height; try { out.getContext('2d').drawImage(hit.cv, 0, 0); } catch (x) {} pad = hit.pad; }   // 2.9.89 (slow phones): the slab is drawn once per piece, size and mark, then copied
@@ -484,10 +484,10 @@
       if (!plain && cv.width) { try { var b = slab(c2, sc, th, side, !!i.rank); out = b.cv; pad = b.rp / sc; } catch (x) { out = c2; pad = 0; } }
       if (key) { S.sc = S.sc || {}; var keep = el('canvas'); keep.width = out.width; keep.height = out.height; try { keep.getContext('2d').drawImage(out, 0, 0); } catch (x) {} S.sc[key] = { cv: keep, pad: pad }; }
     }
-    out.style.cssText = 'left:' + (-pad) + 'px;top:' + (-pad) + 'px;width:' + (aw + 2 * pad) + 'px;height:' + (out.height / sc) + 'px'; e.appendChild(out);
+    out.style.cssText = 'left:' + (-pad) + 'px;top:' + ((ah + th) * .394 - out.height / sc / 2) + 'px;width:' + (aw + 2 * pad) + 'px;height:' + (out.height / sc) + 'px'; e.appendChild(out);
     if (!fly && i.rank) { var tg = el('div', 'pft-tag ' + (i.who === 'foe' ? 'foe' : 'me')); tg.textContent = String(i.rank); tg.title = (i.who === 'foe' ? 'Creature' : 'You') + ' played this' + (i.rank === 2 ? ' (latest)' : ''); e.appendChild(tg); }
-    e.style.transformOrigin = (aw / 2) + 'px ' + ((ah + th) / 2) + 'px';
-    return { el: e, cvs: out, ax: aw / 2, ay: (ah + th) / 2 };
+    e.style.transformOrigin = (aw / 2) + 'px ' + ((ah + th) * .394) + 'px';
+    return { el: e, cvs: out, ax: aw / 2, ay: (ah + th) * .394 };
   }
   function mirrorFx(S) {
     if (!S.pcl) return;
