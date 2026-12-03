@@ -74,3 +74,6 @@ Closest tile pair by per-pixel difference (0-255), hand size: normal 38, gray 17
 - `ico-<name>.png` 32x32 and `ico-<name>-s.png` 20x20 for: jab pierce sting trip bash smash (Hurt), brace roll thornhide mending (Guard), hum lull (Soothe), bond (Charm), pluck (Trick). Drawn with the same `gen_pfight.py` look as the shipped icons; every silhouette is unique at both sizes.
 - `popover-header.png` 96x96 "Choose an upgrade" header; banner rect (7,73) 82x15 left empty for the title.
 - Tag marks, upgrade marks and rarity gems: `parts/marks/` (see `parts/README.md`).
+
+## btn/: action buttons drawn as puzzle pieces (table look, portrait)
+`pc-<l|s>-<felt|moss|off>-<f|h><f|k>.svg`: 9-slice frames for `assets/pftable.css` (l = 44 px tall, s = 32 px; felt = tool, moss = End turn, off = disabled; left f flat / h blank, right f flat / k knob). Generated: `python3 tools/gen_pf_btn_pieces.py game/assets/img/pfight/btn`.
