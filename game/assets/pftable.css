@@ -210,6 +210,10 @@
   #pfight.pf-table.pft-built.pfv-fit .pfv-pair .pf-opts .btn.pf-chipbtn:focus-visible { outline: 2px solid #a9d6ea; outline-offset: 2px; }
 
   html body #pfight#pfight.pf-table.pft-built.pfv-fit > .pf-buttons { gap: 0; justify-content: flex-start; align-items: center; height: 48px; margin: 0; padding: 0 2px; }
+  /* nothing moves when a piece is placed: the hint keeps room for two lines, and the plan (what the piece will do: 1 or 2 lines) takes the hint's place instead of pushing the stage up ("Placed. End turn when ready." is still read out) */
+  html body #pfight#pfight.pf-table.pft-built.pfv-fit > .pf-preview { box-sizing: border-box; min-height: 30px; max-height: 30px; overflow: hidden; }
+  html body #pfight#pfight.pf-table.pft-built.pfv-fit > .pf-plan:not([hidden]):not(.open) { box-sizing: border-box; height: 30px; max-height: 30px; }
+  html body #pfight#pfight.pf-table.pft-built.pfv-fit:has(> .pf-plan:not([hidden])) > .pf-preview { position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
 /* ---- shared by the portrait phone, the landscape phone (the rails) and the desktop: the stage zones, the one-box creature card, the action buttons as puzzle pieces.
@@ -301,6 +305,11 @@
 @media (orientation: portrait) and (max-width: 999px) and (max-height: 700px), (orientation: landscape) and (max-width: 559px) {
   #pfight.pf-table.pft-built.pfv-fit { --pft-hintl: 16px; }
 }
+/* a tablet held upright, a narrow desktop window (700 to 999 px wide, the one-column layout): the fight is not held to the phone's 560 px column, so the board grows
+   with the window, and the board leaves the actors 96 px (64 on a phone) */
+@media (orientation: portrait) and (min-width: 700px) and (max-width: 999px), (orientation: landscape) and (min-width: 700px) and (max-width: 999px) and (min-height: 600px) {
+  html body #pfight#pfight.pf-table.pft-built.pfv-fit { width: min(100vw, 820px); --pft-floor: 96; }
+}
 @media (max-width: 370px) {
   /* 360 wide with all six pieces (Run too): tighter labels, so End turn keeps its whole word. The text stays clear of the knob (14 px) and the blank (16 px);
      every piece keeps at least 44 x 44 px of its own (the icon pieces 60 px wide, 16 of it under the next piece's blank) */
@@ -340,7 +349,7 @@
     --pft-hold-scale: .95;
     --pft-cardw: min(44cqw, 230px);
     --pc1: 3; --rdock: 3; --rbtn: 5; }
-  html body #pfight#pfight.pf-table.pft-built.pfv-fit { grid-template-columns: min(var(--pfr-hand, 76px), 80px) minmax(0, 1fr) calc((var(--pft-rail) - 8px) / 2) calc((var(--pft-rail) - 8px) / 2);
+  html body #pfight#pfight.pf-table.pft-built.pfv-fit { grid-template-columns: 80px minmax(0, 1fr) calc((var(--pft-rail) - 8px) / 2) calc((var(--pft-rail) - 8px) / 2);
     grid-template-rows: auto auto minmax(0, 1fr) auto auto; column-gap: 8px; padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); }
   /* the hand rail: every piece whole (its tabs stick out of its box by a few px on both sides) */
   html body #pfight#pfight.pf-table.pft-built.pfv-fit > .pf-tray { padding: 0 3px; overflow: visible; }

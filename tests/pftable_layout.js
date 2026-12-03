@@ -1,7 +1,7 @@
 // The puzzle table's layout rules, measured in Chromium (setting pfight_table; assets/pftable.js + pftable.css; claude/table-ui-rules.md, claude/table-ui-final.md).
 // node tests/pftable_layout.js BASE GAME TESTSDIR [SHOTDIR]      (sprout is an admin with pfight_table = admin; see tests/pftable_layout.sh)
 // For every window size x creature x board size, with the fight idle and with a piece held:
-//  - no page error, no console error or warning, no sideways scroll;
+//  - no page error, no console error or warning (a Content Security Policy refusal is one), no sideways scroll;
 //  - the board's centre is the stage's centre (1 px);
 //  - the gnome and the creature, as DRAWN (their pixels are read from a screenshot of the stage with everything else hidden), are clear of the board and of every
 //    piece on it, stand on one ground line and are one height (3 px, or 2.5% of the gnome's height on a big stage; the rigs are read at the first beat of their idle pose); a creature drawn more than twice as wide as tall may be shorter, never taller;
@@ -9,7 +9,7 @@
 //    pieces nor the hand, and is centred over its actor;
 //  - every hand piece is whole (not cut by the stage, the panel or the window);
 //  - the action pieces, the card's close button and the legend's buttons take a tap 44 px high (hit-tested, not read from the style sheet);
-//  - no text under 11 px; nothing in the fight moves when a piece is picked (the stage, the board, the action pieces, the hand strip, the legend).
+//  - no text under 11 px; nothing in the fight moves when a piece is picked or planned (a third pass, with the piece placed and not yet sent) (the stage, the board, the action pieces, the hand strip, the legend).
 // VIEWS="1280x800,390x664" SLUGS="garden-snail" SIZES="3,5" narrow the run; FULL=1 runs every size and creature of the checklist; LONG=1 adds the long-name, no-picture and extreme-number cases.
 const { chromium } = require('playwright');
 const { execSync } = require('child_process');
@@ -80,9 +80,18 @@ const drawn = async (p) => {
   // a rig is alive (it breathes, nods, fidgets): it is read at the first beat of its idle pose, the pose pftable.js fits (posedBox); its hat and scarf (springs) get 450 ms to settle
   await p.evaluate(() => { window.__pftHeld = []; document.getAnimations().forEach(a => { try { const t = a.effect && a.effect.target; if (t && t.closest && t.closest('.pft-fe')) { window.__pftHeld.push([a, a.currentTime, a.playState]); a.pause(); a.currentTime = 0; } } catch (e) {} }); });
   await p.waitForTimeout(450);
-  const buf = await p.screenshot({ clip: st }); if (process.env.KEYSHOT) require('fs').writeFileSync(process.env.KEYSHOT, buf);
+  // three readings, the middle one of each edge kept: a fidget or a blink that begins between the hold and the shot does not decide the result
+  const hold = () => p.evaluate(() => { document.getAnimations().forEach(a => { try { const t = a.effect && a.effect.target; if (t && t.closest && t.closest('.pft-fe') && a.playState === 'running') { window.__pftHeld.push([a, a.currentTime, a.playState]); a.pause(); a.currentTime = 0; } } catch (e) {} }); });
+  const bufs = []; for (let i = 0; i < 3; i++) { if (i) { await hold(); await p.waitForTimeout(120); } bufs.push(await p.screenshot({ clip: st })); }
+  if (process.env.KEYSHOT) require('fs').writeFileSync(process.env.KEYSHOT, bufs[0]);
   await p.evaluate(() => { (window.__pftUndo || []).reverse().forEach(u => { if (u[2]) u[0].style.setProperty(u[1], u[2], u[3]); else u[0].style.removeProperty(u[1]); }); window.__pftUndo = null;
     (window.__pftHeld || []).forEach(h => { try { h[0].currentTime = h[1]; if (h[2] === 'running') h[0].play(); } catch (e) {} }); window.__pftHeld = null; });
+  const reads = bufs.map(buf => box(buf, st)), out = {}, mid = a => a.slice().sort((x, y) => x - y)[a.length >> 1];
+  for (const nm of ['me', 'foe']) { const rs = reads.map(r => r[nm]).filter(Boolean); if (rs.length < 2) { out[nm] = rs[0] || null; continue; }
+    const o = {}; for (const k of ['l', 't', 'r', 'b']) o[k] = mid(rs.map(r => r[k])); o.w = o.r - o.l; o.h = o.b - o.t; out[nm] = o; }
+  return out;
+};
+const box = (buf, st) => {
   const im = PNG.sync.read(buf), W = im.width, H = im.height, d = im.data, out = {}, sc = W / st.width;
   for (const [nm, x0, x1] of [['me', 0, W >> 1], ['foe', W >> 1, W]]) {
     let l = W, t = H, r = -1, b = -1;
@@ -140,7 +149,7 @@ const rules = (m, d, tag) => {
     const c = await br.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, hasTouch: touch, isMobile: touch, reducedMotion: opt.reduce ? 'reduce' : 'no-preference' });
     const p = await c.newPage(), errs = [];
     p.on('pageerror', e => { if (!/Transition was aborted/.test(String(e))) errs.push('page: ' + String(e).slice(0, 160)); });   // a cross-document view transition cut short by an emulated phone: site-wide, not the table
-    p.on('console', m => { if ((m.type() === 'error' || m.type() === 'warning') && !/Content Security Policy|favicon/.test(m.text())) errs.push(m.type() + ': ' + m.text().slice(0, 160)); });
+    p.on('console', m => { if ((m.type() === 'error' || m.type() === 'warning') && !/favicon/.test(m.text())) errs.push(m.type() + ': ' + m.text().slice(0, 160)); });
     await login(p); return { c, p, errs, touch };
   };
   const tap = async (p, touch, loc) => { if (!(await loc.count())) return false; const bb = await loc.boundingBox(); if (!bb) return false; if (touch) await p.touchscreen.tap(bb.x + bb.width / 2, bb.y + bb.height / 2); else await p.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); return true; };
@@ -167,6 +176,12 @@ const rules = (m, d, tag) => {
         const b = await one(p, touch, errs, name, 'held');
         if (shots) await p.screenshot({ path: `${shots}/${v}-${n}x${n}-${slug}-held.png` });
         const moved = still(a, b); say(!moved.length, `${name}: nothing moves when a piece is picked`, moved.length ? '(' + moved.join(', ') + ')' : '');
+        if (await tap(p, touch, p.locator('#pfb-board .pfb-lit').first())) {   // planned: the piece lies on the board, End turn is lit
+          await p.waitForTimeout(1300);
+          const pl = await one(p, touch, errs, name, 'planned');
+          if (shots) await p.screenshot({ path: `${shots}/${v}-${n}x${n}-${slug}-planned.png` });
+          const mv = still(a, pl); say(!mv.length, `${name}: nothing moves when the piece is planned`, mv.length ? '(' + mv.join(', ') + ')' : '');
+        }
       }
       await c.close();
     }
