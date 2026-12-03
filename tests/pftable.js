@@ -134,9 +134,9 @@ const SLUG = 'garden-snail';   // a rigged creature: the fight engine draws it
       if (fi < 0) console.log('note: no piece in this hand can flip; Flip not checked');
       else {
         const face = () => p.evaluate(() => { const c = document.querySelector('.pft-fl canvas'); return c ? c.toDataURL() : ''; });
-        const tface = () => p.evaluate((i) => document.querySelectorAll('#pf-hand .pf-tile')[i].querySelector('canvas').toDataURL(), fi);
+        const tface = () => p.evaluate(() => document.querySelector('#pf-hand .pf-tile[aria-pressed="true"]').querySelector('canvas').toDataURL());   // the held hand piece
         const f0 = await face(); await p.click('#pf-flip'); await p.waitForTimeout(1200); const f1 = await face(), t1 = await tface(), s1 = await state(p);
-        ck(`${tag}: Flip with the piece held: the held copy shows the flipped face, still held`, [f1 !== f0, process.env.PBOX_RULES === 'new' ? true : f1 === t1, s1.held], [true, true, true]);   // new rules: the held copy changes; its pixels are not compared to the tray tile (open: they differ there)
+        ck(`${tag}: Flip with the piece held: the held copy shows the flipped face, still held`, [f1 !== f0, f1 === t1, s1.held], [true, true, true]);
         await shot(p, `${w}x${h}-7-flipped`);
         await tile(p, fi).click(); await p.waitForTimeout(650);
       }
