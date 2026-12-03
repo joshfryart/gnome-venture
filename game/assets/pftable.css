@@ -305,6 +305,8 @@
 @media (orientation: portrait) and (max-width: 999px) and (max-height: 700px), (orientation: landscape) and (max-width: 559px) {
   #pfight.pf-table.pft-built.pfv-fit { --pft-hintl: 16px; }
 }
+/* the result card's small labels (v1: 10 px) at the table's 11 px floor */
+html body #pfight#pfight.pf-table .pfb2r-tiles .st span, html body #pfight#pfight.pf-table .pfb2r-stats span { font-size: 11px; }
 /* a tablet held upright, a narrow desktop window (700 to 999 px wide, the one-column layout): the fight is not held to the phone's 560 px column, so the board grows
    with the window, and the board leaves the actors 96 px (64 on a phone) */
 @media (orientation: portrait) and (min-width: 700px) and (max-width: 999px), (orientation: landscape) and (min-width: 700px) and (max-width: 999px) and (min-height: 600px) {

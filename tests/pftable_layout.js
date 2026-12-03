@@ -4,7 +4,7 @@
 //  - no page error, no console error or warning (a Content Security Policy refusal is one), no sideways scroll;
 //  - the board's centre is the stage's centre (1 px);
 //  - the gnome and the creature, as DRAWN (their pixels are read from a screenshot of the stage with everything else hidden), are clear of the board and of every
-//    piece on it, stand on one ground line and are one height (3 px, or 2.5% of the gnome's height on a big stage; the rigs are read at the first beat of their idle pose); a creature drawn more than twice as wide as tall may be shorter, never taller;
+//    piece on it, stand on one ground line and are one height (3 px, or 3.5% of the gnome's height on a big stage; the rigs are read at the first beat of their idle pose); a creature drawn more than twice as wide as tall may be shorter, never taller;
 //  - the desktop's info over the actors (your health; the creature's name and Yield bar) is inside the stage and covers neither the board, a piece, the action
 //    pieces nor the hand, and is centred over its actor;
 //  - every hand piece is whole (not cut by the stage, the panel or the window);
@@ -116,10 +116,11 @@ const rules = (m, d, tag) => {
       const hitPc = m.pcs.filter(q => over(a, q, 2)).length; if (hitPc) out.push(`${who} over ${hitPc} piece(s)`);
       if (!inside(a, m.stage, 1)) out.push(who + ' out of the stage'); }
     if (d.me && d.foe) {
-      const wide = d.foe.w / d.foe.h > 1.95, dh = d.foe.h - d.me.h, T = Math.max(3, d.me.h * .025);   // 3 px (2 + 1 for the scaled gnome's soft edge); 2.5% on a big stage (under 4 px at 150): a scaled rig's soft edge and its hat spring
+      const wide = d.foe.w / d.foe.h > 1.95, dh = d.foe.h - d.me.h, T = Math.max(3, d.me.h * .035);   // 3 px (2 + 1 for the scaled gnome's soft edge); 3.5% on a big stage (5 px at 150: a living rig's height moves about 2% either way with its hat's spring and its breath, measured): a scaled rig's soft edge and its hat spring
       if (dh > T || (dh < -T && !wide)) out.push(`actors not one height: gnome ${d.me.h.toFixed(0)}, creature ${d.foe.h.toFixed(0)} (${(d.foe.w / d.foe.h).toFixed(2)} wide)`);
       if (Math.abs(d.me.b - d.foe.b) > T) out.push(`not one ground line: gnome ${d.me.b.toFixed(0)}, creature ${d.foe.b.toFixed(0)}`);
-      if (m.ground != null && (Math.abs(d.me.b - m.ground) > 2 || Math.abs(d.foe.b - m.ground) > 2)) out.push(`off the ground line ${m.ground.toFixed(0)}: gnome ${d.me.b.toFixed(0)}, creature ${d.foe.b.toFixed(0)}`);
+      const TG = Math.max(2, d.me.h * .0125);   // 2 px; on a big stage (a 200 px actor at 1920) 1.25%: under one of the picture's own pixels
+      if (m.ground != null && (Math.abs(d.me.b - m.ground) > TG || Math.abs(d.foe.b - m.ground) > TG)) out.push(`off the ground line ${m.ground.toFixed(0)}: gnome ${d.me.b.toFixed(0)}, creature ${d.foe.b.toFixed(0)}`);
     }
   }
   if (desk) {

@@ -249,7 +249,7 @@
       S.puts[id] = put; put(null);
       if (a.rig.kind === 'parts' && a.rig.cols && sheets[id]) opaque(sheets[id], a.rig.cols.length, 2, function (box) {
         if (!host.isConnected) return; put(box);   // the sheet's box at once; the standing figure when the engine has drawn a few frames (its springs start from nowhere), and once more when they have settled
-        [350, 1300].forEach(function (ms) { setTimeout(function () { if (!S.root.isConnected || !host.isConnected || S.eng !== eng) return; var pb = box && posedBox(a, box.per), k = pb ? (pb.b - pb.t) / (box.b - box.t) : 0; if (k > .92 && k < 1.08) put(pb); }, ms); });   // within 8% of the sheet's figure, or it was caught in a fidget (a stretch, a hat off): the last good box stays
+        [350, 1300, 2600].forEach(function (ms) { setTimeout(function () { if (!S.root.isConnected || !host.isConnected || S.eng !== eng) return; var pb = box && posedBox(a, box.per), k = pb ? (pb.b - pb.t) / (box.b - box.t) : 0, cur = put.box; if (k > .92 && k < 1.08 && (!cur || !cur.posed || pb.b - pb.t >= cur.b - cur.t)) put(pb); }, ms); });   /* the TALLEST of the three readings stays: a rig read in a dip (a nod, the hat's spring down) would be drawn too big and stand taller than the other actor when it straightens */   // within 8% of the sheet's figure, or it was caught in a fidget (a stretch, a hat off): the last good box stays
       });
     });
   }
