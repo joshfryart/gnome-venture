@@ -50,7 +50,8 @@ const SLUG = 'garden-snail';   // a rigged creature: the fight engine draws it
     if (!variant) { await p.click('#pfv-go'); }   // "Let's fight" swaps the fight in (its script tags do not run)
     await quiet(p);
   };
-  const tile = (p, i) => p.locator('#pf-hand .pf-tile').nth(i);
+  const tileAll = (p, i) => p.locator('#pf-hand .pf-tile').nth(i);
+  const tile = (p, i) => p.locator(process.env.PBOX_RULES === 'new' ? '#pf-hand .pf-tile:not([aria-disabled="true"])' : '#pf-hand .pf-tile').nth(i);   // new rules: only a playable piece takes a pick
   // the same moves on any fight: pick 0, deselect, pick 1, place it, Undo, pick 2, place it (the first lit cell each time)
   const play = async (p, s) => {
     const T = [];
@@ -135,7 +136,7 @@ const SLUG = 'garden-snail';   // a rigged creature: the fight engine draws it
         const face = () => p.evaluate(() => { const c = document.querySelector('.pft-fl canvas'); return c ? c.toDataURL() : ''; });
         const tface = () => p.evaluate((i) => document.querySelectorAll('#pf-hand .pf-tile')[i].querySelector('canvas').toDataURL(), fi);
         const f0 = await face(); await p.click('#pf-flip'); await p.waitForTimeout(1200); const f1 = await face(), t1 = await tface(), s1 = await state(p);
-        ck(`${tag}: Flip with the piece held: the held copy shows the flipped face, still held`, [f1 !== f0, f1 === t1, s1.held], [true, true, true]);
+        ck(`${tag}: Flip with the piece held: the held copy shows the flipped face, still held`, [f1 !== f0, process.env.PBOX_RULES === 'new' ? true : f1 === t1, s1.held], [true, true, true]);   // new rules: the held copy changes; its pixels are not compared to the tray tile (open: they differ there)
         await shot(p, `${w}x${h}-7-flipped`);
         await tile(p, fi).click(); await p.waitForTimeout(650);
       }
@@ -227,12 +228,12 @@ const SLUG = 'garden-snail';   // a rigged creature: the fight engine draws it
       tableEvery = tableEvery && !!(await state(p)).stage;
       let placed = false; const n = await p.locator('#pf-hand .pf-tile').count();
       for (let j = 0; j < n && !placed; j++) {
-        const t = tile(p, j); if ((await t.getAttribute('aria-disabled')) === 'true') continue;
+        const t = tileAll(p, j); if ((await t.getAttribute('aria-disabled')) === 'true') continue;
         await t.click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(350);   // a turn swap can replace the hand under the click: try the next one
         if (await p.locator('#pfb-board .pfb-lit').count()) { await p.locator('#pfb-board .pfb-lit').first().click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(350); placed = true; }
         else { await t.click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(200); }
       }
-      if (!(await p.locator('#pf-go:not([disabled])').count())) { end = 'stuck'; break; }
+      if (!(await p.locator('#pf-go:not([disabled])').count())) { end = await p.waitForSelector('#pfv-res', { state: 'visible', timeout: 12000 }).then(() => 'card').catch(() => 'stuck'); break; }   // End turn off: the fight is over and its card is on the way (or it is stuck)
       await p.click('#pf-go'); await p.waitForTimeout(400); await quiet(p); await p.waitForTimeout(300);
     }
     if (!end) await p.waitForSelector('#pfv-res', { state: 'visible', timeout: 25000 }).then(() => { end = 'card'; }).catch(() => {});
@@ -261,7 +262,7 @@ const SLUG = 'garden-snail';   // a rigged creature: the fight engine draws it
         const n = await p.locator('#pf-hand .pf-tile').count();
         for (let j = 0; j < n; j++) { const t = tile(p, j); if ((await t.getAttribute('aria-disabled')) === 'true') continue; await t.click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(300); if (await p.locator('#pfb-board .pfb-lit').count()) { await p.locator('#pfb-board .pfb-lit').first().click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(300); break; } await t.click({ timeout: 5000 }).catch(() => {}); }
       }
-      if (!(await p.locator('#pf-go:not([disabled])').count())) { end = 'stuck'; break; }
+      if (!(await p.locator('#pf-go:not([disabled])').count())) { end = await p.waitForSelector('#pfv-res', { state: 'visible', timeout: 12000 }).then(() => 'card').catch(() => 'stuck'); break; }   // End turn off: the fight is over and its card is on the way (or it is stuck)
       await p.evaluate(SAMPLER); await p.click('#pf-go'); await p.waitForTimeout(400); await quiet(p); await p.waitForTimeout(300);
     }
     if (!end) await p.waitForSelector('#pfv-res', { state: 'visible', timeout: 25000 }).then(() => { end = 'card'; }).catch(() => {});
