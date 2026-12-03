@@ -13,7 +13,10 @@
 // VIEWS="1280x800,390x664" SLUGS="garden-snail" SIZES="3,5" narrow the run; FULL=1 runs every size and creature of the checklist; LONG=1 adds the long-name, no-picture and extreme-number cases.
 const { chromium } = require('playwright');
 const { execSync } = require('child_process');
-let PNG = null; try { PNG = require('playwright-core/lib/utilsBundle').PNG; } catch (e) {}
+// a PNG reader for the actors' pixels: playwright-core's own (beside playwright, wherever that was found), else pngjs. Without one the actor rules cannot run: the test FAILS, it does not skip them.
+let PNG = null;
+for (const f of [() => require('playwright-core/lib/utilsBundle').PNG, () => require(require('path').join(require('path').dirname(require.resolve('playwright')), '..', 'playwright-core', 'lib', 'utilsBundle')).PNG,
+  () => require(require.resolve('playwright-core/lib/utilsBundle', { paths: [require('path').dirname(require.resolve('playwright'))] })).PNG, () => require('pngjs').PNG]) { if (PNG) break; try { PNG = f(); } catch (e) {} }
 const [base, game, here, shots] = process.argv.slice(2);
 const ENVV = Object.assign({}, process.env, { PBOX_RULES: process.env.PBOX_RULES || 'new' });   // the rules a new fight has now (no set-aside, one Yield bar, free pass)
 const seed = (...a) => execSync(`php -d display_errors=1 ${here}/pbox_v1_seed.php ${game} ${a.join(' ')}`, { env: ENVV }).toString().trim();
@@ -140,6 +143,7 @@ const rules = (m, d, tag) => {
 };
 
 (async () => {
+  if (!PNG) say(false, 'no PNG reader (playwright-core/lib/utilsBundle or pngjs): the drawn actors cannot be measured');
   const br = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--no-sandbox'] }).catch(() => chromium.launch({ args: ['--no-sandbox'] }));
   const orig = {}; for (const s of SLUGS.concat(['prairie-bison'])) orig[s] = sql(`SELECT size FROM creatures WHERE slug='${s}'`);
   const login = async (p) => { await p.goto(base + '/login.php'); await p.fill('input[name=username]', 'sprout'); await p.fill('input[name=password]', 'TestPass123!'); await Promise.all([p.waitForNavigation(), p.press('input[name=password]', 'Enter')]); };
