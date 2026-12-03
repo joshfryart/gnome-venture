@@ -106,6 +106,9 @@
 
 .pft-shadow { position: absolute; background: rgba(0, 0, 0, .55); border-radius: 50%; pointer-events: none; z-index: 1; }
 .pft-pc > canvas { position: absolute; image-rendering: pixelated; }
+/* pieces lie flat on the tilted board, like a puzzle: squashed by the plane's own cos(38deg); a thrown one is upright in the air and flattens as it lands */
+.pft-pc:not(.pft-flying) > canvas { transform: scaleY(.788); }
+.pft-gsh { display: none; }
 .pft-gsh { position: absolute; background: rgba(0, 0, 0, .35); border-radius: 50%; }
 .pft-pcs .pft-pc.pft-flying > .pft-gsh { display: none; }
 .pft-pc.gone { opacity: .45; }
@@ -126,9 +129,9 @@
 /* resolving and leaving, mirrored from the v1 cell classes (pfb-scoring, pfb-leaving, pfv-used, pfv-struck) */
 .pft-pc.pft-score > canvas { animation: pft-fire .55s ease-out var(--pft-late, 0ms) both; }
 .pft-pc.pft-score > .pft-gsh { background: rgba(255, 244, 160, .6); transform: scale(1.12); }
-@keyframes pft-fire { 0% { transform: scale(1); filter: brightness(1); } 25% { transform: scale(1.16) translateY(-6px); filter: brightness(1.6) saturate(1.3); } 100% { transform: scale(1); filter: brightness(1); } }
+@keyframes pft-fire { 0% { transform: scaleY(.788); filter: brightness(1); } 25% { transform: scale(1.16, .914) translateY(-6px); filter: brightness(1.6) saturate(1.3); } 100% { transform: scaleY(.788); filter: brightness(1); } }
 .pft-pc.pft-struck > canvas { animation: pft-hit .4s linear var(--pft-late, 0ms) both; }
-@keyframes pft-hit { 0%, 100% { transform: translateX(0); filter: none; } 20% { transform: translateX(-4px); filter: brightness(1.5) sepia(1) saturate(4) hue-rotate(-30deg); } 40% { transform: translateX(4px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+@keyframes pft-hit { 0%, 100% { transform: scaleY(.788) translateX(0); filter: none; } 20% { transform: scaleY(.788) translateX(-4px); filter: brightness(1.5) sepia(1) saturate(4) hue-rotate(-30deg); } 40% { transform: scaleY(.788) translateX(4px); } 60% { transform: scaleY(.788) translateX(-3px); } 80% { transform: scaleY(.788) translateX(2px); } }
 .pft-pc.pft-leave, .pft-pc.pft-used { animation: pft-gone 1s ease-in var(--pft-late, 0ms) forwards; transform-origin: 50% 100%; }
 .pft-pc.pft-used { animation-name: pft-spent; }
 @keyframes pft-gone { 0% { opacity: 1; margin-top: 0; } 30% { opacity: 1; margin-top: -10px; filter: brightness(1.5); } 100% { opacity: 0; margin-top: -42px; filter: brightness(1); } }

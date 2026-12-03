@@ -458,7 +458,7 @@
     var cv = c.querySelector('canvas'); if (!cv || !cv.width) return null;
     var r = rel(S, c.getBoundingClientRect()), lab = c.getAttribute('aria-label') || '', m = /, ([a-z]+) (\d+)\./.exec(lab), who = ownerOf(c) || (c.classList.contains('pfb-env') ? 'env' : 'none');
     var real = realCv(S, c, who);
-    return { c: c, cv: real || cv, cx: r.x, cy: r.y + r.h * .16, pw: r.w * .9, who: who, ghost: c.classList.contains('pfb-planned'), gone: c.classList.contains('pfb-gone'), fx: fxOf(c), type: m ? m[1] : '', val: m ? m[2] : '', id: c.dataset.id };
+    return { c: c, cv: real || cv, cx: r.x, cy: r.y + r.h * .5, pw: r.w * .94, who: who, ghost: c.classList.contains('pfb-planned'), gone: c.classList.contains('pfb-gone'), fx: fxOf(c), type: m ? m[1] : '', val: m ? m[2] : '', id: c.dataset.id };
   }
   /* the thickness (amber side = yours, violet = the creature's, a dark foot) and the white ring of a newest play are drawn into the piece's own canvas, once: a stack of CSS
      drop-shadows on every piece was re-filtered on every frame the stage moved (2-3 frames a second on a software-drawn page) */
@@ -472,10 +472,10 @@
     x.drawImage(top, ox, oy); return { cv: o, rp: rp };
   }
   function buildPc(S, i, fly, plain) {
-    var cv = i.cv, aw = Math.max(40, i.pw), ah = cv.width ? aw * cv.height / cv.width : aw * .8, th = Math.max(6, aw * .085);
+    var cv = i.cv, aw = Math.max(40, i.pw), ah = cv.width ? aw * cv.height / cv.width : aw * .8, th = Math.max(3, aw * .045);
     var side = i.who === 'foe' ? '#4e3a8a' : i.who === 'me' ? '#9a6414' : '#4a2c1a';
     var e = el('div', 'pft-pc' + (i.ghost ? ' ghost' : '') + (i.gone ? ' gone' : '') + (i.rank ? ' last' : '')); e.style.width = aw + 'px'; e.style.height = (ah + th) + 'px'; if (i.id) e.dataset.pid = i.id;
-    var gs = el('div', 'pft-gsh'); gs.style.cssText = 'left:' + (aw * .1) + 'px;top:' + (ah - aw * .05) + 'px;width:' + (aw * .8) + 'px;height:' + (aw * .16) + 'px'; e.appendChild(gs);
+    var gs = el('div', 'pft-gsh'); gs.style.cssText = 'left:' + (aw * .1) + 'px;top:' + (ah - aw * .05) + 'px;width:' + (aw * .8) + 'px;height:' + (aw * .16) + 'px'; e.appendChild(gs); gs.hidden = true;
     var out, pad = 0, sc = cv.width ? cv.width / aw : 1, key = i.id && cv.width ? [i.id, i.who, i.rank || 0, Math.round(aw), plain ? 1 : 0, cv.width].join('|') : '', hit = key && S.sc && S.sc[key];
     if (hit) { out = el('canvas'); out.width = hit.cv.width; out.height = hit.cv.height; try { out.getContext('2d').drawImage(hit.cv, 0, 0); } catch (x) {} pad = hit.pad; }   // 2.9.89 (slow phones): the slab is drawn once per piece, size and mark, then copied
     else {
@@ -486,8 +486,8 @@
     }
     out.style.cssText = 'left:' + (-pad) + 'px;top:' + (-pad) + 'px;width:' + (aw + 2 * pad) + 'px;height:' + (out.height / sc) + 'px'; e.appendChild(out);
     if (!fly && i.rank) { var tg = el('div', 'pft-tag ' + (i.who === 'foe' ? 'foe' : 'me')); tg.textContent = String(i.rank); tg.title = (i.who === 'foe' ? 'Creature' : 'You') + ' played this' + (i.rank === 2 ? ' (latest)' : ''); e.appendChild(tg); }
-    e.style.transformOrigin = (aw / 2) + 'px ' + ah + 'px';
-    return { el: e, cvs: out, ax: aw / 2, ay: ah };
+    e.style.transformOrigin = (aw / 2) + 'px ' + ((ah + th) / 2) + 'px';
+    return { el: e, cvs: out, ax: aw / 2, ay: (ah + th) / 2 };
   }
   function mirrorFx(S) {
     if (!S.pcl) return;
@@ -554,7 +554,7 @@
         var an = node.el.animate(frames, { duration: DUR, delay: delay, easing: 'linear', fill: 'both' }); th.anims.push(an); return an;
       }
       for (var k = 3; k >= 1; k--) { var g = buildPc(S, info, true, true); g.el.querySelector('.pft-gsh').remove(); g.cvs.style.opacity = .32 - k * .08; trail.push(g.el); go(g, k * 55, 1); }
-      var sh = el('div', 'pft-shadow'); sh.style.left = (info.cx - info.pw * .45) + 'px'; sh.style.top = (info.cy - info.pw * .08) + 'px'; sh.style.width = (info.pw * .9) + 'px'; sh.style.height = (info.pw * .22) + 'px'; S.pcl.appendChild(sh); th.nodes.push(sh);
+      var sh = el('div', 'pft-shadow'); sh.style.left = (info.cx - info.pw * .45) + 'px'; sh.style.top = (info.cy - info.pw * .1) + 'px'; sh.style.width = (info.pw * .9) + 'px'; sh.style.height = (info.pw * .2) + 'px'; S.pcl.appendChild(sh); th.nodes.push(sh);
       if (sh.animate) th.anims.push(sh.animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: .55, transform: 'scale(1)' }], { duration: DUR, easing: 'ease-in', fill: 'forwards' }));
       var a = go(n, 0, 1);
       function land() {
@@ -565,7 +565,7 @@
         var pn = S.pcl.querySelector('.pft-pc[data-pid="' + id + '"]');
         if (pn && pn.animate) {   // landing: squash, a small hop, the board shakes, dust and a ring
           var cvs = pn.querySelector('canvas'), base = pn.dataset.t || '';
-          if (cvs) { cvs.style.transformOrigin = '50% 100%'; cvs.animate([{ transform: 'scale(1.14,.7)' }, { transform: 'scale(.95,1.08)', offset: .5 }, { transform: 'scale(1,1)' }], { duration: 340, easing: 'ease-out' }); }
+          if (cvs) { cvs.style.transformOrigin = '50% 50%'; cvs.animate([{ transform: 'scale(1.14,.55)' }, { transform: 'scale(.95,.85)', offset: .5 }, { transform: 'scale(1,.788)' }], { duration: 340, easing: 'ease-out' }); }
           pn.animate([{ transform: base }, { transform: base + ' translateY(-16px)', offset: .45, easing: 'ease-out' }, { transform: base, easing: 'ease-in' }], { duration: 300, delay: 60 });
         }
         dust(S, info.cx, info.cy + info.pw * .1, Math.max(40, info.pw));
