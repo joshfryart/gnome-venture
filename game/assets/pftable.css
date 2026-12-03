@@ -167,6 +167,10 @@
     background: linear-gradient(rgba(20, 12, 6, 0), rgba(20, 12, 6, .3)); border-top: 2px dashed rgba(232, 163, 23, .45);
     --pfv-hw: var(--pft-hw); --pfv-hh: calc(var(--pfv-hw) * .7027); }   /* side padding 14px: the first and last piece's tabs stay on the screen */
   #pfight.pf-table.pft-built.pfv-fit .pf-tray .pf-hand { padding: 0; overflow: visible; }
+  /* more than five pieces (a draw effect): smaller ones, so six, seven or eight still stand side by side, whole */
+  #pfight.pf-table.pft-built.pfv-fit:has(.pf-hand .pf-tile:nth-child(6)) { --pft-hw: min(74px, calc((100vw - 40px) / 6.5)); }
+  #pfight.pf-table.pft-built.pfv-fit:has(.pf-hand .pf-tile:nth-child(7)) { --pft-hw: min(74px, calc((100vw - 40px) / 7.6)); }
+  #pfight.pf-table.pft-built.pfv-fit:has(.pf-hand .pf-tile:nth-child(8)) { --pft-hw: min(74px, calc((100vw - 40px) / 8.7)); }
   #pfight.pf-table.pft-built.pfv-fit .pf-hand .pf-bp.pf-art2 { width: var(--pfv-hw); }
   #pfight.pf-table.pft-built.pfv-fit:not(.pf-jig) .pf-hand .pf-bp.pf-art2 { height: var(--pfv-hh); }
 
@@ -305,6 +309,13 @@
   html body #pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons:not(:has(#pf-hint)) .pf-runf .btn { padding-right: 8px; }
   html body #pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons #pf-go { font-size: 15px; }
 }
+@media (orientation: portrait) and (max-width: 340px) {
+  /* 320 wide with all six pieces: 13 px words and End turn's padding down to the knob and the blank, so its word clears Undo's knob (it lay over it) */
+  html body #pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons :is(#pf-undo, #pf-go, #pf-flip, #pf-hint, .pf-runf .btn) { font-size: 13px; }
+  html body #pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons :is(#pf-undo, #pf-flip) { padding-left: 17px; padding-right: 15px; }
+  html body #pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons #pf-go { font-size: 12.5px; letter-spacing: -.02em; padding-left: 16px; padding-right: 14px; }
+  html body #pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons #pf-go:not(.pfv-pass):not(:disabled)::before { left: 18px; right: 18px; }
+}
 @media (orientation: portrait) and (max-width: 999px) and (prefers-reduced-motion: reduce), (orientation: landscape) and (max-height: 599px) and (min-width: 560px) and (prefers-reduced-motion: reduce), (min-width: 1000px) and (min-height: 600px) and (prefers-reduced-motion: reduce) {
   html body #pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons :is(.pf-box, #pf-undo, #pf-go, #pf-flip, #pf-hint, .pf-runf .btn), html body #pfight#pfight.pf-table.pft-built.pfv-fit .pfv-pair .pf-opts .btn.pf-chipbtn { transition: none; }
 }
@@ -327,10 +338,14 @@
     --pft-hold-scale: .95;
     --pft-cardw: min(44cqw, 230px);
     --pc1: 3; --rdock: 3; --rbtn: 5; }
-  html body #pfight#pfight.pf-table.pft-built.pfv-fit { grid-template-columns: var(--pfr-hand, 76px) minmax(0, 1fr) calc((var(--pft-rail) - 8px) / 2) calc((var(--pft-rail) - 8px) / 2);
+  html body #pfight#pfight.pf-table.pft-built.pfv-fit { grid-template-columns: min(var(--pfr-hand, 76px), 80px) minmax(0, 1fr) calc((var(--pft-rail) - 8px) / 2) calc((var(--pft-rail) - 8px) / 2);
     grid-template-rows: auto auto minmax(0, 1fr) auto auto; column-gap: 8px; padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); }
   /* the hand rail: every piece whole (its tabs stick out of its box by a few px on both sides) */
   html body #pfight#pfight.pf-table.pft-built.pfv-fit > .pf-tray { padding: 0 3px; overflow: visible; }
+  /* pfboardv1.js sizes a rail piece to the rail's height, so a hand of one or two pieces grew to 118 px: the stage lost 40 px between two turns and the held copy covered
+     the board. Here a piece is 76 px wide at most (the size of a hand of five), whatever the hand holds */
+  html body #pfight#pfight.pf-table.pft-built.pfv-fit .pf-hand .pf-bp.pf-art2 { width: min(var(--pfv-hw, 76px), 76px); }
+  html body #pfight#pfight.pf-table.pft-built.pfv-fit:not(.pf-jig) .pf-hand .pf-bp.pf-art2 { height: min(var(--pfv-hh, 53px), 53px); }
   /* status chips: wrap to a second line instead of cutting the aim */
   html body #pfight#pfight.pf-table.pft-built.pfv-fit > .pfv-row { grid-row: 1; flex-wrap: wrap; max-height: none; overflow: visible; row-gap: 3px; }
   html body #pfight#pfight.pf-table.pft-built.pfv-fit .pfv-row .tg.aim { order: 9; flex: 1 1 100%; max-width: 100%; }   /* the aim gets the second line to itself (cut with an ellipsis there only) */
@@ -426,7 +441,7 @@
   /* row 2, right: the environment's next pieces, help and speed; two chips to a line */
   html body #pfight#pfight.pf-table.pft-built.pfv-fit > .pfv-legend { grid-column: 3; grid-row: 2; position: relative; z-index: 5; align-self: start; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px; box-sizing: border-box; max-height: calc(100% - 6px); margin: 6px 8px 0 0; padding: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: #9a6b3f #2b1d14; }
   html body #pfight#pfight.pf-table.pft-built.pfv-fit .pfv-legend .tg { flex: 1 1 40%; min-width: 0; min-height: 44px; margin: 0; box-sizing: border-box; }
-  html body #pfight#pfight.pf-table.pft-built.pfv-fit .pfv-legend .tg.envlab { order: 0; flex: 1 1 auto; }
+  html body #pfight#pfight.pf-table.pft-built.pfv-fit .pfv-legend .tg.envlab { order: 0; flex: 1 1 calc(100% - 100px); overflow: hidden; white-space: nowrap; }   /* one line with help and speed, whatever the column's width */
   html body #pfight#pfight.pf-table.pft-built.pfv-fit .pfv-legend .tg:is(.qm, .spd) { order: 1; flex: 0 0 auto; min-width: 44px; min-height: 44px; }
   html body #pfight#pfight.pf-table.pft-built.pfv-fit .pfv-legend .tg.envp { order: 2; }
   /* row 2, middle: the hint line on top (two lines at most, always the same height), under it the piece card with its options, or the plan, or the rewind note */

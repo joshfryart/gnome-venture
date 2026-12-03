@@ -139,7 +139,7 @@
      under his boots), so the drawn pixels are measured (opaque) and those are fitted: the full height of the spot, or its width for a wide creature, feet on the spot's
      bottom edge, at its outer edge. A rig: a CSS scale and translate on the actor, from its feet (the engine keeps placing it); a still picture: its size and place in its
      box (fitStill). Until a picture is measured its whole frame is fitted. Each fit reports the drawn width / height (setRat); fit() centres the board and sizes the two boxes from it. */
-  var OPQ = {}, FLOOR = 64, RC_MAX = 1.2;   // phones: the smallest actor height the board makes room for; the widest creature (drawn width / height) that still gets it
+  var OPQ = {}, FLOOR = 64, RC_MAX = 1.2, FLOOR_WIDE = 48, RC_WIDE = 2;   // a creature wider than RC_MAX: the board makes room for it (and so the gnome) at FLOOR_WIDE px high, up to RC_WIDE x as wide as tall   // phones: the smallest actor height the board makes room for; the widest creature (drawn width / height) that still gets it
   function opaque(src, cols, rows, cb, first) {   // the drawn part of one frame (fractions), the frames of a sheet laid over each other (a rig's parts each sit at their rest place), or the first frame only; null if unreadable
     var key = src + '|' + cols + '|' + rows + '|' + (first ? 1 : 0), o = OPQ[key];
     if (o && o.q) { o.q.push(cb); return; }
@@ -285,14 +285,16 @@
       var st = cb + Z.seat.t, sb = Z.seat.t + Z.seat.h, sh = Math.max(20, sb - st), cos = Math.cos(38 * Math.PI / 180);   // seat top: under the cards, plus the rise of the top row's pieces (--pft-rise)
       /* the actors: one box height H for both, feet on the spots' ground line; each box is the side gutter the centred board leaves (12 px clear: the pieces' tabs stand over
          the board's edge). H is the spots' height (--pft-act), lowered until both drawn actors fit their gutter's width; the board only gives up width so that the gnome
-         and an ordinary creature (drawn up to RC_MAX x as wide as tall) keep FLOOR px. A wider creature is held to its gutter's width (its height drops below H). */
+         and an ordinary creature (drawn up to RC_MAX x as wide as tall) keep FLOOR px. A wider creature (a boar, an otter) is held to its gutter's width and the gnome
+         comes down to the same height: the board gives up a little more so that both keep FLOOR_WIDE px. */
       /* the floor and the widest ordinary creature can be set in CSS (--pft-floor in px, --pft-rcmax): the desktop sets the floor to the full height, so the actors never shrink
          for the board there and a wide creature never makes the gnome smaller (it is held to its gutter alone) */
       var fl = parseFloat(zs.getPropertyValue('--pft-floor')), rm = parseFloat(zs.getPropertyValue('--pft-rcmax')), gm = parseFloat(zs.getPropertyValue('--pft-gmax')), rise = parseFloat(zs.getPropertyValue('--pft-rise')) || 0;
       var rat = S.rat || {}, rg = rat.me || .8, rc = rat.foe || 1, A = Z.me.h, RC = rm > 0 ? rm : RC_MAX, cx = S.wrap.clientLeft + w / 2, gt = Z.me.t + Z.me.h, F, need;
       var gw = function (half) { return Math.floor(Math.min(cx - half - 12 - Z.me.l, Z.foe.l + Z.foe.w - (cx + half) - 12)); };   // a gutter box's width beside a board half that wide
       var scale = function () {
-        F = Math.min(A, fl > 0 ? fl : FLOOR); need = Math.ceil(F * Math.max(rg, Math.min(rc, RC))) + 5;   // the drawn floor-size actor, plus its 4 px off the stage's edge (and 1 for rounding)
+        F = Math.min(A, fl > 0 ? fl : FLOOR);
+        need = Math.ceil(Math.max(F * Math.max(rg, Math.min(rc, RC)), Math.min(F, FLOOR_WIDE) * Math.min(rc, RC_WIDE))) + 5;   // the drawn floor-size actor (a wide creature: at its own, lower floor), plus its 4 px off the stage's edge (and 1 for rounding)
         var k = Math.max(.2, Math.min(Z.seat.w / bw, sh / (bh * cos)));
         return Math.max(.2, Math.min(k, 2 * (Math.min(cx - 12 - Z.me.l, Z.foe.l + Z.foe.w - cx - 12) - need) / bw));
       };
@@ -304,7 +306,7 @@
         if (A > hm) { A = Math.max(40, hm); S.k = scale(); }
       }
       S.root.style.setProperty('--pft-k', S.k.toFixed(3));
-      var G = Math.max(8, gw(bw * S.k / 2)), H = Math.round(Math.max(F, Math.min(A, (G - 4) / rg, (G - 4) / rc))), ax = 0;
+      var G = Math.max(8, gw(bw * S.k / 2)), H = Math.round(Math.max(Math.min(F, 40), Math.min(A, (G - 4) / rg, (G - 4) / rc))), ax = 0;   // ONE height: the gnome comes down with a wide creature (owner: the same size), never under 40 px
       if (gm > 0) { var gc = Math.max(need, Math.ceil(gm * H)); if (gc < G) { ax = G - gc; G = gc; } }   // a wide stage: the actors' boxes stay beside the board (--pft-gmax heights wide at most)
       S.box = { me: { l: Z.me.l + ax, t: gt - H, w: G, h: H, x: Z.me.l + ax + G / 2 }, foe: { l: Z.foe.l + Z.foe.w - G - ax, t: gt - H, w: G, h: H, x: Z.foe.l + Z.foe.w - ax - G / 2 } };
       S.root.style.setProperty('--pft-acth', H + 'px'); S.root.style.setProperty('--pft-actg', G + 'px'); S.root.style.setProperty('--pft-actx', ax + 'px');

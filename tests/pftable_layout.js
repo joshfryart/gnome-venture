@@ -4,7 +4,7 @@
 //  - no page error, no console error or warning, no sideways scroll;
 //  - the board's centre is the stage's centre (1 px);
 //  - the gnome and the creature, as DRAWN (their pixels are read from a screenshot of the stage with everything else hidden), are clear of the board and of every
-//    piece on it, stand on one ground line and are one height (2 px, or 2.5% of the gnome's height on a big stage; the rigs are read at the first beat of their idle pose); a creature drawn wider than --pft-rcmax x its height may be shorter, never taller;
+//    piece on it, stand on one ground line and are one height (3 px, or 2.5% of the gnome's height on a big stage; the rigs are read at the first beat of their idle pose); a creature drawn more than twice as wide as tall may be shorter, never taller;
 //  - the desktop's info over the actors (your health; the creature's name and Yield bar) is inside the stage and covers neither the board, a piece, the action
 //    pieces nor the hand, and is centred over its actor;
 //  - every hand piece is whole (not cut by the stage, the panel or the window);
@@ -104,7 +104,7 @@ const rules = (m, d, tag) => {
       const hitPc = m.pcs.filter(q => over(a, q, 2)).length; if (hitPc) out.push(`${who} over ${hitPc} piece(s)`);
       if (!inside(a, m.stage, 1)) out.push(who + ' out of the stage'); }
     if (d.me && d.foe) {
-      const wide = d.foe.w / d.foe.h > m.rcmax - .02, dh = d.foe.h - d.me.h, T = Math.max(2, d.me.h * .025);   // 2 px; 2.5% on a big stage (under 4 px at 150): a scaled rig's soft edge and its hat spring
+      const wide = d.foe.w / d.foe.h > 1.95, dh = d.foe.h - d.me.h, T = Math.max(3, d.me.h * .025);   // 3 px (2 + 1 for the scaled gnome's soft edge); 2.5% on a big stage (under 4 px at 150): a scaled rig's soft edge and its hat spring
       if (dh > T || (dh < -T && !wide)) out.push(`actors not one height: gnome ${d.me.h.toFixed(0)}, creature ${d.foe.h.toFixed(0)} (${(d.foe.w / d.foe.h).toFixed(2)} wide)`);
       if (Math.abs(d.me.b - d.foe.b) > T) out.push(`not one ground line: gnome ${d.me.b.toFixed(0)}, creature ${d.foe.b.toFixed(0)}`);
       if (m.ground != null && (Math.abs(d.me.b - m.ground) > 2 || Math.abs(d.foe.b - m.ground) > 2)) out.push(`off the ground line ${m.ground.toFixed(0)}: gnome ${d.me.b.toFixed(0)}, creature ${d.foe.b.toFixed(0)}`);
@@ -132,7 +132,7 @@ const rules = (m, d, tag) => {
 
 (async () => {
   const br = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--no-sandbox'] }).catch(() => chromium.launch({ args: ['--no-sandbox'] }));
-  const orig = {}; for (const s of SLUGS) orig[s] = sql(`SELECT size FROM creatures WHERE slug='${s}'`);
+  const orig = {}; for (const s of SLUGS.concat(['prairie-bison'])) orig[s] = sql(`SELECT size FROM creatures WHERE slug='${s}'`);
   const login = async (p) => { await p.goto(base + '/login.php'); await p.fill('input[name=username]', 'sprout'); await p.fill('input[name=password]', 'TestPass123!'); await Promise.all([p.waitForNavigation(), p.press('input[name=password]', 'Enter')]); };
   const ready = async (p) => { await p.waitForFunction(() => { const f = document.getElementById('pfight'); return f && !f.classList.contains('pf-playing') && document.querySelector('.pft-stage .pft-pcs'); }, null, { timeout: 60000 }).catch(() => say(false, 'the table never built')); await p.waitForTimeout(1800); };
   const open = async (W, H, opt = {}) => {
@@ -143,9 +143,10 @@ const rules = (m, d, tag) => {
     p.on('console', m => { if ((m.type() === 'error' || m.type() === 'warning') && !/Content Security Policy|favicon/.test(m.text())) errs.push(m.type() + ': ' + m.text().slice(0, 160)); });
     await login(p); return { c, p, errs, touch };
   };
-  const tap = async (p, touch, loc) => { const bb = await loc.boundingBox(); if (!bb) return false; if (touch) await p.touchscreen.tap(bb.x + bb.width / 2, bb.y + bb.height / 2); else await p.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); return true; };
-  const one = async (p, touch, errs, name, tag) => {
-    const m = await p.evaluate(measure), d = await drawn(p), out = rules(m, d, tag);
+  const tap = async (p, touch, loc) => { if (!(await loc.count())) return false; const bb = await loc.boundingBox(); if (!bb) return false; if (touch) await p.touchscreen.tap(bb.x + bb.width / 2, bb.y + bb.height / 2); else await p.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); return true; };
+  const one = async (p, touch, errs, name, tag, opt = {}) => {
+    const m = await p.evaluate(measure), d = await drawn(p); if (opt.nopic && d && !d.foe) d.foe = d.me && null;   // no picture: an emoji or nothing stands there
+    const out = rules(m, d, tag).filter(x => !(opt.nopic && /^foe not drawn/.test(x)));
     if (errs.length) { out.push('errors: ' + errs.join(' | ')); errs.length = 0; }
     cases++;
     say(!out.length, `${name} ${tag}`, out.length ? '(' + out.join('; ') + ')' : `board ${m.board.w.toFixed(0)}x${m.board.h.toFixed(0)}` + (d && d.me && d.foe ? ` gnome ${d.me.w.toFixed(0)}x${d.me.h.toFixed(0)} creature ${d.foe.w.toFixed(0)}x${d.foe.h.toFixed(0)} ground ${(d.me.b - m.ground).toFixed(0)}/${(d.foe.b - m.ground).toFixed(0)}` : ''));
@@ -168,6 +169,40 @@ const rules = (m, d, tag) => {
         const moved = still(a, b); say(!moved.length, `${name}: nothing moves when a piece is picked`, moved.length ? '(' + moved.join(', ') + ')' : '');
       }
       await c.close();
+    }
+    // ---- the shapes play rarely shows (LONG=1 or FULL=1): long names, extreme numbers, a full and an empty hand, a long and an empty Played list, no environment, no picture at all
+    if (process.env.LONG || FULL) {
+      const fs = require('fs'), edge = (...a) => execSync(`php -d display_errors=1 ${here}/pftable_edge_seed.php ${game} ${a.join(' ')}`).toString().trim();
+      const EV = (process.env.EVIEWS || '1280x800,1024x768,844x390,390x664,320x568').split(','), slug = 'prairie-bison', name0 = sql(`SELECT name FROM creatures WHERE slug='${slug}'`);
+      const LONGNAME = "Grandmother Thistledown's Thunderous Mountain Bison of the Snowpeak";
+      const pics = ['png', 'svg'].map(x => `${game}/assets/img/ph/creature-${slug}.${x}`).filter(f => fs.existsSync(f));
+      const CASES = [
+        ['long', ['hand=7', 'piece=long', 'hist=40', 'hp=9999', 'max=9999', 'guard=999', 'fguard=999', 'bar=88888', 'barmax=99999'], { name: LONGNAME }],
+        ['bare', ['hand=0', 'hist=0', 'noenv=1', 'hp=1', 'bar=0'], {}],
+        ['hand1', ['hand=1'], {}], ['hand2', ['hand=2'], {}],
+        ['nopic', [], { nopic: true }],
+      ].filter(c => !process.env.ECASES || process.env.ECASES.split(',').includes(c[0]));
+      try {
+        for (const v of EV) for (const [tag, args, o] of CASES) {
+          const [W, H] = v.split('x').map(Number), name = `${v} edge ${tag}`;
+          sql(`UPDATE creatures SET size='large', name='${(o.name || name0).replace(/'/g, "''")}' WHERE slug='${slug}'`);
+          if (o.nopic) pics.forEach(f => fs.renameSync(f, f + '.off'));
+          const { c, p, errs, touch } = await open(W, H);
+          seed('fight', 'small', 'no', slug); seed('midfight', '7', '3', 'soft'); if (args.length) edge(...args);
+          await p.goto(base + '/adventure.php', { waitUntil: 'networkidle' }); await ready(p);
+          if (o.nopic) for (let i = errs.length - 1; i >= 0; i--) if (/404|Failed to load resource/.test(errs[i])) errs.splice(i, 1);   // the picture taken away on purpose
+          const a = await one(p, touch, errs, name, 'idle', { nopic: o.nopic });
+          if (shots) await p.screenshot({ path: `${shots}/${v}-edge-${tag}-idle.png` });
+          if (await tap(p, touch, p.locator('#pf-hand .pf-tile:not([aria-disabled="true"])').first())) {
+            await p.waitForTimeout(1300);
+            const b = await one(p, touch, errs, name, 'held', { nopic: o.nopic });
+            if (shots) await p.screenshot({ path: `${shots}/${v}-edge-${tag}-held.png` });
+            const moved = still(a, b); say(!moved.length, `${name}: nothing moves when a piece is picked`, moved.length ? '(' + moved.join(', ') + ')' : '');
+          }
+          await c.close();
+          if (o.nopic) pics.forEach(f => fs.renameSync(f + '.off', f));
+        }
+      } finally { pics.forEach(f => { if (fs.existsSync(f + '.off')) fs.renameSync(f + '.off', f); }); sql(`UPDATE creatures SET name='${name0.replace(/'/g, "''")}' WHERE slug='${slug}'`); }
     }
   } finally { for (const s of Object.keys(orig)) sql(`UPDATE creatures SET size='${orig[s]}' WHERE slug='${s}'`); }
   await br.close();
