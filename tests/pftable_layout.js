@@ -48,7 +48,8 @@ const measure = () => {
   root.querySelectorAll('.pf-buttons :is(.pf-box, #pf-undo, #pf-go, #pf-flip, #pf-hint, .pf-runf .btn)').forEach(e => hit(e, e.id || (e.classList.contains('pf-box') ? 'box' : 'run')));
   root.querySelectorAll('#pfi-x').forEach(e => { if (shown(document.getElementById('pf-inspect'))) hit(e, 'card-close'); });
   const under = (e) => { const b = e.getBoundingClientRect(); return [0, -21, 21].some(dy => { const n = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2 + dy); return !!(n && n.closest && n.closest('.pfv-pair, #pfv-res, .pfv.res, .pf-won, .pfb2r-in')); }); };   // a phone: the piece card lies over the legend's row (all of it or its edge) while a piece is held, on purpose; a won fight's result card lies over it too (only End fight matters then)
-  root.querySelectorAll('.pfv-legend button.tg').forEach(e => { if (!under(e)) hit(e, 'legend ' + (e.textContent || '').trim().slice(0, 12)); });
+  const ended = /tools worn/i.test((document.getElementById('pfight') || {}).innerText || '');   // a fight already over (the seeded boss won): the result card covers the legend, nothing to hit-test
+  if (!ended) root.querySelectorAll('.pfv-legend button.tg').forEach(e => { if (!under(e)) hit(e, 'legend ' + (e.textContent || '').trim().slice(0, 12)); });
   root.querySelectorAll('.pf-opts:not([hidden]) .btn').forEach(e => hit(e, 'option'));
   // text under 11 px (drawn text only: the node has a box and its element is shown)
   const tiny = []; const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
