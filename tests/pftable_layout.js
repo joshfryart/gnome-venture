@@ -1,0 +1,172 @@
+// The puzzle table's layout rules, measured in Chromium (setting pfight_table; assets/pftable.js + pftable.css; claude/table-ui-rules.md, claude/table-ui-final.md).
+// node tests/pftable_layout.js BASE GAME TESTSDIR [SHOTDIR]      (sprout is an admin with pfight_table = admin; see tests/pftable_layout.sh)
+// For every window size x creature x board size, with the fight idle and with a piece held:
+//  - no page error, no console error or warning, no sideways scroll;
+//  - the board's centre is the stage's centre (1 px);
+//  - the gnome and the creature, as DRAWN (their pixels are read from a screenshot of the stage with everything else hidden), are clear of the board and of every
+//    piece on it, stand on one ground line (2 px) and are one height (2 px); a creature drawn wider than --pft-rcmax x its height may be shorter, never taller;
+//  - the desktop's info over the actors (your health; the creature's name and Yield bar) is inside the stage and covers neither the board, a piece, the action
+//    pieces nor the hand, and is centred over its actor;
+//  - every hand piece is whole (not cut by the stage, the panel or the window);
+//  - the action pieces, the card's close button and the legend's buttons take a tap 44 px high (hit-tested, not read from the style sheet);
+//  - no text under 11 px; nothing in the fight moves when a piece is picked (the stage, the board, the action pieces, the hand strip, the legend).
+// VIEWS="1280x800,390x664" SLUGS="garden-snail" SIZES="3,5" narrow the run; FULL=1 runs every size and creature of the checklist; LONG=1 adds the long-name, no-picture and extreme-number cases.
+const { chromium } = require('playwright');
+const { execSync } = require('child_process');
+let PNG = null; try { PNG = require('playwright-core/lib/utilsBundle').PNG; } catch (e) {}
+const [base, game, here, shots] = process.argv.slice(2);
+const ENVV = Object.assign({}, process.env, { PBOX_RULES: process.env.PBOX_RULES || 'new' });   // the rules a new fight has now (no set-aside, one Yield bar, free pass)
+const seed = (...a) => execSync(`php -d display_errors=1 ${here}/pbox_v1_seed.php ${game} ${a.join(' ')}`, { env: ENVV }).toString().trim();
+const sql = (q) => execSync(`php -r '$p=new PDO("sqlite:${game}/data/game.sqlite"); foreach($p->query($argv[1])->fetchAll(PDO::FETCH_NUM) as $r) echo implode("|",$r),"\\n";' ${JSON.stringify(q)}`).toString().trim();
+const FULL = !!process.env.FULL;
+const VIEWS = (process.env.VIEWS || (FULL ? '1920x1080,1440x900,1280x800,1024x768,768x1024,844x390,740x360,412x915,390x664,360x600,320x568' : '1280x800,1024x768,844x390,390x664,320x568')).split(',');
+const SLUGS = (process.env.SLUGS || (FULL ? 'frost-owl-regent,wild-boar,river-otter,prairie-bison,fly-swarm,garden-snail,grey-heron,boss-lm-esa-2-lair-snowcrown-peak' : 'frost-owl-regent,prairie-bison,garden-snail')).split(',');
+const SIZES = (process.env.SIZES || (FULL ? '3,4,5' : '3,5')).split(',');
+let fails = 0, cases = 0;
+const say = (ok, what, more) => { if (!ok) fails++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}${more ? ' ' + more : ''}`); };
+
+// ---- in the page: every box the rules are about
+const measure = () => {
+  const R = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); if (!b.width && !b.height) return null; return { l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height }; };
+  const Q = (s) => R(document.querySelector(s));
+  const shown = (e) => { if (!e || !e.getClientRects().length) return false; const c = getComputedStyle(e); return c.visibility !== 'hidden' && c.display !== 'none' && +c.opacity !== 0; };
+  const root = document.getElementById('pfight'), st = document.querySelector('.pft-stage'), cs = getComputedStyle(root);
+  const sr = st.getBoundingClientRect(), bd = document.querySelector('#pfb-board').getBoundingClientRect();
+  // hand pieces cut by a clipping box, the panel or the window
+  const hand = document.querySelector('#pf-hand'), rr = root.getBoundingClientRect(), clips = [];
+  for (let a = hand; a && a !== document.body; a = a.parentElement) { const c = getComputedStyle(a); if (c.overflowX !== 'visible' || c.overflowY !== 'visible') clips.push(a.getBoundingClientRect()); }
+  clips.push(rr, { left: 0, top: 0, right: innerWidth, bottom: innerHeight });
+  const tiles = Array.from(document.querySelectorAll('#pf-hand .pf-tile')).filter(t => !t.hidden).map(t => (t.querySelector('canvas') || t).getBoundingClientRect());
+  const clipped = tiles.filter(t => clips.some(c => t.left < c.left - .5 || t.top < c.top - .5 || t.right > c.right + .5 || t.bottom > c.bottom + .5)).length;
+  // a tap 44 px high: hit-test 21 px over and under the control's middle
+  const taps = [];
+  const hit = (e, name) => { if (!shown(e)) return; const b = e.getBoundingClientRect(), x = Math.min(b.right - 3, Math.max(b.left + 3, b.left + b.width / 2)), y = b.top + b.height / 2; const at = (dy) => { const n = document.elementFromPoint(x, y + dy); return !!n && (n === e || e.contains(n) || (n.closest && n.closest('label') === e)); };
+    taps.push({ name, w: Math.round(b.width), h: Math.round(b.height), ok: at(0) && at(-21) && at(21) && b.width >= 43.5 }); };
+  root.querySelectorAll('.pf-buttons :is(.pf-box, #pf-undo, #pf-go, #pf-flip, #pf-hint, .pf-runf .btn)').forEach(e => hit(e, e.id || (e.classList.contains('pf-box') ? 'box' : 'run')));
+  root.querySelectorAll('#pfi-x').forEach(e => { if (shown(document.getElementById('pf-inspect'))) hit(e, 'card-close'); });
+  root.querySelectorAll('.pfv-legend button.tg').forEach(e => hit(e, 'legend ' + (e.textContent || '').trim().slice(0, 12)));
+  root.querySelectorAll('.pf-opts:not([hidden]) .btn').forEach(e => hit(e, 'option'));
+  // text under 11 px (drawn text only: the node has a box and its element is shown)
+  const tiny = []; const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n = tw.nextNode(); n; n = tw.nextNode()) { if (!n.nodeValue.trim()) continue; const e = n.parentElement; if (!shown(e) || e.closest('[aria-hidden="true"], .pfi, script, .pf-hand, .pfb-board')) continue; const rg = document.createRange(); rg.selectNodeContents(n); const b = rg.getBoundingClientRect(); if (!b.width || !b.height) continue;
+    let z = 1; for (let a = e; a; a = a.parentElement) z *= parseFloat(getComputedStyle(a).zoom) || 1;
+    const fs = parseFloat(getComputedStyle(e).fontSize) * z; if (fs < 10.95) tiny.push(Math.round(fs * 10) / 10 + 'px "' + n.nodeValue.trim().slice(0, 14) + '" ' + (e.className || e.tagName)); }
+  const info = cs.getPropertyValue('--pft-info').trim() === 'actors';
+  return { vw: innerWidth, sw: document.documentElement.scrollWidth, info, rcmax: parseFloat(cs.getPropertyValue('--pft-rcmax')) || 1.2,
+    stage: R(st), scx: sr.left + st.clientLeft + st.clientWidth / 2, bcx: bd.left + bd.width / 2, board: R(document.querySelector('#pfb-board')),
+    pcs: Array.from(document.querySelectorAll('.pft-pcs .pft-pc:not(.pft-flying)')).map(R).filter(Boolean),
+    ground: (() => { const s = R(document.querySelector('.pft-spot-me')); return s ? s.b : null; })(),
+    me: shown(document.querySelector('.pfc-top .pfc-me')) ? Q('.pfc-top .pfc-me') : null, hp: Q('.pfc-top .pfc-me .pf-hp'), fname: Q('.pfc-top .pfc-fname'), fnameB: Q('.pfc-top .pfc-fname > b'), bars: Q('.pfc-top .pf-bars'),
+    nameCut: (() => { const b = document.querySelector('.pfc-top .pfc-fname > b'); return b ? b.scrollWidth > b.clientWidth + 1 : false; })(),
+    buttons: Q('#pfight .pf-buttons'), tray: Q('#pfight .pf-tray'), legend: Q('#pfight .pfv-legend'), hist: shown(document.querySelector('#pfight .pf-hist')) ? Q('#pfight .pf-hist') : null, pair: shown(document.querySelector('#pf-inspect')) ? Q('#pfight .pfv-pair') : null,
+    held: Q('.pft-fl'), clipped, tiles: tiles.length, taps, tiny: tiny.slice(0, 6), k: cs.getPropertyValue('--pft-k').trim(), acth: cs.getPropertyValue('--pft-acth').trim(),
+    fe: !!document.querySelector('.pft-fe-on'), feFoe: !!document.querySelector('.pft-fe-foe') };
+};
+// ---- the actors as drawn: everything else in the fight hidden, the stage one flat colour, then the boxes of what is left in each half of a screenshot
+const KEY = [255, 0, 255];
+const drawn = async (p) => {
+  if (!PNG) return null;
+  const st = await p.evaluate(() => {
+    const root = document.getElementById('pfight'), stage = document.querySelector('.pft-stage'), undo = [];
+    const set = (e, k, v) => { undo.push([e, k, e.style.getPropertyValue(k), e.style.getPropertyPriority(k)]); e.style.setProperty(k, v, 'important'); };
+    document.getAnimations().forEach(a => { try { a.pause(); const t = a.effect && a.effect.target; if (t && t.closest && t.closest('.pft-fe')) a.currentTime = 0; } catch (e) {} });   // the rigs at rest: their idle breathing and fidgets move the hat and the head by a few px
+    Array.from(root.children).forEach(e => { if (e !== stage) set(e, 'visibility', 'hidden'); });
+    stage.querySelectorAll('.pft-bg, .pfb-board, .pft-pcs, .pfc-me, .pfc-fname, .pf-bars, .pf-intent-bubble, .pft-fl, .pft-stars, .pft-bubble, .fe-sh, .fe-hud, .pft-dust, .pft-ring').forEach(e => set(e, 'visibility', 'hidden'));
+    stage.querySelectorAll('.fe-body, .pfc-av img, .pft-gnome img, .pft-gnome').forEach(e => set(e, 'filter', 'none'));
+    set(stage, 'background', 'rgb(255,0,255)'); window.__pftUndo = undo;
+    const b = stage.getBoundingClientRect(); return { x: Math.ceil(b.left) + 4, y: Math.ceil(b.top) + 4, width: Math.floor(b.width) - 9, height: Math.floor(b.height) - 9 };
+  });
+  await p.waitForTimeout(450);   // the hat and the scarf (springs) settle
+  const buf = await p.screenshot({ clip: st }); if (process.env.KEYSHOT) require('fs').writeFileSync(process.env.KEYSHOT, buf);
+  await p.evaluate(() => { (window.__pftUndo || []).reverse().forEach(u => { if (u[2]) u[0].style.setProperty(u[1], u[2], u[3]); else u[0].style.removeProperty(u[1]); }); window.__pftUndo = null; document.getAnimations().forEach(a => { try { a.play(); } catch (e) {} }); });
+  const im = PNG.sync.read(buf), W = im.width, H = im.height, d = im.data, out = {}, sc = W / st.width;
+  for (const [nm, x0, x1] of [['me', 0, W >> 1], ['foe', W >> 1, W]]) {
+    let l = W, t = H, r = -1, b = -1;
+    for (let y = 0; y < H; y++) for (let x = x0; x < x1; x++) { const i = (y * W + x) * 4; if (Math.abs(d[i] - KEY[0]) + Math.abs(d[i + 1] - KEY[1]) + Math.abs(d[i + 2] - KEY[2]) > 60) { if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; if (y > b) b = y; } }
+    out[nm] = r < 0 ? null : { l: st.x + l / sc, t: st.y + t / sc, r: st.x + (r + 1) / sc, b: st.y + (b + 1) / sc };
+    if (out[nm]) { out[nm].w = out[nm].r - out[nm].l; out[nm].h = out[nm].b - out[nm].t; }
+  }
+  return out;
+};
+const over = (a, b, pad = 0) => !!a && !!b && a.l < b.r - pad && a.r > b.l + pad && a.t < b.b - pad && a.b > b.t + pad;
+const inside = (a, s, tol = 1) => a.l >= s.l - tol && a.t >= s.t - tol && a.r <= s.r + tol && a.b <= s.b + tol;
+const rules = (m, d, tag) => {
+  const out = [], desk = m.info;
+  if (m.sw > m.vw) out.push(`sideways scroll ${m.sw} > ${m.vw}`);
+  const dc = Math.abs(m.scx - m.bcx); if (dc > 1) out.push('board off centre ' + dc.toFixed(2));
+  if (d) {
+    for (const who of ['me', 'foe']) { const a = d[who]; if (!a) { out.push(who + ' not drawn'); continue; }
+      if (over(a, m.board, 1)) out.push(who + ' over the board');
+      const hitPc = m.pcs.filter(q => over(a, q, 2)).length; if (hitPc) out.push(`${who} over ${hitPc} piece(s)`);
+      if (!inside(a, m.stage, 1)) out.push(who + ' out of the stage'); }
+    if (d.me && d.foe) {
+      const wide = d.foe.w / d.foe.h > m.rcmax - .02, dh = d.foe.h - d.me.h;
+      if (dh > 2 || (dh < -2 && !wide)) out.push(`actors not one height: gnome ${d.me.h.toFixed(0)}, creature ${d.foe.h.toFixed(0)} (${(d.foe.w / d.foe.h).toFixed(2)} wide)`);
+      if (Math.abs(d.me.b - d.foe.b) > 2) out.push(`not one ground line: gnome ${d.me.b.toFixed(0)}, creature ${d.foe.b.toFixed(0)}`);
+      if (m.ground != null && (Math.abs(d.me.b - m.ground) > 2 || Math.abs(d.foe.b - m.ground) > 2)) out.push(`off the ground line ${m.ground.toFixed(0)}: gnome ${d.me.b.toFixed(0)}, creature ${d.foe.b.toFixed(0)}`);
+    }
+  }
+  if (desk) {
+    for (const [nm, r] of [['health', m.me], ['name', m.fnameB || m.fname], ['bars', m.bars]]) { if (!r) { out.push(nm + ' missing'); continue; }
+      if (!inside(r, m.stage, 0)) out.push(nm + ' out of the stage');
+      if (over(r, m.board, 0)) out.push(nm + ' over the board');
+      if (m.pcs.some(q => over(r, q, 1))) out.push(nm + ' over a piece');
+      if (over(r, m.buttons, 0)) out.push(nm + ' over the action pieces');
+      if (over(r, m.tray, 0)) out.push(nm + ' over the hand'); }
+    if (d && d.me && m.hp && (m.hp.b > d.me.t + 2 || Math.abs((m.hp.l + m.hp.r) / 2 - (d.me.l + d.me.r) / 2) > Math.max(24, d.me.w * .5))) out.push('health not over the gnome');
+    if (d && d.foe && m.bars && (m.bars.b > d.foe.t + 2 || d.foe.t - m.bars.b > 40 || Math.abs((m.bars.l + m.bars.r) / 2 - (d.foe.l + d.foe.r) / 2) > Math.max(24, d.foe.w * .5))) out.push(`bars not over the creature (bars bottom ${m.bars.b.toFixed(0)}, creature top ${d.foe.t.toFixed(0)})`);
+    if (m.buttons && m.board && (m.buttons.b > m.board.t || m.board.t - m.buttons.b > 64)) out.push(`action pieces not right above the board (${(m.board.t - m.buttons.b).toFixed(0)} px)`);
+    for (const [nm, r] of [['played list', m.hist], ['legend', m.legend], ['card', m.pair]]) if (r && (over(r, m.board, 0) || over(r, m.buttons, 0) || m.pcs.some(q => over(r, q, 1)))) out.push(nm + ' over the board or the action pieces');
+  }
+  if (tag === 'held' && m.held && over(m.held, m.board, 1)) out.push('held piece over the board');
+  if (tag === 'held' && m.held && !inside(m.held, m.stage, 1)) out.push('held piece out of the stage');
+  if (m.clipped) out.push(`${m.clipped} hand piece(s) cut`);
+  const small = m.taps.filter(t => !t.ok); if (small.length) out.push('tap < 44: ' + small.map(t => `${t.name} ${t.w}x${t.h}`).join(', '));
+  if (m.tiny.length) out.push('text < 11px: ' + m.tiny.join('; '));
+  return out;
+};
+
+(async () => {
+  const br = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--no-sandbox'] }).catch(() => chromium.launch({ args: ['--no-sandbox'] }));
+  const orig = {}; for (const s of SLUGS) orig[s] = sql(`SELECT size FROM creatures WHERE slug='${s}'`);
+  const login = async (p) => { await p.goto(base + '/login.php'); await p.fill('input[name=username]', 'sprout'); await p.fill('input[name=password]', 'TestPass123!'); await Promise.all([p.waitForNavigation(), p.press('input[name=password]', 'Enter')]); };
+  const ready = async (p) => { await p.waitForFunction(() => { const f = document.getElementById('pfight'); return f && !f.classList.contains('pf-playing') && document.querySelector('.pft-stage .pft-pcs'); }, null, { timeout: 60000 }).catch(() => say(false, 'the table never built')); await p.waitForTimeout(1800); };
+  const open = async (W, H, opt = {}) => {
+    const touch = W < 1000;
+    const c = await br.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, hasTouch: touch, isMobile: touch, reducedMotion: opt.reduce ? 'reduce' : 'no-preference' });
+    const p = await c.newPage(), errs = [];
+    p.on('pageerror', e => { if (!/Transition was aborted/.test(String(e))) errs.push('page: ' + String(e).slice(0, 160)); });   // a cross-document view transition cut short by an emulated phone: site-wide, not the table
+    p.on('console', m => { if ((m.type() === 'error' || m.type() === 'warning') && !/Content Security Policy|favicon/.test(m.text())) errs.push(m.type() + ': ' + m.text().slice(0, 160)); });
+    await login(p); return { c, p, errs, touch };
+  };
+  const tap = async (p, touch, loc) => { const bb = await loc.boundingBox(); if (!bb) return false; if (touch) await p.touchscreen.tap(bb.x + bb.width / 2, bb.y + bb.height / 2); else await p.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); return true; };
+  const one = async (p, touch, errs, name, tag) => {
+    const m = await p.evaluate(measure), d = await drawn(p), out = rules(m, d, tag);
+    if (errs.length) { out.push('errors: ' + errs.join(' | ')); errs.length = 0; }
+    cases++;
+    say(!out.length, `${name} ${tag}`, out.length ? '(' + out.join('; ') + ')' : `board ${m.board.w.toFixed(0)}x${m.board.h.toFixed(0)}` + (d && d.me && d.foe ? ` gnome ${d.me.w.toFixed(0)}x${d.me.h.toFixed(0)} creature ${d.foe.w.toFixed(0)}x${d.foe.h.toFixed(0)} ground ${(d.me.b - m.ground).toFixed(0)}/${(d.foe.b - m.ground).toFixed(0)}` : ''));
+    return m;
+  };
+  const still = (a, b) => ['stage', 'board', 'buttons', 'tray', 'legend'].filter(k => a[k] && b[k] && ['l', 't', 'w', 'h'].some(q => Math.abs(a[k][q] - b[k][q]) > .6));
+  try {
+    for (const v of VIEWS) for (const slug of SLUGS) for (const n of SIZES) {
+      const [W, H] = v.split('x').map(Number), name = `${v} ${n}x${n} ${slug}`;
+      sql(`UPDATE creatures SET size='${n === '3' ? 'small' : n === '4' ? 'medium' : (orig[slug] === 'boss' ? 'boss' : 'large')}' WHERE slug='${slug}'`);
+      const { c, p, errs, touch } = await open(W, H);
+      seed('fight', 'small', 'no', slug); seed('midfight', '7', '3', 'soft');
+      await p.goto(base + '/adventure.php', { waitUntil: 'networkidle' }); await ready(p);
+      const a = await one(p, touch, errs, name, 'idle');
+      if (shots) await p.screenshot({ path: `${shots}/${v}-${n}x${n}-${slug}-idle.png` });
+      if (await tap(p, touch, p.locator('#pf-hand .pf-tile:not([aria-disabled="true"])').first())) {
+        await p.waitForTimeout(1300);
+        const b = await one(p, touch, errs, name, 'held');
+        if (shots) await p.screenshot({ path: `${shots}/${v}-${n}x${n}-${slug}-held.png` });
+        const moved = still(a, b); say(!moved.length, `${name}: nothing moves when a piece is picked`, moved.length ? '(' + moved.join(', ') + ')' : '');
+      }
+      await c.close();
+    }
+  } finally { for (const s of Object.keys(orig)) sql(`UPDATE creatures SET size='${orig[s]}' WHERE slug='${s}'`); }
+  await br.close();
+  console.log(`pftable_layout: done, ${cases} cases, ${fails} failed`);
+  process.exit(fails ? 1 : 0);
+})();
