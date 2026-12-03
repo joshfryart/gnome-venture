@@ -170,6 +170,20 @@ const rules = (m, d, tag) => {
       }
       await c.close();
     }
+    // ---- the phone is turned and the window resized in the middle of a fight, a piece in the hand: every rule holds again in each shape, and back
+    if (process.env.TURN || FULL || process.env.LONG) {
+      const slug = SLUGS[0]; seed('fight', 'small', 'no', slug); seed('midfight', '7', '3', 'soft');
+      const { c, p, errs, touch } = await open(390, 664);
+      await p.goto(base + '/adventure.php', { waitUntil: 'networkidle' }); await ready(p);
+      await tap(p, touch, p.locator('#pf-hand .pf-tile:not([aria-disabled="true"])').first()); await p.waitForTimeout(1300);
+      for (const [W, H] of [[664, 390], [390, 664], [844, 390], [1280, 800], [412, 915], [390, 664]]) {
+        await p.setViewportSize({ width: W, height: H }); await p.waitForTimeout(1600);
+        for (let i = errs.length - 1; i >= 0; i--) if (/Viewport size changed|Transition was (aborted|skipped)/.test(errs[i])) errs.splice(i, 1);   // the site's page transition, cut short by the resize: not the fight's
+        await one(p, touch, errs, `turned to ${W}x${H} with a piece held (${slug})`, 'held');
+        if (shots) await p.screenshot({ path: `${shots}/turned-${W}x${H}.png` });
+      }
+      await c.close();
+    }
     // ---- the shapes play rarely shows (LONG=1 or FULL=1): long names, extreme numbers, a full and an empty hand, a long and an empty Played list, no environment, no picture at all
     if (process.env.LONG || FULL) {
       const fs = require('fs'), edge = (...a) => execSync(`php -d display_errors=1 ${here}/pftable_edge_seed.php ${game} ${a.join(' ')}`).toString().trim();

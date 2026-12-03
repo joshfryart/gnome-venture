@@ -58,6 +58,7 @@
     var hr = root.querySelector('.pfc-histrow'); if (hr) { S.hist = hr; S.histHome = { p: hr.parentNode, n: hr.nextSibling }; wrap.appendChild(hr); }   // the played list too (a landscape phone keeps it in v1's rail: placeHist)
     ['pft-seat', 'pft-spot pft-spot-me', 'pft-spot pft-spot-foe'].forEach(function (c) { var z = el('div', c); z.setAttribute('aria-hidden', 'true'); wrap.appendChild(z); });   // the portrait zones (pftable.css): empty boxes the script measures
     S.seat = wrap.querySelector('.pft-seat'); S.spotMe = wrap.querySelector('.pft-spot-me'); S.spotFoe = wrap.querySelector('.pft-spot-foe');
+    var hint = root.querySelector('.pf-buttons > #pf-hint'); if (hint && hint.nextElementSibling) hint.parentNode.appendChild(hint);   // the chain reads Box, Undo, End turn, Flip, Run, Hint: Hint goes last in the markup too, so the Tab key walks the pieces in the order they are seen
     root.classList.add('pft-built');
     fit(S); mountEngine(S); fpsWatch(S);
     var ro = window.ResizeObserver ? new ResizeObserver(function () { if (!root.isConnected) return ro.disconnect(); fit(S); }) : null;
@@ -275,6 +276,7 @@
   /* size and place the tilted board, and the creature, to the stage */
   function fit(S) {
     placeHist(S);
+    if (S.fl && !S.reQ) S.reQ = setTimeout(function () { S.reQ = 0; if (S.root.isConnected) rehold(S); }, 160);   // after the actors have been placed again (mountEngine, 120 ms)
     if (S.eng && (Math.abs(S.wrap.clientWidth - S.feW) > 4 || Math.abs(S.wrap.clientHeight - S.feH) > 4)) { clearTimeout(S.feT); S.feT = setTimeout(function () { if (S.root.isConnected) mountEngine(S); }, 120); }
     var w = S.wrap.clientWidth, h = S.wrap.clientHeight, b = S.board, bw = b.offsetWidth, bh = b.offsetHeight; if (!w || !h || !bw || !bh) return;
     var Z = zones(S);
@@ -384,6 +386,15 @@
     S.wrap.classList.add('pft-holding');
     f.style.transform = T(a.x, a.y, 1, 0, 0, w, h);
     fly(f, [{ transform: T(a.x, a.y, 1, 0, 0, w, h) }, { transform: T(hp.x, hp.y, S.hs || .95, 0, 0, w, h) }], 520, null, function () { f.classList.add('pft-held'); });
+  }
+  /* the stage changed size or shape under a held piece (the phone was turned, the window resized): the copy takes the hand piece's new size and goes to the gnome's hand as it now
+     stands, at once. Without this it stayed where the old layout had it: over the board, or outside the stage. */
+  function rehold(S) {
+    var o = S.fl; if (!o || o.committed || !o.tile.isConnected) return;
+    var r = o.tile.getBoundingClientRect(), w = Math.max(40, r.width), h = Math.max(30, r.height), hp = heldPt(S, w, h);
+    if (o.hp && Math.abs(hp.x - o.hp.x) < 1 && Math.abs(hp.y - o.hp.y) < 1 && Math.abs(w - o.w) < 1) return;
+    try { (o.el.getAnimations ? o.el.getAnimations() : []).forEach(function (a) { a.cancel(); }); } catch (e) {}
+    o.w = w; o.h = h; o.hp = hp; o.el.style.width = w + 'px'; o.el.style.height = h + 'px'; o.el.style.transform = T(hp.x, hp.y, S.hs || .95, 0, 0, w, h); o.el.classList.add('pft-held');
   }
   function retire(S, back) {
     var o = S.fl; S.fl = null; S.wrap.classList.remove('pft-holding'); if (!o) return;

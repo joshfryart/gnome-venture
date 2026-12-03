@@ -141,12 +141,14 @@
 .pf-table .pf-barhint::before { left: 85%; }
 
 /* ================= Portrait phone (claude/proposal-table-layout.md section 1, with the owner's notes) =================
-   Only for a phone held upright (the fitted one-column fight: not the landscape rails, not the desktop columns). The stage takes the room of the old dock row,
+   For a phone held upright and every other window that is neither the landscape rails nor the desktop (v1 shows its one-column fight in all of them: a small landscape
+   window under 560 px wide, a landscape window under 1000 px wide and 600 px high or more, a browser zoomed to 200%). The media test below is the exact rest of the two
+   others, written without "not" (old Safari). Before, such a window fell back to the first table sketch: a 165 px gnome, a 28 px creature. The stage takes the room of the old dock row,
    the hand moves up into the stage's front strip (the apron), the actors stand on that strip at the table's front corners, one size for both,
    the board fills its seat, and the action buttons are puzzle pieces in one chain (variant A, End turn in the middle).
    The zones are boxes here; pftable.js reads them (.pft-seat, .pft-spot-me, .pft-spot-foe), so the numbers are tuned in CSS, not in the script. */
 .pft-seat, .pft-spot { display: none; position: absolute; pointer-events: none; visibility: hidden; }
-@media (orientation: portrait) and (max-width: 999px) {
+@media (orientation: portrait) and (max-width: 999px), (orientation: landscape) and (max-width: 559px), (orientation: landscape) and (max-width: 999px) and (min-height: 600px) {
   #pfight.pf-table.pft-built.pfv-fit {
     --pft-hw: min(74px, calc((100vw - 40px) / 4.6));   /* a hand piece: five fit between the 14 px side paddings */
     --pft-handh: calc(var(--pft-hw) * .89 + 10px);     /* the hand strip: a piece (82 x 73 art) + 6 over + 4 under */
@@ -212,7 +214,7 @@
 
 /* ---- shared by the portrait phone, the landscape phone (the rails) and the desktop: the stage zones, the one-box creature card, the action buttons as puzzle pieces.
    The button rules carry #pfight#pfight: pfv1.css styles the landscape buttons with "html body #pfight.pf-v1.pf-v1.pf-v1 > .pf-buttons :is(#pf-undo, ...)" (two ids), and these must win there too. */
-@media (orientation: portrait) and (max-width: 999px), (orientation: landscape) and (max-height: 599px) and (min-width: 560px), (min-width: 1000px) and (min-height: 600px) {
+@media all {   /* the three layouts between them take every window (see the one-column test above) */
   /* stage zones */
   .pf-table.pft-built .pft-stage > .pft-seat { display: block; left: var(--pft-gutter); right: var(--pft-gutter); top: var(--pft-rise); bottom: calc(var(--pft-handh) + var(--pft-apron)); }   /* its top is moved under the cards by the script */
   /* the actors: ONE box height for the gnome and the creature, feet on one ground line. The spots measure the most (--pft-act); pftable.js fit() centres the board and sets
@@ -296,10 +298,10 @@
   html body #pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons :is(.pf-box, #pf-undo, #pf-go, #pf-flip, #pf-hint, .pf-runf .btn):not(:disabled):active { transform: translateY(2px); filter: none; box-shadow: none; }
   html body #pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons :is(.pf-box, #pf-undo, #pf-go, #pf-flip, #pf-hint, .pf-runf .btn):focus-visible { outline: 2px solid #a9d6ea; outline-offset: 2px; z-index: 3; }
 }
-@media (orientation: portrait) and (max-width: 999px) and (max-height: 700px) {
+@media (orientation: portrait) and (max-width: 999px) and (max-height: 700px), (orientation: landscape) and (max-width: 559px) {
   #pfight.pf-table.pft-built.pfv-fit { --pft-hintl: 16px; }
 }
-@media (orientation: portrait) and (max-width: 999px) and (max-width: 370px) {
+@media (max-width: 370px) {
   /* 360 wide with all six pieces (Run too): tighter labels, so End turn keeps its whole word. The text stays clear of the knob (14 px) and the blank (16 px);
      every piece keeps at least 44 x 44 px of its own (the icon pieces 60 px wide, 16 of it under the next piece's blank) */
   html body #pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons :is(#pf-undo, #pf-go, #pf-flip, #pf-hint, .pf-runf .btn) { padding-left: 18px; padding-right: 16px; font-size: 14px; letter-spacing: 0; }
@@ -309,14 +311,14 @@
   html body #pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons:not(:has(#pf-hint)) .pf-runf .btn { padding-right: 8px; }
   html body #pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons #pf-go { font-size: 15px; }
 }
-@media (orientation: portrait) and (max-width: 340px) {
+@media (max-width: 340px) {
   /* 320 wide with all six pieces: 13 px words and End turn's padding down to the knob and the blank, so its word clears Undo's knob (it lay over it) */
   html body #pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons :is(#pf-undo, #pf-go, #pf-flip, #pf-hint, .pf-runf .btn) { font-size: 13px; }
   html body #pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons :is(#pf-undo, #pf-flip) { padding-left: 17px; padding-right: 15px; }
   html body #pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons #pf-go { font-size: 12.5px; letter-spacing: -.02em; padding-left: 16px; padding-right: 14px; }
   html body #pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons #pf-go:not(.pfv-pass):not(:disabled)::before { left: 18px; right: 18px; }
 }
-@media (orientation: portrait) and (max-width: 999px) and (prefers-reduced-motion: reduce), (orientation: landscape) and (max-height: 599px) and (min-width: 560px) and (prefers-reduced-motion: reduce), (min-width: 1000px) and (min-height: 600px) and (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) {
   html body #pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons :is(.pf-box, #pf-undo, #pf-go, #pf-flip, #pf-hint, .pf-runf .btn), html body #pfight#pfight.pf-table.pft-built.pfv-fit .pfv-pair .pf-opts .btn.pf-chipbtn { transition: none; }
 }
 
