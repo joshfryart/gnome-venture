@@ -47,3 +47,9 @@ dialog.trailpop.pfst.pfst-wait .pickbox { visibility: hidden; }
   dialog.trailpop.pfst .pfst-res > .res.pfv { width: 100%; box-sizing: border-box; }
   dialog.trailpop.pfst #pfight.pf-v1.pfv-fit { border-radius: 10px; box-shadow: 0 6px 28px rgba(0, 0, 0, .55); }
 }
+
+/* a landscape phone: the fight panel fills the dialog box, which pfstage.js makes the whole window (visBox); the table look's 820 px cap is centred in it */
+@media (orientation: landscape) and (max-height: 599px) and (min-width: 560px) {
+  html body dialog.trailpop.pfst #pfight#pfight.pf-v1.pfv-fit { margin-inline: auto; }
+  html:has(dialog.trailpop.pfst), html:has(dialog.trailpop.pfst) body { overflow: hidden; }
+}

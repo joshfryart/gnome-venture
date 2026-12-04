@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.9.92
+- **Landscape phone, Trail fight with `pfight_stage` on.** The fight was fitted to the map column (about 60% of the screen) and its panels were cut off at the column's edge; the puzzle table look was squeezed into a narrow strip. On a landscape phone (the fight's rails layout) the fight now takes the whole window. Files: `assets/pfstage.js` (`visBox`), `assets/pfstage.css`. Checked at 1000x466 and 844x390 with the table look on and off.
+
 ## 2.9.91
 - **Puzzle table look, layout pass (setting `pfight_table`, off by default; hidden feature, no player news).** Portrait phones, landscape phones and desktop each have a layout built from the stage: the hand under the board, gnome and creature one height on one ground line, a centred board that keeps its size while the actors shrink, action buttons as interlocking puzzle pieces (44 px taps), health over the gnome and the creature's name and Yield bar over the creature, and on desktop the history, the piece card and the environment across the top. Placed pieces lie flat on the tilted board like a puzzle; a thrown piece still flies upright and flattens as it lands. The lost-turn bubble reads "Loses its turn". Files: `assets/pftable.js`, `assets/pftable.css`, `assets/img/pfight/btn/*`, `includes/pfight_game.php`. Tests: `tests/pftable.sh` (also `PBOX_RULES=new`), `tests/pftable_layout.sh`, `tests/pf_tapskip.sh`. Notes: `claude/table-ui-final.md`, `claude/table-ui-rules.md`, `claude/plan-puzzle-table.md`.
 
