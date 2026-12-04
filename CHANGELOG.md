@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.9.96
+- **Puzzle table look (phones): the Played list and the turn chips share the space above the board.** Left half: the Played list (newest first). Right half: the turn chips, what the creature aims at and the guard text (what comes next). On a portrait phone the sky above the board is used (up to 170 px); on a landscape phone the board gives up about 50 px of height for it, and the right rail keeps Environment, the action pieces and the piece card. The desktop keeps its own three-up layout. If there is not room (under 48 px) the chips and list go back to where they were. Files: `assets/pftable.js` (`placeSky`), `assets/pftable.css`. Tests: `pftable.sh`, `pf_tapskip.sh`, `pftable_layout.sh` (85 cases) pass; the layout test hides the sky when it reads the actors.
+
 ## 2.9.95
 - **Puzzle table look: End turn / first move no longer flash the plain board.** The frozen copy of the old fight (kept over the new one until it is drawn) had its ids stripped, so none of the table CSS applied to it and the plain v1 layout showed for a moment. With the table built, the copy keeps its ids (it sits after the new fight, so lookups still find the new one) and stays until the new stage is built. Files: `assets/pfboardv1.js`. `pftable.sh` passes.
 
