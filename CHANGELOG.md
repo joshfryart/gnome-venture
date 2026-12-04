@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.9.95
+- **Puzzle table look: End turn / first move no longer flash the plain board.** The frozen copy of the old fight (kept over the new one until it is drawn) had its ids stripped, so none of the table CSS applied to it and the plain v1 layout showed for a moment. With the table built, the copy keeps its ids (it sits after the new fight, so lookups still find the new one) and stays until the new stage is built. Files: `assets/pfboardv1.js`. `pftable.sh` passes.
+
 ## 2.9.94
 - **Trail map bigger on a landscape phone (pinned Trail strip).** The map now runs under the top of the pinned "On the Trail" strip (only half the strip's height is kept clear, was all of it plus 20 px), and the caption and find / way-on legend under the map are not drawn there (the text panel says the same), so the text column is narrower. At 1000x456 the map goes from 402 to 438 px wide (+9%); the strip covers the map's bottom row. Files: `assets/dock.css`.
 
