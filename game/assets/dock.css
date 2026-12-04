@@ -2142,7 +2142,10 @@ body.dock-on:has(#pfight.pf-v1, #pfi:not([hidden])) .dockroot .dk-msg { display:
 /* 2.9.82: while the Trail strip is pinned open above the dock (dock.js: body.dock-pinstrip, --dock-strip-h = its height), the map shrinks so its bottom stays
    above the strip (the page's own top padding and the map's frame are the 20px) instead of being covered */
 @media (orientation: landscape) {
-  html body.dock-on.dock-pinstrip .advgrid:has(> .mapcol > .trailstrip) { --mapw: min(680px, 52vw, max(160px, calc((100dvh - var(--dock-h, 106px) - var(--dock-strip-h, 0px) - 20px) * 9 / 7))); }
+  /* 2.9.94 (Josh: the map is too small, the text column too wide): the map may run under the top of the pinned strip (only half of the strip's height is kept clear, the bottom row of
+     tiles is partly under it), and the caption and the find / way-on legend under the map (the text panel says the same) are not drawn, so the text column gets what is left. */
+  html body.dock-on.dock-pinstrip .advgrid:has(> .mapcol > .trailstrip) { --mapw: min(680px, 56vw, max(160px, calc((100dvh - var(--dock-h, 106px) - var(--dock-strip-h, 0px) * .5 - 14px) * 9 / 7))); }
+  html body.dock-on.dock-pinstrip .advgrid:has(> .mapcol > .trailstrip) .tmwrap > :is(.tmcap, .tmlegend) { display: none; }
 }
 
 /* 2.9.89: the same status sheet in portrait (assets/dock-sheet.js, opened from the header's pill row where the dock is not drawn). A bottom sheet fitted to the

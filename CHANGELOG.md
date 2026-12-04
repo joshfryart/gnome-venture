@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.9.94
+- **Trail map bigger on a landscape phone (pinned Trail strip).** The map now runs under the top of the pinned "On the Trail" strip (only half the strip's height is kept clear, was all of it plus 20 px), and the caption and find / way-on legend under the map are not drawn there (the text panel says the same), so the text column is narrower. At 1000x456 the map goes from 402 to 438 px wide (+9%); the strip covers the map's bottom row. Files: `assets/dock.css`.
+
 ## 2.9.93
 - **Puzzle table look: End turn no longer flashes the plain board.** After End turn the new fight is swapped in and the table stage was built a few frames later (about 130 ms of the plain v1 layout). The fight's contents now stay hidden on the panel until the stage is built (`pftable.css`); if the stage cannot be built within 5 s the plain board is shown (`pftable.js`). Measured: about 8 frames of plain layout before, 1 after. `pftable.sh`, `pf_tapskip.sh` and the layout test pass.
 
