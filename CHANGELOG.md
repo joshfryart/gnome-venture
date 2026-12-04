@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.9.93
+- **Puzzle table look: End turn no longer flashes the plain board.** After End turn the new fight is swapped in and the table stage was built a few frames later (about 130 ms of the plain v1 layout). The fight's contents now stay hidden on the panel until the stage is built (`pftable.css`); if the stage cannot be built within 5 s the plain board is shown (`pftable.js`). Measured: about 8 frames of plain layout before, 1 after. `pftable.sh`, `pf_tapskip.sh` and the layout test pass.
+
 ## 2.9.92
 - **Landscape phone, Trail fight with `pfight_stage` on.** The fight was fitted to the map column (about 60% of the screen) and its panels were cut off at the column's edge; the puzzle table look was squeezed into a narrow strip. On a landscape phone (the fight's rails layout) the fight now takes the whole window. Files: `assets/pfstage.js` (`visBox`), `assets/pfstage.css`. Checked at 1000x466 and 844x390 with the table look on and off.
 

@@ -519,3 +519,6 @@ html body #pfight#pfight.pf-table .pfb2r-tiles .st span, html body #pfight#pfigh
   /* the engine's round ground shadows stay where it placed the actors (they are moved and scaled to the ground line): the drawn feet shadow is enough */
   .pf-table.pft-built .pft-fe .fe-sh { display: none; }
 }
+
+/* End turn swaps a new fight in (site.js) and the stage is built a few frames later (the v1 script draws the board after the swap): until then the plain v1 layout flashed. The fight's contents wait hidden on the panel's own felt; pftable.js removes pf-table when it cannot build. */
+#pfight.pf-table:not(.pft-built) > * { visibility: hidden; transition: none; animation: none; }

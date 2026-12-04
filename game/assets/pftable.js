@@ -35,7 +35,7 @@
     var tries = 0;
     needEngine(function wait() {
       if (!root.isConnected) return;
-      if (!root.querySelector('.pfv-bwrap') || !root.querySelector('.pfb-world') || !root.querySelector('.pfc-top')) { if (tries++ < 100) setTimeout(wait, 50); return; }
+      if (!root.querySelector('.pfv-bwrap') || !root.querySelector('.pfb-world') || !root.querySelector('.pfc-top')) { if (tries++ < 100) setTimeout(wait, 50); else root.classList.remove('pf-table'); return; }   // never leave the fight hidden: after 5 s the plain v1 board stays
       try { build(root); } catch (e) { root.classList.remove('pf-table'); try { console.warn('pftable: off for this fight', e); } catch (x) {} }
     });
   }
