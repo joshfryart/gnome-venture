@@ -56,6 +56,7 @@
     var st = el('div', 'pft-stars'); st.textContent = '✦✦✦'; st.setAttribute('aria-hidden', 'true'); wrap.appendChild(st);
     wrap.appendChild(top);   // the status row becomes an overlay of the stage (pftable.css)
     var hr = root.querySelector('.pfc-histrow'); if (hr) { S.hist = hr; S.histHome = { p: hr.parentNode, n: hr.nextSibling }; wrap.appendChild(hr); }   // the played list too (a landscape phone keeps it in v1's rail: placeHist)
+    var rw = root.querySelector('#pfv-row'); if (rw) { S.row = rw; S.rowHome = { p: rw.parentNode, n: rw.nextSibling }; S.sky = el('div', 'pft-sky'); wrap.appendChild(S.sky); }   // 2.9.96: the sky above the board holds the Played list (left half) and the turn chips and aim (right half), when there is room (placeSky)
     ['pft-seat', 'pft-spot pft-spot-me', 'pft-spot pft-spot-foe'].forEach(function (c) { var z = el('div', c); z.setAttribute('aria-hidden', 'true'); wrap.appendChild(z); });   // the portrait zones (pftable.css): empty boxes the script measures
     S.seat = wrap.querySelector('.pft-seat'); S.spotMe = wrap.querySelector('.pft-spot-me'); S.spotFoe = wrap.querySelector('.pft-spot-foe');
     var hint = root.querySelector('.pf-buttons > #pf-hint'); if (hint && hint.nextElementSibling) hint.parentNode.appendChild(hint);   // the chain reads Box, Undo, End turn, Flip, Run, Hint: Hint goes last in the markup too, so the Tab key walks the pieces in the order they are seen
@@ -283,8 +284,16 @@
   function actRect(S, id) { var a = S.eng && S.eng.acts && S.eng.acts[id]; return a && a.body ? rel(S, a.body.getBoundingClientRect()) : null; }
 
   /* the Played list: on the stage, or (pftable.css sets --pft-hist: rail, the landscape phone and the desktop) back where v1 put it, in the right rail. Checked on every fit (a turn of the phone). */
+  function placeSky(S, on) {
+    if (!S.sky || !S.hist || !S.row || !S.histHome || !S.histHome.p || !S.rowHome.p) return;
+    if (on === !!S.skyOn) return;
+    S.skyOn = on; S.root.classList.toggle('pft-sky-on', on);
+    if (on) { S.sky.appendChild(S.hist); S.sky.appendChild(S.row); return; }
+    S.rowHome.p.insertBefore(S.row, S.rowHome.n && S.rowHome.n.parentNode === S.rowHome.p ? S.rowHome.n : null);
+    S.wrap.appendChild(S.hist); placeHist(S);
+  }
   function placeHist(S) {
-    var hr = S.hist, home = S.histHome; if (!hr || !home || !home.p) return;
+    var hr = S.hist, home = S.histHome; if (!hr || !home || !home.p || S.skyOn) return;
     var rail = getComputedStyle(S.root).getPropertyValue('--pft-hist').trim() === 'rail';
     if (rail && hr.parentNode === S.wrap) home.p.insertBefore(hr, home.n && home.n.parentNode === home.p ? home.n : null);
     else if (!rail && hr.parentNode !== S.wrap) S.wrap.appendChild(hr);
@@ -334,6 +343,12 @@
       var dh = bh * cos * S.k, cy = Math.max((st + sb) / 2, sb - dh / 2);   // a board held to the width (the actors beside it) stands on the front of its seat, by the actors' feet
       S.root.style.setProperty('--pft-dx', Math.round(cx - bx) + 'px'); S.root.style.setProperty('--pft-dy', Math.round(cy - by) + 'px');
       S.root.style.setProperty('--pft-btnshift', (info ? Math.max(0, Math.round(cy - dh / 2 - st)) : 0) + 'px');   // the action pieces stay right above the board when it does not fill its seat
+      var skyT = cb + 4, skyB = cy - dh / 2 - Math.min(rise, 10) - 2, skyH = Math.min(170, Math.floor(skyB - skyT));   // flat pieces lie on the board: only a thrown or held one rises above it
+      if (info || !S.sky) placeSky(S, false);
+      else {
+        placeSky(S, S.skyOn ? skyH >= 36 : skyH >= 48);   // a little hysteresis: moving the chips out of the top row changes the stage's height
+        if (S.skyOn) { S.root.style.setProperty('--pft-skyt', Math.round(skyT) + 'px'); S.root.style.setProperty('--pft-skyh', Math.max(0, skyH) + 'px'); }
+      }
       S.root.classList.add('pft-nohist');
       if (S.world) queueSync(S);
       return;

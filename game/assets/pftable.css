@@ -350,7 +350,7 @@ html body #pfight#pfight.pf-table .pfb2r-tiles .st span, html body #pfight#pfigh
     --pft-gutter: 4px;                            /* the seat's outer limit: pftable.js narrows it to the room between the gnome and the creature as drawn */
     --pft-handh: 6px;                             /* no hand strip here: the actors' feet stand just above the stage's bottom edge */
     --pft-apron: 10px;
-    --pft-rise: 24px;                             /* the far row's upright pieces are tall here (big cells): keep them under the cards */
+    --pft-rise: 74px;                             /* 24 px for the far row's upright pieces, and 50 px of sky for the Played list and the turn chips (placeSky) */
     --pft-hold-scale: .95;
     --pft-cardw: min(44cqw, 230px);
     --pc1: 3; --rdock: 3; --rbtn: 5; }
@@ -522,3 +522,19 @@ html body #pfight#pfight.pf-table .pfb2r-tiles .st span, html body #pfight#pfigh
 
 /* End turn swaps a new fight in (site.js) and the stage is built a few frames later (the v1 script draws the board after the swap): until then the plain v1 layout flashed. The fight's contents wait hidden on the panel's own felt; pftable.js removes pf-table when it cannot build. */
 #pfight.pf-table:not(.pft-built) > * { visibility: hidden; transition: none; animation: none; }
+
+/* 2.9.96: the sky above the board: the Played list on the left half, the turn chips and the aim (what comes next) on the right half (pftable.js placeSky) */
+.pft-sky { display: none; }
+.pf-table.pft-sky-on .pft-sky { position: absolute; z-index: 4; left: 1.5cqw; right: 1.5cqw; top: var(--pft-skyt, 0); height: var(--pft-skyh, 0); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; overflow: hidden; }
+.pf-table .pft-sky > .pfc-histrow { position: relative; left: auto; top: auto; width: auto; max-height: none; height: 100%; margin: 0; padding: 4px 6px; background: #3d2a1c; border: 2px solid var(--pft-thread); box-sizing: border-box; display: block; overflow: hidden; visibility: visible; grid-column: 1; -webkit-mask-image: linear-gradient(#000 calc(100% - 14px), transparent); mask-image: linear-gradient(#000 calc(100% - 14px), transparent); }
+.pf-table .pft-sky > .pfc-histrow::before { content: "PLAYED"; display: block; font: 700 9px/1.2 system-ui, sans-serif; letter-spacing: .08em; color: #c9a96e; margin-bottom: 2px; }
+.pf-table .pft-sky > .pfc-histrow .pf-hist { display: flex; flex-direction: column; gap: 3px; margin: 0; padding: 0; overflow: hidden; max-height: none; }
+.pf-table .pft-sky > .pfc-histrow .pf-chip { flex: none; min-height: 0; max-width: none; width: 100%; white-space: normal; }
+.pf-table .pft-sky > .pfv-row { grid-column: 2; position: relative; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 3px; height: 100%; max-height: none; margin: 0; padding: 4px 6px; background: #3d2a1c; border: 2px solid var(--pft-thread); box-sizing: border-box; overflow: hidden; }
+.pf-table .pft-sky > .pfv-row .tg { flex: 0 0 auto; max-width: 100%; min-width: 0; height: auto; min-height: 22px; white-space: normal; }
+.pf-table .pft-sky > .pfv-row .tg.aim { flex: 1 1 100%; order: 9; }
+.pft-stage.pft-holding > .pft-sky > .pfc-histrow { visibility: visible; }
+
+.pf-table .pft-sky > .pfc-histrow .pf-chip { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 3px; height: auto; padding: 2px 4px; font-size: 11px; line-height: 1.2; overflow: hidden; }
+.pf-table .pft-sky > .pfc-histrow .pf-chip .pfh-txt { font-size: 11px; display: inline; overflow-wrap: anywhere; }
+@container (max-height: 330px) { .pf-table .pft-sky > .pfc-histrow, .pf-table .pft-sky > .pfv-row { padding: 2px 4px; } }
