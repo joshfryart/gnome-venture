@@ -1,0 +1,33 @@
+/* Mockup C, "stage above": gnome and creature face each other on a stage over the board; side columns hold the lists and the buttons; hand under the board. */
+body { --band: clamp(136px, 23vh, 260px); --act: min(calc(var(--band) - 30px), 13vw); --side: clamp(250px, 23vw, 380px); --cellmax: clamp(120px, 11.5vw, 200px); --tilemax: clamp(96px, 8.6vw, 168px); }
+.lc { display: grid; grid-template-columns: var(--side) minmax(0, 1fr) var(--side); grid-template-rows: var(--band) minmax(0, 1fr) auto; }
+
+.scene { grid-column: 1 / -1; position: relative; display: grid; grid-template-columns: minmax(150px, 1fr) auto minmax(130px, 400px) auto minmax(232px, 1fr); align-items: end; gap: 14px; padding: 0 16px; border-bottom: 2px dashed var(--line); overflow: hidden; }
+.scene .sky { background: repeating-linear-gradient(90deg, rgba(0, 0, 0, .12) 0 90px, transparent 90px 210px) 0 100% / 100% 38% no-repeat, linear-gradient(#16242e 0, #1b2d38 62%, #1d3320 62.2%, #2a4424 100%); }
+.scene .wtx { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 5px; align-self: center; min-width: 0; max-width: 300px; }
+.w-me { justify-self: end; width: 100%; text-align: right; }
+.w-me .tags { justify-content: flex-end; }
+.w-foe { width: 100%; }
+.nmrow { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; }
+.scene .aim { min-height: 44px; padding: 3px 8px; }
+.scene .rule { flex: none; height: 44px; padding: 0 9px; }
+.scene .bars .bar { min-width: 70px; }
+.scene .aim .lab { margin-bottom: 1px; }
+.s-mid { position: relative; z-index: 1; align-self: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-width: 0; }
+.turn { display: flex; align-items: center; gap: 10px; }
+.s-mid .hint { min-height: 58px; }
+.s-me .heldpc, .sp-me .heldpc { right: calc(var(--tile) * -.6); bottom: 30%; }
+.sp-me { margin-right: calc(var(--tile) * .6); }
+.sp-foe .bubble { left: -22px; top: 4px; }
+.sp-foe { margin-left: 22px; }
+.sp-foe .bubble::after { right: auto; left: 30px; }
+@media (max-height: 760px), (max-width: 1100px) { .scene .aim .lab { display: none; } .scene .wtx { gap: 3px; } .s-mid .hint { font-size: 13px; } .scene { gap: 10px; } }
+
+.side { grid-row: 2 / 4; display: flex; flex-direction: column; gap: 8px; min-height: 0; padding: 10px 12px; background: #241710; }
+.s-l { grid-column: 1; border-right: 2px solid #5a3f2b; } .s-r { grid-column: 3; border-left: 2px solid #5a3f2b; }
+.side .played { flex: 1 1 0; }
+.side .tools .tool { flex: 1 1 48px; }
+.side .spacer { flex: 1; }
+.side .card { flex: none; height: 84px; }
+.lc .seat { grid-column: 2; grid-row: 2; padding: 12px 6px 18px; background: linear-gradient(#24391f, #2a4424); }
+.lc .hand { grid-column: 2; grid-row: 3; padding: 6px 10px; min-height: clamp(92px, 14.5vh, 160px); background: #241710; border-top: 2px dashed var(--line); }
