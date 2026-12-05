@@ -49,7 +49,7 @@ $jar = tempnam(sys_get_temp_dir(), 'lfs');
 $get = function (string $path) use ($BASE, $jar): string {
     $c = curl_init($BASE . '/' . $path);
     curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_COOKIEJAR => $jar, CURLOPT_COOKIEFILE => $jar, CURLOPT_FOLLOWLOCATION => true]);
-    $h = (string)curl_exec($c); curl_close($c); return $h;
+    $h = (string)curl_exec($c); unset($c); return $h;
 };
 $h = $get('login.php');
 $c = curl_init($BASE . '/login.php');

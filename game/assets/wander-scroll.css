@@ -252,10 +252,12 @@ body[data-area] main .wscroll h1.ws-ttl, main .wscroll h1.ws-ttl, main .wscroll 
 
 /* landscape and wider: the header, the Latest slip and the found card sit over the map; the rail is one row under the scroll */
 @media (min-width: 700px), (orientation: landscape) and (min-width: 560px) {
-  .wscroll { --sw: 160px; --mh: 210px; --rw: 42px; --gyf: .71; --gk: .75; --fh: 50px; --fdx: 170px; --fup: -14px; --gy0: -241px; --tw: 244px; --ML: calc(var(--rw) + 5px); display: block; padding-top: 0; }
-  .wscroll .ws-head { position: absolute; z-index: 6; left: calc(var(--ML) + 6px); top: calc(var(--MT) + 9px); max-width: calc(50% - var(--ML) - 30px); padding: 3px 8px 5px; background: rgba(42,26,16,.94); border: 2px solid var(--line); border-radius: 4px; box-shadow: 2px 3px 0 rgba(20,10,4,.45); }
+  .wscroll { --sw: 160px; --mh: 210px; --rw: 42px; --gyf: .71; --gk: .75; --fh: 50px; --fdx: 170px; --fup: -14px; --gy0: -241px; --tw: 244px; --ML: calc(var(--rw) + 5px); display: block; padding-top: 0;
+    /* the Latest slip's left edge (--slw wide): near the middle, and never under the tag (8px before it); the header ends 8px before the slip, so a long place name or a wider font is cut short (…) instead of running under the slip */
+    --slw: 158px; --sll: min(calc(50% - 30px), calc(100% - var(--ML) - var(--tw) - var(--slw) - 14px)); }
+  .wscroll .ws-head { position: absolute; z-index: 6; left: calc(var(--ML) + 6px); top: calc(var(--MT) + 9px); max-width: calc(var(--sll) - var(--ML) - 14px); padding: 3px 8px 5px; background: rgba(42,26,16,.94); border: 2px solid var(--line); border-radius: 4px; box-shadow: 2px 3px 0 rgba(20,10,4,.45); }
   .wscroll .ws-chip { background: transparent; }
-  .wscroll .ws-slip { position: absolute; left: calc(50% - 30px); top: calc(var(--MT) + 14px); width: 158px; overflow: hidden; transform: rotate(-.8deg); font-size: 11.5px; line-height: 14px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; }
+  .wscroll .ws-slip { position: absolute; left: var(--sll); top: calc(var(--MT) + 14px); width: var(--slw); overflow: hidden; transform: rotate(-.8deg); font-size: 11.5px; line-height: 14px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; }
   .wscroll .ws-card { position: absolute; left: calc(var(--ML) + 4px); top: calc(5px + var(--MT) + var(--mh) - 58px); width: 330px; max-width: calc(50% - var(--ML) - 4px); height: 54px; box-sizing: border-box; }
   .wscroll .ws-rail { grid-template-columns: minmax(0, 170fr) minmax(0, 185fr) minmax(0, 186fr) minmax(0, 186fr) minmax(0, 78fr) minmax(0, 60fr); margin-top: 7px; }
   .wscroll .ws-rail > * { order: 0; }
@@ -271,11 +273,13 @@ body[data-area] main .wscroll h1.ws-ttl, main .wscroll h1.ws-ttl, main .wscroll 
 }
 /* a short landscape phone (the dock at 75%): a little less map, so the rail sits above the dock */
 @media (min-width: 700px) and (max-height: 400px), (orientation: landscape) and (min-width: 560px) and (max-height: 400px) { .wscroll { --mh: 194px; --gy0: -249px; } .wscroll .ws-b { min-height: 44px; } .wscroll .ws-rail { margin-top: 6px; } }
-@media (min-width: 760px) and (max-width: 879px) { .wscroll { --tw: 214px; } .wscroll .ws-slip { width: 140px; left: calc(50% - 30px); } .wscroll .ws-card { width: 300px; } }
+/* 760 to 879 px: header, slip and tag do not fit side by side at full size: the slip sits right before the tag, and the chip takes two lines when the header's room is too narrow for one */
+@media (min-width: 760px) and (max-width: 879px) { .wscroll { --tw: 214px; --slw: 140px; --sll: calc(100% - var(--ML) - var(--tw) - var(--slw) - 14px); } .wscroll .ws-chip { display: block; white-space: normal; line-height: 20px; padding: 1px 8px; } .wscroll .ws-chip img { vertical-align: -3px; margin-right: 4px; } .wscroll .ws-card { width: 300px; } }
 @media (orientation: landscape) and (min-width: 560px) and (max-height: 380px) { .wscroll { --mh: 186px; --gy0: -253px; } }
 /* a narrow landscape phone: a narrower tag, the chip may take two lines, the Latest slip moves to the blank paper at the bottom right */
 @media (orientation: landscape) and (min-width: 560px) and (max-width: 759px) {
   .wscroll { --tw: 180px; }
+  .wscroll .ws-head { max-width: calc(50% - var(--ML) - 30px); }   /* the slip is not beside the header here (it is at the bottom right) */
   .wscroll .ws-chip { display: block; white-space: normal; font-size: 11px; line-height: 15px; padding: 2px 6px; }
   .wscroll .ws-chip img { vertical-align: -3px; }
   .wscroll .ws-ttl { font-size: 14px; }
@@ -293,9 +297,9 @@ body[data-area] main .wscroll h1.ws-ttl, main .wscroll h1.ws-ttl, main .wscroll 
 }
 /* a computer screen: the same design, larger */
 @media (min-width: 1100px) and (min-height: 700px) {
-  .wscroll { --sw: 200px; --mh: 330px; --rw: 48px; --gk: .95; --fh: 64px; --fdx: 210px; --fup: -14px; --gy0: -151px; --tw: 270px; }
+  .wscroll { --sw: 200px; --mh: 330px; --rw: 48px; --gk: .95; --fh: 64px; --fdx: 210px; --fup: -14px; --gy0: -151px; --tw: 270px; --slw: 200px; }
   .wscroll .ws-gn { transform: scale(1.25); transform-origin: 50% 100%; }
-  .wscroll .ws-slip { width: 200px; top: calc(var(--MT) + 24px); font-size: 12.5px; line-height: 16px; }
+  .wscroll .ws-slip { top: calc(var(--MT) + 24px); font-size: 12.5px; line-height: 16px; }
   .wscroll .ws-b { min-height: 54px; }
 }
 /* off the path with something in front of you (an event card): the scroll is small, beside the card; no rail, tag or slips */

@@ -103,7 +103,11 @@ chk "the wander fight is drawn over the Trail map, with the fight menu" "$(sed -
 chk "...once only (one stage, one menu) and no popover" "$([ "$(grep -c 'id="fightscene"' $TD/here-p.html)" = 1 ] && [ "$(grep -c 'class="fsdock fsc"' $TD/here-p.html)" = 1 ] && ! grep -q 'id="trailpop"' $TD/here-p.html && echo 1)"
 FLED=0
 for i in $(seq 1 25); do get adventure.php >/dev/null; post adventure.php -d do=flee >/dev/null; get adventure.php >/dev/null; if ! grep -q 'class="fsdock fsc"' $TD/here-p.html; then FLED=1; break; fi; done
-chk "running from a wander fight leaves its end scene on the map" "$([ $FLED = 1 ] && grep -q 'class="fightscene fs-over"' $TD/here-p.html && echo 1)"
+# 2.9.88: with nothing in front of you the Trail map behind is gone (the wander scroll shows), so the end scene plays on its own stage first, above the scroll
+FD=$(grep -o 'data-fight="[^"]*"' $TD/here-p.html | head -1 | php -r 'echo html_entity_decode(stream_get_contents(STDIN));')
+chk "running from a wander fight leaves its end scene, once, before the wander scroll" "$([ $FLED = 1 ] && [ "$(grep -c 'id="fightscene"' $TD/here-p.html)" = 1 ] && echo "$FD" | grep -q '"finale":1' && echo "$FD" | grep -q '"flee"' && sed -n '/id="fightscene"/,$p' $TD/here-p.html | grep -q 'class="ws-head' && echo 1)" "$(echo $FD | cut -c1-200)"
+get adventure.php >/dev/null
+chk "...once: a reload shows the wander scroll alone" "$(grep -q 'id="fightscene"' $TD/here-p.html && echo 0 || (grep -q 'class="ws-head' $TD/here-p.html && echo 1))"
 cli set gnav_on 0 >/dev/null; cli set gnav_tiles 0 >/dev/null; cli set fight_scene 0 >/dev/null
 ERR1=$(cat "$GAME/data/error-log.txt" 2>/dev/null | wc -l)
 [ "$ERR1" -gt "$ERR0" ] && { echo "  FAIL php errors logged"; tail -n +$((ERR0+1)) "$GAME/data/error-log.txt" | head -5; FAILS=$((FAILS+1)); }

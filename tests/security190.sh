@@ -386,6 +386,7 @@ assert "...the run is intact and the error log empty" bash -c "[ '$(errlog)' = 0
 
 diag_login "before section, line $LINENO"
 echo "== 7. CSP and inline code"
+# a <script type="application/json"> data block (the dock's #dockjson) is not run by the browser and CSP does not apply to it: it is not counted as an inline script
 for pg in trek.php 'trek.php?t=party' 'trek.php?t=pack' 'trek.php?t=log' garden.php admin/treks.php; do
     if [ "$pg" = admin/treks.php ]; then use admin; else use sprout; fi
     curl -s -D $TMP/hdr -c $JAR -b $JAR "$BASE/$pg" -o $H
@@ -402,9 +403,9 @@ for state in plain fight event crew milestone walk; do
         walk) th sprout tp start >/dev/null; th sprout xy 4 15 >/dev/null; post trek.php -d do=go -d go=8,15 >/dev/null;;
     esac
     get trek.php >/dev/null
-    assert "trek map ($state): no style=\"\", no on*= handlers, no javascript: URLs, no <style>; every <script> has src" bash -c "! grep -qiE ' style=\"|<style| on[a-z]+=\"|javascript:' $H && [ \$(grep -c '<script' $H) = \$(grep -c '<script[^>]* src=' $H) ]"
+    assert "trek map ($state): no style=\"\", no on*= handlers, no javascript: URLs, no <style>; every <script> has src" bash -c "! grep -qiE ' style=\"|<style| on[a-z]+=\"|javascript:' $H && [ \$(grep -o '<script[^>]*>' $H | grep -vc 'type=\"application/json\"') = \$(grep -o '<script[^>]* src=[^>]*>' $H | grep -c .) ]"
 done
-for t in party pack log; do get "trek.php?t=$t" >/dev/null; assert "trek tab $t: no inline style / handlers / scripts" bash -c "! grep -qiE ' style=\"|<style| on[a-z]+=\"|javascript:' $H && [ \$(grep -c '<script' $H) = \$(grep -c '<script[^>]* src=' $H) ]"; done
+for t in party pack log; do get "trek.php?t=$t" >/dev/null; assert "trek tab $t: no inline style / handlers / scripts" bash -c "! grep -qiE ' style=\"|<style| on[a-z]+=\"|javascript:' $H && [ \$(grep -o '<script[^>]*>' $H | grep -vc 'type=\"application/json\"') = \$(grep -o '<script[^>]* src=[^>]*>' $H | grep -c .) ]"; done
 assert "the new JS never writes a style attribute, eval, new Function, document.write or insertAdjacentHTML" bash -c "! grep -nE \"setAttribute\\('style'|cssText|eval\\(|new Function|document\\.write|insertAdjacentHTML\" $GAME/assets/trekfight.js $GAME/assets/trekmap.js $GAME/assets/chest.js"
 INNER=$(grep -n 'innerHTML' $GAME/assets/trekfight.js $GAME/assets/trekmap.js $GAME/assets/chest.js | grep -vE 'escaped by the server|CHEST')
 assert "innerHTML in the new JS only takes server-escaped log lines or the fixed chest art" eq "$INNER" ""

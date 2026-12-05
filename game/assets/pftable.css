@@ -99,7 +99,6 @@
 .pft-pcs, .pft-fe { contain: strict; }   /* 2.9.89 (slow phones): the pieces layer and the actors lay out on their own, so the many forced layouts of a turn (the v1 fit, the actors' frames) do not redo the whole stage */
 .pft-pc { position: absolute; left: 0; top: 0; will-change: transform; }
 .pft-pc.ghost { opacity: .55; }
-.pft-pc.gone { opacity: .45; }
 .pft-chip { position: absolute; left: 50%; transform: translateX(-50%); padding: 1px 6px; color: #fff; font: 800 13px/1.25 system-ui, sans-serif; white-space: nowrap; border: 2px solid #1a0f08; text-shadow: 0 1px 0 #1a0f08; }
 .pft-tag { position: absolute; right: 3%; top: 3%; min-width: 24px; height: 24px; padding: 0 5px; box-sizing: border-box; display: grid; place-items: center; background: #fff3c8; border: 3px solid #a8741a; color: #2a1a10; font: 800 15px/1 system-ui, sans-serif; z-index: 2; }
 .pft-tag.foe { border-color: #6b4fb0; }
@@ -111,8 +110,7 @@
 .pft-gsh { display: none; }
 .pft-gsh { position: absolute; background: rgba(0, 0, 0, .35); border-radius: 50%; }
 .pft-pcs .pft-pc.pft-flying > .pft-gsh { display: none; }
-.pft-pc.gone { opacity: .45; }
-.pf-table:not(.pf-playing) .pft-pc.gone { display: none; }
+/* 2.9.98: a piece that leaves later this turn (.gone) stands at full strength until its step; at the end of the replay the leftovers rise and fade (pft-leave) instead of vanishing at once */
 
 /* a small stage (a phone, or a short landscape window): the stage itself is the container. Drop the Played list (the game's own dock and chips still list the plays), shrink the cards */
 @container (max-width: 620px) {
@@ -132,11 +130,18 @@
 @keyframes pft-fire { 0% { transform: scaleY(.788); filter: brightness(1); } 25% { transform: scale(1.16, .914) translateY(-6px); filter: brightness(1.6) saturate(1.3); } 100% { transform: scaleY(.788); filter: brightness(1); } }
 .pft-pc.pft-struck > canvas { animation: pft-hit .4s linear var(--pft-late, 0ms) both; }
 @keyframes pft-hit { 0%, 100% { transform: scaleY(.788) translateX(0); filter: none; } 20% { transform: scaleY(.788) translateX(-4px); filter: brightness(1.5) sepia(1) saturate(4) hue-rotate(-30deg); } 40% { transform: scaleY(.788) translateX(4px); } 60% { transform: scaleY(.788) translateX(-3px); } 80% { transform: scaleY(.788) translateX(2px); } }
-.pft-pc.pft-leave, .pft-pc.pft-used { animation: pft-gone 1s ease-in var(--pft-late, 0ms) forwards; transform-origin: 50% 100%; }
+.pft-pc.pft-leave, .pft-pc.pft-used { animation: pft-gone .75s ease-in var(--pft-late, 0ms) forwards; transform-origin: 50% 100%; }   /* .75 s: the v1 board takes a used piece's cell away after .8 s */
 .pft-pc.pft-used { animation-name: pft-spent; }
 @keyframes pft-gone { 0% { opacity: 1; margin-top: 0; } 30% { opacity: 1; margin-top: -10px; filter: brightness(1.5); } 100% { opacity: 0; margin-top: -42px; filter: brightness(1); } }
 @keyframes pft-spent { 0% { opacity: 1; rotate: 0deg; scale: 1; } 25% { opacity: 1; scale: 1.1; filter: brightness(1.6); } 100% { opacity: 0; scale: .55; rotate: -14deg; margin-top: -30px; } }
-@media (prefers-reduced-motion: reduce) { .pft-pc.pft-score > canvas, .pft-pc.pft-struck > canvas { animation: none; } .pft-pc.pft-leave, .pft-pc.pft-used { animation-duration: .01s; } }
+/* 2.9.98: an environment piece arrives (grows in), its rounds are up (fades), a pushed piece slides. The hidden v1 cells do not animate under the table: their boxes are measured for the drawn pieces */
+.pft-pc.pft-envin { animation: pft-envin .6s ease-out var(--pft-late, 0ms) both; }
+@keyframes pft-envin { 0% { scale: .2; rotate: -12deg; opacity: 0; } 65% { scale: 1.18; rotate: 2deg; opacity: 1; } 100% { scale: 1; rotate: 0deg; opacity: 1; } }
+.pft-pc.pft-fades { animation: pft-fades .75s ease-in var(--pft-late, 0ms) forwards; }
+@keyframes pft-fades { 0% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: .8; } }
+.pft-pc.pft-slide { transition: transform .55s ease-out; }
+.pf-table .pfb-cell.pfv-envin, .pf-table .pfb-cell[class*="pfv-slide-"], .pf-table .pfb-cell.pfv-fades, .pf-table .pfb-cell.pfv-used, .pf-table .pfb-cell.pfb-leaving, .pf-table .pfb-cell.pfb-spawn, .pf-table .pfb-cell.pfb-drop { animation: none; }
+@media (prefers-reduced-motion: reduce) { .pft-pc.pft-score > canvas, .pft-pc.pft-struck > canvas, .pft-pc.pft-envin { animation: none; } .pft-pc.pft-leave, .pft-pc.pft-used, .pft-pc.pft-fades { animation-duration: .01s; } .pft-pc.pft-slide { transition: none; } }
 .pft-stage.pft-holding > .pfc-histrow, .pf-table.pft-nohist .pfv-bwrap > .pfc-histrow { visibility: hidden; }   /* the held piece floats where the list is; no room left of the board */   /* the held piece floats where the list is */
 .pf-table .pfb-cell:focus-visible { opacity: .85; outline: 3px solid Highlight; outline-offset: -3px; }   /* keyboard focus stays visible on the (undrawn) cell */
 /* the first-turn hint under the creature's bars (pfboardv1.js .pf-barhint, centred on the bar): the bar sits at the stage's right edge here, so the hint hangs to the left of it and wraps */
@@ -520,6 +525,126 @@ html body #pfight#pfight.pf-table .pfb2r-tiles .st span, html body #pfight#pfigh
   .pf-table.pft-built .pft-fe .fe-sh { display: none; }
 }
 
+/* >>> flanks (landscape phone, mockup B) */
+/* ================= Landscape phone, 700 px wide and up: the two flanks (owner's pick: claude/mockups/landscape-phone, mockup B) =================
+   Comes after the rails (which stay for 560 to 699 px wide) and overrides them. The stage takes the whole panel; every other part of the fight lies over it in
+   ONE grid row of three columns and is held to its place by align-self and a fixed margin, so nothing moves when a line of text changes:
+     left flank (yours):   round chip + chain dots | gnome + health + guard | status chips | hint or plan (3 lines' room) | Played list | puzzle box, help, speed.
+                           A held piece's card lies over the hint and the Played list (it says what the hint would); once the piece is planned the plan line shows
+                           and the card keeps the Played list's slot
+     middle:               the board, as large as its seat; the hand in one row under it
+     right flank (theirs): creature + name + Yield + guard | its next move | environment's next pieces + its rule | Flip, Run, Hint | Undo, End turn
+   The gnome and the creature are portraits in the flanks (pftable.js: --pft-flank, fit and heldPt). Heights are read from the panel (container query units of the stage),
+   not the window: the panel is the window less the play rail off the trail, and the whole window in the Trail's fight dialog. */
+@media (orientation: landscape) and (max-height: 599px) and (min-width: 700px) {
+  #pfight.pf-table.pft-built.pfv-fit {
+    --pft-flank: 1;                                /* read by pftable.js */
+    --pft-hist: rail;                              /* the Played list is a child of the panel */
+    --fl-l: clamp(178px, 23vw, 196px);             /* left flank */
+    --fl-r: 224px;                                 /* right flank */
+    --fl-pl: max(6px, env(safe-area-inset-left, 0px)); --fl-pr: max(6px, env(safe-area-inset-right, 0px));
+    --fl-pt: 4px; --fl-pb: calc(4px + env(safe-area-inset-bottom, 0px));
+    --fl-hand: 66px;                               /* the hand row under the board */
+    --fl-turn: 22px; --fl-hint: 48px; --fl-who: 46px; --fl-tags: 20px; --fl-tools: 44px;   /* left flank, top to bottom */
+    --fl-fwho: 76px;                               /* the creature's panel */
+    --fl-y2: calc(var(--fl-pt) + var(--fl-turn) + 4px);                 /* gnome, health */
+    --fl-y3: calc(var(--fl-y2) + var(--fl-who) + 4px);                  /* status chips */
+    --fl-y1: calc(var(--fl-y3) + var(--fl-tags) + 4px);                 /* hint or plan */
+    --fl-y4: calc(var(--fl-y1) + var(--fl-hint) + 4px);                 /* Played list */
+    --fl-tw: calc((var(--fl-l) - var(--fl-pl) - 6px - 10px) / 3);       /* one of the three tool buttons */
+    --pft-hold-scale: 1; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit { grid-template-columns: var(--fl-l) minmax(0, 1fr) var(--fl-r); grid-template-rows: minmax(0, 1fr); gap: 0; column-gap: 0; padding: 0; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit > * { grid-row: 1; grid-column: 2; margin: 0; min-width: 0; z-index: 3; }
+  /* the stage: the whole panel; the flanks are painted on its backdrop */
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit > .pfv-bwrap { grid-column: 1 / -1; align-self: stretch; justify-self: stretch; z-index: 0; border: 0; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pft-stage > .pft-bg::before, html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pft-stage > .pft-bg::after { content: ""; position: absolute; top: 0; bottom: 0; background: #241710; pointer-events: none; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pft-stage > .pft-bg::before { left: 0; width: var(--fl-l); border-right: 2px solid #5a3f2b; box-sizing: border-box; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pft-stage > .pft-bg::after { right: 0; width: var(--fl-r); border-left: 2px solid #5a3f2b; box-sizing: border-box; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pft-stage > .pft-seat { display: block; left: calc(var(--fl-l) + 8px); right: calc(var(--fl-r) + 8px); top: 16px; bottom: calc(var(--fl-hand) + 10px); }
+  /* the portraits */
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pft-stage > .pft-spot { display: block; bottom: auto; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pft-stage > .pft-spot-me, html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pft-gnome { left: calc(var(--fl-pl) + 3px); top: calc(var(--fl-y2) + 3px); bottom: auto; width: 38px; height: calc(var(--fl-who) - 6px); z-index: 3; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pft-stage > .pft-spot-foe, html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pfc-top .pfc-foe .pfc-av { left: auto; right: calc(var(--fl-pr) + 5px); top: calc(var(--fl-pt) + 5px); bottom: auto; width: 74px; height: calc(var(--fl-fwho) - 10px); z-index: 3; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pft-fe { z-index: 3; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pfc-top .pfc-foe .pf-intent-bubble { visibility: hidden; }   /* "its next move" says it, in words */
+  /* the cards */
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pfv-bwrap > .pfc-top { display: block; position: absolute; inset: 0; padding: 0; z-index: 2; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pfv-bwrap > .pfc-top::before { content: ""; position: absolute; right: var(--fl-pr); top: var(--fl-pt); width: calc(var(--fl-r) - var(--fl-pr) - 6px); height: var(--fl-fwho); }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pfc-top .pfc-me { position: absolute; left: var(--fl-pl); top: var(--fl-y2); bottom: auto; width: calc(var(--fl-l) - var(--fl-pl) - 6px); height: var(--fl-who); max-width: none; flex-direction: column-reverse; justify-content: center; align-items: stretch; gap: 3px; padding: 0 8px 0 48px; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pfc-top .pfc-me .pf-hp { display: flex; align-items: center; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pfc-top .pfc-me .pf-hp progress { flex: 1 1 auto; min-width: 0; width: auto; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pfc-top .pfc-foe .pfc-fname { position: absolute; left: auto; right: calc(var(--fl-pr) + 84px); top: calc(var(--fl-pt) + 5px); width: calc(var(--fl-r) - var(--fl-pr) - 6px - 84px - 8px); height: 44px; padding: 0; justify-content: center; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pfc-top .pfc-foe .pfc-fname > b { font-size: 13px; line-height: 15px; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pfc-top .pfc-foe .pfc-fname > small { font-size: 11px; line-height: 13px; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pfc-top .pf-bars { position: absolute; left: auto; right: calc(var(--fl-pr) + 84px); top: calc(var(--fl-pt) + 52px); width: calc(var(--fl-r) - var(--fl-pr) - 6px - 84px - 8px); padding: 0; grid-template-columns: minmax(0, 1fr) 40px; gap: 3px 4px; }
+  /* left flank */
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit > .pfv-row { grid-column: 1; align-self: start; justify-self: stretch; position: static; display: flex; flex-wrap: nowrap; gap: 4px; height: var(--fl-tags); min-height: 0; max-height: none; margin: var(--fl-y3) 6px 0 var(--fl-pl); overflow: auto hidden; scrollbar-width: none; }   /* more chips than fit: the row slides sideways, none is dropped */
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pfv-row .tg { flex: 0 0 auto; height: 20px; min-height: 20px; padding: 0 6px; font-size: 11px; white-space: nowrap; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pfv-row .tg.wear { display: inline-flex; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pfv-row .tg.step { position: absolute; left: var(--fl-pl); top: var(--fl-pt); height: var(--fl-turn); min-height: 0; font-size: 12px; z-index: 3; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pfv-row .tg:has(.dots) { position: absolute; left: auto; right: calc(100% - var(--fl-l) + 6px); top: var(--fl-pt); height: var(--fl-turn); min-height: 0; z-index: 3; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pfv-row .tg.aim { position: absolute; left: auto; right: var(--fl-pr); top: calc(var(--fl-pt) + var(--fl-fwho) + 5px); width: calc(var(--fl-r) - var(--fl-pr) - 6px); max-width: none; height: auto; min-height: 44px; padding: 3px 8px; box-sizing: border-box; order: 0; flex: none;
+    display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; font-size: 12px; line-height: 15px; white-space: normal; overflow: visible; text-overflow: clip; text-align: left; z-index: 3; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pfv-row .tg.aim > svg { flex: none; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pfv-row .tg.aim > .pfv-more { flex: none; margin-left: auto; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pfv-row .tg.kind { position: absolute; left: auto; right: var(--fl-pr); bottom: calc(var(--fl-pb) + 102px); display: flex; align-items: center; justify-content: center; width: 50px; height: 44px; min-height: 0; padding: 0 3px; box-sizing: border-box; font-size: 11px; line-height: 13px; white-space: normal; text-align: center; z-index: 3; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit > :is(.pf-preview, .pf-plan, .pf-rewind) { grid-column: 1; align-self: start; justify-self: stretch; display: block; height: var(--fl-hint); margin: var(--fl-y1) 6px 0 var(--fl-pl); padding: 0 2px; overflow: hidden; font-size: 12px; line-height: 16px; text-align: left; box-sizing: border-box; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit > :is(.pf-plan, .pf-rewind)[hidden] { display: none; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit > :is(.pf-plan, .pf-rewind) { z-index: 4; background: #241710; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit > .pf-rewind { height: auto; min-height: var(--fl-hint); }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit > .pf-plan { height: auto; min-height: var(--fl-hint); max-height: calc(var(--fl-hint) + 66px); padding: 0 2px; list-style: none; line-height: 15px; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit > .pf-plan > li { margin: 0; padding: 0; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit > .pfc-histrow { display: contents; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pfc-histrow > .pf-hist { grid-column: 1; grid-row: 1; align-self: stretch; justify-self: stretch; z-index: 3; min-height: 0; margin: var(--fl-y4) 6px calc(var(--fl-pb) + var(--fl-tools) + 5px) var(--fl-pl); }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pfc-histrow > #pf-skip { grid-column: 2; grid-row: 1; align-self: start; justify-self: end; z-index: 6; margin: 6px; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit > .pfv-pair { grid-column: 1; grid-row: 1; align-self: stretch; justify-self: stretch; z-index: 5; max-height: none; margin: var(--fl-y4) 6px calc(var(--fl-pb) + var(--fl-tools) + 5px) var(--fl-pl); box-shadow: none; background: #241710; overflow: hidden; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit:not(:has(#pf-plan:not([hidden]))) > .pfv-pair { margin-top: var(--fl-y1); }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit:has(#pf-inspect:not([hidden])) > .pf-preview { visibility: hidden; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pfv-pair .pfv-dock { height: auto; max-height: 100%; box-sizing: border-box; overflow: hidden; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pfv-pair .pfv-dock .pf-inspect { align-items: flex-start; padding-top: 4px; padding-bottom: 4px; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pfv-pair .pf-inspect .pf-itext > b { white-space: normal; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pfv-pair .pf-inspect .pf-itext > span { -webkit-line-clamp: 7; }
+  /* box, help, speed: the foot of the left flank (their parents stay where they are: these three are placed against the panel) */
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit > .pfv-legend, html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit > .pf-buttons { position: static; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons .pf-box, html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pfv-legend .tg.qm, html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pfv-legend .tg.spd { position: absolute; bottom: var(--fl-pb); width: var(--fl-tw); min-width: 44px; height: 44px; min-height: 44px; margin: 0; padding: 0; box-sizing: border-box; flex: none; order: 0; z-index: 3; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons .pf-box { left: var(--fl-pl); border-image-source: url(img/pfight/btn/pc-l-felt-ff.svg); border-image-slice: 0 6 0 6 fill; border-image-width: 0 6px 0 6px; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pfv-legend .tg.qm { left: calc(var(--fl-pl) + var(--fl-tw) + 5px); }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pfv-legend .tg.spd { left: calc(var(--fl-pl) + 2 * (var(--fl-tw) + 5px)); }
+  /* right flank, from the foot up: Undo + End turn, Flip + Run + Hint, the environment's next pieces (and the creature's rule beside them) */
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit > .pf-buttons { grid-column: 3; align-self: end; justify-self: stretch; width: auto; max-width: none; box-sizing: border-box; flex-wrap: wrap-reverse; align-content: flex-start; gap: 5px 0; margin: 0 var(--fl-pr) var(--fl-pb) 6px; padding: 0 0 2px; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons #pf-undo { margin-left: 0; border-image-source: url(img/pfight/btn/pc-l-felt-fk.svg); }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons #pf-undo:disabled { border-image-source: url(img/pfight/btn/pc-l-off-fk.svg); }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit > .pfv-legend { grid-column: 3; align-self: end; justify-self: stretch; width: auto; max-width: none; box-sizing: border-box; display: flex; flex-wrap: nowrap; gap: 4px; height: 44px; margin: 0 var(--fl-pr) calc(var(--fl-pb) + 102px) 6px; overflow: visible; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit:has(.pfv-row .tg.kind) > .pfv-legend { margin-right: calc(var(--fl-pr) + 54px); }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pfv-legend .tg { flex: 1 1 0; min-width: 44px; min-height: 44px; padding: 0 3px; font-size: 11px; line-height: 13px; overflow: hidden; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pfv-legend .tg.envlab .el { display: none; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pfv-legend .tg.envlab .es { display: inline; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pfv-legend .tg.envp { display: grid; grid-template-columns: auto auto; justify-content: center; align-content: center; align-items: center; gap: 2px 3px; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pfv-legend .tg.envp > .xp { grid-column: 1 / -1; justify-self: center; }
+  /* middle: the hand in one row under the board */
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit > .pf-tray { grid-column: 2; align-self: end; justify-self: stretch; display: block; zoom: 1 !important; height: var(--fl-hand); min-height: 0; max-height: none; padding: 0 4px; overflow: visible; box-sizing: border-box; border-top: 2px dashed rgba(232, 163, 23, .45); background: rgba(36, 23, 16, .82); }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pf-tray .pf-hand { flex-direction: row; justify-content: safe center; align-items: center; gap: 2px; height: 100%; overflow: auto hidden; scrollbar-width: none; }   /* a hand too long for the row (8 pieces under 770 px wide) slides sideways: a piece is never under 44 px */
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pf-tray .pf-hand .pf-tile { flex: 0 1 66px; min-width: 44px; }
+  /* the held piece stays in the hand row, ringed (its flying copy is under the row here: there is no gnome's hand beside the board to carry it to) */
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pf-tray .pf-hand .pf-tile.pft-away { opacity: 1; outline: 3px solid #f2c14e; outline-offset: -3px; border-radius: 6px; transform: none !important; translate: none !important; top: auto !important; margin-top: 0 !important; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pf-hand .pf-bp.pf-art2 { width: 66px !important; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pf-hand .pf-bp.pf-art2 { height: 58px !important; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit > .pf-turn { grid-column: 2; }
+  /* the result card lies over the board, the hand row and the creature's flank; your flank (health, Played) stays. The hand row is done with, so it goes: it lay over the card's buttons */
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit:has(> :is(.pfv.res, #pfv-res)) > .pf-tray { visibility: hidden; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit > :is(.pfv.res, #pfv-res) :is(a, button).btn { min-height: 44px; box-sizing: border-box; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit > :is(.pfv-guide, .pf-extra, .pfc-more) { display: none; }
+}
+/* a short panel (the browser's bar is showing): tighter left flank, shorter hand row */
+@media (orientation: landscape) and (max-height: 345px) and (min-width: 700px) {
+  #pfight.pf-table.pft-built.pfv-fit { --fl-hand: 58px; --fl-who: 40px; --fl-pt: 3px; --fl-pb: calc(3px + env(safe-area-inset-bottom, 0px)); --fl-fwho: 60px; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pfc-top .pfc-foe .pfc-fname { height: 30px; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pfc-top .pfc-foe .pfc-fname > b { -webkit-line-clamp: 1; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pfc-top .pf-bars { top: calc(var(--fl-pt) + 37px); }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pfv-row .tg.aim { height: 44px; overflow: hidden; }
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pf-hand .pf-bp.pf-art2 { height: 50px !important; }
+}
+/* <<< flanks */
 /* End turn swaps a new fight in (site.js) and the stage is built a few frames later (the v1 script draws the board after the swap): until then the plain v1 layout flashed. The fight's contents wait hidden on the panel's own felt; pftable.js removes pf-table when it cannot build. */
 #pfight.pf-table:not(.pft-built) > * { visibility: hidden; transition: none; animation: none; }
 

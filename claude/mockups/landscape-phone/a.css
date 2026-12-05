@@ -1,0 +1,59 @@
+/* Mockup A, "versus bar": hand rail | [top bar over] stage with both actors | one right rail. */
+.fight { display: grid; min-height: 0; grid-template-columns: 74px minmax(0, 1fr) clamp(188px, 25vw, 216px); grid-template-rows: 46px minmax(0, 1fr); background: var(--bg); }
+
+/* hand: one column, the whole height */
+.hand { grid-column: 1; grid-row: 1 / span 2; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; padding: 3px 0; background: #241710; border-right: 2px solid #5a3f2b; }
+.hand .tile { width: 64px; height: 18%; max-height: 60px; min-height: 44px; }
+
+/* top bar */
+.hud { grid-column: 2 / span 2; grid-row: 1; display: grid; grid-template-columns: minmax(168px, .75fr) auto minmax(0, 1.25fr) auto; align-items: center; gap: 9px; padding: 0 6px 0 8px; background: var(--panel); border-bottom: 2px solid #5a3f2b; }
+.hud .l1 { display: flex; align-items: baseline; gap: 6px; height: 17px; white-space: nowrap; overflow: hidden; }
+.hud .l2 { display: flex; align-items: center; gap: 4px; margin-top: 2px; }
+.hud .nm { font: 800 13px/1.2 var(--font); }
+.hud .sub { font: 600 11px/1.2 var(--font); color: var(--dim); overflow: hidden; text-overflow: ellipsis; }
+.h-foe .l1 { justify-content: flex-end; }
+.h-turn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 44px; }
+.h-tools { display: flex; gap: 4px; }
+.h-tools .tool { height: 44px; width: 44px; margin: -1px 0; }
+
+/* stage */
+.stage { grid-column: 2; grid-row: 2; position: relative; display: grid; min-width: 0; min-height: 0; --gut: clamp(80px, 11.5vw, 108px); --act: calc(var(--gut) * .8);
+  grid-template-columns: var(--gut) minmax(0, 1fr) var(--gut); grid-template-rows: minmax(0, 1fr) 36px;
+  background: linear-gradient(#192830 0 34%, #132416 34% 37%, #24391f 37% 100%); border: 2px solid var(--line); border-top: 0; }
+.seat { grid-column: 2; grid-row: 1; padding: 2px 0 6px; }
+.gut { grid-row: 1; position: relative; display: flex; flex-direction: column; justify-content: space-between; align-items: center; min-height: 0; padding: 5px 0 7px; }
+.rulebox { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.rulebox[hidden] { visibility: hidden; }
+.rulebox .lab { color: #dccfff; }
+.rulebox .tag { height: 44px; padding: 0 8px; font-size: 12px; border-width: 2px; border-radius: 6px; background: rgba(60, 40, 110, .55); }
+.stand { position: relative; display: flex; flex-direction: column; align-items: center; gap: 9px; }
+.stand .actor { max-width: calc(var(--gut) - 6px); object-fit: contain; }
+.heldpc { display: none; position: absolute; right: -22px; bottom: 6px; width: 36px; height: 32px; }
+.s-held .heldpc { display: block; }
+.envbox { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 100%; padding: 0 4px; }
+.envbox .lab { color: #cfe6c0; }
+.envs { display: flex; flex-direction: column; gap: 3px; width: 100%; }
+.envs .envp { width: 100%; align-items: center; }
+.hint { grid-column: 1 / span 3; grid-row: 2; justify-content: center; text-align: center; padding: 0 10px; background: rgba(20, 12, 7, .72); border-top: 2px dashed #5a3f2b; }
+
+/* right rail */
+.side { grid-column: 3; grid-row: 2; display: flex; flex-direction: column; gap: 5px; min-height: 0; padding: 5px 6px 5px 6px; background: #241710; }
+.side .aim { flex: none; }
+.side .aim .lab { color: #f0c9c2; margin-bottom: 2px; }
+.side .played, .side .card { flex: 1 1 0; }
+.side .chain { flex: none; }
+.side .c2 .pb { flex: 1 1 auto; }
+.side .c2 .flip { flex: 1.3 1 auto; }
+.s-idle .side .undo, .s-held .side .undo, .s-idle .side .flip, .s-planned .side .flip { color: #a8977c; filter: none; }
+.s-idle .side .undo, .s-held .side .undo, .s-idle .side .flip, .s-planned .side .flip { border-image-source: url(assets/btn/pc-l-off-fk.svg); }
+
+/* a short window (a phone with the browser's bar showing): the Played list keeps its newest row only */
+@media (max-height: 330px) {
+  .fight { grid-template-rows: 44px minmax(0, 1fr); }
+  .side { gap: 4px; padding-top: 4px; padding-bottom: 4px; }
+  .side .aim .lab { display: none; }
+  .played .lab { padding-top: 3px; }
+  .card { padding-top: 3px; padding-bottom: 3px; }
+  .card .x { margin-top: -3px; }
+  .card span { line-height: 1.2; }
+}

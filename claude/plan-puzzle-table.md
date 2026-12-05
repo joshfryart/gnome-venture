@@ -62,6 +62,22 @@ Phones only (portrait and the landscape rails); desktop and table-off unchanged.
 - Regression test: `tests/pftable_layout.sh` (`LONG=1 TURN=1`; `FULL=1` for the whole checklist). Phones did NOT get info-over-actors (no measurable gain; numbers in the final notes).
 - Open: board size on small phones (5x5 about 105 px wide at 320x568), the first-load re-fit at 350 ms, the 512x384 window, the aim chip under 44 px, panel Tab order on desktop, safe areas / 200% text / real devices not checked.
 
+## Landscape phone "two flanks" layout (2.9.97; owner picked mockup B, `claude/mockups/landscape-phone/b.html`)
+- Media: `(orientation: landscape) and (max-height: 599px) and (min-width: 700px)`; short variant `max-height: 345px`. 560 to 699 px wide keeps the rails layout (B does not fit at 568x320).
+- CSS: one block in `assets/pftable.css` between `/* >>> flanks */` and `/* <<< flanks */`. Three columns, one grid row: left flank `clamp(178px, 23vw, 196px)` | board + hand row | right flank 224 px. The stage is full-bleed behind; every other child of `#pfight` is placed by column, `align-self` and fixed margins (`--fl-*` variables on `#pfight`). Some chips (step, dots, aim, class rule, Box / help / speed) are absolutely placed against `#pfight`, so their parents stay `position: static`.
+- JS flag: CSS variable `--pft-flank: 1`, read in `fit()` -> `S.flank`. In flank mode: no sky panel, the board is scaled into the seat between the flanks, actors are fitted into their portrait spots, the held piece stays at its hand tile (`heldPt`), the creature's lifted piece is .55 size low on its portrait (`foePt`, `stepWatch`, `stun`).
+- Fills whatever box the fight gets: window less the 34 px play rail (off the Trail; Trail with `pfight_stage` off), whole window (Trail with `pfight_stage` on).
+- Known / not done: turn banner still crosses the board for 1.4 s; the "Loses its turn" bubble lies over the aim chip for 2.6 s; a stray `}` at `assets/dock.css:504` kills the `dialog.trailpop.pfst` rules after it (left alone: fixing it changes the Trail fight's box); `tests/pfstage.sh` fails at `pfstage.js:118` (wander from the Trail), as before this work; not seen on a real phone or Safari.
+
+## Replay animations follow the fight's steps (2.9.98)
+- `pfb-gone` on a cell = "leaves later this turn, still standing", not "leaving". Leaving = `pfv-used`, `pfv-fades`, `pfb-leaving`. `fxOf` / `fxFor` (sticky for used and faded).
+- Your placed piece is marked known at build (replay events with `cs` and `rid` whose piece is yours): no throw on the new page. Creature pieces are thrown at their reveal, 380 ms inside a replay.
+- Owner of a gone cell (no aria-label) comes from `pf-data` (`S.pd[id].by`). Stun only with a `note: 'slow'` event in the replay.
+- Each new hint line (`#pf-preview`) = a new step: score / struck pulses start fresh.
+- The hidden v1 cells do not animate under the table (their boxes are measured).
+- Trace tools used (not in the repo): a recorder that logs every frame's change during a turn and a checker for hidden-then-shown pieces, bubbles and throw lengths.
+- Open, need `pfboardv1.js`: split reveal and score (number never before landing), start the replay after `pft-built`, export the replay's speed factor so lengths scale, use-up after each chain.
+
 ## Not done / known
 - Portrait phones: the Played list is still hidden there (the piece card / options share the legend row).
 - The creature's held piece before its throw is a plain card in the type colour (the real piece is not known client side).

@@ -13,7 +13,7 @@ setg() { dbx "INSERT OR REPLACE INTO settings (name,value) VALUES ('$1','$2')"; 
 php "$HERE/pz_beds.php" $GAME   # Gnome Beds generator: exactly one answer per garden
 php "$HERE/pz_barrel.php" $GAME   # generator: 1095 puzzles valid, trees, same seed same puzzle
 login $W/p sprout 'TestPass123!'
-curl -s -b $W/p $BASE/index.php > $W/i.html; C=$(csrf $W/i.html); [ -n "$C" ] || { curl -s -b $W/p $BASE/games.php > $W/i.html; C=$(csrf $W/i.html); }
+curl -sL -b $W/p $BASE/index.php > $W/i.html; C=$(csrf $W/i.html); [ -n "$C" ] || { curl -sL -b $W/p $BASE/games.php > $W/i.html; C=$(csrf $W/i.html); }
 api() { curl -s -b $W/p -X POST $BASE/puzzle_game_api.php --data-urlencode "csrf=$C" -d g=barrel "$@"; }
 setg puzzles_open 0; setg pz_barrel_open 0
 ok "closed: page redirects" "$(curl -s -b $W/p -o /dev/null -w '%{http_code}' $BASE/rainbarrel.php)" 302
@@ -24,7 +24,7 @@ setg pz_barrel_open 1
 ok "open: page loads" "$(curl -s -b $W/p -o /dev/null -w '%{http_code}' $BASE/rainbarrel.php)" 200
 curl -s -b $W/p $BASE/rainbarrel.php > $W/rb.html
 ok "open: rainbarrel.js wired" "$(grep -c 'assets/rainbarrel.js' $W/rb.html)" 1
-ok "hub lists the game" "$(curl -s -b $W/p $BASE/puzzles.php | grep -c 'rainbarrel.php')" 1
+ok "hub lists the game" "$(curl -s -b $W/p $BASE/puzzles.php | grep -c 'href="[^"]*rainbarrel.php"')" 1
 ok "GET refused" "$(curl -s -b $W/p -o /dev/null -w '%{http_code}' $BASE/puzzle_game_api.php)" 405
 ok "no CSRF refused" "$(curl -s -b $W/p -o /dev/null -w '%{http_code}' -X POST $BASE/puzzle_game_api.php -d g=barrel -d do=start)" 400
 ok "unknown game refused" "$(curl -s -b $W/p -X POST $BASE/puzzle_game_api.php --data-urlencode "csrf=$C" -d g=nope -d do=start | js ok)" false
@@ -102,7 +102,7 @@ ok "beds closed: page redirects" "$(curl -s -b $W/p -o /dev/null -w '%{http_code
 ok "beds closed: api refuses" "$(apib -d do=start -d mode=daily | js ok)" false
 setg pz_beds_open 1
 ok "beds open: page loads, js wired" "$(curl -s -b $W/p $BASE/gnomebeds.php | grep -c 'assets/gnomebeds.js')" 1
-ok "hub lists Gnome Beds" "$(curl -s -b $W/p $BASE/puzzles.php | grep -c 'gnomebeds.php')" 1
+ok "hub lists Gnome Beds" "$(curl -s -b $W/p $BASE/puzzles.php | grep -c 'href="[^"]*gnomebeds.php"')" 1
 dbx "DELETE FROM puzzle_wins"; dbx "DELETE FROM puzzle_runs"
 C0=$(coins)
 apib -d do=start -d mode=daily > $W/b1.json; B1=$(js token < $W/b1.json | tr -d "'")

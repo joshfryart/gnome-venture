@@ -1,4 +1,5 @@
 // 2.9.82: the dock's Trail strip is always open on a Trail walk (landscape), and the Sneak / Hunt tiles show when they are in use.
+// 2.9.94: "the map clear of it" = the map's bottom reaches at most half of the strip's height under the strip's top (it was: not under it at all).
 //   node tests/dock_trail_strip.js BASE GAMEDIR   (tests/dock_trail_strip.sh sets it up; tests/dock_trail_strip.php walk|fight arranges the walk)
 // Each check: arrange (a fresh walk, a logged-in phone or desktop), act (load, tap), assert (what the dock and the page show).
 const { chromium } = require('playwright');
@@ -53,7 +54,8 @@ async function tap(p, label, stance) { await p.locator(TILE + '[aria-label="' + 
     // Assert: open on load, the map clear of it, finger-sized tiles, the stances off
     ck(`${tag} the Trail strip is open on load (On the Trail, 7 tiles)`, s.name === 'On the Trail' && s.tiles.length === 7 && s.trailExpanded === 'true', { name: s.name, n: s.tiles.length, ex: s.trailExpanded });
     ck(`${tag} the page makes room for it (--dock-strip-h)`, s.pin && s.stripH > 20, s.stripH);
-    ck(`${tag} the map is not covered: its bottom is above the strip`, s.map && s.map.b <= s.top + 1, { map: s.map && s.map.b, strip: s.top });
+    // 2.9.94 (owner): the map may run under the top of the pinned strip, at most half of the strip's height (dock.css --mapw); never further
+    ck(`${tag} the map is not covered: its bottom is above the strip`, s.map && s.map.b <= s.top + s.stripH / 2 + 2, { map: s.map && s.map.b, strip: s.top, h: s.stripH });
     if (touch) ck(`${tag} every tile is a 44 px finger target`, s.tiles.every(t => t.w >= 44 && t.h >= 44), s.tiles.map(t => [t.label, Math.round(t.w), Math.round(t.h)]));
     ck(`${tag} Sneak and Hunt are off: aria-pressed false, no ON mark`, ['Sneak', 'Hunt'].every(l => tile(s, l) && tile(s, l).pressed === 'false' && !tile(s, l).on && !tile(s, l).mark), s.tiles.map(t => [t.label, t.pressed]));
     ck(`${tag} Turn back is not a toggle`, tile(s, 'Turn back') && tile(s, 'Turn back').pressed === null);
@@ -98,9 +100,9 @@ async function tap(p, label, stance) { await p.locator(TILE + '[aria-label="' + 
     ck(`${tag} the page's Hunt button is pressed`, s.hunt && s.hunt.pressed === 'true' && /Hunting/.test(s.hunt.text), s.hunt);
     await tap(p, 'Hunting', ['hunt', false]); s = await state(p);
     ck(`${tag} tapping Hunting again turns it off`, tile(s, 'Hunt') && tile(s, 'Hunt').pressed === 'false' && s.hunt && s.hunt.pressed === 'false');
-    await settle(p, (TILE) => { const v = document.querySelector('.tmwrap .tmview'), ts = [...document.querySelectorAll(TILE)]; return !!v && ts.length === 7 && v.getBoundingClientRect().bottom <= Math.min(...ts.map(t => t.getBoundingClientRect().top)) + 1; }, TILE);   // the page settles after the swap's messages
+    await settle(p, (TILE) => { const v = document.querySelector('.tmwrap .tmview'), ts = [...document.querySelectorAll(TILE)]; return !!v && ts.length === 7 && v.getBoundingClientRect().bottom <= Math.min(...ts.map(t => t.getBoundingClientRect().top)) + (parseFloat(document.body.style.getPropertyValue('--dock-strip-h')) || 0) / 2 + 2; }, TILE);   // the page settles after the swap's messages
     s = await state(p);
-    ck(`${tag} the strip is open after all that, the map clear of it`, s.tiles.length === 7 && s.map && s.map.b <= s.top + 1, { n: s.tiles.length, map: s.map && s.map.b, strip: s.top, h: s.stripH, pin: s.pin });
+    ck(`${tag} the strip is open after all that, the map clear of it`, s.tiles.length === 7 && s.map && s.map.b <= s.top + s.stripH / 2 + 2, { n: s.tiles.length, map: s.map && s.map.b, strip: s.top, h: s.stripH, pin: s.pin });
     if (i === 0) {
       // a fight: no Trail strip, the room goes
       arrange('fight');

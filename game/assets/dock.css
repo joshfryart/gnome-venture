@@ -130,7 +130,7 @@ body.dock-on { --dock-h: 106px; }
   body.dock-on header.banner, body.dock-on .statusstrip, body.dock-on .bottombar, body.dock-on nav.side, body.dock-on .rail, body.dock-on .tripstrip { display: none !important; }   /* the trip is in the popover now */
   body.dock-on .wrap { padding-bottom: calc(var(--dock-h) + var(--dock-strip-h, 0px) + env(safe-area-inset-bottom, 0px) + 16px); justify-content: center; }   /* 2.9.82: + the always-open Trail strip (dock.js sets --dock-strip-h) */
   body.dock-on footer { padding-bottom: calc(var(--dock-h) + env(safe-area-inset-bottom, 0px) + 12px); }
-  body.dock-on .toasts { bottom: calc(var(--dock-h) + env(safe-area-inset-bottom, 0px) + 12px); }
+  body.dock-on .toasts:not(.toasts-top) { bottom: calc(var(--dock-h) + env(safe-area-inset-bottom, 0px) + 12px); }   /* not .toasts-top: a box that stepped up from a fight's end scene (gvToastDodge) keeps bottom: auto, or it stretches down over the scene */
   /* the message list: the rail is gone, so it sits under the top of the page, as on a phone */
   body.dock-on .msglog.mlside { display: none; }
   body.dock-on .msglog.top { display: none; }   /* the message list opens from the dock's bell, far right (dock.js) */
@@ -1369,6 +1369,7 @@ body.dock-on .bookwide .hitlist > li { break-inside: avoid; }
   body.dock-on .shopwrap .itms .itm__ic, body.dock-on .shopwrap .itms .itm__svg, body.dock-on .shopwrap .itms .itm__svg > svg { width: 36px; height: 36px; }
   body.dock-on .shopwrap .itms .itm__rib { min-height: 22px; margin: 0 -4px; }
   body.dock-on .shopwrap .itms .itm__name, body.dock-on .shopwrap .itms .itm--long .itm__name, body.dock-on .shopwrap .itms .itm--xlong .itm__name { font-size: 11.5px; line-height: 1.1; }
+  body.dock-on .shopwrap .itms .itm:has(.itm__new) .itm__name { -webkit-line-clamp: 2; }   /* a square with the "New to you" leaf: on these 84 to 88 px squares a third name line (the guard for a wide fallback font) would reach up under the leaf, so the name stops at two lines (…) */
 }
 body.dock-on .shopwrap .shopcats { margin: 2px 0 4px; flex-wrap: nowrap; overflow-x: auto; position: sticky; top: 0; z-index: 20; }
 body.dock-on main > .shophelp { display: none; }

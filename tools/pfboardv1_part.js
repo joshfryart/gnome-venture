@@ -404,7 +404,7 @@
     popEl.querySelector('.pfv-popx').addEventListener('click', closePop);
   }
   function boardTap(ev) {
-    if (playing) { stopPlay(true); return true; }   // 2.6.96: a tap on the board skips the replay (the Skip button is far from the thumb)
+    if (playing) { if (!(ev.target.closest && ev.target.closest('.pfb-zoom'))) skipNow(); return true; }   // 2.6.96: a tap on the board skips the replay (the Skip button is far from the thumb); 2.9.89: not a tap on the zoom buttons
     var m = ev.target.closest('.mkb');
     if (m) { var e = dispEnvs()[+m.dataset.ev]; if (e) showPop({ t: 'ev', k: e.kind, rot: e.kind === 'gust' ? ROT[e.dir] : 0, y: e.y }); return true; }
     var g = ev.target.closest('.gc[data-ter]');
@@ -480,7 +480,7 @@
       if (p) PFAnim.fire(ev, p, pfaChain(ev.id), pfaCtx(step));
     } catch (e) {}
   }
-  function setSpd(v) { SPD = v === 2 ? 2 : v === 1.25 ? 1.25 : v === 0 ? 0 : 1; try { window.localStorage.setItem('pfvspd', String(SPD)); } catch (e) {} drawLegend(); if (!SPD && playing) stopPlay(true); }
+  function setSpd(v) { SPD = v === 2 ? 2 : v === 1.25 ? 1.25 : v === 0 ? 0 : 1; try { window.localStorage.setItem('pfvspd', String(SPD)); } catch (e) {} drawLegend(); if (!SPD && playing) skipNow(); }
   function onKey(ev) { if (ev.key === 'Escape') { if (sheetEl) closeSheet(); else closePop(); } }
 
   // ---- the replay: it starts from the ground, forecast and aim as they stood before the turn; each terrain event flashes its mark and what it hit; used-up pieces leave after their side's chain
@@ -565,7 +565,7 @@
   }
 
   /** 2.6.78: the result card of a fight that is over waits (the server marks the fight pfv-endwait) until the last turn has been replayed in full, then it fades in. A skipped or absent replay shows it at once. */
-  function endReveal() { if (!root.classList.contains('pfv-endwait')) return; root.classList.remove('pfv-endwait'); root.classList.add('pfv-endin'); }
+  function endReveal() { if (!root.classList.contains('pfv-endwait')) return; root.classList.remove('pfv-endwait'); root.classList.add('pfv-endin'); var eb = document.getElementById('pf-end'); if (eb && !playing) eb.disabled = false; }
   /** 2.6.79 (Josh: "reload still occurring on End turn"): nothing reloads (checked on an emulated phone, no navigation, no plain submit), but the turn is swapped in place and for a moment the board and hand are EMPTY until the new script has drawn them: it looks like a quick reload.
    So the old fight is snapshotted when a form is sent (canvases copied) and shown, frozen, over the new fight until the new board is drawn; then it goes. */
   /* 2.6.96 (owner: "I started a new combat after winning an old one ... resolves on refresh"): the snapshot was taken on EVERY form sent from the fight, the result card's Collect / Continue and Run too, and it then waited
@@ -578,7 +578,9 @@
     try {
       var r = root.getBoundingClientRect(), g = root.cloneNode(true), a = root.querySelectorAll('canvas'), b = g.querySelectorAll('canvas'), i;
       for (i = 0; i < a.length && i < b.length; i++) { try { b[i].getContext('2d').drawImage(a[i], 0, 0); } catch (e) {} }
-      g.removeAttribute('id'); g.removeAttribute('data-turn'); Array.prototype.forEach.call(g.querySelectorAll('[id]'), function (x) { x.removeAttribute('id'); });
+      g.removeAttribute('data-turn');
+      if (root.classList.contains('pft-built')) { /* the puzzle table look styles by id (#pfight, #pf-go ...): keep the ids on the frozen copy, which sits AFTER the new fight, so getElementById still finds the new one's */ }
+      else { g.removeAttribute('id'); Array.prototype.forEach.call(g.querySelectorAll('[id]'), function (x) { x.removeAttribute('id'); }); }
       Array.prototype.forEach.call(g.querySelectorAll('script, form, [hidden]'), function (x) { if (x.parentNode) x.parentNode.removeChild(x); });
       g.classList.add('pfv-ghost'); g.setAttribute('aria-hidden', 'true');
       var gh = window.__pfbGhost = { n: g, t: Date.now(), x: r.left, y: r.top, w: r.width, h: r.height, bg: '#2b1d14', shown: false };
@@ -599,7 +601,7 @@
     if (!gh || !gh.shown) return;
     if (Date.now() - gh.t > 15000) { if (gh.n.parentNode) gh.n.parentNode.removeChild(gh.n); return; }   // too old to be this turn's: just take it away
     var g = gh.n, t0 = Date.now(), tm = setInterval(function () {
-      var drawn = boardEl.children.length > 0 && !!boardEl.querySelector('canvas, .pfb-cell') && document.querySelectorAll('#pf-hand .pf-tile').length > 0;
+      var drawn = boardEl.children.length > 0 && !!boardEl.querySelector('canvas, .pfb-cell') && document.querySelectorAll('#pf-hand .pf-tile').length > 0 && (!root.classList.contains('pf-table') || root.classList.contains('pft-built'));   // the table look: the copy stays until the new stage is built (pftable.js removes pf-table when it cannot)
       if ((drawn && Date.now() - t0 > 120) || Date.now() - t0 > 2500) { clearInterval(tm); if (g.parentNode) g.parentNode.removeChild(g); }
     }, 40);
   }
@@ -723,6 +725,14 @@
     if (go) go.addEventListener('click', costAsk, true);
     if (pform && FREEP) pform.addEventListener('submit', function (e) { if (submitted || playing) { e.preventDefault(); return; } submitted = true; go.disabled = true; undo.disabled = true; });
     root.addEventListener('submit', ghostSnap, true);
+    root.addEventListener('click', function (ev) { if (playing && !ev.defaultPrevented && (data.won || !(ev.target.closest && ev.target.closest(NOSKIP)))) skipNow(); });   // 2.9.81: the turn that ends the fight: a tap anywhere on the fight skips its replay, so the result card (and its button) is never more than a tap away; 2.9.89 (owner): every turn's replay, unless the tap is on a control
+    // 2.9.89: the skip happens as the finger (or the mouse button) comes up, not at the click: on a busy phone the click can come a few hundred ms later. A finger that moves (a scroll,
+    // a pinch: the browser cancels the pointer) is not a tap. The click of that same tap is then eaten (a click at the same place within 0.9 s), so it does not also open a piece card
+    // or pick a spot on the board that has just been drawn.
+    root.addEventListener('pointerdown', function (ev) { skipDown = null; if (!playing || ev.isPrimary === false || (ev.button !== undefined && ev.button > 0)) return; if (!data.won && ev.target.closest && ev.target.closest(NOSKIP)) return; skipDown = { id: ev.pointerId, x: ev.clientX, y: ev.clientY }; });
+    root.addEventListener('pointercancel', function () { skipDown = null; });
+    root.addEventListener('pointerup', function (ev) { var d = skipDown; skipDown = null; if (!d || !playing || d.id !== ev.pointerId || Math.abs(ev.clientX - d.x) > 12 || Math.abs(ev.clientY - d.y) > 12) return; skipNow(); skipEat = { x: ev.clientX, y: ev.clientY }; clearTimeout(skipEatT); skipEatT = setTimeout(function () { skipEat = false; }, 900); });
+    root.addEventListener('click', function (ev) { if (!skipEat) return; var near = Math.abs(ev.clientX - skipEat.x) < 16 && Math.abs(ev.clientY - skipEat.y) < 16; skipEat = false; clearTimeout(skipEatT); if (near) { ev.stopPropagation(); ev.preventDefault(); } }, true);   // only the click of that tap (the redraw can drop it, then a tap elsewhere is a plain tap)
     ghostShow();
     if (data.bar !== undefined && data.barmax) setBar(willReplay && data.replay0 && data.replay0.bar !== undefined ? data.replay0.bar : data.bar, data.barmax);   // 2.6.80: the N/100 number is there from the first frame
     if (willReplay && data.replay0) { setFh(data.replay0.fh || 0, data.fhmax); setHp(data.replay0.hp); setGuard(data.replay0.g); setFoeGuard(data.replay0.fg); }   // 2.6.88: the page is sent with the NEW health, guard and creature health in it; until the replay reaches the piece that changes them they show what they were before the turn

@@ -506,8 +506,10 @@ function dock_page_spec(string $page): array
             require_once __DIR__ . '/puzzle_pals.php';   // ppal_open(): the Pals entry greys out ("soon") like the hub tile when the book is closed or the viewer is a guest
             $palsOn = ppal_open() && !is_guest();
             require_once __DIR__ . '/puzzle_games.php';   // puzzle_game_open(): a closed game greys its tile ("coming soon") instead of bouncing the player back here
+            require_once __DIR__ . '/jigsaw.php';   // jigsaw_open(): Jigsaw has its own switch (jigsaw_open); closed, its tile greys too
+            $jigOn = jigsaw_open();
             return ['L' => dock_action('Games', '↩', $u('games.php')), 'R' => dock_action('Play', '🧩', '', [
-                dock_action('Jigsaw', '🧩', $u('jigsaw.php')), dock_action('GIFsaw', '🎞️', $u('gifsaw.php')), dock_action('Pals', '🐾', $palsOn ? $u('puzzlepals.php') : '', [], $palsOn ? '' : 'soon'),
+                dock_action('Jigsaw', '🧩', $jigOn ? $u('jigsaw.php') : '', [], $jigOn ? '' : 'soon'), dock_action('GIFsaw', '🎞️', $u('gifsaw.php')), dock_action('Pals', '🐾', $palsOn ? $u('puzzlepals.php') : '', [], $palsOn ? '' : 'soon'),
                 dock_action('Barrel', '🛢️', puzzle_game_open('barrel') ? $u('rainbarrel.php') : '', [], puzzle_game_open('barrel') ? '' : 'soon'),
                 dock_action('Beds', '🛏️', puzzle_game_open('beds') ? $u('gnomebeds.php') : '', [], puzzle_game_open('beds') ? '' : 'soon'),
             ], '', '', 'Puzzles')];

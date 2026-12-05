@@ -25,7 +25,7 @@ ok "open: puzzles.js wired" "$(grep -c 'assets/puzzles.js' /tmp/pz.html)" 1
 ok "hub: player redirect when closed handled above; hub loads" "$(curl -s -b /tmp/pz-p -o /dev/null -w '%{http_code}' $BASE/puzzles.php)" 200
 curl -s -b /tmp/pz-p $BASE/puzzles.php > /tmp/pz.html
 ok "hub: puzzlehub.js wired, puzzles.js not" "$(grep -c 'assets/puzzlehub.js' /tmp/pz.html)$(grep -c 'assets/puzzles.js' /tmp/pz.html)" 10
-ok "hub: links GIFsaw + 3 coming soon" "$(grep -c 'gifsaw.php' /tmp/pz.html)$(grep -c 'Coming soon' /tmp/pz.html)" 13
+ok "hub: links GIFsaw + 3 coming soon" "$(grep -c 'href="[^"]*gifsaw.php"' /tmp/pz.html)$(grep -c 'Coming soon' /tmp/pz.html)" 13
 ok "old ?t link redirects to gifsaw" "$(curl -s -b /tmp/pz-p -o /dev/null -w '%{http_code} %{redirect_url}' "$BASE/puzzles.php?t=5&seed=9&x=1" | sed 's#http://[^/]*##')" "302 /gifsaw.php?t=5&seed=9"
 curl -s -b /tmp/pz-p $BASE/gifsaw.php > /tmp/pz.html
 ok "open: Motion button" "$(grep -c 'id="anim"' /tmp/pz.html)" 1

@@ -54,7 +54,9 @@ foreach ($files as $f) {
         }
     }
 }
-ok('every region file outside the Maplewold has gates (14 regions, 1 to 3 each)', count($per) === 14 && min($per) >= 1 && max($per) <= 3, json_encode($per));
+// 2.8.94 put 3 locks on the new NA side routes (485, 490, 492), so NA has 4 with its short cut; every other region stays at 1 to 3
+$most = $per; unset($most['na']);
+ok('every region file outside the Maplewold has gates (14 regions, 1 to 3 each; NA 4 since 2.8.94)', count($per) === 14 && min($per) >= 1 && max($most) <= 3 && ($per['na'] ?? 0) === 4, json_encode($per));
 ok('every gated route is a valid authored route', !$bad, implode(', ', $bad));
 ok('gate tiers follow the region rule, and a gate shuts without the tool and opens with it', !$wrong, implode(', ', array_slice($wrong, 0, 5)));
 

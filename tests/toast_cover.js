@@ -1,6 +1,7 @@
 // 2.7.08: the toast box (Milestone lines, new Almanac pages, prizes) must not cover a fight's end scene (#fightscene).
 // On a game page a stand-in end scene is laid over part of the screen, then a toast is shown (gvShowToasts): it must not overlap the scene;
 // when the scene fills nearly the whole screen the box goes top-right and compact (.toasts-top.toasts-tiny); with no scene nothing changes.
+// 2.8.68: with the dock (desktop, landscape phone) plain messages go to the bell, so the toast here is a prize (.toastprize), which stays a pop-up everywhere.
 //   node tests/toast_cover.js BASE   (tests/toast_cover.sh sets it up)
 const { chromium, devices } = require('playwright');
 const [base] = process.argv.slice(2);
@@ -18,7 +19,7 @@ const ck = (what, got, want) => { const g = JSON.stringify(got), w = JSON.string
       document.querySelectorAll('.toasts, #fightscene').forEach(n => n.remove());
       document.body.classList.remove('fs-hold');
       if (scene) { const s = document.createElement('div'); s.id = 'fightscene'; s.className = 'fightscene fs-done'; Object.assign(s.style, { position: 'fixed', zIndex: 5, ...scene }); document.body.appendChild(s); }
-      const n = document.createElement('div'); n.className = 'flash ok'; n.textContent = '🏆 Milestone: Trail Walker, you earned 20 Petals!';
+      const n = document.createElement('div'); n.className = 'flash ok toastprize'; n.textContent = '🏆 Milestone: Trail Walker, you earned 20 Petals!';
       const pg = document.createElement('div'); pg.className = 'newpages'; pg.textContent = '📖 New Almanac page: The Clover Patch';
       gvShowToasts([n, pg]);
       await new Promise(r => setTimeout(r, 50));
