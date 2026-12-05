@@ -7,6 +7,8 @@
 //    piece on it, stand on one ground line and are one height (3 px, or 3.5% of the gnome's height on a big stage; the rigs are read at the first beat of their idle pose); a creature drawn more than twice as wide as tall may be shorter, never taller;
 //  - the desktop's info over the actors (your health; the creature's name and Yield bar) is inside the stage and covers neither the board, a piece, the action
 //    pieces nor the hand, and is centred over its actor;
+//  - the desktop's versus bar (1000 x 600 and up, 2.9.100): health, name, bars and the turn chip in the top bar; the Played list, the legend and "its next move" in the gutters;
+//    the piece card, the hand and the action pieces in the front band, in that order; none over the board, a piece, an actor as drawn or each other; hand pieces 44 px and up;
 //  - every hand piece is whole (not cut by the stage, the panel or the window);
 //  - the action pieces, the card's close button and the legend's buttons take a tap 44 px high (hit-tested, not read from the style sheet);
 //  - no text under 11 px; nothing in the fight moves when a piece is picked or planned (a third pass, with the piece placed and not yet sent) (the stage, the board, the action pieces, the hand strip, the legend).
@@ -22,7 +24,7 @@ const ENVV = Object.assign({}, process.env, { PBOX_RULES: process.env.PBOX_RULES
 const seed = (...a) => execSync(`php -d display_errors=1 ${here}/pbox_v1_seed.php ${game} ${a.join(' ')}`, { env: ENVV }).toString().trim();
 const sql = (q) => execSync(`php -r '$p=new PDO("sqlite:${game}/data/game.sqlite"); foreach($p->query($argv[1])->fetchAll(PDO::FETCH_NUM) as $r) echo implode("|",$r),"\\n";' ${JSON.stringify(q)}`).toString().trim();
 const FULL = !!process.env.FULL;
-const VIEWS = (process.env.VIEWS || (FULL ? '1920x1080,1440x900,1280x800,1024x768,768x1024,844x390,740x360,412x915,390x664,360x600,320x568' : '1280x800,1024x768,844x390,390x664,320x568')).split(',');
+const VIEWS = (process.env.VIEWS || (FULL ? '1920x1080,1440x900,1280x800,1024x768,768x1024,844x390,740x360,412x915,390x664,360x600,320x568' : '1920x1080,1440x900,1280x800,1024x768,1000x600,844x390,390x664,320x568')).split(',');
 const SLUGS = (process.env.SLUGS || (FULL ? 'frost-owl-regent,wild-boar,river-otter,prairie-bison,fly-swarm,garden-snail,grey-heron,boss-lm-esa-2-lair-snowcrown-peak' : 'frost-owl-regent,prairie-bison,garden-snail')).split(',');
 const SIZES = (process.env.SIZES || (FULL ? '3,4,5' : '3,5')).split(',');
 let fails = 0, cases = 0;
@@ -58,7 +60,10 @@ const measure = () => {
     const fs = parseFloat(getComputedStyle(e).fontSize) * z; if (fs < 10.95) tiny.push(Math.round(fs * 10) / 10 + 'px "' + n.nodeValue.trim().slice(0, 14) + '" ' + (e.className || e.tagName)); }
   const info = cs.getPropertyValue('--pft-info').trim() === 'actors';
   const flank = cs.getPropertyValue('--pft-flank').trim() === '1';   // a landscape phone 700 px and up: the two flanks (the actors are portraits, the board fills the middle column)
-  return { vw: innerWidth, sw: document.documentElement.scrollWidth, info, flank, seat: Q('.pft-seat'), spots: { me: Q('.pft-spot-me'), foe: Q('.pft-spot-foe') }, aim: shown(document.querySelector('#pfight .pfv-row .tg.aim')) ? Q('#pfight .pfv-row .tg.aim') : null, rcmax: parseFloat(cs.getPropertyValue('--pft-rcmax')) || 1.2,
+  const deskA = cs.getPropertyValue('--pft-desk').trim() === 'A';   // the desktop's versus bar (1000 x 600 and up): a top bar, the two gutters, the front band
+  const tileMin = tiles.length ? Math.min.apply(null, Array.from(document.querySelectorAll('#pf-hand .pf-tile')).filter(t => !t.hidden).map(t => { const b = t.getBoundingClientRect(); return Math.min(b.width, b.height); })) : null;
+  return { deskA, tileMin, step: shown(document.querySelector('#pfight .pfv-row .tg.step')) ? Q('#pfight .pfv-row .tg.step') : null, hint: shown(document.querySelector('#pfight > .pf-preview')) ? Q('#pfight > .pf-preview') : null, plan: shown(document.querySelector('#pf-plan')) ? Q('#pf-plan') : null, pairBox: shown(document.querySelector('#pfight > .pfv-pair')) ? Q('#pfight > .pfv-pair') : null,
+    vw: innerWidth, sw: document.documentElement.scrollWidth, info, flank, seat: Q('.pft-seat'), spots: { me: Q('.pft-spot-me'), foe: Q('.pft-spot-foe') }, aim: shown(document.querySelector('#pfight .pfv-row .tg.aim')) ? Q('#pfight .pfv-row .tg.aim') : null, rcmax: parseFloat(cs.getPropertyValue('--pft-rcmax')) || 1.2,
     stage: R(st), scx: sr.left + st.clientLeft + st.clientWidth / 2, bcx: bd.left + bd.width / 2, board: R(document.querySelector('#pfb-board')),
     pcs: Array.from(document.querySelectorAll('.pft-pcs .pft-pc:not(.pft-flying)')).map(R).filter(Boolean),
     ground: (() => { const s = R(document.querySelector('.pft-spot-me')); return s ? s.b : null; })(),
@@ -138,6 +143,22 @@ const rules = (m, d, tag) => {
     if (m.buttons && m.board && (m.buttons.b > m.board.t || m.board.t - m.buttons.b > 64)) out.push(`action pieces not right above the board (${(m.board.t - m.buttons.b).toFixed(0)} px)`);
     for (const [nm, r] of [['played list', m.hist], ['legend', m.legend], ['card', m.pair]]) if (r && (over(r, m.board, 0) || over(r, m.buttons, 0) || m.pcs.some(q => over(r, q, 1)))) out.push(nm + ' over the board or the action pieces');
   }
+  if (m.deskA) {   // the versus bar: every part in its own place, none over the board, a piece, an actor as drawn or another part
+    const parts = [['health', m.me], ['name', m.fnameB || m.fname], ['bars', m.bars], ['turn chip', m.step], ['hint', m.hint], ['plan', m.plan], ['played list', m.hist], ['legend', m.legend], ['aim', m.aim], ['card', m.pairBox], ['hand', m.tray], ['action pieces', m.buttons]];
+    for (const nm of ['health', 'name', 'bars', 'legend', 'hand', 'action pieces']) if (!parts.find(q => q[0] === nm)[1]) out.push(nm + ' missing');
+    for (const [nm, r] of parts) { if (!r) continue;
+      if (!inside(r, m.stage, 1)) out.push(nm + ' out of the stage');
+      if (over(r, m.board, 0)) out.push(nm + ' over the board');
+      if (m.pcs.some(q => over(r, q, 1))) out.push(nm + ' over a piece');
+      if (d) for (const who of ['me', 'foe']) if (d[who] && over(r, d[who], 1)) out.push(nm + ' over the ' + (who === 'me' ? 'gnome' : 'creature')); }
+    for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) { const a = parts[i], b = parts[j];
+      if (a[0] === 'hint' && b[0] === 'plan') continue;   // the plan line takes the hint's place
+      if (over(a[1], b[1], 0)) out.push(a[0] + ' over the ' + b[0]); }
+    for (const [nm, r] of [['health', m.me], ['name', m.fnameB || m.fname], ['bars', m.bars], ['turn chip', m.step]]) if (r && r.b > m.board.t) out.push(nm + ' not in the top bar');
+    for (const [nm, r] of [['card', m.pairBox], ['hand', m.tray], ['action pieces', m.buttons]]) if (r && r.t < m.board.b) out.push(nm + ' not in the front band');
+    if (m.tray && m.pairBox && m.buttons && !(m.pairBox.r <= m.tray.l && m.tray.r <= m.buttons.l)) out.push('front band out of order (card, hand, action pieces)');
+    if (m.tileMin != null && m.tileMin < 43.5) out.push('hand piece under 44 px: ' + m.tileMin.toFixed(0));
+  }
   if (m.flank) {   // nothing of the flanks over the board, a piece or each other
     for (const [nm, r] of [['health', m.me], ['name', m.fname], ['bars', m.bars], ['played list', m.hist], ['card', m.pair], ['legend', m.legend], ['action pieces', m.buttons], ['aim', m.aim]]) if (r && (over(r, m.board, 0) || m.pcs.some(q => over(r, q, 1)))) out.push(nm + ' over the board or a piece');
     if (over(m.legend, m.buttons, 0)) out.push('legend over the action pieces');
@@ -176,7 +197,7 @@ const rules = (m, d, tag) => {
     say(!out.length, `${name} ${tag}`, out.length ? '(' + out.join('; ') + ')' : `board ${m.board.w.toFixed(0)}x${m.board.h.toFixed(0)}` + (d && d.me && d.foe ? ` gnome ${d.me.w.toFixed(0)}x${d.me.h.toFixed(0)} creature ${d.foe.w.toFixed(0)}x${d.foe.h.toFixed(0)} ground ${(d.me.b - m.ground).toFixed(0)}/${(d.foe.b - m.ground).toFixed(0)}` : ''));
     return m;
   };
-  const still = (a, b) => ['stage', 'board', 'buttons', 'tray', 'legend'].filter(k => a[k] && b[k] && ['l', 't', 'w', 'h'].some(q => Math.abs(a[k][q] - b[k][q]) > .6));
+  const still = (a, b) => ['stage', 'board', 'buttons', 'tray', 'legend'].concat(a.deskA ? ['pairBox', 'hist'] : []).filter(k => a[k] && b[k] && ['l', 't', 'w', 'h'].some(q => Math.abs(a[k][q] - b[k][q]) > .6));
   try {
     for (const v of VIEWS) for (const slug of SLUGS) for (const n of SIZES) {
       const [W, H] = v.split('x').map(Number), name = `${v} ${n}x${n} ${slug}`;
