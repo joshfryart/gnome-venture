@@ -84,7 +84,7 @@ $get = function (string $p, array $post = []) use ($jar, $base): string {
     $c = curl_init($base . $p);
     curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_COOKIEJAR => $jar, CURLOPT_COOKIEFILE => $jar, CURLOPT_FOLLOWLOCATION => true, CURLOPT_TIMEOUT => 20]);
     if ($post) { curl_setopt($c, CURLOPT_POST, true); curl_setopt($c, CURLOPT_POSTFIELDS, http_build_query($post)); }
-    $b = (string)curl_exec($c); curl_close($c); return $b;
+    $b = (string)curl_exec($c); unset($c); return $b;
 };
 $csrf = fn(string $h) => preg_match('~name="csrf" value="([^"]*)"~', $h, $m) ? $m[1] : '';
 $h = $get('login.php');

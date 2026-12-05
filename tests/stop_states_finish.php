@@ -59,12 +59,12 @@ $ck = tempnam(sys_get_temp_dir(), 'ssf');
 $get = function (string $path) use ($PORT, $ck): string {
     $c = curl_init('http://127.0.0.1:' . $PORT . '/' . $path);
     curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_COOKIEJAR => $ck, CURLOPT_COOKIEFILE => $ck, CURLOPT_TIMEOUT => 60]);
-    $h = (string)curl_exec($c); curl_close($c); return $h;
+    $h = (string)curl_exec($c); unset($c); return $h;
 };
 $post = function (string $path, array $f) use ($PORT, $ck): string {
     $c = curl_init('http://127.0.0.1:' . $PORT . '/' . $path);
     curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_COOKIEJAR => $ck, CURLOPT_COOKIEFILE => $ck, CURLOPT_POST => true, CURLOPT_POSTFIELDS => http_build_query($f), CURLOPT_TIMEOUT => 60]);
-    $h = (string)curl_exec($c); curl_close($c); return $h;
+    $h = (string)curl_exec($c); unset($c); return $h;
 };
 $goTo = fn(array $loc) => q('UPDATE users SET location_id = ?, region_id = ?, game_day = 10, game_minute = 600, guest = 0 WHERE id = ?', [(int)$loc['id'], (int)$loc['region_id'], $uid]);
 q("DELETE FROM expeditions WHERE user_id = ? AND status = 'active'", [$uid]);

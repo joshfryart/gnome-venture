@@ -58,7 +58,7 @@ function aw_png(string $path, int $w, int $h): void
     imagefilledrectangle($im, 1, 1, max(1, $w - 2), max(1, $h - 2), imagecolorallocate($im, 230, 40, 200));
     @mkdir(dirname($path), 0777, true);
     imagepng($im, $path);
-    imagedestroy($im);
+    unset($im);
 }
 
 require_once APP_ROOT . '/includes/stops.php';

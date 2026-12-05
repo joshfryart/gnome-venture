@@ -42,12 +42,12 @@ $ck = tempnam(sys_get_temp_dir(), 'slfck');
 $get = function (string $path) use ($PORT, $ck): string {
     $c = curl_init('http://127.0.0.1:' . $PORT . '/' . $path);
     curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_COOKIEJAR => $ck, CURLOPT_COOKIEFILE => $ck, CURLOPT_TIMEOUT => 60, CURLOPT_FOLLOWLOCATION => true]);
-    $h = (string)curl_exec($c); curl_close($c); return $h;
+    $h = (string)curl_exec($c); unset($c); return $h;
 };
 $post = function (string $path, array $f) use ($PORT, $ck): string {
     $c = curl_init('http://127.0.0.1:' . $PORT . '/' . $path);
     curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_COOKIEJAR => $ck, CURLOPT_COOKIEFILE => $ck, CURLOPT_POST => true, CURLOPT_POSTFIELDS => http_build_query($f), CURLOPT_TIMEOUT => 60, CURLOPT_FOLLOWLOCATION => true]);
-    $h = (string)curl_exec($c); curl_close($c); return $h;
+    $h = (string)curl_exec($c); unset($c); return $h;
 };
 $csrf = function (string $h): string { preg_match('/name="csrf" value="([^"]*)"/', $h, $m); return $m[1] ?? ''; };
 $login = function (string $user, string $pass) use ($get, $post, $csrf, $ck) { @unlink($ck); $lp = $get('login.php'); $post('login.php', ['csrf' => $csrf($lp), 'username' => $user, 'password' => $pass]); };

@@ -180,13 +180,13 @@ if ($PORT > 0) {
     $get = function (string $path) use ($PORT, $ck): string {
         $c = curl_init('http://127.0.0.1:' . $PORT . '/' . $path);
         curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_COOKIEJAR => $ck, CURLOPT_COOKIEFILE => $ck, CURLOPT_TIMEOUT => 60]);
-        $h = (string)curl_exec($c); curl_close($c); return $h;
+        $h = (string)curl_exec($c); unset($c); return $h;
     };
     $lp = $get('login.php');
     preg_match('/name="csrf" value="([^"]*)"/', $lp, $m);
     $c = curl_init('http://127.0.0.1:' . $PORT . '/login.php');
     curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_COOKIEJAR => $ck, CURLOPT_COOKIEFILE => $ck, CURLOPT_POST => true, CURLOPT_POSTFIELDS => http_build_query(['csrf' => $m[1] ?? '', 'username' => 'sprout', 'password' => 'TestPass123!'])]);
-    curl_exec($c); curl_close($c); unset($c);
+    curl_exec($c); unset($c);
     $h = $get('town.php');
     ok('town page: rebuild.css linked, the Rebuild bar in the banner', str_contains($h, 'assets/rebuild.css') && str_contains($h, 'class="rb-ban"'), substr(strip_tags($h), 0, 200));
     $h = $get('here.php');
