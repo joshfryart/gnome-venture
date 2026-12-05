@@ -15,6 +15,6 @@ if (($argv[4] ?? '') === 'wander') { [$ok, $msg] = explore_start($u); } else [$o
 if (!$ok) { echo "FAILED $msg\n"; exit(1); }
 $exp = active_expedition((int)$u['id']);
 $all = q('SELECT * FROM creatures WHERE level <= ?', [(int)($argv[3] ?? 999)])->fetchAll(PDO::FETCH_ASSOC); $c = $all[mt_rand(0, count($all) - 1)];
-$exp['encounter'] = json_encode(['type' => 'creature', 'id' => (int)$c['id'], 'lv' => 0, 'sp' => 100, 'hpp' => 100, 'hp' => (int)$c['hp'], 'max' => (int)$c['hp'], 'bark' => 0, 'poison' => 0, 'used' => false]);
+$exp['encounter'] = json_encode(['type' => 'creature', 'id' => (int)$c['id'], 'lv' => 0, 'sp' => 100, 'hpp' => 100, 'hp' => (int)$c['hp'], 'max' => (int)$c['hp'], 'bark' => 0, 'poison' => 0, 'used' => false] + (getenv('PFMAP_GO') ? ['pfgo' => 1] : []));   // PFMAP_GO=1: as if Let's fight was pressed on the pre-fight screen (shown from the second fight on), so the pieces are dealt on the first page load
 save_exp($exp);
 echo "route $rid | {$c['name']} ({$c['size']}, lv {$c['level']})\n";

@@ -11,6 +11,7 @@
 - `tools/build_pfboardv1.py` + `tools/pfboardv1_part.js` now rebuild the committed `pfboardv1.js` byte for byte (they did not know the hand patches of 2.9.81, 2.9.89, 2.9.93, 2.9.95). `pfboardv1.js` itself is not changed.
 - Tests brought up to date with intended changes: `security190` and `puzzles` / `puzzles_daily` (the dock's JSON data block), `region_trails_gates` (North America has 4 gates since 2.8.94), `beds` (Yard replaced the Buildings tab), `catfish` (Cat Book check depended on the date), `pfboard_v1_page`, `pf_golive`, `pfstage`, `dock_trail_strip` (2.9.94: map runs under the strip by half its height), `fight_scene_trail` (2.9.88, 2.9.89), `toast_cover` (2.8.68), `pfv1_charm` (limits follow the 2.8.81 replay caps: 16.92 s at 1x, 8.46 s at 2x; test limits 17800 / 9300 ms).
 - 15 test files no longer call `curl_close()` / `imagedestroy()` (deprecated in PHP 8.5, no effect since 8.0); this alone failed 9 suites on the newest PHP.
+- `tests/pfmap.sh` failed about 1 run in 3 ("no chain happened in 30 fights"): when the gnome's first fight ended in an earlier check, every later fight opened on the pre-fight screen with nothing dealt and the test's bot had no move. Its chain fights now start dealt (`PFMAP_GO=1` in `tests/pfmap.php`). 6 runs of 6 pass.
 - Not fixed: `.toasts-tiny` width (240 px) is out-ranked while a fight scene is up (stays 300 px). `tests/pfstage.sh` failed 1 run in 5 under load on a 4 s check.
 
 ## 2.9.98
