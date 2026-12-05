@@ -69,6 +69,18 @@ Phones only (portrait and the landscape rails); desktop and table-off unchanged.
 - Fills whatever box the fight gets: window less the 34 px play rail (off the Trail; Trail with `pfight_stage` off), whole window (Trail with `pfight_stage` on).
 - Known / not done: turn banner still crosses the board for 1.4 s; the "Loses its turn" bubble lies over the aim chip for 2.6 s; a stray `}` at `assets/dock.css:504` kills the `dialog.trailpop.pfst` rules after it (left alone: fixing it changes the Trail fight's box); `tests/pfstage.sh` fails at `pfstage.js:118` (wander from the Trail), as before this work; not seen on a real phone or Safari.
 
+## Desktop "versus bar" layout (2.9.100; owner picked mockup A, `claude/mockups/desktop/a.html`)
+- `(min-width: 1000px) and (min-height: 600px)`, CSS block `>>> deskA` to `<<< deskA` in `pftable.css`. It REPLACES the three-up desktop block of the section "Desktop layout" above (that section is history).
+- The stage spans the whole fight box; every other child is placed by grid cell or absolutely against `#pfight` (the two-flanks pattern). Grid rows: top bar 52, hint 46, scene, front band `clamp(124px, 19%, 180px)`.
+- Top bar: health + guard left (`.pfc-me`, avatar hidden), status chips beside it (slide sideways), round chip + chain dots centre, Yield bar + guard + name right. Hint line (`.pf-preview`) or plan line (`#pf-plan`) under it.
+- Left gutter: `.pf-hist` over the gnome. Right gutter: `#pfv-legend` (environment, ?, speed), then `.tg.aim` and `.tg.kind` (54 x 48) over the creature.
+- Front band: `.pfv-pair` card left (`--pfa-fl`), `.pf-tray` middle, `.pf-buttons` right (`--pfa-fa`, wrap-reverse; Box icon only; opening: Box up beside Flip).
+- JS flag: `--pft-desk: A` -> `S.deskA`. `fit()`: a cell is capped at `--pft-cellmax` (.115) of the stage width, clamped 120 to 200 px (a 3x3 does not fill the seat); `tileFit` writes `--pfa-tile` (one size for all hand pieces, from the row's width, height and count; refit only when the count changes); `bubFit` toggles `.pft-nobub`; `stun()` puts "Loses its turn" over the creature's head.
+- `.pft-fe` is 200% wide on the desktop: the engine sizes a rig from its stage width (cell = width / cols - 1, about 66 px at 1440), the table then scaled it 3.4x and the browser's pixel snapping with it (gnome 2 to 4 px off the ground at 1440x900). Twice the width halves the scale; measured 1.5 px at most.
+- Differences from the mockup (fit workflow, 2026-12-05): help and speed stay in the environment block; rule chip beside "its next move"; no gnome name in the bar; hand pieces smaller than before at 8 in hand (52 x 46 at 1000x600); the 1640 px cap and the pre-fight card's own box are kept.
+- Real fight box (wander, Trail stage off, Trail stage on are the same): 1000x600 -> 970x536; 1024x768 -> 986x696; 1280x800 -> 1240x726; 1440x900 -> 1395x821; 1920x1080 -> 1640x992. Sizes per window: CHANGELOG 2.9.100.
+- Tests: `tests/pftable_layout.js` `m.deskA` rules; default windows 1920x1080, 1440x900, 1280x800, 1024x768, 1000x600 + 3 phones.
+
 ## Replay animations follow the fight's steps (2.9.98)
 - `pfb-gone` on a cell = "leaves later this turn, still standing", not "leaving". Leaving = `pfv-used`, `pfv-fades`, `pfb-leaving`. `fxOf` / `fxFor` (sticky for used and faded).
 - Your placed piece is marked known at build (replay events with `cs` and `rid` whose piece is yours): no throw on the new page. Creature pieces are thrown at their reveal, 380 ms inside a replay.

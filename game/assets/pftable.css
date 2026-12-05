@@ -556,6 +556,7 @@ html body #pfight#pfight.pf-table .pfb2r-tiles .st span, html body #pfight#pfigh
   html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons .pf-box { min-width: 56px; padding: 0 18px 0 8px; justify-content: center; }
   html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pf-buttons .pf-box::before { display: none; }   /* the icon alone (its name is in the title and aria-label): End turn needs the room at 1000 px */
   html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pft-fe { right: auto; width: 200%; }   /* the engine lays a rig out from its stage's width (about 66 px tall at 1440) and the table then scales it up 3.4 times, with the browser's whole-pixel snapping scaled up too: a gnome 2 to 4 px off the ground line. A stage twice as wide (the half past the table is cut by the fight's box) halves both */
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit #pf-hand .pf-tile[hidden] { display: block !important; visibility: hidden; pointer-events: none; }   /* a placed piece keeps its slot in the hand until the turn is sent: the others do not slide sideways (v1 takes it out of the row and re-centres the rest) */
 }
 /* <<< deskA */
 

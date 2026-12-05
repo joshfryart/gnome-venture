@@ -62,7 +62,7 @@ const measure = () => {
   const flank = cs.getPropertyValue('--pft-flank').trim() === '1';   // a landscape phone 700 px and up: the two flanks (the actors are portraits, the board fills the middle column)
   const deskA = cs.getPropertyValue('--pft-desk').trim() === 'A';   // the desktop's versus bar (1000 x 600 and up): a top bar, the two gutters, the front band
   const tileMin = tiles.length ? Math.min.apply(null, Array.from(document.querySelectorAll('#pf-hand .pf-tile')).filter(t => !t.hidden).map(t => { const b = t.getBoundingClientRect(); return Math.min(b.width, b.height); })) : null;
-  return { deskA, tileMin, step: shown(document.querySelector('#pfight .pfv-row .tg.step')) ? Q('#pfight .pfv-row .tg.step') : null, hint: shown(document.querySelector('#pfight > .pf-preview')) ? Q('#pfight > .pf-preview') : null, plan: shown(document.querySelector('#pf-plan')) ? Q('#pf-plan') : null, pairBox: shown(document.querySelector('#pfight > .pfv-pair')) ? Q('#pfight > .pfv-pair') : null,
+  return { deskA, tileMin, tile1: (() => { const t = document.querySelectorAll('#pf-hand .pf-tile')[1]; return t && !t.hidden ? R(t) : null; })(), step: shown(document.querySelector('#pfight .pfv-row .tg.step')) ? Q('#pfight .pfv-row .tg.step') : null, hint: shown(document.querySelector('#pfight > .pf-preview')) ? Q('#pfight > .pf-preview') : null, plan: shown(document.querySelector('#pf-plan')) ? Q('#pf-plan') : null, pairBox: shown(document.querySelector('#pfight > .pfv-pair')) ? Q('#pfight > .pfv-pair') : null,
     vw: innerWidth, sw: document.documentElement.scrollWidth, info, flank, seat: Q('.pft-seat'), spots: { me: Q('.pft-spot-me'), foe: Q('.pft-spot-foe') }, aim: shown(document.querySelector('#pfight .pfv-row .tg.aim')) ? Q('#pfight .pfv-row .tg.aim') : null, rcmax: parseFloat(cs.getPropertyValue('--pft-rcmax')) || 1.2,
     stage: R(st), scx: sr.left + st.clientLeft + st.clientWidth / 2, bcx: bd.left + bd.width / 2, board: R(document.querySelector('#pfb-board')),
     pcs: Array.from(document.querySelectorAll('.pft-pcs .pft-pc:not(.pft-flying)')).map(R).filter(Boolean),
@@ -197,7 +197,7 @@ const rules = (m, d, tag) => {
     say(!out.length, `${name} ${tag}`, out.length ? '(' + out.join('; ') + ')' : `board ${m.board.w.toFixed(0)}x${m.board.h.toFixed(0)}` + (d && d.me && d.foe ? ` gnome ${d.me.w.toFixed(0)}x${d.me.h.toFixed(0)} creature ${d.foe.w.toFixed(0)}x${d.foe.h.toFixed(0)} ground ${(d.me.b - m.ground).toFixed(0)}/${(d.foe.b - m.ground).toFixed(0)}` : ''));
     return m;
   };
-  const still = (a, b) => ['stage', 'board', 'buttons', 'tray', 'legend'].concat(a.deskA ? ['pairBox', 'hist'] : []).filter(k => a[k] && b[k] && ['l', 't', 'w', 'h'].some(q => Math.abs(a[k][q] - b[k][q]) > .6));
+  const still = (a, b) => ['stage', 'board', 'buttons', 'tray', 'legend'].concat(a.deskA ? ['pairBox', 'hist', 'tile1'] : []).filter(k => a[k] && b[k] && ['l', 't', 'w', 'h'].some(q => Math.abs(a[k][q] - b[k][q]) > .6));
   try {
     for (const v of VIEWS) for (const slug of SLUGS) for (const n of SIZES) {
       const [W, H] = v.split('x').map(Number), name = `${v} ${n}x${n} ${slug}`;
