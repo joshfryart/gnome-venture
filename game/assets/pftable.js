@@ -307,6 +307,19 @@
     var Z = zones(S);
     if (Z) {   // phones and the desktop: the board fills its seat (between the cards and the apron, inside the gutters), always centred on the stage; the actors stand in the side gutters it leaves
       var zs = getComputedStyle(S.root), info = zs.getPropertyValue('--pft-info').trim() === 'actors';   // the desktop: health and name stand over the actors, the seat's top is all CSS (pftable.css)
+      S.flank = zs.getPropertyValue('--pft-flank').trim() === '1';
+      if (S.flank) {   // a landscape phone, 700 px and up (pftable.css, the two flanks): the board fills its seat in the middle column, the gnome and the creature are portraits in the flanks (each in its own spot), no sky
+        placeSky(S, false); S.info = false; S.mid = true;
+        var cf = Math.cos(38 * Math.PI / 180), bx0 = S.wrap.clientLeft + b.offsetLeft + bw / 2, by0 = S.wrap.clientTop + b.offsetTop + bh / 2, zb = function (z) { return { l: z.l, t: z.t, w: z.w, h: z.h, x: z.l + z.w / 2 }; };
+        S.k = Math.max(.2, Math.min(Z.seat.w / bw, Z.seat.h / (bh * cf)));
+        S.root.style.setProperty('--pft-k', S.k.toFixed(3));
+        S.box = { me: zb(Z.me), foe: zb(Z.foe) };
+        fitStills(S); if (S.puts) { if (S.puts.me) S.puts.me(); if (S.puts.foe) S.puts.foe(); }
+        S.root.style.setProperty('--pft-dx', Math.round(Z.seat.x - bx0) + 'px'); S.root.style.setProperty('--pft-dy', Math.round(Z.seat.y - by0) + 'px'); S.root.style.setProperty('--pft-btnshift', '0px');
+        S.root.classList.add('pft-nohist');
+        if (S.world) queueSync(S);
+        return;
+      }
       var cb = 0; if (!info) [S.top.querySelector('.pfc-me'), S.top.querySelector('.pf-bars')].forEach(function (n) { if (n && n.offsetHeight) cb = Math.max(cb, rel(S, n.getBoundingClientRect()).t + n.offsetHeight); });
       S.info = info; S.mid = info;   // there the actors stand in the middle of their boxes, the info centred over them
       var st = cb + Z.seat.t, sb = Z.seat.t + Z.seat.h, sh = Math.max(20, sb - st), cos = Math.cos(38 * Math.PI / 180);   // seat top: under the cards, plus the rise of the top row's pieces (--pft-rise)
@@ -363,7 +376,7 @@
   }
   function rel(S, r) { var s = S.wrap.getBoundingClientRect(); return { x: r.left - s.left + r.width / 2, y: r.top - s.top + r.height / 2, w: r.width, h: r.height, l: r.left - s.left, t: r.top - s.top }; }
   function handPt(S) { var q = actRect(S, 'me'); if (q) return { x: q.l + q.w * .5, y: Math.max(34, q.t - 18) }; /* above the head: a held piece never covers the board */ var r = S.gnome.getBoundingClientRect(), s = S.wrap.getBoundingClientRect(); return { x: r.left - s.left + r.width * .7, y: r.top - s.top + r.height * .36 }; }
-  function foePt(S) { var q = actRect(S, 'foe'); if (q) return { x: q.l + q.w * .12, y: q.t + q.h * .5 }; var a = S.top.querySelector('.pfc-foe .pfc-av'); if (!a) return { x: S.wrap.clientWidth * .8, y: S.wrap.clientHeight * .2 }; var r = a.getBoundingClientRect(), s = S.wrap.getBoundingClientRect(); return { x: r.left - s.left + r.width * .12, y: r.top - s.top + r.height * .5 }; }
+  function foePt(S) { var q = actRect(S, 'foe'); if (q && S.flank) return { x: q.l + q.w * .2, y: q.t + q.h * .72 }; if (q) return { x: q.l + q.w * .12, y: q.t + q.h * .5 }; var a = S.top.querySelector('.pfc-foe .pfc-av'); if (!a) return { x: S.wrap.clientWidth * .8, y: S.wrap.clientHeight * .2 }; var r = a.getBoundingClientRect(), s = S.wrap.getBoundingClientRect(); return { x: r.left - s.left + r.width * .12, y: r.top - s.top + r.height * .5 }; }
   function mkFl(S, canvas, w, h) {
     var f = el('div', 'pft-fl'); f.style.width = w + 'px'; f.style.height = h + 'px';
     if (canvas && canvas.width) { var c = el('canvas'); c.width = canvas.width; c.height = canvas.height; try { c.getContext('2d').drawImage(canvas, 0, 0); } catch (e) {} f.appendChild(c); } else f.appendChild(el('div', 'pft-slab'));
@@ -383,7 +396,12 @@
   }
   /* where a picked piece floats: over the gnome's head, inside the stage, and moved off the board when the stage is small (a phone): left of it, else above it */
   function heldPt(S, w, h) {
-    var Z = zones(S); if (Z) return heldAtHand(S, Z, w, h);
+    var Z = zones(S);
+    if (Z && S.flank) {   // the two flanks: the hand lies right under the board, so a picked piece only rises a little out of its own slot (it never covers the board)
+      var pt = S.hand.querySelector('.pf-tile[aria-pressed="true"]'), pr = pt && rel(S, pt.getBoundingClientRect());
+      S.hs = 1; if (pr) return { x: pr.x, y: pr.y - 5 };
+    }
+    if (Z) return heldAtHand(S, Z, w, h);
     S.hs = .95; var p = handPt(S), b = rel(S, S.board.getBoundingClientRect()), W = S.wrap.clientWidth, hw = w * .48 + 4, hh = h * .48 + 4;
     p = { x: Math.max(hw, Math.min(W - hw, p.x)), y: Math.max(hh + 8, p.y - 6) };
     var over = function (q) { return q.x + hw > b.l && q.x - hw < b.l + b.w && q.y + hh + 6 > b.t && q.y - hh - 6 < b.t + b.h; };
@@ -612,8 +630,9 @@
       var bub = S.top.querySelector('.pf-intent-bubble'), bubble = bub && bub.querySelector('img'), fp = foePt(S), w = 64, h = 48, ty = /: ([a-z]+)/.exec((bub && bub.getAttribute('aria-label')) || '');
       var f = el('div', 'pft-fl'); f.style.width = w + 'px'; f.style.height = h + 'px';
       var sl = el('div', 'pft-slab'); if (ty && TYC[ty[1]]) sl.style.background = TYC[ty[1]]; sl.style.boxShadow = '0 6px 0 #1a0f08'; if (bubble && bubble.src) { var im = el('img'); im.src = bubble.src; im.alt = ''; sl.appendChild(im); } f.appendChild(sl);
-      S.wrap.appendChild(f); S.ifl = f; f.style.transform = T(fp.x, fp.y + 10, .6, 0, 0, w, h);
-      fly(f, [{ transform: T(fp.x, fp.y + 10, .6, 0, 0, w, h) }, { transform: T(fp.x - 6, fp.y - 8, 1, 0, 0, w, h) }], 420, null, function () { f.classList.add('pft-held'); });
+      S.wrap.appendChild(f); S.ifl = f; f.style.transform = T(fp.x, fp.y + 10, S.flank ? .33 : .6, 0, 0, w, h);
+      var fk = S.fk = S.flank ? .55 : 1;
+      fly(f, [{ transform: T(fp.x, fp.y + 10, .6 * fk, 0, 0, w, h) }, { transform: T(fp.x - 6 * fk, fp.y - 8 * fk, fk, 0, 0, w, h) }], 420, null, function () { f.classList.add('pft-held'); });
       clearTimeout(S.stunTimer); S.stunTimer = setTimeout(function () { if (S.ifl && S.foeTurn && !S.foeSeen) stun(S); }, 2200);
     } else if (!on && S.foeTurn) {
       S.foeTurn = false; clearTimeout(S.stunTimer);
@@ -622,12 +641,12 @@
   }
   function stun(S) {
     var f = S.ifl; if (!f) return; S.ifl = null; f.classList.remove('pft-held');
-    var fp = foePt(S), w = parseFloat(f.style.width), h = parseFloat(f.style.height), gy = fp.y + S.wrap.clientHeight * .16;
+    var fp = foePt(S), w = parseFloat(f.style.width), h = parseFloat(f.style.height), gy = fp.y + (S.flank ? 12 : S.wrap.clientHeight * .16), fk = S.fk || 1;
     S.wrap.classList.add('pft-stun'); pose(S, 'foe', ['hit']);
     var sr = S.wrap.querySelector('.pft-stars'), fq = actRect(S, 'foe'), fav = S.top.querySelector('.pfc-foe .pfc-av'); if (!fq && fav) fq = rel(S, fav.getBoundingClientRect());
     if (sr && fq) { sr.style.right = 'auto'; sr.style.left = Math.round(fq.x - 24) + 'px'; sr.style.top = Math.round(Math.max(4, fq.t - 20)) + 'px'; }   // the stars over the creature's head, not on its card
     var b = el('div', 'pft-bubble'), card = S.top.querySelector('.pf-bars') || S.top.querySelector('.pfc-fname'), cr = card ? rel(S, card.getBoundingClientRect()) : null; b.textContent = 'Loses its turn'; b.style.right = '2cqw'; b.style.top = cr ? Math.round(cr.t + cr.h + 6) + 'px' : '1cqh'; b.style.maxWidth = '60cqw'; b.style.whiteSpace = 'normal'; S.wrap.appendChild(b);   // under the creature's card, not over its name
-    fly(f, [{ transform: T(fp.x - 6, fp.y - 8, 1, 0, 0, w, h) }, { transform: T(fp.x - 20, gy, .9, 0, 28, w, h) }, { transform: T(fp.x - 28, gy - 16, .9, 0, 40, w, h) }, { transform: T(fp.x - 34, gy, .9, 0, 55, w, h) }], 700, 'cubic-bezier(.5,0,1,.6)', function () { f.style.opacity = '.5'; });
+    fly(f, [{ transform: T(fp.x - 6 * fk, fp.y - 8 * fk, fk, 0, 0, w, h) }, { transform: T(fp.x - 20 * fk, gy, .9 * fk, 0, 28, w, h) }, { transform: T(fp.x - 28 * fk, gy - 16 * fk, .9 * fk, 0, 40, w, h) }, { transform: T(fp.x - 34 * fk, gy, .9 * fk, 0, 55, w, h) }], 700, 'cubic-bezier(.5,0,1,.6)', function () { f.style.opacity = '.5'; });
     setTimeout(function () { S.wrap.classList.remove('pft-stun'); b.remove(); f.remove(); }, 2600);
   }
   new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true }); scan();   // last: every var above is set before the first fight is met

@@ -57,7 +57,8 @@ const measure = () => {
     let z = 1; for (let a = e; a; a = a.parentElement) z *= parseFloat(getComputedStyle(a).zoom) || 1;
     const fs = parseFloat(getComputedStyle(e).fontSize) * z; if (fs < 10.95) tiny.push(Math.round(fs * 10) / 10 + 'px "' + n.nodeValue.trim().slice(0, 14) + '" ' + (e.className || e.tagName)); }
   const info = cs.getPropertyValue('--pft-info').trim() === 'actors';
-  return { vw: innerWidth, sw: document.documentElement.scrollWidth, info, rcmax: parseFloat(cs.getPropertyValue('--pft-rcmax')) || 1.2,
+  const flank = cs.getPropertyValue('--pft-flank').trim() === '1';   // a landscape phone 700 px and up: the two flanks (the actors are portraits, the board fills the middle column)
+  return { vw: innerWidth, sw: document.documentElement.scrollWidth, info, flank, seat: Q('.pft-seat'), spots: { me: Q('.pft-spot-me'), foe: Q('.pft-spot-foe') }, aim: shown(document.querySelector('#pfight .pfv-row .tg.aim')) ? Q('#pfight .pfv-row .tg.aim') : null, rcmax: parseFloat(cs.getPropertyValue('--pft-rcmax')) || 1.2,
     stage: R(st), scx: sr.left + st.clientLeft + st.clientWidth / 2, bcx: bd.left + bd.width / 2, board: R(document.querySelector('#pfb-board')),
     pcs: Array.from(document.querySelectorAll('.pft-pcs .pft-pc:not(.pft-flying)')).map(R).filter(Boolean),
     ground: (() => { const s = R(document.querySelector('.pft-spot-me')); return s ? s.b : null; })(),
@@ -110,13 +111,14 @@ const inside = (a, s, tol = 1) => a.l >= s.l - tol && a.t >= s.t - tol && a.r <=
 const rules = (m, d, tag) => {
   const out = [], desk = m.info;
   if (m.sw > m.vw) out.push(`sideways scroll ${m.sw} > ${m.vw}`);
-  const dc = Math.abs(m.scx - m.bcx); if (dc > 1) out.push('board off centre ' + dc.toFixed(2));
+  const dc = Math.abs((m.flank && m.seat ? (m.seat.l + m.seat.r) / 2 : m.scx) - m.bcx); if (dc > 1) out.push('board off centre ' + dc.toFixed(2));   // the two flanks: the middle column's seat, not the stage
   if (d) {
     for (const who of ['me', 'foe']) { const a = d[who]; if (!a) { out.push(who + ' not drawn'); continue; }
       if (over(a, m.board, 1)) out.push(who + ' over the board');
       const hitPc = m.pcs.filter(q => over(a, q, 2)).length; if (hitPc) out.push(`${who} over ${hitPc} piece(s)`);
       if (!inside(a, m.stage, 1)) out.push(who + ' out of the stage'); }
-    if (d.me && d.foe) {
+    if (m.flank) { for (const who of ['me', 'foe']) if (d[who] && m.spots[who] && !inside(d[who], m.spots[who], 2)) out.push(`${who} out of its portrait box`); }   // portraits: each in its own box; they are not one height and not on one line
+    else if (d.me && d.foe) {
       const wide = d.foe.w / d.foe.h > 1.95, dh = d.foe.h - d.me.h, T = Math.max(3, d.me.h * .035);   // 3 px (2 + 1 for the scaled gnome's soft edge); 3.5% on a big stage (5 px at 150: a living rig's height moves about 2% either way with its hat's spring and its breath, measured): a scaled rig's soft edge and its hat spring
       if (dh > T || (dh < -T && !wide)) out.push(`actors not one height: gnome ${d.me.h.toFixed(0)}, creature ${d.foe.h.toFixed(0)} (${(d.foe.w / d.foe.h).toFixed(2)} wide)`);
       if (Math.abs(d.me.b - d.foe.b) > T) out.push(`not one ground line: gnome ${d.me.b.toFixed(0)}, creature ${d.foe.b.toFixed(0)}`);
@@ -135,6 +137,13 @@ const rules = (m, d, tag) => {
     if (d && d.foe && m.bars && (m.bars.b > d.foe.t + 2 || d.foe.t - m.bars.b > 40 || Math.abs((m.bars.l + m.bars.r) / 2 - (d.foe.l + d.foe.r) / 2) > Math.max(24, d.foe.w * .5))) out.push(`bars not over the creature (bars bottom ${m.bars.b.toFixed(0)}, creature top ${d.foe.t.toFixed(0)})`);
     if (m.buttons && m.board && (m.buttons.b > m.board.t || m.board.t - m.buttons.b > 64)) out.push(`action pieces not right above the board (${(m.board.t - m.buttons.b).toFixed(0)} px)`);
     for (const [nm, r] of [['played list', m.hist], ['legend', m.legend], ['card', m.pair]]) if (r && (over(r, m.board, 0) || over(r, m.buttons, 0) || m.pcs.some(q => over(r, q, 1)))) out.push(nm + ' over the board or the action pieces');
+  }
+  if (m.flank) {   // nothing of the flanks over the board, a piece or each other
+    for (const [nm, r] of [['health', m.me], ['name', m.fname], ['bars', m.bars], ['played list', m.hist], ['card', m.pair], ['legend', m.legend], ['action pieces', m.buttons], ['aim', m.aim]]) if (r && (over(r, m.board, 0) || m.pcs.some(q => over(r, q, 1)))) out.push(nm + ' over the board or a piece');
+    if (over(m.legend, m.buttons, 0)) out.push('legend over the action pieces');
+    if (over(m.aim, m.legend, 0)) out.push('aim over the legend');
+    if (over(m.aim, m.bars, 0)) out.push('aim over the bars');
+    if (over(m.tray, m.board, 0)) out.push('hand over the board');
   }
   if (tag === 'held' && m.held && over(m.held, m.board, 1)) out.push('held piece over the board');
   if (tag === 'held' && m.held && !inside(m.held, m.stage, 1)) out.push('held piece out of the stage');
