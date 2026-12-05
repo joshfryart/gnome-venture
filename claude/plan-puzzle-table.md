@@ -69,6 +69,15 @@ Phones only (portrait and the landscape rails); desktop and table-off unchanged.
 - Fills whatever box the fight gets: window less the 34 px play rail (off the Trail; Trail with `pfight_stage` off), whole window (Trail with `pfight_stage` on).
 - Known / not done: turn banner still crosses the board for 1.4 s; the "Loses its turn" bubble lies over the aim chip for 2.6 s; a stray `}` at `assets/dock.css:504` kills the `dialog.trailpop.pfst` rules after it (left alone: fixing it changes the Trail fight's box); `tests/pfstage.sh` fails at `pfstage.js:118` (wander from the Trail), as before this work; not seen on a real phone or Safari.
 
+## Replay animations follow the fight's steps (2.9.98)
+- `pfb-gone` on a cell = "leaves later this turn, still standing", not "leaving". Leaving = `pfv-used`, `pfv-fades`, `pfb-leaving`. `fxOf` / `fxFor` (sticky for used and faded).
+- Your placed piece is marked known at build (replay events with `cs` and `rid` whose piece is yours): no throw on the new page. Creature pieces are thrown at their reveal, 380 ms inside a replay.
+- Owner of a gone cell (no aria-label) comes from `pf-data` (`S.pd[id].by`). Stun only with a `note: 'slow'` event in the replay.
+- Each new hint line (`#pf-preview`) = a new step: score / struck pulses start fresh.
+- The hidden v1 cells do not animate under the table (their boxes are measured).
+- Trace tools used (not in the repo): a recorder that logs every frame's change during a turn and a checker for hidden-then-shown pieces, bubbles and throw lengths.
+- Open, need `pfboardv1.js`: split reveal and score (number never before landing), start the replay after `pft-built`, export the replay's speed factor so lengths scale, use-up after each chain.
+
 ## Not done / known
 - Portrait phones: the Played list is still hidden there (the piece card / options share the legend row).
 - The creature's held piece before its throw is a plain card in the type colour (the real piece is not known client side).

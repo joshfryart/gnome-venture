@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.9.98
+- **Puzzle table look: the turn's animations follow the fight's own steps** (setting `pfight_table`; all table layouts: landscape, portrait, desktop). Found by tracing every frame of a turn (table on and off, normal and 4x slower CPU). The fight's own replay was in the right order; the table layer drew it wrongly.
+- A piece that leaves later in the turn no longer fades out at the first frame and comes back at its step. It stands at full strength until its own step (used up, an environment piece's rounds up, end of the replay), leaves once, and stays gone.
+- The piece you placed stands in its cell from the first frame after End turn. It was thrown again from the gnome (two-flanks layout: from the top left corner) and landed about 1.2 s after its effect showed.
+- A creature piece that is played and used up in the same turn is thrown and coloured like any other. It popped in with no throw and faded at once, before its own play.
+- A throw inside a replay takes about 0.4 s (was 1.17 s), so the piece lands before its step's effect is over and before the next step.
+- "Loses its turn" shows only when the creature really loses its turn. It also showed while the creature was playing (whenever no creature piece had been thrown within 2.2 s).
+- A piece that fires twice in one replay pulses both times. Environment pieces grow in when placed and fade when their rounds are up; a pushed piece slides; a piece whose cell is taken by a newer piece leaves with the used-up animation instead of blinking out; pieces left at the end of the replay rise and fade instead of vanishing.
+- Files: `assets/pftable.js` (`ownerOf`, `fxOf`, `fxFor`, `applyFx`, `mirrorFx`, `syncPieces`, `build`, `slam`, `stepWatch`, `skipAll`), `assets/pftable.css`. `pfboardv1.js` is not changed.
+- Checked by trace on 844x390 (two seeds), 844x390 at 4x slower CPU, 390x664, 1280x800: no piece hidden and shown again, no false "Loses its turn", no throw over 0.7 s. `tests/pftable.sh`, `tests/pf_tapskip.sh`, `tests/pftable_layout.sh` pass.
+- Not done (need `pfboardv1.js`): a creature piece's number can still change up to 0.4 s before the piece lands (one timer reveals and scores); on a slow phone the replay can start before the table is drawn; animation lengths do not shrink at 2x speed or in very long replays; a struck piece shows the fire pulse, not the hit shake. Not seen on a real phone.
+
 ## 2.9.97
 - **Puzzle table look, landscape phones 700 px wide and up: new "two flanks" layout** (setting `pfight_table`, still off by default; hidden feature, no player news). The middle of the screen is only the board with the hand in one row under it. Left flank (yours): round chip and chain dots, gnome portrait with health and guard, status and tool-wear chips, hint or plan line, Played list (the piece card lies over it while a piece is held), Puzzle box / help / speed. Right flank (the creature and the turn): creature portrait, name, Yield bar and guard, its aim, the environment's next pieces and the creature's class rule, Flip / Hint / Run, Undo / End turn (Pass). The gnome and the creature are portraits in their panels, no longer stood beside the board. Landscape phones 560 to 699 px wide keep the old rails layout; portrait phones and desktop are unchanged.
 - Same layout in both places a fight opens: off the Trail (wandering) and on the Trail map (with `pfight_stage` on the fight takes the whole window, with it off the window less the 34 px play rail).
