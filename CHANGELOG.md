@@ -1,7 +1,7 @@
 # Changelog
 
 ## 2.9.99
-- **The test suites that were red on main pass again** (28 suites). Most were tests left behind by earlier, intended changes; five real faults in the game were found and fixed on the way.
+- **The test suites that were red on main pass again** (28 suites). Most were tests left behind by earlier, intended changes; six real faults in the game were found and fixed on the way.
 - Game fix: the dock's Puzzles menu linked Jigsaw even while `jigsaw_open` is off. It is now greyed "soon" like the other closed puzzles (`includes/dock.php`).
 - Game fix: `catfish.php` read `$r2` without setting it when the gnome has no cat (PHP warnings on lines 127, 129, 151, 313).
 - Game fix: a message box that steps aside for an end scene stretched from the header to the dock, over the scene (`body.dock-on .toasts` out-ranked `.toasts-top`; `assets/dock.css`).
