@@ -28,7 +28,7 @@ echo "== the setting\n";
 t('sights_v2_open defaults to 1 (On, 2.8.101), with a plain label that still says what Off does', fn() => (settings_schema()['sights_v2_open']['default'] ?? '') === '1' && str_contains(settings_schema()['sights_v2_open']['label'] ?? '', 'Off = Sights as before') ? true : (settings_schema()['sights_v2_open']['default'] ?? '?'));
 
 echo "== the walk\n";
-set_setting('gnav_on', '1'); set_setting('gnav_tiles', '1'); set_setting('game_clock_on', '1'); set_setting('weather_force', 'sun'); setting('__reload__');
+set_setting('gnav_on', '1'); set_setting('gnav_tiles', '1'); set_setting('game_clock_on', '1'); set_setting('weather_force', 'sun'); set_setting('stop_daypart_force', 'day'); setting('__reload__');   // the time of day is forced as the weather is: at the Hollow's dusk the "waiting for dusk" Sight below was open and the check failed (CI, 2026-12-05 23:30 UTC)
 q("UPDATE expeditions SET status = 'done' WHERE user_id = ?", [$uid]);
 q("UPDATE routes SET kind = 'road', steps = 5 WHERE id = 240");
 $r240 = q_one('SELECT * FROM routes WHERE id = 240');
