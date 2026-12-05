@@ -1,0 +1,125 @@
+/* Landscape-phone puzzle fight mockups: shared parts. Static mockup only (not game code). */
+:root {
+  --bg: #2b1d14; --panel: #3a281b; --panel2: #4a3424; --line: #9a6b3f; --ink: #f2e4c0; --dim: #d2bd95;
+  --amber: #e8a317; --hp: #6fbf4a; --hurt: #d9584a; --guard: #5aa3d6; --violet: #a98be8; --env: #8fcf6c;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #2a1a10; color: var(--ink); font: 13px/1.25 var(--font); -webkit-text-size-adjust: 100%; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: inherit; }
+img { display: block; }
+.pix { image-rendering: pixelated; }
+.screen { height: 100vh; height: 100dvh; display: grid; grid-template-rows: minmax(0, 1fr) 32px; }
+.sitebar { display: flex; align-items: center; gap: 18px; padding: 0 16px; background: #3a281b; border-top: 2px solid #5a3f2b; font-weight: 700; font-size: 13px; }
+.sitebar .t { flex: 1; text-align: center; padding-left: 150px; }
+.sitebar span { white-space: nowrap; }
+
+/* ---- small parts */
+.lab { font: 800 11px/1 var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.bar { position: relative; display: block; height: 18px; min-width: 60px; flex: 1 1 auto; background: #1c120b; border: 2px solid #140c07; border-radius: 4px; overflow: hidden; }
+.bar i { position: absolute; inset: 0 auto 0 0; background: var(--hp); }
+.bar.yield i { background: var(--hurt); }
+.bar.rtl i { inset: 0 0 0 auto; }
+.bar b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; font: 800 12px/1 var(--font); color: #fff; text-shadow: 0 1px 0 #000, 0 0 3px #000; }
+.guard { display: inline-flex; align-items: center; gap: 3px; flex: none; height: 18px; padding: 0 6px 0 4px; border: 2px solid #140c07; border-radius: 4px; background: #1d3447; font: 800 12px/1 var(--font); color: #d8ecfa; }
+.guard img { width: 12px; height: 12px; }
+.guard.zero { background: #1c120b; color: #a99a80; }
+.guard.zero img { filter: grayscale(1); opacity: .6; }
+.heart { width: 14px; height: 14px; flex: none; }
+.step { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border: 2px solid var(--amber); border-radius: 5px; background: rgba(232, 163, 23, .28); font: 800 13px/1 var(--font); color: #fff; white-space: nowrap; }
+.dots { display: inline-flex; align-items: center; gap: 4px; font: 700 11px/1 var(--font); color: var(--dim); white-space: nowrap; }
+.dots i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--amber); }
+.dots i.on { background: var(--amber); }
+.tag { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 4px; border: 1px solid #6d5238; background: #2a1c12; font: 700 11px/1 var(--font); color: var(--ink); white-space: nowrap; }
+.tag.bad { border-color: #b4483c; color: #ffc9c0; }
+.tag.kind { border-color: #7d63c4; color: #dccfff; }
+
+/* square tool buttons (help, speed, box): 44 px taps */
+.tool { display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none; border: 2px solid #6d5238; border-radius: 6px; background: var(--panel); font: 800 14px/1 var(--font); color: var(--ink); }
+.tool img { width: 20px; height: 20px; }
+
+/* ---- puzzle-piece action buttons (the game's own 9-slice art) */
+.chain { display: flex; align-items: center; }
+.pb { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 4px; flex: none; height: 44px; min-width: 60px; margin: 0 0 0 -16px; padding: 0 22px 0 20px;
+  font: 800 15px/1 var(--font); color: var(--ink); white-space: nowrap; border: 0 solid transparent;
+  border-image-source: url(assets/btn/pc-l-felt-hk.svg); border-image-slice: 0 20 0 20 fill; border-image-width: 0 20px 0 20px; border-image-repeat: stretch; filter: drop-shadow(0 2px 0 #140c07); }
+.pb:first-child { margin-left: 0; padding-left: 12px; border-image-source: url(assets/btn/pc-l-felt-fk.svg); }
+.pb:last-child { padding-right: 8px; border-image-slice: 0 6 0 20 fill; border-image-width: 0 6px 0 20px; border-image-source: url(assets/btn/pc-l-felt-hf.svg); }
+.pb:only-child { border-image-source: url(assets/btn/pc-l-felt-ff.svg); border-image-slice: 0 6 0 6 fill; border-image-width: 0 6px 0 6px; padding: 0 10px; }
+.pb img { width: 20px; height: 20px; }
+.pb small { font: 800 13px/1 var(--font); }
+.pb.go { flex: 1 1 auto; font-size: 16px; }
+.pb.off { color: #a8977c; filter: none; border-image-source: url(assets/btn/pc-l-off-hk.svg); }
+.pb.off:first-child { border-image-source: url(assets/btn/pc-l-off-fk.svg); }
+.pb.off:last-child { border-image-source: url(assets/btn/pc-l-off-hf.svg); }
+.s-planned .pb.go { color: #fff3c8; text-shadow: 0 2px 0 #2f5a2a; border-image-source: url(assets/btn/pc-l-moss-hf.svg); }
+.s-planned .pb.go:only-child { border-image-source: url(assets/btn/pc-l-moss-ff.svg); }
+.s-planned .pb.go::before { content: ""; position: absolute; left: 22px; right: 8px; top: 6px; bottom: 8px;
+  background: repeating-linear-gradient(90deg, #e8a317 0 4px, transparent 4px 8px) top / 100% 2px no-repeat, repeating-linear-gradient(90deg, #e8a317 0 4px, transparent 4px 8px) bottom / 100% 2px no-repeat; }
+.go .w-end, .s-planned .go .w-pass { display: none; }
+.s-planned .go .w-end { display: inline; }
+
+/* ---- board */
+.seat { display: grid; place-items: center; min-width: 0; min-height: 0; }
+.board { position: relative; flex: none; background: #2f4f2a; box-shadow: 0 7px 0 #1b2c17, 0 0 0 3px #1b2c17; }
+.cell { position: absolute; background: #3f6a37; outline: 1px solid rgba(0, 0, 0, .22); outline-offset: -1px; }
+.cell.alt { background: #37602f; }
+.cell.lit { display: none; background: rgba(255, 224, 110, .34); outline: 2px dashed #ffe06e; outline-offset: -3px; }
+.s-held .cell.lit { display: block; }
+.cell.aim::after { content: "aim"; position: absolute; right: 2px; top: 2px; padding: 1px 4px; border-radius: 3px; background: #7a2a22; color: #ffd9d2; font: 800 11px/1.1 var(--font); }
+.pc { position: absolute; pointer-events: none; }
+.pc.plan { display: none; filter: drop-shadow(0 0 0 #fff) drop-shadow(0 0 3px #ffe06e); }
+.s-planned .pc.plan { display: block; }
+.pc-n { position: absolute; display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 3px; border: 2px solid #fff; background: #2a1a10; color: #fff; font: 800 13px/1 var(--font); }
+.pc-n.foe { border-color: var(--violet); }
+
+/* ---- hand */
+.tile { position: relative; display: grid; place-items: center; flex: none; min-width: 0; min-height: 0; }
+.tile img { width: 100%; height: 100%; object-fit: contain; }
+.s-held .tile.pick { outline: 2px solid #ffe06e; outline-offset: -1px; border-radius: 6px; background: rgba(255, 224, 110, .16); }
+.s-planned .tile.pick img { opacity: .18; }
+.tile .tw { position: absolute; right: 0; top: 0; padding: 1px 3px; border-radius: 3px; background: #2a1a10; font: 700 11px/1 var(--font); }
+
+/* ---- played list */
+.played { display: flex; flex-direction: column; min-height: 0; overflow: hidden; border: 2px solid #6d5238; border-radius: 6px; background: #2a1c12; }
+.played .lab { flex: none; padding: 5px 8px 3px; white-space: nowrap; }
+.played ol { list-style: none; margin: 0; padding: 0 4px 4px; overflow: hidden; display: flex; flex-direction: column; gap: 2px; min-height: 0;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 14px), transparent); mask-image: linear-gradient(#000 calc(100% - 14px), transparent); }
+.played li { display: flex; align-items: center; gap: 6px; flex: none; min-height: 26px; padding: 3px 6px; border-radius: 4px; background: #3a281b; border-left: 4px solid var(--env); font: 600 12px/1.15 var(--font); }
+.played li b { font-weight: 800; color: var(--env); flex: none; }
+.played li.foe { border-left-color: var(--violet); } .played li.foe b { color: var(--violet); }
+.played li.you { border-left-color: var(--amber); } .played li.you b { color: var(--amber); }
+.played li:first-child { background: var(--panel2); }
+
+/* ---- piece card (takes the Played list's slot while a piece is held or planned) */
+.card { display: none; position: relative; min-height: 0; padding: 6px 8px 6px 9px; border: 2px solid var(--amber); border-radius: 6px; background: #2a1c12; overflow: hidden; }
+.card b { display: block; font: 800 14px/1.2 var(--font); }
+.card span { display: block; margin-top: 2px; font: 600 12px/1.3 var(--font); color: var(--ink); }
+.card .x { float: right; width: 44px; height: 44px; margin: -6px -8px 0 2px; display: grid; place-items: center; }
+.card .x img { width: 16px; height: 16px; }
+.s-held .card, .s-planned .card { display: block; }
+.s-held .played, .s-planned .played { display: none; }
+
+/* ---- the creature's next move, the environment */
+.aim { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 6px; border: 2px solid #b4483c; border-radius: 6px; background: #3b1c17; width: 100%; }
+.aim img { width: 20px; height: 20px; flex: none; }
+.aim .tx { flex: 1; min-width: 0; }
+.aim .tx b { display: block; font: 800 13px/1.2 var(--font); color: #ffe1db; }
+.aim .tx span { display: block; font: 600 12px/1.2 var(--font); color: #f0c9c2; }
+.aim .more { flex: none; font-size: 12px; color: #f0c9c2; }
+.envp { display: inline-flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; height: 44px; min-width: 44px; padding: 0 7px; border: 2px dashed #5f9a49; border-radius: 6px; background: rgba(47, 90, 42, .55); font: 800 12px/1 var(--font); color: #e0f3d2; }
+.envp .pips { display: flex; gap: 2px; }
+.envp .pips i { width: 7px; height: 5px; background: var(--amber); }
+.envp.lead { border-style: solid; align-items: center; }
+
+/* ---- hint / plan line: two lines' room, always (nothing moves when a piece is placed) */
+.hint { display: flex; align-items: center; min-width: 0; font: 600 12px/1.3 var(--font); color: var(--ink); }
+.hint p { margin: 0; display: none; }
+.s-idle .hint .h-idle, .s-held .hint .h-held, .s-planned .hint .h-plan { display: block; }
+.hint .h-plan b { color: #ffd0c8; }
+
+/* ---- actors */
+.actor { display: block; height: var(--act); width: auto; image-rendering: pixelated; }
+.bubble { position: relative; display: inline-flex; align-items: center; gap: 3px; height: 30px; padding: 0 8px 0 6px; border: 2px solid #140c07; border-radius: 8px; background: #f2e4c0; color: #2a1a10; font: 800 15px/1 var(--font); white-space: nowrap; }
+.bubble img { width: 18px; height: 18px; }
+.bubble::after { content: ""; position: absolute; left: 50%; bottom: -8px; margin-left: -5px; border: 5px solid transparent; border-top: 7px solid #140c07; border-bottom: 0; }

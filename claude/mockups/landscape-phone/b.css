@@ -1,0 +1,69 @@
+/* Mockup B, "two flanks": you (left) | round + hint, board, hand under it | the creature and the turn (right). No top bar, no actors beside the board. */
+.fight { display: grid; min-height: 0; grid-template-columns: clamp(178px, 23vw, 196px) minmax(0, 1fr) 224px; background: var(--bg); --act: clamp(52px, 17vh, 72px); }
+
+.flank { display: flex; flex-direction: column; gap: 5px; min-height: 0; padding: 5px 6px; background: #241710; }
+.f-me { border-right: 2px solid #5a3f2b; }
+.f-foe { border-left: 2px solid #5a3f2b; }
+
+/* who: the picture beside name and bars */
+.who { display: flex; align-items: flex-end; gap: 7px; flex: none; padding: 4px 6px; border: 2px solid var(--line); border-radius: 6px; background: linear-gradient(#192830 0 60%, #24391f 60% 100%); }
+.who .actor { flex: none; max-width: 76px; object-fit: contain; object-position: bottom; }
+.wtx { flex: 1; min-width: 0; align-self: center; }
+.wtx .l1, .wtx .l1b { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; overflow: hidden; }
+.wtx .nm { font: 800 13px/1.25 var(--font); text-shadow: 0 1px 0 #000; }
+.wtx .sub { font: 600 11px/1.25 var(--font); color: #e5d6b4; text-shadow: 0 1px 0 #000; }
+.wtx .l2, .wtx .l3 { display: flex; align-items: center; gap: 4px; margin-top: 3px; }
+
+.f-me .who { align-items: center; }
+.f-me .who .actor { height: 46px; }
+.f-me .who .bar { min-width: 46px; }
+.f-me .played, .f-me .card { flex: 1 1 0; }
+.tags { display: flex; gap: 4px; flex: none; }
+.tools { display: flex; gap: 5px; flex: none; justify-content: space-between; }
+.tools .tool { flex: 1 1 44px; }
+
+/* centre */
+.mid { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; min-height: 0; background: linear-gradient(#24391f, #1c2e19); }
+.turn { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex: none; }
+.turn .step { height: 22px; font-size: 12px; padding: 0 6px; }
+.turn .dots i { width: 9px; height: 9px; }
+.f-me .hint { flex: none; height: 48px; align-items: flex-start; padding: 0 2px; }
+.seat { padding: 4px 0 8px; }
+.hand { display: flex; justify-content: center; align-items: center; gap: 4px; min-width: 0; padding: 3px 8px 4px; background: #241710; border-top: 2px dashed var(--line); }
+.hand .tile { width: 66px; height: 58px; flex: 0 1 66px; }
+
+/* right flank */
+.f-foe .who { justify-content: space-between; }
+.f-foe .aim { flex: none; }
+.f-foe .aim .lab { color: #f0c9c2; margin-bottom: 2px; }
+.next { display: flex; gap: 4px; flex: none; }
+.next .envs { display: flex; gap: 4px; flex: 1; }
+.next .envs .envp { flex: 1 1 0; align-items: center; padding: 0 4px; }
+.next .lead { font-size: 11px; line-height: 1.1; text-align: center; padding: 0 5px; color: #cfe6c0; }
+.next .rule { height: 44px; padding: 0 6px; font-size: 11px; line-height: 1.15; border-width: 2px; border-radius: 6px; background: rgba(60, 40, 110, .55); white-space: normal; text-align: center; max-width: 50px; }
+.next .rule:empty { display: none; }
+.f-foe .chain { flex: none; }
+.f-foe .c2 .pb { flex: 1 1 auto; }
+.f-foe .c2 .flip { flex: 1.3 1 auto; }
+.f-foe .spacer { flex: 1; }
+.f-foe .aim { margin-bottom: auto; }
+.f-foe .next { margin-bottom: auto; }
+.s-idle .f-foe .undo, .s-held .f-foe .undo, .s-idle .f-foe .flip, .s-planned .f-foe .flip { color: #a8977c; filter: none; border-image-source: url(assets/btn/pc-l-off-fk.svg); }
+
+/* a short window (a phone with the browser's bar showing) */
+@media (max-height: 330px) {
+  .flank { gap: 3px; padding-top: 3px; padding-bottom: 3px; }
+  .who { padding-top: 2px; padding-bottom: 2px; }
+  .f-foe .aim .lab { display: none; }
+  .hand .tile { height: 50px; }
+  .played .lab { padding-top: 3px; }
+  .card { padding-top: 3px; padding-bottom: 3px; }
+  .card .x { margin-top: -3px; }
+  .f-me .who .l1 { display: none; }
+  .f-me .who .actor { height: 34px; }
+  .s-held .f-me .hint { display: none; }   /* the card says it */
+  .s-planned .f-me .card span { display: none; }   /* the plan line says what it will do */
+  .s-planned .f-me .card { flex: none; }
+  .f-me .who .l2 { margin-top: 0; }
+  .card span { line-height: 1.2; }
+}
