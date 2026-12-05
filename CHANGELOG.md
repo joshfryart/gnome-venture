@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.9.99
+- **The test suites that were red on main pass again** (28 suites). Most were tests left behind by earlier, intended changes; five real faults in the game were found and fixed on the way.
+- Game fix: the dock's Puzzles menu linked Jigsaw even while `jigsaw_open` is off. It is now greyed "soon" like the other closed puzzles (`includes/dock.php`).
+- Game fix: `catfish.php` read `$r2` without setting it when the gnome has no cat (PHP warnings on lines 127, 129, 151, 313).
+- Game fix: a message box that steps aside for an end scene stretched from the header to the dock, over the scene (`body.dock-on .toasts` out-ranked `.toasts-top`; `assets/dock.css`).
+- Game fix, wander scroll, landscape phone: the header could run 0.5 px into the Latest slip at 844 px wide, and the slip ran under the tag at 760-803 and 880-898 px. The slip's left edge now never runs under the tag and the header ends 8 px before it (`assets/wander-scroll.css`). At 844 px the slip sits 13 px further right.
+- Game fix, landscape phone (height up to 520 px): on 84-88 px item squares a third name line reached under the "New to you" leaf when the font is wide. Leafed squares there clamp the name to 2 lines (`assets/dock.css`).
+- Game fix: when the browser drops a page-to-page fade (for example the window changes size mid-navigation) the rejected promise is caught instead of being reported as a script error (`assets/early.js`, `pageswap` / `pagereveal`).
+- `tools/build_pfboardv1.py` + `tools/pfboardv1_part.js` now rebuild the committed `pfboardv1.js` byte for byte (they did not know the hand patches of 2.9.81, 2.9.89, 2.9.93, 2.9.95). `pfboardv1.js` itself is not changed.
+- Tests brought up to date with intended changes: `security190` and `puzzles` / `puzzles_daily` (the dock's JSON data block), `region_trails_gates` (North America has 4 gates since 2.8.94), `beds` (Yard replaced the Buildings tab), `catfish` (Cat Book check depended on the date), `pfboard_v1_page`, `pf_golive`, `pfstage`, `dock_trail_strip` (2.9.94: map runs under the strip by half its height), `fight_scene_trail` (2.9.88, 2.9.89), `toast_cover` (2.8.68), `pfv1_charm` (limits follow the 2.8.81 replay caps: 16.92 s at 1x, 8.46 s at 2x; test limits 17800 / 9300 ms).
+- 15 test files no longer call `curl_close()` / `imagedestroy()` (deprecated in PHP 8.5, no effect since 8.0); this alone failed 9 suites on the newest PHP.
+- Not fixed: `.toasts-tiny` width (240 px) is out-ranked while a fight scene is up (stays 300 px). `tests/pfstage.sh` failed 1 run in 5 under load on a 4 s check.
+
 ## 2.9.98
 - **Puzzle table look: the turn's animations follow the fight's own steps** (setting `pfight_table`; all table layouts: landscape, portrait, desktop). Found by tracing every frame of a turn (table on and off, normal and 4x slower CPU). The fight's own replay was in the right order; the table layer drew it wrongly.
 - A piece that leaves later in the turn no longer fades out at the first frame and comes back at its step. It stands at full strength until its own step (used up, an environment piece's rounds up, end of the replay), leaves once, and stays gone.
