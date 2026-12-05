@@ -620,8 +620,8 @@ html body #pfight#pfight.pf-table .pfb2r-tiles .st span, html body #pfight#pfigh
   html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit > .pf-tray { grid-column: 2; align-self: end; justify-self: stretch; display: block; zoom: 1 !important; height: var(--fl-hand); min-height: 0; max-height: none; padding: 0 4px; overflow: visible; box-sizing: border-box; border-top: 2px dashed rgba(232, 163, 23, .45); background: rgba(36, 23, 16, .82); }
   html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pf-tray .pf-hand { flex-direction: row; justify-content: safe center; align-items: center; gap: 2px; height: 100%; overflow: auto hidden; scrollbar-width: none; }   /* a hand too long for the row (8 pieces under 770 px wide) slides sideways: a piece is never under 44 px */
   html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pf-tray .pf-hand .pf-tile { flex: 0 1 66px; min-width: 44px; }
-  /* the held piece stays in the hand row, lifted and ringed (its flying copy is under the row here: there is no gnome's hand beside the board to carry it to) */
-  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pf-tray .pf-hand .pf-tile.pft-away { opacity: 1; outline: 3px solid #f2c14e; outline-offset: -3px; border-radius: 6px; transform: translateY(-4px); }
+  /* the held piece stays in the hand row, ringed (its flying copy is under the row here: there is no gnome's hand beside the board to carry it to) */
+  html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pf-tray .pf-hand .pf-tile.pft-away { opacity: 1; outline: 3px solid #f2c14e; outline-offset: -3px; border-radius: 6px; transform: none !important; translate: none !important; top: auto !important; margin-top: 0 !important; }
   html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pf-hand .pf-bp.pf-art2 { width: 66px !important; }
   html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit .pf-hand .pf-bp.pf-art2 { height: 58px !important; }
   html body #pfight#pfight#pfight.pf-table.pft-built.pfv-fit > .pf-turn { grid-column: 2; }
