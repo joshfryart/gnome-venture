@@ -62,10 +62,10 @@ let fails = 0; const ck = (w, ok, got) => { console.log((ok ? 'ok   ' : 'FAIL ')
       continue;
     }
     if (st.end || st.res) { over = 'result card'; await shot('fight-end'); break; }
-    const other = await p.evaluate(() => { const bad = ['skip', 'later', 'start', 'trail_back', 'explore', 'logout', 'gather', 'rod', 'sight', 'trail_wander', 'trail_stance']; const f = [...document.querySelectorAll('main form, .box form, form.option')].find(f => { const d = f.querySelector('[name=do]'); const bt = f.querySelector('button'); return d && !bad.includes(d.value) && d.value !== 'continue' && bt && bt.offsetParent !== null; }); if (!f) return null; f.setAttribute('data-e2e', '1'); return f.querySelector('[name=do]').value; });
+    const other = await p.evaluate(() => { const bad = ['skip', 'later', 'start', 'trail_back', 'explore', 'logout', 'gather', 'rod', 'sight', 'trail_wander', 'trail_stance', 'trail_go']; const f = [...document.querySelectorAll('main form, .box form, form.option')].find(f => { const d = f.querySelector('[name=do]'); const bt = f.querySelector('button'); return d && !bad.includes(d.value) && d.value !== 'continue' && bt && bt.offsetParent !== null; }); if (!f) return null; f.setAttribute('data-e2e', '1'); return f.querySelector('[name=do]').value; });
     if (other && !st.cont) { console.log('event: ' + other); await Promise.all([p.waitForNavigation().catch(() => {}), p.click('form[data-e2e="1"] button')]); continue; }
     if (st.cont) { await Promise.all([p.waitForNavigation().catch(() => {}), p.click('form:has(input[name=do][value=continue]) button')]); walks++; continue; }
-    await p.goto(base + '/world.php', { waitUntil: 'networkidle' });
+    await p.goto(base + '/world.php?tab=go', { waitUntil: 'networkidle' });   // the list of ways on (plain world.php opens the Map tab: the world map, no Set off form on the page)
     const rt = p.locator('form:has(input[name=route_id]) button');
     if (await rt.count()) { await Promise.all([p.waitForNavigation().catch(() => {}), rt.first().click()]); continue; }
     console.log('stuck at', st.url); await shot('stuck'); break;

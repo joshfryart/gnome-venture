@@ -67,6 +67,7 @@ $slots = catfish_slots($uid, $st); $owned = count($cats); $room = $owned < $slot
 $adoptCost = catfish_adopt_cost($owned);
 $ownedUp = array_column($v['ups'], 'owned', 'key');   // upgrade key => level, for the rod's fish and the room's overlays
 $J = JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
+$r2 = false;   // the room-2 layout (drawer panes) needs a cat on a stage: set below once there is one; without a cat only the shelter shows
 /** One cat (layered art when the PNGs exist, else a tinted placeholder block) plus its trait line. */
 $catCard = function (array $c, bool $sprite = true): string {
     $traits = ucfirst($c['colour']) . ' ' . $c['pattern'] . ', ' . $c['eyes'] . ' eyes' . ($c['ears'] === 'folded' ? ', folded ears' : '') . ($c['tail'] === 'bobtail' ? ', bobtail' : '');

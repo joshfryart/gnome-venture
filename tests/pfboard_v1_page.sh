@@ -55,7 +55,8 @@ db "UPDATE users SET role='admin' WHERE username='sprout'" >/dev/null; set_ pfig
 php -d display_errors=1 "$HERE/advforce.php" "$GAME" fight grass-snake 2>&1 | tail -1
 get adventure.php >/dev/null
 ck "2.7.01: no starter pick: the fixed starter box is packed on the way (10 pieces), nothing is dealt" "$(grep -c 'id="pfv-starter"' $H) $(db "SELECT GROUP_CONCAT(piece_key, ' ') FROM (SELECT piece_key FROM pf_deck_pieces WHERE starter=1 AND active=1 ORDER BY pos)") $(encq 'isset($s) ? "dealt" : "not dealt"')" "0 swing dodge rest charm jab swing#2 pierce snack brace soothe not dealt"
-ck "stage C: then the pre-fight screen (creature card, Let's fight), still nothing dealt" "$(grep -c 'id="pfv-pre"' $H) $(grep -c 'class="foecard"' $H) $(grep -c 'value="pfv_go"' $H) $(encq 'isset($s) ? "dealt" : "not dealt"')" "1 1 1 not dealt"
+# 2.8.78 "Face-off" pre-fight layout: the creature is the .pfb2-foe side (the old .foecard is no longer on this screen)
+ck "stage C: then the pre-fight screen (creature card, Let's fight), still nothing dealt" "$(grep -c 'id="pfv-pre"' $H) $(grep -c 'class="pfb2-side pfb2-foe"' $H) $(grep -c 'value="pfv_go"' $H) $(encq 'isset($s) ? "dealt" : "not dealt"')" "1 1 1 not dealt"
 letsfight
 ck "pfight_v1 = admin, an admin: a v1 fight, on the board even when pfight_mode is chain" "$(encq '(isset($s["v1"]) ? "v1" : "old") . " " . $s["mode"]')" "v1 board"
 echo "== the page of a v1 fight"
@@ -79,7 +80,7 @@ ck "the fight started" "$(encq 'empty($s["start"]) ? "started" : "opening"')" "s
 get adventure.php >/dev/null; ck "the creature's aim is in the page" "$(grep -c '"aim":{"k":"f:' $H)" "1"
 ck "T12 the aim carries its total (hp, guard eaten, bait, heal, pieces, why)" "$(grep -c '"aim":{"k":"f:[^}]*"tot":{"hp":[0-9]*,"g":[0-9]*,"bait":[0-9.]*,"heal":[0-9]*,"n":[0-9]*,"why":\[' $H)" "1"
 ck "T16 the board script knows the strike: aim chip text, red mark, crack in the replay, help text" "$(cd "$HERE/../game/assets" && echo $(grep -c 'will strike your' pfboardv1.js)$(grep -c 'pfv-struck' pfboardv1.js)$(grep -c 'aim.strike' pfv1.css))" "112"
-ck "T21 the board script knows the class rules: rule chip, second aim, next piece, venom cells" "$(cd "$HERE/../game/assets" && echo $(grep -c 'kindChip' pfboardv1.js)$(grep -c 'mk venom' pfboardv1.js)$(grep -c 'aimExtra' pfboardv1.js)$(grep -c 'tg.kind' pfv1.css))" "2131"
+ck "T21 the board script knows the class rules: rule chip, second aim, next piece, venom cells" "$(cd "$HERE/../game/assets" && echo $(grep -c 'kindChip' pfboardv1.js)$(grep -c 'mk venom' pfboardv1.js)$(grep -c 'aimExtra' pfboardv1.js)$(grep -c 'tg.kind' pfv1.css))" "2132"   # pfv1.css: the chip's own rule + the 2.8.78 rails / desktop row that hides it (the piece card says it)
 ck "T21 the page data carries the class rule (kind, grudge, venom cells): the chip and the venom marks read them" "$(grep -c '"kind":"[a-z]*","grudge":[0-9]*,"ven":\[' $H)" "1"
 ck "2.7.08 expiry label: a board piece shows the rounds it still stays (number by its pips, tooltip, spoken 'fades in N rounds'; tests/pfv1_lifelabel.js)" "$(node "$HERE/pfv1_lifelabel.js" | tail -1)" "pfv1_lifelabel ok"
 ck "2.6.985 a Plant's Bramble and a Water push wait for their replay step (hidden / moved back until then)" "$(cd "$HERE/../game/assets" && echo $(grep -c "note === .grows. && ev.id) hiddenIds" pfboardv1.js)$(grep -c "note === .current. && ev.moved" pfboardv1.js))" "12"

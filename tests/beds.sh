@@ -63,24 +63,24 @@ chk "old setting gone" "$(db "SELECT COUNT(*) FROM settings WHERE name='plot_exp
 page "garden.php?t=grow"; chk "next cost by beds owned: 25 beds = 200 x 1.2^2.25" "$(grep -oE 'Next 4 beds cost <b>[0-9,]*' /tmp/b.html | grep -oE '[0-9,]+$')" 301
 chk "db_version restored" "$(db "SELECT value FROM settings WHERE name='db_version'")" "$(grep -oE "APP_VERSION', '[^']*" $GAME/includes/bootstrap.php | grep -oE '[0-9.]+$')"
 
-echo "== stacking: kitchens in several gardens"
+echo "== stacking: kitchens in several gardens"   # 2.8.77: ?t=bld is the Yard picture now (gnav on by default); the kitchen line is on the list version (?t=bld&list=1)
 dbx "DELETE FROM garden_buildings WHERE building='kitchen'"
 dbx "INSERT INTO garden_buildings (plot_id,building,level,built_at,last_collect) VALUES ($PL,'kitchen',3,datetime('now'),datetime('now'))"
-page "garden.php?t=bld"; one=$(grep -oE 'All your kitchens together:.*\.' /tmp/b.html | sed 's/<[^>]*>//g' | head -1 | cut -c1-120); echo "  one III: $one"
+page "garden.php?t=bld&list=1"; one=$(grep -oE 'All your kitchens together:.*\.' /tmp/b.html | sed 's/<[^>]*>//g' | head -1 | cut -c1-120); echo "  one III: $one"
 chk "one kitchen III: buff +50%" "$(echo "$one" | grep -c '+50% longer')" 1; chk "  pots 5 (Kitchen III, default 3,4,5 since v2.4.67)" "$(echo "$one" | grep -c ' 5 pots')" 1
 php -r '$p=new PDO("sqlite:'$GAME'/data/game.sqlite"); $u=$argv[1]; $r=$p->query("SELECT * FROM plots WHERE id=".$argv[2])->fetch(PDO::FETCH_ASSOC); unset($r["id"]); $c=array_keys($r);
  for($i=0;$i<2;$i++){ $p->prepare("INSERT INTO plots (".implode(",",$c).") VALUES (".implode(",",array_fill(0,count($c),"?")).")")->execute(array_values($r)); }' $SID $PL
 P2=$(db "SELECT id FROM plots WHERE user_id=$SID ORDER BY id LIMIT 1 OFFSET 1"); P3=$(db "SELECT id FROM plots WHERE user_id=$SID ORDER BY id LIMIT 1 OFFSET 2")
 dbx "INSERT INTO garden_buildings (plot_id,building,level,built_at,last_collect) VALUES ($P2,'kitchen',3,datetime('now'),datetime('now')),($P3,'kitchen',2,datetime('now'),datetime('now'))"
-page "garden.php?t=bld"; two=$(grep -oE 'All your kitchens together:.*\.' /tmp/b.html | sed 's/<[^>]*>//g' | head -1 | cut -c1-120); echo "  III + III + II: $two"
+page "garden.php?t=bld&list=1"; two=$(grep -oE 'All your kitchens together:.*\.' /tmp/b.html | sed 's/<[^>]*>//g' | head -1 | cut -c1-120); echo "  III + III + II: $two"
 chk "buff 50 + 5 x 10 = +100% (cap)" "$(echo "$two" | grep -c '+100% longer')" 1
 chk "  XP 50 + 5 x 5 = +75%" "$(echo "$two" | grep -c '+75% XP')" 1
 chk "  pots 5 + 1 (other III) = 6" "$(echo "$two" | grep -c ' 6 pots')" 1
 dbx "UPDATE garden_buildings SET level=2 WHERE plot_id=$P2 AND building='kitchen'"
-page "garden.php?t=bld"; three=$(grep -oE 'All your kitchens together:.*\.' /tmp/b.html | sed 's/<[^>]*>//g' | head -1 | cut -c1-120)
+page "garden.php?t=bld&list=1"; three=$(grep -oE 'All your kitchens together:.*\.' /tmp/b.html | sed 's/<[^>]*>//g' | head -1 | cut -c1-120)
 chk "III + II + II: buff 50 + 4 x 10 = +90%" "$(echo "$three" | grep -c '+90% longer')" 1; chk "  pots stay 5" "$(echo "$three" | grep -c ' 5 pots')" 1
 dbx "UPDATE garden_buildings SET level=1 WHERE building='kitchen' AND plot_id<>$PL"; dbx "UPDATE garden_buildings SET level=2 WHERE building='kitchen' AND plot_id=$PL"
-page "garden.php?t=bld"; four=$(grep -oE 'All your kitchens together:.*\.' /tmp/b.html | sed 's/<[^>]*>//g' | head -1 | cut -c1-120)
+page "garden.php?t=bld&list=1"; four=$(grep -oE 'All your kitchens together:.*\.' /tmp/b.html | sed 's/<[^>]*>//g' | head -1 | cut -c1-120)
 chk "II + I + I: buff 25 + 2 x 10 = +45%, no feasts" "$(echo "$four" | grep -c '+45% longer')$(echo "$four" | grep -c 'feasts')" 10
 echo "== v2.3.100: square panel (chips, Next line, closed soil fold, one fertility word)"
 dbx "UPDATE plot_tiles SET tilled=1, method='till', fertility=30, feed_hours=0 WHERE plot_id=$PL AND x=0 AND y=0"
