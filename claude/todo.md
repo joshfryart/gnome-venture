@@ -1,6 +1,7 @@
 # Gnome Venture: LIVE TO-DO (open items only; reviewed for stale 2026-11-26; main = 2.9.99 (PR 124 merged); 2.9.100 on branch `ccr-eae2bdcc-tjrqe8`, no PR yet (Josh asks); Josh's test server was on 2.9.97 on 2026-12-05). History: `claude/todo_history.md`
 
 Rules: add new items here only. Tick or delete when done, and MOVE finished blocks to `claude/todo_history.md` (newest on top). STANDING RULE (Josh, 2026-11-05): after every change or release, update this file. Items marked (2.7.x) were carried from older lists and not re-verified: check before building.
+## NEXT VERSION NUMBER (Josh, 2026-12-05): the next update after 2.9.100 is **3.0.00** (written that way).
 ## Latest: 2.9.100 (2026-12-05, branch `ccr-eae2bdcc-tjrqe8`, no PR; slim zip `releases/GnomeVenture-2.9.100-web-update.zip`, built against 2.9.89): puzzle table look, desktop "versus bar" layout (mockup A of `claude/mockups/desktop/`). Notes: `claude/plan-puzzle-table.md`.
 ## Before: 2.9.99 (2026-12-05, PR 124 merged, branch `ccr-b08cbe19-k0o8rc`; slim zip `releases/GnomeVenture-2.9.99-web-update.zip`, built against 2.9.89, carries 2.9.90 to 2.9.99). 2.9.97 two-flanks landscape phone table layout, 2.9.98 table replay animations, 2.9.99 the 28 suites red on main fixed + 6 game fixes: see `claude/todo_history.md`.
 
