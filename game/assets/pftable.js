@@ -72,11 +72,24 @@
     });
     var nonce = (root.querySelector('[name=nonce]') || {}).value, prev = window.__pftK, carried = !!(prev && prev.n === nonce && prev.k);   // the next turn of the same fight: pieces new since the last page slam in
     if (carried) S.known = prev.k; window.__pftK = { n: nonce, k: S.known };
+    /* 2.9.98: the piece you placed already stood in its cell on the page before (the preview, the frozen copy): on the new page it stands there from the first frame. It was thrown
+       again from the gnome (in the flank layout: from the stage's corner) and landed about a second after its effect showed. The creature's pieces are still thrown: the v1 script
+       reveals each one at its step. */
+    var rp = (S0 && S0.replay) || [];
+    rp.forEach(function (ev) { var id = ev && ev.cs && ev.rid != null ? ev.rid : null, p = id != null && pd[id]; if (p && p.by === 'me') S.known[id] = 1; });
+    S.lost = rp.some(function (ev) { return ev && ev.note === 'slow'; });   // the creature loses its turn only when the server says so
     sweep(S, !carried); syncHand(S);
     watch(root, board, { childList: true, subtree: true }, function () { sweep(S, false); });   // the v1 script may rebuild .pfb-world: watch the board
     watch(root, root, { attributes: true, attributeFilter: ['aria-pressed', 'class'], subtree: true }, function () { syncHand(S); });
     watch(root, root.querySelector('.pfv-row') || root, { childList: true, subtree: true, characterData: true }, function () { stepWatch(S); });
     watch(root, board, { attributes: true, attributeFilter: ['class'], subtree: true }, function () { mirrorFx(S); });
+    /* 2.9.98: each step of the replay writes its line into the hint: a new step = pulses start fresh (a piece that fires in two steps running kept the class, so the second pulse never showed) */
+    var pv = root.querySelector('#pf-preview'); if (pv) watch(root, pv, { childList: true, characterData: true, subtree: true }, function () {
+      if (!S.pcl || !root.classList.contains('pf-playing')) return;
+      Object.keys(S.fxT || {}).forEach(function (k) { if (/:(score|struck)$/.test(k)) delete S.fxT[k]; });
+      Array.prototype.forEach.call(S.pcl.querySelectorAll('.pft-pc.pft-score, .pft-pc.pft-struck'), function (n) { n.classList.remove('pft-score', 'pft-struck'); });
+      mirrorFx(S);
+    });
     var go = root.querySelector('#pf-go'); if (go) go.addEventListener('click', function () { if (S.fl) S.fl.committed = true; }, true);
     root.addEventListener('pfv-skip', function () { skipAll(S); });   // 2.9.89: the player skipped the replay (pfboardv1.js skipNow)
     noZoom(S);
@@ -454,7 +467,7 @@
   }
 
   /* 2. a piece that appears on the board slams down from its owner's hand */
-  function ownerOf(c) { var l = c.getAttribute('aria-label') || ''; return /^Your piece/.test(l) ? 'me' : /^Creature piece/.test(l) ? 'foe' : ''; }
+  function ownerOf(c, S) { var l = c.getAttribute('aria-label') || ''; if (/^Your piece/.test(l)) return 'me'; if (/^Creature piece/.test(l)) return 'foe'; var p = S && S.pd && S.pd[c.dataset.id]; return p && (p.by === 'me' || p.by === 'foe') ? p.by : ''; }   // 2.9.98: a piece that leaves this turn (pfb-gone) has no label: its owner is in the page data, so it is thrown and coloured like any other
   function sweep(S, first) {
     S.world = S.board.querySelector('.pfb-world') || S.world;
     var cells = S.world.querySelectorAll('.pfb-cell'), i, c, id;
@@ -462,7 +475,7 @@
       c = cells[i]; id = c.dataset.id; if (!id || c.classList.contains('pfb-planned') || c.classList.contains('pfb-lit')) continue;
       if (S.waits[id]) { c.classList.add('pft-wait'); continue; }
       if (S.known[id]) continue; S.known[id] = 1;
-      var who = ownerOf(c); if (first || S.quiet || !who || reduce) continue;   // a skipped replay: its pieces just appear
+      var who = ownerOf(c, S); if (first || S.quiet || !who || reduce) continue;   // a skipped replay: its pieces just appear
       slam(S, c, id, who);
     }
     if (first) syncPieces(S); else queueSync(S);
@@ -480,18 +493,27 @@
     var rar = p.m && d.mods && d.mods[p.m] ? d.mods[p.m][2] : null;
     try { return S.rc[key] = P.piece({ size: 'hand', owner: who, ik: p.ik, st: p.st, ws: p.ws, type: p.t, tag: p.tag, m: p.m, rar: rar, edges: p.e, num: p.v, tint: d.tint }); } catch (e) { return null; }
   }
-  function fxOf(c) { var l = c.classList; return l.contains('pfv-used') ? 'used' : (l.contains('pfb-leaving') || l.contains('pfb-gone')) ? 'leave' : l.contains('pfb-scoring') ? 'score' : l.contains('pfv-struck') ? 'struck' : ''; }
+  var FXS = ['leave', 'used', 'fades', 'score', 'struck', 'envin'], FXC = FXS.map(function (f) { return 'pft-' + f; }), FXR = /pft-(leave|used|fades|score|struck|envin)\b/;
+  /* 2.9.98: pfb-gone alone means "leaves later this turn, still standing" (pfboardv1.js keeps such a piece on the board until its step). It was read as leaving, so every such piece
+     faded out at the first frame of the replay and came back at its use-up step. Leaving is pfv-used (used up at its step), pfv-fades (an environment piece's rounds are up) and
+     pfb-leaving (the end of the replay). An environment piece that arrives (pfv-envin) grows in. */
+  function fxOf(c) { var l = c.classList; return l.contains('pfv-used') ? 'used' : l.contains('pfb-leaving') ? 'leave' : l.contains('pfv-fades') ? 'fades' : l.contains('pfb-scoring') ? 'score' : l.contains('pfv-struck') ? 'struck' : l.contains('pfv-envin') ? 'envin' : ''; }
+  function fxFor(S, c) {   // a piece that has faded stays faded until its cell goes (the v1 board redraws the cell without the class at the next step: it came back)
+    var id = c.dataset.id, f = fxOf(c); S.faded = S.faded || {};
+    if (id && (f === 'fades' || f === 'used')) S.faded[id] = f; else if (id && S.faded[id]) f = S.faded[id];
+    return f;
+  }
   function applyFx(S, n, i) {   // resolving / leaving, mirrored from the v1 cell; a rebuilt node continues the same animation instead of restarting it
     var key = (i.id || '') + ':' + i.fx; S.fxT = S.fxT || {}; if (!i.fx || !i.id) return;
     var first = !S.fxT[key]; if (first) S.fxT[key] = Date.now(); var late = Date.now() - S.fxT[key];
     n.el.classList.add('pft-' + i.fx); n.el.style.setProperty('--pft-late', (-late) + 'ms');
-    if (first && (i.fx === 'leave' || i.fx === 'used') && !reduce) dust(S, i.cx, i.cy - i.pw * .1, Math.max(40, i.pw));
+    if (first && (i.fx === 'leave' || i.fx === 'used' || i.fx === 'fades') && !reduce) dust(S, i.cx, i.cy - i.pw * .1, Math.max(40, i.pw));
   }
   function pcInfo(S, c) {
     var cv = c.querySelector('canvas'); if (!cv || !cv.width) return null;
-    var r = rel(S, c.getBoundingClientRect()), lab = c.getAttribute('aria-label') || '', m = /, ([a-z]+) (\d+)\./.exec(lab), who = ownerOf(c) || (c.classList.contains('pfb-env') ? 'env' : 'none');
+    var r = rel(S, c.getBoundingClientRect()), lab = c.getAttribute('aria-label') || '', m = /, ([a-z]+) (\d+)\./.exec(lab), who = ownerOf(c, S) || (c.classList.contains('pfb-env') ? 'env' : 'none'), pp = S.pd && S.pd[c.dataset.id];
     var real = realCv(S, c, who);
-    return { c: c, cv: real || cv, cx: r.x, cy: r.y, pw: r.w * .8, who: who, ghost: c.classList.contains('pfb-planned'), gone: c.classList.contains('pfb-gone'), fx: fxOf(c), type: m ? m[1] : '', val: m ? m[2] : '', id: c.dataset.id };
+    return { c: c, cv: real || cv, cx: r.x, cy: r.y, pw: r.w * .8, who: who, ghost: c.classList.contains('pfb-planned'), gone: c.classList.contains('pfb-gone'), fx: fxFor(S, c), slide: /pfv-slide-/.test(c.className), type: m ? m[1] : (pp && pp.t) || '', val: m ? m[2] : (pp && pp.v != null ? String(pp.v) : ''), id: c.dataset.id };
   }
   /* the thickness (amber side = yours, violet = the creature's, a dark foot) and the white ring of a newest play are drawn into the piece's own canvas, once: a stack of CSS
      drop-shadows on every piece was re-filtered on every frame the stage moved (2-3 frames a second on a software-drawn page) */
@@ -526,9 +548,10 @@
     if (!S.pcl) return;
     Array.prototype.forEach.call(S.board.querySelectorAll('.pfb-cell[data-id]'), function (c) {
       var n = S.pcl.querySelector('.pft-pc[data-pid="' + c.dataset.id + '"]'); if (!n) return;
-      var fx = fxOf(c), cur = /pft-(leave|used|score|struck)/.exec(n.className);
-      if ((cur && cur[1]) === fx) return;
-      n.classList.remove('pft-leave', 'pft-used', 'pft-score', 'pft-struck'); void n.offsetWidth;
+      var fx = fxFor(S, c), cur = FXR.exec(n.className);
+      if (((cur && cur[1]) || '') === fx) return;
+      if (cur && S.fxT && cur[1] !== 'used' && cur[1] !== 'fades' && cur[1] !== 'leave') delete S.fxT[c.dataset.id + ':' + cur[1]];   // 2.9.98: a pulse that ended starts fresh the next time (a piece that fires twice in one replay pulsed once)
+      n.classList.remove.apply(n.classList, FXC); void n.offsetWidth;
       if (fx) { var i = pcInfo(S, c); if (i) { i.fx = fx; applyFx(S, { el: n }, i); } }
     });
   }
@@ -545,17 +568,28 @@
     if (!S.root.classList.contains('pf-opening')) last.forEach(function (i, k) { i.rank = k + 1; });   // no 'newest' marks while the opening is being set
     var used = {}, n0 = 0;
     list.forEach(function (i) {
-      var k = [i.id || ('n' + (n0++)), i.who, i.ghost ? 1 : 0, i.gone ? 1 : 0, i.rank || 0, Math.round(i.pw), i.cv.width, i.cv.height].join('|'), e = old[k], t, z = String(Math.round(i.cy));
+      var k = [i.id || ('n' + (n0++)), i.who, i.ghost ? 1 : 0, i.rank || 0, Math.round(i.pw), i.cv.width, i.cv.height].join('|'), e = old[k], t, z = String(Math.round(i.cy));
       if (e && !used[k]) {
         t = 'translate(' + (i.cx - +e.dataset.ax) + 'px,' + (i.cy - +e.dataset.ay) + 'px)'; if (e.dataset.t !== t) { e.style.transform = t; e.dataset.t = t; }
-        var cur = /pft-(leave|used|score|struck)/.exec(e.className); if (((cur && cur[1]) || '') !== i.fx) { e.classList.remove('pft-leave', 'pft-used', 'pft-score', 'pft-struck'); if (i.fx) { void e.offsetWidth; applyFx(S, { el: e }, i); } }
+        if (e.classList.contains('gone') !== !!i.gone) e.classList.toggle('gone', !!i.gone);
+        var cur = FXR.exec(e.className); if (((cur && cur[1]) || '') !== i.fx) { if (cur && S.fxT && cur[1] !== 'used' && cur[1] !== 'fades' && cur[1] !== 'leave') delete S.fxT[i.id + ':' + cur[1]]; e.classList.remove.apply(e.classList, FXC); if (i.fx) { void e.offsetWidth; applyFx(S, { el: e }, i); } }
+        if (i.slide && !e.classList.contains('pft-slide')) { e.classList.add('pft-slide'); (function (e) { setTimeout(function () { e.classList.remove('pft-slide'); }, 650); })(e); }   // 2.9.98: a pushed piece (Wind, a current) slides to its new cell
       } else {
         var nb = buildPc(S, i); e = nb.el; e.dataset.k = k; e.dataset.ax = nb.ax; e.dataset.ay = nb.ay;
         e.style.transform = 'translate(' + (i.cx - nb.ax) + 'px,' + (i.cy - nb.ay) + 'px)'; e.dataset.t = e.style.transform; applyFx(S, nb, i); L.appendChild(e);
       }
       used[k] = 1; if (e.style.zIndex !== z) e.style.zIndex = z;
     });
-    Array.prototype.slice.call(L.children).forEach(function (n) { if (n.classList.contains('pft-flying') || n.classList.contains('pft-shadow')) return; if (!n.dataset.k || !used[n.dataset.k]) n.remove(); });
+    var live = {}; list.forEach(function (i) { if (i.id) live[i.id] = 1; });
+    Array.prototype.slice.call(L.children).forEach(function (n) {
+      if (n.classList.contains('pft-flying') || n.classList.contains('pft-shadow') || n.classList.contains('pft-exit')) return; if (n.dataset.k && used[n.dataset.k]) return;
+      var pid = n.dataset.pid, p = pid && S.pd && S.pd[pid];
+      /* 2.9.98: a piece taken off the board in the middle of a replay with no step of its own (its cell goes to a newer piece) leaves with the used-up animation instead of blinking out */
+      if (pid && !live[pid] && !S.waits[pid] && !S.quiet && !reduce && S.root.classList.contains('pf-playing') && !n.classList.contains('ghost') && !FXR.test(n.className.replace(/pft-(score|struck|envin)/g, '')) && p) {
+        n.classList.remove.apply(n.classList, FXC); n.classList.add('pft-exit', 'pft-used'); n.style.setProperty('--pft-late', '0ms'); delete n.dataset.k; setTimeout(function () { n.remove(); }, 800); return;
+      }
+      n.remove();
+    });
   }
   function dust(S, x, y, size) {
     for (var i = 0; i < 8; i++) {
@@ -571,9 +605,10 @@
     S.waits[id] = 1; c.classList.add('pft-wait'); syncPieces(S);
     pose(S, who === 'me' ? 'me' : 'foe', who === 'me' ? ['pluck', 'attack'] : ['attack', 'slam', 'charge', 'pounce', 'hop', 'peck', 'strike', 'smash']);   // the wind-up: the piece is thrown a beat later
     var th = S.thr[id] = { t: 0, nodes: [], anims: [], dead: false };   // the throw, so a skip can drop it (skipAll)
-    th.t = setTimeout(function () { th.t = 0; if (th.dead) return; if (S.root.isConnected) launch(); else { delete S.waits[id]; delete S.thr[id]; } }, 170);
+    var inRep = S.root.classList.contains('pf-playing');   // 2.9.98: inside a replay the throw is short (the same step shows the piece's effect: a 1.17 s throw landed after it, into the next step)
+    th.t = setTimeout(function () { th.t = 0; if (th.dead) return; if (S.root.isConnected) launch(); else { delete S.waits[id]; delete S.thr[id]; } }, inRep ? 0 : 170);
     function launch() {
-      var from = who === 'me' ? ((S.fl && S.fl.hp) || handPt(S)) : foePt(S), sgn = who === 'me' ? 1 : -1, h = S.wrap.clientHeight, ap = Math.max(h * .12, Math.min(from.y, info.cy) - h * .3), mx = (from.x + info.cx) / 2, DUR = 1000;
+      var from = who === 'me' ? ((S.fl && S.fl.hp) || handPt(S)) : foePt(S), sgn = who === 'me' ? 1 : -1, h = S.wrap.clientHeight, ap = Math.max(h * .12, Math.min(from.y, info.cy) - h * .3), mx = (from.x + info.cx) / 2, DUR = inRep ? 380 : 1000, TR = inRep ? 18 : 55;
       if (S.fl && who === 'me') { S.fl.el.remove(); S.fl.tile.classList.remove('pft-away'); S.fl = null; S.wrap.classList.remove('pft-holding'); }
       if (who === 'foe' && S.ifl) { S.ifl.remove(); S.ifl = null; S.foeSeen = true; }
       var n = buildPc(S, info, true), trail = [];
@@ -586,7 +621,7 @@
         th.anims.push(node.cvs.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(' + (540 * sgn) + 'deg)', offset: .7 }, { transform: 'rotate(' + (720 * sgn) + 'deg)' }], { duration: DUR, delay: delay, easing: 'cubic-bezier(.3,.5,.3,1)', fill: 'both' }));
         var an = node.el.animate(frames, { duration: DUR, delay: delay, easing: 'linear', fill: 'both' }); th.anims.push(an); return an;
       }
-      for (var k = 3; k >= 1; k--) { var g = buildPc(S, info, true, true); g.el.querySelector('.pft-gsh').remove(); g.cvs.style.opacity = .32 - k * .08; trail.push(g.el); go(g, k * 55, 1); }
+      for (var k = 3; k >= 1; k--) { var g = buildPc(S, info, true, true); g.el.querySelector('.pft-gsh').remove(); g.cvs.style.opacity = .32 - k * .08; trail.push(g.el); go(g, k * TR, 1); }
       var sh = el('div', 'pft-shadow'); sh.style.left = (info.cx - info.pw * .45) + 'px'; sh.style.top = (info.cy - info.pw * .1) + 'px'; sh.style.width = (info.pw * .9) + 'px'; sh.style.height = (info.pw * .2) + 'px'; S.pcl.appendChild(sh); th.nodes.push(sh);
       if (sh.animate) th.anims.push(sh.animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: .55, transform: 'scale(1)' }], { duration: DUR, easing: 'ease-in', fill: 'forwards' }));
       var a = go(n, 0, 1);
@@ -618,7 +653,7 @@
     if (S.fl && S.fl.committed) { S.fl.el.remove(); S.fl.tile.classList.remove('pft-away'); S.fl = null; S.wrap.classList.remove('pft-holding'); }
     if (S.ifl) { S.ifl.remove(); S.ifl = null; }
     S.foeTurn = false; S.foeSeen = true; clearTimeout(S.stunTimer); S.wrap.classList.remove('pft-stun');
-    Array.prototype.forEach.call(S.wrap.querySelectorAll('.pft-bubble, .pft-dust, .pft-ring, .pft-shadow, .pft-fl, .pft-flying'), function (n) { if (!S.fl || n !== S.fl.el) n.remove(); });
+    Array.prototype.forEach.call(S.wrap.querySelectorAll('.pft-bubble, .pft-dust, .pft-ring, .pft-shadow, .pft-fl, .pft-flying, .pft-exit'), function (n) { if (!S.fl || n !== S.fl.el) n.remove(); });
     syncPieces(S);
   }
 
@@ -633,10 +668,10 @@
       S.wrap.appendChild(f); S.ifl = f; f.style.transform = T(fp.x, fp.y + 10, S.flank ? .33 : .6, 0, 0, w, h);
       var fk = S.fk = S.flank ? .55 : 1;
       fly(f, [{ transform: T(fp.x, fp.y + 10, .6 * fk, 0, 0, w, h) }, { transform: T(fp.x - 6 * fk, fp.y - 8 * fk, fk, 0, 0, w, h) }], 420, null, function () { f.classList.add('pft-held'); });
-      clearTimeout(S.stunTimer); S.stunTimer = setTimeout(function () { if (S.ifl && S.foeTurn && !S.foeSeen) stun(S); }, 2200);
+      clearTimeout(S.stunTimer); if (S.lost) S.stunTimer = setTimeout(function () { if (S.ifl && S.foeTurn && !S.foeSeen) stun(S); }, 900);   // 2.9.98: only when the server says the turn is lost (it showed whenever no creature piece had been thrown within 2.2 s, also while the creature was playing)
     } else if (!on && S.foeTurn) {
       S.foeTurn = false; clearTimeout(S.stunTimer);
-      if (S.ifl && !S.foeSeen) stun(S); else if (S.ifl) { S.ifl.remove(); S.ifl = null; }
+      if (S.ifl && !S.foeSeen && S.lost) stun(S); else if (S.ifl) { S.ifl.remove(); S.ifl = null; }
     }
   }
   function stun(S) {
