@@ -64,6 +64,7 @@ const VERBOSE = !!process.env.VERBOSE;
       for (let j = 0; j < 5; j++) { if (j === i) continue; await p.locator('#pf-hand .pf-tile').nth(j).click(); await p.waitForTimeout(400); if (await p.locator('#pfb-board .pfb-lit').count()) break; await p.locator('#pf-hand .pf-tile').nth(j).click(); await p.waitForTimeout(150); }
     }
     await p.locator('#pfb-board .pfb-lit').first().click(); await p.waitForTimeout(150);
+    await p.waitForFunction(() => !document.querySelector('.pf-turn:not([hidden])'), null, { timeout: 5000 }).catch(() => {});   // 2.8.81: taps work while the "Your turn" banner of the turn's start shows (2.35 s at 1x): let it go first, so a 'Your turn' seen below is one the replay raised
     const t0 = Date.now(); await p.click('#pf-go');
     const tl = []; let quiet = 0;
     for (let k = 0; k < 260; k++) {

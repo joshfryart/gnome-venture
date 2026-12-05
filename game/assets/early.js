@@ -79,3 +79,11 @@ window.gvFx = {
     }
   }
 };
+/* The soft fade between pages (style.css @view-transition): when the browser gives one up (the window changed size on the way, a phone was turned), the
+   transition's promise rejects. Nothing is wrong (the page shows without the fade), so the rejection is taken here instead of counting as a script error. */
+['pageswap', 'pagereveal'].forEach(function (n) {
+  window.addEventListener(n, function (ev) {
+    var t = ev.viewTransition;
+    if (t) [t.ready, t.finished].forEach(function (p) { if (p && p.catch) p.catch(function () {}); });
+  });
+});

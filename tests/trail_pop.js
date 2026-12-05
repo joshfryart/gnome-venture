@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
   await Promise.all([p.waitForNavigation(), p.press('input[name=password]', 'Enter')]);
   await p.evaluate(() => sessionStorage.clear());   // the login may have landed here already: a reload does not announce the same line again
   // every toast box the page shows is noted as it is added (a phone toast is gone again after 2.5 s: a slow runner must not miss it)
-  await p.addInitScript(() => { window.__toasts = []; new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && n.classList.contains('toasts')) window.__toasts.push(n.textContent); }))).observe(document.documentElement, { childList: true, subtree: true }); });
+  await p.addInitScript(() => { window.__toasts = []; new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && n.classList.contains('toasts')) window.__toasts.push(n.textContent); }))).observe(document, { childList: true, subtree: true }); });
   await p.goto(base + '/adventure.php', { waitUntil: 'networkidle' });
   // 2.9.89: with the dock on the line shows once, as a message (the toast box), with no second bubble over the gnome (.tmpop); without the dock the bubble floats over the map as before
   const dockOn = await p.evaluate(() => document.body.classList.contains('dock-on'));
@@ -36,8 +36,10 @@ const { chromium } = require('playwright');
   } else fail('no tile to walk to');
   // the same journal line must not be announced twice (a step that adds none), a new one must
   await p.waitForTimeout(4500);
-  const shown = async key => p.evaluate(([k, dockOn]) => { document.querySelectorAll('.tmpop, .toasts').forEach(x => x.remove()); const c = document.createElement('div'); c.hidden = true; c.setAttribute('data-gvtoast', k); c.textContent = 'You find a test clover.'; document.body.appendChild(c); gvPageToasts();
-    return dockOn ? [...document.querySelectorAll('.toasts .flash')].filter(x => x.textContent.includes('You find a test clover.')).length + document.querySelectorAll('.tmpop').length : document.querySelectorAll('.tmpop').length; }, [key, dockOn]);   // dock on: announced once, as a message, and no bubble
+  const shown = async key => p.evaluate(([k, dockOn]) => { document.querySelectorAll('.tmpop, .toasts').forEach(x => x.remove()); const c = document.createElement('div'); c.hidden = true; c.setAttribute('data-gvtoast', k); c.textContent = 'You find a test clover.'; document.body.appendChild(c);
+    const show = window.gvShowToasts; let n = 0; window.gvShowToasts = nodes => { n += [...nodes].filter(x => x.textContent.trim() === 'You find a test clover.').length; return show(nodes); };   // the line handed to the message stack (the box may fold it into "+1 more" behind an error)
+    try { gvPageToasts(); } finally { window.gvShowToasts = show; }
+    return dockOn ? n + document.querySelectorAll('.tmpop').length : document.querySelectorAll('.tmpop').length; }, [key, dockOn]);   // dock on: announced once, as a message, and no bubble
   const k1 = await shown('9:5:111'), k2 = await shown('9:5:111'), k3 = await shown('9:6:222');
   if (k1 !== 1) fail('a new journal line is not announced (' + k1 + ')');
   if (k2 !== 0) fail('the same journal line is announced again (' + k2 + ')');

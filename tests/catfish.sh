@@ -260,7 +260,10 @@ T1=$(date +%s); GOT=$(dbv "SELECT kibble FROM catfish_state WHERE user_id=$UID_"
 ok "30 rapid ticks at $KP/h pay no more than the elapsed time allows" "$(awk "BEGIN{print ($GOT <= $KP*($T1-$T0+1)/3600 + 2) ? \"y\" : \"n\"}")" y
 dbx "UPDATE catfish_state SET yarn=0 WHERE user_id=$UID_"
 # the Cat Book also records cats only seen at the shelter
-ok "Cat Book: shelter cats seen are recorded" "$([ "$(dbv "SELECT COUNT(*) FROM cat_book WHERE user_id=$UID_")" -ge 3 ] && echo y || echo n)" y
+# (every look of today's three shelter cats has its row; two of the three can share a pattern and colour, so the row count is 2 or 3 by the day)
+ok "Cat Book: shelter cats seen are recorded" "$(php -r 'function is_admin(){return false;} function setting($n){return "";} function hollow_date($f,$t=null){return (new DateTimeImmutable("@".($t??time())))->setTimezone(new DateTimeZone("America/Halifax"))->format($f);} require $argv[1];
+  $p=new PDO("sqlite:".$argv[3]); $st=$p->prepare("SELECT COUNT(*) FROM cat_book WHERE user_id=? AND pattern=? AND colour=?"); $sh=catfish_shelter((int)$argv[2]); $n=0;
+  foreach ($sh as $c) { $st->execute([(int)$argv[2], $c["pattern"], $c["colour"]]); $n += (int)$st->fetchColumn() === 1 ? 1 : 0; } echo count($sh), "/", $n;' "$GAME/includes/catfish.php" "$UID_" "$GAME/data/game.sqlite")" 3/3
 
 # ---------- week 3: shelter rerolls, Rare Shelter, Yarn spending, bigger home, adoption guards, Petal milestones ----------
 setg catfish_open 1

@@ -1,6 +1,6 @@
 // 2.6.96: the replay is short and skippable (Josh/turn-flow review: a 14.6 s median wait after End turn with no control). node tests/pfv1_replay.js BASE GAME TESTSDIR
 // In a real browser on the served v1 fight page, on a seed whose replay has 11 events (a medium creature, four turns in, then one more turn; the review's 13-event seed is not named, 11 is the longest the seeds here give):
-//  - control is back in <= 9.3 s at 1x (8.46 s cap; it was 14.5 s before 2.6.95 and 4.6 s in 2.6.95), <= 5.2 s at 2x, at once at "skip"; the replay still walks every event in order;
+//  - control is back in <= 17.8 s at 1x (16.92 s cap since the 2.8.78 half-speed replay; 2.6.97 to 2.8.77: 8.46 s), <= 9.3 s at 2x (the old 1x), at once at "skip"; the replay still walks every event in order;
 //  - a tap on the board during the replay skips it; "prefers-reduced-motion" with no stored speed skips it; a stored speed wins over reduced motion;
 //  - no "Your turn" banner before the creature's, no separate environment banner (the environment places in the creature's step);
 //  - 2.6.88: the health number walks with the replay (never the new value early); 2.6.78: the last turn of a fight plays in full before the result card.
@@ -65,7 +65,7 @@ const SEEDARGS = (process.env.REPLAY_SEED || 'midfight 8 4 soft').split(' ');
   if (process.env.REPLAY_PROBE) { await b.close(); console.log('replay: done'); process.exit(0); }
   ck('the replay seed has a long replay (about 9 events since 2.6.98 (one environment piece a round); the turn-flow review measured 9 to 13 with two; 2.7.06 set combos and two opening environment pieces change this seed\'s deal, so 6 is the floor)', r.n >= 6, true);
   ck('the replay does not start by itself before End turn was pressed (the page was quiet)', r.tPlay0 !== null, true);
-  le('1x: control is back after End turn', r.tc, 9300);   // cap 8.46 s of replay + the End turn round trip
+  le('1x: control is back after End turn', r.tc, 17800);   // cap 16.92 s of replay (2.8.78 half-speed replay: the old 1x is now 2x; 2.8.81 times) + the End turn round trip
   ck('1x: the replay really plays (at least 2.5 s, every event walked, not just skipped)', r.play >= 4000, true);
   ck('1x: the first banner of the replay is the creature\'s (no "Your turn" before it) and there is no environment banner', [r.bans.length === 0 || !/^Your turn/.test(r.bans[0]), r.bans.some(x => /Environment|Terrain/i.test(x))], [true, false]);   // 2.7.06: with two environment pieces a round the seeded deal can leave the creature no piece to play (no banner at all): never a "Your turn" first
   ck('1x: no page error', r.errs, 0);
@@ -74,7 +74,7 @@ const SEEDARGS = (process.env.REPLAY_SEED || 'midfight 8 4 soft').split(' ');
   ck('2.6.88 health: the number shown during the replay starts at the old value and only shows values the events set', [hps.length > 0 && hps[0] === +before.hp, hps.every(v => allowed.has(v))], [true, true]);
   ck('2.6.88 health: after the replay it reads the new value', await p.evaluate(() => (/\d+/.exec(document.querySelector('.pfc-top .pf-hp').textContent) || [])[0]), String(r.newhp));
   before = await ready(p, 2); r = await endTurn(p, before);
-  console.log(`replay: control after ${r.tc} ms at 2x (playing ${r.play} ms)`); le('2x: control is back after End turn', r.tc, 5200);
+  console.log(`replay: control after ${r.tc} ms at 2x (playing ${r.play} ms)`); le('2x: control is back after End turn', r.tc, 9300);   // 2.8.78: 2x is the old 1x (cap 8.46 s + the round trip)
   before = await ready(p, 0); r = await endTurn(p, before);
   console.log(`replay: control after ${r.tc} ms at skip (playing ${r.play} ms)`); le('skip: control is back after End turn', r.tc, 2400);
   // ---- a tap on the board 0.5 s into the replay
