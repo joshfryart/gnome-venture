@@ -2,7 +2,7 @@
 
 Live list: `claude/todo.md`. Newest first for release blocks; archives below.
 
-## 2.9.97 to 2.9.99 (2026-12-05, PR 124)
+## 2.9.97 to 2.9.99 SHIPPED 2026-12-05 (PR 124, merged to main ac2f7d10)
 - 2.9.97: puzzle table look, landscape phone "two flanks" layout (Josh picked mockup B, `claude/mockups/landscape-phone/b.html`): 5x5 board 844x390 270x182 to 393x264; works off trail and on the Trail map.
 - 2.9.98: table replay animations follow the fight's own steps (no piece fades and comes back, your piece stands from frame 0, throws about 0.4 s, "Loses its turn" only on a real lost turn). `pfboardv1.js` not changed.
 - 2.9.99: the 28 suites red on main pass again. Game fixes: dock Jigsaw link while `jigsaw_open` is off; `catfish.php` `$r2`; dodging message box stretched over the scene; wander scroll header / Latest slip overlap on landscape phones; leaf over a third name line; dropped page fade reported as a script error. `tools/build_pfboardv1.py` rebuilds `pfboardv1.js` byte for byte again. Tests: `curl_close` / `imagedestroy` removed (PHP 8.5+), stale checks brought up to date, `pfmap` chain fights start dealt. CI retry list repaired.
