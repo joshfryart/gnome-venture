@@ -60,8 +60,11 @@
   function curBox() { if (desk()) { var k = deskBox(); return { x: k.x + window.pageXOffset, y: k.y + window.pageYOffset, w: k.w, h: k.h }; } var m = mapBox(); if (m || !noMap()) return m; var v = visBox(); return { x: v.x + window.pageXOffset, y: v.y + window.pageYOffset, w: v.w, h: v.h }; }
   function box() { var b = curBox(); if (b) lastBox = b; return b || lastBox; }   // where the tile map is NOW (the page lays out differently while a fight is on); the last box seen only when it cannot be measured
   /* the combat needs the visible window, not just the map's height: the same room the game gives it (pfv1box.js): the whole window on a phone, between the header and the bottom bar on a wide screen. Fixed to the window, so it cannot scroll away. */
+  /* a landscape phone (the fight's own rails layout, pfv1.css / pfboardv1.js railsFit): the fight takes the whole window, not the map column's width (it was cut to the column and its panels clipped) */
+  var railsMq = window.matchMedia ? matchMedia('(orientation: landscape) and (max-height: 599px) and (min-width: 560px)') : null;
   function visBox() {
     if (desk()) return deskBox();
+    if (railsMq && railsMq.matches) return { x: 0, y: 0, w: window.innerWidth, h: window.innerHeight, fixed: true };
     var iw = window.innerWidth, ih = window.innerHeight, top = 0, bot = 0;
     if (iw >= 700) {
       var hd = document.querySelector('.bannerin'), bb = document.querySelector('.bottombar');

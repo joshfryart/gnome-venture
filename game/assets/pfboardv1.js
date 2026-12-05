@@ -616,7 +616,9 @@
     try {
       var r = root.getBoundingClientRect(), g = root.cloneNode(true), a = root.querySelectorAll('canvas'), b = g.querySelectorAll('canvas'), i;
       for (i = 0; i < a.length && i < b.length; i++) { try { b[i].getContext('2d').drawImage(a[i], 0, 0); } catch (e) {} }
-      g.removeAttribute('id'); g.removeAttribute('data-turn'); Array.prototype.forEach.call(g.querySelectorAll('[id]'), function (x) { x.removeAttribute('id'); });
+      g.removeAttribute('data-turn');
+      if (root.classList.contains('pft-built')) { /* the puzzle table look styles by id (#pfight, #pf-go ...): keep the ids on the frozen copy, which sits AFTER the new fight, so getElementById still finds the new one's */ }
+      else { g.removeAttribute('id'); Array.prototype.forEach.call(g.querySelectorAll('[id]'), function (x) { x.removeAttribute('id'); }); }
       Array.prototype.forEach.call(g.querySelectorAll('script, form, [hidden]'), function (x) { if (x.parentNode) x.parentNode.removeChild(x); });
       g.classList.add('pfv-ghost'); g.setAttribute('aria-hidden', 'true');
       var gh = window.__pfbGhost = { n: g, t: Date.now(), x: r.left, y: r.top, w: r.width, h: r.height, bg: '#2b1d14', shown: false };
@@ -637,7 +639,7 @@
     if (!gh || !gh.shown) return;
     if (Date.now() - gh.t > 15000) { if (gh.n.parentNode) gh.n.parentNode.removeChild(gh.n); return; }   // too old to be this turn's: just take it away
     var g = gh.n, t0 = Date.now(), tm = setInterval(function () {
-      var drawn = boardEl.children.length > 0 && !!boardEl.querySelector('canvas, .pfb-cell') && document.querySelectorAll('#pf-hand .pf-tile').length > 0;
+      var drawn = boardEl.children.length > 0 && !!boardEl.querySelector('canvas, .pfb-cell') && document.querySelectorAll('#pf-hand .pf-tile').length > 0 && (!root.classList.contains('pf-table') || root.classList.contains('pft-built'));   // the table look: the copy stays until the new stage is built (pftable.js removes pf-table when it cannot)
       if ((drawn && Date.now() - t0 > 120) || Date.now() - t0 > 2500) { clearInterval(tm); if (g.parentNode) g.parentNode.removeChild(g); }
     }, 40);
   }

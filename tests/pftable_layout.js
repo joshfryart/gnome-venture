@@ -75,7 +75,7 @@ const drawn = async (p) => {
     const root = document.getElementById('pfight'), stage = document.querySelector('.pft-stage'), undo = [];
     const set = (e, k, v) => { undo.push([e, k, e.style.getPropertyValue(k), e.style.getPropertyPriority(k)]); e.style.setProperty(k, v, 'important'); };
     Array.from(root.children).forEach(e => { if (e !== stage) set(e, 'visibility', 'hidden'); });
-    stage.querySelectorAll('.pft-bg, .pfb-board, .pft-pcs, .pfc-top, .pfc-histrow, .pf-intent-bubble, .pft-fl, .pft-stars, .pft-bubble, .fe-sh, .fe-hud, .pft-dust, .pft-ring').forEach(e => set(e, 'visibility', 'hidden'));   // .pfc-top: its cards and the panel drawn behind them (::before)
+    stage.querySelectorAll('.pft-bg, .pfb-board, .pft-pcs, .pfc-top, .pfc-histrow, .pft-sky, .pfv-row, .pf-intent-bubble, .pft-fl, .pft-stars, .pft-bubble, .fe-sh, .fe-hud, .pft-dust, .pft-ring').forEach(e => set(e, 'visibility', 'hidden'));   // .pfc-top: its cards and the panel drawn behind them (::before)
     stage.querySelectorAll('.pfc-foe .pfc-av').forEach(e => set(e, 'visibility', 'visible'));
     stage.querySelectorAll('.fe-body, .pfc-av img, .pft-gnome img, .pft-gnome').forEach(e => set(e, 'filter', 'none'));
     set(stage, 'background', 'rgb(255,0,255)'); window.__pftUndo = undo;

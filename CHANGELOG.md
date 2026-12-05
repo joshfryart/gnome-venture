@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.9.96
+- **Puzzle table look (phones): the Played list and the turn chips share the space above the board.** Left half: the Played list (newest first). Right half: the turn chips, what the creature aims at and the guard text (what comes next). On a portrait phone the sky above the board is used (up to 170 px); on a landscape phone the board gives up about 50 px of height for it, and the right rail keeps Environment, the action pieces and the piece card. The desktop keeps its own three-up layout. If there is not room (under 48 px) the chips and list go back to where they were. Files: `assets/pftable.js` (`placeSky`), `assets/pftable.css`. Tests: `pftable.sh`, `pf_tapskip.sh`, `pftable_layout.sh` (85 cases) pass; the layout test hides the sky when it reads the actors.
+
+## 2.9.95
+- **Puzzle table look: End turn / first move no longer flash the plain board.** The frozen copy of the old fight (kept over the new one until it is drawn) had its ids stripped, so none of the table CSS applied to it and the plain v1 layout showed for a moment. With the table built, the copy keeps its ids (it sits after the new fight, so lookups still find the new one) and stays until the new stage is built. Files: `assets/pfboardv1.js`. `pftable.sh` passes.
+
+## 2.9.94
+- **Trail map bigger on a landscape phone (pinned Trail strip).** The map now runs under the top of the pinned "On the Trail" strip (only half the strip's height is kept clear, was all of it plus 20 px), and the caption and find / way-on legend under the map are not drawn there (the text panel says the same), so the text column is narrower. At 1000x456 the map goes from 402 to 438 px wide (+9%); the strip covers the map's bottom row. Files: `assets/dock.css`.
+
+## 2.9.93
+- **Puzzle table look: End turn no longer flashes the plain board.** After End turn the new fight is swapped in and the table stage was built a few frames later (about 130 ms of the plain v1 layout). The fight's contents now stay hidden on the panel until the stage is built (`pftable.css`); if the stage cannot be built within 5 s the plain board is shown (`pftable.js`). Measured: about 8 frames of plain layout before, 1 after. `pftable.sh`, `pf_tapskip.sh` and the layout test pass.
+
+## 2.9.92
+- **Landscape phone, Trail fight with `pfight_stage` on.** The fight was fitted to the map column (about 60% of the screen) and its panels were cut off at the column's edge; the puzzle table look was squeezed into a narrow strip. On a landscape phone (the fight's rails layout) the fight now takes the whole window. Files: `assets/pfstage.js` (`visBox`), `assets/pfstage.css`. Checked at 1000x466 and 844x390 with the table look on and off.
+
 ## 2.9.91
 - **Puzzle table look, layout pass (setting `pfight_table`, off by default; hidden feature, no player news).** Portrait phones, landscape phones and desktop each have a layout built from the stage: the hand under the board, gnome and creature one height on one ground line, a centred board that keeps its size while the actors shrink, action buttons as interlocking puzzle pieces (44 px taps), health over the gnome and the creature's name and Yield bar over the creature, and on desktop the history, the piece card and the environment across the top. Placed pieces lie flat on the tilted board like a puzzle; a thrown piece still flies upright and flattens as it lands. The lost-turn bubble reads "Loses its turn". Files: `assets/pftable.js`, `assets/pftable.css`, `assets/img/pfight/btn/*`, `includes/pfight_game.php`. Tests: `tests/pftable.sh` (also `PBOX_RULES=new`), `tests/pftable_layout.sh`, `tests/pf_tapskip.sh`. Notes: `claude/table-ui-final.md`, `claude/table-ui-rules.md`, `claude/plan-puzzle-table.md`.
 
