@@ -1,0 +1,32 @@
+/* Mockup B, "two flanks": the landscape phone's layout at desktop size. You (left) | board, hand under it | the creature and the turn (right). No top bar, no actors beside the board. */
+body { --act: clamp(96px, 19vh, 210px); --cellmax: clamp(120px, 11.5vw, 200px); --tilemax: clamp(96px, 8.6vw, 168px); }
+.lb { display: grid; grid-template-columns: clamp(250px, 23vw, 390px) minmax(0, 1fr) clamp(250px, 23vw, 390px); }
+
+.flank { display: flex; flex-direction: column; gap: 8px; min-height: 0; padding: 10px 12px; background: #241710; }
+.f-me { border-right: 2px solid #5a3f2b; } .f-foe { border-left: 2px solid #5a3f2b; }
+.turn { display: flex; align-items: center; justify-content: space-between; flex: none; }
+.flank .hint { flex: none; height: 74px; justify-content: flex-start; text-align: left; align-items: flex-start; }
+
+.who { display: flex; align-items: flex-end; gap: 10px; flex: none; padding: 8px 10px 0; border: 2px solid var(--line); border-radius: 6px; background: linear-gradient(#192830 0 62%, #24391f 62% 100%); overflow: hidden; }
+.who .spot { flex: none; }
+.wtx { flex: 1; min-width: 0; align-self: center; display: flex; flex-direction: column; gap: 5px; padding-bottom: 8px; }
+.wtx .nm { white-space: normal; }
+.who.col { flex-direction: column-reverse; align-items: stretch; gap: 0; padding: 8px 0 0; background: linear-gradient(#192830 0, #192830 calc(var(--act) * .62 + 8px), #24391f calc(var(--act) * .62 + 8px), #24391f calc(var(--act) + 8px), #2a1c12 calc(var(--act) + 8px)); }
+.who.col .wtx { padding: 8px 10px; border-top: 2px dashed var(--line); }
+.who.col .nmrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.f-foe .who .actor { max-width: 100%; object-fit: contain; object-position: bottom; }
+.sp-foe .bubble { left: 10px; top: 0; }
+.s-held .tile.pick { outline-width: 3px; }
+.lb .heldpc { display: none; }   /* the held piece stays at its hand tile, as on the phone */
+.flank .played { flex: 1 1 0; }
+.flank .card { flex: none; height: 84px; }
+.flank .tools .tool { flex: 1 1 48px; }
+.f-foe .spacer { flex: 1; }
+.rule { flex: none; height: 44px; padding: 0 9px; }
+.f-foe .who .bars { min-height: 44px; }
+
+.mid { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; min-height: 0; position: relative; background: linear-gradient(#1d3320, #2a4424); }
+.mid .seat { padding: 10px 6px 18px; }
+.mid .hand { padding: 6px 10px; min-height: clamp(92px, 14.5vh, 160px); background: #241710; border-top: 2px dashed var(--line); }
+.f-me .who .spot { justify-content: flex-start; padding-left: 14px; }
+.f-me .heldpc { display: none; }

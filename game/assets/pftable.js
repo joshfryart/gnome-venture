@@ -321,6 +321,7 @@
     if (Z) {   // phones and the desktop: the board fills its seat (between the cards and the apron, inside the gutters), always centred on the stage; the actors stand in the side gutters it leaves
       var zs = getComputedStyle(S.root), info = zs.getPropertyValue('--pft-info').trim() === 'actors';   // the desktop: health and name stand over the actors, the seat's top is all CSS (pftable.css)
       S.flank = zs.getPropertyValue('--pft-flank').trim() === '1';
+      S.deskA = !S.flank && zs.getPropertyValue('--pft-desk').trim() === 'A';   // the desktop's versus bar (pftable.css, deskA): the cards are in the bar, the seat's top is all CSS
       if (S.flank) {   // a landscape phone, 700 px and up (pftable.css, the two flanks): the board fills its seat in the middle column, the gnome and the creature are portraits in the flanks (each in its own spot), no sky
         placeSky(S, false); S.info = false; S.mid = true;
         var cf = Math.cos(38 * Math.PI / 180), bx0 = S.wrap.clientLeft + b.offsetLeft + bw / 2, by0 = S.wrap.clientTop + b.offsetTop + bh / 2, zb = function (z) { return { l: z.l, t: z.t, w: z.w, h: z.h, x: z.l + z.w / 2 }; };
@@ -333,8 +334,8 @@
         if (S.world) queueSync(S);
         return;
       }
-      var cb = 0; if (!info) [S.top.querySelector('.pfc-me'), S.top.querySelector('.pf-bars')].forEach(function (n) { if (n && n.offsetHeight) cb = Math.max(cb, rel(S, n.getBoundingClientRect()).t + n.offsetHeight); });
-      S.info = info; S.mid = info;   // there the actors stand in the middle of their boxes, the info centred over them
+      var cb = 0; if (!info && !S.deskA) [S.top.querySelector('.pfc-me'), S.top.querySelector('.pf-bars')].forEach(function (n) { if (n && n.offsetHeight) cb = Math.max(cb, rel(S, n.getBoundingClientRect()).t + n.offsetHeight); });
+      S.info = info; S.mid = info || S.deskA;   // there the actors stand in the middle of their boxes, the info centred over them
       var st = cb + Z.seat.t, sb = Z.seat.t + Z.seat.h, sh = Math.max(20, sb - st), cos = Math.cos(38 * Math.PI / 180);   // seat top: under the cards, plus the rise of the top row's pieces (--pft-rise)
       /* the actors: one box height H for both, feet on the spots' ground line; each box is the side gutter the centred board leaves (12 px clear: the pieces' tabs stand over
          the board's edge). H is the spots' height (--pft-act), lowered until both drawn actors fit their gutter's width; the board only gives up width so that the gnome
@@ -349,6 +350,7 @@
         F = Math.min(A, fl > 0 ? fl : FLOOR);
         need = Math.ceil(Math.max(F * Math.max(rg, Math.min(rc, RC)), Math.min(F, FLOOR_WIDE) * Math.min(rc, RC_WIDE))) + 5;   // the drawn floor-size actor (a wide creature: at its own, lower floor), plus its 4 px off the stage's edge (and 1 for rounding)
         var k = Math.max(.2, Math.min(Z.seat.w / bw, sh / (bh * cos)));
+        if (S.deskA) { var gc = b.querySelector('.gc'), cm = parseFloat(zs.getPropertyValue('--pft-cellmax')); if (gc && gc.offsetWidth && cm > 0) k = Math.min(k, Math.max(120, Math.min(200, cm * w)) / gc.offsetWidth); }   // a cell is never larger than a share of the panel (a 3x3 or 4x4 board would fill the seat with huge cells)
         return Math.max(.2, Math.min(k, 2 * (Math.min(cx - 12 - Z.me.l, Z.foe.l + Z.foe.w - cx - 12) - need) / bw));
       };
       S.k = scale();
@@ -370,12 +372,12 @@
       S.root.style.setProperty('--pft-dx', Math.round(cx - bx) + 'px'); S.root.style.setProperty('--pft-dy', Math.round(cy - by) + 'px');
       S.root.style.setProperty('--pft-btnshift', (info ? Math.max(0, Math.round(cy - dh / 2 - st)) : 0) + 'px');   // the action pieces stay right above the board when it does not fill its seat
       var skyT = cb + 4, skyB = cy - dh / 2 - Math.min(rise, 10) - 2, skyH = Math.min(170, Math.floor(skyB - skyT));   // flat pieces lie on the board: only a thrown or held one rises above it
-      if (info || !S.sky) placeSky(S, false);
+      if (info || S.deskA || !S.sky) placeSky(S, false);
       else {
         placeSky(S, S.skyOn ? skyH >= 36 : skyH >= 48);   // a little hysteresis: moving the chips out of the top row changes the stage's height
         if (S.skyOn) { S.root.style.setProperty('--pft-skyt', Math.round(skyT) + 'px'); S.root.style.setProperty('--pft-skyh', Math.max(0, skyH) + 'px'); }
       }
-      S.root.classList.add('pft-nohist');
+      S.root.classList.add('pft-nohist'); tileFit(S); bubFit(S);
       if (S.world) queueSync(S);
       return;
     }
@@ -402,7 +404,18 @@
   }
 
   /* 1. pick: the piece flies into the gnome's hand and floats; put back: it returns */
+  /* the desktop's versus bar: the hand lies between the piece card and the action pieces; every piece one size, as large as the row takes (a placed piece keeps its slot: nothing resizes on a pick) */
+  function bubFit(S) {   // the versus bar: the creature's thought bubble gives way when "its next move" reaches down to it (the chip says the same in words)
+    var a = S.root.querySelector('.pfv-row .tg.aim'), av = S.top.querySelector('.pfc-foe .pfc-av'), q = S.deskA && (actRect(S, 'foe') || (av && rel(S, av.getBoundingClientRect()))), ar = a && a.offsetWidth ? rel(S, a.getBoundingClientRect()) : null;
+    S.root.classList.toggle('pft-nobub', !!(q && ar && q.t - 34 < ar.t + ar.h + 2));
+  }
+  function tileFit(S) {
+    if (!S.deskA || !S.hand) return; var tr = S.hand.parentNode, n = S.hand.querySelectorAll('.pf-tile').length || 1, w = tr.clientWidth, h = tr.clientHeight; if (!w || !h) return;
+    var t = Math.max(50, Math.floor(Math.min(Math.max(96, Math.min(.09 * S.root.clientWidth, 168)), (w - 6 * (n - 1) - 8) / n, (h - 22) * 168 / 150)));
+    S.tn = n; if (S.tw !== t) { S.tw = t; S.root.style.setProperty('--pfa-tile', t + 'px'); }
+  }
   function syncHand(S) {
+    if (S.deskA && S.hand.querySelectorAll('.pf-tile').length !== S.tn) tileFit(S);
     var picked = S.hand.querySelector('.pf-tile[aria-pressed="true"]'), planned = S.board.querySelector('.pfb-planned');
     if (picked) { var i = picked.dataset.i; if (!S.fl || S.fl.i !== i) { if (S.fl) retire(S, false); lift(S, picked); } else if (picked.classList.contains('pfv-flipping')) reface(S, picked); }
     else if (S.fl && !planned && !S.fl.committed) retire(S, true);
@@ -680,7 +693,8 @@
     S.wrap.classList.add('pft-stun'); pose(S, 'foe', ['hit']);
     var sr = S.wrap.querySelector('.pft-stars'), fq = actRect(S, 'foe'), fav = S.top.querySelector('.pfc-foe .pfc-av'); if (!fq && fav) fq = rel(S, fav.getBoundingClientRect());
     if (sr && fq) { sr.style.right = 'auto'; sr.style.left = Math.round(fq.x - 24) + 'px'; sr.style.top = Math.round(Math.max(4, fq.t - 20)) + 'px'; }   // the stars over the creature's head, not on its card
-    var b = el('div', 'pft-bubble'), card = S.top.querySelector('.pf-bars') || S.top.querySelector('.pfc-fname'), cr = card ? rel(S, card.getBoundingClientRect()) : null; b.textContent = 'Loses its turn'; b.style.right = '2cqw'; b.style.top = cr ? Math.round(cr.t + cr.h + 6) + 'px' : '1cqh'; b.style.maxWidth = '60cqw'; b.style.whiteSpace = 'normal'; S.wrap.appendChild(b);   // under the creature's card, not over its name
+    var b = el('div', 'pft-bubble'), card = S.top.querySelector('.pf-bars') || S.top.querySelector('.pfc-fname'), cr = card ? rel(S, card.getBoundingClientRect()) : null; b.textContent = 'Loses its turn'; b.style.right = '2cqw'; b.style.top = cr ? Math.round(cr.t + cr.h + 6) + 'px' : '1cqh'; b.style.maxWidth = '60cqw'; b.style.whiteSpace = 'normal'; S.wrap.appendChild(b);
+    if (S.deskA && fq) { b.style.right = '14px'; b.style.top = Math.round(Math.max(60, fq.t - 34)) + 'px'; b.style.maxWidth = '30cqw'; }   // the versus bar: over the creature's head, in its own gutter (the bar's edge is no place for it)   // under the creature's card, not over its name
     fly(f, [{ transform: T(fp.x - 6 * fk, fp.y - 8 * fk, fk, 0, 0, w, h) }, { transform: T(fp.x - 20 * fk, gy, .9 * fk, 0, 28, w, h) }, { transform: T(fp.x - 28 * fk, gy - 16 * fk, .9 * fk, 0, 40, w, h) }, { transform: T(fp.x - 34 * fk, gy, .9 * fk, 0, 55, w, h) }], 700, 'cubic-bezier(.5,0,1,.6)', function () { f.style.opacity = '.5'; });
     setTimeout(function () { S.wrap.classList.remove('pft-stun'); b.remove(); f.remove(); }, 2600);
   }

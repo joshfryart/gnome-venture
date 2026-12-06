@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup A: versus bar (desktop puzzle fight, table look)</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="a.css">
+</head>
+<body>
+<div class="screen">
+  <div class="fight la">
+    <!-- versus bar: you | the round | the creature -->
+    <header class="top">
+      <div class="t-me"><b class="nm">Bramble</b><div class="bars"><img class="heart pix" src="assets/ico-heart-red.png" alt="Health"><span class="bar hp"><i data-w="hp"></i><b data-f="hp"></b></span><span class="guard" title="Your guard"><img class="pix" src="assets/ico-shield.png" alt="Guard"><b data-f="g"></b></span></div><div class="tags blk"><span class="tag bad">−1 draw</span><span class="tag">tool wear 1</span></div></div>
+      <div class="turn blk"><span class="step">R3 · You</span><span class="dots">chain <i></i><i></i><i></i></span></div>
+      <div class="t-foe"><button class="tag kind tap rule" data-f="kind"></button><div class="bars"><span class="bar yield"><i data-w="yield"></i><b>Yield <span data-f="yield"></span></b></span><span class="guard" title="Its guard"><img class="pix" src="assets/ico-shield.png" alt="Guard"><b data-f="fg"></b></span></div><span class="nmbox"><b class="nm" data-f="name"></b><span class="sub" data-f="sub"></span></span></div>
+    </header>
+    <!-- the table: gnome | board | creature, on one ground line -->
+    <section class="stage">
+      <div class="sky"></div>
+      <div class="hint blk"><p class="h-idle">Pick a piece, then a lit spot. One piece a turn. Or tap Pass.</p><p class="h-held">Tap a lit spot to place Dodge. Flip turns it over.</p><p class="h-plan" data-f="plan"></p></div>
+      <div class="seat"><div class="board blk"></div></div>
+      <div class="gut g-me">
+        <div class="played blk"><span class="lab">Played · newest first</span><ol data-list="played"></ol></div>
+        <div class="spot sp-me"><img class="actor me" src="assets/me.png" alt="Your gnome"><img class="heldpc pix" src="assets/hand0.png" alt="Held piece"></div>
+      </div>
+      <div class="gut g-foe">
+        <div class="next blk"><button class="envp lead tap" aria-label="Environment turn">Env<br>next</button><span class="envs" data-list="env"></span></div>
+        <button class="aim tap blk"><img class="pix" data-img="aim" alt=""><span class="tx"><span class="lab">Its next move ▾</span><b data-f="aim"></b><span data-f="aim2"></span></span></button>
+        <div class="spot sp-foe"><span class="bubble"><img class="pix" data-img="aim" alt=""><span data-f="dmg"></span></span><img class="actor foe" data-img="foe" alt="The creature"></div>
+      </div>
+    </section>
+    <!-- front strip: card and tools | hand | the turn's buttons -->
+    <footer class="front">
+      <div class="f-l"><div class="card blk"><button class="x tap c-on" aria-label="Close"><img class="pix" src="assets/ico-cross.png" alt=""></button><b class="c-on" data-f="card1"></b><span class="c-on" data-f="card2"></span><span class="c-idle">Pick a piece to see what it does.</span></div><div class="tools blk"><button class="tool tap" aria-label="Puzzle box"><img class="pix" src="assets/ico-puzzle.png" alt=""></button><button class="tool tap" aria-label="Help">?</button><button class="tool tap" aria-label="Speed">1×</button></div></div>
+      <div class="hand blk" data-list="hand" aria-label="Your hand"></div>
+      <div class="acts blk">
+        <div class="chain c2"><button class="pb tap flip">Flip</button><button class="pb tap"><img class="pix" src="assets/ico-bulb.png" alt="">Hint <span data-f="hintn"></span></button><button class="pb tap"><img class="pix" src="assets/ico-walker.png" alt="">Run</button></div>
+        <div class="chain c1"><button class="pb tap undo">Undo</button><button class="pb tap go"><span class="w-pass">Pass</span><span class="w-end">End turn</span></button></div>
+      </div>
+    </footer>
+  </div>
+  <footer class="sitebar"><span class="t">Fight</span><span>⚡ 99/65 · 06:20</span><span>☰ Menu</span></footer>
+</div>
+<script src="mock.js"></script>
+</body>
+</html>
