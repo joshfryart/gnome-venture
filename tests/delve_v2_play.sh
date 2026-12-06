@@ -6,6 +6,8 @@
 HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$HERE/.." && pwd)
 GAME=${1:-}; PORT=${2:-8893}; ROUTER=${3:-$HERE/router.php}
 if [ -z "$GAME" ]; then T=$(mktemp -d); cp -r "$ROOT/game" "$T/game"; rm -rf "$T/game/data" "$T/game/config.php"; mkdir -p "$T/game/data"; GAME=$T/game; bash "$HERE/walk.sh" "$GAME" $((PORT+5)) "$ROUTER" >/dev/null 2>&1; fi
+# no random events (1 page view in 150 by default): the event box at the top of the page pushes the delve down, so the layout checks fail and taps miss
+php -r '$p = new PDO("sqlite:" . $argv[1] . "/data/game.sqlite"); $p->prepare("UPDATE settings SET value = ? WHERE name = ?")->execute(["100000", "event_chance"]); $p->prepare("INSERT OR IGNORE INTO settings (name, value) VALUES (?, ?)")->execute(["event_chance", "100000"]);' "$GAME"
 SHOTS=${SHOTDIR:-$(mktemp -d)}
 FAILS=0
 OUT=$(php -d error_reporting=-1 -d display_errors=1 -d session.save_path=/tmp "$HERE/delve_v2_play.php" "$GAME" check 4 2>&1)
