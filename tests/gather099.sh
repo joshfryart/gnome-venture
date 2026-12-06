@@ -20,6 +20,7 @@ dbx "DELETE FROM user_items WHERE user_id=$SID AND item_id IN (SELECT id FROM it
 dbx "INSERT OR IGNORE INTO user_items (user_id,item_id,qty) SELECT $SID,id,1 FROM items WHERE slug='foraging-knife'"
 dbx "UPDATE users SET onboarded=1, tour_step=0, energy=50, stat_sense=10, stat_luck=10, ev_gather_until=NULL, calling=NULL, buff=NULL, buff2=NULL, ev_stat=NULL, town_stat=NULL, community_shift_until=NULL WHERE id=$SID"
 dbx "UPDATE expeditions SET status='done' WHERE user_id=$SID"
+dbx "UPDATE settings SET value='100000' WHERE name='event_chance'"; dbx "INSERT OR IGNORE INTO settings (name, value) VALUES ('event_chance','100000')"   # no random events (1 page view in 150 by default): one can hand out energy or an item mid-check
 FOREST=$(db "SELECT id FROM locations WHERE landscape='forest' LIMIT 1")
 dbx "UPDATE users SET location_id=$FOREST WHERE id=$SID"
 page() { curl -s -c $C -b $C "$BASE/world.php?tab=gather" > $T/w.html; }
@@ -75,6 +76,7 @@ echo "== out of energy: refused, nothing found"
 dbx "UPDATE users SET energy=0, energy_updated_at=datetime('now') WHERE id=$SID"
 F0=$(finds); post -d tool=forage -d back=world.php?tab=gather
 chk "no energy: no find" "$(finds)" "$F0"
+[ "$(finds)" = "$F0" ] || echo "diag no energy, yet a find: energy now $(energy), user row (energy_updated_at / calling / now) $(db "SELECT COALESCE(energy_updated_at,'-')||' / '||COALESCE(calling,'-')||' / '||datetime('now') FROM users WHERE id=$SID"), redirect $(grep -i '^location' $T/h.txt | tr -d '\r'), page says: $(curl -s -c $C -b $C "$BASE/world.php?tab=gather" | grep -o 'class="flash[^<]*' | head -3 | tr '\n' ' ')"   # rare CI failure (1 run, cause not found): say what the game did
 dbx "UPDATE users SET energy=50 WHERE id=$SID"
 
 echo "== CSRF and the back URL"
