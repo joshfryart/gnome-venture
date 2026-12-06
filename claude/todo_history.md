@@ -2,6 +2,11 @@
 
 Live list: `claude/todo.md`. Newest first for release blocks; archives below.
 
+## Josh's test-server looks PASS (2026-12-06, server on 2.9.100)
+- 2.9.100 desktop "versus bar" table layout (mockup A, `pfight_table` = admin, 1000 x 600 and up): pass. The recommended choices stand: help and speed in the environment block; rule chip beside "its next move"; no gnome name in the top bar; Box is icon only; hand pieces 52 x 46 at 1000 x 600 with 8 in hand.
+- 2.9.98 / 2.9.99: pass (table replay animations; wander scroll Latest slip at 844 px; leafed item squares clamp names to 2 lines on landscape phones).
+- 2.9.97 two-flanks landscape phone table layout: pass.
+
 ## 2.9.97 to 2.9.99 (2026-12-05, PR 124)
 - 2.9.97: puzzle table look, landscape phone "two flanks" layout (Josh picked mockup B, `claude/mockups/landscape-phone/b.html`): 5x5 board 844x390 270x182 to 393x264; works off trail and on the Trail map.
 - 2.9.98: table replay animations follow the fight's own steps (no piece fades and comes back, your piece stands from frame 0, throws about 0.4 s, "Loses its turn" only on a real lost turn). `pfboardv1.js` not changed.
