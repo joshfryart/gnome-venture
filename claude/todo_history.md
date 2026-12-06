@@ -6,6 +6,7 @@ Live list: `claude/todo.md`. Newest first for release blocks; archives below.
 - 2.9.100 desktop "versus bar" table layout (mockup A, `pfight_table` = admin, 1000 x 600 and up): pass. The recommended choices stand: help and speed in the environment block; rule chip beside "its next move"; no gnome name in the top bar; Box is icon only; hand pieces 52 x 46 at 1000 x 600 with 8 in hand.
 - 2.9.98 / 2.9.99: pass (table replay animations; wander scroll Latest slip at 844 px; leafed item squares clamp names to 2 lines on landscape phones).
 - 2.9.97 two-flanks landscape phone table layout: pass.
+- Also pass (Josh, same day): puzzle table on a real phone (portrait and landscape) and on desktop, small-phone board size stays (5x5 about 105 px wide at 320x568); pink dots on pieces gone; live world has the 8 creature region windows (`creature_windows_2708`) and the Hollow jar second-week sizing; shops-street hotspots; real browser: harvest dialog timing, batch picker, quick turns, run-away buttons, Walk to the way on, Sell all crops, Hovel link, dock Take/Deliver/Rest/Fight, W-badge shop, event banners in the bell, Cat Fish rod upgrades, crew 06:00 pass; MySQL; SMTP live; Firefox / Safari; Closet and avatar art in a browser.
 
 ## 2.9.97 to 2.9.99 (2026-12-05, PR 124)
 - 2.9.97: puzzle table look, landscape phone "two flanks" layout (Josh picked mockup B, `claude/mockups/landscape-phone/b.html`): 5x5 board 844x390 270x182 to 393x264; works off trail and on the Trail map.
