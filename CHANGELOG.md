@@ -11,6 +11,19 @@
   - 2.8.70 to 3.0.00 (an earlier zip, not kept): the same result; `pf_decks.quick_turns` is added there by `pfd_ensure()` on the first puzzle-fight page, not by the boot.
 - Not tested: MySQL, the hosted site, a 42.2 MB upload against the host's PHP upload limit (the update page says so if the file is too big; then the folders go up by hand in the file manager). Settings do not travel in a zip: every hidden feature stays as the live site has it (default off). To copy the test server's switches: Admin, Settings, Export on the test server, Import on live (2.9.89).
 
+- **Edge checks for the live path, 2.8.89 to 3.0.00 (2026-12-07).** What the update switches on by itself on live:
+  - 8 settings changed their default since 2.8.89 and take the new value on a site with no saved row for them (Admin, Settings only saves a value that differs, so live most likely has no row): `world_v2_open` (one-way: levels, roads, places, creatures), `stop_marks_open`, `perk_old_retired`, `seals_open`, `journey_v2_open`, `delve_v2`, `trail_fog_weather` (all 0 to 1), `inn_chore_minutes` (240 to 180). A row saved as 0 on live stays 0.
+  - 13 new switches are on from the first page load whatever live saved: `map_v2_open`, `sights_v2_open`, `sights_puzzle_open`, `seed_ladder_open`, `area_rebuild_on`, `repair_items_on`, `repair_leads_on`, `town_states_open`, `stop_art_states_open`, `maplewold_side_quests_open`, `dv_moods`, `act_fx_on`, `act_time_by_kind`. `pfight_table` is new and off.
+  - Player news: one post only (2.8.101, Sights). Nothing announces 3.0.00, World v2, lasting marks or the journey.
+- Tested, each a 2.8.89 world with a played gnome, updated through the real updater, then every page loaded as player and as admin (233 page loads, PHP warnings shown):
+  - SQLite, the 8 saved as 0 (features stay off, the 13 new ones on): 0 errors.
+  - SQLite, no saved rows (all on at the update; World v2 boot in the first page load, 0.9 s): 0 errors, no failed boot step, schema equals a fresh install.
+  - SQLite, the 8 switched on after the update: 0 errors, World v2 and creatures v2 done.
+  - **MariaDB 10.11 (MySQL driver), no saved rows**: updater 13 s, first page load 3.4 s, `db_migrate` twice no errors, no failed boot step, 0 errors on 233 page loads.
+  - A gnome with two running old 7-day perks at the update: both ended, 120 coins paid once (30 a day left), no error.
+  - Fresh 3.0.00 as the baseline: 0 errors. CI on the branch: lint, the upgrade job and the MySQL install job green.
+- Not tested: MySQL 8 itself and the host's PHP version; a world as large as live (the times above are for 2 gnomes); a gnome inside a delve or a fight at the moment of the update (by the code a running delve keeps its old rules); the 42.2 MB upload; a real phone.
+
 ## 2.9.100
 - **Puzzle table look: new desktop layout, the "versus bar"** (setting `pfight_table`, still off by default; hidden feature, no player news). Windows 1000 x 600 and up; owner picked mockup A (`claude/mockups/desktop/a.html`). It replaces the three-up desktop block.
 - Top bar: your health and guard on the left, the round chip and chain dots in the middle, the creature's Yield bar, guard and name on the right. Under it one hint line (the plan line takes its place).
