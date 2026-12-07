@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.0.00
+- **Go-live release: the version number only.** No game file differs from 2.9.100 except `includes/bootstrap.php` (`APP_VERSION`). It carries everything on main up to PR 126. No new setting, no new boot step, no player news post of its own.
+- Two zips, both slim (the web updater refuses a FULL zip: `game/` unpacks to about 430 MB, the limit is 200 MB):
+  - `releases/GnomeVenture-3.0.00-web-update.zip`: 9 files, 149 KB, needs 2.9.97 or newer (the test server).
+  - `releases/GnomeVenture-3.0.00-web-update-from-2.8.70.zip`: 3,336 files, 48.7 MB (57 MB unpacked), needs 2.8.70 or newer (the live site, last known on 2.8.70 on 2026-11-26). Built with `bash tests/build_update.sh 3.0.00 2.8.70 <dir> slim` and renamed.
+- Upgrade tested through the real updater (`tests/upd_real.php`, SQLite, PHP 8.3), old site built from git and installed with `tests/walk.sh`:
+  - 2.9.97 to 3.0.00: installed, `db_version` 3.0.00, `db_migrate` no errors, no failed boot step, no error log, schema equals a fresh install (2,181 objects), every file equals `game/`.
+  - 2.8.70 to 3.0.00: installed, `db_version` 3.0.00, `db_migrate` no errors, no failed boot step, no error log. Schema equals a fresh install after the first puzzle-fight page (`pf_decks.quick_turns` is added by `pfd_ensure()` on first use, not by the boot). 7 files of 2.8.70 that the game no longer uses stay on disk (`assets/hoop.js`, 2 scene banners, 4 `pfight/parts` previews): the updater never deletes.
+- Not tested: MySQL, the hosted site, a 48.7 MB upload against the host's PHP upload limit (the update page says so if the file is too big; then the folders go up by hand in the file manager). Settings do not travel in a zip: every hidden feature stays as the live site has it (default off). To copy the test server's switches: Admin, Settings, Export on the test server, Import on live (2.9.89).
+
 ## 2.9.100
 - **Puzzle table look: new desktop layout, the "versus bar"** (setting `pfight_table`, still off by default; hidden feature, no player news). Windows 1000 x 600 and up; owner picked mockup A (`claude/mockups/desktop/a.html`). It replaces the three-up desktop block.
 - Top bar: your health and guard on the left, the round chip and chain dots in the middle, the creature's Yield bar, guard and name on the right. Under it one hint line (the plan line takes its place).
