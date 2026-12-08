@@ -1,9 +1,9 @@
 # Changelog
 
 ## 3.0.00
-- **Go-live release: the version number only.** No game file differs from 2.9.100 except `includes/bootstrap.php` (`APP_VERSION`). It carries everything on main up to PR 126. No new setting, no new boot step, no player news post of its own.
+- **Go-live release: the version number and one player news post.** Two game files differ from 2.9.100: `includes/bootstrap.php` (`APP_VERSION`) and `includes/update_news.php` (post "Update 3.0.00: a bigger world": world, lasting marks, Seals, Wren's Journey, delves, maps, rebuild the area, fog; Josh, 2026-12-08: everything goes on at once on live). It carries everything on main up to PR 126. No new setting, no new boot step.
 - Two zips, both slim (the web updater refuses a FULL zip: `game/` unpacks to about 430 MB, the limit is 200 MB):
-  - `releases/GnomeVenture-3.0.00-web-update.zip`: 9 files, 149 KB, needs 2.9.97 or newer (the test server).
+  - `releases/GnomeVenture-3.0.00-web-update.zip`: 10 files, needs 2.9.97 or newer (the test server).
   - `releases/GnomeVenture-3.0.00-web-update-from-2.8.89.zip`: 919 files, 42.2 MB (49.5 MB unpacked), needs 2.8.89 or newer (the live site: on 2.8.89, Josh, 2026-12-07). Built with `bash tests/build_update.sh 3.0.00 2.8.89 <dir> slim` and renamed.
 - Upgrade tested through the real updater (`tests/upd_real.php`, SQLite, PHP 8.3), old site built from git and installed with `tests/walk.sh`:
   - 2.9.97 to 3.0.00: installed, `db_version` 3.0.00, `db_migrate` no errors, no failed boot step, no error log, schema equals a fresh install (2,181 objects), every file equals `game/`.
@@ -14,7 +14,7 @@
 - **Edge checks for the live path, 2.8.89 to 3.0.00 (2026-12-07).** What the update switches on by itself on live:
   - 8 settings changed their default since 2.8.89 and take the new value on a site with no saved row for them (Admin, Settings only saves a value that differs, so live most likely has no row): `world_v2_open` (one-way: levels, roads, places, creatures), `stop_marks_open`, `perk_old_retired`, `seals_open`, `journey_v2_open`, `delve_v2`, `trail_fog_weather` (all 0 to 1), `inn_chore_minutes` (240 to 180). A row saved as 0 on live stays 0.
   - 13 new switches are on from the first page load whatever live saved: `map_v2_open`, `sights_v2_open`, `sights_puzzle_open`, `seed_ladder_open`, `area_rebuild_on`, `repair_items_on`, `repair_leads_on`, `town_states_open`, `stop_art_states_open`, `maplewold_side_quests_open`, `dv_moods`, `act_fx_on`, `act_time_by_kind`. `pfight_table` is new and off.
-  - Player news: one post only (2.8.101, Sights). Nothing announces 3.0.00, World v2, lasting marks or the journey.
+  - Player news: two posts, 2.8.101 (Sights) and 3.0.00 (added after this check).
 - Tested, each a 2.8.89 world with a played gnome, updated through the real updater, then every page loaded as player and as admin (233 page loads, PHP warnings shown):
   - SQLite, the 8 saved as 0 (features stay off, the 13 new ones on): 0 errors.
   - SQLite, no saved rows (all on at the update; World v2 boot in the first page load, 0.9 s): 0 errors, no failed boot step, schema equals a fresh install.

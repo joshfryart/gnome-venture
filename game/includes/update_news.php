@@ -945,6 +945,15 @@ function post_update_news(string $from): void
         . "[*][b]Rest stops in ruins[/b]: each village stop is drawn Ruined, Being worked on or Fixed for you, from its Repairs bar. Wren notes when the scaffolding goes up and when a stop is mended.\n"
         . "[*][b]Maplewold side quests[/b]: the 17 villages off the road each have one long errand once you are a Regular there.\n"
         . "[*][b]The seed shelves[/b]: a new Almanac page explains which seeds the shops show you and how more come onto your shelf.[/list]"],
+    '3.0.00' => ['🌍 Update 3.0.00: a bigger world',
+        "[list][*][b]The world[/b]: regions now have level bands, with new roads, new places (Cattailmere, Granitegate) and new creatures. No region's level went down.\n"
+        . "[*][b]Lasting marks[/b]: fill a rest stop's bar and its perk is yours for good. The old 7-day perks are retired; you were paid for the days you had left.\n"
+        . "[*][b]Seals[/b]: earn Standing in an area to win its Seal. Seals open the doors to the higher regions.\n"
+        . "[*][b]Wren's Journey[/b]: new chapters in the Maplewold.\n"
+        . "[*][b]Delves[/b]: pick your route and walk the floors by torchlight. A delve you are in now ends by its old rules.\n"
+        . "[*][b]Maps[/b]: new region maps and a new world map.\n"
+        . "[*][b]Rebuild the area[/b]: hand in repair crates to mend villages, and watch each town go from Run low to Thriving.\n"
+        . "[*][b]Fog[/b]: on a foggy day the Trail hides its finds until you stand next to them.[/list]"],
 ];
     foreach (UPDATE_NEWS as $v => $post) {
         if (version_compare((string)$v, $from, '>') && version_compare((string)$v, APP_VERSION, '<=')) $todo[(string)$v] = $post;
