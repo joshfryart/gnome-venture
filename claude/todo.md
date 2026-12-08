@@ -1,4 +1,4 @@
-# Gnome Venture: LIVE TO-DO (open items only; reviewed for stale 2026-11-26; 3.0.00 built 2026-12-07 on branch `ccr-001046ea-hp579b` (not on main); main = 2.9.100 + PR 126 (merged); Josh's test server was on 2.9.97 on 2026-12-05). History: `claude/todo_history.md`
+# Gnome Venture: LIVE TO-DO (open items only; reviewed for stale 2026-11-26; main = 3.0.00 (merged 2026-12-08, fast-forward from `ccr-001046ea-hp579b`, on Josh's word); Josh's test server was on 2.9.97 on 2026-12-05). History: `claude/todo_history.md`
 
 Rules: add new items here only. Tick or delete when done, and MOVE finished blocks to `claude/todo_history.md` (newest on top). STANDING RULE (Josh, 2026-11-05): after every change or release, update this file. Items marked (2.7.x) were carried from older lists and not re-verified: check before building.
 ## NEXT VERSION NUMBER: after 3.0.00 comes 3.0.01.
