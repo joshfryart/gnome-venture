@@ -7,7 +7,7 @@ dbx() { php -r '$p=new PDO("sqlite:'$GAME'/data/game.sqlite"); $p->exec($argv[1]
 login() { rm -f $1; curl -s -c $1 -b $1 $BASE/login.php > /tmp/pz.html; curl -s -c $1 -b $1 -X POST $BASE/login.php --data-urlencode "csrf=$(csrf /tmp/pz.html)" -d username=$2 --data-urlencode "password=$3" -o /dev/null; }
 ok() { if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1 (got '$2', want '$3')"; fi; }
 login /tmp/pz-p 'sprout' 'TestPass123!'
-dbx "DELETE FROM settings WHERE name='puzzles_open'"
+dbx "INSERT OR REPLACE INTO settings (name,value) VALUES ('puzzles_open','0')"; dbx "INSERT OR REPLACE INTO settings (name,value) VALUES ('jigsaw_open','0')"   # 3.0.01: On by default now, so "off" is stored (Jigsaw off keeps this suite's world to GIFsaw's 7 pictures)
 ok "locked: player is redirected" "$(curl -s -b /tmp/pz-p -o /dev/null -w '%{http_code}' $BASE/gifsaw.php)" 302
 curl -s -b /tmp/pz-p $BASE/games.php > /tmp/pz.html; ok "locked: no Puzzles tile" "$(grep -c 'puzzles.php' /tmp/pz.html)" 0
 dbx "INSERT OR REPLACE INTO settings (name,value) VALUES ('puzzles_open','1')"
@@ -38,12 +38,12 @@ for c in jeff-point jeff-key jeff-sleep jeff-oops jeff-gnomehat jeff-water jeff-
   [ -s "$GAME/assets/img/puzzles/cast/$c.png" ] || echo "FAIL missing cast art: cast/$c.png"
 done
 ok "Jeff hosts the library" "$(grep -c 'Jeff:</b>' /tmp/pz.html)" 1
-ok "pictures come from puzzle_pics" "$(php -r '$p=new PDO("sqlite:'$GAME'/data/game.sqlite"); echo $p->query("SELECT COUNT(*) FROM puzzle_pics WHERE source=\"builtin\" AND active=1")->fetchColumn();')" 7
+ok "pictures come from puzzle_pics" "$(php -r '$p=new PDO("sqlite:'$GAME'/data/game.sqlite"); echo $p->query("SELECT COUNT(*) FROM puzzle_pics WHERE source=\"builtin\" AND active=1 AND kind<>\"still\"")->fetchColumn();')" 7
 dbx "UPDATE puzzle_pics SET active=0 WHERE slug='pig'"
 curl -s -b /tmp/pz-p $BASE/gifsaw.php > /tmp/pz.html
 ok "a switched-off picture leaves the library" "$(grep -c 'pig.gif' /tmp/pz.html)" 0
 dbx "UPDATE puzzle_pics SET active=1 WHERE slug='pig'"
 ok "seeded scramble (mulberry32, ?seed=)" "$(grep -c 'function mulberry32' $GAME/assets/puzzles.js)$(grep -c 'seed=(' $GAME/assets/puzzles.js)" 11
 ok "no Math.random left in the layout" "$(grep -cE 'rnd\(a,b\)\{ return a\+Math.random|Math.random\(\)<\.5|Math.random\(\)\*\(i\+1\)' $GAME/assets/puzzles.js)" 0
-dbx "DELETE FROM settings WHERE name='puzzles_open'"
+dbx "INSERT OR REPLACE INTO settings (name,value) VALUES ('puzzles_open','0')"
 echo "== php log"; grep -iE 'fatal|warning|notice|deprecated' /tmp/pz-php.log || echo "(none)"

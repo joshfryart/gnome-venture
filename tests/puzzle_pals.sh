@@ -44,7 +44,7 @@ echo "== release hooks"
 login $W/a admin TestPassword123
 login $W/p sprout 'TestPass123!'
 UID_=$(dbv "SELECT id FROM users WHERE username='sprout'")
-setg puzzles_open 1; setg jigsaw_open 1; dbx "DELETE FROM settings WHERE name IN ('ppal_open','ppal_party')"
+setg puzzles_open 1; setg jigsaw_open 1; dbx "DELETE FROM settings WHERE name IN ('ppal_party')"; setg ppal_open 0   # 3.0.01: On by default now
 MAP=$(dbv "SELECT id FROM puzzle_pics WHERE slug='jig-maplewold'"); MAIZE=$(dbv "SELECT id FROM puzzle_pics WHERE slug='jig-maizehollow'"); SUN=$(dbv "SELECT id FROM puzzle_pics WHERE slug='jig-sunsprinkle'")
 curl -s -b $W/p $BASE/jigsaw.php > $W/j.html; CS=$(grep -o '"csrf":"[^"]*"' $W/j.html | head -1 | sed 's/.*:"\(.*\)"/\1/')
 # every authored roster ships real art now; the test COPY moves maizehollow's pal PNGs aside so it plays the "art not ready" picture (the repo is untouched)
