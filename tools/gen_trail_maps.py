@@ -111,6 +111,15 @@ SETS = {
 LAND_FEEL = {  # wall density, width of floor (extra cells), rough-floor chance
  "grassland": (0.30, 0.55, 0.30), "forest": (0.45, 0.35, 0.25), "coast": (0.30, 0.45, 0.2), "tundra": (0.40, 0.35, 0.25),
  "desert": (0.20, 0.65, 0.2), "mountain": (0.55, 0.20, 0.3), "wetland": (0.55, 0.20, 0.3), "rainforest": (0.45, 0.35, 0.3), "island": (0.35, 0.40, 0.25)}
+def _end_caps():   # 3.0.01: game/includes/data/trail_sight_info_end.txt holds one caption per end Sight and land ("the place ahead" = the place's name here)
+    out = {}
+    try:
+        for l in open(os.path.join(REPO, "game", "includes", "data", "trail_sight_info_end.txt"), encoding="utf-8"):
+            f = l.rstrip("\n").split("|")
+            if len(f) >= 3 and not l.startswith("#"): out[f[0]] = f[2].replace("{", "{{").replace("}", "}}")
+    except OSError: pass
+    return out
+END_CAPS = _end_caps()
 END = {  # the last section, by what is at the 'to' end
  "wonder": [("the {to} gates", "Something wonderful is close. You can feel it in your shoes."), ("the hush before {to}", "The air goes quiet, as if {to} were about to speak.")],
  "haven": [("the {to} path", "A smell of something warm drifts down the path from {to}."), ("the last turn to {to}", "A little sign, hand-painted: 'Rest Here'.")],
@@ -239,7 +248,7 @@ def make_route(rid, frm, to, land, secs, end_kind, LM=None):
         if last and end_kind in END:
             k = rng.randrange(len(END[end_kind])); feat, cap = END[end_kind][k]; slug = f"end-{end_kind}-{k + 1}-{land}"
             CAT.setdefault(slug, {"land": land, "feature": f"the way into a {end_kind}: " + feat.format(to="<the place>"), "caption": cap.format(to="<the place>"), "routes": []})["routes"].append(rid)
-            feat, cap = feat.format(to=to), cap.format(to=to)
+            feat, cap = feat.format(to=to), END_CAPS.get(slug, cap).replace("the place ahead", "{to}").format(to=to)   # 3.0.01: the Sight's own line for this land
         else:
             feat, cap = pool[si % len(pool)]; slug = land + "-" + slugify(feat)
             CAT.setdefault(slug, {"land": land, "feature": feat, "caption": cap, "routes": []})["routes"].append(rid)

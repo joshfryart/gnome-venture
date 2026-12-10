@@ -493,7 +493,7 @@ ok('tag: energy and time', gclock_cost_tag($ug, 2, 'arrange') === ' · ⚡2 · �
 ok('tag: tired energy is shown with the surcharge', gclock_cost_tag(['game_day' => 0, 'game_minute' => 1400], 10, 'wander') === ' · ⚡12 (tired) · 🕐20 min', gclock_cost_tag(['game_day' => 0, 'game_minute' => 1400], 10, 'wander'));
 ok('tag: free energy says so', gclock_cost_tag($ug, 0, 'seed') === ' · no energy · 🕐10 min');
 ok('tag: units multiply time (craft x3 = 45 min)', gclock_cost_tag($ug, null, 'craft', 3) === ' · 🕐45 min');
-ok('tag: 8 h shift', gclock_cost_tag($ug, 3, 'shift') === ' · ⚡3 · 🕐8 h');
+ok('tag: 4 h shift', gclock_cost_tag($ug, 3, 'shift') === ' · ⚡3 · 🕐4 h');
 cfg(['game_clock_on' => '0']);
 ok('tag: empty with the flag off', gclock_cost_tag($ug, 2, 'arrange') === '');
 cfg(['game_clock_on' => '1']);
@@ -989,7 +989,7 @@ setu($uid, ['game_day' => 0, 'game_minute' => 360]);
 echo "== time costs\n";
 cfg(['game_clock_on' => '1']);
 setu($uid, ['game_day' => 0, 'game_minute' => 600, 'energy' => 20]);
-ok('defaults: gather 10, craft 15, shift 480, travel 10', gclock_time_cost('gather') === 10 && gclock_time_cost('craft') === 15 && gclock_time_cost('shift') === 480 && gclock_time_cost('travel') === 10 && gclock_time_cost('nope') === 0);
+ok('defaults: gather 10, craft 15, shift 240, travel 10', gclock_time_cost('gather') === 10 && gclock_time_cost('craft') === 15 && gclock_time_cost('shift') === 240 && gclock_time_cost('travel') === 10 && gclock_time_cost('nope') === 0);
 spend_energy($uid, 1, 'gather');
 ok('gather: 1 energy and 10 min', (int)urow($uid)['energy'] === 19 && (int)urow($uid)['game_minute'] === 610);
 spend_energy($uid, 3, 'craft', 3);
@@ -1010,7 +1010,7 @@ $sch = settings_schema();
 ok('2.9.90 each new key has its setting', isset($sch['time_town_lo'], $sch['time_town_mid'], $sch['time_town_hi'], $sch['time_town_read'], $sch['time_journey_stage'], $sch['act_time_by_kind'], $sch['act_pct_work_e3']));
 setu($uid, ['game_minute' => 1330, 'energy' => 20, 'carry_minutes' => 0]);
 spend_energy($uid, 10, 'shift');
-ok('8 h shift after 22:00: tired surcharge on energy (+10%), whole shift carried', (int)urow($uid)['energy'] === 9 && (int)urow($uid)['game_minute'] === 1330 && (int)urow($uid)['carry_minutes'] === 480, urow($uid)['energy'] . ' / ' . urow($uid)['game_minute']);
+ok('4 h shift after 22:00: tired surcharge on energy (+10%), whole shift carried', (int)urow($uid)['energy'] === 9 && (int)urow($uid)['game_minute'] === 1330 && (int)urow($uid)['carry_minutes'] === 240, urow($uid)['energy'] . ' / ' . urow($uid)['game_minute']);
 cfg(['game_clock_on' => '0']);
 setu($uid, ['game_minute' => 600, 'energy' => 20, 'carry_minutes' => 0]);
 spend_energy($uid, 1, 'gather');
@@ -1019,10 +1019,10 @@ setu($uid, ['game_day' => 0, 'game_minute' => 360]);
 
 echo "== long actions split across days (decisions 43-44)\n";
 cfg(['game_clock_on' => '1']);
-setu($uid, ['game_day' => 0, 'game_minute' => 15 * 60, 'energy' => 30, 'carry_minutes' => 0]);   // 15:00 + 8 h shift: 7 h before 22:00, 1 h carried
+setu($uid, ['game_day' => 0, 'game_minute' => 19 * 60, 'energy' => 30, 'carry_minutes' => 0]);   // 19:00 + 4 h shift: 3 h before 22:00, 1 h carried
 spend_energy($uid, 5, 'shift');
 $x = urow($uid);
-ok('shift at 15:00: clock stops at 22:00, 60 min carried', (int)$x['game_minute'] === 1320 && (int)$x['carry_minutes'] === 60, $x['game_minute'] . '/' . $x['carry_minutes']);
+ok('shift at 19:00: clock stops at 22:00, 60 min carried', (int)$x['game_minute'] === 1320 && (int)$x['carry_minutes'] === 60, $x['game_minute'] . '/' . $x['carry_minutes']);
 $threw = false;
 try { spend_energy($uid, 1, 'gather'); } catch (UserError $e) { $threw = true; }
 ok('busy: another timed action refused', $threw && (int)urow($uid)['energy'] === (int)$x['energy']);
@@ -1036,7 +1036,7 @@ spend_energy($uid, 5, 'repair');
 ok('repair at 10:00 (8 h) ends 18:00, nothing carried', (int)urow($uid)['game_minute'] === 1080 && (int)urow($uid)['carry_minutes'] === 0);
 setu($uid, ['game_minute' => 1400, 'carry_minutes' => 0, 'energy' => 30]);
 spend_energy($uid, 5, 'shift');
-ok('started after 22:00: all 8 h carried, clock stays', (int)urow($uid)['game_minute'] === 1400 && (int)urow($uid)['carry_minutes'] === 480);
+ok('started after 22:00: all 4 h carried, clock stays', (int)urow($uid)['game_minute'] === 1400 && (int)urow($uid)['carry_minutes'] === 240);
 cfg(['game_clock_on' => '0']);
 echo "== repair stage pay waits for carried work (settle_day)\n";
 try {

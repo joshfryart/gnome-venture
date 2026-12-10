@@ -622,7 +622,7 @@ function gclock_shift_pal_clocks(int $uid, int $secs): void
 const GCLOCK_TIME_DEFAULTS = [
     'travel' => 10,        // per trail section
     'wander' => 20, 'gather' => 10, 'craft' => 15,   // craft is per unit
-    'arrange' => 10, 'seed' => 10, 'shift' => 480, 'sapling' => 10, 'tend' => 10, 'repair' => 480,
+    'arrange' => 10, 'seed' => 10, 'shift' => 240, 'sapling' => 10, 'tend' => 10, 'repair' => 480,
     'lair' => 120, 'landmark' => 20, 'stop' => 15, 'water_other' => 10,
     'sight' => 10,         // v2.6.68: using a Trail Sight (the big set pieces on a map)
     // 2.9.90 rebuild the area (claude/plan-rebuild-final.md section 3): town acts by their energy (0 / 1-4 / 5-8+), a library read or quiz,

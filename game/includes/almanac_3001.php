@@ -47,5 +47,15 @@ function ensure_almanac_fixes_3001(): void
         $fn = 'almanac_3001_' . $area;
         if (function_exists($fn)) boot_step('almanac_3001_' . $area, $fn);
     }
+    // Josh, 2026-12-10: the keeper of Condor's Crag is the Grand Condor, as its text calls it (was "Guardian of Condor's Crag")
+    foreach (q("SELECT id, slug, name FROM creatures WHERE slug LIKE 'boss-lm-%condor-s-crag' AND name LIKE 'Guardian of Condor%'")->fetchAll() as $c) {
+        q('UPDATE creatures SET name = ? WHERE id = ?', ['Grand Condor', $c['id']]);
+        q('UPDATE encyclopedia_entries SET title = ? WHERE unlock_key = ? AND title = ?', ['Grand Condor', 'creature:' . $c['slug'], $c['name']]);
+        foreach (q('SELECT id, body FROM encyclopedia_entries WHERE unlock_key = ?', ['landmark:' . substr((string)$c['slug'], 5)])->fetchAll() as $row) {
+            $n = str_replace('[b]Keeper:[/b] ' . $c['name'], '[b]Keeper:[/b] Grand Condor', (string)$row['body']);
+            if ($n !== (string)$row['body']) q('UPDATE encyclopedia_entries SET body = ? WHERE id = ?', [$n, $row['id']]);
+        }
+    }
+    if (setting('time_shift') === '480') set_setting('time_shift', '240');   // Josh, 2026-12-10: a florist shift takes 4 game hours (was 8); only where the old default was stored as it was
     set_setting('almanac3001fix', '1');
 }
