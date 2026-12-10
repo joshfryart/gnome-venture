@@ -1,0 +1,378 @@
+[
+    {
+        "id": 372,
+        "title": "The Maplewold",
+        "unlock_key": "region:na",
+        "source": "game/includes/data/regions.txt:2 (cols 2-6 = names, climate, soil, covers); prose sentence template at game/includes/catalog.php:327",
+        "accuracy": [
+            {
+                "claim": "Soil: Deep prairie loam (high fertility)",
+                "problem": "Reads as a game effect, but region soil does nothing in the game; Maplewold gardens do not start more fertile.",
+                "evidence": "regions.soil_type is written once at game/includes/catalog.php:152 and never read by game logic (grep soil_type: only schema.php:320 and admin_resources.php:300, help text \"Soil flavour\"); every garden tile starts at fertility 30 whatever the region (schema.php:266 \"fertility INT NOT NULL DEFAULT 30\").",
+                "fix": "Drop the mechanical-sounding bracket or word it as flavour, e.g. \"Deep prairie loam (dark and crumbly)\". Stat line: edit regions.txt col 6 / catalog.php:328, not the prose.",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "A full region of the Hollow: The Maplewold, known in the human world as North America (Canada, USA).",
+        "new_description": "The Maplewold is maple woods, wide prairie and a north that takes winter very seriously. In the human world it is called North America (Canada, USA).",
+        "note": "Template sentence is the same on all 14 region pages (\"A full region of the Hollow: X, known in the human world as Y.\"). Rewrite uses the region's own zone names from zones.txt, so it needs a per-region prose column in regions.txt (or a map in catalog.php) instead of the single template. Stat lines left untouched."
+    },
+    {
+        "id": 373,
+        "title": "Maizehollow",
+        "unlock_key": "region:ca",
+        "source": "game/includes/data/regions.txt:3 (cols 2-6 = names, climate, soil, covers); prose sentence template at game/includes/catalog.php:327",
+        "accuracy": [],
+        "old_description": "A full region of the Hollow: Maizehollow, known in the human world as Mexico & Central America.",
+        "new_description": "Maizehollow is cornfields, cactus country and volcanoes that puff away like old gnomes with pipes. In the human world it is called Mexico & Central America.",
+        "note": "Template sentence is the same on all 14 region pages (\"A full region of the Hollow: X, known in the human world as Y.\"). Rewrite uses the region's own zone names from zones.txt, so it needs a per-region prose column in regions.txt (or a map in catalog.php) instead of the single template. Stat lines left untouched."
+    },
+    {
+        "id": 374,
+        "title": "The Sunsprinkle Isles",
+        "unlock_key": "region:cb",
+        "source": "game/includes/data/regions.txt:4 (cols 2-6 = names, climate, soil, covers); prose sentence template at game/includes/catalog.php:327",
+        "accuracy": [],
+        "old_description": "A full region of the Hollow: The Sunsprinkle Isles, known in the human world as The Caribbean.",
+        "new_description": "The Sunsprinkle Isles are a handful of warm islands, coral reefs and green peaks, scattered as if somebody dropped them. In the human world they are called the Caribbean.",
+        "note": "Template sentence is the same on all 14 region pages (\"A full region of the Hollow: X, known in the human world as Y.\"). Rewrite uses the region's own zone names from zones.txt, so it needs a per-region prose column in regions.txt (or a map in catalog.php) instead of the single template. Stat lines left untouched. Also fixes the mid-sentence capital in \"as The Caribbean\"."
+    },
+    {
+        "id": 375,
+        "title": "The Rainroot Reaches",
+        "unlock_key": "region:sa",
+        "source": "game/includes/data/regions.txt:5 (cols 2-6 = names, climate, soil, covers); prose sentence template at game/includes/catalog.php:327",
+        "accuracy": [
+            {
+                "claim": "Climate: Two worlds: highland and rainforest zones",
+                "problem": "States no effect, though this climate has one: cool-climate crops and tropical crops both grow 10% faster. Also the region has four zones (grassland, mountain, rainforest, desert), not two.",
+                "evidence": "game/includes/climate.php:32 CLIMATE_DEFAULTS SA => \"cool:10, tropical:10\"; DB regions row SA climate = \"cool:10, tropical:10\"; zones.txt SA rows: Pampas Breeze (grassland), The Cloudstair Heights (mountain), The Deep Rainroot (rainforest), Saltglass Flats (desert).",
+                "fix": "Climate line: \"Two worlds: cool-climate crops grow 10% faster, tropical crops 10% faster\" (what climate_text() prints).",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A full region of the Hollow: The Rainroot Reaches, known in the human world as South America.",
+        "new_description": "The Rainroot Reaches run from windy pampas up to cloud-high peaks, then down into a forest that never quite stops dripping. In the human world they are called South America.",
+        "note": "Template sentence is the same on all 14 region pages (\"A full region of the Hollow: X, known in the human world as Y.\"). Rewrite uses the region's own zone names from zones.txt, so it needs a per-region prose column in regions.txt (or a map in catalog.php) instead of the single template. Stat lines left untouched."
+    },
+    {
+        "id": 376,
+        "title": "Mistmoor",
+        "unlock_key": "region:nwe",
+        "source": "game/includes/data/regions.txt:6 (cols 2-6 = names, climate, soil, covers); prose sentence template at game/includes/catalog.php:327",
+        "accuracy": [],
+        "old_description": "A full region of the Hollow: Mistmoor, known in the human world as Northern & Western Europe.",
+        "new_description": "Mistmoor is hedgerows, ferny woods and fjords, all of it slightly damp and rather proud of the fact. In the human world it is called Northern & Western Europe.",
+        "note": "Template sentence is the same on all 14 region pages (\"A full region of the Hollow: X, known in the human world as Y.\"). Rewrite uses the region's own zone names from zones.txt, so it needs a per-region prose column in regions.txt (or a map in catalog.php) instead of the single template. Stat lines left untouched."
+    },
+    {
+        "id": 377,
+        "title": "Olivewhistle Shore",
+        "unlock_key": "region:se",
+        "source": "game/includes/data/regions.txt:7 (cols 2-6 = names, climate, soil, covers); prose sentence template at game/includes/catalog.php:327",
+        "accuracy": [
+            {
+                "claim": "Climate: Long sunny days: fruit trees ripen faster",
+                "problem": "Imprecise: the bonus is +15% growth for every crop of kind \"fruit\" and every crop of kind \"tree\", so Grape (a fruit, not a tree) and Olive and Carob trees get it too.",
+                "evidence": "climate.php:34 SE => \"fruit:15, tree:15\"; climate_tile() adds $fx[kind] (climate.php:121); DB: SE crops Grape (fruit), Lemon/Orange/Mandarin/Fig/Olive/Carob (tree).",
+                "fix": "\"Long sunny days: fruit crops grow 15% faster, trees 15% faster\".",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "A full region of the Hollow: Olivewhistle Shore, known in the human world as Southern Europe / the Mediterranean.",
+        "new_description": "Olivewhistle Shore is olive terraces, goat hills and little islands, with one mountain that grumbles. In the human world it is called Southern Europe, or the Mediterranean.",
+        "note": "Template sentence is the same on all 14 region pages (\"A full region of the Hollow: X, known in the human world as Y.\"). Rewrite uses the region's own zone names from zones.txt, so it needs a per-region prose column in regions.txt (or a map in catalog.php) instead of the single template. Stat lines left untouched."
+    },
+    {
+        "id": 378,
+        "title": "Birchbramble Steppe",
+        "unlock_key": "region:ee",
+        "source": "game/includes/data/regions.txt:8 (cols 2-6 = names, climate, soil, covers); prose sentence template at game/includes/catalog.php:327",
+        "accuracy": [
+            {
+                "claim": "Soil: Black earth (richest starting fertility)",
+                "problem": "Not true in the game: no region has a different starting fertility. Soil type is flavour only.",
+                "evidence": "regions.soil_type is written once at game/includes/catalog.php:152 and never read by game logic (grep soil_type: only schema.php:320 and admin_resources.php:300, help text \"Soil flavour\"); every garden tile starts at fertility 30 whatever the region (schema.php:266 \"fertility INT NOT NULL DEFAULT 30\").",
+                "fix": "Reword as flavour, e.g. \"Black earth (dark, deep and famous for it)\". Stat line: regions.txt col 6.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A full region of the Hollow: Birchbramble Steppe, known in the human world as Eastern Europe.",
+        "new_description": "Birchbramble Steppe is sunflowers to the horizon, white birch woods and a samovar in every kitchen. In the human world it is called Eastern Europe.",
+        "note": "Template sentence is the same on all 14 region pages (\"A full region of the Hollow: X, known in the human world as Y.\"). Rewrite uses the region's own zone names from zones.txt, so it needs a per-region prose column in regions.txt (or a map in catalog.php) instead of the single template. Stat lines left untouched."
+    },
+    {
+        "id": 379,
+        "title": "The Dunewhisper",
+        "unlock_key": "region:mena",
+        "source": "game/includes/data/regions.txt:9 (cols 2-6 = names, climate, soil, covers); prose sentence template at game/includes/catalog.php:327",
+        "accuracy": [],
+        "old_description": "A full region of the Hollow: The Dunewhisper, known in the human world as North Africa & the Middle East.",
+        "new_description": "The Dunewhisper is white harbours, cedar hills and dunes that hum when the wind is right. In the human world it is called North Africa & the Middle East.",
+        "note": "Template sentence is the same on all 14 region pages (\"A full region of the Hollow: X, known in the human world as Y.\"). Rewrite uses the region's own zone names from zones.txt, so it needs a per-region prose column in regions.txt (or a map in catalog.php) instead of the single template. Stat lines left untouched."
+    },
+    {
+        "id": 380,
+        "title": "The Greatcanopy",
+        "unlock_key": "region:wca",
+        "source": "game/includes/data/regions.txt:10 (cols 2-6 = names, climate, soil, covers); prose sentence template at game/includes/catalog.php:327",
+        "accuracy": [],
+        "old_description": "A full region of the Hollow: The Greatcanopy, known in the human world as West & Central Africa.",
+        "new_description": "The Greatcanopy is a forest so tall that some gnomes have never seen the sky, with shea grassland, river deltas and a gold-sand coast around its edges. In the human world it is called West & Central Africa.",
+        "note": "Template sentence is the same on all 14 region pages (\"A full region of the Hollow: X, known in the human world as Y.\"). Rewrite uses the region's own zone names from zones.txt, so it needs a per-region prose column in regions.txt (or a map in catalog.php) instead of the single template. Stat lines left untouched."
+    },
+    {
+        "id": 381,
+        "title": "Thornacre Savanna",
+        "unlock_key": "region:esa",
+        "source": "game/includes/data/regions.txt:11 (cols 2-6 = names, climate, soil, covers); prose sentence template at game/includes/catalog.php:327",
+        "accuracy": [],
+        "old_description": "A full region of the Hollow: Thornacre Savanna, known in the human world as East & Southern Africa.",
+        "new_description": "Thornacre Savanna is thorn trees, long grass and highlands where the coffee grows up among the clouds. In the human world it is called East & Southern Africa.",
+        "note": "Template sentence is the same on all 14 region pages (\"A full region of the Hollow: X, known in the human world as Y.\"). Rewrite uses the region's own zone names from zones.txt, so it needs a per-region prose column in regions.txt (or a map in catalog.php) instead of the single template. Stat lines left untouched."
+    },
+    {
+        "id": 382,
+        "title": "Spicepeak",
+        "unlock_key": "region:csa",
+        "source": "game/includes/data/regions.txt:12 (cols 2-6 = names, climate, soil, covers); prose sentence template at game/includes/catalog.php:327",
+        "accuracy": [],
+        "old_description": "A full region of the Hollow: Spicepeak, known in the human world as Central & South Asia.",
+        "new_description": "Spicepeak climbs from lotus deltas through tiger jungle to mountains the gnomes call the Roof of the World. In the human world it is called Central & South Asia.",
+        "note": "Template sentence is the same on all 14 region pages (\"A full region of the Hollow: X, known in the human world as Y.\"). Rewrite uses the region's own zone names from zones.txt, so it needs a per-region prose column in regions.txt (or a map in catalog.php) instead of the single template. Stat lines left untouched."
+    },
+    {
+        "id": 383,
+        "title": "Blossomreach",
+        "unlock_key": "region:ea",
+        "source": "game/includes/data/regions.txt:13 (cols 2-6 = names, climate, soil, covers); prose sentence template at game/includes/catalog.php:327",
+        "accuracy": [],
+        "old_description": "A full region of the Hollow: Blossomreach, known in the human world as East Asia.",
+        "new_description": "Blossomreach is rice terraces, whispering bamboo and cherry trees that stop the whole town when they bloom. In the human world it is called East Asia.",
+        "note": "Template sentence is the same on all 14 region pages (\"A full region of the Hollow: X, known in the human world as Y.\"). Rewrite uses the region's own zone names from zones.txt, so it needs a per-region prose column in regions.txt (or a map in catalog.php) instead of the single template. Stat lines left untouched."
+    },
+    {
+        "id": 384,
+        "title": "The Monsoon Tangle",
+        "unlock_key": "region:sea",
+        "source": "game/includes/data/regions.txt:14 (cols 2-6 = names, climate, soil, covers); prose sentence template at game/includes/catalog.php:327",
+        "accuracy": [],
+        "old_description": "A full region of the Hollow: The Monsoon Tangle, known in the human world as South-east Asia.",
+        "new_description": "The Monsoon Tangle is paddies, lagoons and spice islands: all warm, all wet, and all growing while you watch. In the human world it is called South-east Asia.",
+        "note": "Template sentence is the same on all 14 region pages (\"A full region of the Hollow: X, known in the human world as Y.\"). Rewrite uses the region's own zone names from zones.txt, so it needs a per-region prose column in regions.txt (or a map in catalog.php) instead of the single template. Stat lines left untouched."
+    },
+    {
+        "id": 385,
+        "title": "The Coralscatter",
+        "unlock_key": "region:oc",
+        "source": "game/includes/data/regions.txt:15 (cols 2-6 = names, climate, soil, covers); prose sentence template at game/includes/catalog.php:327",
+        "accuracy": [
+            {
+                "claim": "Climate: Island time: travel between zones is slower, finds are richer",
+                "problem": "The slowdown is not about zones: every road walk whose destination is in the Coralscatter takes 25% longer. Numbers are also missing (walks +25%, finds 25% richer).",
+                "evidence": "game/includes/adventure.php:277-280 ($walk = climate_fx(region of destination)[\"walk\"]; $mins * (1 + $walk/100)); climate.php:42 OC => \"walk:25, finds:25\"; climate.php:22-23 key docs.",
+                "fix": "\"Island time: walks here take 25% longer, finds on the way are 25% richer\".",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "A full region of the Hollow: The Coralscatter, known in the human world as Australia, New Zealand & the Pacific Islands.",
+        "new_description": "The Coralscatter is atolls, ferny gullies and a great red desert at its heart, strung across more sea than seems sensible. In the human world it is called Australia, New Zealand & the Pacific Islands.",
+        "note": "Template sentence is the same on all 14 region pages (\"A full region of the Hollow: X, known in the human world as Y.\"). Rewrite uses the region's own zone names from zones.txt, so it needs a per-region prose column in regions.txt (or a map in catalog.php) instead of the single template. Stat lines left untouched."
+    },
+    {
+        "id": 1431,
+        "title": "Tales of Maizehollow",
+        "unlock_key": "lore:ca",
+        "source": "game/includes/data/towns.txt:75",
+        "accuracy": [],
+        "old_description": "Maizehollow gnomes plant the three sisters together, corn, beans and squash, because, they say, sisters grow better side by side.",
+        "new_description": "Maizehollow gnomes plant the three sisters together: corn, beans and squash. Sisters, they say, grow better side by side.",
+        "note": "Facts are fine (three sisters, cocoa beans as money, Plaza of the Bells exists in town_spots). Only the first tale is clumsy: five commas in one sentence. Other two tales kept."
+    },
+    {
+        "id": 1432,
+        "title": "Tales of The Sunsprinkle Isles",
+        "unlock_key": "lore:cb",
+        "source": "game/includes/data/towns.txt:78 (+2 following lines); hint from game/includes/town.php:178",
+        "accuracy": [
+            {
+                "claim": "Hint: Read the local history in The Sunsprinkle Isles’s library.",
+                "problem": "Broken possessive of a plural name (\"Isles’s\") and a capital \"The\" mid-sentence.",
+                "evidence": "game/includes/town.php:178 builds the hint as \"Read the local history in \" . $town . \"’s library.\"",
+                "fix": "\"Read the local history in the Town Library of the Sunsprinkle Isles.\" (the place is called The Town Library in town_spots, slug cb-library).",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": "Tales themselves are good and check out (Sandpiper Beach and its crabs are in town_spots ss-beach). Kept."
+    },
+    {
+        "id": 1433,
+        "title": "Tales of The Rainroot Reaches",
+        "unlock_key": "lore:sa",
+        "source": "game/includes/data/towns.txt:81 (+2 following lines); hint from game/includes/town.php:178",
+        "accuracy": [
+            {
+                "claim": "Hint: Read the local history in The Rainroot Reaches’s library.",
+                "problem": "Broken possessive of a plural name (\"Reaches’s\") and a capital \"The\" mid-sentence.",
+                "evidence": "game/includes/town.php:178 builds the hint as \"Read the local history in \" . $town . \"’s library.\"",
+                "fix": "\"Read the local history in the Town Library of the Rainroot Reaches.\"",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": "Tales are good and check out (The Canopy Bridge is town_spots rr-bridge; Andean potato variety is real). Kept."
+    },
+    {
+        "id": 1443,
+        "title": "Tales of The Coralscatter",
+        "unlock_key": "lore:oc",
+        "source": "game/includes/data/towns.txt:111",
+        "accuracy": [
+            {
+                "claim": "the walk between villages takes longer, but you always find something on the way",
+                "problem": "Overstates the climate: finds are 25% richer (extra Petals and a chance of a second find), not guaranteed. The longer walk applies to any walk into the region, not only between villages.",
+                "evidence": "climate.php:42 OC => \"walk:25, finds:25\"; climate.php:22-23 (\"finds: extra Petals and a chance of a second find on walks there\"); adventure.php:277-280, 475-478.",
+                "fix": "Say walks take longer and turn up more, without \"always\".",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "In the Coralscatter, island time is a real thing: the walk between villages takes longer, but you always find something on the way.",
+        "new_description": "In the Coralscatter, island time is a real thing: every walk takes longer, but you come home with fuller pockets.",
+        "note": "Other two tales kept (Breaker Beach is town_spots cs-surf; nose-touching greeting matches the Maori hongi)."
+    },
+    {
+        "id": 926,
+        "title": "Tussockgate",
+        "unlock_key": "village:v-ee-1-3",
+        "source": "game/includes/data/village_quirks.txt:34",
+        "accuracy": [],
+        "old_description": "Windmills turn lazily and the miller waves at every passer-by.",
+        "new_description": "The miller waves at every passer-by too, in case the windmill missed one.",
+        "note": "Both sentences say the same thing (a waving windmill, then windmills and a waving miller). Village prose is generated: village_blurb() (game/includes/adventure_data.php:49-78) joins one line of village_blurbs.txt (or the LANDSCAPES sentence, adventure_data.php:14-22) with one line of village_quirks.txt by the village's rank. Pool lines are shared, so editing a line changes every village that uses it; a one-village fix needs its own locations.description (shown as written, adventure_data.php:54) and the stored Almanac body."
+    },
+    {
+        "id": 901,
+        "title": "Canopyglen",
+        "unlock_key": "village:v-sa-3-3",
+        "source": "game/includes/data/village_quirks.txt:64",
+        "accuracy": [],
+        "old_description": "Everything is damp, green and quietly growing into everything else.",
+        "new_description": "Leave a spade in the ground overnight and by morning it has a vine and an opinion.",
+        "note": "Both sentences open \"Everything is green, wet\" / \"Everything is damp, green\": the pair repeats itself. Village prose is generated: village_blurb() (game/includes/adventure_data.php:49-78) joins one line of village_blurbs.txt (or the LANDSCAPES sentence, adventure_data.php:14-22) with one line of village_quirks.txt by the village's rank. Pool lines are shared, so editing a line changes every village that uses it; a one-village fix needs its own locations.description (shown as written, adventure_data.php:54) and the stored Almanac body."
+    },
+    {
+        "id": 1007,
+        "title": "Oasiswick",
+        "unlock_key": "village:v-oc-4-2",
+        "source": "game/includes/data/village_quirks.txt:21",
+        "accuracy": [],
+        "old_description": "Travellers are fed first and asked questions later.",
+        "new_description": "The question is usually where you found that hat.",
+        "note": "Same joke twice in a row (drink first, question second / fed first, questions later). Village prose is generated: village_blurb() (game/includes/adventure_data.php:49-78) joins one line of village_blurbs.txt (or the LANDSCAPES sentence, adventure_data.php:14-22) with one line of village_quirks.txt by the village's rank. Pool lines are shared, so editing a line changes every village that uses it; a one-village fix needs its own locations.description (shown as written, adventure_data.php:54) and the stored Almanac body."
+    },
+    {
+        "id": 989,
+        "title": "Lilyby",
+        "unlock_key": "village:v-sea-1-3",
+        "source": "game/includes/data/village_quirks.txt:84",
+        "accuracy": [],
+        "old_description": "Boardwalks creak in a friendly way, and everyone knows each plank’s name.",
+        "new_description": "Every plank creaks in a friendly way, and everyone knows each one by name.",
+        "note": "Both sentences start with \"Boardwalks\". Village prose is generated: village_blurb() (game/includes/adventure_data.php:49-78) joins one line of village_blurbs.txt (or the LANDSCAPES sentence, adventure_data.php:14-22) with one line of village_quirks.txt by the village's rank. Pool lines are shared, so editing a line changes every village that uses it; a one-village fix needs its own locations.description (shown as written, adventure_data.php:54) and the stored Almanac body."
+    },
+    {
+        "id": 966,
+        "title": "Newtdell",
+        "unlock_key": "village:v-csa-1-1",
+        "source": "game/includes/data/village_quirks.txt:87",
+        "accuracy": [],
+        "old_description": "The ferry is a barrel on a rope, and it has never once been late.",
+        "new_description": "It is a barrel on a rope, and as it keeps no timetable it has never once been late.",
+        "note": "The pair contradicts itself by accident: a ferry \"that goes when it feels like it\" and then \"has never once been late\". Rewrite makes the clash the joke. Village prose is generated: village_blurb() (game/includes/adventure_data.php:49-78) joins one line of village_blurbs.txt (or the LANDSCAPES sentence, adventure_data.php:14-22) with one line of village_quirks.txt by the village's rank. Pool lines are shared, so editing a line changes every village that uses it; a one-village fix needs its own locations.description (shown as written, adventure_data.php:54) and the stored Almanac body."
+    },
+    {
+        "id": 964,
+        "title": "Emberhollow",
+        "unlock_key": "village:v-esa-4-1",
+        "source": "game/includes/data/village_quirks.txt:14",
+        "accuracy": [],
+        "old_description": "Water is shared at the well, and so is the gossip.",
+        "new_description": "The gossip is shared out just as fairly as the water.",
+        "note": "Wells in both sentences; reads as a repeat. Village prose is generated: village_blurb() (game/includes/adventure_data.php:49-78) joins one line of village_blurbs.txt (or the LANDSCAPES sentence, adventure_data.php:14-22) with one line of village_quirks.txt by the village's rank. Pool lines are shared, so editing a line changes every village that uses it; a one-village fix needs its own locations.description (shown as written, adventure_data.php:54) and the stored Almanac body."
+    },
+    {
+        "id": 986,
+        "title": "Dunewick",
+        "unlock_key": "village:v-ea-4-2",
+        "source": "game/includes/data/village_quirks.txt:18",
+        "accuracy": [
+            {
+                "claim": "A cactus by the gate (a village in The Gobi Wastes, Blossomreach = East Asia)",
+                "problem": "Cacti are native to the Americas; the Gobi has none. The same line is fine for Duneford (id 903, Saltglass Flats, South America).",
+                "evidence": "Real world: family Cactaceae is native to the Americas only (one Rhipsalis species aside). zones.txt: EA|4|desert|The Gobi Wastes; regions.txt EA = East Asia.",
+                "fix": "Use a plant that fits both, e.g. \"thorn bush\".",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "A cactus by the gate has been waved at so long it seems to wave back.",
+        "new_description": "A thorn bush by the gate has been waved at so long it seems to wave back.",
+        "note": "Village prose is generated: village_blurb() (game/includes/adventure_data.php:49-78) joins one line of village_blurbs.txt (or the LANDSCAPES sentence, adventure_data.php:14-22) with one line of village_quirks.txt by the village's rank. Pool lines are shared, so editing a line changes every village that uses it; a one-village fix needs its own locations.description (shown as written, adventure_data.php:54) and the stored Almanac body."
+    },
+    {
+        "id": 906,
+        "title": "Larkden",
+        "unlock_key": "village:v-nwe-1-3",
+        "source": "game/includes/data/village_quirks.txt:40",
+        "accuracy": [
+            {
+                "claim": "Gophers keep a surprisingly tidy lawn (a village in Hedgerow Downs, Mistmoor = Northern & Western Europe)",
+                "problem": "Gophers live only in North and Central America. Fine for Poppynook (id 874, Maizehollow), wrong for Mistmoor.",
+                "evidence": "Real world: pocket gophers (Geomyidae) are confined to North and Central America. regions.txt NWE = Northern & Western Europe.",
+                "fix": "\"Moles\" works in both regions and keeps the joke.",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "Gophers keep a surprisingly tidy lawn under the market stalls.",
+        "new_description": "Moles keep a surprisingly tidy lawn under the market stalls.",
+        "note": "Village prose is generated: village_blurb() (game/includes/adventure_data.php:49-78) joins one line of village_blurbs.txt (or the LANDSCAPES sentence, adventure_data.php:14-22) with one line of village_quirks.txt by the village's rank. Pool lines are shared, so editing a line changes every village that uses it; a one-village fix needs its own locations.description (shown as written, adventure_data.php:54) and the stored Almanac body."
+    },
+    {
+        "id": 915,
+        "title": "Driftmead",
+        "unlock_key": "village:v-se-1-2",
+        "source": "game/includes/data/village_blurbs.txt:8",
+        "accuracy": [
+            {
+                "claim": "The tide comes right up to the garden gate twice a day (a village on Olive Terrace Shore, Olivewhistle Shore = the Mediterranean)",
+                "problem": "The Mediterranean is nearly tideless (a few tens of centimetres in most places), so a twice-daily tide at the garden gate does not fit this region.",
+                "evidence": "Real world: Mediterranean tidal range is typically under 0.5 m. regions.txt SE = Southern Europe / the Mediterranean.",
+                "fix": "Give this village a sea that visits on windy days instead of a tide.",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "The tide comes right up to the garden gate twice a day, and nobody minds in the least.",
+        "new_description": "The sea comes right up to the garden gate on windy days, and nobody minds in the least.",
+        "note": "Same pool line also appears for the Caribbean (id 887), the Monsoon Tangle (id 991) and the Greatcanopy coast (id 954), where a tide is fine. Village prose is generated: village_blurb() (game/includes/adventure_data.php:49-78) joins one line of village_blurbs.txt (or the LANDSCAPES sentence, adventure_data.php:14-22) with one line of village_quirks.txt by the village's rank. Pool lines are shared, so editing a line changes every village that uses it; a one-village fix needs its own locations.description (shown as written, adventure_data.php:54) and the stored Almanac body."
+    },
+    {
+        "id": 1627,
+        "title": "Granitegate",
+        "unlock_key": "village:v-na-6-1",
+        "source": "game/includes/data/world_v2_places.txt:14",
+        "accuracy": [
+            {
+                "claim": "The Warden's lamp",
+                "problem": "Straight apostrophe; every other page in this batch uses the curly ’ (e.g. \"can’t\", \"there’s\").",
+                "evidence": "game/includes/data/world_v2_places.txt:14 has \"Warden's\"; the same file also has straight apostrophes in lines 12, 15 (beavers', Cairn Keeper's).",
+                "fix": "Warden’s",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "The Warden's lamp burns at the top of the tower all night.",
+        "new_description": "The Warden’s lamp burns at the top of the tower all night.",
+        "note": "Hand-written description (not from the blurb pools); facts match journey_chapters.txt:78 (Warden Hobb Stiles keeps the tower at Granitegate, at the foot of the Climb). Prose is good, only the apostrophe changes."
+    }
+]

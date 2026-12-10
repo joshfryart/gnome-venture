@@ -1,0 +1,624 @@
+[
+    {
+        "id": 1,
+        "title": "Tomato",
+        "unlock_key": "plant:tomato",
+        "source": "game/includes/data/crops.txt:3 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "Botanically a fruit. First domesticated in Mesoamerica, now grown almost everywhere.",
+        "new_description": "Botanically a fruit, though no gnome has ever put one in the fruit bowl. First tamed in Mesoamerica, now grown almost everywhere.",
+        "note": "The generated line under it (\"Grown in home gardens all over the world.\") repeats \"grown almost everywhere\"; see systemic note."
+    },
+    {
+        "id": 3,
+        "title": "Onion",
+        "unlock_key": "plant:onion",
+        "source": "game/includes/data/crops.txt:5 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "One of the oldest cultivated vegetables, grown since ancient Egypt.",
+        "new_description": "One of the oldest vegetables in the garden. It was already a favourite in ancient Egypt and has been making cooks weep ever since.",
+        "note": ""
+    },
+    {
+        "id": 7,
+        "title": "Lettuce",
+        "unlock_key": "plant:lettuce",
+        "source": "game/includes/data/crops.txt:9 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "Fast-growing salad leaf. Ancient Egyptians grew it too.",
+        "new_description": "A quick, crisp salad leaf. The ancient Egyptians grew it too, so you are in old company.",
+        "note": ""
+    },
+    {
+        "id": 9,
+        "title": "Spinach",
+        "unlock_key": "plant:spinach",
+        "source": "game/includes/data/crops.txt:11 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "Tender leaves that grow best in cool weather.",
+        "new_description": "Tender leaves that like a cool morning and sulk in the heat.",
+        "note": ""
+    },
+    {
+        "id": 11,
+        "title": "Pumpkin",
+        "unlock_key": "plant:pumpkin",
+        "source": "game/includes/data/crops.txt:13 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "A sprawling vine with huge fruits. Native to the Americas.",
+        "new_description": "A sprawling vine from the Americas. It will take the whole bed if you let it, then pay you back in huge fruits.",
+        "note": ""
+    },
+    {
+        "id": 12,
+        "title": "Eggplant",
+        "unlock_key": "plant:eggplant",
+        "source": "game/includes/data/crops.txt:14 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "Also called aubergine or brinjal. Domesticated in Asia.",
+        "new_description": "Aubergine to some, brinjal to others. First tamed in Asia, and handsome enough to grow for looks alone.",
+        "note": ""
+    },
+    {
+        "id": 14,
+        "title": "Chili Pepper",
+        "unlock_key": "plant:chili-pepper",
+        "source": "game/includes/data/crops.txt:16 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "Its heat comes from capsaicin. Spread worldwide from the Americas.",
+        "new_description": "Its fire comes from capsaicin. It set out from the Americas and has been warming kitchens round the world ever since.",
+        "note": ""
+    },
+    {
+        "id": 20,
+        "title": "Beetroot",
+        "unlock_key": "plant:beet",
+        "source": "game/includes/data/crops.txt:22 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "Deep red roots, the base of borscht.",
+        "new_description": "Deep red roots that stain fingers, aprons and soup. The heart of borscht.",
+        "note": ""
+    },
+    {
+        "id": 23,
+        "title": "Celery",
+        "unlock_key": "plant:celery",
+        "source": "game/includes/data/crops.txt:25 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "Crunchy stalks that need steady water.",
+        "new_description": "Crunchy stalks from a thirsty plant. Let it dry out and it turns stringy and cross.",
+        "note": ""
+    },
+    {
+        "id": 25,
+        "title": "Broccoli",
+        "unlock_key": "plant:broccoli",
+        "source": "game/includes/data/crops.txt:27 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "Bred from wild cabbage in Italy.",
+        "new_description": "Patiently bred from wild cabbage in Italy. We eat the flower buds before they get the chance to open.",
+        "note": ""
+    },
+    {
+        "id": 35,
+        "title": "Fennel",
+        "unlock_key": "plant:fennel",
+        "source": "game/includes/data/crops.txt:37 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "Anise-scented bulb and feathery fronds.",
+        "new_description": "A plump bulb that smells of anise, under a cloud of feathery fronds.",
+        "note": ""
+    },
+    {
+        "id": 37,
+        "title": "Rhubarb",
+        "unlock_key": "plant:rhubarb",
+        "source": "game/includes/data/crops.txt:39 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "Tart pink stalks. Only the stalks are eaten. The leaves are toxic.",
+        "new_description": "Tart pink stalks for crumbles and pies. Eat the stalks only: the leaves are toxic.",
+        "note": ""
+    },
+    {
+        "id": 38,
+        "title": "Chayote",
+        "unlock_key": "plant:chayote",
+        "source": "game/includes/data/crops.txt:40 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "A climbing squash with pear-shaped fruit.",
+        "new_description": "A climbing squash that hangs its pear-shaped fruit all along the fence.",
+        "note": ""
+    },
+    {
+        "id": 41,
+        "title": "Water Spinach",
+        "unlock_key": "plant:kangkong",
+        "source": "game/includes/data/crops.txt:43 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "Hollow-stemmed greens that grow in water. Very fast.",
+        "new_description": "Hollow-stemmed greens that grow with their feet in the water, and almost fast enough to watch.",
+        "note": ""
+    },
+    {
+        "id": 48,
+        "title": "Green Bean",
+        "unlock_key": "plant:green-bean",
+        "source": "game/includes/data/crops.txt:50 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [
+            {
+                "claim": "Long beans are a close relative.",
+                "problem": "Long beans (yardlong beans) are not close kin of the green bean. The green bean is Phaseolus vulgaris; the long bean is Vigna unguiculata subsp. sesquipedalis, a form of cowpea, in a different genus.",
+                "evidence": "Real-world botany: yardlong bean = Vigna unguiculata subsp. sesquipedalis (same species as the game's own Cowpea page); green bean = Phaseolus vulgaris.",
+                "fix": "Say long beans look alike but are a kind of cowpea (see new_description).",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "Tender young pods eaten whole. Long beans are a close relative.",
+        "new_description": "Tender young pods eaten whole. Long beans look much the same, but they are really a kind of cowpea.",
+        "note": ""
+    },
+    {
+        "id": 49,
+        "title": "Pea",
+        "unlock_key": "plant:pea",
+        "source": "game/includes/data/crops.txt:51 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "Cool-season climber. Used by Gregor Mendel in early genetics research.",
+        "new_description": "A cool-season climber. Gregor Mendel counted his way through thousands of pea plants to work out how traits are passed on.",
+        "note": ""
+    },
+    {
+        "id": 54,
+        "title": "Kidney Bean",
+        "unlock_key": "plant:kidney-bean",
+        "source": "game/includes/data/crops.txt:56 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "Common beans come in many colours. Must be well cooked before eating.",
+        "new_description": "One of a big family of common beans in many colours. Cook it well before eating: raw ones upset the stomach.",
+        "note": ""
+    },
+    {
+        "id": 59,
+        "title": "Mung Bean",
+        "unlock_key": "plant:mung-bean",
+        "source": "game/includes/data/crops.txt:61 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "Small green beans, often sprouted.",
+        "new_description": "Small green beans, often sprouted on a windowsill into crisp white shoots.",
+        "note": ""
+    },
+    {
+        "id": 68,
+        "title": "Millet",
+        "unlock_key": "plant:millet",
+        "source": "game/includes/data/crops.txt:70 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "Small, tough grains that survive heat and drought.",
+        "new_description": "Small, tough grains that shrug off heat and drought when fussier crops give up.",
+        "note": ""
+    },
+    {
+        "id": 72,
+        "title": "Quinoa",
+        "unlock_key": "plant:quinoa",
+        "source": "game/includes/data/crops.txt:74 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "An Andean seed crop that grows at high altitude.",
+        "new_description": "A seed crop from the high Andes, happy in thin air where little else will grow.",
+        "note": ""
+    },
+    {
+        "id": 81,
+        "title": "Pineapple",
+        "unlock_key": "plant:pineapple",
+        "source": "game/includes/data/crops.txt:83 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "Takes well over a year to fruit. Native to South America.",
+        "new_description": "A South American native that takes well over a year to fruit. Worth the wait, most gnomes agree.",
+        "note": ""
+    },
+    {
+        "id": 82,
+        "title": "Blueberry",
+        "unlock_key": "plant:blueberry",
+        "source": "game/includes/data/crops.txt:84 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "Bushes that love acidic soil. Native to North America.",
+        "new_description": "North American bushes that love sour, acidic soil and repay it with sweet berries.",
+        "note": ""
+    },
+    {
+        "id": 83,
+        "title": "Raspberry",
+        "unlock_key": "plant:raspberry",
+        "source": "game/includes/data/crops.txt:85 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [
+            {
+                "claim": "Canes that fruit on a yearly cycle.",
+                "problem": "Vague to the point of misleading: raspberry canes are biennial. A cane grows in its first year, fruits in its second, then dies; the roots are what live on.",
+                "evidence": "Real-world botany: Rubus idaeus has perennial roots and biennial canes (primocane then floricane).",
+                "fix": "Say each cane grows one year and fruits the next (see new_description).",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "Canes that fruit on a yearly cycle.",
+        "new_description": "Each cane grows one year, fruits the next, then makes way for the new ones coming up.",
+        "note": ""
+    },
+    {
+        "id": 86,
+        "title": "Blackcurrant",
+        "unlock_key": "plant:blackcurrant",
+        "source": "game/includes/data/crops.txt:88 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "Rich in vitamin C and very tart.",
+        "new_description": "Small, dark and very tart, with more vitamin C than seems fair for its size.",
+        "note": ""
+    },
+    {
+        "id": 96,
+        "title": "Prickly Pear Cactus",
+        "unlock_key": "plant:nopal",
+        "source": "game/includes/data/crops.txt:98 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "Both the pads and the fruit are eaten.",
+        "new_description": "A cactus that feeds you twice: the pads as a vegetable, the fruit as a sweet. Mind the spines.",
+        "note": ""
+    },
+    {
+        "id": 102,
+        "title": "Jackfruit",
+        "unlock_key": "plant:jackfruit",
+        "source": "game/includes/data/crops.txt:104 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "The largest tree fruit in the world.",
+        "new_description": "The largest tree fruit in the world. Do not stand under a ripe one.",
+        "note": ""
+    },
+    {
+        "id": 103,
+        "title": "Mango",
+        "unlock_key": "plant:mango",
+        "source": "game/includes/data/crops.txt:105 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "Cultivated in South Asia for thousands of years.",
+        "new_description": "Grown in South Asia for thousands of years, and argued over for just as long: everyone knows which variety is best.",
+        "note": ""
+    },
+    {
+        "id": 104,
+        "title": "Guava",
+        "unlock_key": "plant:guava",
+        "source": "game/includes/data/crops.txt:106 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "Fragrant fruit with pink or white flesh.",
+        "new_description": "A fragrant fruit with pink or white flesh. You can smell a ripe one from across the garden.",
+        "note": ""
+    },
+    {
+        "id": 107,
+        "title": "Lemon",
+        "unlock_key": "plant:lemon",
+        "source": "game/includes/data/crops.txt:109 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "Citrus that can flower and fruit year round.",
+        "new_description": "A citrus that can carry blossom and fruit at the same time, all year round.",
+        "note": ""
+    },
+    {
+        "id": 113,
+        "title": "Pear",
+        "unlock_key": "plant:pear",
+        "source": "game/includes/data/crops.txt:115 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "Ripens best off the tree.",
+        "new_description": "Best picked firm and ripened indoors. Left on the tree, a pear goes mealy from the inside out.",
+        "note": ""
+    },
+    {
+        "id": 115,
+        "title": "Cherry",
+        "unlock_key": "plant:cherry",
+        "source": "game/includes/data/crops.txt:117 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "Sweet and sour varieties. Famous for spring blossoms.",
+        "new_description": "Comes sweet for eating and sour for pies, and puts on a famous show of blossom every spring.",
+        "note": ""
+    },
+    {
+        "id": 116,
+        "title": "Apricot",
+        "unlock_key": "plant:apricot",
+        "source": "game/includes/data/crops.txt:118 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "Thrives in dry mountain valleys.",
+        "new_description": "A golden fruit that thrives in dry mountain valleys, where it is dried in the sun for winter.",
+        "note": ""
+    },
+    {
+        "id": 117,
+        "title": "Peach",
+        "unlock_key": "plant:peach",
+        "source": "game/includes/data/crops.txt:119 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "First domesticated in China.",
+        "new_description": "First tamed in China, thousands of years ago. The fuzz is part of the charm.",
+        "note": ""
+    },
+    {
+        "id": 121,
+        "title": "Quince",
+        "unlock_key": "plant:quince",
+        "source": "game/includes/data/crops.txt:123 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "Hard and fragrant. Cooked into jellies and paste.",
+        "new_description": "Hard and sharp when raw, yet it scents a whole room. Cooking turns it into rosy jellies and paste.",
+        "note": ""
+    },
+    {
+        "id": 136,
+        "title": "Durian",
+        "unlock_key": "plant:durian",
+        "source": "game/includes/data/crops.txt:138 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "The famously pungent \"king of fruits\".",
+        "new_description": "The famously pungent \"king of fruits\". Adored by some, kept well outside the house by others.",
+        "note": ""
+    },
+    {
+        "id": 151,
+        "title": "Sugarcane",
+        "unlock_key": "plant:sugarcane",
+        "source": "game/includes/data/crops.txt:153 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "A giant grass that regrows after each cutting.",
+        "new_description": "A giant grass full of sweet juice. Cut it down and it simply grows back.",
+        "note": ""
+    },
+    {
+        "id": 153,
+        "title": "Almond",
+        "unlock_key": "plant:almond",
+        "source": "game/includes/data/crops.txt:155 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "A close relative of the peach. We eat the seed.",
+        "new_description": "A close cousin of the peach, eaten the other way round: we leave the fruit and keep the seed.",
+        "note": ""
+    },
+    {
+        "id": 155,
+        "title": "Hazelnut",
+        "unlock_key": "plant:hazelnut",
+        "source": "game/includes/data/crops.txt:157 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "Turkey grows most of the world's supply.",
+        "new_description": "Small round nuts from a hedgerow tree. Turkey grows most of the world's supply.",
+        "note": ""
+    },
+    {
+        "id": 160,
+        "title": "Pecan",
+        "unlock_key": "plant:pecan",
+        "source": "game/includes/data/crops.txt:162 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "A hickory native to North America.",
+        "new_description": "A North American hickory with rich, buttery nuts, born to be baked in a pie.",
+        "note": ""
+    },
+    {
+        "id": 163,
+        "title": "Vanilla",
+        "unlock_key": "plant:vanilla",
+        "source": "game/includes/data/crops.txt:165 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [
+            {
+                "claim": "Each flower is pollinated by hand in most farms.",
+                "problem": "Grammar: \"in most farms\" should be \"on most farms\".",
+                "evidence": "English usage; text at data/crops.txt (vanilla row).",
+                "fix": "\"On most farms every single flower is pollinated by hand.\"",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "An orchid. Each flower is pollinated by hand in most farms.",
+        "new_description": "An orchid. On most farms every single flower is pollinated by hand.",
+        "note": ""
+    },
+    {
+        "id": 168,
+        "title": "Cardamom",
+        "unlock_key": "plant:cardamom",
+        "source": "game/includes/data/crops.txt:170 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "Aromatic pods from a ginger relative.",
+        "new_description": "Small pods from a cousin of ginger, with a scent far bigger than they are.",
+        "note": ""
+    },
+    {
+        "id": 170,
+        "title": "Turmeric",
+        "unlock_key": "plant:turmeric",
+        "source": "game/includes/data/crops.txt:172 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "A golden rhizome that colours curries.",
+        "new_description": "A golden rhizome that colours curries, fingers and anything else it touches.",
+        "note": ""
+    },
+    {
+        "id": 172,
+        "title": "Cumin",
+        "unlock_key": "plant:cumin",
+        "source": "game/includes/data/crops.txt:174 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "Seeds of a small plant in the parsley family.",
+        "new_description": "The warm, earthy seeds of a small plant in the parsley family.",
+        "note": ""
+    },
+    {
+        "id": 180,
+        "title": "Parsley",
+        "unlock_key": "plant:parsley",
+        "source": "game/includes/data/crops.txt:182 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "The star of tabbouleh.",
+        "new_description": "Too often left on the side of the plate. In tabbouleh it is the star.",
+        "note": ""
+    },
+    {
+        "id": 182,
+        "title": "Oregano",
+        "unlock_key": "plant:oregano",
+        "source": "game/includes/data/crops.txt:184 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "A sun-loving Mediterranean herb.",
+        "new_description": "A sun-loving Mediterranean herb, at its best on a hot, stony hillside.",
+        "note": ""
+    },
+    {
+        "id": 183,
+        "title": "Rosemary",
+        "unlock_key": "plant:rosemary",
+        "source": "game/includes/data/crops.txt:185 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "A woody, fragrant evergreen.",
+        "new_description": "A woody evergreen that smells wonderful whenever you brush past it.",
+        "note": ""
+    },
+    {
+        "id": 188,
+        "title": "Winter Rye",
+        "unlock_key": "plant:winter-rye",
+        "source": "game/includes/data/crops.txt:191 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [],
+        "old_description": "A tough cover crop whose deep roots break up soil and smother weeds.",
+        "new_description": "A tough rye whose deep roots break up hard soil and leave the weeds no room.",
+        "note": "Old text said \"cover crop\" twice on the page (prose, then the generated \"Cover crop:\" line)."
+    },
+    {
+        "id": 197,
+        "title": "Finger Lime",
+        "unlock_key": "plant:finger-lime",
+        "source": "game/includes/data/crops.txt:201 (col 6; copied to plants.description, the produce item description and the page body by includes/catalog.php:225, :255, :302)",
+        "accuracy": [
+            {
+                "claim": "A thorny native lime",
+                "problem": "\"Native\" with no place: native to where? The finger lime (Citrus australasica) is native to eastern Australia; the sentence reads as if copied from an Australian source.",
+                "evidence": "Real-world: Citrus australasica, rainforest margins of Queensland and New South Wales. In game it is a treasure of The Coralscatter (regions.real_name = \"Australia, New Zealand & the Pacific Islands\").",
+                "fix": "\"A thorny Australian lime ...\"",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A thorny native lime whose pods burst with tiny citrus pearls.",
+        "new_description": "A thorny Australian lime whose slim pods burst with tiny citrus pearls.",
+        "note": "Rewrite also fixes the placeless \"native\"."
+    },
+    {
+        "id": 1473,
+        "title": "Pluot",
+        "unlock_key": "plant:pluot",
+        "source": "game/includes/data/hybrids.txt:3 (col 7 description, col 6 trait; page body built at includes/breeding110.php:306)",
+        "accuracy": [
+            {
+                "claim": "plum-sweet with an apricot's velvet skin",
+                "problem": "Pluots have smooth plum-like skin, not velvety apricot skin. The fuzzy-skinned plum-apricot cross is the aprium (mostly apricot); the pluot is mostly plum.",
+                "evidence": "Real-world: pluot (Zaiger Genetics, California) is a smooth-skinned, plum-dominant interspecific; aprium is the slightly fuzzy, apricot-dominant one.",
+                "fix": "Describe it as smooth-skinned and very sweet (see new_description).",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A plum-apricot cross bred in California, plum-sweet with an apricot's velvet skin.",
+        "new_description": "A plum-apricot cross bred in California: smooth-skinned like a plum and remarkably sweet.",
+        "note": ""
+    },
+    {
+        "id": 1481,
+        "title": "Sunrise Lime",
+        "unlock_key": "plant:sunrise-lime",
+        "source": "game/includes/data/hybrids.txt:11 (col 7 description, col 6 trait; page body built at includes/breeding110.php:306)",
+        "accuracy": [
+            {
+                "claim": "A finger lime and mandarin cross with blush-pink, pearly flesh.",
+                "problem": "The real Australian Sunrise Lime (CSIRO) is a finger lime x calamondin cross with golden-orange, pear-shaped fruit that can be eaten whole; it is not pink-fleshed. Pink or red flesh belongs to pink finger limes and the Australian Blood Lime.",
+                "evidence": "Real-world: CSIRO \"Australian Sunrise\" lime = Citrus australasica x calamondin, orange-gold skin and flesh. The game's parent pair (finger-lime x mandarin, data/hybrids.txt) is a fair simplification since calamondin is itself a mandarin x kumquat cross, so only the colour claim needs changing.",
+                "fix": "Drop \"blush-pink\"; describe golden, pear-shaped fruit (see new_description).",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "A finger lime and mandarin cross with blush-pink, pearly flesh.",
+        "new_description": "A finger lime cross with small, golden, pear-shaped fruit, thin-skinned enough to eat whole.",
+        "note": "Trait line \"Citrus pearls\" (generated, hybrids.txt col 6) still fits the finger-lime parent."
+    },
+    {
+        "id": 1483,
+        "title": "Nessberry",
+        "unlock_key": "plant:nessberry",
+        "source": "game/includes/data/hybrids.txt:13 (col 7 description, col 6 trait; page body built at includes/breeding110.php:306)",
+        "accuracy": [
+            {
+                "claim": "A cloudberry-raspberry cross that keeps the cloudberry's honeyed amber colour.",
+                "problem": "The real nessberry is not a cloudberry cross: it was bred in Texas by Helge Ness from a dewberry (Rubus rubrisetus) and a red raspberry. The hybrids file says crosses are real ones (\"A real field crop\", \"a graft really can grow both\"), so this page presents an invented parentage as fact.",
+                "evidence": "Real-world: Nessberry, Texas Agricultural Experiment Station, H. Ness, dewberry x red raspberry. Game parents are fixed in data/hybrids.txt (cloudberry, raspberry) and shown on the generated \"A hybrid of\" line.",
+                "fix": "Either keep the game cross and say plainly that it is the gnomes' own version (see new_description), or rename the hybrid.",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "A cloudberry-raspberry cross that keeps the cloudberry's honeyed amber colour.",
+        "new_description": "The first nessberry was a Texan dewberry cross. The gnomes' own marries cloudberry and raspberry, and keeps the cloudberry's honeyed amber colour.",
+        "note": "The parent pair is data, not prose; the rewrite keeps it and stops claiming it as the real-world cross."
+    },
+    {
+        "id": 1484,
+        "title": "Pomato",
+        "unlock_key": "plant:pomato",
+        "source": "game/includes/data/hybrids.txt:14 (col 7 description, col 6 trait; page body built at includes/breeding110.php:306)",
+        "accuracy": [
+            {
+                "claim": "[b]Trait:[/b] Two crops from one plant.",
+                "problem": "In the game a Pomato plant gives one produce item only (Pomato), not potatoes and tomatoes. No code special-cases the pomato, so the trait line promises something the plant does not do.",
+                "evidence": "DB: plants row slug=pomato has a single produce_item_id -> items.name \"Pomato\", yield 1-4. grep \"pomato\" over game/**/*.php finds no code; trait text is display only (includes/breeding110.php:217, :306).",
+                "fix": "Change the trait in data/hybrids.txt (pomato row, column 6) to something true, e.g. \"Big, mixed harvests\" or \"A generous oddity\", or leave as flavour knowingly.",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "Potato and tomato are close kin, and a graft really can grow both.",
+        "new_description": null,
+        "note": "Prose is fine; only the generated Trait line is off."
+    },
+    {
+        "id": 1486,
+        "title": "Broccoflower",
+        "unlock_key": "plant:broccoflower",
+        "source": "game/includes/data/hybrids.txt:16 (col 7 description, col 6 trait; page body built at includes/breeding110.php:306)",
+        "accuracy": [],
+        "old_description": "Broccoli and cauliflower cousins: a pale green head with a mild, sweet taste.",
+        "new_description": "Broccoli and cauliflower in one: a pale green head with a mild, sweet taste.",
+        "note": ""
+    },
+    {
+        "id": 1487,
+        "title": "Radish-Cabbage",
+        "unlock_key": "plant:raphanobrassica",
+        "source": "game/includes/data/hybrids.txt:17 (col 7 description, col 6 trait; page body built at includes/breeding110.php:306)",
+        "accuracy": [],
+        "old_description": "A famous oddity: a radish crossed with a cabbage, with both plants' habits.",
+        "new_description": "A famous oddity: a radish crossed with a cabbage. Its breeder hoped for cabbage tops on radish roots and got rather the reverse.",
+        "note": ""
+    },
+    {
+        "id": 1558,
+        "title": "Lanternroot",
+        "unlock_key": "plant:lanternroot",
+        "source": "game/includes/trek_data.php:551 (page body) and :547 (plants.description)",
+        "accuracy": [
+            {
+                "claim": "A lantern-root grows where light is rare.",
+                "problem": "Name spelled two ways on one page: title, item and plant are \"Lanternroot\"; the prose says \"lantern-root\".",
+                "evidence": "includes/trek_data.php:547 and :551 (\"A lantern-root ...\") against plants.name / items.name \"Lanternroot\" (trek_data.php:538, :544).",
+                "fix": "Use \"Lanternroot\" in the prose (see new_description).",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A lantern-root grows where light is rare. The Worm Choir hands out the seed to anyone who answers well.",
+        "new_description": "Lanternroot grows where light is rare, and seems to have decided to bring its own. The Worm Choir hands out the seed to anyone who answers well.",
+        "note": "The glow is true to the game: items.description of Lanternroot says it \"glows faintly from inside\" (trek_data.php:540). Both the plant row (:547) and the page body (:551) hold this sentence."
+    }
+]

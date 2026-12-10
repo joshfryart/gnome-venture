@@ -1,0 +1,474 @@
+[
+    {
+        "id": 217,
+        "title": "Busy Lizzie",
+        "unlock_key": "plant:busy-lizzie",
+        "source": "game/includes/data/flowers.txt:15 col 7 (flavour). The trailing \"Attracts <pollinator>s.\" is appended by game/includes/catalog.php:176 from col 6; the same text is also stored in plants.description, so re-import or update both.",
+        "accuracy": [],
+        "old_description": "A shade-loving impatiens that flowers nonstop.",
+        "new_description": "A shade-loving impatiens that flowers nonstop, as if it were paid by the bloom.",
+        "note": ""
+    },
+    {
+        "id": 232,
+        "title": "Purple Coneflower",
+        "unlock_key": "plant:coneflower",
+        "source": "game/includes/data/flowers.txt:30 col 7 (flavour). The trailing \"Attracts <pollinator>s.\" is appended by game/includes/catalog.php:176 from col 6; the same text is also stored in plants.description, so re-import or update both.",
+        "accuracy": [
+            {
+                "claim": "Goldfinches eat the seeds in fall.",
+                "problem": "Spelling convention: the Almanac uses British spelling (\"favourite\" in this same line, \"colour\", \"autumn\" elsewhere) but this line uses American \"fall\".",
+                "evidence": "flowers.txt:30 (\"favourite ... fall\"); compare flowers.txt:82, 110, 143 (\"colour\").",
+                "fix": "fall -> autumn",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "A prairie favourite. Goldfinches eat the seeds in fall.",
+        "new_description": "A prairie favourite. Goldfinches eat the seeds in autumn.",
+        "note": ""
+    },
+    {
+        "id": 233,
+        "title": "Black-eyed Susan",
+        "unlock_key": "plant:black-eyed-susan",
+        "source": "game/includes/data/flowers.txt:31 col 7 (flavour). The trailing \"Attracts <pollinator>s.\" is appended by game/includes/catalog.php:176 from col 6; the same text is also stored in plants.description, so re-import or update both.",
+        "accuracy": [],
+        "old_description": "A cheerful roadside wildflower across North America.",
+        "new_description": "A cheerful roadside wildflower found right across North America, nodding at everyone who passes.",
+        "note": ""
+    },
+    {
+        "id": 235,
+        "title": "Butterfly Milkweed",
+        "unlock_key": "plant:milkweed",
+        "source": "game/includes/data/flowers.txt:33 col 7 (flavour). The trailing \"Attracts <pollinator>s.\" is appended by game/includes/catalog.php:176 from col 6; the same text is also stored in plants.description, so re-import or update both.",
+        "accuracy": [],
+        "old_description": "The plant monarch butterfly caterpillars need to survive.",
+        "new_description": "The plant monarch caterpillars cannot do without. No milkweed, no monarchs.",
+        "note": "Original was clumsy to read."
+    },
+    {
+        "id": 242,
+        "title": "Giant Allium",
+        "unlock_key": "plant:giant-allium",
+        "source": "game/includes/data/flowers.txt:40 col 7 (flavour). The trailing \"Attracts <pollinator>s.\" is appended by game/includes/catalog.php:176 from col 6; the same text is also stored in plants.description, so re-import or update both.",
+        "accuracy": [],
+        "old_description": "An ornamental onion with purple globes on tall stems.",
+        "new_description": "An onion that gave up the kitchen for show business: purple globes on tall stems.",
+        "note": ""
+    },
+    {
+        "id": 246,
+        "title": "Tree Peony",
+        "unlock_key": "plant:tree-peony",
+        "source": "game/includes/data/flowers.txt:44 col 7 (flavour). The trailing \"Attracts <pollinator>s.\" is appended by game/includes/catalog.php:176 from col 6; the same text is also stored in plants.description, so re-import or update both.",
+        "accuracy": [],
+        "old_description": "The \"king of flowers\" in Chinese tradition.",
+        "new_description": "The \"king of flowers\" in Chinese tradition, and it carries itself accordingly.",
+        "note": ""
+    },
+    {
+        "id": 250,
+        "title": "Vanda Miss Joaquim",
+        "unlock_key": "plant:miss-joaquim",
+        "source": "game/includes/data/flowers.txt:48 col 7 (flavour). The trailing \"Attracts <pollinator>s.\" is appended by game/includes/catalog.php:176 from col 6; the same text is also stored in plants.description, so re-import or update both.",
+        "accuracy": [
+            {
+                "claim": "a natural orchid hybrid",
+                "problem": "Vanda Miss Joaquim is not a natural hybrid. It is a cultivated cross (Vanda hookeriana x V. teres) made by Agnes Joaquim in Singapore in 1893; Singapore officially credited her as its breeder in 2016.",
+                "evidence": "Real-world fact (Singapore National Heritage Board / NParks revised their records in 2016; the \"found by chance in her garden\" story is the older, superseded account).",
+                "fix": "Say it is a hybrid bred in Singapore, not a natural one.",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "Singapore's national flower, a natural orchid hybrid.",
+        "new_description": "Singapore's national flower, a hybrid orchid first raised in a Singapore garden by Agnes Joaquim.",
+        "note": ""
+    },
+    {
+        "id": 258,
+        "title": "Cyclamen",
+        "unlock_key": "plant:cyclamen",
+        "source": "game/includes/data/flowers.txt:56 col 7 (flavour). The trailing \"Attracts <pollinator>s.\" is appended by game/includes/catalog.php:176 from col 6; the same text is also stored in plants.description, so re-import or update both.",
+        "accuracy": [],
+        "old_description": "Swept-back petals that bloom in the cool season.",
+        "new_description": "Swept-back petals, like a flower caught in a stiff breeze. It blooms in the cool season.",
+        "note": ""
+    },
+    {
+        "id": 261,
+        "title": "Chamomile",
+        "unlock_key": "plant:chamomile",
+        "source": "game/includes/data/flowers.txt:59 col 7 (flavour). The trailing \"Attracts <pollinator>s.\" is appended by game/includes/catalog.php:176 from col 6; the same text is also stored in plants.description, so re-import or update both.",
+        "accuracy": [],
+        "old_description": "Little daisies that make a calming tea.",
+        "new_description": "Little daisies that make a calming tea, just the thing after a long day of weeding.",
+        "note": ""
+    },
+    {
+        "id": 268,
+        "title": "Lavender",
+        "unlock_key": "plant:lavender",
+        "source": "game/includes/data/flowers.txt:66 col 7 (flavour). The trailing \"Attracts <pollinator>s.\" is appended by game/includes/catalog.php:176 from col 6; the same text is also stored in plants.description, so re-import or update both.",
+        "accuracy": [],
+        "old_description": "Mediterranean hillsides humming with bees.",
+        "new_description": "Turns Mediterranean hillsides purple and sets them humming with bees.",
+        "note": "Original was a fragment with no flower in it."
+    },
+    {
+        "id": 272,
+        "title": "Dutch Tulip",
+        "unlock_key": "plant:dutch-tulip",
+        "source": "game/includes/data/flowers.txt:70 col 7 (flavour). The trailing \"Attracts <pollinator>s.\" is appended by game/includes/catalog.php:176 from col 6; the same text is also stored in plants.description, so re-import or update both.",
+        "accuracy": [
+            {
+                "claim": "[b]Native to:[/b] Mistmoor (Northern & Western Europe)",
+                "problem": "Tulips are not native to north-west Europe; they came from Central Asia via Turkey in the 1500s. The Almanac itself says so on the Greig's Tulip page (\"the Tian Shan mountains, where tulips come from\").",
+                "evidence": "flowers.txt:38 (Greig's Tulip prose) contradicts the generated Native-to line for flowers.txt:70; label from game/includes/catalog.php:282.",
+                "fix": "Say in the prose that tulips arrived from the east (rewrite given), or change the generated label wording.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Tulips once caused \"tulip mania\" in the Netherlands.",
+        "new_description": "Tulips travelled west to the Netherlands and caused a \"tulip mania\" there. Sensible gnomes still shake their heads about it.",
+        "note": ""
+    },
+    {
+        "id": 282,
+        "title": "Dendrobium Orchid",
+        "unlock_key": "plant:dendrobium",
+        "source": "game/includes/data/flowers.txt:80 col 7 (flavour). The trailing \"Attracts <pollinator>s.\" is appended by game/includes/catalog.php:176 from col 6; the same text is also stored in plants.description, so re-import or update both.",
+        "accuracy": [
+            {
+                "claim": "New Guinea is home to hundreds of wild dendrobium orchids. / Native to: The Monsoon Tangle (South-east Asia)",
+                "problem": "The prose places the flower in New Guinea, but the page files it under South-east Asia. In the game's own region table New Guinea (Melanesia) belongs to The Coralscatter (OC), so the prose and the Native-to line point at different regions.",
+                "evidence": "game/includes/data/regions.txt:15 (OC merges \"Australia and New Zealand; Melanesia; Micronesia; Polynesia\"); flowers.txt:80 has region code SEA.",
+                "fix": "Talk about South-east Asia in the prose (dendrobiums are just as plentiful there), or move the flower to OC.",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "New Guinea is home to hundreds of wild dendrobium orchids.",
+        "new_description": "Hundreds of wild dendrobiums perch in the trees of South-east Asia's forests, each with its own idea of what an orchid should look like.",
+        "note": ""
+    },
+    {
+        "id": 283,
+        "title": "Heliconia",
+        "unlock_key": "plant:heliconia",
+        "source": "game/includes/data/flowers.txt:81 col 7 (flavour). The trailing \"Attracts <pollinator>s.\" is appended by game/includes/catalog.php:176 from col 6; the same text is also stored in plants.description, so re-import or update both.",
+        "accuracy": [],
+        "old_description": "Lobster-claw bracts in red and yellow.",
+        "new_description": "Bracts like a string of lobster claws in red and yellow. Happily, they do not pinch.",
+        "note": ""
+    },
+    {
+        "id": 287,
+        "title": "Pua Kenikeni",
+        "unlock_key": "plant:pua-kenikeni",
+        "source": "game/includes/data/flowers.txt:85 col 7 (flavour). The trailing \"Attracts <pollinator>s.\" is appended by game/includes/catalog.php:176 from col 6; the same text is also stored in plants.description, so re-import or update both.",
+        "accuracy": [],
+        "old_description": "Flowers that change from white to orange as they age.",
+        "new_description": "Scented flowers that open white and ripen to orange, much prized for garlands.",
+        "note": ""
+    },
+    {
+        "id": 288,
+        "title": "Beach Spider Lily",
+        "unlock_key": "plant:spider-lily",
+        "source": "game/includes/data/flowers.txt:86 col 7 (flavour). The trailing \"Attracts <pollinator>s.\" is appended by game/includes/catalog.php:176 from col 6; the same text is also stored in plants.description, so re-import or update both.",
+        "accuracy": [
+            {
+                "claim": "Spidery white blooms along Pacific shores. / Native to: The Monsoon Tangle (South-east Asia)",
+                "problem": "\"Beach Spider Lily\" is the common name of Hymenocallis littoralis, which is native to Mexico and Central America and only naturalised around the Pacific and South-east Asia.",
+                "evidence": "Real-world botany (Hymenocallis littoralis native range: southern Mexico to northern South America). If the Asian Crinum asiaticum was meant, the title is the wrong common name.",
+                "fix": "Either say it is a settler from the Americas (rewrite given), or retitle to the Asian species (Crinum asiaticum, \"Poison Bulb\" / \"Giant Crinum Lily\").",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "Spidery white blooms along Pacific shores.",
+        "new_description": "Spidery white blooms that have settled along warm Pacific shores, a long sail from their first home in the Americas.",
+        "note": "Rewrite assumes Hymenocallis littoralis is meant."
+    },
+    {
+        "id": 290,
+        "title": "Teuila",
+        "unlock_key": "plant:teuila",
+        "source": "game/includes/data/flowers.txt:88 col 7 (flavour). The trailing \"Attracts <pollinator>s.\" is appended by game/includes/catalog.php:176 from col 6; the same text is also stored in plants.description, so re-import or update both.",
+        "accuracy": [],
+        "old_description": "The red ginger, Samoa's national flower.",
+        "new_description": "The red ginger, Samoa's national flower, with a festival named in its honour.",
+        "note": "Teuila Festival is real (Samoa, yearly)."
+    },
+    {
+        "id": 300,
+        "title": "Blue Flag Iris",
+        "unlock_key": "plant:blue-flag-iris",
+        "source": "game/includes/data/flowers.txt:98 col 7 (flavour). The trailing \"Attracts <pollinator>s.\" is appended by game/includes/catalog.php:176 from col 6; the same text is also stored in plants.description, so re-import or update both.",
+        "accuracy": [],
+        "old_description": "A wetland iris, the flower of Quebec.",
+        "new_description": "A wetland iris that likes its feet wet, and the floral emblem of Quebec.",
+        "note": ""
+    },
+    {
+        "id": 302,
+        "title": "Cosmos",
+        "unlock_key": "plant:cosmos",
+        "source": "game/includes/data/flowers.txt:100 col 7 (flavour). The trailing \"Attracts <pollinator>s.\" is appended by game/includes/catalog.php:176 from col 6; the same text is also stored in plants.description, so re-import or update both.",
+        "accuracy": [],
+        "old_description": "Airy pink daisies from the Mexican highlands.",
+        "new_description": "Airy pink daisies from the Mexican highlands that sway at the slightest excuse.",
+        "note": ""
+    },
+    {
+        "id": 306,
+        "title": "Mexican Sage",
+        "unlock_key": "plant:mexican-sage",
+        "source": "game/includes/data/flowers.txt:104 col 7 (flavour). The trailing \"Attracts <pollinator>s.\" is appended by game/includes/catalog.php:176 from col 6; the same text is also stored in plants.description, so re-import or update both.",
+        "accuracy": [],
+        "old_description": "Velvety purple spikes for hummingbirds.",
+        "new_description": "Velvety purple spikes that hummingbirds queue up for.",
+        "note": ""
+    },
+    {
+        "id": 308,
+        "title": "Chocolate Cosmos",
+        "unlock_key": "plant:chocolate-cosmos",
+        "source": "game/includes/data/flowers.txt:106 col 7 (flavour). The trailing \"Attracts <pollinator>s.\" is appended by game/includes/catalog.php:176 from col 6; the same text is also stored in plants.description, so re-import or update both.",
+        "accuracy": [],
+        "old_description": "Deep maroon flowers that smell of cocoa.",
+        "new_description": "Deep maroon flowers that smell of cocoa. Not for eating, whatever the nose says.",
+        "note": ""
+    },
+    {
+        "id": 310,
+        "title": "Ixora",
+        "unlock_key": "plant:ixora",
+        "source": "game/includes/data/flowers.txt:108 col 7 (flavour). The trailing \"Attracts <pollinator>s.\" is appended by game/includes/catalog.php:176 from col 6; the same text is also stored in plants.description, so re-import or update both.",
+        "accuracy": [
+            {
+                "claim": "[b]Native to:[/b] The Sunsprinkle Isles (The Caribbean)",
+                "problem": "Ixora coccinea (the red hedge ixora) is not native to this region; it is native to southern India and Sri Lanka and was introduced here. The generated label states nativity for every flower from its region code.",
+                "evidence": "Real-world botany: Ixora coccinea (the red hedge ixora) native range is southern India and Sri Lanka. Label generated at game/includes/catalog.php:282 from flowers.txt col 3.",
+                "fix": "Keep the region (it is the plant's cultural home in the game) but say in the prose where it came from, as the Cannonball Tree page already does (flowers.txt:156); or change the generated label to 'At home in:' in catalog.php:282.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Clusters of tiny red stars on a hedge.",
+        "new_description": "Clusters of tiny red stars, clipped into hedges on every island. It sailed in from southern Asia long ago and never left.",
+        "note": ""
+    },
+    {
+        "id": 311,
+        "title": "Allamanda",
+        "unlock_key": "plant:allamanda",
+        "source": "game/includes/data/flowers.txt:109 col 7 (flavour). The trailing \"Attracts <pollinator>s.\" is appended by game/includes/catalog.php:176 from col 6; the same text is also stored in plants.description, so re-import or update both.",
+        "accuracy": [
+            {
+                "claim": "[b]Native to:[/b] The Sunsprinkle Isles (The Caribbean)",
+                "problem": "Allamanda cathartica is not native to this region; it is native to Brazil (South America) and was introduced here. The generated label states nativity for every flower from its region code.",
+                "evidence": "Real-world botany: Allamanda cathartica native range is Brazil (South America). Label generated at game/includes/catalog.php:282 from flowers.txt col 3.",
+                "fix": "Keep the region (it is the plant's cultural home in the game) but say in the prose where it came from, as the Cannonball Tree page already does (flowers.txt:156); or change the generated label to 'At home in:' in catalog.php:282.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Golden trumpet vine of sunny Caribbean walls.",
+        "new_description": "A golden trumpet vine from Brazil that has made itself thoroughly at home on sunny Caribbean walls.",
+        "note": ""
+    },
+    {
+        "id": 312,
+        "title": "Lantana",
+        "unlock_key": "plant:lantana",
+        "source": "game/includes/data/flowers.txt:110 col 7 (flavour). The trailing \"Attracts <pollinator>s.\" is appended by game/includes/catalog.php:176 from col 6; the same text is also stored in plants.description, so re-import or update both.",
+        "accuracy": [],
+        "old_description": "Small flowers that change colour as they age.",
+        "new_description": "Tiny flowers in tight posies that change colour as they age, so one head wears several shades at once.",
+        "note": "Three other pages use the same \"flowers that change colour\" line; varied here."
+    },
+    {
+        "id": 313,
+        "title": "Peregrina",
+        "unlock_key": "plant:peregrina",
+        "source": "game/includes/data/flowers.txt:111 col 7 (flavour). The trailing \"Attracts <pollinator>s.\" is appended by game/includes/catalog.php:176 from col 6; the same text is also stored in plants.description, so re-import or update both.",
+        "accuracy": [],
+        "old_description": "A scarlet jatropha shrub from Cuba.",
+        "new_description": "A scarlet-flowered shrub from Cuba that blooms most of the year and asks for very little.",
+        "note": ""
+    },
+    {
+        "id": 315,
+        "title": "White Ginger Lily",
+        "unlock_key": "plant:white-ginger-lily",
+        "source": "game/includes/data/flowers.txt:113 col 7 (flavour). The trailing \"Attracts <pollinator>s.\" is appended by game/includes/catalog.php:176 from col 6; the same text is also stored in plants.description, so re-import or update both.",
+        "accuracy": [
+            {
+                "claim": "[b]Native to:[/b] The Sunsprinkle Isles (The Caribbean)",
+                "problem": "Hedychium coronarium is not native to this region; it is native to the eastern Himalayas and southern China and was introduced here. The generated label states nativity for every flower from its region code.",
+                "evidence": "Real-world botany: Hedychium coronarium native range is the eastern Himalayas and southern China. Label generated at game/includes/catalog.php:282 from flowers.txt col 3.",
+                "fix": "Keep the region (it is the plant's cultural home in the game) but say in the prose where it came from, as the Cannonball Tree page already does (flowers.txt:156); or change the generated label to 'At home in:' in catalog.php:282.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Mariposa: Cuba's butterfly-shaped national flower.",
+        "new_description": "Mariposa: Cuba's butterfly-shaped national flower, though it first grew in the foothills of the Himalayas.",
+        "note": "National flower of Cuba is correct."
+    },
+    {
+        "id": 316,
+        "title": "Red Hibiscus",
+        "unlock_key": "plant:red-hibiscus",
+        "source": "game/includes/data/flowers.txt:114 col 7 (flavour). The trailing \"Attracts <pollinator>s.\" is appended by game/includes/catalog.php:176 from col 6; the same text is also stored in plants.description, so re-import or update both.",
+        "accuracy": [
+            {
+                "claim": "[b]Native to:[/b] The Sunsprinkle Isles (The Caribbean)",
+                "problem": "Hibiscus rosa-sinensis is not native to this region; it is native to tropical Asia (it is not known wild in the Caribbean) and was introduced here. The generated label states nativity for every flower from its region code.",
+                "evidence": "Real-world botany: Hibiscus rosa-sinensis native range is tropical Asia (it is not known wild in the Caribbean). Label generated at game/includes/catalog.php:282 from flowers.txt col 3.",
+                "fix": "Keep the region (it is the plant's cultural home in the game) but say in the prose where it came from, as the Cannonball Tree page already does (flowers.txt:156); or change the generated label to 'At home in:' in catalog.php:282.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "The classic tropical hibiscus with a long red tongue.",
+        "new_description": "The classic tropical hibiscus with a long red tongue. An old traveller from Asia, now at home on every island.",
+        "note": ""
+    },
+    {
+        "id": 320,
+        "title": "Petunia",
+        "unlock_key": "plant:petunia",
+        "source": "game/includes/data/flowers.txt:118 col 7 (flavour). The trailing \"Attracts <pollinator>s.\" is appended by game/includes/catalog.php:176 from col 6; the same text is also stored in plants.description, so re-import or update both.",
+        "accuracy": [],
+        "old_description": "A trumpet bloom first found on the pampas.",
+        "new_description": "A trumpet bloom first found on the pampas, long before it took over the world's hanging baskets.",
+        "note": ""
+    },
+    {
+        "id": 336,
+        "title": "Dog Rose",
+        "unlock_key": "plant:dog-rose",
+        "source": "game/includes/data/flowers.txt:134 col 7 (flavour). The trailing \"Attracts <pollinator>s.\" is appended by game/includes/catalog.php:176 from col 6; the same text is also stored in plants.description, so re-import or update both.",
+        "accuracy": [],
+        "old_description": "A wild hedgerow rose that gives rosehips.",
+        "new_description": "A wild hedgerow rose, plain and cheerful, that leaves red rosehips for the autumn.",
+        "note": ""
+    },
+    {
+        "id": 341,
+        "title": "Foxglove",
+        "unlock_key": "plant:foxglove",
+        "source": "game/includes/data/flowers.txt:139 col 7 (flavour). The trailing \"Attracts <pollinator>s.\" is appended by game/includes/catalog.php:176 from col 6; the same text is also stored in plants.description, so re-import or update both.",
+        "accuracy": [],
+        "old_description": "Tall bells of woodland edges. Poisonous.",
+        "new_description": "Tall spires of speckled bells at the woodland edge. Lovely to look at, poisonous to nibble.",
+        "note": ""
+    },
+    {
+        "id": 344,
+        "title": "Star of Bethlehem",
+        "unlock_key": "plant:star-of-bethlehem",
+        "source": "game/includes/data/flowers.txt:142 col 7 (flavour). The trailing \"Attracts <pollinator>s.\" is appended by game/includes/catalog.php:176 from col 6; the same text is also stored in plants.description, so re-import or update both.",
+        "accuracy": [],
+        "old_description": "White starry flowers of Levant hillsides.",
+        "new_description": "White stars scattered over the hillsides of the Levant each spring.",
+        "note": ""
+    },
+    {
+        "id": 350,
+        "title": "Sausage Tree",
+        "unlock_key": "plant:sausage-tree",
+        "source": "game/includes/data/flowers.txt:148 col 7 (flavour). The trailing \"Attracts <pollinator>s.\" is appended by game/includes/catalog.php:176 from col 6; the same text is also stored in plants.description, so re-import or update both.",
+        "accuracy": [
+            {
+                "claim": "Maroon night blooms pollinated by bats; giant hanging fruit. Attracts moths.",
+                "problem": "The page contradicts itself: the prose says bats pollinate it and the very next (generated) sentence says it attracts moths.",
+                "evidence": "flowers.txt:148 col 6 is \"moth\"; \"Attracts ...\" is appended by game/includes/catalog.php:176. Real-world: Kigelia africana is chiefly bat-pollinated.",
+                "fix": "The game has no bat pollinator, so the mismatch cannot be removed in data alone. Either drop the bat mention from the prose or accept it; rewrite keeps the (true) bats.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Maroon night blooms pollinated by bats; giant hanging fruit.",
+        "new_description": "Maroon blooms that open at night for the bats, and fruit that hangs like giant sausages. Best not to nap underneath.",
+        "note": ""
+    },
+    {
+        "id": 353,
+        "title": "Clivia",
+        "unlock_key": "plant:clivia",
+        "source": "game/includes/data/flowers.txt:151 col 7 (flavour). The trailing \"Attracts <pollinator>s.\" is appended by game/includes/catalog.php:176 from col 6; the same text is also stored in plants.description, so re-import or update both.",
+        "accuracy": [
+            {
+                "claim": "Attracts birds.",
+                "problem": "The orange bush lily (Clivia miniata, the upright orange one the prose describes) is pollinated by butterflies, mainly swallowtails. It is the other, drooping-flowered clivias that sunbirds pollinate.",
+                "evidence": "Real-world botany (pollination studies of Clivia miniata). Pollinator comes from flowers.txt:151 col 6 (\"bird\"), also stored in plants.pollinator.",
+                "fix": "Change col 6 to butterfly (note this also changes the plant's pollinator in game data, so it is a design call).",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "Orange bush lilies of shady South African forests.",
+        "new_description": null,
+        "note": "Prose is fine as it is."
+    },
+    {
+        "id": 362,
+        "title": "Morning Glory",
+        "unlock_key": "plant:morning-glory",
+        "source": "game/includes/data/flowers.txt:160 col 7 (flavour). The trailing \"Attracts <pollinator>s.\" is appended by game/includes/catalog.php:176 from col 6; the same text is also stored in plants.description, so re-import or update both.",
+        "accuracy": [
+            {
+                "claim": "[b]Native to:[/b] Blossomreach (East Asia)",
+                "problem": "The Japanese morning glory (Ipomoea nil) is native to tropical America; it reached Japan from China around the 8th or 9th century as a medicinal plant and was bred there afterwards.",
+                "evidence": "Real-world botany (Ipomoea nil native range: Mexico to tropical South America). Label generated at game/includes/catalog.php:282.",
+                "fix": "Hint in the prose that it arrived from elsewhere (rewrite given), or reword the generated label.",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "Asagao, bred for centuries in Japanese pots.",
+        "new_description": "Asagao, a climber from far away that Japanese gardeners have bred in pots for centuries.",
+        "note": ""
+    },
+    {
+        "id": 368,
+        "title": "Jade Vine",
+        "unlock_key": "plant:jade-vine",
+        "source": "game/includes/data/flowers.txt:166 col 7 (flavour). The trailing \"Attracts <pollinator>s.\" is appended by game/includes/catalog.php:176 from col 6; the same text is also stored in plants.description, so re-import or update both.",
+        "accuracy": [
+            {
+                "claim": "Attracts birds.",
+                "problem": "The jade vine (Strongylodon macrobotrys) is pollinated by bats, which hang upside down on the flower trusses; it is a textbook bat flower, not a bird flower.",
+                "evidence": "Real-world botany. Pollinator comes from flowers.txt:166 col 6 (\"bird\"). The game has no bat pollinator (values in use: bee, beetle, moth, butterfly, bird).",
+                "fix": "No clean fix without a bat pollinator type; closest night visitor in the game is moth. Design call.",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "Claws of glowing turquoise from Philippine forests.",
+        "new_description": null,
+        "note": "Prose is fine as it is."
+    },
+    {
+        "id": 369,
+        "title": "Siam Tulip",
+        "unlock_key": "plant:siam-tulip",
+        "source": "game/includes/data/flowers.txt:167 col 7 (flavour). The trailing \"Attracts <pollinator>s.\" is appended by game/includes/catalog.php:176 from col 6; the same text is also stored in plants.description, so re-import or update both.",
+        "accuracy": [],
+        "old_description": "A pink curcuma that blooms with the monsoon.",
+        "new_description": "A pink cousin of turmeric that pops up with the monsoon rains. Not a tulip at all, but nobody minds.",
+        "note": ""
+    },
+    {
+        "id": 1490,
+        "title": "Darwin Hybrid Tulip",
+        "unlock_key": "plant:darwin-tulip",
+        "source": "game/includes/data/hybrids.txt:20 col 7 (description); also copied to plants.description and the cut-flower item description by game/includes/breeding110.php:278,294,306.",
+        "accuracy": [
+            {
+                "claim": "Darwin Hybrid Tulip, a hybrid of Dutch Tulip and Greig's Tulip",
+                "problem": "Real Darwin Hybrid tulips are crosses of Darwin (Dutch garden) tulips with Tulipa fosteriana, not with Greig's tulip (T. greigii). Crosses with T. greigii are the short \"Greigii\" group, not tall Darwin Hybrids.",
+                "evidence": "Real-world horticulture (Darwin Hybrid group, D.W. Lefeber, T. fosteriana 'Madame Lefeber' x Darwin tulips). Cross defined at game/includes/data/hybrids.txt:20; T. fosteriana is not in flowers.txt.",
+                "fix": "Accept as game licence (no Fosteriana tulip exists in the game), or rename the hybrid to something not tied to the real group.",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "Dutch and Greig's tulips make a tall, sturdy tulip with huge cups.",
+        "new_description": null,
+        "note": "Prose is fine as it is."
+    }
+]

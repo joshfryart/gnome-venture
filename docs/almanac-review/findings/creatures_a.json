@@ -1,0 +1,2415 @@
+[
+    {
+        "id": 544,
+        "title": "Aphid Swarm",
+        "unlock_key": "creature:aphid-swarm",
+        "source": "game/includes/data/creatures.txt:6, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Honeydew, Aphid Wings.",
+                "problem": "The page does not list Cut Sweet Pea, Dew Pearl.",
+                "evidence": "creature_drops JOIN items for aphid-swarm: Honeydew 70%, Aphid Wings 25%, Cut Sweet Pea 12% (only in NA/NWE), Dew Pearl 2%.",
+                "fix": "[b]Can drop:[/b] Honeydew, Aphid Wings, Cut Sweet Pea, Dew Pearl.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A whining cloud of sap-suckers. Every gardener's oldest foe.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 545,
+        "title": "Garden Snail",
+        "unlock_key": "creature:garden-snail",
+        "source": "game/includes/data/creatures.txt:7, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Snail Slime, Spiral Shell.",
+                "problem": "The page does not list Lettuce, Fossil Shell.",
+                "evidence": "creature_drops JOIN items for garden-snail: Snail Slime 70%, Spiral Shell 30%, Lettuce 20%, Fossil Shell 2%.",
+                "fix": "[b]Can drop:[/b] Snail Slime, Spiral Shell, Lettuce, Fossil Shell.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Slow, sticky and astonishingly stubborn about who owns the path.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 546,
+        "title": "Ant Scouts",
+        "unlock_key": "creature:ant-scouts",
+        "source": "game/includes/data/creatures.txt:8, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Ant Chitin, Forager's Crumb, a local seed.",
+                "problem": "The page does not list Hazelnuts, Amber Seed.",
+                "evidence": "creature_drops JOIN items for ant-scouts: Ant Chitin 60%, Forager's Crumb 30%, a local seed 5%, Hazelnuts 15%, Amber Seed 2%.",
+                "fix": "[b]Can drop:[/b] Ant Chitin, Forager's Crumb, a local seed, Hazelnuts, Amber Seed.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A patrol of ants who think your satchel smells delicious.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 547,
+        "title": "Gnat Cloud",
+        "unlock_key": "creature:gnat-cloud",
+        "source": "game/includes/data/creatures.txt:9, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Gnat Dust.",
+                "problem": "The page does not list Cattail Root, Dew Pearl.",
+                "evidence": "creature_drops JOIN items for gnat-cloud: Gnat Dust 70%, Cattail Root 15%, Dew Pearl 2%.",
+                "fix": "[b]Can drop:[/b] Gnat Dust, Cattail Root, Dew Pearl.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Thousands of tiny wings, all aimed at your ears.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 548,
+        "title": "Leopard Slug",
+        "unlock_key": "creature:leopard-slug",
+        "source": "game/includes/data/creatures.txt:10, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Slug Slime, Spotted Hide.",
+                "problem": "The page does not list Fiddlehead Ferns, Marsh Pearl.",
+                "evidence": "creature_drops JOIN items for leopard-slug: Slug Slime 80%, Spotted Hide 20%, Fiddlehead Ferns 18%, Marsh Pearl 2%.",
+                "fix": "[b]Can drop:[/b] Slug Slime, Spotted Hide, Fiddlehead Ferns, Marsh Pearl.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A spotted slug the length of a gnome, slithering for your lettuce.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 698,
+        "title": "Snow Flea Swarm",
+        "unlock_key": "creature:snow-flea-swarm",
+        "source": "game/includes/data/pf_creatures.txt:92, col 16",
+        "accuracy": [
+            {
+                "claim": "Each one sips a drop of gnome and comes back for more.",
+                "problem": "Snow fleas are springtails (Hypogastrura); they eat algae, fungi and leaf rot and do not bite or drink blood.",
+                "evidence": "Real-world fact.",
+                "fix": "Remove the blood-sipping line (see rewrite).",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "Black specks that spring about on the snow like spilled pepper. Each one sips a drop of gnome and comes back for more.",
+        "new_description": "Black specks that spring about on the snow like spilled pepper. One is nothing. A bootful is a very itchy afternoon.",
+        "note": "Removes the blood-sipping claim (snow fleas are springtails and do not bite)."
+    },
+    {
+        "id": 549,
+        "title": "Sand Flea Pack",
+        "unlock_key": "creature:sand-fleas",
+        "source": "game/includes/data/creatures.txt:11, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Flea Legs, Sea Glass.",
+                "problem": "The page does not list Driftwood, Pink Sand.",
+                "evidence": "creature_drops JOIN items for sand-fleas: Flea Legs 60%, Sea Glass 10%, Driftwood 15%, Pink Sand 2%.",
+                "fix": "[b]Can drop:[/b] Flea Legs, Sea Glass, Driftwood, Pink Sand.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Hopping, nipping, impossible to pin down.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 550,
+        "title": "Dusk Moth",
+        "unlock_key": "creature:dusk-moth",
+        "source": "game/includes/data/creatures.txt:12, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Moth Wing, Wing Dust.",
+                "problem": "The page does not list Shed Butterfly Scales, Morpho Scales.",
+                "evidence": "creature_drops JOIN items for dusk-moth: Moth Wing 60%, Wing Dust 30%, Shed Butterfly Scales 15%, Morpho Scales 2%.",
+                "fix": "[b]Can drop:[/b] Moth Wing, Wing Dust, Shed Butterfly Scales, Morpho Scales.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Dazzles you with powdery wings in the twilight.",
+        "new_description": "Flutters out at twilight and dazzles you with a faceful of wing powder. It thinks this is a greeting.",
+        "note": "Was flat and purely functional."
+    },
+    {
+        "id": 551,
+        "title": "Dung Beetle",
+        "unlock_key": "creature:dung-beetle",
+        "source": "game/includes/data/creatures.txt:13, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Beetle Shell, Dung Ball.",
+                "problem": "The page does not list Straw Mulch, Stag Beetle Shell.",
+                "evidence": "creature_drops JOIN items for dung-beetle: Beetle Shell 60%, Dung Ball 40%, Straw Mulch 20%, Stag Beetle Shell 3%.",
+                "fix": "[b]Can drop:[/b] Beetle Shell, Dung Ball, Straw Mulch, Stag Beetle Shell.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Rolls a ball three times its size, and will roll you too.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 806,
+        "title": "Tundra Vole Swarm",
+        "unlock_key": "creature:tundra-vole-swarm",
+        "source": "game/includes/data/pf_creatures.txt:218, col 16",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Vole Nest Grass, Crowberries, Heather, Pretty Feather.",
+                "problem": "The page names Heather, which is not the name of any item it drops (the real item is named differently); the page does not list Cut Heather.",
+                "evidence": "creature_drops JOIN items for tundra-vole-swarm: Vole Nest Grass 55%, Crowberries 40%, Cut Heather 20%, Pretty Feather 3%.",
+                "fix": "[b]Can drop:[/b] Vole Nest Grass, Crowberries, Cut Heather, Pretty Feather.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A heap of voles under the snow, running their tunnels in every direction. A gnome standing on the roof is a surprise.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 552,
+        "title": "Pincer Earwig",
+        "unlock_key": "creature:earwig",
+        "source": "game/includes/data/creatures.txt:14, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Earwig Pincer, Beetle Shell.",
+                "problem": "The page does not list Leaf Mould Clump, Amber Seed.",
+                "evidence": "creature_drops JOIN items for earwig: Earwig Pincer 50%, Beetle Shell 30%, Leaf Mould Clump 20%, Amber Seed 2%.",
+                "fix": "[b]Can drop:[/b] Earwig Pincer, Beetle Shell, Leaf Mould Clump, Amber Seed.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "All snap and swagger.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 553,
+        "title": "Cave Glowworm",
+        "unlock_key": "creature:cave-glowworm",
+        "source": "game/includes/data/creatures.txt:15, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Glow Silk, Glowing Bead.",
+                "problem": "The page does not list Echo Pebble, Mirror Pebble.",
+                "evidence": "creature_drops JOIN items for cave-glowworm: Glow Silk 60%, Glowing Bead 10%, Echo Pebble 12%, Mirror Pebble 2%.",
+                "fix": "[b]Can drop:[/b] Glow Silk, Glowing Bead, Echo Pebble, Mirror Pebble.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Lovely to look at. Sticky to touch.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 554,
+        "title": "Orb Spider",
+        "unlock_key": "creature:orb-spider",
+        "source": "game/includes/data/creatures.txt:16, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Spider Silk, Spider Fang.",
+                "problem": "The page does not list Raindrop Bead, Spider-Silk Hammock.",
+                "evidence": "creature_drops JOIN items for orb-spider: Spider Silk 70%, Spider Fang 20%, Raindrop Bead 15%, Spider-Silk Hammock 2%.",
+                "fix": "[b]Can drop:[/b] Spider Silk, Spider Fang, Raindrop Bead, Spider-Silk Hammock.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Weaves wheels of silk across the path and waits.",
+        "new_description": "Weaves a wheel of silk across the path, then sits in the middle and waits, in no hurry at all.",
+        "note": "Was functional."
+    },
+    {
+        "id": 729,
+        "title": "Rock Agama",
+        "unlock_key": "creature:rock-agama",
+        "source": "game/includes/data/pf_creatures.txt:128, col 16",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Agama Scale, Rock Rose, Flint Nodule, Rock Crystal.",
+                "problem": "The page names Rock Rose, which is not the name of any item it drops (the real item is named differently); the page does not list Cut Rock Rose.",
+                "evidence": "creature_drops JOIN items for rock-agama: Agama Scale 55%, Cut Rock Rose 40%, Flint Nodule 18% (only in CA/NWE), Rock Crystal 3%.",
+                "fix": "[b]Can drop:[/b] Agama Scale, Cut Rock Rose, Flint Nodule, Rock Crystal.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A lizard with an orange head that bobs at everything. It sits on a warm rock and owns it.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 555,
+        "title": "Paper Wasp",
+        "unlock_key": "creature:paper-wasp",
+        "source": "game/includes/data/creatures.txt:17, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Wasp Stinger, Paper Comb.",
+                "problem": "The page does not list Beeswax, Amber Seed.",
+                "evidence": "creature_drops JOIN items for paper-wasp: Wasp Stinger 50%, Paper Comb 40%, Beeswax 20%, Amber Seed 2%.",
+                "fix": "[b]Can drop:[/b] Wasp Stinger, Paper Comb, Beeswax, Amber Seed.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A striped guard with a short temper.",
+        "new_description": "A striped guard with a paper house to mind and a very short temper.",
+        "note": "Was a bare label."
+    },
+    {
+        "id": 556,
+        "title": "Bog Leech",
+        "unlock_key": "creature:bog-leech",
+        "source": "game/includes/data/creatures.txt:18, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Leech Slime.",
+                "problem": "The page does not list Bog Peat, Marsh Pearl.",
+                "evidence": "creature_drops JOIN items for bog-leech: Leech Slime 70%, Bog Peat 20%, Marsh Pearl 2%.",
+                "fix": "[b]Can drop:[/b] Leech Slime, Bog Peat, Marsh Pearl.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Wriggles out of the murk looking for a snack.",
+        "new_description": "Wriggles out of the murk looking for a snack, and a gnome's ankle is just the right size.",
+        "note": "Was generic."
+    },
+    {
+        "id": 557,
+        "title": "Grumpy Lemming",
+        "unlock_key": "creature:grumpy-lemming",
+        "source": "game/includes/data/creatures.txt:19, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Lemming Fluff, a local seed.",
+                "problem": "The page does not list Crowberries, Frost Crystal.",
+                "evidence": "creature_drops JOIN items for grumpy-lemming: Lemming Fluff 70%, a local seed 5%, Crowberries 18%, Frost Crystal 2%.",
+                "fix": "[b]Can drop:[/b] Lemming Fluff, a local seed, Crowberries, Frost Crystal.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Small, round, furious.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 712,
+        "title": "Rock Earwig",
+        "unlock_key": "creature:rock-earwig",
+        "source": "game/includes/data/pf_creatures.txt:107, col 16",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Rock Earwig Pincer, Slate Shard, Rock Rose, Rock Crystal.",
+                "problem": "The page names Rock Rose, which is not the name of any item it drops (the real item is named differently); the page does not list Cut Rock Rose.",
+                "evidence": "creature_drops JOIN items for rock-earwig: Rock Earwig Pincer 55%, Slate Shard 40%, Cut Rock Rose 18% (only in CA/NWE), Rock Crystal 3%.",
+                "fix": "[b]Can drop:[/b] Rock Earwig Pincer, Slate Shard, Cut Rock Rose, Rock Crystal.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A flat grey earwig that lives under stones and squeezes into any gap, a gnome's boot included.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 558,
+        "title": "Bullfrog",
+        "unlock_key": "creature:bullfrog",
+        "source": "game/includes/data/creatures.txt:20, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Frog Skin, Croak Sac.",
+                "problem": "The page does not list Fiddlehead Ferns, Toad Jewel.",
+                "evidence": "creature_drops JOIN items for bullfrog: Frog Skin 50%, Croak Sac 30%, Fiddlehead Ferns 20%, Toad Jewel 2%.",
+                "fix": "[b]Can drop:[/b] Frog Skin, Croak Sac, Fiddlehead Ferns, Toad Jewel.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "One gulp and you'd be lunch. Keep moving.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 559,
+        "title": "Shore Crab",
+        "unlock_key": "creature:shore-crab",
+        "source": "game/includes/data/creatures.txt:21, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Crab Claw, Crab Shell.",
+                "problem": "The page does not list Bladderwrack, Seed Pearl.",
+                "evidence": "creature_drops JOIN items for shore-crab: Crab Claw 50%, Crab Shell 50%, Bladderwrack 18%, Seed Pearl 2%.",
+                "fix": "[b]Can drop:[/b] Crab Claw, Crab Shell, Bladderwrack, Seed Pearl.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Sidesteps, then pinches.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 716,
+        "title": "Jumping Spider",
+        "unlock_key": "creature:jumping-spider",
+        "source": "game/includes/data/pf_creatures.txt:112, col 16",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Jumper Eye, Rock Rose, Desert Sage, Raindrop Bead.",
+                "problem": "The page names Rock Rose, which is not the name of any item it drops (the real item is named differently); the page does not list Cut Rock Rose.",
+                "evidence": "creature_drops JOIN items for jumping-spider: Jumper Eye 55%, Cut Rock Rose 40%, Desert Sage 18% (only in SE/SA), Raindrop Bead 3%.",
+                "fix": "[b]Can drop:[/b] Jumper Eye, Cut Rock Rose, Desert Sage, Raindrop Bead.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A hairy little spider with two big eyes and no patience for webs. It watches, bobs once, and lands on your collar.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 560,
+        "title": "Barn Rat",
+        "unlock_key": "creature:barn-rat",
+        "source": "game/includes/data/creatures.txt:22, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Rat Pelt, Rat Tooth, a local seed.",
+                "problem": "The page does not list Hazelnuts, Brass Button.",
+                "evidence": "creature_drops JOIN items for barn-rat: Rat Pelt 50%, Rat Tooth 30%, a local seed 10%, Hazelnuts 20%, Brass Button 2%.",
+                "fix": "[b]Can drop:[/b] Rat Pelt, Rat Tooth, a local seed, Hazelnuts, Brass Button.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A seed thief with a long memory.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 561,
+        "title": "Sun Lizard",
+        "unlock_key": "creature:sun-lizard",
+        "source": "game/includes/data/creatures.txt:23, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Lizard Scale, Shed Skin.",
+                "problem": "The page does not list Desert Sage, Desert Rose Stone.",
+                "evidence": "creature_drops JOIN items for sun-lizard: Lizard Scale 60%, Shed Skin 30%, Desert Sage 15%, Desert Rose Stone 2%.",
+                "fix": "[b]Can drop:[/b] Lizard Scale, Shed Skin, Desert Sage, Desert Rose Stone.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Basks on hot stones and darts at anything that moves.",
+        "new_description": "Spends the morning basking on a hot stone and the afternoon darting at anything that moves, gnomes included.",
+        "note": "Was functional."
+    },
+    {
+        "id": 722,
+        "title": "Pika Sentry",
+        "unlock_key": "creature:pika-sentry",
+        "source": "game/includes/data/pf_creatures.txt:119, col 16",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Pika Haypile, Rock Rose, Mount Atlas Daisy, Rock Crystal.",
+                "problem": "The page names Rock Rose, Mount Atlas Daisy, which is not the name of any item it drops (the real item is named differently); the page does not list Cut Rock Rose, Cut Mount Atlas Daisy.",
+                "evidence": "creature_drops JOIN items for pika-sentry: Pika Haypile 55%, Cut Rock Rose 40%, Cut Mount Atlas Daisy 18% (only in SE/SA), Rock Crystal 3%.",
+                "fix": "[b]Can drop:[/b] Pika Haypile, Cut Rock Rose, Cut Mount Atlas Daisy, Rock Crystal.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A round little sentry on a scree slope. It whistles once to warn the rest, then throws things at you.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 784,
+        "title": "Snow Bunting Flurry",
+        "unlock_key": "creature:snow-bunting-flurry",
+        "source": "game/includes/data/pf_creatures.txt:196, col 16",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Bunting Feather, Heather, Lingonberry, Aurora Ribbon.",
+                "problem": "The page names Heather, which is not the name of any item it drops (the real item is named differently); the page does not list Cut Heather.",
+                "evidence": "creature_drops JOIN items for snow-bunting-flurry: Bunting Feather 55%, Cut Heather 40%, Lingonberry 20% (only in NWE), Aurora Ribbon 2%.",
+                "fix": "[b]Can drop:[/b] Bunting Feather, Cut Heather, Lingonberry, Aurora Ribbon.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A flock of little white birds that rise from the snow all at once, in a flurry that does not blow away.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 790,
+        "title": "Goat Kid Gang",
+        "unlock_key": "creature:goat-kid-gang",
+        "source": "game/includes/data/pf_creatures.txt:202, col 16",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Goat Kid Fleece, Rock Rose, Slate Shard, Echo Pebble.",
+                "problem": "The page names Rock Rose, which is not the name of any item it drops (the real item is named differently); the page does not list Cut Rock Rose.",
+                "evidence": "creature_drops JOIN items for goat-kid-gang: Goat Kid Fleece 55%, Cut Rock Rose 40%, Slate Shard 20% (only in NWE), Echo Pebble 3%.",
+                "fix": "[b]Can drop:[/b] Goat Kid Fleece, Cut Rock Rose, Slate Shard, Echo Pebble.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Goat kids on a ledge, bouncing from rock to rock with no sense of height. A gnome is a nice new rock.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 562,
+        "title": "Tunnel Mole",
+        "unlock_key": "creature:tunnel-mole",
+        "source": "game/includes/data/creatures.txt:24, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Velvet Pelt, Digging Claw.",
+                "problem": "The page does not list River Clay, Geode.",
+                "evidence": "creature_drops JOIN items for tunnel-mole: Velvet Pelt 60%, Digging Claw 30%, River Clay 20%, Geode 2%.",
+                "fix": "[b]Can drop:[/b] Velvet Pelt, Digging Claw, River Clay, Geode.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Bursts up through the soil like a furry earthquake.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 563,
+        "title": "Carrion Crow",
+        "unlock_key": "creature:carrion-crow",
+        "source": "game/includes/data/creatures.txt:25, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Black Feather, Shiny Trinket.",
+                "problem": "The page does not list Lost Sock, Brass Button.",
+                "evidence": "creature_drops JOIN items for carrion-crow: Black Feather 70%, Shiny Trinket 15%, Lost Sock 15%, Brass Button 3%.",
+                "fix": "[b]Can drop:[/b] Black Feather, Shiny Trinket, Lost Sock, Brass Button.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Clever, patient, and very interested in your hat.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 564,
+        "title": "Herring Gull",
+        "unlock_key": "creature:herring-gull",
+        "source": "game/includes/data/creatures.txt:26, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Gull Feather, Sea Glass.",
+                "problem": "The page does not list Sardine, Message in a Bottle.",
+                "evidence": "creature_drops JOIN items for herring-gull: Gull Feather 70%, Sea Glass 20%, Sardine 18%, Message in a Bottle 2%.",
+                "fix": "[b]Can drop:[/b] Gull Feather, Sea Glass, Sardine, Message in a Bottle.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Screams, swoops and steals.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 565,
+        "title": "Dune Scorpion",
+        "unlock_key": "creature:dune-scorpion",
+        "source": "game/includes/data/creatures.txt:27, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Scorpion Stinger, Scorpion Plate.",
+                "problem": "The page does not list Desert Glass, Desert Gem.",
+                "evidence": "creature_drops JOIN items for dune-scorpion: Scorpion Stinger 40%, Scorpion Plate 50%, Desert Glass 15%, Desert Gem 2%.",
+                "fix": "[b]Can drop:[/b] Scorpion Stinger, Scorpion Plate, Desert Glass, Desert Gem.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Its tail curls like a question you don't want answered.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 690,
+        "title": "Muskrat Crew",
+        "unlock_key": "creature:muskrat-crew",
+        "source": "game/includes/data/pf_creatures.txt:82, col 16",
+        "accuracy": [],
+        "old_description": "A crew of lodge-builders in the reeds. They live in the water, and every gnome is just more work.",
+        "new_description": "A crew of lodge-builders in the reeds. The lodge is never quite finished, and every passing gnome is just more work.",
+        "note": "Middle clause was a non sequitur."
+    },
+    {
+        "id": 791,
+        "title": "Stoat",
+        "unlock_key": "creature:stoat",
+        "source": "game/includes/data/pf_creatures.txt:203, col 16",
+        "accuracy": [
+            {
+                "claim": "It turns white in winter and black at the tip.",
+                "problem": "The tail tip is black all year; it does not turn black in winter. The sentence also reads as if the whole animal has one tip.",
+                "evidence": "Real-world: stoat (Mustela erminea) keeps a black tail tip in both coats.",
+                "fix": "'In winter it turns white all over, except for the black tip of its tail.'",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A long thin hunter that dances in circles until the prey forgets to run. It turns white in winter and black at the tip.",
+        "new_description": "A long thin hunter that dances in circles until the prey forgets to run. In winter it turns white all over, except for the black tip of its tail.",
+        "note": "Fixes the tail-tip wording."
+    },
+    {
+        "id": 566,
+        "title": "Frost Hare",
+        "unlock_key": "creature:frost-hare",
+        "source": "game/includes/data/creatures.txt:28, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Frost Fur, Frost Crystal.",
+                "problem": "The page does not list Cottongrass, Snow Moth Dust.",
+                "evidence": "creature_drops JOIN items for frost-hare: Frost Fur 60%, Frost Crystal 10%, Cottongrass 18%, Snow Moth Dust 2%.",
+                "fix": "[b]Can drop:[/b] Frost Fur, Frost Crystal, Cottongrass, Snow Moth Dust.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A white hare with breath like a winter wind.",
+        "new_description": "A white hare with breath like a winter wind. Stand upwind and hold on to your hat.",
+        "note": "Was a bare label."
+    },
+    {
+        "id": 567,
+        "title": "Giant Centipede",
+        "unlock_key": "creature:giant-centipede",
+        "source": "game/includes/data/creatures.txt:29, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Centipede Plate, Venom Fang.",
+                "problem": "The page does not list Pine Resin, Amber Seed.",
+                "evidence": "creature_drops JOIN items for giant-centipede: Centipede Plate 60%, Venom Fang 20%, Pine Resin 15%, Amber Seed 2%.",
+                "fix": "[b]Can drop:[/b] Centipede Plate, Venom Fang, Pine Resin, Amber Seed.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A hundred legs and not one of them friendly.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 636,
+        "title": "Midge Cloud",
+        "unlock_key": "creature:midge-cloud",
+        "source": "game/includes/data/pf_creatures.txt:14, col 16",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Midge Wing, Cottongrass, Rock Rose, Raindrop Bead.",
+                "problem": "The page names Rock Rose, which is not the name of any item it drops (the real item is named differently); the page does not list Cut Rock Rose.",
+                "evidence": "creature_drops JOIN items for midge-cloud: Midge Wing 60%, Cottongrass 40%, Cut Rock Rose 18% (only in SE/SA), Raindrop Bead 3%.",
+                "fix": "[b]Can drop:[/b] Midge Wing, Cottongrass, Cut Rock Rose, Raindrop Bead.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Hangs over the stream in a haze thick enough to hide behind. It makes a poor wall, but a very determined one.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 568,
+        "title": "Thistle Beast",
+        "unlock_key": "creature:thistle-beast",
+        "source": "game/includes/data/creatures.txt:30, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Thistle Spines, Thistle Heart.",
+                "problem": "The page does not list Cut Rock Rose, Amber Seed.",
+                "evidence": "creature_drops JOIN items for thistle-beast: Thistle Spines 60%, Thistle Heart 10%, Cut Rock Rose 15%, Amber Seed 2%.",
+                "fix": "[b]Can drop:[/b] Thistle Spines, Thistle Heart, Cut Rock Rose, Amber Seed.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A walking thistle patch with a bad attitude.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 569,
+        "title": "Ember Beetle",
+        "unlock_key": "creature:ember-beetle",
+        "source": "game/includes/data/creatures.txt:31, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Ember Shell, Ember Spark.",
+                "problem": "The page does not list Flint Nodule, Geode.",
+                "evidence": "creature_drops JOIN items for ember-beetle: Ember Shell 50%, Ember Spark 20%, Flint Nodule 15%, Geode 2%.",
+                "fix": "[b]Can drop:[/b] Ember Shell, Ember Spark, Flint Nodule, Geode.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Its shell glows like a coal fresh from the fire.",
+        "new_description": "Its shell glows like a coal fresh from the fire, and it is just as pleased to be picked up.",
+        "note": "Was flat."
+    },
+    {
+        "id": 606,
+        "title": "Hermit Crab Hoarder",
+        "unlock_key": "creature:hermit-crab-hoarder",
+        "source": "game/includes/data/creatures.txt:70, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Spiral Shell, Cowrie Shell, Sea Glass.",
+                "problem": "The page does not list Driftwood, Pearl.",
+                "evidence": "creature_drops JOIN items for hermit-crab-hoarder: Spiral Shell 60%, Cowrie Shell 30%, Sea Glass 10%, Driftwood 15%, Pearl 2%.",
+                "fix": "[b]Can drop:[/b] Spiral Shell, Cowrie Shell, Sea Glass, Driftwood, Pearl.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Wears three stolen shells at once and is still looking for a fourth.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 610,
+        "title": "Reef Turtle",
+        "unlock_key": "creature:reef-turtle",
+        "source": "game/includes/data/creatures.txt:74, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Tortoise Scute, Sea Grapes, Cowrie Shell.",
+                "problem": "The page does not list Bladderwrack, Pearl.",
+                "evidence": "creature_drops JOIN items for reef-turtle: Tortoise Scute 45%, Sea Grapes 40%, Cowrie Shell 20%, Bladderwrack 25% (only in CB/SE), Pearl 2%.",
+                "fix": "[b]Can drop:[/b] Tortoise Scute, Sea Grapes, Cowrie Shell, Bladderwrack, Pearl.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Paddles up the beach like a slow green boulder and snaps at anything on its path.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 632,
+        "title": "Fly Swarm",
+        "unlock_key": "creature:fly-swarm",
+        "source": "game/includes/data/pf_creatures.txt:7, col 16",
+        "accuracy": [
+            {
+                "claim": "A bottle-green fly ... Its bite is not clean.",
+                "problem": "Title is Fly Swarm but the prose describes a single fly.",
+                "evidence": "Title vs body; pf_creatures.txt:7 col 16.",
+                "fix": "Use the plural (see rewrite).",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "A bottle-green fly that lands on everything, including things it should not. Its bite is not clean.",
+        "new_description": "Bottle-green flies that land on everything, including things they should not. Their bite is not clean.",
+        "note": "Page is a swarm; prose described one fly."
+    },
+    {
+        "id": 651,
+        "title": "Star-nosed Mole",
+        "unlock_key": "creature:star-nosed-mole",
+        "source": "game/includes/data/pf_creatures.txt:39, col 16",
+        "accuracy": [
+            {
+                "claim": "Wet-ground mole with a ring of pink feelers",
+                "problem": "Missing article at the start of the sentence.",
+                "evidence": "pf_creatures.txt col 16 for star-nosed-mole.",
+                "fix": "'A wet-ground mole with...'",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Wet-ground mole with a ring of pink feelers on its nose. It sees nothing, and needs to see nothing.",
+        "new_description": "A wet-ground mole with a ring of pink feelers on its nose. It sees next to nothing, and needs to see nothing.",
+        "note": "Adds the missing article; star-nosed moles are nearly, not wholly, blind."
+    },
+    {
+        "id": 782,
+        "title": "Sea Urchin Bed",
+        "unlock_key": "creature:sea-urchin-bed",
+        "source": "game/includes/data/pf_creatures.txt:192, col 16",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Urchin Spine, Urchin Shell, Sea Thrift, Seed Pearl.",
+                "problem": "The page names Sea Thrift, which is not the name of any item it drops (the real item is named differently); the page does not list Cut Sea Thrift.",
+                "evidence": "creature_drops JOIN items for sea-urchin-bed: Urchin Spine 55%, Urchin Shell 40%, Cut Sea Thrift 20%, Seed Pearl 3%.",
+                "fix": "[b]Can drop:[/b] Urchin Spine, Urchin Shell, Cut Sea Thrift, Seed Pearl.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A black bed of spines in a tidepool. It does not move. It does not need to.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 818,
+        "title": "Caribou Bull",
+        "unlock_key": "creature:caribou-bull",
+        "source": "game/includes/data/pf_creatures.txt:268, col 16",
+        "accuracy": [
+            {
+                "claim": "in the autumn rut, antlers still furred in velvet",
+                "problem": "Bull caribou shed their velvet in late summer, before the rut; in the rut the antlers are hard and bare.",
+                "evidence": "Real-world: Rangifer tarandus bulls rub off velvet around late August to September, rut is October. DB: creatures.cond = se=autumn for caribou-bull.",
+                "fix": "'antlers rubbed clean of their velvet' (see rewrite).",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A bull caribou in the autumn rut, antlers still furred in velvet and thoughts entirely on knocking things over.",
+        "new_description": "A bull caribou in the autumn rut, antlers rubbed clean of their velvet and thoughts entirely on knocking things over.",
+        "note": "Fixes the velvet claim."
+    },
+    {
+        "id": 570,
+        "title": "Will-o'-Wisp",
+        "unlock_key": "creature:will-o-wisp",
+        "source": "game/includes/data/creatures.txt:32, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Wisp Light, Marsh Pearl.",
+                "problem": "The page does not list Firefly Glow, Mirror Pebble.",
+                "evidence": "creature_drops JOIN items for will-o-wisp: Wisp Light 40%, Marsh Pearl 10%, Firefly Glow 15%, Mirror Pebble 2%.",
+                "fix": "[b]Can drop:[/b] Wisp Light, Marsh Pearl, Firefly Glow, Mirror Pebble.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A floating light that leads gnomes astray.",
+        "new_description": "A small floating light that looks just like the lamp of home. It is not, and it knows every wrong turn in the marsh.",
+        "note": "Was a bare label."
+    },
+    {
+        "id": 607,
+        "title": "Sea Otter Bandit",
+        "unlock_key": "creature:sea-otter-bandit",
+        "source": "game/includes/data/creatures.txt:71, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Blue Mussels, Bladderwrack, Seed Pearl.",
+                "problem": "The page does not list Sea Salt, Pearl.",
+                "evidence": "creature_drops JOIN items for sea-otter-bandit: Blue Mussels 55%, Bladderwrack 35%, Seed Pearl 3%, Sea Salt 15%, Pearl 2%.",
+                "fix": "[b]Can drop:[/b] Blue Mussels, Bladderwrack, Seed Pearl, Sea Salt, Pearl.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Cracks mussels on its tummy and considers your lunch pail an open shellfish.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 705,
+        "title": "Banana Slug",
+        "unlock_key": "creature:banana-slug",
+        "source": "game/includes/data/pf_creatures.txt:99, col 16",
+        "accuracy": [
+            {
+                "claim": "its slime stings",
+                "problem": "Banana slug slime numbs (a mild anaesthetic), it does not sting.",
+                "evidence": "Real-world: Ariolimax slime causes numbness of the tongue or skin.",
+                "fix": "'its slime leaves your fingers numb'.",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "Bright yellow and as long as a boot. It smells of fruit and rot at once, and its slime stings.",
+        "new_description": "Bright yellow and as long as a boot. It smells of fruit and rot at once, and its slime leaves your fingers numb.",
+        "note": "Fixes 'slime stings'."
+    },
+    {
+        "id": 807,
+        "title": "Jaguar Cub Pair",
+        "unlock_key": "creature:jaguar-cub-pair",
+        "source": "game/includes/data/pf_creatures.txt:219, col 16",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Spotted Hide, Cub Whisker, Heliconia, Jade Eye.",
+                "problem": "The page names Heliconia, which is not the name of any item it drops (the real item is named differently); the page does not list Cut Heliconia.",
+                "evidence": "creature_drops JOIN items for jaguar-cub-pair: Spotted Hide 55%, Cub Whisker 30%, Cut Heliconia 20% (only in SA), Jade Eye 3%.",
+                "fix": "[b]Can drop:[/b] Spotted Hide, Cub Whisker, Cut Heliconia, Jade Eye.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Two spotted cubs learning to pounce on anything that moves, each other and your bootlaces included.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 571,
+        "title": "Grass Snake",
+        "unlock_key": "creature:grass-snake",
+        "source": "game/includes/data/creatures.txt:33, col 7",
+        "accuracy": [
+            {
+                "claim": "Found in: grassland, wetland, rainforest, desert",
+                "problem": "A grass snake is a European snake of damp meadows and pond edges; it does not live in desert or rainforest.",
+                "evidence": "Real-world: Natrix natrix/helvetica range and habitat. DB: creatures.landscapes = grassland,wetland,rainforest,desert (creatures.txt:33 col 4).",
+                "fix": "Trim landscapes to grassland,wetland (a game-data change, CREATURE_WINDOWS-style), or accept as gnome-world licence.",
+                "confidence": "medium"
+            },
+            {
+                "claim": "[b]Can drop:[/b] Snake Skin, Snake Fang.",
+                "problem": "The page does not list Shed Skin, Jade Eye.",
+                "evidence": "creature_drops JOIN items for grass-snake: Snake Skin 60%, Snake Fang 20%, Shed Skin 20% (only in SA/EE/MENA), Jade Eye 2%.",
+                "fix": "[b]Can drop:[/b] Snake Skin, Snake Fang, Shed Skin, Jade Eye.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A green river of scales. Do not stand still.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 573,
+        "title": "Mischief Monkey",
+        "unlock_key": "creature:mischief-monkey",
+        "source": "game/includes/data/creatures.txt:35, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Monkey Fur, Stolen Trinket, a local seed.",
+                "problem": "The page does not list Banana, Pocket Whistle.",
+                "evidence": "creature_drops JOIN items for mischief-monkey: Monkey Fur 50%, Stolen Trinket 30%, a local seed 15%, Banana 25% (only in SA/CB), Pocket Whistle 3%.",
+                "fix": "[b]Can drop:[/b] Monkey Fur, Stolen Trinket, a local seed, Banana, Pocket Whistle.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Steals your hat, then your seeds, then your dignity.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 611,
+        "title": "Leafcutter Column",
+        "unlock_key": "creature:leafcutter-column",
+        "source": "game/includes/data/creatures.txt:75, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Ant Chitin, Fiddleheads, a local seed.",
+                "problem": "The page names Fiddleheads, which is not the name of any item it drops (the real item is named differently); the page does not list Fiddlehead Ferns, Vine Twine, Amber Seed.",
+                "evidence": "creature_drops JOIN items for leafcutter-column: Ant Chitin 55%, Fiddlehead Ferns 35%, a local seed 6%, Vine Twine 15%, Amber Seed 2%.",
+                "fix": "[b]Can drop:[/b] Ant Chitin, Fiddlehead Ferns, a local seed, Vine Twine, Amber Seed.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A marching green parade of leaves, each carried by an ant who has opinions about your trowel.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 654,
+        "title": "Nettle Lurker",
+        "unlock_key": "creature:nettle-lurker",
+        "source": "game/includes/data/pf_creatures.txt:44, col 16",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Nettle Fibre, Vine Twine, Elderberry, Foxglove.",
+                "problem": "The page names Foxglove, which is not the name of any item it drops (the real item is named differently); the page does not list Cut Foxglove.",
+                "evidence": "creature_drops JOIN items for nettle-lurker: Nettle Fibre 55%, Vine Twine 40%, Elderberry 20% (only in EE), Cut Foxglove 3%.",
+                "fix": "[b]Can drop:[/b] Nettle Fibre, Vine Twine, Elderberry, Cut Foxglove.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A hunched green thing that smells of cut stalks. Brush it with a sleeve and the whole patch answers.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 703,
+        "title": "Sandfly Cloud",
+        "unlock_key": "creature:sandfly-cloud",
+        "source": "game/includes/data/pf_creatures.txt:97, col 16",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Sandfly Wing, Bladderwrack, Beach Naupaka, Lagoon Glass Bead.",
+                "problem": "The page names Beach Naupaka, which is not the name of any item it drops (the real item is named differently); the page does not list Cut Beach Naupaka.",
+                "evidence": "creature_drops JOIN items for sandfly-cloud: Sandfly Wing 60%, Bladderwrack 40%, Cut Beach Naupaka 18% (only in EA), Lagoon Glass Bead 3%.",
+                "fix": "[b]Can drop:[/b] Sandfly Wing, Bladderwrack, Cut Beach Naupaka, Lagoon Glass Bead.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Biters of the shoreline at dawn and dusk. They sip a little blood and look better for it.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 572,
+        "title": "Grey Heron",
+        "unlock_key": "creature:grey-heron",
+        "source": "game/includes/data/creatures.txt:34, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Heron Plume, Long Feather.",
+                "problem": "The page does not list Minnow, Flamingo Feather.",
+                "evidence": "creature_drops JOIN items for grey-heron: Heron Plume 60%, Long Feather 30%, Minnow 25% (only in NWE/EE/MENA), Flamingo Feather 2%.",
+                "fix": "[b]Can drop:[/b] Heron Plume, Long Feather, Minnow, Flamingo Feather.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Stands like a statue. Strikes like lightning.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 608,
+        "title": "Dust Sidewinder",
+        "unlock_key": "creature:dust-sidewinder",
+        "source": "game/includes/data/creatures.txt:72, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Snake Skin, Desert Rose Stone.",
+                "problem": "The page does not list Scarab Shell, Mirage Marble.",
+                "evidence": "creature_drops JOIN items for dust-sidewinder: Snake Skin 55%, Desert Rose Stone 20%, Scarab Shell 15%, Mirage Marble 2%.",
+                "fix": "[b]Can drop:[/b] Snake Skin, Desert Rose Stone, Scarab Shell, Mirage Marble.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Travels sideways, which is somehow more alarming.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 670,
+        "title": "Kestrel Hoverer",
+        "unlock_key": "creature:kestrel-hoverer",
+        "source": "game/includes/data/pf_creatures.txt:61, col 16",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Kestrel Feather, Bright Feather, Cornflower, Golden Talon.",
+                "problem": "The page names Cornflower, which is not the name of any item it drops (the real item is named differently); the page does not list Cut Cornflower.",
+                "evidence": "creature_drops JOIN items for kestrel-hoverer: Kestrel Feather 55%, Bright Feather 40%, Cut Cornflower 20% (only in EE/EA), Golden Talon 3%.",
+                "fix": "[b]Can drop:[/b] Kestrel Feather, Bright Feather, Cut Cornflower, Golden Talon.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Hangs on the wind with its tail fanned, perfectly still, and then ceases to be still all at once.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 672,
+        "title": "Roebuck",
+        "unlock_key": "creature:roebuck",
+        "source": "game/includes/data/pf_creatures.txt:63, col 16",
+        "accuracy": [
+            {
+                "claim": "Autumn makes him pushier.",
+                "problem": "Roe deer rut in high summer (mid July to August), not autumn; roe are the odd deer out.",
+                "evidence": "Real-world fact. Prose follows DB creatures.cond = se=autumn for roebuck.",
+                "fix": "Either change cond to se=summer and the prose to 'Summer makes him pushier.', or leave as is. Prose and game currently agree with each other.",
+                "confidence": "medium"
+            },
+            {
+                "claim": "[b]Can drop:[/b] Roe Pelt, Bilberries, Heather, Amber Seed.",
+                "problem": "The page names Heather, which is not the name of any item it drops (the real item is named differently); the page does not list Cut Heather.",
+                "evidence": "creature_drops JOIN items for roebuck: Roe Pelt 55%, Bilberries 40%, Cut Heather 20% (only in EE/MENA), Amber Seed 3%.",
+                "fix": "[b]Can drop:[/b] Roe Pelt, Bilberries, Cut Heather, Amber Seed.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Slim and russet, with short sharp antlers, shoving through the bracken. Autumn makes him pushier.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1532,
+        "title": "Great White Owl",
+        "unlock_key": "creature:boss-lm-na-4-lair-den-of-the-great-white-owl",
+        "source": "game/includes/landmarks.php:599 (template) + game/includes/data/landmarks.txt:7 col 5",
+        "accuracy": [
+            {
+                "claim": "The legendary keeper of Den of the Great White Owl. Boss lair. The owl guards the aurora fields.",
+                "problem": "'Boss lair.' is a leftover internal label; 'keeper of Den' lacks 'the'.",
+                "evidence": "landmarks.php:599 builds 'The legendary keeper of ' . name . '. ' . landmarks.description; landmarks.txt:7 description = 'Boss lair. The owl guards the aurora fields.'",
+                "fix": "Strip the 'Boss lair. ' prefix in the template and write 'of the Den' (or add this lair to data/creatures_v2_lairs.txt with its own prose).",
+                "confidence": "high"
+            },
+            {
+                "claim": "(no Can drop line)",
+                "problem": "The guardian has six drops in the DB but the page lists none.",
+                "evidence": "creature_drops for boss-lm-na-4-lair-den-of-the-great-white-owl: Regent Plume 55%, Cottongrass 40%, Reindeer Lichen 22%, Frost Crystal 14%, Aurora Ribbon 3%, gardening guide 5% (copied from frost-owl-regent by ensure_lair_bosses, landmarks.php:587-595; the page insert at :599 writes no drop line).",
+                "fix": "Add '[b]Can drop:[/b] Regent Plume, Cottongrass, Reindeer Lichen, Frost Crystal, Aurora Ribbon, a gardening guide.'",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "The legendary keeper of Den of the Great White Owl. Boss lair. The owl guards the aurora fields.",
+        "new_description": "The legendary keeper of the Den of the Great White Owl. It guards the aurora fields on wings as quiet as snowfall, and nobody has yet crept up on it.",
+        "note": "Removes the leftover 'Boss lair.' label and adds the missing 'the'. Needs a template change (landmarks.php:599) or a row in creatures_v2_lairs.txt, since the prose is built from the landmark description."
+    },
+    {
+        "id": 1559,
+        "title": "Earthworm Bully",
+        "unlock_key": "creature:earthworm-bully",
+        "source": "game/includes/data/trek_creatures.txt:13, col 7",
+        "accuracy": [
+            {
+                "claim": "Hint: Defeat or befriend it on an adventure.",
+                "problem": "This creature is only met on the Withering trek, not on an adventure, and trek fights have no befriending.",
+                "evidence": "creatures.landscapes = trek, active = 0 (trek_data.php:569-573 keeps trek creatures off roads); trek_fight.php:1207-1208 unlocks the page on defeat only (peaceful => 0); hint comes from adventure_data.php:465.",
+                "fix": "Hint: Defeat it on the Withering trek.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A fat pink worm that thinks the tunnel is his, and shoves like it.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1565,
+        "title": "Withered Aphid",
+        "unlock_key": "creature:withered-aphid",
+        "source": "game/includes/data/trek_creatures.txt:19, col 7",
+        "accuracy": [
+            {
+                "claim": "Hint: Defeat or befriend it on an adventure.",
+                "problem": "This creature is only met on the Withering trek, not on an adventure, and trek fights have no befriending.",
+                "evidence": "creatures.landscapes = trek, active = 0 (trek_data.php:569-573 keeps trek creatures off roads); trek_fight.php:1207-1208 unlocks the page on defeat only (peaceful => 0); hint comes from adventure_data.php:465.",
+                "fix": "Hint: Defeat it on the Withering trek.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A grey, papery aphid. Blight has dried it out and made it mean.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 574,
+        "title": "Red Fox",
+        "unlock_key": "creature:red-fox",
+        "source": "game/includes/data/creatures.txt:36, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Fox Pelt, Fox Fang, Bushy Tuft.",
+                "problem": "The page does not list Wild Strawberries, Silver Brush.",
+                "evidence": "creature_drops JOIN items for red-fox: Fox Pelt 60%, Fox Fang 30%, Bushy Tuft 20%, Wild Strawberries 20% (only in NA/NWE/EE), Silver Brush 2%.",
+                "fix": "[b]Can drop:[/b] Fox Pelt, Fox Fang, Bushy Tuft, Wild Strawberries, Silver Brush.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "To a gnome, a fox is a dragon with a smile.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 575,
+        "title": "Raccoon",
+        "unlock_key": "creature:raccoon",
+        "source": "game/includes/data/creatures.txt:37, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Raccoon Pelt, Stolen Bauble.",
+                "problem": "The page does not list Crab Claw, Shiny Trinket.",
+                "evidence": "creature_drops JOIN items for raccoon: Raccoon Pelt 50%, Stolen Bauble 25%, Crab Claw 20% (only in EE), Shiny Trinket 3%.",
+                "fix": "[b]Can drop:[/b] Raccoon Pelt, Stolen Bauble, Crab Claw, Shiny Trinket.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A masked bandit with clever hands.",
+        "new_description": "A masked bandit with clever hands, who washes everything it steals and so considers itself honest.",
+        "note": "Was a stock phrase."
+    },
+    {
+        "id": 577,
+        "title": "Arctic Fox",
+        "unlock_key": "creature:arctic-fox",
+        "source": "game/includes/data/creatures.txt:39, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] White Pelt, Fox Fang.",
+                "problem": "The page does not list Lemming Fluff, Snowy Plume.",
+                "evidence": "creature_drops JOIN items for arctic-fox: White Pelt 60%, Fox Fang 30%, Lemming Fluff 25% (only in EE), Snowy Plume 2%.",
+                "fix": "[b]Can drop:[/b] White Pelt, Fox Fang, Lemming Fluff, Snowy Plume.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A ghost of the snow.",
+        "new_description": "A ghost of the snow. You notice the black nose first, and by then it has noticed all of you.",
+        "note": "Was a four-word label."
+    },
+    {
+        "id": 609,
+        "title": "Poison Dart Frog",
+        "unlock_key": "creature:poison-dart-frog",
+        "source": "game/includes/data/creatures.txt:73, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Frog Skin, Morpho Scales, Fiddleheads.",
+                "problem": "The page names Fiddleheads, which is not the name of any item it drops (the real item is named differently); the page does not list Fiddlehead Ferns, Bromeliad Seeds, Jade Eye.",
+                "evidence": "creature_drops JOIN items for poison-dart-frog: Frog Skin 55%, Morpho Scales 6%, Fiddlehead Ferns 30%, Bromeliad Seeds 15%, Jade Eye 2%.",
+                "fix": "[b]Can drop:[/b] Frog Skin, Morpho Scales, Fiddlehead Ferns, Bromeliad Seeds, Jade Eye.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Jewel-bright and very sure of itself. Admire it from two gnome-lengths away.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1560,
+        "title": "Pill Bug Brute",
+        "unlock_key": "creature:pill-bug-brute",
+        "source": "game/includes/data/trek_creatures.txt:14, col 7",
+        "accuracy": [
+            {
+                "claim": "Hint: Defeat or befriend it on an adventure.",
+                "problem": "This creature is only met on the Withering trek, not on an adventure, and trek fights have no befriending.",
+                "evidence": "creatures.landscapes = trek, active = 0 (trek_data.php:569-573 keeps trek creatures off roads); trek_fight.php:1207-1208 unlocks the page on defeat only (peaceful => 0); hint comes from adventure_data.php:465.",
+                "fix": "Hint: Defeat it on the Withering trek.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Rolls into a ball, then rolls into you.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1564,
+        "title": "Dew Leech",
+        "unlock_key": "creature:dew-leech",
+        "source": "game/includes/data/trek_creatures.txt:18, col 7",
+        "accuracy": [
+            {
+                "claim": "Hint: Defeat or befriend it on an adventure.",
+                "problem": "This creature is only met on the Withering trek, not on an adventure, and trek fights have no befriending.",
+                "evidence": "creatures.landscapes = trek, active = 0 (trek_data.php:569-573 keeps trek creatures off roads); trek_fight.php:1207-1208 unlocks the page on defeat only (peaceful => 0); hint comes from adventure_data.php:465.",
+                "fix": "Hint: Defeat it on the Withering trek.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A pale leech that drinks from the clean pools and keeps the water for itself.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1566,
+        "title": "Rot Snail",
+        "unlock_key": "creature:rot-snail",
+        "source": "game/includes/data/trek_creatures.txt:20, col 7",
+        "accuracy": [
+            {
+                "claim": "Hint: Defeat or befriend it on an adventure.",
+                "problem": "This creature is only met on the Withering trek, not on an adventure, and trek fights have no befriending.",
+                "evidence": "creatures.landscapes = trek, active = 0 (trek_data.php:569-573 keeps trek creatures off roads); trek_fight.php:1207-1208 unlocks the page on defeat only (peaceful => 0); hint comes from adventure_data.php:465.",
+                "fix": "Hint: Defeat it on the Withering trek.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Its shell is soft and black, and the trail it leaves kills grass.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1567,
+        "title": "Ashen Ant",
+        "unlock_key": "creature:ashen-ant",
+        "source": "game/includes/data/trek_creatures.txt:21, col 7",
+        "accuracy": [
+            {
+                "claim": "Hint: Defeat or befriend it on an adventure.",
+                "problem": "This creature is only met on the Withering trek, not on an adventure, and trek fights have no befriending.",
+                "evidence": "creatures.landscapes = trek, active = 0 (trek_data.php:569-573 keeps trek creatures off roads); trek_fight.php:1207-1208 unlocks the page on defeat only (peaceful => 0); hint comes from adventure_data.php:465.",
+                "fix": "Hint: Defeat it on the Withering trek.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "An ant the colour of cold ashes. It no longer follows the scent trail, only you.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 576,
+        "title": "Tawny Owl",
+        "unlock_key": "creature:tawny-owl",
+        "source": "game/includes/data/creatures.txt:38, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Owl Feather, Owl Pellet.",
+                "problem": "The page does not list Moth Wing, Letter for the Owl.",
+                "evidence": "creature_drops JOIN items for tawny-owl: Owl Feather 70%, Owl Pellet 40%, Moth Wing 25% (only in MENA), Letter for the Owl 2%.",
+                "fix": "[b]Can drop:[/b] Owl Feather, Owl Pellet, Moth Wing, Letter for the Owl.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Silent wings in the dark. Listen for them.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 666,
+        "title": "Natterjack Chorus",
+        "unlock_key": "creature:natterjack-chorus",
+        "source": "game/includes/data/pf_creatures.txt:57, col 16",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Natterjack Skin, Sea Thrift, Samphire, Toad Jewel.",
+                "problem": "The page names Sea Thrift, which is not the name of any item it drops (the real item is named differently); the page does not list Cut Sea Thrift.",
+                "evidence": "creature_drops JOIN items for natterjack-chorus: Natterjack Skin 55%, Cut Sea Thrift 40%, Samphire 20% (only in MENA/EA), Toad Jewel 2%.",
+                "fix": "[b]Can drop:[/b] Natterjack Skin, Cut Sea Thrift, Samphire, Toad Jewel.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A loud little toad that sings from the dune pools all night and does not mean it as a lullaby.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 751,
+        "title": "Fennec",
+        "unlock_key": "creature:fennec",
+        "source": "game/includes/data/pf_creatures.txt:155, col 16",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Fennec Ear, Desert Sage, Date Palm, Mirage Marble.",
+                "problem": "The page names Date Palm, which is not the name of any item it drops (the real item is named differently); the page does not list Dates.",
+                "evidence": "creature_drops JOIN items for fennec: Fennec Ear 55%, Desert Sage 40%, Dates 20% (only in MENA), Mirage Marble 2%.",
+                "fix": "[b]Can drop:[/b] Fennec Ear, Desert Sage, Dates, Mirage Marble.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "The smallest fox with the biggest ears. It hears you coming from the next dune and has already thought of something.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1561,
+        "title": "Root Weevil",
+        "unlock_key": "creature:root-weevil",
+        "source": "game/includes/data/trek_creatures.txt:15, col 7",
+        "accuracy": [
+            {
+                "claim": "Hint: Defeat or befriend it on an adventure.",
+                "problem": "This creature is only met on the Withering trek, not on an adventure, and trek fights have no befriending.",
+                "evidence": "creatures.landscapes = trek, active = 0 (trek_data.php:569-573 keeps trek creatures off roads); trek_fight.php:1207-1208 unlocks the page on defeat only (peaceful => 0); hint comes from adventure_data.php:465.",
+                "fix": "Hint: Defeat it on the Withering trek.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A long-snouted gnawer of anything that used to grow.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1562,
+        "title": "Mole Cricket",
+        "unlock_key": "creature:mole-cricket",
+        "source": "game/includes/data/trek_creatures.txt:16, col 7",
+        "accuracy": [
+            {
+                "claim": "Hint: Defeat or befriend it on an adventure.",
+                "problem": "This creature is only met on the Withering trek, not on an adventure, and trek fights have no befriending.",
+                "evidence": "creatures.landscapes = trek, active = 0 (trek_data.php:569-573 keeps trek creatures off roads); trek_fight.php:1207-1208 unlocks the page on defeat only (peaceful => 0); hint comes from adventure_data.php:465.",
+                "fix": "Hint: Defeat it on the Withering trek.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A shovel-clawed cricket that digs up from underneath.",
+        "new_description": "A shovel-clawed cricket that digs up from underneath, usually just where you were about to stand.",
+        "note": "Was functional."
+    },
+    {
+        "id": 1563,
+        "title": "Grubfield Beetle",
+        "unlock_key": "creature:grub-beetle",
+        "source": "game/includes/data/trek_creatures.txt:17, col 7",
+        "accuracy": [
+            {
+                "claim": "Hint: Defeat or befriend it on an adventure.",
+                "problem": "This creature is only met on the Withering trek, not on an adventure, and trek fights have no befriending.",
+                "evidence": "creatures.landscapes = trek, active = 0 (trek_data.php:569-573 keeps trek creatures off roads); trek_fight.php:1207-1208 unlocks the page on defeat only (peaceful => 0); hint comes from adventure_data.php:465.",
+                "fix": "Hint: Defeat it on the Withering trek.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A glossy black beetle that guards the soft soil. Something glints under its wing case.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1571,
+        "title": "Clay Crawler",
+        "unlock_key": "creature:clay-crawler",
+        "source": "game/includes/data/trek_creatures_ch2.txt:6, col 7",
+        "accuracy": [
+            {
+                "claim": "Hint: Defeat or befriend it on an adventure.",
+                "problem": "This creature is only met on the Withering trek, not on an adventure, and trek fights have no befriending.",
+                "evidence": "creatures.landscapes = trek, active = 0 (trek_data.php:569-573 keeps trek creatures off roads); trek_fight.php:1207-1208 unlocks the page on defeat only (peaceful => 0); hint comes from adventure_data.php:465.",
+                "fix": "Hint: Defeat it on the Withering trek.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A pale little grub in a crust of grey-brown clay. It crawls along the wall and does not know why it is cross.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 578,
+        "title": "Badger",
+        "unlock_key": "creature:badger",
+        "source": "game/includes/data/creatures.txt:40, col 7",
+        "accuracy": [
+            {
+                "claim": "An armoured digger",
+                "problem": "Badgers are not armoured; they have loose, thick skin and fur but no plates or shell.",
+                "evidence": "Real-world: European badger (Meles meles) has no armour.",
+                "fix": "Drop 'armoured' (see rewrite).",
+                "confidence": "medium"
+            },
+            {
+                "claim": "[b]Can drop:[/b] Badger Pelt, Badger Claw.",
+                "problem": "The page does not list Morel, Flint Nodule.",
+                "evidence": "creature_drops JOIN items for badger: Badger Pelt 60%, Badger Claw 40%, Morel 20% (only in MENA), Flint Nodule 3%.",
+                "fix": "[b]Can drop:[/b] Badger Pelt, Badger Claw, Morel, Flint Nodule.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "An armoured digger who does not like visitors.",
+        "new_description": "A broad, stripe-faced digger who keeps a very tidy sett and does not like visitors.",
+        "note": "Fixes 'armoured' (badgers have no armour)."
+    },
+    {
+        "id": 579,
+        "title": "Mire Toad",
+        "unlock_key": "creature:mire-toad",
+        "source": "game/includes/data/creatures.txt:41, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Mire Hide, Toad Jewel.",
+                "problem": "The page does not list Croak Sac, Marsh Pearl.",
+                "evidence": "creature_drops JOIN items for mire-toad: Mire Hide 60%, Toad Jewel 5%, Croak Sac 25% (only in EA), Marsh Pearl 3%.",
+                "fix": "[b]Can drop:[/b] Mire Hide, Toad Jewel, Croak Sac, Marsh Pearl.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Ancient, warty, and much bigger than it has any right to be.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 612,
+        "title": "Ptarmigan Flock",
+        "unlock_key": "creature:ptarmigan-flock",
+        "source": "game/includes/data/creatures.txt:76, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Bright Feather, Cottongrass, Pretty Feather.",
+                "problem": "The page does not list Cut Heather, Snowy Plume.",
+                "evidence": "creature_drops JOIN items for ptarmigan-flock: Bright Feather 55%, Cottongrass 35%, Pretty Feather 15%, Cut Heather 15%, Snowy Plume 2%.",
+                "fix": "[b]Can drop:[/b] Bright Feather, Cottongrass, Pretty Feather, Cut Heather, Snowy Plume.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "White in winter, brown in summer, and cross in every season.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 701,
+        "title": "Fire Ant Raiders",
+        "unlock_key": "creature:fire-ant-raiders",
+        "source": "game/includes/data/pf_creatures.txt:95, col 16",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Fire Ant Venom Sac, Mesquite Pods, Sunflower, Amber Seed.",
+                "problem": "The page names Sunflower, which is not the name of any item it drops (the real item is named differently); the page does not list Sunflower Kernels.",
+                "evidence": "creature_drops JOIN items for fire-ant-raiders: Fire Ant Venom Sac 55%, Mesquite Pods 40%, Sunflower Kernels 20% (only in EA/CSA), Amber Seed 3%.",
+                "fix": "[b]Can drop:[/b] Fire Ant Venom Sac, Mesquite Pods, Sunflower Kernels, Amber Seed.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Red ants that march in a line and burn where they bite. They raid whatever smells of sugar, and that includes gnomes.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 735,
+        "title": "Tern Squadron",
+        "unlock_key": "creature:tern-squadron",
+        "source": "game/includes/data/pf_creatures.txt:135, col 16",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Tern Plume, Sardine, Sea Thrift, Pearl.",
+                "problem": "The page names Sea Thrift, which is not the name of any item it drops (the real item is named differently); the page does not list Cut Sea Thrift.",
+                "evidence": "creature_drops JOIN items for tern-squadron: Tern Plume 55%, Sardine 40%, Cut Sea Thrift 18% (only in MENA), Pearl 3%.",
+                "fix": "[b]Can drop:[/b] Tern Plume, Sardine, Cut Sea Thrift, Pearl.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A squadron of terns stoops from nowhere, one after another, aimed at your head. They are annoyed at the idea of you.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1568,
+        "title": "Stag Beetle Patrol",
+        "unlock_key": "creature:stag-beetle-patrol",
+        "source": "game/includes/data/trek_creatures.txt:22, col 7",
+        "accuracy": [
+            {
+                "claim": "Hint: Defeat or befriend it on an adventure.",
+                "problem": "This creature is only met on the Withering trek, not on an adventure, and trek fights have no befriending.",
+                "evidence": "creatures.landscapes = trek, active = 0 (trek_data.php:569-573 keeps trek creatures off roads); trek_fight.php:1207-1208 unlocks the page on defeat only (peaceful => 0); hint comes from adventure_data.php:465.",
+                "fix": "Hint: Defeat it on the Withering trek.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Captain Bracken’s old watch, sick with blight and still walking its beat.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1572,
+        "title": "Page Silverfish",
+        "unlock_key": "creature:page-silverfish",
+        "source": "game/includes/data/trek_creatures_ch2.txt:7, col 7",
+        "accuracy": [
+            {
+                "claim": "Hint: Defeat or befriend it on an adventure.",
+                "problem": "This creature is only met on the Withering trek, not on an adventure, and trek fights have no befriending.",
+                "evidence": "creatures.landscapes = trek, active = 0 (trek_data.php:569-573 keeps trek creatures off roads); trek_fight.php:1207-1208 unlocks the page on defeat only (peaceful => 0); hint comes from adventure_data.php:465.",
+                "fix": "Hint: Defeat it on the Withering trek.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A silver nibbler, no longer than a thumb, with a clay-grey back. It only wants to read your pockets.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1573,
+        "title": "Mud Crayfish",
+        "unlock_key": "creature:mud-crayfish",
+        "source": "game/includes/data/trek_creatures_ch2.txt:8, col 7",
+        "accuracy": [
+            {
+                "claim": "Hint: Defeat or befriend it on an adventure.",
+                "problem": "This creature is only met on the Withering trek, not on an adventure, and trek fights have no befriending.",
+                "evidence": "creatures.landscapes = trek, active = 0 (trek_data.php:569-573 keeps trek creatures off roads); trek_fight.php:1207-1208 unlocks the page on defeat only (peaceful => 0); hint comes from adventure_data.php:465.",
+                "fix": "Hint: Defeat it on the Withering trek.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A crayfish the colour of a flowerpot, snapping at anything that moves in its puddle.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 580,
+        "title": "Tide Crab Knight",
+        "unlock_key": "creature:tide-crab-knight",
+        "source": "game/includes/data/creatures.txt:42, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Tide Shell, Pearl.",
+                "problem": "The page does not list Crab Claw, Lagoon Glass Bead.",
+                "evidence": "creature_drops JOIN items for tide-crab-knight: Tide Shell 50%, Pearl 10%, Crab Claw 25% (only in SE/CB/MENA), Lagoon Glass Bead 3%.",
+                "fix": "[b]Can drop:[/b] Tide Shell, Pearl, Crab Claw, Lagoon Glass Bead.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Wears a shell like plate armour and duels anything on its beach.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 648,
+        "title": "Cane Toad",
+        "unlock_key": "creature:cane-toad",
+        "source": "game/includes/data/pf_creatures.txt:34, col 16",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Toad Gland, Sugarcane, Water Spinach, Toad Jewel.",
+                "problem": "The page names Sugarcane, which is not the name of any item it drops (the real item is named differently); the page does not list Sugarcane Stalks.",
+                "evidence": "creature_drops JOIN items for cane-toad: Toad Gland 50%, Sugarcane Stalks 40%, Water Spinach 18% (only in EA/CSA), Toad Jewel 2%.",
+                "fix": "[b]Can drop:[/b] Toad Gland, Sugarcane Stalks, Water Spinach, Toad Jewel.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A big dry-skinned toad, out on the road at night, with a gland behind each eye that no gnome should lick.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 744,
+        "title": "Cactus Beast",
+        "unlock_key": "creature:cactus-beast",
+        "source": "game/includes/data/pf_creatures.txt:147, col 16",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Cactus Spine, Prickly Pear Cactus, Cactus Bloom, Desert Rose Stone.",
+                "problem": "The page names Prickly Pear Cactus, which is not the name of any item it drops (the real item is named differently); the page does not list Prickly Pears.",
+                "evidence": "creature_drops JOIN items for cactus-beast: Cactus Spine 55%, Prickly Pears 40%, Cactus Bloom 20% (only in MENA), Desert Rose Stone 3%.",
+                "fix": "[b]Can drop:[/b] Cactus Spine, Prickly Pears, Cactus Bloom, Desert Rose Stone.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A walking barrel cactus with a pink flower on its head. It keeps a gallon of water in its middle and some very sharp ideas.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 788,
+        "title": "Thorny Devil",
+        "unlock_key": "creature:thorny-devil",
+        "source": "game/includes/data/pf_creatures.txt:200, col 16",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Thorny Devil Spike, Ant Chitin, Prickly Pear Cactus, Desert Gem.",
+                "problem": "The page names Prickly Pear Cactus, which is not the name of any item it drops (the real item is named differently); the page does not list Prickly Pears.",
+                "evidence": "creature_drops JOIN items for thorny-devil: Thorny Devil Spike 55%, Ant Chitin 40%, Prickly Pears 20% (only in MENA), Desert Gem 3%.",
+                "fix": "[b]Can drop:[/b] Thorny Devil Spike, Ant Chitin, Prickly Pears, Desert Gem.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A lizard covered in spikes that drinks dew with its skin and eats ants by the thousand. It is a very small dragon.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1569,
+        "title": "Blight Mother",
+        "unlock_key": "creature:blight-mother",
+        "source": "game/includes/data/trek_creatures.txt:23, col 7",
+        "accuracy": [
+            {
+                "claim": "Hint: Defeat or befriend it on an adventure.",
+                "problem": "This creature is only met on the Withering trek, not on an adventure, and trek fights have no befriending.",
+                "evidence": "creatures.landscapes = trek, active = 0 (trek_data.php:569-573 keeps trek creatures off roads); trek_fight.php:1207-1208 unlocks the page on defeat only (peaceful => 0); hint comes from adventure_data.php:465.",
+                "fix": "Hint: Defeat it on the Withering trek.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A swollen aphid queen, grey and glistening, who pours out blighted young.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1570,
+        "title": "Gloomtooth",
+        "unlock_key": "creature:gloomtooth",
+        "source": "game/includes/data/trek_creatures.txt:24, col 7",
+        "accuracy": [
+            {
+                "claim": "Hint: Defeat or befriend it on an adventure.",
+                "problem": "This creature is only met on the Withering trek, not on an adventure, and trek fights have no befriending.",
+                "evidence": "creatures.landscapes = trek, active = 0 (trek_data.php:569-573 keeps trek creatures off roads); trek_fight.php:1207-1208 unlocks the page on defeat only (peaceful => 0); hint comes from adventure_data.php:465.",
+                "fix": "Hint: Defeat it on the Withering trek.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A blind old mole with a blackened muzzle. His digging made every tunnel down here.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1574,
+        "title": "Spadefoot Toad",
+        "unlock_key": "creature:spadefoot-toad",
+        "source": "game/includes/data/trek_creatures_ch2.txt:9, col 7",
+        "accuracy": [
+            {
+                "claim": "Hint: Defeat or befriend it on an adventure.",
+                "problem": "This creature is only met on the Withering trek, not on an adventure, and trek fights have no befriending.",
+                "evidence": "creatures.landscapes = trek, active = 0 (trek_data.php:569-573 keeps trek creatures off roads); trek_fight.php:1207-1208 unlocks the page on defeat only (peaceful => 0); hint comes from adventure_data.php:465.",
+                "fix": "Hint: Defeat it on the Withering trek.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A fat toad with a spade on each hind foot, digging out of the wall wearing a coat of clay.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1577,
+        "title": "Dimwing Moth",
+        "unlock_key": "creature:dimwing-moth",
+        "source": "game/includes/data/trek_creatures_ch2b.txt:9, col 7",
+        "accuracy": [
+            {
+                "claim": "Hint: Defeat or befriend it on an adventure.",
+                "problem": "This creature is only met on the Withering trek, not on an adventure, and trek fights have no befriending.",
+                "evidence": "creatures.landscapes = trek, active = 0 (trek_data.php:569-573 keeps trek creatures off roads); trek_fight.php:1207-1208 unlocks the page on defeat only (peaceful => 0); hint comes from adventure_data.php:465.",
+                "fix": "Hint: Defeat it on the Withering trek.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A pale moth with clay-grey wings that only beat when nobody is looking. It is drawn to the glow crystals and to your lantern.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 581,
+        "title": "Moss Golem",
+        "unlock_key": "creature:moss-golem",
+        "source": "game/includes/data/creatures.txt:43, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Living Moss, Golem Pebble, a local seed.",
+                "problem": "The page does not list Giant Fern Spores, Geode.",
+                "evidence": "creature_drops JOIN items for moss-golem: Living Moss 70%, Golem Pebble 30%, a local seed 10%, Giant Fern Spores 20% (only in EA), Geode 3%.",
+                "fix": "[b]Can drop:[/b] Living Moss, Golem Pebble, a local seed, Giant Fern Spores, Geode.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A boulder that woke up covered in moss and opinions.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 613,
+        "title": "Bog Pike",
+        "unlock_key": "creature:bog-pike",
+        "source": "game/includes/data/creatures.txt:77, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Perch, Eel Skin, Bog Peat.",
+                "problem": "The page names Perch, which is not the name of any item it drops (the real item is named differently); the page does not list River Perch, Minnow, Golden Carp.",
+                "evidence": "creature_drops JOIN items for bog-pike: River Perch 55%, Eel Skin 30%, Bog Peat 25%, Minnow 25% (only in EA), Golden Carp 3%.",
+                "fix": "[b]Can drop:[/b] River Perch, Eel Skin, Bog Peat, Minnow, Golden Carp.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A long-toothed fish that lunges from the reeds at anything dangling a boot.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 614,
+        "title": "Gila Dragon",
+        "unlock_key": "creature:desert-gila-dragon",
+        "source": "game/includes/data/creatures.txt:78, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Lizard Scale, Scarab Shell, Desert Rose Stone.",
+                "problem": "The page does not list Scorpion Stinger, Mirage Marble.",
+                "evidence": "creature_drops JOIN items for desert-gila-dragon: Lizard Scale 55%, Scarab Shell 30%, Desert Rose Stone 15%, Scorpion Stinger 20%, Mirage Marble 2%.",
+                "fix": "[b]Can drop:[/b] Lizard Scale, Scarab Shell, Desert Rose Stone, Scorpion Stinger, Mirage Marble.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Pink and black and slow, until it isn't. Its bite stays with you.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 662,
+        "title": "Macaque Troop",
+        "unlock_key": "creature:macaque-troop",
+        "source": "game/includes/data/pf_creatures.txt:53, col 16",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Macaque Hair, Chestnut, Persimmon, Stolen Bauble.",
+                "problem": "The page names Chestnut, which is not the name of any item it drops (the real item is named differently); the page does not list Chestnuts.",
+                "evidence": "creature_drops JOIN items for macaque-troop: Macaque Hair 50%, Chestnuts 40%, Persimmon 20% (only in EA), Stolen Bauble 3%.",
+                "fix": "[b]Can drop:[/b] Macaque Hair, Chestnuts, Persimmon, Stolen Bauble.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A noisy, quick-fingered troop on the mountain slopes, with an elder who shoves you out of the way first.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 759,
+        "title": "Palm Thief Crab",
+        "unlock_key": "creature:palm-thief-crab",
+        "source": "game/includes/data/pf_creatures.txt:163, col 16",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Crab Claw, Coir Fibre, Pandanus, Pearl.",
+                "problem": "The page names Pandanus, which is not the name of any item it drops (the real item is named differently); the page does not list Pandanus Fruit.",
+                "evidence": "creature_drops JOIN items for palm-thief-crab: Crab Claw 55%, Coir Fibre 40%, Pandanus Fruit 20%, Pearl 3%.",
+                "fix": "[b]Can drop:[/b] Crab Claw, Coir Fibre, Pandanus Fruit, Pearl.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Climbs the palm at dusk, takes what it fancies, and sits behind it. Its claws open a coconut and a gnome in one go.",
+        "new_description": "Climbs the palm at dusk, takes what it fancies, and sits on it until morning. Its claws can open a coconut, so a gnome is no trouble.",
+        "note": "'sits behind it' and 'a coconut and a gnome in one go' were unclear."
+    },
+    {
+        "id": 779,
+        "title": "Glass Frog",
+        "unlock_key": "creature:glass-frog",
+        "source": "game/includes/data/pf_creatures.txt:189, col 16",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Clear Frog Skin, Bromeliad Seeds, Moth Orchid, Dew Pearl.",
+                "problem": "The page names Moth Orchid, which is not the name of any item it drops (the real item is named differently); the page does not list Cut Moth Orchid.",
+                "evidence": "creature_drops JOIN items for glass-frog: Clear Frog Skin 55%, Bromeliad Seeds 40%, Cut Moth Orchid 18%, Dew Pearl 3%.",
+                "fix": "[b]Can drop:[/b] Clear Frog Skin, Bromeliad Seeds, Cut Moth Orchid, Dew Pearl.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A small green frog with a clear belly and a very clear opinion of your finger.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1575,
+        "title": "Claybound Millipede",
+        "unlock_key": "creature:claybound-millipede",
+        "source": "game/includes/data/trek_creatures_ch2.txt:10, col 7",
+        "accuracy": [
+            {
+                "claim": "Hint: Defeat or befriend it on an adventure.",
+                "problem": "This creature is only met on the Withering trek, not on an adventure, and trek fights have no befriending.",
+                "evidence": "creatures.landscapes = trek, active = 0 (trek_data.php:569-573 keeps trek creatures off roads); trek_fight.php:1207-1208 unlocks the page on defeat only (peaceful => 0); hint comes from adventure_data.php:465.",
+                "fix": "Hint: Defeat it on the Withering trek.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A long, slow millipede in a clay shell that rattles as it goes. It is a patrol of one.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1578,
+        "title": "Cistern Newt",
+        "unlock_key": "creature:cistern-newt",
+        "source": "game/includes/data/trek_creatures_ch2b.txt:10, col 7",
+        "accuracy": [
+            {
+                "claim": "Hint: Defeat or befriend it on an adventure.",
+                "problem": "This creature is only met on the Withering trek, not on an adventure, and trek fights have no befriending.",
+                "evidence": "creatures.landscapes = trek, active = 0 (trek_data.php:569-573 keeps trek creatures off roads); trek_fight.php:1207-1208 unlocks the page on defeat only (peaceful => 0); hint comes from adventure_data.php:465.",
+                "fix": "Hint: Defeat it on the Withering trek.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A long dark newt with a clay-slick back, raised in the old cistern. Its sour breath smells of vinegar and old pennies.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1582,
+        "title": "Shale Slater",
+        "unlock_key": "creature:shale-slater",
+        "source": "game/includes/data/trek_creatures_ch3.txt:7, col 7",
+        "accuracy": [
+            {
+                "claim": "Hint: Defeat or befriend it on an adventure.",
+                "problem": "This creature is only met on the Withering trek, not on an adventure, and trek fights have no befriending.",
+                "evidence": "creatures.landscapes = trek, active = 0 (trek_data.php:569-573 keeps trek creatures off roads); trek_fight.php:1207-1208 unlocks the page on defeat only (peaceful => 0); hint comes from adventure_data.php:465.",
+                "fix": "Hint: Defeat it on the Withering trek.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A pale woodlouse the colour of slate that rolls into a ball at the first sign of trouble. Today it rolls at you.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 615,
+        "title": "Cliff Ram",
+        "unlock_key": "creature:cliff-ram",
+        "source": "game/includes/data/creatures.txt:79, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Goat Hair, Slate Shard, Frost Crystal.",
+                "problem": "The page does not list Tuft of Fleece, Geode.",
+                "evidence": "creature_drops JOIN items for cliff-ram: Goat Hair 60%, Slate Shard 30%, Frost Crystal 8%, Tuft of Fleece 25% (only in EA), Geode 3%.",
+                "fix": "[b]Can drop:[/b] Goat Hair, Slate Shard, Frost Crystal, Tuft of Fleece, Geode.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Lowers its curled horns and treats the ledge as private property.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 616,
+        "title": "Grumpy Wolverine",
+        "unlock_key": "creature:wolverine",
+        "source": "game/includes/data/creatures.txt:80, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] White Pelt, Badger Claw, Frost Crystal.",
+                "problem": "The page does not list Lemming Fluff, Golden Talon.",
+                "evidence": "creature_drops JOIN items for wolverine: White Pelt 50%, Badger Claw 35%, Frost Crystal 10%, Lemming Fluff 20% (only in EA), Golden Talon 2%.",
+                "fix": "[b]Can drop:[/b] White Pelt, Badger Claw, Frost Crystal, Lemming Fluff, Golden Talon.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Small for a large foe and furious about it.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 617,
+        "title": "Wild Boar",
+        "unlock_key": "creature:wild-boar",
+        "source": "game/includes/data/creatures.txt:81, col 7",
+        "accuracy": [
+            {
+                "claim": "and your plot looks like next.",
+                "problem": "Broken grammar: the sentence ends 'looks like next' with no noun.",
+                "evidence": "creatures.txt:81 col 7",
+                "fix": "'...and your plot looks like the next furrow.'",
+                "confidence": "high"
+            },
+            {
+                "claim": "[b]Can drop:[/b] Leaf Mould Clump, Oak Gall, a local seed.",
+                "problem": "The page does not list Hazelnuts, Black Truffle.",
+                "evidence": "creature_drops JOIN items for wild-boar: Leaf Mould Clump 55%, Oak Gall 30%, a local seed 8%, Hazelnuts 25% (only in EA), Black Truffle 3%.",
+                "fix": "[b]Can drop:[/b] Leaf Mould Clump, Oak Gall, a local seed, Hazelnuts, Black Truffle.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Roots up the acorn path like a plough with bristles, and your plot looks like next.",
+        "new_description": "Roots up the acorn path like a plough with bristles, and your plot looks like the next furrow.",
+        "note": "Fixes the broken ending 'looks like next'."
+    },
+    {
+        "id": 618,
+        "title": "Pelican Parliament",
+        "unlock_key": "creature:pelican-parliament",
+        "source": "game/includes/data/creatures.txt:82, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Long Feather, Sardine, Sea Glass.",
+                "problem": "The page does not list Mackerel, Seaside Stationery.",
+                "evidence": "creature_drops JOIN items for pelican-parliament: Long Feather 55%, Sardine 45%, Sea Glass 8%, Mackerel 25% (only in EA), Seaside Stationery 3%.",
+                "fix": "[b]Can drop:[/b] Long Feather, Sardine, Sea Glass, Mackerel, Seaside Stationery.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A solemn committee of bills. Motion carried: you are lunch.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 663,
+        "title": "Tanuki",
+        "unlock_key": "creature:tanuki",
+        "source": "game/includes/data/pf_creatures.txt:54, col 16",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Tanuki Pelt, Hazelnut, Plum, Pocket Whistle.",
+                "problem": "The page names Hazelnut, which is not the name of any item it drops (the real item is named differently); the page does not list Hazelnuts.",
+                "evidence": "creature_drops JOIN items for tanuki: Tanuki Pelt 55%, Hazelnuts 40%, Plum 20% (only in EA), Pocket Whistle 3%.",
+                "fix": "[b]Can drop:[/b] Tanuki Pelt, Hazelnuts, Plum, Pocket Whistle.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A round, whiskered forager that disguises itself as a stump, a kettle or a gnome. Its belly makes a lovely drum.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 695,
+        "title": "Turkey Vulture",
+        "unlock_key": "creature:turkey-vulture",
+        "source": "game/includes/data/pf_creatures.txt:87, col 16",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Vulture Feather, Sunflower, Desert Glass, Eagle Down.",
+                "problem": "The page names Sunflower, which is not the name of any item it drops (the real item is named differently); the page does not list Sunflower Kernels.",
+                "evidence": "creature_drops JOIN items for turkey-vulture: Vulture Feather 55%, Sunflower Kernels 40%, Desert Glass 20% (only in EA), Eagle Down 3%.",
+                "fix": "[b]Can drop:[/b] Vulture Feather, Sunflower Kernels, Desert Glass, Eagle Down.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A red-headed glider that rides the thermals above the carrion and somehow dodges everything on the ground.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 730,
+        "title": "Basilisk Runner",
+        "unlock_key": "creature:basilisk-runner",
+        "source": "game/includes/data/pf_creatures.txt:129, col 16",
+        "accuracy": [],
+        "old_description": "A crested lizard that runs across the pond on its hind legs. It stops only once you are too slow to catch.",
+        "new_description": "A crested lizard that runs across the pond on its hind legs. It only stops once you are well out of puff.",
+        "note": "Second sentence was muddled."
+    },
+    {
+        "id": 765,
+        "title": "Komodo Pup",
+        "unlock_key": "creature:komodo-pup",
+        "source": "game/includes/data/pf_creatures.txt:170, col 16",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Komodo Pup Scute, Sea Salt, Pandanus, Pearl.",
+                "problem": "The page names Pandanus, which is not the name of any item it drops (the real item is named differently); the page does not list Pandanus Fruit.",
+                "evidence": "creature_drops JOIN items for komodo-pup: Komodo Pup Scute 55%, Sea Salt 40%, Pandanus Fruit 20% (only in SEA), Pearl 2%.",
+                "fix": "[b]Can drop:[/b] Komodo Pup Scute, Sea Salt, Pandanus Fruit, Pearl.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A young komodo that has learnt to trip things and not yet to share. It keeps low and watches.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1579,
+        "title": "Drumming Cricket",
+        "unlock_key": "creature:drumming-cricket",
+        "source": "game/includes/data/trek_creatures_ch2b.txt:11, col 7",
+        "accuracy": [
+            {
+                "claim": "Hint: Defeat or befriend it on an adventure.",
+                "problem": "This creature is only met on the Withering trek, not on an adventure, and trek fights have no befriending.",
+                "evidence": "creatures.landscapes = trek, active = 0 (trek_data.php:569-573 keeps trek creatures off roads); trek_fight.php:1207-1208 unlocks the page on defeat only (peaceful => 0); hint comes from adventure_data.php:465.",
+                "fix": "Hint: Defeat it on the Withering trek.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A fat cricket in a crust of clay that drums its wings on the walls. Nobody told it the beat has stopped meaning anything.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1583,
+        "title": "Quartz Snail",
+        "unlock_key": "creature:quartz-snail",
+        "source": "game/includes/data/trek_creatures_ch3.txt:8, col 7",
+        "accuracy": [
+            {
+                "claim": "Hint: Defeat or befriend it on an adventure.",
+                "problem": "This creature is only met on the Withering trek, not on an adventure, and trek fights have no befriending.",
+                "evidence": "creatures.landscapes = trek, active = 0 (trek_data.php:569-573 keeps trek creatures off roads); trek_fight.php:1207-1208 unlocks the page on defeat only (peaceful => 0); hint comes from adventure_data.php:465.",
+                "fix": "Hint: Defeat it on the Withering trek.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A slow snail with a shell of tiny crystals that chime when it turns. It looks sleepy and snaps anyway.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1584,
+        "title": "Pale Olm",
+        "unlock_key": "creature:pale-olm",
+        "source": "game/includes/data/trek_creatures_ch3.txt:9, col 7",
+        "accuracy": [
+            {
+                "claim": "Hint: Defeat or befriend it on an adventure.",
+                "problem": "This creature is only met on the Withering trek, not on an adventure, and trek fights have no befriending.",
+                "evidence": "creatures.landscapes = trek, active = 0 (trek_data.php:569-573 keeps trek creatures off roads); trek_fight.php:1207-1208 unlocks the page on defeat only (peaceful => 0); hint comes from adventure_data.php:465.",
+                "fix": "Hint: Defeat it on the Withering trek.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A long white salamander with no eyes to speak of. It has lived in the dark so long that it hears your heartbeat first.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 582,
+        "title": "Bramble Wolf",
+        "unlock_key": "creature:bramble-wolf",
+        "source": "game/includes/data/creatures.txt:44, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Bramble Pelt, Thorn Fang.",
+                "problem": "The page does not list Thistle Spines, Heartwood.",
+                "evidence": "creature_drops JOIN items for bramble-wolf: Bramble Pelt 50%, Thorn Fang 30%, Thistle Spines 25% (only in EA), Heartwood 2%.",
+                "fix": "[b]Can drop:[/b] Bramble Pelt, Thorn Fang, Thistle Spines, Heartwood.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Woven from thorny vines, it hunts by the smell of fresh soil.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 619,
+        "title": "Beaver Foreman",
+        "unlock_key": "creature:beaver-foreman",
+        "source": "game/includes/data/creatures.txt:83, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Birch Log, Velvet Pelt, Cattail Root.",
+                "problem": "The page does not list Willow Withies, Beaver-approved Badge.",
+                "evidence": "creature_drops JOIN items for beaver-foreman: Birch Log 55%, Velvet Pelt 40%, Cattail Root 20%, Willow Withies 25% (only in EA), Beaver-approved Badge 3%.",
+                "fix": "[b]Can drop:[/b] Birch Log, Velvet Pelt, Cattail Root, Willow Withies, Beaver-approved Badge.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Directs a dam crew with a flat tail and a loud slap. Everything is a lumber order.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 620,
+        "title": "Giant Anteater",
+        "unlock_key": "creature:giant-anteater",
+        "source": "game/includes/data/creatures.txt:84, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Digging Claw, Rubber Sap, Ant Chitin.",
+                "problem": "The page does not list Centipede Plate, Glow Silk.",
+                "evidence": "creature_drops JOIN items for giant-anteater: Digging Claw 50%, Rubber Sap 35%, Ant Chitin 30%, Centipede Plate 20%, Glow Silk 2%.",
+                "fix": "[b]Can drop:[/b] Digging Claw, Rubber Sap, Ant Chitin, Centipede Plate, Glow Silk.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Wears its tail like a cloak and its tongue like a whip.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 624,
+        "title": "Desert Tortoise",
+        "unlock_key": "creature:desert-tortoise",
+        "source": "game/includes/data/creatures.txt:88, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Tortoise Scute, Mesquite Pods, Desert Gem.",
+                "problem": "The page does not list Prickly Pears, Mirage Marble.",
+                "evidence": "creature_drops JOIN items for desert-tortoise: Tortoise Scute 50%, Mesquite Pods 35%, Desert Gem 3%, Prickly Pears 25% (only in EA), Mirage Marble 2%.",
+                "fix": "[b]Can drop:[/b] Tortoise Scute, Mesquite Pods, Desert Gem, Prickly Pears, Mirage Marble.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Carries a whole hill on its back and expects you to go around.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 656,
+        "title": "Marsh Spark Swarm",
+        "unlock_key": "creature:marsh-spark-swarm",
+        "source": "game/includes/data/pf_creatures.txt:47, col 16",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Spark Mote, Firefly Glow, Marsh Marigold, Glowing Bead.",
+                "problem": "The page names Marsh Marigold, which is not the name of any item it drops (the real item is named differently); the page does not list Cut Marsh Marigold.",
+                "evidence": "creature_drops JOIN items for marsh-spark-swarm: Spark Mote 55%, Firefly Glow 40%, Cut Marsh Marigold 20% (only in EA/CSA), Glowing Bead 3%.",
+                "fix": "[b]Can drop:[/b] Spark Mote, Firefly Glow, Cut Marsh Marigold, Glowing Bead.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A scatter of tiny marsh lights that herd together overhead and take cover in one another when you reach.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 737,
+        "title": "Whip Scorpion",
+        "unlock_key": "creature:whip-scorpion",
+        "source": "game/includes/data/pf_creatures.txt:138, col 16",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Whip Tail, Scorpion Plate, Prickly Pear Cactus, Desert Rose Stone.",
+                "problem": "The page names Prickly Pear Cactus, which is not the name of any item it drops (the real item is named differently); the page does not list Prickly Pears.",
+                "evidence": "creature_drops JOIN items for whip-scorpion: Whip Tail 55%, Scorpion Plate 40%, Prickly Pears 20%, Desert Rose Stone 3%.",
+                "fix": "[b]Can drop:[/b] Whip Tail, Scorpion Plate, Prickly Pears, Desert Rose Stone.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A tailed beast with no sting but a whip, a sour spray, and an unusual belief in its own beauty.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 804,
+        "title": "Camel Calf",
+        "unlock_key": "creature:camel-calf",
+        "source": "game/includes/data/pf_creatures.txt:216, col 16",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Calf Fluff, Date Palm, Desert Sage, Desert Glass.",
+                "problem": "The page names Date Palm, which is not the name of any item it drops (the real item is named differently); the page does not list Dates.",
+                "evidence": "creature_drops JOIN items for camel-calf: Calf Fluff 55%, Dates 40%, Desert Sage 20%, Desert Glass 3%.",
+                "fix": "[b]Can drop:[/b] Calf Fluff, Dates, Desert Sage, Desert Glass.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A camel calf, all leg and fluff and opinion. It learns to spit before it learns to walk.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1576,
+        "title": "Silverfin the Page-Eater",
+        "unlock_key": "creature:silverfin",
+        "source": "game/includes/data/trek_creatures_ch2.txt:11, col 7",
+        "accuracy": [
+            {
+                "claim": "Hint: Defeat or befriend it on an adventure.",
+                "problem": "This creature is only met on the Withering trek, not on an adventure, and trek fights have no befriending.",
+                "evidence": "creatures.landscapes = trek, active = 0 (trek_data.php:569-573 keeps trek creatures off roads); trek_fight.php:1207-1208 unlocks the page on defeat only (peaceful => 0); hint comes from adventure_data.php:465.",
+                "fix": "Hint: Defeat it on the Withering trek.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A silverfish grown as long as a gnome, silver and shy. The blight made her hungry for words, and she has eaten half the Library.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1585,
+        "title": "Echo Bat",
+        "unlock_key": "creature:echo-bat",
+        "source": "game/includes/data/trek_creatures_ch3.txt:10, col 7",
+        "accuracy": [
+            {
+                "claim": "Hint: Defeat or befriend it on an adventure.",
+                "problem": "This creature is only met on the Withering trek, not on an adventure, and trek fights have no befriending.",
+                "evidence": "creatures.landscapes = trek, active = 0 (trek_data.php:569-573 keeps trek creatures off roads); trek_fight.php:1207-1208 unlocks the page on defeat only (peaceful => 0); hint comes from adventure_data.php:465.",
+                "fix": "Hint: Defeat it on the Withering trek.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A small brown bat that calls out and listens for the answer. Its answer comes back a little too late, as if from further down.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 621,
+        "title": "Giant Bumblebee",
+        "unlock_key": "creature:giant-bumblebee",
+        "source": "game/includes/data/creatures.txt:85, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Wild Honeycomb, Beeswax, Pretty Feather.",
+                "problem": "The page does not list Sunflower Kernels, Bottled Rainbow.",
+                "evidence": "creature_drops JOIN items for giant-bumblebee: Wild Honeycomb 55%, Beeswax 35%, Pretty Feather 8%, Sunflower Kernels 25% (only in CSA), Bottled Rainbow 2%.",
+                "fix": "[b]Can drop:[/b] Wild Honeycomb, Beeswax, Pretty Feather, Sunflower Kernels, Bottled Rainbow.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A round fuzzy gentleman the size of a pony to a gnome, warm, cross, and very hard to argue with.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 622,
+        "title": "Tufted Lynx",
+        "unlock_key": "creature:tufted-lynx",
+        "source": "game/includes/data/creatures.txt:86, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Spotted Pelt, Bushy Tuft, Owl Feather.",
+                "problem": "The page does not list Hawk Feather, Golden Talon.",
+                "evidence": "creature_drops JOIN items for tufted-lynx: Spotted Pelt 50%, Bushy Tuft 40%, Owl Feather 10%, Hawk Feather 20% (only in CSA), Golden Talon 2%.",
+                "fix": "[b]Can drop:[/b] Spotted Pelt, Bushy Tuft, Owl Feather, Hawk Feather, Golden Talon.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Tufted ears, soft paws and a way of being suddenly on your path.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 623,
+        "title": "Clam Lurker",
+        "unlock_key": "creature:clam-lurker",
+        "source": "game/includes/data/creatures.txt:87, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Blue Mussels, Seed Pearl, Pearl.",
+                "problem": "The page does not list Bell Shell, Starfish Friend.",
+                "evidence": "creature_drops JOIN items for clam-lurker: Blue Mussels 60%, Seed Pearl 15%, Pearl 5%, Bell Shell 20% (only in SEA), Starfish Friend 2%.",
+                "fix": "[b]Can drop:[/b] Blue Mussels, Seed Pearl, Pearl, Bell Shell, Starfish Friend.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A clam as big as a garden gate, and it has just yawned open.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 669,
+        "title": "Thorn Jackal",
+        "unlock_key": "creature:thorn-jackal",
+        "source": "game/includes/data/pf_creatures.txt:60, col 16",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Jackal Fang, Prickly Pear Cactus, Mesquite Pods, Desert Rose Stone.",
+                "problem": "The page names Prickly Pear Cactus, which is not the name of any item it drops (the real item is named differently); the page does not list Prickly Pears.",
+                "evidence": "creature_drops JOIN items for thorn-jackal: Jackal Fang 55%, Prickly Pears 40%, Mesquite Pods 20% (only in CSA), Desert Rose Stone 3%.",
+                "fix": "[b]Can drop:[/b] Jackal Fang, Prickly Pears, Mesquite Pods, Desert Rose Stone.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A rangy jackal with acacia thorns tangled in its coat and a long patience for the weak.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 717,
+        "title": "Golden Orb Weaver",
+        "unlock_key": "creature:golden-orb-weaver",
+        "source": "game/includes/data/pf_creatures.txt:113, col 16",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Golden Silk Thread, Vine Twine, Heliconia, Spider-Silk Hammock.",
+                "problem": "The page names Heliconia, which is not the name of any item it drops (the real item is named differently); the page does not list Cut Heliconia.",
+                "evidence": "creature_drops JOIN items for golden-orb-weaver: Golden Silk Thread 55%, Vine Twine 40%, Cut Heliconia 18% (only in SEA), Spider-Silk Hammock 2%.",
+                "fix": "[b]Can drop:[/b] Golden Silk Thread, Vine Twine, Cut Heliconia, Spider-Silk Hammock.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Spins a web of gold silk the width of a path. It is strong enough to hold a gnome and beautiful enough to be a shame.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 766,
+        "title": "Snow Leopard Cub",
+        "unlock_key": "creature:snow-leopard-cub",
+        "source": "game/includes/data/pf_creatures.txt:171, col 16",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Snow Leopard Whisker, White Pelt, Tibetan Gentian, Frost Crystal.",
+                "problem": "The page names Tibetan Gentian, which is not the name of any item it drops (the real item is named differently); the page does not list Cut Tibetan Gentian.",
+                "evidence": "creature_drops JOIN items for snow-leopard-cub: Snow Leopard Whisker 55%, White Pelt 40%, Cut Tibetan Gentian 20%, Frost Crystal 3%.",
+                "fix": "[b]Can drop:[/b] Snow Leopard Whisker, White Pelt, Cut Tibetan Gentian, Frost Crystal.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A smoke-grey cub with a tail as long as itself. It has been told to wait here. It is not waiting.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1580,
+        "title": "Old Pinch",
+        "unlock_key": "creature:old-pinch",
+        "source": "game/includes/data/trek_creatures_ch2b.txt:12, col 7",
+        "accuracy": [
+            {
+                "claim": "Hint: Defeat or befriend it on an adventure.",
+                "problem": "This creature is only met on the Withering trek, not on an adventure, and trek fights have no befriending.",
+                "evidence": "creatures.landscapes = trek, active = 0 (trek_data.php:569-573 keeps trek creatures off roads); trek_fight.php:1207-1208 unlocks the page on defeat only (peaceful => 0); hint comes from adventure_data.php:465.",
+                "fix": "Hint: Defeat it on the Withering trek.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "An enormous cistern crab, sour and old, with one claw the size of a barrow wheel. She has held on to this cistern a very long time, and she is not letting go of anything.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1586,
+        "title": "Gravel Centipede",
+        "unlock_key": "creature:gravel-centipede",
+        "source": "game/includes/data/trek_creatures_ch3.txt:11, col 7",
+        "accuracy": [
+            {
+                "claim": "Hint: Defeat or befriend it on an adventure.",
+                "problem": "This creature is only met on the Withering trek, not on an adventure, and trek fights have no befriending.",
+                "evidence": "creatures.landscapes = trek, active = 0 (trek_data.php:569-573 keeps trek creatures off roads); trek_fight.php:1207-1208 unlocks the page on defeat only (peaceful => 0); hint comes from adventure_data.php:465.",
+                "fix": "Hint: Defeat it on the Withering trek.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A long grey centipede in a rattling coat of gravel. It has the whole tunnel to itself and has opinions about that.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 592,
+        "title": "Delta Gharial",
+        "unlock_key": "creature:delta-gharial",
+        "source": "game/includes/data/creatures.txt:55, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Mire Hide, Eel Skin, a local seed.",
+                "problem": "The page does not list River Perch, Pearl.",
+                "evidence": "creature_drops JOIN items for delta-gharial: Mire Hide 55%, Eel Skin 30%, a local seed 8%, River Perch 25% (only in CSA/SEA), Pearl 2%.",
+                "fix": "[b]Can drop:[/b] Mire Hide, Eel Skin, a local seed, River Perch, Pearl.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A river-bank log with a very long nose and no sense of humour about gnomes on its mud.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 625,
+        "title": "Griffon Vulture",
+        "unlock_key": "creature:griffon-vulture",
+        "source": "game/includes/data/creatures.txt:89, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Eagle Down, Long Feather, Bright Feather.",
+                "problem": "The page does not list Sky Talon, Golden Talon.",
+                "evidence": "creature_drops JOIN items for griffon-vulture: Eagle Down 50%, Long Feather 40%, Bright Feather 15%, Sky Talon 15%, Golden Talon 2%.",
+                "fix": "[b]Can drop:[/b] Eagle Down, Long Feather, Bright Feather, Sky Talon, Golden Talon.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Circles very patiently. It has plenty of time.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1581,
+        "title": "Old Thrum",
+        "unlock_key": "creature:old-thrum",
+        "source": "game/includes/data/trek_creatures_ch2b.txt:13, col 7",
+        "accuracy": [
+            {
+                "claim": "Hint: Defeat or befriend it on an adventure.",
+                "problem": "This creature is only met on the Withering trek, not on an adventure, and trek fights have no befriending.",
+                "evidence": "creatures.landscapes = trek, active = 0 (trek_data.php:569-573 keeps trek creatures off roads); trek_fight.php:1207-1208 unlocks the page on defeat only (peaceful => 0); hint comes from adventure_data.php:465.",
+                "fix": "Hint: Defeat it on the Withering trek.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A hulking clay-crusted cicada nymph the size of a cart, who has been drumming the Chamber walls since before the clay wept. He is not angry. He is only very, very loud.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1587,
+        "title": "Old Gneiss",
+        "unlock_key": "creature:old-gneiss",
+        "source": "game/includes/data/trek_creatures_ch3.txt:12, col 7",
+        "accuracy": [
+            {
+                "claim": "Hint: Defeat or befriend it on an adventure.",
+                "problem": "This creature is only met on the Withering trek, not on an adventure, and trek fights have no befriending.",
+                "evidence": "creatures.landscapes = trek, active = 0 (trek_data.php:569-573 keeps trek creatures off roads); trek_fight.php:1207-1208 unlocks the page on defeat only (peaceful => 0); hint comes from adventure_data.php:465.",
+                "fix": "Hint: Defeat it on the Withering trek.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A rockshell beetle as big as a wheelbarrow, with a back like a boulder. He has been knocking on the stone for so long that he no longer remembers why.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1588,
+        "title": "Tallow Grub",
+        "unlock_key": "creature:tallow-grub",
+        "source": "game/includes/data/trek_creatures_ch3b.txt:7, col 7",
+        "accuracy": [
+            {
+                "claim": "Hint: Defeat or befriend it on an adventure.",
+                "problem": "This creature is only met on the Withering trek, not on an adventure, and trek fights have no befriending.",
+                "evidence": "creatures.landscapes = trek, active = 0 (trek_data.php:569-573 keeps trek creatures off roads); trek_fight.php:1207-1208 unlocks the page on defeat only (peaceful => 0); hint comes from adventure_data.php:465.",
+                "fix": "Hint: Defeat it on the Withering trek.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A pale fat grub that glows faintly, like a candle stub. It wriggles at you, mostly out of fright.",
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 593,
+        "title": "Emerald Python",
+        "unlock_key": "creature:emerald-python",
+        "source": "game/includes/data/creatures.txt:56, col 7",
+        "accuracy": [
+            {
+                "claim": "[b]Can drop:[/b] Snake Skin, Snake Fang, Jade Eye.",
+                "problem": "The page does not list Shed Skin, Morpho Scales.",
+                "evidence": "creature_drops JOIN items for emerald-python: Snake Skin 60%, Snake Fang 30%, Jade Eye 4%, Shed Skin 25% (only in SA/SEA/WCA), Morpho Scales 3%.",
+                "fix": "[b]Can drop:[/b] Snake Skin, Snake Fang, Jade Eye, Shed Skin, Morpho Scales.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Hangs from the canopy like a green rope, and a rope that hugs back.",
+        "new_description": "Hangs from the canopy like a green rope. It is the sort of rope that hugs back.",
+        "note": "Fixes the clumsy 'and a rope that'."
+    }
+]

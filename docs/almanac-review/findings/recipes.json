@@ -1,0 +1,806 @@
+[
+    {
+        "id": 1085,
+        "title": "Tropical Fruit Bowl",
+        "unlock_key": "recipe:tropical-fruit-bowl",
+        "source": "game/includes/data/recipes.txt:14 (col 7; imported into items.description by catalog.php import_recipes, copied into the page body at crafting.php:70)",
+        "accuracy": [],
+        "old_description": "Sunshine in a bowl.",
+        "new_description": "Mango, pineapple and banana, piled high. Sunshine you can eat with a spoon.",
+        "note": ""
+    },
+    {
+        "id": 1094,
+        "title": "Hot Cocoa",
+        "unlock_key": "recipe:hot-cocoa",
+        "source": "game/includes/data/recipes.txt:23 (col 7; imported into items.description by catalog.php import_recipes, copied into the page body at crafting.php:70)",
+        "accuracy": [],
+        "old_description": "A mug of happiness.",
+        "new_description": "Dark, sweet and steaming. Best held in both hands on a cold evening.",
+        "note": ""
+    },
+    {
+        "id": 1095,
+        "title": "Green Pea Soup",
+        "unlock_key": "recipe:green-pea-soup",
+        "source": "game/includes/data/recipes.txt:24 (col 7; imported into items.description by catalog.php import_recipes, copied into the page body at crafting.php:70)",
+        "accuracy": [],
+        "old_description": "Bright green and sweet.",
+        "new_description": "Bright green and sweet. It tastes like the pod it came from, only warmer.",
+        "note": ""
+    },
+    {
+        "id": 1112,
+        "title": "Mackerel Rice Bowl",
+        "unlock_key": "recipe:mackerel-rice",
+        "source": "game/includes/data/recipes.txt:43 (col 7; imported into items.description by catalog.php import_recipes, copied into the page body at crafting.php:70)",
+        "accuracy": [],
+        "old_description": "Seared fish on fluffy rice.",
+        "new_description": "Seared mackerel on fluffy rice. Simple, and gone before the pan has cooled.",
+        "note": ""
+    },
+    {
+        "id": 1111,
+        "title": "Smoked Trout",
+        "unlock_key": "recipe:smoked-trout",
+        "source": "game/includes/data/recipes.txt:42 (col 7; imported into items.description by catalog.php import_recipes, copied into the page body at crafting.php:70)",
+        "accuracy": [],
+        "old_description": "Pink, smoky and rich.",
+        "new_description": "Pink, smoky and rich. The neighbours always know when you are making it.",
+        "note": ""
+    },
+    {
+        "id": 1107,
+        "title": "Sea Grape Sorbet",
+        "unlock_key": "recipe:sea-grape-sorbet",
+        "source": "game/includes/data/recipes.txt:37 (col 7; imported into items.description by catalog.php import_recipes, copied into the page body at crafting.php:70)",
+        "accuracy": [
+            {
+                "claim": "Icy, sweet and a little sharp.",
+                "problem": "The only ingredients are Sea Grapes and Mint. Sea grapes (the seaweed Caulerpa lentillifera, which is what the game item is) are salty, not sweet or sharp, and the item itself is described as salty.",
+                "evidence": "items row sea-grapes: \"Green beads on a string, salty and crisp.\"; recipes row sea-grape-sorbet ingredients {\"sea-grapes\":3,\"mint\":1}",
+                "fix": "Describe it as salty and minty rather than sweet and sharp (or add a sweet ingredient to the recipe).",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "Icy, sweet and a little sharp.",
+        "new_description": "Icy and minty, with a little salty pop in every spoonful.",
+        "note": ""
+    },
+    {
+        "id": 1292,
+        "title": "Quinoa Soup",
+        "unlock_key": "recipe:quinoa-soup",
+        "source": "game/includes/data/recipes.txt:236 (col 7; imported into items.description by catalog.php import_recipes, copied into the page body at crafting.php:70)",
+        "accuracy": [],
+        "old_description": "A highland soup for thin air and cold evenings. Potato number one of a hundred.",
+        "new_description": "A highland soup for thin air and cold evenings. They grow a hundred kinds of potato up there, and this is a fine use for the first.",
+        "note": "Second sentence was hard to parse; same idea in plain words."
+    },
+    {
+        "id": 1299,
+        "title": "Khichdi",
+        "unlock_key": "recipe:khichdi",
+        "source": "game/includes/data/recipes.txt:243 (col 7; imported into items.description by catalog.php import_recipes, copied into the page body at crafting.php:70)",
+        "accuracy": [
+            {
+                "claim": "Rice and yellow lentils cooked soft.",
+                "problem": "The recipe uses Mung Bean, which the game describes as small green beans, not lentils. (Real khichdi is made with split mung beans, moong dal, which cook yellow.)",
+                "evidence": "recipes row khichdi ingredients {\"mung-bean\":2,\"rice\":2,\"turmeric\":1}; items row mung-bean: \"Small green beans, often sprouted.\"",
+                "fix": "Say mung beans.",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "Rice and yellow lentils cooked soft. The dish for a tired gnome.",
+        "new_description": "Rice and split mung beans cooked soft and golden. The dish for a tired gnome.",
+        "note": ""
+    },
+    {
+        "id": 1153,
+        "title": "Goat Cheese",
+        "unlock_key": "recipe:goat-cheese",
+        "source": "game/includes/data/recipes.txt:91 (col 7; imported into items.description by catalog.php import_recipes, copied into the page body at crafting.php:70)",
+        "accuracy": [],
+        "old_description": "Soft, tangy rounds of cheese, set in a jar from a day or two of patience and warm milk.",
+        "new_description": "Soft, tangy rounds of cheese. All it takes is warm milk, a jar and a day or two of patience.",
+        "note": "Clumsy clause order; facts unchanged (jar time is 2880 minutes = 2 days)."
+    },
+    {
+        "id": 1262,
+        "title": "Dried Apricots",
+        "unlock_key": "recipe:dried-apricots",
+        "source": "game/includes/data/recipes.txt:206 (col 7; imported into items.description by catalog.php import_recipes, copied into the page body at crafting.php:70)",
+        "accuracy": [],
+        "old_description": "Chewy, concentrated and tangy-sweet.",
+        "new_description": "Chewy and tangy-sweet, a whole apricot squeezed into one bite.",
+        "note": ""
+    },
+    {
+        "id": 1266,
+        "title": "Banana Chips",
+        "unlock_key": "recipe:banana-chips",
+        "source": "game/includes/data/recipes.txt:210 (col 7; imported into items.description by catalog.php import_recipes, copied into the page body at crafting.php:70)",
+        "accuracy": [],
+        "old_description": "Crisp little coins, sweet and snappy.",
+        "new_description": "Crisp little coins, sweet and snappy. The jar is always emptier than you left it.",
+        "note": ""
+    },
+    {
+        "id": 1251,
+        "title": "Lemongrass Cordial",
+        "unlock_key": "recipe:lemongrass-cordial",
+        "source": "game/includes/data/recipes.txt:195 (col 7; imported into items.description by catalog.php import_recipes, copied into the page body at crafting.php:70)",
+        "accuracy": [],
+        "old_description": "Pale green, citrusy and warming.",
+        "new_description": "Pale green and citrusy, with ginger to warm you on the way down.",
+        "note": ""
+    },
+    {
+        "id": 1223,
+        "title": "Pickled Kohlrabi",
+        "unlock_key": "recipe:pickled-kohlrabi",
+        "source": "game/includes/data/recipes.txt:167 (col 7; imported into items.description by catalog.php import_recipes, copied into the page body at crafting.php:70)",
+        "accuracy": [],
+        "old_description": "Crisp pale-green sticks, mildly sweet and sharp.",
+        "new_description": "Crisp pale-green sticks, mildly sweet and sharp. The vegetable nobody could name, finally popular.",
+        "note": ""
+    },
+    {
+        "id": 1508,
+        "title": "Nessberry Jam",
+        "unlock_key": "recipe:nessberry-jam",
+        "source": "game/includes/data/recipes.txt:262 (col 7; imported into items.description by catalog.php import_recipes, copied into the page body at crafting.php:70)",
+        "accuracy": [
+            {
+                "claim": "Golden, tart and honeyed, like cloudberry and raspberry holding hands.",
+                "problem": "Real-world: the nessberry (bred in Texas by Helge Ness) is a dewberry and red raspberry cross with dark red fruit. It has no cloudberry parent and is not golden. The jam text follows the game's own hybrid data, so the error starts there.",
+                "evidence": "hybrids row nessberry: parents plant ids 85 and 83, trait \"Golden, tart berries\"; items row nessberry: \"A cloudberry-raspberry cross that keeps the cloudberry's honeyed amber colour.\"",
+                "fix": "Decide in the plant/hybrid data (hybrids.txt and the Nessberry plant page) whether the game keeps its own cloudberry cross. If it is corrected to dewberry x raspberry, change the jam to a dark red one. No rewrite offered here because the jam text is consistent with current game data.",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": "Consistent with in-game hybrid data; flagged for the plants reviewer."
+    },
+    {
+        "id": 1310,
+        "title": "Worm Bin",
+        "unlock_key": "recipe:worm-bin",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/games.php:348-351. Shared item text: game/includes/nutrients.php:139 (AMEND_TIMES worm-castings).",
+        "accuracy": [],
+        "old_description": "Works into the soil",
+        "new_description": "Earthworms set to work on a little Plain Compost. What they leave behind is Worm Castings. Works into the soil",
+        "note": "Page title names the recipe but the text is only the output item's stat line, with no subject. Lead-in added in the Coir Chips pattern; stat sentence untouched."
+    },
+    {
+        "id": 1325,
+        "title": "Scrap Compost",
+        "unlock_key": "recipe:food-scrap-compost",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:25. Shared item text: game/includes/nutrients.php:138 (AMEND_TIMES plain-compost).",
+        "accuracy": [],
+        "old_description": "Works into the soil",
+        "new_description": "Food Scraps left to rot down into Plain Compost, so nothing is wasted. Works into the soil",
+        "note": "Page title names the recipe but the text is only the output item's stat line, with no subject. Lead-in added in the Coir Chips pattern; stat sentence untouched."
+    },
+    {
+        "id": 1326,
+        "title": "Seaweed Compost",
+        "unlock_key": "recipe:seaweed-compost",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:26. Shared item text: game/includes/nutrients.php:138 (AMEND_TIMES plain-compost).",
+        "accuracy": [],
+        "old_description": "Works into the soil",
+        "new_description": "Bladderwrack rotted down into Plain Compost, with a faint smell of low tide. Works into the soil",
+        "note": "Page title names the recipe but the text is only the output item's stat line, with no subject. Lead-in added in the Coir Chips pattern; stat sentence untouched."
+    },
+    {
+        "id": 1327,
+        "title": "Bog Compost",
+        "unlock_key": "recipe:bog-compost",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:27. Shared item text: game/includes/nutrients.php:138 (AMEND_TIMES plain-compost).",
+        "accuracy": [],
+        "old_description": "Works into the soil",
+        "new_description": "Sphagnum Moss rotted down into Plain Compost, dark and springy. Works into the soil",
+        "note": "Page title names the recipe but the text is only the output item's stat line, with no subject. Lead-in added in the Coir Chips pattern; stat sentence untouched."
+    },
+    {
+        "id": 1407,
+        "title": "Plain Compost (slime)",
+        "unlock_key": "recipe:slime-compost",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:134. Shared item text: game/includes/nutrients.php:138 (AMEND_TIMES plain-compost).",
+        "accuracy": [],
+        "old_description": "Works into the soil",
+        "new_description": "Snail and slug slime stirred into a crumb until it all turns to Plain Compost. Best not to watch. Works into the soil",
+        "note": "Page title names the recipe but the text is only the output item's stat line, with no subject. Lead-in added in the Coir Chips pattern; stat sentence untouched."
+    },
+    {
+        "id": 1328,
+        "title": "Clay Loam",
+        "unlock_key": "recipe:clay-loam",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:28. Shared item text: game/includes/nutrients.php:141 (AMEND_TIMES rich-loam).",
+        "accuracy": [],
+        "old_description": "Works into the soil",
+        "new_description": "River Clay worked into Plain Compost until it becomes Rich Loam. Works into the soil",
+        "note": "Page title names the recipe but the text is only the output item's stat line, with no subject. Lead-in added in the Coir Chips pattern; stat sentence untouched."
+    },
+    {
+        "id": 1329,
+        "title": "Laterite Loam",
+        "unlock_key": "recipe:laterite-loam",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:29. Shared item text: game/includes/nutrients.php:141 (AMEND_TIMES rich-loam).",
+        "accuracy": [],
+        "old_description": "Works into the soil",
+        "new_description": "Red Laterite Clay worked into Plain Compost until it becomes Rich Loam. Works into the soil",
+        "note": "Page title names the recipe but the text is only the output item's stat line, with no subject. Lead-in added in the Coir Chips pattern; stat sentence untouched. (Laterite is a red clay; the game calls the Greatcanopy soil \"Red laterite\".)"
+    },
+    {
+        "id": 1330,
+        "title": "Worm Bedding",
+        "unlock_key": "recipe:worm-bedding",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:30. Shared item text: game/includes/nutrients.php:139 (AMEND_TIMES worm-castings).",
+        "accuracy": [],
+        "old_description": "Works into the soil",
+        "new_description": "Plain Compost and Leaf Mould laid down as bedding, which the worms soon turn into Worm Castings. Works into the soil",
+        "note": "Page title names the recipe but the text is only the output item's stat line, with no subject. Lead-in added in the Coir Chips pattern; stat sentence untouched."
+    },
+    {
+        "id": 1408,
+        "title": "Worm Castings (bug bits)",
+        "unlock_key": "recipe:bug-castings",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:135. Shared item text: game/includes/nutrients.php:139 (AMEND_TIMES worm-castings).",
+        "accuracy": [
+            {
+                "claim": "Pure worm magic.",
+                "problem": "This recipe has no worms in it: it is made from Gnat Dust, Aphid Wings, Flea Legs and an Earwig Pincer. The line belongs to the Worm Castings item and is copied onto every recipe that makes it.",
+                "evidence": "recipes row bug-castings ingredients {\"gnat-dust\":3,\"aphid-wings\":2,\"flea-legs\":2,\"earwig-pincer\":1}; body built from the output item description at crafting.php:70",
+                "fix": "Give the variant its own lead-in and drop the worm line on this page.",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "Works into the soil over about 16 game hours: fertility +10, soil life +12, nitrogen +8, phosphorus +3, potassium +3. Pure worm magic.",
+        "new_description": "Gnat dust, aphid wings, flea legs and an earwig pincer, ground fine enough to pass for Worm Castings. Works into the soil over about 16 game hours: fertility +10, soil life +12, nitrogen +8, phosphorus +3, potassium +3. No worms were troubled.",
+        "note": ""
+    },
+    {
+        "id": 1331,
+        "title": "Mushroom Leaf Mould",
+        "unlock_key": "recipe:mushroom-leaf-mould",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:31. Shared item text: game/includes/seed.php:28 (Leaf Mould description) plus the \" K +3.\" tail appended by nutrients.php:103.",
+        "accuracy": [
+            {
+                "claim": "Crumbly rotted leaves. K +3.",
+                "problem": "Text defect: the potassium bonus is tacked on after the flavour sentence as \"K +3.\", away from the other numbers and abbreviated, while every other soil page spells out \"potassium\". The value itself is right.",
+                "evidence": "items row leaf-mould effects {\"mulch\":120,\"moisture\":12,\"life\":6,\"fertility\":3,\"k\":3}; tail built at game/includes/nutrients.php:103 from NUTRIENTS[k][1]",
+                "fix": "Fold it into the stat sentence: \"Moisture +12, soil life +6, fertility +3, potassium +3.\"",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Covers a bed for 5 days. Moisture +12, soil life +6, fertility +3. Crumbly rotted leaves. K +3.",
+        "new_description": "Straw Mulch left with a Chanterelle until it crumbles into Leaf Mould. Covers a bed for 5 days. Moisture +12, soil life +6, fertility +3, potassium +3.",
+        "note": ""
+    },
+    {
+        "id": 1410,
+        "title": "Leaf Mould (pelts)",
+        "unlock_key": "recipe:pelt-leaf-mould",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:137. Shared item text: game/includes/seed.php:28 (Leaf Mould description) plus the \" K +3.\" tail appended by nutrients.php:103.",
+        "accuracy": [
+            {
+                "claim": "Crumbly rotted leaves. K +3.",
+                "problem": "Text defect: the potassium bonus is tacked on after the flavour sentence as \"K +3.\", away from the other numbers and abbreviated, while every other soil page spells out \"potassium\". The value itself is right.",
+                "evidence": "items row leaf-mould effects {\"mulch\":120,\"moisture\":12,\"life\":6,\"fertility\":3,\"k\":3}; tail built at game/includes/nutrients.php:103 from NUTRIENTS[k][1]",
+                "fix": "Fold it into the stat sentence: \"Moisture +12, soil life +6, fertility +3, potassium +3.\"",
+                "confidence": "high"
+            },
+            {
+                "claim": "Crumbly rotted leaves.",
+                "problem": "No leaves go into this recipe: it is a Rat Pelt, a Spotted Hide, a Frog Skin and Straw Mulch.",
+                "evidence": "recipes row pelt-leaf-mould ingredients {\"rat-pelt\":1,\"spotted-hide\":1,\"frog-skin\":1,\"straw-mulch\":1}",
+                "fix": "Say what is rotted down on this page.",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "Covers a bed for 5 days. Moisture +12, soil life +6, fertility +3. Crumbly rotted leaves. K +3.",
+        "new_description": "Old pelts, hide and frog skin layered with Straw Mulch until they rot down into something very like Leaf Mould. Covers a bed for 5 days. Moisture +12, soil life +6, fertility +3, potassium +3.",
+        "note": ""
+    },
+    {
+        "id": 1333,
+        "title": "Cottongrass Straw",
+        "unlock_key": "recipe:cottongrass-straw",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:33. Shared item text: game/includes/seed.php:27 (Straw Mulch).",
+        "accuracy": [],
+        "old_description": "Covers a bed for 6 days.",
+        "new_description": "Cottongrass dried and bundled into Straw Mulch. Covers a bed for 6 days.",
+        "note": "Page title names the recipe but the text is only the output item's stat line, with no subject. Lead-in added in the Coir Chips pattern; stat sentence untouched."
+    },
+    {
+        "id": 1373,
+        "title": "Wood Chips",
+        "unlock_key": "recipe:wood-chips-log",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:83. Shared item text: game/includes/seed.php:30 (Wood Chips).",
+        "accuracy": [],
+        "old_description": "Covers a bed for 10 days.",
+        "new_description": "A Birch Log chipped small. Covers a bed for 10 days.",
+        "note": "Page title names the recipe but the text is only the output item's stat line, with no subject. Lead-in added in the Coir Chips pattern; stat sentence untouched."
+    },
+    {
+        "id": 1339,
+        "title": "Shell Meal (creature plates)",
+        "unlock_key": "recipe:shell-meal-plate",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:41. Shared item text: game/includes/nutrients.php:142 (AMEND_TIMES shell-meal).",
+        "accuracy": [],
+        "old_description": "Crushed empty shells.",
+        "new_description": "Creature plates crushed fine, which do the same job as shells.",
+        "note": "Six Shell Meal pages share one body; this one is made from creature plates, not shells."
+    },
+    {
+        "id": 1409,
+        "title": "Shell Meal (chitin)",
+        "unlock_key": "recipe:shell-meal-chitin",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:136. Shared item text: game/includes/nutrients.php:142 (AMEND_TIMES shell-meal).",
+        "accuracy": [],
+        "old_description": "Crushed empty shells.",
+        "new_description": "Ant chitin and a centipede plate crushed fine, which do the same job as shells.",
+        "note": "Made from Ant Chitin and a Centipede Plate, not shells."
+    },
+    {
+        "id": 1344,
+        "title": "Rock Dust (red ochre)",
+        "unlock_key": "recipe:rock-dust-geo",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:46. Shared item text: game/includes/nutrients.php:143 (AMEND_TIMES rock-dust).",
+        "accuracy": [],
+        "old_description": "Finely ground stone.",
+        "new_description": "Red Ochre and River Clay, dried and ground to a fine dust.",
+        "note": "Same body as Rock Dust; lead-in names what this version is ground from."
+    },
+    {
+        "id": 1401,
+        "title": "Tool Repair Kit (silk)",
+        "unlock_key": "recipe:tool-repair-kit-silk",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:123. Shared item text: game/includes/pfdeck.php:42 (PFD_REPAIR_ITEM).",
+        "accuracy": [
+            {
+                "claim": "Flint, resin and a twist of fibre.",
+                "problem": "This recipe uses no resin and no fibre: it is 2 any Silk part and 1 Flint Nodule.",
+                "evidence": "recipes row tool-repair-kit-silk ingredients {\"any-silk\":2,\"flint-nodule\":1}",
+                "fix": "Describe the silk version on this page.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Flint, resin and a twist of fibre.",
+        "new_description": "Flint and a twist of creature silk.",
+        "note": ""
+    },
+    {
+        "id": 1346,
+        "title": "Dressed Stone (flint)",
+        "unlock_key": "recipe:building-stone-flint",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:50. Shared item text: game/includes/rebuild.php:22 (building-stone).",
+        "accuracy": [],
+        "old_description": "A squared-off block of stone, ready for building.",
+        "new_description": "Flint Nodules knapped square, one patient tap at a time. A block of stone, ready for building.",
+        "note": "Same body as the other pages that make this item; lead-in names what this version is made from."
+    },
+    {
+        "id": 1347,
+        "title": "Dressed Stone (red rock)",
+        "unlock_key": "recipe:building-stone-ochre",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:51. Shared item text: game/includes/rebuild.php:22 (building-stone).",
+        "accuracy": [],
+        "old_description": "A squared-off block of stone, ready for building.",
+        "new_description": "Red Ochre bedded in Laterite Clay and squared off. A warm-coloured block, ready for building.",
+        "note": "Same body as the other pages that make this item; lead-in names what this version is made from."
+    },
+    {
+        "id": 1349,
+        "title": "Timber Planks (palm)",
+        "unlock_key": "recipe:timber-plank-palm",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:53. Shared item text: game/includes/rebuild.php:23 (timber-plank).",
+        "accuracy": [],
+        "old_description": "A sturdy plank, planed smooth.",
+        "new_description": "Coir Fibre and Wood Chips pressed into a sturdy plank and planed smooth.",
+        "note": "Same body as the other pages that make this item; lead-in names what this version is made from."
+    },
+    {
+        "id": 1368,
+        "title": "Timber Planks (logs)",
+        "unlock_key": "recipe:timber-plank-log",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:78. Shared item text: game/includes/rebuild.php:23 (timber-plank).",
+        "accuracy": [],
+        "old_description": "A sturdy plank, planed smooth.",
+        "new_description": "Pine Logs sawn into sturdy planks and planed smooth.",
+        "note": "Same body as the other pages that make this item; lead-in names what this version is made from."
+    },
+    {
+        "id": 1369,
+        "title": "Timber Planks (birch)",
+        "unlock_key": "recipe:timber-plank-birch",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:79. Shared item text: game/includes/rebuild.php:23 (timber-plank).",
+        "accuracy": [],
+        "old_description": "A sturdy plank, planed smooth.",
+        "new_description": "Birch Logs sawn into sturdy planks and planed smooth.",
+        "note": "Same body as the other pages that make this item; lead-in names what this version is made from."
+    },
+    {
+        "id": 1370,
+        "title": "Timber Planks (oak)",
+        "unlock_key": "recipe:timber-plank-oak",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:80. Shared item text: game/includes/rebuild.php:23 (timber-plank).",
+        "accuracy": [],
+        "old_description": "A sturdy plank, planed smooth.",
+        "new_description": "One Oak Log goes a long way: three sturdy planks, planed smooth.",
+        "note": "Same body as the other pages that make this item; lead-in names what this version is made from. (Makes 3 from 1 Oak Log, per the recipes row.)"
+    },
+    {
+        "id": 1371,
+        "title": "Timber Planks (driftwood)",
+        "unlock_key": "recipe:timber-plank-drift",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:81. Shared item text: game/includes/rebuild.php:23 (timber-plank).",
+        "accuracy": [],
+        "old_description": "A sturdy plank, planed smooth.",
+        "new_description": "Driftwood sawn into sturdy planks and planed smooth. The sea did half the seasoning.",
+        "note": "Same body as the other pages that make this item; lead-in names what this version is made from."
+    },
+    {
+        "id": 1372,
+        "title": "Timber Planks (palm trunk)",
+        "unlock_key": "recipe:timber-plank-palm-trunk",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:82. Shared item text: game/includes/rebuild.php:23 (timber-plank).",
+        "accuracy": [],
+        "old_description": "A sturdy plank, planed smooth.",
+        "new_description": "Palm Trunk sawn into sturdy planks and planed smooth.",
+        "note": "Same body as the other pages that make this item; lead-in names what this version is made from."
+    },
+    {
+        "id": 1351,
+        "title": "Rope (cottongrass)",
+        "unlock_key": "recipe:rope-cottongrass",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:55. Shared item text: game/includes/rebuild.php:24 (rope).",
+        "accuracy": [],
+        "old_description": "Strong twisted rope for hauling and tying.",
+        "new_description": "Cottongrass twisted into strong rope for hauling and tying.",
+        "note": "Same body as the other pages that make this item; lead-in names what this version is made from."
+    },
+    {
+        "id": 1352,
+        "title": "Rope (cattail)",
+        "unlock_key": "recipe:rope-cattail",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:56. Shared item text: game/includes/rebuild.php:24 (rope).",
+        "accuracy": [],
+        "old_description": "Strong twisted rope for hauling and tying.",
+        "new_description": "Cattail Root pounded to fibre and twisted into strong rope for hauling and tying.",
+        "note": "Same body as the other pages that make this item; lead-in names what this version is made from."
+    },
+    {
+        "id": 1378,
+        "title": "Rope (goat hair)",
+        "unlock_key": "recipe:rope-goat-hair",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:90. Shared item text: game/includes/rebuild.php:24 (rope).",
+        "accuracy": [],
+        "old_description": "Strong twisted rope for hauling and tying.",
+        "new_description": "Goat hair twisted into strong rope for hauling and tying. A little scratchy, but the goat can spare it.",
+        "note": "Same body as the other pages that make this item; lead-in names what this version is made from."
+    },
+    {
+        "id": 1415,
+        "title": "Rope (shed skin)",
+        "unlock_key": "recipe:rope-shed-skin",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:142. Shared item text: game/includes/rebuild.php:24 (rope).",
+        "accuracy": [],
+        "old_description": "Strong twisted rope for hauling and tying.",
+        "new_description": "Shed skins plaited into strong rope for hauling and tying. The snakes had finished with them.",
+        "note": "Same body as the other pages that make this item; lead-in names what this version is made from."
+    },
+    {
+        "id": 1402,
+        "title": "Metal Pins (flint)",
+        "unlock_key": "recipe:metal-pins-flint",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:127. Shared item text: game/includes/game_clock.php:283 (GCLOCK_CAMP_ITEMS metal-pins).",
+        "accuracy": [
+            {
+                "claim": "Short iron tent pins, hammered flat at one end.",
+                "problem": "This recipe has no iron in it: the pins are made from 1 Flint Nodule (the iron version, Metal Pins, uses Bog Iron).",
+                "evidence": "recipes row metal-pins-flint ingredients {\"flint-nodule\":1}; recipes row metal-pins ingredients {\"bog-iron\":1}",
+                "fix": "Describe the flint version on this page.",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "Short iron tent pins, hammered flat at one end.",
+        "new_description": "Short tent pins knapped from a Flint Nodule. They hold a guy rope as well as iron ones.",
+        "note": ""
+    },
+    {
+        "id": 1403,
+        "title": "Camping Pot (clay)",
+        "unlock_key": "recipe:camping-pot-clay",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:128. Shared item text: game/includes/game_clock.php:284 (GCLOCK_CAMP_ITEMS camping-pot).",
+        "accuracy": [],
+        "old_description": "A small blackened pot with a bail handle.",
+        "new_description": "A small pot shaped from River Clay and fired black, with a bail handle.",
+        "note": "Same body as the other pages that make this item; lead-in names what this version is made from."
+    },
+    {
+        "id": 1404,
+        "title": "Canvas Sheet (coir)",
+        "unlock_key": "recipe:canvas-sheet-coir",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:129. Shared item text: game/includes/game_clock.php:282 (GCLOCK_CAMP_ITEMS canvas-sheet).",
+        "accuracy": [],
+        "old_description": "A stiff sheet of waxed canvas.",
+        "new_description": "A stiff sheet of canvas woven from Coir Fibre alone.",
+        "note": "Same body as the other pages that make this item; lead-in names what this version is made from."
+    },
+    {
+        "id": 1359,
+        "title": "Wattle Fence",
+        "unlock_key": "recipe:wattle-fence",
+        "source": "game/includes/yard.php:55 (DECOR col 9; suffix added at yard.php:120)",
+        "accuracy": [
+            {
+                "claim": "Rotate it to turn it.",
+                "problem": "Tautology: the sentence says nothing.",
+                "evidence": "game/includes/yard.php:55",
+                "fix": "Say what rotating does.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Woven hurdles of timber and rope. Rotate it to turn it.",
+        "new_description": "Woven hurdles of timber and rope. Rotate it to run the fence whichever way your yard needs.",
+        "note": ""
+    },
+    {
+        "id": 1367,
+        "title": "Rock Garden",
+        "unlock_key": "recipe:rock-garden",
+        "source": "game/includes/yard.php:82 (DECOR col 9; suffix added at yard.php:120)",
+        "accuracy": [],
+        "old_description": "Stones and alpine flowers.",
+        "new_description": "Stones set just so, with an edelweiss tucked in between.",
+        "note": "Bare label. Recipe needs Dressed Stone, Flint Nodule and an Edelweiss."
+    },
+    {
+        "id": 1423,
+        "title": "Rock Garden (cut edelweiss)",
+        "unlock_key": "recipe:rock-garden-cut",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:152. Shared item text: game/includes/yard.php:82 (rock-garden).",
+        "accuracy": [],
+        "old_description": "Stones and alpine flowers.",
+        "new_description": "Stones set just so, with a Cut Edelweiss tucked in between.",
+        "note": "Same body as the other pages that make this item; lead-in names what this version is made from."
+    },
+    {
+        "id": 1405,
+        "title": "Firefly Jar (one glow)",
+        "unlock_key": "recipe:firefly-jar-small",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:131. Shared item text: game/includes/yard.php:72 (firefly-jar).",
+        "accuracy": [],
+        "old_description": "Borrowed glow in a clay jar.",
+        "new_description": "A single borrowed glow in a clay jar, which turns out to be enough.",
+        "note": "Same body as the other pages that make this item; lead-in names what this version is made from."
+    },
+    {
+        "id": 1406,
+        "title": "Toadstool Ring (chanterelles)",
+        "unlock_key": "recipe:toadstool-ring-small",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:132. Shared item text: game/includes/yard.php:80 (toadstool-ring).",
+        "accuracy": [],
+        "old_description": "A little ring of mushrooms.",
+        "new_description": "A little ring of chanterelles.",
+        "note": "Same body as the other pages that make this item; lead-in names what this version is made from."
+    },
+    {
+        "id": 1416,
+        "title": "Bird Box (magpie)",
+        "unlock_key": "recipe:bird-box-magpie",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:143. Shared item text: game/includes/yard.php:65 (bird-box) plus the bonus line from yard.php:36.",
+        "accuracy": [],
+        "old_description": "A snug nest box on a post.",
+        "new_description": "A snug nest box on a post, with a Stolen Trinket inside to tempt the tenants.",
+        "note": "Same body as the other pages that make this item; lead-in names what this version is made from."
+    },
+    {
+        "id": 1417,
+        "title": "Beeswax Candles (paper comb)",
+        "unlock_key": "recipe:paper-comb-candles",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:144. Shared item text: game/includes/yard.php:73 (beeswax-candles).",
+        "accuracy": [
+            {
+                "claim": "made from your own hive’s wax",
+                "problem": "This recipe uses no beeswax and nothing from your hive: it is 2 Paper Comb (a Paper Wasp drop) and 1 Rope.",
+                "evidence": "recipes row paper-comb-candles ingredients {\"paper-comb\":2,\"rope\":1}; items row paper-comb: \"Dropped by the Paper Wasp.\"",
+                "fix": "Describe the paper comb version on this page.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Honey-scented candles in a clay dish, made from your own hive’s wax.",
+        "new_description": "Candles in a clay dish, rolled from wasps’ Paper Comb and passed off as beeswax.",
+        "note": ""
+    },
+    {
+        "id": 1418,
+        "title": "Scute Wind Chime (fangs)",
+        "unlock_key": "recipe:fang-wind-chime",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:145. Shared item text: game/includes/animals120.php:57 (scute-wind-chime; suffix added at animals120.php:70).",
+        "accuracy": [
+            {
+                "claim": "Shed tortoise scutes on silk thread.",
+                "problem": "This recipe has no scutes: it is 2 Rat Tooth, 1 Snake Fang, 1 Spider Fang and 1 Silk Thread.",
+                "evidence": "recipes row fang-wind-chime ingredients {\"rat-tooth\":2,\"snake-fang\":1,\"spider-fang\":1,\"silk-thread\":1}",
+                "fix": "Describe the fang version on this page.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Shed tortoise scutes on silk thread.",
+        "new_description": "Teeth and fangs strung on silk thread where the scutes would go.",
+        "note": ""
+    },
+    {
+        "id": 1421,
+        "title": "Scute Wind Chime (quartz)",
+        "unlock_key": "recipe:quartz-wind-chime",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:149. Shared item text: game/includes/animals120.php:57 (scute-wind-chime; suffix added at animals120.php:70).",
+        "accuracy": [
+            {
+                "claim": "[b]Needs:[/b] line shows \"2 × quartz-shell, 1 × pale-scale\"",
+                "problem": "Raw item slugs are printed instead of item names. The items exist in the fresh-install DB (Quartz Shell, Pale Scale) but were not there yet when ensure_crafts() wrote the page, so recipe_ingredient_text() fell back to the slug.",
+                "evidence": "game/includes/crafting.php:82 (fallback \"?: $slug\"); page written once at crafting.php:64-73 and never refreshed; items rows Quartz Shell, Pale Scale exist in game.sqlite",
+                "fix": "Regenerate the Needs line after the creature drop items are created (as upgrade140.php:61-63 does), so it reads Quartz Shell, Pale Scale.",
+                "confidence": "high"
+            },
+            {
+                "claim": "Shed tortoise scutes on silk thread.",
+                "problem": "This recipe has no scutes: it is 2 Quartz Shell, 1 Pale Scale and 1 Silk Thread.",
+                "evidence": "recipes row quartz-wind-chime ingredients {\"quartz-shell\":2,\"pale-scale\":1,\"silk-thread\":1}",
+                "fix": "Describe the quartz version on this page.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Shed tortoise scutes on silk thread.",
+        "new_description": "Quartz shells and a pale scale strung on silk thread where the scutes would go.",
+        "note": ""
+    },
+    {
+        "id": 1419,
+        "title": "Wing Scale Lantern (moth wings)",
+        "unlock_key": "recipe:moth-wing-lantern",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:146. Shared item text: game/includes/animals140.php:41 (wing-scale-lantern; suffix added at animals140.php:55).",
+        "accuracy": [
+            {
+                "claim": "A little lantern lined with butterfly wing scales.",
+                "problem": "This recipe uses no butterfly Wing Scale: it is 3 Moth Wing, 2 Wing Dust and 1 Silk Thread.",
+                "evidence": "recipes row moth-wing-lantern ingredients {\"moth-wing\":3,\"wing-dust\":2,\"silk-thread\":1}",
+                "fix": "Describe the moth version on this page.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A little lantern lined with butterfly wing scales.",
+        "new_description": "A little lantern lined with moth wings and a dusting of wing dust.",
+        "note": ""
+    },
+    {
+        "id": 1422,
+        "title": "Wing Scale Lantern (silverfish)",
+        "unlock_key": "recipe:silverfish-lantern",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:150. Shared item text: game/includes/animals140.php:41 (wing-scale-lantern; suffix added at animals140.php:55).",
+        "accuracy": [
+            {
+                "claim": "[b]Needs:[/b] line shows \"3 × silverfish-scales\"",
+                "problem": "Raw item slugs are printed instead of item names. The items exist in the fresh-install DB (Silverfish Scales) but were not there yet when ensure_crafts() wrote the page, so recipe_ingredient_text() fell back to the slug.",
+                "evidence": "game/includes/crafting.php:82 (fallback \"?: $slug\"); page written once at crafting.php:64-73 and never refreshed; items rows Silverfish Scales exist in game.sqlite",
+                "fix": "Regenerate the Needs line after the creature drop items are created (as upgrade140.php:61-63 does), so it reads Silverfish Scales.",
+                "confidence": "high"
+            },
+            {
+                "claim": "A little lantern lined with butterfly wing scales.",
+                "problem": "This recipe uses no butterfly Wing Scale: it is 3 Silverfish Scales and 1 Silk Thread.",
+                "evidence": "recipes row silverfish-lantern ingredients {\"silverfish-scales\":3,\"silk-thread\":1}",
+                "fix": "Describe the silverfish version on this page.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A little lantern lined with butterfly wing scales.",
+        "new_description": "A little lantern lined with silverfish scales, which shimmer just as well as a butterfly’s.",
+        "note": ""
+    },
+    {
+        "id": 1411,
+        "title": "Stoneskin Brew (scorpion plate)",
+        "unlock_key": "recipe:stoneskin-brew-plate",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:138. Shared item text: game/includes/alchemy.php:23-24 (stoneskin-brew).",
+        "accuracy": [],
+        "old_description": "Muddy, gritty and very good for you.",
+        "new_description": "A Scorpion Plate ground into River Clay. Muddy, gritty and very good for you.",
+        "note": "Same body as the other pages that make this item; lead-in names what this version is made from."
+    },
+    {
+        "id": 1412,
+        "title": "Garden Tonic (croak sac)",
+        "unlock_key": "recipe:garden-tonic-croak",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:139. Shared item text: game/includes/alchemy.php:27-28 (garden-tonic).",
+        "accuracy": [
+            {
+                "claim": "A green bottle of seaweed and meadow herbs.",
+                "problem": "This recipe has no seaweed and no meadow herbs: it is 1 Croak Sac and 1 Sphagnum Moss.",
+                "evidence": "recipes row garden-tonic-croak ingredients {\"croak-sac\":1,\"sphagnum-moss\":1}",
+                "fix": "Describe the croak sac version on this page.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A green bottle of seaweed and meadow herbs.",
+        "new_description": "A green bottle brewed from a Croak Sac and a handful of Sphagnum Moss.",
+        "note": ""
+    },
+    {
+        "id": 1413,
+        "title": "Strong Healing Potion (antivenom)",
+        "unlock_key": "recipe:strong-healing-potion-venom",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:140. Shared item text: game/includes/alchemy.php:15-16 (strong-healing-potion).",
+        "accuracy": [],
+        "old_description": "A deep green tonic that fizzes.",
+        "new_description": "A Venom Fang turned to better use, in a deep green tonic that fizzes.",
+        "note": "Same body as the other pages that make this item; lead-in names what this version is made from."
+    },
+    {
+        "id": 1414,
+        "title": "Healing Potion (leech salve)",
+        "unlock_key": "recipe:healing-potion-leech",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:141. Shared item text: game/includes/pal_jobs.php:181 (Healing Potion item).",
+        "accuracy": [],
+        "old_description": "A sweet green tonic.",
+        "new_description": "A sweet green tonic brewed from Leech Slime, and best not thought about.",
+        "note": "Same body as the other pages that make this item; lead-in names what this version is made from."
+    },
+    {
+        "id": 1420,
+        "title": "Grand Healing Elixir (newt tail)",
+        "unlock_key": "recipe:grand-healing-elixir-newt",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:148. Shared item text: game/includes/alchemy.php:17-18 (grand-healing-elixir).",
+        "accuracy": [
+            {
+                "claim": "[b]Needs:[/b] line shows \"1 × newt-tail\"",
+                "problem": "Raw item slugs are printed instead of item names. The items exist in the fresh-install DB (Newt Tail) but were not there yet when ensure_crafts() wrote the page, so recipe_ingredient_text() fell back to the slug.",
+                "evidence": "game/includes/crafting.php:82 (fallback \"?: $slug\"); page written once at crafting.php:64-73 and never refreshed; items rows Newt Tail exist in game.sqlite",
+                "fix": "Regenerate the Needs line after the creature drop items are created (as upgrade140.php:61-63 does), so it reads Newt Tail.",
+                "confidence": "high"
+            },
+            {
+                "claim": "smells of mountain flowers",
+                "problem": "This recipe has no flower in it: the Edelweiss is swapped for a Newt Tail.",
+                "evidence": "recipes row grand-healing-elixir-newt ingredients {\"strong-healing-potion\":2,\"newt-tail\":1}",
+                "fix": "Describe the newt tail version on this page.",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "Thick, golden and smells of mountain flowers.",
+        "new_description": "Thick and golden, with a Newt Tail where the mountain flower would go.",
+        "note": ""
+    },
+    {
+        "id": 1424,
+        "title": "Grand Healing Elixir (cut edelweiss)",
+        "unlock_key": "recipe:grand-healing-elixir-cut",
+        "source": "No per-recipe prose exists: crafting.php:70 copies the output item's description. To give this page its own text add an optional description column to data/crafts.txt (read at crafting.php:46) or a body override like the Coir Chips one at almanac_pages.php:153-156. Recipe row: game/includes/data/crafts.txt:153. Shared item text: game/includes/alchemy.php:17-18 (grand-healing-elixir).",
+        "accuracy": [],
+        "old_description": "Thick, golden and smells of mountain flowers.",
+        "new_description": "Thick, golden and smelling of the Cut Edelweiss that went into it.",
+        "note": "Same body as the other pages that make this item; lead-in names what this version is made from."
+    },
+    {
+        "id": 1390,
+        "title": "Hide Binding II",
+        "unlock_key": "recipe:aug-hide-binding-2",
+        "source": "game/includes/alchemy.php:32-33 (ALCHEMY_ITEMS aug-hide-binding-2)",
+        "accuracy": [
+            {
+                "claim": "A Fine or Masterwork tool also takes one rare Hide part.",
+                "problem": "True, but misleading by placement: the rule is the same for every augment (each takes one rare part of its own family on a Fine or Masterwork tool), yet only this page states it. The other six augment pages (Hide Binding, Plate Edge, Wing Fletch, Gem Charm, Ooze Salve, Silk Lashing) leave it out.",
+                "evidence": "game/includes/augments.php:138-160 (tool_fit_aug: tier >= 3 takes a rare part of $def[1] for any augment); alchemy.php:31-43",
+                "fix": "Add the matching sentence to the other six augment descriptions (alchemy.php:31,35,37,39,41,43), or remove it here and state the rule once in a guide.",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": "Prose is fine; the issue is consistency across the seven augment pages."
+    }
+]
