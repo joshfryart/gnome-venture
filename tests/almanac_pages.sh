@@ -106,7 +106,7 @@ for pair in "Temple of the Tiger Moth|27" "Dragonlizard Den|30" "Snowcrown Peak|
   dbx "UPDATE creatures SET level=16 WHERE slug=$SL"
   dbx "UPDATE encyclopedia_entries SET body = REPLACE(REPLACE(body, '[b]Level:[/b] $LV', '[b]Level:[/b] 16'), ', level $LV.', ', level 16.') WHERE unlock_key IN ('creature:' || $SL, 'landmark:' || substr($SL, 6))"
 done
-CONDOR=$(db "SELECT level FROM creatures WHERE name='Guardian of Condor''s Crag'")
+CONDOR=$(db "SELECT level FROM creatures WHERE name='Grand Condor'")
 dbx "UPDATE settings SET value='0' WHERE name='db_version'"
 get index.php >/dev/null; get book.php >/dev/null
 for pair in "Temple of the Tiger Moth|27" "Dragonlizard Den|30" "Snowcrown Peak|36" "Reef of the Box Jelly Queen|37"; do
@@ -114,6 +114,6 @@ for pair in "Temple of the Tiger Moth|27" "Dragonlizard Den|30" "Snowcrown Peak|
   HP=$(php -r "echo (int)round((5 + $LV * 3) * 2.4);")
   chk "upgrade: $N route, keeper Lv + hp, pages" "$(db "SELECT level || ' ' || min_level || '-' || max_level FROM routes WHERE a_id=$LOC OR b_id=$LOC") $(db "SELECT level || ' ' || hp FROM creatures WHERE slug=$SL") $(db "SELECT COUNT(*) FROM encyclopedia_entries WHERE (unlock_key = 'creature:' || $SL AND body LIKE '%[b]Level:[/b] $LV%') OR (unlock_key = 'landmark:' || substr($SL, 6) AND body LIKE '%, level $LV.%')")" "$LV $((LV-2))-$((LV+2)) $LV $HP 2"
 done
-chk "upgrade: Condor's Crag (SA) stays $CONDOR" "$(db "SELECT level FROM creatures WHERE name='Guardian of Condor''s Crag'")" "16"
+chk "upgrade: Condor's Crag (SA) stays $CONDOR" "$(db "SELECT level FROM creatures WHERE name='Grand Condor'")" "16"
 [ $F = 0 ] && echo "all ok" || echo "FAILED"
 grep -c "PHP \(Warning\|Fatal\|Notice\)" $LOG | sed 's/^/php errors: /'

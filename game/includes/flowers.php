@@ -688,7 +688,7 @@ function florist_collect(array $u, int $shiftId): array
     return [true, '🌷 Shift done! ' . ($npc ? $npc['name'] . ' gives you ' : 'You get ') . ($names ? implode(', ', $names) : 'a warm thank-you') . ' (+' . $xp . ' XP' . ($npc && $fr ? ', +' . $fr . ' friendship' : '') . ').'];
 }
 
-/** How long a shift takes on the game clock, in words: "8 game hours" (the time_shift cost that florist_start() charges). */
+/** How long a shift takes on the game clock, in words: "4 game hours" (the time_shift cost that florist_start() charges). */
 function florist_shift_span(): string
 {
     $m = gclock_time_cost('shift');
@@ -702,7 +702,7 @@ function florist_panel(array $u, array $shop, bool $open): string
     $act = florist_active($uid);
     $left = florist_shifts_left($uid);
     $mins = max(1, (int)setting('florist_minutes'));
-    $game = gclock_on();   // on the game clock a shift takes the long-job time (time_shift, 8 game hours to start with), not florist_minutes
+    $game = gclock_on();   // on the game clock a shift takes the long-job time (time_shift, 4 game hours to start with), not florist_minutes
     $h = '<section class="box florist" id="volunteer"><h2>🌷 Volunteer for ' . ($game ? 'a shift' : $mins . ' minutes') . '</h2>'
         . '<p class="help">Lend a hand at the counter: tie bunches, sweep petals, water the buckets. It takes ' . ($game ? florist_shift_span() . ' (whatever runs past 22:00 waits until after your next sleep)' : $mins . ' minutes') . ' and ⚡' . (int)setting('florist_energy')
         . '. You earn XP, the florist’s friendship and a small bundle of cut flowers for arranging. ' . $left . ' shift' . ($left === 1 ? '' : 's') . ' left today.</p>';
@@ -740,7 +740,7 @@ const FLOWERS_ALMANAC = [
         . "[b]What for:[/b] an arrangement sells for more than its stems would, makes a loved present for folk (better than a single flower) and can go in the weekly [b]Arrangements show[/b], where the top three win Petals and a ribbon. A show entry stays at the show."],
     'Dried flowers' => [32, "🌾 Hang cut flowers upside down and they dry into everlastings. In Satchel → Arrange → [b]Drying rack[/b], pick a flower and how many (up to 6 in a bundle). You have 4 bundles at once, and each takes one sleep.\n\nDried flowers [b]never wilt[/b], sell for a bit more than the fresh ones, and look faded and papery in an arrangement. They count as in season all year, and an arrangement made only of dried flowers is called [b]Everlasting[/b]."],
     'Seed packets' => [33, "📦 Once you have [b]mastered[/b] a flower (full knowledge from growing it), you can pack its seeds. In Satchel → Arrange → [b]Seed packets[/b], 3 of its seeds and a few Petals for the paper make a packet you can sell, trade or give away. Whoever opens it gets the 3 seeds. You can pack up to 5 a day."],
-    'The florists' => [34, "🌷 [b]Florists[/b] sell cut flowers and let gnomes volunteer. There is one at Mossbottom Market (open to everyone) and one in Blossomreach. Their staff work in shifts round the clock.\n\n[b]Volunteer for a shift[/b] on the florist's shop page: it costs 3 energy and about eight hours of game time (whatever runs past 22:00 waits until after your next sleep). You get a little XP, the florist's friendship and a bundle of 3 to 5 cut flowers, usually common ones. You can do 3 shifts a day, one at a time."],
+    'The florists' => [34, "🌷 [b]Florists[/b] sell cut flowers and let gnomes volunteer. There is one at Mossbottom Market (open to everyone) and one in Blossomreach. Their staff work in shifts round the clock.\n\n[b]Volunteer for a shift[/b] on the florist's shop page: it costs 3 energy and about four hours of game time (whatever runs past 22:00 waits until after your next sleep). You get a little XP, the florist's friendship and a bundle of 3 to 5 cut flowers, usually common ones. You can do 3 shifts a day, one at a time."],
 ];
 
 /** Make the florist shops, their staff and stock, and the Almanac pages. Idempotent. Run by upgrade_099_flowers(). */

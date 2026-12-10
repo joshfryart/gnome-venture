@@ -225,6 +225,53 @@ function wonder_approaches(array $lm, int $uid, ?string $day = null): array
     return $out;
 }
 
+/** 3.0.01 (Josh, 2026-12-10): a lair keeper whose name is not read from the lair's name (its text calls it this). */
+const LAIR_KEEPER_NAMES = ['Condor\'s Crag' => 'Grand Condor'];
+
+/**
+ * 3.0.01 (Josh, 2026-12-10): seven wonders give what their page always promised, on top of the usual prize, when the check succeeds.
+ * name => ['fx' => event effect, 'guide' => % chance of the region's Gardening Guide, 'calling' => [calling, + on the roll]].
+ * The buff uses the outing slot (as a haven's night does); it never replaces a stronger one that is still running.
+ */
+const WONDER_EXTRAS = [
+    'Cedar Sanctuary'        => ['fx' => 'tbuff:sense:2:120'],
+    'Tea Garden Slopes'      => ['fx' => 'tbuff:sense:2:120'],
+    'Prayer-flag Pass'       => ['fx' => 'tbuff:luck:2:120'],
+    'Lantern Festival River' => ['fx' => 'tbuff:luck:2:120'],
+    'Coffee Ceremony Hut'    => ['fx' => 'energy:3+tbuff:charm:2:120'],
+    'Mud Mosque Library'     => ['guide' => 20],
+    'Starpath Canoe'         => ['calling' => ['wayfinder', 2]],
+];
+
+/** The extra on the roll a wonder gives one calling (Starpath Canoe: Wayfinders). */
+function wonder_extra_roll(array $u, array $lm): int
+{
+    $x = WONDER_EXTRAS[(string)$lm['name']]['calling'] ?? null;
+    return $x && (string)($u['calling'] ?? '') === $x[0] && calling_tier($u) ? (int)$x[1] : 0;
+}
+
+/** The wonder's own reward after a success: lines for the prize box. */
+function wonder_extra_reward(array $u, array $lm): array
+{
+    $x = WONDER_EXTRAS[(string)$lm['name']] ?? null;
+    if (!$x) return [];
+    $uid = (int)$u['id'];
+    $lines = [];
+    if (!empty($x['fx'])) {
+        $now = q_one('SELECT town_amt, town_until FROM users WHERE id = ?', [$uid]);
+        $stronger = $now && (int)$now['town_amt'] > 2 && (string)$now['town_until'] > gmdate('Y-m-d H:i:s');
+        $fx = $stronger ? implode('+', array_filter(explode('+', $x['fx']), fn($p) => !str_starts_with($p, 'tbuff:'))) : $x['fx'];
+        if ($fx !== '') $lines = apply_event_effect($u, $fx);
+    }
+    if (!empty($x['guide']) && random_int(1, 100) <= (int)$x['guide']) {
+        $code = (string)q_val('SELECT code FROM regions WHERE id = ?', [$lm['region_id']]);
+        require_once __DIR__ . '/catalog.php';
+        $g = $code !== '' ? q_one('SELECT id, name FROM items WHERE slug = ?', [guide_item_slug($code)]) : null;
+        if ($g) { give_item($uid, (int)$g['id'], 1); $lines[] = '+1 × ' . $g['name']; }
+    }
+    return $lines;
+}
+
 function wonder_try(array $u, int $lmId, string $stat): array
 {
     $lm = at_landmark($u, $lmId);
@@ -235,12 +282,12 @@ function wonder_try(array $u, int $lmId, string $stat): array
     if (!landmark_once($uid, $lmId, 'wonder')) return [false, 'You’ve explored this wonder today. Come back tomorrow, it changes with the days.'];
     [$icon, $label, $dc] = $ways[$stat];
     $roll = random_int(1, 20);
-    $total = $roll + eff_mod($u, $stat) + calling_perk($u, 'wonder_bonus');   // v0.9.1: Seedkeepers read wonders better
+    $total = $roll + eff_mod($u, $stat) + calling_perk($u, 'wonder_bonus') + wonder_extra_roll($u, $lm);   // v0.9.1: Seedkeepers read wonders better; 3.0.01: a wonder's own calling
     $lines = [GNOME_STATS[$stat][0] . ' ' . $total . ' vs ' . $dc];
     require_once __DIR__ . '/stop_mark_hooks.php';
     if ($total < $dc && mark_hooks_on() && mark_charge_fire_one($uid, 'failed_check_at_a_wonder', ['kind' => $stat, 'region' => mark_region_code((int)$lm['region_id'])])) {   // A2 lasting marks: rolled again
         $roll = random_int(1, 20);
-        $total = $roll + eff_mod($u, $stat) + calling_perk($u, 'wonder_bonus');
+        $total = $roll + eff_mod($u, $stat) + calling_perk($u, 'wonder_bonus') + wonder_extra_roll($u, $lm);
         $lines[] = '🏅 A lasting mark: rolled again, ' . $total;
     }
     require_once __DIR__ . '/events.php';
@@ -255,6 +302,7 @@ function wonder_try(array $u, int $lmId, string $stat): array
             give_item($uid, (int)$s['id'], 1);
             $lines[] = '+1 × ' . $s['name'];
         }
+        $lines = array_merge($lines, wonder_extra_reward($u, $lm));   // 3.0.01: what its page promises
         prize('✨', $lm['name'] . ': ' . $label, wonder_text($lm, 'success') ?: 'The wonder gives up one of its secrets!', $lines);   // v1.9.4: its own words
         calling_event($uid, 'wonder', 'lm:' . $lmId, 1);   // v0.9.4 N3: a wonder solved
     } else {
@@ -595,7 +643,7 @@ function ensure_lair_bosses(): void
         foreach ($templates as $t) if (in_array($lm['landscape'], array_map('trim', explode(',', (string)$t['landscapes'])), true)) { $tpl = $t; break; }
         $tpl ??= $templates[crc32((string)$lm['name']) % count($templates)];
         $level = max(8, (int)q_val("SELECT level FROM routes WHERE kind = 'side' AND b_id = ? LIMIT 1", [$lm['location_id']]) ?: (int)$tpl['level']);
-        $name = preg_match('/\bof the (.+)$/i', (string)$lm['name'], $m) ? ucwords($m[1]) : 'Guardian of ' . $lm['name'];
+        $name = LAIR_KEEPER_NAMES[(string)$lm['name']] ?? (preg_match('/\bof the (.+)$/i', (string)$lm['name'], $m) ? ucwords($m[1]) : 'Guardian of ' . $lm['name']);
         $text = lair_keeper_text((string)$lm['name'], (string)$lm['description']);
         $cid = db_insert('creatures', [
             'slug' => $slug, 'name' => mb_substr($name, 0, 80), 'size' => 'boss', 'landscapes' => (string)$lm['landscape'], 'level' => $level,

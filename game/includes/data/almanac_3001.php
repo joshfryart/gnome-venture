@@ -593,14 +593,14 @@ You can hold one of each at a time. Don’t like the offers? Re-roll the daily a
     0 => 'start',
     1 => 'The florists',
     2 => '[b]Volunteer for 30 minutes[/b] on the florist\'s shop page: it costs 3 energy and half an hour of game time.',
-    3 => '[b]Volunteer for a shift[/b] on the florist\'s shop page: it costs 3 energy and about eight hours of game time (whatever runs past 22:00 waits until after your next sleep).',
+    3 => '[b]Volunteer for a shift[/b] on the florist\'s shop page: it costs 3 energy and about four hours of game time (whatever runs past 22:00 waits until after your next sleep).',
   ),
   82 => 
   array (
     0 => 'flowers',
     1 => 'Flowers at a glance',
     2 => 'a volunteer shift costs energy and half an hour of game time',
-    3 => 'a volunteer shift costs energy and about eight hours of game time',
+    3 => 'a volunteer shift costs energy and about four hours of game time',
   ),
   83 => 
   array (
@@ -1144,7 +1144,7 @@ Cured, she sleeps in the mere, snoring, and rather embarrassed.',
     0 => 'landmark:lm-mena-3-wonder-cedar-sanctuary',
     1 => 'Cedar Sanctuary',
     2 => 'Ancient cedars; meditate for a Sense buff.',
-    3 => 'Ancient cedars, each as wide as a cottage and in no hurry at all. Roll up your sleeves (Grit) and tidy the grove, and they may drop you a little something.',
+    3 => 'Ancient cedars, each as wide as a cottage and in no hurry at all. Roll up your sleeves (Grit) and tidy the grove, and they may drop you a little something. A good day’s work here also sharpens your Sense for a while.',
   ),
   147 => 
   array (
@@ -1158,7 +1158,7 @@ Cured, she sleeps in the mere, snoring, and rather embarrassed.',
     0 => 'landmark:lm-wca-2-wonder-mud-mosque-library',
     1 => 'Mud Mosque Library',
     2 => 'Old gnome scrolls on farming; Lore checks for guides.',
-    3 => 'Mud walls, cool rooms and shelf upon shelf of old gnome scrolls on farming. Puzzling them out takes Lore.',
+    3 => 'Mud walls, cool rooms and shelf upon shelf of old gnome scrolls on farming. Puzzling them out takes Lore. Now and then a reader goes home with a Gardening Guide.',
   ),
   149 => 
   array (
@@ -1172,7 +1172,7 @@ Cured, she sleeps in the mere, snoring, and rather embarrassed.',
     0 => 'landmark:lm-esa-2-wonder-coffee-ceremony-hut',
     1 => 'Coffee Ceremony Hut',
     2 => 'Three cups, three blessings: energy and buffs.',
-    3 => 'Three cups, three blessings, and nobody hurries a single one. Guests who mind their manners (Charm) leave with a gift.',
+    3 => 'Three cups, three blessings, and nobody hurries a single one. Guests who mind their manners (Charm) leave with a gift. The third cup puts a little energy back in your legs and a shine on your Charm.',
   ),
   151 => 
   array (
@@ -1200,14 +1200,14 @@ Cured, she sleeps in the mere, snoring, and rather embarrassed.',
     0 => 'landmark:lm-csa-3-wonder-tea-garden-slopes',
     1 => 'Tea Garden Slopes',
     2 => 'Pick tea for a Sense buff.',
-    3 => 'Green slopes combed into neat rows. Lend the pickers a hand (Charm) and they send you off with something good.',
+    3 => 'Green slopes combed into neat rows. Lend the pickers a hand (Charm) and they send you off with something good. A morning among the leaves sharpens your Sense for a while.',
   ),
   155 => 
   array (
     0 => 'landmark:lm-csa-4-wonder-prayer-flag-pass',
     1 => 'Prayer-flag Pass',
     2 => 'Flags carry wishes; Luck buff.',
-    3 => 'A high pass strung with flags, each one a wish the wind is still working on. A polite word with the locals (Charm) goes a long way up here.',
+    3 => 'A high pass strung with flags, each one a wish the wind is still working on. A polite word with the locals (Charm) goes a long way up here. Do well and a little of the wind’s Luck goes with you for a while.',
   ),
   156 => 
   array (
@@ -1235,7 +1235,7 @@ Cured, she sleeps in the mere, snoring, and rather embarrassed.',
     0 => 'landmark:lm-sea-2-wonder-lantern-festival-river',
     1 => 'Lantern Festival River',
     2 => 'Float a lantern for a Luck buff.',
-    3 => 'Paper lanterns drift downriver, each one carrying a hope. Join in with good cheer (Charm) and the river sends something back.',
+    3 => 'Paper lanterns drift downriver, each one carrying a hope. Join in with good cheer (Charm) and the river sends something back. Do well and a little Luck floats along with you for a while.',
   ),
   160 => 
   array (
@@ -1263,7 +1263,7 @@ Cured, she sleeps in the mere, snoring, and rather embarrassed.',
     0 => 'landmark:lm-oc-1-wonder-starpath-canoe',
     1 => 'Starpath Canoe',
     2 => 'Learn wayfinding from navigators (Wayfinder bonus).',
-    3 => 'Navigators who find their way over open sea by star and swell teach their craft here. Following the night sky takes Sense.',
+    3 => 'Navigators who find their way over open sea by star and swell teach their craft here. Following the night sky takes Sense. Wayfinders have a head start here.',
   ),
   164 => 
   array (
