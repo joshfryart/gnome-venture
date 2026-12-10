@@ -8,7 +8,7 @@ dbx() { php -r '$p=new PDO("sqlite:'$GAME'/data/game.sqlite"); $p->exec($argv[1]
 ok "front page loads" "$(curl -s -o $W/i.html -w '%{http_code}' $BASE/index.php)" 200
 ok "landing card" "$(grep -c 'class="lh-hero"' $W/i.html)" 1
 ok "How to play with its anchor" "$(grep -c 'id="howto"' $W/i.html)" 1
-ok "5 How to play cards (Jigsaw and Puzzle Pals closed on a fresh install)" "$(grep -o '<article class="lh-card' $W/i.html | wc -l | tr -d ' ')" 5
+ok "7 How to play cards (Jigsaw and Puzzle Pals open on a fresh install)" "$(grep -o '<article class="lh-card' $W/i.html | wc -l | tr -d ' ')" 7
 ok "the page script and styles are loaded" "$(grep -c 'assets/landing.js?v=' $W/i.html)$(grep -c 'assets/landing.css?v=' $W/i.html)" 11
 bad=0; for u in $(grep -o 'assets/img/[A-Za-z0-9_./-]*\.\(png\|jpg\)' $W/i.html | sort -u); do [ "$(curl -s -o /dev/null -w '%{http_code}' $BASE/$u)" = 200 ] || { echo "FAIL not served: $u"; bad=1; }; done
 [ $bad = 0 ] && echo "ok   every picture named in the page is served"
