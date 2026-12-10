@@ -1,0 +1,1362 @@
+[
+    {
+        "id": 626,
+        "title": "Black Bear",
+        "unlock_key": "creature:black-bear",
+        "source": "includes/data/creatures.txt:90 col 7; includes/data/pf_creatures.txt:261 (base row, desc '='); page built at includes/adventure_data.php:461-465",
+        "accuracy": [
+            {
+                "claim": "Can drop: Wild Honeycomb, Badger Pelt, Leaf Mould Clump.",
+                "problem": "List is incomplete: the creature also drops Bilberries, Titan Claw.",
+                "evidence": "creature_drops JOIN items for creatures.slug='black-bear' gives: Wild Honeycomb, Badger Pelt, Leaf Mould Clump, Bilberries, Titan Claw; the base-row branch of the puzzle-fight import adds the extra drops of pf_creatures.txt ('=+...') to creature_drops but never updates the page (includes/adventure_data.php:574-577)",
+                "fix": "Add Bilberries, Titan Claw to the Can drop line.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 627,
+        "title": "Salt Sea Lion",
+        "unlock_key": "creature:salt-sea-lion",
+        "source": "includes/data/creatures.txt:91 col 7; includes/data/pf_creatures.txt:262 (base row, desc '='); page built at includes/adventure_data.php:461-465",
+        "accuracy": [
+            {
+                "claim": "Can drop: Sea Salt, Bladderwrack, Eel Skin.",
+                "problem": "List is incomplete: the creature also drops Mackerel, Pearl.",
+                "evidence": "creature_drops JOIN items for creatures.slug='salt-sea-lion' gives: Sea Salt, Bladderwrack, Eel Skin, Mackerel, Pearl; the base-row branch of the puzzle-fight import adds the extra drops of pf_creatures.txt ('=+...') to creature_drops but never updates the page (includes/adventure_data.php:574-577)",
+                "fix": "Add Mackerel, Pearl to the Can drop line.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 740,
+        "title": "Jackrabbit",
+        "unlock_key": "creature:jackrabbit",
+        "source": "includes/data/pf_creatures.txt:142 col 16; page built at includes/adventure_data.php:595-599",
+        "accuracy": [
+            {
+                "claim": "Can drop: Sunflower",
+                "problem": "No item of that name exists; the drop row resolves to a differently named item (Sunflower Kernels).",
+                "evidence": "creature_drops JOIN items for creatures.slug='jackrabbit' gives: Jackrabbit Ear, Straw Mulch, Sunflower Kernels, Five-Leaf Clover",
+                "fix": "Use the real item name(s) in the Can drop line: Sunflower Kernels.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1533,
+        "title": "Guardian of Smokecap Caldera",
+        "unlock_key": "creature:boss-lm-ca-4-lair-smokecap-caldera",
+        "source": "includes/landmarks.php:598 (template) + includes/data/landmarks.txt col 5 (row of this lair)",
+        "accuracy": [
+            {
+                "claim": "Prose contains 'Boss lair.'",
+                "problem": "Leftover map label inside the description: the landmark's own description ('Boss lair. ...') is pasted in after 'The legendary keeper of <lair>.', so the page reads as three fragments.",
+                "evidence": "includes/landmarks.php:598 builds 'The legendary keeper of ' . name . '. ' . landmarks.description; includes/data/landmarks.txt col 5 for this lair starts with 'Boss lair.'",
+                "fix": "Strip the 'Boss lair. ' prefix in the template (or give each lair guardian its own line as creatures_v2_lairs.txt does).",
+                "confidence": "high"
+            },
+            {
+                "claim": "(no 'Can drop' line)",
+                "problem": "The page lists no drops, but the guardian has 5 drops in the DB (copied from the landscape's boss template).",
+                "evidence": "creature_drops JOIN items for creatures.slug='boss-lm-ca-4-lair-smokecap-caldera' gives: Snowy Plume, Frost Crystal, a gardening guide, Reindeer Lichen, Icicle Chime (includes/landmarks.php:586-594 copies the drops; :598 writes the page without them)",
+                "fix": "Add '[b]Can drop:[/b] Snowy Plume, Frost Crystal, a gardening guide, Reindeer Lichen, Icicle Chime.' or drop the static line family-wide in favour of the live notes box.",
+                "confidence": "high"
+            },
+            {
+                "claim": "(drops shown in the page's live notes box)",
+                "problem": "This mountain lair guardian carries the Snow Owl Monarch's drop table (Snowy Plume, Frost Crystal, Reindeer Lichen, Icicle Chime), which does not fit the animal described on the page.",
+                "evidence": "includes/landmarks.php:577 takes the lowest-level boss whose landscapes include the lair's; since CREATURE_WINDOWS_2708 (includes/adventure_data.php:350) / creatures.txt:51 gave snow-owl-monarch 'tundra,mountain' at Lv 30 it wins over Storm Eagle (Lv 32) for every mountain lair. creature_drops JOIN items for creatures.slug='boss-lm-ca-4-lair-smokecap-caldera' gives: Snowy Plume, Frost Crystal, a gardening guide, Reindeer Lichen, Icicle Chime",
+                "fix": "Pick the template by first-listed landscape, or give these lairs their own drop rows.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "The legendary keeper of Smokecap Caldera. Boss lair. A fire salamander sleeps in the crater.",
+        "new_description": "The legendary keeper of Smokecap Caldera: a fire salamander asleep in the crater, and far better left that way.",
+        "note": "Prose = includes/landmarks.php:598 template + includes/data/landmarks.txt col 5. Rewrite removes the 'Boss lair.' label and keeps the lair's one fact. Note the landmark page shares landmarks.txt col 5."
+    },
+    {
+        "id": 1536,
+        "title": "Frost Toad",
+        "unlock_key": "creature:boss-lm-nwe-4-lair-barrow-of-the-frost-toad",
+        "source": "includes/landmarks.php:598 (template) + includes/data/landmarks.txt col 5 (row of this lair)",
+        "accuracy": [
+            {
+                "claim": "Prose contains 'Boss lair.'",
+                "problem": "Leftover map label inside the description: the landmark's own description ('Boss lair. ...') is pasted in after 'The legendary keeper of <lair>.', so the page reads as three fragments.",
+                "evidence": "includes/landmarks.php:598 builds 'The legendary keeper of ' . name . '. ' . landmarks.description; includes/data/landmarks.txt col 5 for this lair starts with 'Boss lair.'",
+                "fix": "Strip the 'Boss lair. ' prefix in the template (or give each lair guardian its own line as creatures_v2_lairs.txt does).",
+                "confidence": "high"
+            },
+            {
+                "claim": "(no 'Can drop' line)",
+                "problem": "The page lists no drops, but the guardian has 6 drops in the DB (copied from the landscape's boss template).",
+                "evidence": "creature_drops JOIN items for creatures.slug='boss-lm-nwe-4-lair-barrow-of-the-frost-toad' gives: Regent Plume, Cottongrass, Reindeer Lichen, Frost Crystal, Aurora Ribbon, a gardening guide (includes/landmarks.php:586-594 copies the drops; :598 writes the page without them)",
+                "fix": "Add '[b]Can drop:[/b] Regent Plume, Cottongrass, Reindeer Lichen, Frost Crystal, Aurora Ribbon, a gardening guide.' or drop the static line family-wide in favour of the live notes box.",
+                "confidence": "high"
+            },
+            {
+                "claim": "(drops shown in the page's live notes box)",
+                "problem": "A toad whose drops are the Frost Owl Regent's (Regent Plume is an owl feather).",
+                "evidence": "creature_drops JOIN items for creatures.slug='boss-lm-nwe-4-lair-barrow-of-the-frost-toad' gives: Regent Plume, Cottongrass, Reindeer Lichen, Frost Crystal, Aurora Ribbon, a gardening guide; template picked by landscape 'tundra' at includes/landmarks.php:577",
+                "fix": "Give the lair its own drops.",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "The legendary keeper of Barrow of the Frost Toad. Boss lair. A great cold toad in an old mound.",
+        "new_description": "The legendary keeper of the Barrow of the Frost Toad: a great cold toad in an old mound, who has not been warm in living memory.",
+        "note": "Prose = includes/landmarks.php:598 template + includes/data/landmarks.txt col 5. Rewrite removes the 'Boss lair.' label and keeps the lair's one fact. Note the landmark page shares landmarks.txt col 5."
+    },
+    {
+        "id": 583,
+        "title": "Coconut Crab Titan",
+        "unlock_key": "creature:coconut-crab-titan",
+        "source": "includes/data/creatures.txt:45 col 7; includes/data/pf_creatures.txt:286 (base row, desc '='); page built at includes/adventure_data.php:461-465",
+        "accuracy": [
+            {
+                "claim": "Can drop: Titan Claw, Coconut Husk, a local seed.",
+                "problem": "List is incomplete: the creature also drops Coconut, Wishing Coin.",
+                "evidence": "creature_drops JOIN items for creatures.slug='coconut-crab-titan' gives: Titan Claw, Coconut Husk, a local seed, Coconut, Wishing Coin; the base-row branch of the puzzle-fight import adds the extra drops of pf_creatures.txt ('=+...') to creature_drops but never updates the page (includes/adventure_data.php:574-577)",
+                "fix": "Add Coconut, Wishing Coin to the Can drop line.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 594,
+        "title": "Jungle Tiger",
+        "unlock_key": "creature:jungle-tiger",
+        "source": "includes/data/creatures.txt:57 col 7; includes/data/pf_creatures.txt:243 (base row, desc '='); page built at includes/adventure_data.php:461-465",
+        "accuracy": [
+            {
+                "claim": "Can drop: Velvet Pelt, Spotted Pelt, Fox Fang.",
+                "problem": "List is incomplete: the creature also drops Bamboo Shoot, Golden Talon.",
+                "evidence": "creature_drops JOIN items for creatures.slug='jungle-tiger' gives: Velvet Pelt, Spotted Pelt, Fox Fang, Bamboo Shoot, Golden Talon; the base-row branch of the puzzle-fight import adds the extra drops of pf_creatures.txt ('=+...') to creature_drops but never updates the page (includes/adventure_data.php:574-577)",
+                "fix": "Add Bamboo Shoot, Golden Talon to the Can drop line.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 628,
+        "title": "Glacier Bear",
+        "unlock_key": "creature:glacier-bear",
+        "source": "includes/data/creatures.txt:92 col 7; includes/data/pf_creatures.txt:263 (base row, desc '='); page built at includes/adventure_data.php:461-465",
+        "accuracy": [
+            {
+                "claim": "Can drop: Frost Fur, White Pelt, Frost Crystal, a local seed.",
+                "problem": "List is incomplete: the creature also drops Crowberries, Icicle Chime.",
+                "evidence": "creature_drops JOIN items for creatures.slug='glacier-bear' gives: Frost Fur, White Pelt, Frost Crystal, a local seed, Crowberries, Icicle Chime; the base-row branch of the puzzle-fight import adds the extra drops of pf_creatures.txt ('=+...') to creature_drops but never updates the page (includes/adventure_data.php:574-577)",
+                "fix": "Add Crowberries, Icicle Chime to the Can drop line.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 629,
+        "title": "Prairie Bison",
+        "unlock_key": "creature:prairie-bison",
+        "source": "includes/data/creatures.txt:93 col 7; includes/data/pf_creatures.txt:265 (base row, desc '='); page built at includes/adventure_data.php:461-465",
+        "accuracy": [
+            {
+                "claim": "Can drop: Velvet Pelt, Dung Ball, Straw Mulch.",
+                "problem": "List is incomplete: the creature also drops Cut Steppe Peony, Antler Shard.",
+                "evidence": "creature_drops JOIN items for creatures.slug='prairie-bison' gives: Velvet Pelt, Dung Ball, Straw Mulch, Cut Steppe Peony, Antler Shard; the base-row branch of the puzzle-fight import adds the extra drops of pf_creatures.txt ('=+...') to creature_drops but never updates the page (includes/adventure_data.php:574-577)",
+                "fix": "Add Cut Steppe Peony, Antler Shard to the Can drop line.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 659,
+        "title": "Water Snake",
+        "unlock_key": "creature:water-snake",
+        "source": "includes/data/pf_creatures.txt:50 col 16; page built at includes/adventure_data.php:595-599",
+        "accuracy": [
+            {
+                "claim": "Can drop: Perch",
+                "problem": "No item of that name exists; the drop row resolves to a differently named item (River Perch).",
+                "evidence": "creature_drops JOIN items for creatures.slug='water-snake' gives: Water Scale, River Perch, Mangrove Root, Seed Pearl",
+                "fix": "Use the real item name(s) in the Can drop line: River Perch.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Olive and banded, it flows through reeds and wades in the shallows. It fishes, and you look like fishing.",
+        "new_description": "Olive and banded, it pours through the reeds and works the shallows. It is fishing, and you look like a catch.",
+        "note": "Original was clumsy: a snake that 'wades', and 'you look like fishing'."
+    },
+    {
+        "id": 762,
+        "title": "Mountain Buzzard",
+        "unlock_key": "creature:mountain-buzzard",
+        "source": "includes/data/pf_creatures.txt:166 col 16; page built at includes/adventure_data.php:595-599",
+        "accuracy": [],
+        "old_description": "A broad brown hawk that rides the thermals over the ridge. Its shadow crosses the path, and the path goes quiet.",
+        "new_description": "A broad brown hawk that rides the thermals over the ridge, round and round, in no hurry. It has all afternoon, and you have short legs.",
+        "note": "Second sentence repeated the Great Hawk page almost word for word ('A shadow that crosses the meadow, and the meadow goes quiet.')."
+    },
+    {
+        "id": 595,
+        "title": "Spice Monitor",
+        "unlock_key": "creature:spice-monitor",
+        "source": "includes/data/creatures.txt:58 col 7; includes/data/pf_creatures.txt:169 (base row, desc '='); page built at includes/adventure_data.php:461-465",
+        "accuracy": [
+            {
+                "claim": "Can drop: Lizard Scale, Shed Skin, a local seed.",
+                "problem": "List is incomplete: the creature also drops Pandanus Fruit, Jade Eye.",
+                "evidence": "creature_drops JOIN items for creatures.slug='spice-monitor' gives: Lizard Scale, Shed Skin, a local seed, Pandanus Fruit, Jade Eye; the base-row branch of the puzzle-fight import adds the extra drops of pf_creatures.txt ('=+...') to creature_drops but never updates the page (includes/adventure_data.php:574-577)",
+                "fix": "Add Pandanus Fruit, Jade Eye to the Can drop line.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 630,
+        "title": "Dunegrass Camel",
+        "unlock_key": "creature:desert-camel",
+        "source": "includes/data/creatures.txt:94 col 7; includes/data/pf_creatures.txt:266 (base row, desc '='); page built at includes/adventure_data.php:461-465",
+        "accuracy": [
+            {
+                "claim": "Can drop: Goat Hair, Mesquite Pods, Desert Gem.",
+                "problem": "List is incomplete: the creature also drops Desert Sage, Desert Glass.",
+                "evidence": "creature_drops JOIN items for creatures.slug='desert-camel' gives: Goat Hair, Mesquite Pods, Desert Gem, Desert Sage, Desert Glass; the base-row branch of the puzzle-fight import adds the extra drops of pf_creatures.txt ('=+...') to creature_drops but never updates the page (includes/adventure_data.php:574-577)",
+                "fix": "Add Desert Sage, Desert Glass to the Can drop line.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 819,
+        "title": "Black Jaguar",
+        "unlock_key": "creature:black-jaguar",
+        "source": "includes/data/pf_creatures.txt:269 col 16; page built at includes/adventure_data.php:595-599",
+        "accuracy": [
+            {
+                "claim": "Can drop: Cacao",
+                "problem": "No item of that name exists; the drop row resolves to a differently named item (Cacao Pods).",
+                "evidence": "creature_drops JOIN items for creatures.slug='black-jaguar' gives: Midnight Pelt, Monkey Fur, Cacao Pods, Jade Eye, Morpho Scales",
+                "fix": "Use the real item name(s) in the Can drop line: Cacao Pods.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 584,
+        "title": "Great Hawk",
+        "unlock_key": "creature:great-hawk",
+        "source": "includes/data/creatures.txt:46 col 7; includes/data/pf_creatures.txt:288 (base row, desc '='); page built at includes/adventure_data.php:461-465",
+        "accuracy": [
+            {
+                "claim": "Can drop: Hawk Feather, Sky Talon, a gardening guide.",
+                "problem": "List is incomplete: the creature also drops Cut Steppe Peony, Golden Talon.",
+                "evidence": "creature_drops JOIN items for creatures.slug='great-hawk' gives: Hawk Feather, Sky Talon, a gardening guide, Cut Steppe Peony, Golden Talon; the base-row branch of the puzzle-fight import adds the extra drops of pf_creatures.txt ('=+...') to creature_drops but never updates the page (includes/adventure_data.php:574-577)",
+                "fix": "Add Cut Steppe Peony, Golden Talon to the Can drop line.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 585,
+        "title": "Ancient Snapping Turtle",
+        "unlock_key": "creature:ancient-snapper",
+        "source": "includes/data/creatures.txt:47 col 7; includes/data/pf_creatures.txt:289 (base row, desc '='); page built at includes/adventure_data.php:461-465",
+        "accuracy": [
+            {
+                "claim": "Can drop: Turtle Scute, Mossy Shell, a gardening guide.",
+                "problem": "List is incomplete: the creature also drops Water Spinach, Golden Carp.",
+                "evidence": "creature_drops JOIN items for creatures.slug='ancient-snapper' gives: Turtle Scute, Mossy Shell, a gardening guide, Water Spinach, Golden Carp; the base-row branch of the puzzle-fight import adds the extra drops of pf_creatures.txt ('=+...') to creature_drops but never updates the page (includes/adventure_data.php:574-577)",
+                "fix": "Add Water Spinach, Golden Carp to the Can drop line.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Older than the marsh itself.",
+        "new_description": "Older than the marsh itself, and it has not approved of a single change since.",
+        "note": "Original was a bare five-word label."
+    },
+    {
+        "id": 596,
+        "title": "Cloud Leopard",
+        "unlock_key": "creature:cloud-leopard",
+        "source": "includes/data/creatures.txt:59 col 7; includes/data/pf_creatures.txt:244 (base row, desc '='); page built at includes/adventure_data.php:461-465",
+        "accuracy": [
+            {
+                "claim": "Can drop: Frost Fur, Spotted Pelt, Antler Shard.",
+                "problem": "List is incomplete: the creature also drops Snow Moth Dust, Rock Crystal.",
+                "evidence": "creature_drops JOIN items for creatures.slug='cloud-leopard' gives: Frost Fur, Spotted Pelt, Antler Shard, Snow Moth Dust, Rock Crystal; the base-row branch of the puzzle-fight import adds the extra drops of pf_creatures.txt ('=+...') to creature_drops but never updates the page (includes/adventure_data.php:574-577)",
+                "fix": "Add Snow Moth Dust, Rock Crystal to the Can drop line.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 631,
+        "title": "Lichen Reindeer",
+        "unlock_key": "creature:lichen-reindeer",
+        "source": "includes/data/creatures.txt:95 col 7; includes/data/pf_creatures.txt:267 (base row, desc '='); page built at includes/adventure_data.php:461-465",
+        "accuracy": [
+            {
+                "claim": "Can drop: Antler Shard, Reindeer Lichen, Cottongrass.",
+                "problem": "List is incomplete: the creature also drops Cloudberry, Frost Window Pane.",
+                "evidence": "creature_drops JOIN items for creatures.slug='lichen-reindeer' gives: Antler Shard, Reindeer Lichen, Cottongrass, Cloudberry, Frost Window Pane; the base-row branch of the puzzle-fight import adds the extra drops of pf_creatures.txt ('=+...') to creature_drops but never updates the page (includes/adventure_data.php:574-577)",
+                "fix": "Add Cloudberry, Frost Window Pane to the Can drop line.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 748,
+        "title": "Tree Snake",
+        "unlock_key": "creature:tree-snake",
+        "source": "includes/data/pf_creatures.txt:152 col 16; page built at includes/adventure_data.php:595-599",
+        "accuracy": [
+            {
+                "claim": "Can drop: Moth Orchid",
+                "problem": "No item of that name exists; the drop row resolves to a differently named item (Cut Moth Orchid).",
+                "evidence": "creature_drops JOIN items for creatures.slug='tree-snake' gives: Bough Snake Skin, Vine Twine, Cut Moth Orchid, Jade Eye",
+                "fix": "Use the real item name(s) in the Can drop line: Cut Moth Orchid.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 796,
+        "title": "Carpenter Bee",
+        "unlock_key": "creature:carpenter-bee",
+        "source": "includes/data/pf_creatures.txt:208 col 16; page built at includes/adventure_data.php:595-599",
+        "accuracy": [
+            {
+                "claim": "Can drop: Sunflower, Passionflower",
+                "problem": "No item of that name exists; the drop row resolves to a differently named item (Sunflower Kernels, Cut Passionflower).",
+                "evidence": "creature_drops JOIN items for creatures.slug='carpenter-bee' gives: Drill Bee Wing, Sunflower Kernels, Cut Passionflower, Amber Seed",
+                "fix": "Use the real item name(s) in the Can drop line: Sunflower Kernels, Cut Passionflower.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 586,
+        "title": "Reef Leviathan",
+        "unlock_key": "creature:reef-leviathan",
+        "source": "includes/data/creatures.txt:48 col 7; includes/data/pf_creatures.txt:291 (base row, desc '='); page built at includes/adventure_data.php:461-465",
+        "accuracy": [
+            {
+                "claim": "Can drop: Eel Skin, Sea Glass, Pearl, a gardening guide.",
+                "problem": "List is incomplete: the creature also drops Sea Salt, Starfish Friend.",
+                "evidence": "creature_drops JOIN items for creatures.slug='reef-leviathan' gives: Eel Skin, Sea Glass, Pearl, a gardening guide, Sea Salt, Starfish Friend; the base-row branch of the puzzle-fight import adds the extra drops of pf_creatures.txt ('=+...') to creature_drops but never updates the page (includes/adventure_data.php:574-577)",
+                "fix": "Add Sea Salt, Starfish Friend to the Can drop line.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "An eel as long as a village street.",
+        "new_description": "An eel as long as a village street, with teeth where the last house ought to be.",
+        "note": "Original was a bare label."
+    },
+    {
+        "id": 597,
+        "title": "Savanna Hyena",
+        "unlock_key": "creature:savanna-hyena",
+        "source": "includes/data/creatures.txt:60 col 7; includes/data/pf_creatures.txt:68 (base row, desc '='); page built at includes/adventure_data.php:461-465",
+        "accuracy": [
+            {
+                "claim": "Can drop: Spotted Hide, Fox Fang, Rat Tooth.",
+                "problem": "List is incomplete: the creature also drops Dung Ball, Desert Gem.",
+                "evidence": "creature_drops JOIN items for creatures.slug='savanna-hyena' gives: Spotted Hide, Fox Fang, Rat Tooth, Dung Ball, Desert Gem; the base-row branch of the puzzle-fight import adds the extra drops of pf_creatures.txt ('=+...') to creature_drops but never updates the page (includes/adventure_data.php:574-577)",
+                "fix": "Add Dung Ball, Desert Gem to the Can drop line.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 780,
+        "title": "Golden Mantella",
+        "unlock_key": "creature:golden-mantella",
+        "source": "includes/data/pf_creatures.txt:190 col 16; page built at includes/adventure_data.php:595-599",
+        "accuracy": [
+            {
+                "claim": "Can drop: Heliconia",
+                "problem": "No item of that name exists; the drop row resolves to a differently named item (Cut Heliconia).",
+                "evidence": "creature_drops JOIN items for creatures.slug='golden-mantella' gives: Golden Mantella Skin, Cut Heliconia, Bromeliad Seeds, Morpho Scales",
+                "fix": "Use the real item name(s) in the Can drop line: Cut Heliconia.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 785,
+        "title": "Rock Partridge Covey",
+        "unlock_key": "creature:rock-partridge-covey",
+        "source": "includes/data/pf_creatures.txt:197 col 16; page built at includes/adventure_data.php:595-599",
+        "accuracy": [
+            {
+                "claim": "Can drop: Rock Rose",
+                "problem": "No item of that name exists; the drop row resolves to a differently named item (Cut Rock Rose).",
+                "evidence": "creature_drops JOIN items for creatures.slug='rock-partridge-covey' gives: Barred Feather, Pretty Feather, Cut Rock Rose, Rock Crystal",
+                "fix": "Use the real item name(s) in the Can drop line: Cut Rock Rose.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 821,
+        "title": "Frigatebird",
+        "unlock_key": "creature:frigatebird",
+        "source": "includes/data/pf_creatures.txt:273 col 16; page built at includes/adventure_data.php:595-599",
+        "accuracy": [
+            {
+                "claim": "Can drop: Sea Thrift",
+                "problem": "No item of that name exists; the drop row resolves to a differently named item (Cut Sea Thrift).",
+                "evidence": "creature_drops JOIN items for creatures.slug='frigatebird' gives: Frigate Plume, Sardine, Cut Sea Thrift, Moonfish, Pearl",
+                "fix": "Use the real item name(s) in the Can drop line: Cut Sea Thrift.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 587,
+        "title": "Old Bramblehorn",
+        "unlock_key": "creature:old-bramblehorn",
+        "source": "includes/data/creatures.txt:49 col 7; includes/data/pf_creatures.txt:293 (base row, desc '='); page built at includes/adventure_data.php:461-465",
+        "accuracy": [
+            {
+                "claim": "Can drop: Antler Shard, Elder Pelt, a gardening guide.",
+                "problem": "List is incomplete: the creature also drops Chestnuts, Heartwood.",
+                "evidence": "creature_drops JOIN items for creatures.slug='old-bramblehorn' gives: Antler Shard, Elder Pelt, a gardening guide, Chestnuts, Heartwood; the base-row branch of the puzzle-fight import adds the extra drops of pf_creatures.txt ('=+...') to creature_drops but never updates the page (includes/adventure_data.php:574-577)",
+                "fix": "Add Chestnuts, Heartwood to the Can drop line.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A great stag crowned with living branches.",
+        "new_description": "A great stag crowned with living branches. Robins nest in them, and he has never once objected.",
+        "note": "Original was a bare label."
+    },
+    {
+        "id": 588,
+        "title": "Dune Wyrm",
+        "unlock_key": "creature:dune-wyrm",
+        "source": "includes/data/creatures.txt:50 col 7; includes/data/pf_creatures.txt:295 (base row, desc '='); page built at includes/adventure_data.php:461-465",
+        "accuracy": [
+            {
+                "claim": "Can drop: Wyrm Scale, Wyrm Fang, Desert Gem, a gardening guide.",
+                "problem": "List is incomplete: the creature also drops Desert Glass, Desert Rose Stone.",
+                "evidence": "creature_drops JOIN items for creatures.slug='dune-wyrm' gives: Wyrm Scale, Wyrm Fang, Desert Gem, a gardening guide, Desert Glass, Desert Rose Stone; the base-row branch of the puzzle-fight import adds the extra drops of pf_creatures.txt ('=+...') to creature_drops but never updates the page (includes/adventure_data.php:574-577)",
+                "fix": "Add Desert Glass, Desert Rose Stone to the Can drop line.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 589,
+        "title": "Snow Owl Monarch",
+        "unlock_key": "creature:snow-owl-monarch",
+        "source": "includes/data/creatures.txt:51 col 7; includes/data/pf_creatures.txt:296 (base row, desc '='); page built at includes/adventure_data.php:461-465",
+        "accuracy": [
+            {
+                "claim": "Can drop: Snowy Plume, Frost Crystal, a gardening guide.",
+                "problem": "List is incomplete: the creature also drops Reindeer Lichen, Icicle Chime.",
+                "evidence": "creature_drops JOIN items for creatures.slug='snow-owl-monarch' gives: Snowy Plume, Frost Crystal, a gardening guide, Reindeer Lichen, Icicle Chime; the base-row branch of the puzzle-fight import adds the extra drops of pf_creatures.txt ('=+...') to creature_drops but never updates the page (includes/adventure_data.php:574-577)",
+                "fix": "Add Reindeer Lichen, Icicle Chime to the Can drop line.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 598,
+        "title": "Mangrove Crab King",
+        "unlock_key": "creature:mangrove-crab-king",
+        "source": "includes/data/creatures.txt:61 col 7; includes/data/pf_creatures.txt:305 (base row, desc '='); page built at includes/adventure_data.php:461-465",
+        "accuracy": [
+            {
+                "claim": "Can drop: Crab Shell, Crab Claw, Pearl.",
+                "problem": "List is incomplete: the creature also drops Mangrove Root, Seed Pearl.",
+                "evidence": "creature_drops JOIN items for creatures.slug='mangrove-crab-king' gives: Crab Shell, Crab Claw, Pearl, Mangrove Root, Seed Pearl; the base-row branch of the puzzle-fight import adds the extra drops of pf_creatures.txt ('=+...') to creature_drops but never updates the page (includes/adventure_data.php:574-577)",
+                "fix": "Add Mangrove Root, Seed Pearl to the Can drop line.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 639,
+        "title": "Luna Moth",
+        "unlock_key": "creature:luna-moth",
+        "source": "includes/data/pf_creatures.txt:19 col 16; page built at includes/adventure_data.php:595-599",
+        "accuracy": [
+            {
+                "claim": "wings ... pale as milk",
+                "problem": "Luna moths are pale green, not milk-white; the game's own art note for this row says 'huge pale green wings'.",
+                "evidence": "Real-world: Actias luna is lime/pale green. includes/data/pf_creatures.txt luna-moth row, art column: 'huge pale green wings, long tails'.",
+                "fix": "Say pale green.",
+                "confidence": "medium"
+            },
+            {
+                "claim": "Can drop: Moth Orchid",
+                "problem": "No item of that name exists; the drop row resolves to a differently named item (Cut Moth Orchid).",
+                "evidence": "creature_drops JOIN items for creatures.slug='luna-moth' gives: Luna Silk, Cut Moth Orchid, Firefly Glow, Seed Pearl",
+                "fix": "Use the real item name(s) in the Can drop line: Cut Moth Orchid.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A moth with wings like a table-mat, pale as milk, trailing long tails that wave like lantern ribbons.",
+        "new_description": "A moth with wings like a table-mat, pale green as a new leaf, trailing long tails that wave like lantern ribbons.",
+        "note": "Fixes the colour (luna moths are pale green)."
+    },
+    {
+        "id": 599,
+        "title": "Sand Viper Matriarch",
+        "unlock_key": "creature:sand-viper-matriarch",
+        "source": "includes/data/creatures.txt:62 col 7; includes/data/pf_creatures.txt:307 (base row, desc '='); page built at includes/adventure_data.php:461-465",
+        "accuracy": [
+            {
+                "claim": "Can drop: Snake Skin, Venom Fang, Desert Gem.",
+                "problem": "List is incomplete: the creature also drops Desert Sage, Desert Rose Stone.",
+                "evidence": "creature_drops JOIN items for creatures.slug='sand-viper-matriarch' gives: Snake Skin, Venom Fang, Desert Gem, Desert Sage, Desert Rose Stone; the base-row branch of the puzzle-fight import adds the extra drops of pf_creatures.txt ('=+...') to creature_drops but never updates the page (includes/adventure_data.php:574-577)",
+                "fix": "Add Desert Sage, Desert Rose Stone to the Can drop line.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 704,
+        "title": "Mosquito Storm",
+        "unlock_key": "creature:mosquito-storm",
+        "source": "includes/data/pf_creatures.txt:98 col 16; page built at includes/adventure_data.php:595-599",
+        "accuracy": [
+            {
+                "claim": "Can drop: Heliconia",
+                "problem": "No item of that name exists; the drop row resolves to a differently named item (Cut Heliconia).",
+                "evidence": "creature_drops JOIN items for creatures.slug='mosquito-storm' gives: Mosquito Proboscis, Bog Peat, Cut Heliconia, Amber Seed",
+                "fix": "Use the real item name(s) in the Can drop line: Cut Heliconia.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 797,
+        "title": "Caracal",
+        "unlock_key": "creature:caracal",
+        "source": "includes/data/pf_creatures.txt:209 col 16; page built at includes/adventure_data.php:595-599",
+        "accuracy": [
+            {
+                "claim": "Can drop: Goldenrod",
+                "problem": "No item of that name exists; the drop row resolves to a differently named item (Cut Goldenrod).",
+                "evidence": "creature_drops JOIN items for creatures.slug='caracal' gives: Caracal Ear Tuft, Cut Goldenrod, Desert Sage, Desert Gem",
+                "fix": "Use the real item name(s) in the Can drop line: Cut Goldenrod.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 590,
+        "title": "Storm Eagle",
+        "unlock_key": "creature:storm-eagle",
+        "source": "includes/data/creatures.txt:52 col 7; includes/data/pf_creatures.txt:298 (base row, desc '='); page built at includes/adventure_data.php:461-465",
+        "accuracy": [
+            {
+                "claim": "Can drop: Storm Feather, Golden Talon, a gardening guide.",
+                "problem": "List is incomplete: the creature also drops Slate Shard, Sky Talon.",
+                "evidence": "creature_drops JOIN items for creatures.slug='storm-eagle' gives: Storm Feather, Golden Talon, a gardening guide, Slate Shard, Sky Talon; the base-row branch of the puzzle-fight import adds the extra drops of pf_creatures.txt ('=+...') to creature_drops but never updates the page (includes/adventure_data.php:574-577)",
+                "fix": "Add Slate Shard, Sky Talon to the Can drop line.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 591,
+        "title": "Jade Jaguar Spirit",
+        "unlock_key": "creature:jade-jaguar",
+        "source": "includes/data/creatures.txt:53 col 7; includes/data/pf_creatures.txt:300 (base row, desc '='); page built at includes/adventure_data.php:461-465",
+        "accuracy": [
+            {
+                "claim": "Can drop: Spotted Pelt, Jade Eye, a gardening guide.",
+                "problem": "List is incomplete: the creature also drops Rambutan, Morpho Scales.",
+                "evidence": "creature_drops JOIN items for creatures.slug='jade-jaguar' gives: Spotted Pelt, Jade Eye, a gardening guide, Rambutan, Morpho Scales; the base-row branch of the puzzle-fight import adds the extra drops of pf_creatures.txt ('=+...') to creature_drops but never updates the page (includes/adventure_data.php:574-577)",
+                "fix": "Add Rambutan, Morpho Scales to the Can drop line.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A spirit of the deep jungle with eyes like polished jade.",
+        "new_description": "A spirit of the deep jungle with eyes like polished jade. It has been watching you since the last bend in the path.",
+        "note": "Original was flat."
+    },
+    {
+        "id": 600,
+        "title": "Honey Badger Brute",
+        "unlock_key": "creature:honey-badger-brute",
+        "source": "includes/data/creatures.txt:63 col 7; includes/data/pf_creatures.txt:308 (base row, desc '='); page built at includes/adventure_data.php:461-465",
+        "accuracy": [
+            {
+                "claim": "Can drop: Badger Pelt, Badger Claw.",
+                "problem": "List is incomplete: the creature also drops Wild Honeycomb, Golden Talon.",
+                "evidence": "creature_drops JOIN items for creatures.slug='honey-badger-brute' gives: Badger Pelt, Badger Claw, Wild Honeycomb, Golden Talon; the base-row branch of the puzzle-fight import adds the extra drops of pf_creatures.txt ('=+...') to creature_drops but never updates the page (includes/adventure_data.php:574-577)",
+                "fix": "Add Wild Honeycomb, Golden Talon to the Can drop line.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 692,
+        "title": "Pangolin",
+        "unlock_key": "creature:pangolin",
+        "source": "includes/data/pf_creatures.txt:84 col 16; page built at includes/adventure_data.php:595-599",
+        "accuracy": [
+            {
+                "claim": "Can drop: Baobab",
+                "problem": "No item of that name exists; the drop row resolves to a differently named item (Baobab Fruit).",
+                "evidence": "creature_drops JOIN items for creatures.slug='pangolin' gives: Pangolin Scale, Ant Chitin, Baobab Fruit, Amber Seed",
+                "fix": "Use the real item name(s) in the Can drop line: Baobab Fruit.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 825,
+        "title": "Mandrill Boss",
+        "unlock_key": "creature:mandrill-boss",
+        "source": "includes/data/pf_creatures.txt:277 col 16; page built at includes/adventure_data.php:595-599",
+        "accuracy": [
+            {
+                "claim": "Can drop: Cacao",
+                "problem": "No item of that name exists; the drop row resolves to a differently named item (Cacao Pods).",
+                "evidence": "creature_drops JOIN items for creatures.slug='mandrill-boss' gives: Mandrill Face Patch, Monkey Fur, Cacao Pods, Rambutan, Jade Eye, a local seed",
+                "fix": "Use the real item name(s) in the Can drop line: Cacao Pods.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 837,
+        "title": "Red Stag",
+        "unlock_key": "creature:red-stag",
+        "source": "includes/data/pf_creatures.txt:294 col 16; page built at includes/adventure_data.php:595-599",
+        "accuracy": [
+            {
+                "claim": "Can drop: Chestnut, Heather",
+                "problem": "No item of that name exists; the drop row resolves to a differently named item (Chestnuts, Cut Heather).",
+                "evidence": "creature_drops JOIN items for creatures.slug='red-stag' gives: Stag Tine, Chestnuts, Cranberry, Cut Heather, Echo Pebble",
+                "fix": "Use the real item name(s) in the Can drop line: Chestnuts, Cut Heather.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 601,
+        "title": "Thunder Yak",
+        "unlock_key": "creature:thunder-yak",
+        "source": "includes/data/creatures.txt:64 col 7; includes/data/pf_creatures.txt:309 (base row, desc '='); page built at includes/adventure_data.php:461-465",
+        "accuracy": [
+            {
+                "claim": "Can drop: Frost Fur, Antler Shard.",
+                "problem": "List is incomplete: the creature also drops Edelweiss, Echo Pebble.",
+                "evidence": "creature_drops JOIN items for creatures.slug='thunder-yak' gives: Frost Fur, Antler Shard, Edelweiss, Echo Pebble; the base-row branch of the puzzle-fight import adds the extra drops of pf_creatures.txt ('=+...') to creature_drops but never updates the page (includes/adventure_data.php:574-577)",
+                "fix": "Add Edelweiss, Echo Pebble to the Can drop line.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 641,
+        "title": "Tumblebug Troupe",
+        "unlock_key": "creature:tumblebug-troupe",
+        "source": "includes/data/pf_creatures.txt:22 col 16; page built at includes/adventure_data.php:595-599",
+        "accuracy": [
+            {
+                "claim": "Can drop: Goldenrod",
+                "problem": "No item of that name exists; the drop row resolves to a differently named item (Cut Goldenrod).",
+                "evidence": "creature_drops JOIN items for creatures.slug='tumblebug-troupe' gives: Tumble Ball, Straw Mulch, Cut Goldenrod, Scarab Shell",
+                "fix": "Use the real item name(s) in the Can drop line: Cut Goldenrod.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 681,
+        "title": "Cassowary Chick Creche",
+        "unlock_key": "creature:cassowary-chick-creche",
+        "source": "includes/data/pf_creatures.txt:73 col 16; page built at includes/adventure_data.php:595-599",
+        "accuracy": [
+            {
+                "claim": "Can drop: Fiddleheads",
+                "problem": "No item of that name exists; the drop row resolves to a differently named item (Fiddlehead Ferns).",
+                "evidence": "creature_drops JOIN items for creatures.slug='cassowary-chick-creche' gives: Chick Down, Fiddlehead Ferns, Bright Feather, Jade Eye",
+                "fix": "Use the real item name(s) in the Can drop line: Fiddlehead Ferns.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 602,
+        "title": "Reef Eel Lord",
+        "unlock_key": "creature:reef-eel-lord",
+        "source": "includes/data/creatures.txt:65 col 7; includes/data/pf_creatures.txt:311 (base row, desc '='); page built at includes/adventure_data.php:461-465",
+        "accuracy": [
+            {
+                "claim": "Can drop: Eel Skin, Sea Glass, Pearl.",
+                "problem": "List is incomplete: the creature also drops Sea Grapes, Glowing Bead.",
+                "evidence": "creature_drops JOIN items for creatures.slug='reef-eel-lord' gives: Eel Skin, Sea Glass, Pearl, Sea Grapes, Glowing Bead; the base-row branch of the puzzle-fight import adds the extra drops of pf_creatures.txt ('=+...') to creature_drops but never updates the page (includes/adventure_data.php:574-577)",
+                "fix": "Add Sea Grapes, Glowing Bead to the Can drop line.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 684,
+        "title": "Night Adder",
+        "unlock_key": "creature:night-adder",
+        "source": "includes/data/pf_creatures.txt:76 col 16; page built at includes/adventure_data.php:595-599",
+        "accuracy": [
+            {
+                "claim": "Can drop: Desert Rose",
+                "problem": "No item of that name exists; the drop row resolves to a differently named item (Cut Desert Rose).",
+                "evidence": "creature_drops JOIN items for creatures.slug='night-adder' gives: Adder Scale, Mesquite Pods, Cut Desert Rose, Desert Gem",
+                "fix": "Use the real item name(s) in the Can drop line: Cut Desert Rose.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 833,
+        "title": "Elder Bramble Wolf",
+        "unlock_key": "creature:elder-bramble-wolf",
+        "source": "includes/data/pf_creatures.txt:285 col 16; page built at includes/adventure_data.php:595-599",
+        "accuracy": [
+            {
+                "claim": "Can drop: Hazelnut, Chestnut",
+                "problem": "No item of that name exists; the drop row resolves to a differently named item (Hazelnuts, Chestnuts).",
+                "evidence": "creature_drops JOIN items for creatures.slug='elder-bramble-wolf' gives: Greybeard Pelt, Hazelnuts, Chestnuts, Antler Shard, Rock Crystal",
+                "fix": "Use the real item name(s) in the Can drop line: Hazelnuts, Chestnuts.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 856,
+        "title": "Spurred Tortoise",
+        "unlock_key": "creature:spurred-tortoise",
+        "source": "includes/data/pf_creatures.txt:324 col 16; page built at includes/adventure_data.php:595-599",
+        "accuracy": [
+            {
+                "claim": "Can drop: Date Palm",
+                "problem": "No item of that name exists; the drop row resolves to a differently named item (Dates).",
+                "evidence": "creature_drops JOIN items for creatures.slug='spurred-tortoise' gives: Tortoise Spur, Sorghum, Mesquite Pods, Dates, Desert Rose Stone",
+                "fix": "Use the real item name(s) in the Can drop line: Dates.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 603,
+        "title": "Outback Dingo",
+        "unlock_key": "creature:outback-dingo",
+        "source": "includes/data/creatures.txt:66 col 7; includes/data/pf_creatures.txt:178 (base row, desc '='); page built at includes/adventure_data.php:461-465",
+        "accuracy": [
+            {
+                "claim": "Can drop: Fox Pelt, Fox Fang.",
+                "problem": "List is incomplete: the creature also drops Mesquite Pods, Desert Rose Stone.",
+                "evidence": "creature_drops JOIN items for creatures.slug='outback-dingo' gives: Fox Pelt, Fox Fang, Mesquite Pods, Desert Rose Stone; the base-row branch of the puzzle-fight import adds the extra drops of pf_creatures.txt ('=+...') to creature_drops but never updates the page (includes/adventure_data.php:574-577)",
+                "fix": "Add Mesquite Pods, Desert Rose Stone to the Can drop line.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 763,
+        "title": "Jaguarundi",
+        "unlock_key": "creature:jaguarundi",
+        "source": "includes/data/pf_creatures.txt:167 col 16; page built at includes/adventure_data.php:595-599",
+        "accuracy": [
+            {
+                "claim": "Can drop: Cattleya Orchid",
+                "problem": "No item of that name exists; the drop row resolves to a differently named item (Cut Cattleya Orchid).",
+                "evidence": "creature_drops JOIN items for creatures.slug='jaguarundi' gives: Sleek Pelt, Velvet Pelt, Cut Cattleya Orchid, Jade Eye",
+                "fix": "Use the real item name(s) in the Can drop line: Cut Cattleya Orchid.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1534,
+        "title": "Hurricane Crab",
+        "unlock_key": "creature:boss-lm-cb-4-lair-lair-of-the-hurricane-crab",
+        "source": "includes/landmarks.php:598 (template) + includes/data/landmarks.txt col 5 (row of this lair)",
+        "accuracy": [
+            {
+                "claim": "Prose contains 'Boss lair.'",
+                "problem": "Leftover map label inside the description: the landmark's own description ('Boss lair. ...') is pasted in after 'The legendary keeper of <lair>.', so the page reads as three fragments.",
+                "evidence": "includes/landmarks.php:598 builds 'The legendary keeper of ' . name . '. ' . landmarks.description; includes/data/landmarks.txt col 5 for this lair starts with 'Boss lair.'",
+                "fix": "Strip the 'Boss lair. ' prefix in the template (or give each lair guardian its own line as creatures_v2_lairs.txt does).",
+                "confidence": "high"
+            },
+            {
+                "claim": "(no 'Can drop' line)",
+                "problem": "The page lists no drops, but the guardian has 4 drops in the DB (copied from the landscape's boss template).",
+                "evidence": "creature_drops JOIN items for creatures.slug='boss-lm-cb-4-lair-lair-of-the-hurricane-crab' gives: Turtle Scute, Mossy Shell, a gardening guide, Golden Carp (includes/landmarks.php:586-594 copies the drops; :598 writes the page without them)",
+                "fix": "Add '[b]Can drop:[/b] Turtle Scute, Mossy Shell, a gardening guide, Golden Carp.' or drop the static line family-wide in favour of the live notes box.",
+                "confidence": "high"
+            },
+            {
+                "claim": "(drops shown in the page's live notes box)",
+                "problem": "A crab whose drops are the Ancient Snapping Turtle's (Turtle Scute, Mossy Shell).",
+                "evidence": "creature_drops JOIN items for creatures.slug='boss-lm-cb-4-lair-lair-of-the-hurricane-crab' gives: Turtle Scute, Mossy Shell, a gardening guide, Golden Carp; template picked by landscape 'wetland' at includes/landmarks.php:577",
+                "fix": "Give the lair its own drops (e.g. Crab Claw, Crab Shell).",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "The legendary keeper of Lair of the Hurricane Crab. Boss lair. Its shell is a whole island.",
+        "new_description": "The legendary keeper of the Lair of the Hurricane Crab. Its shell is a whole island, and it does not care for visitors on the lawn.",
+        "note": "Prose = includes/landmarks.php:598 template + includes/data/landmarks.txt col 5. Rewrite removes the 'Boss lair.' label and keeps the lair's one fact. Note the landmark page shares landmarks.txt col 5."
+    },
+    {
+        "id": 1535,
+        "title": "Guardian of Condor's Crag",
+        "unlock_key": "creature:boss-lm-sa-2-lair-condor-s-crag",
+        "source": "includes/landmarks.php:598 (template) + includes/data/landmarks.txt col 5 (row of this lair)",
+        "accuracy": [
+            {
+                "claim": "Prose contains 'Boss lair.'",
+                "problem": "Leftover map label inside the description: the landmark's own description ('Boss lair. ...') is pasted in after 'The legendary keeper of <lair>.', so the page reads as three fragments.",
+                "evidence": "includes/landmarks.php:598 builds 'The legendary keeper of ' . name . '. ' . landmarks.description; includes/data/landmarks.txt col 5 for this lair starts with 'Boss lair.'",
+                "fix": "Strip the 'Boss lair. ' prefix in the template (or give each lair guardian its own line as creatures_v2_lairs.txt does).",
+                "confidence": "high"
+            },
+            {
+                "claim": "(no 'Can drop' line)",
+                "problem": "The page lists no drops, but the guardian has 5 drops in the DB (copied from the landscape's boss template).",
+                "evidence": "creature_drops JOIN items for creatures.slug='boss-lm-sa-2-lair-condor-s-crag' gives: Snowy Plume, Frost Crystal, a gardening guide, Reindeer Lichen, Icicle Chime (includes/landmarks.php:586-594 copies the drops; :598 writes the page without them)",
+                "fix": "Add '[b]Can drop:[/b] Snowy Plume, Frost Crystal, a gardening guide, Reindeer Lichen, Icicle Chime.' or drop the static line family-wide in favour of the live notes box.",
+                "confidence": "high"
+            },
+            {
+                "claim": "(drops shown in the page's live notes box)",
+                "problem": "This mountain lair guardian carries the Snow Owl Monarch's drop table (Snowy Plume, Frost Crystal, Reindeer Lichen, Icicle Chime), which does not fit the animal described on the page.",
+                "evidence": "includes/landmarks.php:577 takes the lowest-level boss whose landscapes include the lair's; since CREATURE_WINDOWS_2708 (includes/adventure_data.php:350) / creatures.txt:51 gave snow-owl-monarch 'tundra,mountain' at Lv 30 it wins over Storm Eagle (Lv 32) for every mountain lair. creature_drops JOIN items for creatures.slug='boss-lm-sa-2-lair-condor-s-crag' gives: Snowy Plume, Frost Crystal, a gardening guide, Reindeer Lichen, Icicle Chime",
+                "fix": "Pick the template by first-listed landscape, or give these lairs their own drop rows.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "The legendary keeper of Condor's Crag. Boss lair. The Grand Condor rules the peaks.",
+        "new_description": "The legendary keeper of Condor's Crag: the Grand Condor, who rules the peaks and looks down on everything else.",
+        "note": "Prose = includes/landmarks.php:598 template + includes/data/landmarks.txt col 5. Rewrite removes the 'Boss lair.' label and keeps the lair's one fact. Note the landmark page shares landmarks.txt col 5."
+    },
+    {
+        "id": 1537,
+        "title": "Cinder Wyrm",
+        "unlock_key": "creature:boss-lm-se-4-lair-forge-of-the-cinder-wyrm",
+        "source": "includes/landmarks.php:598 (template) + includes/data/landmarks.txt col 5 (row of this lair)",
+        "accuracy": [
+            {
+                "claim": "Prose contains 'Boss lair.'",
+                "problem": "Leftover map label inside the description: the landmark's own description ('Boss lair. ...') is pasted in after 'The legendary keeper of <lair>.', so the page reads as three fragments.",
+                "evidence": "includes/landmarks.php:598 builds 'The legendary keeper of ' . name . '. ' . landmarks.description; includes/data/landmarks.txt col 5 for this lair starts with 'Boss lair.'",
+                "fix": "Strip the 'Boss lair. ' prefix in the template (or give each lair guardian its own line as creatures_v2_lairs.txt does).",
+                "confidence": "high"
+            },
+            {
+                "claim": "(no 'Can drop' line)",
+                "problem": "The page lists no drops, but the guardian has 5 drops in the DB (copied from the landscape's boss template).",
+                "evidence": "creature_drops JOIN items for creatures.slug='boss-lm-se-4-lair-forge-of-the-cinder-wyrm' gives: Snowy Plume, Frost Crystal, a gardening guide, Reindeer Lichen, Icicle Chime (includes/landmarks.php:586-594 copies the drops; :598 writes the page without them)",
+                "fix": "Add '[b]Can drop:[/b] Snowy Plume, Frost Crystal, a gardening guide, Reindeer Lichen, Icicle Chime.' or drop the static line family-wide in favour of the live notes box.",
+                "confidence": "high"
+            },
+            {
+                "claim": "(drops shown in the page's live notes box)",
+                "problem": "This mountain lair guardian carries the Snow Owl Monarch's drop table (Snowy Plume, Frost Crystal, Reindeer Lichen, Icicle Chime), which does not fit the animal described on the page.",
+                "evidence": "includes/landmarks.php:577 takes the lowest-level boss whose landscapes include the lair's; since CREATURE_WINDOWS_2708 (includes/adventure_data.php:350) / creatures.txt:51 gave snow-owl-monarch 'tundra,mountain' at Lv 30 it wins over Storm Eagle (Lv 32) for every mountain lair. creature_drops JOIN items for creatures.slug='boss-lm-se-4-lair-forge-of-the-cinder-wyrm' gives: Snowy Plume, Frost Crystal, a gardening guide, Reindeer Lichen, Icicle Chime",
+                "fix": "Pick the template by first-listed landscape, or give these lairs their own drop rows.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "The legendary keeper of Forge of the Cinder Wyrm. Boss lair. A lava lizard in an old volcano.",
+        "new_description": "The legendary keeper of the Forge of the Cinder Wyrm: a lava lizard curled up in an old volcano, keeping the fire in.",
+        "note": "Prose = includes/landmarks.php:598 template + includes/data/landmarks.txt col 5. Rewrite removes the 'Boss lair.' label and keeps the lair's one fact. Note the landmark page shares landmarks.txt col 5."
+    },
+    {
+        "id": 1538,
+        "title": "Grey Wolf King",
+        "unlock_key": "creature:boss-lm-ee-4-lair-lair-of-the-grey-wolf-king",
+        "source": "includes/landmarks.php:598 (template) + includes/data/landmarks.txt col 5 (row of this lair)",
+        "accuracy": [
+            {
+                "claim": "Prose contains 'Boss lair.'",
+                "problem": "Leftover map label inside the description: the landmark's own description ('Boss lair. ...') is pasted in after 'The legendary keeper of <lair>.', so the page reads as three fragments.",
+                "evidence": "includes/landmarks.php:598 builds 'The legendary keeper of ' . name . '. ' . landmarks.description; includes/data/landmarks.txt col 5 for this lair starts with 'Boss lair.'",
+                "fix": "Strip the 'Boss lair. ' prefix in the template (or give each lair guardian its own line as creatures_v2_lairs.txt does).",
+                "confidence": "high"
+            },
+            {
+                "claim": "(no 'Can drop' line)",
+                "problem": "The page lists no drops, but the guardian has 5 drops in the DB (copied from the landscape's boss template).",
+                "evidence": "creature_drops JOIN items for creatures.slug='boss-lm-ee-4-lair-lair-of-the-grey-wolf-king' gives: Snowy Plume, Frost Crystal, a gardening guide, Reindeer Lichen, Icicle Chime (includes/landmarks.php:586-594 copies the drops; :598 writes the page without them)",
+                "fix": "Add '[b]Can drop:[/b] Snowy Plume, Frost Crystal, a gardening guide, Reindeer Lichen, Icicle Chime.' or drop the static line family-wide in favour of the live notes box.",
+                "confidence": "high"
+            },
+            {
+                "claim": "(drops shown in the page's live notes box)",
+                "problem": "This mountain lair guardian carries the Snow Owl Monarch's drop table (Snowy Plume, Frost Crystal, Reindeer Lichen, Icicle Chime), which does not fit the animal described on the page.",
+                "evidence": "includes/landmarks.php:577 takes the lowest-level boss whose landscapes include the lair's; since CREATURE_WINDOWS_2708 (includes/adventure_data.php:350) / creatures.txt:51 gave snow-owl-monarch 'tundra,mountain' at Lv 30 it wins over Storm Eagle (Lv 32) for every mountain lair. creature_drops JOIN items for creatures.slug='boss-lm-ee-4-lair-lair-of-the-grey-wolf-king' gives: Snowy Plume, Frost Crystal, a gardening guide, Reindeer Lichen, Icicle Chime",
+                "fix": "Pick the template by first-listed landscape, or give these lairs their own drop rows.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "The legendary keeper of Lair of the Grey Wolf King. Boss lair. Wolf of the high ridges.",
+        "new_description": "The legendary keeper of the Lair of the Grey Wolf King: the wolf of the high ridges, who hears a gnome's boots from two valleys off.",
+        "note": "Prose = includes/landmarks.php:598 template + includes/data/landmarks.txt col 5. Rewrite removes the 'Boss lair.' label and keeps the lair's one fact. Note the landmark page shares landmarks.txt col 5."
+    },
+    {
+        "id": 604,
+        "title": "Fern Cassowary",
+        "unlock_key": "creature:fern-cassowary",
+        "source": "includes/data/creatures.txt:67 col 7; includes/data/pf_creatures.txt:314 (base row, desc '='); page built at includes/adventure_data.php:461-465",
+        "accuracy": [
+            {
+                "claim": "Can drop: Long Feather, Black Feather, Spotted Hide.",
+                "problem": "List is incomplete: the creature also drops Fiddlehead Ferns, Jade Eye.",
+                "evidence": "creature_drops JOIN items for creatures.slug='fern-cassowary' gives: Long Feather, Black Feather, Spotted Hide, Fiddlehead Ferns, Jade Eye; the base-row branch of the puzzle-fight import adds the extra drops of pf_creatures.txt ('=+...') to creature_drops but never updates the page (includes/adventure_data.php:574-577)",
+                "fix": "Add Fiddlehead Ferns, Jade Eye to the Can drop line.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 854,
+        "title": "Aardvark",
+        "unlock_key": "creature:aardvark",
+        "source": "includes/data/pf_creatures.txt:322 col 16; page built at includes/adventure_data.php:595-599",
+        "accuracy": [
+            {
+                "claim": "Can drop: Baobab",
+                "problem": "No item of that name exists; the drop row resolves to a differently named item (Baobab Fruit).",
+                "evidence": "creature_drops JOIN items for creatures.slug='aardvark' gives: Aardvark Ear, Dung Ball, Baobab Fruit, Straw Mulch, Desert Gem",
+                "fix": "Use the real item name(s) in the Can drop line: Baobab Fruit.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 605,
+        "title": "Deep Octopus",
+        "unlock_key": "creature:deep-octopus",
+        "source": "includes/data/creatures.txt:68 col 7; includes/data/pf_creatures.txt:315 (base row, desc '='); page built at includes/adventure_data.php:461-465",
+        "accuracy": [
+            {
+                "claim": "Can drop: Sea Glass, Pearl, Glowing Bead.",
+                "problem": "List is incomplete: the creature also drops Bladderwrack, Seed Pearl.",
+                "evidence": "creature_drops JOIN items for creatures.slug='deep-octopus' gives: Sea Glass, Pearl, Glowing Bead, Bladderwrack, Seed Pearl; the base-row branch of the puzzle-fight import adds the extra drops of pf_creatures.txt ('=+...') to creature_drops but never updates the page (includes/adventure_data.php:574-577)",
+                "fix": "Add Bladderwrack, Seed Pearl to the Can drop line.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 861,
+        "title": "Wild Bactrian",
+        "unlock_key": "creature:wild-bactrian",
+        "source": "includes/data/pf_creatures.txt:329 col 16; page built at includes/adventure_data.php:595-599",
+        "accuracy": [
+            {
+                "claim": "Can drop: Pistachio",
+                "problem": "No item of that name exists; the drop row resolves to a differently named item (Pistachios).",
+                "evidence": "creature_drops JOIN items for creatures.slug='wild-bactrian' gives: Bactrian Wool, Sorghum, Desert Glass, Pistachios, Desert Gem",
+                "fix": "Use the real item name(s) in the Can drop line: Pistachios.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 823,
+        "title": "Gorse Beast",
+        "unlock_key": "creature:gorse-beast",
+        "source": "includes/data/pf_creatures.txt:275 col 16; page built at includes/adventure_data.php:595-599",
+        "accuracy": [
+            {
+                "claim": "Can drop: Heather",
+                "problem": "No item of that name exists; the drop row resolves to a differently named item (Cut Heather).",
+                "evidence": "creature_drops JOIN items for creatures.slug='gorse-beast' gives: Gorse Flower, Thistle Spines, Wild Honeycomb, Cut Heather, Thistle Heart",
+                "fix": "Use the real item name(s) in the Can drop line: Cut Heather.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 842,
+        "title": "Elder Tiger",
+        "unlock_key": "creature:elder-tiger",
+        "source": "includes/data/pf_creatures.txt:303 col 16; page built at includes/adventure_data.php:595-599",
+        "accuracy": [
+            {
+                "claim": "Can drop: Cacao",
+                "problem": "No item of that name exists; the drop row resolves to a differently named item (Cacao Pods).",
+                "evidence": "creature_drops JOIN items for creatures.slug='elder-tiger' gives: Elder Stripe Pelt, Rat Pelt, Cacao Pods, Golden Talon, Jade Eye",
+                "fix": "Use the real item name(s) in the Can drop line: Cacao Pods.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 845,
+        "title": "Musk Ox",
+        "unlock_key": "creature:musk-ox",
+        "source": "includes/data/pf_creatures.txt:310 col 16; page built at includes/adventure_data.php:595-599",
+        "accuracy": [],
+        "old_description": "A musk ox in a coat that sweeps the snow. It stands in a ring, horns out, and the ring is you.",
+        "new_description": "A musk ox in a coat that sweeps the snow. The herd closes into a ring, horns out, and every horn in it is pointing at you.",
+        "note": "Original 'It stands in a ring ... and the ring is you' does not parse (one ox cannot stand in a ring; musk oxen form an outward-facing ring as a herd)."
+    },
+    {
+        "id": 1016,
+        "title": "Red Panda",
+        "unlock_key": "creature:red-panda",
+        "source": "includes/data/creatures_v2.txt:15 col 7; includes/data/pf_creatures_v2.txt:16 (base row, desc '='); page built at includes/adventure_data.php:461-465",
+        "accuracy": [
+            {
+                "claim": "Can drop: Fiddleheads",
+                "problem": "No item of that name exists; the drop row resolves to a differently named item (Fiddlehead Ferns).",
+                "evidence": "creature_drops JOIN items for creatures.slug='red-panda' gives: Bushy Tuft, Fiddlehead Ferns, Saffron Thread",
+                "fix": "Use the real item name(s) in the Can drop line: Fiddlehead Ferns.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1026,
+        "title": "Goliath Beetle",
+        "unlock_key": "creature:goliath-beetle",
+        "source": "includes/data/creatures_v2.txt:26 col 7; includes/data/pf_creatures_v2.txt:28 (base row, desc '='); page built at includes/adventure_data.php:461-465",
+        "accuracy": [
+            {
+                "claim": "Can drop: Kola Nut",
+                "problem": "No item of that name exists; the drop row resolves to a differently named item (Kola Nuts).",
+                "evidence": "creature_drops JOIN items for creatures.slug='goliath-beetle' gives: Beetle Shell, Rubber Sap, Kola Nuts",
+                "fix": "Use the real item name(s) in the Can drop line: Kola Nuts.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1028,
+        "title": "Gaboon Viper",
+        "unlock_key": "creature:gaboon-viper",
+        "source": "includes/data/creatures_v2.txt:28 col 7; includes/data/pf_creatures_v2.txt:30 (base row, desc '='); page built at includes/adventure_data.php:461-465",
+        "accuracy": [
+            {
+                "claim": "Can drop: Kola Nut",
+                "problem": "No item of that name exists; the drop row resolves to a differently named item (Kola Nuts).",
+                "evidence": "creature_drops JOIN items for creatures.slug='gaboon-viper' gives: Snake Skin, Venom Fang, Kola Nuts",
+                "fix": "Use the real item name(s) in the Can drop line: Kola Nuts.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1029,
+        "title": "Okapi",
+        "unlock_key": "creature:okapi",
+        "source": "includes/data/creatures_v2.txt:29 col 7; includes/data/pf_creatures_v2.txt:31 (base row, desc '='); page built at includes/adventure_data.php:461-465",
+        "accuracy": [
+            {
+                "claim": "Can drop: Kola Nut",
+                "problem": "No item of that name exists; the drop row resolves to a differently named item (Kola Nuts).",
+                "evidence": "creature_drops JOIN items for creatures.slug='okapi' gives: Velvet Pelt, Laterite Clay, Kola Nuts",
+                "fix": "Use the real item name(s) in the Can drop line: Kola Nuts.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1030,
+        "title": "Canopy Gorilla",
+        "unlock_key": "creature:canopy-gorilla",
+        "source": "includes/data/creatures_v2.txt:30 col 7; includes/data/pf_creatures_v2.txt:32 (base row, desc '='); page built at includes/adventure_data.php:461-465",
+        "accuracy": [
+            {
+                "claim": "Can drop: Kola Nut",
+                "problem": "No item of that name exists; the drop row resolves to a differently named item (Kola Nuts).",
+                "evidence": "creature_drops JOIN items for creatures.slug='canopy-gorilla' gives: Velvet Pelt, Heartwood, Kola Nuts, a gardening guide",
+                "fix": "Use the real item name(s) in the Can drop line: Kola Nuts.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1539,
+        "title": "Sand Scarab",
+        "unlock_key": "creature:boss-lm-mena-4-lair-tomb-of-the-sand-scarab",
+        "source": "includes/data/creatures_v2_lairs.txt col 5 (row with this name); page built at includes/creatures_v2.php:99-100",
+        "accuracy": [
+            {
+                "claim": "Can drop: Scarab Shell, Desert Glass, Frankincense Tear.",
+                "problem": "List is incomplete: the creature also drops a gardening guide.",
+                "evidence": "creature_drops JOIN items for creatures.slug='boss-lm-mena-4-lair-tomb-of-the-sand-scarab' gives: Scarab Shell, Desert Glass, Frankincense Tear, a gardening guide; creatures_v2_lairs() inserts the *guide drop but 'continue's before adding it to the page's name list (includes/creatures_v2.php:93)",
+                "fix": "Add a gardening guide to the Can drop line.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1540,
+        "title": "Silverback Spider",
+        "unlock_key": "creature:boss-lm-wca-3-lair-hollow-of-the-silverback-spider",
+        "source": "includes/data/creatures_v2_lairs.txt col 5 (row with this name); page built at includes/creatures_v2.php:99-100",
+        "accuracy": [
+            {
+                "claim": "Can drop: Kola Nut",
+                "problem": "No item of that name exists; the drop row resolves to a differently named item (Kola Nuts).",
+                "evidence": "creature_drops JOIN items for creatures.slug='boss-lm-wca-3-lair-hollow-of-the-silverback-spider' gives: Spider Silk, Spider Fang, Kola Nuts, a gardening guide",
+                "fix": "Use the real item name(s) in the Can drop line: Kola Nuts.",
+                "confidence": "high"
+            },
+            {
+                "claim": "Can drop: Spider Silk, Spider Fang, Kola Nut.",
+                "problem": "List is incomplete: the creature also drops a gardening guide.",
+                "evidence": "creature_drops JOIN items for creatures.slug='boss-lm-wca-3-lair-hollow-of-the-silverback-spider' gives: Spider Silk, Spider Fang, Kola Nuts, a gardening guide; creatures_v2_lairs() inserts the *guide drop but 'continue's before adding it to the page's name list (includes/creatures_v2.php:93)",
+                "fix": "Add a gardening guide to the Can drop line.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1541,
+        "title": "Mountain Lion of the Snowpeak",
+        "unlock_key": "creature:boss-lm-esa-2-lair-snowcrown-peak",
+        "source": "includes/data/creatures_v2_lairs.txt col 5 (row with this name); page built at includes/creatures_v2.php:99-100",
+        "accuracy": [
+            {
+                "claim": "Can drop: Elder Pelt, Fox Fang, Tanzanite Chip.",
+                "problem": "List is incomplete: the creature also drops a gardening guide.",
+                "evidence": "creature_drops JOIN items for creatures.slug='boss-lm-esa-2-lair-snowcrown-peak' gives: Elder Pelt, Fox Fang, Tanzanite Chip, a gardening guide; creatures_v2_lairs() inserts the *guide drop but 'continue's before adding it to the page's name list (includes/creatures_v2.php:93)",
+                "fix": "Add a gardening guide to the Can drop line.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1542,
+        "title": "Tiger Moth",
+        "unlock_key": "creature:boss-lm-csa-3-lair-temple-of-the-tiger-moth",
+        "source": "includes/data/creatures_v2_lairs.txt col 5 (row with this name); page built at includes/creatures_v2.php:99-100",
+        "accuracy": [
+            {
+                "claim": "Can drop: Moth Wing, Wing Dust, Saffron Thread.",
+                "problem": "List is incomplete: the creature also drops a gardening guide.",
+                "evidence": "creature_drops JOIN items for creatures.slug='boss-lm-csa-3-lair-temple-of-the-tiger-moth' gives: Moth Wing, Wing Dust, Saffron Thread, a gardening guide; creatures_v2_lairs() inserts the *guide drop but 'continue's before adding it to the page's name list (includes/creatures_v2.php:93)",
+                "fix": "Add a gardening guide to the Can drop line.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1543,
+        "title": "Jade Dragon-fly",
+        "unlock_key": "creature:boss-lm-ea-4-lair-lair-of-the-jade-dragon-fly",
+        "source": "includes/data/creatures_v2_lairs.txt col 5 (row with this name); page built at includes/creatures_v2.php:99-100",
+        "accuracy": [
+            {
+                "claim": "Can drop: Shed Dragonfly Wing, Jade Eye, Silk Cocoon.",
+                "problem": "List is incomplete: the creature also drops a gardening guide.",
+                "evidence": "creature_drops JOIN items for creatures.slug='boss-lm-ea-4-lair-lair-of-the-jade-dragon-fly' gives: Shed Dragonfly Wing, Jade Eye, Silk Cocoon, a gardening guide; creatures_v2_lairs() inserts the *guide drop but 'continue's before adding it to the page's name list (includes/creatures_v2.php:93)",
+                "fix": "Add a gardening guide to the Can drop line.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1544,
+        "title": "Dragonlizard",
+        "unlock_key": "creature:boss-lm-sea-3-lair-dragonlizard-den",
+        "source": "includes/data/creatures_v2_lairs.txt col 5 (row with this name); page built at includes/creatures_v2.php:99-100",
+        "accuracy": [
+            {
+                "claim": "Can drop: Lizard Scale, Wyrm Fang, Agarwood Chip.",
+                "problem": "List is incomplete: the creature also drops a gardening guide.",
+                "evidence": "creature_drops JOIN items for creatures.slug='boss-lm-sea-3-lair-dragonlizard-den' gives: Lizard Scale, Wyrm Fang, Agarwood Chip, a gardening guide; creatures_v2_lairs() inserts the *guide drop but 'continue's before adding it to the page's name list (includes/creatures_v2.php:93)",
+                "fix": "Add a gardening guide to the Can drop line.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    },
+    {
+        "id": 1545,
+        "title": "Box Jelly Queen",
+        "unlock_key": "creature:boss-lm-oc-2-lair-reef-of-the-box-jelly-queen",
+        "source": "includes/data/creatures_v2_lairs.txt col 5 (row with this name); page built at includes/creatures_v2.php:99-100",
+        "accuracy": [
+            {
+                "claim": "Can drop: Sea Glass, Glowing Bead, Black Opal.",
+                "problem": "List is incomplete: the creature also drops a gardening guide.",
+                "evidence": "creature_drops JOIN items for creatures.slug='boss-lm-oc-2-lair-reef-of-the-box-jelly-queen' gives: Sea Glass, Glowing Bead, Black Opal, a gardening guide; creatures_v2_lairs() inserts the *guide drop but 'continue's before adding it to the page's name list (includes/creatures_v2.php:93)",
+                "fix": "Add a gardening guide to the Can drop line.",
+                "confidence": "high"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": ""
+    }
+]

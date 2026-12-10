@@ -1,0 +1,675 @@
+[
+    {
+        "id": 1546,
+        "title": "Deep Roots",
+        "unlock_key": "calling:rootwarden-1",
+        "source": "includes/data/calling_quests.txt:18 (C| line, last field = outro)",
+        "accuracy": [],
+        "old_description": "The Rootwardens would call you a Journeyman, and so do I.\"",
+        "new_description": "The Rootwardens would call you a Journeyman and a Soil Tender, and so do I.\"",
+        "note": "Not an error: this is the only one of the 12 calling outros that does not speak the title the chapter awards (Soil Tender, calling_chapters.reward_title). The rewrite adds it so the page matches the other eleven."
+    },
+    {
+        "id": 1426,
+        "title": "Hired help",
+        "unlock_key": "start",
+        "source": "includes/almanac_pages.php:29 (ALMANAC_2644_FIXES; fresh worlds get it through the fix)",
+        "accuracy": [
+            {
+                "claim": "The page tells every player that Puzzle Pals tend the garden / travel along / take jobs.",
+                "problem": "On a fresh install with default settings Puzzle Pals are closed to players (admins only), so the garden crew and pal jobs cannot be used, while this page is unlocked for everyone (unlock_key start).",
+                "evidence": "settings on the fresh DB: puzzles_open=0, jigsaw_open=0, ppal_open=0, ppal_party=0; defaults at includes/functions.php:504, :528, :534; ppal_open() includes/puzzle_pals.php:34; pcrew_open() needs ppal_open() includes/pal_crew.php:57",
+                "fix": "Either open Puzzle Pals by default, or key these pages to first use (e.g. unlock when ppal_open is on / first pal found) instead of start.",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": "Prose is fine. Hired helpers are retired in code (crew_helpers_retired, includes/pal_crew.php:469-477)."
+    },
+    {
+        "id": 1427,
+        "title": "The Job Board",
+        "unlock_key": "start",
+        "source": "includes/jobs.php:108-113 (ensure_jobs body) + includes/almanac_pages.php:39",
+        "accuracy": [
+            {
+                "claim": "Daily: pick one of five small jobs. Weekly: one of five bigger jobs. Monthly: one of three big projects.",
+                "problem": "The board now shows 3 daily, 3 weekly and 2 monthly offers.",
+                "evidence": "includes/jobs.php:16 JOB_PERIODS = daily 3, weekly 3, monthly 2 (\"T2.2: 3/3/2 (was 5/5/3)\"); header comment jobs.php:5",
+                "fix": "three / three / two",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Gnomes all over the Hollow need a hand. The [b]Job Board[/b] has fresh work every day.\n\n☀️ [b]Daily:[/b] pick one of five small jobs. A new one after each sleep.\n📅 [b]Weekly:[/b] one of five bigger jobs a week, with better rewards.\n🌕 [b]Monthly:[/b] one of three big projects a month. They pay at every stage, with something rare at the end.\n\nYou can hold one of each at a time. Don’t like the offers? Re-roll the daily and weekly offers once each period. Every 7 dailies you finish earn a bonus, and missing a day never resets the count.",
+        "new_description": "Gnomes all over the Hollow need a hand. The [b]Job Board[/b] has fresh work every day.\n\n☀️ [b]Daily:[/b] pick one of three small jobs. A new one after each sleep.\n📅 [b]Weekly:[/b] one of three bigger jobs a week, with better rewards.\n🌕 [b]Monthly:[/b] one of two big projects a month. They pay at every stage, with something rare at the end.\n\nYou can hold one of each at a time. Don’t like the offers? Re-roll the daily and weekly offers once each period. Every 7 dailies you finish earn a bonus, and missing a day never resets the count.",
+        "note": "The stale comment at includes/jobs.php:229 (\"5 / 5 / 3\") could be fixed at the same time."
+    },
+    {
+        "id": 1451,
+        "title": "Roads and the wilds",
+        "unlock_key": "start",
+        "source": "includes/roads.php:41 (ROADS_ALMANAC) patched by includes/almanac_pages.php:76-77",
+        "accuracy": [
+            {
+                "claim": "past step 9 lie the deep wilds",
+                "problem": "The deep wilds start AT step 9, not after it.",
+                "evidence": "explore_deep_from=9 (\"start at this step\", includes/functions.php:832); explore_tier(): $depth >= $deep => Deep wilds (includes/explore.php:29); explore_level() same test (explore.php:63)",
+                "fix": "from step 9 on lie the deep wilds",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "past step 9 lie the deep wilds",
+        "new_description": "from step 9 on lie the deep wilds",
+        "note": "Also checked: wild country from step 7, quick walk 50% time, easy roads switch on the Account page, 1 energy a step: all match."
+    },
+    {
+        "id": 1617,
+        "title": "Exploring & fighting",
+        "unlock_key": "start",
+        "source": "includes/almanac_notes.php:192 (ALMANAC_HOWTO)",
+        "accuracy": [
+            {
+                "claim": "Past step 9 lie the deep wilds",
+                "problem": "The deep wilds start AT step 9.",
+                "evidence": "includes/explore.php:29 and :63 ($depth >= explore_deep_from, default 9)",
+                "fix": "From step 9 on lie the deep wilds",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Past step 9 lie the deep wilds",
+        "new_description": "From step 9 on lie the deep wilds",
+        "note": "Same slip as Roads and the wilds. The first paragraph is one very long block; it would read better split in two (exploring / tools), but that is layout, not prose."
+    },
+    {
+        "id": 1452,
+        "title": "Mossbottom Market",
+        "unlock_key": "start",
+        "source": "includes/almanac_notes.php:259 + includes/almanac_pages.php:176 (ALMANAC_1114_TEXT adds the Dye Pot and florist)",
+        "accuracy": [
+            {
+                "claim": "Its shops never close",
+                "problem": "With the game clock on (default), ordinary shops, Mossbottom’s included, are open 06:00 to 22:00 game time; only the Dye Pot and the Curio Cabinet skip the clock.",
+                "evidence": "includes/world.php:364-365 and :395 (gclock_closed_reason on every non-sink shop); default_open_minute=360, default_close_minute=1320; hub shop rows have no open/close of their own (shops.open_minute/close_minute NULL); sink_shop_kind includes/sinks.php:429",
+                "fix": "Say they keep the usual hours; \"you can shop there from anywhere\" is still true (shop_reachable, includes/world.php:333).",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Its shops never close, and you can shop there from anywhere.",
+        "new_description": "Its shops open at 06:00 and shut at 22:00 by your gnome’s clock (only the Dye Pot keeps its vats warm all night), and you can shop there from anywhere.",
+        "note": "The Dewdrop Kitchen shop description (\"open all hours\") and the seed.php:149 stub (\"Shops never close here.\") carry the same stale claim."
+    },
+    {
+        "id": 1616,
+        "title": "Folk & friendship",
+        "unlock_key": "start",
+        "source": "includes/almanac_notes.php:188 (ALMANAC_HOWTO)",
+        "accuracy": [
+            {
+                "claim": "Everyone you’ve met is on Town → Villagers",
+                "problem": "There is no \"Town\" menu entry any more: the tab is called Here, and Villagers is its own menu page (Out & about).",
+                "evidence": "includes/layout.php:515 (tabs: Garden, World, Satchel, Here, Tasks) and :686 (villagers.php, \"Villagers\")",
+                "fix": "the [b]Villagers[/b] page",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "Everyone you’ve met is on [b]Town → Villagers[/b]",
+        "new_description": "Everyone you’ve met is on the [b]Villagers[/b] page",
+        "note": ""
+    },
+    {
+        "id": 1620,
+        "title": "Pots",
+        "unlock_key": "pots",
+        "source": "includes/almanac_notes.php:210 (ALMANAC_HOWTO) changed by includes/almanac_pages.php:32",
+        "accuracy": [
+            {
+                "claim": "snacks about 3 game minutes, meals 15, feasts 45",
+                "problem": "On the game clock a pot takes 4 times its listed minutes: 12, 60 and 180 game minutes. The 2.6.44 fix only added the word \"game\" to the old real-time numbers.",
+                "evidence": "cook_minutes_tiers=3,15,45 and cook_time_multiplier=4; gclock_pot_minutes() includes/game_clock.php:446-449; used at includes/crafting.php:546",
+                "fix": "snacks about 12 game minutes, meals an hour, feasts three hours",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "snacks about 3 game minutes, meals 15, feasts 45",
+        "new_description": "snacks about 12 game minutes, meals an hour, feasts three hours",
+        "note": "Pot counts 3/4/5, snack batches of 5 and 1 scrap per 3 ingredients all match the settings."
+    },
+    {
+        "id": 1621,
+        "title": "Food Scraps",
+        "unlock_key": "item:food-scrap",
+        "source": "includes/almanac_notes.php:215-218 (ALMANAC_HOWTO)",
+        "accuracy": [],
+        "old_description": "They can’t be eaten or sold for much, so don’t throw them away.",
+        "new_description": "They can’t be eaten and they sell for next to nothing, but a heap of them is the start of good soil, so hang on to them.",
+        "note": "The old sentence did not follow (\"can’t be sold for much, so don’t throw them away\"). Facts kept: not edible, base price 1 (items row food-scrap)."
+    },
+    {
+        "id": 1455,
+        "title": "Curb appeal and Garden of the Month",
+        "unlock_key": "start",
+        "source": "includes/yard.php:1280-1285",
+        "accuracy": [
+            {
+                "claim": "everyone who entered gets a little thank-you",
+                "problem": "Only entries with at least one vote get the thank-you Petals.",
+                "evidence": "includes/yard.php:1189 ((int)$e[votes] > 0 ? gotm_thanks : 0, \"v1.2.2: no thanks Petals for a 0-vote entry\"); gotm.php:63",
+                "fix": "every other entry with at least one vote gets a little thank-you",
+                "confidence": "high"
+            },
+            {
+                "claim": "enter one garden a month from the Games & Contests page",
+                "problem": "There is no page of that name: contests are the 🏆 Contests tab of the Games page.",
+                "evidence": "games.php:25-27; includes/layout.php:685",
+                "fix": "the 🏆 Contests tab of the Games page",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "[b]Curb appeal[/b] is how lovely your yard looks: every decoration adds some (the same kind counts up to four times), variety adds more, and so do buildings and flowers in bloom.\n\n[b]Visiting:[/b] other gnomes can look round your gardens (never touch them) from your profile, and admire each garden once. You can make your gardens private on the Account page.\n\n🏆 [b]Garden of the Month:[/b] enter one garden a month from the Games & Contests page. Everyone gets a few votes. When the month ends, the top three win Petals and a ribbon, and everyone who entered gets a little thank-you.",
+        "new_description": "[b]Curb appeal[/b] is how lovely your yard looks: every decoration adds some (the same kind counts up to four times), variety adds more, and so do buildings and flowers in bloom.\n\n[b]Visiting:[/b] other gnomes can look round your gardens (never touch them) from your profile, and admire each garden once. You can make your gardens private on the Account page.\n\n🏆 [b]Garden of the Month:[/b] enter one garden a month from the 🏆 Contests tab of the Games page. Everyone gets a few votes. When the month ends, the top three win Petals and a ribbon, and every other entry with at least one vote gets a little thank-you.",
+        "note": "The newer page Garden of the Month rules already has the right rule."
+    },
+    {
+        "id": 1463,
+        "title": "Wren’s First Week",
+        "unlock_key": "start",
+        "source": "includes/social.php:230-231",
+        "accuracy": [
+            {
+                "claim": "the last one gives you a keepsake",
+                "problem": "The seventh card gives a title, not an item; \"Keepsake\" is now also the name of a Puzzle box slot, so the word misleads.",
+                "evidence": "includes/first_week.php:10 (\"The last card gives a keepsake title\") and :120 (day 7 reward: the title FIRST_WEEK_TITLE)",
+                "fix": "the last one gives you a title to keep",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "and the last one gives you a keepsake",
+        "new_description": "and the last one gives you a title to keep",
+        "note": ""
+    },
+    {
+        "id": 1460,
+        "title": "The florists",
+        "unlock_key": "start",
+        "source": "includes/flowers.php:734 changed by includes/almanac_pages.php:38",
+        "accuracy": [
+            {
+                "claim": "Volunteer for 30 minutes ... it costs 3 energy and half an hour of game time",
+                "problem": "A florist shift spends the long-job time on the game clock: 480 game minutes (8 hours), and what runs past 22:00 is carried to the next morning.",
+                "evidence": "includes/flowers.php:629 spend_energy($uid, $energy, 'shift'); time_shift=480 (GCLOCK_TIME_DEFAULTS includes/game_clock.php:625; split key :703); the Rest page table game_clock.php:1038 lists \"Florist shift\" with that time. florist_minutes=30 is only used for the real-time path and for labels.",
+                "fix": "about eight hours of game time (or change time_shift / give the florist its own time key if half an hour is what is meant)",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "[b]Volunteer for 30 minutes[/b] on the florist's shop page: it costs 3 energy and half an hour of game time.",
+        "new_description": "[b]Volunteer for a shift[/b] on the florist's shop page: it costs 3 energy and about eight hours of game time (whatever runs past 22:00 waits until after your next sleep).",
+        "note": "The shop panel itself (includes/flowers.php:697-698, \"It takes 30 game minutes\") and the Petalpin’s Posies shop description (\"for half an hour\") say the same wrong thing; if 30 minutes is the intent, the bug is the time key, not the page."
+    },
+    {
+        "id": 1640,
+        "title": "Flowers at a glance",
+        "unlock_key": "flowers",
+        "source": "includes/almanac_pages.php:103 (ALMANAC_2646_PAGES)",
+        "accuracy": [
+            {
+                "claim": "a volunteer shift costs energy and half an hour of game time",
+                "problem": "A shift spends 480 game minutes (8 hours).",
+                "evidence": "includes/flowers.php:629 + includes/game_clock.php:625 (shift => 480), :1038",
+                "fix": "about eight hours of game time",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "a volunteer shift costs energy and half an hour of game time",
+        "new_description": "a volunteer shift costs energy and about eight hours of game time",
+        "note": "Arrange 3 stems / 2 energy, prizes 800/400/200/25 and 4 bundles of 6 all match the settings."
+    },
+    {
+        "id": 1466,
+        "title": "Seasons in the garden",
+        "unlock_key": "start",
+        "source": "includes/garden_world.php:213 changed by includes/almanac_pages.php:37",
+        "accuracy": [],
+        "old_description": "Each season lasts a set number of game days, so it moves on when you sleep (see the Seasons & weather page), so a quick radish now and a slow pumpkin later is a fine plan.",
+        "new_description": "Each season lasts a set number of game days and moves on when you sleep (see the Seasons & weather page), so a quick radish now and a slow pumpkin later is a fine plan.",
+        "note": "Clumsy double \"so ..., so ...\" left by the 2.6.44 text patch. Crop seasons named on the page match the plants table."
+    },
+    {
+        "id": 1469,
+        "title": "Worm Farm",
+        "unlock_key": "critter:worm_farm",
+        "source": "includes/garden_world.php:216",
+        "accuracy": [
+            {
+                "claim": "Every day or so a fed colony turns a few scraps into Worm Castings",
+                "problem": "A worm colony gives castings every 12 hours since v1.6.3, so about twice a day.",
+                "evidence": "critter_kinds row worm: gift_hours=12 (includes/data/critters.txt:3-4, includes/upgrade163.php:8, :22); the page was not updated",
+                "fix": "Twice a day or so",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "Every day or so a fed colony turns",
+        "new_description": "Twice a day or so a fed colony turns",
+        "note": ""
+    },
+    {
+        "id": 1470,
+        "title": "Ladybird Lodge",
+        "unlock_key": "critter:ladybird_lodge",
+        "source": "includes/garden_world.php:217",
+        "accuracy": [],
+        "old_description": "🐞 A bug hotel for ladybirds.",
+        "new_description": "🐞 A bug hotel with rooms to let, ladybirds only.",
+        "note": "First line was a bare label. Facts on the page (two squares, aphids, Ladybird Charm) match garden_critters.php."
+    },
+    {
+        "id": 1512,
+        "title": "Tortoise Run",
+        "unlock_key": "critter:tortoise_run",
+        "source": "includes/animals120.php:81 (same wording in includes/data/critters.txt:10 \"about\")",
+        "accuracy": [
+            {
+                "claim": "it sheds a Tortoise Scute, a plate of shell, which is a real thing tortoises do",
+                "problem": "Real world: it is pond turtles and terrapins that shed whole scutes as they grow. Tortoises normally keep theirs and add growth rings; a tortoise dropping whole scutes is usually unwell.",
+                "evidence": "general herpetology (scute shedding is typical of aquatic turtles such as sliders and painted turtles, not of land tortoises)",
+                "fix": "Drop the \"real thing tortoises do\" aside, or say it is a thing turtles do.",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "a plate of shell, which is a real thing tortoises do and is quite lucky",
+        "new_description": "a thin plate of shell left behind as it grows, and quite a lucky thing to find",
+        "note": "Food list (lettuce, spinach, kale, bok choy) and \"every week or so\" (168 hours) match critter_kinds."
+    },
+    {
+        "id": 1515,
+        "title": "Quail Eggs",
+        "unlock_key": "item:quail-egg",
+        "source": "includes/animals120.php:85",
+        "accuracy": [
+            {
+                "claim": "Four make a good snack",
+                "problem": "The 4-egg dish, Quail Egg Toast, is a Meal, not a Snack (Snack is a game term: a different pot time, energy cost and batch size).",
+                "evidence": "includes/data/recipes.txt:92 (quail-egg-toast ... |meal|15); pickles need 8 (recipes.txt:99)",
+                "fix": "Four make a plate of toast",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "Four make a good snack and eight make a good jar of pickles.",
+        "new_description": "Four make a plate of toast and eight make a good jar of pickles.",
+        "note": ""
+    },
+    {
+        "id": 1518,
+        "title": "Goat Hair",
+        "unlock_key": "item:goat-hair",
+        "source": "includes/animals120.php:88",
+        "accuracy": [
+            {
+                "claim": "Three twist into two lengths of rope",
+                "problem": "The recipe takes ONE tuft of Goat Hair and gives two Rope.",
+                "evidence": "recipes row rope-goat-hair: ingredients {\"goat-hair\":1}, output_qty 2; includes/data/crafts.txt:90 (rope:2|goat-hair:1|3)",
+                "fix": "One tuft twists into two lengths of rope (or, if three was meant, fix crafts.txt:90, whose last two fields look swapped: goat-hair:1|3 vs goat-hair:3|1)",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "A tuft of coarse goat hair. Three twist into two lengths of rope (see Crafting, Building).",
+        "new_description": "A tuft of coarse goat hair, still smelling faintly of goat. One tuft twists into two lengths of rope (see Crafting, Building).",
+        "note": ""
+    },
+    {
+        "id": 1522,
+        "title": "Mulberry Leaves",
+        "unlock_key": "item:mulberry-leaf",
+        "source": "includes/animals120.php:92",
+        "accuracy": [],
+        "old_description": "Silkworm food.",
+        "new_description": "The only thing a silkworm will eat, and they are quite firm about it.",
+        "note": "Bare label. True in game (silkworm foods = mulberry-leaf only) and in life."
+    },
+    {
+        "id": 1495,
+        "title": "Breeding notes",
+        "unlock_key": "start",
+        "source": "includes/breeding110.php:314",
+        "accuracy": [
+            {
+                "claim": "Plant two crops side by side ... and master both ... there is a small chance of a hybrid seed",
+                "problem": "The page leaves out that nothing crosses before gnome level 10.",
+                "evidence": "hybrid_min_level=10; includes/breeding110.php:114 (level < hybrid_min_level => no cross), header comment :8",
+                "fix": "Add the level.",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "Plant two crops side by side (not diagonal) in one garden and [b]master both[/b] (full knowledge).",
+        "new_description": "From gnome level 10, plant two crops side by side (not diagonal) in one garden and [b]master both[/b] (full knowledge).",
+        "note": ""
+    },
+    {
+        "id": 1523,
+        "title": "Mentor’s Guidance",
+        "unlock_key": "pmentor:graduate",
+        "source": "includes/mentors120.php:109 (hint = 3rd field)",
+        "accuracy": [
+            {
+                "claim": "Hint: Ask an experienced gnome to be your mentor (Gnome friends → Gnome mentor).",
+                "problem": "The page is called Friends; its tab is 🎓 Gnome mentor.",
+                "evidence": "pals.php:50-58 (page_header('Friends'), tab \"🎓 Gnome mentor\"); includes/layout.php:688",
+                "fix": "Hint: \"... (Friends → Gnome mentor).\"",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": "Body prose is good; only the hint needs the menu name."
+    },
+    {
+        "id": 1634,
+        "title": "Resting away from home",
+        "unlock_key": "start",
+        "source": "includes/almanac_pages.php:14-15 (ALMANAC_2644_PAGES)",
+        "accuracy": [
+            {
+                "claim": "Help around the inn: pay with about four game hours of chores",
+                "problem": "Inn chores take 180 game minutes (3 hours) since 2.9.90.",
+                "evidence": "inn_chore_minutes=180; includes/game_clock.php:260 (\"2.9.90, was 240\"), :843",
+                "fix": "about three game hours",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "pay with about four game hours of chores instead of Petals",
+        "new_description": "pay with about three game hours of chores instead of Petals",
+        "note": "Other numbers match: inn 110 Petals, bench 30%, villager at best friend (level index 4), gear = 1 night or 2 naps."
+    },
+    {
+        "id": 1635,
+        "title": "Garden crew and the Hovel",
+        "unlock_key": "start",
+        "source": "includes/almanac_pages.php:16-17 (ALMANAC_2644_PAGES)",
+        "accuracy": [
+            {
+                "claim": "The page tells every player that Puzzle Pals tend the garden / travel along / take jobs.",
+                "problem": "On a fresh install with default settings Puzzle Pals are closed to players (admins only), so the garden crew and pal jobs cannot be used, while this page is unlocked for everyone (unlock_key start).",
+                "evidence": "settings on the fresh DB: puzzles_open=0, jigsaw_open=0, ppal_open=0, ppal_party=0; defaults at includes/functions.php:504, :528, :534; ppal_open() includes/puzzle_pals.php:34; pcrew_open() needs ppal_open() includes/pal_crew.php:57",
+                "fix": "Either open Puzzle Pals by default, or key these pages to first use (e.g. unlock when ppal_open is on / first pal found) instead of start.",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "Hired helpers are retired: they no longer exist.",
+        "new_description": "The old hired helpers have hung up their trowels for good.",
+        "note": "Crew numbers match includes/pal_crew.php:30-32 and :95-100 (1/3/7 sleeps, full strength 7 nights, 60% on night 14, 50% after)."
+    },
+    {
+        "id": 1639,
+        "title": "Puzzle Pals",
+        "unlock_key": "start",
+        "source": "includes/almanac_pages.php:24-25 (ALMANAC_2644_PAGES)",
+        "accuracy": [
+            {
+                "claim": "The page tells every player that Puzzle Pals tend the garden / travel along / take jobs.",
+                "problem": "On a fresh install with default settings Puzzle Pals are closed to players (admins only), so the garden crew and pal jobs cannot be used, while this page is unlocked for everyone (unlock_key start).",
+                "evidence": "settings on the fresh DB: puzzles_open=0, jigsaw_open=0, ppal_open=0, ppal_party=0; defaults at includes/functions.php:504, :528, :534; ppal_open() includes/puzzle_pals.php:34; pcrew_open() needs ppal_open() includes/pal_crew.php:57",
+                "fix": "Either open Puzzle Pals by default, or key these pages to first use (e.g. unlock when ppal_open is on / first pal found) instead of start.",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": null,
+        "new_description": null,
+        "note": "Prose is fine. ppal_party_max default 2 matches \"two pals\"."
+    },
+    {
+        "id": 1643,
+        "title": "Special roads",
+        "unlock_key": "roadkinds",
+        "source": "includes/almanac_pages.php:257-265 (ensure_almanac_pages_2700; lines come from rk_text(), includes/road_kinds.php:71-83)",
+        "accuracy": [
+            {
+                "claim": "Tunnel: You need a lantern of tier 2 or better. Pass: You need a staff of tier 2 or better.",
+                "problem": "The page hard-codes tier 2, but 8 of the 14 tunnels and 8 of the 14 passes need tier 3.",
+                "evidence": "includes/almanac_pages.php:259-260 call rk_text('tunnel', 2) / rk_text('pass', 2); includes/data/road_kinds.txt: tunnel|2 x6, tunnel|3 x8, pass|2 x6, pass|3 x8",
+                "fix": "Say tier 2 or 3, depending on the road.",
+                "confidence": "high"
+            },
+            {
+                "claim": "Flood Boots are sold in the Home & curios shops.",
+                "problem": "Flood Boots are a wearable made by the Tailor now; no shop stocks them.",
+                "evidence": "includes/wearables.php:43 (flood-boots get => craft); includes/road_kinds.php:25 (\"Flood Boots are a wearable now\") and :167-179 (rk_ensure_items adds no shop stock); the Wearables page in this same batch says \"Made by the Tailor.\"",
+                "fix": "Flood Boots are made by the Tailor.",
+                "confidence": "high"
+            },
+            {
+                "claim": "Hint: Walk a ferry, tunnel, pass, toll, overgrown or flooded road.",
+                "problem": "The hint leaves out the seventh kind, hazard, which the page describes.",
+                "evidence": "includes/road_kinds.php:23 RK_KINDS has hazard; hint at includes/almanac_pages.php:267",
+                "fix": "Add \"or hazard\".",
+                "confidence": "medium"
+            }
+        ],
+        "old_description": "A few Trail roads are not plain roads. The road card says which, and a tap on the label tells you more.\n\n[b]Ferry[/b]: A ferry crosses the water on this road. It costs 20 Petals each time you set out.\n[b]Tunnel[/b]: A dark tunnel runs through this road. You need a lantern of tier 2 or better to set out. The tier is shown on the road card.\n[b]Pass[/b]: A mountain pass climbs along this road. You need a staff of tier 2 or better to set out. The tier is shown on the road card.\n[b]Toll road[/b]: A toll road. Pay 10 Petals at the first stretch and the road is safer (half the surprise fights) and quicker (5 game minutes a stretch instead of 10). Or take the old road.\n[b]Overgrown[/b]: The road is overgrown: each stretch takes 10 game minutes longer. An axe in your satchel clears the way.\n[b]Flooded[/b]: The road is flooded: each stretch takes 10 game minutes longer, or 5 with Flood Boots in your satchel. Flood Boots are sold in the Home & curios shops.\n[b]Hazard[/b]: A hazardous stretch (scree, thorns, a washed-out bank): each stretch takes 10 game minutes longer, or 5 with a walking staff in your satchel.",
+        "new_description": "A few Trail roads are not plain roads. The road card says which, and a tap on the label tells you more.\n\n[b]Ferry[/b]: A ferry crosses the water on this road. It costs 20 Petals each time you set out.\n[b]Tunnel[/b]: A dark tunnel runs through this road. You need a good enough lantern to set out: tier 2 for some tunnels, tier 3 for others. The tier is shown on the road card.\n[b]Pass[/b]: A mountain pass climbs along this road. You need a good enough staff to set out: tier 2 for some passes, tier 3 for others. The tier is shown on the road card.\n[b]Toll road[/b]: A toll road. Pay 10 Petals at the first stretch and the road is safer (half the surprise fights) and quicker (5 game minutes a stretch instead of 10). Or take the old road.\n[b]Overgrown[/b]: The road is overgrown: each stretch takes 10 game minutes longer. An axe in your satchel clears the way.\n[b]Flooded[/b]: The road is flooded: each stretch takes 10 game minutes longer, or 5 with Flood Boots in your satchel. Flood Boots are made by the Tailor.\n[b]Hazard[/b]: A hazardous stretch (scree, thorns, a washed-out bank): each stretch takes 10 game minutes longer, or 5 with a walking staff in your satchel.",
+        "note": "Generated once per world from code, so fix the generator lines, not the constants. Ferry 20, toll 10, +10 / +5 minutes all match road_kinds.php."
+    },
+    {
+        "id": 388,
+        "title": "Grade A soil",
+        "unlock_key": "soil:a",
+        "source": "includes/catalog.php:576",
+        "accuracy": [],
+        "old_description": "Grade A. Your bed is a thriving underground city of fungi, bacteria, worms and beetles.",
+        "new_description": "A grade A bed is a thriving underground city of fungi, bacteria, worms and beetles, and every one of them is working for you.",
+        "note": "Opened with a bare label."
+    },
+    {
+        "id": 389,
+        "title": "Grade S soil",
+        "unlock_key": "soil:s",
+        "source": "includes/catalog.php:577",
+        "accuracy": [],
+        "old_description": "The rarest soil of all. Years of care in real-world gardens, earned here through steady upkeep. Your S bed sometimes turns up treasure.",
+        "new_description": "The rarest soil of all. A real garden needs years of care to get here; yours took steady upkeep and a good deal of mulch. An S bed sometimes turns up treasure.",
+        "note": "Middle sentence was a fragment. \"Treasure\" is true: a 20% chance of Worm Castings or Rich Loam on harvest (includes/garden_logic.php:1660-1661)."
+    },
+    {
+        "id": 1599,
+        "title": "Treks: The Weeping Clay",
+        "unlock_key": "trek:ch2",
+        "source": "includes/data/trek_drafts_ch2.txt:23 (page made from the draft at includes/trek_data.php:589); finished text: includes/data/trek_final_200.txt:102",
+        "accuracy": [
+            {
+                "claim": "Whole page",
+                "problem": "The Almanac page still holds the first draft; the finished text the game uses for this slot (trek_texts, status done) is different.",
+                "evidence": "trek_texts row book.ch2 (status done) differs from encyclopedia_entries.body; includes/data/trek_final_200.txt:102; the text passes update trek_texts only (includes/trek_data.php:653-685) and never call trek_text_sync_book() (trek_data.php:887-891)",
+                "fix": "Copy the finished text to the page (new_description is that text, unchanged).",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "THE WEEPING CLAY\nBelow the topsoil lies the clay, cold and grey-brown and very patient. Clay holds water, and it holds on to anything that falls in.\nNow the clay is weeping. Something has plugged the old wells, and the water has nowhere to go but out through the walls.\nGnomes call the first part of the clay the Seep Steps, then the Tin Lamp, the Drowned Library and Potter’s Row.",
+        "new_description": "Below the roots lies a layer of clay. It is grey-brown, cold and slow.\nClay holds water, and it holds on. Little can drain through it.\nSo the clay weeps. The water has nowhere to go, and neither does the blight it carries.\nThe party goes down, following the Shard.",
+        "note": "new_description is the author’s finished text, not mine. The draft is longer and in places richer (the ALL-CAPS first line repeats the page title); if the longer draft is preferred, promote it to trek_texts instead, so page and game agree."
+    },
+    {
+        "id": 1600,
+        "title": "The Claybound",
+        "unlock_key": "trek:claybound",
+        "source": "includes/data/trek_drafts_ch2.txt:27 (page made from the draft at includes/trek_data.php:589); finished text: includes/data/trek_final_200.txt:103",
+        "accuracy": [
+            {
+                "claim": "Whole page",
+                "problem": "The Almanac page still holds the first draft; the finished text the game uses for this slot (trek_texts, status done) is different.",
+                "evidence": "trek_texts row book.claybound (status done) differs from encyclopedia_entries.body; includes/data/trek_final_200.txt:103; the text passes update trek_texts only (includes/trek_data.php:653-685) and never call trek_text_sync_book() (trek_data.php:887-891)",
+                "fix": "Copy the finished text to the page (new_description is that text, unchanged).",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "THE CLAYBOUND\nCrawlers, crayfish, toads and book-nibbling silverfish, each wearing a crust of grey-brown clay like a coat that does not come off.\nThey are not wicked. They are stuck, and cross about it. Cure the blight under the clay and the crust crumbles away.",
+        "new_description": "Ordinary creatures, caked in grey-brown clay that hardens as it dries.\nThey are not wicked. They are only stuck, and rather sorry about it.\nA Claybound can be cured. Patience, and a little kindness, loosen the clay.",
+        "note": "new_description is the author’s finished text, not mine. The draft is longer and in places richer (the ALL-CAPS first line repeats the page title); if the longer draft is preferred, promote it to trek_texts instead, so page and game agree."
+    },
+    {
+        "id": 1601,
+        "title": "Silverfin",
+        "unlock_key": "trek:silverfin",
+        "source": "includes/data/trek_drafts_ch2.txt:30 (page made from the draft at includes/trek_data.php:589); finished text: includes/data/trek_final_200.txt:104",
+        "accuracy": [
+            {
+                "claim": "Whole page",
+                "problem": "The Almanac page still holds the first draft; the finished text the game uses for this slot (trek_texts, status done) is different.",
+                "evidence": "trek_texts row book.silverfin (status done) differs from encyclopedia_entries.body; includes/data/trek_final_200.txt:104; the text passes update trek_texts only (includes/trek_data.php:653-685) and never call trek_text_sync_book() (trek_data.php:887-891)",
+                "fix": "Copy the finished text to the page (new_description is that text, unchanged).",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "SILVERFIN THE PAGE-EATER\nA silverfish grown as long as a gnome, silver and shy. The blight made her hungry for words, and she ate the Library’s shelves one page at a time.\nCured, she is gentle. She still likes the smell of old paper, and now she is allowed to sniff it.",
+        "new_description": "She ate the pages because the blight made her hungry. Nothing more.\nCured, she is a quiet little book-lover, and she says sorry a lot.\nShe loves the smell of old paper above all things.",
+        "note": "new_description is the author’s finished text, not mine. The draft is longer and in places richer (the ALL-CAPS first line repeats the page title); if the longer draft is preferred, promote it to trek_texts instead, so page and game agree."
+    },
+    {
+        "id": 1602,
+        "title": "The Crossroads",
+        "unlock_key": "trek:crossroads",
+        "source": "includes/data/trek_drafts_ch2b.txt:128 (page made from the draft at includes/trek_data.php:589); finished text: includes/data/trek_final_200.txt:261",
+        "accuracy": [
+            {
+                "claim": "Whole page",
+                "problem": "The Almanac page still holds the first draft; the finished text the game uses for this slot (trek_texts, status done) is different.",
+                "evidence": "trek_texts row book.crossroads (status done) differs from encyclopedia_entries.body; includes/data/trek_final_200.txt:261; the text passes update trek_texts only (includes/trek_data.php:653-685) and never call trek_text_sync_book() (trek_data.php:887-891)",
+                "fix": "Copy the finished text to the page (new_description is that text, unchanged).",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "The Crossroads is a round clay plaza full of signposts.\nThe Wayfinders made them, not to direct travellers, but to remember every way they had ever been.\nSo every arm is right, and no two agree.\nLoose clay tiles around the edge hide small nooks. Only a Wayfinder knows how to ask them to open.",
+        "new_description": "The Crossroads. A round plaza of signposts, each one pointing somewhere else.\nThe Wayfinders built them, but not to send anyone anywhere.\nThey built them to remember the roads they had walked.\nSo the signs do not agree, and that is quite all right.\nA Wayfinder can read the loose clay here, and find a quiet way through.",
+        "note": "new_description is the author’s finished text, not mine. The draft is longer and in places richer (the ALL-CAPS first line repeats the page title); if the longer draft is preferred, promote it to trek_texts instead, so page and game agree."
+    },
+    {
+        "id": 1603,
+        "title": "The Brewhouse",
+        "unlock_key": "trek:brewhouse",
+        "source": "includes/data/trek_drafts_ch2b.txt:132 (page made from the draft at includes/trek_data.php:589); finished text: includes/data/trek_final_200.txt:262",
+        "accuracy": [
+            {
+                "claim": "Whole page",
+                "problem": "The Almanac page still holds the first draft; the finished text the game uses for this slot (trek_texts, status done) is different.",
+                "evidence": "trek_texts row book.brewhouse (status done) differs from encyclopedia_entries.body; includes/data/trek_final_200.txt:262; the text passes update trek_texts only (includes/trek_data.php:653-685) and never call trek_text_sync_book() (trek_data.php:887-891)",
+                "fix": "Copy the finished text to the page (new_description is that text, unchanged).",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "The Brewhouse is a round-roofed clay hall built around one huge cauldron.\nThe Brewroots who kept it cooked for anyone who came in tired.\nThe fire is still lit. The soup, they say, is never quite finished.\nIt makes a very good camp.",
+        "new_description": "The Brewhouse. A round-roofed hall with a great cauldron at its heart.\nThe Brewroots cook here for anyone tired, and ask for little.\nThe benches are worn smooth, and the broth is always on.\nIt is a good camp. I slept well.",
+        "note": "new_description is the author’s finished text, not mine. The draft is longer and in places richer (the ALL-CAPS first line repeats the page title); if the longer draft is preferred, promote it to trek_texts instead, so page and game agree."
+    },
+    {
+        "id": 1604,
+        "title": "Old Pinch",
+        "unlock_key": "trek:pinch",
+        "source": "includes/data/trek_drafts_ch2b.txt:136 (page made from the draft at includes/trek_data.php:589); finished text: includes/data/trek_final_200.txt:263",
+        "accuracy": [
+            {
+                "claim": "Whole page",
+                "problem": "The Almanac page still holds the first draft; the finished text the game uses for this slot (trek_texts, status done) is different.",
+                "evidence": "trek_texts row book.pinch (status done) differs from encyclopedia_entries.body; includes/data/trek_final_200.txt:263; the text passes update trek_texts only (includes/trek_data.php:653-685) and never call trek_text_sync_book() (trek_data.php:887-891)",
+                "fix": "Copy the finished text to the page (new_description is that text, unchanged).",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Old Pinch is a very old, very large cistern crab, caked in grey clay.\nShe grabbed whatever came near because the cistern was hers, and it had been a long time.\nUnder the clay she is only a crab.\nShe keeps a pearl, for no reason she ever explained.",
+        "new_description": "Old Pinch. A huge crab of the old cistern, caked head to claw in clay.\nShe grabbed whatever came too close, and held on.\nCranky, but not wicked. She only wanted to be left alone.\nWe left her the mud, and took away the Cistern Pearl.",
+        "note": "new_description is the author’s finished text, not mine. The draft is longer and in places richer (the ALL-CAPS first line repeats the page title); if the longer draft is preferred, promote it to trek_texts instead, so page and game agree."
+    },
+    {
+        "id": 1605,
+        "title": "Old Thrum",
+        "unlock_key": "trek:thrum",
+        "source": "includes/data/trek_drafts_ch2b.txt:140 (page made from the draft at includes/trek_data.php:589); finished text: includes/data/trek_final_200.txt:264",
+        "accuracy": [
+            {
+                "claim": "Whole page",
+                "problem": "The Almanac page still holds the first draft; the finished text the game uses for this slot (trek_texts, status done) is different.",
+                "evidence": "trek_texts row book.thrum (status done) differs from encyclopedia_entries.body; includes/data/trek_final_200.txt:264; the text passes update trek_texts only (includes/trek_data.php:653-685) and never call trek_text_sync_book() (trek_data.php:887-891)",
+                "fix": "Copy the finished text to the page (new_description is that text, unchanged).",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "Old Thrum is a giant drumming cicada nymph, clay-shelled and tired.\nHe drummed for years, and his beat ran through the whole Weeping Clay.\nWith the clay off, he is just a cicada nymph, and quiet.\nBut a drum, they say, can be heard from both sides.",
+        "new_description": "Old Thrum. A giant cicada nymph, caked in clay, all long legs and tired eyes.\nHe drummed for years and could not stop.\nHis beat travels through the rock, far further than you would think.\nWhen he rested at last, he left behind his drumskin.",
+        "note": "new_description is the author’s finished text, not mine. The draft is longer and in places richer (the ALL-CAPS first line repeats the page title); if the longer draft is preferred, promote it to trek_texts instead, so page and game agree."
+    },
+    {
+        "id": 1594,
+        "title": "Treks: The Wilting Rows",
+        "unlock_key": "trek:ch1",
+        "source": "includes/data/trek_drafts_2_0.txt:86 (page made at includes/trek_data.php:589); finished text: includes/data/trek_final_204.txt:44",
+        "accuracy": [
+            {
+                "claim": "Burdock, a gruff old mole",
+                "problem": "Burdock is warm, not gruff: the 2.0.4 rework changed this line and the page was left behind.",
+                "evidence": "npcs row burdock-deepdelve: personality \"Warm\", bio \"A broad, patient mole\"; trek_texts book.ch1 = \"Burdock, a mole as warm as his burrow\" (includes/data/trek_final_204.txt:44)",
+                "fix": "Burdock, a mole as warm as his burrow",
+                "confidence": "high"
+            }
+        ],
+        "old_description": "The Wilting Rows. My first trek, down through the topsoil.\nThe roots were grey and the caps were sick, so we went below to find out why.\nBurdock, a gruff old mole, dug us through the hard parts.\nZinnia joined us too, small and bright, and never quiet.\nBracken kept the watch and the order, proud as a polished shell.\nThe tunnels were long and the black stuff dripped everywhere.\nIn the end we reached a round den, cured the sick old mole within,\nand came away with a strange shard that points down.",
+        "new_description": "The Wilting Rows. My first trek, down through the topsoil.\nThe roots were grey and the caps were sick, so we went below to find out why.\nBurdock, a mole as warm as his burrow, dug us through the hard parts.\nZinnia joined us too, small and bright, and never quiet.\nBracken kept the watch and the order, proud as a polished shell.\nThe tunnels were long and the black stuff dripped everywhere.\nIn the end we reached a round den, cured the sick old mole within, and came away with a strange shard that points down.",
+        "note": "new_description is the finished 2.0.4 text from trek_texts (it also joins the last two lines)."
+    },
+    {
+        "id": 1606,
+        "title": "Treks: The Humming Deep",
+        "unlock_key": "trek:ch3",
+        "source": "includes/data/trek_drafts_ch3.txt:15 (also trek_texts book.ch3, status draft)",
+        "accuracy": [],
+        "old_description": "THE HUMMING DEEP\nBelow the clay, the rock. It is grey, dry and cold, and it rings softly when you step. Veins of pale crystal run through it and hum when you stop to listen.\nThe blight has got in here too, in thin dark veins like frost. It can be cured, but it does not leave for good.\nThe Shard points down. The party follows.",
+        "new_description": "Below the clay, the rock. It is grey, dry and cold, and it rings softly when you step. Veins of pale crystal run through it and hum when you stop to listen.\nThe blight has got in here too, in thin dark veins like frost. It can be cured, but it does not leave for good.\nThe Shard points down. The party follows.",
+        "note": "Only change: the shouted ALL-CAPS first line is dropped. It repeats the page title, and the Chapter I and II-b pages do not have one. The prose itself is lovely and is kept word for word. Creature and place names checked against the creatures table and trek_drafts_ch3b.txt."
+    },
+    {
+        "id": 1607,
+        "title": "The Deep Rock Folk",
+        "unlock_key": "trek:deeprock",
+        "source": "includes/data/trek_drafts_ch3.txt:16 (also trek_texts book.deeprock, status draft)",
+        "accuracy": [],
+        "old_description": "THE DEEP ROCK FOLK\nShale slaters, quartz snails, pale olms, echo bats and gravel centipedes: ordinary cave folk, each with a thin grey vein of blight running through them.\nThey are not wicked. They are stuck, and a bit cross about it.\nA vein can be cured. The folk are tougher than the clay ones, so go in with a rested party.",
+        "new_description": "Shale slaters, quartz snails, pale olms, echo bats and gravel centipedes: ordinary cave folk, each with a thin grey vein of blight running through them.\nThey are not wicked. They are stuck, and a bit cross about it.\nA vein can be cured. The folk are tougher than the clay ones, so go in with a rested party.",
+        "note": "Only change: the shouted ALL-CAPS first line is dropped. It repeats the page title, and the Chapter I and II-b pages do not have one. The prose itself is lovely and is kept word for word. Creature and place names checked against the creatures table and trek_drafts_ch3b.txt."
+    },
+    {
+        "id": 1608,
+        "title": "Old Gneiss",
+        "unlock_key": "trek:gneiss",
+        "source": "includes/data/trek_drafts_ch3.txt:17 (also trek_texts book.gneiss, status draft)",
+        "accuracy": [],
+        "old_description": "OLD GNEISS\nA rockshell beetle with a back like a boulder. He knocked on the stone for so long that he forgot why.\nCured, he is a large and sleepy gentleman who likes warm walls. He still knocks now and then, out of habit.",
+        "new_description": "A rockshell beetle with a back like a boulder. He knocked on the stone for so long that he forgot why.\nCured, he is a large and sleepy gentleman who likes warm walls. He still knocks now and then, out of habit.",
+        "note": "Only change: the shouted ALL-CAPS first line is dropped. It repeats the page title, and the Chapter I and II-b pages do not have one. The prose itself is lovely and is kept word for word. Creature and place names checked against the creatures table and trek_drafts_ch3b.txt."
+    },
+    {
+        "id": 1609,
+        "title": "The Warden’s Lodge",
+        "unlock_key": "trek:lodge",
+        "source": "includes/data/trek_drafts_ch3b.txt:96 (also trek_texts book.lodge, status draft)",
+        "accuracy": [],
+        "old_description": "THE WARDEN’S LODGE\nA small, tidy stone lodge below the Still Mere. A lamp burns in the window, trimmed by Pip, a small cured bat who has kept it a very long time.\nThere is a bed with a shell-shaped dent in it, and one cup on the table.\nWarden Umber went down to knock, and said wait. Pip is waiting.",
+        "new_description": "A small, tidy stone lodge below the Still Mere. A lamp burns in the window, trimmed by Pip, a small cured bat who has kept it a very long time.\nThere is a bed with a shell-shaped dent in it, and one cup on the table.\nWarden Umber went down to knock, and said wait. Pip is waiting.",
+        "note": "Only change: the shouted ALL-CAPS first line is dropped. It repeats the page title, and the Chapter I and II-b pages do not have one. The prose itself is lovely and is kept word for word. Creature and place names checked against the creatures table and trek_drafts_ch3b.txt."
+    },
+    {
+        "id": 1610,
+        "title": "The Tally Wall",
+        "unlock_key": "trek:tally",
+        "source": "includes/data/trek_drafts_ch3b.txt:97 (also trek_texts book.tally, status draft)",
+        "accuracy": [],
+        "old_description": "THE TALLY WALL\nA sentry’s log, scratched into the gallery wall in rows of three, year after year.\nAt the top, in a firm hand: three means all is well.\nEvery row is signed with a small U, but the last row is not finished, and not signed.",
+        "new_description": "A sentry’s log, scratched into the gallery wall in rows of three, year after year.\nAt the top, in a firm hand: three means all is well.\nEvery row is signed with a small U, but the last row is not finished, and not signed.",
+        "note": "Only change: the shouted ALL-CAPS first line is dropped. It repeats the page title, and the Chapter I and II-b pages do not have one. The prose itself is lovely and is kept word for word. Creature and place names checked against the creatures table and trek_drafts_ch3b.txt."
+    },
+    {
+        "id": 1611,
+        "title": "Old Holler",
+        "unlock_key": "trek:holler",
+        "source": "includes/data/trek_drafts_ch3b.txt:98 (also trek_texts book.holler, status draft)",
+        "accuracy": [],
+        "old_description": "OLD HOLLER\nA giant blind cave toad, wide as a cart, who lives in the Still Mere. She swallows every sound she hears.\nThe blight made her boom them back late and wrong, and she could not stop.\nCured, she sleeps in the mere, snoring, and rather embarrassed.",
+        "new_description": "A giant blind cave toad, wide as a cart, who lives in the Still Mere. She swallows every sound she hears.\nThe blight made her boom them back late and wrong, and she could not stop.\nCured, she sleeps in the mere, snoring, and rather embarrassed.",
+        "note": "Only change: the shouted ALL-CAPS first line is dropped. It repeats the page title, and the Chapter I and II-b pages do not have one. The prose itself is lovely and is kept word for word. Creature and place names checked against the creatures table and trek_drafts_ch3b.txt."
+    }
+]
