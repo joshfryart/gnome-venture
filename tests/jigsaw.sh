@@ -14,7 +14,7 @@ setg() { dbx "INSERT OR REPLACE INTO settings (name,value) VALUES ('$1','$2')"; 
 api() { curl -s -b $W/p -X POST $BASE/puzzles_api.php --data-urlencode "csrf=$CS" "$@"; }
 login $W/a admin TestPassword123
 login $W/p sprout 'TestPass123!'
-dbx "DELETE FROM settings WHERE name IN ('puzzles_open','jigsaw_open','jigsaw_tournaments')"
+dbx "DELETE FROM settings WHERE name IN ('puzzles_open','jigsaw_open','jigsaw_tournaments')"; setg puzzles_open 0; setg jigsaw_open 0; setg ppal_open 0   # 3.0.01: the three are On by default now, so "off" is stored
 ok "all off: player is sent away" "$(curl -s -b $W/p -o /dev/null -w '%{http_code}' $BASE/jigsaw.php)" 302
 ok "all off: admin is not bounced by the gate (test admin is not onboarded, so welcome.php)" "$(curl -s -b $W/a -o /dev/null -w '%{redirect_url}' $BASE/jigsaw.php | sed 's#.*/##')" welcome.php
 setg puzzles_open 1
