@@ -297,6 +297,20 @@ function almanac_growing_box(array $p): string
     return '<div class="mynotes grownotes"><p class="mnhead">🌱 Growing</p><ul>' . implode('', array_map(fn($l) => '<li>' . $l . '</li>', $F)) . '</ul></div>';
 }
 
+/**
+ * The one place a creature is met, or '' for a creature of the roads and wilds: 'on the Withering trek' for a trek creature (landscapes = trek) and
+ * 'in its lair, <lair>' for a lair guardian (boss-<the lair's slug>, kept out of the wild). Its landscapes column is then not where you find it.
+ */
+function almanac_creature_only(array $c): string
+{
+    if ((string)$c['landscapes'] === 'trek') return 'on the Withering trek';
+    if ((int)($c['active'] ?? 1) === 0 && str_starts_with((string)$c['slug'], 'boss-lm-')) {
+        $lair = (string)q_val("SELECT name FROM locations WHERE slug = ? AND kind = 'lair'", [substr((string)$c['slug'], 5)]);
+        return 'in its lair' . ($lair !== '' ? ', ' . $lair : '');
+    }
+    return '';
+}
+
 /** A creature you've met: level, where, danger for you, and its drops (✔ the ones you have). */
 function almanac_creature_notes(array $u, string $slug): string
 {
@@ -307,7 +321,9 @@ function almanac_creature_notes(array $u, string $slug): string
     $lv = (int)$c['level']; $me = (int)($u['level'] ?? 1);
     $L[] = '⚔️ Level ' . $lv . ' ' . e((string)$c['size']) . ' creature · ' . ($lv <= $me ? '<span class="good">fine for you</span>' : ($lv <= $me + 4 ? '<span class="warn">a bit above your level</span>' : '<span class="bad">well above your level</span>'))
         . ' · ' . pf_foe_numbers($c, pfight_v1_on($u));   // the Yield bar of a fight (the old HP is not used by the new fights)
-    $L[] = '🗺️ Found in ' . ($c['landscapes'] === 'any' ? 'every landscape' : e(str_replace(',', ', ', (string)$c['landscapes']))) . ', on roads, side paths and off the path.';
+    $only = almanac_creature_only($c);   // a trek creature or a lair guardian is never met on a road
+    $L[] = $only !== '' ? '🗺️ Found only ' . e($only) . '.'
+        : '🗺️ Found in ' . ($c['landscapes'] === 'any' ? 'every landscape' : e(str_replace(',', ', ', (string)$c['landscapes']))) . ', on roads, side paths and off the path.';
     $drops = q('SELECT d.chance, d.special, i.id, i.name FROM creature_drops d LEFT JOIN items i ON i.id = d.item_id WHERE d.creature_id = ? ORDER BY d.chance DESC', [$c['id']])->fetchAll();
     if ($drops) {
         $bits = [];
@@ -389,7 +405,7 @@ function almanac_locked_hint(array $entry): string
         $bits = [];
         foreach (json_decode((string)$rr['ingredients'], true) ?: [] as $is => $n) $bits[] = (int)$n . ' × ' . (string)(q_val('SELECT name FROM items WHERE slug = ?', [$is]) ?: (part_ingredient_label((string)$is) ?? $is));
         $h = 'Needs ' . implode(', ', $bits) . '. Collect them all and it is yours.';
-    } elseif (str_starts_with($key, 'creature:') && ($c = q_one('SELECT level, landscapes FROM creatures WHERE slug = ?', [substr($key, 9)]))) {
+    } elseif (str_starts_with($key, 'creature:') && ($c = q_one('SELECT slug, active, level, landscapes FROM creatures WHERE slug = ?', [substr($key, 9)])) && almanac_creature_only($c) === '') {   // a trek creature or a lair guardian keeps its stored hint (it is on no road)
         $h = 'Defeat or befriend it. Found in ' . ($c['landscapes'] === 'any' ? 'every landscape' : str_replace(',', ', ', (string)$c['landscapes'])) . ', around level ' . (int)$c['level'] . '.';
     } elseif (str_starts_with($key, 'gather:') && ($g = q_one('SELECT g.landscapes, g.tool FROM gatherables g JOIN items i ON i.id = g.item_id WHERE i.slug = ?', [substr($key, 7)]))) {
         require_once __DIR__ . '/tools.php';

@@ -65,7 +65,7 @@ const NPK_ITEMS = [
     ['shell-meal', 'Shell Meal', 35, 6, ['p' => 20, 'hours' => 48], 'Crushed empty shells. Works in over two days: phosphorus +20. For roots and flowers.', true],
     ['worm-tea', 'Worm Tea', 25, 5, ['n' => 15, 'life' => 3, 'hours' => 6], 'Worm castings steeped in rainwater. Soaks in within hours: nitrogen +15, soil life +3. For leafy greens.', false],
     ['wood-ash', 'Wood Ash', 15, 3, ['k' => 15, 'hours' => 12], 'Soft grey ash from a garden fire. Works in over half a day: potassium +15.', false],
-    ['rock-dust', 'Rock Dust', 40, 8, ['p' => 10, 'k' => 10, 'life' => 2, 'hours' => 72], 'Red Ochre and River Clay, dried and ground to a fine dust. Slow, over three days: phosphorus +10, potassium +10, soil life +2.', false],
+    ['rock-dust', 'Rock Dust', 40, 8, ['p' => 10, 'k' => 10, 'life' => 2, 'hours' => 72], 'Finely ground stone. Slow, over three days: phosphorus +10, potassium +10, soil life +2.', false],
     ['fern-tea', 'Fern Tea', 20, 4, ['n' => 12, 'hours' => 12], 'Young fern tips soaked until they smell green. Nitrogen +12 over half a day.', false],
 ];
 
@@ -100,7 +100,7 @@ function ensure_nutrients(): int
         $fx = json_decode((string)$row['effects'], true) ?: [];
         if (isset($fx['n']) || isset($fx['p']) || isset($fx['k'])) continue;
         $fx += $npk;
-        $extra = ' ' . implode(', ', array_map(fn($k, $v) => NUTRIENTS[$k][1] . ' +' . $v, array_keys($npk), $npk)) . '.';
+        $extra = ' ' . ucfirst(implode(', ', array_map(fn($k, $v) => strtolower(NUTRIENTS[$k][0]) . ' +' . $v, array_keys($npk), $npk))) . '.';   // "Potassium +3.": spelt out, as every soil text does
         q('UPDATE items SET effects = ?, description = ? WHERE id = ?', [json_encode($fx), rtrim((string)$row['description']) . $extra, $row['id']]);
     }
     // Almanac page in Getting started; players who already have the opening pages get it too
@@ -136,12 +136,12 @@ const AMEND_TIMES = [
     'earthworm'     => [3, 'A wriggly friend from the old mine. Let it go in a garden square: soil life +8 within about 5 game hours. Or keep a few for a worm bin.'],
     'wood-ash'      => [5, 'Soft grey ash from a garden fire. Works in over about 8 game hours: potassium +15.'],
     'plain-compost' => [10, 'Works into the soil over about 16 game hours: fertility +15, soil life +3, and a little nitrogen, phosphorus and potassium (+3 each).'],
-    'worm-castings' => [10, 'Gnat dust, aphid wings, flea legs and an earwig pincer, ground fine enough to pass for Worm Castings. Works into the soil over about 16 game hours: fertility +10, soil life +12, nitrogen +8, phosphorus +3, potassium +3. No worms were troubled.'],
+    'worm-castings' => [10, 'Works into the soil over about 16 game hours: fertility +10, soil life +12, nitrogen +8, phosphorus +3, potassium +3. Pure worm magic.'],
     'kelp-meal'     => [10, 'Dried, ground seaweed. Works in over about 16 game hours: potassium +20, nitrogen +4. Fruit loves it.'],
     'rich-loam'     => [15, 'Works into the soil over about 24 game hours: fertility +30, soil life +5, and nitrogen, phosphorus and potassium +5 each.'],
     'shell-meal'    => [15, 'Crushed empty shells. Works in over about 24 game hours: phosphorus +20. For roots and flowers.'],
-    'rock-dust'     => [15, 'Red Ochre and River Clay, dried and ground to a fine dust. The slowest, about 24 game hours: phosphorus +10, potassium +10, soil life +2.'],
-    'leaf-mould'    => [10, ''],
+    'rock-dust'     => [15, 'Finely ground stone. The slowest, about 24 game hours: phosphorus +10, potassium +10, soil life +2.'],
+    'leaf-mould'    => [10, 'Covers a bed for 5 days. Moisture +12, soil life +6, fertility +3, potassium +3. Crumbly rotted leaves.'],
     'straw-mulch'   => [10, ''],
     'wood-chips'    => [10, ''],
 ];

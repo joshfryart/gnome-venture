@@ -7,6 +7,8 @@ declare(strict_types=1);
  */
 function upgrade_2758_data(): void
 {
+    require_once __DIR__ . '/crafting.php';
+    recipe_pages_name_ingredients();   // every upgrade: the trek parts (Newt Tail, Quartz Shell, Silverfish Scales) are made after ensure_crafts wrote the pages of the B3 recipes, which then listed their slugs
     if (setting('item_review_data_2758') !== '') return;
     // E9: the dishes that buffed less than one raw ingredient (old temp => new temp; only a dish still at the old numbers changes)
     $dishes = [
@@ -47,8 +49,8 @@ function upgrade_2758_kit_text(): void
         'A tin of wicks, a spare glass and a very small screwdriver for a tired glowcap lantern.']);
     // the Tool Repair Kit also mends garden and gathering tools (free Tool Shed mend first, then kits, then Petals); same rule: only the old text is replaced
     q("UPDATE items SET description = ? WHERE slug = 'tool-repair-kit' AND description = ?", [
-        'Flint and a twist of creature silk. Fixes one fight tool on your Puzzle box belt: its piece is worn out by fights (2 each time it is played) and comes back at full strength. It also mends garden and gathering tools: a Tool Shed mend is free and used first, then kits, then Petals.',
-        'Flint and a twist of creature silk. Fixes one fight tool on your Puzzle box belt: its piece is worn out by fights (2 each time it is played) and comes back at full strength.']);
+        'Flint, resin and a twist of fibre. Fixes one fight tool on your Puzzle box belt: its piece is worn out by fights (2 each time it is played) and comes back at full strength. It also mends garden and gathering tools: a Tool Shed mend is free and used first, then kits, then Petals.',
+        'Flint, resin and a twist of fibre. Fixes one fight tool on your Puzzle box belt: its piece is worn out by fights (2 each time it is played) and comes back at full strength.']);
 }
 
 /**

@@ -235,7 +235,7 @@ function arrange_view(array $u, string $tab): void
     $left = florist_shifts_left($uid); ?>
   <section class="box">
     <h2>🌷 Florists</h2>
-    <p class="help">Florists sell cut flowers. Volunteer for <?= max(1, (int)setting('florist_minutes')) ?> minutes on a florist’s shop page for XP, friendship and a bundle of cut flowers. <?= $left ?> shift<?= $left === 1 ? '' : 's' ?> left today.</p>
+    <p class="help">Florists sell cut flowers. Volunteer for <?= function_exists('gclock_on') && gclock_on() ? e(florist_shift_span()) : max(1, (int)setting('florist_minutes')) . ' minutes' ?> on a florist’s shop page for XP, friendship and a bundle of cut flowers. <?= $left ?> shift<?= $left === 1 ? '' : 's' ?> left today.</p>
     <?php if ($act): ?>
       <p><b><?= $act['left'] > 0 ? '⏳ Shift at ' . e($act['shop_name']) . ': ' . e(nice_time((int)$act['left'])) . ' to go.' : '✅ Your shift at ' . e($act['shop_name']) . ' is over.' ?></b></p>
       <?php if ($act['left'] <= 0): ?><form method="post" action="<?= e(url(arrange_url('florists'))) ?>"><?= csrf_field() ?><input type="hidden" name="do" value="flo_collect"><input type="hidden" name="shift" value="<?= (int)$act['id'] ?>"><button class="btn">🎁 Collect your thanks</button></form><?php endif; ?>

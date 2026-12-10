@@ -131,6 +131,91 @@ function trail_sight_category(string $slug): string
     return ucfirst(explode('-', $slug)[0]);
 }
 
+/** The one-move puzzle sentence of a pick Sight's page. */
+const TRAIL_SIGHT_PAGE_PUZZLE = ' It is a one-move puzzle: a little board with one gap, and the piece whose knobs fit the gap is the lucky choice.';
+/** The last line of every Sight page. */
+const TRAIL_SIGHT_PAGE_END = "\n\nStand next to it on the Trail to try.";
+
+/** An item's name for a page: the items table, else the Sights items file, else the slug in words. */
+function trail_sight_item_name(string $slug): string
+{
+    $n = '';
+    try { $n = (string)q_val('SELECT name FROM items WHERE slug = ?', [$slug]); } catch (Throwable $e) { /* no items table yet */ }
+    if ($n === '') $n = (string)(trail_sight_items_file()[$slug][0] ?? '');
+    return $n !== '' ? $n : ucwords(str_replace('-', ' ', $slug));
+}
+
+/** "2 × Wheat" / "1 × any seed" for a take= or hv= value (`wheat:2`, `any-seed:1`). */
+function trail_sight_page_qty(string $v): string
+{
+    [$slug, $qty] = array_pad(explode(':', $v, 2), 2, '1');
+    return max(1, (int)$qty) . ' × ' . (preg_match(SIGHTS5_ANY_RE, $slug) ? sights5_any_label(substr($slug, 4)) : trail_sight_item_name($slug));
+}
+
+/** A Sight's `when` column in page words: "at dusk", "in spring", "at low tide", "in snowy, stormy or frosty weather". */
+function trail_sight_page_when(string $when): string
+{
+    $or = fn(array $a) => count($a) > 1 ? implode(', ', array_slice($a, 0, -1)) . ' or ' . end($a) : (string)($a[0] ?? '');
+    $wx = ['sun' => 'sunny', 'cloud' => 'cloudy', 'rain' => 'rainy', 'fog' => 'foggy', 'frost' => 'frosty', 'heat' => 'hot', 'snow' => 'snowy', 'wind' => 'windy', 'storm' => 'stormy'];
+    $bits = [];
+    foreach (explode('/', $when) as $part) {
+        [$k, $v] = array_pad(explode('=', trim($part), 2), 2, '');
+        $vals = array_values(array_filter(array_map('trim', explode(',', $v)), fn($x) => $x !== ''));
+        if ($k === 'dp' && $vals) $bits[] = 'at ' . $or($vals);
+        elseif ($k === 'se' && $vals) $bits[] = 'in ' . $or($vals);
+        elseif ($k === 'ti' && $vals) $bits[] = 'at ' . $or($vals) . ' tide';
+        elseif ($k === 'we' && $vals && !array_diff($vals, array_keys($wx))) $bits[] = 'in ' . $or(array_map(fn($x) => $wx[$x], $vals)) . ' weather';
+        elseif ($k === 'st' && $vals) $bits[] = 'while you are ' . $or(array_map(fn($x) => $x === 'sneak' ? 'sneaking' : ($x === 'hunt' ? 'hunting' : 'walking normally'), $vals));
+        elseif (($t = trail_sight_cond_text(trim($part))) !== '') $bits[] = $t;
+    }
+    return implode(', ', $bits);
+}
+
+/**
+ * The "What you can do" part of a Sight's Almanac page, from its row: the verb, when it works (the `when` column), the tool, the check, what it uses up (take=), and where to stand.
+ * $v2 / $puzzle = Sights v2 and the one-move puzzle as this world has them set (null = read the settings). With v2 a tool never locks a Sight (without it the Sight pays half);
+ * with v2 off the tool is needed. An `item:<slug>` half of a check is an item handed over when the roll misses, not a stat. Almanac review 2026-12-10.
+ */
+function trail_sight_page_lines(array $r, ?bool $v2 = null, ?bool $puzzle = null): string
+{
+    require_once __DIR__ . '/gathering.php'; require_once __DIR__ . '/tools.php';   // GATHER_TOOL_NOUN, TOOL_TIERS
+    $v2 ??= sights_v2_on();
+    $puzzle ??= $v2 && setting('sights_puzzle_open') === '1';
+    $t = '[b]What you can do:[/b] ' . $r['verb'] . '.';
+    if ($r['when'] !== '-' && ($w = trail_sight_page_when((string)$r['when'])) !== '') $t .= ' It only works ' . $w . '.';
+    if ($r['tool'] !== '-') {
+        [$tt, $tier] = array_pad(explode(':', (string)$r['tool']), 2, '1');
+        $what = trim(((int)$tier > 1 ? (TOOL_TIERS[(int)$tier] ?? '') . ' ' : '') . (GATHER_TOOL_NOUN[$tt] ?? 'tool'));
+        $what = (preg_match('/^[aeiou]/i', $what) ? 'an ' : 'a ') . $what;
+        $t .= $v2 ? ' ' . ucfirst($what) . ' gets more here.' : ' You need ' . $what . '.';
+    }
+    $pick = trail_sight_pick_info($r);
+    if ($pick) {
+        if ($puzzle && function_exists('sight_puzzle_row') && sight_puzzle_row($r)) $t .= TRAIL_SIGHT_PAGE_PUZZLE;
+        else $t .= ' You choose one of ' . $pick[0] . (trail_sight_free_pick($r) ? ', and there is no wrong answer.' : ', and one of them is the lucky choice.');
+    } elseif ($r['check'] !== '-') {
+        $stats = []; $items = [];
+        foreach (explode('+', (string)$r['check']) as $alt) {
+            if ($ia = sights5_item_alt(explode('?', $alt)[0])) $items[] = ($ia[1] > 1 ? $ia[1] . ' × ' : (preg_match('/^[aeiou]/i', trail_sight_item_name($ia[0])) ? 'an ' : 'a ')) . trail_sight_item_name($ia[0]);
+            else $stats[] = explode(':', $alt)[0];
+        }
+        $t .= ' It takes a steady hand' . ($stats ? ' (a ' . implode(' or ', $stats) . ' check)' : '') . ($items ? ', or ' . implode(' or ', $items) . ' from your Satchel' : '') . '.';
+    }
+    $toks = trail_sight_tokens((string)$r['rewards']);
+    foreach ($toks as $tk) {
+        if ($tk['lose'] || !str_starts_with($tk['tok'], 'take=')) continue;
+        $what = trail_sight_page_qty(substr($tk['tok'], 5));
+        if ($tk['cond'] === '') { $t .= ' It uses up ' . $what . ' from your Satchel.'; continue; }
+        $extra = (bool)array_filter($toks, fn($o) => $o['cond'] === $tk['cond'] && !$o['lose'] && !str_starts_with($o['tok'], 'take='));   // the same condition pays something more
+        if (preg_match('/^hv=([a-z0-9:+-]+)$/', $tk['cond'], $m)) {   // an optional swap: only a gnome who carries it pays it
+            $many = (int)(explode(':', $m[1])[1] ?? 1) > 1;
+            $t .= ' Carry ' . trail_sight_page_qty($m[1]) . ' and ' . ($m[1] === substr($tk['tok'], 5) ? ($many ? 'they are' : 'it is') : $what . ' is') . ' used up' . ($extra ? ' for something extra' : '') . '.';
+        }
+        elseif (($ct = trail_sight_page_when($tk['cond'])) !== '') $t .= ' It uses up ' . $what . ' from your Satchel (' . $ct . ').';
+    }
+    return $t . TRAIL_SIGHT_PAGE_END;
+}
+
 /**
  * One locked Almanac page per Sight (chapter "Sights", unlock key `sight:<slug>`), made once and again when the Sights list or its texts change.
  * The page opens the first time the Sight is used. Pages that exist are not rewritten, so an admin edit stands.
@@ -146,17 +231,13 @@ function trail_sights_ensure_almanac(): void
     foreach ($rows as $r) {
         $sort++;
         try {
-            $pzTxt = function_exists('sight_puzzle_row') && sight_puzzle_row($r) ? ' It is a one-move puzzle: a little board with one gap, and the piece whose knobs fit the gap is the lucky choice.' : '';   // 2.9.89 slice 9
+            $pzTxt = function_exists('sight_puzzle_row') && sight_puzzle_row($r) && sights_v2_on() && setting('sights_puzzle_open') === '1' ? TRAIL_SIGHT_PAGE_PUZZLE : '';   // 2.9.89 slice 9
             if (q_val('SELECT 1 FROM encyclopedia_entries WHERE unlock_key = ?', ['sight:' . $r['slug']])) {
                 if ($pzTxt !== '') q('UPDATE encyclopedia_entries SET body = REPLACE(body, ?, ?) WHERE unlock_key = ?', [' It takes a steady hand (a pick check).', $pzTxt, 'sight:' . $r['slug']]);   // only the page as it was written (an admin edit without that sentence stands)
                 continue;
             }
             [$name, $cap] = trail_sight_label($r['slug']);
-            $body = $r['icon'] . ' ' . ($cap !== '' ? $cap : $name) . "\n\n[b]What you can do:[/b] " . $r['verb'] . '.'
-                . ($r['tool'] !== '-' ? ' You need a ' . (GATHER_TOOL_NOUN[explode(':', $r['tool'])[0]] ?? 'tool') . '.' : '')
-                . ($pzTxt !== '' ? $pzTxt : '')
-                . ($r['check'] !== '-' && $pzTxt === '' ? ' It takes a steady hand (a ' . implode(' or ', array_map(fn($a) => explode(':', $a)[0], explode('+', $r['check']))) . ' check).' : '')
-                . "\n\nStand next to it on the Trail to try.";
+            $body = $r['icon'] . ' ' . ($cap !== '' ? $cap : $name) . "\n\n" . trail_sight_page_lines($r);
             db_insert('encyclopedia_entries', ['chapter' => 'Sights', 'category' => trail_sight_category($r['slug']), 'title' => $name, 'body' => $body,
                 'unlock_key' => 'sight:' . $r['slug'], 'hint' => 'A big landmark on the Trail. Use it to learn about it.', 'sort_order' => $sort]);
         } catch (Throwable $e) { /* made by another request, or no Almanac yet */ }

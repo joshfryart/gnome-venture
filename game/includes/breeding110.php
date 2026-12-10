@@ -304,7 +304,7 @@ function breeding110_import(): array
             if (!q_val('SELECT 1 FROM encyclopedia_entries WHERE unlock_key = ?', ['plant:' . $slug])) {
                 db_insert('encyclopedia_entries', ['chapter' => $isFlower ? 'Flowers' : 'Plants', 'category' => 'Hybrids', 'title' => $name,
                     'body' => $desc . "\n\n[b]A hybrid of:[/b] " . $A['name'] . ' and ' . $B['name'] . ".\n[b]Trait:[/b] " . $trait . ".\n\nHybrids do not save their own seeds. Cross the parents again, or trade for more.",
-                    'unlock_key' => 'plant:' . $slug, 'hint' => 'A hybrid. Find it by breeding two mastered crops that grow side by side.', 'sort_order' => 0]);
+                    'unlock_key' => 'plant:' . $slug, 'hint' => breeding110_page_hint(), 'sort_order' => 0]);
             }
             $added++;
         }
@@ -324,6 +324,12 @@ function breeding110_import(): array
     set_setting('upg110_hybrids', '1');
     setting('__reload__');
     return [$added, $skipped];
+}
+
+/** The hint on a hybrid's locked Almanac page. It names the gnome level breeding opens at (breeding110_on_harvest checks it). */
+function breeding110_page_hint(): string
+{
+    return 'A hybrid. From gnome level ' . max(1, (int)setting('hybrid_min_level')) . ', find it by breeding two mastered crops that grow side by side.';
 }
 
 /** Lazy one-off import for worlds upgraded from 1.0.0 (cheap check on every call; safe if the tables are missing). */

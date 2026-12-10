@@ -15,6 +15,18 @@ const COMMON_CROPS = ['tomato', 'potato', 'onion', 'garlic', 'carrot', 'cabbage'
     'celery', 'cauliflower', 'broccoli', 'fennel', 'horseradish', 'rosemary', 'thyme',
     'lemon-balm', 'peppermint', 'garden-sage'];   // the last three: tea crops (v2.7.31), sold at Twigg's like mint
 
+/** The "where it grows" line of a crop page for a crop tied to no region. */
+const CATALOG_EVERYWHERE_LINE = 'At home in gnome gardens everywhere.';
+
+/** A region market's description. It ends with the climate as the game applies it (climate_text), not a sentence frozen in regions.txt. */
+function catalog_market_blurb(string $gnomish, string $realName, int $regionId, string $climateName): string
+{
+    require_once __DIR__ . '/climate.php';
+    $reg = q_one('SELECT id, climate_trait FROM regions WHERE id = ?', [$regionId]);
+    $climate = $reg ? climate_text($reg) : $climateName . '.';
+    return "The seed market at the heart of $gnomish ($realName)." . ($climate !== '' && $climate !== '.' ? ' ' . $climate . (str_ends_with($climate, '.') ? '' : '.') : '');
+}
+
 /** Hungry crops that drain soil fertility faster. */
 const HEAVY_FEEDERS = ['corn', 'tomato', 'pumpkin', 'cabbage', 'potato', 'broccoli', 'cauliflower', 'eggplant',
     'bell-pepper', 'sugarcane', 'watermelon', 'melon', 'napa-cabbage', 'celery', 'brussels-sprouts', 'rice', 'cassava'];
@@ -279,7 +291,7 @@ function import_catalog(?array $onlyCrops = null): array
             if (!q_val('SELECT 1 FROM encyclopedia_entries WHERE unlock_key = ?', ['plant:' . $slug])) {
                 if ($isFlower) {
                     $r = $regionById[$regionIds[$c['region_code']] ?? 0] ?? null;
-                    $whereText = $r ? "\n\n[b]Native to:[/b] " . $r['gnomish_name'] . " (" . preg_replace('/\s*\((.*)\)\s*$/', ', $1', (string)$r['real_name']) . ")." : '';
+                    $whereText = $r ? "\n\n[b]At home in:[/b] " . $r['gnomish_name'] . " (" . preg_replace('/\s*\((.*)\)\s*$/', ', $1', (string)$r['real_name']) . ")." : '';
                 } elseif ($kind === 'cover') {
                     $whereText = "\n\n[b]Cover crop:[/b] dig it in instead of harvesting to feed your soil.";
                 } else {
@@ -292,16 +304,14 @@ function import_catalog(?array $onlyCrops = null): array
                     foreach (['staple' => 'A staple of', 'uncommon' => 'Also grown in', 'treasure' => 'A rare treasure of'] as $t => $label) {
                         if (!empty($tierParts[$t])) $bits[] = "[b]$label:[/b] " . implode(', ', $tierParts[$t]);
                     }
-                    $whereText = $bits ? "\n\n" . implode("\n", $bits) . '.' : "\n\nGrown in home gardens all over the world.";
+                    $whereText = $bits ? "\n\n" . implode("\n", $bits) . '.' : "\n\n" . CATALOG_EVERYWHERE_LINE;
                 }
-                $info = sprintf("\n\n[b]Grows in:[/b] about %s of watered time · [b]Water every:[/b] %d h · [b]Needs fertility:[/b] %d%s",
-                    $growByTier[$tier] >= 60 ? round($growByTier[$tier] / 60, 1) . ' h' : $growByTier[$tier] . ' min',
-                    intdiv($waterByTier[$tier], 60), $tier >= 5 ? 40 : ($tier >= 3 ? 25 : 0),
-                    $perennial ? ' · [b]Perennial:[/b] keeps producing after harvest' : '');
+                // No stored "Grows in / Water every / Needs fertility" line any more: it was written before ensure_grow_times() rescaled the crop, so it was
+                // wrong on every page, and book.php never printed it. The live 🌱 Growing box (almanac_growing_box) gives those facts from the plants row.
                 db_insert('encyclopedia_entries', [
                     'chapter' => $isFlower ? 'Flowers' : 'Plants',
                     'category' => $isFlower ? ($regionById[$regionIds[$c['region_code']] ?? 0]['gnomish_name'] ?? 'Flowers') : catalog_kind_label($kind),
-                    'title' => $name, 'body' => $c['desc'] . $whereText . $info, 'unlock_key' => 'plant:' . $slug,
+                    'title' => $name, 'body' => $c['desc'] . $whereText, 'unlock_key' => 'plant:' . $slug,
                     'hint' => $isFlower ? 'Grow and cut it once.' : ($kind === 'cover' ? 'Grow it and dig it in once.' : 'Grow and harvest it once.'),
                     'sort_order' => 0,
                 ]);
@@ -315,17 +325,20 @@ function import_catalog(?array $onlyCrops = null): array
             return $stats;
         }
 
-        // ----- Region pages (one per region, Gnomish name + flavour)
+        // ----- Region pages (one per region: its own prose from regions.txt, the climate as the game applies it, soil flavour)
+        require_once __DIR__ . '/climate.php';
+        ensure_region_climates();   // the effect lists must be in before climate_text() is asked for the Climate line
         foreach ($regions as $row) {
             if (count($row) < 6) continue;
             [$code, $gnomish, $realName, $merged, $climate, $soil] = $row;
             $key = 'region:' . strtolower($code);
             if (q_val('SELECT 1 FROM encyclopedia_entries WHERE unlock_key = ?', [$key])) continue;
+            $prose = trim((string)($row[6] ?? '')) ?: "$gnomish is a full region of the Hollow. In the human world it is called $realName.";
+            $reg = q_one('SELECT id, climate_trait FROM regions WHERE code = ?', [$code]);
             db_insert('encyclopedia_entries', [
                 'chapter' => 'Regions', 'category' => 'Regions',
                 'title' => $gnomish,
-                'body' => "A full region of the Hollow: $gnomish, known in the human world as $realName.\n\n"
-                    . "[b]Climate:[/b] $climate\n[b]Soil:[/b] $soil\n[b]Covers:[/b] $merged.",
+                'body' => $prose . "\n\n" . ($reg ? climate_page_line($reg) : '[b]Climate:[/b] ' . $climate) . "\n[b]Soil:[/b] $soil\n[b]Covers:[/b] $merged.",
                 'unlock_key' => $key,
                 'hint' => 'Reach Gold tier in ' . $gnomish . ' (grow all its staples, uncommons, treasures and flowers).',
                 'sort_order' => 0,
@@ -479,7 +492,7 @@ function import_markets(array $regions, array $regionIds, array $regionById, arr
             $locId = db_insert('locations', [
                 'name' => $gnomish . ' Market', 'slug' => $locSlug,
                 'region' => $gnomish, 'region_id' => $rid, 'kind' => 'market',
-                'description' => "The seed market at the heart of $gnomish ($realName). $climate.",
+                'description' => catalog_market_blurb($gnomish, $realName, $rid, $climate),
             ]);
         }
         $shopId = db_insert('shops', [

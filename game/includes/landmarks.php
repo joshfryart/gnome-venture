@@ -563,6 +563,24 @@ function landmark_record_clear(int $uid, int $lmId): bool
 }
 
 /**
+ * 3.0.01 (Almanac review): what a lair guardian's creature row and Almanac page say about it. A lair's own keeper line is the 6th column of its row in
+ * data/landmarks.txt; a lair without one gets "The legendary keeper of (the) <lair>." and the lair's line. The map label "Boss lair." that starts every
+ * lair description stays on the landmark (almanac_pages.php finds lair pages by it) and never goes into the keeper's text.
+ */
+function lair_keeper_text(string $lair, string $lairDesc): string
+{
+    static $own = null;
+    if ($own === null) {
+        $own = [];
+        require_once __DIR__ . '/catalog.php';
+        foreach (catalog_lines('landmarks.txt') as $r) if (($r[2] ?? '') === 'lair' && ($r[5] ?? '') !== '') $own[$r[3]] = $r[5];
+    }
+    if (isset($own[$lair])) return $own[$lair];
+    $rest = trim((string)preg_replace('/^Boss lair\.\s*/', '', trim($lairDesc)));
+    return 'The legendary keeper of ' . (preg_match('/^\S+ of the /i', $lair) ? 'the ' : '') . $lair . '.' . ($rest !== '' ? ' ' . $rest : '');
+}
+
+/**
  * Give every lair its own legendary creature, named after the lair ("Den of the Great White Owl" → Great White Owl),
  * built like the landscape's boss but at the lair's level, with the same drops. Kept out of the wild (active = 0).
  */
@@ -578,11 +596,12 @@ function ensure_lair_bosses(): void
         $tpl ??= $templates[crc32((string)$lm['name']) % count($templates)];
         $level = max(8, (int)q_val("SELECT level FROM routes WHERE kind = 'side' AND b_id = ? LIMIT 1", [$lm['location_id']]) ?: (int)$tpl['level']);
         $name = preg_match('/\bof the (.+)$/i', (string)$lm['name'], $m) ? ucwords($m[1]) : 'Guardian of ' . $lm['name'];
+        $text = lair_keeper_text((string)$lm['name'], (string)$lm['description']);
         $cid = db_insert('creatures', [
             'slug' => $slug, 'name' => mb_substr($name, 0, 80), 'size' => 'boss', 'landscapes' => (string)$lm['landscape'], 'level' => $level,
             'hp' => (int)round((5 + $level * 3) * 2.4), 'attack' => 3 + intdiv($level, 3), 'defense' => 12 + intdiv($level, 3),
             'dmg_die' => 10, 'dmg_bonus' => intdiv($level, 4), 'xp' => (int)round($level * 6 * 2.4),
-            'description' => 'The legendary keeper of ' . $lm['name'] . '. ' . $lm['description'], 'active' => 0,
+            'description' => $text, 'active' => 0,
         ]);
         $lairReg = (int)($lm['region_id'] ?? 0) ? (string)q_val('SELECT code FROM regions WHERE id = ?', [(int)$lm['region_id']]) : '';
         foreach (q('SELECT * FROM creature_drops WHERE creature_id = ?', [$tpl['id']])->fetchAll() as $d) {
@@ -595,8 +614,10 @@ function ensure_lair_bosses(): void
             db_insert('creature_drops', $d);
         }
         if (!q_val('SELECT 1 FROM encyclopedia_entries WHERE unlock_key = ?', ['creature:' . $slug])) {
+            require_once __DIR__ . '/adventure_data.php';
+            $can = creature_drops_line((int)$cid);   // 3.0.01: the drops copied above (the page used to list none)
             db_insert('encyclopedia_entries', ['chapter' => 'Creatures', 'category' => 'Legendary Creatures', 'title' => $name,
-                'body' => 'The legendary keeper of ' . $lm['name'] . '. ' . $lm['description'] . "\n\n[b]Found in:[/b] its lair only · [b]Level:[/b] " . $level,
+                'body' => $text . "\n\n[b]Found in:[/b] its lair only · [b]Level:[/b] " . $level . ($can !== '' ? "\n" . $can : ''),
                 'unlock_key' => 'creature:' . $slug, 'hint' => 'Face it in its lair.', 'sort_order' => $level]);
         }
     }

@@ -24,10 +24,10 @@ function seed_starter_content(): void
     $item('Plain Compost', 'soil', 12, 1, 'Works into the soil over a day: fertility +15, soil life +3.', 0, '{"fertility":15,"life":3,"hours":24}');
     $item('Rich Loam', 'soil', 60, 12, 'Works into the soil over two days: fertility +30, soil life +5.', 0, '{"fertility":30,"life":5,"hours":48}');
     $item('Worm Castings', 'soil', 45, 10, 'Works into the soil over a day: fertility +10, soil life +12. Pure worm magic.', 0, '{"fertility":10,"life":12,"hours":24}');
-    $item('Straw Mulch', 'mulch', 10, 1, 'Cottongrass dried and bundled into Straw Mulch. Covers a bed for 6 days. Moisture +15, soil life +2.', 0, '{"mulch":144,"moisture":15,"life":2}');
+    $item('Straw Mulch', 'mulch', 10, 1, 'Covers a bed for 6 days. Moisture +15, soil life +2.', 0, '{"mulch":144,"moisture":15,"life":2}');
     $item('Leaf Mould', 'mulch', 18, 4, 'Covers a bed for 5 days. Moisture +12, soil life +6, fertility +3. Crumbly rotted leaves.', 0, '{"mulch":120,"moisture":12,"life":6,"fertility":3}');
     $item('Garden Honey', 'food', 40, 8, 'Golden honey from your own beehive.', 1, '{"temp":{"luck":1,"charm":1,"minutes":180},"energy":2}');
-    $item('Wood Chips', 'mulch', 30, 6, 'A Birch Log chipped small. Covers a bed for 10 days. Moisture +25, soil life +8. Feeds the fungi in no-till beds.', 0, '{"mulch":240,"moisture":25,"life":8}');
+    $item('Wood Chips', 'mulch', 30, 6, 'Covers a bed for 10 days. Moisture +25, soil life +8. Feeds the fungi in no-till beds.', 0, '{"mulch":240,"moisture":25,"life":8}');
 
     ensure_tools();   // garden tools (stocked at Twigg's once the shop exists, below)
 
@@ -51,7 +51,7 @@ function seed_starter_content(): void
             'shop_type' => $type, 'description' => $desc, 'restock_minutes' => $restock]);
     };
     $seedShop = $shop("Twigg's Seed Emporium", $market, 'seeds', 'Everyday seeds, tools, compost and mulch. Reachable from anywhere in the world.', 20);
-    $kitchen  = $shop('The Dewdrop Kitchen', $market, 'food', 'Warm meals, open all hours for hungry adventurers.', 30);
+    $kitchen  = $shop('The Dewdrop Kitchen', $market, 'food', 'Warm meals for hungry adventurers, from 06:00 until 22:00.', 30);
 
     // The hub sells supplies plus every everyday crop. Regional seeds are sold in regional markets.
     $hubItems = q('SELECT i.slug FROM plants p JOIN items i ON i.id = p.seed_item_id WHERE p.common = 1')->fetchAll(PDO::FETCH_COLUMN);
@@ -146,7 +146,7 @@ function seed_starter_content(): void
         "Each harvest teaches you more about a plant. Reach full knowledge to master it. Masters will be able to raise saplings for other players.", 'start', '', 2);
     $entry('General', 'Getting started', 'Zones & landmarks',
         "Each of the fourteen regions has four [b]zones[/b]: a gentle starter zone next to the market, two medium zones, and a hard outer zone. Each zone holds a handful of villages and [b]landmarks[/b]: 🏕️ havens (safe rests and buffs), ✨ wonders (puzzles and events), 🕳️ delves (hard side paths) and 🐉 lairs (bosses with set levels).", 'start', '', 4);
-    $entry('General', 'Places', 'Mossbottom Market', 'The heart of Mossbottom. Shops never close here.', 'start', '', 5);
+    $entry('General', 'Places', 'Mossbottom Market', 'The heart of Mossbottom. Its shops open at 06:00 and shut at 22:00 by your gnome’s clock.', 'start', '', 5);
     $entry('General', 'People', 'Old Twigg', 'Runs the Seed Emporium in the mornings. Do not mention pinecones.', 'npc:old-twigg', 'Visit the Seed Emporium in the morning.');
 
     // Site content
@@ -198,6 +198,7 @@ function seed_starter_content(): void
     ensure_calling_quests();   // v0.9.4
     require_once __DIR__ . '/trek_data.php';
     trek_import();   // v1.8.0: Treks
+    recipe_pages_name_ingredients();   // the trek creatures' parts exist now: the recipe pages written above (ensure_crafts) name them in their Needs lines instead of the slug
     trek_apply_final_texts();   // v2.0.4: a fresh install gets the final Treks text too (the boot steps only run on upgrades)
     trek_apply_text_204();
     trek_apply_text_207();

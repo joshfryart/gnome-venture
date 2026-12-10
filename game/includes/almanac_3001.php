@@ -18,12 +18,14 @@ function ensure_almanac_fixes_3001(): void
 {
     if (setting('almanac3001fix') === '1') return;
     $pairs = require __DIR__ . '/data/almanac_3001.php';
+    // A text that already holds the new text is left alone: some new texts contain their old text (a sentence was added), and a new world gets the new text from the data files
+    $swap = fn(string $t, string $old, string $new): string => (str_contains($t, $old) && !str_contains($t, $new)) ? str_replace($old, $new, $t) : $t;
     $news = [];
     foreach ($pairs as [$key, $title, $old, $new]) {
-        $news[$old][$new] = true;
+        if (!str_starts_with((string)$key, 'recipe:')) $news[$old][$new] = true;   // a recipe page text is about that one recipe: it stays on its page (the item is shared by other recipes)
         foreach (q('SELECT id, body FROM encyclopedia_entries WHERE unlock_key = ? AND title = ?', [$key, $title])->fetchAll() as $row) {
-            if (!str_contains((string)$row['body'], $old)) continue;
-            q('UPDATE encyclopedia_entries SET body = ? WHERE id = ?', [str_replace($old, $new, (string)$row['body']), $row['id']]);
+            $n = $swap((string)$row['body'], $old, $new);
+            if ($n !== (string)$row['body']) q('UPDATE encyclopedia_entries SET body = ? WHERE id = ?', [$n, $row['id']]);
         }
     }
     $map = [];
@@ -33,7 +35,8 @@ function ensure_almanac_fixes_3001(): void
         foreach ($rows as $row) {
             $t = (string)$row['t'];
             if (strlen($t) < 30) continue;
-            $n = strtr($t, $map);
+            $n = $t;
+            foreach ($map as $old => $new) $n = $swap($n, $old, $new);
             if ($n !== $t) q("UPDATE $table SET $col = ? WHERE id = ?", [$n, $row['id']]);
         }
     }

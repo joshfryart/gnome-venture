@@ -93,9 +93,9 @@ ch3.banter.sorrel.3|“Every jar in this lodge is labelled in the same neat hand
 ch3.banter.tumble.3|“Pip is waiting for someone who said wait.”\n“That is the longest ‘back in a minute’ I ever heard.”
 ch3.banter.juniper.3|“That kettle is stone cold. I will put it on, if Pip lets me.”\n“A lodge wants steam in it.”
 ch3.banter.wren.3|“Pip trims the lamp on the hour, every hour. I counted.”\n“She has never once missed. I like her very much.”
-book.lodge|THE WARDEN’S LODGE\nA small, tidy stone lodge below the Still Mere. A lamp burns in the window, trimmed by Pip, a small cured bat who has kept it a very long time.\nThere is a bed with a shell-shaped dent in it, and one cup on the table.\nWarden Umber went down to knock, and said wait. Pip is waiting.
-book.tally|THE TALLY WALL\nA sentry’s log, scratched into the gallery wall in rows of three, year after year.\nAt the top, in a firm hand: three means all is well.\nEvery row is signed with a small U, but the last row is not finished, and not signed.
-book.holler|OLD HOLLER\nA giant blind cave toad, wide as a cart, who lives in the Still Mere. She swallows every sound she hears.\nThe blight made her boom them back late and wrong, and she could not stop.\nCured, she sleeps in the mere, snoring, and rather embarrassed.
+book.lodge|A small, tidy stone lodge below the Still Mere. A lamp burns in the window, trimmed by Pip, a small cured bat who has kept it a very long time.\nThere is a bed with a shell-shaped dent in it, and one cup on the table.\nWarden Umber went down to knock, and said wait. Pip is waiting.
+book.tally|A sentry’s log, scratched into the gallery wall in rows of three, year after year.\nAt the top, in a firm hand: three means all is well.\nEvery row is signed with a small U, but the last row is not finished, and not signed.
+book.holler|A giant blind cave toad, wide as a cart, who lives in the Still Mere. She swallows every sound she hears.\nThe blight made her boom them back late and wrong, and she could not stop.\nCured, she sleeps in the mere, snoring, and rather embarrassed.
 item.warden-scute|A shed shell plate, warm to the touch.\nThree neat lines are scratched in it.
 item.echo-stone|A smooth grey stone that holds one sound.\nPress it to your ear and it hums it back.
 item.bell-clapper|A small iron clapper. It looks made for a bell-shaped box.

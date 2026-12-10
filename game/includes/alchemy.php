@@ -13,7 +13,7 @@ declare(strict_types=1);
 /** slug => [name, item category, rarity, price, edible, effects or null, description] */
 const ALCHEMY_ITEMS = [
     'strong-healing-potion' => ['Strong Healing Potion', 'supply', 14, 130, 0, null,
-        'A Venom Fang turned to better use, in a deep green tonic that fizzes. A pal drinks it for +24 HP; you get back three quarters of your health.'],
+        'A deep green tonic that fizzes. A pal drinks it for +24 HP; you get back three quarters of your health.'],
     'grand-healing-elixir' => ['Grand Healing Elixir', 'supply', 22, 400, 0, null,
         'Thick, golden and smells of mountain flowers. Heals a pal or you completely.'],
     'lucky-draught' => ['Lucky Draught', 'supply', 10, 70, 1, ['temp' => ['luck' => 6, 'minutes' => 90]],
@@ -21,26 +21,26 @@ const ALCHEMY_ITEMS = [
     'sages-draught' => ['Sage’s Draught', 'supply', 10, 70, 1, ['temp' => ['lore' => 4, 'sense' => 2, 'minutes' => 120]],
         'A bitter blue tea that makes old words easy to read. Lore +4, Sense +2.'],
     'stoneskin-brew' => ['Stoneskin Brew', 'supply', 10, 65, 1, ['temp' => ['hardiness' => 4, 'grit' => 2, 'minutes' => 90]],
-        'A Scorpion Plate ground into River Clay. Muddy, gritty and very good for you. Hardiness +4, Grit +2.'],
+        'Muddy, gritty and very good for you. Hardiness +4, Grit +2.'],
     'swiftfoot-elixir' => ['Swiftfoot Elixir', 'supply', 10, 70, 1, ['temp' => ['nimble' => 4, 'sense' => 2, 'minutes' => 90]],
         'Light as dragonfly wings, with a berry bite. Nimble +4, Sense +2.'],
     'garden-tonic' => ['Garden Tonic', 'soil', 6, 30, 0, ['fertility' => 10, 'n' => 10, 'p' => 10, 'k' => 10, 'life' => 4, 'minutes' => 5],
-        'A green bottle brewed from a Croak Sac and a handful of Sphagnum Moss. Pour it on a square: fertility +10, nitrogen, phosphorus and potassium +10 each, soil life +4, within 5 minutes.'],
+        'A green bottle of seaweed and meadow herbs. Pour it on a square: fertility +10, nitrogen, phosphorus and potassium +10 each, soil life +4, within about 8 game hours.'],
     // 2.7.58 tool augments (includes/augments.php): fitted to a tool from the Satchel, one at a time
     'aug-hide-binding' => ['Hide Binding', 'supply', 12, 15, 0, null,
-        'Strips of hide bound round the handle. Fit it to a tool from your Satchel: its wear limit is 25% longer. Stays until the tool is replaced.'],
+        'Strips of hide bound round the handle. Fit it to a tool from your Satchel: its wear limit is 25% longer. Stays until the tool is replaced. A Fine or Masterwork tool also takes one rare Hide part.'],
     'aug-hide-binding-2' => ['Hide Binding II', 'supply', 30, 105, 0, null,
         'A rare hide, waxed and bound twice. Fit it to a tool: its wear limit is 50% longer. A Fine or Masterwork tool also takes one rare Hide part.'],
     'aug-plate-edge' => ['Plate Edge', 'supply', 14, 26, 0, null,
-        'A creature plate ground to an edge. Fit it to a gathering tool: 25% of finds are one rarity higher, even above what the tool could gather alone. 40 uses.'],
+        'A creature plate ground to an edge. Fit it to a gathering tool: 25% of finds are one rarity higher, even above what the tool could gather alone. 40 uses. A Fine or Masterwork tool also takes one rare Plate part.'],
     'aug-wing-fletch' => ['Wing Fletch', 'supply', 14, 24, 0, null,
-        'Feathers tied on for the draught. Fit it to a gathering tool: 35% chance of one extra item per find. 25 uses.'],
+        'Feathers tied on for the draught. Fit it to a gathering tool: 35% chance of one extra item per find. 25 uses. A Fine or Masterwork tool also takes one rare Wing part.'],
     'aug-gem-charm' => ['Gem Charm', 'supply', 20, 26, 0, null,
-        'A bead in a blob of ooze, strung on a cord. Fit it to a gathering tool: Luck +4 when the find is picked. 30 uses.'],
+        'A bead in a blob of ooze, strung on a cord. Fit it to a gathering tool: Luck +4 when the find is picked. 30 uses. A Fine or Masterwork tool also takes one rare Gem part.'],
     'aug-ooze-salve' => ['Ooze Salve', 'supply', 10, 9, 0, null,
-        'Sticky grey salve that seals cracks. Fit it to a tool: the next 3 mends that would cost Petals are free.'],
+        'Sticky grey salve that seals cracks. Fit it to a tool: the next 3 mends that would cost Petals are free. A Fine or Masterwork tool also takes one rare Ooze part.'],
     'aug-silk-lashing' => ['Silk Lashing', 'supply', 16, 49, 0, null,
-        'Silk wound tight round a repair kit. Fit it to a tool: a kit mend takes one fewer Tool Repair Kit (at least 1). 40 mends.'],
+        'Silk wound tight round a repair kit. Fit it to a tool: a kit mend takes one fewer Tool Repair Kit (at least 1). 40 mends. A Fine or Masterwork tool also takes one rare Silk part.'],
 ];
 
 /** Healing tiers, weakest first: slug => [pal HP (0 = full), gnome % of max (0 = the hp_potion_percent setting)]. */

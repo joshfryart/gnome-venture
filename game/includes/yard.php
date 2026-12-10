@@ -62,22 +62,22 @@ const DECOR = [
     'garden-oak'      => ['Garden Oak', '🌳', 'tree', 2, 2, 6, 600, 'shade', 'A broad old oak, 2 × 2.', 1],
     'weeping-willow'  => ['Weeping Willow', '🌿', 'tree', 2, 2, 7, 750, 'shade', 'Trailing green curtains, 2 × 2.', 1],
     'birdbath'        => ['Birdbath', '🐦', 'water', 1, 1, 3, 120, 'birds', 'A stone bowl the birds queue for.', 1],
-    'bird-box'        => ['Bird Box', '🐤', 'water', 1, 1, 2, 60, 'birds', 'A snug nest box on a post, with a Stolen Trinket inside to tempt the tenants.', 0],
+    'bird-box'        => ['Bird Box', '🐤', 'water', 1, 1, 2, 60, 'birds', 'A snug nest box on a post.', 0],
     'garden-pond'     => ['Garden Pond', '🐸', 'water', 2, 2, 8, 900, 'birds', 'Lily pads, frogs and dragonflies, 2 × 2.', 1],
     'fountain'        => ['Fountain', '⛲', 'water', 2, 2, 10, 1500, 'birds', 'A tinkling stone fountain, 2 × 2.', 1],
     'garden-bench'    => ['Garden Bench', '🪑', 'seat', 2, 1, 3, 180, '', 'Somewhere to sit and admire it all, 2 × 1.', 1],
     'log-seat'        => ['Log Seat', '🪵', 'seat', 1, 1, 2, 40, '', 'A sawn log, just the right height.', 0],
     'hammock'         => ['Hammock', '🛏️', 'seat', 2, 1, 4, 260, '', 'Strung between two posts, 2 × 1.', 1],
     'stone-lantern'   => ['Stone Lantern', '🏮', 'light', 1, 1, 3, 140, '', 'A warm glow after dark.', 1],
-    'firefly-jar'     => ['Firefly Jar', '✨', 'light', 1, 1, 2, 45, '', 'A single borrowed glow in a clay jar, which turns out to be enough.', 0],
-    'beeswax-candles' => ['Beeswax Candles', '🕯️', 'light', 1, 1, 3, 90, '', 'Candles in a clay dish, rolled from wasps’ Paper Comb and passed off as beeswax.', 0],   // v0.7.95
+    'firefly-jar'     => ['Firefly Jar', '✨', 'light', 1, 1, 2, 45, '', 'Borrowed glow in a clay jar.', 0],
+    'beeswax-candles' => ['Beeswax Candles', '🕯️', 'light', 1, 1, 3, 90, '', 'Honey-scented candles in a clay dish, made from your own hive’s wax.', 0],   // v0.7.95
     'flower-pot'      => ['Flower Pot', '🪴', 'ornament', 1, 1, 2, 35, '', 'A fat terracotta pot of greenery.', 1],
     'wind-chime'      => ['Wind Chime', '🎐', 'ornament', 1, 1, 2, 70, '', 'Tinkles in the slightest breeze.', 1],
     'scarecrow'       => ['Pumpkin Scarecrow', '🎃', 'ornament', 1, 1, 3, 90, '', 'Scares nobody, but looks the part.', 1],
     'sundial'         => ['Sundial', '☀️', 'ornament', 1, 1, 4, 220, '', 'Only tells the time when it’s sunny.', 1],
     'rose-arch'       => ['Rose Arch', '🌹', 'ornament', 1, 1, 4, 260, '', 'Walk under it for luck.', 1],
     'gnome-statue'    => ['Gnome Statue', '🗿', 'ornament', 1, 1, 5, 400, '', 'A very handsome likeness of somebody.', 1],
-    'toadstool-ring'  => ['Toadstool Ring', '🍄', 'ornament', 1, 1, 3, 50, '', 'A little ring of chanterelles. Don’t step inside.', 0],
+    'toadstool-ring'  => ['Toadstool Ring', '🍄', 'ornament', 1, 1, 3, 50, '', 'A little ring of mushrooms. Don’t step inside.', 0],
     'fairy-house'     => ['Fairy House', '🏡', 'ornament', 1, 1, 5, 120, '', 'A tiny door at the foot of a stump.', 0],
     'rock-garden'     => ['Rock Garden', '🪨', 'ornament', 1, 1, 3, 80, '', 'Stones and alpine flowers.', 0],
     'log-pile'        => ['Log Pile', '🪵', 'ornament', 1, 1, 1, 30, 'hedge', 'Beetles live under it and eat weed seeds.', 0],
@@ -1281,8 +1281,8 @@ function ensure_yards(): void
             "[b]Curb appeal[/b] is how lovely your yard looks: every decoration adds some (the same kind counts up to four times), variety adds more, "
             . "and so do buildings and flowers in bloom.\n\n[b]Visiting:[/b] other gnomes can look round your gardens (never touch them) from your profile, and admire each garden once. "
             . "You can make your gardens private on the Account page.\n\n"
-            . "🏆 [b]Garden of the Month:[/b] enter one garden a month from the Games & Contests page. Everyone gets a few votes. When the month ends, "
-            . "the top three win Petals and a ribbon, and everyone who entered gets a little thank-you."],
+            . "🏆 [b]Garden of the Month:[/b] enter one garden a month from the 🏆 Contests tab of the Games page. Everyone gets a few votes. When the month ends, "
+            . "the top three win Petals and a ribbon, and every other entry with at least one vote gets a little thank-you."],
     ];
     foreach ($pages as [$ch, $cat, $title, $key, $hint, $sort, $body]) {
         if (q_val('SELECT 1 FROM encyclopedia_entries WHERE title = ? AND chapter = ?', [$title, $ch])) continue;

@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.0.01 (not released: on branch `claude/awesome-lovelace-x1grz7`, `APP_VERSION` not bumped, no zip)
+- **Almanac review: all 1,913 pages checked, texts corrected and made nicer.** Report: `docs/almanac-review/review.md` (351 accuracy issues, 410 rewrites; per page data in `docs/almanac-review/findings/`). Text only: no rule, reward, drop, level or setting changed.
+- 410 page texts rewritten (creatures, crops, flowers, recipes, landmarks, finds, regions, villages, Sights, guides). Haven night buffs and wonder "own skill" are picked from words in the text: checked, none changed.
+- Lines the game writes are now right:
+  - Creatures: "Can drop" is built from the real drop rows (all drops, real item names such as Cut Heather, region-only and level-only drops say so, lair keepers list drops and the gardening guide); lair keeper pages have their own line without the label "Boss lair."; trek creatures say "Defeat it on the Withering trek."; the notes box says trek only / lair only.
+  - Crops and flowers: the stale "Grows in" line is no longer stored (the live Growing box shows the real time); flowers say "At home in:" (not "Native to:"); bat flowers no longer "attract moths"; hybrid hint names level 10.
+  - Regions: own text per region, Climate line from the real climate effect, Soil as flavour (soil type has no effect).
+  - Recipes: an alternate recipe has its own sentence (new 7th field in `data/crafts.txt`) and names its real ingredients; no raw slugs in "Needs"; all seven augments state the Hide part rule.
+  - Guides: Job Board 3 / 3 / 2 offers; Pots 12 / 60 / 180 game minutes; florist shift 8 game hours (pages, shop panel, Arrange tab); goat hair: one tuft makes two ropes; Special roads tiers and Flood Boots from the Tailor; Mossbottom shops 06:00 to 22:00; menu names; Trek pages show the finished trek text.
+  - Sights: "A <tool> gets more here" (a tool is not needed with Sights v2); "lantern" named; item swaps not printed as stats; the 43 "way ahead" pages each have their own line; pages say when a Sight only works (season, tide, time) and what it uses up.
+- Old worlds: boot step `almanac_3001` (marker `almanac3001fix`, `includes/almanac_3001.php` + `almanac_3001_<area>.php` x 5, pairs in `includes/data/almanac_3001.php`). Exact old text only, so an admin-edited page is left alone. Tested on SQLite: a 3.0.00 world after the step equals a fresh install on all 1,913 pages (body and hint) and on item, crop, creature, landmark and place descriptions.
+- Text matches the code where the two disagreed (Josh may overrule): florist shift time, goat hair rope, wonder pages no longer promise buffs / energy / guides the code never gives.
+- Left alone, need a call: pal pages (Garden crew, Puzzle Pals) are unlocked for everyone while `ppal_open` is off by default; lair keepers borrow another boss's drop table (mountain lairs drop Snowy Plume); keeper name "Guardian of Condor's Crag" beside text "the Grand Condor"; Trail map stretch captions (`data/trail_maps/*.json`) keep 8 shared captions on some stretches.
+- Not tested: MySQL / MariaDB, a world as large as live, a real phone. `tests/almanac_pages.sh` fails 7 lair-level checks and `tests/landmark_scene.sh` 1 check, both the same on 3.0.00 without this work (neither is in CI).
 ## 3.0.00
 - **Go-live release: the version number and one player news post.** Two game files differ from 2.9.100: `includes/bootstrap.php` (`APP_VERSION`) and `includes/update_news.php` (post "Update 3.0.00: a bigger world": world, lasting marks, Seals, Wren's Journey, delves, maps, rebuild the area, fog; Josh, 2026-12-08: everything goes on at once on live). It carries everything on main up to PR 126. No new setting, no new boot step.
 - Two zips, both slim (the web updater refuses a FULL zip: `game/` unpacks to about 430 MB, the limit is 200 MB):

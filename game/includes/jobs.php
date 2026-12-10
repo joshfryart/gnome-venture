@@ -104,11 +104,12 @@ function ensure_jobs(): int
         $added++;
     }
     if (!q_val("SELECT 1 FROM encyclopedia_entries WHERE title = 'The Job Board' AND chapter = 'General'")) {
+        $n = fn(string $p): string => [1 => 'one', 'two', 'three', 'four', 'five', 'six'][JOB_PERIODS[$p][2]] ?? (string)JOB_PERIODS[$p][2];   // the offers shown, in words, so the page cannot drift from JOB_PERIODS
         $eid = db_insert('encyclopedia_entries', ['chapter' => 'General', 'category' => 'Getting started', 'title' => 'The Job Board',
             'body' => "Gnomes all over the Hollow need a hand. The [b]Job Board[/b] has fresh work every day.\n\n"
-                . "☀️ [b]Daily:[/b] pick one of five small jobs. A new one after each sleep.\n"
-                . "📅 [b]Weekly:[/b] one of five bigger jobs a week, with better rewards.\n"
-                . "🌕 [b]Monthly:[/b] one of three big projects a month. They pay at every stage, with something rare at the end.\n\n"
+                . "☀️ [b]Daily:[/b] pick one of " . $n('daily') . " small jobs. A new one after each sleep.\n"
+                . "📅 [b]Weekly:[/b] one of " . $n('weekly') . " bigger jobs a week, with better rewards.\n"
+                . "🌕 [b]Monthly:[/b] one of " . $n('monthly') . " big projects a month. They pay at every stage, with something rare at the end.\n\n"
                 . "You can hold one of each at a time. Don’t like the offers? Re-roll the daily and weekly offers once each period. "
                 . "Every " . (int)setting('job_streak_every') . " dailies you finish earn a bonus, and missing a day never resets the count.",
             'unlock_key' => 'start', 'hint' => '', 'sort_order' => 4]);
@@ -226,7 +227,7 @@ function job_rerolled(int $uid, string $period): bool
     return (bool)q_val('SELECT 1 FROM job_rerolls WHERE user_id = ? AND period = ? AND period_key = ?', [$uid, $period, job_board_key($period, $uid)]);
 }
 
-/** The offers for this player and period: 5 / 5 / 3, all different templates. */
+/** The offers for this player and period: 3 / 3 / 2 (JOB_PERIODS), all different templates. */
 function job_offers(array $u, string $period): array
 {
     $uid = (int)$u['id'];

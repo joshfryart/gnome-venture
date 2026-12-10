@@ -1529,7 +1529,7 @@ Cured, she sleeps in the mere, snoring, and rather embarrassed.',
     0 => 'village:v-ee-1-3',
     1 => 'Tussockgate',
     2 => 'Windmills turn lazily and the miller waves at every passer-by.',
-    3 => 'The miller waves at every passer-by too, in case the windmill missed one.',
+    3 => 'The miller waves at every passer-by, in case the windmill missed one.',
   ),
   202 => 
   array (
@@ -1543,21 +1543,21 @@ Cured, she sleeps in the mere, snoring, and rather embarrassed.',
     0 => 'village:v-oc-4-2',
     1 => 'Oasiswick',
     2 => 'Travellers are fed first and asked questions later.',
-    3 => 'The question is usually where you found that hat.',
+    3 => 'The question every stranger gets here is where they found that hat.',
   ),
   204 => 
   array (
     0 => 'village:v-sea-1-3',
     1 => 'Lilyby',
     2 => 'Boardwalks creak in a friendly way, and everyone knows each plank’s name.',
-    3 => 'Every plank creaks in a friendly way, and everyone knows each one by name.',
+    3 => 'The planks underfoot creak in a friendly way, and everyone knows each one by name.',
   ),
   205 => 
   array (
     0 => 'village:v-csa-1-1',
     1 => 'Newtdell',
     2 => 'The ferry is a barrel on a rope, and it has never once been late.',
-    3 => 'It is a barrel on a rope, and as it keeps no timetable it has never once been late.',
+    3 => 'The ferry is a barrel on a rope, and as it keeps no timetable it has never once been late.',
   ),
   206 => 
   array (

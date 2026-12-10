@@ -279,9 +279,9 @@ function gclock_gear_item_id(): int
 
 /** Parts of camping gear (decision 50). The parts' own base prices are small (1, 8, 8), but a craft's real cost is its inputs: the first recipes (bog iron, coir, cottongrass) came to about 216 Petals of base value against 100 in a shop (decision 31). 2.7.58 added cheaper alt recipes in crafts.txt (flint pins, clay pot, coir canvas, about 125 in all); the shop price stays 100. */
 const GCLOCK_CAMP_ITEMS = [
-    'canvas-sheet' => ['Canvas Sheet', 'A stiff sheet of canvas woven from Coir Fibre alone. Becomes a tent roof.', 8],
-    'metal-pins' => ['Metal Pins', 'Short tent pins knapped from a Flint Nodule. They hold a guy rope as well as iron ones.', 1],
-    'camping-pot' => ['Camping Pot', 'A small pot shaped from River Clay and fired black, with a bail handle. Fits a fire and a pack.', 8],
+    'canvas-sheet' => ['Canvas Sheet', 'A stiff sheet of waxed canvas. Becomes a tent roof.', 8],
+    'metal-pins' => ['Metal Pins', 'Short iron tent pins, hammered flat at one end.', 1],
+    'camping-pot' => ['Camping Pot', 'A small blackened pot with a bail handle. Fits a fire and a pack.', 8],
     'camping-gear' => ['Camping Gear', 'Rope, pins, canvas, planks and a little pot. Two naps on the road, or one night.', 100],
 ];
 
