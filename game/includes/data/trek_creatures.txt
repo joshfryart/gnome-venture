@@ -13,7 +13,7 @@
 earthworm-bully|Earthworm Bully|small|trek|15|Honeydew:40|A fat pink worm that thinks the tunnel is his, and shoves like it.
 pill-bug-brute|Pill Bug Brute|medium|trek|16|Beetle Shell:40|Rolls into a ball, then rolls into you.
 root-weevil|Root Weevil|small|trek|17|Beetle Shell:40,Wing Dust:20|A long-snouted gnawer of anything that used to grow.
-mole-cricket|Mole Cricket|medium|trek|17|Earwig Pincer:40|A shovel-clawed cricket that digs up from underneath.
+mole-cricket|Mole Cricket|medium|trek|17|Earwig Pincer:40|A shovel-clawed cricket that digs up from underneath, usually just where you were about to stand.
 grub-beetle|Grubfield Beetle|medium|trek|17|Beetle Shell:50|A glossy black beetle that guards the soft soil. Something glints under its wing case.
 dew-leech|Dew Leech|medium|trek|16|Clean Dew:60,Leech Slime:40|A pale leech that drinks from the clean pools and keeps the water for itself.
 withered-aphid|Withered Aphid|small|trek|15|Aphid Wings:50|A grey, papery aphid. Blight has dried it out and made it mean.

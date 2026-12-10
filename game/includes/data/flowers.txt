@@ -12,7 +12,7 @@ glory-bower|Bleeding Glory-bower|WCA|5|1|butterfly|A climbing vine with crimson 
 gloriosa-lily|Gloriosa Lily|WCA|4|1|butterfly|Wavy flame-red petals that sweep backwards. Toxic to eat.
 congo-cockatoo|Congo Cockatoo|WCA|3|1|bird|An impatiens whose red and yellow flowers look like tiny parrots.
 african-violet|African Violet|ESA|3|1|bee|Found in Tanzania's cloud forests, now a windowsill classic.
-busy-lizzie|Busy Lizzie|ESA|2|0|butterfly|A shade-loving impatiens that flowers nonstop.
+busy-lizzie|Busy Lizzie|ESA|2|0|butterfly|A shade-loving impatiens that flowers nonstop, as if it were paid by the bloom.
 flamboyant|Flamboyant|ESA|6|1|bird|Madagascar's flame tree, blanketed in scarlet blossom.
 periwinkle|Madagascar Periwinkle|ESA|3|1|butterfly|A tough little flower that also gave the world important medicines.
 king-protea|King Protea|ESA|5|1|bird|South Africa's national flower, as big as a dinner plate.
@@ -27,25 +27,25 @@ dahlia|Dahlia|CA|3|1|bee|Mexico's national flower, bred into thousands of forms.
 poinsettia|Poinsettia|CA|5|1|butterfly|Its red "petals" are really leaves. The true flowers are tiny.
 guaria-morada|Guaria Morada|CA|4|1|bee|A purple orchid and Costa Rica's national flower.
 monja-blanca|Monja Blanca|CA|5|1|bee|The rare white nun orchid, national flower of Guatemala.
-coneflower|Purple Coneflower|NA|3|1|butterfly|A prairie favourite. Goldfinches eat the seeds in fall.
-black-eyed-susan|Black-eyed Susan|NA|2|0|butterfly|A cheerful roadside wildflower across North America.
+coneflower|Purple Coneflower|NA|3|1|butterfly|A prairie favourite. Goldfinches eat the seeds in autumn.
+black-eyed-susan|Black-eyed Susan|NA|2|0|butterfly|A cheerful roadside wildflower found right across North America, nodding at everyone who passes.
 blue-violet|Common Blue Violet|NA|2|1|bee|A woodland violet. A purple violet is New Brunswick's provincial flower.
-milkweed|Butterfly Milkweed|NA|3|1|butterfly|The plant monarch butterfly caterpillars need to survive.
+milkweed|Butterfly Milkweed|NA|3|1|butterfly|The plant monarch caterpillars cannot do without. No milkweed, no monarchs.
 bougainvillea|Bougainvillea|SA|5|1|butterfly|Papery bracts in hot pink and purple. Native to Brazil.
 alstroemeria|Peruvian Lily|SA|3|1|bee|Striped, long-lasting flowers from the Andes.
 cantuta|Cantuta|SA|5|1|bird|The sacred flower of the Inca and national flower of Peru and Bolivia.
 copihue|Copihue|SA|5|1|bird|Chile's national flower, a waxy red bell on a forest vine.
 greigs-tulip|Greig's Tulip|CSA|3|1|bee|A wild tulip of the Tian Shan mountains, where tulips come from.
 foxtail-lily|Foxtail Lily|CSA|4|1|bee|Spires of flowers taller than a person, from the steppes.
-giant-allium|Giant Allium|CSA|4|1|bee|An ornamental onion with purple globes on tall stems.
+giant-allium|Giant Allium|CSA|4|1|bee|An onion that gave up the kitchen for show business: purple globes on tall stems.
 bukhara-iris|Bukhara Iris|CSA|3|1|bee|A small yellow-and-white iris from the mountains of Uzbekistan.
 sakura|Cherry Blossom|EA|6|1|bee|Japan's sakura bloom for about a week, celebrated with picnics.
 chrysanthemum|Chrysanthemum|EA|3|1|butterfly|An emblem of Japan's imperial family, grown in China for millennia.
-tree-peony|Tree Peony|EA|5|1|beetle|The "king of flowers" in Chinese tradition.
+tree-peony|Tree Peony|EA|5|1|beetle|The "king of flowers" in Chinese tradition, and it carries itself accordingly.
 rose-of-sharon|Rose of Sharon|EA|5|1|bee|The mugunghwa, South Korea's national flower, blooming all summer.
 moth-orchid|Moth Orchid|SEA|4|1|bee|Wild in Southeast Asian forests, now the world's favourite houseplant orchid.
 sampaguita|Sampaguita|SEA|4|1|moth|A jasmine strung into garlands, the national flower of the Philippines.
-miss-joaquim|Vanda Miss Joaquim|SEA|4|1|bee|Singapore's national flower, a natural orchid hybrid.
+miss-joaquim|Vanda Miss Joaquim|SEA|4|1|bee|Singapore's national flower, a hybrid orchid first raised in a Singapore garden by Agnes Joaquim.
 torch-ginger|Torch Ginger|SEA|5|1|bird|A waxy pink torch of a flower, also used in cooking.
 sacred-lotus|Sacred Lotus|CSA|4|1|beetle|India's national flower rises clean from muddy water.
 rhododendron|Red Rhododendron|CSA|6|1|bird|Nepal's national flower turns Himalayan hillsides red.
@@ -53,21 +53,21 @@ blue-poppy|Himalayan Blue Poppy|CSA|4|1|bee|Bhutan's rare sky-blue national flow
 night-jasmine|Night-flowering Jasmine|CSA|5|1|moth|Its orange-stemmed flowers open at night and fall by dawn.
 crown-anemone|Crown Anemone|MENA|3|1|bee|Carpets the hills of the Levant in red each spring.
 persian-buttercup|Persian Buttercup|MENA|3|1|bee|Rose-like ranunculus with layer upon layer of petals.
-cyclamen|Cyclamen|MENA|3|1|bee|Swept-back petals that bloom in the cool season.
+cyclamen|Cyclamen|MENA|3|1|bee|Swept-back petals, like a flower caught in a stiff breeze. It blooms in the cool season.
 black-iris|Black Iris|MENA|4|1|bee|A nearly black iris, the national flower of Jordan.
 lilac|Common Lilac|EE|5|1|butterfly|Native to the Balkans. Its scent means spring has arrived.
-chamomile|Chamomile|EE|2|0|bee|Little daisies that make a calming tea.
+chamomile|Chamomile|EE|2|0|bee|Little daisies that make a calming tea, just the thing after a long day of weeding.
 snowdrop|Snowdrop|EE|3|1|bee|One of the first flowers to push up through the snow.
 kalyna|Kalyna|EE|5|1|bee|The guelder rose, a beloved symbol in Ukraine with red winter berries.
 heather|Heather|NWE|4|1|bee|Turns moors purple in late summer. Bees make dark heather honey from it.
 lily-of-the-valley|Lily of the Valley|NWE|3|1|bee|Finland's national flower. Tiny scented bells, but poisonous.
 cornflower|Cornflower|NWE|2|0|bee|Estonia's national flower, once a weed of every grain field.
 bluebell|Bluebell|NWE|3|1|bee|Paints British woodlands blue each spring.
-lavender|Lavender|SE|4|1|bee|Mediterranean hillsides humming with bees.
+lavender|Lavender|SE|4|1|bee|Turns Mediterranean hillsides purple and sets them humming with bees.
 carnation|Carnation|SE|3|1|butterfly|Spain's national flower, with ruffled, clove-scented petals.
 rock-rose|Rock Rose|SE|4|1|bee|Crinkled petals that last a single day on sun-baked hills.
 florentine-iris|Florentine Iris|SE|4|1|bee|The iris behind the fleur-de-lis of Florence.
-dutch-tulip|Dutch Tulip|NWE|3|1|bee|Tulips once caused "tulip mania" in the Netherlands.
+dutch-tulip|Dutch Tulip|NWE|3|1|bee|Tulips travelled west to the Netherlands and caused a "tulip mania" there. Sensible gnomes still shake their heads about it.
 edelweiss|Edelweiss|NWE|4|1|bee|A woolly white star of high Alpine rocks.
 corn-poppy|Corn Poppy|NWE|2|0|bee|A red field poppy and a symbol of remembrance.
 forget-me-not|Forget-me-not|NWE|2|0|bee|Tiny sky-blue flowers that love damp ground.
@@ -77,15 +77,15 @@ golden-wattle|Golden Wattle|OC|6|1|bee|Australia's national flower, fluffy golde
 kowhai|Kōwhai|OC|6|1|bird|Golden flowers that tūī birds visit in New Zealand spring.
 pohutukawa|Pōhutukawa|OC|6|1|bird|New Zealand's "Christmas tree", glowing crimson along the coast.
 tagimoucia|Tagimoucia|OC|5|1|bird|A rare red-and-white vine found only in the mountains of Fiji.
-dendrobium|Dendrobium Orchid|SEA|4|1|bee|New Guinea is home to hundreds of wild dendrobium orchids.
-heliconia|Heliconia|SA|5|1|bird|Lobster-claw bracts in red and yellow.
+dendrobium|Dendrobium Orchid|SEA|4|1|bee|Hundreds of wild dendrobiums perch in the trees of South-east Asia's forests, each with its own idea of what an orchid should look like.
+heliconia|Heliconia|SA|5|1|bird|Bracts like a string of lobster claws in red and yellow. Happily, they do not pinch.
 croton|Croton|SEA|4|1|bee|Grown for its fiery, painted leaves more than its flowers.
 ylang-ylang|Ylang-ylang|SEA|6|1|moth|Drooping yellow flowers used in Pacific garlands and perfume.
 naupaka|Beach Naupaka|OC|4|1|bee|Its flowers look like half a flower, as if torn in two.
-pua-kenikeni|Pua Kenikeni|OC|6|1|moth|Flowers that change from white to orange as they age.
-spider-lily|Beach Spider Lily|SEA|4|1|moth|Spidery white blooms along Pacific shores.
+pua-kenikeni|Pua Kenikeni|OC|6|1|moth|Scented flowers that open white and ripen to orange, much prized for garlands.
+spider-lily|Beach Spider Lily|SEA|4|1|moth|Spidery white blooms that have settled along warm Pacific shores, a long sail from their first home in the Americas.
 tiare|Tiare|OC|5|1|moth|A fragrant gardenia worn behind the ear across Polynesia.
-teuila|Teuila|OC|5|1|bird|The red ginger, Samoa's national flower.
+teuila|Teuila|OC|5|1|bird|The red ginger, Samoa's national flower, with a festival named in its honour.
 heilala|Heilala|OC|6|1|bee|Tonga's national flower, reserved for royal garlands.
 beach-hibiscus|Beach Hibiscus|OC|6|1|bee|Yellow flowers that turn red by evening, on a coastal tree.
 california-poppy|California Poppy|NA|2|0|bee|Golden cups that close at dusk, the state flower of California.
@@ -95,27 +95,27 @@ bee-balm|Bee Balm|NA|3|1|bee|Shaggy red heads once brewed as Oswego tea.
 goldenrod|Goldenrod|NA|3|1|bee|Late-summer gold that feeds the prairie's bees.
 lupine|Lupine|NA|3|1|bee|Tall spires that line the roadsides of New Brunswick and Maine.
 fireweed|Fireweed|NA|3|1|bee|The first pink bloom to return after a forest fire.
-blue-flag-iris|Blue Flag Iris|NA|3|1|bee|A wetland iris, the flower of Quebec.
+blue-flag-iris|Blue Flag Iris|NA|3|1|bee|A wetland iris that likes its feet wet, and the floral emblem of Quebec.
 marigold|Marigold|CA|2|0|butterfly|Cempasúchil, the orange path-flower of Mexico's Day of the Dead.
-cosmos|Cosmos|CA|2|0|butterfly|Airy pink daisies from the Mexican highlands.
+cosmos|Cosmos|CA|2|0|butterfly|Airy pink daisies from the Mexican highlands that sway at the slightest excuse.
 zinnia|Zinnia|CA|2|0|butterfly|Bright, sturdy blooms first grown by the Aztecs.
 mexican-sunflower|Mexican Sunflower|CA|3|0|butterfly|Flame-orange daisies that butterflies flock to.
 tuberose|Tuberose|CA|4|1|moth|A waxy white flower with a heavy evening scent.
-mexican-sage|Mexican Sage|CA|3|1|bird|Velvety purple spikes for hummingbirds.
+mexican-sage|Mexican Sage|CA|3|1|bird|Velvety purple spikes that hummingbirds queue up for.
 tiger-flower|Tiger Flower|CA|3|1|bee|A spotted three-petal bloom that lasts one day.
-chocolate-cosmos|Chocolate Cosmos|CA|4|1|butterfly|Deep maroon flowers that smell of cocoa.
+chocolate-cosmos|Chocolate Cosmos|CA|4|1|butterfly|Deep maroon flowers that smell of cocoa. Not for eating, whatever the nose says.
 frangipani|Frangipani|CB|5|1|moth|Plumeria: waxy, sweet flowers of island lei and temples.
-ixora|Ixora|CB|3|1|butterfly|Clusters of tiny red stars on a hedge.
-allamanda|Allamanda|CB|4|1|bee|Golden trumpet vine of sunny Caribbean walls.
-lantana|Lantana|CB|2|1|butterfly|Small flowers that change colour as they age.
-peregrina|Peregrina|CB|4|1|butterfly|A scarlet jatropha shrub from Cuba.
+ixora|Ixora|CB|3|1|butterfly|Clusters of tiny red stars, clipped into hedges on every island. It sailed in from southern Asia long ago and never left.
+allamanda|Allamanda|CB|4|1|bee|A golden trumpet vine from Brazil that has made itself thoroughly at home on sunny Caribbean walls.
+lantana|Lantana|CB|2|1|butterfly|Tiny flowers in tight posies that change colour as they age, so one head wears several shades at once.
+peregrina|Peregrina|CB|4|1|butterfly|A scarlet-flowered shrub from Cuba that blooms most of the year and asks for very little.
 yellow-elder|Yellow Elder|CB|4|1|bee|Golden bells, the national flower of the Bahamas.
-white-ginger-lily|White Ginger Lily|CB|4|1|moth|Mariposa: Cuba's butterfly-shaped national flower.
-red-hibiscus|Red Hibiscus|CB|3|1|bird|The classic tropical hibiscus with a long red tongue.
+white-ginger-lily|White Ginger Lily|CB|4|1|moth|Mariposa: Cuba's butterfly-shaped national flower, though it first grew in the foothills of the Himalayas.
+red-hibiscus|Red Hibiscus|CB|3|1|bird|The classic tropical hibiscus with a long red tongue. An old traveller from Asia, now at home on every island.
 passionflower|Passionflower|SA|4|1|bee|An intricate, crown-like flower that sets passion fruit.
 fuchsia|Fuchsia|SA|3|1|bird|Dangling ballerina flowers from the Andes.
 nasturtium|Nasturtium|SA|2|0|bee|Peppery, edible flowers first carried from Peru.
-petunia|Petunia|SA|2|0|moth|A trumpet bloom first found on the pampas.
+petunia|Petunia|SA|2|0|moth|A trumpet bloom first found on the pampas, long before it took over the world's hanging baskets.
 cattleya|Cattleya Orchid|SA|5|1|bee|The ruffled orchid of Colombian and Brazilian forests.
 lapacho|Lapacho|SA|5|1|bee|The pink trumpet tree that blooms before its leaves.
 ceibo|Ceibo|SA|5|1|bird|Coral-red flowers of riverbanks, Argentina's national flower.
@@ -131,21 +131,21 @@ martagon-lily|Martagon Lily|EE|4|1|moth|A turban-shaped lily of mountain meadows
 pasque-flower|Pasque Flower|EE|3|1|bee|Silky purple cups that bloom around Easter.
 steppe-peony|Steppe Peony|EE|4|1|beetle|A fern-leaved wild peony of the open grasslands.
 hollyhock|Hollyhock|EE|3|1|bee|Tall cottage-garden spires beside village walls.
-dog-rose|Dog Rose|EE|3|1|bee|A wild hedgerow rose that gives rosehips.
+dog-rose|Dog Rose|EE|3|1|bee|A wild hedgerow rose, plain and cheerful, that leaves red rosehips for the autumn.
 marsh-marigold|Marsh Marigold|EE|3|1|beetle|Glossy yellow cups at the edge of spring streams.
 lungwort|Lungwort|EE|3|1|bee|Spotted leaves and flowers that turn pink to blue.
 spring-adonis|Spring Adonis|EE|4|1|bee|A golden steppe flower that opens to the sun.
 primrose|Primrose|NWE|2|1|bee|The first pale yellow flower of an English spring.
-foxglove|Foxglove|NWE|3|0|bee|Tall bells of woodland edges. Poisonous.
+foxglove|Foxglove|NWE|3|0|bee|Tall spires of speckled bells at the woodland edge. Lovely to look at, poisonous to nibble.
 daffodil|Daffodil|NWE|3|1|bee|Wales's spring flower, nodding in the wind.
 sea-thrift|Sea Thrift|NWE|3|1|bee|Pink pompoms clinging to windy sea cliffs.
-star-of-bethlehem|Star of Bethlehem|MENA|3|1|bee|White starry flowers of Levant hillsides.
+star-of-bethlehem|Star of Bethlehem|MENA|3|1|bee|White stars scattered over the hillsides of the Levant each spring.
 statice|Statice|MENA|2|0|butterfly|Sea lavender that keeps its colour when dried.
 henna|Henna|MENA|4|1|moth|A shrub with fragrant blossoms; its leaves make a red dye.
 hyacinth|Hyacinth|MENA|3|1|bee|A sweetly scented spring bulb from the Levant and Anatolia.
 ashanti-blood|Ashanti Blood|WCA|4|1|butterfly|A shrub with blood-red leafy bracts from Ghana.
 senegal-coral-tree|Senegal Coral Tree|WCA|5|1|bird|Scarlet claws of flowers on a bare savanna tree.
-sausage-tree|Sausage Tree|WCA|5|1|moth|Maroon night blooms pollinated by bats; giant hanging fruit.
+sausage-tree|Sausage Tree|WCA|5|1|moth|Maroon blooms that open at night for the bats, and fruit that hangs like giant sausages. Best not to nap underneath.
 kapok-blossom|Kapok Blossom|WCA|5|1|moth|Night flowers of the giant kapok, a village meeting tree.
 pentas|Pentas|ESA|2|1|butterfly|Star clusters loved by East African butterflies.
 clivia|Clivia|ESA|4|1|bird|Orange bush lilies of shady South African forests.
@@ -157,13 +157,13 @@ cannonball-tree|Cannonball Tree|CSA|5|1|bee|Pink temple flowers growing straight
 tibetan-gentian|Tibetan Gentian|CSA|4|1|bee|Deep blue trumpets of the high plateau.
 camellia|Camellia|EA|4|1|bird|Glossy winter flowers, cousin of the tea plant.
 plum-blossom|Plum Blossom|EA|5|1|bee|Mume: the first tree to flower at the end of winter.
-morning-glory|Morning Glory|EA|2|0|bee|Asagao, bred for centuries in Japanese pots.
+morning-glory|Morning Glory|EA|2|0|bee|Asagao, a climber from far away that Japanese gardeners have bred in pots for centuries.
 hydrangea|Hydrangea|EA|3|1|bee|Rainy-season blooms that turn blue in acid soil.
 wisteria|Wisteria|EA|5|1|bee|Purple waterfalls of flowers over temple trellises.
 satsuki-azalea|Satsuki Azalea|EA|4|1|butterfly|Late-spring azaleas pruned into cloud shapes.
 osmanthus|Osmanthus|EA|4|1|moth|Tiny flowers with a scent of apricots, used in tea.
 balloon-flower|Balloon Flower|EA|3|1|bee|Buds puff up like balloons before they pop open.
 jade-vine|Jade Vine|SEA|5|1|bird|Claws of glowing turquoise from Philippine forests.
-siam-tulip|Siam Tulip|SEA|3|1|bee|A pink curcuma that blooms with the monsoon.
+siam-tulip|Siam Tulip|SEA|3|1|bee|A pink cousin of turmeric that pops up with the monsoon rains. Not a tulip at all, but nobody minds.
 golden-shower|Golden Shower|SEA|5|1|bee|Ratchaphruek: cascades of yellow, Thailand's national flower.
 rangoon-creeper|Rangoon Creeper|SEA|4|1|moth|Flowers that open white and darken to red.

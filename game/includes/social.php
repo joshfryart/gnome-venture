@@ -228,7 +228,7 @@ function upgrade_100_social(): void
         ['Gnome friends and the guestbook', "Send a friend request from a gnome's profile. Once they accept you can see each other's gardens first, and send a seed or seedling once a day. "
             . "Sign the [b]guestbook[/b] of any open garden (one a day) to say you were there.\n\nYou can [b]block[/b] a gnome from their profile: they can't send you requests, guestbook signs or gifts, and you're removed from each other's lists.", 4],
         ['Wren’s First Week', "After Wren's tour you get seven small cards, one a day. Do them in any order, any time: they never run out, and nothing is lost if you skip a day. "
-            . 'Each card pays a small reward, and the last one gives you a keepsake.', 5],
+            . 'Each card pays a small reward, and the last one gives you a title to keep.', 5],
         ['Festivals', "A few times a year the Hollow throws a festival: a page with its dates, a shared goal, stalls run by the townsfolk and a few things you can only get then. "
             . "[b]Opening Day[/b] is the first. Cosmetics come back next time, so there's nothing to miss.", 6],
     ];

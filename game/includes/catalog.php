@@ -573,8 +573,8 @@ function ensure_soil_content(array &$stats): void
     $pages = [
         'c' => ['Grade C soil', "One of your no-till beds reached grade C. Fungal threads are spreading and worms have moved in. Keep the mulch on!"],
         'b' => ['Grade B soil', "A grade B bed: dark, crumbly and alive. It holds water like a sponge and plants grow noticeably faster."],
-        'a' => ['Grade A soil', "Grade A. Your bed is a thriving underground city of fungi, bacteria, worms and beetles."],
-        's' => ['Grade S soil', "The rarest soil of all. Years of care in real-world gardens, earned here through steady upkeep. Your S bed sometimes turns up treasure."],
+        'a' => ['Grade A soil', "A grade A bed is a thriving underground city of fungi, bacteria, worms and beetles, and every one of them is working for you."],
+        's' => ['Grade S soil', "The rarest soil of all. A real garden needs years of care to get here; yours took steady upkeep and a good deal of mulch. An S bed sometimes turns up treasure."],
     ];
     foreach ($pages as $letter => [$title, $body]) {
         if (!q_val('SELECT 1 FROM encyclopedia_entries WHERE unlock_key = ?', ['soil:' . $letter])) {

@@ -9,51 +9,51 @@ ant-scouts|Ant Scouts|small|any|2|Ant Chitin:60,Forager's Crumb:30,*seed:5|A pat
 gnat-cloud|Gnat Cloud|small|wetland,rainforest|2|Gnat Dust:70|Thousands of tiny wings, all aimed at your ears.|dp=dawn,dusk
 leopard-slug|Leopard Slug|small|forest,wetland,rainforest|2|Slug Slime:80,Spotted Hide:20|A spotted slug the length of a gnome, slithering for your lettuce.|we=rain,fog
 sand-fleas|Sand Flea Pack|small|coast,island,desert|3|Flea Legs:60,Sea Glass:10|Hopping, nipping, impossible to pin down.
-dusk-moth|Dusk Moth|small|forest,grassland,mountain|3|Moth Wing:60,Wing Dust:30|Dazzles you with powdery wings in the twilight.|dp=dusk,night
+dusk-moth|Dusk Moth|small|forest,grassland,mountain|3|Moth Wing:60,Wing Dust:30|Flutters out at twilight and dazzles you with a faceful of wing powder. It thinks this is a greeting.|dp=dusk,night
 dung-beetle|Dung Beetle|small|grassland,desert|3|Beetle Shell:60,Dung Ball:40|Rolls a ball three times its size, and will roll you too.
 earwig|Pincer Earwig|small|forest,grassland,wetland|4|Earwig Pincer:50,Beetle Shell:30|All snap and swagger.
 cave-glowworm|Cave Glowworm|small|mountain,rainforest|5|Glow Silk:60,Glowing Bead:10|Lovely to look at. Sticky to touch.|dp=night
-orb-spider|Orb Spider|medium|any|5|Spider Silk:70,Spider Fang:20|Weaves wheels of silk across the path and waits.
-paper-wasp|Paper Wasp|medium|grassland,forest,desert|6|Wasp Stinger:50,Paper Comb:40|A striped guard with a short temper.|we=sun,heat
-bog-leech|Bog Leech|medium|wetland|6|Leech Slime:70|Wriggles out of the murk looking for a snack.|we=rain
+orb-spider|Orb Spider|medium|any|5|Spider Silk:70,Spider Fang:20|Weaves a wheel of silk across the path, then sits in the middle and waits, in no hurry at all.
+paper-wasp|Paper Wasp|medium|grassland,forest,desert|6|Wasp Stinger:50,Paper Comb:40|A striped guard with a paper house to mind and a very short temper.|we=sun,heat
+bog-leech|Bog Leech|medium|wetland|6|Leech Slime:70|Wriggles out of the murk looking for a snack, and a gnome's ankle is just the right size.|we=rain
 grumpy-lemming|Grumpy Lemming|medium|tundra|6|Lemming Fluff:70,*seed:5|Small, round, furious.
 bullfrog|Bullfrog|medium|wetland,rainforest|7|Frog Skin:50,Croak Sac:30|One gulp and you'd be lunch. Keep moving.|we=rain,storm
 shore-crab|Shore Crab|medium|coast,island|7|Crab Claw:50,Crab Shell:50|Sidesteps, then pinches.
 barn-rat|Barn Rat|medium|grassland,forest,coast|8|Rat Pelt:50,Rat Tooth:30,*seed:10|A seed thief with a long memory.|dp=night
-sun-lizard|Sun Lizard|medium|desert,grassland,rainforest|8|Lizard Scale:60,Shed Skin:30|Basks on hot stones and darts at anything that moves.|we=sun,heat
+sun-lizard|Sun Lizard|medium|desert,grassland,rainforest|8|Lizard Scale:60,Shed Skin:30|Spends the morning basking on a hot stone and the afternoon darting at anything that moves, gnomes included.|we=sun,heat
 tunnel-mole|Tunnel Mole|medium|grassland,forest|9|Velvet Pelt:60,Digging Claw:30|Bursts up through the soil like a furry earthquake.
 carrion-crow|Carrion Crow|medium|grassland,forest,mountain|9|Black Feather:70,Shiny Trinket:15|Clever, patient, and very interested in your hat.
 herring-gull|Herring Gull|medium|coast,island|10|Gull Feather:70,Sea Glass:20|Screams, swoops and steals.
 dune-scorpion|Dune Scorpion|medium|desert|10|Scorpion Stinger:40,Scorpion Plate:50|Its tail curls like a question you don't want answered.|dp=dusk,night
-frost-hare|Frost Hare|medium|tundra,mountain|11|Frost Fur:60,Frost Crystal:10|A white hare with breath like a winter wind.|we=snow,frost
+frost-hare|Frost Hare|medium|tundra,mountain|11|Frost Fur:60,Frost Crystal:10|A white hare with breath like a winter wind. Stand upwind and hold on to your hat.|we=snow,frost
 giant-centipede|Giant Centipede|medium|rainforest,forest|11|Centipede Plate:60,Venom Fang:20|A hundred legs and not one of them friendly.
 thistle-beast|Thistle Beast|medium|grassland,mountain|12|Thistle Spines:60,Thistle Heart:10|A walking thistle patch with a bad attitude.
-ember-beetle|Ember Beetle|medium|desert,mountain|12|Ember Shell:50,Ember Spark:20|Its shell glows like a coal fresh from the fire.
-will-o-wisp|Will-o'-Wisp|medium|wetland|13|Wisp Light:40,Marsh Pearl:10|A floating light that leads gnomes astray.|dp=night
+ember-beetle|Ember Beetle|medium|desert,mountain|12|Ember Shell:50,Ember Spark:20|Its shell glows like a coal fresh from the fire, and it is just as pleased to be picked up.
+will-o-wisp|Will-o'-Wisp|medium|wetland|13|Wisp Light:40,Marsh Pearl:10|A small floating light that looks just like the lamp of home. It is not, and it knows every wrong turn in the marsh.|dp=night
 grass-snake|Grass Snake|large|grassland,wetland,rainforest,desert|14|Snake Skin:60,Snake Fang:20|A green river of scales. Do not stand still.
 grey-heron|Grey Heron|large|wetland,coast|15|Heron Plume:60,Long Feather:30|Stands like a statue. Strikes like lightning.
 mischief-monkey|Mischief Monkey|large|rainforest|14|Monkey Fur:50,Stolen Trinket:30,*seed:15|Steals your hat, then your seeds, then your dignity.
 red-fox|Red Fox|large|forest,grassland,mountain,tundra|16|Fox Pelt:60,Fox Fang:30,Bushy Tuft:20|To a gnome, a fox is a dragon with a smile.|dp=dawn,dusk
-raccoon|Raccoon|large|forest,wetland|16|Raccoon Pelt:50,Stolen Bauble:25|A masked bandit with clever hands.|dp=night,dusk
+raccoon|Raccoon|large|forest,wetland|16|Raccoon Pelt:50,Stolen Bauble:25|A masked bandit with clever hands, who washes everything it steals and so considers itself honest.|dp=night,dusk
 tawny-owl|Tawny Owl|large|forest,mountain|17|Owl Feather:70,Owl Pellet:40|Silent wings in the dark. Listen for them.|dp=night,dusk
-arctic-fox|Arctic Fox|large|tundra|16|White Pelt:60,Fox Fang:30|A ghost of the snow.|se=winter
-badger|Badger|large|forest,grassland|18|Badger Pelt:60,Badger Claw:40|An armoured digger who does not like visitors.
+arctic-fox|Arctic Fox|large|tundra|16|White Pelt:60,Fox Fang:30|A ghost of the snow. You notice the black nose first, and by then it has noticed all of you.|se=winter
+badger|Badger|large|forest,grassland|18|Badger Pelt:60,Badger Claw:40|A broad, stripe-faced digger who keeps a very tidy sett and does not like visitors.
 mire-toad|Mire Toad|large|wetland|18|Mire Hide:60,Toad Jewel:5|Ancient, warty, and much bigger than it has any right to be.|we=rain,fog
 tide-crab-knight|Tide Crab Knight|large|coast,island|19|Tide Shell:50,Pearl:10|Wears a shell like plate armour and duels anything on its beach.
 moss-golem|Moss Golem|large|forest,rainforest,mountain|20|Living Moss:70,Golem Pebble:30,*seed:10|A boulder that woke up covered in moss and opinions.
 bramble-wolf|Bramble Wolf|large|forest|22|Bramble Pelt:50,Thorn Fang:30|Woven from thorny vines, it hunts by the smell of fresh soil.
 coconut-crab-titan|Coconut Crab Titan|boss|island|26|Titan Claw:60,Coconut Husk:50,*seed:30|Cracks coconuts like eggs. Cracks gnomes like coconuts.
 great-hawk|Great Hawk|boss|grassland|28|Hawk Feather:70,Sky Talon:30,*guide:5|A shadow that crosses the meadow, and the meadow goes quiet.
-ancient-snapper|Ancient Snapping Turtle|boss|wetland|28|Turtle Scute:60,Mossy Shell:40,*guide:5|Older than the marsh itself.
-reef-leviathan|Reef Leviathan|boss|coast|29|Eel Skin:60,Sea Glass:50,Pearl:20,*guide:5|An eel as long as a village street.
-old-bramblehorn|Old Bramblehorn|boss|forest|30|Antler Shard:60,Elder Pelt:40,*guide:5|A great stag crowned with living branches.
+ancient-snapper|Ancient Snapping Turtle|boss|wetland|28|Turtle Scute:60,Mossy Shell:40,*guide:5|Older than the marsh itself, and it has not approved of a single change since.
+reef-leviathan|Reef Leviathan|boss|coast|29|Eel Skin:60,Sea Glass:50,Pearl:20,*guide:5|An eel as long as a village street, with teeth where the last house ought to be.
+old-bramblehorn|Old Bramblehorn|boss|forest|30|Antler Shard:60,Elder Pelt:40,*guide:5|A great stag crowned with living branches. Robins nest in them, and he has never once objected.
 dune-wyrm|Dune Wyrm|boss|desert|30|Wyrm Scale:60,Wyrm Fang:30,Desert Gem:10,*guide:5|The sand ripples. Then the sand stands up.
 snow-owl-monarch|Snow Owl Monarch|boss|tundra,mountain|30|Snowy Plume:60,Frost Crystal:40,*guide:5|Ruler of the white silence.
 storm-eagle|Storm Eagle|boss|mountain|32|Storm Feather:60,Golden Talon:20,*guide:5|Rides the thunder above the peaks.
-jade-jaguar|Jade Jaguar Spirit|boss|rainforest|32|Spotted Pelt:60,Jade Eye:15,*guide:5|A spirit of the deep jungle with eyes like polished jade.
+jade-jaguar|Jade Jaguar Spirit|boss|rainforest|32|Spotted Pelt:60,Jade Eye:15,*guide:5|A spirit of the deep jungle with eyes like polished jade. It has been watching you since the last bend in the path.
 # v0.9.7: for regions 23-35 (Spicepeak, the Monsoon Tangle, the Greatcanopy, Thornacre Savanna, the Coralscatter); levels 24-37, so those regions stop meeting scaled wolves
 delta-gharial|Delta Gharial|large|wetland|24|Mire Hide:55,Eel Skin:30,*seed:8|A river-bank log with a very long nose and no sense of humour about gnomes on its mud.
-emerald-python|Emerald Python|large|rainforest,wetland|25|Snake Skin:60,Snake Fang:30,Jade Eye:4|Hangs from the canopy like a green rope, and a rope that hugs back.
+emerald-python|Emerald Python|large|rainforest,wetland|25|Snake Skin:60,Snake Fang:30,Jade Eye:4|Hangs from the canopy like a green rope. It is the sort of rope that hugs back.
 jungle-tiger|Jungle Tiger|large|forest,rainforest|26|Velvet Pelt:55,Spotted Pelt:25,Fox Fang:20|Stripes in the shade, then suddenly a tiger-shaped problem.
 spice-monitor|Spice Monitor|medium|rainforest,island,coast|27|Lizard Scale:60,Shed Skin:30,*seed:10|Smells of cinnamon and bad intentions. Its tongue tastes you from across the clearing.
 cloud-leopard|Cloud Leopard|large|mountain|28|Frost Fur:50,Spotted Pelt:30,Antler Shard:10|Walks the high ledges as if gnomes were a rumour.
@@ -78,7 +78,7 @@ bog-pike|Bog Pike|large|wetland|20|Perch:55,Eel Skin:30,Bog Peat:25|A long-tooth
 desert-gila-dragon|Gila Dragon|large|desert|20|Lizard Scale:55,Scarab Shell:30,Desert Rose Stone:15|Pink and black and slow, until it isn't. Its bite stays with you.
 cliff-ram|Cliff Ram|large|mountain|21|Goat Hair:60,Slate Shard:30,Frost Crystal:8|Lowers its curled horns and treats the ledge as private property.
 wolverine|Grumpy Wolverine|large|tundra,mountain|21|White Pelt:50,Badger Claw:35,Frost Crystal:10|Small for a large foe and furious about it.
-wild-boar|Wild Boar|large|forest,grassland|21|Leaf Mould Clump:55,Oak Gall:30,*seed:8|Roots up the acorn path like a plough with bristles, and your plot looks like next.
+wild-boar|Wild Boar|large|forest,grassland|21|Leaf Mould Clump:55,Oak Gall:30,*seed:8|Roots up the acorn path like a plough with bristles, and your plot looks like the next furrow.
 pelican-parliament|Pelican Parliament|large|coast,island|21|Long Feather:55,Sardine:45,Sea Glass:8|A solemn committee of bills. Motion carried: you are lunch.
 beaver-foreman|Beaver Foreman|large|wetland,forest|22|Birch Log:55,Velvet Pelt:40,Cattail Root:20|Directs a dam crew with a flat tail and a loud slap. Everything is a lumber order.
 giant-anteater|Giant Anteater|large|rainforest|22|Digging Claw:50,Rubber Sap:35,Ant Chitin:30|Wears its tail like a cloak and its tongue like a whip.

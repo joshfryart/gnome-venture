@@ -179,7 +179,7 @@ function pj_ensure_content(): void
     $id = item_id_by_slug(PJ_POTION);
     if (!$id) {
         $id = db_insert('items', ['name' => 'Healing Potion', 'slug' => PJ_POTION, 'category' => 'supply', 'rarity' => 10, 'base_price' => 40,
-            'description' => 'A sweet green tonic. Pack some for a pal going out; it drinks one when it is hurt (+' . PJ_POTION_HEAL . ' HP). Or give it to a pal at home.',
+            'description' => 'A sweet green tonic brewed from Leech Slime, and best not thought about. Pack some for a pal going out; it drinks one when it is hurt (+' . PJ_POTION_HEAL . ' HP). Or give it to a pal at home.',
             'edible' => 0, 'effects' => null, 'tradable' => 1]);
     }
     $shop = (int)q_val("SELECT id FROM shops WHERE slug = 'twigg-s-seed-emporium'");

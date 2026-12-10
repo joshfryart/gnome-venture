@@ -11,7 +11,7 @@ garden-salad|Garden Salad|lettuce:2,cucumber:1,tomato:1|nimble:2,hardiness:1|120
 mint-tea|Mint Tea|mint:2|sense:2|120|4|Steaming and sweet. Clears the head.|snack|3
 carrot-cake|Carrot Cake|carrot:3,wheat:2|charm:2,luck:1|240|11|Everyone suddenly wants to be your friend.|meal|15
 lentil-dal|Lentil Dal|lentil:3,onion:1,turmeric:1|lore:2,hardiness:2|300|12|Golden, gently spiced and deeply comforting.|meal|15
-tropical-fruit-bowl|Tropical Fruit Bowl|mango:1,pineapple:1,banana:1|nimble:3,luck:1|180|5|Sunshine in a bowl.|meal|15
+tropical-fruit-bowl|Tropical Fruit Bowl|mango:1,pineapple:1,banana:1|nimble:3,luck:1|180|5|Mango, pineapple and banana, piled high. Sunshine you can eat with a spoon.|meal|15
 roasted-roots|Roasted Roots|beet:2,carrot:2,turnip:1|grit:2,hardiness:2|240|11|Caramelised at the edges, sweet in the middle.|meal|15
 chickpea-stew|Chickpea Stew|chickpea:3,tomato:2|grit:2,lore:1|240|11|Hearty enough for a long walk.|meal|15
 coconut-curry|Coconut Curry|coconut:1,rice:2,chili-pepper:1|charm:2,grit:2|300|8|Creamy, fiery and fragrant.|meal|15
@@ -20,8 +20,8 @@ cornbread|Cornbread|corn:3|grit:1|120|6|Golden squares, still warm.|snack|3
 sunflower-snack|Toasted Sunflower Seeds|sunflower:3|nimble:2,sense:1|150|6|A pocketful of crunch for the road.|snack|3
 fiery-pickled-cabbage|Fiery Pickled Cabbage|napa-cabbage:2,chili-pepper:1,garlic:1|grit:3,luck:1|300|9|Fermented, spicy and good for your insides.|meal|15
 peanut-toast|Peanut Toast|peanut:2,wheat:1|lore:2|180|6|Sticky, salty and surprisingly brain-boosting.|meal|15
-hot-cocoa|Hot Cocoa|cacao:2,sugarcane:1|charm:3,luck:1|180|6|A mug of happiness.|snack|3
-green-pea-soup|Green Pea Soup|pea:3,onion:1|hardiness:2,sense:1|180|9|Bright green and sweet.|meal|15
+hot-cocoa|Hot Cocoa|cacao:2,sugarcane:1|charm:3,luck:1|180|6|Dark, sweet and steaming. Best held in both hands on a cold evening.|snack|3
+green-pea-soup|Green Pea Soup|pea:3,onion:1|hardiness:2,sense:1|180|9|Bright green and sweet. It tastes like the pod it came from, only warmer.|meal|15
 # Foraged dishes (v0.7.5): gathered on adventures plus your own crops
 mushroom-toast|Mushroom Toast|chanterelle:2,wheat:1|lore:2,grit:1|180|4|Golden chanterelles fried in butter on thick toast.|meal|15
 ramson-pesto|Ramson Pesto|ramsons:2,basil:1,garlic:1|sense:2,charm:1|180|6|Wild garlic leaves pounded green and glossy.|snack|3
@@ -34,13 +34,13 @@ fiddlehead-fry|Fiddlehead Fry|fiddleheads:2,garlic:1|nimble:2,sense:1|180|4|Curl
 cattail-fritters|Cattail Fritters|cattail-root:2,wheat:1|hardiness:2,grit:1|180|4|Crunchy little fritters from marsh roots.|snack|3
 mussel-broth|Mussel Broth|blue-mussels:3,sea-salt:1,onion:1|hardiness:3,charm:1|240|7|A steaming bowl that tastes of the sea.|meal|15
 samphire-salad|Samphire Salad|samphire:2,lettuce:1,tomato:1|sense:2,nimble:1|150|6|Salty, crunchy sea asparagus over crisp leaves.|meal|15
-sea-grape-sorbet|Sea Grape Sorbet|sea-grapes:3,mint:1|nimble:2,charm:2|150|5|Icy, sweet and a little sharp.|snack|3
+sea-grape-sorbet|Sea Grape Sorbet|sea-grapes:3,mint:1|nimble:2,charm:2|150|5|Icy and minty, with a little salty pop in every spoonful.|snack|3
 crowberry-cordial|Crowberry Cordial|crowberries:3,mint:1|hardiness:2,luck:1|180|5|A dark, warming drink for cold evenings.|snack|3
 # v0.7.81: fish from the rod (gatherables work as ingredients, the same as mussel broth's blue mussels)
 grilled-sardines|Grilled Sardines|sardine:3,lemon:1|grit:3,hardiness:1|240|4|Crispy little fish with a squeeze of something sharp.|meal|15
 fishermans-stew|Fisherman’s Stew|perch:2,potato:2,onion:1|hardiness:3|240|9|A pot that warms the whole boat.|meal|15
-smoked-trout|Smoked Trout|trout:2|sense:2,lore:1|180|2|Pink, smoky and rich.|meal|15
-mackerel-rice|Mackerel Rice Bowl|mackerel:1,rice:2|nimble:2,grit:1|180|6|Seared fish on fluffy rice.|meal|15
+smoked-trout|Smoked Trout|trout:2|sense:2,lore:1|180|2|Pink, smoky and rich. The neighbours always know when you are making it.|meal|15
+mackerel-rice|Mackerel Rice Bowl|mackerel:1,rice:2|nimble:2,grit:1|180|6|Seared mackerel on fluffy rice. Simple, and gone before the pan has cooled.|meal|15
 golden-carp-feast|Golden Carp Feast|golden-carp:1,carrot:2,onion:2|luck:3,charm:2|360|10|A rare feast for a lucky day.|meal|15
 # v0.7.96 feasts: need a level 3 Kitchen (slug starts with "feast-"). Big, long-lasting buffs; lots of ingredients, so never an energy profit.
 feast-harvest-pie|Harvest Home Pie|pumpkin:2,potato:2,carrot:2,onion:1,wheat:3,thyme:1|hardiness:4,grit:3|480|24|A golden pie the size of a cartwheel, packed with the whole harvest.|feast|45
@@ -88,7 +88,7 @@ asparagus-frittata|Asparagus Frittata|hen-egg:3,asparagus:2,leek:1|sense:2,nimbl
 feast-egg-pie|Savoury Egg Pie|hen-egg:6,wheat:3,leek:2,potato:2,spinach:2,thyme:1|hardiness:4,sense:3|480|20|A deep pie of eggs, leek and spinach under a lid of golden pastry. Cut it hot.|feast|45
 pickled-eggs|Pickled Eggs|hen-egg:4,beet:2,dill:1|sense:1|720|4|Pink-stained and tangy, from a jar of beet brine. A pub favourite.|preserve|4320|3
 # v1.2.0 quail egg and goat dishes: Quail Eggs come from the Quail Coop, Goat Milk from Clementine the goat over the fence (goat cheese is made in the Pantry from milk). Holding or ever receiving one counts as "collected".
-goat-cheese|Goat Cheese|goat-milk:4||0|4|Soft, tangy rounds of cheese, set in a jar from a day or two of patience and warm milk.|preserve|2880|3
+goat-cheese|Goat Cheese|goat-milk:4||0|4|Soft, tangy rounds of cheese. All it takes is warm milk, a jar and a day or two of patience.|preserve|2880|3
 quail-egg-toast|Quail Egg Toast|quail-egg:4,wheat:1,parsley:1|nimble:1,charm:1|120|7|Little fried eggs on buttered toast, each one a single bite.|meal|15
 goat-cheese-salad|Goat Cheese Salad|goat-cheese:1,lettuce:2,tomato:1|charm:2,sense:1|180|8|Crisp leaves and a crumble of tangy cheese.|meal|15
 goat-milk-porridge|Goat Milk Porridge|goat-milk:2,oats:2|hardiness:2,grit:1|180|8|Oats simmered slow in creamy goat milk. A cold-morning bowl.|meal|15
@@ -164,7 +164,7 @@ pickled-garlic|Pickled Garlic|garlic:5||0|4|Mild, soft cloves that lose their fi
 pickled-samphire|Pickled Samphire|samphire:4||0|4|Salty green sea-fingers in vinegar. A taste of the shore.|preserve|4320|3
 pickled-mushrooms|Pickled Mushrooms|chanterelle:4,garlic:1|lore:1|720|4|Golden chanterelles kept in spiced brine, forest-fragrant.|preserve|4320|3
 pickled-fiddleheads|Pickled Fiddleheads|fiddleheads:4||0|4|Little green spirals in tangy brine. Spring, kept for later.|preserve|4320|3
-pickled-kohlrabi|Pickled Kohlrabi|kohlrabi:3||0|4|Crisp pale-green sticks, mildly sweet and sharp.|preserve|4320|3
+pickled-kohlrabi|Pickled Kohlrabi|kohlrabi:3||0|4|Crisp pale-green sticks, mildly sweet and sharp. The vegetable nobody could name, finally popular.|preserve|4320|3
 radish-kimchi|Radish Kimchi|daikon:3,chili-pepper:1,garlic:1|grit:1|1080|5|Cubed radish in fiery red paste. Crunchy, bold and a little fizzy.|preserve|7200|3
 cucumber-kimchi|Cucumber Kimchi|cucumber:4,chili-pepper:1,garlic:1|grit:1|1080|5|Stuffed cucumber with a red chili filling. Sharp and cooling at once.|preserve|7200|3
 bok-choy-kimchi|Bok Choy Kimchi|bok-choy:3,chili-pepper:1,ginger:1|sense:1|1080|5|Sturdy white stems in chili paste. Satisfyingly crunchy.|preserve|7200|3
@@ -192,7 +192,7 @@ cranberry-cordial|Cranberry Cordial|cranberry:5,orange:1|hardiness:1|1440|5|Ruby
 lingonberry-cordial|Lingonberry Cordial|lingonberry:5|hardiness:1|1440|5|Bright red and slightly bitter, in the northern manner.|preserve|20160|3
 hibiscus-cordial|Hibiscus Cordial|hibiscus:4|charm:1|1440|5|Tart magenta syrup, floral and cooling.|preserve|20160|3
 sea-buckthorn-juice|Sea Buckthorn Juice|sea-buckthorn:5|hardiness:2|1440|5|Orange, sour and vitamin-fierce. An acquired but admirable drink.|preserve|20160|3
-lemongrass-cordial|Lemongrass Cordial|lemongrass:3,ginger:1|nimble:1|1440|5|Pale green, citrusy and warming.|preserve|20160|3
+lemongrass-cordial|Lemongrass Cordial|lemongrass:3,ginger:1|nimble:1|1440|5|Pale green and citrusy, with ginger to warm you on the way down.|preserve|20160|3
 ginger-beer|Ginger Beer|ginger:3,sugarcane:1|grit:1|1080|5|Fiery, fizzy and sweet. The ginger is not shy.|preserve|10080|3
 tamarind-drink|Tamarind Drink|tamarind:3|sense:1|1080|5|Sweet-sour brown cordial. Refreshing and a bit sticky.|preserve|10080|3
 rooibos-concentrate|Rooibos Concentrate|rooibos:3|hardiness:1|1080|5|Deep red-brown and sweet-earthy. Dilute it, or drink it strong.|preserve|10080|3
@@ -203,11 +203,11 @@ date-syrup|Date Syrup|date:4||0|5|Dark, treacly and mineral-sweet. Pour it over 
 cane-syrup|Cane Syrup|sugarcane:4||0|5|Amber, thick and rum-scented. Pour with a patient hand.|preserve|10080|3
 apple-cider|Apple Cider|apple:6|hardiness:1|1440|5|Cloudy, cold and sharp. A barrel's worth in a few small jars.|preserve|20160|3
 dried-apple-rings|Dried Apple Rings|apple:4||0|4|Chewy rings threaded on string. A pocket snack that keeps all winter.|preserve|4320|4
-dried-apricots|Dried Apricots|apricot:5||0|4|Chewy, concentrated and tangy-sweet.|preserve|4320|4
+dried-apricots|Dried Apricots|apricot:5||0|4|Chewy and tangy-sweet, a whole apricot squeezed into one bite.|preserve|4320|4
 raisins|Raisins|grape:6||0|4|Wrinkled little sweets, sun-dried into sugary pearls.|preserve|4320|4
 dried-figs|Dried Figs|fig:5||0|4|Squashed, sticky and honeyed. A good provision.|preserve|4320|4
 dried-mango|Dried Mango|mango:3||0|4|Chewy golden strips, sweet and slightly sour.|preserve|4320|4
-banana-chips|Banana Chips|banana:3||0|4|Crisp little coins, sweet and snappy.|preserve|4320|4
+banana-chips|Banana Chips|banana:3||0|4|Crisp little coins, sweet and snappy. The jar is always emptier than you left it.|preserve|4320|4
 prunes|Prunes|plum:5|hardiness:1|720|4|Wrinkled and dark. Sweeter than their reputation.|preserve|4320|4
 dried-dates|Dried Dates|date:5||0|4|Soft, toffee-sweet and sticky. A desert-traveller's friend.|preserve|4320|4
 chili-flakes|Chili Flakes|chili-pepper:6|grit:1|720|4|Red flakes with serious intent. Shake gently.|preserve|4320|4
@@ -233,14 +233,14 @@ cured-olives|Cured Olives|olive:6||0|5|Plump olives, cured through a week of bri
 wild-rice-hotdish|Wild Rice Hotdish|wild-rice:2,chanterelle:1,onion:1,celery:1|hardiness:3,lore:1|300|11|Wild rice and chanterelles baked under a lid until the kitchen smells of the woods.|meal|15
 bean-tamales|Bean Tamales|corn:3,black-bean:2,chili-pepper:1|grit:3,charm:1|300|11|Little parcels of corn dough and beans, steamed in their husks. Unwrap with ceremony.|meal|15
 rice-and-peas|Rice and Peas|rice:2,pigeon-pea:2,coconut:1|grit:2,nimble:2|240|10|Rice simmered in coconut milk with pigeon peas. The Isles call beans peas and nobody argues.|meal|15
-quinoa-soup|Quinoa Soup|quinoa:2,potato:2,carrot:1|hardiness:3,sense:1|240|10|A highland soup for thin air and cold evenings. Potato number one of a hundred.|meal|15
+quinoa-soup|Quinoa Soup|quinoa:2,potato:2,carrot:1|hardiness:3,sense:1|240|10|A highland soup for thin air and cold evenings. They grow a hundred kinds of potato up there, and this is a fine use for the first.|meal|15
 colcannon|Colcannon|potato:3,kale:1,leek:1|hardiness:3,luck:1|240|11|Buttery mash with greens folded through. Hide a coin in it for luck.|meal|15
 artichoke-fava-stew|Artichoke and Fava Stew|artichoke:2,fava-bean:2,lemon:1|sense:3,charm:1|240|10|Spring artichokes and broad beans with lemon. Eat it slowly, in the sun.|meal|15
 buckwheat-kasha|Buckwheat Kasha|buckwheat:3,chanterelle:1,onion:1|hardiness:2,lore:2|240|10|Toasted buckwheat with mushrooms and onion. Steppe grandmothers will tell you it’s wrong.|meal|15
 falafel|Falafel|chickpea:3,parsley:1,cumin:1|grit:2,sense:1|180|7|Crisp green-hearted chickpea balls. Best eaten standing up in a bazaar.|meal|15
 egusi-soup|Egusi Soup|egusi:2,okra:2,spinach:1|grit:3,hardiness:1|300|11|Ground melon seeds thicken a rich green soup. A Greatcanopy Sunday.|meal|15
 sukuma-wiki|Sukuma Wiki|collard:3,onion:1,tomato:1|hardiness:2,nimble:2|240|10|Collards cooked with tomato and onion. The name means “push the week”, and it does.|meal|15
-khichdi|Khichdi|mung-bean:2,rice:2,turmeric:1|hardiness:2,lore:2|240|10|Rice and yellow lentils cooked soft. The dish for a tired gnome.|meal|15
+khichdi|Khichdi|mung-bean:2,rice:2,turmeric:1|hardiness:2,lore:2|240|10|Rice and split mung beans cooked soft and golden. The dish for a tired gnome.|meal|15
 red-bean-buns|Red Bean Buns|adzuki:2,wheat:2,garden-honey:1|charm:2,luck:1|180|8|Soft white buns with sweet adzuki paste inside. Picnic rules: one each, then another.|snack|3
 kangkong-stir-fry|Kangkong Stir-fry|kangkong:3,garlic:1,chili-pepper:1|nimble:2,sense:1|180|7|Water spinach flashed in a hot pan with garlic. Done before you’ve found a plate.|meal|15
 palusami|Palusami|taro:2,coconut:2,onion:1|hardiness:3,charm:1|300|11|Taro and coconut cream baked in a parcel. The Coralscatter’s Sunday lunch.|meal|15

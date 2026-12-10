@@ -3,7 +3,7 @@ grassland-the-clover-patch|The clover patch|A clover patch. Someone has already 
 coast-the-shell-heap|The shell-heap|A mound of shells, sorted by someone with strong feelings about spirals.
 mountain-the-rope-bridge|The rope bridge|A rope bridge, sturdy for its age and fond of swaying.
 grassland-the-old-milestone|The old milestone|A mossy milestone with the numbers worn off. It still points confidently.
-island-the-reef-shallows|The reef shallows|Warm shallows full of brightly coloured fish.
+island-the-reef-shallows|The reef shallows|Warm shallows where brightly coloured fish go about their business and rather hope you are watching.
 grassland-the-plank-footbridge|The plank footbridge|A plank bridge over a ditch. The ditch is not deep, but the bridge is proud.
 grassland-the-picnic-knoll|The picnic knoll|A flat green knoll with a dent in it exactly the shape of a picnic.
 grassland-the-bramble-gap|The bramble gap|A gap in the brambles, wide enough for one gnome and one opinion.
@@ -16,20 +16,20 @@ grassland-the-lonely-scarecrow|The lonely scarecrow|A scarecrow with a very smal
 grassland-the-hay-cart-ruts|The hay-cart ruts|Two deep ruts from a cart that has long since gone home.
 forest-the-lantern-branch|The lantern branch|An old lantern hangs from a branch. Somebody trims its wick.
 forest-the-root-tangle-crossing|The root-tangle crossing|Roots knot across the path like a puzzle with one answer: step high.
-forest-the-spring-and-the-pebbles|Spring and pebbles|A trickle of spring water over bright pebbles.
+forest-the-spring-and-the-pebbles|Spring and pebbles|A trickle of spring water over bright pebbles, which hum along if you listen.
 forest-the-owl-watch-bough|The owl-watch bough|A low bough where an owl pretends not to see you.
 forest-the-glow-moss-grotto|The glow-moss grotto|A damp hollow with moss that glows faintly, like a night-light.
 forest-the-fern-tunnel|The fern tunnel|Ferns arch overhead and drip softly on everyone's hat.
 forest-the-acorn-scatter|The acorn scatter|Acorns everywhere, as though a squirrel had a very bad day.
 forest-the-hollow-oak|The hollow oak|An oak so hollow it could host tea for six.
 forest-the-mushroom-ring|The mushroom ring|Toadstools in a tidy ring. The path goes round, because the path is sensible.
-forest-the-mossy-stair|The mossy stair|Steps of root and moss, worn smooth by many small boots.
+forest-the-mossy-stair|The mossy stair|Steps of root and moss going up through the trees, soft underfoot and always due a sweep.
 forest-the-woodcutter-s-stump|The woodcutter's stump|A giant stump, still carrying a very small axe.
 forest-the-fallen-log-bridge|The fallen-log bridge|A great log laid across a gully. It wobbles, but only out of politeness.
 forest-the-bluebell-glade|The bluebell glade|A glade of bluebells that seems to ring if you listen closely.
 wetland-the-mud-skipper-flats|The mud-skipper flats|Wet flats with small skippers who race for no reason.
 wetland-the-stilt-house|The stilt-house|A house on stilts, with a ladder that has gone for a walk.
-wetland-the-willow-curtain|The willow curtain|Willow branches drape the path like a gentle curtain.
+wetland-the-willow-curtain|The willow curtain|Willow branches hang across the path like a curtain, waiting for someone to make an entrance.
 wetland-the-peat-bank|The peat bank|A soft brown bank that smells of rain and old books.
 wetland-the-frog-choir|The frog choir|A bank of frogs rehearsing something important.
 wetland-the-boardwalk-gap|The boardwalk gap|A boardwalk with one plank missing. A neat little hop.
@@ -72,7 +72,7 @@ desert-the-well-and-its-rope|The rope well|A well with a rope and a very patient
 rainforest-the-stepping-roots|The stepping-roots|Roots arching out of the mud like a row of green stairs.
 rainforest-the-giant-fern-glade|The giant fern glade|Ferns taller than a gnome, nodding in the drip.
 rainforest-the-orchid-tree|The orchid tree|A tree dressed head to toe in orchids.
-rainforest-the-canopy-gap|The canopy gap|A gap in the canopy where the sun comes down in a column.
+rainforest-the-canopy-gap|The canopy gap|A gap in the canopy where the sun comes down in one warm column, just wide enough for a gnome.
 rainforest-the-parrot-perch|The parrot perch|A tall branch where parrots argue in three languages.
 rainforest-the-vine-bridge|The vine bridge|A bridge of woven vines that hums when the wind comes through.
 rainforest-the-fallen-giant|The fallen giant|A fallen tree, so big the path goes along its trunk.
@@ -81,7 +81,7 @@ rainforest-the-lantern-fruit|The lantern fruit|Small glowing fruits hang low, ju
 rainforest-the-mist-pool|The mist-pool|A still pool with mist curling over it like steam from soup.
 island-the-hammock-palms|The hammock palms|Two palms with a hammock. It has already been claimed by a crab.
 island-the-tide-cave|The tide-cave|A small cave that breathes in and out with the tide.
-island-the-shell-bell-tree|The shell-bell tree|A tree hung with shells that chime like bells.
+island-the-shell-bell-tree|The shell-bell tree|A tree hung with shells that chime like bells. There is a right one to start with, and the tree knows which.
 island-the-sand-spit|The sand spit|A spit of white sand reaching out like a pointing finger.
 island-the-rope-swing|The rope swing|A rope swing over a deep blue pool. It is begging to be used.
 island-the-palm-lean|The palm lean|A palm tree that leans so far it has to be holding something.

@@ -24,10 +24,10 @@ function seed_starter_content(): void
     $item('Plain Compost', 'soil', 12, 1, 'Works into the soil over a day: fertility +15, soil life +3.', 0, '{"fertility":15,"life":3,"hours":24}');
     $item('Rich Loam', 'soil', 60, 12, 'Works into the soil over two days: fertility +30, soil life +5.', 0, '{"fertility":30,"life":5,"hours":48}');
     $item('Worm Castings', 'soil', 45, 10, 'Works into the soil over a day: fertility +10, soil life +12. Pure worm magic.', 0, '{"fertility":10,"life":12,"hours":24}');
-    $item('Straw Mulch', 'mulch', 10, 1, 'Covers a bed for 6 days. Moisture +15, soil life +2.', 0, '{"mulch":144,"moisture":15,"life":2}');
+    $item('Straw Mulch', 'mulch', 10, 1, 'Cottongrass dried and bundled into Straw Mulch. Covers a bed for 6 days. Moisture +15, soil life +2.', 0, '{"mulch":144,"moisture":15,"life":2}');
     $item('Leaf Mould', 'mulch', 18, 4, 'Covers a bed for 5 days. Moisture +12, soil life +6, fertility +3. Crumbly rotted leaves.', 0, '{"mulch":120,"moisture":12,"life":6,"fertility":3}');
     $item('Garden Honey', 'food', 40, 8, 'Golden honey from your own beehive.', 1, '{"temp":{"luck":1,"charm":1,"minutes":180},"energy":2}');
-    $item('Wood Chips', 'mulch', 30, 6, 'Covers a bed for 10 days. Moisture +25, soil life +8. Feeds the fungi in no-till beds.', 0, '{"mulch":240,"moisture":25,"life":8}');
+    $item('Wood Chips', 'mulch', 30, 6, 'A Birch Log chipped small. Covers a bed for 10 days. Moisture +25, soil life +8. Feeds the fungi in no-till beds.', 0, '{"mulch":240,"moisture":25,"life":8}');
 
     ensure_tools();   // garden tools (stocked at Twigg's once the shop exists, below)
 
