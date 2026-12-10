@@ -38,7 +38,7 @@ for c in jeff-point jeff-key jeff-sleep jeff-oops jeff-gnomehat jeff-water jeff-
   [ -s "$GAME/assets/img/puzzles/cast/$c.png" ] || echo "FAIL missing cast art: cast/$c.png"
 done
 ok "Jeff hosts the library" "$(grep -c 'Jeff:</b>' /tmp/pz.html)" 1
-ok "pictures come from puzzle_pics" "$(php -r '$p=new PDO("sqlite:'$GAME'/data/game.sqlite"); echo $p->query("SELECT COUNT(*) FROM puzzle_pics WHERE source=\"builtin\" AND active=1 AND kind<>\"still\"")->fetchColumn();')" 7
+ok "pictures come from puzzle_pics" "$(php -r '$p=new PDO("sqlite:'$GAME'/data/game.sqlite"); echo $p->query("SELECT COUNT(*) FROM puzzle_pics WHERE source=\"builtin\" AND active=1 AND slug NOT LIKE \"jig-%\"")->fetchColumn();')" 7
 dbx "UPDATE puzzle_pics SET active=0 WHERE slug='pig'"
 curl -s -b /tmp/pz-p $BASE/gifsaw.php > /tmp/pz.html
 ok "a switched-off picture leaves the library" "$(grep -c 'pig.gif' /tmp/pz.html)" 0
