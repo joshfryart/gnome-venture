@@ -74,7 +74,7 @@ $buyFrag = function (int $shopId, string $plant) use ($rowBySlug, $U, $stockOf, 
     [$okB, $msg] = buy_from_shop($U(), (int)$r['id'], 1);
     return ($okB ? 'ok' : 'no') . '|' . $norm($msg) . '|' . ($s0 - $stockOf((int)$r['id'])) . '|' . ($haveQty((int)$r['item_id']) - $h0);
 };
-$GOLD = ['hub' => '4d9069516aa3567c7dbbcd070b0365914cf7a358', 'na' => '6d4d4f40e5cb60b8f685a4000c84618424c74b42', 'petal' => '86b4a357abb549dd985607f7c45371785029af1a', 'buy' => '7ed4105e7104dc7037062da2fb164cbe7e20f740'];   // recorded from the code before the ladder
+$GOLD = ['hub' => '4d9069516aa3567c7dbbcd070b0365914cf7a358', 'na' => '6d4d4f40e5cb60b8f685a4000c84618424c74b42', 'petal' => '6b50dbe15580db0ce6995e53327d42265143de9b', 'buy' => '7ed4105e7104dc7037062da2fb164cbe7e20f740'];   // recorded from the code before the ladder; petal re-recorded 2026-12-10 (Almanac review: the florist page says a shift takes 8 game hours)
 $golden = function () use ($PORT, $get, $shopFrag, $buyFrag, $pin, $hub, $naShop, $petal): array {
     $pin();
     $g = [];
