@@ -56,6 +56,7 @@ function ensure_almanac_fixes_3001(): void
             if ($n !== (string)$row['body']) q('UPDATE encyclopedia_entries SET body = ? WHERE id = ?', [$n, $row['id']]);
         }
     }
+    foreach (['puzzles_open', 'jigsaw_open', 'ppal_open'] as $k) if (setting($k) !== '1') set_setting($k, '1');   // Josh, 2026-12-10: Puzzles, Jigsaw and Puzzle Pals are open to every player, old worlds too (their Almanac pages were already unlocked for everyone)
     if (setting('time_shift') === '480') set_setting('time_shift', '240');   // Josh, 2026-12-10: a florist shift takes 4 game hours (was 8); only where the old default was stored as it was
     set_setting('almanac3001fix', '1');
 }
