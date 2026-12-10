@@ -15,7 +15,7 @@
 #             guides | recipes | roads (spec = part of a road name)
 # mode give:  kind is give; spec = item:slug:N,coins:N,meal:N,fine:N  (handed in at the mentor, in order, once everything else is done)
 
-C|rootwarden-1|rootwarden|2|Deep Roots|burdock-deepdelve|800|400|rich-loam|3|Soil Tender|Burdock Deepdelve sniffs a handful of soil, sighs happily, and sniffs another.\n\n"Good earth is patient, little gnome. Show me you can grow it slowly and keep it. Mulch it, feed it, harvest from it, and bring me the dust and compost that a proper bed is made of."|Burdock presses a fist of black earth into your palm.\n\n"Deep roots, steady hands. You have the look of someone who listens to the ground. The Rootwardens would call you a Journeyman, and so do I."
+C|rootwarden-1|rootwarden|2|Deep Roots|burdock-deepdelve|800|400|rich-loam|3|Soil Tender|Burdock Deepdelve sniffs a handful of soil, sighs happily, and sniffs another.\n\n"Good earth is patient, little gnome. Show me you can grow it slowly and keep it. Mulch it, feed it, harvest from it, and bring me the dust and compost that a proper bed is made of."|Burdock presses a fist of black earth into your palm.\n\n"Deep roots, steady hands. You have the look of someone who listens to the ground. The Rootwardens would call you a Journeyman and a Soil Tender, and so do I."
 T|rootwarden-1|state|grade||4|Raise a no-till bed to grade C
 T|rootwarden-1|event|tend|slug=sheet|4|Sheet-mulch 4 squares
 T|rootwarden-1|event|harvest|bedgrade>=4|15|Harvest 15 crops from beds at grade C or better

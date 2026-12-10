@@ -544,11 +544,11 @@ function trek_ensure_lanternroot(): int
         db_insert('plants', ['name' => 'Lanternroot', 'slug' => 'lanternroot', 'kind' => 'tuber', 'perennial' => 0, 'regrow_minutes' => 0, 'common' => 0, 'soil_effect' => -8,
             'seed_item_id' => $seedId, 'produce_item_id' => $prodId, 'grow_minutes' => 90, 'water_interval_minutes' => 720, 'stages' => 4, 'yield_min' => 1, 'yield_max' => 3,
             'xp_per_harvest' => 20, 'knowledge_max' => 100, 'knowledge_per_harvest' => 14, 'min_soil' => 0,
-            'description' => 'A lantern-root grows where light is rare. The Worm Choir hands out the seed to anyone who answers well.']);
+            'description' => 'Lanternroot grows where light is rare, and seems to have decided to bring its own. The Worm Choir hands out the seed to anyone who answers well.']);
     }
     if (!q_val('SELECT 1 FROM encyclopedia_entries WHERE unlock_key = ?', ['plant:lanternroot'])) {
         db_insert('encyclopedia_entries', ['chapter' => 'Plants', 'category' => catalog_kind_label('tuber'), 'title' => 'Lanternroot',
-            'body' => "A lantern-root grows where light is rare. The Worm Choir hands out the seed to anyone who answers well.\n\n[b]Where to find the seed:[/b] the Worm Choir on the Withering trek (no shop sells it).",
+            'body' => "Lanternroot grows where light is rare, and seems to have decided to bring its own. The Worm Choir hands out the seed to anyone who answers well.\n\n[b]Where to find the seed:[/b] the Worm Choir on the Withering trek (no shop sells it).",
             'unlock_key' => 'plant:lanternroot', 'hint' => 'Grow and harvest it once.', 'sort_order' => 0]);
     }
     return $made;

@@ -1,6 +1,6 @@
 # v1.1.0 crop breeding. slug | Name | parent A (plant slug) | parent B (plant slug) | kind | trait | description | icon
 # Only crosses where BOTH parents exist in the game are imported. Adds missing rows only; never overwrites what an admin edited.
-pluot|Pluot|plum|apricot|tree|Sweet and juicy: sells for more|A plum-apricot cross bred in California, plum-sweet with an apricot's velvet skin.|🍑
+pluot|Pluot|plum|apricot|tree|Sweet and juicy: sells for more|A plum-apricot cross bred in California: smooth-skinned like a plum and remarkably sweet.|🍑
 peachcot|Peachcot|peach|apricot|tree|Honey-sweet fruit|Peach and apricot together: a golden, fragrant little fruit.|🍑
 nectaplum|Nectaplum|peach|plum|tree|Smooth skin, rich flavour|A peach and plum cross with smooth skin and a deep, wine-like sweetness.|🍑
 almond-peach|Almond-Peach|almond|peach|nut|Hardy and generous|Almond and peach are close cousins. Their cross gives big blossoms and a sweet kernel.|🌰
@@ -8,13 +8,13 @@ tangelo|Tangelo|mandarin|grapefruit|tree|Juicy and tangy|Mandarin crossed with g
 tangor|Tangor|mandarin|orange|tree|Easy-peel sweetness|A mandarin-orange cross, like the old Temple orange: rich, sweet and easy to peel.|🍊
 orangelo|Orangelo|orange|grapefruit|tree|Mild, floral citrus|Orange and grapefruit make a gentle, juicy citrus with little bitterness.|🍊
 meyer-lemon|Meyer Lemon|lemon|mandarin|tree|Sweet-tart and fragrant|A lemon crossed with a mandarin: rounder, sweeter and wonderfully fragrant.|🍋
-sunrise-lime|Sunrise Lime|finger-lime|mandarin|tree|Citrus pearls|A finger lime and mandarin cross with blush-pink, pearly flesh.|🍋
+sunrise-lime|Sunrise Lime|finger-lime|mandarin|tree|Citrus pearls|A finger lime cross with small, golden, pear-shaped fruit, thin-skinned enough to eat whole.|🍋
 jostaberry|Jostaberry|blackcurrant|gooseberry|fruit|Thornless and hardy|Blackcurrant and gooseberry together: a big, thornless, dark berry bush.|🫐
-nessberry|Nessberry|cloudberry|raspberry|fruit|Golden, tart berries|A cloudberry-raspberry cross that keeps the cloudberry's honeyed amber colour.|🍓
+nessberry|Nessberry|cloudberry|raspberry|fruit|Golden, tart berries|The first nessberry was a Texan dewberry cross. The gnomes' own marries cloudberry and raspberry, and keeps the cloudberry's honeyed amber colour.|🍓
 pomato|Pomato|potato|tomato|vegetable|Two crops from one plant|Potato and tomato are close kin, and a graft really can grow both.|🍅
 kalette|Kalette|kale|brussels-sprouts|vegetable|Sweet little frilly sprouts|Kale and Brussels sprouts: tiny frilled rosettes, nutty and sweet.|🥬
-broccoflower|Broccoflower|broccoli|cauliflower|vegetable|Mild and crunchy|Broccoli and cauliflower cousins: a pale green head with a mild, sweet taste.|🥦
-raphanobrassica|Radish-Cabbage|radish|cabbage|vegetable|Strange but sturdy|A famous oddity: a radish crossed with a cabbage, with both plants' habits.|🥬
+broccoflower|Broccoflower|broccoli|cauliflower|vegetable|Mild and crunchy|Broccoli and cauliflower in one: a pale green head with a mild, sweet taste.|🥦
+raphanobrassica|Radish-Cabbage|radish|cabbage|vegetable|Strange but sturdy|A famous oddity: a radish crossed with a cabbage. Its breeder hoped for cabbage tops on radish roots and got rather the reverse.|🥬
 triticale|Triticale|wheat|rye|grain|Tough, high-yield grain|Wheat and rye: wheat's flour with rye's toughness. A real field crop.|🌾
 tritordeum|Tritordeum|wheat|barley|grain|Golden, hardy grain|A wheat and barley cross grown in dry fields for its golden flour.|🌾
 darwin-tulip|Darwin Hybrid Tulip|dutch-tulip|greigs-tulip|flower|Giant, long-lasting blooms|Dutch and Greig's tulips make a tall, sturdy tulip with huge cups.|🌷

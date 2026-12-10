@@ -13,7 +13,7 @@ declare(strict_types=1);
 /** slug => [name, item category, rarity, price, edible, effects or null, description] */
 const ALCHEMY_ITEMS = [
     'strong-healing-potion' => ['Strong Healing Potion', 'supply', 14, 130, 0, null,
-        'A deep green tonic that fizzes. A pal drinks it for +24 HP; you get back three quarters of your health.'],
+        'A Venom Fang turned to better use, in a deep green tonic that fizzes. A pal drinks it for +24 HP; you get back three quarters of your health.'],
     'grand-healing-elixir' => ['Grand Healing Elixir', 'supply', 22, 400, 0, null,
         'Thick, golden and smells of mountain flowers. Heals a pal or you completely.'],
     'lucky-draught' => ['Lucky Draught', 'supply', 10, 70, 1, ['temp' => ['luck' => 6, 'minutes' => 90]],
@@ -21,11 +21,11 @@ const ALCHEMY_ITEMS = [
     'sages-draught' => ['Sage’s Draught', 'supply', 10, 70, 1, ['temp' => ['lore' => 4, 'sense' => 2, 'minutes' => 120]],
         'A bitter blue tea that makes old words easy to read. Lore +4, Sense +2.'],
     'stoneskin-brew' => ['Stoneskin Brew', 'supply', 10, 65, 1, ['temp' => ['hardiness' => 4, 'grit' => 2, 'minutes' => 90]],
-        'Muddy, gritty and very good for you. Hardiness +4, Grit +2.'],
+        'A Scorpion Plate ground into River Clay. Muddy, gritty and very good for you. Hardiness +4, Grit +2.'],
     'swiftfoot-elixir' => ['Swiftfoot Elixir', 'supply', 10, 70, 1, ['temp' => ['nimble' => 4, 'sense' => 2, 'minutes' => 90]],
         'Light as dragonfly wings, with a berry bite. Nimble +4, Sense +2.'],
     'garden-tonic' => ['Garden Tonic', 'soil', 6, 30, 0, ['fertility' => 10, 'n' => 10, 'p' => 10, 'k' => 10, 'life' => 4, 'minutes' => 5],
-        'A green bottle of seaweed and meadow herbs. Pour it on a square: fertility +10, nitrogen, phosphorus and potassium +10 each, soil life +4, within 5 minutes.'],
+        'A green bottle brewed from a Croak Sac and a handful of Sphagnum Moss. Pour it on a square: fertility +10, nitrogen, phosphorus and potassium +10 each, soil life +4, within 5 minutes.'],
     // 2.7.58 tool augments (includes/augments.php): fitted to a tool from the Satchel, one at a time
     'aug-hide-binding' => ['Hide Binding', 'supply', 12, 15, 0, null,
         'Strips of hide bound round the handle. Fit it to a tool from your Satchel: its wear limit is 25% longer. Stays until the tool is replaced.'],

@@ -1,83 +1,83 @@
 # Region | zone # | type | Gnomish name | flavour / what happens there
 # Types: haven (safe: rest, buff, special shop) · wonder (puzzle or event, special finds) · delve (hard multi-space side path) · lair (boss, set level)
 NA|1|haven|The Sugar Shack|A gnome sugarhouse tapping maples. The air smells of syrup. Rest here and see what is on the shelf today.
-NA|2|wonder|Thousand Rings Stump|A giant hollow stump; read the rings for Lore checks and old seeds.
-NA|3|wonder|Lighthouse of the Lost Lantern|Help the keeper relight it; rewards coastal finds.
+NA|2|wonder|Thousand Rings Stump|A hollow stump wide enough to hold a dance in. Read its rings well (Lore) and it may give up an old seed.
+NA|3|wonder|Lighthouse of the Lost Lantern|The lamp has gone out and the keeper cannot manage it alone. Help relight it and there is a find or two in it for you.
 NA|2|delve|Beaverdam Tunnels|A maze of lodges and flooded passages.
-NA|4|lair|Den of the Great White Owl|Boss lair. The owl guards the aurora fields.
-NA|4|haven|Aurora Camp|Northern-lights rest stop; a night here gives a Luck buff.
-CA|1|haven|Market of a Thousand Chilies|Spice stalls and a cocoa house. Rest here and see what the stalls have today.
-CA|2|wonder|The Stepped Seed Temple|Old gnome terraces with riddles carved in stone.
-CA|3|wonder|Cenote of Echoes|A sunken pool; dive for lost treasures (Hardiness).
-CA|2|delve|Jaguar Root Caves|Twisting caves under the jungle floor.
+NA|4|lair|Den of the Great White Owl|Boss lair. A great white owl guards the aurora fields, and hears a gnome coming a mile off.
+NA|4|haven|Aurora Camp|A ring of tents under the northern lights. Stay the night and you wake with a Luck buff.
+CA|1|haven|Market of a Thousand Chilies|Spice stalls as far as the nose can follow, and a cocoa house for when it has had enough. Rest here and see what the stalls have today.
+CA|2|wonder|The Stepped Seed Temple|Old gnome terraces with a riddle carved into every step. The builders liked a visitor to earn the top.
+CA|3|wonder|Cenote of Echoes|A sunken pool that says everything back to you twice. Listen closely (Sense) and it tells you where the lost treasures lie.
+CA|2|delve|Jaguar Root Caves|Twisting caves under the jungle floor, where roots hang down like curtains and something large has left paw prints.
 CA|4|lair|Smokecap Caldera|Boss lair. A fire salamander sleeps in the crater.
-CB|1|haven|Driftwood Tavern|Coconut water, music and rest. See what the bar has today.
-CB|2|wonder|Sunken Gnome Galleon|A shipwreck reef full of old seed chests.
-CB|3|wonder|The Singing Waterfall|Climb behind it for rare flowers.
-CB|4|delve|Mangrove Root Maze|Tangled roots over dark water.
+CB|1|haven|Driftwood Tavern|Coconut water, music that never quite stops, and a long rest in the shade. See what the bar has today.
+CB|2|wonder|Sunken Gnome Galleon|A gnome galleon that went down with all its cargo. The reef has grown over it, but the old seed chests are still in there.
+CB|3|wonder|The Singing Waterfall|The water hums a tune nobody taught it. Rare flowers grow on the ledge behind the falls, for any gnome who can get there.
+CB|4|delve|Mangrove Root Maze|A tangle of arching roots over dark water, where every turn looks like the last one.
 CB|4|lair|Lair of the Hurricane Crab|Boss lair. Its shell is a whole island.
-CB|2|haven|Turtle Nesting Beach|Help hatchlings reach the sea; Charm buff.
-SA|1|haven|Gaucho Gnome Ranch|Rest, ride, and see what the ranch has put out today.
-SA|2|wonder|The Sky City Ruins|Old stone walls in the clouds; Lore puzzles.
-SA|3|wonder|Pink River Dolphin Pools|Friendly dolphins guide you to hidden seeds.
-SA|4|wonder|The Mirror Salt Flat|After rain it reflects the sky; a Sense trial.
-SA|3|delve|Anaconda Hollows|Long, dangerous creek paths.
-SA|2|lair|Condor's Crag|Boss lair. The Grand Condor rules the peaks.
-NWE|1|haven|Thatchtop Tearoom|Scones and rest. The tearoom puts out a few things each day.
-NWE|1|wonder|The Standing Stones|Mossy stones that hum at dusk; Lore checks.
+CB|2|haven|Turtle Nesting Beach|A quiet beach where gnomes shoo the gulls and see the turtle hatchlings safely down to the sea. A night here gives a Charm buff.
+SA|1|haven|Gaucho Gnome Ranch|A ranch on the open pampas, all fences and far horizons. Rest, ride, and see what the ranch has put out today.
+SA|2|wonder|The Sky City Ruins|Old stone walls high in the clouds, fitted so neatly that not a beard hair slips between the blocks. Their puzzles reward Lore.
+SA|3|wonder|Pink River Dolphin Pools|Rosy river dolphins with a soft spot for gnomes. Keep up and they lead you to hidden seeds.
+SA|4|wonder|The Mirror Salt Flat|After rain the whole flat turns to mirror and a gnome can walk on the sky. Telling up from down is a Sense trial.
+SA|3|delve|Anaconda Hollows|Long, winding creek paths where the logs are not always logs.
+SA|2|lair|Condor's Crag|Boss lair. A great condor rules these peaks, and has never yet been asked to share them.
+NWE|1|haven|Thatchtop Tearoom|Warm scones, a pot that is always full, and a good long rest under the thatch. The tearoom puts out a few things each day.
+NWE|1|wonder|The Standing Stones|Mossy stones that hum at dusk, each a little out of tune with the next. Working out why takes Lore.
 NWE|2|wonder|Fairy-ring Clearing|A ring of mushrooms that leads deeper into the mycelium.
-NWE|3|delve|Sea-cave Smugglers' Run|Tide-timed caves.
-NWE|4|lair|Barrow of the Frost Toad|Boss lair. A great cold toad in an old mound.
-NWE|4|haven|Northern Lights Sauna|Steam and rest; Hardiness buff.
-SE|1|haven|Olive Press Piazza|Fresh bread and oil. See what the piazza has today.
-SE|2|wonder|Goat Path Vineyards|Help with the grape harvest for rare cuttings.
+NWE|3|delve|Sea-cave Smugglers' Run|Sea caves the old smugglers knew by heart, wet to the roof at high tide.
+NWE|4|lair|Barrow of the Frost Toad|Boss lair. A great cold toad sits in an old mound, rimed with frost and in no mood for visitors.
+NWE|4|haven|Northern Lights Sauna|Steam, birch twigs and a long rest while the northern lights carry on overhead. A night here gives a Hardiness buff.
+SE|1|haven|Olive Press Piazza|Fresh bread, green oil still cloudy from the press, and a bench in the sun. See what the piazza has today.
+SE|2|wonder|Goat Path Vineyards|Steep terraces only goats and gnomes can manage. Help pick the grapes and the growers may part with a rare cutting.
 SE|3|wonder|The Labyrinth Isle|A hedge maze with a stone-gnome riddle at its heart.
-SE|3|delve|Pirate-gull Grottoes|Sea grottoes full of thieving gulls.
-SE|4|lair|Forge of the Cinder Wyrm|Boss lair. A lava lizard in an old volcano.
-SE|1|haven|Lemon Grove Monastery|Quiet monks tend herbs; Lore buff.
-EE|1|haven|Painted Egg House|Folk-art cottage. Rest, and see what is on the shelf today.
-EE|2|wonder|The Amber Woods|Amber with seeds trapped inside; careful digging (Nimble).
-EE|3|wonder|Stork Chimney Village|Storks carry messages and odd gifts.
-EE|2|delve|Salt Mine Galleries|Salt caves with carved gnome halls.
-EE|4|lair|Lair of the Grey Wolf King|Boss lair. Wolf of the high ridges.
-MENA|1|haven|Spice Souk|A covered market; mint tea and rest. See what the stalls have today.
+SE|3|delve|Pirate-gull Grottoes|Sea grottoes full of thieving gulls. Hold on to your hat, and anything in it.
+SE|4|lair|Forge of the Cinder Wyrm|Boss lair. A lava lizard lies curled in the throat of an old volcano, keeping it warm.
+SE|1|haven|Lemon Grove Monastery|Quiet monks tend herbs between the lemon trees and say very little, kindly. A night among them gives a Charm buff.
+EE|1|haven|Painted Egg House|A cottage painted all over like a festival egg, no two shutters alike. Rest, and see what is on the shelf today.
+EE|2|wonder|The Amber Woods|Amber with seeds caught inside, from summers long gone. It takes a sharp eye (Sense) to spot the good pieces.
+EE|3|wonder|Stork Chimney Village|Every chimney has a nest and every nest has opinions. The storks carry messages, and now and then an odd gift.
+EE|2|delve|Salt Mine Galleries|Halls carved out of solid salt by generations of gnome miners, chandeliers and all.
+EE|4|lair|Lair of the Grey Wolf King|Boss lair. The old grey wolf of the high ridges, who has never once looked away first.
+MENA|1|haven|Spice Souk|A covered market where the lanes smell of cumin and the mint tea arrives without asking. Rest, and see what the stalls have today.
 MENA|2|wonder|The Hanging Garden Ruins|Terraced ruins where old crops still grow.
-MENA|3|wonder|Cedar Sanctuary|Ancient cedars; meditate for a Sense buff.
-MENA|4|wonder|The Oasis That Moves|Appears in a different village each day.
-MENA|4|delve|Rose-red Canyon City|A city carved in canyon walls.
+MENA|3|wonder|Cedar Sanctuary|Ancient cedars, each as wide as a cottage and in no hurry at all. Roll up your sleeves (Grit) and tidy the grove, and they may drop you a little something.
+MENA|4|wonder|The Oasis That Moves|Said to wander the dunes overnight. Oddly, a gnome always finds it at the end of the same path.
+MENA|4|delve|Rose-red Canyon City|A whole city carved into rose-red canyon walls, doorways and all, and long since left to the wind.
 MENA|4|lair|Tomb of the Sand Scarab|Boss lair. A beetle as big as a cart.
-WCA|1|haven|Drum Circle Market|Music, stew and rest. See what the market has today.
-WCA|2|wonder|Mud Mosque Library|Old gnome scrolls on farming; Lore checks for guides.
-WCA|3|wonder|Gorilla Glade|Quiet giants who share forest fruits if you're polite (Charm).
-WCA|3|delve|The Canopy Bridges|Rope bridges high in the trees.
+WCA|1|haven|Drum Circle Market|Drums from morning to moonrise, a stew pot that never empties, and room to rest between the two. See what the market has today.
+WCA|2|wonder|Mud Mosque Library|Mud walls, cool rooms and shelf upon shelf of old gnome scrolls on farming. Puzzling them out takes Lore.
+WCA|3|wonder|Gorilla Glade|Quiet giants who share their forest fruits with any gnome willing to muck in (Grit) and mind their manners.
+WCA|3|delve|The Canopy Bridges|Rope bridges strung high in the trees, swaying just enough to keep a gnome honest.
 WCA|3|lair|Hollow of the Silverback Spider|Boss lair. A very old silver spider spins her stories in a hollow tree.
-ESA|1|haven|Baobab Inn|A guesthouse inside a giant baobab.
-ESA|2|wonder|Coffee Ceremony Hut|Three cups, three blessings: energy and buffs.
-ESA|1|wonder|The Great Migration|Herds pass by; follow them for lucky finds.
-ESA|3|wonder|Flamingo Shallows|A pink lake; trade with flamingo-feather crafters.
-ESA|4|delve|Fynbos Fire Trails|Scorched trails through hardy shrubs.
-ESA|2|lair|Snowcrown Peak|Boss lair. The Mountain Lion of the Snowpeak.
-CSA|1|haven|Floating Flower Market|Boats of flowers. Rest, and see what the boats carry today.
-CSA|2|wonder|The Silk Road Caravanserai|Trade stop; swap seeds with travelling gnomes.
-CSA|3|wonder|Tea Garden Slopes|Pick tea for a Sense buff.
-CSA|4|wonder|Prayer-flag Pass|Flags carry wishes; Luck buff.
-CSA|4|delve|Snowleopard Ledges|Narrow mountain paths.
+ESA|1|haven|Baobab Inn|A guesthouse hollowed into a giant baobab. The rooms are round and the walls are a thousand years thick.
+ESA|2|wonder|Coffee Ceremony Hut|Three cups, three blessings, and nobody hurries a single one. Guests who mind their manners (Charm) leave with a gift.
+ESA|1|wonder|The Great Migration|The herds go by for days, and the dust with them. Keep pace (Hardiness) and you find what they leave behind.
+ESA|3|wonder|Flamingo Shallows|A lake gone pink from bank to bank with flamingos. The feather crafters at the edge are always open to a trade.
+ESA|4|delve|Fynbos Fire Trails|Scorched trails through tough little shrubs that need a good fire now and then to set seed.
+ESA|2|lair|Snowcrown Peak|Boss lair. A mountain lion keeps the only snow for many a mile, and likes it quiet.
+CSA|1|haven|Floating Flower Market|A whole market afloat, every boat heaped with blooms to the gunwales. Rest, and see what the boats carry today.
+CSA|2|wonder|The Silk Road Caravanserai|A walled yard where every caravan stops for the night. Travelling gnomes swap seeds here, and tall tales about them.
+CSA|3|wonder|Tea Garden Slopes|Green slopes combed into neat rows. Lend the pickers a hand (Charm) and they send you off with something good.
+CSA|4|wonder|Prayer-flag Pass|A high pass strung with flags, each one a wish the wind is still working on. A polite word with the locals (Charm) goes a long way up here.
+CSA|4|delve|Snowleopard Ledges|Mountain paths one boot wide, with a long way down on one side and paw prints in the snow ahead.
 CSA|3|lair|Temple of the Tiger Moth|Boss lair. A great striped moth haunts the lamps of a jungle temple.
 EA|1|haven|Cherry Blossom Teahouse|Tea, rest, and the best view in the Hollow.
-EA|2|wonder|The Thousand Gates|Walk the red gates; each one tests a stat.
-EA|3|wonder|Pearl Diver Cove|Dive for pearls (Hardiness).
-EA|2|wonder|Panda Bamboo Grove|Help a panda; shares bamboo shoots.
-EA|4|delve|The Long Wall Walk|A long, windy wall path.
+EA|2|wonder|The Thousand Gates|Red gate after red gate, up the hill and out of sight. The long walk under them is a test of Hardiness.
+EA|3|wonder|Pearl Diver Cove|A deep green cove with oyster beds at the bottom. Fetching the pearls up is a job for Grit.
+EA|2|wonder|Panda Bamboo Grove|A panda sits in the bamboo, busy doing nothing much. Help it out and it shares its shoots.
+EA|4|delve|The Long Wall Walk|A path along the top of an old wall that runs on past the horizon. Windy the whole way.
 EA|4|lair|Lair of the Jade Dragon-fly|Boss lair. A dragonfly with jade wings hunts over the last oasis.
-SEA|1|haven|Floating Market|Boat stalls, noodles and rest. See what the boats carry today.
-SEA|2|wonder|Lantern Festival River|Float a lantern for a Luck buff.
-SEA|3|wonder|Volcano Spice Gardens|The original spice islands; rare treasure seeds.
-SEA|4|wonder|Root-wrapped Temple|A temple held in tree roots; Lore puzzles.
-SEA|4|delve|Firefly Caves|Dark caves lit by fireflies.
-SEA|3|lair|Dragonlizard Den|Boss lair. A huge monitor lizard.
-OC|1|haven|Kava Circle|Share kava; rest and Charm buff.
-OC|2|wonder|Glowworm Grotto|Ceiling of glowing worms; Sense trial for rare finds.
-OC|1|wonder|Starpath Canoe|Learn wayfinding from navigators (Wayfinder bonus).
+SEA|1|haven|Floating Market|Stalls that bob, noodles by the bowlful, and a rest on the jetty with your feet in the water. See what the boats carry today.
+SEA|2|wonder|Lantern Festival River|Paper lanterns drift downriver, each one carrying a hope. Join in with good cheer (Charm) and the river sends something back.
+SEA|3|wonder|Volcano Spice Gardens|The first spice islands, where clove and nutmeg grow in warm black soil. Look sharp for rare treasure seeds.
+SEA|4|wonder|Root-wrapped Temple|A temple the trees have been hugging for centuries, and neither will let go now. Its carvings are a Lore puzzle.
+SEA|4|delve|Firefly Caves|Dark caves where fireflies do the work of lanterns, and all go out at once when something stirs.
+SEA|3|lair|Dragonlizard Den|Boss lair. A monitor lizard as long as a rowing boat, with patience to match.
+OC|1|haven|Kava Circle|Sit in the circle, share a shell of kava and rest. A night here gives a Hardiness buff.
+OC|2|wonder|Glowworm Grotto|A cave ceiling lit like a night sky by glowing worms. Sharp eyes (Sense) find rare things by their light.
+OC|1|wonder|Starpath Canoe|Navigators who find their way over open sea by star and swell teach their craft here. Following the night sky takes Sense.
 OC|3|wonder|Stone Head Watchers|Giant carved heads that answer one question each.
 OC|4|delve|The Red Rock Songlines|Long desert paths that follow old songs.
 OC|2|lair|Reef of the Box Jelly Queen|Boss lair. A glassy jelly queen drifts over the kelp, trailing stinging threads.

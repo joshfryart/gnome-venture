@@ -72,7 +72,7 @@ A|hub-burrows|hub-dig|Help the rootlings dig|effect|rand:soil|0||5|100||1|The ro
 L|The Maplewold|Long ago the first gnomes of the Maplewold tapped the maples by moonlight, because the trees were said to give sweeter sap when they thought nobody was watching.
 L|The Maplewold|The beavers of Beaver Pond have a written agreement with the town: skating is allowed, but only after the first of December, and only quietly.
 L|The Maplewold|Every autumn the Maplewold holds a leaf-pile contest. The record is a pile so tall the winner needed a ladder to jump in.
-L|Maizehollow|Maizehollow gnomes plant the three sisters together, corn, beans and squash, because, they say, sisters grow better side by side.
+L|Maizehollow|Maizehollow gnomes plant the three sisters together: corn, beans and squash. Sisters, they say, grow better side by side.
 L|Maizehollow|The bells in the plaza were cast from a hundred melted thimbles, given by every family in town.
 L|Maizehollow|Hot chocolate was once so precious here that cocoa beans were used as coins. Some old gnomes still keep a few in their pockets, just in case.
 L|The Sunsprinkle Isles|Every island in the Sunsprinkles has its own drum rhythm. Sailors used to find their way home by listening for it.
@@ -108,7 +108,7 @@ L|Blossomreach|When the cherry trees bloom, the whole town stops work and has a 
 L|The Monsoon Tangle|In the Tangle it is always warm and always wet, and the plants grow while you watch.
 L|The Monsoon Tangle|The floating market moved onto boats after the great flood. It was such a success it never moved back.
 L|The Monsoon Tangle|Every lantern on Lantern Bridge carries a wish. The ones that go highest come true first.
-L|The Coralscatter|In the Coralscatter, island time is a real thing: the walk between villages takes longer, but you always find something on the way.
+L|The Coralscatter|In the Coralscatter, island time is a real thing: every walk takes longer, but you come home with fuller pockets.
 L|The Coralscatter|The surfing beetles of Breaker Beach once rode a single wave for a whole afternoon.
 L|The Coralscatter|Coralscatter gnomes greet each other by touching noses, so they always know who’s had garlic for lunch.
 L|Mossbottom|Mossbottom sits where every mycelium thread in the Hollow meets. That’s why everyone passes through sooner or later.
