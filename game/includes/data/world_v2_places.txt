@@ -9,7 +9,7 @@
 
 P|NA|5|village|Cattailmere|herb|A causeway croft on stilts above the fen. The wild-rice paddy sways by the boardwalk and every doorstep has a pair of wet boots on it.
 P|NA|5|haven|Heron Stilt Village|-|Houses on tall legs over the reeds, with herons on every roof keeping watch. Rest here and see what is on the shelf today.
-P|NA|5|wonder|The Dam Debt|-|The beavers' great dam, and the long ledger of who owes whom a log. Help settle a line of it and the beavers pay up in finds.
+P|NA|5|wonder|The Dam Debt|-|The beavers’ great dam, and the long ledger of who owes whom a log. Help settle a line of it and the beavers pay up in finds.
 M|NA|5|Beaverdam Tunnels
 P|NA|6|village|Granitegate|tower|A watchtower village at the foot of the Climb, built of grey granite. The Warden’s lamp burns at the top of the tower all night.
 P|NA|6|haven|Cairn Keeper's Hut|-|A low stone hut out of the wind, with a kettle that is never quite cold. Rest here and see what is on the shelf today.

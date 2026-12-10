@@ -153,6 +153,23 @@ function world_v2_rows(string $kind): array
     return array_values(array_map(fn($r) => array_slice($r, 1), array_filter(catalog_lines('world_v2_places.txt'), fn($r) => $r[0] === $kind)));
 }
 
+/**
+ * 3.0.01 (Almanac review): a landmark that moved zone (an M row) says so on its Almanac page: the "In:" line names the zone it is in now, and the page
+ * sorts with that zone. Only that line is rewritten, and only while it differs, so it is safe to repeat. Returns true when the page changed.
+ */
+function world_v2_moved_page(string $name, int $regionId): bool
+{
+    $lm = q_one('SELECT l.slug, z.zone_num, z.name AS zone_name, r.gnomish_name FROM landmarks lm JOIN locations l ON l.id = lm.location_id
+                 JOIN zones z ON z.id = lm.zone_id JOIN regions r ON r.id = lm.region_id WHERE lm.name = ? AND lm.region_id = ?', [$name, $regionId]);
+    $page = $lm ? q_one('SELECT id, body, sort_order FROM encyclopedia_entries WHERE unlock_key = ?', ['landmark:' . $lm['slug']]) : null;
+    if (!$page) return false;
+    $in = '[b]In:[/b] ' . $lm['gnomish_name'] . ', zone ' . (int)$lm['zone_num'] . ' (' . $lm['zone_name'] . ').';
+    $body = (string)preg_replace_callback('/\[b\]In:\[\/b\][^\n]*/u', fn($m) => $in, (string)$page['body'], 1);
+    if ($body === (string)$page['body'] && (int)$page['sort_order'] === (int)$lm['zone_num']) return false;
+    q('UPDATE encyclopedia_entries SET body = ?, sort_order = ? WHERE id = ?', [$body, (int)$lm['zone_num'], $page['id']]);
+    return true;
+}
+
 /** 3. The two new Maplewold zones, their places and the named routes. Safe to repeat: only what is missing is added. */
 function world_v2_maplewold(): void
 {
@@ -171,6 +188,7 @@ function world_v2_maplewold(): void
         if ($zone) {
             q('UPDATE locations SET zone_id = ?, landscape = ? WHERE name = ? AND region_id = ?', [$zone['id'], $zone['landscape'], $name, $zone['region_id']]);
             q('UPDATE landmarks SET zone_id = ?, sort_order = ? WHERE name = ? AND region_id = ?', [$zone['id'], (int)$zoneNum, $name, $zone['region_id']]);
+            world_v2_moved_page($name, (int)$zone['region_id']);
         }
     }
     foreach (world_v2_rows('R') as $r) {

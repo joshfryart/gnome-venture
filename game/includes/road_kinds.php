@@ -67,13 +67,24 @@ function rk_label(?array $k): string
     };
 }
 
-/** One line that says what the kind does (the Almanac page and the walk card). */
+/** The tool tiers the roads of a kind ask for, from data/road_kinds.txt, as words for the Almanac page: "tier 2 for some tunnels, tier 3 for others". */
+function rk_tiers_text(string $kind, string $plural): string
+{
+    $t = [];
+    foreach (rk_all() as $k) if ($k['kind'] === $kind && $k['tier'] > 0) $t[$k['tier']] = true;
+    ksort($t);
+    $t = array_keys($t);
+    if (count($t) === 2) return 'tier ' . $t[0] . ' for some ' . $plural . ', tier ' . $t[1] . ' for others';
+    return $t ? 'tier ' . $t[0] . (count($t) > 1 ? ' to ' . end($t) . ', depending on the road' : '') : 'the tier on the road card';
+}
+
+/** One line that says what the kind does (the Almanac page and the walk card). Tunnel and pass: $tier is the road's own tier; 0 = every road of the kind (the Almanac page). */
 function rk_text(string $kind, int $tier = 0): string
 {
     return match ($kind) {
         'ferry' => 'A ferry crosses the water on this road. It costs ' . RK_FERRY_PETALS . ' Petals each time you set out.',
-        'tunnel' => 'A dark tunnel runs through this road. You need a lantern of tier ' . $tier . ' or better to set out.',
-        'pass' => 'A mountain pass climbs along this road. You need a staff of tier ' . $tier . ' or better to set out.',
+        'tunnel' => 'A dark tunnel runs through this road. ' . ($tier > 0 ? 'You need a lantern of tier ' . $tier . ' or better to set out.' : 'You need a good enough lantern to set out: ' . rk_tiers_text('tunnel', 'tunnels') . '.'),
+        'pass' => 'A mountain pass climbs along this road. ' . ($tier > 0 ? 'You need a staff of tier ' . $tier . ' or better to set out.' : 'You need a good enough staff to set out: ' . rk_tiers_text('pass', 'passes') . '.'),
         'toll' => 'A toll road. Pay ' . RK_TOLL_PETALS . ' Petals at the first stretch and the road is safer (half the surprise fights) and quicker (' . RK_TOLL_MIN . ' game minutes a stretch instead of ' . gclock_time_cost_or('travel', 10) . '). Or take the old road.',
         'overgrown' => 'The road is overgrown: each stretch takes ' . RK_SLOW_MIN . ' game minutes longer. An axe in your satchel clears the way.',
         'flooded' => 'The road is flooded: each stretch takes ' . RK_SLOW_MIN . ' game minutes longer, or ' . RK_BOOTS_MIN . ' with Flood Boots in your satchel.',

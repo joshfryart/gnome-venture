@@ -20,7 +20,7 @@ const FIRST_WEEK = [
            'read' => ['Read three Almanac pages', 'book.php', 'Open the Almanac and read three pages. The Getting started chapter is a good one.']],
           50, 40, 'plain-compost:3'],
     2 => ['Meet the neighbours', 'Gnomes are lovely company. Say hello and look at what needs doing.',
-          ['talk' => ['Chat with a townsperson', 'town.php?view=villagers', 'Open Town → Villagers, pick someone who is about, and press Talk.'],
+          ['talk' => ['Chat with a townsperson', 'town.php?view=villagers', 'Open Villagers, pick someone who is about, and press Talk.'],
            'job' => ['Take a job from the Job Board', 'jobs.php', 'Pick any daily job. Doing your usual gardening usually finishes it.']],
           60, 40, ''],
     3 => ['Out and about', 'The Hollow is bigger than one garden. Take a short walk.',
@@ -32,7 +32,7 @@ const FIRST_WEEK = [
            'town' => ['Do something in a town square', 'town.php', 'Open Town and try a stall, a bench or a wishing well.']],
           80, 50, ''],
     5 => ['Together', 'You are not on your own out here. Get to know one more face in town.',   // not a guestbook sign: a world may have no other open garden to sign
-          ['talk2' => ['Chat with a second townsperson', 'town.php?view=villagers', 'Open Town → Villagers and press Talk with someone you have not chatted with yet.']],
+          ['talk2' => ['Chat with a second townsperson', 'town.php?view=villagers', 'Open Villagers and press Talk with someone you have not chatted with yet.']],
           90, 30, 'rich-loam:2'],
     6 => ['The Hollow together', 'Everyone helps fill the jar, and there is always a ribbon to chase.',
           ['jar' => ['Put something in the Hollow jar', 'community.php?t=jar', 'Whatever the week’s goal is, doing it counts. Check the jar on the Together page.'],

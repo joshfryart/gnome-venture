@@ -11,7 +11,7 @@ meyer-lemon|Meyer Lemon|lemon|mandarin|tree|Sweet-tart and fragrant|A lemon cros
 sunrise-lime|Sunrise Lime|finger-lime|mandarin|tree|Citrus pearls|A finger lime cross with small, golden, pear-shaped fruit, thin-skinned enough to eat whole.|🍋
 jostaberry|Jostaberry|blackcurrant|gooseberry|fruit|Thornless and hardy|Blackcurrant and gooseberry together: a big, thornless, dark berry bush.|🫐
 nessberry|Nessberry|cloudberry|raspberry|fruit|Golden, tart berries|The first nessberry was a Texan dewberry cross. The gnomes' own marries cloudberry and raspberry, and keeps the cloudberry's honeyed amber colour.|🍓
-pomato|Pomato|potato|tomato|vegetable|Two crops from one plant|Potato and tomato are close kin, and a graft really can grow both.|🍅
+pomato|Pomato|potato|tomato|vegetable|A curious garden graft|Potato and tomato are close kin, and a graft really can grow both.|🍅
 kalette|Kalette|kale|brussels-sprouts|vegetable|Sweet little frilly sprouts|Kale and Brussels sprouts: tiny frilled rosettes, nutty and sweet.|🥬
 broccoflower|Broccoflower|broccoli|cauliflower|vegetable|Mild and crunchy|Broccoli and cauliflower in one: a pale green head with a mild, sweet taste.|🥦
 raphanobrassica|Radish-Cabbage|radish|cabbage|vegetable|Strange but sturdy|A famous oddity: a radish crossed with a cabbage. Its breeder hoped for cabbage tops on radish roots and got rather the reverse.|🥬

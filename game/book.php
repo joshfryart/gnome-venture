@@ -522,7 +522,8 @@ page_header('My Almanac');
           <p class="pcat"><?= e($cur['category']) ?></p>
           <h2><?= e($cur['title']) ?><?= isset($tastedPlants[substr((string)$cur['unlock_key'], 6)]) && str_starts_with((string)$cur['unlock_key'], 'plant:') ? ' <span class="tag">🍴 tasted</span>' : '' ?></h2>
           <?php $bodyText = (string)$cur['body'];
-          if (str_starts_with((string)$cur['unlock_key'], 'plant:')) $bodyText = (string)preg_replace('/\n*\[b\]Grows in:\[\/b\][^\n]*/u', '', $bodyText);   // v0.7.72: the live 🌱 Growing box replaces these old numbers ?>
+          if (str_starts_with((string)$cur['unlock_key'], 'plant:')) $bodyText = (string)preg_replace('/\n*\[b\]Grows in:\[\/b\][^\n]*/u', '', $bodyText);   // v0.7.72: the live 🌱 Growing box replaces these old numbers
+          if (str_starts_with((string)$cur['unlock_key'], 'region:')) { require_once __DIR__ . '/includes/climate.php'; $bodyText = climate_page_body($bodyText, (string)$cur['unlock_key']); }   // the Climate line as the game applies it today ?>
           <div class="ptext"><?= almanac_glossary_links(format_text($bodyText)) ?></div>
           <?= $cur['unlocked_at'] || $cur['_studied'] ? almanac_notes($u, $cur) : '' ?>
           <?php if ($cur['_studied']): ?><p class="hint">Grow it to complete this page.</p><?php endif; ?>

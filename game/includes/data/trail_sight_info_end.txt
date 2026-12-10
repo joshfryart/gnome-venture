@@ -1,44 +1,44 @@
 # Names and captions of the Sights (one per landmark picture). slug | Name | caption (what the Sight card and its Almanac page say)
-end-haven-1-grassland|Haven path, grassland|A smell of something warm drifts down the path from the place ahead.
-end-haven-1-coast|Haven path, coastal|A smell of something warm drifts down the path from the place ahead.
-end-haven-1-island|Haven path, island|A smell of something warm drifts down the path from the place ahead.
-end-haven-1-tundra|Haven path, tundra|A smell of something warm drifts down the path from the place ahead.
-end-haven-1-wetland|Haven path, wetland|A smell of something warm drifts down the path from the place ahead.
-end-haven-2-grassland|Haven sign, grassland|A little sign, hand-painted: 'Rest Here'.
-end-haven-2-coast|Haven sign, coastal|A little sign, hand-painted: 'Rest Here'.
-end-haven-2-island|Haven sign, island|A little sign, hand-painted: 'Rest Here'.
-end-wonder-1-coast|Wonder gates, coastal|Something wonderful is close. You can feel it in your shoes.
-end-wonder-1-desert|Wonder gates, desert|Something wonderful is close. You can feel it in your shoes.
-end-wonder-1-forest|Wonder gates, forest|Something wonderful is close. You can feel it in your shoes.
-end-wonder-1-grassland|Wonder gates, grassland|Something wonderful is close. You can feel it in your shoes.
-end-wonder-1-island|Wonder gates, island|Something wonderful is close. You can feel it in your shoes.
-end-wonder-1-mountain|Wonder gates, mountain|Something wonderful is close. You can feel it in your shoes.
-end-wonder-1-rainforest|Wonder gates, rainforest|Something wonderful is close. You can feel it in your shoes.
-end-wonder-1-wetland|Wonder gates, wetland|Something wonderful is close. You can feel it in your shoes.
-end-wonder-2-coast|Wonder hush, coastal|The air goes quiet, as if the place ahead were about to speak.
-end-wonder-2-desert|Wonder hush, desert|The air goes quiet, as if the place ahead were about to speak.
-end-wonder-2-forest|Wonder hush, forest|The air goes quiet, as if the place ahead were about to speak.
-end-wonder-2-grassland|Wonder hush, grassland|The air goes quiet, as if the place ahead were about to speak.
-end-wonder-2-island|Wonder hush, island|The air goes quiet, as if the place ahead were about to speak.
-end-wonder-2-mountain|Wonder hush, mountain|The air goes quiet, as if the place ahead were about to speak.
-end-wonder-2-rainforest|Wonder hush, rainforest|The air goes quiet, as if the place ahead were about to speak.
-end-wonder-2-wetland|Wonder hush, wetland|The air goes quiet, as if the place ahead were about to speak.
-end-delve-1-coast|Mine mouth, coastal|The mouth of the place ahead breathes cool air and a hint of old echoes.
-end-delve-1-desert|Mine mouth, desert|The mouth of the place ahead breathes cool air and a hint of old echoes.
-end-delve-1-mountain|Mine mouth, mountain|The mouth of the place ahead breathes cool air and a hint of old echoes.
-end-delve-1-rainforest|Mine mouth, rainforest|The mouth of the place ahead breathes cool air and a hint of old echoes.
-end-delve-2-forest|Lantern line, forest|A line of old lanterns leads to the place ahead. Please bring your own light.
-end-delve-2-wetland|Lantern line, wetland|A line of old lanterns leads to the place ahead. Please bring your own light.
-end-delve-2-rainforest|Lantern line, rainforest|A line of old lanterns leads to the place ahead. Please bring your own light.
-end-delve-2-desert|Lantern line, desert|A line of old lanterns leads to the place ahead. Please bring your own light.
-end-delve-2-island|Lantern line, island|A line of old lanterns leads to the place ahead. Please bring your own light.
-end-lair-1-desert|Lair approach, desert|The grass goes silent. Something big is thinking about you from the place ahead.
-end-lair-1-island|Lair approach, island|The grass goes silent. Something big is thinking about you from the place ahead.
-end-lair-1-mountain|Lair approach, mountain|The grass goes silent. Something big is thinking about you from the place ahead.
-end-lair-2-coast|Lair threshold, coastal|A wide, scuffed circle of earth. The kind of place a very large friend might sleep.
-end-lair-2-desert|Lair threshold, desert|A wide, scuffed circle of earth. The kind of place a very large friend might sleep.
-end-lair-2-forest|Lair threshold, forest|A wide, scuffed circle of earth. The kind of place a very large friend might sleep.
-end-lair-2-mountain|Lair threshold, mountain|A wide, scuffed circle of earth. The kind of place a very large friend might sleep.
-end-lair-2-rainforest|Lair threshold, rainforest|A wide, scuffed circle of earth. The kind of place a very large friend might sleep.
-end-lair-2-tundra|Lair threshold, tundra|A wide, scuffed circle of earth. The kind of place a very large friend might sleep.
-end-lair-2-wetland|Lair threshold, wetland|A wide, scuffed circle of earth. The kind of place a very large friend might sleep.
+end-haven-1-grassland|Haven path, grassland|Something is baking up the path, and the breeze has come down to boast about it.
+end-haven-1-coast|Haven path, coastal|A thread of mint-tea steam wanders down the path, as if it knows the way and would like company.
+end-haven-1-island|Haven path, island|Slow clapping drifts down the path from the place ahead. It sounds a lot like an invitation.
+end-haven-1-tundra|Haven path, tundra|A chimney ahead puffs steam into the cold air, one small cloud at a time.
+end-haven-1-wetland|Haven path, wetland|The path meets the water here, and the boats going by look like the waving sort.
+end-haven-2-grassland|Haven sign, grassland|A little hand-painted sign says 'Rest Here'. The back of it has rather more to say.
+end-haven-2-coast|Haven sign, coastal|A little hand-painted sign says 'Rest Here'. The sea wind has pushed it over to say so sideways.
+end-haven-2-island|Haven sign, island|A little hand-painted sign says 'Rest Here', and a conch waits beside it for anyone who would like to be expected.
+end-wonder-1-coast|Wonder gates, coastal|Little lights drift about the gate ahead, as if deciding what shape to be.
+end-wonder-1-desert|Wonder gates, desert|The light ahead is fierce enough to make a gnome squint. Something wonderful is close, behind all that shimmer.
+end-wonder-1-forest|Wonder gates, forest|A bead of amber is set in the gate ahead, and there is something very small inside it.
+end-wonder-1-grassland|Wonder gates, grassland|Old stones stand at the gate ahead. They look like good listeners.
+end-wonder-1-island|Wonder gates, island|A tiny maze is carved on the gate ahead, just the right size for one finger.
+end-wonder-1-mountain|Wonder gates, mountain|Goats watch from the rocks by the gate ahead. One of them is wearing a hat.
+end-wonder-1-rainforest|Wonder gates, rainforest|The gate ahead is covered in old carvings, the sort that come up nicely in a rubbing.
+end-wonder-1-wetland|Wonder gates, wetland|By the gate ahead, the done thing seems to be standing very still on one leg.
+end-wonder-2-coast|Wonder hush, coastal|The air goes quiet, and the shells along the path look as if they know why.
+end-wonder-2-desert|Wonder hush, desert|The air goes quiet and the warm wind waits, as if it were expecting a question.
+end-wonder-2-forest|Wonder hush, forest|The wood goes quiet, the way a room does when someone is about to speak. Best not to stomp.
+end-wonder-2-grassland|Wonder hush, grassland|The air goes quiet, but the ground has something to say if you ask it properly.
+end-wonder-2-island|Wonder hush, island|The air goes quiet and the sky goes dim, waiting for the first star to turn up.
+end-wonder-2-mountain|Wonder hush, mountain|The air goes thin and quiet up here, and the wind brings smells from the place ahead.
+end-wonder-2-rainforest|Wonder hush, rainforest|Even the drips go quiet here, as if the place ahead were about to speak. It rewards a good long sit.
+end-wonder-2-wetland|Wonder hush, wetland|The air goes quiet enough to hear wings going over, one beat at a time.
+end-delve-1-coast|Mine mouth, coastal|The mouth of the place ahead is wet at the edges, with a tide line on the rock for those who can read one.
+end-delve-1-desert|Mine mouth, desert|The mouth of the place ahead breathes a cool draught into the heat. It is worth knowing which way.
+end-delve-1-mountain|Mine mouth, mountain|The way ahead drops off into the dark and a long, patient echo. A pebble would know how far.
+end-delve-1-rainforest|Mine mouth, rainforest|The mouth of the place ahead is green and dark, and sounds as if somebody might be home.
+end-delve-2-forest|Lantern line, forest|A line of old, forgotten lanterns leads to the place ahead. The first one is waiting for a light.
+end-delve-2-wetland|Lantern line, wetland|A line of old lanterns stops at the water's edge. From here on, a light would have to float.
+end-delve-2-rainforest|Lantern line, rainforest|A line of old lanterns leads to the place ahead, all of them empty. The fireflies nearby have noticed.
+end-delve-2-desert|Lantern line, desert|A line of old lanterns leads to the place ahead, burning low and sooty. Their wicks want a trim.
+end-delve-2-island|Lantern line, island|A line of old lanterns leads to the place ahead. The gulls have taken a great interest in the wicks.
+end-lair-1-desert|Lair approach, desert|The heat haze ahead ripples oddly. Something big is thinking about you from inside it.
+end-lair-1-island|Lair approach, island|The sand goes silent. Something big has dragged its tail across the path, and not long ago.
+end-lair-1-mountain|Lair approach, mountain|The ridge goes silent. Something big is on the other side of it, thinking about you.
+end-lair-2-coast|Lair threshold, coastal|Wide, quiet shallows where something glows in slow pulses. The kind of place a very large friend might sleep.
+end-lair-2-desert|Lair threshold, desert|A wide, scuffed circle of sand with a deep round rut rolled through it. A very large friend has been busy.
+end-lair-2-forest|Lair threshold, forest|A wide, scuffed circle of earth, dusted here and there with wing-scales. The kind of place a very large friend might sleep.
+end-lair-2-mountain|Lair threshold, mountain|A wide, scuffed circle of earth, crossed by footprints much bigger than yours.
+end-lair-2-rainforest|Lair threshold, rainforest|A wide clearing strung with long web threads. The kind of place a very large friend might sleep.
+end-lair-2-tundra|Lair threshold, tundra|A wide, scuffed circle of frosty ground, and a slow snoring from somewhere close. A very large friend is asleep.
+end-lair-2-wetland|Lair threshold, wetland|A wide, scuffed circle of mud, with tracks leading away from it sideways.

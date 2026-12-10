@@ -633,6 +633,7 @@ function florist_start(array $u, array $shop): array
     db_insert('florist_shifts', ['user_id' => $uid, 'shop_id' => (int)$shop['id'], 'npc_id' => (int)$who['id'], 'started_at' => now(), 'ready_at' => gmdate('Y-m-d H:i:s', gclock_on() ? time() : time() + $secs)]);   // sleep-days: the game time was already charged (and may carry to tomorrow)
     flower_daily_add($uid, 'shift');
     db()->commit();
+    if (gclock_on()) return [true, '🌷 You tie on an apron and work a shift with ' . $who['name'] . ' (' . ($energy ? '−' . $energy . ' ⚡, ' : '') . florist_shift_span() . '). Collect your thanks.'];   // the game time is spent at once, so the shift is already over
     return [true, '🌷 You tie on an apron and start a ' . nice_time($secs) . ' shift with ' . $who['name'] . ($energy ? ' (−' . $energy . ' ⚡)' : '') . '. Collect your thanks when it’s done.'];
 }
 
@@ -687,6 +688,13 @@ function florist_collect(array $u, int $shiftId): array
     return [true, '🌷 Shift done! ' . ($npc ? $npc['name'] . ' gives you ' : 'You get ') . ($names ? implode(', ', $names) : 'a warm thank-you') . ' (+' . $xp . ' XP' . ($npc && $fr ? ', +' . $fr . ' friendship' : '') . ').'];
 }
 
+/** How long a shift takes on the game clock, in words: "8 game hours" (the time_shift cost that florist_start() charges). */
+function florist_shift_span(): string
+{
+    $m = gclock_time_cost('shift');
+    return $m > 0 && $m % 60 === 0 ? intdiv($m, 60) . ' game hour' . ($m === 60 ? '' : 's') : $m . ' game minutes';
+}
+
 /** The volunteering box on a florist's shop page (HTML). */
 function florist_panel(array $u, array $shop, bool $open): string
 {
@@ -694,8 +702,9 @@ function florist_panel(array $u, array $shop, bool $open): string
     $act = florist_active($uid);
     $left = florist_shifts_left($uid);
     $mins = max(1, (int)setting('florist_minutes'));
-    $h = '<section class="box florist" id="volunteer"><h2>🌷 Volunteer for ' . $mins . ' minutes</h2>'
-        . '<p class="help">Lend a hand at the counter: tie bunches, sweep petals, water the buckets. It takes ' . $mins . ' game minutes and ⚡' . (int)setting('florist_energy')
+    $game = gclock_on();   // on the game clock a shift takes the long-job time (time_shift, 8 game hours to start with), not florist_minutes
+    $h = '<section class="box florist" id="volunteer"><h2>🌷 Volunteer for ' . ($game ? 'a shift' : $mins . ' minutes') . '</h2>'
+        . '<p class="help">Lend a hand at the counter: tie bunches, sweep petals, water the buckets. It takes ' . ($game ? florist_shift_span() . ' (whatever runs past 22:00 waits until after your next sleep)' : $mins . ' minutes') . ' and ⚡' . (int)setting('florist_energy')
         . '. You earn XP, the florist’s friendship and a small bundle of cut flowers for arranging. ' . $left . ' shift' . ($left === 1 ? '' : 's') . ' left today.</p>';
     $act_here = $act && (int)$act['shop_id'] === (int)$shop['id'];
     if ($act) {
@@ -742,7 +751,7 @@ function flowers_ensure_shops(): void
     $burrows = (int)q_val("SELECT id FROM locations WHERE slug = 'rootling-burrows'") ?: $hub;
     $ea = (int)q_val("SELECT id FROM locations WHERE slug = 'market-ea'");
     $sites = [
-        ['petalpins-posies', 'Petalpin’s Posies', $hub, 'The florist at Mossbottom Market: buckets of cut flowers, string, scissors and a counter that smells wonderful. Gnomes are always welcome to lend a hand for half an hour.', null, $meadow, $burrows,
+        ['petalpins-posies', 'Petalpin’s Posies', $hub, 'The florist at Mossbottom Market: buckets of cut flowers, string, scissors and a counter that smells wonderful. Gnomes are always welcome to lend a hand for a shift.', null, $meadow, $burrows,
             [['Petalpin Greenfinger', 'Mouse', 'Warm', 'Opens the buckets at dawn and talks to every bloom by name.'], ['Marigold Tuftwhistle', 'Hedgehog', 'Cheerful', 'Makes the best ribbon bows in the Hollow and will tell you so.'], ['Nocturne', 'Moth', 'Dreamy', 'Works nights, tending the moon-flowers that only open after dark.']]],
         ['blossom-and-bough', 'Blossom & Bough', $ea, 'A tiny florist beside the Blossomreach market, full of branches in bloom and cut flowers from the eastern gardens. Volunteers are fed tea.', 'EA', $ea, $ea,
             [['Sakuya Brushwick', 'Toad', 'Proud', 'Arranges every vase as if the emperor were coming to tea.'], ['Haru Pennywhistle', 'Beetle', 'Eager', 'Sweeps petals, waters buckets and is always asking if there is anything else to do.'], ['Yoru Quillmoss', 'Mouse', 'Sleepy', 'Takes the night shift and snoozes among the chrysanthemums.']]],

@@ -682,6 +682,7 @@ function trek_apply_final_texts(): int
             q('UPDATE trek_texts SET status = ? WHERE id = ?', ['done', $r['id']]);
         }
     }
+    trek_sync_book_pages();   // the finished book.* texts reach their Almanac pages too
     return $n;
 }
 
@@ -727,6 +728,7 @@ function trek_apply_text_204(): int
             $n++;
         }
     }
+    trek_sync_book_pages();   // book.ch1 and book.gloomtooth were reworked: their Almanac pages follow
     return $n;
 }
 
@@ -881,6 +883,39 @@ function trek_text(string $key, array $vars = []): string
 function trek_text_written(string $key): bool
 {
     return trim((string)(trek_text_row($key)['body'] ?? '')) !== '';
+}
+
+/** The shouted first lines the Chapter III book.* drafts shipped with until 3.0.01 (they repeated the page title): slot => line. Kept so a world that still holds one is recognised. */
+const TREK_BOOK_OLD_HEADS = ['ch3' => 'THE HUMMING DEEP', 'deeprock' => 'THE DEEP ROCK FOLK', 'gneiss' => 'OLD GNEISS', 'lodge' => 'THE WARDEN’S LODGE', 'tally' => 'THE TALLY WALL', 'holler' => 'OLD HOLLER'];
+
+/**
+ * 3.0.01: every Treks Almanac page shows the text of its book.* slot. The pages start as the draft (trek_import) and the text passes only wrote trek_texts,
+ * so half the pages were left on their first draft. A page is changed only while it still holds a text we shipped (a draft or an earlier final):
+ * a page somebody edited by hand is left alone. Safe to run again. Returns the pages changed.
+ */
+function trek_sync_book_pages(): int
+{
+    $shipped = [trek_drafts(), trek_kv_file('trek_final_200.txt'), trek_kv_file('trek_final_204.txt')];
+    $n = 0;
+    foreach (q("SELECT text_key, body FROM trek_texts WHERE text_key LIKE 'book.%'")->fetchAll() as $r) {
+        $key = (string)$r['text_key'];
+        $slug = substr($key, 5);
+        $body = trim((string)$r['body']);
+        if ($body === '') continue;
+        $page = q_one('SELECT id, body FROM encyclopedia_entries WHERE unlock_key = ?', ['trek:' . $slug]);
+        if (!$page) continue;
+        $cur = trim((string)$page['body']);
+        if ($cur === $body) continue;
+        $ours = $cur === '✏️ To write';
+        foreach ($shipped as $set) {
+            $t = trim((string)($set[$key] ?? ''));
+            if ($t !== '' && ($cur === $t || (isset(TREK_BOOK_OLD_HEADS[$slug]) && $cur === TREK_BOOK_OLD_HEADS[$slug] . "\n" . $t))) $ours = true;
+        }
+        if (!$ours) continue;
+        q('UPDATE encyclopedia_entries SET body = ? WHERE id = ?', [$body, $page['id']]);
+        $n++;
+    }
+    return $n;
 }
 
 /** After Joshua saves a book.* text, keep the matching Almanac page in step. */

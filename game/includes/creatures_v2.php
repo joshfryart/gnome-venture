@@ -88,16 +88,15 @@ function creatures_v2_lairs(): int
         world_v2_lair_boss_level($slug, $lv);
         q('UPDATE creatures SET name = ?, description = ?, cond = ? WHERE id = ?', [$name, $desc, $cond !== '' ? $cond : null, $cid]);
         q('DELETE FROM creature_drops WHERE creature_id = ?', [$cid]);
-        $names = [];
         foreach (pfc_parse_drops($drops) as $e) {
             if ($e['special'] !== '') { db_insert('creature_drops', ['creature_id' => $cid, 'special' => $e['special'], 'chance' => $e['chance']]); continue; }
             $iid = pfc_item_for_drop($e['name']);
             if (!$iid) continue;   // every name is a shipped item or one of CREATURES_V2_ITEMS (tests/creatures_v2.php)
             db_insert('creature_drops', ['creature_id' => $cid, 'item_id' => $iid, 'chance' => $e['chance']]);
-            $names[] = $e['name'];
         }
+        $can = creature_drops_line($cid);   // 3.0.01: from the rows just made: the real item names (Kola Nuts) and the gardening guide
         q('UPDATE encyclopedia_entries SET title = ?, body = ?, sort_order = ? WHERE unlock_key = ?',
-          [$name, $desc . "\n\n[b]Found in:[/b] " . $lair . ' only · [b]Level:[/b] ' . $lv . ($names ? "\n[b]Can drop:[/b] " . implode(', ', $names) . '.' : ''), $lv, 'creature:' . $slug]);
+          [$name, $desc . "\n\n[b]Found in:[/b] " . $lair . ' only · [b]Level:[/b] ' . $lv . ($can !== '' ? "\n" . $can : ''), $lv, 'creature:' . $slug]);
         $n++;
     }
     return $n;

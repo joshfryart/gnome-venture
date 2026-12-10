@@ -106,7 +106,7 @@ function mentors120_upgrade(): void
 function mentors120_pages(): void
 {
     $pages = [
-        'pmentor:graduate' => ['Mentor’s Guidance', 'A mentor showed you the ropes. You reached the level where a newcomer stands on their own two boots, and the Hollow noticed.', 'Ask an experienced gnome to be your mentor (Gnome friends → Gnome mentor).', 61],
+        'pmentor:graduate' => ['Mentor’s Guidance', 'A mentor showed you the ropes. You reached the level where a newcomer stands on their own two boots, and the Hollow noticed.', 'Ask an experienced gnome to be your mentor (Friends → Gnome mentor).', 61],
         'pmentor:mentor' => ['A Newcomer Grown', 'You guided a newcomer all the way to their own feet. Every Hollow garden was once somebody’s first.', 'Mentor a newcomer until they graduate.', 62],
     ];
     foreach ($pages as $key => [$title, $body, $hint, $sort]) {

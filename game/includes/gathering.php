@@ -13,7 +13,7 @@ require_once __DIR__ . '/road_life.php';   // v1.9.3: cond tags (rain brings mus
 
 const GATHER_RARITY = ['common' => [1, 60], 'uncommon' => [2, 30], 'rare' => [3, 15]];   // [tool tier needed, weight]
 
-const GATHER_TOOL_NOUN = ['forage' => 'foraging knife', 'pick' => 'rock pick', 'net' => 'bug net', 'bucket' => 'tide bucket', 'axe' => 'axe', 'rod' => 'fishing rod'];   // axe, rod: v0.7.81
+const GATHER_TOOL_NOUN = ['forage' => 'foraging knife', 'pick' => 'rock pick', 'net' => 'bug net', 'bucket' => 'tide bucket', 'axe' => 'axe', 'rod' => 'fishing rod', 'lantern' => 'lantern'];   // axe, rod: v0.7.81; lantern: the tool of four Sights (it gathers nothing, so no Gather box shows it)
 const GATHER_CHAPTER = ['forage' => 'Foraging', 'pick' => 'Rocks & Minerals', 'net' => 'Shed by Bugs', 'bucket' => 'Tide Pools', 'axe' => 'Logging', 'rod' => 'Fishing'];   // v0.7.81
 
 /** Add any gatherables from includes/data/gatherables.txt that aren't in the game yet (items, rows, Almanac pages). */

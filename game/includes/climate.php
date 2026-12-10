@@ -44,13 +44,39 @@ const CLIMATE_DEFAULTS = [
 
 const CLIMATE_KINDS = ['vegetable', 'fruit', 'tree', 'nut', 'grain', 'herb', 'spice', 'legume', 'tuber', 'flower', 'cover'];
 
-/** Fill in missing climates (fresh worlds and upgrades) and trim old full sentences down to the flavour name. */
-function ensure_climates(): void
+/** The regions' half of ensure_climates(). The catalog import calls it too, so a new world's region pages can print climate_text(). */
+function ensure_region_climates(): void
 {
     foreach (CLIMATE_DEFAULTS as $code => [$name, $fx]) {
         q("UPDATE regions SET climate = ? WHERE code = ? AND (climate IS NULL OR climate = '')", [$fx, $code]);
         q("UPDATE regions SET climate_trait = ? WHERE code = ? AND climate_trait LIKE ?", [$name, $code, $name . ':%']);
     }
+}
+
+/**
+ * The Climate line of a region's Almanac page: always climate_text(), so the page says what the game does.
+ * catalog.php stores it when the page is made; book.php prints it fresh, so an Admin edit of a climate reaches the page too.
+ */
+function climate_page_line(array $region): string
+{
+    if (setting('climate_on') !== '1') return '[b]Climate:[/b] ' . trim(strtok((string)($region['climate_trait'] ?? ''), ':') ?: '');   // climates switched off: the name only, no effects
+    return '[b]Climate:[/b] ' . climate_text($region);
+}
+
+/** A region page body with its stored Climate line swapped for today's (book.php). A page with no such line is returned as it is. */
+function climate_page_body(string $body, string $unlockKey): string
+{
+    if (!str_starts_with($unlockKey, 'region:') || !str_contains($body, '[b]Climate:[/b]')) return $body;
+    $r = q_one('SELECT id, climate_trait FROM regions WHERE LOWER(code) = ?', [strtolower(substr($unlockKey, 7))]);
+    if (!$r) return $body;
+    $line = climate_page_line($r);
+    return (string)preg_replace_callback('/^\[b\]Climate:\[\/b\][^\n]*/mu', fn($m) => $line, $body, 1);
+}
+
+/** Fill in missing climates (fresh worlds and upgrades) and trim old full sentences down to the flavour name. */
+function ensure_climates(): void
+{
+    ensure_region_climates();
     require_once __DIR__ . '/gardens.php';
     ensure_plant_climates();
 }

@@ -43,7 +43,7 @@ function ensure_crafts(): int
     q("UPDATE recipes SET slug = (SELECT slug FROM items WHERE items.id = recipes.output_item_id) WHERE slug IS NULL");
     foreach (catalog_lines('crafts.txt') as $r) {
         if (count($r) < 6) continue;
-        [$slug, $name, $cat, $makes, $ingr, $energy] = $r;
+        [$slug, $name, $cat, $makes, $ingr, $energy] = $r;   // an optional 7th field is the recipe's own Almanac text (craft_page_texts)
         if (!isset(CRAFT_CATEGORIES[$cat]) || q_val('SELECT 1 FROM recipes WHERE slug = ?', [$slug])) continue;
         [$outSlug, $outQty] = array_map('trim', explode(':', $makes) + [1 => 1]);
         $outId = item_id_by_slug($outSlug);
@@ -67,11 +67,71 @@ function ensure_crafts(): int
         if (q_val('SELECT 1 FROM encyclopedia_entries WHERE unlock_key = ?', [$key])) continue;
         $cat = CRAFT_CATEGORIES[$r['category']] ?? CRAFT_CATEGORIES['cooking'];
         db_insert('encyclopedia_entries', ['chapter' => 'Recipes', 'category' => $r['category'] === 'pantry' ? 'Preserves' : $cat[0], 'title' => $r['name'],
-            'body' => $r['description'] . "\n\n[b]Makes:[/b] " . (int)$r['output_qty'] . ' × ' . $r['out_name']
+            'body' => craft_page_prose((string)$r['slug'], (string)$r['description']) . "\n\n[b]Makes:[/b] " . (int)$r['output_qty'] . ' × ' . $r['out_name']
                 . "\n[b]Needs:[/b] " . recipe_ingredient_text((string)$r['ingredients']),
             'unlock_key' => $key, 'hint' => 'Collect every ingredient, then make it.', 'sort_order' => 0]);
     }
+    recipe_pages_name_ingredients();
     return $added;
+}
+
+/** A recipe's own Almanac text where it has one. The Worm Bin's recipe is made in games.php, so its text lives here; the rest are the 7th field of crafts.txt. */
+const CRAFT_PAGE_TEXT = [
+    'worm-bin' => 'Earthworms set to work on a little Plain Compost. What they leave behind is Worm Castings. {item}',
+];
+
+/** Recipe slug => its own Almanac text, from the optional 7th field of data/crafts.txt and CRAFT_PAGE_TEXT. */
+function craft_page_texts(): array
+{
+    static $texts = null;
+    if ($texts !== null) return $texts;
+    require_once __DIR__ . '/catalog.php';
+    $texts = CRAFT_PAGE_TEXT;
+    foreach (catalog_lines('crafts.txt') as $r) if (($r[6] ?? '') !== '') $texts[$r[0]] = $r[6];
+    return $texts;
+}
+
+/**
+ * The prose of a recipe's Almanac page. Most recipes show what their item says. A recipe that is one of several ways to make an item can have its own text,
+ * so the page talks about what goes into this one: {item} stands for the item's whole description, {rest} for the description after its first sentence.
+ */
+function craft_page_prose(string $slug, string $itemText): string
+{
+    $text = craft_page_texts()[$slug] ?? '';
+    if ($text === '') return $itemText;
+    $cut = strpos($itemText, '. ');
+    return trim(strtr($text, ['{item}' => $itemText, '{rest}' => $cut === false ? '' : substr($itemText, $cut + 2)]));
+}
+
+/**
+ * A recipe page is written once, and an ingredient item made after it (a creature part, say) was printed as its slug in the Needs line.
+ * This puts the item's name there once the item exists. Only a "N × slug" that still reads exactly so is changed. Safe to repeat.
+ */
+function recipe_pages_name_ingredients(): int
+{
+    $n = 0;
+    $ingredients = [];
+    foreach (q("SELECT e.id, e.body, e.unlock_key FROM encyclopedia_entries e WHERE e.unlock_key LIKE 'recipe:%' AND e.body LIKE '%[b]Needs:[/b] %'")->fetchAll() as $row) {
+        $body = (string)$row['body'];
+        $at = strrpos($body, '[b]Needs:[/b] ') + strlen('[b]Needs:[/b] ');
+        $end = strpos($body, "\n", $at);
+        $line = $end === false ? substr($body, $at) : substr($body, $at, $end - $at);
+        if (!preg_match('/ × [a-z0-9]+(-[a-z0-9]+)*(, |$)/u', $line)) continue;   // nothing that looks like a slug
+        if (!$ingredients) foreach (q('SELECT slug, ingredients FROM recipes WHERE slug IS NOT NULL')->fetchAll() as $r) $ingredients[(string)$r['slug']] = json_decode((string)$r['ingredients'], true) ?: [];
+        $mine = $ingredients[substr((string)$row['unlock_key'], 7)] ?? [];
+        $parts = explode(', ', $line);
+        foreach ($parts as $i => $part) {
+            [$qty, $slug] = explode(' × ', $part, 2) + [1 => ''];
+            if (!isset($mine[$slug]) || part_key($slug)) continue;
+            $name = (string)q_val('SELECT name FROM items WHERE slug = ?', [$slug]);
+            if ($name !== '') $parts[$i] = $qty . ' × ' . $name;
+        }
+        $new = implode(', ', $parts);
+        if ($new === $line) continue;
+        q('UPDATE encyclopedia_entries SET body = ? WHERE id = ?', [substr($body, 0, $at) . $new . ($end === false ? '' : substr($body, $end)), $row['id']]);
+        $n++;
+    }
+    return $n;
 }
 
 function recipe_ingredient_text(string $json): string

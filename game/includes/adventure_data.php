@@ -118,14 +118,31 @@ const DIFFICULTY_LEVELS = [
     'hard'   => ['base' => 20, 'range' => 10, 'fixed' => 1],  // level 20–30
 ];
 
+/** The description column of data/gatherables.txt, slug => text: what ensure_gatherables() (gathering.php) writes on a find's item and Almanac page. */
+function gatherable_texts(): array
+{
+    static $t = null;
+    if ($t !== null) return $t;
+    $t = [];
+    $file = __DIR__ . '/data/gatherables.txt';
+    foreach (is_file($file) ? file($file, FILE_IGNORE_NEW_LINES) : [] as $line) {
+        $line = trim($line);
+        if ($line === '' || $line[0] === '#') continue;
+        $f = array_map('trim', explode('|', $line));
+        if (count($f) >= 8 && $f[7] !== '') $t[$f[0]] = $f[7];
+    }
+    return $t;
+}
+
 function import_adventure(array $regions, array $regionIds, array $regionById, array &$stats): void
 {
     // ----- Landscape finds
+    $gtext = gatherable_texts();   // 3.0.01: a find that is also a gatherable reads the same on the item and on its Almanac page
     foreach (LANDSCAPE_FINDS as $land => $finds) {
         foreach ($finds as [$name, $desc]) {
             if (!q_val('SELECT 1 FROM items WHERE slug = ?', [slugify($name)])) {
                 db_insert('items', ['name' => $name, 'slug' => slugify($name), 'category' => 'forage', 'rarity' => 15,
-                    'base_price' => 12, 'description' => $desc]);
+                    'base_price' => 12, 'description' => $gtext[slugify($name)] ?? $desc]);
                 $stats['items']++;
             }
         }
@@ -438,13 +455,11 @@ function import_creatures_txt(array &$stats, string $file = 'creatures.txt'): vo
             'dmg_die' => $sizeDie[$size] ?? 6, 'dmg_bonus' => intdiv($level, 4),
             'xp' => (int)round($level * 6 * $m), 'description' => $desc, 'cond' => $cond !== '' ? $cond : null,
         ]);
-        $names = [];
         foreach (explode(',', $drops) as $d) {
             [$dname, $chance] = array_map('trim', explode(':', $d) + [1 => 50]);
             if ($dname === '') continue;
             if ($dname[0] === '*') {
                 db_insert('creature_drops', ['creature_id' => $cid, 'special' => substr($dname, 1), 'chance' => (int)$chance]);
-                $names[] = $dname === '*seed' ? 'a local seed' : 'a gardening guide';
                 continue;
             }
             $iid = pfc_item_for_drop($dname);
@@ -455,18 +470,95 @@ function import_creatures_txt(array &$stats, string $file = 'creatures.txt'): vo
                 $stats['items']++;
             }
             db_insert('creature_drops', ['creature_id' => $cid, 'item_id' => $iid, 'chance' => (int)$chance]);
-            $names[] = $dname;
         }
         $sizeLabel = ['small' => 'Small Creatures', 'medium' => 'Medium Creatures', 'large' => 'Large Creatures', 'boss' => 'Legendary Creatures'][$size] ?? 'Creatures';
         if (!q_val('SELECT 1 FROM encyclopedia_entries WHERE unlock_key = ?', ['creature:' . $slug])) {
+            $trek = $lands === 'trek';   // 3.0.01: a trek creature (trek_creatures*.txt) is met on the Withering trek only, and a trek fight can only be won
+            $can = creature_drops_line($cid);   // 3.0.01: from the drop rows just made, so the page names the real items
             db_insert('encyclopedia_entries', ['chapter' => 'Creatures', 'category' => $sizeLabel, 'title' => $name,
-                'body' => $desc . "\n\n[b]Found in:[/b] " . ($lands === 'any' ? 'every landscape' : str_replace(',', ', ', $lands))
-                    . " · [b]Level:[/b] $level" . ($names ? "\n[b]Can drop:[/b] " . implode(', ', $names) . '.' : ''),
-                'unlock_key' => 'creature:' . $slug, 'hint' => 'Defeat or befriend it on an adventure.', 'sort_order' => $level]);
+                'body' => $desc . "\n\n[b]Found in:[/b] " . ($trek ? 'the Withering trek' : ($lands === 'any' ? 'every landscape' : str_replace(',', ', ', $lands)))
+                    . " · [b]Level:[/b] $level" . ($can !== '' ? "\n" . $can : ''),
+                'unlock_key' => 'creature:' . $slug, 'hint' => $trek ? CREATURE_HINT_TREK : 'Defeat or befriend it on an adventure.', 'sort_order' => $level]);
             $stats['pages']++;
         }
         $stats['creatures'] = ($stats['creatures'] ?? 0) + 1;
     }
+}
+
+/** 3.0.01 (Almanac review): the locked-page hint of a creature of the Withering trek. Trek creatures are never on a road, and a trek fight has no befriending. */
+const CREATURE_HINT_TREK = 'Defeat it on the Withering trek.';
+
+/**
+ * 3.0.01 (Almanac review): what a creature can drop, as the Almanac says it, read from its creature_drops rows: the real item names (a drop written "Heather"
+ * in a data file is the item Cut Heather), in the order the rows were made, each once. A drop that only falls in some regions, or only up to or from a
+ * fight level, says so, unless another row of the same item is open. [] = no drops.
+ */
+function creature_drop_names(int $cid): array
+{
+    static $regions = null;
+    $by = [];
+    foreach (q('SELECT d.special, d.reg, d.lvmin, d.lvmax, i.name FROM creature_drops d LEFT JOIN items i ON i.id = d.item_id WHERE d.creature_id = ? ORDER BY d.id', [$cid])->fetchAll() as $d) {
+        $special = (string)($d['special'] ?? '');
+        $label = $special !== '' ? ($special === 'seed' ? 'a local seed' : 'a gardening guide') : (string)($d['name'] ?? '');
+        if ($label === '') continue;
+        $notes = [];
+        $reg = (string)($d['reg'] ?? '');
+        if ($reg !== '') {
+            if ($regions === null) {
+                $regions = [];
+                foreach (q('SELECT code, gnomish_name FROM regions')->fetchAll() as $r) $regions[(string)$r['code']] = (string)$r['gnomish_name'];
+            }
+            $in = array_map(fn($c) => $regions[trim($c)] ?? trim($c), explode('/', $reg));
+            $last = array_pop($in);
+            $notes[] = ($in ? implode(', ', $in) . ' and ' : '') . $last . ' only';
+        }
+        $min = $d['lvmin'] === null || $d['lvmin'] === '' ? null : (int)$d['lvmin'];
+        $max = $d['lvmax'] === null || $d['lvmax'] === '' ? null : (int)$d['lvmax'];
+        if ($min !== null && $max !== null) $notes[] = 'at level ' . $min . ' to ' . $max;
+        elseif ($min !== null) $notes[] = 'at level ' . $min . ' or above';
+        elseif ($max !== null) $notes[] = 'at level ' . $max . ' or below';
+        $note = implode(', ', $notes);
+        if (!isset($by[$label])) $by[$label] = [];
+        if ($by[$label] === [''] || $note === '') $by[$label] = [''];   // an open row: no note
+        elseif (!in_array($note, $by[$label], true)) $by[$label][] = $note;
+    }
+    $out = [];
+    foreach ($by as $label => $notes) $out[] = $label . ($notes === [''] ? '' : ' (' . implode('; ', $notes) . ')');
+    return $out;
+}
+
+/** The "[b]Can drop:[/b] ..." line of a creature's Almanac page ('' when it drops nothing). */
+function creature_drops_line(int $cid): string
+{
+    $names = creature_drop_names($cid);
+    return $names ? '[b]Can drop:[/b] ' . implode(', ', $names) . '.' : '';
+}
+
+/**
+ * Writes the creature's real drops on its Almanac page: the Can drop line is replaced, or added under the Found in line when the page has none.
+ * Only that line is touched, so prose an admin wrote stays. Returns true when the page changed.
+ */
+function creature_page_drops(string $slug): bool
+{
+    $cid = (int)q_val('SELECT id FROM creatures WHERE slug = ?', [$slug]);
+    $page = q_one('SELECT id, body FROM encyclopedia_entries WHERE unlock_key = ?', ['creature:' . $slug]);
+    if (!$cid || !$page) return false;
+    $line = creature_drops_line($cid);
+    if ($line === '') return false;
+    $body = (string)$page['body'];
+    $tag = '[b]Can drop:[/b]';
+    $pos = strpos($body, $tag);
+    if ($pos !== false) {
+        $end = strpos($body, "\n", $pos);
+        $new = substr($body, 0, $pos) . $line . ($end === false ? '' : substr($body, $end));
+    } elseif (str_contains($body, '[b]Found in:[/b]')) {
+        $new = rtrim($body) . "\n" . $line;
+    } else {
+        return false;
+    }
+    if ($new === $body) return false;
+    q('UPDATE encyclopedia_entries SET body = ? WHERE id = ?', [$new, $page['id']]);
+    return true;
 }
 
 /**
@@ -552,12 +644,12 @@ function import_pf_creatures(array &$stats): int
     $sizeDef = ['small' => 0, 'medium' => 1, 'large' => 2, 'boss' => 3];
     $sizeDie = ['small' => 4, 'medium' => 6, 'large' => 8, 'boss' => 10];
     $added = 0;
-    $give = function (int $cid, array $e, int $level, string $cname) use (&$stats): void {
+    $give = function (int $cid, array $e, int $level, string $cname) use (&$stats): bool {   // true = a drop row was added
         $row = ['creature_id' => $cid, 'chance' => $e['chance'], 'reg' => $e['reg'], 'lvmin' => $e['lvmin'], 'lvmax' => $e['lvmax']];
         if ($e['special'] !== '') {
-            if (q_val('SELECT 1 FROM creature_drops WHERE creature_id = ? AND special = ?', [$cid, $e['special']])) return;
+            if (q_val('SELECT 1 FROM creature_drops WHERE creature_id = ? AND special = ?', [$cid, $e['special']])) return false;
             db_insert('creature_drops', $row + ['special' => $e['special']]);
-            return;
+            return true;
         }
         $iid = pfc_item_for_drop($e['name']);
         if (!$iid) {
@@ -566,14 +658,17 @@ function import_pf_creatures(array &$stats): int
                 'description' => 'Dropped by the ' . $cname . '.']);
             $stats['items'] = ($stats['items'] ?? 0) + 1;
         }
-        if (q_val('SELECT 1 FROM creature_drops WHERE creature_id = ? AND item_id = ?', [$cid, $iid])) return;
+        if (q_val('SELECT 1 FROM creature_drops WHERE creature_id = ? AND item_id = ?', [$cid, $iid])) return false;
         db_insert('creature_drops', $row + ['item_id' => $iid]);
+        return true;
     };
     foreach (pfd_creature_rows(true) as $slug => $r) {
         $have = q_one('SELECT id, name, level FROM creatures WHERE slug = ?', [$slug]);
         if ($r['base']) {   // a base row: the old creature stays, only the extra drops are added
             if (!$have) continue;
-            foreach (pfc_parse_drops($r['drops']) as $e) $give((int)$have['id'], $e, (int)$have['level'], (string)$have['name']);
+            $new = false;
+            foreach (pfc_parse_drops($r['drops']) as $e) $new = $give((int)$have['id'], $e, (int)$have['level'], (string)$have['name']) || $new;
+            if ($new) creature_page_drops((string)$slug);   // 3.0.01: the page lists the extra drops too (it used to keep the line written before they were added)
             continue;
         }
         if ($have || !$r['name'] || !$r['size'] || !$r['lands']) continue;
@@ -586,16 +681,13 @@ function import_pf_creatures(array &$stats): int
             'dmg_die' => $sizeDie[$size] ?? 6, 'dmg_bonus' => intdiv($level, 4),
             'xp' => (int)round($level * 6 * $m), 'description' => (string)$r['desc'], 'cond' => ($cond !== '' && $cond !== '-' && $cond !== '=') ? $cond : null,
         ]);
-        $names = [];
-        foreach (pfc_parse_drops($r['drops']) as $e) {
-            $give($cid, $e, $level, (string)$r['name']);
-            $names[] = $e['special'] === 'seed' ? 'a local seed' : ($e['special'] === 'guide' ? 'a gardening guide' : $e['name']);
-        }
+        foreach (pfc_parse_drops($r['drops']) as $e) $give($cid, $e, $level, (string)$r['name']);
+        $can = creature_drops_line($cid);   // 3.0.01: the real item names, and which drops are for some regions only
         $sizeLabel = ['small' => 'Small Creatures', 'medium' => 'Medium Creatures', 'large' => 'Large Creatures', 'boss' => 'Legendary Creatures'][$size] ?? 'Creatures';
         if (!q_val('SELECT 1 FROM encyclopedia_entries WHERE unlock_key = ?', ['creature:' . $slug])) {
             db_insert('encyclopedia_entries', ['chapter' => 'Creatures', 'category' => $sizeLabel, 'title' => $r['name'],
                 'body' => $r['desc'] . "\n\n[b]Found in:[/b] " . ($r['lands'] === 'any' ? 'every landscape' : str_replace(',', ', ', $r['lands']))
-                    . " · [b]Level:[/b] $level" . ($names ? "\n[b]Can drop:[/b] " . implode(', ', array_unique($names)) . '.' : ''),
+                    . " · [b]Level:[/b] $level" . ($can !== '' ? "\n" . $can : ''),
                 'unlock_key' => 'creature:' . $slug, 'hint' => 'Defeat or befriend it on an adventure.', 'sort_order' => $level]);
             $stats['pages'] = ($stats['pages'] ?? 0) + 1;
         }

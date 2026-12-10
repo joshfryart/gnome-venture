@@ -1,45 +1,47 @@
 # Region | zone # | type | Gnomish name | flavour / what happens there
 # Types: haven (safe: rest, buff, special shop) · wonder (puzzle or event, special finds) · delve (hard multi-space side path) · lair (boss, set level)
+# A lair line starts with the map label "Boss lair." (the Almanac finds lair pages by it). Optional 6th column on a lair: its keeper's own text for the
+# creature and its Almanac page (lair_keeper_text(), landmarks.php); without one the keeper gets "The legendary keeper of <lair>." and the lair's line.
 NA|1|haven|The Sugar Shack|A gnome sugarhouse tapping maples. The air smells of syrup. Rest here and see what is on the shelf today.
 NA|2|wonder|Thousand Rings Stump|A hollow stump wide enough to hold a dance in. Read its rings well (Lore) and it may give up an old seed.
 NA|3|wonder|Lighthouse of the Lost Lantern|The lamp has gone out and the keeper cannot manage it alone. Help relight it and there is a find or two in it for you.
 NA|2|delve|Beaverdam Tunnels|A maze of lodges and flooded passages.
-NA|4|lair|Den of the Great White Owl|Boss lair. A great white owl guards the aurora fields, and hears a gnome coming a mile off.
+NA|4|lair|Den of the Great White Owl|Boss lair. A great white owl guards the aurora fields, and hears a gnome coming a mile off.|The legendary keeper of the Den of the Great White Owl. It guards the aurora fields on wings as quiet as snowfall, and nobody has yet crept up on it.
 NA|4|haven|Aurora Camp|A ring of tents under the northern lights. Stay the night and you wake with a Luck buff.
 CA|1|haven|Market of a Thousand Chilies|Spice stalls as far as the nose can follow, and a cocoa house for when it has had enough. Rest here and see what the stalls have today.
 CA|2|wonder|The Stepped Seed Temple|Old gnome terraces with a riddle carved into every step. The builders liked a visitor to earn the top.
 CA|3|wonder|Cenote of Echoes|A sunken pool that says everything back to you twice. Listen closely (Sense) and it tells you where the lost treasures lie.
 CA|2|delve|Jaguar Root Caves|Twisting caves under the jungle floor, where roots hang down like curtains and something large has left paw prints.
-CA|4|lair|Smokecap Caldera|Boss lair. A fire salamander sleeps in the crater.
+CA|4|lair|Smokecap Caldera|Boss lair. A fire salamander sleeps in the crater.|The legendary keeper of Smokecap Caldera: a fire salamander asleep in the crater, and far better left that way.
 CB|1|haven|Driftwood Tavern|Coconut water, music that never quite stops, and a long rest in the shade. See what the bar has today.
 CB|2|wonder|Sunken Gnome Galleon|A gnome galleon that went down with all its cargo. The reef has grown over it, but the old seed chests are still in there.
 CB|3|wonder|The Singing Waterfall|The water hums a tune nobody taught it. Rare flowers grow on the ledge behind the falls, for any gnome who can get there.
 CB|4|delve|Mangrove Root Maze|A tangle of arching roots over dark water, where every turn looks like the last one.
-CB|4|lair|Lair of the Hurricane Crab|Boss lair. Its shell is a whole island.
+CB|4|lair|Lair of the Hurricane Crab|Boss lair. Its shell is a whole island.|The legendary keeper of the Lair of the Hurricane Crab. Its shell is a whole island, and it does not care for visitors on the lawn.
 CB|2|haven|Turtle Nesting Beach|A quiet beach where gnomes shoo the gulls and see the turtle hatchlings safely down to the sea. A night here gives a Charm buff.
 SA|1|haven|Gaucho Gnome Ranch|A ranch on the open pampas, all fences and far horizons. Rest, ride, and see what the ranch has put out today.
 SA|2|wonder|The Sky City Ruins|Old stone walls high in the clouds, fitted so neatly that not a beard hair slips between the blocks. Their puzzles reward Lore.
 SA|3|wonder|Pink River Dolphin Pools|Rosy river dolphins with a soft spot for gnomes. Keep up and they lead you to hidden seeds.
 SA|4|wonder|The Mirror Salt Flat|After rain the whole flat turns to mirror and a gnome can walk on the sky. Telling up from down is a Sense trial.
 SA|3|delve|Anaconda Hollows|Long, winding creek paths where the logs are not always logs.
-SA|2|lair|Condor's Crag|Boss lair. A great condor rules these peaks, and has never yet been asked to share them.
+SA|2|lair|Condor's Crag|Boss lair. A great condor rules these peaks, and has never yet been asked to share them.|The legendary keeper of Condor's Crag: the Grand Condor, who rules the peaks and looks down on everything else.
 NWE|1|haven|Thatchtop Tearoom|Warm scones, a pot that is always full, and a good long rest under the thatch. The tearoom puts out a few things each day.
 NWE|1|wonder|The Standing Stones|Mossy stones that hum at dusk, each a little out of tune with the next. Working out why takes Lore.
 NWE|2|wonder|Fairy-ring Clearing|A ring of mushrooms that leads deeper into the mycelium.
 NWE|3|delve|Sea-cave Smugglers' Run|Sea caves the old smugglers knew by heart, wet to the roof at high tide.
-NWE|4|lair|Barrow of the Frost Toad|Boss lair. A great cold toad sits in an old mound, rimed with frost and in no mood for visitors.
+NWE|4|lair|Barrow of the Frost Toad|Boss lair. A great cold toad sits in an old mound, rimed with frost and in no mood for visitors.|The legendary keeper of the Barrow of the Frost Toad: a great cold toad in an old mound, who has not been warm in living memory.
 NWE|4|haven|Northern Lights Sauna|Steam, birch twigs and a long rest while the northern lights carry on overhead. A night here gives a Hardiness buff.
 SE|1|haven|Olive Press Piazza|Fresh bread, green oil still cloudy from the press, and a bench in the sun. See what the piazza has today.
 SE|2|wonder|Goat Path Vineyards|Steep terraces only goats and gnomes can manage. Help pick the grapes and the growers may part with a rare cutting.
 SE|3|wonder|The Labyrinth Isle|A hedge maze with a stone-gnome riddle at its heart.
 SE|3|delve|Pirate-gull Grottoes|Sea grottoes full of thieving gulls. Hold on to your hat, and anything in it.
-SE|4|lair|Forge of the Cinder Wyrm|Boss lair. A lava lizard lies curled in the throat of an old volcano, keeping it warm.
+SE|4|lair|Forge of the Cinder Wyrm|Boss lair. A lava lizard lies curled in the throat of an old volcano, keeping it warm.|The legendary keeper of the Forge of the Cinder Wyrm: a lava lizard curled up in an old volcano, keeping the fire in.
 SE|1|haven|Lemon Grove Monastery|Quiet monks tend herbs between the lemon trees and say very little, kindly. A night among them gives a Charm buff.
 EE|1|haven|Painted Egg House|A cottage painted all over like a festival egg, no two shutters alike. Rest, and see what is on the shelf today.
 EE|2|wonder|The Amber Woods|Amber with seeds caught inside, from summers long gone. It takes a sharp eye (Sense) to spot the good pieces.
 EE|3|wonder|Stork Chimney Village|Every chimney has a nest and every nest has opinions. The storks carry messages, and now and then an odd gift.
 EE|2|delve|Salt Mine Galleries|Halls carved out of solid salt by generations of gnome miners, chandeliers and all.
-EE|4|lair|Lair of the Grey Wolf King|Boss lair. The old grey wolf of the high ridges, who has never once looked away first.
+EE|4|lair|Lair of the Grey Wolf King|Boss lair. The old grey wolf of the high ridges, who has never once looked away first.|The legendary keeper of the Lair of the Grey Wolf King: the wolf of the high ridges, who hears a gnome's boots from two valleys off.
 MENA|1|haven|Spice Souk|A covered market where the lanes smell of cumin and the mint tea arrives without asking. Rest, and see what the stalls have today.
 MENA|2|wonder|The Hanging Garden Ruins|Terraced ruins where old crops still grow.
 MENA|3|wonder|Cedar Sanctuary|Ancient cedars, each as wide as a cottage and in no hurry at all. Roll up your sleeves (Grit) and tidy the grove, and they may drop you a little something.

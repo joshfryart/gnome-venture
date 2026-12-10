@@ -105,6 +105,53 @@ function town_key(string $town): string
     return $r ? strtolower((string)$r['code']) : 'x';
 }
 
+/** 3.0.01 (Almanac review): lore lines of data/towns.txt that were reworded: [town, old text, new text]. */
+const TOWN_LORE_REWORDED = [
+    ['Maizehollow', 'Maizehollow gnomes plant the three sisters together, corn, beans and squash, because, they say, sisters grow better side by side.',
+        'Maizehollow gnomes plant the three sisters together: corn, beans and squash. Sisters, they say, grow better side by side.'],
+    ['The Coralscatter', 'In the Coralscatter, island time is a real thing: the walk between villages takes longer, but you always find something on the way.',
+        'In the Coralscatter, island time is a real thing: every walk takes longer, but you come home with fuller pockets.'],
+];
+
+/**
+ * A reworded lore line replaces its old row in a world that has one (ensure_towns() adds a line it does not find, so without this the old and
+ * the new line would both stand on the Tales page). A line an admin changed is not the old text and is left alone. Safe to run again.
+ */
+function town_lore_reworded(): void
+{
+    foreach (TOWN_LORE_REWORDED as [$town, $old, $new]) {
+        foreach ([$old, $new] as $i => $text) {   // the old row takes the new text; then one row of the new text is enough
+            $ids = array_map('intval', q('SELECT id FROM town_lore WHERE region = ? AND text = ? ORDER BY id', [$town, $text])->fetchAll(PDO::FETCH_COLUMN));
+            if ($i === 0) { foreach ($ids as $id) q('UPDATE town_lore SET text = ? WHERE id = ?', [$new, $id]); continue; }
+            foreach (array_slice($ids, 1) as $id) q('DELETE FROM town_lore WHERE id = ?', [$id]);
+        }
+    }
+}
+
+/** The locked-page hint of a town's Tales page. The page turns up on a roll while reading (library_roll), so the hint says to keep reading. */
+function town_lore_hint(string $town): string
+{
+    return 'Read the local history in the library of ' . (str_starts_with($town, 'The ') ? 't' . substr($town, 1) : $town) . '. Now and then the whole Tales turn up between the pages.';
+}
+
+/** A "Tales of …" Almanac page per town from its lore lines (the body is always rebuilt). A hint that still reads as it was first written gets today's wording. */
+function town_lore_pages(): void
+{
+    foreach (town_names() as $town) {
+        $key = 'lore:' . town_key($town);
+        $body = implode("\n\n", q('SELECT text FROM town_lore WHERE region = ? ORDER BY id', [$town])->fetchAll(PDO::FETCH_COLUMN));
+        if ($body === '') continue;
+        $have = q_val('SELECT id FROM encyclopedia_entries WHERE unlock_key = ?', [$key]);
+        if ($have) {
+            q('UPDATE encyclopedia_entries SET body = ? WHERE id = ?', [$body, $have]);
+            q('UPDATE encyclopedia_entries SET hint = ? WHERE id = ? AND hint = ?', [town_lore_hint($town), $have, 'Read the local history in ' . $town . '’s library.']);
+        } else {
+            db_insert('encyclopedia_entries', ['chapter' => 'Towns', 'category' => 'Local lore', 'title' => 'Tales of ' . $town, 'body' => $body,
+                'unlock_key' => $key, 'hint' => town_lore_hint($town), 'sort_order' => 0]);
+        }
+    }
+}
+
 function ensure_towns(): void
 {
     require_once __DIR__ . '/catalog.php';
@@ -153,6 +200,7 @@ function ensure_towns(): void
     }
     // Places found only in one region
     $order = [];
+    town_lore_reworded();   // a reworded lore line replaces its old row instead of standing beside it
     foreach (catalog_lines('towns.txt') as $r) {
         if ($r[0] === 'S' && count($r) >= 8) {
             $order[$r[1]] = ($order[$r[1]] ?? 4) + 1;
@@ -166,18 +214,7 @@ function ensure_towns(): void
         }
     }
     // Almanac: a "Tales of …" page per town, unlocked by reading in its library, and a getting-started page for everyone
-    foreach (town_names() as $town) {
-        $key = 'lore:' . town_key($town);
-        $body = implode("\n\n", q('SELECT text FROM town_lore WHERE region = ? ORDER BY id', [$town])->fetchAll(PDO::FETCH_COLUMN));
-        if ($body === '') continue;
-        $have = q_val('SELECT id FROM encyclopedia_entries WHERE unlock_key = ?', [$key]);
-        if ($have) {
-            q('UPDATE encyclopedia_entries SET body = ? WHERE id = ?', [$body, $have]);
-        } else {
-            db_insert('encyclopedia_entries', ['chapter' => 'Towns', 'category' => 'Local lore', 'title' => 'Tales of ' . $town, 'body' => $body,
-                'unlock_key' => $key, 'hint' => 'Read the local history in ' . $town . '’s library.', 'sort_order' => 0]);
-        }
-    }
+    town_lore_pages();
     if (!q_val("SELECT 1 FROM encyclopedia_entries WHERE title = 'Town squares' AND chapter = 'General'")) {
         $eid = db_insert('encyclopedia_entries', ['chapter' => 'General', 'category' => 'Getting started', 'title' => 'Town squares',
             'body' => "🏘️ Every region’s market town has a [b]Town Square[/b], and so does Mossbottom. There’s always something to do: "

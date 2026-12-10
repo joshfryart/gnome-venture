@@ -50,7 +50,7 @@ feast-orchard-crumble|Orchard Crumble|apple:3,pear:2,plum:2,barley:2,garden-hone
 feast-summer-table|Long Summer Table|tomato:3,bell-pepper:2,basil:2,garlic:1,rice:2,black-bean:2|grit:3,nimble:3,charm:2|480|26|Enough for the whole street. Everyone brings a chair.|feast|45
 feast-berry-honey-cake|Berry and Honey Cake|strawberry:2,blueberry:2,raspberry:2,wheat:3,garden-honey:2,hazelnut:1|luck:4,charm:3|480|25|Three kinds of berries, your own honey, and a crunch of hazelnut on top.|feast|45
 # v0.9.7 regional feasts: each needs one or two of a region's treasure crops, so a far-off garden pays off. Same rules as above: Kitchen III, "feast-" slug, 480 minutes of buff.
-feast-maplewold-table|Maplewold Harvest Table|pecan:2,cranberry:1,pumpkin:2,potato:2,corn:2,wild-rice:1|hardiness:4,grit:3|480|22|Pecan-crusted squash, cranberry relish and wild rice: the Maplewold's whole autumn on one table.|feast|45
+feast-maplewold-table|Maplewold Harvest Table|pecan:2,cranberry:1,pumpkin:2,potato:2,corn:2,wild-rice:1|hardiness:4,grit:3|480|22|Pecan-crusted squash, cranberry relish and wild rice: the Maplewold’s whole autumn on one table.|feast|45
 feast-maizehollow-mole|Maizehollow Mole Feast|cacao:2,chili-pepper:2,corn:3,black-bean:2,tomatillo:1|grit:4,charm:3|480|21|Dark chocolate mole poured over steaming corn and beans. Sweet first, then a slow warm kick.|feast|45
 feast-isles-ackee-pot|Sunsprinkle Ackee Pot|ackee:2,nutmeg:1,plantain:2,sweet-potato:2,pigeon-pea:2,lime:1|nimble:4,luck:3|480|22|Golden ackee, sweet plantain and a grating of fresh nutmeg, simmered the island way.|feast|45
 feast-olivewhistle-supper|Olivewhistle Shore Supper|chestnut:2,caper:1,olive:2,artichoke:2,fava-bean:2,lemon:1,oregano:1|sense:4,charm:3|480|22|Roast chestnuts, olives and artichokes with lemon, eaten slowly while the sun goes down on the sea.|feast|45
@@ -117,10 +117,10 @@ rhubarb-jam|Rhubarb Jam|rhubarb:4||0|3|Pink, tart and stringy-in-a-good-way. The
 pumpkin-butter|Pumpkin Butter|pumpkin:2,cinnamon:1|hardiness:1|720|3|Smooth, orange and spiced. A thick spread for cold mornings.|preserve|1440|4
 passion-fruit-curd|Passion Fruit Curd|passion-fruit:3,hen-egg:2|charm:1|720|3|Yellow, zingy and silky. The seeds crackle softly.|preserve|1440|3
 lemon-curd|Lemon Curd|lemon:3,hen-egg:2|charm:1|720|3|Bright yellow, buttery and sharp. Eat it with a spoon, nobody is watching.|preserve|1440|3
-pluot-jam|Pluot Jam|pluot:4|luck:1|720|3|Made from a breeder's cross, plum-dark with an apricot glow.|preserve|1440|4
+pluot-jam|Pluot Jam|pluot:4|luck:1|720|3|Made from a breeder’s cross, plum-dark with an apricot glow.|preserve|1440|4
 nectaplum-jam|Nectaplum Jam|nectaplum:4|luck:1|720|3|Peach and plum in one jar, because somebody had the patience to cross them.|preserve|1440|4
 jostaberry-jam|Jostaberry Jam|jostaberry:4|luck:1|720|3|Half gooseberry, half blackcurrant, wholly its own jam. Nobody has agreed what to call the flavour.|preserve|1440|4
-bilberry-jam|Bilberry Jam|bilberries:5|sense:1|720|3|A wild forager's jam, dark blue and tasting of heath and sky.|preserve|1440|4
+bilberry-jam|Bilberry Jam|bilberries:5|sense:1|720|3|A wild forager’s jam, dark blue and tasting of heath and sky.|preserve|1440|4
 orange-marmalade|Orange Marmalade|orange:3|charm:1|720|3|Bitter-sweet shreds in amber jelly. A proper breakfast.|preserve|2880|3
 lime-marmalade|Lime Marmalade|lime:3|sense:1|720|3|Sharp green jelly with tiny golden strands. Tart enough to clear a stuffy head.|preserve|2880|3
 grapefruit-marmalade|Grapefruit Marmalade|grapefruit:3||0|3|Pink-gold, pleasantly bitter. An acquired taste people acquire quickly.|preserve|2880|3
@@ -179,7 +179,7 @@ kombucha|Kombucha|tea:2,sugarcane:1|sense:1|1080|6|A tangy, fizzing tea with a f
 tepache|Tepache|pineapple:2,sugarcane:1|nimble:1|1080|5|Cloudy, fizzy pineapple-rind drink. Sweet-sour and slightly wild.|preserve|7200|3
 fermented-carrots|Fermented Carrots|carrot:4,ginger:1,garlic:1|nimble:1|1080|5|Salt-fermented carrot sticks, tangy and fizzy and full of life.|preserve|7200|3
 sourdough-starter|Sourdough Starter|wheat:3|hardiness:1|720|5|A bubbling jar of wild yeast. Keep it fed and it will outlive you.|preserve|4320|3
-yogurt|Yogurt|goat-milk:3||0|5|Thick, tangy goat's-milk yogurt. A day in a warm corner is all it needs.|preserve|1440|3
+yogurt|Yogurt|goat-milk:3||0|5|Thick, tangy goat’s-milk yogurt. A day in a warm corner is all it needs.|preserve|1440|3
 soft-cheese|Soft Cheese|goat-milk:4,dill:1|charm:1|720|5|Spreadable and herby, drained overnight in cloth.|preserve|2880|3
 cheese-wheel|Cheese Wheel|goat-milk:8|charm:2,hardiness:1|1440|6|A great waxed wheel, turned every day for two weeks. Heavy with pride.|preserve|20160|3
 salted-eggs|Salted Eggs|hen-egg:4||0|4|Eggs cured in salty brine until the yolks turn firm and orange.|preserve|4320|3
@@ -201,7 +201,7 @@ iced-tea-concentrate|Iced Tea Concentrate|tea:3|sense:1|1080|5|Strong amber tea,
 pomegranate-molasses|Pomegranate Molasses|pomegranate:4|lore:1|1080|5|Sour, dark and syrupy. A teaspoon changes a stew.|preserve|10080|3
 date-syrup|Date Syrup|date:4||0|5|Dark, treacly and mineral-sweet. Pour it over everything.|preserve|10080|3
 cane-syrup|Cane Syrup|sugarcane:4||0|5|Amber, thick and rum-scented. Pour with a patient hand.|preserve|10080|3
-apple-cider|Apple Cider|apple:6|hardiness:1|1440|5|Cloudy, cold and sharp. A barrel's worth in a few small jars.|preserve|20160|3
+apple-cider|Apple Cider|apple:6|hardiness:1|1440|5|Cloudy, cold and sharp. A barrel’s worth in a few small jars.|preserve|20160|3
 dried-apple-rings|Dried Apple Rings|apple:4||0|4|Chewy rings threaded on string. A pocket snack that keeps all winter.|preserve|4320|4
 dried-apricots|Dried Apricots|apricot:5||0|4|Chewy and tangy-sweet, a whole apricot squeezed into one bite.|preserve|4320|4
 raisins|Raisins|grape:6||0|4|Wrinkled little sweets, sun-dried into sugary pearls.|preserve|4320|4
@@ -209,7 +209,7 @@ dried-figs|Dried Figs|fig:5||0|4|Squashed, sticky and honeyed. A good provision.
 dried-mango|Dried Mango|mango:3||0|4|Chewy golden strips, sweet and slightly sour.|preserve|4320|4
 banana-chips|Banana Chips|banana:3||0|4|Crisp little coins, sweet and snappy. The jar is always emptier than you left it.|preserve|4320|4
 prunes|Prunes|plum:5|hardiness:1|720|4|Wrinkled and dark. Sweeter than their reputation.|preserve|4320|4
-dried-dates|Dried Dates|date:5||0|4|Soft, toffee-sweet and sticky. A desert-traveller's friend.|preserve|4320|4
+dried-dates|Dried Dates|date:5||0|4|Soft, toffee-sweet and sticky. A desert-traveller’s friend.|preserve|4320|4
 chili-flakes|Chili Flakes|chili-pepper:6|grit:1|720|4|Red flakes with serious intent. Shake gently.|preserve|4320|4
 dried-mushrooms|Dried Mushrooms|morel:4|lore:1|720|4|Pale-brown, papery and perfumed. Soak them and they bloom.|preserve|4320|4
 candied-ginger|Candied Ginger|ginger:4,sugarcane:1|nimble:1|1080|4|Sugar-crusted slices with a hot heart. Good for a queasy day.|preserve|7200|4
