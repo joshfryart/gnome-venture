@@ -1,6 +1,6 @@
 # Game findings from the bot harness
 
-Found while building the harness and in the pilot (run `pilot`, 30 bots x 30 game days, commit in `out/pilot/meta.json`). Nothing here is fixed. Each item says how sure it is.
+Found while building the harness and in the pilots (run `pilot`, 30 bots x 30 game days, and run `long60`, 10 bots x 60 game days; commits in `out/<run>/meta.json`). Nothing here is fixed. Each item says how sure it is. Items 1 to 6 are from round 1 (game 3.0.00); items 7 and 8 were traced to their source in round 2; items 9 to 13 are new in round 2.
 
 To replay a bot exactly: runs are repeatable from the seeds, so run the same world again with the request log on and read `actions-<bot>.log`:
 
@@ -43,7 +43,7 @@ php tools/bots/run.php --run replay --fresh --worlds 3 --bots-per-world 10 --day
 
 ## Rules that look odd (for a person to judge; not counted as bugs)
 
-### 5. Sleeping after 06:00 sets the gnome's clock back
+### 5. Sleeping after 06:00 sets the gnome's clock back (round 1; the rule was changed in commit 395bf488, see the note under item 6)
 
 - What: `game_sleep()` (`game/includes/game_clock.php` line 131) always sets `game_day + 1` and minute 06:00. A gnome that stays up past 06:00 without sleeping (minute 1800 or more on the same game day) and then sleeps lands on the 06:00 it has already passed: the sleep costs no game time (or less than none) and fills its energy.
 - Seen: `out/pilot/w01/days.csv`, bot 14 (fighter, uncaring, seed 1014), day 9: 2 sleeps, `bed_minutes` -30. In the pilot 4 bot-days have negative `bed_minutes` and 44 more have a night's sleep of under 2 hours (uncaring bots going to bed between 04:00 and 05:40), each waking with full energy.
@@ -55,6 +55,8 @@ php tools/bots/run.php --run replay --fresh --worlds 3 --bots-per-world 10 --day
 - What: `game_nap()` (`game/includes/game_clock.php` line 149) gives 40% of full energy for 2 game hours, any number of times a day, with no surcharge. A bot with nothing it can afford naps and goes on.
 - Seen: about 5 naps per bot per game day in the pilot against 1 sleep (`sleep:home_nap`, `sleep:bench_nap` in `coverage.csv`; columns `naps` and `energy_gained` in `days.csv`). A day holds far more energy than one bar.
 - Sure: yes as a fact of the rules; whether it is wanted is a design call. It shapes every energy number in the bot data.
+
+@@NAPNOTE@@
 
 ### 7. Three Almanac milestones pay at once on a new gnome's first check: 1,150 Petals and 12 Rich Loam (balance finding; source found in round 2)
 
@@ -75,3 +77,40 @@ Traced with the harness's pay trace (`GVB_TRACE_PAY=1`, see README: every `UPDAT
 - `maybe_random_event()` (`game/includes/events.php` line 47), called from `game/includes/layout.php` line 42 on every page load that is not a POST (and not during the tour): about 1 page view in `event_chance` (default 150), at most `event_daily_max` (3) a day, at least `event_cooldown_minutes` (120) apart. An "instant" event applies its effect at once through `apply_event_effect()`: Petals, items, energy, or XP (`xp:2`, `xp:3`, `xp:5`, `xp:8`, `xp:10`; the "landmark" effect is +5 XP). This is the likely source of the "+2 / +5 XP between two page loads at a village with nothing done" that the CI check `tests/repair_needs.sh` ("resend: nothing more taken or paid") sees: its `curl here.php` between the two state reads is a page view that can roll an event. I did not run that test; to confirm, read the game's `xp_log` table (columns day, user_id, source, xp) before and after, or set `event_chance` high / `event_daily_max` 0 in the test install and see the flake go.
 - All of these are settlements of something earned earlier, paid on the next view, except the random event, which is a gift of the view itself. None looks like a bug; they matter for tests that compare XP or Petals across a page load.
 - In `days.csv` these are booked under the source `view` (`petals_in_by`, `xp_by`).
+
+## New in round 2
+
+### 9. Alchemy: "Hide Binding II" shows as makeable, then fails with "Something changed while you were making it. Nothing was used."
+
+- What: the recipe (id 317 in a fresh install, potions) needs `{"rare-hide": 1, "any-hide": 3, "beeswax": 1}`. The "any-hide" family includes the rare hides (`part_family_items()` in `game/includes/parts.php` line 42 returns common and rare ones; `rare-` only the rare ones). `craft_stock()` / `craft_fit()` (`game/includes/crafting.php`) count each ingredient line on its own, so a gnome with 1 rare hide and 2 common hides passes both lines (1 rare; 3 of any) and the card says it can be made. `craft()` then takes the rare hide for the first line, and `craft_take()` for the second line finds only 2 left (its list of stacks was read before the first take), fails, and the whole craft is rolled back. The message built after the rollback finds nothing missing (same double count), so the player is told "Something changed while you were making it. Nothing was used." and can press the button again for ever.
+- Where: `game/includes/crafting.php` `craft_stock()` line 234, `craft_take()` line 262, `craft()` line 318 and the `$short` message at line 357.
+- Seen: @@ALCH@@ times in the pilot under `alchemy:make` (see `refusals.csv`), only by bots that know recipe 317; it is the only recipe in the install with a `rare-` and an `any-` line of the same family.
+- Reproduce: learn Hide Binding II, hold exactly 1 rare hide, 2 common hides and 1 beeswax, press make.
+- Sure: the double count is read in the code and fits every case seen; I did not single-step one failing request.
+
+### 10. Fights off the road are not held back by energy; a fighter is level 20 after 12 game days
+
+- What: one wander off the road costs its start energy, then `deeper` goes on step after step and nearly every step is a fight. A fight costs no energy. So the number of fights in a game day is bounded by game time and health only.
+- Seen: @@FIGHT@@
+- XP by source in the pilot's game databases (`xp_log`): fighting is by far the largest source for every role, also for the gardener and the cook while they level.
+- Why it may matter: a player who only wanders and fights levels several times faster than any other way of playing, on a handful of energy a day. Sleep and naps (the energy rules) hardly touch this loop.
+- Sure: the numbers yes; whether it is wanted is a design call.
+
+### 11. The `expeditions` table grows without bound (25 KB per gnome per game day)
+
+- What: every finished trip stays in `expeditions` with its log and encounter JSON. In the 60-day world (10 bots) the table was 15 MB of a 23 MB database at day 60 (`dbstat`), and the database grew in a straight line, about 0.3 MB per game day for 10 gnomes.
+- Effect: for the bot run, about 650 MB per 20-bot world at day 1000 if the line holds (see README, disk). For the live game: the table is the bulk of the database after two months of play.
+- Sure: measured to day 60; the line beyond that is a guess.
+
+### 12. Shops restock only when somebody opens the shop page
+
+- What: `shop_restock()` (`game/includes/world.php` line 108) is called from one place, the page view of `game/shop.php` (line 105, after the POST branch has redirected). A buy or sell POST alone never restocks. This is fine for people (they always open the page), and a note for tests and tools: a client that only posts sees every shelf stay as the install left it (most rows start at 0).
+- How it was found: a round 2 speed shortcut of the harness posted to shops without loading the page; after 60 days `shops.last_restock` was still NULL for all 45 shops and 112 of 116 rows of Twigg's Seed Emporium were at 0. The harness now opens the shop page on every visit.
+- Sure: yes (read in the code, seen in the data).
+
+### 13. Places behind the Warden's doors: every ruin, and so every landmark repair, needs both tier 2 Seals
+
+- What: with Seals on, every area of tier 3 and above is closed until the gnome holds the Maizehollow and Mistmoor Seals (Standing 78 of 100 in each). Ruins are never in the start area (`ensure_ruins()`, `game/includes/rebuild.php` line 48) and in the installed world all 21 ruined havens, wonders and delves lie in areas of tier 3 and above. So Wren's landmark repairs, their Founder plaques and the "repair" row of Standing in the outer areas cannot start before two Seals.
+- Seen: @@SEAL@@
+- Why it may matter: Standing itself has a "Wren's Repair" row worth 15 points. If that row in the tier 1 and 2 areas is fed by stop repair jobs, fine; if it needs landmark ruins, it cannot be earned there at all. I did not check which.
+- Sure: the gate and the places yes (read from the database and the Warden's replies); the pace toward a Seal is what the bots did without aiming for it.

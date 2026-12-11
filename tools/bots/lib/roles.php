@@ -159,6 +159,7 @@ function gvb_turn(GvbBot $b, GvbMap $map): Generator
     $t0 = $b->tick();
     $here = (int)($b->st['location_id'] ?? 0);
     if (!$b->onRoad() && $here) { $b->mem['seen'][$here] = $b->dayIndex(); $b->mem['known'][$here] = 1; }
+    if (!$b->onRoad() && $here && ($b->mem['at'] ?? 0) !== $here) { $b->mem['at'] = $here; yield from gvb_here($b, true); }   // just arrived: the game sends the gnome to the place's page (it stamps the visit); the page is kept for what the bot does here next
     // on a road, in the wilds, a delve or a lair: go on with it
     if ($b->onRoad()) {
         $kind = $b->st['exp']['kind'];

@@ -13,9 +13,8 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,1,generalist,lax,5001,first_wander,0,11:50,
 0,1,generalist,lax,5001,first_fight,0,12:00,
 0,1,generalist,lax,5001,first_fight_won,0,12:00,garden-snail
-0,1,generalist,lax,5001,catfish_played,0,18:20,
-0,1,generalist,lax,5001,jigsaw_solved_advanced,0,20:30,jig-birchbramble in 480 s
-0,1,generalist,lax,5001,puzzle_pal_released,0,20:30,jig-birchbramble
+0,1,generalist,lax,5001,soil_improved,0,18:00,
+0,1,generalist,lax,5001,catfish_played,0,22:00,
 0,1,generalist,lax,5001,first_sleep,1,06:00,home_sleep
 0,2,generalist,uncaring,5002,first_planting,0,08:25,
 0,2,generalist,uncaring,5002,first_explore,0,08:45,
@@ -31,11 +30,9 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,3,gardener,strict,5003,first_stop_job,0,07:00,_job_work at Poppyburrow
 0,3,gardener,strict,5003,first_road,0,07:30,
 0,3,gardener,strict,5003,first_fight,0,08:05,
-0,3,gardener,strict,5003,first_fight_won,0,09:25,aphid-swarm
-0,3,gardener,strict,5003,soil_improved,0,11:40,
-0,3,gardener,strict,5003,mulched,0,11:40,
-0,3,gardener,strict,5003,first_explore,0,14:00,
-0,3,gardener,strict,5003,first_wander,0,14:00,
+0,3,gardener,strict,5003,first_fight_won,0,08:40,aphid-swarm
+0,3,gardener,strict,5003,first_sight,0,08:50,apple
+0,3,gardener,strict,5003,soil_improved,0,18:05,
 0,3,gardener,strict,5003,first_sleep,1,06:00,home_sleep
 0,4,gardener,lax,5004,first_planting,0,06:30,
 0,4,gardener,lax,5004,first_stop_job,0,07:30,_job_work at Honeybrook
@@ -54,256 +51,249 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,5,gardener,uncaring,5005,first_sleep,1,06:00,home_sleep
 0,6,cook,strict,5006,first_road,0,06:00,
 0,6,cook,strict,5006,first_fight,0,06:35,
-0,6,cook,strict,5006,first_explore,0,07:05,
-0,6,cook,strict,5006,first_wander,0,07:05,
-0,6,cook,strict,5006,first_fight_won,0,07:50,garden-snail
-0,6,cook,strict,5006,first_stop_job,0,09:10,_job_work at Poppyburrow
-0,6,cook,strict,5006,first_craft,0,13:45,fern-tea
-0,6,cook,strict,5006,first_sleep,1,06:00,home_sleep
+0,6,cook,strict,5006,first_fight_won,0,11:50,garden-snail
+0,6,cook,strict,5006,sleep_away_from_home,1,06:00,inn_pay at The Maplewold Market
+0,6,cook,strict,5006,first_sleep,1,06:00,inn_pay
 0,7,cook,lax,5007,first_explore,0,08:50,
 0,7,cook,lax,5007,first_wander,0,08:50,
 0,7,cook,lax,5007,place_found,0,08:50,Cattailmere (village)
-0,7,cook,lax,5007,first_planting,0,09:40,
-0,7,cook,lax,5007,first_stop_job,0,10:40,_job_work at Honeybrook
-0,7,cook,lax,5007,first_road,0,11:10,
-0,7,cook,lax,5007,first_fight,0,11:20,
-0,7,cook,lax,5007,first_fight_won,0,11:20,garden-snail
-0,7,cook,lax,5007,sleep_away_from_home,1,06:00,inn_pay at The Maplewold Market
-0,7,cook,lax,5007,first_sleep,1,06:00,inn_pay
+0,7,cook,lax,5007,first_road,0,10:10,
+0,7,cook,lax,5007,first_fight,0,10:10,
+0,7,cook,lax,5007,first_fight_won,0,10:10,aphid-swarm
+0,7,cook,lax,5007,first_stop_job,0,11:10,_job_work at Honeybrook
+0,7,cook,lax,5007,first_planting,0,15:30,
+0,7,cook,lax,5007,soil_improved,0,16:00,
+0,7,cook,lax,5007,mulched,0,16:00,
+0,7,cook,lax,5007,first_sleep,1,06:00,home_sleep
 0,8,cook,uncaring,5008,first_explore,0,08:20,
 0,8,cook,uncaring,5008,first_wander,0,08:20,
-0,8,cook,uncaring,5008,first_road,0,09:20,
-0,8,cook,uncaring,5008,first_fight,0,09:30,
-0,8,cook,uncaring,5008,first_fight_won,0,09:30,garden-snail
-0,8,cook,uncaring,5008,first_planting,0,11:40,
-0,8,cook,uncaring,5008,soil_improved,0,13:40,
-0,8,cook,uncaring,5008,mulched,0,13:40,
-0,8,cook,uncaring,5008,first_sleep,1,06:00,home_sleep
+0,8,cook,uncaring,5008,first_planting,0,08:50,
+0,8,cook,uncaring,5008,soil_improved,0,08:50,
+0,8,cook,uncaring,5008,first_road,0,11:20,
+0,8,cook,uncaring,5008,first_fight,0,11:20,
+0,8,cook,uncaring,5008,first_fight_won,0,11:20,garden-snail
+0,8,cook,uncaring,5008,sleep_away_from_home,1,06:00,inn_pay at The Maplewold Market
+0,8,cook,uncaring,5008,first_sleep,1,06:00,inn_pay
 0,9,explorer,strict,5009,first_road,0,08:00,
 0,9,explorer,strict,5009,first_fight,0,08:35,
 0,9,explorer,strict,5009,first_fight_won,0,08:35,garden-snail
 0,9,explorer,strict,5009,first_sight,0,08:45,scarecrow
+0,9,explorer,strict,5009,first_explore,0,16:20,
+0,9,explorer,strict,5009,first_wander,0,16:20,
 0,9,explorer,strict,5009,sleep_away_from_home,1,06:00,inn_pay at The Maplewold Market
 0,9,explorer,strict,5009,first_sleep,1,06:00,inn_pay
 0,0,generalist,strict,5000,first_road,1,06:00,
-0,0,generalist,strict,5000,first_sight,1,06:35,pondmill
-0,0,generalist,strict,5000,jigsaw_solved_expert,1,14:20,jig-monsoontangle in 1728 s
-0,0,generalist,strict,5000,puzzle_pal_released,1,14:20,jig-monsoontangle
-0,0,generalist,strict,5000,sleep_away_from_home,2,06:00,inn_pay at The Maplewold Market
-0,1,generalist,lax,5001,place_found,1,06:20,Cattailmere (village)
-0,1,generalist,lax,5001,first_road,1,06:50,
-0,1,generalist,lax,5001,first_sight,1,07:00,232-picnicrise
-0,1,generalist,lax,5001,jigsaw_solved_expert,1,15:30,jig-greatcanopy in 2160 s
-0,1,generalist,lax,5001,soil_improved,1,15:40,
-0,1,generalist,lax,5001,mulched,1,17:40,
-0,4,gardener,lax,5004,place_found,1,08:20,The Sugar Shack (haven)
-0,4,gardener,lax,5004,mulched,1,14:50,
+0,0,generalist,strict,5000,first_fight,1,06:35,
+0,0,generalist,strict,5000,first_fight_won,1,06:35,garden-snail
+0,0,generalist,strict,5000,jigsaw_solved_advanced,1,14:20,jig-rainroot in 960 s
+0,0,generalist,strict,5000,puzzle_pal_released,1,14:20,jig-rainroot
+0,0,generalist,strict,5000,first_sight,1,15:05,apple
+0,0,generalist,strict,5000,first_pal_found,1,15:25,
+0,1,generalist,lax,5001,jigsaw_solved_expert,1,13:50,jig-spicepeak in 1728 s
+0,1,generalist,lax,5001,puzzle_pal_released,1,13:50,jig-spicepeak
+0,1,generalist,lax,5001,jigsaw_solved_easy,1,17:50,jig-blossomreach in 144 s
+0,2,generalist,uncaring,5002,catfish_played,1,08:00,
+0,3,gardener,strict,5003,first_explore,1,08:20,
+0,3,gardener,strict,5003,first_wander,1,08:20,
+0,3,gardener,strict,5003,sleep_away_from_home,2,06:00,inn_pay at The Maplewold Market
+0,4,gardener,lax,5004,sleep_away_from_home,2,06:00,inn_pay at The Maplewold Market
 0,5,gardener,uncaring,5005,soil_improved,1,06:10,
-0,6,cook,strict,5006,first_planting,1,06:00,
-0,6,cook,strict,5006,soil_improved,1,15:20,
-0,8,cook,uncaring,5008,first_stop_job,1,07:50,_job_work at Cloverholt
-0,9,explorer,strict,5009,first_explore,1,11:00,
-0,9,explorer,strict,5009,first_wander,1,11:00,
-0,0,generalist,strict,5000,place_found,2,08:30,Cattailmere (village)
-0,0,generalist,strict,5000,first_fight,2,09:10,
-0,0,generalist,strict,5000,first_fight_won,2,09:10,garden-snail
-0,0,generalist,strict,5000,jigsaw_solved_easy,2,15:30,jig-coralscatter in 240 s
-0,1,generalist,lax,5001,jigsaw_solved_easy,2,15:30,jig-spicepeak in 168 s
-0,2,generalist,uncaring,5002,catfish_played,2,09:40,
-0,3,gardener,strict,5003,place_found,2,13:15,Mossgate (village)
-0,3,gardener,strict,5003,sleep_away_from_home,3,06:00,inn_pay at The Maplewold Market
-0,4,gardener,lax,5004,first_sight,2,06:40,232-crossroads
-0,4,gardener,lax,5004,sleep_away_from_home,3,06:00,inn_pay at The Maplewold Market
+0,6,cook,strict,5006,first_explore,1,09:40,
+0,6,cook,strict,5006,first_wander,1,09:40,
+0,0,generalist,strict,5000,jigsaw_solved_easy,2,06:50,jig-olivewhistle in 216 s
+0,1,generalist,lax,5001,jigsaw_solved_advanced,2,06:00,jig-maplewold in 672 s
+0,1,generalist,lax,5001,first_road,2,08:00,
+0,1,generalist,lax,5001,mulched,2,14:30,
+0,1,generalist,lax,5001,first_sight,2,19:10,232-picnicrise
+0,4,gardener,lax,5004,place_found,2,13:00,Cattailmere (village)
 0,5,gardener,uncaring,5005,first_sight,2,09:40,236-haywagon
-0,9,explorer,strict,5009,place_found,2,08:40,Birchhollow (village)
-0,9,explorer,strict,5009,first_stop_job,2,18:15,_job_work at Honeybrook
-0,0,generalist,strict,5000,first_craft,3,19:35,worm-bedding
-0,1,generalist,lax,5001,stop_mended,3,08:00,Honeybrook
-0,1,generalist,lax,5001,first_craft,3,23:35,shell-meal-spiral
-0,2,generalist,uncaring,5002,first_craft,3,11:40,mushroom-leaf-mould
-0,2,generalist,uncaring,5002,jigsaw_solved_easy,3,13:40,jig-maizehollow in 168 s
-0,2,generalist,uncaring,5002,place_found,3,16:00,Birchhollow (village)
-0,6,cook,strict,5006,stop_mended,3,09:30,Poppyburrow
-0,6,cook,strict,5006,first_alchemy,3,10:35,aug-ooze-salve
-0,6,cook,strict,5006,place_found,3,11:09,Cattailmere (village)
-0,6,cook,strict,5006,built_kitchen,3,18:30,
-0,7,cook,lax,5007,first_craft,3,11:05,toadstool-ring-small
-0,8,cook,uncaring,5008,first_alchemy,3,08:15,aug-ooze-salve
-0,0,generalist,strict,5000,first_alchemy,4,12:10,aug-ooze-salve
-0,1,generalist,lax,5001,built_kitchen,4,06:30,
-0,1,generalist,lax,5001,first_cook,4,08:40,meadowsweet-tea
-0,1,generalist,lax,5001,first_alchemy,4,19:35,aug-ooze-salve
-0,2,generalist,uncaring,5002,jigsaw_solved_advanced,4,13:25,jig-maplewold in 864 s
-0,2,generalist,uncaring,5002,puzzle_pal_released,4,13:25,jig-maplewold
-0,4,gardener,lax,5004,built_kitchen,4,23:20,
+0,6,cook,strict,5006,first_planting,2,07:25,
+0,6,cook,strict,5006,soil_improved,2,07:45,
+0,6,cook,strict,5006,first_stop_job,2,11:35,_job_work at Poppyburrow
+0,7,cook,lax,5007,sleep_away_from_home,3,06:00,inn_pay at The Maplewold Market
+0,8,cook,uncaring,5008,first_sight,2,11:05,236-wildflowers
+0,0,generalist,strict,5000,sleep_away_from_home,4,06:00,inn_pay at Honeybrook
+0,1,generalist,lax,5001,built_kitchen,3,08:00,
+0,2,generalist,uncaring,5002,place_found,3,11:30,Aurora Camp (haven)
+0,2,generalist,uncaring,5002,jigsaw_solved_easy,3,16:30,jig-spicepeak in 144 s
+0,3,gardener,strict,5003,place_found,3,06:40,Snowcombe (village)
+0,4,gardener,lax,5004,first_sight,3,06:40,232-berrypatch
+0,6,cook,strict,5006,place_found,3,08:20,Aurora Camp (haven)
+0,7,cook,lax,5007,first_sight,3,21:35,232-picnicrise
+0,8,cook,uncaring,5008,place_found,3,07:55,Iciclecrest (village)
+0,8,cook,uncaring,5008,first_stop_job,3,13:10,_job_work at Cloverholt
+0,8,cook,uncaring,5008,first_craft,3,15:35,fern-tea
+0,9,explorer,strict,5009,place_found,3,06:20,Snowcombe (village)
+0,9,explorer,strict,5009,first_stop_job,3,19:40,_job_work at Honeybrook
+0,0,generalist,strict,5000,left_start_region,4,15:40,to region 5
+0,0,generalist,strict,5000,region_5,4,15:40,Windbottom
+0,1,generalist,lax,5001,built_snail_jar,4,06:00,
+0,1,generalist,lax,5001,first_cook,4,13:20,meadowsweet-tea
+0,2,generalist,uncaring,5002,first_craft,4,18:45,mushroom-leaf-mould
+0,3,gardener,strict,5003,mulched,4,13:20,
+0,4,gardener,lax,5004,mulched,4,00:00+1d,
 0,5,gardener,uncaring,5005,first_explore,4,06:20,
 0,5,gardener,uncaring,5005,first_wander,4,06:20,
-0,6,cook,strict,5006,first_cook,4,06:20,meadowsweet-tea
-0,7,cook,lax,5007,first_sight,4,12:45,232-beehive
-0,9,explorer,strict,5009,first_delve,4,08:10,
-0,9,explorer,strict,5009,entered_delve,4,08:10,Beaverdam Tunnels
-0,0,generalist,strict,5000,first_delve,5,07:40,
-0,0,generalist,strict,5000,entered_delve,5,07:40,Beaverdam Tunnels
-0,1,generalist,lax,5001,first_delve,5,14:40,
-0,1,generalist,lax,5001,entered_delve,5,14:40,Beaverdam Tunnels
-0,1,generalist,lax,5001,built_rain_barrel,5,17:10,
-0,1,generalist,lax,5001,sleep_away_from_home,6,06:00,inn_pay at The Maplewold Market
-0,2,generalist,uncaring,5002,first_alchemy,5,18:20,aug-ooze-salve
-0,3,gardener,strict,5003,built_kitchen,5,08:35,
-0,4,gardener,lax,5004,job_step_deliver,5,11:30,
-0,6,cook,strict,5006,mulched,5,09:10,
-0,6,cook,strict,5006,sleep_away_from_home,6,06:00,inn_pay at The Maplewold Market
-0,7,cook,lax,5007,soil_improved,5,21:00,
-0,8,cook,uncaring,5008,job_step_deliver,5,09:10,
-0,9,explorer,strict,5009,level_5,5,18:50,
-0,0,generalist,strict,5000,left_start_region,6,07:30,to region 2
-0,0,generalist,strict,5000,region_2,6,07:30,Larkbrook
-0,0,generalist,strict,5000,level_5,6,08:50,
-0,1,generalist,lax,5001,level_5,6,08:45,
-0,1,generalist,lax,5001,calling,6,15:15,seedkeeper
-0,2,generalist,uncaring,5002,jigsaw_solved_expert,6,07:00,jig-thornacre in 1944 s
-0,2,generalist,uncaring,5002,left_start_region,6,09:30,to region 5
-0,2,generalist,uncaring,5002,region_5,6,09:30,Windbottom
-0,3,gardener,strict,5003,job_step_deliver,6,13:35,
-0,4,gardener,lax,5004,stop_mended,6,10:10,Honeybrook
-0,5,gardener,uncaring,5005,mulched,6,07:00,
-0,7,cook,lax,5007,mulched,6,06:00,
-0,8,cook,uncaring,5008,stop_mended,6,07:00,Cloverholt
-0,9,explorer,strict,5009,stop_mended,6,07:00,Honeybrook
-0,9,explorer,strict,5009,calling,6,07:30,seedkeeper
-0,0,generalist,strict,5000,calling,7,06:20,brewroot
-0,0,generalist,strict,5000,region_1,7,08:20,Poppyburrow
-0,0,generalist,strict,5000,jigsaw_solved_advanced,7,19:35,jig-maizehollow in 576 s
-0,2,generalist,uncaring,5002,level_5,7,10:50,
-0,7,cook,lax,5007,stop_mended,7,12:00,Honeybrook
-0,9,explorer,strict,5009,left_start_region,7,19:20,to region 5
-0,9,explorer,strict,5009,region_5,7,19:20,Windbottom
-0,9,explorer,strict,5009,job_step_deliver,7,19:20,
-0,0,generalist,strict,5000,stop_mended,8,12:45,Poppyburrow
-0,1,generalist,lax,5001,job_step_hand_in,8,13:05,
-0,1,generalist,lax,5001,left_start_region,8,15:25,to region 5
-0,1,generalist,lax,5001,region_5,8,15:25,Windbottom
-0,2,generalist,uncaring,5002,region_1,8,19:10,Honeybrook
-0,3,gardener,strict,5003,first_sight,8,13:00,pondmill
-0,5,gardener,uncaring,5005,stop_mended,8,07:40,Cloverholt
-0,5,gardener,uncaring,5005,built_rain_barrel,8,07:40,
-0,5,gardener,uncaring,5005,built_kitchen,8,07:40,
-0,5,gardener,uncaring,5005,place_found,8,12:25,Pebblestead (village)
-0,6,cook,strict,5006,job_step_deliver,8,06:50,
-0,6,cook,strict,5006,built_rain_barrel,8,09:40,
-0,6,cook,strict,5006,calling,8,16:10,seedkeeper
-0,7,cook,lax,5007,first_alchemy,8,10:45,aug-ooze-salve
-0,7,cook,lax,5007,built_kitchen,8,13:40,
-0,7,cook,lax,5007,first_cook,8,16:00,meadowsweet-tea
-0,8,cook,uncaring,5008,place_found,9,06:20,Iciclecrest (village)
-0,8,cook,uncaring,5008,built_kitchen,9,06:40,
-0,8,cook,uncaring,5008,first_cook,9,08:00,meadowsweet-tea
-0,8,cook,uncaring,5008,first_craft,9,11:00,shell-meal-spiral
-0,8,cook,uncaring,5008,sleep_away_from_home,10,06:00,inn_pay at The Maplewold Market
-0,0,generalist,strict,5000,built_rain_barrel,10,14:09,
-0,3,gardener,strict,5003,stop_mended,10,07:00,Poppyburrow
-0,3,gardener,strict,5003,level_5,10,09:04,
-0,3,gardener,strict,5003,built_rain_barrel,10,20:01,
-0,3,gardener,strict,5003,built_worm_farm,10,20:01,
-0,4,gardener,lax,5004,level_5,10,00:00+1d,
-0,5,gardener,uncaring,5005,built_worm_farm,10,12:20,
-0,5,gardener,uncaring,5005,sleep_away_from_home,11,06:00,inn_pay at The Maplewold Market
-0,6,cook,strict,5006,first_sight,10,09:57,haybales
-0,0,generalist,strict,5000,job_step_hand_in,11,10:49,
-0,1,generalist,lax,5001,region_1,11,07:20,Honeybrook
-0,8,cook,uncaring,5008,built_rain_barrel,11,16:15,
-0,9,explorer,strict,5009,region_1,11,17:40,Honeybrook
-0,0,generalist,strict,5000,first_cook,12,16:18,meadowsweet-tea
-0,0,generalist,strict,5000,built_snail_jar,12,16:18,
-0,0,generalist,strict,5000,built_root_cellar,12,16:38,
-0,1,generalist,lax,5001,built_tool_shed,12,06:50,
-0,3,gardener,strict,5003,built_compost_bin,12,16:48,
-0,3,gardener,strict,5003,built_root_cellar,12,16:48,
-0,4,gardener,lax,5004,built_rain_barrel,12,18:50,
-0,5,gardener,uncaring,5005,level_5,12,14:40,
-0,7,cook,lax,5007,calling,12,13:50,seedkeeper
-0,3,gardener,strict,5003,compost_heap_fed,13,10:23,
-0,4,gardener,lax,5004,calling,13,11:10,rootwarden
-0,4,gardener,lax,5004,built_worm_farm,13,14:00,
-0,7,cook,lax,5007,built_tool_shed,13,16:55,
-0,8,cook,uncaring,5008,first_sight,13,12:00,236-haywagon
-0,9,explorer,strict,5009,region_2,13,10:15,Larkbrook
-0,9,explorer,strict,5009,job_step_hand_in,13,21:25,
-0,0,generalist,strict,5000,built_worm_farm,14,19:00,
-0,1,generalist,lax,5001,level_10,14,10:55,
-0,1,generalist,lax,5001,region_2,14,15:25,Larkbrook
-0,8,cook,uncaring,5008,level_5,14,08:00,
-0,2,generalist,uncaring,5002,first_delve,15,06:50,
-0,2,generalist,uncaring,5002,entered_delve,15,06:50,Sea-cave Smugglers' Run
-0,5,gardener,uncaring,5005,built_root_cellar,15,11:10,
-0,7,cook,lax,5007,job_step_deliver,15,07:45,
-0,2,generalist,uncaring,5002,level_10,16,11:45,
-0,3,gardener,strict,5003,calling,16,10:08,bloomcaller
-0,5,gardener,uncaring,5005,calling,16,13:20,thornblade
-0,0,generalist,strict,5000,first_lair,17,08:30,
-0,0,generalist,strict,5000,entered_lair,17,08:30,Den of the Great White Owl
-0,4,gardener,lax,5004,built_compost_bin,17,20:15,
-0,4,gardener,lax,5004,compost_heap_fed,17,22:15,
-0,6,cook,strict,5006,built_compost_bin,17,10:33,
-0,6,cook,strict,5006,compost_heap_fed,17,12:33,
-0,7,cook,lax,5007,built_compost_bin,17,17:05,
-0,7,cook,lax,5007,compost_heap_fed,17,19:05,
-0,0,generalist,strict,5000,level_10,18,07:39,
-0,1,generalist,lax,5001,built_worm_farm,18,11:43,
-0,2,generalist,uncaring,5002,stop_mended,18,09:00,Honeybrook
-0,5,gardener,uncaring,5005,built_compost_bin,18,08:50,
-0,5,gardener,uncaring,5005,compost_heap_fed,18,08:50,
-0,8,cook,uncaring,5008,built_tool_shed,18,11:15,
-0,0,generalist,strict,5000,region_5,19,12:22,Windbottom
-0,2,generalist,uncaring,5002,region_2,19,10:53,Larkbrook
-0,3,gardener,strict,5003,level_10,19,11:27,
-0,4,gardener,lax,5004,built_root_cellar,19,10:00,
-0,5,gardener,uncaring,5005,built_beehive,19,10:00,
-0,5,gardener,uncaring,5005,job_step_deliver,19,13:40,
-0,6,cook,strict,5006,level_10,19,08:20,
-0,8,cook,uncaring,5008,job_step_hand_in,19,11:40,
-0,2,generalist,uncaring,5002,calling,20,11:04,seedkeeper
-0,2,generalist,uncaring,5002,soil_improved,20,21:45,
-0,6,cook,strict,5006,built_beehive,20,13:21,
-0,9,explorer,strict,5009,first_lair,20,13:55,
-0,9,explorer,strict,5009,entered_lair,20,13:55,Barrow of the Frost Toad
-0,0,generalist,strict,5000,built_tool_shed,21,08:38,
-0,2,generalist,uncaring,5002,mulched,21,20:40,
-0,4,gardener,lax,5004,level_10,21,22:55,
-0,7,cook,lax,5007,level_10,21,06:00,
-0,0,generalist,strict,5000,built_compost_bin,22,08:59,
-0,0,generalist,strict,5000,compost_heap_fed,22,09:49,
-0,1,generalist,lax,5001,job_step_deliver,22,08:30,
-0,2,generalist,uncaring,5002,first_lair,22,18:26,
-0,2,generalist,uncaring,5002,entered_lair,22,18:26,Den of the Great White Owl
-0,5,gardener,uncaring,5005,level_10,22,12:10,
-0,8,cook,uncaring,5008,built_compost_bin,22,08:10,
-0,8,cook,uncaring,5008,compost_heap_fed,22,08:10,
-0,0,generalist,strict,5000,job_step_order,23,21:00,
-0,1,generalist,lax,5001,job_step_order,23,13:10,
-0,2,generalist,uncaring,5002,built_kitchen,23,08:15,
-0,2,generalist,uncaring,5002,first_cook,23,14:22,desert-sage-tea
-0,5,gardener,uncaring,5005,job_step_hand_in,23,06:50,
-0,3,gardener,strict,5003,built_beehive,24,12:18,
-0,8,cook,uncaring,5008,calling,25,06:00,bloomcaller
-0,5,gardener,uncaring,5005,built_greenhouse,27,12:40,
-0,8,cook,uncaring,5008,level_10,29,07:40,
-0,1,generalist,lax,5001,first_lair,30,20:48,
-0,1,generalist,lax,5001,entered_lair,30,20:48,Den of the Great White Owl
-0,4,gardener,lax,5004,built_beehive,30,17:05,
-0,2,generalist,uncaring,5002,job_step_deliver,31,11:40,
-0,1,generalist,lax,5001,compost_heap_fed,33,16:03,
-0,3,gardener,strict,5003,built_greenhouse,38,18:11,
-0,7,cook,lax,5007,built_beehive,38,18:00,
-0,8,cook,uncaring,5008,built_beehive,41,08:00,
-0,1,generalist,lax,5001,level_20,42,21:29,
-0,9,explorer,strict,5009,level_20,42,16:53,
-0,4,gardener,lax,5004,built_greenhouse,47,06:00,
-0,0,generalist,strict,5000,hybrid_seed_found,49,06:30,hybrid seeds so far: 1
-0,2,generalist,uncaring,5002,level_20,52,12:09,
-0,4,gardener,lax,5004,level_20,52,06:00,
-0,2,generalist,uncaring,5002,built_worm_farm,53,04:19+1d,
-0,1,generalist,lax,5001,lair_boss_beaten,54,16:20,boss-lm-ca-4-lair-smokecap-caldera
-0,7,cook,lax,5007,level_20,54,10:50,
-0,0,generalist,strict,5000,level_20,56,06:50,
-0,5,gardener,uncaring,5005,level_20,56,20:05,
+0,6,cook,strict,5006,mulched,4,17:50,
+0,7,cook,lax,5007,built_kitchen,4,10:10,
+0,7,cook,lax,5007,stop_mended,4,11:10,Honeybrook
+0,7,cook,lax,5007,first_cook,4,13:40,meadowsweet-tea
+0,9,explorer,strict,5009,left_start_region,4,19:30,to region 5
+0,9,explorer,strict,5009,region_5,4,19:30,Windbottom
+0,0,generalist,strict,5000,place_found,5,10:40,Sleetford (village)
+0,0,generalist,strict,5000,jigsaw_solved_expert,5,11:50,jig-rainroot in 1512 s
+0,3,gardener,strict,5003,stop_mended,5,07:00,Poppyburrow
+0,3,gardener,strict,5003,built_kitchen,5,07:00,
+0,4,gardener,lax,5004,job_step_deliver,5,21:00,
+0,5,gardener,uncaring,5005,mulched,5,06:00,
+0,7,cook,lax,5007,first_craft,5,11:50,shell-meal-spiral
+0,9,explorer,strict,5009,level_5,5,10:00,
+0,9,explorer,strict,5009,calling,5,19:00,rootwarden
+0,0,generalist,strict,5000,first_craft,6,08:25,shell-meal-urchin
+0,0,generalist,strict,5000,level_5,6,11:25,
+0,1,generalist,lax,5001,stop_mended,6,07:30,Honeybrook
+0,1,generalist,lax,5001,place_found,6,16:20,Cattailmere (village)
+0,2,generalist,uncaring,5002,jigsaw_solved_advanced,6,06:00,pl-delve-mangrove-root-maze-195d16 in 672 s
+0,2,generalist,uncaring,5002,puzzle_pal_released,6,06:00,pl-delve-mangrove-root-maze-195d16
+0,2,generalist,uncaring,5002,jigsaw_solved_expert,6,10:15,pl-haven-aurora-camp-fdffc1 in 1944 s
+0,2,generalist,uncaring,5002,first_pal_found,6,14:00,
+0,5,gardener,uncaring,5005,built_kitchen,6,11:10,
+0,6,cook,strict,5006,first_sight,6,06:35,pondmill
+0,6,cook,strict,5006,first_cook,6,08:50,meadowsweet-tea
+0,6,cook,strict,5006,first_craft,6,15:35,shell-meal-spiral
+0,6,cook,strict,5006,stop_mended,6,18:35,Poppyburrow
+0,7,cook,lax,5007,first_alchemy,6,15:25,aug-ooze-salve
+0,8,cook,uncaring,5008,stop_mended,6,08:15,Cloverholt
+0,0,generalist,strict,5000,first_alchemy,7,13:30,aug-wing-fletch
+0,1,generalist,lax,5001,first_pal_found,7,11:40,
+0,1,generalist,lax,5001,sleep_away_from_home,8,06:00,inn_pay at Poppyburrow
+0,2,generalist,uncaring,5002,soil_improved,7,09:10,
+0,2,generalist,uncaring,5002,mulched,7,09:10,
+0,4,gardener,lax,5004,built_kitchen,7,06:00,
+0,4,gardener,lax,5004,stop_mended,7,09:00,Honeybrook
+0,6,cook,strict,5006,job_step_deliver,7,13:28,
+0,7,cook,lax,5007,job_step_deliver,7,13:55,
+0,7,cook,lax,5007,level_5,7,18:55,
+0,9,explorer,strict,5009,job_step_deliver,7,11:15,
+0,1,generalist,lax,5001,level_5,8,12:50,
+0,1,generalist,lax,5001,first_craft,8,13:25,shell-meal-spiral
+0,1,generalist,lax,5001,first_alchemy,8,13:40,aug-ooze-salve
+0,5,gardener,uncaring,5005,built_rain_barrel,8,06:40,
+0,5,gardener,uncaring,5005,stop_mended,8,07:50,Cloverholt
+0,5,gardener,uncaring,5005,sleep_away_from_home,9,06:00,inn_pay at The Maplewold Market
+0,6,cook,strict,5006,level_5,8,08:04,
+0,7,cook,lax,5007,built_rain_barrel,8,06:50,
+0,8,cook,uncaring,5008,mulched,8,07:00,
+0,8,cook,uncaring,5008,job_step_deliver,8,09:00,
+0,0,generalist,strict,5000,first_delve,9,15:20,
+0,0,generalist,strict,5000,entered_delve,9,15:20,Sea-cave Smugglers' Run
+0,1,generalist,lax,5001,left_start_region,9,16:25,to region 2
+0,1,generalist,lax,5001,region_2,9,16:25,Larkbrook
+0,4,gardener,lax,5004,level_5,9,06:00,
+0,4,gardener,lax,5004,calling,9,15:20,rootwarden
+0,5,gardener,uncaring,5005,job_step_deliver,9,12:45,
+0,6,cook,strict,5006,calling,9,14:10,seedkeeper
+0,7,cook,lax,5007,calling,9,21:10,brewroot
+0,9,explorer,strict,5009,first_delve,9,09:10,
+0,9,explorer,strict,5009,entered_delve,9,09:10,Sea-cave Smugglers' Run
+0,0,generalist,strict,5000,job_step_deliver,10,18:10,
+0,1,generalist,lax,5001,region_1,10,19:30,Poppyburrow
+0,2,generalist,uncaring,5002,level_5,10,06:00,
+0,2,generalist,uncaring,5002,first_lair,10,13:00,
+0,2,generalist,uncaring,5002,entered_lair,10,13:00,Den of the Great White Owl
+0,7,cook,lax,5007,built_tool_shed,10,12:55,
+0,9,explorer,strict,5009,region_1,10,19:00,Honeybrook
+0,0,generalist,strict,5000,calling,11,12:45,bloomcaller
+0,2,generalist,uncaring,5002,stop_mended,11,11:40,Cloverholt
+0,3,gardener,strict,5003,built_rain_barrel,11,20:06,
+0,4,gardener,lax,5004,built_rain_barrel,11,06:00,
+0,6,cook,strict,5006,first_alchemy,11,13:58,aug-ooze-salve
+0,6,cook,strict,5006,built_tool_shed,11,18:26,
+0,9,explorer,strict,5009,stop_mended,11,08:30,Honeybrook
+0,0,generalist,strict,5000,region_1,12,13:35,Honeybrook
+0,3,gardener,strict,5003,level_5,12,14:24,
+0,3,gardener,strict,5003,calling,12,18:53,bloomcaller
+0,4,gardener,lax,5004,built_worm_farm,12,13:40,
+0,4,gardener,lax,5004,built_compost_bin,12,18:40,
+0,4,gardener,lax,5004,compost_heap_fed,12,18:40,
+0,5,gardener,uncaring,5005,built_worm_farm,12,06:40,
+0,9,explorer,strict,5009,region_2,12,18:15,Larkbrook
+0,0,generalist,strict,5000,built_kitchen,13,15:35,
+0,0,generalist,strict,5000,first_cook,13,15:35,meadowsweet-tea
+0,2,generalist,uncaring,5002,calling,13,18:15,wayfinder
+0,2,generalist,uncaring,5002,first_alchemy,13,20:20,aug-ooze-salve
+0,3,gardener,strict,5003,built_root_cellar,13,08:40,
+0,4,gardener,lax,5004,built_root_cellar,13,13:05,
+0,5,gardener,uncaring,5005,place_found,13,09:25,The Sugar Shack (haven)
+0,5,gardener,uncaring,5005,calling,13,11:05,rootwarden
+0,7,cook,lax,5007,built_compost_bin,13,23:00,
+0,7,cook,lax,5007,compost_heap_fed,13,23:00,
+0,9,explorer,strict,5009,level_10,13,16:20,
+0,1,generalist,lax,5001,built_root_cellar,14,19:30,
+0,2,generalist,uncaring,5002,job_step_deliver,14,16:35,
+0,6,cook,strict,5006,built_rain_barrel,15,15:31,
+0,7,cook,lax,5007,level_10,15,00:50+1d,
+0,8,cook,uncaring,5008,built_kitchen,15,14:55,
+0,9,explorer,strict,5009,job_step_hand_in,15,18:35,
+0,0,generalist,strict,5000,stop_mended,16,07:50,Poppyburrow
+0,0,generalist,strict,5000,job_step_order,16,09:54,
+0,0,generalist,strict,5000,level_10,16,11:58,
+0,0,generalist,strict,5000,built_rain_barrel,16,12:56,
+0,0,generalist,strict,5000,built_snail_jar,16,13:06,
+0,0,generalist,strict,5000,built_root_cellar,16,13:06,
+0,1,generalist,lax,5001,region_5,16,07:30,Windbottom
+0,2,generalist,uncaring,5002,built_kitchen,16,09:30,
+0,2,generalist,uncaring,5002,built_rain_barrel,16,09:40,
+0,5,gardener,uncaring,5005,built_compost_bin,16,11:45,
+0,5,gardener,uncaring,5005,compost_heap_fed,16,11:45,
+0,5,gardener,uncaring,5005,built_root_cellar,16,11:45,
+0,8,cook,uncaring,5008,built_rain_barrel,16,06:10,
+0,8,cook,uncaring,5008,first_cook,16,08:10,meadowsweet-tea
+0,0,generalist,strict,5000,region_2,17,09:12,Larkbrook
+0,1,generalist,lax,5001,job_step_order,17,09:20,
+0,1,generalist,lax,5001,calling,17,20:05,seedkeeper
+0,2,generalist,uncaring,5002,first_cook,17,16:55,wild-berry-jam
+0,2,generalist,uncaring,5002,first_delve,17,21:35,
+0,2,generalist,uncaring,5002,entered_delve,17,21:35,Hollow Peak
+0,4,gardener,lax,5004,level_10,17,07:10,
+0,6,cook,strict,5006,level_10,17,11:20,
+0,8,cook,uncaring,5008,level_5,17,10:55,
+0,8,cook,uncaring,5008,first_alchemy,17,11:40,aug-ooze-salve
+0,0,generalist,strict,5000,job_step_hand_in,18,15:02,
+0,1,generalist,lax,5001,level_10,18,09:30,
+0,6,cook,strict,5006,compost_heap_fed,18,18:33,
+0,8,cook,uncaring,5008,built_tool_shed,18,18:05,
+0,1,generalist,lax,5001,first_delve,20,08:00,
+0,1,generalist,lax,5001,entered_delve,20,08:00,Beaverdam Tunnels
+0,1,generalist,lax,5001,first_lair,20,01:57+1d,
+0,1,generalist,lax,5001,entered_lair,20,01:57+1d,Den of the Great White Owl
+0,2,generalist,uncaring,5002,level_10,20,10:45,
+0,2,generalist,uncaring,5002,left_start_region,20,10:45,to region 2
+0,2,generalist,uncaring,5002,region_2,20,10:45,Larkbrook
+0,2,generalist,uncaring,5002,region_1,20,11:45,Poppyburrow
+0,3,gardener,strict,5003,built_worm_farm,20,06:00,
+0,1,generalist,lax,5001,job_step_hand_in,21,08:09,
+0,3,gardener,strict,5003,job_step_deliver,21,11:28,
+0,5,gardener,uncaring,5005,built_beehive,21,10:00,
+0,8,cook,uncaring,5008,built_compost_bin,21,14:55,
+0,5,gardener,uncaring,5005,built_greenhouse,22,17:55,
+0,8,cook,uncaring,5008,compost_heap_fed,22,14:10,
+0,3,gardener,strict,5003,built_compost_bin,23,11:58,
+0,3,gardener,strict,5003,compost_heap_fed,23,14:06,
+0,4,gardener,lax,5004,built_beehive,23,17:30,
+0,5,gardener,uncaring,5005,level_10,23,17:05,
+0,2,generalist,uncaring,5002,region_5,24,03:15+1d,Windbottom
+0,0,generalist,strict,5000,built_tool_shed,25,19:47,
+0,8,cook,uncaring,5008,built_beehive,25,06:00,
+0,8,cook,uncaring,5008,level_10,25,09:00,
+0,1,generalist,lax,5001,compost_heap_fed,27,09:59,
+0,4,gardener,lax,5004,built_greenhouse,27,12:00,
+0,0,generalist,strict,5000,first_lair,28,08:30,
+0,0,generalist,strict,5000,entered_lair,28,08:30,Den of the Great White Owl
+0,3,gardener,strict,5003,level_10,28,06:20,
+0,3,gardener,strict,5003,built_beehive,28,16:38,
+0,6,cook,strict,5006,built_beehive,28,16:52,
+0,8,cook,uncaring,5008,calling,29,11:50,seedkeeper
+0,9,explorer,strict,5009,first_lair,31,16:45,
+0,9,explorer,strict,5009,entered_lair,31,16:45,Den of the Great White Owl
+0,0,generalist,strict,5000,compost_heap_fed,32,21:00,

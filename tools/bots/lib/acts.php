@@ -512,6 +512,7 @@ function gvb_a_shop(GvbBot $b, GvbMap $map, string $mode = 'both'): Generator
     $ids = []; foreach ($map->shops as $id => [$loc, $type]) if ($loc === $here) $ids[] = $id;
     if (!$ids) return false;
     $sid = $b->pick($ids); $did = false; $type = $map->shops[$sid][1];
+    yield from $b->get('shop.php?id=' . $sid);   // walking in: the page itself restocks the shelves when the shop's timer has run out (shop_restock is called by the page view only)
     $s = yield from $b->evalReq('gvb_eval_shop', ['shop' => $sid]);
     if (!is_array($s) || empty($s['open'])) return false;
     $day = $b->dayIndex();
