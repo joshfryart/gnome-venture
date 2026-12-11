@@ -427,7 +427,7 @@ function gvb_a_jobs(GvbBot $b): Generator
 {
     $page = $b->pick(['jobs.php', 'jobs.php', 'jobs.php?t=requests', 'jobs.php?t=journey', 'jobs.php?t=jobs&p=weekly']);
     $r = yield from $b->get($page);
-    $c = gvb_cands($b, $r, 'jobs', ['deny' => ['reroll'], 'only_pages' => ['jobs.php', 'town.php', 'book.php', 'journey.php']]);
+    $c = gvb_cands($b, $r, 'jobs', ['deny' => ['reroll', 'abandon'], 'only_pages' => ['jobs.php', 'town.php', 'book.php', 'journey.php']]);
     $claim = array_values(array_filter($c, fn($x) => !in_array($x[0]['f']['do'] ?? '', ['take'], true)));
     if ($claim) $c = $claim;
     if (!$c) return false;

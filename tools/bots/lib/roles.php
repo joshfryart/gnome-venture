@@ -145,7 +145,7 @@ function gvb_turn(GvbBot $b, GvbMap $map): Generator
         }
         $ok = yield from gvb_act_rest($b, $call === 'nap');
         if (!$ok && $call === 'nap') $ok = yield from gvb_act_rest($b, false);
-        if ($ok) { $b->mem['free'] = 0; return true; }
+        if ($ok) { $b->mem['free'] = 0; $b->mem['cool'] = []; return true; }   // (cooldowns are clock times, and a sleep after 06:00 sets the clock back)
         $b->mem['rest_fail'] = ($b->mem['rest_fail'] ?? 0) + 1;
         if ($b->mem['rest_fail'] >= 3) { $b->rec?->stuck($b, 'cannot rest', json_encode($b->last['flash'] ?? [])); if ($b->mem['rest_fail'] >= 6) { $b->dead = true; $b->deadWhy = 'cannot rest'; } }
         return false;
