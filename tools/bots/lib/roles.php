@@ -1,0 +1,214 @@
+<?php
+// The ten roles and three sleep profiles (claude/proposal-bot-run.md sections 3 and 4): what a bot tries each turn.
+require_once __DIR__ . '/acts.php';
+
+const GVB_ROLES = [   // role => [activity => weight]
+    'generalist' => ['garden' => 3, 'garden_more' => 1, 'stop' => 3, 'stopjob' => 2, 'folk' => 2, 'town' => 2, 'shop' => 2, 'craft' => 2, 'satchel' => 1, 'jobs' => 2, 'self' => 1, 'wander' => 1, 'travel' => 3, 'place' => 1, 'pals' => 1, 'games' => 1, 'social' => 1, 'almanac' => 1, 'events' => 1, 'trek' => 1, 'market' => 1, 'workshop' => 1, 'deck' => 1],
+    'gardener' => ['garden' => 9, 'garden_more' => 4, 'shop' => 2, 'stop' => 1, 'craft' => 1, 'jobs' => 1, 'events' => 1, 'travel' => 1, 'self' => 1, 'satchel' => 1],
+    'cook' => ['craft' => 9, 'garden' => 4, 'shop' => 2, 'satchel' => 2, 'workshop' => 2, 'stop' => 1, 'travel' => 1, 'self' => 1, 'jobs' => 1, 'garden_more' => 1],
+    'explorer' => ['travel' => 9, 'stop' => 2, 'wander' => 2, 'place' => 2, 'almanac' => 1, 'self' => 1, 'shop' => 1, 'trek' => 2, 'satchel' => 1],
+    'fighter' => ['travel' => 5, 'wander' => 4, 'place' => 3, 'deck' => 1, 'self' => 2, 'satchel' => 2, 'shop' => 1, 'stop' => 1, 'craft' => 1, 'trek' => 1],
+    'mender' => ['stopjob' => 9, 'stop' => 3, 'travel' => 4, 'place' => 2, 'shop' => 1, 'craft' => 2, 'garden' => 1, 'folk' => 1],
+    'trader' => ['shop' => 6, 'town' => 4, 'jobs' => 3, 'travel' => 4, 'market' => 3, 'self' => 2, 'garden' => 2, 'stop' => 1, 'craft' => 1],
+    'palkeeper' => ['pals' => 9, 'games' => 4, 'garden' => 2, 'craft' => 1, 'stop' => 1, 'shop' => 1, 'self' => 1],
+    'townsfolk' => ['folk' => 7, 'stop' => 3, 'town' => 3, 'jobs' => 3, 'travel' => 3, 'social' => 2, 'garden' => 1, 'stopjob' => 1, 'self' => 1],
+    'homebody' => ['garden' => 5, 'stop' => 3, 'folk' => 2, 'craft' => 2, 'jobs' => 1, 'self' => 1, 'games' => 1, 'satchel' => 1, 'garden_more' => 1, 'stopjob' => 1, 'travel' => 1, 'shop' => 1],
+];
+const GVB_PROFILES = ['strict', 'lax', 'uncaring'];
+/** Rough game minutes an activity takes (for the strict profile's "nothing that would end after 22:30") and whether it needs energy. */
+const GVB_ACT_INFO = ['garden' => [20, 1], 'garden_more' => [10, 0], 'stop' => [60, 1], 'stopjob' => [120, 1], 'folk' => [20, 0], 'town' => [20, 0], 'shop' => [0, 0], 'craft' => [30, 0], 'satchel' => [0, 0], 'jobs' => [0, 0], 'self' => [0, 0],
+    'wander' => [120, 2], 'travel' => [150, 1], 'place' => [120, 1], 'pals' => [0, 0], 'games' => [0, 0], 'social' => [0, 0], 'almanac' => [0, 0], 'events' => [0, 0], 'trek' => [60, 1], 'market' => [0, 0], 'workshop' => [10, 0], 'deck' => [0, 0]];
+const GVB_HOME_ROLES = ['gardener', 'cook', 'palkeeper', 'homebody'];   // these go home to sleep
+const GVB_PAGES = [   // the page lists of the "use what the page offers" activities
+    'pals' => ['puzzlepals.php', 'catfish.php', 'paljobs.php', 'puzzles.php', 'jigsaw.php', 'palyard.php', 'gifsaw.php'],
+    'games' => ['worms.php', 'memory.php', 'mushroom.php', 'pest.php', 'spit.php', 'race.php', 'marrow.php', 'letters.php', 'treehouse.php'],
+    'social' => ['community.php', 'pals.php', 'gotm.php', 'mentor.php', 'visit.php', 'profile.php'],
+    'almanac' => ['book.php', 'book.php?ch=Journey', 'town.php?view=passport', 'seasons.php', 'guide.php', 'daily.php', 'firstweek.php', 'journey.php'],
+    'events' => ['event.php', 'festival.php', 'fair.php', 'show.php', 'gotm.php', 'carve.php', 'gourmand.php', 'marketday.php'],
+    'market' => ['market.php', 'marketday.php', 'world.php?tab=markets', 'town.php?view=orders', 'town.php?view=shops'],
+    'trek' => ['trek.php'],
+    'workshop' => ['workshop.php', 'tailor.php', 'inventory.php?tab=craft&c=tools', 'inventory.php?tab=arrange', 'inventory.php?tab=wear'],
+    'deck' => ['puzzlebox.php'],
+];
+
+/** Surcharge fraction for acting now (10% per started hour past 22:00). */
+function gvb_surcharge(GvbBot $b): float { $m = $b->minute(); return $m >= 1320 ? (intdiv($m - 1320, 60) + 1) * 0.1 : 0.0; }
+function gvb_emax(GvbBot $b): int { return $b->mem['emax'] = max((int)($b->mem['emax'] ?? 10), $b->energy()); }
+
+/** What the sleep profile says right now: 'sleep', 'nap' or '' (carry on). */
+function gvb_sleep_call(GvbBot $b): string
+{
+    $m = $b->minute(); $e = $b->energy(); $max = gvb_emax($b);
+    if ($b->profile === 'strict') return $m >= 1290 ? 'sleep' : '';   // in bed between 21:30 and 22:30
+    if ($b->profile === 'lax') {
+        $d = $b->dayIndex();
+        if (($b->mem['lax_day'] ?? -1) !== $d) { $b->mem['lax_day'] = $d; $b->mem['lax_bed'] = 1440 + $b->rnd(121); }   // tonight's bedtime, 00:00 to 02:00
+        if ($m >= $b->mem['lax_bed']) return 'sleep';
+        if ($m >= 1320 && $e <= 0) return $m + 120 <= 1560 ? 'nap' : 'sleep';   // out of energy late: a nap keeps it up till after midnight
+        return '';
+    }
+    // uncaring: expected energy to spend per hour by carrying on, napping, or sleeping now
+    $s = gvb_surcharge($b);
+    $keep = ($e > 0 ? min($e, 3) : 0.2) / (1 + $s);
+    $nap = 0.5 * min(0.4 * $max, $max - $e) / 2;
+    $untilWake = max(0.25, (1800 - $m) / 60);   // a sleep always wakes at 06:00 of the next game day
+    $sleep = 0.5 * ($max - $e) / $untilWake;
+    if ($sleep > $keep && $sleep >= $nap) return 'sleep';
+    if ($nap > $keep) return 'nap';
+    return '';
+}
+
+/** Where the role wants to walk next: a route id from where the bot stands, or 0. */
+function gvb_next_route(GvbBot $b, GvbMap $map, string $goal = ''): int
+{
+    $here = (int)($b->st['location_id'] ?? 0); $home = (int)($b->st['home_village_id'] ?? 0); $lv = $b->level();
+    $homeRegion = (int)($map->locs[$home]['r'] ?? 0);
+    $cap = $lv + ($b->role === 'fighter' ? 3 : 2);
+    $allow = function ($id, $l, $rid) use ($b, $map, $homeRegion, $cap) {
+        if ($b->role === 'homebody' && (int)($l['r'] ?? 0) !== $homeRegion) return false;
+        return $map->routes[$rid][3] <= $cap;
+    };
+    $seen = $b->mem['seen'] ?? [];
+    if ($goal === '') $goal = match ($b->role) {
+        'explorer' => 'new', 'fighter' => $b->rnd(3) === 0 ? 'lair' : 'new', 'mender' => 'stale_stop', 'trader' => in_array($b->st['loc_kind'] ?? '', ['market', 'hub'], true) ? 'stale_stop' : 'market',
+        'townsfolk' => 'stale_stop', 'generalist' => $b->pick(['new', 'market', 'stale_stop', 'home']), default => $here === $home ? 'market' : 'home',
+    };
+    $day = $b->dayIndex();
+    $test = match ($goal) {
+        'home' => fn($id, $l) => $id === $home,
+        'market' => fn($id, $l) => in_array($l['k'] ?? '', ['market', 'hub'], true),
+        'lair' => fn($id, $l) => in_array($l['k'] ?? '', ['lair', 'wonder'], true) && ($seen[$id] ?? -99) < $day - 3,
+        'stale_stop' => fn($id, $l) => in_array($l['k'] ?? '', ['village', 'haven', 'market'], true) && ($seen[$id] ?? -99) < $day - 4,
+        default => fn($id, $l) => !isset($seen[$id]),
+    };
+    $p = $map->path($here, $test, $lv, $allow);
+    if (!$p && $goal !== 'home') { $opts = array_values(array_filter($map->adj[$here] ?? [], fn($a) => $allow($a[0], $map->locs[$a[0]] ?? [], $a[1]))); if ($opts) { usort($opts, fn($x, $y) => ($seen[$x[0]] ?? -99) <=> ($seen[$y[0]] ?? -99) ?: $x[1] <=> $y[1]); return $opts[0][1]; } }
+    return $p ? $p[0][0] : 0;
+}
+
+/** Run one named activity. Returns true when it did something. */
+function gvb_do(GvbBot $b, GvbMap $map, string $act): Generator
+{
+    switch ($act) {
+        case 'garden': if (!$b->atHome()) return false; return yield from gvb_a_garden($b);
+        case 'garden_more': return yield from gvb_a_garden_more($b);
+        case 'stop': return yield from gvb_a_stop($b, false, 2);
+        case 'stopjob': return yield from gvb_a_stop($b, true, 2);
+        case 'folk': return yield from gvb_a_folk($b);
+        case 'town': return yield from gvb_a_town($b);
+        case 'shop': return yield from gvb_a_shop($b, $map, $b->role === 'trader' ? 'both' : ($b->coins() > 300 ? 'both' : 'sell'));
+        case 'craft': return yield from gvb_a_craft($b, $b->role === 'cook' ? [] : ($b->role === 'gardener' ? ['garden'] : []));
+        case 'satchel': return yield from gvb_a_satchel($b);
+        case 'jobs': return yield from gvb_a_jobs($b);
+        case 'self': return yield from gvb_a_self($b);
+        case 'wander': return yield from gvb_a_wander($b, $b->role === 'fighter' ? 3 : 2);
+        case 'place': return yield from gvb_a_place($b);
+        case 'travel':
+            $rid = gvb_next_route($b, $map);
+            if (!$rid) return false;
+            $want = ['sights' => in_array($b->role, ['explorer', 'generalist', 'townsfolk'], true) ? 1 : ($b->rnd(4) === 0 ? 1 : 0), 'gather' => in_array($b->role, ['cook', 'generalist', 'explorer', 'gardener'], true) ? 1 : 0];
+            $o = yield from gvb_act_walk($b, $rid, $want);
+            return $o !== 'refused';
+        default:
+            $pages = GVB_PAGES[$act] ?? null; if (!$pages) return false;
+            $i = (int)($b->mem['pg'][$act] ?? 0); $b->mem['pg'][$act] = $i + 1;
+            return yield from gvb_crawl($b, $pages[$i % count($pages)], $act, ['keep_petals' => 100, 'n' => 1, 'pages' => $act === 'deck' ? ['puzzlebox.php' => 1] : [], 'deny' => $act === 'deck' ? ['pfi_seen'] : []]);
+    }
+}
+
+/** One turn of a bot. Returns true when something was done or the clock moved. */
+function gvb_turn(GvbBot $b, GvbMap $map): Generator
+{
+    $t0 = $b->tick();
+    $here = (int)($b->st['location_id'] ?? 0);
+    if (!$b->onRoad() && $here) $b->mem['seen'][$here] = $b->dayIndex();
+    // on a road, in the wilds, a delve or a lair: go on with it
+    if ($b->onRoad()) {
+        $kind = $b->st['exp']['kind'];
+        $want = ['sights' => in_array($b->role, ['explorer', 'generalist', 'townsfolk'], true) ? 1 : 0, 'gather' => in_array($b->role, ['cook', 'generalist', 'explorer'], true) ? 1 : 0, 'depth' => $b->role === 'fighter' ? 3 : 2];
+        $ok = yield from gvb_act_road_step($b, $want);
+        if ($ok) { $b->mem['road_fail'] = 0; return true; }
+        $b->mem['road_fail'] = ($b->mem['road_fail'] ?? 0) + 1;
+        if ($b->mem['road_fail'] >= 2) {   // get off the road by any door the game has
+            foreach (['trail_back', 'return', 'leave', 'explore_road', 'back'] as $do) { $r = yield from $b->post('adventure.php', ['do' => $do], 'road:escape_' . $do); if (!$b->onRoad()) { $b->mem['road_fail'] = 0; return true; } }
+            if ($b->mem['road_fail'] >= 4) { $slept = yield from gvb_act_rest($b); if ($slept) return true; $b->rec?->stuck($b, 'stuck on the road', json_encode($b->st['exp'])); if ($b->mem['road_fail'] >= 8) { $b->dead = true; $b->deadWhy = 'stuck on the road: ' . json_encode($b->st['exp']); } }
+        }
+        return $b->tick() !== $t0;
+    }
+    // the sleep profile
+    $call = gvb_sleep_call($b);
+    if ($call !== '') {
+        if ($call === 'sleep' && in_array($b->role, GVB_HOME_ROLES, true) && !$b->atHome() && $b->minute() < 1380 && $b->energy() >= 1 && empty($b->mem['home_try'][$b->dayIndex()])) {   // home-loving roles walk home first when they still can
+            $b->mem['home_try'] = [$b->dayIndex() => 1];
+            $rid = gvb_next_route($b, $map, 'home'); if ($rid) { yield from gvb_act_walk($b, $rid, []); return true; }
+        }
+        $ok = yield from gvb_act_rest($b, $call === 'nap');
+        if (!$ok && $call === 'nap') $ok = yield from gvb_act_rest($b, false);
+        if ($ok) { $b->mem['free'] = 0; return true; }
+        $b->mem['rest_fail'] = ($b->mem['rest_fail'] ?? 0) + 1;
+        if ($b->mem['rest_fail'] >= 3) { $b->rec?->stuck($b, 'cannot rest', json_encode($b->last['flash'] ?? [])); if ($b->mem['rest_fail'] >= 6) { $b->dead = true; $b->deadWhy = 'cannot rest'; } }
+        return false;
+    }
+    $b->mem['rest_fail'] = 0;
+    // home-loving roles head home in the late afternoon
+    if (in_array($b->role, GVB_HOME_ROLES, true) && !$b->atHome() && $b->minute() >= 960 && $b->energy() >= 1 && ($b->mem['home_walks'][$b->dayIndex()] ?? 0) < 3) {
+        $b->mem['home_walks'] = [$b->dayIndex() => ($b->mem['home_walks'][$b->dayIndex()] ?? 0) + 1];
+        $rid = gvb_next_route($b, $map, 'home');
+        if ($rid) { $o = yield from gvb_act_walk($b, $rid, []); if ($o !== 'refused') return true; }
+    }
+    // choose an activity
+    $w = GVB_ROLES[$b->role]; $day = $b->dayIndex(); $m = $b->minute(); $e = $b->energy();
+    $free = (int)($b->mem['free'] ?? 0);   // turns in a row that took no game time
+    $hurt = ($b->st['hp_max'] ?? 0) > 0 && (int)$b->st['hp'] * 2 < (int)$b->st['hp_max'];
+    $cool = $b->mem['cool'] ?? [];
+    $cands = [];
+    foreach ($w as $act => $wt) {
+        [$mins, $needE] = GVB_ACT_INFO[$act];
+        if ($needE > $e) continue;
+        if ($b->profile === 'strict' && $m + $mins > 1350) continue;
+        if ($free >= 12 && $mins === 0) continue;   // enough page-turning: something that takes time, or bed
+        if ($hurt && in_array($act, ['travel', 'wander', 'place', 'trek'], true)) continue;
+        if (isset($cool[$act]) && $cool[$act][0] === $here && $cool[$act][1] > $b->tick()) continue;
+        if ($act === 'garden' && !$b->atHome()) continue;
+        $cands[$act] = $wt;
+    }
+    if ($b->role === 'generalist' && $cands) {   // every system at least once in 30 days: the longest-untouched one first, half the time
+        $touch = $b->mem['touch'] ?? []; $old = null; $oldDay = $day - 15;
+        foreach ($cands as $act => $_) { $td = $touch[$act] ?? -999; if ($td < $oldDay) { $oldDay = $td; $old = $act; } }
+        if ($old !== null && $b->rnd(2) === 0) $cands = [$old => 1];
+    }
+    for ($try = 0; $try < 3 && $cands; $try++) {
+        $sum = array_sum($cands); $r = $b->rnd($sum); $pick = array_key_first($cands);
+        foreach ($cands as $act => $wt) { if ($r < $wt) { $pick = $act; break; } $r -= $wt; }
+        unset($cands[$pick]);
+        $b->mem['touch'][$pick] = $day;
+        $did = yield from gvb_do($b, $map, $pick);
+        if ($b->dead) return false;
+        if ($did || $b->tick() !== $t0) { $b->mem['free'] = $b->tick() !== $t0 ? 0 : $free + 1; return true; }
+        $b->mem['cool'][$pick] = [$here, $b->tick() + 90];
+    }
+    // nothing to do that it can afford: a nap in the daytime, bed in the evening
+    $b->mem['idle'] = ($b->mem['idle'] ?? 0) + 1;
+    $nap = $b->minute() < 1080 || ($b->profile !== 'strict' && $b->minute() < 1440);
+    $ok = yield from gvb_act_rest($b, $nap);
+    if (!$ok) $ok = yield from gvb_act_rest($b, !$nap);
+    if ($ok) { $b->mem['free'] = 0; $b->mem['cool'] = []; }
+    return $ok;
+}
+
+/** Play until the bot's clock has passed the end of day $day (06:00 to 06:00). */
+function gvb_play_day(GvbBot $b, GvbMap $map, int $day): Generator
+{
+    $turns = 0; $still = 0;
+    while (!$b->dead && $b->dayIndex() <= $day) {
+        $t0 = $b->tick();
+        $did = yield from gvb_turn($b, $map);
+        $turns++;
+        if ($b->tick() === $t0) $still++; else $still = 0;
+        if ($still >= 40 || $turns >= 600) {
+            $ok = yield from gvb_act_rest($b);
+            if (!$ok) { $b->rec?->stuck($b, 'day would not end', 'turns ' . $turns . ', still ' . $still); $b->dead = true; $b->deadWhy = 'day would not end (turns ' . $turns . ')'; }
+            $still = 0;
+        }
+    }
+}
