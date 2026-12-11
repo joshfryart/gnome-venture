@@ -5,7 +5,7 @@
 /** The static map, read once per world: places and the roads between them. */
 function gvb_eval_map(array $req): array
 {
-    $locs = []; foreach (q('SELECT id, name, kind, region_id, stop_type, open_minute, close_minute FROM locations')->fetchAll() as $l) $locs[(int)$l['id']] = ['n' => (string)$l['name'], 'k' => (string)$l['kind'], 'r' => (int)$l['region_id'], 't' => (string)($l['stop_type'] ?? '')];
+    $locs = []; foreach (q('SELECT id, name, kind, region_id, stop_type, open_minute, close_minute, landscape FROM locations')->fetchAll() as $l) $locs[(int)$l['id']] = ['n' => (string)$l['name'], 'k' => (string)$l['kind'], 'r' => (int)$l['region_id'], 't' => (string)($l['stop_type'] ?? ''), 'ls' => (string)($l['landscape'] ?? '')];
     $routes = []; foreach (q('SELECT id, a_id, b_id, steps, minutes, level, min_level, max_level, kind FROM routes')->fetchAll() as $r) $routes[(int)$r['id']] = [(int)$r['a_id'], (int)$r['b_id'], (int)$r['steps'], (int)$r['level'], (string)$r['kind'], (int)$r['minutes']];
     $regions = []; foreach (q('SELECT * FROM regions')->fetchAll() as $r) $regions[(int)$r['id']] = ['code' => (string)($r['code'] ?? ''), 'level' => (int)($r['level'] ?? $r['min_level'] ?? 0)];
     $shops = []; foreach (q('SELECT id, location_id, shop_type, name FROM shops WHERE open = 1')->fetchAll() as $s) $shops[(int)$s['id']] = [(int)$s['location_id'], (string)$s['shop_type'], (string)$s['name']];
@@ -84,7 +84,7 @@ function gvb_eval_craftable(array $req): array
             $e = craft_energy_cost($u, (string)$r['category'], (int)$r['energy'], (string)($r['tier'] ?: ''), (string)($r['slug'] ?? ''));
             $fit = craft_fit(craft_stock($uid, (string)$r['ingredients'], (int)$r['id']), $e, (int)$u['energy']);
         } catch (Throwable $x) { $fit = 0; $e = 0; }
-        if ($fit >= 1) $out['can'][] = [(int)$r['id'], (string)$r['category'], (string)($r['slug'] ?? ''), $e, $fit];
+        if ($fit >= 1) $out['can'][] = [(int)$r['id'], (string)$r['category'], (string)($r['slug'] ?? ''), $e, $fit, (string)q_val('SELECT slug FROM items WHERE id = ?', [(int)$r['output_item_id']])];
     }
     try { $out['pots'] = (int)q_val('SELECT COUNT(*) FROM cook_pots WHERE user_id = ?', [$uid]); } catch (Throwable $x) {}
     try { $out['jars'] = (int)q_val('SELECT COUNT(*) FROM pantry_jars WHERE user_id = ?', [$uid]); } catch (Throwable $x) {}
@@ -128,7 +128,7 @@ function gvb_eval_shop(array $req): array
     require_once APP_ROOT . '/includes/world.php';
     $sid = (int)($req['shop'] ?? 0); $uid = (int)$u['id'];
     $sh = q_one('SELECT * FROM shops WHERE id = ?', [$sid]);
-    if (!$sh || !(int)$sh['open'] || (int)$sh['location_id'] !== (int)$u['location_id']) return ['open' => 0];
+    if (!$sh || !(int)$sh['open'] || !shop_reachable($u, $sh)) return ['open' => 0];   // where the gnome stands, or one of Mossbottom's shops (the game lets those be used from anywhere)
     $out = ['open' => 1, 'stock' => [], 'sell' => []];
     $tx = false; try { if (!db()->inTransaction()) { db()->beginTransaction(); $tx = true; } } catch (Throwable $e) {}   // the price functions are the game's own; whatever they might note down is rolled back: this helper only reads
     register_shutdown_function(function () use ($tx) { try { if ($tx && db()->inTransaction()) db()->rollBack(); } catch (Throwable $e) {} });
@@ -138,9 +138,73 @@ function gvb_eval_shop(array $req): array
     }
     foreach (q("SELECT i.*, ui.qty AS have FROM user_items ui JOIN items i ON i.id = ui.item_id WHERE ui.user_id = ? AND ui.qty > 0 AND i.category IN ('produce','flower','food','part','forage') ORDER BY i.id", [$uid])->fetchAll() as $it) {
         try { $each = sell_price($it, $u); } catch (Throwable $e) { $each = 0; }
-        $out['sell'][] = [(int)$it['id'], (int)$it['have'], (int)$each, (int)$it['base_price'], (string)$it['category']];
+        $out['sell'][] = [(int)$it['id'], (int)$it['have'], (int)$each, (int)$it['base_price'], (string)$it['category'], (string)$it['slug']];
     }
     try { if ($tx && db()->inTransaction()) db()->rollBack(); } catch (Throwable $e) {}
     return $out;
 }
 function gvb_eval_checkpoint(array $req): array { try { db()->exec('PRAGMA wal_checkpoint(TRUNCATE)'); return ['ok' => 1]; } catch (Throwable $e) { return ['ok' => 0, 'err' => $e->getMessage()]; } }
+
+/** What the Seal plan needs to know, as the game's own pages show it (Wren's Standing page, the Journey chapters, the stop cards, the map): read only.
+ *  The game's functions used here only read; whatever they might note down is rolled back. */
+function gvb_eval_plan(array $req): array
+{
+    $u = current_user(); if (!$u) return [];
+    $uid = (int)$u['id']; $out = ['inv' => [], 'tools' => [], 'areas' => [], 'slots' => [1, 0], 'btn' => []];
+    foreach (['seals.php', 'journey.php', 'journey_v2.php', 'stop_adopt.php', 'stops.php', 'stop_living.php', 'roads.php', 'gathering.php', 'rebuild.php', 'local.php'] as $f) if (is_file(APP_ROOT . '/includes/' . $f)) require_once APP_ROOT . '/includes/' . $f;
+    $tx = false; try { if (!db()->inTransaction()) { db()->beginTransaction(); $tx = true; } } catch (Throwable $e) {}
+    register_shutdown_function(function () use ($tx) { try { if ($tx && db()->inTransaction()) db()->rollBack(); } catch (Throwable $e) {} });
+    foreach (q("SELECT i.slug, ui.qty FROM user_items ui JOIN items i ON i.id = ui.item_id WHERE ui.user_id = ? AND ui.qty > 0 AND (i.category IN ('part', 'forage', 'seed') OR i.slug LIKE '%-log' OR i.slug IN ('driftwood', 'flint'))", [$uid])->fetchAll() as $r) $out['inv'][(string)$r['slug']] = (int)$r['qty'];
+    foreach (['axe', 'pick'] as $t) { try { $out['tools'][$t] = (int)tool_tier($uid, $t); } catch (Throwable $e) { $out['tools'][$t] = 0; } }
+    try { [$sl, $used] = stop_adopt_slots($uid); $out['slots'] = [(int)$sl, (int)$used]; } catch (Throwable $e) {}
+    try { $out['meals'] = array_sum(array_column(rebuild_supply($uid, ['meal', 'meal']), 'qty')); } catch (Throwable $e) { $out['meals'] = 0; }
+    $chapters = []; try { $chapters = journey_chapters(); } catch (Throwable $e) {}
+    foreach ((array)($req['areas'] ?? []) as $rid) {
+        $rid = (int)$rid; $A = ['seal' => 0, 'rows' => [], 'best' => 0.0, 'stops' => [], 'mine' => null, 'stages' => [], 'unknown' => [], 'delve' => [], 'lair' => [], 'seeds' => [], 'visited' => 0, 'chap' => []];
+        try {
+            $A['seal'] = seal_held($uid, $rid) ? 1 : 0;
+            foreach (region_standing_live($uid, $rid) as $k => $v) $A['rows'][$k] = round((float)$v, 2);
+            $A['best'] = round((float)q_val('SELECT COALESCE(SUM(pts100), 0) FROM region_standing_best WHERE user_id = ? AND region_id = ?', [$uid, $rid]) / 100, 1);
+            $A['visited'] = q_val('SELECT 1 FROM region_visits WHERE user_id = ? AND region_id = ?', [$uid, $rid]) ? 1 : 0;
+            foreach (q("SELECT * FROM locations WHERE region_id = ? AND kind NOT IN ('market', 'hub') ORDER BY id", [$rid])->fetchAll() as $l) {
+                $lid = (int)$l['id'];
+                if (!place_known($uid, $l)) $A['unknown'][] = $lid;
+                if ($l['kind'] !== 'village') continue;
+                $ad = q_one('SELECT * FROM stop_adoptions WHERE location_id = ?', [$lid]);
+                $A['stops'][] = [$lid, on_road($lid) ? 1 : 0, (int)($ad['tier'] ?? 0), stop_fam_count($uid, $lid), $ad && (int)$ad['user_id'] === $uid ? 1 : 0, $ad && (int)$ad['founder_id'] === $uid ? 1 : 0, $ad && $ad['user_id'] && (int)$ad['user_id'] !== $uid ? 1 : 0,
+                    q_val('SELECT 1 FROM stop_stamps WHERE user_id = ? AND location_id = ?', [$uid, $lid]) ? 1 : 0];
+                if ($ad && (int)$ad['user_id'] === $uid) {
+                    $tiers = stop_tiers_for($l); $next = (int)$ad['tier'] + 1; $left = [];
+                    if (isset($tiers[$next])) { $pool = stop_pool_of($ad); foreach (stop_tier_needs($tiers[$next]) as [$k, $q]) if ($q - (int)($pool[$k] ?? 0) > 0) $left[] = [$k, $q - (int)($pool[$k] ?? 0)]; }
+                    $A['mine'] = [$lid, $next, $left];
+                }
+            }
+            foreach (q("SELECT m.id, m.kind, m.location_id FROM landmarks m WHERE m.region_id = ? AND m.kind IN ('delve', 'lair') AND m.location_id IS NOT NULL ORDER BY m.id", [$rid])->fetchAll() as $m) {
+                if (!q_val('SELECT 1 FROM landmark_clears WHERE user_id = ? AND landmark_id = ?', [$uid, (int)$m['id']])) $A[(string)$m['kind']][] = (int)$m['location_id'];
+            }
+            foreach (q("SELECT DISTINCT p.seed_item_id FROM plant_regions pr JOIN plants p ON p.id = pr.plant_id LEFT JOIN user_plant_knowledge k ON k.plant_id = p.id AND k.user_id = ? AND k.knowledge > 0
+                        WHERE pr.region_id = ? AND pr.tier IN ('staple', 'uncommon', 'flower') AND k.plant_id IS NULL ORDER BY p.seed_item_id", [$uid, $rid])->fetchAll(PDO::FETCH_COLUMN) as $sid) $A['seeds'][] = (int)$sid;
+            foreach ($chapters as $ch) {
+                if ((int)$ch['region_id'] !== $rid || (int)($ch['engine'] ?? 0) !== 1) continue;
+                $row = q_one('SELECT * FROM user_quests WHERE user_id = ? AND chapter_id = ?', [$uid, (int)$ch['id']]);
+                $A['chap'][] = [(int)$ch['id'], $row ? 1 : 0, $row && $row['done_at'] ? 1 : 0];
+                if (!$row || $row['done_at']) continue;
+                $n = 0; $prog = journey_v2_progress($uid, (int)$ch['id']);
+                foreach (journey_tasks((int)$ch['id']) as $t) {
+                    if ($t['kind'] === 'stage') {
+                        $n++;
+                        if ($n === (int)$row['stage'] + 1) { $needs = []; $ready = 1; foreach (journey_need_status($u, (string)$t['spec']) as [$label, $need, $have]) { if ($have < $need) $ready = 0; } foreach (journey_needs((string)$t['spec']) as [$ty, $slug, $q]) $needs[] = [$ty, $slug, $q]; $A['stages'][] = [(int)$ch['id'], $needs, $ready]; }
+                        continue;
+                    }
+                    $p = $prog[(int)$t['id']] ?? null;
+                    if ($p && $p['done_at']) continue;
+                    try { $act = journey_v2_action($u, $ch, $t, $p); if ($act && $act['button'] !== '') $out['btn'][] = [(int)$t['id'], (int)$ch['id'], (string)$t['kind']]; } catch (Throwable $e) {}
+                }
+            }
+        } catch (Throwable $e) { $A['err'] = $e->getMessage(); }
+        $out['areas'][$rid] = $A;
+    }
+    try { $out['seals'] = array_map('intval', q('SELECT region_id FROM region_seals WHERE user_id = ? ORDER BY region_id', [$uid])->fetchAll(PDO::FETCH_COLUMN)); } catch (Throwable $e) { $out['seals'] = []; }
+    try { if ($tx && db()->inTransaction()) db()->rollBack(); } catch (Throwable $e) {}
+    return $out;
+}

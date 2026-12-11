@@ -1,6 +1,7 @@
 <?php
 // The ten roles and three sleep profiles (claude/proposal-bot-run.md sections 3 and 4): what a bot tries each turn.
 require_once __DIR__ . '/acts.php';
+require_once __DIR__ . '/plan.php';
 
 const GVB_ROLES = [   // role => [activity => weight]
     'generalist' => ['garden' => 3, 'garden_more' => 1, 'stop' => 3, 'stopjob' => 2, 'folk' => 2, 'town' => 2, 'shop' => 2, 'craft' => 2, 'satchel' => 1, 'jobs' => 2, 'self' => 1, 'wander' => 2, 'travel' => 3, 'place' => 2, 'pals' => 1, 'games' => 1, 'social' => 1, 'almanac' => 1, 'events' => 1, 'trek' => 1, 'market' => 1, 'workshop' => 1, 'deck' => 1, 'jigsaw' => 1, 'catfish' => 1, 'paljobs' => 1],
@@ -99,15 +100,18 @@ function gvb_next_route(GvbBot $b, GvbMap $map, string $goal = ''): int
     $day = $b->dayIndex();
     $spots = array_values(array_filter($b->st['palspots'] ?? [], fn($id) => ($b->mem['pal_no'][$id] ?? -99) < $day - 3));   // released Puzzle Pals wait at places on the map
     if ($spots && $goal !== 'home' && (in_array($b->role, ['palkeeper'], true) || ($b->role === 'generalist' && $b->rnd(3) === 0))) $goal = 'pal';
+    $area = (int)($b->mem['area'] ?? 0);   // the Seal plan keeps the bot's own wandering inside the area it is working on
+    $in = fn($l) => !$area || (int)($l['r'] ?? 0) === $area;
     $test = match ($goal) {
         'pal' => fn($id, $l) => in_array($id, $spots, true),
         'home' => fn($id, $l) => $id === $home,
-        'market' => fn($id, $l) => in_array($l['k'] ?? '', ['market', 'hub'], true),
-        'lair' => fn($id, $l) => in_array($l['k'] ?? '', ['lair', 'wonder'], true) && ($seen[$id] ?? -99) < $day - 3,
-        'ruin' => fn($id, $l) => in_array($l['k'] ?? '', ['haven', 'wonder'], true) && isset($map->lms[$id]) && ($seen[$id] ?? -99) < $day - 2,
-        'stale_stop' => fn($id, $l) => in_array($l['k'] ?? '', ['village', 'haven', 'market'], true) && ($seen[$id] ?? -99) < $day - 4,
-        default => fn($id, $l) => !isset($seen[$id]),
+        'market' => fn($id, $l) => $in($l) && in_array($l['k'] ?? '', ['market', 'hub'], true),
+        'lair' => fn($id, $l) => $in($l) && in_array($l['k'] ?? '', ['lair', 'wonder'], true) && ($seen[$id] ?? -99) < $day - 3,
+        'ruin' => fn($id, $l) => $in($l) && in_array($l['k'] ?? '', ['haven', 'wonder'], true) && isset($map->lms[$id]) && ($seen[$id] ?? -99) < $day - 2,
+        'stale_stop' => fn($id, $l) => $in($l) && in_array($l['k'] ?? '', ['village', 'haven', 'market'], true) && ($seen[$id] ?? -99) < $day - ($area ? 1 : 4),
+        default => fn($id, $l) => $in($l) && !isset($seen[$id]),
     };
+    if ($area && $goal === 'home' && isset(GVB_PLAN_ROLES[$b->role])) return 0;   // home trips are the plan's own (the garden rows)
     $p = $map->path($here, $test, $lv, $allow);
     if (!$p && $goal !== 'home') { $opts = array_values(array_filter($map->adj[$here] ?? [], fn($a) => $allow($a[0], $map->locs[$a[0]] ?? [], $a[1]))); if ($opts) { usort($opts, fn($x, $y) => ($seen[$x[0]] ?? -99) <=> ($seen[$y[0]] ?? -99) ?: $x[1] <=> $y[1]); return $opts[0][1]; } }
     return $p ? $p[0][0] : 0;
@@ -159,7 +163,11 @@ function gvb_turn(GvbBot $b, GvbMap $map): Generator
     $t0 = $b->tick();
     $here = (int)($b->st['location_id'] ?? 0);
     if (!$b->onRoad() && $here) { $b->mem['seen'][$here] = $b->dayIndex(); $b->mem['known'][$here] = 1; }
-    if (!$b->onRoad() && $here && ($b->mem['at'] ?? 0) !== $here) { $b->mem['at'] = $here; yield from gvb_here($b, true); }   // just arrived: the game sends the gnome to the place's page (it stamps the visit); the page is kept for what the bot does here next
+    if (!$b->onRoad() && $here && ($b->mem['at'] ?? 0) !== $here) {
+        $b->mem['at'] = $here; $h = yield from gvb_here($b, true);
+        if (in_array((int)($b->st['loc_region'] ?? 0), GVB_TIER3_AREAS, true)) $b->rec?->first($b, 'first_tier3_area', ($b->st['loc_name'] ?? '') . ' (area ' . $b->st['loc_region'] . ')');
+        if (array_filter($h['forms'], fn($f) => strtok($f['a'], '?') === 'sidequest.php') && (yield from gvb_plan_sidequest($b, $h['forms']))) return true;   // a village's long errand: take it on, do the step that has a button here, finish
+    }   // just arrived: the game sends the gnome to the place's page (it stamps the visit); the page is kept for what the bot does here next
     // on a road, in the wilds, a delve or a lair: go on with it
     if ($b->onRoad()) {
         $kind = $b->st['exp']['kind'];
@@ -200,6 +208,9 @@ function gvb_turn(GvbBot $b, GvbMap $map): Generator
         if ($r['ok']) { $b->rec?->first($b, 'first_pal_found'); return true; }
         $b->mem['pal_no'][$here] = $b->dayIndex();
     }
+    // planned play: the calling mentor once a day; the Seal plan for the roles that have one
+    if (yield from gvb_plan_daily($b)) return true;
+    if (isset(GVB_PLAN_ROLES[$b->role])) { $did = yield from gvb_plan_turn($b, $map); if ($b->dead) return false; if ($did || $b->tick() !== $t0) { $b->mem['free'] = $b->tick() !== $t0 ? 0 : (int)($b->mem['free'] ?? 0) + 1; if ($b->mem['free'] < 25) return true; } }
     // choose an activity
     $w = GVB_ROLES[$b->role]; $day = $b->dayIndex(); $m = $b->minute(); $e = $b->energy();
     if ($b->level() < (GVB_GATES[$b->role] ?? 0)) { $own = $w; $w = GVB_LEVELLING; foreach ($own as $act => $wt) $w[$act] = ($w[$act] ?? 0) + intdiv($wt + 2, 3); }   // levelling path first
@@ -248,16 +259,30 @@ function gvb_turn(GvbBot $b, GvbMap $map): Generator
 function gvb_play_day(GvbBot $b, GvbMap $map, int $day): Generator
 {
     $turns = 0; $still = 0;
+    $cap = (int)(getenv('GVB_REQ_CAP') ?: 5000);   // hard cap of requests per bot-day (the busiest bot-day of the pilots was 2,087): past it a "runaway" row is logged and the day ends by sleeping
+    if (($b->mem['rq'][0] ?? -1) !== $day) $b->mem['rq'] = [$day, $b->reqn, 0];
     while (!$b->dead && $b->dayIndex() <= $day) {
         $t0 = $b->tick();
+        if ($b->reqn - $b->mem['rq'][1] > $cap * (1 + $b->mem['rq'][2])) {
+            $b->mem['rq'][2]++;
+            $b->rec?->stuck($b, 'runaway', 'requests today ' . ($b->reqn - $b->mem['rq'][1]) . ', turns ' . $turns . ', on a trip: ' . json_encode($b->st['exp'] ?? null));
+            if ($b->onRoad()) foreach (['leave', 'return', 'explore_road', 'trail_back', 'back'] as $do) { yield from $b->post('adventure.php', ['do' => $do], 'road:escape_' . $do); if (!$b->onRoad()) break; }
+            $ok = yield from gvb_act_rest($b);
+            if (!$ok && $b->mem['rq'][2] >= 3) { $b->dead = true; $b->deadWhy = 'runaway: could not end the day by sleeping'; }
+            continue;
+        }
         $did = yield from gvb_turn($b, $map);
         $turns++;
         if ($b->tick() === $t0) $still++; else $still = 0;
+        // test switch (never set in a real run): GVB_TEST_TRAP=delve,lair,explore,walk pretends the bot has gone round in circles as soon as it is on such a trip, once a bot-day, to prove the way out
+        if (($trap = getenv('GVB_TEST_TRAP')) && $b->onRoad() && in_array($b->st['exp']['kind'] ?? '', explode(',', $trap), true) && ($b->st['exp']['enc'] ?? '') !== 'creature' && ($b->mem['trap_day'] ?? -1) !== $day) { $b->mem['trap_day'] = $day; $still = 40; }
         if ($still >= 40 || $turns >= 600) {
             if ($b->onRoad()) {   // going round in circles inside a delve, a lair or the wilds (moves that cost no game time): out by any door the game has, then rest
-                foreach (['leave', 'return', 'explore_road', 'trail_back', 'back'] as $do) { yield from $b->post('adventure.php', ['do' => $do], 'road:escape_' . $do); if (!$b->onRoad()) break; }
-                $b->rec?->stuck($b, 'left a trip that would not end', 'turns ' . $turns . ', still ' . $still);
+                $kind = (string)($b->st['exp']['kind'] ?? ''); $door = '';
+                foreach (['leave', 'return', 'explore_road', 'trail_back', 'back'] as $do) { yield from $b->post('adventure.php', ['do' => $do], 'road:escape_' . $do); if (!$b->onRoad() || ($b->st['exp']['kind'] ?? '') !== $kind) { $door = $do; break; } }
+                $b->rec?->stuck($b, $b->onRoad() ? 'could not leave a trip that would not end' : 'left a trip that would not end', 'trip ' . $kind . ', door ' . ($door ?: 'none') . ', turns ' . $turns . ', still ' . $still);
                 if (!$b->onRoad()) { $still = 0; $turns = min($turns, 500); continue; }
+                if ($door !== '') { $still = 0; continue; }   // out of the delve onto another kind of trip (back on the road): carry on from there
             }
             $ok = yield from gvb_act_rest($b);
             if (!$ok) { $b->rec?->stuck($b, 'day would not end', 'turns ' . $turns . ', still ' . $still); $b->dead = true; $b->deadWhy = 'day would not end (turns ' . $turns . ')'; }

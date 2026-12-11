@@ -278,14 +278,19 @@ function gvb_act_walk(GvbBot $b, int $routeId, array $want = [], int $maxSteps =
             return 'refused';
         }
     }
-    $from = (int)($b->st['location_id'] ?? 0);
+    $from = (int)($b->st['location_id'] ?? 0); $lost0 = (($b->mem['fday'][0] ?? -1) === $b->dayIndex()) ? (int)$b->mem['fday'][2] : 0;
     for ($i = 0; $i < $maxSteps && $b->onRoad(); $i++) {
         if (!empty($want['until']) && $b->minute() >= $want['until']) return 'paused';
         $ok = yield from gvb_act_road_step($b, $want);
         if (!$ok) { $b->mem['road_stuck'] = ($b->mem['road_stuck'] ?? 0) + 1; if ($b->mem['road_stuck'] >= 3) { $b->mem['road_stuck'] = 0; return 'stuck'; } } else $b->mem['road_stuck'] = 0;
     }
     if ($b->onRoad()) return 'stuck';
-    return (int)($b->st['location_id'] ?? 0) !== $from ? 'arrived' : 'back';
+    if ((int)($b->st['location_id'] ?? 0) !== $from) return 'arrived';
+    // beaten on this road and sent back: after the second time in a day the bot leaves this road alone for three days (it would only be beaten again)
+    $lost1 = (($b->mem['fday'][0] ?? -1) === $b->dayIndex()) ? (int)$b->mem['fday'][2] : 0;
+    if ($lost1 > $lost0) { $k = $b->mem['beaten'][$routeId] ?? [-1, 0]; $k = $k[0] === $b->dayIndex() ? [$k[0], $k[1] + 1] : [$b->dayIndex(), 1]; $b->mem['beaten'] = [$routeId => $k];
+        if ($k[1] >= 2) { $b->mem['unknown'][$routeId] = $b->dayIndex() - 2; $b->rec?->count($b, 'rb'); } }
+    return 'back';
 }
 
 // ---- the generic "use what the page offers" activity -----------------------------------------------------------------------
@@ -391,6 +396,9 @@ function gvb_a_garden(GvbBot $b): Generator
         $poor = $b->mem['poor_seed'] ?? []; $day = $b->dayIndex();   // seeds the soil was too poor for: other seeds first for 10 days
         $seeds = $g['seeds']; usort($seeds, fn($x, $y) => ((($poor[$x[0]] ?? -99) > $day - 10) <=> (($poor[$y[0]] ?? -99) > $day - 10)) ?: $x[0] <=> $y[0]);
         [$sid1, $q1] = $seeds[0]; $n = min(count($emp), $b->energy(), $q1); $seed = [$sid1 => (string)$n];
+        $ps = array_flip($b->mem['plan_seeds'] ?? []);   // the Seal plan: the area's crops and flowers not grown yet, two squares of each, before anything else
+        $mine = array_values(array_filter($seeds, fn($x) => isset($ps[$x[0]]) && (($poor[$x[0]] ?? -99) <= $day - 10)));
+        if ($mine) { $seed = []; $n = 0; $room = min(count($emp), $b->energy()); foreach ($mine as [$sid, $q]) { $k = min(2, $q, $room - $n); if ($k < 1) break; $seed[$sid] = (string)$k; $n += $k; } $sid1 = (int)array_key_first($seed); }
         $r = yield from $b->post('garden.php', ['do' => 'batch', 'act' => 'plant', 'sq' => $sq(array_slice($emp, 0, $n)), 'seed' => $seed], 'garden:plant'); $did = $did || $r['ok'];
         if ($r['ok']) $b->rec?->first($b, 'first_planting');
         elseif (str_contains((string)$r['msg'], 'richer soil')) $b->mem['poor_seed'][$sid1] = $day;
@@ -510,6 +518,7 @@ function gvb_a_shop(GvbBot $b, GvbMap $map, string $mode = 'both'): Generator
     if ($b->onRoad()) return false;
     $here = (int)($b->st['location_id'] ?? 0);
     $ids = []; foreach ($map->shops as $id => [$loc, $type]) if ($loc === $here) $ids[] = $id;
+    if (!$ids || $b->rnd(5) === 0) foreach ($map->shops as $id => [$loc, $type]) if (($map->locs[$loc]['k'] ?? '') === 'hub') $ids[] = $id;   // Mossbottom's shops can be used from anywhere (the place bar's Mossbottom tab)
     if (!$ids) return false;
     $sid = $b->pick($ids); $did = false; $type = $map->shops[$sid][1];
     yield from $b->get('shop.php?id=' . $sid);   // walking in: the page itself restocks the shelves when the shop's timer has run out (shop_restock is called by the page view only)
@@ -519,7 +528,10 @@ function gvb_a_shop(GvbBot $b, GvbMap $map, string $mode = 'both'): Generator
     if ($mode !== 'buy' && !empty($s['sell'])) {
         $keep = ['produce' => in_array($b->role, ['cook', 'homebody'], true) ? 6 : 2, 'forage' => in_array($b->role, ['cook', 'mender'], true) ? 8 : 3, 'part' => in_array($b->role, ['mender', 'fighter'], true) ? 6 : 2, 'flower' => 1, 'food' => 4];
         $qty = []; $n = 0;
-        foreach ($s['sell'] as [$iid, $have, $each, $base, $cat]) {
+        $planKeep = isset(GVB_PLAN_ROLES[$b->role]) ? GVB_PLAN_KEEP : (!empty($b->mem['want_slugs']['timber-plank']) ? ['pine-log', 'birch-log', 'oak-log', 'driftwood', 'timber-plank'] : []);
+        foreach ($s['sell'] as $srow) {
+            [$iid, $have, $each, $base, $cat] = $srow;
+            if (in_array($srow[5] ?? '', $planKeep, true)) continue;   // what a plan of the bot's own needs is not sold
             $spare = $have - ($keep[$cat] ?? 99);
             if ($spare <= 0 || $each <= 0) continue;
             if ($b->role === 'trader' && $base > 0) {   // the trader sells a thing only when today's price is at least what it has usually seen for that kind of thing
@@ -532,11 +544,11 @@ function gvb_a_shop(GvbBot $b, GvbMap $map, string $mode = 'both'): Generator
         if ($qty) { $res = yield from $b->post('shop.php?id=' . $sid . '&tab=sell', ['do' => 'sell', 'qty' => $qty], 'shop:sell'); $did = $did || $res['ok']; }
     }
     if ($mode !== 'sell' && $b->coins() > 60 && !empty($s['stock']) && ($b->mem['shop_no'][$sid] ?? -9) !== $day) {
-        $budget = intdiv($b->coins() * ($b->role === 'trader' ? 4 : 3), 10); $want = array_flip($b->mem['want_items'] ?? []);
+        $budget = intdiv($b->coins() * ($b->role === 'trader' ? 4 : 3), 10); $want = array_flip(array_merge($b->mem['want_items'] ?? [], $b->mem['plan_seeds'] ?? []));
         $seedsLow = (int)($b->mem['garden']['seeds'] ?? 99) < 6;
         $pick = []; $needAxe = !empty($b->mem['want_slugs']['timber-plank']) && empty($b->mem['axe']);
         foreach ($s['stock'] as $row) { [$stock, $iid, $price, $left, $cat] = $row; if ($price > $budget || $left < 1) continue; $score = isset($want[$iid]) ? 0 : ($cat === 'seed' && $seedsLow ? 1 : 2);
-            if ($needAxe && str_contains((string)($row[5] ?? ''), 'axe') && $cat === 'tool') { $score = -1; $left = 1; }   // planks need logs, logs need an axe
+            if ($needAxe && (str_contains((string)($row[5] ?? ''), 'axe') || ($row[5] ?? '') === 'hatchet') && $cat === 'tool') { $score = -1; $left = 1; }   // planks need logs, logs need an axe
             $pick[] = [$score, $price, $stock, $cat, $left]; }
         if ($pick) {
             usort($pick, fn($x, $y) => $x[0] <=> $y[0] ?: $x[1] <=> $y[1] ?: $x[2] <=> $y[2]);
@@ -621,20 +633,20 @@ function gvb_a_self(GvbBot $b): Generator
     [$f, $bt, $key] = $b->pick($c); $res = yield from gvb_submit_filled($b, $f, $bt, $key);
     return $res['ok'];
 }
-function gvb_a_wander(GvbBot $b, int $depth = 2, int $gathers = 1): Generator
+function gvb_a_wander(GvbBot $b, int $depth = 2, int $gathers = 1, string $tool = ''): Generator
 {
     if ($b->onRoad() || $b->energy() < 2) return false;
     $res = yield from gvb_adv($b, ['do' => 'explore'], 'explore:start');
     if (!$res['ok'] && str_contains((string)$res['msg'], 'tending shift')) yield from gvb_end_shift($b);
     if (!$res['ok'] || !$b->onRoad()) return false;
     $b->rec?->first($b, 'first_wander');
-    $b->mem['wander'] = ['depth' => $depth, 'g' => $gathers, 'visit' => 1];
+    $b->mem['wander'] = ['depth' => $depth, 'g' => $gathers, 'visit' => $tool === '' ? 1 : 0, 'tool' => $tool];
     for ($i = 0; $i < 60 && $b->onRoad(); $i++) { $ok = yield from gvb_act_road_step($b, ['depth' => $depth]); if (!$ok) break; }
     if ($b->onRoad() && ($b->st['exp']['kind'] ?? '') === 'explore' && ($b->st['exp']['enc'] ?? '') === '') { yield from gvb_adv($b, ['do' => 'return'], 'explore:return'); }
     if (!$b->onRoad() && !empty($b->st['back'])) yield from gvb_a_place($b);   // standing at the place it found: use it (and come back to the road)
     return true;
 }
-function gvb_a_place(GvbBot $b): Generator
+function gvb_a_place(GvbBot $b, ?array $only = null): Generator
 {
     if ($b->onRoad()) return false;
     $h = yield from gvb_here($b, ($b->mem['herec'][3] ?? 1) > 0);   // a page just loaded and not used yet is fresh enough
@@ -646,8 +658,9 @@ function gvb_a_place(GvbBot $b): Generator
         'generalist' => $b->rnd(2) ? ['delve', 'lair', 'wonder', 'repair_work', 'repair_hand', 'repair_start', 'rest', 'buy', 'stay'] : ['repair_work', 'repair_hand', 'repair_start', 'wonder', 'delve', 'lair', 'buy', 'rest'],
         default => ['wonder', 'rest', 'buy', 'repair_start', 'repair_work', 'stay'],
     };
+    if ($only) $order = $only;
     $hurt = ($b->st['hp_max'] ?? 0) > 0 && (int)$b->st['hp'] * 2 < (int)$b->st['hp_max'];
-    $did = false; $no = $b->mem['place_no'] ?? [];
+    $did = false; $no = $only ? [] : ($b->mem['place_no'] ?? []);
     foreach ($order as $do) {
         if ($hurt && in_array($do, ['lair', 'delve'], true)) continue;
         $pool = array_values(array_filter($c, fn($x) => (($x[1][0] === 'do' ? $x[1][1] : ($x[0]['f']['do'] ?? '')) === $do) && ($no[($b->st['location_id'] ?? 0) . ':' . $do] ?? -99) < $b->dayIndex() - 2));
@@ -676,6 +689,8 @@ function gvb_gather(GvbBot $b, string $key): Generator
     $tools = array_values(array_diff($b->st['tools'] ?? ['forage'], $b->mem['tool_no'][1])) ?: ['forage'];
     if (in_array('axe', $b->st['tools'] ?? [], true)) $b->mem['axe'] = 1;
     $tool = in_array('axe', $tools, true) && !empty($b->mem['want_slugs']['timber-plank']) && $b->rnd(3) > 0 ? 'axe' : $b->pick($tools);
+    $forced = ($b->st['exp']['kind'] ?? '') === 'explore' ? (string)($b->mem['wander']['tool'] ?? '') : '';
+    if ($forced !== '') { if (in_array($forced, $b->mem['tool_no'][1], true)) { $b->mem['wander']['g'] = 0; return ['ok' => false, 'msg' => 'nothing here for the ' . $forced]; } $tool = $forced; }   // a planned gathering trip: the tool the plan is after
     $r = yield from gvb_adv($b, ['do' => 'gather', 'tool' => $tool], $key . ($tool === 'forage' ? '' : ':' . $tool));
     if (!$r['ok'] && $tool !== 'forage') $b->mem['tool_no'][1][] = $tool;
     return $r;
@@ -706,6 +721,7 @@ function gvb_rest_post(GvbBot $b, string $k, bool $nap, ?array $fb, bool $offere
     $res = $fb ? yield from $b->submit($fb[0], $fb[1], 'sleep:' . $k) : yield from $b->post('hovel.php', ['back' => 'today', 'do' => $k], 'sleep:' . $k);
     if ($b->tick() !== $t0) {
         $b->rec?->sleep($b, $k, $nap, $e0, $b->energy(), $b->tick() - $t0, $at);
+        if (!$nap) $b->rec?->sleepRow($b, $k, $at, $e0, $b->energy(), $b->emax(), trim(implode(' ', (array)($res['oks'] ?? [])) ?: (string)($res['msg'] ?? '')));
         gvb_rest_learn($b, $nap, $e0, $at, $gd0);
         if (!$nap && !$home0) $b->rec?->first($b, 'sleep_away_from_home', $k . ' at ' . ($b->st['loc_name'] ?? ''));
         if (!$nap) $b->rec?->first($b, 'first_sleep', $k);
@@ -727,7 +743,7 @@ function gvb_here(GvbBot $b, bool $fresh = false): Generator
     if (!$fresh && $c && $c[0] === $loc && $c[1] === $day && $c[3] < 8) { $b->mem['herec'][3]++; return ['forms' => $c[2], 'folk' => $c[4], 'cached' => 1]; }
     $r = yield from $b->get('here.php', ['grep' => ['folk' => '~stopfolk\.php\?folk=(\d+)~']]);
     $forms = [];
-    foreach ($r['forms'] ?? [] as $f) { $pg = strtok($f['a'], '?'); if (in_array($pg, ['here.php', 'town.php', 'landmark.php', 'adventure.php'], true) && !in_array($f['f']['do'] ?? '', ['start', 'explore', 'travel'], true)) { unset($f['f']['csrf'], $f['f']['_n']); $forms[] = $f; } }
+    foreach ($r['forms'] ?? [] as $f) { $pg = strtok($f['a'], '?'); if (in_array($pg, ['here.php', 'town.php', 'landmark.php', 'adventure.php', 'sidequest.php'], true) && !in_array($f['f']['do'] ?? '', ['start', 'explore', 'travel'], true)) { unset($f['f']['csrf'], $f['f']['_n']); $forms[] = $f; } }
     $folk = array_values(array_unique($r['grep']['folk'][1] ?? []));
     if (!$b->onRoad()) $b->mem['herec'] = [(int)($b->st['location_id'] ?? 0), $day, $forms, 0, $folk];
     return ['forms' => $forms, 'folk' => $folk, 'cached' => 0];

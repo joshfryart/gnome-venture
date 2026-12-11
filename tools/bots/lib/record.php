@@ -28,13 +28,14 @@ final class GvbRec
         $heads = ['days.csv' => self::DAY_COLS, 'firsts.csv' => ['world', 'bot', 'role', 'profile', 'seed', 'first', 'day', 'clock', 'detail'],
             'errors.csv' => ['world', 'bot', 'role', 'profile', 'seed', 'day', 'clock', 'action', 'page', 'post', 'type', 'message', 'file', 'line'],
             'stuck.csv' => ['world', 'bot', 'role', 'profile', 'seed', 'day', 'why', 'energy', 'petals', 'place', 'detail'],
+            'sleeps.csv' => ['world', 'bot', 'role', 'profile', 'seed', 'day', 'how', 'bed_minute', 'bed_clock', 'energy_before', 'energy_max', 'stated', 'stated_pct', 'energy_after', 'floor_rule_min', 'check'],
             'systems.csv' => ['world', 'bot', 'role', 'profile', 'seed', 'day_from', 'day_to', 'level', 'systems_touched', 'actions'],
             'holdings.csv' => array_merge(['world', 'bot', 'role', 'profile', 'seed', 'day', 'level'], self::HOLD_COLS)];
         foreach ($heads as $f => $cols) if ($fresh || !is_file($this->dir . '/' . $f)) file_put_contents($this->dir . '/' . $f, implode(',', $cols) . "\n");
     }
     public static function csv(array $row): string { return implode(',', array_map(function ($v) { $v = (string)$v; return preg_match('/[",\n\r]/', $v) ? '"' . str_replace(['"', "\n", "\r"], ['""', ' ', ' '], $v) . '"' : $v; }, $row)) . "\n"; }
     private function put(string $f, array $row): void { file_put_contents($this->dir . '/' . $f, self::csv($row), FILE_APPEND); }
-    public function sizes(): array { $o = []; foreach (['days.csv', 'firsts.csv', 'errors.csv', 'stuck.csv', 'systems.csv', 'holdings.csv'] as $f) { clearstatcache(true, $this->dir . '/' . $f); $o[$f] = filesize($this->dir . '/' . $f); } foreach (glob($this->dir . '/actions-*.log') ?: [] as $p) { clearstatcache(true, $p); $o[basename($p)] = filesize($p); } return $o; }
+    public function sizes(): array { $o = []; foreach (['days.csv', 'firsts.csv', 'errors.csv', 'stuck.csv', 'sleeps.csv', 'systems.csv', 'holdings.csv'] as $f) { clearstatcache(true, $this->dir . '/' . $f); $o[$f] = filesize($this->dir . '/' . $f); } foreach (glob($this->dir . '/actions-*.log') ?: [] as $p) { clearstatcache(true, $p); $o[basename($p)] = filesize($p); } return $o; }
     public function truncateTo(array $sizes): void { foreach ($sizes as $f => $n) { $h = fopen($this->dir . '/' . $f, 'c+'); ftruncate($h, $n); fclose($h); } }
 
     private function &row(GvbBot $b): array
@@ -80,6 +81,14 @@ final class GvbRec
         else { $r['sl']++; $r['ew'] += $energyBefore; $r['es'] += $gain; $r['bed'] += $minutes; $r['bedtime'] = sprintf('%02d:%02d', intdiv($at, 60) % 24, $at % 60) . ($at >= 1440 ? '+' . intdiv($at, 1440) . 'd' : ''); }
         $r['how'][$how] = 1;
         if (count($r['rl']) < 40) $r['rl'][] = ($nap ? 'n' : 's') . '@' . $at . '>' . $b->minute() . '+' . $gain;
+    }
+    /** One row per night's sleep (round 3): energy before, what the game said the sleep gave, energy after, and the least the floor rule allows
+     *  (energy becomes at least share x max, never lowered). stated_pct: 100 when the game's line names no share (a full night); check = ok | LOW. */
+    public function sleepRow(GvbBot $b, string $how, int $at, int $e0, int $e1, int $max, string $msg): void
+    {
+        $pct = preg_match('~about (\d+)% of a full rest~', $msg, $m) ? (int)$m[1] : (preg_match('~no night left|no energy or health back~i', $msg) ? 0 : ($msg === '' ? -1 : 100));
+        $min = $pct < 0 ? '' : max($e0, (int)floor($max * $pct / 100));
+        $this->put('sleeps.csv', [$this->world, $b->n, $b->role, $b->profile, $b->seed, $b->dayIndex(), $how, $at, sprintf('%02d:%02d', intdiv($at, 60) % 24, $at % 60), $e0, $max, mb_substr(str_replace(["\n", ','], ' ', $msg), 0, 90), $pct < 0 ? '' : $pct, $e1, $min, $min === '' ? '' : ($e1 >= $min ? 'ok' : 'LOW')]);
     }
     public function count(GvbBot $b, string $what, int $n = 1): void { $r = &$this->row($b); $r[$what] = ($r[$what] ?? 0) + $n; }
 

@@ -18,6 +18,7 @@ function gvb_pf_extract(string $repo, string $dst): void
     file_put_contents($dst, $out);
 }
 
+const GVB_LOOK_MAX_DEFAULT = 0;
 /** Eval request: ['bot' => policy]. Returns ['posts' => [[fields]...], 'info' => [...]] or ['none' => reason]. */
 function gvb_eval_fight(array $req): array
 {
@@ -46,6 +47,15 @@ function gvb_eval_fight(array $req): array
         return ['posts' => [['do' => 'pfb_play', 'nonce' => $nonce, 'turn' => (string)$s['turn'], 'moves' => "$bi,$x,$y"]], 'info' => $info + ['start' => 1]];
     }
     $pl = tv_places($s);
+    // Speed (round 3): the 'look' policy plays out the whole round for every possible placement. With many placements it first keeps the best few by the
+    // cheap one-move score of the 'chain' policy and plays out only those. GVB_LOOK_MAX = how many it keeps (0 = all, the policy unchanged).
+    $lookMax = (int)(getenv('GVB_LOOK_MAX') === false ? GVB_LOOK_MAX_DEFAULT : getenv('GVB_LOOK_MAX')); $all = count($pl);
+    if ($bot === 'look' && $lookMax > 0 && $all > $lookMax) {
+        $sc = [];
+        foreach ($pl as $i => $x) { $d = tv_dry($s, $x); $sc[$i] = $d[1] * 1000 + ($d[0]['fh']['now'] + $d[0]['bar']['now']) + ($d[0]['over'] && $d[0]['over'] !== 'defeat' ? 1e6 : 0); }
+        arsort($sc); $keep = array_slice(array_keys($sc), 0, $lookMax); sort($keep);
+        $pl = array_values(array_intersect_key($pl, array_flip($keep)));
+    }
     $a = pb_choose($s, $bot, $pl, $rng);
     $posts = [];
     if (($a[0] ?? 'pass') === 'pass') $posts[] = ['do' => 'pfb_pass', 'nonce' => $nonce, 'turn' => (string)$s['turn']];
@@ -54,5 +64,5 @@ function gvb_eval_fight(array $req): array
         if (!empty($a[3])) $posts[] = ['do' => 'pfb_flip', 'nonce' => $nonce, 'turn' => (string)$s['turn'], 'hand' => (string)$a[0]];
         $posts[] = ['do' => 'pfb_play', 'nonce' => $nonce, 'turn' => (string)$s['turn'], 'moves' => $a[0] . ',' . $a[1] . ',' . $a[2]];
     }
-    return ['posts' => $posts, 'info' => $info + ['places' => count($pl)]];
+    return ['posts' => $posts, 'info' => $info + ['places' => $all]];
 }

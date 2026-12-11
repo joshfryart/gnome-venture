@@ -50,6 +50,11 @@ if (!empty($o['fresh'])) { gvb_sh('rm -rf ' . escapeshellarg($out) . ' ' . escap
 
 // the bots: seed index x role x profile, in that order, cut into worlds (so every world holds a mix of roles and profiles)
 $cells = []; foreach (array_keys(GVB_ROLES) as $role) foreach (GVB_PROFILES as $prof) $cells[] = [$role, $prof];
+if (!empty($o['roles'])) {   // --roles a,b,c: only these roles, one bot per role for each profile in turn (strict for all, then lax, then uncaring)
+    $rs = array_values(array_filter(explode(',', (string)$o['roles']), fn($r) => isset(GVB_ROLES[$r]))); if (!$rs) { fwrite(STDERR, "--roles: no known role\n"); exit(2); }
+    $cells = []; foreach (GVB_PROFILES as $prof) foreach ($rs as $role) $cells[] = [$role, $prof];
+}
+$minFree = (int)($o['min-free-mb'] ?? 1500);
 $all = []; $total = $worlds * $per;
 for ($i = 0; $i < $total; $i++) { $cell = $i % count($cells); $si = intdiv($i, count($cells)); $all[] = ['n' => $i, 'role' => $cells[$cell][0], 'profile' => $cells[$cell][1], 'seed' => $seedBase * ($si + 1) + $cell]; }
 
@@ -93,13 +98,17 @@ foreach ($meta['world_list'] as $wi => $w) {
     if ($p && $p['state'] === 'done') continue;
     if (!empty($o['only']) && !in_array($w, explode(',', (string)$o['only']), true)) continue;
     $spec = ['world' => $wi, 'dir' => $scratch . '/' . $w, 'out' => $out . '/' . $w, 'template' => $scratch . '/template', 'days' => $days, 'checkpoint' => $every, 'action_log' => !empty($o['action-log']),
-        'stop_after' => (int)($o['stop-after'] ?? 0), 'bots' => array_slice($meta['bots_list'], $wi * $per, $per)];
+        'stop_after' => (int)($o['stop-after'] ?? 0), 'min_free_mb' => $minFree, 'bots' => array_slice($meta['bots_list'], $wi * $per, $per)];
     @mkdir($out . '/' . $w, 0777, true); @mkdir($scratch, 0777, true);
     file_put_contents($scratch . '/' . $w . '.spec.json', json_encode($spec));
     $queue[] = $w;
 }
-$running = []; $t0 = microtime(true); $failed = 0;
+$running = []; $t0 = microtime(true); $failed = 0; $diskStop = '';
 while ($queue || $running) {
+    $jf = (int)trim((string)@file_get_contents($out . '/jobs')); if ($jf > 0 && $jf !== $jobs) { $jobs = min(16, $jf); fwrite(STDERR, date('H:i:s') . " jobs is now $jobs (from $out/jobs)\n"); }   // change the number of worlds at a time while the run goes: echo 3 > out/<run>/jobs
+    $free = @disk_free_space($scratch);
+    if ($diskStop === '' && $free !== false && $free < $minFree * 1048576) { $diskStop = sprintf('%.0f MB free on the scratch disk, under the floor of %d MB', $free / 1048576, $minFree); fwrite(STDERR, date('H:i:s') . " DISK SPACE: $diskStop. No more worlds are started; the running ones stop at a checkpoint.\n"); }
+    if ($diskStop !== '') $queue = [];
     while ($queue && count($running) < $jobs) {
         $w = array_shift($queue);
         $h = proc_open([PHP_BINARY, ...GVB_PHP_FLAGS, __DIR__ . '/world.php', $scratch . '/' . $w . '.spec.json'], [0 => ['file', '/dev/null', 'r'], 1 => ['file', $out . '/' . $w . '/world.log', 'a'], 2 => ['file', $out . '/' . $w . '/world.log', 'a']], $pipes);
@@ -110,5 +119,7 @@ while ($queue || $running) {
 }
 $wall = round(microtime(true) - $t0, 1);
 $m = json_decode((string)file_get_contents($metaFile), true); $m['sessions'][] = ['ended' => date('c'), 'wall_s' => $wall, 'jobs' => $jobs, 'failed_worlds' => $failed]; file_put_contents($metaFile, json_encode($m, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+$stops = []; foreach ($m['world_list'] as $w) { $p = json_decode((string)@file_get_contents($out . '/' . $w . '/progress.json'), true); if (!empty($p['stop_reason']) && ($p['state'] ?? '') === 'stopped') $stops[] = $w . ': ' . $p['stop_reason']; }
+if ($diskStop !== '' || $stops) { fwrite(STDERR, "run $run STOPPED FOR DISK SPACE" . ($diskStop !== '' ? " ($diskStop)" : '') . ". Results so far are in $out. Free space on the scratch disk, then give the same command again: every world resumes from its last checkpoint.\n" . implode("\n", $stops) . "\n"); exit(3); }
 fwrite(STDERR, "run $run: this session took $wall s" . ($failed ? ", $failed world(s) failed (see world.log)" : '') . "\n");
 exit($failed ? 1 : 0);

@@ -46,7 +46,7 @@ $gvb_gen = (function () use ($spec, $W, $OUT, $root) {
         $s = unserialize((string)file_get_contents($ck . '/state.ser'));
         gvb_sh('rm -rf ' . escapeshellarg($W . '/sessions') . ' && cp -a ' . escapeshellarg($ck . '/sessions') . ' ' . escapeshellarg($W . '/sessions'));
         foreach (glob($root . '/data/game.sqlite*') ?: [] as $f) unlink($f);
-        copy($ck . '/game.sqlite', $root . '/data/game.sqlite');
+        if (is_file($ck . '/game.sqlite.gz')) gvb_sh('gzip -dc ' . escapeshellarg($ck . '/game.sqlite.gz') . ' > ' . escapeshellarg($root . '/data/game.sqlite')); else copy($ck . '/game.sqlite', $root . '/data/game.sqlite');
         $rec->open(false); $rec->truncateTo($s['sizes']);
         foreach (glob($OUT . '/actions-*.log') ?: [] as $p) if (!isset($s['sizes'][basename($p)])) unlink($p);
         [$rec->firsts, $rec->refusals, $rec->errsig, $rec->coverage, $rec->sys] = $s['rec'] + [4 => []];
@@ -78,8 +78,11 @@ $gvb_gen = (function () use ($spec, $W, $OUT, $root) {
     $save = function (int $next) use (&$bots, $rec, $ck, $W, $root, $joins, $t0, $wall0, $reqs0, $first) {
         $r = yield ['root' => $root, 'page' => 'index.php', 'get' => [], 'post' => null, 'now' => GVB_EPOCH + 3600, 'seed' => 8, 'sid' => $first->sid, 'uid' => $first->uid, 'eval' => 'gvb_eval_checkpoint'];
         $tmp = $ck . '.tmp'; gvb_sh('rm -rf ' . escapeshellarg($tmp)); mkdir($tmp, 0777, true);
-        copy($root . '/data/game.sqlite', $tmp . '/game.sqlite');
-        if (is_file($root . '/data/game.sqlite-wal') && filesize($root . '/data/game.sqlite-wal') > 0) copy($root . '/data/game.sqlite-wal', $tmp . '/game.sqlite-wal');
+        // the checkpoint's copy of the database is kept gzipped (about a fifth of the size; GVB_CKPT_GZ=0 keeps it plain). The WAL was folded into the file by the eval just above.
+        if (getenv('GVB_CKPT_GZ') === '0' || (is_file($root . '/data/game.sqlite-wal') && filesize($root . '/data/game.sqlite-wal') > 0)) {
+            copy($root . '/data/game.sqlite', $tmp . '/game.sqlite');
+            if (is_file($root . '/data/game.sqlite-wal') && filesize($root . '/data/game.sqlite-wal') > 0) copy($root . '/data/game.sqlite-wal', $tmp . '/game.sqlite-wal');
+        } else gvb_sh('gzip -1 -c ' . escapeshellarg($root . '/data/game.sqlite') . ' > ' . escapeshellarg($tmp . '/game.sqlite.gz'));
         gvb_sh('cp -a ' . escapeshellarg($W . '/sessions') . ' ' . escapeshellarg($tmp . '/sessions'));
         $bs = []; foreach ($bots as $n => $b) $bs[$n] = ['join' => $joins[$n], 'st' => $b->st, 'mem' => $b->mem, 'reqn' => $b->reqn, 'rng' => $b->rng, 'sid' => $b->sid, 'csrf' => $b->csrf, 'dead' => $b->dead, 'deadWhy' => $b->deadWhy];
         file_put_contents($tmp . '/state.ser', serialize(['next_day' => $next, 'bots' => $bs, 'rec' => [$rec->firsts, $rec->refusals, $rec->errsig, $rec->coverage, $rec->sys], 'sizes' => $rec->sizes(),
@@ -101,12 +104,16 @@ $gvb_gen = (function () use ($spec, $W, $OUT, $root) {
         $dead = count(array_filter($bots, fn($b) => $b->dead));
         gvb_progress($OUT, ['day' => $day + 1, 'wall_s' => round($wall0 + microtime(true) - $t0, 1), 'dead' => $dead]);
         $stop = !empty($spec['stop_after']) && $day + 1 >= (int)$spec['stop_after'];
+        // disk: under the floor (1.5 GB free on the scratch disk by default) the world writes a checkpoint and stops; starting the run again resumes it
+        $free = @disk_free_space($W); $floor = (float)($spec['min_free_mb'] ?? 1500) * 1048576; $lowDisk = false;
+        if ($free !== false && $free < $floor && $day + 1 < $days) { $lowDisk = true; $stop = true; }
         if (($day + 1) % $every === 0 || $day + 1 === $days || $stop) {
             yield from $save($day + 1);
             $rec->writeAggregates($bots); gvb_write_timing($OUT, (int)$spec['world']);
             gvb_progress($OUT, ['checkpoint_day' => $day + 1]);
             if (!$stop && $day + 1 < $days) $map = GvbMap::from((yield $mapReq)['eval'] ?? []);
         }
+        if ($lowDisk) { $msg = sprintf('STOPPED FOR DISK SPACE after day %d: %.0f MB free on the scratch disk (floor %.0f MB). A checkpoint was written; free some space and start the run again with the same command to resume.', $day + 1, $free / 1048576, $floor / 1048576); fwrite(STDERR, $msg . "\n"); gvb_progress($OUT, ['state' => 'stopped', 'stop_reason' => $msg]); return; }
         if ($stop && $day + 1 < $days) { gvb_progress($OUT, ['state' => 'stopped']); return; }
         if ($dead === count($bots)) break;
     }
