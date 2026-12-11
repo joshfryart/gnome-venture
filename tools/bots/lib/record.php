@@ -60,6 +60,13 @@ final class GvbRec
             $this->refusals[$k] = ($this->refusals[$k] ?? 0) + 1;
         }
     }
+    /** Petals or XP that changed on a GET (no action of the bot's): kept in the day's totals under "view". */
+    public function passive(GvbBot $b, int $dc, int $dx): void
+    {
+        $r = &$this->row($b);
+        if ($dc > 0) { $r['pin'] += $dc; $r['pinb']['view'] = ($r['pinb']['view'] ?? 0) + $dc; } elseif ($dc < 0) { $r['pout'] -= $dc; $r['poutb']['view'] = ($r['poutb']['view'] ?? 0) - $dc; }
+        if ($dx > 0) $r['xp'] += $dx;
+    }
     public function sleep(GvbBot $b, string $how, bool $nap, int $energyBefore, int $energyAfter, int $minutes, int $at): void
     {
         $r = &$this->row($b);

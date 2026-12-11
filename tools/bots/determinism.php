@@ -7,7 +7,7 @@ $o = ['bots' => 6, 'days' => 10]; for ($i = 1; $i < $argc; $i += 2) $o[ltrim($ar
 $run = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/run.php'); $half = intdiv($o['days'], 2);
 $args = " --worlds 1 --bots-per-world {$o['bots']} --days {$o['days']} --jobs 1 --action-log --checkpoint $half";
 $cmds = ['det-a' => "$run --run det-a --fresh $args", 'det-b' => "$run --run det-b --fresh $args", 'det-c' => "$run --run det-c --fresh $args --stop-after $half && $run --run det-c $args"];
-$procs = []; foreach ($cmds as $k => $c) $procs[$k] = proc_open($c . ' > /dev/null 2>&1', [], $p);
+$procs = []; foreach ($cmds as $k => $c) $procs[$k] = proc_open("( $c ) > /dev/null 2>&1", [], $p);
 foreach ($procs as $k => $h) { $rc = proc_close($h); if ($rc !== 0) { echo "$k failed (exit $rc)\n"; exit(1); } }
 $sum = function (string $r): array { $out = []; foreach (glob(__DIR__ . "/out/$r/w00/{actions-*.log,days.csv,firsts.csv,refusals.csv,coverage.csv,errors.csv,stuck.csv}", GLOB_BRACE) as $f) $out[basename($f)] = [md5_file($f), count(file($f))]; ksort($out); return $out; };
 $a = $sum('det-a'); $bad = 0;

@@ -36,7 +36,7 @@ Run from the repo root. PHP 8.3 CLI with pcntl, posix, pdo_sqlite and opcache.
 php tools/bots/run.php --run pilot --pilot --fresh
 
 # full run: 300 bots, 15 worlds of 20, 1000 game days, 4 processes
-nohup php tools/bots/run.php --run full1000 --worlds 15 --bots-per-world 20 --days 1000 --jobs 4 > /tmp/full1000.log 2>&1 &
+nohup php tools/bots/run.php --run full1000 --worlds 15 --bots-per-world 20 --days 1000 --jobs 4 > tools/bots/out/full1000.run.log 2>&1 &
 
 # progress per world (any time, from another shell)
 php tools/bots/run.php status --run full1000
@@ -74,6 +74,20 @@ The worlds (game copies, databases, checkpoints) live in the scratch folder, abo
   - `stuck.csv`: days with no useful action, bots that could not rest, bots that stopped (`BOT STOPPED`).
   - `coverage.csv`: count of every action key (ok / refused). `timing.csv`: wall time per request kind.
   - `progress.json`, `world.log`.
+
+## Speed and size (pilot, 2026-12-11)
+
+- Pilot: 900 bot-days in 56 minutes with 3 processes. 9.0 seconds of one process per bot-day; 357 requests per bot-day; 25 ms per request. Requests per bot-day stayed level over the 30 days (321, 354, 333 per bot-day in days 0-9, 10-19, 20-29).
+- Full run by that rate: 300 bots x 1000 days / 4 processes = about 188 hours (7.8 days). 180 bots: about 113 hours. 48 hours holds about 76,000 bot-days (76 bots x 1000 days, or 300 bots x 255 days).
+- Where the time goes: loading the road page `adventure.php` between road actions 28%, fight moves 26%, `here.php` 11%, `town.php` 5%.
+- Output of a full run, by the pilot's bytes per bot-day: about 185 MB as plain CSV, about 35 MB with `days.csv` and `refusals.csv` gzipped. A finished world gzips these two files itself when they pass 4 MB.
+- Scratch space: 230 MB per world at day 30 (10 bots). The database grew from 5 MB to 12-14 MB in 30 days with 10 bots. If it keeps growing in a line, a 20-bot world is near 600 MB at day 1000, twice that with its checkpoint: allow 20 GB for 15 worlds. Not measured beyond day 30.
+
+## Helper scripts (for working on the harness)
+
+- `page.php WORLD/game BOT PAGE [k=v ...] [--html]`: one request as a bot; prints the forms the bot would see.
+- `mkworld.php DIR N`: a world copy with N joined bots, no run.
+- `trace.php DIR BOT [role] step...`: single steps (`get:PAGE`, `forms:PAGE`, `do:ACTIVITY`, `turn:N`, `rest`, `nap`, `road:N`, `goto:KIND`) with the request log on screen.
 
 ## Known limits
 

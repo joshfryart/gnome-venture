@@ -47,7 +47,13 @@ final class GvbBot
         if ($this->rec) { $this->rec->request($this); foreach ($res['errors'] ?? [] as $e) { $this->rec->error($this, $key, $req, $e); if ($this->rec->actionLog) $this->rec->log($this, '   ERROR ' . ($e['type'] ?? '') . ' ' . substr(str_replace("\n", ' ', (string)($e['msg'] ?? '')), 0, 300) . ' @' . ($e['file'] ?? '') . ':' . ($e['line'] ?? '')); } }
         if (!empty($res['csrf'])) $this->csrf = $res['csrf'];
         if (!empty($res['sid'])) $this->sid = $res['sid'];
-        if (is_array($res['state'] ?? null) && $res['state']) $this->st = $res['state'];
+        if (is_array($res['state'] ?? null) && $res['state']) {
+            if ($this->rec && ($req['post'] ?? null) === null && $this->st) {   // Petals and XP that arrive on a page view (a prize, a reward claimed by opening a page): counted as "view"
+                $dc = (int)($res['state']['coins'] ?? 0) - (int)($this->st['coins'] ?? 0); $dx = (int)($res['state']['xp'] ?? 0) - (int)($this->st['xp'] ?? 0);
+                if ($dc !== 0 || $dx > 0) $this->rec->passive($this, $dc, $dx);
+            }
+            $this->st = $res['state'];
+        }
         if (str_contains((string)($res['loc'] ?? ''), 'login.php')) { $this->dead = true; $this->deadWhy = 'logged out (sent to login.php) at ' . $key; }
     }
     /** GET a page: its forms come back in $res['forms']. */

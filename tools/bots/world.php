@@ -109,7 +109,8 @@ $gvb_gen = (function () use ($spec, $W, $OUT, $root) {
         if ($dead === count($bots)) break;
     }
     $rec->writeAggregates($bots); gvb_write_timing($OUT, (int)$spec['world']);
-    if (filesize($OUT . '/days.csv') > 4 * 1048576) gvb_sh('gzip -9 -f ' . escapeshellarg($OUT . '/days.csv'));   // a finished 1000-day world: days.csv.gz (about a quarter of the size)
+    $gzMin = (int)(getenv('GVB_GZIP_MIN') ?: 4 * 1048576);   // a finished 1000-day world: days.csv.gz and refusals.csv.gz (a quarter and a fourteenth of the size)
+    foreach (['days.csv', 'refusals.csv'] as $gf) if (filesize($OUT . '/' . $gf) > $gzMin) gvb_sh('gzip -9 -f ' . escapeshellarg($OUT . '/' . $gf));
     $oc = function_exists('opcache_get_status') ? @opcache_get_status(false) : null;
     if ($oc) gvb_progress($OUT, ['opcache' => ['used_mb' => round($oc['memory_usage']['used_memory'] / 1048576), 'free_mb' => round($oc['memory_usage']['free_memory'] / 1048576), 'full' => $oc['cache_full'], 'scripts' => $oc['opcache_statistics']['num_cached_scripts']]]);
     gvb_progress($OUT, ['state' => 'done', 'wall_s' => round($wall0 + microtime(true) - $t0, 1), 'db_bytes' => filesize($root . '/data/game.sqlite')]);
