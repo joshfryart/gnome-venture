@@ -7,6 +7,7 @@ trap "kill $PID 2>/dev/null" EXIT
 csrf() { grep -o 'name="csrf" value="[^"]*"' "$1" | head -1 | sed 's/.*value="\([^"]*\)".*/\1/'; }
 db() { php -r '$p=new PDO("sqlite:'$GAME'/data/game.sqlite"); foreach($p->query($argv[1])->fetchAll(PDO::FETCH_NUM) as $r) echo implode(" | ",$r),"\n";' "$1"; }
 dbx() { php -r '$p=new PDO("sqlite:'$GAME'/data/game.sqlite"); $p->exec($argv[1]);' "$1"; }
+dbx "UPDATE settings SET value='100000' WHERE name='event_chance'"; dbx "INSERT OR IGNORE INTO settings (name, value) VALUES ('event_chance','100000')"   # no random events (1 page view in 150 by default): one paid 29 Petals between a purchase and its "no double charge" check on CI
 chk() { if [ "$2" = "$3" ]; then echo "ok   $1 = $2"; else echo "FAIL $1: got '$2' want '$3'"; fi; }
 login() { rm -f $1; curl -s -c $1 -b $1 $BASE/login.php > /tmp/s97.html; curl -s -c $1 -b $1 -X POST $BASE/login.php --data-urlencode "csrf=$(csrf /tmp/s97.html)" -d username=$2 -d "password=$3" -o /dev/null; }
 # postf JAR FORMPAGE POSTPAGE args... -> the first message shown on the page the POST redirects to
