@@ -117,6 +117,8 @@ function gvb_eval_holdings(array $req): array
     $o['garden_buildings'] = $list('SELECT gb.building, gb.level FROM garden_buildings gb JOIN plots p ON p.id = gb.plot_id WHERE p.user_id = ? ORDER BY gb.building', [$uid]);
     $o['recipes'] = (int)$one('SELECT COUNT(*) FROM user_recipes WHERE user_id = ?', [$uid]);
     $o['milestones'] = (int)$one('SELECT COUNT(*) FROM user_milestones WHERE user_id = ?', [$uid]);
+    $o['standing'] = $list('SELECT r.code, ROUND(SUM(b.pts100) / 100.0, 1) FROM region_standing_best b JOIN regions r ON r.id = b.region_id WHERE b.user_id = ? GROUP BY r.id ORDER BY r.id', [$uid]);   // Expedition Standing per area, best reached (a Seal needs seal_threshold, 78 by default)
+    $o['seals'] = $list('SELECT r.code FROM region_seals s JOIN regions r ON r.id = s.region_id WHERE s.user_id = ? ORDER BY r.id', [$uid]);
     return $o;
 }
 /** A shop as its two tabs list it for this gnome: the shelf (stock row, item, today's price, how many left, kind) and what of the satchel the shop buys (item, how many, today's price each, base price, kind). */
@@ -130,9 +132,9 @@ function gvb_eval_shop(array $req): array
     $out = ['open' => 1, 'stock' => [], 'sell' => []];
     $tx = false; try { if (!db()->inTransaction()) { db()->beginTransaction(); $tx = true; } } catch (Throwable $e) {}   // the price functions are the game's own; whatever they might note down is rolled back: this helper only reads
     register_shutdown_function(function () use ($tx) { try { if ($tx && db()->inTransaction()) db()->rollBack(); } catch (Throwable $e) {} });
-    foreach (q('SELECT st.id, st.item_id, st.current_stock, st.current_price, i.category FROM shop_stock st JOIN items i ON i.id = st.item_id WHERE st.shop_id = ? AND st.current_stock > 0 ORDER BY st.id', [$sid])->fetchAll() as $r) {
+    foreach (q('SELECT st.id, st.item_id, st.current_stock, st.current_price, i.category, i.slug FROM shop_stock st JOIN items i ON i.id = st.item_id WHERE st.shop_id = ? AND st.current_stock > 0 ORDER BY st.id', [$sid])->fetchAll() as $r) {
         try { $p = shop_price($u, (int)$r['current_price'], $sid, (int)$r['item_id']); } catch (Throwable $e) { $p = (int)$r['current_price']; }
-        $out['stock'][] = [(int)$r['id'], (int)$r['item_id'], $p, (int)$r['current_stock'], (string)$r['category']];
+        $out['stock'][] = [(int)$r['id'], (int)$r['item_id'], $p, (int)$r['current_stock'], (string)$r['category'], (string)$r['slug']];
     }
     foreach (q("SELECT i.*, ui.qty AS have FROM user_items ui JOIN items i ON i.id = ui.item_id WHERE ui.user_id = ? AND ui.qty > 0 AND i.category IN ('produce','flower','food','part','forage') ORDER BY i.id", [$uid])->fetchAll() as $it) {
         try { $each = sell_price($it, $u); } catch (Throwable $e) { $each = 0; }

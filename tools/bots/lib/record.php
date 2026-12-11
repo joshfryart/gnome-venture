@@ -18,7 +18,7 @@ final class GvbRec
         'petals_in', 'petals_out', 'xp_gained', 'items_gained', 'items_used', 'fights_won', 'fights_lost', 'fights_fled', 'job_brings', 'job_works', 'stops_mended', 'stamps', 'almanac_pages',
         'useful_actions', 'minutes_by', 'actions_by', 'petals_in_by', 'petals_out_by',
         'xp_by', 'nap_energy', 'sleep_energy', 'rest_log', 'nap_refusals'];   // round 2: XP by source; energy from naps and from sleeps; every rest as kind@bed>wake+energy (n = nap, s = sleep; minutes of the game day, a wake of 360 = 06:00); naps the game refused
-    const HOLD_COLS = ['marks', 'mark_uses', 'old_perks', 'adopted', 'founder_of_stops', 'stops_mended', 'meters_full', 'repairs', 'founder_of_landmarks', 'landmark_runs', 'hybrids', 'pals', 'pal_jobs', 'journey', 'calling_chapters', 'village_quests', 'jigsaw_done', 'garden_buildings', 'recipes', 'milestones'];
+    const HOLD_COLS = ['marks', 'mark_uses', 'old_perks', 'adopted', 'founder_of_stops', 'stops_mended', 'meters_full', 'repairs', 'founder_of_landmarks', 'landmark_runs', 'hybrids', 'pals', 'pal_jobs', 'journey', 'calling_chapters', 'village_quests', 'jigsaw_done', 'garden_buildings', 'recipes', 'milestones', 'standing', 'seals'];
 
     public function __construct(string $dir, int $world) { $this->dir = $dir; $this->world = $world; }
 

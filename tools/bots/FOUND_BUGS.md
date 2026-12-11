@@ -56,15 +56,22 @@ php tools/bots/run.php --run replay --fresh --worlds 3 --bots-per-world 10 --day
 - Seen: about 5 naps per bot per game day in the pilot against 1 sleep (`sleep:home_nap`, `sleep:bench_nap` in `coverage.csv`; columns `naps` and `energy_gained` in `days.csv`). A day holds far more energy than one bar.
 - Sure: yes as a fact of the rules; whether it is wanted is a design call. It shapes every energy number in the bot data.
 
-### 7. A one-off payout of about 1,150 Petals and 12 or 13 items on day 0 or 1 (note for reading the data)
+### 7. Three Almanac milestones pay at once on a new gnome's first check: 1,150 Petals and 12 Rich Loam (balance finding; source found in round 2)
 
-- What: each of the 6 bots whose request logs I read got +1,150 to +1,152 Petals and 12 to 13 items inside one early action. For 5 it was the request that ended its first won fight (`pf_finish`); for another it was a garden action on day 1. All other fight wins paid 0 to 4 Petals and 0 to 2 items.
-- Likely a first-week or first-steps reward that is paid inside whatever request completes it. I did not find the code that pays it (it is not Wren's tour reward: no +100 XP came with it).
-- Effect on the data: `petals_in_by` in `days.csv` books it under `fight` (or `garden`) for that day. Do not read it as fight income.
-- To see it: replay a world as above and search a log for `dP+115`.
+- What: `check_milestones()` (`game/includes/almanac.php` line 85) pays every page-count milestone the gnome has reached and not yet been paid for, through `give_petals`. It is called from `win_fight`, `arrive` and `almanac_after_harvest`. A new gnome starts with 46 Almanac pages already (46 to 57 right after joining in the bot worlds). So the first three page milestones are all due almost at once: "First pages" (10 pages: 100 Petals, 2 Rich Loam), "Budding botanist" (25 pages: 300 Petals, 4 Rich Loam) and "Half a shelf" (50 pages: 750 Petals, 6 Rich Loam). The first check after page 50 pays all three in one request: 1,150 Petals and 12 Rich Loam. "Field naturalist" (100 pages: 2,000 Petals, 10 items) follows later.
+- Seen: every bot, day 0 or 1, inside the request that ended its first won fight, its first arrival or its first harvest (search an action log for `dP+115`).
+- Why it may matter: the milestones are meant as steps, but the first 50 pages are given at the start, so the three rewards are a starting gift of 1,150 Petals (a new gnome starts with far less). Either the thresholds should sit above the starting page count or the start pages should not count.
+- Effect on the data: `petals_in_by` in `days.csv` books it under the action that triggered the check (`fight`, `road` or `garden`) on that day.
+- Sure: yes (read in the code; amounts match the logs).
 
-### 8. Petals that arrive on a page view (note for reading the data)
+### 8. Petals and XP that arrive on a plain page view: the functions that pay (source found in round 2)
 
-- In the pilot 246 of 791 bot-days show Petals arriving with no action of the bot's own, in round sums (300, 500, 550, 650, 1,000), 90,279 Petals in all. Example: `out/pilot/w00/days.csv`, bot 7 (cook, lax, seed 1007), day 9: balance +201 while its own actions spent 799, so 1,000 came in on a page view.
-- Likely rewards paid when a page is opened (first week, journey, contests). Not traced to the code.
-- In the pilot's `days.csv` the column `petals` is the true balance, but `petals_in` / `petals_out` only count what the bot's own POSTs changed. After the pilot the harness was changed to count these under the source `view`.
+Traced with the harness's pay trace (`GVB_TRACE_PAY=1`, see README: every `UPDATE users` that changes Petals or XP is logged with the request and the call chain; 10 bots x 12 days). On a GET, with nothing done by the gnome, these pay:
+
+- `hollow_goal_settle()` (`game/includes/hollow_goals.php`), reached through `hollow_goal_settle_flash()` in `today_social_prepare()` when `gnome.php` (Today) or `festival.php` is opened: 150 to 300 Petals and 20 to 40 XP per settled Hollow goal. 19 times in the trace run, 4,350 Petals.
+- `settle_shows()` on `show.php` (prizes up to 1,000 Petals; 5 to 30 XP through `game/includes/contests.php` line 94). This is the round 500 / 1,000 sums of the first pilot.
+- `stop_stamp()` (`game/includes/here_view.php` line 828) -> `stop_sets_check()` -> `stop_grant()` (`game/includes/stop_pass.php`) when `here.php` is opened: stamp-set rewards of 100 to 250 Petals and 20 to 40 XP.
+- `settle_races()` on `race.php` (34 Petals seen).
+- `maybe_random_event()` (`game/includes/events.php` line 47), called from `game/includes/layout.php` line 42 on every page load that is not a POST (and not during the tour): about 1 page view in `event_chance` (default 150), at most `event_daily_max` (3) a day, at least `event_cooldown_minutes` (120) apart. An "instant" event applies its effect at once through `apply_event_effect()`: Petals, items, energy, or XP (`xp:2`, `xp:3`, `xp:5`, `xp:8`, `xp:10`; the "landmark" effect is +5 XP). This is the likely source of the "+2 / +5 XP between two page loads at a village with nothing done" that the CI check `tests/repair_needs.sh` ("resend: nothing more taken or paid") sees: its `curl here.php` between the two state reads is a page view that can roll an event. I did not run that test; to confirm, read the game's `xp_log` table (columns day, user_id, source, xp) before and after, or set `event_chance` high / `event_daily_max` 0 in the test install and see the flake go.
+- All of these are settlements of something earned earlier, paid on the next view, except the random event, which is a gift of the view itself. None looks like a bug; they matter for tests that compare XP or Petals across a page load.
+- In `days.csv` these are booked under the source `view` (`petals_in_by`, `xp_by`).

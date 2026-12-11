@@ -188,9 +188,11 @@ function gvb_state(int $uid): array
             } catch (Throwable $e) {}
         }
     } else $s['exp'] = null;
+    if ($s['exp']) { try { require_once APP_ROOT . '/includes/gathering.php'; $s['tools'] = array_values(array_filter(array_keys(GATHER_TOOL_NOUN), fn($t) => tool_tier($uid, (string)$t) >= 1)); } catch (Throwable $e) {} }   // the gathering tools the gnome carries (read only)
     $s['found'] = (int)($_SESSION['explore_found'] ?? 0);                      // a place the wander just found (the page shows a "go there" button)
     $s['back'] = (int)(($_SESSION['explore_back']['place'] ?? 0));             // standing at a place reached off the path (the page shows "back to the road")
     try { if (function_exists('max_energy')) $s['emax'] = (int)max_energy($u); } catch (Throwable $e) {}
+    try { $s['palspots'] = array_map('intval', q('SELECT loc_id FROM ppal_spawns WHERE user_id = ?', [(int)$u['id']])->fetchAll(PDO::FETCH_COLUMN)); } catch (Throwable $e) {}   // where released Puzzle Pals wait (read only)
     foreach (['nap_day', 'nap_count'] as $k) if (array_key_exists($k, $u)) $s[$k] = (int)$u[$k];
     foreach (['stamps' => 'SELECT COUNT(*) FROM stop_stamps WHERE user_id = ?', 'mended' => "SELECT COUNT(*) FROM stop_prog WHERE user_id = ? AND k = 'job:stage' AND n >= 3", 'pages' => 'SELECT COUNT(*) FROM user_encyclopedia WHERE user_id = ?'] as $k => $sql) {
         try { $s[$k] = (int)q_val($sql, [$uid]); } catch (Throwable $e) { $s[$k] = -1; }

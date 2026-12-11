@@ -10,7 +10,7 @@ const GVB_ROLES = [   // role => [activity => weight]
     'fighter' => ['travel' => 4, 'wander' => 6, 'place' => 4, 'deck' => 1, 'self' => 2, 'satchel' => 2, 'shop' => 1, 'stop' => 1, 'craft' => 1, 'trek' => 1, 'jobs' => 1],
     'mender' => ['stopjob' => 9, 'stop' => 3, 'travel' => 4, 'place' => 4, 'wander' => 3, 'shop' => 1, 'craft' => 2, 'garden' => 1, 'folk' => 1, 'jobs' => 1],
     'trader' => ['shop' => 6, 'town' => 4, 'jobs' => 4, 'travel' => 4, 'market' => 3, 'self' => 2, 'garden' => 2, 'stop' => 1, 'craft' => 1, 'wander' => 1],
-    'palkeeper' => ['pals' => 5, 'paljobs' => 5, 'jigsaw' => 5, 'catfish' => 3, 'games' => 3, 'garden' => 3, 'garden_more' => 2, 'craft' => 1, 'stop' => 1, 'shop' => 1, 'self' => 1, 'jobs' => 1],
+    'palkeeper' => ['travel' => 2, 'pals' => 5, 'paljobs' => 5, 'jigsaw' => 5, 'catfish' => 3, 'games' => 3, 'garden' => 3, 'garden_more' => 2, 'craft' => 1, 'stop' => 1, 'shop' => 1, 'self' => 1, 'jobs' => 1],
     'townsfolk' => ['folk' => 7, 'stop' => 3, 'town' => 3, 'jobs' => 3, 'travel' => 3, 'social' => 2, 'garden' => 1, 'stopjob' => 1, 'self' => 1],
     'homebody' => ['garden' => 5, 'stop' => 3, 'folk' => 2, 'craft' => 2, 'jobs' => 1, 'self' => 1, 'games' => 1, 'satchel' => 1, 'garden_more' => 2, 'stopjob' => 1, 'travel' => 1, 'shop' => 1, 'jigsaw' => 1, 'catfish' => 1],
 ];
@@ -97,7 +97,10 @@ function gvb_next_route(GvbBot $b, GvbMap $map, string $goal = ''): int
         'townsfolk' => 'stale_stop', 'generalist' => $b->pick(['new', 'market', 'stale_stop', 'home']), default => $here === $home ? 'market' : 'home',
     };
     $day = $b->dayIndex();
+    $spots = array_values(array_filter($b->st['palspots'] ?? [], fn($id) => ($b->mem['pal_no'][$id] ?? -99) < $day - 3));   // released Puzzle Pals wait at places on the map
+    if ($spots && $goal !== 'home' && (in_array($b->role, ['palkeeper'], true) || ($b->role === 'generalist' && $b->rnd(3) === 0))) $goal = 'pal';
     $test = match ($goal) {
+        'pal' => fn($id, $l) => in_array($id, $spots, true),
         'home' => fn($id, $l) => $id === $home,
         'market' => fn($id, $l) => in_array($l['k'] ?? '', ['market', 'hub'], true),
         'lair' => fn($id, $l) => in_array($l['k'] ?? '', ['lair', 'wonder'], true) && ($seen[$id] ?? -99) < $day - 3,
@@ -130,6 +133,10 @@ function gvb_do(GvbBot $b, GvbMap $map, string $act): Generator
         case 'self': return yield from gvb_a_self($b);
         case 'wander':   // how deep and how much gathering: deep for those after lairs and wonders (found from depth 3 and 5), shallow with more gathering for those after ingredients
             [$dp, $ga] = match ($b->role) { 'fighter' => [5 + $b->rnd(2), 0], 'explorer' => [3 + $b->rnd(3), 1], 'mender' => [3 + $b->rnd(2), 1], 'generalist' => [2 + $b->rnd(4), 1], 'cook' => [1 + $b->rnd(2), 3], 'gardener' => [1 + $b->rnd(2), 2], default => [2, 1] };
+            $fd = $b->mem['fday'] ?? [-1, 0, 0]; $cap = (int)(getenv('GVB_FIGHTS_PER_DAY') ?: 0);
+            if ($fd[0] === $b->dayIndex() && ($fd[2] >= 3 || ($cap > 0 && $fd[1] + $fd[2] >= $cap))) return false;   // beaten three times today: no more going off the road today (GVB_FIGHTS_PER_DAY: an optional cap, off by default)
+            if ($fd[0] === $b->dayIndex() && $fd[2] >= 1) $dp = min($dp, 2);                                      // beaten once: stay near the road
+            if ($b->level() < 5) $dp = min($dp, 3);
             if (($b->mem['job_focus'][0] ?? -1) === $b->dayIndex() && ($b->mem['job_focus'][2] ?? '') === 'gather') $ga += 3;
             return yield from gvb_a_wander($b, min($dp, max(1, $b->energy() - 1)), $ga);
         case 'place': return yield from gvb_a_place($b);
@@ -186,6 +193,12 @@ function gvb_turn(GvbBot $b, GvbMap $map): Generator
         $rid = gvb_next_route($b, $map, 'home');
         if ($rid) { $o = yield from gvb_act_walk($b, $rid, []); if ($o !== 'refused') return true; }
     }
+    // a Puzzle Pal waits right here (it was released by a finished jigsaw): pick it up, as the map's button does
+    if (in_array($here, $b->st['palspots'] ?? [], true) && ($b->mem['pal_no'][$here] ?? -99) < $b->dayIndex()) {
+        $r = yield from $b->post('world.php', ['do' => 'ppal_collect'], 'pals:collect');
+        if ($r['ok']) { $b->rec?->first($b, 'first_pal_found'); return true; }
+        $b->mem['pal_no'][$here] = $b->dayIndex();
+    }
     // choose an activity
     $w = GVB_ROLES[$b->role]; $day = $b->dayIndex(); $m = $b->minute(); $e = $b->energy();
     if ($b->level() < (GVB_GATES[$b->role] ?? 0)) { $own = $w; $w = GVB_LEVELLING; foreach ($own as $act => $wt) $w[$act] = ($w[$act] ?? 0) + intdiv($wt + 2, 3); }   // levelling path first
@@ -217,6 +230,7 @@ function gvb_turn(GvbBot $b, GvbMap $map): Generator
         $b->mem['touch'][$pick] = $day;
         $did = yield from gvb_do($b, $map, $pick);
         if ($b->dead) return false;
+        if (in_array($pick, ['jobs', 'self', 'satchel', 'almanac'], true)) $b->mem['cool'][$pick] = [$here, $b->tick() + 150];   // the board, the mirror and the pack: looked at a few times a day, not every other turn
         if ($did || $b->tick() !== $t0) { $b->mem['free'] = $b->tick() !== $t0 ? 0 : $free + 1; return true; }
         $b->mem['cool'][$pick] = [$here, $b->tick() + 90];
     }

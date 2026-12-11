@@ -1,0 +1,44 @@
+world,bot,role,profile,seed,first,day,clock,detail
+0,0,generalist,strict,1000,first_explore,0,08:20,
+0,0,generalist,strict,1000,first_wander,0,08:20,
+0,0,generalist,strict,1000,place_found,0,08:20,Acornby (village)
+0,0,generalist,strict,1000,first_planting,0,08:20,
+0,0,generalist,strict,1000,jigsaw_solved_easy,0,09:10,jig-birchbramble in 216 s
+0,0,generalist,strict,1000,first_stop_job,0,12:10,_job_work at Poppyburrow
+0,0,generalist,strict,1000,first_fight,0,14:40,
+0,0,generalist,strict,1000,first_fight_won,0,14:40,garden-snail
+0,0,generalist,strict,1000,first_sleep,1,06:00,home_sleep
+0,1,generalist,lax,1001,first_planting,0,06:00,
+0,1,generalist,lax,1001,catfish_played,0,06:00,
+0,1,generalist,lax,1001,first_explore,0,06:20,
+0,1,generalist,lax,1001,first_wander,0,06:20,
+0,1,generalist,lax,1001,first_fight,0,06:20,
+0,1,generalist,lax,1001,first_fight_won,0,06:20,garden-snail
+0,1,generalist,lax,1001,first_stop_job,0,07:20,_job_work at Honeybrook
+0,1,generalist,lax,1001,first_road,0,09:50,
+0,1,generalist,lax,1001,first_sight,0,10:00,232-picnicrise
+0,1,generalist,lax,1001,jigsaw_solved_advanced,0,21:40,jig-rainroot in 576 s
+0,1,generalist,lax,1001,puzzle_pal_released,0,21:40,jig-rainroot
+0,1,generalist,lax,1001,first_sleep,1,06:00,home_sleep
+0,2,generalist,uncaring,1002,first_explore,0,08:20,
+0,2,generalist,uncaring,1002,first_wander,0,08:20,
+0,2,generalist,uncaring,1002,first_fight,0,08:20,
+0,2,generalist,uncaring,1002,first_fight_won,0,08:20,garden-snail
+0,2,generalist,uncaring,1002,place_found,0,08:30,Iciclecrest (village)
+0,2,generalist,uncaring,1002,first_planting,0,08:30,
+0,2,generalist,uncaring,1002,first_stop_job,0,09:45,_job_work at Cloverholt
+0,2,generalist,uncaring,1002,catfish_played,0,11:55,
+0,2,generalist,uncaring,1002,first_road,0,14:25,
+0,2,generalist,uncaring,1002,first_sight,0,14:35,236-haywagon
+0,2,generalist,uncaring,1002,first_sleep,1,06:00,home_sleep
+0,0,generalist,strict,1000,catfish_played,1,08:00,
+0,0,generalist,strict,1000,soil_improved,1,08:00,
+0,0,generalist,strict,1000,first_road,1,14:10,
+0,0,generalist,strict,1000,sleep_away_from_home,2,06:00,inn_pay at The Maplewold Market
+0,1,generalist,lax,1001,first_alchemy,1,08:15,aug-ooze-salve
+0,1,generalist,lax,1001,soil_improved,1,08:15,
+0,1,generalist,lax,1001,jigsaw_solved_easy,1,08:15,jig-birchbramble in 120 s
+0,0,generalist,strict,1000,first_sight,2,07:55,232-beehive
+0,0,generalist,strict,1000,jigsaw_solved_advanced,2,10:05,jig-maplewold in 768 s
+0,0,generalist,strict,1000,puzzle_pal_released,2,10:05,jig-maplewold
+0,0,generalist,strict,1000,jigsaw_solved_expert,2,10:05,jig-dunewhisper in 1728 s

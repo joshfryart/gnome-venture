@@ -1,7 +1,7 @@
 {
-    "run": "r2b",
-    "created": "2026-12-11T16:44:49+00:00",
-    "git_commit": "65e03d17443262cedcd08917d621f2e39cc6a8fb",
+    "run": "long60",
+    "created": "2026-12-11T16:52:38+00:00",
+    "git_commit": "3afd3594f8606e41dfcde9a0fbf6b3d10f41ec32",
     "git_branch": "claude/stop-acts-179695680723189",
     "source": "git archive HEAD (committed tree)",
     "git_dirty_game_files": [],
@@ -9,12 +9,12 @@
     "worlds": 1,
     "bots_per_world": 10,
     "bots": 10,
-    "days": 6,
-    "checkpoint_every": 100,
-    "seed_base": 1000,
+    "days": 60,
+    "checkpoint_every": 10,
+    "seed_base": 5000,
     "pilot": false,
     "php": "8.3.6",
-    "scratch": "/tmp/claude-0/s/163056535226/scratchpad/bots/r2b",
+    "scratch": "/tmp/claude-0/s/163056535226/scratchpad/bots/long60",
     "world_list": [
         "w00"
     ],
@@ -34,67 +34,67 @@
     },
     "source_rewrites_note": "In the world copies only: random_int/random_bytes/time/microtime/date/gmdate/idate/strtotime/header/http_response_code are replaced by seeded or fake-clock stand-ins (tools/bots/lib/shim.php); SQLite RANDOM() by a seeded function; journal mode WAL with synchronous OFF. Nothing else in the game is changed.",
     "install_errors": [],
-    "template_build_s": 7.9,
+    "template_build_s": 9.8,
     "bots_list": [
         {
             "n": 0,
             "role": "generalist",
             "profile": "strict",
-            "seed": 1000
+            "seed": 5000
         },
         {
             "n": 1,
             "role": "generalist",
             "profile": "lax",
-            "seed": 1001
+            "seed": 5001
         },
         {
             "n": 2,
             "role": "generalist",
             "profile": "uncaring",
-            "seed": 1002
+            "seed": 5002
         },
         {
             "n": 3,
             "role": "gardener",
             "profile": "strict",
-            "seed": 1003
+            "seed": 5003
         },
         {
             "n": 4,
             "role": "gardener",
             "profile": "lax",
-            "seed": 1004
+            "seed": 5004
         },
         {
             "n": 5,
             "role": "gardener",
             "profile": "uncaring",
-            "seed": 1005
+            "seed": 5005
         },
         {
             "n": 6,
             "role": "cook",
             "profile": "strict",
-            "seed": 1006
+            "seed": 5006
         },
         {
             "n": 7,
             "role": "cook",
             "profile": "lax",
-            "seed": 1007
+            "seed": 5007
         },
         {
             "n": 8,
             "role": "cook",
             "profile": "uncaring",
-            "seed": 1008
+            "seed": 5008
         },
         {
             "n": 9,
             "role": "explorer",
             "profile": "strict",
-            "seed": 1009
+            "seed": 5009
         }
     ]
 }

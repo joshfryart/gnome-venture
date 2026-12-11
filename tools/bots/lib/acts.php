@@ -51,6 +51,13 @@ function gvb_act_fight(GvbBot $b): Generator
         if (!$ev) {
             // no board yet: the pre-fight screen's "Let's fight" (sent as its button sends it), then the page itself deals the board
             if ($noBoard === 0 && empty($exp['pf']) && !empty($b->mem['pfi_seen'])) yield from $b->post('adventure.php', ['do' => 'pfv_go'], 'fight:pfv_go');
+            // the board is dealt by the first request that reaches the fight (pfight_state): a move sent with no fight number, as from a stale page, is answered with
+            // "That page is from another fight" and the fresh board is stored. A fifth of the cost of loading the page; the page load stays as the fallback.
+            if ($noBoard === 0 && !empty($b->mem['pfi_seen']) && !getenv('GVB_FIGHT_VIEW')) {
+                $r = yield from $b->post('adventure.php', ['do' => 'pfb_pass', 'nonce' => '', 'turn' => ''], 'fight:deal', ['fight_next' => $policy, 'norec' => 1]);
+                $noBoard++;
+                if (is_array($r['fight'] ?? null) && !empty($r['fight']['posts'])) { $next = $r['fight']; continue; }
+            }
             $r = yield from $b->get('adventure.php', ['fight_next' => $policy]);
             if (is_array($r['fight'] ?? null) && !empty($r['fight']['posts'])) { $next = $r['fight']; continue; }
             if (++$noBoard > 8) return 'stuck';
@@ -72,6 +79,7 @@ function gvb_act_fight(GvbBot $b): Generator
             if ($over === '') continue;
             $won = in_array($over, ['seen_off', 'charmed'], true);
             $b->rec?->count($b, $won ? 'fw' : 'fl');
+            $fd = $b->mem['fday'] ?? [-1, 0, 0]; if ($fd[0] !== $b->dayIndex()) $fd = [$b->dayIndex(), 0, 0]; $fd[$won ? 1 : 2]++; $b->mem['fday'] = $fd;   // today's fights won and lost
             if ($won) $b->rec?->first($b, 'first_fight_won', (string)($ev['info']['creature'] ?? ''));
             if ($won && ($exp['kind'] ?? '') === 'lair') $b->rec?->first($b, 'lair_boss_beaten', (string)($ev['info']['creature'] ?? ''));
             return $won ? 'won' : 'lost';
@@ -110,7 +118,7 @@ function gvb_act_road_step(GvbBot $b, array $want = []): Generator
         }
         if (!empty($want['gather']) && $b->energy() >= 2 && ($b->mem['gathered'] ?? '') !== $exp['id'] . ':' . $exp['step'] . ':' . ($exp['sec'] ?? 0)) {
             $b->mem['gathered'] = $exp['id'] . ':' . $exp['step'] . ':' . ($exp['sec'] ?? 0);
-            yield from gvb_adv($b, ['do' => 'gather', 'tool' => 'forage'], 'gather:trail');
+            yield from gvb_gather($b, 'gather:trail');
             if ($sig() !== $s0) return true;
         }
         if (!empty($exp['toll'])) return yield from gvb_act_road_look($b, $want);   // the toll question: the page says what it costs
@@ -134,7 +142,7 @@ function gvb_act_road_step(GvbBot $b, array $want = []): Generator
         }
         if ($exp['depth'] >= 1 && (int)$w['g'] > 0 && $b->energy() >= 2) {
             $w['g']--; $b->mem['wander'] = $w;
-            yield from gvb_adv($b, ['do' => 'gather', 'tool' => 'forage'], 'explore:gather');
+            yield from gvb_gather($b, 'explore:gather');
             if ($sig() !== $s0) return true;
         }
         if ($exp['depth'] < (int)$w['depth'] && $b->energy() >= 2) {
@@ -525,14 +533,17 @@ function gvb_a_shop(GvbBot $b, GvbMap $map, string $mode = 'both'): Generator
     if ($mode !== 'sell' && $b->coins() > 60 && !empty($s['stock']) && ($b->mem['shop_no'][$sid] ?? -9) !== $day) {
         $budget = intdiv($b->coins() * ($b->role === 'trader' ? 4 : 3), 10); $want = array_flip($b->mem['want_items'] ?? []);
         $seedsLow = (int)($b->mem['garden']['seeds'] ?? 99) < 6;
-        $pick = [];
-        foreach ($s['stock'] as $row) { [$stock, $iid, $price, $left, $cat] = $row; if ($price > $budget || $left < 1) continue; $score = isset($want[$iid]) ? 0 : ($cat === 'seed' && $seedsLow ? 1 : 2); $pick[] = [$score, $price, $stock, $cat, $left]; }
+        $pick = []; $needAxe = !empty($b->mem['want_slugs']['timber-plank']) && empty($b->mem['axe']);
+        foreach ($s['stock'] as $row) { [$stock, $iid, $price, $left, $cat] = $row; if ($price > $budget || $left < 1) continue; $score = isset($want[$iid]) ? 0 : ($cat === 'seed' && $seedsLow ? 1 : 2);
+            if ($needAxe && str_contains((string)($row[5] ?? ''), 'axe') && $cat === 'tool') { $score = -1; $left = 1; }   // planks need logs, logs need an axe
+            $pick[] = [$score, $price, $stock, $cat, $left]; }
         if ($pick) {
             usort($pick, fn($x, $y) => $x[0] <=> $y[0] ?: $x[1] <=> $y[1] ?: $x[2] <=> $y[2]);
             $best = $pick[0][0] < 2 ? $pick[0] : $b->pick($pick);   // a wanted seed first; else anything affordable on the shelf (so every kind of shop gets used)
             $n = $best[0] < 2 ? max(1, min(3, $best[4], intdiv($budget, max(1, $best[1])))) : 1;
             $res = yield from $b->post('shop.php?id=' . $sid, ['do' => 'buy', 'qty' => [$best[2] => (string)$n]], 'shop:buy:' . $type);
             $did = $did || $res['ok'];
+            if ($res['ok'] && $best[0] === -1) { $b->mem['axe'] = 1; $b->rec?->first($b, 'axe_bought'); }
             if (!$res['ok']) $b->mem['shop_no'] = [$sid => $day];
         }
     }
@@ -625,7 +636,7 @@ function gvb_a_wander(GvbBot $b, int $depth = 2, int $gathers = 1): Generator
 function gvb_a_place(GvbBot $b): Generator
 {
     if ($b->onRoad()) return false;
-    $h = yield from gvb_here($b, true);
+    $h = yield from gvb_here($b, ($b->mem['herec'][3] ?? 1) > 0);   // a page just loaded and not used yet is fresh enough
     $c = gvb_cands($b, $h, 'place', ['pages' => ['adventure.php' => 1], 'deny' => ['local', 'trail_resume', 'repair_drop', 'explore_back', 'explore_road'], 'only_pages' => ['adventure.php', 'landmark.php']]);
     $order = match ($b->role) {
         'mender' => ['repair_hand', 'repair_work', 'repair_start', 'repair_vigil', 'wonder', 'rest', 'delve'],
@@ -657,6 +668,17 @@ function gvb_a_place(GvbBot $b): Generator
     return $did;
 }
 /** POST to the road page. The reply also carries the fight board when a creature stands in the way (saves the separate look). */
+/** Gather with one of the tools the gnome carries (hands, axe, pick, net...): the axe first when it is after planks, otherwise any. A tool the game says finds nothing on this trip is not tried there again. */
+function gvb_gather(GvbBot $b, string $key): Generator
+{
+    $id = (int)($b->st['exp']['id'] ?? 0); if (($b->mem['tool_no'][0] ?? 0) !== $id) $b->mem['tool_no'] = [$id, []];
+    $tools = array_values(array_diff($b->st['tools'] ?? ['forage'], $b->mem['tool_no'][1])) ?: ['forage'];
+    if (in_array('axe', $b->st['tools'] ?? [], true)) $b->mem['axe'] = 1;
+    $tool = in_array('axe', $tools, true) && !empty($b->mem['want_slugs']['timber-plank']) && $b->rnd(3) > 0 ? 'axe' : $b->pick($tools);
+    $r = yield from gvb_adv($b, ['do' => 'gather', 'tool' => $tool], $key . ($tool === 'forage' ? '' : ':' . $tool));
+    if (!$r['ok'] && $tool !== 'forage') $b->mem['tool_no'][1][] = $tool;
+    return $r;
+}
 function gvb_adv(GvbBot $b, array $fields, string $key): Generator
 {
     return yield from $b->post('adventure.php', $fields, $key, ['fight_next' => GVB_FIGHT_BOT[$b->role] ?? 'chain']);
@@ -701,7 +723,7 @@ function gvb_nap_ok(GvbBot $b): bool { return ($b->mem['nap_no'][0] ?? -1) !== (
 function gvb_here(GvbBot $b, bool $fresh = false): Generator
 {
     $loc = (int)($b->st['location_id'] ?? 0); $day = $b->dayIndex(); $c = $b->mem['herec'] ?? null;
-    if (!$fresh && $c && $c[0] === $loc && $c[1] === $day && $c[3] < 5) { $b->mem['herec'][3]++; return ['forms' => $c[2], 'folk' => $c[4], 'cached' => 1]; }
+    if (!$fresh && $c && $c[0] === $loc && $c[1] === $day && $c[3] < 8) { $b->mem['herec'][3]++; return ['forms' => $c[2], 'folk' => $c[4], 'cached' => 1]; }
     $r = yield from $b->get('here.php', ['grep' => ['folk' => '~stopfolk\.php\?folk=(\d+)~']]);
     $forms = [];
     foreach ($r['forms'] ?? [] as $f) { $pg = strtok($f['a'], '?'); if (in_array($pg, ['here.php', 'town.php', 'landmark.php', 'adventure.php'], true) && !in_array($f['f']['do'] ?? '', ['start', 'explore', 'travel'], true)) { unset($f['f']['csrf'], $f['f']['_n']); $forms[] = $f; } }
