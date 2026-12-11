@@ -13,7 +13,7 @@ require_once __DIR__ . '/stop_folk.php';
 require_once __DIR__ . '/stop_pass.php';
 require_once __DIR__ . '/stop_adopt.php';
 
-/** Everything the POST can do at a stop. $kind is an activity slug, or _chat _errand _deliver _drop _adopt _give _perk _release. */
+/** Everything the POST can do at a stop. $kind is an activity slug, or _chat _errand _deliver _drop _adopt _give _perk _release _job_bring _job_work. */
 function local_do(array $u, array $loc, string $kind, array $in): array
 {
     if (!stop_is_place($loc)) return [false, 'There’s nothing like that here.'];
@@ -27,6 +27,8 @@ function local_do(array $u, array $loc, string $kind, array $in): array
         case '_give': return stop_contribute($u, $loc, (string)($in['need'] ?? ''), (int)($in['qty'] ?? 0));
         case '_perk': return stop_adopter_perk($u, $loc);
         case '_upkeep': return stop_upkeep_give($u, $loc, (string)($in['need'] ?? ''), (int)($in['qty'] ?? 0));   // v2.5.57
+        case '_job_bring': return stop_job_bring($u, $loc);   // stop jobs (stop_jobs.php): hand over the materials of the repair job's stage
+        case '_job_work': return stop_job_work($u, $loc, (int)($in['opt'] ?? -1));   // one work session, by the approach picked
     }
     return stop_do($u, $loc, $kind, $in);
 }

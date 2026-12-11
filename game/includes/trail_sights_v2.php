@@ -523,6 +523,7 @@ function sights_v2_bar_feed(array $u, array $loc, string $bar, bool $half): stri
     if (setting('stop_marks_open') !== '1' || !$loc) return '';
     require_once __DIR__ . '/stops.php'; require_once __DIR__ . '/roads.php';
     if (!stop_marks_active($uid) || !stop_is_place($loc) || !place_known($uid, $loc) || !isset(STOP_METERS[$bar])) return '';
+    $bar = stop_job_bar_for($loc, $bar);   // stop jobs: at a job place a Sight never feeds Repairs (the stop type's lean, else Cheer)
     $was = isset(mark_latched($uid, (int)$loc['id'])[$bar]);
     $pts = $half ? 1 : 3;
     mark_bar_add($uid, $loc, $bar, $pts);

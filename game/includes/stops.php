@@ -19,6 +19,7 @@ require_once __DIR__ . '/events.php';   // apply_event_effect (energy, buffs)
 require_once __DIR__ . '/stop_living.php';
 require_once __DIR__ . '/stop_marks.php';   // lasting marks, behind stop_marks_open
 require_once __DIR__ . '/stop_mark_hooks.php';
+require_once __DIR__ . '/stop_jobs.php';   // stop jobs: the fixed menu and the repair job of a village or haven, behind stop_jobs_on
 
 const STOP_DP_WORDS = ['dawn' => 'at dawn', 'day' => 'by day', 'dusk' => 'at dusk', 'night' => 'at night'];
 const STOP_WEATHER_WORDS = ['sun' => 'sunny', 'cloud' => 'cloudy', 'rain' => 'rainy', 'storm' => 'stormy', 'frost' => 'frosty', 'heat' => 'hot', 'wind' => 'windy', 'fog' => 'foggy', 'snow' => 'snowy'];
@@ -312,11 +313,14 @@ function stops_import_themes(): int
     return $n;
 }
 
-/** v2.0.78: the regional activities (stop_acts_regional.txt) and the content waves (stop_acts_waves.txt): same columns as stop_acts.txt plus a region code list (blank = any region). Adds what is missing. */
+/**
+ * v2.0.78: the regional activities (stop_acts_regional.txt) and the content waves (stop_acts_waves.txt): same columns as stop_acts.txt plus a region code list (blank = any region). Adds what is missing.
+ * Stop jobs: also the signature and special acts of data/stop_acts_sig.txt (slugs sg_...). They are rows like any other, but stop_pool() offers one only where data/stop_menu.txt names it.
+ */
 function stops_import_regional(): int
 {
     $n = 0;
-    foreach (array_merge(stops_file_rows('stop_acts_regional.txt'), stops_file_rows('stop_acts_waves.txt'), stops_file_rows('stop_acts_living.txt')) as $r) {
+    foreach (array_merge(stops_file_rows('stop_acts_regional.txt'), stops_file_rows('stop_acts_waves.txt'), stops_file_rows('stop_acts_living.txt'), stops_file_rows('stop_acts_sig.txt')) as $r) {
         if (count($r) < 12 || q_val('SELECT 1 FROM stop_acts WHERE slug = ?', [$r[0]])) continue;
         try {
             db_insert('stop_acts', ['slug' => $r[0], 'name' => $r[1], 'icon' => $r[2], 'types' => $r[3], 'cond' => $r[4], 'tier' => (int)$r[5], 'kind' => $r[6], 'energy' => (int)$r[7],
@@ -594,17 +598,22 @@ function stop_diverse(array $list, int $n, array $kinds): array
 /**
  * The activities at a stop right now.
  * ['offer' => [act rows, in order, with ['now' => bool special]], 'later' => [act rows that need another time], 'tiers' => [act rows from upgrades still to build]]
+ * Stop jobs (stop_jobs_on, claude/plan-stop-jobs.md section 3): a village or haven with a menu row gets its fixed menu instead (stop_job_pool: the special,
+ * the signature, the services, adopter tier acts; no rotation, answer acts, story thread or happening acts). The sg_ acts never enter the pool below.
  */
 function stop_pool(array $loc, ?array $now = null, int $uid = 0): array
 {
     require_once __DIR__ . '/stop_adopt.php';
     $now ??= stop_now($loc);
+    if (stop_job_place($loc)) return stop_job_pool($loc, $now, $uid);
     $type = stop_type_of($loc);
     $region = stop_region_code($loc);
     $tier = stop_tier((int)$loc['id']);
     $day = gclock_my_date();
     $plain = $special = $later = $upgrades = $lockedUp = $answer = [];
+    $sigOnly = stop_sig_slugs();   // stop jobs: acts written for one stop's menu are offered only there
     foreach (stop_acts() as $slug => $a) {
+        if (isset($sigOnly[(string)$slug])) continue;
         $ts = array_map('trim', explode(',', (string)$a['types']));
         $explicit = in_array($type, $ts, true);
         if (!$explicit && !in_array('any', $ts, true)) continue;

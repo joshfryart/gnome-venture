@@ -723,6 +723,7 @@ if (setting('world_v2_open') === '1' && setting('creatures_v2_done') !== '1') { 
 if (setting('stop_art_states_open') === '1' && setting('stop_marks_open') === '1' && setting('stop_art_types_done') !== '1') { require_once __DIR__ . '/stop_art.php'; boot_step('stop_art_types', 'stop_art_types_sync'); }   // 2.8.101 stop art states: the catalogue type draws the picture (owner's decision 1), once, when both are on
 if (setting('route_steps_authored_2989') !== '1') boot_step('route_steps_authored', function () { require_once __DIR__ . '/trail_art.php'; trail_steps_match_authored(); set_setting('route_steps_authored_2989', '1'); });   // 2.9.89 (g3#20): a route's steps match its authored stretches, once, on every site (fresh or upgraded, whatever the version)
 if (setting('almanac3001fix') !== '1') boot_step('almanac_3001', function () { require_once __DIR__ . '/almanac_3001.php'; ensure_almanac_fixes_3001(); });   // Almanac review 2026-12-10: corrected and nicer page texts reach a world that already holds the old ones
+if (setting('upg100_stops') === '1' && setting('stop_jobs_sig_v') !== '1') boot_step('stop_jobs_sig', function () { require_once __DIR__ . '/stops.php'; stops_import_regional(); set_setting('stop_jobs_sig_v', '1'); setting('__reload__'); });   // stop jobs: the signature and special acts (data/stop_acts_sig.txt) reach a world whose version is not bumped; an upgrade adds them in living_stops_2572
 market_boot();   // v1.0.0 wave 2b: the market Almanac page exists even where db_version was set by hand (a dev copy)
 
 send_security_headers();

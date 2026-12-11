@@ -196,10 +196,15 @@ function rebuild_restore(array $u, int $lmId): string
         return '✨ ' . $lm['name'] . ' is already safe for you.';   // done before
     }
     unlock_entries($uid, 'landmark:' . (string)q_val('SELECT slug FROM locations WHERE id = ?', [$lm['location_id']]));
-    if (q('UPDATE landmarks SET restored_at = ?, restored_by = ? WHERE id = ? AND restored_at IS NULL', [now(), $uid, $lmId])->rowCount() === 1) {
-        return '✨ You’ve made ' . $lm['name'] . ' safe again, the first gnome to do it: you’re its Founder, and your name is on the plaque.';
+    $job = '';
+    if (($lm['kind'] ?? '') === 'haven' && setting('stop_jobs_on') === '1' && rb_fn('stop_jobs', 'stop_job_haven_rebuilt')) {   // stop jobs: a ruined haven's rebuild is its repair job, so its Repairs bar is mended now
+        $job = stop_job_haven_rebuilt($u, $lm);
+        if ($job !== '') $job = ' ' . $job;
     }
-    return '✨ You’ve made ' . $lm['name'] . ' safe again. Your name joins the plaque.';
+    if (q('UPDATE landmarks SET restored_at = ?, restored_by = ? WHERE id = ? AND restored_at IS NULL', [now(), $uid, $lmId])->rowCount() === 1) {
+        return '✨ You’ve made ' . $lm['name'] . ' safe again, the first gnome to do it: you’re its Founder, and your name is on the plaque.' . $job;
+    }
+    return '✨ You’ve made ' . $lm['name'] . ' safe again. Your name joins the plaque.' . $job;
 }
 
 /** v0.7.88: how many gnomes have made this place safe. */

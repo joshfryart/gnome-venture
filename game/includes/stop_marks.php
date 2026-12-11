@@ -168,6 +168,7 @@ function mark_bar_get(int $uid, int $locId, string $bar): int
 function mark_bar_add(int $uid, array $loc, string $bar, int $pts): array
 {
     $lid = (int)$loc['id'];
+    if ($bar === 'repairs' && !mark_job_feed() && mark_job_place($loc)) return [isset(mark_latched($uid, $lid)[$bar]) ? 100 : mark_bar_get($uid, $lid, $bar), null];   // stop jobs: at a job place only the repair job moves Repairs (stop_jobs.php)
     if (isset(mark_latched($uid, $lid)[$bar])) {
         q('UPDATE stop_marks SET kept = kept + 1 WHERE user_id = ? AND location_id = ? AND bar = ?', [$uid, $lid, $bar]);
         mark_latched($uid, $lid, true);
@@ -215,6 +216,50 @@ function mark_act_bars(array $a, string $type): array
     return [$old !== '' ? $old : (MARK_TYPE_LEAN[$type] ?? 'cheer'), ''];
 }
 
+/** Stop jobs (stop_jobs.php): is this stop a job place? False with stop_jobs_on 0, at a market town and at the hub. */
+function mark_job_place(array $loc): bool
+{
+    if (setting('stop_jobs_on') !== '1' || !stop_marks_on()) return false;
+    require_once __DIR__ . '/stop_jobs.php';
+    return stop_job_place($loc);
+}
+
+/** Stop jobs: true while the repair job itself is moving a Repairs bar (the one feed mark_bar_add lets through at a job place). $set changes it. */
+function mark_job_feed(?bool $set = null): bool
+{
+    static $on = false;
+    if ($set !== null) $on = $set;
+    return $on;
+}
+
+/**
+ * [first bar, second bar or ''] of an act at this stop. As mark_act_bars, but at a job place no act feeds Repairs (plan-stop-jobs.md section 5):
+ * a Repairs second bar is dropped; a Repairs first bar becomes the second bar, else the type's lean when that is not Repairs, else Cheer.
+ */
+function mark_act_bars_at(array $a, array $loc, string $type): array
+{
+    [$first, $second] = mark_act_bars($a, $type);
+    if (($first !== 'repairs' && $second !== 'repairs') || !mark_job_place($loc)) return [$first, $second];
+    if ($second === 'repairs') $second = '';
+    if ($first === 'repairs') {
+        if ($second !== '') { $first = $second; $second = ''; }
+        else { $lean = MARK_TYPE_LEAN[$type] ?? 'cheer'; $first = $lean !== 'repairs' ? $lean : 'cheer'; }
+    }
+    return [$first, $second];
+}
+
+/** Stop jobs: the bar the day's round bonus goes to at a job place: the lower of Larder and Cheer that is not full ($out = points about to be added); '' when both are full. */
+function mark_job_round_bar(int $uid, int $lid, array $out): string
+{
+    $lowest = null;
+    foreach (['larder', 'cheer'] as $b) {
+        if (isset(mark_latched($uid, $lid)[$b])) continue;
+        $v = mark_bar_get($uid, $lid, $b) + ($out[$b] ?? 0);
+        if ($lowest === null || $v < $lowest[1]) $lowest = [$b, $v];
+    }
+    return $lowest === null ? '' : $lowest[0];
+}
+
 /** B: points by the act's energy cost (settings mark_pts_0..3). */
 function mark_base_points(array $a): int
 {
@@ -229,16 +274,17 @@ function mark_points(int $uid, array $loc, array $a, string $note, bool $fest): 
 {
     $type = stop_type_of($loc);
     $slug = (string)$a['slug'];
-    [$first, $second] = mark_act_bars($a, $type);
+    $job = mark_job_place($loc);   // stop jobs: no act feeds Repairs here, Larder and Cheer points count more, the round is Larder + Cheer + a job step
+    [$first, $second] = mark_act_bars_at($a, $loc, $type);
     $prior = array_values(array_filter(q('SELECT act, kind FROM stop_log WHERE user_id = ? AND location_id = ? AND day = ? ORDER BY id', [$uid, (int)$loc['id'], gclock_my_date()])->fetchAll(),
-        fn($r) => (string)$r['act'] !== $slug));
+        fn($r) => (string)$r['act'] !== $slug && (string)$r['kind'] !== 'job'));   // a job step (stop_jobs.php) is not an act: it feeds no bar
     $acts = stop_acts();
     $nth = 1;
     $fedBefore = [];
     $kindSeen = false;
     foreach ($prior as $r) {
         $pa = $acts[(string)$r['act']] ?? ['slug' => (string)$r['act']];
-        [$f, $s] = mark_act_bars($pa, $type);
+        [$f, $s] = mark_act_bars_at($pa, $loc, $type);
         if ($f === $first) $nth++;
         $fedBefore[$f] = true;
         if ($s !== '') $fedBefore[$s] = true;
@@ -251,6 +297,14 @@ function mark_points(int $uid, array $loc, array $a, string $note, bool $fest): 
     $pts = max(1, (int)floor(mark_base_points($a) * $d * $w * $f)) + ($kindSeen ? 0 : max(0, (int)setting('mark_variety')));
     $out = [$first => $pts];
     if ($second !== '') $out[$second] = max(1, intdiv($pts, 2));
+    if ($job) {
+        $pct = max(0, (int)(setting('stop_job_bar_pct') === '' ? 150 : setting('stop_job_bar_pct')));
+        foreach ($out as $b => $v) $out[$b] = max(1, intdiv($v * $pct, 100));
+        $fedAfter = $fedBefore + $out;
+        if (!isset($fedBefore['larder'], $fedBefore['cheer']) && isset($fedAfter['larder'], $fedAfter['cheer']) && stop_job_round_ready($uid, $loc)   // the round here: Larder, Cheer and a job step today
+            && ($low = mark_job_round_bar($uid, (int)$loc['id'], $out)) !== '') $out[$low] = ($out[$low] ?? 0) + max(0, (int)setting('mark_round'));
+        return $out;
+    }
     if (count($fedBefore) < 3 && count($fedBefore + $out) === 3) {   // the first full round today
         $lowest = null;
         foreach (array_keys(MARK_BARS) as $b) {
@@ -269,12 +323,7 @@ function mark_after(array $u, array $loc, array $a, string $note, bool $fest): a
     $uid = (int)$u['id'];
     $lines = [];
     $byBar = mark_points($uid, $loc, $a, $note, $fest);
-    $townBefore = '';
-    if (isset($byBar['repairs']) && (int)($loc['region_id'] ?? 0) > 0 && setting('town_states_open') === '1') {   // 2.8.100 town states: does this Repairs add lift the region's town?
-        require_once __DIR__ . '/town_states.php';
-        if (town_states_on()) $townBefore = town_state($uid, (int)$loc['region_id']);
-    }
-    $artBefore = isset($byBar['repairs']) && ($loc['kind'] ?? '') === 'village' && setting('stop_art_states_open') === '1' && !isset(mark_latched($uid, (int)$loc['id'])['repairs']) ? mark_bar_get($uid, (int)$loc['id'], 'repairs') : -1;   // 2.8.101 stop art states: Wren's lines when the picture changes
+    $watch = isset($byBar['repairs']) ? mark_repairs_watch($uid, $loc) : null;   // what a Repairs change may set off (the picture, the town, Wren, Rebuild)
     $gated = isset($byBar['repairs']) && mark_gates_ready();   // 2.9.90 repair crates (repair_needs.php): the Repairs line says what was really added
     foreach ($byBar as $bar => $pts) {
         $was = isset(mark_latched($uid, (int)$loc['id'])[$bar]);
@@ -288,24 +337,51 @@ function mark_after(array $u, array $loc, array $a, string $note, bool $fest): a
         }
     }
     if ($gated) foreach ((array)repair_gate_lines($uid, $loc) as $gl) if (is_string($gl) && $gl !== '') $lines[] = $gl;   // held / free-crate lines
-    if ($artBefore >= 0) {
+    if ($watch !== null) $lines = array_merge($lines, mark_repairs_done($u, $loc, $watch));
+    return $lines;
+}
+
+/**
+ * Before a Repairs bar changes: what to compare afterwards. ['town' => the region's town state now ('' = not watched), 'art' => the bar now when the
+ * stop's picture follows it (a village, stop art states on, not latched), else -1]. Used by mark_after and by the repair job (stop_jobs.php).
+ */
+function mark_repairs_watch(int $uid, array $loc): array
+{
+    $town = '';
+    if ((int)($loc['region_id'] ?? 0) > 0 && setting('town_states_open') === '1') {   // 2.8.100 town states: does this Repairs add lift the region's town?
+        require_once __DIR__ . '/town_states.php';
+        if (town_states_on()) $town = town_state($uid, (int)$loc['region_id']);
+    }
+    $art = ($loc['kind'] ?? '') === 'village' && setting('stop_art_states_open') === '1' && !isset(mark_latched($uid, (int)$loc['id'])['repairs']) ? mark_bar_get($uid, (int)$loc['id'], 'repairs') : -1;   // 2.8.101 stop art states: Wren's lines when the picture changes
+    return ['town' => $town, 'art' => $art];
+}
+
+/**
+ * After a Repairs bar changed ($watch from mark_repairs_watch before it): the picture's line (scaffolding up / mended), the town's lift, Wren's
+ * Mending / Thriving letter and the Rebuild milestones. Returns the lines.
+ */
+function mark_repairs_done(array $u, array $loc, array $watch): array
+{
+    $uid = (int)$u['id'];
+    $lines = [];
+    if ($watch['art'] >= 0) {
         require_once __DIR__ . '/stop_art.php';
         if (stop_art_on()) {
             stop_art_reset();
             $latchedNow = isset(mark_latched($uid, (int)$loc['id'])['repairs']);
-            if (($al = stop_art_change_line($artBefore, $latchedNow ? 100 : mark_bar_get($uid, (int)$loc['id'], 'repairs'), $latchedNow, (string)$loc['name'])) !== '') $lines[] = $al;
+            if (($al = stop_art_change_line($watch['art'], $latchedNow ? 100 : mark_bar_get($uid, (int)$loc['id'], 'repairs'), $latchedNow, (string)$loc['name'])) !== '') $lines[] = $al;
         }
     }
-    if ($townBefore !== '') {
+    if ($watch['town'] !== '') {
         town_states_reset();
         $t = town_of_region((int)$loc['region_id']);
-        if ($t && ($tl = town_lift_line($townBefore, town_state($uid, (int)$loc['region_id']), (string)$t['name'])) !== '') $lines[] = $tl;
+        if ($t && ($tl = town_lift_line($watch['town'], town_state($uid, (int)$loc['region_id']), (string)$t['name'])) !== '') $lines[] = $tl;
     }
-    if (isset($byBar['repairs']) && setting('stop_art_states_open') === '1') {   // 2.9.89: Wren's Mending / Thriving letter when this add lifts the area (once per gnome per area)
+    if (setting('stop_art_states_open') === '1') {   // 2.9.89: Wren's Mending / Thriving letter when this add lifts the area (once per gnome per area)
         require_once __DIR__ . '/stop_art.php';
         if (stop_art_on()) { stop_art_reset(); if (function_exists('town_states_reset')) town_states_reset(); stop_art_wren_check($uid, $loc); }
     }
-    if (isset($byBar['repairs']) && mark_area_ready()) foreach ((array)area_rb_after($u, $loc) as $al) if (is_string($al) && $al !== '') $lines[] = $al;   // 2.9.90 Rebuild milestones (area_rebuild.php)
+    if (mark_area_ready()) foreach ((array)area_rb_after($u, $loc) as $al) if (is_string($al) && $al !== '') $lines[] = $al;   // 2.9.90 Rebuild milestones (area_rebuild.php)
     return $lines;
 }
 
@@ -333,6 +409,7 @@ function mark_gate_filter(int $uid, array $loc, string $bar, int $cur, int $pts)
 {
     static $in = false;
     if ($bar !== 'repairs' || $in || !stop_marks_on() || !rb_fn('repair_needs', 'repair_gate_filter')) return $pts;
+    if (mark_job_place($loc)) return $pts;   // stop jobs: no crate hold and no bank at a job place
     $in = true;
     try {
         return max(0, (int)repair_gate_filter($uid, $loc, $cur, max(0, $pts)));
@@ -558,9 +635,9 @@ function mark_stop_perks_html(int $uid, int $lid): string
 }
 
 /** [[bar, base points], ...] an act feeds at a stop type (for the Perks popover's act list; second bar at half). */
-function mark_act_moves(array $a, string $type): array
+function mark_act_moves(array $a, string $type, ?array $loc = null): array
 {
-    [$first, $second] = mark_act_bars($a, $type);
+    [$first, $second] = $loc !== null ? mark_act_bars_at($a, $loc, $type) : mark_act_bars($a, $type);   // $loc: the stop, so a job place shows no Repairs feed
     $b = max(1, mark_base_points($a));
     return $second !== '' ? [[$first, $b], [$second, max(1, intdiv($b, 2))]] : [[$first, $b]];
 }

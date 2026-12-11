@@ -33,10 +33,13 @@ function repair_gates_on(): bool
     return stop_marks_on() && setting('repair_items_on') === '1';
 }
 
-/** A stop that can have gates: a village (no market towns, havens or the hub), with an id. */
+/**
+ * A stop that can have gates: a village (no market towns, havens or the hub), with an id. Stop jobs (stop_jobs.php): not a job place. There the
+ * repair job's bring takes the crate's place, so nothing holds the bar, nothing is banked and no crate row is drawn.
+ */
 function repair_gate_place(array $loc): bool
 {
-    return ($loc['kind'] ?? '') === 'village' && (int)($loc['id'] ?? 0) > 0;
+    return ($loc['kind'] ?? '') === 'village' && (int)($loc['id'] ?? 0) > 0 && !mark_job_place($loc);
 }
 
 /**
@@ -553,6 +556,7 @@ function repair_gate_next_line(int $uid, array $loc): string
 function repair_crate_hand_in(array $u, array $loc, int $gate, string $pick): array
 {
     $uid = (int)$u['id'];
+    if (mark_job_place($loc)) return stop_job_bring($u, $loc);   // stop jobs: the crate is the bring of the repair job
     if (!repair_gates_on() || !repair_gate_place($loc)) return [false, 'There is no crate to hand in here.'];
     $lid = (int)$loc['id'];
     if (isset(mark_latched($uid, $lid, true)['repairs'])) return [false, 'Already handed in.'];

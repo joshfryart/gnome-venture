@@ -81,7 +81,7 @@ foreach ($stops as $code => $list) foreach ($list as $s) {
     $pool = stop_pool($loc, null, $uid);
     $offer = array_column($pool['offer'], 'kind', 'slug');
     $ok(isset($offer[$m[1]]), "$w: signature {$m[1]} not in offer (" . implode(',', array_keys($offer)) . ')'); if (isset($offer[$m[1]])) $cnt['sig_in_offer']++;
-    $ok(array_intersect(array_keys($offer), $svc) == $svc, "$w: services missing from offer: " . implode(',', array_diff($svc, array_keys($offer)))); if ($svc && !array_diff($svc, array_keys($offer))) $cnt['services']++;
+    $ok(!array_diff($svc, array_keys($offer)), "$w: services missing from offer: " . implode(',', array_diff($svc, array_keys($offer)))); if ($svc && !array_diff($svc, array_keys($offer))) $cnt['services']++;
     foreach ($offer as $sl => $k) $ok(in_array($k, array_merge($KINDS, $SERV), true) || (int)($acts[$sl]['tier'] ?? 0) > 0 || !isset($acts[$sl]), "$w: retired kind $k in offer ($sl)");
     foreach ($offer as $sl => $k) $ok(!in_array($sl, ['mend_board', 'tidy_yard', 'fill_shelf', 'hang_lanterns', 'host_table'], true), "$w: answer act $sl in offer");
     if ($sp) { $in = isset($offer[$m[2]]); $lt = in_array($m[2], array_column($pool['later'], 'slug'), true); $ok($in xor $lt, "$w: special {$m[2]} must be in offer or in later"); $cnt[$in ? 'special_now' : 'special_later']++; }
