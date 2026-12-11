@@ -1,7 +1,7 @@
 {
     "run": "pilot",
-    "created": "2026-12-11T17:20:02+00:00",
-    "git_commit": "3afd3594f8606e41dfcde9a0fbf6b3d10f41ec32",
+    "created": "2026-12-11T17:23:08+00:00",
+    "git_commit": "b3ebb3f476e2408dab2b3ad87cf05ab81b3ae3c1",
     "git_branch": "claude/stop-acts-179695680723189",
     "source": "git archive HEAD (committed tree)",
     "git_dirty_game_files": [],
@@ -36,7 +36,7 @@
     },
     "source_rewrites_note": "In the world copies only: random_int/random_bytes/time/microtime/date/gmdate/idate/strtotime/header/http_response_code are replaced by seeded or fake-clock stand-ins (tools/bots/lib/shim.php); SQLite RANDOM() by a seeded function; journal mode WAL with synchronous OFF. Nothing else in the game is changed.",
     "install_errors": [],
-    "template_build_s": 8.5,
+    "template_build_s": 12.6,
     "bots_list": [
         {
             "n": 0,

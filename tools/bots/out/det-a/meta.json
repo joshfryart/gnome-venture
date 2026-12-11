@@ -1,20 +1,20 @@
 {
-    "run": "r2c",
-    "created": "2026-12-11T17:21:24+00:00",
-    "git_commit": "3afd3594f8606e41dfcde9a0fbf6b3d10f41ec32",
+    "run": "det-a",
+    "created": "2026-12-11T17:50:51+00:00",
+    "git_commit": "b3ebb3f476e2408dab2b3ad87cf05ab81b3ae3c1",
     "git_branch": "claude/stop-acts-179695680723189",
     "source": "git archive HEAD (committed tree)",
     "git_dirty_game_files": [],
     "game_version": "3.0.00",
     "worlds": 1,
-    "bots_per_world": 3,
-    "bots": 3,
+    "bots_per_world": 6,
+    "bots": 6,
     "days": 10,
-    "checkpoint_every": 100,
+    "checkpoint_every": 5,
     "seed_base": 1000,
     "pilot": false,
     "php": "8.3.6",
-    "scratch": "/tmp/claude-0/s/163056535226/scratchpad/bots/r2c",
+    "scratch": "/tmp/claude-0/s/163056535226/scratchpad/bots/det-a",
     "world_list": [
         "w00"
     ],
@@ -34,7 +34,7 @@
     },
     "source_rewrites_note": "In the world copies only: random_int/random_bytes/time/microtime/date/gmdate/idate/strtotime/header/http_response_code are replaced by seeded or fake-clock stand-ins (tools/bots/lib/shim.php); SQLite RANDOM() by a seeded function; journal mode WAL with synchronous OFF. Nothing else in the game is changed.",
     "install_errors": [],
-    "template_build_s": 9.3,
+    "template_build_s": 10.2,
     "bots_list": [
         {
             "n": 0,
@@ -53,6 +53,24 @@
             "role": "generalist",
             "profile": "uncaring",
             "seed": 1002
+        },
+        {
+            "n": 3,
+            "role": "gardener",
+            "profile": "strict",
+            "seed": 1003
+        },
+        {
+            "n": 4,
+            "role": "gardener",
+            "profile": "lax",
+            "seed": 1004
+        },
+        {
+            "n": 5,
+            "role": "gardener",
+            "profile": "uncaring",
+            "seed": 1005
         }
     ]
 }

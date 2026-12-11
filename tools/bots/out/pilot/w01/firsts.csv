@@ -112,3 +112,107 @@ world,bot,role,profile,seed,first,day,clock,detail
 1,10,explorer,lax,1010,first_wander,1,08:20,
 1,11,explorer,uncaring,1011,first_road,1,06:30,
 1,11,explorer,uncaring,1011,first_sight,1,07:10,236-windmill
+1,12,fighter,strict,1012,first_sight,1,18:30,grassland-the-picnic-knoll
+1,12,fighter,strict,1012,level_5,1,18:30,
+1,13,fighter,lax,1013,level_5,1,08:20,
+1,13,fighter,lax,1013,region_1,1,22:15,Poppyburrow
+1,14,fighter,uncaring,1014,first_sight,1,18:30,rainforest-the-giant-fern-glade
+1,15,mender,strict,1015,first_sight,1,12:35,232-beehive
+1,18,trader,strict,1018,job_step_deliver,1,20:05,
+1,19,trader,lax,1019,first_stop_job,1,07:20,_job_work at Poppyburrow
+1,10,explorer,lax,1010,place_found,2,20:55,Snowcombe (village)
+1,10,explorer,lax,1010,sleep_away_from_home,3,06:00,inn_pay at Poppyburrow
+1,12,fighter,strict,1012,region_1,2,07:40,Honeybrook
+1,13,fighter,lax,1013,first_lair,2,11:15,
+1,13,fighter,lax,1013,entered_lair,2,11:15,Den of the Great White Owl
+1,13,fighter,lax,1013,lair_boss_beaten,2,11:15,boss-lm-na-4-lair-den-of-the-great-white-owl
+1,14,fighter,uncaring,1014,level_5,2,06:20,
+1,14,fighter,uncaring,1014,region_1,2,13:45,Poppyburrow
+1,15,mender,strict,1015,place_found,2,06:20,Pebblestead (village)
+1,15,mender,strict,1015,left_start_region,2,08:20,to region 5
+1,15,mender,strict,1015,region_5,2,08:20,Windbottom
+1,18,trader,strict,1018,place_found,2,07:00,Iciclecrest (village)
+1,19,trader,lax,1019,first_sight,2,09:05,236-wildflowers
+1,12,fighter,strict,1012,soil_improved,3,08:55,
+1,12,fighter,strict,1012,mulched,3,08:55,
+1,12,fighter,strict,1012,calling,3,12:55,seedkeeper
+1,12,fighter,strict,1012,region_2,3,15:25,Larkbrook
+1,12,fighter,strict,1012,job_step_hand_in,3,17:10,
+1,13,fighter,lax,1013,calling,3,06:00,thornblade
+1,13,fighter,lax,1013,region_5,3,07:50,Windbottom
+1,13,fighter,lax,1013,level_10,3,20:10,
+1,14,fighter,uncaring,1014,region_5,3,08:00,Windbottom
+1,14,fighter,uncaring,1014,job_step_hand_in,3,15:15,
+1,16,mender,lax,1016,region_1,3,10:55,Poppyburrow
+1,18,trader,strict,1018,first_sight,3,13:30,232-picnicrise
+1,10,explorer,lax,1010,first_delve,4,07:10,
+1,10,explorer,lax,1010,entered_delve,4,07:10,Beaverdam Tunnels
+1,10,explorer,lax,1010,level_5,4,16:20,
+1,10,explorer,lax,1010,left_start_region,4,16:40,to region 2
+1,10,explorer,lax,1010,region_2,4,16:40,Larkbrook
+1,12,fighter,strict,1012,level_10,4,16:45,
+1,13,fighter,lax,1013,first_delve,4,11:45,
+1,13,fighter,lax,1013,entered_delve,4,11:45,Jaguar Root Caves
+1,13,fighter,lax,1013,job_step_hand_in,4,12:15,
+1,14,fighter,uncaring,1014,first_lair,4,09:55,
+1,14,fighter,uncaring,1014,entered_lair,4,09:55,Barrow of the Frost Toad
+1,14,fighter,uncaring,1014,level_10,4,14:40,
+1,15,mender,strict,1015,job_step_deliver,4,19:20,
+1,16,mender,lax,1016,soil_improved,4,19:35,
+1,16,mender,lax,1016,mulched,4,19:35,
+1,17,mender,uncaring,1017,region_1,4,08:20,Poppyburrow
+1,17,mender,uncaring,1017,level_5,4,13:40,
+1,17,mender,uncaring,1017,region_5,4,14:10,Windbottom
+1,12,fighter,strict,1012,job_step_deliver,5,16:10,
+1,12,fighter,strict,1012,first_lair,5,19:00,
+1,12,fighter,strict,1012,entered_lair,5,19:00,Barrow of the Frost Toad
+1,15,mender,strict,1015,level_5,5,10:10,
+1,15,mender,strict,1015,region_1,5,16:40,Honeybrook
+1,16,mender,lax,1016,region_5,5,10:30,Windbottom
+1,16,mender,lax,1016,level_5,5,12:35,
+1,18,trader,strict,1018,soil_improved,5,11:40,
+1,18,trader,strict,1018,mulched,5,11:40,
+1,19,trader,lax,1019,first_planting,5,21:15,
+1,11,explorer,uncaring,1011,stop_mended,6,08:30,Cloverholt
+1,11,explorer,uncaring,1011,sleep_away_from_home,7,06:00,inn_pay at Poppyburrow
+1,14,fighter,uncaring,1014,first_delve,6,20:25,
+1,14,fighter,uncaring,1014,entered_delve,6,20:25,Beaverdam Tunnels
+1,15,mender,strict,1015,soil_improved,6,14:50,
+1,15,mender,strict,1015,mulched,6,14:50,
+1,15,mender,strict,1015,region_2,6,18:10,Larkbrook
+1,19,trader,lax,1019,soil_improved,6,06:00,
+1,19,trader,lax,1019,mulched,6,06:00,
+1,10,explorer,lax,1010,calling,7,19:40,bloomcaller
+1,11,explorer,uncaring,1011,left_start_region,7,14:00,to region 2
+1,11,explorer,uncaring,1011,region_2,7,14:00,Larkbrook
+1,11,explorer,uncaring,1011,level_5,7,20:30,
+1,12,fighter,strict,1012,lair_boss_beaten,7,11:50,boss-lm-na-4-lair-den-of-the-great-white-owl
+1,16,mender,lax,1016,place_found,7,13:45,Flintcove (village)
+1,17,mender,uncaring,1017,job_step_deliver,7,00:05+1d,
+1,19,trader,lax,1019,level_5,7,10:10,
+1,12,fighter,strict,1012,first_delve,8,06:40,
+1,12,fighter,strict,1012,entered_delve,8,06:40,Beaverdam Tunnels
+1,14,fighter,uncaring,1014,job_step_deliver,8,11:00,
+1,15,mender,strict,1015,job_step_hand_in,8,13:20,
+1,18,trader,strict,1018,level_5,8,18:35,
+1,16,mender,lax,1016,stop_mended,9,13:00,Honeybrook
+1,17,mender,uncaring,1017,level_10,9,18:45,
+1,11,explorer,uncaring,1011,first_lair,10,17:50,
+1,11,explorer,uncaring,1011,entered_lair,10,17:50,Smokecap Caldera
+1,13,fighter,lax,1013,level_20,10,11:55,
+1,15,mender,strict,1015,stop_mended,10,14:45,Honeybrook
+1,19,trader,lax,1019,calling,10,10:55,rootwarden
+1,10,explorer,lax,1010,level_10,11,23:00,
+1,10,explorer,lax,1010,region_1,11,23:20,Poppyburrow
+1,15,mender,strict,1015,level_10,11,11:30,
+1,16,mender,lax,1016,level_10,11,12:30,
+1,17,mender,uncaring,1017,job_step_hand_in,11,06:30,
+1,12,fighter,strict,1012,level_20,12,17:30,
+1,16,mender,lax,1016,job_step_hand_in,12,10:25,
+1,17,mender,uncaring,1017,stop_mended,12,09:50,Honeybrook
+1,18,trader,strict,1018,stop_mended,12,08:00,Poppyburrow
+1,19,trader,lax,1019,stop_mended,12,14:45,Poppyburrow
+1,10,explorer,lax,1010,region_5,13,12:30,Windbottom
+1,10,explorer,lax,1010,job_step_hand_in,13,15:50,
+1,11,explorer,uncaring,1011,region_1,13,13:00,Poppyburrow
+1,11,explorer,uncaring,1011,job_step_deliver,13,17:55,

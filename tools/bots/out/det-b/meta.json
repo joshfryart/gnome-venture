@@ -1,0 +1,76 @@
+{
+    "run": "det-b",
+    "created": "2026-12-11T17:50:50+00:00",
+    "git_commit": "b3ebb3f476e2408dab2b3ad87cf05ab81b3ae3c1",
+    "git_branch": "claude/stop-acts-179695680723189",
+    "source": "git archive HEAD (committed tree)",
+    "git_dirty_game_files": [],
+    "game_version": "3.0.00",
+    "worlds": 1,
+    "bots_per_world": 6,
+    "bots": 6,
+    "days": 10,
+    "checkpoint_every": 5,
+    "seed_base": 1000,
+    "pilot": false,
+    "php": "8.3.6",
+    "scratch": "/tmp/claude-0/s/163056535226/scratchpad/bots/det-b",
+    "world_list": [
+        "w00"
+    ],
+    "clock": "fake real clock: epoch 1797033600 (2026-12-12 UTC); one real day per game day; each bot day is one play session starting 12:00 UTC, 1 real second per game minute",
+    "source_rewrites_in_the_copy": {
+        "date": 45,
+        "db.php patches": 2,
+        "gmdate": 189,
+        "header": 87,
+        "http_response_code": 45,
+        "microtime": 14,
+        "random_bytes": 44,
+        "random_int": 191,
+        "strtotime": 118,
+        "time": 387,
+        "trail_art.php cache": 1
+    },
+    "source_rewrites_note": "In the world copies only: random_int/random_bytes/time/microtime/date/gmdate/idate/strtotime/header/http_response_code are replaced by seeded or fake-clock stand-ins (tools/bots/lib/shim.php); SQLite RANDOM() by a seeded function; journal mode WAL with synchronous OFF. Nothing else in the game is changed.",
+    "install_errors": [],
+    "template_build_s": 9.6,
+    "bots_list": [
+        {
+            "n": 0,
+            "role": "generalist",
+            "profile": "strict",
+            "seed": 1000
+        },
+        {
+            "n": 1,
+            "role": "generalist",
+            "profile": "lax",
+            "seed": 1001
+        },
+        {
+            "n": 2,
+            "role": "generalist",
+            "profile": "uncaring",
+            "seed": 1002
+        },
+        {
+            "n": 3,
+            "role": "gardener",
+            "profile": "strict",
+            "seed": 1003
+        },
+        {
+            "n": 4,
+            "role": "gardener",
+            "profile": "lax",
+            "seed": 1004
+        },
+        {
+            "n": 5,
+            "role": "gardener",
+            "profile": "uncaring",
+            "seed": 1005
+        }
+    ]
+}
