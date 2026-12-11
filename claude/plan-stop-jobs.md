@@ -1,0 +1,116 @@
+# Plan: stop jobs (build contract)
+
+Decided by Josh 2026-12-11 (see `claude/proposal-stop-acts.md`): fixed 4 slots per stop; one-click acts retired from stops, data kept; Repairs bar moves from the repair job only; 12 open havens get a job, 6 ruined havens use their landmark rebuild as the job. Market towns and the hub are NOT touched.
+
+This file is the contract between the people building it. If the code forces a change to it, change this file in the same piece of work and say so in your report.
+
+## 1. Scope and switch
+
+- Setting `stop_jobs_on`, default `'1'` (settings schema in `game/includes/functions.php`). `'0'` = everything behaves exactly as before this work.
+- New file `game/includes/stop_jobs.php`. `stop_jobs_on(): bool` = `stop_marks_on()` and the setting is 1.
+- `stop_job_place(array $loc): bool`: jobs on, `kind` is `village` or `haven`, `stop_is_place($loc)`, and the stop has a row in `stop_menu.txt`. Everything below applies only where this is true. Kind `market` and `hub` always take the old code path.
+- 166 stops are in scope: 146 + 2 villages, 18 havens. List with slug, name, type, landscape, region, ruined flag: `/tmp/claude-0/s/163056535226/scratchpad/sj/stops.json` (from a fresh install).
+
+## 2. Data files (`game/includes/data/`)
+
+All `|` separated, `#` comment lines, same reading rules as `stops_file_rows()`.
+
+`stop_menu.txt`: `loc slug | signature act slug | special act slug or -`
+
+`stop_jobs.txt`: `loc slug | thing | stage 1 | stage 2 | stage 3 | done line`
+- thing: noun phrase that starts with lower-case "the", at most 40 characters. Example: `the cracked millwheel`.
+- stage: `task title ~ stat:label ; stat:label` with 2 or 3 approaches. Title at most 40 characters, label at most 28. stat is one the game's `stop_check()` accepts (same names as in `stop_acts.txt` check specs).
+- done line: one sentence shown when the job is finished, at most 120 characters. May use `{place}`.
+
+`stop_acts_sig.txt`: new act rows in the 15-column format of `stop_acts_regional.txt`. Slugs start `sg_`. Imported with the other regional files by `stops_import_regional()`.
+
+Rules for the menu:
+- Signature: kind is `check` with 2 or 3 approaches (no difficulty 0), `pick`, `power` or `contest`; `when` is `-`; tier 0; its stop types include the stop's type; its region is blank or includes the stop's region. Each signature slug is used by exactly ONE stop in the whole game.
+- Special: same kinds, but `when` has a dp / se / we condition. `-` when the stop has none. A special may be shared by at most 2 stops in a region.
+- Ruined havens still get a full row in both files (the thing is used as a label; the stages are not used while the landmark rebuild is the job).
+
+## 3. The pool at a job place
+
+`stop_pool()` returns the same array shape as today (`offer`, `later`, `tiers`, `happening`). At a job place:
+- `offer`, in order: the village-quest act when `maplewold_side_quests_open` asks for one (as today); the special when its condition holds now; the signature; the services; unlocked adopter tier acts whose time is now (as today).
+- Services = active tier-0 rows with `when` `-`, kind `rest`, `buy`, `snack`, `swap` or `seedswap`, matching the stop type and region, as the old pool would allow them.
+- `later`: the special when its condition does not hold now; tier acts whose time is not now.
+- No core/extra rotation, no answer acts (`mend_board`, `tidy_yard`, `fill_shelf`, `hang_lanterns`, `host_table`), no story thread, no happening acts. `happening` is still returned for display.
+- `stop_do()` keeps refusing anything not in `offer`.
+
+## 4. The repair job
+
+State per gnome per stop, in `stop_prog`:
+- `job:stage` n = stages finished (0..3).
+- `job:brought` n = 1 when the current stage's materials are handed in.
+- `job:units` n = work units done in the current stage.
+- `job:v` n = 1 once the old-world step (section 7) has run for this gnome and stop.
+
+Tier = the region tier already used by repair crates (`REPAIR_REGION_TIER`; a gnome's home village is tier 1).
+
+| Tier | Sessions per stage | Minutes per session | Energy per session |
+|---|---|---|---|
+| 1 | 1 | 60 | 1 |
+| 2 | 2 | 60 | 1 |
+| 3 | 2 | 90 | 2 |
+| 4 | 3 | 90 | 2 |
+| 5 | 3 | 120 | 2 |
+
+As a constant `STOP_JOB_TIERS` in `stop_jobs.php`.
+
+Bring:
+- Needs for stage s = the crate row of gate 34 / 67 / 100 for the stop's tier and region (`data/repair_needs.txt`, same tokens, same take order, all or nothing). Havens use their region's tier row.
+- An empty need row is handed in automatically. Wren's free crates (`repair_free_gates`) still pay a tier-1-row bring automatically.
+- Costs 0 energy and 0 minutes. Gives what a crate hand-in gives today (XP 10 × tier, +2 friendship with the mender).
+
+Work:
+- Only after bring (kept old-world progress is the one exception, section 7).
+- One session per game day per stop (logged in `stop_log` as act `job_work`, kind `job`).
+- Refused when the stop is closed, when the session would run past closing, or when the gnome lacks the energy. Charges the energy and the session's minutes on the game clock.
+- The gnome picks one of the stage's approaches. Roll with `stop_check()`, difficulty 10 + tier. Success = 2 units, miss = 1 unit. Units needed per stage = sessions × 2.
+- Pays coins and XP like a stop act of that energy (reward spec `c=10:3,xp=5:1` on success, `xp=2` on a miss), friendship +1 with the mender on success.
+
+Stage done = brought and units reached. Then: `job:stage` + 1, `job:brought` 0, `job:units` 0.
+
+Repairs bar at a job place = `[0, 34, 67][stage] + floor(33 × units / units needed)`, at most the next gate minus 1, and 100 after stage 3. Stage 3 done latches the bar through the same path a full bar takes today (`stop_marks` row, perk, lines, fx, art change, town lift, Wren letters, area rebuild). Stages 1 and 2 done fire what crossing 34 does today (scaffolding line, art state `work`).
+
+Public functions (signatures may gain optional arguments, not lose these):
+- `stop_job_state(array $u, array $loc): ?array` with keys `thing`, `stage` (finished stages), `done` (bool), `landmark` (bool: a ruined haven whose rebuild is the job), `brought`, `needs` (list of `['label' =>, 'have' =>, 'need' =>]`), `can_bring`, `units`, `units_need`, `sessions_left`, `minutes`, `energy`, `task` (title), `approaches` (list of `['stat' =>, 'label' =>, 'pct' =>]`), `worked_today`, `why_not` (string or null: why work is refused right now), `done_line`.
+- `stop_job_bring(array $u, array $loc): array` and `stop_job_work(array $u, array $loc, int $opt): array`, each returning result lines the same way `stop_do()` does, throwing `UserError` on refusal.
+- Routed from `local_do()` (`game/includes/local.php`) as kinds `_job_bring` and `_job_work` (input `opt`).
+
+## 5. Bars at a job place
+
+- No act adds Repairs points. Where an act's first bar is Repairs, use its second bar, else the type's lean if that is not Repairs, else Cheer. A Repairs second bar is dropped. Same for the Trail Sight feed.
+- Larder and Cheer points at a job place are multiplied by setting `stop_job_bar_pct` (default 150), because a visit now has fewer acts.
+- The "+5 for feeding all three bars in a day" bonus: at a job place it is given when Larder and Cheer were both fed and a job step (bring or work) was done that game day; it goes to the lower of Larder and Cheer.
+- The crate holds (`repair_gate_filter`) and the crate bank do not apply at a job place. `game/crate.php` keeps working and does a bring.
+
+## 6. Havens
+
+- Open haven (not `landmarks.ruined`, or the gnome is not affected by the ruin): job exactly as a village.
+- Ruined haven: `stop_job_state()` returns `landmark => true`. When the gnome has finished the landmark rebuild, the Repairs bar is latched (on rebuild finish, and checked again when the state is read). No bring/work of its own.
+- Rest / Stay / Buy at a haven are unchanged.
+
+## 7. Old worlds (runs once per gnome per stop, when the job state is first read)
+
+- Repairs latched: job done.
+- Else `job:stage` = number of gates already paid (`gate:repairs` 0 / 34 / 67), `job:brought` = 0, `job:units` = `round((bar - base) / 33 × units needed)` capped at units needed, plus the crate bank converted the same way. If units are already full, the stage completes as soon as the bring is done.
+- Havens and other stops that never had gates: stage = 0 if bar < 34, 1 if < 67, 2 otherwise; units from the remainder.
+- Nothing is taken away: Larder, Cheer, perks, latches stay.
+
+## 8. Screen
+
+- Stop page (`local_panel`): a "Repair job" panel first (thing, "Stage k of 3", the bring list with have/need and a Hand over button, then the task with approaches, minutes and energy and a Start work button; or the done line), then "Do here" (special, signature), then "For sale" (services). No "Other times here" list beyond the special.
+- Here picture and dock strip: the job is the first spot, then the signature, then the special.
+- Rest stop card (`place_ui.php`): the job line replaces the crate row.
+- Ruined haven: the panel points to the rebuild.
+- No inline style attributes (CSP). Works at 390 px wide.
+- Help / Almanac text that explains stop activities, Repairs and crates is brought in line.
+
+## 9. Rules for everyone working on this
+
+- Do not commit, push, or switch branches. Do not edit files outside your part without saying so.
+- Never run a test suite against the repo's `game/` folder. Use `tests/ci_suites.sh <suites>` with your own `PORT_BASE`, which works on a temp copy.
+- Do not skip, delete or weaken a test to make it pass. Where a test checks old behaviour that this work changes on purpose, either update what it expects, or keep its old-path cover by setting `stop_jobs_on` to 0 in that test, and say which you did.
+- Player-facing words: plain, warm, short; no em dashes; curly apostrophes as the existing data uses.
