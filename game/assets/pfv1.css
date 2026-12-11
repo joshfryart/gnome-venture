@@ -332,6 +332,7 @@ html:has(.pfv-fit), html:has(.pfv-fit) body { height: 100%; overflow: hidden; }
 #pfight.pf-v1.pfv-fit > .pfv.res { position: absolute; left: 6px; right: 6px; top: 56px; bottom: 6px; z-index: 20; margin: 0; max-width: 520px; margin-inline: auto; overflow-y: auto; align-content: start; box-shadow: 0 4px 18px rgba(0, 0, 0, .7); }
 @media (max-height: 700px) {
   .pf-v1.pfv-fit .pfc-top .pfc-av img, .pf-v1.pfv-fit .pfc-top .pfc-av svg { max-height: 40px; width: auto; }
+  .pf-v1.pfv-fit:not(.pf-table) .pfc-top .pfc-foe .pfc-av img, .pf-v1.pfv-fit:not(.pf-table) .pfc-top .pfc-foe .pfc-av svg { width: 100%; }   /* the creature fills its square box (contain); "width: auto" above let a wide picture (e.g. 2:1) run out of the box and off the screen on a short phone window */
   .pf-v1.pfv-fit .pf-preview { height: 1.3em; -webkit-line-clamp: 1; }
 }
 
