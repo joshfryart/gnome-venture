@@ -26,7 +26,7 @@ DATA = os.path.join(ROOT, 'game', 'includes', 'data')
 STOPS_PHP = os.path.join(ROOT, 'game', 'includes', 'stops.php')
 OUT = os.path.join(ROOT, 'claude', 'proposal-stop-act-bars.txt')
 
-ACT_FILES = ['stop_acts.txt', 'stop_acts_regional.txt', 'stop_acts_waves.txt', 'stop_acts_living.txt']
+ACT_FILES = ['stop_acts.txt', 'stop_acts_regional.txt', 'stop_acts_waves.txt', 'stop_acts_living.txt', 'stop_acts_sig.txt']
 TYPES = ['market', 'mill', 'inn', 'shrine', 'jetty', 'herb', 'workshop', 'orchard', 'ferry', 'tower', 'spring', 'camp']
 TAG_ORDER = ['fix', 'craft', 'cook', 'gather', 'tend', 'trade', 'play', 'lore', 'rest']
 TAG_BAR = {'fix': 'Repairs', 'craft': 'Repairs', 'cook': 'Larder', 'gather': 'Larder', 'tend': 'Larder',
@@ -287,6 +287,19 @@ SUGGESTED = {
     'tt_herb_3': 'Larder',
     'w3_nettle_sting': 'Larder',
 }
+# Stop jobs (claude/plan-stop-jobs.md): the signature / special acts of data/stop_acts_sig.txt never feed Repairs (only the repair job does),
+# so every sg_ act the rules above would send to Repairs gets a hand override to Larder (food, catch, grain) or Cheer (games, sights, skill).
+SUGGESTED.update({
+    'sg_na_mussel_rope': 'Larder', 'sg_ca_comal_flip': 'Larder', 'sg_ee_blini_flip': 'Larder', 'sg_mena_sack_hoist': 'Larder',
+    'sg_csa_clover_quern': 'Larder', 'sg_sea_sprat_net': 'Larder', 'sg_oc_flax_strip': 'Larder',
+    'sg_na_birch_bend': 'Cheer', 'sg_na_lamp_window': 'Cheer', 'sg_na_snowball_lantern': 'Cheer', 'sg_ca_mirror_flash': 'Cheer',
+    'sg_ca_flint_knap': 'Cheer', 'sg_sa_frog_toss': 'Cheer', 'sg_sa_cairn_toss': 'Cheer', 'sg_nwe_flag_haul': 'Cheer',
+    'sg_nwe_temper_blade': 'Cheer', 'sg_nwe_lights_steam': 'Cheer', 'sg_se_temper_blade': 'Cheer', 'sg_se_lash_boats': 'Cheer',
+    'sg_ee_odd_egg': 'Cheer', 'sg_mena_tile_cut': 'Cheer', 'sg_mena_mirror_flash': 'Cheer', 'sg_wca_dye_match': 'Cheer',
+    'sg_wca_pebble_skip': 'Cheer', 'sg_esa_cairn_stone': 'Cheer', 'sg_esa_chain_ferry': 'Cheer', 'sg_csa_yurt_pole': 'Cheer',
+    'sg_csa_flood_gauge': 'Cheer', 'sg_ea_bow_lathe': 'Cheer', 'sg_ea_wish_plaque': 'Cheer', 'sg_sea_wet_incense': 'Cheer',
+    'sg_sea_canopy_walk': 'Cheer', 'sg_oc_signal_mirror': 'Cheer',
+})
 
 
 def nature(name, matchers_nature):

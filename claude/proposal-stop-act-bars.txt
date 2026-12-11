@@ -4,39 +4,39 @@
 #   stop type "*" = an "any" act whose result is the same at all 12 types; otherwise one row per type.
 #   base points = B by energy cost (0=6, 1=9, 2=12, 3+=15), before D/W/F/V. The second bar gets floor(pts/2), least 1.
 #   Rows are the rules as written on the current data: the suggested overrides at the end are NOT applied.
-# 860 acts, 1511 rows.
+# 990 acts, 1641 rows.
 #
 # Per-type share of first bars, rules as written (acts that can appear at the type; "any" acts count at every type)
 # type      acts   R%  L%  C%  2nd%
-# market     160   12  45  42   52
-# mill       106   28  45  26   29
-# inn        156   13  41  46   37
-# shrine     103   25  17  57   25
-# jetty      137   28  27  45   34
-# herb       134    7  62  31   32
-# workshop   110   51  15  35   41
-# orchard    153    8  55  37   37
-# ferry      128   32  21  47   34
-# tower      141   16  20  65   30
-# spring     107   14  31  55   40
-# camp       186   15  33  52   35
-# all       1621   20  35  45   36
+# market     164   12  44  44   53
+# mill       116   28  45  27   31
+# inn        166   14  39  46   39
+# shrine     115   25  20  55   30
+# jetty      146   28  29  42   37
+# herb       148    7  61  32   33
+# workshop   120   53  13  33   39
+# orchard    164    7  57  36   38
+# ferry      136   32  24  45   37
+# tower      156   18  21  61   33
+# spring     120   13  34  52   45
+# camp       200   16  32  52   39
+# all       1751   20  36  44   38
 # 
-# Same, with the 60 suggested overrides below applied
+# Same, with the 93 suggested overrides below applied
 # type      acts   R%  L%  C%  2nd%
-# market     160   14  47  39   51
-# mill       106   31  43  25   28
-# inn        156   15  40  46   37
-# shrine     103   23  16  61   25
-# jetty      137   25  27  48   33
-# herb       134    6  64  30   30
-# workshop   110   55  13  32   40
-# orchard    153    7  54  39   37
-# ferry      128   30  19  51   31
-# tower      141   16  20  65   30
-# spring     107   11  32  57   37
-# camp       186   13  34  53   35
-# all       1621   19  35  46   35
+# market     164   13  46  41   52
+# mill       116   28  46  26   28
+# inn        166   14  39  47   37
+# shrine     115   21  18  61   30
+# jetty      146   23  31  46   34
+# herb       148    5  64  31   31
+# workshop   120   51  12  38   37
+# orchard    164    7  56  37   38
+# ferry      136   29  21  50   33
+# tower      156   14  21  65   29
+# spring     120   10  35  55   42
+# camp       200   12  34  54   37
+# all       1751   18  36  46   36
 #
 chores | * | Larder | Repairs | 12
 snack | market | Larder | Cheer | 6
@@ -1549,6 +1549,136 @@ tidy_yard | * | Repairs | - | 12
 fill_shelf | * | Larder | - | 12
 hang_lanterns | * | Cheer | - | 12
 host_table | * | Cheer | Larder | 15
+sg_na_queen_bee | herb | Larder | - | 9
+sg_na_acorn_cache | camp | Larder | Cheer | 6
+sg_na_birch_bend | workshop | Repairs | - | 9
+sg_na_gate_pebble | shrine | Cheer | Repairs | 6
+sg_na_mussel_rope | jetty | Repairs | Larder | 9
+sg_na_lamp_relay | tower | Cheer | - | 9
+sg_na_snow_steam | spring | Cheer | Repairs | 6
+sg_na_wet_boots | herb | Cheer | Larder | 6
+sg_na_lamp_window | tower | Repairs | Cheer | 9
+sg_na_snowball_lantern | camp | Repairs | Cheer | 6
+sg_ca_comal_flip | inn | Repairs | Cheer | 6
+sg_ca_mamey_reach | orchard | Larder | - | 9
+sg_ca_ghost_orchid | herb | Larder | - | 9
+sg_ca_mirror_flash | tower | Repairs | Cheer | 6
+sg_ca_pool_three | spring | Larder | Cheer | 6
+sg_ca_flint_knap | workshop | Repairs | - | 9
+sg_cb_limbo | inn | Cheer | - | 9
+sg_cb_tide_chart | tower | Larder | - | 9
+sg_cb_scale_off | market | Cheer | Larder | 6
+sg_cb_heron_reed | mill | Cheer | Repairs | 6
+sg_cb_mire_reeds | herb | Larder | - | 9
+sg_cb_wave_sand | inn | Cheer | Larder | 6
+sg_cb_nest_count | camp | Larder | Cheer | 6
+sg_sa_frog_toss | inn | Repairs | Cheer | 6
+sg_sa_deep_bucket | mill | Larder | - | 9
+sg_sa_thistledown | shrine | Cheer | Repairs | 6
+sg_sa_flint_beacon | tower | Larder | - | 9
+sg_sa_egg_ready | spring | Larder | Cheer | 6
+sg_sa_cairn_toss | camp | Repairs | Cheer | 9
+sg_sa_piranha_line | jetty | Larder | - | 9
+sg_sa_kiln_fire | workshop | Cheer | - | 9
+sg_sa_camel_coin | market | Cheer | Larder | 6
+sg_nwe_flag_haul | tower | Repairs | Cheer | 6
+sg_nwe_penny_slide | inn | Cheer | Repairs | 6
+sg_nwe_hollow_log | shrine | Larder | Cheer | 6
+sg_nwe_nut_race | orchard | Larder | Cheer | 9
+sg_nwe_temper_blade | workshop | Repairs | - | 9
+sg_nwe_sleet_cairn | tower | Larder | Cheer | 6
+sg_nwe_perfect_cup | herb | Larder | - | 6
+sg_nwe_tea_leaves | herb | Larder | - | 6
+sg_nwe_whisk_game | spring | Cheer | Repairs | 6
+sg_nwe_lights_steam | spring | Repairs | - | 6
+sg_se_wine_barrel | inn | Cheer | Larder | 6
+sg_se_drift_landing | ferry | Larder | Repairs | 9
+sg_se_buoy_cast | jetty | Larder | Cheer | 6
+sg_se_stone_sack_sieve | mill | Cheer | Repairs | 6
+sg_se_temper_blade | workshop | Repairs | - | 9
+sg_se_scree_stone | shrine | Larder | Cheer | 6
+sg_se_coconut_bowl | orchard | Larder | Cheer | 6
+sg_se_crab_shell_wave | camp | Cheer | Larder | 6
+sg_se_egg_boil | spring | Larder | - | 6
+sg_se_echo_call | tower | Larder | - | 6
+sg_se_first_oil | mill | Larder | - | 6
+sg_se_quiet_bows | herb | Cheer | Larder | 6
+sg_se_lash_boats | jetty | Repairs | - | 9
+sg_se_glow_tide | camp | Cheer | - | 6
+sg_ee_blini_flip | inn | Repairs | Cheer | 6
+sg_ee_flour_feel | mill | Larder | - | 6
+sg_ee_horn_flag_lantern | tower | Cheer | Larder | 6
+sg_ee_graft_cherry | orchard | Larder | - | 9
+sg_ee_glow_stone | shrine | Larder | Cheer | 6
+sg_ee_smell_plant | herb | Larder | - | 6
+sg_ee_mire_path | ferry | Larder | - | 9
+sg_ee_net_cast | jetty | Larder | Cheer | 9
+sg_ee_hollow_echo | spring | Larder | Cheer | 6
+sg_ee_spark_flint_tinder | camp | Cheer | Larder | 6
+sg_ee_odd_egg | workshop | Repairs | Cheer | 6
+sg_mena_tea_tray | inn | Larder | - | 6
+sg_mena_mooring_throw | jetty | Larder | Cheer | 6
+sg_mena_lunch_crate | ferry | Larder | Cheer | 6
+sg_mena_sack_hoist | mill | Repairs | Cheer | 9
+sg_mena_pomegranate | orchard | Larder | - | 6
+sg_mena_first_mint | herb | Cheer | Larder | 6
+sg_mena_gong_strike | shrine | Cheer | Repairs | 6
+sg_mena_tile_cut | workshop | Repairs | - | 9
+sg_mena_mirror_flash | tower | Repairs | - | 9
+sg_mena_camel_palm_dune | spring | Cheer | Repairs | 6
+sg_mena_fennec_dune | camp | Larder | Cheer | 6
+sg_mena_spice_haggle | market | Cheer | Larder | 6
+sg_wca_palm_wine | inn | Cheer | Larder | 6
+sg_wca_winnow_millet | mill | Cheer | - | 6
+sg_wca_mango_shake | orchard | Larder | Cheer | 6
+sg_wca_sound_pole | ferry | Larder | Cheer | 6
+sg_wca_trap_throw | jetty | Larder | Cheer | 9
+sg_wca_lemongrass | herb | Cheer | Larder | 6
+sg_wca_vine_stone_rain | shrine | Cheer | Repairs | 6
+sg_wca_dye_match | workshop | Repairs | - | 9
+sg_wca_right_pool | spring | Larder | Cheer | 6
+sg_wca_gull_net_fish | camp | Cheer | Repairs | 6
+sg_wca_pebble_skip | tower | Repairs | Cheer | 6
+sg_wca_drum_clap_dance | camp | Cheer | Larder | 6
+sg_wca_boat_lights | tower | Larder | - | 6
+sg_esa_ant_thorn_elephant | herb | Cheer | Repairs | 6
+sg_esa_sieve_grain | mill | Larder | - | 6
+sg_esa_mango_knock | orchard | Larder | Cheer | 6
+sg_esa_wind_eagle_cloud | tower | Cheer | Larder | 6
+sg_esa_hot_spout | spring | Larder | Cheer | 6
+sg_esa_cairn_stone | shrine | Repairs | - | 6
+sg_esa_bog_bubble | jetty | Larder | Cheer | 6
+sg_esa_chain_ferry | ferry | Repairs | Cheer | 9
+sg_esa_kiln_glow | workshop | Cheer | - | 9
+sg_esa_water_pad | camp | Larder | Cheer | 6
+sg_esa_round_tale | inn | Cheer | - | 6
+sg_csa_newt_hunt | ferry | Larder | Cheer | 6
+sg_csa_clover_quern | mill | Repairs | Cheer | 9
+sg_csa_flag_reading | tower | Cheer | - | 9
+sg_csa_shade_leaf | herb | Larder | - | 6
+sg_csa_hollow_hive | orchard | Larder | - | 9
+sg_csa_prayer_wheel | shrine | Larder | Cheer | 6
+sg_csa_yurt_pole | camp | Repairs | Cheer | 9
+sg_csa_garland_haggle | market | Cheer | Larder | 6
+sg_csa_flood_gauge | ferry | Repairs | Larder | 9
+sg_ea_honey_combs | orchard | Cheer | Larder | 6
+sg_ea_ginseng_dig | herb | Larder | - | 9
+sg_ea_bow_lathe | workshop | Repairs | Cheer | 9
+sg_ea_wish_plaque | shrine | Repairs | - | 6
+sg_ea_net_toss | ferry | Cheer | Repairs | 6
+sg_ea_dune_eggs | spring | Larder | Cheer | 6
+sg_ea_persimmon_test | orchard | Larder | - | 6
+sg_sea_sprat_net | jetty | Repairs | Cheer | 9
+sg_sea_spindrift_geyser | spring | Cheer | Repairs | 9
+sg_sea_wet_incense | shrine | Repairs | - | 6
+sg_sea_parrot_echo | orchard | Cheer | Larder | 6
+sg_sea_canopy_walk | camp | Repairs | - | 9
+sg_oc_turtle_song | shrine | Larder | - | 9
+sg_oc_signal_mirror | tower | Repairs | Cheer | 9
+sg_oc_flax_strip | mill | Repairs | Larder | 9
+sg_oc_toadstool_ring | herb | Cheer | Larder | 6
+sg_oc_mirage_pool | spring | Larder | Cheer | 6
+sg_oc_kava_clap | camp | Cheer | Larder | 6
 #
 # ---- Suggested hand overrides (word-tag noise), stop_act_state.txt format: slug | needs | moves
 # The +10 is ignored by the mark formula (step 0 takes the bar only); it keeps the row valid for today's meters.
@@ -1612,3 +1742,36 @@ host_table | * | Cheer | Larder | 15
 # w5_snoring_tent|-|meter:cheer+10        # Settle the snoring tent: was Repairs
 # tt_herb_3|-|meter:larder+10        # Listen at the hives: was Cheer
 # w3_nettle_sting|-|meter:larder+10        # Soothe a nettle sting: was Repairs
+# sg_na_mussel_rope|-|meter:larder+10        # Haul the mussel rope: was Repairs
+# sg_ca_comal_flip|-|meter:larder+10        # Flip the tortilla: was Repairs
+# sg_ee_blini_flip|-|meter:larder+10        # Flip the blini: was Repairs
+# sg_mena_sack_hoist|-|meter:larder+10        # Hoist the flour sack: was Repairs
+# sg_csa_clover_quern|-|meter:larder+10        # Turn the great quern: was Repairs
+# sg_sea_sprat_net|-|meter:larder+10        # Net the silver sprats: was Repairs
+# sg_oc_flax_strip|-|meter:larder+10        # Strip the flax leaves: was Repairs
+# sg_na_birch_bend|-|meter:cheer+10        # Bend the birch ribs: was Repairs
+# sg_na_lamp_window|-|meter:cheer+10        # Throw the line to the lamp window: was Repairs
+# sg_na_snowball_lantern|-|meter:cheer+10        # Snowball at the lantern: was Repairs
+# sg_ca_mirror_flash|-|meter:cheer+10        # Flash the pocket mirror: was Repairs
+# sg_ca_flint_knap|-|meter:cheer+10        # Knap a flint blade: was Repairs
+# sg_sa_frog_toss|-|meter:cheer+10        # Toss a coin at the iron frog: was Repairs
+# sg_sa_cairn_toss|-|meter:cheer+10        # Toss a stone on the cairn: was Repairs
+# sg_nwe_flag_haul|-|meter:cheer+10        # Haul up the tower flag: was Repairs
+# sg_nwe_temper_blade|-|meter:cheer+10        # Temper a blade in the snow: was Repairs
+# sg_nwe_lights_steam|-|meter:cheer+10        # Watch the lights through steam: was Repairs
+# sg_se_temper_blade|-|meter:cheer+10        # Quench the blade: was Repairs
+# sg_se_lash_boats|-|meter:cheer+10        # Lash the boats in the squall: was Repairs
+# sg_ee_odd_egg|-|meter:cheer+10        # Which egg is the odd one?: was Repairs
+# sg_mena_tile_cut|-|meter:cheer+10        # Cut the tile to the pattern: was Repairs
+# sg_mena_mirror_flash|-|meter:cheer+10        # Send “all well” by mirror: was Repairs
+# sg_wca_dye_match|-|meter:cheer+10        # Match the dye to the swatch: was Repairs
+# sg_wca_pebble_skip|-|meter:cheer+10        # Skip a pebble across the cove: was Repairs
+# sg_esa_cairn_stone|-|meter:cheer+10        # Balance a stone on the cairn: was Repairs
+# sg_esa_chain_ferry|-|meter:cheer+10        # Pull the ferry along its chain: was Repairs
+# sg_csa_yurt_pole|-|meter:cheer+10        # Raise the felt tent pole: was Repairs
+# sg_csa_flood_gauge|-|meter:cheer+10        # Read the monsoon gauge: was Repairs
+# sg_ea_bow_lathe|-|meter:cheer+10        # Spin the bow-lathe: was Repairs
+# sg_ea_wish_plaque|-|meter:cheer+10        # Hang a wish plaque: was Repairs
+# sg_sea_wet_incense|-|meter:cheer+10        # Light the incense in the damp: was Repairs
+# sg_sea_canopy_walk|-|meter:cheer+10        # Cross the canopy rope walk: was Repairs
+# sg_oc_signal_mirror|-|meter:cheer+10        # Flash the signal mirror: was Repairs

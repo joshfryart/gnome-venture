@@ -37,6 +37,8 @@ Rules for the menu:
 - `later`: the special when its condition does not hold now; tier acts whose time is not now.
 - No core/extra rotation, no answer acts (`mend_board`, `tidy_yard`, `fill_shelf`, `hang_lanterns`, `host_table`), no story thread, no happening acts. `happening` is still returned for display.
 - `stop_do()` keeps refusing anything not in `offer`.
+- `sg_` acts (rows of `stop_acts_sig.txt`) are offered ONLY where a menu row names them. They never enter the old pool: not at market towns, not at the hub, not with `stop_jobs_on` 0.
+- The services slot may be empty: the workshop and jetty stop types have no service rows today (23 stops). That is accepted for now and listed for Josh.
 
 ## 4. The repair job
 
@@ -107,6 +109,10 @@ Public functions (signatures may gain optional arguments, not lose these):
 - Ruined haven: the panel points to the rebuild.
 - No inline style attributes (CSP). Works at 390 px wide.
 - Help / Almanac text that explains stop activities, Repairs and crates is brought in line.
+
+## 8b. State of the data (2026-12-11)
+
+`stop_menu.txt` 166 rows, `stop_jobs.txt` 166 rows, `stop_acts_sig.txt` 130 new acts (123 signatures, 7 specials); 43 signatures and 73 specials reuse existing regional acts. `tools/lint_stop_jobs.py claude/stop-jobs-stops.json ITEMS.txt` (ITEMS = `slug|category|name` lines from the items table) reports 0 problems. The loaders must accept these files as they are (fields trimmed; stages split on `~` and `;`).
 
 ## 9. Rules for everyone working on this
 

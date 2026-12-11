@@ -1,0 +1,1524 @@
+{
+    "CA": [
+        {
+            "slug": "v-ca-1-1",
+            "name": "Larkbrook",
+            "kind": "village",
+            "type": "inn",
+            "landscape": "grassland",
+            "ruined": 0,
+            "desc": "Rolling grass taller than any gnome, and sky in every direction."
+        },
+        {
+            "slug": "v-ca-1-2",
+            "name": "Poppynook",
+            "kind": "village",
+            "type": "mill",
+            "landscape": "grassland",
+            "ruined": 0,
+            "desc": "Rolling grass taller than any gnome, and sky in every direction."
+        },
+        {
+            "slug": "v-ca-1-3",
+            "name": "Meadowmere",
+            "kind": "village",
+            "type": "inn",
+            "landscape": "grassland",
+            "ruined": 0,
+            "desc": "Rolling grass taller than any gnome, and sky in every direction."
+        },
+        {
+            "slug": "v-ca-2-1",
+            "name": "Jadedell",
+            "kind": "village",
+            "type": "shrine",
+            "landscape": "rainforest",
+            "ruined": 0,
+            "desc": "Dripping leaves, wild calls and flowers bigger than a gnome."
+        },
+        {
+            "slug": "v-ca-2-2",
+            "name": "Frondthorpe",
+            "kind": "village",
+            "type": "orchard",
+            "landscape": "rainforest",
+            "ruined": 0,
+            "desc": "Dripping leaves, wild calls and flowers bigger than a gnome."
+        },
+        {
+            "slug": "v-ca-2-3",
+            "name": "Orchiddell",
+            "kind": "village",
+            "type": "herb",
+            "landscape": "rainforest",
+            "ruined": 0,
+            "desc": "Dripping leaves, wild calls and flowers bigger than a gnome."
+        },
+        {
+            "slug": "v-ca-3-1",
+            "name": "Saffroncrest",
+            "kind": "village",
+            "type": "tower",
+            "landscape": "desert",
+            "ruined": 0,
+            "desc": "Shimmering heat by day, a sky full of stars by night."
+        },
+        {
+            "slug": "v-ca-3-2",
+            "name": "Scorchburrow",
+            "kind": "village",
+            "type": "camp",
+            "landscape": "desert",
+            "ruined": 0,
+            "desc": "Shimmering heat by day, a sky full of stars by night."
+        },
+        {
+            "slug": "v-ca-4-1",
+            "name": "Stonethorpe",
+            "kind": "village",
+            "type": "spring",
+            "landscape": "mountain",
+            "ruined": 0,
+            "desc": "Thin air, steep paths and stone that remembers everything."
+        },
+        {
+            "slug": "v-ca-4-2",
+            "name": "Flintcove",
+            "kind": "village",
+            "type": "workshop",
+            "landscape": "mountain",
+            "ruined": 0,
+            "desc": "Thin air, steep paths and stone that remembers everything."
+        },
+        {
+            "slug": "lm-ca-1-haven-market-of-a-thousand-chilies",
+            "name": "Market of a Thousand Chilies",
+            "kind": "haven",
+            "type": "market",
+            "landscape": "grassland",
+            "ruined": 0,
+            "desc": "Spice stalls as far as the nose can follow, and a cocoa house for when it has had enough. Rest here and see what the stalls have today."
+        }
+    ],
+    "CB": [
+        {
+            "slug": "v-cb-1-1",
+            "name": "Shoreford",
+            "kind": "village",
+            "type": "ferry",
+            "landscape": "island",
+            "ruined": 0,
+            "desc": "Warm sand, coral shallows and coconut palms swaying overhead."
+        },
+        {
+            "slug": "v-cb-1-2",
+            "name": "Breezehollow",
+            "kind": "village",
+            "type": "orchard",
+            "landscape": "island",
+            "ruined": 0,
+            "desc": "Warm sand, coral shallows and coconut palms swaying overhead."
+        },
+        {
+            "slug": "v-cb-1-3",
+            "name": "Palmknoll",
+            "kind": "village",
+            "type": "inn",
+            "landscape": "island",
+            "ruined": 0,
+            "desc": "Warm sand, coral shallows and coconut palms swaying overhead."
+        },
+        {
+            "slug": "v-cb-2-1",
+            "name": "Sandpipergate",
+            "kind": "village",
+            "type": "tower",
+            "landscape": "coast",
+            "ruined": 0,
+            "desc": "Salt wind, tide pools and gull cries."
+        },
+        {
+            "slug": "v-cb-2-2",
+            "name": "Foamknoll",
+            "kind": "village",
+            "type": "jetty",
+            "landscape": "coast",
+            "ruined": 0,
+            "desc": "Salt wind, tide pools and gull cries."
+        },
+        {
+            "slug": "v-cb-2-3",
+            "name": "Saltgate",
+            "kind": "village",
+            "type": "market",
+            "landscape": "coast",
+            "ruined": 0,
+            "desc": "Salt wind, tide pools and gull cries."
+        },
+        {
+            "slug": "v-cb-3-1",
+            "name": "Lianacombe",
+            "kind": "village",
+            "type": "spring",
+            "landscape": "rainforest",
+            "ruined": 0,
+            "desc": "Dripping leaves, wild calls and flowers bigger than a gnome."
+        },
+        {
+            "slug": "v-cb-3-2",
+            "name": "Canopybottom",
+            "kind": "village",
+            "type": "shrine",
+            "landscape": "rainforest",
+            "ruined": 0,
+            "desc": "Dripping leaves, wild calls and flowers bigger than a gnome."
+        },
+        {
+            "slug": "v-cb-4-1",
+            "name": "Heronholt",
+            "kind": "village",
+            "type": "mill",
+            "landscape": "wetland",
+            "ruined": 0,
+            "desc": "Reeds, mist and the plop of things you can’t quite see."
+        },
+        {
+            "slug": "v-cb-4-2",
+            "name": "Mireburrow",
+            "kind": "village",
+            "type": "herb",
+            "landscape": "wetland",
+            "ruined": 0,
+            "desc": "Reeds, mist and the plop of things you can’t quite see."
+        },
+        {
+            "slug": "lm-cb-1-haven-driftwood-tavern",
+            "name": "Driftwood Tavern",
+            "kind": "haven",
+            "type": "inn",
+            "landscape": "island",
+            "ruined": 1,
+            "desc": "Coconut water, music that never quite stops, and a long rest in the shade. See what the bar has today."
+        },
+        {
+            "slug": "lm-cb-2-haven-turtle-nesting-beach",
+            "name": "Turtle Nesting Beach",
+            "kind": "haven",
+            "type": "camp",
+            "landscape": "coast",
+            "ruined": 0,
+            "desc": "A quiet beach where gnomes shoo the gulls and see the turtle hatchlings safely down to the sea. A night here gives a Charm buff."
+        }
+    ],
+    "CSA": [
+        {
+            "slug": "v-csa-1-1",
+            "name": "Newtdell",
+            "kind": "village",
+            "type": "ferry",
+            "landscape": "wetland",
+            "ruined": 0,
+            "desc": "Reeds, mist and the plop of things you can’t quite see."
+        },
+        {
+            "slug": "v-csa-1-2",
+            "name": "Rushdell",
+            "kind": "village",
+            "type": "jetty",
+            "landscape": "wetland",
+            "ruined": 0,
+            "desc": "Reeds, mist and the plop of things you can’t quite see."
+        },
+        {
+            "slug": "v-csa-1-3",
+            "name": "Heronby",
+            "kind": "village",
+            "type": "inn",
+            "landscape": "wetland",
+            "ruined": 0,
+            "desc": "Reeds, mist and the plop of things you can’t quite see."
+        },
+        {
+            "slug": "v-csa-2-1",
+            "name": "Cloverburrow",
+            "kind": "village",
+            "type": "mill",
+            "landscape": "grassland",
+            "ruined": 0,
+            "desc": "Rolling grass taller than any gnome, and sky in every direction."
+        },
+        {
+            "slug": "v-csa-2-2",
+            "name": "Windstead",
+            "kind": "village",
+            "type": "tower",
+            "landscape": "grassland",
+            "ruined": 0,
+            "desc": "Rolling grass taller than any gnome, and sky in every direction."
+        },
+        {
+            "slug": "v-csa-2-3",
+            "name": "Poppythorpe",
+            "kind": "village",
+            "type": "camp",
+            "landscape": "grassland",
+            "ruined": 0,
+            "desc": "Rolling grass taller than any gnome, and sky in every direction."
+        },
+        {
+            "slug": "v-csa-3-1",
+            "name": "Leafmead",
+            "kind": "village",
+            "type": "herb",
+            "landscape": "forest",
+            "ruined": 0,
+            "desc": "Green shade, deep moss and something rustling just out of sight."
+        },
+        {
+            "slug": "v-csa-3-2",
+            "name": "Hollowby",
+            "kind": "village",
+            "type": "orchard",
+            "landscape": "forest",
+            "ruined": 0,
+            "desc": "Green shade, deep moss and something rustling just out of sight."
+        },
+        {
+            "slug": "v-csa-4-1",
+            "name": "Cliffmead",
+            "kind": "village",
+            "type": "shrine",
+            "landscape": "mountain",
+            "ruined": 0,
+            "desc": "Thin air, steep paths and stone that remembers everything."
+        },
+        {
+            "slug": "v-csa-4-2",
+            "name": "Pinecrest",
+            "kind": "village",
+            "type": "workshop",
+            "landscape": "mountain",
+            "ruined": 0,
+            "desc": "Thin air, steep paths and stone that remembers everything."
+        },
+        {
+            "slug": "v-csa-4-3",
+            "name": "Screeden",
+            "kind": "village",
+            "type": "spring",
+            "landscape": "mountain",
+            "ruined": 0,
+            "desc": "Thin air, steep paths and stone that remembers everything."
+        },
+        {
+            "slug": "lm-csa-1-haven-floating-flower-market",
+            "name": "Floating Flower Market",
+            "kind": "haven",
+            "type": "market",
+            "landscape": "wetland",
+            "ruined": 0,
+            "desc": "A whole market afloat, every boat heaped with blooms to the gunwales. Rest, and see what the boats carry today."
+        }
+    ],
+    "EA": [
+        {
+            "slug": "v-ea-1-1",
+            "name": "Honeythorpe",
+            "kind": "village",
+            "type": "orchard",
+            "landscape": "grassland",
+            "ruined": 0,
+            "desc": "Rolling grass taller than any gnome, and sky in every direction."
+        },
+        {
+            "slug": "v-ea-1-2",
+            "name": "Clovercove",
+            "kind": "village",
+            "type": "mill",
+            "landscape": "grassland",
+            "ruined": 0,
+            "desc": "Rolling grass taller than any gnome, and sky in every direction."
+        },
+        {
+            "slug": "v-ea-1-3",
+            "name": "Poppywell",
+            "kind": "village",
+            "type": "camp",
+            "landscape": "grassland",
+            "ruined": 0,
+            "desc": "Rolling grass taller than any gnome, and sky in every direction."
+        },
+        {
+            "slug": "v-ea-2-1",
+            "name": "Bramblebrook",
+            "kind": "village",
+            "type": "herb",
+            "landscape": "forest",
+            "ruined": 0,
+            "desc": "Green shade, deep moss and something rustling just out of sight."
+        },
+        {
+            "slug": "v-ea-2-2",
+            "name": "Birchford",
+            "kind": "village",
+            "type": "workshop",
+            "landscape": "forest",
+            "ruined": 0,
+            "desc": "Green shade, deep moss and something rustling just out of sight."
+        },
+        {
+            "slug": "v-ea-2-3",
+            "name": "Brambleburrow",
+            "kind": "village",
+            "type": "shrine",
+            "landscape": "forest",
+            "ruined": 0,
+            "desc": "Green shade, deep moss and something rustling just out of sight."
+        },
+        {
+            "slug": "v-ea-3-1",
+            "name": "Sprayholt",
+            "kind": "village",
+            "type": "jetty",
+            "landscape": "coast",
+            "ruined": 0,
+            "desc": "Salt wind, tide pools and gull cries."
+        },
+        {
+            "slug": "v-ea-3-2",
+            "name": "Tidecombe",
+            "kind": "village",
+            "type": "ferry",
+            "landscape": "coast",
+            "ruined": 0,
+            "desc": "Salt wind, tide pools and gull cries."
+        },
+        {
+            "slug": "v-ea-4-1",
+            "name": "Coppergate",
+            "kind": "village",
+            "type": "tower",
+            "landscape": "desert",
+            "ruined": 0,
+            "desc": "Shimmering heat by day, a sky full of stars by night."
+        },
+        {
+            "slug": "v-ea-4-2",
+            "name": "Dunewick",
+            "kind": "village",
+            "type": "spring",
+            "landscape": "desert",
+            "ruined": 0,
+            "desc": "Shimmering heat by day, a sky full of stars by night."
+        },
+        {
+            "slug": "lm-ea-1-haven-cherry-blossom-teahouse",
+            "name": "Cherry Blossom Teahouse",
+            "kind": "haven",
+            "type": "inn",
+            "landscape": "grassland",
+            "ruined": 1,
+            "desc": "Tea, rest, and the best view in the Hollow."
+        }
+    ],
+    "EE": [
+        {
+            "slug": "v-ee-1-1",
+            "name": "Thistleburrow",
+            "kind": "village",
+            "type": "inn",
+            "landscape": "grassland",
+            "ruined": 0,
+            "desc": "Rolling grass taller than any gnome, and sky in every direction."
+        },
+        {
+            "slug": "v-ee-1-2",
+            "name": "Haynook",
+            "kind": "village",
+            "type": "mill",
+            "landscape": "grassland",
+            "ruined": 0,
+            "desc": "Rolling grass taller than any gnome, and sky in every direction."
+        },
+        {
+            "slug": "v-ee-1-3",
+            "name": "Tussockgate",
+            "kind": "village",
+            "type": "tower",
+            "landscape": "grassland",
+            "ruined": 0,
+            "desc": "Rolling grass taller than any gnome, and sky in every direction."
+        },
+        {
+            "slug": "v-ee-2-1",
+            "name": "Hazelthorpe",
+            "kind": "village",
+            "type": "orchard",
+            "landscape": "forest",
+            "ruined": 0,
+            "desc": "Green shade, deep moss and something rustling just out of sight."
+        },
+        {
+            "slug": "v-ee-2-2",
+            "name": "Mossknoll",
+            "kind": "village",
+            "type": "shrine",
+            "landscape": "forest",
+            "ruined": 0,
+            "desc": "Green shade, deep moss and something rustling just out of sight."
+        },
+        {
+            "slug": "v-ee-2-3",
+            "name": "Fernford",
+            "kind": "village",
+            "type": "herb",
+            "landscape": "forest",
+            "ruined": 0,
+            "desc": "Green shade, deep moss and something rustling just out of sight."
+        },
+        {
+            "slug": "v-ee-3-1",
+            "name": "Miregate",
+            "kind": "village",
+            "type": "ferry",
+            "landscape": "wetland",
+            "ruined": 0,
+            "desc": "Reeds, mist and the plop of things you can’t quite see."
+        },
+        {
+            "slug": "v-ee-3-2",
+            "name": "Reedby",
+            "kind": "village",
+            "type": "jetty",
+            "landscape": "wetland",
+            "ruined": 0,
+            "desc": "Reeds, mist and the plop of things you can’t quite see."
+        },
+        {
+            "slug": "v-ee-4-1",
+            "name": "Echohollow",
+            "kind": "village",
+            "type": "spring",
+            "landscape": "mountain",
+            "ruined": 0,
+            "desc": "Thin air, steep paths and stone that remembers everything."
+        },
+        {
+            "slug": "v-ee-4-2",
+            "name": "Flintknoll",
+            "kind": "village",
+            "type": "camp",
+            "landscape": "mountain",
+            "ruined": 0,
+            "desc": "Thin air, steep paths and stone that remembers everything."
+        },
+        {
+            "slug": "lm-ee-1-haven-painted-egg-house",
+            "name": "Painted Egg House",
+            "kind": "haven",
+            "type": "workshop",
+            "landscape": "grassland",
+            "ruined": 1,
+            "desc": "A cottage painted all over like a festival egg, no two shutters alike. Rest, and see what is on the shelf today."
+        }
+    ],
+    "ESA": [
+        {
+            "slug": "v-esa-1-1",
+            "name": "Meadowden",
+            "kind": "village",
+            "type": "herb",
+            "landscape": "grassland",
+            "ruined": 0,
+            "desc": "Rolling grass taller than any gnome, and sky in every direction."
+        },
+        {
+            "slug": "v-esa-1-2",
+            "name": "Clovergate",
+            "kind": "village",
+            "type": "mill",
+            "landscape": "grassland",
+            "ruined": 0,
+            "desc": "Rolling grass taller than any gnome, and sky in every direction."
+        },
+        {
+            "slug": "v-esa-1-3",
+            "name": "Meadowbottom",
+            "kind": "village",
+            "type": "orchard",
+            "landscape": "grassland",
+            "ruined": 0,
+            "desc": "Rolling grass taller than any gnome, and sky in every direction."
+        },
+        {
+            "slug": "v-esa-2-1",
+            "name": "Summitglen",
+            "kind": "village",
+            "type": "tower",
+            "landscape": "mountain",
+            "ruined": 0,
+            "desc": "Thin air, steep paths and stone that remembers everything."
+        },
+        {
+            "slug": "v-esa-2-2",
+            "name": "Pinecombe",
+            "kind": "village",
+            "type": "spring",
+            "landscape": "mountain",
+            "ruined": 0,
+            "desc": "Thin air, steep paths and stone that remembers everything."
+        },
+        {
+            "slug": "v-esa-2-3",
+            "name": "Echoford",
+            "kind": "village",
+            "type": "shrine",
+            "landscape": "mountain",
+            "ruined": 0,
+            "desc": "Thin air, steep paths and stone that remembers everything."
+        },
+        {
+            "slug": "v-esa-3-1",
+            "name": "Bogmead",
+            "kind": "village",
+            "type": "jetty",
+            "landscape": "wetland",
+            "ruined": 0,
+            "desc": "Reeds, mist and the plop of things you can’t quite see."
+        },
+        {
+            "slug": "v-esa-3-2",
+            "name": "Newtcombe",
+            "kind": "village",
+            "type": "ferry",
+            "landscape": "wetland",
+            "ruined": 0,
+            "desc": "Reeds, mist and the plop of things you can’t quite see."
+        },
+        {
+            "slug": "v-esa-4-1",
+            "name": "Emberhollow",
+            "kind": "village",
+            "type": "workshop",
+            "landscape": "desert",
+            "ruined": 0,
+            "desc": "Shimmering heat by day, a sky full of stars by night."
+        },
+        {
+            "slug": "v-esa-4-2",
+            "name": "Amberburrow",
+            "kind": "village",
+            "type": "camp",
+            "landscape": "desert",
+            "ruined": 0,
+            "desc": "Shimmering heat by day, a sky full of stars by night."
+        },
+        {
+            "slug": "lm-esa-1-haven-baobab-inn",
+            "name": "Baobab Inn",
+            "kind": "haven",
+            "type": "inn",
+            "landscape": "grassland",
+            "ruined": 0,
+            "desc": "A guesthouse hollowed into a giant baobab. The rooms are round and the walls are a thousand years thick."
+        }
+    ],
+    "MENA": [
+        {
+            "slug": "v-mena-1-1",
+            "name": "Gullwell",
+            "kind": "village",
+            "type": "inn",
+            "landscape": "coast",
+            "ruined": 0,
+            "desc": "Salt wind, tide pools and gull cries."
+        },
+        {
+            "slug": "v-mena-1-2",
+            "name": "Gullstead",
+            "kind": "village",
+            "type": "jetty",
+            "landscape": "coast",
+            "ruined": 0,
+            "desc": "Salt wind, tide pools and gull cries."
+        },
+        {
+            "slug": "v-mena-1-3",
+            "name": "Brineburrow",
+            "kind": "village",
+            "type": "ferry",
+            "landscape": "coast",
+            "ruined": 0,
+            "desc": "Salt wind, tide pools and gull cries."
+        },
+        {
+            "slug": "v-mena-2-1",
+            "name": "Meadowbrook",
+            "kind": "village",
+            "type": "mill",
+            "landscape": "grassland",
+            "ruined": 0,
+            "desc": "Rolling grass taller than any gnome, and sky in every direction."
+        },
+        {
+            "slug": "v-mena-2-2",
+            "name": "Windford",
+            "kind": "village",
+            "type": "orchard",
+            "landscape": "grassland",
+            "ruined": 0,
+            "desc": "Rolling grass taller than any gnome, and sky in every direction."
+        },
+        {
+            "slug": "v-mena-2-3",
+            "name": "Prairieden",
+            "kind": "village",
+            "type": "herb",
+            "landscape": "grassland",
+            "ruined": 0,
+            "desc": "Rolling grass taller than any gnome, and sky in every direction."
+        },
+        {
+            "slug": "v-mena-3-1",
+            "name": "Craghollow",
+            "kind": "village",
+            "type": "shrine",
+            "landscape": "mountain",
+            "ruined": 0,
+            "desc": "Thin air, steep paths and stone that remembers everything."
+        },
+        {
+            "slug": "v-mena-3-2",
+            "name": "Cragmead",
+            "kind": "village",
+            "type": "workshop",
+            "landscape": "mountain",
+            "ruined": 0,
+            "desc": "Thin air, steep paths and stone that remembers everything."
+        },
+        {
+            "slug": "v-mena-4-1",
+            "name": "Ambercrest",
+            "kind": "village",
+            "type": "tower",
+            "landscape": "desert",
+            "ruined": 0,
+            "desc": "Shimmering heat by day, a sky full of stars by night."
+        },
+        {
+            "slug": "v-mena-4-2",
+            "name": "Amberholt",
+            "kind": "village",
+            "type": "spring",
+            "landscape": "desert",
+            "ruined": 0,
+            "desc": "Shimmering heat by day, a sky full of stars by night."
+        },
+        {
+            "slug": "v-mena-4-3",
+            "name": "Sandbottom",
+            "kind": "village",
+            "type": "camp",
+            "landscape": "desert",
+            "ruined": 0,
+            "desc": "Shimmering heat by day, a sky full of stars by night."
+        },
+        {
+            "slug": "lm-mena-1-haven-spice-souk",
+            "name": "Spice Souk",
+            "kind": "haven",
+            "type": "market",
+            "landscape": "coast",
+            "ruined": 1,
+            "desc": "A covered market where the lanes smell of cumin and the mint tea arrives without asking. Rest, and see what the stalls have today."
+        }
+    ],
+    "NA": [
+        {
+            "slug": "v-na-1-1",
+            "name": "Poppyburrow",
+            "kind": "village",
+            "type": "inn",
+            "landscape": "grassland",
+            "ruined": 0,
+            "desc": "Rolling grass taller than any gnome, and sky in every direction."
+        },
+        {
+            "slug": "v-na-1-2",
+            "name": "Honeybrook",
+            "kind": "village",
+            "type": "herb",
+            "landscape": "grassland",
+            "ruined": 0,
+            "desc": "Rolling grass taller than any gnome, and sky in every direction."
+        },
+        {
+            "slug": "v-na-1-3",
+            "name": "Cloverholt",
+            "kind": "village",
+            "type": "mill",
+            "landscape": "grassland",
+            "ruined": 0,
+            "desc": "Rolling grass taller than any gnome, and sky in every direction."
+        },
+        {
+            "slug": "v-na-2-1",
+            "name": "Acornby",
+            "kind": "village",
+            "type": "camp",
+            "landscape": "forest",
+            "ruined": 0,
+            "desc": "Green shade, deep moss and something rustling just out of sight."
+        },
+        {
+            "slug": "v-na-2-2",
+            "name": "Birchhollow",
+            "kind": "village",
+            "type": "workshop",
+            "landscape": "forest",
+            "ruined": 0,
+            "desc": "Green shade, deep moss and something rustling just out of sight."
+        },
+        {
+            "slug": "v-na-2-3",
+            "name": "Mossgate",
+            "kind": "village",
+            "type": "shrine",
+            "landscape": "forest",
+            "ruined": 0,
+            "desc": "Green shade, deep moss and something rustling just out of sight."
+        },
+        {
+            "slug": "v-na-3-1",
+            "name": "Shellhollow",
+            "kind": "village",
+            "type": "jetty",
+            "landscape": "coast",
+            "ruined": 0,
+            "desc": "Salt wind, tide pools and gull cries."
+        },
+        {
+            "slug": "v-na-3-2",
+            "name": "Pebblestead",
+            "kind": "village",
+            "type": "ferry",
+            "landscape": "coast",
+            "ruined": 0,
+            "desc": "Salt wind, tide pools and gull cries."
+        },
+        {
+            "slug": "v-na-4-1",
+            "name": "Iciclecrest",
+            "kind": "village",
+            "type": "tower",
+            "landscape": "tundra",
+            "ruined": 0,
+            "desc": "Wide white quiet, lichen underfoot and auroras overhead."
+        },
+        {
+            "slug": "v-na-4-2",
+            "name": "Snowcombe",
+            "kind": "village",
+            "type": "spring",
+            "landscape": "tundra",
+            "ruined": 0,
+            "desc": "Wide white quiet, lichen underfoot and auroras overhead."
+        },
+        {
+            "slug": "v-na-5-1",
+            "name": "Cattailmere",
+            "kind": "village",
+            "type": "herb",
+            "landscape": "wetland",
+            "ruined": 0,
+            "desc": "A causeway croft on stilts above the fen. The wild-rice paddy sways by the boardwalk and every doorstep has a pair of wet boots on it."
+        },
+        {
+            "slug": "v-na-6-1",
+            "name": "Granitegate",
+            "kind": "village",
+            "type": "tower",
+            "landscape": "mountain",
+            "ruined": 0,
+            "desc": "A watchtower village at the foot of the Climb, built of grey granite. The Warden’s lamp burns at the top of the tower all night."
+        },
+        {
+            "slug": "lm-na-1-haven-the-sugar-shack",
+            "name": "The Sugar Shack",
+            "kind": "haven",
+            "type": "orchard",
+            "landscape": "grassland",
+            "ruined": 0,
+            "desc": "A gnome sugarhouse tapping maples. The air smells of syrup. Rest here and see what is on the shelf today."
+        },
+        {
+            "slug": "lm-na-4-haven-aurora-camp",
+            "name": "Aurora Camp",
+            "kind": "haven",
+            "type": "camp",
+            "landscape": "tundra",
+            "ruined": 0,
+            "desc": "A ring of tents under the northern lights. Stay the night and you wake with a Luck buff."
+        }
+    ],
+    "NWE": [
+        {
+            "slug": "v-nwe-1-1",
+            "name": "Windbottom",
+            "kind": "village",
+            "type": "tower",
+            "landscape": "grassland",
+            "ruined": 0,
+            "desc": "Rolling grass taller than any gnome, and sky in every direction."
+        },
+        {
+            "slug": "v-nwe-1-2",
+            "name": "Windburrow",
+            "kind": "village",
+            "type": "mill",
+            "landscape": "grassland",
+            "ruined": 0,
+            "desc": "Rolling grass taller than any gnome, and sky in every direction."
+        },
+        {
+            "slug": "v-nwe-1-3",
+            "name": "Larkden",
+            "kind": "village",
+            "type": "inn",
+            "landscape": "grassland",
+            "ruined": 0,
+            "desc": "Rolling grass taller than any gnome, and sky in every direction."
+        },
+        {
+            "slug": "v-nwe-2-1",
+            "name": "Hollowknoll",
+            "kind": "village",
+            "type": "shrine",
+            "landscape": "forest",
+            "ruined": 0,
+            "desc": "Green shade, deep moss and something rustling just out of sight."
+        },
+        {
+            "slug": "v-nwe-2-2",
+            "name": "Fernden",
+            "kind": "village",
+            "type": "camp",
+            "landscape": "forest",
+            "ruined": 0,
+            "desc": "Green shade, deep moss and something rustling just out of sight."
+        },
+        {
+            "slug": "v-nwe-2-3",
+            "name": "Hazelmere",
+            "kind": "village",
+            "type": "orchard",
+            "landscape": "forest",
+            "ruined": 0,
+            "desc": "Green shade, deep moss and something rustling just out of sight."
+        },
+        {
+            "slug": "v-nwe-3-1",
+            "name": "Spraywell",
+            "kind": "village",
+            "type": "jetty",
+            "landscape": "coast",
+            "ruined": 0,
+            "desc": "Salt wind, tide pools and gull cries."
+        },
+        {
+            "slug": "v-nwe-3-2",
+            "name": "Brinehollow",
+            "kind": "village",
+            "type": "ferry",
+            "landscape": "coast",
+            "ruined": 0,
+            "desc": "Salt wind, tide pools and gull cries."
+        },
+        {
+            "slug": "v-nwe-4-1",
+            "name": "Froststead",
+            "kind": "village",
+            "type": "workshop",
+            "landscape": "tundra",
+            "ruined": 0,
+            "desc": "Wide white quiet, lichen underfoot and auroras overhead."
+        },
+        {
+            "slug": "v-nwe-4-2",
+            "name": "Sleetford",
+            "kind": "village",
+            "type": "tower",
+            "landscape": "tundra",
+            "ruined": 0,
+            "desc": "Wide white quiet, lichen underfoot and auroras overhead."
+        },
+        {
+            "slug": "lm-nwe-1-haven-thatchtop-tearoom",
+            "name": "Thatchtop Tearoom",
+            "kind": "haven",
+            "type": "herb",
+            "landscape": "grassland",
+            "ruined": 0,
+            "desc": "Warm scones, a pot that is always full, and a good long rest under the thatch. The tearoom puts out a few things each day."
+        },
+        {
+            "slug": "lm-nwe-4-haven-northern-lights-sauna",
+            "name": "Northern Lights Sauna",
+            "kind": "haven",
+            "type": "spring",
+            "landscape": "tundra",
+            "ruined": 0,
+            "desc": "Steam, birch twigs and a long rest while the northern lights carry on overhead. A night here gives a Hardiness buff."
+        }
+    ],
+    "OC": [
+        {
+            "slug": "v-oc-1-1",
+            "name": "Palmgate",
+            "kind": "village",
+            "type": "ferry",
+            "landscape": "island",
+            "ruined": 0,
+            "desc": "Warm sand, coral shallows and coconut palms swaying overhead."
+        },
+        {
+            "slug": "v-oc-1-2",
+            "name": "Reefknoll",
+            "kind": "village",
+            "type": "orchard",
+            "landscape": "island",
+            "ruined": 0,
+            "desc": "Warm sand, coral shallows and coconut palms swaying overhead."
+        },
+        {
+            "slug": "v-oc-1-3",
+            "name": "Turtleburrow",
+            "kind": "village",
+            "type": "shrine",
+            "landscape": "island",
+            "ruined": 0,
+            "desc": "Warm sand, coral shallows and coconut palms swaying overhead."
+        },
+        {
+            "slug": "v-oc-2-1",
+            "name": "Brineglen",
+            "kind": "village",
+            "type": "inn",
+            "landscape": "coast",
+            "ruined": 0,
+            "desc": "Salt wind, tide pools and gull cries."
+        },
+        {
+            "slug": "v-oc-2-2",
+            "name": "Shellknoll",
+            "kind": "village",
+            "type": "tower",
+            "landscape": "coast",
+            "ruined": 0,
+            "desc": "Salt wind, tide pools and gull cries."
+        },
+        {
+            "slug": "v-oc-2-3",
+            "name": "Salthollow",
+            "kind": "village",
+            "type": "jetty",
+            "landscape": "coast",
+            "ruined": 0,
+            "desc": "Salt wind, tide pools and gull cries."
+        },
+        {
+            "slug": "v-oc-3-1",
+            "name": "Mossby",
+            "kind": "village",
+            "type": "mill",
+            "landscape": "forest",
+            "ruined": 0,
+            "desc": "Green shade, deep moss and something rustling just out of sight."
+        },
+        {
+            "slug": "v-oc-3-2",
+            "name": "Toadstoolbrook",
+            "kind": "village",
+            "type": "herb",
+            "landscape": "forest",
+            "ruined": 0,
+            "desc": "Green shade, deep moss and something rustling just out of sight."
+        },
+        {
+            "slug": "v-oc-4-1",
+            "name": "Miragewell",
+            "kind": "village",
+            "type": "spring",
+            "landscape": "desert",
+            "ruined": 0,
+            "desc": "Shimmering heat by day, a sky full of stars by night."
+        },
+        {
+            "slug": "v-oc-4-2",
+            "name": "Oasiswick",
+            "kind": "village",
+            "type": "workshop",
+            "landscape": "desert",
+            "ruined": 0,
+            "desc": "Shimmering heat by day, a sky full of stars by night."
+        },
+        {
+            "slug": "v-oc-4-3",
+            "name": "Ambercove",
+            "kind": "village",
+            "type": "camp",
+            "landscape": "desert",
+            "ruined": 0,
+            "desc": "Shimmering heat by day, a sky full of stars by night."
+        },
+        {
+            "slug": "lm-oc-1-haven-kava-circle",
+            "name": "Kava Circle",
+            "kind": "haven",
+            "type": "camp",
+            "landscape": "island",
+            "ruined": 0,
+            "desc": "Sit in the circle, share a shell of kava and rest. A night here gives a Hardiness buff."
+        }
+    ],
+    "SA": [
+        {
+            "slug": "v-sa-1-1",
+            "name": "Barleyglen",
+            "kind": "village",
+            "type": "inn",
+            "landscape": "grassland",
+            "ruined": 0,
+            "desc": "Rolling grass taller than any gnome, and sky in every direction."
+        },
+        {
+            "slug": "v-sa-1-2",
+            "name": "Windwell",
+            "kind": "village",
+            "type": "mill",
+            "landscape": "grassland",
+            "ruined": 0,
+            "desc": "Rolling grass taller than any gnome, and sky in every direction."
+        },
+        {
+            "slug": "v-sa-1-3",
+            "name": "Thistlebottom",
+            "kind": "village",
+            "type": "shrine",
+            "landscape": "grassland",
+            "ruined": 0,
+            "desc": "Rolling grass taller than any gnome, and sky in every direction."
+        },
+        {
+            "slug": "v-sa-2-1",
+            "name": "Flintburrow",
+            "kind": "village",
+            "type": "tower",
+            "landscape": "mountain",
+            "ruined": 0,
+            "desc": "Thin air, steep paths and stone that remembers everything."
+        },
+        {
+            "slug": "v-sa-2-2",
+            "name": "Highcove",
+            "kind": "village",
+            "type": "spring",
+            "landscape": "mountain",
+            "ruined": 0,
+            "desc": "Thin air, steep paths and stone that remembers everything."
+        },
+        {
+            "slug": "v-sa-2-3",
+            "name": "Stoneden",
+            "kind": "village",
+            "type": "camp",
+            "landscape": "mountain",
+            "ruined": 0,
+            "desc": "Thin air, steep paths and stone that remembers everything."
+        },
+        {
+            "slug": "v-sa-3-1",
+            "name": "Figknoll",
+            "kind": "village",
+            "type": "orchard",
+            "landscape": "rainforest",
+            "ruined": 0,
+            "desc": "Dripping leaves, wild calls and flowers bigger than a gnome."
+        },
+        {
+            "slug": "v-sa-3-2",
+            "name": "Frondstead",
+            "kind": "village",
+            "type": "herb",
+            "landscape": "rainforest",
+            "ruined": 0,
+            "desc": "Dripping leaves, wild calls and flowers bigger than a gnome."
+        },
+        {
+            "slug": "v-sa-3-3",
+            "name": "Canopyglen",
+            "kind": "village",
+            "type": "jetty",
+            "landscape": "rainforest",
+            "ruined": 0,
+            "desc": "Dripping leaves, wild calls and flowers bigger than a gnome."
+        },
+        {
+            "slug": "v-sa-4-1",
+            "name": "Scorchby",
+            "kind": "village",
+            "type": "workshop",
+            "landscape": "desert",
+            "ruined": 0,
+            "desc": "Shimmering heat by day, a sky full of stars by night."
+        },
+        {
+            "slug": "v-sa-4-2",
+            "name": "Duneford",
+            "kind": "village",
+            "type": "market",
+            "landscape": "desert",
+            "ruined": 0,
+            "desc": "Shimmering heat by day, a sky full of stars by night."
+        },
+        {
+            "slug": "lm-sa-1-haven-gaucho-gnome-ranch",
+            "name": "Gaucho Gnome Ranch",
+            "kind": "haven",
+            "type": "camp",
+            "landscape": "grassland",
+            "ruined": 0,
+            "desc": "A ranch on the open pampas, all fences and far horizons. Rest, ride, and see what the ranch has put out today."
+        }
+    ],
+    "SE": [
+        {
+            "slug": "v-se-1-1",
+            "name": "Brinewick",
+            "kind": "village",
+            "type": "inn",
+            "landscape": "coast",
+            "ruined": 0,
+            "desc": "Salt wind, tide pools and gull cries."
+        },
+        {
+            "slug": "v-se-1-2",
+            "name": "Driftmead",
+            "kind": "village",
+            "type": "ferry",
+            "landscape": "coast",
+            "ruined": 0,
+            "desc": "Salt wind, tide pools and gull cries."
+        },
+        {
+            "slug": "v-se-1-3",
+            "name": "Sprayglen",
+            "kind": "village",
+            "type": "jetty",
+            "landscape": "coast",
+            "ruined": 0,
+            "desc": "Salt wind, tide pools and gull cries."
+        },
+        {
+            "slug": "v-se-2-1",
+            "name": "Cliffbrook",
+            "kind": "village",
+            "type": "mill",
+            "landscape": "mountain",
+            "ruined": 0,
+            "desc": "Thin air, steep paths and stone that remembers everything."
+        },
+        {
+            "slug": "v-se-2-2",
+            "name": "Screebottom",
+            "kind": "village",
+            "type": "workshop",
+            "landscape": "mountain",
+            "ruined": 0,
+            "desc": "Thin air, steep paths and stone that remembers everything."
+        },
+        {
+            "slug": "v-se-2-3",
+            "name": "Screemere",
+            "kind": "village",
+            "type": "shrine",
+            "landscape": "mountain",
+            "ruined": 0,
+            "desc": "Thin air, steep paths and stone that remembers everything."
+        },
+        {
+            "slug": "v-se-3-1",
+            "name": "Atollmead",
+            "kind": "village",
+            "type": "orchard",
+            "landscape": "island",
+            "ruined": 0,
+            "desc": "Warm sand, coral shallows and coconut palms swaying overhead."
+        },
+        {
+            "slug": "v-se-3-2",
+            "name": "Turtlenook",
+            "kind": "village",
+            "type": "camp",
+            "landscape": "island",
+            "ruined": 0,
+            "desc": "Warm sand, coral shallows and coconut palms swaying overhead."
+        },
+        {
+            "slug": "v-se-4-1",
+            "name": "Cragholt",
+            "kind": "village",
+            "type": "spring",
+            "landscape": "mountain",
+            "ruined": 0,
+            "desc": "Thin air, steep paths and stone that remembers everything."
+        },
+        {
+            "slug": "v-se-4-2",
+            "name": "Echonook",
+            "kind": "village",
+            "type": "tower",
+            "landscape": "mountain",
+            "ruined": 0,
+            "desc": "Thin air, steep paths and stone that remembers everything."
+        },
+        {
+            "slug": "lm-se-1-haven-olive-press-piazza",
+            "name": "Olive Press Piazza",
+            "kind": "haven",
+            "type": "mill",
+            "landscape": "coast",
+            "ruined": 1,
+            "desc": "Fresh bread, green oil still cloudy from the press, and a bench in the sun. See what the piazza has today."
+        },
+        {
+            "slug": "lm-se-1-haven-lemon-grove-monastery",
+            "name": "Lemon Grove Monastery",
+            "kind": "haven",
+            "type": "herb",
+            "landscape": "coast",
+            "ruined": 0,
+            "desc": "Quiet monks tend herbs between the lemon trees and say very little, kindly. A night among them gives a Charm buff."
+        }
+    ],
+    "SEA": [
+        {
+            "slug": "v-sea-1-1",
+            "name": "Marshcrest",
+            "kind": "village",
+            "type": "mill",
+            "landscape": "wetland",
+            "ruined": 0,
+            "desc": "Reeds, mist and the plop of things you can’t quite see."
+        },
+        {
+            "slug": "v-sea-1-2",
+            "name": "Rushglen",
+            "kind": "village",
+            "type": "herb",
+            "landscape": "wetland",
+            "ruined": 0,
+            "desc": "Reeds, mist and the plop of things you can’t quite see."
+        },
+        {
+            "slug": "v-sea-1-3",
+            "name": "Lilyby",
+            "kind": "village",
+            "type": "inn",
+            "landscape": "wetland",
+            "ruined": 0,
+            "desc": "Reeds, mist and the plop of things you can’t quite see."
+        },
+        {
+            "slug": "v-sea-2-1",
+            "name": "Sandpiperglen",
+            "kind": "village",
+            "type": "jetty",
+            "landscape": "coast",
+            "ruined": 0,
+            "desc": "Salt wind, tide pools and gull cries."
+        },
+        {
+            "slug": "v-sea-2-2",
+            "name": "Shellnook",
+            "kind": "village",
+            "type": "ferry",
+            "landscape": "coast",
+            "ruined": 0,
+            "desc": "Salt wind, tide pools and gull cries."
+        },
+        {
+            "slug": "v-sea-2-3",
+            "name": "Sandpiperhollow",
+            "kind": "village",
+            "type": "tower",
+            "landscape": "coast",
+            "ruined": 0,
+            "desc": "Salt wind, tide pools and gull cries."
+        },
+        {
+            "slug": "v-sea-3-1",
+            "name": "Spindriftbottom",
+            "kind": "village",
+            "type": "spring",
+            "landscape": "island",
+            "ruined": 0,
+            "desc": "Warm sand, coral shallows and coconut palms swaying overhead."
+        },
+        {
+            "slug": "v-sea-3-2",
+            "name": "Reefden",
+            "kind": "village",
+            "type": "orchard",
+            "landscape": "island",
+            "ruined": 0,
+            "desc": "Warm sand, coral shallows and coconut palms swaying overhead."
+        },
+        {
+            "slug": "v-sea-4-1",
+            "name": "Canopyford",
+            "kind": "village",
+            "type": "camp",
+            "landscape": "rainforest",
+            "ruined": 0,
+            "desc": "Dripping leaves, wild calls and flowers bigger than a gnome."
+        },
+        {
+            "slug": "v-sea-4-2",
+            "name": "Monsoonburrow",
+            "kind": "village",
+            "type": "shrine",
+            "landscape": "rainforest",
+            "ruined": 0,
+            "desc": "Dripping leaves, wild calls and flowers bigger than a gnome."
+        },
+        {
+            "slug": "v-sea-4-3",
+            "name": "Parrotden",
+            "kind": "village",
+            "type": "orchard",
+            "landscape": "rainforest",
+            "ruined": 0,
+            "desc": "Dripping leaves, wild calls and flowers bigger than a gnome."
+        },
+        {
+            "slug": "lm-sea-1-haven-floating-market",
+            "name": "Floating Market",
+            "kind": "haven",
+            "type": "market",
+            "landscape": "wetland",
+            "ruined": 0,
+            "desc": "Stalls that bob, noodles by the bowlful, and a rest on the jetty with your feet in the water. See what the boats carry today."
+        }
+    ],
+    "WCA": [
+        {
+            "slug": "v-wca-1-1",
+            "name": "Cloverbottom",
+            "kind": "village",
+            "type": "inn",
+            "landscape": "grassland",
+            "ruined": 0,
+            "desc": "Rolling grass taller than any gnome, and sky in every direction."
+        },
+        {
+            "slug": "v-wca-1-2",
+            "name": "Thistleholt",
+            "kind": "village",
+            "type": "mill",
+            "landscape": "grassland",
+            "ruined": 0,
+            "desc": "Rolling grass taller than any gnome, and sky in every direction."
+        },
+        {
+            "slug": "v-wca-1-3",
+            "name": "Hayglen",
+            "kind": "village",
+            "type": "orchard",
+            "landscape": "grassland",
+            "ruined": 0,
+            "desc": "Rolling grass taller than any gnome, and sky in every direction."
+        },
+        {
+            "slug": "v-wca-2-1",
+            "name": "Fenmead",
+            "kind": "village",
+            "type": "ferry",
+            "landscape": "wetland",
+            "ruined": 0,
+            "desc": "Reeds, mist and the plop of things you can’t quite see."
+        },
+        {
+            "slug": "v-wca-2-2",
+            "name": "Fenwell",
+            "kind": "village",
+            "type": "jetty",
+            "landscape": "wetland",
+            "ruined": 0,
+            "desc": "Reeds, mist and the plop of things you can’t quite see."
+        },
+        {
+            "slug": "v-wca-2-3",
+            "name": "Heronwick",
+            "kind": "village",
+            "type": "herb",
+            "landscape": "wetland",
+            "ruined": 0,
+            "desc": "Reeds, mist and the plop of things you can’t quite see."
+        },
+        {
+            "slug": "v-wca-3-1",
+            "name": "Vineden",
+            "kind": "village",
+            "type": "shrine",
+            "landscape": "rainforest",
+            "ruined": 0,
+            "desc": "Dripping leaves, wild calls and flowers bigger than a gnome."
+        },
+        {
+            "slug": "v-wca-3-2",
+            "name": "Lianawick",
+            "kind": "village",
+            "type": "workshop",
+            "landscape": "rainforest",
+            "ruined": 0,
+            "desc": "Dripping leaves, wild calls and flowers bigger than a gnome."
+        },
+        {
+            "slug": "v-wca-3-3",
+            "name": "Mistcrest",
+            "kind": "village",
+            "type": "spring",
+            "landscape": "rainforest",
+            "ruined": 0,
+            "desc": "Dripping leaves, wild calls and flowers bigger than a gnome."
+        },
+        {
+            "slug": "v-wca-4-1",
+            "name": "Driftglen",
+            "kind": "village",
+            "type": "camp",
+            "landscape": "coast",
+            "ruined": 0,
+            "desc": "Salt wind, tide pools and gull cries."
+        },
+        {
+            "slug": "v-wca-4-2",
+            "name": "Pebblenook",
+            "kind": "village",
+            "type": "tower",
+            "landscape": "coast",
+            "ruined": 0,
+            "desc": "Salt wind, tide pools and gull cries."
+        },
+        {
+            "slug": "lm-wca-1-haven-drum-circle-market",
+            "name": "Drum Circle Market",
+            "kind": "haven",
+            "type": "camp",
+            "landscape": "grassland",
+            "ruined": 1,
+            "desc": "Drums from morning to moonrise, a stew pot that never empties, and room to rest between the two. See what the market has today."
+        }
+    ]
+}

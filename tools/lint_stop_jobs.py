@@ -195,6 +195,10 @@ def main():
         slug, name, types, when, kind, spec, blurb, region = r[0], r[1], r[3], r[4], r[6], r[8], r[11], r[14]
         if not re.fullmatch(r'sg_' + re.escape(region.lower()) + r'_[a-z0-9_]+', slug): err(w, f'slug must be sg_{region.lower()}_...')
         if kind not in KINDS: err(w, f'kind {kind}')
+        if kind == 'check':
+            opts = [o.split(':', 2) for o in spec.split(';') if o.strip()]
+            if not 2 <= len(opts) <= 3 or any(len(o) != 3 or not o[1].isdigit() or int(o[1]) <= 0 for o in opts):
+                err(w, 'check needs 2 or 3 approaches, none at difficulty 0')
         users = sig_used.get(slug, []) + sp_used.get(slug, [])
         if not users: err(w, 'no menu row uses this act')
         for loc in users:
