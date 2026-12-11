@@ -29,6 +29,18 @@ body.pz-play #game{position:fixed; left:0; right:0; top:var(--hdr); bottom:0; z-
 #game .brand > div:last-child{min-width:0}
 #game .gt{margin:0; font-size:18px; font-weight:600; line-height:1.2; color:var(--ink)}
 #game .sub{margin:2px 0 0; font-size:12.5px; color:var(--muted); line-height:1.35}
+/* 3.0.01: on a desktop the bar must keep ONE height whatever Jeff says. The message (#sub) changes on start, Guide, Scatter, Zoom and again 5 s later; a longer line used to
+   wrap the bar onto a second row (60 px to 108 px at 940 to 1500 px wide), the table under it shrank, and puzzles.js laid the whole board out again: the picture and every piece jumped.
+   Now the title block has a fixed share of the row (so the text can't decide whether the buttons wrap) and the message always takes two lines (longer ones end in ...). Phones (560 px and less) keep their own one-line grid below. */
+@media (min-width:561px){
+  #game .brand{flex:1 1 380px}
+  #game .brand > div:last-child{flex:1}
+  #game .controls{flex:none; max-width:100%}
+  #game .sub{height:2.7em; overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2}
+}
+@media (min-width:721px){
+  #stage{scrollbar-gutter:stable}   /* the table is always a little taller than its window, so with classic scrollbars (Windows) one appeared right after the first layout, narrowed the table and set off two more layouts: keep its room from the start. From 721 px so the 15 px can't push a window just over 700 px into the phone tray layout */
+}
 #game .controls{display:flex; flex-wrap:wrap; align-items:center; gap:8px}
 #game .bar .btn,#game .bar select{min-height:36px; padding:0 14px; font-size:14px}
 #game .bar select{padding:0 8px}

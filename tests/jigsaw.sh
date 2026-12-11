@@ -122,4 +122,7 @@ if node -e "require('playwright')" 2>/dev/null; then
   # v2.0.87 E: save and resume (same guard)
   OUT=$(node "$(dirname "$0")/jigsaw_resume_check.js" $BASE "${SHOTS:-/tmp/jig-shots}" 2>&1); echo "$OUT" | sed 's/^/  /'
   ok "save and resume browser pass" "$(echo "$OUT" | grep -c '^FAIL')" 0
+  # 3.0.01: the table stands still on a desktop (GIFsaw and Jigsaw): no scroll, bar or board change over ~700 animation frames while Jeff's message changes
+  OUT=$(node "$(dirname "$0")/gifsaw_steady_check.js" $BASE 2>&1); echo "$OUT" | sed 's/^/  /'
+  ok "desktop table stands still browser pass" "$(echo "$OUT" | grep -c '^FAIL')/$(echo "$OUT" | grep -c '^ok')" 0/40
 else echo "skip browser pass (no playwright)"; fi
