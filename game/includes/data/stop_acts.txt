@@ -55,6 +55,8 @@ egg_boil|Boil an egg|🥚|spring,camp|-|0|buy|0|garden-honey:1:12|en=2||Eggs coo
 firewood|Collect firewood|🪵|camp,shrine,herb|-|0|check|1|grit:11:Haul it back;sense:11:Find the dry stuff|c=8:3,xp=3,item=timber-plank:1@15,fp=1|xp=1|The fire eats wood and the camp’s woodpile is low.|A big heap by the fire. {folk} thumps your shoulder.|Everything is wet.
 campfire_story|Campfire story|📖|camp|dp=dusk,night|0|lore|0|Once there was a beetle who could not stop singing.;;The shy hare who left her scarf on a hundred branches.;;Why the owl never answers when you shout.;;The twelve small bridges of the glow-worm river.|xp=7:1,fp=1||The fire pops. {folk} clears a throat.||
 kettle|Kettle on the fire|☕|camp|-|0|rest|0|cost=0|en=2||A tin kettle that never quite empties.|Warm hands, warm stomach.|
+rope_yard|Rope by the yard|🪢|workshop|-|0|buy|0|rope:1:14|||The rope-maker sells one good length a day, and measures it against the barn door.|A neat coil over your shoulder.|
+chowder_pot|The chowder pot|🍲|jetty|-|0|buy|0|fishermans-stew:1:30|en=2||A black pot at the end of the planks, topped up with whatever came in on the last line.|Hot, salty and gone too soon.|
 frost_fair|Frost fair stalls|🎪|market,inn,camp,orchard|se=winter/we=frost,snow,cloud,sun|0|pick|0|n=3;label=Stall;ico=🎪|c=24:6,xp=5|xp=2|A winter fair on the frozen ground: skates, chestnuts, hot cider. One stall has the best prize.|You find the stall with the prize jar.|Chestnuts, but no prize.
 bench_rest|The new bench|🪑|any|-|1|rest|0|cost=0|en=3||Built by adopters. Surprisingly comfortable.|Rested and ready.|
 trader_stall|Adopters’ stall|🛒|any|-|2|buy|0|rope:1:9|en=0||A little stall of building bits, cheaper than at the shops.|Good stuff.|

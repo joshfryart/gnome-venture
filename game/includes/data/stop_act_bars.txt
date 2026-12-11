@@ -110,6 +110,8 @@ firewood | shrine | larder | -
 firewood | herb | larder | -
 campfire_story | camp | cheer | -
 kettle | camp | cheer | -
+rope_yard | workshop | larder | -
+chowder_pot | jetty | larder | cheer
 frost_fair | market | larder | cheer
 frost_fair | inn | cheer | larder
 frost_fair | camp | larder | cheer

@@ -38,7 +38,7 @@ Rules for the menu:
 - No core/extra rotation, no answer acts (`mend_board`, `tidy_yard`, `fill_shelf`, `hang_lanterns`, `host_table`), no story thread, no happening acts. `happening` is still returned for display.
 - `stop_do()` keeps refusing anything not in `offer`.
 - `sg_` acts (rows of `stop_acts_sig.txt`) are offered ONLY where a menu row names them. They never enter the old pool: not at market towns, not at the hub, not with `stop_jobs_on` 0.
-- The services slot may be empty: the workshop and jetty stop types have no service rows today (23 stops). That is accepted for now and listed for Josh.
+- Every stop type has a service. Josh, 2026-12-11: workshop and jetty get one too. Added to `stop_acts.txt`: `rope_yard` (workshop: buy 1 Rope for 14, once a day) and `chowder_pot` (jetty: buy 1 Fisherman’s Stew for 30). These two are ordinary rows, so with `stop_jobs_on` 0 they also join the old pool at workshops and jetties.
 
 ## 4. The repair job
 
