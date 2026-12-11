@@ -29,7 +29,10 @@ final class GvbBot
     public function dayIndex(): int { return intdiv(max(0, $this->tick() - 360), 1440); }
     public function clock(): string { $m = $this->minute(); return sprintf('%02d:%02d', intdiv($m, 60) % 24, $m % 60) . ($m >= 1440 ? '+' . intdiv($m, 1440) . 'd' : ''); }
     /** The fake real clock: one real day per game day, a play session from 12:00 UTC at secPerMin real seconds per game minute. */
-    public function now(): int { $t = max(0, $this->tick() - 360); return GVB_EPOCH + intdiv($t, 1440) * 86400 + 43200 + ($t % 1440) * $this->secPerMin + ($this->reqn % 30); }
+    public function now(): int { $t = max(0, $this->tick() - 360); $d = intdiv($t, 1440); return GVB_EPOCH + $d * 86400 + 43200 + ($t % 1440) * $this->secPerMin + ($this->reqn % 30) + ((($this->mem['skew'][0] ?? -1) === $d) ? (int)$this->mem['skew'][1] : 0); }
+    /** Real seconds that pass with no game time (the bot sits over a jigsaw): the fake real clock of this bot moves on for the rest of the day. At most 3 hours a day. */
+    public function spend(int $secs): bool { $d = $this->dayIndex(); $have = (($this->mem['skew'][0] ?? -1) === $d) ? (int)$this->mem['skew'][1] : 0; if ($have + $secs > 10800) return false; $this->mem['skew'] = [$d, $have + $secs]; return true; }
+    public function emax(): int { return max(1, (int)($this->st['emax'] ?? $this->mem['emax'] ?? 10)); }
     public function energy(): int { return (int)($this->st['energy'] ?? 0); }
     public function coins(): int { return (int)($this->st['coins'] ?? 0); }
     public function level(): int { return (int)($this->st['level'] ?? 1); }

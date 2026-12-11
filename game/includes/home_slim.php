@@ -577,6 +577,8 @@ function home_slim_rest(array $u, array $s): array
         if (!$main['ok']) $note = $main['label'] . ': ' . $main['why'];
         if ($s['tired']) $note = 'After 22:00 everything costs +' . game_surcharge_pct($u) . '% energy. Sleep to start fresh at 06:00.';
         $notes[] = $note;
+        if (($main['note'] ?? '') !== '') { $notes[] = '🌙 ' . $main['note']; $plain = false; }   // 3.0.01 short night: said before the tap, also where a plain night needs no line
+        if (!empty($nap[0]) && ($nap[0]['note'] ?? '') !== '') $notes[] = '💤 ' . $nap[0]['note'];   // 3.0.01 shrinking naps
         if (($busy = gclock_busy_minutes((int)$u['id'])) > 0) $notes[] = round($busy / 60, 1) . ' h of work still to finish. Sleep, and it is done first thing in the morning.';
     }
     return ['main' => $main, 'nap' => $nap[0] ?? null, 'others' => array_values(array_filter($sleep, fn($o) => $o !== $main)), 'notes' => $notes, 'plain' => $plain];
@@ -585,7 +587,13 @@ function home_slim_rest(array $u, array $s): array
 /** What a rest button says when you hover it: its full name, the price, and why not. */
 function home_slim_rest_title(array $o): string
 {
-    return $o['label'] . ' · ' . $o['cost'] . ($o['ok'] ? '' : ' · ' . $o['why']);
+    return $o['label'] . ' · ' . $o['cost'] . ($o['ok'] ? '' : ' · ' . $o['why']) . (($o['note'] ?? '') !== '' ? ' · ' . $o['note'] : '');
+}
+
+/** 3.0.01: the nap button says what the next nap gives ("Nap +40%", then "Nap +20%", "Nap +10%" through a game day). */
+function home_slim_nap_label(array $o): string
+{
+    return 'Nap' . (isset($o['pct']) ? ' +' . (int)$o['pct'] . '%' : '');
 }
 
 /** Where the room's door leads: [address, label]. The Here page (the town page without the picture pages), named after where the gnome is. */
@@ -669,7 +677,7 @@ function home_slim_banner_html(array $u, array $chosen, string $tab, string $hel
             $inn = fn(array $o): string => '🛏️ Inn · ' . (int)$o['cost'];
             $m = $rest['main'];
             $h .= '<form method="post" action="' . e(url('hovel.php')) . '" class="hs-rest">' . csrf_field() . '<input type="hidden" name="back" value="today"><div class="hs-btns">'
-                . $sb($m, $m['key'] === 'inn_pay' ? $inn($m) : '🌙 Sleep', '') . ($rest['nap'] ? $sb($rest['nap'], '💤 Nap', ' ghost') : '');
+                . $sb($m, $m['key'] === 'inn_pay' ? $inn($m) : '🌙 Sleep', '') . ($rest['nap'] ? $sb($rest['nap'], '💤 ' . home_slim_nap_label($rest['nap']), ' ghost') : '');
             $more = 0;
             foreach ($rest['others'] as $o) { if ($o['key'] === 'inn_pay') $h .= $sb($o, $inn($o), ' ghost'); else $more++; }
             if ($more > 0) $h .= '<a class="btn small ghost hs-sb" href="' . e(url('gnome.php?thing=bed') . '#hp-bed') . '" data-hdlg="hp-bed">Other beds</a>';
@@ -688,11 +696,11 @@ function home_slim_banner_html(array $u, array $chosen, string $tab, string $hel
         $back = in_array($tab, ['today', 'furnish', 'gnome'], true) ? $tab : 'today';
         $btn = fn(array $o, string $label, string $cls) => '<button class="btn big' . $cls . '" type="submit" name="do" value="' . e($o['key']) . '" title="' . e(home_slim_rest_title($o)) . '"' . ($o['ok'] ? '' : ' disabled') . '>' . e($label) . '</button>';
         $h .= '<form method="post" action="' . e(url('hovel.php')) . '" class="hs-rest">' . csrf_field() . '<input type="hidden" name="back" value="' . e($back) . '">'
-            . '<div class="hs-acts">' . ($main ? $btn($main, 'Go to sleep', '') : '') . ($n0 ? $btn($n0, 'Nap', ' ghost') : '') . '</div>';
+            . '<div class="hs-acts">' . ($main ? $btn($main, 'Go to sleep', '') : '') . ($n0 ? $btn($n0, home_slim_nap_label($n0), ' ghost') : '') . '</div>';
         foreach ($rest['notes'] as $note) $h .= '<p class="hs-note">' . e($note) . '</p>';
         if ($rest['others']) {
             $h .= '<details class="hs-more"><summary>Other beds</summary>';
-            foreach ($rest['others'] as $o) $h .= '<p><button class="btn small ghost" type="submit" name="do" value="' . e($o['key']) . '"' . ($o['ok'] ? '' : ' disabled') . '>' . e($o['label']) . '</button> <small>' . e($o['cost'] . ($o['ok'] ? '' : ' · ' . $o['why'])) . '</small></p>';
+            foreach ($rest['others'] as $o) $h .= '<p><button class="btn small ghost" type="submit" name="do" value="' . e($o['key']) . '"' . ($o['ok'] ? '' : ' disabled') . '>' . e($o['label']) . '</button> <small>' . e($o['cost'] . ($o['ok'] ? '' : ' · ' . $o['why']) . (($o['note'] ?? '') !== '' ? ' · ' . $o['note'] : '')) . '</small></p>';
             $h .= '</details>';
         }
         $h .= '</form>';
@@ -719,11 +727,11 @@ function home_slim_things_html(array $u): string
             . '<form method="post" action="' . e(url('hovel.php')) . '">' . csrf_field() . '<input type="hidden" name="back" value="today">'
             . '<div class="hpick-h"><h3 id="hp-bed-h"><span aria-hidden="true">🛏️</span> Your bed</h3>';
         foreach ($rest['notes'] as $note) $h .= '<small>' . e($note) . '</small>';
-        $h .= '</div><div class="hpop-acts">' . $btn($m, 'Go to sleep', '') . ($n0 ? $btn($n0, 'Nap', ' ghost') : '') . '</div>';
+        $h .= '</div><div class="hpop-acts">' . $btn($m, 'Go to sleep', '') . ($n0 ? $btn($n0, home_slim_nap_label($n0), ' ghost') : '') . '</div>';
         $h .= '<small class="hpop-sm">' . e(home_slim_rest_title($m)) . ($n0 ? '<br>' . e(home_slim_rest_title($n0)) : '') . '</small>';
         if ($rest['others']) {
             $h .= '<h4 class="hpop-sub">Other beds</h4><ul class="hpop-beds">';
-            foreach ($rest['others'] as $o) $h .= '<li><button class="btn small ghost" type="submit" name="do" value="' . e($o['key']) . '"' . ($o['ok'] ? '' : ' disabled') . '>' . e($o['label']) . '</button> <small>' . e($o['cost'] . ($o['ok'] ? '' : ' · ' . $o['why'])) . '</small></li>';
+            foreach ($rest['others'] as $o) $h .= '<li><button class="btn small ghost" type="submit" name="do" value="' . e($o['key']) . '"' . ($o['ok'] ? '' : ' disabled') . '>' . e($o['label']) . '</button> <small>' . e($o['cost'] . ($o['ok'] ? '' : ' · ' . $o['why']) . (($o['note'] ?? '') !== '' ? ' · ' . $o['note'] : '')) . '</small></li>';
             $h .= '</ul>';
         }
         $h .= '<div class="hpick-act">' . $close . '</div></form></dialog>';

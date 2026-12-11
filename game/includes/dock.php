@@ -619,6 +619,8 @@ function dock_page_spec(string $page): array
                     $nNap = count(array_filter($ropts, fn($o) => $o['kind'] === 'nap')); $one = $nNap === 1 && count($ropts) - $nNap === 1;   // one sleep and one nap: short names
                     foreach ($ropts as $o) {
                         $nm = $one ? ($o['kind'] === 'nap' ? 'Nap' : 'Sleep') : preg_replace('/ \(.*$/', '', (string)$o['label']);
+                        if ($o['kind'] === 'nap') $nm .= ' +' . (int)($o['pct'] ?? 0) . '%';   // 3.0.01 shrinking naps: the piece says what the next nap gives
+                        elseif (($o['note'] ?? '') !== '') $nm .= (int)$o['pct'] > 0 ? ' (short night, ' . (int)$o['pct'] . '%)' : ' (no night left, no energy)';   // 3.0.01 short night: said on the piece, before the tap
                         $rest[] = dock_remote($nm, $o['kind'] === 'nap' ? '💤' : '🌙', ['sel' => 'main button[name="do"][value="' . $o['key'] . '"]', 'href' => $u($page === 'gnome.php' ? 'gnome.php' : 'hovel.php?t=sleep')] + (!empty($o['ok']) ? ['post' => ['url' => $u('hovel.php?t=sleep'), 'do' => $o['key']]] : []));   // button absent (classic gnome.php): post the key in place, hovel.php accepts any rest key
                     }
                     if ($rest) $R = dock_action('Rest', '🛏️', '', $rest, '', '', 'Rest');

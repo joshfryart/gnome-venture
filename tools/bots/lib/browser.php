@@ -96,7 +96,9 @@ function gvb_parse_forms(string $html, string $page): array
         if (preg_match_all('~<textarea\b([^>]*)>~is', $m[2], $tm)) foreach ($tm[1] as $t) { $n = $attr($t, 'name'); if ($n !== null) $in[$n] = ['textarea', null, null]; }
         if (preg_match_all('~<button\b([^>]*)>(.*?)</button>~is', $m[2], $bm, PREG_SET_ORDER)) foreach ($bm as $bt) {
             $ty = strtolower((string)($attr($bt[1], 'type') ?? 'submit')); if ($ty !== 'submit') continue;
-            $b[] = [$attr($bt[1], 'name'), (string)($attr($bt[1], 'value') ?? ''), substr(trim(preg_replace('~\s+~', ' ', html_entity_decode(strip_tags($bt[2]), ENT_QUOTES | ENT_HTML5))), 0, 60), (bool)preg_match('~\bdisabled\b~i', $bt[1])];
+            $lbl = substr(trim(preg_replace('~\s+~', ' ', html_entity_decode(strip_tags($bt[2]), ENT_QUOTES | ENT_HTML5))), 0, 60);
+            if ($lbl === '') $lbl = substr((string)($attr($bt[1], 'aria-label') ?? ''), 0, 60);   // a picture button (a map square) says what it is in its aria-label
+            $b[] = [$attr($bt[1], 'name'), (string)($attr($bt[1], 'value') ?? ''), $lbl, (bool)preg_match('~\bdisabled\b~i', $bt[1])];
         }
         $forms[] = ['a' => $act, 'f' => $f, 'b' => $b, 'in' => $in, 'sel' => $sel];
     }
@@ -145,6 +147,9 @@ function gvb_child_report(): void
     $res['errors'] = $errors;
     if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
     fwrite($GLOBALS['GVB_SOCK'], serialize($res)); fclose($GLOBALS['GVB_SOCK']);
+    // Speed only: after the game's own shutdown functions (they are registered later than this one, so they run before the one added here) the
+    // child ends at once instead of tearing PHP down (about 5 ms a request). Everything the request wrote is committed by then.
+    if (!getenv('GVB_SLOW_EXIT') && function_exists('posix_kill')) register_shutdown_function(function (): void { posix_kill(getmypid(), SIGKILL); });
 }
 
 /** What the harness records about a gnome after each request: read-only SQL on the game's own connection. */
@@ -162,8 +167,31 @@ function gvb_state(int $uid): array
     if ($exp) {
         $enc = $exp['encounter'] ? json_decode((string)$exp['encounter'], true) : null;
         $s['exp'] = ['id' => (int)$exp['id'], 'kind' => (string)($exp['kind'] ?? 'walk'), 'step' => (int)$exp['step'], 'total' => (int)$exp['steps_total'], 'hp' => (int)$exp['hp'], 'max_hp' => (int)$exp['max_hp'], 'to' => (int)$exp['to_id'], 'route' => (int)$exp['route_id'], 'depth' => (int)$exp['depth'],
-            'enc' => is_array($enc) ? (string)($enc['type'] ?? '') : '', 'pf' => is_array($enc) && !empty($enc['pf']) ? 1 : 0, 'won' => is_array($enc) && !empty($enc['won']) ? 1 : 0, 'lost' => is_array($enc) && !empty($enc['lost']) ? 1 : 0];
+            'enc' => is_array($enc) ? (string)($enc['type'] ?? '') : '', 'pf' => is_array($enc) && !empty($enc['pf']) ? 1 : 0, 'won' => is_array($enc) && !empty($enc['won']) ? 1 : 0, 'lost' => is_array($enc) && !empty($enc['lost']) ? 1 : 0, 'enc_n' => 0];
+        // how many answers the thing in front of the gnome offers (the page lists them as buttons option=0..n-1)
+        try {
+            $t = $s['exp']['enc'];
+            if ($t === 'meet') $s['exp']['enc_n'] = 2;
+            elseif ($t === 'problem') $s['exp']['enc_n'] = count(json_decode((string)q_val('SELECT options FROM problems WHERE id = ?', [(int)($enc['id'] ?? 0)]), true) ?: []);
+            elseif ($t === 'choice' && (function_exists('road_event_get') || (is_file(APP_ROOT . '/includes/road_life.php') && (require_once APP_ROOT . '/includes/road_life.php')))) { $ev = road_event_get((array)$enc); $s['exp']['enc_n'] = is_array($ev) ? count($ev['opts'] ?? []) : 0; }
+        } catch (Throwable $e) {}
+        try { $wr = q_one('SELECT x, y, state FROM walk_scene WHERE exp_id = ? AND user_id = ?', [(int)$exp['id'], $uid]); if ($wr) $s['exp']['sc'] = crc32($wr['x'] . ',' . $wr['y'] . ',' . $wr['state']); } catch (Throwable $e) {}   // a change mark of the map scene (position, tokens): a move that changed nothing leaves it as it was
+        // the trail walk's own state (what the page draws from): the stretch, whether it waits for "continue", whether a toll question is open
+        if ($s['exp']['kind'] === 'walk') {
+            try {
+                $ws = q_one('SELECT state, map_key FROM walk_scene WHERE exp_id = ? AND user_id = ?', [(int)$exp['id'], $uid]);
+                $wst = $ws ? json_decode((string)$ws['state'], true) : null;
+                if (is_array($wst) && isset($wst['phase'])) {
+                    $s['exp']['ph'] = (string)$wst['phase']; $s['exp']['sec'] = (int)($wst['sec'] ?? 0); $s['exp']['S'] = (int)($wst['S'] ?? 0);
+                    if (is_file(APP_ROOT . '/includes/road_kinds.php')) { require_once APP_ROOT . '/includes/road_kinds.php'; if (function_exists('rk_toll_open')) $s['exp']['toll'] = rk_toll_open((int)substr((string)$ws['map_key'], 6), $wst) ? 1 : 0; }
+                }
+            } catch (Throwable $e) {}
+        }
     } else $s['exp'] = null;
+    $s['found'] = (int)($_SESSION['explore_found'] ?? 0);                      // a place the wander just found (the page shows a "go there" button)
+    $s['back'] = (int)(($_SESSION['explore_back']['place'] ?? 0));             // standing at a place reached off the path (the page shows "back to the road")
+    try { if (function_exists('max_energy')) $s['emax'] = (int)max_energy($u); } catch (Throwable $e) {}
+    foreach (['nap_day', 'nap_count'] as $k) if (array_key_exists($k, $u)) $s[$k] = (int)$u[$k];
     foreach (['stamps' => 'SELECT COUNT(*) FROM stop_stamps WHERE user_id = ?', 'mended' => "SELECT COUNT(*) FROM stop_prog WHERE user_id = ? AND k = 'job:stage' AND n >= 3", 'pages' => 'SELECT COUNT(*) FROM user_encyclopedia WHERE user_id = ?'] as $k => $sql) {
         try { $s[$k] = (int)q_val($sql, [$uid]); } catch (Throwable $e) { $s[$k] = -1; }
     }

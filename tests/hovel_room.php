@@ -136,7 +136,7 @@ $check = function (string $name) use ($uid, $row, $chosen): void {
     foreach ($sleep as $o) {   // every sleep is in the bed's card, with its price and its disabled state; the nap is the first nap, as before
         $b = $btn($dlg, $o['key']);
         if ($b === null || str_contains($b, 'disabled') === $o['ok']) $miss[] = $o['key'];
-        elseif ($o !== $main && !str_contains($dlg, e($o['label']) . '</button> <small>' . e($o['cost'] . ($o['ok'] ? '' : ' · ' . $o['why'])) . '</small>')) $miss[] = $o['key'] . ' (price)';
+        elseif ($o !== $main && !str_contains($dlg, e($o['label']) . '</button> <small>' . e($o['cost'] . ($o['ok'] ? '' : ' · ' . $o['why']) . (($o['note'] ?? '') !== '' ? ' · ' . $o['note'] : '')) . '</small>')) $miss[] = $o['key'] . ' (price)';   // 3.0.01: a short night is said after the price
         if ($o !== $main && ($ob = $btn($old, $o['key'])) !== null && str_contains($ob, 'disabled') !== str_contains((string)$b, 'disabled')) $miss[] = $o['key'] . ' (differs from the old button)';
     }
     ok("$name: the bed's card has every sleep with its price and state", !$miss, implode(', ', $miss));
@@ -147,7 +147,7 @@ $check = function (string $name) use ($uid, $row, $chosen): void {
 };
 $check('at home');
 $ban = home_slim_banner_html($row(), $chosen, 'today', 'Good morning');
-ok('at home: Sleep and Nap only, no line under them', str_contains($ban, 'value="home_sleep" title="Sleep in your hovel · free">🌙 Sleep</button>') && str_contains($ban, '>💤 Nap</button>') && !str_contains($ban, 'Inn ·') && !str_contains($ban, 'hs-note'));
+ok('at home: Sleep and Nap only (3.0.01: the Nap button says what the next nap gives), no line under them', str_contains($ban, 'value="home_sleep" title="Sleep in your hovel · free">🌙 Sleep</button>') && str_contains($ban, '>💤 Nap +40%</button>') && !str_contains($ban, 'Inn ·') && !str_contains($ban, 'hs-note'));
 $town = (int)q_val("SELECT id FROM locations WHERE kind IN ('market', 'hub') AND id <> ? ORDER BY id LIMIT 1", [$home]);
 q('UPDATE users SET location_id = ? WHERE id = ?', [$town, $uid]);
 $check('in a town');
@@ -163,6 +163,9 @@ q('UPDATE users SET game_minute = 1350, coins = 500 WHERE id = ?', [$uid]);
 $check('after 22:00');
 $ban = home_slim_banner_html($row(), $chosen, 'today', 'Good evening');
 ok('after 22:00: the tired line is under the row', str_contains($ban, '<p class="hs-note">After 22:00 everything costs +'));
+$_GET = ['thing' => 'bed'];
+ok('after 22:00 (3.0.01): the bed\'s card says the inn chores (3 hours first) leave a short night, 75% of a full rest', str_contains(home_slim_things_html($row()), 'value="inn_chores">Help around the inn for a bed</button> <small>3 game hours of chores · Short night: you will wake at 06:00 with about 75% of a full rest.</small>'));
+$_GET = [];
 q('UPDATE users SET location_id = ?, game_minute = 600 WHERE id = ?', [$home, $uid]);
 $_GET = ['thing' => 'bed'];
 ok('?thing=bed draws the bed\'s card open (no script)', str_contains(home_slim_things_html($row()), '<dialog class="hpick hpop" id="hp-bed" aria-labelledby="hp-bed-h" open>'));

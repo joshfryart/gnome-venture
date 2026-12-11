@@ -1,13 +1,13 @@
 <?php
 // One world: a private copy of the game with its own SQLite file, N bots, D game days. Started by run.php (one process per world).
 //   php tools/bots/world.php SPEC.json            run (or resume from the last checkpoint) the world the spec describes
-//   php tools/bots/world.php --template DIR       build the run's template: copy of game/ (rewritten, see lib/prep.php), installed
+//   php tools/bots/world.php --template DIR [SRC] build the run's template: copy of game/ (rewritten, see lib/prep.php), installed
 // The spec: {world, dir (scratch), out (results), template, days, checkpoint, action_log, stop_after, bots:[{n, role, profile, seed}]}
 // This process never loads the game and never opens the database: every request runs in a forked child (lib/pump.php, lib/browser.php).
 require __DIR__ . '/lib/roles.php';
 
 if (($argv[1] ?? '') === '--template') {
-    $tdir = $argv[2]; $repo = dirname(__DIR__, 2);
+    $tdir = $argv[2]; $repo = $argv[3] ?? dirname(__DIR__, 2);
     $counts = gvb_make_copy($repo . '/game', $tdir . '/game', dirname($tdir) . '/_assets');
     gvb_pf_extract($repo, $tdir . '/gvb_pf_bots.php');
     $gvb_gen = (function () use ($tdir, $counts) {
@@ -49,7 +49,7 @@ $gvb_gen = (function () use ($spec, $W, $OUT, $root) {
         copy($ck . '/game.sqlite', $root . '/data/game.sqlite');
         $rec->open(false); $rec->truncateTo($s['sizes']);
         foreach (glob($OUT . '/actions-*.log') ?: [] as $p) if (!isset($s['sizes'][basename($p)])) unlink($p);
-        [$rec->firsts, $rec->refusals, $rec->errsig, $rec->coverage] = $s['rec'];
+        [$rec->firsts, $rec->refusals, $rec->errsig, $rec->coverage, $rec->sys] = $s['rec'] + [4 => []];
         foreach ($spec['bots'] as $bs) {
             $o = $s['bots'][$bs['n']]; $b = new GvbBot($o['join'], $bs['role'], $bs['profile'], (int)$bs['seed'], $root);
             foreach (['st', 'mem', 'reqn', 'rng', 'sid', 'csrf', 'dead', 'deadWhy'] as $k) $b->$k = $o[$k];
@@ -82,7 +82,7 @@ $gvb_gen = (function () use ($spec, $W, $OUT, $root) {
         if (is_file($root . '/data/game.sqlite-wal') && filesize($root . '/data/game.sqlite-wal') > 0) copy($root . '/data/game.sqlite-wal', $tmp . '/game.sqlite-wal');
         gvb_sh('cp -a ' . escapeshellarg($W . '/sessions') . ' ' . escapeshellarg($tmp . '/sessions'));
         $bs = []; foreach ($bots as $n => $b) $bs[$n] = ['join' => $joins[$n], 'st' => $b->st, 'mem' => $b->mem, 'reqn' => $b->reqn, 'rng' => $b->rng, 'sid' => $b->sid, 'csrf' => $b->csrf, 'dead' => $b->dead, 'deadWhy' => $b->deadWhy];
-        file_put_contents($tmp . '/state.ser', serialize(['next_day' => $next, 'bots' => $bs, 'rec' => [$rec->firsts, $rec->refusals, $rec->errsig, $rec->coverage], 'sizes' => $rec->sizes(),
+        file_put_contents($tmp . '/state.ser', serialize(['next_day' => $next, 'bots' => $bs, 'rec' => [$rec->firsts, $rec->refusals, $rec->errsig, $rec->coverage, $rec->sys], 'sizes' => $rec->sizes(),
             'wall' => $wall0 + microtime(true) - $t0, 'requests' => $GLOBALS['gvb_progress']['requests'], 'timing' => $GLOBALS['gvb_timing']]));
         gvb_sh('rm -rf ' . escapeshellarg($ck) . ' && mv ' . escapeshellarg($tmp) . ' ' . escapeshellarg($ck));
     };
@@ -92,7 +92,9 @@ $gvb_gen = (function () use ($spec, $W, $OUT, $root) {
             if ($b->dead) continue;
             try { yield from gvb_play_day($b, $map, $day); }
             catch (Throwable $e) { $b->dead = true; $b->deadWhy = 'harness fault: ' . $e->getMessage() . ' @' . basename($e->getFile()) . ':' . $e->getLine(); }
+            if (!$b->dead && (($day + 1) % 10 === 0 || $day + 1 === $days)) { try { $h = yield from $b->evalReq('gvb_eval_holdings'); if (is_array($h)) $rec->holdings($b, $day, $h); } catch (Throwable $e) {} }   // what the gnome holds (marks, repairs, pals, quests...): every 10 days
             $rec->endDay($b, $day);
+            if ($day + 1 === $days && ($day + 1) % 30 !== 0) $rec->flushSystems($b, $day);
             if ($b->dead) { $rec->stuck($b, 'BOT STOPPED', $b->deadWhy); fwrite(STDERR, "world {$spec['world']} bot {$b->n} stopped on day $day: {$b->deadWhy}\n"); }
             $GLOBALS['gvb_progress']['bot_days']++;
         }

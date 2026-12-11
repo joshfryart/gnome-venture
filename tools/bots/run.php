@@ -5,6 +5,7 @@
 //   php tools/bots/run.php --run NAME --pilot                                                    30 bots (one per role x profile), 30 days, 3 worlds of 10
 //   php tools/bots/run.php status --run NAME                                                     progress per world
 // Options: --checkpoint N (days between checkpoints, default 100)  --action-log (every request of every bot, big)  --fresh (throw away NAME first)
+//          --source head|worktree (default head: the copy is taken from the committed tree with git archive, so files somebody is editing right now are not run)
 //          --stop-after N (stop every world after day N, at a checkpoint; for testing resume)  --scratch DIR  --seed-base N (default 1000)  --only w01,w02 (run just these worlds)
 require __DIR__ . '/lib/roles.php';
 
@@ -43,7 +44,7 @@ if ($cmd === 'status') {
 
 $pilot = !empty($o['pilot']);
 $worlds = (int)($o['worlds'] ?? ($pilot ? 3 : 15)); $per = (int)($o['bots-per-world'] ?? ($pilot ? 10 : 20)); $days = (int)($o['days'] ?? ($pilot ? 30 : 1000));
-$jobs = max(1, (int)($o['jobs'] ?? ($pilot ? 3 : 4))); $every = (int)($o['checkpoint'] ?? ($pilot ? 10 : 100)); $seedBase = (int)($o['seed-base'] ?? 1000);
+$jobs = max(1, (int)($o['jobs'] ?? 4)); $every = (int)($o['checkpoint'] ?? ($pilot ? 10 : 100)); $seedBase = (int)($o['seed-base'] ?? 1000);
 if (!empty($o['fresh'])) { gvb_sh('rm -rf ' . escapeshellarg($out) . ' ' . escapeshellarg($scratch)); }
 @mkdir($out, 0777, true); @mkdir($scratch, 0777, true);
 
@@ -62,12 +63,20 @@ if ($meta) {
     $commit = trim((string)shell_exec('cd ' . escapeshellarg($repo) . ' && git rev-parse HEAD 2>/dev/null'));
     $branch = trim((string)shell_exec('cd ' . escapeshellarg($repo) . ' && git rev-parse --abbrev-ref HEAD 2>/dev/null'));
     $dirty = array_values(array_filter(explode("\n", trim((string)shell_exec('cd ' . escapeshellarg($repo) . ' && git status --porcelain -- game 2>/dev/null')))));
-    gvb_sh('rm -rf ' . escapeshellarg($scratch . '/template') . ' ' . escapeshellarg($scratch . '/_assets'));
-    passthru(escapeshellarg(PHP_BINARY) . ' ' . implode(' ', GVB_PHP_FLAGS) . ' ' . escapeshellarg(__DIR__ . '/world.php') . ' --template ' . escapeshellarg($scratch . '/template'), $rc);
+    gvb_sh('rm -rf ' . escapeshellarg($scratch . '/template') . ' ' . escapeshellarg($scratch . '/_assets') . ' ' . escapeshellarg($scratch . '/_src'));
+    $source = ($o['source'] ?? 'head') === 'worktree' ? 'worktree' : 'head'; $src = $repo;
+    if ($source === 'head') {   // the committed tree, not the working tree
+        $src = $scratch . '/_src'; mkdir($src, 0777, true);
+        gvb_sh('cd ' . escapeshellarg($repo) . ' && git archive HEAD game tests/pf_bots.php tests/pfboard_tune_v1.php | tar -x -C ' . escapeshellarg($src));
+        if (!is_file($src . '/game/includes/bootstrap.php')) { fwrite(STDERR, "git archive HEAD gave no game/ (use --source worktree to copy the working tree)\n"); exit(1); }
+        $dirty = [];
+    }
+    passthru(escapeshellarg(PHP_BINARY) . ' ' . implode(' ', GVB_PHP_FLAGS) . ' ' . escapeshellarg(__DIR__ . '/world.php') . ' --template ' . escapeshellarg($scratch . '/template') . ' ' . escapeshellarg($src), $rc);
+    if ($source === 'head') gvb_sh('rm -rf ' . escapeshellarg($src . '/game') . ' ' . escapeshellarg($src . '/tests'));
     $tj = json_decode((string)@file_get_contents($scratch . '/template/template.json'), true);
     if ($rc !== 0 || !$tj) { fwrite(STDERR, "building the template world failed\n"); exit(1); }
-    $version = ''; if (preg_match("~APP_VERSION'\s*,\s*'([^']+)'~", (string)@file_get_contents($repo . '/game/includes/bootstrap.php') . (string)@file_get_contents($repo . '/game/includes/version.php'), $m)) $version = $m[1];
-    $meta = ['run' => $run, 'created' => date('c'), 'git_commit' => $commit, 'git_branch' => $branch, 'git_dirty_game_files' => $dirty, 'game_version' => $version,
+    $version = ''; if (preg_match("~APP_VERSION'\s*,\s*'([^']+)'~", (string)@file_get_contents($scratch . '/template/game/includes/bootstrap.php') . (string)@file_get_contents($scratch . '/template/game/includes/version.php'), $m)) $version = $m[1];
+    $meta = ['run' => $run, 'created' => date('c'), 'git_commit' => $commit, 'git_branch' => $branch, 'source' => $source === 'head' ? 'git archive HEAD (committed tree)' : 'working tree', 'git_dirty_game_files' => $dirty, 'game_version' => $version,
         'worlds' => $worlds, 'bots_per_world' => $per, 'bots' => $total, 'days' => $days, 'checkpoint_every' => $every, 'seed_base' => $seedBase, 'pilot' => $pilot,
         'php' => PHP_VERSION, 'scratch' => $scratch, 'world_list' => array_map(fn($w) => sprintf('w%02d', $w), range(0, $worlds - 1)),
         'clock' => 'fake real clock: epoch ' . GVB_EPOCH . ' (' . gmdate('Y-m-d', GVB_EPOCH) . ' UTC); one real day per game day; each bot day is one play session starting 12:00 UTC, 1 real second per game minute',

@@ -28,6 +28,11 @@ function gvb_rewrite_src(string $src, string $rel): array
         $src = str_replace("\$pdo->exec('PRAGMA journal_mode = WAL');", 'gvb_pdo_init($pdo);', $src, $n); if ($n !== 1) throw new RuntimeException('prep: db_connect WAL line not found in includes/db.php');
         $src = str_replace("'RAND()' : 'RANDOM()'", "'RAND()' : 'gvb_rand()'", $src, $n); if ($n !== 1) throw new RuntimeException('prep: sql_random not found in includes/db.php');
         $counts['db.php patches'] = 2;
+        if (getenv('GVB_TRACE_PAY')) {   // opt-in tracing (never in a measured run): every UPDATE of users.coins / users.xp is logged with the page and the chain of game functions that made it
+            $src = str_replace("function q(string \$sql, array \$params = []): PDOStatement\n{", "function q(string \$sql, array \$params = []): PDOStatement\n{\n    if (stripos(\$sql, 'UPDATE users') === 0 && preg_match('~\\b(coins|xp)\\b~', \$sql)) gvb_trace_pay(\$sql, \$params);", $src, $n);
+            if ($n !== 1) throw new RuntimeException('prep: q() not found in includes/db.php');
+            $counts['db.php pay trace'] = 1;
+        }
     }
     return [$src, $counts];
 }

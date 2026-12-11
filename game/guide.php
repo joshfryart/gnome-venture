@@ -49,7 +49,8 @@ $fold = function (string $icon, string $title, bool $open = false): string {
   <ul>
     <li>Your gnome has their own <b>clock</b>, at the top of the screen. The day runs from <b>06:00 to 22:00</b>. After 22:00 you get tired: actions cost more energy, but you are never locked out.</li>
     <li><b>A day only passes when you sleep.</b> Sleep in your hovel, at an inn, on a park bench (a bit of energy only), at a friend's house, or on the road with camping gear. See the <a href="<?= e(url('hovel.php')) ?>">Rest page</a>.</li>
-    <li>Sleeping refills your energy and health and starts a new day at 06:00. A <b>nap</b> takes 2 hours and gives back some energy. You need a seat or bed.</li>
+    <li>Sleeping starts a new day at 06:00. <?php if (gclock_setting_int('sleep_full_hours', 6) > 0): ?>Go to bed <b>by midnight</b> and it refills your energy and health. A later bedtime gives less: about <?= gclock_sleep_pct(1440 + 180) ?>% of a full rest at 03:00, and nothing from 06:00 on (the day still moves on). The rest screen tells you first.<?php else: ?>It refills your energy and health.<?php endif; ?></li>
+    <li>A <b>nap</b> takes <?= ($napMin = gclock_setting_int('nap_minutes', 120)) % 60 === 0 ? ($napMin / 60) . ' hour' . ($napMin === 60 ? '' : 's') : e(gclock_span_text($napMin)) ?> and gives back some energy and health: <?= e(gclock_nap_ladder_text()) ?>. You need a seat or bed.</li>
     <li>Longer jobs take game time: walking a trail section, wandering, gathering, crafting, rest-stop visits, florist shifts and repairs. Each button shows its time. Crafting several at once shows the total.</li>
     <li>Crops, cooking pots, pantry jars, helpers and Puzzle Pal jobs all follow <b>your</b> days. They move on when you sleep, not while you are away.</li>
     <li>Shops and stops have opening hours, and some villagers are away on some days.</li>

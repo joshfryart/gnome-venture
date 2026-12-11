@@ -4,8 +4,8 @@ declare(strict_types=1);
 /**
  * 2.7.00 CAMP SPOTS: every Trail route has one camp tile on one stretch (includes/data/trail_camps.json, made by tools/gen_trail_camps.py; the game draws the tile,
  * the ground pictures are untouched). Stand on it and the camp card offers:
- *   Sleep         free and safe: a full night (game_sleep), no camping gear needed
- *   Nap           free and safe: a nap (game_nap, 2 game hours, +40% energy by default)
+ *   Sleep         free and safe: a night (game_sleep), no camping gear needed. 3.0.01: a late bedtime gives less (gclock_sleep_share); the card says so first
+ *   Nap           free and safe: a nap (game_nap, 2 game hours; +40% energy for the first of a game day, then 20%, then 10%: one count with hovel and bench naps)
  *   Wait 10-60    wait a while: +1 energy for every 2 minutes (up to your maximum); a fight can find you:
  *                 over 30 minutes 25%, 30 minutes or less 5%; halved on a toll road whose toll was paid. No daily limit.
  */
@@ -73,14 +73,14 @@ function trail_camp(array $u, array &$exp, string $mode, int $minutes = 0, ?call
     $uid = (int)$u['id'];
     if (!gclock_on()) return [false, 'Camping needs the game clock.'];
     if ($mode === 'sleep') {
-        if (!game_sleep($uid)) return [false, 'Something stirred. Try again.'];
+        if (!($r = game_sleep($uid))) return [false, 'Something stirred. Try again.'];
         tc_refresh_hp($exp);   // 2.7.06: the sleep healed the walk's health in the database; the walk in memory must take it, or saving it puts the old health back
-        return [true, '🏕️ You sleep at the camp under the stars. A new day: energy full.'];
+        return [true, '🏕️ ' . gclock_sleep_text($r, 'You sleep at the camp under the stars. A new day: energy full.', 'at the camp')];
     }
     if ($mode === 'nap') {
-        if (!game_nap($uid)) return [false, 'Something stirred. Try again.'];
+        if (!($r = game_nap($uid))) return [false, 'Something stirred. Try again.'];
         tc_refresh_hp($exp);
-        return [true, '🏕️ You nap at the camp and feel a little better.'];
+        return [true, '🏕️ ' . gclock_nap_text($r, 'You nap at the camp')];
     }
     if ($mode !== 'wait' || !in_array($minutes, TC_WAITS, true)) return [false, 'Pick how long to wait.'];
     if (!game_spend($uid, $minutes)) return [false, 'You cannot wait that long now.'];
@@ -106,8 +106,16 @@ function tc_card_html(array $u, array $exp, array $sc): string
 {
     if (!tc_here($sc) || !empty($exp['encounter'])) return '';
     $o = '<div class="trailui campcard" role="group" aria-label="Camp"><p><b>🏕️ A camp spot.</b> Sleep and nap are free and safe. Waiting gives 1 energy for every 2 minutes, and something may find you.</p>';
+    // 3.0.01: the card says what a sleep and a nap give now (a short night gives less; each nap of a game day gives less)
+    $min = (int)($u['game_minute'] ?? GAME_WAKE_MINUTE);
+    $note = gclock_sleep_note($min);
+    $sleepPct = gclock_sleep_pct($min);
+    $napH = gclock_setting_int('nap_minutes', 120) / 60;
+    if ($note !== '') $o .= '<p class="campnote">🌙 ' . e($note) . '</p>';
+    if (gclock_naps_today($u) > 0 && gclock_nap_pct($u) < gclock_nap_pct(['nap_count' => 0] + $u)) $o .= '<p class="campnote">💤 Nap ' . (gclock_naps_today($u) + 1) . ' today: each nap gives less until you sleep.</p>';
     $o .= '<form method="post" class="inline">' . csrf_field() . '<input type="hidden" name="do" value="trail_camp"><label class="campsel">What to do <select name="mode_min">'
-        . '<option value="sleep">Sleep (a full night)</option><option value="nap">Nap (2 hours)</option>';
+        . '<option value="sleep">Sleep (' . ($note === '' ? 'a full night' : ($sleepPct > 0 ? 'a short night, about ' . $sleepPct . '% of a full rest' : 'no night left, no energy back')) . ')</option>'
+        . '<option value="nap">Nap (' . $napH . ' hour' . ($napH == 1 ? '' : 's') . ', +' . gclock_nap_pct($u) . '% energy)</option>';
     foreach (TC_WAITS as $m) $o .= '<option value="wait:' . $m . '">Wait ' . $m . ' minutes (+' . tc_wait_energy($m) . ' energy, ' . (int)tc_wait_chance($m) . '% a fight)</option>';
     return $o . '</select></label> <button class="btn primary">Rest</button></form></div>';
 }

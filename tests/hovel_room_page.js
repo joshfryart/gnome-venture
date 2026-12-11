@@ -20,7 +20,7 @@ const out = []; const ok = (name, got, want) => out.push((got === want ? '  ok  
   ok('each thing is the top element at its middle (nothing covers it)', await p.evaluate(() => [...document.querySelectorAll('.hs-room .ht-hit, .hs-room .hd-hit')].filter(r => { const b = r.getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2) !== r; }).length), 0);
   ok('the page does not scroll sideways', await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
   const row = await p.evaluate(() => [...document.querySelectorAll('.hs-btns .hs-sb')].map(b => { const r = b.getBoundingClientRect(); return [b.textContent.trim(), r.width, r.height, r.y]; }));
-  ok('the sleep row: Sleep and Nap', row.map(r => r[0]).join(' | '), 'Sleep | Nap');
+  ok('the sleep row: Sleep and Nap (3.0.01: the Nap button says what the next nap gives)', row.map(r => r[0]).join(' | '), 'Sleep | Nap +40%');
   ok('...small buttons (40 px high, under the old 52), on one line', row.every(r => r[2] >= 36 && r[2] < 52) && row.every(r => r[3] === row[0][3]), true);
   ok('...under the picture and the greeting', await p.evaluate(() => { const y = s => document.querySelector(s).getBoundingClientRect(); return y('.hs-room').bottom <= y('.hs-hi').top && y('.hs-hi').bottom <= y('.hs-btns').top && y('.hs-btns').bottom <= y('.hstabs').top; }), true);
   ok('the greeting is one line', await p.evaluate(() => { const h = document.querySelector('.hs-hi'); return h.getBoundingClientRect().height < 2 * parseFloat(getComputedStyle(h).fontSize) && /^Good \w+, \S+!$/.test(h.textContent); }), true);
@@ -58,7 +58,7 @@ const out = []; const ok = (name, got, want) => out.push((got === want ? '  ok  
   await p.keyboard.press('Escape'); await p.waitForTimeout(200);
   await tap('.hs-room a.ht-bed .ht-hit');
   ok('a tap on the bed opens its card', await p.evaluate(() => { const d = document.getElementById('hp-bed'); return d.open && d.matches(':modal') && location.search === ''; }), true);
-  ok('...Go to sleep and Nap, 44 px or more', await p.evaluate(() => [...document.querySelectorAll('#hp-bed .hpop-acts .btn')].map(b => b.textContent + ':' + (b.getBoundingClientRect().height >= 44)).join(' ')), 'Go to sleep:true Nap:true');
+  ok('...Go to sleep and Nap, 44 px or more', await p.evaluate(() => [...document.querySelectorAll('#hp-bed .hpop-acts .btn')].map(b => b.textContent + ':' + (b.getBoundingClientRect().height >= 44)).join(' ')), 'Go to sleep:true Nap +40%:true');
   ok('...the card sits next to the bed, inside the screen', await near('bed'), 'at its thing');
   if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/hovel-bed.png' });
   const day0 = await p.evaluate(() => document.querySelector('.hs-tag').textContent);

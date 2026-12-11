@@ -62,7 +62,8 @@ $sleepOpts = array_values(array_filter($opts, fn($o) => $o['kind'] !== 'nap'));
 $napOpts = array_values(array_filter($opts, fn($o) => $o['kind'] === 'nap'));
 $optHtml = function (array $o) use ($u): string {
     return '<div class="hov-opt' . ($o['ok'] ? '' : ' off') . '"><button class="btn' . ($o['kind'] === 'nap' ? ' ghost' : '') . '" name="do" value="' . e($o['key']) . '" type="submit"' . ($o['ok'] ? '' : ' disabled') . '>' . e($o['label']) . '</button>'
-        . '<small class="muted">' . e($o['cost']) . ($o['ok'] ? ' · ' . e(gclock_option_effect($u, $o)) : ' · ' . e($o['why'])) . '</small></div>';
+        . '<small class="muted">' . e($o['cost']) . ($o['ok'] ? ' · ' . e(gclock_option_effect($u, $o)) : ' · ' . e($o['why'])) . '</small>'
+        . (($o['note'] ?? '') !== '' ? '<small class="hov-short">' . ($o['kind'] === 'nap' ? '💤 ' : '🌙 ') . e($o['note']) . '</small>' : '') . '</div>';   // 3.0.01: a short night or a later nap gives less, said before the tap
 };
 require_once __DIR__ . '/includes/quests_view.php';
 $cnt = tasks_counts($u, false);
@@ -123,7 +124,7 @@ if (tea_open_for($u)) $tabs['tea'] = ['🫖', 'Tea'];   // opens the kettle page
       <?php if ($napOpts): ?><div class="hov-col"><h2>💤 Nap</h2><?php foreach ($napOpts as $o) echo $optHtml($o); ?></div><?php endif; ?>
     </div>
   </form>
-  <p class="help hov-note">Sleep jumps to 06:00, fills your energy and starts the next day. Crops, jars, pots and pal jobs move on with your days.</p>
+  <p class="help hov-note">Sleep jumps to 06:00 and starts the next day. Go to bed by midnight and it fills your energy; a later bedtime gives less (03:00 about half, after 06:00 nothing). Each nap in a day gives less than the one before. Crops, jars, pots and pal jobs move on with your days.</p>
 </section>
 <?php elseif ($T === 'tasks'): ?>
 <section class="box hov hov-tasks">

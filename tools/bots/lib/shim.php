@@ -33,3 +33,12 @@ function gvb_file_cache(string $file, callable $fn): array
     rename($tmp, $file);
     return $v;
 }
+
+/** Tracing (GVB_TRACE_PAY): one line per UPDATE of a gnome's Petals or XP: request method, page, the POST's do, the SQL, its values and the game functions on the stack. */
+function gvb_trace_pay(string $sql, array $params): void
+{
+    $chain = [];
+    foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 14) as $f) { $fn = $f['function'] ?? ''; if ($fn === 'gvb_trace_pay' || $fn === 'q') continue; $chain[] = $fn . '@' . basename((string)($f['file'] ?? '')) . ':' . ($f['line'] ?? 0); }
+    $req = $GLOBALS['GVB_REQ'] ?? [];
+    @file_put_contents(dirname(APP_ROOT) . '/pay_trace.log', json_encode([empty($_POST) ? (isset($req['eval']) ? 'EVAL' : 'GET') : 'POST', (string)($req['page'] ?? ''), (string)($_POST['do'] ?? ''), (int)($req['uid'] ?? 0), preg_replace('~\s+~', ' ', substr($sql, 0, 160)), array_slice(array_map('strval', $params), 0, 6), $chain], JSON_UNESCAPED_SLASHES) . "\n", FILE_APPEND);
+}
