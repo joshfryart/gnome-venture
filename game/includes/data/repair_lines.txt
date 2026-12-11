@@ -2,6 +2,8 @@
 # Read by includes/repair_leads.php (lead_stop_line). The mender is the stop's first active villager in slot order, a stop_folk row: no names live here.
 # state | personality (or any) | line
 # States: low (bar 0-33), held (a crate gate holds the bar), paid (a crate just handed in: the bar within 4 points of the paid gate), work (34-99), done (full).
+# Stop jobs (stop_jobs_on, a village with a repair job): held = the stage's materials are not handed over yet ({item} = what the stage needs), paid = they were
+# handed over today and no work is done yet; low, work and done go by the bar as before.
 # A personality's own lines win over the "any" lines of the same state. Tags: {folk} the mender, {place} the stop, {item} the crate (held only).
 # Max 140 characters, no em dash. Shown in curly quotes, like data/stop_chat.txt.
 low|any|Roof's been like that since my gran. Nobody's job, see.

@@ -9489,3 +9489,52 @@ body .mvn-tog .btn.mvn-lay[aria-pressed="true"] { background: #f0c85a; backgroun
 .mvn-tab tr.zero { color: var(--muted); opacity: .6; }
 .mvn-tab tbody th { font-weight: 600; }
 @media (max-width: 440px) { .mvn-tab .mvn-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } .mvn-tab th, .mvn-tab td { padding: 5px 5px; } }
+
+/* Stop jobs (claude/plan-stop-jobs.md section 8): the repair job's card. One block (includes/local.php local_job_block) used by the stop page's
+   "Repair job" panel, a Do here popover of the Here picture and the dock's hidden card; .jobline is the one-line form on the rest stop cards. */
+.jobpanel { margin: 10px 0 14px; }
+.jobpanel > .st-h { margin: 0 0 8px; }
+.jobp { text-align: left; min-width: 0; overflow-wrap: anywhere; }
+.jobp p { margin: 0 0 8px; }
+.jobp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.jobp-thing { font-size: 16px; line-height: 1.3; min-width: 0; }
+.jobp-stage { font-weight: 600; }
+.jobp-pips { display: inline-flex; gap: 4px; margin-left: auto; }
+.jobp-pips i { width: 18px; height: 8px; background: var(--surface-2); box-shadow: 0 0 0 2px var(--ol, var(--line)); }
+.jobp-pips i.on { background: var(--brand); }
+.jobp-pips i.now { background: var(--accent); }
+.jobp-step { margin: 0 0 10px; padding: 8px 10px; background: var(--surface-2); border: 1px solid var(--line); }
+.jobp-step:last-child { margin-bottom: 0; }
+.jobp-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.jobp-h .cost { margin-left: auto; white-space: nowrap; }
+.jobp-needs { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px; }
+.jobp-needs li { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 4px 8px; background: var(--surface); border: 1px solid var(--line); }
+.jobp-needs li.short { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-ink); }
+.jobp-needs li.has .jobp-n { color: var(--brand-ink); }
+.jobp-item { min-width: 0; }
+.jobp-n { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.jobp-form { margin: 0; }
+.jobp-btn { min-height: 44px; }
+.jobp-form .jobp-btn { width: 100%; justify-content: center; }
+.jobp .jobp-why { margin: 6px 0 0; }
+.jobp-ways { border: 0; margin: 0 0 8px; padding: 0; min-width: 0; display: grid; gap: 6px; }
+label.jobp-way { cursor: pointer; text-align: left; }
+label.jobp-way .choice-body { align-items: flex-start; text-align: left; }
+label.jobp-way::after { content: none; }
+label.jobp-way:has(input:checked) { border-color: var(--brand); background: var(--brand-soft); box-shadow: 0 -2px 0 0 var(--brand), -2px 0 0 0 var(--brand), 0 2px 0 0 var(--ol, var(--brand)), 2px 0 0 0 var(--ol, var(--brand)), inset 4px 0 0 0 var(--brand); }
+label.jobp-way:has(input:focus-visible) { outline: 2px solid var(--brand); outline-offset: 2px; }
+label.jobp-way.is-disabled { cursor: default; }
+.jobp-prog { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.jobp-prog progress { flex: 1 1 120px; max-width: 220px; }
+.jobp-brought, .jobp-done { font-weight: 600; }
+.jobp-done { padding: 8px 10px; background: var(--brand-soft); color: var(--brand-ink); border: 1px solid var(--brand-line); }
+.jobp-ruin { padding: 8px 10px; background: var(--accent-soft); color: var(--accent-ink); border: 1px solid var(--accent-line); }
+.jobline { margin: 4px 0 2px; padding: 6px 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; text-align: left; font-size: 13px; line-height: 1.35; border: 1px dashed var(--line); background: var(--surface); color: var(--ink); overflow-wrap: anywhere; }
+.jobline-t { flex: 1 1 180px; min-width: 0; }
+.jobline .btn { min-height: 44px; display: inline-flex; align-items: center; }
+.jobline--done { border-style: solid; }
+.jobpanel .jobp { max-width: 720px; margin: 0 auto; }
+form.choiceform.jobp-form { max-width: none; margin: 0; }
+dialog.isheet.dosheet .jobblock form.jobp-form.doacts { display: block; width: auto; max-width: none; margin: 0; }   /* the job's forms carry .doacts like every act card's buttons; keep their own layout */
+.jobp-more { max-width: 720px; margin: 6px auto 0; }
+.jobp-more > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }

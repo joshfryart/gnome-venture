@@ -11,7 +11,9 @@ $fails = 0;
 function ok(string $what, bool $cond, string $extra = ''): void { global $fails; echo ($cond ? 'ok   ' : 'FAIL ') . $what . ($cond ? '' : "  ($extra)") . "\n"; if (!$cond) $fails++; }
 function setg(string $k, string $v): void { set_setting($k, $v); setting('__reload__'); }
 $_SESSION = [];
-foreach (['stop_marks_open' => '1', 'stop_art_states_open' => '1', 'repair_items_on' => '1', 'repair_free_gates' => '4', 'mark_decay' => '0', 'game_clock_on' => '1'] as $k => $v) setg($k, $v);
+// stop jobs (claude/plan-stop-jobs.md): the crate holds and the bank only exist at a village with stop_jobs_on 0 (with it on, a village's crate is the bring of
+// its repair job: tests/stop_jobs.php). This suite keeps the cover of the hold / bank machinery, so it runs with the switch off.
+foreach (['stop_marks_open' => '1', 'stop_art_states_open' => '1', 'repair_items_on' => '1', 'repair_free_gates' => '4', 'mark_decay' => '0', 'game_clock_on' => '1', 'stop_jobs_on' => '0'] as $k => $v) setg($k, $v);
 ok('rb_load(repair_needs)', rb_load('repair_needs') && function_exists('repair_gate_filter'));
 $uid = (int)q_val("SELECT id FROM users WHERE username = 'sprout'");
 $U = fn() => q_one('SELECT * FROM users WHERE id = ?', [$uid]);

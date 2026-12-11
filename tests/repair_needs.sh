@@ -30,7 +30,7 @@ $l = q_one("SELECT l.* FROM locations l JOIN regions g ON g.id = l.region_id WHE
 $dw = (int)q_val("SELECT id FROM items WHERE slug = 'driftwood'");
 $cmd = $argv[2] ?? '';
 if ($cmd === 'setup') {
-    foreach (['stop_marks_open' => '1', 'stop_art_states_open' => '1', 'repair_items_on' => '1', 'nav_dock' => '1'] as $k => $v) set_setting($k, $v);
+    foreach (['stop_marks_open' => '1', 'stop_art_states_open' => '1', 'repair_items_on' => '1', 'nav_dock' => '1', 'stop_jobs_on' => '0'] as $k => $v) set_setting($k, $v);   // stop_jobs_on 0: the crate row and hold of a village (stop jobs: stop_jobs.sh posts crate.php as a bring)
     q("UPDATE expeditions SET status = 'done' WHERE user_id = ? AND status = 'active'", [$uid]);
     q('UPDATE users SET location_id = ?, region_id = ?, energy = 30, tour_step = 0, guest = 0, game_minute = 600, carry_minutes = 0 WHERE id = ?', [(int)$l['id'], (int)$l['region_id'], $uid]);
     foreach (['stop_prog', 'stop_marks', 'stop_log'] as $t) q("DELETE FROM $t WHERE user_id = ?", [$uid]);

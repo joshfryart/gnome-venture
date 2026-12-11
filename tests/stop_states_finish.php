@@ -179,6 +179,9 @@ ok('lasting marks off: no letter', stop_art_wren_check($uid, $pop) === [] && $no
 setg('stop_marks_open', '1'); $fresh();
 ok('the hub: no letter', stop_art_wren_check($uid, ['id' => 1, 'kind' => 'hub', 'region_id' => 0]) === []);
 // the event itself: a Repairs act that latches a village and lifts the area to Mending (mark_after)
+// stop jobs (claude/plan-stop-jobs.md): with stop_jobs_on 1 no act feeds Repairs at a village, so the three mark_after checks run with the switch off (the old
+// path, still there); the same event through the repair job's last work session is checked right after them.
+setg('stop_jobs_on', '0');
 $clean(); $relatch(); stop_art_wren_check($uid, $pop);
 $stamp((int)$clo['id']); $meter((int)$clo['id'], 99); $fresh();
 $act = null;
@@ -207,6 +210,22 @@ if (is_file(APP_ROOT . '/includes/area_rebuild.php') && setting('area_rebuild_on
     $want = array_merge(['is thriving'], $b15 ? [] : ['first cart'], ['Scaffolds', 'half mended', 'Market day']);
     $pos = array_map(function ($w) use ($new) { foreach ($new as $i => $t) if (str_contains($t, $w)) return $i; return -1; }, $want);
     ok('2.9.90: an act that passes 34 and 75: Thriving first, then the 34, 50 and 75 letters in order', !in_array(-1, $pos, true) && $pos === range(0, count($want) - 1) && count($new) === count($want), json_encode([$new, area_rb_tenths($uid, $na)]));
+}
+setg('stop_jobs_on', '1');
+// stop jobs: the work session that finishes stage 3 of Cloverholt's repair job latches Repairs and sends the same Mending letter at once
+ok('stop jobs: Cloverholt is a job place', function_exists('stop_job_work') && stop_job_place($clo));
+if (function_exists('stop_job_work') && stop_job_place($clo)) {
+    $clean(); q("DELETE FROM stop_prog WHERE user_id = ? AND k LIKE 'job:%'", [$uid]); $relatch(); stop_art_wren_check($uid, $pop);
+    $stamp((int)$clo['id']);
+    $need = stop_job_plan($uid, $clo)['units_need'];
+    foreach (['job:stage' => 2, 'job:brought' => 1, 'job:units' => $need - 1, 'job:v' => 1] as $k => $n) stop_prog_set($uid, (int)$clo['id'], $k, $n);   // one session (a win or a miss) finishes the job
+    q('UPDATE users SET location_id = ?, energy = 30, game_minute = 600, carry_minutes = 0 WHERE id = ?', [(int)$clo['id'], $uid]);
+    $GLOBALS['CURRENT_USER'] = $U(); $fresh();
+    [$okw, $msgw] = stop_job_work($U(), $clo, 0);
+    $n = $notes();
+    ok('stop jobs: the last work session latches Repairs at Cloverholt', $okw && isset(mark_latched($uid, (int)$clo['id'], true)['repairs']), $msgw);
+    ok('stop jobs: that latch lifts the area and sends the Mending letter at once', (count($n) === 2 || (count($n) === 3 && setting('area_rebuild_on') === '1' && str_contains($n[2], 'first cart'))) && str_contains((string)($n[1] ?? ''), 'is mending'), json_encode([$msgw, $n]));
+    q("DELETE FROM stop_prog WHERE user_id = ? AND k LIKE 'job:%'", [$uid]);
 }
 
 if ($PORT > 0) {

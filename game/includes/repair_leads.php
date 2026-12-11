@@ -168,6 +168,13 @@ function lead_stop_state(int $uid, array $loc): array
     $lid = (int)$loc['id'];
     if (isset(mark_latched($uid, $lid)['repairs'])) return ['done', ''];
     $bar = mark_bar_get($uid, $lid, 'repairs');
+    if (function_exists('mark_job_place') && mark_job_place($loc) && ($ju = q_one('SELECT * FROM users WHERE id = ?', [$uid])) && ($js = stop_job_state($ju, $loc)) && !$js['done'] && !$js['landmark']) {
+        // stop jobs: the mender talks about the repair job. held = the stage's materials are not handed over yet ({item} = what it needs);
+        // paid = they were handed over today and no work is done yet; else low / work by the bar, as before
+        if (!$js['brought']) { $item = lead_needs_text((array)$js['needs']); return ['held', $item !== '' ? $item : 'the materials']; }
+        if ((int)$js['units'] === 0 && q_val("SELECT 1 FROM stop_log WHERE user_id = ? AND location_id = ? AND day = ? AND act = 'job_bring' LIMIT 1", [$uid, $lid, gclock_my_date()])) return ['paid', ''];
+        return [$bar >= 34 ? 'work' : 'low', ''];
+    }
     if (function_exists('rb_fn') && rb_fn('repair_needs', 'repair_gate_state') && function_exists('repair_gates_on') && repair_gates_on()) {
         $s = repair_gate_state($uid, $loc);
         $paid = (int)($s['paid'] ?? $s[0] ?? 0);

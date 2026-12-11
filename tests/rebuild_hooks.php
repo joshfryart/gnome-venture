@@ -64,6 +64,7 @@ ok('fx: data-fx JSON, escaped', str_starts_with($at, ' data-fx="{') && !str_cont
 // A village with a plain act to do, and the gnome there.
 $reset();
 setg('stop_marks_open', '1');
+setg('stop_jobs_on', '0');   // stop jobs: the hooks below sit on the old pool (a tale or gossip at a village, mend_board feeding Repairs, the crate gate), which runs with the switch off
 $vloc = null; $act = null;
 foreach (q("SELECT * FROM locations WHERE kind = 'village' ORDER BY id")->fetchAll() as $cand) {
     $c = array_values(array_filter(stop_pool($cand, null, $uid)['offer'], fn($a) => in_array($a['kind'], ['gossip', 'lore'], true) && (int)$a['energy'] <= 1));
@@ -202,6 +203,6 @@ if ($allAbsent) {
     ok('mark_gate_filter: larder / cheer pass, not asked', mark_gate_filter($uid, $vloc, 'larder', 30, 9) === 9 && mark_gate_filter($uid, $vloc, 'cheer', 30, 9) === 9 && !$calls());
 } else echo "skip the stand-in part (the real files are there; their own suites test them)\n";
 $reset();
-setg('stop_marks_open', '0'); foreach ($SW as $k) q('DELETE FROM settings WHERE name = ?', [$k]); setting('__reload__');
+setg('stop_marks_open', '0'); foreach (array_merge($SW, ['stop_jobs_on']) as $k) q('DELETE FROM settings WHERE name = ?', [$k]); setting('__reload__');
 echo $fails ? "$fails FAILED\n" : "ok\n";
 exit($fails ? 1 : 0);

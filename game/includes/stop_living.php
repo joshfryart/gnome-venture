@@ -341,6 +341,7 @@ function stop_board_html(array $u, array $loc): string
         $h .= '<ul>';
         foreach ($rows as $r) {
             $a = stop_acts()[$r['act']] ?? null;
+            if (!$a && in_array((string)$r['act'], ['job_work', 'job_bring'], true)) $a = (string)$r['act'] === 'job_work' ? ['icon' => '🔨', 'name' => 'Worked on the repair job'] : ['icon' => '📦', 'name' => 'Brought materials for the repair job'];   // stop jobs: a step of the repair job
             if (!$a) continue;
             $h .= '<li><b>' . e((string)($r['gnome_name'] ?: $r['username'])) . '</b> · ' . e($a['icon'] . ' ' . $a['name']) . ' <small class="muted">' . e(date('j M', strtotime((string)$r['day']))) . '</small></li>';
         }
@@ -377,9 +378,11 @@ function stop_perk_body(array $u, array $node): string
     [$perks, $meters] = stop_perk_data($u, $node);
     $marks = stop_marks_active((int)$u['id']);
     $acts = [];   // meter => [[act row, amount], ...]: the acts on offer here now that raise it
+    $jobHere = $marks && mark_job_place($node);   // stop jobs: here Repairs moves only from the repair job, and Larder and Cheer points are scaled (stop_job_bar_pct)
+    $jobPct = $jobHere ? max(0, (int)(setting('stop_job_bar_pct') === '' ? 150 : setting('stop_job_bar_pct'))) : 100;
     foreach (stop_pool($node, null, (int)$u['id'])['offer'] as $a) {
         if (empty($a['slug']) || empty($a['name'])) continue;
-        foreach ($marks ? mark_act_moves($a, stop_type_of($node)) : stop_act_moves($a) as [$m, $amt]) if ($amt > 0) $acts[$m][] = [$a, $amt];
+        foreach ($marks ? mark_act_moves($a, stop_type_of($node), $node) : stop_act_moves($a) as [$m, $amt]) if ($amt > 0) $acts[$m][] = [$a, $jobHere ? max(1, intdiv($amt * $jobPct, 100)) : $amt];
     }
     $first = array_key_first($meters) ?? array_key_first(STOP_METERS);
     $doneToday = stop_done_today((int)$u['id'], (int)$node['id']);   // 2.8.64: each activity once a game day
@@ -420,8 +423,12 @@ function stop_perk_body(array $u, array $node): string
     }
     $h .= '</div>';
     foreach (STOP_METERS as $k => [$ico, $lab]) {
-        $h .= '<div class="pkacts" data-m="' . $k . '"><small class="muted">Acts here that raise ' . e($lab) . '</small>';
-        if (!empty($acts[$k])) {
+        $h .= '<div class="pkacts" data-m="' . $k . '"><small class="muted">' . ($jobHere && $k === 'repairs' ? 'Only the repair job raises ' . e($lab) . ' here' : 'Acts here that raise ' . e($lab)) . '</small>';
+        if ($jobHere && $k === 'repairs') {   // stop jobs: the job's own line (each finished stage is a third of the bar)
+            require_once __DIR__ . '/local.php';
+            $js = local_job($u, $node);
+            $h .= '<div class="pkact"><span class="pkthumb">🔨</span><span class="pkan">' . e($js ? local_job_line($js, $node) : 'The repair job') . '</span><em>' . ($js && !$js['done'] && !$js['landmark'] ? 'Stage ' . min(3, (int)$js['stage'] + 1) . '/3' : '') . '</em></div>';
+        } elseif (!empty($acts[$k])) {
             foreach ($acts[$k] as [$a, $amt]) {
                 $art = stop_act_art((string)($a['kind'] ?? ''), (string)$a['slug']);
                 $h .= '<div class="pkact">' . ($art !== '' ? '<img class="pkthumb" src="' . e(url($art)) . '" alt="" loading="lazy">' : '<span class="pkthumb">' . e((string)($a['icon'] ?? '')) . '</span>')

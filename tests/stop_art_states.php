@@ -218,12 +218,20 @@ ok('...data-sart-lid / now / max / state for the page script and tests', $attr($
 ok('...a real progressbar 0-100 with a text value', str_contains($c, 'role="progressbar" aria-label="Repairs" aria-valuemin="0" aria-valuemax="100" aria-valuenow="12" aria-valuetext="Repairs 12 of 100: Ruined"'), $c);
 ok('...the fill (no-script width 10%), the tick at 34 and the marks "work" and "fixed"', str_contains($c, 'class="sartc-fill sartw10" data-sfill="' . $pop['id'] . ':main" data-v="12" data-m="100"') && str_contains($c, 'class="sartc-tick"') && str_contains($c, '>work<') && str_contains($c, '>fixed<'), $c);
 ok('...Larder 40/100 and Cheer 0/100 as mini bars', str_contains($c, '40/100') && str_contains($c, '0/100') && str_contains($c, 'aria-valuetext="Larder 40 of 100"') && str_contains($c, 'aria-valuetext="Cheer 0 of 100"'), strip_tags($c));
-ok('...one next-step line: "Raise Repairs to 34 to get the scaffolding up (22 to go)."', str_contains($c, '<p class="sartc-next">Raise Repairs to 34 to get the scaffolding up (22 to go).</p>'), strip_tags($c));
+ok('...one next-step line (stop jobs: only the job moves Repairs here): "Finish stage 1 of the repair job to get the scaffolding up (22 to go)."', str_contains($c, '<p class="sartc-next">Finish stage 1 of the repair job to get the scaffolding up (22 to go).</p>'), strip_tags($c));
+setg('stop_jobs_on', '0'); $fresh();
+$c0 = stop_art_caption_html($uid, $pop, stop_art_layers($uid, $pop));
+ok('...stop_jobs_on 0: "Raise Repairs to 34 to get the scaffolding up (22 to go)." and no job line', str_contains($c0, '<p class="sartc-next">Raise Repairs to 34 to get the scaffolding up (22 to go).</p>') && !str_contains($c0, 'sartc-job'), strip_tags($c0));
+setg('stop_jobs_on', '1'); $fresh();
 ok('...no inline style (the CSP has no inline styles)', !str_contains($c, 'style='));
 $meter((int)$pop['id'], 46); $fresh();
+q("DELETE FROM stop_prog WHERE user_id = ? AND location_id = ? AND k LIKE 'job:%'", [$uid, (int)$pop['id']]);   // the bar was set by hand: the job reads its stage from it again
 $c = stop_art_caption_html($uid, $pop);
 ok('work: "🔨 Being worked on", "Repairs 46 of 100", the amber class, now 46', str_contains($c, 'sart-cap-work') && str_contains($c, '🔨 Being worked on') && str_contains($c, 'Repairs 46 of 100') && $attr($c, 'data-sart-now') === '46' && str_contains($c, 'sartw45'), strip_tags($c));
-ok('...next: "Fill Repairs to 100 to mend it for good (54 to go)."', str_contains($c, 'Fill Repairs to 100 to mend it for good (54 to go).'), strip_tags($c));
+ok('...next (stop jobs): "Finish the repair job to mend it for good (54 to go)." and the job line is on stage 2 of 3', str_contains($c, 'Finish the repair job to mend it for good (54 to go).') && str_contains($c, 'stage 2 of 3'), strip_tags($c));
+setg('stop_jobs_on', '0'); $fresh();
+ok('...stop_jobs_on 0, next: "Fill Repairs to 100 to mend it for good (54 to go)."', str_contains($c0 = stop_art_caption_html($uid, $pop), 'Fill Repairs to 100 to mend it for good (54 to go).'), strip_tags($c0));
+setg('stop_jobs_on', '1'); $fresh();
 $fresh();
 ok('home village under 34: "Being worked on" with its real Repairs (the floor), the same bar', str_contains($hc = stop_art_caption_html($uid, q_one('SELECT * FROM locations WHERE id = ?', [$home])), 'sart-cap-work') && $attr($hc, 'data-sart-now') === '0' && str_contains($hc, 'Repairs 0 of 100'), strip_tags($hc));
 $latch((int)$pop['id']); $fresh();
@@ -251,6 +259,7 @@ setg('stop_art_states_open', '1'); $fresh();
 $clean(); $fresh();
 
 echo "== the moment of change: flash lines from mark_after()\n";
+setg('stop_jobs_on', '0');   // stop jobs: acts that fill Repairs at a village are the path with the switch off; the job's own lines are the next block
 $clean(); $stamp((int)$clo['id']); $meter((int)$clo['id'], 30); $fresh();
 $act = null;
 foreach (stop_acts() as $a) if (mark_act_bars($a, stop_type_of($clo))[0] === 'repairs' && mark_base_points($a) >= 4) { $act = $a; break; }
@@ -264,6 +273,47 @@ setg('stop_art_states_open', '0'); $clean(); $stamp((int)$clo['id']); $meter((in
 $lines = mark_after($U(), $clo, $act, '', false);
 ok('off: no Wren lines', !preg_grep('/scaffolding|Wren pastes/', $lines), json_encode($lines));
 setg('stop_art_states_open', '1'); $fresh();
+setg('stop_jobs_on', '1');
+
+echo "== the moment of change with stop jobs on: the stages of the repair job\n";
+require_once APP_ROOT . '/includes/stop_jobs.php';
+require_once APP_ROOT . '/includes/local.php';
+$jclean = function () use ($uid) { q("DELETE FROM stop_prog WHERE user_id = ? AND k LIKE 'job:%'", [$uid]); q('DELETE FROM stop_log WHERE user_id = ?', [$uid]); };
+$cid = (int)$clo['id'];
+$uWas = $U();
+// the job at a stage, its materials handed over, one work unit short of the stage's end; the bar where the job puts it
+$jobAt = function (int $stage) use ($uid, $clo, $cid, $meter, $fresh, $jclean): void {
+    $jclean();
+    $need = stop_job_plan($uid, $clo)['units_need'];
+    foreach (['job:v' => 1, 'job:stage' => $stage, 'job:brought' => 1, 'job:units' => $need - 1] as $k => $n) stop_prog_set($uid, $cid, $k, $n);
+    $meter($cid, stop_job_bar($stage, $need - 1, $need)); $fresh(); mark_latched($uid, $cid, true);
+    q('UPDATE users SET energy = 30, game_minute = 600, carry_minutes = 0 WHERE id = ?', [$uid]);
+};
+$clean(); $stamp($cid);
+ok('Cloverholt is a job place', stop_job_place($clo));
+$jobAt(0);
+$lines = mark_after($U(), $clo, $act, '', false);
+ok('an act feeds no Repairs at a job place: no scaffolding line, the bar stays under 34', !preg_grep('/scaffolding|Wren pastes/', $lines) && mark_bar_get($uid, $cid, 'repairs') < 34, json_encode($lines));
+$c = stop_art_caption_html($uid, $clo);
+ok('the card has the job line where the crate row was, and the next step is stage 1 of the job', str_contains($c, 'class="sartc-crate sartc-job" id="crate"') && str_contains($c, 'data-job="work"') && str_contains($c, 'Finish stage 1 of the repair job to get the scaffolding up'), strip_tags($c));
+[$okW, $msgW] = stop_job_work($U(), $clo, 0);
+ok('stage 1 done (Repairs 34): "The scaffolding is up at Cloverholt. Wren has started a fresh drawing."', $okW && mark_bar_get($uid, $cid, 'repairs') === 34 && str_contains((string)$msgW, '🔨 The scaffolding is up at Cloverholt. Wren has started a fresh drawing.'), (string)$msgW);
+$fresh();
+ok('...the picture is Being worked on, the next step is to finish the job', stop_art_state($uid, $clo) === 'work' && str_contains(stop_art_caption_html($uid, $clo), 'Finish the repair job to mend it for good'));
+$jobAt(1);
+[$okW, $msgW] = stop_job_work($U(), $clo, 0);
+ok('stage 2 done (Repairs 67): no picture line, nothing changes to look at', $okW && mark_bar_get($uid, $cid, 'repairs') === 67 && !preg_match('/scaffolding|Wren pastes/', (string)$msgW), (string)$msgW);
+$jobAt(2);
+[$okW, $msgW] = stop_job_work($U(), $clo, 0);
+ok('stage 3 done, the latch: "Cloverholt is mended. Wren pastes the old drawing beside the new one."', $okW && isset(mark_latched($uid, $cid, true)['repairs']) && str_contains((string)$msgW, '🌟 Cloverholt is mended. Wren pastes the old drawing beside the new one.'), (string)$msgW);
+$fresh();
+ok('...the picture is Fixed and the job line says it is done (no button)', stop_art_state($uid, $clo) === 'fixed' && str_contains($c = stop_art_caption_html($uid, $clo), 'data-job="done"') && !str_contains($c, 'data-jobopen'), strip_tags($c));
+setg('stop_art_states_open', '0'); $clean(); $stamp($cid); $jobAt(0);
+[$okW, $msgW] = stop_job_work($U(), $clo, 0);
+ok('stop_art_states_open 0: the stage is done, no Wren lines', $okW && mark_bar_get($uid, $cid, 'repairs') === 34 && !preg_match('/scaffolding|Wren pastes/', (string)$msgW), (string)$msgW);
+setg('stop_art_states_open', '1');
+$jclean(); $clean(); $fresh(); mark_latched($uid, $cid, true);
+q('UPDATE users SET energy = ?, game_minute = ?, carry_minutes = ?, game_day = ? WHERE id = ?', [(int)$uWas['energy'], (int)$uWas['game_minute'], (int)$uWas['carry_minutes'], (int)$uWas['game_day'], $uid]);
 
 echo "== small markers\n";
 $clean(); $stamp((int)$pop['id']); $fresh();
@@ -311,6 +361,7 @@ echo "== 2.9.90 repair crates (repair_items_on 1, repair_needs.php): Maplewold i
 if (rb_load('repair_needs') && $act) {
     $gclean = function () use ($uid) { q("DELETE FROM stop_prog WHERE user_id = ? AND (k LIKE 'gate%' OR k = 'gatelesson')", [$uid]); $r = &repair_req(); $r = ['lines' => [], 'held' => []]; };
     $clean(); $gclean(); setg('stop_marks_open', '1'); setg('stop_art_states_open', '1'); setg('repair_items_on', '1'); setg('repair_free_gates', '4');
+    setg('stop_jobs_on', '0');   // stop jobs: crate holds, Wren's crate at gate 100 and the crate row are the machinery of the switch off (at a job place the job's bring replaces them: tests/stop_jobs.php)
     $stamp((int)$clo['id']); $meter((int)$clo['id'], 30); $fresh();
     $lines = mark_after($U(), $clo, $act, '', false);
     ok('gates on: crossing 34 in a tier 1 area is not held (the scaffolding line as before)', in_array('🔨 The scaffolding is up at Cloverholt. Wren has started a fresh drawing.', $lines, true), json_encode($lines));
@@ -328,6 +379,7 @@ if (rb_load('repair_needs') && $act) {
     setg('repair_items_on', '0'); $fresh();
     ok('switch back off: no crate row (the pin)', !str_contains(stop_art_caption_html($uid, $clo), 'sartc-crate'));
     $clean(); $gclean();
+    setg('stop_jobs_on', '1');
 } else echo "skip (repair_needs.php not there)\n";
 $clean();
 setg('stop_marks_open', '0');

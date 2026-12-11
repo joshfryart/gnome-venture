@@ -332,6 +332,41 @@ function stops_import_regional(): int
     return $n;
 }
 
+/** The nine regional contests whose blurb listed the moves the wrong way round (slug => [old blurb, new blurb]); stop_do() plays each move as beating the one before it. */
+const STOP_CONTEST_BLURB_FIX = [
+    'r_ca_top_spinning' => ['The children of the plaza wind their wooden tops with string and fling them at a chalk ring. A long spin outlasts a hop, a hop leaps a bump, and a bump knocks over a long spin.',
+        'The children of the plaza wind their wooden tops with string and fling them at a chalk ring. A hop lands on a long spin, a bump tips over a hop, and a long spin outlasts a bump.'],
+    'r_ca_hawk_lizard' => ['A hand game from the Cactusbristle Barrens. The hawk catches the lizard, the lizard hides under the cactus, and the cactus pricks the hawk.',
+        'A hand game from the Cactusbristle Barrens. The lizard slips away from the hawk, the cactus pricks the lizard, and the hawk perches on the cactus.'],
+    'r_sa_ombu_hands' => ['The ranch hands play this one on the bench under the lone ombú tree, on three. The ombú shelters you from the wind, the wind flattens the thistle, and the thistle creeps in under the ombú.',
+        'The ranch hands play this one on the bench under the lone ombú tree, on three. The wind shakes the ombú, the thistle rides the wind, and the ombú shades out the thistle.'],
+    'r_sa_ant_leaf_rain' => ['A hand game the forest children play under the dripping canopy. The ant carries off the leaf, the leaf shelters from the raindrop, and the raindrop washes away the ant.',
+        'A hand game the forest children play under the dripping canopy. The leaf falls on the ant, the raindrop knocks down the leaf, and the ant drinks up the raindrop.'],
+    'r_nwe_downs_kites' => ['When the wind comes over the downs, everyone with a kite climbs the tower hill. A loop tangles a dive, a dive cuts under a soar, and a soar rises over a loop.',
+        'When the wind comes over the downs, everyone with a kite climbs the tower hill. A dive cuts through a loop, a soar rises over a dive, and a loop tangles a soar.'],
+    'r_csa_kite_duel' => ['The kite-flyers challenge you from the windy ridge. A dive beats a climb, a climb beats a swerve, and a swerve beats a dive. Strings only tangle sometimes.',
+        'The kite-flyers challenge you from the windy ridge. A climb beats a dive, a swerve beats a climb, and a dive beats a swerve. Strings only tangle sometimes.'],
+    'r_csa_apricot_stones' => ['While they wait, travellers play with dried apricot stones from the mountain orchards. A flick beats a spin, a spin beats a scatter, and a scatter beats a flick.',
+        'While they wait, travellers play with dried apricot stones from the mountain orchards. A spin beats a flick, a scatter beats a spin, and a flick beats a scatter.'],
+    'r_ea_knucklebones' => ['Caravan folk toss little carved knucklebones on a blanket, and the way they land makes a camel, a horse or a sheep. A camel outlasts a horse, a horse outruns a sheep, and a sheep out-stubborns a camel.',
+        'Caravan folk toss little carved knucklebones on a blanket, and the way they land makes a camel, a horse or a sheep. A horse outruns a camel, a sheep out-stubborns a horse, and a camel outlasts a sheep.'],
+    'r_oc_cowrie_knucklebones' => ['Played on the verandah steps with five smooth cowrie shells. A toss beats a scoop, a scoop beats a catch, and a catch beats a toss. The grandmothers are terrifyingly good.',
+        'Played on the verandah steps with five smooth cowrie shells. A scoop beats a toss, a catch beats a scoop, and a toss beats a catch. The grandmothers are terrifyingly good.'],
+];
+
+/**
+ * An existing world keeps its stop_acts rows, so the corrected blurbs of data/stop_acts_regional.txt (a new world reads the file) are written
+ * here: only onto a row that still holds the old blurb exactly, so an admin edit is kept. Returns the rows changed. Once per world (bootstrap.php,
+ * marker stop_contest_blurbs_v).
+ */
+function stop_contest_blurbs_fix(): int
+{
+    $n = 0;
+    foreach (STOP_CONTEST_BLURB_FIX as $slug => [$was, $now]) $n += q('UPDATE stop_acts SET blurb = ? WHERE slug = ? AND blurb = ?', [$now, $slug, $was])->rowCount();
+    stop_acts(true);
+    return $n;
+}
+
 /** @return array<string, array> stop types by slug (active only) */
 function stop_types(bool $reload = false): array
 {
@@ -1196,6 +1231,22 @@ const STOPS_ALMANAC = [
     'Rest stops' => [36, "🪧 Every village on the road is a [b]rest stop[/b], and every rest stop is different: a market hamlet, an old mill, a wayfarers' inn, a moss shrine, a fishing jetty, a herb croft, a tinkers' workshop, an orchard camp, a ferry landing, a watchtower, a hot spring or a campfire clearing.\n\n[b]Stay a while.[/b] You can do up to three different things on a visit: haggle, fish, carry sacks, hear a tale, soak in a spring. Some cost a little energy; some are free; the rests are limited to a couple a day. Then walk on and come back later for more.\n\n[b]Time matters.[/b] Night fishing only works after dark, a rainy day brings the inn's stories, winter brings frost fairs and snow soaks. The 'Other times here' list shows what you are missing.\n\n[b]Villagers.[/b] Two or three named villagers live at each stop. Say hello once a day to become friends. They ask for errands: bring them something, carry a parcel to a villager at another stop, or walk a small friend to another stop.\n\n[b]Adopt a stop[/b] to look after it: hand in building materials and Petals over time and it grows a bench, a stall, a well and a hall for everyone. Your name goes on the plaque."],
     'Stamp passport' => [37, "🛂 Every rest stop gives you a [b]stamp[/b] on your first visit, drawn from the kind of stop it is. Open the [b]Passport[/b] (from any rest stop, or the Almanac's World tab) to see your stamps by region and by kind.\n\nSets pay out on their own: stamp 5, 15, 30, 60 and 100 stops; collect three of each kind; or every road stop in a region. Many sets also give you a [b]title[/b] to wear (choose it in the Almanac's Milestones tab)."],
 ];
+
+/**
+ * Stop jobs (claude/plan-stop-jobs.md section 8): the 'Rest stops' Almanac page while stop jobs are on. STOPS_ALMANAC keeps the page as it was (the
+ * text for stop_jobs_on 0); stops_almanac_jobs_sync() swaps the stored page between the two when the switch changes. An admin's own text is kept.
+ */
+const STOPS_ALMANAC_JOBS = "🪧 Every village on the road is a [b]rest stop[/b], and every rest stop is different: a market hamlet, an old mill, a wayfarers' inn, a moss shrine, a fishing jetty, a herb croft, a tinkers' workshop, an orchard camp, a ferry landing, a watchtower, a hot spring or a campfire clearing.\n\n[b]A short list.[/b] Each village and haven has one thing to do that only it offers, its services (a rest, a stall, a swap), and now and then a special. Each can be done once a game day. Some cost a little energy and game time; some are free.\n\n[b]Time matters.[/b] The special only turns up in the right weather, season or hour. The 'Other times here' list shows what you are missing.\n\n[b]The repair job.[/b] Every village and haven has one broken thing to mend, in three stages. For each stage, first [b]bring[/b] the materials from your Satchel and hand them over (no energy, no time). Then [b]work[/b]: pick how to go about it and put in a day of work, which costs energy and game time. A good day gets more of the stage done, and a slow day still counts. One day of work per game day at each stop. Farther regions ask for more materials and more days.\n\n[b]Repairs, Larder and Cheer.[/b] Only the repair job moves the Repairs bar: stage 1 puts the scaffolding up, and stage 3 mends the stop for good and its perk is yours. Larder and Cheer fill from the other things you do and buy there. At a haven in ruins, the rebuild is the repair job. Market towns keep their longer list, and there every activity still feeds a bar.\n\n[b]Villagers.[/b] Two or three named villagers live at each stop. Say hello once a day to become friends. They ask for errands: bring them something, carry a parcel to a villager at another stop, or walk a small friend to another stop.\n\n[b]Adopt a stop[/b] to look after it: hand in building materials and Petals over time and it grows a bench, a stall, a well and a hall for everyone. Your name goes on the plaque.";
+
+/** Bring the stored 'Rest stops' Almanac page in line with stop_jobs_on (run at boot when the switch changed; bootstrap.php). Only one of the two known texts is ever replaced. */
+function stops_almanac_jobs_sync(): void
+{
+    $on = stop_jobs_on();
+    [$want, $other] = $on ? [STOPS_ALMANAC_JOBS, STOPS_ALMANAC['Rest stops'][1]] : [STOPS_ALMANAC['Rest stops'][1], STOPS_ALMANAC_JOBS];
+    q("UPDATE encyclopedia_entries SET body = ? WHERE chapter = 'General' AND title = 'Rest stops' AND body = ?", [$want, $other]);
+    set_setting('stop_jobs_almanac_v', $on ? '1' : '0');
+    setting('__reload__');
+}
 
 /**
  * v1.0.0 wave 1 migration: copy the data files into the tables (stop types, activities, upgrade tiers, passport sets), give every village its

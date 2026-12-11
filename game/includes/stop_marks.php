@@ -161,6 +161,7 @@ function mark_bar_get(int $uid, int $locId, string $bar): int
         stop_prog_set($uid, $locId, 'meter:' . $bar, $n, ['d' => $today, 'mk' => 1]);
         return $n;
     }
+    if ($bar === 'repairs' && !empty($d['job']) && setting('stop_jobs_on') === '1') return max(0, min(99, $n));   // stop jobs: a bar the repair job wrote is work done, it does not decay (the next add by an act, with the switch off, drops the flag)
     return max(0, min(99, $n - max(0, (int)setting('mark_decay')) * $age));
 }
 

@@ -190,6 +190,7 @@ ok('setting off: no chip, no lines, no Wren, no count', town_chip_html($uid, $na
 setg('town_states_open', '1'); $fresh();
 
 echo "== the moment of change: flash lines from mark_after()\n";
+setg('stop_jobs_on', '0');   // stop jobs: an act that fills Repairs at a village is the path with the switch off; the job's own latch is the next block
 $clean(); $meter($others[0], 99); $fresh();
 $locA = q_one('SELECT * FROM locations WHERE id = ?', [$others[0]]);
 $act = null;
@@ -201,6 +202,32 @@ ok('latching a village lifts the town: "A cart got through to The Maplewold Mark
 ok('...and the town is Mending', town_state($uid, $na) === 'work');
 $lines = mark_after($U(), $locA, $act, '', false);
 ok('no line when nothing changes', !preg_grep('/cart got through|thriving again/', $lines), json_encode($lines));
+setg('stop_jobs_on', '1');
+
+echo "== the moment of change with stop jobs on: the last work session of the repair job\n";
+require_once APP_ROOT . '/includes/stop_jobs.php';
+$clean();
+q("DELETE FROM stop_prog WHERE user_id = ? AND k LIKE 'job:%'", [$uid]);
+q("DELETE FROM stop_log WHERE user_id = ?", [$uid]);
+ok('the village is a job place', stop_job_place($locA));
+$jpA = stop_job_plan($uid, $locA);
+// stage 3 of the job: materials handed over, one unit short of done
+foreach (['job:v' => 1, 'job:stage' => 2, 'job:brought' => 1, 'job:units' => $jpA['units_need'] - 1] as $k => $n) stop_prog_set($uid, $others[0], $k, $n);
+$meter($others[0], stop_job_bar(2, $jpA['units_need'] - 1, $jpA['units_need'])); $fresh();
+mark_latched($uid, $others[0], true);   // the latch of the block above is gone
+q('UPDATE users SET energy = 30 WHERE id = ?', [$uid]);
+ok('before: Run low', town_state($uid, $na) === 'ruin');
+$barA = mark_bar_get($uid, $others[0], 'repairs');
+ok('the bar stands where the job puts it, under 100 (' . $barA . ')', $barA >= 67 && $barA < 100 && !isset(mark_latched($uid, $others[0])['repairs']));
+$lines = mark_after($U(), $locA, $act, '', false);
+ok('an act does not feed Repairs at a job place: no cart line, the bar stays at ' . $barA . ', the town stays Run low', !preg_grep('/cart got through|thriving again/', $lines) && mark_bar_get($uid, $others[0], 'repairs') === $barA && town_state($uid, $na) === 'ruin', json_encode($lines));
+[$okW, $msgW] = stop_job_work($U(), $locA, 0);
+ok('the last work session goes through and latches Repairs', $okW && isset(mark_latched($uid, $others[0], true)['repairs']), (string)$msgW);
+ok('...and lifts the town: "A cart got through to ' . $town['name'] . '. The square is mending."', str_contains((string)$msgW, '🛒 A cart got through to ' . $town['name'] . '. The square is mending.'), (string)$msgW);
+$fresh();
+ok('...and the town is Mending', town_state($uid, $na) === 'work');
+q("DELETE FROM stop_prog WHERE user_id = ? AND k LIKE 'job:%'", [$uid]);
+q("DELETE FROM stop_log WHERE user_id = ?", [$uid]);
 
 echo "== pictures: a state twin, else the fixed picture\n";
 $scn = APP_ROOT . '/assets/img/scenes/';

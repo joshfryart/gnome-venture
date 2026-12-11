@@ -171,12 +171,15 @@ ok('dc 12: the number to roll (needs ' . $need . '+, or any roll)', (bool)array_
 ok('dc 30: out of reach (modifier ' . $m . ')', (bool)array_filter($chk(30), fn($t) => str_contains($t, 'out of reach')) || $m >= 10);
 ok('dc 0: no roll number', !array_filter(mark_flag_fx($uid, 'stop_check', ['u' => $u(), 'stat' => 'grit', 'dc' => 0, 'mod' => $m])['text'], fn($t) => str_contains($t, 'die') || str_contains($t, 'roll') || str_contains($t, 'reach')));
 ok('the bonus with its sign', (bool)array_filter($t12, fn($t) => $t === 'your Grit ' . ($m < 0 ? '−' . abs($m) : '+' . $m)), json_encode($t12));
-$village = (int)q_val("SELECT id FROM locations WHERE kind = 'village' ORDER BY id LIMIT 1 OFFSET 20");
-$vloc = q_one('SELECT * FROM locations WHERE id = ?', [$village]);
-$pool = stop_pool($vloc, null, $uid);
-$chkAct = null;
-foreach ($pool['offer'] as $a) if ($a['kind'] === 'check' && preg_match('/:\s*[1-9]\d*\s*:/', (string)$a['spec'])) { $chkAct = $a; break; }
-ok('the village offers a check', $chkAct !== null);
+// stop jobs: a village has a fixed menu (one signature act), so not every village offers a check. The first village from the 21st on whose menu has one.
+$chkAct = null; $village = 0; $vloc = null;
+foreach (q("SELECT * FROM locations WHERE kind = 'village' ORDER BY id LIMIT 200 OFFSET 20")->fetchAll() as $cand) {
+    $pool = stop_pool($cand, null, $uid);
+    foreach ($pool['offer'] as $a) if ($a['kind'] === 'check' && preg_match('/:\s*[1-9]\d*\s*:/', (string)$a['spec'])) { $chkAct = $a; break; }
+    if ($chkAct) { $vloc = $cand; $village = (int)$cand['id']; break; }
+}
+ok('a village offers a check (' . ($vloc['slug'] ?? '-') . ': ' . ($chkAct['slug'] ?? '-') . ')', $chkAct !== null);
+ok('...and it is a job place, so this is the fixed menu of stop jobs', $vloc !== null && stop_job_place($vloc));
 $moveTo($village);
 $hv = $get('town.php');
 ok('the page: a check shows "on the die" (or any roll) and "your <Stat>"', preg_match('/(needs \d+\+ on the die|any roll does it|out of reach)/', $hv) === 1 && preg_match('/your (Grit|Nimble|Hardiness|Lore|Charm|Luck|Wits|Heart)[a-z]* [+−]\d+/i', $hv) === 1, substr(strip_tags($hv), 0, 200));
@@ -201,6 +204,7 @@ ok('the other act is still new', $fxA($other)['tag'] !== []);
 
 echo "== 10. points preview = what the act awards; the best act for the lowest bar\n";
 $reset(); $latch('sees_itself_in_obsidian'); $latch('reads_the_leaves');
+setg('stop_jobs_on', '0');   // stop jobs: tales and gossip are off the village menu and no act feeds Repairs there, so this block keeps its cover of the old pool with the switch off; 10b below is the job place
 // a village that offers a plain act (a tale or gossip: no dice, no cost) so the real award can be compared with the preview
 $pvLoc = null;
 foreach (q("SELECT * FROM locations WHERE kind = 'village' ORDER BY id")->fetchAll() as $cand) {
@@ -241,6 +245,36 @@ q('DELETE FROM stop_marks WHERE user_id = ? AND bar <> ?', [$uid, 'cheer']);
 foreach (['repairs', 'larder'] as $b) db_insert('stop_marks', ['user_id' => $uid, 'location_id' => $village, 'bar' => $b, 'perk_key' => '', 'filled_on' => gclock_my_date(), 'latched_at' => now(), 'kept' => 0]);
 mark_held($uid, true); mark_latched($uid, $village, true); mkf_cache_reset();
 ok('latched bars are left out: the preview names no latched bar', !array_intersect_key(mkf_points_of($uid, $vloc, $a0), ['repairs' => 1, 'larder' => 1]));
+$reset();
+setg('stop_jobs_on', '1');
+
+echo "== 10b. the same two flags at a job place (stop jobs): no act feeds Repairs, so no preview names it and the best act is for Larder or Cheer\n";
+$reset(); $latch('sees_itself_in_obsidian'); $latch('reads_the_leaves');
+$jLoc = null; $jSig = null; $jPool = null;
+foreach (q("SELECT * FROM locations WHERE kind = 'village' ORDER BY id")->fetchAll() as $cand) {
+    if (!stop_job_place($cand) || (int)$cand['id'] === $village) continue;
+    $pp = stop_pool($cand, null, $uid);
+    $sg = array_values(array_filter($pp['offer'], fn($a) => ($a['job_slot'] ?? '') === 'signature'));
+    if ($sg) { $jLoc = $cand; $jSig = $sg[0]; $jPool = $pp; break; }
+}
+ok('a job place with its signature act on offer (' . ($jLoc['slug'] ?? '-') . ': ' . ($jSig['slug'] ?? '-') . ')', $jLoc !== null);
+$jid = (int)$jLoc['id'];
+$moveTo($jid);
+foreach (array_keys(MARK_BARS) as $b) ok("a fresh job place: $b is 0", mark_bar_get($uid, $jid, $b) === 0);
+$jPrev = mkf_points_of($uid, $jLoc, $jSig);
+ok('the preview of the signature is mark_points of it: ' . json_encode($jPrev), $jPrev == mark_points($uid, $jLoc, $jSig, '', false) && array_sum($jPrev) > 0);
+$noRep = true;
+foreach ($jPool['offer'] as $a) if (isset(mkf_points_of($uid, $jLoc, $a)['repairs'])) $noRep = false;
+ok('no act on the menu previews Repairs points', $noRep);
+mkf_cache_reset();
+$jBest = mkf_best_slug($uid, $jLoc, $jPool['offer']);
+ok('reads the leaves: all three bars at 0, Repairs is left out (only the repair job moves it) and an act is named for Larder or Cheer', $jBest[0] !== '' && in_array($jBest[1], ['larder', 'cheer'], true), json_encode($jBest));
+$jMax = 0; $jMaxSlug = '';
+foreach ($jPool['offer'] as $a) { if (in_array($a['kind'], ['buy', 'snack'], true)) continue; $n = mark_points($uid, $jLoc, $a, '', false)[$jBest[1]] ?? 0; if ($n > $jMax) { $jMax = $n; $jMaxSlug = (string)$a['slug']; } }
+ok('...the one with the most points for that bar (' . $jMaxSlug . ')', $jBest[0] === $jMaxSlug && $jMax > 0, json_encode($jBest));
+$jTagged = array_values(array_filter($jPool['offer'], fn($a) => str_contains(implode('', mark_flag_fx($uid, 'stop_act', ['u' => $u(), 'loc' => $jLoc, 'a' => $a, 'offer' => $jPool['offer']])['tag']), 'best for')));
+ok('exactly one act is marked "best for", and not for Repairs', count($jTagged) === 1 && $jTagged[0]['slug'] === $jMaxSlug && !str_contains(implode('', mark_flag_fx($uid, 'stop_act', ['u' => $u(), 'loc' => $jLoc, 'a' => $jTagged[0], 'offer' => $jPool['offer']])['tag']), 'Repairs'));
+$moveTo($village);
 $reset();
 
 echo "== 11. rest: the energy and health a rest will give\n";

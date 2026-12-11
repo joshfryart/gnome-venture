@@ -346,8 +346,10 @@ function mkf_best_slug(int $uid, array $loc, ?array $offer): array
     $lid = (int)$loc['id'];
     $latched = mark_latched($uid, $lid);
     $lowest = null;
+    require_once __DIR__ . '/stop_jobs.php';
+    $jobPlace = stop_job_place($loc);   // stop jobs: only the repair job moves Repairs there, so no act can be the best one for it
     foreach (array_keys(MARK_BARS) as $bar) {
-        if (isset($latched[$bar])) continue;
+        if (isset($latched[$bar]) || ($jobPlace && $bar === 'repairs')) continue;
         $v = mark_bar_get($uid, $lid, $bar);
         if ($lowest === null || $v < $lowest[1]) $lowest = [$bar, $v];
     }

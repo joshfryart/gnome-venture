@@ -114,6 +114,47 @@ Public functions (signatures may gain optional arguments, not lose these):
 
 `stop_menu.txt` 166 rows, `stop_jobs.txt` 166 rows, `stop_acts_sig.txt` 130 new acts (123 signatures, 7 specials); 43 signatures and 73 specials reuse existing regional acts. `tools/lint_stop_jobs.py claude/stop-jobs-stops.json ITEMS.txt` (ITEMS = `slug|category|name` lines from the items table) reports 0 problems. The loaders must accept these files as they are (fields trimmed; stages split on `~` and `;`).
 
+## 8c. As built by the engine (2026-12-11; where this differs from the sections above, this is what the code does)
+
+- Section 4, return values: `stop_job_bring()` and `stop_job_work()` return `[bool ok, string message]` exactly like `stop_do()` and `local_do()`. A refusal is `[false, why]`; they do not throw.
+- Section 4, state: `stop_job_state()` also returns `tier`, `bar` (Repairs now), `take` (text of what a hand-over would take) and `notes` (lines of a lazy step that just ran, for example Wren paying a bring). Each `needs` entry also has `token` and `text`. The first read of a stop writes the job rows (old-world step), so it is not a pure read.
+- Section 3: every row of the pool at a job place carries `job_slot` = `special`, `signature`, `service` or `tier`.
+- Section 4, log: a hand-over is logged in `stop_log` as act `job_bring`, kind `job` (work is `job_work`). An automatic bring (empty need, Wren's free crate) is not logged, gives no XP and is not a job step.
+- Section 4, work: the lasting marks for stop coins (F15) and a kinder check (F16) count for a work session; the daily charges A1 to A3 (first act free, re-roll) do not.
+- Section 5, multiplier: `stop_job_bar_pct` multiplies the Larder and Cheer points of acts (first and second bar, rounded down, at least 1). It does not multiply a Trail Sight feed (+3 / +1) or the +5 round bonus.
+- Section 5, round bonus: where no job step can be done (the job is finished, or a ruined haven), Larder + Cheer fed in one game day is the round.
+- Section 5: `mark_bar_add()` ignores any Repairs add at a job place that does not come from the job itself.
+- Section 6: every haven whose landmark has `ruined` = 1 has the landmark state; there is no per-gnome exemption in the code besides having finished the rebuild (then it is done and latched).
+- Section 7, stage: stage = the higher of (gates paid: 0 / 34 / 67) and (bar under 34 = 0, under 67 = 1, else 2). The bar rule is needed for tier 1 and 2, whose crate rows have no gate 34 / 67. `job:brought` = 1 when the gate of that stage is already paid (the last crate handed in but the bar not yet full).
+- Section 7, bar: the stored Repairs bar is never lowered. The job writes the larger of the stored bar and the formula of section 4.
+- Test hook: with the constant `GV_TEST_JOB_ROLL` defined, `$GLOBALS['gv_test_job_roll']` decides a work roll (tests only).
+
+## 8d. As built by the screen (2026-12-11)
+
+- The job's card is `local_job_block()` (local.php): the same HTML on the stop page (`#repairjob`, `.jobpanel`), in the Here picture's dialog and in the JSON reply. Its states (`data-job`): `bring`, `work`, `worked`, `wait` (closed, too late, no energy), `done`, `rebuild`.
+- The Here picture: the job is the first Do front (pseudo slug `_job`) until it is finished; a finished job leaves the fronts and the dock strip (its done line stays on the stop page and on the stop cards). At a haven the job is the first tile of the dock strip (dialog `hubpop-x-do-job`).
+- JSON reply of `_job_bring` / `_job_work` (card=do): the usual keys plus `bars` (the stop page's bar rows) and `job` {state, stage}. Dialogs carry `data-why` (too late, closed, no energy, not now) for a greyed dock tile.
+- Where the crate row was (stop-state card, Rest stop card): one job line with a button to the job. The job's two forms carry `.doacts` like every act card.
+- Stop page order at a job place: bars, Repair job, Do here, For sale, Services.
+- Almanac: the 'Rest stops' page follows the switch (`stops_almanac_jobs_sync()` in stops.php, one boot line in bootstrap.php, setting `stop_jobs_almanac_v`). `STOPS_ALMANAC` and `REPAIR_WHAT_IS` are unchanged for the off path.
+- repair_lines.txt: at a job place `held` = the bring list is not handed over, `paid` = handed over today and no work yet.
+- An open haven's art state card still reads "Fixed" while its job is open (haven art states are not changed here).
+
+## 8e. As changed by the test pass, CI shards 3 and 4 (2026-12-11)
+
+- `local_job()` (local.php) keeps the `notes` of a lazy step for the rest of the request. A page reads the job several times (tab badge, card, picture) and only the first read got the lines, so an old-world gnome whose first page finished a stage or latched the stop (Wren's free crate, kept work) saw "Mended" with no word why. `stop_job_state()` itself is unchanged.
+- `mkf_best_slug()` (stop_mark_flags.php, the "best for" tag of the perk Reads the Leaves) leaves Repairs out at a job place. No act feeds Repairs there, so with Repairs the lowest bar no act was ever tagged.
+- Nine reused regional contests listed their moves the wrong way round in the blurb (`stop_do()` plays each move as beating the one before it). `stop_acts_regional.txt` has the corrected blurbs; mechanics unchanged. For a world that already holds the rows: `STOP_CONTEST_BLURB_FIX` and `stop_contest_blurbs_fix()` in stops.php, one boot line, marker setting `stop_contest_blurbs_v`. Only a row still at the old text is changed (the rule of `upgrade_2758_stop_acts`).
+- Tests that keep cover of the old machinery set `stop_jobs_on` to 0 for those blocks and name the reason in a comment: stop_marks (point rules, latching by acts, crate hold), stop_art_states (lines from `mark_after`, the crate block), town_states (the lift from `mark_after`), rebuild_hooks, actfx (a tale or gossip), stop_mark_flags (section 10). Each of them also checks the job-place behaviour with the switch on.
+
+## 8f. As changed by the review (2026-12-11)
+
+- Section 3, offer: an act that an open step of Wren's Journey asks for by name (a step or its alt of kind `act`; today only `r_na_owl_hoot`, the alt of "The Great White Owl" in The Lighting) stays on offer at the job places the old pool had it (its stop types and region: Mossgate, Iciclecrest, Granitegate) while the step is open, with `job_slot` = `journey`. Without it the act was on no stop and the alt could not be done. `stop_job_journey_acts()` in stop_jobs.php. This is a fifth entry at those three stops until the step is done; if that is not wanted, the step's alt has to change instead.
+- Section 3, services: a world that already holds its `stop_acts` rows did not get `rope_yard` and `chowder_pot` (only an install reads `stop_acts.txt`), so its 23 workshops and jetties had no service. `stop_job_services_import()` adds the two rows once (boot line, marker `stop_jobs_serv_v`). As section 3 says, they are ordinary rows: with `stop_jobs_on` 0 they are in the old pool at workshops and jetties, so there the off path is not the same as before this work (seen on Birchhollow: the stall takes a place in the day's list).
+- Section 4: `_job_bring` and `_job_work` through `local_do()` are refused while a walk is on ("Finish your trip first."), as `game/crate.php` already did. Other stop acts are not changed.
+- Section 4, bar: the Repairs bar the job writes carries `job` = 1 in its `stop_prog` data, and `mark_bar_get()` does not apply `mark_decay` to it while `stop_jobs_on` is 1. The old-world step stamps the bar it takes over the same way.
+- Section 7: a village at 90 or more whose `gate:repairs` row was never written counts gate 100 as paid when repair crates are on (`job:brought` = 1 at stage 3). That is what the old first read did ("Wren left the last crate").
+
 ## 9. Rules for everyone working on this
 
 - Do not commit, push, or switch branches. Do not edit files outside your part without saying so.

@@ -145,7 +145,28 @@ ok('every thread reward names real items', (function () { foreach (stop_threads(
 // the perk circle by the world icon
 q('DELETE FROM stop_prog WHERE user_id = ?', [$lu]);
 ok('the circle shows at a stop even before a meter has moved, with a 0% list and no perk count', ($c0 = stop_perk_chip(me(), $lkLoc)) !== '' && str_contains($c0, 'pkchip') && !str_contains($c0, 'pkdot on'));
-ok('every active act moves a meter (v2.5.78)', ($nomove = array_keys(array_filter(stop_acts(), fn($a) => !stop_act_moves($a)))) === [], implode(',', array_slice($nomove, 0, 8)));
+// stop jobs: the sg_ acts (data/stop_acts_sig.txt) are offered only at a job place, which needs Lasting marks on, so the old meters never see them; their bars are in data/stop_act_bars.txt
+$sigAct = fn(array $a): bool => isset(stop_sig_slugs()[(string)$a['slug']]);
+ok('every active act moves a meter (v2.5.78), the signature acts of stop jobs aside', ($nomove = array_keys(array_filter(stop_acts(), fn($a) => !$sigAct($a) && !stop_act_moves($a)))) === [], implode(',', array_slice($nomove, 0, 8)));
+$sigs = array_filter(stop_acts(), $sigAct);
+$onMenu = [];
+foreach (stop_menu() as $m) foreach ([$m['sig'], $m['special']] as $sl) if ($sl !== '') $onMenu[$sl] = true;
+$barRows = [];   // sg_ slug => its rows in the bars table ([first bar, second bar] per stop type)
+foreach (mark_act_bar_table() as $k => $row) { [$sl] = explode('|', $k, 2); if (isset($sigs[$sl])) $barRows[$sl][] = $row; }
+$nobar = [];
+foreach ($sigs as $sl => $a) {
+    if (!isset($onMenu[$sl])) $nobar[] = "$sl (on no menu)";
+    elseif (empty($barRows[$sl]) || array_filter($barRows[$sl], fn($row) => !in_array($row[0], ['larder', 'cheer'], true))) $nobar[] = "$sl: " . json_encode($barRows[$sl] ?? null);
+}
+ok('every signature act of stop jobs (' . count($sigs) . ') is on a menu and has a row in stop_act_bars.txt whose first bar is Larder or Cheer', count($sigs) === 130 && $nobar === [], implode('; ', array_slice($nobar, 0, 6)));
+ok('no signature act is ever in the pool with Lasting marks off (the old meters)', (function () use ($sigs) {
+    $was = setting('stop_marks_open');
+    cfg(['stop_marks_open' => 0]);
+    $hit = [];
+    foreach (q("SELECT * FROM locations WHERE kind = 'village' ORDER BY id")->fetchAll() as $l) { $p = stop_pool($l, null, 0); foreach (array_merge($p['offer'], $p['later']) as $a) if (isset($sigs[(string)$a['slug']])) $hit[] = $a['slug']; }
+    cfg(['stop_marks_open' => $was]);
+    return $hit === [];
+})());
 stop_meter_add($lu, $lid, 'larder', 20);
 $chip = stop_perk_chip(me(), $lkLoc);
 ok('a circle shows once a meter has moved, with the meter list', str_contains($chip, 'pkchip') && str_contains($chip, 'Larder') && !str_contains($chip, 'pkdot on'));

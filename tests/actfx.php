@@ -108,6 +108,7 @@ act_fx_note(['k' => 'town', 'r' => 'win', 'i' => '🍰']); $toasts = [];
 ok('spot_fx_reply (town square card) gives the same key', (spot_fx_reply($toasts)['fx']['k'] ?? '') === 'town');
 
 echo "== a real stop act: stop_do notes it, flash carries it once, the JSON path takes it\n";
+setg('stop_jobs_on', '0');   // stop jobs: tales and gossip are off the village menu, so the plain act is tried on the old pool (switch off); the job place follows below
 $vloc = null; $act = null;
 q('UPDATE users SET game_minute = 600 WHERE id = ?', [$uid]);   // the stop's list can follow the hour: read it at the hour the acts are done
 foreach (q("SELECT * FROM locations WHERE kind = 'village' ORDER BY id")->fetchAll() as $cand) {
@@ -133,6 +134,38 @@ $go(); $_SESSION = [];
 stop_do($u(), $vloc, (string)$act['slug'], []);
 $toasts = take_toasts(); $r = here_fx_reply($toasts);
 ok('JSON path (no flash): the reply has fx with the act kind', ($r['fx']['k'] ?? '') === (string)$act['kind'], js($r));
+setg('stop_jobs_on', '1');
+
+echo "== stop jobs on: the signature act of a job place and the repair job carry fx the same way\n";
+require_once APP_ROOT . '/includes/stop_jobs.php';
+$vloc = null; $act = null;
+foreach (q("SELECT * FROM locations WHERE kind = 'village' ORDER BY id")->fetchAll() as $cand) {
+    if (!stop_job_place($cand)) continue;
+    $c = array_values(array_filter(stop_pool($cand, null, $uid)['offer'], fn($a) => ($a['job_slot'] ?? '') === 'signature' && $a['kind'] === 'check' && (int)$a['energy'] <= 1));
+    if ($c) { $vloc = $cand; $act = $c[0]; break; }
+}
+ok('a job place whose signature act is a check (' . ($vloc['slug'] ?? '-') . ': ' . ($act['slug'] ?? '-') . ')', $vloc !== null);
+$go(); $_SESSION = [];
+[$done, $msg] = stop_do($u(), $vloc, (string)$act['slug'], ['opt' => 0]);
+ok('stop_do of the signature goes through', $done, $msg);
+$n0 = count($_SESSION['flash'] ?? []);
+flash($msg);
+$f = $_SESSION['flash'][$n0]['fx'] ?? null;
+ok('the flash carries {k: check, r: win or miss, i} of the signature, the full payload', ($f['k'] ?? '') === 'check' && in_array($f['r'] ?? '', ['win', 'miss'], true) && ($f['i'] ?? '') === (string)$act['icon'] && array_keys($f) === ['k', 'r', 'i', 'latch', 'ms', 'crate'], js($f));
+flash('next'); ok('once: the next flash has none', !isset($_SESSION['flash'][$n0 + 1]['fx']));
+// the repair job: stage 1, materials in, no work done; one work session
+$jl = (int)$vloc['id'];
+q("DELETE FROM stop_prog WHERE user_id = ? AND location_id = ?", [$uid, $jl]); q('DELETE FROM stop_marks WHERE user_id = ? AND location_id = ?', [$uid, $jl]); mark_latched($uid, $jl, true);
+foreach (['job:v' => 1, 'job:stage' => 0, 'job:brought' => 1, 'job:units' => 0] as $k => $n) stop_prog_set($uid, $jl, $k, $n);
+$go(); $_SESSION = [];
+[$done, $msg] = stop_job_work($u(), $vloc, 0);
+ok('a work session on the repair job goes through', $done, $msg);
+$toasts = []; $r = here_fx_reply($toasts);
+ok('...and notes fx {k: job, r: win or miss, i: 🔨}', ($r['fx']['k'] ?? '') === 'job' && in_array($r['fx']['r'] ?? '', ['win', 'miss'], true) && ($r['fx']['i'] ?? '') === '🔨', js($r));
+[$done2, $msg2] = stop_job_work($u(), $vloc, 0);
+$toasts = []; $r = here_fx_reply($toasts);
+ok('a refused second session the same game day notes no fx', !$done2 && $r === [], js([$msg2, $r]));
+q("DELETE FROM stop_prog WHERE user_id = ? AND location_id = ?", [$uid, $jl]); q('DELETE FROM stop_marks WHERE user_id = ? AND location_id = ?', [$uid, $jl]); mark_latched($uid, $jl, true);
 
 echo "== the Do here strip: 'too late' tile reason (section 3)\n";
 $t0 = setting('game_clock_on');

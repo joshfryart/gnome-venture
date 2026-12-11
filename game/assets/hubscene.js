@@ -186,7 +186,7 @@
         [].slice.call(w.children).forEach(function (d) { if (d !== open) w.removeChild(d); });
         [].slice.call(nw.children).forEach(function (d) {
           if (open && d.id === open.id) {
-            ['data-done', 'data-energy', 'data-xname', 'data-xicon', 'data-late'].forEach(function (a) { if (d.hasAttribute(a)) open.setAttribute(a, d.getAttribute(a)); else open.removeAttribute(a); });
+            ['data-done', 'data-energy', 'data-xname', 'data-xicon', 'data-late', 'data-why'].forEach(function (a) { if (d.hasAttribute(a)) open.setAttribute(a, d.getAttribute(a)); else open.removeAttribute(a); });
             before = false; return;
           }
           if (open && before) w.insertBefore(d, open); else w.appendChild(d);
@@ -196,6 +196,17 @@
     }, 250);
   }
   window.gvXdoSync = xdoSync;
+  /* stop jobs: "Open the job" on a card (the stop-state card, the Rest stop popover: includes/local.php local_job_line_html) opens the repair job's card when
+     this page holds one (a Do front of the picture, or the dock's hidden card); else the link goes to the stop page's panel. */
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest ? ev.target.closest('a[data-jobopen]') : null;
+    if (!a || ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey) return;
+    var jb = document.querySelector('main dialog .jobblock'), dlg = jb ? jb.closest('dialog') : null;
+    if (!dlg) return;
+    ev.preventDefault(); ev.stopPropagation();
+    document.querySelectorAll('dialog.hubpop[open]').forEach(function (o) { if (o !== dlg && o.close) o.close(); });
+    if (window.gvOpenDlg) window.gvOpenDlg(dlg); else if (dlg.showModal && !dlg.open) dlg.showModal();
+  }, true);
   /* v2.5.67: a Do here / Stall popover posts in place: the activity comes back with what happened at the top (instead of the page reloading and the result landing
      in a banner behind the popover). Without script the form posts as before and the result is flashed. */
   document.addEventListener('submit', function (ev) {
@@ -211,6 +222,12 @@
       if (res.html) {
         box.innerHTML = res.html; var r = box.querySelector('.doresult'); if (r && r.scrollIntoView) r.scrollIntoView({ block: 'nearest' });
         if (res.fx && window.gvActFx) window.gvActFx(res.fx, r || box);   // 2.9.90: the act effect (assets/actfx.js) by the result line, which is already shown
+        if (res.job) {   /* stop jobs: the repair job's card came back (a hand-over or a day of work): the stop page's panel head and bars follow, and a card on the picture loses "done" when a new stage opened */
+          var jp = box.closest('.jobpanel'), jd = box.closest('dialog');
+          if (jp) jp.setAttribute('data-job', res.job.state);
+          var jb = document.querySelector('main .jobbars'); if (jb && typeof res.bars === 'string') jb.innerHTML = res.bars;
+          if (jd && !box.querySelector('.dodone')) jd.removeAttribute('data-done');
+        }
         var dlg = box.closest('dialog');   /* 2.8.64: done today (each activity once a game day): its spot dims and the dock's Do here strip shows it as done */
         if (dlg && box.querySelector('.dodone')) {
           dlg.setAttribute('data-done', '1');

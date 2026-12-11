@@ -441,7 +441,7 @@
       var ds = [].slice.call(document.querySelectorAll('main dialog[data-xname], main .hxdo a[data-xhref]')), en = D.plate && D.plate.energy ? +D.plate.energy[0] : -1;   /* 2.9.89: all of them (it was the first three), read again at every draw; 2.9.90: the 📦 crate tile (a link, first) */
       o.menu = ds.map(function (e) {
         if (e.hasAttribute('data-xhref')) return { label: e.getAttribute('data-xname'), icon: e.getAttribute('data-xicon') || '📦', href: e.getAttribute('data-xhref'), menu: [], why: '', badge: '', mlabel: '', remote: {}, cands: [] };   /* 2.9.90: goes to the stop card's crate row */
-        var cost = parseInt(e.getAttribute('data-energy'), 10) || 0, why = e.hasAttribute('data-done') ? 'done today' : e.hasAttribute('data-late') ? 'too late' : (cost > 0 && en >= 0 && en < cost ? 'no energy' : '');   /* 2.8.64: done in place today = done (once a game day); 2.9.89: not enough energy for it; 2.9.90: it would run past closing */
+        var cost = parseInt(e.getAttribute('data-energy'), 10) || 0, why = e.hasAttribute('data-done') ? 'done today' : e.hasAttribute('data-late') ? 'too late' : e.hasAttribute('data-why') ? e.getAttribute('data-why') : (cost > 0 && en >= 0 && en < cost ? 'no energy' : '');   /* 2.8.64: done in place today = done (once a game day); 2.9.89: not enough energy for it; 2.9.90: it would run past closing */
         return { label: e.getAttribute('data-xname'), icon: e.getAttribute('data-xicon') || 'dohere', href: '', menu: [], why: why, whyLong: why === 'too late' ? e.getAttribute('data-late') : '', badge: '', mlabel: '', remote: {}, cands: [], rem: remKey({ dlg: e }) };
       });
       o.big = true;   // a long list pages (stripHTML), finger-sized tiles
@@ -450,6 +450,10 @@
     }
     if (a.remote && a.remote.townDo) {   /* 2.9.89: town.php: every thing the page offers to do, read from the page at each draw (after an in-place swap too) */
       var tm = [];
+      [].forEach.call(document.querySelectorAll('main .jobpanel[data-jobname]'), function (p) {   /* stop jobs: the repair job's panel on the stop page, first; the tile goes to it (worked today or not now: greyed; a finished job: no tile) */
+        var st = p.getAttribute('data-job'); if (st === 'done') return;
+        tm.push({ label: p.getAttribute('data-jobname'), icon: '🔨', href: '#' + p.id, menu: [], why: st === 'worked' ? 'done today' : st === 'wait' ? 'not now' : '', badge: '', mlabel: '', remote: {}, cands: [] });
+      });
       [].forEach.call(document.querySelectorAll('main button.docard'), function (b) {   // a rest stop's activity cards: the card opens its sheet; done today = disabled, not now = aria-disabled
         var lb = b.querySelector('.gcard__label'), nm = (lb ? lb.textContent : b.textContent).replace(/\s+/g, ' ').trim();
         tm.push({ label: nm, icon: 'dohere', href: '', menu: [], why: b.disabled ? 'done today' : b.getAttribute('aria-disabled') === 'true' ? 'not now' : '', badge: '', mlabel: '', remote: {}, cands: [], rem: remKey({ node: b }) });

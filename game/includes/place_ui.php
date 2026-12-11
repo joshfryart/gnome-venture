@@ -369,6 +369,7 @@ function stop_slim_card_html(array $u, array $node, bool $hub, string $msg = '',
     $h = '<div class="st-slim">' . ($msg !== '' ? '<p class="' . ($ok ? 'good' : 'bad') . '" role="status">' . e($msg) . '</p>' : '')
         . '<p class="st-sumline"><b>' . $stamps . '</b>/' . $total . ' stops stamped' . ($here ? ' · ✅ here' : '') . '</p>'
         . '<progress max="' . max(1, $total) . '" value="' . $stamps . '" aria-label="Road stops stamped"></progress>';
+    if (!$hub && function_exists('stop_job_place') && stop_job_place($node)) { require_once __DIR__ . '/local.php'; $h .= local_job_line_html($u, $node); }   // stop jobs: the repair job in one line (where the crate row was; '' with stop_jobs_on 0 and at a town)
     if ($P) {   // tabs without script: a radio per tab, the checked one shows its panel (assets/style.css .st-tabs)
         $h .= '<div class="st-tabs">';
         foreach ($P as $k => $_) $h .= '<input type="radio" class="vh" name="sttab" id="stt-' . $k . '"' . ($k === $cur ? ' checked' : '') . '>';

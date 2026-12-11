@@ -102,7 +102,7 @@ $reset = function () use ($uid): void {
     mark_held($uid, true);
 };
 $find = function (callable $want, ?int $only = null) use ($uid): array {
-    $locs = $only ? [q_one('SELECT * FROM locations WHERE id = ?', [$only])] : q("SELECT * FROM locations WHERE kind = 'village' ORDER BY id")->fetchAll();
+    $locs = $only ? [q_one('SELECT * FROM locations WHERE id = ?', [$only])] : q("SELECT * FROM locations WHERE kind IN ('village', 'market') ORDER BY CASE kind WHEN 'village' THEN 0 ELSE 1 END, id")->fetchAll();   // stop jobs: a village's fixed menu has no 2 energy check act; a market town keeps the old pool (same closing hour)
     foreach ($locs as $l) {
         if (!$l) continue;
         q('UPDATE users SET location_id = ? WHERE id = ?', [(int)$l['id'], $uid]);
@@ -120,7 +120,7 @@ $go = function (array $l, int $minute) use ($uid, $reset): void {
 };
 $reset();
 [$vl, $va] = $find(fn($a) => $a['kind'] === 'check' && (int)$a['energy'] === 2);
-ok('a village offering a 2 energy check act (' . ($vl['name'] ?? '-') . ', ' . ($va['slug'] ?? '-') . ')', $vl !== null);
+ok('a rest stop (village or market town) offering a 2 energy check act (' . ($vl['name'] ?? '-') . ', ' . ($va['slug'] ?? '-') . ')', $vl !== null);
 if ($vl) {
     $go($vl, 21 * 60 + 16);
     [$okd, $msg] = stop_do($u(), $vl, (string)$va['slug'], ['opt' => '0']);

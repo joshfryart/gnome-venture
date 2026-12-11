@@ -70,7 +70,7 @@ const gone = async (p) => p.evaluate(() => !document.querySelector('.afx, .afx-b
     await p.mouse.move(5, 5); await p.mouse.down(); await p.mouse.up();
     ck(`${tag} pointerdown removes it`, await gone(p));
     // every kind plays something, none throws
-    const kinds = ['check', 'craft', 'tend', 'contest', 'pick', 'power', 'collect', 'lore', 'rest', 'buy', 'snack', 'swap', 'seedswap', 'gossip', 'thread', 'mend_board', 'tidy_yard', 'fill_shelf', 'hang_lanterns', 'town', 'read', 'quiz', 'crate'];
+    const kinds = ['check', 'craft', 'tend', 'contest', 'pick', 'power', 'collect', 'lore', 'rest', 'buy', 'snack', 'swap', 'seedswap', 'gossip', 'thread', 'mend_board', 'tidy_yard', 'fill_shelf', 'hang_lanterns', 'town', 'read', 'quiz', 'crate', 'job'];   // job: a work session on the repair job (stop jobs)
     const counts = await p.evaluate((kinds) => kinds.flatMap(k => ['win', 'miss'].map(r => { window.gvActFx({ k, r, i: '🔨', crate: k === 'crate' ? 1 : 0 }, document.querySelector('.hubscene')); const n = document.querySelectorAll('.afx .afx-i').length; return [k + '/' + r, n]; })), kinds);
     ck(`${tag} each act kind (and town square act, crate) plays 1-8 emoji`, counts.every(([, n]) => n >= 1 && n <= 8), counts.filter(([, n]) => n < 1 || n > 8));
     await p.mouse.down(); await p.mouse.up();

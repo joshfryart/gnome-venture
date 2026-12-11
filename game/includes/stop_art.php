@@ -269,6 +269,8 @@ function stop_art_info(int $uid, array $node): array
     $means = $bit('larder', 'Larder', 'crates and sacks by the door') . ' ' . $bit('cheer', 'Cheer', 'bunting and lanterns');
     if ($st === 'fixed') $next = 'Mended for good. Nothing here can fall back.';
     elseif ($haven) $next = $st === 'ruin' ? 'Take on the repair here to start mending it.' : 'Finish the repair stages to make it safe.';
+    elseif (mark_job_place($node)) $next = $st === 'work' ? 'Finish the repair job to mend it for good (Repairs ' . $rep . ' of 100).'   // stop jobs: Repairs moves only from the job's three stages
+        : 'Finish stage 1 of the repair job to get the scaffolding up (Repairs ' . $rep . ' of ' . STOP_ART_WORK_AT . ').';
     elseif ($st === 'work' && $rep < STOP_ART_WORK_AT) $next = 'Fill Repairs to 100 to mend it for good (Repairs ' . $rep . ' of 100). You know this place well, so the work has started.';
     elseif ($st === 'work') $next = 'Fill Repairs to 100 to mend it for good (Repairs ' . $rep . ' of 100).';
     else $next = 'Raise Repairs to ' . STOP_ART_WORK_AT . ' to get the scaffolding up (Repairs ' . $rep . ' of ' . STOP_ART_WORK_AT . ').';
@@ -359,6 +361,10 @@ function stop_art_card_html(int $uid, array $node, array $layers = []): string
             . '<span class="sartc-tick' . ($haven ? ' sartc-tick-h' : '') . '" aria-hidden="true"></span></div>'
             . '<p class="sartc-marks" aria-hidden="true"><span class="sartc-mwork' . ($haven ? ' sartc-tick-h' : '') . '">work</span><span class="sartc-mfixed">fixed</span></p>';
         if ($gate && ($crate = (string)repair_gate_row_html($uid, $node)) !== '') $h .= '<div class="sartc-crate" id="crate">' . $crate . '</div>';   // 2.9.90: the crate row under the Repairs bar
+    }
+    if (mark_job_place($node) && ($ju = q_one('SELECT * FROM users WHERE id = ?', [$uid]))) {   // stop jobs: the repair job in one line, where the crate row was (a village, and a haven with a job)
+        require_once __DIR__ . '/local.php';
+        if (($jl = local_job_line_html($ju, $node)) !== '') $h .= '<div class="sartc-crate sartc-job" id="crate">' . $jl . '</div>';
     }
     $held = mark_latched($uid, $lid);
     $chips = '';

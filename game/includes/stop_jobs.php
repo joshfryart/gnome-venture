@@ -173,7 +173,56 @@ function stop_job_pool(array $loc, array $now, int $uid = 0): array
         require_once __DIR__ . '/village_quests.php';
         if (($vqa = village_quest_pool_act($uid, $loc)) && !in_array($vqa['slug'], array_column($offer, 'slug'), true)) array_unshift($offer, $vqa);
     }
+    foreach (stop_job_journey_acts($uid) as $jslug) {   // an act a step of Wren's Journey asks for by name stays on offer where the old pool had it (its stop types, its region), or the step could never be done
+        $ja = $acts[$jslug] ?? null;
+        if (!$ja || (int)$ja['tier'] > 0 || isset($sigSlugs[$jslug]) || in_array($jslug, array_column($offer, 'slug'), true) || in_array($jslug, array_column($later, 'slug'), true)) continue;
+        $ts = array_map('trim', explode(',', (string)$ja['types']));
+        if (!in_array($type, $ts, true)) continue;
+        $rg = array_filter(array_map('trim', explode(',', (string)($ja['region'] ?? ''))));
+        if ($rg && !in_array($region, $rg, true)) continue;
+        if (stop_cond_parse((string)$ja['cond']) === [] || stop_cond_ok((string)$ja['cond'], $now)) $offer[] = $ja + ['job_slot' => 'journey'];
+        else $later[] = $ja + ['job_slot' => 'journey'];
+    }
     return ['offer' => $offer, 'later' => $later, 'tiers' => $lockedUp, 'happening' => stop_happenings()[(string)($now['hp'] ?? '')] ?? null];
+}
+
+/**
+ * The stop acts that open steps of the gnome's Journey (journey_v2.php: a step or its alt of kind `act`, spec = the act's slug) ask for by name.
+ * The fixed menu would leave such an act on no stop at all, so stop_job_pool() keeps it on offer while the step is open. [] with the Journey off.
+ */
+function stop_job_journey_acts(int $uid): array
+{
+    if ($uid < 1 || setting('journey_v2_open') !== '1') return [];
+    require_once __DIR__ . '/journey_v2.php';
+    if (!journey_v2_on()) return [];
+    $out = [];
+    foreach (journey_v2_open_tasks($uid, ['act']) as $t) {
+        if ((string)$t['kind'] === 'act' && (string)$t['spec'] !== '') $out[(string)$t['spec']] = true;
+        $alt = journey_v2_alt($t);
+        if ($alt && $alt[0] === 'act' && $alt[1] !== '') $out[$alt[1]] = true;
+    }
+    return array_keys($out);
+}
+
+/**
+ * The two services stop jobs added to data/stop_acts.txt so that every stop type has one (plan section 3: rope_yard at workshops, chowder_pot at
+ * jetties). A new world reads the file at install; a world that already holds its stop_acts rows gets the two here (bootstrap.php, once, marker
+ * stop_jobs_serv_v). Adds what is missing, never changes a row. Returns the rows added.
+ */
+function stop_job_services_import(): int
+{
+    require_once __DIR__ . '/stops.php';
+    $n = 0;
+    foreach (stops_file_rows('stop_acts.txt') as $r) {
+        if (count($r) < 12 || !in_array($r[0], ['rope_yard', 'chowder_pot'], true) || q_val('SELECT 1 FROM stop_acts WHERE slug = ?', [$r[0]])) continue;
+        try {
+            db_insert('stop_acts', ['slug' => $r[0], 'name' => $r[1], 'icon' => $r[2], 'types' => $r[3], 'cond' => $r[4], 'tier' => (int)$r[5], 'kind' => $r[6], 'energy' => (int)$r[7],
+                'spec' => $r[8], 'win' => $r[9], 'lose' => $r[10], 'blurb' => $r[11], 'line_win' => $r[12] ?? '', 'line_lose' => $r[13] ?? '']);
+            $n++;
+        } catch (PDOException $e) { /* made by another request */ }
+    }
+    stop_acts(true);
+    return $n;
 }
 
 // ---------------------------------------------------------------- the store
@@ -275,7 +324,7 @@ function stop_job_bar_move(array $u, array $loc, int $to, bool $latch): array
             rb_fx_note(['latch' => 'repairs']);
         }
     } elseif ($to > $cur) {
-        stop_prog_set($uid, $lid, 'meter:repairs', min(99, $to), ['d' => gclock_my_date(), 'mk' => 1]);
+        stop_prog_set($uid, $lid, 'meter:repairs', min(99, $to), ['d' => gclock_my_date(), 'mk' => 1, 'job' => 1]);   // job: the work done stays done, mark_decay does not lower it (mark_bar_get)
     } else {
         return $lines;
     }
@@ -296,7 +345,9 @@ function stop_job_convert(int $uid, array $loc, array $jp): void
         $stage = 3; $brought = 0; $units = 0;
     } else {
         $bar = mark_bar_get($uid, $lid, 'repairs');
-        $paid = (int)repair_prog_n($uid, $lid, 'gate:repairs');   // 0 when the stop never had gates
+        $paidRow = repair_prog_n($uid, $lid, 'gate:repairs');   // null when the stop never had gates, or its gates were never read
+        $paid = (int)$paidRow;
+        if ($paidRow === null && $bar >= 90 && ($loc['kind'] ?? '') === 'village' && repair_gates_on()) $paid = 100;   // the old first read of a village at 90 or more: "Wren left the last crate" (repair_gate_paid); the job keeps that gift
         $byGate = $paid >= 67 ? 2 : ($paid >= 34 ? 1 : 0);
         $byBar = $bar < 34 ? 0 : ($bar < 67 ? 1 : 2);   // a gate the tier does not have, or gates that were off: the bar says where the work stands
         $stage = max($byGate, $byBar);
@@ -304,6 +355,7 @@ function stop_job_convert(int $uid, array $loc, array $jp): void
         $bank = repair_bank($uid, $lid);
         $units = (int)round(max(0, $bar - STOP_JOB_BASE[$stage]) / 33 * $need) + (int)round($bank / 33 * $need);
         $units = max(0, min($need, $units));
+        if ($bar > 0) stop_prog_set($uid, $lid, 'meter:repairs', $bar, ['d' => gclock_my_date(), 'mk' => 1, 'job' => 1]);   // the job's bar from here on: it does not decay (mark_bar_get)
     }
     stop_job_put($uid, $lid, 'stage', $stage);
     stop_job_put($uid, $lid, 'brought', $brought);

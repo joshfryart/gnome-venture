@@ -128,6 +128,8 @@
       case 'swap': case 'seedswap': return [[span(ic, 'afx-arc afx-n1 afx-t6'), span(ic, 'afx-arc afx-arcR afx-n2 afx-t6')], 700];
       case 'gossip': return [[span('💬', 'afx-s afx-n4 afx-pop afx-t3', 'bell'), span('💬', 'afx-s afx-n5 afx-pop afx-w3 afx-t4', 'bell')], 700];
       case 'thread': return [[span('📜', 'afx-m afx-flip afx-t8')], 800];
+      case 'job': if (miss) return [[span('🔨', 'afx-m afx-shake afx-t3 afx-x2'), span('💨', 'afx-s afx-n2 afx-rise afx-w2 afx-t4')], 600];   /* stop jobs: a day of work on the repair job (a slow day: the check's miss; a good day: the hammer of mend_board) */
+      /* falls through */
       case 'mend_board': return [[span('🔨', 'afx-m afx-swing afx-t2 afx-x3'), span('✨', 'afx-b afx-n3 afx-burst afx-w6 afx-t2')], 800];
       case 'tidy_yard': return [many('🪵', 3, 'afx-s afx-drop afx-t5'), 800];
       case 'fill_shelf': return [many('🧺', 3, 'afx-s afx-sweep afx-t5'), 800];

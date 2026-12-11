@@ -34,7 +34,9 @@ if ($cmd === 'go') {
     }
     echo "ok\n"; exit;
 }
-foreach (['stop_marks_open' => '1', 'stop_art_states_open' => '1', 'nav_dock' => '1'] as $k => $v) set_setting($k, $v);
+// stop jobs (claude/plan-stop-jobs.md): this suite is about an act that feeds Repairs and the crate row on the card, which a village only has with stop_jobs_on 0
+// (the job's own card and its in-place bar are covered by stop_jobs.sh)
+foreach (['stop_marks_open' => '1', 'stop_art_states_open' => '1', 'nav_dock' => '1', 'stop_jobs_on' => '0'] as $k => $v) set_setting($k, $v);
 q("UPDATE expeditions SET status = 'done' WHERE user_id = ? AND status = 'active'", [$uid]);
 $home = (int)q_val('SELECT home_village_id FROM users WHERE id = ?', [$uid]);
 foreach (q("SELECT * FROM locations WHERE kind = 'village' AND id <> ? ORDER BY id", [$home])->fetchAll() as $l) {
