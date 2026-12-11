@@ -1,107 +1,120 @@
-# Coverage: what the bots really touch
+# Coverage: what the bots really touch (round 2)
 
 Status words:
 
-- **COVERED**: a role does this on purpose, through the page's own POST handler, and the pilot shows it happening.
-- **SHALLOW**: touched, but only by "open the page and press one of the buttons it shows" (no plan behind it), or only a small part of the system, or only a handful of times.
-- **NOT COVERED**: no bot did it in the pilot. The reason is given.
+- **COVERED**: a role does this on purpose with a plan (it reads what it holds and what the game offers, picks what it can afford or finish, and carries it through), by the game's own POST handler, and the pilot shows it happening.
+- **PLAYED**: a real loop is played end to end, but without a plan behind the choice (the bot takes what the page or the endpoint offers), or with a fixed skill model instead of real play.
+- **SHALLOW**: touched, but only "open the page and press one of the buttons it shows", or only a small part of the system, or a handful of times.
+- **NOT COVERED**: no bot did it in the pilot. The exact reason is given.
 
-"Pilot" = run `pilot`, 30 bots (one per role x sleep profile) x 30 game days = 900 bot-days. Counts are actions that went through / were refused by the game, summed over all bots, taken from `out/pilot/w*/coverage.csv`. A refusal is the game saying no (not enough energy, closed, not unlocked); refusals are data too (`refusals.csv`).
+"Pilot" = run `pilot`, 30 bots (one per role x sleep profile) x 30 game days = 900 bot-days, on the commit in `out/pilot/meta.json`. Counts are actions the game accepted / refused, summed over all bots, from `out/pilot/w*/coverage.csv`. A refusal is the game saying no (not enough energy, closed, not unlocked); refusals are data too (`refusals.csv`). What each bot touched per 30 days is in `out/pilot/w*/systems.csv`; what each bot holds every 10 days (marks, repairs, pals, hybrids, quests, Standing, Seals, buildings) is in `holdings.csv`.
 
-How a bot acts, in every row: a POST to the page named, with the fields of the page's own form, as the logged-in gnome. "Uses the page's forms" means the bot read the form from the page HTML first.
+How a bot acts, in every row: a POST to the page named, with the fields of the page's own form, as the logged-in gnome. Since round 2 many moves are sent "blind": the bot knows the state from the reply to its last request (the harness reads the gnome's row and trip after every request) and sends the next form without loading the page again. Where the page must be read (new place, unknown forms) it still is.
 
-## The roles, plainly
+## The roles: did each reach its own area by day 30?
 
-| Role | What it really does | Depth |
-|---|---|---|
-| Generalist | All activities. Half its turns go to the activity it has not touched for longest (15 days or more), so every activity group is tried at least once in 30 days when it is possible where the bot stands. This is by activity group (the rows below), not by every single game feature. | Real for the covered rows, shallow elsewhere |
-| Gardener | The bed loop at home (till, plant, water, harvest), sells crops, buys seeds, presses garden building / animal / yard buttons. No soil care, no breeding, no season plan, no florist shifts on purpose. | Bed loop real; the rest shallow |
-| Cook and crafter | Makes a random recipe its stock allows at the kitchen and craft tables, collects pots, builds a Kitchen when offered. No recipe plan, no drying or jars (never unlocked). | Shallow |
-| Explorer | Walks to places it has not seen, uses Sights, gathers, wanders off the road. Does not open closed roads on purpose. No treks. | Real for roads and Sights |
-| Fighter | Walks and wanders for fights (policy "look"), spends stat points, presses deck buttons, enters lairs when at one. | Real for road fights; lairs and delves not |
-| Mender | Repair job first at every stop, then acts, then walks to a stop not seen for 4 days. | Real for repair jobs and acts; rebuilds, adoption, perks not |
-| Trader | Sells and buys at shops, town spots, takes jobs, market pages. It does not compare prices and it runs out of Petals. | Shallow as a trader |
-| Pal keeper | Presses the buttons of the pal and mini-game pages. Cannot play the scripted games. Reached level 4 to 9 in 30 days. | Shallow |
-| Townsfolk | Villagers (chat, gift, errand, deliver), stop acts, town spots, jobs, community pages. Does not follow quests. | Real for villagers; quests shallow |
-| Homebody | Garden, stop acts and villagers; never takes a road out of its start region. | Real for what it does |
+Every role first follows a levelling path (garden, stop acts, jobs, wandering, roads) until its gate level (`GVB_GATES` in `lib/roles.php`), then its own weights.
+
+| Role | Gate level | Level at the end (strict / lax / uncaring) | Day the gate was reached | Its own area in the pilot (sum of the 3 bots) | Reached its area? |
+|---|---|---|---|---|---|
+| generalist | 10 | 13 / 14 / 12 | 19 / 17 / 22 | systems touched in 30 days: 35 / 35 / 35 | Yes. Each of the three touched 35 of the 36 action groups any bot touched (never: compost; it does not build a compost bin). |
+| gardener | 10 | 10 / 11 / 12 | 23 / 22 / 22 | garden 536, soil 117, compost 50, build 17; hybrids 0 / 0 / 0; buildings 5 / 5 / 7 | Mostly. Beds, soil, compost and buildings from the first days. Level 10 (breeding) only on day 22 to 23, so 7 days of breeding and no hybrid yet. |
+| cook | 5 | 12 / 13 / 10 | 8 / 7 / 18 | cook 370, craft 129, alchemy 74, pantry 44 | Mostly. Kitchen, cooking, crafting, alchemy yes. Pantry no (no Timber Planks, see the Pantry row). |
+| explorer | 8 | 13 / 16 / 14 | 15 / 10 / 14 | road 3,583, sight 712, explore 1,284, place 21, delve 35; places found 4 / 4 / 4 | Partly. Roads, Sights, wandering, delves in the three open areas (tier 1 and 2). Everything beyond is behind the Warden's doors. |
+| fighter | 8 | 38 / 46 / 34 | 3 / 3 / 4 | fight 51,032, lair 85, delve 414, deck 685; fights won 4,251, lost 28 | Yes. Lairs entered 15 times by all bots together, the fighters beat the lair boss 3 times; delves played. |
+| mender | 5 | 15 / 20 / 17 | 5 / 3 / 3 | stopjob 52, stop 1,929, place 18; stops mended 3 / 3 / 2 | Partly. Stop repair jobs: 8 stops mended. Landmark repairs: none, every ruin is behind the Warden's doors. |
+| trader | 5 | 12 / 11 / 11 | 8 / 10 / 10 | shop 718, jobs 129, market 21, town 692 | Yes, as far as the game has a trade: sells on good days, buys, jobs, market pages. |
+| palkeeper | 10 | 15 / 16 / 11 | 14 / 14 / 24 | jigsaw 1,971, catfish 1,527, pals 155, paljobs 612; pals held 3 / 3 / 0; pal jobs done:12 / done:24 / 0 | Yes for two of three. Level 10 on day 14, 14 and 24; pals found and pal jobs done by the first two. The third reached level 10 on day 24 and holds no pal yet. |
+| townsfolk | 5 | 13 / 16 / 14 | 6 / 6 / 9 | folk 697, town 640, social 153, stop 859 | Yes. Villagers, errands, town spots, community pages. |
+| homebody | 5 | 13 / 14 / 10 | 6 / 5 / 13 | garden 694, stop 844, folk 335 | Yes. Garden, stop acts, villagers, jigsaw and catfish at home; never leaves its start area. |
+
+Fights are the main source of XP for every role (1.59 million of 1.76 million XP in the pilot), which is how the levelling path reaches the gates. The fighters end at level 34 to 46; all other bots at level 10 to 20 (see `FOUND_BUGS.md` item 10).
 
 ## Garden and home
 
 | System | Status | Roles | How (page, action) | Actions seen in pilot |
 |---|---|---|---|---|
-| Garden beds: till, plant, water, harvest, weed, replant | COVERED | gardener, cook, homebody, generalist, others at home | `garden.php` `do=batch` (till / plant), `water_all`, `harvest_all`, `weed_all`, `replant_all` | till 670 ok; plant 1,079 ok, 785 refused; water 373 ok, 77 refused; harvest 394 ok, 26 refused; weed 0; replant 0 (weeding and replanting were never needed or offered) |
-| Soil and fertility (compost) | NOT COVERED | - | The bot does not compost. When the game refuses a seed for poor soil it plants other seeds. The refusals are counted (see plant above). | 0 |
-| Garden buildings, animals, helpers, signs, more beds, bigger yard | SHALLOW | gardener, cook, homebody, generalist | Uses the forms of `garden.php` (tabs bld, an, help, grow), `yard.php`, `residential.php`, `gnomebeds.php`, `rainbarrel.php`, `hollow.php`, `tend.php` | 254 ok, 271 refused |
-| Breeding and hybrids | NOT COVERED | - | No bot crosses plants on purpose. Nothing under a breeding action was seen. | 0 |
-| Seasons | SHALLOW | all | Seasons pass with the fake calendar (30 real days in the pilot, so about one month). Bots do not plan by season. `seasons.php` is only opened. | views only |
-| Hovel: sleep, nap, furnish, tea, stat points, calling | COVERED (sleep, naps, stats) / SHALLOW (rest) | all | `hovel.php` `do=home_sleep`, `home_nap`, `inn_pay`, `inn_chores`, `bench`, `bench_nap`, `villager`, `camp_*`; `gnome.php` tabs stats, calling, furnish, today use the page's forms | sleep and naps 5,618 ok; own page 1,470 ok |
-| Callings | SHALLOW | all (through the own page) | `gnome.php?tab=calling` forms. A bot picks whatever button is offered; calling quests are not followed. | 90 ok |
+| Garden beds: till, plant, water, harvest | COVERED | gardener, cook, homebody, palkeeper, generalist, others at home | `garden.php` `do=batch` (till / plant), `water_all`, `harvest_all` | till 735 ok; plant 1,457 ok, 50 refused; water 347 ok, 160 refused; harvest 383 ok, 35 refused; weed 0; replant 0 |
+| Soil care: soil food and mulch | COVERED | gardener, cook, homebody, palkeeper, generalist | `garden.php` `do=batch act=soil` / `act=mulch` with `sq[]` and `item_id`. The bot reads which squares the game says can take a feed or a mulch and which soil items it holds (read only), then feeds those squares. | feed 640 ok, 40 refused; mulch 97 ok, 15 refused |
+| Compost bin / worm farm | COVERED | gardener, cook, homebody | Builds the Compost Bin and Worm Farm when garden level and Petals allow (see buildings), then `garden.php` `do=add_scraps` when it holds scraps and `do=collect_all` | add 72 ok; collect 98 ok, 8 refused |
+| Garden buildings | COVERED | gardener, cook, homebody, palkeeper, generalist | `garden.php` `do=build building=KEY`, by a build order per role (`GVB_BUILD_PLAN`), as soon as the garden level and the Petals allow (both read from the game) | 69 ok (per building in coverage.csv) |
+| Animals, helpers, signs, more beds, bigger yard, critters | SHALLOW | same | Uses the forms of `garden.php` (tabs), `yard.php`, `residential.php`, `hollow.php`, `tend.php` | 314 ok, 224 refused |
+| Breeding and hybrids | PLAYED (set up on purpose; outcome by the game's chance) | gardener, generalist | A hybrid needs two specific parent plants, both mastered, growing next to each other, gnome level 10, then 6% per full harvest. The bot reads which parent pairs it holds seeds for, buys missing parent seeds when a shop has them, and plants a pair in a checkerboard so they are neighbours. It does not steer mastery. Hybrids held are in `holdings.csv` (`hybrids`). | 1 hybrid seed found in the pilot (a homebody, recorded at day 29; `firsts.csv` `hybrid_seed_found`), 0 by the gardeners, who reached level 10 only on day 22 to 23 |
+| Seasons | SHALLOW | all | Seasons pass with the fake calendar (30 real days in the pilot). Bots do not plan by season. | views only |
+| Hovel: sleep, nap | COVERED | all | `hovel.php` `do=home_sleep`, `home_nap`, `inn_pay`, `inn_chores`, `bench_nap`, `camp_*`. The three sleep profiles read what each nap and sleep gave from the game's reply and plan with that (no rule is assumed); a refused nap is not tried again that game day. `days.csv` has every nap and sleep with bed and wake minute and energy gained (`rest_log`). | 4,251 ok, 3 refused |
+| Hovel: furnish, tea, stat points, trophies | PLAYED | all | `gnome.php` tabs stats, furnish, today: the page's forms | 1,446 ok |
+| Callings | SHALLOW | all | `gnome.php?tab=calling`: picks a calling when offered. Calling chapters are not followed on purpose; chapters done are in `holdings.csv` (`calling_chapters`). | 104 ok |
 
 ## Kitchen, crafting, alchemy
 
 | System | Status | Roles | How | Actions seen in pilot |
 |---|---|---|---|---|
-| Kitchen (cooking) | SHALLOW | cook, generalist, others | `crafting.php?c=cooking` with `recipe_id`, `qty`; `collect_all`. Needs a Kitchen building first; the cook role builds one when the garden page offers it. Recipes are picked at random from what the stock allows. | make 159 ok, 24 refused; collect 91 ok, 141 refused |
-| Pantry (drying, jars) | NOT COVERED | cook tried | `crafting.php?c=pantry`. Every try was refused: it needs a Pantry on a Kitchen, and no bot built one in 30 days. | 0 ok, 18 refused |
-| Crafting (tools, garden, building, decor) | SHALLOW | cook, gardener, generalist, mender | `crafting.php?c=<table>` | 292 ok |
-| Alchemy (potions) | SHALLOW | cook, generalist | `crafting.php?c=potions` | 73 ok |
-| Workshop, tailor, tool mending, augments, wearing, crate | SHALLOW | cook, generalist | Uses the forms of `workshop.php`, `tailor.php`, `inventory.php` tabs, `kitchen.php`, `crate.php`, `customise.php` | workshop 58 ok, 10 refused; satchel (eat, mend, fit, use) 1,444 ok, 122 refused |
+| Kitchen (cooking) | COVERED | cook, gardener, generalist, others | Builds a Kitchen first (plan). Then `crafting.php?c=cooking` `recipe_id`, `qty`: the bot asks the game which recipes its stock and energy allow right now (the game's own `craft_fit`, read only), makes one, and collects pots with `collect_all` | make 220 ok, 121 refused; collect 115 ok, 165 refused |
+| Pantry (drying, jars) | NOT COVERED | cook, gardener, generalist | A Pantry needs a Kitchen, 600 Petals and 4 Timber Planks. Planks are crafted from logs, logs are gathered with an axe. The plan: build the Kitchen, try `garden.php` `do=pantry_buy`, and when the game says planks are missing: buy an axe where a shop sells one, gather with the axe, craft planks, try again. In 30 days no bot got there: every try was refused for the planks. No shop the bots reached had an axe on the shelf and none was crafted, so no logs were cut; 2 planks in all were made from wood chips. | add a Pantry 0 ok, 58 refused; jars 0 ok, 49 refused |
+| Crafting (tools, garden, building, decor) | COVERED | cook, gardener, generalist, mender | `crafting.php?c=<table>`: what the stock allows, wanted items (planks) first | 390 ok |
+| Alchemy (potions) | COVERED | cook, generalist | `crafting.php?c=potions`, same way | 123 ok, 80 refused |
+| Workshop, tailor, tool mending, augments, wearing | SHALLOW | cook, generalist | Uses the forms of `workshop.php`, `tailor.php`, `inventory.php` tabs | workshop 47 ok, 18 refused; satchel (eat, mend, fit, use) 1,019 ok, 127 refused |
 
 ## Trade
 
 | System | Status | Roles | How | Actions seen in pilot |
 |---|---|---|---|---|
-| Shops: sell crops, sell items, buy, special seed orders | COVERED | trader, gardener, cook, most others | `shop.php?id=N` `do=sell_crops`, `sell` with `qty[item]`, `buy` with `qty[stock]`, `sl_order`. The bot must stand in the shop's town. | 3,832 ok, 1,009 refused |
-| Player market, market day, orders | SHALLOW | trader, generalist | Uses the forms of `market.php`, `marketday.php`, `town.php?view=orders` | 30 ok, 6 refused |
-| Town jobs / tasks (daily, weekly, requests, journey tab) | SHALLOW | trader, townsfolk, generalist, others | `jobs.php` forms: take, deliver, claim. The bot takes jobs but does not work toward them; a job is done only if normal play happens to finish it. | 566 ok |
-| Town square spots (library, tea house, notice board, benches, games on the green) | SHALLOW | trader, townsfolk, generalist | `town.php` (and `?spot=N`) forms | 1,707 ok, 156 refused |
+| Shops: sell and buy | COVERED | trader, gardener, cook, most others | `shop.php?id=N` `do=sell` with `qty[item]`, `do=buy` with `qty[stock]`. The bot reads the shop's stock and today's prices with the game's own price functions (read only). It keeps a stock per kind of goods, buys seeds it lacks and parent seeds for breeding first. The trader remembers the average price share per kind of goods and holds its goods when today's price is below that average. The game caps the sell price so that buying and selling again never pays; so there is no arbitrage to find, and the trader is a "sell at a good day" trader. | 2,023 ok, 164 refused |
+| Player market, market day, orders | SHALLOW | trader, generalist | Uses the forms of `market.php`, `marketday.php`, `town.php?view=orders`. With bots only, there are few offers. | 22 ok, 3 refused |
+| Town jobs (daily, weekly, requests, journey tab) | COVERED | trader, townsfolk, generalist, all others | `jobs.php`: hands in and claims first; takes at most 2 jobs a day, of the kinds the role can finish (`GVB_JOB_KINDS`); the job taken leans the rest of the day toward what finishes it (gather, harvest, cook, craft, fight) | 967 ok |
+| Town square spots (library, tea house, notice board, benches, games on the green) | PLAYED | trader, townsfolk, generalist | `town.php` (and `?spot=N`) forms | 1,389 ok, 115 refused |
 
 ## Roads and the world
 
 | System | Status | Roles | How | Actions seen in pilot |
 |---|---|---|---|---|
-| Travel on roads (trail maps): start, walk on, sections, arrive, turn back, tolls, road problems, choices, meetings | COVERED | explorer, fighter, mender, trader, townsfolk, generalist; others now and then | `adventure.php` `do=start`, `trail_walkon`, `trail_next`, `trail_arrive`, `trail_toll`, `solve`, `choose`, `meet`, `trail_go`, `trail_back`. Route choice by shortest path over the world map toward a goal per role (new place, market, a stop not seen for 4 days, home). | 28,010 ok, 2,480 refused |
-| Closed roads, Wardens' doors, dark tunnels, unknown ways | SHALLOW | same | The bot tries the road; the game refuses; the bot avoids that road for 5 days. It does not work to open them (no Seals plan, no lantern plan). | counted in the refused `road:start` above |
-| Sights on the trail | COVERED | explorer, generalist, townsfolk (always); others one walk in four | `adventure.php` `do=sight` with the Sight's form, `trail_go` `gosg=<slug>` to walk to it | 4,854 ok, 82 refused |
-| Gathering on the trail | COVERED | cook, generalist, explorer, gardener | `adventure.php` `do=gather` | 2,229 ok |
-| Wandering off the road (explore) | COVERED | fighter, explorer, generalist | `adventure.php` `do=explore`, then the page's forms (visit, gather, deeper, return) | 12,612 ok, 53 refused |
-| Fights (board fights) | COVERED | every bot that walks | Moves chosen by the fight bot policies of `tests/pf_bots.php` (one per role), sent as `adventure.php` `do=pfv_go`, `pfb_play`, `pfb_flip`, `pfb_pass`, `pf_finish` | 113,918 ok, 528 refused (moves; 9,037 fights ended: 6,649 won, 2,388 not won); intro screen 27 ok |
-| Fight deck (puzzle box) | SHALLOW | fighter, generalist | Uses the forms of `puzzlebox.php` (random button) | 632 ok |
-| Lairs, wonders, places at the end of a road | SHALLOW | fighter, explorer, mender, generalist | `here.php` forms at the place (enter, look, buy, stay, rest), then the lair's own forms. Lairs: entered 3 times in the pilot and left again each time; no lair was fought through. | place 131 ok, 12 refused; inside lairs 6 ok |
-| Delves | NOT COVERED | - | Would be entered like a lair if a bot stood at one and the page offered the way in. None was entered in the pilot. | 0 |
-| Treks | NOT COVERED | - | `trek.php` showed the bots no form in the pilot (nothing to press), so no trek was started. | 0 |
-| Stamps, passport, regions | SHALLOW | all that travel | Not driven. Stamps and regions reached are recorded in `days.csv` and `firsts.csv` as they happen. | see firsts.csv |
+| Travel on roads: start, walk on, sections, arrive, turn back, tolls, road problems, choices, meetings | COVERED | all that travel | `adventure.php` `do=start`, `trail_walkon`, `trail_next`, `trail_arrive`, `trail_toll`, `solve`, `choose`, `meet`, `trail_go`, `trail_back`. Route by shortest path over the world map toward a goal per role. | 42,362 ok, 282 refused |
+| Warden's doors (Seals), closed roads | NOT COVERED as a goal | all | The bot tries the road; the Warden refuses ("This door needs the Maizehollow and Mistmoor Seals"); the bot avoids that road for 5 days. Every area of tier 3 and above is behind such a door. A Seal needs Expedition Standing 78 of 100 in an area (stops lit and raised, Wren's Repair, places found, folk, garden, delve, lair, Almanac pages). No bot works toward Standing on purpose. Standing and Seals per bot are in `holdings.csv`: best Standing by day 30 was 32.2 in the start area (a fighter), 19.8 and 15.0 in the two tier 2 areas; in the 60-day world 34.5, 18.1 and 19.5 by day 60. No Seal. | refused starts are in `road:start` |
+| Sights on the trail | COVERED | explorer, generalist, townsfolk (always); others one walk in three | `adventure.php` `do=sight`, `trail_go` `gosg=<slug>` | 3,460 ok, 8 refused |
+| Gathering | COVERED | cook, generalist, explorer, gardener | `adventure.php` `do=gather tool=<tool>` with a tool the gnome carries (axe first when it is after planks) | 2,399 ok |
+| Wandering off the road | COVERED | fighter, explorer, mender, generalist, all while levelling | `adventure.php` `do=explore`, `deeper` to a depth per role, `gather`, `visit` (a place the wander found), `return`. A gnome beaten three times in a day stops wandering for that day. | 19,107 ok, 12 refused |
+| Fights (board fights) | COVERED | every bot that walks | Moves chosen by the fight bot policies of `tests/pf_bots.php` (one per role), sent as `adventure.php` `do=pfv_go`, `pfb_play`, `pfb_flip`, `pfb_pass`, `pf_finish` | 196,590 ok, 825 refused; intro screen 30 ok |
+| Fight deck (puzzle box) | SHALLOW | fighter, generalist | Uses the forms of `puzzlebox.php` | 898 ok |
+| Places off the road: wonders, havens, stays | PLAYED | explorer, fighter, mender, generalist | A place must first be found by wandering (wonders from depth 3, lairs from depth 5); then `landmark.php` `do=wonder`, `rest`, `stay`, `buy` from the form on `here.php` | 165 ok |
+| Lairs | COVERED | fighter, explorer, generalist | `landmark.php` `do=lair`, then the lair's map (`adventure.php` `do=go`) square by square to the boss, and the boss fight. Not entered when the gnome is below half health. | entered 15 ok; moves inside 127 ok; lair boss beaten 3 times (the three fighters, days 4, 7 and 11) |
+| Delves | COVERED | explorer, fighter, generalist | `landmark.php` `do=delve` (once per game day per place), route choice, the map square by square (unvisited squares first), fights, problems, the chest | entered 22 ok; inside 765 ok |
+| Treks | NOT COVERED | - | Closed in a default install: the setting `trek_open` is 0 and `trek.php` answers "Treks are not open yet. Soon!". Only an admin can open them. | 0 |
+| Stamps, passport, regions | SHALLOW | all that travel | Not driven. Stamps and regions reached are in `days.csv` and `firsts.csv`. | see firsts.csv |
 
 ## Stops and people
 
 | System | Status | Roles | How | Actions seen in pilot |
 |---|---|---|---|---|
-| Stop acts (the things to do at a village, haven or market) | COVERED | mender, townsfolk, homebody, generalist, all others a little | `town.php` `do=local kind=<act>` with the fields of the act's form on `here.php` (option, item) | 5,608 ok, 770 refused (all acts together; per act in coverage.csv) |
-| Stop repair jobs (`includes/stop_jobs.php`) | COVERED | mender first; generalist, townsfolk, homebody | `town.php` `do=local kind=_job_work` (work a shift) and `kind=_job_bring` (bring materials), from the job form on `here.php` | work 236 ok; bring 8 ok |
-| Stop perks, adoption tiers, founders | NOT COVERED | - | Not driven and not checked. If a mended stop gives a perk the bots get it without noticing. Stops mended per bot are in `days.csv` (`stops_mended`). | 0 |
-| Landmark rebuilds | NOT COVERED | - | `landmark.php` is opened when a bot stands at a place and `here.php` offers nothing; no rebuild form was met or used in the pilot. | 0 |
-| Villagers of a stop: chat, gifts, errands, deliveries | COVERED | townsfolk; homebody, mender, generalist | `stopfolk.php` (the folk overlay's endpoint) `do=chat`, `gift`, `_errand`, `_deliver` | 1,474 ok, 137 refused |
-| Friendship | SHALLOW | townsfolk | Rises as a side effect of chat and gifts. Not read or steered. | - |
-| Hub villagers (`villagers.php`), `folk.php`, side quests, guests | SHALLOW | townsfolk, generalist | Uses the pages' forms | part of social: 162 ok, 61 refused |
-| Village quests, journey | SHALLOW | townsfolk, generalist | `journey.php`, `jobs.php?t=journey`, `sidequest.php` are opened and any button pressed. No quest is followed step by step. | part of jobs and social |
-| Community garden (shifts, beds, donations), contests entry | SHALLOW | townsfolk, generalist | `community.php`, `gotm.php` forms. A shift holds the gnome on a real-time timer; the bot ends the shift when it wants to walk. | 162 ok, 61 refused |
+| Stop acts (the things to do at a village, haven or market) | COVERED | mender, townsfolk, homebody, generalist, all others a little | `town.php` `do=local kind=<act>` with the fields of the act's form on `here.php` | 7,471 ok, 818 refused (per act in coverage.csv) |
+| Stop repair jobs | COVERED | mender first; generalist, townsfolk, homebody | `town.php` `do=local kind=_job_work` and `kind=_job_bring` | work 249 ok, 6 refused; bring 7 ok |
+| Lasting marks (they replaced the old stop perks), adoption tiers, founders | PLAYED (observed and recorded; not steered) | all | The old perks are retired in this version of the game; a gnome now earns lasting marks at stops (`stop_marks`) and uses them (`stop_mark_use`). `holdings.csv` records per bot every 10 days: marks held, mark uses, adopted stops, founder plaques, stops mended. In the pilot all 30 bots hold marks (4 to 16 each), 16 bots used one; no bot adopted a stop or became a founder; 28 bots mended at least one stop. | - |
+| Landmark repairs (ruined havens, wonders, delves; `includes/rebuild.php` through `landmark.php` `do=repair_*`) | NOT COVERED | mender has the plan | There is no `rebuild.php` page; a ruin is repaired at the place through `landmark.php`. The mender's plan puts `repair_hand`, `repair_work`, `repair_start` first at any place. But ruins are never in the start area ("about 1 in 3 havens, wonders and delves start in ruins, never in the start region"), and in this world every ruin lies in an area of tier 3 or above, behind a Warden's door that needs both tier 2 Seals. No bot held a Seal by day 30 (or by day 60 in the long world), so no bot ever stood at a ruin. | 0 |
+| Area rebuild bar (`includes/area_rebuild.php`) | SHALLOW | - | A passive bar paid by repairs and crate hand-ins; not driven. | - |
+| Villagers of a stop: chat, gifts, errands, deliveries | COVERED | townsfolk; homebody, mender, generalist | `stopfolk.php` `do=chat`, `gift`, `_errand`, `_deliver` | 1,397 ok, 141 refused |
+| Village quests, journey | SHALLOW | townsfolk, generalist | Errands are taken and delivered; `jobs.php?t=journey` claims what is done. No quest line is followed step by step. Counts per bot in `holdings.csv` (`village_quests`, `journey`). | part of folk and jobs |
+| Community garden, contests, hub villagers, side quests | SHALLOW | townsfolk, generalist | Uses the pages' forms. A shift holds the gnome; the bot ends the shift when it wants to walk. | 153 ok, 55 refused |
 
 ## Pals, games, books, events
 
 | System | Status | Roles | How | Actions seen in pilot |
 |---|---|---|---|---|
-| Puzzle Pals, pal yard (adopt, buy, slots, naps) | SHALLOW | palkeeper, generalist | Uses the forms of `puzzlepals.php`, `palyard.php`, `catfish.php` | 123 ok, 22 refused |
-| Puzzles, Jigsaw, Gifsaw, Catfish play | NOT COVERED | - | Played in the browser by script (`puzzles_api.php`, `puzzle_game_api.php`, `catfish_api.php`). The bots have no script engine and do not call these endpoints. | 0 |
-| Pal jobs | NOT COVERED | - | Open at gnome level 10; `paljobs.php` sent the bots away in the pilot. | 0 |
-| Mini-games (worms, memory, mushroom, pest, spit, race, marrow, letters, treehouse) | SHALLOW | palkeeper, homebody, generalist | Uses whatever plain forms the game pages show (start, hint, look, submit). Rounds that need the script are not played. | 453 ok, 54 refused |
-| Tournaments | NOT COVERED | - | No bot entered one. No form for it was met. | 0 |
-| Almanac / book, guide, daily, first week, passport page | SHALLOW (opened, almost nothing pressed) | explorer, generalist | Pages are opened (page count is in `days.csv`, `almanac_pages`); buttons pressed if any | 1 ok |
-| Events, festival, fair, show, carve, gourmand | SHALLOW | gardener, generalist | Uses the pages' forms (enter a contest) | 75 ok, 33 refused |
+| Jigsaw (free play) | PLAYED with a fixed skill model | palkeeper, homebody, generalist | The endpoint the page's script calls: `puzzles_api.php` `do=pstart pic=<slug> tier=easy|advanced|expert`, then `do=pfinish token drops`. Model: the bot always solves; it takes 5 to 10 real seconds a piece (the game refuses under 0.4 s a piece) with up to a fifth more drops than pieces; 1 go in 10 is left unfinished; tiers 45% easy (24 pieces), 40% advanced (96), 15% expert (216). The time passes on the bot's fake real clock (at most 3 hours a day), not on the game clock. | start 1,701 ok; finish 1,479 ok |
+| Puzzle Pals: release, find on the map, adopt, slots | PLAYED | palkeeper, generalist | An advanced jigsaw releases pals; a released pal waits at a place on the map. The pal keeper walks to such a place and picks the pal up with `world.php` `do=ppal_collect`. `puzzlepals.php` / `palyard.php` forms for the rest. | pick up a pal on the map 52 ok, 15 refused; all pal page actions together 151 ok, 88 refused |
+| Pal jobs | PLAYED | palkeeper | Open at gnome level 10 (`pj_min_level`) and need a pal. `paljobs.php` forms (`send_garden`, `send_trip`, `send_delve`, `send_station`, `collect`). | 158 ok, 593 refused |
+| Catfish | PLAYED with a fixed model | palkeeper, homebody, generalist | The endpoint the page's script calls: `catfish_api.php` `do=tick play=N seq=K`, 2 batches of 20 taps a visit, 30 real seconds each. No skill is involved in the endpoint; the game caps ticks per 10 minutes. | 2,767 ok |
+| GIFsaw | NOT COVERED | - | The endpoint has only tournament runs (`start` / `finish`), and tournaments are off in a default install (`puzzles_tournaments` = 0). | 0 |
+| Tournaments (puzzle and jigsaw) | NOT COVERED | - | Off in a default install: settings `puzzles_tournaments` = 0 and `jigsaw_tournaments` = 0; only an admin can open them. | 0 |
+| Other pal games in the page script (puzzle game rounds: `puzzle_game_api.php`) | NOT COVERED | - | Not driven. The endpoint checks a solved board that the page script builds; a solver was not written. | 0 |
+| Mini-games (worms, memory, mushroom, pest, spit, race, marrow, letters, treehouse) | SHALLOW | palkeeper, homebody, generalist | Uses whatever plain forms the game pages show (start, hint, look, submit). Rounds that run in the page script are not played. | 311 ok, 32 refused |
+| Rain Barrel game, Gnome Beds game, Gourmand, guests | NOT COVERED | - | Closed in a default install (settings `pz_barrel_open`, `pz_beds_open`, `gourmand_open`, `guest_open` are 0). | 0 |
+| Almanac / book, guide, daily, first week, passport page | SHALLOW | explorer, generalist | Pages are opened; pages collected are in `days.csv` (`almanac_pages`), milestones in `holdings.csv` | 0 |
+| Events, festival, fair, show, carve, market day | SHALLOW | gardener, generalist | Uses the pages' forms (enter a contest, vote, buy) | 70 ok, 31 refused |
 | Wren's tour (new-player tour), theme, account, reports, feedback, mod tools, admin | NOT COVERED | - | Left alone on purpose (deny list). | 0 |
 
 ## Things the harness cannot see or step
 
-- Anything that only happens in the browser: scripts, drag and drop, animations, the nav dock, pop-ups.
-- Real-time features are stepped by the fake clock (one real day per game day, one real second per game minute inside a day). Timers shorter than a day (pots, jars, shop restock, cooldowns, community shifts) simply are done by the next game day; the bots never wait on one inside a day. Features with real-time windows longer than the run (monthly contests, seasons over months) see only the first 30 days of the calendar in the pilot and about 33 months in a 1000-day run.
-- Nothing sends mail, push or web hooks; the mail log of each world copy is not read.
+- Anything that only happens in the browser: scripts, drag and drop, animations, the nav dock, pop-ups. Where a script only calls an endpoint (jigsaw, catfish), the bot calls the endpoint with a stated model instead.
+- Features an admin must switch on (treks, tournaments, GIFsaw, Rain Barrel, Gnome Beds, Gourmand, guests) are not played: the run uses a default install and no bot is an admin.
+- Real-time features are stepped by the fake clock (one real day per game day, one real second per game minute inside a day, plus the time a jigsaw or catfish visit takes). Timers shorter than a day are done by the next game day; the bots never wait on one inside a day.
+- Nothing sends mail, push or web hooks.
 - Two gnomes never act in the same instant (bots take turns), so race conditions are not tested.

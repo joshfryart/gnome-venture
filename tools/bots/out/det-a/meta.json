@@ -1,7 +1,7 @@
 {
     "run": "det-a",
-    "created": "2026-12-11T18:19:04+00:00",
-    "git_commit": "7b1d865c3d0ea0157ad99ac5919e763564035cc5",
+    "created": "2026-12-11T18:46:51+00:00",
+    "git_commit": "43ff8500f74c6e0f65bc84994e95b7dcf5b82a00",
     "git_branch": "claude/stop-acts-179695680723189",
     "source": "git archive HEAD (committed tree)",
     "git_dirty_game_files": [],
@@ -34,7 +34,7 @@
     },
     "source_rewrites_note": "In the world copies only: random_int/random_bytes/time/microtime/date/gmdate/idate/strtotime/header/http_response_code are replaced by seeded or fake-clock stand-ins (tools/bots/lib/shim.php); SQLite RANDOM() by a seeded function; journal mode WAL with synchronous OFF. Nothing else in the game is changed.",
     "install_errors": [],
-    "template_build_s": 21.6,
+    "template_build_s": 12.5,
     "bots_list": [
         {
             "n": 0,
@@ -71,6 +71,14 @@
             "role": "gardener",
             "profile": "uncaring",
             "seed": 1005
+        }
+    ],
+    "sessions": [
+        {
+            "ended": "2026-12-11T18:49:43+00:00",
+            "wall_s": 172.1,
+            "jobs": 1,
+            "failed_worlds": 0
         }
     ]
 }

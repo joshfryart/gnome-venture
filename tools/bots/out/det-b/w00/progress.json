@@ -1,1 +1,1 @@
-{"checkpoint_day":5,"day":5,"wall_s":121.4,"dead":0,"state":"running","world":0,"days":10,"bots":6,"bot_days":30,"requests":4033,"pid":22469,"started":"2026-12-11T18:19:04+00:00","updated":"2026-12-11T18:21:07+00:00"}
+{"state":"done","wall_s":170.7,"db_bytes":6492160,"opcache":{"used_mb":120,"free_mb":648,"full":false,"scripts":332},"checkpoint_day":10,"day":10,"dead":0,"world":0,"days":10,"bots":6,"bot_days":60,"requests":10019,"pid":19380,"started":"2026-12-11T18:46:52+00:00","updated":"2026-12-11T18:49:43+00:00"}

@@ -254,6 +254,11 @@ function gvb_play_day(GvbBot $b, GvbMap $map, int $day): Generator
         $turns++;
         if ($b->tick() === $t0) $still++; else $still = 0;
         if ($still >= 40 || $turns >= 600) {
+            if ($b->onRoad()) {   // going round in circles inside a delve, a lair or the wilds (moves that cost no game time): out by any door the game has, then rest
+                foreach (['leave', 'return', 'explore_road', 'trail_back', 'back'] as $do) { yield from $b->post('adventure.php', ['do' => $do], 'road:escape_' . $do); if (!$b->onRoad()) break; }
+                $b->rec?->stuck($b, 'left a trip that would not end', 'turns ' . $turns . ', still ' . $still);
+                if (!$b->onRoad()) { $still = 0; $turns = min($turns, 500); continue; }
+            }
             $ok = yield from gvb_act_rest($b);
             if (!$ok) { $b->rec?->stuck($b, 'day would not end', 'turns ' . $turns . ', still ' . $still); $b->dead = true; $b->deadWhy = 'day would not end (turns ' . $turns . ')'; }
             $still = 0;

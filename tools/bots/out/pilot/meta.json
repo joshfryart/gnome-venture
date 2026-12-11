@@ -218,5 +218,13 @@
             "profile": "uncaring",
             "seed": 1029
         }
+    ],
+    "sessions": [
+        {
+            "ended": "2026-12-11T19:21:34+00:00",
+            "wall_s": 5097.3,
+            "jobs": 4,
+            "failed_worlds": 0
+        }
     ]
 }

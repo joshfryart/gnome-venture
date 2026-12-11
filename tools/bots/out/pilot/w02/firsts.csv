@@ -272,3 +272,6 @@ world,bot,role,profile,seed,first,day,clock,detail
 2,24,townsfolk,strict,1024,stop_mended,25,15:20,Honeybrook
 2,25,townsfolk,lax,1025,stop_mended,25,21:35,Honeybrook
 2,29,homebody,uncaring,1029,built_beehive,25,08:30,
+2,22,palkeeper,lax,1022,compost_heap_fed,27,11:30,
+2,29,homebody,uncaring,1029,level_10,27,17:05,
+2,29,homebody,uncaring,1029,hybrid_seed_found,29,06:00,hybrid seeds so far: 1

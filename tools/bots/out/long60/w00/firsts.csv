@@ -297,3 +297,19 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,9,explorer,strict,5009,first_lair,31,16:45,
 0,9,explorer,strict,5009,entered_lair,31,16:45,Den of the Great White Owl
 0,0,generalist,strict,5000,compost_heap_fed,32,21:00,
+0,7,cook,lax,5007,job_step_order,37,22:50,
+0,3,gardener,strict,5003,built_greenhouse,38,16:06,
+0,2,generalist,uncaring,5002,compost_heap_fed,40,11:57,
+0,6,cook,strict,5006,job_step_hand_in,40,11:00,
+0,1,generalist,lax,5001,job_step_deliver,42,17:25,
+0,7,cook,lax,5007,level_20,43,01:15+1d,
+0,0,generalist,strict,5000,level_20,45,10:30,
+0,9,explorer,strict,5009,level_20,45,08:30,
+0,4,gardener,lax,5004,level_20,47,08:00,
+0,0,generalist,strict,5000,pantry_added,48,06:00,
+0,0,generalist,strict,5000,first_pantry,48,10:03,rhubarb-jam
+0,1,generalist,lax,5001,level_20,48,08:28,
+0,0,generalist,strict,5000,hybrid_seed_found,52,10:20,hybrid seeds so far: 2
+0,5,gardener,uncaring,5005,level_20,57,06:40,
+0,6,cook,strict,5006,level_20,59,21:07,
+0,8,cook,uncaring,5008,level_20,59,10:05,

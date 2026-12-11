@@ -56,7 +56,14 @@ php tools/bots/run.php --run replay --fresh --worlds 3 --bots-per-world 10 --day
 - Seen: about 5 naps per bot per game day in the pilot against 1 sleep (`sleep:home_nap`, `sleep:bench_nap` in `coverage.csv`; columns `naps` and `energy_gained` in `days.csv`). A day holds far more energy than one bar.
 - Sure: yes as a fact of the rules; whether it is wanted is a design call. It shapes every energy number in the bot data.
 
-@@NAPNOTE@@
+### Note on items 5 and 6 after commit 395bf488 ("Sleep rules: naps shrink through the day, a short night gives less")
+
+The round 2 pilot ran on the new rules. The bots assume no rule; this is what the game's replies gave them (900 bot-days, `rest_log` in `days.csv`):
+
+- Naps: the first nap of a game day gave 14.7 energy on average, the second 7.0, the third and every later one 3.2 to 3.8 (878, 818, 613, 445, 284, 168, 85, 34 naps counted for nap 1 to 8). No nap was refused. Bots still nap 2.7 (strict), 4.8 (lax) and 3.6 (uncaring) times a day, because a nap that gives 3 energy for 2 hours is still the only thing left to do when the bar is empty in the afternoon.
+- Sleep by bedtime hour (energy gained, average): 21:00 40.8, 22:00 46.1, 23:00 35.3, 00:00 18.9, 01:00 14.4, 02:00 18.3, 03:00 0.5, 04:00 0.0. So the late-bed rule bites as written.
+- New pattern: 211 of 898 sleeps began between 18:00 and 20:00 and 123 between 10:00 and 18:00 (bots with an empty bar and nothing they can afford go to bed in daylight and wake at 06:00). Whether a player would do that is another matter; it shows that after two naps the day holds little more energy.
+- An uncaring bot in the 60-day world stayed up through the night on naps: 8 or 9 naps in a row at +8 each (10% of its bar every 2 hours), then a sleep at 18:36 the next day that gave 0. Ten naps of 10% are a full bar: for a gnome that never sleeps, the nap rule is still a way round the night. (`out/long60/w00/days.csv`, bot 2, days 43 to 45.)
 
 ### 7. Three Almanac milestones pay at once on a new gnome's first check: 1,150 Petals and 12 Rich Loam (balance finding; source found in round 2)
 
@@ -84,14 +91,14 @@ Traced with the harness's pay trace (`GVB_TRACE_PAY=1`, see README: every `UPDAT
 
 - What: the recipe (id 317 in a fresh install, potions) needs `{"rare-hide": 1, "any-hide": 3, "beeswax": 1}`. The "any-hide" family includes the rare hides (`part_family_items()` in `game/includes/parts.php` line 42 returns common and rare ones; `rare-` only the rare ones). `craft_stock()` / `craft_fit()` (`game/includes/crafting.php`) count each ingredient line on its own, so a gnome with 1 rare hide and 2 common hides passes both lines (1 rare; 3 of any) and the card says it can be made. `craft()` then takes the rare hide for the first line, and `craft_take()` for the second line finds only 2 left (its list of stacks was read before the first take), fails, and the whole craft is rolled back. The message built after the rollback finds nothing missing (same double count), so the player is told "Something changed while you were making it. Nothing was used." and can press the button again for ever.
 - Where: `game/includes/crafting.php` `craft_stock()` line 234, `craft_take()` line 262, `craft()` line 318 and the `$short` message at line 357.
-- Seen: @@ALCH@@ times in the pilot under `alchemy:make` (see `refusals.csv`), only by bots that know recipe 317; it is the only recipe in the install with a `rare-` and an `any-` line of the same family.
+- Seen: 78 times in the pilot under `alchemy:make` (see `refusals.csv`), only by bots that know recipe 317; it is the only recipe in the install with a `rare-` and an `any-` line of the same family.
 - Reproduce: learn Hide Binding II, hold exactly 1 rare hide, 2 common hides and 1 beeswax, press make.
 - Sure: the double count is read in the code and fits every case seen; I did not single-step one failing request.
 
 ### 10. Fights off the road are not held back by energy; a fighter is level 20 after 12 game days
 
 - What: one wander off the road costs its start energy, then `deeper` goes on step after step and nearly every step is a fight. A fight costs no energy. So the number of fights in a game day is bounded by game time and health only.
-- Seen: @@FIGHT@@
+- Seen: pilot, the three fighters (`out/pilot/w01/days.csv`, bots 12, 13, 14): level 10 to 12 on day 5, level 19 to 21 on day 12, level 26 to 35 on day 20, level 34 to 46 on day 29. A fighter wins 30 to 85 fights a game day on 60 to 300 energy (day 20, the lax fighter: 84 fights won, 175 energy used, 40,303 XP in one day). In 30 days the three won 4,251 fights and lost 28. Every other bot ended the 30 days at level 10 to 20. Of all XP in the pilot, 1.59 million of 1.76 million came from fights.
 - XP by source in the pilot's game databases (`xp_log`): fighting is by far the largest source for every role, also for the gardener and the cook while they level.
 - Why it may matter: a player who only wanders and fights levels several times faster than any other way of playing, on a handful of energy a day. Sleep and naps (the energy rules) hardly touch this loop.
 - Sure: the numbers yes; whether it is wanted is a design call.
@@ -111,6 +118,6 @@ Traced with the harness's pay trace (`GVB_TRACE_PAY=1`, see README: every `UPDAT
 ### 13. Places behind the Warden's doors: every ruin, and so every landmark repair, needs both tier 2 Seals
 
 - What: with Seals on, every area of tier 3 and above is closed until the gnome holds the Maizehollow and Mistmoor Seals (Standing 78 of 100 in each). Ruins are never in the start area (`ensure_ruins()`, `game/includes/rebuild.php` line 48) and in the installed world all 21 ruined havens, wonders and delves lie in areas of tier 3 and above. So Wren's landmark repairs, their Founder plaques and the "repair" row of Standing in the outer areas cannot start before two Seals.
-- Seen: @@SEAL@@
+- Seen: 178 refused road starts in the pilot ("The Warden: This door needs the Maizehollow and Mistmoor Seals"). No bot holds a Seal after 30 days (30 bots) or 60 days (10 bots). Best Standing (`holdings.csv`): 32.2 of 100 in the start area at day 30 and 34.5 at day 60; 19.8 and 15.0 in the two tier 2 areas at day 30, 18.1 and 19.5 at day 60. The bots do not aim for Standing, so this is the pace of ordinary play, and it flattens: without a plan for Standing the bots will spend the whole long run in the three tier 1 and 2 areas.
 - Why it may matter: Standing itself has a "Wren's Repair" row worth 15 points. If that row in the tier 1 and 2 areas is fed by stop repair jobs, fine; if it needs landmark ruins, it cannot be earned there at all. I did not check which.
 - Sure: the gate and the places yes (read from the database and the Warden's replies); the pace toward a Seal is what the bots did without aiming for it.

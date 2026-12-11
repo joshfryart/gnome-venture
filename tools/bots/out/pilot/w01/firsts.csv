@@ -208,3 +208,38 @@ world,bot,role,profile,seed,first,day,clock,detail
 1,16,mender,lax,1016,stop_mended,11,07:15,Poppyburrow
 1,18,trader,strict,1018,stop_mended,11,13:25,Poppyburrow
 1,10,explorer,lax,1010,region_1,12,13:20,Poppyburrow
+1,15,mender,strict,1015,level_10,12,06:55,
+1,15,mender,strict,1015,first_delve,12,13:05,
+1,15,mender,strict,1015,entered_delve,12,13:05,Jaguar Root Caves
+1,11,explorer,uncaring,1011,first_lair,13,17:15,
+1,11,explorer,uncaring,1011,entered_lair,13,17:15,Smokecap Caldera
+1,11,explorer,uncaring,1011,job_step_deliver,13,18:15,
+1,12,fighter,strict,1012,level_20,13,14:05,
+1,14,fighter,uncaring,1014,level_20,13,15:35,
+1,15,mender,strict,1015,stop_mended,13,08:20,Poppyburrow
+1,17,mender,uncaring,1017,stop_mended,13,14:25,Poppyburrow
+1,10,explorer,lax,1010,region_5,14,09:20,Windbottom
+1,11,explorer,uncaring,1011,first_delve,14,09:10,
+1,11,explorer,uncaring,1011,entered_delve,14,09:10,Jaguar Root Caves
+1,16,mender,lax,1016,soil_improved,14,17:13,
+1,16,mender,lax,1016,mulched,14,17:13,
+1,10,explorer,lax,1010,job_step_hand_in,15,09:50,
+1,10,explorer,lax,1010,job_step_order,15,23:55,
+1,13,fighter,lax,1013,stop_mended,16,11:45,Honeybrook
+1,10,explorer,lax,1010,stop_mended,17,15:10,Honeybrook
+1,11,explorer,uncaring,1011,level_10,17,13:30,
+1,11,explorer,uncaring,1011,region_1,18,08:40,Poppyburrow
+1,11,explorer,uncaring,1011,region_5,18,18:35,Windbottom
+1,12,fighter,strict,1012,stop_mended,18,11:50,Cloverholt
+1,13,fighter,lax,1013,level_30,18,09:00,
+1,11,explorer,uncaring,1011,job_step_hand_in,19,00:35+1d,
+1,18,trader,strict,1018,level_10,20,06:38,
+1,12,fighter,strict,1012,level_30,21,10:40,
+1,12,fighter,strict,1012,job_step_deliver,21,10:40,
+1,19,trader,lax,1019,level_10,21,18:00,
+1,14,fighter,uncaring,1014,level_30,23,23:20,
+1,13,fighter,lax,1013,level_40,24,11:43,
+1,15,mender,strict,1015,job_step_deliver,26,13:03,
+1,14,fighter,uncaring,1014,job_step_order,29,08:25+1d,
+1,16,mender,lax,1016,level_20,29,08:15,
+1,16,mender,lax,1016,job_step_deliver,29,22:27,

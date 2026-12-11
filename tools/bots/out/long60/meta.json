@@ -96,5 +96,13 @@
             "profile": "strict",
             "seed": 5009
         }
+    ],
+    "sessions": [
+        {
+            "ended": "2026-12-11T18:46:16+00:00",
+            "wall_s": 2947,
+            "jobs": 1,
+            "failed_worlds": 0
+        }
     ]
 }
