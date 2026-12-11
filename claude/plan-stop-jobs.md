@@ -161,3 +161,21 @@ Public functions (signatures may gain optional arguments, not lose these):
 - Never run a test suite against the repo's `game/` folder. Use `tests/ci_suites.sh <suites>` with your own `PORT_BASE`, which works on a temp copy.
 - Do not skip, delete or weaken a test to make it pass. Where a test checks old behaviour that this work changes on purpose, either update what it expects, or keep its old-path cover by setting `stop_jobs_on` to 0 in that test, and say which you did.
 - Player-facing words: plain, warm, short; no em dashes; curly apostrophes as the existing data uses.
+
+### Perks whose text no longer holds at job places (review, 2026-12-11; none changed, Josh to decide)
+
+Cannot trigger any more (switch on):
+- `driftwood_fence_mended` (Turtle Nesting Beach): first tend or mend act
+- `paddle_beat_song` (Fenmead): first power act
+- `rain_gutter_reeds` (Heronwick): first tend act
+- `melon_in_the_quench_trough` (Emberhollow): first craft act
+- `new_rope_on_the_well` (Poppywell): first craft act
+- `coals_under_the_sand` (Ambercove): first lore act
+
+Weaker:
+- `cedar_shaving_broom` (Cragmead): craft acts are left only at the Dunewhisper market town
+- `a_story_from_the_spider` (Cloverbottom): lore acts are left only at the 14 market towns
+- `says_it_back_twice` (Echonook): no contest at Echonook; 3 stops in the region have one (was 10)
+- `the_baboon_has_your_towel` (Pinecombe): 4 stops in the region have a contest (was 8)
+
+Also open: 8 contests on no stop menu still state their rules in the wrong order in the blurb (`r_sa_mirror_poses`, `r_nwe_puddle_jump`, `r_se_grape_stomp`, `r_csa_seven_stones`, `r_sea_rattan_ball`, `r_wca_clap_jump`, `r_wca_paddle_race`, `r_cb_marble_ring`); they play at market towns and with the switch off.
