@@ -1,0 +1,24 @@
+# Repair jobs (data/stop_jobs.txt): one row per village and haven, read by includes/stop_jobs.php (stop_jobs_data()).
+# Plan: claude/plan-stop-jobs.md section 2. Columns, separated by |:
+#   loc slug | thing | stage 1 | stage 2 | stage 3 | done line
+# - thing: noun phrase starting with lower-case "the", at most 40 characters ("the cracked millwheel").
+# - stage: "task title ~ stat:label ; stat:label ; stat:label": 2 or 3 approaches. Title at most 40 characters, label at most 28.
+#   stat is a gnome stat stop_check() accepts: grit, nimble, hardiness, lore, sense, charm, luck. One approach per ";".
+# - done line: one sentence shown when the job is finished, at most 120 characters. May use {place}.
+# A bad row (fewer than 6 columns, a stage with under 2 approaches, an unknown stat) is skipped when read; the stop then has no job text and is not a job place.
+# A ruined haven still needs a row (its "thing" is a label; its stages are not used while the landmark rebuild is the job).
+# PLACEHOLDER ROWS: only the NA stops so far. A writer replaces them and adds the other 14 regions.
+v-na-1-1|the broken hearth|Clear the way ~ grit:Heave it ; sense:Measure twice|Fix the frame ~ sense:Measure twice ; charm:Ask nicely ; grit:Heave it|Finish and tidy ~ grit:Heave it ; charm:Ask nicely|{place} is mended, and everyone says so.
+v-na-1-2|the broken drying rack|Clear the way ~ nimble:Fine fingers ; lore:Look it up|Fix the frame ~ lore:Look it up ; hardiness:Keep at it ; nimble:Fine fingers|Finish and tidy ~ nimble:Fine fingers ; hardiness:Keep at it|{place} is mended, and everyone says so.
+v-na-1-3|the broken millwheel|Clear the way ~ sense:Measure twice ; charm:Ask nicely|Fix the frame ~ charm:Ask nicely ; grit:Heave it ; sense:Measure twice|Finish and tidy ~ sense:Measure twice ; grit:Heave it|{place} is mended, and everyone says so.
+v-na-2-1|the broken tent frame|Clear the way ~ lore:Look it up ; hardiness:Keep at it|Fix the frame ~ hardiness:Keep at it ; nimble:Fine fingers ; lore:Look it up|Finish and tidy ~ lore:Look it up ; nimble:Fine fingers|{place} is mended, and everyone says so.
+v-na-2-2|the broken workbench|Clear the way ~ charm:Ask nicely ; grit:Heave it|Fix the frame ~ grit:Heave it ; sense:Measure twice ; charm:Ask nicely|Finish and tidy ~ charm:Ask nicely ; sense:Measure twice|{place} is mended, and everyone says so.
+v-na-2-3|the broken shrine roof|Clear the way ~ hardiness:Keep at it ; nimble:Fine fingers|Fix the frame ~ nimble:Fine fingers ; lore:Look it up ; hardiness:Keep at it|Finish and tidy ~ hardiness:Keep at it ; lore:Look it up|{place} is mended, and everyone says so.
+v-na-3-1|the broken jetty planks|Clear the way ~ grit:Heave it ; sense:Measure twice|Fix the frame ~ sense:Measure twice ; charm:Ask nicely ; grit:Heave it|Finish and tidy ~ grit:Heave it ; charm:Ask nicely|{place} is mended, and everyone says so.
+v-na-3-2|the broken ferry rope|Clear the way ~ nimble:Fine fingers ; lore:Look it up|Fix the frame ~ lore:Look it up ; hardiness:Keep at it ; nimble:Fine fingers|Finish and tidy ~ nimble:Fine fingers ; hardiness:Keep at it|{place} is mended, and everyone says so.
+v-na-4-1|the broken lantern stair|Clear the way ~ sense:Measure twice ; charm:Ask nicely|Fix the frame ~ charm:Ask nicely ; grit:Heave it ; sense:Measure twice|Finish and tidy ~ sense:Measure twice ; grit:Heave it|{place} is mended, and everyone says so.
+v-na-4-2|the broken bathhouse door|Clear the way ~ lore:Look it up ; hardiness:Keep at it|Fix the frame ~ hardiness:Keep at it ; nimble:Fine fingers ; lore:Look it up|Finish and tidy ~ lore:Look it up ; nimble:Fine fingers|{place} is mended, and everyone says so.
+v-na-5-1|the broken drying rack|Clear the way ~ charm:Ask nicely ; grit:Heave it|Fix the frame ~ grit:Heave it ; sense:Measure twice ; charm:Ask nicely|Finish and tidy ~ charm:Ask nicely ; sense:Measure twice|{place} is mended, and everyone says so.
+v-na-6-1|the broken lantern stair|Clear the way ~ hardiness:Keep at it ; nimble:Fine fingers|Fix the frame ~ nimble:Fine fingers ; lore:Look it up ; hardiness:Keep at it|Finish and tidy ~ hardiness:Keep at it ; lore:Look it up|{place} is mended, and everyone says so.
+lm-na-1-haven-the-sugar-shack|the broken press|Clear the way ~ grit:Heave it ; sense:Measure twice|Fix the frame ~ sense:Measure twice ; charm:Ask nicely ; grit:Heave it|Finish and tidy ~ grit:Heave it ; charm:Ask nicely|{place} is mended, and everyone says so.
+lm-na-4-haven-aurora-camp|the broken tent frame|Clear the way ~ nimble:Fine fingers ; lore:Look it up|Fix the frame ~ lore:Look it up ; hardiness:Keep at it ; nimble:Fine fingers|Finish and tidy ~ nimble:Fine fingers ; hardiness:Keep at it|{place} is mended, and everyone says so.

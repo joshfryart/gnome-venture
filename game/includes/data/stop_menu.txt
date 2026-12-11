@@ -1,0 +1,23 @@
+# Stop menu (data/stop_menu.txt): one row per village and haven, read by includes/stop_jobs.php (stop_menu()).
+# Plan: claude/plan-stop-jobs.md section 2. Columns, separated by |:
+#   loc slug | signature act slug | special act slug or -
+# - loc slug: the location slug (v-na-1-1, lm-na-1-haven-the-sugar-shack ...). A stop with no row is NOT a job place (it keeps the old pool).
+# - signature: an active stop_acts row of kind check (2 or 3 approaches, none sure), pick, power or contest; when "-", tier 0, its types include the
+#   stop's type, its region blank or including the stop's region. Each signature slug is used by exactly ONE stop in the whole game.
+# - special: the same kinds but its `when` holds a dp / se / we condition; "-" when the stop has none. One special at most 2 stops of a region.
+# Bad rows (fewer than 3 columns, unknown act at read time) are skipped when read. Services (rest, buy, snack, swap, seedswap) are not listed: they come from the stop type.
+# PLACEHOLDER ROWS: only the NA stops so far, picked from existing acts. A writer replaces them and adds the other 14 regions.
+v-na-1-1|r_na_ring_board|na_pumpkin_roll
+v-na-1-2|na_full_bucket|blossom_walk
+v-na-1-3|r_na_bale_toss|r_na_dig_out
+v-na-2-1|r_na_moose_lane|na_aurora_watch
+v-na-2-2|r_na_stump_rings|w4_flying_trial
+v-na-2-3|r_na_owl_hoot|na_aurora_watch
+v-na-3-1|r_na_beaver_tunnels|r_na_knock_rice
+v-na-3-2|cast_a_line|r_na_knock_rice
+v-na-4-1|dress_stone|r_na_sky_read
+v-na-4-2|w5_elbow_test|r_na_loon_calls
+v-na-5-1|firewood|blossom_walk
+v-na-6-1|notice_riddle|r_na_sky_read
+lm-na-1-haven-the-sugar-shack|r_na_gopher_holes|na_pumpkin_roll
+lm-na-4-haven-aurora-camp|w5_toast_stick|r_na_toboggan
