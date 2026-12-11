@@ -2,12 +2,14 @@
 // The bot run: builds the run's template world from the repo's game/ (a copy; the repo's game/ is never run), starts one process per world,
 // at most --jobs at a time, and waits. Results go to tools/bots/out/<run>/, the worlds themselves live in the scratch folder.
 //   php tools/bots/run.php --run NAME --worlds 15 --bots-per-world 20 --days 1000 --jobs 4      the full run (resumes if NAME exists)
-//   php tools/bots/run.php --run NAME --pilot                                                    30 bots (one per role x profile), 30 days, 2 worlds
+//   php tools/bots/run.php --run NAME --pilot                                                    30 bots (one per role x profile), 30 days, 3 worlds of 10
 //   php tools/bots/run.php status --run NAME                                                     progress per world
 // Options: --checkpoint N (days between checkpoints, default 100)  --action-log (every request of every bot, big)  --fresh (throw away NAME first)
-//          --stop-after N (stop every world after day N, at a checkpoint; for testing resume)  --scratch DIR  --seed-base N (default 1000)
+//          --stop-after N (stop every world after day N, at a checkpoint; for testing resume)  --scratch DIR  --seed-base N (default 1000)  --only w01,w02 (run just these worlds)
 require __DIR__ . '/lib/roles.php';
 
+// opcache must hold the whole game plus the trail map cache of each world process; if it fills up every request recompiles everything (10 times slower)
+const GVB_PHP_FLAGS = ['-d', 'opcache.enable_cli=1', '-d', 'opcache.memory_consumption=768', '-d', 'opcache.interned_strings_buffer=64', '-d', 'opcache.max_accelerated_files=20000', '-d', 'opcache.file_update_protection=0', '-d', 'memory_limit=1G'];
 $a = array_slice($argv, 1); $cmd = 'run'; $o = [];
 for ($i = 0; $i < count($a); $i++) {
     if ($a[$i] === 'status') { $cmd = 'status'; continue; }
@@ -40,8 +42,8 @@ if ($cmd === 'status') {
 }
 
 $pilot = !empty($o['pilot']);
-$worlds = (int)($o['worlds'] ?? ($pilot ? 2 : 15)); $per = (int)($o['bots-per-world'] ?? ($pilot ? 15 : 20)); $days = (int)($o['days'] ?? ($pilot ? 30 : 1000));
-$jobs = max(1, (int)($o['jobs'] ?? ($pilot ? 2 : 4))); $every = (int)($o['checkpoint'] ?? ($pilot ? 10 : 100)); $seedBase = (int)($o['seed-base'] ?? 1000);
+$worlds = (int)($o['worlds'] ?? ($pilot ? 3 : 15)); $per = (int)($o['bots-per-world'] ?? ($pilot ? 10 : 20)); $days = (int)($o['days'] ?? ($pilot ? 30 : 1000));
+$jobs = max(1, (int)($o['jobs'] ?? ($pilot ? 3 : 4))); $every = (int)($o['checkpoint'] ?? ($pilot ? 10 : 100)); $seedBase = (int)($o['seed-base'] ?? 1000);
 if (!empty($o['fresh'])) { gvb_sh('rm -rf ' . escapeshellarg($out) . ' ' . escapeshellarg($scratch)); }
 @mkdir($out, 0777, true); @mkdir($scratch, 0777, true);
 
@@ -61,7 +63,7 @@ if ($meta) {
     $branch = trim((string)shell_exec('cd ' . escapeshellarg($repo) . ' && git rev-parse --abbrev-ref HEAD 2>/dev/null'));
     $dirty = array_values(array_filter(explode("\n", trim((string)shell_exec('cd ' . escapeshellarg($repo) . ' && git status --porcelain -- game 2>/dev/null')))));
     gvb_sh('rm -rf ' . escapeshellarg($scratch . '/template') . ' ' . escapeshellarg($scratch . '/_assets'));
-    passthru(escapeshellarg(PHP_BINARY) . ' -d opcache.enable_cli=1 ' . escapeshellarg(__DIR__ . '/world.php') . ' --template ' . escapeshellarg($scratch . '/template'), $rc);
+    passthru(escapeshellarg(PHP_BINARY) . ' ' . implode(' ', GVB_PHP_FLAGS) . ' ' . escapeshellarg(__DIR__ . '/world.php') . ' --template ' . escapeshellarg($scratch . '/template'), $rc);
     $tj = json_decode((string)@file_get_contents($scratch . '/template/template.json'), true);
     if ($rc !== 0 || !$tj) { fwrite(STDERR, "building the template world failed\n"); exit(1); }
     $version = ''; if (preg_match("~APP_VERSION'\s*,\s*'([^']+)'~", (string)@file_get_contents($repo . '/game/includes/bootstrap.php') . (string)@file_get_contents($repo . '/game/includes/version.php'), $m)) $version = $m[1];
@@ -80,6 +82,7 @@ $queue = [];
 foreach ($meta['world_list'] as $wi => $w) {
     $p = json_decode((string)@file_get_contents($out . '/' . $w . '/progress.json'), true);
     if ($p && $p['state'] === 'done') continue;
+    if (!empty($o['only']) && !in_array($w, explode(',', (string)$o['only']), true)) continue;
     $spec = ['world' => $wi, 'dir' => $scratch . '/' . $w, 'out' => $out . '/' . $w, 'template' => $scratch . '/template', 'days' => $days, 'checkpoint' => $every, 'action_log' => !empty($o['action-log']),
         'stop_after' => (int)($o['stop-after'] ?? 0), 'bots' => array_slice($meta['bots_list'], $wi * $per, $per)];
     @mkdir($out . '/' . $w, 0777, true); @mkdir($scratch, 0777, true);
@@ -90,7 +93,7 @@ $running = []; $t0 = microtime(true); $failed = 0;
 while ($queue || $running) {
     while ($queue && count($running) < $jobs) {
         $w = array_shift($queue);
-        $h = proc_open([PHP_BINARY, '-d', 'opcache.enable_cli=1', '-d', 'memory_limit=1G', __DIR__ . '/world.php', $scratch . '/' . $w . '.spec.json'], [0 => ['file', '/dev/null', 'r'], 1 => ['file', $out . '/' . $w . '/world.log', 'a'], 2 => ['file', $out . '/' . $w . '/world.log', 'a']], $pipes);
+        $h = proc_open([PHP_BINARY, ...GVB_PHP_FLAGS, __DIR__ . '/world.php', $scratch . '/' . $w . '.spec.json'], [0 => ['file', '/dev/null', 'r'], 1 => ['file', $out . '/' . $w . '/world.log', 'a'], 2 => ['file', $out . '/' . $w . '/world.log', 'a']], $pipes);
         $running[$w] = $h; fwrite(STDERR, date('H:i:s') . " started $w\n");
     }
     sleep(2);

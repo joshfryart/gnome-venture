@@ -1,8 +1,0 @@
-world,bot,role,profile,seed,first,day,clock,detail
-0,0,generalist,strict,1000,first_planting,0,06:00,
-0,0,generalist,strict,1000,first_stop_job,0,09:00,_job_work at Poppyburrow
-0,0,generalist,strict,1000,first_explore,0,16:50,
-0,0,generalist,strict,1000,first_wander,0,16:50,
-0,0,generalist,strict,1000,first_sleep,1,06:00,home_sleep
-0,1,generalist,lax,1001,first_planting,0,08:00,
-0,1,generalist,lax,1001,first_stop_job,0,11:10,_job_work at Honeybrook

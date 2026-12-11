@@ -73,7 +73,8 @@ $gvb_gen = (function () use ($spec, $W, $OUT, $root) {
     }
     $t0 = microtime(true);
     $first = reset($bots);
-    $map = GvbMap::from((yield ['root' => $root, 'page' => 'index.php', 'get' => [], 'post' => null, 'now' => GVB_EPOCH + 3600, 'seed' => 7, 'sid' => $first->sid, 'uid' => $first->uid, 'eval' => 'gvb_eval_map'])['eval'] ?? []);
+    $mapReq = ['root' => $root, 'page' => 'index.php', 'get' => [], 'post' => null, 'now' => GVB_EPOCH + 3600, 'seed' => 7, 'sid' => $first->sid, 'uid' => $first->uid, 'eval' => 'gvb_eval_map'];
+    $map = GvbMap::from((yield $mapReq)['eval'] ?? []);   // the world map (places, roads, shops): read at the start and again after every checkpoint, so a resumed run sees what a straight run sees
     $save = function (int $next) use (&$bots, $rec, $ck, $W, $root, $joins, $t0, $wall0, $reqs0, $first) {
         $r = yield ['root' => $root, 'page' => 'index.php', 'get' => [], 'post' => null, 'now' => GVB_EPOCH + 3600, 'seed' => 8, 'sid' => $first->sid, 'uid' => $first->uid, 'eval' => 'gvb_eval_checkpoint'];
         $tmp = $ck . '.tmp'; gvb_sh('rm -rf ' . escapeshellarg($tmp)); mkdir($tmp, 0777, true);
@@ -102,11 +103,14 @@ $gvb_gen = (function () use ($spec, $W, $OUT, $root) {
             yield from $save($day + 1);
             $rec->writeAggregates($bots); gvb_write_timing($OUT, (int)$spec['world']);
             gvb_progress($OUT, ['checkpoint_day' => $day + 1]);
+            if (!$stop && $day + 1 < $days) $map = GvbMap::from((yield $mapReq)['eval'] ?? []);
         }
         if ($stop && $day + 1 < $days) { gvb_progress($OUT, ['state' => 'stopped']); return; }
         if ($dead === count($bots)) break;
     }
     $rec->writeAggregates($bots); gvb_write_timing($OUT, (int)$spec['world']);
+    $oc = function_exists('opcache_get_status') ? @opcache_get_status(false) : null;
+    if ($oc) gvb_progress($OUT, ['opcache' => ['used_mb' => round($oc['memory_usage']['used_memory'] / 1048576), 'free_mb' => round($oc['memory_usage']['free_memory'] / 1048576), 'full' => $oc['cache_full'], 'scripts' => $oc['opcache_statistics']['num_cached_scripts']]]);
     gvb_progress($OUT, ['state' => 'done', 'wall_s' => round($wall0 + microtime(true) - $t0, 1), 'db_bytes' => filesize($root . '/data/game.sqlite')]);
 })();
 

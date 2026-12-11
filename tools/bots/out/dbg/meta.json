@@ -1,0 +1,221 @@
+{
+    "run": "dbg",
+    "created": "2026-12-11T15:06:41+00:00",
+    "git_commit": "69b1a68825b2ab39422eda418f3f458e5d768000",
+    "git_branch": "claude/stop-acts-179695680723189",
+    "git_dirty_game_files": [],
+    "game_version": "3.0.00",
+    "worlds": 3,
+    "bots_per_world": 10,
+    "bots": 30,
+    "days": 6,
+    "checkpoint_every": 6,
+    "seed_base": 1000,
+    "pilot": false,
+    "php": "8.3.6",
+    "scratch": "/tmp/claude-0/s/163056535226/scratchpad/bots/dbg",
+    "world_list": [
+        "w00",
+        "w01",
+        "w02"
+    ],
+    "clock": "fake real clock: epoch 1797033600 (2026-12-12 UTC); one real day per game day; each bot day is one play session starting 12:00 UTC, 1 real second per game minute",
+    "source_rewrites_in_the_copy": {
+        "date": 45,
+        "db.php patches": 2,
+        "gmdate": 189,
+        "header": 87,
+        "http_response_code": 45,
+        "microtime": 14,
+        "random_bytes": 44,
+        "random_int": 191,
+        "strtotime": 118,
+        "time": 387,
+        "trail_art.php cache": 1
+    },
+    "source_rewrites_note": "In the world copies only: random_int/random_bytes/time/microtime/date/gmdate/idate/strtotime/header/http_response_code are replaced by seeded or fake-clock stand-ins (tools/bots/lib/shim.php); SQLite RANDOM() by a seeded function; journal mode WAL with synchronous OFF. Nothing else in the game is changed.",
+    "install_errors": [],
+    "template_build_s": 4.8,
+    "bots_list": [
+        {
+            "n": 0,
+            "role": "generalist",
+            "profile": "strict",
+            "seed": 1000
+        },
+        {
+            "n": 1,
+            "role": "generalist",
+            "profile": "lax",
+            "seed": 1001
+        },
+        {
+            "n": 2,
+            "role": "generalist",
+            "profile": "uncaring",
+            "seed": 1002
+        },
+        {
+            "n": 3,
+            "role": "gardener",
+            "profile": "strict",
+            "seed": 1003
+        },
+        {
+            "n": 4,
+            "role": "gardener",
+            "profile": "lax",
+            "seed": 1004
+        },
+        {
+            "n": 5,
+            "role": "gardener",
+            "profile": "uncaring",
+            "seed": 1005
+        },
+        {
+            "n": 6,
+            "role": "cook",
+            "profile": "strict",
+            "seed": 1006
+        },
+        {
+            "n": 7,
+            "role": "cook",
+            "profile": "lax",
+            "seed": 1007
+        },
+        {
+            "n": 8,
+            "role": "cook",
+            "profile": "uncaring",
+            "seed": 1008
+        },
+        {
+            "n": 9,
+            "role": "explorer",
+            "profile": "strict",
+            "seed": 1009
+        },
+        {
+            "n": 10,
+            "role": "explorer",
+            "profile": "lax",
+            "seed": 1010
+        },
+        {
+            "n": 11,
+            "role": "explorer",
+            "profile": "uncaring",
+            "seed": 1011
+        },
+        {
+            "n": 12,
+            "role": "fighter",
+            "profile": "strict",
+            "seed": 1012
+        },
+        {
+            "n": 13,
+            "role": "fighter",
+            "profile": "lax",
+            "seed": 1013
+        },
+        {
+            "n": 14,
+            "role": "fighter",
+            "profile": "uncaring",
+            "seed": 1014
+        },
+        {
+            "n": 15,
+            "role": "mender",
+            "profile": "strict",
+            "seed": 1015
+        },
+        {
+            "n": 16,
+            "role": "mender",
+            "profile": "lax",
+            "seed": 1016
+        },
+        {
+            "n": 17,
+            "role": "mender",
+            "profile": "uncaring",
+            "seed": 1017
+        },
+        {
+            "n": 18,
+            "role": "trader",
+            "profile": "strict",
+            "seed": 1018
+        },
+        {
+            "n": 19,
+            "role": "trader",
+            "profile": "lax",
+            "seed": 1019
+        },
+        {
+            "n": 20,
+            "role": "trader",
+            "profile": "uncaring",
+            "seed": 1020
+        },
+        {
+            "n": 21,
+            "role": "palkeeper",
+            "profile": "strict",
+            "seed": 1021
+        },
+        {
+            "n": 22,
+            "role": "palkeeper",
+            "profile": "lax",
+            "seed": 1022
+        },
+        {
+            "n": 23,
+            "role": "palkeeper",
+            "profile": "uncaring",
+            "seed": 1023
+        },
+        {
+            "n": 24,
+            "role": "townsfolk",
+            "profile": "strict",
+            "seed": 1024
+        },
+        {
+            "n": 25,
+            "role": "townsfolk",
+            "profile": "lax",
+            "seed": 1025
+        },
+        {
+            "n": 26,
+            "role": "townsfolk",
+            "profile": "uncaring",
+            "seed": 1026
+        },
+        {
+            "n": 27,
+            "role": "homebody",
+            "profile": "strict",
+            "seed": 1027
+        },
+        {
+            "n": 28,
+            "role": "homebody",
+            "profile": "lax",
+            "seed": 1028
+        },
+        {
+            "n": 29,
+            "role": "homebody",
+            "profile": "uncaring",
+            "seed": 1029
+        }
+    ]
+}

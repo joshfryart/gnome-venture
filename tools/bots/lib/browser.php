@@ -33,7 +33,8 @@ function gvb_child_setup(array $req, $sock): string
     mt_srand((int)$req['seed']);
     $post = $req['post'] ?? null; $get = $req['get'] ?? [];
     $qs = http_build_query($get);
-    $_GET = $get; $_POST = $post ?? []; $_COOKIE = []; $_FILES = []; $_REQUEST = $_GET + $_POST;
+    $_GET = $get; $_POST = []; if ($post) parse_str(http_build_query($post), $_POST);   // names like qty[12] become arrays, as PHP does for a real form post
+    $_COOKIE = []; $_FILES = []; $_REQUEST = $_GET + $_POST;
     $_SERVER = [
         'REQUEST_METHOD' => $post === null ? 'GET' : 'POST', 'SCRIPT_NAME' => '/' . $page, 'PHP_SELF' => '/' . $page, 'SCRIPT_FILENAME' => $root . '/' . $page,
         'REQUEST_URI' => '/' . $page . ($qs !== '' ? '?' . $qs : ''), 'QUERY_STRING' => $qs, 'HTTP_HOST' => 'bots.local', 'SERVER_NAME' => 'bots.local', 'SERVER_PORT' => '80',
@@ -119,7 +120,7 @@ function gvb_child_report(): void
     // result messages: what the next page would show (flash queue, prize boxes), and what this page already rendered
     foreach (($_SESSION['flash'] ?? []) as $f) $res['flash'][] = [(string)($f['type'] ?? 'ok'), (string)($f['msg'] ?? '')];
     foreach (($_SESSION['prizes'] ?? []) as $p) $res['flash'][] = ['ok', trim(($p['title'] ?? '') . ' ' . ($p['big'] ?? '') . ' ' . implode(' · ', $p['lines'] ?? []))];
-    if (($req['post'] ?? null) !== null || !empty($req['take'])) { unset($_SESSION['flash'], $_SESSION['prizes']); }
+    if (($req['post'] ?? null) !== null || !empty($req['take']) || $res['status'] >= 300) { unset($_SESSION['flash'], $_SESSION['prizes']); }
     if ($html !== '') {
         if (preg_match_all('~class="flash (ok|err)"[^>]*>(.*?)</~s', $html, $fm, PREG_SET_ORDER)) foreach ($fm as $f) $res['flash'][] = [$f[1], trim(html_entity_decode(strip_tags($f[2]), ENT_QUOTES | ENT_HTML5))];
         if (!empty($req['forms'])) $res['forms'] = gvb_parse_forms($html, $req['page'] . (($_SERVER['QUERY_STRING'] ?? '') !== '' ? '?' . $_SERVER['QUERY_STRING'] : ''));
@@ -129,6 +130,9 @@ function gvb_child_report(): void
     }
     if (!empty($req['uid']) && function_exists('q_one') && isset($GLOBALS['CONFIG'])) {
         try { $res['state'] = gvb_state((int)$req['uid']); } catch (Throwable $e) { $errors[] = ['type' => 'harness', 'msg' => 'state read: ' . $e->getMessage(), 'file' => '', 'line' => 0]; }
+    }
+    if (!empty($req['fight_next']) && ($res['state']['exp']['enc'] ?? '') === 'creature' && function_exists('gvb_eval_fight')) {   // the board after this move, read fresh: saves the separate look
+        try { $res['fight'] = gvb_eval_fight(['bot' => $req['fight_next']]); } catch (Throwable $e) { $res['fight'] = null; }
     }
     if (isset($GLOBALS['GVB_EVAL_RESULT'])) $res['eval'] = $GLOBALS['GVB_EVAL_RESULT'];
     foreach ($GLOBALS['GVB_LOGPOS'] as $lf => $pos) {   // uncaught exceptions and error_log() lines the game wrote during this request

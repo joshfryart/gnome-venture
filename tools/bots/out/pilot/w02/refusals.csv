@@ -1,0 +1,159 @@
+world,bot,role,profile,seed,day_from,action,reason,count
+2,20,trader,uncaring,1020,0,road:toll,The toll is # Petals and you do not have them. You can take the old road instead.,117
+2,20,trader,uncaring,1020,0,road:trail_next,That was the last section. Head into the place.,5
+2,20,trader,uncaring,1020,0,shop:buy:seeds,Closed for the day. Come back after you sleep (it opens at #:#).,6
+2,20,trader,uncaring,1020,0,shop:buy:seeds,You can’t afford # × Hop Rhizome (# Petals).,1
+2,20,trader,uncaring,1020,0,shop:sl_order:seeds,Closed for the day. Come back after you sleep (it opens at #:#).,2
+2,20,trader,uncaring,1020,0,stop:act:hang_lanterns,Closed for the day. Come back after you sleep (it opens at #:#).,1
+2,20,trader,uncaring,1020,0,stop:act:mend_board,Closed for the day. Come back after you sleep (it opens at #:#).,1
+2,20,trader,uncaring,1020,0,stop:act:r_na_quilt_blocks,Closed for the day. Come back after you sleep (it opens at #:#).,1
+2,20,trader,uncaring,1020,0,stop:act:w2_bargains_of_old,Closed for the day. Come back after you sleep (it opens at #:#).,1
+2,20,trader,uncaring,1020,0,town:act,Beaver Pond: Closed for the day. Come back after you sleep (it opens at #:#).,1
+2,20,trader,uncaring,1020,0,town:act,Maple Green: Closed for the day. Come back after you sleep (it opens at #:#).,1
+2,20,trader,uncaring,1020,0,town:act,The Lumberjack’s Kettle: Closed for the day. Come back after you sleep (it opens at #:#),2
+2,20,trader,uncaring,1020,0,town:act,The Town Library: Closed for the day. Come back after you sleep (it opens at #:#).,1
+2,21,palkeeper,strict,1021,0,games:look,"Not here. The letter mentions The Maplewold, so keep looking.",5
+2,21,palkeeper,strict,1021,0,garden:harvest_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+2,21,palkeeper,strict,1021,0,garden:plant,Skipped # square: Tomato needs richer soil (fertility #). Add compost first.,3
+2,21,palkeeper,strict,1021,0,garden:plant,Skipped # squares: Soybean needs richer soil (fertility #). Add compost first.,13
+2,21,palkeeper,strict,1021,0,garden:plant,Skipped # squares: Tomato needs richer soil (fertility #). Add compost first.,1
+2,21,palkeeper,strict,1021,0,garden:water_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",5
+2,21,palkeeper,strict,1021,0,pals:bio,Not enough Yarn.,1
+2,21,palkeeper,strict,1021,0,stop:act:r_na_woodstove_mitts,You’re already full of energy and health.,1
+2,21,palkeeper,strict,1021,0,stop:act:room_rest,You’re already full of energy and health.,4
+2,22,palkeeper,lax,1022,0,games:look,"Not here. The letter mentions The Maplewold, so keep looking.",3
+2,22,palkeeper,lax,1022,0,garden:harvest_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+2,22,palkeeper,lax,1022,0,garden:plant,Skipped # square: Kidney Bean needs richer soil (fertility #). Add compost first.,4
+2,22,palkeeper,lax,1022,0,garden:plant,Skipped # square: Tomato needs richer soil (fertility #). Add compost first.,5
+2,22,palkeeper,lax,1022,0,garden:plant,Skipped # squares: Kidney Bean needs richer soil (fertility #). Add compost first.,10
+2,22,palkeeper,lax,1022,0,garden:plant,Skipped # squares: Lentil needs richer soil (fertility #). Add compost first.,1
+2,22,palkeeper,lax,1022,0,garden:plant,Skipped # squares: Tomato needs richer soil (fertility #). Add compost first.,4
+2,22,palkeeper,lax,1022,0,garden:water_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",7
+2,22,palkeeper,lax,1022,0,pals:bio,Not enough Yarn.,1
+2,22,palkeeper,lax,1022,0,stop:act:herb_tea,Closed for the day. Come back after you sleep (it opens at #:#).,1
+2,22,palkeeper,lax,1022,0,stop:act:seedswap,Closed for the day. Come back after you sleep (it opens at #:#).,1
+2,22,palkeeper,lax,1022,0,stop:act:sg_na_queen_bee,Closed for the day. Come back after you sleep (it opens at #:#).,2
+2,22,palkeeper,lax,1022,0,stop:act:sg_na_queen_bee,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+2,23,palkeeper,uncaring,1023,0,games:look,"Not here. The letter mentions The Maplewold, so keep looking.",6
+2,23,palkeeper,uncaring,1023,0,garden:harvest_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+2,23,palkeeper,uncaring,1023,0,garden:plant,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+2,23,palkeeper,uncaring,1023,0,garden:water_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",7
+2,23,palkeeper,uncaring,1023,0,pals:bio,Not enough Yarn.,1
+2,23,palkeeper,uncaring,1023,0,pals:collar,Not enough Yarn.,3
+2,24,townsfolk,strict,1024,0,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,1
+2,24,townsfolk,strict,1024,0,fight:pfb_play,You’re not hurt. Save the snack.,3
+2,24,townsfolk,strict,1024,0,folk:_errand,You’re already carrying # errands. Finish one first.,2
+2,24,townsfolk,strict,1024,0,road:start,You don’t know the way there yet. Explore off the road to find it.,11
+2,24,townsfolk,strict,1024,0,road:start,You’re on a tending shift at the community garden. Finish or end it first.,3
+2,24,townsfolk,strict,1024,0,road:trail_next,That was the last section. Head into the place.,8
+2,24,townsfolk,strict,1024,0,social:enter,Gardens need a curb appeal of at least # to enter. Add some decor!,3
+2,24,townsfolk,strict,1024,0,social:enter,New gnomes can’t enter the contest yet. Give it a few days.,2
+2,24,townsfolk,strict,1024,0,stop:act:fill_shelf,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+2,24,townsfolk,strict,1024,0,stop:act:host_table,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+2,24,townsfolk,strict,1024,0,stop:act:mend_board,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+2,24,townsfolk,strict,1024,0,stop:act:room_rest,You’re already full of energy and health.,3
+2,24,townsfolk,strict,1024,0,town:snack,Trading opens up at gnome level #.,1
+2,24,townsfolk,strict,1024,0,town:wave,You’ve already waved at Bot Auca today.,1
+2,25,townsfolk,lax,1025,0,fight:pfb_play,You have no snack to eat.,1
+2,25,townsfolk,lax,1025,0,fight:pfb_play,You’re not hurt. Save the snack.,1
+2,25,townsfolk,lax,1025,0,folk:_errand,You’re already carrying # errands. Finish one first.,18
+2,25,townsfolk,lax,1025,0,road:start,You don’t know the way there yet. Explore off the road to find it.,14
+2,25,townsfolk,lax,1025,0,road:start,You’re on a tending shift at the community garden. Finish or end it first.,7
+2,25,townsfolk,lax,1025,0,road:trail_next,That was the last section. Head into the place.,4
+2,25,townsfolk,lax,1025,0,social:enter,Gardens need a curb appeal of at least # to enter. Add some decor!,5
+2,25,townsfolk,lax,1025,0,social:enter,New gnomes can’t enter the contest yet. Give it a few days.,2
+2,25,townsfolk,lax,1025,0,stop:act:r_na_woodstove_mitts,You’re already full of energy and health.,3
+2,25,townsfolk,lax,1025,0,stop:act:room_rest,You’re already full of energy and health.,8
+2,25,townsfolk,lax,1025,0,stop:act:snack,Closed for the day. Come back after you sleep (it opens at #:#).,1
+2,25,townsfolk,lax,1025,0,stop:act:w2_bargains_of_old,Too late to start that here: it closes at #:#.,1
+2,25,townsfolk,lax,1025,0,town:act,Mossbottom Green: Closed for the day. Come back after you sleep (it opens at #:#).,1
+2,25,townsfolk,lax,1025,0,town:act,Rootling Burrows: Closed for the day. Come back after you sleep (it opens at #:#).,1
+2,25,townsfolk,lax,1025,0,town:act,The Hub Library: Closed for the day. Come back after you sleep (it opens at #:#).,2
+2,25,townsfolk,lax,1025,0,town:act,The Mossy Mug: Closed for the day. Come back after you sleep (it opens at #:#).,1
+2,25,townsfolk,lax,1025,0,town:rps,There’s already a game waiting between you two.,2
+2,25,townsfolk,lax,1025,0,town:snack,Trading opens up at gnome level #.,1
+2,26,townsfolk,uncaring,1026,0,fight:pfb_play,You’re not hurt. Save the snack.,1
+2,26,townsfolk,uncaring,1026,0,folk:_errand,You’re already carrying # errands. Finish one first.,31
+2,26,townsfolk,uncaring,1026,0,garden:plant,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+2,26,townsfolk,uncaring,1026,0,road:start,You don’t know the way there yet. Explore off the road to find it.,12
+2,26,townsfolk,uncaring,1026,0,road:start,You’re on a tending shift at the community garden. Finish or end it first.,2
+2,26,townsfolk,uncaring,1026,0,road:start,🛡️ The Warden: This door needs the Maizehollow and Mistmoor Seals. You hold # of #. Neares,12
+2,26,townsfolk,uncaring,1026,0,road:trail_next,That was the last section. Head into the place.,6
+2,26,townsfolk,uncaring,1026,0,social:enter,Gardens need a curb appeal of at least # to enter. Add some decor!,4
+2,26,townsfolk,uncaring,1026,0,social:enter,New gnomes can’t enter the contest yet. Give it a few days.,2
+2,26,townsfolk,uncaring,1026,0,stop:act:gossip,Closed for the day. Come back after you sleep (it opens at #:#).,1
+2,26,townsfolk,uncaring,1026,0,stop:act:gossip,Too late to start that here: it closes at #:#.,1
+2,26,townsfolk,uncaring,1026,0,stop:act:r_na_woodstove_mitts,You’re already full of energy and health.,2
+2,26,townsfolk,uncaring,1026,0,stop:act:ringtoss,Too late to start that here: it closes at #:#.,2
+2,26,townsfolk,uncaring,1026,0,stop:act:room_rest,Closed for the day. Come back after you sleep (it opens at #:#).,3
+2,26,townsfolk,uncaring,1026,0,stop:act:room_rest,You’re already full of energy and health.,12
+2,26,townsfolk,uncaring,1026,0,stop:act:sg_ca_comal_flip,Closed for the day. Come back after you sleep (it opens at #:#).,2
+2,26,townsfolk,uncaring,1026,0,stop:act:snack,Closed for the day. Come back after you sleep (it opens at #:#).,1
+2,26,townsfolk,uncaring,1026,0,stop:act:w1_stall_shout,Too late to start that here: it closes at #:#.,1
+2,26,townsfolk,uncaring,1026,0,stop:act:w2_bargains_of_old,Closed for the day. Come back after you sleep (it opens at #:#).,1
+2,26,townsfolk,uncaring,1026,0,town:act,Mossbottom Green: Closed for the day. Come back after you sleep (it opens at #:#).,2
+2,26,townsfolk,uncaring,1026,0,town:act,Rootling Burrows: Closed for the day. Come back after you sleep (it opens at #:#).,3
+2,26,townsfolk,uncaring,1026,0,town:act,The Hub Library: Closed for the day. Come back after you sleep (it opens at #:#).,3
+2,26,townsfolk,uncaring,1026,0,town:act,The Mossy Mug: Closed for the day. Come back after you sleep (it opens at #:#).,4
+2,26,townsfolk,uncaring,1026,0,town:act,Whispering Meadow: Closed for the day. Come back after you sleep (it opens at #:#).,1
+2,26,townsfolk,uncaring,1026,0,town:rps,There’s already a game waiting between you two.,2
+2,26,townsfolk,uncaring,1026,0,town:wave,You’ve already waved at Bot Ayce today.,1
+2,26,townsfolk,uncaring,1026,0,town:wave,You’ve already waved at Bot Azcf today.,1
+2,27,homebody,strict,1027,0,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,7
+2,27,homebody,strict,1027,0,fight:pfb_play,You’re not hurt. Save the snack.,5
+2,27,homebody,strict,1027,0,games:look,"Not here. The letter mentions The Maplewold, so keep looking.",1
+2,27,homebody,strict,1027,0,garden:plant,Skipped # square: Tomato needs richer soil (fertility #). Add compost first.,2
+2,27,homebody,strict,1027,0,garden:plant,Skipped # squares: Tomato needs richer soil (fertility #). Add compost first.,18
+2,27,homebody,strict,1027,0,garden:water_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",5
+2,27,homebody,strict,1027,0,garden_more:extend,Extending the yard costs # Petals.,1
+2,27,homebody,strict,1027,0,road:trail_next,That was the last section. Head into the place.,32
+2,27,homebody,strict,1027,0,satchel:eat,⚠️ This would replace a stronger boost (Hardiness +# for #.# hours more). Eat it again to ,1
+2,27,homebody,strict,1027,0,satchel:eat,⚠️ This would replace a stronger boost (Lore +# for # hours more). Eat it again to swap.,1
+2,27,homebody,strict,1027,0,satchel:eat,⚠️ This would replace a stronger boost (Lore +# for #.# hours more). Eat it again to swap.,1
+2,27,homebody,strict,1027,0,satchel:eat,⚠️ This would replace a stronger boost (Nimble +# for #.# hours more). Eat it again to swa,2
+2,27,homebody,strict,1027,0,stop:act:hang_lanterns,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+2,27,homebody,strict,1027,0,stop:act:r_na_woodstove_mitts,You’re already full of energy and health.,2
+2,27,homebody,strict,1027,0,stop:act:room_rest,You’re already full of energy and health.,1
+2,28,homebody,lax,1028,0,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,4
+2,28,homebody,lax,1028,0,fight:pfb_play,You’re not hurt. Save the snack.,4
+2,28,homebody,lax,1028,0,games:look,"Not here. The letter mentions The Maplewold, so keep looking.",2
+2,28,homebody,lax,1028,0,garden:harvest_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+2,28,homebody,lax,1028,0,garden:plant,Skipped # square: Garlic needs richer soil (fertility #). Add compost first.,9
+2,28,homebody,lax,1028,0,garden:plant,Skipped # square: Lentil needs richer soil (fertility #). Add compost first.,2
+2,28,homebody,lax,1028,0,garden:plant,Skipped # square: Potato needs richer soil (fertility #). Add compost first.,4
+2,28,homebody,lax,1028,0,garden:plant,Skipped # squares: Garlic needs richer soil (fertility #). Add compost first.,7
+2,28,homebody,lax,1028,0,garden:water_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",10
+2,28,homebody,lax,1028,0,garden_more:expand,You need # × Timber Plank for that.,2
+2,28,homebody,lax,1028,0,garden_more:extend,Extending the yard costs # Petals.,1
+2,28,homebody,lax,1028,0,garden_more:upgrade,"You need # × Dressed Stone, # × Timber Plank, # × Rope for that.",1
+2,28,homebody,lax,1028,0,road:start,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+2,28,homebody,lax,1028,0,road:trail_next,That was the last section. Head into the place.,16
+2,28,homebody,lax,1028,0,satchel:eat,⚠️ This would replace a stronger boost (Hardiness +# for # minutes more). Eat it again t,1
+2,28,homebody,lax,1028,0,satchel:eat,⚠️ This would replace a stronger boost (Nimble +# for # hours more). Eat it again to swap.,1
+2,28,homebody,lax,1028,0,shop:buy:seeds,Closed for the day. Come back after you sleep (it opens at #:#).,5
+2,28,homebody,lax,1028,0,stop:act:mend_board,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+2,28,homebody,lax,1028,0,stop:act:porter,Closed for the day. Come back after you sleep (it opens at #:#).,2
+2,28,homebody,lax,1028,0,stop:act:r_na_bale_toss,Closed for the day. Come back after you sleep (it opens at #:#).,1
+2,28,homebody,lax,1028,0,stop:act:r_na_quilt_blocks,Closed for the day. Come back after you sleep (it opens at #:#).,1
+2,28,homebody,lax,1028,0,stop:act:thread_go,Closed for the day. Come back after you sleep (it opens at #:#).,1
+2,28,homebody,lax,1028,0,stop:act:tidy_yard,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+2,28,homebody,lax,1028,0,stop:act:w2_bargains_of_old,Closed for the day. Come back after you sleep (it opens at #:#).,3
+2,28,homebody,lax,1028,0,stop:act:w2_bargains_of_old,Too late to start that here: it closes at #:#.,1
+2,29,homebody,uncaring,1029,0,garden:plant,Skipped # square: Kidney Bean needs richer soil (fertility #). Add compost first.,4
+2,29,homebody,uncaring,1029,0,garden:plant,Skipped # square: Oats needs richer soil (fertility #). Add compost first.,1
+2,29,homebody,uncaring,1029,0,garden:plant,Skipped # squares: Kidney Bean needs richer soil (fertility #). Add compost first.,3
+2,29,homebody,uncaring,1029,0,garden:plant,Skipped # squares: Tomato needs richer soil (fertility #). Add compost first.,7
+2,29,homebody,uncaring,1029,0,garden:water_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",6
+2,29,homebody,uncaring,1029,0,garden_more:expand,You need # × Timber Plank for that.,1
+2,29,homebody,uncaring,1029,0,garden_more:upgrade,That upgrade costs # Petals.,1
+2,29,homebody,uncaring,1029,0,road:trail_next,That was the last section. Head into the place.,14
+2,29,homebody,uncaring,1029,0,satchel:eat,⚠️ This would replace a stronger boost (Lore +# for # hours more). Eat it again to swap.,1
+2,29,homebody,uncaring,1029,0,stop:act:hang_lanterns,Closed for the day. Come back after you sleep (it opens at #:#).,1
+2,29,homebody,uncaring,1029,0,stop:act:porter,Closed for the day. Come back after you sleep (it opens at #:#).,1
+2,29,homebody,uncaring,1029,0,stop:act:porter,Too late to start that here: it closes at #:#.,2
+2,29,homebody,uncaring,1029,0,stop:act:ringtoss,Closed for the day. Come back after you sleep (it opens at #:#).,1
+2,29,homebody,uncaring,1029,0,stop:act:snack,Closed for the day. Come back after you sleep (it opens at #:#).,1
+2,29,homebody,uncaring,1029,0,stop:act:tidy_yard,That isn’t on offer here right now.,1
+2,29,homebody,uncaring,1029,0,stop:act:w1_awning_mend,Closed for the day. Come back after you sleep (it opens at #:#).,1
+2,29,homebody,uncaring,1029,0,stop:act:w2_bargains_of_old,Closed for the day. Come back after you sleep (it opens at #:#).,2
+2,29,homebody,uncaring,1029,0,stop:act:w2_bargains_of_old,Too late to start that here: it closes at #:#.,1

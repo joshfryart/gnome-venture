@@ -9,6 +9,11 @@ const GVB_FIGHT_BOT = ['fighter' => 'look', 'explorer' => 'chain', 'generalist' 
 /** Go to bed (or nap). Uses the rest options the game offers where the bot stands. Returns true when the clock moved. */
 function gvb_act_rest(GvbBot $b, bool $nap = false): Generator
 {
+    if ($b->atHome()) {   // at home the two buttons are always there (gnome.php?tab=today): no need to load the page first
+        $k = $nap ? 'home_nap' : 'home_sleep'; $e0 = $b->energy(); $at = $b->minute(); $t0 = $b->tick();
+        $res = yield from $b->post('hovel.php', ['back' => 'today', 'do' => $k], 'sleep:' . $k);
+        if ($b->tick() !== $t0) { $b->rec?->sleep($b, $k, $nap, $e0, $b->energy(), $b->tick() - $t0, $at); if (!$nap) $b->rec?->first($b, 'first_sleep', $k); return true; }
+    }
     $r = yield from $b->get('gnome.php?tab=today');
     $forms = gvb_forms($r, 'hovel.php');
     if (!$forms) { $r = yield from $b->get('hovel.php?t=sleep'); $forms = gvb_forms($r, 'hovel.php'); }
@@ -20,7 +25,7 @@ function gvb_act_rest(GvbBot $b, bool $nap = false): Generator
         if (!isset($have[$k])) continue;
         $e0 = $b->energy(); $at = $b->minute(); $t0 = $b->tick(); $home0 = $b->atHome();
         $res = yield from $b->submit($have[$k][0], $have[$k][1], 'sleep:' . $k);
-        if ($res['ok'] && $b->tick() !== $t0) {
+        if ($b->tick() !== $t0) {
             $b->rec?->sleep($b, $k, $nap, $e0, $b->energy(), $b->tick() - $t0, $at);
             if (!$nap && !$home0) $b->rec?->first($b, 'sleep_away_from_home', $k . ' at ' . ($b->st['loc_name'] ?? ''));
             if (!$nap) $b->rec?->first($b, 'first_sleep', $k);
@@ -35,10 +40,11 @@ function gvb_act_fight(GvbBot $b): Generator
 {
     $policy = GVB_FIGHT_BOT[$b->role] ?? 'chain';
     $b->rec?->first($b, 'first_fight');
+    $next = null;   // the board as the last move's own request saw it afterwards
     for ($i = 0; $i < 80; $i++) {
         $exp = $b->st['exp'] ?? null;
         if (!$exp || $exp['enc'] !== 'creature') break;
-        $ev = yield from $b->evalReq('gvb_eval_fight', ['bot' => $policy]);
+        $ev = $next ?? yield from $b->evalReq('gvb_eval_fight', ['bot' => $policy]); $next = null;
         if (!is_array($ev) || empty($ev['posts'])) {
             // not a board fight (or no state): use whatever fight buttons the page has
             $r = yield from $b->get('adventure.php'); $done = false;
@@ -50,7 +56,8 @@ function gvb_act_fight(GvbBot $b): Generator
         }
         $hp0 = (int)$exp['hp'];
         foreach ($ev['posts'] as $p) {
-            $res = yield from $b->post('adventure.php', $p, 'fight:' . $p['do']);
+            $res = yield from $b->post('adventure.php', $p, 'fight:' . $p['do'], ['fight_next' => $policy]);
+            $next = $res['ok'] && is_array($res['fight'] ?? null) && !empty($res['fight']['posts']) ? $res['fight'] : null;
             if (!$res['ok']) { if ($p['do'] === 'pfb_play' || $p['do'] === 'pfb_flip') { $pass = yield from $b->post('adventure.php', ['do' => 'pfb_pass', 'nonce' => $p['nonce'], 'turn' => $p['turn']], 'fight:pfb_pass'); if (!$pass['ok']) { $run = yield from $b->post('adventure.php', ['do' => 'pf_run', 'nonce' => $p['nonce']], 'fight:pf_run'); if (!$run['ok']) return 'stuck'; } } break; }
         }
         $now = $b->st['exp'] ?? null;
@@ -72,6 +79,15 @@ function gvb_act_road_step(GvbBot $b, array $want = []): Generator
 {
     $exp = $b->st['exp'] ?? null; if (!$exp) return false;
     if ($exp['enc'] === 'creature') { $o = yield from gvb_act_fight($b); return $o !== 'stuck'; }
+    if ($exp['kind'] === 'walk' && $exp['enc'] === '' && empty($want['sights']) && empty($want['gather']) && ($b->mem['blind_no'] ?? '') !== $exp['id'] . ':' . $exp['step']) {
+        // nothing wanted from this stretch: walk on without loading the page first (the game still checks the move); if that changes nothing, look at the page
+        $s0 = json_encode($exp); $t0 = $b->tick();
+        $res = yield from $b->post('adventure.php', ['do' => 'trail_walkon'], 'road:walkon_unseen');
+        if ($res['ok'] && (json_encode($b->st['exp'] ?? null) !== $s0 || $b->tick() !== $t0)) return true;
+        $b->mem['blind_no'] = $exp['id'] . ':' . $exp['step'];
+        $exp = $b->st['exp'] ?? null; if (!$exp) return true;
+        if ($exp['enc'] === 'creature') { $o = yield from gvb_act_fight($b); return $o !== 'stuck'; }
+    }
     $r = yield from $b->get('adventure.php');
     $exp = $b->st['exp'] ?? null; if (!$exp) return true;   // the page itself ended the walk
     if ($exp['enc'] === 'creature') { $o = yield from gvb_act_fight($b); return $o !== 'stuck'; }
@@ -87,7 +103,10 @@ function gvb_act_road_step(GvbBot $b, array $want = []): Generator
     $kind = $exp['kind'];
     if ($kind === 'walk') {
         if (!empty($by['trail_arrive'])) { $res = yield from $b->submit($by['trail_arrive'][0], gvb_btns($by['trail_arrive'][0])[0] ?? null, 'road:arrive'); if ($res['ok']) return true; }
-        if (!empty($by['trail_toll'])) { $cands = []; foreach ($by['trail_toll'] as $f) foreach (gvb_btns($f) as $bt) $cands[] = [$f, $bt]; if ($cands) { [$f, $bt] = $cands[0]; yield from $b->submit($f, $bt, 'road:toll'); return true; } }
+        if (!empty($by['trail_toll'])) { $cands = []; foreach ($by['trail_toll'] as $f) foreach (gvb_btns($f) as $bt) $cands[] = [$f, $bt]; if ($cands) {
+            usort($cands, fn($x, $y) => (int)($y[0]['f']['pay'] ?? 0) <=> (int)($x[0]['f']['pay'] ?? 0));   // pay when it can, else the old road
+            foreach ($cands as [$f, $bt]) { if (($f['f']['pay'] ?? '') === '1' && gvb_label_cost($bt[2])[0] > $b->coins()) continue; $res = yield from $b->submit($f, $bt, ($f['f']['pay'] ?? '') === '1' ? 'road:toll' : 'road:toll_old_road'); if ($res['ok']) return true; }
+        } }
         // Sights on this stretch (the "walk there" buttons and the Sight's own form)
         if (!empty($want['sights']) && $b->energy() >= 1) {
             if (!empty($by['sight'])) { $cands = []; foreach ($by['sight'] as $f) foreach (gvb_btns($f) as $bt) $cands[] = [$f, $bt]; $seen = $b->mem['sight_tried'] ?? []; $cands = array_values(array_filter($cands, fn($c) => empty($seen[$exp['id'] . ':' . ($c[0]['f']['slug'] ?? '') . ':' . $c[1][1]])));
@@ -136,6 +155,7 @@ final class GvbMap
     public static function from(array $m): self
     {
         $o = new self; $o->locs = $m['locs']; $o->routes = $m['routes']; $o->regions = $m['regions']; $o->shops = $m['shops'];
+        ksort($o->locs); ksort($o->routes); ksort($o->regions); ksort($o->shops);
         foreach ($o->routes as $id => [$a, $bb, $steps, $lv, $kind]) { $o->adj[$a][] = [$bb, $id, $steps, $lv, $kind]; $o->adj[$bb][] = [$a, $id, $steps, $lv, $kind]; }
         foreach ($o->adj as &$l) usort($l, fn($x, $y) => $x[1] <=> $y[1]);
         return $o;
@@ -158,13 +178,23 @@ final class GvbMap
     }
 }
 
+/** A community garden tending shift holds the gnome (a real-time timer): end the shift so it can leave. */
+function gvb_end_shift(GvbBot $b): Generator
+{
+    yield from $b->post('community.php', ['do' => 'end_shift'], 'social:end_shift');
+}
 /** Walk one road from where the bot stands: start it, then deal with the road until it ends (arrived, turned back or sent home). Returns 'arrived' | 'back' | 'refused' | 'stuck' | 'paused'. */
 function gvb_act_walk(GvbBot $b, int $routeId, array $want = [], int $maxSteps = 80): Generator
 {
     if (!$b->onRoad()) {
         $from = (int)$b->st['location_id'];
         $res = yield from $b->post('adventure.php', ['do' => 'start', 'route_id' => (string)$routeId], 'road:start');
-        if (!$res['ok'] || !$b->onRoad()) return 'refused';
+        if (!$res['ok'] || !$b->onRoad()) {
+            $msg = (string)($res['msg'] ?? '');
+            if (!preg_match('~energy|tending shift~i', $msg)) $b->mem['unknown'][$routeId] = $b->dayIndex();   // unknown way, a Warden's door, a dark tunnel...: try other roads for a few days
+            if (str_contains($msg, 'tending shift')) yield from gvb_end_shift($b);
+            return 'refused';
+        }
     }
     $from = (int)($b->st['location_id'] ?? 0);
     for ($i = 0; $i < $maxSteps && $b->onRoad(); $i++) {
@@ -204,6 +234,7 @@ function gvb_cands(GvbBot $b, array $res, string $prefix, array $o = []): array
             if (!empty($o['only']) && !in_array($do, $o['only'], true)) continue;
             $kind = (string)($f['f']['kind'] ?? '');
             if (!empty($o['kind']) && !$o['kind']($kind, $f, $bt)) continue;
+            if (($f['f']['item_id'] ?? '') === '0' && $bt[0] !== 'item_id' && empty($f['sel']['item_id']) && empty($o['item0'])) continue;   // a picker with nothing picked
             [$p, $e] = gvb_label_cost($bt[2]);
             if ($p > max(0, $b->coins() - $spare) || $e > $b->energy()) continue;
             $key = $prefix . ':' . ($do !== '' ? $do : 'submit') . ($kind !== '' ? ':' . $kind : '');
@@ -253,10 +284,12 @@ function gvb_a_garden(GvbBot $b): Generator
         if ($n > 0) { $r = yield from $b->post('garden.php', ['do' => 'batch', 'act' => 'till', 'sq' => array_map(fn($t) => $t[0] . '-' . $t[1], array_slice($unt, 0, $n))], 'garden:till'); $did = $did || $r['ok']; if ($r['ok']) $emp = array_merge($emp, array_slice($unt, 0, $n)); }
     }
     if ($emp && $seedN > 0 && $b->energy() >= 1) {
-        $n = min(count($emp), $b->energy(), $seedN); $seed = []; $left = $n;
-        foreach ($g['seeds'] as [$id, $q]) { if ($left <= 0) break; $take = min($q, $left); $seed[$id] = (string)$take; $left -= $take; }
+        $poor = $b->mem['poor_seed'] ?? []; $day = $b->dayIndex();   // seeds the soil was too poor for: other seeds first for 10 days
+        $seeds = $g['seeds']; usort($seeds, fn($x, $y) => ((($poor[$x[0]] ?? -99) > $day - 10) <=> (($poor[$y[0]] ?? -99) > $day - 10)) ?: $x[0] <=> $y[0]);
+        [$sid1, $q1] = $seeds[0]; $n = min(count($emp), $b->energy(), $q1); $seed = [$sid1 => (string)$n];
         $r = yield from $b->post('garden.php', ['do' => 'batch', 'act' => 'plant', 'sq' => array_map(fn($t) => $t[0] . '-' . $t[1], array_slice($emp, 0, $n)), 'seed' => $seed], 'garden:plant'); $did = $did || $r['ok'];
-        if ($r['ok']) { $b->rec?->first($b, 'first_planting'); $g['thirsty'] += $n; }
+        if ($r['ok']) $b->rec?->first($b, 'first_planting');
+        elseif (str_contains((string)$r['msg'], 'richer soil')) $b->mem['poor_seed'][$sid1] = $day;
     }
     if ($g['thirsty'] > 0 && $b->energy() >= 1) { $r = yield from $b->post('garden.php', ['do' => 'water_all'], 'garden:water_all'); $did = $did || $r['ok']; }
     if ($g['weedy'] > 0 && $b->energy() >= 1) { $r = yield from $b->post('garden.php', ['do' => 'weed_all'], 'garden:weed_all'); $did = $did || $r['ok']; }
@@ -265,7 +298,8 @@ function gvb_a_garden(GvbBot $b): Generator
 /** The other garden tabs: buildings, animals, helpers, expanding, the yard. */
 function gvb_a_garden_more(GvbBot $b): Generator
 {
-    $page = $b->pick(['garden.php', 'garden.php?t=bld', 'garden.php?t=an', 'garden.php?t=help', 'garden.php?t=grow', 'yard.php', 'tend.php', 'residential.php']);
+    if (!empty($b->mem['no_cat']) && $b->rnd(2) === 0) return yield from gvb_crawl($b, 'garden.php?t=bld', 'garden_more', ['only' => ['build'], 'keep_petals' => 20]);   // a missing Kitchen or workbench: build it when the page offers it
+    $page = $b->pick(['garden.php', 'garden.php?t=bld', 'garden.php?t=an', 'garden.php?t=help', 'garden.php?t=grow', 'yard.php', 'tend.php', 'residential.php', 'gnomebeds.php', 'rainbarrel.php', 'hollow.php']);
     return yield from gvb_crawl($b, $page, 'garden_more', ['deny' => ['water_all', 'harvest_all', 'batch', 'weed_all', 'replant_all'], 'keep_petals' => 150]);
 }
 /** The rest stop the bot stands in: its acts, or (with $jobs) its repair job first. */
@@ -276,6 +310,7 @@ function gvb_a_stop(GvbBot $b, bool $jobsFirst = false, int $n = 2): Generator
     if ($b->onRoad()) return false;
     $isLocal = fn($f) => ($f['f']['do'] ?? '') === 'local';
     $c = array_values(array_filter(gvb_cands($b, $r, 'stop', ['only' => ['local'], 'keep_petals' => 40]), fn($x) => true));
+    if ($b->energy() >= gvb_emax($b)) $c = array_values(array_filter($c, fn($x) => !preg_match('~room_rest|woodstove_mitts~', (string)($x[0]['f']['kind'] ?? ''))));   // rest acts refuse a rested gnome
     $jobs = array_values(array_filter($c, fn($x) => str_starts_with((string)($x[0]['f']['kind'] ?? ''), '_job')));
     $acts = array_values(array_filter($c, fn($x) => !str_starts_with((string)($x[0]['f']['kind'] ?? ''), '_job')));
     $b->mem['here'] = ['loc' => (int)($b->st['location_id'] ?? 0), 'day' => $b->dayIndex(), 'jobs' => count($jobs), 'acts' => count($acts)];
@@ -321,8 +356,8 @@ function gvb_a_town(GvbBot $b): Generator
     $q = $hub ? 'hub=1' : '';
     $r = yield from $b->get('town.php' . ($q ? '?' . $q : ''), ['grep' => ['spot' => '~town\.php\?(?:hub=1&(?:amp;)?)?spot=(\d+)~']]);
     $spots = array_values(array_unique($r['grep']['spot'][1] ?? []));
-    $c = gvb_cands($b, $r, 'town', ['only_pages' => ['town.php'], 'keep_petals' => 50]);
-    if (!$c && $spots) { $r = yield from $b->get('town.php?' . ($q ? $q . '&' : '') . 'spot=' . $b->pick($spots)); $c = gvb_cands($b, $r, 'town', ['only_pages' => ['town.php'], 'keep_petals' => 50]); }
+    $c = gvb_cands($b, $r, 'town', ['only_pages' => ['town.php'], 'keep_petals' => 50, 'item0' => !empty($b->mem['satchel_any'])]);
+    if (!$c && $spots) { $r = yield from $b->get('town.php?' . ($q ? $q . '&' : '') . 'spot=' . $b->pick($spots)); $c = gvb_cands($b, $r, 'town', ['only_pages' => ['town.php'], 'keep_petals' => 50, 'item0' => !empty($b->mem['satchel_any'])]); }
     if (!$c) return false;
     [$f, $bt, $key] = $b->pick($c);
     $extra = []; if (($f['f']['item_id'] ?? '') === '0') { $sat = $b->mem['satchel_any'] ?? null; if ($sat) $extra['item_id'] = (string)$sat; }
@@ -360,15 +395,19 @@ function gvb_a_craft(GvbBot $b, array $cats = []): Generator
     $c = yield from $b->evalReq('gvb_eval_craftable');
     if (!is_array($c)) return false;
     $did = false;
-    if (($c['pots'] ?? 0) > 0) { $r = yield from $b->post('crafting.php?c=cooking', ['do' => 'collect_all'], 'cook:collect_all', ['norec' => false]); $did = $did || $r['ok']; }
-    if (($c['jars'] ?? 0) > 0) { $r = yield from $b->post('crafting.php?c=pantry', ['do' => 'jar_collect_all'], 'pantry:jar_collect_all'); $did = $did || $r['ok']; }
+    $today = $b->dayIndex();   // pots and jars finish on the real clock: after a "not ready" the bot looks again the next day
+    if (($c['pots'] ?? 0) > 0 && ($b->mem['pots_no'] ?? -1) !== $today) { $r = yield from $b->post('crafting.php?c=cooking', ['do' => 'collect_all'], 'cook:collect_all'); $did = $did || $r['ok']; if (!$r['ok']) $b->mem['pots_no'] = $today; }
+    if (($c['jars'] ?? 0) > 0 && ($b->mem['jars_no'] ?? -1) !== $today) { $r = yield from $b->post('crafting.php?c=pantry', ['do' => 'jar_collect_all'], 'pantry:jar_collect_all'); $did = $did || $r['ok']; if (!$r['ok']) $b->mem['jars_no'] = $today; }
     $can = $c['can'] ?? [];
     if ($cats) { $pref = array_values(array_filter($can, fn($x) => in_array($x[1], $cats, true))); if ($pref) $can = $pref; }
+    $no = $b->mem['no_cat'] ?? []; $day = $b->dayIndex();
+    $can = array_values(array_filter($can, fn($x) => ($no[$x[1]] ?? -99) < $day - 2));   // a table the game said this gnome has not got yet (no Kitchen...): try again in 3 days
     if (!$can) { $b->mem['craft_none'] = $b->dayIndex(); return $did; }
     [$rid, $cat, $slug, $e, $fit] = $b->pick($can);
     $key = ['cooking' => 'cook:make', 'pantry' => 'pantry:make', 'potions' => 'alchemy:make', 'tools' => 'craft:tools', 'garden' => 'craft:garden', 'building' => 'craft:building', 'decor' => 'craft:decor'][$cat] ?? 'craft:' . $cat;
     $r = yield from $b->post('crafting.php?c=' . $cat, ['recipe_id' => (string)$rid, 'qty' => $fit >= 2 && $b->rnd(2) ? '2' : '1'], $key);
     if ($r['ok']) $b->rec?->first($b, 'first_' . strtok($key, ':'), $slug);
+    elseif (preg_match('~You need a|need an? |unlock|level~i', (string)$r['msg'])) $b->mem['no_cat'][$cat] = $day;
     return $did || $r['ok'];
 }
 /** The Satchel: eat something when energy is low, or use what the page offers (read a guide, open a packet, mend a tool, drink a potion). */
@@ -412,6 +451,7 @@ function gvb_a_wander(GvbBot $b, int $depth = 2): Generator
 {
     if ($b->onRoad() || $b->energy() < 2) return false;
     $res = yield from $b->post('adventure.php', ['do' => 'explore'], 'explore:start');
+    if (!$res['ok'] && str_contains((string)$res['msg'], 'tending shift')) yield from gvb_end_shift($b);
     if (!$res['ok'] || !$b->onRoad()) return false;
     $b->rec?->first($b, 'first_wander');
     for ($i = 0; $i < 40 && $b->onRoad(); $i++) { $ok = yield from gvb_act_road_step($b, ['depth' => $depth]); if (!$ok) break; }

@@ -1,0 +1,120 @@
+world,bot,role,profile,seed,first,day,clock,detail
+1,10,explorer,lax,1010,first_stop_job,0,09:00,_job_work at Honeybrook
+1,10,explorer,lax,1010,first_explore,0,09:20,
+1,10,explorer,lax,1010,first_wander,0,09:20,
+1,10,explorer,lax,1010,first_fight,0,09:20,
+1,10,explorer,lax,1010,first_fight_won,0,09:20,garden-snail
+1,10,explorer,lax,1010,first_road,0,13:30,
+1,10,explorer,lax,1010,first_sight,0,13:50,308-pebblebar
+1,10,explorer,lax,1010,sleep_away_from_home,1,06:00,inn_pay at The Maplewold Market
+1,10,explorer,lax,1010,first_sleep,1,06:00,inn_pay
+1,11,explorer,uncaring,1011,first_explore,0,08:20,
+1,11,explorer,uncaring,1011,first_wander,0,08:20,
+1,11,explorer,uncaring,1011,first_road,0,12:00,
+1,11,explorer,uncaring,1011,first_fight,0,12:00,
+1,11,explorer,uncaring,1011,first_fight_won,0,12:00,garden-snail
+1,11,explorer,uncaring,1011,first_sight,0,12:20,236-beanpoles
+1,11,explorer,uncaring,1011,first_sleep,1,06:00,home_sleep
+1,12,fighter,strict,1012,first_explore,0,06:40,
+1,12,fighter,strict,1012,first_wander,0,06:40,
+1,12,fighter,strict,1012,first_road,0,07:50,
+1,12,fighter,strict,1012,first_fight,0,08:05,
+1,12,fighter,strict,1012,first_fight_won,0,08:05,garden-snail
+1,12,fighter,strict,1012,first_stop_job,0,09:55,_job_work at Cloverholt
+1,12,fighter,strict,1012,sleep_away_from_home,1,06:00,inn_pay at Cloverholt
+1,12,fighter,strict,1012,first_sleep,1,06:00,inn_pay
+1,13,fighter,lax,1013,first_explore,0,06:20,
+1,13,fighter,lax,1013,first_wander,0,06:20,
+1,13,fighter,lax,1013,first_stop_job,0,08:50,_job_work at Honeybrook
+1,13,fighter,lax,1013,first_fight,0,11:30,
+1,13,fighter,lax,1013,first_fight_won,0,11:30,garden-snail
+1,13,fighter,lax,1013,first_road,0,12:20,
+1,13,fighter,lax,1013,sleep_away_from_home,1,06:00,inn_pay at Poppyburrow
+1,13,fighter,lax,1013,first_sleep,1,06:00,inn_pay
+1,14,fighter,uncaring,1014,first_explore,0,08:20,
+1,14,fighter,uncaring,1014,first_wander,0,08:20,
+1,14,fighter,uncaring,1014,first_stop_job,0,10:50,_job_work at Cloverholt
+1,14,fighter,uncaring,1014,first_road,0,13:30,
+1,14,fighter,uncaring,1014,first_sight,0,13:40,236-haywagon
+1,14,fighter,uncaring,1014,first_fight,0,13:50,
+1,14,fighter,uncaring,1014,first_fight_won,0,13:50,garden-snail
+1,14,fighter,uncaring,1014,sleep_away_from_home,1,06:00,inn_pay at Honeybrook
+1,14,fighter,uncaring,1014,first_sleep,1,06:00,inn_pay
+1,15,mender,strict,1015,first_stop_job,0,09:20,_job_work at Poppyburrow
+1,15,mender,strict,1015,first_planting,0,13:50,
+1,15,mender,strict,1015,first_sleep,1,06:00,home_sleep
+1,16,mender,lax,1016,first_stop_job,0,09:00,_job_work at Honeybrook
+1,16,mender,lax,1016,first_road,0,22:00,
+1,16,mender,lax,1016,first_fight,0,22:00,
+1,16,mender,lax,1016,first_fight_won,0,22:00,garden-snail
+1,16,mender,lax,1016,first_sleep,1,06:00,home_sleep
+1,17,mender,uncaring,1017,first_stop_job,0,09:25,_job_work at Cloverholt
+1,17,mender,uncaring,1017,first_planting,0,11:25,
+1,17,mender,uncaring,1017,first_road,0,17:55,
+1,17,mender,uncaring,1017,first_sight,0,18:05,236-haywagon
+1,17,mender,uncaring,1017,first_fight,0,18:05,
+1,17,mender,uncaring,1017,first_fight_won,0,18:05,garden-snail
+1,17,mender,uncaring,1017,sleep_away_from_home,1,06:00,inn_pay at Poppyburrow
+1,17,mender,uncaring,1017,first_sleep,1,06:00,inn_pay
+1,18,trader,strict,1018,first_stop_job,0,08:20,_job_work at Poppyburrow
+1,18,trader,strict,1018,first_road,0,08:20,
+1,18,trader,strict,1018,first_sight,0,08:45,apple
+1,18,trader,strict,1018,first_fight,0,09:15,
+1,18,trader,strict,1018,first_fight_won,0,09:15,garden-snail
+1,18,trader,strict,1018,sleep_away_from_home,1,06:00,inn_pay at Honeybrook
+1,18,trader,strict,1018,first_sleep,1,06:00,inn_pay
+1,19,trader,lax,1019,first_road,0,06:30,
+1,19,trader,lax,1019,first_fight,0,06:30,
+1,19,trader,lax,1019,first_fight_won,0,06:45,garden-snail
+1,19,trader,lax,1019,first_sight,0,09:25,apple
+1,19,trader,lax,1019,first_stop_job,0,16:50,_job_work at Poppyburrow
+1,19,trader,lax,1019,sleep_away_from_home,1,06:00,inn_chores at The Maplewold Market
+1,19,trader,lax,1019,first_sleep,1,06:00,inn_chores
+1,11,explorer,uncaring,1011,first_stop_job,1,08:30,_job_work at Cloverholt
+1,15,mender,strict,1015,first_road,1,18:20,
+1,15,mender,strict,1015,first_fight,1,18:35,
+1,15,mender,strict,1015,first_fight_won,1,18:35,garden-snail
+1,15,mender,strict,1015,sleep_away_from_home,2,06:00,inn_pay at Honeybrook
+1,16,mender,lax,1016,first_planting,1,06:00,
+1,16,mender,lax,1016,sleep_away_from_home,2,06:00,inn_pay at Poppyburrow
+1,17,mender,uncaring,1017,left_start_region,1,14:10,to region 2
+1,17,mender,uncaring,1017,region_2,1,14:10,Larkbrook
+1,16,mender,lax,1016,first_sight,2,22:00,grassland-the-sleepy-windmill
+1,16,mender,lax,1016,left_start_region,2,22:50,to region 2
+1,16,mender,lax,1016,region_2,2,22:50,Larkbrook
+1,10,explorer,lax,1010,left_start_region,3,19:10,to region 2
+1,10,explorer,lax,1010,region_2,3,19:10,Larkbrook
+1,14,fighter,uncaring,1014,stop_mended,3,09:00,Cloverholt
+1,15,mender,strict,1015,stop_mended,3,07:00,Honeybrook
+1,15,mender,strict,1015,first_sight,3,08:10,grassland-the-dandelion-drift
+1,15,mender,strict,1015,left_start_region,3,10:20,to region 5
+1,15,mender,strict,1015,region_5,3,10:20,Windbottom
+1,18,trader,strict,1018,first_planting,3,11:25,
+1,11,explorer,uncaring,1011,sleep_away_from_home,7,06:00,inn_pay at Poppyburrow
+1,12,fighter,strict,1012,stop_mended,6,09:50,Cloverholt
+1,13,fighter,lax,1013,stop_mended,6,12:40,Cloverholt
+1,11,explorer,uncaring,1011,left_start_region,7,22:30,to region 2
+1,11,explorer,uncaring,1011,region_2,7,22:30,Larkbrook
+1,12,fighter,strict,1012,first_lair,7,16:10,
+1,14,fighter,uncaring,1014,first_lair,7,18:50,
+1,17,mender,uncaring,1017,region_1,8,13:30,Poppyburrow
+1,10,explorer,lax,1010,calling,9,16:40,rootwarden
+1,16,mender,lax,1016,region_1,9,09:20,Poppyburrow
+1,17,mender,uncaring,1017,region_5,9,14:00,Windbottom
+1,11,explorer,uncaring,1011,level_5,10,09:55,
+1,13,fighter,lax,1013,first_sight,10,06:40,grassland-the-dandelion-drift
+1,13,fighter,lax,1013,left_start_region,10,07:00,to region 5
+1,13,fighter,lax,1013,region_5,10,07:00,Windbottom
+1,13,fighter,lax,1013,level_5,10,19:10,
+1,15,mender,strict,1015,region_1,10,06:40,Honeybrook
+1,16,mender,lax,1016,region_5,10,22:00,Windbottom
+1,17,mender,uncaring,1017,level_5,10,07:45,
+1,11,explorer,uncaring,1011,calling,11,06:10,seedkeeper
+1,13,fighter,lax,1013,calling,12,12:00,bloomcaller
+1,15,mender,strict,1015,region_2,12,15:50,Larkbrook
+1,11,explorer,uncaring,1011,first_lair,16,20:00,
+1,13,fighter,lax,1013,region_1,16,21:15,Honeybrook
+1,16,mender,lax,1016,level_5,16,09:10,
+1,16,mender,lax,1016,stop_mended,17,07:00,Honeybrook
+1,17,mender,uncaring,1017,stop_mended,17,07:00,Poppyburrow
+1,15,mender,strict,1015,level_5,18,10:05,

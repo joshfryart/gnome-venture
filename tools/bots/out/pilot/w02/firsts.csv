@@ -1,0 +1,102 @@
+world,bot,role,profile,seed,first,day,clock,detail
+2,20,trader,uncaring,1020,first_road,0,08:40,
+2,20,trader,uncaring,1020,first_fight,0,08:40,
+2,20,trader,uncaring,1020,first_fight_won,0,08:40,garden-snail
+2,20,trader,uncaring,1020,first_planting,0,09:25,
+2,20,trader,uncaring,1020,sleep_away_from_home,1,06:00,inn_pay at The Maplewold Market
+2,20,trader,uncaring,1020,first_sleep,1,06:00,inn_pay
+2,21,palkeeper,strict,1021,first_planting,0,06:00,
+2,21,palkeeper,strict,1021,first_sleep,1,06:00,home_sleep
+2,22,palkeeper,lax,1022,first_planting,0,06:00,
+2,22,palkeeper,lax,1022,first_stop_job,0,11:30,_job_work at Honeybrook
+2,22,palkeeper,lax,1022,first_sleep,1,06:00,home_sleep
+2,23,palkeeper,uncaring,1023,first_planting,0,08:00,
+2,23,palkeeper,uncaring,1023,first_stop_job,0,11:00,_job_work at Cloverholt
+2,23,palkeeper,uncaring,1023,first_sleep,1,06:00,home_sleep
+2,24,townsfolk,strict,1024,first_stop_job,0,09:10,_job_work at Poppyburrow
+2,24,townsfolk,strict,1024,first_planting,0,09:10,
+2,24,townsfolk,strict,1024,first_sleep,1,06:00,home_sleep
+2,25,townsfolk,lax,1025,first_stop_job,0,07:10,_job_work at Honeybrook
+2,25,townsfolk,lax,1025,first_planting,0,07:40,
+2,25,townsfolk,lax,1025,first_sleep,1,06:00,home_sleep
+2,26,townsfolk,uncaring,1026,first_stop_job,0,09:25,_job_work at Cloverholt
+2,26,townsfolk,uncaring,1026,first_planting,0,09:25,
+2,26,townsfolk,uncaring,1026,first_road,0,17:55,
+2,26,townsfolk,uncaring,1026,first_sight,0,18:05,236-haywagon
+2,26,townsfolk,uncaring,1026,first_fight,0,18:15,
+2,26,townsfolk,uncaring,1026,first_fight_won,0,18:15,garden-snail
+2,26,townsfolk,uncaring,1026,first_sleep,1,06:00,home_sleep
+2,27,homebody,strict,1027,first_stop_job,0,09:00,_job_work at Poppyburrow
+2,27,homebody,strict,1027,first_planting,0,09:00,
+2,27,homebody,strict,1027,first_road,0,10:20,
+2,27,homebody,strict,1027,first_sight,0,10:45,apple
+2,27,homebody,strict,1027,first_fight,0,17:10,
+2,27,homebody,strict,1027,first_fight_won,0,17:10,garden-snail
+2,27,homebody,strict,1027,first_sleep,1,06:00,home_sleep
+2,28,homebody,lax,1028,first_stop_job,0,07:00,_job_work at Honeybrook
+2,28,homebody,lax,1028,first_planting,0,07:00,
+2,28,homebody,lax,1028,first_road,0,12:00,
+2,28,homebody,lax,1028,first_sight,0,12:10,232-picnicrise
+2,28,homebody,lax,1028,first_fight,0,12:20,
+2,28,homebody,lax,1028,first_fight_won,0,12:20,garden-snail
+2,28,homebody,lax,1028,first_sleep,1,06:00,home_sleep
+2,29,homebody,uncaring,1029,first_stop_job,0,09:00,_job_work at Cloverholt
+2,29,homebody,uncaring,1029,first_planting,0,09:25,
+2,29,homebody,uncaring,1029,first_road,0,09:55,
+2,29,homebody,uncaring,1029,first_fight,0,09:55,
+2,29,homebody,uncaring,1029,first_fight_won,0,09:55,aphid-swarm
+2,29,homebody,uncaring,1029,first_sleep,1,06:00,home_sleep
+2,20,trader,uncaring,1020,first_sight,1,06:40,apple
+2,21,palkeeper,strict,1021,first_stop_job,1,11:00,_job_work at Poppyburrow
+2,24,townsfolk,strict,1024,first_road,1,10:50,
+2,24,townsfolk,strict,1024,first_sight,1,11:15,apple
+2,24,townsfolk,strict,1024,first_fight,1,13:55,
+2,24,townsfolk,strict,1024,first_fight_won,1,13:55,garden-snail
+2,24,townsfolk,strict,1024,sleep_away_from_home,2,06:00,inn_pay at The Maplewold Market
+2,25,townsfolk,lax,1025,first_road,1,10:30,
+2,25,townsfolk,lax,1025,first_fight,1,10:30,
+2,25,townsfolk,lax,1025,first_fight_won,1,10:30,garden-snail
+2,25,townsfolk,lax,1025,first_sight,1,22:20,scarecrow
+2,25,townsfolk,lax,1025,sleep_away_from_home,2,06:00,inn_pay at Poppyburrow
+2,28,homebody,lax,1028,sleep_away_from_home,3,06:00,inn_pay at The Maplewold Market
+2,29,homebody,uncaring,1029,first_sight,2,02:20+1d,236-haywagon
+2,23,palkeeper,uncaring,1023,stop_mended,3,17:10,Cloverholt
+2,26,townsfolk,uncaring,1026,stop_mended,3,07:30,Cloverholt
+2,27,homebody,strict,1027,stop_mended,3,07:20,Poppyburrow
+2,29,homebody,uncaring,1029,stop_mended,3,13:00,Cloverholt
+2,25,townsfolk,lax,1025,left_start_region,4,10:20,to region 2
+2,25,townsfolk,lax,1025,region_2,4,10:20,Larkbrook
+2,26,townsfolk,uncaring,1026,sleep_away_from_home,5,06:00,inn_pay at Poppyburrow
+2,29,homebody,uncaring,1029,sleep_away_from_home,5,06:00,inn_pay at The Maplewold Market
+2,21,palkeeper,strict,1021,stop_mended,5,13:30,Poppyburrow
+2,25,townsfolk,lax,1025,level_5,5,09:20,
+2,25,townsfolk,lax,1025,calling,5,09:30,thornblade
+2,28,homebody,lax,1028,stop_mended,5,07:00,Honeybrook
+2,22,palkeeper,lax,1022,stop_mended,6,07:30,Honeybrook
+2,26,townsfolk,uncaring,1026,left_start_region,6,08:20,to region 2
+2,26,townsfolk,uncaring,1026,region_2,6,08:20,Larkbrook
+2,29,homebody,uncaring,1029,level_5,6,06:00,
+2,29,homebody,uncaring,1029,calling,6,08:00,seedkeeper
+2,24,townsfolk,strict,1024,stop_mended,7,07:30,Poppyburrow
+2,24,townsfolk,strict,1024,left_start_region,7,09:09,to region 2
+2,24,townsfolk,strict,1024,region_2,7,09:09,Larkbrook
+2,24,townsfolk,strict,1024,level_5,7,18:59,
+2,26,townsfolk,uncaring,1026,level_5,7,07:20,
+2,27,homebody,strict,1027,level_5,7,18:11,
+2,28,homebody,lax,1028,level_5,7,07:35,
+2,28,homebody,lax,1028,calling,7,10:25,rootwarden
+2,22,palkeeper,lax,1022,level_5,8,06:30,
+2,23,palkeeper,uncaring,1023,level_5,8,08:10,
+2,23,palkeeper,uncaring,1023,calling,8,20:10,bloomcaller
+2,24,townsfolk,strict,1024,calling,8,19:50,rootwarden
+2,21,palkeeper,strict,1021,level_5,9,06:00,
+2,21,palkeeper,strict,1021,calling,9,19:20,brewroot
+2,22,palkeeper,lax,1022,calling,9,08:30,thornblade
+2,25,townsfolk,lax,1025,region_1,9,18:30,Poppyburrow
+2,25,townsfolk,lax,1025,stop_mended,9,19:50,Poppyburrow
+2,27,homebody,strict,1027,calling,9,16:13,rootwarden
+2,27,homebody,strict,1027,sleep_away_from_home,11,06:00,inn_pay at The Maplewold Market
+2,26,townsfolk,uncaring,1026,calling,11,01:40+1d,seedkeeper
+2,25,townsfolk,lax,1025,region_5,12,11:16,Windbottom
+2,25,townsfolk,lax,1025,level_10,12,19:46,
+2,26,townsfolk,uncaring,1026,level_10,15,02:30+1d,

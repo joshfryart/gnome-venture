@@ -5,7 +5,7 @@ require_once __DIR__ . '/acts.php';
 const GVB_ROLES = [   // role => [activity => weight]
     'generalist' => ['garden' => 3, 'garden_more' => 1, 'stop' => 3, 'stopjob' => 2, 'folk' => 2, 'town' => 2, 'shop' => 2, 'craft' => 2, 'satchel' => 1, 'jobs' => 2, 'self' => 1, 'wander' => 1, 'travel' => 3, 'place' => 1, 'pals' => 1, 'games' => 1, 'social' => 1, 'almanac' => 1, 'events' => 1, 'trek' => 1, 'market' => 1, 'workshop' => 1, 'deck' => 1],
     'gardener' => ['garden' => 9, 'garden_more' => 4, 'shop' => 2, 'stop' => 1, 'craft' => 1, 'jobs' => 1, 'events' => 1, 'travel' => 1, 'self' => 1, 'satchel' => 1],
-    'cook' => ['craft' => 9, 'garden' => 4, 'shop' => 2, 'satchel' => 2, 'workshop' => 2, 'stop' => 1, 'travel' => 1, 'self' => 1, 'jobs' => 1, 'garden_more' => 1],
+    'cook' => ['craft' => 9, 'garden' => 4, 'shop' => 2, 'satchel' => 2, 'workshop' => 2, 'stop' => 1, 'travel' => 1, 'self' => 1, 'jobs' => 1, 'garden_more' => 3],
     'explorer' => ['travel' => 9, 'stop' => 2, 'wander' => 2, 'place' => 2, 'almanac' => 1, 'self' => 1, 'shop' => 1, 'trek' => 2, 'satchel' => 1],
     'fighter' => ['travel' => 5, 'wander' => 4, 'place' => 3, 'deck' => 1, 'self' => 2, 'satchel' => 2, 'shop' => 1, 'stop' => 1, 'craft' => 1, 'trek' => 1],
     'mender' => ['stopjob' => 9, 'stop' => 3, 'travel' => 4, 'place' => 2, 'shop' => 1, 'craft' => 2, 'garden' => 1, 'folk' => 1],
@@ -21,13 +21,13 @@ const GVB_ACT_INFO = ['garden' => [20, 1], 'garden_more' => [10, 0], 'stop' => [
 const GVB_HOME_ROLES = ['gardener', 'cook', 'palkeeper', 'homebody'];   // these go home to sleep
 const GVB_PAGES = [   // the page lists of the "use what the page offers" activities
     'pals' => ['puzzlepals.php', 'catfish.php', 'paljobs.php', 'puzzles.php', 'jigsaw.php', 'palyard.php', 'gifsaw.php'],
-    'games' => ['worms.php', 'memory.php', 'mushroom.php', 'pest.php', 'spit.php', 'race.php', 'marrow.php', 'letters.php', 'treehouse.php'],
-    'social' => ['community.php', 'pals.php', 'gotm.php', 'mentor.php', 'visit.php', 'profile.php'],
-    'almanac' => ['book.php', 'book.php?ch=Journey', 'town.php?view=passport', 'seasons.php', 'guide.php', 'daily.php', 'firstweek.php', 'journey.php'],
+    'games' => ['worms.php', 'memory.php', 'mushroom.php', 'pest.php', 'spit.php', 'race.php', 'marrow.php', 'letters.php', 'treehouse.php', 'games.php'],
+    'social' => ['community.php', 'pals.php', 'gotm.php', 'mentor.php', 'visit.php', 'profile.php', 'villagers.php', 'folk.php', 'sidequest.php', 'guest.php'],
+    'almanac' => ['book.php', 'book.php?ch=Journey', 'town.php?view=passport', 'seasons.php', 'guide.php', 'daily.php', 'firstweek.php', 'journey.php', 'passport.php'],
     'events' => ['event.php', 'festival.php', 'fair.php', 'show.php', 'gotm.php', 'carve.php', 'gourmand.php', 'marketday.php'],
     'market' => ['market.php', 'marketday.php', 'world.php?tab=markets', 'town.php?view=orders', 'town.php?view=shops'],
     'trek' => ['trek.php'],
-    'workshop' => ['workshop.php', 'tailor.php', 'inventory.php?tab=craft&c=tools', 'inventory.php?tab=arrange', 'inventory.php?tab=wear'],
+    'workshop' => ['workshop.php', 'tailor.php', 'inventory.php?tab=craft&c=tools', 'inventory.php?tab=arrange', 'inventory.php?tab=wear', 'kitchen.php', 'crate.php', 'customise.php'],
     'deck' => ['puzzlebox.php'],
 ];
 
@@ -66,6 +66,7 @@ function gvb_next_route(GvbBot $b, GvbMap $map, string $goal = ''): int
     $cap = $lv + ($b->role === 'fighter' ? 3 : 2);
     $allow = function ($id, $l, $rid) use ($b, $map, $homeRegion, $cap) {
         if ($b->role === 'homebody' && (int)($l['r'] ?? 0) !== $homeRegion) return false;
+        if (($b->mem['unknown'][$rid] ?? -99) > $b->dayIndex() - 5) return false;   // the game said it does not know this way yet
         return $map->routes[$rid][3] <= $cap;
     };
     $seen = $b->mem['seen'] ?? [];
