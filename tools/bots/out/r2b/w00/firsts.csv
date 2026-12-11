@@ -29,3 +29,67 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,2,generalist,uncaring,1002,jigsaw_solved_easy,0,11:55,jig-blossomreach in 144 s
 0,2,generalist,uncaring,1002,first_road,0,12:25,
 0,2,generalist,uncaring,1002,first_sight,0,17:15,236-haywagon
+0,2,generalist,uncaring,1002,sleep_away_from_home,1,06:00,inn_pay at The Maplewold Market
+0,2,generalist,uncaring,1002,first_sleep,1,06:00,inn_pay
+0,3,gardener,strict,1003,first_explore,0,08:20,
+0,3,gardener,strict,1003,first_wander,0,08:20,
+0,3,gardener,strict,1003,first_stop_job,0,10:10,_job_work at Poppyburrow
+0,3,gardener,strict,1003,first_fight,0,11:20,
+0,3,gardener,strict,1003,first_fight_won,0,11:20,garden-snail
+0,3,gardener,strict,1003,first_planting,0,14:10,
+0,3,gardener,strict,1003,soil_improved,0,18:30,
+0,3,gardener,strict,1003,first_sleep,1,06:00,home_sleep
+0,4,gardener,lax,1004,first_explore,0,06:20,
+0,4,gardener,lax,1004,first_wander,0,06:20,
+0,4,gardener,lax,1004,first_road,0,07:10,
+0,4,gardener,lax,1004,first_sight,0,07:20,232-picnicrise
+0,4,gardener,lax,1004,first_fight,0,07:20,
+0,4,gardener,lax,1004,first_fight_won,0,07:40,aphid-swarm
+0,4,gardener,lax,1004,first_stop_job,0,09:00,_job_work at Honeybrook
+0,4,gardener,lax,1004,first_planting,0,11:30,
+0,4,gardener,lax,1004,soil_improved,0,13:30,
+0,4,gardener,lax,1004,mulched,0,13:30,
+0,4,gardener,lax,1004,first_sleep,1,06:00,home_sleep
+0,5,gardener,uncaring,1005,first_planting,0,08:00,
+0,5,gardener,uncaring,1005,first_stop_job,0,11:00,_job_work at Cloverholt
+0,5,gardener,uncaring,1005,soil_improved,0,15:25,
+0,5,gardener,uncaring,1005,first_explore,0,17:45,
+0,5,gardener,uncaring,1005,first_wander,0,17:45,
+0,5,gardener,uncaring,1005,first_road,0,21:05,
+0,5,gardener,uncaring,1005,first_fight,0,21:05,
+0,5,gardener,uncaring,1005,first_fight_won,0,21:05,garden-snail
+0,5,gardener,uncaring,1005,first_sleep,1,06:00,home_sleep
+0,6,cook,strict,1006,first_explore,0,08:20,
+0,6,cook,strict,1006,first_wander,0,08:20,
+0,6,cook,strict,1006,first_fight,0,08:20,
+0,6,cook,strict,1006,first_fight_won,0,08:20,garden-snail
+0,6,cook,strict,1006,first_planting,0,08:50,
+0,6,cook,strict,1006,soil_improved,0,10:10,
+0,6,cook,strict,1006,first_stop_job,0,17:30,_job_work at Poppyburrow
+0,6,cook,strict,1006,first_sleep,1,06:00,home_sleep
+0,7,cook,lax,1007,first_stop_job,0,09:00,_job_work at Honeybrook
+0,7,cook,lax,1007,first_planting,0,09:30,
+0,7,cook,lax,1007,first_explore,0,09:50,
+0,7,cook,lax,1007,first_wander,0,09:50,
+0,7,cook,lax,1007,first_fight,0,14:50,
+0,7,cook,lax,1007,soil_improved,0,15:00,
+0,7,cook,lax,1007,first_road,0,19:30,
+0,7,cook,lax,1007,first_sight,0,19:40,232-picnicrise
+0,7,cook,lax,1007,first_fight_won,0,20:30,garden-snail
+0,7,cook,lax,1007,sleep_away_from_home,1,06:00,inn_pay at The Maplewold Market
+0,7,cook,lax,1007,first_sleep,1,06:00,inn_pay
+0,8,cook,uncaring,1008,first_stop_job,0,09:00,_job_work at Cloverholt
+0,8,cook,uncaring,1008,first_planting,0,09:15,
+0,8,cook,uncaring,1008,first_explore,0,09:35,
+0,8,cook,uncaring,1008,first_wander,0,09:35,
+0,8,cook,uncaring,1008,first_fight,0,14:05,
+0,8,cook,uncaring,1008,place_found,0,16:45,Iciclecrest (village)
+0,8,cook,uncaring,1008,first_road,0,19:15,
+0,8,cook,uncaring,1008,first_fight_won,0,19:25,garden-snail
+0,8,cook,uncaring,1008,first_sleep,1,06:00,home_sleep
+0,9,explorer,strict,1009,first_explore,0,06:20,
+0,9,explorer,strict,1009,first_wander,0,06:20,
+0,9,explorer,strict,1009,first_fight,0,06:20,
+0,9,explorer,strict,1009,first_fight_won,0,06:20,garden-snail
+0,9,explorer,strict,1009,first_planting,0,06:30,
+0,9,explorer,strict,1009,first_road,0,08:30,
