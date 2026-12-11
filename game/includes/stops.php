@@ -988,6 +988,7 @@ function stop_do(array $u, array $loc, string $slug, array $in): array
                 if ($pick < 1 || $pick > $n) throw new UserError('Pick one.');
                 $target = random_int(1, $n);
                 $lucky = $target !== $pick && random_int(1, 1000) <= (int)round(luck_percent($fresh) * 10);   // luck: a second look
+                if ($target !== $pick && !$lucky && mark_roll(mark_slot_pct($uid, 'check', $mkAct))) $lucky = true;   // stop jobs: a "kinder" mark that names this job place's signature act (data/stop_perks_jobs.txt): a wrong guess comes right after all
                 $ok = $target === $pick || $lucky;
                 $lines = stop_rewards($fresh, $loc, $ok ? $win : $lose, 1.0, $seed);
                 $msg = $icon . ' ' . ($lucky ? 'You catch it at the last second! ' : '') . ($ok ? $lineWin : $lineLose . ' It was number ' . $target . '.');
@@ -1078,6 +1079,7 @@ function stop_do(array $u, array $loc, string $slug, array $in): array
                 $theirs = random_int(0, 2);
                 $res = ($mine - $theirs + 3) % 3;   // 0 = same, 1 = you win, 2 = they win
                 $lucky = $res === 2 && random_int(1, 1000) <= (int)round(luck_percent($fresh) * 10);   // luck: they hesitate and it is thrown again
+                if ($res === 2 && !$lucky && mark_roll(mark_slot_pct($uid, 'check', $mkAct))) $lucky = true;   // stop jobs: a "kinder" mark that names this job place's signature act: a lost throw is thrown again
                 if ($lucky) { $theirs = random_int(0, 2); $res = ($mine - $theirs + 3) % 3; }
                 $who = $folk ? $folk['name'] : 'They';
                 $said = $moves[$mine] . ' against ' . $who . '’s ' . $moves[$theirs] . '. ';
@@ -1183,7 +1185,8 @@ function stop_do(array $u, array $loc, string $slug, array $in): array
         $msg = trim($msg);
     }
     if ($kind !== 'thread' || stop_marks_active($uid)) $lines = array_merge($lines ?? [], stop_living_after($u, $loc, $a, $note));   // v2.5.72: the place remembers (lasting marks: a thread beat feeds its bar too)
-    if ($kind === 'contest' && $note === 'miss' && mark_charge_fire_one($uid, 'lost_contest_replay', $mkAct)) {   // A2 lasting marks: a lost contest can be played again today
+    if (($kind === 'contest' && $note === 'miss' && mark_charge_fire_one($uid, 'lost_contest_replay', $mkAct))   // A2 lasting marks: a lost contest can be played again today
+        || (preg_match('/(^|\s)miss$/', $note) && mark_signature_replay($uid, $mkAct))) {   // stop jobs: or a miss at this job place's own signature act (data/stop_perks_jobs.txt)
         q('DELETE FROM stop_log WHERE user_id = ? AND location_id = ? AND act = ? AND day = ?', [$uid, (int)$loc['id'], $slug, $day]);
         $lines[] = '🔁 You can play it again today (a lasting mark)';
     }

@@ -11,6 +11,9 @@ declare(strict_types=1);
  *   walk triggers (a walk starts; or the first find of a walk, with that walk's ends): a walk that starts (from=here), ends (to=here) or starts or ends (at=here / no place) at the perk's own stop;
  *     with region= any walk of that region whose ends fit its land; with after=rest_here any walk once you rested at the stop this game day;
  *   any other trigger: anywhere, or in the perk's region when its scope says here (at= / from= / to=);
+ *   stop jobs (data/stop_perks_jobs.txt, used while stop_jobs_on is 1): a charge with slot= fits only the act in that place of a job place's menu
+ *     (signature, special) or a work session of its repair job (job), whatever words its effect has; lost_signature_replay = a miss at the perk's own
+ *     stop's signature act;
  *   always: the rest of its scope (region, items, land, weather...) and, for an act or a wonder check, the act kinds or stat it names.
  * What it does: A1 = 1 energy less (the site), A2 = something back (the site), A3 = the item in brackets in its effect, or 1 energy,
  * or a little health; "one extra" = the site gives one more of the thing. A3 gifts that would be lost (item at its stack limit, health full,
@@ -55,7 +58,7 @@ function mark_charge_fits(array $p, string $trig, array $ctx): bool
 {
     $here = array_intersect_key($p['scope'], array_flip(['at', 'from', 'to']));
     if (!mark_scope_fits(['scope' => array_diff_key($p['scope'], $here)] + $p, $ctx)) return false;
-    $words = mark_charge_words($p, $trig);
+    $words = isset($p['scope']['slot']) ? [] : mark_charge_words($p, $trig);   // a charge that names a slot (stop jobs) fits by the slot alone (checked above), not by words of its effect
     if ($words && !in_array((string)($ctx['kind'] ?? ''), $words, true) && !array_intersect(array_intersect($words, MARK_SLUG_WORDS), explode('_', (string)($ctx['slug'] ?? '')))) return false;
     if (in_array($trig, MARK_TRIG_STOP, true)) return isset($p['scope']['region']) || ($p['loc_id'] > 0 && (int)($ctx['at'] ?? 0) === $p['loc_id']);
     if (in_array($trig, MARK_TRIG_WALKS, true)) {
@@ -230,6 +233,28 @@ function mark_act_charges(int $uid, array $mkAct, int $energy): array
     $taken = mark_charges_take($uid, $ready);
     $less = count(array_filter($taken, fn($p) => $p['family'] === 'A1'));
     return [$energy - $less, array_merge($less ? ['−' . $less . ' energy (a lasting mark)'] : [], mark_charge_lines($taken))];
+}
+
+/**
+ * Stop jobs: a work session of the repair job, inside its transaction (stop_job_work). Only the charges whose scope names slot=job fire here
+ * (data/stop_perks_jobs.txt); every other first-act charge keeps to stop acts, as before. A3 only: the gift's lines.
+ */
+function mark_job_charges(int $uid, array $mkAct): array
+{
+    if (!$mkAct || !in_array('job', (array)($mkAct['slot'] ?? []), true)) return [];
+    $ready = array_values(array_filter(mark_charges_ready($uid, 'first_act_of_a_kind_at_the_stop', $mkAct), fn($p) => $p['family'] === 'A3' && in_array('job', $p['scope']['slot'] ?? [], true)));
+    return mark_charge_lines(mark_charges_take($uid, $ready));
+}
+
+/**
+ * Stop jobs: a miss at a job place's signature act: the held replay charge of that very stop (trig lost_signature_replay) is taken, and the act
+ * can be played again today. False when the act is not a signature, the gnome holds no such charge of this stop, or it is used.
+ */
+function mark_signature_replay(int $uid, array $mkAct): bool
+{
+    if (!$mkAct || !in_array('signature', (array)($mkAct['slot'] ?? []), true)) return false;
+    $at = (int)($mkAct['at'] ?? 0);
+    return $at > 0 && (bool)mark_charge_fire_one($uid, 'lost_signature_replay', $mkAct, fn($p) => (int)$p['loc_id'] === $at);
 }
 
 /** A shop purchase: one extra of the bought thing (the first food bought anywhere, the first seed at a named stall). Returns the line. */

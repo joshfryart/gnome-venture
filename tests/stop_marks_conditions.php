@@ -48,13 +48,23 @@ ok('fish act: 4 (2.9.89: raised from 3)', mark_pct($uid, 'stopcoin', $base + ['t
 ok('gather act: 4', mark_pct($uid, 'stopcoin', $base + ['tag' => ['gather']]) === 4);
 ok('play act: 0', mark_pct($uid, 'stopcoin', $base + ['tag' => ['play']]) === 0);
 
-echo "== F16 craft and trade checks\n";
+echo "== F16 craft and trade checks (stop_jobs_on 0: the rows as stop_perks.txt has them)\n";
+setg('stop_jobs_on', '0');   // 3.0.01 stop jobs: with the switch on these two read differently (data/stop_perks_jobs.txt, next block); the kind + tag condition is the path with the switch off
 foreach (['one_very_small_brush' => 'craft', 'roof_cloth_stretched_tight' => 'trade'] as $k => $tag) {
     $with([$k]);
     $b = $at($k) + ['group' => ['energy']];
     ok("$k: check + $tag = 3", mark_pct($uid, 'check', $b + ['kind' => 'check', 'tag' => [$tag]]) === 3);
     ok("$k: a craft act that is not a check = 0", mark_pct($uid, 'check', $b + ['kind' => 'craft', 'tag' => [$tag]]) === 0);
     ok("$k: check with another tag = 0", mark_pct($uid, 'check', $b + ['kind' => 'check', 'tag' => ['fix']]) === 0);
+}
+setg('stop_jobs_on', '1');
+echo "== F16 on the stop's own act (stop_jobs_on 1, the default: slot=signature; the full cover is tests/stop_jobs.php)\n";
+foreach (['one_very_small_brush' => 'craft', 'roof_cloth_stretched_tight' => 'trade'] as $k => $tag) {
+    $with([$k]);
+    $b = $at($k) + ['group' => ['energy']];
+    ok("$k: the signature act = 3 (a place mark that names its slot: mark_slot_pct too)", mark_pct($uid, 'check', $b + ['kind' => 'pick', 'slot' => ['signature']]) === 3 && mark_slot_pct($uid, 'check', $b + ['kind' => 'pick', 'slot' => ['signature']]) === 3);
+    ok("$k: a check + $tag without a slot = 0 now", mark_pct($uid, 'check', $b + ['kind' => 'check', 'tag' => [$tag]]) === 0 && mark_slot_pct($uid, 'check', $b + ['kind' => 'check', 'tag' => [$tag]]) === 0);
+    ok("$k: the special or a service = 0", mark_pct($uid, 'check', $b + ['kind' => 'check', 'slot' => ['special']]) === 0);
 }
 
 echo "== F22 rest energy: weather, season, day part\n";

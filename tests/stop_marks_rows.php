@@ -4,6 +4,8 @@
 //  2. the row fires (mark_pct = its size) with a context built from its scope, and turns off when any one scope key is wrong;
 //  3. it is reachable: every scope key is one its game site passes (MARK_SITE_KEYS), the place it names exists, and its values are real.
 // A row that fails step 3 and is listed in KNOWN_OPEN is another slice's work: reported as "open", not a failure. A key listed but no longer
+// 3.0.01 stop jobs (plan-stop-jobs.md 8g): rows are tested as they read by default, stop_jobs_on 1 (data/stop_perks_jobs.txt laid over them), and the
+// number rows that file changes once more as they were, with stop_jobs_on 0.
 // flagged is a failure too: remove it from KNOWN_OPEN in the slice that fixes it. Run by stop_marks_rows.sh: php tests/stop_marks_rows.php GAME
 $_SERVER['SCRIPT_NAME'] = '/index.php';
 require $argv[1] . '/includes/bootstrap.php';
@@ -30,7 +32,7 @@ const MARK_SITE_KEYS = [
     'F13' => ['items', 'group'],                                       // garden_logic.php seed back
     'F14' => ['at', 'region', 'land', 'items', 'group', 'kind'],       // stop_folk.php, friends.php (chat / gift)
     'F15' => ['at', 'region', 'land', 'kind', 'type', 'group', 'tag', 'fest'],        // stops.php stop_rewards (mkAct)
-    'F16' => ['at', 'region', 'land', 'kind', 'type', 'group', 'tag', 'fest', 'from', 'to', 'route'],   // stop checks and trail sights
+    'F16' => ['at', 'region', 'land', 'kind', 'type', 'group', 'tag', 'fest', 'slot', 'from', 'to', 'route'],   // stop checks and trail sights (slot: mark_ctx_act at a job place; mark_slot_pct)
     'F17' => ['items', 'group'],                                       // garden_fx.php pest_chances
     'F18' => ['at', 'region', 'land'],                                 // world.php travel_to
     'F19' => ['from', 'at', 'to', 'region', 'land', 'route', 'tokind'],// explore.php spot chance
@@ -45,11 +47,14 @@ const KNOWN_OPEN = [
 
 $uid = (int)q_val("SELECT id FROM users WHERE username = 'sprout'");
 ok('player sprout exists', $uid > 0);
-$cat = mark_catalogue();
+$catOn = mark_catalogue(true); $catOff = mark_catalogue(false);
+$cat = $catOn;
 $rows = array_filter($cat, fn($p) => preg_match('/^F\d\d$/', $p['family']) === 1);
+$rowsOff = array_filter(array_intersect_key($catOff, mark_catalogue_jobs()), fn($p) => preg_match('/^F\d\d$/', $p['family']) === 1);   // the same perks as stop_perks.txt has them (stop_jobs_on 0)
+ok('stop jobs: 2 number rows read differently while stop_jobs_on is 1 (one_very_small_brush, roof_cloth_stretched_tight); they are tested both ways', array_keys($rowsOff) == ['one_very_small_brush', 'roof_cloth_stretched_tight'] && setting('stop_jobs_on') === '1', implode(',', array_keys($rowsOff)));
 ok('311 number rows (families F01-F23)', count($rows) === 311, (string)count($rows));
 $fake = 900000;
-$latch = function (string $key) use ($uid, $cat, &$fake): void {
+$latch = function (string $key) use ($uid, &$cat, &$fake): void {
     $p = $cat[$key];
     db_insert('stop_marks', ['user_id' => $uid, 'location_id' => $p['loc_id'] ?: ++$fake, 'bar' => $p['bar'], 'perk_key' => $key, 'filled_on' => gclock_my_date(), 'latched_at' => now(), 'kept' => 0]);
     mark_held($uid, true);
@@ -71,7 +76,10 @@ $domains = ['act' => ['stop'], 'heal' => ['eat', 'rest', 'trail']];
 
 $flagged = [];
 $textBad = $fireBad = [];
-foreach ($rows as $key => $p) {
+foreach ([['1', $catOn, $rows, ''], ['0', $catOff, $rowsOff, ' [as stop_perks.txt has it, stop_jobs_on 0]']] as [$jobsOn, $cat, $passRows, $PASS]) {
+setg('stop_jobs_on', $jobsOn); mark_held($uid, true);
+foreach ($passRows as $rowKey => $p) {
+    $key = $rowKey;
     $fam = $p['family'];
     $size = abs((int)$p['size']);
     // 1. text number
@@ -79,7 +87,7 @@ foreach ($rows as $key => $p) {
     $n = null;
     if ($unit === '%') { if (preg_match('/(\d+)\s*%/', $p['effect'], $m)) $n = (int)$m[1]; }
     elseif (preg_match('/\+?(\d+)\s+(?:more\s+|extra\s+)?(max health|torch step|energy|more)/', $p['effect'], $m)) $n = (int)$m[1];
-    if ($n !== $size) $textBad[] = "$key (text " . var_export($n, true) . " size $size)";
+    if ($n !== $size) $textBad[] = "$key$PASS (text " . var_export($n, true) . " size $size)";
     // 2. fires with a context built from its scope; off with any one key wrong
     $ctx = [];
     $scope = $p['scope'];
@@ -92,13 +100,13 @@ foreach ($rows as $key => $p) {
         if ($k === 'from') $ctx['at'] = (int)$vals[0];
     }
     $reset(); $latch($key);
-    if (mark_pct($uid, $fam, $ctx) !== $size) $fireBad[] = "$key (fires " . mark_pct($uid, $fam, $ctx) . " want $size, ctx " . json_encode($ctx) . ')';
+    if (mark_pct($uid, $fam, $ctx) !== $size) $fireBad[] = "$key$PASS (fires " . mark_pct($uid, $fam, $ctx) . " want $size, ctx " . json_encode($ctx) . ')';
     foreach (array_keys($scope) as $k) {
         $bad = $ctx;
         $none = in_array($k, ['at', 'from', 'to', 'route'], true) ? -1 : (is_array($ctx[$k]) ? ['__none__'] : '__none__');
         $bad[$k] = $none;
         if ($k === 'from') $bad['at'] = -1;
-        if (mark_pct($uid, $fam, $bad) !== 0) $fireBad[] = "$key (still fires with $k wrong)";
+        if (mark_pct($uid, $fam, $bad) !== 0) $fireBad[] = "$key$PASS (still fires with $k wrong)";
     }
     // 3. reachable
     $passed = array_merge(MARK_SITE_KEYS[$fam], ['we', 'dp', 'se']);
@@ -118,8 +126,10 @@ foreach ($rows as $key => $p) {
     foreach ($domains as $k => $allowed) foreach ($scope[$k] ?? [] as $v) if (!in_array($v, $allowed, true)) $why[] = "$k=$v is not a value the game passes";
     foreach ($scope['kind'] ?? [] as $v) if ($fam === 'F14' && !in_array($v, ['chat', 'gift'], true)) $why[] = "kind=$v is not chat or gift";
     foreach ($scope['tokind'] ?? [] as $v) if (!in_array($v, $kindsOfLocations, true)) $why[] = "tokind=$v is no location kind";
-    if ($why) $flagged[$key] = implode('; ', array_unique($why));
+    if ($why) $flagged[$key . $PASS] = implode('; ', array_unique($why));
 }
+}
+setg('stop_jobs_on', '1'); $cat = $catOn;
 $reset();
 setg('stop_marks_open', '0');
 

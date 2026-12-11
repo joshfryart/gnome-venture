@@ -70,14 +70,14 @@ stop_prog_set($uid, (int)$poppy['id'], 'meter:cheer', 99, ['d' => $today()]);
 ok('a stored 99 is not a mark', stop_meter_get($uid, (int)$poppy['id'], 'cheer') === 99 && !q_val('SELECT COUNT(*) FROM stop_marks WHERE user_id = ?', [$uid]));
 q('DELETE FROM stop_prog WHERE user_id = ?', [$uid]);
 
-echo "== stop jobs on (the default): a village is a job place, its Larder and Cheer points x1.5, no act feeds Repairs (the full cover is tests/stop_jobs.php)\n";
+echo "== stop jobs on (the default): a village is a job place, its Larder and Cheer points x1.25, no act feeds Repairs (the full cover is tests/stop_jobs.php)\n";
 $poppy = q_one("SELECT * FROM locations WHERE kind = 'village' AND stop_type = 'inn' ORDER BY id LIMIT 1");
 $jl = (int)$poppy['id'];
 ok('stop_jobs_on defaults to 1 and the inn village is a job place; the town is not', settings_schema()['stop_jobs_on']['default'] === '1' && setting('stop_jobs_on') === '1' && stop_job_place($poppy) && !stop_job_place($market));
 $log($poppy, 'zz_j1', 'check'); mark_after($u(), $poppy, ['slug' => 'zz_j1', 'name' => 'Zz', 'blurb' => '', 'kind' => 'check', 'energy' => 1], '', false);
-ok('1st act of the bar today at a job place: floor((B 9 + variety 2) x 1.5) = 16', stop_meter_get($uid, $jl, 'larder') === 16, (string)stop_meter_get($uid, $jl, 'larder'));
+ok('1st act of the bar today at a job place: floor((B 9 + variety 2) x 1.25) = 13', stop_meter_get($uid, $jl, 'larder') === 13, (string)stop_meter_get($uid, $jl, 'larder'));
 $log($poppy, 'mend_board', 'check'); mark_after($u(), $poppy, stop_acts()['mend_board'], '', false);
-ok('an answer act that fed Repairs feeds none there (Repairs 0); its points go to another bar', stop_meter_get($uid, $jl, 'repairs') === 0 && stop_meter_get($uid, $jl, 'larder') + stop_meter_get($uid, $jl, 'cheer') > 16, 'R ' . stop_meter_get($uid, $jl, 'repairs') . ' L ' . stop_meter_get($uid, $jl, 'larder') . ' C ' . stop_meter_get($uid, $jl, 'cheer'));
+ok('an answer act that fed Repairs feeds none there (Repairs 0); its points go to another bar', stop_meter_get($uid, $jl, 'repairs') === 0 && stop_meter_get($uid, $jl, 'larder') + stop_meter_get($uid, $jl, 'cheer') > 13, 'R ' . stop_meter_get($uid, $jl, 'repairs') . ' L ' . stop_meter_get($uid, $jl, 'larder') . ' C ' . stop_meter_get($uid, $jl, 'cheer'));
 ok('mark_bar_add of Repairs at a job place (not from the job) adds nothing', mark_bar_add($uid, $poppy, 'repairs', 11)[0] === 0 && stop_meter_get($uid, $jl, 'repairs') === 0);
 q('DELETE FROM stop_prog WHERE user_id = ?', [$uid]); q('DELETE FROM stop_log WHERE user_id = ?', [$uid]);
 // From here to the end of this file the switch is off: the point rules below (halving, variety, answer acts, the three-bar round, latching by acts,

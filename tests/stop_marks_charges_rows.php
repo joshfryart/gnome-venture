@@ -8,6 +8,8 @@
 //  3. each scope key turned off in turn (another stop, another end of the walk, another region, land, items, group, delve, act kind, no rest
 //     there first) and it does not fire; with lasting marks off nothing fires and nothing is written.
 // A row that fails and needs a design decision is listed in KNOWN_OPEN (reported "open"); a listed row that passes is a failure (remove it).
+// 3.0.01 stop jobs (plan-stop-jobs.md 8g): the rows are tested as they read by default, stop_jobs_on 1 (data/stop_perks_jobs.txt laid over the
+// perks whose trigger the fixed menu took away), and the rows that file changes are tested once more as they were, with stop_jobs_on 0.
 // Run by stop_marks_charges_rows.sh on a walk.sh install: php tests/stop_marks_charges_rows.php GAME
 $_SERVER['SCRIPT_NAME'] = '/index.php';
 require $argv[1] . '/includes/bootstrap.php';
@@ -23,7 +25,7 @@ register_shutdown_function(function () { if (!$GLOBALS['finished']) echo "FAIL t
 /** trigger => the $ctx keys its game site passes (the one call each in stop_mark_charges.php / the sites named), we / dp / se always fall back to the clock. */
 const TRIG_SITE_KEYS = [
     'first_visit_to_the_stop' => ['at', 'region', 'land'],                                  // stop_pass.php stop_stamp (mark_ctx_loc)
-    'first_act_of_a_kind_at_the_stop' => ['at', 'region', 'land', 'kind', 'type', 'group', 'tag', 'fest'],   // stops.php stop_do (mark_ctx_act)
+    'first_act_of_a_kind_at_the_stop' => ['at', 'region', 'land', 'kind', 'type', 'group', 'tag', 'fest', 'slot'],   // stops.php stop_do (mark_ctx_act; slot at a job place), stop_jobs.php stop_job_work (slot=job)
     'first_rest_act_at_the_stop' => ['at', 'region', 'land', 'kind', 'type', 'group', 'tag', 'fest'],
     'lost_contest_replay' => ['at', 'region', 'land', 'kind', 'type', 'group', 'tag', 'fest'],
     'failed_stop_check_re_roll' => ['at', 'region', 'land', 'kind', 'type', 'group', 'tag', 'fest'],
@@ -54,13 +56,18 @@ $uid = (int)q_val("SELECT id FROM users WHERE username = 'sprout'");
 ok('player sprout exists', $uid > 0);
 $u = fn() => q_one('SELECT * FROM users WHERE id = ?', [$uid]);
 $GLOBALS['CURRENT_USER'] = $u();
-$cat = mark_catalogue();
+$catOn = mark_catalogue(true); $catOff = mark_catalogue(false);
+$cat = $catOn;
 $rows = array_filter($cat, fn($p) => $p['class'] === 'D');
+$rowsOff = array_filter(array_intersect_key($catOff, mark_catalogue_jobs()), fn($p) => $p['class'] === 'D');   // the same perks as stop_perks.txt has them (stop_jobs_on 0)
+ok('stop jobs: ' . count($rowsOff) . ' of the daily charges read differently while stop_jobs_on is 1; they are tested both ways', count($rowsOff) === 10 && setting('stop_jobs_on') === '1', implode(',', array_keys($rowsOff)));
+$PASS = '';
 ok('91 daily-charge rows (class D, families A1-A4)', count($rows) === 91, (string)count($rows));
 ok('...all of them A1-A4', !array_filter($rows, fn($p) => !in_array($p['family'], ['A1', 'A2', 'A3', 'A4'], true)));
 $fake = 900000;
-$latch = function (string $key) use ($uid, $cat, &$fake): void {
-    $p = $cat[$key];
+$latchCat = $cat;   // the catalogue of the pass being run (the loop below reuses the name $cat for an item category)
+$latch = function (string $key) use ($uid, &$latchCat, &$fake): void {
+    $p = $latchCat[$key];
     db_insert('stop_marks', ['user_id' => $uid, 'location_id' => $p['loc_id'] ?: ++$fake, 'bar' => $p['bar'], 'perk_key' => $key, 'filled_on' => gclock_my_date(), 'latched_at' => now(), 'kept' => 0]);
     mark_held($uid, true);
 };
@@ -144,8 +151,10 @@ $flag = [];                 // key => [why...] (reachability / text)
 $bad = [];                  // key => [why...] (firing)
 $earn = [];                 // key => [why...] (cannot be earned; does not stop the firing checks)
 $tested = 0;
-$note = function (array &$to, string $key, string $why): void { $to[$key][] = $why; };
-foreach ($rows as $key => $p) {
+$note = function (array &$to, string $key, string $why) use (&$PASS): void { $to[$key][] = $why . $PASS; };
+foreach ([['1', $catOn, $rows, ''], ['0', $catOff, $rowsOff, ' [as stop_perks.txt has it, stop_jobs_on 0]']] as [$jobsOn, $latchCat, $passRows, $PASS]) {
+setg('stop_jobs_on', $jobsOn); mark_held($uid, true);
+foreach ($passRows as $key => $p) {
     $trig = (string)($p['scope']['trig'][0] ?? '');
     $fam = $p['family'];
     $loc = (int)$p['loc_id'];
@@ -176,7 +185,7 @@ foreach ($rows as $key => $p) {
     }
     if (in_array($trig, SHOP_TRIGS, true) && !q_val('SELECT 1 FROM shops WHERE open = 1' . ($places === null ? '' : ' AND location_id IN (' . implode(',', $places ?: [0]) . ')')))
         $note($flag, $key, 'no open shop ' . ($places === null ? 'anywhere' : (count($places) === 1 ? 'at its stop' : 'in its region')));
-    if (!empty($flag[$key])) continue;
+    if (!empty(array_filter($flag[$key] ?? [], fn($w) => $PASS === '' || str_ends_with($w, $PASS)))) continue;
 
     // ---- the context its scope names
     $ctx = [];
@@ -319,6 +328,8 @@ foreach ($rows as $key => $p) {
     if ($got || $coinsNow() !== $c0 || $used($key) + (int)q_val("SELECT COUNT(*) FROM stop_mark_use WHERE user_id = ? AND perk_key = 'a4'", [$uid]) !== $n0) $note($bad, $key, 'fires with lasting marks off');
     setg('stop_marks_open', '1');
 }
+}
+setg('stop_jobs_on', '1'); $latchCat = $catOn; $cat = $catOn; $PASS = '';
 $reset();
 q('UPDATE users SET location_id = ?, coins = 100000, energy = 50, hp = NULL, hp_at = NULL WHERE id = ?', [$naTown, $uid]);
 setg('stop_marks_open', '0');
@@ -333,8 +344,9 @@ foreach ($rows as $key => $p) {
     }
     if ($why) ok("$key ({$p['family']}, {$p['scope']['trig'][0]})", false, implode('; ', $why));
 }
-ok("every row fired, once a game day, paid what its text says and stayed off with each scope key wrong ($tested of " . count($rows) . ' rows fired)', $tested + count(array_diff_key($flag, KNOWN_OPEN)) + $open >= count($rows) && $tested > 80);
-echo "rows tested: $tested of " . count($rows) . "; open (KNOWN_OPEN): $open\n";
+$all = count($rows) + count($rowsOff);
+ok("every row fired, once a game day, paid what its text says and stayed off with each scope key wrong ($tested of $all rows fired: " . count($rows) . ' as they read with stop jobs on, ' . count($rowsOff) . ' as they were)', $tested + count(array_diff_key($flag, KNOWN_OPEN)) + $open >= $all && $tested > 80 + count($rowsOff));
+echo "rows tested: $tested of $all; open (KNOWN_OPEN): $open\n";
 $finished = true;
 echo $fails ? "$fails FAILED\n" : "all ok\n";
 exit($fails ? 1 : 0);

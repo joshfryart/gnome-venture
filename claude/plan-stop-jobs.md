@@ -84,7 +84,7 @@ Public functions (signatures may gain optional arguments, not lose these):
 ## 5. Bars at a job place
 
 - No act adds Repairs points. Where an act's first bar is Repairs, use its second bar, else the type's lean if that is not Repairs, else Cheer. A Repairs second bar is dropped. Same for the Trail Sight feed.
-- Larder and Cheer points at a job place are multiplied by setting `stop_job_bar_pct` (default 150), because a visit now has fewer acts.
+- Larder and Cheer points at a job place are multiplied by setting `stop_job_bar_pct` (default 125; Josh, 2026-12-11: was 150), because a visit now has fewer acts.
 - The "+5 for feeding all three bars in a day" bonus: at a job place it is given when Larder and Cheer were both fed and a job step (bring or work) was done that game day; it goes to the lower of Larder and Cheer.
 - The crate holds (`repair_gate_filter`) and the crate bank do not apply at a job place. `game/crate.php` keeps working and does a bring.
 
@@ -138,7 +138,7 @@ Public functions (signatures may gain optional arguments, not lose these):
 - Stop page order at a job place: bars, Repair job, Do here, For sale, Services.
 - Almanac: the 'Rest stops' page follows the switch (`stops_almanac_jobs_sync()` in stops.php, one boot line in bootstrap.php, setting `stop_jobs_almanac_v`). `STOPS_ALMANAC` and `REPAIR_WHAT_IS` are unchanged for the off path.
 - repair_lines.txt: at a job place `held` = the bring list is not handed over, `paid` = handed over today and no work yet.
-- An open haven's art state card still reads "Fixed" while its job is open (haven art states are not changed here).
+- An open haven's art state card still reads "Fixed" while its job is open (haven art states are not changed here). Changed in 8g.
 
 ## 8e. As changed by the test pass, CI shards 3 and 4 (2026-12-11)
 
@@ -155,6 +155,25 @@ Public functions (signatures may gain optional arguments, not lose these):
 - Section 4, bar: the Repairs bar the job writes carries `job` = 1 in its `stop_prog` data, and `mark_bar_get()` does not apply `mark_decay` to it while `stop_jobs_on` is 1. The old-world step stamps the bar it takes over the same way.
 - Section 7: a village at 90 or more whose `gate:repairs` row was never written counts gate 100 as paid when repair crates are on (`job:brought` = 1 at stage 3). That is what the old first read did ("Wren left the last crate").
 
+## 8g. Owner decisions 2026-12-11
+
+Josh decided three things after the review. All three are built.
+
+1. Boost. `stop_job_bar_pct` defaults to 125 (was 150): settings schema, the two code fallbacks (stop_marks.php `mark_points`, stop_living.php `stop_perk_body`). The Almanac text names no number.
+
+2. Perks: "Rewire to new menu: each perk triggers on that stop's signature act or a repair job work day. Text updated to match."
+   - Mechanism: `data/stop_perks_jobs.txt` (`key | effect | family | scope`). While `stop_jobs_on` is 1, `mark_catalogue()` lays each row over the `stop_perks.txt` row with the same key (effect, family, scope). With the switch at 0 the file is not read and every perk is as before. `stop_perks.txt` itself is unchanged (it is generated).
+   - Perks are read from the file on every request and are not stored in the database, and Admin cannot edit them, so every world gets the change with the code. No boot step and no marker are needed.
+   - New scope key `slot` (`MARK_SLOTS`): `signature`, `special`, `job`. `mark_ctx_act()` passes it only at a job place (`mark_act_slot()`); a work session passes `job`. A charge that names a slot fits by the slot alone, not by act-kind words in its text.
+   - A work session (`stop_job_work`) takes only the charges that name `slot=job` (`mark_job_charges()`, A3 gifts). All other first-act charges keep to stop acts, as 8c says.
+   - New trigger `lost_signature_replay` (`mark_signature_replay()`, stops.php `stop_do`): a miss at the perk's own stop's signature act can be played again that day.
+   - A number perk with `slot=signature` and family F16 ("kinder"): on a check it works as before; on a pick a wrong guess comes right, on a contest a lost throw is thrown again, that often (`mark_slot_pct()`, capped like every place stack).
+   - The four "1 energy less" perks became "gives 1 energy" (family A3): the signature acts of their stops cost no energy, and the three Repairs perks are held only after the job is finished, so "1 less" could never pay.
+   - Rows (13). From the review's "cannot trigger" list: `driftwood_fence_mended`, `rain_gutter_reeds`, `new_rope_on_the_well` (signature: 1 energy), `paddle_beat_song` (signature or work day: 1 energy), `melon_in_the_quench_trough`, `coals_under_the_sand` (signature or work day: the item). From the "weaker" list: `says_it_back_twice`, `the_baboon_has_your_towel` (also a miss at their own signature act is replayed), `a_story_from_the_spider` (the web also marks a job place's own act until tried; `mkf_lore_unheard`), `cedar_shaving_broom` (NOT rewired: an ingredient back needs a craft act and no act of a job place takes ingredients; text only, it now says the craft acts are at the Dunewhisper Market). Not on the review's list, found by the new check, same rule: `samovar_never_cold` (Thistleburrow: signature or work day, 1 energy), `one_very_small_brush` (Painted Egg House) and `roof_cloth_stretched_tight` (Spice Souk): kinder on the signature act (a pick, a contest).
+   - Check: tests/stop_jobs.php, "every perk of a village or haven that needs a stop act can trigger with the switch on": all 24 act-bound perks pass with the overlay; without it the same check names the 10 rows above that were rewired by trigger. tests/stop_perks_lint.php also lints the overlay rows.
+
+3. Open haven picture. An open (never ruined) haven that is a job place goes by its repair job like a village (`stop_art_job_haven()`, stop_art.php): Ruined until stage 1 is done (Repairs under 34), Being worked on after that, Fixed when the job is done. Read from the Repairs bar the job writes; no home or "knows it well" floor. Its state card shows the Repairs bar of the job (0 to 100) and the job's next line, and the "scaffolding is up" / "is mended" lines are said (`mark_repairs_watch`). There is no ruin or work drawing of the haven scene (`here-haven.png`), so the Here picture keeps its drawing under the state filter (`sart-ruin` / `sart-work` + `sart-filter`), as a ruined haven's already does; the small pictures by stop type (`stops/<type>-ruin.png`, `-work.png`) are drawn and are used. Wren's whole-map page counts such a haven as not mended until its job is done. Ruined havens (landmark rebuild) and `stop_jobs_on` 0 are as before.
+
 ## 9. Rules for everyone working on this
 
 - Do not commit, push, or switch branches. Do not edit files outside your part without saying so.
@@ -162,7 +181,7 @@ Public functions (signatures may gain optional arguments, not lose these):
 - Do not skip, delete or weaken a test to make it pass. Where a test checks old behaviour that this work changes on purpose, either update what it expects, or keep its old-path cover by setting `stop_jobs_on` to 0 in that test, and say which you did.
 - Player-facing words: plain, warm, short; no em dashes; curly apostrophes as the existing data uses.
 
-### Perks whose text no longer holds at job places (review, 2026-12-11; none changed, Josh to decide)
+### Perks whose text no longer holds at job places (review, 2026-12-11; decided and built, see 8g)
 
 Cannot trigger any more (switch on):
 - `driftwood_fence_mended` (Turtle Nesting Beach): first tend or mend act

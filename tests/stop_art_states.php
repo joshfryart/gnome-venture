@@ -149,7 +149,18 @@ db_insert('landmark_rebuilds', ['user_id' => $uid, 'landmark_id' => (int)$hav['l
 ok('rebuilt by this gnome: fixed', stop_art_state($uid, $hav) === 'fixed');
 $intact = q_one("SELECT l.* FROM landmarks m JOIN locations l ON l.id = m.location_id WHERE m.kind = 'haven' AND m.ruined = 0 ORDER BY m.id LIMIT 1");
 $stamp((int)$intact['id']); $fresh();
-ok('a haven never ruined: fixed', stop_art_state($uid, $intact) === 'fixed');
+setg('stop_jobs_on', '0'); $fresh();
+ok('a haven never ruined: fixed (stop_jobs_on 0: as before)', stop_art_state($uid, $intact) === 'fixed');
+setg('stop_jobs_on', '1'); $fresh();
+if (stop_job_place($intact)) {   // 3.0.01 owner decision (plan-stop-jobs.md 8g): an open haven with a repair job goes by the job, like a village (the full cover is tests/stop_jobs.php)
+    ok('a haven never ruined, with a repair job: ruin until stage 1 of the job is done', stop_art_job_haven($intact) && stop_art_state($uid, $intact) === 'ruin');
+    stop_prog_set($uid, (int)$intact['id'], 'meter:repairs', STOP_ART_WORK_AT, ['d' => gclock_my_date(), 'mk' => 1, 'job' => 1]); $fresh();
+    ok('...stage 1 done (Repairs 34): work', stop_art_state($uid, $intact) === 'work');
+    db_insert('stop_marks', ['user_id' => $uid, 'location_id' => (int)$intact['id'], 'bar' => 'repairs', 'perk_key' => '', 'filled_on' => gclock_my_date(), 'latched_at' => now(), 'kept' => 0]); mark_latched($uid, (int)$intact['id'], true); $fresh();
+    ok('...the job done (latched): fixed', stop_art_state($uid, $intact) === 'fixed');
+    q('DELETE FROM stop_marks WHERE user_id = ? AND location_id = ?', [$uid, (int)$intact['id']]); q("DELETE FROM stop_prog WHERE user_id = ? AND location_id = ? AND k = 'meter:repairs'", [$uid, (int)$intact['id']]); mark_latched($uid, (int)$intact['id'], true); $fresh();
+} else ok('a haven never ruined and no job place in this world: fixed', !stop_art_job_haven($intact) && stop_art_state($uid, $intact) === 'fixed');
+ok('a ruined haven is never taken for an open one', !stop_art_job_haven($hav));
 $lmRow = q_one('SELECT * FROM landmarks WHERE id = ?', [(int)$hav['lm_id']]);
 q('DELETE FROM landmark_rebuilds WHERE user_id = ?', [$uid]); $fresh();
 ok('a haven under repair: the live picture with the work class (no work picture drawn)', str_contains(landmark_scene($lmRow, false, 'work'), 'lmscene-work'));

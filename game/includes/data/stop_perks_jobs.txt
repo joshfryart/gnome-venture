@@ -1,0 +1,24 @@
+# Stop jobs (claude/plan-stop-jobs.md section 8g): perks whose trigger the fixed menu of a job place took away, as they read and work while
+# stop_jobs_on is 1. Read by mark_catalogue() (stop_marks.php): each row replaces the effect, family and scope of the stop_perks.txt row with
+# the same key. With stop_jobs_on 0 this file is not used and every perk is as stop_perks.txt has it. Written by hand; checked by
+# tests/stop_perks_lint.php and tests/stop_jobs.php.
+# slot= (MARK_SLOTS): signature = the stop's own act (data/stop_menu.txt), job = a work session of its repair job. A charge that names a slot
+# fires on those and on nothing else. A gift in brackets is an item slug; "1 energy" is paid by mark_charge_gift().
+# trig=lost_signature_replay: a miss at the perk's own stop's signature act can be played again (stops.php, stop_do).
+# key | effect | family | scope
+driftwood_fence_mended | Once a day, guessing which nest will hatch at Turtle Nesting Beach gives you 1 energy | A3 | at=here/trig=first_act_of_a_kind_at_the_stop/slot=signature
+paddle_beat_song | Once a day at Fenmead, the first time you test the punt poles or work on the repair job, you get 1 energy | A3 | at=here/trig=first_act_of_a_kind_at_the_stop/slot=signature,job
+rain_gutter_reeds | Once a day, telling lemongrass from marsh grass at Heronwick gives you 1 energy | A3 | at=here/trig=first_act_of_a_kind_at_the_stop/slot=signature
+new_rope_on_the_well | Once a day, your game of Knucklebone horses at Poppywell gives you 1 energy | A3 | from=here/trig=first_act_of_a_kind_at_the_stop/slot=signature
+melon_in_the_quench_trough | First kiln reading or repair job work at Emberhollow each day: one cool watermelon (watermelon) | A3 | from=here/trig=first_act_of_a_kind_at_the_stop/slot=signature,job
+coals_under_the_sand | First billycan swing or repair job work at Ambercove each day: one taro for the coals (taro) | A3 | from=here/trig=first_act_of_a_kind_at_the_stop/slot=signature,job
+says_it_back_twice | Once a day, a missed echo call at Echonook, or a lost contest anywhere in Olivewhistle Shore, can be tried again | A2 | region=SE/trig=lost_contest_replay,lost_signature_replay
+the_baboon_has_your_towel | Once a day, a wrong guess at the hot spouts at Pinecombe, or a lost contest anywhere in the Savanna, can be played again | A2 | region=ESA/trig=lost_contest_replay,lost_signature_replay
+a_story_from_the_spider | Stop pages put a small web on lore acts you have not heard yet, and on the one thing only that village or haven offers until you have tried it | A5 | page=stop_page
+cedar_shaving_broom | Once a day, the first craft act you do in the Dunewhisper gives one of its ingredients back (craft acts are at the Dunewhisper Market) | A2 | region=MENA/trig=craft_ingredients_back
+# Found by the check of tests/stop_jobs.php (not on the review's list): the same rule applied.
+# A number perk (F16 "kinder") with slot=signature: on a check it works as before; on a pick a wrong guess comes right, on a contest a lost
+# throw is thrown again, that often (mark_slot_pct).
+samovar_never_cold | Once a day at Thistleburrow, the first time you flip the blini or work on the repair job, you get 1 energy | A3 | at=here/trig=first_act_of_a_kind_at_the_stop/slot=signature,job
+one_very_small_brush | Finding the odd egg at the Painted Egg House is 3% kinder: now and then a wrong guess comes right after all | F16 | at=here/slot=signature
+roof_cloth_stretched_tight | Haggling at the Spice Souk is 3% kinder: now and then a lost round of Saffron, cumin, pepper is thrown again | F16 | at=here/slot=signature

@@ -32,6 +32,7 @@ declare(strict_types=1);
  *   group (item group words), items (crop slugs), delve (slug of the delve name), route,
  *   act (stop = during a stop act at that stop), heal (eat / rest / trail), tokind (kind of a walk's end: village, lair, wonder...),
  *   tag (act tags: STOP_TAG_WORDS keys + MARK_ACT_EXTRA_TAGS), fest (['1'] on a stop calendar day, [] otherwise; only stop acts pass it); we / dp / se default to the gnome's clock.
+ *   slot (stop jobs: ['signature'] / ['special'] for that act of a job place's menu, ['job'] for a work session of its repair job; not passed anywhere else).
  *   A scope value 'here' is the perk's own stop (from / to / at may also give another stop by its location slug); `from=here` also fits an act done at that stop (ctx at). A perk whose scope names a
  *   key the caller does not pass does not apply. Until perk_old_retired, a call site takes the larger of the old 7-day perk and
  *   mark_pct, never both (proposal-stop-perks.md section 8, migration 2).
@@ -53,7 +54,9 @@ const MARK_PLACE_STACK = ['F03' => 2, 'F20' => 1, 'F21' => 1, 'F22' => 1];
 const MARK_PLACE_STACK_DEFAULT = 4;
 const MARK_A4_CEILING = 10;   // coins a game day from all A4 perks together
 const MARK_FLAG_FAMILIES = ['info' => 'A5', 'looks' => 'A6'];
-const MARK_SCOPE_KEYS = ['from', 'to', 'at', 'region', 'land', 'type', 'kind', 'group', 'items', 'delve', 'route', 'we', 'dp', 'se', 'act', 'heal', 'tokind', 'tag', 'fest'];
+const MARK_SCOPE_KEYS = ['from', 'to', 'at', 'region', 'land', 'type', 'kind', 'group', 'items', 'delve', 'route', 'we', 'dp', 'se', 'act', 'heal', 'tokind', 'tag', 'fest', 'slot'];
+/** slot= values (stop jobs, data/stop_perks_jobs.txt): the place of an act on a job place's fixed menu (mark_act_slot); job = a work session of the repair job. */
+const MARK_SLOTS = ['signature', 'special', 'job'];
 const MARK_ANSWER_ACTS = ['mend_board', 'tidy_yard', 'fill_shelf', 'hang_lanterns'];
 const MARK_TYPE_LEAN = ['market' => 'larder', 'mill' => 'repairs', 'inn' => 'larder', 'shrine' => 'repairs', 'jetty' => 'repairs', 'herb' => 'larder',
     'workshop' => 'repairs', 'orchard' => 'larder', 'ferry' => 'repairs', 'tower' => 'larder', 'spring' => 'repairs', 'camp' => 'larder'];   // proposal 2, step 3
@@ -102,24 +105,42 @@ function mark_scope_parse(string $s): array
     return $out;
 }
 
-/** @return array<string,array> data/stop_perks.txt by perk key, each with loc_id (0 = no such place in this world yet). */
-function mark_catalogue(): array
+/**
+ * @return array<string,array> data/stop_perks.txt by perk key, each with loc_id (0 = no such place in this world yet).
+ * Stop jobs: while stop_jobs_on is 1 the rows of data/stop_perks_jobs.txt replace the effect, family and scope of the perks whose trigger the fixed
+ * menu took away (plan-stop-jobs.md 8g); with the switch at 0 the catalogue is the file as it always was. $jobs forces one of the two (tests, the linter).
+ */
+function mark_catalogue(?bool $jobs = null): array
 {
-    static $c = null;
-    if ($c !== null) return $c;
+    static $c = [];
+    $jobs ??= stop_marks_on() && setting('stop_jobs_on') === '1';
+    $ck = (int)$jobs;
+    if (isset($c[$ck])) return $c[$ck];
     $bySlug = $byName = [];
     foreach (q("SELECT id, slug, name FROM locations WHERE kind IN ('village', 'market', 'haven')")->fetchAll() as $l) {
         $bySlug[(string)$l['slug']] = (int)$l['id'];
         $byName[mark_name_key((string)$l['name'])] = (int)$l['id'];
     }
-    $c = [];
+    $out = [];
     foreach (stops_file_rows('stop_perks.txt') as $r) {
         if (count($r) < 14) continue;
-        $c[$r[0]] = ['key' => $r[0], 'region' => $r[1], 'stop' => $r[2], 'type' => $r[4], 'bar' => $r[5], 'icon' => $r[6], 'name' => $r[7],
+        $out[$r[0]] = ['key' => $r[0], 'region' => $r[1], 'stop' => $r[2], 'type' => $r[4], 'bar' => $r[5], 'icon' => $r[6], 'name' => $r[7],
             'effect' => $r[8], 'family' => $r[9], 'class' => $r[10], 'scope' => mark_scope_parse($r[11]), 'size' => (int)$r[12], 'impact' => (float)$r[13], 'hook' => $r[14] ?? 'site',
             'loc_id' => $bySlug[$r[3]] ?? ($byName[mark_name_key($r[2])] ?? 0)];
     }
-    return $c;
+    if ($jobs) foreach (mark_catalogue_jobs() as $key => $o) if (isset($out[$key])) $out[$key] = $o + $out[$key];
+    return $c[$ck] = $out;
+}
+
+/** @return array<string,array> data/stop_perks_jobs.txt by perk key: ['effect' =>, 'family' =>, 'scope' => parsed] (key | effect | family | scope). */
+function mark_catalogue_jobs(): array
+{
+    static $o = null;
+    if ($o === null) {
+        $o = [];
+        foreach (stops_file_rows('stop_perks_jobs.txt') as $r) if (count($r) >= 4 && $r[0] !== '' && $r[1] !== '') $o[$r[0]] = ['effect' => $r[1], 'family' => $r[2], 'scope' => mark_scope_parse($r[3])];
+    }
+    return $o;
 }
 
 function mark_name_key(string $name): string
@@ -299,7 +320,7 @@ function mark_points(int $uid, array $loc, array $a, string $note, bool $fest): 
     $out = [$first => $pts];
     if ($second !== '') $out[$second] = max(1, intdiv($pts, 2));
     if ($job) {
-        $pct = max(0, (int)(setting('stop_job_bar_pct') === '' ? 150 : setting('stop_job_bar_pct')));
+        $pct = max(0, (int)(setting('stop_job_bar_pct') === '' ? 125 : setting('stop_job_bar_pct')));
         foreach ($out as $b => $v) $out[$b] = max(1, intdiv($v * $pct, 100));
         $fedAfter = $fedBefore + $out;
         if (!isset($fedBefore['larder'], $fedBefore['cheer']) && isset($fedAfter['larder'], $fedAfter['cheer']) && stop_job_round_ready($uid, $loc)   // the round here: Larder, Cheer and a job step today
@@ -344,7 +365,7 @@ function mark_after(array $u, array $loc, array $a, string $note, bool $fest): a
 
 /**
  * Before a Repairs bar changes: what to compare afterwards. ['town' => the region's town state now ('' = not watched), 'art' => the bar now when the
- * stop's picture follows it (a village, stop art states on, not latched), else -1]. Used by mark_after and by the repair job (stop_jobs.php).
+ * stop's picture follows it (a village or an open haven with a repair job, stop art states on, not latched), else -1]. Used by mark_after and by the repair job (stop_jobs.php).
  */
 function mark_repairs_watch(int $uid, array $loc): array
 {
@@ -353,7 +374,8 @@ function mark_repairs_watch(int $uid, array $loc): array
         require_once __DIR__ . '/town_states.php';
         if (town_states_on()) $town = town_state($uid, (int)$loc['region_id']);
     }
-    $art = ($loc['kind'] ?? '') === 'village' && setting('stop_art_states_open') === '1' && !isset(mark_latched($uid, (int)$loc['id'])['repairs']) ? mark_bar_get($uid, (int)$loc['id'], 'repairs') : -1;   // 2.8.101 stop art states: Wren's lines when the picture changes
+    $follows = ($loc['kind'] ?? '') === 'village' || (($loc['kind'] ?? '') === 'haven' && mark_job_place($loc) && !stop_job_ruin($loc));   // an open haven with a repair job: its picture follows the bar like a village's (stop_art_job_haven)
+    $art = $follows && setting('stop_art_states_open') === '1' && !isset(mark_latched($uid, (int)$loc['id'])['repairs']) ? mark_bar_get($uid, (int)$loc['id'], 'repairs') : -1;   // 2.8.101 stop art states: Wren's lines when the picture changes
     return ['town' => $town, 'art' => $art];
 }
 

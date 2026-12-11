@@ -11,6 +11,8 @@ declare(strict_types=1);
  *     34 / 67 / 100) then "work" (one session a game day; energy, game minutes, a stat check; a win is 2 units, a miss 1). Stage 3 done latches the bar
  *     through mark_bar_add, so the perk, the stamp and everything that reads stop_marks work as before.
  *   - no act and no Trail Sight adds Repairs points (stop_marks.php: mark_act_bars_at, mark_bar_add); the crate holds and bank do not apply.
+ *   - perks whose trigger the fixed menu took away fire on the signature act or a work session instead (data/stop_perks_jobs.txt, stop_marks.php:
+ *     mark_catalogue; plan section 8g).
  *   - a ruined haven has no job of its own: its landmark rebuild is the job, and finishing it latches the bar (rebuild.php: rebuild_restore).
  *
  * Store (stop_prog, per gnome and stop): `job:stage` n = stages finished (0-3), `job:brought` n = 1 when the current stage's materials are in,
@@ -712,6 +714,7 @@ function stop_job_work(array $u, array $loc, int $opt): array
         $left = (int)ceil(($jp['units_need'] - $units) / 2);
         $lines[] = '🔨 ' . $title . ': ' . ($ok ? 'good work, it goes well.' : 'slow going, but it all counts.') . ($got ? ' (' . implode(', ', $got) . ')' : '');
         if ($bonus !== '') $lines[] = $bonus;
+        foreach (mark_job_charges($uid, $mkAct) as $ml) $lines[] = '🏅 ' . $ml;   // lasting marks: a daily gift that names the job's work day (data/stop_perks_jobs.txt, slot=job)
         if ($units < $jp['units_need']) {
             $lines[] = $left === 1 ? 'One more day of work should finish this stage.' : 'About ' . $left . ' more days of work for this stage.';
             $lines = array_merge($lines, stop_job_bar_move($u, $loc, stop_job_bar($raw['stage'], $units, $jp['units_need']), false));

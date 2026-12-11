@@ -302,9 +302,10 @@ function mkf_lore_unheard(int $uid, array $p, array $ctx): array
 {
     $a = $ctx['a'] ?? [];
     $slug = (string)($a['slug'] ?? '');
-    if ($slug === '' || (string)($a['kind'] ?? '') !== 'lore' || isset(mkf_acts_done($uid)[$slug])) return [];
+    $sig = ($a['job_slot'] ?? '') === 'signature';   // stop jobs: a job place's own act (stop_job_pool marks it; never set with stop_jobs_on 0, at a market town or the hub)
+    if ($slug === '' || ((string)($a['kind'] ?? '') !== 'lore' && !$sig) || isset(mkf_acts_done($uid)[$slug])) return [];
     require_once __DIR__ . '/items.php';
-    return ['tag' => ico_drop('spider-web', '🕸️') . ' not heard yet'];   // 2.9.90: the drawn web (s6a A2)
+    return ['tag' => ico_drop('spider-web', '🕸️') . ((string)($a['kind'] ?? '') === 'lore' ? ' not heard yet' : ' not tried yet')];   // 2.9.90: the drawn web (s6a A2)
 }
 
 function mkf_fest(array $loc): bool

@@ -379,7 +379,7 @@ function stop_perk_body(array $u, array $node): string
     $marks = stop_marks_active((int)$u['id']);
     $acts = [];   // meter => [[act row, amount], ...]: the acts on offer here now that raise it
     $jobHere = $marks && mark_job_place($node);   // stop jobs: here Repairs moves only from the repair job, and Larder and Cheer points are scaled (stop_job_bar_pct)
-    $jobPct = $jobHere ? max(0, (int)(setting('stop_job_bar_pct') === '' ? 150 : setting('stop_job_bar_pct'))) : 100;
+    $jobPct = $jobHere ? max(0, (int)(setting('stop_job_bar_pct') === '' ? 125 : setting('stop_job_bar_pct'))) : 100;
     foreach (stop_pool($node, null, (int)$u['id'])['offer'] as $a) {
         if (empty($a['slug']) || empty($a['name'])) continue;
         foreach ($marks ? mark_act_moves($a, stop_type_of($node), $node) : stop_act_moves($a) as [$m, $amt]) if ($amt > 0) $acts[$m][] = [$a, $jobHere ? max(1, intdiv($amt * $jobPct, 100)) : $amt];

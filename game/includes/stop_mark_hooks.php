@@ -41,9 +41,25 @@ function mark_more_kept(int $uid, string $family, int $n, int $pct): int
     return $uid > 0 && mark_hooks_on() ? mark_more($n, $pct) : 0;
 }
 
+/**
+ * Stop jobs: the place marks of a family that name a slot (data/stop_perks_jobs.txt) and fit this act, capped like every place stack. Used where a
+ * family reaches an act it could not before: a "kinder check" (F16) on a signature act that is a pick or a contest (stops.php, stop_do). 0 for an
+ * act without a slot, so nothing changes at a market town, the hub, or with stop_jobs_on 0.
+ */
+function mark_slot_pct(int $uid, string $family, array $ctx): int
+{
+    if ($uid < 1 || !mark_hooks_on() || empty($ctx['slot'])) return 0;
+    require_once __DIR__ . '/stops.php';
+    $code = mark_family_code($family);
+    $sum = 0;
+    foreach (mark_held($uid) as $p) if ($p['family'] === $code && $p['class'] === 'P' && isset($p['scope']['slot']) && mark_scope_fits($p, $ctx)) $sum += abs($p['size']);
+    return min($sum, MARK_PLACE_STACK[$code] ?? MARK_PLACE_STACK_DEFAULT);
+}
+
 /** A chance mark: true $pct times in 100. */
 function mark_roll(int $pct): bool
 {
+    if (defined('GV_TEST_MARK_ROLL') && isset($GLOBALS['gv_test_mark_roll'])) return $pct > 0 && (bool)$GLOBALS['gv_test_mark_roll'];   // tests define it (like GV_TEST_JOB_ROLL) to count on a chance mark that is held; the game never does
     return $pct > 0 && random_int(1, 100) <= $pct;
 }
 
@@ -230,8 +246,25 @@ function mark_ctx_act(array $loc, array $a, int $energy): array
 {
     if (!mark_hooks_on()) return [];
     $now = stop_now($loc);
+    $slot = mark_act_slot($loc, $a);
     return mark_ctx_loc((int)$loc['id']) + ['kind' => (string)($a['kind'] ?? ''), 'type' => stop_type_of($loc), 'group' => $energy > 0 ? ['energy'] : [],
-        'tag' => mark_act_tags($a), 'fest' => stop_fest_today($loc, $now) ? ['1'] : [], 'we' => (string)$now['we'], 'dp' => (string)$now['dp'], 'se' => (string)$now['se']];
+        'tag' => mark_act_tags($a), 'fest' => stop_fest_today($loc, $now) ? ['1'] : [], 'we' => (string)$now['we'], 'dp' => (string)$now['dp'], 'se' => (string)$now['se']]
+        + ($slot !== '' ? ['slot' => [$slot]] : []);
+}
+
+/**
+ * Stop jobs: the place of an act on a job place's fixed menu, for slot= scopes: 'signature' or 'special' (data/stop_menu.txt), 'job' for a work
+ * session of the repair job (the pseudo act job_work), '' for anything else, and always '' where the stop is no job place (the switch off, a market
+ * town, the hub).
+ */
+function mark_act_slot(array $loc, array $a): string
+{
+    if (!mark_job_place($loc)) return '';
+    $slug = (string)($a['slug'] ?? '');
+    if ($slug === 'job_work' && ($a['kind'] ?? '') === 'job') return 'job';
+    $menu = stop_menu()[(string)($loc['slug'] ?? '')] ?? null;
+    if (!$menu || $slug === '') return '';
+    return $slug === $menu['sig'] ? 'signature' : ($slug === $menu['special'] ? 'special' : '');
 }
 
 // ---------------------------------------------------------------- one-line hooks used by several sites

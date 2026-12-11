@@ -198,7 +198,8 @@ ok('taken: gone for today', $walkReady($naTown, $vil('NA')) === []);
 $sleep();
 ok('after a sleep, yesterday\'s rest does not count', $walkReady($naTown, $vil('NA')) === []);
 
-echo "== 7. act words: \"mend\" matches the mend_board act, not any check\n";
+echo "== 7. act words: \"mend\" matches the mend_board act, not any check (stop_jobs_on 0)\n";
+setg('stop_jobs_on', '0'); mark_held($uid, true);   // 3.0.01 stop jobs: with the switch on this perk fires on its stop's signature act instead (data/stop_perks_jobs.txt, tests/stop_jobs.php); the act words are the path with the switch off
 $tnb = (int)$cat['driftwood_fence_mended']['loc_id'];
 $reset(); $latch('driftwood_fence_mended');
 ok('a check act mend_board: 1 energy less', mark_act_charges($uid, mark_ctx_loc($tnb) + ['kind' => 'check', 'slug' => 'mend_board'], 2)[0] === 1);
@@ -207,6 +208,9 @@ ok('a check act other_thing: full cost, charge kept', mark_act_charges($uid, mar
 ok('a tend act still counts (kind word)', mark_act_charges($uid, mark_ctx_loc($tnb) + ['kind' => 'tend', 'slug' => 'water_beds'], 2)[0] === 1);
 $reset(); $latch('driftwood_fence_mended');
 ok('the word "tend_x" is a slug, not a kind: a check act tend_x does not count', mark_act_charges($uid, mark_ctx_loc($tnb) + ['kind' => 'check', 'slug' => 'tend_x'], 2)[0] === 2);
+setg('stop_jobs_on', '1'); mark_held($uid, true);
+$reset(); $latch('driftwood_fence_mended');
+ok('stop_jobs_on 1 (the default): the same perk no longer goes by act words: mend_board and a tend act cost their full energy, the charge is kept', mark_act_charges($uid, mark_ctx_loc($tnb) + ['kind' => 'check', 'slug' => 'mend_board'], 2)[0] === 2 && mark_act_charges($uid, mark_ctx_loc($tnb) + ['kind' => 'tend', 'slug' => 'water_beds'], 2)[0] === 2 && mark_daily_available($uid, 'driftwood_fence_mended'));
 
 echo "== 8. cooking: bakers_peel, supper_on_a_banana_leaf\n";
 $reset(); $latch('bakers_peel');

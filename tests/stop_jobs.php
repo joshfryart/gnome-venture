@@ -6,6 +6,7 @@
 // section 7; switch off = as before; double submit. Run by stop_jobs.sh: php tests/stop_jobs.php GAME   (a walk.sh install with the default settings)
 $_SERVER['SCRIPT_NAME'] = '/here.php';
 define('GV_TEST_NO_CALENDAR', true);   // a calendar day would double the bar points
+define('GV_TEST_MARK_ROLL', true);     // $GLOBALS['gv_test_mark_roll'] decides a chance mark that is held (section 8g)
 define('GV_TEST_JOB_ROLL', true);      // $GLOBALS['gv_test_job_roll'] decides a work session's roll
 require $argv[1] . '/includes/bootstrap.php';
 foreach (['adventure', 'stops', 'local', 'stop_marks', 'stop_folk', 'stop_art', 'repair_needs', 'rebuild', 'trail_sights'] as $f) require_once APP_ROOT . '/includes/' . $f . '.php';
@@ -13,7 +14,7 @@ $fails = 0;
 function ok(string $what, bool $cond, string $extra = ''): void { global $fails; echo ($cond ? 'ok   ' : 'FAIL ') . $what . ($cond ? '' : "  ($extra)") . "\n"; if (!$cond) $fails++; }
 function setg(string $k, string $v): void { set_setting($k, $v); setting('__reload__'); }
 $_SESSION = [];
-foreach (['stop_marks_open' => '1', 'stop_jobs_on' => '1', 'stop_job_bar_pct' => '150', 'stop_art_states_open' => '1', 'repair_items_on' => '1', 'repair_free_gates' => '4', 'mark_decay' => '0',
+foreach (['stop_marks_open' => '1', 'stop_jobs_on' => '1', 'stop_job_bar_pct' => '125', 'stop_art_states_open' => '1', 'repair_items_on' => '1', 'repair_free_gates' => '4', 'mark_decay' => '0',
     'mark_round' => '5', 'game_clock_on' => '1', 'maplewold_side_quests_open' => '0'] as $k => $v) setg($k, $v);
 if (setting('stop_art_types_done') !== '1') stop_art_types_sync();   // what the next page load does with these settings on: each village takes its catalogue stop type
 stop_types(true); stop_acts(true);
@@ -278,7 +279,7 @@ ok('a finished job: no more work, no more bring', stop_job_work($U(), $cb, 0) ==
 ok('Larder and Cheer were not touched by the latch', $bar($cb, 'larder') === 20 && $bar($cb, 'cheer') === 30);
 ok('exactly one latch row', (int)q_val("SELECT COUNT(*) FROM stop_marks WHERE user_id = ? AND location_id = ?", [$uid, (int)$cb['id']]) === 1);
 
-echo "== no act and no Sight feeds Repairs at a job place; Larder and Cheer count 150%\n";
+echo "== no act and no Sight feeds Repairs at a job place; Larder and Cheer count 125%\n";
 $reset(); $noFree(); $stamp($cb);
 $type = stop_type_of($cb);
 $repAct = null; $twoBar = null;
@@ -293,8 +294,10 @@ if ($secRep) ok('a Repairs second bar is dropped', mark_act_bars_at($secRep, $cb
 $pts = mark_points($uid, $cb, $repAct, '', false);
 ok('mark_points gives no Repairs points', !isset($pts['repairs']) && isset($pts[$lean]), json_encode($pts));
 setg('stop_job_bar_pct', '100'); $p100 = mark_points($uid, $cb, $repAct, '', false);
-setg('stop_job_bar_pct', '150'); $p150 = mark_points($uid, $cb, $repAct, '', false);
-ok('Larder / Cheer points x 150% (stop_job_bar_pct)', $p100[$lean] >= 2 && $p150[$lean] === intdiv($p100[$lean] * 150, 100), json_encode([$p100, $p150]));
+ok('stop_job_bar_pct defaults to 125 (owner, 2026-12-11)', settings_schema()['stop_job_bar_pct']['default'] === '125');
+q("DELETE FROM settings WHERE name = 'stop_job_bar_pct'"); setting('__reload__'); $pDef = mark_points($uid, $cb, $repAct, '', false);
+setg('stop_job_bar_pct', '125'); $p125 = mark_points($uid, $cb, $repAct, '', false);
+ok('Larder / Cheer points x 125% (stop_job_bar_pct), the same with no stored value', $p100[$lean] >= 4 && $p125[$lean] === intdiv($p100[$lean] * 125, 100) && $p125[$lean] > $p100[$lean] && $pDef === $p125, json_encode([$p100, $p125, $pDef]));
 $r = mark_bar_add($uid, $cb, 'repairs', 10);
 ok('mark_bar_add of Repairs from anything but the job does nothing here', $r === [0, null] && $bar($cb) === 0, json_encode($r) . ' ' . $bar($cb));
 ok('market town, same act: Repairs as before (no change there)', mark_act_bars_at($repAct, $market, $type) === ['repairs', ''] );
@@ -633,6 +636,311 @@ ok('stop_job_services_import adds the two rows', function_exists('stop_job_servi
 ok('...and every job place has a service again', $noServ() === 0, (string)$noServ());
 ok('...a second run adds nothing', stop_job_services_import() === 0);
 ok('bootstrap runs it once per world (marker stop_jobs_serv_v)', setting('stop_jobs_serv_v') === '1');
+
+
+echo "== 8g owner decisions: perks rewired to the fixed menu (data/stop_perks_jobs.txt)\n";
+foreach (['stop_mark_charges', 'stop_mark_flags', 'here_layout'] as $f) require_once APP_ROOT . '/includes/' . $f . '.php';
+$PERKS8G = ['driftwood_fence_mended', 'paddle_beat_song', 'rain_gutter_reeds', 'new_rope_on_the_well', 'melon_in_the_quench_trough', 'coals_under_the_sand',
+    'says_it_back_twice', 'the_baboon_has_your_towel', 'a_story_from_the_spider', 'cedar_shaving_broom'];
+$catOn = mark_catalogue(true); $catOff = mark_catalogue(false);
+$PERKS8G_MORE = ['samovar_never_cold', 'one_very_small_brush', 'roof_cloth_stretched_tight'];   // not on the review's list: found by the check below, same rule
+$PERKS8G = array_merge($PERKS8G, $PERKS8G_MORE);
+ok('the overlay file has exactly the 10 perks of the review and the 3 the check found, each a key of stop_perks.txt', array_keys(mark_catalogue_jobs()) == $PERKS8G && !array_diff($PERKS8G, array_keys($catOff)), implode(',', array_keys(mark_catalogue_jobs())));
+ok('switch on: mark_catalogue() carries the overlay; nothing but effect, family and scope of those 13 rows differs', mark_catalogue() === $catOn
+    && !array_filter($catOn, fn($p) => !in_array($p['key'], $PERKS8G, true) && $p !== $catOff[$p['key']])
+    && !array_filter($PERKS8G, fn($k) => array_diff_key($catOn[$k], ['effect' => 1, 'family' => 1, 'scope' => 1]) != array_diff_key($catOff[$k], ['effect' => 1, 'family' => 1, 'scope' => 1]) || $catOn[$k]['effect'] === $catOff[$k]['effect']));
+$fileRows = [];
+foreach (stops_file_rows('stop_perks.txt') as $r) if (count($r) >= 14) $fileRows[$r[0]] = $r;
+ok('switch off: every one of the 13 reads and is scoped exactly as stop_perks.txt has it', !array_filter($PERKS8G, fn($k) => $catOff[$k]['effect'] !== $fileRows[$k][8] || $catOff[$k]['family'] !== $fileRows[$k][9] || $catOff[$k]['scope'] !== mark_scope_parse($fileRows[$k][11])));
+ok('the new texts: no em dash, no slot or trigger word shown, at most 160 characters', !array_filter($PERKS8G, fn($k) => preg_match('/—|–|slot|signature|trig/u', $catOn[$k]['effect']) || mb_strlen($catOn[$k]['effect']) > 160));
+$latchPerk = function (string $key) use ($uid): array {
+    $p = mark_catalogue()[$key];
+    q('DELETE FROM stop_marks WHERE user_id = ? AND location_id = ? AND bar = ?', [$uid, (int)$p['loc_id'], $p['bar']]);
+    db_insert('stop_marks', ['user_id' => $uid, 'location_id' => (int)$p['loc_id'], 'bar' => $p['bar'], 'perk_key' => $key, 'filled_on' => gclock_my_date(), 'latched_at' => now(), 'kept' => 0]);
+    mark_latched($uid, (int)$p['loc_id'], true); mark_held($uid, true);
+    return q_one('SELECT * FROM locations WHERE id = ?', [(int)$p['loc_id']]);
+};
+$goTo = function (array $l, int $energy = 3) use ($uid, $U, $stamp): void { q('UPDATE users SET location_id = ?, region_id = ?, energy = ?, game_minute = 600, carry_minutes = 0 WHERE id = ?', [(int)$l['id'], (int)$l['region_id'], $energy, $uid]); $stamp($l); $U(); };
+$en = fn(): int => (int)q_val('SELECT energy FROM users WHERE id = ?', [$uid]);
+$sigOf = fn(array $l): array => stop_acts()[stop_menu()[$l['slug']]['sig']];
+$sigIn = fn(array $a): array => ['opt' => 0, 'pick' => 1, 'move' => 0, 'power' => 1];
+$used = fn(string $key): bool => !mark_daily_available($uid, $key);
+$doneToday = fn(array $l, string $slug): bool => in_array($slug, stop_done_today($uid, (int)$l['id']), true);
+$servOf = function (array $l) use ($uid): ?array { foreach (stop_pool($l, null, $uid)['offer'] as $a) if (($a['job_slot'] ?? '') === 'service' && (int)$a['energy'] === 0 && in_array($a['kind'], ['rest'], true) && !str_contains((string)$a['spec'], 'cost=')) return $a; return null; };
+ok('a gnome of this test can hold more than 8 energy (the +1 energy gifts need room)', max_energy($U()) > 8, (string)max_energy($U()));
+
+// the four "1 energy less" perks: nothing on the fixed menu of their stop costs energy once the perk is held, so the charge gives 1 energy on the signature act (Fenmead: or on a work day)
+foreach (['driftwood_fence_mended', 'rain_gutter_reeds', 'new_rope_on_the_well'] as $key) {   // Repairs perks: held only once the job is finished, so the signature alone
+    $reset(); $noFree();
+    $l = $latchPerk($key); $goTo($l); $sig = $sigOf($l);
+    ok("$key: the stop is a job place, its signature is on offer, the perk is an A3 on slot=signature", stop_job_place($l) && in_array($sig['slug'], $slugs(stop_pool($l, null, $uid)['offer']), true) && mark_catalogue()[$key]['family'] === 'A3' && mark_catalogue()[$key]['scope']['slot'] === ['signature']);
+    $ctxSig = mark_ctx_act($l, $sig, (int)$sig['energy']) + ['slug' => $sig['slug']];
+    ok("$key: the signature act carries slot=signature and the charge is ready for it", ($ctxSig['slot'] ?? null) === ['signature'] && array_column(mark_charges_ready($uid, 'first_act_of_a_kind_at_the_stop', $ctxSig), 'key') === [$key]);
+    foreach (stop_pool($l, null, $uid)['offer'] as $a) if (($a['job_slot'] ?? '') !== 'signature') {
+        if (mark_charges_ready($uid, 'first_act_of_a_kind_at_the_stop', mark_ctx_act($l, $a, (int)$a['energy']) + ['slug' => $a['slug']])) ok("$key: NOT ready for {$a['slug']} ({$a['job_slot']})", false);
+    }
+    $e0 = $en();
+    [$okD, $msg] = stop_do($U(), $l, $sig['slug'], $sigIn($sig));
+    ok("$key: doing the signature ({$sig['slug']}, {$sig['kind']}, {$sig['energy']} energy) gives 1 energy, once", $okD && $en() === $e0 - (int)$sig['energy'] + 1 && str_contains($msg, '+1 energy') && str_contains($msg, mark_catalogue()[$key]['name']) && $used($key), $msg . ' e ' . $e0 . '>' . $en());
+    $nextDay(); $goTo($l, max_energy($U()));
+    [$okD, $msg] = stop_do($U(), $l, $sig['slug'], $sigIn($sig));
+    ok("$key: with energy full the gift waits (the charge is kept for later)", $okD && !str_contains($msg, '+1 energy') && !$used($key), $msg);
+}
+foreach (['paddle_beat_song' => ['Fenmead', 'Paddle-Beat Song'], 'samovar_never_cold' => ['Thistleburrow', 'Samovar Never Cold']] as $key => [$pname, $perkName]) {   // Cheer perks: the signature or a work day
+$reset(); $noFree();
+$l = $latchPerk($key); $goTo($l, 6); $sig = $sigOf($l);
+ok("$key: slot=signature,job at $pname", mark_catalogue()[$key]['scope']['slot'] === ['signature', 'job'] && $l['name'] === $pname && mark_catalogue()[$key]['name'] === $perkName && mark_catalogue()[$key]['family'] === 'A3');
+$setp($l, 'job:v', 1); $setp($l, 'job:stage', 0); $setp($l, 'job:brought', 1); $setp($l, 'job:units', 0);
+$jp = stop_job_plan($uid, $l); $roll(true); $e0 = $en();
+[$okW, $msg] = stop_job_work($U(), $l, 0);
+ok("$key: a work session of the repair job gives 1 energy (the session still costs its energy)", $okW && $en() === $e0 - $jp['energy'] + 1 && str_contains($msg, '+1 energy') && str_contains($msg, $perkName) && $used($key), $msg . ' e ' . $e0 . '>' . $en());
+$e0 = $en();
+[$okD, $msg] = stop_do($U(), $l, $sig['slug'], $sigIn($sig));
+ok("$key: the signature later the same day gives nothing more (once a day)", $okD && $en() === $e0 - (int)$sig['energy'] && !str_contains($msg, '+1 energy'), $msg);
+$nextDay(); $goTo($l, 6); $e0 = $en();
+[$okD, $msg] = stop_do($U(), $l, $sig['slug'], $sigIn($sig));
+ok("$key: next day the signature act comes first and gives the 1 energy", $okD && $en() === $e0 - (int)$sig['energy'] + 1 && str_contains($msg, '+1 energy') && $used($key), $msg);
+$e0 = $en(); $roll(true);
+[$okW, $msg] = stop_job_work($U(), $l, 0);
+ok("$key: ...and the work session after it gives nothing more", $okW && $en() === $e0 - $jp['energy'] && !str_contains($msg, '+1 energy'), $msg);
+}
+
+// the two gifts
+foreach (['melon_in_the_quench_trough' => 'watermelon', 'coals_under_the_sand' => 'taro'] as $key => $gift) {
+    $reset(); $noFree(); $setq($gift, 0);
+    $l = $latchPerk($key); $goTo($l, 10); $sig = $sigOf($l);
+    ok("$key: slot=signature,job, the gift is the item $gift", mark_catalogue()[$key]['scope']['slot'] === ['signature', 'job'] && $item($gift) > 0 && str_contains(mark_catalogue()[$key]['effect'], "($gift)"));
+    [$okD, $msg] = stop_do($U(), $l, $sig['slug'], $sigIn($sig));
+    ok("$key: the signature act ({$sig['slug']}, {$sig['kind']}) gives one $gift", $okD && $qty($gift) === 1 && $used($key) && str_contains($msg, mark_catalogue()[$key]['name']), $msg);
+    $setp($l, 'job:v', 1); $setp($l, 'job:stage', 0); $setp($l, 'job:brought', 1); $setp($l, 'job:units', 0); $roll(false);
+    [$okW, $msg] = stop_job_work($U(), $l, 0);
+    ok("$key: a work session the same day gives no second $gift", $okW && $qty($gift) === 1, $msg);
+    $nextDay(); $goTo($l, 10); $roll(false);
+    [$okW, $msg] = stop_job_work($U(), $l, 0);
+    ok("$key: next day a work session of the repair job gives one $gift (a miss counts too)", $okW && $qty($gift) === 2 && $used($key) && str_contains($msg, mark_catalogue()[$key]['name']), $msg);
+    [$okD, $msg] = stop_do($U(), $l, $sig['slug'], $sigIn($sig));
+    ok("$key: ...and the signature after it none", $okD && $qty($gift) === 2, $msg);
+    $setq($gift, 0);
+}
+$roll(null);
+// a work session takes only the charges that name slot=job: a first-act perk without a slot keeps to stop acts (plan 8c)
+$reset(); $noFree();
+$anyAct = mark_catalogue()['dry_kindling_under_cover'];   // "the first check act you do at Fernden costs 1 less energy": no slot
+$l = q_one('SELECT * FROM locations WHERE id = ?', [(int)$anyAct['loc_id']]);
+db_insert('stop_marks', ['user_id' => $uid, 'location_id' => (int)$l['id'], 'bar' => 'larder', 'perk_key' => $anyAct['key'], 'filled_on' => gclock_my_date(), 'latched_at' => now(), 'kept' => 0]);   // held (under the Larder row, so the job is still open)
+mark_latched($uid, (int)$l['id'], true); mark_held($uid, true); $goTo($l, 10);
+$setp($l, 'job:v', 1); $setp($l, 'job:stage', 0); $setp($l, 'job:brought', 1); $setp($l, 'job:units', 0);
+$jp = stop_job_plan($uid, $l); $e0 = $en();
+[$okW, $msg] = stop_job_work($U(), $l, 0);
+ok('a first-act charge without slot=job (dry_kindling_under_cover) is not taken by a work session, and the session costs its full energy', stop_job_place($l) && !isset($anyAct['scope']['slot']) && in_array($anyAct['key'], array_column(mark_held($uid), 'key'), true) && $okW && !$used($anyAct['key']) && $en() === $e0 - $jp['energy'] && !str_contains($msg, $anyAct['name']), $msg);
+
+// the two replays: a miss at the stop's own signature act can be played again
+foreach (['says_it_back_twice' => 'Echonook', 'the_baboon_has_your_towel' => 'Pinecombe'] as $key => $name) {
+    $reset(); $noFree();
+    $l = $latchPerk($key); $sig = $sigOf($l);
+    ok("$key: $name, trig lost_contest_replay and lost_signature_replay", $l['name'] === $name && mark_catalogue()[$key]['scope']['trig'] === ['lost_contest_replay', 'lost_signature_replay']);
+    $specWas = (string)$sig['spec'];
+    if ($sig['kind'] === 'check') { q('UPDATE stop_acts SET spec = ? WHERE slug = ?', [preg_replace('/:\d+:/', ':40:', $specWas), $sig['slug']]); stop_acts(true); }   // test only: a check that all but always misses
+    $missMsg = null; $winLeft = false;
+    for ($d = 0; $d < 40 && $missMsg === null; $d++) {
+        $goTo($l, 10);
+        [$okD, $msg] = stop_do($U(), $l, $sig['slug'], $sigIn($sig));
+        if ($okD && $doneToday($l, $sig['slug'])) { if ($used($key)) $winLeft = true; $nextDay(); continue; }   // a win: the act stays done for the day, the charge is kept
+        if ($okD) $missMsg = $msg;   // done, and not in today's list: the replay took the log row away
+    }
+    ok("$key: a win at the signature keeps the charge", !$winLeft);
+    ok("$key: a miss at the signature ({$sig['slug']}, {$sig['kind']}): it can be played again today, the charge is used", $missMsg !== null && str_contains($missMsg, 'You can play it again today') && !$doneToday($l, $sig['slug']) && $used($key), (string)$missMsg);
+    $miss2 = null;
+    for ($t = 0; $t < 40 && $miss2 === null && !$doneToday($l, $sig['slug']); $t++) {   // the replay itself; a second miss the same day is final
+        [$okD, $msg] = stop_do($U(), $l, $sig['slug'], $sigIn($sig));
+        $miss2 = $msg;
+    }
+    ok("$key: the replay is played once: after it the act is done for the day, with no second replay", $miss2 !== null && $doneToday($l, $sig['slug']) && !str_contains($miss2, 'You can play it again today'), (string)$miss2);
+    if ($sig['kind'] === 'check') { q('UPDATE stop_acts SET spec = ? WHERE slug = ?', [$specWas, $sig['slug']]); stop_acts(true); }
+    // another stop of the region: its signature miss gives no replay (the perk's own stop only); a lost contest there still does (as before)
+    $other = null;
+    foreach (q("SELECT * FROM locations WHERE region_id = ? AND kind = 'village' AND id <> ? ORDER BY id", [(int)$l['region_id'], (int)$l['id']])->fetchAll() as $o) if (stop_job_place($o) && $sigOf($o)['kind'] !== 'contest') { $other = $o; break; }
+    $nextDay();
+    $oSig = $sigOf($other);
+    ok("$key: a signature miss at another stop of the region ({$other['name']}) gives no replay", !mark_signature_replay($uid, mark_ctx_act($other, $oSig, 0) + ['slug' => $oSig['slug']]) && !$used($key));
+    ok("$key: a lost contest anywhere in the region is still replayed", count(mark_charges_ready($uid, 'lost_contest_replay', mark_ctx_loc((int)$other['id']) + ['kind' => 'contest'])) === 1);
+}
+
+// the web of A Story From the Spider
+$reset(); $noFree();
+$l = $latchPerk('a_story_from_the_spider'); $goTo($l, 10); mkf_cache_reset();
+$rows = array_column(stop_pool($l, null, $uid)['offer'], null, 'slug'); $sig = $sigOf($l);
+$fx = mark_flag_fx($uid, 'stop_act', ['u' => $U(), 'loc' => $l, 'a' => $rows[$sig['slug']]]);
+ok('a_story_from_the_spider: at Cloverbottom the stop\'s own act wears the web until it is tried', $l['name'] === 'Cloverbottom' && count($fx['tag']) === 1 && str_contains($fx['tag'][0], 'not tried yet'), json_encode($fx));
+$webElse = array_filter($rows, fn($a) => ($a['job_slot'] ?? '') !== 'signature' && $a['kind'] !== 'lore' && mark_flag_fx($uid, 'stop_act', ['u' => $U(), 'loc' => $l, 'a' => $a])['tag']);
+ok('a_story_from_the_spider: no web on the services or the special', !$webElse, implode(',', array_keys($webElse)));
+[$okD] = stop_do($U(), $l, $sig['slug'], $sigIn($sig)); mkf_cache_reset();
+ok('a_story_from_the_spider: tried once, the web is gone', $okD && !mark_flag_fx($uid, 'stop_act', ['u' => $U(), 'loc' => $l, 'a' => $rows[$sig['slug']]])['tag']);
+$loreAct = null; foreach (stop_acts() as $a) if ($a['kind'] === 'lore') { $loreAct = $a; break; }
+ok('a_story_from_the_spider: a lore act not heard yet still wears it (market towns)', $loreAct && str_contains(implode('', mark_flag_fx($uid, 'stop_act', ['u' => $U(), 'loc' => $market, 'a' => $loreAct])['tag']), 'not heard yet'));
+
+// Cedar-Shaving Broom: not rewired (an ingredient back needs a craft act); its text now says where the craft acts are
+$reset();
+$l = $latchPerk('cedar_shaving_broom');
+$menaTown = q_one("SELECT l.* FROM locations l JOIN regions g ON g.id = l.region_id WHERE g.code = 'MENA' AND l.kind = 'market' ORDER BY l.id LIMIT 1");
+$menaCraft = array_filter(stop_acts(), fn($a) => $a['kind'] === 'craft' && (int)$a['tier'] === 0 && in_array(stop_type_of($menaTown), array_map('trim', explode(',', (string)$a['types'])), true) && (trim((string)($a['region'] ?? '')) === '' || in_array('MENA', array_map('trim', explode(',', (string)$a['region'])), true)));
+ok('cedar_shaving_broom: same trigger as before; the text names ' . $menaTown['name'] . ', which has craft acts', mark_catalogue()['cedar_shaving_broom']['scope'] === $catOff['cedar_shaving_broom']['scope'] && str_contains(mark_catalogue()['cedar_shaving_broom']['effect'], 'at the ' . preg_replace('/^The /', '', $menaTown['name'])) && !stop_job_place($menaTown) && count($menaCraft) > 0, (string)count($menaCraft));
+ok('cedar_shaving_broom: ready for a craft act at the market town', count(mark_charges_ready($uid, 'craft_ingredients_back', mark_ctx_act($menaTown, reset($menaCraft), 0))) === 1);
+
+// the two "kinder" perks whose stop has no check: a pick's wrong guess comes right, a contest's lost throw is thrown again
+foreach (['one_very_small_brush' => 'pick', 'roof_cloth_stretched_tight' => 'contest'] as $key => $kindWant) {
+    $reset(); $noFree();
+    $l = $latchPerk($key); $sig = $sigOf($l); $goTo($l, 10);
+    $ctxSig = mark_ctx_act($l, $sig, (int)$sig['energy']) + ['slug' => $sig['slug']];
+    $serv = null; foreach (stop_pool($l, null, $uid)['offer'] as $a) if (($a['job_slot'] ?? '') === 'service') { $serv = $a; break; }
+    ok("$key: an F16 place perk on slot=signature; the stop's signature is a $kindWant; it counts 3 there and nothing on a service or without a slot", mark_catalogue()[$key]['family'] === 'F16' && mark_catalogue()[$key]['scope']['slot'] === ['signature'] && $sig['kind'] === $kindWant
+        && mark_slot_pct($uid, 'check', $ctxSig) === 3 && $serv && mark_slot_pct($uid, 'check', mark_ctx_act($l, $serv, 0)) === 0 && mark_slot_pct($uid, 'check', array_diff_key($ctxSig, ['slot' => 1])) === 0 && mark_fx($uid, 'check', array_diff_key($ctxSig, ['slot' => 1])) === 0, json_encode($ctxSig));
+    $plays = $kindWant === 'pick' ? 14 : 400;   // a contest: a lost throw thrown again can lose again (1 in 9 against 1 in 3), so count over many plays
+    $lost = fn(string $m): bool => $kindWant === 'pick' ? str_contains($m, ' It was number ') : !str_contains($m, setting('currency_name'));   // a wrong pick names the right number; only a lost contest pays no coins (win and draw do)
+    ok("$key: a lost {$kindWant} pays no coins, a win or a draw does (how this test tells them apart)", !preg_match('/(^|,)\s*c=/', (string)$sig['lose']) && (bool)preg_match('/(^|,)\s*c=/', (string)$sig['win']));
+    $GLOBALS['gv_test_mark_roll'] = true;   // the 3% comes up every time
+    $missWith = 0;
+    for ($d = 0; $d < $plays; $d++) { [$okD, $m] = stop_do($U(), $l, $sig['slug'], $sigIn($sig)); if (!$okD) { $missWith = 999; break; } if ($lost($m)) $missWith++; $nextDay(); $goTo($l, 10); }
+    $GLOBALS['gv_test_mark_roll'] = false;   // the 3% never comes up
+    $missNo = 0;
+    for ($d = 0; $d < $plays; $d++) { [$okD, $m] = stop_do($U(), $l, $sig['slug'], $sigIn($sig)); if (!$okD) { $missNo = -999; break; } if ($lost($m)) $missNo++; $nextDay(); $goTo($l, 10); }
+    unset($GLOBALS['gv_test_mark_roll']);
+    if ($kindWant === 'pick') ok("$key: when the mark's chance comes up a wrong guess comes right (0 misses in $plays), when it does not the pick can miss ($missNo)", $missWith === 0 && $missNo > 0, "$missWith / $missNo");
+    else ok("$key: when the mark's chance comes up a lost throw is thrown again: far fewer losses in $plays plays ($missWith against $missNo)", $missWith <= 80 && $missNo > 80, "$missWith / $missNo");
+}
+
+echo "== 8g: every perk of a village or haven that needs a stop act can trigger with the switch on\n";
+// The acts a job place can ever offer: its signature, its special, its services (stop_job_pool, any hour), and a work session of its job. A perk that
+// is tied to stop acts (a first-act, first-rest, replay or craft charge; a number perk scoped by act kind, tag or festival; the web flag) must fit
+// one of them at its own stop. A charge scoped to a region may instead fit a craft or contest act somewhere in that region (the market town counts).
+$actCands = function (array $l) use ($uid): array {
+    $out = [];
+    $p = stop_pool($l, null, 0);
+    foreach (array_merge($p['offer'], $p['later']) as $a) if (in_array($a['job_slot'] ?? '', ['signature', 'special', 'service'], true)) $out[] = [$a, mark_ctx_act($l, $a, (int)$a['energy']) + ['slug' => (string)$a['slug']]];
+    $jw = ['slug' => 'job_work', 'kind' => 'job', 'name' => 'Repair job', 'blurb' => '', 'energy' => 1, 'win' => STOP_JOB_WIN, 'lose' => STOP_JOB_MISS];
+    $out[] = [$jw, mark_ctx_act($l, $jw, 1) + ['slug' => 'job_work']];
+    return $out;
+};
+$regionActs = function (string $code, string $kind) use ($stops): bool {   // a $kind act somewhere in the region: on a job place's menu, or in the old pool of its market town
+    foreach (q("SELECT l.* FROM locations l JOIN regions g ON g.id = l.region_id WHERE g.code = ? AND l.kind IN ('village', 'haven', 'market')", [$code])->fetchAll() as $o) {
+        if (!stop_is_place($o)) continue;
+        if (stop_job_place($o)) { $p = stop_pool($o, null, 0); foreach (array_merge($p['offer'], $p['later']) as $a) if ($a['kind'] === $kind) return true; continue; }
+        foreach (stop_acts() as $a) if ($a['kind'] === $kind && (int)$a['tier'] === 0 && !isset(stop_sig_slugs()[$a['slug']]) && in_array(stop_type_of($o), array_map('trim', explode(',', (string)$a['types'])), true)
+            && (trim((string)($a['region'] ?? '')) === '' || in_array($code, array_map('trim', explode(',', (string)$a['region'])), true))) return true;
+    }
+    return false;
+};
+$perkCheck = function (array $cat) use ($actCands, $regionActs, $uid): array {
+    $bad = []; $n = 0; $byRegion = [];
+    $locs = [];
+    foreach ($cat as $key => $p) {
+        if ((int)$p['loc_id'] < 1) continue;
+        $l = $locs[$p['loc_id']] ??= q_one('SELECT * FROM locations WHERE id = ?', [(int)$p['loc_id']]);
+        if (!in_array($l['kind'], ['village', 'haven'], true) || !stop_job_place($l)) continue;
+        $trigs = $p['scope']['trig'] ?? [];
+        $timed = fn(array $ctx): array => array_intersect_key($p['scope'], ['we' => 1, 'dp' => 1, 'se' => 1]) + (isset($p['scope']['fest']) ? ['fest' => ['1']] : []) + $ctx;   // its weather, hour, season or festival day can come
+        $cands = $actCands($l);
+        $fit = null;
+        if ($p['class'] === 'D' && in_array('first_act_of_a_kind_at_the_stop', $trigs, true)) {
+            $fit = (bool)array_filter($cands, fn($c) => mark_charge_fits($p, 'first_act_of_a_kind_at_the_stop', $timed($c[1]))
+                && ($c[0]['kind'] !== 'job' || ($p['family'] === 'A3' && in_array('job', $p['scope']['slot'] ?? [], true)))   // mark_job_charges
+                && ($p['family'] !== 'A1' || (int)$c[0]['energy'] > 0));   // 1 energy less needs an act that costs energy
+        } elseif ($p['class'] === 'D' && in_array('first_rest_act_at_the_stop', $trigs, true)) {
+            $fit = (bool)array_filter($cands, fn($c) => $c[0]['kind'] === 'rest' && mark_charge_fits($p, 'first_rest_act_at_the_stop', $timed($c[1])));
+        } elseif ($p['class'] === 'D' && in_array('lost_contest_replay', $trigs, true)) {
+            $fit = (bool)array_filter($cands, fn($c) => ($c[0]['kind'] === 'contest' && mark_charge_fits($p, 'lost_contest_replay', $timed($c[1])))
+                || (in_array('lost_signature_replay', $trigs, true) && ($c[1]['slot'] ?? []) === ['signature'] && in_array($c[0]['kind'], ['check', 'pick', 'power', 'contest'], true) && mark_charge_fits($p, 'lost_signature_replay', $timed($c[1]))));
+            if (!$fit && isset($p['scope']['region']) && $regionActs((string)$p['scope']['region'][0], 'contest')) { $fit = true; $byRegion[] = $key; }
+        } elseif ($p['class'] === 'D' && in_array('craft_ingredients_back', $trigs, true)) {
+            $fit = (bool)array_filter($cands, fn($c) => $c[0]['kind'] === 'craft' && mark_charge_fits($p, 'craft_ingredients_back', $timed($c[1])));
+            if (!$fit && isset($p['scope']['region']) && $regionActs((string)$p['scope']['region'][0], 'craft')) { $fit = true; $byRegion[] = $key; }
+        } elseif (in_array($p['class'], ['W', 'P'], true) && array_intersect_key($p['scope'], ['kind' => 1, 'tag' => 1, 'fest' => 1, 'slot' => 1]) && !array_intersect($p['scope']['kind'] ?? [], ['chat', 'gift'])) {
+            $fit = (bool)array_filter($cands, fn($c) => $c[0]['kind'] !== 'job' && mark_scope_fits($p, $timed($c[1]))
+                && ($p['family'] !== 'F16' || $c[0]['kind'] === 'check' || (isset($p['scope']['slot']) && in_array($c[0]['kind'], ['pick', 'contest'], true))));   // a kinder check needs a check; one that names a slot also reaches a pick or a contest (mark_slot_pct)
+        } elseif ($key === 'a_story_from_the_spider') {
+            $fit = (bool)array_filter($cands, fn($c) => $c[0]['kind'] === 'lore' || ($c[1]['slot'] ?? []) === ['signature']) && function_exists('mkf_lore_unheard')
+                && str_contains((string)file_get_contents(APP_ROOT . '/includes/stop_mark_flags.php'), "=== 'signature'");
+            if ($cat[$key]['effect'] === mark_catalogue(false)[$key]['effect']) $fit = (bool)array_filter($cands, fn($c) => $c[0]['kind'] === 'lore');   // the old text speaks of lore acts only
+        }
+        if ($fit === null) continue;
+        $n++;
+        if (!$fit) $bad[] = $key;
+    }
+    sort($bad); sort($byRegion);
+    return [$n, $bad, $byRegion];
+};
+$reset(); mark_held($uid, true);
+[$nChk, $badOn, $viaRegion] = $perkCheck(mark_catalogue(true));
+[$nChk0, $badOff] = $perkCheck(mark_catalogue(false));
+ok("with the overlay: all $nChk act-bound perks of the villages and havens can trigger at their own stop (or, for a region charge, in the region)", $nChk >= 20 && $badOn === [], implode(',', $badOn));
+ok('...only Cedar-Shaving Broom needs another stop of its region for that (the market town\'s craft acts)', $viaRegion === ['cedar_shaving_broom'], implode(',', $viaRegion));
+$sixDead = ['coals_under_the_sand', 'driftwood_fence_mended', 'melon_in_the_quench_trough', 'new_rope_on_the_well', 'paddle_beat_song', 'rain_gutter_reeds'];
+$wantOff = array_merge($sixDead, $PERKS8G_MORE, ['a_story_from_the_spider']); sort($wantOff);
+ok('the check has teeth: on the bare stop_perks.txt it finds the six perks the review named, three more (samovar_never_cold, one_very_small_brush, roof_cloth_stretched_tight) and A Story From the Spider at its own stop, and no other', $nChk0 === $nChk && $badOff === $wantOff, implode(',', $badOff));
+echo '     without the overlay the check fails for: ' . implode(', ', $badOff) . "\n";
+
+echo "== 8g: switch off, the perks work as they always did\n";
+setg('stop_jobs_on', '0'); mark_held($uid, true);
+ok('off: mark_catalogue() is the bare file', mark_catalogue() === $catOff);
+$reset();
+$l = $latchPerk('driftwood_fence_mended');
+$tend = mark_ctx_loc((int)$l['id']) + ['kind' => 'tend', 'slug' => 'zz_tend'];
+ok('off: driftwood_fence_mended is an A1 again: a tend act costs 1 less, a check act does not', mark_catalogue()['driftwood_fence_mended']['family'] === 'A1' && mark_act_charges($uid, mark_ctx_loc((int)$l['id']) + ['kind' => 'check', 'slug' => 'other_thing'], 2)[0] === 2 && mark_act_charges($uid, $tend, 2)[0] === 1);
+$reset();
+$l = $latchPerk('melon_in_the_quench_trough'); $setq('watermelon', 0);
+$sig = $sigOf($l);
+ok('off: no act carries a slot, the signature is no trigger', !isset(mark_ctx_act($l, $sig, 0)['slot']) && mark_act_slot($l, $sig) === '' && mark_act_charges($uid, mark_ctx_act($l, $sig, 0) + ['slug' => $sig['slug']], 0)[1] === [] && $qty('watermelon') === 0);
+ok('off: melon_in_the_quench_trough fires on a craft act, as before', count(mark_act_charges($uid, mark_ctx_loc((int)$l['id']) + ['kind' => 'craft', 'slug' => 'zz_craft'], 0)[1]) === 1 && $qty('watermelon') === 1);
+$setq('watermelon', 0);
+$reset();
+$l = $latchPerk('says_it_back_twice'); $sig = $sigOf($l);
+ok('off: says_it_back_twice has no signature replay; a lost contest in the region is still replayed', mark_catalogue()['says_it_back_twice']['scope']['trig'] === ['lost_contest_replay'] && !mark_signature_replay($uid, mark_ctx_act($l, $sig, 0) + ['slug' => $sig['slug'], 'slot' => ['signature']])
+    && count(mark_charges_ready($uid, 'lost_contest_replay', mark_ctx_loc((int)$l['id']) + ['kind' => 'contest'])) === 1);
+$reset();
+$l = $latchPerk('a_story_from_the_spider'); mkf_cache_reset();
+$rows = array_column(stop_pool($l, null, $uid)['offer'], null, 'slug');
+ok('off: a_story_from_the_spider webs lore acts only (no pool row is marked as a signature)', !array_filter($rows, fn($a) => $a['kind'] !== 'lore' && mark_flag_fx($uid, 'stop_act', ['u' => $U(), 'loc' => $l, 'a' => $a])['tag']) && !array_filter($rows, fn($a) => isset($a['job_slot'])));
+setg('stop_jobs_on', '1'); mark_held($uid, true); $reset();
+
+echo "== 8g: an open haven's picture follows its repair job, like a village's\n";
+$openH = []; foreach ($stops as $code => $list) foreach ($list as $s) if ($s['kind'] === 'haven' && (int)$s['ruined'] === 0) $openH[] = $L($s['slug']);
+ok('12 open havens, each a job place whose picture follows the job; no ruined haven and no village does by this rule', count($openH) === 12 && !array_filter($openH, fn($h) => !stop_art_job_haven($h)) && !stop_art_job_haven($ruin) && !stop_art_job_haven($cb) && !stop_art_job_haven($market));
+$reset(); $noFree(); $roll(true);
+$artSt = function (array $l) use ($uid): string { stop_art_reset(); mark_latched($uid, (int)$l['id'], true); return stop_art_state($uid, $l); };
+$card = function (array $l) use ($uid): string { stop_art_reset(); mark_latched($uid, (int)$l['id'], true); return stop_art_card_html($uid, $l); };
+q('DELETE FROM stop_stamps WHERE user_id = ? AND location_id = ?', [$uid, (int)$open['id']]);
+ok('not visited yet: unknown (as before)', $artSt($open) === 'unknown');
+$goTo($open, 30);
+$c = $card($open);
+ok('visited, job not started: Ruined, with the Repairs bar of the job (0 of 100), not "Fixed"', $artSt($open) === 'ruin' && str_contains($c, 'sart-cap-ruin') && str_contains($c, 'data-sart-state="ruin"') && str_contains($c, 'Ruined') && !str_contains($c, 'Fixed') && str_contains($c, 'Repairs 0 of 100') && str_contains($c, 'aria-label="Repairs"') && str_contains($c, 'data-sart-max="100"'), strip_tags($c));
+ok('...the next line speaks of the repair job, not of a rebuild', str_contains($c, 'Finish stage 1 of the repair job') && !str_contains($c, 'Take on the repair here'), strip_tags($c));
+ok('...the same word on the stop page tag, the dock and the route picture', str_contains(stop_art_here_tag_html($uid, $open), 'Ruined') && stop_art_state_here($uid, $open) === 'ruin' && str_contains(stop_art_route_img(['id' => (int)$open['id'], 'kind' => 'haven'], 'x', $uid), 'sart-ruin'));
+$jp = stop_job_plan($uid, $open); $said = '';
+for ($d = 0; $d < 12 && $job($open)[0] < 1; $d++) {   // stage 1: bring, then work day by day
+    $st = stop_job_state($U(), $open);
+    if (!$st['brought']) { foreach ($jp['needs'][$st['stage']] as [$t, $q2]) { $ls = repair_locals($jp['plan']['code']); if (isset($ls[$t])) $setq($ls[$t], $q2); } [$okB, $m] = stop_job_bring($U(), $open); if (!$okB) { $said .= ' BRING: ' . $m; break; } }
+    ok('...still Ruined while stage 1 is open (bar ' . $bar($open) . ')', $artSt($open) === 'ruin');
+    [$okW, $m] = stop_job_work($U(), $open, 0); $said .= ' ' . $m;
+    $nextDay(); $goTo($open, 30);
+}
+$c = $card($open);
+ok('stage 1 done: Being worked on, Repairs 34 of 100, and the scaffolding line was said', $job($open)[0] === 1 && $artSt($open) === 'work' && $bar($open) === 34 && str_contains($c, 'sart-cap-work') && str_contains($c, 'Being worked on') && str_contains($c, 'Repairs 34 of 100') && !str_contains($c, 'Fixed') && str_contains($said, 'The scaffolding is up at ' . $open['name']), strip_tags($c) . ' | ' . $said);
+$setp($open, 'job:stage', 2); $setp($open, 'job:brought', 1); $setp($open, 'job:units', $jp['units_need'] - 1); stop_prog_set($uid, (int)$open['id'], 'meter:repairs', 90, ['d' => gclock_my_date(), 'mk' => 1, 'job' => 1]);
+ok('stage 3 under way: still Being worked on', $artSt($open) === 'work');
+[$okW, $m] = stop_job_work($U(), $open, 0);
+$c = $card($open);
+ok('the job done: Fixed, and the mended line was said', $okW && $latched($open) && $artSt($open) === 'fixed' && str_contains($c, 'sart-cap-fixed') && str_contains($c, 'Fixed') && str_contains($m, $open['name'] . ' is mended'), $m . ' | ' . strip_tags($c));
+$hfile = here_layout_file('haven');
+ok('the pictures: no ruin / work twin is drawn for the haven scene, so it keeps its picture under the state filter; the small picture of its stop type has twins', !is_file(APP_ROOT . '/assets/img/scenes/' . substr($hfile, 0, -4) . '-ruin.png') && stop_art_cls($hfile, 'ruin') === 'sart-ruin sart-filter' && stop_art_cls($hfile, 'work') === 'sart-work sart-filter'
+    && stop_art_is_twin(stop_art_small(stop_type_of($open), 'ruin'), 'ruin'), $hfile . ' ' . stop_art_small(stop_type_of($open), 'ruin'));
+$reset(); $goTo($ruin, 30);
+$c = $card($ruin);
+ok('a ruined haven is untouched: its rebuild stages ("Stage 0 of 4")', $artSt($ruin) === 'ruin' && str_contains($c, 'Stage 0 of ' . count(REBUILD_STAGES)) && str_contains($c, 'aria-label="Repair stages"'), strip_tags($c));
+setg('stop_jobs_on', '0'); $reset(); $stamp($open);
+$c = $card($open);
+ok('switch off: the open haven is Fixed with no bar, as before', !stop_art_job_haven($open) && $artSt($open) === 'fixed' && str_contains($c, 'sart-cap-fixed') && str_contains($c, 'data-sart-max="0"'), strip_tags($c));
+setg('stop_jobs_on', '1'); $roll(null);
+q('UPDATE users SET location_id = ?, region_id = (SELECT region_id FROM locations WHERE id = ?) WHERE id = ?', [$home0, $home0, $uid]);
 
 $reset();
 echo $fails ? "$fails FAILED\n" : "ok\n";

@@ -10,7 +10,9 @@ declare(strict_types=1);
  *   ruin     everything else the gnome has stood at
  *   unknown  no stamp yet (maps, the trail strip; the Here page stamps on arrival, so the first picture is the ruin)
  * Havens keep their own ruin (landmarks.ruined): ruin = ruined and no repair started, work = a repair with a stage done, fixed = rebuilt by this
- * gnome or never ruined.
+ * gnome or never ruined. Stop jobs (plan-stop-jobs.md 8g): an open (never ruined) haven that is a job place goes by its repair job like a village,
+ * read from the Repairs bar the job writes: ruin = stage 1 not done (under STOP_ART_WORK_AT), work = stage 1 or 2 done, fixed = the job done
+ * (latched). No home or "knows it well" floor there. With stop_jobs_on 0 such a haven is 'fixed' as before.
  * Layers (2.2): stocked / merry (Larder / Cheer latched), stocked1 / merry1 (50 or more, not latched), lamp (stop tier >= 1, shared).
  * Pictures: the state twin when it is drawn (here-<key>-<state>.png, here-stop-<kind>-<state>.png, stop-<kind>-<state>.png,
  * stops/<kind>-<state>.png, map/state-<state>.png, wonders/work/...), else the fixed picture under a CSS filter (.sart-filter) plus a badge.
@@ -33,14 +35,14 @@ function stop_art_on(): bool
 /** Per-request cache. */
 function &stop_art_cache(): array
 {
-    static $c = ['state' => [], 'stamps' => [], 'home' => []];
+    static $c = ['state' => [], 'stamps' => [], 'home' => [], 'jobhaven' => []];
     return $c;
 }
 
 function stop_art_reset(): void
 {
     $c = &stop_art_cache();
-    $c = ['state' => [], 'stamps' => [], 'home' => []];
+    $c = ['state' => [], 'stamps' => [], 'home' => [], 'jobhaven' => []];
 }
 
 function stop_art_word(string $state): string
@@ -72,13 +74,32 @@ function stop_art_state(int $uid, array $node): string
     $c = &stop_art_cache();
     $k = $uid . ':' . $lid;
     if (isset($c['state'][$k])) return $c['state'][$k];
-    if ($kind === 'haven') return $c['state'][$k] = stop_art_haven_state($uid, $lid);
+    if ($kind === 'haven') {
+        if (!stop_art_job_haven($node)) return $c['state'][$k] = stop_art_haven_state($uid, $lid);
+        if (isset(mark_latched($uid, $lid)['repairs'])) return $c['state'][$k] = 'fixed';   // an open haven with a repair job: by the job, like a village
+        if (!stop_art_stamped($uid, $lid)) return $c['state'][$k] = 'unknown';
+        return $c['state'][$k] = mark_bar_get($uid, $lid, 'repairs') >= STOP_ART_WORK_AT ? 'work' : 'ruin';
+    }
     $home = $lid === stop_art_home($uid);
     if (isset(mark_latched($uid, $lid)['repairs'])) return $c['state'][$k] = 'fixed';
     if (!$home && !stop_art_stamped($uid, $lid)) return $c['state'][$k] = 'unknown';
     if ($home || mark_bar_get($uid, $lid, 'repairs') >= STOP_ART_WORK_AT) return $c['state'][$k] = 'work';
     require_once __DIR__ . '/stop_living.php';
     return $c['state'][$k] = in_array(stop_fam_level($uid, $lid), ['local', 'pillar'], true) ? 'work' : 'ruin';   // owner's decision 3: computed, never stored
+}
+
+/**
+ * Stop jobs: an open haven whose picture follows its repair job: a haven that is a job place (stop_jobs_on 1, a menu and a job row) and whose
+ * landmark is not ruined. A ruined haven keeps its landmark rebuild (stop_art_haven_state). A node without its slug is read again by id.
+ */
+function stop_art_job_haven(array $node): bool
+{
+    if (($node['kind'] ?? '') !== 'haven' || setting('stop_jobs_on') !== '1') return false;
+    $lid = (int)($node['id'] ?? 0);
+    $c = &stop_art_cache();
+    if (isset($c['jobhaven'][$lid])) return $c['jobhaven'][$lid];
+    if (!isset($node['slug']) || !array_key_exists('stop_type', $node)) $node = q_one('SELECT * FROM locations WHERE id = ?', [$lid]) ?: $node;
+    return $c['jobhaven'][$lid] = mark_job_place($node) && !stop_job_ruin($node);
 }
 
 /** A haven: its landmark ruin, per gnome. */
@@ -260,7 +281,7 @@ function stop_art_info(int $uid, array $node): array
 {
     $st = stop_art_state_here($uid, $node);
     $lid = (int)$node['id'];
-    $haven = ($node['kind'] ?? '') === 'haven';
+    $haven = ($node['kind'] ?? '') === 'haven' && !stop_art_job_haven($node);   // an open haven with a repair job reads like a village
     $rep = mark_bar_get($uid, $lid, 'repairs');
     $held = mark_latched($uid, $lid);
     $bit = function (string $bar, string $word, string $adds) use ($uid, $lid, $held): string {
@@ -313,11 +334,11 @@ function stop_art_card_here(array $u): string
     return stop_art_card_html((int)$u['id'], $node, stop_art_layers((int)$u['id'], $node));
 }
 
-/** The numbers behind the card: [now, max, label, the 'work' mark] of the Repairs bar (a village) or the repair stages (a haven). max 0 = no bar (a haven that never fell). */
+/** The numbers behind the card: [now, max, label, the 'work' mark] of the Repairs bar (a village, an open haven with a repair job) or the rebuild stages (a ruined haven). max 0 = no bar (a haven that never fell and has no job). */
 function stop_art_card_nums(int $uid, array $node, string $st): array
 {
     $lid = (int)$node['id'];
-    if (($node['kind'] ?? '') !== 'haven') return [mark_bar_get($uid, $lid, 'repairs'), 100, 'Repairs', STOP_ART_WORK_AT];
+    if (($node['kind'] ?? '') !== 'haven' || stop_art_job_haven($node)) return [mark_bar_get($uid, $lid, 'repairs'), 100, 'Repairs', STOP_ART_WORK_AT];   // a village, or an open haven with a repair job
     require_once __DIR__ . '/rebuild.php';
     $all = count(REBUILD_STAGES);
     $lm = q_one("SELECT * FROM landmarks WHERE location_id = ? AND kind = 'haven' LIMIT 1", [$lid]);
@@ -343,8 +364,8 @@ function stop_art_fill(string $key, int $v, int $max, string $cls): string
 function stop_art_card_html(int $uid, array $node, array $layers = []): string
 {
     if (!stop_art_on() || $uid < 1 || !in_array((string)($node['kind'] ?? ''), ['village', 'haven'], true)) return '';
-    $haven = ($node['kind'] ?? '') === 'haven';
-    $gates = !$haven && rb_fn('repair_needs', 'repair_gate_settle');   // 2.9.90 repair crates (repair_needs.php): a waiting bank is paid in on this read
+    $haven = ($node['kind'] ?? '') === 'haven' && !stop_art_job_haven($node);   // an open haven with a repair job shows the Repairs bar of its job, like a village
+    $gates = ($node['kind'] ?? '') === 'village' && rb_fn('repair_needs', 'repair_gate_settle');   // 2.9.90 repair crates (repair_needs.php): a waiting bank is paid in on this read
     if ($gates && repair_gate_settle($uid, $node) > 0) { stop_art_reset(); mark_latched($uid, (int)$node['id'], true); }
     $gate = $gates && repair_gates_on() ? repair_gate_state($uid, $node) : [];
     $st = stop_art_state_here($uid, $node);
@@ -401,9 +422,10 @@ function stop_art_next_line(int $uid, array $node, string $st, array $info, int 
     if (($node['kind'] ?? '') === 'village' && rb_fn('repair_needs', 'repair_gate_next_line') && ($held = repair_gate_next_line($uid, $node)) !== '') return $held;   // 2.9.90: why the bar stands still
     $line = $first((string)$info['next']);
     if ($max <= 0 || $line === '') return $line;
-    $goal = ($node['kind'] ?? '') === 'haven' ? $max : ($st === 'ruin' ? $mark : $max);
+    $haven = ($node['kind'] ?? '') === 'haven' && !stop_art_job_haven($node);
+    $goal = $haven ? $max : ($st === 'ruin' ? $mark : $max);
     $left = max(0, $goal - $now);
-    if ($left > 0 && $left !== $goal && !(($node['kind'] ?? '') === 'haven' && $st === 'ruin')) $line = rtrim($line, '.') . ' (' . $left . ' to go).';
+    if ($left > 0 && $left !== $goal && !($haven && $st === 'ruin')) $line = rtrim($line, '.') . ' (' . $left . ' to go).';
     return $line;
 }
 
