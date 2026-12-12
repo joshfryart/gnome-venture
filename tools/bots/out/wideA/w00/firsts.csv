@@ -241,3 +241,7 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,9,explorer,strict,3009,first_stop_job,2,11:05,_job_work at Cloverholt
 0,10,explorer,lax,3010,left_start_region,2,16:15,to region 5
 0,10,explorer,lax,3010,region_5,2,16:15,Windbottom
+0,12,fighter,strict,3012,region_1,2,16:25,Honeybrook
+0,13,fighter,lax,3013,region_1,2,08:10,Poppyburrow
+0,13,fighter,lax,3013,first_delve,2,08:50,
+0,13,fighter,lax,3013,entered_delve,2,08:50,Beaverdam Tunnels

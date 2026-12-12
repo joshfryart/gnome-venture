@@ -152,3 +152,16 @@ world,bot,role,profile,seed,first,day,clock,detail
 1,15,mender,lax,2015,level_5,3,11:10,
 1,15,mender,lax,2015,region_1,3,18:50,Poppyburrow
 1,17,palkeeper,lax,2017,stop_mended,3,07:30,Cloverholt
+1,18,townsfolk,lax,2018,first_stop_job,3,07:40,_job_work at Cloverholt
+1,19,homebody,lax,2019,made_timber-plank,3,07:55,timber-plank-birch
+1,19,homebody,lax,2019,first_craft,3,07:55,timber-plank
+1,19,homebody,lax,2019,sleep_away_from_home,4,06:00,inn_pay at The Maplewold Market
+1,10,generalist,lax,2010,mulched,4,08:00,
+1,10,generalist,lax,2010,first_craft,4,11:15,fern-tea
+1,10,generalist,lax,2010,left_start_region,4,16:35,to region 5
+1,10,generalist,lax,2010,region_5,4,16:35,Windbottom
+1,10,generalist,lax,2010,region_1,4,22:55,Honeybrook
+1,11,gardener,lax,2011,sleep_away_from_home,5,06:00,inn_chores at The Maplewold Market
+1,12,cook,lax,2012,first_planting,4,06:00,
+1,12,cook,lax,2012,soil_improved,4,06:00,
+1,12,cook,lax,2012,first_stop_job,4,11:00,_job_work at Poppyburrow

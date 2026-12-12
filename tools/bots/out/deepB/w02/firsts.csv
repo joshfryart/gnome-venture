@@ -153,3 +153,17 @@ world,bot,role,profile,seed,first,day,clock,detail
 2,24,fighter,uncaring,2024,entered_lair,6,18:30,Barrow of the Frost Toad
 2,25,mender,uncaring,2025,mulched,6,07:10,
 2,27,palkeeper,uncaring,2027,place_found,6,06:20,Shellhollow (village)
+2,20,generalist,uncaring,2020,first_craft,7,10:25,mushroom-leaf-mould
+2,20,generalist,uncaring,2020,first_alchemy,7,11:40,aug-ooze-salve
+2,20,generalist,uncaring,2020,left_start_region,7,19:40,to region 5
+2,20,generalist,uncaring,2020,region_5,7,19:40,Windbottom
+2,21,gardener,uncaring,2021,left_start_region,7,06:30,to region 2
+2,21,gardener,uncaring,2021,region_2,7,06:30,Larkbrook
+2,21,gardener,uncaring,2021,made_timber-plank,7,09:10,timber-plank-birch
+2,21,gardener,uncaring,2021,first_craft,7,09:10,timber-plank
+2,21,gardener,uncaring,2021,region_1,7,13:40,Poppyburrow
+2,21,gardener,uncaring,2021,mulched,7,14:30,
+2,22,cook,uncaring,2022,place_found,7,08:20,Pebblestead (village)
+2,22,cook,uncaring,2022,built_kitchen,7,11:50,
+2,22,cook,uncaring,2022,first_craft,7,12:05,shell-meal-spiral
+2,22,cook,uncaring,2022,sleep_away_from_home,8,06:00,inn_pay at The Maplewold Market
