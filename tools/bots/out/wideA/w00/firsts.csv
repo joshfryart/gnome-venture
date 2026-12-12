@@ -205,3 +205,7 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,12,fighter,strict,3012,level_5,1,10:55,
 0,13,fighter,lax,3013,place_found,1,06:50,Flintcove (village)
 0,13,fighter,lax,3013,level_5,1,10:45,
+0,13,fighter,lax,3013,first_sight,1,21:55,rainforest-the-orchid-tree
+0,14,fighter,uncaring,3014,left_start_region,1,06:30,to region 2
+0,14,fighter,uncaring,3014,region_2,1,06:30,Larkbrook
+0,14,fighter,uncaring,3014,place_found,1,07:10,Flintcove (village)

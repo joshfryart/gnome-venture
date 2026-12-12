@@ -24,3 +24,7 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 1,12,cook,lax,2012,3,inn_chores,1535,01:35,3,16,A short night after the chores. A new day  with about 23% of a full rest. Day 4  06:00 (+4,23,3,3,ok
 1,13,explorer,lax,2013,3,inn_pay,1540,01:40,1,15,A short night in a proper bed. A new day  with about 72% of a full rest. Day 4  06:00 (+4 ,72,10,10,ok
 1,14,fighter,lax,2014,3,inn_pay,1470,00:30,3,46,A short night in a proper bed. A new day  with about 91% of a full rest. Day 4  06:00 (+5 ,91,41,41,ok
+1,15,mender,lax,2015,3,inn_pay,1510,01:10,3,26,A short night in a proper bed. A new day  with about 80% of a full rest. Day 4  06:00 (+4 ,80,20,20,ok
+1,16,trader,lax,2016,3,inn_pay,1490,00:50,1,15,A short night in a proper bed. A new day  with about 86% of a full rest. Day 4  06:00 (+5 ,86,12,12,ok
+1,17,palkeeper,lax,2017,3,home_sleep,1520,01:20,3,15,A short night in bed. A new day  with about 77% of a full rest. Day 4  06:00 (+4 h 40 min),77,11,11,ok
+1,18,townsfolk,lax,2018,3,inn_pay,1475,00:35,1,15,A short night in a proper bed. A new day  with about 90% of a full rest. Day 4  06:00 (+5 ,90,13,13,ok

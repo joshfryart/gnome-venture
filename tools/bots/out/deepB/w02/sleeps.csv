@@ -49,3 +49,7 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 2,27,palkeeper,uncaring,2027,5,inn_pay,1365,22:45,0,20,A proper bed. A new day: energy full. Day 6  06:00 (+7 h 15 min) · ⚡ 0 → 20 (+20),100,20,20,ok
 2,28,townsfolk,uncaring,2028,5,inn_pay,1540,01:40,10,20,A short night in a proper bed. A new day  with about 72% of a full rest. Day 6  06:00 (+4 ,72,14,14,ok
 2,29,homebody,uncaring,2029,5,inn_pay,1490,00:50,7,15,A short night in a proper bed. A new day  with about 86% of a full rest. Day 6  06:00 (+5 ,86,12,12,ok
+2,20,generalist,uncaring,2020,6,inn_pay,1460,00:20,10,21,A short night in a proper bed. A new day  with about 94% of a full rest. Day 7  06:00 (+5 ,94,19,19,ok
+2,21,gardener,uncaring,2021,6,inn_pay,930,15:30,0,20,A proper bed. A new day: energy full. Day 7  06:00 (+14 h 30 min) · ⚡ 0 → 20 (+20) · ❤️ +8,100,20,20,ok
+2,22,cook,uncaring,2022,6,home_sleep,780,13:00,0,21,You sleep soundly. A new day: energy full. Day 7  06:00 (+17 h) · ⚡ 0 → 21 (+21) · ❤️ +21 ,100,21,21,ok
+2,23,explorer,uncaring,2023,6,home_sleep,680,11:20,0,15,You sleep soundly. A new day: energy full. Day 7  06:00 (+18 h 40 min) · ⚡ 0 → 15 (+15),100,15,15,ok
