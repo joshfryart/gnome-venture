@@ -200,3 +200,7 @@ world,bot,role,profile,seed,first,day,clock,detail
 1,18,trader,strict,1018,level_5,10,11:30,
 1,18,trader,strict,1018,calling,10,19:30,rootwarden
 1,11,explorer,uncaring,1011,level_5,11,06:40,
+1,16,mender,lax,1016,level_10,11,23:05,
+1,17,mender,uncaring,1017,level_10,11,18:35,
+1,19,trader,lax,1019,calling,11,21:20,rootwarden
+1,10,explorer,lax,1010,level_10,12,10:30,

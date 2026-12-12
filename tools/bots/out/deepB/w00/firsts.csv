@@ -164,3 +164,20 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,1,gardener,strict,2001,stop_mended,5,07:00,Poppyburrow
 0,4,fighter,strict,2004,first_lair,5,09:30,
 0,4,fighter,strict,2004,entered_lair,5,09:30,Smokecap Caldera
+0,5,mender,strict,2005,level_5,5,07:00,
+0,5,mender,strict,2005,region_1,5,10:25,Poppyburrow
+0,7,palkeeper,strict,2007,stop_mended,5,11:00,Honeybrook
+0,7,palkeeper,strict,2007,built_kitchen,5,11:00,
+0,8,townsfolk,strict,2008,left_start_region,5,14:30,to region 2
+0,8,townsfolk,strict,2008,region_2,5,14:30,Larkbrook
+0,9,homebody,strict,2009,made_timber-plank,5,08:40,timber-plank-birch
+0,9,homebody,strict,2009,first_craft,5,08:40,timber-plank
+0,9,homebody,strict,2009,built_snail_jar,5,10:00,
+0,9,homebody,strict,2009,job_step_hand_in,5,11:00,
+0,1,gardener,strict,2001,mulched,6,13:52,
+0,2,cook,strict,2002,built_kitchen,6,06:15,
+0,2,cook,strict,2002,first_cook,6,09:25,meadowsweet-tea
+0,2,cook,strict,2002,first_sight,6,16:25,236-stonebridge
+0,5,mender,strict,2005,region_5,6,12:30,Windbottom
+0,6,trader,strict,2006,mulched,6,06:00,
+0,6,trader,strict,2006,first_sight,6,06:25,pondmill

@@ -250,3 +250,24 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,14,fighter,uncaring,3014,region_1,2,17:30,Poppyburrow
 0,14,fighter,uncaring,3014,first_stop_job,2,18:50,_job_work at Poppyburrow
 0,14,fighter,uncaring,3014,job_step_deliver,2,21:25,
+0,15,mender,strict,3015,left_start_region,2,18:05,to region 5
+0,15,mender,strict,3015,region_5,2,18:05,Windbottom
+0,16,mender,lax,3016,region_1,2,11:10,Honeybrook
+0,16,mender,lax,3016,mulched,2,11:10,
+0,17,mender,uncaring,3017,place_found,2,07:20,Cattailmere (village)
+0,17,mender,uncaring,3017,region_5,2,11:40,Windbottom
+0,18,trader,strict,3018,first_sight,2,06:40,236-wildflowers
+0,0,generalist,strict,3000,jigsaw_solved_expert,3,07:20,jig-olivewhistle in 1512 s
+0,0,generalist,strict,3000,mulched,3,12:20,
+0,0,generalist,strict,3000,left_start_region,3,20:30,to region 2
+0,0,generalist,strict,3000,region_2,3,20:30,Larkbrook
+0,1,generalist,lax,3001,stop_mended,3,07:20,Cloverholt
+0,3,gardener,strict,3003,stop_mended,3,10:50,Poppyburrow
+0,6,cook,strict,3006,stop_mended,3,07:00,Poppyburrow
+0,6,cook,strict,3006,job_step_deliver,3,07:00,
+0,6,cook,strict,3006,place_found,3,12:44,Pebblestead (village)
+0,6,cook,strict,3006,axe_bought,3,18:43,"Mossbottom, from Poppyburrow"
+0,10,explorer,lax,3010,region_1,3,10:20,Honeybrook
+0,12,fighter,strict,3012,calling,3,07:45,seedkeeper
+0,12,fighter,strict,3012,first_lair,3,14:35,
+0,12,fighter,strict,3012,entered_lair,3,14:35,Den of the Great White Owl

@@ -174,3 +174,19 @@ world,bot,role,profile,seed,first,day,clock,detail
 2,25,mender,uncaring,2025,region_1,7,10:55,Poppyburrow
 2,28,townsfolk,uncaring,2028,left_start_region,7,06:59,to region 2
 2,28,townsfolk,uncaring,2028,region_2,7,06:59,Larkbrook
+2,20,generalist,uncaring,2020,level_5,8,13:55,
+2,21,gardener,uncaring,2021,stop_mended,8,12:30,Poppyburrow
+2,22,cook,uncaring,2022,first_cook,8,10:10,meadowsweet-tea
+2,23,explorer,uncaring,2023,mulched,8,06:00,
+2,25,mender,uncaring,2025,level_5,8,09:20,
+2,25,mender,uncaring,2025,region_5,8,12:20,Windbottom
+2,26,trader,uncaring,2026,sleep_away_from_home,9,06:00,inn_pay at The Maplewold Market
+2,27,palkeeper,uncaring,2027,stop_mended,8,12:45,Poppyburrow
+2,27,palkeeper,uncaring,2027,mulched,8,18:05,
+2,28,townsfolk,uncaring,2028,level_5,8,12:20,
+2,28,townsfolk,uncaring,2028,calling,8,15:10,brewroot
+2,21,gardener,uncaring,2021,job_step_deliver,9,09:05,
+2,21,gardener,uncaring,2021,job_step_hand_in,9,12:15,
+2,23,explorer,uncaring,2023,first_lair,9,11:00,
+2,23,explorer,uncaring,2023,entered_lair,9,11:00,Den of the Great White Owl
+2,23,explorer,uncaring,2023,sleep_away_from_home,10,06:00,inn_pay at The Maplewold Market
