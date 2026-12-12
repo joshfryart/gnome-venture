@@ -355,3 +355,8 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,7,palkeeper,strict,2007,calling_start,54,06:00,thornblade
 0,6,trader,strict,2006,calling_start,55,06:00,brewroot
 0,1,gardener,strict,2001,calling_start,56,06:00,rootwarden
+0,0,generalist,strict,2000,journey_step_defeat,60,20:05,
+0,2,cook,strict,2002,calling_start,60,06:00,bloomcaller
+0,8,townsfolk,strict,2008,region_5,60,16:45,Windbottom
+0,2,cook,strict,2002,built_compost_bin,61,06:40,
+0,2,cook,strict,2002,compost_heap_fed,61,06:40,

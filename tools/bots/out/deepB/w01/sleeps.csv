@@ -472,3 +472,14 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 1,10,generalist,lax,2010,48,inn_pay,1462,00:22,76,113,A short night in a proper bed. A new day  with about 93% of a full rest. Day 49  06:00 (+5,93,105,105,ok
 1,11,gardener,lax,2011,48,inn_chores,1555,01:55,71,78,A short night after the chores. A new day  with about 18% of a full rest. Day 49  06:00 (+,18,71,71,ok
 1,12,cook,lax,2012,48,inn_chores,1558,01:58,92,96,A short night after the chores. A new day  with about 17% of a full rest. Day 49  06:00 (+,17,92,92,ok
+1,13,explorer,lax,2013,48,inn_pay,1450,00:10,98,98,A short night in a proper bed. A new day  with about 97% of a full rest. Day 49  06:00 (+5,97,98,98,ok
+1,14,fighter,lax,2014,48,inn_pay,1505,01:05,250,456,A short night in a proper bed. A new day  with about 81% of a full rest. Day 49  06:00 (+4,81,369,369,ok
+1,15,mender,lax,2015,48,inn_pay,1488,00:48,133,151,A short night in a proper bed. A new day  with about 86% of a full rest. Day 49  06:00 (+5,86,133,133,ok
+1,16,trader,lax,2016,48,inn_pay,1440,00:00,81,81,A proper bed. A new day: energy full. Day 49  06:00 (+6 h) · ⚡ 81 → 81 (+0) · ❤️ +39 healt,100,81,81,ok
+1,17,palkeeper,lax,2017,48,home_sleep,1515,01:15,71,71,A short night in bed. A new day  with about 79% of a full rest. Day 49  06:00 (+4 h 45 min,79,71,71,ok
+1,18,townsfolk,lax,2018,48,inn_pay,1470,00:30,72,72,A short night in a proper bed. A new day  with about 91% of a full rest. Day 49  06:00 (+5,91,72,72,ok
+1,19,homebody,lax,2019,48,inn_pay,1460,00:20,82,82,A short night in a proper bed. A new day  with about 94% of a full rest. Day 49  06:00 (+5,94,82,82,ok
+1,10,generalist,lax,2010,49,inn_pay,1515,01:15,118,118,A short night in a proper bed. A new day  with about 79% of a full rest. Day 50  06:00 (+4,79,118,118,ok
+1,11,gardener,lax,2011,49,inn_chores,1460,00:20,55,78,A short night after the chores. A new day  with about 44% of a full rest. Day 50  06:00 (+,44,55,55,ok
+1,12,cook,lax,2012,49,inn_chores,1445,00:05,87,96,A short night after the chores. A new day  with about 48% of a full rest. Day 50  06:00 (+,48,87,87,ok
+1,13,explorer,lax,2013,49,inn_pay,1540,01:40,62,98,A short night in a proper bed. A new day  with about 72% of a full rest. Day 50  06:00 (+4,72,70,70,ok
