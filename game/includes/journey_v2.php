@@ -273,6 +273,7 @@ function journey_v2_eval(array $u, array $ch, ?array $row, string $kind, string 
             require_once __DIR__ . '/stop_adopt.php';
             if (isset($sp['lit'])) {
                 require_once __DIR__ . '/seals.php';
+                require_once __DIR__ . '/roads.php';   // on_road(): seals.php loads roads.php only inside two of its functions (hand-in crashed: bot run, FOUND_BUGS 17)
                 $vs = array_filter(journey_v2_villages($rid, []), fn($v) => !STANDING_N_ROAD_ONLY || on_road((int)$v['id']));
                 $lit = count(array_filter($vs, fn($v) => stop_tier((int)$v['id']) >= 1 && journey_v2_regular($uid, (int)$v['id'])));
                 return [$lit, $vs ? max(1, (int)round((int)$sp['lit'] / 100 * count($vs))) : 0];
