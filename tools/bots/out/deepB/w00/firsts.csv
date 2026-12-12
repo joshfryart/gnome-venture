@@ -302,3 +302,25 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,3,explorer,strict,2003,journey_stage_area2,26,18:15,chapter 22
 0,3,explorer,strict,2003,first_delve,26,20:40,
 0,3,explorer,strict,2003,entered_delve,26,20:40,Hollow Peak
+0,3,explorer,strict,2003,made_timber-plank,27,13:13,timber-plank-birch
+0,4,fighter,strict,2004,level_40,27,20:15,
+0,8,townsfolk,strict,2008,region_1,27,06:50,Poppyburrow
+0,0,generalist,strict,2000,first_lair,28,10:50,
+0,0,generalist,strict,2000,entered_lair,28,10:50,Den of the Great White Owl
+0,0,generalist,strict,2000,lair_boss_beaten,28,10:50,boss-lm-na-4-lair-den-of-the-great-white-owl
+0,2,cook,strict,2002,level_10,28,06:50,
+0,4,fighter,strict,2004,stop_mended,28,13:55,Cloverholt
+0,5,mender,strict,2005,job_step_finish,28,16:34,
+0,5,mender,strict,2005,level_20,29,17:15,
+0,5,mender,strict,2005,stop_tier_1,29,18:45,Larkbrook (area 2)
+0,5,mender,strict,2005,stop_handed_back,29,18:45,Larkbrook
+0,6,trader,strict,2006,level_10,29,17:01,
+0,8,townsfolk,strict,2008,stop_mended,30,07:35,Poppyburrow
+0,8,townsfolk,strict,2008,level_10,30,11:13,
+0,0,generalist,strict,2000,made_rope,31,11:28,rope-cottongrass
+0,0,generalist,strict,2000,built_tool_shed,32,13:43,
+0,0,generalist,strict,2000,built_worm_farm,32,18:03,
+0,0,generalist,strict,2000,built_compost_bin,33,08:56,
+0,0,generalist,strict,2000,compost_heap_fed,33,16:06,
+0,3,explorer,strict,2003,village_quest_start,33,06:38,na-v42-snowcombe
+0,3,explorer,strict,2003,made_rope,33,06:53,rope-cottongrass

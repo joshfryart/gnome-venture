@@ -442,3 +442,43 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,0,generalist,strict,3000,lair_boss_beaten,13,16:29,boss-lm-na-4-lair-den-of-the-great-white-owl
 0,2,generalist,uncaring,3002,first_alchemy,13,10:05,aug-wing-fletch
 0,9,explorer,strict,3009,region_2,13,10:05,Larkbrook
+0,0,generalist,strict,3000,level_10,14,14:13,
+0,1,generalist,lax,3001,job_step_deliver,14,10:50,
+0,1,generalist,lax,3001,job_step_hand_in,14,14:50,
+0,8,cook,uncaring,3008,level_5,14,06:00,
+0,8,cook,uncaring,3008,built_rain_barrel,14,08:25,
+0,8,cook,uncaring,3008,pantry_added,14,09:45,
+0,8,cook,uncaring,3008,first_pantry,14,11:45,cranberry-sauce
+0,17,mender,uncaring,3017,stop_mended,14,07:30,Honeybrook
+0,2,generalist,uncaring,3002,first_delve,15,13:55,
+0,2,generalist,uncaring,3002,entered_delve,15,13:55,Beaverdam Tunnels
+0,7,cook,lax,3007,calling,15,11:40,brewroot
+0,9,explorer,strict,3009,job_step_hand_in,15,07:00,
+0,9,explorer,strict,3009,level_10,15,16:10,
+0,11,explorer,uncaring,3011,left_start_region,15,07:20,to region 5
+0,11,explorer,uncaring,3011,region_5,15,07:20,Windbottom
+0,11,explorer,uncaring,3011,job_step_deliver,15,16:00,
+0,14,fighter,uncaring,3014,level_20,15,07:10,
+0,16,mender,lax,3016,pick_bought,15,20:05,"Mossbottom, from Mistmoor Market"
+0,16,mender,lax,3016,axe_bought,15,20:05,"Mossbottom, from Mistmoor Market"
+0,16,mender,lax,3016,made_timber-plank,15,20:35,timber-plank-log
+0,16,mender,lax,3016,first_craft,15,20:35,timber-plank
+0,16,mender,lax,3016,made_building-stone,15,00:05+1d,building-stone-flint
+0,19,trader,lax,3019,job_step_hand_in,15,21:10,
+0,4,gardener,lax,3004,region_1,16,09:00,Poppyburrow
+0,4,gardener,lax,3004,built_kitchen,16,16:40,
+0,5,gardener,uncaring,3005,level_5,16,07:35,
+0,5,gardener,uncaring,3005,job_step_deliver,16,13:35,
+0,5,gardener,uncaring,3005,axe_bought,16,13:35,"Mossbottom, from Cloverholt"
+0,7,cook,lax,3007,soil_improved,16,20:38,
+0,10,explorer,lax,3010,job_step_deliver,16,11:00,
+0,14,fighter,uncaring,3014,lair_boss_beaten,16,18:25,boss-lm-na-4-lair-den-of-the-great-white-owl
+0,15,mender,strict,3015,pick_bought,16,19:25,"Mossbottom, from Windburrow"
+0,15,mender,strict,3015,axe_bought,16,19:25,"Mossbottom, from Windburrow"
+0,15,mender,strict,3015,made_building-stone,16,20:10,building-stone-flint
+0,15,mender,strict,3015,first_craft,16,20:10,building-stone
+0,16,mender,lax,3016,journey_stage,16,07:00,chapter 22
+0,16,mender,lax,3016,journey_stage_area2,16,07:00,chapter 22
+0,17,mender,uncaring,3017,stop_adopted,16,22:15,Poppynook (area 2)
+0,19,trader,lax,3019,region_1,16,06:30,Poppyburrow
+0,19,trader,lax,3019,region_5,16,15:00,Windbottom

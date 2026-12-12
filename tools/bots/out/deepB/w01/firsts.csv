@@ -302,3 +302,31 @@ world,bot,role,profile,seed,first,day,clock,detail
 1,10,generalist,lax,2010,journey_stage_area2,20,10:00,chapter 22
 1,10,generalist,lax,2010,made_rope,20,10:15,rope-cottongrass
 1,12,cook,lax,2012,first_pantry,20,06:00,dried-apple-rings
+1,18,townsfolk,lax,2018,level_10,20,07:59,
+1,19,homebody,lax,2019,level_10,20,07:35,
+1,12,cook,lax,2012,job_step_deliver,21,08:30,
+1,13,explorer,lax,2013,axe_bought,21,08:00,"Mossbottom, from Windbottom"
+1,13,explorer,lax,2013,made_building-stone,21,09:20,building-stone
+1,13,explorer,lax,2013,first_craft,21,09:20,building-stone
+1,13,explorer,lax,2013,made_timber-plank,21,11:50,timber-plank-birch
+1,13,explorer,lax,2013,journey_stage,21,12:35,chapter 22
+1,13,explorer,lax,2013,journey_stage_area2,21,12:35,chapter 22
+1,13,explorer,lax,2013,made_rope,21,14:05,rope-cattail
+1,19,homebody,lax,2019,built_compost_bin,21,13:30,
+1,19,homebody,lax,2019,compost_heap_fed,21,17:00,
+1,11,gardener,lax,2011,built_worm_farm,23,11:45,
+1,12,cook,lax,2012,built_tool_shed,23,16:22,
+1,19,homebody,lax,2019,built_beehive,23,15:35,
+1,10,generalist,lax,2010,journey_step_escort,24,06:30,
+1,10,generalist,lax,2010,journey_step_help,24,06:30,
+1,14,fighter,lax,2014,level_40,24,08:20,
+1,15,mender,lax,2015,journey_step_deliver,24,17:45,
+1,15,mender,lax,2015,job_step_finish,24,20:15,
+1,15,mender,lax,2015,first_lair,25,15:30,
+1,15,mender,lax,2015,entered_lair,25,15:30,Smokecap Caldera
+1,15,mender,lax,2015,lair_boss_beaten,25,15:30,boss-lm-ca-4-lair-smokecap-caldera
+1,12,cook,lax,2012,built_compost_bin,26,09:04,
+1,12,cook,lax,2012,compost_heap_fed,26,09:04,
+1,13,explorer,lax,2013,journey_step_escort,26,09:05,
+1,13,explorer,lax,2013,journey_step_help,26,09:05,
+1,11,gardener,lax,2011,level_10,27,07:30,

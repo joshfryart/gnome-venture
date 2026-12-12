@@ -311,3 +311,29 @@ world,bot,role,profile,seed,first,day,clock,detail
 2,27,palkeeper,uncaring,2027,left_start_region,31,00:16+1d,to region 5
 2,27,palkeeper,uncaring,2027,region_5,31,00:16+1d,Windbottom
 2,22,cook,uncaring,2022,region_1,32,07:45,Poppyburrow
+2,20,generalist,uncaring,2020,village_quest_start,33,14:15,nwe-v23-hazelmere
+2,22,cook,uncaring,2022,built_compost_bin,34,11:55,
+2,22,cook,uncaring,2022,job_step_deliver,34,11:55,
+2,22,cook,uncaring,2022,compost_heap_fed,34,11:55,
+2,27,palkeeper,uncaring,2027,region_1,34,06:30,Honeybrook
+2,28,townsfolk,uncaring,2028,pick_bought,34,07:30,"Mossbottom, from Maizehollow Market"
+2,28,townsfolk,uncaring,2028,axe_bought,34,07:30,"Mossbottom, from Maizehollow Market"
+2,28,townsfolk,uncaring,2028,made_building-stone,34,16:20,building-stone-flint
+2,28,townsfolk,uncaring,2028,first_craft,34,16:20,building-stone
+2,28,townsfolk,uncaring,2028,journey_stage,34,18:50,chapter 22
+2,28,townsfolk,uncaring,2028,journey_stage_area2,34,18:50,chapter 22
+2,20,generalist,uncaring,2020,calling_start,35,08:00,seedkeeper
+2,21,gardener,uncaring,2021,region_5,35,13:24,Windbottom
+2,23,explorer,uncaring,2023,calling_start,35,06:00,rootwarden
+2,28,townsfolk,uncaring,2028,made_timber-plank,35,17:25,timber-plank-birch
+2,28,townsfolk,uncaring,2028,stop_adopted,36,10:40,Jadedell (area 2)
+2,25,mender,uncaring,2025,first_lair,37,02:03+1d,
+2,25,mender,uncaring,2025,entered_lair,37,02:03+1d,Smokecap Caldera
+2,25,mender,uncaring,2025,lair_boss_beaten,37,02:03+1d,boss-lm-ca-4-lair-smokecap-caldera
+2,20,generalist,uncaring,2020,village_quest_step,38,09:50,nwe-v23-hazelmere
+2,24,fighter,uncaring,2024,level_20,38,09:00,
+2,22,cook,uncaring,2022,built_beehive,39,06:20,
+2,27,palkeeper,uncaring,2027,region_2,39,06:29,Larkbrook
+2,28,townsfolk,uncaring,2028,journey_step_defeat,39,10:30,
+2,28,townsfolk,uncaring,2028,journey_step_escort,39,10:30,
+2,23,explorer,uncaring,2023,village_quest_start,40,12:15,ca-v23-orchiddell
