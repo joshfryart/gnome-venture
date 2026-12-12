@@ -778,3 +778,8 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,2,generalist,uncaring,3002,lair_boss_beaten,92,18:15,boss-lm-nwe-4-lair-barrow-of-the-frost-toad
 0,0,generalist,strict,3000,region_5,96,15:15,Windbottom
 0,5,gardener,uncaring,3005,level_20,96,06:00,
+0,2,generalist,uncaring,3002,level_30,101,07:54,
+0,10,explorer,lax,3010,village_quest_step,101,15:20,ca-v42-flintcove
+0,0,generalist,strict,3000,seal_2,102,06:00,Standing 80
+0,0,generalist,strict,3000,journey_stage_area5,102,08:49,chapter 29
+0,15,mender,strict,3015,village_quest_finish,103,15:31,nwe-v42-sleetford

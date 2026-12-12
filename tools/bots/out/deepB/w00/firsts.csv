@@ -424,3 +424,10 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,7,palkeeper,strict,2007,level_30,240,06:40,
 0,3,explorer,strict,2003,level_40,242,06:25,
 0,2,cook,strict,2002,level_40,251,07:20,
+0,1,gardener,strict,2001,built_beehive,253,18:19,
+0,0,generalist,strict,2000,seal_2,258,18:51,Standing 78
+0,0,generalist,strict,2000,job_step_order,259,17:38,
+0,6,trader,strict,2006,job_step_order,259,07:10,
+0,1,gardener,strict,2001,built_greenhouse,263,15:41,
+0,8,townsfolk,strict,2008,job_step_order,263,13:12,
+0,9,homebody,strict,2009,level_30,270,06:50,

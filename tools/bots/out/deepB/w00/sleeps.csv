@@ -2530,3 +2530,226 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 0,8,townsfolk,strict,2008,253,inn_pay,1110,18:30,168,168,A proper bed. A new day: energy full. Day 254  06:00 (+11 h 30 min) · ⚡ 168 → 168 (+0),100,168,168,ok
 0,9,homebody,strict,2009,253,inn_chores,1080,18:00,154,153,You swept and stacked all evening  then slept well. A new day: energy full. Day 254  06:00,100,154,154,ok
 0,0,generalist,strict,2000,254,inn_pay,1291,21:31,214,279,A proper bed. A new day: energy full. Day 255  06:00 (+8 h 29 min) · ⚡ 214 → 279 (+65) · ❤,100,279,279,ok
+0,1,gardener,strict,2001,254,home_sleep,1144,19:04,0,180,You sleep soundly. A new day: energy full. Day 255  06:00 (+10 h 56 min) · ⚡ 0 → 180 (+180,100,180,180,ok
+0,2,cook,strict,2002,254,inn_chores,1100,18:20,216,216,You swept and stacked all evening  then slept well. A new day: energy full. Day 255  06:00,100,216,216,ok
+0,3,explorer,strict,2003,254,inn_pay,1300,21:40,193,214,A proper bed. A new day: energy full. Day 255  06:00 (+8 h 20 min) · ⚡ 193 → 214 (+21) · ❤,100,214,214,ok
+0,4,fighter,strict,2004,254,inn_pay,1244,20:44,2279,2402,A proper bed. A new day: energy full. Day 255  06:00 (+9 h 16 min) · ⚡ 2279 → 2402 (+123),100,2402,2402,ok
+0,5,mender,strict,2005,254,inn_pay,1245,20:45,223,225,A proper bed. A new day: energy full. Day 255  06:00 (+9 h 15 min) · ⚡ 223 → 225 (+2),100,225,225,ok
+0,6,trader,strict,2006,254,inn_pay,1100,18:20,188,195,A proper bed. A new day: energy full. Day 255  06:00 (+11 h 40 min) · ⚡ 188 → 195 (+7) · ❤,100,195,195,ok
+0,7,palkeeper,strict,2007,254,inn_pay,1138,18:58,153,162,A proper bed. A new day: energy full. Day 255  06:00 (+11 h 2 min) · ⚡ 153 → 162 (+9) · ❤️,100,162,162,ok
+0,8,townsfolk,strict,2008,254,inn_pay,1137,18:57,168,168,A proper bed. A new day: energy full. Day 255  06:00 (+11 h 3 min) · ⚡ 168 → 168 (+0) · ❤️,100,168,168,ok
+0,9,homebody,strict,2009,254,home_sleep,1116,18:36,81,153,You sleep soundly. A new day: energy full. Day 255  06:00 (+11 h 24 min) · ⚡ 81 → 153 (+72,100,153,153,ok
+0,0,generalist,strict,2000,255,home_sleep,1129,18:49,269,279,You sleep soundly. A new day: energy full. Day 256  06:00 (+11 h 11 min) · ⚡ 269 → 279 (+1,100,279,279,ok
+0,1,gardener,strict,2001,255,home_sleep,1191,19:51,180,180,You sleep soundly. A new day: energy full. Day 256  06:00 (+10 h 9 min) · ⚡ 180 → 180 (+0),100,180,180,ok
+0,2,cook,strict,2002,255,inn_chores,1290,21:30,201,216,A short night after the chores. A new day  with about 91% of a full rest. Day 256  06:00 (,91,201,201,ok
+0,3,explorer,strict,2003,255,inn_pay,1185,19:45,214,214,A proper bed. A new day: energy full. Day 256  06:00 (+10 h 15 min) · ⚡ 214 → 214 (+0),100,214,214,ok
+0,4,fighter,strict,2004,255,inn_pay,1294,21:34,2332,2416,A proper bed. A new day: energy full. Day 256  06:00 (+8 h 26 min) · ⚡ 2332 → 2416 (+84),100,2416,2416,ok
+0,5,mender,strict,2005,255,inn_pay,1180,19:40,219,225,A proper bed. A new day: energy full. Day 256  06:00 (+10 h 20 min) · ⚡ 219 → 225 (+6) · ❤,100,225,225,ok
+0,6,trader,strict,2006,255,inn_pay,1145,19:05,195,195,A proper bed. A new day: energy full. Day 256  06:00 (+10 h 55 min) · ⚡ 195 → 195 (+0),100,195,195,ok
+0,7,palkeeper,strict,2007,255,inn_pay,1180,19:40,162,162,A proper bed. A new day: energy full. Day 256  06:00 (+10 h 20 min) · ⚡ 162 → 162 (+0),100,162,162,ok
+0,8,townsfolk,strict,2008,255,inn_pay,1143,19:03,168,168,A proper bed. A new day: energy full. Day 256  06:00 (+10 h 57 min) · ⚡ 168 → 168 (+0),100,168,168,ok
+0,9,homebody,strict,2009,255,home_sleep,1151,19:11,153,153,You sleep soundly. A new day: energy full. Day 256  06:00 (+10 h 49 min) · ⚡ 153 → 153 (+0,100,153,153,ok
+0,0,generalist,strict,2000,256,inn_pay,1115,18:35,284,284,A proper bed. A new day: energy full. Day 257  06:00 (+11 h 25 min) · ⚡ 284 → 284 (+0),100,284,284,ok
+0,1,gardener,strict,2001,256,home_sleep,1250,20:50,173,180,You sleep soundly. A new day: energy full. Day 257  06:00 (+9 h 10 min) · ⚡ 173 → 180 (+7),100,180,180,ok
+0,2,cook,strict,2002,256,inn_chores,1105,18:25,205,216,You swept and stacked all evening  then slept well. A new day: energy full. Day 257  06:00,100,216,216,ok
+0,3,explorer,strict,2003,256,inn_pay,1170,19:30,214,214,A proper bed. A new day: energy full. Day 257  06:00 (+10 h 30 min) · ⚡ 214 → 214 (+0) · ❤,100,214,214,ok
+0,4,fighter,strict,2004,256,inn_pay,1307,21:47,2422,2431,A proper bed. A new day: energy full. Day 257  06:00 (+8 h 13 min) · ⚡ 2422 → 2431 (+9) · ,100,2431,2431,ok
+0,5,mender,strict,2005,256,inn_pay,1225,20:25,222,225,A proper bed. A new day: energy full. Day 257  06:00 (+9 h 35 min) · ⚡ 222 → 225 (+3),100,225,225,ok
+0,6,trader,strict,2006,256,inn_pay,1145,19:05,192,195,A proper bed. A new day: energy full. Day 257  06:00 (+10 h 55 min) · ⚡ 192 → 195 (+3) · ❤,100,195,195,ok
+0,7,palkeeper,strict,2007,256,inn_pay,1165,19:25,162,162,A proper bed. A new day: energy full. Day 257  06:00 (+10 h 35 min) · ⚡ 162 → 162 (+0),100,162,162,ok
+0,8,townsfolk,strict,2008,256,inn_pay,1105,18:25,168,168,A proper bed. A new day: energy full. Day 257  06:00 (+11 h 35 min) · ⚡ 168 → 168 (+0),100,168,168,ok
+0,9,homebody,strict,2009,256,home_sleep,1100,18:20,153,153,You sleep soundly. A new day: energy full. Day 257  06:00 (+11 h 40 min) · ⚡ 153 → 153 (+0,100,153,153,ok
+0,0,generalist,strict,2000,257,inn_pay,1303,21:43,247,284,A proper bed. A new day: energy full. Day 258  06:00 (+8 h 17 min) · ⚡ 247 → 284 (+37) · ❤,100,284,284,ok
+0,1,gardener,strict,2001,257,home_sleep,1155,19:15,180,180,You sleep soundly. A new day: energy full. Day 258  06:00 (+10 h 45 min) · ⚡ 180 → 180 (+0,100,180,180,ok
+0,2,cook,strict,2002,257,inn_chores,1125,18:45,216,216,You swept and stacked all evening  then slept well. A new day: energy full. Day 258  06:00,100,216,216,ok
+0,3,explorer,strict,2003,257,home_sleep,1173,19:33,214,214,You sleep soundly. A new day: energy full. Day 258  06:00 (+10 h 27 min) · ⚡ 214 → 214 (+0,100,214,214,ok
+0,4,fighter,strict,2004,257,inn_pay,1236,20:36,2356,2447,A proper bed. A new day: energy full. Day 258  06:00 (+9 h 24 min) · ⚡ 2356 → 2447 (+91),100,2447,2447,ok
+0,5,mender,strict,2005,257,inn_pay,1105,18:25,225,225,A proper bed. A new day: energy full. Day 258  06:00 (+11 h 35 min) · ⚡ 225 → 225 (+0),100,225,225,ok
+0,6,trader,strict,2006,257,inn_pay,1165,19:25,195,195,A proper bed. A new day: energy full. Day 258  06:00 (+10 h 35 min) · ⚡ 195 → 195 (+0),100,195,195,ok
+0,7,palkeeper,strict,2007,257,inn_pay,1180,19:40,162,162,A proper bed. A new day: energy full. Day 258  06:00 (+10 h 20 min) · ⚡ 162 → 162 (+0),100,162,162,ok
+0,8,townsfolk,strict,2008,257,inn_pay,1185,19:45,168,168,A proper bed. A new day: energy full. Day 258  06:00 (+10 h 15 min) · ⚡ 168 → 168 (+0),100,168,168,ok
+0,9,homebody,strict,2009,257,home_sleep,1160,19:20,153,153,You sleep soundly. A new day: energy full. Day 258  06:00 (+10 h 40 min) · ⚡ 153 → 153 (+0,100,153,153,ok
+0,0,generalist,strict,2000,258,inn_pay,1143,19:03,278,284,A proper bed. A new day: energy full. Day 259  06:00 (+10 h 57 min) · ⚡ 278 → 284 (+6) · ❤,100,284,284,ok
+0,1,gardener,strict,2001,258,home_sleep,1086,18:06,174,180,You sleep soundly. A new day: energy full. Day 259  06:00 (+11 h 54 min) · ⚡ 174 → 181 (+7,100,181,180,ok
+0,2,cook,strict,2002,258,inn_chores,1280,21:20,175,216,A short night after the chores. A new day  with about 94% of a full rest. Day 259  06:00 (,94,203,203,ok
+0,3,explorer,strict,2003,258,inn_pay,1118,18:38,188,214,A proper bed. A new day: energy full. Day 259  06:00 (+11 h 22 min) · ⚡ 188 → 214 (+26) · ,100,214,214,ok
+0,4,fighter,strict,2004,258,inn_pay,1249,20:49,2450,2461,A proper bed. A new day: energy full. Day 259  06:00 (+9 h 11 min) · ⚡ 2450 → 2461 (+11),100,2461,2461,ok
+0,5,mender,strict,2005,258,inn_pay,1085,18:05,216,225,A proper bed. A new day: energy full. Day 259  06:00 (+11 h 55 min) · ⚡ 216 → 225 (+9),100,225,225,ok
+0,6,trader,strict,2006,258,inn_pay,1155,19:15,195,195,A proper bed. A new day: energy full. Day 259  06:00 (+10 h 45 min) · ⚡ 195 → 195 (+0) · ❤,100,195,195,ok
+0,7,palkeeper,strict,2007,258,inn_pay,1095,18:15,162,162,A proper bed. A new day: energy full. Day 259  06:00 (+11 h 45 min) · ⚡ 162 → 162 (+0),100,162,162,ok
+0,8,townsfolk,strict,2008,258,inn_pay,1084,18:04,168,168,A proper bed. A new day: energy full. Day 259  06:00 (+11 h 56 min) · ⚡ 168 → 168 (+0),100,168,168,ok
+0,9,homebody,strict,2009,258,home_sleep,1188,19:48,153,153,You sleep soundly. A new day: energy full. Day 259  06:00 (+10 h 12 min) · ⚡ 153 → 153 (+0,100,153,153,ok
+0,0,generalist,strict,2000,259,inn_pay,1220,20:20,226,284,A proper bed. A new day: energy full. Day 260  06:00 (+9 h 40 min) · ⚡ 226 → 284 (+58) · ❤,100,284,284,ok
+0,1,gardener,strict,2001,259,home_sleep,1210,20:10,169,180,You sleep soundly. A new day: energy full. Day 260  06:00 (+9 h 50 min) · ⚡ 169 → 180 (+11,100,180,180,ok
+0,2,cook,strict,2002,259,inn_chores,1115,18:35,174,216,You swept and stacked all evening  then slept well. A new day: energy full. Day 260  06:00,100,216,216,ok
+0,3,explorer,strict,2003,259,inn_pay,1085,18:05,214,214,A proper bed. A new day: energy full. Day 260  06:00 (+11 h 55 min) · ⚡ 214 → 214 (+0) · ❤,100,214,214,ok
+0,4,fighter,strict,2004,259,inn_pay,1300,21:40,2353,2466,A proper bed. A new day: energy full. Day 260  06:00 (+8 h 20 min) · ⚡ 2353 → 2466 (+113) ,100,2466,2466,ok
+0,5,mender,strict,2005,259,inn_pay,1175,19:35,219,225,A proper bed. A new day: energy full. Day 260  06:00 (+10 h 25 min) · ⚡ 219 → 225 (+6) · ❤,100,225,225,ok
+0,6,trader,strict,2006,259,inn_pay,1285,21:25,182,195,A proper bed. A new day: energy full. Day 260  06:00 (+8 h 35 min) · ⚡ 182 → 195 (+13) · ❤,100,195,195,ok
+0,7,palkeeper,strict,2007,259,inn_pay,1090,18:10,162,162,A proper bed. A new day: energy full. Day 260  06:00 (+11 h 50 min) · ⚡ 162 → 162 (+0),100,162,162,ok
+0,8,townsfolk,strict,2008,259,inn_pay,1105,18:25,168,168,A proper bed. A new day: energy full. Day 260  06:00 (+11 h 35 min) · ⚡ 168 → 168 (+0),100,168,168,ok
+0,9,homebody,strict,2009,259,home_sleep,1160,19:20,153,153,You sleep soundly. A new day: energy full. Day 260  06:00 (+10 h 40 min) · ⚡ 153 → 153 (+0,100,153,153,ok
+0,0,generalist,strict,2000,260,inn_pay,1218,20:18,287,289,A proper bed. A new day: energy full. Day 261  06:00 (+9 h 42 min) · ⚡ 287 → 289 (+2) · ❤️,100,289,289,ok
+0,1,gardener,strict,2001,260,home_sleep,1195,19:55,180,180,You sleep soundly. A new day: energy full. Day 261  06:00 (+10 h 5 min) · ⚡ 180 → 180 (+0),100,180,180,ok
+0,2,cook,strict,2002,260,inn_chores,1300,21:40,198,216,A short night after the chores. A new day  with about 88% of a full rest. Day 261  06:00 (,88,198,198,ok
+0,3,explorer,strict,2003,260,inn_pay,1080,18:00,214,214,A proper bed. A new day: energy full. Day 261  06:00 (+12 h) · ⚡ 214 → 214 (+0) · ❤️ +31 h,100,214,214,ok
+0,4,fighter,strict,2004,260,inn_pay,1316,21:56,2367,2486,A proper bed. A new day: energy full. Day 261  06:00 (+8 h 4 min) · ⚡ 2367 → 2486 (+119) ·,100,2486,2486,ok
+0,5,mender,strict,2005,260,inn_pay,1105,18:25,223,225,A proper bed. A new day: energy full. Day 261  06:00 (+11 h 35 min) · ⚡ 223 → 225 (+2) · ❤,100,225,225,ok
+0,6,trader,strict,2006,260,inn_pay,1110,18:30,191,195,A proper bed. A new day: energy full. Day 261  06:00 (+11 h 30 min) · ⚡ 191 → 195 (+4) · ❤,100,195,195,ok
+0,7,palkeeper,strict,2007,260,inn_pay,1150,19:10,162,162,A proper bed. A new day: energy full. Day 261  06:00 (+10 h 50 min) · ⚡ 162 → 162 (+0),100,162,162,ok
+0,8,townsfolk,strict,2008,260,inn_pay,1140,19:00,169,169,A proper bed. A new day: energy full. Day 261  06:00 (+11 h) · ⚡ 169 → 169 (+0),100,169,169,ok
+0,9,homebody,strict,2009,260,home_sleep,1160,19:20,153,153,You sleep soundly. A new day: energy full. Day 261  06:00 (+10 h 40 min) · ⚡ 153 → 153 (+0,100,153,153,ok
+0,0,generalist,strict,2000,261,inn_pay,1165,19:25,271,289,A proper bed. A new day: energy full. Day 262  06:00 (+10 h 35 min) · ⚡ 271 → 289 (+18) · ,100,289,289,ok
+0,1,gardener,strict,2001,261,inn_pay,1112,18:32,180,180,A proper bed. A new day: energy full. Day 262  06:00 (+11 h 28 min) · ⚡ 180 → 180 (+0),100,180,180,ok
+0,2,cook,strict,2002,261,inn_chores,1235,20:35,213,216,You swept and stacked all evening  then slept well. A new day: energy full. Day 262  06:00,100,216,216,ok
+0,3,explorer,strict,2003,261,inn_pay,1199,19:59,214,214,A proper bed. A new day: energy full. Day 262  06:00 (+10 h 1 min) · ⚡ 214 → 214 (+0),100,214,214,ok
+0,4,fighter,strict,2004,261,home_sleep,1267,21:07,2435,2501,You sleep soundly. A new day: energy full. Day 262  06:00 (+8 h 53 min) · ⚡ 2435 → 2501 (+,100,2501,2501,ok
+0,5,mender,strict,2005,261,inn_pay,1085,18:05,225,225,A proper bed. A new day: energy full. Day 262  06:00 (+11 h 55 min) · ⚡ 225 → 225 (+0),100,225,225,ok
+0,6,trader,strict,2006,261,inn_pay,1290,21:30,176,195,A proper bed. A new day: energy full. Day 262  06:00 (+8 h 30 min) · ⚡ 176 → 195 (+19),100,195,195,ok
+0,7,palkeeper,strict,2007,261,inn_pay,1090,18:10,162,162,A proper bed. A new day: energy full. Day 262  06:00 (+11 h 50 min) · ⚡ 162 → 162 (+0),100,162,162,ok
+0,8,townsfolk,strict,2008,261,inn_pay,1083,18:03,168,168,A proper bed. A new day: energy full. Day 262  06:00 (+11 h 57 min) · ⚡ 168 → 168 (+0) · ❤,100,168,168,ok
+0,9,homebody,strict,2009,261,inn_chores,1157,19:17,153,153,You swept and stacked all evening  then slept well. A new day: energy full. Day 262  06:00,100,153,153,ok
+0,0,generalist,strict,2000,262,inn_pay,1230,20:30,284,289,A proper bed. A new day: energy full. Day 263  06:00 (+9 h 30 min) · ⚡ 284 → 289 (+5) · ❤️,100,289,289,ok
+0,1,gardener,strict,2001,262,inn_pay,1270,21:10,162,180,A proper bed. A new day: energy full. Day 263  06:00 (+8 h 50 min) · ⚡ 162 → 180 (+18) · ❤,100,180,180,ok
+0,2,cook,strict,2002,262,inn_chores,1085,18:05,163,216,You swept and stacked all evening  then slept well. A new day: energy full. Day 263  06:00,100,216,216,ok
+0,3,explorer,strict,2003,262,inn_pay,1095,18:15,213,214,A proper bed. A new day: energy full. Day 263  06:00 (+11 h 45 min) · ⚡ 213 → 214 (+1) · ❤,100,214,214,ok
+0,4,fighter,strict,2004,262,inn_pay,1272,21:12,2457,2511,A proper bed. A new day: energy full. Day 263  06:00 (+8 h 48 min) · ⚡ 2457 → 2511 (+54) ·,100,2511,2511,ok
+0,5,mender,strict,2005,262,inn_pay,1210,20:10,215,225,A proper bed. A new day: energy full. Day 263  06:00 (+9 h 50 min) · ⚡ 215 → 225 (+10) · ❤,100,225,225,ok
+0,6,trader,strict,2006,262,inn_pay,1240,20:40,174,195,A proper bed. A new day: energy full. Day 263  06:00 (+9 h 20 min) · ⚡ 174 → 195 (+21) · ❤,100,195,195,ok
+0,7,palkeeper,strict,2007,262,inn_pay,1090,18:10,162,162,A proper bed. A new day: energy full. Day 263  06:00 (+11 h 50 min) · ⚡ 162 → 162 (+0),100,162,162,ok
+0,8,townsfolk,strict,2008,262,inn_pay,1090,18:10,168,168,A proper bed. A new day: energy full. Day 263  06:00 (+11 h 50 min) · ⚡ 168 → 168 (+0),100,168,168,ok
+0,9,homebody,strict,2009,262,inn_chores,1175,19:35,153,153,You swept and stacked all evening  then slept well. A new day: energy full. Day 263  06:00,100,153,153,ok
+0,0,generalist,strict,2000,263,inn_pay,1265,21:05,277,289,A proper bed. A new day: energy full. Day 264  06:00 (+8 h 55 min) · ⚡ 277 → 289 (+12) · ❤,100,289,289,ok
+0,1,gardener,strict,2001,263,inn_pay,1085,18:05,177,180,A proper bed. A new day: energy full. Day 264  06:00 (+11 h 55 min) · ⚡ 177 → 180 (+3),100,180,180,ok
+0,2,cook,strict,2002,263,inn_chores,1095,18:15,204,216,You swept and stacked all evening  then slept well. A new day: energy full. Day 264  06:00,100,216,216,ok
+0,3,explorer,strict,2003,263,inn_pay,1145,19:05,214,214,A proper bed. A new day: energy full. Day 264  06:00 (+10 h 55 min) · ⚡ 214 → 214 (+0) · ❤,100,214,214,ok
+0,4,fighter,strict,2004,263,inn_pay,1274,21:14,2472,2521,A proper bed. A new day: energy full. Day 264  06:00 (+8 h 46 min) · ⚡ 2472 → 2521 (+49),100,2521,2521,ok
+0,5,mender,strict,2005,263,inn_pay,1125,18:45,225,225,A proper bed. A new day: energy full. Day 264  06:00 (+11 h 15 min) · ⚡ 225 → 225 (+0),100,225,225,ok
+0,6,trader,strict,2006,263,inn_pay,1165,19:25,194,195,A proper bed. A new day: energy full. Day 264  06:00 (+10 h 35 min) · ⚡ 194 → 195 (+1) · ❤,100,195,195,ok
+0,7,palkeeper,strict,2007,263,inn_pay,1105,18:25,162,162,A proper bed. A new day: energy full. Day 264  06:00 (+11 h 35 min) · ⚡ 162 → 162 (+0),100,162,162,ok
+0,8,townsfolk,strict,2008,263,inn_pay,1160,19:20,168,168,A proper bed. A new day: energy full. Day 264  06:00 (+10 h 40 min) · ⚡ 168 → 168 (+0),100,168,168,ok
+0,9,homebody,strict,2009,263,inn_chores,1175,19:35,153,153,You swept and stacked all evening  then slept well. A new day: energy full. Day 264  06:00,100,153,153,ok
+0,0,generalist,strict,2000,264,inn_pay,1080,18:00,262,289,A proper bed. A new day: energy full. Day 265  06:00 (+12 h) · ⚡ 262 → 289 (+27) · ❤️ +105,100,289,289,ok
+0,1,gardener,strict,2001,264,home_sleep,1100,18:20,92,185,You sleep soundly. A new day: energy full. Day 265  06:00 (+11 h 40 min) · ⚡ 92 → 185 (+93,100,185,185,ok
+0,2,cook,strict,2002,264,inn_chores,1115,18:35,216,216,You swept and stacked all evening  then slept well. A new day: energy full. Day 265  06:00,100,216,216,ok
+0,3,explorer,strict,2003,264,inn_pay,1179,19:39,219,219,A proper bed. A new day: energy full. Day 265  06:00 (+10 h 21 min) · ⚡ 219 → 219 (+0),100,219,219,ok
+0,4,fighter,strict,2004,264,inn_pay,1296,21:36,2428,2536,A proper bed. A new day: energy full. Day 265  06:00 (+8 h 24 min) · ⚡ 2428 → 2536 (+108),100,2536,2536,ok
+0,5,mender,strict,2005,264,inn_pay,1105,18:25,225,225,A proper bed. A new day: energy full. Day 265  06:00 (+11 h 35 min) · ⚡ 225 → 225 (+0),100,225,225,ok
+0,6,trader,strict,2006,264,inn_pay,1115,18:35,195,195,A proper bed. A new day: energy full. Day 265  06:00 (+11 h 25 min) · ⚡ 195 → 195 (+0) · ❤,100,195,195,ok
+0,7,palkeeper,strict,2007,264,inn_pay,1105,18:25,162,162,A proper bed. A new day: energy full. Day 265  06:00 (+11 h 35 min) · ⚡ 162 → 162 (+0),100,162,162,ok
+0,8,townsfolk,strict,2008,264,inn_pay,1237,20:37,165,174,A proper bed. A new day: energy full. Day 265  06:00 (+9 h 23 min) · ⚡ 165 → 174 (+9) · ❤️,100,174,174,ok
+0,9,homebody,strict,2009,264,home_sleep,1125,18:45,147,153,You sleep soundly. A new day: energy full. Day 265  06:00 (+11 h 15 min) · ⚡ 147 → 154 (+7,100,154,153,ok
+0,0,generalist,strict,2000,265,inn_pay,1110,18:30,285,289,A proper bed. A new day: energy full. Day 266  06:00 (+11 h 30 min) · ⚡ 285 → 289 (+4) · ❤,100,289,289,ok
+0,1,gardener,strict,2001,265,home_sleep,1106,18:26,185,185,You sleep soundly. A new day: energy full. Day 266  06:00 (+11 h 34 min) · ⚡ 185 → 185 (+0,100,185,185,ok
+0,2,cook,strict,2002,265,inn_chores,1200,20:00,215,216,You swept and stacked all evening  then slept well. A new day: energy full. Day 266  06:00,100,216,216,ok
+0,3,explorer,strict,2003,265,inn_pay,1280,21:20,203,219,A proper bed. A new day: energy full. Day 266  06:00 (+8 h 40 min) · ⚡ 203 → 219 (+16) · ❤,100,219,219,ok
+0,4,fighter,strict,2004,265,inn_pay,1204,20:04,2448,2546,A proper bed. A new day: energy full. Day 266  06:00 (+9 h 56 min) · ⚡ 2448 → 2546 (+98) ·,100,2546,2546,ok
+0,5,mender,strict,2005,265,inn_pay,1220,20:20,225,225,A proper bed. A new day: energy full. Day 266  06:00 (+9 h 40 min) · ⚡ 225 → 225 (+0) · ❤️,100,225,225,ok
+0,6,trader,strict,2006,265,inn_pay,1095,18:15,195,195,A proper bed. A new day: energy full. Day 266  06:00 (+11 h 45 min) · ⚡ 195 → 195 (+0) · ❤,100,195,195,ok
+0,7,palkeeper,strict,2007,265,inn_pay,1180,19:40,162,162,A proper bed. A new day: energy full. Day 266  06:00 (+10 h 20 min) · ⚡ 162 → 162 (+0),100,162,162,ok
+0,8,townsfolk,strict,2008,265,inn_pay,1295,21:35,171,174,A proper bed. A new day: energy full. Day 266  06:00 (+8 h 25 min) · ⚡ 171 → 174 (+3),100,174,174,ok
+0,9,homebody,strict,2009,265,home_sleep,1160,19:20,153,153,You sleep soundly. A new day: energy full. Day 266  06:00 (+10 h 40 min) · ⚡ 153 → 153 (+0,100,153,153,ok
+0,0,generalist,strict,2000,266,inn_pay,1180,19:40,279,289,A proper bed. A new day: energy full. Day 267  06:00 (+10 h 20 min) · ⚡ 279 → 289 (+10) · ,100,289,289,ok
+0,1,gardener,strict,2001,266,home_sleep,1225,20:25,161,185,You sleep soundly. A new day: energy full. Day 267  06:00 (+9 h 35 min) · ⚡ 161 → 186 (+25,100,186,185,ok
+0,2,cook,strict,2002,266,inn_chores,1300,21:40,173,216,A short night after the chores. A new day  with about 88% of a full rest. Day 267  06:00 (,88,190,190,ok
+0,3,explorer,strict,2003,266,inn_pay,1175,19:35,219,219,A proper bed. A new day: energy full. Day 267  06:00 (+10 h 25 min) · ⚡ 219 → 219 (+0) · ❤,100,219,219,ok
+0,4,fighter,strict,2004,266,home_sleep,1247,20:47,2535,2561,You sleep soundly. A new day: energy full. Day 267  06:00 (+9 h 13 min) · ⚡ 2535 → 2561 (+,100,2561,2561,ok
+0,5,mender,strict,2005,266,inn_pay,1205,20:05,222,225,A proper bed. A new day: energy full. Day 267  06:00 (+9 h 55 min) · ⚡ 222 → 225 (+3) · ❤️,100,225,225,ok
+0,6,trader,strict,2006,266,inn_chores,1140,19:00,194,195,You swept and stacked all evening  then slept well. A new day: energy full. Day 267  06:00,100,195,195,ok
+0,7,palkeeper,strict,2007,266,inn_pay,1120,18:40,161,162,A proper bed. A new day: energy full. Day 267  06:00 (+11 h 20 min) · ⚡ 161 → 162 (+1),100,162,162,ok
+0,8,townsfolk,strict,2008,266,inn_pay,1120,18:40,174,174,A proper bed. A new day: energy full. Day 267  06:00 (+11 h 20 min) · ⚡ 174 → 174 (+0),100,174,174,ok
+0,9,homebody,strict,2009,266,home_sleep,1160,19:20,153,153,You sleep soundly. A new day: energy full. Day 267  06:00 (+10 h 40 min) · ⚡ 153 → 153 (+0,100,153,153,ok
+0,0,generalist,strict,2000,267,inn_pay,1296,21:36,188,294,A proper bed. A new day: energy full. Day 268  06:00 (+8 h 24 min) · ⚡ 188 → 294 (+106),100,294,294,ok
+0,1,gardener,strict,2001,267,home_sleep,1095,18:15,185,185,You sleep soundly. A new day: energy full. Day 268  06:00 (+11 h 45 min) · ⚡ 185 → 185 (+0,100,185,185,ok
+0,2,cook,strict,2002,267,inn_chores,1225,20:25,132,216,You swept and stacked all evening  then slept well. A new day: energy full. Day 268  06:00,100,216,216,ok
+0,3,explorer,strict,2003,267,inn_pay,1106,18:26,219,219,A proper bed. A new day: energy full. Day 268  06:00 (+11 h 34 min) · ⚡ 219 → 219 (+0) · ❤,100,219,219,ok
+0,4,fighter,strict,2004,267,home_sleep,1250,20:50,2482,2566,You sleep soundly. A new day: energy full. Day 268  06:00 (+9 h 10 min) · ⚡ 2482 → 2566 (+,100,2566,2566,ok
+0,5,mender,strict,2005,267,inn_pay,1140,19:00,225,225,A proper bed. A new day: energy full. Day 268  06:00 (+11 h) · ⚡ 225 → 225 (+0),100,225,225,ok
+0,6,trader,strict,2006,267,inn_chores,1226,20:26,191,195,You swept and stacked all evening  then slept well. A new day: energy full. Day 268  06:00,100,195,195,ok
+0,7,palkeeper,strict,2007,267,inn_pay,1150,19:10,162,162,A proper bed. A new day: energy full. Day 268  06:00 (+10 h 50 min) · ⚡ 162 → 162 (+0),100,162,162,ok
+0,8,townsfolk,strict,2008,267,inn_pay,1120,18:40,174,174,A proper bed. A new day: energy full. Day 268  06:00 (+11 h 20 min) · ⚡ 174 → 174 (+0),100,174,174,ok
+0,9,homebody,strict,2009,267,home_sleep,1098,18:18,153,153,You sleep soundly. A new day: energy full. Day 268  06:00 (+11 h 42 min) · ⚡ 153 → 153 (+0,100,153,153,ok
+0,0,generalist,strict,2000,268,inn_pay,1225,20:25,286,294,A proper bed. A new day: energy full. Day 269  06:00 (+9 h 35 min) · ⚡ 286 → 294 (+8) · ❤️,100,294,294,ok
+0,1,gardener,strict,2001,268,home_sleep,1091,18:11,185,185,You sleep soundly. A new day: energy full. Day 269  06:00 (+11 h 49 min) · ⚡ 185 → 185 (+0,100,185,185,ok
+0,2,cook,strict,2002,268,inn_chores,1300,21:40,198,216,A short night after the chores. A new day  with about 88% of a full rest. Day 269  06:00 (,88,198,198,ok
+0,3,explorer,strict,2003,268,inn_pay,1183,19:43,219,219,A proper bed. A new day: energy full. Day 269  06:00 (+10 h 17 min) · ⚡ 219 → 219 (+0),100,219,219,ok
+0,4,fighter,strict,2004,268,inn_pay,1305,21:45,2496,2581,A proper bed. A new day: energy full. Day 269  06:00 (+8 h 15 min) · ⚡ 2496 → 2581 (+85) ·,100,2581,2581,ok
+0,5,mender,strict,2005,268,inn_pay,1265,21:05,225,225,A proper bed. A new day: energy full. Day 269  06:00 (+8 h 55 min) · ⚡ 225 → 225 (+0),100,225,225,ok
+0,6,trader,strict,2006,268,inn_chores,1097,18:17,188,195,You swept and stacked all evening  then slept well. A new day: energy full. Day 269  06:00,100,195,195,ok
+0,7,palkeeper,strict,2007,268,inn_pay,1090,18:10,162,162,A proper bed. A new day: energy full. Day 269  06:00 (+11 h 50 min) · ⚡ 162 → 162 (+0),100,162,162,ok
+0,8,townsfolk,strict,2008,268,inn_pay,1160,19:20,174,174,A proper bed. A new day: energy full. Day 269  06:00 (+10 h 40 min) · ⚡ 174 → 174 (+0),100,174,174,ok
+0,9,homebody,strict,2009,268,home_sleep,1160,19:20,153,153,You sleep soundly. A new day: energy full. Day 269  06:00 (+10 h 40 min) · ⚡ 153 → 153 (+0,100,153,153,ok
+0,0,generalist,strict,2000,269,inn_pay,1291,21:31,288,296,A proper bed. A new day: energy full. Day 270  06:00 (+8 h 29 min) · ⚡ 288 → 296 (+8) · ❤️,100,296,296,ok
+0,1,gardener,strict,2001,269,home_sleep,1090,18:10,185,185,You sleep soundly. A new day: energy full. Day 270  06:00 (+11 h 50 min) · ⚡ 185 → 185 (+0,100,185,185,ok
+0,2,cook,strict,2002,269,inn_chores,1300,21:40,133,216,A short night after the chores. A new day  with about 88% of a full rest. Day 270  06:00 (,88,190,190,ok
+0,3,explorer,strict,2003,269,inn_pay,1105,18:25,219,219,A proper bed. A new day: energy full. Day 270  06:00 (+11 h 35 min) · ⚡ 219 → 219 (+0),100,219,219,ok
+0,4,fighter,strict,2004,269,home_sleep,1287,21:27,2580,2591,You sleep soundly. A new day: energy full. Day 270  06:00 (+8 h 33 min) · ⚡ 2580 → 2591 (+,100,2591,2591,ok
+0,5,mender,strict,2005,269,inn_pay,1110,18:30,225,225,A proper bed. A new day: energy full. Day 270  06:00 (+11 h 30 min) · ⚡ 225 → 225 (+0),100,225,225,ok
+0,6,trader,strict,2006,269,inn_pay,1272,21:12,194,200,A proper bed. A new day: energy full. Day 270  06:00 (+8 h 48 min) · ⚡ 194 → 200 (+6) · ❤️,100,200,200,ok
+0,7,palkeeper,strict,2007,269,inn_pay,1165,19:25,162,162,A proper bed. A new day: energy full. Day 270  06:00 (+10 h 35 min) · ⚡ 162 → 162 (+0),100,162,162,ok
+0,8,townsfolk,strict,2008,269,inn_pay,1170,19:30,174,174,A proper bed. A new day: energy full. Day 270  06:00 (+10 h 30 min) · ⚡ 174 → 174 (+0),100,174,174,ok
+0,9,homebody,strict,2009,269,home_sleep,1190,19:50,153,153,You sleep soundly. A new day: energy full. Day 270  06:00 (+10 h 10 min) · ⚡ 153 → 153 (+0,100,153,153,ok
+0,0,generalist,strict,2000,270,inn_pay,1235,20:35,282,294,A proper bed. A new day: energy full. Day 271  06:00 (+9 h 25 min) · ⚡ 282 → 294 (+12),100,294,294,ok
+0,1,gardener,strict,2001,270,home_sleep,1130,18:50,171,185,You sleep soundly. A new day: energy full. Day 271  06:00 (+11 h 10 min) · ⚡ 171 → 185 (+1,100,185,185,ok
+0,2,cook,strict,2002,270,inn_chores,1300,21:40,179,216,A short night after the chores. A new day  with about 88% of a full rest. Day 271  06:00 (,88,190,190,ok
+0,3,explorer,strict,2003,270,inn_pay,1123,18:43,219,219,A proper bed. A new day: energy full. Day 271  06:00 (+11 h 17 min) · ⚡ 219 → 219 (+0),100,219,219,ok
+0,4,fighter,strict,2004,270,inn_pay,1265,21:05,2569,2607,A proper bed. A new day: energy full. Day 271  06:00 (+8 h 55 min) · ⚡ 2569 → 2607 (+38),100,2607,2607,ok
+0,5,mender,strict,2005,270,inn_pay,1220,20:20,215,225,A proper bed. A new day: energy full. Day 271  06:00 (+9 h 40 min) · ⚡ 215 → 225 (+10),100,225,225,ok
+0,6,trader,strict,2006,270,inn_pay,1150,19:10,200,200,A proper bed. A new day: energy full. Day 271  06:00 (+10 h 50 min) · ⚡ 200 → 200 (+0) · ❤,100,200,200,ok
+0,7,palkeeper,strict,2007,270,inn_pay,1135,18:55,162,162,A proper bed. A new day: energy full. Day 271  06:00 (+11 h 5 min) · ⚡ 162 → 162 (+0),100,162,162,ok
+0,8,townsfolk,strict,2008,270,inn_pay,1180,19:40,171,174,A proper bed. A new day: energy full. Day 271  06:00 (+10 h 20 min) · ⚡ 171 → 174 (+3),100,174,174,ok
+0,9,homebody,strict,2009,270,home_sleep,1188,19:48,153,153,You sleep soundly. A new day: energy full. Day 271  06:00 (+10 h 12 min) · ⚡ 153 → 153 (+0,100,153,153,ok
+0,0,generalist,strict,2000,271,inn_pay,1135,18:55,295,295,A proper bed. A new day: energy full. Day 272  06:00 (+11 h 5 min) · ⚡ 295 → 295 (+0),100,295,295,ok
+0,1,gardener,strict,2001,271,inn_pay,1201,20:01,185,191,A proper bed. A new day: energy full. Day 272  06:00 (+9 h 59 min) · ⚡ 185 → 191 (+6),100,191,191,ok
+0,2,cook,strict,2002,271,inn_chores,1290,21:30,200,221,A short night after the chores. A new day  with about 91% of a full rest. Day 272  06:00 (,91,201,201,ok
+0,3,explorer,strict,2003,271,inn_pay,1120,18:40,214,219,A proper bed. A new day: energy full. Day 272  06:00 (+11 h 20 min) · ⚡ 214 → 219 (+5),100,219,219,ok
+0,4,fighter,strict,2004,271,inn_pay,1258,20:58,2577,2621,A proper bed. A new day: energy full. Day 272  06:00 (+9 h 2 min) · ⚡ 2577 → 2621 (+44),100,2621,2621,ok
+0,5,mender,strict,2005,271,inn_pay,1240,20:40,224,225,A proper bed. A new day: energy full. Day 272  06:00 (+9 h 20 min) · ⚡ 224 → 225 (+1),100,225,225,ok
+0,6,trader,strict,2006,271,inn_pay,1155,19:15,194,200,A proper bed. A new day: energy full. Day 272  06:00 (+10 h 45 min) · ⚡ 194 → 200 (+6) · ❤,100,200,200,ok
+0,7,palkeeper,strict,2007,271,inn_pay,1135,18:55,162,162,A proper bed. A new day: energy full. Day 272  06:00 (+11 h 5 min) · ⚡ 162 → 162 (+0),100,162,162,ok
+0,8,townsfolk,strict,2008,271,inn_pay,1125,18:45,174,174,A proper bed. A new day: energy full. Day 272  06:00 (+11 h 15 min) · ⚡ 174 → 174 (+0),100,174,174,ok
+0,9,homebody,strict,2009,271,home_sleep,1190,19:50,158,158,You sleep soundly. A new day: energy full. Day 272  06:00 (+10 h 10 min) · ⚡ 158 → 158 (+0,100,158,158,ok
+0,0,generalist,strict,2000,272,inn_pay,1150,19:10,274,294,A proper bed. A new day: energy full. Day 273  06:00 (+10 h 50 min) · ⚡ 274 → 294 (+20),100,294,294,ok
+0,1,gardener,strict,2001,272,inn_pay,1111,18:31,183,191,A proper bed. A new day: energy full. Day 273  06:00 (+11 h 29 min) · ⚡ 183 → 191 (+8) · ❤,100,191,191,ok
+0,2,cook,strict,2002,272,inn_chores,1220,20:20,189,222,You swept and stacked all evening  then slept well. A new day: energy full. Day 273  06:00,100,222,222,ok
+0,3,explorer,strict,2003,272,inn_pay,1115,18:35,219,219,A proper bed. A new day: energy full. Day 273  06:00 (+11 h 25 min) · ⚡ 219 → 219 (+0) · ❤,100,219,219,ok
+0,4,fighter,strict,2004,272,inn_pay,1233,20:33,2525,2631,A proper bed. A new day: energy full. Day 273  06:00 (+9 h 27 min) · ⚡ 2525 → 2631 (+106) ,100,2631,2631,ok
+0,5,mender,strict,2005,272,inn_pay,1120,18:40,225,225,A proper bed. A new day: energy full. Day 273  06:00 (+11 h 20 min) · ⚡ 225 → 225 (+0),100,225,225,ok
+0,6,trader,strict,2006,272,inn_pay,1195,19:55,197,200,A proper bed. A new day: energy full. Day 273  06:00 (+10 h 5 min) · ⚡ 197 → 200 (+3),100,200,200,ok
+0,7,palkeeper,strict,2007,272,inn_pay,1165,19:25,162,162,A proper bed. A new day: energy full. Day 273  06:00 (+10 h 35 min) · ⚡ 162 → 162 (+0),100,162,162,ok
+0,8,townsfolk,strict,2008,272,inn_pay,1160,19:20,174,174,A proper bed. A new day: energy full. Day 273  06:00 (+10 h 40 min) · ⚡ 174 → 174 (+0),100,174,174,ok
+0,9,homebody,strict,2009,272,home_sleep,1190,19:50,158,158,You sleep soundly. A new day: energy full. Day 273  06:00 (+10 h 10 min) · ⚡ 158 → 158 (+0,100,158,158,ok
+0,0,generalist,strict,2000,273,inn_pay,1305,21:45,283,294,A proper bed. A new day: energy full. Day 274  06:00 (+8 h 15 min) · ⚡ 283 → 294 (+11),100,294,294,ok
+0,1,gardener,strict,2001,273,inn_pay,1185,19:45,187,191,A proper bed. A new day: energy full. Day 274  06:00 (+10 h 15 min) · ⚡ 187 → 191 (+4) · ❤,100,191,191,ok
+0,2,cook,strict,2002,273,inn_chores,1150,19:10,222,222,You swept and stacked all evening  then slept well. A new day: energy full. Day 274  06:00,100,222,222,ok
+0,3,explorer,strict,2003,273,home_sleep,1308,21:48,171,219,You sleep soundly. A new day: energy full. Day 274  06:00 (+8 h 12 min) · ⚡ 171 → 219 (+48,100,219,219,ok
+0,4,fighter,strict,2004,273,inn_pay,1308,21:48,2560,2646,A proper bed. A new day: energy full. Day 274  06:00 (+8 h 12 min) · ⚡ 2560 → 2646 (+86),100,2646,2646,ok
+0,5,mender,strict,2005,273,inn_pay,1150,19:10,225,225,A proper bed. A new day: energy full. Day 274  06:00 (+10 h 50 min) · ⚡ 225 → 225 (+0),100,225,225,ok
+0,6,trader,strict,2006,273,inn_pay,1180,19:40,200,200,A proper bed. A new day: energy full. Day 274  06:00 (+10 h 20 min) · ⚡ 200 → 200 (+0),100,200,200,ok
+0,7,palkeeper,strict,2007,273,inn_pay,1202,20:02,159,162,A proper bed. A new day: energy full. Day 274  06:00 (+9 h 58 min) · ⚡ 159 → 162 (+3) · ❤️,100,162,162,ok
+0,8,townsfolk,strict,2008,273,inn_pay,1135,18:55,174,174,A proper bed. A new day: energy full. Day 274  06:00 (+11 h 5 min) · ⚡ 174 → 174 (+0) · ❤️,100,174,174,ok
+0,9,homebody,strict,2009,273,inn_chores,1092,18:12,158,158,You swept and stacked all evening  then slept well. A new day: energy full. Day 274  06:00,100,158,158,ok
+0,0,generalist,strict,2000,274,inn_pay,1203,20:03,289,299,A proper bed. A new day: energy full. Day 275  06:00 (+9 h 57 min) · ⚡ 289 → 299 (+10) · ❤,100,299,299,ok
+0,1,gardener,strict,2001,274,inn_pay,1098,18:18,186,191,A proper bed. A new day: energy full. Day 275  06:00 (+11 h 42 min) · ⚡ 186 → 191 (+5) · ❤,100,191,191,ok
+0,2,cook,strict,2002,274,inn_chores,1290,21:30,215,222,A short night after the chores. A new day  with about 91% of a full rest. Day 275  06:00 (,91,215,215,ok
+0,3,explorer,strict,2003,274,inn_pay,1166,19:26,224,224,A proper bed. A new day: energy full. Day 275  06:00 (+10 h 34 min) · ⚡ 224 → 224 (+0) · ❤,100,224,224,ok
+0,4,fighter,strict,2004,274,inn_pay,1265,21:05,2584,2661,A proper bed. A new day: energy full. Day 275  06:00 (+8 h 55 min) · ⚡ 2584 → 2661 (+77),100,2661,2661,ok
+0,5,mender,strict,2005,274,inn_pay,1120,18:40,230,230,A proper bed. A new day: energy full. Day 275  06:00 (+11 h 20 min) · ⚡ 230 → 230 (+0),100,230,230,ok
+0,6,trader,strict,2006,274,inn_pay,1100,18:20,186,200,A proper bed. A new day: energy full. Day 275  06:00 (+11 h 40 min) · ⚡ 186 → 200 (+14) · ,100,200,200,ok
+0,7,palkeeper,strict,2007,274,inn_pay,1121,18:41,158,162,A proper bed. A new day: energy full. Day 275  06:00 (+11 h 19 min) · ⚡ 158 → 162 (+4),100,162,162,ok
+0,8,townsfolk,strict,2008,274,inn_pay,1080,18:00,174,174,A proper bed. A new day: energy full. Day 275  06:00 (+12 h) · ⚡ 174 → 174 (+0),100,174,174,ok
+0,9,homebody,strict,2009,274,inn_chores,1135,18:55,158,158,You swept and stacked all evening  then slept well. A new day: energy full. Day 275  06:00,100,158,158,ok
+0,0,generalist,strict,2000,275,inn_pay,1095,18:15,298,299,A proper bed. A new day: energy full. Day 276  06:00 (+11 h 45 min) · ⚡ 298 → 299 (+1) · ❤,100,299,299,ok
+0,1,gardener,strict,2001,275,inn_pay,1166,19:26,191,191,A proper bed. A new day: energy full. Day 276  06:00 (+10 h 34 min) · ⚡ 191 → 191 (+0),100,191,191,ok
+0,2,cook,strict,2002,275,inn_chores,1290,21:30,155,222,A short night after the chores. A new day  with about 91% of a full rest. Day 276  06:00 (,91,202,202,ok
+0,3,explorer,strict,2003,275,inn_pay,1085,18:05,224,224,A proper bed. A new day: energy full. Day 276  06:00 (+11 h 55 min) · ⚡ 224 → 224 (+0) · ❤,100,224,224,ok
+0,4,fighter,strict,2004,275,inn_pay,1244,20:44,2507,2686,A proper bed. A new day: energy full. Day 276  06:00 (+9 h 16 min) · ⚡ 2507 → 2686 (+179),100,2686,2686,ok
+0,5,mender,strict,2005,275,inn_pay,1140,19:00,227,230,A proper bed. A new day: energy full. Day 276  06:00 (+11 h) · ⚡ 227 → 230 (+3) · ❤️ +32 h,100,230,230,ok
+0,6,trader,strict,2006,275,inn_pay,1170,19:30,177,200,A proper bed. A new day: energy full. Day 276  06:00 (+10 h 30 min) · ⚡ 177 → 200 (+23) · ,100,200,200,ok
+0,7,palkeeper,strict,2007,275,inn_pay,1125,18:45,162,162,A proper bed. A new day: energy full. Day 276  06:00 (+11 h 15 min) · ⚡ 162 → 162 (+0),100,162,162,ok
+0,8,townsfolk,strict,2008,275,inn_pay,1150,19:10,174,174,A proper bed. A new day: energy full. Day 276  06:00 (+10 h 50 min) · ⚡ 174 → 174 (+0),100,174,174,ok
+0,9,homebody,strict,2009,275,inn_chores,1180,19:40,158,158,You swept and stacked all evening  then slept well. A new day: energy full. Day 276  06:00,100,158,158,ok
+0,0,generalist,strict,2000,276,inn_pay,1116,18:36,253,299,A proper bed. A new day: energy full. Day 277  06:00 (+11 h 24 min) · ⚡ 253 → 299 (+46) · ,100,299,299,ok
+0,1,gardener,strict,2001,276,inn_pay,1115,18:35,191,191,A proper bed. A new day: energy full. Day 277  06:00 (+11 h 25 min) · ⚡ 191 → 191 (+0) · ❤,100,191,191,ok
+0,2,cook,strict,2002,276,inn_chores,1155,19:15,152,223,You swept and stacked all evening  then slept well. A new day: energy full. Day 277  06:00,100,223,223,ok
+0,3,explorer,strict,2003,276,inn_pay,1286,21:26,213,224,A proper bed. A new day: energy full. Day 277  06:00 (+8 h 34 min) · ⚡ 213 → 224 (+11) · ❤,100,224,224,ok
