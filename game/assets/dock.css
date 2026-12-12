@@ -441,8 +441,8 @@ body.dock-on .cbed { cursor: pointer; }
   body.dock-on .gx.gatherbox .gcard { align-content: start; }
 }
 
-/* dock layout, landscape: screens that fit themselves to the window (the puzzle fight and its pre-fight screen) stop above the dock or its thin rail */
-@media (orientation: landscape) {
+/* dock layout, landscape (3.0.01: and a portrait phone): screens that fit themselves to the window (the puzzle fight and its pre-fight screen) stop above the dock or its thin rail */
+@media (orientation: landscape), (orientation: portrait) and (max-width: 599px) {
   body.dock-on #pfight.pf-v1, body.dock-on #pfv-pre.pfv-fit, body.dock-on .pfight.pf-v1 { bottom: var(--dock-h, 0px); }
 }
 
