@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gnome Venture: portrait dock mockups</title>
+<style>
+/* Portrait dock mockups. Three ways to fit the landscape stone-arch dock (game/assets/dock.js, dock.css) on a portrait phone.
+   Tokens from DESIGN.md (Stitched Toy). Icons are the real dock icons (game/assets/img/nav/dock-*.png). */
+:root{
+  --bg:#2a1a10;--surface:#3d2a1c;--surface2:#33231a;--ink:#f2e4c0;--muted:#d3b68a;--line:#6a4a30;--line2:#9a6b3f;
+  --brand:#7ab55c;--accent:#e8a317;--accent-ink:#7a4a1f;--danger:#a8241f;--felt:#1c110a;--felt2:#2b1b10;--focus:#a9d6ea;
+  --you:#4e3a8a;--hobby:#2f5a2a;--out:#1f4a6a;--tog:#9b3d63;
+  --stone:#8d8270;--stone-hi:#b3a892;--stone-lo:#5c5345;--mortar:#3a3026;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+:root[data-theme="light"]{--bg:#f1ece0;--surface:#fff3c8;--surface2:#f2e4c0;--ink:#2a1a10;--muted:#74462a;--line:#c9a96e;--line2:#9a6b3f;--brand:#2f5a2a;--felt:#3d2a1c;--felt2:#52382a;--focus:#25637d}
+*{box-sizing:border-box}
+body{margin:0;background:#140c07;color:#f2e4c0;font-family:var(--font);line-height:1.45;padding:20px max(16px,env(safe-area-inset-left)) 60px}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:1.6rem;margin:0 0 4px}
+h2{font-size:1.15rem;margin:34px 0 8px}
+p{max-width:75ch;margin:0 0 10px}
+.lede{color:#d3b68a}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.88em;background:#33231a;padding:0 4px}
+:focus-visible{outline:3px solid #a9d6ea;outline-offset:2px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:14px 0;padding:10px 12px;background:#3d2a1c;border:2px solid #9a6b3f}
+.ctl label{display:flex;flex-direction:column;font-size:.72rem;font-weight:700;color:#d3b68a;text-transform:uppercase;letter-spacing:.04em;gap:2px}
+.ctl select,.ctl button{font:inherit;font-size:.9rem;color:#f2e4c0;background:#2a1a10;border:2px solid #9a6b3f;padding:6px 8px;min-height:38px;border-radius:0}
+.phones{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+.ph{display:flex;flex-direction:column;gap:6px}
+.ph h3{margin:0;font-size:1rem}
+.ph h3 small{font-weight:400;color:#d3b68a}
+.ph .tag{display:inline-block;font-size:.7rem;font-weight:800;background:#e8a317;color:#2a1a10;padding:0 6px;margin-left:4px;vertical-align:2px}
+.frame{position:relative;border:10px solid #000;border-radius:34px;overflow:hidden;background:#000;box-shadow:0 0 0 2px #444}
+.scr{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;background:var(--bg);color:var(--ink)}
+.notch{position:absolute;left:50%;top:6px;translate:-50% 0;width:96px;height:26px;background:#000;border-radius:14px;z-index:40}
+
+/* page */
+.page{position:absolute;inset:0;overflow:hidden;padding:46px 14px 0}
+.pgh{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+.pgh b{font-size:24px;font-weight:800;text-decoration:underline;text-decoration-color:var(--brand);text-decoration-thickness:4px;text-underline-offset:6px}
+.pgh small{color:var(--muted);font-size:12px}
+.tabs{display:flex;gap:4px;margin:8px 0}
+.tabs span{flex:1;text-align:center;font-size:11px;font-weight:700;padding:6px 0;background:var(--surface);border:2px solid var(--line2);color:var(--ink)}
+.tabs span.on{background:var(--hobby);color:#fff}
+.wx{font-size:12px;background:var(--surface2);border:1px solid var(--line);padding:6px 8px;margin:8px 0;color:var(--ink)}
+.wx b{color:var(--accent)}
+.plot{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;background:#5b3b22;border:3px solid #3a2414;padding:6px;margin-top:8px}
+.plot i{aspect-ratio:1;background:#4f7a35;border:2px solid #3a5e27;display:block}
+.plot i.t{background:#6b4a2e;border-color:#4a2c1a}
+.plot i.s{outline:3px solid var(--accent);outline-offset:-3px}
+.more{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.more div{height:56px;background:var(--surface);border:2px solid var(--line)}
+.pgtools{position:absolute;right:10px;top:42px;display:flex;gap:6px;z-index:6}
+.pgtools span{width:34px;height:34px;display:grid;place-items:center;background:var(--felt2);border:2px solid var(--line2);font-size:16px}
+.pgtools span b{position:absolute;margin:-22px -22px 0 0;background:var(--danger);color:#fff;font-size:9px;min-width:15px;height:15px;display:grid;place-items:center;border:2px solid var(--felt)}
+
+/* lintel (option C): the status plate as a stone band at the top */
+.lintel{position:absolute;left:0;right:0;top:0;height:78px;z-index:12;background:
+  linear-gradient(var(--mortar),var(--mortar)) 0 100%/100% 3px no-repeat,
+  repeating-linear-gradient(90deg,var(--stone) 0 58px,var(--stone-lo) 58px 60px);
+  padding:36px 8px 6px;display:flex;gap:6px;align-items:center;cursor:pointer}
+.lintel .slab{flex:1;height:34px;background:var(--felt2);border:2px solid #2a1a10;box-shadow:inset 2px 2px 0 rgba(255,255,255,.12),inset -2px -2px 0 rgba(0,0,0,.35);display:flex;align-items:center;justify-content:space-around;font-size:11px;font-weight:800;color:#f2e4c0}
+.lintel .slab .y{color:#ffcf6a}
+.lintel .bell{width:38px;height:34px;flex:none;display:grid;place-items:center;background:var(--felt2);border:2px solid #2a1a10;font-size:15px;position:relative}
+.lintel .bell b{position:absolute;top:-6px;right:-6px;background:var(--danger);color:#fff;font-size:9px;min-width:15px;height:15px;display:grid;place-items:center;border:2px solid var(--felt)}
+
+/* the dock band */
+.dock{position:absolute;left:0;right:0;bottom:0;z-index:10;pointer-events:none}
+.dock>*{pointer-events:auto}
+.dock svg.band{position:absolute;left:0;bottom:0;width:100%;overflow:visible;pointer-events:none}
+.soil{fill:#3a2414}.mortar{fill:var(--mortar)}.cope{fill:var(--stone)}.cope2{fill:var(--stone-lo)}.grass{fill:#5f9a47}.grass2{fill:#3f7a35}.fl{fill:#e88aab}.fl2{fill:#ffd45a}
+
+/* a stone tablet with an enamel inlay */
+.pc{position:absolute;border:0;padding:3px;margin:0;font:inherit;cursor:pointer;color:#fff;
+  background:var(--stone);box-shadow:inset 2px 2px 0 var(--stone-hi),inset -2px -2px 0 var(--stone-lo),0 4px 0 #2a2119;rotate:var(--r,0deg);transition:translate .12s steps(3)}
+.pc::before{content:"";position:absolute;left:50%;top:-7px;width:14px;height:8px;margin-left:-7px;background:var(--stone);box-shadow:inset 2px 2px 0 var(--stone-hi);clip-path:polygon(20% 100%,20% 60%,0 40%,0 15%,25% 0,75% 0,100% 15%,100% 40%,80% 60%,80% 100%)}
+.pc.nok::before{display:none}
+.pc .in{position:relative;width:100%;height:100%;background:var(--fill,var(--felt2));border:2px solid #1c110a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;rotate:calc(var(--r,0deg)*-1);
+  box-shadow:inset 2px 2px 0 rgba(255,255,255,.18),inset -2px -2px 0 rgba(0,0,0,.3)}
+.pc img{width:30px;height:30px;image-rendering:pixelated;display:block}
+.pc .lb{font-size:10px;font-weight:800;line-height:1.05;text-align:center;text-shadow:0 1px 0 rgba(0,0,0,.5)}
+.pc.menu[data-m="you"]{--fill:var(--you)}.pc.menu[data-m="hobby"]{--fill:var(--hobby)}.pc.menu[data-m="out"]{--fill:var(--out)}.pc.menu[data-m="tog"]{--fill:var(--tog)}
+.pc.menu.open{translate:0 -6px}
+.pc.menu.open .in{border-color:#fff3c8}
+.pc.menu.here::after{content:"";position:absolute;left:-7px;top:50%;margin-top:-6px;width:10px;height:12px;background:#ffcf6a;box-shadow:0 0 10px 4px rgba(255,207,106,.55);clip-path:polygon(30% 0,70% 0,100% 30%,100% 80%,70% 100%,30% 100%,0 80%,0 30%)}
+.pc.act .in{background:#f2e4c0;color:#2a1a10}
+.pc.act .lb{text-shadow:none}
+.pc.act.dis .in{background:#52382a;color:#b89a6e}
+.pc.act.dis img{opacity:.45}
+.pc.act .chip{position:absolute;left:50%;top:-14px;translate:-50% 0;white-space:nowrap;background:var(--felt);color:#ffcf6a;font-size:9px;font-weight:800;padding:0 4px;border:1px solid #9a6b3f;z-index:2}
+.pc:active{translate:0 3px}
+.pc .badge{position:absolute;top:-6px;right:-6px;z-index:3;background:var(--danger);color:#fff;font-size:9px;font-weight:800;min-width:16px;height:16px;display:grid;place-items:center;border:2px solid var(--felt)}
+
+.plate .in{display:grid;grid-template-columns:1fr 1fr;gap:2px 6px;padding:4px 6px;align-content:center;color:#f2e4c0;font-size:10.5px;font-weight:800;text-align:left}
+.plate .in span{display:flex;align-items:center;gap:3px;white-space:nowrap;overflow:hidden}
+.plate .in .y{color:#ffcf6a}
+.plate .bar{height:6px;flex:1;background:#1c110a;border:1px solid #9a6b3f;position:relative;min-width:14px}
+.plate .bar::after{content:"";position:absolute;inset:0;width:var(--v,50%);background:var(--accent)}
+.plate .bar.xp::after{background:#7ab55c}
+.plate .day{background:#e8a317;color:#2a1a10;padding:0 3px}
+.bellpc .in{background:var(--felt2)}
+
+/* strip: the open menu's tiles, a tray of interlocking pieces above the dock */
+.strip{position:absolute;left:8px;right:8px;z-index:11;padding:18px 8px 10px;background:var(--felt);border:2px solid var(--accent-ink);box-shadow:0 -3px 0 rgba(0,0,0,.35);display:grid;gap:12px 6px}
+.strip .gname{position:absolute;left:10px;top:-11px;font-size:10px;font-weight:800;color:#f2e4c0;padding:1px 8px;border:2px solid #1c110a}
+.strip .pc{position:relative;height:58px;animation:snap .18s steps(4) both;animation-delay:calc(var(--o,0)*30ms)}
+.strip .pc .in{background:#fff3c8;color:#2a1a10}
+.strip .pc .lb{text-shadow:none;font-size:10px}
+.strip .pc img{width:26px;height:26px}
+.strip .pc.on .in{border-color:var(--accent);background:#ffe29a}
+@keyframes snap{0%{translate:0 24px;opacity:0}75%{translate:0 -3px;opacity:1}100%{translate:0 0}}
+@media (prefers-reduced-motion:reduce){.strip .pc,.sheet{animation:none}.pc{transition:none}}
+
+/* status sheet (the 2.9.89 portrait sheet, opened from the plate) */
+.shade{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:20}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:21;background:var(--surface);border-top:3px solid var(--accent);padding:10px 12px 18px;animation:up .2s steps(4) both;color:var(--ink)}
+@keyframes up{from{translate:0 60px;opacity:0}}
+.sheet .st{display:flex;gap:4px;margin-bottom:8px}
+.sheet .st span{flex:1;text-align:center;font-size:12px;font-weight:800;padding:6px 0;border:2px solid var(--line2);background:var(--surface2)}
+.sheet .st span.on{background:var(--felt);color:#f2e4c0;border-color:var(--accent)}
+.sheet .st span.x{flex:0 0 40px}
+.sheet .r{display:flex;justify-content:space-between;font-size:12px;border-top:1px solid var(--line);padding:7px 0}
+.sheet .r b{color:var(--accent)}
+
+/* page above dock: dimmed overlay when a strip is open */
+.dim{position:absolute;inset:0;z-index:9;background:rgba(0,0,0,.25)}
+
+/* notes */
+.cmp{width:100%;border-collapse:collapse;font-size:.86rem;background:#3d2a1c;border:2px solid #9a6b3f}
+.cmp th{background:#1c110a;text-align:left;padding:6px 8px;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em}
+.cmp td{padding:6px 8px;border-top:1px solid #6a4a30;vertical-align:top}
+.cmp td.g{color:#9fd27f}.cmp td.b{color:#f08a7a}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px}
+.cards div{background:#3d2a1c;border:2px solid #6a4a30;padding:10px 12px}
+.cards b{display:block;margin-bottom:3px}
+.cards p{font-size:.9rem;margin:0}
+.ref{max-width:100%;border:2px solid #9a6b3f;display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Portrait dock</h1>
+<p class="lede">Today the dock is landscape only; portrait keeps the old header, status strip and bottom bar. Forcing the landscape dock into 390 px wide drops the four menu pieces off screen. Three portrait layouts below, same stone pieces, same menus, same two page actions, same status plate. Tap a menu piece to open its strip; tap the plate for the status sheet.</p>
+
+<div class="ctl" role="group" aria-label="Mockup controls">
+  <label for="pgSel">Page<select id="pgSel"><option value="garden">Garden (Select + All)</option><option value="here">Here (Do here + Rest)</option><option value="none">Plain page (no actions)</option></select></label>
+  <label for="devSel">Screen<select id="devSel"><option value="390x844">Phone 390 x 844</option><option value="360x780">Small phone 360 x 780</option><option value="430x932">Big phone 430 x 932</option></select></label>
+  <label for="openSel">Open<select id="openSel"><option value="">Nothing</option><option value="you">You strip</option><option value="hobby">Hobbies strip</option><option value="out">Out &amp; about strip</option><option value="tog">Together strip</option><option value="plate">Status sheet</option></select></label>
+  <label for="thSel">Theme<select id="thSel"><option value="dark">Dark</option><option value="light">Light</option></select></label>
+</div>
+
+<div class="phones" id="phones"></div>
+
+<h2>Compare</h2>
+<table class="cmp">
+<thead><tr><th></th><th>A. Corner stacks</th><th>B. Two tiers</th><th>C. Lintel + row</th></tr></thead>
+<tbody>
+<tr><td>Dock height (390 wide)</td><td class="g">134 px</td><td class="b">170 px</td><td>96 px bottom + 78 px top</td></tr>
+<tr><td>Looks like landscape</td><td class="g">Yes: one arch, menus at the ends, plate and actions in the middle</td><td>Arch kept, menus move to a base row</td><td class="b">Arch flattened; plate leaves the dock</td></tr>
+<tr><td>Thumb reach</td><td class="g">All 7 pieces in the bottom 134 px</td><td>Actions up 70 px from the edge</td><td class="b">Status at the top: two-hand reach</td></tr>
+<tr><td>Tap size</td><td>Menus 66 x 52, actions 60 x 66</td><td class="g">Menus 80 x 56, actions 70 x 62</td><td>Pieces 56 x 70</td></tr>
+<tr><td>Muscle memory</td><td class="g">Left = You, Hobbies; right = Out, Together (same sides as landscape)</td><td class="g">Same order left to right</td><td>Same order, actions pushed to the ends</td></tr>
+<tr><td>Code change</td><td>New piece placement in <code>dock.js</code> layout(); strips become a tray</td><td>Two layout rows; plate width tied to actions</td><td>Plate moves into a new top element; header code reused</td></tr>
+</tbody>
+</table>
+
+<h2>Recommendation: A, corner stacks</h2>
+<div class="cards">
+  <div><b>Layout</b><p>One stone arch along the bottom. Each end holds two menu pieces stacked (You over Hobbies on the left, Out &amp; about over Together on the right), tilted with the arch's rise. The flat middle holds left action, plate, right action, exactly as in landscape.</p></div>
+  <div><b>Strips</b><p>The open menu's tiles come up as a tray above the dock: a 3 or 4 across grid of the same tile pieces, snapping in one after another. The page behind dims; a tap on it or the menu piece closes the tray.</p></div>
+  <div><b>Status</b><p>The plate opens the status sheet that portrait already has (2.9.89, <code>dock-sheet.js</code>): Now, Pots, More. No new sheet to build.</p></div>
+  <div><b>Header goes</b><p>Header, status strip and bottom bar hide in portrait as in landscape. The bell and full screen move to two small felt buttons top right of the page, under the notch.</p></div>
+  <div><b>Play mode</b><p>Fights, Wander and puzzles keep the landscape rule: the arch drops away and a thin rail keeps Quit and the main verb.</p></div>
+  <div><b>Roll-out</b><p>Same <code>nav_dock</code> flag, admin first. CSS: the landscape-only media queries in <code>dock.css</code> gain a portrait twin for the dock frame only; page layouts in portrait stay as they are today.</p></div>
+</div>
+
+<h2>Reference: the landscape dock today (844 x 390)</h2>
+<img class="ref" src="screenshots/portrait-dock/landscape-today.png" width="844" height="390" alt="The landscape dock on the Garden page with the You strip open">
+</div>
+
+<script>
+(function(){
+'use strict';
+var IC='game/assets/img/nav/dock-';
+var MENUS=[
+ {k:'you',name:'You',icon:'you',tiles:[['Hovel','hovel'],['Getting started','start'],['Almanac','almanac'],['Satchel','satchel'],['Crafting','crafting'],['Account','account']]},
+ {k:'hobby',name:'Hobbies',icon:'hobby',here:1,tiles:[['Garden','garden',1],['Games','games'],['Puzzle Pals','pals'],['Puzzle box','box']]},
+ {k:'out',name:'Out & about',icon:'out',tiles:[['World','world'],['Here','here'],['Villagers','villagers'],['Shops','buy']]},
+ {k:'tog',name:'Together',icon:'tog',tiles:[['Trading','trading'],['Together','together'],['Tasks','tasks','2'],['Friends','friends']]}
+];
+var ACTS={garden:[{l:'Select',i:'select'},{l:'All',i:'basket',dis:1,chip:'nothing to do'}],here:[{l:'Do here',i:'dohere'},{l:'Rest',i:'rest'}],none:[{l:'',i:'',empty:1},{l:'',i:'',empty:1}]};
+var S={pg:'garden',dev:'390x844',open:'',th:'dark'};
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function img(n){return n?'<img src="'+IC+n+'.png" alt="" width="30" height="30">':''}
+function menuPc(m,x,y,w,h,r){
+  return '<button class="pc menu'+(S.open===m.k?' open':'')+(m.here?' here':'')+'" data-m="'+m.k+'" data-tap="'+m.k+'" aria-expanded="'+(S.open===m.k)+'" style="left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px;--r:'+(r||0)+'deg"><span class="in">'+img(m.icon)+'<span class="lb">'+esc(m.name)+'</span></span></button>';
+}
+function actPc(a,x,y,w,h){
+  if(a.empty) return '<span class="pc act dis nok" style="left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px"><span class="in"></span></span>';
+  return '<button class="pc act'+(a.dis?' dis':'')+'" style="left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px">'+(a.chip?'<span class="chip">'+esc(a.chip)+'</span>':'')+'<span class="in">'+img(a.i)+'<span class="lb">'+esc(a.l)+(a.l==='Select'?' ▴':'')+'</span></span></button>';
+}
+function platePc(x,y,w,h){
+  if(w<150) return '<button class="pc plate" data-tap="plate" aria-haspopup="dialog" style="left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px"><span class="in">'
+   +'<span>⚡7/10</span><span>❤️23</span><span><i class="bar" style="--v:70%"></i></span><span><i class="bar xp" style="--v:30%"></i></span>'
+   +'<span class="y">06:00</span><span class="y">🌸1.6k</span></span></button>';
+  return '<button class="pc plate" data-tap="plate" aria-haspopup="dialog" style="left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px"><span class="in">'
+   +'<span>⚡ 7/10</span><span>❤️ 23/23</span><span><i class="bar" style="--v:70%"></i></span><span><i class="bar xp" style="--v:30%"></i></span>'
+   +'<span class="y">🕕 06:00 <b class="day">D1</b></span><span class="y">🌸 1,650</span></span></button>';
+}
+/* the band: soil + mortar + coping stones + grass along a curve y(x) */
+function band(W,H,curve){
+  var pts=[],n=48,i,x,y;
+  for(i=0;i<=n;i++){x=W*i/n;y=curve(x);pts.push([x,y]);}
+  var top=pts.map(function(p,i){return(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' ');
+  var soil=top+' L'+W+','+H+' L0,'+H+' Z';
+  var cope='',grass='';
+  for(i=0;i<n;i+=2){var a=pts[i],b=pts[i+2]||pts[n];cope+='<path class="'+(i%4?'cope2':'cope')+'" d="M'+a[0]+','+(a[1]-1)+' L'+b[0]+','+(b[1]-1)+' L'+b[0]+','+(b[1]+9)+' L'+a[0]+','+(a[1]+9)+' Z"/>';
+    grass+='<rect class="'+(i%3?'grass':'grass2')+'" x="'+a[0].toFixed(1)+'" y="'+(a[1]-5).toFixed(1)+'" width="5" height="5"/><rect class="grass" x="'+(a[0]+9).toFixed(1)+'" y="'+(a[1]-3).toFixed(1)+'" width="4" height="3"/>';
+    if(i%10===4) grass+='<rect class="'+(i%20===4?'fl':'fl2')+'" x="'+(a[0]+3).toFixed(1)+'" y="'+(a[1]-9).toFixed(1)+'" width="4" height="4"/>';}
+  return '<svg class="band" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><path class="soil" d="'+soil+'"/><path class="mortar" d="'+top+' L'+W+','+(curve(W)+12)+' L0,'+(curve(0)+12)+' Z" transform="translate(0 2)"/>'+cope+grass+'</svg>';
+}
+function strip(W,bottom,cols){
+  var m=MENUS.filter(function(x){return x.k===S.open})[0]; if(!m) return '';
+  var h='<div class="dim" data-tap="close"></div><div class="strip" role="menu" aria-label="'+esc(m.name)+'" style="bottom:'+bottom+'px;grid-template-columns:repeat('+cols+',1fr)"><span class="gname" style="background:var(--'+m.k+')">'+esc(m.name)+'</span>';
+  m.tiles.forEach(function(t,i){h+='<button class="pc'+(t[2]===1?' on':'')+'" role="menuitem" style="--o:'+i+'"><span class="in">'+img(t[1])+'<span class="lb">'+esc(t[0])+'</span></span>'+(typeof t[2]==='string'?'<span class="badge">'+t[2]+'</span>':'')+'</button>'});
+  return h+'</div>';
+}
+function sheet(){
+  if(S.open!=='plate') return '';
+  return '<div class="shade" data-tap="close"></div><div class="sheet" role="dialog" aria-label="Status"><div class="st"><span class="on">Now</span><span>Pots</span><span>More</span><span class="x" data-tap="close">✕</span></div>'
+   +'<div class="r"><span>Energy</span><b>7 / 10</b></div><div class="r"><span>Health</span><b>23 / 23</b></div><div class="r"><span>Level 1</span><b>30% to 2</b></div><div class="r"><span>Spring, day 1</span><b>06:00</b></div><div class="r"><span>Petals</span><b>1,650</b></div></div>';
+}
+function page(top){
+  return '<div class="page" style="padding-top:'+top+'px"><div class="pgh"><b>Fernhollow Patch</b><small>✎ Rename</small></div>'
+   +'<div class="tabs"><span class="on">Beds</span><span>Buildings</span><span>Animals</span><span>Crew</span><span>Grow</span></div>'
+   +'<div class="wx"><b>Storm</b> · Rain waters every bed for you, but the wind leans tall crops over.</div>'
+   +'<div class="plot">'+Array.apply(null,Array(36)).map(function(_,i){return '<i class="'+(i%7===2?'t':'')+(i===8||i===9?' s':'')+'"></i>'}).join('')+'</div>'
+   +'<div class="more"><div></div><div></div><div></div><div></div></div></div>';
+}
+var pgtools='<div class="pgtools"><span>⛶</span><span>🔔<b>2</b></span></div>';
+
+/* A: corner stacks. one arch; two menus stacked at each end; actions + plate in the flat middle */
+function optA(W,H){
+  var DH=134, act=ACTS[S.pg], mw=Math.round(W*0.17), mh=52, cw=W-2*mw-24, aw=Math.round(cw*0.22), pw=cw-2*aw-8;
+  var y0=H-DH;
+  var curve=function(x){var u=(x/W)*2-1;return 34+ -22*(u*u*u*u);};
+  var h=page(46)+pgtools+'<div class="dock" style="height:'+DH+'px">'+band(W,DH,curve);
+  h+=menuPc(MENUS[0],6,DH-2*mh-30,mw,mh,-4)+menuPc(MENUS[1],8,DH-mh-14,mw,mh,-2);
+  h+=menuPc(MENUS[2],W-mw-6,DH-2*mh-30,mw,mh,4)+menuPc(MENUS[3],W-mw-8,DH-mh-14,mw,mh,2);
+  var mx=mw+12, ty=DH-88;
+  h+=actPc(act[0],mx,ty,aw,66)+platePc(mx+aw+4,ty+4,pw,60)+actPc(act[1],mx+aw+4+pw+4,ty,aw,66);
+  h+='</div>'+strip(W,DH+6,W<380?3:4)+sheet();
+  return h;
+}
+/* B: two tiers. arch row: action, plate, action; base row: four menus */
+function optB(W,H){
+  var DH=170, act=ACTS[S.pg], gap=5, mw=Math.floor((W-12-3*gap)/4);
+  var curve=function(x){var u=(x/W)*2-1;return 22+ -14*(u*u);};
+  var h=page(46)+pgtools+'<div class="dock" style="height:'+DH+'px">'+band(W,DH,curve);
+  var aw=Math.round(W*0.2), pw=W-2*aw-30;
+  h+=actPc(act[0],10,32,aw,62)+platePc(10+aw+5,36,pw,58)+actPc(act[1],W-aw-10,32,aw,62);
+  MENUS.forEach(function(m,i){h+=menuPc(m,6+i*(mw+gap),DH-64,mw,56,0)});
+  h+='</div>'+strip(W,DH+6,W<380?3:4)+sheet();
+  return h;
+}
+/* C: lintel + row. plate becomes a stone band at the top; bottom row: action, 4 menus, action */
+function optC(W,H){
+  var DH=96, act=ACTS[S.pg], gap=4, n=6, pw=Math.floor((W-12-(n-1)*gap)/n);
+  var curve=function(x){var u=(x/W)*2-1;return 16+ -8*(u*u);};
+  var h=page(90)+'<div class="lintel" data-tap="plate" role="button" aria-haspopup="dialog"><span class="slab"><span>⚡ 7/10</span><span>❤️ 23/23</span><span>Lv 1</span></span><span class="slab"><span class="y">06:00 D1</span><span class="y">🌸 1,650</span></span><span class="bell">🔔<b>2</b></span></div>';
+  h+='<div class="dock" style="height:'+DH+'px">'+band(W,DH,curve);
+  var row=[{a:act[0]},{m:MENUS[0]},{m:MENUS[1]},{m:MENUS[2]},{m:MENUS[3]},{a:act[1]}];
+  row.forEach(function(p,i){var x=6+i*(pw+gap);h+=p.m?menuPc(p.m,x,DH-78,pw,70,0):actPc(p.a,x,DH-78,pw,70)});
+  h+='</div>'+strip(W,DH+6,W<380?3:4)+sheet();
+  return h;
+}
+var OPTS=[['A','Corner stacks','Recommended',optA],['B','Two tiers','',optB],['C','Lintel + row','',optC]];
+function render(){
+  document.documentElement.setAttribute('data-theme',S.th);
+  var d=S.dev.split('x'),W=+d[0],H=+d[1],K=Math.min(1,(Math.min(1240,window.innerWidth-40)/3-40)/W);
+  if(K<0.55)K=Math.min(1,(window.innerWidth-60)/W);
+  $('phones').innerHTML=OPTS.map(function(o,i){
+    return '<div class="ph"><h3>'+o[0]+'. '+o[1]+(o[2]?'<span class="tag">'+o[2]+'</span>':'')+' <small>'+W+' x '+H+'</small></h3><div class="frame" style="width:'+(W*K+20)+'px;height:'+(H*K+20)+'px"><div class="scr" data-i="'+i+'" style="width:'+W+'px;height:'+H+'px;transform:scale('+K+')"><span class="notch"></span>'+o[3](W,H)+'</div></div></div>';
+  }).join('');
+}
+$('phones').addEventListener('click',function(e){
+  var t=e.target.closest('[data-tap]'); if(!t) return;
+  var k=t.getAttribute('data-tap'); S.open=(k==='close'||S.open===k)?'':k; $('openSel').value=S.open; render();
+});
+[['pgSel','pg'],['devSel','dev'],['openSel','open'],['thSel','th']].forEach(function(p){$(p[0]).addEventListener('change',function(){S[p[1]]=this.value;render()})});
+window.addEventListener('resize',render);
+render();
+})();
+</script>
+</body>
+</html>
