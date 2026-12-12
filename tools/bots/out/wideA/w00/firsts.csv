@@ -123,3 +123,91 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,12,fighter,strict,3012,first_fight,0,10:00,
 0,12,fighter,strict,3012,first_fight_won,0,10:00,garden-snail
 0,12,fighter,strict,3012,first_road,0,13:30,
+0,12,fighter,strict,3012,left_start_region,0,16:45,to region 5
+0,12,fighter,strict,3012,region_5,0,16:45,Windbottom
+0,12,fighter,strict,3012,first_sight,0,20:25,grassland-the-shepherd-s-wall
+0,12,fighter,strict,3012,sleep_away_from_home,1,06:00,inn_pay at Windburrow
+0,12,fighter,strict,3012,first_sleep,1,06:00,inn_pay
+0,13,fighter,lax,3013,first_explore,0,06:20,
+0,13,fighter,lax,3013,first_wander,0,06:20,
+0,13,fighter,lax,3013,first_fight,0,06:40,
+0,13,fighter,lax,3013,first_fight_won,0,06:40,garden-snail
+0,13,fighter,lax,3013,first_road,0,07:10,
+0,13,fighter,lax,3013,job_step_deliver,0,13:05,
+0,13,fighter,lax,3013,first_stop_job,0,15:00,_job_work at Poppyburrow
+0,13,fighter,lax,3013,left_start_region,0,15:30,to region 2
+0,13,fighter,lax,3013,region_2,0,15:30,Larkbrook
+0,13,fighter,lax,3013,sleep_away_from_home,1,06:00,inn_pay at Poppynook
+0,13,fighter,lax,3013,first_sleep,1,06:00,inn_pay
+0,14,fighter,uncaring,3014,first_planting,0,08:00,
+0,14,fighter,uncaring,3014,first_explore,0,08:20,
+0,14,fighter,uncaring,3014,first_wander,0,08:20,
+0,14,fighter,uncaring,3014,first_fight,0,08:20,
+0,14,fighter,uncaring,3014,first_fight_won,0,08:20,garden-snail
+0,14,fighter,uncaring,3014,first_road,0,08:50,
+0,14,fighter,uncaring,3014,sleep_away_from_home,1,06:00,inn_pay at Poppyburrow
+0,14,fighter,uncaring,3014,first_sleep,1,06:00,inn_pay
+0,15,mender,strict,3015,first_planting,0,06:00,
+0,15,mender,strict,3015,first_stop_job,0,13:00,_job_work at Poppyburrow
+0,15,mender,strict,3015,first_explore,0,14:40,
+0,15,mender,strict,3015,first_wander,0,14:40,
+0,15,mender,strict,3015,first_fight,0,15:20,
+0,15,mender,strict,3015,first_fight_won,0,15:20,garden-snail
+0,15,mender,strict,3015,first_sleep,1,06:00,home_sleep
+0,16,mender,lax,3016,first_explore,0,06:20,
+0,16,mender,lax,3016,first_wander,0,06:20,
+0,16,mender,lax,3016,first_fight,0,06:30,
+0,16,mender,lax,3016,first_road,0,07:00,
+0,16,mender,lax,3016,first_fight_won,0,07:00,aphid-swarm
+0,16,mender,lax,3016,first_stop_job,0,11:10,_job_work at Poppyburrow
+0,16,mender,lax,3016,first_sight,0,12:20,grassland-the-sleepy-windmill
+0,16,mender,lax,3016,sleep_away_from_home,1,06:00,inn_pay at The Maplewold Market
+0,16,mender,lax,3016,first_sleep,1,06:00,inn_pay
+0,17,mender,uncaring,3017,first_road,0,08:30,
+0,17,mender,uncaring,3017,first_fight,0,08:30,
+0,17,mender,uncaring,3017,first_fight_won,0,08:30,garden-snail
+0,17,mender,uncaring,3017,first_stop_job,0,09:45,_job_work at Poppyburrow
+0,17,mender,uncaring,3017,first_explore,0,10:05,
+0,17,mender,uncaring,3017,first_wander,0,10:05,
+0,17,mender,uncaring,3017,left_start_region,0,10:45,to region 2
+0,17,mender,uncaring,3017,region_2,0,10:45,Larkbrook
+0,17,mender,uncaring,3017,sleep_away_from_home,1,06:00,inn_pay at Larkbrook
+0,17,mender,uncaring,3017,first_sleep,1,06:00,inn_pay
+0,18,trader,strict,3018,first_explore,0,06:40,
+0,18,trader,strict,3018,first_wander,0,06:40,
+0,18,trader,strict,3018,first_fight,0,06:50,
+0,18,trader,strict,3018,first_planting,0,07:00,
+0,18,trader,strict,3018,soil_improved,0,09:00,
+0,18,trader,strict,3018,first_road,0,13:20,
+0,18,trader,strict,3018,first_fight_won,0,13:35,garden-snail
+0,18,trader,strict,3018,sleep_away_from_home,1,06:00,inn_pay at The Maplewold Market
+0,18,trader,strict,3018,first_sleep,1,06:00,inn_pay
+0,19,trader,lax,3019,first_explore,0,06:20,
+0,19,trader,lax,3019,first_wander,0,06:20,
+0,19,trader,lax,3019,place_found,0,10:00,Birchhollow (village)
+0,19,trader,lax,3019,first_planting,0,10:00,
+0,19,trader,lax,3019,soil_improved,0,12:30,
+0,19,trader,lax,3019,mulched,0,14:40,
+0,19,trader,lax,3019,first_stop_job,0,17:40,_job_work at Honeybrook
+0,19,trader,lax,3019,first_sleep,1,06:00,home_sleep
+0,1,generalist,lax,3001,place_found,1,06:20,The Sugar Shack (haven)
+0,1,generalist,lax,3001,jigsaw_solved_easy,1,19:25,jig-maplewold in 168 s
+0,1,generalist,lax,3001,first_stop_job,1,20:25,_job_work at Cloverholt
+0,2,generalist,uncaring,3002,soil_improved,1,08:00,
+0,3,gardener,strict,3003,soil_improved,1,18:25,
+0,6,cook,strict,3006,mulched,1,17:05,
+0,8,cook,uncaring,3008,soil_improved,1,06:00,
+0,8,cook,uncaring,3008,first_stop_job,1,09:00,_job_work at Cloverholt
+0,9,explorer,strict,3009,place_found,1,06:20,The Sugar Shack (haven)
+0,11,explorer,uncaring,3011,soil_improved,1,06:00,
+0,11,explorer,uncaring,3011,place_found,1,11:30,Mossgate (village)
+0,12,fighter,strict,3012,place_found,1,06:20,Froststead (village)
+0,12,fighter,strict,3012,level_5,1,10:55,
+0,13,fighter,lax,3013,place_found,1,06:50,Flintcove (village)
+0,13,fighter,lax,3013,level_5,1,10:45,
+0,13,fighter,lax,3013,first_sight,1,21:55,rainforest-the-orchid-tree
+0,14,fighter,uncaring,3014,left_start_region,1,06:30,to region 2
+0,14,fighter,uncaring,3014,region_2,1,06:30,Larkbrook
+0,14,fighter,uncaring,3014,place_found,1,07:10,Flintcove (village)
+0,15,mender,strict,3015,place_found,1,06:20,Granitegate (village)
+0,15,mender,strict,3015,soil_improved,1,09:10,

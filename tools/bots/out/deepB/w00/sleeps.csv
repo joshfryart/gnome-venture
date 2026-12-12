@@ -6,3 +6,30 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 0,4,fighter,strict,2004,1,inn_pay,1250,20:50,18,27,A proper bed. A new day: energy full. Day 2  06:00 (+9 h 10 min) · ⚡ 18 → 27 (+9) · ❤️ +7 ,100,27,27,ok
 0,5,mender,strict,2005,1,inn_pay,1150,19:10,0,15,A proper bed. A new day: energy full. Day 2  06:00 (+10 h 50 min) · ⚡ 0 → 15 (+15),100,15,15,ok
 0,6,trader,strict,2006,1,inn_pay,1165,19:25,1,10,A proper bed. A new day: energy full. Day 2  06:00 (+10 h 35 min) · ⚡ 1 → 10 (+9),100,10,10,ok
+0,7,palkeeper,strict,2007,1,inn_pay,1170,19:30,0,11,A proper bed. A new day: energy full. Day 2  06:00 (+10 h 30 min) · ⚡ 0 → 11 (+11) · ❤️ +1,100,11,11,ok
+0,8,townsfolk,strict,2008,1,inn_pay,1205,20:05,0,10,A proper bed. A new day: energy full. Day 2  06:00 (+9 h 55 min) · ⚡ 0 → 10 (+10) · ❤️ +18,100,10,10,ok
+0,9,homebody,strict,2009,1,home_sleep,1100,18:20,0,10,You sleep soundly. A new day: energy full. Day 2  06:00 (+11 h 40 min) · ⚡ 0 → 10 (+10),100,10,10,ok
+0,0,generalist,strict,2000,2,inn_pay,1215,20:15,0,11,A proper bed. A new day: energy full. Day 3  06:00 (+9 h 45 min) · ⚡ 0 → 11 (+11) · ❤️ +9 ,100,11,11,ok
+0,1,gardener,strict,2001,2,inn_pay,1160,19:20,6,15,A proper bed. A new day: energy full. Day 3  06:00 (+10 h 40 min) · ⚡ 6 → 15 (+9) · ❤️ +5 ,100,15,15,ok
+0,2,cook,strict,2002,2,inn_pay,1150,19:10,2,10,A proper bed. A new day: energy full. Day 3  06:00 (+10 h 50 min) · ⚡ 2 → 10 (+8),100,10,10,ok
+0,3,explorer,strict,2003,2,home_sleep,1240,20:40,0,16,You sleep soundly. A new day: energy full. Day 3  06:00 (+9 h 20 min) · ⚡ 0 → 16 (+16) · ❤,100,16,16,ok
+0,4,fighter,strict,2004,2,inn_pay,1315,21:55,0,36,A proper bed. A new day: energy full. Day 3  06:00 (+8 h 5 min) · ⚡ 0 → 36 (+36),100,36,36,ok
+0,5,mender,strict,2005,2,inn_pay,1255,20:55,16,21,A proper bed. A new day: energy full. Day 3  06:00 (+9 h 5 min) · ⚡ 16 → 21 (+5),100,21,21,ok
+0,6,trader,strict,2006,2,inn_pay,1170,19:30,1,10,A proper bed. A new day: energy full. Day 3  06:00 (+10 h 30 min) · ⚡ 1 → 10 (+9),100,10,10,ok
+0,7,palkeeper,strict,2007,2,inn_pay,1200,20:00,1,16,A proper bed. A new day: energy full. Day 3  06:00 (+10 h) · ⚡ 1 → 16 (+15),100,16,16,ok
+0,8,townsfolk,strict,2008,2,inn_pay,1140,19:00,0,15,A proper bed. A new day: energy full. Day 3  06:00 (+11 h) · ⚡ 0 → 15 (+15) · ❤️ +13 healt,100,15,15,ok
+0,9,homebody,strict,2009,2,home_sleep,1180,19:40,0,10,You sleep soundly. A new day: energy full. Day 3  06:00 (+10 h 20 min) · ⚡ 0 → 10 (+10),100,10,10,ok
+0,0,generalist,strict,2000,3,inn_pay,1110,18:30,3,15,A proper bed. A new day: energy full. Day 4  06:00 (+11 h 30 min) · ⚡ 3 → 15 (+12) · ❤️ +1,100,15,15,ok
+0,1,gardener,strict,2001,3,inn_pay,1130,18:50,2,15,A proper bed. A new day: energy full. Day 4  06:00 (+11 h 10 min) · ⚡ 2 → 15 (+13) · ❤️ +7,100,15,15,ok
+0,2,cook,strict,2002,3,inn_pay,1250,20:50,0,15,A proper bed. A new day: energy full. Day 4  06:00 (+9 h 10 min) · ⚡ 0 → 15 (+15),100,15,15,ok
+0,3,explorer,strict,2003,3,home_sleep,1270,21:10,0,22,You sleep soundly. A new day: energy full. Day 4  06:00 (+8 h 50 min) · ⚡ 0 → 22 (+22),100,22,22,ok
+0,4,fighter,strict,2004,3,home_sleep,1240,20:40,0,40,You sleep soundly. A new day: energy full. Day 4  06:00 (+9 h 20 min) · ⚡ 0 → 40 (+40) · ❤,100,40,40,ok
+0,5,mender,strict,2005,3,inn_pay,1195,19:55,9,26,A proper bed. A new day: energy full. Day 4  06:00 (+10 h 5 min) · ⚡ 9 → 26 (+17),100,26,26,ok
+0,6,trader,strict,2006,3,inn_pay,1155,19:15,0,16,A proper bed. A new day: energy full. Day 4  06:00 (+10 h 45 min) · ⚡ 0 → 16 (+16) · ❤️ +1,100,16,16,ok
+0,7,palkeeper,strict,2007,3,inn_pay,1230,20:30,1,21,A proper bed. A new day: energy full. Day 4  06:00 (+9 h 30 min) · ⚡ 1 → 21 (+20) · ❤️ +13,100,21,21,ok
+0,8,townsfolk,strict,2008,3,inn_pay,1085,18:05,5,15,A proper bed. A new day: energy full. Day 4  06:00 (+11 h 55 min) · ⚡ 5 → 15 (+10) · ❤️ +4,100,15,15,ok
+0,9,homebody,strict,2009,3,home_sleep,1140,19:00,2,15,You sleep soundly. A new day: energy full. Day 4  06:00 (+11 h) · ⚡ 2 → 15 (+13),100,15,15,ok
+0,0,generalist,strict,2000,4,home_sleep,1095,18:15,0,15,You sleep soundly. A new day: energy full. Day 5  06:00 (+11 h 45 min) · ⚡ 0 → 15 (+15),100,15,15,ok
+0,1,gardener,strict,2001,4,inn_pay,1090,18:10,1,21,A proper bed. A new day: energy full. Day 5  06:00 (+11 h 50 min) · ⚡ 1 → 21 (+20) · ❤️ +1,100,21,21,ok
+0,2,cook,strict,2002,4,home_sleep,1125,18:45,0,17,You sleep soundly. A new day: energy full. Day 5  06:00 (+11 h 15 min) · ⚡ 0 → 17 (+17) · ,100,17,17,ok
+0,3,explorer,strict,2003,4,home_sleep,1150,19:10,0,20,You sleep soundly. A new day: energy full. Day 5  06:00 (+10 h 50 min) · ⚡ 0 → 20 (+20),100,20,20,ok

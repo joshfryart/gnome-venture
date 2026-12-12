@@ -85,3 +85,59 @@ world,bot,role,profile,seed,first,day,clock,detail
 1,18,townsfolk,lax,2018,first_planting,0,06:00,
 1,18,townsfolk,lax,2018,first_road,0,08:30,
 1,18,townsfolk,lax,2018,first_sight,0,08:55,pondmill
+1,18,townsfolk,lax,2018,first_fight,0,09:05,
+1,18,townsfolk,lax,2018,first_fight_won,0,09:05,garden-snail
+1,18,townsfolk,lax,2018,sleep_away_from_home,1,06:00,inn_pay at The Maplewold Market
+1,18,townsfolk,lax,2018,first_sleep,1,06:00,inn_pay
+1,19,homebody,lax,2019,first_planting,0,06:30,
+1,19,homebody,lax,2019,first_road,0,07:00,
+1,19,homebody,lax,2019,first_fight,0,07:00,
+1,19,homebody,lax,2019,first_fight_won,0,07:00,garden-snail
+1,19,homebody,lax,2019,catfish_played,0,07:00,
+1,19,homebody,lax,2019,jigsaw_solved_easy,0,07:00,jig-coralscatter in 216 s
+1,19,homebody,lax,2019,first_stop_job,0,08:00,_job_work at Honeybrook
+1,19,homebody,lax,2019,jigsaw_solved_advanced,0,08:00,jig-olivewhistle in 768 s
+1,19,homebody,lax,2019,puzzle_pal_released,0,08:00,jig-olivewhistle
+1,19,homebody,lax,2019,first_pal_found,0,08:00,
+1,19,homebody,lax,2019,jigsaw_solved_expert,0,08:30,jig-rainroot in 1080 s
+1,19,homebody,lax,2019,soil_improved,0,10:30,
+1,19,homebody,lax,2019,first_explore,0,14:50,
+1,19,homebody,lax,2019,first_wander,0,14:50,
+1,19,homebody,lax,2019,first_sleep,1,06:00,home_sleep
+1,10,generalist,lax,2010,jigsaw_solved_easy,1,06:00,jig-sunsprinkle in 216 s
+1,10,generalist,lax,2010,jigsaw_solved_advanced,1,06:00,jig-greatcanopy in 576 s
+1,10,generalist,lax,2010,puzzle_pal_released,1,06:00,jig-greatcanopy
+1,10,generalist,lax,2010,catfish_played,1,06:00,
+1,10,generalist,lax,2010,first_pal_found,1,11:00,
+1,10,generalist,lax,2010,first_road,1,12:00,
+1,10,generalist,lax,2010,first_fight,1,12:00,
+1,10,generalist,lax,2010,first_fight_won,1,12:00,garden-snail
+1,10,generalist,lax,2010,first_sight,1,12:10,232-picnicrise
+1,10,generalist,lax,2010,place_found,1,16:35,Snowcombe (village)
+1,10,generalist,lax,2010,sleep_away_from_home,2,06:00,inn_pay at Poppyburrow
+1,11,gardener,lax,2011,first_explore,1,07:20,
+1,11,gardener,lax,2011,first_wander,1,07:20,
+1,11,gardener,lax,2011,place_found,1,08:00,Iciclecrest (village)
+1,13,explorer,lax,2013,place_found,1,11:50,Pebblestead (village)
+1,13,explorer,lax,2013,left_start_region,1,12:20,to region 5
+1,13,explorer,lax,2013,region_5,1,12:20,Windbottom
+1,13,explorer,lax,2013,sleep_away_from_home,2,06:00,inn_pay at Windbottom
+1,14,fighter,lax,2014,level_5,1,15:20,
+1,14,fighter,lax,2014,region_1,1,22:15,Poppyburrow
+1,15,mender,lax,2015,first_sight,1,01:10+1d,236-haywagon
+1,16,trader,lax,2016,place_found,1,08:30,Orchiddell (village)
+1,17,palkeeper,lax,2017,first_sight,1,06:40,236-haywagon
+1,18,townsfolk,lax,2018,first_explore,1,20:10,
+1,18,townsfolk,lax,2018,first_wander,1,20:10,
+1,14,fighter,lax,2014,first_stop_job,2,07:20,_job_work at Poppyburrow
+1,14,fighter,lax,2014,first_sight,2,12:35,grassland-the-dandelion-drift
+1,14,fighter,lax,2014,region_5,2,12:35,Windbottom
+1,14,fighter,lax,2014,calling,2,19:40,bloomcaller
+1,14,fighter,lax,2014,job_step_hand_in,2,00:30+1d,
+1,15,mender,lax,2015,first_delve,2,12:15,
+1,15,mender,lax,2015,entered_delve,2,12:15,Beaverdam Tunnels
+1,15,mender,lax,2015,left_start_region,2,18:35,to region 2
+1,15,mender,lax,2015,region_2,2,18:35,Larkbrook
+1,17,palkeeper,lax,2017,built_kitchen,2,15:00,
+1,17,palkeeper,lax,2017,place_found,2,17:20,Mossgate (village)
+1,19,homebody,lax,2019,place_found,2,09:00,Cattailmere (village)
