@@ -32,7 +32,7 @@ $lid = (int)$l['id'];
 $dw = (int)q_val("SELECT id FROM items WHERE slug = 'driftwood'");
 $cmd = $argv[2] ?? '';
 if ($cmd === 'setup') {
-    foreach (['stop_marks_open' => '1', 'stop_jobs_on' => '1', 'stop_art_states_open' => '1', 'repair_items_on' => '1', 'game_clock_on' => '1'] as $k => $v) set_setting($k, $v);
+    foreach (['stop_marks_open' => '1', 'stop_jobs_on' => '1', 'stop_art_states_open' => '1', 'repair_items_on' => '1', 'game_clock_on' => '1', 'event_chance' => '100000'] as $k => $v) set_setting($k, $v);
     q("UPDATE expeditions SET status = 'done' WHERE user_id = ? AND status = 'active'", [$uid]);
     q('UPDATE users SET location_id = ?, region_id = ?, energy = 30, tour_step = 0, guest = 0, game_minute = 600, carry_minutes = 0 WHERE id = ?', [$lid, (int)$l['region_id'], $uid]);
     foreach (['stop_prog', 'stop_marks', 'stop_log'] as $t) q("DELETE FROM $t WHERE user_id = ?", [$uid]);
@@ -51,7 +51,7 @@ if ($cmd === 'state') {
         (int)q_val('SELECT xp FROM users WHERE id = ?', [$uid]), (int)q_val('SELECT energy FROM users WHERE id = ?', [$uid]), $n('meter:repairs'), $rows('job_bring'), $rows('job_work')]), "\n"; exit;
 }
 if ($cmd === 'oldworld') {   // an old world: sprout at an NA village (tier 1, not home) with Repairs held at 99, gate 100 unpaid, one of Wren's free crates left, no job rows yet. Prints the location id.
-    foreach (['stop_marks_open' => '1', 'stop_jobs_on' => '1', 'stop_art_states_open' => '1', 'repair_items_on' => '1', 'repair_free_gates' => '4', 'game_clock_on' => '1'] as $k => $v) set_setting($k, $v);
+    foreach (['stop_marks_open' => '1', 'stop_jobs_on' => '1', 'stop_art_states_open' => '1', 'repair_items_on' => '1', 'repair_free_gates' => '4', 'game_clock_on' => '1', 'event_chance' => '100000'] as $k => $v) set_setting($k, $v);
     $o = q_one("SELECT l.* FROM locations l JOIN regions g ON g.id = l.region_id WHERE g.code = 'NA' AND l.kind = 'village' AND l.id <> ? ORDER BY l.id LIMIT 1", [$home]);
     $oid = (int)$o['id'];
     q("UPDATE expeditions SET status = 'done' WHERE user_id = ? AND status = 'active'", [$uid]);
