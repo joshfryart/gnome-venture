@@ -376,3 +376,6 @@ world,bot,role,profile,seed,first,day,clock,detail
 1,13,explorer,lax,2013,journey_step_defeat,74,12:20,
 1,10,generalist,lax,2010,level_30,80,13:00,
 1,17,palkeeper,lax,2017,level_20,80,06:00,
+1,11,gardener,lax,2011,built_compost_bin,83,06:00,
+1,11,gardener,lax,2011,compost_heap_fed,83,08:00,
+1,18,townsfolk,lax,2018,level_20,85,09:30,

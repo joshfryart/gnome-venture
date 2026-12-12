@@ -715,3 +715,11 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,0,generalist,strict,3000,job_step_finish,44,18:30,
 0,2,generalist,uncaring,3002,journey_step_escort,44,22:10,
 0,6,cook,strict,3006,built_beehive,44,16:58,
+0,15,mender,strict,3015,job_step_finish,44,10:35,
+0,17,mender,uncaring,3017,job_step_finish,44,08:24,
+0,2,generalist,uncaring,3002,calling_start,45,08:00,thornblade
+0,3,gardener,strict,3003,calling_start,45,06:00,thornblade
+0,11,explorer,uncaring,3011,village_quest_start,45,00:50+1d,ca-v22-frondthorpe
+0,18,trader,strict,3018,region_1,46,10:30,Poppyburrow
+0,0,generalist,strict,3000,pantry_added,47,10:19,
+0,9,explorer,strict,3009,made_rope,47,17:40,rope-cattail
