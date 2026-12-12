@@ -141,3 +141,14 @@ world,bot,role,profile,seed,first,day,clock,detail
 1,17,palkeeper,lax,2017,built_kitchen,2,15:00,
 1,17,palkeeper,lax,2017,place_found,2,17:20,Mossgate (village)
 1,19,homebody,lax,2019,place_found,2,09:00,Cattailmere (village)
+1,19,homebody,lax,2019,built_kitchen,2,11:20,
+1,19,homebody,lax,2019,axe_bought,2,17:20,"Mossbottom, from Honeybrook"
+1,19,homebody,lax,2019,mulched,2,19:40,
+1,10,generalist,lax,2010,jigsaw_solved_expert,3,07:20,jig-thornacre in 1080 s
+1,11,gardener,lax,2011,stop_mended,3,07:10,Cloverholt
+1,11,gardener,lax,2011,built_kitchen,3,07:50,
+1,12,cook,lax,2012,place_found,3,21:55,Acornby (village)
+1,14,fighter,lax,2014,level_10,3,21:00,
+1,15,mender,lax,2015,level_5,3,11:10,
+1,15,mender,lax,2015,region_1,3,18:50,Poppyburrow
+1,17,palkeeper,lax,2017,stop_mended,3,07:30,Cloverholt

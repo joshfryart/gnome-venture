@@ -211,3 +211,33 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,14,fighter,uncaring,3014,place_found,1,07:10,Flintcove (village)
 0,15,mender,strict,3015,place_found,1,06:20,Granitegate (village)
 0,15,mender,strict,3015,soil_improved,1,09:10,
+0,15,mender,strict,3015,first_road,1,17:10,
+0,15,mender,strict,3015,sleep_away_from_home,2,06:00,inn_pay at The Maplewold Market
+0,16,mender,lax,3016,first_planting,1,20:50,
+0,16,mender,lax,3016,soil_improved,1,20:50,
+0,16,mender,lax,3016,left_start_region,1,23:20,to region 5
+0,16,mender,lax,3016,region_5,1,23:20,Windbottom
+0,17,mender,uncaring,3017,region_1,1,07:20,Poppyburrow
+0,17,mender,uncaring,3017,first_sight,1,20:55,232-berrypatch
+0,19,trader,lax,3019,first_road,1,17:20,
+0,19,trader,lax,3019,first_fight,1,17:20,
+0,19,trader,lax,3019,first_fight_won,1,17:20,garden-snail
+0,19,trader,lax,3019,sleep_away_from_home,2,06:00,inn_pay at The Maplewold Market
+0,0,generalist,strict,3000,place_found,2,09:10,Mossgate (village)
+0,0,generalist,strict,3000,first_fight,2,09:55,
+0,0,generalist,strict,3000,first_fight_won,2,09:55,garden-snail
+0,0,generalist,strict,3000,jigsaw_solved_advanced,2,10:35,jig-thornacre in 480 s
+0,0,generalist,strict,3000,puzzle_pal_released,2,10:35,jig-thornacre
+0,0,generalist,strict,3000,first_sight,2,13:55,grassland-the-sleepy-windmill
+0,0,generalist,strict,3000,first_pal_found,2,15:25,
+0,0,generalist,strict,3000,soil_improved,2,18:25,
+0,2,generalist,uncaring,3002,jigsaw_solved_expert,2,07:00,jig-spicepeak in 2160 s
+0,2,generalist,uncaring,3002,mulched,2,09:00,
+0,4,gardener,lax,3004,place_found,2,11:35,Mossgate (village)
+0,5,gardener,uncaring,3005,first_planting,2,06:00,
+0,6,cook,strict,3006,built_kitchen,2,07:00,
+0,6,cook,strict,3006,first_cook,2,09:00,meadowsweet-tea
+0,7,cook,lax,3007,first_craft,2,12:30,mushroom-leaf-mould
+0,9,explorer,strict,3009,first_stop_job,2,11:05,_job_work at Cloverholt
+0,10,explorer,lax,3010,left_start_region,2,16:15,to region 5
+0,10,explorer,lax,3010,region_5,2,16:15,Windbottom

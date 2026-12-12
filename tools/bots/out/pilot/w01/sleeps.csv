@@ -109,3 +109,5 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 1,17,mender,uncaring,1017,11,inn_pay,1475,00:35,48,50,A short night in a proper bed. A new day  with about 90% of a full rest. Day 12  06:00 (+5,90,48,48,ok
 1,18,trader,strict,1018,11,inn_chores,1290,21:30,16,31,A short night after the chores. A new day  with about 91% of a full rest. Day 12  06:00 (+,91,28,28,ok
 1,19,trader,lax,1019,11,inn_chores,1460,00:20,25,25,🏅 +1 × Oats (🍪 Oatcake for the Road) A short night after the chores. A new day  with about,44,25,25,ok
+1,10,explorer,lax,1010,12,inn_pay,1485,00:45,40,52,A short night in a proper bed. A new day  with about 87% of a full rest. Day 13  06:00 (+5,87,45,45,ok
+1,11,explorer,uncaring,1011,12,home_sleep,650,10:50,0,30,You sleep soundly. A new day: energy full. Day 13  06:00 (+19 h 10 min) · ⚡ 0 → 30 (+30) ·,100,30,30,ok
