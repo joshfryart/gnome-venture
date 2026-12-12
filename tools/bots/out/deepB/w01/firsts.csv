@@ -118,3 +118,21 @@ world,bot,role,profile,seed,first,day,clock,detail
 1,11,gardener,lax,2011,first_explore,1,07:20,
 1,11,gardener,lax,2011,first_wander,1,07:20,
 1,11,gardener,lax,2011,place_found,1,08:00,Iciclecrest (village)
+1,13,explorer,lax,2013,place_found,1,11:50,Pebblestead (village)
+1,13,explorer,lax,2013,left_start_region,1,12:20,to region 5
+1,13,explorer,lax,2013,region_5,1,12:20,Windbottom
+1,13,explorer,lax,2013,sleep_away_from_home,2,06:00,inn_pay at Windbottom
+1,14,fighter,lax,2014,level_5,1,15:20,
+1,14,fighter,lax,2014,region_1,1,22:15,Poppyburrow
+1,15,mender,lax,2015,first_sight,1,01:10+1d,236-haywagon
+1,16,trader,lax,2016,place_found,1,08:30,Orchiddell (village)
+1,17,palkeeper,lax,2017,first_sight,1,06:40,236-haywagon
+1,18,townsfolk,lax,2018,first_explore,1,20:10,
+1,18,townsfolk,lax,2018,first_wander,1,20:10,
+1,14,fighter,lax,2014,first_stop_job,2,07:20,_job_work at Poppyburrow
+1,14,fighter,lax,2014,first_sight,2,12:35,grassland-the-dandelion-drift
+1,14,fighter,lax,2014,region_5,2,12:35,Windbottom
+1,14,fighter,lax,2014,calling,2,19:40,bloomcaller
+1,14,fighter,lax,2014,job_step_hand_in,2,00:30+1d,
+1,15,mender,lax,2015,first_delve,2,12:15,
+1,15,mender,lax,2015,entered_delve,2,12:15,Beaverdam Tunnels

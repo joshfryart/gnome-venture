@@ -12,3 +12,15 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 1,10,generalist,lax,2010,2,inn_pay,1490,00:50,0,16,A short night in a proper bed. A new day  with about 86% of a full rest. Day 3  06:00 (+5 ,86,13,13,ok
 1,11,gardener,lax,2011,2,home_sleep,1090,18:10,2,11,You sleep soundly. A new day: energy full. Day 3  06:00 (+11 h 50 min) · ⚡ 2 → 11 (+9),100,11,11,ok
 1,12,cook,lax,2012,2,inn_chores,1555,01:55,0,11,A short night after the chores. A new day  with about 18% of a full rest. Day 3  06:00 (+4,18,1,1,ok
+1,13,explorer,lax,2013,2,inn_pay,1500,01:00,5,15,A short night in a proper bed. A new day  with about 83% of a full rest. Day 3  06:00 (+5 ,83,12,12,ok
+1,14,fighter,lax,2014,2,inn_pay,1455,00:15,3,32,A short night in a proper bed. A new day  with about 95% of a full rest. Day 3  06:00 (+5 ,95,30,30,ok
+1,15,mender,lax,2015,2,inn_pay,1550,01:50,1,21,A short night in a proper bed. A new day  with about 69% of a full rest. Day 3  06:00 (+4 ,69,14,14,ok
+1,16,trader,lax,2016,2,inn_pay,1450,00:10,5,15,A short night in a proper bed. A new day  with about 97% of a full rest. Day 3  06:00 (+5 ,97,14,14,ok
+1,17,palkeeper,lax,2017,2,home_sleep,1520,01:20,2,15,A short night in bed. A new day  with about 77% of a full rest. Day 3  06:00 (+4 h 40 min),77,11,11,ok
+1,18,townsfolk,lax,2018,2,inn_pay,1480,00:40,0,15,A short night in a proper bed. A new day  with about 88% of a full rest. Day 3  06:00 (+5 ,88,13,13,ok
+1,19,homebody,lax,2019,2,home_sleep,690,11:30,0,12,You sleep soundly. A new day: energy full. Day 3  06:00 (+18 h 30 min) · ⚡ 0 → 12 (+12),100,12,12,ok
+1,10,generalist,lax,2010,3,home_sleep,1545,01:45,3,21,A short night in bed. A new day  with about 70% of a full rest. Day 4  06:00 (+4 h 15 min),70,14,14,ok
+1,11,gardener,lax,2011,3,home_sleep,1470,00:30,1,16,A short night in bed. A new day  with about 91% of a full rest. Day 4  06:00 (+5 h 30 min),91,14,14,ok
+1,12,cook,lax,2012,3,inn_chores,1535,01:35,3,16,A short night after the chores. A new day  with about 23% of a full rest. Day 4  06:00 (+4,23,3,3,ok
+1,13,explorer,lax,2013,3,inn_pay,1540,01:40,1,15,A short night in a proper bed. A new day  with about 72% of a full rest. Day 4  06:00 (+4 ,72,10,10,ok
+1,14,fighter,lax,2014,3,inn_pay,1470,00:30,3,46,A short night in a proper bed. A new day  with about 91% of a full rest. Day 4  06:00 (+5 ,91,41,41,ok

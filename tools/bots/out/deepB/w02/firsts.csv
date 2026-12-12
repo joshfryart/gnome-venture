@@ -107,3 +107,28 @@ world,bot,role,profile,seed,first,day,clock,detail
 2,29,homebody,uncaring,2029,place_found,2,08:20,Mossgate (village)
 2,29,homebody,uncaring,2029,soil_improved,2,08:20,
 2,29,homebody,uncaring,2029,first_sight,2,11:00,236-haywagon
+2,24,fighter,uncaring,2024,level_5,3,08:10,
+2,24,fighter,uncaring,2024,calling,3,15:30,wayfinder
+2,24,fighter,uncaring,2024,region_1,3,19:15,Honeybrook
+2,25,mender,uncaring,2025,first_sight,3,09:40,grassland-the-dandelion-drift
+2,26,trader,uncaring,2026,stop_mended,3,09:40,Cloverholt
+2,27,palkeeper,uncaring,2027,first_sight,3,07:45,pondmill
+2,27,palkeeper,uncaring,2027,jigsaw_solved_expert,3,10:30,jig-blossomreach in 1296 s
+2,27,palkeeper,uncaring,2027,puzzle_pal_released,3,10:30,jig-blossomreach
+2,27,palkeeper,uncaring,2027,sleep_away_from_home,4,06:00,inn_pay at The Maplewold Market
+2,29,homebody,uncaring,2029,jigsaw_solved_advanced,3,15:45,jig-greatcanopy in 480 s
+2,29,homebody,uncaring,2029,puzzle_pal_released,3,15:45,jig-greatcanopy
+2,29,homebody,uncaring,2029,sleep_away_from_home,4,06:00,inn_pay at The Maplewold Market
+2,20,generalist,uncaring,2020,jigsaw_solved_advanced,4,13:10,jig-maizehollow in 672 s
+2,22,cook,uncaring,2022,stop_mended,4,07:30,Honeybrook
+2,24,fighter,uncaring,2024,first_stop_job,4,07:00,_job_work at Cloverholt
+2,24,fighter,uncaring,2024,first_delve,4,10:40,
+2,24,fighter,uncaring,2024,entered_delve,4,10:40,Beaverdam Tunnels
+2,24,fighter,uncaring,2024,region_2,4,15:05,Larkbrook
+2,25,mender,uncaring,2025,soil_improved,4,06:00,
+2,25,mender,uncaring,2025,place_found,4,10:00,Birchhollow (village)
+2,27,palkeeper,uncaring,2027,first_pal_found,4,06:40,
+2,27,palkeeper,uncaring,2027,jigsaw_solved_advanced,4,09:10,jig-greatcanopy in 480 s
+2,27,palkeeper,uncaring,2027,jigsaw_solved_easy,4,09:10,jig-greatcanopy in 168 s
+2,29,homebody,uncaring,2029,jigsaw_solved_expert,4,14:35,jig-maizehollow in 1080 s
+2,29,homebody,uncaring,2029,catfish_played,4,20:50,
