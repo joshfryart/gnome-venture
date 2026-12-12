@@ -23,3 +23,9 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 2,21,gardener,uncaring,2021,3,inn_pay,635,10:35,0,15,A proper bed. A new day: energy full. Day 4  06:00 (+19 h 25 min) · ⚡ 0 → 15 (+15) · ❤️ +4,100,15,15,ok
 2,22,cook,uncaring,2022,3,home_sleep,600,10:00,0,10,You sleep soundly. A new day: energy full. Day 4  06:00 (+20 h) · ⚡ 0 → 10 (+10),100,10,10,ok
 2,23,explorer,uncaring,2023,3,home_sleep,720,12:00,0,15,You sleep soundly. A new day: energy full. Day 4  06:00 (+18 h) · ⚡ 0 → 15 (+15) · ❤️ +13 ,100,15,15,ok
+2,24,fighter,uncaring,2024,3,inn_pay,1080,18:00,0,26,A proper bed. A new day: energy full. Day 4  06:00 (+12 h) · ⚡ 0 → 26 (+26),100,26,26,ok
+2,25,mender,uncaring,2025,3,home_sleep,720,12:00,0,15,You sleep soundly. A new day: energy full. Day 4  06:00 (+18 h) · ⚡ 0 → 15 (+15),100,15,15,ok
+2,26,trader,uncaring,2026,3,home_sleep,730,12:10,0,15,You sleep soundly. A new day: energy full. Day 4  06:00 (+17 h 50 min) · ⚡ 0 → 15 (+15) · ,100,15,15,ok
+2,27,palkeeper,uncaring,2027,3,home_sleep,710,11:50,0,10,You sleep soundly. A new day: energy full. Day 4  06:00 (+18 h 10 min) · ⚡ 0 → 10 (+10),100,10,10,ok
+2,28,townsfolk,uncaring,2028,3,inn_pay,945,15:45,0,15,A proper bed. A new day: energy full. Day 4  06:00 (+14 h 15 min) · ⚡ 0 → 15 (+15) · ❤️ +1,100,15,15,ok
+2,29,homebody,uncaring,2029,3,home_sleep,700,11:40,0,15,You sleep soundly. A new day: energy full. Day 4  06:00 (+18 h 20 min) · ⚡ 0 → 15 (+15) · ,100,15,15,ok

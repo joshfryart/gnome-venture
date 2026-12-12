@@ -93,3 +93,22 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,8,townsfolk,strict,2008,sleep_away_from_home,1,06:00,inn_pay at The Maplewold Market
 0,8,townsfolk,strict,2008,first_sleep,1,06:00,inn_pay
 0,9,homebody,strict,2009,first_planting,0,06:00,
+0,9,homebody,strict,2009,catfish_played,0,08:50,
+0,9,homebody,strict,2009,first_road,0,08:50,
+0,9,homebody,strict,2009,first_fight,0,09:05,
+0,9,homebody,strict,2009,first_fight_won,0,09:05,garden-snail
+0,9,homebody,strict,2009,jigsaw_solved_expert,0,09:05,jig-maizehollow in 1296 s
+0,9,homebody,strict,2009,puzzle_pal_released,0,09:05,jig-maizehollow
+0,9,homebody,strict,2009,first_explore,0,10:20,
+0,9,homebody,strict,2009,first_wander,0,10:20,
+0,9,homebody,strict,2009,jigsaw_solved_advanced,0,10:20,jig-mistmoor in 672 s
+0,9,homebody,strict,2009,first_pal_found,0,11:15,
+0,9,homebody,strict,2009,first_stop_job,0,12:15,_job_work at Poppyburrow
+0,9,homebody,strict,2009,place_found,0,13:35,Aurora Camp (haven)
+0,9,homebody,strict,2009,soil_improved,0,18:20,
+0,9,homebody,strict,2009,jigsaw_solved_easy,0,18:20,jig-greatcanopy in 240 s
+0,9,homebody,strict,2009,first_sleep,1,06:00,home_sleep
+0,0,generalist,strict,2000,first_sight,1,14:15,232-beehive
+0,0,generalist,strict,2000,catfish_played,1,14:45,
+0,1,gardener,strict,2001,first_sight,1,08:00,grassland-the-sleepy-windmill
+0,2,cook,strict,2002,place_found,1,06:20,Granitegate (village)

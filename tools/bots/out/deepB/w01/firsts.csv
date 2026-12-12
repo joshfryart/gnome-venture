@@ -100,3 +100,21 @@ world,bot,role,profile,seed,first,day,clock,detail
 1,19,homebody,lax,2019,puzzle_pal_released,0,08:00,jig-olivewhistle
 1,19,homebody,lax,2019,first_pal_found,0,08:00,
 1,19,homebody,lax,2019,jigsaw_solved_expert,0,08:30,jig-rainroot in 1080 s
+1,19,homebody,lax,2019,soil_improved,0,10:30,
+1,19,homebody,lax,2019,first_explore,0,14:50,
+1,19,homebody,lax,2019,first_wander,0,14:50,
+1,19,homebody,lax,2019,first_sleep,1,06:00,home_sleep
+1,10,generalist,lax,2010,jigsaw_solved_easy,1,06:00,jig-sunsprinkle in 216 s
+1,10,generalist,lax,2010,jigsaw_solved_advanced,1,06:00,jig-greatcanopy in 576 s
+1,10,generalist,lax,2010,puzzle_pal_released,1,06:00,jig-greatcanopy
+1,10,generalist,lax,2010,catfish_played,1,06:00,
+1,10,generalist,lax,2010,first_pal_found,1,11:00,
+1,10,generalist,lax,2010,first_road,1,12:00,
+1,10,generalist,lax,2010,first_fight,1,12:00,
+1,10,generalist,lax,2010,first_fight_won,1,12:00,garden-snail
+1,10,generalist,lax,2010,first_sight,1,12:10,232-picnicrise
+1,10,generalist,lax,2010,place_found,1,16:35,Snowcombe (village)
+1,10,generalist,lax,2010,sleep_away_from_home,2,06:00,inn_pay at Poppyburrow
+1,11,gardener,lax,2011,first_explore,1,07:20,
+1,11,gardener,lax,2011,first_wander,1,07:20,
+1,11,gardener,lax,2011,place_found,1,08:00,Iciclecrest (village)

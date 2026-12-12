@@ -100,3 +100,10 @@ world,bot,role,profile,seed,first,day,clock,detail
 2,20,generalist,uncaring,2020,first_pal_found,2,14:20,
 2,21,gardener,uncaring,2021,soil_improved,2,06:00,
 2,24,fighter,uncaring,2024,place_found,2,07:30,Sleetford (village)
+2,25,mender,uncaring,2025,first_planting,2,07:00,
+2,27,palkeeper,uncaring,2027,first_stop_job,2,11:00,_job_work at Poppyburrow
+2,27,palkeeper,uncaring,2027,first_explore,2,11:40,
+2,27,palkeeper,uncaring,2027,first_wander,2,11:40,
+2,29,homebody,uncaring,2029,place_found,2,08:20,Mossgate (village)
+2,29,homebody,uncaring,2029,soil_improved,2,08:20,
+2,29,homebody,uncaring,2029,first_sight,2,11:00,236-haywagon

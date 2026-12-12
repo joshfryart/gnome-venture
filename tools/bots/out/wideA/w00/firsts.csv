@@ -126,3 +126,14 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,12,fighter,strict,3012,left_start_region,0,16:45,to region 5
 0,12,fighter,strict,3012,region_5,0,16:45,Windbottom
 0,12,fighter,strict,3012,first_sight,0,20:25,grassland-the-shepherd-s-wall
+0,12,fighter,strict,3012,sleep_away_from_home,1,06:00,inn_pay at Windburrow
+0,12,fighter,strict,3012,first_sleep,1,06:00,inn_pay
+0,13,fighter,lax,3013,first_explore,0,06:20,
+0,13,fighter,lax,3013,first_wander,0,06:20,
+0,13,fighter,lax,3013,first_fight,0,06:40,
+0,13,fighter,lax,3013,first_fight_won,0,06:40,garden-snail
+0,13,fighter,lax,3013,first_road,0,07:10,
+0,13,fighter,lax,3013,job_step_deliver,0,13:05,
+0,13,fighter,lax,3013,first_stop_job,0,15:00,_job_work at Poppyburrow
+0,13,fighter,lax,3013,left_start_region,0,15:30,to region 2
+0,13,fighter,lax,3013,region_2,0,15:30,Larkbrook
