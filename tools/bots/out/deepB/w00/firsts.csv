@@ -181,3 +181,86 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,5,mender,strict,2005,region_5,6,12:30,Windbottom
 0,6,trader,strict,2006,mulched,6,06:00,
 0,6,trader,strict,2006,first_sight,6,06:25,pondmill
+0,7,palkeeper,strict,2007,level_5,6,08:10,
+0,3,explorer,strict,2003,job_step_hand_in,7,14:33,
+0,4,fighter,strict,2004,first_delve,7,09:30,
+0,4,fighter,strict,2004,entered_delve,7,09:30,Beaverdam Tunnels
+0,6,trader,strict,2006,job_step_deliver,7,19:25,
+0,8,townsfolk,strict,2008,level_5,7,11:40,
+0,8,townsfolk,strict,2008,calling,7,16:10,wayfinder
+0,9,homebody,strict,2009,level_5,7,06:30,
+0,1,gardener,strict,2001,built_kitchen,8,06:00,
+0,1,gardener,strict,2001,job_step_deliver,8,19:25,
+0,4,fighter,strict,2004,job_step_deliver,8,08:00,
+0,7,palkeeper,strict,2007,calling,8,13:52,seedkeeper
+0,0,generalist,strict,2000,level_5,9,14:50,
+0,1,gardener,strict,2001,axe_bought,9,06:00,"Mossbottom, from Honeybrook"
+0,1,gardener,strict,2001,made_timber-plank,9,08:40,timber-plank-birch
+0,1,gardener,strict,2001,first_craft,9,08:40,timber-plank
+0,1,gardener,strict,2001,job_step_hand_in,9,10:35,
+0,1,gardener,strict,2001,level_5,9,14:39,
+0,1,gardener,strict,2001,calling,9,16:39,rootwarden
+0,2,cook,strict,2002,stop_mended,9,07:00,Cloverholt
+0,3,explorer,strict,2003,calling,9,11:28,rootwarden
+0,4,fighter,strict,2004,calling_start,9,06:00,wayfinder
+0,4,fighter,strict,2004,lair_boss_beaten,9,13:55,boss-lm-na-4-lair-den-of-the-great-white-owl
+0,5,mender,strict,2005,job_step_hand_in,9,09:25,
+0,6,trader,strict,2006,job_step_hand_in,9,13:50,
+0,7,palkeeper,strict,2007,built_snail_jar,9,12:58,
+0,9,homebody,strict,2009,first_sight,9,07:24,haybales
+0,9,homebody,strict,2009,calling,9,07:34,wayfinder
+0,9,homebody,strict,2009,sleep_away_from_home,10,06:00,inn_pay at The Maplewold Market
+0,0,generalist,strict,2000,calling,10,09:40,thornblade
+0,0,generalist,strict,2000,first_craft,10,11:05,shell-meal-plate
+0,2,cook,strict,2002,axe_bought,10,11:00,"Mossbottom, from Cloverholt"
+0,2,cook,strict,2002,made_timber-plank,10,12:10,timber-plank-birch
+0,2,cook,strict,2002,job_step_hand_in,10,12:40,
+0,6,trader,strict,2006,stop_mended,10,07:00,Honeybrook
+0,6,trader,strict,2006,level_5,10,07:50,
+0,6,trader,strict,2006,calling,10,16:20,bloomcaller
+0,7,palkeeper,strict,2007,left_start_region,10,11:28,to region 2
+0,7,palkeeper,strict,2007,region_2,10,11:28,Larkbrook
+0,1,gardener,strict,2001,built_rain_barrel,11,12:19,
+0,2,cook,strict,2002,built_rain_barrel,11,10:10,
+0,2,cook,strict,2002,calling,11,17:30,seedkeeper
+0,4,fighter,strict,2004,level_20,11,19:10,
+0,5,mender,strict,2005,stop_mended,11,09:30,Poppyburrow
+0,0,generalist,strict,2000,first_delve,12,06:40,
+0,0,generalist,strict,2000,entered_delve,12,06:40,Sea-cave Smugglers' Run
+0,3,explorer,strict,2003,left_start_region,12,14:43,to region 2
+0,3,explorer,strict,2003,region_2,12,14:43,Larkbrook
+0,5,mender,strict,2005,level_10,12,15:35,
+0,9,homebody,strict,2009,built_rain_barrel,12,15:02,
+0,9,homebody,strict,2009,built_compost_bin,12,15:02,
+0,9,homebody,strict,2009,compost_heap_fed,12,15:02,
+0,0,generalist,strict,2000,region_1,13,11:50,Honeybrook
+0,1,gardener,strict,2001,built_worm_farm,13,17:03,
+0,1,gardener,strict,2001,built_root_cellar,13,17:03,
+0,2,cook,strict,2002,pantry_added,13,17:05,
+0,2,cook,strict,2002,job_step_deliver,13,17:05,
+0,0,generalist,strict,2000,built_kitchen,14,10:14,
+0,0,generalist,strict,2000,first_cook,14,10:14,meadowsweet-tea
+0,1,gardener,strict,2001,pantry_added,14,10:10,
+0,2,cook,strict,2002,first_pantry,14,06:50,tomato-passata
+0,5,mender,strict,2005,mulched,14,09:24,
+0,6,trader,strict,2006,left_start_region,14,13:10,to region 5
+0,6,trader,strict,2006,region_5,14,13:10,Windbottom
+0,7,palkeeper,strict,2007,job_step_deliver,14,17:00,
+0,9,homebody,strict,2009,pantry_added,14,09:20,
+0,7,palkeeper,strict,2007,region_1,15,14:20,Poppyburrow
+0,1,gardener,strict,2001,built_compost_bin,16,11:38,
+0,1,gardener,strict,2001,compost_heap_fed,16,14:22,
+0,7,palkeeper,strict,2007,built_butterfly_bush,16,07:00,
+0,7,palkeeper,strict,2007,level_10,16,08:30,
+0,7,palkeeper,strict,2007,first_craft,16,10:34,beeswax-candles
+0,7,palkeeper,strict,2007,first_alchemy,16,15:29,aug-hide-binding
+0,0,generalist,strict,2000,level_10,17,14:12,
+0,0,generalist,strict,2000,region_2,17,14:12,Larkbrook
+0,0,generalist,strict,2000,job_step_hand_in,17,20:47,
+0,1,gardener,strict,2001,left_start_region,17,09:34,to region 5
+0,1,gardener,strict,2001,region_5,17,09:34,Windbottom
+0,5,mender,strict,2005,pick_bought,17,19:30,"Mossbottom, from Honeybrook"
+0,5,mender,strict,2005,axe_bought,17,19:30,"Mossbottom, from Honeybrook"
+0,6,trader,strict,2006,region_1,17,08:00,Honeybrook
+0,7,palkeeper,strict,2007,first_cook,17,08:00,meadowsweet-tea
+0,0,generalist,strict,2000,axe_bought,18,20:00,"Mossbottom, from Poppyburrow"

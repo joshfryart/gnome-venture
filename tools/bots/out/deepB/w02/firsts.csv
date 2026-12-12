@@ -190,3 +190,91 @@ world,bot,role,profile,seed,first,day,clock,detail
 2,23,explorer,uncaring,2023,first_lair,9,11:00,
 2,23,explorer,uncaring,2023,entered_lair,9,11:00,Den of the Great White Owl
 2,23,explorer,uncaring,2023,sleep_away_from_home,10,06:00,inn_pay at The Maplewold Market
+2,24,fighter,uncaring,2024,lair_boss_beaten,9,13:30,boss-lm-na-4-lair-den-of-the-great-white-owl
+2,27,palkeeper,uncaring,2027,built_snail_jar,9,19:23,
+2,20,generalist,uncaring,2020,calling,10,19:30,brewroot
+2,22,cook,uncaring,2022,first_alchemy,10,18:40,aug-ooze-salve
+2,22,cook,uncaring,2022,level_5,10,19:30,
+2,23,explorer,uncaring,2023,calling,10,17:50,rootwarden
+2,26,trader,uncaring,2026,level_5,10,07:15,
+2,27,palkeeper,uncaring,2027,level_5,10,07:20,
+2,29,homebody,uncaring,2029,first_pal_found,10,07:50,
+2,29,homebody,uncaring,2029,mulched,10,07:50,
+2,21,gardener,uncaring,2021,built_rain_barrel,11,06:20,
+2,21,gardener,uncaring,2021,built_root_cellar,11,06:20,
+2,21,gardener,uncaring,2021,pantry_added,11,06:20,
+2,22,cook,uncaring,2022,axe_bought,11,16:45,"Mossbottom, from Honeybrook"
+2,24,fighter,uncaring,2024,calling_start,11,06:00,wayfinder
+2,22,cook,uncaring,2022,made_timber-plank,12,06:15,timber-plank-birch
+2,22,cook,uncaring,2022,built_rain_barrel,12,10:55,
+2,22,cook,uncaring,2022,job_step_hand_in,12,12:45,
+2,25,mender,uncaring,2025,job_step_hand_in,12,10:40,
+2,25,mender,uncaring,2025,level_10,12,14:09,
+2,26,trader,uncaring,2026,calling,12,12:00,seedkeeper
+2,27,palkeeper,uncaring,2027,built_kitchen,12,14:32,
+2,27,palkeeper,uncaring,2027,built_butterfly_bush,12,15:02,
+2,29,homebody,uncaring,2029,stop_mended,12,09:30,Cloverholt
+2,23,explorer,uncaring,2023,left_start_region,13,07:20,to region 2
+2,23,explorer,uncaring,2023,region_2,13,07:20,Larkbrook
+2,23,explorer,uncaring,2023,first_delve,13,09:30,
+2,23,explorer,uncaring,2023,entered_delve,13,09:30,Jaguar Root Caves
+2,27,palkeeper,uncaring,2027,job_step_deliver,13,07:50,
+2,27,palkeeper,uncaring,2027,calling,13,10:15,wayfinder
+2,29,homebody,uncaring,2029,level_5,13,06:00,
+2,29,homebody,uncaring,2029,built_kitchen,13,06:00,
+2,22,cook,uncaring,2022,pantry_added,14,06:30,
+2,23,explorer,uncaring,2023,region_1,14,13:30,Poppyburrow
+2,28,townsfolk,uncaring,2028,job_step_deliver,14,15:10,
+2,29,homebody,uncaring,2029,built_snail_jar,14,06:10,
+2,29,homebody,uncaring,2029,built_rain_barrel,14,06:10,
+2,20,generalist,uncaring,2020,first_lair,15,16:55,
+2,20,generalist,uncaring,2020,entered_lair,15,16:55,Barrow of the Frost Toad
+2,21,gardener,uncaring,2021,calling,15,06:39,seedkeeper
+2,22,cook,uncaring,2022,calling,15,07:00,rootwarden
+2,29,homebody,uncaring,2029,axe_bought,15,06:10,"Mossbottom, from Cloverholt"
+2,29,homebody,uncaring,2029,made_timber-plank,15,08:55,timber-plank-birch
+2,29,homebody,uncaring,2029,first_craft,15,08:55,timber-plank
+2,29,homebody,uncaring,2029,job_step_hand_in,15,11:05,
+2,20,generalist,uncaring,2020,job_step_hand_in,16,11:00,
+2,20,generalist,uncaring,2020,level_10,16,15:35,
+2,22,cook,uncaring,2022,first_pantry,16,10:30,tomato-passata
+2,22,cook,uncaring,2022,built_tool_shed,16,10:30,
+2,28,townsfolk,uncaring,2028,region_1,16,07:00,Poppyburrow
+2,29,homebody,uncaring,2029,job_step_deliver,16,16:05,
+2,25,mender,uncaring,2025,pick_bought,17,11:38,"Mossbottom, from Cloverholt"
+2,25,mender,uncaring,2025,axe_bought,17,11:38,"Mossbottom, from Cloverholt"
+2,25,mender,uncaring,2025,made_building-stone,17,16:53,building-stone-flint
+2,25,mender,uncaring,2025,first_craft,17,16:53,building-stone
+2,25,mender,uncaring,2025,journey_stage,17,17:23,chapter 22
+2,25,mender,uncaring,2025,journey_stage_area2,17,17:23,chapter 22
+2,20,generalist,uncaring,2020,first_delve,18,23:25,
+2,20,generalist,uncaring,2020,entered_delve,18,23:25,Sea-cave Smugglers' Run
+2,21,gardener,uncaring,2021,built_worm_farm,18,08:20,
+2,23,explorer,uncaring,2023,level_10,18,13:21,
+2,25,mender,uncaring,2025,made_timber-plank,18,16:35,timber-plank-birch
+2,25,mender,uncaring,2025,made_rope,18,00:09+1d,rope-cottongrass
+2,25,mender,uncaring,2025,stop_adopted,18,01:27+1d,Larkbrook (area 2)
+2,27,palkeeper,uncaring,2027,built_ladybird_lodge,18,10:20,
+2,29,homebody,uncaring,2029,pantry_added,18,14:40,
+2,23,explorer,uncaring,2023,job_step_hand_in,19,17:44,
+2,25,mender,uncaring,2025,built_kitchen,19,18:51,
+2,25,mender,uncaring,2025,plan_meal_cooked,19,18:51,garden-salad
+2,28,townsfolk,uncaring,2028,region_5,19,11:18,Windbottom
+2,29,homebody,uncaring,2029,built_compost_bin,19,08:00,
+2,29,homebody,uncaring,2029,compost_heap_fed,19,08:00,
+2,29,homebody,uncaring,2029,calling,19,19:35,brewroot
+2,23,explorer,uncaring,2023,region_5,20,15:00,Windbottom
+2,25,mender,uncaring,2025,journey_step_escort,20,06:20,
+2,25,mender,uncaring,2025,first_cook,20,06:50,wild-berry-jam
+2,28,townsfolk,uncaring,2028,job_step_hand_in,20,23:55,
+2,28,townsfolk,uncaring,2028,level_10,20,00:45+1d,
+2,21,gardener,uncaring,2021,built_compost_bin,21,11:23,
+2,21,gardener,uncaring,2021,compost_heap_fed,21,11:23,
+2,25,mender,uncaring,2025,village_quest_start,21,15:00,ca-v22-frondthorpe
+2,28,townsfolk,uncaring,2028,soil_improved,21,09:00,
+2,28,townsfolk,uncaring,2028,mulched,21,09:00,
+2,25,mender,uncaring,2025,journey_step_defeat,22,09:35,
+2,27,palkeeper,uncaring,2027,built_quail_coop,22,19:27,
+2,20,generalist,uncaring,2020,pick_bought,23,06:25,"Mossbottom, from Mistmoor Market"
+2,20,generalist,uncaring,2020,axe_bought,23,06:25,"Mossbottom, from Mistmoor Market"
+2,20,generalist,uncaring,2020,made_building-stone,23,11:25,building-stone-flint

@@ -183,3 +183,89 @@ world,bot,role,profile,seed,first,day,clock,detail
 1,13,explorer,lax,2013,job_step_hand_in,5,11:50,
 1,14,fighter,lax,2014,first_delve,5,06:40,
 1,14,fighter,lax,2014,entered_delve,5,06:40,Sea-cave Smugglers' Run
+1,16,trader,lax,2016,job_step_deliver,5,16:00,
+1,18,townsfolk,lax,2018,place_found,5,06:50,Aurora Camp (haven)
+1,19,homebody,lax,2019,job_step_hand_in,5,17:10,
+1,13,explorer,lax,2013,level_5,6,01:40+1d,
+1,15,mender,lax,2015,stop_mended,6,14:00,Poppyburrow
+1,17,palkeeper,lax,2017,level_5,6,22:00,
+1,10,generalist,lax,2010,level_5,7,13:45,
+1,10,generalist,lax,2010,calling,7,21:05,wayfinder
+1,12,cook,lax,2012,first_alchemy,7,08:25,aug-ooze-salve
+1,12,cook,lax,2012,job_step_hand_in,7,08:55,
+1,14,fighter,lax,2014,calling_start,7,06:00,bloomcaller
+1,14,fighter,lax,2014,job_step_deliver,7,20:45,
+1,15,mender,lax,2015,job_step_hand_in,7,17:39,
+1,15,mender,lax,2015,level_10,7,22:39,
+1,16,trader,lax,2016,level_5,7,08:30,
+1,16,trader,lax,2016,region_1,7,08:30,Poppyburrow
+1,16,trader,lax,2016,soil_improved,7,21:55,
+1,17,palkeeper,lax,2017,calling,7,08:50,rootwarden
+1,18,townsfolk,lax,2018,left_start_region,7,23:05,to region 5
+1,18,townsfolk,lax,2018,region_5,7,23:05,Windbottom
+1,19,homebody,lax,2019,stop_mended,7,07:30,Honeybrook
+1,19,homebody,lax,2019,first_sight,7,11:25,232-picnicrise
+1,10,generalist,lax,2010,first_delve,8,15:30,
+1,10,generalist,lax,2010,entered_delve,8,15:30,Beaverdam Tunnels
+1,10,generalist,lax,2010,first_alchemy,8,15:45,aug-ooze-salve
+1,11,gardener,lax,2011,job_step_deliver,8,11:55,
+1,12,cook,lax,2012,region_1,8,07:30,Poppyburrow
+1,12,cook,lax,2012,built_kitchen,8,11:50,
+1,12,cook,lax,2012,first_cook,8,11:50,meadowsweet-tea
+1,13,explorer,lax,2013,region_1,8,08:00,Honeybrook
+1,13,explorer,lax,2013,calling,8,20:20,thornblade
+1,16,trader,lax,2016,calling,8,07:20,seedkeeper
+1,16,trader,lax,2016,mulched,8,09:50,
+1,16,trader,lax,2016,first_stop_job,8,17:20,_job_work at Honeybrook
+1,17,palkeeper,lax,2017,sleep_away_from_home,9,06:00,inn_pay at The Maplewold Market
+1,18,townsfolk,lax,2018,level_5,8,07:40,
+1,19,homebody,lax,2019,built_snail_jar,8,06:00,
+1,19,homebody,lax,2019,level_5,8,13:00,
+1,10,generalist,lax,2010,stop_mended,9,07:10,Poppyburrow
+1,12,cook,lax,2012,level_5,9,06:20,
+1,12,cook,lax,2012,calling,9,09:30,thornblade
+1,12,cook,lax,2012,stop_mended,9,10:30,Poppyburrow
+1,13,explorer,lax,2013,mulched,9,06:50,
+1,13,explorer,lax,2013,stop_mended,9,07:50,Honeybrook
+1,15,mender,lax,2015,job_step_deliver,9,18:40,
+1,17,palkeeper,lax,2017,job_step_deliver,9,14:45,
+1,19,homebody,lax,2019,pantry_added,9,06:30,
+1,19,homebody,lax,2019,calling,9,14:30,brewroot
+1,11,gardener,lax,2011,level_5,10,22:35,
+1,14,fighter,lax,2014,level_20,10,18:35,
+1,18,townsfolk,lax,2018,calling,10,06:20,rootwarden
+1,19,homebody,lax,2019,built_rain_barrel,10,17:25,
+1,10,generalist,lax,2010,built_rain_barrel,11,09:19,
+1,10,generalist,lax,2010,built_snail_jar,11,09:49,
+1,10,generalist,lax,2010,built_root_cellar,11,09:49,
+1,15,mender,lax,2015,pick_bought,11,10:00,"Mossbottom, from Maizehollow Market"
+1,15,mender,lax,2015,axe_bought,11,10:00,"Mossbottom, from Maizehollow Market"
+1,15,mender,lax,2015,made_timber-plank,11,10:45,timber-plank-oak
+1,15,mender,lax,2015,first_craft,11,10:45,timber-plank
+1,15,mender,lax,2015,stop_adopted,11,11:45,Poppynook (area 2)
+1,15,mender,lax,2015,made_building-stone,11,15:45,building-stone-flint
+1,15,mender,lax,2015,journey_stage,11,16:15,chapter 22
+1,15,mender,lax,2015,journey_stage_area2,11,16:15,chapter 22
+1,15,mender,lax,2015,made_rope,11,17:15,rope-cottongrass
+1,15,mender,lax,2015,village_quest_start,11,20:45,ca-v23-orchiddell
+1,15,mender,lax,2015,journey_step_escort,11,20:45,
+1,17,palkeeper,lax,2017,built_ladybird_lodge,11,06:30,
+1,17,palkeeper,lax,2017,built_quail_coop,11,07:00,
+1,17,palkeeper,lax,2017,built_butterfly_bush,11,08:20,
+1,18,townsfolk,lax,2018,region_1,11,21:20,Honeybrook
+1,10,generalist,lax,2010,region_2,12,10:13,Larkbrook
+1,14,fighter,lax,2014,lair_boss_beaten,12,11:10,boss-lm-na-4-lair-den-of-the-great-white-owl
+1,15,mender,lax,2015,journey_step_defeat,12,19:35,
+1,15,mender,lax,2015,stop_tier_1,12,22:00,Poppynook (area 2)
+1,15,mender,lax,2015,stop_handed_back,12,22:00,Poppynook
+1,18,townsfolk,lax,2018,region_2,12,14:45,Larkbrook
+1,11,gardener,lax,2011,calling,13,15:15,wayfinder
+1,16,trader,lax,2016,stop_mended,13,12:10,Poppyburrow
+1,16,trader,lax,2016,job_step_hand_in,13,16:28,
+1,19,homebody,lax,2019,job_step_deliver,13,23:25,
+1,10,generalist,lax,2010,level_10,14,23:20,
+1,11,gardener,lax,2011,axe_bought,14,08:50,
+1,11,gardener,lax,2011,built_rain_barrel,14,11:00,
+1,11,gardener,lax,2011,built_root_cellar,14,11:00,
+1,13,explorer,lax,2013,level_10,14,14:55,
+1,13,explorer,lax,2013,region_2,14,14:55,Larkbrook

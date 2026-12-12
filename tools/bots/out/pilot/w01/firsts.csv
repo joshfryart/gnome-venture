@@ -204,3 +204,30 @@ world,bot,role,profile,seed,first,day,clock,detail
 1,17,mender,uncaring,1017,level_10,11,18:35,
 1,19,trader,lax,1019,calling,11,21:20,rootwarden
 1,10,explorer,lax,1010,level_10,12,10:30,
+1,10,explorer,lax,1010,job_step_hand_in,12,13:35,
+1,11,explorer,uncaring,1011,calling,12,11:50,seedkeeper
+1,14,fighter,uncaring,1014,level_20,12,14:45,
+1,15,mender,strict,1015,soil_improved,12,19:25,
+1,15,mender,strict,1015,mulched,12,19:25,
+1,18,trader,strict,1018,soil_improved,12,16:05,
+1,18,trader,strict,1018,mulched,12,16:05,
+1,10,explorer,lax,1010,first_lair,13,20:15,
+1,10,explorer,lax,1010,entered_lair,13,20:15,Smokecap Caldera
+1,17,mender,uncaring,1017,stop_mended,13,08:40,Honeybrook
+1,12,fighter,strict,1012,stop_mended,14,11:05,Poppyburrow
+1,11,explorer,uncaring,1011,job_step_deliver,15,13:30,
+1,12,fighter,strict,1012,level_30,15,13:02,
+1,11,explorer,uncaring,1011,left_start_region,16,15:40,to region 2
+1,11,explorer,uncaring,1011,region_2,16,15:40,Larkbrook
+1,11,explorer,uncaring,1011,sleep_away_from_home,17,06:00,inn_pay at Larkbrook
+1,13,fighter,lax,1013,level_30,16,07:55,
+1,15,mender,strict,1015,pick_bought,16,08:54,"Mossbottom, from Maizehollow Market"
+1,15,mender,strict,1015,axe_bought,16,08:54,"Mossbottom, from Maizehollow Market"
+1,15,mender,strict,1015,village_quest_start,16,09:29,ca-v23-orchiddell
+1,15,mender,strict,1015,journey_step_escort,16,09:29,
+1,15,mender,strict,1015,stop_adopted,16,09:49,Poppynook (area 2)
+1,15,mender,strict,1015,made_timber-plank,16,12:34,timber-plank-birch
+1,15,mender,strict,1015,first_craft,16,12:34,timber-plank
+1,15,mender,strict,1015,made_building-stone,16,18:19,building-stone-flint
+1,15,mender,strict,1015,journey_stage,16,18:49,chapter 22
+1,15,mender,strict,1015,journey_stage_area2,16,18:49,chapter 22

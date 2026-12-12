@@ -271,3 +271,114 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,12,fighter,strict,3012,calling,3,07:45,seedkeeper
 0,12,fighter,strict,3012,first_lair,3,14:35,
 0,12,fighter,strict,3012,entered_lair,3,14:35,Den of the Great White Owl
+0,13,fighter,lax,3013,first_lair,3,10:30,
+0,13,fighter,lax,3013,entered_lair,3,10:30,Barrow of the Frost Toad
+0,13,fighter,lax,3013,level_10,3,18:45,
+0,13,fighter,lax,3013,job_step_hand_in,3,19:15,
+0,14,fighter,uncaring,3014,region_5,3,15:20,Windbottom
+0,16,mender,lax,3016,region_2,3,08:45,Larkbrook
+0,17,mender,uncaring,3017,first_planting,3,17:30,
+0,18,trader,strict,3018,place_found,3,06:20,The Sugar Shack (haven)
+0,19,trader,lax,3019,first_sight,3,07:50,236-haywagon
+0,19,trader,lax,3019,job_step_deliver,3,09:40,
+0,0,generalist,strict,3000,region_1,4,17:40,Poppyburrow
+0,2,generalist,uncaring,3002,catfish_played,4,06:00,
+0,2,generalist,uncaring,3002,place_found,4,08:30,Iciclecrest (village)
+0,2,generalist,uncaring,3002,jigsaw_solved_easy,4,09:30,jig-sunsprinkle in 192 s
+0,3,gardener,strict,3003,built_kitchen,4,13:43,
+0,4,gardener,lax,3004,soil_improved,4,06:00,
+0,4,gardener,lax,3004,mulched,4,06:00,
+0,4,gardener,lax,3004,first_stop_job,4,18:10,_job_work at Honeybrook
+0,4,gardener,lax,3004,first_sight,4,20:50,232-picnicrise
+0,5,gardener,uncaring,3005,soil_improved,4,06:00,
+0,5,gardener,uncaring,3005,mulched,4,06:00,
+0,5,gardener,uncaring,3005,place_found,4,10:00,Mossgate (village)
+0,6,cook,strict,3006,made_timber-plank,4,08:40,timber-plank-birch
+0,6,cook,strict,3006,first_craft,4,08:40,timber-plank
+0,8,cook,uncaring,3008,mulched,4,06:00,
+0,10,explorer,lax,3010,level_5,4,06:30,
+0,11,explorer,uncaring,3011,first_lair,4,14:30,
+0,11,explorer,uncaring,3011,entered_lair,4,14:30,Den of the Great White Owl
+0,12,fighter,strict,3012,region_2,4,08:55,Larkbrook
+0,12,fighter,strict,3012,first_delve,4,09:55,
+0,12,fighter,strict,3012,entered_delve,4,09:55,Jaguar Root Caves
+0,12,fighter,strict,3012,level_10,4,11:35,
+0,12,fighter,strict,3012,lair_boss_beaten,4,16:00,boss-lm-ca-4-lair-smokecap-caldera
+0,12,fighter,strict,3012,job_step_hand_in,4,18:10,
+0,14,fighter,uncaring,3014,job_step_hand_in,4,17:25,
+0,15,mender,strict,3015,region_1,4,17:50,Honeybrook
+0,15,mender,strict,3015,level_5,4,20:20,
+0,16,mender,lax,3016,place_found,4,06:30,Flintcove (village)
+0,16,mender,lax,3016,level_5,4,13:10,
+0,16,mender,lax,3016,stop_mended,4,21:30,Poppyburrow
+0,17,mender,uncaring,3017,soil_improved,4,06:00,
+0,17,mender,uncaring,3017,mulched,4,06:00,
+0,17,mender,uncaring,3017,level_5,4,09:30,
+0,18,trader,strict,3018,job_step_deliver,4,18:10,
+0,0,generalist,strict,3000,stop_mended,5,07:30,Poppyburrow
+0,0,generalist,strict,3000,first_craft,5,15:35,fern-tea
+0,1,generalist,lax,3001,level_5,5,21:30,
+0,1,generalist,lax,3001,calling,5,00:00+1d,bloomcaller
+0,4,gardener,lax,3004,job_step_deliver,5,10:05,
+0,6,cook,strict,3006,first_alchemy,5,19:23,aug-wing-fletch
+0,6,cook,strict,3006,job_step_hand_in,5,19:53,
+0,7,cook,lax,3007,place_found,5,07:20,Aurora Camp (haven)
+0,7,cook,lax,3007,first_alchemy,5,13:45,aug-wing-fletch
+0,8,cook,uncaring,3008,stop_mended,5,12:10,Cloverholt
+0,9,explorer,strict,3009,stop_mended,5,08:10,Cloverholt
+0,13,fighter,lax,3013,calling,5,00:55+1d,seedkeeper
+0,14,fighter,uncaring,3014,level_10,5,20:20,
+0,15,mender,strict,3015,region_2,5,15:50,Larkbrook
+0,18,trader,strict,3018,first_stop_job,5,07:50,_job_work at Poppyburrow
+0,2,generalist,uncaring,3002,built_kitchen,6,16:40,
+0,2,generalist,uncaring,3002,first_cook,6,17:00,meadowsweet-tea
+0,5,gardener,uncaring,3005,built_kitchen,6,06:00,
+0,6,cook,strict,3006,level_5,6,10:53,
+0,6,cook,strict,3006,built_rain_barrel,6,19:08,
+0,6,cook,strict,3006,pantry_added,6,19:08,
+0,8,cook,uncaring,3008,place_found,6,06:20,Iciclecrest (village)
+0,8,cook,uncaring,3008,sleep_away_from_home,7,06:00,inn_pay at The Maplewold Market
+0,9,explorer,strict,3009,first_delve,6,13:50,
+0,9,explorer,strict,3009,entered_delve,6,13:50,Beaverdam Tunnels
+0,9,explorer,strict,3009,level_5,6,13:50,
+0,10,explorer,lax,3010,calling,6,17:55,thornblade
+0,11,explorer,uncaring,3011,mulched,6,06:00,
+0,11,explorer,uncaring,3011,stop_mended,6,12:30,Cloverholt
+0,14,fighter,uncaring,3014,calling,6,11:55,seedkeeper
+0,15,mender,strict,3015,first_sight,6,20:10,forest-the-root-tangle-crossing
+0,0,generalist,strict,3000,first_delve,7,06:50,
+0,0,generalist,strict,3000,entered_delve,7,06:50,Beaverdam Tunnels
+0,0,generalist,strict,3000,level_5,7,06:50,
+0,0,generalist,strict,3000,first_alchemy,7,07:05,aug-ooze-salve
+0,1,generalist,lax,3001,first_craft,7,10:10,shell-meal-plate
+0,1,generalist,lax,3001,first_alchemy,7,13:05,aug-ooze-salve
+0,1,generalist,lax,3001,first_delve,7,19:40,
+0,1,generalist,lax,3001,entered_delve,7,19:40,Hollow Peak
+0,2,generalist,uncaring,3002,axe_bought,7,06:00,"Mossbottom, from Cloverholt"
+0,2,generalist,uncaring,3002,made_timber-plank,7,08:50,timber-plank-birch
+0,2,generalist,uncaring,3002,first_craft,7,08:50,timber-plank
+0,6,cook,strict,3006,first_pantry,7,07:05,tempeh
+0,6,cook,strict,3006,calling,7,09:05,rootwarden
+0,9,explorer,strict,3009,job_step_deliver,7,15:50,
+0,12,fighter,strict,3012,job_step_deliver,7,09:50,
+0,13,fighter,lax,3013,lair_boss_beaten,7,19:20,boss-lm-na-4-lair-den-of-the-great-white-owl
+0,14,fighter,uncaring,3014,first_lair,7,08:20,
+0,14,fighter,uncaring,3014,entered_lair,7,08:20,Smokecap Caldera
+0,14,fighter,uncaring,3014,first_sight,7,12:00,grassland-the-shepherd-s-wall
+0,19,trader,lax,3019,left_start_region,7,11:35,to region 2
+0,19,trader,lax,3019,region_2,7,11:35,Larkbrook
+0,0,generalist,strict,3000,job_step_deliver,8,11:24,
+0,2,generalist,uncaring,3002,stop_mended,8,07:10,Cloverholt
+0,2,generalist,uncaring,3002,job_step_hand_in,8,22:50,
+0,3,gardener,strict,3003,mulched,8,06:00,
+0,4,gardener,lax,3004,left_start_region,8,07:50,to region 2
+0,4,gardener,lax,3004,region_2,8,07:50,Larkbrook
+0,5,gardener,uncaring,3005,stop_mended,8,07:00,Cloverholt
+0,6,cook,strict,3006,sleep_away_from_home,9,06:00,inn_pay at The Maplewold Market
+0,7,cook,lax,3007,stop_mended,8,09:30,Poppyburrow
+0,8,cook,uncaring,3008,first_alchemy,8,14:25,aug-ooze-salve
+0,13,fighter,lax,3013,calling_start,8,06:00,brewroot
+0,14,fighter,uncaring,3014,first_delve,8,15:15,
+0,14,fighter,uncaring,3014,entered_delve,8,15:15,Beaverdam Tunnels
+0,15,mender,strict,3015,job_step_deliver,8,12:10,
+0,16,mender,lax,3016,job_step_hand_in,8,13:10,
