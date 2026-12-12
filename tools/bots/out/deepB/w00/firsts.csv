@@ -145,3 +145,36 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,2,cook,strict,2002,first_planting,3,11:25,
 0,3,explorer,strict,2003,stop_mended,3,07:50,Poppyburrow
 0,4,fighter,strict,2004,region_5,3,06:30,Windbottom
+0,4,fighter,strict,2004,job_step_hand_in,3,13:30,
+0,6,trader,strict,2006,place_found,3,12:55,Iciclecrest (village)
+0,7,palkeeper,strict,2007,soil_improved,3,17:20,
+0,0,generalist,strict,2000,stop_mended,4,08:40,Poppyburrow
+0,0,generalist,strict,2000,jigsaw_solved_easy,4,14:40,jig-maplewold in 120 s
+0,0,generalist,strict,2000,job_step_deliver,4,16:44,
+0,2,cook,strict,2002,first_stop_job,4,07:00,_job_work at Cloverholt
+0,2,cook,strict,2002,soil_improved,4,07:20,
+0,2,cook,strict,2002,mulched,4,09:20,
+0,4,fighter,strict,2004,level_10,4,10:40,
+0,4,fighter,strict,2004,calling,4,13:15,bloomcaller
+0,5,mender,strict,2005,job_step_deliver,4,09:00,
+0,7,palkeeper,strict,2007,mulched,4,06:00,
+0,9,homebody,strict,2009,axe_bought,4,16:08,"Mossbottom, from Poppyburrow"
+0,0,generalist,strict,2000,left_start_region,5,20:25,to region 5
+0,0,generalist,strict,2000,region_5,5,20:25,Windbottom
+0,1,gardener,strict,2001,stop_mended,5,07:00,Poppyburrow
+0,4,fighter,strict,2004,first_lair,5,09:30,
+0,4,fighter,strict,2004,entered_lair,5,09:30,Smokecap Caldera
+0,5,mender,strict,2005,level_5,5,07:00,
+0,5,mender,strict,2005,region_1,5,10:25,Poppyburrow
+0,7,palkeeper,strict,2007,stop_mended,5,11:00,Honeybrook
+0,7,palkeeper,strict,2007,built_kitchen,5,11:00,
+0,8,townsfolk,strict,2008,left_start_region,5,14:30,to region 2
+0,8,townsfolk,strict,2008,region_2,5,14:30,Larkbrook
+0,9,homebody,strict,2009,made_timber-plank,5,08:40,timber-plank-birch
+0,9,homebody,strict,2009,first_craft,5,08:40,timber-plank
+0,9,homebody,strict,2009,built_snail_jar,5,10:00,
+0,9,homebody,strict,2009,job_step_hand_in,5,11:00,
+0,1,gardener,strict,2001,mulched,6,13:52,
+0,2,cook,strict,2002,built_kitchen,6,06:15,
+0,2,cook,strict,2002,first_cook,6,09:25,meadowsweet-tea
+0,2,cook,strict,2002,first_sight,6,16:25,236-stonebridge
