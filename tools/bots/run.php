@@ -35,6 +35,7 @@ if ($cmd === 'status') {
         $alive = $p['state'] === 'running' && function_exists('posix_kill') ? (posix_kill((int)$p['pid'], 0) ? '' : ' (process gone: start the run again to resume)') : '';
         $rate = $p['wall_s'] > 0 ? $p['bot_days'] / $p['wall_s'] * 60 : 0; $todo = ($p['days'] - $p['day']) * ($p['bots'] - $p['dead']);
         printf("  %s  %-8s day %4d / %d  bot-days %6d  wall %7.0f s  %6.1f bot-days/min  requests %d  stopped bots %d  checkpoint day %s%s\n", $w, $p['state'], $p['day'], $p['days'], $p['bot_days'], $p['wall_s'], $rate, $p['requests'], $p['dead'], $p['checkpoint_day'] ?? '-', $alive);
+        if (!empty($p['stop_reason'])) echo '      ' . $p['stop_reason'] . "\n";
         $tb += $p['bot_days']; $tw += $p['wall_s']; if ($p['state'] !== 'done') { $left += $todo; if ($rate > 0) $maxLeft = max($maxLeft, $todo / $rate); }
     }
     $sz = 0; foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($out, FilesystemIterator::SKIP_DOTS)) as $f) $sz += $f->getSize();

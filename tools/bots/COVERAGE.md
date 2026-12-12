@@ -1,4 +1,4 @@
-# Coverage: what the bots really touch (round 2)
+# Coverage: what the bots really touch (round 3)
 
 Status words:
 
@@ -11,7 +11,26 @@ Status words:
 
 How a bot acts, in every row: a POST to the page named, with the fields of the page's own form, as the logged-in gnome. Since round 2 many moves are sent "blind": the bot knows the state from the reply to its last request (the harness reads the gnome's row and trip after every request) and sends the next form without loading the page again. Where the page must be read (new place, unknown forms) it still is.
 
-## The roles: did each reach its own area by day 30?
+## Round 3: what is new, and when the bots get there
+
+Round 3 added planned play (`lib/plan.php`, README "Planned play"). Two runs show it: the pilot `pilot` (30 bots x 30 days, final round 3 code) and the long test world `seal120` (10 bots x 150 days: explorer, mender, townsfolk, generalist, cook, each strict and lax; seed base 7000; the plan code improved during this run at days 40, 70, 90, 120, 130 and 140, so its days are an upper bound).
+
+| System | Status | Roles | How | Seen (pilot, 30 days) | Seen (`seal120`, 150 days) |
+|---|---|---|---|---|---|
+| Expedition Standing and the Seals | COVERED | explorer, mender, townsfolk, generalist | The Seal plan: reads the Standing rows and works the open ones (lamps, Wren's stages, places, delve, lair, folk, garden) | PILOT_SEAL | Maizehollow Seal day 72 (mender, lax) and 101 (mender, strict); Mistmoor Seal day 131 (mender, strict). 2 of 10 bots hold a Seal, 1 holds both. Best others at day 149: 75.0, 71.8, 69.8 of 78 needed |
+| Warden's doors, tier 3 areas | COVERED for the mender, else PLAYED | mender; any bot with both Seals | With both Seals the road through the door is taken like any other | 0 | first tier 3 area day 131 (Brinewick) |
+| Stop adoption, tiers, hand back | COVERED | explorer, mender, townsfolk, generalist | `town.php` `do=local kind=_adopt`, `_give need=KEY qty=N`, `_release` | PILOT_ADOPT | adopt 7, give 46, hand back 4; lamps lit day 30, 40, 74, 107; a tier 2 stop day 102 |
+| Wren's journey chapters | COVERED | explorer, mender, townsfolk, generalist (cooks through the Jobs page) | `journey.php` `do=step` (deliver, escort, defeat, help) where a step has a button; `do=hand_in ch=ID` when the satchel holds the stage's things; the plan gathers, crafts and cooks for the open stage | PILOT_JOURNEY | 52 stages handed in, 67 steps; chapters finished by day 149: mender (strict) 5, mender (lax) 2, four bots 1, four bots 0. 111 hand-ins crashed (FOUND_BUGS 17) |
+| Callings: mentor chapters | PLAYED | all with a calling | `mentor.php` `do=start`, `hand_in`, `finish` once a bot-day. The tasks of a chapter are not planned; they move with ordinary play | PILOT_CALLING | chapter started by 8 of 10 bots on day 120 (the first day with the fix), none finished by day 150 |
+| Village quests (the long errand of an off-road village) | PLAYED | every bot that stands at such a village | `sidequest.php` `do=start`, `step`, `finish` from the card on the village's page; harvest, fight and act steps move with ordinary play | PILOT_VQ | 2 taken on (day 141, the first day with the fix), 1 step |
+| Tools from the hub shop | COVERED | all plan roles, cook, gardener, homebody | `shop.php?id=15` `do=buy` (hatchet, rock-pick), from anywhere | PILOT_HUB | 16 bought; first day 12 |
+| Pantry | COVERED | cook, gardener, homebody, generalist | hatchet -> logs next to home -> Timber Planks at the building table -> `garden.php` `do=pantry_buy` | PILOT_PANTRY | Pantry added day 18 and 25 (cooks), 29 and 90 (generalists) |
+| Delves and lairs for Standing | COVERED | plan roles | Walks to the area's delve and lair; inside them every role fights with the careful "look" policy | PILOT_DELVE | first delve cleared day 40; lair boss beaten by 6 bots, days 40 to 125 |
+| Landmark repairs | COVERED up to the first stages | mender | After both Seals: `world.php` at a found ruin, `landmark.php` `do=repair_start`, `repair_hand`, `repair_work` | 0 (no Seals in 30 days) | 2 repairs taken on (day 140), 1 stage handed in (day 141), 3 clearing days (from day 146); none finished by day 150 |
+
+## The roles: did each reach its own area by day 30? (round 2 pilot)
+
+The numbers of this table and of the tables below it are from the round 2 pilot (they were not all counted again); the round 3 pilot's headline numbers are in the README.
 
 Every role first follows a levelling path (garden, stop acts, jobs, wandering, roads) until its gate level (`GVB_GATES` in `lib/roles.php`), then its own weights.
 
@@ -43,14 +62,14 @@ Fights are the main source of XP for every role (1.59 million of 1.76 million XP
 | Seasons | SHALLOW | all | Seasons pass with the fake calendar (30 real days in the pilot). Bots do not plan by season. | views only |
 | Hovel: sleep, nap | COVERED | all | `hovel.php` `do=home_sleep`, `home_nap`, `inn_pay`, `inn_chores`, `bench_nap`, `camp_*`. The three sleep profiles read what each nap and sleep gave from the game's reply and plan with that (no rule is assumed); a refused nap is not tried again that game day. `days.csv` has every nap and sleep with bed and wake minute and energy gained (`rest_log`). | 4,251 ok, 3 refused |
 | Hovel: furnish, tea, stat points, trophies | PLAYED | all | `gnome.php` tabs stats, furnish, today: the page's forms | 1,446 ok |
-| Callings | SHALLOW | all | `gnome.php?tab=calling`: picks a calling when offered. Calling chapters are not followed on purpose; chapters done are in `holdings.csv` (`calling_chapters`). | 104 ok |
+| Callings | PLAYED since round 3 (see the round 3 table) | all | `gnome.php?tab=calling`: picks a calling when offered; `mentor.php` start / hand in / finish once a bot-day. Chapters are in `holdings.csv` (`calling_chapters`). | 104 ok |
 
 ## Kitchen, crafting, alchemy
 
 | System | Status | Roles | How | Actions seen in pilot |
 |---|---|---|---|---|
 | Kitchen (cooking) | COVERED | cook, gardener, generalist, others | Builds a Kitchen first (plan). Then `crafting.php?c=cooking` `recipe_id`, `qty`: the bot asks the game which recipes its stock and energy allow right now (the game's own `craft_fit`, read only), makes one, and collects pots with `collect_all` | make 220 ok, 121 refused; collect 115 ok, 165 refused |
-| Pantry (drying, jars) | NOT COVERED | cook, gardener, generalist | A Pantry needs a Kitchen, 600 Petals and 4 Timber Planks. Planks are crafted from logs, logs are gathered with an axe. The plan: build the Kitchen, try `garden.php` `do=pantry_buy`, and when the game says planks are missing: buy an axe where a shop sells one, gather with the axe, craft planks, try again. In 30 days no bot got there: every try was refused for the planks. No shop the bots reached had an axe on the shelf and none was crafted, so no logs were cut; 2 planks in all were made from wood chips. | add a Pantry 0 ok, 58 refused; jars 0 ok, 49 refused |
+| Pantry (drying, jars) | COVERED since round 3 (see the round 3 table) | cook, gardener, homebody, generalist | A Pantry needs a Kitchen, 600 Petals and 4 Timber Planks. Round 2: no bot got there, because the only shelf with a hatchet is at the hub (FOUND_BUGS 14). Round 3: hatchet from the hub shop, logs next to home, planks, `garden.php` `do=pantry_buy`, then jars (`pantry:make`, `jar_collect_all`). | round 2: add a Pantry 0 ok, 58 refused |
 | Crafting (tools, garden, building, decor) | COVERED | cook, gardener, generalist, mender | `crafting.php?c=<table>`: what the stock allows, wanted items (planks) first | 390 ok |
 | Alchemy (potions) | COVERED | cook, generalist | `crafting.php?c=potions`, same way | 123 ok, 80 refused |
 | Workshop, tailor, tool mending, augments, wearing | SHALLOW | cook, generalist | Uses the forms of `workshop.php`, `tailor.php`, `inventory.php` tabs | workshop 47 ok, 18 refused; satchel (eat, mend, fit, use) 1,019 ok, 127 refused |
@@ -69,7 +88,7 @@ Fights are the main source of XP for every role (1.59 million of 1.76 million XP
 | System | Status | Roles | How | Actions seen in pilot |
 |---|---|---|---|---|
 | Travel on roads: start, walk on, sections, arrive, turn back, tolls, road problems, choices, meetings | COVERED | all that travel | `adventure.php` `do=start`, `trail_walkon`, `trail_next`, `trail_arrive`, `trail_toll`, `solve`, `choose`, `meet`, `trail_go`, `trail_back`. Route by shortest path over the world map toward a goal per role. | 42,362 ok, 282 refused |
-| Warden's doors (Seals), closed roads | NOT COVERED as a goal | all | The bot tries the road; the Warden refuses ("This door needs the Maizehollow and Mistmoor Seals"); the bot avoids that road for 5 days. Every area of tier 3 and above is behind such a door. A Seal needs Expedition Standing 78 of 100 in an area (stops lit and raised, Wren's Repair, places found, folk, garden, delve, lair, Almanac pages). No bot works toward Standing on purpose. Standing and Seals per bot are in `holdings.csv`: best Standing by day 30 was 32.2 in the start area (a fighter), 19.8 and 15.0 in the two tier 2 areas; in the 60-day world 34.5, 18.1 and 19.5 by day 60. No Seal. | refused starts are in `road:start` |
+| Warden's doors (Seals), closed roads | COVERED since round 3 (see the round 3 table) | explorer, mender, townsfolk, generalist | Round 2: no bot worked toward Standing; best Standing 32.2 by day 30, no Seal by day 60. Round 3: the Seal plan. A refused door is still avoided for 5 days. | refused starts are in `road:start` |
 | Sights on the trail | COVERED | explorer, generalist, townsfolk (always); others one walk in three | `adventure.php` `do=sight`, `trail_go` `gosg=<slug>` | 3,460 ok, 8 refused |
 | Gathering | COVERED | cook, generalist, explorer, gardener | `adventure.php` `do=gather tool=<tool>` with a tool the gnome carries (axe first when it is after planks) | 2,399 ok |
 | Wandering off the road | COVERED | fighter, explorer, mender, generalist, all while levelling | `adventure.php` `do=explore`, `deeper` to a depth per role, `gather`, `visit` (a place the wander found), `return`. A gnome beaten three times in a day stops wandering for that day. | 19,107 ok, 12 refused |
@@ -88,10 +107,10 @@ Fights are the main source of XP for every role (1.59 million of 1.76 million XP
 | Stop acts (the things to do at a village, haven or market) | COVERED | mender, townsfolk, homebody, generalist, all others a little | `town.php` `do=local kind=<act>` with the fields of the act's form on `here.php` | 7,471 ok, 818 refused (per act in coverage.csv) |
 | Stop repair jobs | COVERED | mender first; generalist, townsfolk, homebody | `town.php` `do=local kind=_job_work` and `kind=_job_bring` | work 249 ok, 6 refused; bring 7 ok |
 | Lasting marks (they replaced the old stop perks), adoption tiers, founders | PLAYED (observed and recorded; not steered) | all | The old perks are retired in this version of the game; a gnome now earns lasting marks at stops (`stop_marks`) and uses them (`stop_mark_use`). `holdings.csv` records per bot every 10 days: marks held, mark uses, adopted stops, founder plaques, stops mended. In the pilot all 30 bots hold marks (4 to 16 each), 16 bots used one; no bot adopted a stop or became a founder; 28 bots mended at least one stop. | - |
-| Landmark repairs (ruined havens, wonders, delves; `includes/rebuild.php` through `landmark.php` `do=repair_*`) | NOT COVERED | mender has the plan | There is no `rebuild.php` page; a ruin is repaired at the place through `landmark.php`. The mender's plan puts `repair_hand`, `repair_work`, `repair_start` first at any place. But ruins are never in the start area ("about 1 in 3 havens, wonders and delves start in ruins, never in the start region"), and in this world every ruin lies in an area of tier 3 or above, behind a Warden's door that needs both tier 2 Seals. No bot held a Seal by day 30 (or by day 60 in the long world), so no bot ever stood at a ruin. | 0 |
+| Landmark repairs (ruined havens, wonders, delves; `includes/rebuild.php` through `landmark.php` `do=repair_*`) | COVERED up to the first stages since round 3 (see the round 3 table) | mender | Every ruin lies in an area of tier 3 or above, behind a Warden's door that needs both tier 2 Seals. The repair buttons are on `world.php` only (FOUND_BUGS 20). | round 2: 0 |
 | Area rebuild bar (`includes/area_rebuild.php`) | SHALLOW | - | A passive bar paid by repairs and crate hand-ins; not driven. | - |
 | Villagers of a stop: chat, gifts, errands, deliveries | COVERED | townsfolk; homebody, mender, generalist | `stopfolk.php` `do=chat`, `gift`, `_errand`, `_deliver` | 1,397 ok, 141 refused |
-| Village quests, journey | SHALLOW | townsfolk, generalist | Errands are taken and delivered; `jobs.php?t=journey` claims what is done. No quest line is followed step by step. Counts per bot in `holdings.csv` (`village_quests`, `journey`). | part of folk and jobs |
+| Village quests, journey | COVERED (journey) and PLAYED (village quests) since round 3 (see the round 3 table) | townsfolk, generalist, explorer, mender | Round 2: errands only. Counts per bot in `holdings.csv` (`village_quests`, `journey`). | part of folk and jobs |
 | Community garden, contests, hub villagers, side quests | SHALLOW | townsfolk, generalist | Uses the pages' forms. A shift holds the gnome; the bot ends the shift when it wants to walk. | 153 ok, 55 refused |
 
 ## Pals, games, books, events

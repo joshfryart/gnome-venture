@@ -38,14 +38,20 @@ Run from the repo root. PHP 8.3 CLI with pcntl, posix, pdo_sqlite and opcache.
 # pilot: 30 bots (one per role x sleep profile), 30 game days, 3 worlds of 10, one process per world
 php tools/bots/run.php --run pilot --pilot --fresh
 
-# full run: 300 bots, 15 worlds of 20, 1000 game days, 4 processes
-nohup php tools/bots/run.php --run full1000 --worlds 15 --bots-per-world 20 --days 1000 --jobs 4 > tools/bots/out/full1000.run.log 2>&1 &
+# the two long runs, side by side (see "The two long runs" below for the numbers behind the --jobs; start both, then raise run A when run B has ended)
+# run A, wide: 300 bots, 15 worlds of 20, 150 game days
+nohup php tools/bots/run.php --run wideA --worlds 15 --bots-per-world 20 --days 150 --checkpoint 10 --jobs 1 --seed-base 3000 > tools/bots/out/wideA.run.log 2>&1 &
+# run B, deep: 30 bots, 3 worlds of 10, 1000 game days; each world holds all 10 roles for one sleep profile
+nohup php tools/bots/run.php --run deepB --worlds 3 --bots-per-world 10 --days 1000 --checkpoint 10 --jobs 3 --seed-base 2000 --roles generalist,gardener,cook,explorer,fighter,mender,trader,palkeeper,townsfolk,homebody > tools/bots/out/deepB.run.log 2>&1 &
 
 # progress per world (any time, from another shell)
-php tools/bots/run.php status --run full1000
+php tools/bots/run.php status --run wideA
+php tools/bots/run.php status --run deepB
 
-# resume after a kill or reboot: the same command again (without --fresh). Each world goes back to its last checkpoint.
-php tools/bots/run.php --run full1000 --worlds 15 --bots-per-world 20 --days 1000 --jobs 4
+# change how many worlds of a run play at the same time, while it runs (the file is read every 2 seconds; a higher number starts more worlds at once, a lower one takes effect as worlds end)
+echo 4 > tools/bots/out/wideA/jobs
+
+# resume after a kill, a reboot or a stop for disk space: the same command again (without --fresh). Each world goes back to its last checkpoint.
 
 # proof of repeatability and of resume (3 small runs, compares every logged request)
 php tools/bots/determinism.php --bots 6 --days 10
@@ -54,11 +60,15 @@ php tools/bots/determinism.php --bots 6 --days 10
 php tools/bots/coverage_counts.php pilot
 ```
 
-Options of `run.php`: `--source head|worktree` (default head: the committed tree), `--jobs N` (processes, default 4), `--checkpoint N` (days between checkpoints, default 100; pilot 10), `--action-log` (every request of every bot to `actions-<bot>.log`; about 50 KB per bot-day, do not use on the full run), `--stop-after N` (stop at day N, for testing resume), `--scratch DIR` (where the world copies live; default the session scratch folder; env `GVB_SCRATCH` also works), `--seed-base N`, `--only w00,w03` (just these worlds), `--fresh` (delete the run first).
+Options of `run.php`: `--source head|worktree` (default head: the committed tree), `--jobs N` (processes, default 4), `--checkpoint N` (days between checkpoints, default 100; pilot 10), `--action-log` (every request of every bot to `actions-<bot>.log`; about 50 KB per bot-day, do not use on the full run), `--stop-after N` (stop at day N, for testing resume), `--scratch DIR` (where the world copies live; default the session scratch folder; env `GVB_SCRATCH` also works), `--seed-base N`, `--only w00,w03` (just these worlds), `--fresh` (delete the run first), `--roles a,b,c` (only these roles; the bot list is then one bot per role for strict, then for lax, then for uncaring, so a world of as many bots as roles holds every role once), `--min-free-mb N` (default 1500: the disk floor, see below).
 
-Environment switches: `GVB_TRACE_PAY=1` (pay trace, above), `GVB_SLOW_EXIT=1` (let every request child shut PHP down the slow, normal way instead of ending at once after its report; for checking that the fast exit changes nothing), `GVB_FIGHT_VIEW=1` (load the fight page to get the board dealt, as round 1 did, instead of the cheaper stale-move request), `GVB_FIGHTS_PER_DAY=N` (a bot stops wandering off the road after N fights in a game day; off by default, a modelling choice that changes the data).
+Environment switches: `GVB_TRACE_PAY=1` (pay trace, above), `GVB_SLOW_EXIT=1` (let every request child shut PHP down the slow, normal way instead of ending at once after its report; for checking that the fast exit changes nothing), `GVB_FIGHT_VIEW=1` (load the fight page to get the board dealt, as round 1 did, instead of the cheaper stale-move request), `GVB_FIGHTS_PER_DAY=N` (a bot stops wandering off the road after N fights in a game day; off by default, a modelling choice that changes the data), `GVB_REQ_CAP=N` (requests a bot may send in one bot-day before the day is ended, default 5000; see "Runaway cap"), `GVB_LOOK_MAX=N` (the fight policy "look" plays out only its N best placements; default 0 = all, see `FOUND_BUGS.md` item 16), `GVB_CKPT_GZ=0` (keep the checkpoint database plain instead of gzipped). Test switches, never set in a real run: `GVB_TEST_TRAP=delve,lair,explore` (the bot stands still on such a trip, to force the escape path; `walkcreature`: on odd days it stands still in front of a creature on a walk), `GVB_TEST_GOAL=delve` (planning bots go straight for the area's delve and lair).
 
-The worlds (game copies, databases, checkpoints) live in the scratch folder: about 420 MB once per run for the game's assets, about 60 MB for the template, about 70 MB per world at the start plus its database and one checkpoint (a world keeps only its latest checkpoint; the older one is deleted when a new one is complete, so there is nothing to prune). If the scratch folder is lost the run cannot resume. The results are in `tools/bots/out/<run>/`.
+The worlds (game copies, databases, checkpoints) live in the scratch folder: about 420 MB once per run for the game's assets, about 60 MB for the template, about 70 MB per world at the start plus its database and one checkpoint (a world keeps only its latest checkpoint; the older one is deleted when a new one is complete, so there is nothing to prune). The results are in `tools/bots/out/<run>/`.
+
+Disk floor: before a world starts, and at every checkpoint, the free space of the scratch disk is read. Under `--min-free-mb` (1500 MB) the world writes its checkpoint, sets its state to `stopped` with the reason `STOPPED FOR DISK SPACE ...` (shown by `status`), and ends; `run.php` starts no further world and exits with code 3 and a message. Nothing is deleted. Free some space and give the same command again: the run goes on from the checkpoints.
+
+If the scratch folder is lost: the worlds, their databases and the checkpoints are gone, so the run cannot resume and the game databases cannot be looked at any more. What is kept: everything under `tools/bots/out/<run>/`. The CSV rows of a bot-day are written when that day ends (`days.csv`, `sleeps.csv`, `firsts.csv`, `stuck.csv`, `errors.csv`), the summed files (`coverage.csv`, `refusals.csv`, `timing.csv`, `systems.csv`, `holdings.csv`) at every checkpoint and at the end. So after a loss the results are complete up to each world's last checkpoint and `days.csv` up to the last finished bot-day.
 
 ## Bots
 
@@ -70,6 +80,24 @@ The worlds (game copies, databases, checkpoints) live in the scratch folder: abo
 - A bot's day number is counted on its game clock: day `d` is 06:00 to 06:00, `floor((game_day * 1440 + game_minute - 360) / 1440)`. Sleeps and naps are reported separately.
 - Fights are played with the fight bot policies of `tests/pf_bots.php` and `tests/pfboard_tune_v1.php` (copied at the start of a run), one policy per role (`GVB_FIGHT_BOT`). The moves are sent to `adventure.php` like the fight screen's script sends them. The board is dealt by the game on the first request that reaches a new fight; the bot sends a move with no fight number (what a stale page would send), the game answers "That page is from another fight" and stores the fresh board, and the bot plays from there. This costs a fifth of loading the fight page; it is not counted as a refusal.
 
+## Planned play (round 3, `lib/plan.php`)
+
+Explorer, Mender, Townsfolk and Generalist follow a plan toward Expedition Standing and the two Seals that open the Warden's doors (Maizehollow, area id 2, then Mistmoor, area id 5; both are needed for every tier 3 area). The plan starts at level 12 (`GVB_PLAN_LEVEL`) and takes a share of the bot's turns (`GVB_PLAN_ROLES`: explorer and mender 75%, townsfolk 65%, generalist 55%); the rest of the time the role plays as before. The bot reads its Standing rows, the stops, its stop's needs, the open stages of Wren's chapters, its satchel and tools from the game (read only, `gvb_eval_plan` in `lib/observe.php`) and then does the first thing on this list that applies:
+
+1. A journey step with a button where it stands (`journey.php do=step`); a stage whose things are all in the satchel (`journey.php do=hand_in ch=ID`, from anywhere); Wren's chapter pages every 3 days (opening them starts the chapter rows).
+2. Tools: a hatchet and a rock-pick from Twigg's shelf at the hub (`shop.php?id=15`, reachable from anywhere).
+3. Its own stop: hand the stop back (`town.php do=local kind=_release`) once its lamp is lit (tier 1) while more lamps are wanted, else hand in what the next tier needs (`kind=_give need=KEY qty=N`).
+4. Make Timber Planks, Dressed Stone and Rope at the building table from what it holds; cook a Meal when a stage asks for one (it builds a Kitchen at home first when the game says one is missing).
+5. Adopt a road village that has no lamp when two lamps are not lit yet (`kind=_adopt`, 300 Petals); become a Regular at the road villages (3 visits with an act).
+6. Gather what it is short of (logs with the axe, flint and red ochre with the pick, cottongrass by hand, the area's local material for its stop) where the land is right, else walk to the nearest known place with that land; also in the start area.
+7. Walk to where something waits: its stop, a village to adopt, a village where it is not a Regular yet, the area's delve and lair (inside them every role fights with the careful "look" policy), the home garden once a week to grow the area's crops and flowers (the seeds are bought when a shop has them), the villages for errands and stop threads, the market town for a townsfolk friend.
+
+After both Seals the mender goes on to the ruins (`gvb_plan_ruin`): it reads which havens, wonders and delves of the tier 3 areas are in ruins for it and which of those places it has found, keeps its own wandering inside one such area (that is how places are found), walks to a found ruin, takes the repair on and then presses the button that fits the open stage (`landmark.php` `do=repair_start`, `repair_hand`, `repair_work`; the buttons are on `world.php` only, the place's own page says "Make it safe first on the World page"). For a stage it makes planks, stone and rope, cuts pine logs, cooks meals. Other things a stage can ask for (crops of the area, a named feast, lanterns, wax) are not planned.
+
+Any role with a calling opens `mentor.php` once a bot-day and presses finish, hand in or start when the page offers it (taken straight from the mentor's forms: the general form picker never presses a button named `start`). Village quest cards (`sidequest.php` forms on the page of an off-road village: take it on, the step's button, finish) are pressed on arrival; steps that count harvests, fights or stop acts move with ordinary play. Cook, gardener and homebody (the generalist one turn in three) follow the Pantry path once the game says planks are missing: hatchet from the hub shop, logs next to home, planks, `garden.php do=pantry_buy`.
+
+Runaway cap: a bot that has sent more than 5,000 requests in one bot-day (`GVB_REQ_CAP`; the largest real day so far is about 2,100, the median 280) writes a `stuck.csv` row `runaway`, leaves any trip and goes to sleep. A trip that goes round in circles (40 turns with no change of state) is left by the first door that works (`return`, `leave`, `trail_back`, ...), with a `stuck.csv` row `left a trip that would not end`; the bot carries on. A bot stops (`BOT STOPPED`) only when it cannot sleep three times in a row.
+
 ## Output (tools/bots/out/<run>/)
 
 - `meta.json`: commit, version, numbers, the bot list, the rewrites, wall time of each session.
@@ -80,9 +108,46 @@ The worlds (game copies, databases, checkpoints) live in the scratch folder: abo
   - `firsts.csv`: the game day of each first (first sleep, first sleep away from home, first road, first fight won, first stop job, stop mended, region left, each region, places found, lair boss beaten, Pantry added, first pal found, levels 5/10/20/30/40/50, calling).
   - `refusals.csv`: every refusal, counted per bot, action, reason and 10-day block.
   - `errors.csv`: every PHP warning, notice, exception, crashed request and new line in the game's own error log, with bot, seed, day, action and POST fields. At most 50 rows per distinct error; `errors_summary.csv` has the full counts.
-  - `stuck.csv`: days with no useful action, bots that could not rest, bots that stopped (`BOT STOPPED`).
+  - `stuck.csv`: days with no useful action, bots that could not rest, bots that stopped (`BOT STOPPED`), a trip that would not end and was left (`left a trip that would not end`, with the kind of trip and the door that worked), a day cut by the request cap (`runaway`).
+  - `sleeps.csv` (round 3): one row per sleep: how (home bed, inn paid, inn for chores), bed minute and clock, energy before, full energy, the sentence the game showed and the "about N% of a full rest" in it, energy after, the least the floor rule allows (`floor_rule_min`), and `check` = `ok` or `LOW` (after < floor).
   - `coverage.csv`: count of every action key (ok / refused). `timing.csv`: wall time per request kind.
   - `progress.json`, `world.log`.
+
+## Round 3: checks, speed, size and the two long runs (2026-12-12)
+
+### What the round 3 runs showed
+
+- Pilot (`out/pilot`, 30 bots x 30 days, final code): PILOT_HEALTH
+- Long test world (`out/seal120`, 10 bots x 150 days: explorer, mender, townsfolk, generalist, cook, strict and lax; seed base 7000; resumed several times on newer plan code, the last time at day 140): 0 bots stopped, 1 `stuck.csv` row (below), errors: `fair.php` line 86 warning 248 times, the `on_road()` crash 111 times (FOUND_BUGS 1 and 17). Maizehollow Seal on day 72 and 101 (the two menders), Mistmoor Seal and so both Seals on day 131 (mender, strict), first tier 3 area the same day, first landmark repair taken on day 140, first stage handed in day 141, first clearing day 146. Journey: 52 stages handed in, chapters finished per bot 5, 2, 1, 1, 1, 1, 0, 0, 0, 0. Callings: a chapter started by 8 bots on day 120 (first day with the fix), none finished. Village quests: 2 taken on from day 141 (first day with the fix). Pantry: day 18 and 25 (cooks), 29 and 90 (generalists). Details and the Standing budget: FOUND_BUGS 18 to 20, COVERAGE round 3 table.
+- Stuck trips and runaway days. (a) Forced: with the test switch `GVB_TEST_TRAP=delve` a bot inside a delve stops moving on purpose; on 4 bot-days the 40-turn rule fired and the bot left by the game's `leave` button, slept and went on. With `GVB_TEST_TRAP=explore`: 277 forced circles, all left by `return`. With `GVB_TEST_TRAP=walkcreature` (a creature in the way on a walk): 12 circles left by `leave` or `trail_back` after fighting the creature first; 0 bots stopped in all three. (b) Natural: `seal120`, bot 6 (mender), day 42, inside the delve Jaguar Root Caves: "left a trip that would not end", door `leave`; the bot played on to day 150. That is the day-45 situation of round 2, now with a way out. (c) Request cap: with `GVB_REQ_CAP=150` in a test run, 18 bot-days were cut with a `runaway` row and ended by sleeping; 0 bots stopped. In real runs the cap of 5,000 was never reached (largest bot-day about 2,100 requests).
+- One bot did stop in an earlier round 3 pilot (world 1, bot 17, mender, seed 1017, day 23): a side path with a square "Blocked: dark passage: needs a lantern" and a creature in the way, so no door worked. Fixed (fight first, then the doors; the route is left alone for 5 days). PILOT_BOT17
+- Sleep check (`sleeps.csv`, floor rule): pilot PILOT_SLEEPS. `seal120`: 1,500 sleeps, 1,499 `ok`, 1 `LOW` (energy 101 of 100 before, 100 after: FOUND_BUGS 15). Bed 18:00 to 22:00: 735 sleeps, 731 woke full, the 4 that did not were all "inn for chores" (the chores move the bedtime); 22:00 to 24:00: 10, all full; 00:00 to 03:00: 748 sleeps, 337 woke full (the others had been above the floor already or got the floor of a short night).
+- Fight search (`GVB_LOOK_MAX`): measured, left off (FOUND_BUGS 16): 97.5% wins instead of 100%, 31% less time per bot-day, but a third fewer fights and XP for the fighters.
+- Resume twice: 2 worlds x 3 bots x 6 days stopped at day 2 and at day 4 and resumed, against a straight run: all CSV files byte-identical for both worlds (a bug that lost a world's joins at the second resume was fixed in `world.php`).
+- Disk floor: a test run started with the floor just under the free space stopped after day 1 with a checkpoint and the message `STOPPED FOR DISK SPACE ...`, exit code 3; the same command with the normal floor resumed it to the end (3 bots x 6 days, 18 rows in `days.csv`).
+- Determinism on the final code: `php tools/bots/determinism.php --bots 6 --days 10`: two straight runs and one stopped at day 5 and resumed are byte-identical in 15 files each (every request log, days, sleeps, firsts, refusals, coverage, errors, stuck, systems, holdings), 9,264 logged requests. Six bots in ten days do not reach the Seal plan's later steps; the plan's repeatability rests on the same seeded choices, and on the resume test of `seal120` only as far as it ran on without a crash.
+
+### Speed
+
+- Pilot, final code, 3 worlds side by side with one more process: PILOT_SPEED
+- A world gets slower as it ages, then levels. Plan roles and cooks (`seal120`, 10 bots): 5.9 s per bot-day in days 0 to 19, 9 to 11 s in days 19 to 45, 11.7 s in days 50 to 85, 10.1 s in days 90 to 120, 8.0 s in days 140 to 150. Fighter world (pilot world 1: 2 explorers, 3 fighters, 3 menders, 2 traders): about 20 to 22 s per bot-day over days 0 to 30, 27 to 30 s at days 24 to 30, 22 s at days 30 to 36. By role near day 30: fighter about 45 s, mender about 33 s, the others 5 to 9 s per bot-day. The fighters are level 56 at day 30. Nothing is measured for fighters beyond day 36 or for any world beyond day 150.
+- Estimate for the long runs: 14 to 22 s of one process per bot-day for a mixed world of run A (days 0 to 150), 16 to 25 s for run B (days 0 to 1000; the upper end allows for growth nobody has measured).
+
+### The two long runs
+
+| | Run A "wideA" | Run B "deepB" |
+|---|---|---|
+| Size | 15 worlds x 20 bots x 150 days = 45,000 bot-days | 3 worlds x 10 bots x 1000 days = 30,000 bot-days |
+| Bots | the 30 role x profile cells, 10 of each; every world holds a mix | `--roles` with all 10 roles: world 0 = the 10 roles strict, world 1 = lax, world 2 = uncaring (one bot per cell; a world's profile is the same for all its bots) |
+| Process time | 175 to 275 hours of one process | 133 to 210 hours of one process; each world 44 to 70 hours |
+| Scratch disk | 3.2 to 4.7 GB | 1.8 to 2.9 GB |
+| Output under `tools/bots/out/` | about 52 MB | about 35 MB |
+
+- Both together on 4 cores: 308 to 485 process-hours, so **77 to 121 hours of wall time (3.2 to 5 days)** if all 4 cores stay busy. Run B can use only 3 processes (3 worlds), so the shortest total is: B with `--jobs 3` and A with `--jobs 1` from the start; when B's worlds end (after 44 to 70 hours), raise A with `echo 4 > tools/bots/out/wideA/jobs`. The other way round (A with 3, B with 1) leaves B's three worlds to run one after the other at the end on one core each: 102 to 162 hours.
+- Without `--roles`, run B's world 1 would hold all the fighters and menders and take 57 to 110 hours alone, and the worlds would not be comparable; hence `--roles`.
+- Disk: database 33 to 36 KB per bot-day in a plan-role world (54.6 MB at day 150 with 10 bots; the game's `expeditions` table is three quarters of it), 63 KB in the fighter world, 20 to 24 KB in mild worlds; a checkpoint is the gzipped database (17% of it) plus the bots' state; a world's folder about 60 MB besides; 416 MB assets and 61 MB template once per run. Both runs: 5.0 to 7.6 GB of the 10.6 GB free today (after this round's clean-up), floor 1.5 GB. If run B's databases grow faster than a straight line after day 150, the disk floor stops the run cleanly; nothing is deleted, no game row is touched.
+- Seeds: a bot's seed is seed base x (copy + 1) + cell number (cell = role x profile, 0 to 29). Run A uses seed base 3000 (seeds 3000 to 30029), run B 2000 (2000 to 2029); the pilot used 1000 to 1029 and `seal120` 7000 to 7009, so no seed is used twice.
+- Results are written under `tools/bots/out/wideA/` and `tools/bots/out/deepB/` as the runs go (see "If the scratch folder is lost" above).
 
 ## Speed and size (round 2 pilot, 2026-12-11, 4 processes on 4 cores)
 
@@ -110,6 +175,6 @@ Measured: the pilot (3 worlds of 10 bots, 30 days) with the 60-day world as the 
 - Bots see forms that are in the page HTML, and call two script endpoints with a fixed model (jigsaw, catfish). Other things that only work through JavaScript (mini-game rounds, puzzle game rounds, drag and drop) are not played. Features an admin must switch on are not played. See `COVERAGE.md`.
 - A persistent worker process per world (instead of a fork per request) was looked at and not done: the game's pages end with `exit`, keep static caches and define constants per request, so a request cannot be run twice in one process without changing the game. `opcache.preload` was tried: no gain, and it broke constants defined at run time.
 - No page layout, CSS or script is checked.
-- One bot of the 60-day world stopped on day 45 (`out/long60/w00/stuck.csv`: "day would not end"): it walked round inside a delve, where moves cost no game time, and could not rest there. After that run `gvb_play_day` was given a way out (leave the trip by any door the game has, then rest; a `stuck.csv` row "left a trip that would not end" is written). That path has not come up in a run since, so it is not proven. No bot stopped in the pilot.
+- Round 2: one bot of the 60-day world stopped on day 45 (`out/long60/w00/stuck.csv`: "day would not end"): it walked round inside a delve, where moves cost no game time, and could not rest there. The way out is proven in round 3, see "Stuck trips and runaway days" in the round 3 section.
 - Fewer page views than a browser: the bot does not load a page it does not need. Things the game does on a page view therefore happen less often than for a person (the random event roll of about 1 in 150 page views, settlements paid on a view). Two were found to matter and are now always loaded: the shop page (it restocks the shelves) and the place page after arriving (it stamps the visit). There may be others.
 - One process per world; a world's bots take turns day by day (bot 0 plays its whole day, then bot 1, ...). They share the world's database (markets, stop repair progress, contests) but never act at the same instant.

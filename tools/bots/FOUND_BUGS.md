@@ -121,3 +121,66 @@ Traced with the harness's pay trace (`GVB_TRACE_PAY=1`, see README: every `UPDAT
 - Seen: 178 refused road starts in the pilot ("The Warden: This door needs the Maizehollow and Mistmoor Seals"). No bot holds a Seal after 30 days (30 bots) or 60 days (10 bots). Best Standing (`holdings.csv`): 32.2 of 100 in the start area at day 30 and 34.5 at day 60; 19.8 and 15.0 in the two tier 2 areas at day 30, 18.1 and 19.5 at day 60. The bots do not aim for Standing, so this is the pace of ordinary play, and it flattens: without a plan for Standing the bots will spend the whole long run in the three tier 1 and 2 areas.
 - Why it may matter: Standing itself has a "Wren's Repair" row worth 15 points. If that row in the tier 1 and 2 areas is fed by stop repair jobs, fine; if it needs landmark ruins, it cannot be earned there at all. I did not check which.
 - Sure: the gate and the places yes (read from the database and the Warden's replies); the pace toward a Seal is what the bots did without aiming for it.
+- Round 3 answer to the open point: the "Wren's Repair" row is fed by the stages of Wren's journey chapters of the area (15 x stages handed in / stages of the area's chapters), not by landmark ruins, so it can be earned in the tier 1 and 2 areas. Each tier 2 area also has its own delve and lair. With a plan the Seals are reachable: see item 18.
+
+## New in round 3
+
+### 14. Why no bot had an axe: hatchet, axe and rock-pick are sold in one shop only, at the hub (a harness gap, not a wall)
+
+- What: the hatchet (70 Petals), the woodcutter's axe (270), the rock-pick (70) and wood-chips are on the shelf of one shop only: shop 15 "Twigg's Seed Emporium" at Mossbottom (location 242, kind hub). Hub shops can be used from anywhere (`shop_reachable()`), but the bots of rounds 1 and 2 only opened the shops of the place they stood in and never stood at the hub. So shop 15 was never opened, never restocked (item 12) and no bot ever saw a tool. No level or quest gate was found on buying the tools.
+- Fixed in the harness (`gvb_hub_buy`, `gvb_plan_tools`, `gvb_pantry_plan` in `lib/plan.php`): the bots now open the hub shop from where they are.
+- The Pantry itself costs 600 Petals and 4 Timber Planks (`pantry_materials`). A plank is 2 birch or pine logs, 1 oak log or 2 driftwood at the building table (no workshop needed). The three home villages are grassland, where a hatchet gathers birch. With the plan a cook buys the hatchet, cuts the logs next to home and adds the Pantry within a week of deciding to (numbers in the README, round 3).
+- For a person to judge: nothing in the game tells a new player where the hatchet is sold. A player who never opens Twigg's shelf from the map has no way to planks, stone, the Pantry or the journey's building stages.
+
+### 15. Sleep numbers of round 2 checked against the rule: no bug
+
+- Rule in the code (`game/includes/game_clock.php`, `gclock_sleep_pct()` and `game_sleep()`): share = place share (bed 100, bench 30) x night share (minutes left until 06:00 / 360; 100 for bed at or before 00:00); energy becomes `max` when the share is 100, else `max(energy, floor(max x share / 100))`. That is the floor rule the owner described.
+- Round 2's "46 at 22:00, 19 at 00:00, 0.5 at 03:00" were mean energy gained, not the share: the bots that went to bed late simply had more energy left.
+- Round 3 records every sleep in `sleeps.csv`: energy before, the sentence the game showed (and the "about N% of a full rest" in it), energy after, the least the floor rule allows, and `ok` or `LOW`. Result over the round 3 runs is in the README (round 3): no `LOW` row.
+- One `LOW` row in 1,500 sleeps of the long test world (run `seal120`, bot 1, mender, seed 7001, day 33, paid inn bed at 21:55): energy 101 of 100 before the sleep, 100 after. The gnome was over its full energy (a meal or a bonus had lifted it above the maximum) and a full night sets energy to the maximum, so the one point above it was lost. Against "never lowered" this is a deviation of one point in a corner case; for a person to judge.
+- One thing a player may not expect (rule as written, not a bug): paying for the inn's bed with chores moves the bedtime later by the length of the chores, so "chores at 22:35" is a short night ("about 73% of a full rest", pilot world 2, bot 20, seed 1020, day 9: energy 0 -> 18 of 25). Every sleep before midnight that did not fill the gnome was of this kind.
+
+### 16. Fight search depth: a cheaper search costs the fighters a third of their fights
+
+- Measured on one world (pilot world 1 resumed from day 30 for 6 days: 2 explorers, 3 fighters, 3 menders, 2 traders), same seeds, switch `GVB_LOOK_MAX`.
+- Off (the fight policy as in `tests/pfboard_tune_v1.php`, every placement played out): fighters 1,068 won, 0 lost (100%); 22.1 s per bot-day; a fight move 32 ms.
+- `GVB_LOOK_MAX=8` (only the 8 best placements by the chain score are played out): fighters 716 won, 18 lost (97.5%); 15.3 s per bot-day; a fight move 19 ms. The win rate hardly moves, but after three losses a bot stops fighting for the day, so the fighters fought a third less and gained a third less XP (610,000 against 917,000).
+- Decision: the default stays off; it would change what the bots reach. The switch is there (`GVB_LOOK_MAX=N`).
+
+### 17. BUG: handing in a journey stage crashes for chapters with a "road lit" task: `Call to undefined function on_road()` in `journey_v2.php` line 276
+
+- What: `POST journey.php do=hand_in ch=29` (Mistmoor, chapter n4; the button "hand in" on `jobs.php?t=journey`) ends in a PHP fatal error: `Call to undefined function on_road() in /includes/journey_v2.php:276`, called from `journey_v2_eval()` <- `journey_v2_check()` <- `journey_v2_status()` <- `journey_status()` <- `journey_hand_in()` <- `journey.php` line 14. The player gets an error page; nothing is handed in.
+- Why: the `raise` task with a `lit:NN` spec (`game/includes/journey_v2.php` lines 274 to 278) loads `seals.php` and then calls `on_road()`, which lives in `game/includes/roads.php`. `seals.php` loads `roads.php` only inside two of its functions, and `journey.php` does not load it either. Pages that happen to have loaded `roads.php` before (Wren's page in the book) do not crash, which is why it is not seen there.
+- Which chapters: every chapter with a task `raise|lit:NN` in `game/includes/data/journey_chapters.txt` (the Maplewold's m7 "The lighting" and the last chapter of the other areas; chapter id 29 in the test world).
+- Seen: run `seal120` (seed base 7000), bot 0 (explorer, seed 7000) on days 28, 31, 32, 33, 45, 46, 47 and bot 5 (explorer, seed 7005) on days 38 and 39; `out/seal120/w00/errors.csv`.
+- Reproduce: as a gnome who has opened the last Mistmoor chapter, post `do=hand_in&ch=<that chapter's id>` to `journey.php` (or press its hand-in button on the Jobs page, tab Journey).
+- Fix idea (not done, game code): `require_once __DIR__ . '/roads.php';` next to the `seals.php` line in that branch.
+- Sure: yes for the crash and its cause (stack trace and code read). Whether the same chapter can still be finished through another page was not tried.
+
+### 18. Standing and the Seals: reachable with a deliberate plan, but late (first Seal day 72 to 101, both Seals day 131), and nearly every row is needed
+
+- The budget (`game/includes/seals.php`): a Seal needs Standing 78 of 100 in the area. The rows: lamps lit 14, lamps raised 10, hearth 6, Wren's Repair 15, places found 10, townsfolk friend 5, stop threads 5, errands 5, crops grown 5, seedbed 6, flowers 4, delve 5, lair 5, Almanac pages 5. The seedbed row is always 0 (a TODO in the code), so 94 can be reached and a gnome may miss at most 16 points. No single activity gets there: the gnome must light lamps (adopt road villages and build them up), hand in most of Wren's stages, find all the places, clear the delve and beat the lair boss, grow the area's crops and flowers at home, and do the village errands.
+- Test world: run `seal120` (seed base 7000, 10 bots: explorer, mender, townsfolk, generalist, cook, each strict and lax; 150 game days; the plan code changed at days 40, 70, 90, 120, 130 and 140 of this run, so the days below are an upper bound for the final plan). Result:
+  - Maizehollow Seal: mender (lax) on day 72 with Standing 78.5; mender (strict) on day 101 with 81.5.
+  - Mistmoor Seal: mender (strict) on day 131 with 80.8. That bot then held both Seals, stood in a tier 3 area the same day (Brinewick, Olivewhistle Shore), took on a landmark repair on day 140 (Olive Press Piazza; a second one, Goat Path Vineyards, after it), handed in a first stage on day 141 and worked a clearing day on day 146. No repair was finished by day 150.
+  - No other bot held a Seal by day 150. Best Standing at day 149, Maizehollow / Mistmoor: generalist (lax) 75.0 / 58.1, generalist (strict) 71.8 / 55.0, explorer (strict) 69.8 / 34.0, townsfolk (lax) 68.4 / 5.5, explorer (lax) 60.5 / 39.8, townsfolk (strict) 56.3 / 39.0, the mender (lax) 78.5 / 60.7; the cooks (no plan) 42.1 and 33.6.
+- Pace by row, as the bots met it (a bot with the plan from level 12, which the plan roles reach around day 12 to 20):
+  - Lamps lit (14) and raised (10): 2 of the 4 road villages of an area must be lit. Adopting costs 300 Petals and a stamp at the stop; tier 1 asks for Timber Planks, Dressed Stone and one local material of the area (red ochre or laterite clay in Maizehollow, sphagnum or cottongrass in Mistmoor). First adoption day 15 to 24, first lamp lit day 30, second day 40, later ones day 74 and 107. The lamps are shared: a lamp lit by one gnome counts for all, so ten bots in one world help each other, and one gnome alone would need longer.
+  - Wren's Repair (15): 15 chapters in the two areas, each with stages that ask for planks, stone, rope and meals. First stage handed in on day 15 to 40; the row was full in Maizehollow for six bots by day 119. Rope is not sold in any shop and its raw things (cottongrass, cattail root, coir fibre) do not grow in Maizehollow; meals need a Kitchen at home and a Meal or Feast recipe (a snack does not count). Both held the menders up for weeks until the plan knew them.
+  - Places found (10): all of an area's places, found by wandering off the road; 10 of 10 around day 60 to 110.
+  - Delve (5) and lair (5): need one clear each. With the roles' own fight policies the bots were knocked out; with the careful policy inside delves and lairs the first clear came on day 40 (delve) and 40 to 80 (lair boss), for bots of level 20 and up.
+  - Folk (15), garden (9 of 15), pages (5): come with ordinary play in the area in about 60 to 100 days; the crops and flowers of the area must be grown at home, a trip per week.
+- What this means for the long runs: with 20 bots per world on mixed roles, expect the first Maizehollow Seal near day 70 to 100 and both Seals near day 130 for the menders, later or never (inside 150 days) for explorer, generalist and townsfolk. Run A (150 days) will show a handful of Seals and very little tier 3 play; tier 3 and landmark repairs are a matter for run B (1000 days).
+- For a person to judge: the Seal asks for 83% of everything that can be earned (78 of 94), and two of the things it leans on are easy to miss for a player: hatchet and rock-pick are sold in one shop only (item 14), and rope cannot be bought anywhere.
+- Sure: the rows and the threshold yes (code read); the days are what ten bots in one world did, with plan code that improved during the run. Not measured: a fresh world on the final plan code (the long runs will give that).
+
+### 19. Callings: no chapter was ever started before round 3 (harness gap, fixed), and none was finished in 30 days after
+
+- What: the mentor page (`mentor.php`) offers a chapter with a button `do=start`. The bots' general form picker never presses a button named `start` (the name is on its deny list because of `adventure.php do=start`), so in rounds 1 and 2 and in most of round 3 every bot chose a calling and then never began its first chapter. Fixed in `gvb_plan_daily` (`lib/plan.php`): the mentor's forms are pressed directly (finish, hand in, start).
+- Seen after the fix: run `seal120`, day 120: 8 of 10 bots started their chapter on the first day with the fix (`firsts.csv` `calling_start`). By day 150 none had finished one. Example of what a Journeyman chapter asks (Wayfinder, "The Trailmarker"): visit 6 regions, find 4 hidden places, gather 20 things, reach 3 steps off the road, walk 30 legs of road, walk one whole road end to end, fast travel twice, then bring a Hiking Staff and 2 Rope. The bots do not plan toward these tasks; they move with ordinary play.
+- The same deny rule hid the village quests' "Take it on" button (`sidequest.php do=start`); fixed in `gvb_here` (`lib/acts.php`). First village quest taken on day 141 of `seal120`, first step on day 142.
+
+### 20. A ruin's repair buttons are on the World page only
+
+- What: at a ruined haven, wonder or delve the place's own page (`here.php`) shows "In ruins. Make it safe first on the World page." and has no button; "Take on the repair", "Hand in" and "Work here today" are only on `world.php`. Not a bug, but one more page a player must find. The mender stood at a ruin for nine days (days 131 to 140 of `seal120`) before the harness was taught to open the World page.
+

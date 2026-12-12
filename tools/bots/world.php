@@ -55,7 +55,7 @@ $gvb_gen = (function () use ($spec, $W, $OUT, $root) {
             foreach (['st', 'mem', 'reqn', 'rng', 'sid', 'csrf', 'dead', 'deadWhy'] as $k) $b->$k = $o[$k];
             $b->rec = $rec; $bots[$b->n] = $b;
         }
-        $start = (int)$s['next_day']; $wall0 = (float)$s['wall']; $reqs0 = (int)$s['requests']; $GLOBALS['gvb_timing'] = $s['timing']; $joins = array_column($s['bots'], 'join', null);
+        $start = (int)$s['next_day']; $wall0 = (float)$s['wall']; $reqs0 = (int)$s['requests']; $GLOBALS['gvb_timing'] = $s['timing']; $joins = array_map(fn($x) => $x['join'], $s['bots']);   // keyed by bot number (array_column would renumber from 0 and lose the joins of every world but the first at the next checkpoint)
         gvb_progress($OUT, ['state' => 'running', 'resumed_from_day' => $start]);
     } else {
         if (is_dir($W)) gvb_sh('rm -rf ' . escapeshellarg($W));

@@ -84,7 +84,7 @@ function gvb_eval_craftable(array $req): array
             $e = craft_energy_cost($u, (string)$r['category'], (int)$r['energy'], (string)($r['tier'] ?: ''), (string)($r['slug'] ?? ''));
             $fit = craft_fit(craft_stock($uid, (string)$r['ingredients'], (int)$r['id']), $e, (int)$u['energy']);
         } catch (Throwable $x) { $fit = 0; $e = 0; }
-        if ($fit >= 1) $out['can'][] = [(int)$r['id'], (string)$r['category'], (string)($r['slug'] ?? ''), $e, $fit, (string)q_val('SELECT slug FROM items WHERE id = ?', [(int)$r['output_item_id']])];
+        if ($fit >= 1) $out['can'][] = [(int)$r['id'], (string)$r['category'], (string)($r['slug'] ?? ''), $e, $fit, (string)q_val('SELECT slug FROM items WHERE id = ?', [(int)$r['output_item_id']]), (string)($r['tier'] ?? '')];
     }
     try { $out['pots'] = (int)q_val('SELECT COUNT(*) FROM cook_pots WHERE user_id = ?', [$uid]); } catch (Throwable $x) {}
     try { $out['jars'] = (int)q_val('SELECT COUNT(*) FROM pantry_jars WHERE user_id = ?', [$uid]); } catch (Throwable $x) {}
@@ -118,6 +118,7 @@ function gvb_eval_holdings(array $req): array
     $o['recipes'] = (int)$one('SELECT COUNT(*) FROM user_recipes WHERE user_id = ?', [$uid]);
     $o['milestones'] = (int)$one('SELECT COUNT(*) FROM user_milestones WHERE user_id = ?', [$uid]);
     $o['standing'] = $list('SELECT r.code, ROUND(SUM(b.pts100) / 100.0, 1) FROM region_standing_best b JOIN regions r ON r.id = b.region_id WHERE b.user_id = ? GROUP BY r.id ORDER BY r.id', [$uid]);   // Expedition Standing per area, best reached (a Seal needs seal_threshold, 78 by default)
+    $o['standing_rows'] = $list("SELECT r.code || '.' || b.row_key, ROUND(b.pts100 / 100.0, 1) FROM region_standing_best b JOIN regions r ON r.id = b.region_id WHERE b.user_id = ? AND r.code IN ('CA', 'NWE') AND b.pts100 > 0 ORDER BY r.id, b.row_key", [$uid]);   // the rows of the two Seals the tier-3 doors ask for
     $o['seals'] = $list('SELECT r.code FROM region_seals s JOIN regions r ON r.id = s.region_id WHERE s.user_id = ? ORDER BY r.id', [$uid]);
     return $o;
 }
@@ -157,7 +158,9 @@ function gvb_eval_plan(array $req): array
     foreach (q("SELECT i.slug, ui.qty FROM user_items ui JOIN items i ON i.id = ui.item_id WHERE ui.user_id = ? AND ui.qty > 0 AND (i.category IN ('part', 'forage', 'seed') OR i.slug LIKE '%-log' OR i.slug IN ('driftwood', 'flint'))", [$uid])->fetchAll() as $r) $out['inv'][(string)$r['slug']] = (int)$r['qty'];
     foreach (['axe', 'pick'] as $t) { try { $out['tools'][$t] = (int)tool_tier($uid, $t); } catch (Throwable $e) { $out['tools'][$t] = 0; } }
     try { [$sl, $used] = stop_adopt_slots($uid); $out['slots'] = [(int)$sl, (int)$used]; } catch (Throwable $e) {}
-    try { $out['meals'] = array_sum(array_column(rebuild_supply($uid, ['meal', 'meal']), 'qty')); } catch (Throwable $e) { $out['meals'] = 0; }
+    try { $ms = rebuild_supply($uid, ['meal', 'meal']); $out['meals'] = array_sum(array_column($ms, 'qty')); $out['meal_ids'] = array_map('intval', array_column($ms, 'id')); } catch (Throwable $e) { $out['meals'] = 0; }
+    $out['known_home'] = [];   // places of the start area this gnome has found (their side paths are open): the plan gathers there what its areas do not grow
+    try { foreach (q("SELECT * FROM locations WHERE region_id = ? AND kind NOT IN ('market', 'hub') ORDER BY id", [(int)$u['region_id']])->fetchAll() as $l) if (place_known($uid, $l)) $out['known_home'][] = (int)$l['id']; } catch (Throwable $e) {}
     $chapters = []; try { $chapters = journey_chapters(); } catch (Throwable $e) {}
     foreach ((array)($req['areas'] ?? []) as $rid) {
         $rid = (int)$rid; $A = ['seal' => 0, 'rows' => [], 'best' => 0.0, 'stops' => [], 'mine' => null, 'stages' => [], 'unknown' => [], 'delve' => [], 'lair' => [], 'seeds' => [], 'visited' => 0, 'chap' => []];
@@ -205,6 +208,26 @@ function gvb_eval_plan(array $req): array
         $out['areas'][$rid] = $A;
     }
     try { $out['seals'] = array_map('intval', q('SELECT region_id FROM region_seals WHERE user_id = ? ORDER BY region_id', [$uid])->fetchAll(PDO::FETCH_COLUMN)); } catch (Throwable $e) { $out['seals'] = []; }
+    // once every Seal asked about is held: the ruins of the areas behind the doors, for the mender. [landmark, place, area, place found, my repair open, stage, [[type, slug, need, have], ...]]
+    $out['ruins'] = [];
+    if (!empty($req['ruin_areas']) && count($out['seals']) > 0 && !array_filter($out['areas'], fn($A) => empty($A['seal']))) {
+        foreach ((array)$req['ruin_areas'] as $rid) {
+            try {
+                foreach (q('SELECT * FROM landmarks WHERE region_id = ? AND ruined = 1 AND location_id IS NOT NULL ORDER BY id', [(int)$rid])->fetchAll() as $m) {
+                    if (!landmark_in_ruins($m, $uid)) continue;
+                    $loc = q_one('SELECT * FROM locations WHERE id = ?', [(int)$m['location_id']]);
+                    if (!$loc) continue;
+                    $rep = q_one('SELECT * FROM landmark_repairs WHERE user_id = ? AND landmark_id = ? AND done_at IS NULL AND dropped_at IS NULL', [$uid, (int)$m['id']]);
+                    $needs = []; $stage = 0;
+                    if ($rep) {
+                        [$stage, $def] = repair_current($rep + ['name' => $m['name']]);
+                        if ($def) { $rows = rebuild_need_rows($u, $def['needs'], (int)($rep['prog'] ?? 0), $m); foreach (array_values($def['needs']) as $i => $nd) $needs[] = [(string)$nd[0], (string)$nd[1], (int)($rows[$i][1] ?? 0), (int)($rows[$i][2] ?? 0)]; }
+                    }
+                    $out['ruins'][] = [(int)$m['id'], (int)$m['location_id'], (int)$rid, place_known($uid, $loc) ? 1 : 0, $rep ? 1 : 0, (int)$stage, $needs];
+                }
+            } catch (Throwable $e) { $out['ruin_err'] = $e->getMessage(); }
+        }
+    }
     try { if ($tx && db()->inTransaction()) db()->rollBack(); } catch (Throwable $e) {}
     return $out;
 }

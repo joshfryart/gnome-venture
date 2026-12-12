@@ -1,7 +1,7 @@
 {
     "run": "det-b",
-    "created": "2026-12-11T18:46:52+00:00",
-    "git_commit": "43ff8500f74c6e0f65bc84994e95b7dcf5b82a00",
+    "created": "2026-12-12T01:20:14+00:00",
+    "git_commit": "a27341813b3e40b8ef41d0af3c8c0a5b10785eea",
     "git_branch": "claude/stop-acts-179695680723189",
     "source": "git archive HEAD (committed tree)",
     "git_dirty_game_files": [],
@@ -34,7 +34,7 @@
     },
     "source_rewrites_note": "In the world copies only: random_int/random_bytes/time/microtime/date/gmdate/idate/strtotime/header/http_response_code are replaced by seeded or fake-clock stand-ins (tools/bots/lib/shim.php); SQLite RANDOM() by a seeded function; journal mode WAL with synchronous OFF. Nothing else in the game is changed.",
     "install_errors": [],
-    "template_build_s": 13.2,
+    "template_build_s": 12.4,
     "bots_list": [
         {
             "n": 0,
@@ -75,8 +75,8 @@
     ],
     "sessions": [
         {
-            "ended": "2026-12-11T18:49:44+00:00",
-            "wall_s": 172.1,
+            "ended": "2026-12-12T01:23:52+00:00",
+            "wall_s": 218.1,
             "jobs": 1,
             "failed_worlds": 0
         }

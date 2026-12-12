@@ -1,6 +1,0 @@
-world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_max,stated,stated_pct,energy_after,floor_rule_min,check
-0,10,explorer,lax,1010,31,inn_pay,1480,00:40,50,92,A short night in a proper bed. A new day  with about 88% of a full rest. Day 32  06:00 (+5,88,80,80,ok
-0,11,explorer,uncaring,1011,31,inn_pay,1435,23:55,28,76,A proper bed. A new day: energy full. Day 32  06:00 (+6 h 5 min) · ⚡ 28 → 76 (+48),100,76,76,ok
-0,12,fighter,strict,1012,31,inn_pay,1304,21:44,39,208,A proper bed. A new day: energy full. Day 32  06:00 (+8 h 16 min) · ⚡ 39 → 208 (+169) · ❤️,100,208,208,ok
-0,13,fighter,lax,1013,31,inn_pay,1505,01:05,101,251,A short night in a proper bed. A new day  with about 81% of a full rest. Day 32  06:00 (+4,81,203,203,ok
-0,15,mender,strict,1015,31,home_sleep,1178,19:38,0,85,You sleep soundly. A new day: energy full. Day 32  06:00 (+10 h 22 min) · ⚡ 0 → 85 (+85) ·,100,85,85,ok
