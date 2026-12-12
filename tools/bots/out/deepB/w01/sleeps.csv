@@ -6,3 +6,4 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 1,14,fighter,lax,2014,1,inn_pay,1510,01:10,1,25,A short night in a proper bed. A new day  with about 80% of a full rest. Day 2  06:00 (+4 ,80,20,20,ok
 1,15,mender,lax,2015,1,inn_pay,1460,00:20,1,15,A short night in a proper bed. A new day  with about 94% of a full rest. Day 2  06:00 (+5 ,94,14,14,ok
 1,16,trader,lax,2016,1,inn_pay,1455,00:15,2,15,A short night in a proper bed. A new day  with about 95% of a full rest. Day 2  06:00 (+5 ,95,14,14,ok
+1,17,palkeeper,lax,2017,1,home_sleep,1465,00:25,2,10,A short night in bed. A new day  with about 93% of a full rest. Day 2  06:00 (+5 h 35 min),93,9,9,ok

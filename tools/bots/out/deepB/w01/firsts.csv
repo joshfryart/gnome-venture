@@ -80,3 +80,8 @@ world,bot,role,profile,seed,first,day,clock,detail
 1,17,palkeeper,lax,2017,mulched,0,12:40,
 1,17,palkeeper,lax,2017,first_stop_job,0,17:55,_job_work at Cloverholt
 1,17,palkeeper,lax,2017,first_road,0,18:25,
+1,17,palkeeper,lax,2017,first_fight_won,0,18:25,garden-snail
+1,17,palkeeper,lax,2017,first_sleep,1,06:00,home_sleep
+1,18,townsfolk,lax,2018,first_planting,0,06:00,
+1,18,townsfolk,lax,2018,first_road,0,08:30,
+1,18,townsfolk,lax,2018,first_sight,0,08:55,pondmill
