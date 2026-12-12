@@ -1,0 +1,102 @@
+world,bot,role,profile,seed,first,day,clock,detail
+1,10,generalist,lax,2010,first_planting,0,08:00,
+1,10,generalist,lax,2010,first_stop_job,0,09:30,_job_work at Honeybrook
+1,10,generalist,lax,2010,first_explore,0,11:50,
+1,10,generalist,lax,2010,first_wander,0,11:50,
+1,10,generalist,lax,2010,soil_improved,0,13:50,
+1,10,generalist,lax,2010,first_sleep,1,06:00,home_sleep
+1,11,gardener,lax,2011,first_planting,0,08:00,
+1,11,gardener,lax,2011,first_stop_job,0,09:00,_job_work at Cloverholt
+1,11,gardener,lax,2011,first_road,0,13:55,
+1,11,gardener,lax,2011,first_fight,0,13:55,
+1,11,gardener,lax,2011,first_fight_won,0,13:55,garden-snail
+1,11,gardener,lax,2011,soil_improved,0,17:55,
+1,11,gardener,lax,2011,mulched,0,17:55,
+1,11,gardener,lax,2011,first_sight,0,18:35,236-haywagon
+1,11,gardener,lax,2011,first_sleep,1,06:00,home_sleep
+1,12,cook,lax,2012,first_road,0,06:00,
+1,12,cook,lax,2012,first_fight,0,06:25,
+1,12,cook,lax,2012,first_fight_won,0,06:35,garden-snail
+1,12,cook,lax,2012,first_sight,0,07:45,haybales
+1,12,cook,lax,2012,first_explore,0,08:15,
+1,12,cook,lax,2012,first_wander,0,08:15,
+1,12,cook,lax,2012,first_craft,0,20:15,fern-tea
+1,12,cook,lax,2012,sleep_away_from_home,1,06:00,inn_chores at The Maplewold Market
+1,12,cook,lax,2012,first_sleep,1,06:00,inn_chores
+1,13,explorer,lax,2013,first_stop_job,0,07:00,_job_work at Honeybrook
+1,13,explorer,lax,2013,first_planting,0,09:30,
+1,13,explorer,lax,2013,first_explore,0,09:50,
+1,13,explorer,lax,2013,first_wander,0,09:50,
+1,13,explorer,lax,2013,first_road,0,16:20,
+1,13,explorer,lax,2013,first_fight,0,16:20,
+1,13,explorer,lax,2013,first_fight_won,0,16:20,garden-snail
+1,13,explorer,lax,2013,first_sight,0,16:30,232-picnicrise
+1,13,explorer,lax,2013,soil_improved,0,17:00,
+1,13,explorer,lax,2013,first_sleep,1,06:00,home_sleep
+1,14,fighter,lax,2014,first_explore,0,06:20,
+1,14,fighter,lax,2014,first_wander,0,06:20,
+1,14,fighter,lax,2014,first_fight,0,06:20,
+1,14,fighter,lax,2014,first_fight_won,0,06:20,garden-snail
+1,14,fighter,lax,2014,first_road,0,06:50,
+1,14,fighter,lax,2014,left_start_region,0,13:15,to region 2
+1,14,fighter,lax,2014,region_2,0,13:15,Larkbrook
+1,14,fighter,lax,2014,place_found,0,16:25,Stonethorpe (village)
+1,14,fighter,lax,2014,sleep_away_from_home,1,06:00,inn_pay at Meadowmere
+1,14,fighter,lax,2014,first_sleep,1,06:00,inn_pay
+1,15,mender,lax,2015,first_explore,0,06:20,
+1,15,mender,lax,2015,first_wander,0,06:20,
+1,15,mender,lax,2015,first_fight,0,06:30,
+1,15,mender,lax,2015,first_fight_won,0,06:30,garden-snail
+1,15,mender,lax,2015,place_found,0,06:50,Granitegate (village)
+1,15,mender,lax,2015,first_planting,0,06:50,
+1,15,mender,lax,2015,first_stop_job,0,07:50,_job_work at Poppyburrow
+1,15,mender,lax,2015,soil_improved,0,10:40,
+1,15,mender,lax,2015,mulched,0,10:40,
+1,15,mender,lax,2015,first_road,0,13:00,
+1,15,mender,lax,2015,sleep_away_from_home,1,06:00,inn_pay at The Maplewold Market
+1,15,mender,lax,2015,first_sleep,1,06:00,inn_pay
+1,16,trader,lax,2016,first_planting,0,06:00,
+1,16,trader,lax,2016,first_road,0,06:30,
+1,16,trader,lax,2016,first_fight,0,06:30,
+1,16,trader,lax,2016,first_fight_won,0,06:30,garden-snail
+1,16,trader,lax,2016,first_explore,0,10:10,
+1,16,trader,lax,2016,first_wander,0,10:10,
+1,16,trader,lax,2016,first_sight,0,13:10,pondmill
+1,16,trader,lax,2016,left_start_region,0,21:25,to region 2
+1,16,trader,lax,2016,region_2,0,21:25,Larkbrook
+1,16,trader,lax,2016,sleep_away_from_home,1,06:00,inn_pay at Larkbrook
+1,16,trader,lax,2016,first_sleep,1,06:00,inn_pay
+1,17,palkeeper,lax,2017,jigsaw_solved_expert,0,06:00,jig-birchbramble in 1944 s
+1,17,palkeeper,lax,2017,puzzle_pal_released,0,06:00,jig-birchbramble
+1,17,palkeeper,lax,2017,first_pal_found,0,06:00,
+1,17,palkeeper,lax,2017,first_explore,0,06:20,
+1,17,palkeeper,lax,2017,first_wander,0,06:20,
+1,17,palkeeper,lax,2017,first_fight,0,06:30,
+1,17,palkeeper,lax,2017,first_planting,0,06:30,
+1,17,palkeeper,lax,2017,jigsaw_solved_advanced,0,06:30,jig-birchbramble in 864 s
+1,17,palkeeper,lax,2017,catfish_played,0,06:30,
+1,17,palkeeper,lax,2017,soil_improved,0,06:30,
+1,17,palkeeper,lax,2017,jigsaw_solved_easy,0,06:30,jig-maizehollow in 192 s
+1,17,palkeeper,lax,2017,mulched,0,12:40,
+1,17,palkeeper,lax,2017,first_stop_job,0,17:55,_job_work at Cloverholt
+1,17,palkeeper,lax,2017,first_road,0,18:25,
+1,17,palkeeper,lax,2017,first_fight_won,0,18:25,garden-snail
+1,17,palkeeper,lax,2017,first_sleep,1,06:00,home_sleep
+1,18,townsfolk,lax,2018,first_planting,0,06:00,
+1,18,townsfolk,lax,2018,first_road,0,08:30,
+1,18,townsfolk,lax,2018,first_sight,0,08:55,pondmill
+1,18,townsfolk,lax,2018,first_fight,0,09:05,
+1,18,townsfolk,lax,2018,first_fight_won,0,09:05,garden-snail
+1,18,townsfolk,lax,2018,sleep_away_from_home,1,06:00,inn_pay at The Maplewold Market
+1,18,townsfolk,lax,2018,first_sleep,1,06:00,inn_pay
+1,19,homebody,lax,2019,first_planting,0,06:30,
+1,19,homebody,lax,2019,first_road,0,07:00,
+1,19,homebody,lax,2019,first_fight,0,07:00,
+1,19,homebody,lax,2019,first_fight_won,0,07:00,garden-snail
+1,19,homebody,lax,2019,catfish_played,0,07:00,
+1,19,homebody,lax,2019,jigsaw_solved_easy,0,07:00,jig-coralscatter in 216 s
+1,19,homebody,lax,2019,first_stop_job,0,08:00,_job_work at Honeybrook
+1,19,homebody,lax,2019,jigsaw_solved_advanced,0,08:00,jig-olivewhistle in 768 s
+1,19,homebody,lax,2019,puzzle_pal_released,0,08:00,jig-olivewhistle
+1,19,homebody,lax,2019,first_pal_found,0,08:00,
+1,19,homebody,lax,2019,jigsaw_solved_expert,0,08:30,jig-rainroot in 1080 s

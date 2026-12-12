@@ -1,0 +1,222 @@
+{
+    "run": "deepB",
+    "created": "2026-12-12T09:35:23+00:00",
+    "git_commit": "036fd509af9fe729d3312d80a30215181b003087",
+    "git_branch": "claude/stop-acts-179695680723189",
+    "source": "git archive HEAD (committed tree)",
+    "git_dirty_game_files": [],
+    "game_version": "3.0.00",
+    "worlds": 3,
+    "bots_per_world": 10,
+    "bots": 30,
+    "days": 1000,
+    "checkpoint_every": 10,
+    "seed_base": 2000,
+    "pilot": false,
+    "php": "8.3.6",
+    "scratch": "/tmp/claude-0/s/163056535226/scratchpad/bots/deepB",
+    "world_list": [
+        "w00",
+        "w01",
+        "w02"
+    ],
+    "clock": "fake real clock: epoch 1797033600 (2026-12-12 UTC); one real day per game day; each bot day is one play session starting 12:00 UTC, 1 real second per game minute",
+    "source_rewrites_in_the_copy": {
+        "date": 45,
+        "db.php patches": 2,
+        "gmdate": 189,
+        "header": 87,
+        "http_response_code": 45,
+        "microtime": 14,
+        "random_bytes": 44,
+        "random_int": 191,
+        "strtotime": 118,
+        "time": 387,
+        "trail_art.php cache": 1
+    },
+    "source_rewrites_note": "In the world copies only: random_int/random_bytes/time/microtime/date/gmdate/idate/strtotime/header/http_response_code are replaced by seeded or fake-clock stand-ins (tools/bots/lib/shim.php); SQLite RANDOM() by a seeded function; journal mode WAL with synchronous OFF. Nothing else in the game is changed.",
+    "install_errors": [],
+    "template_build_s": 28.7,
+    "bots_list": [
+        {
+            "n": 0,
+            "role": "generalist",
+            "profile": "strict",
+            "seed": 2000
+        },
+        {
+            "n": 1,
+            "role": "gardener",
+            "profile": "strict",
+            "seed": 2001
+        },
+        {
+            "n": 2,
+            "role": "cook",
+            "profile": "strict",
+            "seed": 2002
+        },
+        {
+            "n": 3,
+            "role": "explorer",
+            "profile": "strict",
+            "seed": 2003
+        },
+        {
+            "n": 4,
+            "role": "fighter",
+            "profile": "strict",
+            "seed": 2004
+        },
+        {
+            "n": 5,
+            "role": "mender",
+            "profile": "strict",
+            "seed": 2005
+        },
+        {
+            "n": 6,
+            "role": "trader",
+            "profile": "strict",
+            "seed": 2006
+        },
+        {
+            "n": 7,
+            "role": "palkeeper",
+            "profile": "strict",
+            "seed": 2007
+        },
+        {
+            "n": 8,
+            "role": "townsfolk",
+            "profile": "strict",
+            "seed": 2008
+        },
+        {
+            "n": 9,
+            "role": "homebody",
+            "profile": "strict",
+            "seed": 2009
+        },
+        {
+            "n": 10,
+            "role": "generalist",
+            "profile": "lax",
+            "seed": 2010
+        },
+        {
+            "n": 11,
+            "role": "gardener",
+            "profile": "lax",
+            "seed": 2011
+        },
+        {
+            "n": 12,
+            "role": "cook",
+            "profile": "lax",
+            "seed": 2012
+        },
+        {
+            "n": 13,
+            "role": "explorer",
+            "profile": "lax",
+            "seed": 2013
+        },
+        {
+            "n": 14,
+            "role": "fighter",
+            "profile": "lax",
+            "seed": 2014
+        },
+        {
+            "n": 15,
+            "role": "mender",
+            "profile": "lax",
+            "seed": 2015
+        },
+        {
+            "n": 16,
+            "role": "trader",
+            "profile": "lax",
+            "seed": 2016
+        },
+        {
+            "n": 17,
+            "role": "palkeeper",
+            "profile": "lax",
+            "seed": 2017
+        },
+        {
+            "n": 18,
+            "role": "townsfolk",
+            "profile": "lax",
+            "seed": 2018
+        },
+        {
+            "n": 19,
+            "role": "homebody",
+            "profile": "lax",
+            "seed": 2019
+        },
+        {
+            "n": 20,
+            "role": "generalist",
+            "profile": "uncaring",
+            "seed": 2020
+        },
+        {
+            "n": 21,
+            "role": "gardener",
+            "profile": "uncaring",
+            "seed": 2021
+        },
+        {
+            "n": 22,
+            "role": "cook",
+            "profile": "uncaring",
+            "seed": 2022
+        },
+        {
+            "n": 23,
+            "role": "explorer",
+            "profile": "uncaring",
+            "seed": 2023
+        },
+        {
+            "n": 24,
+            "role": "fighter",
+            "profile": "uncaring",
+            "seed": 2024
+        },
+        {
+            "n": 25,
+            "role": "mender",
+            "profile": "uncaring",
+            "seed": 2025
+        },
+        {
+            "n": 26,
+            "role": "trader",
+            "profile": "uncaring",
+            "seed": 2026
+        },
+        {
+            "n": 27,
+            "role": "palkeeper",
+            "profile": "uncaring",
+            "seed": 2027
+        },
+        {
+            "n": 28,
+            "role": "townsfolk",
+            "profile": "uncaring",
+            "seed": 2028
+        },
+        {
+            "n": 29,
+            "role": "homebody",
+            "profile": "uncaring",
+            "seed": 2029
+        }
+    ]
+}

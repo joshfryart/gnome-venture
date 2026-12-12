@@ -194,3 +194,6 @@ world,bot,role,profile,seed,first,day,clock,detail
 1,18,trader,strict,1018,first_sight,8,06:50,236-haywagon
 1,14,fighter,uncaring,1014,calling_start,9,06:00,rootwarden
 1,17,mender,uncaring,1017,job_step_deliver,9,01:15+1d,
+1,12,fighter,strict,1012,level_20,10,16:15,
+1,13,fighter,lax,1013,level_20,10,00:20+1d,
+1,16,mender,lax,1016,job_step_hand_in,10,13:55,

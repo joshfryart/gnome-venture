@@ -1,0 +1,1854 @@
+{
+    "run": "wideA",
+    "created": "2026-12-12T09:35:22+00:00",
+    "git_commit": "036fd509af9fe729d3312d80a30215181b003087",
+    "git_branch": "claude/stop-acts-179695680723189",
+    "source": "git archive HEAD (committed tree)",
+    "git_dirty_game_files": [],
+    "game_version": "3.0.00",
+    "worlds": 15,
+    "bots_per_world": 20,
+    "bots": 300,
+    "days": 150,
+    "checkpoint_every": 10,
+    "seed_base": 3000,
+    "pilot": false,
+    "php": "8.3.6",
+    "scratch": "/tmp/claude-0/s/163056535226/scratchpad/bots/wideA",
+    "world_list": [
+        "w00",
+        "w01",
+        "w02",
+        "w03",
+        "w04",
+        "w05",
+        "w06",
+        "w07",
+        "w08",
+        "w09",
+        "w10",
+        "w11",
+        "w12",
+        "w13",
+        "w14"
+    ],
+    "clock": "fake real clock: epoch 1797033600 (2026-12-12 UTC); one real day per game day; each bot day is one play session starting 12:00 UTC, 1 real second per game minute",
+    "source_rewrites_in_the_copy": {
+        "date": 45,
+        "db.php patches": 2,
+        "gmdate": 189,
+        "header": 87,
+        "http_response_code": 45,
+        "microtime": 14,
+        "random_bytes": 44,
+        "random_int": 191,
+        "strtotime": 118,
+        "time": 387,
+        "trail_art.php cache": 1
+    },
+    "source_rewrites_note": "In the world copies only: random_int/random_bytes/time/microtime/date/gmdate/idate/strtotime/header/http_response_code are replaced by seeded or fake-clock stand-ins (tools/bots/lib/shim.php); SQLite RANDOM() by a seeded function; journal mode WAL with synchronous OFF. Nothing else in the game is changed.",
+    "install_errors": [],
+    "template_build_s": 27.4,
+    "bots_list": [
+        {
+            "n": 0,
+            "role": "generalist",
+            "profile": "strict",
+            "seed": 3000
+        },
+        {
+            "n": 1,
+            "role": "generalist",
+            "profile": "lax",
+            "seed": 3001
+        },
+        {
+            "n": 2,
+            "role": "generalist",
+            "profile": "uncaring",
+            "seed": 3002
+        },
+        {
+            "n": 3,
+            "role": "gardener",
+            "profile": "strict",
+            "seed": 3003
+        },
+        {
+            "n": 4,
+            "role": "gardener",
+            "profile": "lax",
+            "seed": 3004
+        },
+        {
+            "n": 5,
+            "role": "gardener",
+            "profile": "uncaring",
+            "seed": 3005
+        },
+        {
+            "n": 6,
+            "role": "cook",
+            "profile": "strict",
+            "seed": 3006
+        },
+        {
+            "n": 7,
+            "role": "cook",
+            "profile": "lax",
+            "seed": 3007
+        },
+        {
+            "n": 8,
+            "role": "cook",
+            "profile": "uncaring",
+            "seed": 3008
+        },
+        {
+            "n": 9,
+            "role": "explorer",
+            "profile": "strict",
+            "seed": 3009
+        },
+        {
+            "n": 10,
+            "role": "explorer",
+            "profile": "lax",
+            "seed": 3010
+        },
+        {
+            "n": 11,
+            "role": "explorer",
+            "profile": "uncaring",
+            "seed": 3011
+        },
+        {
+            "n": 12,
+            "role": "fighter",
+            "profile": "strict",
+            "seed": 3012
+        },
+        {
+            "n": 13,
+            "role": "fighter",
+            "profile": "lax",
+            "seed": 3013
+        },
+        {
+            "n": 14,
+            "role": "fighter",
+            "profile": "uncaring",
+            "seed": 3014
+        },
+        {
+            "n": 15,
+            "role": "mender",
+            "profile": "strict",
+            "seed": 3015
+        },
+        {
+            "n": 16,
+            "role": "mender",
+            "profile": "lax",
+            "seed": 3016
+        },
+        {
+            "n": 17,
+            "role": "mender",
+            "profile": "uncaring",
+            "seed": 3017
+        },
+        {
+            "n": 18,
+            "role": "trader",
+            "profile": "strict",
+            "seed": 3018
+        },
+        {
+            "n": 19,
+            "role": "trader",
+            "profile": "lax",
+            "seed": 3019
+        },
+        {
+            "n": 20,
+            "role": "trader",
+            "profile": "uncaring",
+            "seed": 3020
+        },
+        {
+            "n": 21,
+            "role": "palkeeper",
+            "profile": "strict",
+            "seed": 3021
+        },
+        {
+            "n": 22,
+            "role": "palkeeper",
+            "profile": "lax",
+            "seed": 3022
+        },
+        {
+            "n": 23,
+            "role": "palkeeper",
+            "profile": "uncaring",
+            "seed": 3023
+        },
+        {
+            "n": 24,
+            "role": "townsfolk",
+            "profile": "strict",
+            "seed": 3024
+        },
+        {
+            "n": 25,
+            "role": "townsfolk",
+            "profile": "lax",
+            "seed": 3025
+        },
+        {
+            "n": 26,
+            "role": "townsfolk",
+            "profile": "uncaring",
+            "seed": 3026
+        },
+        {
+            "n": 27,
+            "role": "homebody",
+            "profile": "strict",
+            "seed": 3027
+        },
+        {
+            "n": 28,
+            "role": "homebody",
+            "profile": "lax",
+            "seed": 3028
+        },
+        {
+            "n": 29,
+            "role": "homebody",
+            "profile": "uncaring",
+            "seed": 3029
+        },
+        {
+            "n": 30,
+            "role": "generalist",
+            "profile": "strict",
+            "seed": 6000
+        },
+        {
+            "n": 31,
+            "role": "generalist",
+            "profile": "lax",
+            "seed": 6001
+        },
+        {
+            "n": 32,
+            "role": "generalist",
+            "profile": "uncaring",
+            "seed": 6002
+        },
+        {
+            "n": 33,
+            "role": "gardener",
+            "profile": "strict",
+            "seed": 6003
+        },
+        {
+            "n": 34,
+            "role": "gardener",
+            "profile": "lax",
+            "seed": 6004
+        },
+        {
+            "n": 35,
+            "role": "gardener",
+            "profile": "uncaring",
+            "seed": 6005
+        },
+        {
+            "n": 36,
+            "role": "cook",
+            "profile": "strict",
+            "seed": 6006
+        },
+        {
+            "n": 37,
+            "role": "cook",
+            "profile": "lax",
+            "seed": 6007
+        },
+        {
+            "n": 38,
+            "role": "cook",
+            "profile": "uncaring",
+            "seed": 6008
+        },
+        {
+            "n": 39,
+            "role": "explorer",
+            "profile": "strict",
+            "seed": 6009
+        },
+        {
+            "n": 40,
+            "role": "explorer",
+            "profile": "lax",
+            "seed": 6010
+        },
+        {
+            "n": 41,
+            "role": "explorer",
+            "profile": "uncaring",
+            "seed": 6011
+        },
+        {
+            "n": 42,
+            "role": "fighter",
+            "profile": "strict",
+            "seed": 6012
+        },
+        {
+            "n": 43,
+            "role": "fighter",
+            "profile": "lax",
+            "seed": 6013
+        },
+        {
+            "n": 44,
+            "role": "fighter",
+            "profile": "uncaring",
+            "seed": 6014
+        },
+        {
+            "n": 45,
+            "role": "mender",
+            "profile": "strict",
+            "seed": 6015
+        },
+        {
+            "n": 46,
+            "role": "mender",
+            "profile": "lax",
+            "seed": 6016
+        },
+        {
+            "n": 47,
+            "role": "mender",
+            "profile": "uncaring",
+            "seed": 6017
+        },
+        {
+            "n": 48,
+            "role": "trader",
+            "profile": "strict",
+            "seed": 6018
+        },
+        {
+            "n": 49,
+            "role": "trader",
+            "profile": "lax",
+            "seed": 6019
+        },
+        {
+            "n": 50,
+            "role": "trader",
+            "profile": "uncaring",
+            "seed": 6020
+        },
+        {
+            "n": 51,
+            "role": "palkeeper",
+            "profile": "strict",
+            "seed": 6021
+        },
+        {
+            "n": 52,
+            "role": "palkeeper",
+            "profile": "lax",
+            "seed": 6022
+        },
+        {
+            "n": 53,
+            "role": "palkeeper",
+            "profile": "uncaring",
+            "seed": 6023
+        },
+        {
+            "n": 54,
+            "role": "townsfolk",
+            "profile": "strict",
+            "seed": 6024
+        },
+        {
+            "n": 55,
+            "role": "townsfolk",
+            "profile": "lax",
+            "seed": 6025
+        },
+        {
+            "n": 56,
+            "role": "townsfolk",
+            "profile": "uncaring",
+            "seed": 6026
+        },
+        {
+            "n": 57,
+            "role": "homebody",
+            "profile": "strict",
+            "seed": 6027
+        },
+        {
+            "n": 58,
+            "role": "homebody",
+            "profile": "lax",
+            "seed": 6028
+        },
+        {
+            "n": 59,
+            "role": "homebody",
+            "profile": "uncaring",
+            "seed": 6029
+        },
+        {
+            "n": 60,
+            "role": "generalist",
+            "profile": "strict",
+            "seed": 9000
+        },
+        {
+            "n": 61,
+            "role": "generalist",
+            "profile": "lax",
+            "seed": 9001
+        },
+        {
+            "n": 62,
+            "role": "generalist",
+            "profile": "uncaring",
+            "seed": 9002
+        },
+        {
+            "n": 63,
+            "role": "gardener",
+            "profile": "strict",
+            "seed": 9003
+        },
+        {
+            "n": 64,
+            "role": "gardener",
+            "profile": "lax",
+            "seed": 9004
+        },
+        {
+            "n": 65,
+            "role": "gardener",
+            "profile": "uncaring",
+            "seed": 9005
+        },
+        {
+            "n": 66,
+            "role": "cook",
+            "profile": "strict",
+            "seed": 9006
+        },
+        {
+            "n": 67,
+            "role": "cook",
+            "profile": "lax",
+            "seed": 9007
+        },
+        {
+            "n": 68,
+            "role": "cook",
+            "profile": "uncaring",
+            "seed": 9008
+        },
+        {
+            "n": 69,
+            "role": "explorer",
+            "profile": "strict",
+            "seed": 9009
+        },
+        {
+            "n": 70,
+            "role": "explorer",
+            "profile": "lax",
+            "seed": 9010
+        },
+        {
+            "n": 71,
+            "role": "explorer",
+            "profile": "uncaring",
+            "seed": 9011
+        },
+        {
+            "n": 72,
+            "role": "fighter",
+            "profile": "strict",
+            "seed": 9012
+        },
+        {
+            "n": 73,
+            "role": "fighter",
+            "profile": "lax",
+            "seed": 9013
+        },
+        {
+            "n": 74,
+            "role": "fighter",
+            "profile": "uncaring",
+            "seed": 9014
+        },
+        {
+            "n": 75,
+            "role": "mender",
+            "profile": "strict",
+            "seed": 9015
+        },
+        {
+            "n": 76,
+            "role": "mender",
+            "profile": "lax",
+            "seed": 9016
+        },
+        {
+            "n": 77,
+            "role": "mender",
+            "profile": "uncaring",
+            "seed": 9017
+        },
+        {
+            "n": 78,
+            "role": "trader",
+            "profile": "strict",
+            "seed": 9018
+        },
+        {
+            "n": 79,
+            "role": "trader",
+            "profile": "lax",
+            "seed": 9019
+        },
+        {
+            "n": 80,
+            "role": "trader",
+            "profile": "uncaring",
+            "seed": 9020
+        },
+        {
+            "n": 81,
+            "role": "palkeeper",
+            "profile": "strict",
+            "seed": 9021
+        },
+        {
+            "n": 82,
+            "role": "palkeeper",
+            "profile": "lax",
+            "seed": 9022
+        },
+        {
+            "n": 83,
+            "role": "palkeeper",
+            "profile": "uncaring",
+            "seed": 9023
+        },
+        {
+            "n": 84,
+            "role": "townsfolk",
+            "profile": "strict",
+            "seed": 9024
+        },
+        {
+            "n": 85,
+            "role": "townsfolk",
+            "profile": "lax",
+            "seed": 9025
+        },
+        {
+            "n": 86,
+            "role": "townsfolk",
+            "profile": "uncaring",
+            "seed": 9026
+        },
+        {
+            "n": 87,
+            "role": "homebody",
+            "profile": "strict",
+            "seed": 9027
+        },
+        {
+            "n": 88,
+            "role": "homebody",
+            "profile": "lax",
+            "seed": 9028
+        },
+        {
+            "n": 89,
+            "role": "homebody",
+            "profile": "uncaring",
+            "seed": 9029
+        },
+        {
+            "n": 90,
+            "role": "generalist",
+            "profile": "strict",
+            "seed": 12000
+        },
+        {
+            "n": 91,
+            "role": "generalist",
+            "profile": "lax",
+            "seed": 12001
+        },
+        {
+            "n": 92,
+            "role": "generalist",
+            "profile": "uncaring",
+            "seed": 12002
+        },
+        {
+            "n": 93,
+            "role": "gardener",
+            "profile": "strict",
+            "seed": 12003
+        },
+        {
+            "n": 94,
+            "role": "gardener",
+            "profile": "lax",
+            "seed": 12004
+        },
+        {
+            "n": 95,
+            "role": "gardener",
+            "profile": "uncaring",
+            "seed": 12005
+        },
+        {
+            "n": 96,
+            "role": "cook",
+            "profile": "strict",
+            "seed": 12006
+        },
+        {
+            "n": 97,
+            "role": "cook",
+            "profile": "lax",
+            "seed": 12007
+        },
+        {
+            "n": 98,
+            "role": "cook",
+            "profile": "uncaring",
+            "seed": 12008
+        },
+        {
+            "n": 99,
+            "role": "explorer",
+            "profile": "strict",
+            "seed": 12009
+        },
+        {
+            "n": 100,
+            "role": "explorer",
+            "profile": "lax",
+            "seed": 12010
+        },
+        {
+            "n": 101,
+            "role": "explorer",
+            "profile": "uncaring",
+            "seed": 12011
+        },
+        {
+            "n": 102,
+            "role": "fighter",
+            "profile": "strict",
+            "seed": 12012
+        },
+        {
+            "n": 103,
+            "role": "fighter",
+            "profile": "lax",
+            "seed": 12013
+        },
+        {
+            "n": 104,
+            "role": "fighter",
+            "profile": "uncaring",
+            "seed": 12014
+        },
+        {
+            "n": 105,
+            "role": "mender",
+            "profile": "strict",
+            "seed": 12015
+        },
+        {
+            "n": 106,
+            "role": "mender",
+            "profile": "lax",
+            "seed": 12016
+        },
+        {
+            "n": 107,
+            "role": "mender",
+            "profile": "uncaring",
+            "seed": 12017
+        },
+        {
+            "n": 108,
+            "role": "trader",
+            "profile": "strict",
+            "seed": 12018
+        },
+        {
+            "n": 109,
+            "role": "trader",
+            "profile": "lax",
+            "seed": 12019
+        },
+        {
+            "n": 110,
+            "role": "trader",
+            "profile": "uncaring",
+            "seed": 12020
+        },
+        {
+            "n": 111,
+            "role": "palkeeper",
+            "profile": "strict",
+            "seed": 12021
+        },
+        {
+            "n": 112,
+            "role": "palkeeper",
+            "profile": "lax",
+            "seed": 12022
+        },
+        {
+            "n": 113,
+            "role": "palkeeper",
+            "profile": "uncaring",
+            "seed": 12023
+        },
+        {
+            "n": 114,
+            "role": "townsfolk",
+            "profile": "strict",
+            "seed": 12024
+        },
+        {
+            "n": 115,
+            "role": "townsfolk",
+            "profile": "lax",
+            "seed": 12025
+        },
+        {
+            "n": 116,
+            "role": "townsfolk",
+            "profile": "uncaring",
+            "seed": 12026
+        },
+        {
+            "n": 117,
+            "role": "homebody",
+            "profile": "strict",
+            "seed": 12027
+        },
+        {
+            "n": 118,
+            "role": "homebody",
+            "profile": "lax",
+            "seed": 12028
+        },
+        {
+            "n": 119,
+            "role": "homebody",
+            "profile": "uncaring",
+            "seed": 12029
+        },
+        {
+            "n": 120,
+            "role": "generalist",
+            "profile": "strict",
+            "seed": 15000
+        },
+        {
+            "n": 121,
+            "role": "generalist",
+            "profile": "lax",
+            "seed": 15001
+        },
+        {
+            "n": 122,
+            "role": "generalist",
+            "profile": "uncaring",
+            "seed": 15002
+        },
+        {
+            "n": 123,
+            "role": "gardener",
+            "profile": "strict",
+            "seed": 15003
+        },
+        {
+            "n": 124,
+            "role": "gardener",
+            "profile": "lax",
+            "seed": 15004
+        },
+        {
+            "n": 125,
+            "role": "gardener",
+            "profile": "uncaring",
+            "seed": 15005
+        },
+        {
+            "n": 126,
+            "role": "cook",
+            "profile": "strict",
+            "seed": 15006
+        },
+        {
+            "n": 127,
+            "role": "cook",
+            "profile": "lax",
+            "seed": 15007
+        },
+        {
+            "n": 128,
+            "role": "cook",
+            "profile": "uncaring",
+            "seed": 15008
+        },
+        {
+            "n": 129,
+            "role": "explorer",
+            "profile": "strict",
+            "seed": 15009
+        },
+        {
+            "n": 130,
+            "role": "explorer",
+            "profile": "lax",
+            "seed": 15010
+        },
+        {
+            "n": 131,
+            "role": "explorer",
+            "profile": "uncaring",
+            "seed": 15011
+        },
+        {
+            "n": 132,
+            "role": "fighter",
+            "profile": "strict",
+            "seed": 15012
+        },
+        {
+            "n": 133,
+            "role": "fighter",
+            "profile": "lax",
+            "seed": 15013
+        },
+        {
+            "n": 134,
+            "role": "fighter",
+            "profile": "uncaring",
+            "seed": 15014
+        },
+        {
+            "n": 135,
+            "role": "mender",
+            "profile": "strict",
+            "seed": 15015
+        },
+        {
+            "n": 136,
+            "role": "mender",
+            "profile": "lax",
+            "seed": 15016
+        },
+        {
+            "n": 137,
+            "role": "mender",
+            "profile": "uncaring",
+            "seed": 15017
+        },
+        {
+            "n": 138,
+            "role": "trader",
+            "profile": "strict",
+            "seed": 15018
+        },
+        {
+            "n": 139,
+            "role": "trader",
+            "profile": "lax",
+            "seed": 15019
+        },
+        {
+            "n": 140,
+            "role": "trader",
+            "profile": "uncaring",
+            "seed": 15020
+        },
+        {
+            "n": 141,
+            "role": "palkeeper",
+            "profile": "strict",
+            "seed": 15021
+        },
+        {
+            "n": 142,
+            "role": "palkeeper",
+            "profile": "lax",
+            "seed": 15022
+        },
+        {
+            "n": 143,
+            "role": "palkeeper",
+            "profile": "uncaring",
+            "seed": 15023
+        },
+        {
+            "n": 144,
+            "role": "townsfolk",
+            "profile": "strict",
+            "seed": 15024
+        },
+        {
+            "n": 145,
+            "role": "townsfolk",
+            "profile": "lax",
+            "seed": 15025
+        },
+        {
+            "n": 146,
+            "role": "townsfolk",
+            "profile": "uncaring",
+            "seed": 15026
+        },
+        {
+            "n": 147,
+            "role": "homebody",
+            "profile": "strict",
+            "seed": 15027
+        },
+        {
+            "n": 148,
+            "role": "homebody",
+            "profile": "lax",
+            "seed": 15028
+        },
+        {
+            "n": 149,
+            "role": "homebody",
+            "profile": "uncaring",
+            "seed": 15029
+        },
+        {
+            "n": 150,
+            "role": "generalist",
+            "profile": "strict",
+            "seed": 18000
+        },
+        {
+            "n": 151,
+            "role": "generalist",
+            "profile": "lax",
+            "seed": 18001
+        },
+        {
+            "n": 152,
+            "role": "generalist",
+            "profile": "uncaring",
+            "seed": 18002
+        },
+        {
+            "n": 153,
+            "role": "gardener",
+            "profile": "strict",
+            "seed": 18003
+        },
+        {
+            "n": 154,
+            "role": "gardener",
+            "profile": "lax",
+            "seed": 18004
+        },
+        {
+            "n": 155,
+            "role": "gardener",
+            "profile": "uncaring",
+            "seed": 18005
+        },
+        {
+            "n": 156,
+            "role": "cook",
+            "profile": "strict",
+            "seed": 18006
+        },
+        {
+            "n": 157,
+            "role": "cook",
+            "profile": "lax",
+            "seed": 18007
+        },
+        {
+            "n": 158,
+            "role": "cook",
+            "profile": "uncaring",
+            "seed": 18008
+        },
+        {
+            "n": 159,
+            "role": "explorer",
+            "profile": "strict",
+            "seed": 18009
+        },
+        {
+            "n": 160,
+            "role": "explorer",
+            "profile": "lax",
+            "seed": 18010
+        },
+        {
+            "n": 161,
+            "role": "explorer",
+            "profile": "uncaring",
+            "seed": 18011
+        },
+        {
+            "n": 162,
+            "role": "fighter",
+            "profile": "strict",
+            "seed": 18012
+        },
+        {
+            "n": 163,
+            "role": "fighter",
+            "profile": "lax",
+            "seed": 18013
+        },
+        {
+            "n": 164,
+            "role": "fighter",
+            "profile": "uncaring",
+            "seed": 18014
+        },
+        {
+            "n": 165,
+            "role": "mender",
+            "profile": "strict",
+            "seed": 18015
+        },
+        {
+            "n": 166,
+            "role": "mender",
+            "profile": "lax",
+            "seed": 18016
+        },
+        {
+            "n": 167,
+            "role": "mender",
+            "profile": "uncaring",
+            "seed": 18017
+        },
+        {
+            "n": 168,
+            "role": "trader",
+            "profile": "strict",
+            "seed": 18018
+        },
+        {
+            "n": 169,
+            "role": "trader",
+            "profile": "lax",
+            "seed": 18019
+        },
+        {
+            "n": 170,
+            "role": "trader",
+            "profile": "uncaring",
+            "seed": 18020
+        },
+        {
+            "n": 171,
+            "role": "palkeeper",
+            "profile": "strict",
+            "seed": 18021
+        },
+        {
+            "n": 172,
+            "role": "palkeeper",
+            "profile": "lax",
+            "seed": 18022
+        },
+        {
+            "n": 173,
+            "role": "palkeeper",
+            "profile": "uncaring",
+            "seed": 18023
+        },
+        {
+            "n": 174,
+            "role": "townsfolk",
+            "profile": "strict",
+            "seed": 18024
+        },
+        {
+            "n": 175,
+            "role": "townsfolk",
+            "profile": "lax",
+            "seed": 18025
+        },
+        {
+            "n": 176,
+            "role": "townsfolk",
+            "profile": "uncaring",
+            "seed": 18026
+        },
+        {
+            "n": 177,
+            "role": "homebody",
+            "profile": "strict",
+            "seed": 18027
+        },
+        {
+            "n": 178,
+            "role": "homebody",
+            "profile": "lax",
+            "seed": 18028
+        },
+        {
+            "n": 179,
+            "role": "homebody",
+            "profile": "uncaring",
+            "seed": 18029
+        },
+        {
+            "n": 180,
+            "role": "generalist",
+            "profile": "strict",
+            "seed": 21000
+        },
+        {
+            "n": 181,
+            "role": "generalist",
+            "profile": "lax",
+            "seed": 21001
+        },
+        {
+            "n": 182,
+            "role": "generalist",
+            "profile": "uncaring",
+            "seed": 21002
+        },
+        {
+            "n": 183,
+            "role": "gardener",
+            "profile": "strict",
+            "seed": 21003
+        },
+        {
+            "n": 184,
+            "role": "gardener",
+            "profile": "lax",
+            "seed": 21004
+        },
+        {
+            "n": 185,
+            "role": "gardener",
+            "profile": "uncaring",
+            "seed": 21005
+        },
+        {
+            "n": 186,
+            "role": "cook",
+            "profile": "strict",
+            "seed": 21006
+        },
+        {
+            "n": 187,
+            "role": "cook",
+            "profile": "lax",
+            "seed": 21007
+        },
+        {
+            "n": 188,
+            "role": "cook",
+            "profile": "uncaring",
+            "seed": 21008
+        },
+        {
+            "n": 189,
+            "role": "explorer",
+            "profile": "strict",
+            "seed": 21009
+        },
+        {
+            "n": 190,
+            "role": "explorer",
+            "profile": "lax",
+            "seed": 21010
+        },
+        {
+            "n": 191,
+            "role": "explorer",
+            "profile": "uncaring",
+            "seed": 21011
+        },
+        {
+            "n": 192,
+            "role": "fighter",
+            "profile": "strict",
+            "seed": 21012
+        },
+        {
+            "n": 193,
+            "role": "fighter",
+            "profile": "lax",
+            "seed": 21013
+        },
+        {
+            "n": 194,
+            "role": "fighter",
+            "profile": "uncaring",
+            "seed": 21014
+        },
+        {
+            "n": 195,
+            "role": "mender",
+            "profile": "strict",
+            "seed": 21015
+        },
+        {
+            "n": 196,
+            "role": "mender",
+            "profile": "lax",
+            "seed": 21016
+        },
+        {
+            "n": 197,
+            "role": "mender",
+            "profile": "uncaring",
+            "seed": 21017
+        },
+        {
+            "n": 198,
+            "role": "trader",
+            "profile": "strict",
+            "seed": 21018
+        },
+        {
+            "n": 199,
+            "role": "trader",
+            "profile": "lax",
+            "seed": 21019
+        },
+        {
+            "n": 200,
+            "role": "trader",
+            "profile": "uncaring",
+            "seed": 21020
+        },
+        {
+            "n": 201,
+            "role": "palkeeper",
+            "profile": "strict",
+            "seed": 21021
+        },
+        {
+            "n": 202,
+            "role": "palkeeper",
+            "profile": "lax",
+            "seed": 21022
+        },
+        {
+            "n": 203,
+            "role": "palkeeper",
+            "profile": "uncaring",
+            "seed": 21023
+        },
+        {
+            "n": 204,
+            "role": "townsfolk",
+            "profile": "strict",
+            "seed": 21024
+        },
+        {
+            "n": 205,
+            "role": "townsfolk",
+            "profile": "lax",
+            "seed": 21025
+        },
+        {
+            "n": 206,
+            "role": "townsfolk",
+            "profile": "uncaring",
+            "seed": 21026
+        },
+        {
+            "n": 207,
+            "role": "homebody",
+            "profile": "strict",
+            "seed": 21027
+        },
+        {
+            "n": 208,
+            "role": "homebody",
+            "profile": "lax",
+            "seed": 21028
+        },
+        {
+            "n": 209,
+            "role": "homebody",
+            "profile": "uncaring",
+            "seed": 21029
+        },
+        {
+            "n": 210,
+            "role": "generalist",
+            "profile": "strict",
+            "seed": 24000
+        },
+        {
+            "n": 211,
+            "role": "generalist",
+            "profile": "lax",
+            "seed": 24001
+        },
+        {
+            "n": 212,
+            "role": "generalist",
+            "profile": "uncaring",
+            "seed": 24002
+        },
+        {
+            "n": 213,
+            "role": "gardener",
+            "profile": "strict",
+            "seed": 24003
+        },
+        {
+            "n": 214,
+            "role": "gardener",
+            "profile": "lax",
+            "seed": 24004
+        },
+        {
+            "n": 215,
+            "role": "gardener",
+            "profile": "uncaring",
+            "seed": 24005
+        },
+        {
+            "n": 216,
+            "role": "cook",
+            "profile": "strict",
+            "seed": 24006
+        },
+        {
+            "n": 217,
+            "role": "cook",
+            "profile": "lax",
+            "seed": 24007
+        },
+        {
+            "n": 218,
+            "role": "cook",
+            "profile": "uncaring",
+            "seed": 24008
+        },
+        {
+            "n": 219,
+            "role": "explorer",
+            "profile": "strict",
+            "seed": 24009
+        },
+        {
+            "n": 220,
+            "role": "explorer",
+            "profile": "lax",
+            "seed": 24010
+        },
+        {
+            "n": 221,
+            "role": "explorer",
+            "profile": "uncaring",
+            "seed": 24011
+        },
+        {
+            "n": 222,
+            "role": "fighter",
+            "profile": "strict",
+            "seed": 24012
+        },
+        {
+            "n": 223,
+            "role": "fighter",
+            "profile": "lax",
+            "seed": 24013
+        },
+        {
+            "n": 224,
+            "role": "fighter",
+            "profile": "uncaring",
+            "seed": 24014
+        },
+        {
+            "n": 225,
+            "role": "mender",
+            "profile": "strict",
+            "seed": 24015
+        },
+        {
+            "n": 226,
+            "role": "mender",
+            "profile": "lax",
+            "seed": 24016
+        },
+        {
+            "n": 227,
+            "role": "mender",
+            "profile": "uncaring",
+            "seed": 24017
+        },
+        {
+            "n": 228,
+            "role": "trader",
+            "profile": "strict",
+            "seed": 24018
+        },
+        {
+            "n": 229,
+            "role": "trader",
+            "profile": "lax",
+            "seed": 24019
+        },
+        {
+            "n": 230,
+            "role": "trader",
+            "profile": "uncaring",
+            "seed": 24020
+        },
+        {
+            "n": 231,
+            "role": "palkeeper",
+            "profile": "strict",
+            "seed": 24021
+        },
+        {
+            "n": 232,
+            "role": "palkeeper",
+            "profile": "lax",
+            "seed": 24022
+        },
+        {
+            "n": 233,
+            "role": "palkeeper",
+            "profile": "uncaring",
+            "seed": 24023
+        },
+        {
+            "n": 234,
+            "role": "townsfolk",
+            "profile": "strict",
+            "seed": 24024
+        },
+        {
+            "n": 235,
+            "role": "townsfolk",
+            "profile": "lax",
+            "seed": 24025
+        },
+        {
+            "n": 236,
+            "role": "townsfolk",
+            "profile": "uncaring",
+            "seed": 24026
+        },
+        {
+            "n": 237,
+            "role": "homebody",
+            "profile": "strict",
+            "seed": 24027
+        },
+        {
+            "n": 238,
+            "role": "homebody",
+            "profile": "lax",
+            "seed": 24028
+        },
+        {
+            "n": 239,
+            "role": "homebody",
+            "profile": "uncaring",
+            "seed": 24029
+        },
+        {
+            "n": 240,
+            "role": "generalist",
+            "profile": "strict",
+            "seed": 27000
+        },
+        {
+            "n": 241,
+            "role": "generalist",
+            "profile": "lax",
+            "seed": 27001
+        },
+        {
+            "n": 242,
+            "role": "generalist",
+            "profile": "uncaring",
+            "seed": 27002
+        },
+        {
+            "n": 243,
+            "role": "gardener",
+            "profile": "strict",
+            "seed": 27003
+        },
+        {
+            "n": 244,
+            "role": "gardener",
+            "profile": "lax",
+            "seed": 27004
+        },
+        {
+            "n": 245,
+            "role": "gardener",
+            "profile": "uncaring",
+            "seed": 27005
+        },
+        {
+            "n": 246,
+            "role": "cook",
+            "profile": "strict",
+            "seed": 27006
+        },
+        {
+            "n": 247,
+            "role": "cook",
+            "profile": "lax",
+            "seed": 27007
+        },
+        {
+            "n": 248,
+            "role": "cook",
+            "profile": "uncaring",
+            "seed": 27008
+        },
+        {
+            "n": 249,
+            "role": "explorer",
+            "profile": "strict",
+            "seed": 27009
+        },
+        {
+            "n": 250,
+            "role": "explorer",
+            "profile": "lax",
+            "seed": 27010
+        },
+        {
+            "n": 251,
+            "role": "explorer",
+            "profile": "uncaring",
+            "seed": 27011
+        },
+        {
+            "n": 252,
+            "role": "fighter",
+            "profile": "strict",
+            "seed": 27012
+        },
+        {
+            "n": 253,
+            "role": "fighter",
+            "profile": "lax",
+            "seed": 27013
+        },
+        {
+            "n": 254,
+            "role": "fighter",
+            "profile": "uncaring",
+            "seed": 27014
+        },
+        {
+            "n": 255,
+            "role": "mender",
+            "profile": "strict",
+            "seed": 27015
+        },
+        {
+            "n": 256,
+            "role": "mender",
+            "profile": "lax",
+            "seed": 27016
+        },
+        {
+            "n": 257,
+            "role": "mender",
+            "profile": "uncaring",
+            "seed": 27017
+        },
+        {
+            "n": 258,
+            "role": "trader",
+            "profile": "strict",
+            "seed": 27018
+        },
+        {
+            "n": 259,
+            "role": "trader",
+            "profile": "lax",
+            "seed": 27019
+        },
+        {
+            "n": 260,
+            "role": "trader",
+            "profile": "uncaring",
+            "seed": 27020
+        },
+        {
+            "n": 261,
+            "role": "palkeeper",
+            "profile": "strict",
+            "seed": 27021
+        },
+        {
+            "n": 262,
+            "role": "palkeeper",
+            "profile": "lax",
+            "seed": 27022
+        },
+        {
+            "n": 263,
+            "role": "palkeeper",
+            "profile": "uncaring",
+            "seed": 27023
+        },
+        {
+            "n": 264,
+            "role": "townsfolk",
+            "profile": "strict",
+            "seed": 27024
+        },
+        {
+            "n": 265,
+            "role": "townsfolk",
+            "profile": "lax",
+            "seed": 27025
+        },
+        {
+            "n": 266,
+            "role": "townsfolk",
+            "profile": "uncaring",
+            "seed": 27026
+        },
+        {
+            "n": 267,
+            "role": "homebody",
+            "profile": "strict",
+            "seed": 27027
+        },
+        {
+            "n": 268,
+            "role": "homebody",
+            "profile": "lax",
+            "seed": 27028
+        },
+        {
+            "n": 269,
+            "role": "homebody",
+            "profile": "uncaring",
+            "seed": 27029
+        },
+        {
+            "n": 270,
+            "role": "generalist",
+            "profile": "strict",
+            "seed": 30000
+        },
+        {
+            "n": 271,
+            "role": "generalist",
+            "profile": "lax",
+            "seed": 30001
+        },
+        {
+            "n": 272,
+            "role": "generalist",
+            "profile": "uncaring",
+            "seed": 30002
+        },
+        {
+            "n": 273,
+            "role": "gardener",
+            "profile": "strict",
+            "seed": 30003
+        },
+        {
+            "n": 274,
+            "role": "gardener",
+            "profile": "lax",
+            "seed": 30004
+        },
+        {
+            "n": 275,
+            "role": "gardener",
+            "profile": "uncaring",
+            "seed": 30005
+        },
+        {
+            "n": 276,
+            "role": "cook",
+            "profile": "strict",
+            "seed": 30006
+        },
+        {
+            "n": 277,
+            "role": "cook",
+            "profile": "lax",
+            "seed": 30007
+        },
+        {
+            "n": 278,
+            "role": "cook",
+            "profile": "uncaring",
+            "seed": 30008
+        },
+        {
+            "n": 279,
+            "role": "explorer",
+            "profile": "strict",
+            "seed": 30009
+        },
+        {
+            "n": 280,
+            "role": "explorer",
+            "profile": "lax",
+            "seed": 30010
+        },
+        {
+            "n": 281,
+            "role": "explorer",
+            "profile": "uncaring",
+            "seed": 30011
+        },
+        {
+            "n": 282,
+            "role": "fighter",
+            "profile": "strict",
+            "seed": 30012
+        },
+        {
+            "n": 283,
+            "role": "fighter",
+            "profile": "lax",
+            "seed": 30013
+        },
+        {
+            "n": 284,
+            "role": "fighter",
+            "profile": "uncaring",
+            "seed": 30014
+        },
+        {
+            "n": 285,
+            "role": "mender",
+            "profile": "strict",
+            "seed": 30015
+        },
+        {
+            "n": 286,
+            "role": "mender",
+            "profile": "lax",
+            "seed": 30016
+        },
+        {
+            "n": 287,
+            "role": "mender",
+            "profile": "uncaring",
+            "seed": 30017
+        },
+        {
+            "n": 288,
+            "role": "trader",
+            "profile": "strict",
+            "seed": 30018
+        },
+        {
+            "n": 289,
+            "role": "trader",
+            "profile": "lax",
+            "seed": 30019
+        },
+        {
+            "n": 290,
+            "role": "trader",
+            "profile": "uncaring",
+            "seed": 30020
+        },
+        {
+            "n": 291,
+            "role": "palkeeper",
+            "profile": "strict",
+            "seed": 30021
+        },
+        {
+            "n": 292,
+            "role": "palkeeper",
+            "profile": "lax",
+            "seed": 30022
+        },
+        {
+            "n": 293,
+            "role": "palkeeper",
+            "profile": "uncaring",
+            "seed": 30023
+        },
+        {
+            "n": 294,
+            "role": "townsfolk",
+            "profile": "strict",
+            "seed": 30024
+        },
+        {
+            "n": 295,
+            "role": "townsfolk",
+            "profile": "lax",
+            "seed": 30025
+        },
+        {
+            "n": 296,
+            "role": "townsfolk",
+            "profile": "uncaring",
+            "seed": 30026
+        },
+        {
+            "n": 297,
+            "role": "homebody",
+            "profile": "strict",
+            "seed": 30027
+        },
+        {
+            "n": 298,
+            "role": "homebody",
+            "profile": "lax",
+            "seed": 30028
+        },
+        {
+            "n": 299,
+            "role": "homebody",
+            "profile": "uncaring",
+            "seed": 30029
+        }
+    ]
+}

@@ -101,3 +101,7 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 1,19,trader,lax,1019,10,inn_chores,1550,01:50,25,25,A short night after the chores. A new day  with about 19% of a full rest. Day 11  06:00 (+,19,25,25,ok
 1,10,explorer,lax,1010,11,inn_pay,1465,00:25,41,46,A short night in a proper bed. A new day  with about 93% of a full rest. Day 12  06:00 (+5,93,42,42,ok
 1,11,explorer,uncaring,1011,11,home_sleep,730,12:10,0,25,You sleep soundly. A new day: energy full. Day 12  06:00 (+17 h 50 min) · ⚡ 0 → 25 (+25),100,25,25,ok
+1,12,fighter,strict,1012,11,inn_pay,1280,21:20,84,105,A proper bed. A new day: energy full. Day 12  06:00 (+8 h 40 min) · ⚡ 84 → 105 (+21),100,105,105,ok
+1,13,fighter,lax,1013,11,inn_pay,1520,01:20,1,108,A short night in a proper bed. A new day  with about 77% of a full rest. Day 12  06:00 (+4,77,83,83,ok
+1,14,fighter,uncaring,1014,11,inn_pay,1185,19:45,32,97,A proper bed. A new day: energy full. Day 12  06:00 (+10 h 15 min) · ⚡ 32 → 97 (+65) · ❤️ ,100,97,97,ok
+1,15,mender,strict,1015,11,inn_pay,1280,21:20,38,50,A proper bed. A new day: energy full. Day 12  06:00 (+8 h 40 min) · ⚡ 38 → 50 (+12),100,50,50,ok

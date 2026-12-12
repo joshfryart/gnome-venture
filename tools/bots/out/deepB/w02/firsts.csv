@@ -1,0 +1,102 @@
+world,bot,role,profile,seed,first,day,clock,detail
+2,20,generalist,uncaring,2020,first_planting,0,08:00,
+2,20,generalist,uncaring,2020,first_stop_job,0,09:10,_job_work at Cloverholt
+2,20,generalist,uncaring,2020,first_explore,0,09:45,
+2,20,generalist,uncaring,2020,first_wander,0,09:45,
+2,20,generalist,uncaring,2020,first_road,0,10:15,
+2,20,generalist,uncaring,2020,jigsaw_solved_easy,0,15:05,jig-greatcanopy in 120 s
+2,20,generalist,uncaring,2020,first_fight,0,16:00,
+2,20,generalist,uncaring,2020,first_fight_won,0,16:00,garden-snail
+2,20,generalist,uncaring,2020,sleep_away_from_home,1,06:00,inn_pay at Poppyburrow
+2,20,generalist,uncaring,2020,first_sleep,1,06:00,inn_pay
+2,21,gardener,uncaring,2021,first_planting,0,08:00,
+2,21,gardener,uncaring,2021,first_stop_job,0,09:00,_job_work at Poppyburrow
+2,21,gardener,uncaring,2021,first_road,0,10:20,
+2,21,gardener,uncaring,2021,first_fight,0,10:45,
+2,21,gardener,uncaring,2021,first_fight_won,0,10:45,garden-snail
+2,21,gardener,uncaring,2021,sleep_away_from_home,1,06:00,inn_pay at The Maplewold Market
+2,21,gardener,uncaring,2021,first_sleep,1,06:00,inn_pay
+2,22,cook,uncaring,2022,first_explore,0,08:20,
+2,22,cook,uncaring,2022,first_wander,0,08:20,
+2,22,cook,uncaring,2022,first_fight,0,09:10,
+2,22,cook,uncaring,2022,first_road,0,12:50,
+2,22,cook,uncaring,2022,first_fight_won,0,12:50,aphid-swarm
+2,22,cook,uncaring,2022,first_stop_job,0,15:50,_job_work at Honeybrook
+2,22,cook,uncaring,2022,first_planting,0,15:50,
+2,22,cook,uncaring,2022,first_sleep,1,06:00,home_sleep
+2,23,explorer,uncaring,2023,first_explore,0,08:20,
+2,23,explorer,uncaring,2023,first_wander,0,08:20,
+2,23,explorer,uncaring,2023,first_stop_job,0,10:00,_job_work at Cloverholt
+2,23,explorer,uncaring,2023,first_road,0,12:55,
+2,23,explorer,uncaring,2023,first_sight,0,13:05,236-haywagon
+2,23,explorer,uncaring,2023,first_fight,0,13:05,
+2,23,explorer,uncaring,2023,first_fight_won,0,13:05,garden-snail
+2,23,explorer,uncaring,2023,first_sleep,1,06:00,home_sleep
+2,24,fighter,uncaring,2024,first_planting,0,08:20,
+2,24,fighter,uncaring,2024,first_road,0,10:20,
+2,24,fighter,uncaring,2024,first_sight,0,10:45,pondmill
+2,24,fighter,uncaring,2024,first_fight,0,10:45,
+2,24,fighter,uncaring,2024,first_fight_won,0,10:45,garden-snail
+2,24,fighter,uncaring,2024,sleep_away_from_home,1,06:00,inn_pay at The Maplewold Market
+2,24,fighter,uncaring,2024,first_sleep,1,06:00,inn_pay
+2,25,mender,uncaring,2025,first_road,0,08:30,
+2,25,mender,uncaring,2025,first_fight,0,08:30,
+2,25,mender,uncaring,2025,first_fight_won,0,08:30,garden-snail
+2,25,mender,uncaring,2025,first_stop_job,0,09:45,_job_work at Poppyburrow
+2,25,mender,uncaring,2025,first_explore,0,11:55,
+2,25,mender,uncaring,2025,first_wander,0,11:55,
+2,25,mender,uncaring,2025,sleep_away_from_home,1,06:00,inn_pay at The Maplewold Market
+2,25,mender,uncaring,2025,first_sleep,1,06:00,inn_pay
+2,26,trader,uncaring,2026,first_explore,0,08:20,
+2,26,trader,uncaring,2026,first_wander,0,08:20,
+2,26,trader,uncaring,2026,place_found,0,08:20,Iciclecrest (village)
+2,26,trader,uncaring,2026,first_road,0,08:50,
+2,26,trader,uncaring,2026,first_fight,0,08:50,
+2,26,trader,uncaring,2026,first_fight_won,0,08:50,garden-snail
+2,26,trader,uncaring,2026,first_stop_job,0,09:50,_job_work at Cloverholt
+2,26,trader,uncaring,2026,first_planting,0,09:50,
+2,26,trader,uncaring,2026,soil_improved,0,14:05,
+2,26,trader,uncaring,2026,mulched,0,14:05,
+2,26,trader,uncaring,2026,first_sleep,1,06:00,home_sleep
+2,27,palkeeper,uncaring,2027,first_planting,0,08:20,
+2,27,palkeeper,uncaring,2027,first_road,0,10:20,
+2,27,palkeeper,uncaring,2027,first_fight,0,10:35,
+2,27,palkeeper,uncaring,2027,first_fight_won,0,10:35,garden-snail
+2,27,palkeeper,uncaring,2027,first_sleep,1,06:00,home_sleep
+2,28,townsfolk,uncaring,2028,first_stop_job,0,09:00,_job_work at Honeybrook
+2,28,townsfolk,uncaring,2028,first_planting,0,09:30,
+2,28,townsfolk,uncaring,2028,first_explore,0,09:50,
+2,28,townsfolk,uncaring,2028,first_wander,0,09:50,
+2,28,townsfolk,uncaring,2028,first_sleep,1,06:00,home_sleep
+2,29,homebody,uncaring,2029,first_stop_job,0,09:15,_job_work at Cloverholt
+2,29,homebody,uncaring,2029,first_planting,0,09:25,
+2,29,homebody,uncaring,2029,first_sleep,1,06:00,home_sleep
+2,20,generalist,uncaring,2020,catfish_played,1,09:50,
+2,20,generalist,uncaring,2020,first_sight,1,21:55,haybales
+2,21,gardener,uncaring,2021,first_explore,1,06:20,
+2,21,gardener,uncaring,2021,first_wander,1,06:20,
+2,22,cook,uncaring,2022,soil_improved,1,07:30,
+2,23,explorer,uncaring,2023,first_planting,1,06:10,
+2,23,explorer,uncaring,2023,soil_improved,1,08:10,
+2,24,fighter,uncaring,2024,first_explore,1,09:35,
+2,24,fighter,uncaring,2024,first_wander,1,09:35,
+2,24,fighter,uncaring,2024,left_start_region,1,16:50,to region 5
+2,24,fighter,uncaring,2024,region_5,1,16:50,Windbottom
+2,26,trader,uncaring,2026,job_step_deliver,1,10:00,
+2,27,palkeeper,uncaring,2027,soil_improved,1,06:00,
+2,28,townsfolk,uncaring,2028,first_road,1,06:30,
+2,28,townsfolk,uncaring,2028,first_sight,1,06:40,232-picnicrise
+2,28,townsfolk,uncaring,2028,first_fight,1,06:50,
+2,28,townsfolk,uncaring,2028,first_fight_won,1,06:50,garden-snail
+2,28,townsfolk,uncaring,2028,place_found,1,20:05,Aurora Camp (haven)
+2,28,townsfolk,uncaring,2028,sleep_away_from_home,2,06:00,inn_pay at The Maplewold Market
+2,29,homebody,uncaring,2029,first_explore,1,06:20,
+2,29,homebody,uncaring,2029,first_wander,1,06:20,
+2,29,homebody,uncaring,2029,first_fight,1,06:30,
+2,29,homebody,uncaring,2029,first_fight_won,1,06:30,garden-snail
+2,29,homebody,uncaring,2029,first_road,1,08:40,
+2,20,generalist,uncaring,2020,jigsaw_solved_expert,2,11:10,jig-spicepeak in 1080 s
+2,20,generalist,uncaring,2020,puzzle_pal_released,2,11:10,jig-spicepeak
+2,20,generalist,uncaring,2020,first_pal_found,2,14:20,
+2,21,gardener,uncaring,2021,soil_improved,2,06:00,
+2,24,fighter,uncaring,2024,place_found,2,07:30,Sleetford (village)
