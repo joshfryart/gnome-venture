@@ -427,3 +427,12 @@ world,bot,role,profile,seed,first,day,clock,detail
 2,20,generalist,uncaring,2020,stop_tier_1,327,18:46,Windburrow (area 5)
 2,20,generalist,uncaring,2020,stop_handed_back,327,18:46,Windburrow
 2,26,trader,uncaring,2026,job_step_order,329,06:00,
+2,28,townsfolk,uncaring,2028,first_lair,341,16:03,
+2,28,townsfolk,uncaring,2028,entered_lair,341,16:03,Smokecap Caldera
+2,28,townsfolk,uncaring,2028,lair_boss_beaten,341,16:03,boss-lm-ca-4-lair-smokecap-caldera
+2,20,generalist,uncaring,2020,stop_tier_2,352,15:43,Larkden (area 5)
+2,20,generalist,uncaring,2020,seal_5,353,11:38,Standing 78.1
+2,20,generalist,uncaring,2020,seals_for_tier3,353,11:38,day 353
+2,20,generalist,uncaring,2020,region_6,353,23:34,Brinewick
+2,20,generalist,uncaring,2020,first_tier3_area,353,23:34,Brinewick (area 6)
+2,24,fighter,uncaring,2024,level_40,362,00:40+1d,

@@ -421,3 +421,6 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,1,gardener,strict,2001,level_30,208,12:42,
 0,8,townsfolk,strict,2008,level_30,209,07:00,
 0,0,generalist,strict,2000,level_50,233,07:29,
+0,7,palkeeper,strict,2007,level_30,240,06:40,
+0,3,explorer,strict,2003,level_40,242,06:25,
+0,2,cook,strict,2002,level_40,251,07:20,

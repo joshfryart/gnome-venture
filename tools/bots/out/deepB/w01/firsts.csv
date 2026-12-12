@@ -396,3 +396,10 @@ world,bot,role,profile,seed,first,day,clock,detail
 1,18,townsfolk,lax,2018,level_30,159,15:05,
 1,15,mender,lax,2015,level_50,163,20:23,
 1,11,gardener,lax,2011,level_30,166,14:10,
+1,10,generalist,lax,2010,level_40,175,20:00,
+1,10,generalist,lax,2010,stop_adopted,182,16:55,Windbottom (area 5)
+1,10,generalist,lax,2010,stop_tier_1,184,09:50,Windbottom (area 5)
+1,10,generalist,lax,2010,stop_handed_back,184,09:50,Windbottom
+1,10,generalist,lax,2010,stop_tier_2,184,12:10,Windburrow (area 5)
+1,13,explorer,lax,2013,job_step_finish,184,08:34,
+1,17,palkeeper,lax,2017,level_30,184,08:10,
