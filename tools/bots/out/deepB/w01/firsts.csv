@@ -393,3 +393,6 @@ world,bot,role,profile,seed,first,day,clock,detail
 1,12,cook,lax,2012,level_30,130,06:20,
 1,11,gardener,lax,2011,built_beehive,131,00:00+1d,
 1,16,trader,lax,2016,level_30,131,06:58,
+1,18,townsfolk,lax,2018,level_30,159,15:05,
+1,15,mender,lax,2015,level_50,163,20:23,
+1,11,gardener,lax,2011,level_30,166,14:10,
