@@ -361,3 +361,16 @@ world,bot,role,profile,seed,first,day,clock,detail
 2,26,trader,uncaring,2026,calling_start,56,06:00,bloomcaller
 2,23,explorer,uncaring,2023,level_20,57,06:30,
 2,29,homebody,uncaring,2029,built_beehive,57,10:10,
+2,20,generalist,uncaring,2020,built_kitchen,59,06:00,
+2,20,generalist,uncaring,2020,first_cook,60,22:45,desert-sage-tea
+2,29,homebody,uncaring,2029,calling_start,61,06:00,rootwarden
+2,20,generalist,uncaring,2020,lair_boss_beaten,63,17:15,boss-lm-ca-4-lair-smokecap-caldera
+2,26,trader,uncaring,2026,left_start_region,64,08:10,to region 5
+2,26,trader,uncaring,2026,region_5,64,08:10,Windbottom
+2,25,mender,uncaring,2025,level_30,65,10:57,
+2,22,cook,uncaring,2022,level_20,68,04:45+1d,
+2,23,explorer,uncaring,2023,journey_step_help,68,09:50,
+2,23,explorer,uncaring,2023,lair_boss_beaten,68,18:08,boss-lm-na-4-lair-den-of-the-great-white-owl
+2,29,homebody,uncaring,2029,job_step_order,70,07:50,
+2,20,generalist,uncaring,2020,job_step_deliver,72,22:10,
+2,21,gardener,uncaring,2021,level_20,74,08:30,

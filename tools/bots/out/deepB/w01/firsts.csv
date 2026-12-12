@@ -346,3 +346,16 @@ world,bot,role,profile,seed,first,day,clock,detail
 1,10,generalist,lax,2010,built_compost_bin,36,11:38,
 1,10,generalist,lax,2010,compost_heap_fed,36,11:38,
 1,18,townsfolk,lax,2018,made_timber-plank,36,06:45,timber-plank-birch
+1,10,generalist,lax,2010,first_lair,38,01:48+1d,
+1,10,generalist,lax,2010,entered_lair,38,01:48+1d,Den of the Great White Owl
+1,10,generalist,lax,2010,lair_boss_beaten,38,01:48+1d,boss-lm-na-4-lair-den-of-the-great-white-owl
+1,10,generalist,lax,2010,pantry_added,39,21:51,
+1,12,cook,lax,2012,calling_start,39,06:00,bloomcaller
+1,18,townsfolk,lax,2018,journey_step_defeat,39,09:15,
+1,18,townsfolk,lax,2018,journey_step_escort,39,11:25,
+1,12,cook,lax,2012,built_beehive,41,07:20,
+1,10,generalist,lax,2010,level_20,42,09:25,
+1,10,generalist,lax,2010,journey_step_defeat,44,11:25,
+1,16,trader,lax,2016,calling_start,44,06:00,thornblade
+1,17,palkeeper,lax,2017,compost_heap_fed,44,06:30,
+1,10,generalist,lax,2010,first_pantry,47,16:25,tomato-passata

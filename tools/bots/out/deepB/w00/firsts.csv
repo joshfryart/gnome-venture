@@ -340,3 +340,18 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,5,mender,strict,2005,entered_lair,43,15:35,Smokecap Caldera
 0,5,mender,strict,2005,lair_boss_beaten,43,15:35,boss-lm-ca-4-lair-smokecap-caldera
 0,3,explorer,strict,2003,calling_start,44,06:00,rootwarden
+0,8,townsfolk,strict,2008,made_building-stone,47,11:05,building-stone-flint
+0,8,townsfolk,strict,2008,first_craft,47,11:05,building-stone
+0,8,townsfolk,strict,2008,journey_stage,47,14:50,chapter 22
+0,8,townsfolk,strict,2008,journey_stage_area2,47,14:50,chapter 22
+0,8,townsfolk,strict,2008,axe_bought,47,17:40,"Mossbottom, from Poppynook"
+0,8,townsfolk,strict,2008,made_timber-plank,47,20:05,timber-plank-birch
+0,8,townsfolk,strict,2008,job_step_hand_in,47,20:35,
+0,9,homebody,strict,2009,built_beehive,47,06:20,
+0,0,generalist,strict,2000,level_20,49,06:40,
+0,8,townsfolk,strict,2008,journey_step_deliver,49,14:05,
+0,8,townsfolk,strict,2008,journey_step_escort,49,14:05,
+0,9,homebody,strict,2009,calling_start,52,06:00,wayfinder
+0,7,palkeeper,strict,2007,calling_start,54,06:00,thornblade
+0,6,trader,strict,2006,calling_start,55,06:00,brewroot
+0,1,gardener,strict,2001,calling_start,56,06:00,rootwarden

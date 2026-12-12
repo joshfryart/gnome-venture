@@ -563,3 +563,43 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,9,explorer,strict,3009,journey_stage_area2,21,21:55,chapter 22
 0,11,explorer,uncaring,3011,region_1,21,11:30,Honeybrook
 0,12,fighter,strict,3012,stop_mended,21,15:00,Poppyburrow
+0,16,mender,lax,3016,first_cook,21,15:13,meadowsweet-tea
+0,16,mender,lax,3016,village_quest_step,21,21:58,ca-v23-orchiddell
+0,0,generalist,strict,3000,journey_stage,22,09:45,chapter 22
+0,0,generalist,strict,3000,journey_stage_area2,22,09:45,chapter 22
+0,2,generalist,uncaring,3002,level_10,22,07:20,
+0,7,cook,lax,3007,pantry_added,22,15:15,
+0,8,cook,uncaring,3008,calling,22,17:35,seedkeeper
+0,8,cook,uncaring,3008,job_step_deliver,22,22:25,
+0,9,explorer,strict,3009,stop_adopted,22,08:10,Jadedell (area 2)
+0,9,explorer,strict,3009,journey_step_deliver,22,09:50,
+0,9,explorer,strict,3009,journey_step_escort,22,09:50,
+0,10,explorer,lax,3010,pick_bought,22,07:45,"Mossbottom, from Jadedell"
+0,10,explorer,lax,3010,made_timber-plank,22,08:30,timber-plank-birch
+0,10,explorer,lax,3010,first_craft,22,08:30,timber-plank
+0,10,explorer,lax,3010,journey_step_deliver,22,11:20,
+0,10,explorer,lax,3010,journey_step_escort,22,11:20,
+0,11,explorer,uncaring,3011,region_2,22,08:15,Larkbrook
+0,15,mender,strict,3015,built_kitchen,22,09:23,
+0,15,mender,strict,3015,plan_meal_cooked,22,09:23,garden-vegetable-soup
+0,15,mender,strict,3015,village_quest_step,22,13:12,ca-v22-frondthorpe
+0,15,mender,strict,3015,first_cook,22,14:02,meadowsweet-tea
+0,17,mender,uncaring,3017,first_delve,22,09:05+1d,
+0,17,mender,uncaring,3017,entered_delve,22,09:05+1d,Beaverdam Tunnels
+0,19,trader,lax,3019,level_10,22,11:28,
+0,0,generalist,strict,3000,made_rope,23,17:54,rope-cottongrass
+0,3,gardener,strict,3003,level_10,23,15:52,
+0,3,gardener,strict,3003,built_worm_farm,23,19:16,
+0,9,explorer,strict,3009,journey_step_defeat,23,06:20,
+0,3,gardener,strict,3003,built_root_cellar,24,12:13,
+0,7,cook,lax,3007,first_pantry,24,15:44,tomato-passata
+0,12,fighter,strict,3012,job_step_order,24,08:40,
+0,13,fighter,lax,3013,level_40,24,06:25,
+0,2,generalist,uncaring,3002,pantry_added,25,09:05,
+0,3,gardener,strict,3003,pantry_added,25,07:50,
+0,7,cook,lax,3007,level_10,25,17:12,
+0,7,cook,lax,3007,left_start_region,25,17:12,to region 2
+0,7,cook,lax,3007,region_2,25,17:12,Larkbrook
+0,8,cook,uncaring,3008,first_sight,25,06:40,236-wildflowers
+0,13,fighter,lax,3013,stop_mended,25,19:00,Cloverholt
+0,14,fighter,uncaring,3014,level_30,25,19:00,
