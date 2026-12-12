@@ -1200,3 +1200,6 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 0,8,townsfolk,strict,2008,120,home_sleep,1140,19:00,108,118,You sleep soundly. A new day: energy full. Day 121  06:00 (+11 h) · ⚡ 108 → 118 (+10),100,118,118,ok
 0,9,homebody,strict,2009,120,home_sleep,1189,19:49,117,118,You sleep soundly. A new day: energy full. Day 121  06:00 (+10 h 11 min) · ⚡ 117 → 118 (+1,100,118,118,ok
 0,0,generalist,strict,2000,121,inn_pay,1210,20:10,157,164,A proper bed. A new day: energy full. Day 122  06:00 (+9 h 50 min) · ⚡ 157 → 164 (+7) · ❤️,100,164,164,ok
+0,1,gardener,strict,2001,121,inn_pay,1166,19:26,134,134,A proper bed. A new day: energy full. Day 122  06:00 (+10 h 34 min) · ⚡ 134 → 134 (+0) · ❤,100,134,134,ok
+0,2,cook,strict,2002,121,home_sleep,1195,19:55,120,143,You sleep soundly. A new day: energy full. Day 122  06:00 (+10 h 5 min) · ⚡ 120 → 143 (+23,100,143,143,ok
+0,3,explorer,strict,2003,121,inn_pay,1145,19:05,153,153,A proper bed. A new day: energy full. Day 122  06:00 (+10 h 55 min) · ⚡ 153 → 153 (+0) · ❤,100,153,153,ok
