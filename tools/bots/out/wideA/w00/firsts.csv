@@ -746,3 +746,7 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,11,explorer,uncaring,3011,level_20,61,06:30,
 0,2,generalist,uncaring,3002,level_20,62,18:30,
 0,2,generalist,uncaring,3002,job_step_finish,62,18:30,
+0,3,gardener,strict,3003,built_beehive,63,19:53,
+0,5,gardener,uncaring,3005,built_greenhouse,63,10:50,
+0,4,gardener,lax,3004,built_compost_bin,64,08:00,
+0,5,gardener,uncaring,3005,calling_start,64,06:00,brewroot

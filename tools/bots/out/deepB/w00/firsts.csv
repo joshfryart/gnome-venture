@@ -407,3 +407,9 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,0,generalist,strict,2000,village_quest_step,147,17:18,ca-v22-frondthorpe
 0,3,explorer,strict,2003,journey_step_help,147,08:00,
 0,3,explorer,strict,2003,village_quest_finish,156,09:47,ca-v42-flintcove
+0,5,mender,strict,2005,seal_5,164,14:45,Standing 79.6
+0,5,mender,strict,2005,seals_for_tier3,164,14:45,day 164
+0,5,mender,strict,2005,region_6,164,15:15,Brinewick
+0,5,mender,strict,2005,first_tier3_area,164,15:15,Brinewick (area 6)
+0,0,generalist,strict,2000,journey_step_help,172,13:30,
+0,0,generalist,strict,2000,level_40,173,07:09,
