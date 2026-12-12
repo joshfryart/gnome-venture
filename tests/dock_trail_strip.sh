@@ -14,7 +14,7 @@ BASE=http://127.0.0.1:$PORT; LOG=$(mktemp)
 php -d session.save_path=/tmp -S 127.0.0.1:$PORT -t "$GAME" "$ROUTER" >$LOG 2>&1 & PID=$!; sleep 1
 trap "kill \$PID 2>/dev/null; [ -n \"\$T\" ] && rm -rf \"\$T\"" EXIT
 if [ -d /opt/node-tools/node_modules/playwright ] || node -e "require('playwright')" 2>/dev/null; then
-  NODE_PATH=${NODE_PATH:-/opt/node-tools/node_modules} node "$HERE/dock_trail_strip.js" "$BASE" "$GAME" 2>&1 | tee $LOG.out | cut -c1-300
+  NODE_PATH=${NODE_PATH:-/opt/node-tools/node_modules} node "$HERE/dock_trail_strip.js" "$BASE" "$GAME" ${SHOTS:-} 2>&1 | tee $LOG.out | cut -c1-300
   F2=$(grep -c '^FAIL' $LOG.out); [ "$(grep -c '^dock_trail_strip: done' $LOG.out)" = 1 ] || F2=$((F2+1)); FAILS=$((FAILS+F2))
 else echo "skip browser part (no playwright)"; fi
 [ "$FAILS" -eq 0 ] && echo "dock_trail_strip ok" || echo "$FAILS FAILED"

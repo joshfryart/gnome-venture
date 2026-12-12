@@ -1,5 +1,6 @@
 /* Nav dock, phase 1 (plan: claude/plan-nav-dock.md; includes/dock.php; assets/dock.js).
-   Loaded only when the setting nav_dock is on for the viewer (admins first). Shown only in landscape on short screens; portrait and wide screens keep today's chrome.
+   Loaded only when the setting nav_dock is on for the viewer (admins first). Shown in landscape (any size) and on portrait phones (3.0.01: corner stacks, at the end
+   of this file); a portrait tablet keeps today's chrome. The page layouts under "dock layout, landscape" stay landscape only.
    Everything is scoped under .dockroot. No inline styles (CSP): assets/dock.js sets positions through the style object. Hard pixel corners, no blur.
    The piece art is built from the mockup nav_dock_mockups.html: 2.5D jigsaw pieces (side face, bevel strips, grain, stitch) on a dirt and grass band. */
 .dockroot {
@@ -18,7 +19,8 @@
 .dockroot::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: env(safe-area-inset-bottom, 0px); background: var(--dk-felt); }
 .dockroot .dockstage { position: absolute; left: 0; bottom: env(safe-area-inset-bottom, 0px); transform-origin: left bottom; }
 body.dock-on { --dock-h: 106px; }
-@media (orientation: landscape) and (max-height: 339px) { body.dock-on { --dock-h: 80px; } }   /* v2.8.50: dock.js draws the dock at 75% here; start at its height so the first paint does not jump */
+@media (orientation: landscape) and (max-height: 339px) { body.dock-on { --dock-h: 80px; } }
+@media (orientation: portrait) and (max-width: 599px) { body.dock-on { --dock-h: 134px; } }   /* 3.0.01: the portrait dock (dock.js DH_P) */   /* v2.8.50: dock.js draws the dock at 75% here; start at its height so the first paint does not jump */
 .dockroot .dkdefs { position: absolute; width: 0; height: 0; }
 .dockroot .dockfb { display: none; }
 .dockroot svg { max-width: none; max-height: none; }   /* the game's stylesheet caps svg and img at 100% of their parent: the pieces overflow their box on purpose (knobs, side face) */
@@ -124,8 +126,8 @@ body.dock-on { --dock-h: 106px; }
 .dockroot .dk-pc.dk-act.dk-soft{--dk-fill:var(--dk-felt2);--dk-tx:var(--dk-dis);--dk-ring:var(--dk-line2)}
 .dockroot .dockslip .dk-pc.dk-danger{--dk-fill:#f6b8cf;--dk-ring:var(--dk-danger);--dk-tx:#5a0f0f}
 @keyframes dkrise{from{translate:0 40px;opacity:0}to{translate:0 0;opacity:1}}
-/* the dock replaces the header, status strip, bottom bar, menu sheet and right rail (any landscape screen: phone, tablet, desktop) */
-@media (orientation: landscape) {
+/* the dock replaces the header, status strip, bottom bar, menu sheet and right rail (any landscape screen: phone, tablet, desktop; 3.0.01: and a portrait phone) */
+@media (orientation: landscape), (orientation: portrait) and (max-width: 599px) {
   .dockroot { display: block; }
   body.dock-on header.banner, body.dock-on .statusstrip, body.dock-on .bottombar, body.dock-on nav.side, body.dock-on .rail, body.dock-on .tripstrip { display: none !important; }   /* the trip is in the popover now */
   body.dock-on .wrap { padding-bottom: calc(var(--dock-h) + var(--dock-strip-h, 0px) + env(safe-area-inset-bottom, 0px) + 16px); justify-content: center; }   /* 2.9.82: + the always-open Trail strip (dock.js sets --dock-strip-h) */
@@ -397,10 +399,10 @@ body.dock-on .cbed { cursor: pointer; }
 .dockroot .dk-msgpop .mllist { list-style: none; margin: 0; padding: 4px 10px 8px; overflow-y: auto; overscroll-behavior: contain; flex: 1 1 auto; }
 .dockroot .dk-msgpop .mllist li { padding: 4px 0; border-bottom: 1px solid var(--line, #6a4a30); font-size: 13px; }
 .dockroot .dk-msgpop .mlwhen { opacity: .7; margin-left: 4px; }
-@media (orientation: landscape) { .dockroot.dk-has .dk-msg { display: flex; } }
+@media (orientation: landscape), (orientation: portrait) and (max-width: 599px) { .dockroot.dk-has .dk-msg { display: flex; } }
 /* v2.8.68: the bell glows and the newest message shows beside it for a few seconds */
 .dockroot .dk-note { position: fixed; right: 54px; bottom: calc(var(--dock-h, 106px) * .2 + 2px); z-index: 46; max-width: min(380px, calc(100vw - 70px)); padding: 6px 10px; border: 2px solid #2a1a10; border-radius: 8px; background: #f2e4c0; color: #2a1a10; font: 600 13px/1.3 system-ui, sans-serif; text-align: left; opacity: 0; transform: translateX(10px); pointer-events: none; transition: opacity .4s ease, transform .4s ease; display: none; }
-@media (orientation: landscape) { .dockroot .dk-note { display: block; } }
+@media (orientation: landscape), (orientation: portrait) and (max-width: 599px) { .dockroot .dk-note { display: block; } }
 .dockroot .dk-note.dk-in { opacity: 1; transform: none; pointer-events: auto; cursor: pointer; }
 .dockroot .dk-msg.dk-glow { animation: dkglow 1.2s ease-in-out 5; }
 @keyframes dkglow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 214, 102, 0); } 50% { box-shadow: 0 0 0 4px rgba(255, 214, 102, .9), 0 0 16px 6px rgba(255, 190, 60, .7); } }
@@ -2202,3 +2204,28 @@ body.dock-on .dockroot.dk-small .dk-pc .dk-chip { white-space: nowrap; padding: 
   html body.dock-on .advgrid.dv2 .dv2routeform .dv2stage { left: 50%; top: 0; transform: translateX(-50%); }
   html body.dock-on .advgrid.dv2 .encounter:not(:has(h3, p, .choicelist, button, form, img, svg, canvas)) { display: none; }
 }
+
+/* 3.0.01: the portrait dock, corner stacks (portrait_dock_mockups.html, option A; dock.js chainP, trayHTML). The header is gone, so the page starts under the
+   notch; the bell sits at the top right of the screen with its newest message beside it and its list under it; a menu's tiles are a tray of pieces on a felt
+   board above the dock; the plate is narrow (energy and health over their bars, the clock and the petals under them); the status sheet is one column. */
+@media (orientation: portrait) and (max-width: 599px) {
+  body.dock-on .wrap { padding-top: env(safe-area-inset-top, 0px); }
+  body.dock-on { --bar: var(--dock-h, 134px); }   /* what sat above the old bottom bar (Wren's tour, pop-ups) now clears the dock */
+  .dockroot.dk-port .dk-msg { top: calc(env(safe-area-inset-top, 0px) + 6px); bottom: auto; right: 8px; width: 40px; height: 40px; }
+  .dockroot.dk-port .dk-note { top: calc(env(safe-area-inset-top, 0px) + 8px); bottom: auto; right: 56px; }
+  .dockroot.dk-port .dk-msgpop { top: calc(env(safe-area-inset-top, 0px) + 52px); bottom: auto; max-height: calc(100dvh - var(--dock-h, 134px) - 72px); }
+  .dockroot.dk-port .dockslip .dk-tray { position: absolute; background: var(--dk-felt); border: 2px solid var(--dk-accentink); box-shadow: 0 -3px 0 rgba(0, 0, 0, .35), inset 0 0 0 1px #2a1a10; pointer-events: auto; animation: dkrise .18s steps(4) both; }
+  .dockroot.dk-port .dockslip.dk-ghost .dk-tray { animation: dkfadeout .2s ease-in both; }
+  body.dock-on:has(.dockroot [aria-expanded="true"]) #wrentour { z-index: 44; }   /* an open tray or the status sheet sits over Wren's tour, as in landscape */
+  .dockroot.dk-port .dk-pc.dk-menu .dk-lb { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1; max-width: 100%; }
+  .dockroot.dk-port .dockslip .dk-pc .dk-lb { font-size: 11px; line-height: 1.05; white-space: normal; overflow-wrap: anywhere; }
+  .dockroot.dk-port .dk-pc.dk-plate.dk-pt .dk-in { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px 6px; padding: 10px 9px 6px; align-items: center; text-align: left; font-size: 11px; }
+  .dockroot.dk-port .dk-pc.dk-plate.dk-pt .dk-in > span { display: flex; flex-direction: column; align-items: stretch; gap: 2px; min-width: 0; white-space: nowrap; overflow: hidden; }
+  .dockroot.dk-port .dk-pc.dk-plate.dk-pt .dk-in > span:nth-child(n+3) { flex-direction: row; align-items: center; gap: 3px; }
+  .dockroot.dk-port .dk-pc.dk-plate.dk-pt .dk-in b { font-size: 11px; line-height: 1.1; }
+  .dockroot.dk-port .dk-pc.dk-plate.dk-pt progress { width: 100%; height: 6px; margin: 0; }
+  .dockroot.dk-port .dk-sheet { width: calc(100vw - 16px); max-height: calc(100dvh - var(--dock-h, 134px) - env(safe-area-inset-bottom, 0px) - env(safe-area-inset-top, 0px) - 16px); }
+  .dockroot.dk-port .dk-cols.dk-c2, .dockroot.dk-port .dk-cols.dk-c3, .dockroot.dk-port .dk-cols.dk-c3.dk-now, .dockroot.dk-port .dk-foe, .dockroot.dk-port .dk-foe.dk-nopic { grid-template-columns: minmax(0, 1fr); }
+  .dockroot.dk-port .dk-stab:not(.dk-sx) { flex: 1 1 auto; justify-content: center; padding: 0 6px; white-space: normal; text-align: center; }
+}
+@media (prefers-reduced-motion: reduce) { .dockroot.dk-port .dockslip .dk-tray { animation: none; } }

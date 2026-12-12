@@ -6,7 +6,7 @@ require_once __DIR__ . '/gnome.php';
 require_once __DIR__ . '/tour.php';
 require_once __DIR__ . '/theme.php';   // v1.6.5: dark/light switch
 require_once __DIR__ . '/seo.php';   // v0.8.8: search engines and link previews
-require_once __DIR__ . '/dock.php';   // nav dock (landscape bottom dock; setting nav_dock, admin preview first)
+require_once __DIR__ . '/dock.php';   // nav dock (bottom dock: landscape and portrait phones; setting nav_dock)
 
 // Pages whose buttons update in place (v0.7.39): the games and adventuring. Others reload as usual.
 const AJAX_PAGES = ['worms.php', 'memory.php', 'race.php', 'spit.php', 'marrow.php', 'carve.php', 'show.php', 'games.php', 'adventure.php', 'garden.php',
@@ -72,7 +72,7 @@ function page_header(string $title, bool $admin = false): void
 <?php if ($admin): ?><link rel="stylesheet" href="<?= e(url('assets/admin.css?v=' . APP_VERSION)) ?>"><script src="<?= e(url('assets/admin.js?v=' . APP_VERSION)) ?>" defer></script><?php endif; /* v1.6.3: admin look and menu, admin pages only */ ?>
 <?php if (isset($_GET['pfdebug']) || isset($_COOKIE['pfdbg'])): ?><script src="<?= e(url('assets/pfdebug.js?v=' . APP_VERSION)) ?>"></script><?php endif; /* 2.6.81: debug log for "End turn reloads", only with ?pfdebug=1 (cookie), assets/pfdebug.js */ ?>
 <?php if (!$admin && $u && !$onboarding && dock_on($u)): ?><link rel="stylesheet" href="<?= e(url('assets/dock.css?v=' . APP_VERSION)) ?>"><script src="<?= e(url('assets/dock.js?v=' . APP_VERSION)) ?>" defer></script><script src="<?= e(url('assets/fullscreen.js?v=' . APP_VERSION)) ?>" defer></script>
-<?php endif; /* nav dock: only when the setting nav_dock is on for this viewer (admins first); CSS shows it in landscape on short screens only */ ?>
+<?php endif; /* nav dock: only when the setting nav_dock is on for this viewer (admins first); CSS shows it in landscape and on portrait phones (dock.css) */ ?>
 <script src="<?= e(url('assets/early.js?v=' . APP_VERSION)) ?>"></script>
 <script src="<?= e(url('assets/site.js?v=' . APP_VERSION)) ?>" defer></script>
 <?php if (!$admin && $page === 'world.php' && setting('map_v2_open') === '1'): ?><script src="<?= e(url('assets/mapv2.js?v=' . APP_VERSION)) ?>" defer></script><?php endif; /* 2.8.93 Map v2: the lit floor region map widget */ ?>

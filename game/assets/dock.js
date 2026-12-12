@@ -9,7 +9,12 @@
   if (!root || !window.matchMedia || !document.querySelector) return;
   try { if (!(window.CSS && CSS.supports('translate', '0 0') && CSS.supports('rotate', '0deg'))) return; } catch (e) { return; }
   var mq = window.matchMedia('(orientation: landscape)');
-  var DH = 106, AMP = 40, uid = 0;
+  /* 3.0.01: a portrait phone gets the dock too, in the corner-stacks layout (portrait_dock_mockups.html, option A): one arch, two menu pieces stacked at each
+     end, the two page actions and the status plate in the middle; a menu's tiles open as a tray of pieces above the dock. PORT is set by render(). */
+  var mqP = window.matchMedia('(orientation: portrait) and (max-width: 599px)');
+  function dockOn() { return mq.matches || mqP.matches; }
+  var PORT = false, DH_L = 106, DH_P = 134;
+  var DH = DH_L, AMP = 40, uid = 0;
   var D = null, slip = null, lastKey = '', stage = null, ghostTimer = 0, popTab = 'now', K = 1, LW = 844;   // K = how much the whole dock is scaled up on a big screen, LW = the screen width in dock units
   var DOME = [[-4, 0], [-4, -3], [-6, -4], [-8, -6], [-8, -10], [-6, -12], [-4, -13], [4, -13], [6, -12], [8, -10], [8, -6], [6, -4], [4, -3], [4, 0]];
   var KEY = [[-8, 0], [-6, -2], [-3, -4], [-3, -7], [-6, -8], [-7, -10], [-6, -13], [-3, -14], [3, -14], [6, -13], [7, -10], [6, -8], [3, -7], [3, -4], [6, -2], [8, 0]];
@@ -234,6 +239,12 @@
     return 0.75;
   }
   function geom(W) {
+    if (PORT) {   // portrait: the arch rises from the flat middle (top at y 44) to y 16 under the corner stacks
+      var mwP = pmw(W), Ap = 28, Op = 16, halfP = mwP + 12;
+      var ayP = function (x) { var d = x < halfP ? halfP - x : (x > W - halfP ? x - (W - halfP) : 0); return Op + Ap * (1 - (d / halfP) * (d / halfP)); };
+      var slP = function (x) { return x < halfP ? 2 * Ap * (halfP - x) / (halfP * halfP) : (x > W - halfP ? -2 * Ap * (x - (W - halfP)) / (halfP * halfP) : 0); };
+      return { dh: DH, A: Ap, pw: 0, half: halfP, ay: ayP, sl: slP };
+    }
     var A = AMP, pw = K < 1 ? 330 : W < 720 ? 170 : W < 900 ? 244 : 300, cw = pw + 136, half = (W - cw) / 2;
     function ay(x) { var d = x < half ? half - x : (x > W - half ? x - (W - half) : 0); return A * (1 - (d / half) * (d / half)); }
     function sl(x) { return x < half ? 2 * A * (half - x) / (half * half) : (x > W - half ? -2 * A * (x - (W - half)) / (half * half) : 0); }
@@ -499,7 +510,24 @@
   }
 
   /* ---- the chain of pieces along the curve ---- */
+  function pmw(W) { return Math.max(60, Math.min(78, Math.round(W * 0.17))); }   // portrait: a menu piece's width
+  /* portrait corner stacks: You over Hobbies on the left, Out & about over Together on the right (tilted with the arch), left action, plate, right action in the middle */
+  function chainP(W, g) {
+    var menus = {}, mw = pmw(W), mh = 52, cw = W - 2 * mw - 24, aw = Math.max(50, Math.min(64, Math.round(cw * 0.23))), pw = cw - 2 * aw - 4, h = 62, main = '', x0 = mw + 12;
+    D.menus.forEach(function (m) { menus[m.k] = m; });
+    LAMP = null; SEAMS = [];
+    [['you', 6, 8, -4], ['hobby', 8, 68, -2], ['out', W - mw - 6, 8, 4], ['tog', W - mw - 8, 68, 2]].forEach(function (q, i) {
+      var m = menus[q[0]]; if (!m) return;
+      main += menuPiece({ m: q[0] }, { x: q[1], y: q[2], w: mw, h: mh, rot: q[3], tabs: [0, 0, 0, 0], seed: i + 1 }, m);
+    });
+    var cy = g.ay(W / 2) + 35, y = cy - h / 2;
+    main += actPiece('L', ACT.L, { x: x0, y: y, w: aw, h: h, rot: 0, tabs: [0, 1, 0, 0], seed: 5 });
+    main += platePiece({ x: x0 + aw + 2, y: y + 2, w: pw, h: h - 4, rot: 0, tabs: [0, -1, 0, 1], seed: 6 });
+    main += actPiece('R', ACT.R, { x: x0 + aw + 2 + pw + 2, y: y, w: aw, h: h, rot: 0, tabs: [0, 0, 0, -1], seed: 7 });
+    return main;
+  }
   function chain(W, g) {
+    if (PORT) return chainP(W, g);
     var pw = g.pw, aw = K < 1 ? 78 : 64, mw = K < 1 ? Math.max(70, Math.min(104, (W - pw - 2 * aw - 8) / 4)) : Math.max(58, Math.min(72, (W - pw - 2 * 64 - 8) / 4)), menus = {}, i;
     D.menus.forEach(function (m) { menus[m.k] = m; });
     var core = [{ k: 'm', m: 'you', w: mw }, { k: 'm', m: 'hobby', w: mw }, { k: 'aL', w: aw }, { k: 'plate', w: pw }, { k: 'aR', w: aw }, { k: 'm', m: 'out', w: mw }, { k: 'm', m: 'tog', w: mw }];
@@ -543,6 +571,14 @@
     base.attrs = 'id="dockplate" aria-label="Status, tap for more" aria-expanded="' + open + '"';
     base.after = '<span class="pip" aria-hidden="true">▴</span>';
     var ep = p.energy[1] ? Math.round(100 * p.energy[0] / p.energy[1]) : 0, hp = p.hp, hpp = hp && hp[1] ? Math.round(100 * hp[0] / hp[1]) : 0;
+    if (PORT) {   // portrait: a narrow plate, energy (no maximum once it is 100 or more) and health over their bars, the clock and the petals under them
+      base.cls += ' pt';
+      var cn = +String(p.coins).replace(/[^\d]/g, '') || 0, cs = cn >= 100000 ? Math.round(cn / 1000) + 'k' : cn >= 10000 ? (Math.round(cn / 100) / 10) + 'k' : String(p.coins);
+      base.inner = '<span><b>\u26a1' + p.energy[0] + (p.energy[1] < 100 ? '/' + p.energy[1] : '') + '</b><progress max="100" value="' + ep + '"></progress></span>'
+        + (hp ? '<span><b>\u2764\ufe0f' + hp[0] + '</b><progress class="hp" max="100" value="' + hpp + '"></progress></span>' : '<span><b>\ud83c\udf31 ' + p.level + '</b><progress class="xp" max="100" value="' + p.xp + '"></progress></span>')
+        + '<span>' + (p.time ? (base.w >= 118 ? dialSVG() : '') + '<span class="dk-tm">' + esc(p.time) + '</span>' : '') + '</span><span>' + petal() + '<span class="tag">' + esc(cs) + '</span></span>';
+      return pc(base);
+    }
     if (K < 1) {   // 2.9.3: the wide plate: energy over health, level over the clock, the petals big on the right
       base.cls += ' wide';
       var tm = p.time ? dialSVG() + '<span class="dk-tm">' + esc(p.time) + '</span>' : '', dy = '<span class="dayp">Day ' + (p.dayno || ((+p.day || 0) + 1)) + '</span>';
@@ -592,7 +628,7 @@
   }
   function pageItems(s, W) {   /* 2.9.89: a long strip (the Here page's Do here: every doable thing the picture has no spot for) keeps finger-sized tiles and pages: at most 7 tiles a row, the last one
      "More" (and the first "Back" after the first page), so nothing is squeezed below 44 px or runs off the screen */
-    var fing = Math.ceil(46 / K), cap = Math.max(3, Math.min(7, Math.floor((W - 16) / (fing + 8)))), all = s.items, pages, per, from;
+    var fing = Math.ceil(46 / K), cap = PORT ? 3 * trayCols(W) : Math.max(3, Math.min(7, Math.floor((W - 16) / (fing + 8)))), all = s.items, pages, per, from;
     if (all.length <= cap) { hdPage = 0; return { items: all, fing: fing, label: s.label }; }
     per = cap - 2;   // first page: cap-1 things and More; the middle ones: Back, cap-2 things, More; the last: Back and the rest (at most cap-1)
     pages = all.length - (cap - 1) <= cap - 1 ? 2 : 2 + Math.ceil((all.length - 2 * (cap - 1)) / per);
@@ -620,9 +656,30 @@
     if (s.pin) PIN_TOP = Math.min(top, Math.round(f.y - th / 2 - 26 - up));   // 2.9.82: how far the pinned strip reaches above the dock (dock units), for --dock-strip-h
     return o + '<div class="gname" data-pl="' + startX + ',' + Math.round(f.y - th / 2 - 26 - up) + '">' + esc(s.label) + '</div>';
   }
+  /* portrait: a strip is a tray of tile pieces above the dock, rows of 3 (narrow phones) or 4; two strips (select mode) stack, the first on top */
+  function trayCols(W) { return W < 380 ? 3 : 4; }
+  function trayHTML(s, W, bottom) {
+    var pinS = s.pin;
+    if (s.big) { var pg = pageItems(s, W); s = { items: pg.items, label: pg.label, flat: s.flat, en: s.en, pin: s.pin }; }
+    var n = s.items.length, cols = trayCols(W), gap = 6, tw = Math.floor((W - 32 - (cols - 1) * gap) / cols), th = 56, rows = Math.max(1, Math.ceil(n / cols)), why = s.items.some(function (t) { return t.why; }) ? 12 : 0;
+    var hgt = 20 + rows * th + (rows - 1) * (12 + why) + why + 10, top = bottom - hgt, o = '<div class="tray" data-pl="8,' + top + ',' + (W - 16) + ',' + hgt + '"></div>';
+    s.items.forEach(function (t, i) {
+      var c = i % cols, r = (i / cols) | 0, last = c === cols - 1 || i === n - 1, rem = t.rem !== undefined && !t.why, link = t.href && !t.why && !rem;
+      o += pc({ x: 16 + c * (tw + gap), y: top + 20 + why + r * (th + 12 + why) - (t.on ? 3 : 0), w: tw, h: th, rot: 0, tabs: [0, last ? 0 : (c % 2 ? -1 : 1), 0, c ? (c % 2 ? -1 : 1) : 0], seed: i + 40, en: t.cls === 'do' ? 'hobby' : t.cls === 'danger' ? 'tog' : (s.en || 'l'), dis: !!t.why, ring: !!t.on, lamp: !!(t.pr && t.on), tag: rem ? 'button' : link ? 'a' : 'span', cls: 'tile' + (t.on ? ' on' : '') + (t.pr && t.on ? ' pressed' : '') + (t.why ? ' dis' : '') + (t.cls ? ' ' + t.cls : ''),
+        attrs: (rem ? 'data-rem="' + t.rem + '"' : link ? 'href="' + esc(t.href) + '"' : 'aria-disabled="true"') + (t.pr ? ' aria-pressed="' + (t.on ? 'true' : 'false') + '"' : t.on ? ' aria-current="page"' : '') + ' aria-label="' + esc(t.aria || t.label) + '"' + (t.why && !t.nav ? ' title="' + esc(t.label + ': ' + (t.whyLong || t.why)) + '"' : ''), o: i, fx: 0,
+        inner: ic(t.icon) + '<span class="lb">' + esc(t.label) + '</span>' + (t.badge && !t.why ? '<b class="badge">' + esc(t.badge) + '</b>' : '') + (t.why ? '<span class="chip">' + esc(t.why) + '</span>' : '') + (t.pr && t.on && !t.why ? '<span class="onmark" aria-hidden="true">\u2713 ON</span>' : '') });
+    });
+    if (pinS) PIN_TOP = Math.min(PIN_TOP, top - 12);
+    return { html: o + '<div class="gname" data-pl="14,' + (top - 11) + '">' + esc(s.label) + '</div>', top: top };
+  }
   function slipHTML(W, g) {
     if (!slip) return '';
     if (slip === 'status') return '';   // 2.9.6: the popover is its own fixed box (drawSheet)
+    if (PORT) {
+      var bottom = -6, out = [];
+      stripList().slice().reverse().forEach(function (s) { var t = trayHTML(s, W, bottom); out.unshift(t.html); bottom = t.top - 18; });
+      return out.join('');
+    }
     return stripList().map(function (s) { return stripHTML(s, W, g); }).join('');
   }
 
@@ -793,7 +850,9 @@
     document.body.classList.add('dock-ready');
   }
   function render() {
-    if (!D || !mq.matches) { if (stage) stage.innerHTML = ''; hideSheet(); stripH(0); document.body.classList.remove('dock-ready'); return; }
+    PORT = !mq.matches && mqP.matches; DH = PORT ? DH_P : DH_L;
+    root.classList.toggle('dk-port', PORT);
+    if (!D || !dockOn()) { if (stage) stage.innerHTML = ''; hideSheet(); stripH(0); document.body.classList.remove('dock-ready'); return; }
     if (D.play && !playOpen) { hideSheet(); stripH(0); renderRail(); return; }
     PIN_TOP = 0;
     if (rail) rail.hidden = true;
@@ -810,7 +869,7 @@
     if (pinned && !slip) slip = 'act' + pinSide();   // 2.9.82: the pinned strip is open whenever nothing else is
     var key = slip || '';
     if (key !== lastKey) hdPage = 0;   // 2.9.89: a Do here strip opens on its first page
-    K = scaleFor(VW, window.innerHeight); W = Math.round(VW / K); LW = W; g = geom(W);
+    K = PORT ? 1 : scaleFor(VW, window.innerHeight); W = Math.round(VW / K); LW = W; g = geom(W);
     root.classList.toggle('dk-small', K < 1);   // 2.8.74: the 75% dock bumps its label size so the text still renders near 10px (dock.css)
     if (!stage) { stage = document.createElement('div'); stage.className = 'dockstage'; root.appendChild(stage); }
     stage.style.height = DH + 'px'; stage.style.width = W + 'px'; stage.style.transform = K !== 1 ? 'scale(' + K + ')' : '';   // origin is the bottom left (dock.css)
@@ -949,7 +1008,7 @@
   function timeFx() {
     var cur = tmTick(); if (cur === null) return;
     var prev = tmRead(); tmStore(cur);
-    if (prev === null || cur <= prev || !mq.matches) return;
+    if (prev === null || cur <= prev || !dockOn()) return;
     var d = cur - prev, a = root.querySelector('#dockplate .dk-tm') || root.querySelector('.dk-rs'); if (!a) return;
     var r = a.getBoundingClientRect(); if (!r.width) return;
     var g = document.createElement('span'); g.className = 'dockghost dockclock'; g.setAttribute('aria-hidden', 'true');
@@ -1005,7 +1064,7 @@
     if (!D || !D.plate || !D.plate.energy) return;
     var cur = D.plate.energy[0], max = D.plate.energy[1], prev = enRead();
     enStore(cur, max);
-    if (!prev || prev[1] !== max || prev[0] === cur || !mq.matches) return;
+    if (!prev || prev[1] !== max || prev[0] === cur || !dockOn()) return;
     var d = cur - prev[0], up = d > 0, txt = (up ? '+' : '\u2212') + Math.abs(d) + '\u00a0\u26a1';
     if (enAnim) { cancelAnimationFrame(enAnim); enAnim = null; }
     var bar = root.querySelector('#dockplate progress');
@@ -1029,12 +1088,12 @@
   function relayout() { clearTimeout(rt); rt = setTimeout(render, 80); }
   window.addEventListener('resize', relayout);
   window.addEventListener('orientationchange', relayout);
-  if (mq.addEventListener) mq.addEventListener('change', render); else if (mq.addListener) mq.addListener(render);
+  [mq, mqP].forEach(function (q) { if (q.addEventListener) q.addEventListener('change', render); else if (q.addListener) q.addListener(render); });
 
   /* the message bell: the page's own top message list (.msglog.top, hidden in this layout) opens as a scrollable popover from a bell at the far right of the dock */
   var mBtn = null, mPop = null, recent = [], noteEl = null, noteT = 0, glowT = 0;   // v2.8.68: pop-ups with the dock go to the bell: it glows and the newest shows beside it for a few seconds
   window.gvDockNote = function (nodes) {   // returns true when it took the messages (landscape dock + desktop); the caller keeps errors and prizes as pop-ups
-    if (!D || !window.matchMedia || !window.matchMedia('(orientation: landscape)').matches) return false;
+    if (!D || !dockOn()) return false;
     if (!mBtn) msgUpdate();
     if (!mBtn) return false;
     var last = '';
@@ -1087,7 +1146,7 @@
      sheet. Its opener (assets/dock-sheet.js) loads on the first tap and builds the tabs with the functions above; nothing here runs in landscape. */
   var psSrc = ((document.currentScript && document.currentScript.src) || '').replace(/dock\.js(\?|$)/, 'dock-sheet.js$1'), psLoading = false;
   window.gvDockSheet = {
-    on: function () { return !!D && !mq.matches; },
+    on: function () { return !!D && !dockOn(); },
     tabs: function () { return D ? sheetTabs().map(function (t) { return t[0]; }) : []; },
     html: function (tab) { var keep = popTab; popTab = tab; try { return sheetHTML().replace('<!--dkTHEME-->', D.themeForm || '').replace('<!--dkLOGOUT-->', D.logoutForm || ''); } finally { popTab = keep; } },
     take: function (j) { if (D && j) takeState(j); },
@@ -1112,12 +1171,12 @@
   }
   document.addEventListener('click', function (e) {   // capture: before the page's own link handling (assets/site.js)
     var p = psPill(e.target);
-    if (!p || !D || mq.matches || e.defaultPrevented || e.button > 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    if (!p || !D || dockOn() || e.defaultPrevented || e.button > 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     e.preventDefault(); psOpen(p);
   }, true);
   document.addEventListener('keydown', function (e) {
     var p = psPill(e.target);
-    if (!p || p.tagName === 'A' || !D || mq.matches || (e.key !== 'Enter' && e.key !== ' ')) return;
+    if (!p || p.tagName === 'A' || !D || dockOn() || (e.key !== 'Enter' && e.key !== ' ')) return;
     e.preventDefault(); psOpen(p);
   });
   document.addEventListener('gv:swapped', psMark);
