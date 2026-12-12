@@ -337,3 +337,14 @@ world,bot,role,profile,seed,first,day,clock,detail
 2,28,townsfolk,uncaring,2028,journey_step_defeat,39,10:30,
 2,28,townsfolk,uncaring,2028,journey_step_escort,39,10:30,
 2,23,explorer,uncaring,2023,village_quest_start,40,12:15,ca-v23-orchiddell
+2,26,trader,uncaring,2026,job_step_hand_in,43,15:48,
+2,29,homebody,uncaring,2029,hybrid_seed_found,43,06:10,hybrid seeds so far: 1
+2,20,generalist,uncaring,2020,region_1,45,11:50,Honeybrook
+2,20,generalist,uncaring,2020,stop_mended,45,12:50,Honeybrook
+2,20,generalist,uncaring,2020,region_2,45,19:20,Larkbrook
+2,20,generalist,uncaring,2020,journey_step_defeat,45,19:35,
+2,20,generalist,uncaring,2020,journey_stage,45,00:35+1d,chapter 22
+2,20,generalist,uncaring,2020,journey_stage_area2,45,00:35+1d,chapter 22
+2,22,cook,uncaring,2022,calling_start,47,06:00,wayfinder
+2,20,generalist,uncaring,2020,made_rope,48,10:30,rope-cattail
+2,23,explorer,uncaring,2023,village_quest_step,48,07:40,ca-v23-orchiddell

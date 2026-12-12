@@ -272,3 +272,45 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 1,10,generalist,lax,2010,28,inn_pay,1470,00:30,76,76,A short night in a proper bed. A new day  with about 91% of a full rest. Day 29  06:00 (+5,91,76,76,ok
 1,11,gardener,lax,2011,28,home_sleep,1535,01:35,6,57,A short night in bed. A new day  with about 73% of a full rest. Day 29  06:00 (+4 h 25 min,73,41,41,ok
 1,12,cook,lax,2012,28,inn_chores,1505,01:05,22,70,A short night after the chores. A new day  with about 31% of a full rest. Day 29  06:00 (+,31,22,22,ok
+1,13,explorer,lax,2013,28,inn_pay,1465,00:25,72,72,A short night in a proper bed. A new day  with about 93% of a full rest. Day 29  06:00 (+5,93,72,72,ok
+1,14,fighter,lax,2014,28,inn_pay,1480,00:40,38,238,A short night in a proper bed. A new day  with about 88% of a full rest. Day 29  06:00 (+5,88,209,209,ok
+1,15,mender,lax,2015,28,inn_pay,1545,01:45,116,127,A short night in a proper bed. A new day  with about 70% of a full rest. Day 29  06:00 (+4,70,116,116,ok
+1,16,trader,lax,2016,28,inn_pay,1455,00:15,45,65,A short night in a proper bed. A new day  with about 95% of a full rest. Day 29  06:00 (+5,95,61,61,ok
+1,17,palkeeper,lax,2017,28,inn_pay,1550,01:50,61,66,A short night in a proper bed. A new day  with about 69% of a full rest. Day 29  06:00 (+4,69,61,61,ok
+1,18,townsfolk,lax,2018,28,inn_pay,1495,00:55,60,60,A short night in a proper bed. A new day  with about 84% of a full rest. Day 29  06:00 (+5,84,60,60,ok
+1,19,homebody,lax,2019,28,inn_pay,1445,00:05,49,67,A short night in a proper bed. A new day  with about 98% of a full rest. Day 29  06:00 (+5,98,65,65,ok
+1,10,generalist,lax,2010,29,inn_pay,1501,01:01,60,76,A short night in a proper bed. A new day  with about 83% of a full rest. Day 30  06:00 (+4,83,63,63,ok
+1,11,gardener,lax,2011,29,home_sleep,1440,00:00,3,59,You sleep soundly. A new day: energy full. Day 30  06:00 (+6 h) · ⚡ 3 → 59 (+56),100,59,59,ok
+1,12,cook,lax,2012,29,inn_chores,1560,02:00,4,70,A short night after the chores. A new day  with about 16% of a full rest. Day 30  06:00 (+,16,11,11,ok
+1,13,explorer,lax,2013,29,inn_pay,1550,01:50,72,72,A short night in a proper bed. A new day  with about 69% of a full rest. Day 30  06:00 (+4,69,72,72,ok
+1,14,fighter,lax,2014,29,inn_pay,1445,00:05,30,243,A short night in a proper bed. A new day  with about 98% of a full rest. Day 30  06:00 (+5,98,238,238,ok
+1,15,mender,lax,2015,29,inn_pay,1470,00:30,126,126,A short night in a proper bed. A new day  with about 91% of a full rest. Day 30  06:00 (+5,91,126,126,ok
+1,16,trader,lax,2016,29,inn_pay,1440,00:00,62,65,A proper bed. A new day: energy full. Day 30  06:00 (+6 h) · ⚡ 62 → 65 (+3) · ❤️ +16 healt,100,65,65,ok
+1,17,palkeeper,lax,2017,29,inn_pay,1505,01:05,66,66,A short night in a proper bed. A new day  with about 81% of a full rest. Day 30  06:00 (+4,81,66,66,ok
+1,18,townsfolk,lax,2018,29,inn_pay,1480,00:40,60,60,A short night in a proper bed. A new day  with about 88% of a full rest. Day 30  06:00 (+5,88,60,60,ok
+1,19,homebody,lax,2019,29,inn_pay,1465,00:25,67,67,A short night in a proper bed. A new day  with about 93% of a full rest. Day 30  06:00 (+5,93,67,67,ok
+1,10,generalist,lax,2010,30,inn_pay,1548,01:48,56,81,A short night in a proper bed. A new day  with about 70% of a full rest. Day 31  06:00 (+4,70,56,56,ok
+1,11,gardener,lax,2011,30,home_sleep,1555,01:55,45,58,A short night in bed. A new day  with about 68% of a full rest. Day 31  06:00 (+4 h 5 min),68,45,45,ok
+1,12,cook,lax,2012,30,home_sleep,1538,01:38,5,75,A short night in bed. A new day  with about 72% of a full rest. Day 31  06:00 (+4 h 22 min,72,54,54,ok
+1,13,explorer,lax,2013,30,inn_pay,1490,00:50,64,77,A short night in a proper bed. A new day  with about 86% of a full rest. Day 31  06:00 (+5,86,66,66,ok
+1,14,fighter,lax,2014,30,inn_pay,1450,00:10,28,259,A short night in a proper bed. A new day  with about 97% of a full rest. Day 31  06:00 (+5,97,251,251,ok
+1,15,mender,lax,2015,30,inn_pay,1510,01:10,118,126,A short night in a proper bed. A new day  with about 80% of a full rest. Day 31  06:00 (+4,80,118,118,ok
+1,16,trader,lax,2016,30,inn_pay,1460,00:20,66,65,A short night in a proper bed. A new day  with about 94% of a full rest. Day 31  06:00 (+5,94,66,66,ok
+1,17,palkeeper,lax,2017,30,inn_pay,1525,01:25,66,66,A short night in a proper bed. A new day  with about 76% of a full rest. Day 31  06:00 (+4,76,66,66,ok
+1,18,townsfolk,lax,2018,30,inn_pay,1460,00:20,60,60,A short night in a proper bed. A new day  with about 94% of a full rest. Day 31  06:00 (+5,94,60,60,ok
+1,19,homebody,lax,2019,30,inn_pay,1555,01:55,67,67,A short night in a proper bed. A new day  with about 68% of a full rest. Day 31  06:00 (+4,68,67,67,ok
+1,10,generalist,lax,2010,31,inn_pay,1495,00:55,81,81,A short night in a proper bed. A new day  with about 84% of a full rest. Day 32  06:00 (+5,84,81,81,ok
+1,11,gardener,lax,2011,31,home_sleep,1465,00:25,7,59,A short night in bed. A new day  with about 93% of a full rest. Day 32  06:00 (+5 h 35 min,93,55,54,ok
+1,12,cook,lax,2012,31,inn_pay,1559,01:59,28,75,A short night in a proper bed. A new day  with about 66% of a full rest. Day 32  06:00 (+4,66,49,49,ok
+1,13,explorer,lax,2013,31,inn_pay,1440,00:00,77,77,A proper bed. A new day: energy full. Day 32  06:00 (+6 h) · ⚡ 77 → 77 (+0),100,77,77,ok
+1,14,fighter,lax,2014,31,inn_pay,1485,00:45,52,269,A short night in a proper bed. A new day  with about 87% of a full rest. Day 32  06:00 (+5,87,234,234,ok
+1,15,mender,lax,2015,31,inn_pay,1490,00:50,124,132,A short night in a proper bed. A new day  with about 86% of a full rest. Day 32  06:00 (+5,86,124,124,ok
+1,16,trader,lax,2016,31,inn_chores,1530,01:30,65,65,A short night after the chores. A new day  with about 25% of a full rest. Day 32  06:00 (+,25,65,65,ok
+1,17,palkeeper,lax,2017,31,inn_pay,1485,00:45,66,66,A short night in a proper bed. A new day  with about 87% of a full rest. Day 32  06:00 (+5,87,66,66,ok
+1,18,townsfolk,lax,2018,31,inn_pay,1470,00:30,60,60,A short night in a proper bed. A new day  with about 91% of a full rest. Day 32  06:00 (+5,91,60,60,ok
+1,19,homebody,lax,2019,31,inn_pay,1480,00:40,17,72,A short night in a proper bed. A new day  with about 88% of a full rest. Day 32  06:00 (+5,88,63,63,ok
+1,10,generalist,lax,2010,32,inn_pay,1475,00:35,87,87,A short night in a proper bed. A new day  with about 90% of a full rest. Day 33  06:00 (+5,90,87,87,ok
+1,11,gardener,lax,2011,32,inn_chores,1520,01:20,0,63,A short night after the chores. A new day  with about 27% of a full rest. Day 33  06:00 (+,27,17,17,ok
+1,12,cook,lax,2012,32,inn_pay,1500,01:00,5,75,A short night in a proper bed. A new day  with about 83% of a full rest. Day 33  06:00 (+5,83,62,62,ok
+1,13,explorer,lax,2013,32,inn_pay,1470,00:30,65,77,A short night in a proper bed. A new day  with about 91% of a full rest. Day 33  06:00 (+5,91,70,70,ok
+1,14,fighter,lax,2014,32,inn_pay,1460,00:20,179,279,A short night in a proper bed. A new day  with about 94% of a full rest. Day 33  06:00 (+5,94,262,262,ok

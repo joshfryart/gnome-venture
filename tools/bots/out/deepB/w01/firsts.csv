@@ -330,3 +330,8 @@ world,bot,role,profile,seed,first,day,clock,detail
 1,13,explorer,lax,2013,journey_step_escort,26,09:05,
 1,13,explorer,lax,2013,journey_step_help,26,09:05,
 1,11,gardener,lax,2011,level_10,27,07:30,
+1,10,generalist,lax,2010,village_quest_start,28,09:00,nwe-v41-froststead
+1,10,generalist,lax,2010,village_quest_step,28,12:10,nwe-v41-froststead
+1,16,trader,lax,2016,job_step_order,28,06:00,
+1,14,fighter,lax,2014,level_50,29,23:30,
+1,10,generalist,lax,2010,calling_start,30,06:00,wayfinder
