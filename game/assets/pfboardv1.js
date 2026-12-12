@@ -885,7 +885,7 @@
       boardEl.style.maxWidth = 'none'; boardEl.style.aspectRatio = fitTW + ' / ' + fitTH; boardEl.style.width = w + 'px'; boardEl.style.height = h + 'px';
       rem = Math.floor(r.height - h) - 4;
       if (rem >= 10) {
-        var v = { '--pfv-btn': '44px', '--pfv-dock': d0 + 'px' }, dock = d0, hs = 1, gaps = Math.max(1, root.children.length - 1);
+        var v = { '--pfv-btn': '44px', '--pfv-dock': d0 + 'px' }, dock = d0, hs = 1, gaps = Math.max(1, Array.prototype.filter.call(root.children, function (k) { return !/^(absolute|fixed)$/.test(getComputedStyle(k).position); }).length - 1);   // 3.0.01: not the overlays (the bar's tip, the turn banner, a piece's pop-up): they come and go with taps, and counting them changed the gaps (the board 2 px off after a tap on the bar, tests/pf_tapskip.js at 430x900)
         if (rem >= 8) { v['--pfv-btn'] = '48px'; rem -= 4; }
         var avail = handEl.clientWidth, hsW = Math.min(1.5, avail / (hw0 * (n - 0.12 * (n - 1)))), hcost = function (x) { return Math.round(hh0 * (x - 1)); };
         hsW = Math.max(1, Math.floor(hsW * 20) / 20);
