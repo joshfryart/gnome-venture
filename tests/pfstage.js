@@ -26,6 +26,13 @@ const php = (...a) => execFileSync('php', ['-d', 'display_errors=1', ...a], { en
     // ---- start: a creature waits, the player taps the map
     chk((await st()).dlg === false, `[${name}] the map shows, no fight yet`);
     php(here + '/pbox_v1_seed.php', game, 'fight', 'small');
+    // 3.0.01: on a portrait phone the dock and its pinned Trail tray sit over the bottom of the window (the page keeps room under them): the player scrolls the
+    // square they want above the tray, so the test does too, and checks nothing of the dock covers the square it taps
+    const clear = await p.evaluate(() => { const t = document.querySelector('.tmt.reach'); let bot = innerHeight;
+      document.querySelectorAll('#dockroot .dk-tray, #dockroot .dockstage').forEach(e => { const r = e.getBoundingClientRect(); if (r.height && getComputedStyle(e).display !== 'none') bot = Math.min(bot, r.top); });
+      const r = t.getBoundingClientRect(); if (r.bottom > bot - 8) window.scrollBy(0, r.bottom - bot + 60);
+      const q = t.getBoundingClientRect(), hit = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return !!hit && (hit === t || t.contains(hit)); });
+    chk(clear, `[${name}] the square to walk to can be tapped (scrolled clear of the dock)`);
     await p.locator('.tmt.reach').first().click({ force: true });
     const sawCover = await until(s => s.dlg && s.layer > 0 && s.hidden === true);
     chk(!!sawCover, `[${name}] the jigsaw comes in while the fight card is still hidden`);

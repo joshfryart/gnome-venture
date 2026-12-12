@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.0.01 (not released: on branch `claude/awesome-lovelace-x1grz7`, `APP_VERSION` not bumped, no zip)
+## 3.0.01 (2026-12-12)
 - **Almanac review: all 1,913 pages checked, texts corrected and made nicer.** Report: `docs/almanac-review/review.md` (351 accuracy issues, 410 rewrites; per page data in `docs/almanac-review/findings/`). Text only: no rule, reward, drop, level or setting changed.
 - **Text only, but for the three rule changes Josh asked for on 2026-12-10 (listed below).** 410 page texts rewritten (creatures, crops, flowers, recipes, landmarks, finds, regions, villages, Sights, guides). Haven night buffs and wonder "own skill" are picked from words in the text: checked, none changed.
 - Lines the game writes are now right:
@@ -19,6 +19,7 @@
 - Goat hair rope: text says one tuft makes two ropes (the recipe; Josh: keep).
 - Trail map stretch captions: the 158 end-of-route stretches take their land's new line (`data/trail_maps*.json`); `tools/gen_trail_maps.py` reads the same file, so a regenerate keeps them.
 - **Portrait phones get the dock** (setting `nav_dock`, on for everyone, so every portrait phone player sees it; `?dock=off` still falls back). Layout "corner stacks", option A of `portrait_dock_mockups.html`: one stone arch 134 px high; You over Hobbies at the left end, Out & about over Together at the right; left action, status plate, right action in the middle. A menu's tiles open as a tray of pieces above the dock (4 a row, 3 under 380 px wide). The plate opens the status popover (one column). The header, status strip and bottom bar are hidden as in landscape; the bell sits at the top right; Wren's tour box clears the dock. Portrait tablets (600 px wide or more) keep today's chrome and the pill sheet (2.9.89). The page layouts in `dock.css` marked landscape are unchanged. Files: `assets/dock.js` (`chainP`, `trayHTML`, `mqP`), `assets/dock.css` (end of file). Tests: new `tests/dock_portrait.sh` (390x844, 360x780, 768x1024, turn to landscape and back); `tests/dock_sheet_portrait.sh` now runs on portrait tablets (768x1024, 600x960). `tests/dock_trail_strip.sh`: on a 412x915 phone the Trail strip is now pinned as a tray (was: no dock); a 768x1024 tablet has none. Not tested: a real phone, Safari.
+  - Fix (3.0.01): the fight and its pre-fight screen now stop above the dock's thin rail on portrait phones too (`dock.css`); before, the rail covered "Let's fight". Tests that assumed the old portrait header follow the dock (`trail_pop.js`, `pfstage.js`, `pbox_v1_shots.js`).
 - Proposal, not built: `claude/proposal-lair-drops.md` (six lair keepers borrow another boss's drops).
 - Not tested: MySQL / MariaDB, a world as large as live, a real phone. `tests/almanac_pages.sh` fails 7 lair-level checks and `tests/landmark_scene.sh` 1 check, both the same on 3.0.00 without this work (neither is in CI).
 ## 3.0.00

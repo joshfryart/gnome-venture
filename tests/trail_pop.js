@@ -10,7 +10,8 @@ const { chromium } = require('playwright');
   await Promise.all([p.waitForNavigation(), p.press('input[name=password]', 'Enter')]);
   await p.evaluate(() => sessionStorage.clear());   // the login may have landed here already: a reload does not announce the same line again
   // every toast box the page shows is noted as it is added (a phone toast is gone again after 2.5 s: a slow runner must not miss it)
-  await p.addInitScript(() => { window.__toasts = []; new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && n.classList.contains('toasts')) window.__toasts.push(n.textContent); }))).observe(document, { childList: true, subtree: true }); });
+  // 3.0.01: where the dock is drawn (landscape, and now a portrait phone) a message goes to the bell: its newest line shows beside it (.dk-note.dk-in), as in landscape
+  await p.addInitScript(() => { window.__toasts = []; new MutationObserver(ms => ms.forEach(m => { if (m.type === 'attributes') { const n = m.target; if (n.classList.contains('dk-note') && n.classList.contains('dk-in')) window.__toasts.push(n.textContent); return; } m.addedNodes.forEach(n => { if (n.nodeType === 1 && n.classList.contains('toasts')) window.__toasts.push(n.textContent); }); })).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); });
   await p.goto(base + '/adventure.php', { waitUntil: 'networkidle' });
   // 2.9.89: with the dock on the line shows once, as a message (the toast box), with no second bubble over the gnome (.tmpop); without the dock the bubble floats over the map as before
   const dockOn = await p.evaluate(() => document.body.classList.contains('dock-on'));
@@ -45,11 +46,12 @@ const { chromium } = require('playwright');
   if (k2 !== 0) fail('the same journal line is announced again (' + k2 + ')');
   if (k3 !== 1) fail('the next new line is not announced (' + k3 + ')');
   // messages wait while a fight's end scene plays on the map, then show
-  await p.evaluate(() => { document.querySelectorAll('.toasts').forEach(x => x.remove()); document.body.classList.add('fs-hold'); const d = document.createElement('div'); d.className = 'flash ok'; d.textContent = 'You find a held clover.'; gvShowToasts([d]); });
+  const msgSel = '.toasts, .dockroot .dk-note.dk-in';   // a pop-up, or the line beside the dock's bell
+  await p.evaluate(() => { document.querySelectorAll('.toasts').forEach(x => x.remove()); document.querySelectorAll('.dk-note').forEach(x => x.classList.remove('dk-in')); document.body.classList.add('fs-hold'); const d = document.createElement('div'); d.className = 'flash ok'; d.textContent = 'You find a held clover.'; gvShowToasts([d]); });
   await p.waitForTimeout(300);
-  if (await p.locator('.toasts').count()) fail('a message covered the end scene while it was playing');
+  if (await p.locator(msgSel).count()) fail('a message covered the end scene while it was playing');
   await p.evaluate(() => document.body.classList.remove('fs-hold'));
-  await p.waitForSelector('.toasts', { timeout: 2000 }).catch(() => fail('the held message never showed after the end scene'));
+  await p.waitForSelector(msgSel, { timeout: 2000 }).catch(() => fail('the held message never showed after the end scene'));
   if (errs.length) fail('page errors: ' + errs.join(' | '));
   console.log(bad ? bad + ' FAILED' : 'trail pop ok'); await b.close(); process.exit(bad ? 1 : 0);
 })();
