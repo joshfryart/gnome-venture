@@ -165,3 +165,6 @@ world,bot,role,profile,seed,first,day,clock,detail
 1,12,cook,lax,2012,first_planting,4,06:00,
 1,12,cook,lax,2012,soil_improved,4,06:00,
 1,12,cook,lax,2012,first_stop_job,4,11:00,_job_work at Poppyburrow
+1,14,fighter,lax,2014,first_lair,4,08:40,
+1,14,fighter,lax,2014,entered_lair,4,08:40,Smokecap Caldera
+1,15,mender,lax,2015,region_5,4,13:35,Windbottom

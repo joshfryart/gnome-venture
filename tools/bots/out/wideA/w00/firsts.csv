@@ -245,3 +245,8 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,13,fighter,lax,3013,region_1,2,08:10,Poppyburrow
 0,13,fighter,lax,3013,first_delve,2,08:50,
 0,13,fighter,lax,3013,entered_delve,2,08:50,Beaverdam Tunnels
+0,13,fighter,lax,3013,region_5,2,20:45,Windbottom
+0,14,fighter,uncaring,3014,level_5,2,12:05,
+0,14,fighter,uncaring,3014,region_1,2,17:30,Poppyburrow
+0,14,fighter,uncaring,3014,first_stop_job,2,18:50,_job_work at Poppyburrow
+0,14,fighter,uncaring,3014,job_step_deliver,2,21:25,

@@ -167,3 +167,10 @@ world,bot,role,profile,seed,first,day,clock,detail
 2,22,cook,uncaring,2022,built_kitchen,7,11:50,
 2,22,cook,uncaring,2022,first_craft,7,12:05,shell-meal-spiral
 2,22,cook,uncaring,2022,sleep_away_from_home,8,06:00,inn_pay at The Maplewold Market
+2,24,fighter,uncaring,2024,job_step_deliver,7,12:40,
+2,25,mender,uncaring,2025,left_start_region,7,08:35,to region 2
+2,25,mender,uncaring,2025,region_2,7,08:35,Larkbrook
+2,25,mender,uncaring,2025,job_step_deliver,7,09:25,
+2,25,mender,uncaring,2025,region_1,7,10:55,Poppyburrow
+2,28,townsfolk,uncaring,2028,left_start_region,7,06:59,to region 2
+2,28,townsfolk,uncaring,2028,region_2,7,06:59,Larkbrook

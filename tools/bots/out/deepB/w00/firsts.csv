@@ -158,3 +158,9 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,4,fighter,strict,2004,calling,4,13:15,bloomcaller
 0,5,mender,strict,2005,job_step_deliver,4,09:00,
 0,7,palkeeper,strict,2007,mulched,4,06:00,
+0,9,homebody,strict,2009,axe_bought,4,16:08,"Mossbottom, from Poppyburrow"
+0,0,generalist,strict,2000,left_start_region,5,20:25,to region 5
+0,0,generalist,strict,2000,region_5,5,20:25,Windbottom
+0,1,gardener,strict,2001,stop_mended,5,07:00,Poppyburrow
+0,4,fighter,strict,2004,first_lair,5,09:30,
+0,4,fighter,strict,2004,entered_lair,5,09:30,Smokecap Caldera

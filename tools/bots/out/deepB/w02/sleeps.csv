@@ -73,3 +73,8 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 2,21,gardener,uncaring,2021,8,home_sleep,990,16:30,0,20,You sleep soundly. A new day: energy full. Day 9  06:00 (+13 h 30 min) · ⚡ 0 → 20 (+20),100,20,20,ok
 2,22,cook,uncaring,2022,8,inn_pay,775,12:55,0,21,A proper bed. A new day: energy full. Day 9  06:00 (+17 h 5 min) · ⚡ 0 → 21 (+21) · ❤️ +19,100,21,21,ok
 2,23,explorer,uncaring,2023,8,home_sleep,730,12:10,0,21,You sleep soundly. A new day: energy full. Day 9  06:00 (+17 h 50 min) · ⚡ 0 → 21 (+21) · ,100,21,21,ok
+2,24,fighter,uncaring,2024,8,inn_pay,1025,17:05,1,71,A proper bed. A new day: energy full. Day 9  06:00 (+12 h 55 min) · ⚡ 1 → 71 (+70) · ❤️ +1,100,71,71,ok
+2,25,mender,uncaring,2025,8,inn_pay,1440,00:00,17,26,A proper bed. A new day: energy full. Day 9  06:00 (+6 h) · ⚡ 17 → 26 (+9),100,26,26,ok
+2,26,trader,uncaring,2026,8,home_sleep,600,10:00,0,21,You sleep soundly. A new day: energy full. Day 9  06:00 (+20 h) · ⚡ 0 → 21 (+21),100,21,21,ok
+2,27,palkeeper,uncaring,2027,8,home_sleep,785,13:05,0,21,You sleep soundly. A new day: energy full. Day 9  06:00 (+16 h 55 min) · ⚡ 0 → 21 (+21) · ,100,21,21,ok
+2,28,townsfolk,uncaring,2028,8,inn_pay,1509,01:09,24,26,A short night in a proper bed. A new day  with about 80% of a full rest. Day 9  06:00 (+4 ,80,24,24,ok
