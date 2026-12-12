@@ -5,7 +5,7 @@
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
 const path = require('path');
-const [base, game] = process.argv.slice(2);
+const [base, game, shots] = process.argv.slice(2);
 let fails = 0;
 const ck = (what, cond, extra) => { if (cond) console.log('ok   ' + what); else { console.log('FAIL ' + what + (extra !== undefined ? '  ' + JSON.stringify(extra) : '')); fails++; } };
 const arrange = (mode) => execFileSync('php', ['-d', 'session.save_path=/tmp', path.join(__dirname, 'dock_trail_strip.php'), game, mode]).toString().trim();
@@ -110,11 +110,16 @@ async function tap(p, label, stance) { await p.locator(TILE + '[aria-label="' + 
       s = await state(p);
       ck(`${tag} a fight: no Trail strip open`, !s.tiles.some(x => x.label === 'Sneak' || x.label === 'Gather') && s.name !== 'On the Trail', { name: s.name, tiles: s.tiles.map(x => x.label) });
       ck(`${tag} a fight: no strip room`, !s.pin && s.stripH === 0, s.stripH);
-      // portrait: no dock, nothing pinned
+      // 3.0.01: a portrait phone has the dock (corner stacks): the Trail strip is pinned as a tray above it and the page keeps room for it
       arrange('walk');
       await p.setViewportSize({ width: 412, height: 915 }); await p.goto(base + '/adventure.php', { waitUntil: 'networkidle' }); await settle(p, () => document.readyState === 'complete');
       s = await state(p);
-      ck('[412x915] portrait: no dock strip and no strip room', s.tiles.length === 0 && s.stripH === 0 && !s.pin, { n: s.tiles.length, h: s.stripH });
+      ck('[412x915] portrait phone: the Trail strip is pinned as a tray, with room kept for it', s.tiles.length > 0 && s.pin && s.stripH > 0, { n: s.tiles.length, h: s.stripH, pin: s.pin });
+      if (shots) await p.screenshot({ path: path.join(shots, 'trail-portrait-412.png') });
+      // a portrait tablet keeps today's chrome: no dock, nothing pinned
+      await p.setViewportSize({ width: 768, height: 1024 }); await p.goto(base + '/adventure.php', { waitUntil: 'networkidle' }); await settle(p, () => document.readyState === 'complete');
+      s = await state(p);
+      ck('[768x1024] portrait tablet: no dock strip and no strip room', s.tiles.length === 0 && s.stripH === 0 && !s.pin, { n: s.tiles.length, h: s.stripH });
     }
     ck(`${tag} no page errors`, errs.length === 0, errs);
     await c.close();

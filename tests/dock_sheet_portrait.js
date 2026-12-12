@@ -46,7 +46,7 @@ async function shot(p, name) { if (shots) await p.screenshot({ path: path.join(s
   if (game) try { execFileSync('php', ['-d', 'session.save_path=/tmp', path.join(__dirname, 'dock_trail_strip.php'), game, 'walk']); } catch (e) { console.log('FAIL could not arrange the walk (no fight)'); fails++; }
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--no-sandbox'] }).catch(() => chromium.launch({ args: ['--no-sandbox'] }));
   let youPortrait = '';
-  const sizes = [[430, 900], [390, 844]];
+  const sizes = [[768, 1024], [600, 960]];   // 3.0.01: a portrait phone (under 600 px wide) gets the dock itself (tests/dock_portrait.js); the pill sheet is for portrait tablets
   for (let i = 0; i < sizes.length; i++) {
     const [w, h] = sizes[i]; const tag = `[${w}x${h}]`;
     const { c, p, errs } = await login(b, w, h, true);
@@ -162,7 +162,7 @@ async function shot(p, name) { if (shots) await p.screenshot({ path: path.join(s
 
   // reduced motion: no rise, no skeleton pulse
   {
-    const { c, p, errs } = await login(b, 390, 844, true, { reducedMotion: 'reduce' });
+    const { c, p, errs } = await login(b, 600, 960, true, { reducedMotion: 'reduce' });
     await p.route(/dockstate\.php/, async r => { await new Promise(z => setTimeout(z, 700)); await r.continue(); });
     await load(p, '/garden.php');
     await tapPill(p, 'energy'); await p.waitForFunction(isOpen, null, { timeout: 10000 }).catch(() => {});
@@ -180,7 +180,7 @@ async function shot(p, name) { if (shots) await p.screenshot({ path: path.join(s
     try { execFileSync('php', ['-d', 'session.save_path=/tmp', path.join(__dirname, 'dock_trail_strip.php'), game, 'fight']); } catch (e) { arranged = false; }
     ck('a fight is arranged', arranged);
     if (arranged) {
-      const { c, p, errs } = await login(b, 390, 844, true);
+      const { c, p, errs } = await login(b, 600, 960, true);
       await load(p, '/adventure.php');
       const skip = p.locator('.pfi button:has-text("Skip"), [data-pfi-x] ~ * button:has-text("Skip")').first();   // the fight's first-time guide, if it shows
       if (await skip.count()) { await skip.click().catch(() => {}); await p.waitForTimeout(400); }

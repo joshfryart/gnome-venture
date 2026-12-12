@@ -1,6 +1,6 @@
 #!/bin/bash
 # 2.9.89: the dock's status sheet in portrait: a tap on the header's pill row opens the landscape popover's tabs as a bottom sheet (assets/dock-sheet.js).
-# tests/dock_sheet_portrait.js drives a real Chromium on portrait phones (430x900, 390x844), checks landscape is unchanged, and arranges a fight with
+# tests/dock_sheet_portrait.js drives a real Chromium on portrait tablets (768x1024, 600x960; 3.0.01: portrait phones get the dock itself, tests/dock_portrait.sh), checks landscape is unchanged, and arranges a fight with
 # tests/dock_trail_strip.php for the Creature tab. SHOTS=dir saves screenshots (light and dark).
 # Usage: tests/dock_sheet_portrait.sh [GAME_COPY_DIR] [PORT] [ROUTER]   (ci_suites.sh installs the copy first: player "sprout")
 HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$HERE/.." && pwd)
