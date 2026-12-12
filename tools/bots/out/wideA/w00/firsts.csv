@@ -750,3 +750,9 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,5,gardener,uncaring,3005,built_greenhouse,63,10:50,
 0,4,gardener,lax,3004,built_compost_bin,64,08:00,
 0,5,gardener,uncaring,3005,calling_start,64,06:00,brewroot
+0,16,mender,lax,3016,level_30,66,07:43,
+0,0,generalist,strict,3000,first_pantry,69,16:30,pickled-fiddleheads
+0,3,gardener,strict,3003,level_20,69,17:09,
+0,0,generalist,strict,3000,level_30,70,06:30,
+0,9,explorer,strict,3009,first_planting,70,09:53,
+0,19,trader,lax,3019,level_20,70,07:30,

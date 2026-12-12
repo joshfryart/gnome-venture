@@ -413,3 +413,7 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,5,mender,strict,2005,first_tier3_area,164,15:15,Brinewick (area 6)
 0,0,generalist,strict,2000,journey_step_help,172,13:30,
 0,0,generalist,strict,2000,level_40,173,07:09,
+0,5,mender,strict,2005,level_40,176,12:05,
+0,5,mender,strict,2005,landmark_repair_start,180,09:20,Goat Path Vineyards
+0,5,mender,strict,2005,landmark_repair_work,181,15:15,Goat Path Vineyards
+0,6,trader,strict,2006,level_30,185,10:15,
