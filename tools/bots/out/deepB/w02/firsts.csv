@@ -278,3 +278,36 @@ world,bot,role,profile,seed,first,day,clock,detail
 2,20,generalist,uncaring,2020,pick_bought,23,06:25,"Mossbottom, from Mistmoor Market"
 2,20,generalist,uncaring,2020,axe_bought,23,06:25,"Mossbottom, from Mistmoor Market"
 2,20,generalist,uncaring,2020,made_building-stone,23,11:25,building-stone-flint
+2,25,mender,uncaring,2025,village_quest_step,23,10:00,ca-v22-frondthorpe
+2,20,generalist,uncaring,2020,made_timber-plank,24,15:15,timber-plank-birch
+2,23,explorer,uncaring,2023,pick_bought,24,12:45,"Mossbottom, from Cloverholt"
+2,23,explorer,uncaring,2023,axe_bought,24,12:45,"Mossbottom, from Cloverholt"
+2,23,explorer,uncaring,2023,made_building-stone,24,15:30,building-stone-flint
+2,23,explorer,uncaring,2023,first_craft,24,15:30,building-stone
+2,23,explorer,uncaring,2023,journey_stage,24,19:10,chapter 22
+2,23,explorer,uncaring,2023,journey_stage_area2,24,19:10,chapter 22
+2,23,explorer,uncaring,2023,made_timber-plank,25,19:50,timber-plank-birch
+2,27,palkeeper,uncaring,2027,level_10,25,16:27,
+2,27,palkeeper,uncaring,2027,built_frog_pond,25,17:11,
+2,27,palkeeper,uncaring,2027,first_craft,25,17:40,shell-meal-fossil
+2,21,gardener,uncaring,2021,level_10,26,06:00,
+2,27,palkeeper,uncaring,2027,first_alchemy,26,06:35,lucky-draught
+2,22,cook,uncaring,2022,level_10,27,06:00,
+2,26,trader,uncaring,2026,level_10,27,13:38,
+2,27,palkeeper,uncaring,2027,job_step_hand_in,27,08:44,
+2,29,homebody,uncaring,2029,level_10,27,17:20,
+2,23,explorer,uncaring,2023,journey_step_escort,28,17:31,
+2,27,palkeeper,uncaring,2027,first_cook,28,21:43,fiddlehead-fry
+2,21,gardener,uncaring,2021,built_beehive,29,17:18,
+2,20,generalist,uncaring,2020,journey_step_escort,30,22:10,
+2,22,cook,uncaring,2022,left_start_region,30,09:09,to region 2
+2,22,cook,uncaring,2022,region_2,30,09:09,Larkbrook
+2,25,mender,uncaring,2025,stop_tier_1,30,21:37,Larkbrook (area 2)
+2,25,mender,uncaring,2025,stop_handed_back,30,22:17,Larkbrook
+2,25,mender,uncaring,2025,level_20,30,23:47,
+2,20,generalist,uncaring,2020,journey_step_help,31,08:15,
+2,25,mender,uncaring,2025,journey_step_help,31,02:06+1d,
+2,27,palkeeper,uncaring,2027,hybrid_seed_found,31,06:20,hybrid seeds so far: 1
+2,27,palkeeper,uncaring,2027,left_start_region,31,00:16+1d,to region 5
+2,27,palkeeper,uncaring,2027,region_5,31,00:16+1d,Windbottom
+2,22,cook,uncaring,2022,region_1,32,07:45,Poppyburrow

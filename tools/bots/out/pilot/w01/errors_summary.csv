@@ -1,1 +1,2 @@
 world,count,type,file,line,message
+1,2,game_error_log,journey.php,0,"POST /journey.php Error: Call to undefined function on_road() in /includes/journey_v#.php:# ## [internal function]: {c"

@@ -269,3 +269,36 @@ world,bot,role,profile,seed,first,day,clock,detail
 1,11,gardener,lax,2011,built_root_cellar,14,11:00,
 1,13,explorer,lax,2013,level_10,14,14:55,
 1,13,explorer,lax,2013,region_2,14,14:55,Larkbrook
+1,14,fighter,lax,2014,job_step_order,14,17:45,
+1,11,gardener,lax,2011,made_timber-plank,15,06:15,timber-plank-birch
+1,11,gardener,lax,2011,first_craft,15,06:15,timber-plank
+1,11,gardener,lax,2011,job_step_hand_in,15,08:55,
+1,13,explorer,lax,2013,first_lair,15,00:25+1d,
+1,13,explorer,lax,2013,entered_lair,15,00:25+1d,Den of the Great White Owl
+1,13,explorer,lax,2013,lair_boss_beaten,15,00:25+1d,boss-lm-na-4-lair-den-of-the-great-white-owl
+1,17,palkeeper,lax,2017,job_step_hand_in,15,06:50,
+1,10,generalist,lax,2010,job_step_hand_in,16,08:55,
+1,12,cook,lax,2012,axe_bought,16,07:19,"Mossbottom, from Poppyburrow"
+1,13,explorer,lax,2013,job_step_deliver,16,10:55,
+1,14,fighter,lax,2014,level_30,16,23:45,
+1,12,cook,lax,2012,made_timber-plank,17,07:00,timber-plank-birch
+1,15,mender,lax,2015,village_quest_step,17,08:45,ca-v22-frondthorpe
+1,16,trader,lax,2016,region_5,17,14:20,Windbottom
+1,17,palkeeper,lax,2017,first_cook,17,18:30,wild-berry-jam
+1,17,palkeeper,lax,2017,first_craft,17,18:45,slime-compost
+1,14,fighter,lax,2014,stop_mended,18,11:20,Cloverholt
+1,16,trader,lax,2016,level_10,18,08:30,
+1,17,palkeeper,lax,2017,first_alchemy,18,07:00,aug-wing-fletch
+1,18,townsfolk,lax,2018,stop_mended,18,10:10,Poppyburrow
+1,10,generalist,lax,2010,pick_bought,19,16:25,"Mossbottom, from Hollowknoll"
+1,10,generalist,lax,2010,axe_bought,19,16:25,"Mossbottom, from Hollowknoll"
+1,10,generalist,lax,2010,made_timber-plank,19,19:25,timber-plank-log
+1,11,gardener,lax,2011,pantry_added,19,18:00,
+1,12,cook,lax,2012,level_10,19,19:26,
+1,12,cook,lax,2012,pantry_added,19,22:14,
+1,15,mender,lax,2015,level_20,19,20:32,
+1,10,generalist,lax,2010,made_building-stone,20,09:30,building-stone-flint
+1,10,generalist,lax,2010,journey_stage,20,10:00,chapter 22
+1,10,generalist,lax,2010,journey_stage_area2,20,10:00,chapter 22
+1,10,generalist,lax,2010,made_rope,20,10:15,rope-cottongrass
+1,12,cook,lax,2012,first_pantry,20,06:00,dried-apple-rings

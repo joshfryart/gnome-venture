@@ -231,3 +231,34 @@ world,bot,role,profile,seed,first,day,clock,detail
 1,15,mender,strict,1015,made_building-stone,16,18:19,building-stone-flint
 1,15,mender,strict,1015,journey_stage,16,18:49,chapter 22
 1,15,mender,strict,1015,journey_stage_area2,16,18:49,chapter 22
+1,17,mender,uncaring,1017,pick_bought,16,11:20,"Mossbottom, from Maizehollow Market"
+1,17,mender,uncaring,1017,axe_bought,16,11:20,"Mossbottom, from Maizehollow Market"
+1,17,mender,uncaring,1017,made_building-stone,16,16:50,building-stone-flint
+1,17,mender,uncaring,1017,first_craft,16,16:50,building-stone
+1,17,mender,uncaring,1017,journey_stage,16,17:20,chapter 22
+1,17,mender,uncaring,1017,journey_stage_area2,16,17:20,chapter 22
+1,16,mender,lax,1016,pick_bought,17,08:50,"Mossbottom, from Hollowknoll"
+1,16,mender,lax,1016,axe_bought,17,08:50,"Mossbottom, from Hollowknoll"
+1,16,mender,lax,1016,made_timber-plank,17,11:35,timber-plank-log
+1,16,mender,lax,1016,first_craft,17,11:35,timber-plank
+1,16,mender,lax,1016,made_building-stone,17,17:00,building-stone-flint
+1,17,mender,uncaring,1017,made_timber-plank,17,12:45,timber-plank-birch
+1,17,mender,uncaring,1017,village_quest_start,17,16:15,ca-v23-orchiddell
+1,17,mender,uncaring,1017,journey_step_escort,17,16:15,
+1,17,mender,uncaring,1017,stop_adopted,17,17:05,Larkbrook (area 2)
+1,17,mender,uncaring,1017,journey_step_defeat,17,19:10,
+1,11,explorer,uncaring,1011,first_delve,18,20:30,
+1,11,explorer,uncaring,1011,entered_delve,18,20:30,Jaguar Root Caves
+1,15,mender,strict,1015,stop_handed_back,18,11:52,Poppynook
+1,15,mender,strict,1015,journey_step_defeat,18,19:47,
+1,16,mender,lax,1016,journey_stage,18,07:45,chapter 22
+1,16,mender,lax,1016,journey_stage_area2,18,07:45,chapter 22
+1,16,mender,lax,1016,journey_step_escort,19,14:52,
+1,16,mender,lax,1016,journey_step_help,19,15:22,
+1,17,mender,uncaring,1017,village_quest_step,19,19:57,ca-v23-orchiddell
+1,17,mender,uncaring,1017,journey_step_deliver,19,01:07+1d,
+1,10,explorer,lax,1010,pick_bought,20,13:40,"Mossbottom, from Maizehollow Market"
+1,10,explorer,lax,1010,axe_bought,20,13:40,"Mossbottom, from Maizehollow Market"
+1,10,explorer,lax,1010,made_timber-plank,20,18:45,timber-plank-palm-trunk
+1,10,explorer,lax,1010,first_craft,20,18:45,timber-plank
+1,11,explorer,uncaring,1011,level_10,20,06:40,

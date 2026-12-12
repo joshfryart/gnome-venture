@@ -264,3 +264,41 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,6,trader,strict,2006,region_1,17,08:00,Honeybrook
 0,7,palkeeper,strict,2007,first_cook,17,08:00,meadowsweet-tea
 0,0,generalist,strict,2000,axe_bought,18,20:00,"Mossbottom, from Poppyburrow"
+0,5,mender,strict,2005,made_building-stone,18,06:30,building-stone-flint
+0,5,mender,strict,2005,first_craft,18,06:30,building-stone
+0,5,mender,strict,2005,journey_stage,18,10:45,chapter 22
+0,5,mender,strict,2005,journey_stage_area2,18,10:45,chapter 22
+0,5,mender,strict,2005,made_timber-plank,18,19:44,timber-plank-birch
+0,0,generalist,strict,2000,made_timber-plank,19,07:30,timber-plank-birch
+0,3,explorer,strict,2003,level_10,19,08:50,
+0,4,fighter,strict,2004,level_30,19,09:35,
+0,5,mender,strict,2005,made_rope,19,10:04,rope-cottongrass
+0,5,mender,strict,2005,stop_adopted,19,11:22,Larkbrook (area 2)
+0,5,mender,strict,2005,journey_step_defeat,19,19:17,
+0,5,mender,strict,2005,journey_step_escort,19,19:57,
+0,9,homebody,strict,2009,level_10,19,08:00,
+0,0,generalist,strict,2000,built_rain_barrel,20,13:14,
+0,1,gardener,strict,2001,region_1,20,10:40,Honeybrook
+0,1,gardener,strict,2001,level_10,20,10:40,
+0,5,mender,strict,2005,journey_step_deliver,20,07:35,
+0,5,mender,strict,2005,village_quest_start,20,19:39,ca-v22-frondthorpe
+0,0,generalist,strict,2000,built_snail_jar,21,11:24,
+0,3,explorer,strict,2003,region_1,21,12:00,Poppyburrow
+0,1,gardener,strict,2001,region_2,22,17:02,Larkbrook
+0,4,fighter,strict,2004,job_step_order,22,13:05,
+0,0,generalist,strict,2000,pick_bought,23,14:15,"Mossbottom, from Windburrow"
+0,0,generalist,strict,2000,made_building-stone,23,17:35,building-stone-flint
+0,3,explorer,strict,2003,first_lair,23,13:54,
+0,3,explorer,strict,2003,entered_lair,23,13:54,Den of the Great White Owl
+0,3,explorer,strict,2003,lair_boss_beaten,23,13:54,boss-lm-na-4-lair-den-of-the-great-white-owl
+0,5,mender,strict,2005,job_step_order,23,19:32,
+0,5,mender,strict,2005,village_quest_step,23,20:17,ca-v23-orchiddell
+0,0,generalist,strict,2000,journey_stage,24,07:00,chapter 22
+0,0,generalist,strict,2000,journey_stage_area2,24,07:00,chapter 22
+0,3,explorer,strict,2003,axe_bought,26,16:20,"Mossbottom, from Poppyburrow"
+0,3,explorer,strict,2003,made_building-stone,26,17:35,building-stone-flint
+0,3,explorer,strict,2003,first_craft,26,17:35,building-stone
+0,3,explorer,strict,2003,journey_stage,26,18:15,chapter 22
+0,3,explorer,strict,2003,journey_stage_area2,26,18:15,chapter 22
+0,3,explorer,strict,2003,first_delve,26,20:40,
+0,3,explorer,strict,2003,entered_delve,26,20:40,Hollow Peak
