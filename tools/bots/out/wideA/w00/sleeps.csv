@@ -817,3 +817,5 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 0,17,mender,uncaring,3017,41,inn_pay,1700,04:20,121,125,A short night in a proper bed. A new day  with about 27% of a full rest. Day 42  06:00 (+1,27,121,121,ok
 0,18,trader,strict,3018,41,home_sleep,1080,18:00,25,65,You sleep soundly. A new day: energy full. Day 42  06:00 (+12 h) · ⚡ 25 → 65 (+40),100,65,65,ok
 0,19,trader,lax,3019,41,home_sleep,1453,00:13,33,72,A short night in bed. A new day  with about 96% of a full rest. Day 42  06:00 (+5 h 47 min,96,69,69,ok
+0,0,generalist,strict,3000,42,inn_pay,1310,21:50,97,101,A proper bed. A new day: energy full. Day 43  06:00 (+8 h 10 min) · ⚡ 97 → 101 (+4) · ❤️ +,100,101,101,ok
+0,1,generalist,lax,3001,42,inn_pay,1525,01:25,83,83,A short night in a proper bed. A new day  with about 76% of a full rest. Day 43  06:00 (+4,76,83,83,ok

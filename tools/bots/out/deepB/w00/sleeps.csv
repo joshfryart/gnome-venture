@@ -999,3 +999,4 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 0,7,palkeeper,strict,2007,100,home_sleep,1185,19:45,107,107,You sleep soundly. A new day: energy full. Day 101  06:00 (+10 h 15 min) · ⚡ 107 → 107 (+0,100,107,107,ok
 0,8,townsfolk,strict,2008,100,home_sleep,1301,21:41,67,107,You sleep soundly. A new day: energy full. Day 101  06:00 (+8 h 19 min) · ⚡ 67 → 107 (+40),100,107,107,ok
 0,9,homebody,strict,2009,100,home_sleep,1160,19:20,108,108,You sleep soundly. A new day: energy full. Day 101  06:00 (+10 h 40 min) · ⚡ 108 → 108 (+0,100,108,108,ok
+0,0,generalist,strict,2000,101,inn_pay,1210,20:10,139,154,A proper bed. A new day: energy full. Day 102  06:00 (+9 h 50 min) · ⚡ 139 → 154 (+15) · ❤,100,154,154,ok
