@@ -669,3 +669,29 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,1,generalist,lax,3001,calling_start,35,06:00,rootwarden
 0,2,generalist,uncaring,3002,made_rope,35,09:22,rope-cottongrass
 0,2,generalist,uncaring,3002,first_pantry,35,14:03,tomato-passata
+0,6,cook,strict,3006,left_start_region,36,06:49,to region 5
+0,6,cook,strict,3006,region_5,36,06:49,Windbottom
+0,7,cook,lax,3007,region_1,36,07:00,Poppyburrow
+0,12,fighter,strict,3012,level_50,36,07:20,
+0,16,mender,lax,3016,job_step_finish,36,00:15+1d,
+0,0,generalist,strict,3000,built_root_cellar,37,10:30,
+0,10,explorer,lax,3010,calling_start,37,06:00,thornblade
+0,14,fighter,uncaring,3014,level_40,37,09:20+2d,
+0,5,gardener,uncaring,3005,built_compost_bin,38,12:00,
+0,5,gardener,uncaring,3005,compost_heap_fed,38,12:00,
+0,6,cook,strict,3006,region_1,38,16:55,Honeybrook
+0,16,mender,lax,3016,first_lair,38,13:40,
+0,16,mender,lax,3016,entered_lair,38,13:40,Smokecap Caldera
+0,16,mender,lax,3016,lair_boss_beaten,38,13:40,boss-lm-ca-4-lair-smokecap-caldera
+0,3,gardener,strict,3003,built_compost_bin,39,12:13,
+0,5,gardener,uncaring,3005,level_10,39,06:00,
+0,6,cook,strict,3006,calling_start,39,06:00,rootwarden
+0,16,mender,lax,3016,village_quest_finish,39,10:25,ca-v23-orchiddell
+0,7,cook,lax,3007,built_tool_shed,40,09:04,
+0,15,mender,strict,3015,first_lair,40,09:20,
+0,15,mender,strict,3015,entered_lair,40,09:20,Smokecap Caldera
+0,15,mender,strict,3015,lair_boss_beaten,40,09:20,boss-lm-ca-4-lair-smokecap-caldera
+0,17,mender,uncaring,3017,first_lair,40,17:40,
+0,17,mender,uncaring,3017,entered_lair,40,17:40,Smokecap Caldera
+0,17,mender,uncaring,3017,lair_boss_beaten,40,17:40,boss-lm-ca-4-lair-smokecap-caldera
+0,0,generalist,strict,3000,village_quest_step,41,11:40,ca-v22-frondthorpe

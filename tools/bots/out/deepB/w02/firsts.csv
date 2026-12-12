@@ -394,3 +394,8 @@ world,bot,role,profile,seed,first,day,clock,detail
 2,25,mender,uncaring,2025,journey_stage_area5,93,10:49,chapter 29
 2,22,cook,uncaring,2022,job_step_order,99,06:20,
 2,27,palkeeper,uncaring,2027,level_20,100,09:52,
+2,23,explorer,uncaring,2023,level_30,111,08:30,
+2,23,explorer,uncaring,2023,journey_step_deliver,123,16:25,
+2,27,palkeeper,uncaring,2027,compost_heap_fed,124,06:48,
+2,29,homebody,uncaring,2029,level_20,124,06:00,
+2,23,explorer,uncaring,2023,job_step_order,129,01:57+1d,
