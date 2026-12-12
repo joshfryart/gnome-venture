@@ -397,3 +397,13 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,5,mender,strict,2005,entered_delve,135,12:15,Jaguar Root Caves
 0,5,mender,strict,2005,seal_2,135,12:45,Standing 79
 0,5,mender,strict,2005,journey_stage_area5,135,14:55,chapter 29
+0,5,mender,strict,2005,journey_step_help,136,10:13,
+0,5,mender,strict,2005,stop_tier_2,136,13:48,Windburrow (area 5)
+0,5,mender,strict,2005,built_kitchen,137,09:41,
+0,5,mender,strict,2005,plan_meal_cooked,137,09:41,potato-leek-soup
+0,5,mender,strict,2005,first_cook,137,10:39,wild-berry-jam
+0,6,trader,strict,2006,region_2,145,13:15,Larkbrook
+0,0,generalist,strict,2000,job_step_finish,146,06:00,
+0,0,generalist,strict,2000,village_quest_step,147,17:18,ca-v22-frondthorpe
+0,3,explorer,strict,2003,journey_step_help,147,08:00,
+0,3,explorer,strict,2003,village_quest_finish,156,09:47,ca-v42-flintcove
