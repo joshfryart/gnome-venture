@@ -4,3 +4,5 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 2,22,cook,uncaring,2022,1,home_sleep,1070,17:50,0,10,You sleep soundly. A new day: energy full. Day 2  06:00 (+12 h 10 min) · ⚡ 0 → 10 (+10) · ,100,10,10,ok
 2,23,explorer,uncaring,2023,1,home_sleep,945,15:45,0,10,You sleep soundly. A new day: energy full. Day 2  06:00 (+14 h 15 min) · ⚡ 0 → 10 (+10) · ,100,10,10,ok
 2,24,fighter,uncaring,2024,1,inn_pay,805,13:25,0,10,A proper bed. A new day: energy full. Day 2  06:00 (+16 h 35 min) · ⚡ 0 → 10 (+10) · ❤️ +1,100,10,10,ok
+2,25,mender,uncaring,2025,1,inn_pay,1130,18:50,0,10,A proper bed. A new day: energy full. Day 2  06:00 (+11 h 10 min) · ⚡ 0 → 10 (+10) · ❤️ +8,100,10,10,ok
+2,26,trader,uncaring,2026,1,home_sleep,845,14:05,0,10,You sleep soundly. A new day: energy full. Day 2  06:00 (+15 h 55 min) · ⚡ 0 → 10 (+10) · ,100,10,10,ok

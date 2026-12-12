@@ -42,3 +42,11 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,3,gardener,strict,3003,first_road,0,10:20,
 0,3,gardener,strict,3003,first_fight,0,10:35,
 0,3,gardener,strict,3003,first_fight_won,0,10:35,garden-snail
+0,3,gardener,strict,3003,sleep_away_from_home,1,06:00,inn_pay at The Maplewold Market
+0,3,gardener,strict,3003,first_sleep,1,06:00,inn_pay
+0,4,gardener,lax,3004,first_planting,0,06:00,
+0,4,gardener,lax,3004,first_road,0,08:30,
+0,4,gardener,lax,3004,first_fight,0,08:30,
+0,4,gardener,lax,3004,first_fight_won,0,08:30,garden-snail
+0,4,gardener,lax,3004,first_explore,0,11:20,
+0,4,gardener,lax,3004,first_wander,0,11:20,

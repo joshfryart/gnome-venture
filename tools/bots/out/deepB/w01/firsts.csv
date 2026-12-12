@@ -32,3 +32,9 @@ world,bot,role,profile,seed,first,day,clock,detail
 1,13,explorer,lax,2013,first_fight_won,0,16:20,garden-snail
 1,13,explorer,lax,2013,first_sight,0,16:30,232-picnicrise
 1,13,explorer,lax,2013,soil_improved,0,17:00,
+1,13,explorer,lax,2013,first_sleep,1,06:00,home_sleep
+1,14,fighter,lax,2014,first_explore,0,06:20,
+1,14,fighter,lax,2014,first_wander,0,06:20,
+1,14,fighter,lax,2014,first_fight,0,06:20,
+1,14,fighter,lax,2014,first_fight_won,0,06:20,garden-snail
+1,14,fighter,lax,2014,first_road,0,06:50,

@@ -43,3 +43,22 @@ world,bot,role,profile,seed,first,day,clock,detail
 2,25,mender,uncaring,2025,first_fight,0,08:30,
 2,25,mender,uncaring,2025,first_fight_won,0,08:30,garden-snail
 2,25,mender,uncaring,2025,first_stop_job,0,09:45,_job_work at Poppyburrow
+2,25,mender,uncaring,2025,first_explore,0,11:55,
+2,25,mender,uncaring,2025,first_wander,0,11:55,
+2,25,mender,uncaring,2025,sleep_away_from_home,1,06:00,inn_pay at The Maplewold Market
+2,25,mender,uncaring,2025,first_sleep,1,06:00,inn_pay
+2,26,trader,uncaring,2026,first_explore,0,08:20,
+2,26,trader,uncaring,2026,first_wander,0,08:20,
+2,26,trader,uncaring,2026,place_found,0,08:20,Iciclecrest (village)
+2,26,trader,uncaring,2026,first_road,0,08:50,
+2,26,trader,uncaring,2026,first_fight,0,08:50,
+2,26,trader,uncaring,2026,first_fight_won,0,08:50,garden-snail
+2,26,trader,uncaring,2026,first_stop_job,0,09:50,_job_work at Cloverholt
+2,26,trader,uncaring,2026,first_planting,0,09:50,
+2,26,trader,uncaring,2026,soil_improved,0,14:05,
+2,26,trader,uncaring,2026,mulched,0,14:05,
+2,26,trader,uncaring,2026,first_sleep,1,06:00,home_sleep
+2,27,palkeeper,uncaring,2027,first_planting,0,08:20,
+2,27,palkeeper,uncaring,2027,first_road,0,10:20,
+2,27,palkeeper,uncaring,2027,first_fight,0,10:35,
+2,27,palkeeper,uncaring,2027,first_fight_won,0,10:35,garden-snail
