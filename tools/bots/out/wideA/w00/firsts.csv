@@ -756,3 +756,13 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,0,generalist,strict,3000,level_30,70,06:30,
 0,9,explorer,strict,3009,first_planting,70,09:53,
 0,19,trader,lax,3019,level_20,70,07:30,
+0,17,mender,uncaring,3017,level_30,72,06:30,
+0,1,generalist,lax,3001,level_20,76,13:05,
+0,2,generalist,uncaring,3002,village_quest_start,76,13:32,ca-v23-orchiddell
+0,4,gardener,lax,3004,level_20,76,08:00,
+0,9,explorer,strict,3009,level_20,77,10:30,
+0,2,generalist,uncaring,3002,built_worm_farm,78,09:38,
+0,4,gardener,lax,3004,compost_heap_fed,78,06:30,
+0,7,cook,lax,3007,level_20,79,14:30,
+0,10,explorer,lax,3010,job_step_finish,80,13:33,
+0,11,explorer,uncaring,3011,lair_boss_beaten,80,08:50,boss-lm-nwe-4-lair-barrow-of-the-frost-toad

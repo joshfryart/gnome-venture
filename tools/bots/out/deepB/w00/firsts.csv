@@ -417,3 +417,6 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,5,mender,strict,2005,landmark_repair_start,180,09:20,Goat Path Vineyards
 0,5,mender,strict,2005,landmark_repair_work,181,15:15,Goat Path Vineyards
 0,6,trader,strict,2006,level_30,185,10:15,
+0,5,mender,strict,2005,landmark_repair_hand,189,12:10,Olive Press Piazza
+0,1,gardener,strict,2001,level_30,208,12:42,
+0,8,townsfolk,strict,2008,level_30,209,07:00,
