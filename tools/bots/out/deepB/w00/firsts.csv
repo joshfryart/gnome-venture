@@ -334,3 +334,9 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,8,townsfolk,strict,2008,journey_step_defeat,37,19:40,
 0,8,townsfolk,strict,2008,pick_bought,37,19:40,"Mossbottom, from Jadedell"
 0,3,explorer,strict,2003,region_5,39,18:12,Windbottom
+0,0,generalist,strict,2000,village_quest_start,43,07:20,ca-v22-frondthorpe
+0,0,generalist,strict,2000,journey_step_escort,43,07:20,
+0,5,mender,strict,2005,first_lair,43,15:35,
+0,5,mender,strict,2005,entered_lair,43,15:35,Smokecap Caldera
+0,5,mender,strict,2005,lair_boss_beaten,43,15:35,boss-lm-ca-4-lair-smokecap-caldera
+0,3,explorer,strict,2003,calling_start,44,06:00,rootwarden

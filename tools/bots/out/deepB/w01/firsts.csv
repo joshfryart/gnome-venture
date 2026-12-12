@@ -335,3 +335,14 @@ world,bot,role,profile,seed,first,day,clock,detail
 1,16,trader,lax,2016,job_step_order,28,06:00,
 1,14,fighter,lax,2014,level_50,29,23:30,
 1,10,generalist,lax,2010,calling_start,30,06:00,wayfinder
+1,13,explorer,lax,2013,calling_start,34,06:00,rootwarden
+1,18,townsfolk,lax,2018,pick_bought,35,08:00,"Mossbottom, from Poppynook"
+1,18,townsfolk,lax,2018,made_building-stone,35,12:50,building-stone-flint
+1,18,townsfolk,lax,2018,first_craft,35,12:50,building-stone
+1,18,townsfolk,lax,2018,job_step_hand_in,35,16:20,
+1,18,townsfolk,lax,2018,journey_stage,35,20:45,chapter 22
+1,18,townsfolk,lax,2018,journey_stage_area2,35,20:45,chapter 22
+1,18,townsfolk,lax,2018,axe_bought,35,20:45,"Mossbottom, from Poppynook"
+1,10,generalist,lax,2010,built_compost_bin,36,11:38,
+1,10,generalist,lax,2010,compost_heap_fed,36,11:38,
+1,18,townsfolk,lax,2018,made_timber-plank,36,06:45,timber-plank-birch

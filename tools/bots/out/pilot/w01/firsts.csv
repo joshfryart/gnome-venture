@@ -292,3 +292,17 @@ world,bot,role,profile,seed,first,day,clock,detail
 1,15,mender,strict,1015,village_quest_step,25,07:05,ca-v23-orchiddell
 1,16,mender,lax,1016,made_rope,25,13:33,rope-cottongrass
 1,12,fighter,strict,1012,level_50,26,16:02,
+1,17,mender,uncaring,1017,job_step_finish,26,15:32,
+1,18,trader,strict,1018,job_step_hand_in,26,06:30,
+1,11,explorer,uncaring,1011,made_building-stone,27,08:25,building-stone-flint
+1,11,explorer,uncaring,1011,first_craft,27,08:25,building-stone
+1,11,explorer,uncaring,1011,journey_stage,27,10:55,chapter 22
+1,11,explorer,uncaring,1011,journey_stage_area2,27,10:55,chapter 22
+1,11,explorer,uncaring,1011,made_timber-plank,27,11:40,timber-plank-birch
+1,11,explorer,uncaring,1011,made_rope,27,22:05,rope-cottongrass
+1,11,explorer,uncaring,1011,village_quest_start,27,23:05,ca-v23-orchiddell
+1,11,explorer,uncaring,1011,journey_step_escort,28,07:00,
+1,13,fighter,lax,1013,stop_mended,28,19:55,Cloverholt
+1,17,mender,uncaring,1017,level_20,28,19:10,
+1,13,fighter,lax,1013,level_50,29,07:05,
+1,16,mender,lax,1016,level_20,29,20:25,

@@ -525,3 +525,41 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,16,mender,lax,3016,stop_adopted,18,06:29,Larkbrook (area 2)
 0,19,trader,lax,3019,stop_mended,18,07:40,Honeybrook
 0,6,cook,strict,3006,level_10,19,06:30,
+0,15,mender,strict,3015,village_quest_start,19,15:30,ca-v22-frondthorpe
+0,15,mender,strict,3015,stop_adopted,19,17:05,Meadowmere (area 2)
+0,16,mender,lax,3016,built_kitchen,19,15:37,
+0,16,mender,lax,3016,plan_meal_cooked,19,15:37,potato-leek-soup
+0,16,mender,lax,3016,village_quest_start,19,23:29,ca-v23-orchiddell
+0,17,mender,uncaring,3017,village_quest_start,19,14:24,ca-v22-frondthorpe
+0,17,mender,uncaring,3017,journey_step_escort,19,14:39,
+0,17,mender,uncaring,3017,journey_step_defeat,19,20:39,
+0,3,gardener,strict,3003,axe_bought,20,09:20,"Mossbottom, from Poppyburrow"
+0,3,gardener,strict,3003,made_timber-plank,20,12:00,timber-plank-birch
+0,3,gardener,strict,3003,first_craft,20,12:00,timber-plank
+0,3,gardener,strict,3003,built_rain_barrel,20,12:00,
+0,3,gardener,strict,3003,job_step_hand_in,20,15:24,
+0,5,gardener,uncaring,3005,pantry_added,20,12:50,
+0,7,cook,lax,3007,mulched,20,18:37,
+0,10,explorer,lax,3010,job_step_hand_in,20,09:00,
+0,15,mender,strict,3015,journey_step_defeat,20,07:35,
+0,0,generalist,strict,3000,pick_bought,21,17:19,"Mossbottom, from Larkbrook"
+0,0,generalist,strict,3000,axe_bought,21,17:19,"Mossbottom, from Larkbrook"
+0,0,generalist,strict,3000,made_timber-plank,21,18:34,timber-plank-oak
+0,0,generalist,strict,3000,made_building-stone,21,18:49,building-stone-flint
+0,3,gardener,strict,3003,job_step_deliver,21,09:34,
+0,4,gardener,lax,3004,level_10,21,17:38,
+0,4,gardener,lax,3004,built_root_cellar,21,18:08,
+0,4,gardener,lax,3004,made_timber-plank,21,20:23,timber-plank-log
+0,4,gardener,lax,3004,first_craft,21,20:23,timber-plank
+0,4,gardener,lax,3004,job_step_hand_in,21,02:08+1d,
+0,5,gardener,uncaring,3005,calling,21,12:40,rootwarden
+0,5,gardener,uncaring,3005,built_worm_farm,21,12:55,
+0,7,cook,lax,3007,built_rain_barrel,21,13:44,
+0,9,explorer,strict,3009,job_step_order,21,06:50,
+0,9,explorer,strict,3009,made_building-stone,21,16:40,building-stone
+0,9,explorer,strict,3009,first_craft,21,16:40,building-stone
+0,9,explorer,strict,3009,made_timber-plank,21,18:40,timber-plank-log
+0,9,explorer,strict,3009,journey_stage,21,21:55,chapter 22
+0,9,explorer,strict,3009,journey_stage_area2,21,21:55,chapter 22
+0,11,explorer,uncaring,3011,region_1,21,11:30,Honeybrook
+0,12,fighter,strict,3012,stop_mended,21,15:00,Poppyburrow

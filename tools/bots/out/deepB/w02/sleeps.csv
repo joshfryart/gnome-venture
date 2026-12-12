@@ -494,3 +494,93 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 2,22,cook,uncaring,2022,50,inn_pay,1485,00:45,63,88,A short night in a proper bed. A new day  with about 87% of a full rest. Day 51  06:00 (+5,87,76,76,ok
 2,23,explorer,uncaring,2023,50,inn_pay,1500,01:00,102,102,A short night in a proper bed. A new day  with about 83% of a full rest. Day 51  06:00 (+5,83,102,102,ok
 2,24,fighter,uncaring,2024,50,inn_pay,940,15:40,19,111,A proper bed. A new day: energy full. Day 51  06:00 (+14 h 20 min) · ⚡ 19 → 111 (+92) · ❤️,100,111,111,ok
+2,25,mender,uncaring,2025,50,inn_pay,1546,01:46,140,142,A short night in a proper bed. A new day  with about 70% of a full rest. Day 51  06:00 (+4,70,140,140,ok
+2,26,trader,uncaring,2026,50,inn_chores,1546,01:46,77,77,A short night after the chores. A new day  with about 20% of a full rest. Day 51  06:00 (+,20,77,77,ok
+2,27,palkeeper,uncaring,2027,50,inn_pay,1550,01:50,75,76,A short night in a proper bed. A new day  with about 69% of a full rest. Day 51  06:00 (+4,69,75,75,ok
+2,28,townsfolk,uncaring,2028,50,home_sleep,1464,00:24,0,79,A short night in bed. A new day  with about 93% of a full rest. Day 51  06:00 (+5 h 36 min,93,73,73,ok
+2,29,homebody,uncaring,2029,50,inn_pay,1440,00:00,61,70,A proper bed. A new day: energy full. Day 51  06:00 (+6 h) · ⚡ 61 → 70 (+9) · ❤️ +18 healt,100,70,70,ok
+2,20,generalist,uncaring,2020,51,inn_pay,1485,00:45,79,97,A short night in a proper bed. A new day  with about 87% of a full rest. Day 52  06:00 (+5,87,84,84,ok
+2,21,gardener,uncaring,2021,51,home_sleep,724,12:04,1,75,You sleep soundly. A new day: energy full. Day 52  06:00 (+17 h 56 min) · ⚡ 1 → 75 (+74) ·,100,75,75,ok
+2,22,cook,uncaring,2022,51,inn_pay,1310,21:50,34,87,A proper bed. A new day: energy full. Day 52  06:00 (+8 h 10 min) · ⚡ 34 → 87 (+53) · ❤️ +,100,87,87,ok
+2,23,explorer,uncaring,2023,51,inn_pay,1470,00:30,102,102,A short night in a proper bed. A new day  with about 91% of a full rest. Day 52  06:00 (+5,91,102,102,ok
+2,24,fighter,uncaring,2024,51,inn_pay,960,16:00,25,111,A proper bed. A new day: energy full. Day 52  06:00 (+14 h) · ⚡ 25 → 111 (+86),100,111,111,ok
+2,25,mender,uncaring,2025,51,inn_pay,1485,00:45,139,141,A short night in a proper bed. A new day  with about 87% of a full rest. Day 52  06:00 (+5,87,139,139,ok
+2,26,trader,uncaring,2026,51,inn_chores,1495,00:55,76,76,A short night after the chores. A new day  with about 34% of a full rest. Day 52  06:00 (+,34,76,76,ok
+2,27,palkeeper,uncaring,2027,51,inn_pay,1460,00:20,76,76,A short night in a proper bed. A new day  with about 94% of a full rest. Day 52  06:00 (+5,94,76,76,ok
+2,28,townsfolk,uncaring,2028,51,inn_pay,1448,00:08,84,84,A short night in a proper bed. A new day  with about 97% of a full rest. Day 52  06:00 (+5,97,84,84,ok
+2,29,homebody,uncaring,2029,51,inn_pay,1545,01:45,70,70,A short night in a proper bed. A new day  with about 70% of a full rest. Day 52  06:00 (+4,70,70,70,ok
+2,20,generalist,uncaring,2020,52,inn_pay,1565,02:05,98,102,A short night in a proper bed. A new day  with about 65% of a full rest. Day 53  06:00 (+3,65,98,98,ok
+2,21,gardener,uncaring,2021,52,inn_pay,1485,00:45,33,75,A short night in a proper bed. A new day  with about 87% of a full rest. Day 53  06:00 (+5,87,65,65,ok
+2,23,explorer,uncaring,2023,52,inn_pay,1470,00:30,93,102,A short night in a proper bed. A new day  with about 91% of a full rest. Day 53  06:00 (+5,91,93,93,ok
+2,24,fighter,uncaring,2024,52,inn_pay,1200,20:00,49,111,A proper bed. A new day: energy full. Day 53  06:00 (+10 h) · ⚡ 49 → 111 (+62) · ❤️ +5 hea,100,111,111,ok
+2,25,mender,uncaring,2025,52,inn_pay,1443,00:03,142,142,A short night in a proper bed. A new day  with about 99% of a full rest. Day 53  06:00 (+5,99,142,142,ok
+2,26,trader,uncaring,2026,52,inn_chores,1470,00:30,76,76,A short night after the chores. A new day  with about 41% of a full rest. Day 53  06:00 (+,41,76,76,ok
+2,27,palkeeper,uncaring,2027,52,inn_pay,1515,01:15,76,76,A short night in a proper bed. A new day  with about 79% of a full rest. Day 53  06:00 (+4,79,76,76,ok
+2,28,townsfolk,uncaring,2028,52,inn_pay,1490,00:50,84,84,A short night in a proper bed. A new day  with about 86% of a full rest. Day 53  06:00 (+5,86,84,84,ok
+2,29,homebody,uncaring,2029,52,inn_pay,1490,00:50,70,70,A short night in a proper bed. A new day  with about 86% of a full rest. Day 53  06:00 (+5,86,70,70,ok
+2,20,generalist,uncaring,2020,53,inn_pay,1690,04:10,103,107,A short night in a proper bed. A new day  with about 30% of a full rest. Day 54  06:00 (+1,30,103,103,ok
+2,21,gardener,uncaring,2021,53,home_sleep,684,11:24,0,75,You sleep soundly. A new day: energy full. Day 54  06:00 (+18 h 36 min) · ⚡ 0 → 75 (+75) ·,100,75,75,ok
+2,22,cook,uncaring,2022,52,inn_pay,1900,07:40,81,87,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,81,81,ok
+2,22,cook,uncaring,2022,53,inn_pay,1530,01:30,87,87,A short night in a proper bed. A new day  with about 75% of a full rest. Day 54  06:00 (+4,75,87,87,ok
+2,23,explorer,uncaring,2023,53,inn_pay,1500,01:00,102,102,A short night in a proper bed. A new day  with about 83% of a full rest. Day 54  06:00 (+5,83,102,102,ok
+2,24,fighter,uncaring,2024,53,inn_pay,1160,19:20,37,111,A proper bed. A new day: energy full. Day 54  06:00 (+10 h 40 min) · ⚡ 37 → 111 (+74) · ❤️,100,111,111,ok
+2,25,mender,uncaring,2025,53,inn_pay,1516,01:16,146,146,A short night in a proper bed. A new day  with about 78% of a full rest. Day 54  06:00 (+4,78,146,146,ok
+2,26,trader,uncaring,2026,53,inn_chores,1480,00:40,76,76,A short night after the chores. A new day  with about 38% of a full rest. Day 54  06:00 (+,38,76,76,ok
+2,27,palkeeper,uncaring,2027,53,inn_pay,1465,00:25,76,76,A short night in a proper bed. A new day  with about 93% of a full rest. Day 54  06:00 (+5,93,76,76,ok
+2,28,townsfolk,uncaring,2028,53,inn_pay,1559,01:59,84,84,A short night in a proper bed. A new day  with about 66% of a full rest. Day 54  06:00 (+4,66,84,84,ok
+2,29,homebody,uncaring,2029,53,inn_pay,1535,01:35,70,70,A short night in a proper bed. A new day  with about 73% of a full rest. Day 54  06:00 (+4,73,70,70,ok
+2,21,gardener,uncaring,2021,54,home_sleep,917,15:17,0,80,You sleep soundly. A new day: energy full. Day 55  06:00 (+14 h 43 min) · ⚡ 0 → 80 (+80),100,80,80,ok
+2,23,explorer,uncaring,2023,54,inn_pay,1470,00:30,102,102,A short night in a proper bed. A new day  with about 91% of a full rest. Day 55  06:00 (+5,91,102,102,ok
+2,24,fighter,uncaring,2024,54,inn_pay,1080,18:00,33,111,A proper bed. A new day: energy full. Day 55  06:00 (+12 h) · ⚡ 33 → 111 (+78),100,111,111,ok
+2,25,mender,uncaring,2025,54,inn_pay,1535,01:35,144,147,A short night in a proper bed. A new day  with about 73% of a full rest. Day 55  06:00 (+4,73,144,144,ok
+2,26,trader,uncaring,2026,54,inn_chores,1454,00:14,73,76,A short night after the chores. A new day  with about 46% of a full rest. Day 55  06:00 (+,46,73,73,ok
+2,27,palkeeper,uncaring,2027,54,inn_pay,1470,00:30,76,76,A short night in a proper bed. A new day  with about 91% of a full rest. Day 55  06:00 (+5,91,76,76,ok
+2,28,townsfolk,uncaring,2028,54,home_sleep,1556,01:56,84,84,A short night in bed. A new day  with about 67% of a full rest. Day 55  06:00 (+4 h 4 min),67,84,84,ok
+2,29,homebody,uncaring,2029,54,inn_pay,1460,00:20,70,70,A short night in a proper bed. A new day  with about 94% of a full rest. Day 55  06:00 (+5,94,70,70,ok
+2,20,generalist,uncaring,2020,54,inn_pay,1845,06:45,103,107,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,103,103,ok
+2,21,gardener,uncaring,2021,55,home_sleep,946,15:46,1,80,You sleep soundly. A new day: energy full. Day 56  06:00 (+14 h 14 min) · ⚡ 1 → 80 (+79),100,80,80,ok
+2,22,cook,uncaring,2022,54,inn_pay,2445,16:45,78,87,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,78,78,ok
+2,22,cook,uncaring,2022,55,inn_pay,1505,01:05,57,93,A short night in a proper bed. A new day  with about 81% of a full rest. Day 56  06:00 (+4,81,75,75,ok
+2,23,explorer,uncaring,2023,55,inn_pay,1550,01:50,102,102,A short night in a proper bed. A new day  with about 69% of a full rest. Day 56  06:00 (+4,69,102,102,ok
+2,24,fighter,uncaring,2024,55,inn_pay,920,15:20,21,111,A proper bed. A new day: energy full. Day 56  06:00 (+14 h 40 min) · ⚡ 21 → 111 (+90) · ❤️,100,111,111,ok
+2,25,mender,uncaring,2025,55,inn_pay,1522,01:22,146,146,A short night in a proper bed. A new day  with about 77% of a full rest. Day 56  06:00 (+4,77,146,146,ok
+2,26,trader,uncaring,2026,55,inn_chores,1367,22:47,36,76,A short night after the chores. A new day  with about 70% of a full rest. Day 56  06:00 (+,70,53,53,ok
+2,27,palkeeper,uncaring,2027,55,inn_pay,1455,00:15,81,81,A short night in a proper bed. A new day  with about 95% of a full rest. Day 56  06:00 (+5,95,81,81,ok
+2,28,townsfolk,uncaring,2028,55,home_sleep,1490,00:50,84,84,A short night in bed. A new day  with about 86% of a full rest. Day 56  06:00 (+5 h 10 min,86,84,84,ok
+2,29,homebody,uncaring,2029,55,inn_pay,1440,00:00,75,75,A proper bed. A new day: energy full. Day 56  06:00 (+6 h) · ⚡ 75 → 75 (+0),100,75,75,ok
+2,20,generalist,uncaring,2020,55,inn_pay,1820,06:20,107,107,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,107,107,ok
+2,20,generalist,uncaring,2020,56,inn_pay,1465,00:25,104,113,A short night in a proper bed. A new day  with about 93% of a full rest. Day 57  06:00 (+5,93,105,105,ok
+2,21,gardener,uncaring,2021,56,home_sleep,912,15:12,1,80,You sleep soundly. A new day: energy full. Day 57  06:00 (+14 h 48 min) · ⚡ 1 → 80 (+79) ·,100,80,80,ok
+2,22,cook,uncaring,2022,56,inn_pay,1520,01:20,88,93,A short night in a proper bed. A new day  with about 77% of a full rest. Day 57  06:00 (+4,77,88,88,ok
+2,23,explorer,uncaring,2023,56,inn_pay,1470,00:30,102,102,A short night in a proper bed. A new day  with about 91% of a full rest. Day 57  06:00 (+5,91,102,102,ok
+2,24,fighter,uncaring,2024,56,inn_pay,1100,18:20,32,111,A proper bed. A new day: energy full. Day 57  06:00 (+11 h 40 min) · ⚡ 32 → 111 (+79) · ❤️,100,111,111,ok
+2,25,mender,uncaring,2025,56,inn_pay,1501,01:01,147,147,A short night in a proper bed. A new day  with about 83% of a full rest. Day 57  06:00 (+4,83,147,147,ok
+2,26,trader,uncaring,2026,56,home_sleep,1555,01:55,81,81,A short night in bed. A new day  with about 68% of a full rest. Day 57  06:00 (+4 h 5 min),68,81,81,ok
+2,27,palkeeper,uncaring,2027,56,inn_chores,1550,01:50,81,81,A short night after the chores. A new day  with about 19% of a full rest. Day 57  06:00 (+,19,81,81,ok
+2,28,townsfolk,uncaring,2028,56,home_sleep,1440,00:00,84,84,You sleep soundly. A new day: energy full. Day 57  06:00 (+6 h) · ⚡ 84 → 84 (+0),100,84,84,ok
+2,29,homebody,uncaring,2029,56,home_sleep,1075,17:55,0,75,You sleep soundly. A new day: energy full. Day 57  06:00 (+12 h 5 min) · ⚡ 0 → 75 (+75) · ,100,75,75,ok
+2,20,generalist,uncaring,2020,57,inn_pay,1450,00:10,112,112,A short night in a proper bed. A new day  with about 97% of a full rest. Day 58  06:00 (+5,97,112,112,ok
+2,21,gardener,uncaring,2021,57,home_sleep,1318,21:58,31,80,You sleep soundly. A new day: energy full. Day 58  06:00 (+8 h 2 min) · ⚡ 31 → 80 (+49) · ,100,80,80,ok
+2,22,cook,uncaring,2022,57,inn_pay,1410,23:30,60,93,A proper bed. A new day: energy full. Day 58  06:00 (+6 h 30 min) · ⚡ 60 → 93 (+33),100,93,93,ok
+2,23,explorer,uncaring,2023,57,inn_pay,1470,00:30,102,102,A short night in a proper bed. A new day  with about 91% of a full rest. Day 58  06:00 (+5,91,102,102,ok
+2,24,fighter,uncaring,2024,57,inn_pay,1060,17:40,40,116,A proper bed. A new day: energy full. Day 58  06:00 (+12 h 20 min) · ⚡ 40 → 116 (+76),100,116,116,ok
+2,25,mender,uncaring,2025,57,inn_pay,1453,00:13,147,147,A short night in a proper bed. A new day  with about 96% of a full rest. Day 58  06:00 (+5,96,147,147,ok
+2,26,trader,uncaring,2026,57,home_sleep,1525,01:25,75,81,A short night in bed. A new day  with about 76% of a full rest. Day 58  06:00 (+4 h 35 min,76,75,75,ok
+2,27,palkeeper,uncaring,2027,57,inn_chores,1475,00:35,81,81,A short night after the chores. A new day  with about 40% of a full rest. Day 58  06:00 (+,40,81,81,ok
+2,28,townsfolk,uncaring,2028,57,home_sleep,1526,01:26,84,84,A short night in bed. A new day  with about 76% of a full rest. Day 58  06:00 (+4 h 34 min,76,84,84,ok
+2,29,homebody,uncaring,2029,57,home_sleep,1500,01:00,75,75,A short night in bed. A new day  with about 83% of a full rest. Day 58  06:00 (+5 h) · ⚡ 7,83,75,75,ok
+2,20,generalist,uncaring,2020,58,inn_pay,1525,01:25,109,112,A short night in a proper bed. A new day  with about 76% of a full rest. Day 59  06:00 (+4,76,109,109,ok
+2,21,gardener,uncaring,2021,58,inn_pay,969,16:09,0,85,A proper bed. A new day: energy full. Day 59  06:00 (+13 h 51 min) · ⚡ 0 → 85 (+85) · ❤️ +,100,85,85,ok
+2,22,cook,uncaring,2022,58,inn_pay,1370,22:50,52,93,A proper bed. A new day: energy full. Day 59  06:00 (+7 h 10 min) · ⚡ 52 → 93 (+41),100,93,93,ok
+2,23,explorer,uncaring,2023,58,home_sleep,1376,22:56,24,107,You sleep soundly. A new day: energy full. Day 59  06:00 (+7 h 4 min) · ⚡ 24 → 107 (+83) ·,100,107,107,ok
+2,24,fighter,uncaring,2024,58,inn_pay,1000,16:40,30,116,A proper bed. A new day: energy full. Day 59  06:00 (+13 h 20 min) · ⚡ 30 → 116 (+86),100,116,116,ok
+2,25,mender,uncaring,2025,58,inn_pay,1440,00:00,146,146,A proper bed. A new day: energy full. Day 59  06:00 (+6 h) · ⚡ 146 → 146 (+0),100,146,146,ok
+2,26,trader,uncaring,2026,58,home_sleep,1510,01:10,81,81,A short night in bed. A new day  with about 80% of a full rest. Day 59  06:00 (+4 h 50 min,80,81,81,ok
+2,27,palkeeper,uncaring,2027,58,home_sleep,1338,22:18,1,81,You sleep soundly. A new day: energy full. Day 59  06:00 (+7 h 42 min) · ⚡ 1 → 81 (+80),100,81,81,ok
+2,28,townsfolk,uncaring,2028,58,home_sleep,1520,01:20,84,84,A short night in bed. A new day  with about 77% of a full rest. Day 59  06:00 (+4 h 40 min,77,84,84,ok
+2,29,homebody,uncaring,2029,58,home_sleep,1510,01:10,75,75,A short night in bed. A new day  with about 80% of a full rest. Day 59  06:00 (+4 h 50 min,80,75,75,ok
+2,20,generalist,uncaring,2020,59,home_sleep,1350,22:30,71,118,You sleep soundly. A new day: energy full. Day 60  06:00 (+7 h 30 min) · ⚡ 71 → 118 (+47) ,100,118,118,ok
+2,21,gardener,uncaring,2021,59,home_sleep,840,14:00,2,85,You sleep soundly. A new day: energy full. Day 60  06:00 (+16 h) · ⚡ 2 → 85 (+83) · ❤️ +51,100,85,85,ok
+2,22,cook,uncaring,2022,59,inn_pay,1465,00:25,76,93,A short night in a proper bed. A new day  with about 93% of a full rest. Day 60  06:00 (+5,93,86,86,ok
+2,23,explorer,uncaring,2023,59,home_sleep,1526,01:26,107,107,A short night in bed. A new day  with about 76% of a full rest. Day 60  06:00 (+4 h 34 min,76,107,107,ok
+2,24,fighter,uncaring,2024,59,inn_pay,960,16:00,25,116,A proper bed. A new day: energy full. Day 60  06:00 (+14 h) · ⚡ 25 → 116 (+91) · ❤️ +18 he,100,116,116,ok
