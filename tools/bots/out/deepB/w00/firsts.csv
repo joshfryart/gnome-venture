@@ -360,3 +360,13 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,8,townsfolk,strict,2008,region_5,60,16:45,Windbottom
 0,2,cook,strict,2002,built_compost_bin,61,06:40,
 0,2,cook,strict,2002,compost_heap_fed,61,06:40,
+0,8,townsfolk,strict,2008,calling_start,62,06:00,seedkeeper
+0,8,townsfolk,strict,2008,made_rope,63,08:34,rope-cottongrass
+0,3,explorer,strict,2003,level_20,65,07:32,
+0,8,townsfolk,strict,2008,village_quest_start,68,12:59,ca-v23-orchiddell
+0,0,generalist,strict,2000,journey_step_deliver,70,14:00,
+0,2,cook,strict,2002,built_beehive,73,11:55,
+0,9,homebody,strict,2009,job_step_order,73,09:39,
+0,8,townsfolk,strict,2008,village_quest_step,78,08:00,ca-v23-orchiddell
+0,0,generalist,strict,2000,first_pantry,80,10:15,bilberry-jam
+0,5,mender,strict,2005,level_30,80,06:59,

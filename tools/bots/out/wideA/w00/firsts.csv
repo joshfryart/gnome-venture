@@ -608,3 +608,64 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,2,generalist,uncaring,3002,left_start_region,26,21:26,to region 2
 0,2,generalist,uncaring,3002,region_2,26,21:26,Larkbrook
 0,12,fighter,strict,3012,level_40,26,10:00,
+0,17,mender,uncaring,3017,stop_tier_1,26,08:30,Poppynook (area 2)
+0,17,mender,uncaring,3017,stop_handed_back,26,08:30,Poppynook
+0,0,generalist,strict,3000,village_quest_start,27,09:55,ca-v23-orchiddell
+0,0,generalist,strict,3000,journey_step_escort,27,10:55,
+0,2,generalist,uncaring,3002,region_1,27,18:05,Poppyburrow
+0,15,mender,strict,3015,stop_tier_1,27,13:53,Meadowmere (area 2)
+0,15,mender,strict,3015,stop_handed_back,27,13:53,Meadowmere
+0,15,mender,strict,3015,level_20,27,14:23,
+0,16,mender,lax,3016,level_20,27,10:56,
+0,17,mender,uncaring,3017,level_20,27,23:14,
+0,3,gardener,strict,3003,left_start_region,28,16:28,to region 2
+0,3,gardener,strict,3003,region_2,28,16:28,Larkbrook
+0,4,gardener,lax,3004,pantry_added,28,14:37,
+0,4,gardener,lax,3004,built_worm_farm,28,16:37,
+0,10,explorer,lax,3010,journey_step_defeat,28,09:40,
+0,10,explorer,lax,3010,made_building-stone,28,12:50,building-stone
+0,10,explorer,lax,3010,journey_stage,28,14:35,chapter 22
+0,10,explorer,lax,3010,journey_stage_area2,28,14:35,chapter 22
+0,10,explorer,lax,3010,made_rope,28,14:50,rope-cattail
+0,16,mender,lax,3016,journey_step_defeat,28,18:20,
+0,17,mender,uncaring,3017,made_rope,28,22:08,rope-cattail
+0,8,cook,uncaring,3008,level_10,29,10:40,
+0,8,cook,uncaring,3008,built_compost_bin,29,13:30,
+0,8,cook,uncaring,3008,compost_heap_fed,29,14:30,
+0,13,fighter,lax,3013,level_50,29,16:15,
+0,15,mender,strict,3015,first_delve,29,13:05,
+0,15,mender,strict,3015,entered_delve,29,13:05,Jaguar Root Caves
+0,16,mender,lax,3016,stop_tier_1,29,12:10,Larkbrook (area 2)
+0,16,mender,lax,3016,stop_handed_back,29,12:10,Larkbrook
+0,16,mender,lax,3016,made_rope,29,15:42,rope-cottongrass
+0,17,mender,uncaring,3017,built_kitchen,29,18:21,
+0,17,mender,uncaring,3017,village_quest_step,29,22:03,ca-v22-frondthorpe
+0,17,mender,uncaring,3017,first_cook,29,05:43+1d,desert-sage-tea
+0,0,generalist,strict,3000,calling_start,30,06:00,brewroot
+0,0,generalist,strict,3000,built_compost_bin,30,10:30,
+0,0,generalist,strict,3000,compost_heap_fed,30,10:40,
+0,2,generalist,uncaring,3002,built_compost_bin,30,06:00,
+0,2,generalist,uncaring,3002,compost_heap_fed,30,06:15,
+0,6,cook,strict,3006,built_compost_bin,30,09:10,
+0,6,cook,strict,3006,compost_heap_fed,30,11:50,
+0,14,fighter,uncaring,3014,stop_mended,30,10:25,Honeybrook
+0,2,generalist,uncaring,3002,made_building-stone,31,20:40,building-stone-flint
+0,2,generalist,uncaring,3002,journey_stage,31,21:10,chapter 22
+0,2,generalist,uncaring,3002,journey_stage_area2,31,21:10,chapter 22
+0,3,gardener,strict,3003,region_1,31,16:30,Poppyburrow
+0,11,explorer,uncaring,3011,made_building-stone,31,10:20,building-stone
+0,11,explorer,uncaring,3011,first_craft,31,10:20,building-stone
+0,11,explorer,uncaring,3011,journey_stage,31,20:25,chapter 22
+0,11,explorer,uncaring,3011,journey_stage_area2,31,20:25,chapter 22
+0,11,explorer,uncaring,3011,axe_bought,31,20:25,"Mossbottom, from Maizehollow Market"
+0,17,mender,uncaring,3017,journey_step_deliver,31,12:55,
+0,11,explorer,uncaring,3011,made_timber-plank,32,10:55,timber-plank-birch
+0,4,gardener,lax,3004,region_5,33,10:38,Windbottom
+0,11,explorer,uncaring,3011,journey_step_deliver,33,21:10,
+0,11,explorer,uncaring,3011,journey_step_defeat,33,21:10,
+0,8,cook,uncaring,3008,built_beehive,34,06:00,
+0,11,explorer,uncaring,3011,journey_step_escort,34,08:10,
+0,16,mender,lax,3016,job_step_deliver,34,14:10,
+0,1,generalist,lax,3001,calling_start,35,06:00,rootwarden
+0,2,generalist,uncaring,3002,made_rope,35,09:22,rope-cottongrass
+0,2,generalist,uncaring,3002,first_pantry,35,14:03,tomato-passata

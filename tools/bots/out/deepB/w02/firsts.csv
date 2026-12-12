@@ -376,3 +376,21 @@ world,bot,role,profile,seed,first,day,clock,detail
 2,21,gardener,uncaring,2021,level_20,74,08:30,
 2,28,townsfolk,uncaring,2028,job_step_order,74,06:54,
 2,28,townsfolk,uncaring,2028,village_quest_start,77,19:26,ca-v22-frondthorpe
+2,28,townsfolk,uncaring,2028,level_20,80,07:00,
+2,25,mender,uncaring,2025,journey_step_deliver,81,10:23,
+2,25,mender,uncaring,2025,job_step_finish,81,20:37,
+2,26,trader,uncaring,2026,level_20,81,21:15,
+2,20,generalist,uncaring,2020,job_step_finish,83,11:40,
+2,26,trader,uncaring,2026,region_1,85,11:05,Honeybrook
+2,20,generalist,uncaring,2020,level_30,86,00:34+1d,
+2,20,generalist,uncaring,2020,built_compost_bin,91,16:43,
+2,28,townsfolk,uncaring,2028,village_quest_step,91,12:30,ca-v23-orchiddell
+2,20,generalist,uncaring,2020,compost_heap_fed,92,15:55,
+2,20,generalist,uncaring,2020,built_worm_farm,92,17:55,
+2,20,generalist,uncaring,2020,pantry_added,92,20:35,
+2,25,mender,uncaring,2025,first_delve,92,18:24,
+2,25,mender,uncaring,2025,entered_delve,92,18:24,Jaguar Root Caves
+2,25,mender,uncaring,2025,seal_2,92,22:24,Standing 79
+2,25,mender,uncaring,2025,journey_stage_area5,93,10:49,chapter 29
+2,22,cook,uncaring,2022,job_step_order,99,06:20,
+2,27,palkeeper,uncaring,2027,level_20,100,09:52,
