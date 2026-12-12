@@ -723,3 +723,15 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,18,trader,strict,3018,region_1,46,10:30,Poppyburrow
 0,0,generalist,strict,3000,pantry_added,47,10:19,
 0,9,explorer,strict,3009,made_rope,47,17:40,rope-cattail
+0,2,generalist,uncaring,3002,journey_step_deliver,49,19:55,
+0,2,generalist,uncaring,3002,journey_step_defeat,49,19:55,
+0,7,cook,lax,3007,built_compost_bin,50,06:15,
+0,7,cook,lax,3007,compost_heap_fed,50,06:15,
+0,7,cook,lax,3007,built_beehive,50,06:15,
+0,19,trader,lax,3019,calling_start,50,06:00,wayfinder
+0,5,gardener,uncaring,3005,built_beehive,51,10:00,
+0,8,cook,uncaring,3008,hybrid_seed_found,51,06:50,hybrid seeds so far: 2
+0,3,gardener,strict,3003,region_5,52,08:38,Windbottom
+0,16,mender,lax,3016,journey_step_deliver,52,10:41,
+0,7,cook,lax,3007,calling_start,53,06:00,wayfinder
+0,9,explorer,strict,3009,calling_start,53,06:00,rootwarden

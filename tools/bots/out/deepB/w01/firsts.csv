@@ -379,3 +379,6 @@ world,bot,role,profile,seed,first,day,clock,detail
 1,11,gardener,lax,2011,built_compost_bin,83,06:00,
 1,11,gardener,lax,2011,compost_heap_fed,83,08:00,
 1,18,townsfolk,lax,2018,level_20,85,09:30,
+1,18,townsfolk,lax,2018,village_quest_step,88,18:10,ca-v23-orchiddell
+1,19,homebody,lax,2019,level_20,94,06:30,
+1,11,gardener,lax,2011,level_20,95,10:45,

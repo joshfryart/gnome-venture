@@ -404,3 +404,7 @@ world,bot,role,profile,seed,first,day,clock,detail
 2,26,trader,uncaring,2026,level_30,151,07:30,
 2,22,cook,uncaring,2022,level_30,156,06:50,
 2,20,generalist,uncaring,2020,level_40,158,07:45,
+2,21,gardener,uncaring,2021,job_step_order,161,06:40,
+2,21,gardener,uncaring,2021,level_30,164,10:40,
+2,28,townsfolk,uncaring,2028,level_30,179,15:20,
+2,23,explorer,uncaring,2023,job_step_finish,185,21:36,
