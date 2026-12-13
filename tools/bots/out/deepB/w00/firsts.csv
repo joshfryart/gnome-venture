@@ -432,3 +432,5 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,8,townsfolk,strict,2008,job_step_order,263,13:12,
 0,9,homebody,strict,2009,level_30,270,06:50,
 0,5,mender,strict,2005,region_7,284,10:00,Thistleburrow
+0,0,generalist,strict,2000,seal_5,295,16:38,Standing 78.8
+0,0,generalist,strict,2000,seals_for_tier3,295,16:38,day 295
