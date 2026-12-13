@@ -410,3 +410,8 @@ world,bot,role,profile,seed,first,day,clock,detail
 1,10,generalist,lax,2010,seals_for_tier3,233,22:50,day 233
 1,10,generalist,lax,2010,level_50,238,13:44,
 1,12,cook,lax,2012,level_40,239,17:37,
+1,10,generalist,lax,2010,region_6,245,13:54,Brinewick
+1,10,generalist,lax,2010,first_tier3_area,245,13:54,Brinewick (area 6)
+1,18,townsfolk,lax,2018,journey_step_deliver,256,21:25,
+1,18,townsfolk,lax,2018,job_step_finish,256,21:25,
+1,10,generalist,lax,2010,job_step_order,261,15:14,
