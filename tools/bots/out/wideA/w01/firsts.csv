@@ -695,3 +695,32 @@ world,bot,role,profile,seed,first,day,clock,detail
 1,25,townsfolk,lax,3025,first_craft,44,23:50,building-stone
 1,30,generalist,strict,6000,job_step_deliver,44,17:45,
 1,31,generalist,lax,6001,village_quest_step,44,14:15,ca-v23-orchiddell
+1,25,townsfolk,lax,3025,journey_stage,45,06:30,chapter 22
+1,25,townsfolk,lax,3025,journey_stage_area2,45,06:30,chapter 22
+1,25,townsfolk,lax,3025,made_timber-plank,45,07:15,timber-plank-log
+1,25,townsfolk,lax,3025,job_step_hand_in,45,16:39,
+1,22,palkeeper,lax,3022,built_ladybird_lodge,46,09:57,
+1,25,townsfolk,lax,3025,made_rope,46,07:42,rope-cottongrass
+1,28,homebody,lax,3028,hybrid_seed_found,46,06:00,hybrid seeds so far: 5
+1,33,gardener,strict,6003,built_beehive,46,10:00,
+1,25,townsfolk,lax,3025,built_kitchen,47,23:53,
+1,25,townsfolk,lax,3025,plan_meal_cooked,47,23:53,garden-vegetable-soup
+1,31,generalist,lax,6001,built_compost_bin,47,16:02,
+1,31,generalist,lax,6001,compost_heap_fed,47,16:02,
+1,36,cook,strict,6006,region_1,48,07:30,Honeybrook
+1,20,trader,uncaring,3020,left_start_region,49,19:48,to region 2
+1,20,trader,uncaring,3020,region_2,49,19:48,Larkbrook
+1,20,trader,uncaring,3020,region_1,49,21:18,Poppyburrow
+1,33,gardener,strict,6003,calling_start,49,06:00,rootwarden
+1,22,palkeeper,lax,3022,calling_start,50,06:00,thornblade
+1,31,generalist,lax,6001,level_20,50,11:18,
+1,20,trader,uncaring,3020,job_step_hand_in,51,00:30+1d,
+1,31,generalist,lax,6001,job_step_finish,51,15:55,
+1,30,generalist,strict,6000,calling_start,52,06:00,thornblade
+1,28,homebody,lax,3028,calling_start,53,06:00,wayfinder
+1,38,cook,uncaring,6008,job_step_hand_in,53,16:05,
+1,20,trader,uncaring,3020,calling_start,54,06:00,bloomcaller
+1,36,cook,strict,6006,calling_start,54,06:00,seedkeeper
+1,36,cook,strict,6006,compost_heap_fed,55,06:00,
+1,36,cook,strict,6006,job_step_order,55,10:14,
+1,30,generalist,strict,6000,village_quest_start,56,06:40,ca-v42-flintcove
