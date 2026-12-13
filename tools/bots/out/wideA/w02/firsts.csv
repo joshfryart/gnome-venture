@@ -686,3 +686,12 @@ world,bot,role,profile,seed,first,day,clock,detail
 2,56,townsfolk,uncaring,6026,built_kitchen,55,10:00,
 2,56,townsfolk,uncaring,6026,plan_meal_cooked,55,10:00,apple-crumble
 2,41,explorer,uncaring,6011,village_quest_step,56,15:50,ca-v23-orchiddell
+2,55,townsfolk,lax,6025,calling_start,57,06:00,rootwarden
+2,56,townsfolk,uncaring,6026,journey_step_defeat,57,20:42,
+2,56,townsfolk,uncaring,6026,calling_start,58,06:00,thornblade
+2,55,townsfolk,lax,6025,journey_step_defeat,59,20:05,
+2,41,explorer,uncaring,6011,region_1,60,08:45,Poppyburrow
+2,53,palkeeper,uncaring,6023,built_frog_pond,60,08:00,
+2,41,explorer,uncaring,6011,level_20,61,23:15,
+2,53,palkeeper,uncaring,6023,hybrid_seed_found,61,06:00,hybrid seeds so far: 4
+2,48,trader,strict,6018,region_5,62,16:36,Windbottom
