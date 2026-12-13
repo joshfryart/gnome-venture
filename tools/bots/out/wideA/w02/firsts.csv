@@ -626,3 +626,8 @@ world,bot,role,profile,seed,first,day,clock,detail
 2,54,townsfolk,strict,6024,journey_stage_area2,37,16:45,chapter 22
 2,54,townsfolk,strict,6024,axe_bought,37,17:25,"Mossbottom, from Meadowmere"
 2,56,townsfolk,uncaring,6026,job_step_hand_in,37,17:45,
+2,45,mender,strict,6015,job_step_finish,38,14:44,
+2,54,townsfolk,strict,6024,made_timber-plank,38,06:45,timber-plank-birch
+2,54,townsfolk,strict,6024,job_step_hand_in,38,15:15,
+2,56,townsfolk,uncaring,6026,village_quest_start,39,09:09,ca-v22-frondthorpe
+2,56,townsfolk,uncaring,6026,journey_step_escort,39,09:09,
