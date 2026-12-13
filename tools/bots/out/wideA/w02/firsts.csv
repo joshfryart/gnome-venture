@@ -721,3 +721,7 @@ world,bot,role,profile,seed,first,day,clock,detail
 2,51,palkeeper,strict,6021,level_20,86,06:00,
 2,55,townsfolk,lax,6025,level_20,86,10:43,
 2,59,homebody,uncaring,6029,level_20,88,06:00,
+2,52,palkeeper,lax,6022,job_step_hand_in,91,11:10,
+2,56,townsfolk,uncaring,6026,level_20,92,00:21+1d,
+2,40,explorer,lax,6010,made_rope,94,20:26,rope-cottongrass
+2,40,explorer,lax,6010,calling_start,96,06:00,rootwarden

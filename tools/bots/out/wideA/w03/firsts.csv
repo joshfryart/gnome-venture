@@ -561,3 +561,70 @@ world,bot,role,profile,seed,first,day,clock,detail
 3,75,mender,strict,9015,journey_step_escort,18,12:39,
 3,76,mender,lax,9016,built_kitchen,18,11:44,
 3,76,mender,lax,9016,plan_meal_cooked,18,11:44,potato-leek-soup
+3,64,gardener,lax,9004,region_2,19,20:50,Larkbrook
+3,73,fighter,lax,9013,level_40,19,07:30,
+3,77,mender,uncaring,9017,first_delve,19,06:50,
+3,77,mender,uncaring,9017,entered_delve,19,06:50,Sea-cave Smugglers' Run
+3,77,mender,uncaring,9017,journey_step_help,19,13:39,
+3,60,generalist,strict,9000,built_root_cellar,20,07:39,
+3,60,generalist,strict,9000,journey_stage,20,11:08,chapter 22
+3,60,generalist,strict,9000,journey_stage_area2,20,11:08,chapter 22
+3,60,generalist,strict,9000,made_building-stone,20,12:23,building-stone-flint
+3,62,generalist,uncaring,9002,first_lair,20,13:14,
+3,62,generalist,uncaring,9002,entered_lair,20,13:14,Den of the Great White Owl
+3,62,generalist,uncaring,9002,lair_boss_beaten,20,13:14,boss-lm-na-4-lair-den-of-the-great-white-owl
+3,62,generalist,uncaring,9002,pantry_added,20,15:14,
+3,63,gardener,strict,9003,built_rain_barrel,20,14:13,
+3,66,cook,strict,9006,built_compost_bin,20,11:38,
+3,66,cook,strict,9006,compost_heap_fed,20,15:43,
+3,67,cook,lax,9007,level_10,20,17:30,
+3,70,explorer,lax,9010,region_5,20,07:00,Windbottom
+3,70,explorer,lax,9010,job_step_hand_in,20,09:20,
+3,70,explorer,lax,9010,level_10,20,12:15,
+3,75,mender,strict,9015,village_quest_start,20,15:10,ca-v23-orchiddell
+3,76,mender,lax,9016,first_cook,20,20:07,fiddlehead-fry
+3,60,generalist,strict,9000,made_rope,21,10:19,rope-cottongrass
+3,63,gardener,strict,9003,job_step_deliver,21,13:54,
+3,66,cook,strict,9006,sleep_away_from_home,22,06:00,inn_pay at Honeybrook
+3,68,cook,uncaring,9008,calling,21,18:20,thornblade
+3,72,fighter,strict,9012,level_40,21,19:30,
+3,73,fighter,lax,9013,job_step_order,21,21:40,
+3,76,mender,lax,9016,village_quest_step,21,21:10,ca-v22-frondthorpe
+3,60,generalist,strict,9000,plan_meal_cooked,22,06:30,fiddlehead-fry
+3,60,generalist,strict,9000,pantry_added,22,08:50,
+3,63,gardener,strict,9003,level_10,22,06:00,
+3,65,gardener,uncaring,9005,built_rain_barrel,22,14:10,
+3,66,cook,strict,9006,left_start_region,22,16:33,to region 5
+3,66,cook,strict,9006,region_5,22,16:33,Windbottom
+3,72,fighter,strict,9012,job_step_order,22,20:45,
+3,75,mender,strict,9015,village_quest_step,22,14:30,ca-v23-orchiddell
+3,60,generalist,strict,9000,first_lair,23,08:30,
+3,60,generalist,strict,9000,entered_lair,23,08:30,Den of the Great White Owl
+3,60,generalist,strict,9000,lair_boss_beaten,23,08:30,boss-lm-na-4-lair-den-of-the-great-white-owl
+3,62,generalist,uncaring,9002,built_rain_barrel,23,13:34,
+3,63,gardener,strict,9003,pantry_added,23,06:00,
+3,63,gardener,strict,9003,built_worm_farm,23,08:35,
+3,65,gardener,uncaring,9005,built_root_cellar,23,09:10,
+3,68,cook,uncaring,9008,built_tool_shed,23,06:15,
+3,71,explorer,uncaring,9011,journey_step_escort,23,12:10,
+3,71,explorer,uncaring,9011,pick_bought,23,12:10,"Mossbottom, from Jaguar Root Caves"
+3,71,explorer,uncaring,9011,axe_bought,23,12:10,"Mossbottom, from Jaguar Root Caves"
+3,71,explorer,uncaring,9011,made_timber-plank,23,12:25,timber-plank-oak
+3,71,explorer,uncaring,9011,first_craft,23,12:25,timber-plank
+3,76,mender,lax,9016,journey_step_defeat,23,23:14,
+3,62,generalist,uncaring,9002,pick_bought,24,14:20,"Mossbottom, from Cloverholt"
+3,63,gardener,strict,9003,built_root_cellar,24,08:40,
+3,64,gardener,lax,9004,level_10,24,19:45,
+3,66,cook,strict,9006,region_1,24,09:05,Honeybrook
+3,71,explorer,uncaring,9011,job_step_hand_in,24,10:00,
+3,73,fighter,lax,9013,level_50,24,09:10,
+3,76,mender,lax,9016,stop_tier_1,24,14:55,Larkbrook (area 2)
+3,76,mender,lax,9016,stop_handed_back,24,14:55,Larkbrook
+3,62,generalist,uncaring,9002,made_building-stone,25,06:45,building-stone-flint
+3,62,generalist,uncaring,9002,journey_stage,25,11:45,chapter 22
+3,62,generalist,uncaring,9002,journey_stage_area2,25,11:45,chapter 22
+3,62,generalist,uncaring,9002,made_rope,25,12:00,rope-cottongrass
+3,62,generalist,uncaring,9002,plan_meal_cooked,25,14:45,garden-vegetable-soup
+3,67,cook,lax,9007,built_rain_barrel,25,17:35,
+3,73,fighter,lax,9013,stop_mended,25,12:00,Cloverholt
+3,76,mender,lax,9016,level_20,25,11:12,
