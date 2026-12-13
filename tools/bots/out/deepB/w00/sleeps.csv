@@ -6613,3 +6613,4 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 0,1,gardener,strict,2001,662,inn_pay,1158,19:18,318,318,A proper bed. A new day: energy full. Day 663  06:00 (+10 h 42 min) · ⚡ 318 → 318 (+0) · ❤,100,318,318,ok
 0,2,cook,strict,2002,662,home_sleep,1115,18:35,386,386,You sleep soundly. A new day: energy full. Day 663  06:00 (+11 h 25 min) · ⚡ 386 → 386 (+0,100,386,386,ok
 0,3,explorer,strict,2003,662,inn_pay,1279,21:19,411,414,A proper bed. A new day: energy full. Day 663  06:00 (+8 h 41 min) · ⚡ 411 → 414 (+3) · ❤️,100,414,414,ok
+0,4,fighter,strict,2004,662,inn_pay,1111,18:31,7262,7321,A proper bed. A new day: energy full. Day 663  06:00 (+11 h 29 min) · ⚡ 7262 → 7321 (+59) ,100,7321,7321,ok
