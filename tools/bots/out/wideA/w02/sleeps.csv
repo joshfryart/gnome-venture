@@ -382,3 +382,202 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 2,40,explorer,lax,6010,20,inn_pay,1550,01:50,1,62,A short night in a proper bed. A new day  with about 69% of a full rest. Day 21  06:00 (+4,69,42,42,ok
 2,41,explorer,uncaring,6011,20,inn_pay,1550,01:50,52,56,A short night in a proper bed. A new day  with about 69% of a full rest. Day 21  06:00 (+4,69,52,52,ok
 2,42,fighter,strict,6012,20,inn_pay,1290,21:30,166,199,A proper bed. A new day: energy full. Day 21  06:00 (+8 h 30 min) · ⚡ 166 → 200 (+34) · ❤️,100,200,199,ok
+2,43,fighter,lax,6013,20,inn_pay,1555,01:55,31,200,A short night in a proper bed. A new day  with about 68% of a full rest. Day 21  06:00 (+4,68,136,136,ok
+2,44,fighter,uncaring,6014,20,inn_pay,1370,22:50,84,133,A proper bed. A new day: energy full. Day 21  06:00 (+7 h 10 min) · ⚡ 84 → 133 (+49) · ❤️ ,100,133,133,ok
+2,45,mender,strict,6015,20,inn_pay,1315,21:55,1,65,A proper bed. A new day: energy full. Day 21  06:00 (+8 h 5 min) · ⚡ 1 → 65 (+64),100,65,65,ok
+2,46,mender,lax,6016,20,inn_pay,1575,02:15,77,85,A short night in a proper bed. A new day  with about 62% of a full rest. Day 21  06:00 (+3,62,77,77,ok
+2,48,trader,strict,6018,20,inn_chores,1117,18:37,28,46,You swept and stacked all evening  then slept well. A new day: energy full. Day 21  06:00 ,100,46,46,ok
+2,49,trader,lax,6019,20,inn_chores,1480,00:40,46,50,A short night after the chores. A new day  with about 38% of a full rest. Day 21  06:00 (+,38,46,46,ok
+2,50,trader,uncaring,6020,20,inn_pay,1525,01:25,37,40,A short night in a proper bed. A new day  with about 76% of a full rest. Day 21  06:00 (+4,76,37,37,ok
+2,51,palkeeper,strict,6021,20,home_sleep,1206,20:06,31,55,You sleep soundly. A new day: energy full. Day 21  06:00 (+9 h 54 min) · ⚡ 31 → 55 (+24) ·,100,55,55,ok
+2,52,palkeeper,lax,6022,20,inn_pay,1478,00:38,51,51,A short night in a proper bed. A new day  with about 89% of a full rest. Day 21  06:00 (+5,89,51,51,ok
+2,53,palkeeper,uncaring,6023,20,inn_pay,1525,01:25,35,40,A short night in a proper bed. A new day  with about 76% of a full rest. Day 21  06:00 (+4,76,35,35,ok
+2,54,townsfolk,strict,6024,20,inn_pay,1100,18:20,45,45,A proper bed. A new day: energy full. Day 21  06:00 (+11 h 40 min) · ⚡ 45 → 45 (+0),100,45,45,ok
+2,55,townsfolk,lax,6025,20,inn_pay,1480,00:40,45,45,A short night in a proper bed. A new day  with about 88% of a full rest. Day 21  06:00 (+5,88,45,45,ok
+2,56,townsfolk,uncaring,6026,20,inn_pay,1460,00:20,36,36,A short night in a proper bed. A new day  with about 94% of a full rest. Day 21  06:00 (+5,94,36,36,ok
+2,57,homebody,strict,6027,20,inn_pay,1195,19:55,47,52,A proper bed. A new day: energy full. Day 21  06:00 (+10 h 5 min) · ⚡ 47 → 52 (+5),100,52,52,ok
+2,58,homebody,lax,6028,20,home_sleep,1470,00:30,22,47,A short night in bed. A new day  with about 91% of a full rest. Day 21  06:00 (+5 h 30 min,91,42,42,ok
+2,59,homebody,uncaring,6029,20,home_sleep,1450,00:10,35,41,A short night in bed. A new day  with about 97% of a full rest. Day 21  06:00 (+5 h 50 min,97,39,39,ok
+2,40,explorer,lax,6010,21,inn_pay,1530,01:30,44,62,A short night in a proper bed. A new day  with about 75% of a full rest. Day 22  06:00 (+4,75,46,46,ok
+2,41,explorer,uncaring,6011,21,inn_pay,1410,23:30,18,56,A proper bed. A new day: energy full. Day 22  06:00 (+6 h 30 min) · ⚡ 18 → 56 (+38) · ❤️ +,100,56,56,ok
+2,42,fighter,strict,6012,21,inn_pay,1310,21:50,169,210,A proper bed. A new day: energy full. Day 22  06:00 (+8 h 10 min) · ⚡ 169 → 210 (+41),100,210,210,ok
+2,43,fighter,lax,6013,21,inn_pay,1490,00:50,0,205,A short night in a proper bed. A new day  with about 86% of a full rest. Day 22  06:00 (+5,86,176,176,ok
+2,44,fighter,uncaring,6014,21,inn_pay,1275,21:15,78,139,A proper bed. A new day: energy full. Day 22  06:00 (+8 h 45 min) · ⚡ 78 → 139 (+61) · ❤️ ,100,139,139,ok
+2,45,mender,strict,6015,21,inn_pay,1272,21:12,2,65,A proper bed. A new day: energy full. Day 22  06:00 (+8 h 48 min) · ⚡ 2 → 65 (+63) · ❤️ +1,100,65,65,ok
+2,46,mender,lax,6016,21,inn_pay,1530,01:30,90,90,A short night in a proper bed. A new day  with about 75% of a full rest. Day 22  06:00 (+4,75,90,90,ok
+2,48,trader,strict,6018,21,inn_pay,1135,18:55,29,46,A proper bed. A new day: energy full. Day 22  06:00 (+11 h 5 min) · ⚡ 29 → 46 (+17) · ❤️ +,100,46,46,ok
+2,49,trader,lax,6019,21,inn_pay,1464,00:24,15,51,A short night in a proper bed. A new day  with about 93% of a full rest. Day 22  06:00 (+5,93,47,47,ok
+2,50,trader,uncaring,6020,21,inn_pay,1440,00:00,18,40,A proper bed. A new day: energy full. Day 22  06:00 (+6 h) · ⚡ 18 → 40 (+22) · ❤️ +29 heal,100,40,40,ok
+2,51,palkeeper,strict,6021,21,home_sleep,1122,18:42,28,55,You sleep soundly. A new day: energy full. Day 22  06:00 (+11 h 18 min) · ⚡ 28 → 55 (+27) ,100,55,55,ok
+2,52,palkeeper,lax,6022,21,inn_pay,1460,00:20,38,51,A short night in a proper bed. A new day  with about 94% of a full rest. Day 22  06:00 (+5,94,47,47,ok
+2,53,palkeeper,uncaring,6023,21,inn_pay,1555,01:55,36,40,A short night in a proper bed. A new day  with about 68% of a full rest. Day 22  06:00 (+4,68,36,36,ok
+2,54,townsfolk,strict,6024,21,inn_pay,1155,19:15,40,45,A proper bed. A new day: energy full. Day 22  06:00 (+10 h 45 min) · ⚡ 40 → 45 (+5) · ❤️ +,100,45,45,ok
+2,55,townsfolk,lax,6025,21,inn_pay,1540,01:40,46,50,A short night in a proper bed. A new day  with about 72% of a full rest. Day 22  06:00 (+4,72,46,46,ok
+2,56,townsfolk,uncaring,6026,21,inn_pay,1440,00:00,23,41,A proper bed. A new day: energy full. Day 22  06:00 (+6 h) · ⚡ 23 → 41 (+18),100,41,41,ok
+2,57,homebody,strict,6027,21,home_sleep,1223,20:23,29,52,You sleep soundly. A new day: energy full. Day 22  06:00 (+9 h 37 min) · ⚡ 29 → 52 (+23),100,52,52,ok
+2,58,homebody,lax,6028,21,home_sleep,1505,01:05,1,51,A short night in bed. A new day  with about 81% of a full rest. Day 22  06:00 (+4 h 55 min,81,41,41,ok
+2,59,homebody,uncaring,6029,21,home_sleep,610,10:10,0,46,You sleep soundly. A new day: energy full. Day 22  06:00 (+19 h 50 min) · ⚡ 0 → 46 (+46),100,46,46,ok
+2,40,explorer,lax,6010,22,inn_chores,1560,02:00,7,67,A short night after the chores. A new day  with about 16% of a full rest. Day 23  06:00 (+,16,10,10,ok
+2,41,explorer,uncaring,6011,22,inn_pay,1540,01:40,53,61,A short night in a proper bed. A new day  with about 72% of a full rest. Day 23  06:00 (+4,72,53,53,ok
+2,42,fighter,strict,6012,22,inn_pay,1245,20:45,104,220,A proper bed. A new day: energy full. Day 23  06:00 (+9 h 15 min) · ⚡ 104 → 220 (+116),100,220,220,ok
+2,43,fighter,lax,6013,22,inn_pay,1490,00:50,1,220,A short night in a proper bed. A new day  with about 86% of a full rest. Day 23  06:00 (+5,86,189,189,ok
+2,44,fighter,uncaring,6014,22,home_sleep,1280,21:20,86,143,You sleep soundly. A new day: energy full. Day 23  06:00 (+8 h 40 min) · ⚡ 86 → 143 (+57) ,100,143,143,ok
+2,45,mender,strict,6015,22,inn_pay,1310,21:50,54,70,A proper bed. A new day: energy full. Day 23  06:00 (+8 h 10 min) · ⚡ 54 → 70 (+16) · ❤️ +,100,70,70,ok
+2,46,mender,lax,6016,22,home_sleep,1504,01:04,13,95,A short night in bed. A new day  with about 82% of a full rest. Day 23  06:00 (+4 h 56 min,82,77,77,ok
+2,47,mender,uncaring,6017,20,inn_pay,4528,03:28,86,86,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,86,86,ok
+2,47,mender,uncaring,6017,21,inn_pay,1412,23:32,58,91,A proper bed. A new day: energy full. Day 22  06:00 (+6 h 28 min) · ⚡ 58 → 91 (+33) · ❤️ +,100,91,91,ok
+2,47,mender,uncaring,6017,22,inn_pay,1460,00:20,66,91,A short night in a proper bed. A new day  with about 94% of a full rest. Day 23  06:00 (+5,94,85,85,ok
+2,48,trader,strict,6018,22,inn_chores,1154,19:14,51,51,You swept and stacked all evening  then slept well. A new day: energy full. Day 23  06:00 ,100,51,51,ok
+2,49,trader,lax,6019,22,inn_pay,1530,01:30,31,55,A short night in a proper bed. A new day  with about 75% of a full rest. Day 23  06:00 (+4,75,41,41,ok
+2,50,trader,uncaring,6020,22,inn_pay,1547,01:47,43,46,A short night in a proper bed. A new day  with about 70% of a full rest. Day 23  06:00 (+4,70,43,43,ok
+2,51,palkeeper,strict,6021,22,home_sleep,1134,18:54,42,55,You sleep soundly. A new day: energy full. Day 23  06:00 (+11 h 6 min) · ⚡ 42 → 55 (+13) ·,100,55,55,ok
+2,52,palkeeper,lax,6022,22,home_sleep,1520,01:20,15,56,A short night in bed. A new day  with about 77% of a full rest. Day 23  06:00 (+4 h 40 min,77,43,43,ok
+2,53,palkeeper,uncaring,6023,22,home_sleep,845,14:05,0,45,You sleep soundly. A new day: energy full. Day 23  06:00 (+15 h 55 min) · ⚡ 0 → 45 (+45),100,45,45,ok
+2,54,townsfolk,strict,6024,22,inn_pay,1108,18:28,49,50,A proper bed. A new day: energy full. Day 23  06:00 (+11 h 32 min) · ⚡ 49 → 50 (+1),100,50,50,ok
+2,55,townsfolk,lax,6025,22,inn_pay,1559,01:59,52,55,A short night in a proper bed. A new day  with about 66% of a full rest. Day 23  06:00 (+4,66,52,52,ok
+2,56,townsfolk,uncaring,6026,22,inn_pay,1479,00:39,42,42,A short night in a proper bed. A new day  with about 89% of a full rest. Day 23  06:00 (+5,89,42,42,ok
+2,57,homebody,strict,6027,22,home_sleep,1171,19:31,24,52,You sleep soundly. A new day: energy full. Day 23  06:00 (+10 h 29 min) · ⚡ 24 → 52 (+28) ,100,52,52,ok
+2,58,homebody,lax,6028,22,home_sleep,1565,02:05,20,56,A short night in bed. A new day  with about 65% of a full rest. Day 23  06:00 (+3 h 55 min,65,36,36,ok
+2,59,homebody,uncaring,6029,22,home_sleep,1465,00:25,24,46,A short night in bed. A new day  with about 93% of a full rest. Day 23  06:00 (+5 h 35 min,93,42,42,ok
+2,40,explorer,lax,6010,23,inn_pay,1450,00:10,52,67,A short night in a proper bed. A new day  with about 97% of a full rest. Day 24  06:00 (+5,97,64,64,ok
+2,41,explorer,uncaring,6011,23,inn_pay,1440,00:00,48,61,A proper bed. A new day: energy full. Day 24  06:00 (+6 h) · ⚡ 48 → 61 (+13) · ❤️ +35 heal,100,61,61,ok
+2,42,fighter,strict,6012,23,inn_pay,1290,21:30,122,230,A proper bed. A new day: energy full. Day 24  06:00 (+8 h 30 min) · ⚡ 122 → 230 (+108) · ❤,100,230,230,ok
+2,43,fighter,lax,6013,23,inn_pay,1560,02:00,102,230,A short night in a proper bed. A new day  with about 66% of a full rest. Day 24  06:00 (+4,66,151,151,ok
+2,44,fighter,uncaring,6014,23,inn_pay,1190,19:50,73,143,A proper bed. A new day: energy full. Day 24  06:00 (+10 h 10 min) · ⚡ 73 → 143 (+70) · ❤️,100,143,143,ok
+2,45,mender,strict,6015,23,inn_pay,1312,21:52,35,75,A proper bed. A new day: energy full. Day 24  06:00 (+8 h 8 min) · ⚡ 35 → 75 (+40) · ❤️ +3,100,75,75,ok
+2,46,mender,lax,6016,23,inn_pay,1551,01:51,95,95,A short night in a proper bed. A new day  with about 69% of a full rest. Day 24  06:00 (+4,69,95,95,ok
+2,48,trader,strict,6018,23,inn_chores,1093,18:13,15,52,You swept and stacked all evening  then slept well. A new day: energy full. Day 24  06:00 ,100,52,52,ok
+2,49,trader,lax,6019,23,inn_pay,1550,01:50,55,55,A short night in a proper bed. A new day  with about 69% of a full rest. Day 24  06:00 (+4,69,55,55,ok
+2,50,trader,uncaring,6020,23,inn_pay,1460,00:20,46,46,A short night in a proper bed. A new day  with about 94% of a full rest. Day 24  06:00 (+5,94,46,46,ok
+2,51,palkeeper,strict,6021,23,home_sleep,1253,20:53,43,60,You sleep soundly. A new day: energy full. Day 24  06:00 (+9 h 7 min) · ⚡ 43 → 60 (+17) · ,100,60,60,ok
+2,52,palkeeper,lax,6022,23,inn_pay,1515,01:15,56,56,A short night in a proper bed. A new day  with about 79% of a full rest. Day 24  06:00 (+4,79,56,56,ok
+2,53,palkeeper,uncaring,6023,23,inn_pay,1425,23:45,12,45,A proper bed. A new day: energy full. Day 24  06:00 (+6 h 15 min) · ⚡ 12 → 45 (+33) · ❤️ +,100,45,45,ok
+2,54,townsfolk,strict,6024,23,inn_pay,1180,19:40,49,50,A proper bed. A new day: energy full. Day 24  06:00 (+10 h 20 min) · ⚡ 49 → 50 (+1) · ❤️ +,100,50,50,ok
+2,55,townsfolk,lax,6025,23,inn_pay,1495,00:55,55,55,A short night in a proper bed. A new day  with about 84% of a full rest. Day 24  06:00 (+5,84,55,55,ok
+2,56,townsfolk,uncaring,6026,23,inn_pay,1558,01:58,46,46,A short night in a proper bed. A new day  with about 67% of a full rest. Day 24  06:00 (+4,67,46,46,ok
+2,57,homebody,strict,6027,23,home_sleep,1109,18:29,38,57,You sleep soundly. A new day: energy full. Day 24  06:00 (+11 h 31 min) · ⚡ 38 → 57 (+19),100,57,57,ok
+2,58,homebody,lax,6028,23,home_sleep,1470,00:30,20,58,A short night in bed. A new day  with about 91% of a full rest. Day 24  06:00 (+5 h 30 min,91,52,52,ok
+2,59,homebody,uncaring,6029,23,home_sleep,865,14:25,0,52,You sleep soundly. A new day: energy full. Day 24  06:00 (+15 h 35 min) · ⚡ 0 → 52 (+52) ·,100,52,52,ok
+2,40,explorer,lax,6010,24,inn_pay,1510,01:10,67,67,A short night in a proper bed. A new day  with about 80% of a full rest. Day 25  06:00 (+4,80,67,67,ok
+2,41,explorer,uncaring,6011,24,inn_pay,1520,01:20,61,61,A short night in a proper bed. A new day  with about 77% of a full rest. Day 25  06:00 (+4,77,61,61,ok
+2,42,fighter,strict,6012,24,inn_pay,1275,21:15,134,240,A proper bed. A new day: energy full. Day 25  06:00 (+8 h 45 min) · ⚡ 134 → 240 (+106) · ❤,100,240,240,ok
+2,43,fighter,lax,6013,24,inn_pay,1530,01:30,56,246,A short night in a proper bed. A new day  with about 75% of a full rest. Day 25  06:00 (+4,75,184,184,ok
+2,44,fighter,uncaring,6014,24,inn_pay,1185,19:45,82,148,A proper bed. A new day: energy full. Day 25  06:00 (+10 h 15 min) · ⚡ 82 → 148 (+66) · ❤️,100,148,148,ok
+2,45,mender,strict,6015,24,inn_pay,1308,21:48,57,80,A proper bed. A new day: energy full. Day 25  06:00 (+8 h 12 min) · ⚡ 57 → 80 (+23) · ❤️ +,100,80,80,ok
+2,46,mender,lax,6016,24,inn_pay,1485,00:45,79,100,A short night in a proper bed. A new day  with about 87% of a full rest. Day 25  06:00 (+5,87,87,87,ok
+2,48,trader,strict,6018,24,inn_pay,1112,18:32,43,57,A proper bed. A new day: energy full. Day 25  06:00 (+11 h 28 min) · ⚡ 43 → 57 (+14),100,57,57,ok
+2,49,trader,lax,6019,24,inn_pay,1557,01:57,52,55,A short night in a proper bed. A new day  with about 67% of a full rest. Day 25  06:00 (+4,67,52,52,ok
+2,50,trader,uncaring,6020,24,inn_pay,1520,01:20,48,51,A short night in a proper bed. A new day  with about 77% of a full rest. Day 25  06:00 (+4,77,48,48,ok
+2,51,palkeeper,strict,6021,24,inn_pay,1148,19:08,55,60,A proper bed. A new day: energy full. Day 25  06:00 (+10 h 52 min) · ⚡ 55 → 60 (+5) · ❤️ +,100,60,60,ok
+2,52,palkeeper,lax,6022,24,inn_pay,1520,01:20,56,56,A short night in a proper bed. A new day  with about 77% of a full rest. Day 25  06:00 (+4,77,56,56,ok
+2,53,palkeeper,uncaring,6023,24,inn_pay,1400,23:20,16,50,A proper bed. A new day: energy full. Day 25  06:00 (+6 h 40 min) · ⚡ 16 → 50 (+34) · ❤️ +,100,50,50,ok
+2,54,townsfolk,strict,6024,24,inn_pay,1210,20:10,53,55,A proper bed. A new day: energy full. Day 25  06:00 (+9 h 50 min) · ⚡ 53 → 55 (+2) · ❤️ +2,100,55,55,ok
+2,55,townsfolk,lax,6025,24,inn_pay,1523,01:23,55,55,A short night in a proper bed. A new day  with about 76% of a full rest. Day 25  06:00 (+4,76,55,55,ok
+2,56,townsfolk,uncaring,6026,24,inn_pay,1559,01:59,32,51,A short night in a proper bed. A new day  with about 66% of a full rest. Day 25  06:00 (+4,66,33,33,ok
+2,57,homebody,strict,6027,24,home_sleep,1191,19:51,52,57,You sleep soundly. A new day: energy full. Day 25  06:00 (+10 h 9 min) · ⚡ 52 → 57 (+5) · ,100,57,57,ok
+2,58,homebody,lax,6028,24,home_sleep,1470,00:30,50,57,A short night in bed. A new day  with about 91% of a full rest. Day 25  06:00 (+5 h 30 min,91,51,51,ok
+2,59,homebody,uncaring,6029,24,home_sleep,1450,00:10,51,51,A short night in bed. A new day  with about 97% of a full rest. Day 25  06:00 (+5 h 50 min,97,51,51,ok
+2,40,explorer,lax,6010,25,inn_pay,1510,01:10,67,67,A short night in a proper bed. A new day  with about 80% of a full rest. Day 26  06:00 (+4,80,67,67,ok
+2,41,explorer,uncaring,6011,25,inn_pay,1525,01:25,51,61,A short night in a proper bed. A new day  with about 76% of a full rest. Day 26  06:00 (+4,76,51,51,ok
+2,42,fighter,strict,6012,25,inn_pay,1245,20:45,180,245,A proper bed. A new day: energy full. Day 26  06:00 (+9 h 15 min) · ⚡ 180 → 245 (+65) · ❤️,100,245,245,ok
+2,43,fighter,lax,6013,25,inn_pay,1460,00:20,86,256,A short night in a proper bed. A new day  with about 94% of a full rest. Day 26  06:00 (+5,94,240,240,ok
+2,44,fighter,uncaring,6014,25,inn_pay,1190,19:50,86,148,A proper bed. A new day: energy full. Day 26  06:00 (+10 h 10 min) · ⚡ 86 → 148 (+62) · ❤️,100,148,148,ok
+2,45,mender,strict,6015,25,inn_pay,1311,21:51,25,85,A proper bed. A new day: energy full. Day 26  06:00 (+8 h 9 min) · ⚡ 25 → 85 (+60) · ❤️ +2,100,85,85,ok
+2,46,mender,lax,6016,25,inn_pay,1485,00:45,55,100,A short night in a proper bed. A new day  with about 87% of a full rest. Day 26  06:00 (+5,87,87,87,ok
+2,48,trader,strict,6018,25,inn_pay,1215,20:15,52,57,A proper bed. A new day: energy full. Day 26  06:00 (+9 h 45 min) · ⚡ 52 → 57 (+5) · ❤️ +1,100,57,57,ok
+2,49,trader,lax,6019,25,inn_pay,1506,01:06,39,55,A short night in a proper bed. A new day  with about 81% of a full rest. Day 26  06:00 (+4,81,44,44,ok
+2,50,trader,uncaring,6020,25,inn_pay,1600,02:40,31,51,A short night in a proper bed. A new day  with about 55% of a full rest. Day 26  06:00 (+3,55,31,31,ok
+2,51,palkeeper,strict,6021,25,inn_pay,1180,19:40,60,60,A proper bed. A new day: energy full. Day 26  06:00 (+10 h 20 min) · ⚡ 60 → 60 (+0),100,60,60,ok
+2,52,palkeeper,lax,6022,25,inn_pay,1535,01:35,56,56,A short night in a proper bed. A new day  with about 73% of a full rest. Day 26  06:00 (+4,73,56,56,ok
+2,53,palkeeper,uncaring,6023,25,inn_pay,1575,02:15,36,50,A short night in a proper bed. A new day  with about 62% of a full rest. Day 26  06:00 (+3,62,36,36,ok
+2,54,townsfolk,strict,6024,25,inn_pay,1135,18:55,50,55,A proper bed. A new day: energy full. Day 26  06:00 (+11 h 5 min) · ⚡ 50 → 55 (+5) · ❤️ +2,100,55,55,ok
+2,55,townsfolk,lax,6025,25,inn_pay,1495,00:55,55,55,A short night in a proper bed. A new day  with about 84% of a full rest. Day 26  06:00 (+5,84,55,55,ok
+2,56,townsfolk,uncaring,6026,25,inn_pay,1480,00:40,56,56,A short night in a proper bed. A new day  with about 88% of a full rest. Day 26  06:00 (+5,88,56,56,ok
+2,57,homebody,strict,6027,25,home_sleep,1190,19:50,33,58,You sleep soundly. A new day: energy full. Day 26  06:00 (+10 h 10 min) · ⚡ 33 → 58 (+25),100,58,58,ok
+2,58,homebody,lax,6028,25,home_sleep,1555,01:55,22,61,A short night in bed. A new day  with about 68% of a full rest. Day 26  06:00 (+4 h 5 min),68,41,41,ok
+2,59,homebody,uncaring,6029,25,home_sleep,1465,00:25,40,56,A short night in bed. A new day  with about 93% of a full rest. Day 26  06:00 (+5 h 35 min,93,52,52,ok
+2,40,explorer,lax,6010,26,inn_chores,1550,01:50,67,67,A short night after the chores. A new day  with about 19% of a full rest. Day 27  06:00 (+,19,67,67,ok
+2,41,explorer,uncaring,6011,26,inn_pay,1350,22:30,25,66,A proper bed. A new day: energy full. Day 27  06:00 (+7 h 30 min) · ⚡ 25 → 66 (+41) · ❤️ +,100,66,66,ok
+2,42,fighter,strict,6012,26,home_sleep,1290,21:30,250,250,You sleep soundly. A new day: energy full. Day 27  06:00 (+8 h 30 min) · ⚡ 250 → 250 (+0),100,250,250,ok
+2,43,fighter,lax,6013,26,inn_pay,1515,01:15,172,266,A short night in a proper bed. A new day  with about 79% of a full rest. Day 27  06:00 (+4,79,210,210,ok
+2,45,mender,strict,6015,26,inn_pay,1335,22:15,85,90,A proper bed. A new day: energy full. Day 27  06:00 (+7 h 45 min) · ⚡ 85 → 90 (+5) · ❤️ +2,100,90,90,ok
+2,46,mender,lax,6016,26,inn_pay,1480,00:40,105,105,A short night in a proper bed. A new day  with about 88% of a full rest. Day 27  06:00 (+5,88,105,105,ok
+2,48,trader,strict,6018,26,inn_pay,1080,18:00,44,57,A proper bed. A new day: energy full. Day 27  06:00 (+12 h) · ⚡ 44 → 57 (+13) · ❤️ +6 heal,100,57,57,ok
+2,49,trader,lax,6019,26,inn_pay,1546,01:46,46,56,A short night in a proper bed. A new day  with about 70% of a full rest. Day 27  06:00 (+4,70,46,46,ok
+2,50,trader,uncaring,6020,26,home_sleep,960,16:00,0,56,You sleep soundly. A new day: energy full. Day 27  06:00 (+14 h) · ⚡ 0 → 56 (+56),100,56,56,ok
+2,51,palkeeper,strict,6021,26,inn_pay,1090,18:10,60,60,A proper bed. A new day: energy full. Day 27  06:00 (+11 h 50 min) · ⚡ 60 → 60 (+0),100,60,60,ok
+2,52,palkeeper,lax,6022,26,inn_pay,1553,01:53,34,61,A short night in a proper bed. A new day  with about 68% of a full rest. Day 27  06:00 (+4,68,41,41,ok
+2,53,palkeeper,uncaring,6023,26,home_sleep,640,10:40,0,50,You sleep soundly. A new day: energy full. Day 27  06:00 (+19 h 20 min) · ⚡ 0 → 50 (+50) ·,100,50,50,ok
+2,54,townsfolk,strict,6024,26,inn_pay,1120,18:40,50,56,A proper bed. A new day: energy full. Day 27  06:00 (+11 h 20 min) · ⚡ 50 → 56 (+6) · ❤️ +,100,56,56,ok
+2,55,townsfolk,lax,6025,26,inn_pay,1475,00:35,52,55,A short night in a proper bed. A new day  with about 90% of a full rest. Day 27  06:00 (+5,90,52,52,ok
+2,56,townsfolk,uncaring,6026,26,inn_pay,1565,02:05,54,56,A short night in a proper bed. A new day  with about 65% of a full rest. Day 27  06:00 (+3,65,54,54,ok
+2,57,homebody,strict,6027,26,home_sleep,1181,19:41,47,62,You sleep soundly. A new day: energy full. Day 27  06:00 (+10 h 19 min) · ⚡ 47 → 62 (+15),100,62,62,ok
+2,58,homebody,lax,6028,26,home_sleep,1530,01:30,17,63,A short night in bed. A new day  with about 75% of a full rest. Day 27  06:00 (+4 h 30 min,75,47,47,ok
+2,59,homebody,uncaring,6029,26,home_sleep,815,13:35,1,56,You sleep soundly. A new day: energy full. Day 27  06:00 (+16 h 25 min) · ⚡ 1 → 56 (+55) ·,100,56,56,ok
+2,40,explorer,lax,6010,27,inn_chores,1480,00:40,67,67,A short night after the chores. A new day  with about 38% of a full rest. Day 28  06:00 (+,38,67,67,ok
+2,41,explorer,uncaring,6011,27,inn_pay,1500,01:00,46,66,A short night in a proper bed. A new day  with about 83% of a full rest. Day 28  06:00 (+5,83,54,54,ok
+2,42,fighter,strict,6012,27,inn_pay,1306,21:46,170,260,A proper bed. A new day: energy full. Day 28  06:00 (+8 h 14 min) · ⚡ 170 → 260 (+90) · ❤️,100,260,260,ok
+2,43,fighter,lax,6013,27,inn_pay,1560,02:00,80,271,A short night in a proper bed. A new day  with about 66% of a full rest. Day 28  06:00 (+4,66,178,178,ok
+2,45,mender,strict,6015,27,inn_pay,1110,18:30,86,90,A proper bed. A new day: energy full. Day 28  06:00 (+11 h 30 min) · ⚡ 86 → 90 (+4) · ❤️ +,100,90,90,ok
+2,46,mender,lax,6016,27,inn_pay,1508,01:08,105,105,A short night in a proper bed. A new day  with about 81% of a full rest. Day 28  06:00 (+4,81,105,105,ok
+2,48,trader,strict,6018,27,inn_chores,1286,21:26,26,57,A short night after the chores. A new day  with about 92% of a full rest. Day 28  06:00 (+,92,52,52,ok
+2,49,trader,lax,6019,27,inn_pay,1514,01:14,4,60,A short night in a proper bed. A new day  with about 79% of a full rest. Day 28  06:00 (+4,79,47,47,ok
+2,50,trader,uncaring,6020,27,inn_pay,1524,01:24,49,56,A short night in a proper bed. A new day  with about 76% of a full rest. Day 28  06:00 (+4,76,49,49,ok
+2,51,palkeeper,strict,6021,27,home_sleep,1087,18:07,59,60,You sleep soundly. A new day: energy full. Day 28  06:00 (+11 h 53 min) · ⚡ 59 → 61 (+2) ·,100,61,60,ok
+2,52,palkeeper,lax,6022,27,inn_pay,1475,00:35,61,61,A short night in a proper bed. A new day  with about 90% of a full rest. Day 28  06:00 (+5,90,61,61,ok
+2,53,palkeeper,uncaring,6023,27,inn_pay,1400,23:20,19,55,A proper bed. A new day: energy full. Day 28  06:00 (+6 h 40 min) · ⚡ 19 → 55 (+36) · ❤️ +,100,55,55,ok
+2,54,townsfolk,strict,6024,27,inn_pay,1110,18:30,56,56,A proper bed. A new day: energy full. Day 28  06:00 (+11 h 30 min) · ⚡ 56 → 56 (+0),100,56,56,ok
+2,55,townsfolk,lax,6025,27,inn_pay,1545,01:45,55,55,A short night in a proper bed. A new day  with about 70% of a full rest. Day 28  06:00 (+4,70,55,55,ok
+2,56,townsfolk,uncaring,6026,27,inn_pay,1440,00:00,56,56,A proper bed. A new day: energy full. Day 28  06:00 (+6 h) · ⚡ 56 → 56 (+0) · ❤️ +21 healt,100,56,56,ok
+2,57,homebody,strict,6027,27,home_sleep,1117,18:37,44,62,You sleep soundly. A new day: energy full. Day 28  06:00 (+11 h 23 min) · ⚡ 44 → 62 (+18) ,100,62,62,ok
+2,58,homebody,lax,6028,27,home_sleep,1470,00:30,37,62,A short night in bed. A new day  with about 91% of a full rest. Day 28  06:00 (+5 h 30 min,91,56,56,ok
+2,59,homebody,uncaring,6029,27,inn_pay,1390,23:10,26,61,A proper bed. A new day: energy full. Day 28  06:00 (+6 h 50 min) · ⚡ 26 → 61 (+35),100,61,61,ok
+2,40,explorer,lax,6010,28,inn_chores,1450,00:10,67,67,A short night after the chores. A new day  with about 47% of a full rest. Day 29  06:00 (+,47,67,67,ok
+2,41,explorer,uncaring,6011,28,inn_pay,1530,01:30,66,66,A short night in a proper bed. A new day  with about 75% of a full rest. Day 29  06:00 (+4,75,66,66,ok
+2,42,fighter,strict,6012,28,inn_pay,1269,21:09,173,270,A proper bed. A new day: energy full. Day 29  06:00 (+8 h 51 min) · ⚡ 173 → 270 (+97) · ❤️,100,270,270,ok
+2,43,fighter,lax,6013,28,inn_pay,1555,01:55,144,281,A short night in a proper bed. A new day  with about 68% of a full rest. Day 29  06:00 (+4,68,191,191,ok
+2,45,mender,strict,6015,28,inn_pay,1080,18:00,51,90,A proper bed. A new day: energy full. Day 29  06:00 (+12 h) · ⚡ 51 → 90 (+39) · ❤️ +20 hea,100,90,90,ok
+2,46,mender,lax,6016,28,inn_pay,1478,00:38,72,110,A short night in a proper bed. A new day  with about 89% of a full rest. Day 29  06:00 (+5,89,97,97,ok
+2,48,trader,strict,6018,28,home_sleep,1299,21:39,4,57,You sleep soundly. A new day: energy full. Day 29  06:00 (+8 h 21 min) · ⚡ 4 → 57 (+53) · ,100,57,57,ok
+2,49,trader,lax,6019,28,inn_pay,1509,01:09,60,60,A short night in a proper bed. A new day  with about 80% of a full rest. Day 29  06:00 (+4,80,60,60,ok
+2,50,trader,uncaring,6020,28,inn_pay,1500,01:00,28,56,A short night in a proper bed. A new day  with about 83% of a full rest. Day 29  06:00 (+5,83,46,46,ok
+2,51,palkeeper,strict,6021,28,home_sleep,1121,18:41,48,60,You sleep soundly. A new day: energy full. Day 29  06:00 (+11 h 19 min) · ⚡ 48 → 60 (+12) ,100,60,60,ok
+2,52,palkeeper,lax,6022,28,inn_pay,1460,00:20,61,61,A short night in a proper bed. A new day  with about 94% of a full rest. Day 29  06:00 (+5,94,61,61,ok
+2,53,palkeeper,uncaring,6023,28,inn_pay,1440,00:00,46,55,A proper bed. A new day: energy full. Day 29  06:00 (+6 h) · ⚡ 46 → 55 (+9),100,55,55,ok
+2,54,townsfolk,strict,6024,28,inn_pay,1180,19:40,56,56,A proper bed. A new day: energy full. Day 29  06:00 (+10 h 20 min) · ⚡ 56 → 56 (+0),100,56,56,ok
+2,55,townsfolk,lax,6025,28,inn_pay,1555,01:55,56,56,A short night in a proper bed. A new day  with about 68% of a full rest. Day 29  06:00 (+4,68,56,56,ok
+2,56,townsfolk,uncaring,6026,28,inn_pay,1535,01:35,58,57,A short night in a proper bed. A new day  with about 73% of a full rest. Day 29  06:00 (+4,73,58,58,ok
+2,57,homebody,strict,6027,28,home_sleep,1082,18:02,48,62,You sleep soundly. A new day: energy full. Day 29  06:00 (+11 h 58 min) · ⚡ 48 → 62 (+14) ,100,62,62,ok
+2,58,homebody,lax,6028,28,home_sleep,1470,00:30,26,62,A short night in bed. A new day  with about 91% of a full rest. Day 29  06:00 (+5 h 30 min,91,56,56,ok
+2,59,homebody,uncaring,6029,28,inn_pay,1445,00:05,61,61,A short night in a proper bed. A new day  with about 98% of a full rest. Day 29  06:00 (+5,98,61,61,ok
+2,40,explorer,lax,6010,29,inn_chores,1490,00:50,67,67,A short night after the chores. A new day  with about 36% of a full rest. Day 30  06:00 (+,36,67,67,ok
+2,41,explorer,uncaring,6011,29,inn_pay,1550,01:50,73,73,A short night in a proper bed. A new day  with about 69% of a full rest. Day 30  06:00 (+4,69,73,73,ok
+2,42,fighter,strict,6012,29,inn_pay,1300,21:40,160,280,A proper bed. A new day: energy full. Day 30  06:00 (+8 h 20 min) · ⚡ 160 → 280 (+120) · ❤,100,280,280,ok
+2,43,fighter,lax,6013,29,inn_pay,1490,00:50,0,281,A short night in a proper bed. A new day  with about 86% of a full rest. Day 30  06:00 (+5,86,241,241,ok
+2,44,fighter,uncaring,6014,26,inn_pay,5245,15:25,108,158,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,108,108,ok
+2,45,mender,strict,6015,29,inn_pay,1280,21:20,33,90,A proper bed. A new day: energy full. Day 30  06:00 (+8 h 40 min) · ⚡ 33 → 90 (+57) · ❤️ +,100,90,90,ok
+2,46,mender,lax,6016,29,inn_pay,1494,00:54,105,110,A short night in a proper bed. A new day  with about 85% of a full rest. Day 30  06:00 (+5,85,105,105,ok
+2,48,trader,strict,6018,29,home_sleep,1131,18:51,21,58,You sleep soundly. A new day: energy full. Day 30  06:00 (+11 h 9 min) · ⚡ 21 → 58 (+37) ·,100,58,58,ok
+2,49,trader,lax,6019,29,inn_chores,1487,00:47,61,61,A short night after the chores. A new day  with about 36% of a full rest. Day 30  06:00 (+,36,61,61,ok
+2,50,trader,uncaring,6020,29,inn_pay,1450,00:10,25,56,A short night in a proper bed. A new day  with about 97% of a full rest. Day 30  06:00 (+5,97,54,54,ok
+2,51,palkeeper,strict,6021,29,home_sleep,1081,18:01,64,65,You sleep soundly. A new day: energy full. Day 30  06:00 (+11 h 59 min) · ⚡ 64 → 65 (+1) ·,100,65,65,ok
+2,52,palkeeper,lax,6022,29,inn_pay,1550,01:50,61,61,A short night in a proper bed. A new day  with about 69% of a full rest. Day 30  06:00 (+4,69,61,61,ok
+2,53,palkeeper,uncaring,6023,29,inn_pay,1480,00:40,55,55,A short night in a proper bed. A new day  with about 88% of a full rest. Day 30  06:00 (+5,88,55,55,ok
+2,54,townsfolk,strict,6024,29,inn_pay,1090,18:10,55,55,A proper bed. A new day: energy full. Day 30  06:00 (+11 h 50 min) · ⚡ 55 → 55 (+0) · ❤️ +,100,55,55,ok
+2,55,townsfolk,lax,6025,29,inn_pay,1462,00:22,60,60,A short night in a proper bed. A new day  with about 93% of a full rest. Day 30  06:00 (+5,93,60,60,ok
+2,56,townsfolk,uncaring,6026,29,inn_pay,1450,00:10,57,57,A short night in a proper bed. A new day  with about 97% of a full rest. Day 30  06:00 (+5,97,57,57,ok
+2,57,homebody,strict,6027,29,home_sleep,1081,18:01,59,67,You sleep soundly. A new day: energy full. Day 30  06:00 (+11 h 59 min) · ⚡ 59 → 67 (+8),100,67,67,ok
+2,58,homebody,lax,6028,29,inn_chores,1470,00:30,39,66,A short night after the chores. A new day  with about 41% of a full rest. Day 30  06:00 (+,41,39,39,ok
+2,59,homebody,uncaring,6029,29,inn_pay,1465,00:25,61,61,A short night in a proper bed. A new day  with about 93% of a full rest. Day 30  06:00 (+5,93,61,61,ok
+2,40,explorer,lax,6010,30,inn_chores,1450,00:10,67,67,A short night after the chores. A new day  with about 47% of a full rest. Day 31  06:00 (+,47,67,67,ok
+2,41,explorer,uncaring,6011,30,inn_pay,1490,00:50,71,71,A short night in a proper bed. A new day  with about 86% of a full rest. Day 31  06:00 (+5,86,71,71,ok
+2,42,fighter,strict,6012,30,inn_pay,1296,21:36,177,285,A proper bed. A new day: energy full. Day 31  06:00 (+8 h 24 min) · ⚡ 177 → 285 (+108) · ❤,100,285,285,ok
+2,43,fighter,lax,6013,30,inn_pay,1555,01:55,83,292,A short night in a proper bed. A new day  with about 68% of a full rest. Day 31  06:00 (+4,68,198,198,ok
+2,44,fighter,uncaring,6014,27,inn_pay,5485,19:25,108,164,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,108,108,ok
+2,45,mender,strict,6015,30,inn_pay,1300,21:40,76,96,A proper bed. A new day: energy full. Day 31  06:00 (+8 h 20 min) · ⚡ 76 → 96 (+20) · ❤️ +,100,96,96,ok
+2,46,mender,lax,6016,30,inn_pay,1555,01:55,116,116,A short night in a proper bed. A new day  with about 68% of a full rest. Day 31  06:00 (+4,68,116,116,ok
+2,47,mender,uncaring,6017,23,inn_pay,10644,09:24,16,101,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,16,16,ok
+2,47,mender,uncaring,6017,24,inn_pay,1545,01:45,94,101,A short night in a proper bed. A new day  with about 70% of a full rest. Day 25  06:00 (+4,70,94,94,ok
+2,47,mender,uncaring,6017,25,inn_pay,1655,03:35,100,106,A short night in a proper bed. A new day  with about 40% of a full rest. Day 26  06:00 (+2,40,100,100,ok
+2,47,mender,uncaring,6017,26,home_sleep,1353,22:33,12,106,You sleep soundly. A new day: energy full. Day 27  06:00 (+7 h 27 min) · ⚡ 12 → 106 (+94),100,106,106,ok
+2,47,mender,uncaring,6017,27,inn_pay,807,13:27,106,106,A proper bed. A new day: energy full. Day 28  06:00 (+16 h 33 min) · ⚡ 106 → 106 (+0),100,106,106,ok

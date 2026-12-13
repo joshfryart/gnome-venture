@@ -515,3 +515,80 @@ world,bot,role,profile,seed,first,day,clock,detail
 2,56,townsfolk,uncaring,6026,calling,18,20:30,brewroot
 2,58,homebody,lax,6028,pantry_added,18,06:00,
 2,43,fighter,lax,6013,stop_mended,19,10:20,Honeybrook
+2,44,fighter,uncaring,6014,job_step_deliver,19,15:35,
+2,45,mender,strict,6015,made_timber-plank,19,21:55,timber-plank-birch
+2,46,mender,lax,6016,journey_step_defeat,19,08:55,
+2,46,mender,lax,6016,village_quest_step,19,13:00,ca-v23-orchiddell
+2,47,mender,uncaring,6017,journey_step_defeat,19,09:05,
+2,51,palkeeper,strict,6021,level_10,19,07:20,
+2,51,palkeeper,strict,6021,first_craft,19,08:19,worm-tea
+2,51,palkeeper,strict,6021,first_cook,19,08:34,meadowsweet-tea
+2,51,palkeeper,strict,6021,first_alchemy,19,09:09,aug-hide-binding
+2,52,palkeeper,lax,6022,region_2,19,08:08,Larkbrook
+2,42,fighter,strict,6012,level_40,20,20:20,
+2,51,palkeeper,strict,6021,built_butterfly_bush,20,12:09,
+2,40,explorer,lax,6010,pick_bought,21,12:10,"Mossbottom, from Larkbrook"
+2,40,explorer,lax,6010,made_timber-plank,21,12:55,timber-plank-birch
+2,40,explorer,lax,6010,first_craft,21,12:55,timber-plank
+2,40,explorer,lax,6010,made_building-stone,21,20:00,building-stone
+2,40,explorer,lax,6010,journey_stage,21,21:45,chapter 22
+2,40,explorer,lax,6010,journey_stage_area2,21,21:45,chapter 22
+2,41,explorer,uncaring,6011,first_lair,21,16:00,
+2,41,explorer,uncaring,6011,entered_lair,21,16:00,Smokecap Caldera
+2,43,fighter,lax,6013,level_40,21,06:55,
+2,45,mender,strict,6015,journey_step_escort,21,15:18,
+2,45,mender,strict,6015,journey_step_help,21,15:48,
+2,47,mender,uncaring,6017,village_quest_step,20,20:57,ca-v22-frondthorpe
+2,50,trader,uncaring,6020,left_start_region,21,21:27,to region 2
+2,50,trader,uncaring,6020,region_2,21,21:27,Larkbrook
+2,52,palkeeper,lax,6022,built_ladybird_lodge,21,11:53,
+2,52,palkeeper,lax,6022,first_alchemy,21,12:37,aug-ooze-salve
+2,52,palkeeper,lax,6022,first_craft,21,13:31,beeswax-candles
+2,52,palkeeper,lax,6022,first_cook,21,15:51,meadowsweet-tea
+2,54,townsfolk,strict,6024,stop_mended,21,07:45,Poppyburrow
+2,55,townsfolk,lax,6025,level_10,21,15:21,
+2,58,homebody,lax,6028,built_compost_bin,21,06:00,
+2,58,homebody,lax,6028,compost_heap_fed,21,06:00,
+2,58,homebody,lax,6028,level_10,21,09:00,
+2,40,explorer,lax,6010,journey_step_escort,22,13:10,
+2,45,mender,strict,6015,stop_adopted,22,06:00,Meadowmere (area 2)
+2,45,mender,strict,6015,journey_step_defeat,22,06:30,
+2,57,homebody,strict,6027,level_10,22,06:00,
+2,57,homebody,strict,6027,job_step_deliver,22,14:15,
+2,45,mender,strict,6015,made_rope,23,17:07,rope-cottongrass
+2,48,trader,strict,6018,level_10,23,12:22,
+2,54,townsfolk,strict,6024,level_10,23,06:40,
+2,56,townsfolk,uncaring,6026,left_start_region,23,18:39,to region 2
+2,56,townsfolk,uncaring,6026,region_2,23,18:39,Larkbrook
+2,45,mender,strict,6015,mulched,24,13:42,
+2,45,mender,strict,6015,built_kitchen,24,13:42,
+2,45,mender,strict,6015,plan_meal_cooked,24,13:42,smoked-trout
+2,45,mender,strict,6015,village_quest_start,24,15:21,ca-v22-frondthorpe
+2,56,townsfolk,uncaring,6026,level_10,24,19:00,
+2,59,homebody,uncaring,6029,level_10,24,06:00,
+2,41,explorer,uncaring,6011,made_building-stone,25,14:10,building-stone-flint
+2,41,explorer,uncaring,6011,first_craft,25,14:10,building-stone
+2,41,explorer,uncaring,6011,made_timber-plank,25,14:55,timber-plank-birch
+2,41,explorer,uncaring,6011,journey_stage,25,15:55,chapter 22
+2,41,explorer,uncaring,6011,journey_stage_area2,25,15:55,chapter 22
+2,43,fighter,lax,6013,level_50,25,07:40,
+2,45,mender,strict,6015,first_cook,25,06:00,meadowsweet-tea
+2,46,mender,lax,6016,level_20,25,07:50,
+2,50,trader,uncaring,6020,region_1,25,08:30,Poppyburrow
+2,50,trader,uncaring,6020,level_10,25,15:30,
+2,53,palkeeper,uncaring,6023,built_quail_coop,25,10:40,
+2,59,homebody,uncaring,6029,built_beehive,25,08:00,
+2,41,explorer,uncaring,6011,made_rope,26,07:00,rope-cattail
+2,42,fighter,strict,6012,level_50,26,13:17,
+2,53,palkeeper,uncaring,6023,level_10,26,10:50,
+2,53,palkeeper,uncaring,6023,first_cook,26,11:20,wild-berry-jam
+2,53,palkeeper,uncaring,6023,first_alchemy,26,14:35,aug-wing-fletch
+2,53,palkeeper,uncaring,6023,first_craft,26,22:35,clay-loam
+2,58,homebody,lax,6028,hybrid_seed_found,26,06:00,hybrid seeds so far: 1
+2,41,explorer,uncaring,6011,journey_step_escort,27,14:30,
+2,44,fighter,uncaring,6014,level_30,28,06:45+3d,
+2,55,townsfolk,lax,6025,region_2,28,08:32,Larkbrook
+2,45,mender,strict,6015,village_quest_step,29,07:40,ca-v22-frondthorpe
+2,46,mender,lax,6016,stop_tier_1,29,17:25,Larkbrook (area 2)
+2,46,mender,lax,6016,stop_handed_back,29,17:40,Larkbrook
+2,47,mender,uncaring,6017,level_20,24,17:10,
