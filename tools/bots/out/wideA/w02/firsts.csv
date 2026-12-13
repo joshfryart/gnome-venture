@@ -599,3 +599,30 @@ world,bot,role,profile,seed,first,day,clock,detail
 2,45,mender,strict,6015,stop_handed_back,31,07:05,Meadowmere
 2,45,mender,strict,6015,level_20,31,21:59,
 2,45,mender,strict,6015,journey_step_deliver,32,12:10,
+2,50,trader,uncaring,6020,job_step_hand_in,33,10:26,
+2,56,townsfolk,uncaring,6026,region_1,33,20:05,Poppyburrow
+2,50,trader,uncaring,6020,region_5,34,08:36,Windbottom
+2,55,townsfolk,lax,6025,pick_bought,34,10:15,"Mossbottom, from Maizehollow Market"
+2,46,mender,lax,6016,journey_step_deliver,35,18:25,
+2,46,mender,lax,6016,job_step_finish,36,12:00,
+2,56,townsfolk,uncaring,6026,region_5,36,08:39,Windbottom
+2,56,townsfolk,uncaring,6026,pick_bought,36,08:39,"Mossbottom, from Windbottom"
+2,56,townsfolk,uncaring,6026,made_building-stone,36,13:54,building-stone-flint
+2,56,townsfolk,uncaring,6026,first_craft,36,13:54,building-stone
+2,56,townsfolk,uncaring,6026,journey_stage,36,14:24,chapter 22
+2,56,townsfolk,uncaring,6026,journey_stage_area2,36,14:24,chapter 22
+2,56,townsfolk,uncaring,6026,axe_bought,36,14:24,"Mossbottom, from Windbottom"
+2,56,townsfolk,uncaring,6026,made_timber-plank,36,20:34,timber-plank-birch
+2,44,fighter,uncaring,6014,level_40,32,00:35+2d,
+2,47,mender,uncaring,6017,first_lair,37,09:10,
+2,47,mender,uncaring,6017,entered_lair,37,09:10,Smokecap Caldera
+2,47,mender,uncaring,6017,lair_boss_beaten,37,09:10,boss-lm-ca-4-lair-smokecap-caldera
+2,48,trader,strict,6018,job_step_hand_in,37,08:25,
+2,51,palkeeper,strict,6021,compost_heap_fed,37,11:03,
+2,54,townsfolk,strict,6024,pick_bought,37,12:35,"Mossbottom, from Meadowmere"
+2,54,townsfolk,strict,6024,made_building-stone,37,16:15,building-stone-flint
+2,54,townsfolk,strict,6024,first_craft,37,16:15,building-stone
+2,54,townsfolk,strict,6024,journey_stage,37,16:45,chapter 22
+2,54,townsfolk,strict,6024,journey_stage_area2,37,16:45,chapter 22
+2,54,townsfolk,strict,6024,axe_bought,37,17:25,"Mossbottom, from Meadowmere"
+2,56,townsfolk,uncaring,6026,job_step_hand_in,37,17:45,
