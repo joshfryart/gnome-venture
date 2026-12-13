@@ -402,3 +402,162 @@ world,bot,role,profile,seed,first,day,clock,detail
 3,66,cook,strict,9006,calling,9,10:15,wayfinder
 3,68,cook,uncaring,9008,made_timber-plank,9,08:40,timber-plank-birch
 3,68,cook,uncaring,9008,first_craft,9,08:40,timber-plank
+3,75,mender,strict,9015,job_step_deliver,9,18:35,
+3,76,mender,lax,9016,level_10,9,19:20,
+3,77,mender,uncaring,9017,stop_mended,9,15:15,Cloverholt
+3,77,mender,uncaring,9017,mulched,9,15:55,
+3,79,trader,lax,9019,level_5,9,15:30,
+3,60,generalist,strict,9000,region_5,10,19:16,Windbottom
+3,61,generalist,lax,9001,region_1,10,07:20,Poppyburrow
+3,61,generalist,lax,9001,region_5,10,18:50,Windbottom
+3,62,generalist,uncaring,9002,job_step_hand_in,10,12:50,
+3,62,generalist,uncaring,9002,jigsaw_solved_advanced,10,15:00,jig-coralscatter in 864 s
+3,63,gardener,strict,9003,region_1,10,11:50,Poppyburrow
+3,63,gardener,strict,9003,first_stop_job,10,12:50,_job_work at Poppyburrow
+3,63,gardener,strict,9003,level_5,10,13:40,
+3,63,gardener,strict,9003,built_kitchen,10,13:40,
+3,63,gardener,strict,9003,axe_bought,10,13:40,
+3,67,cook,lax,9007,place_found,10,08:35,Snowcombe (village)
+3,67,cook,lax,9007,job_step_hand_in,10,13:40,
+3,68,cook,uncaring,9008,job_step_deliver,10,08:40,
+3,68,cook,uncaring,9008,first_cook,10,08:40,meadowsweet-tea
+3,70,explorer,lax,9010,level_5,10,06:30,
+3,72,fighter,strict,9012,level_20,10,15:00,
+3,74,fighter,uncaring,9014,calling_start,10,06:00,rootwarden
+3,75,mender,strict,9015,soil_improved,10,21:05,
+3,75,mender,strict,9015,mulched,10,21:05,
+3,76,mender,lax,9016,job_step_hand_in,10,13:20,
+3,79,trader,lax,9019,calling,10,06:44,wayfinder
+3,60,generalist,strict,9000,job_step_hand_in,11,06:40,
+3,61,generalist,lax,9001,pantry_added,11,08:25,
+3,61,generalist,lax,9001,first_delve,11,18:40,
+3,61,generalist,lax,9001,entered_delve,11,18:40,Beaverdam Tunnels
+3,63,gardener,strict,9003,made_timber-plank,11,07:00,timber-plank-birch
+3,63,gardener,strict,9003,first_craft,11,07:00,timber-plank
+3,63,gardener,strict,9003,mulched,11,07:00,
+3,63,gardener,strict,9003,job_step_hand_in,11,07:30,
+3,63,gardener,strict,9003,calling,11,07:30,wayfinder
+3,67,cook,lax,9007,calling,11,10:10,brewroot
+3,68,cook,uncaring,9008,built_rain_barrel,11,11:15,
+3,69,explorer,strict,9009,stop_mended,11,08:00,Honeybrook
+3,69,explorer,strict,9009,region_5,11,13:30,Windbottom
+3,70,explorer,lax,9010,calling,11,06:30,rootwarden
+3,74,fighter,uncaring,9014,first_lair,11,19:50,
+3,74,fighter,uncaring,9014,entered_lair,11,19:50,Den of the Great White Owl
+3,74,fighter,uncaring,9014,lair_boss_beaten,11,19:50,boss-lm-na-4-lair-den-of-the-great-white-owl
+3,75,mender,strict,9015,level_10,11,08:38,
+3,78,trader,strict,9018,calling,11,06:50,bloomcaller
+3,61,generalist,lax,9001,level_10,12,11:50,
+3,62,generalist,uncaring,9002,calling,12,09:10,brewroot
+3,62,generalist,uncaring,9002,first_alchemy,12,22:50,healing-potion
+3,66,cook,strict,9006,job_step_hand_in,12,10:14,
+3,67,cook,lax,9007,left_start_region,12,11:25,to region 2
+3,67,cook,lax,9007,region_2,12,11:25,Larkbrook
+3,67,cook,lax,9007,first_alchemy,12,17:25,aug-wing-fletch
+3,68,cook,uncaring,9008,sleep_away_from_home,13,06:00,inn_pay at The Maplewold Market
+3,69,explorer,strict,9009,first_delve,12,13:50,
+3,69,explorer,strict,9009,entered_delve,12,13:50,Sea-cave Smugglers' Run
+3,69,explorer,strict,9009,job_step_hand_in,12,14:20,
+3,70,explorer,lax,9010,left_start_region,12,00:55+1d,to region 2
+3,70,explorer,lax,9010,region_2,12,00:55+1d,Larkbrook
+3,70,explorer,lax,9010,sleep_away_from_home,13,06:00,inn_pay at Larkbrook
+3,73,fighter,lax,9013,level_30,12,19:20,
+3,77,mender,uncaring,9017,level_10,12,09:10,
+3,77,mender,uncaring,9017,job_step_hand_in,12,16:35,
+3,79,trader,lax,9019,job_step_deliver,12,19:58,
+3,60,generalist,strict,9000,level_10,13,08:19,
+3,64,gardener,lax,9004,calling,13,20:40,bloomcaller
+3,66,cook,strict,9006,built_tool_shed,13,18:05,
+3,74,fighter,uncaring,9014,level_20,13,14:15,
+3,60,generalist,strict,9000,built_tool_shed,14,08:29,
+3,60,generalist,strict,9000,built_compost_bin,14,09:04,
+3,60,generalist,strict,9000,compost_heap_fed,14,09:04,
+3,60,generalist,strict,9000,built_worm_farm,14,09:14,
+3,60,generalist,strict,9000,axe_bought,14,12:59,"Mossbottom, from Poppyburrow"
+3,60,generalist,strict,9000,made_timber-plank,14,13:44,timber-plank-log
+3,61,generalist,lax,9001,first_lair,14,22:50,
+3,61,generalist,lax,9001,entered_lair,14,22:50,Den of the Great White Owl
+3,61,generalist,lax,9001,lair_boss_beaten,14,22:50,boss-lm-na-4-lair-den-of-the-great-white-owl
+3,62,generalist,uncaring,9002,left_start_region,14,14:49,to region 2
+3,62,generalist,uncaring,9002,region_2,14,14:49,Larkbrook
+3,68,cook,uncaring,9008,level_5,14,06:15,
+3,68,cook,uncaring,9008,job_step_hand_in,14,15:00,
+3,69,explorer,strict,9009,job_step_deliver,14,13:30,
+3,72,fighter,strict,9012,stop_mended,14,21:55,Cloverholt
+3,76,mender,lax,9016,pick_bought,14,07:35,"Mossbottom, from Hollowknoll"
+3,76,mender,lax,9016,axe_bought,14,07:35,"Mossbottom, from Hollowknoll"
+3,76,mender,lax,9016,made_timber-plank,14,10:50,timber-plank-log
+3,76,mender,lax,9016,first_craft,14,10:50,timber-plank
+3,76,mender,lax,9016,made_building-stone,14,16:35,building-stone-flint
+3,76,mender,lax,9016,journey_stage,14,18:40,chapter 22
+3,76,mender,lax,9016,journey_stage_area2,14,18:40,chapter 22
+3,62,generalist,uncaring,9002,region_1,15,09:00,Poppyburrow
+3,63,gardener,strict,9003,stop_mended,15,13:25,Poppyburrow
+3,64,gardener,lax,9004,region_1,15,08:20,Honeybrook
+3,64,gardener,lax,9004,mulched,15,08:20,
+3,65,gardener,uncaring,9005,level_5,15,09:15,
+3,68,cook,uncaring,9008,first_alchemy,15,10:35,aug-ooze-salve
+3,70,explorer,lax,9010,first_delve,15,21:00,
+3,70,explorer,lax,9010,entered_delve,15,21:00,Jaguar Root Caves
+3,71,explorer,uncaring,9011,calling,15,17:45,wayfinder
+3,72,fighter,strict,9012,level_30,15,06:40,
+3,76,mender,lax,9016,made_rope,15,10:45,rope-cattail
+3,61,generalist,lax,9001,built_tool_shed,16,07:20,
+3,61,generalist,lax,9001,built_worm_farm,16,07:20,
+3,62,generalist,uncaring,9002,first_delve,16,09:05,
+3,62,generalist,uncaring,9002,entered_delve,16,09:05,Jaguar Root Caves
+3,65,gardener,uncaring,9005,job_step_deliver,16,08:30,
+3,67,cook,lax,9007,region_1,16,09:10,Poppyburrow
+3,70,explorer,lax,9010,region_1,16,08:30,Poppyburrow
+3,71,explorer,uncaring,9011,first_delve,16,07:20,
+3,71,explorer,uncaring,9011,entered_delve,16,07:20,Beaverdam Tunnels
+3,74,fighter,uncaring,9014,job_step_deliver,16,17:20,
+3,75,mender,strict,9015,pick_bought,16,12:20,"Mossbottom, from Mistmoor Market"
+3,75,mender,strict,9015,axe_bought,16,12:20,"Mossbottom, from Mistmoor Market"
+3,75,mender,strict,9015,made_building-stone,16,15:20,building-stone
+3,75,mender,strict,9015,first_craft,16,15:20,building-stone
+3,75,mender,strict,9015,journey_stage,16,16:35,chapter 22
+3,75,mender,strict,9015,journey_stage_area2,16,16:35,chapter 22
+3,76,mender,lax,9016,journey_step_escort,16,11:35,
+3,76,mender,lax,9016,journey_step_help,16,11:35,
+3,77,mender,uncaring,9017,pick_bought,16,08:00,"Mossbottom, from Poppyburrow"
+3,77,mender,uncaring,9017,axe_bought,16,08:00,"Mossbottom, from Poppyburrow"
+3,77,mender,uncaring,9017,made_building-stone,16,12:30,building-stone-flint
+3,77,mender,uncaring,9017,first_craft,16,12:30,building-stone
+3,77,mender,uncaring,9017,journey_stage,16,17:20,chapter 22
+3,77,mender,uncaring,9017,journey_stage_area2,16,17:20,chapter 22
+3,61,generalist,lax,9001,pick_bought,17,06:00,"Mossbottom, from Honeybrook"
+3,61,generalist,lax,9001,made_building-stone,17,09:00,building-stone-flint
+3,61,generalist,lax,9001,journey_stage,17,09:30,chapter 22
+3,61,generalist,lax,9001,journey_stage_area2,17,09:30,chapter 22
+3,61,generalist,lax,9001,made_rope,17,09:45,rope-cattail
+3,64,gardener,lax,9004,axe_bought,17,08:50,
+3,68,cook,uncaring,9008,pantry_added,17,07:05,
+3,69,explorer,strict,9009,level_10,17,10:20,
+3,70,explorer,lax,9010,first_lair,17,16:10,
+3,70,explorer,lax,9010,entered_lair,17,16:10,Den of the Great White Owl
+3,71,explorer,uncaring,9011,level_10,17,06:40,
+3,75,mender,strict,9015,made_timber-plank,17,14:45,timber-plank-birch
+3,76,mender,lax,9016,stop_adopted,17,11:32,Larkbrook (area 2)
+3,76,mender,lax,9016,village_quest_start,17,13:12,ca-v23-orchiddell
+3,76,mender,lax,9016,journey_step_deliver,17,15:47,
+3,77,mender,uncaring,9017,made_timber-plank,17,06:30,timber-plank-birch
+3,77,mender,uncaring,9017,stop_adopted,17,07:00,Poppynook (area 2)
+3,77,mender,uncaring,9017,journey_step_deliver,17,20:05,
+3,77,mender,uncaring,9017,journey_step_escort,17,20:05,
+3,62,generalist,uncaring,9002,level_10,18,00:50+1d,
+3,64,gardener,lax,9004,made_timber-plank,18,07:00,timber-plank-birch
+3,64,gardener,lax,9004,first_craft,18,07:00,timber-plank
+3,64,gardener,lax,9004,job_step_hand_in,18,12:50,
+3,65,gardener,uncaring,9005,calling,18,16:40,thornblade
+3,66,cook,strict,9006,level_10,18,07:05,
+3,66,cook,strict,9006,first_sight,18,15:04,pondmill
+3,68,cook,uncaring,9008,first_pantry,18,11:15,tempeh
+3,75,mender,strict,9015,built_kitchen,18,07:05,
+3,75,mender,strict,9015,plan_meal_cooked,18,07:05,garden-vegetable-soup
+3,75,mender,strict,9015,stop_adopted,18,10:59,Meadowmere (area 2)
+3,75,mender,strict,9015,journey_step_defeat,18,11:59,
+3,75,mender,strict,9015,first_cook,18,11:59,meadowsweet-tea
+3,75,mender,strict,9015,journey_step_escort,18,12:39,
+3,76,mender,lax,9016,built_kitchen,18,11:44,
+3,76,mender,lax,9016,plan_meal_cooked,18,11:44,potato-leek-soup
