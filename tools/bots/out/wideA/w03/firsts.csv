@@ -693,3 +693,29 @@ world,bot,role,profile,seed,first,day,clock,detail
 3,75,mender,strict,9015,village_quest_finish,34,11:25,ca-v22-frondthorpe
 3,67,cook,lax,9007,region_5,35,11:35,Windbottom
 3,67,cook,lax,9007,pantry_added,35,18:40,
+3,76,mender,lax,9016,village_quest_finish,35,22:10,ca-v23-orchiddell
+3,62,generalist,uncaring,9002,region_5,36,13:01,Windbottom
+3,67,cook,lax,9007,built_compost_bin,36,08:15,
+3,67,cook,lax,9007,compost_heap_fed,36,11:05,
+3,67,cook,lax,9007,first_pantry,36,12:05,yogurt
+3,63,gardener,strict,9003,built_compost_bin,37,18:22,
+3,63,gardener,strict,9003,compost_heap_fed,37,18:22,
+3,66,cook,strict,9006,calling_start,37,06:00,bloomcaller
+3,62,generalist,uncaring,9002,journey_step_deliver,40,21:50,
+3,69,explorer,strict,9009,made_building-stone,40,08:45,building-stone
+3,69,explorer,strict,9009,first_craft,40,08:45,building-stone
+3,69,explorer,strict,9009,journey_stage,40,10:30,chapter 22
+3,69,explorer,strict,9009,journey_stage_area2,40,10:30,chapter 22
+3,69,explorer,strict,9009,axe_bought,40,10:30,"Mossbottom, from Poppyburrow"
+3,69,explorer,strict,9009,made_timber-plank,40,11:15,timber-plank-oak
+3,74,fighter,uncaring,9014,level_40,38,17:45,
+3,77,mender,uncaring,9017,first_lair,40,13:00,
+3,77,mender,uncaring,9017,entered_lair,40,13:00,Smokecap Caldera
+3,77,mender,uncaring,9017,lair_boss_beaten,40,13:00,boss-lm-ca-4-lair-smokecap-caldera
+3,77,mender,uncaring,9017,job_step_finish,40,01:45+1d,
+3,69,explorer,strict,9009,made_rope,41,10:05,rope-cottongrass
+3,70,explorer,lax,9010,calling_start,41,06:00,wayfinder
+3,69,explorer,strict,9009,job_step_order,42,06:00,
+3,69,explorer,strict,9009,first_lair,42,12:35,
+3,69,explorer,strict,9009,entered_lair,42,12:35,Smokecap Caldera
+3,63,gardener,strict,9003,calling_start,43,06:00,thornblade
