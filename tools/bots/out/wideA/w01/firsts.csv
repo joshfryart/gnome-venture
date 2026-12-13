@@ -806,3 +806,19 @@ world,bot,role,profile,seed,first,day,clock,detail
 1,26,townsfolk,uncaring,3026,village_quest_start,129,07:00,ca-v23-orchiddell
 1,20,trader,uncaring,3020,level_30,130,19:14,
 1,31,generalist,lax,6001,lair_boss_beaten,130,14:35,boss-lm-nwe-4-lair-barrow-of-the-frost-toad
+1,23,palkeeper,uncaring,3023,level_20,136,09:30,
+1,32,generalist,uncaring,6002,compost_heap_fed,137,10:59+1d,
+1,23,palkeeper,uncaring,3023,compost_heap_fed,139,21:10,
+1,25,townsfolk,lax,3025,village_quest_start,139,12:50,ca-v22-frondthorpe
+1,36,cook,strict,6006,level_30,139,17:20,
+1,24,townsfolk,strict,3024,village_quest_start,140,18:55,ca-v23-orchiddell
+1,32,generalist,uncaring,6002,village_quest_start,140,20:58,ca-v41-stonethorpe
+1,32,generalist,uncaring,6002,level_30,141,14:45,
+1,26,townsfolk,uncaring,3026,village_quest_step,143,22:25,ca-v23-orchiddell
+1,37,cook,lax,6007,level_30,143,16:30,
+1,27,homebody,strict,3027,hybrid_seed_found,145,06:20,hybrid seeds so far: 1
+1,21,palkeeper,strict,3021,level_20,148,06:29,
+1,30,generalist,strict,6000,seal_2,148,06:00,Standing 78.8
+1,30,generalist,strict,6000,journey_stage_area5,148,11:24,chapter 26
+1,34,gardener,lax,6004,level_30,148,06:50,
+1,30,generalist,strict,6000,journey_step_help,149,08:42,
