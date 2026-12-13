@@ -415,3 +415,5 @@ world,bot,role,profile,seed,first,day,clock,detail
 1,18,townsfolk,lax,2018,journey_step_deliver,256,21:25,
 1,18,townsfolk,lax,2018,job_step_finish,256,21:25,
 1,10,generalist,lax,2010,job_step_order,261,15:14,
+1,10,generalist,lax,2010,region_7,267,15:32,Thistleburrow
+1,11,gardener,lax,2011,level_40,267,06:00,
