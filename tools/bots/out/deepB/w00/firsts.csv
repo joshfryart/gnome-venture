@@ -436,3 +436,8 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,0,generalist,strict,2000,seals_for_tier3,295,16:38,day 295
 0,6,trader,strict,2006,level_40,309,06:14,
 0,5,mender,strict,2005,level_50,356,06:50,
+0,1,gardener,strict,2001,level_40,360,08:09,
+0,0,generalist,strict,2000,region_6,361,07:19,Brinewick
+0,0,generalist,strict,2000,first_tier3_area,361,07:19,Brinewick (area 6)
+0,3,explorer,strict,2003,level_50,363,06:29,
+0,2,cook,strict,2002,level_50,364,12:10,
