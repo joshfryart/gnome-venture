@@ -4567,3 +4567,6 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 2,23,explorer,uncaring,2023,459,inn_pay,1520,01:20,380,380,A short night in a proper bed. A new day  with about 77% of a full rest. Day 460  06:00 (+,77,380,380,ok
 2,24,fighter,uncaring,2024,459,inn_pay,1660,03:40,223,223,A short night in a proper bed. A new day  with about 38% of a full rest. Day 460  06:00 (+,38,223,223,ok
 2,26,trader,uncaring,2026,459,inn_chores,1468,00:28,278,278,A short night after the chores. A new day  with about 42% of a full rest. Day 460  06:00 (,42,278,278,ok
+2,27,palkeeper,uncaring,2027,459,inn_chores,1445,00:05,209,209,A short night after the chores. A new day  with about 48% of a full rest. Day 460  06:00 (,48,209,209,ok
+2,28,townsfolk,uncaring,2028,459,inn_pay,1525,01:25,269,269,A short night in a proper bed. A new day  with about 76% of a full rest. Day 460  06:00 (+,76,269,269,ok
+2,29,homebody,uncaring,2029,459,inn_chores,1485,00:45,163,165,A short night after the chores. A new day  with about 37% of a full rest. Day 460  06:00 (,37,163,163,ok

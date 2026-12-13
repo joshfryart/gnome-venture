@@ -2348,3 +2348,4 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 0,18,trader,strict,3018,118,inn_chores,1095,18:15,126,130,You swept and stacked all evening  then slept well. A new day: energy full. Day 119  06:00,100,130,130,ok
 0,19,trader,lax,3019,118,inn_chores,1445,00:05,147,147,A short night after the chores. A new day  with about 48% of a full rest. Day 119  06:00 (,48,147,147,ok
 0,0,generalist,strict,3000,119,inn_pay,1304,21:44,162,190,A proper bed. A new day: energy full. Day 120  06:00 (+8 h 16 min) · ⚡ 162 → 190 (+28) · ❤,100,190,190,ok
+0,1,generalist,lax,3001,119,inn_pay,1540,01:40,119,119,A short night in a proper bed. A new day  with about 72% of a full rest. Day 120  06:00 (+,72,119,119,ok
