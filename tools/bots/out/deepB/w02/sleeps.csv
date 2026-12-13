@@ -4453,3 +4453,117 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 2,21,gardener,uncaring,2021,448,home_sleep,1735,04:55,279,279,A short night in bed. A new day  with about 18% of a full rest. Day 449  06:00 (+1 h 5 min,18,279,279,ok
 2,22,cook,uncaring,2022,447,inn_pay,1880,07:20,255,263,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,255,255,ok
 2,22,cook,uncaring,2022,448,inn_pay,1495,00:55,263,263,A short night in a proper bed. A new day  with about 84% of a full rest. Day 449  06:00 (+,84,263,263,ok
+2,23,explorer,uncaring,2023,447,inn_pay,1989,09:09,360,375,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,360,360,ok
+2,23,explorer,uncaring,2023,448,inn_pay,1539,01:39,372,375,A short night in a proper bed. A new day  with about 72% of a full rest. Day 449  06:00 (+,72,372,372,ok
+2,24,fighter,uncaring,2024,447,inn_pay,2600,19:20,223,223,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,223,223,ok
+2,24,fighter,uncaring,2024,448,inn_pay,1700,04:20,218,223,A short night in a proper bed. A new day  with about 27% of a full rest. Day 449  06:00 (+,27,218,218,ok
+2,26,trader,uncaring,2026,448,inn_pay,1630,03:10,273,273,A short night in a proper bed. A new day  with about 47% of a full rest. Day 449  06:00 (+,47,273,273,ok
+2,27,palkeeper,uncaring,2027,448,inn_chores,1440,00:00,205,209,A short night after the chores. A new day  with about 50% of a full rest. Day 449  06:00 (,50,205,205,ok
+2,28,townsfolk,uncaring,2028,448,home_sleep,1558,01:58,263,263,A short night in bed. A new day  with about 67% of a full rest. Day 449  06:00 (+4 h 2 min,67,263,263,ok
+2,29,homebody,uncaring,2029,448,inn_chores,1445,00:05,160,160,A short night after the chores. A new day  with about 48% of a full rest. Day 449  06:00 (,48,160,160,ok
+2,20,generalist,uncaring,2020,449,inn_pay,1458,00:18,412,412,A short night in a proper bed. A new day  with about 95% of a full rest. Day 450  06:00 (+,95,412,412,ok
+2,21,gardener,uncaring,2021,449,home_sleep,1525,01:25,284,284,A short night in bed. A new day  with about 76% of a full rest. Day 450  06:00 (+4 h 35 mi,76,284,284,ok
+2,25,mender,uncaring,2025,444,inn_pay,7936,12:16,111,186,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,111,111,ok
+2,25,mender,uncaring,2025,445,inn_pay,1797,05:57,180,186,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,180,180,ok
+2,25,mender,uncaring,2025,446,inn_pay,4563,04:03,186,186,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,186,186,ok
+2,25,mender,uncaring,2025,447,inn_pay,1743,05:03,186,186,A short night in a proper bed. A new day  with about 15% of a full rest. Day 448  06:00 (+,15,186,186,ok
+2,25,mender,uncaring,2025,448,inn_pay,2712,21:12,186,186,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,186,186,ok
+2,25,mender,uncaring,2025,449,inn_pay,1785,05:45,178,186,A short night in a proper bed. A new day  with about 4% of a full rest. Day 450  06:00 (+1,4,178,178,ok
+2,26,trader,uncaring,2026,449,inn_chores,1549,01:49,273,273,A short night after the chores. A new day  with about 19% of a full rest. Day 450  06:00 (,19,273,273,ok
+2,27,palkeeper,uncaring,2027,449,inn_chores,1530,01:30,209,209,A short night after the chores. A new day  with about 25% of a full rest. Day 450  06:00 (,25,209,209,ok
+2,28,townsfolk,uncaring,2028,449,home_sleep,1448,00:08,261,263,A short night in bed. A new day  with about 97% of a full rest. Day 450  06:00 (+5 h 52 mi,97,261,261,ok
+2,29,homebody,uncaring,2029,449,inn_chores,1540,01:40,160,160,A short night after the chores. A new day  with about 22% of a full rest. Day 450  06:00 (,22,160,160,ok
+2,20,generalist,uncaring,2020,450,inn_pay,1525,01:25,412,412,A short night in a proper bed. A new day  with about 76% of a full rest. Day 451  06:00 (+,76,412,412,ok
+2,21,gardener,uncaring,2021,450,home_sleep,1441,00:01,284,284,A short night in bed. A new day  with about 99% of a full rest. Day 451  06:00 (+5 h 59 mi,99,284,284,ok
+2,24,fighter,uncaring,2024,449,inn_pay,2460,17:00,223,223,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,223,223,ok
+2,26,trader,uncaring,2026,450,inn_chores,1440,00:00,273,273,A short night after the chores. A new day  with about 50% of a full rest. Day 451  06:00 (,50,273,273,ok
+2,27,palkeeper,uncaring,2027,450,inn_chores,1527,01:27,209,209,A short night after the chores. A new day  with about 25% of a full rest. Day 451  06:00 (,25,209,209,ok
+2,28,townsfolk,uncaring,2028,450,home_sleep,1500,01:00,263,263,A short night in bed. A new day  with about 83% of a full rest. Day 451  06:00 (+5 h) · ⚡ ,83,263,263,ok
+2,29,homebody,uncaring,2029,450,inn_chores,1550,01:50,160,160,A short night after the chores. A new day  with about 19% of a full rest. Day 451  06:00 (,19,160,160,ok
+2,20,generalist,uncaring,2020,451,inn_pay,1455,00:15,417,419,A short night in a proper bed. A new day  with about 95% of a full rest. Day 452  06:00 (+,95,417,417,ok
+2,21,gardener,uncaring,2021,451,home_sleep,1550,01:50,284,284,A short night in bed. A new day  with about 69% of a full rest. Day 452  06:00 (+4 h 10 mi,69,284,284,ok
+2,22,cook,uncaring,2022,449,inn_pay,4563,04:03,263,263,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,263,263,ok
+2,22,cook,uncaring,2022,450,inn_pay,1575,02:15,259,263,A short night in a proper bed. A new day  with about 62% of a full rest. Day 451  06:00 (+,62,259,259,ok
+2,22,cook,uncaring,2022,451,inn_pay,1675,03:55,264,264,A short night in a proper bed. A new day  with about 34% of a full rest. Day 452  06:00 (+,34,264,264,ok
+2,24,fighter,uncaring,2024,450,inn_pay,2070,10:30,205,223,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,205,205,ok
+2,25,mender,uncaring,2025,450,inn_pay,2514,17:54,186,186,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,186,186,ok
+2,26,trader,uncaring,2026,451,inn_chores,1440,00:00,273,273,A short night after the chores. A new day  with about 50% of a full rest. Day 452  06:00 (,50,273,273,ok
+2,27,palkeeper,uncaring,2027,451,inn_chores,1520,01:20,209,209,A short night after the chores. A new day  with about 27% of a full rest. Day 452  06:00 (,27,209,209,ok
+2,28,townsfolk,uncaring,2028,451,home_sleep,1478,00:38,264,268,A short night in bed. A new day  with about 89% of a full rest. Day 452  06:00 (+5 h 22 mi,89,264,264,ok
+2,29,homebody,uncaring,2029,451,inn_chores,1530,01:30,160,160,A short night after the chores. A new day  with about 25% of a full rest. Day 452  06:00 (,25,160,160,ok
+2,20,generalist,uncaring,2020,452,inn_pay,1704,04:24,415,417,A short night in a proper bed. A new day  with about 26% of a full rest. Day 453  06:00 (+,26,415,415,ok
+2,21,gardener,uncaring,2021,452,home_sleep,1500,01:00,284,284,A short night in bed. A new day  with about 83% of a full rest. Day 453  06:00 (+5 h) · ⚡ ,83,284,284,ok
+2,23,explorer,uncaring,2023,449,inn_pay,5223,15:03,375,375,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,375,375,ok
+2,23,explorer,uncaring,2023,450,inn_chores,1858,06:58,375,375,You lay down after the chores with no night left. A new day  but no energy or health back.,0,375,375,ok
+2,23,explorer,uncaring,2023,451,inn_pay,1481,00:41,372,376,A short night in a proper bed. A new day  with about 88% of a full rest. Day 452  06:00 (+,88,372,372,ok
+2,23,explorer,uncaring,2023,452,inn_pay,1440,00:00,375,375,A proper bed. A new day: energy full. Day 453  06:00 (+6 h) · ⚡ 375 → 375 (+0) · ❤️ +156 h,100,375,375,ok
+2,24,fighter,uncaring,2024,451,inn_pay,2120,11:20,223,223,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,223,223,ok
+2,26,trader,uncaring,2026,452,inn_chores,1468,00:28,274,273,A short night after the chores. A new day  with about 42% of a full rest. Day 453  06:00 (,42,274,274,ok
+2,27,palkeeper,uncaring,2027,452,inn_chores,1505,01:05,209,209,A short night after the chores. A new day  with about 31% of a full rest. Day 453  06:00 (,31,209,209,ok
+2,28,townsfolk,uncaring,2028,452,home_sleep,1468,00:28,268,268,A short night in bed. A new day  with about 92% of a full rest. Day 453  06:00 (+5 h 32 mi,92,268,268,ok
+2,29,homebody,uncaring,2029,452,inn_chores,1455,00:15,160,160,A short night after the chores. A new day  with about 45% of a full rest. Day 453  06:00 (,45,160,160,ok
+2,20,generalist,uncaring,2020,453,inn_pay,1553,01:53,414,417,A short night in a proper bed. A new day  with about 68% of a full rest. Day 454  06:00 (+,68,414,414,ok
+2,21,gardener,uncaring,2021,453,home_sleep,1660,03:40,280,284,A short night in bed. A new day  with about 38% of a full rest. Day 454  06:00 (+2 h 20 mi,38,280,280,ok
+2,22,cook,uncaring,2022,452,inn_pay,1933,08:13,260,263,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,260,260,ok
+2,24,fighter,uncaring,2024,452,inn_pay,2000,09:20,207,223,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,207,207,ok
+2,24,fighter,uncaring,2024,453,inn_pay,1540,01:40,223,223,A short night in a proper bed. A new day  with about 72% of a full rest. Day 454  06:00 (+,72,223,223,ok
+2,25,mender,uncaring,2025,451,inn_pay,3283,06:43,186,186,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,186,186,ok
+2,25,mender,uncaring,2025,452,inn_pay,2460,17:00,186,186,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,186,186,ok
+2,26,trader,uncaring,2026,453,inn_chores,1715,04:35,273,273,You lay down after the chores with no night left. A new day  but no energy or health back.,0,273,273,ok
+2,27,palkeeper,uncaring,2027,453,inn_chores,1440,00:00,209,209,A short night after the chores. A new day  with about 50% of a full rest. Day 454  06:00 (,50,209,209,ok
+2,28,townsfolk,uncaring,2028,453,home_sleep,1470,00:30,260,268,A short night in bed. A new day  with about 91% of a full rest. Day 454  06:00 (+5 h 30 mi,91,260,260,ok
+2,29,homebody,uncaring,2029,453,inn_chores,1500,01:00,160,160,A short night after the chores. A new day  with about 33% of a full rest. Day 454  06:00 (,33,160,160,ok
+2,20,generalist,uncaring,2020,454,inn_pay,1510,01:10,418,418,A short night in a proper bed. A new day  with about 80% of a full rest. Day 455  06:00 (+,80,418,418,ok
+2,21,gardener,uncaring,2021,454,home_sleep,1508,01:08,284,284,A short night in bed. A new day  with about 81% of a full rest. Day 455  06:00 (+4 h 52 mi,81,284,284,ok
+2,22,cook,uncaring,2022,453,inn_pay,1900,07:40,258,263,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,258,258,ok
+2,23,explorer,uncaring,2023,453,inn_pay,2420,16:20,373,375,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,373,373,ok
+2,24,fighter,uncaring,2024,454,inn_pay,1720,04:40,223,223,A short night in a proper bed. A new day  with about 22% of a full rest. Day 455  06:00 (+,22,223,223,ok
+2,25,mender,uncaring,2025,453,inn_pay,2152,11:52,186,186,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,186,186,ok
+2,26,trader,uncaring,2026,454,inn_chores,1495,00:55,273,273,A short night after the chores. A new day  with about 34% of a full rest. Day 455  06:00 (,34,273,273,ok
+2,27,palkeeper,uncaring,2027,454,inn_chores,1520,01:20,204,209,A short night after the chores. A new day  with about 27% of a full rest. Day 455  06:00 (,27,204,204,ok
+2,28,townsfolk,uncaring,2028,454,home_sleep,1458,00:18,268,268,A short night in bed. A new day  with about 95% of a full rest. Day 455  06:00 (+5 h 42 mi,95,268,268,ok
+2,29,homebody,uncaring,2029,454,inn_chores,1460,00:20,160,160,A short night after the chores. A new day  with about 44% of a full rest. Day 455  06:00 (,44,160,160,ok
+2,20,generalist,uncaring,2020,455,inn_pay,1535,01:35,418,418,A short night in a proper bed. A new day  with about 73% of a full rest. Day 456  06:00 (+,73,418,418,ok
+2,21,gardener,uncaring,2021,455,home_sleep,1565,02:05,284,284,A short night in bed. A new day  with about 65% of a full rest. Day 456  06:00 (+3 h 55 mi,65,284,284,ok
+2,22,cook,uncaring,2022,454,inn_pay,1858,06:58,257,263,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,257,257,ok
+2,23,explorer,uncaring,2023,454,inn_pay,2565,18:45,374,381,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,374,374,ok
+2,25,mender,uncaring,2025,454,inn_pay,2119,11:19,174,186,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,174,174,ok
+2,26,trader,uncaring,2026,455,inn_chores,1455,00:15,272,273,A short night after the chores. A new day  with about 45% of a full rest. Day 456  06:00 (,45,272,272,ok
+2,27,palkeeper,uncaring,2027,455,inn_chores,1520,01:20,209,209,A short night after the chores. A new day  with about 27% of a full rest. Day 456  06:00 (,27,209,209,ok
+2,28,townsfolk,uncaring,2028,455,home_sleep,1508,01:08,268,268,A short night in bed. A new day  with about 81% of a full rest. Day 456  06:00 (+4 h 52 mi,81,268,268,ok
+2,29,homebody,uncaring,2029,455,inn_chores,1545,01:45,160,160,A short night after the chores. A new day  with about 20% of a full rest. Day 456  06:00 (,20,160,160,ok
+2,20,generalist,uncaring,2020,456,inn_pay,1648,03:28,423,423,A short night in a proper bed. A new day  with about 42% of a full rest. Day 457  06:00 (+,42,423,423,ok
+2,21,gardener,uncaring,2021,456,home_sleep,1448,00:08,284,284,A short night in bed. A new day  with about 97% of a full rest. Day 457  06:00 (+5 h 52 mi,97,284,284,ok
+2,22,cook,uncaring,2022,456,inn_chores,360,06:00,255,263,You swept and stacked all evening  then slept well. A new day: energy full. Day 457  06:00,100,263,263,ok
+2,23,explorer,uncaring,2023,455,inn_pay,2245,13:25,380,380,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,380,380,ok
+2,23,explorer,uncaring,2023,456,inn_pay,1504,01:04,380,380,A short night in a proper bed. A new day  with about 82% of a full rest. Day 457  06:00 (+,82,380,380,ok
+2,24,fighter,uncaring,2024,455,inn_pay,2840,23:20,223,223,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,223,223,ok
+2,26,trader,uncaring,2026,456,inn_chores,1461,00:21,278,278,A short night after the chores. A new day  with about 44% of a full rest. Day 457  06:00 (,44,278,278,ok
+2,27,palkeeper,uncaring,2027,456,inn_chores,1445,00:05,209,209,A short night after the chores. A new day  with about 48% of a full rest. Day 457  06:00 (,48,209,209,ok
+2,28,townsfolk,uncaring,2028,456,home_sleep,1500,01:00,268,268,A short night in bed. A new day  with about 83% of a full rest. Day 457  06:00 (+5 h) · ⚡ ,83,268,268,ok
+2,29,homebody,uncaring,2029,456,inn_chores,1445,00:05,160,160,A short night after the chores. A new day  with about 48% of a full rest. Day 457  06:00 (,48,160,160,ok
+2,20,generalist,uncaring,2020,457,inn_pay,1453,00:13,423,423,A short night in a proper bed. A new day  with about 96% of a full rest. Day 458  06:00 (+,96,423,423,ok
+2,21,gardener,uncaring,2021,457,home_sleep,1448,00:08,284,284,A short night in bed. A new day  with about 97% of a full rest. Day 458  06:00 (+5 h 52 mi,97,284,284,ok
+2,22,cook,uncaring,2022,457,inn_chores,1560,02:00,259,264,A short night after the chores. A new day  with about 16% of a full rest. Day 458  06:00 (,16,259,259,ok
+2,23,explorer,uncaring,2023,457,inn_pay,1504,01:04,380,380,A short night in a proper bed. A new day  with about 82% of a full rest. Day 458  06:00 (+,82,380,380,ok
+2,24,fighter,uncaring,2024,456,inn_pay,2880,00:00,224,224,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,224,224,ok
+2,24,fighter,uncaring,2024,457,inn_pay,1780,05:40,219,223,A short night in a proper bed. A new day  with about 5% of a full rest. Day 458  06:00 (+2,5,219,219,ok
+2,26,trader,uncaring,2026,457,inn_chores,1520,01:20,278,278,A short night after the chores. A new day  with about 27% of a full rest. Day 458  06:00 (,27,278,278,ok
+2,27,palkeeper,uncaring,2027,457,inn_chores,1505,01:05,209,209,A short night after the chores. A new day  with about 31% of a full rest. Day 458  06:00 (,31,209,209,ok
+2,28,townsfolk,uncaring,2028,457,inn_pay,1496,00:56,269,269,A short night in a proper bed. A new day  with about 84% of a full rest. Day 458  06:00 (+,84,269,269,ok
+2,29,homebody,uncaring,2029,457,inn_chores,1490,00:50,160,160,A short night after the chores. A new day  with about 36% of a full rest. Day 458  06:00 (,36,160,160,ok
+2,20,generalist,uncaring,2020,458,inn_pay,1550,01:50,421,423,A short night in a proper bed. A new day  with about 69% of a full rest. Day 459  06:00 (+,69,421,421,ok
+2,21,gardener,uncaring,2021,458,home_sleep,1440,00:00,284,284,You sleep soundly. A new day: energy full. Day 459  06:00 (+6 h) · ⚡ 284 → 284 (+0) · ❤️ +,100,284,284,ok
+2,22,cook,uncaring,2022,458,inn_chores,1783,05:43,254,264,You lay down after the chores with no night left. A new day  but no energy or health back.,0,254,254,ok
+2,23,explorer,uncaring,2023,458,inn_pay,1495,00:55,380,380,A short night in a proper bed. A new day  with about 84% of a full rest. Day 459  06:00 (+,84,380,380,ok
+2,24,fighter,uncaring,2024,458,inn_pay,1780,05:40,210,223,A short night in a proper bed. A new day  with about 5% of a full rest. Day 459  06:00 (+2,5,210,210,ok
+2,26,trader,uncaring,2026,458,inn_chores,1490,00:50,278,278,A short night after the chores. A new day  with about 36% of a full rest. Day 459  06:00 (,36,278,278,ok
+2,27,palkeeper,uncaring,2027,458,inn_chores,1520,01:20,209,209,A short night after the chores. A new day  with about 27% of a full rest. Day 459  06:00 (,27,209,209,ok
+2,28,townsfolk,uncaring,2028,458,inn_pay,1473,00:33,268,268,A short night in a proper bed. A new day  with about 90% of a full rest. Day 459  06:00 (+,90,268,268,ok
+2,29,homebody,uncaring,2029,458,inn_chores,1445,00:05,165,165,A short night after the chores. A new day  with about 48% of a full rest. Day 459  06:00 (,48,165,165,ok
+2,20,generalist,uncaring,2020,459,inn_pay,1523,01:23,420,423,A short night in a proper bed. A new day  with about 76% of a full rest. Day 460  06:00 (+,76,420,420,ok
+2,21,gardener,uncaring,2021,459,home_sleep,1483,00:43,284,284,A short night in bed. A new day  with about 88% of a full rest. Day 460  06:00 (+5 h 17 mi,88,284,284,ok
+2,22,cook,uncaring,2022,459,inn_chores,1615,02:55,261,263,A short night after the chores. A new day  with about 1% of a full rest. Day 460  06:00 (+,1,261,261,ok
+2,23,explorer,uncaring,2023,459,inn_pay,1520,01:20,380,380,A short night in a proper bed. A new day  with about 77% of a full rest. Day 460  06:00 (+,77,380,380,ok
+2,24,fighter,uncaring,2024,459,inn_pay,1660,03:40,223,223,A short night in a proper bed. A new day  with about 38% of a full rest. Day 460  06:00 (+,38,223,223,ok
+2,26,trader,uncaring,2026,459,inn_chores,1468,00:28,278,278,A short night after the chores. A new day  with about 42% of a full rest. Day 460  06:00 (,42,278,278,ok
