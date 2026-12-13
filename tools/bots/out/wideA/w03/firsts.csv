@@ -628,3 +628,68 @@ world,bot,role,profile,seed,first,day,clock,detail
 3,67,cook,lax,9007,built_rain_barrel,25,17:35,
 3,73,fighter,lax,9013,stop_mended,25,12:00,Cloverholt
 3,76,mender,lax,9016,level_20,25,11:12,
+3,65,gardener,uncaring,9005,axe_bought,26,14:05,
+3,68,cook,uncaring,9008,built_compost_bin,26,08:15,
+3,68,cook,uncaring,9008,compost_heap_fed,26,10:50,
+3,69,explorer,strict,9009,pick_bought,26,07:40,"Mossbottom, from Beaverdam Tunnels"
+3,61,generalist,lax,9001,calling_start,27,06:00,bloomcaller
+3,61,generalist,lax,9001,first_pantry,27,20:45,pickled-fiddleheads
+3,65,gardener,uncaring,9005,made_timber-plank,27,07:00,timber-plank-birch
+3,65,gardener,uncaring,9005,first_craft,27,07:00,timber-plank
+3,65,gardener,uncaring,9005,job_step_hand_in,27,08:00,
+3,65,gardener,uncaring,9005,built_worm_farm,27,14:40,
+3,72,fighter,strict,9012,level_50,27,09:00,
+3,74,fighter,uncaring,9014,level_30,27,14:15+1d,
+3,76,mender,lax,9016,job_step_finish,27,14:40,
+3,78,trader,strict,9018,job_step_hand_in,27,07:38,
+3,60,generalist,strict,9000,calling_start,28,06:00,rootwarden
+3,61,generalist,lax,9001,built_compost_bin,28,17:58,
+3,61,generalist,lax,9001,compost_heap_fed,28,18:18,
+3,62,generalist,uncaring,9002,job_step_deliver,28,12:10,
+3,62,generalist,uncaring,9002,journey_step_escort,28,13:00,
+3,68,cook,uncaring,9008,level_10,28,17:05,
+3,70,explorer,lax,9010,made_building-stone,28,00:25+1d,building-stone-flint
+3,70,explorer,lax,9010,first_craft,28,00:25+1d,building-stone
+3,77,mender,uncaring,9017,stop_tier_1,23,17:58,Poppynook (area 2)
+3,77,mender,uncaring,9017,stop_handed_back,23,17:58,Poppynook
+3,77,mender,uncaring,9017,level_20,24,13:24,
+3,77,mender,uncaring,9017,village_quest_start,24,20:16,ca-v23-orchiddell
+3,77,mender,uncaring,9017,made_rope,26,08:04,rope-cottongrass
+3,77,mender,uncaring,9017,built_kitchen,26,12:02,
+3,77,mender,uncaring,9017,plan_meal_cooked,26,12:02,fiddlehead-fry
+3,77,mender,uncaring,9017,first_cook,26,17:39,meadowsweet-tea
+3,77,mender,uncaring,9017,village_quest_step,26,18:39,ca-v23-orchiddell
+3,77,mender,uncaring,9017,journey_step_defeat,26,02:34+1d,
+3,61,generalist,lax,9001,journey_step_escort,29,20:52,
+3,64,gardener,lax,9004,pantry_added,29,13:05,
+3,64,gardener,lax,9004,built_rain_barrel,29,15:45,
+3,64,gardener,lax,9004,built_compost_bin,29,15:45,
+3,64,gardener,lax,9004,built_worm_farm,29,15:45,
+3,64,gardener,lax,9004,compost_heap_fed,29,17:45,
+3,66,cook,strict,9006,built_beehive,29,09:05,
+3,70,explorer,lax,9010,journey_stage,29,09:45,chapter 22
+3,70,explorer,lax,9010,journey_stage_area2,29,09:45,chapter 22
+3,70,explorer,lax,9010,axe_bought,29,09:45,"Mossbottom, from Windburrow"
+3,70,explorer,lax,9010,made_timber-plank,29,13:30,timber-plank-birch
+3,75,mender,strict,9015,stop_tier_1,29,06:45,Meadowmere (area 2)
+3,75,mender,strict,9015,stop_handed_back,29,06:45,Meadowmere
+3,62,generalist,uncaring,9002,journey_step_defeat,30,10:55,
+3,76,mender,lax,9016,first_lair,30,14:00,
+3,76,mender,lax,9016,entered_lair,30,14:00,Smokecap Caldera
+3,76,mender,lax,9016,lair_boss_beaten,30,14:00,boss-lm-ca-4-lair-smokecap-caldera
+3,64,gardener,lax,9004,built_root_cellar,31,19:40,
+3,71,explorer,uncaring,9011,made_building-stone,31,15:25,building-stone-flint
+3,76,mender,lax,9016,job_step_deliver,31,12:45,
+3,65,gardener,uncaring,9005,pantry_added,32,16:30,
+3,71,explorer,uncaring,9011,calling_start,32,06:00,seedkeeper
+3,75,mender,strict,9015,level_20,32,06:45,
+3,78,trader,strict,9018,level_10,32,06:24,
+3,65,gardener,uncaring,9005,level_10,33,06:00,
+3,79,trader,lax,9019,level_10,33,06:30,
+3,61,generalist,lax,9001,journey_step_deliver,34,06:50,
+3,61,generalist,lax,9001,journey_step_defeat,34,06:50,
+3,62,generalist,uncaring,9002,calling_start,34,06:00,brewroot
+3,68,cook,uncaring,9008,built_beehive,34,07:00,
+3,75,mender,strict,9015,village_quest_finish,34,11:25,ca-v22-frondthorpe
+3,67,cook,lax,9007,region_5,35,11:35,Windbottom
+3,67,cook,lax,9007,pantry_added,35,18:40,
