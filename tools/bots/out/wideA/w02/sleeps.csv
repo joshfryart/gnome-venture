@@ -2274,3 +2274,5 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 2,58,homebody,lax,6028,114,inn_chores,1545,01:45,102,102,A short night after the chores. A new day  with about 20% of a full rest. Day 115  06:00 (,20,102,102,ok
 2,59,homebody,uncaring,6029,114,home_sleep,1450,00:10,117,117,A short night in bed. A new day  with about 97% of a full rest. Day 115  06:00 (+5 h 50 mi,97,117,117,ok
 2,40,explorer,lax,6010,115,inn_pay,1524,01:24,76,97,A short night in a proper bed. A new day  with about 76% of a full rest. Day 116  06:00 (+,76,76,76,ok
+2,41,explorer,uncaring,6011,115,inn_pay,1478,00:38,152,152,A short night in a proper bed. A new day  with about 89% of a full rest. Day 116  06:00 (+,89,152,152,ok
+2,42,fighter,strict,6012,115,inn_pay,1308,21:48,1114,1157,A proper bed. A new day: energy full. Day 116  06:00 (+8 h 12 min) · ⚡ 1114 → 1157 (+43),100,1157,1157,ok

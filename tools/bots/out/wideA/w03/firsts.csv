@@ -722,3 +722,7 @@ world,bot,role,profile,seed,first,day,clock,detail
 3,61,generalist,lax,9001,level_20,44,13:00,
 3,69,explorer,strict,9009,calling_start,44,06:00,brewroot
 3,69,explorer,strict,9009,mulched,44,09:25,
+3,63,gardener,strict,9003,region_5,45,18:03,Windbottom
+3,64,gardener,lax,9004,calling_start,45,06:00,brewroot
+3,65,gardener,uncaring,9005,built_compost_bin,45,12:00,
+3,67,cook,lax,9007,calling_start,45,06:00,wayfinder

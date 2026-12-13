@@ -5853,3 +5853,13 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 1,11,gardener,lax,2011,586,inn_chores,1460,00:20,326,334,A short night after the chores. A new day  with about 44% of a full rest. Day 587  06:00 (,44,326,326,ok
 1,12,cook,lax,2012,586,home_sleep,1475,00:35,376,376,A short night in bed. A new day  with about 90% of a full rest. Day 587  06:00 (+5 h 25 mi,90,376,376,ok
 1,13,explorer,lax,2013,586,inn_pay,1545,01:45,458,457,A short night in a proper bed. A new day  with about 70% of a full rest. Day 587  06:00 (+,70,458,458,ok
+1,14,fighter,lax,2014,586,inn_pay,1530,01:30,8913,8962,A short night in a proper bed. A new day  with about 75% of a full rest. Day 587  06:00 (+,75,8913,8913,ok
+1,15,mender,lax,2015,586,inn_pay,1506,01:06,509,511,A short night in a proper bed. A new day  with about 81% of a full rest. Day 587  06:00 (+,81,509,509,ok
+1,16,trader,lax,2016,586,inn_chores,1500,01:00,355,355,A short night after the chores. A new day  with about 33% of a full rest. Day 587  06:00 (,33,355,355,ok
+1,17,palkeeper,lax,2017,586,home_sleep,1480,00:40,232,232,A short night in bed. A new day  with about 88% of a full rest. Day 587  06:00 (+5 h 20 mi,88,232,232,ok
+1,18,townsfolk,lax,2018,586,inn_pay,1450,00:10,309,309,A short night in a proper bed. A new day  with about 97% of a full rest. Day 587  06:00 (+,97,309,309,ok
+1,19,homebody,lax,2019,586,home_sleep,1530,01:30,188,188,A short night in bed. A new day  with about 75% of a full rest. Day 587  06:00 (+4 h 30 mi,75,188,188,ok
+1,10,generalist,lax,2010,587,inn_pay,1519,01:19,567,576,A short night in a proper bed. A new day  with about 78% of a full rest. Day 588  06:00 (+,78,567,567,ok
+1,11,gardener,lax,2011,587,inn_chores,1520,01:20,334,334,A short night after the chores. A new day  with about 27% of a full rest. Day 588  06:00 (,27,334,334,ok
+1,12,cook,lax,2012,587,home_sleep,1530,01:30,335,375,A short night in bed. A new day  with about 75% of a full rest. Day 588  06:00 (+4 h 30 mi,75,335,335,ok
+1,13,explorer,lax,2013,587,inn_pay,1475,00:35,456,456,A short night in a proper bed. A new day  with about 90% of a full rest. Day 588  06:00 (+,90,456,456,ok
