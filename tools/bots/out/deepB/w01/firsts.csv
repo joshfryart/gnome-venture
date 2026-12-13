@@ -444,3 +444,6 @@ world,bot,role,profile,seed,first,day,clock,detail
 1,17,palkeeper,lax,2017,level_40,439,10:25,
 1,10,generalist,lax,2010,region_4,444,22:04,Barleyglen
 1,10,generalist,lax,2010,region_3,453,11:58,Palmknoll
+1,18,townsfolk,lax,2018,first_lair,507,16:10,
+1,18,townsfolk,lax,2018,entered_lair,507,16:10,Smokecap Caldera
+1,18,townsfolk,lax,2018,lair_boss_beaten,507,16:10,boss-lm-ca-4-lair-smokecap-caldera
