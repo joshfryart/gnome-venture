@@ -374,3 +374,144 @@ world,bot,role,profile,seed,first,day,clock,detail
 2,47,mender,uncaring,6017,mulched,7,09:10,
 2,47,mender,uncaring,6017,job_step_deliver,7,18:25,
 2,48,trader,strict,6018,job_step_deliver,7,11:50,
+2,51,palkeeper,strict,6021,built_snail_jar,7,18:29,
+2,54,townsfolk,strict,6024,calling,7,06:50,seedkeeper
+2,55,townsfolk,lax,6025,level_5,7,06:30,
+2,55,townsfolk,lax,6025,job_step_deliver,7,16:20,
+2,59,homebody,uncaring,6029,built_kitchen,7,09:05,
+2,59,homebody,uncaring,6029,stop_mended,7,12:05,Cloverholt
+2,42,fighter,strict,6012,calling_start,8,06:00,seedkeeper
+2,43,fighter,lax,6013,calling_start,8,06:00,brewroot
+2,43,fighter,lax,6013,job_step_deliver,8,12:35,
+2,46,mender,lax,6016,level_10,8,23:10,
+2,50,trader,uncaring,6020,mulched,8,06:00,
+2,51,palkeeper,strict,6021,level_5,8,06:30,
+2,52,palkeeper,lax,6022,level_5,8,18:10,
+2,52,palkeeper,lax,6022,calling,8,21:20,rootwarden
+2,53,palkeeper,uncaring,6023,built_snail_jar,8,06:40,
+2,56,townsfolk,uncaring,6026,place_found,8,11:00,Mossgate (village)
+2,42,fighter,strict,6012,level_20,9,14:55,
+2,43,fighter,lax,6013,lair_boss_beaten,9,09:10,boss-lm-nwe-4-lair-barrow-of-the-frost-toad
+2,44,fighter,uncaring,6014,calling_start,9,06:00,wayfinder
+2,45,mender,strict,6015,first_delve,9,10:25,
+2,45,mender,strict,6015,entered_delve,9,10:25,Beaverdam Tunnels
+2,46,mender,lax,6016,stop_mended,9,13:05,Honeybrook
+2,46,mender,lax,6016,mulched,9,13:05,
+2,48,trader,strict,6018,level_5,9,08:50,
+2,49,trader,lax,6019,region_1,9,06:30,Honeybrook
+2,51,palkeeper,strict,6021,calling,9,19:30,bloomcaller
+2,53,palkeeper,uncaring,6023,job_step_deliver,9,17:05,
+2,55,townsfolk,lax,6025,calling,9,06:30,seedkeeper
+2,57,homebody,strict,6027,level_5,9,14:00,
+2,57,homebody,strict,6027,built_snail_jar,9,16:50,
+2,58,homebody,lax,6028,level_5,9,19:20,
+2,40,explorer,lax,6010,first_planting,10,11:50,
+2,40,explorer,lax,6010,soil_improved,10,11:50,
+2,40,explorer,lax,6010,mulched,10,11:50,
+2,43,fighter,lax,6013,level_20,10,14:05,
+2,49,trader,lax,6019,first_sight,10,06:40,232-picnicrise
+2,52,palkeeper,lax,6022,built_snail_jar,10,17:30,
+2,53,palkeeper,uncaring,6023,calling,10,01:35+1d,rootwarden
+2,57,homebody,strict,6027,stop_mended,10,07:00,Poppyburrow
+2,59,homebody,uncaring,6029,level_5,10,06:10,
+2,41,explorer,uncaring,6011,level_5,11,06:00,
+2,45,mender,strict,6015,stop_mended,11,08:10,Poppyburrow
+2,47,mender,uncaring,6017,level_10,11,15:05,
+2,47,mender,uncaring,6017,job_step_hand_in,11,16:45,
+2,48,trader,strict,6018,calling,11,06:30,brewroot
+2,49,trader,lax,6019,calling,11,19:40,brewroot
+2,52,palkeeper,lax,6022,left_start_region,11,21:10,to region 5
+2,52,palkeeper,lax,6022,region_5,11,21:10,Windbottom
+2,57,homebody,strict,6027,built_rain_barrel,11,09:34,
+2,57,homebody,strict,6027,axe_bought,11,09:34,"Mossbottom, from Poppyburrow"
+2,57,homebody,strict,6027,calling,11,11:34,bloomcaller
+2,58,homebody,lax,6028,calling,11,18:20,rootwarden
+2,41,explorer,uncaring,6011,calling,12,14:00,seedkeeper
+2,42,fighter,strict,6012,stop_mended,12,08:30,Honeybrook
+2,45,mender,strict,6015,level_10,12,20:25,
+2,57,homebody,strict,6027,made_timber-plank,12,08:40,timber-plank-birch
+2,57,homebody,strict,6027,first_craft,12,08:40,timber-plank
+2,57,homebody,strict,6027,job_step_hand_in,12,13:00,
+2,59,homebody,uncaring,6029,built_snail_jar,12,08:10,
+2,59,homebody,uncaring,6029,built_rain_barrel,12,12:30,
+2,59,homebody,uncaring,6029,axe_bought,12,14:30,"Mossbottom, from Cloverholt"
+2,59,homebody,uncaring,6029,made_timber-plank,12,17:10,timber-plank-birch
+2,59,homebody,uncaring,6029,first_craft,12,17:10,timber-plank
+2,40,explorer,lax,6010,job_step_hand_in,13,00:20+1d,
+2,41,explorer,uncaring,6011,sleep_away_from_home,14,06:00,inn_pay at The Maplewold Market
+2,44,fighter,uncaring,6014,level_20,13,16:25,
+2,46,mender,lax,6016,pick_bought,13,09:00,"Mossbottom, from The Maplewold Market"
+2,46,mender,lax,6016,axe_bought,13,09:00,"Mossbottom, from The Maplewold Market"
+2,46,mender,lax,6016,made_building-stone,13,12:30,building-stone-flint
+2,46,mender,lax,6016,first_craft,13,12:30,building-stone
+2,46,mender,lax,6016,journey_stage,13,13:00,chapter 22
+2,46,mender,lax,6016,journey_stage_area2,13,13:00,chapter 22
+2,46,mender,lax,6016,made_rope,13,18:15,rope-cottongrass
+2,51,palkeeper,strict,6021,left_start_region,13,18:37,to region 2
+2,51,palkeeper,strict,6021,region_2,13,18:37,Larkbrook
+2,51,palkeeper,strict,6021,region_1,13,19:07,Poppyburrow
+2,58,homebody,lax,6028,axe_bought,13,10:25,"Mossbottom, from Honeybrook"
+2,42,fighter,strict,6012,level_30,14,13:50,
+2,43,fighter,lax,6013,job_step_order,14,14:35,
+2,44,fighter,uncaring,6014,job_step_order,14,17:55,
+2,46,mender,lax,6016,made_timber-plank,14,12:35,timber-plank-birch
+2,46,mender,lax,6016,journey_step_escort,14,21:37,
+2,46,mender,lax,6016,journey_step_help,14,21:37,
+2,49,trader,lax,6019,stop_mended,14,08:20,Poppyburrow
+2,50,trader,uncaring,6020,job_step_deliver,14,08:50,
+2,51,palkeeper,strict,6021,built_ladybird_lodge,14,19:07,
+2,52,palkeeper,lax,6022,region_1,14,08:30,Honeybrook
+2,57,homebody,strict,6027,built_compost_bin,14,11:13,
+2,57,homebody,strict,6027,compost_heap_fed,14,12:03,
+2,58,homebody,lax,6028,made_timber-plank,14,08:40,timber-plank-birch
+2,58,homebody,lax,6028,first_craft,14,08:40,timber-plank
+2,58,homebody,lax,6028,built_snail_jar,14,18:55,
+2,58,homebody,lax,6028,built_rain_barrel,14,18:55,
+2,59,homebody,uncaring,6029,job_step_hand_in,14,07:40,
+2,40,explorer,lax,6010,level_10,15,14:56,
+2,41,explorer,uncaring,6011,job_step_deliver,15,11:50,
+2,43,fighter,lax,6013,level_30,15,17:20,
+2,46,mender,lax,6016,stop_adopted,15,12:16,Larkbrook (area 2)
+2,47,mender,uncaring,6017,axe_bought,15,08:30,"Mossbottom, from Maizehollow Market"
+2,47,mender,uncaring,6017,made_building-stone,15,08:45,building-stone
+2,47,mender,uncaring,6017,first_craft,15,08:45,building-stone
+2,47,mender,uncaring,6017,journey_stage,15,10:30,chapter 22
+2,47,mender,uncaring,6017,journey_stage_area2,15,10:30,chapter 22
+2,47,mender,uncaring,6017,stop_adopted,15,10:45,Poppynook (area 2)
+2,47,mender,uncaring,6017,made_rope,15,11:10,rope-cattail
+2,47,mender,uncaring,6017,made_timber-plank,15,17:25,timber-plank-birch
+2,56,townsfolk,uncaring,6026,level_5,15,06:00,
+2,57,homebody,strict,6027,job_step_order,15,10:43,
+2,58,homebody,lax,6028,job_step_hand_in,15,06:30,
+2,58,homebody,lax,6028,stop_mended,15,07:30,Honeybrook
+2,42,fighter,strict,6012,job_step_order,16,08:35,
+2,46,mender,lax,6016,village_quest_start,16,00:02+1d,ca-v23-orchiddell
+2,47,mender,uncaring,6017,journey_step_escort,16,08:15,
+2,53,palkeeper,uncaring,6023,built_butterfly_bush,16,12:55,
+2,57,homebody,strict,6027,pantry_added,16,13:41,
+2,58,homebody,lax,6028,job_step_deliver,16,08:30,
+2,41,explorer,uncaring,6011,left_start_region,17,13:45,to region 2
+2,41,explorer,uncaring,6011,region_2,17,13:45,Larkbrook
+2,41,explorer,uncaring,6011,job_step_hand_in,17,23:30,
+2,47,mender,uncaring,6017,journey_step_help,17,11:04,
+2,48,trader,strict,6018,region_1,17,06:50,Poppyburrow
+2,50,trader,uncaring,6020,sleep_away_from_home,18,06:00,inn_pay at The Maplewold Market
+2,56,townsfolk,uncaring,6026,sleep_away_from_home,18,06:00,inn_pay at Poppyburrow
+2,59,homebody,uncaring,6029,calling,17,08:10,thornblade
+2,59,homebody,uncaring,6029,built_compost_bin,17,12:40,
+2,59,homebody,uncaring,6029,pantry_added,17,12:40,
+2,59,homebody,uncaring,6029,compost_heap_fed,17,12:40,
+2,41,explorer,uncaring,6011,level_10,18,14:00,
+2,45,mender,strict,6015,pick_bought,18,15:55,"Mossbottom, from Windburrow"
+2,45,mender,strict,6015,axe_bought,18,15:55,"Mossbottom, from Windburrow"
+2,45,mender,strict,6015,made_building-stone,18,19:40,building-stone-flint
+2,45,mender,strict,6015,first_craft,18,19:40,building-stone
+2,45,mender,strict,6015,journey_stage,18,20:10,chapter 22
+2,45,mender,strict,6015,journey_stage_area2,18,20:10,chapter 22
+2,47,mender,uncaring,6017,village_quest_start,18,01:12+1d,ca-v22-frondthorpe
+2,48,trader,strict,6018,stop_mended,18,07:15,Poppyburrow
+2,50,trader,uncaring,6020,calling,18,06:30,brewroot
+2,53,palkeeper,uncaring,6023,built_ladybird_lodge,18,10:00,
+2,56,townsfolk,uncaring,6026,calling,18,20:30,brewroot
+2,58,homebody,lax,6028,pantry_added,18,06:00,
+2,43,fighter,lax,6013,stop_mended,19,10:20,Honeybrook
