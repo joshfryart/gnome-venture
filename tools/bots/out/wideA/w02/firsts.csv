@@ -592,3 +592,10 @@ world,bot,role,profile,seed,first,day,clock,detail
 2,46,mender,lax,6016,stop_tier_1,29,17:25,Larkbrook (area 2)
 2,46,mender,lax,6016,stop_handed_back,29,17:40,Larkbrook
 2,47,mender,uncaring,6017,level_20,24,17:10,
+2,47,mender,uncaring,6017,stop_tier_1,29,14:15,Poppynook (area 2)
+2,47,mender,uncaring,6017,stop_handed_back,29,14:15,Poppynook
+2,41,explorer,uncaring,6011,journey_step_defeat,30,09:30,
+2,45,mender,strict,6015,stop_tier_1,31,07:05,Meadowmere (area 2)
+2,45,mender,strict,6015,stop_handed_back,31,07:05,Meadowmere
+2,45,mender,strict,6015,level_20,31,21:59,
+2,45,mender,strict,6015,journey_step_deliver,32,12:10,
