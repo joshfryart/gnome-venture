@@ -631,3 +631,36 @@ world,bot,role,profile,seed,first,day,clock,detail
 2,54,townsfolk,strict,6024,job_step_hand_in,38,15:15,
 2,56,townsfolk,uncaring,6026,village_quest_start,39,09:09,ca-v22-frondthorpe
 2,56,townsfolk,uncaring,6026,journey_step_escort,39,09:09,
+2,52,palkeeper,lax,6022,built_butterfly_bush,40,21:16,
+2,54,townsfolk,strict,6024,built_kitchen,41,06:30,
+2,54,townsfolk,strict,6024,plan_meal_cooked,41,06:59,garden-vegetable-soup
+2,49,trader,lax,6019,job_step_hand_in,42,06:30,
+2,57,homebody,strict,6027,calling_start,42,06:00,rootwarden
+2,46,mender,lax,6016,first_delve,43,08:05,
+2,46,mender,lax,6016,entered_delve,43,08:05,Jaguar Root Caves
+2,46,mender,lax,6016,first_lair,43,16:25,
+2,46,mender,lax,6016,entered_lair,43,16:25,Smokecap Caldera
+2,46,mender,lax,6016,lair_boss_beaten,43,16:25,boss-lm-ca-4-lair-smokecap-caldera
+2,53,palkeeper,uncaring,6023,job_step_hand_in,43,12:30,
+2,54,townsfolk,strict,6024,village_quest_start,43,10:58,ca-v22-frondthorpe
+2,54,townsfolk,strict,6024,journey_step_escort,43,10:58,
+2,55,townsfolk,lax,6025,made_building-stone,43,09:30,building-stone-flint
+2,55,townsfolk,lax,6025,first_craft,43,09:30,building-stone
+2,55,townsfolk,lax,6025,journey_stage,43,10:00,chapter 22
+2,55,townsfolk,lax,6025,journey_stage_area2,43,10:00,chapter 22
+2,55,townsfolk,lax,6025,axe_bought,43,10:00,"Mossbottom, from Poppynook"
+2,55,townsfolk,lax,6025,made_timber-plank,43,13:25,timber-plank-birch
+2,55,townsfolk,lax,6025,job_step_hand_in,43,13:55,
+2,55,townsfolk,lax,6025,village_quest_start,43,16:25,ca-v23-orchiddell
+2,55,townsfolk,lax,6025,journey_step_escort,43,16:25,
+2,41,explorer,uncaring,6011,village_quest_start,45,22:00,ca-v23-orchiddell
+2,55,townsfolk,lax,6025,job_step_order,45,19:40,
+2,57,homebody,strict,6027,built_beehive,45,09:39,
+2,59,homebody,uncaring,6029,hybrid_seed_found,45,06:10,hybrid seeds so far: 1
+2,41,explorer,uncaring,6011,calling_start,46,06:00,thornblade
+2,44,fighter,uncaring,6014,level_50,37,05:40+1d,
+2,45,mender,strict,6015,first_lair,46,11:19,
+2,45,mender,strict,6015,entered_lair,46,11:19,Smokecap Caldera
+2,51,palkeeper,strict,6021,calling_start,46,06:00,thornblade
+2,51,palkeeper,strict,6021,region_5,46,14:52,Windbottom
+2,55,townsfolk,lax,6025,village_quest_step,47,13:45,ca-v23-orchiddell
