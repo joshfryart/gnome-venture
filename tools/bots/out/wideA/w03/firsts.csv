@@ -719,3 +719,6 @@ world,bot,role,profile,seed,first,day,clock,detail
 3,69,explorer,strict,9009,first_lair,42,12:35,
 3,69,explorer,strict,9009,entered_lair,42,12:35,Smokecap Caldera
 3,63,gardener,strict,9003,calling_start,43,06:00,thornblade
+3,61,generalist,lax,9001,level_20,44,13:00,
+3,69,explorer,strict,9009,calling_start,44,06:00,brewroot
+3,69,explorer,strict,9009,mulched,44,09:25,
