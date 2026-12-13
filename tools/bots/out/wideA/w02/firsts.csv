@@ -695,3 +695,16 @@ world,bot,role,profile,seed,first,day,clock,detail
 2,41,explorer,uncaring,6011,level_20,61,23:15,
 2,53,palkeeper,uncaring,6023,hybrid_seed_found,61,06:00,hybrid seeds so far: 4
 2,48,trader,strict,6018,region_5,62,16:36,Windbottom
+2,47,mender,uncaring,6017,level_30,65,15:22,
+2,48,trader,strict,6018,level_20,66,12:50,
+2,58,homebody,lax,6028,built_beehive,67,08:30,
+2,41,explorer,uncaring,6011,journey_step_deliver,68,18:50+1d,
+2,55,townsfolk,lax,6025,built_kitchen,68,06:30,
+2,55,townsfolk,lax,6025,plan_meal_cooked,68,06:30,fiddlehead-fry
+2,46,mender,lax,6016,level_30,69,18:15,
+2,52,palkeeper,lax,6022,calling_start,70,06:00,wayfinder
+2,56,townsfolk,uncaring,6026,job_step_order,70,07:44,
+2,45,mender,strict,6015,level_30,71,15:12,
+2,47,mender,uncaring,6017,seal_2,71,12:18,Standing 78
+2,58,homebody,lax,6028,job_step_order,71,14:40,
+2,59,homebody,uncaring,6029,job_step_order,71,00:20+1d,
