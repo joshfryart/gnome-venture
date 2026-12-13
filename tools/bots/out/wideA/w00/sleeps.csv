@@ -2349,3 +2349,84 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 0,19,trader,lax,3019,118,inn_chores,1445,00:05,147,147,A short night after the chores. A new day  with about 48% of a full rest. Day 119  06:00 (,48,147,147,ok
 0,0,generalist,strict,3000,119,inn_pay,1304,21:44,162,190,A proper bed. A new day: energy full. Day 120  06:00 (+8 h 16 min) · ⚡ 162 → 190 (+28) · ❤,100,190,190,ok
 0,1,generalist,lax,3001,119,inn_pay,1540,01:40,119,119,A short night in a proper bed. A new day  with about 72% of a full rest. Day 120  06:00 (+,72,119,119,ok
+0,2,generalist,uncaring,3002,119,inn_pay,1506,01:06,169,169,A short night in a proper bed. A new day  with about 81% of a full rest. Day 120  06:00 (+,81,169,169,ok
+0,3,gardener,strict,3003,119,inn_pay,1175,19:35,129,133,A proper bed. A new day: energy full. Day 120  06:00 (+10 h 25 min) · ⚡ 129 → 134 (+5) · ❤,100,134,133,ok
+0,4,gardener,lax,3004,119,inn_pay,1505,01:05,88,136,A short night in a proper bed. A new day  with about 81% of a full rest. Day 120  06:00 (+,81,110,110,ok
+0,5,gardener,uncaring,3005,119,inn_pay,1535,01:35,126,126,A short night in a proper bed. A new day  with about 73% of a full rest. Day 120  06:00 (+,73,126,126,ok
+0,6,cook,strict,3006,119,inn_pay,1190,19:50,148,149,A proper bed. A new day: energy full. Day 120  06:00 (+10 h 10 min) · ⚡ 148 → 149 (+1) · ❤,100,149,149,ok
+0,7,cook,lax,3007,119,inn_pay,1481,00:41,128,137,A short night in a proper bed. A new day  with about 88% of a full rest. Day 120  06:00 (+,88,128,128,ok
+0,8,cook,uncaring,3008,118,inn_pay,1850,06:50,119,134,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,119,119,ok
+0,9,explorer,strict,3009,119,inn_pay,1290,21:30,130,136,A proper bed. A new day: energy full. Day 120  06:00 (+8 h 30 min) · ⚡ 130 → 136 (+6),100,136,136,ok
+0,10,explorer,lax,3010,119,inn_pay,1495,00:55,149,149,A short night in a proper bed. A new day  with about 84% of a full rest. Day 120  06:00 (+,84,149,149,ok
+0,11,explorer,uncaring,3011,119,inn_chores,1502,01:02,144,144,A short night after the chores. A new day  with about 32% of a full rest. Day 120  06:00 (,32,144,144,ok
+0,12,fighter,strict,3012,119,inn_pay,1087,18:07,890,952,A proper bed. A new day: energy full. Day 120  06:00 (+11 h 53 min) · ⚡ 890 → 952 (+62),100,952,952,ok
+0,13,fighter,lax,3013,119,inn_pay,1553,01:53,1092,1343,A short night in a proper bed. A new day  with about 68% of a full rest. Day 120  06:00 (+,68,1092,1092,ok
+0,15,mender,strict,3015,119,inn_pay,1162,19:22,120,166,A proper bed. A new day: energy full. Day 120  06:00 (+10 h 38 min) · ⚡ 120 → 166 (+46),100,166,166,ok
+0,16,mender,lax,3016,119,inn_pay,1530,01:30,185,185,A short night in a proper bed. A new day  with about 75% of a full rest. Day 120  06:00 (+,75,185,185,ok
+0,17,mender,uncaring,3017,119,inn_pay,1447,00:07,183,185,A short night in a proper bed. A new day  with about 98% of a full rest. Day 120  06:00 (+,98,183,183,ok
+0,18,trader,strict,3018,119,inn_chores,1129,18:49,135,135,You swept and stacked all evening  then slept well. A new day: energy full. Day 120  06:00,100,135,135,ok
+0,19,trader,lax,3019,119,inn_chores,1510,01:10,147,147,A short night after the chores. A new day  with about 30% of a full rest. Day 120  06:00 (,30,147,147,ok
+0,0,generalist,strict,3000,120,inn_pay,1307,21:47,116,190,A proper bed. A new day: energy full. Day 121  06:00 (+8 h 13 min) · ⚡ 116 → 190 (+74) · ❤,100,190,190,ok
+0,1,generalist,lax,3001,120,inn_pay,1480,00:40,102,119,A short night in a proper bed. A new day  with about 88% of a full rest. Day 121  06:00 (+,88,104,104,ok
+0,2,generalist,uncaring,3002,120,inn_pay,1528,01:28,169,169,A short night in a proper bed. A new day  with about 75% of a full rest. Day 121  06:00 (+,75,169,169,ok
+0,3,gardener,strict,3003,120,inn_pay,1115,18:35,133,133,A proper bed. A new day: energy full. Day 121  06:00 (+11 h 25 min) · ⚡ 133 → 133 (+0) · ❤,100,133,133,ok
+0,4,gardener,lax,3004,120,inn_pay,1450,00:10,136,136,A short night in a proper bed. A new day  with about 97% of a full rest. Day 121  06:00 (+,97,136,136,ok
+0,6,cook,strict,3006,120,inn_pay,1303,21:43,112,149,A proper bed. A new day: energy full. Day 121  06:00 (+8 h 17 min) · ⚡ 112 → 149 (+37) · ❤,100,149,149,ok
+0,7,cook,lax,3007,120,inn_pay,1485,00:45,130,137,A short night in a proper bed. A new day  with about 87% of a full rest. Day 121  06:00 (+,87,130,130,ok
+0,8,cook,uncaring,3008,119,inn_pay,2015,09:35,116,134,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,116,116,ok
+0,9,explorer,strict,3009,120,inn_pay,1190,19:50,136,136,A proper bed. A new day: energy full. Day 121  06:00 (+10 h 10 min) · ⚡ 136 → 136 (+0) · ❤,100,136,136,ok
+0,10,explorer,lax,3010,120,inn_pay,1522,01:22,17,154,A short night in a proper bed. A new day  with about 77% of a full rest. Day 121  06:00 (+,77,118,118,ok
+0,11,explorer,uncaring,3011,120,inn_chores,1678,03:58,139,144,You lay down after the chores with no night left. A new day  but no energy or health back.,0,139,139,ok
+0,12,fighter,strict,3012,120,inn_pay,1262,21:02,938,962,A proper bed. A new day: energy full. Day 121  06:00 (+8 h 58 min) · ⚡ 938 → 962 (+24),100,962,962,ok
+0,13,fighter,lax,3013,120,inn_pay,1522,01:22,946,1358,A short night in a proper bed. A new day  with about 77% of a full rest. Day 121  06:00 (+,77,1045,1045,ok
+0,14,fighter,uncaring,3014,108,inn_pay,18296,16:56,980,980,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,980,980,ok
+0,14,fighter,uncaring,3014,109,inn_pay,3060,03:00,995,995,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,995,995,ok
+0,14,fighter,uncaring,3014,110,inn_pay,6680,15:20,1015,1025,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,1015,1015,ok
+0,14,fighter,uncaring,3014,111,inn_pay,2620,19:40,1025,1045,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,1025,1025,ok
+0,14,fighter,uncaring,3014,112,inn_pay,2710,21:10,1036,1060,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,1036,1036,ok
+0,14,fighter,uncaring,3014,113,inn_pay,1990,09:10,1064,1070,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,1064,1064,ok
+0,14,fighter,uncaring,3014,114,inn_pay,3770,14:50,1055,1085,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,1055,1055,ok
+0,14,fighter,uncaring,3014,115,inn_pay,2885,00:05,1059,1095,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,1059,1059,ok
+0,14,fighter,uncaring,3014,116,inn_pay,2100,11:00,1102,1105,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,1102,1102,ok
+0,14,fighter,uncaring,3014,117,inn_pay,1160,19:20,1098,1110,A proper bed. A new day: energy full. Day 118  06:00 (+10 h 40 min) · ⚡ 1098 → 1110 (+12),100,1110,1110,ok
+0,14,fighter,uncaring,3014,118,inn_pay,2039,09:59,1106,1115,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,1106,1106,ok
+0,14,fighter,uncaring,3014,119,inn_pay,549,09:09,1112,1120,A proper bed. A new day: energy full. Day 120  06:00 (+20 h 51 min) · ⚡ 1112 → 1120 (+8),100,1120,1120,ok
+0,14,fighter,uncaring,3014,120,inn_pay,360,06:00,1120,1120,A proper bed. A new day: energy full. Day 121  06:00 (+24 h) · ⚡ 1120 → 1120 (+0),100,1120,1120,ok
+0,15,mender,strict,3015,120,inn_pay,1317,21:57,166,166,A proper bed. A new day: energy full. Day 121  06:00 (+8 h 3 min) · ⚡ 166 → 166 (+0) · ❤️ ,100,166,166,ok
+0,16,mender,lax,3016,120,inn_pay,1451,00:11,185,185,A short night in a proper bed. A new day  with about 96% of a full rest. Day 121  06:00 (+,96,185,185,ok
+0,17,mender,uncaring,3017,120,inn_pay,1446,00:06,185,185,A short night in a proper bed. A new day  with about 98% of a full rest. Day 121  06:00 (+,98,185,185,ok
+0,18,trader,strict,3018,120,inn_chores,1220,20:20,132,136,You swept and stacked all evening  then slept well. A new day: energy full. Day 121  06:00,100,136,136,ok
+0,19,trader,lax,3019,120,inn_chores,1490,00:50,147,147,A short night after the chores. A new day  with about 36% of a full rest. Day 121  06:00 (,36,147,147,ok
+0,0,generalist,strict,3000,121,inn_pay,1291,21:31,100,190,A proper bed. A new day: energy full. Day 122  06:00 (+8 h 29 min) · ⚡ 100 → 190 (+90),100,190,190,ok
+0,1,generalist,lax,3001,121,inn_pay,1475,00:35,119,119,A short night in a proper bed. A new day  with about 90% of a full rest. Day 122  06:00 (+,90,119,119,ok
+0,2,generalist,uncaring,3002,121,inn_pay,1551,01:51,170,170,A short night in a proper bed. A new day  with about 69% of a full rest. Day 122  06:00 (+,69,170,170,ok
+0,3,gardener,strict,3003,121,inn_chores,1210,20:10,104,133,You swept and stacked all evening  then slept well. A new day: energy full. Day 122  06:00,100,134,133,ok
+0,4,gardener,lax,3004,121,inn_pay,1460,00:20,136,136,A short night in a proper bed. A new day  with about 94% of a full rest. Day 122  06:00 (+,94,136,136,ok
+0,5,gardener,uncaring,3005,120,inn_pay,1910,07:50,120,126,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,120,120,ok
+0,5,gardener,uncaring,3005,121,inn_pay,1545,01:45,126,126,A short night in a proper bed. A new day  with about 70% of a full rest. Day 122  06:00 (+,70,126,126,ok
+0,6,cook,strict,3006,121,inn_pay,1140,19:00,116,150,A proper bed. A new day: energy full. Day 122  06:00 (+11 h) · ⚡ 116 → 150 (+34) · ❤️ +31 ,100,150,150,ok
+0,7,cook,lax,3007,121,inn_pay,1505,01:05,138,138,A short night in a proper bed. A new day  with about 81% of a full rest. Day 122  06:00 (+,81,138,138,ok
+0,8,cook,uncaring,3008,120,inn_pay,2450,16:50,131,134,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,131,131,ok
+0,9,explorer,strict,3009,121,inn_pay,1110,18:30,132,136,A proper bed. A new day: energy full. Day 122  06:00 (+11 h 30 min) · ⚡ 132 → 136 (+4) · ❤,100,136,136,ok
+0,10,explorer,lax,3010,121,inn_pay,1581,02:21,150,154,A short night in a proper bed. A new day  with about 60% of a full rest. Day 122  06:00 (+,60,150,150,ok
+0,11,explorer,uncaring,3011,121,inn_chores,1764,05:24,140,144,You lay down after the chores with no night left. A new day  but no energy or health back.,0,140,140,ok
+0,12,fighter,strict,3012,121,home_sleep,1147,19:07,837,967,You sleep soundly. A new day: energy full. Day 122  06:00 (+10 h 53 min) · ⚡ 837 → 967 (+1,100,967,967,ok
+0,13,fighter,lax,3013,121,inn_pay,1491,00:51,902,1363,A short night in a proper bed. A new day  with about 85% of a full rest. Day 122  06:00 (+,85,1158,1158,ok
+0,15,mender,strict,3015,121,inn_pay,1202,20:02,166,166,A proper bed. A new day: energy full. Day 122  06:00 (+9 h 58 min) · ⚡ 166 → 166 (+0),100,166,166,ok
+0,16,mender,lax,3016,121,inn_pay,1537,01:37,190,190,A short night in a proper bed. A new day  with about 73% of a full rest. Day 122  06:00 (+,73,190,190,ok
+0,17,mender,uncaring,3017,121,inn_pay,1526,01:26,185,185,A short night in a proper bed. A new day  with about 76% of a full rest. Day 122  06:00 (+,76,185,185,ok
+0,18,trader,strict,3018,121,inn_chores,1195,19:55,125,136,You swept and stacked all evening  then slept well. A new day: energy full. Day 122  06:00,100,137,136,ok
+0,19,trader,lax,3019,121,inn_chores,1480,00:40,147,147,A short night after the chores. A new day  with about 38% of a full rest. Day 122  06:00 (,38,147,147,ok
+0,0,generalist,strict,3000,122,inn_pay,1291,21:31,185,195,A proper bed. A new day: energy full. Day 123  06:00 (+8 h 29 min) · ⚡ 185 → 195 (+10) · ❤,100,195,195,ok
+0,1,generalist,lax,3001,122,inn_pay,1470,00:30,108,119,A short night in a proper bed. A new day  with about 91% of a full rest. Day 123  06:00 (+,91,108,108,ok
+0,2,generalist,uncaring,3002,122,inn_pay,1551,01:51,170,170,A short night in a proper bed. A new day  with about 69% of a full rest. Day 123  06:00 (+,69,170,170,ok
+0,3,gardener,strict,3003,122,inn_chores,1165,19:25,133,133,You swept and stacked all evening  then slept well. A new day: energy full. Day 123  06:00,100,133,133,ok
+0,4,gardener,lax,3004,122,inn_pay,1515,01:15,136,136,A short night in a proper bed. A new day  with about 79% of a full rest. Day 123  06:00 (+,79,136,136,ok
+0,5,gardener,uncaring,3005,122,inn_pay,1555,01:55,126,126,A short night in a proper bed. A new day  with about 68% of a full rest. Day 123  06:00 (+,68,126,126,ok
+0,6,cook,strict,3006,122,inn_pay,1155,19:15,141,149,A proper bed. A new day: energy full. Day 123  06:00 (+10 h 45 min) · ⚡ 141 → 149 (+8) · ❤,100,149,149,ok
+0,7,cook,lax,3007,122,inn_pay,1492,00:52,130,138,A short night in a proper bed. A new day  with about 85% of a full rest. Day 123  06:00 (+,85,130,130,ok
+0,8,cook,uncaring,3008,121,inn_pay,2415,16:15,116,134,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,116,116,ok
+0,8,cook,uncaring,3008,122,inn_pay,1460,00:20,125,134,A short night in a proper bed. A new day  with about 94% of a full rest. Day 123  06:00 (+,94,125,125,ok
+0,9,explorer,strict,3009,122,inn_pay,1247,20:47,114,136,A proper bed. A new day: energy full. Day 123  06:00 (+9 h 13 min) · ⚡ 114 → 136 (+22),100,136,136,ok
+0,10,explorer,lax,3010,122,inn_pay,1540,01:40,141,155,A short night in a proper bed. A new day  with about 72% of a full rest. Day 123  06:00 (+,72,141,141,ok
+0,11,explorer,uncaring,3011,122,inn_chores,1695,04:15,144,144,You lay down after the chores with no night left. A new day  but no energy or health back.,0,144,144,ok

@@ -783,3 +783,10 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,0,generalist,strict,3000,seal_2,102,06:00,Standing 80
 0,0,generalist,strict,3000,journey_stage_area5,102,08:49,chapter 29
 0,15,mender,strict,3015,village_quest_finish,103,15:31,nwe-v42-sleetford
+0,9,explorer,strict,3009,soil_improved,118,12:38,
+0,9,explorer,strict,3009,mulched,118,12:38,
+0,16,mender,lax,3016,first_delve,118,10:20,
+0,16,mender,lax,3016,entered_delve,118,10:20,Jaguar Root Caves
+0,16,mender,lax,3016,seal_2,118,10:49,Standing 81.5
+0,5,gardener,uncaring,3005,job_step_order,119,06:00,
+0,0,generalist,strict,3000,journey_step_help,121,17:02,
