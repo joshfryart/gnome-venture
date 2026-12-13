@@ -799,3 +799,6 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,0,generalist,strict,3000,level_40,143,09:47,
 0,16,mender,lax,3016,level_40,143,13:05,
 0,18,trader,strict,3018,level_30,143,14:30,
+0,19,trader,lax,3019,level_30,144,08:50,
+0,17,mender,uncaring,3017,level_40,145,09:45,
+0,9,explorer,strict,3009,village_quest_step,149,09:10,ca-v23-orchiddell
