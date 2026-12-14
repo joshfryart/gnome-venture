@@ -569,3 +569,57 @@ world,bot,role,profile,seed,first,day,clock,detail
 5,101,explorer,uncaring,12011,made_building-stone,25,22:45,building-stone-flint
 5,101,explorer,uncaring,12011,first_craft,25,22:45,building-stone
 5,105,mender,strict,12015,village_quest_step,25,09:05,ca-v23-orchiddell
+5,119,homebody,uncaring,12029,level_10,25,06:00,
+5,119,homebody,uncaring,12029,job_step_hand_in,25,17:25,
+5,101,explorer,uncaring,12011,journey_stage,26,07:00,chapter 22
+5,101,explorer,uncaring,12011,journey_stage_area2,26,07:00,chapter 22
+5,101,explorer,uncaring,12011,axe_bought,26,07:00,"Mossbottom, from Larkbrook"
+5,101,explorer,uncaring,12011,made_timber-plank,26,08:15,timber-plank-oak
+5,102,fighter,strict,12012,stop_mended,26,13:10,Cloverholt
+5,102,fighter,strict,12012,level_40,26,14:40,
+5,107,mender,uncaring,12017,first_delve,26,07:30+1d,
+5,107,mender,uncaring,12017,entered_delve,26,07:30+1d,Beaverdam Tunnels
+5,113,palkeeper,uncaring,12023,built_quail_coop,26,10:10,
+5,101,explorer,uncaring,12011,made_rope,27,07:00,rope-cottongrass
+5,101,explorer,uncaring,12011,job_step_hand_in,27,20:45,
+5,110,trader,uncaring,12020,level_10,27,07:29,
+5,113,palkeeper,uncaring,12023,level_10,27,09:10,
+5,113,palkeeper,uncaring,12023,first_craft,27,17:25,worm-tea
+5,113,palkeeper,uncaring,12023,first_cook,27,18:25,fiddlehead-fry
+5,113,palkeeper,uncaring,12023,job_step_hand_in,27,21:40,
+5,119,homebody,uncaring,12029,pantry_added,27,10:20,
+5,101,explorer,uncaring,12011,region_5,28,07:00,Windbottom
+5,101,explorer,uncaring,12011,job_step_order,28,12:20,
+5,113,palkeeper,uncaring,12023,first_alchemy,28,09:25,aug-wing-fletch
+5,106,mender,lax,12016,job_step_finish,29,13:41,
+5,107,mender,uncaring,12017,stop_tier_1,26,14:52,Larkbrook (area 2)
+5,107,mender,uncaring,12017,stop_handed_back,26,15:32,Larkbrook
+5,107,mender,uncaring,12017,level_20,29,07:35,
+5,114,townsfolk,strict,12024,region_5,29,06:29,Windbottom
+5,103,fighter,lax,12013,level_50,30,12:00,
+5,119,homebody,uncaring,12029,calling,30,16:30,rootwarden
+5,101,explorer,uncaring,12011,lair_boss_beaten,31,11:50,boss-lm-nwe-4-lair-barrow-of-the-frost-toad
+5,116,townsfolk,uncaring,12026,pick_bought,31,15:50,"Mossbottom, from Meadowmere"
+5,116,townsfolk,uncaring,12026,made_building-stone,31,19:35,building-stone-flint
+5,116,townsfolk,uncaring,12026,first_craft,31,19:35,building-stone
+5,116,townsfolk,uncaring,12026,journey_stage,31,20:15,chapter 22
+5,116,townsfolk,uncaring,12026,journey_stage_area2,31,20:15,chapter 22
+5,116,townsfolk,uncaring,12026,axe_bought,31,20:15,"Mossbottom, from Meadowmere"
+5,116,townsfolk,uncaring,12026,made_timber-plank,31,23:00,timber-plank-birch
+5,106,mender,lax,12016,first_lair,32,15:00,
+5,106,mender,lax,12016,entered_lair,32,15:00,Smokecap Caldera
+5,106,mender,lax,12016,lair_boss_beaten,32,15:00,boss-lm-ca-4-lair-smokecap-caldera
+5,108,trader,strict,12018,region_5,32,16:20,Windbottom
+5,116,townsfolk,uncaring,12026,journey_step_defeat,32,23:00,
+5,116,townsfolk,uncaring,12026,journey_step_escort,32,23:00,
+5,103,fighter,lax,12013,stop_mended,33,21:35,Honeybrook
+5,108,trader,strict,12018,job_step_hand_in,33,11:50,
+5,114,townsfolk,strict,12024,pick_bought,33,06:50,"Mossbottom, from Mistmoor Market"
+5,114,townsfolk,strict,12024,made_building-stone,33,13:30,building-stone-flint
+5,114,townsfolk,strict,12024,first_craft,33,13:30,building-stone
+5,114,townsfolk,strict,12024,journey_stage,33,17:15,chapter 22
+5,114,townsfolk,strict,12024,journey_stage_area2,33,17:15,chapter 22
+5,114,townsfolk,strict,12024,made_timber-plank,33,18:55,timber-plank-birch
+5,116,townsfolk,uncaring,12026,job_step_hand_in,33,08:10,
+5,118,homebody,lax,12028,hybrid_seed_found,33,06:00,hybrid seeds so far: 4
+5,102,fighter,strict,12012,level_50,34,06:00,
