@@ -632,3 +632,8 @@ world,bot,role,profile,seed,first,day,clock,detail
 5,107,mender,uncaring,12017,first_lair,37,04:27+1d,
 5,107,mender,uncaring,12017,entered_lair,37,04:27+1d,Smokecap Caldera
 5,107,mender,uncaring,12017,lair_boss_beaten,37,04:27+1d,boss-lm-ca-4-lair-smokecap-caldera
+5,101,explorer,uncaring,12011,journey_step_escort,39,22:30,
+5,101,explorer,uncaring,12011,journey_step_help,39,22:30,
+5,100,explorer,lax,12010,calling_start,40,06:00,bloomcaller
+5,101,explorer,uncaring,12011,calling_start,40,08:00,brewroot
+5,109,trader,lax,12019,calling_start,41,06:00,rootwarden
