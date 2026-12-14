@@ -702,3 +702,68 @@ world,bot,role,profile,seed,first,day,clock,detail
 4,80,trader,uncaring,9020,region_2,38,09:17,Larkbrook
 4,86,townsfolk,uncaring,9026,pick_bought,38,15:30,"Mossbottom, from Maizehollow Market"
 4,86,townsfolk,uncaring,9026,axe_bought,38,15:30,"Mossbottom, from Maizehollow Market"
+4,93,gardener,strict,12003,calling_start,38,06:00,brewroot
+4,93,gardener,strict,12003,built_greenhouse,38,06:00,
+4,92,generalist,uncaring,12002,calling_start,39,06:00,seedkeeper
+4,85,townsfolk,lax,9025,calling_start,41,06:00,thornblade
+4,86,townsfolk,uncaring,9026,made_building-stone,41,11:30,building-stone-flint
+4,86,townsfolk,uncaring,9026,first_craft,41,11:30,building-stone
+4,86,townsfolk,uncaring,9026,journey_stage,41,16:55,chapter 22
+4,86,townsfolk,uncaring,9026,journey_stage_area2,41,16:55,chapter 22
+4,86,townsfolk,uncaring,9026,made_timber-plank,41,23:35,timber-plank-birch
+4,91,generalist,lax,12001,stop_tier_1,41,12:25,Larkbrook (area 2)
+4,91,generalist,lax,12001,stop_handed_back,41,12:55,Larkbrook
+4,92,generalist,uncaring,12002,journey_step_defeat,41,09:30,
+4,92,generalist,uncaring,12002,journey_step_escort,41,09:30,
+4,99,explorer,strict,12009,calling_start,41,06:00,bloomcaller
+4,81,palkeeper,strict,9021,built_butterfly_bush,42,17:21,
+4,86,townsfolk,uncaring,9026,region_1,42,22:35,Poppyburrow
+4,90,generalist,strict,12000,level_20,42,17:20,
+4,86,townsfolk,uncaring,9026,mulched,43,06:00,
+4,86,townsfolk,uncaring,9026,job_step_hand_in,43,11:55,
+4,97,cook,lax,12007,calling_start,43,06:00,brewroot
+4,97,cook,lax,12007,built_compost_bin,43,07:45,
+4,97,cook,lax,12007,compost_heap_fed,43,07:45,
+4,81,palkeeper,strict,9021,region_5,44,09:03,Windbottom
+4,90,generalist,strict,12000,village_quest_start,46,07:40,ca-v42-flintcove
+4,87,homebody,strict,9027,calling_start,47,06:00,bloomcaller
+4,80,trader,uncaring,9020,calling_start,48,06:00,thornblade
+4,90,generalist,strict,12000,journey_step_deliver,48,09:10,
+4,82,palkeeper,lax,9022,calling_start,49,06:00,rootwarden
+4,86,townsfolk,uncaring,9026,village_quest_start,49,06:40,ca-v22-frondthorpe
+4,86,townsfolk,uncaring,9026,journey_step_escort,49,07:10,
+4,81,palkeeper,strict,9021,calling_start,50,06:00,seedkeeper
+4,85,townsfolk,lax,9025,made_rope,51,18:01,rope-cottongrass
+4,88,homebody,lax,9028,hybrid_seed_found,52,06:00,hybrid seeds so far: 5
+4,89,homebody,uncaring,9029,calling_start,52,06:00,thornblade
+4,84,townsfolk,strict,9024,calling_start,53,06:00,wayfinder
+4,82,palkeeper,lax,9022,built_quail_coop,55,08:45,
+4,88,homebody,lax,9028,calling_start,57,06:00,wayfinder
+4,86,townsfolk,uncaring,9026,journey_step_defeat,58,07:10,
+4,81,palkeeper,strict,9021,built_quail_coop,59,09:21,
+4,91,generalist,lax,12001,level_30,59,13:25,
+4,96,cook,strict,12006,calling_start,59,06:00,brewroot
+4,96,cook,strict,12006,region_1,59,14:10,Honeybrook
+4,91,generalist,lax,12001,job_step_finish,60,16:10,
+4,94,gardener,lax,12004,calling_start,60,06:00,brewroot
+4,99,explorer,strict,12009,journey_step_escort,60,15:32,
+4,83,palkeeper,uncaring,9023,built_frog_pond,61,10:10,
+4,93,gardener,strict,12003,level_20,61,06:00,
+4,85,townsfolk,lax,9025,journey_step_escort,62,07:10,
+4,86,townsfolk,uncaring,9026,calling_start,62,06:00,wayfinder
+4,99,explorer,strict,12009,level_20,62,09:15,
+4,99,explorer,strict,12009,village_quest_start,62,10:15,ca-v23-orchiddell
+4,84,townsfolk,strict,9024,made_rope,63,10:45,rope-cattail
+4,84,townsfolk,strict,9024,built_kitchen,63,17:01,
+4,84,townsfolk,strict,9024,plan_meal_cooked,63,17:01,garden-vegetable-soup
+4,88,homebody,lax,9028,built_beehive,63,14:30,
+4,98,cook,uncaring,12008,calling_start,65,06:00,rootwarden
+4,96,cook,strict,12006,region_2,66,20:37,Larkbrook
+4,83,palkeeper,uncaring,9023,compost_heap_fed,67,18:10,
+4,92,generalist,uncaring,12002,level_20,67,19:13,
+4,92,generalist,uncaring,12002,village_quest_start,68,21:02,ca-v22-frondthorpe
+4,95,gardener,uncaring,12005,calling_start,68,06:00,thornblade
+4,83,palkeeper,uncaring,9023,calling_start,69,06:00,wayfinder
+4,83,palkeeper,uncaring,9023,hybrid_seed_found,70,06:00,hybrid seeds so far: 2
+4,85,townsfolk,lax,9025,level_20,71,06:40,
+4,87,homebody,strict,9027,job_step_order,71,16:52,
