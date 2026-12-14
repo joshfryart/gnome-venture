@@ -761,3 +761,13 @@ world,bot,role,profile,seed,first,day,clock,detail
 3,76,mender,lax,9016,seal_2,54,12:33,Standing 78.5
 3,76,mender,lax,9016,journey_stage_area5,54,15:42,chapter 29
 3,61,generalist,lax,9001,job_step_finish,55,12:00,
+3,74,fighter,uncaring,9014,level_50,54,07:14+2d,
+3,61,generalist,lax,9001,journey_step_help,58,07:50,
+3,62,generalist,uncaring,9002,village_quest_step,58,14:45,ca-v23-orchiddell
+3,66,cook,strict,9006,level_20,58,09:05,
+3,63,gardener,strict,9003,built_beehive,59,10:08,
+3,66,cook,strict,9006,job_step_order,59,20:15,
+3,68,cook,uncaring,9008,job_step_order,59,17:00,
+3,70,explorer,lax,9010,level_20,59,12:35,
+3,62,generalist,uncaring,9002,job_step_finish,60,12:04,
+3,69,explorer,strict,9009,village_quest_start,60,19:40,ca-v23-orchiddell
