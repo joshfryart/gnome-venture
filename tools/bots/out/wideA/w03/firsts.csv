@@ -726,3 +726,29 @@ world,bot,role,profile,seed,first,day,clock,detail
 3,64,gardener,lax,9004,calling_start,45,06:00,brewroot
 3,65,gardener,uncaring,9005,built_compost_bin,45,12:00,
 3,67,cook,lax,9007,calling_start,45,06:00,wayfinder
+3,75,mender,strict,9015,first_lair,46,09:38,
+3,75,mender,strict,9015,entered_lair,46,09:38,Smokecap Caldera
+3,75,mender,strict,9015,lair_boss_beaten,46,09:38,boss-lm-ca-4-lair-smokecap-caldera
+3,75,mender,strict,9015,seal_2,46,15:47,Standing 78
+3,75,mender,strict,9015,journey_stage_area5,46,18:17,chapter 29
+3,60,generalist,strict,9000,level_20,47,07:10,
+3,60,generalist,strict,9000,journey_step_escort,47,07:50,
+3,71,explorer,uncaring,9011,level_20,47,07:30,
+3,75,mender,strict,9015,journey_step_help,47,12:58,
+3,75,mender,strict,9015,made_rope,47,18:03,rope-cottongrass
+3,69,explorer,strict,9009,journey_step_deliver,48,07:10,
+3,69,explorer,strict,9009,journey_step_escort,48,07:10,
+3,60,generalist,strict,9000,journey_step_defeat,49,13:40,
+3,62,generalist,uncaring,9002,level_20,49,11:08,
+3,69,explorer,strict,9009,journey_step_defeat,49,08:20,
+3,79,trader,lax,9019,left_start_region,49,19:36,to region 2
+3,79,trader,lax,9019,region_2,49,19:36,Larkbrook
+3,79,trader,lax,9019,region_1,49,21:56,Poppyburrow
+3,62,generalist,uncaring,9002,compost_heap_fed,50,09:58+1d,
+3,68,cook,uncaring,9008,calling_start,50,06:00,wayfinder
+3,75,mender,strict,9015,first_delve,51,17:25,
+3,75,mender,strict,9015,entered_delve,51,17:25,Sea-cave Smugglers' Run
+3,78,trader,strict,9018,left_start_region,51,06:29,to region 5
+3,78,trader,strict,9018,region_5,51,06:29,Windbottom
+3,78,trader,strict,9018,region_1,51,14:29,Honeybrook
+3,79,trader,lax,9019,job_step_hand_in,51,19:00,

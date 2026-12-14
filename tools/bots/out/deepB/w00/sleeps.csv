@@ -7385,3 +7385,151 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 0,3,explorer,strict,2003,739,inn_pay,1091,18:11,464,464,A proper bed. A new day: energy full. Day 740  06:00 (+11 h 49 min) · ⚡ 464 → 464 (+0),100,464,464,ok
 0,4,fighter,strict,2004,739,inn_pay,1290,21:30,8134,8246,A proper bed. A new day: energy full. Day 740  06:00 (+8 h 30 min) · ⚡ 8134 → 8246 (+112),100,8246,8246,ok
 0,5,mender,strict,2005,739,inn_pay,1216,20:16,415,415,A proper bed. A new day: energy full. Day 740  06:00 (+9 h 44 min) · ⚡ 415 → 415 (+0),100,415,415,ok
+0,6,trader,strict,2006,739,inn_chores,1223,20:23,363,377,You swept and stacked all evening  then slept well. A new day: energy full. Day 740  06:00,100,377,377,ok
+0,7,palkeeper,strict,2007,739,inn_pay,1101,18:21,238,238,A proper bed. A new day: energy full. Day 740  06:00 (+11 h 39 min) · ⚡ 238 → 238 (+0) · ❤,100,238,238,ok
+0,8,townsfolk,strict,2008,739,inn_pay,1090,18:10,316,327,A proper bed. A new day: energy full. Day 740  06:00 (+11 h 50 min) · ⚡ 316 → 327 (+11) · ,100,327,327,ok
+0,9,homebody,strict,2009,739,home_sleep,1174,19:34,234,234,You sleep soundly. A new day: energy full. Day 740  06:00 (+10 h 26 min) · ⚡ 234 → 234 (+0,100,234,234,ok
+0,0,generalist,strict,2000,740,inn_pay,1133,18:53,704,711,A proper bed. A new day: energy full. Day 741  06:00 (+11 h 7 min) · ⚡ 704 → 711 (+7) · ❤️,100,711,711,ok
+0,1,gardener,strict,2001,740,inn_pay,1120,18:40,271,343,A proper bed. A new day: energy full. Day 741  06:00 (+11 h 20 min) · ⚡ 271 → 343 (+72),100,343,343,ok
+0,2,cook,strict,2002,740,inn_chores,1145,19:05,411,412,You swept and stacked all evening  then slept well. A new day: energy full. Day 741  06:00,100,412,412,ok
+0,3,explorer,strict,2003,740,inn_pay,1125,18:45,464,464,A proper bed. A new day: energy full. Day 741  06:00 (+11 h 15 min) · ⚡ 464 → 464 (+0) · ❤,100,464,464,ok
+0,4,fighter,strict,2004,740,inn_pay,1294,21:34,8165,8256,A proper bed. A new day: energy full. Day 741  06:00 (+8 h 26 min) · ⚡ 8165 → 8256 (+91),100,8256,8256,ok
+0,5,mender,strict,2005,740,inn_pay,1134,18:54,415,415,A proper bed. A new day: energy full. Day 741  06:00 (+11 h 6 min) · ⚡ 415 → 415 (+0),100,415,415,ok
+0,6,trader,strict,2006,740,inn_chores,1238,20:38,373,377,You swept and stacked all evening  then slept well. A new day: energy full. Day 741  06:00,100,377,377,ok
+0,7,palkeeper,strict,2007,740,inn_pay,1080,18:00,236,238,A proper bed. A new day: energy full. Day 741  06:00 (+12 h) · ⚡ 236 → 238 (+2),100,238,238,ok
+0,8,townsfolk,strict,2008,740,inn_pay,1310,21:50,318,327,A proper bed. A new day: energy full. Day 741  06:00 (+8 h 10 min) · ⚡ 318 → 327 (+9) · ❤️,100,327,327,ok
+0,9,homebody,strict,2009,740,home_sleep,1188,19:48,234,234,You sleep soundly. A new day: energy full. Day 741  06:00 (+10 h 12 min) · ⚡ 234 → 234 (+0,100,234,234,ok
+0,0,generalist,strict,2000,741,inn_pay,1304,21:44,697,711,A proper bed. A new day: energy full. Day 742  06:00 (+8 h 16 min) · ⚡ 697 → 711 (+14) · ❤,100,711,711,ok
+0,1,gardener,strict,2001,741,home_sleep,1118,18:38,179,343,You sleep soundly. A new day: energy full. Day 742  06:00 (+11 h 22 min) · ⚡ 179 → 343 (+1,100,343,343,ok
+0,2,cook,strict,2002,741,inn_chores,1125,18:45,416,417,You swept and stacked all evening  then slept well. A new day: energy full. Day 742  06:00,100,417,417,ok
+0,3,explorer,strict,2003,741,inn_pay,1145,19:05,464,464,A proper bed. A new day: energy full. Day 742  06:00 (+10 h 55 min) · ⚡ 464 → 464 (+0),100,464,464,ok
+0,4,fighter,strict,2004,741,inn_pay,1313,21:53,8196,8271,A proper bed. A new day: energy full. Day 742  06:00 (+8 h 7 min) · ⚡ 8196 → 8271 (+75) · ,100,8271,8271,ok
+0,5,mender,strict,2005,741,inn_pay,1288,21:28,408,415,A proper bed. A new day: energy full. Day 742  06:00 (+8 h 32 min) · ⚡ 408 → 415 (+7),100,415,415,ok
+0,6,trader,strict,2006,741,inn_chores,1252,20:52,372,377,You swept and stacked all evening  then slept well. A new day: energy full. Day 742  06:00,100,377,377,ok
+0,7,palkeeper,strict,2007,741,inn_pay,1080,18:00,237,238,A proper bed. A new day: energy full. Day 742  06:00 (+12 h) · ⚡ 237 → 238 (+1),100,238,238,ok
+0,8,townsfolk,strict,2008,741,inn_pay,1303,21:43,314,327,A proper bed. A new day: energy full. Day 742  06:00 (+8 h 17 min) · ⚡ 314 → 327 (+13) · ❤,100,327,327,ok
+0,9,homebody,strict,2009,741,home_sleep,1160,19:20,234,234,You sleep soundly. A new day: energy full. Day 742  06:00 (+10 h 40 min) · ⚡ 234 → 234 (+0,100,234,234,ok
+0,0,generalist,strict,2000,742,inn_pay,1257,20:57,708,711,A proper bed. A new day: energy full. Day 743  06:00 (+9 h 3 min) · ⚡ 708 → 711 (+3) · ❤️ ,100,711,711,ok
+0,1,gardener,strict,2001,742,home_sleep,1120,18:40,343,343,You sleep soundly. A new day: energy full. Day 743  06:00 (+11 h 20 min) · ⚡ 343 → 343 (+0,100,343,343,ok
+0,2,cook,strict,2002,742,inn_chores,1110,18:30,418,418,You swept and stacked all evening  then slept well. A new day: energy full. Day 743  06:00,100,418,418,ok
+0,3,explorer,strict,2003,742,inn_pay,1145,19:05,464,464,A proper bed. A new day: energy full. Day 743  06:00 (+10 h 55 min) · ⚡ 464 → 464 (+0) · ❤,100,464,464,ok
+0,4,fighter,strict,2004,742,inn_pay,1292,21:32,8252,8281,A proper bed. A new day: energy full. Day 743  06:00 (+8 h 28 min) · ⚡ 8252 → 8281 (+29),100,8281,8281,ok
+0,5,mender,strict,2005,742,inn_pay,1238,20:38,412,415,A proper bed. A new day: energy full. Day 743  06:00 (+9 h 22 min) · ⚡ 412 → 415 (+3),100,415,415,ok
+0,6,trader,strict,2006,742,inn_chores,1137,18:57,376,382,You swept and stacked all evening  then slept well. A new day: energy full. Day 743  06:00,100,382,382,ok
+0,7,palkeeper,strict,2007,742,inn_pay,1181,19:41,237,238,A proper bed. A new day: energy full. Day 743  06:00 (+10 h 19 min) · ⚡ 237 → 238 (+1) · ❤,100,238,238,ok
+0,8,townsfolk,strict,2008,742,inn_pay,1309,21:49,314,327,A proper bed. A new day: energy full. Day 743  06:00 (+8 h 11 min) · ⚡ 314 → 327 (+13) · ❤,100,327,327,ok
+0,9,homebody,strict,2009,742,home_sleep,1160,19:20,234,234,You sleep soundly. A new day: energy full. Day 743  06:00 (+10 h 40 min) · ⚡ 234 → 234 (+0,100,234,234,ok
+0,0,generalist,strict,2000,743,inn_pay,1222,20:22,708,716,A proper bed. A new day: energy full. Day 744  06:00 (+9 h 38 min) · ⚡ 708 → 716 (+8) · ❤️,100,716,716,ok
+0,1,gardener,strict,2001,743,home_sleep,1235,20:35,335,348,You sleep soundly. A new day: energy full. Day 744  06:00 (+9 h 25 min) · ⚡ 335 → 348 (+13,100,348,348,ok
+0,2,cook,strict,2002,743,inn_chores,1100,18:20,397,418,You swept and stacked all evening  then slept well. A new day: energy full. Day 744  06:00,100,418,418,ok
+0,3,explorer,strict,2003,743,inn_pay,1125,18:45,464,464,A proper bed. A new day: energy full. Day 744  06:00 (+11 h 15 min) · ⚡ 464 → 464 (+0),100,464,464,ok
+0,4,fighter,strict,2004,743,inn_pay,1302,21:42,8230,8302,A proper bed. A new day: energy full. Day 744  06:00 (+8 h 18 min) · ⚡ 8230 → 8302 (+72),100,8302,8302,ok
+0,5,mender,strict,2005,743,inn_pay,1270,21:10,412,415,A proper bed. A new day: energy full. Day 744  06:00 (+8 h 50 min) · ⚡ 412 → 415 (+3) · ❤️,100,415,415,ok
+0,6,trader,strict,2006,743,inn_chores,1295,21:35,367,382,A short night after the chores. A new day  with about 90% of a full rest. Day 744  06:00 (,90,367,367,ok
+0,7,palkeeper,strict,2007,743,inn_pay,1255,20:55,232,238,A proper bed. A new day: energy full. Day 744  06:00 (+9 h 5 min) · ⚡ 232 → 238 (+6) · ❤️ ,100,238,238,ok
+0,8,townsfolk,strict,2008,743,inn_pay,1084,18:04,324,327,A proper bed. A new day: energy full. Day 744  06:00 (+11 h 56 min) · ⚡ 324 → 327 (+3) · ❤,100,327,327,ok
+0,9,homebody,strict,2009,743,home_sleep,1096,18:16,234,234,You sleep soundly. A new day: energy full. Day 744  06:00 (+11 h 44 min) · ⚡ 234 → 234 (+0,100,234,234,ok
+0,0,generalist,strict,2000,744,inn_pay,1222,20:22,711,716,A proper bed. A new day: energy full. Day 745  06:00 (+9 h 38 min) · ⚡ 711 → 716 (+5),100,716,716,ok
+0,1,gardener,strict,2001,744,home_sleep,1146,19:06,348,348,You sleep soundly. A new day: energy full. Day 745  06:00 (+10 h 54 min) · ⚡ 348 → 348 (+0,100,348,348,ok
+0,2,cook,strict,2002,744,inn_chores,1215,20:15,355,419,You swept and stacked all evening  then slept well. A new day: energy full. Day 745  06:00,100,419,419,ok
+0,3,explorer,strict,2003,744,inn_pay,1105,18:25,432,464,A proper bed. A new day: energy full. Day 745  06:00 (+11 h 35 min) · ⚡ 432 → 464 (+32) · ,100,464,464,ok
+0,4,fighter,strict,2004,744,inn_pay,1228,20:28,8273,8311,A proper bed. A new day: energy full. Day 745  06:00 (+9 h 32 min) · ⚡ 8273 → 8311 (+38),100,8311,8311,ok
+0,5,mender,strict,2005,744,inn_pay,1109,18:29,415,415,A proper bed. A new day: energy full. Day 745  06:00 (+11 h 31 min) · ⚡ 415 → 415 (+0),100,415,415,ok
+0,6,trader,strict,2006,744,inn_chores,1265,21:05,360,382,A short night after the chores. A new day  with about 98% of a full rest. Day 745  06:00 (,98,374,374,ok
+0,7,palkeeper,strict,2007,744,inn_pay,1160,19:20,237,238,A proper bed. A new day: energy full. Day 745  06:00 (+10 h 40 min) · ⚡ 237 → 238 (+1),100,238,238,ok
+0,8,townsfolk,strict,2008,744,inn_pay,1301,21:41,323,327,A proper bed. A new day: energy full. Day 745  06:00 (+8 h 19 min) · ⚡ 323 → 327 (+4) · ❤️,100,327,327,ok
+0,9,homebody,strict,2009,744,home_sleep,1160,19:20,234,234,You sleep soundly. A new day: energy full. Day 745  06:00 (+10 h 40 min) · ⚡ 234 → 234 (+0,100,234,234,ok
+0,0,generalist,strict,2000,745,inn_pay,1246,20:46,695,716,A proper bed. A new day: energy full. Day 746  06:00 (+9 h 14 min) · ⚡ 695 → 716 (+21) · ❤,100,716,716,ok
+0,1,gardener,strict,2001,745,home_sleep,1175,19:35,348,348,You sleep soundly. A new day: energy full. Day 746  06:00 (+10 h 25 min) · ⚡ 348 → 348 (+0,100,348,348,ok
+0,2,cook,strict,2002,745,inn_chores,1265,21:05,411,418,A short night after the chores. A new day  with about 98% of a full rest. Day 746  06:00 (,98,411,411,ok
+0,3,explorer,strict,2003,745,inn_pay,1128,18:48,461,464,A proper bed. A new day: energy full. Day 746  06:00 (+11 h 12 min) · ⚡ 461 → 464 (+3) · ❤,100,464,464,ok
+0,4,fighter,strict,2004,745,inn_pay,1309,21:49,8229,8332,A proper bed. A new day: energy full. Day 746  06:00 (+8 h 11 min) · ⚡ 8229 → 8332 (+103),100,8332,8332,ok
+0,5,mender,strict,2005,745,inn_pay,1214,20:14,412,420,A proper bed. A new day: energy full. Day 746  06:00 (+9 h 46 min) · ⚡ 412 → 420 (+8),100,420,420,ok
+0,6,trader,strict,2006,745,inn_chores,1229,20:29,381,382,You swept and stacked all evening  then slept well. A new day: energy full. Day 746  06:00,100,382,382,ok
+0,7,palkeeper,strict,2007,745,inn_pay,1110,18:30,238,238,A proper bed. A new day: energy full. Day 746  06:00 (+11 h 30 min) · ⚡ 238 → 238 (+0),100,238,238,ok
+0,8,townsfolk,strict,2008,745,inn_pay,1315,21:55,321,327,A proper bed. A new day: energy full. Day 746  06:00 (+8 h 5 min) · ⚡ 321 → 327 (+6) · ❤️ ,100,327,327,ok
+0,9,homebody,strict,2009,745,home_sleep,1160,19:20,234,234,You sleep soundly. A new day: energy full. Day 746  06:00 (+10 h 40 min) · ⚡ 234 → 234 (+0,100,234,234,ok
+0,0,generalist,strict,2000,746,inn_pay,1082,18:02,710,716,A proper bed. A new day: energy full. Day 747  06:00 (+11 h 58 min) · ⚡ 710 → 716 (+6) · ❤,100,716,716,ok
+0,1,gardener,strict,2001,746,home_sleep,1095,18:15,347,348,You sleep soundly. A new day: energy full. Day 747  06:00 (+11 h 45 min) · ⚡ 347 → 349 (+2,100,349,348,ok
+0,2,cook,strict,2002,746,inn_chores,1195,19:55,410,417,You swept and stacked all evening  then slept well. A new day: energy full. Day 747  06:00,100,417,417,ok
+0,3,explorer,strict,2003,746,inn_pay,1145,19:05,462,464,A proper bed. A new day: energy full. Day 747  06:00 (+10 h 55 min) · ⚡ 462 → 464 (+2) · ❤,100,464,464,ok
+0,4,fighter,strict,2004,746,inn_pay,1296,21:36,8251,8346,A proper bed. A new day: energy full. Day 747  06:00 (+8 h 24 min) · ⚡ 8251 → 8346 (+95) ·,100,8346,8346,ok
+0,5,mender,strict,2005,746,inn_pay,1137,18:57,420,420,A proper bed. A new day: energy full. Day 747  06:00 (+11 h 3 min) · ⚡ 420 → 420 (+0),100,420,420,ok
+0,6,trader,strict,2006,746,inn_chores,1227,20:27,378,382,You swept and stacked all evening  then slept well. A new day: energy full. Day 747  06:00,100,382,382,ok
+0,7,palkeeper,strict,2007,746,inn_pay,1145,19:05,238,238,A proper bed. A new day: energy full. Day 747  06:00 (+10 h 55 min) · ⚡ 238 → 238 (+0) · ❤,100,238,238,ok
+0,8,townsfolk,strict,2008,746,inn_pay,1091,18:11,315,327,A proper bed. A new day: energy full. Day 747  06:00 (+11 h 49 min) · ⚡ 315 → 327 (+12) · ,100,327,327,ok
+0,9,homebody,strict,2009,746,home_sleep,1188,19:48,234,234,You sleep soundly. A new day: energy full. Day 747  06:00 (+10 h 12 min) · ⚡ 234 → 234 (+0,100,234,234,ok
+0,0,generalist,strict,2000,747,inn_pay,1150,19:10,715,716,A proper bed. A new day: energy full. Day 748  06:00 (+10 h 50 min) · ⚡ 715 → 716 (+1) · ❤,100,716,716,ok
+0,1,gardener,strict,2001,747,home_sleep,1176,19:36,348,348,You sleep soundly. A new day: energy full. Day 748  06:00 (+10 h 24 min) · ⚡ 348 → 348 (+0,100,348,348,ok
+0,2,cook,strict,2002,747,inn_chores,1165,19:25,413,418,You swept and stacked all evening  then slept well. A new day: energy full. Day 748  06:00,100,418,418,ok
+0,3,explorer,strict,2003,747,inn_pay,1115,18:35,469,469,A proper bed. A new day: energy full. Day 748  06:00 (+11 h 25 min) · ⚡ 469 → 469 (+0) · ❤,100,469,469,ok
+0,4,fighter,strict,2004,747,inn_pay,1316,21:56,8285,8356,A proper bed. A new day: energy full. Day 748  06:00 (+8 h 4 min) · ⚡ 8285 → 8356 (+71),100,8356,8356,ok
+0,5,mender,strict,2005,747,inn_pay,1209,20:09,412,420,A proper bed. A new day: energy full. Day 748  06:00 (+9 h 51 min) · ⚡ 412 → 420 (+8) · ❤️,100,420,420,ok
+0,6,trader,strict,2006,747,inn_chores,1211,20:11,353,382,You swept and stacked all evening  then slept well. A new day: energy full. Day 748  06:00,100,382,382,ok
+0,7,palkeeper,strict,2007,747,inn_pay,1095,18:15,238,238,A proper bed. A new day: energy full. Day 748  06:00 (+11 h 45 min) · ⚡ 238 → 238 (+0),100,238,238,ok
+0,8,townsfolk,strict,2008,747,inn_pay,1177,19:37,325,327,A proper bed. A new day: energy full. Day 748  06:00 (+10 h 23 min) · ⚡ 325 → 327 (+2) · ❤,100,327,327,ok
+0,9,homebody,strict,2009,747,home_sleep,1160,19:20,234,234,You sleep soundly. A new day: energy full. Day 748  06:00 (+10 h 40 min) · ⚡ 234 → 234 (+0,100,234,234,ok
+0,0,generalist,strict,2000,748,inn_pay,1175,19:35,716,716,A proper bed. A new day: energy full. Day 749  06:00 (+10 h 25 min) · ⚡ 716 → 716 (+0) · ❤,100,716,716,ok
+0,1,gardener,strict,2001,748,home_sleep,1100,18:20,348,348,You sleep soundly. A new day: energy full. Day 749  06:00 (+11 h 40 min) · ⚡ 348 → 348 (+0,100,348,348,ok
+0,2,cook,strict,2002,748,inn_chores,1250,20:50,412,417,You swept and stacked all evening  then slept well. A new day: energy full. Day 749  06:00,100,417,417,ok
+0,3,explorer,strict,2003,748,inn_pay,1083,18:03,469,469,A proper bed. A new day: energy full. Day 749  06:00 (+11 h 57 min) · ⚡ 469 → 469 (+0) · ❤,100,469,469,ok
+0,4,fighter,strict,2004,748,inn_pay,1304,21:44,8303,8371,A proper bed. A new day: energy full. Day 749  06:00 (+8 h 16 min) · ⚡ 8303 → 8371 (+68),100,8371,8371,ok
+0,5,mender,strict,2005,748,inn_pay,1173,19:33,399,420,A proper bed. A new day: energy full. Day 749  06:00 (+10 h 27 min) · ⚡ 399 → 420 (+21),100,420,420,ok
+0,6,trader,strict,2006,748,inn_chores,1135,18:55,356,382,You swept and stacked all evening  then slept well. A new day: energy full. Day 749  06:00,100,382,382,ok
+0,7,palkeeper,strict,2007,748,inn_pay,1166,19:26,229,238,A proper bed. A new day: energy full. Day 749  06:00 (+10 h 34 min) · ⚡ 229 → 238 (+9) · ❤,100,238,238,ok
+0,8,townsfolk,strict,2008,748,inn_pay,1189,19:49,327,327,A proper bed. A new day: energy full. Day 749  06:00 (+10 h 11 min) · ⚡ 327 → 327 (+0) · ❤,100,327,327,ok
+0,9,homebody,strict,2009,748,home_sleep,1160,19:20,234,234,You sleep soundly. A new day: energy full. Day 749  06:00 (+10 h 40 min) · ⚡ 234 → 234 (+0,100,234,234,ok
+0,0,generalist,strict,2000,749,inn_pay,1298,21:38,677,721,A proper bed. A new day: energy full. Day 750  06:00 (+8 h 22 min) · ⚡ 677 → 721 (+44) · ❤,100,721,721,ok
+0,1,gardener,strict,2001,749,home_sleep,1170,19:30,348,348,You sleep soundly. A new day: energy full. Day 750  06:00 (+10 h 30 min) · ⚡ 348 → 348 (+0,100,348,348,ok
+0,2,cook,strict,2002,749,inn_chores,1225,20:25,401,417,You swept and stacked all evening  then slept well. A new day: energy full. Day 750  06:00,100,417,417,ok
+0,3,explorer,strict,2003,749,inn_pay,1245,20:45,451,469,A proper bed. A new day: energy full. Day 750  06:00 (+9 h 15 min) · ⚡ 451 → 469 (+18) · ❤,100,469,469,ok
+0,4,fighter,strict,2004,749,inn_pay,1242,20:42,8303,8381,A proper bed. A new day: energy full. Day 750  06:00 (+9 h 18 min) · ⚡ 8303 → 8381 (+78),100,8381,8381,ok
+0,5,mender,strict,2005,749,inn_pay,1144,19:04,420,420,A proper bed. A new day: energy full. Day 750  06:00 (+10 h 56 min) · ⚡ 420 → 420 (+0),100,420,420,ok
+0,6,trader,strict,2006,749,inn_chores,1120,18:40,382,382,You swept and stacked all evening  then slept well. A new day: energy full. Day 750  06:00,100,382,382,ok
+0,7,palkeeper,strict,2007,749,inn_pay,1188,19:48,238,238,A proper bed. A new day: energy full. Day 750  06:00 (+10 h 12 min) · ⚡ 238 → 238 (+0),100,238,238,ok
+0,8,townsfolk,strict,2008,749,inn_pay,1294,21:34,322,327,A proper bed. A new day: energy full. Day 750  06:00 (+8 h 26 min) · ⚡ 322 → 327 (+5) · ❤️,100,327,327,ok
+0,9,homebody,strict,2009,749,home_sleep,1083,18:03,234,234,You sleep soundly. A new day: energy full. Day 750  06:00 (+11 h 57 min) · ⚡ 234 → 234 (+0,100,234,234,ok
+0,0,generalist,strict,2000,750,inn_pay,1129,18:49,721,721,A proper bed. A new day: energy full. Day 751  06:00 (+11 h 11 min) · ⚡ 721 → 721 (+0) · ❤,100,721,721,ok
+0,1,gardener,strict,2001,750,home_sleep,1096,18:16,348,348,You sleep soundly. A new day: energy full. Day 751  06:00 (+11 h 44 min) · ⚡ 348 → 348 (+0,100,348,348,ok
+0,2,cook,strict,2002,750,inn_chores,1310,21:50,398,417,A short night after the chores. A new day  with about 86% of a full rest. Day 751  06:00 (,86,398,398,ok
+0,3,explorer,strict,2003,750,inn_pay,1155,19:15,469,469,A proper bed. A new day: energy full. Day 751  06:00 (+10 h 45 min) · ⚡ 469 → 469 (+0) · ❤,100,469,469,ok
+0,4,fighter,strict,2004,750,inn_pay,1300,21:40,8289,8396,A proper bed. A new day: energy full. Day 751  06:00 (+8 h 20 min) · ⚡ 8289 → 8396 (+107) ,100,8396,8396,ok
+0,5,mender,strict,2005,750,inn_pay,1140,19:00,419,420,A proper bed. A new day: energy full. Day 751  06:00 (+11 h) · ⚡ 419 → 420 (+1) · ❤️ +27 h,100,420,420,ok
+0,6,trader,strict,2006,750,inn_chores,1130,18:50,382,382,You swept and stacked all evening  then slept well. A new day: energy full. Day 751  06:00,100,382,382,ok
+0,7,palkeeper,strict,2007,750,inn_pay,1150,19:10,238,238,A proper bed. A new day: energy full. Day 751  06:00 (+10 h 50 min) · ⚡ 238 → 238 (+0),100,238,238,ok
+0,8,townsfolk,strict,2008,750,inn_pay,1307,21:47,321,327,A proper bed. A new day: energy full. Day 751  06:00 (+8 h 13 min) · ⚡ 321 → 327 (+6) · ❤️,100,327,327,ok
+0,9,homebody,strict,2009,750,home_sleep,1160,19:20,234,234,You sleep soundly. A new day: energy full. Day 751  06:00 (+10 h 40 min) · ⚡ 234 → 234 (+0,100,234,234,ok
+0,0,generalist,strict,2000,751,inn_pay,1155,19:15,722,722,A proper bed. A new day: energy full. Day 752  06:00 (+10 h 45 min) · ⚡ 722 → 722 (+0),100,722,722,ok
+0,1,gardener,strict,2001,751,home_sleep,1210,20:10,345,348,You sleep soundly. A new day: energy full. Day 752  06:00 (+9 h 50 min) · ⚡ 345 → 348 (+3),100,348,348,ok
+0,2,cook,strict,2002,751,inn_chores,1150,19:10,413,417,You swept and stacked all evening  then slept well. A new day: energy full. Day 752  06:00,100,417,417,ok
+0,3,explorer,strict,2003,751,inn_pay,1171,19:31,469,469,A proper bed. A new day: energy full. Day 752  06:00 (+10 h 29 min) · ⚡ 469 → 469 (+0),100,469,469,ok
+0,4,fighter,strict,2004,751,inn_pay,1231,20:31,8404,8406,A proper bed. A new day: energy full. Day 752  06:00 (+9 h 29 min) · ⚡ 8404 → 8406 (+2),100,8406,8406,ok
+0,5,mender,strict,2005,751,inn_pay,1095,18:15,420,420,A proper bed. A new day: energy full. Day 752  06:00 (+11 h 45 min) · ⚡ 420 → 420 (+0),100,420,420,ok
+0,6,trader,strict,2006,751,inn_chores,1126,18:46,382,382,You swept and stacked all evening  then slept well. A new day: energy full. Day 752  06:00,100,383,382,ok
+0,7,palkeeper,strict,2007,751,inn_pay,1118,18:38,238,238,A proper bed. A new day: energy full. Day 752  06:00 (+11 h 22 min) · ⚡ 238 → 238 (+0),100,238,238,ok
+0,8,townsfolk,strict,2008,751,inn_pay,1295,21:35,311,327,A proper bed. A new day: energy full. Day 752  06:00 (+8 h 25 min) · ⚡ 311 → 327 (+16) · ❤,100,327,327,ok
+0,9,homebody,strict,2009,751,home_sleep,1160,19:20,234,234,You sleep soundly. A new day: energy full. Day 752  06:00 (+10 h 40 min) · ⚡ 234 → 234 (+0,100,234,234,ok
+0,0,generalist,strict,2000,752,inn_pay,1210,20:10,722,723,A proper bed. A new day: energy full. Day 753  06:00 (+9 h 50 min) · ⚡ 722 → 723 (+1) · ❤️,100,723,723,ok
+0,1,gardener,strict,2001,752,home_sleep,1150,19:10,353,353,You sleep soundly. A new day: energy full. Day 753  06:00 (+10 h 50 min) · ⚡ 353 → 353 (+0,100,353,353,ok
+0,2,cook,strict,2002,752,inn_chores,1295,21:35,403,417,A short night after the chores. A new day  with about 90% of a full rest. Day 753  06:00 (,90,403,403,ok
+0,3,explorer,strict,2003,752,inn_pay,1085,18:05,469,469,A proper bed. A new day: energy full. Day 753  06:00 (+11 h 55 min) · ⚡ 469 → 469 (+0) · ❤,100,469,469,ok
+0,4,fighter,strict,2004,752,inn_pay,1237,20:37,8396,8421,A proper bed. A new day: energy full. Day 753  06:00 (+9 h 23 min) · ⚡ 8396 → 8421 (+25),100,8421,8421,ok
+0,5,mender,strict,2005,752,inn_pay,1178,19:38,420,420,A proper bed. A new day: energy full. Day 753  06:00 (+10 h 22 min) · ⚡ 420 → 420 (+0),100,420,420,ok
+0,6,trader,strict,2006,752,inn_chores,1165,19:25,382,382,You swept and stacked all evening  then slept well. A new day: energy full. Day 753  06:00,100,382,382,ok
+0,7,palkeeper,strict,2007,752,inn_pay,1133,18:53,238,238,A proper bed. A new day: energy full. Day 753  06:00 (+11 h 7 min) · ⚡ 238 → 238 (+0),100,238,238,ok
+0,8,townsfolk,strict,2008,752,inn_pay,1135,18:55,323,327,A proper bed. A new day: energy full. Day 753  06:00 (+11 h 5 min) · ⚡ 323 → 327 (+4) · ❤️,100,327,327,ok
+0,9,homebody,strict,2009,752,inn_chores,1167,19:27,234,234,You swept and stacked all evening  then slept well. A new day: energy full. Day 753  06:00,100,234,234,ok
+0,0,generalist,strict,2000,753,inn_pay,1157,19:17,721,721,A proper bed. A new day: energy full. Day 754  06:00 (+10 h 43 min) · ⚡ 721 → 721 (+0) · ❤,100,721,721,ok
+0,1,gardener,strict,2001,753,inn_pay,1155,19:15,353,353,A proper bed. A new day: energy full. Day 754  06:00 (+10 h 45 min) · ⚡ 353 → 353 (+0) · ❤,100,353,353,ok
+0,2,cook,strict,2002,753,inn_chores,1320,22:00,379,422,A short night after the chores. A new day  with about 83% of a full rest. Day 754  06:00 (,83,379,379,ok
+0,3,explorer,strict,2003,753,inn_pay,1145,19:05,469,469,A proper bed. A new day: energy full. Day 754  06:00 (+10 h 55 min) · ⚡ 469 → 469 (+0) · ❤,100,469,469,ok
+0,4,fighter,strict,2004,753,inn_pay,1314,21:54,8369,8426,A proper bed. A new day: energy full. Day 754  06:00 (+8 h 6 min) · ⚡ 8369 → 8426 (+57) · ,100,8426,8426,ok
+0,5,mender,strict,2005,753,inn_pay,1173,19:33,420,420,A proper bed. A new day: energy full. Day 754  06:00 (+10 h 27 min) · ⚡ 420 → 420 (+0),100,420,420,ok
+0,6,trader,strict,2006,753,inn_chores,1125,18:45,382,382,You swept and stacked all evening  then slept well. A new day: energy full. Day 754  06:00,100,382,382,ok
+0,7,palkeeper,strict,2007,753,inn_pay,1160,19:20,235,238,A proper bed. A new day: energy full. Day 754  06:00 (+10 h 40 min) · ⚡ 235 → 238 (+3),100,238,238,ok
+0,8,townsfolk,strict,2008,753,inn_pay,1254,20:54,321,327,A proper bed. A new day: energy full. Day 754  06:00 (+9 h 6 min) · ⚡ 321 → 327 (+6) · ❤️ ,100,327,327,ok
+0,9,homebody,strict,2009,753,inn_chores,1115,18:35,234,234,You swept and stacked all evening  then slept well. A new day: energy full. Day 754  06:00,100,234,234,ok
+0,0,generalist,strict,2000,754,home_sleep,1082,18:02,660,726,You sleep soundly. A new day: energy full. Day 755  06:00 (+11 h 58 min) · ⚡ 660 → 726 (+6,100,726,726,ok
+0,1,gardener,strict,2001,754,inn_pay,1245,20:45,349,353,A proper bed. A new day: energy full. Day 755  06:00 (+9 h 15 min) · ⚡ 349 → 353 (+4),100,353,353,ok
+0,2,cook,strict,2002,754,inn_chores,1110,18:30,414,422,You swept and stacked all evening  then slept well. A new day: energy full. Day 755  06:00,100,422,422,ok
+0,3,explorer,strict,2003,754,inn_pay,1174,19:34,469,469,A proper bed. A new day: energy full. Day 755  06:00 (+10 h 26 min) · ⚡ 469 → 469 (+0),100,469,469,ok
