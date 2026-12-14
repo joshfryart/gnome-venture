@@ -661,3 +661,64 @@ world,bot,role,profile,seed,first,day,clock,detail
 7,145,townsfolk,lax,15025,stop_adopted,39,19:35,Meadowmere (area 2)
 7,140,trader,uncaring,15020,job_step_hand_in,40,09:30,
 7,150,generalist,strict,18000,stop_adopted,40,14:27,Jadedell (area 2)
+7,156,cook,strict,18006,region_5,40,22:14,Windbottom
+7,157,cook,lax,18007,calling_start,40,06:00,bloomcaller
+7,142,palkeeper,lax,15022,region_5,41,20:20,Windbottom
+7,156,cook,strict,18006,calling_start,41,06:00,seedkeeper
+7,159,explorer,strict,18009,calling_start,41,06:00,brewroot
+7,152,generalist,uncaring,18002,stop_tier_1,42,10:28,Poppynook (area 2)
+7,152,generalist,uncaring,18002,stop_handed_back,42,10:28,Poppynook
+7,145,townsfolk,lax,15025,journey_step_defeat,43,22:05,
+7,145,townsfolk,lax,15025,journey_step_escort,43,22:05,
+7,146,townsfolk,uncaring,15026,level_10,43,19:40,
+7,144,townsfolk,strict,15024,axe_bought,44,07:20,"Mossbottom, from Mistmoor Market"
+7,144,townsfolk,strict,15024,made_building-stone,44,08:20,building-stone-flint
+7,144,townsfolk,strict,15024,first_craft,44,08:20,building-stone
+7,144,townsfolk,strict,15024,made_timber-plank,44,17:25,timber-plank-birch
+7,150,generalist,strict,18000,journey_step_defeat,44,14:20,
+7,151,generalist,lax,18001,calling_start,44,06:00,brewroot
+7,150,generalist,strict,18000,job_step_deliver,45,17:09,
+7,155,gardener,uncaring,18005,compost_heap_fed,45,06:10,
+7,147,homebody,strict,15027,built_compost_bin,46,07:50,
+7,147,homebody,strict,15027,compost_heap_fed,46,07:50,
+7,158,cook,uncaring,18008,calling_start,46,06:00,brewroot
+7,144,townsfolk,strict,15024,region_1,47,06:30,Honeybrook
+7,150,generalist,strict,18000,level_20,47,11:35,
+7,151,generalist,lax,18001,village_quest_start,47,18:09,ca-v22-frondthorpe
+7,144,townsfolk,strict,15024,mulched,48,06:15,
+7,144,townsfolk,strict,15024,region_2,48,06:45,Larkbrook
+7,144,townsfolk,strict,15024,journey_stage,48,07:15,chapter 22
+7,144,townsfolk,strict,15024,journey_stage_area2,48,07:15,chapter 22
+7,149,homebody,uncaring,15029,hybrid_seed_found,48,07:35,hybrid seeds so far: 1
+7,152,generalist,uncaring,18002,village_quest_start,48,08:30,ca-v23-orchiddell
+7,154,gardener,lax,18004,calling_start,48,06:00,seedkeeper
+7,144,townsfolk,strict,15024,pick_bought,49,06:00,"Mossbottom, from Larkbrook"
+7,151,generalist,lax,18001,compost_heap_fed,49,09:28,
+7,151,generalist,lax,18001,pantry_added,49,10:13,
+7,151,generalist,lax,18001,region_5,49,13:12,Windbottom
+7,153,gardener,strict,18003,calling_start,49,06:00,rootwarden
+7,151,generalist,lax,18001,journey_step_help,51,23:50,
+7,152,generalist,uncaring,18002,level_20,51,07:35,
+7,153,gardener,strict,18003,built_beehive,51,12:10,
+7,151,generalist,lax,18001,first_pantry,53,07:10,tomato-passata
+7,151,generalist,lax,18001,village_quest_step,53,15:56,ca-v22-frondthorpe
+7,146,townsfolk,uncaring,15026,pick_bought,54,19:40,"Mossbottom, from Larkden"
+7,146,townsfolk,uncaring,15026,axe_bought,54,19:40,"Mossbottom, from Larkden"
+7,146,townsfolk,uncaring,15026,made_building-stone,54,22:40,building-stone-flint
+7,146,townsfolk,uncaring,15026,first_craft,54,22:40,building-stone
+7,146,townsfolk,uncaring,15026,made_timber-plank,55,07:00,timber-plank-birch
+7,146,townsfolk,uncaring,15026,job_step_hand_in,55,13:30,
+7,153,gardener,strict,18003,built_greenhouse,55,17:11,
+7,140,trader,uncaring,15020,calling_start,56,06:00,thornblade
+7,140,trader,uncaring,15020,region_1,56,22:05,Honeybrook
+7,149,homebody,uncaring,15029,calling_start,56,08:00,rootwarden
+7,151,generalist,lax,18001,level_20,56,10:29,
+7,158,cook,uncaring,18008,job_step_order,56,15:20,
+7,144,townsfolk,strict,15024,made_rope,57,06:15,rope-shed-skin
+7,151,generalist,lax,18001,journey_step_deliver,57,17:25,
+7,151,generalist,lax,18001,job_step_finish,57,19:55,
+7,141,palkeeper,strict,15021,calling_start,58,06:00,thornblade
+7,145,townsfolk,lax,15025,calling_start,59,06:00,rootwarden
+7,147,homebody,strict,15027,calling_start,59,06:00,thornblade
+7,147,homebody,strict,15027,built_beehive,59,07:20,
+7,151,generalist,lax,18001,job_step_deliver,59,19:15,

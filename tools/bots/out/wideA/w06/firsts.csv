@@ -747,3 +747,15 @@ world,bot,role,profile,seed,first,day,clock,detail
 6,126,cook,strict,15006,job_step_order,56,08:15,
 6,122,generalist,uncaring,15002,village_quest_step,57,13:18,ca-v22-frondthorpe
 6,121,generalist,lax,15001,job_step_finish,58,15:50,
+6,127,cook,lax,15007,built_compost_bin,62,16:45,
+6,127,cook,lax,15007,compost_heap_fed,62,16:45,
+6,138,trader,strict,15018,calling_start,62,06:00,bloomcaller
+6,130,explorer,lax,15010,level_20,63,06:30,
+6,124,gardener,lax,15004,job_step_order,65,09:20,
+6,120,generalist,strict,15000,journey_step_deliver,67,15:35,
+6,120,generalist,strict,15000,job_step_finish,67,18:10,
+6,129,explorer,strict,15009,level_20,67,06:20,
+6,135,mender,strict,15015,seal_2,67,09:37,Standing 78
+6,135,mender,strict,15015,journey_stage_area5,67,12:52,chapter 26
+6,123,gardener,strict,15003,level_20,68,18:02,
+6,129,explorer,strict,15009,village_quest_start,68,09:20,ca-v22-frondthorpe
