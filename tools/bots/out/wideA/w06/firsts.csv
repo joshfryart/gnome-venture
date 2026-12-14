@@ -711,3 +711,11 @@ world,bot,role,profile,seed,first,day,clock,detail
 6,129,explorer,strict,15009,calling_start,44,06:00,brewroot
 6,130,explorer,lax,15010,made_rope,44,10:30,rope-cattail
 6,130,explorer,lax,15010,made_timber-plank,44,11:30,timber-plank-log
+6,134,fighter,uncaring,15014,level_50,36,19:40,
+6,120,generalist,strict,15000,level_20,45,14:39,
+6,126,cook,strict,15006,calling_start,45,06:00,bloomcaller
+6,126,cook,strict,15006,built_beehive,45,06:20,
+6,127,cook,lax,15007,stop_mended,46,14:55,Honeybrook
+6,127,cook,lax,15007,made_timber-plank,46,15:55,timber-plank-birch
+6,128,cook,uncaring,15008,built_beehive,46,10:40,
+6,130,explorer,lax,15010,journey_step_escort,46,14:40,

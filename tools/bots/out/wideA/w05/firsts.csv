@@ -712,3 +712,6 @@ world,bot,role,profile,seed,first,day,clock,detail
 5,115,townsfolk,lax,12025,built_kitchen,76,06:00,
 5,115,townsfolk,lax,12025,plan_meal_cooked,76,06:00,potato-leek-soup
 5,108,trader,strict,12018,level_20,81,10:50,
+5,100,explorer,lax,12010,job_step_finish,84,11:10,
+5,116,townsfolk,uncaring,12026,level_20,84,17:00,
+5,100,explorer,lax,12010,village_quest_step,86,10:00,ca-v23-orchiddell
