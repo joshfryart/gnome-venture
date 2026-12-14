@@ -771,3 +771,15 @@ world,bot,role,profile,seed,first,day,clock,detail
 3,70,explorer,lax,9010,level_20,59,12:35,
 3,62,generalist,uncaring,9002,job_step_finish,60,12:04,
 3,69,explorer,strict,9009,village_quest_start,60,19:40,ca-v23-orchiddell
+3,78,trader,strict,9018,calling_start,60,06:00,seedkeeper
+3,65,gardener,uncaring,9005,built_beehive,61,07:10,
+3,62,generalist,uncaring,9002,first_pantry,62,06:20,pickled-fiddleheads
+3,71,explorer,uncaring,9011,journey_step_defeat,62,07:10,
+3,79,trader,lax,9019,region_5,62,14:00,Windbottom
+3,65,gardener,uncaring,9005,calling_start,63,08:00,seedkeeper
+3,79,trader,lax,9019,calling_start,64,06:00,brewroot
+3,75,mender,strict,9015,stop_tier_2,66,10:57,Windburrow (area 5)
+3,77,mender,uncaring,9017,level_30,66,15:28,
+3,75,mender,strict,9015,job_step_finish,67,15:32,
+3,64,gardener,lax,9004,level_20,68,21:10,
+3,61,generalist,lax,9001,village_quest_start,69,00:25+1d,ca-v23-orchiddell

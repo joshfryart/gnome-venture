@@ -736,3 +736,8 @@ world,bot,role,profile,seed,first,day,clock,detail
 2,40,explorer,lax,6010,level_20,119,20:33,
 2,41,explorer,uncaring,6011,level_30,120,09:18,
 2,52,palkeeper,lax,6022,level_20,125,17:37,
+2,58,homebody,lax,6028,level_20,128,17:45,
+2,41,explorer,uncaring,6011,job_step_order,129,12:15,
+2,40,explorer,lax,6010,journey_step_deliver,131,22:55,
+2,40,explorer,lax,6010,journey_step_defeat,131,22:55,
+2,41,explorer,uncaring,6011,region_5,135,00:41+1d,Windbottom

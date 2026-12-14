@@ -1813,6 +1813,65 @@ world,bot,role,profile,seed,day_from,action,reason,count
 0,0,generalist,strict,2000,760,shop:sell,This shop does not sell that.,4
 0,0,generalist,strict,2000,760,stop:act:mend_board,That isn’t on offer here right now.,1
 0,0,generalist,strict,2000,760,stop:act:w2_dawn_carts,That isn’t on offer here right now.,2
+0,0,generalist,strict,2000,770,alchemy:make,Something changed while you were making it. Nothing was used.,2
+0,0,generalist,strict,2000,770,compost:add_scraps,The heap is full. Collect some compost first.,1
+0,0,generalist,strict,2000,770,compost:collect_all,Nothing to collect yet.,2
+0,0,generalist,strict,2000,770,cook:collect_all,No pot is ready yet.,10
+0,0,generalist,strict,2000,770,explore:start,"Head back to a road, haven or den first. You can only wander off from there.",2
+0,0,generalist,strict,2000,770,fight:pfb_play,You have no snack to eat.,2
+0,0,generalist,strict,2000,770,fight:pfb_play,You’re not hurt. Save the snack.,3
+0,0,generalist,strict,2000,770,games:look,"Not here. The letter mentions The Rainroot Reaches, so keep looking.",1
+0,0,generalist,strict,2000,770,garden:plant,Skipped # squares: Bluebell needs richer soil (fertility #). Add compost first.,1
+0,0,generalist,strict,2000,770,garden:plant,Skipped # squares: Brussels Sprouts needs richer soil (fertility #). Add compost first.,1
+0,0,generalist,strict,2000,770,garden:plant,Skipped # squares: Garlic needs richer soil (fertility #). Add compost first.,1
+0,0,generalist,strict,2000,770,garden:plant,Skipped # squares: Onion needs richer soil (fertility #). Add compost first.,1
+0,0,generalist,strict,2000,770,garden:plant,Skipped # squares: Potato needs richer soil (fertility #). Add compost first.,1
+0,0,generalist,strict,2000,770,garden:plant,Skipped # squares: Tomato needs richer soil (fertility #). Add compost first.,1
+0,0,generalist,strict,2000,770,garden_more:upgrade,"You need # × Dressed Stone, # × Timber Plank, # × Rope for that.",2
+0,0,generalist,strict,2000,770,paljobs:collect,Nothing to collect.,7
+0,0,generalist,strict,2000,770,paljobs:send_garden,That slot already has a pal.,5
+0,0,generalist,strict,2000,770,paljobs:send_station,That is as many jobs at once as your pals can manage (#). Collect or wait.,2
+0,0,generalist,strict,2000,770,paljobs:send_station,You’re missing # more Bog Iron. Nothing was used.,2
+0,0,generalist,strict,2000,770,paljobs:send_station,You’re missing # more Healing Potion. Nothing was used.,1
+0,0,generalist,strict,2000,770,pals:collect,Nothing to collect.,2
+0,0,generalist,strict,2000,770,pals:send_garden,That slot already has a pal.,2
+0,0,generalist,strict,2000,770,pals:send_station,"You’re missing # more Bilberries, # more Sphagnum Moss. Nothing was used.",1
+0,0,generalist,strict,2000,770,pantry:jar_collect_all,No jar is ready yet.,10
+0,0,generalist,strict,2000,770,satchel:read,You already know everything in this guide. Maybe sell it or give it to a friend.,2
+0,0,generalist,strict,2000,770,soil:improve,Skipped # squares: This soil already has plenty of what Fern Tea adds. Let a harvest use s,1
+0,0,generalist,strict,2000,770,soil:improve,Skipped # squares: This soil already has plenty of what Kelp Meal adds. Let a harvest use ,1
+0,0,generalist,strict,2000,770,stop:act:r_na_woodstove_mitts,Too late to start that here: it closes at #:#.,1
+0,0,generalist,strict,2000,770,stop:act:r_na_woodstove_mitts,You’re already full of energy and health.,1
+0,0,generalist,strict,2000,770,stop:act:w2_dawn_carts,That isn’t on offer here right now.,3
+0,0,generalist,strict,2000,780,alchemy:make,Something changed while you were making it. Nothing was used.,5
+0,0,generalist,strict,2000,780,cook:collect_all,No pot is ready yet.,10
+0,0,generalist,strict,2000,780,explore:start,"Head back to a road, haven or den first. You can only wander off from there.",4
+0,0,generalist,strict,2000,780,explore:start,You’re on a tending shift at the community garden. Finish or end it first.,2
+0,0,generalist,strict,2000,780,fight:pfb_play,You have no snack to eat.,1
+0,0,generalist,strict,2000,780,fight:pfb_play,You’re not hurt. Save the snack.,2
+0,0,generalist,strict,2000,780,games:look,"Not here. The letter mentions The Greatcanopy, so keep looking.",1
+0,0,generalist,strict,2000,780,games:look,"Not here. The letter mentions The Maplewold, so keep looking.",1
+0,0,generalist,strict,2000,780,games:look,"Not here. The letter mentions The Monsoon Tangle, so keep looking.",1
+0,0,generalist,strict,2000,780,garden:plant,Skipped # squares: Bluebell needs richer soil (fertility #). Add compost first.,1
+0,0,generalist,strict,2000,780,garden:plant,Skipped # squares: Brussels Sprouts needs richer soil (fertility #). Add compost first.,1
+0,0,generalist,strict,2000,780,garden:plant,Skipped # squares: Onion needs richer soil (fertility #). Add compost first.,1
+0,0,generalist,strict,2000,780,garden:plant,Skipped # squares: Potato needs richer soil (fertility #). Add compost first.,1
+0,0,generalist,strict,2000,780,garden:plant,Skipped # squares: Tomato needs richer soil (fertility #). Add compost first.,1
+0,0,generalist,strict,2000,780,garden_more:upgrade,"You need # × Dressed Stone, # × Timber Plank, # × Rope for that.",1
+0,0,generalist,strict,2000,780,paljobs:collect,Nothing to collect.,9
+0,0,generalist,strict,2000,780,paljobs:send_delve,That is as many jobs at once as your pals can manage (#). Collect or wait.,1
+0,0,generalist,strict,2000,780,paljobs:send_delve,You do not have # Healing Potion.,1
+0,0,generalist,strict,2000,780,paljobs:send_garden,That slot already has a pal.,1
+0,0,generalist,strict,2000,780,paljobs:send_station,Lotus Lump is already out.,1
+0,0,generalist,strict,2000,780,paljobs:send_station,Nothing in the plan can be made right now. Nothing was used.,1
+0,0,generalist,strict,2000,780,paljobs:send_station,"You’re missing # more Moth Wing, # more Wing Dust, # more Silk Thread. Nothing was used.",1
+0,0,generalist,strict,2000,780,pals:send_garden,That slot already has a pal.,1
+0,0,generalist,strict,2000,780,pals:title,You already have that title.,2
+0,0,generalist,strict,2000,780,pantry:jar_collect_all,No jar is ready yet.,10
+0,0,generalist,strict,2000,780,satchel:read,You already know everything in this guide. Maybe sell it or give it to a friend.,2
+0,0,generalist,strict,2000,780,soil:improve,Skipped # squares: This soil already has plenty of what Fern Tea adds. Let a harvest use s,4
+0,0,generalist,strict,2000,780,stop:act:kettle,You’re already full of energy and health.,1
+0,0,generalist,strict,2000,780,stop:act:w2_dawn_carts,That isn’t on offer here right now.,1
 0,0,generalist,strict,2000,80,alchemy:make,Something changed while you were making it. Nothing was used.,1
 0,0,generalist,strict,2000,80,cook:collect_all,No pot is ready yet.,10
 0,0,generalist,strict,2000,80,explore:start,"Head back to a road, haven or den first. You can only wander off from there.",6
@@ -2502,6 +2561,27 @@ world,bot,role,profile,seed,day_from,action,reason,count
 0,1,gardener,strict,2001,760,garden_more:expand,You need # × Timber Plank for that.,2
 0,1,gardener,strict,2001,760,garden_more:upgrade,"You need # × Dressed Stone, # × Timber Plank, # × Rope for that.",3
 0,1,gardener,strict,2001,760,soil:improve,Skipped # square: This soil already has plenty of what Fern Tea adds. Let a harvest use so,4
+0,1,gardener,strict,2001,770,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,2
+0,1,gardener,strict,2001,770,fight:pfb_play,You’re not hurt. Save the snack.,1
+0,1,gardener,strict,2001,770,garden:plant,Skipped # square: Garlic needs richer soil (fertility #). Add compost first.,1
+0,1,gardener,strict,2001,770,garden:plant,Skipped # square: Onion needs richer soil (fertility #). Add compost first.,1
+0,1,gardener,strict,2001,770,garden:plant,Skipped # square: Potato needs richer soil (fertility #). Add compost first.,1
+0,1,gardener,strict,2001,770,garden:plant,Skipped # squares: Tomato needs richer soil (fertility #). Add compost first.,1
+0,1,gardener,strict,2001,770,garden_more:crew_assign,"Pick #, # or # days, or full time.",7
+0,1,gardener,strict,2001,770,garden_more:expand,You need # × Timber Plank for that.,1
+0,1,gardener,strict,2001,770,garden_more:upgrade,"You need # × Dressed Stone, # × Timber Plank, # × Rope for that.",5
+0,1,gardener,strict,2001,770,satchel:drink_heal,You’re not hurt.,1
+0,1,gardener,strict,2001,770,soil:improve,Skipped # square: This soil already has plenty of what Fern Tea adds. Let a harvest use so,7
+0,1,gardener,strict,2001,770,stop:act:quiet_hour,You’re already full of energy and health.,1
+0,1,gardener,strict,2001,770,stop:act:tt_tower_1,You’re already full of energy and health.,2
+0,1,gardener,strict,2001,780,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,1
+0,1,gardener,strict,2001,780,fight:pfb_play,You’re not hurt. Save the snack.,3
+0,1,gardener,strict,2001,780,garden_more:crew_assign,"Pick #, # or # days, or full time.",12
+0,1,gardener,strict,2001,780,garden_more:upgrade,"You need # × Dressed Stone, # × Timber Plank, # × Rope for that.",5
+0,1,gardener,strict,2001,780,road:start,🛡️ The Warden: This door needs the Maizehollow and Mistmoor Seals. You hold # of #. Neares,2
+0,1,gardener,strict,2001,780,satchel:drink_heal,You’re not hurt.,1
+0,1,gardener,strict,2001,780,stop:act:quiet_hour,You’re already full of energy and health.,2
+0,1,gardener,strict,2001,780,stop:act:tt_tower_1,You’re already full of energy and health.,1
 0,1,gardener,strict,2001,80,garden_more:crew_assign,"Pick #, # or # days, or full time.",5
 0,1,gardener,strict,2001,80,garden_more:expand,You need # × Timber Plank for that.,1
 0,1,gardener,strict,2001,80,garden_more:extend,"Extending the yard costs #,# Petals.",8
@@ -3600,6 +3680,26 @@ world,bot,role,profile,seed,day_from,action,reason,count
 0,2,cook,strict,2002,760,pantry:jar_collect_all,No jar is ready yet.,10
 0,2,cook,strict,2002,760,satchel:fit_aug,A Wayfarer’s Staff also takes one rare Hide part to fit a Hide Binding. You have none.,1
 0,2,cook,strict,2002,760,stop:act:w2_dawn_carts,That isn’t on offer here right now.,4
+0,2,cook,strict,2002,770,cook:collect_all,No pot is ready yet.,10
+0,2,cook,strict,2002,770,cook:make,"All your pots are busy. Collect a finished one, or wait for a timer.",13
+0,2,cook,strict,2002,770,garden_more:crew_assign,"Pick #, # or # days, or full time.",5
+0,2,cook,strict,2002,770,garden_more:expand,You need # × Timber Plank for that.,1
+0,2,cook,strict,2002,770,garden_more:upgrade,"That upgrade costs #,# Petals.",1
+0,2,cook,strict,2002,770,garden_more:upgrade,"You need # × Dressed Stone, # × Timber Plank, # × Rope for that.",2
+0,2,cook,strict,2002,770,pantry:jar_collect_all,No jar is ready yet.,10
+0,2,cook,strict,2002,770,satchel:fit_aug,A Silk Net also takes one rare Hide part to fit a Hide Binding. You have none.,1
+0,2,cook,strict,2002,770,satchel:fit_aug,A Stirrup Hoe also takes one rare Hide part to fit a Hide Binding. You have none.,1
+0,2,cook,strict,2002,770,stop:act:host_table,Too late to start that here: it closes at #:#.,1
+0,2,cook,strict,2002,770,stop:act:w2_dawn_carts,That isn’t on offer here right now.,3
+0,2,cook,strict,2002,770,stop:act:w2_mind_stall,That isn’t on offer here right now.,1
+0,2,cook,strict,2002,770,stop:act:w2_stall_signs,That isn’t on offer here right now.,1
+0,2,cook,strict,2002,780,cook:collect_all,No pot is ready yet.,10
+0,2,cook,strict,2002,780,cook:make,"All your pots are busy. Collect a finished one, or wait for a timer.",27
+0,2,cook,strict,2002,780,garden_more:crew_assign,"Pick #, # or # days, or full time.",4
+0,2,cook,strict,2002,780,garden_more:upgrade,"That upgrade costs #,# Petals.",1
+0,2,cook,strict,2002,780,garden_more:upgrade,"You need # × Dressed Stone, # × Timber Plank, # × Rope for that.",3
+0,2,cook,strict,2002,780,pantry:jar_collect_all,No jar is ready yet.,10
+0,2,cook,strict,2002,780,stop:act:w2_dawn_carts,That isn’t on offer here right now.,3
 0,2,cook,strict,2002,80,cook:collect_all,No pot is ready yet.,10
 0,2,cook,strict,2002,80,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,3
 0,2,cook,strict,2002,80,fight:pfb_play,You’re not hurt. Save the snack.,1
@@ -4117,6 +4217,21 @@ world,bot,role,profile,seed,day_from,action,reason,count
 0,3,explorer,strict,2003,760,shop:sell,This shop does not sell that.,8
 0,3,explorer,strict,2003,760,stop:act:seedswap,That isn’t on offer here right now.,1
 0,3,explorer,strict,2003,760,stop:act:w2_dawn_carts,That isn’t on offer here right now.,5
+0,3,explorer,strict,2003,770,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,9
+0,3,explorer,strict,2003,770,fight:pfb_play,You’re not hurt. Save the snack.,6
+0,3,explorer,strict,2003,770,place:rest,You’re already full of energy and health. Come back to rest when you’re tired or hurt.,1
+0,3,explorer,strict,2003,770,satchel:read,You already know everything in this guide. Maybe sell it or give it to a friend.,6
+0,3,explorer,strict,2003,770,shop:sell,This shop does not sell that.,1
+0,3,explorer,strict,2003,770,stop:act:quiet_hour,You’re already full of energy and health.,5
+0,3,explorer,strict,2003,770,stop:act:soak,You’re already full of energy and health.,7
+0,3,explorer,strict,2003,770,stop:act:w1_toe_dip,You’re already full of energy and health.,6
+0,3,explorer,strict,2003,780,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,6
+0,3,explorer,strict,2003,780,fight:pfb_play,You’re not hurt. Save the snack.,2
+0,3,explorer,strict,2003,780,place:rest,You’re already full of energy and health. Come back to rest when you’re tired or hurt.,2
+0,3,explorer,strict,2003,780,satchel:read,You already know everything in this guide. Maybe sell it or give it to a friend.,14
+0,3,explorer,strict,2003,780,stop:act:quiet_hour,You’re already full of energy and health.,4
+0,3,explorer,strict,2003,780,stop:act:soak,You’re already full of energy and health.,5
+0,3,explorer,strict,2003,780,stop:act:w1_toe_dip,You’re already full of energy and health.,10
 0,3,explorer,strict,2003,80,fight:pfb_play,You have no snack to eat.,6
 0,3,explorer,strict,2003,80,road:start,A dark tunnel: bring a lantern of tier # (Sturdy) or better.,1
 0,3,explorer,strict,2003,80,road:trail_arrive,Not there yet.,58
@@ -4726,6 +4841,19 @@ world,bot,role,profile,seed,day_from,action,reason,count
 0,4,fighter,strict,2004,760,shop:buy:seeds,"That one is not on your shelf yet. The orchard order. It comes when Mistmoor thrives, or w",1
 0,4,fighter,strict,2004,760,stop:act:chores,That isn’t on offer here right now.,1
 0,4,fighter,strict,2004,760,stop:act:r_ca_paper_star,That isn’t on offer here right now.,1
+0,4,fighter,strict,2004,770,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,42
+0,4,fighter,strict,2004,770,fight:pfb_play,You’re not hurt. Save the snack.,10
+0,4,fighter,strict,2004,770,road:start,🛡️ The Warden: Clovercove opens when you hold all # Seals. You hold # of #. Nearest: Mis,2
+0,4,fighter,strict,2004,770,road:start,🛡️ The Warden: This door needs the Maizehollow and Mistmoor Seals. You hold # of #. Neares,8
+0,4,fighter,strict,2004,770,shop:buy:seeds,You’ve already read this guide.,1
+0,4,fighter,strict,2004,780,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,51
+0,4,fighter,strict,2004,780,fight:pfb_play,You’re not hurt. Save the snack.,24
+0,4,fighter,strict,2004,780,road:start,🛡️ The Warden: Clovercove opens when you hold all # Seals. You hold # of #. Nearest: Mis,2
+0,4,fighter,strict,2004,780,road:start,🛡️ The Warden: This door needs the Maizehollow and Mistmoor Seals. You hold # of #. Neares,8
+0,4,fighter,strict,2004,780,shop:buy:seeds,You’ve already read this guide.,1
+0,4,fighter,strict,2004,780,stop:act:host_table,Too late to start that here: it closes at #:#.,3
+0,4,fighter,strict,2004,780,stop:act:w2_honest_scale,That isn’t on offer here right now.,1
+0,4,fighter,strict,2004,780,stop:act:w2_tot_takings,That isn’t on offer here right now.,1
 0,4,fighter,strict,2004,80,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,18
 0,4,fighter,strict,2004,80,fight:pfb_play,You’re not hurt. Save the snack.,9
 0,4,fighter,strict,2004,80,road:start,🛡️ The Warden: Clovercove opens when you hold all # Seals. You hold # of #. Nearest: Map,2
@@ -5532,6 +5660,22 @@ world,bot,role,profile,seed,day_from,action,reason,count
 0,5,mender,strict,2005,760,shop:sell,This shop does not sell that.,3
 0,5,mender,strict,2005,760,sight:walk_to,Blocked: steep steps: needs a staff to climb. Bring a Hiking Staff or a better one.,1
 0,5,mender,strict,2005,760,stop:act:w2_dawn_carts,That isn’t on offer here right now.,1
+0,5,mender,strict,2005,770,cook:collect_all,No pot is ready yet.,10
+0,5,mender,strict,2005,770,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,25
+0,5,mender,strict,2005,770,fight:pfb_play,You’re not hurt. Save the snack.,1
+0,5,mender,strict,2005,770,road:start,🛡️ The Warden: This door needs the Birchbramble Steppe Seal. Birchbramble Steppe #% of #,1
+0,5,mender,strict,2005,770,road:start,🛡️ The Warden: This door needs the Olivewhistle Shore Seal. Olivewhistle Shore #% of #% ,1
+0,5,mender,strict,2005,770,shop:sell,This shop does not sell that.,1
+0,5,mender,strict,2005,780,cook:collect_all,No pot is ready yet.,10
+0,5,mender,strict,2005,780,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,19
+0,5,mender,strict,2005,780,fight:pfb_play,You’re not hurt. Save the snack.,3
+0,5,mender,strict,2005,780,road:start,🛡️ The Warden: This door needs the Olivewhistle Shore Seal. Olivewhistle Shore #% of #% ,1
+0,5,mender,strict,2005,780,road:trail_arrive,Not there yet.,15
+0,5,mender,strict,2005,780,road:trail_go,You are already here.,4
+0,5,mender,strict,2005,780,road:trail_next,Nothing to continue from.,15
+0,5,mender,strict,2005,780,road:trail_walkon,Blocked: steep steps: needs a staff to climb. Bring a Hiking Staff or a better one.,15
+0,5,mender,strict,2005,780,road:walkon_unseen,Blocked: steep steps: needs a staff to climb. Bring a Hiking Staff or a better one.,4
+0,5,mender,strict,2005,780,shop:buy:seeds,That one is not on your shelf yet. The orchard order. It comes when Olivewhistle Shore thr,1
 0,5,mender,strict,2005,80,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,67
 0,5,mender,strict,2005,80,fight:pfb_play,You’re not hurt. Save the snack.,6
 0,5,mender,strict,2005,80,jobs:hand_in,You need # × home-cooked meals or feasts (not snacks) (you have #).,1
@@ -6002,6 +6146,12 @@ world,bot,role,profile,seed,day_from,action,reason,count
 0,6,trader,strict,2006,760,shop:buy:seeds,"That one is not on your shelf yet. The orchard order. It comes when Mistmoor thrives, or w",4
 0,6,trader,strict,2006,760,stop:act:w2_dawn_carts,That isn’t on offer here right now.,5
 0,6,trader,strict,2006,760,stop:act:w2_stall_signs,That isn’t on offer here right now.,1
+0,6,trader,strict,2006,770,fight:pfb_play,You’re not hurt. Save the snack.,6
+0,6,trader,strict,2006,770,road:start,🛡️ The Warden: This door needs the Maizehollow and Mistmoor Seals. You hold # of #. Neares,1
+0,6,trader,strict,2006,770,town:wave,You’ve already waved at Bot Aaa today.,1
+0,6,trader,strict,2006,780,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,2
+0,6,trader,strict,2006,780,fight:pfb_play,You’re not hurt. Save the snack.,4
+0,6,trader,strict,2006,780,town:snack,You’ve already shared a snack with Bot Aaa today.,1
 0,6,trader,strict,2006,80,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,1
 0,6,trader,strict,2006,80,fight:pfb_play,You’re not hurt. Save the snack.,1
 0,6,trader,strict,2006,80,jobs:hand_in,You need # × Timber Plank (you have #).,1
@@ -8963,6 +9113,85 @@ world,bot,role,profile,seed,day_from,action,reason,count
 0,7,palkeeper,strict,2007,760,road:start,🛡️ The Warden: This door needs the Maizehollow and Mistmoor Seals. You hold # of #. Neares,2
 0,7,palkeeper,strict,2007,760,shop:buy:seeds,"That one is not on your shelf yet. The orchard order. It comes when Maizehollow thrives, o",2
 0,7,palkeeper,strict,2007,760,stop:act:w2_dawn_carts,That isn’t on offer here right now.,1
+0,7,palkeeper,strict,2007,770,alchemy:make,Something changed while you were making it. Nothing was used.,9
+0,7,palkeeper,strict,2007,770,cook:collect_all,No pot is ready yet.,10
+0,7,palkeeper,strict,2007,770,games:look,"Not here. The letter mentions Birchbramble Steppe, so keep looking.",1
+0,7,palkeeper,strict,2007,770,games:look,"Not here. The letter mentions The Dunewhisper, so keep looking.",1
+0,7,palkeeper,strict,2007,770,garden_more:crew_assign,"Pick #, # or # days, or full time.",1
+0,7,palkeeper,strict,2007,770,garden_more:upgrade,"That upgrade costs #,# Petals.",2
+0,7,palkeeper,strict,2007,770,garden_more:upgrade,"You need # × Dressed Stone, # × Timber Plank, # × Rope for that.",1
+0,7,palkeeper,strict,2007,770,paljobs:collect,Nothing to collect.,50
+0,7,palkeeper,strict,2007,770,paljobs:send_garden,Jar Hum is resting at home until you sleep.,2
+0,7,palkeeper,strict,2007,770,paljobs:send_garden,Kopje Keeper is resting at home until you sleep.,3
+0,7,palkeeper,strict,2007,770,paljobs:send_garden,Snorkel Snip is resting at home until you sleep.,1
+0,7,palkeeper,strict,2007,770,paljobs:send_garden,That slot already has a pal.,25
+0,7,palkeeper,strict,2007,770,paljobs:send_station,Kopje Keeper is already out.,2
+0,7,palkeeper,strict,2007,770,paljobs:send_station,Nothing in the plan can be made right now. Nothing was used.,1
+0,7,palkeeper,strict,2007,770,paljobs:send_station,Snorkel Snip is already out.,1
+0,7,palkeeper,strict,2007,770,paljobs:send_station,Sun Glint is already out.,1
+0,7,palkeeper,strict,2007,770,paljobs:send_station,"You’re missing # more Bladderwrack, # more Meadowsweet, # more Sphagnum Moss. Nothing was ",1
+0,7,palkeeper,strict,2007,770,paljobs:send_station,You’re missing # more Chanterelle. Nothing was used.,1
+0,7,palkeeper,strict,2007,770,paljobs:send_station,"You’re missing # more Coir Fibre, # more Cottongrass. Nothing was used.",2
+0,7,palkeeper,strict,2007,770,paljobs:send_station,You’re missing # more Coir Fibre. Nothing was used.,1
+0,7,palkeeper,strict,2007,770,paljobs:send_station,"You’re missing # more Firefly Glow, # more Chanterelle. Nothing was used.",1
+0,7,palkeeper,strict,2007,770,paljobs:send_station,You’re missing # more Firefly Glow. Nothing was used.,1
+0,7,palkeeper,strict,2007,770,paljobs:send_station,You’re missing # more Flint Nodule. Nothing was used.,1
+0,7,palkeeper,strict,2007,770,paljobs:send_station,"You’re missing # more Healing Potion, # more Pine Resin. Nothing was used.",3
+0,7,palkeeper,strict,2007,770,paljobs:send_station,"You’re missing # more Red Ochre, # more River Clay. Nothing was used.",1
+0,7,palkeeper,strict,2007,770,paljobs:send_station,You’re missing # more River Clay. Nothing was used.,4
+0,7,palkeeper,strict,2007,770,paljobs:send_station,"You’re missing # more Slate Shard, # more Flint Nodule. Nothing was used.",1
+0,7,palkeeper,strict,2007,770,paljobs:send_station,You’re missing # more Wild Strawberries. Nothing was used.,1
+0,7,palkeeper,strict,2007,770,paljobs:send_trip,Nothing for that tool grows there.,7
+0,7,palkeeper,strict,2007,770,pals:bigger,Your home is as big as it gets.,1
+0,7,palkeeper,strict,2007,770,pals:collect,Nothing to collect.,11
+0,7,palkeeper,strict,2007,770,pals:send_garden,That slot already has a pal.,2
+0,7,palkeeper,strict,2007,770,pals:send_station,"You’re missing # more Coir Fibre, # more Wood Chips. Nothing was used.",1
+0,7,palkeeper,strict,2007,770,pals:send_station,You’re missing # more Slate Shard. Nothing was used.,1
+0,7,palkeeper,strict,2007,770,pals:show2,You already have a second entry.,1
+0,7,palkeeper,strict,2007,770,pantry:make,You need a 🫙 Pantry on a Kitchen first (🏠 Garden buildings → Kitchen).,2
+0,7,palkeeper,strict,2007,770,road:start,🛡️ The Warden: This door needs the Maizehollow and Mistmoor Seals. You hold # of #. Neares,2
+0,7,palkeeper,strict,2007,770,stop:act:quiet_hour,You’re already full of energy and health.,2
+0,7,palkeeper,strict,2007,780,alchemy:make,Something changed while you were making it. Nothing was used.,3
+0,7,palkeeper,strict,2007,780,cook:collect_all,No pot is ready yet.,10
+0,7,palkeeper,strict,2007,780,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,1
+0,7,palkeeper,strict,2007,780,games:look,"Not here. The letter mentions Birchbramble Steppe, so keep looking.",1
+0,7,palkeeper,strict,2007,780,games:look,"Not here. The letter mentions Spicepeak, so keep looking.",1
+0,7,palkeeper,strict,2007,780,games:look,"Not here. The letter mentions The Rainroot Reaches, so keep looking.",1
+0,7,palkeeper,strict,2007,780,garden_more:crew_assign,"Pick #, # or # days, or full time.",3
+0,7,palkeeper,strict,2007,780,garden_more:crew_assign,You have not met that pal.,1
+0,7,palkeeper,strict,2007,780,garden_more:expand,You need # × Timber Plank for that.,1
+0,7,palkeeper,strict,2007,780,garden_more:upgrade,"That upgrade costs #,# Petals.",1
+0,7,palkeeper,strict,2007,780,garden_more:upgrade,"You need # × Dressed Stone, # × Timber Plank, # × Rope for that.",1
+0,7,palkeeper,strict,2007,780,paljobs:collect,Nothing to collect.,60
+0,7,palkeeper,strict,2007,780,paljobs:send_garden,Snorkel Snip is already out.,1
+0,7,palkeeper,strict,2007,780,paljobs:send_garden,That slot already has a pal.,26
+0,7,palkeeper,strict,2007,780,paljobs:send_station,Jar Hum is already out.,1
+0,7,palkeeper,strict,2007,780,paljobs:send_station,Nothing in the plan can be made right now. Nothing was used.,1
+0,7,palkeeper,strict,2007,780,paljobs:send_station,Snorkel Snip is already out.,1
+0,7,palkeeper,strict,2007,780,paljobs:send_station,"You’re missing # more Bladderwrack, # more Meadowsweet. Nothing was used.",2
+0,7,palkeeper,strict,2007,780,paljobs:send_station,You’re missing # more Chanterelle. Nothing was used.,1
+0,7,palkeeper,strict,2007,780,paljobs:send_station,"You’re missing # more Coir Fibre, # more Cottongrass, # more Pine Resin. Nothing was used.",2
+0,7,palkeeper,strict,2007,780,paljobs:send_station,"You’re missing # more Coir Fibre, # more Cottongrass. Nothing was used.",1
+0,7,palkeeper,strict,2007,780,paljobs:send_station,You’re missing # more Coir Fibre. Nothing was used.,3
+0,7,palkeeper,strict,2007,780,paljobs:send_station,"You’re missing # more Firefly Glow, # more Chanterelle. Nothing was used.",3
+0,7,palkeeper,strict,2007,780,paljobs:send_station,You’re missing # more River Clay. Nothing was used.,1
+0,7,palkeeper,strict,2007,780,paljobs:send_station,"You’re missing # more Rope, # more Silk Thread, # more Red Ochre. Nothing was used.",1
+0,7,palkeeper,strict,2007,780,paljobs:send_station,"You’re missing # more Slate Shard, # more Flint Nodule. Nothing was used.",1
+0,7,palkeeper,strict,2007,780,paljobs:send_station,You’re missing # more Slate Shard. Nothing was used.,1
+0,7,palkeeper,strict,2007,780,paljobs:send_station,You’re missing # more Strong Healing Potion. Nothing was used.,1
+0,7,palkeeper,strict,2007,780,paljobs:send_station,"You’re missing # more Tortoise Scute, # more Silk Thread. Nothing was used.",2
+0,7,palkeeper,strict,2007,780,paljobs:send_station,"You’re missing # more Wild Strawberries, # more Meadowsweet. Nothing was used.",1
+0,7,palkeeper,strict,2007,780,paljobs:send_trip,Nothing for that tool grows there.,10
+0,7,palkeeper,strict,2007,780,paljobs:send_trip,Sun Glint is already out.,1
+0,7,palkeeper,strict,2007,780,pals:collect,Nothing to collect.,11
+0,7,palkeeper,strict,2007,780,pals:send_garden,That slot already has a pal.,2
+0,7,palkeeper,strict,2007,780,pals:send_station,"You’re missing # more Bladderwrack, # more Meadowsweet. Nothing was used.",1
+0,7,palkeeper,strict,2007,780,pals:send_station,You’re missing # more Healing Potion. Nothing was used.,1
+0,7,palkeeper,strict,2007,780,pals:send_trip,Nothing for that tool grows there.,1
+0,7,palkeeper,strict,2007,780,pals:show2,You already have a second entry.,1
+0,7,palkeeper,strict,2007,780,shop:buy:seeds,"That one is not on your shelf yet. The orchard order. It comes when Maizehollow thrives, o",2
+0,7,palkeeper,strict,2007,780,stop:act:quiet_hour,You’re already full of energy and health.,1
+0,7,palkeeper,strict,2007,780,stop:act:w2_dawn_carts,That isn’t on offer here right now.,3
 0,7,palkeeper,strict,2007,80,cook:collect_all,No pot is ready yet.,10
 0,7,palkeeper,strict,2007,80,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,2
 0,7,palkeeper,strict,2007,80,fight:pfb_play,You’re not hurt. Save the snack.,1
@@ -9860,6 +10089,29 @@ world,bot,role,profile,seed,day_from,action,reason,count
 0,8,townsfolk,strict,2008,760,town:rps,There’s already a game waiting between you two.,1
 0,8,townsfolk,strict,2008,760,town:snack,You’ve already shared a snack with Bot Aaa today.,1
 0,8,townsfolk,strict,2008,760,town:wave,You’ve already waved at Bot Aaa today.,1
+0,8,townsfolk,strict,2008,770,fight:pfb_play,You’re not hurt. Save the snack.,3
+0,8,townsfolk,strict,2008,770,road:start,You’re on a tending shift at the community garden. Finish or end it first.,3
+0,8,townsfolk,strict,2008,770,road:trail_arrive,Not there yet.,568
+0,8,townsfolk,strict,2008,770,road:trail_go,Blocked: dark passage: needs a lantern to find the way. Bring a Miner’s Lantern or a bette,35
+0,8,townsfolk,strict,2008,770,road:trail_go,You are already here.,187
+0,8,townsfolk,strict,2008,770,road:trail_next,Nothing to continue from.,568
+0,8,townsfolk,strict,2008,770,road:trail_walkon,Blocked: dark passage: needs a lantern to find the way. Bring a Miner’s Lantern or a bette,568
+0,8,townsfolk,strict,2008,770,road:walkon_unseen,Blocked: dark passage: needs a lantern to find the way. Bring a Miner’s Lantern or a bette,187
+0,8,townsfolk,strict,2008,770,sight:walk_to,Blocked: dark passage: needs a lantern to find the way. Bring a Miner’s Lantern or a bette,22
+0,8,townsfolk,strict,2008,770,social:enter,Gardens need a curb appeal of at least # to enter. Add some decor!,3
+0,8,townsfolk,strict,2008,770,stop:act:seedswap,Pick one of your seeds to swap.,2
+0,8,townsfolk,strict,2008,770,town:snack,You’ve already shared a snack with Bot Agg today.,1
+0,8,townsfolk,strict,2008,770,town:wave,You’ve already waved at Bot Aaa today.,1
+0,8,townsfolk,strict,2008,780,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,1
+0,8,townsfolk,strict,2008,780,road:start,You’re on a tending shift at the community garden. Finish or end it first.,1
+0,8,townsfolk,strict,2008,780,road:trail_arrive,Not there yet.,662
+0,8,townsfolk,strict,2008,780,road:trail_go,Blocked: dark passage: needs a lantern to find the way. Bring a Miner’s Lantern or a bette,37
+0,8,townsfolk,strict,2008,780,road:trail_go,You are already here.,217
+0,8,townsfolk,strict,2008,780,road:trail_next,Nothing to continue from.,662
+0,8,townsfolk,strict,2008,780,road:trail_walkon,Blocked: dark passage: needs a lantern to find the way. Bring a Miner’s Lantern or a bette,662
+0,8,townsfolk,strict,2008,780,road:walkon_unseen,Blocked: dark passage: needs a lantern to find the way. Bring a Miner’s Lantern or a bette,217
+0,8,townsfolk,strict,2008,780,sight:walk_to,Blocked: dark passage: needs a lantern to find the way. Bring a Miner’s Lantern or a bette,24
+0,8,townsfolk,strict,2008,780,social:enter,Gardens need a curb appeal of at least # to enter. Add some decor!,1
 0,8,townsfolk,strict,2008,80,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,1
 0,8,townsfolk,strict,2008,80,folk:_errand,You’re already carrying # errands. Finish one first.,1
 0,8,townsfolk,strict,2008,80,road:start,A dark tunnel: bring a lantern of tier # (Sturdy) or better.,1
@@ -10608,6 +10860,23 @@ world,bot,role,profile,seed,day_from,action,reason,count
 0,9,homebody,strict,2009,760,garden_more:upgrade,"You need # × Dressed Stone, # × Timber Plank, # × Rope for that.",1
 0,9,homebody,strict,2009,760,stop:act:room_rest,You’re already full of energy and health.,1
 0,9,homebody,strict,2009,760,stop:act:w2_dawn_carts,That isn’t on offer here right now.,4
+0,9,homebody,strict,2009,770,compost:collect_all,Nothing to collect yet.,1
+0,9,homebody,strict,2009,770,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,1
+0,9,homebody,strict,2009,770,games:look,"Not here. The letter mentions The Coralscatter, so keep looking.",1
+0,9,homebody,strict,2009,770,games:look,"Not here. The letter mentions Thornacre Savanna, so keep looking.",1
+0,9,homebody,strict,2009,770,garden_more:expand,You need # × Timber Plank for that.,2
+0,9,homebody,strict,2009,770,garden_more:upgrade,That upgrade costs # Petals.,1
+0,9,homebody,strict,2009,770,soil:improve,Skipped # square: This soil already has plenty of what Shell Meal adds. Let a harvest use ,4
+0,9,homebody,strict,2009,770,stop:act:w2_dawn_carts,That isn’t on offer here right now.,4
+0,9,homebody,strict,2009,780,fight:pfb_play,You have no snack to eat.,2
+0,9,homebody,strict,2009,780,fight:pfb_play,You’re not hurt. Save the snack.,2
+0,9,homebody,strict,2009,780,games:look,"Not here. The letter mentions Blossomreach, so keep looking.",1
+0,9,homebody,strict,2009,780,garden_more:expand,Adding beds costs # Petals and # × Timber Plank.,1
+0,9,homebody,strict,2009,780,garden_more:upgrade,"That upgrade costs #,# Petals.",1
+0,9,homebody,strict,2009,780,garden_more:upgrade,"You need # × Dressed Stone, # × Timber Plank, # × Rope for that.",1
+0,9,homebody,strict,2009,780,soil:improve,Skipped # square: This soil already has plenty of what Shell Meal adds. Let a harvest use ,4
+0,9,homebody,strict,2009,780,stop:act:r_na_woodstove_mitts,You’re already full of energy and health.,1
+0,9,homebody,strict,2009,780,stop:act:w2_dawn_carts,That isn’t on offer here right now.,1
 0,9,homebody,strict,2009,80,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,2
 0,9,homebody,strict,2009,80,fight:pfb_play,You’re not hurt. Save the snack.,3
 0,9,homebody,strict,2009,80,games:look,"Not here. The letter mentions Mistmoor, so keep looking.",1
