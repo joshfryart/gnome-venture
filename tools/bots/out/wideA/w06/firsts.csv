@@ -719,3 +719,18 @@ world,bot,role,profile,seed,first,day,clock,detail
 6,127,cook,lax,15007,made_timber-plank,46,15:55,timber-plank-birch
 6,128,cook,uncaring,15008,built_beehive,46,10:40,
 6,130,explorer,lax,15010,journey_step_escort,46,14:40,
+6,123,gardener,strict,15003,built_beehive,47,17:22,
+6,124,gardener,lax,15004,calling_start,47,06:00,bloomcaller
+6,125,gardener,uncaring,15005,built_greenhouse,47,11:40,
+6,131,explorer,uncaring,15011,calling_start,48,08:00,wayfinder
+6,120,generalist,strict,15000,first_pantry,49,06:40,pickled-fiddleheads
+6,127,cook,lax,15007,calling_start,49,06:00,wayfinder
+6,127,cook,lax,15007,pantry_added,49,06:00,
+6,127,cook,lax,15007,first_pantry,49,06:00,salted-eggs
+6,133,fighter,lax,15013,job_step_order,49,06:50,
+6,120,generalist,strict,15000,built_compost_bin,50,15:25,
+6,122,generalist,uncaring,15002,level_20,50,15:10,
+6,125,gardener,uncaring,15005,calling_start,50,06:00,bloomcaller
+6,128,cook,uncaring,15008,hybrid_seed_found,50,06:00,hybrid seeds so far: 1
+6,120,generalist,strict,15000,compost_heap_fed,51,08:34,
+6,120,generalist,strict,15000,village_quest_step,52,17:09,ca-v22-frondthorpe

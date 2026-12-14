@@ -715,3 +715,6 @@ world,bot,role,profile,seed,first,day,clock,detail
 5,100,explorer,lax,12010,job_step_finish,84,11:10,
 5,116,townsfolk,uncaring,12026,level_20,84,17:00,
 5,100,explorer,lax,12010,village_quest_step,86,10:00,ca-v23-orchiddell
+5,106,mender,lax,12016,seal_2,91,15:24,Standing 78.5
+5,106,mender,lax,12016,journey_step_help,91,21:48,
+5,113,palkeeper,uncaring,12023,compost_heap_fed,91,06:55,
