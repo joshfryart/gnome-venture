@@ -1649,3 +1649,4 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 4,87,homebody,strict,9027,83,inn_chores,1105,18:25,96,96,You swept and stacked all evening  then slept well. A new day: energy full. Day 84  06:00 ,100,96,96,ok
 4,88,homebody,lax,9028,83,home_sleep,1470,00:30,77,92,A short night in bed. A new day  with about 91% of a full rest. Day 84  06:00 (+5 h 30 min,91,83,83,ok
 4,89,homebody,uncaring,9029,83,home_sleep,955,15:55,7,96,You sleep soundly. A new day: energy full. Day 84  06:00 (+14 h 5 min) · ⚡ 7 → 96 (+89) · ,100,96,96,ok
+4,90,generalist,strict,12000,83,inn_pay,1248,20:48,118,148,A proper bed. A new day: energy full. Day 84  06:00 (+9 h 12 min) · ⚡ 118 → 148 (+30),100,148,148,ok
