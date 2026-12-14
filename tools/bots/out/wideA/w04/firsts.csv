@@ -767,3 +767,19 @@ world,bot,role,profile,seed,first,day,clock,detail
 4,83,palkeeper,uncaring,9023,hybrid_seed_found,70,06:00,hybrid seeds so far: 2
 4,85,townsfolk,lax,9025,level_20,71,06:40,
 4,87,homebody,strict,9027,job_step_order,71,16:52,
+4,98,cook,uncaring,12008,built_beehive,71,11:15,
+4,80,trader,uncaring,9020,level_20,72,10:19,
+4,89,homebody,uncaring,9029,job_step_hand_in,72,11:45,
+4,92,generalist,uncaring,12002,stop_tier_1,72,09:59,Jadedell (area 2)
+4,92,generalist,uncaring,12002,stop_handed_back,72,09:59,Jadedell
+4,96,cook,strict,12006,job_step_order,72,06:34,
+4,96,cook,strict,12006,compost_heap_fed,72,16:18,
+4,99,explorer,strict,12009,journey_step_defeat,72,07:50,
+4,84,townsfolk,strict,9024,journey_step_deliver,73,06:30,
+4,84,townsfolk,strict,9024,journey_step_defeat,73,06:30,
+4,84,townsfolk,strict,9024,journey_step_escort,73,06:30,
+4,97,cook,lax,12007,level_20,74,09:10,
+4,90,generalist,strict,12000,job_step_finish,76,17:50,
+4,87,homebody,strict,9027,built_beehive,78,10:43,
+4,90,generalist,strict,12000,first_pantry,80,13:40,pickled-samphire
+4,92,generalist,uncaring,12002,lair_boss_beaten,81,08:00,boss-lm-ca-4-lair-smokecap-caldera
