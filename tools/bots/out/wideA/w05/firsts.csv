@@ -637,3 +637,21 @@ world,bot,role,profile,seed,first,day,clock,detail
 5,100,explorer,lax,12010,calling_start,40,06:00,bloomcaller
 5,101,explorer,uncaring,12011,calling_start,40,08:00,brewroot
 5,109,trader,lax,12019,calling_start,41,06:00,rootwarden
+5,105,mender,strict,12015,first_lair,43,10:05,
+5,105,mender,strict,12015,entered_lair,43,10:05,Smokecap Caldera
+5,105,mender,strict,12015,lair_boss_beaten,43,10:05,boss-lm-ca-4-lair-smokecap-caldera
+5,105,mender,strict,12015,seal_2,43,10:55,Standing 79.5
+5,105,mender,strict,12015,journey_stage_area5,43,13:25,chapter 29
+5,105,mender,strict,12015,made_rope,43,16:29,rope-cottongrass
+5,112,palkeeper,lax,12022,job_step_order,45,19:30,
+5,107,mender,uncaring,12017,job_step_finish,46,00:21+1d,
+5,100,explorer,lax,12010,left_start_region,48,20:50,to region 2
+5,100,explorer,lax,12010,region_2,48,20:50,Larkbrook
+5,100,explorer,lax,12010,journey_step_defeat,48,20:50,
+5,100,explorer,lax,12010,made_building-stone,48,23:15,building-stone-flint
+5,100,explorer,lax,12010,journey_stage,48,00:25+1d,chapter 22
+5,100,explorer,lax,12010,journey_stage_area2,48,00:25+1d,chapter 22
+5,118,homebody,lax,12028,calling_start,48,06:00,wayfinder
+5,100,explorer,lax,12010,made_rope,49,07:45,rope-cottongrass
+5,100,explorer,lax,12010,region_1,49,10:00,Poppyburrow
+5,117,homebody,strict,12027,calling_start,51,06:00,thornblade
