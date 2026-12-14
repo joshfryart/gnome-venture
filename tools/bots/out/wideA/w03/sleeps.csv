@@ -2398,3 +2398,6 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 3,68,cook,uncaring,9008,119,inn_pay,3815,15:35,101,131,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,101,101,ok
 3,68,cook,uncaring,9008,120,inn_pay,1665,03:45,118,136,A short night in a proper bed. A new day  with about 37% of a full rest. Day 121  06:00 (+,37,118,118,ok
 3,69,explorer,strict,9009,121,inn_pay,1196,19:56,152,152,A proper bed. A new day: energy full. Day 122  06:00 (+10 h 4 min) · ⚡ 152 → 152 (+0) · ❤️,100,152,152,ok
+3,70,explorer,lax,9010,121,inn_pay,1515,01:15,168,168,A short night in a proper bed. A new day  with about 79% of a full rest. Day 122  06:00 (+,79,168,168,ok
+3,71,explorer,uncaring,9011,121,inn_chores,1505,01:05,169,171,A short night after the chores. A new day  with about 31% of a full rest. Day 122  06:00 (,31,169,169,ok
+3,72,fighter,strict,9012,121,inn_pay,1316,21:56,1218,1271,A proper bed. A new day: energy full. Day 122  06:00 (+8 h 4 min) · ⚡ 1218 → 1271 (+53),100,1271,1271,ok

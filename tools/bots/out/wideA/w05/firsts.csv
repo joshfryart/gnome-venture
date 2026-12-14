@@ -167,3 +167,74 @@ world,bot,role,profile,seed,first,day,clock,detail
 5,117,homebody,strict,12027,first_pal_found,0,14:10,
 5,117,homebody,strict,12027,mulched,0,16:10,
 5,117,homebody,strict,12027,first_fight,0,19:00,
+5,117,homebody,strict,12027,first_fight_won,0,19:00,garden-snail
+5,117,homebody,strict,12027,first_sleep,1,06:00,home_sleep
+5,118,homebody,lax,12028,catfish_played,0,06:00,
+5,118,homebody,lax,12028,first_planting,0,06:00,
+5,118,homebody,lax,12028,first_road,0,06:30,
+5,118,homebody,lax,12028,first_fight,0,06:30,
+5,118,homebody,lax,12028,first_fight_won,0,06:30,garden-snail
+5,118,homebody,lax,12028,jigsaw_solved_advanced,0,07:20,jig-sunsprinkle in 960 s
+5,118,homebody,lax,12028,puzzle_pal_released,0,07:20,jig-sunsprinkle
+5,118,homebody,lax,12028,first_pal_found,0,09:05,
+5,118,homebody,lax,12028,first_explore,0,11:25,
+5,118,homebody,lax,12028,first_wander,0,11:25,
+5,118,homebody,lax,12028,first_stop_job,0,13:05,_job_work at Honeybrook
+5,118,homebody,lax,12028,jigsaw_solved_easy,0,13:05,jig-mistmoor in 120 s
+5,118,homebody,lax,12028,soil_improved,0,14:05,
+5,118,homebody,lax,12028,jigsaw_solved_expert,0,16:35,jig-spicepeak in 2160 s
+5,118,homebody,lax,12028,mulched,0,18:35,
+5,118,homebody,lax,12028,first_sleep,1,06:00,home_sleep
+5,119,homebody,uncaring,12029,first_explore,0,08:20,
+5,119,homebody,uncaring,12029,first_wander,0,08:20,
+5,119,homebody,uncaring,12029,first_stop_job,0,09:30,_job_work at Cloverholt
+5,119,homebody,uncaring,12029,first_planting,0,09:30,
+5,119,homebody,uncaring,12029,soil_improved,0,09:55,
+5,119,homebody,uncaring,12029,jigsaw_solved_easy,0,13:55,jig-dunewhisper in 240 s
+5,119,homebody,uncaring,12029,mulched,0,13:55,
+5,119,homebody,uncaring,12029,first_sleep,1,06:00,home_sleep
+5,100,explorer,lax,12010,place_found,1,06:30,Birchhollow (village)
+5,100,explorer,lax,12010,job_step_deliver,1,09:30,
+5,100,explorer,lax,12010,first_road,1,14:30,
+5,100,explorer,lax,12010,first_sight,1,16:55,ford
+5,100,explorer,lax,12010,sleep_away_from_home,2,06:00,inn_pay at The Maplewold Market
+5,101,explorer,uncaring,12011,first_planting,1,07:10,
+5,101,explorer,uncaring,12011,soil_improved,1,07:10,
+5,101,explorer,uncaring,12011,mulched,1,07:10,
+5,102,fighter,strict,12012,first_planting,1,21:15,
+5,102,fighter,strict,12012,soil_improved,1,21:15,
+5,103,fighter,lax,12013,region_1,1,20:50,Poppyburrow
+5,104,fighter,uncaring,12014,first_stop_job,1,09:30,_job_work at Cloverholt
+5,105,mender,strict,12015,first_sight,1,08:40,grassland-the-plank-footbridge
+5,105,mender,strict,12015,left_start_region,1,08:40,to region 5
+5,105,mender,strict,12015,region_5,1,08:40,Windbottom
+5,106,mender,lax,12016,place_found,1,10:40,Saffroncrest (village)
+5,108,trader,strict,12018,first_sight,1,07:30,232-beehive
+5,108,trader,strict,12018,first_stop_job,1,20:35,_job_work at Cloverholt
+5,109,trader,lax,12019,job_step_deliver,1,09:25,
+5,109,trader,lax,12019,first_stop_job,1,20:05,_job_work at Poppyburrow
+5,109,trader,lax,12019,place_found,1,20:05,Granitegate (village)
+5,110,trader,uncaring,12020,first_explore,1,14:25,
+5,110,trader,uncaring,12020,first_wander,1,14:25,
+5,110,trader,uncaring,12020,place_found,1,14:25,Granitegate (village)
+5,111,palkeeper,strict,12021,jigsaw_solved_easy,1,10:50,jig-spicepeak in 216 s
+5,111,palkeeper,strict,12021,jigsaw_solved_expert,1,10:50,jig-olivewhistle in 1944 s
+5,112,palkeeper,lax,12022,first_stop_job,1,07:00,_job_work at Poppyburrow
+5,113,palkeeper,uncaring,12023,first_road,1,06:30,
+5,113,palkeeper,uncaring,12023,first_fight,1,06:30,
+5,113,palkeeper,uncaring,12023,first_fight_won,1,07:00,aphid-swarm
+5,113,palkeeper,uncaring,12023,sleep_away_from_home,2,06:00,inn_pay at The Maplewold Market
+5,114,townsfolk,strict,12024,first_explore,1,08:20,
+5,114,townsfolk,strict,12024,first_wander,1,08:20,
+5,115,townsfolk,lax,12025,first_road,1,06:30,
+5,115,townsfolk,lax,12025,first_sight,1,06:40,232-crossroads
+5,115,townsfolk,lax,12025,mulched,1,07:10,
+5,116,townsfolk,uncaring,12026,first_explore,1,10:20,
+5,116,townsfolk,uncaring,12026,first_wander,1,10:20,
+5,117,homebody,strict,12027,first_road,1,07:00,
+5,118,homebody,lax,12028,place_found,1,18:40,Birchhollow (village)
+5,119,homebody,uncaring,12029,place_found,1,08:20,Mossgate (village)
+5,101,explorer,uncaring,12011,place_found,2,12:50,Mossgate (village)
+5,102,fighter,strict,12012,left_start_region,2,06:30,to region 2
+5,102,fighter,strict,12012,region_2,2,06:30,Larkbrook
+5,102,fighter,strict,12012,place_found,2,08:10,Stonethorpe (village)

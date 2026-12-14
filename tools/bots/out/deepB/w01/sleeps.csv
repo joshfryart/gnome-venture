@@ -7303,3 +7303,13 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 1,11,gardener,lax,2011,731,home_sleep,1540,01:40,374,384,A short night in bed. A new day  with about 72% of a full rest. Day 732  06:00 (+4 h 20 mi,72,374,374,ok
 1,12,cook,lax,2012,731,inn_pay,1535,01:35,428,428,A short night in a proper bed. A new day  with about 73% of a full rest. Day 732  06:00 (+,73,428,428,ok
 1,13,explorer,lax,2013,731,inn_pay,1465,00:25,563,563,A short night in a proper bed. A new day  with about 93% of a full rest. Day 732  06:00 (+,93,563,563,ok
+1,14,fighter,lax,2014,731,inn_pay,1442,00:02,10933,11182,A short night in a proper bed. A new day  with about 99% of a full rest. Day 732  06:00 (+,99,11070,11070,ok
+1,15,mender,lax,2015,731,inn_pay,1550,01:50,621,621,A short night in a proper bed. A new day  with about 69% of a full rest. Day 732  06:00 (+,69,621,621,ok
+1,16,trader,lax,2016,731,inn_pay,1508,01:08,422,422,A short night in a proper bed. A new day  with about 81% of a full rest. Day 732  06:00 (+,81,422,422,ok
+1,17,palkeeper,lax,2017,731,home_sleep,1525,01:25,267,267,A short night in bed. A new day  with about 76% of a full rest. Day 732  06:00 (+4 h 35 mi,76,267,267,ok
+1,18,townsfolk,lax,2018,731,inn_pay,1550,01:50,371,371,A short night in a proper bed. A new day  with about 69% of a full rest. Day 732  06:00 (+,69,371,371,ok
+1,19,homebody,lax,2019,731,inn_chores,1475,00:35,203,203,A short night after the chores. A new day  with about 40% of a full rest. Day 732  06:00 (,40,203,203,ok
+1,10,generalist,lax,2010,732,inn_pay,1490,00:50,720,720,A short night in a proper bed. A new day  with about 86% of a full rest. Day 733  06:00 (+,86,720,720,ok
+1,11,gardener,lax,2011,732,home_sleep,1545,01:45,384,384,A short night in bed. A new day  with about 70% of a full rest. Day 733  06:00 (+4 h 15 mi,70,384,384,ok
+1,12,cook,lax,2012,732,inn_pay,1540,01:40,329,426,A short night in a proper bed. A new day  with about 72% of a full rest. Day 733  06:00 (+,72,329,329,ok
+1,13,explorer,lax,2013,732,inn_pay,1520,01:20,563,563,A short night in a proper bed. A new day  with about 77% of a full rest. Day 733  06:00 (+,77,563,563,ok
