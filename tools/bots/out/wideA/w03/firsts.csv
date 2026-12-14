@@ -833,3 +833,5 @@ world,bot,role,profile,seed,first,day,clock,detail
 3,76,mender,lax,9016,landmark_repair_hand,111,17:29,Olive Press Piazza
 3,66,cook,strict,9006,region_2,112,20:28,Larkbrook
 3,70,explorer,lax,9010,journey_step_help,124,06:40,
+3,69,explorer,strict,9009,level_30,128,11:10,
+3,60,generalist,strict,9000,job_step_finish,129,17:23,

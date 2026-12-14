@@ -441,3 +441,131 @@ world,bot,role,profile,seed,first,day,clock,detail
 5,118,homebody,lax,12028,built_rain_barrel,13,09:55,
 5,118,homebody,lax,12028,axe_bought,13,10:25,"Mossbottom, from Honeybrook"
 5,119,homebody,uncaring,12029,built_snail_jar,13,12:15,
+5,106,mender,lax,12016,pick_bought,14,06:30,"Mossbottom, from Jadedell"
+5,106,mender,lax,12016,made_timber-plank,14,07:15,timber-plank-log
+5,106,mender,lax,12016,first_craft,14,07:15,timber-plank
+5,106,mender,lax,12016,journey_step_deliver,14,09:35,
+5,106,mender,lax,12016,journey_step_defeat,14,09:35,
+5,106,mender,lax,12016,journey_step_escort,14,09:35,
+5,106,mender,lax,12016,stop_adopted,14,10:35,Jadedell (area 2)
+5,106,mender,lax,12016,made_building-stone,14,13:50,building-stone-flint
+5,106,mender,lax,12016,journey_stage,14,17:50,chapter 22
+5,106,mender,lax,12016,journey_stage_area2,14,17:50,chapter 22
+5,111,palkeeper,strict,12021,calling,14,15:40,rootwarden
+5,112,palkeeper,lax,12022,left_start_region,14,09:30,to region 5
+5,112,palkeeper,lax,12022,region_5,14,09:30,Windbottom
+5,112,palkeeper,lax,12022,region_1,14,10:00,Honeybrook
+5,113,palkeeper,uncaring,12023,stop_mended,14,07:00,Cloverholt
+5,113,palkeeper,uncaring,12023,built_snail_jar,14,13:40,
+5,114,townsfolk,strict,12024,job_step_deliver,14,12:42,
+5,118,homebody,lax,12028,made_timber-plank,14,08:40,timber-plank-birch
+5,118,homebody,lax,12028,first_craft,14,08:40,timber-plank
+5,118,homebody,lax,12028,job_step_hand_in,14,11:40,
+5,119,homebody,uncaring,12029,built_rain_barrel,14,08:10,
+5,100,explorer,lax,12010,level_10,15,14:30,
+5,101,explorer,uncaring,12011,job_step_deliver,15,09:00,
+5,103,fighter,lax,12013,level_30,15,17:15,
+5,106,mender,lax,12016,made_rope,15,07:45,rope-cattail
+5,107,mender,uncaring,12017,pick_bought,15,08:00,"Mossbottom, from Larkbrook"
+5,107,mender,uncaring,12017,axe_bought,15,08:00,"Mossbottom, from Larkbrook"
+5,107,mender,uncaring,12017,stop_adopted,15,08:00,Larkbrook (area 2)
+5,107,mender,uncaring,12017,village_quest_start,15,11:10,ca-v23-orchiddell
+5,107,mender,uncaring,12017,made_timber-plank,15,14:15,timber-plank-birch
+5,107,mender,uncaring,12017,first_craft,15,14:15,timber-plank
+5,107,mender,uncaring,12017,made_building-stone,15,17:30,building-stone-flint
+5,107,mender,uncaring,12017,journey_stage,15,18:00,chapter 22
+5,107,mender,uncaring,12017,journey_stage_area2,15,18:00,chapter 22
+5,109,trader,lax,12019,level_10,15,09:40,
+5,111,palkeeper,strict,12021,job_step_deliver,15,09:50,
+5,116,townsfolk,uncaring,12026,calling,15,11:10,wayfinder
+5,117,homebody,strict,12027,built_compost_bin,15,07:20,
+5,117,homebody,strict,12027,job_step_order,15,09:14,
+5,117,homebody,strict,12027,compost_heap_fed,15,17:03,
+5,105,mender,strict,12015,job_step_order,16,16:40,
+5,105,mender,strict,12015,pick_bought,16,17:40,"Mossbottom, from Hollowknoll"
+5,105,mender,strict,12015,axe_bought,16,17:40,"Mossbottom, from Hollowknoll"
+5,105,mender,strict,12015,made_timber-plank,16,20:25,timber-plank-log
+5,105,mender,strict,12015,first_craft,16,20:25,timber-plank
+5,114,townsfolk,strict,12024,calling,16,08:20,seedkeeper
+5,118,homebody,lax,12028,job_step_order,16,11:00,
+5,105,mender,strict,12015,made_building-stone,17,10:00,building-stone-flint
+5,105,mender,strict,12015,journey_stage,17,10:30,chapter 22
+5,105,mender,strict,12015,journey_stage_area2,17,10:30,chapter 22
+5,107,mender,uncaring,12017,made_rope,17,17:43,rope-cottongrass
+5,111,palkeeper,strict,12021,region_1,17,06:30,Poppyburrow
+5,111,palkeeper,strict,12021,built_snail_jar,17,06:30,
+5,111,palkeeper,strict,12021,stop_mended,17,12:20,Poppyburrow
+5,112,palkeeper,lax,12022,level_10,17,13:10,
+5,112,palkeeper,lax,12022,first_craft,17,13:40,shell-meal-plate
+5,112,palkeeper,lax,12022,first_alchemy,17,14:25,aug-gem-charm
+5,112,palkeeper,lax,12022,first_cook,17,14:40,meadowsweet-tea
+5,113,palkeeper,uncaring,12023,built_butterfly_bush,17,08:50,
+5,117,homebody,strict,12027,calling,17,14:22,brewroot
+5,101,explorer,uncaring,12011,first_delve,18,06:50,
+5,101,explorer,uncaring,12011,entered_delve,18,06:50,Beaverdam Tunnels
+5,101,explorer,uncaring,12011,left_start_region,18,13:15,to region 2
+5,101,explorer,uncaring,12011,region_2,18,13:15,Larkbrook
+5,102,fighter,strict,12012,level_30,18,14:20,
+5,105,mender,strict,12015,soil_improved,18,11:25,
+5,105,mender,strict,12015,mulched,18,11:25,
+5,105,mender,strict,12015,stop_adopted,18,12:25,Poppynook (area 2)
+5,105,mender,strict,12015,journey_step_defeat,18,13:30,
+5,105,mender,strict,12015,journey_step_escort,18,14:10,
+5,106,mender,lax,12016,mulched,18,14:45,
+5,106,mender,lax,12016,stop_mended,18,19:00,Poppyburrow
+5,106,mender,lax,12016,village_quest_start,18,00:09+1d,ca-v22-frondthorpe
+5,107,mender,uncaring,12017,journey_step_escort,18,15:17,
+5,107,mender,uncaring,12017,journey_step_help,18,15:17,
+5,107,mender,uncaring,12017,journey_step_deliver,18,00:57+1d,
+5,107,mender,uncaring,12017,journey_step_defeat,18,00:57+1d,
+5,101,explorer,uncaring,12011,level_10,19,09:50,
+5,111,palkeeper,strict,12021,region_5,19,11:48,Windbottom
+5,117,homebody,strict,12027,level_10,19,07:18,
+5,105,mender,strict,12015,journey_step_help,20,06:40,
+5,106,mender,lax,12016,village_quest_step,20,19:17,ca-v22-frondthorpe
+5,107,mender,uncaring,12017,built_kitchen,20,14:22,
+5,107,mender,uncaring,12017,plan_meal_cooked,20,14:22,garden-vegetable-soup
+5,107,mender,uncaring,12017,first_cook,20,14:22,meadowsweet-tea
+5,107,mender,uncaring,12017,village_quest_step,20,01:29+1d,ca-v23-orchiddell
+5,111,palkeeper,strict,12021,job_step_hand_in,20,10:10,
+5,115,townsfolk,lax,12025,level_10,20,06:20,
+5,100,explorer,lax,12010,made_timber-plank,21,21:40,timber-plank-log
+5,100,explorer,lax,12010,first_craft,21,21:40,timber-plank
+5,105,mender,strict,12015,stop_handed_back,21,06:15,Poppynook
+5,105,mender,strict,12015,stop_tier_1,21,09:55,Meadowmere (area 2)
+5,105,mender,strict,12015,village_quest_start,21,15:20,ca-v23-orchiddell
+5,108,trader,strict,12018,left_start_region,21,07:10,to region 2
+5,108,trader,strict,12018,region_2,21,07:10,Larkbrook
+5,108,trader,strict,12018,region_1,21,11:10,Poppyburrow
+5,111,palkeeper,strict,12021,level_10,21,10:40,
+5,111,palkeeper,strict,12021,first_craft,21,12:55,timber-plank-drift
+5,113,palkeeper,uncaring,12023,first_sight,21,07:10,236-haywagon
+5,114,townsfolk,strict,12024,level_10,21,09:49,
+5,116,townsfolk,uncaring,12026,level_10,21,17:05,
+5,118,homebody,lax,12028,level_10,21,15:45,
+5,118,homebody,lax,12028,pantry_added,21,16:15,
+5,102,fighter,strict,12012,job_step_order,22,20:10,
+5,108,trader,strict,12018,stop_mended,22,20:00,Poppyburrow
+5,111,palkeeper,strict,12021,first_alchemy,22,17:35,lucky-draught
+5,113,palkeeper,uncaring,12023,built_ladybird_lodge,22,15:40,
+5,113,palkeeper,uncaring,12023,built_frog_pond,22,15:40,
+5,113,palkeeper,uncaring,12023,calling,22,00:40+1d,thornblade
+5,117,homebody,strict,12027,job_step_deliver,22,08:12,
+5,119,homebody,uncaring,12029,built_compost_bin,22,06:10,
+5,119,homebody,uncaring,12029,compost_heap_fed,22,06:10,
+5,103,fighter,lax,12013,level_40,23,06:50,
+5,106,mender,lax,12016,level_20,23,14:23,
+5,106,mender,lax,12016,stop_tier_1,23,18:28,Jadedell (area 2)
+5,106,mender,lax,12016,stop_handed_back,23,19:28,Jadedell
+5,111,palkeeper,strict,12021,first_cook,23,11:10,meadowsweet-tea
+5,118,homebody,lax,12028,built_compost_bin,23,19:30,
+5,118,homebody,lax,12028,compost_heap_fed,23,21:30,
+5,119,homebody,uncaring,12029,axe_bought,23,19:50,"Mossbottom, from Cloverholt"
+5,119,homebody,uncaring,12029,made_timber-plank,23,22:30,timber-plank-birch
+5,119,homebody,uncaring,12029,first_craft,23,22:30,timber-plank
+5,101,explorer,uncaring,12011,region_1,24,07:00,Poppyburrow
+5,112,palkeeper,lax,12022,region_2,24,11:43,Larkbrook
+5,101,explorer,uncaring,12011,pick_bought,25,19:30,"Mossbottom, from Larkbrook"
+5,101,explorer,uncaring,12011,made_building-stone,25,22:45,building-stone-flint
+5,101,explorer,uncaring,12011,first_craft,25,22:45,building-stone
+5,105,mender,strict,12015,village_quest_step,25,09:05,ca-v23-orchiddell
