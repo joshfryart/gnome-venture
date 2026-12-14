@@ -783,3 +783,24 @@ world,bot,role,profile,seed,first,day,clock,detail
 4,87,homebody,strict,9027,built_beehive,78,10:43,
 4,90,generalist,strict,12000,first_pantry,80,13:40,pickled-samphire
 4,92,generalist,uncaring,12002,lair_boss_beaten,81,08:00,boss-lm-ca-4-lair-smokecap-caldera
+4,81,palkeeper,strict,9021,level_20,87,07:33,
+4,84,townsfolk,strict,9024,level_20,87,08:10,
+4,81,palkeeper,strict,9021,compost_heap_fed,88,06:15,
+4,96,cook,strict,12006,level_20,88,07:55,
+4,86,townsfolk,uncaring,9026,village_quest_step,89,10:55,ca-v23-orchiddell
+4,90,generalist,strict,12000,level_30,89,08:45,
+4,90,generalist,strict,12000,village_quest_step,89,09:05,ca-v42-flintcove
+4,90,generalist,strict,12000,seal_2,91,13:25,Standing 78
+4,90,generalist,strict,12000,journey_stage_area5,91,14:25,chapter 27
+4,97,cook,lax,12007,job_step_order,91,18:25,
+4,84,townsfolk,strict,9024,village_quest_start,92,15:55,ca-v23-orchiddell
+4,81,palkeeper,strict,9021,built_frog_pond,94,16:48,
+4,84,townsfolk,strict,9024,village_quest_step,94,11:25,ca-v23-orchiddell
+4,86,townsfolk,uncaring,9026,level_20,95,10:50,
+4,91,generalist,lax,12001,village_quest_start,95,09:39,ca-v22-frondthorpe
+4,94,gardener,lax,12004,level_20,95,12:40,
+4,92,generalist,uncaring,12002,village_quest_step,96,22:56,ca-v22-frondthorpe
+4,98,cook,uncaring,12008,job_step_order,93,19:05,
+4,98,cook,uncaring,12008,level_20,96,06:55,
+4,92,generalist,uncaring,12002,seal_2,97,15:58,Standing 78.8
+4,92,generalist,uncaring,12002,journey_stage_area5,97,18:28,chapter 27
