@@ -1734,3 +1734,4 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 5,113,palkeeper,uncaring,12023,87,inn_chores,1555,01:55,87,87,A short night after the chores. A new day  with about 18% of a full rest. Day 88  06:00 (+,18,87,87,ok
 5,114,townsfolk,strict,12024,87,inn_pay,1180,19:40,91,91,A proper bed. A new day: energy full. Day 88  06:00 (+10 h 20 min) · ⚡ 91 → 91 (+0),100,91,91,ok
 5,115,townsfolk,lax,12025,87,inn_pay,1509,01:09,97,97,A short night in a proper bed. A new day  with about 80% of a full rest. Day 88  06:00 (+4,80,97,97,ok
+5,116,townsfolk,uncaring,12026,87,inn_pay,1490,00:50,108,107,A short night in a proper bed. A new day  with about 86% of a full rest. Day 88  06:00 (+5,86,108,108,ok

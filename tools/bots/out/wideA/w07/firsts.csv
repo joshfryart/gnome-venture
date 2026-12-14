@@ -1,0 +1,28 @@
+world,bot,role,profile,seed,first,day,clock,detail
+7,140,trader,uncaring,15020,first_planting,0,08:00,
+7,140,trader,uncaring,15020,first_stop_job,0,09:25,_job_work at Cloverholt
+7,140,trader,uncaring,15020,first_sleep,1,06:00,home_sleep
+7,141,palkeeper,strict,15021,first_planting,0,08:00,
+7,141,palkeeper,strict,15021,first_stop_job,0,09:00,_job_work at Poppyburrow
+7,141,palkeeper,strict,15021,jigsaw_solved_expert,0,09:30,jig-spicepeak in 1296 s
+7,141,palkeeper,strict,15021,puzzle_pal_released,0,09:30,jig-spicepeak
+7,141,palkeeper,strict,15021,first_pal_found,0,11:30,
+7,141,palkeeper,strict,15021,first_explore,0,12:10,
+7,141,palkeeper,strict,15021,first_wander,0,12:10,
+7,141,palkeeper,strict,15021,catfish_played,0,12:20,
+7,141,palkeeper,strict,15021,jigsaw_solved_easy,0,12:20,jig-sunsprinkle in 192 s
+7,141,palkeeper,strict,15021,jigsaw_solved_advanced,0,12:20,jig-dunewhisper in 768 s
+7,141,palkeeper,strict,15021,soil_improved,0,12:50,
+7,141,palkeeper,strict,15021,mulched,0,19:10,
+7,141,palkeeper,strict,15021,first_sleep,1,06:00,home_sleep
+7,142,palkeeper,lax,15022,catfish_played,0,06:00,
+7,142,palkeeper,lax,15022,first_stop_job,0,07:30,_job_work at Honeybrook
+7,142,palkeeper,lax,15022,first_planting,0,07:30,
+7,142,palkeeper,lax,15022,jigsaw_solved_advanced,0,07:30,jig-maplewold in 480 s
+7,142,palkeeper,lax,15022,puzzle_pal_released,0,07:30,jig-maplewold
+7,142,palkeeper,lax,15022,first_explore,0,07:50,
+7,142,palkeeper,lax,15022,first_wander,0,07:50,
+7,142,palkeeper,lax,15022,first_fight,0,07:50,
+7,142,palkeeper,lax,15022,first_pal_found,0,08:00,
+7,142,palkeeper,lax,15022,first_road,0,08:30,
+7,142,palkeeper,lax,15022,first_fight_won,0,08:30,aphid-swarm
