@@ -796,3 +796,10 @@ world,bot,role,profile,seed,first,day,clock,detail
 3,70,explorer,lax,9010,village_quest_start,75,10:25,ca-v22-frondthorpe
 3,77,mender,uncaring,9017,seal_2,75,11:44,Standing 78.5
 3,78,trader,strict,9018,region_2,75,09:29,Larkbrook
+3,76,mender,lax,9016,level_30,78,10:49,
+3,60,generalist,strict,9000,journey_step_help,80,15:24,
+3,68,cook,uncaring,9008,level_20,80,07:00+1d,
+3,76,mender,lax,9016,first_delve,80,08:00,
+3,76,mender,lax,9016,entered_delve,80,08:00,Sea-cave Smugglers' Run
+3,75,mender,strict,9015,level_30,83,14:57,
+3,61,generalist,lax,9001,job_step_deliver,84,16:00,
