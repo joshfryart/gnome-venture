@@ -733,3 +733,9 @@ world,bot,role,profile,seed,first,day,clock,detail
 5,100,explorer,lax,12010,journey_stage_area5,113,17:45,chapter 26
 5,118,homebody,lax,12028,level_20,114,10:35,
 5,115,townsfolk,lax,12025,job_step_order,115,08:20,
+5,106,mender,lax,12016,seal_5,122,13:53,Standing 78.8
+5,106,mender,lax,12016,seals_for_tier3,122,13:53,day 122
+5,106,mender,lax,12016,region_6,122,14:51,Brinewick
+5,106,mender,lax,12016,first_tier3_area,122,14:51,Brinewick (area 6)
+5,111,palkeeper,strict,12021,level_20,123,06:20,
+5,100,explorer,lax,12010,journey_step_help,124,06:00,

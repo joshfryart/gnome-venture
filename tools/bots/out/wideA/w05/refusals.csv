@@ -26,6 +26,11 @@ world,bot,role,profile,seed,day_from,action,reason,count
 5,100,explorer,lax,12010,10,shop:buy:seeds,"That one is not on your shelf yet. Herb shelf. ‘Finish one bar at any stop, or grow ten di",1
 5,100,explorer,lax,12010,10,shop:buy:seeds,"That one is not on your shelf yet. The top shelf. ‘When the Maplewold thrives, or you’ve g",2
 5,100,explorer,lax,12010,10,sight:walk_to,Blocked: tunnel mouth: needs a lantern. Bring a Miner’s Lantern or a better one.,55
+5,100,explorer,lax,12010,110,jobs:hand_in,You need # × Dressed Stone (you have #).,1
+5,100,explorer,lax,12010,110,journey:hand_in,You need # × Dressed Stone (you have #).,1
+5,100,explorer,lax,12010,110,satchel:read,You already know everything in this guide. Maybe sell it or give it to a friend.,7
+5,100,explorer,lax,12010,110,shop:buy:seeds,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,100,explorer,lax,12010,110,stop:act:w2_dawn_carts,That isn’t on offer here right now.,3
 5,100,explorer,lax,12010,20,road:trail_arrive,Not there yet.,600
 5,100,explorer,lax,12010,20,road:trail_go,Blocked: tunnel mouth: needs a lantern. Bring a Miner’s Lantern or a better one.,5
 5,100,explorer,lax,12010,20,road:trail_go,You are already here.,272
@@ -157,6 +162,12 @@ world,bot,role,profile,seed,day_from,action,reason,count
 5,101,explorer,uncaring,12011,10,shop:buy:outfitter,Closed for the day. Come back after you sleep (it opens at #:#).,1
 5,101,explorer,uncaring,12011,10,shop:buy:seeds,Closed for the day. Come back after you sleep (it opens at #:#).,1
 5,101,explorer,uncaring,12011,10,stop:act:w2_bargains_of_old,Closed for the day. Come back after you sleep (it opens at #:#).,2
+5,101,explorer,uncaring,12011,110,shop:buy:decor,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,101,explorer,uncaring,12011,110,shop:buy:florist,Closed for the day. Come back after you sleep (it opens at #:#).,5
+5,101,explorer,uncaring,12011,110,shop:buy:food,Closed for the day. Come back after you sleep (it opens at #:#).,2
+5,101,explorer,uncaring,12011,110,shop:buy:seeds,Closed for the day. Come back after you sleep (it opens at #:#).,2
+5,101,explorer,uncaring,12011,110,sight:walk_to,⚔️ A fight waits in the way. Walk to the ⚔️ spot first.,1
+5,101,explorer,uncaring,12011,110,soil:improve,Skipped # square: This soil already has plenty of what Worm Tea adds. Let a harvest use so,2
 5,101,explorer,uncaring,12011,20,fight:pfb_play,You have no snack to eat.,1
 5,101,explorer,uncaring,12011,20,fight:pfb_play,You’re not hurt. Save the snack.,2
 5,101,explorer,uncaring,12011,20,road:start,🛡️ The Warden: This door needs the Maizehollow and Mistmoor Seals. You hold # of #. Neares,1
@@ -263,6 +274,18 @@ world,bot,role,profile,seed,day_from,action,reason,count
 5,102,fighter,strict,12012,10,shop:buy:seeds,"That one is not on your shelf yet. Flower crates. They come when Mistmoor Market is merry,",1
 5,102,fighter,strict,12012,10,shop:buy:seeds,"That one is not on your shelf yet. The top shelf. ‘When the Maplewold thrives, or you’ve g",1
 5,102,fighter,strict,12012,10,stop:act:notice_riddle,That isn’t on offer here right now.,1
+5,102,fighter,strict,12012,110,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,22
+5,102,fighter,strict,12012,110,fight:pfb_play,You’re not hurt. Save the snack.,7
+5,102,fighter,strict,12012,110,road:start,🛡️ The Warden: Clovercove opens when you hold all # Seals. You hold # of #. Nearest: Mai,2
+5,102,fighter,strict,12012,110,road:start,🛡️ The Warden: This door needs the Maizehollow and Mistmoor Seals. You hold # of #. Neares,8
+5,102,fighter,strict,12012,110,satchel:drink_heal,You’re not hurt.,1
+5,102,fighter,strict,12012,110,shop:buy:seeds,"That one is not on your shelf yet. The orchard order. It comes when Maizehollow thrives, o",1
+5,102,fighter,strict,12012,110,shop:buy:seeds,"That one is not on your shelf yet. The orchard order. It comes when Mistmoor thrives, or w",1
+5,102,fighter,strict,12012,110,shop:buy:seeds,You’ve already read this guide.,1
+5,102,fighter,strict,12012,110,stop:act:host_table,Too late to start that here: it closes at #:#.,2
+5,102,fighter,strict,12012,110,stop:act:quiet_hour,You’re already full of energy and health.,1
+5,102,fighter,strict,12012,110,stop:act:r_na_quilt_blocks,Too late to start that here: it closes at #:#.,1
+5,102,fighter,strict,12012,110,stop:act:w2_tot_takings,That isn’t on offer here right now.,3
 5,102,fighter,strict,12012,20,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,8
 5,102,fighter,strict,12012,20,fight:pfb_play,You’re not hurt. Save the snack.,1
 5,102,fighter,strict,12012,20,road:start,🛡️ The Warden: Clovercove opens when you hold all # Seals. You hold # of #. Nearest: Mai,1
@@ -429,6 +452,34 @@ world,bot,role,profile,seed,day_from,action,reason,count
 5,103,fighter,lax,12013,10,stop:act:w2_runaway_cabbages,That isn’t on offer here right now.,1
 5,103,fighter,lax,12013,10,stop:act:w2_stamped_weight,Closed for the day. Come back after you sleep (it opens at #:#).,1
 5,103,fighter,lax,12013,10,stop:act:w2_tot_takings,That isn’t on offer here right now.,1
+5,103,fighter,lax,12013,110,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,12
+5,103,fighter,lax,12013,110,fight:pfb_play,You’re not hurt. Save the snack.,11
+5,103,fighter,lax,12013,110,road:start,🛡️ The Warden: Clovercove opens when you hold all # Seals. You hold # of #. Nearest: Mai,2
+5,103,fighter,lax,12013,110,road:start,🛡️ The Warden: This door needs the Maizehollow and Mistmoor Seals. You hold # of #. Neares,8
+5,103,fighter,lax,12013,110,shop:buy:decor,Closed for the day. Come back after you sleep (it opens at #:#).,2
+5,103,fighter,lax,12013,110,shop:buy:florist,Closed for the day. Come back after you sleep (it opens at #:#).,3
+5,103,fighter,lax,12013,110,shop:buy:outfitter,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,103,fighter,lax,12013,110,shop:buy:seeds,Closed for the day. Come back after you sleep (it opens at #:#).,5
+5,103,fighter,lax,12013,110,shop:buy:seeds,"That one is not on your shelf yet. The orchard order. It comes when Maizehollow thrives, o",2
+5,103,fighter,lax,12013,110,stop:act:gossip,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,103,fighter,lax,12013,110,stop:act:herb_tea,Closed for the day. Come back after you sleep (it opens at #:#).,4
+5,103,fighter,lax,12013,110,stop:act:notice_riddle,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,103,fighter,lax,12013,110,stop:act:quiet_hour,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,103,fighter,lax,12013,110,stop:act:r_ca_chili_stalls,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,103,fighter,lax,12013,110,stop:act:r_ca_top_spinning,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,103,fighter,lax,12013,110,stop:act:r_na_bale_toss,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,103,fighter,lax,12013,110,stop:act:r_na_beaver_tunnels,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,103,fighter,lax,12013,110,stop:act:r_na_quilt_blocks,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,103,fighter,lax,12013,110,stop:act:r_na_ring_board,Closed for the day. Come back after you sleep (it opens at #:#).,4
+5,103,fighter,lax,12013,110,stop:act:seedswap,Closed for the day. Come back after you sleep (it opens at #:#).,2
+5,103,fighter,lax,12013,110,stop:act:sg_na_queen_bee,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,103,fighter,lax,12013,110,stop:act:thread_go,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,103,fighter,lax,12013,110,stop:act:tt_inn_1,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,103,fighter,lax,12013,110,stop:act:tt_shrine_1,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,103,fighter,lax,12013,110,stop:act:w1_anvil_bell,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,103,fighter,lax,12013,110,stop:act:w2_level_trestles,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,103,fighter,lax,12013,110,stop:act:w2_mind_stall,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,103,fighter,lax,12013,110,stop:act:w2_stall_signs,Closed for the day. Come back after you sleep (it opens at #:#).,1
 5,103,fighter,lax,12013,20,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,4
 5,103,fighter,lax,12013,20,fight:pfb_play,You’re not hurt. Save the snack.,1
 5,103,fighter,lax,12013,20,road:start,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",3
@@ -611,6 +662,13 @@ world,bot,role,profile,seed,day_from,action,reason,count
 5,104,fighter,uncaring,12014,100,shop:buy:florist,Closed for the day. Come back after you sleep (it opens at #:#).,1
 5,104,fighter,uncaring,12014,10,satchel:drink_heal,You’re not hurt.,1
 5,104,fighter,uncaring,12014,10,satchel:read,You already know everything in this guide. Maybe sell it or give it to a friend.,9
+5,104,fighter,uncaring,12014,110,satchel:read,You already know everything in this guide. Maybe sell it or give it to a friend.,9
+5,104,fighter,uncaring,12014,110,shop:buy:decor,Closed for the day. Come back after you sleep (it opens at #:#).,2
+5,104,fighter,uncaring,12014,110,shop:buy:florist,Closed for the day. Come back after you sleep (it opens at #:#).,2
+5,104,fighter,uncaring,12014,110,shop:buy:food,Closed for the day. Come back after you sleep (it opens at #:#).,2
+5,104,fighter,uncaring,12014,110,shop:buy:seeds,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,104,fighter,uncaring,12014,110,shop:buy:seeds,"That one is not on your shelf yet. Field sacks. ‘When carts reach the Maplewold again, or ",1
+5,104,fighter,uncaring,12014,110,shop:buy:seeds,"That one is not on your shelf yet. Herb shelf. ‘Finish one bar at any stop, or grow ten di",1
 5,104,fighter,uncaring,12014,20,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,2
 5,104,fighter,uncaring,12014,20,fight:pfb_play,You’re not hurt. Save the snack.,1
 5,104,fighter,uncaring,12014,20,satchel:read,You already know everything in this guide. Maybe sell it or give it to a friend.,12
@@ -666,6 +724,14 @@ world,bot,role,profile,seed,day_from,action,reason,count
 5,105,mender,strict,12015,10,stop:act:hang_lanterns,That isn’t on offer here right now.,1
 5,105,mender,strict,12015,10,stop:act:quiet_hour,You’re already full of energy and health.,2
 5,105,mender,strict,12015,10,stop:act:w2_dawn_carts,That isn’t on offer here right now.,1
+5,105,mender,strict,12015,110,cook:make,You need a Kitchen in one of your gardens for that (garden level #).,3
+5,105,mender,strict,12015,110,road:start,The Northern Rim Pass opens once the Great White Owl has been beaten or charmed.,2
+5,105,mender,strict,12015,110,road:trail_arrive,Not there yet.,444
+5,105,mender,strict,12015,110,road:trail_go,You are already here.,222
+5,105,mender,strict,12015,110,road:trail_next,Nothing to continue from.,444
+5,105,mender,strict,12015,110,road:trail_walkon,There is no way there from here.,444
+5,105,mender,strict,12015,110,road:walkon_unseen,There is no way there from here.,222
+5,105,mender,strict,12015,110,sight:walk_to,⚔️ A fight waits in the way. Walk to the ⚔️ spot first.,5
 5,105,mender,strict,12015,20,cook:make,You need a Kitchen in one of your gardens for that (garden level #).,3
 5,105,mender,strict,12015,20,explore:start,"Head back to a road, haven or den first. You can only wander off from there.",1
 5,105,mender,strict,12015,20,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,76
@@ -897,6 +963,42 @@ world,bot,role,profile,seed,day_from,action,reason,count
 5,106,mender,lax,12016,10,stop:act:w2_cheese_roll,That isn’t on offer here right now.,1
 5,106,mender,lax,12016,10,stop:act:w2_stamped_weight,Closed for the day. Come back after you sleep (it opens at #:#).,2
 5,106,mender,lax,12016,10,stop:act:w2_weigher_memory,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,106,mender,lax,12016,110,cook:make,You need a Kitchen in one of your gardens for that (garden level #).,3
+5,106,mender,lax,12016,110,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,22
+5,106,mender,lax,12016,110,fight:pfb_play,You’re not hurt. Save the snack.,3
+5,106,mender,lax,12016,110,folk:_errand,You’re already carrying # errands. Finish one first.,8
+5,106,mender,lax,12016,110,road:start,A dark tunnel: bring a lantern of tier # (Sturdy) or better.,1
+5,106,mender,lax,12016,110,shop:buy:decor,Closed for the day. Come back after you sleep (it opens at #:#).,2
+5,106,mender,lax,12016,110,shop:buy:seeds,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,106,mender,lax,12016,110,stop:act:chores,Too late to start that here: it closes at #:#.,2
+5,106,mender,lax,12016,110,stop:act:chowder_pot,Closed for the day. Come back after you sleep (it opens at #:#).,5
+5,106,mender,lax,12016,110,stop:act:egg_boil,Closed for the day. Come back after you sleep (it opens at #:#).,2
+5,106,mender,lax,12016,110,stop:act:gossip,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,106,mender,lax,12016,110,stop:act:herb_tea,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,106,mender,lax,12016,110,stop:act:host_table,Too late to start that here: it closes at #:#.,1
+5,106,mender,lax,12016,110,stop:act:lantern_post,Closed for the day. Come back after you sleep (it opens at #:#).,2
+5,106,mender,lax,12016,110,stop:act:quiet_hour,Closed for the day. Come back after you sleep (it opens at #:#).,10
+5,106,mender,lax,12016,110,stop:act:quiet_hour,Too late to start that here: it closes at #:#.,1
+5,106,mender,lax,12016,110,stop:act:r_nwe_frost_toad,Closed for the day. Come back after you sleep (it opens at #:#).,2
+5,106,mender,lax,12016,110,stop:act:r_nwe_geese_home,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,106,mender,lax,12016,110,stop:act:r_nwe_puffin_burrows,Closed for the day. Come back after you sleep (it opens at #:#).,5
+5,106,mender,lax,12016,110,stop:act:sg_nwe_flag_haul,Closed for the day. Come back after you sleep (it opens at #:#).,2
+5,106,mender,lax,12016,110,stop:act:sg_nwe_hollow_log,Closed for the day. Come back after you sleep (it opens at #:#).,4
+5,106,mender,lax,12016,110,stop:act:sg_nwe_penny_slide,Closed for the day. Come back after you sleep (it opens at #:#).,2
+5,106,mender,lax,12016,110,stop:act:sg_nwe_sleet_cairn,Closed for the day. Come back after you sleep (it opens at #:#).,3
+5,106,mender,lax,12016,110,stop:act:sg_nwe_whisk_game,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,106,mender,lax,12016,110,stop:act:shells,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,106,mender,lax,12016,110,stop:act:snack,Closed for the day. Come back after you sleep (it opens at #:#).,2
+5,106,mender,lax,12016,110,stop:act:soak,You’re already full of energy and health.,1
+5,106,mender,lax,12016,110,stop:act:tt_inn_1,Closed for the day. Come back after you sleep (it opens at #:#).,2
+5,106,mender,lax,12016,110,stop:act:tt_inn_2,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,106,mender,lax,12016,110,stop:act:w2_bargains_of_old,Too late to start that here: it closes at #:#.,1
+5,106,mender,lax,12016,110,stop:act:w2_dawn_carts,That isn’t on offer here right now.,1
+5,106,mender,lax,12016,110,stop:act:w2_honest_scale,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,106,mender,lax,12016,110,stop:act:w2_level_trestles,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,106,mender,lax,12016,110,stop:act:w2_weigher_memory,Too late to start that here: it closes at #:#.,2
+5,106,mender,lax,12016,110,town:act,The Crooked Kettle: Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,106,mender,lax,12016,110,town:act,The Village Green: Closed for the day. Come back after you sleep (it opens at #:#).,1
 5,106,mender,lax,12016,20,cook:make,You need a Kitchen in one of your gardens for that (garden level #).,3
 5,106,mender,lax,12016,20,explore:start,"Head back to a road, haven or den first. You can only wander off from there.",9
 5,106,mender,lax,12016,20,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,60
@@ -1330,6 +1432,54 @@ world,bot,role,profile,seed,day_from,action,reason,count
 5,107,mender,uncaring,12017,10,stop:act:w2_bargains_of_old,Too late to start that here: it closes at #:#.,1
 5,107,mender,uncaring,12017,10,stop:act:w2_cheese_roll,Closed for the day. Come back after you sleep (it opens at #:#).,1
 5,107,mender,uncaring,12017,10,stop:act:w2_dawn_carts,That isn’t on offer here right now.,1
+5,107,mender,uncaring,12017,110,cook:collect_all,No pot is ready yet.,10
+5,107,mender,uncaring,12017,110,explore:start,"Head back to a road, haven or den first. You can only wander off from there.",3
+5,107,mender,uncaring,12017,110,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,52
+5,107,mender,uncaring,12017,110,fight:pfb_play,You’re not hurt. Save the snack.,4
+5,107,mender,uncaring,12017,110,road:start,A dark tunnel: bring a lantern of tier # (Sturdy) or better.,2
+5,107,mender,uncaring,12017,110,road:start,A steep mountain pass: bring a walking staff of tier # (Sturdy) or better.,2
+5,107,mender,uncaring,12017,110,road:trail_arrive,Not there yet.,55
+5,107,mender,uncaring,12017,110,road:trail_go,Blocked: pine slope: needs a staff to climb the steep steps. Bring a Walking Stick or a be,13
+5,107,mender,uncaring,12017,110,road:trail_go,You are already here.,6
+5,107,mender,uncaring,12017,110,road:trail_next,Nothing to continue from.,55
+5,107,mender,uncaring,12017,110,road:trail_walkon,Blocked: fallen trunk: needs an axe to chop through. Bring a Woodcutter’s Axe or a better ,19
+5,107,mender,uncaring,12017,110,road:trail_walkon,Blocked: pine slope: needs a staff to climb the steep steps. Bring a Walking Stick or a be,36
+5,107,mender,uncaring,12017,110,road:walkon_unseen,Blocked: fallen trunk: needs an axe to chop through. Bring a Woodcutter’s Axe or a better ,6
+5,107,mender,uncaring,12017,110,road:walkon_unseen,Blocked: pine slope: needs a staff to climb the steep steps. Bring a Walking Stick or a be,13
+5,107,mender,uncaring,12017,110,shop:buy:decor,Closed for the day. Come back after you sleep (it opens at #:#).,3
+5,107,mender,uncaring,12017,110,shop:buy:florist,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,107,mender,uncaring,12017,110,shop:buy:outfitter,Closed for the day. Come back after you sleep (it opens at #:#).,2
+5,107,mender,uncaring,12017,110,shop:buy:seeds,Closed for the day. Come back after you sleep (it opens at #:#).,3
+5,107,mender,uncaring,12017,110,sight:walk_to,Blocked: pine slope: needs a staff to climb the steep steps. Bring a Walking Stick or a be,3
+5,107,mender,uncaring,12017,110,sight:walk_to,⚔️ A fight waits in the way. Walk to the ⚔️ spot first.,1
+5,107,mender,uncaring,12017,110,stop:act:chowder_pot,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,107,mender,uncaring,12017,110,stop:act:herb_tea,Closed for the day. Come back after you sleep (it opens at #:#).,2
+5,107,mender,uncaring,12017,110,stop:act:kettle,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,107,mender,uncaring,12017,110,stop:act:quiet_hour,Closed for the day. Come back after you sleep (it opens at #:#).,8
+5,107,mender,uncaring,12017,110,stop:act:quiet_hour,Too late to start that here: it closes at #:#.,3
+5,107,mender,uncaring,12017,110,stop:act:quiet_hour,You’re already full of energy and health.,4
+5,107,mender,uncaring,12017,110,stop:act:r_nwe_frost_toad,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,107,mender,uncaring,12017,110,stop:act:r_nwe_geese_home,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,107,mender,uncaring,12017,110,stop:act:r_nwe_puffin_burrows,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,107,mender,uncaring,12017,110,stop:act:r_nwe_tea_cosy,Closed for the day. Come back after you sleep (it opens at #:#).,2
+5,107,mender,uncaring,12017,110,stop:act:seedswap,Closed for the day. Come back after you sleep (it opens at #:#).,3
+5,107,mender,uncaring,12017,110,stop:act:sg_nwe_flag_haul,Closed for the day. Come back after you sleep (it opens at #:#).,4
+5,107,mender,uncaring,12017,110,stop:act:sg_nwe_hollow_log,Closed for the day. Come back after you sleep (it opens at #:#).,2
+5,107,mender,uncaring,12017,110,stop:act:sg_nwe_lights_steam,Closed for the day. Come back after you sleep (it opens at #:#).,2
+5,107,mender,uncaring,12017,110,stop:act:sg_nwe_penny_slide,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,107,mender,uncaring,12017,110,stop:act:sg_nwe_whisk_game,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,107,mender,uncaring,12017,110,stop:act:snack,Closed for the day. Come back after you sleep (it opens at #:#).,2
+5,107,mender,uncaring,12017,110,stop:act:soak,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,107,mender,uncaring,12017,110,stop:act:tt_inn_1,You’re already full of energy and health.,3
+5,107,mender,uncaring,12017,110,stop:act:tt_inn_2,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,107,mender,uncaring,12017,110,stop:act:w1_awning_mend,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,107,mender,uncaring,12017,110,stop:act:w1_bread_shapes,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,107,mender,uncaring,12017,110,stop:act:w2_bargains_of_old,Closed for the day. Come back after you sleep (it opens at #:#).,6
+5,107,mender,uncaring,12017,110,stop:act:w2_bargains_of_old,Too late to start that here: it closes at #:#.,1
+5,107,mender,uncaring,12017,110,stop:act:w2_weigher_memory,Closed for the day. Come back after you sleep (it opens at #:#).,5
+5,107,mender,uncaring,12017,110,stop:act:w2_weigher_memory,Too late to start that here: it closes at #:#.,1
+5,107,mender,uncaring,12017,110,town:act,The Drizzle & Crumpet: Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,107,mender,uncaring,12017,110,town:act,The Town Library: Closed for the day. Come back after you sleep (it opens at #:#).,1
 5,107,mender,uncaring,12017,20,cook:collect_all,No pot is ready yet.,13
 5,107,mender,uncaring,12017,20,explore:start,"Head back to a road, haven or den first. You can only wander off from there.",29
 5,107,mender,uncaring,12017,20,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,50
@@ -1753,6 +1903,8 @@ world,bot,role,profile,seed,day_from,action,reason,count
 5,108,trader,strict,12018,100,town:wave,You’ve already waved at Bot Edbah today.,3
 5,108,trader,strict,12018,10,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,1
 5,108,trader,strict,12018,10,garden:water_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+5,108,trader,strict,12018,110,road:start,🛡️ The Warden: This door needs the Maizehollow and Mistmoor Seals. You hold # of #. Neares,2
+5,108,trader,strict,12018,110,stop:act:quiet_hour,You’re already full of energy and health.,6
 5,108,trader,strict,12018,20,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,1
 5,108,trader,strict,12018,20,fight:pfb_play,You’re not hurt. Save the snack.,4
 5,108,trader,strict,12018,20,garden:water_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
@@ -1859,6 +2011,23 @@ world,bot,role,profile,seed,day_from,action,reason,count
 5,109,trader,lax,12019,10,town:rps,There’s already a game waiting between you two.,1
 5,109,trader,lax,12019,10,town:snack,You’ve already shared a snack with Bot Eebai today.,1
 5,109,trader,lax,12019,10,town:wave,You’ve already waved at Bot Eebai today.,1
+5,109,trader,lax,12019,110,fight:pfb_play,You’re not hurt. Save the snack.,1
+5,109,trader,lax,12019,110,road:start,🛡️ The Warden: This door needs the Maizehollow and Mistmoor Seals. You hold # of #. Neares,1
+5,109,trader,lax,12019,110,shop:buy:decor,Closed for the day. Come back after you sleep (it opens at #:#).,2
+5,109,trader,lax,12019,110,shop:buy:florist,Closed for the day. Come back after you sleep (it opens at #:#).,3
+5,109,trader,lax,12019,110,shop:buy:seeds,Closed for the day. Come back after you sleep (it opens at #:#).,4
+5,109,trader,lax,12019,110,shop:buy:seeds,"That one is not on your shelf yet. The orchard order. It comes when Mistmoor thrives, or w",2
+5,109,trader,lax,12019,110,stop:act:lantern_post,Closed for the day. Come back after you sleep (it opens at #:#).,2
+5,109,trader,lax,12019,110,stop:act:room_rest,You’re already full of energy and health.,1
+5,109,trader,lax,12019,110,stop:act:tt_inn_1,You’re already full of energy and health.,4
+5,109,trader,lax,12019,110,town:act,Mossbottom Green: Closed for the day. Come back after you sleep (it opens at #:#).,3
+5,109,trader,lax,12019,110,town:act,Rootling Burrows: Closed for the day. Come back after you sleep (it opens at #:#).,2
+5,109,trader,lax,12019,110,town:act,The Hub Library: Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,109,trader,lax,12019,110,town:act,Whispering Meadow: Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,109,trader,lax,12019,110,town:rps,There’s already a game waiting between you two.,3
+5,109,trader,lax,12019,110,town:snack,You’ve already shared a snack with Bot Eebai today.,1
+5,109,trader,lax,12019,110,town:wave,You’ve already waved at Bot Edbah today.,1
+5,109,trader,lax,12019,110,town:wave,You’ve already waved at Bot Eebai today.,3
 5,109,trader,lax,12019,20,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,2
 5,109,trader,lax,12019,20,jobs:hand_in,You need # × Timber Plank (you have #).,1
 5,109,trader,lax,12019,20,road:start,🛡️ The Warden: Clovercove opens when you hold all # Seals. You hold # of #. Nearest: Map,1
@@ -2011,6 +2180,31 @@ world,bot,role,profile,seed,day_from,action,reason,count
 5,110,trader,uncaring,12020,10,shop:buy:seeds,"That one is not on your shelf yet. The top shelf. ‘When the Maplewold thrives, or you’ve g",1
 5,110,trader,uncaring,12020,10,town:act,The Mossy Mug: Closed for the day. Come back after you sleep (it opens at #:#).,1
 5,110,trader,uncaring,12020,10,town:rps,There’s already a game waiting between you two.,1
+5,110,trader,uncaring,12020,110,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,1
+5,110,trader,uncaring,12020,110,fight:pfb_play,You’re not hurt. Save the snack.,2
+5,110,trader,uncaring,12020,110,road:start,🛡️ The Warden: This door needs the Maizehollow and Mistmoor Seals. You hold # of #. Neares,1
+5,110,trader,uncaring,12020,110,shop:buy:decor,Closed for the day. Come back after you sleep (it opens at #:#).,3
+5,110,trader,uncaring,12020,110,shop:buy:florist,Closed for the day. Come back after you sleep (it opens at #:#).,2
+5,110,trader,uncaring,12020,110,shop:buy:seeds,Closed for the day. Come back after you sleep (it opens at #:#).,2
+5,110,trader,uncaring,12020,110,shop:buy:seeds,"That one is not on your shelf yet. The orchard order. It comes when Mistmoor thrives, or w",5
+5,110,trader,uncaring,12020,110,stop:act:herb_tea,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,110,trader,uncaring,12020,110,stop:act:seedswap,Closed for the day. Come back after you sleep (it opens at #:#).,3
+5,110,trader,uncaring,12020,110,stop:act:sg_na_queen_bee,Closed for the day. Come back after you sleep (it opens at #:#).,2
+5,110,trader,uncaring,12020,110,stop:act:w1_awning_mend,That isn’t on offer here right now.,1
+5,110,trader,uncaring,12020,110,stop:act:w1_awning_mend,Too late to start that here: it closes at #:#.,1
+5,110,trader,uncaring,12020,110,stop:act:w2_dawn_carts,That isn’t on offer here right now.,1
+5,110,trader,uncaring,12020,110,stop:act:w2_stall_signs,Too late to start that here: it closes at #:#.,1
+5,110,trader,uncaring,12020,110,stop:act:w2_weigher_memory,Too late to start that here: it closes at #:#.,2
+5,110,trader,uncaring,12020,110,town:act,Mossbottom Green: Closed for the day. Come back after you sleep (it opens at #:#).,2
+5,110,trader,uncaring,12020,110,town:act,The Drizzle & Crumpet: Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,110,trader,uncaring,12020,110,town:act,The Hub Library: Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,110,trader,uncaring,12020,110,town:act,The Mossy Mug: Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,110,trader,uncaring,12020,110,town:act,The Standing Stones: Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,110,trader,uncaring,12020,110,town:act,Whispering Meadow: Closed for the day. Come back after you sleep (it opens at #:#).,2
+5,110,trader,uncaring,12020,110,town:rps,There’s already a game waiting between you two.,3
+5,110,trader,uncaring,12020,110,town:snack,You’ve already shared a snack with Bot Ecbag today.,3
+5,110,trader,uncaring,12020,110,town:wave,You’ve already waved at Bot Ecbag today.,1
+5,110,trader,uncaring,12020,110,town:wave,You’ve already waved at Bot Edbah today.,1
 5,110,trader,uncaring,12020,20,fight:pfb_play,You have no snack to eat.,1
 5,110,trader,uncaring,12020,20,market:buy,You can’t afford # × Wild Rice Hotdish (# Petals).,1
 5,110,trader,uncaring,12020,20,road:start,🛡️ The Warden: Clovercove opens when you hold all # Seals. You hold # of #. Nearest: Map,1
@@ -2229,6 +2423,62 @@ world,bot,role,profile,seed,day_from,action,reason,count
 5,111,palkeeper,strict,12021,10,pals:bio,Not enough Yarn.,1
 5,111,palkeeper,strict,12021,10,sleep:inn_pay,Not enough Petals.,1
 5,111,palkeeper,strict,12021,10,stop:act:w2_dawn_carts,That isn’t on offer here right now.,1
+5,111,palkeeper,strict,12021,110,cook:collect_all,No pot is ready yet.,10
+5,111,palkeeper,strict,12021,110,fight:pfb_play,You have no snack to eat.,4
+5,111,palkeeper,strict,12021,110,games:look,"Not here. The letter mentions Maizehollow, so keep looking.",1
+5,111,palkeeper,strict,12021,110,games:look,"Not here. The letter mentions Mistmoor, so keep looking.",1
+5,111,palkeeper,strict,12021,110,games:look,"Not here. The letter mentions The Maplewold, so keep looking.",1
+5,111,palkeeper,strict,12021,110,garden:plant,Skipped # square: Broccoli needs richer soil (fertility #). Add compost first.,1
+5,111,palkeeper,strict,12021,110,garden:plant,Skipped # square: Celery needs richer soil (fertility #). Add compost first.,1
+5,111,palkeeper,strict,12021,110,garden:plant,Skipped # square: Garlic needs richer soil (fertility #). Add compost first.,1
+5,111,palkeeper,strict,12021,110,garden:plant,Skipped # squares: Cabbage needs richer soil (fertility #). Add compost first.,1
+5,111,palkeeper,strict,12021,110,garden:plant,Skipped # squares: Potato needs richer soil (fertility #). Add compost first.,1
+5,111,palkeeper,strict,12021,110,garden:plant,Skipped # squares: Tomato needs richer soil (fertility #). Add compost first.,1
+5,111,palkeeper,strict,12021,110,garden_more:crew_assign,You have not met that pal.,1
+5,111,palkeeper,strict,12021,110,garden_more:expand,You need # × Timber Plank for that.,1
+5,111,palkeeper,strict,12021,110,garden_more:extend,"Extending the yard costs #,# Petals.",1
+5,111,palkeeper,strict,12021,110,garden_more:upgrade,"That upgrade costs #,# Petals.",3
+5,111,palkeeper,strict,12021,110,garden_more:upgrade,"You need # × Dressed Stone, # × Timber Plank, # × Rope for that.",1
+5,111,palkeeper,strict,12021,110,paljobs:collect,Nothing to collect.,42
+5,111,palkeeper,strict,12021,110,paljobs:heal,You have no Healing Potion.,1
+5,111,palkeeper,strict,12021,110,paljobs:send_garden,Calabash Cup is resting at home until you sleep.,1
+5,111,palkeeper,strict,12021,110,paljobs:send_garden,Hammock Hush is already out.,2
+5,111,palkeeper,strict,12021,110,paljobs:send_garden,Hammock Hush is resting at home until you sleep.,2
+5,111,palkeeper,strict,12021,110,paljobs:send_garden,Panda Puff is already out.,1
+5,111,palkeeper,strict,12021,110,paljobs:send_garden,Panda Puff is resting at home until you sleep.,2
+5,111,palkeeper,strict,12021,110,paljobs:send_garden,That slot already has a pal.,18
+5,111,palkeeper,strict,12021,110,paljobs:send_station,Hammock Hush is already out.,1
+5,111,palkeeper,strict,12021,110,paljobs:send_station,Panda Puff is already out.,1
+5,111,palkeeper,strict,12021,110,paljobs:send_station,You know no recipes for the Grindstone yet.,1
+5,111,palkeeper,strict,12021,110,paljobs:send_station,You need a 🫙 Pantry on a Kitchen first.,1
+5,111,palkeeper,strict,12021,110,paljobs:send_station,You’re missing # more Beeswax. Nothing was used.,4
+5,111,palkeeper,strict,12021,110,paljobs:send_station,You’re missing # more Bladderwrack. Nothing was used.,1
+5,111,palkeeper,strict,12021,110,paljobs:send_station,"You’re missing # more Coir Fibre, # more Cottongrass. Nothing was used.",2
+5,111,palkeeper,strict,12021,110,paljobs:send_station,"You’re missing # more Coir Fibre, # more Wood Chips. Nothing was used.",1
+5,111,palkeeper,strict,12021,110,paljobs:send_station,You’re missing # more Coir Fibre. Nothing was used.,1
+5,111,palkeeper,strict,12021,110,paljobs:send_station,You’re missing # more Dressed Stone. Nothing was used.,2
+5,111,palkeeper,strict,12021,110,paljobs:send_station,You’re missing # more Laterite Clay. Nothing was used.,2
+5,111,palkeeper,strict,12021,110,paljobs:send_station,You’re missing # more Meadowsweet. Nothing was used.,1
+5,111,palkeeper,strict,12021,110,paljobs:send_station,You’re missing # more Sphagnum Moss. Nothing was used.,1
+5,111,palkeeper,strict,12021,110,paljobs:send_station,"You’re missing # more any Hide part, # more Beeswax. Nothing was used.",1
+5,111,palkeeper,strict,12021,110,paljobs:send_station,"You’re missing # more rare Hide part, # more any Hide part, # more Beeswax. Nothing was us",1
+5,111,palkeeper,strict,12021,110,paljobs:send_trip,Hammock Hush is already out.,1
+5,111,palkeeper,strict,12021,110,paljobs:send_trip,Nothing for that tool grows there.,10
+5,111,palkeeper,strict,12021,110,paljobs:send_trip,You do not have # Healing Potion.,1
+5,111,palkeeper,strict,12021,110,pals:bulk,You already have Buy ×#.,1
+5,111,palkeeper,strict,12021,110,pals:collect,Nothing to collect.,5
+5,111,palkeeper,strict,12021,110,pals:send_garden,Panda Puff is resting at home until you sleep.,1
+5,111,palkeeper,strict,12021,110,pals:send_garden,That slot already has a pal.,3
+5,111,palkeeper,strict,12021,110,pals:send_station,You’re missing # more Bladderwrack. Nothing was used.,1
+5,111,palkeeper,strict,12021,110,pals:send_station,You’re missing # more Crowberries. Nothing was used.,1
+5,111,palkeeper,strict,12021,110,pals:send_station,You’re missing # more Dressed Stone. Nothing was used.,1
+5,111,palkeeper,strict,12021,110,pals:send_station,You’re missing # more Sphagnum Moss. Nothing was used.,1
+5,111,palkeeper,strict,12021,110,pals:send_trip,Nothing for that tool grows there.,2
+5,111,palkeeper,strict,12021,110,pantry:make,You need a 🫙 Pantry on a Kitchen first (🏠 Garden buildings → Kitchen).,3
+5,111,palkeeper,strict,12021,110,soil:improve,Skipped # square: This soil already has plenty of what Fern Tea adds. Let a harvest use so,1
+5,111,palkeeper,strict,12021,110,soil:improve,Skipped # squares: This soil already has plenty of what Fern Tea adds. Let a harvest use s,3
+5,111,palkeeper,strict,12021,110,soil:improve,Skipped # squares: This soil already has plenty of what Worm Tea adds. Let a harvest use s,1
+5,111,palkeeper,strict,12021,110,stop:act:w2_dawn_carts,That isn’t on offer here right now.,3
 5,111,palkeeper,strict,12021,20,alchemy:make,Something changed while you were making it. Nothing was used.,4
 5,111,palkeeper,strict,12021,20,cook:collect_all,No pot is ready yet.,7
 5,111,palkeeper,strict,12021,20,fight:pfb_play,You have no snack to eat.,1
@@ -2608,6 +2858,44 @@ world,bot,role,profile,seed,day_from,action,reason,count
 5,112,palkeeper,lax,12022,10,shop:buy:food,Closed for the day. Come back after you sleep (it opens at #:#).,1
 5,112,palkeeper,lax,12022,10,shop:buy:seeds,Closed for the day. Come back after you sleep (it opens at #:#).,1
 5,112,palkeeper,lax,12022,10,stop:act:w2_dawn_carts,That isn’t on offer here right now.,1
+5,112,palkeeper,lax,12022,110,alchemy:make,Something changed while you were making it. Nothing was used.,6
+5,112,palkeeper,lax,12022,110,cook:collect_all,No pot is ready yet.,10
+5,112,palkeeper,lax,12022,110,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,3
+5,112,palkeeper,lax,12022,110,fight:pfb_play,You’re not hurt. Save the snack.,4
+5,112,palkeeper,lax,12022,110,games:look,"Not here. The letter mentions Maizehollow, so keep looking.",1
+5,112,palkeeper,lax,12022,110,games:look,"Not here. The letter mentions Mistmoor, so keep looking.",2
+5,112,palkeeper,lax,12022,110,games:look,"Not here. The letter mentions The Maplewold, so keep looking.",2
+5,112,palkeeper,lax,12022,110,garden_more:expand,You need # × Timber Plank for that.,4
+5,112,palkeeper,lax,12022,110,garden_more:extend,"Extending the yard costs #,# Petals.",1
+5,112,palkeeper,lax,12022,110,paljobs:collect,Nothing to collect.,73
+5,112,palkeeper,lax,12022,110,paljobs:send_garden,Drum Tap is already out.,1
+5,112,palkeeper,lax,12022,110,paljobs:send_garden,That slot already has a pal.,11
+5,112,palkeeper,lax,12022,110,paljobs:send_garden,Tide Tuck is resting at home until you sleep.,1
+5,112,palkeeper,lax,12022,110,paljobs:send_station,That is as many jobs at once as your pals can manage (#). Collect or wait.,3
+5,112,palkeeper,lax,12022,110,paljobs:send_station,You know no recipes for the Bread oven yet.,1
+5,112,palkeeper,lax,12022,110,paljobs:send_station,You know no recipes for the Toolbox yet.,1
+5,112,palkeeper,lax,12022,110,paljobs:send_station,"You’re missing # more Chanterelle, # more Bilberries. Nothing was used.",1
+5,112,palkeeper,lax,12022,110,paljobs:send_station,"You’re missing # more Coir Fibre, # more Cottongrass. Nothing was used.",3
+5,112,palkeeper,lax,12022,110,paljobs:send_station,You’re missing # more Cottongrass. Nothing was used.,1
+5,112,palkeeper,lax,12022,110,paljobs:send_station,You’re missing # more Driftwood. Nothing was used.,1
+5,112,palkeeper,lax,12022,110,paljobs:send_station,You’re missing # more Flint Nodule. Nothing was used.,2
+5,112,palkeeper,lax,12022,110,paljobs:send_station,You’re missing # more Leech Slime. Nothing was used.,1
+5,112,palkeeper,lax,12022,110,paljobs:send_station,"You’re missing # more Timber Plank, # more Stag Beetle Shell. Nothing was used.",1
+5,112,palkeeper,lax,12022,110,paljobs:send_station,You’re missing # more Timber Plank. Nothing was used.,1
+5,112,palkeeper,lax,12022,110,paljobs:send_station,You’re missing # more Wood Chips. Nothing was used.,3
+5,112,palkeeper,lax,12022,110,pals:bio,Not enough Yarn.,4
+5,112,palkeeper,lax,12022,110,pals:collar,Not enough Yarn.,1
+5,112,palkeeper,lax,12022,110,pals:collect,Nothing to collect.,17
+5,112,palkeeper,lax,12022,110,pals:send_garden,That slot already has a pal.,1
+5,112,palkeeper,lax,12022,110,pantry:make,You need a 🫙 Pantry on a Kitchen first (🏠 Garden buildings → Kitchen).,1
+5,112,palkeeper,lax,12022,110,road:start,🛡️ The Warden: This door needs the Maizehollow and Mistmoor Seals. You hold # of #. Neares,1
+5,112,palkeeper,lax,12022,110,shop:buy:decor,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,112,palkeeper,lax,12022,110,shop:buy:seeds,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,112,palkeeper,lax,12022,110,stop:act:r_ca_husk_parcel,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,112,palkeeper,lax,12022,110,stop:act:r_na_woodstove_mitts,You’re already full of energy and health.,2
+5,112,palkeeper,lax,12022,110,stop:act:tt_inn_1,You’re already full of energy and health.,12
+5,112,palkeeper,lax,12022,110,stop:act:tt_mill_1,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,112,palkeeper,lax,12022,110,stop:act:tt_mill_1,You’re already full of energy and health.,1
 5,112,palkeeper,lax,12022,20,cook:collect_all,No pot is ready yet.,10
 5,112,palkeeper,lax,12022,20,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,2
 5,112,palkeeper,lax,12022,20,fight:pfb_play,You’re not hurt. Save the snack.,6
@@ -2974,6 +3262,37 @@ world,bot,role,profile,seed,day_from,action,reason,count
 5,113,palkeeper,uncaring,12023,100,stop:act:w2_dawn_carts,That isn’t on offer here right now.,3
 5,113,palkeeper,uncaring,12023,10,garden:water_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",6
 5,113,palkeeper,uncaring,12023,10,road:start,🛡️ The Warden: Clovercove opens when you hold all # Seals. You hold # of #. Nearest: Map,2
+5,113,palkeeper,uncaring,12023,110,cook:collect_all,No pot is ready yet.,10
+5,113,palkeeper,uncaring,12023,110,games:look,"Not here. The letter mentions Maizehollow, so keep looking.",2
+5,113,palkeeper,uncaring,12023,110,games:look,"Not here. The letter mentions Mistmoor, so keep looking.",2
+5,113,palkeeper,uncaring,12023,110,garden_more:crew_assign,"Pick #, # or # days, or full time.",3
+5,113,palkeeper,uncaring,12023,110,garden_more:expand,You need # × Timber Plank for that.,1
+5,113,palkeeper,uncaring,12023,110,garden_more:extend,"Extending the yard costs #,# Petals.",5
+5,113,palkeeper,uncaring,12023,110,garden_more:upgrade,"That upgrade costs #,# Petals.",1
+5,113,palkeeper,uncaring,12023,110,paljobs:collect,Nothing to collect.,1
+5,113,palkeeper,uncaring,12023,110,paljobs:send_garden,Palm Fidget is resting at home until you sleep.,28
+5,113,palkeeper,uncaring,12023,110,paljobs:send_station,Palm Fidget is already out.,1
+5,113,palkeeper,uncaring,12023,110,paljobs:send_station,You know no recipes for the Cauldron yet.,1
+5,113,palkeeper,uncaring,12023,110,paljobs:send_station,You know no recipes for the Potion shelf yet.,2
+5,113,palkeeper,uncaring,12023,110,paljobs:send_station,You know no recipes for the Produce barrel yet.,1
+5,113,palkeeper,uncaring,12023,110,paljobs:send_station,You know no recipes for the Stone blocks yet.,1
+5,113,palkeeper,uncaring,12023,110,paljobs:send_station,You know no recipes for the Tool rack yet.,1
+5,113,palkeeper,uncaring,12023,110,paljobs:send_station,Your pals have worked enough shifts today (#).,2
+5,113,palkeeper,uncaring,12023,110,paljobs:send_station,"You’re missing # more Beeswax, # more Rope. Nothing was used.",1
+5,113,palkeeper,uncaring,12023,110,paljobs:send_station,You’re missing # more Chanterelle. Nothing was used.,2
+5,113,palkeeper,uncaring,12023,110,paljobs:send_station,You’re missing # more Driftwood. Nothing was used.,3
+5,113,palkeeper,uncaring,12023,110,paljobs:send_station,You’re missing # more Fiddlehead Ferns. Nothing was used.,1
+5,113,palkeeper,uncaring,12023,110,paljobs:send_station,"You’re missing # more River Clay, # more Plain Compost. Nothing was used.",3
+5,113,palkeeper,uncaring,12023,110,paljobs:send_station,You’re missing # more Shed Skin. Nothing was used.,1
+5,113,palkeeper,uncaring,12023,110,paljobs:send_station,You’re missing # more Straw Mulch. Nothing was used.,3
+5,113,palkeeper,uncaring,12023,110,paljobs:send_station,You’re missing # more Timber Plank. Nothing was used.,1
+5,113,palkeeper,uncaring,12023,110,pals:collar,Not enough Yarn.,1
+5,113,palkeeper,uncaring,12023,110,pals:send_garden,Palm Fidget is resting at home until you sleep.,2
+5,113,palkeeper,uncaring,12023,110,pals:send_station,You know no recipes for the Tools yet.,1
+5,113,palkeeper,uncaring,12023,110,pals:send_station,You’re missing # more Beeswax. Nothing was used.,1
+5,113,palkeeper,uncaring,12023,110,pals:send_station,"You’re missing # more River Clay, # more Plain Compost. Nothing was used.",1
+5,113,palkeeper,uncaring,12023,110,shop:buy:seeds,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,113,palkeeper,uncaring,12023,110,stop:act:w2_dawn_carts,That isn’t on offer here right now.,3
 5,113,palkeeper,uncaring,12023,20,cook:collect_all,No pot is ready yet.,3
 5,113,palkeeper,uncaring,12023,20,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,3
 5,113,palkeeper,uncaring,12023,20,games:look,"Not here. The letter mentions The Maplewold, so keep looking.",2
@@ -3285,6 +3604,16 @@ world,bot,role,profile,seed,day_from,action,reason,count
 5,114,townsfolk,strict,12024,10,stop:act:w2_dawn_carts,That isn’t on offer here right now.,5
 5,114,townsfolk,strict,12024,10,town:rps,There’s already a game waiting between you two.,1
 5,114,townsfolk,strict,12024,10,town:wave,You’ve already waved at Bot Eebai today.,2
+5,114,townsfolk,strict,12024,110,folk:_errand,You’re already carrying # errands. Finish one first.,6
+5,114,townsfolk,strict,12024,110,road:start,🛡️ The Warden: This door needs the Maizehollow and Mistmoor Seals. You hold # of #. Neares,1
+5,114,townsfolk,strict,12024,110,social:enter,Gardens need a curb appeal of at least # to enter. Add some decor!,4
+5,114,townsfolk,strict,12024,110,stop:act:quiet_hour,You’re already full of energy and health.,4
+5,114,townsfolk,strict,12024,110,stop:act:tt_shrine_1,You’re already full of energy and health.,8
+5,114,townsfolk,strict,12024,110,town:rps,There’s already a game waiting between you two.,1
+5,114,townsfolk,strict,12024,110,town:snack,You’ve already shared a snack with Bot Efbaj today.,2
+5,114,townsfolk,strict,12024,110,town:wave,You’ve already waved at Bot Eebai today.,2
+5,114,townsfolk,strict,12024,110,town:wave,You’ve already waved at Bot Efbaj today.,1
+5,114,townsfolk,strict,12024,110,town:wave,You’ve already waved at Bot Egbba today.,1
 5,114,townsfolk,strict,12024,20,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,2
 5,114,townsfolk,strict,12024,20,folk:_errand,You’re already carrying # errands. Finish one first.,16
 5,114,townsfolk,strict,12024,20,garden:water_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
@@ -3425,6 +3754,25 @@ world,bot,role,profile,seed,day_from,action,reason,count
 5,115,townsfolk,lax,12025,10,town:act,Whispering Meadow: Closed for the day. Come back after you sleep (it opens at #:#).,2
 5,115,townsfolk,lax,12025,10,town:rps,There’s already a game waiting between you two.,1
 5,115,townsfolk,lax,12025,10,town:snack,You’ve already shared a snack with Bot Efbaj today.,1
+5,115,townsfolk,lax,12025,110,folk:_errand,You’re already carrying # errands. Finish one first.,7
+5,115,townsfolk,lax,12025,110,road:start,🛡️ The Warden: This door needs the Maizehollow and Mistmoor Seals. You hold # of #. Neares,2
+5,115,townsfolk,lax,12025,110,social:enter,Gardens need a curb appeal of at least # to enter. Add some decor!,5
+5,115,townsfolk,lax,12025,110,stop:act:notice_riddle,That isn’t on offer here right now.,1
+5,115,townsfolk,lax,12025,110,stop:act:room_rest,You’re already full of energy and health.,1
+5,115,townsfolk,lax,12025,110,stop:act:tt_inn_1,Closed for the day. Come back after you sleep (it opens at #:#).,2
+5,115,townsfolk,lax,12025,110,stop:act:tt_inn_1,You’re already full of energy and health.,47
+5,115,townsfolk,lax,12025,110,stop:act:w2_bargains_of_old,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,115,townsfolk,lax,12025,110,stop:act:w2_cheese_roll,That isn’t on offer here right now.,1
+5,115,townsfolk,lax,12025,110,stop:act:w2_dawn_carts,That isn’t on offer here right now.,1
+5,115,townsfolk,lax,12025,110,stop:act:w2_tot_takings,That isn’t on offer here right now.,1
+5,115,townsfolk,lax,12025,110,town:act,Rootling Burrows: Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,115,townsfolk,lax,12025,110,town:act,The Mossy Mug: Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,115,townsfolk,lax,12025,110,town:act,The Town Library: Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,115,townsfolk,lax,12025,110,town:act,The Village Green: Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,115,townsfolk,lax,12025,110,town:rps,There’s already a game waiting between you two.,6
+5,115,townsfolk,lax,12025,110,town:snack,You’ve already shared a snack with Bot Eebai today.,2
+5,115,townsfolk,lax,12025,110,town:wave,You’ve already waved at Bot Egbba today.,2
+5,115,townsfolk,lax,12025,110,town:wave,You’ve already waved at Bot Ekbbe today.,1
 5,115,townsfolk,lax,12025,20,folk:_errand,You’re already carrying # errands. Finish one first.,18
 5,115,townsfolk,lax,12025,20,road:start,You’re on a tending shift at the community garden. Finish or end it first.,2
 5,115,townsfolk,lax,12025,20,road:start,🛡️ The Warden: This door needs the Maizehollow and Mistmoor Seals. You hold # of #. Neares,3
@@ -3599,6 +3947,29 @@ world,bot,role,profile,seed,day_from,action,reason,count
 5,116,townsfolk,uncaring,12026,10,town:snack,You’ve already shared a snack with Bot Egbba today.,1
 5,116,townsfolk,uncaring,12026,10,town:wave,You’ve already waved at Bot Egbba today.,1
 5,116,townsfolk,uncaring,12026,10,town:wave,You’ve already waved at Bot Elbbf today.,1
+5,116,townsfolk,uncaring,12026,110,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,1
+5,116,townsfolk,uncaring,12026,110,folk:_errand,You’re already carrying # errands. Finish one first.,10
+5,116,townsfolk,uncaring,12026,110,road:start,A steep mountain pass: bring a walking staff of tier # (Sturdy) or better.,1
+5,116,townsfolk,uncaring,12026,110,road:start,You’re on a tending shift at the community garden. Finish or end it first.,1
+5,116,townsfolk,uncaring,12026,110,social:enter,Gardens need a curb appeal of at least # to enter. Add some decor!,6
+5,116,townsfolk,uncaring,12026,110,stop:act:herb_tea,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,116,townsfolk,uncaring,12026,110,stop:act:seedswap,Pick one of your seeds to swap.,1
+5,116,townsfolk,uncaring,12026,110,stop:act:tt_inn_1,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,116,townsfolk,uncaring,12026,110,stop:act:w1_stall_shout,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,116,townsfolk,uncaring,12026,110,stop:act:w1_stall_shout,Too late to start that here: it closes at #:#.,2
+5,116,townsfolk,uncaring,12026,110,stop:act:w2_bargains_of_old,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,116,townsfolk,uncaring,12026,110,stop:act:w2_bargains_of_old,Too late to start that here: it closes at #:#.,4
+5,116,townsfolk,uncaring,12026,110,stop:act:w2_mind_stall,That isn’t on offer here right now.,1
+5,116,townsfolk,uncaring,12026,110,town:act,Maple Green: Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,116,townsfolk,uncaring,12026,110,town:act,The Lumberjack’s Kettle: Closed for the day. Come back after you sleep (it opens at #:#),1
+5,116,townsfolk,uncaring,12026,110,town:act,The Town Library: Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,116,townsfolk,uncaring,12026,110,town:act,Whispering Meadow: Closed for the day. Come back after you sleep (it opens at #:#).,2
+5,116,townsfolk,uncaring,12026,110,town:rps,There’s already a game waiting between you two.,2
+5,116,townsfolk,uncaring,12026,110,town:wave,You’ve already waved at Bot Eebai today.,1
+5,116,townsfolk,uncaring,12026,110,town:wave,You’ve already waved at Bot Efbaj today.,2
+5,116,townsfolk,uncaring,12026,110,town:wave,You’ve already waved at Bot Egbba today.,1
+5,116,townsfolk,uncaring,12026,110,town:wave,You’ve already waved at Bot Ekbbe today.,2
+5,116,townsfolk,uncaring,12026,110,town:wave,You’ve already waved at Bot Elbbf today.,3
 5,116,townsfolk,uncaring,12026,20,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,1
 5,116,townsfolk,uncaring,12026,20,fight:pfb_play,You’re not hurt. Save the snack.,1
 5,116,townsfolk,uncaring,12026,20,folk:_errand,You’re already carrying # errands. Finish one first.,10
@@ -3798,6 +4169,12 @@ world,bot,role,profile,seed,day_from,action,reason,count
 5,117,homebody,strict,12027,10,satchel:drink_heal,You’re not hurt.,1
 5,117,homebody,strict,12027,10,satchel:eat,"⚠️ This would replace a stronger boost (Hardiness +#, Grit +# for # hours more). Eat it ag",1
 5,117,homebody,strict,12027,10,satchel:eat,⚠️ This would replace a stronger boost (Nimble +# for #.# hours more). Eat it again to swa,2
+5,117,homebody,strict,12027,110,games:look,"Not here. The letter mentions Maizehollow, so keep looking.",1
+5,117,homebody,strict,12027,110,garden_more:expand,You need # × Timber Plank for that.,2
+5,117,homebody,strict,12027,110,garden_more:extend,"Extending the yard costs #,# Petals.",6
+5,117,homebody,strict,12027,110,garden_more:upgrade,"That upgrade costs #,# Petals.",2
+5,117,homebody,strict,12027,110,garden_more:upgrade,"You need # × Dressed Stone, # × Timber Plank, # × Rope for that.",1
+5,117,homebody,strict,12027,110,stop:act:w2_dawn_carts,That isn’t on offer here right now.,2
 5,117,homebody,strict,12027,20,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,1
 5,117,homebody,strict,12027,20,fight:pfb_play,You have no snack to eat.,7
 5,117,homebody,strict,12027,20,fight:pfb_play,You’re not hurt. Save the snack.,4
@@ -3932,6 +4309,29 @@ world,bot,role,profile,seed,day_from,action,reason,count
 5,118,homebody,lax,12028,10,stop:act:w2_dawn_carts,That isn’t on offer here right now.,1
 5,118,homebody,lax,12028,10,stop:act:w2_mind_stall,Closed for the day. Come back after you sleep (it opens at #:#).,1
 5,118,homebody,lax,12028,10,stop:act:w2_mind_stall,Too late to start that here: it closes at #:#.,2
+5,118,homebody,lax,12028,110,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,2
+5,118,homebody,lax,12028,110,fight:pfb_play,You’re not hurt. Save the snack.,2
+5,118,homebody,lax,12028,110,games:look,"Not here. The letter mentions Mistmoor, so keep looking.",1
+5,118,homebody,lax,12028,110,games:look,"Not here. The letter mentions The Maplewold, so keep looking.",1
+5,118,homebody,lax,12028,110,garden:plant,Skipped # square: Kidney Bean needs richer soil (fertility #). Add compost first.,1
+5,118,homebody,lax,12028,110,garden:plant,Skipped # square: Maize needs richer soil (fertility #). Add compost first.,1
+5,118,homebody,lax,12028,110,garden:plant,Skipped # square: Melon needs richer soil (fertility #). Add compost first.,1
+5,118,homebody,lax,12028,110,garden:plant,Skipped # square: Oats needs richer soil (fertility #). Add compost first.,1
+5,118,homebody,lax,12028,110,garden:plant,Skipped # square: Tomatillo needs richer soil (fertility #). Add compost first.,1
+5,118,homebody,lax,12028,110,garden:plant,Skipped # squares: Potato needs richer soil (fertility #). Add compost first.,1
+5,118,homebody,lax,12028,110,garden:plant,Skipped # squares: Soybean needs richer soil (fertility #). Add compost first.,1
+5,118,homebody,lax,12028,110,garden:plant,Skipped # squares: Tomato needs richer soil (fertility #). Add compost first.,1
+5,118,homebody,lax,12028,110,garden_more:extend,"Extending the yard costs #,# Petals.",8
+5,118,homebody,lax,12028,110,garden_more:upgrade,"That upgrade costs #,# Petals.",1
+5,118,homebody,lax,12028,110,garden_more:upgrade,"You need # × Dressed Stone, # × Timber Plank, # × Rope for that.",2
+5,118,homebody,lax,12028,110,shop:buy:decor,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,118,homebody,lax,12028,110,shop:buy:florist,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,118,homebody,lax,12028,110,shop:buy:seeds,Closed for the day. Come back after you sleep (it opens at #:#).,3
+5,118,homebody,lax,12028,110,stop:act:ringtoss,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,118,homebody,lax,12028,110,stop:act:seedswap,Pick one of your seeds to swap.,3
+5,118,homebody,lax,12028,110,stop:act:w1_stall_shout,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,118,homebody,lax,12028,110,stop:act:w2_bargains_of_old,Closed for the day. Come back after you sleep (it opens at #:#).,3
+5,118,homebody,lax,12028,110,stop:act:w2_honest_scale,Closed for the day. Come back after you sleep (it opens at #:#).,3
 5,118,homebody,lax,12028,20,compost:collect_all,Nothing to collect yet.,1
 5,118,homebody,lax,12028,20,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,3
 5,118,homebody,lax,12028,20,fight:pfb_play,You’re not hurt. Save the snack.,1
@@ -4098,6 +4498,21 @@ world,bot,role,profile,seed,day_from,action,reason,count
 5,119,homebody,uncaring,12029,10,stop:act:seedswap,Closed for the day. Come back after you sleep (it opens at #:#).,2
 5,119,homebody,uncaring,12029,10,stop:act:w2_bargains_of_old,Closed for the day. Come back after you sleep (it opens at #:#).,3
 5,119,homebody,uncaring,12029,10,stop:act:w2_dawn_carts,That isn’t on offer here right now.,1
+5,119,homebody,uncaring,12029,110,games:look,"Not here. The letter mentions Maizehollow, so keep looking.",1
+5,119,homebody,uncaring,12029,110,games:look,"Not here. The letter mentions The Maplewold, so keep looking.",2
+5,119,homebody,uncaring,12029,110,garden_more:crew_assign,"Pick #, # or # days, or full time.",2
+5,119,homebody,uncaring,12029,110,garden_more:crew_assign,You have not met that pal.,3
+5,119,homebody,uncaring,12029,110,garden_more:expand,Adding beds costs # Petals and # × Timber Plank.,1
+5,119,homebody,uncaring,12029,110,garden_more:expand,You need # × Timber Plank for that.,3
+5,119,homebody,uncaring,12029,110,garden_more:extend,"Extending the yard costs #,# Petals.",6
+5,119,homebody,uncaring,12029,110,garden_more:upgrade,"That upgrade costs #,# Petals.",1
+5,119,homebody,uncaring,12029,110,garden_more:upgrade,"You need # × Dressed Stone, # × Timber Plank, # × Rope for that.",3
+5,119,homebody,uncaring,12029,110,shop:buy:food,Closed for the day. Come back after you sleep (it opens at #:#).,1
+5,119,homebody,uncaring,12029,110,stop:act:gossip,Closed for the day. Come back after you sleep (it opens at #:#).,2
+5,119,homebody,uncaring,12029,110,stop:act:w2_bargains_of_old,Closed for the day. Come back after you sleep (it opens at #:#).,5
+5,119,homebody,uncaring,12029,110,stop:act:w2_bunting_patterns,That isn’t on offer here right now.,1
+5,119,homebody,uncaring,12029,110,stop:act:w2_dawn_carts,That isn’t on offer here right now.,3
+5,119,homebody,uncaring,12029,110,stop:act:w2_tot_takings,That isn’t on offer here right now.,1
 5,119,homebody,uncaring,12029,20,folk:_errand,You’re already carrying # errands. Finish one first.,2
 5,119,homebody,uncaring,12029,20,games:look,"Not here. The letter mentions The Maplewold, so keep looking.",3
 5,119,homebody,uncaring,12029,20,garden:water_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1

@@ -753,3 +753,37 @@ world,bot,role,profile,seed,first,day,clock,detail
 7,154,gardener,lax,18004,level_20,77,22:10,
 7,146,townsfolk,uncaring,15026,calling_start,79,06:00,seedkeeper
 7,155,gardener,uncaring,18005,built_greenhouse,82,10:50,
+7,142,palkeeper,lax,15022,built_frog_pond,84,18:45,
+7,140,trader,uncaring,15020,level_20,85,17:15,
+7,142,palkeeper,lax,15022,built_quail_coop,85,06:30,
+7,152,generalist,uncaring,18002,job_step_deliver,86,01:20+1d,
+7,141,palkeeper,strict,15021,compost_heap_fed,87,10:06,
+7,141,palkeeper,strict,15021,region_2,87,13:46,Larkbrook
+7,141,palkeeper,strict,15021,built_frog_pond,87,19:51,
+7,152,generalist,uncaring,18002,level_30,87,12:10,
+7,158,cook,uncaring,18008,hybrid_seed_found,89,06:30,hybrid seeds so far: 1
+7,159,explorer,strict,18009,level_20,90,16:40,
+7,156,cook,strict,18006,job_step_order,91,07:59,
+7,159,explorer,strict,18009,made_building-stone,91,15:03,building-stone-flint
+7,159,explorer,strict,18009,journey_stage,91,16:22,chapter 22
+7,159,explorer,strict,18009,journey_stage_area2,91,16:22,chapter 22
+7,159,explorer,strict,18009,made_rope,91,17:45,rope
+7,152,generalist,uncaring,18002,first_pantry,92,15:45,bilberry-jam
+7,146,townsfolk,uncaring,15026,region_1,94,20:30,Honeybrook
+7,148,homebody,lax,15028,hybrid_seed_found,94,06:00,hybrid seeds so far: 13
+7,146,townsfolk,uncaring,15026,region_2,95,06:43,Larkbrook
+7,146,townsfolk,uncaring,15026,journey_stage,95,07:13,chapter 22
+7,146,townsfolk,uncaring,15026,journey_stage_area2,95,07:13,chapter 22
+7,152,generalist,uncaring,18002,journey_step_deliver,95,17:30,
+7,146,townsfolk,uncaring,15026,made_rope,96,19:51,rope-cottongrass
+7,159,explorer,strict,18009,region_5,96,17:56,Windbottom
+7,141,palkeeper,strict,15021,level_20,97,06:30,
+7,144,townsfolk,strict,15024,level_20,97,07:04,
+7,150,generalist,strict,18000,stop_tier_1,99,16:50,Jadedell (area 2)
+7,150,generalist,strict,18000,stop_handed_back,99,17:20,Jadedell
+7,159,explorer,strict,18009,journey_step_escort,101,11:57,
+7,140,trader,uncaring,15020,region_2,102,16:15,Larkbrook
+7,147,homebody,strict,15027,level_20,102,06:00,
+7,145,townsfolk,lax,15025,level_20,104,07:10,
+7,146,townsfolk,uncaring,15026,journey_step_deliver,104,17:50,
+7,146,townsfolk,uncaring,15026,journey_step_escort,104,17:50,
