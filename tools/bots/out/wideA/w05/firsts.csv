@@ -623,3 +623,6 @@ world,bot,role,profile,seed,first,day,clock,detail
 5,116,townsfolk,uncaring,12026,job_step_hand_in,33,08:10,
 5,118,homebody,lax,12028,hybrid_seed_found,33,06:00,hybrid seeds so far: 4
 5,102,fighter,strict,12012,level_50,34,06:00,
+5,105,mender,strict,12015,journey_step_deliver,34,12:55,
+5,114,townsfolk,strict,12024,job_step_hand_in,34,11:45,
+5,104,fighter,uncaring,12014,level_20,35,06:20,

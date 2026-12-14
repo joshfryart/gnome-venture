@@ -2782,3 +2782,12 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 3,69,explorer,strict,9009,140,home_sleep,1282,21:22,138,162,You sleep soundly. A new day: energy full. Day 141  06:00 (+8 h 38 min) · ⚡ 138 → 162 (+24,100,162,162,ok
 3,70,explorer,lax,9010,140,inn_pay,1500,01:00,121,179,A short night in a proper bed. A new day  with about 83% of a full rest. Day 141  06:00 (+,83,148,148,ok
 3,71,explorer,uncaring,9011,140,inn_pay,1670,03:50,181,181,A short night in a proper bed. A new day  with about 36% of a full rest. Day 141  06:00 (+,36,181,181,ok
+3,72,fighter,strict,9012,140,inn_pay,1296,21:36,1408,1491,A proper bed. A new day: energy full. Day 141  06:00 (+8 h 24 min) · ⚡ 1408 → 1491 (+83),100,1491,1491,ok
+3,73,fighter,lax,9013,140,inn_pay,1518,01:18,2006,2006,A short night in a proper bed. A new day  with about 78% of a full rest. Day 141  06:00 (+,78,2006,2006,ok
+3,74,fighter,uncaring,9014,134,home_sleep,9425,13:05,765,765,You lay down in bed with no night left. A new day  but no energy or health back. Day 135  ,0,765,765,ok
+3,74,fighter,uncaring,9014,135,inn_pay,3969,18:09,770,770,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,770,770,ok
+3,74,fighter,uncaring,9014,136,inn_pay,1857,06:57,775,775,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,775,775,ok
+3,74,fighter,uncaring,9014,137,inn_pay,3668,13:08,785,785,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,785,785,ok
+3,74,fighter,uncaring,9014,138,inn_pay,1575,02:15,784,795,A short night in a proper bed. A new day  with about 62% of a full rest. Day 139  06:00 (+,62,784,784,ok
+3,75,mender,strict,9015,140,inn_pay,1208,20:08,181,181,A proper bed. A new day: energy full. Day 141  06:00 (+9 h 52 min) · ⚡ 181 → 181 (+0),100,181,181,ok
+3,76,mender,lax,9016,140,inn_pay,1490,00:50,191,191,🏅 +1 × Olives (🍞 Heel of Bread  Dipped) A short night in a proper bed. A new day  with abo,86,191,191,ok
