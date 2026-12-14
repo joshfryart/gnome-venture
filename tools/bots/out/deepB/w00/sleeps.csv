@@ -9727,3 +9727,4 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 0,5,mender,strict,2005,973,inn_pay,1268,21:08,539,540,A proper bed. A new day: energy full. Day 974  06:00 (+8 h 52 min) · ⚡ 539 → 540 (+1),100,540,540,ok
 0,6,trader,strict,2006,973,inn_pay,1170,19:30,458,458,A proper bed. A new day: energy full. Day 974  06:00 (+10 h 30 min) · ⚡ 458 → 458 (+0),100,458,458,ok
 0,7,palkeeper,strict,2007,973,inn_chores,1120,18:40,278,278,You swept and stacked all evening  then slept well. A new day: energy full. Day 974  06:00,100,278,278,ok
+0,8,townsfolk,strict,2008,973,inn_pay,1274,21:14,380,393,A proper bed. A new day: energy full. Day 974  06:00 (+8 h 46 min) · ⚡ 380 → 393 (+13) · ❤,100,393,393,ok
