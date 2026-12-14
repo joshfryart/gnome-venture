@@ -752,3 +752,12 @@ world,bot,role,profile,seed,first,day,clock,detail
 3,78,trader,strict,9018,region_5,51,06:29,Windbottom
 3,78,trader,strict,9018,region_1,51,14:29,Honeybrook
 3,79,trader,lax,9019,job_step_hand_in,51,19:00,
+3,60,generalist,strict,9000,village_quest_start,53,09:45,ca-v22-frondthorpe
+3,62,generalist,uncaring,9002,village_quest_start,53,17:55,ca-v23-orchiddell
+3,71,explorer,uncaring,9011,journey_stage,54,16:45,chapter 22
+3,71,explorer,uncaring,9011,journey_stage_area2,54,16:45,chapter 22
+3,71,explorer,uncaring,9011,made_rope,54,17:00,rope-cottongrass
+3,74,fighter,uncaring,9014,stop_mended,51,09:00,Poppyburrow
+3,76,mender,lax,9016,seal_2,54,12:33,Standing 78.5
+3,76,mender,lax,9016,journey_stage_area5,54,15:42,chapter 29
+3,61,generalist,lax,9001,job_step_finish,55,12:00,
