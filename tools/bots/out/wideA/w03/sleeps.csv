@@ -2466,3 +2466,25 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 3,66,cook,strict,9006,124,inn_pay,1290,21:30,96,169,A proper bed. A new day: energy full. Day 125  06:00 (+8 h 30 min) · ⚡ 96 → 169 (+73),100,169,169,ok
 3,67,cook,lax,9007,124,inn_pay,1535,01:35,104,149,A short night in a proper bed. A new day  with about 73% of a full rest. Day 125  06:00 (+,73,108,108,ok
 3,68,cook,uncaring,9008,124,inn_pay,1535,01:35,128,136,A short night in a proper bed. A new day  with about 73% of a full rest. Day 125  06:00 (+,73,128,128,ok
+3,69,explorer,strict,9009,124,inn_pay,1298,21:38,141,152,A proper bed. A new day: energy full. Day 125  06:00 (+8 h 22 min) · ⚡ 141 → 152 (+11) · ❤,100,152,152,ok
+3,70,explorer,lax,9010,124,inn_pay,1462,00:22,165,168,A short night in a proper bed. A new day  with about 93% of a full rest. Day 125  06:00 (+,93,165,165,ok
+3,71,explorer,uncaring,9011,124,inn_chores,1590,02:30,171,171,A short night after the chores. A new day  with about 8% of a full rest. Day 125  06:00 (+,8,171,171,ok
+3,72,fighter,strict,9012,124,inn_pay,1242,20:42,1290,1301,A proper bed. A new day: energy full. Day 125  06:00 (+9 h 18 min) · ⚡ 1290 → 1301 (+11),100,1301,1301,ok
+3,73,fighter,lax,9013,124,inn_pay,1551,01:51,1751,1751,A short night in a proper bed. A new day  with about 69% of a full rest. Day 125  06:00 (+,69,1751,1751,ok
+3,75,mender,strict,9015,124,inn_pay,1185,19:45,164,171,A proper bed. A new day: energy full. Day 125  06:00 (+10 h 15 min) · ⚡ 164 → 171 (+7) · ❤,100,171,171,ok
+3,76,mender,lax,9016,124,inn_pay,1541,01:41,181,181,A short night in a proper bed. A new day  with about 71% of a full rest. Day 125  06:00 (+,71,181,181,ok
+3,77,mender,uncaring,9017,124,inn_pay,1448,00:08,179,185,A short night in a proper bed. A new day  with about 97% of a full rest. Day 125  06:00 (+,97,179,179,ok
+3,78,trader,strict,9018,124,inn_pay,1170,19:30,121,121,A proper bed. A new day: energy full. Day 125  06:00 (+10 h 30 min) · ⚡ 121 → 121 (+0) · ❤,100,121,121,ok
+3,79,trader,lax,9019,124,inn_pay,1470,00:30,122,127,A short night in a proper bed. A new day  with about 91% of a full rest. Day 125  06:00 (+,91,122,122,ok
+3,60,generalist,strict,9000,125,inn_pay,1290,21:30,163,177,A proper bed. A new day: energy full. Day 126  06:00 (+8 h 30 min) · ⚡ 163 → 177 (+14),100,177,177,ok
+3,61,generalist,lax,9001,125,inn_pay,1530,01:30,166,181,A short night in a proper bed. A new day  with about 75% of a full rest. Day 126  06:00 (+,75,166,166,ok
+3,62,generalist,uncaring,9002,125,inn_pay,1510,01:10,189,189,A short night in a proper bed. A new day  with about 80% of a full rest. Day 126  06:00 (+,80,189,189,ok
+3,63,gardener,strict,9003,125,inn_pay,1148,19:08,140,140,A proper bed. A new day: energy full. Day 126  06:00 (+10 h 52 min) · ⚡ 140 → 140 (+0) · ❤,100,140,140,ok
+3,64,gardener,lax,9004,125,inn_pay,1545,01:45,150,150,A short night in a proper bed. A new day  with about 70% of a full rest. Day 126  06:00 (+,70,150,150,ok
+3,65,gardener,uncaring,9005,125,inn_pay,1500,01:00,127,127,A short night in a proper bed. A new day  with about 83% of a full rest. Day 126  06:00 (+,83,127,127,ok
+3,66,cook,strict,9006,125,inn_pay,1260,21:00,145,169,A proper bed. A new day: energy full. Day 126  06:00 (+9 h) · ⚡ 145 → 169 (+24) · ❤️ +21 h,100,169,169,ok
+3,67,cook,lax,9007,125,inn_pay,1510,01:10,131,149,A short night in a proper bed. A new day  with about 80% of a full rest. Day 126  06:00 (+,80,131,131,ok
+3,69,explorer,strict,9009,125,inn_pay,1166,19:26,152,152,A proper bed. A new day: energy full. Day 126  06:00 (+10 h 34 min) · ⚡ 152 → 152 (+0),100,152,152,ok
+3,70,explorer,lax,9010,125,inn_pay,1540,01:40,168,168,A short night in a proper bed. A new day  with about 72% of a full rest. Day 126  06:00 (+,72,168,168,ok
+3,71,explorer,uncaring,9011,125,inn_chores,1530,01:30,165,171,A short night after the chores. A new day  with about 25% of a full rest. Day 126  06:00 (,25,165,165,ok
+3,72,fighter,strict,9012,125,inn_pay,1301,21:41,1220,1311,A proper bed. A new day: energy full. Day 126  06:00 (+8 h 19 min) · ⚡ 1220 → 1311 (+91),100,1311,1311,ok

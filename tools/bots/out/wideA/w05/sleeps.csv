@@ -1,0 +1,4 @@
+world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_max,stated,stated_pct,energy_after,floor_rule_min,check
+5,100,explorer,lax,12010,1,home_sleep,870,14:30,0,12,You sleep soundly. A new day: energy full. Day 2  06:00 (+15 h 30 min) · ⚡ 0 → 12 (+12),100,12,12,ok
+5,101,explorer,uncaring,12011,1,home_sleep,1425,23:45,0,10,You sleep soundly. A new day: energy full. Day 2  06:00 (+6 h 15 min) · ⚡ 0 → 10 (+10),100,10,10,ok
+5,102,fighter,strict,12012,1,inn_pay,1155,19:15,0,15,A proper bed. A new day: energy full. Day 2  06:00 (+10 h 45 min) · ⚡ 0 → 15 (+15) · ❤️ +4,100,15,15,ok
