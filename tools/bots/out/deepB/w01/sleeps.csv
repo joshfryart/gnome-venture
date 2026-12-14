@@ -8840,3 +8840,20 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 1,18,townsfolk,lax,2018,884,inn_pay,1468,00:28,426,441,A short night in a proper bed. A new day  with about 92% of a full rest. Day 885  06:00 (+,92,426,426,ok
 1,19,homebody,lax,2019,884,inn_chores,1460,00:20,218,218,A short night after the chores. A new day  with about 44% of a full rest. Day 885  06:00 (,44,218,218,ok
 1,10,generalist,lax,2010,885,inn_pay,1451,00:11,872,872,A short night in a proper bed. A new day  with about 96% of a full rest. Day 886  06:00 (+,96,872,872,ok
+1,11,gardener,lax,2011,885,home_sleep,1480,00:40,445,445,A short night in bed. A new day  with about 88% of a full rest. Day 886  06:00 (+5 h 20 mi,88,445,445,ok
+1,12,cook,lax,2012,885,inn_pay,1451,00:11,336,478,A short night in a proper bed. A new day  with about 96% of a full rest. Day 886  06:00 (+,96,458,458,ok
+1,13,explorer,lax,2013,885,inn_pay,1545,01:45,691,691,A short night in a proper bed. A new day  with about 70% of a full rest. Day 886  06:00 (+,70,691,691,ok
+1,14,fighter,lax,2014,885,inn_pay,1515,01:15,13626,13677,A short night in a proper bed. A new day  with about 79% of a full rest. Day 886  06:00 (+,79,13626,13626,ok
+1,15,mender,lax,2015,885,inn_pay,1500,01:00,725,736,A short night in a proper bed. A new day  with about 83% of a full rest. Day 886  06:00 (+,83,725,725,ok
+1,16,trader,lax,2016,885,home_sleep,1540,01:40,493,493,A short night in bed. A new day  with about 72% of a full rest. Day 886  06:00 (+4 h 20 mi,72,493,493,ok
+1,17,palkeeper,lax,2017,885,home_sleep,1480,00:40,297,297,A short night in bed. A new day  with about 88% of a full rest. Day 886  06:00 (+5 h 20 mi,88,297,297,ok
+1,18,townsfolk,lax,2018,885,inn_pay,1468,00:28,439,441,A short night in a proper bed. A new day  with about 92% of a full rest. Day 886  06:00 (+,92,439,439,ok
+1,19,homebody,lax,2019,885,inn_chores,1440,00:00,218,218,A short night after the chores. A new day  with about 50% of a full rest. Day 886  06:00 (,50,218,218,ok
+1,10,generalist,lax,2010,886,inn_pay,1514,01:14,873,873,A short night in a proper bed. A new day  with about 79% of a full rest. Day 887  06:00 (+,79,873,873,ok
+1,11,gardener,lax,2011,886,home_sleep,1510,01:10,445,445,A short night in bed. A new day  with about 80% of a full rest. Day 887  06:00 (+4 h 50 mi,80,445,445,ok
+1,12,cook,lax,2012,886,inn_pay,1499,00:59,381,480,A short night in a proper bed. A new day  with about 83% of a full rest. Day 887  06:00 (+,83,398,398,ok
+1,13,explorer,lax,2013,886,inn_pay,1540,01:40,691,691,A short night in a proper bed. A new day  with about 72% of a full rest. Day 887  06:00 (+,72,691,691,ok
+1,14,fighter,lax,2014,886,inn_pay,1530,01:30,13407,13697,A short night in a proper bed. A new day  with about 75% of a full rest. Day 887  06:00 (+,75,13407,13407,ok
+1,15,mender,lax,2015,886,inn_pay,1482,00:42,741,741,A short night in a proper bed. A new day  with about 88% of a full rest. Day 887  06:00 (+,88,741,741,ok
+1,16,trader,lax,2016,886,home_sleep,1460,00:20,493,493,A short night in bed. A new day  with about 94% of a full rest. Day 887  06:00 (+5 h 40 mi,94,493,493,ok
+1,17,palkeeper,lax,2017,886,home_sleep,1525,01:25,297,297,A short night in bed. A new day  with about 76% of a full rest. Day 887  06:00 (+4 h 35 mi,76,297,297,ok
