@@ -718,3 +718,9 @@ world,bot,role,profile,seed,first,day,clock,detail
 5,106,mender,lax,12016,seal_2,91,15:24,Standing 78.5
 5,106,mender,lax,12016,journey_step_help,91,21:48,
 5,113,palkeeper,uncaring,12023,compost_heap_fed,91,06:55,
+5,111,palkeeper,strict,12021,hybrid_seed_found,92,06:35,hybrid seeds so far: 1
+5,110,trader,uncaring,12020,level_20,95,08:40,
+5,111,palkeeper,strict,12021,built_butterfly_bush,95,08:57,
+5,115,townsfolk,lax,12025,level_20,95,00:50+1d,
+5,119,homebody,uncaring,12029,hybrid_seed_found,96,06:30,hybrid seeds so far: 1
+5,119,homebody,uncaring,12029,level_20,97,06:00,

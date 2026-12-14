@@ -530,3 +530,134 @@ world,bot,role,profile,seed,first,day,clock,detail
 7,157,cook,lax,18007,built_compost_bin,19,06:15,
 7,141,palkeeper,strict,15021,level_10,20,07:00,
 7,141,palkeeper,strict,15021,first_craft,20,09:43,slime-compost
+7,141,palkeeper,strict,15021,first_cook,20,13:46,wild-berry-jam
+7,141,palkeeper,strict,15021,first_alchemy,20,16:29,aug-wing-fletch
+7,149,homebody,uncaring,15029,built_rain_barrel,20,07:00,
+7,158,cook,uncaring,18008,calling,20,08:45,brewroot
+7,159,explorer,strict,18009,job_step_deliver,20,20:18,
+7,149,homebody,uncaring,15029,pantry_added,21,06:00,
+7,150,generalist,strict,18000,first_pantry,21,07:00,tomato-passata
+7,150,generalist,strict,18000,built_tool_shed,21,08:50,
+7,151,generalist,lax,18001,built_rain_barrel,21,20:43,
+7,159,explorer,strict,18009,axe_bought,21,08:18,"Mossbottom, from Beaverdam Tunnels"
+7,159,explorer,strict,18009,made_timber-plank,21,08:33,timber-plank-oak
+7,159,explorer,strict,18009,first_craft,21,08:33,timber-plank
+7,148,homebody,lax,15028,pantry_added,22,18:45,
+7,151,generalist,lax,18001,pick_bought,22,06:30,"Mossbottom, from Honeybrook"
+7,151,generalist,lax,18001,made_building-stone,22,09:45,building-stone-flint
+7,151,generalist,lax,18001,journey_stage,22,11:50,chapter 22
+7,151,generalist,lax,18001,journey_stage_area2,22,11:50,chapter 22
+7,152,generalist,uncaring,18002,region_1,22,11:40,Honeybrook
+7,157,cook,lax,18007,compost_heap_fed,22,12:35,
+7,142,palkeeper,lax,15022,level_10,23,22:30,
+7,142,palkeeper,lax,15022,first_craft,23,22:55,beeswax-candles
+7,142,palkeeper,lax,15022,first_alchemy,23,23:10,lucky-draught
+7,142,palkeeper,lax,15022,first_cook,23,23:55,meadowsweet-tea
+7,150,generalist,strict,18000,made_building-stone,23,11:25,building-stone-flint
+7,150,generalist,strict,18000,journey_stage,23,15:30,chapter 22
+7,150,generalist,strict,18000,journey_stage_area2,23,15:30,chapter 22
+7,151,generalist,lax,18001,made_rope,23,19:15,rope-cottongrass
+7,152,generalist,uncaring,18002,job_step_hand_in,23,06:45,
+7,152,generalist,uncaring,18002,built_kitchen,23,17:00,
+7,152,generalist,uncaring,18002,first_cook,23,17:45,meadowsweet-tea
+7,152,generalist,uncaring,18002,first_lair,23,20:05,
+7,152,generalist,uncaring,18002,entered_lair,23,20:05,Den of the Great White Owl
+7,155,gardener,uncaring,18005,built_compost_bin,23,10:55,
+7,159,explorer,strict,18009,job_step_hand_in,23,09:35,
+7,148,homebody,lax,15028,built_compost_bin,24,08:00,
+7,148,homebody,lax,15028,compost_heap_fed,24,08:00,
+7,150,generalist,strict,18000,built_compost_bin,24,09:45,
+7,150,generalist,strict,18000,compost_heap_fed,24,14:44,
+7,150,generalist,strict,18000,made_rope,24,15:18,rope-cottongrass
+7,150,generalist,strict,18000,plan_meal_cooked,24,17:02,garden-vegetable-soup
+7,151,generalist,lax,18001,stop_adopted,24,14:53,Larkbrook (area 2)
+7,151,generalist,lax,18001,journey_step_escort,24,19:38,
+7,152,generalist,uncaring,18002,stop_mended,24,07:00,Cloverholt
+7,152,generalist,uncaring,18002,pantry_added,24,08:05,
+7,153,gardener,strict,18003,level_10,24,07:20,
+7,158,cook,uncaring,18008,built_tool_shed,24,12:00,
+7,141,palkeeper,strict,15021,left_start_region,25,17:07,to region 5
+7,141,palkeeper,strict,15021,region_5,25,17:07,Windbottom
+7,143,palkeeper,uncaring,15023,built_snail_jar,25,08:50,
+7,145,townsfolk,lax,15025,left_start_region,25,23:50,to region 5
+7,145,townsfolk,lax,15025,region_5,25,23:50,Windbottom
+7,147,homebody,strict,15027,pantry_added,25,12:59,
+7,150,generalist,strict,18000,region_5,25,15:21,Windbottom
+7,152,generalist,uncaring,18002,built_rain_barrel,25,08:20,
+7,153,gardener,strict,18003,pantry_added,25,06:00,
+7,153,gardener,strict,18003,built_compost_bin,25,10:40,
+7,153,gardener,strict,18003,compost_heap_fed,25,10:40,
+7,155,gardener,uncaring,18005,built_root_cellar,25,09:30,
+7,158,cook,uncaring,18008,pantry_added,25,12:05,
+7,143,palkeeper,uncaring,15023,built_kitchen,26,16:00,
+7,143,palkeeper,uncaring,15023,built_butterfly_bush,26,16:00,
+7,143,palkeeper,uncaring,15023,job_step_hand_in,26,22:40,
+7,147,homebody,strict,15027,level_10,26,08:20,
+7,152,generalist,uncaring,18002,pick_bought,26,18:40,"Mossbottom, from The Maplewold Market"
+7,152,generalist,uncaring,18002,made_building-stone,26,22:55,building-stone-flint
+7,158,cook,uncaring,18008,level_10,26,06:00,
+7,158,cook,uncaring,18008,first_pantry,26,08:25,tomato-passata
+7,140,trader,uncaring,15020,level_10,27,09:40,
+7,140,trader,uncaring,15020,left_start_region,27,09:40,to region 5
+7,140,trader,uncaring,15020,region_5,27,09:40,Windbottom
+7,152,generalist,uncaring,18002,region_2,27,08:59,Larkbrook
+7,152,generalist,uncaring,18002,journey_stage,27,09:29,chapter 22
+7,152,generalist,uncaring,18002,journey_stage_area2,27,09:29,chapter 22
+7,152,generalist,uncaring,18002,plan_meal_cooked,27,12:09,garden-vegetable-soup
+7,152,generalist,uncaring,18002,made_timber-plank,27,23:59,timber-plank
+7,152,generalist,uncaring,18002,made_rope,27,00:14+1d,rope-cottongrass
+7,153,gardener,strict,18003,built_worm_farm,27,06:20,
+7,142,palkeeper,lax,15022,job_step_deliver,28,15:50,
+7,143,palkeeper,uncaring,15023,level_10,28,20:20,
+7,145,townsfolk,lax,15025,level_10,28,07:40,
+7,145,townsfolk,lax,15025,region_1,28,11:30,Honeybrook
+7,151,generalist,lax,18001,journey_step_defeat,28,11:30,
+7,153,gardener,strict,18003,built_root_cellar,28,08:00,
+7,143,palkeeper,uncaring,15023,built_ladybird_lodge,29,09:00,
+7,143,palkeeper,uncaring,15023,first_craft,29,11:40,shell-meal-plate
+7,149,homebody,uncaring,15029,built_compost_bin,29,10:20,
+7,149,homebody,uncaring,15029,compost_heap_fed,29,13:20,
+7,152,generalist,uncaring,18002,stop_adopted,29,21:52,Poppynook (area 2)
+7,155,gardener,uncaring,18005,level_10,29,12:05,
+7,143,palkeeper,uncaring,15023,hybrid_seed_found,30,07:25,hybrid seeds so far: 1
+7,143,palkeeper,uncaring,15023,first_alchemy,30,10:10,aug-wing-fletch
+7,149,homebody,uncaring,15029,level_10,30,06:00,
+7,142,palkeeper,lax,15022,region_1,31,08:30,Poppyburrow
+7,143,palkeeper,uncaring,15023,first_cook,31,12:55,wild-berry-jam
+7,157,cook,lax,18007,region_2,31,12:55,Larkbrook
+7,144,townsfolk,strict,15024,level_10,32,10:25,
+7,146,townsfolk,uncaring,15026,job_step_deliver,32,17:10,
+7,148,homebody,lax,15028,built_beehive,32,06:30,
+7,150,generalist,strict,18000,calling_start,32,06:00,seedkeeper
+7,153,gardener,strict,18003,region_5,32,17:29,Windbottom
+7,154,gardener,lax,18004,built_compost_bin,32,23:10,
+7,158,cook,uncaring,18008,built_compost_bin,32,11:50,
+7,158,cook,uncaring,18008,compost_heap_fed,32,13:30,
+7,150,generalist,strict,18000,journey_step_escort,33,20:15,
+7,150,generalist,strict,18000,journey_step_help,33,20:15,
+7,154,gardener,lax,18004,compost_heap_fed,33,06:00,
+7,145,townsfolk,lax,15025,region_2,34,19:15,Larkbrook
+7,156,cook,strict,18006,left_start_region,34,08:14,to region 2
+7,156,cook,strict,18006,region_2,34,08:14,Larkbrook
+7,142,palkeeper,lax,15022,built_snail_jar,36,06:30,
+7,149,homebody,uncaring,15029,built_beehive,36,10:10,
+7,150,generalist,strict,18000,first_lair,36,19:20,
+7,150,generalist,strict,18000,entered_lair,36,19:20,Barrow of the Frost Toad
+7,141,palkeeper,strict,15021,region_1,37,06:30,Honeybrook
+7,145,townsfolk,lax,15025,pick_bought,37,08:00,"Mossbottom, from Poppynook"
+7,145,townsfolk,lax,15025,axe_bought,37,08:00,"Mossbottom, from Poppynook"
+7,145,townsfolk,lax,15025,made_building-stone,37,11:05,building-stone-flint
+7,145,townsfolk,lax,15025,first_craft,37,11:05,building-stone
+7,145,townsfolk,lax,15025,journey_stage,37,11:35,chapter 22
+7,145,townsfolk,lax,15025,journey_stage_area2,37,11:35,chapter 22
+7,152,generalist,uncaring,18002,calling_start,37,08:00,bloomcaller
+7,152,generalist,uncaring,18002,journey_step_escort,37,02:02+1d,
+7,152,generalist,uncaring,18002,journey_step_help,37,02:02+1d,
+7,156,cook,strict,18006,region_1,37,06:50,Poppyburrow
+7,158,cook,uncaring,18008,built_beehive,37,13:15,
+7,145,townsfolk,lax,15025,job_step_hand_in,38,14:05,
+7,148,homebody,lax,15028,calling_start,38,06:00,brewroot
+7,145,townsfolk,lax,15025,made_timber-plank,39,07:15,timber-plank-birch
+7,145,townsfolk,lax,15025,stop_adopted,39,19:35,Meadowmere (area 2)
+7,140,trader,uncaring,15020,job_step_hand_in,40,09:30,
+7,150,generalist,strict,18000,stop_adopted,40,14:27,Jadedell (area 2)
