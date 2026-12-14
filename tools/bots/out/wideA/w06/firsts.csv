@@ -662,3 +662,8 @@ world,bot,role,profile,seed,first,day,clock,detail
 6,120,generalist,strict,15000,village_quest_start,35,11:20,nwe-v23-hazelmere
 6,122,generalist,uncaring,15002,job_step_deliver,35,15:15,
 6,132,fighter,strict,15012,level_50,35,19:15,
+6,136,mender,lax,15016,journey_step_help,35,09:20,
+6,137,mender,uncaring,15017,first_lair,35,11:30,
+6,137,mender,uncaring,15017,entered_lair,35,11:30,Smokecap Caldera
+6,137,mender,uncaring,15017,lair_boss_beaten,35,11:30,boss-lm-ca-4-lair-smokecap-caldera
+6,134,fighter,uncaring,15014,level_40,31,07:10+2d,
