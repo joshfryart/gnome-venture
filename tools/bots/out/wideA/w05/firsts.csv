@@ -238,3 +238,206 @@ world,bot,role,profile,seed,first,day,clock,detail
 5,102,fighter,strict,12012,left_start_region,2,06:30,to region 2
 5,102,fighter,strict,12012,region_2,2,06:30,Larkbrook
 5,102,fighter,strict,12012,place_found,2,08:10,Stonethorpe (village)
+5,102,fighter,strict,12012,level_5,2,12:30,
+5,102,fighter,strict,12012,first_sight,2,13:15,grassland-the-dandelion-drift
+5,103,fighter,lax,12013,calling,2,09:20,bloomcaller
+5,103,fighter,lax,12013,region_5,2,17:15,Windbottom
+5,103,fighter,lax,12013,level_10,2,18:25,
+5,103,fighter,lax,12013,first_sight,2,01:40+1d,forest-the-root-tangle-crossing
+5,105,mender,strict,12015,region_1,2,20:00,Honeybrook
+5,107,mender,uncaring,12017,stop_mended,2,07:00,Cloverholt
+5,107,mender,uncaring,12017,first_road,2,09:40,
+5,107,mender,uncaring,12017,first_fight,2,09:40,
+5,107,mender,uncaring,12017,first_fight_won,2,09:40,aphid-swarm
+5,107,mender,uncaring,12017,sleep_away_from_home,3,06:00,inn_pay at The Maplewold Market
+5,111,palkeeper,strict,12021,place_found,2,08:50,Birchhollow (village)
+5,112,palkeeper,lax,12022,place_found,2,06:40,Acornby (village)
+5,112,palkeeper,lax,12022,job_step_deliver,2,18:30,
+5,113,palkeeper,uncaring,12023,place_found,2,07:00,The Sugar Shack (haven)
+5,113,palkeeper,uncaring,12023,catfish_played,2,09:55,
+5,113,palkeeper,uncaring,12023,jigsaw_solved_easy,2,14:15,jig-maizehollow in 192 s
+5,113,palkeeper,uncaring,12023,jigsaw_solved_expert,2,16:45,jig-sunsprinkle in 1080 s
+5,113,palkeeper,uncaring,12023,puzzle_pal_released,2,16:45,jig-sunsprinkle
+5,113,palkeeper,uncaring,12023,jigsaw_solved_advanced,2,16:45,jig-spicepeak in 480 s
+5,114,townsfolk,strict,12024,place_found,2,20:50,Iciclecrest (village)
+5,116,townsfolk,uncaring,12026,first_stop_job,2,07:00,_job_work at Cloverholt
+5,117,homebody,strict,12027,place_found,2,06:20,Snowcombe (village)
+5,117,homebody,strict,12027,built_kitchen,2,07:40,
+5,117,homebody,strict,12027,axe_bought,2,09:10,"Mossbottom, from Poppyburrow"
+5,118,homebody,lax,12028,built_kitchen,2,10:10,
+5,119,homebody,uncaring,12029,catfish_played,2,09:10,
+5,119,homebody,uncaring,12029,first_road,2,09:40,
+5,119,homebody,uncaring,12029,first_fight,2,09:40,
+5,119,homebody,uncaring,12029,first_fight_won,2,09:40,garden-snail
+5,119,homebody,uncaring,12029,job_step_deliver,2,09:40,
+5,119,homebody,uncaring,12029,sleep_away_from_home,3,06:00,inn_pay at The Maplewold Market
+5,101,explorer,uncaring,12011,first_sight,3,08:40,236-haywagon
+5,102,fighter,strict,12012,region_1,3,17:20,Poppyburrow
+5,103,fighter,lax,12013,job_step_hand_in,3,06:30,
+5,104,fighter,uncaring,12014,first_road,3,06:30,
+5,104,fighter,uncaring,12014,left_start_region,3,11:45,to region 2
+5,104,fighter,uncaring,12014,region_2,3,11:45,Larkbrook
+5,104,fighter,uncaring,12014,level_5,3,14:35,
+5,104,fighter,uncaring,12014,sleep_away_from_home,4,06:00,inn_pay at Maizehollow Market
+5,105,mender,strict,12015,level_5,3,18:15,
+5,106,mender,lax,12016,level_5,3,16:40,
+5,107,mender,uncaring,12017,left_start_region,3,20:30,to region 5
+5,107,mender,uncaring,12017,region_5,3,20:30,Windbottom
+5,108,trader,strict,12018,place_found,3,14:15,Mossgate (village)
+5,112,palkeeper,lax,12022,first_sight,3,06:25,pondmill
+5,112,palkeeper,lax,12022,first_planting,3,09:15,
+5,115,townsfolk,lax,12025,left_start_region,3,08:20,to region 5
+5,115,townsfolk,lax,12025,region_5,3,08:20,Windbottom
+5,115,townsfolk,lax,12025,job_step_deliver,3,08:20,
+5,115,townsfolk,lax,12025,sleep_away_from_home,4,06:00,inn_pay at Windbottom
+5,116,townsfolk,uncaring,12026,place_found,3,09:30,Iciclecrest (village)
+5,117,homebody,strict,12027,made_timber-plank,3,06:15,timber-plank-log
+5,117,homebody,strict,12027,first_craft,3,06:15,timber-plank
+5,117,homebody,strict,12027,stop_mended,3,17:45,Poppyburrow
+5,117,homebody,strict,12027,job_step_hand_in,3,18:15,
+5,118,homebody,lax,12028,built_snail_jar,3,06:30,
+5,118,homebody,lax,12028,stop_mended,3,19:50,Honeybrook
+5,118,homebody,lax,12028,sleep_away_from_home,4,06:00,inn_pay at The Maplewold Market
+5,119,homebody,uncaring,12029,jigsaw_solved_advanced,3,09:35,jig-birchbramble in 864 s
+5,119,homebody,uncaring,12029,puzzle_pal_released,3,09:35,jig-birchbramble
+5,119,homebody,uncaring,12029,jigsaw_solved_expert,3,17:35,jig-birchbramble in 2160 s
+5,100,explorer,lax,12010,first_delve,4,10:50,
+5,100,explorer,lax,12010,entered_delve,4,10:50,Beaverdam Tunnels
+5,100,explorer,lax,12010,job_step_hand_in,4,17:20,
+5,102,fighter,strict,12012,region_5,4,08:40,Windbottom
+5,102,fighter,strict,12012,first_lair,4,15:00,
+5,102,fighter,strict,12012,entered_lair,4,15:00,Barrow of the Frost Toad
+5,102,fighter,strict,12012,level_10,4,19:50,
+5,103,fighter,lax,12013,first_lair,4,13:25,
+5,103,fighter,lax,12013,entered_lair,4,13:25,Smokecap Caldera
+5,104,fighter,uncaring,12014,first_lair,4,15:55,
+5,104,fighter,uncaring,12014,entered_lair,4,15:55,Smokecap Caldera
+5,105,mender,strict,12015,region_2,4,13:15,Larkbrook
+5,106,mender,lax,12016,first_delve,4,07:30,
+5,106,mender,lax,12016,entered_delve,4,07:30,Jaguar Root Caves
+5,107,mender,uncaring,12017,place_found,4,07:35,Thatchtop Tearoom (haven)
+5,107,mender,uncaring,12017,first_sight,4,16:20,forest-the-fallen-log-bridge
+5,107,mender,uncaring,12017,level_5,4,20:15,
+5,116,townsfolk,uncaring,12026,mulched,4,07:00,
+5,118,homebody,lax,12028,first_sight,4,09:40,232-beehive
+5,101,explorer,uncaring,12011,stop_mended,5,10:30,Cloverholt
+5,102,fighter,strict,12012,first_delve,5,10:55,
+5,102,fighter,strict,12012,entered_delve,5,10:55,Sea-cave Smugglers' Run
+5,102,fighter,strict,12012,job_step_hand_in,5,14:15,
+5,102,fighter,strict,12012,calling,5,20:30,bloomcaller
+5,102,fighter,strict,12012,job_step_deliver,5,20:30,
+5,103,fighter,lax,12013,first_delve,5,08:00,
+5,103,fighter,lax,12013,entered_delve,5,08:00,Beaverdam Tunnels
+5,106,mender,lax,12016,region_1,5,10:10,Poppyburrow
+5,106,mender,lax,12016,first_stop_job,5,12:10,_job_work at Poppyburrow
+5,106,mender,lax,12016,first_planting,5,14:40,
+5,106,mender,lax,12016,region_5,5,16:40,Windbottom
+5,107,mender,uncaring,12017,region_1,5,07:00,Honeybrook
+5,109,trader,lax,12019,left_start_region,5,23:20,to region 5
+5,109,trader,lax,12019,region_5,5,23:20,Windbottom
+5,111,palkeeper,strict,12021,mulched,5,07:15,
+5,111,palkeeper,strict,12021,first_stop_job,5,08:15,_job_work at Poppyburrow
+5,115,townsfolk,lax,12025,place_found,5,14:50,Froststead (village)
+5,116,townsfolk,uncaring,12026,job_step_deliver,5,12:10,
+5,101,explorer,uncaring,12011,first_lair,6,09:00,
+5,101,explorer,uncaring,12011,entered_lair,6,09:00,Den of the Great White Owl
+5,104,fighter,uncaring,12014,first_sight,6,06:40,grassland-the-daisy-ring
+5,104,fighter,uncaring,12014,region_1,6,11:10,Poppyburrow
+5,104,fighter,uncaring,12014,region_5,6,14:35,Windbottom
+5,104,fighter,uncaring,12014,job_step_hand_in,6,15:05,
+5,105,mender,strict,12015,job_step_hand_in,6,13:30,
+5,106,mender,lax,12016,soil_improved,6,15:00,
+5,107,mender,uncaring,12017,region_2,6,12:25,Larkbrook
+5,109,trader,lax,12019,level_5,6,08:40,
+5,109,trader,lax,12019,region_1,6,12:20,Honeybrook
+5,110,trader,uncaring,12020,left_start_region,6,08:00,to region 2
+5,110,trader,uncaring,12020,region_2,6,08:00,Larkbrook
+5,110,trader,uncaring,12020,region_1,6,13:30,Poppyburrow
+5,110,trader,uncaring,12020,stop_mended,6,15:50,Poppyburrow
+5,112,palkeeper,lax,12022,soil_improved,6,10:00,
+5,112,palkeeper,lax,12022,mulched,6,13:50,
+5,114,townsfolk,strict,12024,stop_mended,6,07:00,Honeybrook
+5,116,townsfolk,uncaring,12026,stop_mended,6,07:30,Cloverholt
+5,117,homebody,strict,12027,sleep_away_from_home,7,06:00,inn_pay at The Maplewold Market
+5,119,homebody,uncaring,12029,first_pal_found,6,15:25,
+5,119,homebody,uncaring,12029,stop_mended,6,16:25,Cloverholt
+5,103,fighter,lax,12013,calling_start,7,06:00,brewroot
+5,103,fighter,lax,12013,lair_boss_beaten,7,09:10,boss-lm-na-4-lair-den-of-the-great-white-owl
+5,106,mender,lax,12016,job_step_hand_in,7,15:25,
+5,107,mender,uncaring,12017,job_step_deliver,7,12:30,
+5,107,mender,uncaring,12017,job_step_hand_in,7,14:35,
+5,109,trader,lax,12019,calling,7,16:00,wayfinder
+5,111,palkeeper,strict,12021,built_kitchen,7,06:30,
+5,111,palkeeper,strict,12021,level_5,7,18:00,
+5,111,palkeeper,strict,12021,left_start_region,7,18:00,to region 2
+5,111,palkeeper,strict,12021,region_2,7,18:00,Larkbrook
+5,112,palkeeper,lax,12022,level_5,7,06:00,
+5,112,palkeeper,lax,12022,built_kitchen,7,06:00,
+5,115,townsfolk,lax,12025,level_5,7,07:20,
+5,116,townsfolk,uncaring,12026,sleep_away_from_home,8,06:00,inn_pay at Poppyburrow
+5,118,homebody,lax,12028,job_step_deliver,7,10:40,
+5,100,explorer,lax,12010,level_5,8,12:20,
+5,100,explorer,lax,12010,calling,8,16:40,seedkeeper
+5,104,fighter,uncaring,12014,first_delve,8,08:50,
+5,104,fighter,uncaring,12014,entered_delve,8,08:50,Beaverdam Tunnels
+5,104,fighter,uncaring,12014,calling,8,19:55,seedkeeper
+5,105,mender,strict,12015,job_step_deliver,8,14:00,
+5,106,mender,lax,12016,job_step_deliver,8,10:05,
+5,108,trader,strict,12018,job_step_deliver,8,14:50,
+5,108,trader,strict,12018,level_5,8,20:00,
+5,110,trader,uncaring,12020,level_5,8,19:30,
+5,112,palkeeper,lax,12022,calling,8,15:00,bloomcaller
+5,114,townsfolk,strict,12024,first_planting,8,12:05,
+5,114,townsfolk,strict,12024,soil_improved,8,15:45,
+5,114,townsfolk,strict,12024,mulched,8,15:45,
+5,114,townsfolk,strict,12024,left_start_region,8,18:25,to region 2
+5,114,townsfolk,strict,12024,region_2,8,18:25,Larkbrook
+5,114,townsfolk,strict,12024,level_5,8,19:55,
+5,116,townsfolk,uncaring,12026,left_start_region,8,07:00,to region 2
+5,116,townsfolk,uncaring,12026,region_2,8,07:00,Larkbrook
+5,117,homebody,strict,12027,level_5,8,13:35,
+5,118,homebody,lax,12028,level_5,8,14:00,
+5,102,fighter,strict,12012,calling_start,9,06:00,wayfinder
+5,103,fighter,lax,12013,level_20,9,11:50,
+5,104,fighter,uncaring,12014,job_step_deliver,9,15:15,
+5,105,mender,strict,12015,stop_mended,9,19:25,Honeybrook
+5,108,trader,strict,12018,mulched,9,07:15,
+5,108,trader,strict,12018,calling,9,18:30,wayfinder
+5,109,trader,lax,12019,stop_mended,9,07:10,Honeybrook
+5,110,trader,uncaring,12020,job_step_deliver,9,11:12,
+5,110,trader,uncaring,12020,calling,9,11:41,brewroot
+5,112,palkeeper,lax,12022,stop_mended,9,08:00,Honeybrook
+5,112,palkeeper,lax,12022,built_snail_jar,9,08:00,
+5,114,townsfolk,strict,12024,region_1,9,09:20,Poppyburrow
+5,116,townsfolk,uncaring,12026,level_5,9,09:00,
+5,117,homebody,strict,12027,built_snail_jar,9,10:34,
+5,106,mender,lax,12016,level_10,10,12:50,
+5,107,mender,uncaring,12017,level_10,10,08:35,
+5,113,palkeeper,uncaring,12023,job_step_deliver,10,14:45,
+5,113,palkeeper,uncaring,12023,first_pal_found,10,17:45,
+5,115,townsfolk,lax,12025,calling,10,08:10,rootwarden
+5,101,explorer,uncaring,12011,level_5,11,06:30,
+5,102,fighter,strict,12012,lair_boss_beaten,11,11:50,boss-lm-na-4-lair-den-of-the-great-white-owl
+5,104,fighter,uncaring,12014,calling_start,11,06:00,seedkeeper
+5,105,mender,strict,12015,level_10,11,09:25,
+5,112,palkeeper,lax,12022,built_butterfly_bush,11,11:30,
+5,117,homebody,strict,12027,first_sight,11,20:12,pondmill
+5,102,fighter,strict,12012,level_20,12,09:35,
+5,105,mender,strict,12015,first_delve,12,14:45,
+5,105,mender,strict,12015,entered_delve,12,14:45,Jaguar Root Caves
+5,110,trader,uncaring,12020,soil_improved,12,07:38,
+5,110,trader,uncaring,12020,mulched,12,07:38,
+5,113,palkeeper,uncaring,12023,built_kitchen,12,19:40,
+5,117,homebody,strict,12027,built_rain_barrel,12,15:18,
+5,117,homebody,strict,12027,pantry_added,12,15:18,
+5,118,homebody,lax,12028,calling,12,18:00,seedkeeper
+5,119,homebody,uncaring,12029,first_sight,12,14:10,236-wildflowers
+5,119,homebody,uncaring,12029,built_kitchen,12,14:20,
+5,101,explorer,uncaring,12011,calling,13,19:05,seedkeeper
+5,101,explorer,uncaring,12011,sleep_away_from_home,14,06:00,inn_pay at Poppyburrow
+5,109,trader,lax,12019,job_step_hand_in,13,20:10,
+5,112,palkeeper,lax,12022,built_ladybird_lodge,13,06:30,
+5,113,palkeeper,uncaring,12023,level_5,13,07:00,
+5,118,homebody,lax,12028,built_rain_barrel,13,09:55,
+5,118,homebody,lax,12028,axe_bought,13,10:25,"Mossbottom, from Honeybrook"
+5,119,homebody,uncaring,12029,built_snail_jar,13,12:15,
