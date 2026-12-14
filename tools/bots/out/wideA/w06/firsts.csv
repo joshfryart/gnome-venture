@@ -759,3 +759,16 @@ world,bot,role,profile,seed,first,day,clock,detail
 6,135,mender,strict,15015,journey_stage_area5,67,12:52,chapter 26
 6,123,gardener,strict,15003,level_20,68,18:02,
 6,129,explorer,strict,15009,village_quest_start,68,09:20,ca-v22-frondthorpe
+6,135,mender,strict,15015,stop_tier_2,69,09:47,Larkden (area 5)
+6,137,mender,uncaring,15017,level_30,70,07:12,
+6,120,generalist,strict,15000,seal_2,71,06:00,Standing 78.3
+6,120,generalist,strict,15000,journey_stage_area5,71,11:35,chapter 27
+6,126,cook,strict,15006,level_20,71,20:02,
+6,131,explorer,uncaring,15011,level_20,72,12:10,
+6,137,mender,uncaring,15017,seal_2,72,11:41,Standing 78.5
+6,137,mender,uncaring,15017,journey_stage_area5,72,17:23,chapter 29
+6,139,trader,lax,15019,level_20,73,12:00,
+6,124,gardener,lax,15004,level_20,74,18:10,
+6,131,explorer,uncaring,15011,journey_step_deliver,74,11:40,
+6,131,explorer,uncaring,15011,journey_step_escort,74,11:40,
+6,127,cook,lax,15007,level_20,75,11:45,
