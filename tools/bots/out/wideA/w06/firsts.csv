@@ -667,3 +667,47 @@ world,bot,role,profile,seed,first,day,clock,detail
 6,137,mender,uncaring,15017,entered_lair,35,11:30,Smokecap Caldera
 6,137,mender,uncaring,15017,lair_boss_beaten,35,11:30,boss-lm-ca-4-lair-smokecap-caldera
 6,134,fighter,uncaring,15014,level_40,31,07:10+2d,
+6,129,explorer,strict,15009,journey_step_escort,37,07:30,
+6,131,explorer,uncaring,15011,job_step_hand_in,37,11:40,
+6,133,fighter,lax,15013,stop_mended,37,08:35,Poppyburrow
+6,121,generalist,lax,15001,level_20,38,16:40,
+6,122,generalist,uncaring,15002,pantry_added,38,06:00,
+6,123,gardener,strict,15003,left_start_region,38,19:12,to region 2
+6,123,gardener,strict,15003,region_2,38,19:12,Larkbrook
+6,123,gardener,strict,15003,region_1,38,19:42,Poppyburrow
+6,122,generalist,uncaring,15002,compost_heap_fed,39,15:47,
+6,130,explorer,lax,15010,calling_start,40,06:00,wayfinder
+6,123,gardener,strict,15003,calling_start,41,06:00,bloomcaller
+6,127,cook,lax,15007,mulched,41,18:10,
+6,130,explorer,lax,15010,job_step_hand_in,41,01:20+1d,
+6,123,gardener,strict,15003,region_5,42,17:18,Windbottom
+6,127,cook,lax,15007,job_step_hand_in,42,21:35,
+6,131,explorer,uncaring,15011,region_2,42,01:40+1d,Larkbrook
+6,131,explorer,uncaring,15011,journey_step_defeat,42,01:40+1d,
+6,131,explorer,uncaring,15011,made_building-stone,42,02:55+1d,building-stone
+6,131,explorer,uncaring,15011,first_craft,42,02:55+1d,building-stone
+6,135,mender,strict,15015,first_lair,42,12:45,
+6,135,mender,strict,15015,entered_lair,42,12:45,Smokecap Caldera
+6,135,mender,strict,15015,lair_boss_beaten,42,12:45,boss-lm-ca-4-lair-smokecap-caldera
+6,139,trader,lax,15019,calling_start,42,06:00,rootwarden
+6,127,cook,lax,15007,built_kitchen,43,10:10,
+6,127,cook,lax,15007,first_cook,43,14:10,meadowsweet-tea
+6,130,explorer,lax,15010,region_1,43,08:30,Honeybrook
+6,130,explorer,lax,15010,region_2,43,21:55,Larkbrook
+6,130,explorer,lax,15010,journey_step_defeat,43,22:45,
+6,130,explorer,lax,15010,made_building-stone,43,23:15,building-stone
+6,130,explorer,lax,15010,first_craft,43,23:15,building-stone
+6,130,explorer,lax,15010,journey_stage,43,01:00+1d,chapter 22
+6,130,explorer,lax,15010,journey_stage_area2,43,01:00+1d,chapter 22
+6,131,explorer,uncaring,15011,journey_stage,43,11:50,chapter 22
+6,131,explorer,uncaring,15011,journey_stage_area2,43,11:50,chapter 22
+6,131,explorer,uncaring,15011,axe_bought,43,13:20,"Mossbottom, from Larkbrook"
+6,131,explorer,uncaring,15011,made_rope,43,13:50,rope-cattail
+6,131,explorer,uncaring,15011,made_timber-plank,43,14:20,timber-plank-oak
+6,137,mender,uncaring,15017,job_step_order,43,09:59,
+6,126,cook,strict,15006,built_compost_bin,44,06:00,
+6,126,cook,strict,15006,compost_heap_fed,44,06:00,
+6,127,cook,lax,15007,built_rain_barrel,44,17:15,
+6,129,explorer,strict,15009,calling_start,44,06:00,brewroot
+6,130,explorer,lax,15010,made_rope,44,10:30,rope-cattail
+6,130,explorer,lax,15010,made_timber-plank,44,11:30,timber-plank-log

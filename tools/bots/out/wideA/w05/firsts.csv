@@ -709,3 +709,6 @@ world,bot,role,profile,seed,first,day,clock,detail
 5,100,explorer,lax,12010,stop_mended,75,08:55,Cattailmere
 5,100,explorer,lax,12010,village_quest_start,75,21:15,ca-v23-orchiddell
 5,115,townsfolk,lax,12025,stop_mended,75,15:50,Honeybrook
+5,115,townsfolk,lax,12025,built_kitchen,76,06:00,
+5,115,townsfolk,lax,12025,plan_meal_cooked,76,06:00,potato-leek-soup
+5,108,trader,strict,12018,level_20,81,10:50,
