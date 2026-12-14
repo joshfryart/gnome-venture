@@ -697,3 +697,14 @@ world,bot,role,profile,seed,first,day,clock,detail
 5,115,townsfolk,lax,12025,journey_stage_area2,67,22:30,chapter 22
 5,116,townsfolk,uncaring,12026,village_quest_step,67,18:55,ca-v23-orchiddell
 5,100,explorer,lax,12010,journey_step_deliver,68,09:20,
+5,115,townsfolk,lax,12025,axe_bought,68,06:00,"Mossbottom, from Larkbrook"
+5,115,townsfolk,lax,12025,made_timber-plank,68,11:15,timber-plank-birch
+5,115,townsfolk,lax,12025,job_step_hand_in,68,22:05,
+5,101,explorer,uncaring,12011,village_quest_start,69,06:50,ca-v23-orchiddell
+5,106,mender,lax,12016,level_30,69,06:10,
+5,112,palkeeper,lax,12022,compost_heap_fed,70,06:00,
+5,103,fighter,lax,12013,job_step_order,71,12:55,
+5,111,palkeeper,strict,12021,calling_start,71,06:00,brewroot
+5,101,explorer,uncaring,12011,village_quest_step,74,02:25+1d,ca-v23-orchiddell
+5,100,explorer,lax,12010,stop_mended,75,08:55,Cattailmere
+5,100,explorer,lax,12010,village_quest_start,75,21:15,ca-v23-orchiddell

@@ -624,3 +624,41 @@ world,bot,role,profile,seed,first,day,clock,detail
 6,132,fighter,strict,15012,level_40,27,12:59,
 6,133,fighter,lax,15013,level_50,27,23:40,
 6,134,fighter,uncaring,15014,level_30,24,15:15,
+6,135,mender,strict,15015,stop_tier_1,27,17:05,Larkbrook (area 2)
+6,135,mender,strict,15015,stop_handed_back,27,17:05,Larkbrook
+6,137,mender,uncaring,15017,level_20,27,06:40,
+6,120,generalist,strict,15000,calling_start,28,06:00,bloomcaller
+6,123,gardener,strict,15003,built_compost_bin,28,10:05,
+6,123,gardener,strict,15003,compost_heap_fed,28,10:05,
+6,124,gardener,lax,15004,compost_heap_fed,28,06:00,
+6,136,mender,lax,15016,job_step_deliver,28,00:45+1d,
+6,121,generalist,lax,15001,village_quest_step,29,12:03,ca-v22-frondthorpe
+6,125,gardener,uncaring,15005,level_10,29,06:20,
+6,128,cook,uncaring,15008,built_tool_shed,29,15:15,
+6,135,mender,strict,15015,level_20,29,13:55,
+6,138,trader,strict,15018,level_10,29,14:08,
+6,122,generalist,uncaring,15002,journey_step_escort,30,20:05,
+6,128,cook,uncaring,15008,built_compost_bin,30,10:45,
+6,128,cook,uncaring,15008,compost_heap_fed,30,12:00,
+6,131,explorer,uncaring,15011,region_1,30,12:30,Honeybrook
+6,131,explorer,uncaring,15011,stop_mended,30,14:00,Honeybrook
+6,136,mender,lax,15016,first_lair,30,08:00,
+6,136,mender,lax,15016,entered_lair,30,08:00,Smokecap Caldera
+6,136,mender,lax,15016,lair_boss_beaten,30,08:00,boss-lm-ca-4-lair-smokecap-caldera
+6,122,generalist,uncaring,15002,calling_start,31,06:00,wayfinder
+6,137,mender,uncaring,15017,job_step_finish,31,20:20,
+6,138,trader,strict,15018,left_start_region,31,18:59,to region 5
+6,138,trader,strict,15018,region_5,31,18:59,Windbottom
+6,122,generalist,uncaring,15002,village_quest_start,32,14:15,ca-v23-orchiddell
+6,124,gardener,lax,15004,region_2,32,19:19,Larkbrook
+6,125,gardener,uncaring,15005,built_beehive,32,10:25,
+6,129,explorer,strict,15009,journey_step_defeat,32,16:20,
+6,135,mender,strict,15015,job_step_finish,32,09:20,
+6,138,trader,strict,15018,region_1,32,10:50,Honeybrook
+6,126,cook,strict,15006,built_tool_shed,33,06:30,
+6,136,mender,lax,15016,seal_2,33,12:02,Standing 78.3
+6,136,mender,lax,15016,journey_stage_area5,33,14:46,chapter 29
+6,122,generalist,uncaring,15002,journey_step_defeat,34,12:15,
+6,120,generalist,strict,15000,village_quest_start,35,11:20,nwe-v23-hazelmere
+6,122,generalist,uncaring,15002,job_step_deliver,35,15:15,
+6,132,fighter,strict,15012,level_50,35,19:15,
