@@ -783,3 +783,16 @@ world,bot,role,profile,seed,first,day,clock,detail
 3,75,mender,strict,9015,job_step_finish,67,15:32,
 3,64,gardener,lax,9004,level_20,68,21:10,
 3,61,generalist,lax,9001,village_quest_start,69,00:25+1d,ca-v23-orchiddell
+3,60,generalist,strict,9000,village_quest_step,70,10:14,ca-v22-frondthorpe
+3,63,gardener,strict,9003,level_20,70,08:29,
+3,64,gardener,lax,9004,built_beehive,70,10:19,
+3,67,cook,lax,9007,level_20,70,16:45,
+3,60,generalist,strict,9000,job_step_deliver,72,09:20,
+3,74,fighter,uncaring,9014,job_step_order,72,02:54+3d,
+3,60,generalist,strict,9000,first_pantry,73,12:04,bilberry-jam
+3,69,explorer,strict,9009,level_20,74,12:25,
+3,69,explorer,strict,9009,job_step_finish,74,12:25,
+3,70,explorer,lax,9010,journey_step_escort,74,18:00,
+3,70,explorer,lax,9010,village_quest_start,75,10:25,ca-v22-frondthorpe
+3,77,mender,uncaring,9017,seal_2,75,11:44,Standing 78.5
+3,78,trader,strict,9018,region_2,75,09:29,Larkbrook

@@ -741,3 +741,9 @@ world,bot,role,profile,seed,first,day,clock,detail
 2,40,explorer,lax,6010,journey_step_deliver,131,22:55,
 2,40,explorer,lax,6010,journey_step_defeat,131,22:55,
 2,41,explorer,uncaring,6011,region_5,135,00:41+1d,Windbottom
+2,48,trader,strict,6018,level_30,138,06:25,
+2,40,explorer,lax,6010,village_quest_start,140,06:40,ca-v23-orchiddell
+2,46,mender,lax,6016,job_step_order,140,16:08,
+2,40,explorer,lax,6010,village_quest_step,141,09:40,ca-v23-orchiddell
+2,55,townsfolk,lax,6025,journey_step_deliver,141,12:25,
+2,55,townsfolk,lax,6025,job_step_finish,141,12:25,
