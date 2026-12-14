@@ -380,3 +380,158 @@ world,bot,role,profile,seed,first,day,clock,detail
 6,133,fighter,lax,15013,calling_start,8,06:00,brewroot
 6,133,fighter,lax,15013,lair_boss_beaten,8,19:50,boss-lm-na-4-lair-den-of-the-great-white-owl
 6,135,mender,strict,15015,first_planting,8,14:05,
+6,136,mender,lax,15016,job_step_hand_in,8,13:03,
+6,136,mender,lax,15016,level_10,8,23:06,
+6,120,generalist,strict,15000,first_delve,9,08:34,
+6,120,generalist,strict,15000,entered_delve,9,08:34,Beaverdam Tunnels
+6,123,gardener,strict,15003,stop_mended,9,17:45,Poppyburrow
+6,123,gardener,strict,15003,built_kitchen,9,18:35,
+6,125,gardener,uncaring,15005,job_step_deliver,9,22:15,
+6,126,cook,strict,15006,level_5,9,09:10,
+6,128,cook,uncaring,15008,stop_mended,9,10:10,Cloverholt
+6,131,explorer,uncaring,15011,level_5,9,09:10,
+6,135,mender,strict,15015,level_10,9,17:05,
+6,137,mender,uncaring,15017,job_step_deliver,9,12:40,
+6,137,mender,uncaring,15017,level_10,9,01:15+1d,
+6,138,trader,strict,15018,job_step_deliver,9,18:30,
+6,120,generalist,strict,15000,jigsaw_solved_expert,10,10:59,jig-monsoontangle in 1512 s
+6,121,generalist,lax,15001,first_alchemy,10,14:25,aug-ooze-salve
+6,122,generalist,uncaring,15002,level_5,10,09:38,
+6,122,generalist,uncaring,15002,first_delve,10,17:33,
+6,122,generalist,uncaring,15002,entered_delve,10,17:33,Beaverdam Tunnels
+6,123,gardener,strict,15003,mulched,10,08:28,
+6,124,gardener,lax,15004,built_rain_barrel,10,15:57,
+6,124,gardener,lax,15004,built_root_cellar,10,15:57,
+6,124,gardener,lax,15004,calling,10,20:26,seedkeeper
+6,127,cook,lax,15007,left_start_region,10,13:40,to region 2
+6,127,cook,lax,15007,region_2,10,13:40,Larkbrook
+6,128,cook,uncaring,15008,first_craft,10,11:35,fern-tea
+6,128,cook,uncaring,15008,axe_bought,10,12:30,"Mossbottom, from Cloverholt"
+6,128,cook,uncaring,15008,made_timber-plank,10,15:40,timber-plank-birch
+6,131,explorer,uncaring,15011,calling,10,13:40,thornblade
+6,131,explorer,uncaring,15011,first_delve,10,15:30,
+6,131,explorer,uncaring,15011,entered_delve,10,15:30,Beaverdam Tunnels
+6,132,fighter,strict,15012,calling_start,10,06:00,wayfinder
+6,134,fighter,uncaring,15014,calling_start,10,06:00,brewroot
+6,134,fighter,uncaring,15014,first_delve,10,14:20,
+6,134,fighter,uncaring,15014,entered_delve,10,14:20,Beaverdam Tunnels
+6,139,trader,lax,15019,region_1,10,06:30,Poppyburrow
+6,120,generalist,strict,15000,built_tool_shed,11,10:40,
+6,120,generalist,strict,15000,built_worm_farm,11,10:40,
+6,121,generalist,lax,15001,left_start_region,11,07:50,to region 2
+6,121,generalist,lax,15001,region_2,11,07:50,Larkbrook
+6,121,generalist,lax,15001,region_1,11,23:00,Poppyburrow
+6,123,gardener,strict,15003,calling,11,15:04,thornblade
+6,126,cook,strict,15006,calling,11,06:20,wayfinder
+6,127,cook,lax,15007,calling,11,07:20,bloomcaller
+6,128,cook,uncaring,15008,job_step_hand_in,11,09:10,
+6,128,cook,uncaring,15008,level_5,11,09:30,
+6,132,fighter,strict,15012,stop_mended,11,10:35,Poppyburrow
+6,133,fighter,lax,15013,level_20,11,07:30,
+6,121,generalist,lax,15001,built_snail_jar,12,21:50,
+6,121,generalist,lax,15001,built_root_cellar,12,21:50,
+6,121,generalist,lax,15001,pantry_added,12,21:50,
+6,123,gardener,strict,15003,made_timber-plank,12,06:15,timber-plank-log
+6,123,gardener,strict,15003,first_craft,12,06:15,timber-plank
+6,123,gardener,strict,15003,job_step_hand_in,12,08:00,
+6,123,gardener,strict,15003,built_rain_barrel,12,08:00,
+6,123,gardener,strict,15003,built_root_cellar,12,08:00,
+6,124,gardener,lax,15004,built_worm_farm,12,09:50,
+6,128,cook,uncaring,15008,first_alchemy,12,06:15,aug-ooze-salve
+6,130,explorer,lax,15010,left_start_region,12,14:00,to region 5
+6,130,explorer,lax,15010,region_5,12,14:00,Windbottom
+6,131,explorer,uncaring,15011,left_start_region,12,12:40,to region 5
+6,131,explorer,uncaring,15011,region_5,12,12:40,Windbottom
+6,136,mender,lax,15016,pick_bought,12,19:55,"Mossbottom, from Maizehollow Market"
+6,136,mender,lax,15016,made_timber-plank,12,22:00,timber-plank-birch
+6,136,mender,lax,15016,first_craft,12,22:00,timber-plank
+6,136,mender,lax,15016,stop_adopted,12,23:30,Poppynook (area 2)
+6,138,trader,strict,15018,stop_mended,12,08:00,Honeybrook
+6,121,generalist,lax,15001,calling,13,15:15,thornblade
+6,122,generalist,uncaring,15002,calling,13,12:44,bloomcaller
+6,132,fighter,strict,15012,level_20,13,10:49,
+6,135,mender,strict,15015,stop_mended,13,16:20,Poppyburrow
+6,136,mender,lax,15016,made_building-stone,13,07:15,building-stone-flint
+6,136,mender,lax,15016,journey_stage,13,07:45,chapter 22
+6,136,mender,lax,15016,journey_stage_area2,13,07:45,chapter 22
+6,136,mender,lax,15016,made_rope,13,08:00,rope-cattail
+6,136,mender,lax,15016,village_quest_start,13,15:20,ca-v23-orchiddell
+6,136,mender,lax,15016,journey_step_escort,13,16:20,
+6,139,trader,lax,15019,soil_improved,13,08:52,
+6,139,trader,lax,15019,mulched,13,08:52,
+6,139,trader,lax,15019,region_5,13,13:49,Windbottom
+6,121,generalist,lax,15001,built_tool_shed,14,10:40,
+6,122,generalist,uncaring,15002,soil_improved,14,06:00,
+6,122,generalist,uncaring,15002,mulched,14,06:00,
+6,124,gardener,lax,15004,axe_bought,14,06:00,"Mossbottom, from The Maplewold Market"
+6,124,gardener,lax,15004,made_timber-plank,14,06:15,timber-plank-oak
+6,124,gardener,lax,15004,first_craft,14,06:15,timber-plank
+6,124,gardener,lax,15004,job_step_hand_in,14,12:08,
+6,125,gardener,uncaring,15005,level_5,14,06:40,
+6,125,gardener,uncaring,15005,calling,14,14:00,wayfinder
+6,126,cook,strict,15006,region_1,14,07:00,Poppyburrow
+6,126,cook,strict,15006,axe_bought,14,17:15,"Mossbottom, from Poppyburrow"
+6,128,cook,uncaring,15008,first_sight,14,16:35,236-wildflowers
+6,128,cook,uncaring,15008,built_rain_barrel,14,21:20,
+6,131,explorer,uncaring,15011,job_step_deliver,14,15:00,
+6,134,fighter,uncaring,15014,level_20,14,13:40,
+6,136,mender,lax,15016,journey_step_defeat,14,20:12,
+6,139,trader,lax,15019,job_step_deliver,14,17:50,
+6,120,generalist,strict,15000,built_root_cellar,15,11:04,
+6,121,generalist,lax,15001,first_lair,15,13:40,
+6,121,generalist,lax,15001,entered_lair,15,13:40,Den of the Great White Owl
+6,121,generalist,lax,15001,lair_boss_beaten,15,13:40,boss-lm-na-4-lair-den-of-the-great-white-owl
+6,122,generalist,uncaring,15002,first_lair,15,10:30,
+6,122,generalist,uncaring,15002,entered_lair,15,10:30,Den of the Great White Owl
+6,122,generalist,uncaring,15002,lair_boss_beaten,15,10:30,boss-lm-na-4-lair-den-of-the-great-white-owl
+6,126,cook,strict,15006,made_timber-plank,15,08:40,timber-plank-birch
+6,126,cook,strict,15006,job_step_hand_in,15,15:43,
+6,128,cook,uncaring,15008,pantry_added,15,06:00,
+6,128,cook,uncaring,15008,first_pantry,15,06:15,cranberry-sauce
+6,129,explorer,strict,15009,first_planting,15,13:45,
+6,130,explorer,lax,15010,job_step_deliver,15,16:30,
+6,135,mender,strict,15015,axe_bought,15,15:45,"Mossbottom, from Larkden"
+6,135,mender,strict,15015,made_building-stone,15,17:00,building-stone-flint
+6,135,mender,strict,15015,first_craft,15,17:00,building-stone
+6,135,mender,strict,15015,journey_stage,15,17:30,chapter 22
+6,135,mender,strict,15015,journey_stage_area2,15,17:30,chapter 22
+6,135,mender,strict,15015,made_rope,15,19:45,rope-cottongrass
+6,136,mender,lax,15016,village_quest_step,15,23:19,ca-v23-orchiddell
+6,137,mender,uncaring,15017,axe_bought,15,08:05,"Mossbottom, from Mistmoor Market"
+6,137,mender,uncaring,15017,made_building-stone,15,09:20,building-stone-flint
+6,137,mender,uncaring,15017,first_craft,15,09:20,building-stone
+6,137,mender,uncaring,15017,made_timber-plank,15,09:35,timber-plank-drift
+6,137,mender,uncaring,15017,journey_stage,15,12:05,chapter 22
+6,137,mender,uncaring,15017,journey_stage_area2,15,12:05,chapter 22
+6,120,generalist,strict,15000,level_10,16,11:39,
+6,121,generalist,lax,15001,built_worm_farm,16,14:30,
+6,121,generalist,lax,15001,level_10,16,20:20,
+6,121,generalist,lax,15001,region_5,16,20:20,Windbottom
+6,123,gardener,strict,15003,pantry_added,16,07:30,
+6,123,gardener,strict,15003,built_worm_farm,16,07:30,
+6,125,gardener,uncaring,15005,mulched,16,18:05,
+6,126,cook,strict,15006,built_rain_barrel,16,06:00,
+6,128,cook,uncaring,15008,calling,16,17:10,brewroot
+6,130,explorer,lax,15010,level_10,16,13:55,
+6,133,fighter,lax,15013,level_30,16,12:25,
+6,135,mender,strict,15015,made_timber-plank,16,13:50,timber-plank-birch
+6,135,mender,strict,15015,soil_improved,16,19:34,
+6,135,mender,strict,15015,mulched,16,19:34,
+6,135,mender,strict,15015,stop_adopted,16,20:13,Larkbrook (area 2)
+6,139,trader,lax,15019,job_step_hand_in,16,10:30,
+6,135,mender,strict,15015,journey_step_escort,17,08:45,
+6,135,mender,strict,15015,journey_step_defeat,17,09:25,
+6,135,mender,strict,15015,journey_step_help,17,19:37,
+6,137,mender,uncaring,15017,journey_step_escort,17,00:45+1d,
+6,137,mender,uncaring,15017,journey_step_help,17,00:45+1d,
+6,138,trader,strict,15018,job_step_hand_in,17,15:25,
+6,139,trader,lax,15019,level_10,17,09:45,
+6,121,generalist,lax,15001,first_pantry,18,17:40,pickled-onions
+6,122,generalist,uncaring,15002,built_kitchen,18,06:00,
+6,125,gardener,uncaring,15005,stop_mended,18,07:00,Cloverholt
+6,125,gardener,uncaring,15005,built_kitchen,18,07:10,
+6,129,explorer,strict,15009,first_delve,18,08:50,
+6,129,explorer,strict,15009,entered_delve,18,08:50,Beaverdam Tunnels
+6,129,explorer,strict,15009,level_10,18,14:26,
+6,134,fighter,uncaring,15014,job_step_order,18,17:15,
+6,135,mender,strict,15015,village_quest_start,18,19:27,ca-v22-frondthorpe

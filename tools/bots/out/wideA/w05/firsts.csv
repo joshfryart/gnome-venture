@@ -655,3 +655,15 @@ world,bot,role,profile,seed,first,day,clock,detail
 5,100,explorer,lax,12010,made_rope,49,07:45,rope-cottongrass
 5,100,explorer,lax,12010,region_1,49,10:00,Poppyburrow
 5,117,homebody,strict,12027,calling_start,51,06:00,thornblade
+5,108,trader,strict,12018,calling_start,52,06:00,rootwarden
+5,100,explorer,lax,12010,journey_step_escort,53,06:40,
+5,119,homebody,uncaring,12029,built_beehive,53,22:25,
+5,119,homebody,uncaring,12029,calling_start,54,08:00,bloomcaller
+5,112,palkeeper,lax,12022,built_quail_coop,55,06:00,
+5,112,palkeeper,lax,12022,calling_start,56,06:00,bloomcaller
+5,114,townsfolk,strict,12024,built_kitchen,57,17:12,
+5,114,townsfolk,strict,12024,plan_meal_cooked,57,17:12,garden-vegetable-soup
+5,116,townsfolk,uncaring,12026,village_quest_start,57,15:50,ca-v23-orchiddell
+5,116,townsfolk,uncaring,12026,calling_start,58,06:00,thornblade
+5,100,explorer,lax,12010,mulched,59,08:00,
+5,100,explorer,lax,12010,region_5,59,11:20,Windbottom
