@@ -828,3 +828,7 @@ world,bot,role,profile,seed,first,day,clock,detail
 3,61,generalist,lax,9001,village_quest_step,108,11:55,ca-v23-orchiddell
 3,66,cook,strict,9006,level_30,109,09:25,
 3,70,explorer,lax,9010,lair_boss_beaten,109,11:50,boss-lm-na-4-lair-den-of-the-great-white-owl
+3,76,mender,lax,9016,landmark_repair_start,110,13:39,Olive Press Piazza
+3,76,mender,lax,9016,job_step_order,110,22:25,
+3,76,mender,lax,9016,landmark_repair_hand,111,17:29,Olive Press Piazza
+3,66,cook,strict,9006,region_2,112,20:28,Larkbrook
