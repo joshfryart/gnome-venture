@@ -1,6 +1,12 @@
 # Changelog
 
 ## 3.0.02 (not released: on branch `claude/stop-acts-179695680723189`; bot run in progress)
+- **Gnome levels top out at 101** (Josh, 2026-12-15; bot runs: fighters reached level 2,260 and 3,088 by game day 999). New setting `max_level` (default 101, admin 2 to 1000; `gnome_max_level()`, `gnome_level_cap()`, `gnome_xp_cap()`, `gnome_at_top()` in `includes/gnome.php`).
+  - XP stops at the level-101 amount (7,398,250); no level-ups, stat points or level-up animation past it. `xp_log` and the mentor share still record what an action earned.
+  - Level-based scaling reads the capped level: `route_danger`, `easy_road_cap`, `explore_base`, `explore_level`, `action_xp_scale`.
+  - Old worlds: boot step `level_cap_3002` (marker `level_cap_v` = the cap it ran for) sets level above the cap to the cap and XP to the cap amount; stat points already earned are kept.
+  - Screens: status pill, phone bar, My Gnome card, dock plate and Now card say "Top level" with a full bar; Guide says the top level is 101. Admin Players form limits level and XP.
+  - Test: new `tests/level_cap.sh` (in CI). Not tested: MySQL, a browser.
 - **Fix: handing in a Journey chapter with a "lamps lit" task crashed** (`journey.php`, Maplewold m7, Mistmoor n4, Isles lighthouse and the like): `on_road()` was called before `roads.php` was loaded. Found by the bot run.
 - **Fix: "Walk to the way on" was offered on Trail stretches where the way on could not be reached, and only said "There is no way there from here."** Found by the bot run (deepB w02 bot 25, mender: pressed 29,778 times, game days 20 to 980; also wideA w05 bot 105, w06 bot 136). Two causes in `trail_go()` (`includes/trail_tiles.php`):
   - A shut tool gate and a fixed fight both in the only way: the gate was named only when nothing else stood in the way. Route 492 (Aurora Camp to the Den of the Great White Owl) stretch 3: the steep steps need a Hiking Staff, then the Owl; route 401 (Meadowbrook to Rose-red Canyon City) stretch 4: the dark passage needs a Glowcap Lantern, then the miniboss. Now it says "Blocked: ... Bring a ... or a better one."
