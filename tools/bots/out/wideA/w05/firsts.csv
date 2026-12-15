@@ -746,3 +746,6 @@ world,bot,role,profile,seed,first,day,clock,detail
 5,116,townsfolk,uncaring,12026,region_5,134,07:38,Windbottom
 5,106,mender,lax,12016,landmark_repair_start,135,14:22,Painted Egg House
 5,114,townsfolk,strict,12024,level_20,135,09:10,
+5,107,mender,uncaring,12017,level_40,140,20:23,
+5,109,trader,lax,12019,level_30,140,06:24,
+5,115,townsfolk,lax,12025,journey_step_escort,141,22:23,

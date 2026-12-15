@@ -345,3 +345,157 @@ world,bot,role,profile,seed,first,day,clock,detail
 8,161,explorer,uncaring,18011,place_found,7,09:50,Iciclecrest (village)
 8,163,fighter,lax,18013,calling_start,7,06:00,bloomcaller
 8,163,fighter,lax,18013,job_step_deliver,7,07:05,
+8,164,fighter,uncaring,18014,job_step_deliver,7,19:40,
+8,165,mender,strict,18015,region_1,7,07:40,Honeybrook
+8,165,mender,strict,18015,region_2,7,14:45,Larkbrook
+8,166,mender,lax,18016,job_step_hand_in,7,15:35,
+8,168,trader,strict,18018,level_5,7,06:00,
+8,168,trader,strict,18018,calling,7,11:42,seedkeeper
+8,169,trader,lax,18019,level_5,7,06:00,
+8,169,trader,lax,18019,calling,7,09:30,bloomcaller
+8,172,palkeeper,lax,18022,region_1,7,06:40,Honeybrook
+8,172,palkeeper,lax,18022,built_kitchen,7,07:10,
+8,172,palkeeper,lax,18022,stop_mended,7,13:30,Honeybrook
+8,172,palkeeper,lax,18022,job_step_deliver,7,17:20,
+8,175,townsfolk,lax,18025,level_5,7,20:05,
+8,177,homebody,strict,18027,built_snail_jar,7,12:30,
+8,179,homebody,uncaring,18029,mulched,7,06:50,
+8,160,explorer,lax,18010,stop_mended,8,07:40,Cloverholt
+8,161,explorer,uncaring,18011,mulched,8,06:00,
+8,162,fighter,strict,18012,first_delve,8,16:10,
+8,162,fighter,strict,18012,entered_delve,8,16:10,Sea-cave Smugglers' Run
+8,167,mender,uncaring,18017,job_step_deliver,8,06:30,
+8,170,trader,uncaring,18020,mulched,8,06:10,
+8,171,palkeeper,strict,18021,first_sight,8,13:35,pondmill
+8,171,palkeeper,strict,18021,built_kitchen,8,15:05,
+8,172,palkeeper,lax,18022,level_5,8,06:00,
+8,177,homebody,strict,18027,level_5,8,12:45,
+8,177,homebody,strict,18027,stop_mended,8,16:45,Poppyburrow
+8,178,homebody,lax,18028,level_5,8,06:00,
+8,178,homebody,lax,18028,calling,8,08:00,bloomcaller
+8,178,homebody,lax,18028,job_step_deliver,8,16:30,
+8,163,fighter,lax,18013,level_20,9,14:40,
+8,165,mender,strict,18015,job_step_deliver,9,07:55,
+8,167,mender,uncaring,18017,first_delve,9,06:50,
+8,167,mender,uncaring,18017,entered_delve,9,06:50,Beaverdam Tunnels
+8,167,mender,uncaring,18017,level_5,9,06:50,
+8,171,palkeeper,strict,18021,level_5,9,06:30,
+8,171,palkeeper,strict,18021,stop_mended,9,08:20,Poppyburrow
+8,172,palkeeper,lax,18022,calling,9,19:10,seedkeeper
+8,173,palkeeper,uncaring,18023,first_planting,9,16:05,
+8,175,townsfolk,lax,18025,calling,9,16:45,brewroot
+8,177,homebody,strict,18027,calling,9,13:28,wayfinder
+8,179,homebody,uncaring,18029,stop_mended,9,10:30,Cloverholt
+8,162,fighter,strict,18012,stop_mended,10,10:45,Poppyburrow
+8,164,fighter,uncaring,18014,calling_start,10,06:00,brewroot
+8,165,mender,strict,18015,level_10,10,11:45,
+8,165,mender,strict,18015,job_step_hand_in,10,12:15,
+8,171,palkeeper,strict,18021,built_snail_jar,10,08:40,
+8,173,palkeeper,uncaring,18023,first_stop_job,10,14:35,_job_work at Cloverholt
+8,173,palkeeper,uncaring,18023,soil_improved,10,14:35,
+8,173,palkeeper,uncaring,18023,mulched,10,14:35,
+8,174,townsfolk,strict,18024,left_start_region,10,19:40,to region 2
+8,174,townsfolk,strict,18024,region_2,10,19:40,Larkbrook
+8,175,townsfolk,lax,18025,stop_mended,10,08:35,Poppyburrow
+8,176,townsfolk,uncaring,18026,level_5,10,06:40,
+8,176,townsfolk,uncaring,18026,calling,10,18:25,brewroot
+8,177,homebody,strict,18027,axe_bought,10,16:03,"Mossbottom, from Poppyburrow"
+8,179,homebody,uncaring,18029,built_snail_jar,10,08:30,
+8,162,fighter,strict,18012,calling_start,11,06:00,rootwarden
+8,166,mender,lax,18016,stop_mended,11,07:00,Poppyburrow
+8,166,mender,lax,18016,level_10,11,08:39,
+8,167,mender,uncaring,18017,job_step_hand_in,11,10:30,
+8,170,trader,uncaring,18020,sleep_away_from_home,12,06:00,inn_pay at The Maplewold Market
+8,171,palkeeper,strict,18021,built_butterfly_bush,11,16:52,
+8,172,palkeeper,lax,18022,built_snail_jar,11,07:00,
+8,173,palkeeper,uncaring,18023,level_5,11,07:10,
+8,174,townsfolk,strict,18024,level_5,11,07:10,
+8,176,townsfolk,uncaring,18026,stop_mended,11,08:00,Poppyburrow
+8,177,homebody,strict,18027,made_timber-plank,11,08:40,timber-plank-birch
+8,177,homebody,strict,18027,first_craft,11,08:40,timber-plank
+8,177,homebody,strict,18027,job_step_hand_in,11,10:19,
+8,177,homebody,strict,18027,built_rain_barrel,11,18:27,
+8,179,homebody,uncaring,18029,axe_bought,11,06:00,"Mossbottom, from Cloverholt"
+8,179,homebody,uncaring,18029,made_timber-plank,11,08:40,timber-plank-birch
+8,179,homebody,uncaring,18029,first_craft,11,08:40,timber-plank
+8,161,explorer,uncaring,18011,sleep_away_from_home,13,06:00,inn_pay at Poppyburrow
+8,165,mender,strict,18015,first_planting,12,06:45,
+8,169,trader,lax,18019,job_step_hand_in,12,22:30,
+8,170,trader,uncaring,18020,first_sight,12,08:25,232-beehive
+8,170,trader,uncaring,18020,level_5,12,15:05,
+8,173,palkeeper,uncaring,18023,built_kitchen,12,07:30,
+8,177,homebody,strict,18027,built_compost_bin,12,11:11,
+8,177,homebody,strict,18027,compost_heap_fed,12,11:11,
+8,178,homebody,lax,18028,built_rain_barrel,12,07:40,
+8,179,homebody,uncaring,18029,job_step_hand_in,12,06:30,
+8,179,homebody,uncaring,18029,level_5,12,09:20,
+8,179,homebody,uncaring,18029,calling,12,22:00,wayfinder
+8,161,explorer,uncaring,18011,job_step_deliver,13,12:40,
+8,170,trader,uncaring,18020,calling,13,08:50,wayfinder
+8,170,trader,uncaring,18020,left_start_region,13,21:10,to region 2
+8,170,trader,uncaring,18020,region_2,13,21:10,Larkbrook
+8,171,palkeeper,strict,18021,calling,13,10:20,rootwarden
+8,172,palkeeper,lax,18022,region_2,13,13:35,Larkbrook
+8,177,homebody,strict,18027,pantry_added,13,06:00,
+8,179,homebody,uncaring,18029,pantry_added,13,10:10,
+8,161,explorer,uncaring,18011,left_start_region,14,12:50,to region 5
+8,161,explorer,uncaring,18011,region_5,14,12:50,Windbottom
+8,162,fighter,strict,18012,level_20,14,14:55,
+8,163,fighter,lax,18013,level_30,14,12:20,
+8,163,fighter,lax,18013,job_step_order,14,23:05,
+8,164,fighter,uncaring,18014,level_20,14,15:45,
+8,166,mender,lax,18016,first_delve,14,07:10,
+8,166,mender,lax,18016,entered_delve,14,07:10,Jaguar Root Caves
+8,167,mender,uncaring,18017,mulched,14,06:10,
+8,170,trader,uncaring,18020,job_step_deliver,14,14:30,
+8,173,palkeeper,uncaring,18023,stop_mended,14,07:00,Cloverholt
+8,173,palkeeper,uncaring,18023,built_snail_jar,14,12:00,
+8,174,townsfolk,strict,18024,calling,14,09:20,brewroot
+8,174,townsfolk,strict,18024,region_1,14,15:10,Poppyburrow
+8,178,homebody,lax,18028,job_step_order,14,16:00,
+8,179,homebody,uncaring,18029,built_rain_barrel,14,10:10,
+8,165,mender,strict,18015,soil_improved,15,18:15,
+8,165,mender,strict,18015,mulched,15,18:15,
+8,165,mender,strict,18015,pick_bought,15,18:45,"Mossbottom, from Poppyburrow"
+8,165,mender,strict,18015,axe_bought,15,18:45,"Mossbottom, from Poppyburrow"
+8,165,mender,strict,18015,stop_adopted,15,19:25,Larkbrook (area 2)
+8,166,mender,lax,18016,axe_bought,15,10:18,"Mossbottom, from Cloverholt"
+8,166,mender,lax,18016,made_building-stone,15,11:18,building-stone-flint
+8,166,mender,lax,18016,first_craft,15,11:18,building-stone
+8,166,mender,lax,18016,made_timber-plank,15,11:33,timber-plank-drift
+8,166,mender,lax,18016,journey_stage,15,12:03,chapter 22
+8,166,mender,lax,18016,journey_stage_area2,15,12:03,chapter 22
+8,167,mender,uncaring,18017,level_10,15,07:55,
+8,167,mender,uncaring,18017,job_step_order,15,07:55,
+8,175,townsfolk,lax,18025,left_start_region,15,06:49,to region 2
+8,175,townsfolk,lax,18025,region_2,15,06:49,Larkbrook
+8,178,homebody,lax,18028,built_compost_bin,15,09:15,
+8,178,homebody,lax,18028,compost_heap_fed,15,09:45,
+8,161,explorer,uncaring,18011,calling,16,23:30,bloomcaller
+8,165,mender,strict,18015,made_timber-plank,16,06:45,timber-plank-birch
+8,165,mender,strict,18015,first_craft,16,06:45,timber-plank
+8,165,mender,strict,18015,made_building-stone,16,09:45,building-stone-flint
+8,165,mender,strict,18015,journey_stage,16,11:05,chapter 22
+8,165,mender,strict,18015,journey_stage_area2,16,11:05,chapter 22
+8,166,mender,lax,18016,stop_adopted,16,11:48,Poppynook (area 2)
+8,166,mender,lax,18016,made_rope,16,12:18,rope-cottongrass
+8,171,palkeeper,strict,18021,job_step_deliver,16,07:30,
+8,173,palkeeper,uncaring,18023,calling,16,10:40,brewroot
+8,174,townsfolk,strict,18024,mulched,16,08:50,
+8,178,homebody,lax,18028,axe_bought,16,18:35,"Mossbottom, from Honeybrook"
+8,178,homebody,lax,18028,made_timber-plank,16,21:15,timber-plank-birch
+8,178,homebody,lax,18028,first_craft,16,21:15,timber-plank
+8,178,homebody,lax,18028,job_step_hand_in,16,00:15+1d,
+8,160,explorer,lax,18010,first_delve,17,17:00,
+8,160,explorer,lax,18010,entered_delve,17,17:00,Hollow Peak
+8,161,explorer,uncaring,18011,region_1,17,09:40,Honeybrook
+8,165,mender,strict,18015,journey_step_escort,17,16:35,
+8,165,mender,strict,18015,journey_step_help,17,17:35,
+8,165,mender,strict,18015,made_rope,17,18:30,rope-cottongrass
+8,173,palkeeper,uncaring,18023,built_butterfly_bush,17,09:10,
+8,176,townsfolk,uncaring,18026,left_start_region,17,06:29,to region 2
+8,176,townsfolk,uncaring,18026,region_2,17,06:29,Larkbrook
+8,176,townsfolk,uncaring,18026,region_1,17,19:49,Poppyburrow
+8,177,homebody,strict,18027,job_step_order,17,10:02,
+8,177,homebody,strict,18027,level_10,17,16:09,
+8,179,homebody,uncaring,18029,built_compost_bin,17,12:15,
