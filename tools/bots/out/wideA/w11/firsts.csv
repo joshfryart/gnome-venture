@@ -654,3 +654,15 @@ world,bot,role,profile,seed,first,day,clock,detail
 11,236,townsfolk,uncaring,24026,journey_step_defeat,46,17:15,
 11,221,explorer,uncaring,24011,journey_step_defeat,47,10:45,
 11,228,trader,strict,24018,calling_start,47,06:00,wayfinder
+11,226,mender,lax,24016,stop_tier_2,48,20:08,Windbottom (area 5)
+11,235,townsfolk,lax,24025,village_quest_start,48,06:50,ca-v23-orchiddell
+11,224,fighter,uncaring,24014,level_20,49,06:40,
+11,232,palkeeper,lax,24022,calling_start,49,06:00,seedkeeper
+11,234,townsfolk,strict,24024,pick_bought,49,07:59,"Mossbottom, from Windbottom"
+11,234,townsfolk,strict,24024,made_building-stone,49,13:29,building-stone-flint
+11,234,townsfolk,strict,24024,first_craft,49,13:29,building-stone
+11,234,townsfolk,strict,24024,journey_stage,49,14:09,chapter 22
+11,234,townsfolk,strict,24024,journey_stage_area2,49,14:09,chapter 22
+11,234,townsfolk,strict,24024,axe_bought,49,14:09,"Mossbottom, from Windbottom"
+11,234,townsfolk,strict,24024,made_timber-plank,49,17:34,timber-plank-birch
+11,220,explorer,lax,24010,level_20,50,18:20,

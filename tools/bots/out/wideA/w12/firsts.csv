@@ -344,3 +344,68 @@ world,bot,role,profile,seed,first,day,clock,detail
 12,241,generalist,lax,27001,first_delve,7,15:15,
 12,241,generalist,lax,27001,entered_delve,7,15:15,Hollow Peak
 12,242,generalist,uncaring,27002,level_5,7,11:40,
+12,242,generalist,uncaring,27002,calling,7,15:40,bloomcaller
+12,243,gardener,strict,27003,first_sight,7,07:15,pondmill
+12,243,gardener,strict,27003,built_kitchen,7,08:35,
+12,247,cook,lax,27007,job_step_deliver,7,11:10,
+12,247,cook,lax,27007,first_cook,7,18:00,meadowsweet-tea
+12,247,cook,lax,27007,first_craft,7,00:15+1d,shell-meal-spiral
+12,249,explorer,strict,27009,job_step_deliver,7,09:50,
+12,249,explorer,strict,27009,calling,7,09:50,thornblade
+12,251,explorer,uncaring,27011,sleep_away_from_home,8,06:00,inn_pay at Poppyburrow
+12,252,fighter,strict,27012,job_step_deliver,7,17:10,
+12,253,fighter,lax,27013,calling_start,7,06:00,bloomcaller
+12,253,fighter,lax,27013,lair_boss_beaten,7,22:55,boss-lm-nwe-4-lair-barrow-of-the-frost-toad
+12,255,mender,strict,27015,stop_mended,7,20:10,Honeybrook
+12,257,mender,uncaring,27017,region_1,7,12:40,Poppyburrow
+12,257,mender,uncaring,27017,job_step_deliver,7,16:35,
+12,257,mender,uncaring,27017,region_5,7,17:45,Windbottom
+12,240,generalist,strict,27000,first_delve,8,18:30,
+12,240,generalist,strict,27000,entered_delve,8,18:30,Jaguar Root Caves
+12,241,generalist,lax,27001,left_start_region,8,14:25,to region 2
+12,241,generalist,lax,27001,region_2,8,14:25,Larkbrook
+12,242,generalist,uncaring,27002,first_delve,8,07:10,
+12,242,generalist,uncaring,27002,entered_delve,8,07:10,Hollow Peak
+12,242,generalist,uncaring,27002,stop_mended,8,12:00,Poppyburrow
+12,243,gardener,strict,27003,mulched,8,17:15,
+12,244,gardener,lax,27004,stop_mended,8,07:40,Poppyburrow
+12,247,cook,lax,27007,left_start_region,8,07:30,to region 5
+12,247,cook,lax,27007,region_5,8,07:30,Windbottom
+12,247,cook,lax,27007,place_found,8,08:30,Froststead (village)
+12,247,cook,lax,27007,sleep_away_from_home,9,06:00,inn_pay at Windbottom
+12,248,cook,uncaring,27008,first_sight,8,07:10,236-wildflowers
+12,248,cook,uncaring,27008,first_craft,8,20:05,shell-meal-spiral
+12,249,explorer,strict,27009,region_1,8,16:50,Poppyburrow
+12,249,explorer,strict,27009,first_stop_job,8,17:50,_job_work at Poppyburrow
+12,254,fighter,uncaring,27014,calling,8,15:35,seedkeeper
+12,255,mender,strict,27015,job_step_deliver,8,08:30,
+12,256,mender,lax,27016,job_step_hand_in,8,16:10,
+12,257,mender,uncaring,27017,job_step_hand_in,8,11:15,
+12,258,trader,strict,27018,mulched,8,09:25,
+12,240,generalist,strict,27000,region_1,9,07:00,Poppyburrow
+12,241,generalist,lax,27001,region_1,9,06:30,Poppyburrow
+12,243,gardener,strict,27003,stop_mended,9,09:40,Poppyburrow
+12,244,gardener,lax,27004,soil_improved,9,14:23,
+12,246,cook,strict,27006,axe_bought,9,10:10,"Mossbottom, from Poppyburrow"
+12,246,cook,strict,27006,made_timber-plank,9,12:05,timber-plank-birch
+12,251,explorer,uncaring,27011,level_5,9,21:05,
+12,252,fighter,strict,27012,calling_start,9,06:00,bloomcaller
+12,253,fighter,lax,27013,level_20,9,15:25,
+12,254,fighter,uncaring,27014,lair_boss_beaten,9,22:35,boss-lm-na-4-lair-den-of-the-great-white-owl
+12,258,trader,strict,27018,stop_mended,9,07:00,Poppyburrow
+12,258,trader,strict,27018,level_5,9,08:08,
+12,259,trader,lax,27019,level_5,9,14:50,
+12,241,generalist,lax,27001,stop_mended,10,15:00,Poppyburrow
+12,241,generalist,lax,27001,job_step_hand_in,10,01:09+1d,
+12,242,generalist,uncaring,27002,first_pal_found,10,15:59,
+12,242,generalist,uncaring,27002,soil_improved,10,15:59,
+12,242,generalist,uncaring,27002,mulched,10,15:59,
+12,243,gardener,strict,27003,level_5,10,08:50,
+12,245,gardener,uncaring,27005,built_rain_barrel,10,10:35,
+12,245,gardener,uncaring,27005,pantry_added,10,10:45,
+12,246,cook,strict,27006,built_rain_barrel,10,06:30,
+12,246,cook,strict,27006,left_start_region,10,07:14,to region 2
+12,246,cook,strict,27006,region_2,10,07:14,Larkbrook
+12,246,cook,strict,27006,region_1,10,10:24,Poppyburrow
+12,246,cook,strict,27006,job_step_hand_in,10,11:44,
+12,254,fighter,uncaring,27014,calling_start,10,06:00,brewroot
