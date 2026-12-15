@@ -1,6 +1,10 @@
 # Changelog
 
 ## 3.0.03
+- **The portrait phone dock can be switched off** (Josh, 2026-12-15). Account has a new box, "Phone dock in portrait: On / Off", per player (new column `users.dock_port`, default 1 = on, added by boot step `dock_port_3003`; `dock_port_on()`, `dock_port_column()` in `includes/dock.php`). Off: a portrait phone (under 600 px wide) shows the old header, status strip, bottom bar and menu, exactly as a portrait tablet does; landscape keeps the dock either way.
+  - How: with it off, `layout.php` adds the body class `dock-noport` and loads `dock.css` only outside a portrait phone (link `media`), so no portrait dock rule applies and there is no layout jump; the dock markup carries `hidden` and `dock.js` skips its portrait drawing.
+  - Fix: on the portrait dock the last line of a page (for example an italic Sight caption) was covered by the dock's grass strip; the page now leaves 18 px more room above the dock (`dock.css`).
+  - Test: new `tests/dock_portrait_off.sh` (in CI, retried); fails on the old code.
 - **The "Perks here" sheet is short again** (Josh, 2026-12-15: "text is so long"). The Lasting marks list was one tall column of every stop you had touched, each with three empty circles. Now stops with a perk come first, as small cards (name, circles, perk names); the rest fold into one line, "N stops with no perk yet", which opens to a grid of chips. A key line says what the circles are: Repairs, Larder, Cheer, filled when that bar is full. The sheet is wider on desktop and landscape phones.
   - Fix: the sheet's close button looked doubled (the red X inside a white frame): a tap that opened a sheet left the keyboard focus frame on the X. A tap or click now focuses the sheet itself (`hubscene.js`); keyboard opening is unchanged.
   - Files: `stop_marks.php` (`mark_card_inner`), `style.css`, `hubscene.js`. Test: `tests/stop_marks.sh` (new check on the card).
