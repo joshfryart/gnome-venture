@@ -37,6 +37,7 @@ function explore_tier(int $depth): array
 function explore_base(array $u, int $fromId): int
 {
     $floor = location_min_level($fromId);
+    $u['level'] = gnome_level_cap((int)$u['level']);   // 3.0.02: stops at the top gnome level
     if (near_home($u, $fromId)) {   // v0.9.7: next to home the wilds start at the gnome's level (easy roads: a few levels below)
         $lvl = max(1, (int)$u['level'], $floor);
         return easy_roads_on($u) ? min($lvl, easy_road_cap($u)) : $lvl;
@@ -60,7 +61,8 @@ function explore_level(array $u, int $depth, array $exp = []): int
 {
     $lvl = explore_base($u, (int)($exp['from_id'] ?? 0) ?: (int)($u['location_id'] ?? 0)) + explore_offset($depth);
     $deep = (int)setting('explore_deep_from');   // v0.7.75: the deep wilds are a match for the gnome's own level, one more each step
-    if ($depth >= $deep) $lvl = max($lvl, min((int)$u['level'] + 1 + ($depth - $deep), (int)$u['level'] + 10));
+    $gl = gnome_level_cap((int)$u['level']);   // 3.0.02: the deep wilds stop growing at the top gnome level
+    if ($depth >= $deep) $lvl = max($lvl, min($gl + 1 + ($depth - $deep), $gl + 10));
     return $lvl;
 }
 

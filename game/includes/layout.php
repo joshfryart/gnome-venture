@@ -440,7 +440,8 @@ function status_strip(array $u): string
     [$pages, $total] = almanac_counts((int)$u['id']);
     $glevel = (int)q_val('SELECT p.garden_level FROM plots p JOIN users u ON u.active_plot_id = p.id WHERE u.id = ?', [$u['id']]);
     // v1.6.3: the pills are built once. A computer shows them as the old scrolling row; a phone shows one slim line (level · season · festival, stat-point badge) that opens to the same pills.
-    $lvlPill = '<span class="st lvl" title="Gnome experience">🌱 Gnome level <b>' . (int)$u['level'] . '</b> <small>(' . number_format((int)$u['xp']) . '/' . number_format(xp_for_level((int)$u['level'] + 1)) . ' XP)</small></span>';
+    $lvTop = gnome_at_top($u);   // 3.0.02: the top level (max_level) has no next level to show
+    $lvlPill = '<span class="st lvl" title="Gnome experience">🌱 Gnome level <b>' . (int)$u['level'] . '</b> <small>(' . ($lvTop ? 'Top level' : number_format((int)$u['xp']) . '/' . number_format(xp_for_level((int)$u['level'] + 1)) . ' XP') . ')</small></span>';
     require_once __DIR__ . '/health.php';
     $hpPill = $hpLine = '';
     if (hp_on()) {   // v2.3.9: health beside the level bar (live out on an adventure)
@@ -482,8 +483,9 @@ function status_strip(array $u): string
         // v1.6.3: phone line, no fold (Joshua: less info): level + small XP bar · season day + weather · festival icon · ready/stat badges
         . '<div class="stfold"><div class="stsum">'
         . $clkLine
-        . '<a class="stl" href="' . e(url('gnome.php?tab=gnome')) . '" title="Gnome level ' . (int)$u['level'] . ': ' . number_format((int)$u['xp']) . '/' . number_format(xp_for_level((int)$u['level'] + 1)) . ' XP">🌱 <b>' . (int)$u['level'] . '</b> '
-        . '<progress class="xpbar" aria-label="XP to next level" max="' . max(1, xp_for_level((int)$u['level'] + 1) - xp_for_level((int)$u['level'])) . '" value="' . max(0, min((int)$u['xp'], xp_for_level((int)$u['level'] + 1)) - xp_for_level((int)$u['level'])) . '"></progress></a>'
+        . '<a class="stl" href="' . e(url('gnome.php?tab=gnome')) . '" title="Gnome level ' . (int)$u['level'] . ': ' . ($lvTop ? 'Top level' : number_format((int)$u['xp']) . '/' . number_format(xp_for_level((int)$u['level'] + 1)) . ' XP') . '">🌱 <b>' . (int)$u['level'] . '</b> '
+        . ($lvTop ? '<progress class="xpbar" aria-label="Top level" max="1" value="1"></progress></a>'
+        : '<progress class="xpbar" aria-label="XP to next level" max="' . max(1, xp_for_level((int)$u['level'] + 1) - xp_for_level((int)$u['level'])) . '" value="' . max(0, min((int)$u['xp'], xp_for_level((int)$u['level'] + 1)) - xp_for_level((int)$u['level'])) . '"></progress></a>')
         . $hpLine
         . '<a class="stl" href="' . e(url('world.php?tab=seasons#seasons')) . '" title="' . e($hn['season_label'] . ' day ' . (int)$hn['season_day'] . ' · ' . $hn['weather_label']) . '">' . $hn['season_emoji'] . ' ' . e($hn['season_label']) . ' ' . (int)$hn['season_day'] . ' ' . $hn['weather_emoji'] . '</a>'
         . ($fest ? '<a class="stl" href="' . e(url('festival.php')) . '" aria-label="' . e($fest['name']) . ' · day ' . (int)$fest['day'] . '/' . (int)$fest['days'] . '" title="' . e($fest['name']) . ' · day ' . (int)$fest['day'] . '/' . (int)$fest['days'] . '">' . e($fest['icon']) . '</a>' : '')

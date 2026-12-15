@@ -315,6 +315,46 @@ function xp_for_level(int $level): int
     return (int)round($base * (1 + $over * (int)setting('xp_steep_percent') / 100));
 }
 
+/** 3.0.02 (Josh): the top gnome level (setting max_level, default 101). Gnome XP stops at what that level needs (gnome_xp_cap). */
+function gnome_max_level(): int
+{
+    $m = (int)setting('max_level');
+    return $m >= 2 ? $m : 101;
+}
+
+/** 3.0.02: a gnome level held to the top level, for formulas that read the level (danger, action XP), so they stop growing there. */
+function gnome_level_cap(int $level): int
+{
+    return min($level, gnome_max_level());
+}
+
+/** 3.0.02: the most gnome XP there is: what the top level needs. */
+function gnome_xp_cap(): int
+{
+    return xp_for_level(gnome_max_level());
+}
+
+/** 3.0.02: true when the gnome is at the top level (the XP bars show "Top level" instead of the XP to the next one). */
+function gnome_at_top(array $u): bool
+{
+    return (int)($u['level'] ?? 1) >= gnome_max_level();
+}
+
+/**
+ * 3.0.02 boot step: an old world's gnomes above the top level come down to it, and their XP to what that level needs.
+ * Idempotent; the marker holds the top level it was run for, so a lower max_level set later brings gnomes down again.
+ * Stat points already won above the cap are kept.
+ */
+function gnome_level_cap_boot(): void
+{
+    $max = gnome_max_level();
+    $cap = xp_for_level($max);
+    q('UPDATE users SET level = ? WHERE level > ?', [$max, $max]);
+    q('UPDATE users SET xp = ? WHERE xp > ?', [$cap, $cap]);
+    set_setting('level_cap_v', (string)$max);
+    setting('__reload__');
+}
+
 function garden_xp_for_level(int $level): int
 {
     return 40 * $level * ($level - 1);   // garden: L2 = 80, L3 = 240, L4 = 480 ...
@@ -352,13 +392,17 @@ function add_xp(int $uid, int $n, string $source = ''): ?int
         } catch (Throwable $e) { /* the log is optional */ }
     }
     // v2.4.67: add the XP in the database (two awards at once no longer overwrite each other), then claim the level-up by the old level
-    q('UPDATE users SET xp = xp + ? WHERE id = ?', [$n, $uid]);
+    // 3.0.02: XP stops at what the top level needs (gnome_xp_cap); no level past gnome_max_level()
+    $max = gnome_max_level();
+    $cap = xp_for_level($max);
+    $n = (int)$n;   // both numbers written into the SQL as integers: SQLite compares a bound parameter as text
+    q("UPDATE users SET xp = CASE WHEN xp + $n > $cap THEN $cap ELSE xp + $n END WHERE id = ?", [$uid]);
     $u = q_one('SELECT level, xp FROM users WHERE id = ?', [$uid]);
     $xp = (int)$u['xp'];
     $level = (int)$u['level'];
     $gained = 0;
     $newLevel = $level;
-    while ($xp >= xp_for_level($newLevel + 1)) {
+    while ($newLevel < $max && $xp >= xp_for_level($newLevel + 1)) {
         $newLevel++;
     }
     if ($newLevel > $level) {

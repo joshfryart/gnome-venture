@@ -22,8 +22,8 @@ function admin_resources(): array
             'fields' => [
                 'role' => ['type' => 'select', 'options' => ['player' => 'Player', 'mod' => 'Moderator', 'admin' => 'Admin']],
                 'coins' => ['type' => 'int', 'min' => 0],
-                'level' => ['type' => 'int', 'min' => 1, 'max' => 1000],
-                'xp' => ['type' => 'int', 'min' => 0],
+                'level' => ['type' => 'int', 'min' => 1, 'max' => gnome_max_level(), 'help' => 'Top level: ' . gnome_max_level() . ' (setting max_level)'],   // 3.0.02
+                'xp' => ['type' => 'int', 'min' => 0, 'max' => gnome_xp_cap()],   // 3.0.02: what the top level needs
                 'energy' => ['type' => 'int', 'min' => 0],
                 'stat_grit' => ['type' => 'int', 'label' => 'Grit', 'min' => 0, 'max' => 9999],
                 'stat_nimble' => ['type' => 'int', 'label' => 'Nimble', 'min' => 0, 'max' => 9999],

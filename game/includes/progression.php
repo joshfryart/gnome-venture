@@ -178,7 +178,7 @@ function gentle_start_village(int $villageId): bool
 function action_xp_scale(int $n, int $level): int
 {
     if ($n <= 0) return $n;
-    $over = max(0, $level - max(1, (int)setting('xp_steep_from')));
+    $over = max(0, gnome_level_cap($level) - max(1, (int)setting('xp_steep_from')));   // 3.0.02: stops growing at the top level
     return max(1, (int)round($n * (1 + $over * (int)setting('xp_action_scale_percent') / 100)));
 }
 

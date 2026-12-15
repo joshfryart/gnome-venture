@@ -180,7 +180,7 @@ function dock_status(array $u): array
         $plate['energy'] = [(int)$e, (int)$emax];
         $lo = xp_for_level((int)$u['level']);
         $hi = xp_for_level((int)$u['level'] + 1);
-        $plate['xp'] = (int)round(100 * max(0, min(1, ((int)$u['xp'] - $lo) / max(1, $hi - $lo))));
+        $plate['xp'] = gnome_at_top($u) ? 100 : (int)round(100 * max(0, min(1, ((int)$u['xp'] - $lo) / max(1, $hi - $lo))));   // 3.0.02: the top level shows a full bar
         if (gclock_on()) {
             $gs = gclock_state($u);
             $plate['time'] = sprintf('%02d:%02d', intdiv($gs['minute'], 60) % 24, $gs['minute'] % 60);
@@ -230,7 +230,8 @@ function dock_now(array $u): array
     $part('level', function () use ($u, &$you) {
         $lv = (int)$u['level']; $xp = (int)$u['xp'];
         $lo = xp_for_level($lv); $hi = xp_for_level($lv + 1);
-        $you['level'] = ['n' => $lv, 'pct' => (int)floor(100 * max(0, min(1, ($xp - $lo) / max(1, $hi - $lo)))), 'to' => max(0, $hi - $xp)];
+        $you['level'] = gnome_at_top($u) ? ['n' => $lv, 'pct' => 100, 'to' => 0, 'top' => true]   // 3.0.02: the top level (max_level): no next level
+            : ['n' => $lv, 'pct' => (int)floor(100 * max(0, min(1, ($xp - $lo) / max(1, $hi - $lo)))), 'to' => max(0, $hi - $xp)];
     });
     if ((int)($u['stat_points'] ?? 0) > 0) $you['stats'] = ['n' => (int)$u['stat_points'], 'href' => url('gnome.php?tab=stats')];
     $part('today', function () use ($u, $clock, &$today) {

@@ -696,6 +696,7 @@ function settings_schema(): array
         'regrow_yield_percent' => ['label' => 'Perennials: harvests after the first give this % of the crop', 'type' => 'int', 'default' => '75', 'min' => 1, 'max' => 100],
         'regrow_xp_percent'  => ['label' => 'Perennials: harvests after the first give this % of the XP', 'type' => 'int', 'default' => '60', 'min' => 0, 'max' => 100],
         'xp_steep_from'      => ['label' => 'Gnome levels: from this level on, each level needs extra XP', 'type' => 'int', 'default' => '10', 'min' => 1, 'max' => 1000],
+        'max_level'          => ['label' => 'Gnome levels: the top level (XP stops at what this level needs; gnomes above it come down to it)', 'type' => 'int', 'default' => '101', 'min' => 2, 'max' => 1000],   // 3.0.02 (Josh): a cap, so fighters no longer level without limit
         'xp_steep_percent'   => ['label' => 'Gnome levels: extra XP needed per level past that point (%)', 'type' => 'int', 'default' => '15', 'min' => 0, 'max' => 1000],   // v0.9.1: 10 -> 20
         // v0.9.7 mid/late game: action XP, easy roads, quick walks on roads far below you
         'xp_action_scale_percent' => ['label' => 'Gnome levels: action XP (harvest, cook, craft, fight): extra % per gnome level past the XP-steep level (quest, chapter and milestone XP are not scaled)', 'type' => 'int', 'default' => '9', 'min' => 0, 'max' => 1000],

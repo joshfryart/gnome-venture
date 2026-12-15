@@ -720,7 +720,7 @@
         : card(et, ev, bar(pct(e.n, e.max)), line ? esc(line) : '');
     }
     if (y.hp) h += card('❤️ Health', num(y.hp[0]) + ' / ' + num(y.hp[1]), bar(pct(y.hp[0], y.hp[1]), 'h'), y.hp[0] < y.hp[1] ? 'A meal or a rest heals' : '');
-    if (y.level) h += card('🌱 Level ' + y.level.n, y.level.pct + '%', bar(y.level.pct, 'x'), y.level.to > 0 ? num(y.level.to) + ' XP to Level ' + (y.level.n + 1) : '');
+    if (y.level) h += card('🌱 Level ' + y.level.n, y.level.pct + '%', bar(y.level.pct, 'x'), y.level.top ? 'Top level' : y.level.to > 0 ? num(y.level.to) + ' XP to Level ' + (y.level.n + 1) : '');
     if (y.stats) h += srow({ icon: '✨', title: y.stats.n + ' stat point' + (y.stats.n === 1 ? '' : 's'), href: y.stats.href, hot: true });
     var c1 = h ? '<div><h4>You</h4>' + h + '</div>' : '';
     h = '';

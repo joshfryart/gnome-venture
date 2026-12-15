@@ -173,7 +173,7 @@ endif; ?>
 <?php if ($tab === 'gnome'): ?>
 <section class="box gnomecard" aria-label="Your gnome">
   <p class="gcrank"><?= $u['title'] ? '“' . e($u['title']) . '” · ' : '' ?><?= $u['calling'] ? e(CALLINGS[$u['calling']][0]) . ' · ' : '' ?>Garden gnome<?= $home ? ' of ' . e($home['gnomish_name']) : '' ?></p>
-  <p class="gclevel">🎩 <b>Level <?= (int)$u['level'] ?></b> · <?= number_format((int)$u['xp']) ?>/<?= number_format(xp_for_level((int)$u['level'] + 1)) ?> XP</p>
+  <p class="gclevel">🎩 <b>Level <?= (int)$u['level'] ?></b> · <?= gnome_at_top($u) ? 'Top level (' . number_format((int)$u['xp']) . ' XP)' : number_format((int)$u['xp']) . '/' . number_format(xp_for_level((int)$u['level'] + 1)) . ' XP' ?></p>
   <p class="gcline">🏡 <?= count($gardens) ?>/<?= max_gardens($u) ?> garden<?= max_gardens($u) === 1 ? '' : 's' ?><?= $slim ? '' : ' · ⚡ ' . (int)$u['energy'] . '/' . max_energy($u) . ' energy' ?></p>
   <?php if ($slim && ($fx = active_effects($u))): ?><p class="gcline hs-boosts"><?php foreach (array_slice($fx, 0, 3) as $fx1): [$fi, $fn, $fw] = $fx1; ?><span><b><?= e($fi . ' ' . $fw) ?></b> <?= e(effect_left($fx1)) ?></span> <?php endforeach; ?><a href="<?= e($gurl('stats', [], '#effects')) ?>">All boosts</a></p><?php endif; ?>
   <?php if (!is_guest($u)) echo hp_card_html($u); ?>

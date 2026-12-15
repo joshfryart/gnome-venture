@@ -142,7 +142,7 @@ function easy_roads_on(array $u): bool
 /** v0.9.7: the top level an easy road lets near-home encounters reach: easy_roads_gap below the gnome, never under 1. */
 function easy_road_cap(array $u): int
 {
-    return max(1, (int)$u['level'] - (int)setting('easy_roads_gap'));
+    return max(1, gnome_level_cap((int)$u['level']) - (int)setting('easy_roads_gap'));
 }
 
 /** v0.9.7: is this place near home for the gnome: a safe base (town, hub, haven, a village with their garden) or their home village? */
@@ -164,6 +164,7 @@ function route_danger(array $u, array $route): array
 {
     // v0.7.43: never easier than the recommended level of the region the path is in (the far end, for roads between regions)
     $floor = max(location_min_level((int)$route['a_id']), location_min_level((int)$route['b_id']));
+    $u['level'] = gnome_level_cap((int)$u['level']);   // 3.0.02: danger that follows the gnome stops at the top level
     if (!(int)$route['fixed'] && (near_home($u, (int)$route['a_id']) || near_home($u, (int)$route['b_id']))) {   // v0.9.7
         $lvl = max(1, (int)$u['level'], $floor);
         if (easy_roads_on($u)) $lvl = min($lvl, easy_road_cap($u));
