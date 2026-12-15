@@ -2642,3 +2642,12 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 7,140,trader,uncaring,15020,133,inn_pay,1515,01:15,142,142,A short night in a proper bed. A new day  with about 79% of a full rest. Day 134  06:00 (+,79,142,142,ok
 7,141,palkeeper,strict,15021,133,inn_chores,1170,19:30,122,122,You swept and stacked all evening  then slept well. A new day: energy full. Day 134  06:00,100,122,122,ok
 7,142,palkeeper,lax,15022,133,inn_pay,1470,00:30,111,111,A short night in a proper bed. A new day  with about 91% of a full rest. Day 134  06:00 (+,91,111,111,ok
+7,143,palkeeper,uncaring,15023,133,inn_chores,1490,00:50,101,101,A short night after the chores. A new day  with about 36% of a full rest. Day 134  06:00 (,36,101,101,ok
+7,144,townsfolk,strict,15024,133,inn_pay,1170,19:30,122,122,A proper bed. A new day: energy full. Day 134  06:00 (+10 h 30 min) · ⚡ 122 → 122 (+0),100,122,122,ok
+7,145,townsfolk,lax,15025,133,inn_pay,1470,00:30,117,117,A short night in a proper bed. A new day  with about 91% of a full rest. Day 134  06:00 (+,91,117,117,ok
+7,146,townsfolk,uncaring,15026,133,inn_pay,1495,00:55,132,132,A short night in a proper bed. A new day  with about 84% of a full rest. Day 134  06:00 (+,84,132,132,ok
+7,147,homebody,strict,15027,133,inn_pay,1175,19:35,114,114,A proper bed. A new day: energy full. Day 134  06:00 (+10 h 25 min) · ⚡ 114 → 114 (+0),100,114,114,ok
+7,148,homebody,lax,15028,133,home_sleep,1535,01:35,109,142,A short night in bed. A new day  with about 73% of a full rest. Day 134  06:00 (+4 h 25 mi,73,109,109,ok
+7,149,homebody,uncaring,15029,133,inn_chores,1485,00:45,112,112,A short night after the chores. A new day  with about 37% of a full rest. Day 134  06:00 (,37,112,112,ok
+7,150,generalist,strict,18000,133,inn_pay,1316,21:56,77,182,A proper bed. A new day: energy full. Day 134  06:00 (+8 h 4 min) · ⚡ 77 → 182 (+105),100,182,182,ok
+7,151,generalist,lax,18001,133,inn_pay,1523,01:23,153,171,A short night in a proper bed. A new day  with about 76% of a full rest. Day 134  06:00 (+,76,153,153,ok

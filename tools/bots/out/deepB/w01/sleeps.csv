@@ -9099,3 +9099,17 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 1,17,palkeeper,lax,2017,910,inn_chores,1520,01:20,297,297,A short night after the chores. A new day  with about 27% of a full rest. Day 911  06:00 (,27,297,297,ok
 1,18,townsfolk,lax,2018,910,inn_pay,1470,00:30,451,451,A short night in a proper bed. A new day  with about 91% of a full rest. Day 911  06:00 (+,91,451,451,ok
 1,19,homebody,lax,2019,910,home_sleep,1530,01:30,218,218,A short night in bed. A new day  with about 75% of a full rest. Day 911  06:00 (+4 h 30 mi,75,218,218,ok
+1,10,generalist,lax,2010,911,inn_pay,1472,00:32,899,903,A short night in a proper bed. A new day  with about 91% of a full rest. Day 912  06:00 (+,91,899,899,ok
+1,11,gardener,lax,2011,911,home_sleep,1505,01:05,455,455,A short night in bed. A new day  with about 81% of a full rest. Day 912  06:00 (+4 h 55 mi,81,455,455,ok
+1,12,cook,lax,2012,911,inn_pay,1515,01:15,269,479,A short night in a proper bed. A new day  with about 79% of a full rest. Day 912  06:00 (+,79,378,378,ok
+1,13,explorer,lax,2013,911,inn_pay,1535,01:35,716,716,A short night in a proper bed. A new day  with about 73% of a full rest. Day 912  06:00 (+,73,716,716,ok
+1,14,fighter,lax,2014,911,inn_pay,1537,01:37,13729,14102,A short night in a proper bed. A new day  with about 73% of a full rest. Day 912  06:00 (+,73,13729,13729,ok
+1,15,mender,lax,2015,911,inn_pay,1566,02:06,746,761,A short night in a proper bed. A new day  with about 65% of a full rest. Day 912  06:00 (+,65,746,746,ok
+1,16,trader,lax,2016,911,inn_pay,1460,00:20,508,508,A short night in a proper bed. A new day  with about 94% of a full rest. Day 912  06:00 (+,94,508,508,ok
+1,17,palkeeper,lax,2017,911,inn_chores,1500,01:00,294,297,A short night after the chores. A new day  with about 33% of a full rest. Day 912  06:00 (,33,294,294,ok
+1,18,townsfolk,lax,2018,911,inn_pay,1552,01:52,451,451,A short night in a proper bed. A new day  with about 68% of a full rest. Day 912  06:00 (+,68,451,451,ok
+1,19,homebody,lax,2019,911,home_sleep,1470,00:30,218,218,A short night in bed. A new day  with about 91% of a full rest. Day 912  06:00 (+5 h 30 mi,91,218,218,ok
+1,10,generalist,lax,2010,912,inn_pay,1464,00:24,899,903,A short night in a proper bed. A new day  with about 93% of a full rest. Day 913  06:00 (+,93,899,899,ok
+1,11,gardener,lax,2011,912,home_sleep,1440,00:00,455,455,You sleep soundly. A new day: energy full. Day 913  06:00 (+6 h) · ⚡ 455 → 455 (+0),100,455,455,ok
+1,12,cook,lax,2012,912,inn_pay,1450,00:10,476,479,A short night in a proper bed. A new day  with about 97% of a full rest. Day 913  06:00 (+,97,476,476,ok
+1,13,explorer,lax,2013,912,inn_pay,1469,00:29,716,716,A short night in a proper bed. A new day  with about 91% of a full rest. Day 913  06:00 (+,91,716,716,ok
