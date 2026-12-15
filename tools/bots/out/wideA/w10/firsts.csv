@@ -712,3 +712,21 @@ world,bot,role,profile,seed,first,day,clock,detail
 10,207,homebody,strict,21027,calling_start,51,06:00,rootwarden
 10,208,homebody,lax,21028,hybrid_seed_found,51,16:05,hybrid seeds so far: 1
 10,214,gardener,lax,24004,calling_start,51,06:00,rootwarden
+10,216,cook,strict,24006,built_beehive,52,18:51,
+10,202,palkeeper,lax,21022,calling_start,53,06:00,rootwarden
+10,204,townsfolk,strict,21024,made_timber-plank,53,13:25,timber-plank-birch
+10,210,generalist,strict,24000,job_step_finish,53,11:20,
+10,212,generalist,uncaring,24002,compost_heap_fed,53,07:33,
+10,218,cook,uncaring,24008,hybrid_seed_found,53,06:00,hybrid seeds so far: 2
+10,200,trader,uncaring,21020,calling_start,54,06:00,brewroot
+10,212,generalist,uncaring,24002,stop_tier_1,55,09:35,Meadowmere (area 2)
+10,212,generalist,uncaring,24002,stop_handed_back,55,09:45,Meadowmere
+10,218,cook,uncaring,24008,calling_start,55,06:00,thornblade
+10,212,generalist,uncaring,24002,village_quest_step,56,22:25,ca-v22-frondthorpe
+10,216,cook,strict,24006,job_step_order,56,07:40,
+10,211,generalist,lax,24001,job_step_deliver,57,17:00,
+10,214,gardener,lax,24004,built_rain_barrel,57,14:29,
+10,214,gardener,lax,24004,built_worm_farm,58,08:30,
+10,218,cook,uncaring,24008,job_step_order,58,15:05,
+10,204,townsfolk,strict,21024,village_quest_start,59,08:00,ca-v23-orchiddell
+10,208,homebody,lax,21028,built_compost_bin,59,14:30,

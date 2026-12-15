@@ -743,3 +743,6 @@ world,bot,role,profile,seed,first,day,clock,detail
 9,196,mender,lax,21016,level_30,53,17:27,
 9,180,generalist,strict,21000,level_20,55,17:10,
 9,182,generalist,uncaring,21002,journey_step_deliver,55,13:50,
+9,184,gardener,lax,21004,calling_start,55,06:00,brewroot
+9,186,cook,strict,21006,job_step_order,56,06:15,
+9,188,cook,uncaring,21008,job_step_order,56,21:40,

@@ -681,3 +681,7 @@ world,bot,role,profile,seed,first,day,clock,detail
 8,160,explorer,lax,18010,level_20,70,07:00,
 8,179,homebody,uncaring,18029,job_step_order,70,06:00,
 8,167,mender,uncaring,18017,level_30,73,16:00,
+8,178,homebody,lax,18028,level_20,73,06:00,
+8,168,trader,strict,18018,job_step_order,74,15:27,
+8,169,trader,lax,18019,level_20,74,11:00,
+8,161,explorer,uncaring,18011,village_quest_step,75,21:25,ca-v23-orchiddell

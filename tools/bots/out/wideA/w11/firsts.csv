@@ -305,3 +305,73 @@ world,bot,role,profile,seed,first,day,clock,detail
 11,222,fighter,strict,24012,job_step_deliver,5,12:40,
 11,222,fighter,strict,24012,calling,5,12:40,thornblade
 11,223,fighter,lax,24013,lair_boss_beaten,5,09:00,boss-lm-na-4-lair-den-of-the-great-white-owl
+11,224,fighter,uncaring,24014,level_10,5,18:25,
+11,226,mender,lax,24016,job_step_hand_in,5,09:50,
+11,227,mender,uncaring,24017,region_1,5,14:45,Poppyburrow
+11,227,mender,uncaring,24017,region_5,5,22:15,Windbottom
+11,230,trader,uncaring,24020,place_found,5,06:20,Mossgate (village)
+11,230,trader,uncaring,24020,job_step_hand_in,5,11:00,
+11,220,explorer,lax,24010,left_start_region,6,07:10,to region 2
+11,220,explorer,lax,24010,region_2,6,07:10,Larkbrook
+11,220,explorer,lax,24010,level_5,6,07:40,
+11,222,fighter,strict,24012,job_step_hand_in,6,08:55,
+11,222,fighter,strict,24012,level_10,6,12:55,
+11,222,fighter,strict,24012,first_delve,6,18:05,
+11,222,fighter,strict,24012,entered_delve,6,18:05,Sea-cave Smugglers' Run
+11,224,fighter,uncaring,24014,first_lair,6,08:40,
+11,224,fighter,uncaring,24014,entered_lair,6,08:40,Den of the Great White Owl
+11,229,trader,lax,24019,first_planting,6,18:45,
+11,229,trader,lax,24019,soil_improved,6,21:05,
+11,230,trader,uncaring,24020,mulched,6,06:00,
+11,230,trader,uncaring,24020,stop_mended,6,09:20,Cloverholt
+11,236,townsfolk,uncaring,24026,left_start_region,6,15:30,to region 5
+11,236,townsfolk,uncaring,24026,region_5,6,15:30,Windbottom
+11,238,homebody,lax,24028,stop_mended,6,14:50,Honeybrook
+11,239,homebody,uncaring,24029,built_kitchen,6,06:10,
+11,239,homebody,uncaring,24029,stop_mended,6,07:10,Cloverholt
+11,239,homebody,uncaring,24029,job_step_deliver,6,07:10,
+11,239,homebody,uncaring,24029,mulched,6,07:10,
+11,239,homebody,uncaring,24029,place_found,6,09:30,Mossgate (village)
+11,221,explorer,uncaring,24011,stop_mended,7,12:30,Cloverholt
+11,224,fighter,uncaring,24014,calling,7,07:40,rootwarden
+11,224,fighter,uncaring,24014,first_delve,7,20:10,
+11,224,fighter,uncaring,24014,entered_delve,7,20:10,Hollow Peak
+11,227,mender,uncaring,24017,job_step_deliver,7,00:30+1d,
+11,230,trader,uncaring,24020,job_step_deliver,7,08:05,
+11,230,trader,uncaring,24020,sleep_away_from_home,8,06:00,inn_pay at The Maplewold Market
+11,233,palkeeper,uncaring,24023,job_step_deliver,7,11:55,
+11,233,palkeeper,uncaring,24023,first_sight,7,15:05,236-wildflowers
+11,235,townsfolk,lax,24025,level_5,7,06:50,
+11,236,townsfolk,uncaring,24026,level_5,7,07:10,
+11,238,homebody,lax,24028,built_snail_jar,7,06:30,
+11,239,homebody,uncaring,24029,jigsaw_solved_advanced,7,11:00,jig-mistmoor in 672 s
+11,239,homebody,uncaring,24029,puzzle_pal_released,7,11:00,jig-mistmoor
+11,220,explorer,lax,24010,calling,8,09:50,bloomcaller
+11,222,fighter,strict,24012,first_lair,8,13:20,
+11,222,fighter,strict,24012,entered_lair,8,13:20,Den of the Great White Owl
+11,222,fighter,strict,24012,lair_boss_beaten,8,13:20,boss-lm-na-4-lair-den-of-the-great-white-owl
+11,223,fighter,lax,24013,calling_start,8,06:00,wayfinder
+11,223,fighter,lax,24013,job_step_deliver,8,17:05,
+11,225,mender,strict,24015,stop_mended,8,19:55,Honeybrook
+11,226,mender,lax,24016,stop_mended,8,07:00,Honeybrook
+11,229,trader,lax,24019,mulched,8,10:00,
+11,229,trader,lax,24019,level_5,8,10:40,
+11,234,townsfolk,strict,24024,stop_mended,8,07:30,Honeybrook
+11,234,townsfolk,strict,24024,left_start_region,8,12:00,to region 5
+11,234,townsfolk,strict,24024,region_5,8,12:00,Windbottom
+11,234,townsfolk,strict,24024,level_5,8,18:40,
+11,235,townsfolk,lax,24025,calling,8,06:00,brewroot
+11,239,homebody,uncaring,24029,jigsaw_solved_expert,8,08:20,jig-olivewhistle in 1296 s
+11,239,homebody,uncaring,24029,first_pal_found,8,17:20,
+11,227,mender,uncaring,24017,level_10,9,12:10,
+11,227,mender,uncaring,24017,job_step_hand_in,9,18:40,
+11,228,trader,strict,24018,stop_mended,9,07:50,Poppyburrow
+11,228,trader,strict,24018,mulched,9,08:54,
+11,228,trader,strict,24018,level_5,9,10:17,
+11,228,trader,strict,24018,left_start_region,9,10:27,to region 2
+11,228,trader,strict,24018,region_2,9,10:27,Larkbrook
+11,228,trader,strict,24018,region_1,9,14:47,Poppyburrow
+11,228,trader,strict,24018,job_step_deliver,9,17:45,
+11,229,trader,lax,24019,calling,9,15:20,seedkeeper
+11,231,palkeeper,strict,24021,level_5,9,07:40,
+11,235,townsfolk,lax,24025,sleep_away_from_home,10,06:00,inn_pay at Poppyburrow
