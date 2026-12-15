@@ -612,3 +612,6 @@ world,bot,role,profile,seed,first,day,clock,detail
 11,227,mender,uncaring,24017,first_lair,35,10:00,
 11,227,mender,uncaring,24017,entered_lair,35,10:00,Smokecap Caldera
 11,227,mender,uncaring,24017,lair_boss_beaten,35,10:00,boss-lm-ca-4-lair-smokecap-caldera
+11,220,explorer,lax,24010,soil_improved,36,11:08,
+11,220,explorer,lax,24010,mulched,36,11:08,
+11,222,fighter,strict,24012,job_step_order,36,12:47,
