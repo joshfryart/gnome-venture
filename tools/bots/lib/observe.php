@@ -144,6 +144,43 @@ function gvb_eval_shop(array $req): array
     try { if ($tx && db()->inTransaction()) db()->rollBack(); } catch (Throwable $e) {}
     return $out;
 }
+/** The townsfolk orders this gnome can fill from where it stands (its own town's board when it is in a market town or the hub, and Mossbottom's from anywhere), as the
+ *  boards show them: not yet filled, of a kind a trader can bring (crops, preserves, dishes, dried flowers). Each: [town, hub, npc, kind, item, qty, have, enough, coins,
+ *  days left, cut flower (dried orders: the cut flower that dries into it), cut flowers held]. Also the drying rack (bundles hanging, ready, racks, stems a rack) and what is drying,
+ *  and the reachable shelves that stock an order's goods: [shop, stock row, item, price, left]. Read only. */
+function gvb_eval_orders(array $req): array
+{
+    $u = current_user(); if (!$u) return [];
+    if (setting('orders_on') !== '1') return ['orders' => [], 'src' => [], 'rack' => [0, 0, 0, 0], 'drying' => []];
+    foreach (['world.php', 'adventure.php', 'town_social.php', 'flowers.php'] as $f) require_once APP_ROOT . '/includes/' . $f;
+    $uid = (int)$u['id']; $out = ['orders' => [], 'src' => [], 'rack' => [0, 0, 0, 0], 'drying' => []];
+    $tx = false; try { if (!db()->inTransaction()) { db()->beginTransaction(); $tx = true; } } catch (Throwable $e) {}
+    register_shutdown_function(function () use ($tx) { try { if ($tx && db()->inTransaction()) db()->rollBack(); } catch (Throwable $e) {} });
+    $towns = [[HUB_REGION, true]];
+    try { $node = player_node($u); if (in_array($node['kind'] ?? '', ['market', 'hub'], true) && player_location($u) !== HUB_REGION) $towns[] = [player_location($u), false]; } catch (Throwable $e) {}
+    $cuts = []; try { foreach (orders_pools()['flower'] as $fl) $cuts['Dried ' . $fl['pname']] = (int)$fl['id']; } catch (Throwable $e) {}
+    $want = [];
+    foreach ($towns as [$town, $hub]) {
+        try { $board = orders_board($town); } catch (Throwable $e) { continue; }
+        foreach ($board as ['npc' => $n, 'o' => $o]) {
+            if (!in_array($o['kind'], ['crop', 'preserve', 'dish', 'dried'], true) || order_done($uid, (int)$n['id'], (int)$o['cycle'])) continue;
+            $c = order_check($uid, $o);
+            if (!$c['enough'] && $c['note'] !== '' && $c['have'] > 0) continue;   // held but not good enough (a quality bar): nothing to bring
+            $cut = $o['kind'] === 'dried' ? (int)($cuts[$o['item_name']] ?? 0) : 0;
+            $cutHave = $cut ? (int)q_val('SELECT qty FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, $cut]) : 0;
+            $out['orders'][] = [$town, $hub ? 1 : 0, (int)$n['id'], (string)$o['kind'], (int)$o['item_id'], (int)$o['qty'], (int)$c['have'], $c['enough'] ? 1 : 0, (int)$o['coins'], (int)$o['days_left'], $cut, $cutHave];
+            if (!$c['enough']) $want[$cut ?: (int)$o['item_id']] = 1;
+        }
+    }
+    try { $out['rack'] = [dry_busy($uid), dry_ready_count($uid), (int)setting('dry_racks'), (int)setting('dry_per_rack')]; foreach (dry_list($uid) as $r) $out['drying'][(int)$r['item_id']] = ($out['drying'][(int)$r['item_id']] ?? 0) + (int)$r['qty']; } catch (Throwable $e) {}
+    unset($want[0], $want[-1]);
+    if ($want) foreach (q('SELECT st.id, st.shop_id, st.item_id, st.current_price, st.current_stock, s.location_id FROM shop_stock st JOIN shops s ON s.id = st.shop_id WHERE s.open = 1 AND st.current_stock > 0 AND st.item_id IN (' . implode(',', array_map('intval', array_keys($want))) . ') ORDER BY st.id')->fetchAll() as $r) {
+        try { if (!shop_reachable($u, q_one('SELECT * FROM shops WHERE id = ?', [(int)$r['shop_id']]))) continue; $p = shop_price($u, (int)$r['current_price'], (int)$r['shop_id'], (int)$r['item_id']); } catch (Throwable $e) { continue; }
+        $out['src'][] = [(int)$r['shop_id'], (int)$r['id'], (int)$r['item_id'], $p, (int)$r['current_stock']];
+    }
+    try { if ($tx && db()->inTransaction()) db()->rollBack(); } catch (Throwable $e) {}
+    return $out;
+}
 function gvb_eval_checkpoint(array $req): array { try { db()->exec('PRAGMA wal_checkpoint(TRUNCATE)'); return ['ok' => 1]; } catch (Throwable $e) { return ['ok' => 0, 'err' => $e->getMessage()]; } }
 
 /** What the Seal plan needs to know, as the game's own pages show it (Wren's Standing page, the Journey chapters, the stop cards, the map): read only.

@@ -553,6 +553,56 @@ function gvb_a_town(GvbBot $b): Generator
     $res = yield from gvb_submit_filled($b, $f, $bt, $key, $extra);
     return $res['ok'];
 }
+/**
+ * The trader's orders: what a sensible trading gnome does with the townsfolk orders on the boards it can reach (Mossbottom's from anywhere, its own town's in a market town).
+ * Orders pay orders_pay_percent (150%) of the goods' base price and more for harder ones, where a shop pays 45-80% of it and sells for about 100-140%: so goods an order
+ * asks for are kept back from the shop, a filled order is delivered, dried flowers on the rack are taken down, and an order's goods (or the cut flowers a dried-flower order
+ * needs) are bought off a reachable shelf only when the order pays at least 1.4 times what they cost. Returns ['did', 'hold' => [item => qty], 'buy' => [] or [shop, stock row, item, qty, qty to hang to dry]].
+ */
+function gvb_trader_orders(GvbBot $b, GvbMap $map): Generator
+{
+    $out = ['did' => false, 'hold' => [], 'buy' => []];
+    $o = yield from $b->evalReq('gvb_eval_orders');
+    if (!is_array($o) || !isset($o['orders'])) return $out;
+    if (($o['rack'][1] ?? 0) > 0) {   // dry bundles ready: take them down (the order check below then sees them)
+        $r = yield from $b->post('inventory.php?tab=arrange&t=dry', ['do' => 'dry_all'], 'arrange:dry_all');
+        if ($r['ok']) { $out['did'] = true; $o = yield from $b->evalReq('gvb_eval_orders'); if (!is_array($o) || !isset($o['orders'])) return $out; }
+    }
+    $racksFree = max(0, (int)($o['rack'][2] ?? 0) - (int)($o['rack'][0] ?? 0)); $perRack = max(1, (int)($o['rack'][3] ?? 1));
+    $src = []; foreach ($o['src'] ?? [] as [$shop, $stock, $iid, $price, $left]) if (isset($map->shops[$shop]) && (!isset($src[$iid]) || $price < $src[$iid][2])) $src[$iid] = [$shop, $stock, $price, $left];   // cheapest reachable shelf per item
+    $coins = $b->coins();
+    foreach ($o['orders'] as [$town, $hub, $npc, $kind, $iid, $qty, $have, $enough, $pay, $daysLeft, $cut, $cutHave]) {
+        if ($enough) {
+            $res = yield from $b->post('town.php' . ($hub ? '?hub=1' : ''), ['do' => 'order', 'npc' => (string)$npc] + ($hub ? ['hub' => '1'] : []), 'town:order');
+            if ($res['ok']) { $out['did'] = true; $b->rec?->first($b, 'trader_order_' . $kind); continue; }
+        }
+        if (!$cut) {   // crops, preserves, dishes: kept back from the shop; bought only off a shelf
+            if ($iid <= 0) continue;
+            $out['hold'][$iid] = ($out['hold'][$iid] ?? 0) + $qty;
+            $need = $qty - $have;
+            if ($out['buy'] || !isset($src[$iid])) continue;
+            [$shop, $stock, $price, $left] = $src[$iid];
+            if ($need < 1 || $need > $left || $price * $need * 10 > $pay * 7 || $price * $need > $coins - 60) continue;   // worth it: the order pays at least 1.4x the goods
+            $out['buy'] = [$shop, $stock, $iid, $need, 0];
+            continue;
+        }
+        // dried flowers: cut flowers hang one sleep on the rack (dry_hours); what is drying or held already counts
+        $need = max(0, $qty - $have - (int)($o['drying'][$cut] ?? 0));
+        $useCut = min($cutHave, $need); $buyN = $need - $useCut;
+        if ($useCut > 0) $out['hold'][$cut] = ($out['hold'][$cut] ?? 0) + $useCut;
+        if ($need < 1 || $racksFree < 1 || $daysLeft < 3 || $need > $perRack) continue;   // a free rack and the time to dry and come back
+        if ($buyN < 1) {   // all held: hang them now
+            $res = yield from $b->post('inventory.php?tab=arrange&t=dry', ['do' => 'dry', 'item_id' => (string)$cut, 'qty' => (string)$need], 'arrange:dry');
+            if ($res['ok']) { $out['did'] = true; $racksFree--; $b->rec?->first($b, 'trader_dry_for_order'); }
+            continue;
+        }
+        if ($out['buy'] || !isset($src[$cut])) continue;
+        [$shop, $stock, $price, $left] = $src[$cut];
+        if ($buyN > $left || $price * $buyN * 10 > $pay * 7 || $price * $buyN > $coins - 60) continue;
+        $out['buy'] = [$shop, $stock, $cut, $buyN, $need];
+    }
+    return $out;
+}
 function gvb_a_shop(GvbBot $b, GvbMap $map, string $mode = 'both'): Generator
 {
     if ($b->onRoad()) return false;
@@ -560,7 +610,10 @@ function gvb_a_shop(GvbBot $b, GvbMap $map, string $mode = 'both'): Generator
     $ids = []; foreach ($map->shops as $id => [$loc, $type]) if ($loc === $here) $ids[] = $id;
     if (!$ids || $b->rnd(5) === 0) foreach ($map->shops as $id => [$loc, $type]) if (($map->locs[$loc]['k'] ?? '') === 'hub') $ids[] = $id;   // Mossbottom's shops can be used from anywhere (the place bar's Mossbottom tab)
     if (!$ids) return false;
-    $sid = $b->pick($ids); $did = false; $type = $map->shops[$sid][1];
+    $sid = $b->pick($ids); $did = false;
+    $tr = ['hold' => [], 'buy' => []];
+    if ($b->role === 'trader') { $tr = yield from gvb_trader_orders($b, $map); $did = $tr['did']; if ($tr['buy']) $sid = $tr['buy'][0]; }   // an order's goods on a reachable shelf: that shop
+    $type = $map->shops[$sid][1];
     yield from $b->get('shop.php?id=' . $sid);   // walking in: the page itself restocks the shelves when the shop's timer has run out (shop_restock is called by the page view only)
     $s = yield from $b->evalReq('gvb_eval_shop', ['shop' => $sid]);
     if (!is_array($s) || empty($s['open'])) return false;
@@ -572,7 +625,7 @@ function gvb_a_shop(GvbBot $b, GvbMap $map, string $mode = 'both'): Generator
         foreach ($s['sell'] as $srow) {
             [$iid, $have, $each, $base, $cat] = $srow;
             if (in_array($srow[5] ?? '', $planKeep, true) || !empty($b->mem['plan_meals'][(int)$iid])) continue;   // what a plan of the bot's own needs is not sold
-            $spare = $have - ($keep[$cat] ?? 99);
+            $spare = $have - max($keep[$cat] ?? 99, (int)($tr['hold'][(int)$iid] ?? 0));   // the trader keeps what an open order on a board it can reach asks for
             if ($spare <= 0 || $each <= 0) continue;
             if ($b->role === 'trader' && $base > 0) {   // the trader sells a thing only when today's price is at least what it has usually seen for that kind of thing
                 $pct = $each / $base; $avg = (float)($b->mem['pct'][$cat] ?? $pct);
@@ -583,13 +636,21 @@ function gvb_a_shop(GvbBot $b, GvbMap $map, string $mode = 'both'): Generator
         }
         if ($qty) { $res = yield from $b->post('shop.php?id=' . $sid . '&tab=sell', ['do' => 'sell', 'qty' => $qty], 'shop:sell'); $did = $did || $res['ok']; }
     }
+    if ($tr['buy'] && $tr['buy'][0] === $sid) {   // the trader: an order's goods, bought only when the order pays well over what they cost
+        [, $stockId, $iid, $n, $toDry] = $tr['buy'];
+        $res = yield from $b->post('shop.php?id=' . $sid, ['do' => 'buy', 'qty' => [$stockId => (string)$n]], 'shop:buy:' . $type);
+        $did = $did || $res['ok'];
+        if ($res['ok'] && $toDry) { $r2 = yield from $b->post('inventory.php?tab=arrange&t=dry', ['do' => 'dry', 'item_id' => (string)$iid, 'qty' => (string)$toDry], 'arrange:dry'); if ($r2['ok']) $b->rec?->first($b, 'trader_dry_for_order'); }
+        if ($res['ok']) $b->rec?->first($b, 'trader_buy_for_order');
+        return $did;
+    }
     if ($mode !== 'sell' && $b->coins() > 60 && !empty($s['stock']) && ($b->mem['shop_no'][$sid] ?? -9) !== $day) {
-        $budget = intdiv($b->coins() * ($b->role === 'trader' ? 4 : 3), 10); $want = array_flip(array_merge($b->mem['want_items'] ?? [], $b->mem['plan_seeds'] ?? []));
+        $budget = intdiv($b->coins() * 3, 10); $want = array_flip(array_merge($b->mem['want_items'] ?? [], $b->mem['plan_seeds'] ?? []));
         $seedsLow = (int)($b->mem['garden']['seeds'] ?? 99) < 6;
         $pick = []; $needAxe = !empty($b->mem['want_slugs']['timber-plank']) && empty($b->mem['axe']);
         foreach ($s['stock'] as $row) { [$stock, $iid, $price, $left, $cat] = $row; if ($price > $budget || $left < 1) continue; $score = isset($want[$iid]) ? 0 : ($cat === 'seed' && $seedsLow ? 1 : 2);
             if ($needAxe && (str_contains((string)($row[5] ?? ''), 'axe') || ($row[5] ?? '') === 'hatchet') && $cat === 'tool') { $score = -1; $left = 1; }   // planks need logs, logs need an axe
-            $pick[] = [$score, $price, $stock, $cat, $left]; }
+            if ($score < 2 || $b->role !== 'trader') $pick[] = [$score, $price, $stock, $cat, $left]; }   // the trader buys only what it will use: shops sell dearer than they buy back (sell_price never beats shop_buy_floor), so a thing bought to sell again only loses
         if ($pick) {
             usort($pick, fn($x, $y) => $x[0] <=> $y[0] ?: $x[1] <=> $y[1] ?: $x[2] <=> $y[2]);
             $best = $pick[0][0] < 2 ? $pick[0] : $b->pick($pick);   // a wanted seed first; else anything affordable on the shelf (so every kind of shop gets used)
