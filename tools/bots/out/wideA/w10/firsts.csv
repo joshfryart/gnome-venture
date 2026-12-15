@@ -798,3 +798,5 @@ world,bot,role,profile,seed,first,day,clock,detail
 10,208,homebody,lax,21028,built_beehive,101,15:45,
 10,205,townsfolk,lax,21025,level_20,110,06:15,
 10,215,gardener,uncaring,24005,level_20,114,06:00,
+10,217,cook,lax,24007,built_compost_bin,117,17:35,
+10,217,cook,lax,24007,compost_heap_fed,117,18:35,

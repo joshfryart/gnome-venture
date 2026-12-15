@@ -2295,3 +2295,24 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 10,202,palkeeper,lax,21022,118,home_sleep,1488,00:48,127,129,A short night in bed. A new day  with about 86% of a full rest. Day 119  06:00 (+5 h 12 mi,86,127,127,ok
 10,203,palkeeper,uncaring,21023,118,home_sleep,1450,00:10,97,97,A short night in bed. A new day  with about 97% of a full rest. Day 119  06:00 (+5 h 50 mi,97,97,97,ok
 10,204,townsfolk,strict,21024,118,inn_pay,1210,20:10,121,121,A proper bed. A new day: energy full. Day 119  06:00 (+9 h 50 min) · ⚡ 121 → 121 (+0) · ❤️,100,121,121,ok
+10,205,townsfolk,lax,21025,118,inn_pay,1505,01:05,106,106,A short night in a proper bed. A new day  with about 81% of a full rest. Day 119  06:00 (+,81,106,106,ok
+10,206,townsfolk,uncaring,21026,118,inn_pay,1760,05:20,127,127,A short night in a proper bed. A new day  with about 11% of a full rest. Day 119  06:00 (+,11,127,127,ok
+10,207,homebody,strict,21027,118,inn_pay,1175,19:35,112,112,A proper bed. A new day: energy full. Day 119  06:00 (+10 h 25 min) · ⚡ 112 → 112 (+0),100,112,112,ok
+10,208,homebody,lax,21028,118,home_sleep,1470,00:30,102,102,A short night in bed. A new day  with about 91% of a full rest. Day 119  06:00 (+5 h 30 mi,91,102,102,ok
+10,209,homebody,uncaring,21029,118,inn_chores,1485,00:45,107,107,A short night after the chores. A new day  with about 37% of a full rest. Day 119  06:00 (,37,107,107,ok
+10,210,generalist,strict,24000,118,inn_pay,1101,18:21,156,157,A proper bed. A new day: energy full. Day 119  06:00 (+11 h 39 min) · ⚡ 156 → 157 (+1) · ❤,100,157,157,ok
+10,211,generalist,lax,24001,118,inn_pay,1480,00:40,170,176,A short night in a proper bed. A new day  with about 88% of a full rest. Day 119  06:00 (+,88,170,170,ok
+10,213,gardener,strict,24003,118,inn_pay,1100,18:20,143,143,A proper bed. A new day: energy full. Day 119  06:00 (+11 h 40 min) · ⚡ 143 → 143 (+0) · ❤,100,143,143,ok
+10,214,gardener,lax,24004,118,inn_chores,1511,01:11,134,134,A short night after the chores. A new day  with about 30% of a full rest. Day 119  06:00 (,30,134,134,ok
+10,215,gardener,uncaring,24005,118,inn_chores,1480,00:40,105,106,A short night after the chores. A new day  with about 38% of a full rest. Day 119  06:00 (,38,105,105,ok
+10,216,cook,strict,24006,118,inn_pay,1155,19:15,140,140,A proper bed. A new day: energy full. Day 119  06:00 (+10 h 45 min) · ⚡ 140 → 140 (+0) · ❤,100,140,140,ok
+10,217,cook,lax,24007,118,home_sleep,1555,01:55,58,143,A short night in bed. A new day  with about 68% of a full rest. Day 119  06:00 (+4 h 5 min,68,97,97,ok
+10,219,explorer,strict,24009,118,inn_pay,1100,18:20,140,142,A proper bed. A new day: energy full. Day 119  06:00 (+11 h 40 min) · ⚡ 140 → 142 (+2) · ❤,100,142,142,ok
+10,200,trader,uncaring,21020,119,inn_chores,1440,00:00,138,138,A short night after the chores. A new day  with about 50% of a full rest. Day 120  06:00 (,50,138,138,ok
+10,201,palkeeper,strict,21021,119,inn_pay,1356,22:36,109,128,A proper bed. A new day: energy full. Day 120  06:00 (+7 h 24 min) · ⚡ 109 → 128 (+19) · ❤,100,128,128,ok
+10,202,palkeeper,lax,21022,119,home_sleep,1483,00:43,129,129,A short night in bed. A new day  with about 88% of a full rest. Day 120  06:00 (+5 h 17 mi,88,129,129,ok
+10,203,palkeeper,uncaring,21023,119,inn_pay,1515,01:15,102,102,A short night in a proper bed. A new day  with about 79% of a full rest. Day 120  06:00 (+,79,102,102,ok
+10,204,townsfolk,strict,21024,119,inn_pay,1110,18:30,126,126,A proper bed. A new day: energy full. Day 120  06:00 (+11 h 30 min) · ⚡ 126 → 126 (+0),100,126,126,ok
+10,205,townsfolk,lax,21025,119,inn_pay,1505,01:05,106,106,A short night in a proper bed. A new day  with about 81% of a full rest. Day 120  06:00 (+,81,106,106,ok
+10,206,townsfolk,uncaring,21026,119,inn_pay,1555,01:55,128,132,A short night in a proper bed. A new day  with about 68% of a full rest. Day 120  06:00 (+,68,128,128,ok
+10,207,homebody,strict,21027,119,inn_pay,1141,19:01,89,112,A proper bed. A new day: energy full. Day 120  06:00 (+10 h 59 min) · ⚡ 89 → 112 (+23) · ❤,100,112,112,ok
