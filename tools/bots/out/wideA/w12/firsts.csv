@@ -639,3 +639,18 @@ world,bot,role,profile,seed,first,day,clock,detail
 12,240,generalist,strict,27000,built_worm_farm,30,08:04,
 12,246,cook,strict,27006,built_tool_shed,30,06:00,
 12,254,fighter,uncaring,27014,level_40,27,16:40,
+12,240,generalist,strict,27000,stop_tier_1,31,09:23,Jadedell (area 2)
+12,240,generalist,strict,27000,stop_handed_back,31,09:23,Jadedell
+12,243,gardener,strict,27003,left_start_region,31,08:38,to region 5
+12,243,gardener,strict,27003,region_5,31,08:38,Windbottom
+12,244,gardener,lax,27004,built_worm_farm,31,16:57,
+12,245,gardener,uncaring,27005,built_beehive,31,11:05,
+12,247,cook,lax,27007,region_2,31,17:48,Larkbrook
+12,248,cook,uncaring,27008,level_10,31,06:00,
+12,250,explorer,lax,27010,calling_start,31,06:00,wayfinder
+12,251,explorer,uncaring,27011,made_building-stone,31,10:45,building-stone
+12,251,explorer,uncaring,27011,first_craft,31,10:45,building-stone
+12,251,explorer,uncaring,27011,journey_stage,31,14:45,chapter 22
+12,251,explorer,uncaring,27011,journey_stage_area2,31,14:45,chapter 22
+12,251,explorer,uncaring,27011,made_timber-plank,31,17:30,timber-plank-log
+12,253,fighter,lax,27013,stop_mended,31,18:45,Poppyburrow

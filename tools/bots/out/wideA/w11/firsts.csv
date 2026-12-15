@@ -689,3 +689,6 @@ world,bot,role,profile,seed,first,day,clock,detail
 11,220,explorer,lax,24010,village_quest_start,68,13:12,ca-v22-frondthorpe
 11,234,townsfolk,strict,24024,journey_step_defeat,69,20:40,
 11,234,townsfolk,strict,24024,journey_step_escort,69,21:10,
+11,234,townsfolk,strict,24024,calling_start,70,06:00,thornblade
+11,235,townsfolk,lax,24025,region_1,70,08:35,Poppyburrow
+11,239,homebody,uncaring,24029,job_step_order,70,06:00,
