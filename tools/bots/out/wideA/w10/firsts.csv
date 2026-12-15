@@ -780,3 +780,5 @@ world,bot,role,profile,seed,first,day,clock,detail
 10,201,palkeeper,strict,21021,level_20,75,08:06,
 10,205,townsfolk,lax,21025,job_step_order,75,09:54,
 10,211,generalist,lax,24001,level_30,78,01:11+1d,
+10,214,gardener,lax,24004,level_20,79,10:50,
+10,200,trader,uncaring,21020,level_20,80,09:45,

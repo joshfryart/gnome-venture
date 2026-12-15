@@ -1241,3 +1241,11 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 9,183,gardener,strict,21003,63,inn_pay,1105,18:25,95,98,A proper bed. A new day: energy full. Day 64  06:00 (+11 h 35 min) · ⚡ 95 → 98 (+3),100,98,98,ok
 9,184,gardener,lax,21004,63,inn_pay,1505,01:05,86,86,A short night in a proper bed. A new day  with about 81% of a full rest. Day 64  06:00 (+4,81,86,86,ok
 9,185,gardener,uncaring,21005,63,home_sleep,600,10:00,0,77,You sleep soundly. A new day: energy full. Day 64  06:00 (+20 h) · ⚡ 0 → 77 (+77),100,77,77,ok
+9,186,cook,strict,21006,63,inn_pay,1265,21:05,28,96,A proper bed. A new day: energy full. Day 64  06:00 (+8 h 55 min) · ⚡ 28 → 96 (+68),100,96,96,ok
+9,187,cook,lax,21007,63,inn_pay,1540,01:40,100,100,A short night in a proper bed. A new day  with about 72% of a full rest. Day 64  06:00 (+4,72,100,100,ok
+9,188,cook,uncaring,21008,62,inn_pay,1865,07:05,88,88,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,88,88,ok
+9,188,cook,uncaring,21008,63,inn_pay,1525,01:25,68,89,A short night in a proper bed. A new day  with about 76% of a full rest. Day 64  06:00 (+4,76,68,68,ok
+9,189,explorer,strict,21009,63,inn_pay,1254,20:54,96,106,A proper bed. A new day: energy full. Day 64  06:00 (+9 h 6 min) · ⚡ 96 → 106 (+10) · ❤️ +,100,106,106,ok
+9,190,explorer,lax,21010,63,inn_pay,1495,00:55,102,106,A short night in a proper bed. A new day  with about 84% of a full rest. Day 64  06:00 (+5,84,102,102,ok
+9,191,explorer,uncaring,21011,63,inn_pay,1350,22:30,67,108,A proper bed. A new day: energy full. Day 64  06:00 (+7 h 30 min) · ⚡ 67 → 108 (+41) · ❤️ ,100,108,108,ok
+9,192,fighter,strict,21012,63,inn_pay,1265,21:05,362,488,A proper bed. A new day: energy full. Day 64  06:00 (+8 h 55 min) · ⚡ 362 → 488 (+126),100,488,488,ok

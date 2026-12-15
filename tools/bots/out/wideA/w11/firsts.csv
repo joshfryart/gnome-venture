@@ -524,3 +524,5 @@ world,bot,role,profile,seed,first,day,clock,detail
 11,221,explorer,uncaring,24011,region_2,19,12:58,Larkbrook
 11,224,fighter,uncaring,24014,calling_start,19,06:00,brewroot
 11,225,mender,strict,24015,made_rope,19,07:15,rope-shed-skin
+11,228,trader,strict,24018,job_step_hand_in,19,21:50,
+11,220,explorer,lax,24010,region_5,20,17:08,Windbottom
