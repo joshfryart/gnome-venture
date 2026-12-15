@@ -647,3 +647,5 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 11,222,fighter,strict,24012,34,inn_pay,1307,21:47,58,230,A proper bed. A new day: energy full. Day 35  06:00 (+8 h 13 min) · ⚡ 58 → 230 (+172),100,230,230,ok
 11,223,fighter,lax,24013,34,home_sleep,1460,00:20,1,291,A short night in bed. A new day  with about 94% of a full rest. Day 35  06:00 (+5 h 40 min,94,273,273,ok
 11,224,fighter,uncaring,24014,34,inn_pay,960,16:00,2,91,A proper bed. A new day: energy full. Day 35  06:00 (+14 h) · ⚡ 2 → 91 (+89),100,91,91,ok
+11,225,mender,strict,24015,34,inn_pay,1135,18:55,110,110,A proper bed. A new day: energy full. Day 35  06:00 (+11 h 5 min) · ⚡ 110 → 110 (+0),100,110,110,ok
+11,226,mender,lax,24016,34,inn_pay,1530,01:30,117,117,A short night in a proper bed. A new day  with about 75% of a full rest. Day 35  06:00 (+4,75,117,117,ok

@@ -1443,3 +1443,4 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 9,188,cook,uncaring,21008,73,inn_pay,1365,22:45,44,93,A proper bed. A new day: energy full. Day 74  06:00 (+7 h 15 min) · ⚡ 44 → 93 (+49) · ❤️ +,100,93,93,ok
 9,189,explorer,strict,21009,73,inn_pay,1142,19:02,121,121,A proper bed. A new day: energy full. Day 74  06:00 (+10 h 58 min) · ⚡ 121 → 121 (+0),100,121,121,ok
 9,190,explorer,lax,21010,73,inn_pay,1440,00:00,116,116,A proper bed. A new day: energy full. Day 74  06:00 (+6 h) · ⚡ 116 → 116 (+0) · ❤️ +7 heal,100,116,116,ok
+9,191,explorer,uncaring,21011,73,inn_pay,1493,00:53,122,122,A short night in a proper bed. A new day  with about 85% of a full rest. Day 74  06:00 (+5,85,122,122,ok
