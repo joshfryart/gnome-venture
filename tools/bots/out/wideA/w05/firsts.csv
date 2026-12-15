@@ -739,3 +739,7 @@ world,bot,role,profile,seed,first,day,clock,detail
 5,106,mender,lax,12016,first_tier3_area,122,14:51,Brinewick (area 6)
 5,111,palkeeper,strict,12021,level_20,123,06:20,
 5,100,explorer,lax,12010,journey_step_help,124,06:00,
+5,111,palkeeper,strict,12021,built_quail_coop,126,07:46,
+5,116,townsfolk,uncaring,12026,built_kitchen,128,08:00,
+5,116,townsfolk,uncaring,12026,plan_meal_cooked,128,08:00,garden-vegetable-soup
+5,106,mender,lax,12016,region_7,129,19:16,Thistleburrow

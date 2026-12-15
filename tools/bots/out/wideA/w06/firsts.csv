@@ -775,3 +775,16 @@ world,bot,role,profile,seed,first,day,clock,detail
 6,121,generalist,lax,15001,level_30,76,10:59,
 6,126,cook,strict,15006,region_5,80,18:35,Windbottom
 6,125,gardener,uncaring,15005,level_20,82,06:00,
+6,135,mender,strict,15015,first_delve,83,15:14,
+6,135,mender,strict,15015,entered_delve,83,15:14,Sea-cave Smugglers' Run
+6,137,mender,uncaring,15017,first_delve,83,07:20,
+6,137,mender,uncaring,15017,entered_delve,83,07:20,Sea-cave Smugglers' Run
+6,127,cook,lax,15007,job_step_order,84,06:45,
+6,135,mender,strict,15015,level_30,84,09:56,
+6,129,explorer,strict,15009,soil_improved,85,06:48,
+6,129,explorer,strict,15009,mulched,85,06:48,
+6,128,cook,uncaring,15008,level_20,86,06:45,
+6,129,explorer,strict,15009,lair_boss_beaten,86,10:00,boss-lm-nwe-4-lair-barrow-of-the-frost-toad
+6,124,gardener,lax,15004,built_beehive,88,10:43,
+6,120,generalist,strict,15000,level_30,90,06:00,
+6,121,generalist,lax,15001,job_step_deliver,90,20:26,
