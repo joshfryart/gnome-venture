@@ -1880,3 +1880,4 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 8,178,homebody,lax,18028,94,home_sleep,1470,00:30,115,115,A short night in bed. A new day  with about 91% of a full rest. Day 95  06:00 (+5 h 30 min,91,115,115,ok
 8,179,homebody,uncaring,18029,94,home_sleep,640,10:40,92,96,You sleep soundly. A new day: energy full. Day 95  06:00 (+19 h 20 min) · ⚡ 92 → 96 (+4) ·,100,96,96,ok
 8,160,explorer,lax,18010,95,inn_pay,1550,01:50,117,117,A short night in a proper bed. A new day  with about 69% of a full rest. Day 96  06:00 (+4,69,117,117,ok
+8,161,explorer,uncaring,18011,95,inn_pay,1640,03:20,119,121,A short night in a proper bed. A new day  with about 44% of a full rest. Day 96  06:00 (+2,44,119,119,ok
