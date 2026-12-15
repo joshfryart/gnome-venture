@@ -3,3 +3,4 @@ world,bot,role,profile,seed,day,why,energy,petals,place,detail
 11,237,homebody,strict,24027,16,stuck on the road,39,314,Poppyburrow,"{""id"":2900,""kind"":""walk"",""step"":1,""total"":3,""hp"":41,""max_hp"":41,""to"":1,""route"":228,""depth"":0,""enc"":"""",""pf"":0,""won"":0,""lost"":0,""enc_n"":0,""sc"":272855813,""ph"":""section"",""sec"":1,""S"":3,""toll"":0}"
 11,237,homebody,strict,24027,16,BOT STOPPED,39,314,Poppyburrow,logged out (sent to login.php) at view:hovel.php
 11,224,fighter,uncaring,24014,33,left a trip that would not end,89,10729,Hollow Peak,"trip delve, door leave, turns 41, still 40"
+11,224,fighter,uncaring,24014,36,left a trip that would not end,93,12855,Hollow Peak,"trip delve, door leave, turns 43, still 40"

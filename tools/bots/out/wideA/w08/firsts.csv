@@ -734,3 +734,5 @@ world,bot,role,profile,seed,first,day,clock,detail
 8,170,trader,uncaring,18020,level_20,94,12:20,
 8,160,explorer,lax,18010,journey_step_escort,95,16:35,
 8,175,townsfolk,lax,18025,level_20,96,17:22,
+8,175,townsfolk,lax,18025,plan_meal_cooked,97,06:00,fiddlehead-fry
+8,172,palkeeper,lax,18022,job_step_order,99,07:19,

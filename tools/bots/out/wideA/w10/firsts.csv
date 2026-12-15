@@ -803,3 +803,7 @@ world,bot,role,profile,seed,first,day,clock,detail
 10,215,gardener,uncaring,24005,job_step_order,119,07:10,
 10,214,gardener,lax,24004,built_beehive,121,13:20,
 10,208,homebody,lax,21028,level_20,123,07:00,
+10,211,generalist,lax,24001,seal_2,126,06:00,Standing 79.7
+10,210,generalist,strict,24000,level_30,129,17:07,
+10,213,gardener,strict,24003,level_30,131,08:54,
+10,219,explorer,strict,24009,level_30,135,15:17,

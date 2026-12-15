@@ -183,3 +183,6 @@ world,bot,role,profile,seed,day,why,energy,petals,place,detail
 8,172,palkeeper,lax,18022,91,no useful action all day,92,165,The Maplewold Market,"requests 0, refusals 0"
 8,172,palkeeper,lax,18022,93,no useful action all day,92,286,The Maplewold Market,"requests 7, refusals 2"
 8,166,mender,lax,18016,94,no useful action all day,135,12060,Den of the Great White Owl,"requests 15, refusals 1"
+8,164,fighter,uncaring,18014,95,runaway,836,328868,The Maplewold Market,"requests today 5010, turns 178, on a trip: null"
+8,166,mender,lax,18016,100,no useful action all day,135,12307,Den of the Great White Owl,"requests 12, refusals 0"
+8,166,mender,lax,18016,101,no useful action all day,135,12197,Den of the Great White Owl,"requests 15, refusals 1"

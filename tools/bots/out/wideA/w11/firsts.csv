@@ -615,3 +615,23 @@ world,bot,role,profile,seed,first,day,clock,detail
 11,220,explorer,lax,24010,soil_improved,36,11:08,
 11,220,explorer,lax,24010,mulched,36,11:08,
 11,222,fighter,strict,24012,job_step_order,36,12:47,
+11,234,townsfolk,strict,24024,level_10,36,06:40,
+11,221,explorer,uncaring,24011,journey_step_escort,37,14:35,
+11,226,mender,lax,24016,first_lair,37,17:30,
+11,226,mender,lax,24016,entered_lair,37,17:30,Smokecap Caldera
+11,226,mender,lax,24016,lair_boss_beaten,37,17:30,boss-lm-ca-4-lair-smokecap-caldera
+11,226,mender,lax,24016,seal_2,37,22:00,Standing 82.5
+11,222,fighter,strict,24012,level_50,38,18:37,
+11,226,mender,lax,24016,journey_stage_area5,38,10:12,chapter 26
+11,235,townsfolk,lax,24025,pick_bought,38,14:30,"Mossbottom, from Maizehollow Market"
+11,236,townsfolk,uncaring,24026,job_step_hand_in,38,19:50,
+11,225,mender,strict,24015,first_lair,39,10:00,
+11,225,mender,strict,24015,entered_lair,39,10:00,Smokecap Caldera
+11,225,mender,strict,24015,lair_boss_beaten,39,10:00,boss-lm-ca-4-lair-smokecap-caldera
+11,226,mender,lax,24016,journey_step_help,39,06:00,
+11,235,townsfolk,lax,24025,made_building-stone,39,09:30,building-stone-flint
+11,235,townsfolk,lax,24025,first_craft,39,09:30,building-stone
+11,235,townsfolk,lax,24025,journey_stage,39,10:00,chapter 22
+11,235,townsfolk,lax,24025,journey_stage_area2,39,10:00,chapter 22
+11,235,townsfolk,lax,24025,axe_bought,39,10:00,"Mossbottom, from Poppynook"
+11,235,townsfolk,lax,24025,made_timber-plank,39,12:55,timber-plank-birch
