@@ -673,3 +673,13 @@ world,bot,role,profile,seed,first,day,clock,detail
 11,236,townsfolk,uncaring,24026,stop_mended,53,18:30,Poppyburrow
 11,221,explorer,uncaring,24011,calling_start,54,06:00,bloomcaller
 11,239,homebody,uncaring,24029,calling_start,54,08:00,seedkeeper
+11,235,townsfolk,lax,24025,calling_start,56,06:00,wayfinder
+11,226,mender,lax,24016,job_step_deliver,57,22:17,
+11,235,townsfolk,lax,24025,village_quest_step,57,10:40,ca-v23-orchiddell
+11,225,mender,strict,24015,seal_2,58,11:02,Standing 78
+11,225,mender,strict,24015,journey_stage_area5,58,13:57,chapter 26
+11,235,townsfolk,lax,24025,journey_step_defeat,58,09:05,
+11,238,homebody,lax,24028,built_beehive,58,18:05,
+11,225,mender,strict,24015,journey_step_help,59,06:39,
+11,231,palkeeper,strict,24021,left_start_region,61,06:39,to region 5
+11,231,palkeeper,strict,24021,region_5,61,06:39,Windbottom

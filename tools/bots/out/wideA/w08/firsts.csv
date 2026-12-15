@@ -740,3 +740,12 @@ world,bot,role,profile,seed,first,day,clock,detail
 8,175,townsfolk,lax,18025,journey_step_deliver,107,19:20,
 8,175,townsfolk,lax,18025,journey_step_defeat,107,19:20,
 8,174,townsfolk,strict,18024,journey_step_escort,109,10:30,
+8,171,palkeeper,strict,18021,compost_heap_fed,115,16:08,
+8,172,palkeeper,lax,18022,level_20,116,06:40,
+8,170,trader,uncaring,18020,job_step_order,119,06:29,
+8,179,homebody,uncaring,18029,level_20,119,06:00,
+8,169,trader,lax,18019,job_step_order,120,08:29,
+8,160,explorer,lax,18010,village_quest_start,121,15:00,ca-v23-orchiddell
+8,167,mender,uncaring,18017,stop_tier_1,121,08:17,Windburrow (area 5)
+8,167,mender,uncaring,18017,stop_handed_back,121,08:17,Windburrow
+8,167,mender,uncaring,18017,stop_tier_2,122,13:40,Larkden (area 5)

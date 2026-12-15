@@ -783,3 +783,11 @@ world,bot,role,profile,seed,first,day,clock,detail
 9,196,mender,lax,21016,built_kitchen,83,10:05,
 9,196,mender,lax,21016,plan_meal_cooked,83,10:05,smoked-trout
 9,196,mender,lax,21016,first_cook,84,06:30,desert-sage-tea
+9,190,explorer,lax,21010,built_kitchen,87,17:47,
+9,184,gardener,lax,21004,level_20,88,14:58,
+9,184,gardener,lax,21004,built_rain_barrel,88,17:27,
+9,191,explorer,uncaring,21011,village_quest_start,89,08:23+1d,ca-v23-orchiddell
+9,191,explorer,uncaring,21011,village_quest_step,89,03:41+1d,ca-v23-orchiddell
+9,185,gardener,uncaring,21005,built_greenhouse,90,11:30,
+9,183,gardener,strict,21003,built_greenhouse,91,10:16,
+9,188,cook,uncaring,21008,level_20,91,16:40,

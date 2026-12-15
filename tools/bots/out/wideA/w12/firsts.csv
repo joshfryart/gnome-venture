@@ -498,3 +498,112 @@ world,bot,role,profile,seed,first,day,clock,detail
 12,243,gardener,strict,27003,first_craft,16,08:40,timber-plank
 12,243,gardener,strict,27003,job_step_hand_in,16,09:10,
 12,248,cook,uncaring,27008,job_step_hand_in,16,10:35,
+12,256,mender,lax,27016,village_quest_step,16,11:00,ca-v23-orchiddell
+12,256,mender,lax,27016,journey_step_deliver,16,12:35,
+12,256,mender,lax,27016,journey_step_defeat,16,12:35,
+12,257,mender,uncaring,27017,stop_mended,16,07:20,Cloverholt
+12,257,mender,uncaring,27017,made_building-stone,16,10:30,building-stone-flint
+12,257,mender,uncaring,27017,journey_stage,16,11:00,chapter 22
+12,257,mender,uncaring,27017,journey_stage_area2,16,11:00,chapter 22
+12,241,generalist,lax,27001,mulched,17,12:05,
+12,241,generalist,lax,27001,built_kitchen,17,13:15,
+12,241,generalist,lax,27001,pantry_added,17,13:15,
+12,242,generalist,uncaring,27002,job_step_hand_in,17,10:30,
+12,242,generalist,uncaring,27002,level_10,17,23:25,
+12,251,explorer,uncaring,27011,region_1,17,11:40,Poppyburrow
+12,255,mender,strict,27015,pick_bought,17,14:10,"Mossbottom, from Windburrow"
+12,255,mender,strict,27015,axe_bought,17,14:10,"Mossbottom, from Windburrow"
+12,255,mender,strict,27015,made_timber-plank,17,14:25,timber-plank-oak
+12,255,mender,strict,27015,first_craft,17,14:25,timber-plank
+12,255,mender,strict,27015,made_building-stone,17,16:55,building-stone-flint
+12,255,mender,strict,27015,journey_stage,17,21:40,chapter 22
+12,255,mender,strict,27015,journey_stage_area2,17,21:40,chapter 22
+12,256,mender,lax,27016,built_kitchen,17,12:02,
+12,256,mender,lax,27016,plan_meal_cooked,17,12:02,smoked-trout
+12,256,mender,lax,27016,first_cook,17,12:45,desert-sage-tea
+12,257,mender,uncaring,27017,first_planting,17,06:45,
+12,257,mender,uncaring,27017,stop_adopted,17,13:14,Larkbrook (area 2)
+12,257,mender,uncaring,27017,village_quest_start,17,13:34,ca-v22-frondthorpe
+12,257,mender,uncaring,27017,journey_step_escort,17,13:34,
+12,257,mender,uncaring,27017,journey_step_deliver,17,16:29,
+12,257,mender,uncaring,27017,journey_step_defeat,17,17:09,
+12,259,trader,lax,27019,mulched,17,09:10,
+12,259,trader,lax,27019,first_sight,17,14:50,232-picnicrise
+12,241,generalist,lax,27001,plan_meal_cooked,18,07:15,fiddlehead-fry
+12,241,generalist,lax,27001,made_rope,18,21:33,rope-cattail
+12,241,generalist,lax,27001,first_cook,18,23:06,meadowsweet-tea
+12,244,gardener,lax,27004,axe_bought,18,17:12,"Mossbottom, from Honeybrook"
+12,245,gardener,uncaring,27005,job_step_deliver,18,14:55,
+12,248,cook,uncaring,27008,pantry_added,18,06:00,
+12,251,explorer,uncaring,27011,job_step_hand_in,18,13:00,
+12,252,fighter,strict,27012,level_30,18,17:15,
+12,259,trader,lax,27019,stop_mended,18,17:45,Poppyburrow
+12,244,gardener,lax,27004,made_timber-plank,19,06:45,timber-plank-birch
+12,244,gardener,lax,27004,first_craft,19,06:45,timber-plank
+12,245,gardener,uncaring,27005,job_step_hand_in,19,09:40,
+12,245,gardener,uncaring,27005,sleep_away_from_home,20,06:00,inn_pay at The Maplewold Market
+12,248,cook,uncaring,27008,stop_mended,19,09:00,Cloverholt
+12,248,cook,uncaring,27008,first_pantry,19,09:15,tomato-passata
+12,249,explorer,strict,27009,region_5,19,09:18,Windbottom
+12,255,mender,strict,27015,built_kitchen,19,08:58,
+12,255,mender,strict,27015,plan_meal_cooked,19,09:48,garden-salad
+12,255,mender,strict,27015,stop_adopted,19,10:47,Poppynook (area 2)
+12,255,mender,strict,27015,village_quest_start,19,11:47,ca-v22-frondthorpe
+12,255,mender,strict,27015,journey_step_escort,19,11:47,
+12,255,mender,strict,27015,first_cook,19,17:15,fiddlehead-fry
+12,255,mender,strict,27015,made_rope,19,20:59,rope-cottongrass
+12,240,generalist,strict,27000,journey_step_defeat,20,06:00,
+12,240,generalist,strict,27000,pick_bought,20,06:00,"Mossbottom, from Poppynook"
+12,240,generalist,strict,27000,made_building-stone,20,09:25,building-stone-flint
+12,240,generalist,strict,27000,journey_stage,20,09:55,chapter 22
+12,240,generalist,strict,27000,journey_stage_area2,20,09:55,chapter 22
+12,244,gardener,lax,27004,built_rain_barrel,20,09:30,
+12,245,gardener,uncaring,27005,calling,20,11:15,bloomcaller
+12,246,cook,strict,27006,pantry_added,20,13:10,
+12,246,cook,strict,27006,first_pantry,20,18:57,tempeh
+12,251,explorer,uncaring,27011,region_5,20,07:00,Windbottom
+12,257,mender,uncaring,27017,village_quest_step,20,01:25+1d,ca-v22-frondthorpe
+12,243,gardener,strict,27003,pantry_added,21,06:00,
+12,243,gardener,strict,27003,built_worm_farm,21,06:50,
+12,243,gardener,strict,27003,job_step_deliver,21,11:44,
+12,244,gardener,lax,27004,pantry_added,21,10:58,
+12,248,cook,uncaring,27008,built_tool_shed,21,08:00,
+12,250,explorer,lax,27010,job_step_order,21,14:35,
+12,250,explorer,lax,27010,axe_bought,21,21:50,"Mossbottom, from Poppynook"
+12,250,explorer,lax,27010,made_building-stone,21,23:05,building-stone-flint
+12,250,explorer,lax,27010,first_craft,21,23:05,building-stone
+12,250,explorer,lax,27010,journey_stage,21,23:35,chapter 22
+12,250,explorer,lax,27010,journey_stage_area2,21,23:35,chapter 22
+12,240,generalist,strict,27000,stop_adopted,22,16:45,Jadedell (area 2)
+12,240,generalist,strict,27000,journey_step_escort,22,19:45,
+12,241,generalist,lax,27001,journey_step_escort,22,10:20,
+12,246,cook,strict,27006,level_10,22,12:24,
+12,247,cook,lax,27007,level_10,22,19:07,
+12,249,explorer,strict,27009,pick_bought,22,14:40,"Mossbottom, from Larkbrook"
+12,249,explorer,strict,27009,axe_bought,22,14:40,"Mossbottom, from Larkbrook"
+12,249,explorer,strict,27009,made_building-stone,22,17:55,building-stone-flint
+12,249,explorer,strict,27009,first_craft,22,17:55,building-stone
+12,249,explorer,strict,27009,journey_stage,22,18:25,chapter 22
+12,249,explorer,strict,27009,journey_stage_area2,22,18:25,chapter 22
+12,249,explorer,strict,27009,made_rope,22,18:55,rope-cottongrass
+12,250,explorer,lax,27010,made_timber-plank,22,11:05,timber-plank-palm-trunk
+12,251,explorer,uncaring,27011,level_10,22,09:40,
+12,253,fighter,lax,27013,level_40,22,07:25,
+12,254,fighter,uncaring,27014,level_30,22,18:40+2d,
+12,242,generalist,uncaring,27002,pick_bought,23,12:40,"Mossbottom, from Poppynook"
+12,242,generalist,uncaring,27002,axe_bought,23,12:40,"Mossbottom, from Poppynook"
+12,242,generalist,uncaring,27002,made_timber-plank,23,18:25,timber-plank-birch
+12,242,generalist,uncaring,27002,made_building-stone,23,22:40,building-stone-flint
+12,244,gardener,lax,27004,level_10,23,17:20,
+12,245,gardener,uncaring,27005,built_compost_bin,23,10:55,
+12,245,gardener,uncaring,27005,compost_heap_fed,23,10:55,
+12,249,explorer,strict,27009,made_timber-plank,23,19:15,timber-plank-birch
+12,242,generalist,uncaring,27002,journey_stage,24,06:30,chapter 22
+12,242,generalist,uncaring,27002,journey_stage_area2,24,06:30,chapter 22
+12,242,generalist,uncaring,27002,made_rope,24,07:00,rope-cottongrass
+12,243,gardener,strict,27003,level_10,24,07:15,
+12,247,cook,lax,27007,pantry_added,24,08:40,
+12,247,cook,lax,27007,first_pantry,24,10:40,tempeh
+12,249,explorer,strict,27009,soil_improved,24,11:50,
+12,249,explorer,strict,27009,mulched,24,11:50,
+12,255,mender,strict,27015,village_quest_step,24,16:21,ca-v22-frondthorpe
