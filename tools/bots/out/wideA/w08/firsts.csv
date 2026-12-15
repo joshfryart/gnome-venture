@@ -565,3 +565,32 @@ world,bot,role,profile,seed,first,day,clock,detail
 8,179,homebody,uncaring,18029,built_beehive,23,11:30,
 8,161,explorer,uncaring,18011,level_10,24,19:30,
 8,166,mender,lax,18016,village_quest_step,24,11:20,ca-v23-orchiddell
+8,167,mender,uncaring,18017,made_rope,24,12:01,rope-cattail
+8,167,mender,uncaring,18017,village_quest_step,24,23:36,ca-v23-orchiddell
+8,167,mender,uncaring,18017,first_cook,24,01:41+1d,meadowsweet-tea
+8,170,trader,uncaring,18020,level_10,24,10:50,
+8,170,trader,uncaring,18020,job_step_hand_in,24,12:05,
+8,162,fighter,strict,18012,level_40,25,12:35,
+8,162,fighter,strict,18012,job_step_order,25,20:17,
+8,163,fighter,lax,18013,level_50,25,20:15,
+8,164,fighter,uncaring,18014,level_30,26,17:15,
+8,167,mender,uncaring,18017,journey_step_defeat,26,00:09+1d,
+8,175,townsfolk,lax,18025,pick_bought,26,14:58,"Mossbottom, from The Maplewold Market"
+8,176,townsfolk,uncaring,18026,level_10,26,06:10,
+8,165,mender,strict,18015,stop_tier_1,27,13:05,Larkbrook (area 2)
+8,165,mender,strict,18015,stop_handed_back,27,13:05,Larkbrook
+8,168,trader,strict,18018,level_10,27,13:43,
+8,175,townsfolk,lax,18025,made_building-stone,27,07:00,building-stone-flint
+8,175,townsfolk,lax,18025,first_craft,27,07:00,building-stone
+8,175,townsfolk,lax,18025,journey_stage,27,07:30,chapter 22
+8,175,townsfolk,lax,18025,journey_stage_area2,27,07:30,chapter 22
+8,175,townsfolk,lax,18025,axe_bought,27,07:30,"Mossbottom, from Poppyburrow"
+8,175,townsfolk,lax,18025,made_timber-plank,27,10:35,timber-plank-birch
+8,175,townsfolk,lax,18025,job_step_hand_in,27,17:35,
+8,173,palkeeper,uncaring,18023,job_step_deliver,28,17:55,
+8,176,townsfolk,uncaring,18026,job_step_deliver,28,13:29,
+8,175,townsfolk,lax,18025,made_rope,29,18:17,rope-cottongrass
+8,162,fighter,strict,18012,level_50,30,14:47,
+8,165,mender,strict,18015,level_20,30,17:00,
+8,171,palkeeper,strict,18021,left_start_region,31,11:54,to region 2
+8,171,palkeeper,strict,18021,region_2,31,11:54,Larkbrook

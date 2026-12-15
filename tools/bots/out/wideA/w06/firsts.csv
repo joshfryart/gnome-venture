@@ -807,3 +807,14 @@ world,bot,role,profile,seed,first,day,clock,detail
 6,130,explorer,lax,15010,journey_step_help,105,21:24,
 6,129,explorer,strict,15009,level_30,106,06:15,
 6,130,explorer,lax,15010,lair_boss_beaten,106,15:00,boss-lm-na-4-lair-den-of-the-great-white-owl
+6,137,mender,uncaring,15017,landmark_repair_start,108,07:38,Olive Press Piazza
+6,137,mender,uncaring,15017,landmark_repair_hand,108,16:36,Olive Press Piazza
+6,122,generalist,uncaring,15002,level_30,109,17:10,
+6,122,generalist,uncaring,15002,seal_2,112,17:15,Standing 78.2
+6,130,explorer,lax,15010,village_quest_start,112,10:30,nwe-v41-froststead
+6,130,explorer,lax,15010,village_quest_step,112,23:26,nwe-v41-froststead
+6,135,mender,strict,15015,landmark_repair_start,112,17:32,The Mirror Salt Flat
+6,135,mender,strict,15015,landmark_repair_hand,112,17:32,The Mirror Salt Flat
+6,122,generalist,uncaring,15002,region_5,113,14:42,Windbottom
+6,122,generalist,uncaring,15002,journey_stage_area5,113,16:21,chapter 26
+6,135,mender,strict,15015,landmark_repair_work,113,19:21,The Mirror Salt Flat

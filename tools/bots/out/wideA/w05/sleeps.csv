@@ -2984,3 +2984,16 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 5,104,fighter,uncaring,12014,150,inn_pay,1480,00:40,157,157,A short night in a proper bed. A new day  with about 88% of a full rest. Day 151  06:00 (+,88,157,157,ok
 5,105,mender,strict,12015,150,inn_pay,1315,21:55,115,140,A proper bed. A new day: energy full. Day 151  06:00 (+8 h 5 min) · ⚡ 115 → 140 (+25),100,140,140,ok
 5,106,mender,lax,12016,150,inn_pay,1535,01:35,200,200,A short night in a proper bed. A new day  with about 73% of a full rest. Day 151  06:00 (+,73,200,200,ok
+5,107,mender,uncaring,12017,150,inn_pay,1614,02:54,197,205,A short night in a proper bed. A new day  with about 51% of a full rest. Day 151  06:00 (+,51,197,197,ok
+5,108,trader,strict,12018,150,inn_pay,1260,21:00,132,158,A proper bed. A new day: energy full. Day 151  06:00 (+9 h) · ⚡ 132 → 158 (+26),100,158,158,ok
+5,109,trader,lax,12019,150,home_sleep,1450,00:10,154,163,A short night in bed. A new day  with about 97% of a full rest. Day 151  06:00 (+5 h 50 mi,97,158,158,ok
+5,110,trader,uncaring,12020,150,inn_pay,1540,01:40,135,141,A short night in a proper bed. A new day  with about 72% of a full rest. Day 151  06:00 (+,72,135,135,ok
+5,111,palkeeper,strict,12021,150,inn_chores,1125,18:45,122,122,You swept and stacked all evening  then slept well. A new day: energy full. Day 151  06:00,100,122,122,ok
+5,112,palkeeper,lax,12022,150,inn_chores,1545,01:45,121,121,A short night after the chores. A new day  with about 20% of a full rest. Day 151  06:00 (,20,121,121,ok
+5,113,palkeeper,uncaring,12023,150,inn_chores,1505,01:05,102,102,A short night after the chores. A new day  with about 31% of a full rest. Day 151  06:00 (,31,102,102,ok
+5,114,townsfolk,strict,12024,150,inn_chores,1110,18:30,111,111,You swept and stacked all evening  then slept well. A new day: energy full. Day 151  06:00,100,111,111,ok
+5,115,townsfolk,lax,12025,150,inn_pay,1540,01:40,137,137,A short night in a proper bed. A new day  with about 72% of a full rest. Day 151  06:00 (+,72,137,137,ok
+5,116,townsfolk,uncaring,12026,150,inn_pay,1587,02:27,142,142,A short night in a proper bed. A new day  with about 59% of a full rest. Day 151  06:00 (+,59,142,142,ok
+5,117,homebody,strict,12027,150,inn_pay,1085,18:05,119,119,A proper bed. A new day: energy full. Day 151  06:00 (+11 h 55 min) · ⚡ 119 → 119 (+0),100,119,119,ok
+5,118,homebody,lax,12028,150,inn_chores,1455,00:15,123,123,A short night after the chores. A new day  with about 45% of a full rest. Day 151  06:00 (,45,123,123,ok
+5,119,homebody,uncaring,12029,150,home_sleep,1450,00:10,123,123,A short night in bed. A new day  with about 97% of a full rest. Day 151  06:00 (+5 h 50 mi,97,123,123,ok
