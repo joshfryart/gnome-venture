@@ -635,3 +635,7 @@ world,bot,role,profile,seed,first,day,clock,detail
 11,235,townsfolk,lax,24025,journey_stage_area2,39,10:00,chapter 22
 11,235,townsfolk,lax,24025,axe_bought,39,10:00,"Mossbottom, from Poppynook"
 11,235,townsfolk,lax,24025,made_timber-plank,39,12:55,timber-plank-birch
+11,231,palkeeper,strict,24021,compost_heap_fed,40,10:33,
+11,235,townsfolk,lax,24025,job_step_hand_in,40,09:15,
+11,235,townsfolk,lax,24025,journey_step_escort,40,21:10,
+11,236,townsfolk,uncaring,24026,journey_step_deliver,40,11:10,

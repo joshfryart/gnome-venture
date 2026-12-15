@@ -1,9 +1,9 @@
-# Gnome Venture: LIVE TO-DO (open items only; reviewed for stale 2026-12-08; main = 3.0.02 (2026-12-15, CI green on `73be1531`, head `42da9213`); LIVE is on 3.0.00 (Josh installed it 2026-12-08, "seems ok for now"); test server: last known 2.9.97 (2026-12-05), 3.0.00 not confirmed there). History: `claude/todo_history.md`
+# Gnome Venture: LIVE TO-DO (open items only; reviewed for stale 2026-12-08; main = 3.0.02 (2026-12-15, head `42da9213`); LIVE is on 3.0.00 (Josh installed it 2026-12-08, "seems ok for now"); test server: last known 2.9.97 (2026-12-05), 3.0.00 not confirmed there). History: `claude/todo_history.md`
 
 Rules: add new items here only. Tick or delete when done, and MOVE finished blocks to `claude/todo_history.md` (newest on top). STANDING RULE (Josh, 2026-11-05): after every change or release, update this file. Items marked (2.7.x) were carried from older lists and not re-verified: check before building.
-## NEXT VERSION NUMBER: after 3.0.02 comes 3.0.03.
-## Latest: 3.0.02 (2026-12-15, branch `claude/stop-acts-179695680723189`, CI green on `73be1531`, on main `42da9213`): stop jobs, sleep rules, fox, GIFsaw, journey fix, trail walk-on fix, level cap 101, no nap when rested, fair leaders fix, bot harness. Zip `releases/GnomeVenture-3.0.02-web-update.zip` (slim, 52 files, needs 3.0.01+).
-## Previous: 3.0.01 (2026-12-12, on main): Almanac review + portrait phone dock. Zip `releases/GnomeVenture-3.0.01-web-update.zip` (needs 2.9.99+).
+## NEXT VERSION NUMBER: after 3.0.03 comes 3.0.04.
+## Latest: 3.0.03 (2026-12-15, branch `claude/stop-acts-179695680723189`, CI green on `fd95d7f5`, NOT on main yet): portrait phone dock switch (Account), Perks here sheet compact. Zip `releases/GnomeVenture-3.0.03-web-update.zip` (slim, needs 3.0.02+). Josh: dock_portrait_off added to RETRY_SUITES by its author.
+## Previous: 3.0.02 (2026-12-15, on main `42da9213`). Zip `releases/GnomeVenture-3.0.02-web-update.zip` (needs 3.0.01+).
 
 ## A. Owner picks / decisions waiting
 - Almanac review + portrait dock: released as 3.0.01 (2026-12-12). Josh: dock_portrait was added to RETRY_SUITES by the portrait author.
