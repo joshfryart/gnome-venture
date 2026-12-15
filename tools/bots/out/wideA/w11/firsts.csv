@@ -442,3 +442,24 @@ world,bot,role,profile,seed,first,day,clock,detail
 11,238,homebody,lax,24028,job_step_hand_in,13,09:40,
 11,222,fighter,strict,24012,level_20,14,16:20,
 11,222,fighter,strict,24012,stop_mended,14,21:45,Poppyburrow
+11,226,mender,lax,24016,journey_stage,14,08:15,chapter 22
+11,226,mender,lax,24016,journey_stage_area2,14,08:15,chapter 22
+11,226,mender,lax,24016,stop_adopted,14,20:39,Larkbrook (area 2)
+11,227,mender,uncaring,24017,made_building-stone,14,09:15,building-stone-flint
+11,227,mender,uncaring,24017,journey_stage,14,09:45,chapter 22
+11,227,mender,uncaring,24017,journey_stage_area2,14,09:45,chapter 22
+11,237,homebody,strict,24027,made_timber-plank,14,08:40,timber-plank-birch
+11,237,homebody,strict,24027,first_craft,14,08:40,timber-plank
+11,237,homebody,strict,24027,pantry_added,14,08:40,
+11,237,homebody,strict,24027,job_step_hand_in,14,12:58,
+11,238,homebody,lax,24028,job_step_deliver,14,18:30,
+11,239,homebody,uncaring,24029,job_step_hand_in,14,13:10,
+11,239,homebody,uncaring,24029,calling,14,14:20,rootwarden
+11,239,homebody,uncaring,24029,built_compost_bin,14,21:30,
+11,239,homebody,uncaring,24029,compost_heap_fed,14,23:30,
+11,221,explorer,uncaring,24011,job_step_deliver,15,12:30,
+11,226,mender,lax,24016,made_timber-plank,15,09:00,timber-plank-birch
+11,226,mender,lax,24016,journey_step_escort,15,13:45,
+11,226,mender,lax,24016,stop_tier_1,15,16:15,Larkbrook (area 2)
+11,226,mender,lax,24016,made_rope,15,17:10,rope-cottongrass
+11,226,mender,lax,24016,village_quest_start,15,18:45,ca-v23-orchiddell

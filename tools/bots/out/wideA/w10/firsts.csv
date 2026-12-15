@@ -758,3 +758,8 @@ world,bot,role,profile,seed,first,day,clock,detail
 10,219,explorer,strict,24009,stop_tier_1,66,09:55,Jadedell (area 2)
 10,219,explorer,strict,24009,stop_handed_back,66,09:55,Jadedell
 10,207,homebody,strict,21027,compost_heap_fed,67,06:50,
+10,200,trader,uncaring,21020,region_2,68,13:02,Larkbrook
+10,204,townsfolk,strict,21024,calling_start,68,06:00,brewroot
+10,211,generalist,lax,24001,village_quest_start,68,14:35,ca-v22-frondthorpe
+10,214,gardener,lax,24004,built_root_cellar,68,12:43,
+10,205,townsfolk,lax,21025,village_quest_start,69,07:30,ca-v22-frondthorpe
