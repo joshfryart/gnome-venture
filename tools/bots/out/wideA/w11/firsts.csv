@@ -608,3 +608,7 @@ world,bot,role,profile,seed,first,day,clock,detail
 11,220,explorer,lax,24010,first_planting,34,10:00,
 11,223,fighter,lax,24013,stop_mended,34,13:30,Cloverholt
 11,225,mender,strict,24015,village_quest_step,34,20:14,ca-v23-orchiddell
+11,228,trader,strict,24018,region_5,34,11:36,Windbottom
+11,227,mender,uncaring,24017,first_lair,35,10:00,
+11,227,mender,uncaring,24017,entered_lair,35,10:00,Smokecap Caldera
+11,227,mender,uncaring,24017,lair_boss_beaten,35,10:00,boss-lm-ca-4-lair-smokecap-caldera
