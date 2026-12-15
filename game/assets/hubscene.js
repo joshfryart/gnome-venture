@@ -27,6 +27,7 @@
         document.querySelectorAll('.hubscene .on').forEach(function (o) { o.classList.remove('on'); });
         hs.classList.add('on');   // tapped state: gold brackets + lit tag (chrome pictures)
         back = hs; gvOpenDlg(d); lazyLoad(d);
+        if (ev.detail > 0) { d.tabIndex = -1; try { d.focus({ preventScroll: true }); } catch (e) {} }   // opened by a tap or click: focus the box, so the ✕ does not wear a keyboard focus frame that looks like a second button
       }
       return;
     }

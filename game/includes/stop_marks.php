@@ -603,7 +603,7 @@ function mark_plaque_html(array $u, array $loc): string
     return $h;
 }
 
-/** The "Lasting marks" card of the Perks page: per stop with progress, three pips and the names of its latched perks; then the totals. */
+/** The "Lasting marks" card of the Perks page: stops with a perk first (three circles and the perk names), the rest folded into one line; then the totals. */
 function mark_card_html(int $uid): string
 {
     $h = mark_card_inner($uid);
@@ -616,21 +616,28 @@ function mark_card_inner(int $uid): string
 {
     $held = mark_held($uid);
     $na = count(array_filter($held, fn($p) => in_array($p['region'], ['NA'], true) || in_array($p['stop'], ['Larkbrook', 'Windbottom', 'Honeythorpe'], true)));
-    $h = '<h4>🏅 Lasting marks <small class="muted">' . $na . ' of 54 on the Maplewold roads · ' . count($held) . ' in all</small></h4>';
+    $h = '<h4>🏅 Lasting marks <small class="muted">' . count($held) . ' earned · ' . $na . ' of 54 on the Maplewold roads</small></h4>';
     $stops = q("SELECT DISTINCT l.id, l.name FROM stop_prog p JOIN locations l ON l.id = p.location_id WHERE p.user_id = ? AND p.k LIKE 'meter:%' ORDER BY l.name", [$uid])->fetchAll();
     if (!$stops) return $h . '<div class="pkempty"><span>No marks yet. Fill a bar at any stop and its perk is yours for good.</span></div>';
-    $h .= '<ul class="mk-list">';
+    // 3.0.03: a grid of small chips (one per stop; three circles = Repairs, Larder, Cheer, filled once that bar is full). Stops with a perk come first;
+    // the ones with none yet fold into one line so a long road list does not fill the sheet.
+    $earned = $rest = '';
+    $nRest = 0;
     foreach ($stops as $s) {
         $lid = (int)$s['id'];
         $pips = $names = '';
+        $any = false;
         foreach (STOP_METERS as $bar => [$ico, $lab]) {
             $v = mark_bar_get($uid, $lid, $bar);
             $pips .= '<i class="mk-pip' . ($v >= 100 ? ' on' : '') . '" title="' . e($lab . ' ' . $v . '%') . '"></i>';
-            if ($v >= 100 && ($p = mark_perk_for($lid, $bar))) $names .= ' <span class="mk-name">' . e($p['icon'] . ' ' . $p['name']) . '</span>';
+            if ($v >= 100) { $any = true; if ($p = mark_perk_for($lid, $bar)) $names .= ' <span class="mk-name">' . e($p['icon'] . ' ' . $p['name']) . '</span>'; }
         }
-        $h .= '<li><b>' . e((string)$s['name']) . '</b> <span class="mk-pips">' . $pips . '</span>' . $names . '</li>';
+        $chip = '<li class="mk-chip' . ($any ? ' got' : '') . '"><b>' . e((string)$s['name']) . '</b> <span class="mk-pips" aria-label="Repairs, Larder, Cheer">' . $pips . '</span>' . $names . '</li>';
+        if ($any) $earned .= $chip; else { $rest .= $chip; $nRest++; }
     }
-    $h .= '</ul>';
+    $h .= '<p class="help mk-key">Circles: Repairs, Larder, Cheer. Filled = perk earned.</p>';
+    if ($earned !== '') $h .= '<ul class="mk-list">' . $earned . '</ul>';
+    if ($nRest > 0) $h .= '<details class="mk-rest"><summary>' . $nRest . ' stop' . ($nRest === 1 ? '' : 's') . ' with no perk yet</summary><ul class="mk-list">' . $rest . '</ul></details>';
     $sum = [];
     foreach (MARK_FAMILIES as $code => [$name, $unit, $cap]) {
         $w = 0;

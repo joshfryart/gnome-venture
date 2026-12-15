@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0.03
+- **The "Perks here" sheet is short again** (Josh, 2026-12-15: "text is so long"). The Lasting marks list was one tall column of every stop you had touched, each with three empty circles. Now stops with a perk come first, as small cards (name, circles, perk names); the rest fold into one line, "N stops with no perk yet", which opens to a grid of chips. A key line says what the circles are: Repairs, Larder, Cheer, filled when that bar is full. The sheet is wider on desktop and landscape phones.
+  - Fix: the sheet's close button looked doubled (the red X inside a white frame): a tap that opened a sheet left the keyboard focus frame on the X. A tap or click now focuses the sheet itself (`hubscene.js`); keyboard opening is unchanged.
+  - Files: `stop_marks.php` (`mark_card_inner`), `style.css`, `hubscene.js`. Test: `tests/stop_marks.sh` (new check on the card).
+
+
 ## 3.0.02 (2026-12-15)
 - **Fix: a nap with energy and health already full is refused** ("You are already rested: energy and health are full."), so it no longer passes 2 game hours and no longer uses up the day's 40% nap (bot runs: 2,222 first naps at 06:00 gave +0). Hovel, bench, camping gear and Trail camp spot naps (`gclock_rested()` in `includes/game_clock.php`; the camp spot reads the walk's own health; camping gear is not taken). A nap that only heals still works. Test: `tests/sleep_rules.sh`; `tests/game_clock.php` camp-nap-with-a-meal check now starts tired.
 - **Fix: PHP warning on the Harvest Fair page when townsfolk push a class past three leaders** (`fair.php` line 86, 18,812 times in the bot runs): places after the third show their number. Test: `tests/contest.sh` (fails on the old page).

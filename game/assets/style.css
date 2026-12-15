@@ -9125,8 +9125,16 @@ label.check input[type=checkbox] { width: 24px; height: 24px; flex: none; }
 /* Lasting marks (stop_marks.php): a full bar's stamp, the pips per stop on the Perks card, a perk still to earn, the plaque lines */
 .mk-bars .mk-full { display: flex; align-items: center; gap: 6px; font-size: 0.9em; }
 .mk-stamp { padding: 1px 8px; border: 2px solid var(--st-ink, currentColor); border-radius: 4px; transform: rotate(-3deg); letter-spacing: .05em; }
-.mk-list { list-style: none; margin: 0 0 8px; padding: 0; }
-.mk-list li { margin: 4px 0; }
+.mk-list { list-style: none; margin: 0 0 8px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 6px; }
+.mk-list li { margin: 0; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); min-width: 0; font-size: .88rem; line-height: 1.25; }
+.mk-list li.got { border-color: var(--accent); grid-column: span 2; }
+.mk-list li b { overflow-wrap: anywhere; }
+.mk-list .mk-name { display: block; }
+.mk-key { margin: 2px 0 6px; }
+#hubpop-perks .mk-key, #hubpop-perks .mk-list, #hubpop-perks .mk-rest { grid-column: 1 / -1; }
+.mk-rest { margin: 0 0 8px; } .mk-rest > summary { cursor: pointer; min-height: 36px; display: flex; align-items: center; font-weight: 700; }
+.mk-rest[open] > summary { margin-bottom: 6px; }
+dialog.hubpop:has(.mk-list) .pickbox { width: min(720px, calc(100vw - 16px)); max-width: none; }
 .mk-pips { display: inline-flex; gap: 3px; vertical-align: middle; }
 .mk-pip { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ol, currentColor); }
 .mk-pip.on { background: var(--accent); }

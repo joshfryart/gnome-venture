@@ -181,6 +181,8 @@ ok('flags by key and by family', mark_flag($uid, 'known_at_the_stalls') && mark_
 echo "== UI\n";
 $card = mark_card_html($uid);
 ok('Lasting marks card: count, pips, perk names, totals', str_contains($card, 'Lasting marks') && str_contains($card, 'mk-pip on') && str_contains($card, $innPerk['name']) && str_contains($card, 'Adds up to'), substr(strip_tags($card), 0, 200));
+$gotAt = strpos($card, 'mk-chip got'); $restAt = strpos($card, 'mk-rest');
+ok('3.0.03 Lasting marks card: a grid of chips, stops with a perk first, the rest folded into one line, a key to the circles', $gotAt !== false && str_contains($card, 'class="mk-list"') && str_contains($card, 'Circles: Repairs, Larder, Cheer') && ($restAt === false || $gotAt < $restAt) && !str_contains($card, 'none yet'), substr(strip_tags($card), 0, 200));
 ok('Do tab: a full bar shows its stamp', str_contains(mark_bars_html($uid, $lid), 'STOCKED ✔'));
 ok('plaque line for a full bar', str_contains(mark_plaque_html($u(), $poppy), 'Stocked.'));
 ok('stop popover: medals and the lasting marks card', str_contains(stop_perk_body($u(), $poppy), 'Lasting marks'));
