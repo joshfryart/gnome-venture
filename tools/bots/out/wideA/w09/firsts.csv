@@ -564,3 +564,13 @@ world,bot,role,profile,seed,first,day,clock,detail
 9,188,cook,uncaring,21008,pantry_added,21,18:15,
 9,192,fighter,strict,21012,level_30,21,17:10,
 9,193,fighter,lax,21013,level_40,21,06:30,
+9,195,mender,strict,21015,journey_step_deliver,21,06:30,
+9,195,mender,strict,21015,village_quest_start,21,16:45,ca-v23-orchiddell
+9,180,generalist,strict,21000,job_step_hand_in,22,06:30,
+9,182,generalist,uncaring,21002,pick_bought,22,09:20,"Mossbottom, from Poppynook"
+9,182,generalist,uncaring,21002,made_building-stone,22,13:45,building-stone
+9,182,generalist,uncaring,21002,journey_stage,22,16:00,chapter 22
+9,182,generalist,uncaring,21002,journey_stage_area2,22,16:00,chapter 22
+9,183,gardener,strict,21003,pantry_added,22,12:51,
+9,188,cook,uncaring,21008,first_pantry,22,09:15,dried-apple-rings
+9,190,explorer,lax,21010,job_step_hand_in,22,23:40,
