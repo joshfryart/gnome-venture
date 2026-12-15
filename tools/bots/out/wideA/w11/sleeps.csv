@@ -666,3 +666,5 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 11,223,fighter,lax,24013,35,inn_pay,1465,00:25,67,301,A short night in a proper bed. A new day  with about 93% of a full rest. Day 36  06:00 (+5,93,279,279,ok
 11,224,fighter,uncaring,24014,35,inn_pay,960,16:00,1,91,A proper bed. A new day: energy full. Day 36  06:00 (+14 h) · ⚡ 1 → 91 (+90) · ❤️ +1 healt,100,91,91,ok
 11,225,mender,strict,24015,35,inn_pay,1244,20:44,94,115,A proper bed. A new day: energy full. Day 36  06:00 (+9 h 16 min) · ⚡ 94 → 115 (+21),100,115,115,ok
+11,226,mender,lax,24016,35,inn_pay,1470,00:30,120,121,A short night in a proper bed. A new day  with about 91% of a full rest. Day 36  06:00 (+5,91,120,120,ok
+11,227,mender,uncaring,24017,34,inn_pay,1825,06:25,120,120,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,120,120,ok
