@@ -598,3 +598,10 @@ world,bot,role,profile,seed,first,day,clock,detail
 11,231,palkeeper,strict,24021,built_quail_coop,31,08:18,
 11,236,townsfolk,uncaring,24026,journey_step_escort,31,06:30,
 11,220,explorer,lax,24010,calling_start,32,06:00,seedkeeper
+11,221,explorer,uncaring,24011,made_building-stone,33,07:15,building-stone-flint
+11,221,explorer,uncaring,24011,first_craft,33,07:15,building-stone
+11,221,explorer,uncaring,24011,journey_stage,33,08:15,chapter 22
+11,221,explorer,uncaring,24011,journey_stage_area2,33,08:15,chapter 22
+11,221,explorer,uncaring,24011,axe_bought,33,08:55,"Mossbottom, from Poppynook"
+11,221,explorer,uncaring,24011,made_timber-plank,33,10:25,timber-plank-oak
+11,221,explorer,uncaring,24011,made_rope,33,15:30,rope-cottongrass
