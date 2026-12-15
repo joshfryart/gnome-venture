@@ -608,3 +608,20 @@ world,bot,role,profile,seed,first,day,clock,detail
 10,210,generalist,strict,24000,stop_tier_1,27,17:08,Larkbrook (area 2)
 10,210,generalist,strict,24000,stop_handed_back,27,17:08,Larkbrook
 10,215,gardener,uncaring,24005,job_step_hand_in,27,07:10,
+10,219,explorer,strict,24009,job_step_hand_in,27,13:30,
+10,219,explorer,strict,24009,made_timber-plank,27,18:05,timber-plank
+10,219,explorer,strict,24009,first_craft,27,18:05,timber-plank
+10,219,explorer,strict,24009,stop_adopted,27,21:05,Jadedell (area 2)
+10,204,townsfolk,strict,21024,level_10,28,09:59,
+10,205,townsfolk,lax,21025,level_10,28,12:30,
+10,210,generalist,strict,24000,journey_step_escort,28,07:15,
+10,210,generalist,strict,24000,region_5,29,21:29,Windbottom
+10,212,generalist,uncaring,24002,pick_bought,29,11:29,"Mossbottom, from Poppynook"
+10,212,generalist,uncaring,24002,stop_adopted,29,15:24,Meadowmere (area 2)
+10,215,gardener,uncaring,24005,pantry_added,29,07:30,
+10,215,gardener,uncaring,24005,built_rain_barrel,29,15:00,
+10,218,cook,uncaring,24008,level_10,29,16:05,
+10,219,explorer,strict,24009,made_building-stone,29,10:15,building-stone
+10,219,explorer,strict,24009,journey_stage,29,11:55,chapter 22
+10,219,explorer,strict,24009,journey_stage_area2,29,11:55,chapter 22
+10,210,generalist,strict,24000,job_step_order,30,17:49,
