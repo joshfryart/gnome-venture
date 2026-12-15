@@ -409,3 +409,6 @@ world,bot,role,profile,seed,first,day,clock,detail
 12,246,cook,strict,27006,region_1,10,10:24,Poppyburrow
 12,246,cook,strict,27006,job_step_hand_in,10,11:44,
 12,254,fighter,uncaring,27014,calling_start,10,06:00,brewroot
+12,256,mender,lax,27016,level_10,10,11:59,
+12,258,trader,strict,27018,calling,10,13:25,wayfinder
+12,259,trader,lax,27019,calling,10,07:20,rootwarden

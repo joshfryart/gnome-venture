@@ -666,3 +666,5 @@ world,bot,role,profile,seed,first,day,clock,detail
 11,234,townsfolk,strict,24024,axe_bought,49,14:09,"Mossbottom, from Windbottom"
 11,234,townsfolk,strict,24024,made_timber-plank,49,17:34,timber-plank-birch
 11,220,explorer,lax,24010,level_20,50,18:20,
+11,229,trader,lax,24019,calling_start,50,06:00,seedkeeper
+11,234,townsfolk,strict,24024,job_step_hand_in,50,08:00,
