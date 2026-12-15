@@ -526,3 +526,6 @@ world,bot,role,profile,seed,first,day,clock,detail
 11,225,mender,strict,24015,made_rope,19,07:15,rope-shed-skin
 11,228,trader,strict,24018,job_step_hand_in,19,21:50,
 11,220,explorer,lax,24010,region_5,20,17:08,Windbottom
+11,225,mender,strict,24015,built_kitchen,20,19:50,
+11,226,mender,lax,24016,first_delve,20,00:00+1d,
+11,226,mender,lax,24016,entered_delve,20,00:00+1d,Jaguar Root Caves
