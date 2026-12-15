@@ -701,3 +701,8 @@ world,bot,role,profile,seed,first,day,clock,detail
 8,165,mender,strict,18015,job_step_finish,81,16:36,
 8,175,townsfolk,lax,18025,built_kitchen,81,22:08,
 8,175,townsfolk,lax,18025,plan_meal_cooked,81,22:08,fiddlehead-fry
+8,172,palkeeper,lax,18022,built_ladybird_lodge,83,19:39,
+8,160,explorer,lax,18010,left_start_region,85,08:40,to region 1
+8,160,explorer,lax,18010,region_1,85,08:40,Poppyburrow
+8,160,explorer,lax,18010,region_1,85,08:40,Poppyburrow
+8,160,explorer,lax,18010,region_2,85,09:40,Larkbrook

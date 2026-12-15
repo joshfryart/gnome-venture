@@ -563,3 +563,13 @@ world,bot,role,profile,seed,first,day,clock,detail
 11,230,trader,uncaring,24020,level_10,24,11:00,
 11,235,townsfolk,lax,24025,level_10,24,22:40,
 11,239,homebody,uncaring,24029,level_10,24,07:30,
+11,227,mender,uncaring,24017,stop_tier_1,25,11:55,Poppynook (area 2)
+11,227,mender,uncaring,24017,stop_handed_back,25,12:55,Poppynook
+11,232,palkeeper,lax,24022,built_ladybird_lodge,25,13:11,
+11,232,palkeeper,lax,24022,first_alchemy,25,13:41,aug-ooze-salve
+11,233,palkeeper,uncaring,24023,level_10,25,12:15,
+11,233,palkeeper,uncaring,24023,first_craft,25,13:10,beeswax-candles
+11,233,palkeeper,uncaring,24023,first_cook,25,13:10,garden-vegetable-soup
+11,233,palkeeper,uncaring,24023,first_alchemy,25,14:25,aug-wing-fletch
+11,234,townsfolk,strict,24024,region_1,25,07:20,Honeybrook
+11,238,homebody,lax,24028,level_10,25,21:45,
