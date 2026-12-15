@@ -662,3 +662,4 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 11,239,homebody,uncaring,24029,34,home_sleep,1040,17:20,0,66,You sleep soundly. A new day: energy full. Day 35  06:00 (+12 h 40 min) · ⚡ 0 → 66 (+66) ·,100,66,66,ok
 11,220,explorer,lax,24010,35,inn_pay,1505,01:05,72,82,A short night in a proper bed. A new day  with about 81% of a full rest. Day 36  06:00 (+4,81,72,72,ok
 11,221,explorer,uncaring,24011,35,inn_pay,1440,00:00,65,65,A proper bed. A new day: energy full. Day 36  06:00 (+6 h) · ⚡ 65 → 65 (+0),100,65,65,ok
+11,222,fighter,strict,24012,35,inn_pay,1168,19:28,86,240,A proper bed. A new day: energy full. Day 36  06:00 (+10 h 32 min) · ⚡ 86 → 240 (+154),100,240,240,ok

@@ -2318,3 +2318,12 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 10,207,homebody,strict,21027,119,inn_pay,1141,19:01,89,112,A proper bed. A new day: energy full. Day 120  06:00 (+10 h 59 min) · ⚡ 89 → 112 (+23) · ❤,100,112,112,ok
 10,208,homebody,lax,21028,119,home_sleep,1470,00:30,102,102,A short night in bed. A new day  with about 91% of a full rest. Day 120  06:00 (+5 h 30 mi,91,102,102,ok
 10,209,homebody,uncaring,21029,119,inn_chores,1520,01:20,112,112,A short night after the chores. A new day  with about 27% of a full rest. Day 120  06:00 (,27,112,112,ok
+10,210,generalist,strict,24000,119,inn_pay,1157,19:17,142,155,A proper bed. A new day: energy full. Day 120  06:00 (+10 h 43 min) · ⚡ 142 → 155 (+13) · ,100,155,155,ok
+10,211,generalist,lax,24001,119,inn_pay,1465,00:25,174,176,A short night in a proper bed. A new day  with about 93% of a full rest. Day 120  06:00 (+,93,174,174,ok
+10,213,gardener,strict,24003,119,inn_pay,1230,20:30,121,143,A proper bed. A new day: energy full. Day 120  06:00 (+9 h 30 min) · ⚡ 121 → 143 (+22) · ❤,100,143,143,ok
+10,214,gardener,lax,24004,119,inn_chores,1490,00:50,134,134,A short night after the chores. A new day  with about 36% of a full rest. Day 120  06:00 (,36,134,134,ok
+10,215,gardener,uncaring,24005,119,inn_chores,1585,02:25,100,106,A short night after the chores. A new day  with about 9% of a full rest. Day 120  06:00 (+,9,100,100,ok
+10,216,cook,strict,24006,119,inn_pay,1105,18:25,138,140,A proper bed. A new day: energy full. Day 120  06:00 (+11 h 35 min) · ⚡ 138 → 140 (+2) · ❤,100,140,140,ok
+10,217,cook,lax,24007,119,home_sleep,1540,01:40,100,142,A short night in bed. A new day  with about 72% of a full rest. Day 120  06:00 (+4 h 20 mi,72,102,102,ok
+10,219,explorer,strict,24009,119,inn_pay,1250,20:50,135,142,A proper bed. A new day: energy full. Day 120  06:00 (+9 h 10 min) · ⚡ 135 → 142 (+7) · ❤️,100,142,142,ok
+10,200,trader,uncaring,21020,120,inn_chores,1455,00:15,132,138,A short night after the chores. A new day  with about 45% of a full rest. Day 121  06:00 (,45,132,132,ok
