@@ -40,3 +40,15 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,0,trader,strict,2000,stop_mended,6,16:15,Poppyburrow
 0,0,trader,strict,2000,job_step_deliver,7,08:50,
 0,1,trader,lax,2001,level_5,7,14:10,
+0,0,trader,strict,2000,level_5,8,18:52,
+0,1,trader,lax,2001,calling,8,20:00,seedkeeper
+0,2,trader,uncaring,2002,first_sight,8,06:40,232-picnicrise
+0,2,trader,uncaring,2002,level_5,8,10:00,
+0,2,trader,uncaring,2002,stop_mended,8,17:50,Honeybrook
+0,0,trader,strict,2000,calling,9,06:00,thornblade
+0,2,trader,uncaring,2002,calling,10,06:50,seedkeeper
+0,2,trader,uncaring,2002,left_start_region,12,06:30,to region 5
+0,2,trader,uncaring,2002,region_5,12,06:30,Windbottom
+0,2,trader,uncaring,2002,job_step_deliver,12,21:00,
+0,1,trader,lax,2001,region_1,13,07:00,Honeybrook
+0,2,trader,uncaring,2002,job_step_hand_in,19,21:55,

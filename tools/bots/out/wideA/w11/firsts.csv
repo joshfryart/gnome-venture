@@ -499,3 +499,23 @@ world,bot,role,profile,seed,first,day,clock,detail
 11,231,palkeeper,strict,24021,built_snail_jar,16,16:59,
 11,225,mender,strict,24015,journey_stage,17,09:55,chapter 22
 11,225,mender,strict,24015,journey_stage_area2,17,09:55,chapter 22
+11,226,mender,lax,24016,built_kitchen,17,22:49,
+11,226,mender,lax,24016,plan_meal_cooked,17,22:49,fiddlehead-fry
+11,227,mender,uncaring,24017,village_quest_start,17,15:42,ca-v23-orchiddell
+11,231,palkeeper,strict,24021,job_step_hand_in,17,07:20,
+11,232,palkeeper,lax,24022,built_kitchen,17,06:00,
+11,232,palkeeper,lax,24022,job_step_hand_in,17,11:50,
+11,233,palkeeper,uncaring,24023,built_snail_jar,17,15:30,
+11,233,palkeeper,uncaring,24023,built_kitchen,17,16:10,
+11,233,palkeeper,uncaring,24023,built_ladybird_lodge,17,19:30,
+11,233,palkeeper,uncaring,24023,built_quail_coop,17,19:30,
+11,239,homebody,uncaring,24029,sleep_away_from_home,18,06:00,inn_pay at The Maplewold Market
+11,221,explorer,uncaring,24011,first_delve,18,19:00,
+11,221,explorer,uncaring,24011,entered_delve,18,19:00,Beaverdam Tunnels
+11,224,fighter,uncaring,24014,job_step_deliver,18,09:00,
+11,225,mender,strict,24015,made_timber-plank,18,14:05,timber-plank-birch
+11,226,mender,lax,24016,first_cook,18,13:12,meadowsweet-tea
+11,226,mender,lax,24016,village_quest_step,18,20:27,ca-v23-orchiddell
+11,229,trader,lax,24019,stop_mended,18,12:00,Poppyburrow
+11,231,palkeeper,strict,24021,built_butterfly_bush,18,14:18,
+11,232,palkeeper,lax,24022,built_snail_jar,18,06:50,

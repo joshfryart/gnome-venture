@@ -1,0 +1,53 @@
+world,bot,role,profile,seed,first,day,clock,detail
+0,0,trader,strict,2000,first_planting,0,06:00,
+0,0,trader,strict,2000,first_stop_job,0,07:00,_job_work at Poppyburrow
+0,0,trader,strict,2000,first_road,0,07:00,
+0,0,trader,strict,2000,first_fight,0,07:15,
+0,0,trader,strict,2000,first_fight_won,0,07:15,garden-snail
+0,0,trader,strict,2000,first_explore,0,10:45,
+0,0,trader,strict,2000,first_wander,0,10:45,
+0,0,trader,strict,2000,sleep_away_from_home,1,06:00,inn_pay at The Maplewold Market
+0,0,trader,strict,2000,first_sleep,1,06:00,inn_pay
+0,1,trader,lax,2001,first_stop_job,0,07:00,_job_work at Honeybrook
+0,1,trader,lax,2001,first_road,0,08:10,
+0,1,trader,lax,2001,first_fight,0,08:10,
+0,1,trader,lax,2001,first_fight_won,0,08:10,garden-snail
+0,1,trader,lax,2001,first_explore,0,08:30,
+0,1,trader,lax,2001,first_wander,0,08:30,
+0,1,trader,lax,2001,first_planting,0,08:40,
+0,1,trader,lax,2001,soil_improved,0,08:40,
+0,1,trader,lax,2001,mulched,0,10:40,
+0,1,trader,lax,2001,job_step_deliver,0,20:40,
+0,1,trader,lax,2001,sleep_away_from_home,1,06:00,inn_pay at The Maplewold Market
+0,1,trader,lax,2001,first_sleep,1,06:00,inn_pay
+0,2,trader,uncaring,2002,first_road,0,08:30,
+0,2,trader,uncaring,2002,first_fight,0,08:30,
+0,2,trader,uncaring,2002,first_fight_won,0,08:30,garden-snail
+0,2,trader,uncaring,2002,first_explore,0,08:50,
+0,2,trader,uncaring,2002,first_wander,0,08:50,
+0,2,trader,uncaring,2002,sleep_away_from_home,1,06:00,inn_pay at The Maplewold Market
+0,2,trader,uncaring,2002,first_sleep,1,06:00,inn_pay
+0,0,trader,strict,2000,place_found,1,10:20,The Sugar Shack (haven)
+0,0,trader,strict,2000,job_step_deliver,1,17:15,
+0,1,trader,lax,2001,place_found,1,15:05,Cattailmere (village)
+0,2,trader,uncaring,2002,first_stop_job,1,10:25,_job_work at Poppyburrow
+0,1,trader,lax,2001,first_sight,2,19:40,apple
+0,2,trader,uncaring,2002,first_sight,2,08:40,grassland-the-sleepy-windmill
+0,2,trader,uncaring,2002,place_found,2,14:40,Shellhollow (village)
+0,0,trader,strict,2000,first_sight,3,11:55,232-beehive
+0,0,trader,strict,2000,soil_improved,4,06:00,
+0,0,trader,strict,2000,mulched,4,06:00,
+0,2,trader,uncaring,2002,stop_mended,6,14:35,Poppyburrow
+0,0,trader,strict,2000,level_5,8,10:10,
+0,0,trader,strict,2000,calling,9,20:10,brewroot
+0,1,trader,lax,2001,level_5,9,06:50,
+0,1,trader,lax,2001,calling,9,11:20,wayfinder
+0,2,trader,uncaring,2002,level_5,10,10:35,
+0,2,trader,uncaring,2002,calling,10,19:41,bloomcaller
+0,2,trader,uncaring,2002,first_planting,13,20:06,
+0,2,trader,uncaring,2002,soil_improved,13,20:06,
+0,2,trader,uncaring,2002,mulched,13,20:06,
+0,1,trader,lax,2001,left_start_region,14,21:55,to region 5
+0,1,trader,lax,2001,region_5,14,21:55,Windbottom
+0,0,trader,strict,2000,stop_mended,15,20:35,Honeybrook
+0,1,trader,lax,2001,region_1,15,08:30,Honeybrook

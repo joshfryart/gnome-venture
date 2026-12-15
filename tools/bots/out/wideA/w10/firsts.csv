@@ -775,3 +775,7 @@ world,bot,role,profile,seed,first,day,clock,detail
 10,205,townsfolk,lax,21025,village_quest_step,73,09:09,ca-v22-frondthorpe
 10,219,explorer,strict,24009,soil_improved,73,16:45,
 10,219,explorer,strict,24009,mulched,73,16:45,
+10,215,gardener,uncaring,24005,calling_start,74,06:00,seedkeeper
+10,217,cook,lax,24007,level_20,74,16:30,
+10,201,palkeeper,strict,21021,level_20,75,08:06,
+10,205,townsfolk,lax,21025,job_step_order,75,09:54,

@@ -1,0 +1,60 @@
+world,bot,role,profile,seed,day_from,action,reason,count
+0,0,trader,strict,2000,0,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,1
+0,0,trader,strict,2000,0,garden:water_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",2
+0,0,trader,strict,2000,0,stop:act:hang_lanterns,That isn’t on offer here right now.,1
+0,0,trader,strict,2000,0,stop:act:hang_lanterns,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+0,0,trader,strict,2000,0,stop:act:porter,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+0,0,trader,strict,2000,0,stop:act:w2_dawn_carts,That isn’t on offer here right now.,1
+0,0,trader,strict,2000,10,garden:water_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+0,1,trader,lax,2001,0,fight:pfb_play,You’re not hurt. Save the snack.,2
+0,1,trader,lax,2001,0,road:start,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",4
+0,1,trader,lax,2001,0,stop:act:hang_lanterns,Closed for the day. Come back after you sleep (it opens at #:#).,1
+0,1,trader,lax,2001,0,stop:act:r_na_bale_toss,Closed for the day. Come back after you sleep (it opens at #:#).,2
+0,1,trader,lax,2001,0,stop:act:r_na_quilt_blocks,Closed for the day. Come back after you sleep (it opens at #:#).,2
+0,1,trader,lax,2001,0,stop:act:ringtoss,Too late to start that here: it closes at #:#.,1
+0,1,trader,lax,2001,0,stop:act:tidy_yard,That isn’t on offer here right now.,1
+0,1,trader,lax,2001,0,stop:act:w2_bargains_of_old,Closed for the day. Come back after you sleep (it opens at #:#).,2
+0,1,trader,lax,2001,0,stop:act:w2_bargains_of_old,Too late to start that here: it closes at #:#.,3
+0,1,trader,lax,2001,0,stop:act:w2_dawn_carts,That isn’t on offer here right now.,4
+0,1,trader,lax,2001,0,stop:act:w2_stall_signs,That isn’t on offer here right now.,1
+0,1,trader,lax,2001,0,stop:act:w2_tot_takings,That isn’t on offer here right now.,2
+0,1,trader,lax,2001,0,town:act,Beaver Pond: Too late to start that here: it closes at #:#.,1
+0,1,trader,lax,2001,0,town:act,The Lumberjack’s Kettle: Closed for the day. Come back after you sleep (it opens at #:#),1
+0,1,trader,lax,2001,0,town:wave,You’ve already waved at Bot Aaa today.,1
+0,1,trader,lax,2001,10,fight:pfb_play,You’re not hurt. Save the snack.,1
+0,1,trader,lax,2001,10,stop:act:quiet_hour,Too late to start that here: it closes at #:#.,1
+0,1,trader,lax,2001,10,stop:act:quiet_hour,You’re already full of energy and health.,3
+0,1,trader,lax,2001,10,stop:act:r_na_bale_toss,Closed for the day. Come back after you sleep (it opens at #:#).,1
+0,1,trader,lax,2001,10,stop:act:sg_nwe_flag_haul,Too late to start that here: it closes at #:#.,1
+0,1,trader,lax,2001,10,stop:act:w1_awning_mend,Closed for the day. Come back after you sleep (it opens at #:#).,1
+0,1,trader,lax,2001,10,stop:act:w2_dawn_carts,That isn’t on offer here right now.,2
+0,1,trader,lax,2001,10,town:act,Mossbottom Green: Closed for the day. Come back after you sleep (it opens at #:#).,2
+0,1,trader,lax,2001,10,town:act,Rootling Burrows: Closed for the day. Come back after you sleep (it opens at #:#).,1
+0,1,trader,lax,2001,10,town:act,The Hub Library: Too late to start that here: it closes at #:#.,1
+0,1,trader,lax,2001,10,town:act,The Mossy Mug: Closed for the day. Come back after you sleep (it opens at #:#).,2
+0,1,trader,lax,2001,10,town:act,The Town Library: Closed for the day. Come back after you sleep (it opens at #:#).,1
+0,1,trader,lax,2001,10,town:act,Whispering Meadow: Closed for the day. Come back after you sleep (it opens at #:#).,1
+0,1,trader,lax,2001,10,town:snack,You’ve already shared a snack with Bot Aaa today.,1
+0,2,trader,uncaring,2002,0,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,2
+0,2,trader,uncaring,2002,0,stop:act:fill_shelf,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+0,2,trader,uncaring,2002,0,stop:act:herb_tea,Closed for the day. Come back after you sleep (it opens at #:#).,1
+0,2,trader,uncaring,2002,0,stop:act:mend_board,That isn’t on offer here right now.,1
+0,2,trader,uncaring,2002,0,stop:act:r_na_ring_board,Closed for the day. Come back after you sleep (it opens at #:#).,1
+0,2,trader,uncaring,2002,0,stop:act:w1_bread_shapes,Closed for the day. Come back after you sleep (it opens at #:#).,1
+0,2,trader,uncaring,2002,0,stop:act:w2_dawn_carts,That isn’t on offer here right now.,2
+0,2,trader,uncaring,2002,0,stop:act:w2_honest_scale,Closed for the day. Come back after you sleep (it opens at #:#).,1
+0,2,trader,uncaring,2002,0,town:act,Mossbottom Green: Closed for the day. Come back after you sleep (it opens at #:#).,1
+0,2,trader,uncaring,2002,0,town:act,The Town Library: Closed for the day. Come back after you sleep (it opens at #:#).,1
+0,2,trader,uncaring,2002,10,garden:water_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",3
+0,2,trader,uncaring,2002,10,road:start,🛡️ The Warden: Clovercove opens when you hold all # Seals. You hold # of #. Nearest: Map,1
+0,2,trader,uncaring,2002,10,stop:act:gossip,Closed for the day. Come back after you sleep (it opens at #:#).,1
+0,2,trader,uncaring,2002,10,stop:act:r_na_ring_board,Closed for the day. Come back after you sleep (it opens at #:#).,1
+0,2,trader,uncaring,2002,10,stop:act:r_na_woodstove_mitts,Closed for the day. Come back after you sleep (it opens at #:#).,2
+0,2,trader,uncaring,2002,10,stop:act:shells,Closed for the day. Come back after you sleep (it opens at #:#).,1
+0,2,trader,uncaring,2002,10,stop:act:w2_dawn_carts,That isn’t on offer here right now.,3
+0,2,trader,uncaring,2002,10,town:act,Rootling Burrows: Closed for the day. Come back after you sleep (it opens at #:#).,1
+0,2,trader,uncaring,2002,10,town:act,The Mossy Mug: Closed for the day. Come back after you sleep (it opens at #:#).,1
+0,2,trader,uncaring,2002,10,town:act,The Town Library: Too late to start that here: it closes at #:#.,1
+0,2,trader,uncaring,2002,10,town:rps,There’s already a game waiting between you two.,1
+0,2,trader,uncaring,2002,10,town:snack,You’ve already shared a snack with Bot Abb today.,1
+0,2,trader,uncaring,2002,10,town:wave,You’ve already waved at Bot Aaa today.,1
