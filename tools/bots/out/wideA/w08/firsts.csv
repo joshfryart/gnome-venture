@@ -687,3 +687,5 @@ world,bot,role,profile,seed,first,day,clock,detail
 8,161,explorer,uncaring,18011,village_quest_step,75,21:25,ca-v23-orchiddell
 8,165,mender,strict,18015,job_step_finish,75,06:20,
 8,168,trader,strict,18018,level_20,75,15:04,
+8,176,townsfolk,uncaring,18026,built_kitchen,75,12:17,
+8,176,townsfolk,uncaring,18026,plan_meal_cooked,75,12:17,fiddlehead-fry

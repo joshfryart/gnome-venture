@@ -742,3 +742,5 @@ world,bot,role,profile,seed,first,day,clock,detail
 10,211,generalist,lax,24001,built_compost_bin,62,00:49+1d,
 10,211,generalist,lax,24001,compost_heap_fed,62,00:49+1d,
 10,211,generalist,lax,24001,built_worm_farm,63,06:59,
+10,219,explorer,strict,24009,village_quest_start,63,06:50,ca-v23-orchiddell
+10,200,trader,uncaring,21020,job_step_hand_in,64,20:50,
