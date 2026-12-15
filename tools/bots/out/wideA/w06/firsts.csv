@@ -792,3 +792,7 @@ world,bot,role,profile,seed,first,day,clock,detail
 6,131,explorer,uncaring,15011,village_quest_start,93,08:10,ca-v23-orchiddell
 6,138,trader,strict,15018,level_20,93,08:30,
 6,122,generalist,uncaring,15002,first_pantry,94,13:19,bilberry-jam
+6,135,mender,strict,15015,seal_5,95,09:25,Standing 80.8
+6,135,mender,strict,15015,seals_for_tier3,95,09:25,day 95
+6,135,mender,strict,15015,region_3,95,12:19,Shoreford
+6,135,mender,strict,15015,first_tier3_area,95,12:19,Shoreford (area 3)
