@@ -2609,3 +2609,5 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 5,109,trader,lax,12019,131,inn_pay,1490,00:50,153,153,A short night in a proper bed. A new day  with about 86% of a full rest. Day 132  06:00 (+,86,153,153,ok
 5,110,trader,uncaring,12020,131,inn_pay,1650,03:30,127,131,A short night in a proper bed. A new day  with about 41% of a full rest. Day 132  06:00 (+,41,127,127,ok
 5,111,palkeeper,strict,12021,131,home_sleep,1124,18:44,112,112,You sleep soundly. A new day: energy full. Day 132  06:00 (+11 h 16 min) · ⚡ 112 → 112 (+0,100,112,112,ok
+5,112,palkeeper,lax,12022,131,inn_pay,1480,00:40,116,116,A short night in a proper bed. A new day  with about 88% of a full rest. Day 132  06:00 (+,88,116,116,ok
+5,113,palkeeper,uncaring,12023,131,inn_chores,1440,00:00,102,102,A short night after the chores. A new day  with about 50% of a full rest. Day 132  06:00 (,50,102,102,ok
