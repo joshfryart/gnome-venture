@@ -594,3 +594,45 @@ world,bot,role,profile,seed,first,day,clock,detail
 8,165,mender,strict,18015,level_20,30,17:00,
 8,171,palkeeper,strict,18021,left_start_region,31,11:54,to region 2
 8,171,palkeeper,strict,18021,region_2,31,11:54,Larkbrook
+8,169,trader,lax,18019,left_start_region,32,17:29,to region 5
+8,169,trader,lax,18019,region_5,32,17:29,Windbottom
+8,179,homebody,uncaring,18029,compost_heap_fed,32,07:50,
+8,167,mender,uncaring,18017,level_20,33,00:01+1d,
+8,169,trader,lax,18019,region_1,33,07:50,Honeybrook
+8,176,townsfolk,uncaring,18026,pick_bought,33,21:11,"Mossbottom, from The Maplewold Market"
+8,161,explorer,uncaring,18011,region_2,34,11:15,Larkbrook
+8,161,explorer,uncaring,18011,made_building-stone,34,12:00,building-stone
+8,161,explorer,uncaring,18011,first_craft,34,12:00,building-stone
+8,161,explorer,uncaring,18011,journey_stage,34,13:45,chapter 22
+8,161,explorer,uncaring,18011,journey_stage_area2,34,13:45,chapter 22
+8,161,explorer,uncaring,18011,made_rope,34,19:35,rope-cottongrass
+8,161,explorer,uncaring,18011,made_timber-plank,34,20:35,timber-plank-log
+8,166,mender,lax,18016,first_lair,34,14:50,
+8,166,mender,lax,18016,entered_lair,34,14:50,Smokecap Caldera
+8,166,mender,lax,18016,lair_boss_beaten,34,14:50,boss-lm-ca-4-lair-smokecap-caldera
+8,176,townsfolk,uncaring,18026,made_building-stone,34,06:45,building-stone-flint
+8,176,townsfolk,uncaring,18026,first_craft,34,06:45,building-stone
+8,176,townsfolk,uncaring,18026,journey_stage,34,12:20,chapter 22
+8,176,townsfolk,uncaring,18026,journey_stage_area2,34,12:20,chapter 22
+8,176,townsfolk,uncaring,18026,axe_bought,34,12:20,"Mossbottom, from Poppyburrow"
+8,176,townsfolk,uncaring,18026,made_timber-plank,34,17:25,timber-plank-birch
+8,172,palkeeper,lax,18022,hybrid_seed_found,35,06:30,hybrid seeds so far: 1
+8,174,townsfolk,strict,18024,pick_bought,35,12:09,"Mossbottom, from Poppyburrow"
+8,174,townsfolk,strict,18024,made_building-stone,35,17:24,building-stone-flint
+8,174,townsfolk,strict,18024,first_craft,35,17:24,building-stone
+8,176,townsfolk,uncaring,18026,job_step_hand_in,35,12:36,
+8,176,townsfolk,uncaring,18026,region_5,35,19:15,Windbottom
+8,178,homebody,lax,18028,built_beehive,35,17:40,
+8,161,explorer,uncaring,18011,journey_step_deliver,36,16:20,
+8,161,explorer,uncaring,18011,journey_step_escort,36,16:20,
+8,161,explorer,uncaring,18011,journey_step_defeat,36,21:30,
+8,164,fighter,uncaring,18014,level_40,35,06:10+1d,
+8,169,trader,lax,18019,region_2,36,16:01,Larkbrook
+8,174,townsfolk,strict,18024,journey_stage,36,08:45,chapter 22
+8,174,townsfolk,strict,18024,journey_stage_area2,36,08:45,chapter 22
+8,174,townsfolk,strict,18024,axe_bought,36,08:45,"Mossbottom, from Poppyburrow"
+8,174,townsfolk,strict,18024,job_step_hand_in,36,09:15,
+8,174,townsfolk,strict,18024,made_timber-plank,36,11:58,timber-plank-birch
+8,177,homebody,strict,18027,built_beehive,36,11:52,
+8,166,mender,lax,18016,seal_2,37,11:05,Standing 78.5
+8,166,mender,lax,18016,journey_stage_area5,37,00:53+1d,chapter 26

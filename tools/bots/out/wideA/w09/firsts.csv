@@ -454,3 +454,113 @@ world,bot,role,profile,seed,first,day,clock,detail
 9,188,cook,uncaring,21008,job_step_deliver,14,09:30,
 9,190,explorer,lax,21010,first_delve,14,06:30,
 9,190,explorer,lax,21010,entered_delve,14,06:30,Beaverdam Tunnels
+9,194,fighter,uncaring,21014,level_20,14,06:45,
+9,194,fighter,uncaring,21014,job_step_deliver,14,17:20,
+9,195,mender,strict,21015,stop_mended,14,21:05,Honeybrook
+9,197,mender,uncaring,21017,pick_bought,14,19:30,"Mossbottom, from Windburrow"
+9,197,mender,uncaring,21017,axe_bought,14,19:30,"Mossbottom, from Windburrow"
+9,197,mender,uncaring,21017,made_building-stone,14,00:30+1d,building-stone-flint
+9,197,mender,uncaring,21017,first_craft,14,00:30+1d,building-stone
+9,182,generalist,uncaring,21002,region_1,15,09:40,Honeybrook
+9,183,gardener,strict,21003,stop_mended,15,09:00,Poppyburrow
+9,189,explorer,strict,21009,level_10,15,18:05,
+9,193,fighter,lax,21013,level_30,15,16:30,
+9,196,mender,lax,21016,pick_bought,15,06:50,"Mossbottom, from Larkden"
+9,196,mender,lax,21016,axe_bought,15,06:50,"Mossbottom, from Larkden"
+9,196,mender,lax,21016,made_building-stone,15,10:35,building-stone-flint
+9,196,mender,lax,21016,first_craft,15,10:35,building-stone
+9,196,mender,lax,21016,journey_stage,15,11:05,chapter 22
+9,196,mender,lax,21016,journey_stage_area2,15,11:05,chapter 22
+9,196,mender,lax,21016,job_step_hand_in,15,18:35,
+9,196,mender,lax,21016,made_rope,15,00:35+1d,rope-cottongrass
+9,197,mender,uncaring,21017,journey_stage,15,06:30,chapter 22
+9,197,mender,uncaring,21017,journey_stage_area2,15,06:30,chapter 22
+9,197,mender,uncaring,21017,made_timber-plank,15,13:00,timber-plank-birch
+9,197,mender,uncaring,21017,made_rope,15,23:30,rope-cattail
+9,199,trader,lax,21019,left_start_region,15,08:28,to region 2
+9,199,trader,lax,21019,region_2,15,08:28,Larkbrook
+9,199,trader,lax,21019,region_1,15,14:18,Poppyburrow
+9,180,generalist,strict,21000,level_10,16,06:30,
+9,182,generalist,uncaring,21002,level_10,16,15:37,
+9,183,gardener,strict,21003,axe_bought,16,08:30,"Mossbottom, from Poppyburrow"
+9,183,gardener,strict,21003,made_timber-plank,16,10:50,timber-plank-birch
+9,183,gardener,strict,21003,first_craft,16,10:50,timber-plank
+9,183,gardener,strict,21003,job_step_hand_in,16,14:10,
+9,185,gardener,uncaring,21005,pantry_added,16,08:00,
+9,190,explorer,lax,21010,level_10,16,07:45,
+9,191,explorer,uncaring,21011,sleep_away_from_home,17,06:00,inn_pay at Poppyburrow
+9,192,fighter,strict,21012,stop_mended,16,21:50,Cloverholt
+9,196,mender,lax,21016,made_timber-plank,16,10:00,timber-plank-birch
+9,196,mender,lax,21016,soil_improved,16,16:25,
+9,196,mender,lax,21016,mulched,16,16:25,
+9,196,mender,lax,21016,village_quest_start,16,22:52,ca-v22-frondthorpe
+9,196,mender,lax,21016,journey_step_escort,16,22:52,
+9,197,mender,uncaring,21017,stop_adopted,16,11:57,Larkbrook (area 2)
+9,197,mender,uncaring,21017,journey_step_escort,16,12:17,
+9,197,mender,uncaring,21017,journey_step_defeat,16,17:02,
+9,197,mender,uncaring,21017,journey_step_deliver,16,20:42,
+9,181,generalist,lax,21001,job_step_hand_in,17,13:25,
+9,182,generalist,uncaring,21002,mulched,17,07:39,
+9,182,generalist,uncaring,21002,built_rain_barrel,17,12:29,
+9,185,gardener,uncaring,21005,built_rain_barrel,17,13:40,
+9,188,cook,uncaring,21008,axe_bought,17,06:50,"Mossbottom, from Cloverholt"
+9,188,cook,uncaring,21008,made_timber-plank,17,11:30,timber-plank-birch
+9,191,explorer,uncaring,21011,first_delve,17,07:20,
+9,191,explorer,uncaring,21011,entered_delve,17,07:20,Beaverdam Tunnels
+9,191,explorer,uncaring,21011,calling,17,19:10,seedkeeper
+9,196,mender,lax,21016,stop_adopted,17,06:50,Poppynook (area 2)
+9,199,trader,lax,21019,job_step_hand_in,17,17:50,
+9,183,gardener,strict,21003,built_rain_barrel,18,08:30,
+9,186,cook,strict,21006,axe_bought,18,13:28,"Mossbottom, from Poppyburrow"
+9,186,cook,strict,21006,made_timber-plank,18,15:38,timber-plank-birch
+9,186,cook,strict,21006,job_step_hand_in,18,18:58,
+9,188,cook,uncaring,21008,job_step_hand_in,18,07:35,
+9,190,explorer,lax,21010,region_2,18,11:13,Larkbrook
+9,195,mender,strict,21015,pick_bought,18,13:39,"Mossbottom, from Larkden"
+9,195,mender,strict,21015,axe_bought,18,13:39,"Mossbottom, from Larkden"
+9,195,mender,strict,21015,made_building-stone,18,16:54,building-stone-flint
+9,195,mender,strict,21015,first_craft,18,16:54,building-stone
+9,195,mender,strict,21015,journey_stage,18,17:44,chapter 22
+9,195,mender,strict,21015,journey_stage_area2,18,17:44,chapter 22
+9,196,mender,lax,21016,village_quest_step,18,16:00,ca-v23-orchiddell
+9,197,mender,uncaring,21017,soil_improved,18,08:29,
+9,197,mender,uncaring,21017,mulched,18,08:29,
+9,197,mender,uncaring,21017,village_quest_start,18,14:16,ca-v22-frondthorpe
+9,182,generalist,uncaring,21002,axe_bought,19,18:33,"Mossbottom, from Cloverholt"
+9,183,gardener,strict,21003,level_10,19,06:30,
+9,187,cook,lax,21007,level_10,19,17:57,
+9,191,explorer,uncaring,21011,left_start_region,19,11:00,to region 2
+9,191,explorer,uncaring,21011,region_2,19,11:00,Larkbrook
+9,191,explorer,uncaring,21011,region_1,19,16:40,Poppyburrow
+9,195,mender,strict,21015,made_timber-plank,19,16:30,timber-plank-birch
+9,181,generalist,lax,21001,pick_bought,20,08:20,"Mossbottom, from Larkden"
+9,181,generalist,lax,21001,axe_bought,20,08:20,"Mossbottom, from Larkden"
+9,181,generalist,lax,21001,made_building-stone,20,12:40,building-stone-flint
+9,181,generalist,lax,21001,made_timber-plank,20,15:40,timber-plank-birch
+9,182,generalist,uncaring,21002,made_timber-plank,20,07:55,timber-plank-birch
+9,183,gardener,strict,21003,built_compost_bin,20,07:28,
+9,183,gardener,strict,21003,compost_heap_fed,20,07:28,
+9,183,gardener,strict,21003,built_worm_farm,20,07:28,
+9,183,gardener,strict,21003,built_root_cellar,20,15:26,
+9,185,gardener,uncaring,21005,calling,20,17:05,seedkeeper
+9,191,explorer,uncaring,21011,level_10,20,09:00,
+9,191,explorer,uncaring,21011,region_5,20,09:10,Windbottom
+9,195,mender,strict,21015,journey_step_escort,20,06:20,
+9,195,mender,strict,21015,journey_step_help,20,06:20,
+9,195,mender,strict,21015,soil_improved,20,18:58,
+9,195,mender,strict,21015,mulched,20,18:58,
+9,195,mender,strict,21015,stop_adopted,20,20:42,Meadowmere (area 2)
+9,197,mender,uncaring,21017,first_delve,20,20:16,
+9,197,mender,uncaring,21017,entered_delve,20,20:16,Jaguar Root Caves
+9,197,mender,uncaring,21017,village_quest_step,20,23:21,ca-v22-frondthorpe
+9,180,generalist,strict,21000,pick_bought,21,16:00,"Mossbottom, from Windburrow"
+9,180,generalist,strict,21000,axe_bought,21,16:00,"Mossbottom, from Windburrow"
+9,180,generalist,strict,21000,made_building-stone,21,18:55,building-stone-flint
+9,180,generalist,strict,21000,journey_stage,21,20:25,chapter 22
+9,180,generalist,strict,21000,journey_stage_area2,21,20:25,chapter 22
+9,180,generalist,strict,21000,made_timber-plank,21,21:40,timber-plank-birch
+9,182,generalist,uncaring,21002,region_2,21,11:04,Larkbrook
+9,187,cook,lax,21007,region_2,21,09:39,Larkbrook
+9,188,cook,uncaring,21008,pantry_added,21,18:15,
+9,192,fighter,strict,21012,level_30,21,17:10,
+9,193,fighter,lax,21013,level_40,21,06:30,
