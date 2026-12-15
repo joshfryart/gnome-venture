@@ -752,3 +752,5 @@ world,bot,role,profile,seed,first,day,clock,detail
 9,180,generalist,strict,21000,first_pantry,60,11:03,tomato-passata
 9,180,generalist,strict,21000,built_compost_bin,60,11:33,
 9,180,generalist,strict,21000,compost_heap_fed,60,11:43,
+9,187,cook,lax,21007,job_step_order,60,21:30,
+9,191,explorer,uncaring,21011,level_20,60,11:30,

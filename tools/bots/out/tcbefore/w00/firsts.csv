@@ -1,0 +1,42 @@
+world,bot,role,profile,seed,first,day,clock,detail
+0,0,trader,strict,2000,first_planting,0,06:00,
+0,0,trader,strict,2000,first_stop_job,0,07:00,_job_work at Poppyburrow
+0,0,trader,strict,2000,first_road,0,07:00,
+0,0,trader,strict,2000,first_fight,0,07:15,
+0,0,trader,strict,2000,first_fight_won,0,07:15,garden-snail
+0,0,trader,strict,2000,sleep_away_from_home,1,06:00,inn_pay at The Maplewold Market
+0,0,trader,strict,2000,first_sleep,1,06:00,inn_pay
+0,1,trader,lax,2001,first_stop_job,0,07:00,_job_work at Honeybrook
+0,1,trader,lax,2001,first_road,0,08:10,
+0,1,trader,lax,2001,first_fight,0,08:10,
+0,1,trader,lax,2001,first_fight_won,0,08:10,garden-snail
+0,1,trader,lax,2001,first_explore,0,08:30,
+0,1,trader,lax,2001,first_wander,0,08:30,
+0,1,trader,lax,2001,place_found,0,08:40,Pebblestead (village)
+0,1,trader,lax,2001,first_planting,0,08:40,
+0,1,trader,lax,2001,soil_improved,0,08:40,
+0,1,trader,lax,2001,mulched,0,10:50,
+0,1,trader,lax,2001,job_step_deliver,0,15:50,
+0,1,trader,lax,2001,first_sight,0,16:30,grassland-the-dandelion-drift
+0,1,trader,lax,2001,left_start_region,0,16:30,to region 5
+0,1,trader,lax,2001,region_5,0,16:30,Windbottom
+0,1,trader,lax,2001,sleep_away_from_home,1,06:00,inn_pay at Windbottom
+0,1,trader,lax,2001,first_sleep,1,06:00,inn_pay
+0,2,trader,uncaring,2002,first_road,0,08:30,
+0,2,trader,uncaring,2002,first_fight,0,08:30,
+0,2,trader,uncaring,2002,first_fight_won,0,08:30,garden-snail
+0,2,trader,uncaring,2002,first_explore,0,08:50,
+0,2,trader,uncaring,2002,first_wander,0,08:50,
+0,2,trader,uncaring,2002,sleep_away_from_home,1,06:00,inn_pay at The Maplewold Market
+0,2,trader,uncaring,2002,first_sleep,1,06:00,inn_pay
+0,0,trader,strict,2000,first_explore,1,06:20,
+0,0,trader,strict,2000,first_wander,1,06:20,
+0,0,trader,strict,2000,place_found,1,16:35,The Sugar Shack (haven)
+0,2,trader,uncaring,2002,first_stop_job,1,14:10,_job_work at Poppyburrow
+0,0,trader,strict,2000,soil_improved,3,17:55,
+0,2,trader,uncaring,2002,place_found,3,12:20,Aurora Camp (haven)
+0,0,trader,strict,2000,first_sight,4,09:25,ford
+0,0,trader,strict,2000,mulched,6,15:05,
+0,0,trader,strict,2000,stop_mended,6,16:15,Poppyburrow
+0,0,trader,strict,2000,job_step_deliver,7,08:50,
+0,1,trader,lax,2001,level_5,7,14:10,

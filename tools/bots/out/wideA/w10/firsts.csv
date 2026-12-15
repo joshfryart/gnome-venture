@@ -773,3 +773,5 @@ world,bot,role,profile,seed,first,day,clock,detail
 10,215,gardener,uncaring,24005,built_beehive,72,10:50,
 10,216,cook,strict,24006,level_20,72,06:20,
 10,205,townsfolk,lax,21025,village_quest_step,73,09:09,ca-v22-frondthorpe
+10,219,explorer,strict,24009,soil_improved,73,16:45,
+10,219,explorer,strict,24009,mulched,73,16:45,
