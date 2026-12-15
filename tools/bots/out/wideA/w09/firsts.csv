@@ -791,3 +791,8 @@ world,bot,role,profile,seed,first,day,clock,detail
 9,185,gardener,uncaring,21005,built_greenhouse,90,11:30,
 9,183,gardener,strict,21003,built_greenhouse,91,10:16,
 9,188,cook,uncaring,21008,level_20,91,16:40,
+9,187,cook,lax,21007,compost_heap_fed,93,11:25,
+9,182,generalist,uncaring,21002,job_step_deliver,94,02:23+1d,
+9,198,trader,strict,21018,stop_mended,94,21:30,Poppyburrow
+9,182,generalist,uncaring,21002,level_30,97,17:01,
+9,185,gardener,uncaring,21005,level_20,97,17:00,

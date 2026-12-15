@@ -607,3 +607,35 @@ world,bot,role,profile,seed,first,day,clock,detail
 12,249,explorer,strict,27009,soil_improved,24,11:50,
 12,249,explorer,strict,27009,mulched,24,11:50,
 12,255,mender,strict,27015,village_quest_step,24,16:21,ca-v22-frondthorpe
+12,242,generalist,uncaring,27002,journey_step_defeat,25,23:35,
+12,242,generalist,uncaring,27002,journey_step_escort,25,23:35,
+12,248,cook,uncaring,27008,built_compost_bin,25,11:25,
+12,248,cook,uncaring,27008,compost_heap_fed,25,14:00,
+12,253,fighter,lax,27013,job_step_order,25,22:35,
+12,255,mender,strict,27015,stop_handed_back,25,10:15,Poppynook
+12,257,mender,uncaring,27017,stop_tier_1,25,18:28,Larkbrook (area 2)
+12,257,mender,uncaring,27017,stop_handed_back,25,18:48,Larkbrook
+12,257,mender,uncaring,27017,soil_improved,25,22:26,
+12,257,mender,uncaring,27017,mulched,25,22:26,
+12,245,gardener,uncaring,27005,built_root_cellar,26,12:20,
+12,250,explorer,lax,27010,journey_step_defeat,26,07:30,
+12,250,explorer,lax,27010,journey_step_escort,26,07:30,
+12,253,fighter,lax,27013,level_50,26,02:00+1d,
+12,255,mender,strict,27015,journey_step_defeat,26,12:45,
+12,256,mender,lax,27016,job_step_finish,26,14:24,
+12,245,gardener,uncaring,27005,level_10,27,08:10,
+12,256,mender,lax,27016,level_20,27,12:05,
+12,256,mender,lax,27016,stop_tier_1,27,13:05,Meadowmere (area 2)
+12,256,mender,lax,27016,stop_handed_back,27,13:05,Meadowmere
+12,257,mender,uncaring,27017,level_20,27,12:00,
+12,241,generalist,lax,27001,calling_start,28,06:00,bloomcaller
+12,241,generalist,lax,27001,village_quest_start,28,19:30,ca-v23-orchiddell
+12,242,generalist,uncaring,27002,region_1,28,13:20,Poppyburrow
+12,252,fighter,strict,27012,level_40,28,14:20,
+12,240,generalist,strict,27000,made_rope,29,18:04,rope-cottongrass
+12,248,cook,uncaring,27008,calling,29,17:35,rootwarden
+12,250,explorer,lax,27010,first_stop_job,29,22:25,_job_bring at Meadowmere
+12,258,trader,strict,27018,level_10,29,13:18,
+12,240,generalist,strict,27000,built_worm_farm,30,08:04,
+12,246,cook,strict,27006,built_tool_shed,30,06:00,
+12,254,fighter,uncaring,27014,level_40,27,16:40,

@@ -683,3 +683,9 @@ world,bot,role,profile,seed,first,day,clock,detail
 11,225,mender,strict,24015,journey_step_help,59,06:39,
 11,231,palkeeper,strict,24021,left_start_region,61,06:39,to region 5
 11,231,palkeeper,strict,24021,region_5,61,06:39,Windbottom
+11,231,palkeeper,strict,24021,region_1,66,07:00,Honeybrook
+11,238,homebody,lax,24028,calling_start,66,06:00,brewroot
+11,236,townsfolk,uncaring,24026,level_20,67,07:20,
+11,220,explorer,lax,24010,village_quest_start,68,13:12,ca-v22-frondthorpe
+11,234,townsfolk,strict,24024,journey_step_defeat,69,20:40,
+11,234,townsfolk,strict,24024,journey_step_escort,69,21:10,
