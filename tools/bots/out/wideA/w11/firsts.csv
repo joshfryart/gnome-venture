@@ -418,3 +418,25 @@ world,bot,role,profile,seed,first,day,clock,detail
 11,237,homebody,strict,24027,stop_mended,12,21:55,Poppyburrow
 11,238,homebody,lax,24028,built_rain_barrel,12,12:30,
 11,238,homebody,lax,24028,axe_bought,12,12:30,"Mossbottom, from Honeybrook"
+11,239,homebody,uncaring,24029,level_5,12,08:30,
+11,239,homebody,uncaring,24029,built_snail_jar,12,10:40,
+11,239,homebody,uncaring,24029,jigsaw_solved_easy,12,10:40,jig-sunsprinkle in 216 s
+11,239,homebody,uncaring,24029,built_rain_barrel,12,10:40,
+11,239,homebody,uncaring,24029,axe_bought,12,12:40,"Mossbottom, from Cloverholt"
+11,239,homebody,uncaring,24029,made_timber-plank,12,15:20,timber-plank-birch
+11,239,homebody,uncaring,24029,first_craft,12,15:20,timber-plank
+11,221,explorer,uncaring,24011,level_5,13,12:20,
+11,221,explorer,uncaring,24011,calling,13,20:50,brewroot
+11,226,mender,lax,24016,pick_bought,13,21:50,"Mossbottom, from Windbottom"
+11,226,mender,lax,24016,axe_bought,13,21:50,"Mossbottom, from Windbottom"
+11,226,mender,lax,24016,made_building-stone,13,00:20+1d,building-stone-flint
+11,226,mender,lax,24016,first_craft,13,00:20+1d,building-stone
+11,227,mender,uncaring,24017,pick_bought,13,19:37,"Mossbottom, from Honeybrook"
+11,227,mender,uncaring,24017,made_timber-plank,13,19:52,timber-plank-log
+11,227,mender,uncaring,24017,first_craft,13,19:52,timber-plank
+11,230,trader,uncaring,24020,calling,13,12:15,rootwarden
+11,237,homebody,strict,24027,built_snail_jar,13,20:51,
+11,237,homebody,strict,24027,built_rain_barrel,13,20:51,
+11,238,homebody,lax,24028,made_timber-plank,13,08:40,timber-plank-birch
+11,238,homebody,lax,24028,first_craft,13,08:40,timber-plank
+11,238,homebody,lax,24028,job_step_hand_in,13,09:40,

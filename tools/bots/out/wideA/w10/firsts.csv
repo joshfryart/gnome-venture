@@ -746,3 +746,14 @@ world,bot,role,profile,seed,first,day,clock,detail
 10,200,trader,uncaring,21020,job_step_hand_in,64,20:50,
 10,213,gardener,strict,24003,built_beehive,64,07:45,
 10,213,gardener,strict,24003,built_greenhouse,64,07:45,
+10,205,townsfolk,lax,21025,region_1,65,08:40,Poppyburrow
+10,205,townsfolk,lax,21025,stop_mended,65,09:40,Poppyburrow
+10,205,townsfolk,lax,21025,soil_improved,65,19:20,
+10,205,townsfolk,lax,21025,mulched,65,19:20,
+10,206,townsfolk,uncaring,21026,village_quest_step,65,16:05,ca-v23-orchiddell
+10,213,gardener,strict,24003,level_20,65,16:27,
+10,205,townsfolk,lax,21025,built_kitchen,66,06:00,
+10,205,townsfolk,lax,21025,plan_meal_cooked,66,06:00,samphire-salad
+10,211,generalist,lax,24001,job_step_finish,66,08:34,
+10,219,explorer,strict,24009,stop_tier_1,66,09:55,Jadedell (area 2)
+10,219,explorer,strict,24009,stop_handed_back,66,09:55,Jadedell
