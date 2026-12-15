@@ -411,3 +411,10 @@ world,bot,role,profile,seed,first,day,clock,detail
 11,227,mender,uncaring,24017,soil_improved,12,13:25,
 11,227,mender,uncaring,24017,mulched,12,13:25,
 11,231,palkeeper,strict,24021,stop_mended,12,17:20,Poppyburrow
+11,236,townsfolk,uncaring,24026,region_1,12,08:10,Honeybrook
+11,236,townsfolk,uncaring,24026,region_2,12,18:05,Larkbrook
+11,237,homebody,strict,24027,calling,12,07:30,seedkeeper
+11,237,homebody,strict,24027,first_sight,12,15:25,ford
+11,237,homebody,strict,24027,stop_mended,12,21:55,Poppyburrow
+11,238,homebody,lax,24028,built_rain_barrel,12,12:30,
+11,238,homebody,lax,24028,axe_bought,12,12:30,"Mossbottom, from Honeybrook"
