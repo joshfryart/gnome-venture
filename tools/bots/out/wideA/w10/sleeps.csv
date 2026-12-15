@@ -1417,3 +1417,51 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 10,215,gardener,uncaring,24005,71,home_sleep,720,12:00,2,75,You sleep soundly. A new day: energy full. Day 72  06:00 (+18 h) · ⚡ 2 → 75 (+73) · ❤️ +15,100,75,75,ok
 10,216,cook,strict,24006,71,inn_pay,1305,21:45,38,104,A proper bed. A new day: energy full. Day 72  06:00 (+8 h 15 min) · ⚡ 38 → 104 (+66),100,104,104,ok
 10,217,cook,lax,24007,71,inn_pay,1545,01:45,12,104,A short night in a proper bed. A new day  with about 70% of a full rest. Day 72  06:00 (+4,70,72,72,ok
+10,219,explorer,strict,24009,71,inn_pay,1100,18:20,87,87,A proper bed. A new day: energy full. Day 72  06:00 (+11 h 40 min) · ⚡ 87 → 87 (+0),100,87,87,ok
+10,200,trader,uncaring,21020,72,inn_pay,1555,01:55,97,97,A short night in a proper bed. A new day  with about 68% of a full rest. Day 73  06:00 (+4,68,97,97,ok
+10,201,palkeeper,strict,21021,72,home_sleep,1175,19:35,102,102,You sleep soundly. A new day: energy full. Day 73  06:00 (+10 h 25 min) · ⚡ 102 → 102 (+0),100,102,102,ok
+10,202,palkeeper,lax,21022,72,home_sleep,1445,00:05,0,93,A short night in bed. A new day  with about 98% of a full rest. Day 73  06:00 (+5 h 55 min,98,91,91,ok
+10,203,palkeeper,uncaring,21023,72,home_sleep,1465,00:25,82,82,A short night in bed. A new day  with about 93% of a full rest. Day 73  06:00 (+5 h 35 min,93,82,82,ok
+10,204,townsfolk,strict,21024,72,inn_pay,1160,19:20,85,85,A proper bed. A new day: energy full. Day 73  06:00 (+10 h 40 min) · ⚡ 85 → 85 (+0) · ❤️ +,100,85,85,ok
+10,205,townsfolk,lax,21025,72,inn_chores,1470,00:30,81,81,A short night after the chores. A new day  with about 41% of a full rest. Day 73  06:00 (+,41,81,81,ok
+10,206,townsfolk,uncaring,21026,72,inn_pay,1520,01:20,97,97,A short night in a proper bed. A new day  with about 77% of a full rest. Day 73  06:00 (+4,77,97,97,ok
+10,207,homebody,strict,21027,72,inn_pay,1190,19:50,92,92,A proper bed. A new day: energy full. Day 73  06:00 (+10 h 10 min) · ⚡ 92 → 92 (+0),100,92,92,ok
+10,208,homebody,lax,21028,72,inn_pay,1520,01:20,82,82,A short night in a proper bed. A new day  with about 77% of a full rest. Day 73  06:00 (+4,77,82,82,ok
+10,209,homebody,uncaring,21029,72,inn_chores,1545,01:45,92,92,A short night after the chores. A new day  with about 20% of a full rest. Day 73  06:00 (+,20,92,92,ok
+10,210,generalist,strict,24000,72,inn_pay,1085,18:05,121,139,A proper bed. A new day: energy full. Day 73  06:00 (+11 h 55 min) · ⚡ 121 → 139 (+18) · ❤,100,139,139,ok
+10,211,generalist,lax,24001,72,inn_pay,1523,01:23,150,150,A short night in a proper bed. A new day  with about 76% of a full rest. Day 73  06:00 (+4,76,150,150,ok
+10,213,gardener,strict,24003,72,home_sleep,1187,19:47,80,113,You sleep soundly. A new day: energy full. Day 73  06:00 (+10 h 13 min) · ⚡ 80 → 113 (+33),100,113,113,ok
+10,214,gardener,lax,24004,72,inn_pay,1464,00:24,98,98,A short night in a proper bed. A new day  with about 93% of a full rest. Day 73  06:00 (+5,93,98,98,ok
+10,215,gardener,uncaring,24005,72,home_sleep,755,12:35,1,75,You sleep soundly. A new day: energy full. Day 73  06:00 (+17 h 25 min) · ⚡ 1 → 75 (+74) ·,100,75,75,ok
+10,216,cook,strict,24006,72,inn_pay,1155,19:15,86,104,A proper bed. A new day: energy full. Day 73  06:00 (+10 h 45 min) · ⚡ 86 → 104 (+18),100,104,104,ok
+10,217,cook,lax,24007,72,inn_pay,1490,00:50,41,104,A short night in a proper bed. A new day  with about 86% of a full rest. Day 73  06:00 (+5,86,89,89,ok
+10,219,explorer,strict,24009,72,inn_pay,1100,18:20,87,87,A proper bed. A new day: energy full. Day 73  06:00 (+11 h 40 min) · ⚡ 87 → 87 (+0),100,87,87,ok
+10,200,trader,uncaring,21020,73,inn_pay,1470,00:30,102,102,A short night in a proper bed. A new day  with about 91% of a full rest. Day 74  06:00 (+5,91,102,102,ok
+10,201,palkeeper,strict,21021,73,home_sleep,1119,18:39,102,102,You sleep soundly. A new day: energy full. Day 74  06:00 (+11 h 21 min) · ⚡ 102 → 102 (+0),100,102,102,ok
+10,202,palkeeper,lax,21022,73,inn_pay,1480,00:40,98,98,A short night in a proper bed. A new day  with about 88% of a full rest. Day 74  06:00 (+5,88,98,98,ok
+10,203,palkeeper,uncaring,21023,73,home_sleep,1450,00:10,82,82,A short night in bed. A new day  with about 97% of a full rest. Day 74  06:00 (+5 h 50 min,97,82,82,ok
+10,204,townsfolk,strict,21024,73,inn_pay,1110,18:30,85,85,A proper bed. A new day: energy full. Day 74  06:00 (+11 h 30 min) · ⚡ 85 → 85 (+0),100,85,85,ok
+10,205,townsfolk,lax,21025,73,inn_pay,1555,01:55,81,81,A short night in a proper bed. A new day  with about 68% of a full rest. Day 74  06:00 (+4,68,81,81,ok
+10,206,townsfolk,uncaring,21026,73,inn_pay,1680,04:00,91,97,A short night in a proper bed. A new day  with about 33% of a full rest. Day 74  06:00 (+2,33,91,91,ok
+10,207,homebody,strict,21027,73,inn_pay,1165,19:25,92,92,A proper bed. A new day: energy full. Day 74  06:00 (+10 h 35 min) · ⚡ 92 → 92 (+0),100,92,92,ok
+10,208,homebody,lax,21028,73,inn_pay,1495,00:55,82,82,A short night in a proper bed. A new day  with about 84% of a full rest. Day 74  06:00 (+5,84,82,82,ok
+10,209,homebody,uncaring,21029,73,inn_chores,1490,00:50,92,92,A short night after the chores. A new day  with about 36% of a full rest. Day 74  06:00 (+,36,92,92,ok
+10,210,generalist,strict,24000,73,inn_pay,1205,20:05,134,139,A proper bed. A new day: energy full. Day 74  06:00 (+9 h 55 min) · ⚡ 134 → 139 (+5),100,139,139,ok
+10,211,generalist,lax,24001,73,inn_pay,985,16:25,134,150,A proper bed. A new day: energy full. Day 74  06:00 (+13 h 35 min) · ⚡ 134 → 150 (+16) · ❤,100,150,150,ok
+10,213,gardener,strict,24003,73,inn_pay,1093,18:13,1,113,A proper bed. A new day: energy full. Day 74  06:00 (+11 h 47 min) · ⚡ 1 → 113 (+112) · ❤️,100,113,113,ok
+10,214,gardener,lax,24004,73,inn_pay,1500,01:00,98,98,A short night in a proper bed. A new day  with about 83% of a full rest. Day 74  06:00 (+5,83,98,98,ok
+10,215,gardener,uncaring,24005,73,home_sleep,1525,01:25,52,75,A short night in bed. A new day  with about 76% of a full rest. Day 74  06:00 (+4 h 35 min,76,57,57,ok
+10,216,cook,strict,24006,73,inn_pay,1310,21:50,43,109,A proper bed. A new day: energy full. Day 74  06:00 (+8 h 10 min) · ⚡ 43 → 109 (+66),100,109,109,ok
+10,217,cook,lax,24007,73,inn_pay,1450,00:10,69,104,A short night in a proper bed. A new day  with about 97% of a full rest. Day 74  06:00 (+5,97,100,100,ok
+10,218,cook,uncaring,24008,71,home_sleep,4100,20:20,4,94,You lay down in bed with no night left. A new day  but no energy or health back. Day 72  0,0,4,4,ok
+10,218,cook,uncaring,24008,72,home_sleep,675,11:15,0,94,You sleep soundly. A new day: energy full. Day 73  06:00 (+18 h 45 min) · ⚡ 0 → 94 (+94),100,94,94,ok
+10,218,cook,uncaring,24008,73,home_sleep,1655,03:35,88,94,A short night in bed. A new day  with about 40% of a full rest. Day 74  06:00 (+2 h 25 min,40,88,88,ok
+10,219,explorer,strict,24009,73,inn_pay,1100,18:20,87,87,A proper bed. A new day: energy full. Day 74  06:00 (+11 h 40 min) · ⚡ 87 → 87 (+0),100,87,87,ok
+10,200,trader,uncaring,21020,74,inn_pay,1540,01:40,102,102,A short night in a proper bed. A new day  with about 72% of a full rest. Day 75  06:00 (+4,72,102,102,ok
+10,201,palkeeper,strict,21021,74,home_sleep,1160,19:20,102,102,You sleep soundly. A new day: energy full. Day 75  06:00 (+10 h 40 min) · ⚡ 102 → 102 (+0),100,102,102,ok
+10,202,palkeeper,lax,21022,74,inn_pay,1510,01:10,98,98,A short night in a proper bed. A new day  with about 80% of a full rest. Day 75  06:00 (+4,80,98,98,ok
+10,203,palkeeper,uncaring,21023,74,inn_pay,1520,01:20,82,82,A short night in a proper bed. A new day  with about 77% of a full rest. Day 75  06:00 (+4,77,82,82,ok
+10,204,townsfolk,strict,21024,74,inn_pay,1160,19:20,85,85,A proper bed. A new day: energy full. Day 75  06:00 (+10 h 40 min) · ⚡ 85 → 85 (+0),100,85,85,ok
+10,205,townsfolk,lax,21025,74,inn_chores,1549,01:49,86,86,A short night after the chores. A new day  with about 19% of a full rest. Day 75  06:00 (+,19,86,86,ok
+10,206,townsfolk,uncaring,21026,74,inn_pay,1440,00:00,97,97,A proper bed. A new day: energy full. Day 75  06:00 (+6 h) · ⚡ 97 → 97 (+0) · ❤️ +33 healt,100,97,97,ok
+10,207,homebody,strict,21027,74,home_sleep,1127,18:47,78,92,You sleep soundly. A new day: energy full. Day 75  06:00 (+11 h 13 min) · ⚡ 78 → 92 (+14) ,100,92,92,ok

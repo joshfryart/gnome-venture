@@ -1,1 +1,15 @@
 world,count,type,file,line,message
+11,109,harness,,0,state read: SQLSTATE[HY#]: General error: # disk I/O error
+11,18,game_error_log,adventure.php,0,"POST /adventure.php PDOException: SQLSTATE[HY#]: General error: # database or disk is full in /includes/db.php:# ## "
+11,5,game_error_log,adventure.php,0,"POST /adventure.php PDOException: SQLSTATE[HY#]: General error: # database or disk is full in /adventure.php:# ## /"
+11,4,game_error_log,adventure.php,0,"POST /adventure.php PDOException: SQLSTATE[HY#]: General error: # disk I/O error in /home/user/gnome-venture/tools/bo"
+11,4,game_error_log,adventure.php,0,"GET /adventure.php PDOException: SQLSTATE[HY#]: General error: # database or disk is full in /includes/db.php:# ## /"
+11,3,game_error_log,gnome.php,0,"GET /gnome.php PDOException: SQLSTATE[HY#]: General error: # database or disk is full in /includes/db.php:# ## /incl"
+11,3,game_error_log,hovel.php,0,"POST /hovel.php PDOException: SQLSTATE[HY#]: General error: # database or disk is full in /includes/db.php:# ## /inc"
+11,2,game_error_log,adventure.php,0,"GET /adventure.php PDOException: SQLSTATE[HY#]: General error: # disk I/O error in /home/user/gnome-venture/tools/bot"
+11,1,E2,includes/functions.php,271,session_start(): Failed to decode session object. Session has been destroyed
+11,1,game_error_log,hovel.php,0,"POST /hovel.php PDOException: SQLSTATE[HY#]: General error: # disk I/O error in /home/user/gnome-venture/tools/bots/l"
+11,1,game_error_log,gnome.php,0,"GET /gnome.php PDOException: SQLSTATE[HY#]: General error: # cannot rollback - no transaction is active in /includes/g"
+11,1,game_error_log,catfish_api.php,0,"POST /catfish_api.php PDOException: SQLSTATE[HY#]: General error: # cannot rollback - no transaction is active in /inc"
+11,1,game_error_log,index.php,0,"GET /index.php PDOException: SQLSTATE[HY#]: General error: # cannot rollback - no transaction is active in /includes/g"
+11,1,game_error_log,gnome.php,0,"GET /gnome.php PDOException: SQLSTATE[HY#]: General error: # disk I/O error in /home/user/gnome-venture/tools/bots/li"

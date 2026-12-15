@@ -768,3 +768,8 @@ world,bot,role,profile,seed,first,day,clock,detail
 10,207,homebody,strict,21027,job_step_order,70,11:34,
 10,209,homebody,uncaring,21029,job_step_order,70,06:20,
 10,211,generalist,lax,24001,lair_boss_beaten,70,19:31,boss-lm-na-4-lair-den-of-the-great-white-owl
+10,208,homebody,lax,21028,calling_start,71,06:00,wayfinder
+10,211,generalist,lax,24001,village_quest_step,71,20:48,ca-v22-frondthorpe
+10,215,gardener,uncaring,24005,built_beehive,72,10:50,
+10,216,cook,strict,24006,level_20,72,06:20,
+10,205,townsfolk,lax,21025,village_quest_step,73,09:09,ca-v22-frondthorpe

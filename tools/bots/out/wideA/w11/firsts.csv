@@ -484,3 +484,16 @@ world,bot,role,profile,seed,first,day,clock,detail
 11,221,explorer,uncaring,24011,first_lair,16,08:30,
 11,221,explorer,uncaring,24011,entered_lair,16,08:30,Den of the Great White Owl
 11,221,explorer,uncaring,24011,job_step_hand_in,16,13:30,
+11,223,fighter,lax,24013,level_30,16,21:15,
+11,225,mender,strict,24015,pick_bought,16,15:13,"Mossbottom, from Jadedell"
+11,225,mender,strict,24015,axe_bought,16,15:13,"Mossbottom, from Jadedell"
+11,225,mender,strict,24015,stop_adopted,16,15:13,Jadedell (area 2)
+11,225,mender,strict,24015,journey_step_deliver,16,17:33,
+11,225,mender,strict,24015,journey_step_defeat,16,17:33,
+11,225,mender,strict,24015,journey_step_escort,16,17:33,
+11,225,mender,strict,24015,made_building-stone,16,22:13,building-stone-flint
+11,225,mender,strict,24015,first_craft,16,22:13,building-stone
+11,226,mender,lax,24016,stop_handed_back,16,12:15,Larkbrook
+11,230,trader,uncaring,24020,left_start_region,16,18:50,to region 2
+11,230,trader,uncaring,24020,region_2,16,18:50,Larkbrook
+11,231,palkeeper,strict,24021,built_snail_jar,16,16:59,
