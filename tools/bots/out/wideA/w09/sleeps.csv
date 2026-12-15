@@ -1230,3 +1230,12 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 9,191,explorer,uncaring,21011,62,inn_pay,1527,01:27,107,107,A short night in a proper bed. A new day  with about 75% of a full rest. Day 63  06:00 (+4,75,107,107,ok
 9,192,fighter,strict,21012,62,inn_pay,1270,21:10,324,473,A proper bed. A new day: energy full. Day 63  06:00 (+8 h 50 min) · ⚡ 324 → 473 (+149),100,473,473,ok
 9,193,fighter,lax,21013,62,inn_pay,1526,01:26,845,857,A short night in a proper bed. A new day  with about 76% of a full rest. Day 63  06:00 (+4,76,845,845,ok
+9,195,mender,strict,21015,62,inn_pay,1225,20:25,138,141,A proper bed. A new day: energy full. Day 63  06:00 (+9 h 35 min) · ⚡ 138 → 141 (+3) · ❤️ ,100,141,141,ok
+9,196,mender,lax,21016,62,inn_pay,1517,01:17,161,161,A short night in a proper bed. A new day  with about 78% of a full rest. Day 63  06:00 (+4,78,161,161,ok
+9,197,mender,uncaring,21017,62,inn_pay,1545,01:45,165,165,A short night in a proper bed. A new day  with about 70% of a full rest. Day 63  06:00 (+4,70,165,165,ok
+9,198,trader,strict,21018,62,inn_chores,1135,18:55,87,91,You swept and stacked all evening  then slept well. A new day: energy full. Day 63  06:00 ,100,91,91,ok
+9,199,trader,lax,21019,62,inn_chores,1463,00:23,97,97,A short night after the chores. A new day  with about 43% of a full rest. Day 63  06:00 (+,43,97,97,ok
+9,180,generalist,strict,21000,63,inn_pay,1295,21:35,104,111,A proper bed. A new day: energy full. Day 64  06:00 (+8 h 25 min) · ⚡ 104 → 111 (+7) · ❤️ ,100,111,111,ok
+9,181,generalist,lax,21001,63,inn_pay,1485,00:45,124,133,A short night in a proper bed. A new day  with about 87% of a full rest. Day 64  06:00 (+5,87,124,124,ok
+9,182,generalist,uncaring,21002,63,inn_pay,1525,01:25,118,118,A short night in a proper bed. A new day  with about 76% of a full rest. Day 64  06:00 (+4,76,118,118,ok
+9,183,gardener,strict,21003,63,inn_pay,1105,18:25,95,98,A proper bed. A new day: energy full. Day 64  06:00 (+11 h 35 min) · ⚡ 95 → 98 (+3),100,98,98,ok

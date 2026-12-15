@@ -519,3 +519,8 @@ world,bot,role,profile,seed,first,day,clock,detail
 11,229,trader,lax,24019,stop_mended,18,12:00,Poppyburrow
 11,231,palkeeper,strict,24021,built_butterfly_bush,18,14:18,
 11,232,palkeeper,lax,24022,built_snail_jar,18,06:50,
+11,239,homebody,uncaring,24029,built_beehive,18,09:55,
+11,221,explorer,uncaring,24011,left_start_region,19,12:58,to region 2
+11,221,explorer,uncaring,24011,region_2,19,12:58,Larkbrook
+11,224,fighter,uncaring,24014,calling_start,19,06:00,brewroot
+11,225,mender,strict,24015,made_rope,19,07:15,rope-shed-skin
