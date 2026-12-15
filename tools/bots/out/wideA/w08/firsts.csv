@@ -699,3 +699,5 @@ world,bot,role,profile,seed,first,day,clock,detail
 8,160,explorer,lax,18010,made_rope,81,23:15,rope-cottongrass
 8,160,explorer,lax,18010,made_timber-plank,81,02:15+1d,timber-plank-log
 8,165,mender,strict,18015,job_step_finish,81,16:36,
+8,175,townsfolk,lax,18025,built_kitchen,81,22:08,
+8,175,townsfolk,lax,18025,plan_meal_cooked,81,22:08,fiddlehead-fry
