@@ -1,0 +1,409 @@
+world,bot,role,profile,seed,first,day,clock,detail
+10,200,trader,uncaring,21020,first_explore,0,08:20,
+10,200,trader,uncaring,21020,first_wander,0,08:20,
+10,200,trader,uncaring,21020,first_planting,0,08:30,
+10,200,trader,uncaring,21020,first_road,0,09:15,
+10,200,trader,uncaring,21020,first_fight,0,09:15,
+10,200,trader,uncaring,21020,first_fight_won,0,09:15,garden-snail
+10,200,trader,uncaring,21020,first_stop_job,0,12:50,_job_work at Poppyburrow
+10,200,trader,uncaring,21020,sleep_away_from_home,1,06:00,inn_pay at Honeybrook
+10,200,trader,uncaring,21020,first_sleep,1,06:00,inn_pay
+10,201,palkeeper,strict,21021,jigsaw_solved_advanced,0,06:00,jig-birchbramble in 576 s
+10,201,palkeeper,strict,21021,puzzle_pal_released,0,06:00,jig-birchbramble
+10,201,palkeeper,strict,21021,first_pal_found,0,06:00,
+10,201,palkeeper,strict,21021,first_road,0,06:00,
+10,201,palkeeper,strict,21021,first_fight,0,06:15,
+10,201,palkeeper,strict,21021,first_fight_won,0,06:30,garden-snail
+10,201,palkeeper,strict,21021,first_stop_job,0,07:30,_job_work at Poppyburrow
+10,201,palkeeper,strict,21021,catfish_played,0,07:30,
+10,201,palkeeper,strict,21021,first_explore,0,07:50,
+10,201,palkeeper,strict,21021,first_wander,0,07:50,
+10,201,palkeeper,strict,21021,first_planting,0,10:20,
+10,201,palkeeper,strict,21021,jigsaw_solved_easy,0,10:50,jig-dunewhisper in 216 s
+10,201,palkeeper,strict,21021,soil_improved,0,12:50,
+10,201,palkeeper,strict,21021,first_sleep,1,06:00,home_sleep
+10,202,palkeeper,lax,21022,first_explore,0,08:20,
+10,202,palkeeper,lax,21022,first_wander,0,08:20,
+10,202,palkeeper,lax,21022,first_fight,0,08:30,
+10,202,palkeeper,lax,21022,first_fight_won,0,08:30,garden-snail
+10,202,palkeeper,lax,21022,first_planting,0,08:30,
+10,202,palkeeper,lax,21022,soil_improved,0,08:30,
+10,202,palkeeper,lax,21022,catfish_played,0,08:30,
+10,202,palkeeper,lax,21022,jigsaw_solved_advanced,0,08:30,jig-coralscatter in 960 s
+10,202,palkeeper,lax,21022,puzzle_pal_released,0,08:30,jig-coralscatter
+10,202,palkeeper,lax,21022,jigsaw_solved_easy,0,08:30,jig-rainroot in 120 s
+10,202,palkeeper,lax,21022,first_stop_job,0,12:30,_job_work at Honeybrook
+10,202,palkeeper,lax,21022,first_road,0,13:40,
+10,202,palkeeper,lax,21022,first_pal_found,0,13:40,
+10,202,palkeeper,lax,21022,mulched,0,15:40,
+10,202,palkeeper,lax,21022,place_found,0,16:20,Birchhollow (village)
+10,202,palkeeper,lax,21022,first_sleep,1,06:00,home_sleep
+10,203,palkeeper,uncaring,21023,jigsaw_solved_easy,0,08:00,jig-birchbramble in 144 s
+10,203,palkeeper,uncaring,21023,first_explore,0,08:20,
+10,203,palkeeper,uncaring,21023,first_wander,0,08:20,
+10,203,palkeeper,uncaring,21023,first_road,0,09:00,
+10,203,palkeeper,uncaring,21023,first_sight,0,09:10,236-haywagon
+10,203,palkeeper,uncaring,21023,first_fight,0,09:20,
+10,203,palkeeper,uncaring,21023,first_fight_won,0,09:20,aphid-swarm
+10,203,palkeeper,uncaring,21023,jigsaw_solved_advanced,0,15:30,jig-maplewold in 576 s
+10,203,palkeeper,uncaring,21023,puzzle_pal_released,0,15:30,jig-maplewold
+10,203,palkeeper,uncaring,21023,sleep_away_from_home,1,06:00,inn_pay at The Maplewold Market
+10,203,palkeeper,uncaring,21023,first_sleep,1,06:00,inn_pay
+10,204,townsfolk,strict,21024,first_stop_job,0,07:00,_job_work at Poppyburrow
+10,204,townsfolk,strict,21024,first_planting,0,07:00,
+10,204,townsfolk,strict,21024,soil_improved,0,13:40,
+10,204,townsfolk,strict,21024,first_road,0,16:40,
+10,204,townsfolk,strict,21024,first_fight,0,16:55,
+10,204,townsfolk,strict,21024,first_fight_won,0,16:55,garden-snail
+10,204,townsfolk,strict,21024,sleep_away_from_home,1,06:00,inn_pay at The Maplewold Market
+10,204,townsfolk,strict,21024,first_sleep,1,06:00,inn_pay
+10,205,townsfolk,lax,21025,first_explore,0,06:20,
+10,205,townsfolk,lax,21025,first_wander,0,06:20,
+10,205,townsfolk,lax,21025,first_stop_job,0,07:30,_job_work at Honeybrook
+10,205,townsfolk,lax,21025,first_planting,0,07:30,
+10,205,townsfolk,lax,21025,first_road,0,13:10,
+10,205,townsfolk,lax,21025,first_sight,0,13:20,232-picnicrise
+10,205,townsfolk,lax,21025,first_fight,0,13:20,
+10,205,townsfolk,lax,21025,first_fight_won,0,13:20,garden-snail
+10,205,townsfolk,lax,21025,sleep_away_from_home,1,06:00,inn_pay at Poppyburrow
+10,205,townsfolk,lax,21025,first_sleep,1,06:00,inn_pay
+10,206,townsfolk,uncaring,21026,first_planting,0,08:00,
+10,206,townsfolk,uncaring,21026,first_stop_job,0,09:00,_job_work at Cloverholt
+10,206,townsfolk,uncaring,21026,first_road,0,09:30,
+10,206,townsfolk,uncaring,21026,first_sight,0,09:40,236-haywagon
+10,206,townsfolk,uncaring,21026,first_fight,0,09:40,
+10,206,townsfolk,uncaring,21026,first_fight_won,0,09:40,garden-snail
+10,206,townsfolk,uncaring,21026,first_explore,0,12:00,
+10,206,townsfolk,uncaring,21026,first_wander,0,12:00,
+10,206,townsfolk,uncaring,21026,sleep_away_from_home,1,06:00,inn_pay at The Maplewold Market
+10,206,townsfolk,uncaring,21026,first_sleep,1,06:00,inn_pay
+10,207,homebody,strict,21027,jigsaw_solved_advanced,0,06:00,jig-greatcanopy in 480 s
+10,207,homebody,strict,21027,puzzle_pal_released,0,06:00,jig-greatcanopy
+10,207,homebody,strict,21027,first_pal_found,0,06:00,
+10,207,homebody,strict,21027,first_stop_job,0,07:20,_job_work at Poppyburrow
+10,207,homebody,strict,21027,first_planting,0,07:50,
+10,207,homebody,strict,21027,first_explore,0,08:10,
+10,207,homebody,strict,21027,first_wander,0,08:10,
+10,207,homebody,strict,21027,place_found,0,08:10,Aurora Camp (haven)
+10,207,homebody,strict,21027,jigsaw_solved_easy,0,08:10,jig-monsoontangle in 144 s
+10,207,homebody,strict,21027,jigsaw_solved_expert,0,08:10,jig-monsoontangle in 1512 s
+10,207,homebody,strict,21027,catfish_played,0,08:10,
+10,207,homebody,strict,21027,first_road,0,12:40,
+10,207,homebody,strict,21027,first_fight,0,12:55,
+10,207,homebody,strict,21027,first_fight_won,0,12:55,garden-snail
+10,207,homebody,strict,21027,sleep_away_from_home,1,06:00,inn_pay at The Maplewold Market
+10,207,homebody,strict,21027,first_sleep,1,06:00,inn_pay
+10,208,homebody,lax,21028,first_planting,0,06:00,
+10,208,homebody,lax,21028,first_stop_job,0,07:00,_job_work at Honeybrook
+10,208,homebody,lax,21028,first_explore,0,07:50,
+10,208,homebody,lax,21028,first_wander,0,07:50,
+10,208,homebody,lax,21028,catfish_played,0,07:50,
+10,208,homebody,lax,21028,jigsaw_solved_expert,0,07:50,jig-dunewhisper in 2160 s
+10,208,homebody,lax,21028,puzzle_pal_released,0,07:50,jig-dunewhisper
+10,208,homebody,lax,21028,jigsaw_solved_easy,0,07:50,jig-maplewold in 168 s
+10,208,homebody,lax,21028,soil_improved,0,07:50,
+10,208,homebody,lax,21028,first_road,0,10:20,
+10,208,homebody,lax,21028,first_fight,0,10:20,
+10,208,homebody,lax,21028,first_fight_won,0,10:20,garden-snail
+10,208,homebody,lax,21028,first_pal_found,0,10:20,
+10,208,homebody,lax,21028,jigsaw_solved_advanced,0,11:15,jig-maplewold in 960 s
+10,208,homebody,lax,21028,first_sight,0,13:25,232-beehive
+10,208,homebody,lax,21028,sleep_away_from_home,1,06:00,inn_pay at The Maplewold Market
+10,208,homebody,lax,21028,first_sleep,1,06:00,inn_pay
+10,209,homebody,uncaring,21029,catfish_played,0,08:00,
+10,209,homebody,uncaring,21029,first_explore,0,08:30,
+10,209,homebody,uncaring,21029,first_wander,0,08:30,
+10,209,homebody,uncaring,21029,first_planting,0,08:55,
+10,209,homebody,uncaring,21029,soil_improved,0,11:15,
+10,209,homebody,uncaring,21029,first_stop_job,0,14:15,_job_work at Cloverholt
+10,209,homebody,uncaring,21029,first_sleep,1,06:00,home_sleep
+10,210,generalist,strict,24000,first_planting,0,06:00,
+10,210,generalist,strict,24000,first_explore,0,06:20,
+10,210,generalist,strict,24000,first_wander,0,06:20,
+10,210,generalist,strict,24000,place_found,0,06:20,Acornby (village)
+10,210,generalist,strict,24000,jigsaw_solved_advanced,0,06:20,jig-dunewhisper in 960 s
+10,210,generalist,strict,24000,puzzle_pal_released,0,06:20,jig-dunewhisper
+10,210,generalist,strict,24000,first_stop_job,0,07:20,_job_work at Poppyburrow
+10,210,generalist,strict,24000,soil_improved,0,10:10,
+10,210,generalist,strict,24000,first_sleep,1,06:00,home_sleep
+10,211,generalist,lax,24001,first_planting,0,06:00,
+10,211,generalist,lax,24001,first_stop_job,0,07:00,_job_work at Honeybrook
+10,211,generalist,lax,24001,first_explore,0,07:30,
+10,211,generalist,lax,24001,first_wander,0,07:30,
+10,211,generalist,lax,24001,catfish_played,0,07:40,
+10,211,generalist,lax,24001,jigsaw_solved_advanced,0,07:40,jig-maizehollow in 768 s
+10,211,generalist,lax,24001,puzzle_pal_released,0,07:40,jig-maizehollow
+10,211,generalist,lax,24001,first_fight,0,10:00,
+10,211,generalist,lax,24001,first_fight_won,0,10:00,garden-snail
+10,211,generalist,lax,24001,first_pal_found,0,12:10,
+10,211,generalist,lax,24001,first_road,0,14:40,
+10,211,generalist,lax,24001,jigsaw_solved_easy,0,15:30,jig-dunewhisper in 240 s
+10,211,generalist,lax,24001,soil_improved,0,17:30,
+10,211,generalist,lax,24001,mulched,0,18:10,
+10,211,generalist,lax,24001,first_sight,0,00:50+1d,232-picnicrise
+10,211,generalist,lax,24001,first_sleep,1,06:00,home_sleep
+10,212,generalist,uncaring,24002,first_planting,0,08:00,
+10,212,generalist,uncaring,24002,soil_improved,0,10:00,
+10,212,generalist,uncaring,24002,first_stop_job,0,13:10,_job_work at Cloverholt
+10,212,generalist,uncaring,24002,first_sleep,1,06:00,home_sleep
+10,213,gardener,strict,24003,first_explore,0,08:20,
+10,213,gardener,strict,24003,first_wander,0,08:20,
+10,213,gardener,strict,24003,first_fight,0,08:20,
+10,213,gardener,strict,24003,first_road,0,08:40,
+10,213,gardener,strict,24003,first_fight_won,0,09:25,garden-snail
+10,213,gardener,strict,24003,sleep_away_from_home,1,06:00,inn_pay at The Maplewold Market
+10,213,gardener,strict,24003,first_sleep,1,06:00,inn_pay
+10,214,gardener,lax,24004,first_planting,0,06:00,
+10,214,gardener,lax,24004,first_stop_job,0,07:00,_job_work at Honeybrook
+10,214,gardener,lax,24004,soil_improved,0,07:30,
+10,214,gardener,lax,24004,first_explore,0,11:50,
+10,214,gardener,lax,24004,first_wander,0,11:50,
+10,214,gardener,lax,24004,first_road,0,14:20,
+10,214,gardener,lax,24004,first_fight,0,14:20,
+10,214,gardener,lax,24004,first_fight_won,0,14:20,garden-snail
+10,214,gardener,lax,24004,first_sleep,1,06:00,home_sleep
+10,215,gardener,uncaring,24005,first_planting,0,08:00,
+10,215,gardener,uncaring,24005,first_explore,0,08:20,
+10,215,gardener,uncaring,24005,first_wander,0,08:20,
+10,215,gardener,uncaring,24005,first_road,0,09:00,
+10,215,gardener,uncaring,24005,first_fight,0,09:00,
+10,215,gardener,uncaring,24005,first_fight_won,0,09:00,garden-snail
+10,215,gardener,uncaring,24005,sleep_away_from_home,1,06:00,inn_pay at The Maplewold Market
+10,215,gardener,uncaring,24005,first_sleep,1,06:00,inn_pay
+10,216,cook,strict,24006,first_stop_job,0,07:00,_job_work at Poppyburrow
+10,216,cook,strict,24006,first_planting,0,07:20,
+10,216,cook,strict,24006,first_explore,0,10:10,
+10,216,cook,strict,24006,first_wander,0,10:10,
+10,216,cook,strict,24006,first_fight,0,10:10,
+10,216,cook,strict,24006,first_road,0,10:20,
+10,216,cook,strict,24006,first_fight_won,0,10:35,aphid-swarm
+10,216,cook,strict,24006,soil_improved,0,15:40,
+10,216,cook,strict,24006,first_sleep,1,06:00,home_sleep
+10,217,cook,lax,24007,first_planting,0,08:00,
+10,217,cook,lax,24007,first_explore,0,08:20,
+10,217,cook,lax,24007,first_wander,0,08:20,
+10,217,cook,lax,24007,first_fight,0,08:20,
+10,217,cook,lax,24007,first_road,0,10:50,
+10,217,cook,lax,24007,first_fight_won,0,10:50,aphid-swarm
+10,217,cook,lax,24007,first_stop_job,0,13:50,_job_work at Honeybrook
+10,217,cook,lax,24007,soil_improved,0,16:20,
+10,217,cook,lax,24007,first_sleep,1,06:00,home_sleep
+10,218,cook,uncaring,24008,first_planting,0,08:00,
+10,218,cook,uncaring,24008,first_stop_job,0,11:00,_job_work at Cloverholt
+10,218,cook,uncaring,24008,soil_improved,0,13:10,
+10,218,cook,uncaring,24008,first_sleep,1,06:00,home_sleep
+10,219,explorer,strict,24009,first_planting,0,06:00,
+10,219,explorer,strict,24009,first_stop_job,0,07:00,_job_work at Poppyburrow
+10,219,explorer,strict,24009,first_road,0,09:50,
+10,219,explorer,strict,24009,first_fight,0,10:05,
+10,219,explorer,strict,24009,first_fight_won,0,10:05,aphid-swarm
+10,219,explorer,strict,24009,first_explore,0,12:55,
+10,219,explorer,strict,24009,first_wander,0,12:55,
+10,219,explorer,strict,24009,first_sight,0,18:45,232-beehive
+10,219,explorer,strict,24009,sleep_away_from_home,1,06:00,inn_pay at Honeybrook
+10,219,explorer,strict,24009,first_sleep,1,06:00,inn_pay
+10,201,palkeeper,strict,21021,jigsaw_solved_expert,1,06:00,jig-monsoontangle in 1296 s
+10,201,palkeeper,strict,21021,job_step_deliver,1,12:30,
+10,201,palkeeper,strict,21021,mulched,1,18:00,
+10,203,palkeeper,uncaring,21023,place_found,1,06:30,Snowcombe (village)
+10,203,palkeeper,uncaring,21023,first_pal_found,1,06:30,
+10,203,palkeeper,uncaring,21023,catfish_played,1,08:40,
+10,204,townsfolk,strict,21024,first_sight,1,08:50,grassland-the-dandelion-drift
+10,204,townsfolk,strict,21024,first_explore,1,09:10,
+10,204,townsfolk,strict,21024,first_wander,1,09:10,
+10,205,townsfolk,lax,21025,place_found,1,08:50,Acornby (village)
+10,208,homebody,lax,21028,place_found,1,06:30,Aurora Camp (haven)
+10,209,homebody,uncaring,21029,first_road,1,07:40,
+10,209,homebody,uncaring,21029,first_sight,1,07:50,236-haywagon
+10,209,homebody,uncaring,21029,first_fight,1,08:30,
+10,209,homebody,uncaring,21029,first_fight_won,1,08:30,aphid-swarm
+10,209,homebody,uncaring,21029,jigsaw_solved_easy,1,08:30,jig-dunewhisper in 216 s
+10,209,homebody,uncaring,21029,sleep_away_from_home,2,06:00,inn_pay at The Maplewold Market
+10,210,generalist,strict,24000,catfish_played,1,06:00,
+10,210,generalist,strict,24000,jigsaw_solved_easy,1,18:40,jig-maizehollow in 168 s
+10,211,generalist,lax,24001,place_found,1,11:00,The Sugar Shack (haven)
+10,212,generalist,uncaring,24002,first_explore,1,12:20,
+10,212,generalist,uncaring,24002,first_wander,1,12:20,
+10,212,generalist,uncaring,24002,catfish_played,1,12:30,
+10,213,gardener,strict,24003,first_planting,1,17:25,
+10,214,gardener,lax,24004,mulched,1,14:00,
+10,216,cook,strict,24006,place_found,1,19:40,Snowcombe (village)
+10,216,cook,strict,24006,sleep_away_from_home,2,06:00,inn_pay at The Maplewold Market
+10,218,cook,uncaring,24008,first_road,1,08:30,
+10,218,cook,uncaring,24008,first_fight,1,08:50,
+10,218,cook,uncaring,24008,first_fight_won,1,08:50,garden-snail
+10,218,cook,uncaring,24008,first_explore,1,11:20,
+10,218,cook,uncaring,24008,first_wander,1,11:20,
+10,218,cook,uncaring,24008,sleep_away_from_home,2,06:00,inn_pay at The Maplewold Market
+10,219,explorer,strict,24009,place_found,1,07:00,Pebblestead (village)
+10,201,palkeeper,strict,21021,built_kitchen,2,06:00,
+10,202,palkeeper,lax,21022,built_kitchen,2,08:00,
+10,202,palkeeper,lax,21022,jigsaw_solved_expert,2,08:00,jig-greatcanopy in 1296 s
+10,204,townsfolk,strict,21024,place_found,2,19:00,Birchhollow (village)
+10,206,townsfolk,uncaring,21026,place_found,2,09:30,Shellhollow (village)
+10,209,homebody,uncaring,21029,place_found,2,14:55,Acornby (village)
+10,210,generalist,strict,24000,jigsaw_solved_expert,2,06:00,jig-rainroot in 1296 s
+10,210,generalist,strict,24000,stop_mended,2,07:30,Poppyburrow
+10,210,generalist,strict,24000,first_road,2,07:30,
+10,210,generalist,strict,24000,first_fight,2,08:04,
+10,210,generalist,strict,24000,first_fight_won,2,08:04,garden-snail
+10,210,generalist,strict,24000,first_sight,2,08:14,scarecrow
+10,210,generalist,strict,24000,sleep_away_from_home,3,06:00,inn_pay at The Maplewold Market
+10,211,generalist,lax,24001,jigsaw_solved_expert,2,16:10,jig-spicepeak in 1944 s
+10,212,generalist,uncaring,24002,first_fight,2,08:10,
+10,212,generalist,uncaring,24002,first_fight_won,2,08:10,garden-snail
+10,213,gardener,strict,24003,soil_improved,2,06:00,
+10,213,gardener,strict,24003,mulched,2,06:00,
+10,213,gardener,strict,24003,first_stop_job,2,07:40,_job_work at Poppyburrow
+10,214,gardener,lax,24004,built_kitchen,2,06:00,
+10,217,cook,lax,24007,built_kitchen,2,06:00,
+10,217,cook,lax,24007,mulched,2,06:00,
+10,202,palkeeper,lax,21022,first_sight,3,13:40,232-crossroads
+10,202,palkeeper,lax,21022,built_snail_jar,3,16:45,
+10,206,townsfolk,uncaring,21026,left_start_region,3,16:00,to region 2
+10,206,townsfolk,uncaring,21026,region_2,3,16:00,Larkbrook
+10,210,generalist,strict,24000,mulched,3,11:08,
+10,210,generalist,strict,24000,built_kitchen,3,14:12,
+10,210,generalist,strict,24000,first_cook,3,18:22,meadowsweet-tea
+10,211,generalist,lax,24001,stop_mended,3,09:00,Honeybrook
+10,211,generalist,lax,24001,built_kitchen,3,14:40,
+10,211,generalist,lax,24001,first_cook,3,14:40,meadowsweet-tea
+10,212,generalist,uncaring,24002,jigsaw_solved_advanced,3,08:00,jig-blossomreach in 672 s
+10,212,generalist,uncaring,24002,puzzle_pal_released,3,08:00,jig-blossomreach
+10,212,generalist,uncaring,24002,stop_mended,3,09:00,Cloverholt
+10,212,generalist,uncaring,24002,first_pal_found,3,09:00,
+10,213,gardener,strict,24003,first_sight,3,08:00,grassland-the-sleepy-windmill
+10,217,cook,lax,24007,stop_mended,3,09:30,Honeybrook
+10,218,cook,uncaring,24008,place_found,3,07:45,Shellhollow (village)
+10,200,trader,uncaring,21020,first_sight,4,12:20,pondmill
+10,200,trader,uncaring,21020,place_found,4,19:25,Granitegate (village)
+10,201,palkeeper,strict,21021,stop_mended,4,11:30,Poppyburrow
+10,201,palkeeper,strict,21021,place_found,4,12:30,Shellhollow (village)
+10,201,palkeeper,strict,21021,built_snail_jar,4,17:42,
+10,202,palkeeper,lax,21022,stop_mended,4,08:20,Honeybrook
+10,203,palkeeper,uncaring,21023,jigsaw_solved_expert,4,08:05,jig-spicepeak in 1512 s
+10,205,townsfolk,lax,21025,left_start_region,4,21:25,to region 2
+10,205,townsfolk,lax,21025,region_2,4,21:25,Larkbrook
+10,207,homebody,strict,21027,soil_improved,4,06:20,
+10,207,homebody,strict,21027,mulched,4,06:20,
+10,207,homebody,strict,21027,stop_mended,4,09:20,Poppyburrow
+10,207,homebody,strict,21027,first_sight,4,09:44,pondmill
+10,209,homebody,uncaring,21029,jigsaw_solved_advanced,4,13:10,jig-blossomreach in 960 s
+10,209,homebody,uncaring,21029,puzzle_pal_released,4,13:10,jig-blossomreach
+10,210,generalist,strict,24000,axe_bought,4,12:20,"Mossbottom, from Poppyburrow"
+10,211,generalist,lax,24001,left_start_region,4,11:40,to region 5
+10,211,generalist,lax,24001,region_5,4,11:40,Windbottom
+10,211,generalist,lax,24001,first_craft,4,11:55,shell-meal-spiral
+10,211,generalist,lax,24001,sleep_away_from_home,5,06:00,inn_pay at Windbottom
+10,212,generalist,uncaring,24002,first_road,4,07:00,
+10,212,generalist,uncaring,24002,first_sight,4,07:10,236-haywagon
+10,213,gardener,strict,24003,stop_mended,4,14:05,Poppyburrow
+10,217,cook,lax,24007,axe_bought,4,07:10,
+10,217,cook,lax,24007,first_craft,4,17:05,wood-chips-log
+10,217,cook,lax,24007,first_sight,4,20:05,232-picnicrise
+10,202,palkeeper,lax,21022,level_5,5,06:40,
+10,203,palkeeper,uncaring,21023,job_step_deliver,5,17:20,
+10,206,townsfolk,uncaring,21026,level_5,5,12:10,
+10,207,homebody,strict,21027,built_kitchen,5,06:14,
+10,209,homebody,uncaring,21029,jigsaw_solved_expert,5,16:20,jig-thornacre in 1944 s
+10,210,generalist,strict,24000,made_timber-plank,5,10:50,timber-plank-birch
+10,210,generalist,strict,24000,first_craft,5,10:50,timber-plank
+10,210,generalist,strict,24000,built_rain_barrel,5,11:35,
+10,210,generalist,strict,24000,job_step_hand_in,5,12:54,
+10,211,generalist,lax,24001,level_5,5,11:10,
+10,211,generalist,lax,24001,first_delve,5,17:30,
+10,211,generalist,lax,24001,entered_delve,5,17:30,Sea-cave Smugglers' Run
+10,212,generalist,uncaring,24002,jigsaw_solved_easy,5,08:40,jig-thornacre in 144 s
+10,214,gardener,lax,24004,stop_mended,5,16:40,Honeybrook
+10,217,cook,lax,24007,made_timber-plank,5,07:00,timber-plank-birch
+10,217,cook,lax,24007,left_start_region,5,08:00,to region 5
+10,217,cook,lax,24007,region_5,5,08:00,Windbottom
+10,217,cook,lax,24007,place_found,5,09:00,Sleetford (village)
+10,217,cook,lax,24007,sleep_away_from_home,6,06:00,inn_pay at Windbottom
+10,219,explorer,strict,24009,stop_mended,5,08:00,Honeybrook
+10,219,explorer,strict,24009,first_delve,5,12:00,
+10,219,explorer,strict,24009,entered_delve,5,12:00,Beaverdam Tunnels
+10,200,trader,uncaring,21020,stop_mended,6,07:00,Poppyburrow
+10,201,palkeeper,strict,21021,level_5,6,13:00,
+10,202,palkeeper,lax,21022,calling,6,06:30,wayfinder
+10,202,palkeeper,lax,21022,sleep_away_from_home,7,06:00,inn_pay at The Maplewold Market
+10,204,townsfolk,strict,21024,mulched,6,08:10,
+10,204,townsfolk,strict,21024,left_start_region,6,10:10,to region 2
+10,204,townsfolk,strict,21024,region_2,6,10:10,Larkbrook
+10,205,townsfolk,lax,21025,level_5,6,18:00,
+10,210,generalist,strict,24000,first_alchemy,6,19:39,aug-ooze-salve
+10,211,generalist,lax,24001,calling,6,11:10,thornblade
+10,214,gardener,lax,24004,place_found,6,08:00,The Sugar Shack (haven)
+10,214,gardener,lax,24004,first_sight,6,09:20,grassland-the-dandelion-drift
+10,216,cook,strict,24006,first_craft,6,12:30,mushroom-leaf-mould
+10,216,cook,strict,24006,first_alchemy,6,19:20,aug-ooze-salve
+10,217,cook,lax,24007,job_step_hand_in,6,20:05,
+10,200,trader,uncaring,21020,soil_improved,7,12:41,
+10,204,townsfolk,strict,21024,level_5,7,12:00,
+10,204,townsfolk,strict,21024,region_1,7,13:00,Poppyburrow
+10,207,homebody,strict,21027,level_5,7,07:10,
+10,208,homebody,lax,21028,job_step_deliver,7,00:25+1d,
+10,210,generalist,strict,24000,level_5,7,12:35,
+10,212,generalist,uncaring,24002,mulched,7,10:10,
+10,213,gardener,strict,24003,place_found,7,07:15,Birchhollow (village)
+10,214,gardener,lax,24004,level_5,7,06:00,
+10,214,gardener,lax,24004,calling,7,21:50,wayfinder
+10,215,gardener,uncaring,24005,first_sight,7,06:40,236-wildflowers
+10,217,cook,lax,24007,level_5,7,20:30,
+10,218,cook,uncaring,24008,first_craft,7,07:25,toadstool-ring-small
+10,218,cook,uncaring,24008,first_sight,7,12:55,236-wildflowers
+10,200,trader,uncaring,21020,mulched,8,06:00,
+10,201,palkeeper,strict,21021,calling,8,07:00,wayfinder
+10,201,palkeeper,strict,21021,built_ladybird_lodge,8,13:10,
+10,201,palkeeper,strict,21021,built_quail_coop,8,18:10,
+10,204,townsfolk,strict,21024,stop_mended,8,09:40,Honeybrook
+10,205,townsfolk,lax,21025,job_step_deliver,8,12:20,
+10,205,townsfolk,lax,21025,calling,8,17:00,seedkeeper
+10,206,townsfolk,uncaring,21026,calling,8,16:40,seedkeeper
+10,210,generalist,strict,24000,built_snail_jar,8,16:38,
+10,211,generalist,lax,24001,first_alchemy,8,07:55,aug-ooze-salve
+10,212,generalist,uncaring,24002,place_found,8,09:10,Iciclecrest (village)
+10,214,gardener,lax,24004,axe_bought,8,06:00,"Mossbottom, from Honeybrook"
+10,214,gardener,lax,24004,made_timber-plank,8,08:40,timber-plank-birch
+10,214,gardener,lax,24004,first_craft,8,08:40,timber-plank
+10,214,gardener,lax,24004,job_step_hand_in,8,11:40,
+10,214,gardener,lax,24004,sleep_away_from_home,9,06:00,inn_pay at The Maplewold Market
+10,215,gardener,uncaring,24005,place_found,8,16:00,Acornby (village)
+10,219,explorer,strict,24009,level_5,8,10:40,
+10,202,palkeeper,lax,21022,built_ladybird_lodge,9,12:05,
+10,202,palkeeper,lax,21022,built_quail_coop,9,12:25,
+10,203,palkeeper,uncaring,21023,level_5,9,06:20,
+10,203,palkeeper,uncaring,21023,first_planting,9,08:00,
+10,203,palkeeper,uncaring,21023,first_stop_job,9,09:00,_job_work at Cloverholt
+10,203,palkeeper,uncaring,21023,soil_improved,9,11:10,
+10,203,palkeeper,uncaring,21023,mulched,9,11:10,
+10,204,townsfolk,strict,21024,calling,9,06:30,bloomcaller
+10,207,homebody,strict,21027,calling,9,11:15,wayfinder
+10,210,generalist,strict,24000,built_root_cellar,9,06:20,
+10,211,generalist,lax,24001,region_1,9,10:35,Honeybrook
+10,211,generalist,lax,24001,axe_bought,9,11:10,"Mossbottom, from Honeybrook"
+10,212,generalist,uncaring,24002,job_step_deliver,9,08:40,
+10,212,generalist,uncaring,24002,built_kitchen,9,08:40,
+10,212,generalist,uncaring,24002,axe_bought,9,11:20,"Mossbottom, from Cloverholt"
+10,212,generalist,uncaring,24002,made_timber-plank,9,12:35,timber-plank-birch
+10,212,generalist,uncaring,24002,first_craft,9,12:35,timber-plank
+10,201,palkeeper,strict,21021,built_butterfly_bush,10,06:00,
+10,202,palkeeper,lax,21022,built_butterfly_bush,10,11:10,
+10,203,palkeeper,uncaring,21023,calling,10,07:00,thornblade
+10,209,homebody,uncaring,21029,level_5,10,08:45,
+10,210,generalist,strict,24000,first_pal_found,10,10:34,
+10,211,generalist,lax,24001,built_rain_barrel,10,10:15,
+10,211,generalist,lax,24001,built_snail_jar,10,10:15,
+10,211,generalist,lax,24001,built_root_cellar,10,10:15,
+10,211,generalist,lax,24001,job_step_hand_in,10,17:35,
+10,212,generalist,uncaring,24002,job_step_hand_in,10,11:10,
+10,218,cook,uncaring,24008,mulched,10,06:00,
+10,218,cook,uncaring,24008,stop_mended,10,13:40,Cloverholt
+10,219,explorer,strict,24009,calling,10,18:50,seedkeeper
+10,200,trader,uncaring,21020,job_step_deliver,11,06:00,
+10,200,trader,uncaring,21020,level_5,11,07:49,
+10,201,palkeeper,strict,21021,left_start_region,11,15:19,to region 2
+10,201,palkeeper,strict,21021,region_2,11,15:19,Larkbrook
+10,201,palkeeper,strict,21021,region_1,11,16:39,Poppyburrow
+10,210,generalist,strict,24000,calling,11,09:49,thornblade
+10,211,generalist,lax,24001,made_timber-plank,11,06:30,timber-plank-birch

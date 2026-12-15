@@ -698,3 +698,26 @@ world,bot,role,profile,seed,first,day,clock,detail
 9,194,fighter,uncaring,21014,level_50,36,07:55,
 9,194,fighter,uncaring,21014,job_step_order,36,10:35,
 9,193,fighter,lax,21013,stop_mended,39,09:50,Cloverholt
+9,180,generalist,strict,21000,built_tool_shed,40,07:30,
+9,180,generalist,strict,21000,village_quest_step,40,14:45,ca-v22-frondthorpe
+9,180,generalist,strict,21000,journey_step_defeat,40,15:00,
+9,180,generalist,strict,21000,built_worm_farm,40,19:55,
+9,188,cook,uncaring,21008,stop_mended,40,13:05,Cloverholt
+9,190,explorer,lax,21010,village_quest_step,40,14:00,ca-v23-orchiddell
+9,180,generalist,strict,21000,stop_mended,41,13:45,Poppyburrow
+9,180,generalist,strict,21000,pantry_added,41,15:29,
+9,181,generalist,lax,21001,village_quest_start,41,23:15,ca-v23-orchiddell
+9,186,cook,strict,21006,built_compost_bin,41,07:50,
+9,186,cook,strict,21006,compost_heap_fed,41,07:50,
+9,196,mender,lax,21016,stop_tier_1,41,16:30,Poppynook (area 2)
+9,196,mender,lax,21016,stop_handed_back,41,16:30,Poppynook
+9,197,mender,uncaring,21017,seal_2,41,06:00,Standing 80
+9,197,mender,uncaring,21017,journey_step_help,41,21:35,
+9,181,generalist,lax,21001,level_20,42,20:40,
+9,181,generalist,lax,21001,job_step_deliver,43,10:40,
+9,188,cook,uncaring,21008,built_beehive,43,10:15,
+9,182,generalist,uncaring,21002,first_pantry,44,11:40,pickled-fiddleheads
+9,191,explorer,uncaring,21011,journey_step_escort,44,12:45,
+9,191,explorer,uncaring,21011,journey_step_help,44,12:45,
+9,183,gardener,strict,21003,calling_start,45,06:00,wayfinder
+9,187,cook,lax,21007,calling_start,45,06:00,thornblade

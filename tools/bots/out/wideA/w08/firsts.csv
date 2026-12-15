@@ -671,3 +671,6 @@ world,bot,role,profile,seed,first,day,clock,detail
 8,168,trader,strict,18018,calling_start,55,06:00,wayfinder
 8,172,palkeeper,lax,18022,calling_start,55,06:00,rootwarden
 8,175,townsfolk,lax,18025,calling_start,55,06:00,brewroot
+8,171,palkeeper,strict,18021,region_5,57,10:08,Windbottom
+8,170,trader,uncaring,18020,calling_start,58,06:00,wayfinder
+8,161,explorer,uncaring,18011,job_step_finish,62,08:30,
