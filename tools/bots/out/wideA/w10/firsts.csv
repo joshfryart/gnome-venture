@@ -730,3 +730,15 @@ world,bot,role,profile,seed,first,day,clock,detail
 10,218,cook,uncaring,24008,job_step_order,58,15:05,
 10,204,townsfolk,strict,21024,village_quest_start,59,08:00,ca-v23-orchiddell
 10,208,homebody,lax,21028,built_compost_bin,59,14:30,
+10,207,homebody,strict,21027,built_beehive,60,16:53,
+10,208,homebody,lax,21028,compost_heap_fed,60,08:30,
+10,212,generalist,uncaring,24002,level_20,60,06:20,
+10,219,explorer,strict,24009,calling_start,60,06:00,brewroot
+10,214,gardener,lax,24004,built_compost_bin,61,17:17,
+10,214,gardener,lax,24004,compost_heap_fed,61,17:47,
+10,204,townsfolk,strict,21024,village_quest_step,62,17:15,ca-v23-orchiddell
+10,211,generalist,lax,24001,stop_tier_1,62,08:45,Poppynook (area 2)
+10,211,generalist,lax,24001,stop_handed_back,62,09:15,Poppynook
+10,211,generalist,lax,24001,built_compost_bin,62,00:49+1d,
+10,211,generalist,lax,24001,compost_heap_fed,62,00:49+1d,
+10,211,generalist,lax,24001,built_worm_farm,63,06:59,

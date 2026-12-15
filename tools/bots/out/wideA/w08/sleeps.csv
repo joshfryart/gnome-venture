@@ -1499,3 +1499,10 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 8,163,fighter,lax,18013,76,inn_pay,1565,02:05,707,901,A short night in a proper bed. A new day  with about 65% of a full rest. Day 77  06:00 (+3,65,707,707,ok
 8,164,fighter,uncaring,18014,70,inn_pay,9500,14:20,519,609,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,519,519,ok
 8,164,fighter,uncaring,18014,71,inn_pay,2845,23:25,629,629,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,629,629,ok
+8,164,fighter,uncaring,18014,72,inn_pay,3520,10:40,619,654,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,619,619,ok
+8,164,fighter,uncaring,18014,73,inn_pay,4520,03:20,623,670,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,623,623,ok
+8,165,mender,strict,18015,76,inn_pay,1235,20:35,145,151,A proper bed. A new day: energy full. Day 77  06:00 (+9 h 25 min) · ⚡ 145 → 151 (+6) · ❤️ ,100,151,151,ok
+8,166,mender,lax,18016,76,inn_pay,1540,01:40,96,135,A short night in a proper bed. A new day  with about 72% of a full rest. Day 77  06:00 (+4,72,97,97,ok
+8,167,mender,uncaring,18017,76,inn_pay,1465,00:25,154,155,A short night in a proper bed. A new day  with about 93% of a full rest. Day 77  06:00 (+5,93,154,154,ok
+8,168,trader,strict,18018,76,inn_chores,1144,19:04,106,106,You swept and stacked all evening  then slept well. A new day: energy full. Day 77  06:00 ,100,106,106,ok
+8,169,trader,lax,18019,76,home_sleep,1496,00:56,106,107,A short night in bed. A new day  with about 84% of a full rest. Day 77  06:00 (+5 h 4 min),84,106,106,ok

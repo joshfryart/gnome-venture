@@ -376,3 +376,32 @@ world,bot,role,profile,seed,first,day,clock,detail
 11,231,palkeeper,strict,24021,level_5,9,07:40,
 11,235,townsfolk,lax,24025,sleep_away_from_home,10,06:00,inn_pay at Poppyburrow
 11,238,homebody,lax,24028,level_5,9,09:00,
+11,223,fighter,lax,24013,level_20,10,12:10,
+11,226,mender,lax,24016,level_10,10,08:20,
+11,228,trader,strict,24018,calling,10,06:49,seedkeeper
+11,231,palkeeper,strict,24021,calling,10,16:15,thornblade
+11,232,palkeeper,lax,24022,level_5,10,06:10,
+11,232,palkeeper,lax,24022,calling,10,15:45,seedkeeper
+11,232,palkeeper,lax,24022,left_start_region,10,19:00,to region 2
+11,232,palkeeper,lax,24022,region_2,10,19:00,Larkbrook
+11,233,palkeeper,uncaring,24023,level_5,10,09:25,
+11,233,palkeeper,uncaring,24023,mulched,10,09:25,
+11,234,townsfolk,strict,24024,calling,10,08:10,bloomcaller
+11,235,townsfolk,lax,24025,left_start_region,10,07:40,to region 2
+11,235,townsfolk,lax,24025,region_2,10,07:40,Larkbrook
+11,237,homebody,strict,24027,level_5,10,08:10,
+11,238,homebody,lax,24028,calling,10,21:40,wayfinder
+11,239,homebody,uncaring,24029,first_sight,10,09:20,236-haywagon
+11,220,explorer,lax,24010,job_step_hand_in,11,15:20,
+11,221,explorer,uncaring,24011,mulched,11,06:00,
+11,221,explorer,uncaring,24011,sleep_away_from_home,12,06:00,inn_pay at Poppyburrow
+11,222,fighter,strict,24012,calling_start,11,06:00,brewroot
+11,225,mender,strict,24015,level_10,11,18:12,
+11,230,trader,uncaring,24020,level_5,11,11:45,
+11,231,palkeeper,strict,24021,built_kitchen,11,06:15,
+11,232,palkeeper,lax,24022,first_sight,11,09:30,grassland-the-sleepy-windmill
+11,233,palkeeper,uncaring,24023,stop_mended,11,07:00,Cloverholt
+11,233,palkeeper,uncaring,24023,calling,11,20:30,brewroot
+11,236,townsfolk,uncaring,24026,calling,11,06:20,wayfinder
+11,237,homebody,strict,24027,built_kitchen,11,13:25,
+11,237,homebody,strict,24027,axe_bought,11,13:25,"Mossbottom, from Poppyburrow"
