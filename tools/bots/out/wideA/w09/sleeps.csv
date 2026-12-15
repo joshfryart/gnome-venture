@@ -1452,3 +1452,13 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 9,198,trader,strict,21018,73,inn_pay,1195,19:55,101,101,A proper bed. A new day: energy full. Day 74  06:00 (+10 h 5 min) · ⚡ 101 → 101 (+0) · ❤️ ,100,101,101,ok
 9,199,trader,lax,21019,73,inn_pay,1460,00:20,106,106,A short night in a proper bed. A new day  with about 94% of a full rest. Day 74  06:00 (+5,94,106,106,ok
 9,180,generalist,strict,21000,74,inn_pay,1292,21:32,113,126,A proper bed. A new day: energy full. Day 75  06:00 (+8 h 28 min) · ⚡ 113 → 127 (+14) · ❤️,100,127,126,ok
+9,181,generalist,lax,21001,74,inn_pay,1445,00:05,125,150,A short night in a proper bed. A new day  with about 98% of a full rest. Day 75  06:00 (+5,98,147,147,ok
+9,182,generalist,uncaring,21002,74,inn_pay,1465,00:25,127,127,A short night in a proper bed. A new day  with about 93% of a full rest. Day 75  06:00 (+5,93,127,127,ok
+9,183,gardener,strict,21003,74,home_sleep,1128,18:48,64,114,You sleep soundly. A new day: energy full. Day 75  06:00 (+11 h 12 min) · ⚡ 64 → 114 (+50),100,114,114,ok
+9,184,gardener,lax,21004,74,inn_pay,1460,00:20,71,96,A short night in a proper bed. A new day  with about 94% of a full rest. Day 75  06:00 (+5,94,90,90,ok
+9,185,gardener,uncaring,21005,74,inn_pay,1465,00:25,87,87,A short night in a proper bed. A new day  with about 93% of a full rest. Day 75  06:00 (+5,93,87,87,ok
+9,186,cook,strict,21006,74,inn_pay,1160,19:20,76,111,A proper bed. A new day: energy full. Day 75  06:00 (+10 h 40 min) · ⚡ 76 → 111 (+35),100,111,111,ok
+9,187,cook,lax,21007,74,inn_pay,1465,00:25,94,110,A short night in a proper bed. A new day  with about 93% of a full rest. Day 75  06:00 (+5,93,102,102,ok
+9,189,explorer,strict,21009,74,inn_pay,1085,18:05,121,121,A proper bed. A new day: energy full. Day 75  06:00 (+11 h 55 min) · ⚡ 121 → 121 (+0),100,121,121,ok
+9,190,explorer,lax,21010,74,inn_pay,1510,01:10,106,116,A short night in a proper bed. A new day  with about 80% of a full rest. Day 75  06:00 (+4,80,106,106,ok
+9,191,explorer,uncaring,21011,74,inn_pay,1765,05:25,116,122,A short night in a proper bed. A new day  with about 9% of a full rest. Day 75  06:00 (+35,9,116,116,ok
