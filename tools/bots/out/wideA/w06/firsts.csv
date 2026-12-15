@@ -821,3 +821,6 @@ world,bot,role,profile,seed,first,day,clock,detail
 6,137,mender,uncaring,15017,landmark_repair_work,114,14:29,Goat Path Vineyards
 6,129,explorer,strict,15009,job_step_order,119,12:12,
 6,134,fighter,uncaring,15014,stop_mended,124,20:50,Honeybrook
+6,122,generalist,uncaring,15002,job_step_order,126,08:14,
+6,130,explorer,lax,15010,level_30,127,13:00,
+6,131,explorer,uncaring,15011,level_30,130,14:50,

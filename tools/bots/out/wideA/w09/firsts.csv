@@ -644,3 +644,37 @@ world,bot,role,profile,seed,first,day,clock,detail
 9,182,generalist,uncaring,21002,made_rope,28,18:22,rope-cottongrass
 9,185,gardener,uncaring,21005,job_step_deliver,28,13:30,
 9,188,cook,uncaring,21008,level_10,28,06:45,
+9,193,fighter,lax,21013,job_step_order,28,13:40,
+9,195,mender,strict,21015,first_delve,28,08:45,
+9,195,mender,strict,21015,entered_delve,28,08:45,Jaguar Root Caves
+9,184,gardener,lax,21004,built_kitchen,29,09:50,
+9,184,gardener,lax,21004,first_craft,29,14:05,camping-pot-clay
+9,190,explorer,lax,21010,journey_step_escort,29,08:40,
+9,191,explorer,uncaring,21011,made_rope,29,13:43,rope-shed-skin
+9,192,fighter,strict,21012,level_40,29,15:15,
+9,197,mender,uncaring,21017,first_lair,29,10:00,
+9,197,mender,uncaring,21017,entered_lair,29,10:00,Smokecap Caldera
+9,197,mender,uncaring,21017,lair_boss_beaten,29,10:00,boss-lm-ca-4-lair-smokecap-caldera
+9,181,generalist,lax,21001,calling_start,30,06:00,brewroot
+9,181,generalist,lax,21001,compost_heap_fed,30,19:05,
+9,181,generalist,lax,21001,stop_mended,30,20:35,Honeybrook
+9,181,generalist,lax,21001,pantry_added,30,21:05,
+9,182,generalist,uncaring,21002,calling_start,30,08:00,seedkeeper
+9,184,gardener,lax,21004,made_timber-plank,30,06:15,timber-plank-log
+9,184,gardener,lax,21004,stop_mended,31,16:25,Honeybrook
+9,194,fighter,uncaring,21014,level_40,31,19:20+1d,
+9,182,generalist,uncaring,21002,journey_step_defeat,32,16:10,
+9,182,generalist,uncaring,21002,journey_step_escort,32,16:10,
+9,183,gardener,strict,21003,region_5,32,10:53,Windbottom
+9,185,gardener,uncaring,21005,level_10,32,14:50,
+9,187,cook,lax,21007,pantry_added,32,07:49,
+9,187,cook,lax,21007,first_pantry,32,09:49,strawberry-jam
+9,181,generalist,lax,21001,first_pantry,33,08:45,tomato-passata
+9,196,mender,lax,21016,job_step_deliver,33,18:55,
+9,197,mender,uncaring,21017,job_step_finish,33,14:15,
+9,190,explorer,lax,21010,calling_start,34,06:00,bloomcaller
+9,190,explorer,lax,21010,village_quest_start,34,16:00,ca-v23-orchiddell
+9,195,mender,strict,21015,level_20,34,09:25,
+9,196,mender,lax,21016,first_lair,34,13:45,
+9,196,mender,lax,21016,entered_lair,34,13:45,Smokecap Caldera
+9,196,mender,lax,21016,lair_boss_beaten,34,13:45,boss-lm-ca-4-lair-smokecap-caldera

@@ -646,3 +646,15 @@ world,bot,role,profile,seed,first,day,clock,detail
 8,164,fighter,uncaring,18014,level_50,39,07:10+1d,
 8,167,mender,uncaring,18017,job_step_finish,41,19:02,
 8,160,explorer,lax,18010,calling_start,44,06:00,thornblade
+8,175,townsfolk,lax,18025,journey_step_escort,44,15:16,
+8,165,mender,strict,18015,first_lair,46,15:41,
+8,165,mender,strict,18015,entered_lair,46,15:41,Smokecap Caldera
+8,165,mender,strict,18015,lair_boss_beaten,46,15:41,boss-lm-ca-4-lair-smokecap-caldera
+8,167,mender,uncaring,18017,first_lair,46,14:10,
+8,167,mender,uncaring,18017,entered_lair,46,14:10,Smokecap Caldera
+8,167,mender,uncaring,18017,lair_boss_beaten,46,14:10,boss-lm-ca-4-lair-smokecap-caldera
+8,161,explorer,uncaring,18011,first_lair,47,01:40+1d,
+8,161,explorer,uncaring,18011,entered_lair,47,01:40+1d,Smokecap Caldera
+8,168,trader,strict,18018,left_start_region,49,07:19,to region 2
+8,168,trader,strict,18018,region_2,49,07:19,Larkbrook
+8,168,trader,strict,18018,job_step_hand_in,49,07:49,
