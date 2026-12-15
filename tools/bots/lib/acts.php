@@ -133,9 +133,10 @@ function gvb_act_road_step(GvbBot $b, array $want = []): Generator
             $last = (int)($exp['sec'] ?? 0) + 1 >= (int)($exp['S'] ?? 0);
             yield from gvb_adv($b, ['do' => $last ? 'trail_arrive' : 'trail_next'], $last ? 'road:arrive' : 'road:trail_next');
             if ($sig() !== $s0) return true;
-        } elseif ($ph === 'section') {
-            yield from gvb_adv($b, ['do' => 'trail_walkon'], 'road:walkon_unseen');
+        } elseif ($ph === 'section' && empty(gvb_trail_no($b, $exp)['trail_walkon'])) {   // not again on a spot where the game said no (gvb_trail_no)
+            $res = yield from gvb_adv($b, ['do' => 'trail_walkon'], 'road:walkon_unseen');
             if ($sig() !== $s0) return true;
+            if (!($res['ok'] ?? false)) gvb_trail_no_add($b, $exp, 'trail_walkon');
         }
         $b->mem['blind_no'] = $spot; return yield from gvb_act_road_look($b, $want);
     }
@@ -162,6 +163,19 @@ function gvb_act_road_step(GvbBot $b, array $want = []): Generator
     return yield from gvb_act_road_look($b, $want);
 }
 
+
+/** 3.0.02: what the game refused on this exact spot of a trail walk (walk id, stretch, position and tokens: the exp 'sc' change mark): [do => 1]. One spot is kept. */
+function gvb_trail_no(GvbBot $b, array $exp): array
+{
+    $k = $exp['id'] . ':' . (int)($exp['sec'] ?? 0) . ':' . ($exp['ph'] ?? '') . ':' . ($exp['sc'] ?? 0);
+    return ($b->mem['trail_no']['k'] ?? '') === $k ? (array)$b->mem['trail_no']['do'] : [];
+}
+function gvb_trail_no_add(GvbBot $b, array $exp, string $do): void
+{
+    $k = $exp['id'] . ':' . (int)($exp['sec'] ?? 0) . ':' . ($exp['ph'] ?? '') . ':' . ($exp['sc'] ?? 0);
+    if (($b->mem['trail_no']['k'] ?? '') !== $k) $b->mem['trail_no'] = ['k' => $k, 'do' => []];
+    $b->mem['trail_no']['do'][$do] = 1;
+}
 
 /** Look at the road page and use what it shows: an encounter's buttons, the toll, a Sight, gathering, the walk-on buttons, the map; in the wilds, a delve or a lair the way on or out. Returns false when nothing could be done. */
 function gvb_act_road_look(GvbBot $b, array $want = []): Generator
@@ -195,11 +209,21 @@ function gvb_act_road_look(GvbBot $b, array $want = []): Generator
             $f = $by['gather'][0]; $bt = gvb_btns($f)[0] ?? null;
             if ($bt) { $b->mem['gathered'] = $exp['id'] . ':' . $exp['step'] . ':' . ($exp['sec'] ?? 0); $res = yield from $b->submit($f, $bt, 'gather:trail'); return true; }
         }
-        foreach (['trail_walkon', 'trail_next', 'continue'] as $do) if (!empty($by[$do])) { $bt = gvb_btns($by[$do][0])[0] ?? null; if ($bt) { $t0 = $b->tick(); $s0 = json_encode($b->st['exp']); $res = yield from $b->submit($by[$do][0], $bt, 'road:' . $do); if ($res['ok'] && (json_encode($b->st['exp']) !== $s0 || $b->tick() !== $t0)) return true; } }
-        foreach (['trail_next', 'trail_arrive'] as $do) { $t0 = $b->tick(); $s0 = json_encode($b->st['exp']); $res = yield from $b->post('adventure.php', ['do' => $do], 'road:' . $do); if ($res['ok'] && (json_encode($b->st['exp'] ?? null) !== $s0 || $b->tick() !== $t0)) return true; }
-        // walk by the map: any lit cell (the furthest listed)
-        foreach ($by['trail_go'] ?? [] as $f) { $go = array_values(array_filter($f['b'], fn($bt) => $bt[0] === 'go' && !$bt[3])); if ($go) { $res = yield from $b->submit($f, $go[count($go) - 1], 'road:trail_go'); if ($res['ok']) return true; } }
-        if (!empty($by['trail_back'])) { $res = yield from $b->submit($by['trail_back'][0], gvb_btns($by['trail_back'][0])[0] ?? null, 'road:turn_back'); return $res['ok']; }
+        // 3.0.02: a button the game refused on this exact spot (walk, stretch, position and tokens) is not pressed again there (deepB bot 25 pressed a dead
+        // "Walk to the way on" 29,778 times); trail_next / trail_arrive are sent without a button only when the walk waits for "continue" (they were refused every time on a stretch)
+        $ph = (string)($exp['ph'] ?? 'section');
+        $no = gvb_trail_no($b, $exp);
+        foreach (['trail_walkon', 'trail_next', 'continue'] as $do) if (!empty($by[$do]) && empty($no[$do])) { $bt = gvb_btns($by[$do][0])[0] ?? null; if ($bt) { $t0 = $b->tick(); $s0 = json_encode($b->st['exp']); $res = yield from $b->submit($by[$do][0], $bt, 'road:' . $do); if ($res['ok'] && (json_encode($b->st['exp']) !== $s0 || $b->tick() !== $t0)) return true; if (!$res['ok']) gvb_trail_no_add($b, $exp, $do); } }
+        if ($ph === 'confirm') { $last = (int)($exp['sec'] ?? 0) + 1 >= (int)($exp['S'] ?? 0); $do = $last ? 'trail_arrive' : 'trail_next';
+            if (empty($no[$do])) { $t0 = $b->tick(); $s0 = json_encode($b->st['exp']); $res = yield from $b->post('adventure.php', ['do' => $do], 'road:' . $do); if ($res['ok'] && (json_encode($b->st['exp'] ?? null) !== $s0 || $b->tick() !== $t0)) return true; if (!$res['ok']) gvb_trail_no_add($b, $exp, $do); } }
+        // the way on cannot be reached from here (the game refused the walk-on, or the page shows no walk-on button on a stretch): a few seeded steps elsewhere on the map,
+        // then turn back and leave this road alone for a few days (it picks another target). Before, it walked to the furthest lit cell and back for ever.
+        $dead = $ph === 'section' && (!empty(gvb_trail_no($b, $exp)['trail_walkon']) || empty($by['trail_walkon']));
+        $sk = $exp['id'] . ':' . (int)($exp['sec'] ?? 0);
+        if ($dead) { if (($b->mem['trail_dead']['k'] ?? '') !== $sk) $b->mem['trail_dead'] = ['k' => $sk, 'n' => 0]; $b->mem['trail_dead']['n']++; }
+        // walk by the map: any lit cell (the furthest listed; on a dead stretch a seeded one, at most 3 times)
+        if (!$dead || $b->mem['trail_dead']['n'] <= 3) foreach ($by['trail_go'] ?? [] as $f) { $go = array_values(array_filter($f['b'], fn($bt) => $bt[0] === 'go' && !$bt[3])); if ($go) { $res = yield from $b->submit($f, $dead ? $go[$b->rnd(count($go))] : $go[count($go) - 1], 'road:trail_go'); if ($res['ok']) return true; } }
+        if (!empty($by['trail_back'])) { $res = yield from $b->submit($by['trail_back'][0], gvb_btns($by['trail_back'][0])[0] ?? null, 'road:turn_back'); if ($res['ok'] && $dead && (int)($exp['route'] ?? 0) > 0) $b->mem['unknown'][(int)$exp['route']] = $b->dayIndex(); return $res['ok']; }
         return false;
     }
     // off the path, a delve, a lair: prefer going on, then leaving

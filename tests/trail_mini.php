@@ -81,6 +81,71 @@ if ($lan) {
     ok('the legend names the open gate', str_contains($html2, 'Open gate'), '');
     ok('the open mark uses no inline style', !str_contains($html2, 'style='), '');
 } else ok('found a tier 2 lantern item', false);
+// 3.0.02: "Walk to the way on" is offered only when the way on can be reached (trail_walkon_block, trail_walkon_html; the bots pressed a dead one 29,778 times).
+// Two stretches whose exit could not be reached and only said "There is no way there from here.":
+//  a) a shut tool gate AND a fixed fight both in the only way (route 401 stretch 4: the dark passage needs a Glowcap Lantern, then the miniboss before the exit);
+//  b) an easy road (near home) with an extra mini-boss in the only way (route 321 stretch 2: the Red Fox at the stone hut); on an easy road it is a find, so it must not seal the stretch.
+$walkTo = function (int $rid, int $from, int $secs) use (&$u) {
+    q("UPDATE expeditions SET status = 'done' WHERE user_id = ?", [$u['id']]);
+    q("UPDATE routes SET kind = 'road' WHERE id = ?", [$rid]);
+    q('UPDATE users SET location_id = ?, level = 30, energy = 90, ev_quickwalk = 0 WHERE id = ?', [$from, $u['id']]);
+    $u = q_one('SELECT * FROM users WHERE id = ?', [$u['id']]);
+    [$sok, $sm] = start_expedition($u, $rid);
+    ok('a tile walk on route ' . $rid . ' starts', $sok, (string)$sm);
+    $exp = active_expedition((int)$u['id']);
+    for ($i = 0; $i < $secs; $i++) {
+        $exp['encounter'] = null; $sc = trail_scene($exp);
+        [$ex, $ey] = $sc['map']['spots']['9']; $sc['x'] = $ex; $sc['y'] = $ey; $sc['st']['phase'] = 'confirm'; trail_save($sc);
+        trail_next($u, $exp);
+    }
+    $exp['encounter'] = null; save_exp($exp);
+    return active_expedition((int)$u['id']);
+};
+echo "== 3.0.02 a) a tool gate and a fixed fight in the only way: no Walk-on button, the gate is named\n";
+$r4 = q_one('SELECT * FROM routes WHERE id = 401');
+$exp = $walkTo(401, (int)$r4['a_id'], 3);
+$tc = &tool_tier_cache(); $tc = [];
+q("DELETE FROM user_items WHERE user_id = ? AND item_id IN (SELECT id FROM items WHERE effects LIKE '%\"tool\":\"lantern\"%')", [$u['id']]); $tc = [];
+$sc = trail_scene($exp);
+ok('on the last stretch of route 401, walking it, the miniboss (E) not fought yet', (int)$sc['st']['sec'] === 3 && $sc['st']['phase'] === 'section' && count(array_filter($sc['st']['tokens'], fn($t) => $t[2] === 'E' && (int)$t[3] === 0)) === 1, json_encode([$sc['st']['sec'], $sc['st']['phase'], $sc['st']['tokens']]));
+$why = trail_walkon_block($u, $exp, $sc);
+ok('trail_walkon_block names the shut gate and the tool', str_starts_with($why, 'Blocked: dark passage') && str_contains($why, 'Glowcap Lantern'), $why);
+$foot = trail_walkon_html($u, $exp, $sc);
+ok('the footer has no Walk to the way on button', !str_contains($foot, 'trail_walkon') && !str_contains($foot, 'Walk to the way on'), $foot);
+ok('the footer says why in one line (trailnoway)', str_contains($foot, 'class="trailnoway"') && str_contains($foot, 'Glowcap Lantern'), $foot);
+$state0 = trail_scene($exp)['old'];
+[$wok, $wm] = trail_walk_on($u, $exp);
+ok('trail_walk_on (an old page) is refused with the gate, not "There is no way there from here."', !$wok && str_starts_with((string)$wm, 'Blocked: dark passage'), (string)$wm);
+ok('reading and refusing saved nothing', trail_scene($exp)['old'] === $state0);
+$lan3 = (int)q_val("SELECT id FROM items WHERE effects LIKE '%\"tool\":\"lantern\"%' AND effects LIKE '%\"tier\":3%' ORDER BY id LIMIT 1");
+if ($lan3) {
+    give_item((int)$u['id'], $lan3, 1); $tc = [];
+    ok('with a Glowcap Lantern the button is back (the fight is walked to first)', str_contains(trail_walkon_html($u, $exp, trail_scene($exp)), 'value="trail_walkon"') && trail_walkon_block($u, $exp, trail_scene($exp)) === '');
+    q("DELETE FROM user_items WHERE user_id = ? AND item_id = ?", [$u['id'], $lan3]); $tc = [];
+} else ok('found a tier 3 lantern item', false);
+[$bok] = trail_back($u, $exp); save_exp($exp);
+ok('Turn back still works there', $bok && !active_expedition((int)$u['id']));
+echo "== 3.0.02 b) an easy road: an extra mini-boss in the only way is walked onto (a find), not a dead end\n";
+$r21 = q_one('SELECT * FROM routes WHERE id = 321');
+q('UPDATE users SET easy_roads = 1, home_village_id = ? WHERE id = ?', [(int)$r21['a_id'], $u['id']]);
+if ($lan3) { give_item((int)$u['id'], $lan3, 1); $tc = []; }   // route 321 is a dark tunnel: it starts only with a Sturdy lantern or better
+$u = q_one('SELECT * FROM users WHERE id = ?', [$u['id']]);
+$exp = $walkTo(321, (int)$r21['a_id'], 1);
+q('UPDATE expeditions SET scaled = 1 WHERE id = ?', [$exp['id']]); $exp = active_expedition((int)$u['id']);
+$sc = trail_scene($exp);
+$mt = array_values(array_filter($sc['st']['tokens'], fn($t) => $t[2] === 'M'));
+ok('route 321 stretch 2: an easy road, one M token not done', exp_easy_cap($u, $exp) > 0 && (int)$sc['st']['sec'] === 1 && count($mt) === 1 && (int)$mt[0][3] === 0, json_encode([exp_easy_cap($u, $exp), $sc['st']['sec'], $sc['st']['tokens']]));
+ok('the Walk to the way on button is offered', trail_walkon_block($u, $exp, $sc) === '' && str_contains(trail_walkon_html($u, $exp, $sc), 'value="trail_walkon"'), trail_walkon_block($u, $exp, $sc));
+$tries = [];
+for ($i = 0; $i < 8 && (trail_scene($exp)['st']['phase'] ?? '') === 'section'; $i++) {
+    q('UPDATE expeditions SET encounter = NULL WHERE id = ?', [$exp['id']]); $exp = active_expedition((int)$u['id']);
+    [$wok, $wm] = trail_walk_on($u, $exp); save_exp($exp); $exp = active_expedition((int)$u['id']);
+    $tries[] = $wok ? 'ok' : (string)$wm;
+}
+$sc = trail_scene($exp);
+ok('walking on reaches the way on (the mini-boss tile was walked onto)', ($sc['st']['phase'] ?? '') === 'confirm' && (int)$sc['st']['tokens'][trail_token_at($sc, (int)$mt[0][0], (int)$mt[0][1])][3] === 1, implode(' / ', $tries));
+q('UPDATE users SET easy_roads = 0, home_village_id = 0 WHERE id = ?', [$u['id']]);
+q("UPDATE expeditions SET status = 'done' WHERE user_id = ?", [$u['id']]);
 // route 228 stays free of fights
 ok('route 228 has no M token anywhere', (function () { foreach (trail_authored_all()['228']['sections'] as $s) if (!empty($s['extra_minibosses'])) return false; return true; })());
 echo $fails ? "$fails FAILED\n" : "ok\n";

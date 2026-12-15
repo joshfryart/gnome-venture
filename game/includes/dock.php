@@ -653,7 +653,7 @@ function dock_page_spec(string $page): array
                     dock_remote('Sights', '🔎', ['sel' => '.trailfoot .trailsights']),
                     dock_remote('Gather', '🧺', ['sel' => '.trailfoot [data-pop="hubpop-tgather"]']),
                     dock_remote('Wander', '🌿', ['sel' => '.trailfoot [data-pop="hubpop-twander"]']),
-                    dock_remote('Way on', '🚶', ['sel' => '.trailfoot form:has(input[value="trail_walkon"]) button']),   // 2.9.0: the Walk to the way on button is hidden in short landscape, so the menu carries it
+                    dock_remote('Way on', '🚶', ['sel' => '.trailfoot form:has(input[value="trail_walkon"]) button']),   // 2.9.0: the Walk to the way on button is hidden in short landscape, so the menu carries it; 3.0.02: the page leaves the button out when the way on cannot be reached (trail_walkon_html), so this tile shows n/a then
                     dock_remote('Sneak', '🤫', ['sel' => '.trailfoot form:has(input[name="mode"][value="sneak"]) button'], ['press' => 1, 'onLabel' => 'Sneaking']),   // 2.9.82: a stance: the page button's aria-pressed lights the tile (ON tag, label, aria-pressed)
                     dock_remote('Hunt', '🏹', ['sel' => '.trailfoot form:has(input[name="mode"][value="hunt"]) button'], ['press' => 1, 'onLabel' => 'Hunting']),
                     dock_remote('Turn back', '↩️', ['sel' => '.trailfoot form:has(input[value="trail_back"]) button']),

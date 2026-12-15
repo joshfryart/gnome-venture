@@ -7284,6 +7284,7 @@ dialog.hubpop .wsfrag { margin: 8px 0; }
 .trailfoot form { flex: 1 1 88px; min-width: 88px; display: flex; margin: 0; }
 .trailfoot form .btn { width: 100%; }
 .trailfoot > a.btn { flex: 1 1 88px; }
+.trailfoot .trailnoway { flex: 1 1 100%; margin: 0; padding: 4px 8px; font-size: .82rem; line-height: 1.3; text-align: center; color: var(--ink, #2a1a10); background: #fff3c8; border: 1px dashed #8a6a3a; border-radius: 6px; }   /* 3.0.02: in place of Walk to the way on when the way on cannot be reached (trail_walkon_html) */
 /* 2.9.82: a stance in use (Sneak or Hunt): pressed in, a light inner ring and a ✓ ON tag, so it reads as on without colour */
 .trailfoot .btn.stanceon { box-shadow: inset 0 0 0 2px #fff3c8, inset 0 3px 0 2px #0004; outline: 2px solid var(--ol, #2a1a10); outline-offset: 1px; }
 .trailfoot .btn .stmark { display: inline-block; margin-top: 1px; padding: 0 4px; font-size: 10px; font-weight: 800; line-height: 14px; letter-spacing: .3px; color: #2a1a10; background: #fff3c8; border: 1px solid #2a1a10; }

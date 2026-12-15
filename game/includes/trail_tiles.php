@@ -346,6 +346,65 @@ function trail_gate_message(array $shut, array $path): ?string
     return null;
 }
 
+/**
+ * 3.0.02: the walk trail_go() takes from where the gnome stands to (tx, ty) on this stretch. Pure (reads only, saves nothing), so the page can ask it too.
+ * [path, tx, ty, why]: the tiles to step on (the target moves onto the first find in the only way, see below) and '' , or [] and why not:
+ * a shut tool gate ('Blocked: ... Bring a ...'), a fixed fight in the only way ('⚔️ A fight waits ...'), else 'There is no way there from here.'
+ */
+function trail_plan(array $u, array $exp, array $sc, int $tx, int $ty): array
+{
+    $map = $sc['map'];
+    $shut = function_exists('tool_tier') && !empty($map['art']['gates']) ? trail_gates_closed($map['art'], fn(string $type): int => tool_tier((int)$u['id'], $type)) : [];
+    $path = tm_path($map, $sc['x'], $sc['y'], $tx, $ty, trail_gate($sc, $tx, $ty, $shut));
+    if ($path) return [$path, $tx, $ty, ''];
+    if ($shut && ($open = tm_path($map, $sc['x'], $sc['y'], $tx, $ty, trail_gate($sc, $tx, $ty))) && ($why = trail_gate_message($shut, $open)) !== null) return [[], $tx, $ty, $why];   // only a tool gate is in the way: say which
+    $easyMini = exp_easy_cap($u, $exp) > 0;   // an easy road turns an extra mini-boss into a find, so it blocks nothing
+    // 2.9.89: only a find not yet picked up is in the way (in fog it may not even be drawn): walk on to the first one and pick it up there.
+    // 3.0.02: on an easy road an extra mini-boss (M) is a find too (trail_token_event), so it is walked onto the same way (it used to seal the stretch).
+    $sc3 = $sc; foreach ($sc3['st']['tokens'] as $ti => $tk) if ($tk[2] === 'F' || ($tk[2] === 'M' && $easyMini)) $sc3['st']['tokens'][$ti][3] = 1;
+    $p3 = tm_path($map, $sc['x'], $sc['y'], $tx, $ty, trail_gate($sc3, $tx, $ty, $shut)) ?: [];
+    foreach ($p3 as $k => [$px, $py]) {
+        $ti = trail_token_at($sc, $px, $py);
+        if ($ti >= 0 && (int)$sc['st']['tokens'][$ti][3] === 0 && ($sc['st']['tokens'][$ti][2] === 'F' || ($sc['st']['tokens'][$ti][2] === 'M' && $easyMini))) return [array_slice($p3, 0, $k + 1), $px, $py, ''];
+    }
+    // v2.6.40: a fixed fight (E, M) sits in the only way: say so instead of 'no way'
+    $sc2 = $sc; foreach ($sc2['st']['tokens'] as $ti => $tk) if ($tk[2] === 'E' || ($tk[2] === 'M' && !$easyMini)) $sc2['st']['tokens'][$ti][3] = 1;
+    if (tm_path($map, $sc['x'], $sc['y'], $tx, $ty, trail_gate($sc2, $tx, $ty, $shut))) return [[], $tx, $ty, '⚔️ A fight waits in the way. Walk to the ⚔️ spot first.'];
+    // 3.0.02: a tool gate AND a fixed fight (or a find) both stand in the way (the Den of the Great White Owl, route 492 stretch 3: the staff steps, then the Owl):
+    // the gate is still what stops the gnome, so name it (this used to fall through to 'There is no way there from here.')
+    if ($shut) {
+        $sc4 = $sc; foreach ($sc4['st']['tokens'] as $ti => $tk) $sc4['st']['tokens'][$ti][3] = 1;
+        if (($open = tm_path($map, $sc['x'], $sc['y'], $tx, $ty, trail_gate($sc4, $tx, $ty))) && ($why = trail_gate_message($shut, $open)) !== null) return [[], $tx, $ty, $why];
+    }
+    return [[], $tx, $ty, 'There is no way there from here.'];
+}
+
+/**
+ * 3.0.02: why "Walk to the way on" cannot work from where the gnome stands, or '' when it can (a way to the exit, or a find or a fixed fight in the
+ * way that trail_walk_on() walks to first). Pure. A toll road's question and a fight in front of the gnome are asked elsewhere first, so they say ''.
+ */
+function trail_walkon_block(array $u, array $exp, array $sc): string
+{
+    $ex = $sc['map']['spots']['9'] ?? null;
+    if (!$ex) return 'The way on is not on this map.';
+    if ($sc['x'] === (int)$ex[0] && $sc['y'] === (int)$ex[1]) return '';
+    [$path, , , $why] = trail_plan($u, $exp, $sc, (int)$ex[0], (int)$ex[1]);
+    if ($path || str_contains($why, 'A fight waits')) return '';
+    return $why === 'There is no way there from here.' ? 'No way on from here: turn back.' : $why;
+}
+
+/**
+ * 3.0.02: the "Walk to the way on" button of the Trail footer (adventure.php), only when it can work; when the way on cannot be reached, a short line that
+ * says why instead (Turn back stays next to it). The dock's Way on tile presses this button, so it shows "n/a" then. '' when not walking a stretch. Pure.
+ */
+function trail_walkon_html(array $u, array $exp, array $sc): string
+{
+    if (!empty($exp['encounter']) || (string)($sc['st']['phase'] ?? '') !== 'section') return '';
+    $why = trail_walkon_block($u, $exp, $sc);
+    if ($why !== '') return '<p class="trailnoway" role="status">🚧 ' . e($why) . '</p>';
+    return '<form method="post" class="inline">' . csrf_field() . '<input type="hidden" name="do" value="trail_walkon"><button class="btn alt trailwalkon">🚶 Walk to the way on <small>free</small></button></form>';
+}
+
 /** A tap on a tile of the section. [ok, message]. The scene is saved with a compare-and-swap, so a second tab cannot repeat it. */
 function trail_go(array $u, array &$exp, int $tx, int $ty): array
 {
@@ -363,27 +422,9 @@ function trail_go(array $u, array &$exp, int $tx, int $ty): array
         $sc['st']['phase'] = 'confirm';   // tapping the exit you stand on asks about going on again (after "Not yet" or a walk back)
         return trail_save($sc) ? [true, ''] : [false, 'That already happened. Look again.'];
     }
-    $shut = function_exists('tool_tier') && !empty($map['art']['gates']) ? trail_gates_closed($map['art'], fn(string $type): int => tool_tier((int)$u['id'], $type)) : [];
-    $path = tm_path($map, $sc['x'], $sc['y'], $tx, $ty, trail_gate($sc, $tx, $ty, $shut));
-    if (!$path && $shut && ($open = tm_path($map, $sc['x'], $sc['y'], $tx, $ty, trail_gate($sc, $tx, $ty))) && ($why = trail_gate_message($shut, $open)) !== null) return [false, $why];   // only a tool gate is in the way: say which
-    if (!$path) {   // 2.9.89: only a find not yet picked up is in the way (in fog it may not even be drawn): walk on to the first one and pick it up there
-        $sc3 = $sc; foreach ($sc3['st']['tokens'] as $ti => $tk) if ($tk[2] === 'F') $sc3['st']['tokens'][$ti][3] = 1;
-        $p3 = tm_path($map, $sc['x'], $sc['y'], $tx, $ty, trail_gate($sc3, $tx, $ty, $shut)) ?: [];
-        foreach ($p3 as $k => [$px, $py]) {
-            $ti = trail_token_at($sc, $px, $py);
-            if ($ti >= 0 && (int)$sc['st']['tokens'][$ti][3] === 0 && $sc['st']['tokens'][$ti][2] === 'F') {
-                $path = array_slice($p3, 0, $k + 1);
-                [$tx, $ty] = [$px, $py]; $t = tm_tile($map, $tx, $ty);
-                break;
-            }
-        }
-    }
-    if (!$path) {   // v2.6.40: a fixed fight (E, M) sits in the only way: say so instead of 'no way'
-        $easyMini = exp_easy_cap($u, $exp) > 0;   // an easy road turns an extra mini-boss into a find, so it blocks nothing
-        $sc2 = $sc; foreach ($sc2['st']['tokens'] as $ti => $tk) if ($tk[2] === 'E' || ($tk[2] === 'M' && !$easyMini)) $sc2['st']['tokens'][$ti][3] = 1;
-        if (tm_path($map, $sc['x'], $sc['y'], $tx, $ty, trail_gate($sc2, $tx, $ty, $shut))) return [false, '⚔️ A fight waits in the way. Walk to the ⚔️ spot first.'];
-        return [false, 'There is no way there from here.'];
-    }
+    [$path, $tx, $ty, $why] = trail_plan($u, $exp, $sc, $tx, $ty);
+    if (!$path) return [false, $why];
+    $t = tm_tile($map, $tx, $ty);
     [$stop, $sc['st']['quiet'], $sc['st']['fights']] = trail_encounter_index($map, $path, (int)($sc['st']['quiet'] ?? 0), (int)($sc['st']['fights'] ?? 0), null, (string)($sc['st']['stance'] ?? ''), rk_enc_base($sc['st']));   // 2.7.00: a paid toll road halves the chance
     if ($stop !== null) {   // something rustles: the walk stops on that tile and a random fight starts
         $path = array_slice($path, 0, $stop + 1);
