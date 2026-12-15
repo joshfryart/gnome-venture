@@ -1,9 +1,9 @@
 # Gnome Venture: LIVE TO-DO (open items only; reviewed for stale 2026-12-08; main = 3.0.01 (2026-12-12, CI green on `aad15f27`, head `5be93acd`); LIVE is on 3.0.00 (Josh installed it 2026-12-08, "seems ok for now"); test server: last known 2.9.97 (2026-12-05), 3.0.00 not confirmed there). History: `claude/todo_history.md`
 
 Rules: add new items here only. Tick or delete when done, and MOVE finished blocks to `claude/todo_history.md` (newest on top). STANDING RULE (Josh, 2026-11-05): after every change or release, update this file. Items marked (2.7.x) were carried from older lists and not re-verified: check before building.
-## NEXT VERSION NUMBER: after 3.0.01 comes 3.0.02 (stop jobs, sleep rules, fox, GIFsaw, journey fix + bot findings; branch `claude/stop-acts-179695680723189`).
-## Latest: 3.0.01 (2026-12-12, on main): Almanac review + portrait phone dock (+ dock rail and fight-fit fixes). Zip `releases/GnomeVenture-3.0.01-web-update.zip` (slim, 90 files, needs 2.9.99+). Not on live yet.
-## Previous: 3.0.00 (2026-12-08, on main; go-live release: version number + news post "a bigger world"). Zips: `releases/GnomeVenture-3.0.00-web-update.zip` (needs 2.9.97+) and `releases/GnomeVenture-3.0.00-web-update-from-2.8.89.zip` (needs 2.8.89+, 42.2 MB). Live went from 2.8.89 to 3.0.00 with the from-2.8.89 zip. The update switches everything on by itself (World v2 one-way, lasting marks, old perks retired and paid, Seals, Journey v2, delve redo, Trail fog, Map v2, Sights v2, seed ladder, rebuild the area, town states, stop art states, Maplewold side quests); Josh wanted all of it on at once. Details and what was tested: CHANGELOG 3.0.00. The next slim zip is built against 3.0.00.
+## NEXT VERSION NUMBER: after 3.0.02 comes 3.0.03.
+## Latest: 3.0.02 (2026-12-15, branch `claude/stop-acts-179695680723189`, CI green on `73be1531`, NOT on main yet): stop jobs, sleep rules, fox, GIFsaw, journey fix, trail walk-on fix, level cap 101, no nap when rested, fair leaders fix, bot harness. Zip `releases/GnomeVenture-3.0.02-web-update.zip` (slim, 52 files, needs 3.0.01+).
+## Previous: 3.0.01 (2026-12-12, on main): Almanac review + portrait phone dock. Zip `releases/GnomeVenture-3.0.01-web-update.zip` (needs 2.9.99+).
 
 ## A. Owner picks / decisions waiting
 - Almanac review + portrait dock: released as 3.0.01 (2026-12-12). Josh: dock_portrait was added to RETRY_SUITES by the portrait author.
