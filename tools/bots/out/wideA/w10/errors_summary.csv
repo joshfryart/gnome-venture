@@ -1,5 +1,5 @@
 world,count,type,file,line,message
-10,967,E2,fair.php,86,Undefined array key #
+10,1066,E2,fair.php,86,Undefined array key #
 10,79,harness,,0,state read: SQLSTATE[HY#]: General error: # disk I/O error
 10,5,game_error_log,hovel.php,0,"POST /hovel.php PDOException: SQLSTATE[HY#]: General error: # database or disk is full in /includes/db.php:# ## /inc"
 10,4,game_error_log,gnome.php,0,"GET /gnome.php PDOException: SQLSTATE[HY#]: General error: # disk I/O error in /home/user/gnome-venture/tools/bots/li"

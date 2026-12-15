@@ -681,3 +681,21 @@ world,bot,role,profile,seed,first,day,clock,detail
 8,160,explorer,lax,18010,level_20,70,07:00,
 8,179,homebody,uncaring,18029,job_step_order,70,06:00,
 8,178,homebody,lax,18028,level_20,73,07:00,
+8,174,townsfolk,strict,18024,built_kitchen,80,06:14,
+8,177,homebody,strict,18027,level_20,80,06:00,
+8,160,explorer,lax,18010,left_start_region,81,13:55,to region 2
+8,160,explorer,lax,18010,region_2,81,13:55,Larkbrook
+8,160,explorer,lax,18010,journey_step_defeat,81,13:55,
+8,160,explorer,lax,18010,made_building-stone,81,15:30,building-stone
+8,160,explorer,lax,18010,first_craft,81,15:30,building-stone
+8,160,explorer,lax,18010,made_building-stone,81,16:45,building-stone
+8,160,explorer,lax,18010,first_craft,81,16:45,building-stone
+8,160,explorer,lax,18010,journey_stage,81,19:45,chapter 22
+8,160,explorer,lax,18010,journey_stage_area2,81,19:45,chapter 22
+8,160,explorer,lax,18010,journey_stage,81,20:15,chapter 24
+8,160,explorer,lax,18010,journey_stage_area2,81,20:15,chapter 24
+8,160,explorer,lax,18010,made_timber-plank,81,21:15,timber-plank
+8,160,explorer,lax,18010,made_rope,81,22:15,rope-cottongrass
+8,160,explorer,lax,18010,made_rope,81,23:15,rope-cottongrass
+8,160,explorer,lax,18010,made_timber-plank,81,02:15+1d,timber-plank-log
+8,165,mender,strict,18015,job_step_finish,81,16:36,

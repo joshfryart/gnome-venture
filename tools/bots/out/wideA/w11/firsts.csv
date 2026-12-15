@@ -529,3 +529,32 @@ world,bot,role,profile,seed,first,day,clock,detail
 11,225,mender,strict,24015,built_kitchen,20,19:50,
 11,226,mender,lax,24016,first_delve,20,00:00+1d,
 11,226,mender,lax,24016,entered_delve,20,00:00+1d,Jaguar Root Caves
+11,230,trader,uncaring,24020,region_1,20,06:40,Poppyburrow
+11,220,explorer,lax,24010,axe_bought,21,15:15,"Mossbottom, from Mistmoor Market"
+11,220,explorer,lax,24010,made_building-stone,21,17:15,building-stone-flint
+11,220,explorer,lax,24010,first_craft,21,17:15,building-stone
+11,220,explorer,lax,24010,made_timber-plank,21,17:45,timber-plank-birch
+11,220,explorer,lax,24010,journey_stage,21,18:15,chapter 22
+11,220,explorer,lax,24010,journey_stage_area2,21,18:15,chapter 22
+11,220,explorer,lax,24010,made_rope,21,23:00,rope-cottongrass
+11,222,fighter,strict,24012,level_30,21,10:24,
+11,223,fighter,lax,24013,job_step_order,21,21:55,
+11,225,mender,strict,24015,plan_meal_cooked,21,06:30,garden-vegetable-soup
+11,225,mender,strict,24015,first_cook,21,19:30,desert-sage-tea
+11,227,mender,uncaring,24017,village_quest_step,21,09:35,ca-v23-orchiddell
+11,227,mender,uncaring,24017,journey_step_deliver,21,16:40,
+11,231,palkeeper,strict,24021,level_10,21,16:45,
+11,231,palkeeper,strict,24021,built_ladybird_lodge,21,16:45,
+11,231,palkeeper,strict,24021,first_cook,21,16:45,wild-berry-jam
+11,231,palkeeper,strict,24021,first_craft,21,17:43,shell-meal-plate
+11,236,townsfolk,uncaring,24026,level_10,21,23:10,
+11,221,explorer,uncaring,24011,region_1,22,09:00,Poppyburrow
+11,231,palkeeper,strict,24021,first_alchemy,22,11:51,aug-wing-fletch
+11,223,fighter,lax,24013,level_40,23,15:50,
+11,228,trader,strict,24018,level_10,23,16:52,
+11,229,trader,lax,24019,level_10,23,09:02,
+11,232,palkeeper,lax,24022,level_10,23,06:00,
+11,232,palkeeper,lax,24022,built_butterfly_bush,23,06:00,
+11,232,palkeeper,lax,24022,region_5,23,06:39,Windbottom
+11,232,palkeeper,lax,24022,first_cook,23,07:39,wild-berry-jam
+11,232,palkeeper,lax,24022,first_craft,23,07:54,log-pile

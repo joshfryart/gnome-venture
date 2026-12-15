@@ -1,1 +1,11 @@
 world,count,type,file,line,message
+8,31,game_error_log,inventory.php,0,"POST /inventory.php PDOException: SQLSTATE[HY#]: General error: # database is locked in /includes/db.php:# ## /includ"
+8,19,game_error_log,adventure.php,0,"POST /inventory.php PDOException: SQLSTATE[HY#]: General error: # database is locked in /includes/db.php:# ## /includ"
+8,3,game_error_log,town.php,0,"POST /town.php PDOException: SQLSTATE[HY#]: General error: # database is locked in /includes/db.php:# ## /includes/db"
+8,3,game_error_log,crafting.php,0,"POST /crafting.php PDOException: SQLSTATE[HY#]: General error: # database is locked in /includes/db.php:# ## /include"
+8,2,game_error_log,adventure.php,0,"POST /journey.php PDOException: SQLSTATE[HY#]: General error: # database is locked in /includes/db.php:# ## /includes"
+8,1,game_error_log,garden.php,0,"POST /town.php PDOException: SQLSTATE[HY#]: General error: # database is locked in /includes/db.php:# ## /includes/db"
+8,1,game_error_log,adventure.php,0,"POST /garden.php PDOException: SQLSTATE[HY#]: General error: # database is locked in /includes/db.php:# ## /includes/"
+8,1,game_error_log,adventure.php,0,"POST /letters.php PDOException: SQLSTATE[HY#]: General error: # database is locked in /includes/db.php:# ## /includes"
+8,1,game_error_log,inventory.php,0,"POST /town.php PDOException: SQLSTATE[HY#]: General error: # database is locked in /includes/db.php:# ## /includes/db"
+8,1,game_error_log,adventure.php,0,"POST /town.php PDOException: SQLSTATE[HY#]: General error: # database is locked in /includes/db.php:# ## /includes/db"
