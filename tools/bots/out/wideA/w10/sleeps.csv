@@ -1194,3 +1194,4 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 10,212,generalist,uncaring,24002,60,inn_pay,1540,01:40,98,103,A short night in a proper bed. A new day  with about 72% of a full rest. Day 61  06:00 (+4,72,98,98,ok
 10,213,gardener,strict,24003,60,inn_pay,1113,18:33,38,98,A proper bed. A new day: energy full. Day 61  06:00 (+11 h 27 min) · ⚡ 38 → 98 (+60) · ❤️ ,100,98,98,ok
 10,214,gardener,lax,24004,60,inn_pay,1525,01:25,73,87,A short night in a proper bed. A new day  with about 76% of a full rest. Day 61  06:00 (+4,76,73,73,ok
+10,215,gardener,uncaring,24005,60,home_sleep,1315,21:55,14,70,You sleep soundly. A new day: energy full. Day 61  06:00 (+8 h 5 min) · ⚡ 14 → 70 (+56),100,70,70,ok
