@@ -639,3 +639,7 @@ world,bot,role,profile,seed,first,day,clock,detail
 8,174,townsfolk,strict,18024,region_5,37,13:26,Windbottom
 8,166,mender,lax,18016,journey_step_help,38,22:01,
 8,177,homebody,strict,18027,calling_start,38,06:00,bloomcaller
+8,161,explorer,uncaring,18011,village_quest_start,39,18:20,ca-v23-orchiddell
+8,171,palkeeper,strict,18021,region_1,39,18:20,Poppyburrow
+8,178,homebody,lax,18028,calling_start,39,06:00,seedkeeper
+8,164,fighter,uncaring,18014,job_step_order,36,17:40,

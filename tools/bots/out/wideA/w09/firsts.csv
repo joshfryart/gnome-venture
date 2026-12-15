@@ -574,3 +574,41 @@ world,bot,role,profile,seed,first,day,clock,detail
 9,183,gardener,strict,21003,pantry_added,22,12:51,
 9,188,cook,uncaring,21008,first_pantry,22,09:15,dried-apple-rings
 9,190,explorer,lax,21010,job_step_hand_in,22,23:40,
+9,192,fighter,strict,21012,job_step_order,22,17:30,
+9,194,fighter,uncaring,21014,level_30,22,07:35,
+9,195,mender,strict,21015,village_quest_step,22,19:40,ca-v23-orchiddell
+9,196,mender,lax,21016,first_delve,22,08:47,
+9,196,mender,lax,21016,entered_delve,22,08:47,Jaguar Root Caves
+9,198,trader,strict,21018,level_10,22,06:20,
+9,199,trader,lax,21019,level_10,22,06:49,
+9,199,trader,lax,21019,region_5,22,14:25,Windbottom
+9,180,generalist,strict,21000,journey_step_escort,23,06:20,
+9,180,generalist,strict,21000,journey_step_help,23,06:20,
+9,180,generalist,strict,21000,made_rope,23,07:55,rope-cottongrass
+9,181,generalist,lax,21001,region_2,23,19:30,Larkbrook
+9,181,generalist,lax,21001,journey_stage,23,21:00,chapter 22
+9,181,generalist,lax,21001,journey_stage_area2,23,21:00,chapter 22
+9,186,cook,strict,21006,level_10,23,14:24,
+9,186,cook,strict,21006,pantry_added,23,17:32,
+9,188,cook,uncaring,21008,built_tool_shed,23,13:50,
+9,190,explorer,lax,21010,pick_bought,23,08:15,"Mossbottom, from Maizehollow Market"
+9,190,explorer,lax,21010,made_timber-plank,23,09:20,timber-plank-log
+9,190,explorer,lax,21010,first_craft,23,09:20,timber-plank
+9,190,explorer,lax,21010,journey_step_defeat,23,12:05,
+9,190,explorer,lax,21010,made_building-stone,23,15:20,building-stone-flint
+9,190,explorer,lax,21010,journey_stage,23,15:50,chapter 22
+9,190,explorer,lax,21010,journey_stage_area2,23,15:50,chapter 22
+9,191,explorer,uncaring,21011,job_step_hand_in,23,16:00,
+9,195,mender,strict,21015,made_rope,23,11:22,rope-cottongrass
+9,196,mender,lax,21016,journey_step_defeat,23,13:30,
+9,197,mender,uncaring,21017,level_20,23,07:30,
+9,184,gardener,lax,21004,level_10,24,16:30,
+9,184,gardener,lax,21004,region_1,24,21:05,Poppyburrow
+9,186,cook,strict,21006,first_pantry,24,08:35,yogurt
+9,189,explorer,strict,21009,axe_bought,24,10:45,"Mossbottom, from Mistmoor Market"
+9,189,explorer,strict,21009,made_building-stone,24,11:50,building-stone-flint
+9,189,explorer,strict,21009,first_craft,24,11:50,building-stone
+9,189,explorer,strict,21009,made_timber-plank,24,16:45,timber-plank-log
+9,189,explorer,strict,21009,journey_stage,24,21:05,chapter 22
+9,189,explorer,strict,21009,journey_stage_area2,24,21:05,chapter 22
+9,190,explorer,lax,21010,made_rope,24,12:50,rope-cottongrass
