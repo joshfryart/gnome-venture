@@ -625,3 +625,10 @@ world,bot,role,profile,seed,first,day,clock,detail
 10,219,explorer,strict,24009,journey_stage,29,11:55,chapter 22
 10,219,explorer,strict,24009,journey_stage_area2,29,11:55,chapter 22
 10,210,generalist,strict,24000,job_step_order,30,17:49,
+10,209,homebody,uncaring,21029,compost_heap_fed,31,19:20,
+10,210,generalist,strict,24000,calling_start,31,06:00,thornblade
+10,212,generalist,uncaring,24002,plan_meal_cooked,31,08:00,fiddlehead-fry
+10,218,cook,uncaring,24008,built_compost_bin,31,06:15,
+10,218,cook,uncaring,24008,compost_heap_fed,31,07:15,
+10,216,cook,strict,24006,region_1,32,16:30,Honeybrook
+10,211,generalist,lax,24001,journey_step_deliver,33,10:25,
