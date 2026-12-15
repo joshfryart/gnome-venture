@@ -1517,3 +1517,4 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 8,178,homebody,lax,18028,76,home_sleep,1470,00:30,109,109,A short night in bed. A new day  with about 91% of a full rest. Day 77  06:00 (+5 h 30 min,91,109,109,ok
 8,179,homebody,uncaring,18029,76,inn_pay,1530,01:30,91,91,A short night in a proper bed. A new day  with about 75% of a full rest. Day 77  06:00 (+4,75,91,91,ok
 8,160,explorer,lax,18010,77,inn_pay,1540,01:40,75,107,A short night in a proper bed. A new day  with about 72% of a full rest. Day 78  06:00 (+4,72,77,77,ok
+8,162,fighter,strict,18012,77,inn_pay,1235,20:35,717,771,A proper bed. A new day: energy full. Day 78  06:00 (+9 h 25 min) · ⚡ 717 → 771 (+54),100,771,771,ok
