@@ -668,3 +668,8 @@ world,bot,role,profile,seed,first,day,clock,detail
 11,220,explorer,lax,24010,level_20,50,18:20,
 11,229,trader,lax,24019,calling_start,50,06:00,seedkeeper
 11,234,townsfolk,strict,24024,job_step_hand_in,50,08:00,
+11,225,mender,strict,24015,first_delve,51,08:54,
+11,225,mender,strict,24015,entered_delve,51,08:54,Hollow Peak
+11,236,townsfolk,uncaring,24026,stop_mended,53,18:30,Poppyburrow
+11,221,explorer,uncaring,24011,calling_start,54,06:00,bloomcaller
+11,239,homebody,uncaring,24029,calling_start,54,08:00,seedkeeper

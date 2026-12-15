@@ -412,3 +412,89 @@ world,bot,role,profile,seed,first,day,clock,detail
 12,256,mender,lax,27016,level_10,10,11:59,
 12,258,trader,strict,27018,calling,10,13:25,wayfinder
 12,259,trader,lax,27019,calling,10,07:20,rootwarden
+12,240,generalist,strict,27000,built_rain_barrel,11,12:45,
+12,240,generalist,strict,27000,built_snail_jar,11,12:45,
+12,240,generalist,strict,27000,pantry_added,11,12:45,
+12,241,generalist,lax,27001,first_lair,11,18:48,
+12,241,generalist,lax,27001,entered_lair,11,18:48,Den of the Great White Owl
+12,243,gardener,strict,27003,calling,11,11:40,bloomcaller
+12,244,gardener,lax,27004,left_start_region,11,07:19,to region 5
+12,244,gardener,lax,27004,region_5,11,07:19,Windbottom
+12,244,gardener,lax,27004,region_1,11,10:59,Honeybrook
+12,244,gardener,lax,27004,calling,11,10:59,seedkeeper
+12,244,gardener,lax,27004,built_kitchen,11,16:08,
+12,245,gardener,uncaring,27005,first_sight,11,13:10,236-haywagon
+12,246,cook,strict,27006,calling,11,08:34,wayfinder
+12,246,cook,strict,27006,first_alchemy,11,10:19,aug-ooze-salve
+12,247,cook,lax,27007,region_1,11,07:30,Honeybrook
+12,247,cook,lax,27007,built_tool_shed,11,07:30,
+12,247,cook,lax,27007,axe_bought,11,07:30,"Mossbottom, from Honeybrook"
+12,252,fighter,strict,27012,level_20,11,12:15,
+12,257,mender,uncaring,27017,level_10,11,09:20,
+12,240,generalist,strict,27000,stop_mended,12,11:20,Poppyburrow
+12,241,generalist,lax,27001,level_10,12,10:33,
+12,242,generalist,uncaring,27002,built_kitchen,12,08:00,
+12,244,gardener,lax,27004,mulched,12,07:50,
+12,247,cook,lax,27007,made_timber-plank,12,07:00,timber-plank-birch
+12,247,cook,lax,27007,job_step_hand_in,12,09:20,
+12,247,cook,lax,27007,first_alchemy,12,16:25,aug-ooze-salve
+12,248,cook,uncaring,27008,mulched,12,06:00,
+12,250,explorer,lax,27010,level_10,12,21:05,
+12,240,generalist,strict,27000,level_10,13,17:08,
+12,241,generalist,lax,27001,region_5,13,12:57,Windbottom
+12,242,generalist,uncaring,27002,first_cook,13,18:23,wild-berry-jam
+12,248,cook,uncaring,27008,built_kitchen,13,10:50,
+12,254,fighter,uncaring,27014,level_20,13,13:30,
+12,256,mender,lax,27016,soil_improved,13,19:40,
+12,256,mender,lax,27016,mulched,13,19:40,
+12,245,gardener,uncaring,27005,level_5,14,06:00,
+12,247,cook,lax,27007,calling,14,07:10,bloomcaller
+12,248,cook,uncaring,27008,level_5,14,06:20,
+12,248,cook,uncaring,27008,first_cook,14,08:20,wild-berry-jam
+12,248,cook,uncaring,27008,axe_bought,14,08:35,"Mossbottom, from Cloverholt"
+12,248,cook,uncaring,27008,made_timber-plank,14,13:05,timber-plank-birch
+12,249,explorer,strict,27009,stop_mended,14,08:30,Poppyburrow
+12,249,explorer,strict,27009,level_10,14,19:56,
+12,250,explorer,lax,27010,job_step_hand_in,14,16:50,
+12,251,explorer,uncaring,27011,left_start_region,14,13:25,to region 2
+12,251,explorer,uncaring,27011,region_2,14,13:25,Larkbrook
+12,251,explorer,uncaring,27011,calling,14,22:05,bloomcaller
+12,256,mender,lax,27016,pick_bought,14,12:10,"Mossbottom, from Meadowmere"
+12,256,mender,lax,27016,axe_bought,14,12:10,"Mossbottom, from Meadowmere"
+12,256,mender,lax,27016,stop_adopted,14,12:10,Meadowmere (area 2)
+12,256,mender,lax,27016,made_timber-plank,14,17:50,timber-plank-birch
+12,256,mender,lax,27016,first_craft,14,17:50,timber-plank
+12,256,mender,lax,27016,made_building-stone,14,20:20,building-stone-flint
+12,256,mender,lax,27016,journey_stage,14,00:05+1d,chapter 22
+12,256,mender,lax,27016,journey_stage_area2,14,00:05+1d,chapter 22
+12,256,mender,lax,27016,village_quest_start,14,00:50+1d,ca-v23-orchiddell
+12,256,mender,lax,27016,journey_step_escort,14,00:50+1d,
+12,241,generalist,lax,27001,job_step_deliver,15,11:25,
+12,242,generalist,uncaring,27002,first_lair,15,08:20,
+12,242,generalist,uncaring,27002,entered_lair,15,08:20,Den of the Great White Owl
+12,242,generalist,uncaring,27002,lair_boss_beaten,15,08:20,boss-lm-na-4-lair-den-of-the-great-white-owl
+12,242,generalist,uncaring,27002,left_start_region,15,23:35,to region 2
+12,242,generalist,uncaring,27002,region_2,15,23:35,Larkbrook
+12,243,gardener,strict,27003,built_rain_barrel,15,21:01,
+12,243,gardener,strict,27003,built_root_cellar,15,21:01,
+12,244,gardener,lax,27004,job_step_deliver,15,19:47,
+12,245,gardener,uncaring,27005,built_worm_farm,15,12:20,
+12,249,explorer,strict,27009,job_step_hand_in,15,13:06,
+12,250,explorer,lax,27010,job_step_deliver,15,15:40,
+12,251,explorer,uncaring,27011,first_delve,15,13:50,
+12,251,explorer,uncaring,27011,entered_delve,15,13:50,Jaguar Root Caves
+12,251,explorer,uncaring,27011,job_step_deliver,15,13:50,
+12,253,fighter,lax,27013,level_30,15,08:45,
+12,257,mender,uncaring,27017,pick_bought,15,20:50,"Mossbottom, from Cloverholt"
+12,257,mender,uncaring,27017,made_timber-plank,15,21:05,timber-plank-log
+12,257,mender,uncaring,27017,first_craft,15,21:05,timber-plank
+12,241,generalist,lax,27001,axe_bought,16,11:05,"Mossbottom, from Mistmoor Market"
+12,241,generalist,lax,27001,made_building-stone,16,12:20,building-stone-flint
+12,241,generalist,lax,27001,made_timber-plank,16,13:05,timber-plank-oak
+12,241,generalist,lax,27001,journey_stage,16,13:35,chapter 22
+12,241,generalist,lax,27001,journey_stage_area2,16,13:35,chapter 22
+12,243,gardener,strict,27003,axe_bought,16,06:00,"Mossbottom, from Poppyburrow"
+12,243,gardener,strict,27003,made_timber-plank,16,08:40,timber-plank-birch
+12,243,gardener,strict,27003,first_craft,16,08:40,timber-plank
+12,243,gardener,strict,27003,job_step_hand_in,16,09:10,
+12,248,cook,uncaring,27008,job_step_hand_in,16,10:35,
