@@ -2316,3 +2316,5 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 10,205,townsfolk,lax,21025,119,inn_pay,1505,01:05,106,106,A short night in a proper bed. A new day  with about 81% of a full rest. Day 120  06:00 (+,81,106,106,ok
 10,206,townsfolk,uncaring,21026,119,inn_pay,1555,01:55,128,132,A short night in a proper bed. A new day  with about 68% of a full rest. Day 120  06:00 (+,68,128,128,ok
 10,207,homebody,strict,21027,119,inn_pay,1141,19:01,89,112,A proper bed. A new day: energy full. Day 120  06:00 (+10 h 59 min) · ⚡ 89 → 112 (+23) · ❤,100,112,112,ok
+10,208,homebody,lax,21028,119,home_sleep,1470,00:30,102,102,A short night in bed. A new day  with about 91% of a full rest. Day 120  06:00 (+5 h 30 mi,91,102,102,ok
+10,209,homebody,uncaring,21029,119,inn_chores,1520,01:20,112,112,A short night after the chores. A new day  with about 27% of a full rest. Day 120  06:00 (,27,112,112,ok
