@@ -654,3 +654,25 @@ world,bot,role,profile,seed,first,day,clock,detail
 12,251,explorer,uncaring,27011,journey_stage_area2,31,14:45,chapter 22
 12,251,explorer,uncaring,27011,made_timber-plank,31,17:30,timber-plank-log
 12,253,fighter,lax,27013,stop_mended,31,18:45,Poppyburrow
+12,240,generalist,strict,27000,calling_start,32,06:00,brewroot
+12,242,generalist,uncaring,27002,calling_start,32,06:00,rootwarden
+12,246,cook,strict,27006,built_compost_bin,32,09:08,
+12,246,cook,strict,27006,compost_heap_fed,32,09:08,
+12,249,explorer,strict,27009,journey_step_escort,33,06:50,
+12,250,explorer,lax,27010,region_1,33,14:25,Poppyburrow
+12,255,mender,strict,27015,level_20,33,12:40,
+12,257,mender,uncaring,27017,job_step_finish,33,00:55+1d,
+12,258,trader,strict,27018,left_start_region,33,06:57,to region 2
+12,258,trader,strict,27018,region_2,33,06:57,Larkbrook
+12,254,fighter,uncaring,27014,level_50,32,16:30,
+12,252,fighter,strict,27012,level_50,36,10:45,
+12,256,mender,lax,27016,first_lair,36,10:53,
+12,256,mender,lax,27016,entered_lair,36,10:53,Smokecap Caldera
+12,256,mender,lax,27016,lair_boss_beaten,36,10:53,boss-lm-ca-4-lair-smokecap-caldera
+12,259,trader,lax,27019,level_10,36,07:18,
+12,240,generalist,strict,27000,first_pantry,37,15:40,pickled-fiddleheads
+12,257,mender,uncaring,27017,first_lair,37,11:23,
+12,257,mender,uncaring,27017,entered_lair,37,11:23,Smokecap Caldera
+12,257,mender,uncaring,27017,lair_boss_beaten,37,11:23,boss-lm-ca-4-lair-smokecap-caldera
+12,248,cook,uncaring,27008,job_step_deliver,38,21:45,
+12,252,fighter,strict,27012,job_step_order,38,20:15,

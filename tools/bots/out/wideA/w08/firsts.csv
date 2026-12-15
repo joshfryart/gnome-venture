@@ -751,3 +751,9 @@ world,bot,role,profile,seed,first,day,clock,detail
 8,167,mender,uncaring,18017,stop_tier_2,122,13:40,Larkden (area 5)
 8,160,explorer,lax,18010,lair_boss_beaten,123,11:30,boss-lm-ca-4-lair-smokecap-caldera
 8,161,explorer,uncaring,18011,job_step_order,123,07:10,
+8,160,explorer,lax,18010,journey_step_deliver,130,12:30,
+8,160,explorer,lax,18010,journey_step_defeat,130,12:30,
+8,160,explorer,lax,18010,job_step_finish,130,17:00,
+8,165,mender,strict,18015,journey_step_deliver,132,09:36,
+8,173,palkeeper,uncaring,18023,job_step_order,133,06:20,
+8,174,townsfolk,strict,18024,job_step_finish,134,14:20,

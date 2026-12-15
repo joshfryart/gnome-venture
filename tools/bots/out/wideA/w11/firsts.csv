@@ -692,3 +692,10 @@ world,bot,role,profile,seed,first,day,clock,detail
 11,234,townsfolk,strict,24024,calling_start,70,06:00,thornblade
 11,235,townsfolk,lax,24025,region_1,70,08:35,Poppyburrow
 11,239,homebody,uncaring,24029,job_step_order,70,06:00,
+11,238,homebody,lax,24028,job_step_order,71,22:20,
+11,227,mender,uncaring,24017,level_30,72,10:30,
+11,231,palkeeper,strict,24021,job_step_order,72,08:44,
+11,227,mender,uncaring,24017,job_step_finish,73,17:35,
+11,230,trader,uncaring,24020,level_20,73,14:00,
+11,228,trader,strict,24018,level_20,74,13:30,
+11,226,mender,lax,24016,level_30,76,20:55,
