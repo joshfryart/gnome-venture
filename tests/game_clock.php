@@ -1142,7 +1142,7 @@ if ($cr) {
     q('DELETE FROM cook_pots WHERE user_id = ?', [$uid]);
     foreach (json_decode($cr['ingredients'], true) as $sl => $n) give_item($uid, item_id_by_slug($sl), $n + 1);
     give_item($uid, $gear, 1);
-    setu($uid, ['game_day' => 0, 'game_minute' => 900, 'camp_naps' => 0, 'energy' => 40]);
+    setu($uid, ['game_day' => 0, 'game_minute' => 900, 'camp_naps' => 0, 'energy' => 5]);   // 3.0.02: a rested gnome (energy and health full) may not nap
     [$r, $m] = gclock_rest($uid, 'camp_nap', (int)$cr['id']);
     ok('camp nap with a meal: day unchanged, pot ready', $r && (int)urow($uid)['game_day'] === 0 && cook_ready_count($uid) === 1, $m);
     q('DELETE FROM cook_pots WHERE user_id = ?', [$uid]);

@@ -104,6 +104,17 @@ if grep -q 'id="dockroot"\|dock-on' $H; then
   has "...and the sleep says the short night" 'Sleep (short night, 50%)'
 else echo "  (the dock is not on for this player: its Rest piece is checked in sleep_rules.php only if on)"; fi
 
+echo "== 3.0.02: a nap with energy and health full is refused (no 2 hours, the day's 40% nap is kept)"
+dbx "INSERT OR REPLACE INTO settings (name, value) VALUES ('home_slim', '0')"
+at 120 600 $MAX; dbx "UPDATE users SET hp = NULL, hp_at = NULL, nap_day = 0, nap_count = 0 WHERE username = 'sprout'"
+get 'hovel.php?t=sleep' >/dev/null
+post hovel.php 'hovel.php?t=sleep' -d do=home_nap >/dev/null
+chk "rested nap: energy, clock and nap count unchanged" "$(dbv "SELECT energy, game_minute, nap_count FROM users WHERE username = 'sprout'")" "$MAX|600|0"
+has "...and the flash says why" 'You are already rested: energy and health are full.'
+dbx "UPDATE users SET energy = 0 WHERE username = 'sprout'"; get 'hovel.php?t=sleep' >/dev/null
+post hovel.php 'hovel.php?t=sleep' -d do=home_nap >/dev/null
+chk "then a tired nap still gives the day's first 40%" "$(dbv "SELECT energy, game_minute, nap_count FROM users WHERE username = 'sprout'")" "$(pct 40)|720|1"
+
 echo "== two nap posts at the same moment (two logins of the same player, so nothing queues them): the count, the clock and the energy always agree"
 C2=$TD/c2; H2=$TD/h2
 curl -s -c $C2 -b $C2 "$BASE/login.php" -o $H2; curl -s -c $C2 -b $C2 -X POST "$BASE/login.php" --data-urlencode "csrf=$(csrf $H2)" -d username=sprout -d 'password=TestPass123!' -o /dev/null

@@ -78,6 +78,8 @@ function trail_camp(array $u, array &$exp, string $mode, int $minutes = 0, ?call
         return [true, '🏕️ ' . gclock_sleep_text($r, 'You sleep at the camp under the stars. A new day: energy full.', 'at the camp')];
     }
     if ($mode === 'nap') {
+        require_once __DIR__ . '/health.php';
+        if ((int)$u['energy'] >= max_energy($u) && (!isset($exp['hp']) || (int)$exp['hp'] >= hp_max($u))) return [false, GCLOCK_RESTED_MSG];   // the walk carries its own health
         if (!($r = game_nap($uid))) return [false, 'Something stirred. Try again.'];
         tc_refresh_hp($exp);
         return [true, '🏕️ ' . gclock_nap_text($r, 'You nap at the camp')];

@@ -250,6 +250,17 @@ function gclock_nap_ladder_text(): string
  * 3.0.01: the share shrinks with every nap of the game day (gclock_nap_pct); the count is written in the same compare-and-set as the clock, so a double submit counts once.
  * Returns the new game_day and game_minute, plus 'pct' (% this nap gave), 'gain' (energy really gained), 'nap' (its number today) and 'next_pct' (what the next nap today gives).
  */
+/** 3.0.02: nothing to rest for: energy full and health full. Such a nap is refused, so it neither passes 2 hours nor uses up the day's bigger nap. */
+function gclock_rested(array $u): bool
+{
+    if ((int)$u['energy'] < max_energy($u)) return false;
+    require_once __DIR__ . '/health.php';
+    [$hp, $max] = hp_get($u);
+    return $hp >= $max;
+}
+
+const GCLOCK_RESTED_MSG = 'You are already rested: energy and health are full. Save the nap for later.';
+
 function game_nap(int $uid): ?array
 {
     $u = q('SELECT * FROM users WHERE id = ?', [$uid])->fetch();
@@ -525,6 +536,7 @@ function gclock_rest_do(int $uid, string $key, array $u): array
         case 'home_sleep': case 'villager':
             return ($r = game_sleep($uid)) ? [true, gclock_sleep_text($r, 'You sleep soundly. A new day: energy full.', 'in bed')] : $stir;
         case 'home_nap': case 'bench_nap':
+            if (gclock_rested($u)) return [false, GCLOCK_RESTED_MSG];
             return ($r = game_nap($uid)) ? [true, gclock_nap_text($r, 'You nap a while')] : $stir;
         case 'bench':
             return ($r = game_sleep($uid, gclock_setting_int('bench_sleep_energy_pct', 30))) ? [true, gclock_sleep_text($r, 'A stiff night on the bench. A new day, a little rested.', 'on the bench')] : $stir;
@@ -537,6 +549,7 @@ function gclock_rest_do(int $uid, string $key, array $u): array
             if (!game_spend($uid, gclock_setting_int('inn_chore_minutes', GCLOCK_INN_CHORE_MINUTES))) return $stir;
             return ($r = game_sleep($uid)) ? [true, gclock_sleep_text($r, 'You swept and stacked all evening, then slept well. A new day: energy full.', 'after the chores')] : $stir;
         case 'camp_sleep': case 'camp_nap':
+            if ($key === 'camp_nap' && gclock_rested($u)) return [false, GCLOCK_RESTED_MSG];   // before the gear is taken
             $gear = gclock_gear_item_id();
             if (!give_item($uid, $gear, -1)) return [false, 'You need camping gear.'];   // taken now; a nap with a charge left gives it back below
             if ($key === 'camp_sleep') {

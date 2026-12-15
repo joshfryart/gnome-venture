@@ -30,4 +30,12 @@ echo "-- settle last year"; dbx "UPDATE carvings SET year=2025"; curl -s -b $A $
 echo "== T2.1: Harvest Fair, four classes (2.7.58 diorama)"; php "$(dirname "$0")/fair3.php" $GAME
 curl -s -b $A $BASE/fair.php > /tmp/k.html; echo "fair class squares on the page: $(grep -o 'class="chsq[ "]' /tmp/k.html | wc -l | tr -d ' ') (4 classes)"
 [ "$(grep -o 'class="chsq[ "]' /tmp/k.html | wc -l | tr -d ' ')" = 4 ] && grep -q '<b>Produce</b>' /tmp/k.html && grep -q '<b>Flowers</b>' /tmp/k.html && grep -q '<b>Preserves</b>' /tmp/k.html && grep -q '<b>Creature diorama</b>' /tmp/k.html && echo "ok   fair page shows Produce, Flowers, Preserves, Creature diorama (2.6.65 class squares)" || echo "FAIL fair page classes"
+echo "== 3.0.02: more than three leaders in a class (townsfolk join the top 3): the list numbers them, no PHP warning (bot runs: fair.php line 86)"
+MON=$(php -r 'echo date("Y-m");'); TOM=$(db "SELECT id FROM users WHERE gnome_name='Taker Tom'")
+for u in $SP $TOM $AD; do dbx "INSERT INTO fair_entries (user_id, month, cat, plant_id, score, at) VALUES ($u, '$MON', 'produce', $PL, $((50 + u)), datetime('now'))"; done
+N0=$(grep -ciE 'warning.*fair.php|fair.php.*warning' /tmp/ct-php.log)
+curl -s -b $A $BASE/fair.php > /tmp/k.html
+ROWS=$(tr -d '\n' < /tmp/k.html | grep -o '<ol class="podrest">.*' | sed 's|</ol>.*||' | grep -o '<li>' | wc -l | tr -d ' ')
+echo "produce leaders listed: $ROWS"
+[ "$(grep -ciE 'warning.*fair.php|fair.php.*warning' /tmp/ct-php.log)" = "$N0" ] && ! grep -qiE '<b>Warning</b>|Warning:' /tmp/k.html && echo "ok   fair leaders: no warning with $ROWS rows" || echo "FAIL fair leaders printed a PHP warning"
 echo "== php errors"; grep -iE 'fatal|warning|notice|deprecated' /tmp/ct-php.log || echo "(none)"

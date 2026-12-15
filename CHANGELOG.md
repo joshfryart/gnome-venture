@@ -1,6 +1,9 @@
 # Changelog
 
 ## 3.0.02 (not released: on branch `claude/stop-acts-179695680723189`; bot run in progress)
+- **Fix: a nap with energy and health already full is refused** ("You are already rested: energy and health are full."), so it no longer passes 2 game hours and no longer uses up the day's 40% nap (bot runs: 2,222 first naps at 06:00 gave +0). Hovel, bench, camping gear and Trail camp spot naps (`gclock_rested()` in `includes/game_clock.php`; the camp spot reads the walk's own health; camping gear is not taken). A nap that only heals still works. Test: `tests/sleep_rules.sh`; `tests/game_clock.php` camp-nap-with-a-meal check now starts tired.
+- **Fix: PHP warning on the Harvest Fair page when townsfolk push a class past three leaders** (`fair.php` line 86, 18,812 times in the bot runs): places after the third show their number. Test: `tests/contest.sh` (fails on the old page).
+- Bot harness (not the game): the trader no longer buys random shop goods it sells back at a loss (shop net -268 to +121 Petals per bot-day, 3 traders x 20 days); it fills townsfolk orders instead. Trail walking remembers a refused Walk on.
 - **Gnome levels top out at 101** (Josh, 2026-12-15; bot runs: fighters reached level 2,260 and 3,088 by game day 999). New setting `max_level` (default 101, admin 2 to 1000; `gnome_max_level()`, `gnome_level_cap()`, `gnome_xp_cap()`, `gnome_at_top()` in `includes/gnome.php`).
   - XP stops at the level-101 amount (7,398,250); no level-ups, stat points or level-up animation past it. `xp_log` and the mentor share still record what an action earned.
   - Level-based scaling reads the capped level: `route_danger`, `easy_road_cap`, `explore_base`, `explore_level`, `action_xp_scale`.

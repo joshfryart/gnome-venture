@@ -83,7 +83,7 @@ ob_start(); ?>
   <?php if ($top): $mk = ['🥇', '🥈', '🥉']; ?>
     <h4>This month’s leaders</h4>
     <ol class="podrest"><?php foreach ($top as $i => $t): ?>
-      <li><i aria-hidden="true"><?= $mk[$i] ?></i><span><b><?= e($t['gname']) ?></b><?= $t['npc'] ? ' ' . townsfolk_tag() : '' ?> <small class="muted"><?= e($t['crop'] ?? 'a crop') ?>, <?= e(fair_word((int)$t['score'])) ?></small></span><b><?= (int)$t['score'] ?></b></li>
+      <li><i aria-hidden="true"><?= $mk[$i] ?? ((int)$i + 1) . '.' ?></i><span><b><?= e($t['gname']) ?></b><?= $t['npc'] ? ' ' . townsfolk_tag() : '' ?> <small class="muted"><?= e($t['crop'] ?? 'a crop') ?>, <?= e(fair_word((int)$t['score'])) ?></small></span><b><?= (int)$t['score'] ?></b></li>
     <?php endforeach; ?></ol>
     <?php if (array_filter($top, fn($t) => $t['npc'])) echo townsfolk_note(); ?>
   <?php else: ?><p class="muted">No entries yet. Be the first!</p><?php endif; ?>
