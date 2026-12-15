@@ -788,3 +788,7 @@ world,bot,role,profile,seed,first,day,clock,detail
 6,124,gardener,lax,15004,built_beehive,88,10:43,
 6,120,generalist,strict,15000,level_30,90,06:00,
 6,121,generalist,lax,15001,job_step_deliver,90,20:26,
+6,129,explorer,strict,15009,built_kitchen,93,07:53,
+6,131,explorer,uncaring,15011,village_quest_start,93,08:10,ca-v23-orchiddell
+6,138,trader,strict,15018,level_20,93,08:30,
+6,122,generalist,uncaring,15002,first_pantry,94,13:19,bilberry-jam

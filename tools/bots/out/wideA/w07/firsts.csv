@@ -807,3 +807,10 @@ world,bot,role,profile,seed,first,day,clock,detail
 7,153,gardener,strict,18003,level_30,126,14:28,
 7,151,generalist,lax,18001,stop_tier_1,127,11:20,Larkbrook (area 2)
 7,151,generalist,lax,18001,stop_handed_back,127,11:20,Larkbrook
+7,156,cook,strict,18006,level_30,133,08:35,
+7,146,townsfolk,uncaring,15026,first_planting,135,09:08,
+7,146,townsfolk,uncaring,15026,soil_improved,135,15:26,
+7,146,townsfolk,uncaring,15026,mulched,135,15:26,
+7,150,generalist,strict,18000,journey_step_deliver,135,08:39,
+7,146,townsfolk,uncaring,15026,built_kitchen,137,08:10,
+7,143,palkeeper,uncaring,15023,level_20,141,06:30,
