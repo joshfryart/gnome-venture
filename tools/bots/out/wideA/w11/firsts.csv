@@ -463,3 +463,24 @@ world,bot,role,profile,seed,first,day,clock,detail
 11,226,mender,lax,24016,stop_tier_1,15,16:15,Larkbrook (area 2)
 11,226,mender,lax,24016,made_rope,15,17:10,rope-cottongrass
 11,226,mender,lax,24016,village_quest_start,15,18:45,ca-v23-orchiddell
+11,227,mender,uncaring,24017,journey_step_escort,15,11:06,
+11,227,mender,uncaring,24017,journey_step_help,15,11:06,
+11,227,mender,uncaring,24017,made_rope,15,16:16,rope-cottongrass
+11,227,mender,uncaring,24017,stop_adopted,15,23:03,Poppynook (area 2)
+11,231,palkeeper,strict,24021,job_step_deliver,15,09:35,
+11,232,palkeeper,lax,24022,region_1,15,09:20,Poppyburrow
+11,232,palkeeper,lax,24022,stop_mended,15,12:40,Poppyburrow
+11,232,palkeeper,lax,24022,first_planting,15,17:53,
+11,232,palkeeper,lax,24022,soil_improved,15,18:23,
+11,232,palkeeper,lax,24022,mulched,15,18:23,
+11,236,townsfolk,uncaring,24026,job_step_deliver,15,17:30,
+11,238,homebody,lax,24028,built_compost_bin,15,06:30,
+11,238,homebody,lax,24028,pantry_added,15,06:30,
+11,238,homebody,lax,24028,compost_heap_fed,15,06:30,
+11,239,homebody,uncaring,24029,pantry_added,15,06:00,
+11,220,explorer,lax,24010,region_1,16,07:00,Poppyburrow
+11,220,explorer,lax,24010,stop_mended,16,08:20,Poppyburrow
+11,220,explorer,lax,24010,level_10,16,09:10,
+11,221,explorer,uncaring,24011,first_lair,16,08:30,
+11,221,explorer,uncaring,24011,entered_lair,16,08:30,Den of the Great White Owl
+11,221,explorer,uncaring,24011,job_step_hand_in,16,13:30,
