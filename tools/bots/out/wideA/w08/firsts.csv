@@ -737,3 +737,6 @@ world,bot,role,profile,seed,first,day,clock,detail
 8,175,townsfolk,lax,18025,plan_meal_cooked,97,06:00,fiddlehead-fry
 8,172,palkeeper,lax,18022,job_step_order,99,07:19,
 8,175,townsfolk,lax,18025,village_quest_step,100,11:10,ca-v23-orchiddell
+8,175,townsfolk,lax,18025,journey_step_deliver,107,19:20,
+8,175,townsfolk,lax,18025,journey_step_defeat,107,19:20,
+8,174,townsfolk,strict,18024,journey_step_escort,109,10:30,

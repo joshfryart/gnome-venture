@@ -639,3 +639,18 @@ world,bot,role,profile,seed,first,day,clock,detail
 11,235,townsfolk,lax,24025,job_step_hand_in,40,09:15,
 11,235,townsfolk,lax,24025,journey_step_escort,40,21:10,
 11,236,townsfolk,uncaring,24026,journey_step_deliver,40,11:10,
+11,225,mender,strict,24015,job_step_order,42,20:53,
+11,220,explorer,lax,24010,journey_step_defeat,43,10:05,
+11,220,explorer,lax,24010,journey_step_escort,43,10:05,
+11,229,trader,lax,24019,left_start_region,43,14:57,to region 5
+11,229,trader,lax,24019,region_5,43,14:57,Windbottom
+11,229,trader,lax,24019,region_1,43,16:47,Honeybrook
+11,232,palkeeper,lax,24022,built_quail_coop,43,06:00,
+11,236,townsfolk,uncaring,24026,village_quest_step,43,15:05,ca-v23-orchiddell
+11,228,trader,strict,24018,job_step_order,45,06:30,
+11,230,trader,uncaring,24020,calling_start,46,06:00,wayfinder
+11,231,palkeeper,strict,24021,calling_start,46,06:00,seedkeeper
+11,236,townsfolk,uncaring,24026,calling_start,46,06:00,bloomcaller
+11,236,townsfolk,uncaring,24026,journey_step_defeat,46,17:15,
+11,221,explorer,uncaring,24011,journey_step_defeat,47,10:45,
+11,228,trader,strict,24018,calling_start,47,06:00,wayfinder
