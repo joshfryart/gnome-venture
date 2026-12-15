@@ -715,3 +715,18 @@ world,bot,role,profile,seed,first,day,clock,detail
 8,160,explorer,lax,18010,region_5,87,10:40,Windbottom
 8,167,mender,uncaring,18017,stamps_33,87,22:31,
 8,175,townsfolk,lax,18025,village_quest_start,87,16:31,ca-v22-frondthorpe
+8,174,townsfolk,strict,18024,village_quest_start,88,18:46,ca-v22-frondthorpe
+8,174,townsfolk,strict,18024,journey_step_escort,88,18:46,
+8,160,explorer,lax,18010,stamps_22,89,17:00,
+8,160,explorer,lax,18010,journey_step_escort,89,17:00,
+8,175,townsfolk,lax,18025,village_quest_step,89,06:50,ca-v22-frondthorpe
+8,175,townsfolk,lax,18025,village_quest_start,90,14:05,ca-v23-orchiddell
+8,176,townsfolk,uncaring,18026,level_20,90,06:45,
+8,173,palkeeper,uncaring,18023,compost_heap_fed,91,08:25,
+8,174,townsfolk,strict,18024,level_20,91,11:55,
+8,174,townsfolk,strict,18024,journey_step_deliver,91,15:05,
+8,174,townsfolk,strict,18024,journey_step_defeat,91,15:55,
+8,165,mender,strict,18015,level_30,93,08:36,
+8,167,mender,uncaring,18017,seal_2,93,10:37,Standing 80
+8,167,mender,uncaring,18017,stop_adopted,93,13:19,Windburrow (area 5)
+8,167,mender,uncaring,18017,journey_stage_area5,93,21:44,chapter 26
