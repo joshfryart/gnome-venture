@@ -12,7 +12,9 @@
   /* 3.0.01: a portrait phone gets the dock too, in the corner-stacks layout (portrait_dock_mockups.html, option A): one arch, two menu pieces stacked at each
      end, the two page actions and the status plate in the middle; a menu's tiles open as a tray of pieces above the dock. PORT is set by render(). */
   var mqP = window.matchMedia('(orientation: portrait) and (max-width: 599px)');
-  function dockOn() { return mq.matches || mqP.matches; }
+  /* 3.0.03: a player can switch the portrait dock off (Account): the body then has dock-noport, and a portrait phone keeps today's chrome like a portrait tablet (dock.css is not even loaded there) */
+  function noPort() { return document.body.classList.contains('dock-noport'); }
+  function dockOn() { return mq.matches || (mqP.matches && !noPort()); }
   var PORT = false, DH_L = 106, DH_P = 134;
   var DH = DH_L, AMP = 40, uid = 0;
   var D = null, slip = null, lastKey = '', stage = null, ghostTimer = 0, popTab = 'now', K = 1, LW = 844;   // K = how much the whole dock is scaled up on a big screen, LW = the screen width in dock units
@@ -854,8 +856,9 @@
     document.body.classList.add('dock-ready');
   }
   function render() {
-    PORT = !mq.matches && mqP.matches; DH = PORT ? DH_P : DH_L;
+    PORT = !mq.matches && mqP.matches && !noPort(); DH = PORT ? DH_P : DH_L;
     root.classList.toggle('dk-port', PORT);
+    root.hidden = !dockOn();   // 3.0.03: markup of a player with the portrait dock off carries hidden; turned to landscape it is shown (and hidden again in portrait)
     if (!D || !dockOn()) { if (stage) stage.innerHTML = ''; hideSheet(); stripH(0); document.body.classList.remove('dock-ready'); return; }
     if (D.play && !playOpen) { hideSheet(); stripH(0); renderRail(); return; }
     PIN_TOP = 0;

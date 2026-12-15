@@ -14,7 +14,7 @@ declare(strict_types=1);
 function dock_settings(): array
 {
     return [
-        'nav_dock' => ['label' => 'Nav dock: the bottom dock (menus, status plate, two page actions) in landscape and on portrait phones. It is on for everyone (1, the default since 2.8.23). Set 0 to turn it off for everyone (today’s header, bottom bar and menu), or admin to show it to admins only. Anyone can add ?dock=off to an address to fall back to the old layout on their own device (?dock=on undoes it). Portrait tablets (600 px wide or more) keep today’s chrome.', 'type' => 'text', 'default' => '1'],
+        'nav_dock' => ['label' => 'Nav dock: the bottom dock (menus, status plate, two page actions) in landscape and on portrait phones. It is on for everyone (1, the default since 2.8.23). Set 0 to turn it off for everyone (today’s header, bottom bar and menu), or admin to show it to admins only. Anyone can add ?dock=off to an address to fall back to the old layout on their own device (?dock=on undoes it). Portrait tablets (600 px wide or more) keep today’s chrome, and so does a portrait phone whose player switched the portrait dock off in Account.', 'type' => 'text', 'default' => '1'],
     ];
 }
 
@@ -43,6 +43,33 @@ function dock_on(?array $u = null): bool
     }
     if ($mine) $memo = $r;
     return $r;
+}
+
+/**
+ * 3.0.03 (Josh): the portrait phone dock can be switched off by the player (Account, "Phone dock in portrait"). users.dock_port: 1 = on (the default, also for a
+ * row without the column), 0 = off: a portrait phone then shows the pre-3.0.01 chrome (header, status strip, bottom bar, menu) exactly as a portrait tablet does.
+ * Landscape keeps the dock either way. layout.php adds the body class dock-noport and loads dock.css only outside a portrait phone; dock.js checks the class. The dock markup then carries `hidden` (dock.css's landscape rule overrides it; on a portrait phone dock.css is not loaded).
+ */
+function dock_port_on(?array $u): bool
+{
+    return (int)($u['dock_port'] ?? 1) !== 0;
+}
+
+/** Add users.dock_port to a world that has not got it (boot step dock_port_3003; account.php asks again before it saves). Never inside a transaction. */
+function dock_port_column(): bool
+{
+    static $ok = null;
+    if ($ok !== null) return $ok;
+    try { q('SELECT dock_port FROM users LIMIT 1'); set_setting('dock_port_3003', '1'); return $ok = true; } catch (Throwable $e) {}
+    if (db()->inTransaction()) return $ok = false;
+    try {
+        db()->exec('ALTER TABLE users ADD COLUMN dock_port INT NOT NULL DEFAULT 1');
+        set_setting('dock_port_3003', '1');
+        return $ok = true;
+    } catch (Throwable $e) {
+        error_log('dock_port_column: ' . $e->getMessage());
+        return $ok = false;
+    }
 }
 
 /**
@@ -751,6 +778,6 @@ function dock_html(array $u, string $page): string
         foreach ($m['tiles'] as $t) $fb .= '<li>' . ($t['why'] !== '' ? '<span>' . e($t['label']) . ' (' . e($t['why']) . ')</span>' : '<a href="' . e($t['href']) . '"' . (!empty($t['on']) ? ' aria-current="page"' : '') . '>' . e($t['label']) . '</a>') . '</li>';
         $fb .= '</ul></li>';
     }
-    return '<nav class="dockroot" id="dockroot" data-tod="' . e($st['tod']) . '" aria-label="Game menu"><ul class="dockfb">' . $fb . '</ul></nav>'
+    return '<nav class="dockroot" id="dockroot"' . (dock_port_on($u) ? '' : ' hidden') . ' data-tod="' . e($st['tod']) . '" aria-label="Game menu"><ul class="dockfb">' . $fb . '</ul></nav>'
         . '<div class="dockdata" hidden><script type="application/json" id="dockjson">' . $json . '</script></div>';
 }

@@ -2210,6 +2210,8 @@ body.dock-on .dockroot.dk-small .dk-pc .dk-chip { white-space: nowrap; padding: 
    board above the dock; the plate is narrow (energy and health over their bars, the clock and the petals under them); the status sheet is one column. */
 @media (orientation: portrait) and (max-width: 599px) {
   body.dock-on .wrap { padding-top: env(safe-area-inset-top, 0px); }
+  body.dock-on .wrap { padding-bottom: calc(var(--dock-h) + var(--dock-strip-h, 0px) + env(safe-area-inset-bottom, 0px) + 34px); }   /* 3.0.03: the arch and its grass strip rise about 16 px above the dock's box; the last line of the page (an italic caption) sat under them */
+  body.dock-on footer { padding-bottom: calc(var(--dock-h) + env(safe-area-inset-bottom, 0px) + 30px); }
   body.dock-on { --bar: var(--dock-h, 134px); }   /* what sat above the old bottom bar (Wren's tour, pop-ups) now clears the dock */
   .dockroot.dk-port .dk-msg { top: calc(env(safe-area-inset-top, 0px) + 6px); bottom: auto; right: 8px; width: 40px; height: 40px; }
   .dockroot.dk-port .dk-note { top: calc(env(safe-area-inset-top, 0px) + 8px); bottom: auto; right: 56px; }

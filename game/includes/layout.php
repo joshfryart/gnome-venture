@@ -71,7 +71,7 @@ function page_header(string $title, bool $admin = false): void
 <?php endif; /* 2.6.41: the living scenes of the logged-out front page */ ?>
 <?php if ($admin): ?><link rel="stylesheet" href="<?= e(url('assets/admin.css?v=' . APP_VERSION)) ?>"><script src="<?= e(url('assets/admin.js?v=' . APP_VERSION)) ?>" defer></script><?php endif; /* v1.6.3: admin look and menu, admin pages only */ ?>
 <?php if (isset($_GET['pfdebug']) || isset($_COOKIE['pfdbg'])): ?><script src="<?= e(url('assets/pfdebug.js?v=' . APP_VERSION)) ?>"></script><?php endif; /* 2.6.81: debug log for "End turn reloads", only with ?pfdebug=1 (cookie), assets/pfdebug.js */ ?>
-<?php if (!$admin && $u && !$onboarding && dock_on($u)): ?><link rel="stylesheet" href="<?= e(url('assets/dock.css?v=' . APP_VERSION)) ?>"><script src="<?= e(url('assets/dock.js?v=' . APP_VERSION)) ?>" defer></script><script src="<?= e(url('assets/fullscreen.js?v=' . APP_VERSION)) ?>" defer></script>
+<?php if (!$admin && $u && !$onboarding && dock_on($u)): ?><link rel="stylesheet" href="<?= e(url('assets/dock.css?v=' . APP_VERSION)) ?>"<?= dock_port_on($u) ? '' : ' media="not all and (orientation: portrait) and (max-width: 599px)"' ?>><script src="<?= e(url('assets/dock.js?v=' . APP_VERSION)) ?>" defer></script><script src="<?= e(url('assets/fullscreen.js?v=' . APP_VERSION)) ?>" defer></script>
 <?php endif; /* nav dock: only when the setting nav_dock is on for this viewer (admins first); CSS shows it in landscape and on portrait phones (dock.css) */ ?>
 <script src="<?= e(url('assets/early.js?v=' . APP_VERSION)) ?>"></script>
 <script src="<?= e(url('assets/site.js?v=' . APP_VERSION)) ?>" defer></script>
@@ -129,7 +129,7 @@ function page_header(string $title, bool $admin = false): void
 <?php if (!$admin && $u && in_array($page, ['inventory.php', 'workshop.php'], true)): ?><script src="<?= e(url('assets/craftpop.js?v=' . APP_VERSION)) ?>" defer></script><script src="<?= e(url('assets/shpop.js?v=' . APP_VERSION)) ?>" defer></script><?php endif; /* v2.4.0: crafting scene popovers */ ?>
 <?php if (!$admin && $u && !$onboarding) echo layout_rb_assets(); /* 2.9.90 rebuild the area: actfx.css / crate.css / rebuild.css and actfx.js, each when its file is there and its switch is on */ ?>
 </head>
-<body class="<?= $admin ? 'admin' : 'game' ?><?= !$admin && $u && !$onboarding && dock_on($u) ? ' dock-on' : '' ?>"<?= $admin ? '' : ' data-area="' . e(page_area($page)) . '"' ?><?= !$admin && (in_array($page, AJAX_PAGES, true) || !empty($GLOBALS['AJAX_PAGE'])) ? ' data-ajax' : '' ?>>
+<body class="<?= $admin ? 'admin' : 'game' ?><?= !$admin && $u && !$onboarding && dock_on($u) ? ' dock-on' . (dock_port_on($u) ? '' : ' dock-noport') : '' ?>"<?= $admin ? '' : ' data-area="' . e(page_area($page)) . '"' ?><?= !$admin && (in_array($page, AJAX_PAGES, true) || !empty($GLOBALS['AJAX_PAGE'])) ? ' data-ajax' : '' ?>>
 <a class="skip" href="#main">Skip to content</a>
 <header class="banner"><div class="bannerin">
   <a class="logo" href="<?= e(url($admin ? 'admin/index.php' : 'index.php')) ?>"><?= e($site) ?><?= $admin ? ' <small>Admin</small>' : '' ?></a>

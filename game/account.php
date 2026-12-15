@@ -3,6 +3,7 @@ declare(strict_types=1);
 require __DIR__ . '/includes/bootstrap.php';
 require_once __DIR__ . '/includes/account.php';
 require_once __DIR__ . '/includes/adventure.php';   // easy_roads_on()
+require_once __DIR__ . '/includes/dock.php';   // dock_port_on(), dock_port_column()
 $u = require_login();
 
 if (is_post()) {
@@ -32,6 +33,12 @@ if (is_post()) {
             $v = (string)($_POST['start_page'] ?? '');
             q('UPDATE users SET start_page = ? WHERE id = ?', [$v === 'home' ? 'home' : 'here', $u['id']]);
             return [true, $v === 'home' ? 'Saved: you start on Home.' : 'Saved: you start on Here.'];
+        })(),
+        'dock_port' => (function () use ($u) {   // 3.0.03 (Josh): the portrait phone dock can be switched off
+            if (!dock_port_column()) return [false, 'Could not save that right now.'];
+            $on = (string)($_POST['dock_port'] ?? '') !== 'off';
+            q('UPDATE users SET dock_port = ? WHERE id = ?', [$on ? 1 : 0, $u['id']]);
+            return [true, $on ? 'Saved: the phone dock is on in portrait.' : 'Saved: the phone dock is off in portrait. Turn the phone sideways and the dock is still there.'];
         })(),
         'resend' => (function () use ($u) {
             if (!empty($u['email_verified_at'])) return [true, 'Your email is already confirmed.'];
@@ -88,6 +95,15 @@ page_header('Account');
   <form method="post" class="form startrow"><?= csrf_field() ?><input type="hidden" name="do" value="start_page">
     <label>When I log in, open <select name="start_page"><option value="here"<?= $sp === 'here' ? ' selected' : '' ?>>Here (the picture of where I am)</option><option value="home"<?= $sp === 'home' ? ' selected' : '' ?>>Home (today’s news and my gnome)</option></select></label>
     <button class="btn small">Save</button></form>
+</div>
+<?php endif; ?>
+<?php if (dock_on($u)): $dp = dock_port_on($u); ?>
+<div class="box narrow" id="dockport">
+  <h2>📱 Phone dock in portrait</h2>
+  <form method="post" class="form startrow"><?= csrf_field() ?><input type="hidden" name="do" value="dock_port">
+    <label>Phone dock in portrait: <select name="dock_port"><option value="on"<?= $dp ? ' selected' : '' ?>>On</option><option value="off"<?= $dp ? '' : ' selected' ?>>Off</option></select></label>
+    <button class="btn small">Save</button></form>
+  <p class="help">On a phone held upright, the dock (menus, status plate and page buttons) sits along the bottom. Off brings back the header, status strip, bottom bar and menu. Held sideways, the dock is always there. Tablets and computers are not changed.</p>
 </div>
 <?php endif; ?>
 <div class="box narrow" id="easyroads">
