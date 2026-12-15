@@ -1285,3 +1285,9 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 10,203,palkeeper,uncaring,21023,65,inn_pay,1490,00:50,77,77,A short night in a proper bed. A new day  with about 86% of a full rest. Day 66  06:00 (+5,86,77,77,ok
 10,204,townsfolk,strict,21024,65,inn_pay,1080,18:00,75,75,A proper bed. A new day: energy full. Day 66  06:00 (+12 h) · ⚡ 75 → 75 (+0),100,75,75,ok
 10,205,townsfolk,lax,21025,65,inn_pay,1490,00:50,76,76,A short night in a proper bed. A new day  with about 86% of a full rest. Day 66  06:00 (+5,86,76,76,ok
+10,206,townsfolk,uncaring,21026,65,inn_pay,1530,01:30,93,93,A short night in a proper bed. A new day  with about 75% of a full rest. Day 66  06:00 (+4,75,93,93,ok
+10,207,homebody,strict,21027,65,home_sleep,1160,19:20,87,87,You sleep soundly. A new day: energy full. Day 66  06:00 (+10 h 40 min) · ⚡ 87 → 87 (+0),100,87,87,ok
+10,208,homebody,lax,21028,65,inn_pay,1445,00:05,54,76,A short night in a proper bed. A new day  with about 98% of a full rest. Day 66  06:00 (+5,98,74,74,ok
+10,209,homebody,uncaring,21029,65,home_sleep,1450,00:10,87,87,A short night in bed. A new day  with about 97% of a full rest. Day 66  06:00 (+5 h 50 min,97,87,87,ok
+10,210,generalist,strict,24000,65,inn_pay,1310,21:50,125,128,A proper bed. A new day: energy full. Day 66  06:00 (+8 h 10 min) · ⚡ 125 → 128 (+3),100,128,128,ok
+10,211,generalist,lax,24001,65,inn_pay,1479,00:39,140,140,A short night in a proper bed. A new day  with about 89% of a full rest. Day 66  06:00 (+5,89,140,140,ok
