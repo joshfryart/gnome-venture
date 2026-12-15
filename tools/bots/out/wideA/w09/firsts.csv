@@ -678,3 +678,23 @@ world,bot,role,profile,seed,first,day,clock,detail
 9,196,mender,lax,21016,first_lair,34,13:45,
 9,196,mender,lax,21016,entered_lair,34,13:45,Smokecap Caldera
 9,196,mender,lax,21016,lair_boss_beaten,34,13:45,boss-lm-ca-4-lair-smokecap-caldera
+9,181,generalist,lax,21001,first_lair,35,10:45,
+9,181,generalist,lax,21001,entered_lair,35,10:45,Smokecap Caldera
+9,181,generalist,lax,21001,lair_boss_beaten,35,10:45,boss-lm-ca-4-lair-smokecap-caldera
+9,185,gardener,uncaring,21005,built_compost_bin,35,20:55,
+9,189,explorer,strict,21009,soil_improved,35,20:10,
+9,189,explorer,strict,21009,mulched,35,20:10,
+9,189,explorer,strict,21009,built_kitchen,35,20:10,
+9,180,generalist,strict,21000,calling_start,36,06:00,thornblade
+9,186,cook,strict,21006,built_tool_shed,36,14:23,
+9,192,fighter,strict,21012,level_50,36,15:25,
+9,198,trader,strict,21018,job_step_hand_in,36,21:50,
+9,180,generalist,strict,21000,village_quest_start,37,09:20,ca-v23-orchiddell
+9,181,generalist,lax,21001,journey_step_deliver,37,00:10+1d,
+9,189,explorer,strict,21009,calling_start,37,06:00,brewroot
+9,189,explorer,strict,21009,journey_step_escort,37,14:40,
+9,191,explorer,uncaring,21011,calling_start,37,08:00,wayfinder
+9,194,fighter,uncaring,21014,stop_mended,32,18:10,Poppyburrow
+9,194,fighter,uncaring,21014,level_50,36,07:55,
+9,194,fighter,uncaring,21014,job_step_order,36,10:35,
+9,193,fighter,lax,21013,stop_mended,39,09:50,Cloverholt

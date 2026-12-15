@@ -658,3 +658,16 @@ world,bot,role,profile,seed,first,day,clock,detail
 8,168,trader,strict,18018,left_start_region,49,07:19,to region 2
 8,168,trader,strict,18018,region_2,49,07:19,Larkbrook
 8,168,trader,strict,18018,job_step_hand_in,49,07:49,
+8,166,mender,lax,18016,job_step_deliver,51,12:20,
+8,171,palkeeper,strict,18021,calling_start,51,06:00,seedkeeper
+8,174,townsfolk,strict,18024,calling_start,51,06:00,bloomcaller
+8,161,explorer,uncaring,18011,calling_start,52,08:00,bloomcaller
+8,168,trader,strict,18018,region_1,52,06:30,Poppyburrow
+8,176,townsfolk,uncaring,18026,calling_start,53,06:00,bloomcaller
+8,169,trader,lax,18019,calling_start,54,06:00,rootwarden
+8,171,palkeeper,strict,18021,hybrid_seed_found,54,06:00,hybrid seeds so far: 2
+8,179,homebody,uncaring,18029,calling_start,54,06:00,bloomcaller
+8,161,explorer,uncaring,18011,journey_step_help,55,15:30,
+8,168,trader,strict,18018,calling_start,55,06:00,wayfinder
+8,172,palkeeper,lax,18022,calling_start,55,06:00,rootwarden
+8,175,townsfolk,lax,18025,calling_start,55,06:00,brewroot
