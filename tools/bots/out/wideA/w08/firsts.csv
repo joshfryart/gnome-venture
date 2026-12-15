@@ -499,3 +499,69 @@ world,bot,role,profile,seed,first,day,clock,detail
 8,177,homebody,strict,18027,job_step_order,17,10:02,
 8,177,homebody,strict,18027,level_10,17,16:09,
 8,179,homebody,uncaring,18029,built_compost_bin,17,12:15,
+8,165,mender,strict,18015,journey_step_defeat,18,10:30,
+8,166,mender,lax,18016,first_planting,18,21:45,
+8,166,mender,lax,18016,soil_improved,18,21:45,
+8,166,mender,lax,18016,mulched,18,21:45,
+8,171,palkeeper,strict,18021,built_ladybird_lodge,18,13:41,
+8,161,explorer,uncaring,18011,job_step_hand_in,19,09:40,
+8,162,fighter,strict,18012,level_30,19,18:17,
+8,163,fighter,lax,18013,stop_mended,19,20:35,Poppyburrow
+8,165,mender,strict,18015,village_quest_start,19,08:10,ca-v23-orchiddell
+8,166,mender,lax,18016,journey_step_escort,19,17:57,
+8,167,mender,uncaring,18017,pick_bought,19,13:35,"Mossbottom, from Maizehollow Market"
+8,167,mender,uncaring,18017,axe_bought,19,13:35,"Mossbottom, from Maizehollow Market"
+8,167,mender,uncaring,18017,made_building-stone,19,18:35,building-stone-flint
+8,167,mender,uncaring,18017,first_craft,19,18:35,building-stone
+8,167,mender,uncaring,18017,journey_stage,19,22:20,chapter 22
+8,167,mender,uncaring,18017,journey_stage_area2,19,22:20,chapter 22
+8,167,mender,uncaring,18017,village_quest_start,19,22:55,ca-v23-orchiddell
+8,167,mender,uncaring,18017,journey_step_escort,19,22:55,
+8,174,townsfolk,strict,18024,job_step_deliver,19,14:15,
+8,175,townsfolk,lax,18025,region_1,19,07:50,Poppyburrow
+8,175,townsfolk,lax,18025,region_5,19,22:26,Windbottom
+8,178,homebody,lax,18028,level_10,19,08:40,
+8,178,homebody,lax,18028,pantry_added,19,08:40,
+8,179,homebody,uncaring,18029,first_sight,19,02:15+1d,236-haywagon
+8,160,explorer,lax,18010,level_10,20,06:20,
+8,163,fighter,lax,18013,level_40,20,06:50,
+8,166,mender,lax,18016,stop_tier_1,20,19:51,Poppynook (area 2)
+8,166,mender,lax,18016,stop_handed_back,20,19:51,Poppynook
+8,167,mender,uncaring,18017,made_timber-plank,20,23:25,timber-plank-birch
+8,169,trader,lax,18019,level_10,20,01:45+1d,
+8,172,palkeeper,lax,18022,built_butterfly_bush,20,17:15,
+8,173,palkeeper,uncaring,18023,built_ladybird_lodge,20,11:10,
+8,161,explorer,uncaring,18011,first_delve,21,14:40,
+8,161,explorer,uncaring,18011,entered_delve,21,14:40,Beaverdam Tunnels
+8,165,mender,strict,18015,village_quest_step,21,08:20,ca-v23-orchiddell
+8,165,mender,strict,18015,built_kitchen,21,14:55,
+8,165,mender,strict,18015,plan_meal_cooked,21,14:55,fiddlehead-fry
+8,165,mender,strict,18015,first_cook,21,14:55,desert-sage-tea
+8,166,mender,lax,18016,journey_step_defeat,21,21:37,
+8,171,palkeeper,strict,18021,built_quail_coop,21,10:23,
+8,171,palkeeper,strict,18021,level_10,21,15:27,
+8,171,palkeeper,strict,18021,first_craft,21,17:43,timber-plank-oak
+8,171,palkeeper,strict,18021,first_cook,21,17:43,wild-berry-jam
+8,171,palkeeper,strict,18021,job_step_hand_in,21,18:56,
+8,172,palkeeper,lax,18022,level_10,21,06:00,
+8,172,palkeeper,lax,18022,first_cook,21,12:30,garden-vegetable-soup
+8,172,palkeeper,lax,18022,first_alchemy,21,15:15,aug-ooze-salve
+8,179,homebody,uncaring,18029,level_10,21,18:25,
+8,166,mender,lax,18016,village_quest_start,22,10:38,ca-v23-orchiddell
+8,166,mender,lax,18016,level_20,22,16:08,
+8,167,mender,uncaring,18017,journey_step_deliver,22,23:44,
+8,171,palkeeper,strict,18021,first_alchemy,22,09:43,aug-ooze-salve
+8,172,palkeeper,lax,18022,first_craft,22,10:35,fern-tea
+8,173,palkeeper,uncaring,18023,level_10,22,21:25,
+8,174,townsfolk,strict,18024,level_10,22,06:25,
+8,176,townsfolk,uncaring,18026,mulched,22,07:00,
+8,167,mender,uncaring,18017,built_kitchen,23,17:17,
+8,167,mender,uncaring,18017,plan_meal_cooked,23,17:17,apple-crumble
+8,173,palkeeper,uncaring,18023,built_frog_pond,23,09:15,
+8,173,palkeeper,uncaring,18023,built_quail_coop,23,09:15,
+8,173,palkeeper,uncaring,18023,first_craft,23,15:40,shell-meal-plate
+8,173,palkeeper,uncaring,18023,first_alchemy,23,16:25,lucky-draught
+8,173,palkeeper,uncaring,18023,first_cook,23,16:25,roasted-roots
+8,179,homebody,uncaring,18029,built_beehive,23,11:30,
+8,161,explorer,uncaring,18011,level_10,24,19:30,
+8,166,mender,lax,18016,village_quest_step,24,11:20,ca-v23-orchiddell

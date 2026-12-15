@@ -799,3 +799,11 @@ world,bot,role,profile,seed,first,day,clock,detail
 6,135,mender,strict,15015,region_4,97,13:40,Barleyglen
 6,129,explorer,strict,15009,job_step_finish,100,09:50,
 6,131,explorer,uncaring,15011,job_step_order,100,13:13,
+6,137,mender,uncaring,15017,seal_5,104,14:44,Standing 78.2
+6,137,mender,uncaring,15017,seals_for_tier3,104,14:44,day 104
+6,137,mender,uncaring,15017,region_6,104,15:43,Brinewick
+6,137,mender,uncaring,15017,first_tier3_area,104,15:43,Brinewick (area 6)
+6,130,explorer,lax,15010,job_step_order,105,09:35,
+6,130,explorer,lax,15010,journey_step_help,105,21:24,
+6,129,explorer,strict,15009,level_30,106,06:15,
+6,130,explorer,lax,15010,lair_boss_beaten,106,15:00,boss-lm-na-4-lair-den-of-the-great-white-owl
