@@ -676,3 +676,15 @@ world,bot,role,profile,seed,first,day,clock,detail
 12,257,mender,uncaring,27017,lair_boss_beaten,37,11:23,boss-lm-ca-4-lair-smokecap-caldera
 12,248,cook,uncaring,27008,job_step_deliver,38,21:45,
 12,252,fighter,strict,27012,job_step_order,38,20:15,
+12,251,explorer,uncaring,27011,journey_step_escort,39,06:50,
+12,251,explorer,uncaring,27011,journey_step_help,39,06:50,
+12,251,explorer,uncaring,27011,made_rope,39,12:10,rope-cottongrass
+12,258,trader,strict,27018,job_step_hand_in,39,14:25,
+12,241,generalist,lax,27001,built_compost_bin,40,07:39,
+12,241,generalist,lax,27001,compost_heap_fed,40,08:39,
+12,250,explorer,lax,27010,village_quest_start,40,08:50,ca-v23-orchiddell
+12,242,generalist,uncaring,27002,village_quest_start,41,07:40,ca-v22-frondthorpe
+12,240,generalist,strict,27000,job_step_order,42,07:10,
+12,240,generalist,strict,27000,village_quest_start,42,11:05,ca-v23-orchiddell
+12,246,cook,strict,27006,calling_start,42,06:00,wayfinder
+12,254,fighter,uncaring,27014,job_step_order,41,22:15+4d,

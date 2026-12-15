@@ -699,3 +699,16 @@ world,bot,role,profile,seed,first,day,clock,detail
 11,230,trader,uncaring,24020,level_20,73,14:00,
 11,228,trader,strict,24018,level_20,74,13:30,
 11,226,mender,lax,24016,level_30,76,20:55,
+11,231,palkeeper,strict,24021,hybrid_seed_found,77,06:00,hybrid seeds so far: 1
+11,235,townsfolk,lax,24025,built_kitchen,77,10:50,
+11,235,townsfolk,lax,24025,plan_meal_cooked,77,10:50,fiddlehead-fry
+11,229,trader,lax,24019,level_20,80,13:14,
+11,233,palkeeper,uncaring,24023,calling_start,80,06:00,bloomcaller
+11,226,mender,lax,24016,job_step_finish,82,19:13,
+11,233,palkeeper,uncaring,24023,built_frog_pond,82,14:10,
+11,233,palkeeper,uncaring,24023,compost_heap_fed,83,08:00,
+11,234,townsfolk,strict,24024,built_kitchen,83,18:34,
+11,226,mender,lax,24016,seal_5,84,13:02,Standing 80.8
+11,226,mender,lax,24016,seals_for_tier3,84,13:02,day 84
+11,226,mender,lax,24016,region_6,84,17:38,Brinewick
+11,226,mender,lax,24016,first_tier3_area,84,17:38,Brinewick (area 6)

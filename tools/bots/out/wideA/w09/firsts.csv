@@ -798,3 +798,7 @@ world,bot,role,profile,seed,first,day,clock,detail
 9,185,gardener,uncaring,21005,level_20,97,17:00,
 9,182,generalist,uncaring,21002,journey_step_help,99,15:15,
 9,180,generalist,strict,21000,job_step_finish,102,11:53,
+9,195,mender,strict,21015,journey_stage_area5,105,20:45,chapter 26
+9,196,mender,lax,21016,village_quest_finish,105,16:31,nwe-v42-sleetford
+9,180,generalist,strict,21000,level_30,106,07:19,
+9,182,generalist,uncaring,21002,job_step_order,106,06:50,

@@ -757,3 +757,6 @@ world,bot,role,profile,seed,first,day,clock,detail
 8,165,mender,strict,18015,journey_step_deliver,132,09:36,
 8,173,palkeeper,uncaring,18023,job_step_order,133,06:20,
 8,174,townsfolk,strict,18024,job_step_finish,134,14:20,
+8,173,palkeeper,uncaring,18023,level_20,137,06:00,
+8,170,trader,uncaring,18020,region_1,141,12:19,Poppyburrow
+8,170,trader,uncaring,18020,region_5,143,06:50,Windbottom
