@@ -612,3 +612,35 @@ world,bot,role,profile,seed,first,day,clock,detail
 9,189,explorer,strict,21009,journey_stage,24,21:05,chapter 22
 9,189,explorer,strict,21009,journey_stage_area2,24,21:05,chapter 22
 9,190,explorer,lax,21010,made_rope,24,12:50,rope-cottongrass
+9,195,mender,strict,21015,journey_step_defeat,24,13:27,
+9,181,generalist,lax,21001,made_rope,25,01:35+1d,rope-cottongrass
+9,182,generalist,uncaring,21002,stop_adopted,25,16:35,Jadedell (area 2)
+9,184,gardener,lax,21004,mulched,25,14:20,
+9,185,gardener,uncaring,21005,built_root_cellar,25,12:20,
+9,191,explorer,uncaring,21011,made_building-stone,25,01:15+1d,building-stone-flint
+9,191,explorer,uncaring,21011,first_craft,25,01:15+1d,building-stone
+9,191,explorer,uncaring,21011,made_timber-plank,25,01:30+1d,timber-plank-oak
+9,193,fighter,lax,21013,level_50,25,14:10,
+9,196,mender,lax,21016,level_20,25,10:50,
+9,184,gardener,lax,21004,region_5,26,18:00,Windbottom
+9,185,gardener,uncaring,21005,built_worm_farm,26,11:20,
+9,188,cook,uncaring,21008,built_compost_bin,26,10:30,
+9,191,explorer,uncaring,21011,journey_stage,26,08:30,chapter 22
+9,191,explorer,uncaring,21011,journey_stage_area2,26,08:30,chapter 22
+9,191,explorer,uncaring,21011,axe_bought,26,10:00,"Mossbottom, from Larkbrook"
+9,197,mender,uncaring,21017,stop_tier_1,25,08:50,Larkbrook (area 2)
+9,197,mender,uncaring,21017,stop_handed_back,25,08:50,Larkbrook
+9,182,generalist,uncaring,21002,pantry_added,27,17:28,
+9,184,gardener,lax,21004,job_step_hand_in,27,20:50,
+9,188,cook,uncaring,21008,compost_heap_fed,27,06:00,
+9,189,explorer,strict,21009,made_rope,27,14:15,rope-cottongrass
+9,191,explorer,uncaring,21011,journey_step_defeat,27,17:10,
+9,195,mender,strict,21015,stop_tier_1,27,07:10,Meadowmere (area 2)
+9,195,mender,strict,21015,stop_handed_back,27,07:10,Meadowmere
+9,180,generalist,strict,21000,first_lair,28,11:50,
+9,180,generalist,strict,21000,entered_lair,28,11:50,Barrow of the Frost Toad
+9,180,generalist,strict,21000,lair_boss_beaten,28,11:50,boss-lm-nwe-4-lair-barrow-of-the-frost-toad
+9,181,generalist,lax,21001,journey_step_escort,28,23:25,
+9,182,generalist,uncaring,21002,made_rope,28,18:22,rope-cottongrass
+9,185,gardener,uncaring,21005,job_step_deliver,28,13:30,
+9,188,cook,uncaring,21008,level_10,28,06:45,

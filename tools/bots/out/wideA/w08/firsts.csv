@@ -643,3 +643,6 @@ world,bot,role,profile,seed,first,day,clock,detail
 8,171,palkeeper,strict,18021,region_1,39,18:20,Poppyburrow
 8,178,homebody,lax,18028,calling_start,39,06:00,seedkeeper
 8,164,fighter,uncaring,18014,job_step_order,36,17:40,
+8,164,fighter,uncaring,18014,level_50,39,07:10+1d,
+8,167,mender,uncaring,18017,job_step_finish,41,19:02,
+8,160,explorer,lax,18010,calling_start,44,06:00,thornblade
