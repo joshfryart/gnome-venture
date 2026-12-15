@@ -9,6 +9,20 @@ world,bot,role,profile,seed,day_from,action,reason,count
 10,200,trader,uncaring,21020,0,sleep:inn_pay,Not enough Petals.,2
 10,200,trader,uncaring,21020,0,town:act,Mossbottom Green: Closed for the day. Come back after you sleep (it opens at #:#).,1
 10,200,trader,uncaring,21020,0,town:act,Rootling Burrows: Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,200,trader,uncaring,21020,10,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,1
+10,200,trader,uncaring,21020,10,fight:pfb_play,You’re not hurt. Save the snack.,3
+10,200,trader,uncaring,21020,10,garden:water_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",2
+10,200,trader,uncaring,21020,10,shop:buy:decor,Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,200,trader,uncaring,21020,10,shop:buy:florist,Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,200,trader,uncaring,21020,10,shop:buy:seeds,Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,200,trader,uncaring,21020,10,stop:act:na_pumpkin_roll,Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,200,trader,uncaring,21020,10,stop:act:room_rest,You’re already full of energy and health.,1
+10,200,trader,uncaring,21020,10,stop:act:w2_dawn_carts,That isn’t on offer here right now.,1
+10,200,trader,uncaring,21020,10,stop:act:w2_mind_stall,Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,200,trader,uncaring,21020,10,town:act,The Hub Library: Closed for the day. Come back after you sleep (it opens at #:#).,2
+10,200,trader,uncaring,21020,10,town:act,The Hub Library: Too late to start that here: it closes at #:#.,1
+10,200,trader,uncaring,21020,10,town:act,The Mossy Mug: Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,200,trader,uncaring,21020,10,town:act,The Town Library: Closed for the day. Come back after you sleep (it opens at #:#).,1
 10,201,palkeeper,strict,21021,0,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,2
 10,201,palkeeper,strict,21021,0,fight:pfb_play,You’re not hurt. Save the snack.,2
 10,201,palkeeper,strict,21021,0,games:look,"Not here. The letter mentions The Maplewold, so keep looking.",1
@@ -17,6 +31,41 @@ world,bot,role,profile,seed,day_from,action,reason,count
 10,201,palkeeper,strict,21021,0,shop:buy:seeds,"That one is not on your shelf yet. Field sacks. ‘When carts reach the Maplewold again, or ",2
 10,201,palkeeper,strict,21021,0,shop:buy:seeds,That one is not on your shelf yet. Flower crates. They come when the Maplewold Market is m,1
 10,201,palkeeper,strict,21021,0,shop:buy:seeds,"That one is not on your shelf yet. Not unpacked yet. Harvest two Maplewold staples, or len",1
+10,201,palkeeper,strict,21021,10,cook:collect_all,No pot is ready yet.,5
+10,201,palkeeper,strict,21021,10,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,5
+10,201,palkeeper,strict,21021,10,fight:pfb_play,You’re not hurt. Save the snack.,4
+10,201,palkeeper,strict,21021,10,games:look,"Not here. The letter mentions The Maplewold, so keep looking.",2
+10,201,palkeeper,strict,21021,10,garden:water_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+10,201,palkeeper,strict,21021,10,garden_more:expand,You need # × Timber Plank for that.,6
+10,201,palkeeper,strict,21021,10,garden_more:extend,Extending the yard costs # Petals.,1
+10,201,palkeeper,strict,21021,10,garden_more:upgrade,"That upgrade costs #,# Petals.",1
+10,201,palkeeper,strict,21021,10,paljobs:collect,Nothing to collect.,22
+10,201,palkeeper,strict,21021,10,paljobs:send_garden,That slot already has a pal.,15
+10,201,palkeeper,strict,21021,10,paljobs:send_station,A pal is already working at the Potion shelf.,1
+10,201,palkeeper,strict,21021,10,paljobs:send_station,Nothing in the plan can be made right now. Nothing was used.,1
+10,201,palkeeper,strict,21021,10,paljobs:send_station,Peat Sip is already out.,1
+10,201,palkeeper,strict,21021,10,paljobs:send_station,You know no recipes for the Birdbath yet.,1
+10,201,palkeeper,strict,21021,10,paljobs:send_station,You know no recipes for the Bread oven yet.,1
+10,201,palkeeper,strict,21021,10,paljobs:send_station,You know no recipes for the Sawhorse yet.,1
+10,201,palkeeper,strict,21021,10,paljobs:send_station,You know no recipes for the Stepping stones yet.,1
+10,201,palkeeper,strict,21021,10,paljobs:send_station,You’re missing # more River Clay. Nothing was used.,2
+10,201,palkeeper,strict,21021,10,paljobs:send_station,You’re missing # more Sphagnum Moss. Nothing was used.,1
+10,201,palkeeper,strict,21021,10,paljobs:send_station,You’re missing # more Spiral Shell. Nothing was used.,1
+10,201,palkeeper,strict,21021,10,paljobs:send_trip,Nothing for that tool grows there.,13
+10,201,palkeeper,strict,21021,10,paljobs:send_trip,You do not have # Healing Potion.,1
+10,201,palkeeper,strict,21021,10,pals:collar,Not enough Yarn.,1
+10,201,palkeeper,strict,21021,10,pals:collect,Nothing to collect.,4
+10,201,palkeeper,strict,21021,10,pals:send_garden,That slot already has a pal.,2
+10,201,palkeeper,strict,21021,10,pals:send_station,You know no recipes for the Birdbath yet.,1
+10,201,palkeeper,strict,21021,10,pals:send_station,You know no recipes for the Pan rack yet.,1
+10,201,palkeeper,strict,21021,10,pals:send_station,"You’re missing # more any Hide part, # more Rope. Nothing was used.",1
+10,201,palkeeper,strict,21021,10,pals:send_station,You’re missing # more any Ooze part. Nothing was used.,1
+10,201,palkeeper,strict,21021,10,pantry:make,You need a 🫙 Pantry on a Kitchen first (🏠 Garden buildings → Kitchen).,1
+10,201,palkeeper,strict,21021,10,sleep:inn_pay,Not enough Petals.,1
+10,201,palkeeper,strict,21021,10,stop:act:hang_lanterns,That isn’t on offer here right now.,1
+10,201,palkeeper,strict,21021,10,stop:act:room_rest,You’re already full of energy and health.,1
+10,201,palkeeper,strict,21021,10,stop:act:tidy_yard,That isn’t on offer here right now.,1
+10,201,palkeeper,strict,21021,10,stop:act:w2_dawn_carts,That isn’t on offer here right now.,2
 10,202,palkeeper,lax,21022,0,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,7
 10,202,palkeeper,lax,21022,0,fight:pfb_play,You’re not hurt. Save the snack.,2
 10,202,palkeeper,lax,21022,0,games:look,"Not here. The letter mentions The Maplewold, so keep looking.",2
@@ -33,6 +82,38 @@ world,bot,role,profile,seed,day_from,action,reason,count
 10,202,palkeeper,lax,21022,0,stop:act:tidy_yard,That isn’t on offer here right now.,1
 10,202,palkeeper,lax,21022,0,stop:act:w2_bargains_of_old,Too late to start that here: it closes at #:#.,1
 10,202,palkeeper,lax,21022,0,stop:act:w2_dawn_carts,That isn’t on offer here right now.,1
+10,202,palkeeper,lax,21022,10,cook:collect_all,No pot is ready yet.,4
+10,202,palkeeper,lax,21022,10,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,3
+10,202,palkeeper,lax,21022,10,fight:pfb_play,You’re not hurt. Save the snack.,4
+10,202,palkeeper,lax,21022,10,games:look,"Not here. The letter mentions The Maplewold, so keep looking.",4
+10,202,palkeeper,lax,21022,10,garden_more:crew_assign,"Pick #, # or # days, or full time.",1
+10,202,palkeeper,lax,21022,10,garden_more:expand,Adding beds costs # Petals and # × Timber Plank.,3
+10,202,palkeeper,lax,21022,10,garden_more:expand,You need # × Timber Plank for that.,3
+10,202,palkeeper,lax,21022,10,garden_more:extend,Extending the yard costs # Petals.,1
+10,202,palkeeper,lax,21022,10,garden_more:extend,"Extending the yard costs #,# Petals.",2
+10,202,palkeeper,lax,21022,10,garden_more:upgrade,"That upgrade costs #,# Petals.",1
+10,202,palkeeper,lax,21022,10,garden_more:upgrade,"You need # × Dressed Stone, # × Timber Plank, # × Rope for that.",1
+10,202,palkeeper,lax,21022,10,paljobs:collect,Nothing to collect.,26
+10,202,palkeeper,lax,21022,10,paljobs:send_garden,Anemone Nudge is resting at home until you sleep.,2
+10,202,palkeeper,lax,21022,10,paljobs:send_garden,That slot already has a pal.,2
+10,202,palkeeper,lax,21022,10,paljobs:send_station,Anemone Nudge is already out.,1
+10,202,palkeeper,lax,21022,10,paljobs:send_station,Nothing to do.,2
+10,202,palkeeper,lax,21022,10,paljobs:send_station,Snorkel Snip is already out.,1
+10,202,palkeeper,lax,21022,10,paljobs:send_station,You’re missing # more Meadowsweet. Nothing was used.,1
+10,202,palkeeper,lax,21022,10,paljobs:send_station,You’re missing # more River Clay. Nothing was used.,1
+10,202,palkeeper,lax,21022,10,paljobs:send_trip,Snorkel Snip is already out.,1
+10,202,palkeeper,lax,21022,10,paljobs:send_trip,You have not met that pal.,2
+10,202,palkeeper,lax,21022,10,pals:bio,Not enough Yarn.,2
+10,202,palkeeper,lax,21022,10,pals:collect,Nothing to collect.,9
+10,202,palkeeper,lax,21022,10,pals:send_garden,That slot already has a pal.,1
+10,202,palkeeper,lax,21022,10,road:start,🛡️ The Warden: This door needs the Maizehollow and Mistmoor Seals. You hold # of #. Neares,1
+10,202,palkeeper,lax,21022,10,shop:buy:decor,Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,202,palkeeper,lax,21022,10,shop:buy:seeds,Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,202,palkeeper,lax,21022,10,shop:buy:seeds,"That one is not on your shelf yet. The top shelf. ‘When the Maplewold thrives, or you’ve g",1
+10,202,palkeeper,lax,21022,10,stop:act:ca_cenote_dip,Too late to start that here: it closes at #:#.,1
+10,202,palkeeper,lax,21022,10,stop:act:porter,Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,202,palkeeper,lax,21022,10,stop:act:quiet_hour,Too late to start that here: it closes at #:#.,1
+10,202,palkeeper,lax,21022,10,stop:act:r_na_bale_toss,Closed for the day. Come back after you sleep (it opens at #:#).,1
 10,203,palkeeper,uncaring,21023,0,games:look,"Not here. The letter mentions The Maplewold, so keep looking.",1
 10,203,palkeeper,uncaring,21023,0,garden_more:extend,Extending the yard costs # Petals.,1
 10,203,palkeeper,uncaring,21023,0,pals:bio,Not enough Yarn.,1
@@ -47,6 +128,11 @@ world,bot,role,profile,seed,day_from,action,reason,count
 10,203,palkeeper,uncaring,21023,0,stop:act:w2_bargains_of_old,Closed for the day. Come back after you sleep (it opens at #:#).,2
 10,203,palkeeper,uncaring,21023,0,stop:act:w2_dawn_carts,That isn’t on offer here right now.,6
 10,203,palkeeper,uncaring,21023,0,stop:act:w2_level_trestles,Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,203,palkeeper,uncaring,21023,10,games:look,"Not here. The letter mentions The Maplewold, so keep looking.",2
+10,203,palkeeper,uncaring,21023,10,garden:water_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",4
+10,203,palkeeper,uncaring,21023,10,road:start,🛡️ The Warden: Clovercove opens when you hold all # Seals. You hold # of #. Nearest: Map,2
+10,203,palkeeper,uncaring,21023,10,stop:act:w2_bargains_of_old,Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,203,palkeeper,uncaring,21023,10,stop:act:w2_dawn_carts,That isn’t on offer here right now.,1
 10,204,townsfolk,strict,21024,0,explore:start,You’re on a tending shift at the community garden. Finish or end it first.,1
 10,204,townsfolk,strict,21024,0,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,4
 10,204,townsfolk,strict,21024,0,fight:pfb_play,You’re not hurt. Save the snack.,1
@@ -58,6 +144,16 @@ world,bot,role,profile,seed,day_from,action,reason,count
 10,204,townsfolk,strict,21024,0,social:enter,Gardens need a curb appeal of at least # to enter. Add some decor!,3
 10,204,townsfolk,strict,21024,0,social:enter,New gnomes can’t enter the contest yet. Give it a few days.,1
 10,204,townsfolk,strict,21024,0,stop:act:chores,That isn’t on offer here right now.,1
+10,204,townsfolk,strict,21024,10,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,2
+10,204,townsfolk,strict,21024,10,fight:pfb_play,You’re not hurt. Save the snack.,1
+10,204,townsfolk,strict,21024,10,folk:_errand,You’re already carrying # errands. Finish one first.,8
+10,204,townsfolk,strict,21024,10,road:start,You’re on a tending shift at the community garden. Finish or end it first.,1
+10,204,townsfolk,strict,21024,10,road:start,🛡️ The Warden: Clovercove opens when you hold all # Seals. You hold # of #. Nearest: Map,1
+10,204,townsfolk,strict,21024,10,social:enter,Gardens need a curb appeal of at least # to enter. Add some decor!,2
+10,204,townsfolk,strict,21024,10,stop:act:fill_shelf,That isn’t on offer here right now.,1
+10,204,townsfolk,strict,21024,10,stop:act:hang_lanterns,That isn’t on offer here right now.,1
+10,204,townsfolk,strict,21024,10,stop:act:seedswap,Pick one of your seeds to swap.,1
+10,204,townsfolk,strict,21024,10,town:rps,There’s already a game waiting between you two.,1
 10,205,townsfolk,lax,21025,0,explore:start,You’re on a tending shift at the community garden. Finish or end it first.,1
 10,205,townsfolk,lax,21025,0,fight:pfb_play,You’re not hurt. Save the snack.,3
 10,205,townsfolk,lax,21025,0,folk:_errand,You’re already carrying # errands. Finish one first.,7
@@ -75,6 +171,25 @@ world,bot,role,profile,seed,day_from,action,reason,count
 10,205,townsfolk,lax,21025,0,town:act,Maple Green: Closed for the day. Come back after you sleep (it opens at #:#).,1
 10,205,townsfolk,lax,21025,0,town:act,Rootling Burrows: Too late to start that here: it closes at #:#.,1
 10,205,townsfolk,lax,21025,0,town:snack,Trading opens up at gnome level #.,2
+10,205,townsfolk,lax,21025,10,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,1
+10,205,townsfolk,lax,21025,10,fight:pfb_play,You’re not hurt. Save the snack.,2
+10,205,townsfolk,lax,21025,10,folk:_errand,You’re already carrying # errands. Finish one first.,11
+10,205,townsfolk,lax,21025,10,road:start,You’re on a tending shift at the community garden. Finish or end it first.,1
+10,205,townsfolk,lax,21025,10,road:start,🛡️ The Warden: This door needs the Maizehollow and Mistmoor Seals. You hold # of #. Neares,2
+10,205,townsfolk,lax,21025,10,social:enter,Gardens need a curb appeal of at least # to enter. Add some decor!,5
+10,205,townsfolk,lax,21025,10,stop:act:ca_cenote_dip,Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,205,townsfolk,lax,21025,10,stop:act:ca_cenote_dip,Too late to start that here: it closes at #:#.,1
+10,205,townsfolk,lax,21025,10,stop:act:quiet_hour,Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,205,townsfolk,lax,21025,10,stop:act:quiet_hour,Too late to start that here: it closes at #:#.,1
+10,205,townsfolk,lax,21025,10,stop:act:quiet_hour,You’re already full of energy and health.,5
+10,205,townsfolk,lax,21025,10,stop:act:w2_dawn_carts,That isn’t on offer here right now.,1
+10,205,townsfolk,lax,21025,10,town:act,Rootling Burrows: Too late to start that here: it closes at #:#.,1
+10,205,townsfolk,lax,21025,10,town:act,The Mossy Mug: Closed for the day. Come back after you sleep (it opens at #:#).,2
+10,205,townsfolk,lax,21025,10,town:act,Whispering Meadow: Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,205,townsfolk,lax,21025,10,town:rps,There’s already a game waiting between you two.,3
+10,205,townsfolk,lax,21025,10,town:snack,You’ve already shared a snack with Bot Hwcae today.,2
+10,205,townsfolk,lax,21025,10,town:wave,You’ve already waved at Bot Hscaa today.,1
+10,205,townsfolk,lax,21025,10,town:wave,You’ve already waved at Bot Hwcae today.,1
 10,206,townsfolk,uncaring,21026,0,explore:start,You’re on a tending shift at the community garden. Finish or end it first.,1
 10,206,townsfolk,uncaring,21026,0,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,1
 10,206,townsfolk,uncaring,21026,0,fight:pfb_play,You’re not hurt. Save the snack.,1
@@ -91,6 +206,35 @@ world,bot,role,profile,seed,day_from,action,reason,count
 10,206,townsfolk,uncaring,21026,0,town:act,The Cornfield Green: Closed for the day. Come back after you sleep (it opens at #:#).,1
 10,206,townsfolk,uncaring,21026,0,town:snack,You’ve already shared a snack with Bot Hxcaf today.,1
 10,206,townsfolk,uncaring,21026,0,town:wave,You’ve already waved at Bot Hxcaf today.,1
+10,206,townsfolk,uncaring,21026,10,folk:_errand,You’re already carrying # errands. Finish one first.,30
+10,206,townsfolk,uncaring,21026,10,road:start,You’re on a tending shift at the community garden. Finish or end it first.,2
+10,206,townsfolk,uncaring,21026,10,road:start,🛡️ The Warden: This door needs the Maizehollow and Mistmoor Seals. You hold # of #. Neares,2
+10,206,townsfolk,uncaring,21026,10,social:enter,Gardens need a curb appeal of at least # to enter. Add some decor!,4
+10,206,townsfolk,uncaring,21026,10,stop:act:hang_lanterns,That isn’t on offer here right now.,1
+10,206,townsfolk,uncaring,21026,10,stop:act:host_table,Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,206,townsfolk,uncaring,21026,10,stop:act:host_table,Too late to start that here: it closes at #:#.,2
+10,206,townsfolk,uncaring,21026,10,stop:act:r_ca_husk_parcel,Closed for the day. Come back after you sleep (it opens at #:#).,2
+10,206,townsfolk,uncaring,21026,10,stop:act:seedswap,Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,206,townsfolk,uncaring,21026,10,stop:act:snack,Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,206,townsfolk,uncaring,21026,10,stop:act:thread_go,Too late to start that here: it closes at #:#.,1
+10,206,townsfolk,uncaring,21026,10,stop:act:w2_bargains_of_old,Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,206,townsfolk,uncaring,21026,10,stop:act:w2_bargains_of_old,Too late to start that here: it closes at #:#.,2
+10,206,townsfolk,uncaring,21026,10,stop:act:w2_bunting_patterns,That isn’t on offer here right now.,1
+10,206,townsfolk,uncaring,21026,10,stop:act:w2_dawn_carts,That isn’t on offer here right now.,2
+10,206,townsfolk,uncaring,21026,10,town:act,Mossbottom Green: Closed for the day. Come back after you sleep (it opens at #:#).,5
+10,206,townsfolk,uncaring,21026,10,town:act,Plaza of the Bells: Too late to start that here: it closes at #:#.,1
+10,206,townsfolk,uncaring,21026,10,town:act,Rootling Burrows: Closed for the day. Come back after you sleep (it opens at #:#).,2
+10,206,townsfolk,uncaring,21026,10,town:act,The Cornfield Green: Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,206,townsfolk,uncaring,21026,10,town:act,The Hub Library: Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,206,townsfolk,uncaring,21026,10,town:act,The Mossy Mug: Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,206,townsfolk,uncaring,21026,10,town:act,The Piñata Tree: Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,206,townsfolk,uncaring,21026,10,town:act,The Town Library: Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,206,townsfolk,uncaring,21026,10,town:act,Whispering Meadow: Closed for the day. Come back after you sleep (it opens at #:#).,2
+10,206,townsfolk,uncaring,21026,10,town:rps,There’s already a game waiting between you two.,4
+10,206,townsfolk,uncaring,21026,10,town:snack,You’ve already shared a snack with Bot Hxcaf today.,1
+10,206,townsfolk,uncaring,21026,10,town:wave,You’ve already waved at Bot Hscaa today.,1
+10,206,townsfolk,uncaring,21026,10,town:wave,You’ve already waved at Bot Hwcae today.,1
+10,206,townsfolk,uncaring,21026,10,town:wave,You’ve already waved at Bot Hxcaf today.,2
 10,207,homebody,strict,21027,0,fight:pfb_play,You’re not hurt. Save the snack.,1
 10,207,homebody,strict,21027,0,games:look,"Not here. The letter mentions The Maplewold, so keep looking.",3
 10,207,homebody,strict,21027,0,garden:water_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",2
@@ -106,6 +250,22 @@ world,bot,role,profile,seed,day_from,action,reason,count
 10,207,homebody,strict,21027,0,stop:act:porter,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",2
 10,207,homebody,strict,21027,0,stop:act:room_rest,You’re already full of energy and health.,1
 10,207,homebody,strict,21027,0,stop:act:w2_dawn_carts,That isn’t on offer here right now.,5
+10,207,homebody,strict,21027,10,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,7
+10,207,homebody,strict,21027,10,fight:pfb_play,You’re not hurt. Save the snack.,2
+10,207,homebody,strict,21027,10,folk:_errand,You’re already carrying # errands. Finish one first.,11
+10,207,homebody,strict,21027,10,games:look,"Not here. The letter mentions The Maplewold, so keep looking.",1
+10,207,homebody,strict,21027,10,garden:water_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",5
+10,207,homebody,strict,21027,10,garden_more:expand,Adding beds costs # Petals and # × Timber Plank.,2
+10,207,homebody,strict,21027,10,garden_more:expand,You need # × Timber Plank for that.,3
+10,207,homebody,strict,21027,10,garden_more:extend,Extending the yard costs # Petals.,1
+10,207,homebody,strict,21027,10,garden_more:extend,"Extending the yard costs #,# Petals.",6
+10,207,homebody,strict,21027,10,garden_more:upgrade,That upgrade costs # Petals.,1
+10,207,homebody,strict,21027,10,pantry:add_pantry,You need # × Timber Plank for a Pantry (Satchel → Crafting → Building makes Timber Planks),1
+10,207,homebody,strict,21027,10,satchel:eat,⚠️ This would replace a stronger boost (Hardiness +# for # minutes more). Eat it again to,2
+10,207,homebody,strict,21027,10,satchel:eat,"⚠️ This would replace a stronger boost (Hardiness +#, Grit +# for # hours more). Eat it ag",1
+10,207,homebody,strict,21027,10,satchel:eat,"⚠️ This would replace a stronger boost (Hardiness +#, Grit +# for #.# hours more). Eat it ",1
+10,207,homebody,strict,21027,10,stop:act:r_na_woodstove_mitts,You’re already full of energy and health.,1
+10,207,homebody,strict,21027,10,stop:act:w2_dawn_carts,That isn’t on offer here right now.,1
 10,208,homebody,lax,21028,0,games:look,"Not here. The letter mentions The Maplewold, so keep looking.",1
 10,208,homebody,lax,21028,0,satchel:eat,⚠️ This would replace a stronger boost (Nimble +# for #.# hours more). Eat it again to swa,1
 10,208,homebody,lax,21028,0,shop:buy:seeds,Closed for the day. Come back after you sleep (it opens at #:#).,1
@@ -124,6 +284,28 @@ world,bot,role,profile,seed,day_from,action,reason,count
 10,208,homebody,lax,21028,0,stop:act:w2_dawn_carts,That isn’t on offer here right now.,4
 10,208,homebody,lax,21028,0,stop:act:w2_mind_stall,Closed for the day. Come back after you sleep (it opens at #:#).,1
 10,208,homebody,lax,21028,0,stop:act:w2_runaway_cabbages,Closed for the day. Come back after you sleep (it opens at #:#).,2
+10,208,homebody,lax,21028,10,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,6
+10,208,homebody,lax,21028,10,folk:_errand,You’re already carrying # errands. Finish one first.,3
+10,208,homebody,lax,21028,10,games:look,"Not here. The letter mentions The Maplewold, so keep looking.",3
+10,208,homebody,lax,21028,10,garden:harvest_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+10,208,homebody,lax,21028,10,garden:plant,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+10,208,homebody,lax,21028,10,garden:water_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",10
+10,208,homebody,lax,21028,10,garden_more:expand,You need # × Timber Plank for that.,1
+10,208,homebody,lax,21028,10,garden_more:extend,Extending the yard costs # Petals.,3
+10,208,homebody,lax,21028,10,jobs:hand_in,You need # × Rope (you have #).,1
+10,208,homebody,lax,21028,10,pantry:add_pantry,You need # × Timber Plank for a Pantry (Satchel → Crafting → Building makes Timber Planks),1
+10,208,homebody,lax,21028,10,satchel:eat,⚠️ This would replace a stronger boost (Hardiness +# for # minutes more). Eat it again to,1
+10,208,homebody,lax,21028,10,satchel:eat,⚠️ This would replace a stronger boost (Hardiness +# for #.# hours more). Eat it again to ,1
+10,208,homebody,lax,21028,10,satchel:eat,"⚠️ This would replace a stronger boost (Hardiness +#, Grit +# for # minutes more). Eat it",1
+10,208,homebody,lax,21028,10,satchel:eat,⚠️ This would replace a stronger boost (Lore +# for #.# hours more). Eat it again to swap.,1
+10,208,homebody,lax,21028,10,shop:buy:florist,Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,208,homebody,lax,21028,10,shop:buy:seeds,Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,208,homebody,lax,21028,10,shop:buy:seeds,"That one is not on your shelf yet. The top shelf. ‘When the Maplewold thrives, or you’ve g",1
+10,208,homebody,lax,21028,10,soil:improve,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+10,208,homebody,lax,21028,10,stop:act:seedswap,Pick one of your seeds to swap.,1
+10,208,homebody,lax,21028,10,stop:act:w1_bread_shapes,Closed for the day. Come back after you sleep (it opens at #:#).,3
+10,208,homebody,lax,21028,10,stop:act:w2_bargains_of_old,Closed for the day. Come back after you sleep (it opens at #:#).,7
+10,208,homebody,lax,21028,10,stop:act:w2_mind_stall,Closed for the day. Come back after you sleep (it opens at #:#).,2
 10,209,homebody,uncaring,21029,0,fight:pfb_play,You’re not hurt. Save the snack.,1
 10,209,homebody,uncaring,21029,0,satchel:eat,"⚠️ This would replace a stronger boost (Hardiness +#, Grit +# for #.# hours more). Eat it ",2
 10,209,homebody,uncaring,21029,0,satchel:eat,⚠️ This would replace a stronger boost (Nimble +# for #.# hours more). Eat it again to swa,1
@@ -134,6 +316,18 @@ world,bot,role,profile,seed,day_from,action,reason,count
 10,209,homebody,uncaring,21029,0,stop:act:w2_bargains_of_old,Closed for the day. Come back after you sleep (it opens at #:#).,6
 10,209,homebody,uncaring,21029,0,stop:act:w2_dawn_carts,That isn’t on offer here right now.,4
 10,209,homebody,uncaring,21029,0,stop:act:w2_runaway_cabbages,Closed for the day. Come back after you sleep (it opens at #:#).,2
+10,209,homebody,uncaring,21029,10,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,5
+10,209,homebody,uncaring,21029,10,fight:pfb_play,You’re not hurt. Save the snack.,4
+10,209,homebody,uncaring,21029,10,games:look,"Not here. The letter mentions The Maplewold, so keep looking.",2
+10,209,homebody,uncaring,21029,10,garden:water_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",2
+10,209,homebody,uncaring,21029,10,garden_more:extend,"Extending the yard costs #,# Petals.",5
+10,209,homebody,uncaring,21029,10,jobs:hand_in,You need # × Rope (you have #).,1
+10,209,homebody,uncaring,21029,10,pantry:add_pantry,You need # × Timber Plank for a Pantry (Satchel → Crafting → Building makes Timber Planks),1
+10,209,homebody,uncaring,21029,10,shop:buy:decor,Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,209,homebody,uncaring,21029,10,shop:buy:seeds,Closed for the day. Come back after you sleep (it opens at #:#).,2
+10,209,homebody,uncaring,21029,10,stop:act:w2_bargains_of_old,Closed for the day. Come back after you sleep (it opens at #:#).,5
+10,209,homebody,uncaring,21029,10,stop:act:w2_dawn_carts,That isn’t on offer here right now.,5
+10,209,homebody,uncaring,21029,10,stop:act:w2_mind_stall,Closed for the day. Come back after you sleep (it opens at #:#).,4
 10,210,generalist,strict,24000,0,cook:collect_all,No pot is ready yet.,6
 10,210,generalist,strict,24000,0,cook:make,You need a Kitchen in one of your gardens for that (garden level #).,1
 10,210,generalist,strict,24000,0,events:enter,Gardens need a curb appeal of at least # to enter. Add some decor!,1
@@ -156,6 +350,27 @@ world,bot,role,profile,seed,day_from,action,reason,count
 10,210,generalist,strict,24000,0,stop:act:fill_shelf,That isn’t on offer here right now.,1
 10,210,generalist,strict,24000,0,stop:act:hang_lanterns,That isn’t on offer here right now.,1
 10,210,generalist,strict,24000,0,town:snack,Trading opens up at gnome level #.,1
+10,210,generalist,strict,24000,10,cook:collect_all,No pot is ready yet.,9
+10,210,generalist,strict,24000,10,events:enter,Gardens need a curb appeal of at least # to enter. Add some decor!,1
+10,210,generalist,strict,24000,10,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,4
+10,210,generalist,strict,24000,10,fight:pfb_play,You’re not hurt. Save the snack.,1
+10,210,generalist,strict,24000,10,folk:_errand,You’re already carrying # errands. Finish one first.,3
+10,210,generalist,strict,24000,10,games:look,"Not here. The letter mentions The Maplewold, so keep looking.",1
+10,210,generalist,strict,24000,10,garden:water_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",2
+10,210,generalist,strict,24000,10,garden_more:extend,"Extending the yard costs #,# Petals.",1
+10,210,generalist,strict,24000,10,garden_more:upgrade,"You need # × Dressed Stone, # × Timber Plank, # × Rope for that.",1
+10,210,generalist,strict,24000,10,paljobs:collect,Nothing to collect.,5
+10,210,generalist,strict,24000,10,paljobs:send_delve,Scarab Roll is already out.,1
+10,210,generalist,strict,24000,10,paljobs:send_garden,Scarab Roll is already out.,1
+10,210,generalist,strict,24000,10,paljobs:send_station,Oasis Hoop is already out.,1
+10,210,generalist,strict,24000,10,paljobs:send_station,You know no recipes for the Stone blocks yet.,1
+10,210,generalist,strict,24000,10,paljobs:send_trip,Oasis Hoop is already out.,1
+10,210,generalist,strict,24000,10,pals:bio,Not enough Yarn.,1
+10,210,generalist,strict,24000,10,pals:collect,Nothing to collect.,1
+10,210,generalist,strict,24000,10,road:start,You’re on a tending shift at the community garden. Finish or end it first.,1
+10,210,generalist,strict,24000,10,satchel:eat,⚠️ This would replace a stronger boost (Hardiness +# for # minutes more). Eat it again t,1
+10,210,generalist,strict,24000,10,social:enter,Gardens need a curb appeal of at least # to enter. Add some decor!,1
+10,210,generalist,strict,24000,10,stop:act:w2_dawn_carts,That isn’t on offer here right now.,2
 10,211,generalist,lax,24001,0,cook:collect_all,No pot is ready yet.,6
 10,211,generalist,lax,24001,0,cook:make,You need a Kitchen in one of your gardens for that (garden level #).,1
 10,211,generalist,lax,24001,0,events:enter,Gardens need a curb appeal of at least # to enter. Add some decor!,2
@@ -177,6 +392,49 @@ world,bot,role,profile,seed,day_from,action,reason,count
 10,211,generalist,lax,24001,0,soil:improve,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",2
 10,211,generalist,lax,24001,0,soil:mulch,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
 10,211,generalist,lax,24001,0,town:wave,You’ve already waved at Bot Hwcae today.,1
+10,211,generalist,lax,24001,10,cook:collect_all,No pot is ready yet.,10
+10,211,generalist,lax,24001,10,events:enter,Gardens need a curb appeal of at least # to enter. Add some decor!,1
+10,211,generalist,lax,24001,10,explore:start,You’re on a tending shift at the community garden. Finish or end it first.,1
+10,211,generalist,lax,24001,10,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,1
+10,211,generalist,lax,24001,10,fight:pfb_play,You’re not hurt. Save the snack.,3
+10,211,generalist,lax,24001,10,folk:_errand,You’re already carrying # errands. Finish one first.,3
+10,211,generalist,lax,24001,10,games:look,"Not here. The letter mentions The Maplewold, so keep looking.",1
+10,211,generalist,lax,24001,10,garden:harvest_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",2
+10,211,generalist,lax,24001,10,garden:water_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+10,211,generalist,lax,24001,10,garden_more:upgrade,"You need # × Dressed Stone, # × Timber Plank, # × Rope for that.",1
+10,211,generalist,lax,24001,10,jobs:hand_in,You need # × Timber Plank (you have #).,2
+10,211,generalist,lax,24001,10,paljobs:collect,Nothing to collect.,2
+10,211,generalist,lax,24001,10,paljobs:send_garden,That slot already has a pal.,5
+10,211,generalist,lax,24001,10,paljobs:send_station,Stitch Crow is already out.,1
+10,211,generalist,lax,24001,10,paljobs:send_station,You know no recipes for the Workbench yet.,1
+10,211,generalist,lax,24001,10,paljobs:send_station,You’re missing # more Meadowsweet. Nothing was used.,1
+10,211,generalist,lax,24001,10,paljobs:send_station,You’re missing # more Strong Healing Potion. Nothing was used.,1
+10,211,generalist,lax,24001,10,pals:collect,Nothing to collect.,1
+10,211,generalist,lax,24001,10,road:start,🛡️ The Warden: This door needs the Maizehollow and Mistmoor Seals. You hold # of #. Neares,2
+10,211,generalist,lax,24001,10,satchel:eat,⚠️ This would replace a stronger boost (Charm +# for #.# hours more). Eat it again to swa,1
+10,211,generalist,lax,24001,10,shop:buy:decor,Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,211,generalist,lax,24001,10,shop:buy:florist,Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,211,generalist,lax,24001,10,shop:buy:hub_tool,Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,211,generalist,lax,24001,10,shop:buy:seeds,That one is not on your shelf yet. Flower crates. They come when the Maplewold Market is m,1
+10,211,generalist,lax,24001,10,social:enter,Gardens need a curb appeal of at least # to enter. Add some decor!,1
+10,211,generalist,lax,24001,10,stop:act:haggle,Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,211,generalist,lax,24001,10,stop:act:herb_tea,Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,211,generalist,lax,24001,10,stop:act:r_nwe_geese_home,Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,211,generalist,lax,24001,10,stop:act:seedswap,Pick one of your seeds to swap.,1
+10,211,generalist,lax,24001,10,stop:act:snack,Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,211,generalist,lax,24001,10,stop:act:soak,You’re already full of energy and health.,1
+10,211,generalist,lax,24001,10,stop:act:thread_go,Too late to start that here: it closes at #:#.,1
+10,211,generalist,lax,24001,10,stop:act:tidy_yard,That isn’t on offer here right now.,1
+10,211,generalist,lax,24001,10,stop:act:w1_awning_mend,Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,211,generalist,lax,24001,10,stop:act:w2_bargains_of_old,Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,211,generalist,lax,24001,10,stop:act:w2_dawn_carts,That isn’t on offer here right now.,1
+10,211,generalist,lax,24001,10,stop:act:w2_honest_scale,Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,211,generalist,lax,24001,10,town:act,Mossbottom Green: Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,211,generalist,lax,24001,10,town:act,The Hub Library: Closed for the day. Come back after you sleep (it opens at #:#).,2
+10,211,generalist,lax,24001,10,town:act,The Town Library: Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,211,generalist,lax,24001,10,town:act,The Village Green: Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,211,generalist,lax,24001,10,town:act,Whispering Meadow: Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,211,generalist,lax,24001,10,town:snack,You’ve already shared a snack with Bot Hycag today.,1
 10,212,generalist,uncaring,24002,0,cook:make,You need a Kitchen in one of your gardens for that (garden level #).,1
 10,212,generalist,uncaring,24002,0,garden:harvest_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
 10,212,generalist,uncaring,24002,0,garden:plant,Skipped # squares: Lentil needs richer soil (fertility #). Add compost first.,1
@@ -185,6 +443,19 @@ world,bot,role,profile,seed,day_from,action,reason,count
 10,212,generalist,uncaring,24002,0,pantry:make,You need a Kitchen in one of your gardens for that (garden level #).,1
 10,212,generalist,uncaring,24002,0,social:enter,New gnomes can’t enter the contest yet. Give it a few days.,1
 10,212,generalist,uncaring,24002,0,town:snack,Trading opens up at gnome level #.,3
+10,212,generalist,uncaring,24002,10,cook:collect_all,No pot is ready yet.,6
+10,212,generalist,uncaring,24002,10,events:enter,Gardens need a curb appeal of at least # to enter. Add some decor!,1
+10,212,generalist,uncaring,24002,10,garden:water_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",2
+10,212,generalist,uncaring,24002,10,garden_more:expand,Adding beds costs # Petals and # × Timber Plank.,1
+10,212,generalist,uncaring,24002,10,jobs:hand_in,You need # × Rope (you have #).,1
+10,212,generalist,uncaring,24002,10,shop:buy:florist,Closed for the day. Come back after you sleep (it opens at #:#).,2
+10,212,generalist,uncaring,24002,10,shop:buy:seeds,That one is not on your shelf yet. Flower crates. They come when the Maplewold Market is m,1
+10,212,generalist,uncaring,24002,10,stop:act:fill_shelf,That isn’t on offer here right now.,1
+10,212,generalist,uncaring,24002,10,stop:act:w2_dawn_carts,That isn’t on offer here right now.,1
+10,212,generalist,uncaring,24002,10,stop:act:w2_level_trestles,Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,212,generalist,uncaring,24002,10,stopjob:work,Too late to start that here: it closes at #:#.,1
+10,212,generalist,uncaring,24002,10,town:act,Mossbottom Green: Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,212,generalist,uncaring,24002,10,town:act,The Lumberjack’s Kettle: Closed for the day. Come back after you sleep (it opens at #:#),1
 10,213,gardener,strict,24003,0,events:enter,Gardens need a curb appeal of at least # to enter. Add some decor!,1
 10,213,gardener,strict,24003,0,events:enter,New gnomes can’t enter the contest yet. Give it a few days.,2
 10,213,gardener,strict,24003,0,fight:pfb_play,You’re not hurt. Save the snack.,2
@@ -199,6 +470,18 @@ world,bot,role,profile,seed,day_from,action,reason,count
 10,213,gardener,strict,24003,0,shop:buy:seeds,"That one is not on your shelf yet. The top shelf. ‘When the Maplewold thrives, or you’ve g",1
 10,213,gardener,strict,24003,0,stop:act:hang_lanterns,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
 10,213,gardener,strict,24003,0,stop:act:w2_dawn_carts,That isn’t on offer here right now.,3
+10,213,gardener,strict,24003,10,events:enter,Gardens need a curb appeal of at least # to enter. Add some decor!,4
+10,213,gardener,strict,24003,10,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,2
+10,213,gardener,strict,24003,10,fight:pfb_play,You’re not hurt. Save the snack.,4
+10,213,gardener,strict,24003,10,garden:harvest_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",2
+10,213,gardener,strict,24003,10,garden:water_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",4
+10,213,gardener,strict,24003,10,garden_more:expand,You need # × Timber Plank for that.,1
+10,213,gardener,strict,24003,10,garden_more:extend,"Extending the yard costs #,# Petals.",4
+10,213,gardener,strict,24003,10,jobs:hand_in,You need # × Rope (you have #).,1
+10,213,gardener,strict,24003,10,pantry:add_pantry,You need # × Timber Plank for a Pantry (Satchel → Crafting → Building makes Timber Planks),1
+10,213,gardener,strict,24003,10,satchel:eat,⚠️ This would replace a stronger boost (Nimble +# for # hours more). Eat it again to swap.,4
+10,213,gardener,strict,24003,10,satchel:eat,⚠️ This would replace a stronger boost (Nimble +# for #.# hours more). Eat it again to swa,2
+10,213,gardener,strict,24003,10,stop:act:w2_dawn_carts,That isn’t on offer here right now.,2
 10,214,gardener,lax,24004,0,events:enter,Gardens need a curb appeal of at least # to enter. Add some decor!,3
 10,214,gardener,lax,24004,0,events:enter,New gnomes can’t enter the contest yet. Give it a few days.,2
 10,214,gardener,lax,24004,0,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,1
@@ -223,6 +506,23 @@ world,bot,role,profile,seed,day_from,action,reason,count
 10,214,gardener,lax,24004,0,soil:improve,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",3
 10,214,gardener,lax,24004,0,soil:mulch,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
 10,214,gardener,lax,24004,0,stop:act:thread_go,Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,214,gardener,lax,24004,10,craft:building,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+10,214,gardener,lax,24004,10,events:enter,Gardens need a curb appeal of at least # to enter. Add some decor!,5
+10,214,gardener,lax,24004,10,fight:pfb_play,You have no snack to eat.,3
+10,214,gardener,lax,24004,10,fight:pfb_play,You’re not hurt. Save the snack.,7
+10,214,gardener,lax,24004,10,garden:plant,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",5
+10,214,gardener,lax,24004,10,garden:water_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",6
+10,214,gardener,lax,24004,10,garden_more:crew_assign,"Pick #, # or # days, or full time.",2
+10,214,gardener,lax,24004,10,garden_more:expand,Adding beds costs # Petals and # × Timber Plank.,6
+10,214,gardener,lax,24004,10,garden_more:extend,Extending the yard costs # Petals.,3
+10,214,gardener,lax,24004,10,garden_more:extend,"Extending the yard costs #,# Petals.",3
+10,214,gardener,lax,24004,10,garden_more:upgrade,That upgrade costs # Petals.,1
+10,214,gardener,lax,24004,10,garden_more:upgrade,"You need # × Dressed Stone, # × Timber Plank, # × Rope for that.",1
+10,214,gardener,lax,24004,10,road:start,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+10,214,gardener,lax,24004,10,satchel:eat,"⚠️ This would replace a stronger boost (Hardiness +#, Grit +# for # hours more). Eat it ag",1
+10,214,gardener,lax,24004,10,shop:buy:decor,Closed for the day. Come back after you sleep (it opens at #:#).,3
+10,214,gardener,lax,24004,10,soil:improve,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",3
+10,214,gardener,lax,24004,10,stop:act:tidy_yard,That isn’t on offer here right now.,1
 10,215,gardener,uncaring,24005,0,events:enter,Gardens need a curb appeal of at least # to enter. Add some decor!,1
 10,215,gardener,uncaring,24005,0,events:enter,New gnomes can’t enter the contest yet. Give it a few days.,1
 10,215,gardener,uncaring,24005,0,shop:buy:seeds,Closed for the day. Come back after you sleep (it opens at #:#).,2
@@ -233,6 +533,14 @@ world,bot,role,profile,seed,day_from,action,reason,count
 10,215,gardener,uncaring,24005,0,stop:act:w2_bargains_of_old,Closed for the day. Come back after you sleep (it opens at #:#).,1
 10,215,gardener,uncaring,24005,0,stop:act:w2_bargains_of_old,Too late to start that here: it closes at #:#.,2
 10,215,gardener,uncaring,24005,0,stop:act:w2_dawn_carts,That isn’t on offer here right now.,3
+10,215,gardener,uncaring,24005,10,events:enter,Gardens need a curb appeal of at least # to enter. Add some decor!,3
+10,215,gardener,uncaring,24005,10,fight:pfb_play,You’re not hurt. Save the snack.,1
+10,215,gardener,uncaring,24005,10,garden_more:extend,Extending the yard costs # Petals.,1
+10,215,gardener,uncaring,24005,10,shop:buy:seeds,Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,215,gardener,uncaring,24005,10,stop:act:w1_bread_shapes,Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,215,gardener,uncaring,24005,10,stop:act:w2_bargains_of_old,Closed for the day. Come back after you sleep (it opens at #:#).,2
+10,215,gardener,uncaring,24005,10,stop:act:w2_dawn_carts,That isn’t on offer here right now.,4
+10,215,gardener,uncaring,24005,10,stop:act:w2_honest_scale,Closed for the day. Come back after you sleep (it opens at #:#).,1
 10,216,cook,strict,24006,0,cook:make,You need a Kitchen in one of your gardens for that (garden level #).,3
 10,216,cook,strict,24006,0,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,1
 10,216,cook,strict,24006,0,pantry:make,You need a Kitchen in one of your gardens for that (garden level #).,1
@@ -243,6 +551,33 @@ world,bot,role,profile,seed,day_from,action,reason,count
 10,216,cook,strict,24006,0,stop:act:w2_dawn_carts,That isn’t on offer here right now.,6
 10,216,cook,strict,24006,0,workshop:eat,⚠️ This would replace a stronger boost (Lore +# for # hours more). Eat it again to swap.,1
 10,216,cook,strict,24006,0,workshop:eat,⚠️ This would replace a stronger boost (Nimble +# for # hours more). Eat it again to swap.,1
+10,216,cook,strict,24006,10,cook:collect_all,No pot is ready yet.,6
+10,216,cook,strict,24006,10,cook:make,"All your pots are busy. Collect a finished one, or wait for a timer.",3
+10,216,cook,strict,24006,10,cook:make,You need a Kitchen in one of your gardens for that (garden level #).,1
+10,216,cook,strict,24006,10,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,1
+10,216,cook,strict,24006,10,fight:pfb_play,You’re not hurt. Save the snack.,2
+10,216,cook,strict,24006,10,garden:water_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",7
+10,216,cook,strict,24006,10,garden_more:expand,You need # × Timber Plank for that.,4
+10,216,cook,strict,24006,10,garden_more:extend,Extending the yard costs # Petals.,2
+10,216,cook,strict,24006,10,pantry:add_pantry,You need # × Timber Plank for a Pantry (Satchel → Crafting → Building makes Timber Planks),1
+10,216,cook,strict,24006,10,pantry:jar_collect_all,No jar is ready yet.,3
+10,216,cook,strict,24006,10,pantry:make,You need a Kitchen in one of your gardens for that (garden level #).,1
+10,216,cook,strict,24006,10,pantry:make,You need a 🫙 Pantry on a Kitchen first (🏠 Garden buildings → Kitchen).,2
+10,216,cook,strict,24006,10,road:start,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",2
+10,216,cook,strict,24006,10,satchel:eat,⚠️ This would replace a stronger boost (Hardiness +# for # hours more). Eat it again to sw,1
+10,216,cook,strict,24006,10,satchel:eat,⚠️ This would replace a stronger boost (Hardiness +# for # minutes more). Eat it again to,1
+10,216,cook,strict,24006,10,satchel:eat,⚠️ This would replace a stronger boost (Hardiness +# for #.# hours more). Eat it again to ,2
+10,216,cook,strict,24006,10,satchel:eat,⚠️ This would replace a stronger boost (Lore +# for # hours more). Eat it again to swap.,3
+10,216,cook,strict,24006,10,satchel:eat,⚠️ This would replace a stronger boost (Lore +# for #.# hours more). Eat it again to swap.,1
+10,216,cook,strict,24006,10,satchel:eat,⚠️ This would replace a stronger boost (Nimble +# for # hours more). Eat it again to swap.,2
+10,216,cook,strict,24006,10,satchel:eat,⚠️ This would replace a stronger boost (Nimble +# for #.# hours more). Eat it again to swa,2
+10,216,cook,strict,24006,10,satchel:eat,"⚠️ This would replace a stronger boost (Nimble +#, Luck +# for # hours more). Eat it again",1
+10,216,cook,strict,24006,10,satchel:eat,"⚠️ This would replace a stronger boost (Nimble +#, Luck +# for #.# hours more). Eat it aga",1
+10,216,cook,strict,24006,10,shop:buy:seeds,"That one is not on your shelf yet. The top shelf. ‘When the Maplewold thrives, or you’ve g",1
+10,216,cook,strict,24006,10,stop:act:w2_dawn_carts,That isn’t on offer here right now.,1
+10,216,cook,strict,24006,10,workshop:eat,⚠️ This would replace a stronger boost (Hardiness +# for #.# hours more). Eat it again to ,1
+10,216,cook,strict,24006,10,workshop:eat,⚠️ This would replace a stronger boost (Nimble +# for # hours more). Eat it again to swap.,1
+10,216,cook,strict,24006,10,workshop:eat,⚠️ This would replace a stronger boost (Nimble +# for #.# hours more). Eat it again to swa,1
 10,217,cook,lax,24007,0,craft:tools,You need a Tool Shed in one of your gardens for that (garden level #).,1
 10,217,cook,lax,24007,0,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,1
 10,217,cook,lax,24007,0,garden:plant,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
@@ -263,6 +598,16 @@ world,bot,role,profile,seed,day_from,action,reason,count
 10,217,cook,lax,24007,0,soil:mulch,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
 10,217,cook,lax,24007,0,stop:act:mill_swap,Closed for the day. Come back after you sleep (it opens at #:#).,3
 10,217,cook,lax,24007,0,stop:act:seedswap,Pick one of your seeds to swap.,1
+10,217,cook,lax,24007,10,alchemy:make,Something changed while you were making it. Nothing was used.,8
+10,217,cook,lax,24007,10,craft:building,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+10,217,cook,lax,24007,10,craft:decor,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+10,217,cook,lax,24007,10,craft:garden,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",2
+10,217,cook,lax,24007,10,fight:pfb_play,You’re not hurt. Save the snack.,2
+10,217,cook,lax,24007,10,road:start,🛡️ The Warden: This door needs the Maizehollow and Mistmoor Seals. You hold # of #. Neares,2
+10,217,cook,lax,24007,10,shop:buy:decor,Closed for the day. Come back after you sleep (it opens at #:#).,2
+10,217,cook,lax,24007,10,shop:buy:florist,Closed for the day. Come back after you sleep (it opens at #:#).,1
+10,217,cook,lax,24007,10,shop:buy:seeds,"That one is not on your shelf yet. Flower crates. They come when Mistmoor Market is merry,",1
+10,217,cook,lax,24007,10,shop:buy:seeds,"That one is not on your shelf yet. The top shelf. ‘When the Maplewold thrives, or you’ve g",1
 10,218,cook,uncaring,24008,0,cook:make,You need a Kitchen in one of your gardens for that (garden level #).,1
 10,218,cook,uncaring,24008,0,garden:harvest_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
 10,218,cook,uncaring,24008,0,garden_more:extend,Extending the yard costs # Petals.,1
@@ -271,8 +616,22 @@ world,bot,role,profile,seed,day_from,action,reason,count
 10,218,cook,uncaring,24008,0,stop:act:hang_lanterns,That isn’t on offer here right now.,1
 10,218,cook,uncaring,24008,0,stop:act:hang_lanterns,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
 10,218,cook,uncaring,24008,0,stop:act:w2_dawn_carts,That isn’t on offer here right now.,2
+10,218,cook,uncaring,24008,10,cook:collect_all,No pot is ready yet.,5
+10,218,cook,uncaring,24008,10,cook:make,"All your pots are busy. Collect a finished one, or wait for a timer.",3
+10,218,cook,uncaring,24008,10,cook:make,You need a Kitchen in one of your gardens for that (garden level #).,1
+10,218,cook,uncaring,24008,10,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,2
+10,218,cook,uncaring,24008,10,fight:pfb_play,You’re not hurt. Save the snack.,1
+10,218,cook,uncaring,24008,10,garden:harvest_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+10,218,cook,uncaring,24008,10,garden:plant,Skipped # square: Soybean needs richer soil (fertility #). Add compost first.,1
+10,218,cook,uncaring,24008,10,garden:plant,Skipped # squares: Kidney Bean needs richer soil (fertility #). Add compost first.,1
+10,218,cook,uncaring,24008,10,garden:water_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",4
+10,218,cook,uncaring,24008,10,pantry:add_pantry,You need # × Timber Plank for a Pantry (Satchel → Crafting → Building makes Timber Planks),1
+10,218,cook,uncaring,24008,10,pantry:make,You need a Kitchen in one of your gardens for that (garden level #).,1
+10,218,cook,uncaring,24008,10,pantry:make,You need a 🫙 Pantry on a Kitchen first (🏠 Garden buildings → Kitchen).,2
 10,219,explorer,strict,24009,0,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,3
 10,219,explorer,strict,24009,0,fight:pfb_play,You’re not hurt. Save the snack.,8
 10,219,explorer,strict,24009,0,satchel:eat,⚠️ This would replace a stronger boost (Nimble +# for #.# hours more). Eat it again to swa,2
 10,219,explorer,strict,24009,0,shop:buy:seeds,"That one is not on your shelf yet. Not unpacked yet. Harvest two Maplewold staples, or len",1
 10,219,explorer,strict,24009,0,stop:act:hang_lanterns,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",2
+10,219,explorer,strict,24009,10,satchel:eat,"⚠️ This would replace a stronger boost (Charm +#, Sense +# for #.# hours more). Eat it aga",1
+10,219,explorer,strict,24009,10,stop:act:quiet_hour,You’re already full of energy and health.,3

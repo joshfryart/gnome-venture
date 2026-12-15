@@ -721,3 +721,14 @@ world,bot,role,profile,seed,first,day,clock,detail
 9,191,explorer,uncaring,21011,journey_step_help,44,12:45,
 9,183,gardener,strict,21003,calling_start,45,06:00,wayfinder
 9,187,cook,lax,21007,calling_start,45,06:00,thornblade
+9,195,mender,strict,21015,first_lair,45,18:27,
+9,195,mender,strict,21015,entered_lair,45,18:27,Smokecap Caldera
+9,195,mender,strict,21015,lair_boss_beaten,45,18:27,boss-lm-ca-4-lair-smokecap-caldera
+9,199,trader,lax,21019,calling_start,45,06:00,thornblade
+9,183,gardener,strict,21003,built_beehive,46,06:00,
+9,197,mender,uncaring,21017,level_30,46,02:55+1d,
+9,182,generalist,uncaring,21002,village_quest_start,47,18:40,ca-v23-orchiddell
+9,186,cook,strict,21006,calling_start,47,06:00,brewroot
+9,182,generalist,uncaring,21002,village_quest_step,48,11:25,ca-v23-orchiddell
+9,186,cook,strict,21006,left_start_region,49,15:28,to region 5
+9,186,cook,strict,21006,region_5,49,15:28,Windbottom
