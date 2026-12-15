@@ -733,3 +733,13 @@ world,bot,role,profile,seed,first,day,clock,detail
 9,186,cook,strict,21006,left_start_region,49,15:28,to region 5
 9,186,cook,strict,21006,region_5,49,15:28,Windbottom
 9,182,generalist,uncaring,21002,level_20,50,17:43,
+9,197,mender,uncaring,21017,journey_stage_area5,50,14:35,chapter 26
+9,186,cook,strict,21006,region_1,51,17:05,Honeybrook
+9,182,generalist,uncaring,21002,built_compost_bin,52,18:19,
+9,197,mender,uncaring,21017,stop_tier_2,52,07:10,Windburrow (area 5)
+9,198,trader,strict,21018,calling_start,52,06:00,brewroot
+9,181,generalist,lax,21001,village_quest_step,53,00:15+1d,ca-v23-orchiddell
+9,188,cook,uncaring,21008,calling_start,53,06:00,thornblade
+9,196,mender,lax,21016,level_30,53,17:27,
+9,180,generalist,strict,21000,level_20,55,17:10,
+9,182,generalist,uncaring,21002,journey_step_deliver,55,13:50,
