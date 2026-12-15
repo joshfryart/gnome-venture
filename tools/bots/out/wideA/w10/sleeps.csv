@@ -1338,3 +1338,15 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 10,216,cook,strict,24006,67,inn_pay,1300,21:40,74,104,A proper bed. A new day: energy full. Day 68  06:00 (+8 h 20 min) · ⚡ 74 → 104 (+30) · ❤️ ,100,104,104,ok
 10,217,cook,lax,24007,67,inn_pay,1570,02:10,29,99,A short night in a proper bed. A new day  with about 63% of a full rest. Day 68  06:00 (+3,63,62,62,ok
 10,218,cook,uncaring,24008,67,inn_chores,1345,22:25,37,93,A short night after the chores. A new day  with about 76% of a full rest. Day 68  06:00 (+,76,70,70,ok
+10,219,explorer,strict,24009,67,inn_pay,1145,19:05,47,87,A proper bed. A new day: energy full. Day 68  06:00 (+10 h 55 min) · ⚡ 47 → 87 (+40) · ❤️ ,100,87,87,ok
+10,200,trader,uncaring,21020,68,inn_chores,1495,00:55,93,92,A short night after the chores. A new day  with about 34% of a full rest. Day 69  06:00 (+,34,93,93,ok
+10,201,palkeeper,strict,21021,68,home_sleep,1209,20:09,74,97,You sleep soundly. A new day: energy full. Day 69  06:00 (+9 h 51 min) · ⚡ 74 → 97 (+23) ·,100,97,97,ok
+10,202,palkeeper,lax,21022,68,inn_pay,1450,00:10,88,88,A short night in a proper bed. A new day  with about 97% of a full rest. Day 69  06:00 (+5,97,88,88,ok
+10,203,palkeeper,uncaring,21023,68,inn_pay,1500,01:00,77,77,A short night in a proper bed. A new day  with about 83% of a full rest. Day 69  06:00 (+5,83,77,77,ok
+10,204,townsfolk,strict,21024,68,inn_pay,1185,19:45,80,80,A proper bed. A new day: energy full. Day 69  06:00 (+10 h 15 min) · ⚡ 80 → 80 (+0),100,80,80,ok
+10,205,townsfolk,lax,21025,68,inn_chores,1480,00:40,76,76,A short night after the chores. A new day  with about 38% of a full rest. Day 69  06:00 (+,38,76,76,ok
+10,206,townsfolk,uncaring,21026,68,inn_pay,1480,00:40,92,92,A short night in a proper bed. A new day  with about 88% of a full rest. Day 69  06:00 (+5,88,92,92,ok
+10,207,homebody,strict,21027,68,home_sleep,1160,19:20,92,92,You sleep soundly. A new day: energy full. Day 69  06:00 (+10 h 40 min) · ⚡ 92 → 92 (+0),100,92,92,ok
+10,208,homebody,lax,21028,68,home_sleep,1480,00:40,76,76,A short night in bed. A new day  with about 88% of a full rest. Day 69  06:00 (+5 h 20 min,88,76,76,ok
+10,209,homebody,uncaring,21029,68,home_sleep,1450,00:10,92,92,A short night in bed. A new day  with about 97% of a full rest. Day 69  06:00 (+5 h 50 min,97,92,92,ok
+10,210,generalist,strict,24000,68,inn_pay,1195,19:55,133,134,A proper bed. A new day: energy full. Day 69  06:00 (+10 h 5 min) · ⚡ 133 → 134 (+1),100,134,134,ok
