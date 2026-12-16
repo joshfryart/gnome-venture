@@ -721,3 +721,7 @@ world,bot,role,profile,seed,first,day,clock,detail
 12,248,cook,uncaring,27008,job_step_order,56,17:30,
 12,250,explorer,lax,27010,first_lair,56,10:00,
 12,250,explorer,lax,27010,entered_lair,56,10:00,Barrow of the Frost Toad
+12,240,generalist,strict,27000,compost_heap_fed,57,07:00,
+12,240,generalist,strict,27000,village_quest_step,57,15:14,ca-v22-frondthorpe
+12,244,gardener,lax,27004,region_2,57,17:25,Larkbrook
+12,246,cook,strict,27006,built_beehive,57,10:00,
