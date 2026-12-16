@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.0.05
+## 3.0.05 (2026-12-16)
 - **Do here is three jobs** (Josh, 2026-12-16: the stop list was too long). At every village and haven job place, "Do here" is now exactly one job for each bar of the stop: **Repair job** (as before), **Stock the larder** (Larder) and **Help a local** (Cheer), plus **Rest** (a nap, once a game day, counted toward the 2 naps a day), **Sleep at the inn** (Wayfarers' inn stops only, `stop_inn_petals` = 30 Petals) and, when its time comes, the stop's special. No switch. Plan: `claude/plan-stop-jobs-v2.md`.
   - **Larder**: 3 stages; each is bring 1-3 local goods, then a work day (energy, game time, stat check). Stage 3 fills the Larder bar for good.
   - **Cheer**: one named villager; find (hand over a thing, or search nearby once a day), lend a hand (work days), carry it to a named neighbouring stop and hand it over there. Stage 3 fills the Cheer bar for good.
@@ -11,7 +11,7 @@
   - Test: new `tests/stop_jobs_v2.sh` (in CI); the stop suites that listed the old menu were updated.
   - Act effects: a Cheer search (🔎), the Rest nap and the inn bed (💤) play their effect like the work days do; a job's day of work shows the job's own icon (🥫, 💛) instead of always the repair hammer (`assets/actfx.js`). Tests `leaf_scope` (the stop stall is now a market stop's tier 2 stall) and `actfx` (the jobs of a job place instead of the signature act) follow the new menu.
 
-## 3.0.04
+## 3.0.04 (2026-12-16, shipped inside the 3.0.05 zip)
 - **Trading is worth it** (Josh, 2026-12-16; bot runs: traders lost Petals at shops). Three changes, one switch (`trade_3004_open`), all numbers are admin settings. New file `includes/trade3004.php`; note `claude/trader-3004.md`.
   - **Orders for goods from other areas.** The townsfolk order board (not a new system) can now post a "far" order: a good that only another area's shops sell (not this town's area, not Mossbottom, which every gnome can reach). 30% of orders (`trade_far_order_pct`), 2 to 4 goods, pays 160% of the cheapest shelf price (`trade_far_pay_pct`; the old orders pay 150% of base price), plus the usual XP and friendship. Shown as "🧭 from Blossomreach". Pool: the 12 Blossomreach cut flowers plus the 70 area goods below.
   - **Trader rank.** Each far order you fill counts. 2 / 6 / 12 filled (`trade_rank1..3_orders`) = rank 1 / 2 / 3 = +10% / +20% / +30% (`trade_rank_step_pct`) on every sell price. There is no trader calling (the 6 callings are garden jobs and need mentor chapters), the 7-day stop perks are retired and Standing is per area, so the rank is earned by trading itself and needs no new column (counted from `npc_orders`). Shown as "+20% trader" on each sell tile and a line on the sell tab; the delivery prize says when you rank up.
