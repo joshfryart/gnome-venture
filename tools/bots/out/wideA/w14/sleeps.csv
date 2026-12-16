@@ -2102,3 +2102,5 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 14,280,explorer,lax,30010,107,inn_pay,1480,00:40,126,141,A short night in a proper bed. A new day  with about 88% of a full rest. Day 108  06:00 (+,88,126,126,ok
 14,281,explorer,uncaring,30011,107,home_sleep,1693,04:13,150,149,A short night in bed. A new day  with about 29% of a full rest. Day 108  06:00 (+1 h 47 mi,29,150,150,ok
 14,282,fighter,strict,30012,107,inn_pay,1146,19:06,766,836,A proper bed. A new day: energy full. Day 108  06:00 (+10 h 54 min) · ⚡ 766 → 836 (+70),100,836,836,ok
+14,283,fighter,lax,30013,107,home_sleep,1497,00:57,1126,1142,A short night in bed. A new day  with about 84% of a full rest. Day 108  06:00 (+5 h 3 min,84,1126,1126,ok
+14,284,fighter,uncaring,30014,106,inn_pay,2323,14:43,1155,1155,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,1155,1155,ok
