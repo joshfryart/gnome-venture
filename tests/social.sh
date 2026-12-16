@@ -32,12 +32,17 @@ echo "== hidden"; curl -s -b $A -c $A "$BASE/account.php" > /tmp/s.html; curl -s
 curl -s -b $A -c $A "$BASE/town.php?spot=$GREEN" -o /dev/null; curl -s -b $B -c $B "$BASE/town.php?spot=$GREEN" > /tmp/s.html; echo "  bloom sees sprout: $(grep -c 'Bramble' /tmp/s.html)"; echo -n "  wave: "; do_ $B -d do=wave -d to=$SID
 echo "== other town's place"; OTHER=$(db "SELECT id FROM town_spots WHERE region<>'$HERE' AND region<>'Mossbottom' AND kind='green' LIMIT 1"); dbx "UPDATE users SET town_hidden=0 WHERE id=$SID"
 curl -s -b $B -c $B -X POST $BASE/town.php --data-urlencode "csrf=$(csrf /tmp/s.html)" -d do=wave -d to=$SID -d spot=$OTHER -o /dev/null; curl -s -b $B "$BASE/town.php" | grep -oE 'flash err">[^<]*'
+# The legacy weekly favours (do=favour). Since v1.0.0 the board shows orders instead (orders_on=1, the default), and this section only passed while one
+# order happened to be a crop order worded like a favour; 3.0.04's far orders ("I miss Plum from ... Could you bring me 2?") took that one's place.
+# So the favours are switched on here for this section (the admin switch the game keeps for them), and the orders come back after it.
+dbx "INSERT OR REPLACE INTO settings (name,value) VALUES ('orders_on','0')"
 echo "== favours"; curl -s -b $A -c $A "$BASE/town.php?spot=$BOARD" > /tmp/s.html; echo "  before: $(grep -oE 'favours">.{0,0}|Nothing for you yet' /tmp/s.html | head -1)"
 NPC=$(db "SELECT n.id FROM npcs n JOIN town_spots t ON t.id=n.fav_spot_id WHERE t.region='$HERE' LIMIT 1"); dbx "INSERT OR REPLACE INTO npc_friends (user_id,npc_id,points,talks,gifts,known) VALUES ($SID,$NPC,25,0,0,'[]')"
-curl -s -b $A -c $A "$BASE/town.php?spot=$BOARD" > /tmp/s.html; ASK=$(grep -oE 'Could you bring me [0-9]+ × [^?]*' /tmp/s.html | head -1); echo "  ask: $ASK"
+curl -s -b $A -c $A "$BASE/town.php?spot=$BOARD" > /tmp/s.html; ASK=$(grep -oE 'Could you bring me [0-9]+ × [^?]*' /tmp/s.html | head -1); echo "  ask: $ASK"; [ -n "$ASK" ] || echo "FAIL favours: no favour on the board"
 QTY=$(echo "$ASK" | grep -oE '[0-9]+' | head -1); NAME=$(echo "$ASK" | sed 's/.*× //'); IID=$(db "SELECT id FROM items WHERE name='$NAME'"); echo -n "  without items: "
 curl -s -b $A -c $A -X POST $BASE/town.php --data-urlencode "csrf=$(csrf /tmp/s.html)" -d do=favour -d npc=$NPC -d spot=$BOARD -o /dev/null; curl -s -b $A -c $A "$BASE/town.php?spot=$BOARD" > /tmp/s.html; out
 dbx "INSERT OR IGNORE INTO user_items (user_id,item_id,qty) VALUES ($SID,$IID,0)"; dbx "UPDATE user_items SET qty=$QTY WHERE user_id=$SID AND item_id=$IID"; echo -n "  with items: "
-curl -s -b $A -c $A -X POST $BASE/town.php --data-urlencode "csrf=$(csrf /tmp/s.html)" -d do=favour -d npc=$NPC -d spot=$BOARD -o /dev/null; curl -s -b $A -c $A "$BASE/town.php?spot=$BOARD" > /tmp/s.html; out; echo "  board says: $(grep -oE 'Done this week' /tmp/s.html | head -1)"
+curl -s -b $A -c $A -X POST $BASE/town.php --data-urlencode "csrf=$(csrf /tmp/s.html)" -d do=favour -d npc=$NPC -d spot=$BOARD -o /dev/null; curl -s -b $A -c $A "$BASE/town.php?spot=$BOARD" > /tmp/s.html; out; DONE=$(grep -oE 'Done this week' /tmp/s.html | head -1); echo "  board says: $DONE"; [ -n "$DONE" ] || echo "FAIL favours: delivered favour not marked done"
 dbx "UPDATE user_items SET qty=qty+$QTY WHERE user_id=$SID AND item_id=$IID"; echo -n "  again: "; curl -s -b $A -c $A -X POST $BASE/town.php --data-urlencode "csrf=$(csrf /tmp/s.html)" -d do=favour -d npc=$NPC -d spot=$BOARD -o /dev/null; curl -s -b $A -c $A "$BASE/town.php?spot=$BOARD" > /tmp/s.html; out
+dbx "INSERT OR REPLACE INTO settings (name,value) VALUES ('orders_on','1')"
 echo "== php errors"; grep -iE 'fatal|warning|notice|deprecated' /tmp/soc-php.log || echo "(none)"
