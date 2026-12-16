@@ -746,3 +746,19 @@ world,bot,role,profile,seed,first,day,clock,detail
 12,257,mender,uncaring,27017,level_30,63,10:26,
 12,259,trader,lax,27019,trader_dry_for_order,63,07:09,
 12,259,trader,lax,27019,trader_buy_for_order,63,07:09,
+12,256,mender,lax,27016,made_rope,64,07:15,rope-cottongrass
+12,242,generalist,uncaring,27002,journey_step_deliver,65,20:41,
+12,242,generalist,uncaring,27002,job_step_finish,65,21:51,
+12,243,gardener,strict,27003,region_2,65,18:00,Larkbrook
+12,242,generalist,uncaring,27002,compost_heap_fed,66,21:42,
+12,249,explorer,strict,27009,first_lair,66,18:10,
+12,249,explorer,strict,27009,entered_lair,66,18:10,Barrow of the Frost Toad
+12,258,trader,strict,27018,calling_start,66,06:00,wayfinder
+12,256,mender,lax,27016,level_30,67,14:27,
+12,256,mender,lax,27016,stop_tier_2,68,00:31+1d,Larkden (area 5)
+12,255,mender,strict,27015,stop_tier_1,69,12:34,Windburrow (area 5)
+12,255,mender,strict,27015,stop_tier_2,69,18:38,Windburrow (area 5)
+12,259,trader,lax,27019,calling_start,70,06:00,rootwarden
+12,259,trader,lax,27019,region_5,70,06:58,Windbottom
+12,251,explorer,uncaring,27011,village_quest_start,72,07:28,nwe-v41-froststead
+12,249,explorer,strict,27009,level_20,73,10:27,

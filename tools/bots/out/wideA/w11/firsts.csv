@@ -739,3 +739,11 @@ world,bot,role,profile,seed,first,day,clock,detail
 11,228,trader,strict,24018,trader_buy_for_order,106,06:00,
 11,228,trader,strict,24018,trader_order_dried,107,06:00,
 11,234,townsfolk,strict,24024,level_20,107,06:50,
+11,220,explorer,lax,24010,level_30,114,21:20,
+11,227,mender,uncaring,24017,seal_5,116,16:26,Standing 78.3
+11,227,mender,uncaring,24017,seals_for_tier3,116,16:26,day 116
+11,227,mender,uncaring,24017,region_3,116,20:34,Shoreford
+11,227,mender,uncaring,24017,first_tier3_area,116,20:34,Shoreford (area 3)
+11,229,trader,lax,24019,trader_dry_for_order,119,06:55,
+11,229,trader,lax,24019,trader_buy_for_order,119,06:55,
+11,229,trader,lax,24019,job_step_order,119,07:05,
