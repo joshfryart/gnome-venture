@@ -2931,3 +2931,4 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 12,256,mender,lax,27016,147,inn_pay,1551,01:51,195,195,A short night in a proper bed. A new day  with about 69% of a full rest. Day 148  06:00 (+,69,195,195,ok
 12,257,mender,uncaring,27017,147,inn_pay,1717,04:37,183,190,A short night in a proper bed. A new day  with about 23% of a full rest. Day 148  06:00 (+,23,183,183,ok
 12,258,trader,strict,27018,147,inn_pay,1170,19:30,132,132,A proper bed. A new day: energy full. Day 148  06:00 (+10 h 30 min) · ⚡ 132 → 132 (+0),100,132,132,ok
+12,259,trader,lax,27019,147,inn_pay,1440,00:00,125,125,A proper bed. A new day: energy full. Day 148  06:00 (+6 h) · ⚡ 125 → 125 (+0) · ❤️ +2 hea,100,125,125,ok
