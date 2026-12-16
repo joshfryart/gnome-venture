@@ -498,6 +498,7 @@ function stop_job2_work(array $u, array $loc, string $bar, int $opt): array
             $left = (int)ceil(($jp['units_need'] - $units) / 2);
             $lines[] = STOP_JOBS2_NAME[$bar][0] . ' ' . stop_say((string)$stage['title'], $loc, $folk) . ': ' . ($ok ? 'good work, it goes well.' : 'slow going, but it all counts.') . ($got ? ' (' . implode(', ', $got) . ')' : '');
             if ($bonus !== '') $lines[] = $bonus;
+            if (($rl = stop_job_miss_replay($uid, $lid, $mkAct, stop_job2_act($bar, 'work'), $ok)) !== '') $lines[] = $rl;   // says_it_back_twice, the_baboon_has_your_towel
             foreach (mark_job_charges($uid, $mkAct ?? []) as $ml) $lines[] = '🏅 ' . $ml;
             if ($bar === 'cheer') foreach (mark_job_charges($uid, $mkAct ?? [], 'signature') as $ml) $lines[] = '🏅 ' . $ml;   // the signature act is gone from Do here: its A3 gifts (slot=signature) fire on the Cheer help instead
             if ($units < $jp['units_need']) {
@@ -649,7 +650,16 @@ function stop_job2_rest(array $u, array $loc): array
         if ($st['why_not'] !== null) throw new UserError($st['why_not']);
         if (!($r = game_nap($uid))) throw new UserError('Something stirred. Try again.');
         stop_job_log($u, $lid, 'stop_rest', 'nap ' . (int)($r['nap'] ?? 1));
-        return [gclock_nap_text($r, 'You nap a while at ' . $loc['name'])];
+        $lines = [gclock_nap_text($r, 'You nap a while at ' . $loc['name'])];
+        // lasting marks: the nap is the stop's rest act (the "first rest act" and "first act of the day" perks: a gift, 1 more energy, coins)
+        $mk = mark_ctx_act($loc, ['slug' => 'stop_rest', 'kind' => 'rest', 'name' => 'Rest', 'blurb' => 'a nap', 'energy' => 0], 0);
+        if ($mk) {
+            $mk['slug'] = 'stop_rest';
+            [, $ml] = mark_act_charges($uid, $mk, 0);
+            $coins = mark_coins_on($uid, 'first_act_of_a_kind_at_the_stop', $mk) + mark_coins_on($uid, 'first_rest_act_at_the_stop', $mk);
+            $lines = array_merge($lines, array_map(fn($x) => '🏅 ' . $x, $ml), $coins > 0 ? [mark_coins_line($coins)] : []);
+        }
+        return $lines;
     });
     return [$ok, $ok ? stop_job_text($lines) : $lines[0]];
 }

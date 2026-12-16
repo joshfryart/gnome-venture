@@ -23,7 +23,7 @@ const MARK_FLAG_FX = [
     'measured_twice' => ['stop_check', 'mkf_roll_needed'],
     'rehung_echo_bell' => ['stop_check', 'mkf_stat_bonus'],
     'seen_through_clear_glass' => ['stop_act', 'mkf_never_done'],
-    'a_story_from_the_spider' => ['stop_act', 'mkf_lore_unheard'],
+    'a_story_from_the_spider' => ['stop_act|job_card', 'mkf_lore_unheard'],
     'sees_itself_in_obsidian' => ['stop_act', 'mkf_bar_points'],
     'reads_the_leaves' => ['stop_act', 'mkf_best_for_lowest'],
     'the_hollow_tells_you_twice' => ['stop_act', 'mkf_rest_gives'],
@@ -300,6 +300,12 @@ function mkf_never_done(int $uid, array $p, array $ctx): array
 
 function mkf_lore_unheard(int $uid, array $p, array $ctx): array
 {
+    if (($ctx['job'] ?? '') === 'cheer') {   // 3.0.05 stop jobs v2: the web sits on the Help a local card of a stop until a help step was done there
+        $loc = (int)($ctx['loc']['id'] ?? 0);
+        if ($loc < 1 || q_val("SELECT 1 FROM stop_log WHERE user_id = ? AND location_id = ? AND act IN ('jobc_bring', 'jobc_search', 'jobc_work', 'jobc_deliver') LIMIT 1", [$uid, $loc])) return [];
+        require_once __DIR__ . '/items.php';
+        return ['tag' => ico_drop('spider-web', '🕸️') . ' not tried yet'];
+    }
     $a = $ctx['a'] ?? [];
     $slug = (string)($a['slug'] ?? '');
     $sig = ($a['job_slot'] ?? '') === 'signature';   // stop jobs: a job place's own act (stop_job_pool marks it; never set with stop_jobs_on 0, at a market town or the hub)

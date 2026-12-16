@@ -422,6 +422,7 @@ function local_job_block(array $u, array $loc, array $s, string $back = '', stri
         . '<p class="jobp-head"><b class="jobp-thing">' . e(($s['icon'] ?? '🔨') . ' ' . (($s['job'] ?? 'repairs') === 'repairs' ? ucfirst((string)$s['thing']) : (string)$s['name'])) . '</b> <span class="chip jobp-stage">' . e(local_job_stage_text($s)) . '</span>'
         . ($s['landmark'] && !$s['done'] ? '' : ' <span class="jobp-pips" aria-hidden="true">' . $pips . '</span>') . '</p>'
         . (($s['story'] ?? '') !== '' ? '<p class="help jobp-story">' . e((string)$s['story']) . '</p>' : '')
+        . (($s['job'] ?? '') === 'cheer' && ($web = mark_flag_fx((int)$u['id'], 'job_card', ['u' => $u, 'loc' => $loc, 'job' => 'cheer'])['tag']) ? '<p class="help mkf-tags">' . implode(' ', $web) . '</p>' : '')   // a_story_from_the_spider
         . ($msg !== '' ? '<p class="vmsg ' . ($ok ? 'ok' : 'err') . ' doresult" role="status">' . e($msg) . '</p>' : '');
     foreach ($s['notes'] as $n) if ($msg === '' || !str_contains($msg, (string)$n)) $h .= '<p class="help jobp-note">' . e((string)$n) . '</p>';
     if ($key === 'done') return $h . '<p class="jobp-done dodone">✔ ' . e((string)$s['done_line']) . '</p></div>';

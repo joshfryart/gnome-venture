@@ -466,6 +466,19 @@ function stop_job_round_ready(int $uid, array $loc): bool
     return stop_job_step_today($uid, $lid);
 }
 
+/**
+ * Lasting marks (says_it_back_twice, the_baboon_has_your_towel; trig lost_signature_replay): a missed work session of any job at the perk's own stop
+ * can be worked again today. Takes the charge, frees today's log row of the act, and returns the line ('' when nothing happens). Inside the session's transaction.
+ */
+function stop_job_miss_replay(int $uid, int $lid, ?array $mkAct, string $act, bool $ok): string
+{
+    if ($ok || !$mkAct) return '';
+    $mkAct['slot'] = array_values(array_unique(array_merge((array)($mkAct['slot'] ?? []), ['signature'])));
+    if (!mark_signature_replay($uid, $mkAct)) return '';
+    q('DELETE FROM stop_log WHERE user_id = ? AND location_id = ? AND act = ? AND day = ?', [$uid, $lid, $act, gclock_my_date()]);
+    return '🔁 You can work again today (a lasting mark).';
+}
+
 /** Log a job step (stop_log keeps UNIQUE (user, stop, visit_key, act): a later one in the same visit is "<visit>#2", as stop_do does). */
 function stop_job_log(array $u, int $lid, string $act, string $note): void
 {
@@ -711,6 +724,7 @@ function stop_job_work(array $u, array $loc, int $opt): array
         $left = (int)ceil(($jp['units_need'] - $units) / 2);
         $lines[] = '🔨 ' . $title . ': ' . ($ok ? 'good work, it goes well.' : 'slow going, but it all counts.') . ($got ? ' (' . implode(', ', $got) . ')' : '');
         if ($bonus !== '') $lines[] = $bonus;
+        if (($rl = stop_job_miss_replay($uid, $lid, $mkAct, 'job_work', $ok)) !== '') $lines[] = $rl;
         foreach (mark_job_charges($uid, $mkAct) as $ml) $lines[] = '🏅 ' . $ml;   // lasting marks: a daily gift that names the job's work day (data/stop_perks_jobs.txt, slot=job)
         if ($units < $jp['units_need']) {
             $lines[] = $left === 1 ? 'One more day of work should finish this stage.' : 'About ' . $left . ' more days of work for this stage.';
