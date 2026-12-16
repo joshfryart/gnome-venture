@@ -1,7 +1,7 @@
 # Gnome Venture: LIVE TO-DO (open items only; reviewed for stale 2026-12-08; main = 3.0.03 (2026-12-15, head `74186df5`); LIVE is on 3.0.00 (Josh installed it 2026-12-08, "seems ok for now"); test server: last known 2.9.97 (2026-12-05), 3.0.00 not confirmed there). History: `claude/todo_history.md`
 
 Rules: add new items here only. Tick or delete when done, and MOVE finished blocks to `claude/todo_history.md` (newest on top). STANDING RULE (Josh, 2026-11-05): after every change or release, update this file. Items marked (2.7.x) were carried from older lists and not re-verified: check before building.
-## NEXT VERSION NUMBER: after 3.0.03 comes 3.0.04.
+## NEXT VERSION NUMBER: 3.0.04 in progress on `claude/stop-acts-179695680723189` (nap limit 2/day, lair drops, trading: far orders + trader rank + far buy-back + 70 area-only goods at 2x). Then 3.0.05.
 ## Latest: 3.0.03 (2026-12-15, branch `claude/stop-acts-179695680723189`, CI green on `fd95d7f5`, on main `74186df5`): portrait phone dock switch (Account), Perks here sheet compact. Zip `releases/GnomeVenture-3.0.03-web-update.zip` (slim, needs 3.0.02+). Josh: dock_portrait_off added to RETRY_SUITES by its author.
 ## Previous: 3.0.02 (2026-12-15, on main `42da9213`). Zip `releases/GnomeVenture-3.0.02-web-update.zip` (needs 3.0.01+).
 
