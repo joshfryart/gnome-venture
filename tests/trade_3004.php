@@ -41,6 +41,7 @@ foreach ($areas as $a) {
 }
 ok('no area-only good is sold in Mossbottom', !array_filter($all, fn($i) => isset($homes[$i]['hub'])));
 ok('70 area-only goods in all', count($all) === 70, (string)count($all));
+ok('area-only goods cost at least 2x base on the shelf (dear on purpose: buying does not replace growing)', $all && !array_filter($all, fn($i) => (int)q_val('SELECT MIN(price_min) FROM shop_stock WHERE item_id = ?', [$i]) < 2 * (int)q_val('SELECT base_price FROM items WHERE id = ?', [$i])));
 $before = (int)q_val('SELECT COUNT(*) FROM shop_stock');
 ok('the boot step data is idempotent (adds nothing twice)', trade_area_goods_ensure() === 0 && (int)q_val('SELECT COUNT(*) FROM shop_stock') === $before);
 $gone = (int)$all[0]; q('DELETE FROM shop_stock WHERE item_id = ?', [$gone]); $gs = (int)q_val("SELECT id FROM shops WHERE slug = 'na-seed-market'");

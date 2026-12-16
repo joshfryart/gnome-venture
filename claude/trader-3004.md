@@ -20,7 +20,7 @@ Crop, no shop sells it (Horseradish-like, base 36): 17 -> 22 at rank 3, never ab
 Off switch: `trade_3004_open` = 0 restores old prices and orders.
 
 ## 4. Area goods (each area's seed market sells 5 only it sells)
-Data `includes/data/area_goods.txt`; shop `<code>-seed-market`; shelf 1.1x-1.4x base (price_min = ceil 1.1 x base). All existing crops of that area (produce); none sold in Mossbottom or in another shop. `trade_area_goods_ensure()`: fresh worlds via `import_catalog()`, old worlds via boot step `trade_area_goods` (once; skips an item already on any shelf, so admin stock stays).
+Data `includes/data/area_goods.txt`; shop `<code>-seed-market`; shelf 2.0x-2.4x base (price_min = 2 x base; Josh 2026-12-16: dear on purpose, so buying does not replace growing). All existing crops of that area (produce); none sold in Mossbottom or in another shop. `trade_area_goods_ensure()`: fresh worlds via `import_catalog()`, old worlds via boot step `trade_area_goods` (once; skips an item already on any shelf, so admin stock stays).
 Base price in brackets.
 | Area | Goods |
 |---|---|

@@ -132,8 +132,8 @@ function trade_area_goods_ensure(): int
             $it = q_one('SELECT id, base_price, rarity FROM items WHERE slug = ?', [$slug]);
             if (!$it || q_val('SELECT 1 FROM shop_stock WHERE item_id = ?', [$it['id']])) continue;
             $p = max(1, (int)$it['base_price']);
-            db_insert('shop_stock', ['shop_id' => $shop, 'item_id' => $it['id'], 'price_min' => max(1, (int)ceil($p * 1.1)), 'price_max' => (int)ceil($p * 1.4),
-                'max_stock' => 6, 'restock_chance' => max(20, 100 - (int)$it['rarity']), 'current_stock' => 3, 'current_price' => $p]);
+            db_insert('shop_stock', ['shop_id' => $shop, 'item_id' => $it['id'], 'price_min' => max(1, (int)ceil($p * 2.0)), 'price_max' => (int)ceil($p * 2.4),
+                'max_stock' => 6, 'restock_chance' => max(20, 100 - (int)$it['rarity']), 'current_stock' => 3, 'current_price' => 2 * $p]);
             $n++;
         }
     }
