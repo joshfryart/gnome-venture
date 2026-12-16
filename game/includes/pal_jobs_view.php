@@ -3,7 +3,7 @@ declare(strict_types=1);
 /**
  * Pal Jobs, the page parts as functions: the same markup paljobs.php shows (ledger, pals at home, one job post), so the Pal Yard picture (palyard.php)
  * puts the REAL job forms in its site popovers instead of copying them. Logic stays in pal_jobs.php; the POST handler stays in paljobs.php.
- *   $c = pjv_ctx($u, 'yard'|'')   (settles jobs, reads everything the parts need)   then   pjv_ledger($c), pjv_home($c), pjv_post($c, 'garden'|'trip'|'delve'|'station')
+ *   $c = pjv_ctx($u, 'yard'|'')   (settles jobs, reads everything the parts need)   then   pjv_ledger($c), pjv_home($c), pjv_post($c, 'garden'|'trip'|'delve'|'station'|'shop')
  * With $from = 'yard' every form also posts back=palyard, and paljobs.php sends the gnome back to the picture afterwards.
  */
 require_once __DIR__ . '/puzzles.php';
@@ -77,7 +77,8 @@ $recallBox = function (array $j) use ($bk): string {
 };
 $kindTxt = ['garden' => '🪴 Garden', 'trip' => '🧺 Gathering', 'delve' => '🕳️ Delve', 'station' => '🍳 Station'];
 $stationList = pj_station_list();
-$jobLine = fn(array $j): string => match ($j['kind']) {
+$shopStops = pj_shop_stops($uid);   // 3.0.06: stops with a shop you have started mending
+$jobLine = fn(array $j): string => ($j['tool'] ?? '') === 'shop' ? ((string)(json_decode((string)$j['result'], true)['obj'] ?? 'a shop') . ' in ' . (string)(json_decode((string)$j['result'], true)['town'] ?? 'town') . ' · ' . (int)(json_decode((string)$j['result'], true)['hours'] ?? 0) . ' h shift') : match ($j['kind']) {
     'garden' => ($plotName[(int)$j['plot_id']] ?? 'a garden') . ' · ' . strtolower(pj_garden_task_text((int)$j['plot_id'])),   // v2.3.3: works after your hired help
     'trip' => (LANDSCAPES[(string)$j['target']][1] ?? $j['target']) . ' · ' . (TOOL_TYPES[(string)$j['tool']][0] ?? $j['tool']) . ' · ' . pj_ago(ts($j['ends_at']) - ts($j['started_at'])),
     'delve' => ($delveName[(int)$j['target']] ?? 'a delve') . ((int)$j['potions'] ? ' · ' . (int)$j['potions'] . ' potion' . ((int)$j['potions'] > 1 ? 's' : '') : ''),
@@ -93,6 +94,7 @@ $posts = [
     'garden' => ['🪴', 'Tend a garden', gclock_on() ? '1, 3 or 7 sleeps, or full time' : '1, 3 or 7 days', gclock_on() ? 'Pick a job (water, weed, pests, harvest, plant). The pal works while you sleep.' : 'Waters, weeds and harvests while you are away. Works after your hired help, on whatever is still undone.', 'Pays Gardening XP', 'g', '🪴 Gardening', 'Higher Gardening: more visits and extra crops.'],
     'trip' => ['🧺', 'Gathering trip', $gc ? '1, 3 or 8 game hours' : '1, 3 or 8 hours', 'Pick a land and a tool. The pal brings back what it finds.', 'Pays finds and Adventuring XP', 'a', '🧭 Adventuring', 'Higher Adventuring: more finds, more rares. Unused potions come back.'],
     'station' => ['🍳', 'Man a station', ($gc ? '1, 3 or 8 game hours' : '1, 3 or 8 hours') . ', or full time (Kitchen, Pantry)', 'One pal tends a whole crafting station (Kitchen, Tool Shed ...): it starts whatever it can, favouring recipes you have not made yet, or only the recipes you pick (up to 5). No energy, but slower than you: one make per 60 minutes, faster as its Crafting skill grows. Cooking is passive and ' . ($gc ? 'runs on game time (the pal works at 6am game time)' : 'runs in real time') . ': a pal on the whole Kitchen keeps every free pot cooking (new dishes first, from anything in your satchel), checking every 10 ' . ($gc ? 'game ' : '') . 'minutes, for 1, 3 or 8 ' . ($gc ? 'game ' : '') . 'hours or full time until you call it home; “pots to leave free” keeps some for you. A pal on one object holds just one pot. Pick the dish on a pot in your Kitchen.', 'Ingredients taken now (other stations); XP split: half to you, half to the pal', 'c', '🍳 Crafting', 'Other stations: one pal each. Cooking: one pal per free pot. Only recipes you know.'],
+    'shop' => ['🏪', 'Work a shop', '1, 3 or 8 hours', 'Pick a town where you have started mending. The pal minds its shop and earns Petals, more the better the town is mended.', 'Pays Petals and Crafting XP', 'c', '🛠️ Crafting', 'One pal a town. Higher Crafting: better pay. Counts toward your pals’ shifts for the day.'],
     'delve' => ['🕳️', 'Re-run a cleared delve', 'Once a day per delve', 'Five rooms against the delve’s level. The chest pays about 60% of a real clear.', 'No first-clear bonus', 'a', '🧭 Adventuring', 'Risky below Adventuring ' . PJ_DELVE_SAFE . ': pack potions. Unused potions come back.'],
 ];
 $stSt = craft_stations($uid);
@@ -105,11 +107,14 @@ if ($stOk) foreach (array_unique(array_map(fn($k) => explode(':', $k)[0], array_
         foreach ($rl2 as $rid => $rr) { $stRecipes[$rid]['r'] = $rr; $stRecipes[$rid]['st'][] = $sk2; }
     }
 }
-$blocked = function (string $kind) use ($stOk, $left, $maxAway, $runsLeft, $tools, $delves, $ranToday, $plots, $home, $tripLands): string {
+$blocked = function (string $kind) use ($uid, $shopStops, $stOk, $left, $maxAway, $runsLeft, $tools, $delves, $ranToday, $plots, $home, $tripLands): string {
     if ($left < 1) return 'All ' . $maxAway . ' jobs are taken. Collect one first.';
-    if (!in_array($kind, ['garden', 'station'], true) && $runsLeft < 1) return 'Your pals have done enough trips and delves for today (' . pj_runs_per_day() . ').';
+    if (!in_array($kind, ['garden', 'station', 'shop'], true) && $runsLeft < 1) return 'Your pals have done enough trips and delves for today (' . pj_runs_per_day() . ').';
     if ($kind === 'garden' && !$plots) return 'Pals tend your gardens. Start one first.';
     if ($kind === 'station' && !$stOk) return 'You need a Kitchen or Tool Shed (or another crafting building) first.';
+    if ($kind === 'shop' && !$shopStops) return 'Start mending a town with a shop first: repair, stock the larder or cheer someone up there.';
+    if ($kind === 'shop' && !array_filter($shopStops, fn($s) => !$s['busy'])) return 'A pal is working in every town you have started mending.';
+    if ($kind === 'shop' && pj_shop_today($uid) >= pj_shop_per_day()) return 'Your pals have minded enough shops today (' . pj_shop_per_day() . ').';
     if ($kind === 'station' && $left < 1) return 'All jobs are taken. Collect one first.';
     if ($kind === 'trip' && !$tools) return 'Trips need a gathering tool in your satchel.';
     if ($kind === 'trip' && !$tripLands) return 'None of your tools can gather anywhere yet.';
@@ -193,7 +198,7 @@ function pjv_ledger(array $c): string
         <li class="pjrow pj-<?= e($j['kind']) ?><?= $ready ? ' is-ready' : '' ?>"<?= !$ready && !$gc && $j['kind'] !== 'garden' && empty($r['full']) ? ' data-pj-start="' . $t0 . '" data-pj-end="' . $t1 . '"' : '' ?>>
           <?= ppal_img($p['key'], '', 'ppalimg pjimg', 44) ?>
           <div class="pjwho"><b><?= e($p['name']) ?></b>
-            <small><?= $kindTxt[$j['kind']] ?? '' ?> · <?= $ready ? 'back home' . (!empty($r['fainted']) ? ' (ran out of HP)' : '') : e($jobLine($j)) ?></small></div>
+            <small><?= ($j['tool'] ?? '') === 'shop' ? '🏪 Shop' : ($kindTxt[$j['kind']] ?? '') ?> · <?= $ready ? 'back home' . (!empty($r['fainted']) ? ' (ran out of HP)' : '') : e($jobLine($j)) ?></small></div>
           <div class="pjact">
             <?php if ($ready): ?>
             <span class="pjeta">Ready</span>
@@ -332,6 +337,9 @@ function pjv_post(array $c, string $kind): string
             <?= $seg('hours', 'Hours', PJ_TRIP_HOURS, 3, fn($h) => $h . ' h') ?>
             <?= $potionField('trip') ?>
             <?php if ($lucky > 0): ?><label class="pjluck"><input type="checkbox" name="luck" value="1"> <span>🍀 Pack a Lucky Draught (Luck +<?= ALCHEMY_LUCK_PAL ?> for the trip, you have <?= $lucky ?>)</span></label><?php endif; ?>
+            <?php elseif ($kind === 'shop'): ?>
+            <div class="pjfield"><label for="pjshop">Town</label><select id="pjshop" name="shop"><?php foreach ($shopStops as $ss): ?><option value="<?= (int)$ss['lid'] ?>"<?= $ss['busy'] ? ' disabled' : '' ?>><?= e($ss['shop'] . ' · ' . $ss['town']) ?><?= $ss['busy'] ? ' · pal working' : '' ?></option><?php endforeach; ?></select></div>
+            <?= $seg('hours', 'Hours', PJ_TRIP_HOURS, 8, fn($h) => $h . ' h') ?>
             <?php elseif ($kind === 'station'): ?>
             <div class="pjfield"><label for="pjstation">Station</label><select id="pjstation" name="station" data-pj-gstation><?php foreach ($stOk as $sv => [$sa, $so]): ?><option value="<?= e($sv) ?>"<?= (string)($_GET['station'] ?? '') === $sv ? ' selected' : '' ?>><?= e($sa . ' · ' . $so) ?></option><?php endforeach; ?></select></div>
             <fieldset class="pjfield pjseg"><legend>Make</legend><div class="pjsegs"><label><input type="radio" name="mode" value="all" checked><span>Everything it can</span></label><label><input type="radio" name="mode" value="chosen"><span>Chosen recipes</span></label></div></fieldset>
@@ -348,7 +356,7 @@ function pjv_post(array $c, string $kind): string
             <?= $potionField('delve') ?>
             <?php endif; ?>
             <p class="pjhint muted"><?= e($why) ?></p>
-            <p class="pjback" data-pj-back<?= $gc ? ' data-pj-game' : '' ?> aria-live="polite"><?= $kind === 'garden' ? 'Back when the days are up.' : ($kind === 'trip' ? ($gc ? 'Back when the game hours are up (pals work at 6am), sooner if HP runs out.' : 'Back when the hours are up, sooner if HP runs out.') : ($kind === 'station' ? 'Back when the shift ends; the makes wait for you.' : ($gc ? 'Back in about an hour of game time.' : 'Back in about an hour.'))) ?></p>
+            <p class="pjback" data-pj-back<?= $gc ? ' data-pj-game' : '' ?> aria-live="polite"><?= $kind === 'garden' ? 'Back when the days are up.' : ($kind === 'trip' ? ($gc ? 'Back when the game hours are up (pals work at 6am), sooner if HP runs out.' : 'Back when the hours are up, sooner if HP runs out.') : ($kind === 'shop' ? 'Back when the shift ends; the pay waits for you.' : ($kind === 'station' ? 'Back when the shift ends; the makes wait for you.' : ($gc ? 'Back in about an hour of game time.' : 'Back in about an hour.')))) ?></p>
             <button class="btn pjsend" data-pj-send>Send</button>
           </div>
         </form>

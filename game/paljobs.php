@@ -31,7 +31,7 @@ if (is_post()) {
     $jobPal = $do === 'collect' ? (string)q_val('SELECT pal_uid FROM ppal_jobs WHERE id = ? AND user_id = ?', [(int)($_POST['job'] ?? 0), $uid]) : '';
     // v2.3.94: several pals at once. Ticked pals (pals[]) get the same job; each send still checks its own rules (slots, runs per day, one gardener per garden, one re-run per delve per day).
     $picked = array_values(array_unique(array_filter(array_map('strval', array_merge((array)($_POST['pals'] ?? []), $pal !== '' ? [$pal] : [])), fn($x) => $x !== '')));
-    if (in_array($do, ['send_garden', 'send_trip', 'send_delve', 'send_station'], true) && count($picked) > 0) {
+    if (in_array($do, ['send_garden', 'send_trip', 'send_delve', 'send_station', 'send_shop'], true) && count($picked) > 0) {
         $sent = 0; $why = [];
         $ov = (array)($_POST['over'] ?? []);   // over[<pal>][plot|land|tool|delve]: this pal's own pick; empty = the job's default
         $pick = fn(string $pu, string $k, $dflt) => (is_array($ov[$pu] ?? null) && is_string($ov[$pu][$k] ?? null) && $ov[$pu][$k] !== '') ? $ov[$pu][$k] : $dflt;
@@ -40,6 +40,7 @@ if (is_post()) {
                 'send_garden' => gclock_on() ? pj_crew_send_post($u, $pu, (int)$pick($pu, 'plot', $_POST['plot'] ?? 0), $unq) : pj_garden_send($u, $pu, (int)$pick($pu, 'plot', $_POST['plot'] ?? 0), (int)($_POST['days'] ?? 0), $unq),
                 'send_trip' => pj_trip_send($u, $pu, (string)$pick($pu, 'land', $_POST['land'] ?? ''), (string)$pick($pu, 'tool', $_POST['tool'] ?? ''), (int)($_POST['hours'] ?? 0), $pots, $unq, !empty($_POST['luck']), $potMore),
                 'send_station' => (function () use ($u, $pu, $unq, $pick): array { [$ar, $ob] = array_pad(explode(':', (string)$pick($pu, 'station', $_POST['station'] ?? ''), 2), 2, ''); return pj_station_send($u, $pu, $ar, $ob, (string)($_POST['mode'] ?? 'all'), (array)($_POST['recipes'] ?? []), (int)($_POST['hours'] ?? 0), $unq, (int)($_POST['keep'] ?? 0)); })(),
+                'send_shop' => pj_shop_send($u, $pu, (int)($_POST['shop'] ?? 0), (int)($_POST['hours'] ?? 0), $unq),
                 default => pj_delve_send($u, $pu, (int)$pick($pu, 'delve', $_POST['delve'] ?? 0), $pots, $unq, $potMore),
             };
             $pn = (string)(pj_pal($uid, $pu)['name'] ?? 'A pal');

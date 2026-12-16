@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.0.06 (unreleased)
+- **Pal shop shifts.** A pal can mind the NPC shop of a town where you have started mending (any of Repairs, Larder or Cheer above 0) and earns Petals: a new "Work a shop" job on the Pal Jobs page, 1, 3 or 8 hours, one pal a town. Built into the station framework (job kind station, tool `shop`, target `shop:<town>`), so settle, recall (half the pay so far, from 10%) and collect work as for any shift; it counts toward `pj_stations_per_day` and has its own cap `pj_shop_per_day` (2). Pay per hour = `pj_shop_base` (6) + mending points (sum of the three bars, 0 to 300) x `pj_shop_mend` (3) / 100, then +`pj_shop_level_pct` (3) % per pal Crafting level above 1; an 8 h shift pays about 55 to 150 Petals. Pal earns `pj_shop_xp_hour` (4) Crafting XP an hour. Test `tests/pal_shop.sh` (in CI); bots try it (`tools/bots/COVERAGE.md`).
+
 ## 3.0.05 (2026-12-16)
 - **Do here is three jobs** (Josh, 2026-12-16: the stop list was too long). At every village and haven job place, "Do here" is now exactly one job for each bar of the stop: **Repair job** (as before), **Stock the larder** (Larder) and **Help a local** (Cheer), plus **Rest** (a nap, once a game day, counted toward the 2 naps a day), **Sleep at the inn** (Wayfarers' inn stops only, `stop_inn_petals` = 30 Petals) and, when its time comes, the stop's special. No switch. Plan: `claude/plan-stop-jobs-v2.md`.
   - **Larder**: 3 stages; each is bring 1-3 local goods, then a work day (energy, game time, stat check). Stage 3 fills the Larder bar for good.

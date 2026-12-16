@@ -48,6 +48,12 @@ function pj_open(?array $u = null): bool
 
 function pj_max_away(): int { $v = setting('pj_max_away'); return $v === '' ? 3 : max(1, min(10, (int)$v)); }
 function pj_stations_per_day(): int { $v = setting('pj_stations_per_day'); return $v === '' ? 4 : max(1, min(30, (int)$v)); }   // v2.4.61: station shifts have their own daily cap
+/** 3.0.06 shop shifts: the numbers are settings (Petals an hour at the lowest mending, Petals an hour per 100 points of mending, % more per pal level above 1, XP an hour, shifts a day). */
+function pj_shop_base(): int { $v = setting('pj_shop_base'); return $v === '' ? 6 : max(0, min(1000, (int)$v)); }
+function pj_shop_mend(): int { $v = setting('pj_shop_mend'); return $v === '' ? 3 : max(0, min(1000, (int)$v)); }
+function pj_shop_level_pct(): int { $v = setting('pj_shop_level_pct'); return $v === '' ? 3 : max(0, min(100, (int)$v)); }
+function pj_shop_xp_hour(): int { $v = setting('pj_shop_xp_hour'); return $v === '' ? 4 : max(0, min(100, (int)$v)); }
+function pj_shop_per_day(): int { $v = setting('pj_shop_per_day'); return $v === '' ? 2 : max(1, min(30, (int)$v)); }   // shop shifts also count toward pj_stations_per_day
 function pj_runs_per_day(): int { $v = setting('pj_runs_per_day'); return $v === '' ? 6 : max(1, min(50, (int)$v)); }
 
 // ---------------- levels, hp, ids ----------------
@@ -499,6 +505,11 @@ function pj_recall_preview(array $j): array
     $r = json_decode((string)$j['result'], true) ?: [];
     if ($j['kind'] === 'garden') return [true, 'Your pal comes home now. Nothing is lost.'];
     if (($j['tool'] ?? '') === 'jars') return [true, 'Your pal comes home now. Jars already started stay yours; nothing is lost.'];
+    if (($j['tool'] ?? '') === 'shop') {
+        $f = pj_job_frac($j);
+        if ($f < PJ_RECALL_MIN) return [false, 'Too early: wait until about ' . (int)(PJ_RECALL_MIN * 100) . '% of the shift has passed.'];
+        return [true, 'Done ' . (int)round($f * 100) . '% of the shift; you keep half of that pay: ' . money((int)floor((int)($r['coins'] ?? 0) * $f * 0.5)) . ' of ' . money((int)($r['coins'] ?? 0)) . '.'];
+    }
     if (($j['tool'] ?? '') === 'passive') {
         $served = (int)($r['served'] ?? 0);
         return [true, 'Dishes already served (' . $served . ') stay in your satchel. A dish still cooking loses half its dishes (rounded down) and the pot is yours again.'];
@@ -918,6 +929,71 @@ function pj_station_send(array $u, string $palUid, string $area, string $obj, st
     return [true, $p['name'] . ' takes the ' . $o['label'] . ' for ' . $hours . ' h: ' . $makes . ' make' . ($makes === 1 ? '' : 's') . ', no energy used.' . ($stopTxt !== '' ? ' ' . $stopTxt : '')];
 }
 
+// ---------------- shop shifts (3.0.06): a pal minds an NPC shop in a stop you have started mending ----------------
+
+/**
+ * Stops where a pal can work a shop shift: a stop place with an open NPC shop (not Mossbottom's) where at least one of the three bars (Repairs, Larder, Cheer) is above 0.
+ * Returns list of ['lid','town','shop','shop_id','sum' (0..300),'busy' (a pal is already there)], by town name.
+ */
+function pj_shop_stops(int $uid): array
+{
+    require_once __DIR__ . '/stop_marks.php';
+    $busy = array_flip(array_map(fn($t) => (int)substr((string)$t, 5), q("SELECT target FROM ppal_jobs WHERE user_id = ? AND kind = 'station' AND tool = 'shop' AND state IN ('active','ready')", [$uid])->fetchAll(PDO::FETCH_COLUMN)));
+    $out = [];
+    foreach (q("SELECT s.id AS shop_id, s.name AS shop, l.* FROM shops s JOIN locations l ON l.id = s.location_id WHERE s.open = 1 AND l.region <> ? AND l.kind <> 'hub' ORDER BY l.id, s.id", [HUB_REGION])->fetchAll() as $row) {
+        $lid = (int)$row['id'];
+        if (isset($out[$lid]) || !stop_is_place($row)) continue;   // one shop a stop: the first
+        $sum = 0; foreach (array_keys(MARK_BARS) as $bar) $sum += mark_bar_get($uid, $lid, $bar);
+        if ($sum < 1) continue;
+        $out[$lid] = ['lid' => $lid, 'town' => (string)$row['name'], 'shop' => (string)$row['shop'], 'shop_id' => (int)$row['shop_id'], 'sum' => $sum, 'busy' => isset($busy[$lid])];
+    }
+    uasort($out, fn($a, $b) => strcmp($a['town'], $b['town']));
+    return $out;
+}
+
+/** Petals for a shift: hours x (base + mending points x pj_shop_mend / 100) per hour, then +pj_shop_level_pct % per pal level above 1. At least 1. */
+function pj_shop_pay(int $sum, int $palLevel, int $hours): int
+{
+    $perHour100 = pj_shop_base() * 100 + max(0, $sum) * pj_shop_mend();
+    return max(1, intdiv($hours * $perHour100 * (100 + pj_shop_level_pct() * (max(1, $palLevel) - 1)), 10000));
+}
+
+/** Shop shifts started today (they also count in the station cap). */
+function pj_shop_today(int $uid): int
+{
+    return (int)q_val("SELECT COUNT(*) FROM ppal_jobs WHERE user_id = ? AND kind = 'station' AND tool = 'shop' AND day = ?", [$uid, landmark_day()]);
+}
+
+/**
+ * Send a pal to mind the NPC shop of a stop for $hours (1, 3 or 8). The pay is fixed now from how far the stop is mended and the pal's Crafting level; Collect pays it once.
+ * One pal per stop; counts toward pj_stations_per_day and pj_shop_per_day. A station-kind job (tool 'shop', target 'shop:<location id>'), so settle, recall and collect are the station paths.
+ */
+function pj_shop_send(array $u, string $palUid, int $locId, int $hours, bool $unequip = false): array
+{
+    $uid = (int)$u['id'];
+    if (!in_array($hours, PJ_TRIP_HOURS, true)) return [false, 'Pick 1, 3 or 8 hours.'];
+    [$p, $err] = pj_can_send($u, $palUid, $unequip);
+    if (!$p) return [false, $err];
+    $stop = pj_shop_stops($uid)[$locId] ?? null;
+    if (!$stop) return [false, 'Pals can only work a shop in a town where you have started mending something.'];
+    if (pj_station_today($uid) >= pj_stations_per_day()) return [false, 'Your pals have worked enough shifts today (' . pj_stations_per_day() . ').'];
+    if (pj_shop_today($uid) >= pj_shop_per_day()) return [false, 'Your pals have minded enough shops today (' . pj_shop_per_day() . ').'];
+    db()->beginTransaction();
+    if ($stop['busy'] || q_val("SELECT 1 FROM ppal_jobs WHERE user_id = ? AND kind = 'station' AND target = ? AND state IN ('active','ready')", [$uid, 'shop:' . $locId])) { db()->rollBack(); return [false, 'A pal is already working at ' . $stop['shop'] . '.']; }
+    if (!pj_claim_pal($uid, $palUid, 'station')) { db()->rollBack(); return [false, $p['name'] . ' is already out.']; }
+    $pay = pj_shop_pay((int)$stop['sum'], (int)$p['c'], $hours);
+    db_insert('ppal_jobs', ['user_id' => $uid, 'pal_uid' => $palUid, 'kind' => 'station', 'target' => 'shop:' . $locId, 'plot_id' => null, 'day' => landmark_day(), 'tool' => 'shop',
+        'started_at' => now(), 'ends_at' => gmdate('Y-m-d H:i:s', time() + $hours * 3600), 'last_tick' => now(), 'potions' => 0, 'state' => 'active',
+        'result' => json_encode(['coins' => $pay, 'items' => [], 'xp_base' => $hours * pj_shop_xp_hour(), 'hp' => (int)$p['hp'], 'rounds' => 0, 'area' => 'shop', 'obj' => $stop['shop'], 'town' => $stop['town'], 'hours' => $hours, 'mend' => (int)$stop['sum']])]);
+    db()->commit();
+    return [true, $p['name'] . ' goes to mind ' . $stop['shop'] . ' in ' . $stop['town'] . ' for ' . $hours . ' h. Pays about ' . money($pay) . '.'];
+}
+
+function pj_station_today(int $uid): int
+{
+    return (int)q_val("SELECT COUNT(*) FROM ppal_jobs WHERE user_id = ? AND kind = 'station' AND day = ?", [$uid, landmark_day()]);
+}
+
 // ---------------- passive cooking: a pal tends one pot ----------------
 
 /**
@@ -1298,10 +1374,15 @@ function pj_collect(array $u, int $jobId): array
     $lines = [];
     $tot = ['coins' => 0, 'items' => [], 'axp' => 0, 'cxp' => 0, 'used' => 0, 'back' => 0, 'served' => 0];   // v2.5: totals, so Collect all can show one chest and a few chips
     if ($fainted) $lines[] = '😵 Out of HP, so ' . $name . ' turned back. Let them rest or give a potion.';
-    if (!empty($r['coins'])) { give_petals($uid, (int)$r['coins'], 'pal delve'); $tot['coins'] += (int)$r['coins']; $lines[] = '💰 ' . money((int)$r['coins']); }
+    if (!empty($r['coins'])) { give_petals($uid, (int)$r['coins'], ($j['tool'] ?? '') === 'shop' ? 'pal shop shift' : 'pal delve'); $tot['coins'] += (int)$r['coins']; $lines[] = '💰 ' . money((int)$r['coins']); }
     foreach ($r['items'] ?? [] as [$iid, $qty, $iname]) { give_item($uid, (int)$iid, (int)$qty); $tot['items'][(int)$iid] = ($tot['items'][(int)$iid] ?? 0) + (int)$qty; $lines[] = '🎁 ' . $iname . ' ×' . (int)$qty; }
     if ($isStation && ($j['tool'] ?? '') === 'jars') {   // 2.7.06: a pal that tended the Pantry's jars (what it collected is already in the satchel)
         $lines[] = '🫙 ' . $name . ' started ' . (int)($r['started'] ?? 0) . ' jar' . ((int)($r['started'] ?? 0) === 1 ? '' : 's') . ' and collected ' . (int)($r['collected'] ?? 0) . ' preserve' . ((int)($r['collected'] ?? 0) === 1 ? '' : 's') . ' (already in your satchel). Jars still ripening are yours to collect.';
+        return [true, $lines, $head, $tot];
+    }
+    if ($isStation && ($j['tool'] ?? '') === 'shop') {   // 3.0.06: a shop shift: the pay is above, the pal's Crafting XP here
+        if (!empty($r['recalled'])) $lines[] = 'ℹ️ Called home early: half of the pay so far.';
+        if ($p && ($px = (int)($r['xp_base'] ?? 0)) > 0) { pj_add_c_xp($uid, $p['key'], $px); $tot['cxp'] += $px; $lv = pj_level($p['cxp'] + $px); $lines[] = '⭐ +' . $px . ' Crafting XP for ' . $p['name'] . ($lv > $p['c'] ? ': now level ' . $lv . '!' : ''); }
         return [true, $lines, $head, $tot];
     }
     if ($isPassive) {
