@@ -17,27 +17,27 @@ const { execFileSync } = require('child_process');
     return c ? { now: +c.getAttribute('data-sart-now'), w: f.getBoundingClientRect().width, full: bar.getBoundingClientRect().width, aria: bar.getAttribute('aria-valuenow'), num: (c.querySelector('.sartc-num') || {}).textContent } : null; }, card);
   await page.waitForTimeout(1000);   // the first sight fills from empty: let it settle
   const r0 = await read();
-  if (r0.now !== 20 || Math.abs(r0.w - r0.full * 0.2) > 2) bad.push('start: want Repairs 20 = 20% wide, got ' + JSON.stringify(r0));
+  if (r0.now !== 5 || Math.abs(r0.w - r0.full * 0.05) > 2) bad.push('start: want Repairs 5 = 5% wide, got ' + JSON.stringify(r0));
   if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/test-before.png' });
-  // 2.9.90 repair crates: the crate row under the Repairs bar (plan 7.2): 44 px tap targets, text 12 px or more, no horizontal scroll, no style attribute
+  // 3.0.05 stop jobs v2: where the 2.9.90 crate row was, a village card has the Repair job line (local_job_line_html): 44 px tap target, text 12 px or more,
+  // no horizontal scroll, no style attribute, inside the card
   const crate = async (pg, label, sel) => {
     const c = await pg.evaluate(s => {
-      const w = document.querySelector(s + ' .sartc-crate#crate'), row = w && w.querySelector('.crate');
+      const w = document.querySelector(s + ' .sartc-crate.sartc-job#crate'), row = w && w.querySelector('.jobline');
       if (!row) return null;
-      const sum = row.querySelector('.crate-give > summary'), more = row.querySelector('.crate-more > summary');
+      const btn = row.querySelector('.btn');
       const small = [...row.querySelectorAll('*')].filter(e => e.offsetParent && e.childNodes.length && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 12).length;
       const r = row.getBoundingClientRect(), card = w.closest('.sartcard').getBoundingClientRect();
-      return { sum: sum ? sum.getBoundingClientRect().height : -1, sumW: sum ? sum.getBoundingClientRect().width : 0, more: more ? more.getBoundingClientRect().height : -1, small,
+      return { sum: btn ? btn.getBoundingClientRect().height : -1, sumW: btn ? btn.getBoundingClientRect().width : 0, small,
         inCard: r.left >= card.left - 1 && r.right <= card.right + 1, scroll: document.documentElement.scrollWidth > window.innerWidth + 1, styled: !!row.querySelector('[style]') || row.hasAttribute('style'), rowW: r.width };
     }, sel);
-    if (!c) { bad.push(label + ': no crate row on the card'); return null; }
-    if (c.sum < 44) bad.push(label + ': the Hand in button is under 44 px high (' + c.sum + ')');
-    if (c.more >= 0 && c.more < 44) bad.push(label + ': the What is this fold is under 44 px high (' + c.more + ')');
+    if (!c) { bad.push(label + ': no job line on the card'); return null; }
+    if (c.sum < 44) bad.push(label + ': the job line button is under 44 px high (' + c.sum + ')');
     if (c.small) bad.push(label + ': ' + c.small + ' text nodes under 12 px');
-    if (!c.inCard) bad.push(label + ': the row spills out of the card');
+    if (!c.inCard) bad.push(label + ': the job line spills out of the card');
     if (c.scroll) bad.push(label + ': horizontal scroll');
     if (c.styled) bad.push(label + ': a style attribute');
-    console.log(label + ': crate row ok-ish ' + JSON.stringify(c));
+    console.log(label + ': job line ok-ish ' + JSON.stringify(c));
     return c;
   };
   await crate(page, '915x412 dock', card);
@@ -49,7 +49,6 @@ const { execFileSync } = require('child_process');
     await p2.press('input[name=password]', 'Enter'); await p2.waitForLoadState('load');
     await p2.goto(base + '/here.php');
     const r = await crate(p2, label, card);
-    if (r && w < 500 && r.sumW < r.rowW - 24) bad.push(label + ': the Hand in button is not full width (' + r.sumW + ' of ' + r.rowW + ')');
     await c2.close();
   }
   // 1) a Do here activity posted in place (no page swap): the card comes back in the reply and the fill slides
