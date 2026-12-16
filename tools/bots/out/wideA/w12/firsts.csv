@@ -808,3 +808,12 @@ world,bot,role,profile,seed,first,day,clock,detail
 12,241,generalist,lax,27001,journey_stage_area5,99,17:15,chapter 26
 12,249,explorer,strict,27009,lair_boss_beaten,99,19:16,boss-lm-na-4-lair-den-of-the-great-white-owl
 12,255,mender,strict,27015,region_7,99,18:57,Thistleburrow
+12,241,generalist,lax,27001,level_30,102,06:50,
+12,250,explorer,lax,27010,level_30,103,19:10,
+12,240,generalist,strict,27000,level_30,104,10:25,
+12,242,generalist,uncaring,27002,journey_step_help,104,06:00,
+12,255,mender,strict,27015,landmark_repair_start,104,13:03,Olive Press Piazza
+12,259,trader,lax,27019,level_20,104,15:45,
+12,255,mender,strict,27015,landmark_repair_hand,105,12:05,Olive Press Piazza
+12,242,generalist,uncaring,27002,first_pantry,106,03:35+1d,bilberry-jam
+12,249,explorer,strict,27009,job_step_order,106,09:10,

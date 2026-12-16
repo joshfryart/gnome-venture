@@ -614,3 +614,43 @@ world,bot,role,profile,seed,first,day,clock,detail
 14,285,mender,strict,30015,first_lair,37,10:50,
 14,285,mender,strict,30015,entered_lair,37,10:50,Smokecap Caldera
 14,285,mender,strict,30015,lair_boss_beaten,37,10:50,boss-lm-ca-4-lair-smokecap-caldera
+14,290,trader,uncaring,30020,job_step_hand_in,38,18:40,
+14,291,palkeeper,strict,30021,region_2,38,16:32,Larkbrook
+14,291,palkeeper,strict,30021,built_ladybird_lodge,38,18:16,
+14,299,homebody,uncaring,30029,level_10,38,16:55,
+14,299,homebody,uncaring,30029,built_rain_barrel,38,16:55,
+14,296,townsfolk,uncaring,30026,pick_bought,39,09:40,"Mossbottom, from Larkbrook"
+14,296,townsfolk,uncaring,30026,made_building-stone,39,12:25,building-stone-flint
+14,296,townsfolk,uncaring,30026,first_craft,39,12:25,building-stone
+14,296,townsfolk,uncaring,30026,job_step_hand_in,39,17:25,
+14,296,townsfolk,uncaring,30026,journey_stage,39,20:00,chapter 22
+14,296,townsfolk,uncaring,30026,journey_stage_area2,39,20:00,chapter 22
+14,296,townsfolk,uncaring,30026,axe_bought,39,20:00,"Mossbottom, from Larkbrook"
+14,296,townsfolk,uncaring,30026,made_timber-plank,39,22:45,timber-plank-birch
+14,296,townsfolk,uncaring,30026,journey_step_defeat,40,19:15,
+14,296,townsfolk,uncaring,30026,journey_step_escort,40,19:15,
+14,290,trader,uncaring,30020,region_1,41,07:00,Poppyburrow
+14,288,trader,strict,30018,trader_order_crop,42,06:28,
+14,288,trader,strict,30018,region_5,42,11:34,Windbottom
+14,291,palkeeper,strict,30021,built_butterfly_bush,42,10:05,
+14,280,explorer,lax,30010,calling_start,43,06:00,bloomcaller
+14,280,explorer,lax,30010,stop_mended,43,07:30,Windburrow
+14,290,trader,uncaring,30020,region_5,44,15:29,Windbottom
+14,284,fighter,uncaring,30014,stop_mended,43,15:10,Poppyburrow
+14,284,fighter,uncaring,30014,level_50,43,16:38,
+14,288,trader,strict,30018,job_step_hand_in,45,17:50,
+14,295,townsfolk,lax,30025,calling_start,45,06:00,bloomcaller
+14,287,mender,uncaring,30017,first_lair,46,13:05,
+14,287,mender,uncaring,30017,entered_lair,46,13:05,Smokecap Caldera
+14,289,trader,lax,30019,calling_start,46,06:00,thornblade
+14,294,townsfolk,strict,30024,pick_bought,46,07:00,"Mossbottom, from Mistmoor Market"
+14,294,townsfolk,strict,30024,made_building-stone,46,13:15,building-stone-flint
+14,294,townsfolk,strict,30024,first_craft,46,13:15,building-stone
+14,294,townsfolk,strict,30024,journey_stage,46,13:45,chapter 22
+14,294,townsfolk,strict,30024,journey_stage_area2,46,13:45,chapter 22
+14,294,townsfolk,strict,30024,axe_bought,46,13:45,"Mossbottom, from Windburrow"
+14,294,townsfolk,strict,30024,made_timber-plank,46,16:30,timber-plank-birch
+14,299,homebody,uncaring,30029,built_compost_bin,46,20:05,
+14,294,townsfolk,strict,30024,job_step_hand_in,47,16:20,
+14,296,townsfolk,uncaring,30026,village_quest_start,47,17:18,ca-v23-orchiddell
+14,297,homebody,strict,30027,calling_start,47,06:00,brewroot
