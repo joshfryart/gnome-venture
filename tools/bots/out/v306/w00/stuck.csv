@@ -1,0 +1,10 @@
+world,bot,role,profile,seed,day,why,energy,petals,place,detail
+0,1,generalist,lax,4001,1,no useful action all day,10,500,Honeybrook,"requests 5, refusals 1"
+0,2,generalist,uncaring,4002,1,no useful action all day,10,500,Cloverholt,"requests 3, refusals 1"
+0,4,gardener,lax,4004,1,no useful action all day,10,500,Honeybrook,"requests 6, refusals 1"
+0,5,gardener,uncaring,4005,1,no useful action all day,10,500,Cloverholt,"requests 3, refusals 1"
+0,8,cook,uncaring,4008,1,no useful action all day,10,500,Cloverholt,"requests 3, refusals 1"
+0,11,explorer,uncaring,4011,1,no useful action all day,10,500,Cloverholt,"requests 3, refusals 1"
+0,12,fighter,strict,4012,1,no useful action all day,10,500,Poppyburrow,"requests 6, refusals 1"
+0,14,fighter,uncaring,4014,1,no useful action all day,10,500,Cloverholt,"requests 3, refusals 1"
+0,17,mender,uncaring,4017,1,no useful action all day,10,500,Cloverholt,"requests 3, refusals 1"

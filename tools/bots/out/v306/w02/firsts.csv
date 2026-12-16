@@ -1,0 +1,152 @@
+world,bot,role,profile,seed,first,day,clock,detail
+2,40,explorer,lax,8010,nap_refused,0,06:00,You are already rested: energy and health are full. Save the nap for later.
+2,40,explorer,lax,8010,first_sleep,1,06:00,home_sleep
+2,41,explorer,uncaring,8011,nap_refused,0,06:00,You are already rested: energy and health are full. Save the nap for later.
+2,41,explorer,uncaring,8011,first_sleep,1,06:00,home_sleep
+2,42,fighter,strict,8012,first_explore,0,06:20,
+2,42,fighter,strict,8012,first_wander,0,06:20,
+2,42,fighter,strict,8012,first_fight,0,06:20,
+2,42,fighter,strict,8012,first_fight_won,0,06:20,garden-snail
+2,42,fighter,strict,8012,job_goods_missing,0,06:20,"3 Oats, 2 Lentil. | 2 Acorn Cap. at Poppyburrow"
+2,42,fighter,strict,8012,first_stop_job,0,06:50,_job_search cheer at Poppyburrow
+2,42,fighter,strict,8012,place_found,0,08:10,Granitegate (village)
+2,42,fighter,strict,8012,first_planting,0,10:10,
+2,42,fighter,strict,8012,soil_improved,0,10:10,
+2,42,fighter,strict,8012,first_road,0,12:10,
+2,42,fighter,strict,8012,sleep_away_from_home,1,06:00,inn_pay at Honeybrook
+2,42,fighter,strict,8012,first_sleep,1,06:00,inn_pay
+2,43,fighter,lax,8013,first_explore,0,06:20,
+2,43,fighter,lax,8013,first_wander,0,06:20,
+2,43,fighter,lax,8013,place_found,0,06:50,The Sugar Shack (haven)
+2,43,fighter,lax,8013,first_planting,0,06:50,
+2,43,fighter,lax,8013,soil_improved,0,06:50,
+2,43,fighter,lax,8013,first_road,0,09:20,
+2,43,fighter,lax,8013,first_fight,0,09:20,
+2,43,fighter,lax,8013,first_fight_won,0,09:20,garden-snail
+2,43,fighter,lax,8013,job_goods_missing,0,15:00,"2 Oats, 2 Lentil. | 2 Acorn Cap. at Poppyburrow"
+2,43,fighter,lax,8013,first_stop_job,0,16:00,_job_work repairs at Poppyburrow
+2,43,fighter,lax,8013,left_start_region,0,16:30,to region 2
+2,43,fighter,lax,8013,region_2,0,16:30,Larkbrook
+2,43,fighter,lax,8013,first_cheer_found,0,16:30,at Larkbrook
+2,43,fighter,lax,8013,sleep_away_from_home,1,06:00,inn_pay at Larkbrook
+2,43,fighter,lax,8013,first_sleep,1,06:00,inn_pay
+2,44,fighter,uncaring,8014,nap_refused,0,06:00,You are already rested: energy and health are full. Save the nap for later.
+2,44,fighter,uncaring,8014,first_sleep,1,06:00,home_sleep
+2,45,mender,strict,8015,first_explore,0,06:20,
+2,45,mender,strict,8015,first_wander,0,06:20,
+2,45,mender,strict,8015,place_found,0,06:30,Granitegate (village)
+2,45,mender,strict,8015,first_planting,0,06:30,
+2,45,mender,strict,8015,first_road,0,08:30,
+2,45,mender,strict,8015,first_fight,0,08:45,
+2,45,mender,strict,8015,first_fight_won,0,08:45,garden-snail
+2,45,mender,strict,8015,sleep_away_from_home,1,06:00,inn_pay at The Maplewold Market
+2,45,mender,strict,8015,first_sleep,1,06:00,inn_pay
+2,46,mender,lax,8016,nap_refused,0,06:00,You are already rested: energy and health are full. Save the nap for later.
+2,46,mender,lax,8016,first_sleep,1,06:00,home_sleep
+2,47,mender,uncaring,8017,nap_refused,0,06:00,You are already rested: energy and health are full. Save the nap for later.
+2,47,mender,uncaring,8017,first_sleep,1,06:00,home_sleep
+2,48,trader,strict,8018,first_planting,0,06:00,
+2,48,trader,strict,8018,first_explore,0,06:20,
+2,48,trader,strict,8018,first_wander,0,06:20,
+2,48,trader,strict,8018,place_found,0,06:20,Aurora Camp (haven)
+2,48,trader,strict,8018,first_road,0,06:40,
+2,48,trader,strict,8018,trader_buy_for_order,0,07:35,
+2,48,trader,strict,8018,trader_order_far,0,07:45,
+2,48,trader,strict,8018,first_fight,0,15:30,
+2,48,trader,strict,8018,first_fight_won,0,15:30,garden-snail
+2,48,trader,strict,8018,first_sight,0,16:20,232-beehive
+2,48,trader,strict,8018,sleep_away_from_home,1,06:00,inn_pay at The Maplewold Market
+2,48,trader,strict,8018,first_sleep,1,06:00,inn_pay
+2,49,trader,lax,8019,first_planting,0,06:00,
+2,49,trader,lax,8019,first_road,0,06:30,
+2,49,trader,lax,8019,first_fight,0,06:30,
+2,49,trader,lax,8019,first_fight_won,0,06:30,garden-snail
+2,49,trader,lax,8019,job_goods_missing,0,08:30,"1 Wild Honeycomb, 2 Meadowsweet. | 1 Meadowsweet. at Honeybrook"
+2,49,trader,lax,8019,first_stop_job,0,09:30,_job_work repairs at Honeybrook
+2,49,trader,lax,8019,first_sleep,1,06:00,home_sleep
+2,50,trader,uncaring,8020,nap_refused,0,06:00,You are already rested: energy and health are full. Save the nap for later.
+2,50,trader,uncaring,8020,first_sleep,1,06:00,home_sleep
+2,51,palkeeper,strict,8021,nap_refused,0,06:00,You are already rested: energy and health are full. Save the nap for later.
+2,51,palkeeper,strict,8021,first_sleep,1,06:00,home_sleep
+2,52,palkeeper,lax,8022,jigsaw_solved_advanced,0,06:00,jig-monsoontangle in 768 s
+2,52,palkeeper,lax,8022,puzzle_pal_released,0,06:00,jig-monsoontangle
+2,52,palkeeper,lax,8022,first_pal_found,0,06:00,
+2,52,palkeeper,lax,8022,first_explore,0,06:20,
+2,52,palkeeper,lax,8022,first_wander,0,06:20,
+2,52,palkeeper,lax,8022,first_fight,0,06:20,
+2,52,palkeeper,lax,8022,first_planting,0,06:30,
+2,52,palkeeper,lax,8022,jigsaw_solved_easy,0,08:30,jig-maizehollow in 240 s
+2,52,palkeeper,lax,8022,jigsaw_solved_expert,0,08:30,jig-blossomreach in 1728 s
+2,52,palkeeper,lax,8022,job_goods_missing,0,08:30,"1 Wild Honeycomb, 2 Meadowsweet. | 1 Meadowsweet. at Honeybrook"
+2,52,palkeeper,lax,8022,first_stop_job,0,09:00,_job_search cheer at Honeybrook
+2,52,palkeeper,lax,8022,first_road,0,10:30,
+2,52,palkeeper,lax,8022,first_fight_won,0,10:30,aphid-swarm
+2,52,palkeeper,lax,8022,soil_improved,0,10:30,
+2,52,palkeeper,lax,8022,catfish_played,0,10:30,
+2,52,palkeeper,lax,8022,first_sleep,1,06:00,home_sleep
+2,53,palkeeper,uncaring,8023,nap_refused,0,06:00,You are already rested: energy and health are full. Save the nap for later.
+2,53,palkeeper,uncaring,8023,first_sleep,1,06:00,home_sleep
+2,54,townsfolk,strict,8024,nap_refused,0,06:00,You are already rested: energy and health are full. Save the nap for later.
+2,54,townsfolk,strict,8024,first_sleep,1,06:00,home_sleep
+2,55,townsfolk,lax,8025,first_road,0,06:30,
+2,55,townsfolk,lax,8025,first_sight,0,06:40,232-picnicrise
+2,55,townsfolk,lax,8025,first_fight,0,06:40,
+2,55,townsfolk,lax,8025,first_fight_won,0,06:40,garden-snail
+2,55,townsfolk,lax,8025,job_goods_missing,0,07:10,"1 Wild Honeycomb, 2 Meadowsweet. | 1 Meadowsweet. at Honeybrook"
+2,55,townsfolk,lax,8025,first_stop_job,0,07:40,_job_search cheer at Honeybrook
+2,55,townsfolk,lax,8025,first_cheer_found,0,08:40,at Honeybrook
+2,55,townsfolk,lax,8025,first_planting,0,11:40,
+2,55,townsfolk,lax,8025,first_explore,0,14:40,
+2,55,townsfolk,lax,8025,first_wander,0,14:40,
+2,55,townsfolk,lax,8025,first_sleep,1,06:00,home_sleep
+2,56,townsfolk,uncaring,8026,nap_refused,0,06:00,You are already rested: energy and health are full. Save the nap for later.
+2,56,townsfolk,uncaring,8026,first_sleep,1,06:00,home_sleep
+2,57,homebody,strict,8027,first_planting,0,06:00,
+2,57,homebody,strict,8027,first_explore,0,06:20,
+2,57,homebody,strict,8027,first_wander,0,06:20,
+2,57,homebody,strict,8027,first_fight,0,06:20,
+2,57,homebody,strict,8027,first_road,0,06:20,
+2,57,homebody,strict,8027,first_fight_won,0,06:35,garden-snail
+2,57,homebody,strict,8027,jigsaw_solved_advanced,0,08:45,jig-thornacre in 768 s
+2,57,homebody,strict,8027,puzzle_pal_released,0,08:45,jig-thornacre
+2,57,homebody,strict,8027,jigsaw_solved_easy,0,09:25,jig-mistmoor in 216 s
+2,57,homebody,strict,8027,first_sight,0,09:50,ford
+2,57,homebody,strict,8027,catfish_played,0,09:50,
+2,57,homebody,strict,8027,jigsaw_solved_expert,0,09:50,jig-rainroot in 2160 s
+2,57,homebody,strict,8027,first_pal_found,0,13:35,
+2,57,homebody,strict,8027,first_sleep,1,06:00,home_sleep
+2,58,homebody,lax,8028,first_planting,0,06:00,
+2,58,homebody,lax,8028,catfish_played,0,06:00,
+2,58,homebody,lax,8028,job_goods_missing,0,06:00,"1 Wild Honeycomb, 2 Meadowsweet. | 1 Meadowsweet. at Honeybrook"
+2,58,homebody,lax,8028,first_stop_job,0,06:30,_job_search cheer at Honeybrook
+2,58,homebody,lax,8028,jigsaw_solved_advanced,0,06:30,jig-thornacre in 768 s
+2,58,homebody,lax,8028,puzzle_pal_released,0,06:30,jig-thornacre
+2,58,homebody,lax,8028,first_pal_found,0,06:30,
+2,58,homebody,lax,8028,first_explore,0,06:50,
+2,58,homebody,lax,8028,first_wander,0,06:50,
+2,58,homebody,lax,8028,jigsaw_solved_easy,0,07:00,jig-maizehollow in 168 s
+2,58,homebody,lax,8028,jigsaw_solved_expert,0,07:00,jig-olivewhistle in 1728 s
+2,58,homebody,lax,8028,soil_improved,0,11:00,
+2,58,homebody,lax,8028,first_sleep,1,06:00,home_sleep
+2,59,homebody,uncaring,8029,nap_refused,0,06:00,You are already rested: energy and health are full. Save the nap for later.
+2,59,homebody,uncaring,8029,first_sleep,1,06:00,home_sleep
+2,40,explorer,lax,8010,first_planting,1,06:00,
+2,40,explorer,lax,8010,soil_improved,1,08:00,
+2,40,explorer,lax,8010,first_road,1,08:30,
+2,40,explorer,lax,8010,first_fight,1,08:30,
+2,40,explorer,lax,8010,first_fight_won,1,08:30,garden-snail
+2,40,explorer,lax,8010,sleep_away_from_home,2,06:00,inn_pay at The Maplewold Market
+2,41,explorer,uncaring,8011,first_road,1,06:30,
+2,41,explorer,uncaring,8011,first_sight,1,06:40,236-haywagon
+2,41,explorer,uncaring,8011,first_fight,1,06:40,
+2,41,explorer,uncaring,8011,first_fight_won,1,06:50,garden-snail
+2,41,explorer,uncaring,8011,job_goods_missing,1,07:00,"2 Wild Strawberries, 1 Meadowsweet. | 2 Nettle. at Cloverholt"
+2,41,explorer,uncaring,8011,first_stop_job,1,07:30,_job_search cheer at Cloverholt
+2,41,explorer,uncaring,8011,first_explore,1,08:50,
+2,41,explorer,uncaring,8011,first_wander,1,08:50,
+2,41,explorer,uncaring,8011,first_planting,1,11:20,
+2,41,explorer,uncaring,8011,first_cheer_found,1,13:20,at Cloverholt
+2,42,fighter,strict,8012,left_start_region,1,09:20,to region 5
+2,42,fighter,strict,8012,region_5,1,09:20,Windbottom
+2,43,fighter,lax,8013,job_step_deliver,1,09:20,
+2,43,fighter,lax,8013,first_sight,1,10:00,grassland-the-sleepy-windmill

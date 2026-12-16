@@ -1,0 +1,11 @@
+world,bot,role,profile,seed,day,why,energy,petals,place,detail
+1,20,trader,uncaring,4020,1,no useful action all day,10,500,Cloverholt,"requests 3, refusals 1"
+1,23,palkeeper,uncaring,4023,1,no useful action all day,10,500,Cloverholt,"requests 3, refusals 1"
+1,24,townsfolk,strict,4024,1,no useful action all day,10,500,Poppyburrow,"requests 5, refusals 1"
+1,26,townsfolk,uncaring,4026,1,no useful action all day,10,500,Cloverholt,"requests 3, refusals 1"
+1,29,homebody,uncaring,4029,1,no useful action all day,10,500,Cloverholt,"requests 3, refusals 1"
+1,32,generalist,uncaring,8002,1,no useful action all day,10,500,Cloverholt,"requests 3, refusals 1"
+1,35,gardener,uncaring,8005,1,no useful action all day,10,500,Cloverholt,"requests 3, refusals 1"
+1,36,cook,strict,8006,1,no useful action all day,10,500,Poppyburrow,"requests 6, refusals 1"
+1,37,cook,lax,8007,1,no useful action all day,10,500,Honeybrook,"requests 6, refusals 1"
+1,38,cook,uncaring,8008,1,no useful action all day,10,500,Cloverholt,"requests 3, refusals 1"
