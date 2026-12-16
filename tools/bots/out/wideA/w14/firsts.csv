@@ -693,3 +693,11 @@ world,bot,role,profile,seed,first,day,clock,detail
 14,295,townsfolk,lax,30025,village_quest_start,66,17:17,ca-v23-orchiddell
 14,295,townsfolk,lax,30025,journey_step_escort,66,17:17,
 14,280,explorer,lax,30010,village_quest_start,67,18:15,ca-v23-orchiddell
+14,292,palkeeper,lax,30022,calling_start,68,06:00,thornblade
+14,299,homebody,uncaring,30029,calling_start,68,06:00,rootwarden
+14,294,townsfolk,strict,30024,calling_start,69,06:00,rootwarden
+14,292,palkeeper,lax,30022,built_butterfly_bush,70,06:40,
+14,296,townsfolk,uncaring,30026,job_step_order,70,06:00,
+14,295,townsfolk,lax,30025,village_quest_step,71,07:50,ca-v22-frondthorpe
+14,296,townsfolk,uncaring,30026,village_quest_step,71,14:53,ca-v23-orchiddell
+14,299,homebody,uncaring,30029,job_step_order,71,06:00,
