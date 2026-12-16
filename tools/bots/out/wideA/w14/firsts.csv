@@ -708,3 +708,9 @@ world,bot,role,profile,seed,first,day,clock,detail
 14,295,townsfolk,lax,30025,level_20,77,14:25,
 14,293,palkeeper,uncaring,30023,calling_start,78,06:00,brewroot
 14,287,mender,uncaring,30017,level_30,79,20:46,
+14,288,trader,strict,30018,level_20,82,06:34,
+14,294,townsfolk,strict,30024,made_rope,83,10:34,rope-cottongrass
+14,286,mender,lax,30016,level_30,85,09:33,
+14,287,mender,uncaring,30017,seal_2,88,15:45,Standing 78.5
+14,287,mender,uncaring,30017,journey_step_help,88,00:38+1d,
+14,290,trader,uncaring,30020,level_20,90,14:00,
