@@ -2043,3 +2043,11 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 14,282,fighter,strict,30012,104,inn_pay,1307,21:47,728,816,A proper bed. A new day: energy full. Day 105  06:00 (+8 h 13 min) · ⚡ 728 → 816 (+88) · ❤,100,816,816,ok
 14,283,fighter,lax,30013,104,inn_pay,1551,01:51,1107,1107,A short night in a proper bed. A new day  with about 69% of a full rest. Day 105  06:00 (+,69,1107,1107,ok
 14,284,fighter,uncaring,30014,102,inn_pay,3852,16:12,1086,1110,You lay down in a proper bed with no night left. A new day  but no energy or health back. ,0,1086,1086,ok
+14,285,mender,strict,30015,104,inn_pay,1310,21:50,124,166,A proper bed. A new day: energy full. Day 105  06:00 (+8 h 10 min) · ⚡ 124 → 166 (+42),100,166,166,ok
+14,286,mender,lax,30016,104,inn_pay,1513,01:13,165,165,A short night in a proper bed. A new day  with about 79% of a full rest. Day 105  06:00 (+,79,165,165,ok
+14,287,mender,uncaring,30017,104,inn_pay,1528,01:28,168,170,A short night in a proper bed. A new day  with about 75% of a full rest. Day 105  06:00 (+,75,168,168,ok
+14,288,trader,strict,30018,104,inn_pay,1090,18:10,122,122,A proper bed. A new day: energy full. Day 105  06:00 (+11 h 50 min) · ⚡ 122 → 122 (+0),100,122,122,ok
+14,289,trader,lax,30019,104,inn_pay,1440,00:00,94,127,A proper bed. A new day: energy full. Day 105  06:00 (+6 h) · ⚡ 94 → 127 (+33),100,127,127,ok
+14,290,trader,uncaring,30020,104,inn_pay,1510,01:10,116,116,A short night in a proper bed. A new day  with about 80% of a full rest. Day 105  06:00 (+,80,116,116,ok
+14,291,palkeeper,strict,30021,104,inn_pay,1140,19:00,107,107,A proper bed. A new day: energy full. Day 105  06:00 (+11 h) · ⚡ 107 → 107 (+0),100,107,107,ok
+14,292,palkeeper,lax,30022,104,inn_pay,1515,01:15,101,101,A short night in a proper bed. A new day  with about 79% of a full rest. Day 105  06:00 (+,79,101,101,ok
