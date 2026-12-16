@@ -1,6 +1,6 @@
 # Proposal: lair keeper drops that fit the keeper (2026-12-10)
 
-Status: PROPOSAL. Nothing in `game/` is changed by this file. Waits for Josh's yes.
+Status: Built (2026-12-16), Josh answered: as proposed, keep 3%, rename.
 
 ## The problem
 

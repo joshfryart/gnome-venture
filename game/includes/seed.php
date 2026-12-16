@@ -198,6 +198,7 @@ function seed_starter_content(): void
     ensure_calling_quests();   // v0.9.4
     require_once __DIR__ . '/trek_data.php';
     trek_import();   // v1.8.0: Treks
+    require_once __DIR__ . '/landmarks.php'; lair_drops_fill();   // 3.0.04: a lair keeper's own table names Newt Tail, a trek part made just now
     recipe_pages_name_ingredients();   // the trek creatures' parts exist now: the recipe pages written above (ensure_crafts) name them in their Needs lines instead of the slug
     trek_apply_final_texts();   // v2.0.4: a fresh install gets the final Treks text too (the boot steps only run on upgrades)
     trek_apply_text_204();

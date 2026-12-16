@@ -226,7 +226,8 @@ function wonder_approaches(array $lm, int $uid, ?string $day = null): array
 }
 
 /** 3.0.01 (Josh, 2026-12-10): a lair keeper whose name is not read from the lair's name (its text calls it this). */
-const LAIR_KEEPER_NAMES = ['Condor\'s Crag' => 'Grand Condor'];
+/** 3.0.04 (Josh, 2026-12-16): Smokecap's keeper is the Smokecap Salamander (was "Guardian of Smokecap Caldera"; old worlds: lair_drops_3004()). */
+const LAIR_KEEPER_NAMES = ['Condor\'s Crag' => 'Grand Condor', 'Smokecap Caldera' => 'Smokecap Salamander'];
 
 /**
  * 3.0.01 (Josh, 2026-12-10): seven wonders give what their page always promised, on top of the usual prize, when the check succeeds.
@@ -629,6 +630,102 @@ function lair_keeper_text(string $lair, string $lairDesc): string
 }
 
 /**
+ * 3.0.04 (claude/proposal-lair-drops.md, Josh 2026-12-16): a lair's own keeper drops are the 7th column of its row in data/landmarks.txt
+ * (Item name:chance%, the format of data/creatures_v2_lairs.txt). '' = none: the keeper copies its landscape boss's drops, as it always did.
+ */
+function lair_keeper_drops(string $lair): string
+{
+    static $own = null;
+    if ($own === null) {
+        $own = [];
+        require_once __DIR__ . '/catalog.php';
+        foreach (catalog_lines('landmarks.txt') as $r) if (($r[2] ?? '') === 'lair' && ($r[6] ?? '') !== '') $own[$r[3]] = $r[6];
+    }
+    return $own[$lair] ?? '';
+}
+
+/** Gives a creature the drops of a data string (replacing any it has). Item names that are no item are skipped. */
+function lair_set_drops(int $cid, string $drops): void
+{
+    require_once __DIR__ . '/adventure_data.php';
+    q('DELETE FROM creature_drops WHERE creature_id = ?', [$cid]);
+    foreach (pfc_parse_drops($drops) as $e) {
+        if ($e['special'] !== '') { db_insert('creature_drops', ['creature_id' => $cid, 'special' => $e['special'], 'chance' => $e['chance']]); continue; }
+        $iid = pfc_item_for_drop($e['name']);
+        if ($iid) db_insert('creature_drops', ['creature_id' => $cid, 'item_id' => $iid, 'chance' => $e['chance']]);
+    }
+}
+
+/**
+ * 3.0.04: a lair's own table can name an item made later in a fresh install (Newt Tail comes with the Treks, after ensure_lair_bosses()). Called after the
+ * Treks are imported (seed.php) and by lair_drops_3004(): a keeper whose table has fewer rows than its data string, and only items of that string, gets the
+ * table again. A full table, or one with other items, is never touched.
+ */
+function lair_drops_fill(): void
+{
+    require_once __DIR__ . '/adventure_data.php';
+    foreach (q("SELECT lm.name AS lair, l.slug FROM landmarks lm JOIN locations l ON l.id = lm.location_id WHERE lm.kind = 'lair'")->fetchAll() as $r) {
+        $own = lair_keeper_drops((string)$r['lair']);
+        $cid = (int)q_val('SELECT id FROM creatures WHERE slug = ?', ['boss-' . $r['slug']]);
+        if ($own === '' || !$cid) continue;
+        $parsed = pfc_parse_drops($own);
+        if ((int)q_val('SELECT COUNT(*) FROM creature_drops WHERE creature_id = ?', [$cid]) >= count($parsed)) continue;
+        $names = array_column($parsed, 'name');
+        $ok = true;
+        foreach (q('SELECT i.name FROM creature_drops d JOIN items i ON i.id = d.item_id WHERE d.creature_id = ?', [$cid])->fetchAll(PDO::FETCH_COLUMN) as $n) if (!in_array($n, $names, true)) $ok = false;
+        if ($ok) { lair_set_drops($cid, $own); creature_page_drops('boss-' . $r['slug']); }
+    }
+}
+
+/** The tables the six keepers of lair_drops_3004() were given by the copy rule (item name => chance), which that boot step replaces where they are still exactly these. */
+const LAIR_DROPS_OLD_3004 = [
+    'Smokecap Caldera' => ['Snowy Plume' => 60, 'Frost Crystal' => 40, 'Reindeer Lichen' => 25, 'Icicle Chime' => 3],
+    "Condor's Crag" => ['Snowy Plume' => 60, 'Frost Crystal' => 40, 'Reindeer Lichen' => 25, 'Icicle Chime' => 3],
+    'Forge of the Cinder Wyrm' => ['Snowy Plume' => 60, 'Frost Crystal' => 40, 'Reindeer Lichen' => 25, 'Icicle Chime' => 3],
+    'Lair of the Grey Wolf King' => ['Snowy Plume' => 60, 'Frost Crystal' => 40, 'Reindeer Lichen' => 25, 'Icicle Chime' => 3],
+    'Lair of the Hurricane Crab' => ['Turtle Scute' => 60, 'Mossy Shell' => 40, 'Golden Carp' => 3],
+    'Barrow of the Frost Toad' => ['Regent Plume' => 55, 'Cottongrass' => 40, 'Reindeer Lichen' => 22, 'Frost Crystal' => 14, 'Aurora Ribbon' => 3],
+];
+
+/**
+ * 3.0.04 boot step (marker lair_drops_3004), for a world whose six keepers were made by the copy rule: a keeper whose drop rows are still exactly the
+ * copied table (LAIR_DROPS_OLD_3004: same items and chances, nothing else) gets the lair's own table from data/landmarks.txt, and its Almanac
+ * "Can drop" line is rewritten (creature_page_drops -> creature_drops_line). An edited table is left alone. Smokecap's keeper is renamed (creature,
+ * its page title, the "Keeper:" line of the lair's page), only where it still has the old name. Safe to repeat.
+ */
+function lair_drops_3004(): void
+{
+    require_once __DIR__ . '/adventure_data.php';
+    lair_drops_fill();
+    $rows = q("SELECT lm.name AS lair, l.slug FROM landmarks lm JOIN locations l ON l.id = lm.location_id WHERE lm.kind = 'lair'")->fetchAll();
+    foreach ($rows as $r) {
+        $lair = (string)$r['lair']; $slug = 'boss-' . $r['slug'];
+        $cid = (int)q_val('SELECT id FROM creatures WHERE slug = ?', [$slug]);
+        if (!$cid) continue;
+        $new = lair_keeper_drops($lair);
+        if ($new !== '' && isset(LAIR_DROPS_OLD_3004[$lair])) {
+            $have = [];
+            foreach (q('SELECT d.chance, d.special, i.name FROM creature_drops d LEFT JOIN items i ON i.id = d.item_id WHERE d.creature_id = ?', [$cid])->fetchAll() as $d) {
+                $have[(string)($d['special'] ?? '') !== '' ? '*' . $d['special'] : (string)$d['name']] = (int)$d['chance'];
+            }
+            $want = LAIR_DROPS_OLD_3004[$lair];
+            ksort($have); ksort($want);
+            if ($have === $want) { lair_set_drops($cid, $new); creature_page_drops($slug); }
+        }
+        $to = LAIR_KEEPER_NAMES[$lair] ?? '';
+        $old = 'Guardian of ' . $lair;
+        if ($to !== '' && (string)q_val('SELECT name FROM creatures WHERE id = ?', [$cid]) === $old) {
+            q('UPDATE creatures SET name = ? WHERE id = ?', [$to, $cid]);
+            q('UPDATE encyclopedia_entries SET title = ? WHERE unlock_key = ? AND title = ?', [$to, 'creature:' . $slug, $old]);
+            foreach (q('SELECT id, body FROM encyclopedia_entries WHERE unlock_key = ?', ['landmark:' . $r['slug']])->fetchAll() as $row) {
+                $n = str_replace('[b]Keeper:[/b] ' . $old . ',', '[b]Keeper:[/b] ' . $to . ',', (string)$row['body']);
+                if ($n !== (string)$row['body']) q('UPDATE encyclopedia_entries SET body = ? WHERE id = ?', [$n, $row['id']]);
+            }
+        }
+    }
+}
+
+/**
  * Give every lair its own legendary creature, named after the lair ("Den of the Great White Owl" → Great White Owl),
  * built like the landscape's boss but at the lair's level, with the same drops. Kept out of the wild (active = 0).
  */
@@ -652,7 +749,9 @@ function ensure_lair_bosses(): void
             'description' => $text, 'active' => 0,
         ]);
         $lairReg = (int)($lm['region_id'] ?? 0) ? (string)q_val('SELECT code FROM regions WHERE id = ?', [(int)$lm['region_id']]) : '';
-        foreach (q('SELECT * FROM creature_drops WHERE creature_id = ?', [$tpl['id']])->fetchAll() as $d) {
+        $own = lair_keeper_drops((string)$lm['name']);   // 3.0.04: the lair's own table, else the copy below
+        if ($own !== '') lair_set_drops((int)$cid, $own);
+        else foreach (q('SELECT * FROM creature_drops WHERE creature_id = ?', [$tpl['id']])->fetchAll() as $d) {
             // 2.7.06: a drop gated to other regions stays with the template (it used to be copied and rolled in the wrong region); the guardian is its own level, so the level gate goes too
             if ($lairReg !== '' && (string)($d['reg'] ?? '') !== '' && !in_array($lairReg, explode('/', (string)$d['reg']), true)) continue;
             if ($lairReg === '' && (string)($d['reg'] ?? '') !== '') continue;
