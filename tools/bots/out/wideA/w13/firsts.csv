@@ -380,3 +380,144 @@ world,bot,role,profile,seed,first,day,clock,detail
 13,268,homebody,lax,27028,job_step_deliver,8,19:40,
 13,269,homebody,uncaring,27029,built_rain_barrel,8,15:20,
 13,272,generalist,uncaring,30002,sleep_away_from_home,9,06:00,inn_pay at The Maplewold Market
+13,274,gardener,lax,30004,level_5,8,07:00,
+13,276,cook,strict,30006,stop_mended,8,07:30,Honeybrook
+13,279,explorer,strict,30009,calling,8,16:35,seedkeeper
+13,261,palkeeper,strict,27021,level_5,9,08:50,
+13,262,palkeeper,lax,27022,level_5,9,08:00,
+13,262,palkeeper,lax,27022,calling,9,16:10,rootwarden
+13,263,palkeeper,uncaring,27023,jigsaw_solved_easy,9,14:15,jig-mistmoor in 240 s
+13,265,townsfolk,lax,27025,calling,9,15:10,wayfinder
+13,267,homebody,strict,27027,calling,9,16:31,brewroot
+13,268,homebody,lax,27028,level_5,9,08:50,
+13,270,generalist,strict,30000,level_5,9,08:10,
+13,271,generalist,lax,30001,built_tool_shed,9,15:45,
+13,272,generalist,uncaring,30002,built_kitchen,9,09:10,
+13,273,gardener,strict,30003,level_5,9,06:20,
+13,273,gardener,strict,30003,calling,9,15:13,wayfinder
+13,274,gardener,lax,30004,first_sight,9,09:30,232-well
+13,275,gardener,uncaring,30005,axe_bought,9,06:00,"Mossbottom, from Cloverholt"
+13,275,gardener,uncaring,30005,made_timber-plank,9,08:40,timber-plank-birch
+13,275,gardener,uncaring,30005,first_craft,9,08:40,timber-plank
+13,277,cook,lax,30007,job_step_deliver,9,06:30,
+13,277,cook,lax,30007,axe_bought,9,08:50,"Mossbottom, from Honeybrook"
+13,277,cook,lax,30007,job_step_hand_in,9,22:00,
+13,278,cook,uncaring,30008,built_kitchen,9,09:00,
+13,278,cook,uncaring,30008,first_cook,9,09:00,meadowsweet-tea
+13,278,cook,uncaring,30008,stop_mended,9,10:00,Cloverholt
+13,278,cook,uncaring,30008,axe_bought,9,10:00,"Mossbottom, from Cloverholt"
+13,278,cook,uncaring,30008,made_timber-plank,9,12:55,timber-plank-birch
+13,278,cook,uncaring,30008,first_craft,9,12:55,timber-plank
+13,262,palkeeper,lax,27022,job_step_hand_in,10,21:40,
+13,266,townsfolk,uncaring,27026,level_5,10,21:35,
+13,267,homebody,strict,27027,built_rain_barrel,10,07:20,
+13,267,homebody,strict,27027,built_compost_bin,10,07:20,
+13,267,homebody,strict,27027,compost_heap_fed,10,07:20,
+13,268,homebody,lax,27028,calling,10,09:00,brewroot
+13,270,generalist,strict,30000,calling,10,12:10,bloomcaller
+13,272,generalist,uncaring,30002,first_cook,10,08:10,meadowsweet-tea
+13,272,generalist,uncaring,30002,built_rain_barrel,10,13:10,
+13,272,generalist,uncaring,30002,built_snail_jar,10,13:10,
+13,272,generalist,uncaring,30002,built_root_cellar,10,13:10,
+13,272,generalist,uncaring,30002,level_5,10,19:50,
+13,272,generalist,uncaring,30002,first_alchemy,10,00:00+1d,aug-wing-fletch
+13,273,gardener,strict,30003,sleep_away_from_home,11,06:00,inn_pay at Honeybrook
+13,274,gardener,lax,30004,built_rain_barrel,10,13:40,
+13,274,gardener,lax,30004,built_compost_bin,10,13:40,
+13,274,gardener,lax,30004,compost_heap_fed,10,13:40,
+13,274,gardener,lax,30004,left_start_region,10,16:35,to region 5
+13,274,gardener,lax,30004,region_5,10,16:35,Windbottom
+13,274,gardener,lax,30004,region_1,10,17:05,Honeybrook
+13,275,gardener,uncaring,30005,job_step_deliver,10,06:40,
+13,276,cook,strict,30006,level_5,10,13:00,
+13,277,cook,lax,30007,made_timber-plank,10,08:10,timber-plank-birch
+13,277,cook,lax,30007,built_tool_shed,10,08:10,
+13,277,cook,lax,30007,built_rain_barrel,10,08:10,
+13,261,palkeeper,strict,27021,calling,11,11:20,brewroot
+13,269,homebody,uncaring,27029,level_5,11,07:10,
+13,270,generalist,strict,30000,built_kitchen,11,15:25,
+13,270,generalist,strict,30000,first_cook,11,15:25,meadowsweet-tea
+13,270,generalist,strict,30000,axe_bought,11,16:15,"Mossbottom, from Poppyburrow"
+13,270,generalist,strict,30000,made_timber-plank,11,19:45,timber-plank-birch
+13,270,generalist,strict,30000,left_start_region,11,20:25,to region 2
+13,270,generalist,strict,30000,region_2,11,20:25,Larkbrook
+13,270,generalist,strict,30000,job_step_hand_in,11,20:55,
+13,272,generalist,uncaring,30002,first_pal_found,11,09:05,
+13,274,gardener,lax,30004,built_worm_farm,11,17:00,
+13,274,gardener,lax,30004,calling,11,17:00,thornblade
+13,274,gardener,lax,30004,sleep_away_from_home,12,06:00,inn_pay at Windbottom
+13,275,gardener,uncaring,30005,job_step_hand_in,11,09:20,
+13,277,cook,lax,30007,calling,11,08:50,brewroot
+13,278,cook,uncaring,30008,job_step_deliver,11,06:00,
+13,278,cook,uncaring,30008,built_rain_barrel,11,08:40,
+13,278,cook,uncaring,30008,first_sight,11,09:20,236-haywagon
+13,260,trader,uncaring,27020,sleep_away_from_home,13,06:00,inn_pay at Poppyburrow
+13,267,homebody,strict,27027,pantry_added,12,16:46,
+13,268,homebody,lax,27028,built_rain_barrel,12,10:30,
+13,268,homebody,lax,27028,axe_bought,12,10:30,
+13,268,homebody,lax,27028,made_timber-plank,12,13:10,timber-plank-birch
+13,268,homebody,lax,27028,first_craft,12,13:10,timber-plank
+13,269,homebody,uncaring,27029,sleep_away_from_home,13,06:00,inn_pay at The Maplewold Market
+13,270,generalist,strict,30000,region_1,12,08:45,Poppyburrow
+13,270,generalist,strict,30000,mulched,12,08:45,
+13,271,generalist,lax,30001,left_start_region,12,14:55,to region 2
+13,271,generalist,lax,30001,region_2,12,14:55,Larkbrook
+13,276,cook,strict,30006,built_kitchen,12,19:35,
+13,276,cook,strict,30006,first_cook,12,19:35,meadowsweet-tea
+13,276,cook,strict,30006,axe_bought,12,19:35,"Mossbottom, from Poppyburrow"
+13,277,cook,lax,30007,first_alchemy,12,11:40,aug-ooze-salve
+13,277,cook,lax,30007,pantry_added,12,14:40,
+13,279,explorer,strict,30009,first_delve,12,10:20,
+13,279,explorer,strict,30009,entered_delve,12,10:20,Sea-cave Smugglers' Run
+13,260,trader,uncaring,27020,calling,13,18:25,bloomcaller
+13,263,palkeeper,uncaring,27023,calling,13,11:55,thornblade
+13,264,townsfolk,strict,27024,region_1,13,12:30,Poppyburrow
+13,266,townsfolk,uncaring,27026,calling,13,06:00,wayfinder
+13,267,homebody,strict,27027,level_10,13,08:29,
+13,267,homebody,strict,27027,sleep_away_from_home,14,06:00,inn_pay at The Maplewold Market
+13,268,homebody,lax,27028,built_compost_bin,13,11:00,
+13,268,homebody,lax,27028,compost_heap_fed,13,13:00,
+13,269,homebody,uncaring,27029,calling,13,07:15,bloomcaller
+13,271,generalist,lax,30001,level_10,13,07:20,
+13,271,generalist,lax,30001,region_1,13,07:40,Poppyburrow
+13,271,generalist,lax,30001,region_5,13,13:25,Windbottom
+13,272,generalist,uncaring,30002,first_craft,13,13:30,worm-tea
+13,272,generalist,uncaring,30002,axe_bought,13,17:15,"Mossbottom, from Cloverholt"
+13,275,gardener,uncaring,30005,built_rain_barrel,13,10:10,
+13,276,cook,strict,30006,made_timber-plank,13,08:40,timber-plank-birch
+13,276,cook,strict,30006,mulched,13,09:40,
+13,276,cook,strict,30006,calling,13,18:30,wayfinder
+13,277,cook,lax,30007,first_pantry,13,06:00,tempeh
+13,277,cook,lax,30007,sleep_away_from_home,14,06:00,inn_pay at Poppyburrow
+13,278,cook,uncaring,30008,job_step_hand_in,13,06:30,
+13,278,cook,uncaring,30008,sleep_away_from_home,14,06:00,inn_pay at The Maplewold Market
+13,261,palkeeper,strict,27021,job_step_deliver,14,16:48,
+13,268,homebody,lax,27028,job_step_order,14,14:00,
+13,269,homebody,uncaring,27029,job_step_order,14,06:00,
+13,270,generalist,strict,30000,stop_mended,14,07:30,Cloverholt
+13,272,generalist,uncaring,30002,made_timber-plank,14,11:10,timber-plank-birch
+13,272,generalist,uncaring,30002,job_step_hand_in,14,11:40,
+13,273,gardener,strict,30003,job_step_hand_in,14,13:50,
+13,278,cook,uncaring,30008,level_5,14,16:00,
+13,264,townsfolk,strict,27024,stop_mended,15,07:30,Honeybrook
+13,271,generalist,lax,30001,first_pantry,15,23:55,pickled-onions
+13,272,generalist,uncaring,30002,job_step_deliver,15,12:10,
+13,273,gardener,strict,30003,job_step_deliver,15,11:50,
+13,278,cook,uncaring,30008,pantry_added,15,07:35,
+13,278,cook,uncaring,30008,first_pantry,15,07:35,dried-apple-rings
+13,279,explorer,strict,30009,job_step_hand_in,15,11:50,
+13,268,homebody,lax,27028,pantry_added,16,16:05,
+13,269,homebody,uncaring,27029,axe_bought,16,08:10,"Mossbottom, from Cloverholt"
+13,269,homebody,uncaring,27029,made_timber-plank,16,10:50,timber-plank-birch
+13,269,homebody,uncaring,27029,first_craft,16,10:50,timber-plank
+13,270,generalist,strict,30000,first_delve,16,18:10,
+13,270,generalist,strict,30000,entered_delve,16,18:10,Hollow Peak
+13,271,generalist,lax,30001,built_worm_farm,16,13:40,
+13,277,cook,lax,30007,job_step_order,16,08:55,
+13,261,palkeeper,strict,27021,first_sight,17,13:33,apple
+13,264,townsfolk,strict,27024,region_5,17,06:30,Windbottom
+13,269,homebody,uncaring,27029,job_step_deliver,17,14:35,
+13,269,homebody,uncaring,27029,built_compost_bin,17,16:35,
+13,270,generalist,strict,30000,built_rain_barrel,17,15:15,
+13,270,generalist,strict,30000,built_snail_jar,17,15:15,
+13,270,generalist,strict,30000,pantry_added,17,15:15,
