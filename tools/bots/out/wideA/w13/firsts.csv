@@ -521,3 +521,22 @@ world,bot,role,profile,seed,first,day,clock,detail
 13,270,generalist,strict,30000,built_rain_barrel,17,15:15,
 13,270,generalist,strict,30000,built_snail_jar,17,15:15,
 13,270,generalist,strict,30000,pantry_added,17,15:15,
+13,271,generalist,lax,30001,pick_bought,17,13:10,"Mossbottom, from Honeybrook"
+13,271,generalist,lax,30001,made_building-stone,17,14:55,building-stone-flint
+13,274,gardener,lax,30004,built_root_cellar,17,09:20,
+13,277,cook,lax,30007,level_10,17,22:55,
+13,279,explorer,strict,30009,level_10,17,08:20,
+13,279,explorer,strict,30009,region_1,17,08:30,Honeybrook
+13,268,homebody,lax,27028,level_10,18,21:40,
+13,269,homebody,uncaring,27029,job_step_hand_in,18,13:20,
+13,270,generalist,strict,30000,level_10,18,13:30,
+13,271,generalist,lax,30001,journey_stage,18,11:35,chapter 22
+13,271,generalist,lax,30001,journey_stage_area2,18,11:35,chapter 22
+13,272,generalist,uncaring,30002,calling,18,08:55,thornblade
+13,273,gardener,strict,30003,axe_bought,18,13:28,"Mossbottom, from Poppyburrow"
+13,273,gardener,strict,30003,made_timber-plank,18,16:08,timber-plank-birch
+13,273,gardener,strict,30003,first_craft,18,16:08,timber-plank
+13,274,gardener,lax,30004,level_10,18,08:10,
+13,275,gardener,uncaring,30005,first_sight,18,16:20,236-wildflowers
+13,279,explorer,strict,30009,region_2,18,07:09,Larkbrook
+13,267,homebody,strict,27027,built_beehive,19,14:18,
