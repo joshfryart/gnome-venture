@@ -714,3 +714,17 @@ world,bot,role,profile,seed,first,day,clock,detail
 14,287,mender,uncaring,30017,seal_2,88,15:45,Standing 78.5
 14,287,mender,uncaring,30017,journey_step_help,88,00:38+1d,
 14,290,trader,uncaring,30020,level_20,90,14:00,
+14,291,palkeeper,strict,30021,compost_heap_fed,91,07:30,
+14,293,palkeeper,uncaring,30023,compost_heap_fed,91,06:25,
+14,286,mender,lax,30016,job_step_finish,92,14:02,
+14,286,mender,lax,30016,seal_2,92,14:31,Standing 78
+14,286,mender,lax,30016,made_rope,92,22:45,rope-cottongrass
+14,286,mender,lax,30016,journey_stage_area5,92,00:15+1d,chapter 26
+14,281,explorer,uncaring,30011,journey_step_escort,93,16:46,
+14,286,mender,lax,30016,built_kitchen,93,13:42,
+14,286,mender,lax,30016,plan_meal_cooked,93,13:42,potato-leek-soup
+14,286,mender,lax,30016,journey_step_help,93,17:40,
+14,286,mender,lax,30016,stop_tier_2,94,12:16,Hollowknoll (area 5)
+14,286,mender,lax,30016,first_cook,94,22:48,wild-berry-jam
+14,296,townsfolk,uncaring,30026,level_20,94,17:05,
+14,291,palkeeper,strict,30021,level_20,95,09:32,
