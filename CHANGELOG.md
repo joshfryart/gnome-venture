@@ -9,6 +9,7 @@
   - Old worlds: Larder and Cheer jobs continue from the bar (stage from the bar, as the repair job does); nothing is lost.
   - Code: new `includes/stop_jobs2.php`; the work session shared by all three jobs (`stop_job_session` in `stop_jobs.php`); setting `stop_inn_petals`. Bot harness does the new steps (`tools/bots/lib/acts.php`, `COVERAGE.md`).
   - Test: new `tests/stop_jobs_v2.sh` (in CI); the stop suites that listed the old menu were updated.
+  - Act effects: a Cheer search (🔎), the Rest nap and the inn bed (💤) play their effect like the work days do; a job's day of work shows the job's own icon (🥫, 💛) instead of always the repair hammer (`assets/actfx.js`). Tests `leaf_scope` (the stop stall is now a market stop's tier 2 stall) and `actfx` (the jobs of a job place instead of the signature act) follow the new menu.
 
 ## 3.0.04
 - **Trading is worth it** (Josh, 2026-12-16; bot runs: traders lost Petals at shops). Three changes, one switch (`trade_3004_open`), all numbers are admin settings. New file `includes/trade3004.php`; note `claude/trader-3004.md`.

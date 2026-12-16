@@ -15,6 +15,9 @@ function setg(string $k, string $v): void { set_setting($k, $v); setting('__relo
 function js($v): string { return json_encode($v, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); }
 $_SESSION = [];
 if (($argv[2] ?? '') === 'arrange') {   // for tests/actfx.js: sprout (level 57, lots of energy, no tour) at a rest stop whose picture has a Do front, nothing done today, effects on
+    // 3.0.05 stop jobs v2: the stop is a job place (its Do front is the repair job's card) with the repair job and Stock the larder ready to work (materials in)
+    require_once APP_ROOT . '/includes/stop_jobs.php';
+    require_once APP_ROOT . '/includes/stop_jobs2.php';
     foreach (['nav_dock' => '1', 'gnav_on' => '1', 'stop_extra' => '8', 'stop_marks_open' => '1', 'act_fx_on' => '1'] as $k => $v) set_setting($k, $v);
     setting('__reload__');
     $u = q_one("SELECT * FROM users WHERE username = 'sprout'");
@@ -25,13 +28,15 @@ if (($argv[2] ?? '') === 'arrange') {   // for tests/actfx.js: sprout (level 57,
         if (here_kind($n) !== 'stop') continue;
         $f = here_layout_find(here_layouts_all(), 'stop', (string)($n['landscape'] ?? ''), (string)$n['slug'], here_layout_ctx($n, 'stop'));
         if (!$f || !array_filter($f[1]['spots'] ?? [], fn($s) => ($s['as'] ?? $s['k']) === 'do')) continue;
-        if (count(stop_pool($n, null, (int)$u['id'])['offer']) < 6) continue;
+        if (!stop_job_place($n) || stop_job_ruin($n)) continue;
         q('UPDATE users SET location_id = ?, home_village_id = ?, arrived_at = ? WHERE id = ?', [$n['id'], $n['id'], date('Y-m-d H:i:s'), $u['id']]);
         q('DELETE FROM stop_log WHERE user_id = ?', [$u['id']]);
+        q('DELETE FROM stop_prog WHERE user_id = ? AND location_id = ?', [$u['id'], $n['id']]); q('DELETE FROM stop_marks WHERE user_id = ? AND location_id = ?', [$u['id'], $n['id']]);
+        foreach (['job:v' => 1, 'job:stage' => 0, 'job:brought' => 1, 'job:units' => 0, 'jl:v' => 1, 'jl:stage' => 0, 'jl:brought' => 1, 'jl:units' => 0] as $k => $v) stop_prog_set((int)$u['id'], (int)$n['id'], $k, $v);
         echo 'ready ' . (int)$n['id'] . "\n";
         exit(0);
     }
-    echo "FAIL no rest stop with a Do front\n";
+    echo "FAIL no job place with a Do front\n";
     exit(1);
 }
 $uid = (int)q_val("SELECT id FROM users WHERE username = 'sprout'");
@@ -116,7 +121,7 @@ foreach (q("SELECT * FROM locations WHERE kind = 'village' ORDER BY id")->fetchA
     if ($c) { $vloc = $cand; $act = $c[0]; break; }
 }
 ok('a village with a tale or gossip', $vloc !== null);
-$go = function () use ($uid, $vloc): void {
+$go = function () use ($uid, &$vloc): void {   // by reference: the job place section below moves the gnome to its own stop
     q("DELETE FROM expeditions WHERE user_id = ? AND status = 'active'", [$uid]);
     q('DELETE FROM stop_log WHERE user_id = ?', [$uid]);
     q('UPDATE users SET location_id = ?, coins = 100000, energy = 50, game_minute = 600 WHERE id = ?', [(int)$vloc['id'], $uid]);
@@ -136,23 +141,63 @@ $toasts = take_toasts(); $r = here_fx_reply($toasts);
 ok('JSON path (no flash): the reply has fx with the act kind', ($r['fx']['k'] ?? '') === (string)$act['kind'], js($r));
 setg('stop_jobs_on', '1');
 
-echo "== stop jobs on: the signature act of a job place and the repair job carry fx the same way\n";
+echo "== stop jobs on: the jobs of a job place carry fx (Stock the larder, Help a local, the repair job)\n";
+// 3.0.05 stop jobs v2: a job place offers no signature act any more (its text is the Help a local story); the three jobs are what is done there
 require_once APP_ROOT . '/includes/stop_jobs.php';
+require_once APP_ROOT . '/includes/stop_jobs2.php';
 $vloc = null; $act = null;
 foreach (q("SELECT * FROM locations WHERE kind = 'village' ORDER BY id")->fetchAll() as $cand) {
     if (!stop_job_place($cand)) continue;
-    $c = array_values(array_filter(stop_pool($cand, null, $uid)['offer'], fn($a) => ($a['job_slot'] ?? '') === 'signature' && $a['kind'] === 'check' && (int)$a['energy'] <= 1));
-    if ($c) { $vloc = $cand; $act = $c[0]; break; }
+    $sp = stop_acts()[stop_menu()[(string)$cand['slug']]['special']] ?? null;   // the special: still an act tile in the Do here strip (for the 'too late' reason below)
+    if ($sp && gclock_time_cost(stop_time_key($sp)) > 0) { $vloc = $cand; $act = $sp; break; }
 }
-ok('a job place whose signature act is a check (' . ($vloc['slug'] ?? '-') . ': ' . ($act['slug'] ?? '-') . ')', $vloc !== null);
+ok('a job place with a special that takes time (' . ($vloc['slug'] ?? '-') . ': ' . ($act['slug'] ?? '-') . ')', $vloc !== null);
+$jl = (int)$vloc['id'];
+$clean = function () use ($uid, $jl): void { q('DELETE FROM stop_prog WHERE user_id = ? AND location_id = ?', [$uid, $jl]); q('DELETE FROM stop_marks WHERE user_id = ? AND location_id = ?', [$uid, $jl]); mark_latched($uid, $jl, true); };
+$full = fn($f, string $i) => ($f['k'] ?? '') === 'job' && in_array($f['r'] ?? '', ['win', 'miss'], true) && ($f['i'] ?? '') === $i && array_keys($f) === ['k', 'r', 'i', 'latch', 'ms', 'crate'];
+// Stock the larder: stage 1, goods in, no work done; one work day (flash path)
+$clean();
+foreach (['v' => 1, 'stage' => 0, 'brought' => 1, 'units' => 0] as $k => $n) stop_job2_put($uid, $jl, 'larder', $k, $n);
 $go(); $_SESSION = [];
-[$done, $msg] = stop_do($u(), $vloc, (string)$act['slug'], ['opt' => 0]);
-ok('stop_do of the signature goes through', $done, $msg);
+[$done, $msg] = stop_job2_work($u(), $vloc, 'larder', 0);
+ok('a work day on Stock the larder goes through', $done, $msg);
 $n0 = count($_SESSION['flash'] ?? []);
 flash($msg);
 $f = $_SESSION['flash'][$n0]['fx'] ?? null;
-ok('the flash carries {k: check, r: win or miss, i} of the signature, the full payload', ($f['k'] ?? '') === 'check' && in_array($f['r'] ?? '', ['win', 'miss'], true) && ($f['i'] ?? '') === (string)$act['icon'] && array_keys($f) === ['k', 'r', 'i', 'latch', 'ms', 'crate'], js($f));
+ok('the flash carries {k: job, r: win or miss, i: 🥫}, the full payload', $full($f, '🥫'), js($f));
+ok('data-fx on the flash element', str_contains(flash_fx_attr($_SESSION['flash'][$n0]), 'data-fx="'));
 flash('next'); ok('once: the next flash has none', !isset($_SESSION['flash'][$n0 + 1]['fx']));
+// Help a local: a search nearby (find stage), then a day of help (hand stage), on the JSON path
+$clean();
+foreach (['v' => 1, 'stage' => 0, 'brought' => 0, 'units' => 0, 'miss' => 0] as $k => $n) stop_job2_put($uid, $jl, 'cheer', $k, $n);
+$go(); $_SESSION = [];
+[$done, $msg] = stop_job2_search($u(), $vloc, 0);
+ok('Help a local: a search nearby goes through', $done, $msg);
+$toasts = []; $r = here_fx_reply($toasts);
+ok('...and notes fx {k: job, r: win (found) or miss, i: 🔎}', $full($r['fx'] ?? null, '🔎'), js($r));
+[$done2, $msg2] = stop_job2_search($u(), $vloc, 0);
+$toasts = []; $r = here_fx_reply($toasts);
+ok('a refused second search the same game day notes no fx', !$done2 && $r === [], js([$msg2, $r]));
+foreach (['stage' => 1, 'units' => 0] as $k => $n) stop_job2_put($uid, $jl, 'cheer', $k, $n);
+$go(); $_SESSION = [];
+[$done, $msg] = stop_job2_work($u(), $vloc, 'cheer', 0);
+ok('Help a local: a day of help goes through', $done, $msg);
+$toasts = []; $r = here_fx_reply($toasts);
+ok('...and notes fx {k: job, r: win or miss, i: 💛}', $full($r['fx'] ?? null, '💛'), js($r));
+$clean();
+// the Rest card (a nap, once a game day here): the rest effect (💤), as the old rest service had
+$gc0 = setting('game_clock_on');
+setg('game_clock_on', '1');
+$go(); $_SESSION = [];
+q('UPDATE users SET energy = 1 WHERE id = ?', [$uid]);
+[$done, $msg] = stop_job2_rest($u(), $vloc);
+ok('Rest: a nap goes through', $done, $msg);
+$toasts = []; $r = here_fx_reply($toasts);
+ok('...and notes fx {k: rest, r: win}', ($r['fx']['k'] ?? '') === 'rest' && ($r['fx']['r'] ?? '') === 'win', js($r));
+[$done2, $msg2] = stop_job2_rest($u(), $vloc);
+$toasts = []; $r = here_fx_reply($toasts);
+ok('a refused second nap here the same game day notes no fx', !$done2 && $r === [], js([$msg2, $r]));
+setg('game_clock_on', $gc0 === '' ? '0' : $gc0);
 // the repair job: stage 1, materials in, no work done; one work session
 $jl = (int)$vloc['id'];
 q("DELETE FROM stop_prog WHERE user_id = ? AND location_id = ?", [$uid, $jl]); q('DELETE FROM stop_marks WHERE user_id = ? AND location_id = ?', [$uid, $jl]); mark_latched($uid, $jl, true);

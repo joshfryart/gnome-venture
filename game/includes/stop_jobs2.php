@@ -530,8 +530,9 @@ function stop_job2_search(array $u, array $loc, int $opt): array
     $def = stop_job2_def($loc, $bar);
     $mkAct = stop_job2_mkact($loc, $bar, $jp);
     mark_act_ctx($mkAct);
+    $found = false;
     try {
-        [$done, $lines] = stop_job2_tx($uid, $lid, function () use ($u, $loc, $opt, $jp, $def, $mkAct, $uid, $lid, $bar): array {
+        [$done, $lines] = stop_job2_tx($uid, $lid, function () use ($u, $loc, $opt, $jp, $def, $mkAct, $uid, $lid, $bar, &$found): array {
             $lines = stop_job2_settle($u, $loc, $bar, $jp);
             $raw = stop_job2_raw($uid, $lid, $bar);
             if ($raw['stage'] !== 0 || isset(mark_latched($uid, $lid, true)[$bar])) throw new UserError('There is nothing to search for now.');
@@ -553,7 +554,9 @@ function stop_job2_search(array $u, array $loc, int $opt): array
     } finally {
         mark_act_ctx(null, true);
     }
-    return $done ? [true, stop_job_text($lines)] : [false, $lines[0]];
+    if (!$done) return [false, $lines[0]];
+    rb_fx_note(['k' => 'job', 'r' => $found ? 'win' : 'miss', 'i' => '🔎']);   // the act effect, as for a work session (a find = win)
+    return [true, stop_job_text($lines)];
 }
 
 /** A Cheer job's thing waiting to be handed over at THIS stop: [['src' => location row, 'def' => job def, 'folk' => name]] (none away from a job place). */
@@ -661,6 +664,7 @@ function stop_job2_rest(array $u, array $loc): array
         }
         return $lines;
     });
+    if ($ok) rb_fx_note(['k' => 'rest', 'r' => 'win', 'i' => '🛏️']);   // the act effect of a rest (💤), as the old rest service had
     return [$ok, $ok ? stop_job_text($lines) : $lines[0]];
 }
 
@@ -691,6 +695,7 @@ function stop_job2_inn(array $u, array $loc): array
         stop_job_log($u, $lid, 'stop_inn', 'slept');
         return [($fee > 0 ? '−' . $fee . ' ' . setting('currency_name') . '. ' : '') . gclock_sleep_text($r, 'A proper bed at ' . $loc['name'] . '. A new day: energy full.', 'in a proper bed')];
     });
+    if ($ok) rb_fx_note(['k' => 'rest', 'r' => 'win', 'i' => '🛌']);
     return [$ok, $ok ? stop_job_text($lines) : $lines[0]];
 }
 

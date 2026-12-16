@@ -142,32 +142,43 @@ $unlatch();
 ok('without the perk: no leaf', $noLeaf($get('shop.php?id=' . $curio)));
 
 echo "== a stop's stall (town.php shelf, here.php Stall front row)\n";
+// 3.0.05 stop jobs v2: a village or haven job place offers no stall any more (its Do here is the three jobs, no services, no adopter tier acts).
+// The stalls left at a stop are the buy acts of a stop that is not a job place: a market stop built to tier 2 (adopted by admin here) has its tier 2 stall.
+require_once APP_ROOT . '/includes/stop_jobs.php';
+$admin = (int)q_val("SELECT id FROM users WHERE username = 'admin'");
+$adopted = 0;
 $stop = null; $act = null;
-foreach (q("SELECT * FROM locations WHERE kind = 'village' ORDER BY id")->fetchAll() as $l) {
-    if (!stop_is_place($l)) continue;
+foreach (q('SELECT * FROM locations ORDER BY id')->fetchAll() as $l) {
+    if (!stop_is_place($l) || stop_job_place($l)) continue;
+    if (!q_val('SELECT 1 FROM stop_adoptions WHERE location_id = ?', [(int)$l['id']])) {
+        db_insert('stop_adoptions', ['location_id' => (int)$l['id'], 'user_id' => $admin, 'founder_id' => $admin, 'tier' => 2, 'pool' => '{}', 'adopted_at' => now()]);
+        $adopted = (int)$l['id'];
+    }
     foreach (stop_pool($l, null, $uid)['offer'] as $a) if ((string)$a['kind'] === 'buy') { $stop = $l; $act = $a; break 2; }
+    if ($adopted === (int)$l['id']) { q('DELETE FROM stop_adoptions WHERE location_id = ?', [$adopted]); $adopted = 0; }
 }
-ok('a village stop with a buy stall', (bool)$act);
+ok('a stop (not a job place) with a buy stall (' . ($stop['slug'] ?? '-') . ': ' . ($act['slug'] ?? '-') . ')', (bool)$act);
 $sItem = item_id_by_slug(explode(':', (string)$act['spec'])[0]);
 q('UPDATE users SET location_id = ? WHERE id = ?', [(int)$stop['id'], $uid]);
 q('DELETE FROM stop_log WHERE user_id = ? AND location_id = ?', [$uid, (int)$stop['id']]);
 $GLOBALS['CURRENT_USER'] = $user();
 $forget($sItem);
 $latch();
-$ht = $get('town.php');
+$stPage = ($stop['kind'] ?? '') === 'market' ? 'town.php?view=reststop' : 'town.php';   // a market town's own rest stop is its reststop view
+$ht = $get($stPage);
 $tt = $tiles($ht);
 ok("{$stop['name']}: the stall's tile ({$act['name']}) has the leaf", !empty($tt[(int)$act['id']]), json_encode($tt) . ' ' . substr(strip_tags($ht), 0, 200));
-ok('town.php shows the chip', str_contains($ht, 'Known at the Stalls'));
+ok($stPage . ' shows the chip', str_contains($ht, 'Known at the Stalls'));
 $row = here_stall_row_html($user(), $stop, 'here.php', $act, false);
 ok('the here.php Stall front row has the leaf after its name', str_contains($row, '</b> <span class="sl-newleaf" role="img" title="New to you"'), substr($row, 0, 200));
 give_item($uid, $sItem, 1);
 items_ever_reset();
-$tt2 = $tiles($get('town.php'));
+$tt2 = $tiles($get($stPage));
 ok('owned once: no leaf on the tile', isset($tt2[(int)$act['id']]) && !$tt2[(int)$act['id']]);
 ok('...nor on the row', !str_contains(here_stall_row_html($user(), $stop, 'here.php', $act, false), 'sl-newleaf'));
 $forget($sItem);
 $unlatch();
-ok('without the perk: no leaf on town.php', $noLeaf($get('town.php')));
+ok('without the perk: no leaf on ' . $stPage, $noLeaf($get($stPage)));
 ok('...nor on the row', !str_contains(here_stall_row_html($user(), $stop, 'here.php', $act, false), 'New to you'));
 
 echo "== a haven's pantry (world.php panel, here.php Haven shop card)\n";
@@ -225,6 +236,7 @@ ok('the cache holds the set after the render', isset(items_ever_cache()[$uid]) &
 
 // tidy
 $unlatch();
+if ($adopted) q('DELETE FROM stop_adoptions WHERE location_id = ?', [$adopted]);
 setg('stop_marks_open', '0');
 q('UPDATE users SET location_id = ? WHERE id = ?', [$home, $uid]);
 @unlink($jar);

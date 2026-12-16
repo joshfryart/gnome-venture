@@ -70,9 +70,16 @@ const gone = async (p) => p.evaluate(() => !document.querySelector('.afx, .afx-b
     await p.mouse.move(5, 5); await p.mouse.down(); await p.mouse.up();
     ck(`${tag} pointerdown removes it`, await gone(p));
     // every kind plays something, none throws
-    const kinds = ['check', 'craft', 'tend', 'contest', 'pick', 'power', 'collect', 'lore', 'rest', 'buy', 'snack', 'swap', 'seedswap', 'gossip', 'thread', 'mend_board', 'tidy_yard', 'fill_shelf', 'hang_lanterns', 'town', 'read', 'quiz', 'crate', 'job'];   // job: a work session on the repair job (stop jobs)
+    const kinds = ['check', 'craft', 'tend', 'contest', 'pick', 'power', 'collect', 'lore', 'rest', 'buy', 'snack', 'swap', 'seedswap', 'gossip', 'thread', 'mend_board', 'tidy_yard', 'fill_shelf', 'hang_lanterns', 'town', 'read', 'quiz', 'crate', 'job'];   // job: a work session on a stop job (repair, larder, help)
     const counts = await p.evaluate((kinds) => kinds.flatMap(k => ['win', 'miss'].map(r => { window.gvActFx({ k, r, i: '🔨', crate: k === 'crate' ? 1 : 0 }, document.querySelector('.hubscene')); const n = document.querySelectorAll('.afx .afx-i').length; return [k + '/' + r, n]; })), kinds);
     ck(`${tag} each act kind (and town square act, crate) plays 1-8 emoji`, counts.every(([, n]) => n >= 1 && n <= 8), counts.filter(([, n]) => n < 1 || n > 8));
+    await p.mouse.down(); await p.mouse.up();
+    // 3.0.05: a job's day of work plays the job's own icon (🥫 Stock the larder, 💛 Help a local, 🔎 a search), not always the repair hammer
+    const jobIc = await p.evaluate(() => {   // the main emoji as drawn (its text, or its sprite where the icon has pixel art): a job's is the same as a check's with that icon
+      const main = (k, r, i) => { window.gvActFx({ k, r, i }, document.querySelector('.hubscene')); const m = document.querySelector('.afx .afx-m'); const im = m && m.querySelector('img'); return m ? m.textContent + (im ? im.getAttribute('src') : '') : ''; };
+      return ['🥫', '💛', '🔎', '🔨'].flatMap(i => ['win', 'miss'].map(r => [i + '/' + r, main('job', r, i), main('check', r, i)]));
+    });
+    ck(`${tag} job: the main emoji is the job's icon`, jobIc.every(([, j, c]) => j !== '' && j === c) && jobIc.filter(([ir]) => !ir.startsWith('🔨')).every(([ir, j]) => j === ir.split('/')[0]), jobIc);
     await p.mouse.down(); await p.mouse.up();
     // a real act in its card: the JSON reply has fx and the effect plays by the result
     const hs = await p.evaluate(() => { const a = document.querySelector('.hubscene a.hs[id^="hs-s-do"]'); return a ? a.id : ''; });
