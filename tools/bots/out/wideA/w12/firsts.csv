@@ -762,3 +762,15 @@ world,bot,role,profile,seed,first,day,clock,detail
 12,259,trader,lax,27019,region_5,70,06:58,Windbottom
 12,251,explorer,uncaring,27011,village_quest_start,72,07:28,nwe-v41-froststead
 12,249,explorer,strict,27009,level_20,73,10:27,
+12,242,generalist,uncaring,27002,region_5,74,01:12+1d,Windbottom
+12,244,gardener,lax,27004,level_20,74,07:34,
+12,251,explorer,uncaring,27011,journey_step_defeat,74,10:40,
+12,255,mender,strict,27015,first_delve,74,06:30,
+12,255,mender,strict,27015,entered_delve,74,06:30,Hollow Peak
+12,256,mender,lax,27016,first_delve,75,07:50,
+12,256,mender,lax,27016,entered_delve,75,07:50,Sea-cave Smugglers' Run
+12,257,mender,uncaring,27017,stop_tier_2,75,05:20+1d,Windbottom (area 5)
+12,258,trader,strict,27018,region_1,75,13:20,Poppyburrow
+12,255,mender,strict,27015,level_30,77,16:23,
+12,242,generalist,uncaring,27002,job_step_deliver,78,10:49,
+12,243,gardener,strict,27003,level_20,78,13:16,

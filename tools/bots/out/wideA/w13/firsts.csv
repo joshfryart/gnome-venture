@@ -798,3 +798,19 @@ world,bot,role,profile,seed,first,day,clock,detail
 13,265,townsfolk,lax,27025,job_step_finish,109,11:25,
 13,272,generalist,uncaring,30002,journey_step_help,109,10:35,
 13,279,explorer,strict,30009,job_step_order,110,09:44,
+13,269,homebody,uncaring,27029,level_20,114,06:10,
+13,271,generalist,lax,30001,village_quest_step,114,16:08,ca-v23-orchiddell
+13,270,generalist,strict,30000,village_quest_start,119,08:37,ca-v22-frondthorpe
+13,273,gardener,strict,30003,job_step_order,119,20:38,
+13,275,gardener,uncaring,30005,job_step_order,119,06:00,
+13,268,homebody,lax,27028,level_20,121,06:00,
+13,277,cook,lax,30007,level_30,124,17:35,
+13,263,palkeeper,uncaring,27023,level_20,127,07:40,
+13,270,generalist,strict,30000,journey_step_deliver,128,19:52,
+13,272,generalist,uncaring,30002,level_30,128,18:45,
+13,270,generalist,strict,30000,job_step_finish,129,11:27,
+13,264,townsfolk,strict,27024,village_quest_step,130,10:30,ca-v23-orchiddell
+13,270,generalist,strict,30000,seal_2,130,06:00,Standing 78.3
+13,279,explorer,strict,30009,level_30,131,07:27,
+13,276,cook,strict,30006,level_30,136,17:13,
+13,265,townsfolk,lax,27025,village_quest_start,137,08:40,ca-v23-orchiddell
