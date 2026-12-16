@@ -540,3 +540,96 @@ world,bot,role,profile,seed,first,day,clock,detail
 13,275,gardener,uncaring,30005,first_sight,18,16:20,236-wildflowers
 13,279,explorer,strict,30009,region_2,18,07:09,Larkbrook
 13,267,homebody,strict,27027,built_beehive,19,14:18,
+13,271,generalist,lax,30001,made_rope,19,07:00,rope-cottongrass
+13,271,generalist,lax,30001,stop_adopted,19,22:55,Poppynook (area 2)
+13,278,cook,uncaring,30008,first_alchemy,19,22:25,aug-wing-fletch
+13,270,generalist,strict,30000,built_worm_farm,20,08:55,
+13,274,gardener,lax,30004,built_beehive,20,23:05,
+13,279,explorer,strict,30009,job_step_deliver,20,10:20,
+13,261,palkeeper,strict,27021,built_snail_jar,21,10:18,
+13,262,palkeeper,lax,27022,level_10,21,21:45,
+13,262,palkeeper,lax,27022,first_craft,21,22:00,shell-meal-fossil
+13,262,palkeeper,lax,27022,first_cook,21,22:00,wild-berry-jam
+13,267,homebody,strict,27027,job_step_deliver,21,20:00,
+13,269,homebody,uncaring,27029,pantry_added,21,18:15,
+13,270,generalist,strict,30000,first_pantry,21,16:35,bilberry-jam
+13,272,generalist,uncaring,30002,built_tool_shed,21,19:25,
+13,272,generalist,uncaring,30002,built_compost_bin,21,19:25,
+13,272,generalist,uncaring,30002,built_worm_farm,21,19:40,
+13,272,generalist,uncaring,30002,pantry_added,21,21:25,
+13,273,gardener,strict,30003,pantry_added,21,19:33,
+13,261,palkeeper,strict,27021,left_start_region,22,17:43,to region 5
+13,261,palkeeper,strict,27021,region_5,22,17:43,Windbottom
+13,262,palkeeper,lax,27022,first_alchemy,22,07:55,aug-hide-binding
+13,264,townsfolk,strict,27024,level_10,22,20:00,
+13,271,generalist,lax,30001,village_quest_start,22,20:10,ca-v23-orchiddell
+13,271,generalist,lax,30001,journey_step_escort,22,20:25,
+13,272,generalist,uncaring,30002,level_10,22,14:50,
+13,273,gardener,strict,30003,built_rain_barrel,22,19:09,
+13,275,gardener,uncaring,30005,calling,22,18:25,wayfinder
+13,276,cook,strict,30006,job_step_deliver,22,15:03,
+13,263,palkeeper,uncaring,27023,built_snail_jar,23,11:25,
+13,266,townsfolk,uncaring,27026,left_start_region,23,09:58,to region 2
+13,266,townsfolk,uncaring,27026,region_2,23,09:58,Larkbrook
+13,271,generalist,lax,30001,calling_start,23,06:00,wayfinder
+13,273,gardener,strict,30003,level_10,23,06:00,
+13,273,gardener,strict,30003,built_worm_farm,23,18:06,
+13,279,explorer,strict,30009,axe_bought,23,11:30,"Mossbottom, from Larkbrook"
+13,279,explorer,strict,30009,made_building-stone,23,12:45,building-stone-flint
+13,279,explorer,strict,30009,first_craft,23,12:45,building-stone
+13,279,explorer,strict,30009,made_timber-plank,23,13:00,timber-plank-oak
+13,279,explorer,strict,30009,journey_stage,23,14:20,chapter 22
+13,279,explorer,strict,30009,journey_stage_area2,23,14:20,chapter 22
+13,263,palkeeper,uncaring,27023,built_ladybird_lodge,24,12:45,
+13,263,palkeeper,uncaring,27023,built_frog_pond,24,12:45,
+13,272,generalist,uncaring,30002,compost_heap_fed,24,00:10+1d,
+13,273,gardener,strict,30003,built_root_cellar,24,08:23,
+13,275,gardener,uncaring,30005,pantry_added,24,17:05,
+13,263,palkeeper,uncaring,27023,level_10,25,06:00,
+13,263,palkeeper,uncaring,27023,first_cook,25,09:00,meadowsweet-tea
+13,263,palkeeper,uncaring,27023,first_craft,25,11:40,worm-tea
+13,263,palkeeper,uncaring,27023,first_alchemy,25,14:10,aug-ooze-salve
+13,270,generalist,strict,30000,pick_bought,25,08:00,"Mossbottom, from Poppyburrow"
+13,270,generalist,strict,30000,made_building-stone,25,11:00,building-stone-flint
+13,270,generalist,strict,30000,built_tool_shed,25,12:00,
+13,276,cook,strict,30006,pantry_added,25,07:48,
+13,276,cook,strict,30006,first_pantry,25,10:22,salted-eggs
+13,276,cook,strict,30006,level_10,25,12:52,
+13,279,explorer,strict,30009,made_rope,25,18:35,rope-cattail
+13,266,townsfolk,uncaring,27026,region_1,26,08:00,Poppyburrow
+13,266,townsfolk,uncaring,27026,level_10,26,14:38,
+13,269,homebody,uncaring,27029,level_10,26,06:10,
+13,269,homebody,uncaring,27029,built_beehive,26,08:10,
+13,269,homebody,uncaring,27029,compost_heap_fed,26,10:10,
+13,270,generalist,strict,30000,journey_step_defeat,26,13:54,
+13,270,generalist,strict,30000,journey_stage,26,19:24,chapter 22
+13,270,generalist,strict,30000,journey_stage_area2,26,19:24,chapter 22
+13,273,gardener,strict,30003,built_compost_bin,26,08:30,
+13,273,gardener,strict,30003,compost_heap_fed,26,08:30,
+13,278,cook,uncaring,30008,calling,26,19:35,bloomcaller
+13,261,palkeeper,strict,27021,level_10,27,20:50,
+13,261,palkeeper,strict,27021,first_craft,27,21:15,fern-tea
+13,263,palkeeper,uncaring,27023,built_quail_coop,27,10:10,
+13,270,generalist,strict,30000,made_rope,27,15:03,rope-cottongrass
+13,274,gardener,lax,30004,region_2,27,11:35,Larkbrook
+13,276,cook,strict,30006,left_start_region,27,16:48,to region 5
+13,276,cook,strict,30006,region_5,27,16:48,Windbottom
+13,277,cook,lax,30007,built_compost_bin,27,08:30,
+13,277,cook,lax,30007,compost_heap_fed,27,08:30,
+13,261,palkeeper,strict,27021,region_1,28,06:40,Honeybrook
+13,261,palkeeper,strict,27021,first_cook,28,10:53,wild-berry-jam
+13,261,palkeeper,strict,27021,first_alchemy,28,11:38,aug-ooze-salve
+13,270,generalist,strict,30000,first_pal_found,28,06:48,
+13,270,generalist,strict,30000,region_5,28,18:47,Windbottom
+13,272,generalist,uncaring,30002,first_pantry,28,12:35,pickled-fiddleheads
+13,279,explorer,strict,30009,built_kitchen,28,19:18,
+13,279,explorer,strict,30009,plan_meal_cooked,28,19:18,fiddlehead-fry
+13,265,townsfolk,lax,27025,level_10,29,10:45,
+13,266,townsfolk,uncaring,27026,region_5,29,08:19,Windbottom
+13,270,generalist,strict,30000,stop_adopted,29,13:47,Larkbrook (area 2)
+13,272,generalist,uncaring,30002,pick_bought,29,10:55,"Mossbottom, from Cloverholt"
+13,272,generalist,uncaring,30002,made_building-stone,29,13:55,building-stone-flint
+13,275,gardener,uncaring,30005,built_worm_farm,29,10:45,
+13,276,cook,strict,30006,region_1,29,16:40,Honeybrook
+13,276,cook,strict,30006,built_rain_barrel,29,20:06,
+13,260,trader,uncaring,27020,level_10,30,07:00,
