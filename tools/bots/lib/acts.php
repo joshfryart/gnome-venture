@@ -497,7 +497,15 @@ function gvb_a_stop(GvbBot $b, bool $jobsFirst = false, int $n = 2): Generator
     $r = yield from gvb_here($b);
     if ($b->onRoad()) return false;
     $c = gvb_cands($b, $r, 'stop', ['only' => ['local'], 'keep_petals' => 40]);
-    $c = array_values(array_filter($c, fn($x) => ($x[0]['f']['kind'] ?? '') !== '_inn'));   // 3.0.05: a bed at the inn ends the day; the bot sleeps by its own rules (gvb_act_rest), not by a stop card
+    // 3.0.05: a bed at the inn ends the day: the bot takes it only when its sleep profile says it is bedtime, has Petals to spare, and then one time in three
+    $inn = array_values(array_filter($c, fn($x) => ($x[0]['f']['kind'] ?? '') === '_inn'));
+    $c = array_values(array_filter($c, fn($x) => ($x[0]['f']['kind'] ?? '') !== '_inn'));
+    if ($inn && $b->coins() >= 90 && gvb_sleep_call($b) === 'sleep' && $b->rnd(3) === 0) {
+        [$f, $bt] = $b->pick($inn);
+        if (strtok($f['a'], '?') === 'here.php') $f['a'] = 'town.php';
+        $res = yield from gvb_submit_filled($b, $f, $bt, 'stopjob:inn');
+        if ($res['ok']) { $b->rec?->count($b, 'sinn'); $b->rec?->first($b, 'first_inn_bed', 'at ' . ($b->st['loc_name'] ?? '')); unset($b->mem['herec']); return true; }
+    }
     if ($b->energy() >= $b->emax()) $c = array_values(array_filter($c, fn($x) => !preg_match('~room_rest|woodstove_mitts~', (string)($x[0]['f']['kind'] ?? ''))));   // rest acts refuse a rested gnome
     $jobs = array_values(array_filter($c, fn($x) => str_starts_with((string)($x[0]['f']['kind'] ?? ''), '_job')));
     $acts = array_values(array_filter($c, fn($x) => !str_starts_with((string)($x[0]['f']['kind'] ?? ''), '_job')));
@@ -525,7 +533,7 @@ function gvb_a_stop(GvbBot $b, bool $jobsFirst = false, int $n = 2): Generator
                 if (in_array($jobOf, ['larder', 'cheer'], true)) $b->rec?->count($b, $step . ($jobOf === 'larder' ? 'L' : 'C'));
                 $b->rec?->first($b, 'first_stop_job', $kind . ($jobOf !== '' ? ' ' . $jobOf : '') . ' at ' . ($b->st['loc_name'] ?? ''));
                 if ($kind === '_job_bring' && $jobOf === 'cheer') $b->rec?->first($b, 'first_cheer_found', 'at ' . ($b->st['loc_name'] ?? ''));
-                if ($kind === '_job_deliver') $b->rec?->first($b, 'first_cheer_delivered', 'at ' . ($b->st['loc_name'] ?? ''));
+                if ($kind === '_job_deliver') { $b->rec?->first($b, 'first_cheer_delivered', 'at ' . ($b->st['loc_name'] ?? '')); unset($b->mem['carry_to']); }
             } elseif ($kind === '_rest') {
                 $b->rec?->count($b, 'srest');   // the stop's nap (once a game day, counts toward nap_max_per_day)
             }
@@ -873,8 +881,9 @@ function gvb_here(GvbBot $b, bool $fresh = false): Generator
 {
     $loc = (int)($b->st['location_id'] ?? 0); $day = $b->dayIndex(); $c = $b->mem['herec'] ?? null;
     if (!$fresh && $c && $c[0] === $loc && $c[1] === $day && $c[3] < 8) { $b->mem['herec'][3]++; return ['forms' => $c[2], 'folk' => $c[4], 'cached' => 1]; }
-    $r = yield from $b->get('here.php', ['grep' => ['folk' => '~stopfolk\.php\?folk=(\d+)~', 'miss' => '~Still missing: ([^<]+)<~']]);
+    $r = yield from $b->get('here.php', ['grep' => ['folk' => '~stopfolk\.php\?folk=(\d+)~', 'miss' => '~Still missing: ([^<]+)<~', 'carry' => '~Hand it over there: the card is in Do here at ([^<]+?)\.</p>~']]);
     $b->mem['job_missing'] = array_values(array_unique($r['grep']['miss'][1] ?? []));   // 3.0.05: what the Larder / Cheer / repair cards still lack ("2 Pineapple, 1 Sea Grapes"): the wander gathers forage while it is not empty
+    if (!empty($r['grep']['carry'][1][0])) $b->mem['carry_to'] = [html_entity_decode((string)$r['grep']['carry'][1][0], ENT_QUOTES), $b->dayIndex()];   // 3.0.05: a Cheer thing waits to be carried to a named stop (plan.php steers there)
     $forms = [];
     foreach ($r['forms'] ?? [] as $f) { $pg = strtok($f['a'], '?'); if (in_array($pg, ['here.php', 'town.php', 'landmark.php', 'adventure.php', 'sidequest.php'], true) && ($pg === 'sidequest.php' || !in_array($f['f']['do'] ?? '', ['start', 'explore', 'travel'], true))) { unset($f['f']['csrf'], $f['f']['_n']); $forms[] = $f; } }
     $folk = array_values(array_unique($r['grep']['folk'][1] ?? []));

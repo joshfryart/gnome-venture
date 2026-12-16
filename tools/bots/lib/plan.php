@@ -337,6 +337,11 @@ function gvb_plan_turn(GvbBot $b, GvbMap $map): Generator
     $ok = fn(int $id) => $id !== $here && ($no[$id] ?? -99) < $day - 3;
     if ($A['mine'] && ($ready || $A['mine'][1] >= 2 && ($extraLit > 0 || !empty($A['mine_other']))) && $ok($A['mine'][0])) { $target = $A['mine'][0]; $why = 'build'; }
     if (!$target && $free && $extraLit > 0 && !$A['mine'] && $b->coins() >= 600) foreach ($road as $s) if ($s[2] < 1 && !$s[6] && $ok($s[0])) { $target = $s[0]; $why = 'adopt'; break; }
+    if (!$target && !empty($b->mem['carry_to'])) {   // 3.0.05: a Cheer thing in the Satchel waits at the stop it is carried to: go there (a week at most)
+        [$cn, $cd] = $b->mem['carry_to'];
+        if ($cd < $day - 7) unset($b->mem['carry_to']);
+        else foreach ($map->locs as $id => $l) if (($l['n'] ?? '') === $cn && $ok((int)$id)) { $target = (int)$id; $why = 'deliver'; break; }
+    }
     if (!$target) foreach ($road as $s) if ($s[3] < 3 && $ok($s[0])) { $target = $s[0]; $why = 'regular'; break; }
     if (!$target) foreach (['delve', 'lair'] as $k) foreach ($A[$k] as $id) if ($id === $here) {
         if (($no[$id] ?? -99) < $day - 3) { $b->mem['plan_no'][$id] = $day; $did = yield from gvb_a_place($b, [$k]); $b->mem['plan_dirty'] = 1; if ($did || $b->tick() !== $t0) return true; }
