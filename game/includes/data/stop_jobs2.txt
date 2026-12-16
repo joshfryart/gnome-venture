@@ -1,0 +1,40 @@
+# Larder and Cheer jobs (data/stop_jobs2.txt): written rows for the stops, read by includes/stop_jobs2.php (stop_jobs2_data()). Plan: claude/plan-stop-jobs-v2.md.
+# Every village and haven job place has three jobs in "Do here", one for each bar: Repairs (data/stop_jobs.txt), Larder and Cheer (this file).
+# A stop with no row here still works: the game builds the job from the stop's region (its edible crops, the common forage and fish of its landscape),
+# its first villager and its signature act (data/stop_menu.txt). A written row here replaces that template for that stop. Fill in as many stops as you like.
+#
+# Columns are separated by |. Lines starting with # are comments. Fields are trimmed. Use {place} for the stop's name and {folk} for the villager's name.
+# A bad row (too few columns, an item slug that does not exist, a stage with fewer than 2 or more than 3 approaches, an unknown stat) is skipped when read:
+# that stop then uses the template. tests/stop_jobs_v2.php checks the rows.
+#
+# ---- LARDER (bar: Larder, "Stock the larder"): three stages. Each stage: BRING goods from the Satchel, then WORK (one session a game day; energy, game time and a
+#      stat check; how many sessions and how long depends on the region's tier, as with the repair job). Stage 3 done fills the Larder bar for good.
+#   larder | loc slug | stage 1 | stage 2 | stage 3 | done line
+#   stage = item:qty , item:qty ~ work title ~ stat:label ; stat:label ; stat:label
+#     - item: a real item slug (items.slug) the gnome can gather, fish, grow or cook; 1 to 3 items per stage, qty 1 to 20 (2 to 3 is usual). Pick things that
+#       fit the place: forage, fish and crops of its region.
+#     - work title: what the work session is, at most 40 characters ("Stew the fruit in the mill kitchen"): a preserving or cooking job.
+#     - approaches: 2 or 3, "stat:label". stat is one of grit, nimble, hardiness, lore, sense, charm, luck. Label at most 28 characters.
+#     - done line: one sentence when the job is finished, at most 120 characters.
+#
+# ---- CHEER (bar: Cheer, "Help a local"): three stages for ONE villager of the stop: FIND, HAND, DELIVER. Stage 3 done fills the Cheer bar for good.
+#   cheer | loc slug | villager | story | find stage | hand stage | deliver stage | done line
+#     - villager: the number of one of the stop's villagers (1, 2 or 3, in the order of the Villagers tab), or the villager's exact name. Villagers only.
+#     - story: one or two sentences: who needs what and why. This is the job's story on the card.
+#     - find stage = item:qty ~ line ~ stat:label ; stat:label ; stat:label
+#         the villager needs a thing found on the trail or nearby: a real item slug and a quantity (1 to 3). The gnome either has it in the Satchel and hands it
+#         over, or SEARCHES nearby (once a game day, 1 energy, half a game hour, a stat check by one of the approaches; two misses in a row always find it).
+#         line: what is wanted and where to look (the card's task line). The approaches are the ways of searching.
+#     - hand stage = line ~ stat:label ; stat:label ; stat:label
+#         lend a hand: a work session (like the repair job's). line: the help given, at most 40 characters.
+#     - deliver stage = target loc slug ~ line
+#         carry the thing to a named neighbouring job place (another village or haven; pick one on the same road). The gnome walks there and hands it over from the
+#         "Do here" card of that stop. line: the carrying, shown at both stops.
+#     - done line: one sentence when the job is finished, at most 120 characters. May use {folk}.
+# The nap (Rest, once a game day) and the bed at an inn stop are not in this file.
+#
+# ---- Two complete examples
+larder|v-na-1-3|wild-strawberries:3, meadowsweet:2 ~ Sort the berries for the drying racks ~ nimble:Pick out the bruised ones ; sense:Judge ripe from not ; grit:Carry baskets up from the field|blueberry:3, apple:2 ~ Stew the fruit in the mill kitchen ~ lore:Follow the miller’s old recipe ; sense:Taste for sweetness ; charm:Borrow the baker’s big pot|raspberry:2, minnow:2 ~ Pot, seal and shelve it all ~ hardiness:Stand over the hot pans ; nimble:Seal every lid ; luck:Hope the jars take|The larder at {place} is stacked with jam, dried berries and potted fish, enough for the whole winter.
+cheer|v-na-1-3|Basil Teaspoon|Basil keeps bees behind the mill, but a lost young beaver keeps nosing round his hives. He needs it led home before the swarm takes offence.|nettle:2 ~ Basil wants fresh nettle for bee-calming smoke ~ sense:Follow the nettle by the race ; luck:Poke about the hedge ; nimble:Reach under the brambles|Lead the young beaver home ~ sense:Follow its tracks ; charm:Coax it with soft words ; nimble:Crawl through the dry tunnel|v-ea-1-1 ~ Carry Basil’s jar of honey to Honeythorpe, where the beaver’s cousins wait|Basil Teaspoon waves from the hives: the beaver is home, the bees are calm, and {place} is a cheerier place.
+larder|v-ca-1-1|tomatillo:3, chili-pepper:2 ~ Roast and peel for the salsa verde ~ nimble:Peel them while hot ; sense:Char them just right ; hardiness:Mind the oven heat|chayote:3, amaranth:2 ~ Simmer the inn’s big pot ~ lore:Follow Mabel’s recipe ; sense:Taste and season ; grit:Stir the heavy pot|papaya:2, nopal:2 ~ Pickle, jar and label ~ nimble:Pack each jar tight ; lore:Label by the old marks ; luck:Hope the brine is right|Larkbrook’s cellar shelves are full of salsa, stew and pickles, and travellers are fed all year.
+cheer|v-ca-1-1|Juniper Brambleby|The children of the plaza have lost their best spinning top, and Juniper, who tells the stories at the inn, promised a prize cord for the next showdown.|elderflower:2 ~ Juniper wants elderflower to wind round the prize cord ~ sense:Look along the lane hedges ; luck:Trust your luck ; nimble:Reach the high branches|Run the spinning-top showdown ~ charm:Cheer the children on ; nimble:Spin a top yourself ; luck:Call the winner fairly|v-ca-1-2 ~ Take the prize cord to the children of Poppynook, who want a showdown too|{folk} grins from the inn door: the cord is a hit, the children are happy, and {place} rings with laughter.

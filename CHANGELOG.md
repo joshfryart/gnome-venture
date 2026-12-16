@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.0.05
+- **Do here is three jobs** (Josh, 2026-12-16: the stop list was too long). At every village and haven job place, "Do here" is now exactly one job for each bar of the stop: **Repair job** (as before), **Stock the larder** (Larder) and **Help a local** (Cheer), plus **Rest** (a nap, once a game day, counted toward the 2 naps a day), **Sleep at the inn** (Wayfarers' inn stops only, `stop_inn_petals` = 30 Petals) and, when its time comes, the stop's special. No switch. Plan: `claude/plan-stop-jobs-v2.md`.
+  - **Larder**: 3 stages; each is bring 1-3 local goods, then a work day (energy, game time, stat check). Stage 3 fills the Larder bar for good.
+  - **Cheer**: one named villager; find (hand over a thing, or search nearby once a day), lend a hand (work days), carry it to a named neighbouring stop and hand it over there. Stage 3 fills the Cheer bar for good.
+  - **Gone from Do here**: the signature act, the services (rest, buy, snack, swap, seed swap) and the adopter tier acts. Buy and swap at shops and markets. The signature act's text became the story of the Cheer job. Acts a village-quest or Journey step asks for by name are still on offer.
+  - **Data**: `includes/data/stop_jobs2.txt` (header = format doc, two stops written in full); a stop with no row gets a template from its region, villager and signature act, so every stop works.
+  - Old worlds: Larder and Cheer jobs continue from the bar (stage from the bar, as the repair job does); nothing is lost.
+  - Code: new `includes/stop_jobs2.php`; the work session shared by all three jobs (`stop_job_session` in `stop_jobs.php`); setting `stop_inn_petals`. Bot harness does the new steps (`tools/bots/lib/acts.php`, `COVERAGE.md`).
+  - Test: new `tests/stop_jobs_v2.sh` (in CI); the stop suites that listed the old menu were updated.
+
 ## 3.0.04
 - **Trading is worth it** (Josh, 2026-12-16; bot runs: traders lost Petals at shops). Three changes, one switch (`trade_3004_open`), all numbers are admin settings. New file `includes/trade3004.php`; note `claude/trader-3004.md`.
   - **Orders for goods from other areas.** The townsfolk order board (not a new system) can now post a "far" order: a good that only another area's shops sell (not this town's area, not Mossbottom, which every gnome can reach). 30% of orders (`trade_far_order_pct`), 2 to 4 goods, pays 160% of the cheapest shelf price (`trade_far_pay_pct`; the old orders pay 150% of base price), plus the usual XP and friendship. Shown as "🧭 from Blossomreach". Pool: the 12 Blossomreach cut flowers plus the 70 area goods below.

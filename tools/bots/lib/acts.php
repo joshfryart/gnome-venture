@@ -497,22 +497,39 @@ function gvb_a_stop(GvbBot $b, bool $jobsFirst = false, int $n = 2): Generator
     $r = yield from gvb_here($b);
     if ($b->onRoad()) return false;
     $c = gvb_cands($b, $r, 'stop', ['only' => ['local'], 'keep_petals' => 40]);
+    $c = array_values(array_filter($c, fn($x) => ($x[0]['f']['kind'] ?? '') !== '_inn'));   // 3.0.05: a bed at the inn ends the day; the bot sleeps by its own rules (gvb_act_rest), not by a stop card
     if ($b->energy() >= $b->emax()) $c = array_values(array_filter($c, fn($x) => !preg_match('~room_rest|woodstove_mitts~', (string)($x[0]['f']['kind'] ?? ''))));   // rest acts refuse a rested gnome
     $jobs = array_values(array_filter($c, fn($x) => str_starts_with((string)($x[0]['f']['kind'] ?? ''), '_job')));
     $acts = array_values(array_filter($c, fn($x) => !str_starts_with((string)($x[0]['f']['kind'] ?? ''), '_job')));
+    if ($b->mem['job_missing'] ?? []) $b->rec?->first($b, 'job_goods_missing', mb_substr(implode(' | ', $b->mem['job_missing']), 0, 120) . ' at ' . ($b->st['loc_name'] ?? ''));
     $b->mem['here'] = ['loc' => (int)($b->st['location_id'] ?? 0), 'day' => $b->dayIndex(), 'jobs' => count($jobs), 'acts' => count($acts)];
     $did = false; $doneKinds = [];
+    if ($jobsFirst) $n = max($n, 4);   // 3.0.05: three jobs at a stop (a hand-over or a work day each), so a job visit tries up to four steps
     for ($i = 0; $i < $n; $i++) {
         $pool = ($jobsFirst && $jobs) ? $jobs : ($acts ?: $jobs);
         if (!$jobsFirst && $jobs && $b->rnd(4) === 0) $pool = $jobs;
-        $pool = array_values(array_filter($pool, fn($x) => empty($doneKinds[$x[0]['f']['kind'] ?? ''])));
+        $pool = array_values(array_filter($pool, fn($x) => empty($doneKinds[($x[0]['f']['kind'] ?? '') . ':' . ($x[0]['f']['job'] ?? '')])));   // one step per kind and per job (Repairs, Larder, Cheer each get their own)
         if (!$pool) { if ($jobsFirst && $acts) { $jobsFirst = false; continue; } break; }
-        [$f, $bt] = $b->pick($pool); $kind = (string)($f['f']['kind'] ?? ''); $doneKinds[$kind] = 1;
+        [$f, $bt] = $b->pick($pool); $kind = (string)($f['f']['kind'] ?? ''); $doneKinds[$kind . ':' . ($f['f']['job'] ?? '')] = 1;
         $isJob = str_starts_with($kind, '_job');
-        $key = $isJob ? 'stopjob:' . substr($kind, 5) : 'stop:act:' . $kind;
+        $jobOf = (string)($f['f']['job'] ?? '');   // 3.0.05 stop jobs v2: repairs / larder / cheer ('' for _job_deliver, a thing carried here)
+        $key = $isJob ? 'stopjob:' . substr($kind, 5) . ($jobOf !== '' ? ':' . $jobOf : '') : 'stop:act:' . $kind;
         if (strtok($f['a'], '?') === 'here.php') $f['a'] = 'town.php';   // the stop's act forms carry no action; the page script posts them to data-post = town.php
         $res = yield from gvb_submit_filled($b, $f, $bt, $key);
-        if ($res['ok']) { $did = true; if ($isJob) { $b->rec?->count($b, $kind === '_job_bring' ? 'jb' : 'jw'); $b->rec?->first($b, 'first_stop_job', $kind . ' at ' . ($b->st['loc_name'] ?? '')); } }
+        if ($res['ok']) {
+            $did = true;
+            if ($isJob) {
+                // gather / bring / work / find (search) / deliver, per job: jb jw js jd, and jl* for Larder and jc* for Cheer (coverage: tools/bots/COVERAGE.md "Stop jobs v2")
+                $step = ['_job_bring' => 'jb', '_job_work' => 'jw', '_job_search' => 'js', '_job_deliver' => 'jd'][$kind] ?? 'jw';
+                $b->rec?->count($b, $step);
+                if (in_array($jobOf, ['larder', 'cheer'], true)) $b->rec?->count($b, $step . ($jobOf === 'larder' ? 'L' : 'C'));
+                $b->rec?->first($b, 'first_stop_job', $kind . ($jobOf !== '' ? ' ' . $jobOf : '') . ' at ' . ($b->st['loc_name'] ?? ''));
+                if ($kind === '_job_bring' && $jobOf === 'cheer') $b->rec?->first($b, 'first_cheer_found', 'at ' . ($b->st['loc_name'] ?? ''));
+                if ($kind === '_job_deliver') $b->rec?->first($b, 'first_cheer_delivered', 'at ' . ($b->st['loc_name'] ?? ''));
+            } elseif ($kind === '_rest') {
+                $b->rec?->count($b, 'srest');   // the stop's nap (once a game day, counts toward nap_max_per_day)
+            }
+        }
         // the remembered page is used up for this act (most acts are once a visit); a refusal or a job step means the page has changed: look again next time
         if (!$res['ok'] || $isJob) unset($b->mem['herec']);
         elseif (isset($b->mem['herec'])) $b->mem['herec'][2] = array_values(array_filter($b->mem['herec'][2], fn($x) => ($x['f']['kind'] ?? '') !== $kind));
@@ -797,6 +814,7 @@ function gvb_gather(GvbBot $b, string $key): Generator
     $tools = array_values(array_diff($b->st['tools'] ?? ['forage'], $b->mem['tool_no'][1])) ?: ['forage'];
     if (in_array('axe', $b->st['tools'] ?? [], true)) $b->mem['axe'] = 1;
     $tool = in_array('axe', $tools, true) && !empty($b->mem['want_slugs']['timber-plank']) && $b->rnd(3) > 0 ? 'axe' : $b->pick($tools);
+    if (!empty($b->mem['job_missing']) && in_array('forage', $tools, true) && $b->rnd(2) === 0) $tool = 'forage';   // 3.0.05: gather for the stop jobs' goods
     $forced = ($b->st['exp']['kind'] ?? '') === 'explore' ? (string)($b->mem['wander']['tool'] ?? '') : '';
     if ($forced !== '') { if (in_array($forced, $b->mem['tool_no'][1], true)) { $b->mem['wander']['g'] = 0; return ['ok' => false, 'msg' => 'nothing here for the ' . $forced]; } $tool = $forced; }   // a planned gathering trip: the tool the plan is after
     $r = yield from gvb_adv($b, ['do' => 'gather', 'tool' => $tool], $key . ($tool === 'forage' ? '' : ':' . $tool));
@@ -855,7 +873,8 @@ function gvb_here(GvbBot $b, bool $fresh = false): Generator
 {
     $loc = (int)($b->st['location_id'] ?? 0); $day = $b->dayIndex(); $c = $b->mem['herec'] ?? null;
     if (!$fresh && $c && $c[0] === $loc && $c[1] === $day && $c[3] < 8) { $b->mem['herec'][3]++; return ['forms' => $c[2], 'folk' => $c[4], 'cached' => 1]; }
-    $r = yield from $b->get('here.php', ['grep' => ['folk' => '~stopfolk\.php\?folk=(\d+)~']]);
+    $r = yield from $b->get('here.php', ['grep' => ['folk' => '~stopfolk\.php\?folk=(\d+)~', 'miss' => '~Still missing: ([^<]+)<~']]);
+    $b->mem['job_missing'] = array_values(array_unique($r['grep']['miss'][1] ?? []));   // 3.0.05: what the Larder / Cheer / repair cards still lack ("2 Pineapple, 1 Sea Grapes"): the wander gathers forage while it is not empty
     $forms = [];
     foreach ($r['forms'] ?? [] as $f) { $pg = strtok($f['a'], '?'); if (in_array($pg, ['here.php', 'town.php', 'landmark.php', 'adventure.php', 'sidequest.php'], true) && ($pg === 'sidequest.php' || !in_array($f['f']['do'] ?? '', ['start', 'explore', 'travel'], true))) { unset($f['f']['csrf'], $f['f']['_n']); $forms[] = $f; } }
     $folk = array_values(array_unique($r['grep']['folk'][1] ?? []));
