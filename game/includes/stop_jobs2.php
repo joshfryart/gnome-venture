@@ -8,12 +8,12 @@ declare(strict_types=1);
  *   Larder  3 stages. Each: BRING 1-3 local goods (items and quantities from data/stop_jobs2.txt, else a template from the stop's region), then WORK
  *           (one session a game day: energy, game minutes, a stat check; the same tier table as the repair job). Stage 3 done latches the Larder bar.
  *   Cheer   3 stages for one named villager of the stop: FIND (hand over the thing found: the gnome may SEARCH nearby once a game day for it, a stat
- *           check, two misses in a row always find it), HAND (lend a hand: the repair job's work sessions), DELIVER (carry it to a named neighbouring job
+ *           check; after a miss the next search always finds it), HAND (lend a hand: the repair job's work sessions), DELIVER (carry it to a named neighbouring job
  *           place and hand it over there). Stage 3 done latches the Cheer bar.
  *
  * Store (stop_prog, per gnome and stop), prefix jl: (Larder) and jc: (Cheer): `stage` n = stages finished, `brought` n = 1 when the stage's goods are in,
  * `units` n = work units done in this stage, `v` n = 1 once the old-world step has run (stage from the bar, as the repair job does), and for Cheer
- * `to` n = location id of the stop the thing is to be delivered to (0 = none), `miss` n = searches that found nothing. stop_log (kind job): acts
+ * `to` n = location id of the stop the thing is to be delivered to (0 = none), `miss` n = 1 after a search that found nothing. stop_log (kind job): acts
  * jobl_bring jobl_work jobc_bring jobc_search jobc_work jobc_deliver, stop_rest, stop_inn.
  * Bars: written like the repair job writes Repairs: base of the stage + the share of its units, meter flag job (it does not decay), the latch through
  * mark_bar_add. Larder and Cheer points an act or a Trail Sight added before stay; the jobs continue from the bar (STOP_JOB_BASE).
@@ -105,22 +105,16 @@ function stop_job2_fallback_larder(array $loc): array
         ['items' => $c[0] === $d[0] ? [[$c[0], 2]] : [[$c[0], 1], [$d[0], 1]], 'title' => 'Preserve and store it', 'aps' => [['hardiness', 'Stir through the heat'], ['nimble', 'Seal every jar'], ['luck', 'Hope it keeps']]]]];
 }
 
-/** The nearest other job place on the stop's road (the next stop, else the one before), or null. */
+/** A job place next to this stop: the other end of a road or side path from it (roads first), else the next job place of its region by id. Null only when there is none. */
 function stop_job2_neighbour(array $loc): ?array
 {
-    require_once __DIR__ . '/roads.php';
-    $road = road_of((int)$loc['id']);
-    if (!$road) return null;
-    $ids = array_map('intval', array_column($road['stops'], 'id'));
-    $at = array_search((int)$loc['id'], $ids, true);
-    if ($at === false) return null;
-    $order = [];
-    for ($d = 1; $d <= 4; $d++) { $order[] = $at + $d; $order[] = $at - $d; }
-    foreach ($order as $i) {
-        if (!isset($ids[$i])) continue;
-        $l = q_one('SELECT * FROM locations WHERE id = ?', [$ids[$i]]);
+    $lid = (int)$loc['id'];
+    foreach (q("SELECT a_id, b_id FROM routes WHERE a_id = ? OR b_id = ? ORDER BY (kind = 'road') DESC, id", [$lid, $lid])->fetchAll() as $r) {
+        $o = (int)$r['a_id'] === $lid ? (int)$r['b_id'] : (int)$r['a_id'];
+        $l = $o > 0 && $o !== $lid ? q_one('SELECT * FROM locations WHERE id = ?', [$o]) : null;
         if ($l && stop_job_place($l)) return $l;
     }
+    foreach (q("SELECT * FROM locations WHERE region_id = ? AND id <> ? AND kind IN ('village', 'haven') ORDER BY (id > ?) DESC, id", [(int)$loc['region_id'], $lid, $lid])->fetchAll() as $l) if (stop_job_place($l)) return $l;
     return null;
 }
 
@@ -505,6 +499,7 @@ function stop_job2_work(array $u, array $loc, string $bar, int $opt): array
             $lines[] = STOP_JOBS2_NAME[$bar][0] . ' ' . stop_say((string)$stage['title'], $loc, $folk) . ': ' . ($ok ? 'good work, it goes well.' : 'slow going, but it all counts.') . ($got ? ' (' . implode(', ', $got) . ')' : '');
             if ($bonus !== '') $lines[] = $bonus;
             foreach (mark_job_charges($uid, $mkAct ?? []) as $ml) $lines[] = '🏅 ' . $ml;
+            if ($bar === 'cheer') foreach (mark_job_charges($uid, $mkAct ?? [], 'signature') as $ml) $lines[] = '🏅 ' . $ml;   // the signature act is gone from Do here: its A3 gifts (slot=signature) fire on the Cheer help instead
             if ($units < $jp['units_need']) {
                 $lines[] = $left === 1 ? 'One more day of work should finish this stage.' : 'About ' . $left . ' more days of work for this stage.';
                 $lines = array_merge($lines, stop_job2_bar_move($u, $loc, $bar, stop_job2_bar_for($bar, $raw['stage'], $units, $jp['units_need']), false));
@@ -520,7 +515,7 @@ function stop_job2_work(array $u, array $loc, string $bar, int $opt): array
     return [true, stop_job_text($lines)];
 }
 
-/** Cheer, find stage: search nearby for the thing. Once a game day, 1 energy, 30 game minutes, a stat check; a find puts it in the Satchel, and a second miss in a row always finds it. */
+/** Cheer, find stage: search nearby for the thing. Once a game day, 1 energy, 30 game minutes, a stat check; a find puts it in the Satchel, and the search after a miss always finds it. */
 function stop_job2_search(array $u, array $loc, int $opt): array
 {
     $uid = (int)($u['id'] ?? 0);

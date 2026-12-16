@@ -239,10 +239,10 @@ function mark_act_charges(int $uid, array $mkAct, int $energy): array
  * Stop jobs: a work session of the repair job, inside its transaction (stop_job_work). Only the charges whose scope names slot=job fire here
  * (data/stop_perks_jobs.txt); every other first-act charge keeps to stop acts, as before. A3 only: the gift's lines.
  */
-function mark_job_charges(int $uid, array $mkAct): array
+function mark_job_charges(int $uid, array $mkAct, string $slot = 'job'): array
 {
-    if (!$mkAct || !in_array('job', (array)($mkAct['slot'] ?? []), true)) return [];
-    $ready = array_values(array_filter(mark_charges_ready($uid, 'first_act_of_a_kind_at_the_stop', $mkAct), fn($p) => $p['family'] === 'A3' && in_array('job', $p['scope']['slot'] ?? [], true)));
+    if (!$mkAct || !in_array($slot, (array)($mkAct['slot'] ?? []), true)) return [];
+    $ready = array_values(array_filter(mark_charges_ready($uid, 'first_act_of_a_kind_at_the_stop', $mkAct), fn($p) => $p['family'] === 'A3' && in_array($slot, $p['scope']['slot'] ?? [], true)));
     return mark_charge_lines(mark_charges_take($uid, $ready));
 }
 

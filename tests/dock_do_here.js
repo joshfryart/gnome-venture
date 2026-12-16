@@ -175,7 +175,7 @@ async function closeCards(p) { await p.keyboard.press('Escape'); await p.waitFor
       let fx = null;
       const onResp = async (r) => { if (/town\.php/.test(r.url()) && r.request().method() === 'POST') { try { const j = await r.json(); if (j && 'html' in j) fx = j.fx || false; } catch (e) {} } };
       p.on('response', onResp);
-      const t0 = A.tiles.find(t => !t.dis && t.label !== 'Crate');
+      const t0 = A.tiles.find(t => !t.dis && t.label === 'Stock the larder') || A.tiles.find(t => !t.dis && t.label !== 'Crate');   // 3.0.05: Do here is three jobs; the larder's hand-over (its goods are in the Satchel, dock_do_here.php fx) is the act with an effect
       if (t0 && await tapTile(p, t0.label)) {
         await p.evaluate(() => { window.__afx = 0; new MutationObserver(() => { if (document.querySelector('.afx')) window.__afx = 1; }).observe(document.documentElement, { childList: true, subtree: true }); });
         const res = await actInOpenCard(p);

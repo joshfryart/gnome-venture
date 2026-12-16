@@ -70,6 +70,12 @@ if ($mode === 'fx' || $mode === 'fxoff') {
     $u = q_one("SELECT * FROM users WHERE username = 'sprout'");
     q('DELETE FROM stop_log WHERE user_id = ?', [$u['id']]);
     q('UPDATE users SET energy = 200, game_minute = 600 WHERE id = ?', [$u['id']]);
+    // 3.0.05 stop jobs v2: Do here is three jobs now (no plain act to tap), so the strip's "Stock the larder" card is the thing done: its stage-1 goods are in the Satchel
+    $at = q_one('SELECT * FROM locations WHERE id = ?', [(int)$u['location_id']]);
+    if ($at && function_exists('stop_job_place') && stop_job_place($at)) {
+        foreach (stop_job2_def($at, 'larder')['stages'][0]['items'] as [$gs, $gq]) { q('DELETE FROM user_items WHERE user_id = ? AND item_id = ?', [$u['id'], item_id_by_slug($gs)]); give_item((int)$u['id'], item_id_by_slug($gs), $gq); }
+        foreach (['jl', 'jc'] as $pfx) q('DELETE FROM stop_prog WHERE user_id = ? AND location_id = ? AND k LIKE ?', [$u['id'], $at['id'], $pfx . ':%']);
+    }
     if (!is_file($f)) {
         file_put_contents($f, "<?php\ndeclare(strict_types=1);\n// dock_do_here stand-in for the repair crates file (plan section 4 signatures): the gate of every village holds.\n"
             . "function repair_gates_on(): bool { return stop_marks_on() && setting('repair_items_on') === '1'; }\n"

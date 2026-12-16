@@ -23,7 +23,7 @@
 #     - story: one or two sentences: who needs what and why. This is the job's story on the card.
 #     - find stage = item:qty ~ line ~ stat:label ; stat:label ; stat:label
 #         the villager needs a thing found on the trail or nearby: a real item slug and a quantity (1 to 3). The gnome either has it in the Satchel and hands it
-#         over, or SEARCHES nearby (once a game day, 1 energy, half a game hour, a stat check by one of the approaches; two misses in a row always find it).
+#         over, or SEARCHES nearby (once a game day, 1 energy, half a game hour, a stat check by one of the approaches; after one miss the next search always finds it).
 #         line: what is wanted and where to look (the card's task line). The approaches are the ways of searching.
 #     - hand stage = line ~ stat:label ; stat:label ; stat:label
 #         lend a hand: a work session (like the repair job's). line: the help given, at most 40 characters.
