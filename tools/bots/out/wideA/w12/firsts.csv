@@ -774,3 +774,19 @@ world,bot,role,profile,seed,first,day,clock,detail
 12,255,mender,strict,27015,level_30,77,16:23,
 12,242,generalist,uncaring,27002,job_step_deliver,78,10:49,
 12,243,gardener,strict,27003,level_20,78,13:16,
+12,247,cook,lax,27007,level_20,79,14:00,
+12,256,mender,lax,27016,seal_5,79,18:23,Standing 78
+12,256,mender,lax,27016,seals_for_tier3,79,18:23,day 79
+12,256,mender,lax,27016,region_6,79,19:21,Brinewick
+12,256,mender,lax,27016,first_tier3_area,79,19:21,Brinewick (area 6)
+12,240,generalist,strict,27000,region_5,80,06:39,Windbottom
+12,242,generalist,uncaring,27002,seal_2,80,01:10+1d,Standing 79.3
+12,245,gardener,uncaring,27005,level_20,80,15:55,
+12,242,generalist,uncaring,27002,journey_stage_area5,81,08:30,chapter 27
+12,243,gardener,strict,27003,built_beehive,81,16:53,
+12,256,mender,lax,27016,region_7,81,14:26,Thistleburrow
+12,242,generalist,uncaring,27002,level_30,82,08:45,
+12,243,gardener,strict,27003,built_greenhouse,82,18:21,
+12,256,mender,lax,27016,region_3,82,06:58,Shoreford
+12,256,mender,lax,27016,region_4,82,12:41,Thistlebottom
+12,240,generalist,strict,27000,journey_step_help,86,15:05,

@@ -762,3 +762,5 @@ world,bot,role,profile,seed,first,day,clock,detail
 11,234,townsfolk,strict,24024,plan_meal_cooked,125,06:00,potato-leek-soup
 11,227,mender,uncaring,24017,landmark_repair_start,126,09:10,Driftwood Tavern
 11,227,mender,uncaring,24017,landmark_repair_hand,126,10:15,Driftwood Tavern
+11,225,mender,strict,24015,region_7,130,17:02,Thistleburrow
+11,233,palkeeper,uncaring,24023,level_20,136,06:00,

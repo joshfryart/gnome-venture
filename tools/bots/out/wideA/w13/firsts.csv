@@ -814,3 +814,11 @@ world,bot,role,profile,seed,first,day,clock,detail
 13,279,explorer,strict,30009,level_30,131,07:27,
 13,276,cook,strict,30006,level_30,136,17:13,
 13,265,townsfolk,lax,27025,village_quest_start,137,08:40,ca-v23-orchiddell
+13,268,homebody,lax,27028,hybrid_seed_found,139,06:30,hybrid seeds so far: 5
+13,271,generalist,lax,30001,first_lair,139,08:00,
+13,271,generalist,lax,30001,entered_lair,139,08:00,Smokecap Caldera
+13,271,generalist,lax,30001,lair_boss_beaten,139,08:00,boss-lm-ca-4-lair-smokecap-caldera
+13,262,palkeeper,lax,27022,level_20,140,12:45,
+13,266,townsfolk,uncaring,27026,journey_step_escort,144,09:59,
+13,266,townsfolk,uncaring,27026,village_quest_start,144,18:29,ca-v23-orchiddell
+13,266,townsfolk,uncaring,27026,plan_meal_cooked,147,08:10,potato-leek-soup
