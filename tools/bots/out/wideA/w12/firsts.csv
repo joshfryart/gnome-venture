@@ -796,3 +796,15 @@ world,bot,role,profile,seed,first,day,clock,detail
 12,258,trader,strict,27018,region_5,89,09:25,Windbottom
 12,254,fighter,uncaring,27014,stop_mended,90,08:50,Poppyburrow
 12,255,mender,strict,27015,job_step_finish,93,12:05,
+12,255,mender,strict,27015,seal_5,97,12:44,Standing 82.2
+12,255,mender,strict,27015,seals_for_tier3,97,12:44,day 97
+12,255,mender,strict,27015,region_6,97,15:26,Brinewick
+12,255,mender,strict,27015,first_tier3_area,97,15:26,Brinewick (area 6)
+12,242,generalist,uncaring,27002,pantry_added,98,23:31,
+12,245,gardener,uncaring,27005,job_step_order,98,09:50,
+12,258,trader,strict,27018,level_20,98,07:50,
+12,241,generalist,lax,27001,lair_boss_beaten,99,09:40,boss-lm-ca-4-lair-smokecap-caldera
+12,241,generalist,lax,27001,seal_2,99,11:40,Standing 81.5
+12,241,generalist,lax,27001,journey_stage_area5,99,17:15,chapter 26
+12,249,explorer,strict,27009,lair_boss_beaten,99,19:16,boss-lm-na-4-lair-den-of-the-great-white-owl
+12,255,mender,strict,27015,region_7,99,18:57,Thistleburrow

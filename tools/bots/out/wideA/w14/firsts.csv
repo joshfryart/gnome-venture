@@ -567,3 +567,50 @@ world,bot,role,profile,seed,first,day,clock,detail
 14,281,explorer,uncaring,30011,first_lair,28,13:50,
 14,281,explorer,uncaring,30011,entered_lair,28,13:50,Barrow of the Frost Toad
 14,281,explorer,uncaring,30011,lair_boss_beaten,28,13:50,boss-lm-nwe-4-lair-barrow-of-the-frost-toad
+14,285,mender,strict,30015,stop_tier_1,28,16:07,Jadedell (area 2)
+14,290,trader,uncaring,30020,trader_order_crop,28,10:20,
+14,291,palkeeper,strict,30021,mulched,28,06:00,
+14,291,palkeeper,strict,30021,stop_mended,28,09:30,Poppyburrow
+14,291,palkeeper,strict,30021,level_10,28,18:02,
+14,291,palkeeper,strict,30021,job_step_hand_in,28,18:32,
+14,291,palkeeper,strict,30021,first_craft,28,18:47,shell-meal-urchin
+14,285,mender,strict,30015,village_quest_step,29,12:20,ca-v22-frondthorpe
+14,286,mender,lax,30016,job_step_deliver,29,00:45+1d,
+14,291,palkeeper,strict,30021,built_kitchen,29,10:16,
+14,288,trader,strict,30018,level_10,30,12:24,
+14,289,trader,lax,30019,job_step_hand_in,30,11:45,
+14,291,palkeeper,strict,30021,first_alchemy,30,06:15,aug-gem-charm
+14,291,palkeeper,strict,30021,built_snail_jar,30,17:45,
+14,293,palkeeper,uncaring,30023,level_10,30,15:25,
+14,293,palkeeper,uncaring,30023,first_craft,30,16:00,timber-plank-birch
+14,293,palkeeper,uncaring,30023,first_cook,30,16:15,meadowsweet-tea
+14,293,palkeeper,uncaring,30023,first_alchemy,30,16:45,aug-wing-fletch
+14,293,palkeeper,uncaring,30023,job_step_hand_in,30,18:30,
+14,290,trader,uncaring,30020,level_10,31,17:10,
+14,291,palkeeper,strict,30021,first_cook,31,14:35,wild-berry-jam
+14,293,palkeeper,uncaring,30023,built_frog_pond,31,09:55,
+14,283,fighter,lax,30013,stop_mended,32,16:30,Cloverholt
+14,285,mender,strict,30015,journey_step_deliver,32,14:05,
+14,285,mender,strict,30015,job_step_finish,32,14:45,
+14,287,mender,uncaring,30017,stop_tier_1,32,19:35,Meadowmere (area 2)
+14,287,mender,uncaring,30017,stop_handed_back,32,19:35,Meadowmere
+14,293,palkeeper,uncaring,30023,hybrid_seed_found,32,06:55,hybrid seeds so far: 1
+14,283,fighter,lax,30013,level_50,33,06:35,
+14,294,townsfolk,strict,30024,level_10,33,10:53,
+14,299,homebody,uncaring,30029,built_snail_jar,33,06:00,
+14,299,homebody,uncaring,30029,pantry_added,33,08:10,
+14,286,mender,lax,30016,stop_tier_1,34,11:15,Larkbrook (area 2)
+14,286,mender,lax,30016,stop_handed_back,34,11:15,Larkbrook
+14,284,fighter,uncaring,30014,level_40,35,14:35,
+14,284,fighter,uncaring,30014,job_step_order,35,22:15,
+14,287,mender,uncaring,30017,level_20,35,14:00,
+14,282,fighter,strict,30012,job_step_order,36,09:53,
+14,282,fighter,strict,30012,level_50,36,11:23,
+14,286,mender,lax,30016,level_20,36,12:45,
+14,290,trader,uncaring,30020,left_start_region,36,13:28,to region 2
+14,290,trader,uncaring,30020,region_2,36,13:28,Larkbrook
+14,280,explorer,lax,30010,job_step_order,37,20:05,
+14,281,explorer,uncaring,30011,calling_start,37,08:00,brewroot
+14,285,mender,strict,30015,first_lair,37,10:50,
+14,285,mender,strict,30015,entered_lair,37,10:50,Smokecap Caldera
+14,285,mender,strict,30015,lair_boss_beaten,37,10:50,boss-lm-ca-4-lair-smokecap-caldera
