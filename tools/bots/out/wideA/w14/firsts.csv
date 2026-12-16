@@ -441,3 +441,50 @@ world,bot,role,profile,seed,first,day,clock,detail
 14,298,homebody,lax,30028,compost_heap_fed,14,14:30,
 14,299,homebody,uncaring,30029,level_5,14,13:00,
 14,299,homebody,uncaring,30029,calling,14,15:00,seedkeeper
+14,285,mender,strict,30015,made_timber-plank,15,06:45,timber-plank-birch
+14,285,mender,strict,30015,first_craft,15,06:45,timber-plank
+14,285,mender,strict,30015,made_building-stone,15,09:10,building-stone-flint
+14,285,mender,strict,30015,journey_stage,15,12:55,chapter 22
+14,285,mender,strict,30015,journey_stage_area2,15,12:55,chapter 22
+14,289,trader,lax,30019,left_start_region,15,10:20,to region 5
+14,289,trader,lax,30019,region_5,15,10:20,Windbottom
+14,289,trader,lax,30019,region_1,15,12:40,Honeybrook
+14,291,palkeeper,strict,30021,job_step_deliver,15,16:50,
+14,293,palkeeper,uncaring,30023,calling,15,22:50,thornblade
+14,299,homebody,uncaring,30029,first_sight,15,08:45,236-wildflowers
+14,299,homebody,uncaring,30029,stop_mended,15,11:35,Cloverholt
+14,285,mender,strict,30015,journey_step_defeat,16,07:05,
+14,285,mender,strict,30015,journey_step_escort,16,07:45,
+14,287,mender,uncaring,30017,job_step_hand_in,16,15:10,
+14,292,palkeeper,lax,30022,calling,16,16:08,thornblade
+14,298,homebody,lax,30028,job_step_order,16,13:30,
+14,298,homebody,lax,30028,pantry_added,16,17:05,
+14,299,homebody,uncaring,30029,job_step_deliver,16,19:05,
+14,281,explorer,uncaring,30011,job_step_hand_in,17,14:50,
+14,285,mender,strict,30015,journey_step_help,17,14:28,
+14,295,townsfolk,lax,30025,stop_mended,17,09:10,Honeybrook
+14,295,townsfolk,lax,30025,region_5,17,10:10,Windbottom
+14,280,explorer,lax,30010,first_lair,18,16:15,
+14,280,explorer,lax,30010,entered_lair,18,16:15,Barrow of the Frost Toad
+14,282,fighter,strict,30012,level_30,18,20:30,
+14,283,fighter,lax,30013,level_30,18,23:20,
+14,285,mender,strict,30015,village_quest_start,18,14:59,ca-v22-frondthorpe
+14,288,trader,strict,30018,stop_mended,18,21:40,Cloverholt
+14,293,palkeeper,uncaring,30023,first_sight,18,09:40,236-wildflowers
+14,295,townsfolk,lax,30025,level_10,18,11:40,
+14,297,homebody,strict,30027,level_10,18,06:58,
+14,298,homebody,lax,30028,job_step_deliver,18,08:30,
+14,299,homebody,uncaring,30029,built_kitchen,18,09:50,
+14,299,homebody,uncaring,30029,axe_bought,18,09:50,"Mossbottom, from Cloverholt"
+14,299,homebody,uncaring,30029,made_timber-plank,18,12:30,timber-plank-birch
+14,299,homebody,uncaring,30029,first_craft,18,12:30,timber-plank
+14,280,explorer,lax,30010,level_10,19,10:25,
+14,286,mender,lax,30016,made_timber-plank,19,08:55,timber-plank-log
+14,286,mender,lax,30016,first_craft,19,08:55,timber-plank
+14,286,mender,lax,30016,made_building-stone,19,15:10,building-stone-flint
+14,286,mender,lax,30016,journey_stage,19,15:40,chapter 22
+14,286,mender,lax,30016,journey_stage_area2,19,15:40,chapter 22
+14,294,townsfolk,strict,30024,job_step_deliver,19,06:20,
+14,296,townsfolk,uncaring,30026,left_start_region,19,08:20,to region 2
+14,296,townsfolk,uncaring,30026,region_2,19,08:20,Larkbrook
+14,299,homebody,uncaring,30029,job_step_hand_in,19,09:40,

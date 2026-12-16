@@ -790,3 +790,6 @@ world,bot,role,profile,seed,first,day,clock,detail
 12,256,mender,lax,27016,region_3,82,06:58,Shoreford
 12,256,mender,lax,27016,region_4,82,12:41,Thistlebottom
 12,240,generalist,strict,27000,journey_step_help,86,15:05,
+12,256,mender,lax,27016,landmark_repair_start,87,07:37,Olive Press Piazza
+12,256,mender,lax,27016,landmark_repair_hand,87,23:54,Olive Press Piazza
+12,248,cook,uncaring,27008,level_20,88,09:25+2d,
