@@ -35,16 +35,19 @@ dbx "UPDATE settings SET value='' WHERE name IN ('season_force','weather_force',
 dbx "UPDATE users SET energy=50, coins=2000 WHERE username='sprout'"
 VIL=$(db "SELECT l.id FROM locations l WHERE l.kind='village' AND l.stop_type='jetty' ORDER BY l.id LIMIT 1")
 dbx "UPDATE users SET location_id=$VIL, arrived_at='2031-01-01 00:00:09' WHERE username='sprout'"
-get here.php >/dev/null; code=$(get here.php); echo "here.php -> $code doblocks=$(grep -o 'class="doblock"' $H | wc -l) stallrows=$(grep -o 'class="stallrow"' $H | wc -l)"
-[ "$(grep -o 'class="doblock"' $H | wc -l)" -ge 1 ] || { echo "FAIL the Here picture has no Do here blocks (is the stop a village with activities?)"; RC=1; }
-SLUG=$(grep -oE 'class="doblock" data-slug="[^"]+"' $H | head -1 | sed 's/.*data-slug="\([^"]*\)"/\1/')
-echo "first activity: $SLUG"
+get here.php >/dev/null; code=$(get here.php); echo "here.php -> $code doblocks=$(grep -oE 'class="doblock( jobblock)?"' $H | wc -l) stallrows=$(grep -o 'class="stallrow"' $H | wc -l)"
+[ "$(grep -oE 'class="doblock( jobblock)?"' $H | wc -l)" -ge 1 ] || { echo "FAIL the Here picture has no Do here blocks (is the stop a village with activities?)"; RC=1; }
+# 3.0.05 stop jobs v2: Do here is three job cards (class "doblock jobblock", data-slug _job_<bar>) and the Rest card (_rest); the in-place post is tried on Rest (a plain act has no card at a job place)
+SLUG=$(grep -oE 'class="doblock( jobblock)?" data-slug="[^"]+"' $H | sed 's/.*data-slug="\([^"]*\)"/\1/' | grep -m1 -x '_rest')
+[ -n "$SLUG" ] || SLUG=$(grep -oE 'class="doblock( jobblock)?" data-slug="[^"]+"' $H | head -1 | sed 's/.*data-slug="\([^"]*\)"/\1/')
+KIND=$SLUG; XJOB=""; case "$SLUG" in _job_*) KIND=_job_bring; XJOB="job=${SLUG#_job_}";; esac   # a job card posts a hand-over of its job
+echo "first activity: $SLUG ($KIND $XJOB)"
 CS=$(csrf $H)
-J=$(curl -s -c $C -b $C -X POST "$BASE/town.php" -H 'X-Requested-With: fetch' --data-urlencode "csrf=$CS" -d card=do -d do=local -d "kind=$SLUG" -d opt=0 -d back=here.php)
+J=$(curl -s -c $C -b $C -X POST "$BASE/town.php" -H 'X-Requested-With: fetch' --data-urlencode "csrf=$CS" -d card=do -d do=local -d "kind=$KIND" -d "job=${XJOB#job=}" -d opt=0 -d back=here.php)
 echo "$J" | head -c 400; echo
 echo "$J" | php -r '$j=json_decode(stream_get_contents(STDIN),true); if(!$j){echo "FAIL not json\n";exit(1);} echo "ok=".var_export($j["ok"],true)." msg=".substr((string)$j["msg"],0,80)."\n"; if(strpos($j["html"],"doresult")===false && $j["msg"]!=="") {echo "FAIL the card html has no result line\n";exit(1);} echo "result line in card: ".(strpos($j["html"],"doresult")!==false?"yes":"no")."\n";' || RC=1
 grep -q 'name="csrf"' <<<"$J" && { echo "note: reply carries a form"; }
 [ -n "$(db "SELECT 1 FROM settings WHERE name='gnav_on'")" ] || true
-echo "plain (no script) post still redirects -> $(curl -s -o /dev/null -w '%{http_code}' -c $C -b $C -X POST "$BASE/town.php" --data-urlencode "csrf=$CS" -d do=local -d "kind=$SLUG" -d opt=0 -d back=here.php)"
+echo "plain (no script) post still redirects -> $(curl -s -o /dev/null -w '%{http_code}' -c $C -b $C -X POST "$BASE/town.php" --data-urlencode "csrf=$CS" -d do=local -d "kind=$KIND" -d "job=${XJOB#job=}" -d opt=0 -d back=here.php)"
 get here.php >/dev/null; grep -qE '\sstyle=' $H && { echo "FAIL here.php has a style= attribute (CSP)"; RC=1; }
 exit $RC
