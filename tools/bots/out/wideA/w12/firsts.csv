@@ -795,3 +795,4 @@ world,bot,role,profile,seed,first,day,clock,detail
 12,248,cook,uncaring,27008,level_20,88,09:25+2d,
 12,258,trader,strict,27018,region_5,89,09:25,Windbottom
 12,254,fighter,uncaring,27014,stop_mended,90,08:50,Poppyburrow
+12,255,mender,strict,27015,job_step_finish,93,12:05,

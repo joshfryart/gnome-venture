@@ -543,3 +543,27 @@ world,bot,role,profile,seed,first,day,clock,detail
 14,281,explorer,uncaring,30011,region_5,26,11:42,Windbottom
 14,282,fighter,strict,30012,stop_mended,26,21:55,Cloverholt
 14,284,fighter,uncaring,30014,level_30,26,21:45,
+14,285,mender,strict,30015,level_20,26,21:40,
+14,286,mender,lax,30016,village_quest_step,26,16:20,ca-v23-orchiddell
+14,294,townsfolk,strict,30024,region_1,26,08:30,Poppyburrow
+14,295,townsfolk,lax,30025,pick_bought,26,14:19,"Mossbottom, from Larkbrook"
+14,295,townsfolk,lax,30025,axe_bought,26,14:19,"Mossbottom, from Larkbrook"
+14,295,townsfolk,lax,30025,made_building-stone,26,19:34,building-stone-flint
+14,295,townsfolk,lax,30025,first_craft,26,19:34,building-stone
+14,295,townsfolk,lax,30025,journey_stage,26,20:04,chapter 22
+14,295,townsfolk,lax,30025,journey_stage_area2,26,20:04,chapter 22
+14,295,townsfolk,lax,30025,job_step_hand_in,26,23:59,
+14,280,explorer,lax,30010,pick_bought,27,07:50,"Mossbottom, from Windbottom"
+14,280,explorer,lax,30010,made_timber-plank,27,08:50,timber-plank-log
+14,280,explorer,lax,30010,first_craft,27,08:50,timber-plank
+14,280,explorer,lax,30010,job_step_hand_in,27,10:35,
+14,280,explorer,lax,30010,made_building-stone,27,14:15,building-stone-flint
+14,282,fighter,strict,30012,level_40,27,17:30,
+14,285,mender,strict,30015,stop_handed_back,27,07:30,Poppynook
+14,286,mender,lax,30016,journey_step_defeat,27,09:05,
+14,291,palkeeper,strict,30021,region_1,27,06:40,Honeybrook
+14,294,townsfolk,strict,30024,region_5,27,09:07,Windbottom
+14,295,townsfolk,lax,30025,made_timber-plank,27,17:15,timber-plank-birch
+14,281,explorer,uncaring,30011,first_lair,28,13:50,
+14,281,explorer,uncaring,30011,entered_lair,28,13:50,Barrow of the Frost Toad
+14,281,explorer,uncaring,30011,lair_boss_beaten,28,13:50,boss-lm-nwe-4-lair-barrow-of-the-frost-toad
