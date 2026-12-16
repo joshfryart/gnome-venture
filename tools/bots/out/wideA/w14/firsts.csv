@@ -703,3 +703,8 @@ world,bot,role,profile,seed,first,day,clock,detail
 14,299,homebody,uncaring,30029,job_step_order,71,06:00,
 14,292,palkeeper,lax,30022,region_2,74,20:34,Larkbrook
 14,293,palkeeper,uncaring,30023,built_butterfly_bush,75,12:10,
+14,289,trader,lax,30019,trader_order_preserve,77,06:00,
+14,289,trader,lax,30019,level_20,77,13:03,
+14,295,townsfolk,lax,30025,level_20,77,14:25,
+14,293,palkeeper,uncaring,30023,calling_start,78,06:00,brewroot
+14,287,mender,uncaring,30017,level_30,79,20:46,
