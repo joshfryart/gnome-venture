@@ -75,6 +75,8 @@ if ($mode === 'fx' || $mode === 'fxoff') {
     if ($at && function_exists('stop_job_place') && stop_job_place($at)) {
         foreach (stop_job2_def($at, 'larder')['stages'][0]['items'] as [$gs, $gq]) { q('DELETE FROM user_items WHERE user_id = ? AND item_id = ?', [$u['id'], item_id_by_slug($gs)]); give_item((int)$u['id'], item_id_by_slug($gs), $gq); }
         foreach (['jl', 'jc'] as $pfx) q('DELETE FROM stop_prog WHERE user_id = ? AND location_id = ? AND k LIKE ?', [$u['id'], $at['id'], $pfx . ':%']);
+        foreach (['larder', 'cheer'] as $bar) { q('DELETE FROM stop_prog WHERE user_id = ? AND location_id = ? AND k = ?', [$u['id'], $at['id'], 'meter:' . $bar]); q('DELETE FROM stop_marks WHERE user_id = ? AND location_id = ? AND bar = ?', [$u['id'], $at['id'], $bar]); }   // the strip's earlier activities moved the bars: a job with no rows starts from its bar, so start from nothing (stage 1 = the goods given above)
+        mark_latched((int)$u['id'], (int)$at['id'], true);
     }
     if (!is_file($f)) {
         file_put_contents($f, "<?php\ndeclare(strict_types=1);\n// dock_do_here stand-in for the repair crates file (plan section 4 signatures): the gate of every village holds.\n"

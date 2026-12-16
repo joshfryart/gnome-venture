@@ -93,7 +93,7 @@ async function closeCards(p) { await p.keyboard.press('Escape'); await p.waitFor
       if (!(await tapTile(p, t0.label))) { await closeCards(p); continue; }   // the stop no longer offers it (an act that answered a meter left today's list): the next one
       const open = await p.evaluate(() => { const d = document.querySelector('dialog[open]'); return d ? d.getAttribute('data-xname') : null; });
       if (open !== t0.label) { const now = (await allTiles(p)).tiles.find(x => x.label === t0.label); await closeCards(p); if (now && now.dis) continue; ck(`${tag} tapping "${t0.label}" opens its card`, false, { open, now }); continue; }   // greyed since the list was read (energy): the next one
-      const res = await actInOpenCard(p);
+        const res = await actInOpenCard(p);
       if (!res) { await closeCards(p); continue; }   // a card with nothing to press right now (it needs an item): the next one
       done.push(t0.label);
       ck(`${tag} activity ${done.length} "${t0.label}" was done in its card: ${res.slice(0, 60)}`, res !== '?' && res.length > 0);
@@ -114,7 +114,7 @@ async function closeCards(p) { await p.keyboard.press('Escape'); await p.waitFor
       ck(`${tag} the picture's own Do spot "${hs.name}" is not repeated in the strip`, !A.tiles.some(t => t.label === hs.name), hs.name);
       await closeCards(p); await p.keyboard.press('Escape');
       await p.locator('#' + hs.id).click({ force: true }); await p.waitForTimeout(500);
-      const res = await actInOpenCard(p);
+        const res = await actInOpenCard(p);
       ck(`${tag} the picture's Do spot works in place after the strip's activities (${res.slice(0, 40) || 'nothing to press'})`, (await p.locator('dialog[open]').count()) === 1);
       await closeCards(p);
       const t1 = A.tiles.find(t => !t.dis && !done.includes(t.label));
