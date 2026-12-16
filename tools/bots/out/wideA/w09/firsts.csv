@@ -814,3 +814,13 @@ world,bot,role,profile,seed,first,day,clock,detail
 9,195,mender,strict,21015,seals_for_tier3,125,08:42,day 125
 9,195,mender,strict,21015,region_6,125,15:14,Brinewick
 9,195,mender,strict,21015,first_tier3_area,125,15:14,Brinewick (area 6)
+9,195,mender,strict,21015,landmark_repair_start,128,08:40,Olive Press Piazza
+9,195,mender,strict,21015,landmark_repair_hand,128,16:00,Olive Press Piazza
+9,196,mender,lax,21016,seal_5,129,16:08,Standing 78.8
+9,196,mender,lax,21016,seals_for_tier3,129,16:08,day 129
+9,196,mender,lax,21016,region_6,129,17:26,Brinewick
+9,196,mender,lax,21016,first_tier3_area,129,17:26,Brinewick (area 6)
+9,183,gardener,strict,21003,level_30,133,10:28,
+9,190,explorer,lax,21010,level_30,133,09:06,
+9,180,generalist,strict,21000,job_step_order,134,13:47,
+9,182,generalist,uncaring,21002,compost_heap_fed,134,16:33,

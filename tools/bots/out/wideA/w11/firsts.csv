@@ -731,3 +731,11 @@ world,bot,role,profile,seed,first,day,clock,detail
 11,226,mender,lax,24016,landmark_repair_work,96,22:37,Goat Path Vineyards
 11,235,townsfolk,lax,24025,level_20,98,13:50,
 11,234,townsfolk,strict,24024,village_quest_start,99,18:20,ca-v23-orchiddell
+11,227,mender,uncaring,24017,first_delve,100,08:44,
+11,227,mender,uncaring,24017,entered_delve,100,08:44,Sea-cave Smugglers' Run
+11,231,palkeeper,strict,24021,region_2,102,09:26,Larkbrook
+11,221,explorer,uncaring,24011,village_quest_start,104,07:42,ca-v23-orchiddell
+11,228,trader,strict,24018,trader_dry_for_order,106,06:00,
+11,228,trader,strict,24018,trader_buy_for_order,106,06:00,
+11,228,trader,strict,24018,trader_order_dried,107,06:00,
+11,234,townsfolk,strict,24024,level_20,107,06:50,

@@ -1,230 +1,233 @@
 world,request,count,total_s,mean_ms,max_ms
-12,POST adventure.php do=pfb_play,223364,11187.47,50.1,1205.1
-12,POST adventure.php do=pfb_flip,50958,2446.8,48,730.4
-12,GET here.php,6402,919.85,143.7,307.4
-12,GET adventure.php,7627,742.88,97.4,642.1
-12,POST adventure.php do=pfb_pass,25401,737.03,29,349.6
-12,POST adventure.php do=deeper,24294,606.62,25,160.8
-12,POST adventure.php do=pf_finish,21678,566.24,26.1,98.5
-12,GET town.php,4396,537.88,122.4,550.7
-12,POST adventure.php do=trail_walkon,25148,462.07,18.4,337.8
-12,GET shop.php,6954,436.18,62.7,1089.7
-12,POST adventure.php do=pfv_go,21658,384.95,17.8,87.3
-12,POST town.php do=local,9292,256.01,27.6,81.7
-12,GET jobs.php,4050,238.57,58.9,635.3
-12,eval gvb_eval_shop,6954,198.27,28.5,104.1
-12,POST adventure.php do=trail_next,8684,181.12,20.9,82.8
-12,GET inventory.php,2366,165.99,70.2,204.6
-12,POST adventure.php do=go,1325,161.06,121.6,283.9
-12,POST adventure.php do=gather,7738,151.51,19.6,99.9
-12,POST adventure.php do=choose,5987,136.32,22.8,142.9
-12,POST adventure.php do=trail_arrive,4139,120.09,29,95.3
-12,POST shop.php do=sell,3585,114.96,32.1,80.8
-12,POST adventure.php do=start,5397,113.3,21,142.8
-12,POST adventure.php do=explore,6978,111.22,15.9,65.7
-12,eval gvb_eval_plan,3209,109.42,34.1,83.4
-12,POST shop.php do=buy,3552,106,29.8,86.5
-12,GET gnome.php?tab=today,862,101.6,117.9,206.2
-12,eval gvb_eval_craftable,6010,97.63,16.2,90.4
-12,POST adventure.php do=return,6085,82.41,13.5,78.4
-12,POST adventure.php do=solve,4452,74.93,16.8,57.4
-12,GET book.php,550,72.62,132,356.2
-12,POST crafting.php,3519,65.49,18.6,55.6
-12,GET gnome.php?tab=stats,1028,61.33,59.7,140.6
-12,GET puzzlebox.php,1782,59.68,33.5,90.9
-12,GET mentor.php,744,58.46,78.6,152.2
-12,GET gnome.php?tab=gnome,484,51.33,106.1,173.6
-12,POST hovel.php do=bench_nap,3451,47.88,13.9,71
-12,GET garden.php,956,46.85,49,107.1
-12,POST adventure.php do=trail_go,1938,45.03,23.2,120.5
-12,GET gnome.php?tab=calling,501,43.39,86.6,163.2
-12,POST adventure.php do=sight,1055,40.97,38.8,88.1
-12,POST adventure.php do=trail_toll,1251,38.65,30.9,80.5
-12,POST garden.php do=batch,2081,34.23,16.4,54.2
-12,GET paljobs.php,416,32.37,77.8,194.7
-12,GET trek.php,912,29.39,32.2,87.3
-12,GET gnome.php?tab=furnish,466,29.17,62.6,125.1
-12,eval gvb_eval_fight,1349,28.33,21,292.9
-12,GET stopfolk.php,1148,26.06,22.7,63.8
-12,eval gvb_eval_garden,1439,25.94,18,60.7
-12,POST inventory.php do=mend,1685,24.02,14.3,113.1
-12,POST town.php do=act,1145,18.78,16.4,51.2
-12,POST puzzlebox.php do=,1547,18.29,11.8,104.8
-12,POST stopfolk.php do=chat,650,18.24,28.1,63
-12,GET jigsaw.php,464,16.19,34.9,94.8
-12,GET world.php?tab=markets,171,16.18,94.6,154.6
-12,POST garden.php do=harvest_all,245,15.59,63.6,185.5
-12,GET inventory.php?tab=craft,248,14.76,59.5,154.3
-12,POST jobs.php do=take,877,14.49,16.5,46.8
-12,POST adventure.php do=route,92,14.44,157,209.5
-12,eval gvb_eval_orders,977,14.33,14.7,40
-12,POST catfish_api.php do=tick,920,13.49,14.7,38.3
-12,POST hovel.php do=inn_pay,786,13.29,16.9,141.7
-12,GET marketday.php,275,12.46,45.3,93.6
-12,POST stopfolk.php do=gift,662,11.41,17.2,36.9
-12,GET workshop.php,112,10.39,92.7,151.1
-12,GET villagers.php,32,9.96,311.2,543.6
-12,GET residential.php,163,9.54,58.5,237.9
-12,POST hovel.php do=brew,435,9.36,21.5,56.5
-12,POST inventory.php do=eat,537,9.23,17.2,47.2
-12,POST garden.php do=water_all,334,8.59,25.7,57.4
-12,POST hovel.php do=home_nap,628,7.68,12.2,31.2
-12,POST gnome.php do=stat,560,6.96,12.4,30.8
-12,GET inventory.php?tab=wear,107,6.38,59.6,139.3
-12,POST adventure.php do=explore_road,426,6.25,14.7,35.8
-12,GET market.php,173,5.98,34.6,77.8
-12,POST crafting.php do=collect_all,416,5.97,14.3,48.1
-12,POST gnome.php do=decor,436,5.88,13.5,33.9
-12,GET yard.php,139,5.56,40,67.8
-12,POST stopfolk.php do=_errand,257,5.55,21.6,62.3
-12,GET palyard.php,44,5.49,124.8,225.1
-12,GET gotm.php,139,5.39,38.8,82.8
-12,POST journey.php do=hand_in,200,5.18,25.9,54.6
-12,POST adventure.php do=visit,426,4.89,11.5,40.5
-12,POST puzzles_api.php do=pstart,419,4.86,11.6,28.2
-12,POST puzzles_api.php do=pfinish,368,4.83,13.1,25.7
-12,GET tend.php,142,4.53,31.9,90.9
-12,GET tailor.php,111,4.49,40.4,109
-12,GET inventory.php?tab=arrange,109,4.27,39.2,93.7
-12,GET fair.php,108,3.9,36.1,81.5
-12,POST adventure.php do=meet,222,3.67,16.5,41.2
-12,GET festival.php,108,3.52,32.6,69.2
-12,POST paljobs.php do=collect,205,3.49,17,44.2
-12,GET show.php,108,3.31,30.7,78.5
-12,GET carve.php,105,3.09,29.4,79.9
-12,POST puzzlebox.php do=pick,235,2.95,12.5,40.5
-12,GET guide.php,93,2.92,31.4,76
-12,GET treehouse.php,33,2.92,88.4,157.1
-12,GET firstweek.php,91,2.74,30.1,58.8
-12,POST hovel.php do=home_sleep,190,2.65,14,31
-12,GET community.php,34,2.61,76.7,109.2
-12,POST town.php do=snack,129,2.22,17.2,36.5
-12,POST town.php do=answer,104,2.22,21.4,43
-12,POST crafting.php do=jar_collect_all,149,2.16,14.5,68
-12,POST paljobs.php do=send_station,90,1.98,22.1,47.7
-12,POST jobs.php do=deliver,125,1.85,14.8,38.6
-12,POST inventory.php do=fit_aug,128,1.85,14.4,33
-12,POST landmark.php do=wonder,79,1.81,22.9,38.2
-12,POST adventure.php do=chest,15,1.72,114.4,193
-12,GET gnomebeds.php,151,1.7,11.3,31.8
-12,GET puzzlepals.php,46,1.7,37,79.7
-12,GET rainbarrel.php,145,1.7,11.7,22.8
-12,POST yard.php do=extend,139,1.67,12,21.2
-12,GET puzzles.php,45,1.56,34.7,83
-12,POST town.php do=wave,115,1.55,13.5,25.5
-12,GET hollow.php,140,1.55,11.1,21
+12,POST adventure.php do=pfb_play,281796,13653.14,48.5,1205.1
+12,POST adventure.php do=pfb_flip,64053,2966.94,46.3,730.4
+12,GET here.php,7798,1083.76,139,562.3
+12,POST adventure.php do=pfb_pass,31166,894.94,28.7,349.6
+12,GET adventure.php,9071,859.95,94.8,642.1
+12,POST adventure.php do=deeper,31124,770.62,24.8,511.3
+12,POST adventure.php do=pf_finish,26996,694.26,25.7,280.9
+12,GET town.php,5390,635.29,117.9,550.7
+12,POST adventure.php do=trail_walkon,31030,563.24,18.2,337.8
+12,GET shop.php,8689,526.91,60.6,1089.7
+12,POST adventure.php do=pfv_go,26976,477.94,17.7,332.4
+12,POST town.php do=local,11266,305.66,27.1,251.7
+12,GET jobs.php,4933,284.11,57.6,635.3
+12,eval gvb_eval_shop,8689,243.96,28.1,104.1
+12,POST adventure.php do=trail_next,10702,220.36,20.6,82.8
+12,GET inventory.php,2917,207.49,71.1,499.8
+12,POST adventure.php do=gather,9716,189.41,19.5,820.1
+12,POST adventure.php do=go,1484,183.89,123.9,283.9
+12,POST adventure.php do=choose,7674,172.64,22.5,142.9
+12,POST adventure.php do=trail_arrive,5131,146.84,28.6,95.3
+12,POST adventure.php do=explore,8823,143.1,16.2,580
+12,POST shop.php do=sell,4524,142.3,31.5,195.6
+12,POST adventure.php do=start,6644,137.57,20.7,142.8
+12,eval gvb_eval_plan,4105,136.55,33.3,83.4
+12,POST shop.php do=buy,4566,133.69,29.3,203.9
+12,eval gvb_eval_craftable,7422,121.27,16.3,90.4
+12,GET gnome.php?tab=today,1019,118.27,116.1,852.4
+12,POST adventure.php do=return,7777,105.42,13.6,271
+12,POST adventure.php do=solve,5572,94.66,17,165.5
+12,GET book.php,714,90.39,126.6,356.2
+12,POST crafting.php,4420,81.69,18.5,291.1
+12,GET mentor.php,944,73.85,78.2,1992.3
+12,GET gnome.php?tab=stats,1246,73.67,59.1,445.7
+12,GET puzzlebox.php,2128,70.59,33.2,90.9
+12,GET gnome.php?tab=gnome,605,62.03,102.5,173.6
+12,POST hovel.php do=bench_nap,4283,59.7,13.9,465.1
+12,GET garden.php,1179,57.38,48.7,590.1
+12,POST adventure.php do=trail_go,2328,52.5,22.5,120.5
+12,GET gnome.php?tab=calling,598,50.77,84.9,163.2
+12,POST adventure.php do=sight,1256,46.91,37.3,88.1
+12,POST adventure.php do=trail_toll,1490,44.9,30.1,80.5
+12,GET paljobs.php,533,42.11,79,194.7
+12,POST garden.php do=batch,2336,38.74,16.6,163.6
+12,GET trek.php,1175,37.68,32.1,599.5
+12,GET gnome.php?tab=furnish,579,35.43,61.2,125.1
+12,eval gvb_eval_fight,1612,34.28,21.3,347.8
+12,GET stopfolk.php,1414,31.66,22.4,63.8
+12,POST inventory.php do=mend,2173,31,14.3,239.4
+12,eval gvb_eval_garden,1671,30.62,18.3,60.7
+12,POST town.php do=act,1391,22.46,16.2,51.2
+12,POST puzzlebox.php do=,1836,21.84,11.9,104.8
+12,POST stopfolk.php do=chat,790,21.79,27.6,63
+12,GET jigsaw.php,575,19.62,34.1,94.8
+12,GET world.php?tab=markets,213,19.32,90.7,154.6
+12,POST garden.php do=harvest_all,281,18.58,66.1,185.5
+12,GET inventory.php?tab=craft,317,18.43,58.2,154.3
+12,POST jobs.php do=take,1065,17.4,16.3,46.8
+12,eval gvb_eval_orders,1178,16.93,14.4,40
+12,POST adventure.php do=route,108,16.44,152.2,209.5
+12,POST catfish_api.php do=tick,1122,16.28,14.5,38.3
+12,POST hovel.php do=inn_pay,955,15.93,16.7,141.7
+12,GET marketday.php,345,15.28,44.3,93.6
+12,POST stopfolk.php do=gift,798,13.58,17,44.3
+12,GET workshop.php,137,12.35,90.1,151.1
+12,GET villagers.php,40,11.83,295.9,543.6
+12,GET residential.php,206,11.65,56.5,237.9
+12,POST hovel.php do=brew,530,11.61,21.9,353.8
+12,POST garden.php do=water_all,394,10.37,26.3,172.8
+12,POST inventory.php do=eat,573,9.88,17.2,47.2
+12,POST hovel.php do=home_nap,723,8.88,12.3,31.2
+12,POST gnome.php do=stat,661,8.27,12.5,32.6
+12,GET inventory.php?tab=wear,134,8.08,60.3,139.3
+12,POST crafting.php do=collect_all,526,7.63,14.5,211.1
+12,GET yard.php,191,7.38,38.6,67.8
+12,POST stopfolk.php do=_errand,342,7.35,21.5,84
+12,POST gnome.php do=decor,545,7.28,13.3,33.9
+12,GET market.php,215,7.26,33.8,77.8
+12,GET palyard.php,56,7.1,126.8,225.1
+12,GET gotm.php,175,6.8,38.9,82.8
+12,POST adventure.php do=explore_road,445,6.52,14.7,35.8
+12,POST puzzles_api.php do=pfinish,463,6.26,13.5,270.9
+12,POST puzzles_api.php do=pstart,519,5.99,11.5,28.7
+12,POST journey.php do=hand_in,215,5.53,25.7,54.6
+12,GET tend.php,171,5.39,31.5,120.4
+12,GET tailor.php,135,5.28,39.1,109
+12,GET inventory.php?tab=arrange,134,5.2,38.8,93.7
+12,POST adventure.php do=visit,445,5.17,11.6,65.8
+12,GET fair.php,135,4.82,35.7,81.5
+12,POST paljobs.php do=collect,285,4.71,16.5,46.4
+12,POST adventure.php do=meet,280,4.61,16.5,41.2
+12,GET festival.php,135,4.38,32.4,110.4
+12,GET show.php,134,4.04,30.1,78.5
+12,GET carve.php,132,3.85,29.1,79.9
+12,POST puzzlebox.php do=pick,292,3.66,12.5,40.5
+12,GET guide.php,116,3.61,31.2,76
+12,GET treehouse.php,41,3.49,85,157.1
+12,GET firstweek.php,114,3.4,29.8,61.3
+12,GET community.php,42,3.07,73.1,109.2
+12,POST hovel.php do=home_sleep,212,2.95,13.9,31
+12,POST crafting.php do=jar_collect_all,208,2.93,14.1,68
+12,POST paljobs.php do=send_station,122,2.59,21.3,47.7
+12,POST town.php do=snack,154,2.56,16.6,36.5
+12,POST town.php do=answer,121,2.51,20.8,43
+12,POST inventory.php do=fit_aug,167,2.33,14,33
+12,POST yard.php do=extend,191,2.32,12.2,23.1
+12,POST adventure.php do=chest,19,2.28,120.2,193
+12,POST jobs.php do=deliver,151,2.27,15,38.6
+12,GET rainbarrel.php,185,2.17,11.7,27.1
+12,GET gnomebeds.php,195,2.17,11.1,31.8
+12,POST town.php do=wave,157,2.11,13.4,31.4
+12,GET puzzlepals.php,57,2.1,36.8,79.7
+12,GET hollow.php,183,2.02,11.1,21
+12,POST paljobs.php do=send_trip,120,1.99,16.6,38.9
+12,POST landmark.php do=wonder,88,1.97,22.4,38.2
+12,POST garden.php do=upgrade,126,1.92,15.2,336.7
+12,GET puzzles.php,56,1.89,33.7,83
+12,GET catfish.php,56,1.85,33.1,83.4
+12,POST paljobs.php do=send_garden,115,1.82,15.8,35.7
+12,POST mentor.php do=talk,39,1.76,45.1,64.4
+12,POST garden.php do=crew_assign,137,1.74,12.7,23.8
+12,POST town.php do=rps,125,1.74,13.9,29.6
+12,GET gifsaw.php,55,1.61,29.4,60.9
+12,POST garden.php do=expand,124,1.56,12.6,28.3
 12,POST register.php,20,1.54,76.8,86.2
-12,POST paljobs.php do=send_trip,91,1.53,16.8,38.9
-12,GET catfish.php,45,1.52,33.7,83.4
-12,POST town.php do=rps,104,1.47,14.1,29.6
-12,POST mentor.php do=talk,31,1.45,46.7,64.4
-12,POST paljobs.php do=send_garden,87,1.4,16.1,35.7
-12,GET gifsaw.php,43,1.28,29.7,60.9
-12,POST garden.php do=expand,99,1.25,12.6,28.3
-12,POST marketday.php do=buy,39,1.24,31.7,55.6
-12,POST garden.php do=upgrade,98,1.23,12.6,22.8
-12,GET memory.php,34,1.23,36.1,82.4
-12,GET marrow.php,33,1.21,36.7,76.9
-12,GET kitchen.php,107,1.19,11.1,38
-12,POST gnome.php do=calling,84,1.19,14.1,31.5
-12,GET worms.php,35,1.18,33.8,75.1
-12,GET event.php,108,1.18,11,22.8
-12,eval gvb_eval_holdings,100,1.16,11.6,26.6
-12,GET mushroom.php,34,1.16,34,88.4
-12,POST garden.php do=crew_assign,89,1.15,12.9,21.6
-12,GET letters.php,33,1.15,34.7,70.7
-12,GET customise.php,106,1.14,10.8,18.8
-12,GET gourmand.php,104,1.14,11,22.5
-12,GET crate.php,106,1.13,10.7,17.5
-12,GET spit.php,33,1.1,33.3,82.1
-12,GET pals.php,34,1.1,32.3,57.1
-12,GET seasons.php,94,1.08,11.5,28.6
-12,GET profile.php,33,1.08,32.7,67.3
-12,GET pest.php,34,1.08,31.7,49.1
-12,POST landmark.php do=rest,64,1.05,16.3,32
-12,GET daily.php,92,1.04,11.3,23.6
-12,POST gnome.php do=heal,57,1.03,18,37.7
-12,POST paljobs.php do=send_delve,55,1.02,18.6,44.1
-12,POST gotm.php do=enter,87,1.02,11.7,19.4
-12,GET passport.php,90,1,11.1,22.2
-12,GET journey.php,91,0.99,10.9,18.4
-12,GET race.php,33,0.96,29.2,70.1
-12,GET visit.php,34,0.91,26.9,50.1
-12,POST fair.php do=enter,62,0.88,14.1,31.6
+12,GET event.php,136,1.49,10.9,22.8
+12,GET memory.php,43,1.48,34.4,82.4
+12,GET gourmand.php,132,1.46,11.1,25.3
+12,GET kitchen.php,133,1.46,11,38
+12,GET marrow.php,41,1.45,35.4,76.9
+12,GET customise.php,132,1.43,10.8,18.8
+12,GET crate.php,133,1.42,10.7,17.5
+12,POST marketday.php do=buy,46,1.42,30.9,55.6
+12,GET worms.php,43,1.41,32.8,75.1
+12,GET mushroom.php,42,1.39,33.2,88.4
+12,eval gvb_eval_holdings,120,1.39,11.6,26.6
+12,GET letters.php,41,1.37,33.5,70.7
+12,GET seasons.php,116,1.34,11.5,28.6
+12,GET pals.php,42,1.32,31.5,57.1
+12,GET spit.php,42,1.32,31.4,82.1
+12,GET profile.php,41,1.31,32,67.3
+12,GET daily.php,115,1.3,11.3,23.6
+12,GET pest.php,42,1.3,30.8,49.1
+12,POST paljobs.php do=send_delve,73,1.29,17.7,44.1
+12,POST gnome.php do=heal,74,1.29,17.4,37.7
+12,GET journey.php,113,1.27,11.2,23.4
+12,GET passport.php,111,1.22,11,22.2
+12,POST gnome.php do=calling,86,1.21,14.1,31.5
+12,POST gotm.php do=enter,98,1.2,12.3,70.8
+12,GET race.php,42,1.19,28.2,70.1
+12,POST landmark.php do=rest,73,1.18,16.1,32
+12,GET visit.php,41,1.13,27.6,55.7
+12,POST garden.php do=collect_all,85,1.04,12.3,18.4
+12,POST fair.php do=enter,73,1.04,14.2,31.6
+12,POST paljobs.php do=collect_all,52,0.99,19.1,41.4
+12,POST garden.php do=build,68,0.83,12.2,28.6
 12,GET welcome.php,60,0.82,13.6,141.8
-12,POST paljobs.php do=collect_all,38,0.77,20.1,41.4
-12,POST garden.php do=build,61,0.75,12.3,28.6
-12,POST garden.php do=collect_all,58,0.71,12.2,18.4
-12,POST garden.php do=pick_all,37,0.68,18.5,35.5
-12,POST garden.php do=percy,39,0.62,15.9,23.7
-12,POST garden.php do=sign_use,42,0.56,13.3,29.3
-12,POST landmark.php do=delve,27,0.48,17.8,34.9
-12,POST stopfolk.php do=_deliver,18,0.47,26.4,41.1
+12,POST garden.php do=pick_all,42,0.77,18.3,35.5
+12,POST garden.php do=percy,45,0.72,15.9,24.3
+12,POST garden.php do=sign_use,55,0.71,13,29.3
+12,POST garden.php do=add_scraps,57,0.67,11.7,17
+12,eval gvb_eval_map,6,0.63,104.9,555
+12,POST stopfolk.php do=_deliver,23,0.61,26.6,41.1
+12,POST hovel.php do=inn_chores,33,0.56,17,27.6
+12,POST journey.php do=step,40,0.55,13.8,26.5
+12,POST landmark.php do=delve,31,0.54,17.5,34.9
+12,POST spit.php,42,0.53,12.6,26.8
+12,POST marrow.php,41,0.52,12.6,25.8
+12,POST gotm.php do=vote,36,0.49,13.6,33.4
+12,POST race.php,42,0.49,11.6,19
+12,GET games.php,41,0.47,11.5,23.8
+12,GET folk.php,40,0.47,11.7,18.9
 12,POST garden.php do=biddy,32,0.46,14.5,21.6
-12,POST garden.php do=add_scraps,39,0.46,11.9,16
-12,POST journey.php do=step,32,0.46,14.3,26.5
-12,POST spit.php,33,0.43,13,26.8
-12,POST marrow.php,33,0.41,12.4,19.7
-12,POST gnome.php do=trophy_pin,30,0.38,12.8,17.6
-12,POST race.php,33,0.38,11.6,19
-12,GET games.php,33,0.38,11.5,23.8
-12,GET folk.php,32,0.37,11.6,18.9
-12,POST mentor.php do=start,24,0.34,14.2,23.2
-12,GET sidequest.php,31,0.34,10.9,16.7
-12,GET guest.php,31,0.33,10.8,15.1
+12,GET sidequest.php,40,0.44,11.1,21.8
+12,GET guest.php,40,0.43,10.9,15.6
+12,POST gnome.php do=trophy_pin,34,0.43,12.7,17.6
+12,POST mentor.php do=start,28,0.4,14.2,23.2
+12,POST world.php do=ppal_collect,23,0.39,17.2,25.5
+12,POST community.php do=shift,27,0.39,14.4,30.9
+12,POST adventure.php do=trail_back,27,0.38,14.3,23.5
+12,POST catfish.php do=buy,26,0.38,14.6,25.4
+12,POST inventory.php do=drink_heal,27,0.37,13.6,27.2
 12,POST adventure.php do=leave,3,0.32,105.1,155.5
-12,POST world.php do=ppal_collect,18,0.31,17.2,25.5
-12,POST hovel.php do=inn_chores,17,0.31,18,27.6
-12,POST community.php do=shift,20,0.3,15.2,30.9
-12,POST catfish.php do=buy,19,0.28,15,25.4
-12,POST adventure.php do=trail_back,19,0.28,14.8,23.5
-12,POST inventory.php do=drink_heal,20,0.28,14,27.2
-12,POST gotm.php do=vote,18,0.25,13.7,33.4
-12,POST sidequest.php do=start,14,0.24,17.3,29.1
+12,POST garden.php do=collect,23,0.3,12.8,24.8
+12,POST sidequest.php do=step,16,0.29,18,29.5
+12,POST sidequest.php do=start,17,0.28,16.7,29.1
+12,POST garden.php do=clementine,17,0.26,15.5,22
+12,POST letters.php do=look,22,0.26,11.7,19
+12,POST community.php do=end_shift,22,0.26,11.6,18.3
+12,POST landmark.php do=lair,15,0.23,15.5,23
+12,POST letters.php do=hint,19,0.23,11.9,15.6
 12,POST welcome.php do=finish,20,0.23,11.3,16.7
-12,POST garden.php do=clementine,14,0.22,15.9,22
-12,POST landmark.php do=lair,14,0.22,15.7,23
+12,POST jobs.php do=order,12,0.22,18.4,28.1
 12,POST puzzlebox.php do=pfi_seen,20,0.21,10.5,16.2
 12,GET register.php,20,0.21,10.5,75.3
-12,POST sidequest.php do=step,11,0.21,18.9,29.5
-12,POST letters.php do=hint,17,0.2,11.9,15.6
-12,POST community.php do=end_shift,17,0.19,11.4,18.3
-12,POST letters.php do=look,16,0.19,12,19
-12,POST garden.php do=collect,14,0.19,13.5,24.8
-12,POST community.php do=donate,12,0.19,15.6,23
-12,POST town.php do=festival,9,0.18,19.8,36.3
+12,POST community.php do=donate,13,0.2,15.4,23
+12,POST town.php do=festival,10,0.19,19.4,36.3
 12,POST garden.php do=pantry_buy,14,0.18,12.6,24
 12,POST welcome.php do=gnome,20,0.17,8.3,10.5
-12,POST jobs.php do=order,8,0.15,19.3,28.1
+12,POST garden.php do=sign_buy,13,0.16,12.1,15.9
 12,POST landmark.php do=stay,7,0.15,22,40.7
 12,POST welcome.php do=place,20,0.15,7.6,10.2
-12,POST garden.php do=sign_buy,12,0.15,12.3,15.9
-12,POST landmark.php do=buy,6,0.14,23,27.6
+12,POST landmark.php do=buy,7,0.15,21.4,27.6
+12,POST paljobs.php do=recall,9,0.15,16.3,19.6
+12,POST garden.php do=critter_welcome,10,0.13,12.6,16.9
 12,eval gvb_eval_whoami,20,0.12,6.2,7.7
 12,POST community.php do=take_bed,2,0.12,59.4,67
-12,POST paljobs.php do=recall,7,0.11,16,19.5
+12,POST marketday.php do=basket,6,0.11,18.7,26.6
 12,POST town.php do=sightquest,8,0.1,12.7,18.8
-12,POST marketday.php do=basket,5,0.1,19.1,26.6
-12,POST paljobs.php do=heal,6,0.09,14.6,16.1
-12,POST garden.php do=critter_welcome,7,0.09,12.4,15.4
-12,eval gvb_eval_checkpoint,5,0.08,16.6,22.2
-12,POST adventure.php do=quick,5,0.08,15,16.9
-12,eval gvb_eval_map,5,0.07,14.9,21.3
+12,POST paljobs.php do=heal,7,0.1,14.4,16.1
+12,POST adventure.php do=quick,6,0.1,16.7,25.1
+12,eval gvb_eval_checkpoint,6,0.1,15.9,22.2
+12,POST garden.php do=critter_feed,5,0.07,14.6,18.5
+12,POST catfish.php do=petslot,5,0.07,13.2,17
+12,POST town.php do=order,3,0.06,19.2,20.1
 12,POST journey.php do=finish,2,0.06,27.8,31.8
-12,POST garden.php do=critter_feed,4,0.05,13.7,14.6
 12,POST catfish.php do=adopt,4,0.05,12.5,18
-12,POST catfish.php do=petslot,3,0.04,13,17
-12,POST inventory.php do=read,2,0.04,19.3,26.6
-12,POST town.php do=order,2,0.04,18.7,18.8
+12,POST inventory.php do=read,3,0.05,16.6,26.6
+12,POST catfish.php do=nap,4,0.05,12.1,15.8
+12,POST tailor.php do=craft,2,0.04,18.7,20.9
 12,POST catfish.php do=collar,3,0.04,12.5,13.3
-12,POST catfish.php do=nap,3,0.04,12.2,15.8
 12,POST catfish.php do=bio,3,0.03,11.2,14.5
 12,POST catfish.php do=reroll,2,0.02,12,12.1
 12,POST catfish.php do=ballset,2,0.02,12,12.3
 12,POST catfish.php do=ballbuy,2,0.02,11.9,12.5
 12,POST marketday.php do=sell,1,0.02,19.4,19.4
 12,POST catfish.php do=tune,1,0.02,16.5,16.5
+12,POST garden.php do=crew_seeds,1,0.02,16.1,16.1
 12,POST catfish.php do=bulk,1,0.02,15.8,15.8
 12,POST sights_shared.php do=send_note,1,0.02,15.1,15.1
 12,POST catfish.php do=catnip,1,0.01,12.1,12.1
 12,POST catfish.php do=rare,1,0.01,11.6,11.6
+12,POST catfish.php do=show,1,0.01,11.5,11.5

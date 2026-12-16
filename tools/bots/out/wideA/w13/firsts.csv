@@ -726,3 +726,49 @@ world,bot,role,profile,seed,first,day,clock,detail
 13,276,cook,strict,30006,job_step_order,56,11:29,
 13,278,cook,uncaring,30008,job_step_order,56,07:10,
 13,278,cook,uncaring,30008,built_beehive,56,18:40,
+13,264,townsfolk,strict,27024,calling_start,58,06:00,wayfinder
+13,279,explorer,strict,30009,first_lair,58,15:06,
+13,279,explorer,strict,30009,entered_lair,58,15:06,Den of the Great White Owl
+13,279,explorer,strict,30009,lair_boss_beaten,58,15:06,boss-lm-na-4-lair-den-of-the-great-white-owl
+13,279,explorer,strict,30009,level_20,58,18:56,
+13,277,cook,lax,30007,built_beehive,59,09:05,
+13,278,cook,uncaring,30008,calling_start,59,06:00,thornblade
+13,260,trader,uncaring,27020,calling_start,61,06:00,seedkeeper
+13,260,trader,uncaring,27020,region_2,61,21:52,Larkbrook
+13,265,townsfolk,lax,27025,calling_start,61,06:00,thornblade
+13,261,palkeeper,strict,27021,built_butterfly_bush,62,14:26,
+13,264,townsfolk,strict,27024,journey_step_escort,62,10:00,
+13,260,trader,uncaring,27020,job_step_hand_in,63,15:20,
+13,261,palkeeper,strict,27021,calling_start,63,06:00,bloomcaller
+13,262,palkeeper,lax,27022,job_step_deliver,63,10:10,
+13,263,palkeeper,uncaring,27023,compost_heap_fed,63,08:30,
+13,277,cook,lax,30007,level_20,63,07:25,
+13,260,trader,uncaring,27020,trader_dry_for_order,64,14:18,
+13,260,trader,uncaring,27020,trader_buy_for_order,64,14:18,
+13,266,townsfolk,uncaring,27026,calling_start,64,06:00,bloomcaller
+13,260,trader,uncaring,27020,trader_order_dried,65,09:04,
+13,272,generalist,uncaring,30002,level_20,65,08:10,
+13,263,palkeeper,uncaring,27023,calling_start,66,06:00,bloomcaller
+13,276,cook,strict,30006,level_20,67,17:12,
+13,266,townsfolk,uncaring,27026,job_step_order,69,15:35,
+13,265,townsfolk,lax,27025,region_2,70,08:05,Larkbrook
+13,265,townsfolk,lax,27025,pick_bought,70,08:05,"Mossbottom, from Larkbrook"
+13,265,townsfolk,lax,27025,made_building-stone,70,13:20,building-stone-flint
+13,265,townsfolk,lax,27025,first_craft,70,13:20,building-stone
+13,265,townsfolk,lax,27025,journey_stage,70,13:50,chapter 22
+13,265,townsfolk,lax,27025,journey_stage_area2,70,13:50,chapter 22
+13,265,townsfolk,lax,27025,axe_bought,70,13:50,"Mossbottom, from Larkbrook"
+13,265,townsfolk,lax,27025,made_timber-plank,70,16:50,timber-plank-birch
+13,272,generalist,uncaring,30002,village_quest_start,70,16:05,ca-v22-frondthorpe
+13,275,gardener,uncaring,30005,calling_start,70,06:00,thornblade
+13,265,townsfolk,lax,27025,job_step_order,71,22:00,
+13,265,townsfolk,lax,27025,built_kitchen,74,23:05,
+13,265,townsfolk,lax,27025,plan_meal_cooked,74,23:05,fiddlehead-fry
+13,272,generalist,uncaring,30002,village_quest_step,74,03:45+1d,ca-v22-frondthorpe
+13,261,palkeeper,strict,27021,compost_heap_fed,76,07:33,
+13,272,generalist,uncaring,30002,region_5,76,17:31,Windbottom
+13,273,gardener,strict,30003,level_20,76,08:19,
+13,260,trader,uncaring,27020,trader_order_dish,77,06:20,
+13,260,trader,uncaring,27020,trader_order_preserve,77,06:20,
+13,264,townsfolk,strict,27024,village_quest_start,77,06:40,ca-v23-orchiddell
+13,265,townsfolk,lax,27025,job_step_hand_in,78,10:50,

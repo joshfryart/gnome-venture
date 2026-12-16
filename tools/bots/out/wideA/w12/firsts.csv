@@ -725,3 +725,24 @@ world,bot,role,profile,seed,first,day,clock,detail
 12,240,generalist,strict,27000,village_quest_step,57,15:14,ca-v22-frondthorpe
 12,244,gardener,lax,27004,region_2,57,17:25,Larkbrook
 12,246,cook,strict,27006,built_beehive,57,10:00,
+12,246,cook,strict,27006,job_step_order,59,15:49,
+12,248,cook,uncaring,27008,calling_start,59,06:00,thornblade
+12,259,trader,lax,27019,job_step_hand_in,59,15:50,
+12,243,gardener,strict,27003,built_compost_bin,60,14:38,
+12,243,gardener,strict,27003,compost_heap_fed,60,15:58,
+12,255,mender,strict,27015,seal_2,60,10:13,Standing 78.5
+12,255,mender,strict,27015,journey_stage_area5,60,12:23,chapter 29
+12,251,explorer,uncaring,27011,level_20,61,15:19,
+12,255,mender,strict,27015,journey_step_help,61,21:04,
+12,256,mender,lax,27016,seal_2,61,10:51,Standing 78
+12,256,mender,lax,27016,journey_stage_area5,61,13:35,chapter 29
+12,256,mender,lax,27016,journey_step_help,61,21:54,
+12,241,generalist,lax,27001,first_pantry,62,09:00,pickled-fiddleheads
+12,244,gardener,lax,27004,built_compost_bin,63,14:08,
+12,244,gardener,lax,27004,built_root_cellar,63,14:08,
+12,244,gardener,lax,27004,compost_heap_fed,63,14:08,
+12,246,cook,strict,27006,level_20,63,09:58,
+12,246,cook,strict,27006,region_5,63,17:11,Windbottom
+12,257,mender,uncaring,27017,level_30,63,10:26,
+12,259,trader,lax,27019,trader_dry_for_order,63,07:09,
+12,259,trader,lax,27019,trader_buy_for_order,63,07:09,
