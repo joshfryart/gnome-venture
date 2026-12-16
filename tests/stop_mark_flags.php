@@ -253,11 +253,11 @@ $reset(); $latch('sees_itself_in_obsidian'); $latch('reads_the_leaves');
 $jLoc = null; $jSig = null; $jPool = null;
 foreach (q("SELECT * FROM locations WHERE kind = 'village' ORDER BY id")->fetchAll() as $cand) {
     if (!stop_job_place($cand) || (int)$cand['id'] === $village) continue;
-    $pp = stop_pool($cand, null, $uid);
-    $sg = array_values(array_filter($pp['offer'], fn($a) => ($a['job_slot'] ?? '') === 'signature'));
-    if ($sg) { $jLoc = $cand; $jSig = $sg[0]; $jPool = $pp; break; }
+    // 3.0.05 stop jobs v2: the signature act is no longer on offer at a job place (Do here is the three jobs), so the flags are tried on the act row itself, as the preview of a menu of one act
+    $sg = stop_acts()[stop_menu()[(string)$cand['slug']]['sig']] ?? null;
+    if ($sg) { $jLoc = $cand; $jSig = $sg + ['job_slot' => 'signature']; $jPool = ['offer' => [$jSig]]; break; }
 }
-ok('a job place with its signature act on offer (' . ($jLoc['slug'] ?? '-') . ': ' . ($jSig['slug'] ?? '-') . ')', $jLoc !== null);
+ok('a job place with a signature act row (' . ($jLoc['slug'] ?? '-') . ': ' . ($jSig['slug'] ?? '-') . ')', $jLoc !== null);
 $jid = (int)$jLoc['id'];
 $moveTo($jid);
 foreach (array_keys(MARK_BARS) as $b) ok("a fresh job place: $b is 0", mark_bar_get($uid, $jid, $b) === 0);
