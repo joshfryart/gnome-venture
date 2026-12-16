@@ -13,7 +13,7 @@ const GVB_ROLES = [   // role => [activity => weight]
     'trader' => ['shop' => 6, 'town' => 4, 'jobs' => 4, 'travel' => 4, 'market' => 3, 'self' => 2, 'garden' => 2, 'stop' => 1, 'craft' => 1, 'wander' => 1],
     'palkeeper' => ['travel' => 2, 'pals' => 5, 'paljobs' => 5, 'jigsaw' => 5, 'catfish' => 3, 'games' => 3, 'garden' => 3, 'garden_more' => 2, 'craft' => 1, 'stop' => 1, 'shop' => 1, 'self' => 1, 'jobs' => 1],
     'townsfolk' => ['folk' => 7, 'stop' => 3, 'town' => 3, 'jobs' => 3, 'travel' => 3, 'social' => 2, 'garden' => 1, 'stopjob' => 1, 'self' => 1],
-    'homebody' => ['garden' => 5, 'stop' => 3, 'folk' => 2, 'craft' => 2, 'jobs' => 1, 'self' => 1, 'games' => 1, 'satchel' => 1, 'garden_more' => 2, 'stopjob' => 1, 'travel' => 1, 'shop' => 1, 'jigsaw' => 1, 'catfish' => 1],
+    'homebody' => ['paljobs' => 2, 'garden' => 5, 'stop' => 3, 'folk' => 2, 'craft' => 2, 'jobs' => 1, 'self' => 1, 'games' => 1, 'satchel' => 1, 'garden_more' => 2, 'stopjob' => 1, 'travel' => 1, 'shop' => 1, 'jigsaw' => 1, 'catfish' => 1],
 ];
 // Levelling first, then the speciality: below its gate level a role plays mostly what gives XP (harvests, stop acts, jobs, the wilds), with a third of its own weights.
 const GVB_GATES = ['palkeeper' => 10, 'gardener' => 10, 'generalist' => 10, 'fighter' => 8, 'explorer' => 8, 'cook' => 5, 'mender' => 5, 'trader' => 5, 'townsfolk' => 5, 'homebody' => 5];
@@ -140,7 +140,10 @@ function gvb_do(GvbBot $b, GvbMap $map, string $act): Generator
         case 'jobs': return yield from gvb_a_jobs($b, $map);
         case 'jigsaw': return yield from gvb_a_jigsaw($b);
         case 'catfish': return yield from gvb_a_catfish($b);
-        case 'paljobs': return yield from gvb_crawl($b, 'paljobs.php', 'paljobs', ['keep_petals' => 50, 'n' => 2]);
+        case 'paljobs':   // 3.0.06: first a shop shift (the 'Work a shop' form: only towns the bot has started mending are offered), then whatever else the page offers (collect, send)
+            $shop = yield from gvb_crawl($b, 'paljobs.php', 'palshop', ['keep_petals' => 50, 'n' => 1, 'only' => ['send_shop']]);
+            $rest = yield from gvb_crawl($b, 'paljobs.php', 'paljobs', ['keep_petals' => 50, 'n' => 2]);
+            return $shop || $rest;
         case 'self': return yield from gvb_a_self($b);
         case 'wander':   // how deep and how much gathering: deep for those after lairs and wonders (found from depth 3 and 5), shallow with more gathering for those after ingredients
             [$dp, $ga] = match ($b->role) { 'fighter' => [5 + $b->rnd(2), 0], 'explorer' => [3 + $b->rnd(3), 1], 'mender' => [3 + $b->rnd(2), 1], 'generalist' => [2 + $b->rnd(4), 1], 'cook' => [1 + $b->rnd(2), 3], 'gardener' => [1 + $b->rnd(2), 2], default => [2, 1] };
