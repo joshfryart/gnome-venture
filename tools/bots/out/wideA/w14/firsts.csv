@@ -730,3 +730,5 @@ world,bot,role,profile,seed,first,day,clock,detail
 14,291,palkeeper,strict,30021,level_20,95,09:32,
 14,287,mender,uncaring,30017,job_step_finish,96,08:10,
 14,281,explorer,uncaring,30011,village_quest_start,99,04:27+1d,ca-v23-orchiddell
+14,294,townsfolk,strict,30024,level_20,102,09:12,
+14,281,explorer,uncaring,30011,village_quest_step,103,11:30,ca-v23-orchiddell
