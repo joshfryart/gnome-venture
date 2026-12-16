@@ -13,7 +13,7 @@ function setu(int $uid, array $kv): void { foreach ($kv as $k => $v) q("UPDATE u
 function opts(int $uid): array { $m = []; foreach (gclock_rest_options(urow($uid)) as $o) $m[$o['key']] = $o; return $m; }
 
 $uid = (int)q_val("SELECT id FROM users WHERE username = 'sprout'");
-cfg(['game_clock_on' => '1', 'hp_persist' => '1', 'nap_minutes' => null, 'nap_energy_pct' => null, 'nap_shrink' => null, 'sleep_full_hours' => null, 'bench_sleep_energy_pct' => null, 'inn_fee_petals' => null, 'inn_chore_minutes' => null]);
+cfg(['game_clock_on' => '1', 'hp_persist' => '1', 'nap_minutes' => null, 'nap_energy_pct' => null, 'nap_shrink' => null, 'sleep_full_hours' => null, 'bench_sleep_energy_pct' => null, 'inn_fee_petals' => null, 'inn_chore_minutes' => null, 'nap_max_per_day' => null]);
 q("UPDATE expeditions SET status = 'done' WHERE user_id = ?", [$uid]);
 $lvl0 = (int)urow($uid)['level'];
 setu($uid, ['level' => 40]);   // a grown gnome: a big energy bar, so 83%, 50%, 16% and 15% are all different numbers
@@ -88,13 +88,16 @@ ok('...and its message names the energy and the next nap', $m1 === 'You nap a wh
 setu($uid, ['location_id' => $away, 'energy' => 0]);
 [$k2, $m2] = gclock_rest($uid, 'bench_nap');
 ok('nap 2 on a bench in another village: +20%', $k2 && (int)urow($uid)['energy'] === (int)floor($max * 0.2), $m2);
+ok('...its message says it was the last nap today (no "next one gives 10%")', $m2 === 'You nap a while and feel a little better (+' . (int)floor($max * 0.2) . ' energy). That was your last nap today: sleep tonight.', $m2);
 $gear = gclock_gear_item_id();
 q("INSERT INTO expeditions (user_id, from_id, to_id, route_id, steps_total, step, hp, max_hp, status, started_at, arrive_at) VALUES (?, ?, ?, 1, 4, 1, 10, 10, 'active', ?, ?)", [$uid, $home, $away, now(), now()]);
 give_item($uid, $gear, 1);
 setu($uid, ['energy' => 0, 'camp_naps' => 0]);
+$b3 = urow($uid); $g3 = (int)q_val('SELECT qty FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, $gear]);
 [$k3, $m3] = gclock_rest($uid, 'camp_nap');
-ok('nap 3 with camping gear on the road: +10%', $k3 && (int)urow($uid)['energy'] === (int)floor($max * 0.1) && (int)urow($uid)['nap_count'] === 3, $m3);
-ok('...its message has no "next nap" line (the next gives the same)', $m3 === 'You nap at camp and feel a little better (+' . (int)floor($max * 0.1) . ' energy).', $m3);
+$a3 = urow($uid);
+ok('3.0.04 nap 3 with camping gear on the road is refused with the plain words', !$k3 && $m3 === 'You have napped twice today. Time for a proper sleep tonight.', $m3);
+ok('...energy, clock and count unchanged, the gear not taken', (int)$a3['energy'] === (int)$b3['energy'] && (int)$a3['game_minute'] === (int)$b3['game_minute'] && (int)$a3['nap_count'] === 2 && (int)$a3['camp_naps'] === (int)$b3['camp_naps'] && (int)q_val('SELECT qty FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, $gear]) === $g3, json_encode([$a3['energy'], $a3['game_minute'], $a3['nap_count']]));
 q("UPDATE expeditions SET status = 'done' WHERE user_id = ?", [$uid]);
 q('DELETE FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, $gear]);
 // the camp spot of a Trail walk (trail_camp)
@@ -132,8 +135,18 @@ ok('camp spot nap 2: +20%', $a2 && (int)urow($uid)['energy'] === (int)floor($max
 // leave the walk, nap at home on the same game day: it is nap 3
 q("UPDATE expeditions SET status = 'done' WHERE user_id = ?", [$uid]);
 setu($uid, ['location_id' => $home ?: null, 'energy' => 0]);
-[$a3] = gclock_rest($uid, 'home_nap');
-ok('then a nap at home the same day is nap 3: +10%', $a3 && (int)urow($uid)['energy'] === (int)floor($max40 * 0.1) && (int)urow($uid)['nap_count'] === 3, (string)urow($uid)['energy']);
+$b3 = urow($uid);
+[$a3, $m3] = gclock_rest($uid, 'home_nap');
+ok('3.0.04 then a nap at home the same day is nap 3: refused, nothing changes', !$a3 && $m3 === 'You have napped twice today. Time for a proper sleep tonight.' && (int)urow($uid)['energy'] === (int)$b3['energy'] && (int)urow($uid)['game_minute'] === (int)$b3['game_minute'] && (int)urow($uid)['nap_count'] === 2, $m3);
+// 3.0.04: the camp spot is refused too (the walk is not on it any more, so walk again on a day that already has two naps)
+[$u, $exp] = $walk(35, 600, 20);
+setu($uid, ['energy' => 0, 'nap_day' => 35, 'nap_count' => 2]); $u = urow($uid);
+$card = tc_card_html($u, $exp, trail_scene($exp));
+ok('the camp card after two naps: the nap option is disabled and the reason is shown', str_contains($card, '<option value="nap" disabled>') && str_contains($card, 'You have napped twice today. Time for a proper sleep tonight.'), $card);
+[$a4, $t4] = trail_camp($u, $exp, 'nap'); $z4 = urow($uid);
+ok('camp spot nap 3 is refused: plain message, energy, clock and count unchanged', !$a4 && $t4 === 'You have napped twice today. Time for a proper sleep tonight.' && (int)$z4['energy'] === 0 && (int)$z4['game_minute'] === 600 && (int)$z4['nap_count'] === 2, $t4);
+$u = urow($uid); $u['game_day'] = 36;
+ok('the next game day: naps are allowed again', !gclock_nap_full($u) && gclock_naps_today($u) === 0);
 // a camp spot sleep at 03:00
 [$u, $exp] = $walk(31, 1620, 20);
 setu($uid, ['energy' => 0]); $u = urow($uid);
@@ -151,6 +164,7 @@ ok('camp spot sleep by day: the full night and the old message', $s2 && (int)uro
 q("UPDATE expeditions SET status = 'done' WHERE user_id = ?", [$uid]);
 
 echo "== nap_shrink: other steps, and off = every nap the same (as before 3.0.01)\n";
+cfg(['nap_max_per_day' => '0']);   // 3.0.04: these tests count four naps a day; 0 = no limit
 foreach (['' => 'empty', '100' => '"100"'] as $val => $name) {
     cfg(['nap_shrink' => (string)$val]);
     $fresh($val === '' ? 38 : 39);
@@ -170,7 +184,36 @@ $fresh(42);
 $got = [];
 for ($i = 0; $i < 3; $i++) { setu($uid, ['energy' => 0]); game_nap($uid); $got[] = (int)urow($uid)['energy']; }
 ok('nap_energy_pct 50 with the default steps: 50%, 25%, 13% (12.5 rounds to 13)', $got === [(int)floor($max * 0.5), (int)floor($max * 0.25), (int)floor($max * 13 / 100)], json_encode($got));
-cfg(['nap_energy_pct' => null]);
+cfg(['nap_energy_pct' => null, 'nap_max_per_day' => null]);
+
+echo "== 3.0.04 never-sleep loop: at most 2 naps a game day (setting nap_max_per_day)\n";
+ok('nap_max_per_day is a setting, default 2', (setting('nap_max_per_day') === '2' || setting('nap_max_per_day') === '') && gclock_nap_limit() === 2 && (settings_schema()['nap_max_per_day']['default'] ?? null) === '2');
+$fresh(50, 600, 0);
+[$n1] = gclock_rest($uid, 'home_nap'); setu($uid, ['energy' => 0]);
+[$n2] = gclock_rest($uid, 'home_nap'); setu($uid, ['energy' => 0]);
+ok('two naps in one game day are fine', $n1 && $n2 && (int)urow($uid)['nap_count'] === 2);
+$b = urow($uid);
+[$n3, $m3] = gclock_rest($uid, 'home_nap'); $a = urow($uid);
+ok('the third is refused with the plain words', !$n3 && $m3 === 'You have napped twice today. Time for a proper sleep tonight.', $m3);
+ok('...energy, clock, day, count and health unchanged', (int)$a['energy'] === (int)$b['energy'] && (int)$a['game_minute'] === (int)$b['game_minute'] && (int)$a['game_day'] === 50 && (int)$a['nap_count'] === 2 && $a['hp'] === $b['hp']);
+[$n4, $m4] = gclock_rest($uid, 'bench_nap');
+ok('a bench nap is refused too (not offered at home, so the plain refusal)', !$n4);
+ok('...and the options list says it, nap button off with the reason', opts($uid)['home_nap']['ok'] === false && opts($uid)['home_nap']['why'] === $m3 && opts($uid)['home_sleep']['ok'] === true);
+$s1 = urow($uid); $s1['energy'] = 0;
+[$sk] = gclock_rest($uid, 'home_sleep'); $a = urow($uid);
+ok('a proper sleep still works and starts the next game day', $sk && (int)$a['game_day'] === 51 && gclock_naps_today($a) === 0 && !gclock_nap_full($a));
+setu($uid, ['energy' => 0]);
+[$n5] = gclock_rest($uid, 'home_nap');
+ok('next game day: a nap is allowed again', $n5 && (int)urow($uid)['nap_count'] === 1 && (int)urow($uid)['nap_day'] === 51);
+setu($uid, ['nap_day' => 49, 'nap_count' => 2]);
+ok('a count left over from an earlier game day does not block', !gclock_nap_full(urow($uid)) && gclock_naps_today(urow($uid)) === 0);
+cfg(['nap_max_per_day' => '1']); $fresh(52, 600, 0);
+[$o1] = gclock_rest($uid, 'home_nap'); setu($uid, ['energy' => 0]); [$o2, $om2] = gclock_rest($uid, 'home_nap');
+ok('setting 1: the second nap is refused ("once")', $o1 && !$o2 && $om2 === 'You have napped once today. Time for a proper sleep tonight.', $om2);
+cfg(['nap_max_per_day' => '0']); $fresh(53, 600, 0);
+$many = 0; for ($i = 0; $i < 4; $i++) { setu($uid, ['energy' => 0]); $many += gclock_rest($uid, 'home_nap')[0] ? 1 : 0; }
+ok('setting 0: no limit (four naps)', $many === 4 && !gclock_nap_full(urow($uid)));
+cfg(['nap_max_per_day' => null]);
 
 echo "== short night: the share of a full rest by bedtime\n";
 $times = ['22:30' => [1350, 100], '00:00' => [1440, 100], '01:00' => [1500, 83], '03:00' => [1620, 50], '05:00' => [1740, 16], '06:00' => [1800, 0], '09:00' => [1980, 0]];
@@ -266,7 +309,8 @@ $o = opts($uid);
 ok('after one nap: "(2 h, +20% energy)" and "Nap 2 today: each nap gives less until you sleep."', $o['home_nap']['label'] === 'Nap in your hovel (2 h, +20% energy)' && $o['home_nap']['note'] === 'Nap 2 today: each nap gives less until you sleep.' && $o['home_nap']['pct'] === 20, json_encode($o['home_nap']));
 ok('...the nap effect line: energy 0 -> 20%', str_contains(gclock_option_effect(urow($uid), $o['home_nap']), 'energy 0 → ' . (int)floor($max * 0.2) . ' (+' . (int)floor($max * 0.2) . ')'), gclock_option_effect(urow($uid), $o['home_nap']));
 game_nap($uid); setu($uid, ['energy' => 0]);
-ok('after two naps: "+10% energy", "Nap 3 today"', opts($uid)['home_nap']['label'] === 'Nap in your hovel (2 h, +10% energy)' && str_starts_with(opts($uid)['home_nap']['note'], 'Nap 3 today'));
+$o = opts($uid);
+ok('3.0.04 after two naps: the nap button is off, with the reason (and no shrinking note)', $o['home_nap']['ok'] === false && $o['home_nap']['why'] === 'You have napped twice today. Time for a proper sleep tonight.' && $o['home_nap']['note'] === '' && $o['home_sleep']['ok'] === true, json_encode($o['home_nap']));
 $day += 2;
 foreach (['01:00' => [1500, 'Short night: you will wake at 06:00 with about 83% of a full rest.', 83], '03:00' => [1620, 'Short night: you will wake at 06:00 with about 50% of a full rest.', 50], '05:00' => [1740, 'Short night: you will wake at 06:00 with about 16% of a full rest.', 16],
     '06:00' => [1800, 'No night left: you will wake at 06:00 on the next day with no energy or health back.', 0], '09:00' => [1980, 'No night left: you will wake at 06:00 on the next day with no energy or health back.', 0]] as $clock => [$minute, $note, $pct]) {
@@ -286,7 +330,7 @@ foreach ([1350, 1440] as $minute) {
     $day += 2;
 }
 foreach (array_merge(array_column(gclock_rest_options(urow($uid)), 'note'), [gclock_sleep_note(1620), gclock_sleep_note(1900), gclock_sleep_note(1620, 30), gclock_nap_ladder_text(), gclock_sleep_text(['share' => 50, 'pct' => 50], 'x', 'in bed'), gclock_nap_text(['gain' => 3, 'pct' => 40, 'next_pct' => 20], 'You nap')]) as $t) if (str_contains($t, '—') || str_contains($t, '–')) { ok('no long dashes in the new texts', false, $t); }
-ok('the nap rule in words (guide)', gclock_nap_ladder_text() === '40% of your energy bar for the first nap of a day, then 20%, then 10% for each nap after that. A sleep starts the count again', gclock_nap_ladder_text());
+ok('the nap rule in words (guide)', gclock_nap_ladder_text() === '40% of your energy bar for the first nap of a day, then 20%. At most 2 naps a day. A sleep starts the count again', gclock_nap_ladder_text());
 
 echo "== Wren's tour: the sleep step\n";
 $ss = tour_sleep_step();
@@ -305,7 +349,7 @@ echo "== the Almanac pages (new world and an old world)\n";
 ensure_almanac_pages_2644();
 $pg = fn(string $t): string => (string)q_val("SELECT body FROM encyclopedia_entries WHERE chapter = 'General' AND title = ?", [$t]);
 $sleepPg = $pg('Sleeping and the game day'); $restPg = $pg('Resting away from home');
-ok('"Sleeping and the game day" tells the short night and the shrinking naps', str_contains($sleepPg, 'bed at 01:00 gives about 83% of a full rest, 03:00 about half, 05:00 about 16%, and from 06:00 on nothing') && str_contains($sleepPg, 'about 40% of your bar for the first, 20% for the second and 10% for every nap after that') && !str_contains($sleepPg, 'and fills your energy. Sleep as often'), $sleepPg);
+ok('"Sleeping and the game day" tells the short night and the shrinking naps', str_contains($sleepPg, 'bed at 01:00 gives about 83% of a full rest, 03:00 about half, 05:00 about 16%, and from 06:00 on nothing') && str_contains($sleepPg, 'about 40% of your bar for the first and 20% for the second. Two naps a day is the most: after that, sleep.') && !str_contains($sleepPg, 'and fills your energy. Sleep as often'), $sleepPg);
 ok('"Resting away from home" points to it', str_contains($restPg, 'A late bedtime gives less in every bed, paid or free'), $restPg);
 // an old world: the pages hold the old sentences
 $oldSleep = $sleepPg; $oldRest = $restPg;

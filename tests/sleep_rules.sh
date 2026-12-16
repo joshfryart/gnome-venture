@@ -73,7 +73,7 @@ chk "sleep at 22:30: full energy" "$(dbv "SELECT energy, game_day, game_minute F
 has "...and the old flash" 'You sleep soundly. A new day: energy full.'
 chk "guide.php" "$(get guide.php)" "200"; noerr "the guide"
 has "the guide tells the short night" 'Go to bed <b>by midnight</b> and it refills your energy and health. A later bedtime gives less: about 50% of a full rest at 03:00, and nothing from 06:00 on'
-has "...and the shrinking naps" 'A <b>nap</b> takes 2 hours and gives back some energy and health: 40% of your energy bar for the first nap of a day, then 20%, then 10% for each nap after that. A sleep starts the count again.'
+has "...and the shrinking naps" 'A <b>nap</b> takes 2 hours and gives back some energy and health: 40% of your energy bar for the first nap of a day, then 20%. At most 2 naps a day. A sleep starts the count again.'
 
 echo "== the slim Home (home_slim 1): banner row and the bed's card"
 dbx "INSERT OR REPLACE INTO settings (name, value) VALUES ('home_slim', '1')"
@@ -114,6 +114,25 @@ has "...and the flash says why" 'You are already rested: energy and health are f
 dbx "UPDATE users SET energy = 0 WHERE username = 'sprout'"; get 'hovel.php?t=sleep' >/dev/null
 post hovel.php 'hovel.php?t=sleep' -d do=home_nap >/dev/null
 chk "then a tired nap still gives the day's first 40%" "$(dbv "SELECT energy, game_minute, nap_count FROM users WHERE username = 'sprout'")" "$(pct 40)|720|1"
+
+echo "== 3.0.04 never-sleep loop: at most 2 naps a game day (the third is refused, the next game day allows naps again)"
+at 130 600 0; dbx "UPDATE users SET hp = NULL, hp_at = NULL, nap_day = NULL, nap_count = 0 WHERE username = 'sprout'"
+get 'hovel.php?t=sleep' >/dev/null
+post hovel.php 'hovel.php?t=sleep' -d do=home_nap >/dev/null
+dbx "UPDATE users SET energy = 0 WHERE username = 'sprout'"
+post hovel.php 'hovel.php?t=sleep' -d do=home_nap >/dev/null
+chk "two naps in a game day: count 2, 4 game hours" "$(dbv "SELECT nap_count, game_minute FROM users WHERE username = 'sprout'")" "2|840"
+dbx "UPDATE users SET energy = 0 WHERE username = 'sprout'"; get 'hovel.php?t=sleep' >/dev/null
+has "the nap button is off and says why" 'value="home_nap" type="submit" disabled'
+has "...the reason is on the page" 'You have napped twice today. Time for a proper sleep tonight.'
+post hovel.php 'hovel.php?t=sleep' -d do=home_nap >/dev/null
+chk "third nap sent anyway: energy, clock and count unchanged" "$(dbv "SELECT energy, game_minute, nap_count FROM users WHERE username = 'sprout'")" "0|840|2"
+has "...the flash says it" 'You have napped twice today. Time for a proper sleep tonight.'
+post hovel.php 'hovel.php?t=sleep' -d do=home_sleep >/dev/null
+chk "a sleep works: next game day" "$(dbv "SELECT game_day, game_minute FROM users WHERE username = 'sprout'")" "131|360"
+dbx "UPDATE users SET energy = 0 WHERE username = 'sprout'"; get 'hovel.php?t=sleep' >/dev/null
+post hovel.php 'hovel.php?t=sleep' -d do=home_nap >/dev/null
+chk "next game day: a nap is allowed again (count 1)" "$(dbv "SELECT nap_count, game_minute FROM users WHERE username = 'sprout'")" "1|480"
 
 echo "== two nap posts at the same moment (two logins of the same player, so nothing queues them): the count, the clock and the energy always agree"
 C2=$TD/c2; H2=$TD/h2

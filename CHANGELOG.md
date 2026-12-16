@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.0.04
+- **Fix: the never-sleep loop. At most 2 naps per game day** (Josh, 2026-12-16; a gnome could nap forever and never take a night's sleep). A third nap is refused with "You have napped twice today. Time for a proper sleep tonight."; energy, the clock and the nap count do not change, and a camping gear is not taken. Hovel, bench, camp-gear and Trail camp spot naps share the one count (`users.nap_count` for `users.nap_day`, as for the shrinking naps). The count starts again on the next game day, so a sleep (which starts the next day) always clears it.
+  - New admin setting `nap_max_per_day` (default 2; 0 = no limit). `gclock_nap_limit()`, `gclock_nap_full()`, `gclock_nap_limit_msg()` in `includes/game_clock.php`; checked in `gclock_rest_options()` (the Hovel, slim Home and dock show the nap button off, with the reason), `gclock_rest_do()` and `trail_camp()` (the camp card disables the Nap choice and says why). `game_nap()` itself is unchanged.
+  - Words: the second nap says "That was your last nap today: sleep tonight." (not "the next one gives 10%"); the Guide's nap line and the Almanac "Sleeping and the game day" page say two naps a day is the most. A world that already ran the 3.0.01 Almanac step keeps its old nap sentence until the page is edited.
+  - Bot harness: `gvb_nap_ok()` also stops asking once the page state shows 2 naps today, so bots do not loop on refusals.
+  - Tests: `tests/sleep_rules.php` and `.sh` (two naps ok, third refused with nothing changed, next game day allowed; fail on the old code); `tests/game_clock.php` camp-gear tests restart the day's nap count.
+
 ## 3.0.03 (2026-12-15)
 - **The portrait phone dock can be switched off** (Josh, 2026-12-15). Account has a new box, "Phone dock in portrait: On / Off", per player (new column `users.dock_port`, default 1 = on, added by boot step `dock_port_3003`; `dock_port_on()`, `dock_port_column()` in `includes/dock.php`). Off: a portrait phone (under 600 px wide) shows the old header, status strip, bottom bar and menu, exactly as a portrait tablet does; landscape keeps the dock either way.
   - How: with it off, `layout.php` adds the body class `dock-noport` and loads `dock.css` only outside a portrait phone (link `media`), so no portrait dock rule applies and there is no layout jump; the dock markup carries `hidden` and `dock.js` skips its portrait drawing.

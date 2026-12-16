@@ -832,7 +832,13 @@ function gvb_rest_post(GvbBot $b, string $k, bool $nap, ?array $fb, bool $offere
     return false;
 }
 /** Can the bot still ask for a nap this game day? (No, once the game has refused one today.) */
-function gvb_nap_ok(GvbBot $b): bool { return ($b->mem['nap_no'][0] ?? -1) !== (int)($b->st['game_day'] ?? 0); }
+function gvb_nap_ok(GvbBot $b): bool
+{
+    $gd = (int)($b->st['game_day'] ?? 0);
+    if (($b->mem['nap_no'][0] ?? -1) === $gd) return false;
+    // 3.0.04: the game allows 2 naps a game day; the bot reads its own count from the page state and stops asking (no loop on refusals)
+    return !(isset($b->st['nap_day'], $b->st['nap_count']) && (int)$b->st['nap_day'] === $gd && (int)$b->st['nap_count'] >= 2);
+}
 /** Go to bed (or nap). Uses the rest options the game offers where the bot stands. Returns true when the clock moved. */
 /** One fight, from the first board to the end. Returns 'won', 'lost', 'fled' or 'stuck'. */
 /** Deal with whatever the road shows next: a fight, a choice, the trail. Most steps are sent without loading the page first (the game checks every move itself); when such a move changes nothing the bot looks at the page (gvb_act_road_look). */

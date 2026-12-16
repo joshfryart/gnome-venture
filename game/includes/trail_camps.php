@@ -5,7 +5,7 @@ declare(strict_types=1);
  * 2.7.00 CAMP SPOTS: every Trail route has one camp tile on one stretch (includes/data/trail_camps.json, made by tools/gen_trail_camps.py; the game draws the tile,
  * the ground pictures are untouched). Stand on it and the camp card offers:
  *   Sleep         free and safe: a night (game_sleep), no camping gear needed. 3.0.01: a late bedtime gives less (gclock_sleep_share); the card says so first
- *   Nap           free and safe: a nap (game_nap, 2 game hours; +40% energy for the first of a game day, then 20%, then 10%: one count with hovel and bench naps)
+ *   Nap           free and safe: a nap (game_nap, 2 game hours; +40% energy for the first of a game day, then 20%; at most nap_max_per_day (2) naps a game day: one count with hovel and bench naps)
  *   Wait 10-60    wait a while: +1 energy for every 2 minutes (up to your maximum); a fight can find you:
  *                 over 30 minutes 25%, 30 minutes or less 5%; halved on a toll road whose toll was paid. No daily limit.
  */
@@ -79,6 +79,7 @@ function trail_camp(array $u, array &$exp, string $mode, int $minutes = 0, ?call
     }
     if ($mode === 'nap') {
         require_once __DIR__ . '/health.php';
+        if (gclock_nap_full($u)) return [false, gclock_nap_limit_msg()];   // 3.0.04: at most nap_max_per_day naps a game day
         if ((int)$u['energy'] >= max_energy($u) && (!isset($exp['hp']) || (int)$exp['hp'] >= hp_max($u))) return [false, GCLOCK_RESTED_MSG];   // the walk carries its own health
         if (!($r = game_nap($uid))) return [false, 'Something stirred. Try again.'];
         tc_refresh_hp($exp);
@@ -114,10 +115,12 @@ function tc_card_html(array $u, array $exp, array $sc): string
     $sleepPct = gclock_sleep_pct($min);
     $napH = gclock_setting_int('nap_minutes', 120) / 60;
     if ($note !== '') $o .= '<p class="campnote">🌙 ' . e($note) . '</p>';
-    if (gclock_naps_today($u) > 0 && gclock_nap_pct($u) < gclock_nap_pct(['nap_count' => 0] + $u)) $o .= '<p class="campnote">💤 Nap ' . (gclock_naps_today($u) + 1) . ' today: each nap gives less until you sleep.</p>';
+    if (!gclock_nap_full($u) && gclock_naps_today($u) > 0 && gclock_nap_pct($u) < gclock_nap_pct(['nap_count' => 0] + $u)) $o .= '<p class="campnote">💤 Nap ' . (gclock_naps_today($u) + 1) . ' today: each nap gives less until you sleep.</p>';
+    $napFull = gclock_nap_full($u);   // 3.0.04: today's naps are used up
+    if ($napFull) $o .= '<p class="campnote">💤 ' . e(gclock_nap_limit_msg()) . '</p>';
     $o .= '<form method="post" class="inline">' . csrf_field() . '<input type="hidden" name="do" value="trail_camp"><label class="campsel">What to do <select name="mode_min">'
         . '<option value="sleep">Sleep (' . ($note === '' ? 'a full night' : ($sleepPct > 0 ? 'a short night, about ' . $sleepPct . '% of a full rest' : 'no night left, no energy back')) . ')</option>'
-        . '<option value="nap">Nap (' . $napH . ' hour' . ($napH == 1 ? '' : 's') . ', +' . gclock_nap_pct($u) . '% energy)</option>';
+        . '<option value="nap"' . ($napFull ? ' disabled' : '') . '>Nap (' . $napH . ' hour' . ($napH == 1 ? '' : 's') . ', ' . ($napFull ? 'not again today' : '+' . gclock_nap_pct($u) . '% energy') . ')</option>';
     foreach (TC_WAITS as $m) $o .= '<option value="wait:' . $m . '">Wait ' . $m . ' minutes (+' . tc_wait_energy($m) . ' energy, ' . (int)tc_wait_chance($m) . '% a fight)</option>';
     return $o . '</select></label> <button class="btn primary">Rest</button></form></div>';
 }

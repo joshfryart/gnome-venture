@@ -755,7 +755,7 @@ if ($npc) {
 $gear = gclock_gear_item_id();
 ok('gear item made', $gear > 0 && item_id_by_slug('camping-gear') == $gear);
 q("INSERT INTO expeditions (user_id, from_id, to_id, route_id, steps_total, step, hp, max_hp, status, started_at, arrive_at) VALUES (?, ?, ?, 1, 4, 1, 10, 10, 'active', ?, ?)", [$uid, $home, $away, now(), now()]);
-setu($uid, ['game_day' => 0, 'game_minute' => 1000, 'energy' => 0, 'camp_naps' => 0]);
+setu($uid, ['game_day' => 0, 'game_minute' => 1000, 'energy' => 0, 'camp_naps' => 0, 'nap_day' => null, 'nap_count' => 0]);
 q('DELETE FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, $gear]);
 ok('on the road: camp only, no gear = disabled', keys($uid) === ['camp_sleep', 'camp_nap'] && okmap($uid)['camp_sleep'] === false && gclock_rest($uid, 'camp_nap')[0] === false);
 give_item($uid, $gear, 1);
@@ -765,6 +765,7 @@ ok('first nap keeps the gear (1 of 2)', $qty() === 1 && (int)urow($uid)['camp_na
 gclock_rest($uid, 'camp_nap');
 ok('second nap uses the gear up', $qty() === 0 && (int)urow($uid)['camp_naps'] === 0);
 give_item($uid, $gear, 1);
+setu($uid, ['nap_day' => null, 'nap_count' => 0]);   // 3.0.04: two naps a game day; this test is about the gear, so start the day's count again
 gclock_rest($uid, 'camp_nap');
 [$r] = gclock_rest($uid, 'camp_sleep');
 ok('full sleep uses a half-used gear up and resets naps', $r && $qty() === 0 && (int)urow($uid)['camp_naps'] === 0 && (int)urow($uid)['game_day'] === 1);
@@ -1142,7 +1143,7 @@ if ($cr) {
     q('DELETE FROM cook_pots WHERE user_id = ?', [$uid]);
     foreach (json_decode($cr['ingredients'], true) as $sl => $n) give_item($uid, item_id_by_slug($sl), $n + 1);
     give_item($uid, $gear, 1);
-    setu($uid, ['game_day' => 0, 'game_minute' => 900, 'camp_naps' => 0, 'energy' => 5]);   // 3.0.02: a rested gnome (energy and health full) may not nap
+    setu($uid, ['game_day' => 0, 'game_minute' => 900, 'camp_naps' => 0, 'energy' => 5, 'nap_day' => null, 'nap_count' => 0]);   // 3.0.02: a rested gnome (energy and health full) may not nap
     [$r, $m] = gclock_rest($uid, 'camp_nap', (int)$cr['id']);
     ok('camp nap with a meal: day unchanged, pot ready', $r && (int)urow($uid)['game_day'] === 0 && cook_ready_count($uid) === 1, $m);
     q('DELETE FROM cook_pots WHERE user_id = ?', [$uid]);
