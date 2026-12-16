@@ -654,3 +654,23 @@ world,bot,role,profile,seed,first,day,clock,detail
 14,294,townsfolk,strict,30024,job_step_hand_in,47,16:20,
 14,296,townsfolk,uncaring,30026,village_quest_start,47,17:18,ca-v23-orchiddell
 14,297,homebody,strict,30027,calling_start,47,06:00,brewroot
+14,297,homebody,strict,30027,built_beehive,49,06:20,
+14,280,explorer,lax,30010,region_1,50,08:55,Honeybrook
+14,280,explorer,lax,30010,mulched,50,14:25,
+14,280,explorer,lax,30010,region_2,50,18:40,Larkbrook
+14,280,explorer,lax,30010,journey_step_defeat,50,18:40,
+14,280,explorer,lax,30010,journey_stage,50,20:25,chapter 22
+14,280,explorer,lax,30010,journey_stage_area2,50,20:25,chapter 22
+14,280,explorer,lax,30010,made_rope,50,22:10,rope-cottongrass
+14,287,mender,uncaring,30017,lair_boss_beaten,50,08:00,boss-lm-ca-4-lair-smokecap-caldera
+14,296,townsfolk,uncaring,30026,region_5,50,08:16,Windbottom
+14,295,townsfolk,lax,30025,built_kitchen,51,08:36,
+14,295,townsfolk,lax,30025,plan_meal_cooked,51,08:36,fiddlehead-fry
+14,280,explorer,lax,30010,journey_step_escort,52,15:30,
+14,286,mender,lax,30016,first_lair,52,14:53,
+14,286,mender,lax,30016,entered_lair,52,14:53,Smokecap Caldera
+14,291,palkeeper,strict,30021,calling_start,55,06:00,bloomcaller
+14,296,townsfolk,uncaring,30026,calling_start,55,08:00,seedkeeper
+14,286,mender,lax,30016,lair_boss_beaten,56,08:49,boss-lm-ca-4-lair-smokecap-caldera
+14,291,palkeeper,strict,30021,built_quail_coop,56,16:13,
+14,281,explorer,uncaring,30011,level_20,57,09:30,
