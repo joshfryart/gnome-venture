@@ -488,3 +488,58 @@ world,bot,role,profile,seed,first,day,clock,detail
 14,296,townsfolk,uncaring,30026,left_start_region,19,08:20,to region 2
 14,296,townsfolk,uncaring,30026,region_2,19,08:20,Larkbrook
 14,299,homebody,uncaring,30029,job_step_hand_in,19,09:40,
+14,286,mender,lax,30016,stop_adopted,20,17:55,Larkbrook (area 2)
+14,286,mender,lax,30016,village_quest_start,20,18:35,ca-v22-frondthorpe
+14,286,mender,lax,30016,journey_step_escort,20,19:20,
+14,287,mender,uncaring,30017,pick_bought,20,08:30,"Mossbottom, from Poppynook"
+14,287,mender,uncaring,30017,axe_bought,20,08:30,"Mossbottom, from Poppynook"
+14,287,mender,uncaring,30017,made_timber-plank,20,08:45,timber-plank-oak
+14,287,mender,uncaring,30017,first_craft,20,08:45,timber-plank
+14,287,mender,uncaring,30017,made_building-stone,20,14:30,building-stone-flint
+14,287,mender,uncaring,30017,journey_stage,20,15:00,chapter 22
+14,287,mender,uncaring,30017,journey_stage_area2,20,15:00,chapter 22
+14,289,trader,lax,30019,level_10,20,07:10,
+14,296,townsfolk,uncaring,30026,region_1,20,07:10,Poppyburrow
+14,298,homebody,lax,30028,level_10,20,21:45,
+14,287,mender,uncaring,30017,first_delve,21,20:00,
+14,287,mender,uncaring,30017,entered_delve,21,20:00,Jaguar Root Caves
+14,287,mender,uncaring,30017,stop_adopted,21,21:50,Meadowmere (area 2)
+14,287,mender,uncaring,30017,journey_step_escort,21,23:10,
+14,287,mender,uncaring,30017,journey_step_defeat,22,06:20,
+14,292,palkeeper,lax,30022,built_kitchen,22,14:17,
+14,292,palkeeper,lax,30022,left_start_region,22,18:15,to region 5
+14,292,palkeeper,lax,30022,region_5,22,18:15,Windbottom
+14,281,explorer,uncaring,30011,pick_bought,23,09:50,"Mossbottom, from Poppynook"
+14,281,explorer,uncaring,30011,axe_bought,23,09:50,"Mossbottom, from Poppynook"
+14,281,explorer,uncaring,30011,made_building-stone,23,16:45,building-stone-flint
+14,281,explorer,uncaring,30011,first_craft,23,16:45,building-stone
+14,281,explorer,uncaring,30011,journey_stage,23,17:15,chapter 22
+14,281,explorer,uncaring,30011,journey_stage_area2,23,17:15,chapter 22
+14,285,mender,strict,30015,made_rope,23,08:30,rope-cottongrass
+14,287,mender,uncaring,30017,built_kitchen,23,10:00,
+14,287,mender,uncaring,30017,plan_meal_cooked,23,10:00,smoked-trout
+14,287,mender,uncaring,30017,first_cook,23,15:34,wild-berry-jam
+14,287,mender,uncaring,30017,village_quest_start,23,15:54,ca-v22-frondthorpe
+14,294,townsfolk,strict,30024,left_start_region,23,10:36,to region 2
+14,294,townsfolk,strict,30024,region_2,23,10:36,Larkbrook
+14,296,townsfolk,uncaring,30026,level_10,23,02:07+1d,
+14,281,explorer,uncaring,30011,made_timber-plank,24,13:55,timber-plank-birch
+14,283,fighter,lax,30013,job_step_order,24,08:45,
+14,283,fighter,lax,30013,level_40,24,22:35,
+14,292,palkeeper,lax,30022,level_10,24,18:20,
+14,292,palkeeper,lax,30022,first_craft,24,18:35,slime-compost
+14,292,palkeeper,lax,30022,first_alchemy,24,18:50,aug-gem-charm
+14,292,palkeeper,lax,30022,first_cook,24,22:20,wild-berry-jam
+14,293,palkeeper,uncaring,30023,built_ladybird_lodge,24,09:20,
+14,286,mender,lax,30016,first_delve,25,07:55,
+14,286,mender,lax,30016,entered_delve,25,07:55,Jaguar Root Caves
+14,287,mender,uncaring,30017,village_quest_step,25,20:55,ca-v23-orchiddell
+14,292,palkeeper,lax,30022,region_1,25,07:10,Honeybrook
+14,292,palkeeper,lax,30022,built_snail_jar,25,10:52,
+14,297,homebody,strict,30027,built_compost_bin,25,15:13,
+14,297,homebody,strict,30027,compost_heap_fed,25,15:13,
+14,281,explorer,uncaring,30011,region_1,26,09:00,Poppyburrow
+14,281,explorer,uncaring,30011,stop_mended,26,10:30,Poppyburrow
+14,281,explorer,uncaring,30011,region_5,26,11:42,Windbottom
+14,282,fighter,strict,30012,stop_mended,26,21:55,Cloverholt
+14,284,fighter,uncaring,30014,level_30,26,21:45,
