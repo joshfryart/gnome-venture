@@ -17,8 +17,3 @@ world,bot,role,profile,seed,day,why,energy,petals,place,detail
 3,64,gardener,lax,12004,8,no useful action all day,15,60,Poppyburrow,"requests 7, refusals 2"
 3,63,gardener,strict,12003,10,no useful action all day,20,218,Poppyburrow,"requests 6, refusals 1"
 3,67,cook,lax,12007,11,no useful action all day,30,2224,Larkbrook,"requests 7, refusals 2"
-3,69,explorer,strict,12009,12,no useful action all day,35,1862,Windbottom,"requests 6, refusals 1"
-3,62,generalist,uncaring,12002,14,no useful action all day,20,1057,Cloverholt,"requests 6, refusals 1"
-3,66,cook,strict,12006,14,no useful action all day,30,1510,Poppyburrow,"requests 7, refusals 2"
-3,78,trader,strict,12018,14,no useful action all day,31,3988,Poppyburrow,"requests 7, refusals 1"
-3,78,trader,strict,12018,15,no useful action all day,31,3988,Poppyburrow,"requests 7, refusals 1"
