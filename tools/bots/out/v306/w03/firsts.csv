@@ -1,0 +1,512 @@
+world,bot,role,profile,seed,first,day,clock,detail
+3,60,generalist,strict,12000,first_planting,0,06:00,
+3,60,generalist,strict,12000,job_goods_missing,0,06:00,"3 Oats, 2 Lentil. | 2 Acorn Cap. at Poppyburrow"
+3,60,generalist,strict,12000,first_stop_job,0,06:30,_job_search cheer at Poppyburrow
+3,60,generalist,strict,12000,first_explore,0,09:50,
+3,60,generalist,strict,12000,first_wander,0,09:50,
+3,60,generalist,strict,12000,first_fight,0,10:00,
+3,60,generalist,strict,12000,first_fight_won,0,10:00,garden-snail
+3,60,generalist,strict,12000,first_road,0,12:00,
+3,60,generalist,strict,12000,sleep_away_from_home,1,06:00,inn_pay at The Maplewold Market
+3,60,generalist,strict,12000,first_sleep,1,06:00,inn_pay
+3,61,generalist,lax,12001,first_planting,0,06:00,
+3,61,generalist,lax,12001,job_goods_missing,0,06:00,"1 Wild Honeycomb, 2 Meadowsweet. | 1 Meadowsweet. at Honeybrook"
+3,61,generalist,lax,12001,first_stop_job,0,06:30,_job_search cheer at Honeybrook
+3,61,generalist,lax,12001,first_cheer_found,0,07:30,at Honeybrook
+3,61,generalist,lax,12001,first_road,0,08:00,
+3,61,generalist,lax,12001,first_fight,0,08:00,
+3,61,generalist,lax,12001,first_fight_won,0,08:00,garden-snail
+3,61,generalist,lax,12001,first_explore,0,10:20,
+3,61,generalist,lax,12001,first_wander,0,10:20,
+3,61,generalist,lax,12001,first_sleep,1,06:00,home_sleep
+3,62,generalist,uncaring,12002,nap_refused,0,06:00,You are already rested: energy and health are full. Save the nap for later.
+3,62,generalist,uncaring,12002,first_sleep,1,06:00,home_sleep
+3,63,gardener,strict,12003,first_planting,0,06:00,
+3,63,gardener,strict,12003,job_goods_missing,0,06:00,"3 Oats, 2 Lentil. | 2 Acorn Cap. at Poppyburrow"
+3,63,gardener,strict,12003,first_stop_job,0,06:30,_job_search cheer at Poppyburrow
+3,63,gardener,strict,12003,first_road,0,07:30,
+3,63,gardener,strict,12003,first_fight,0,07:45,
+3,63,gardener,strict,12003,first_fight_won,0,07:45,aphid-swarm
+3,63,gardener,strict,12003,first_explore,0,14:40,
+3,63,gardener,strict,12003,first_wander,0,14:40,
+3,63,gardener,strict,12003,first_cheer_found,0,14:40,at Poppyburrow
+3,63,gardener,strict,12003,first_sleep,1,06:00,home_sleep
+3,64,gardener,lax,12004,first_road,0,06:30,
+3,64,gardener,lax,12004,first_fight,0,06:40,
+3,64,gardener,lax,12004,first_fight_won,0,06:50,garden-snail
+3,64,gardener,lax,12004,first_explore,0,11:30,
+3,64,gardener,lax,12004,first_wander,0,11:30,
+3,64,gardener,lax,12004,sleep_away_from_home,1,06:00,inn_pay at The Maplewold Market
+3,64,gardener,lax,12004,first_sleep,1,06:00,inn_pay
+3,65,gardener,uncaring,12005,nap_refused,0,06:00,You are already rested: energy and health are full. Save the nap for later.
+3,65,gardener,uncaring,12005,first_sleep,1,06:00,home_sleep
+3,66,cook,strict,12006,nap_refused,0,06:00,You are already rested: energy and health are full. Save the nap for later.
+3,66,cook,strict,12006,first_sleep,1,06:00,home_sleep
+3,67,cook,lax,12007,job_goods_missing,0,06:00,"1 Wild Honeycomb, 2 Meadowsweet. | 1 Meadowsweet. at Honeybrook"
+3,67,cook,lax,12007,first_stop_job,0,06:30,_job_search cheer at Honeybrook
+3,67,cook,lax,12007,first_planting,0,07:30,
+3,67,cook,lax,12007,first_explore,0,09:50,
+3,67,cook,lax,12007,first_wander,0,09:50,
+3,67,cook,lax,12007,place_found,0,09:50,Cattailmere (village)
+3,67,cook,lax,12007,first_road,0,10:20,
+3,67,cook,lax,12007,first_fight,0,10:20,
+3,67,cook,lax,12007,first_fight_won,0,10:20,garden-snail
+3,67,cook,lax,12007,sleep_away_from_home,1,06:00,inn_pay at The Maplewold Market
+3,67,cook,lax,12007,first_sleep,1,06:00,inn_pay
+3,68,cook,uncaring,12008,nap_refused,0,06:00,You are already rested: energy and health are full. Save the nap for later.
+3,68,cook,uncaring,12008,first_sleep,1,06:00,home_sleep
+3,69,explorer,strict,12009,first_planting,0,06:00,
+3,69,explorer,strict,12009,job_goods_missing,0,08:00,"3 Oats, 2 Lentil. | 2 Acorn Cap. at Poppyburrow"
+3,69,explorer,strict,12009,first_stop_job,0,08:30,_job_search cheer at Poppyburrow
+3,69,explorer,strict,12009,first_explore,0,09:50,
+3,69,explorer,strict,12009,first_wander,0,09:50,
+3,69,explorer,strict,12009,first_cheer_found,0,09:50,at Poppyburrow
+3,69,explorer,strict,12009,first_road,0,09:50,
+3,69,explorer,strict,12009,first_fight,0,10:05,
+3,69,explorer,strict,12009,first_fight_won,0,10:05,garden-snail
+3,69,explorer,strict,12009,sleep_away_from_home,1,06:00,inn_pay at The Maplewold Market
+3,69,explorer,strict,12009,first_sleep,1,06:00,inn_pay
+3,70,explorer,lax,12010,job_goods_missing,0,06:00,"1 Wild Honeycomb, 2 Meadowsweet. | 1 Meadowsweet. at Honeybrook"
+3,70,explorer,lax,12010,first_stop_job,0,07:00,_job_work repairs at Honeybrook
+3,70,explorer,lax,12010,first_road,0,08:00,
+3,70,explorer,lax,12010,first_sight,0,08:10,232-picnicrise
+3,70,explorer,lax,12010,first_fight,0,08:10,
+3,70,explorer,lax,12010,first_fight_won,0,08:20,garden-snail
+3,70,explorer,lax,12010,first_explore,0,13:15,
+3,70,explorer,lax,12010,first_wander,0,13:15,
+3,70,explorer,lax,12010,sleep_away_from_home,1,06:00,inn_pay at Poppyburrow
+3,70,explorer,lax,12010,first_sleep,1,06:00,inn_pay
+3,71,explorer,uncaring,12011,nap_refused,0,06:00,You are already rested: energy and health are full. Save the nap for later.
+3,71,explorer,uncaring,12011,first_sleep,1,06:00,home_sleep
+3,72,fighter,strict,12012,job_goods_missing,0,06:00,"3 Oats, 2 Lentil. | 2 Acorn Cap. at Poppyburrow"
+3,72,fighter,strict,12012,first_stop_job,0,07:00,_job_work repairs at Poppyburrow
+3,72,fighter,strict,12012,first_explore,0,07:50,
+3,72,fighter,strict,12012,first_wander,0,07:50,
+3,72,fighter,strict,12012,first_fight,0,07:50,
+3,72,fighter,strict,12012,first_fight_won,0,07:50,garden-snail
+3,72,fighter,strict,12012,first_cheer_found,0,08:20,at Poppyburrow
+3,72,fighter,strict,12012,first_road,0,08:20,
+3,72,fighter,strict,12012,sleep_away_from_home,1,06:00,inn_pay at Honeybrook
+3,72,fighter,strict,12012,first_sleep,1,06:00,inn_pay
+3,73,fighter,lax,12013,job_goods_missing,0,06:00,"1 Wild Honeycomb, 2 Meadowsweet. | 1 Meadowsweet. at Honeybrook"
+3,73,fighter,lax,12013,first_stop_job,0,06:30,_job_search cheer at Honeybrook
+3,73,fighter,lax,12013,first_road,0,08:00,
+3,73,fighter,lax,12013,first_fight,0,08:00,
+3,73,fighter,lax,12013,first_fight_won,0,08:00,garden-snail
+3,73,fighter,lax,12013,first_planting,0,08:00,
+3,73,fighter,lax,12013,first_explore,0,10:20,
+3,73,fighter,lax,12013,first_wander,0,10:20,
+3,73,fighter,lax,12013,place_found,0,10:20,Pebblestead (village)
+3,73,fighter,lax,12013,first_cheer_found,0,10:20,at Honeybrook
+3,73,fighter,lax,12013,left_start_region,0,12:55,to region 2
+3,73,fighter,lax,12013,region_2,0,12:55,Larkbrook
+3,73,fighter,lax,12013,first_sight,0,16:35,grassland-the-sleepy-windmill
+3,73,fighter,lax,12013,sleep_away_from_home,1,06:00,inn_pay at Maizehollow Market
+3,73,fighter,lax,12013,first_sleep,1,06:00,inn_pay
+3,74,fighter,uncaring,12014,nap_refused,0,06:00,You are already rested: energy and health are full. Save the nap for later.
+3,74,fighter,uncaring,12014,first_sleep,1,06:00,home_sleep
+3,75,mender,strict,12015,nap_refused,0,06:00,You are already rested: energy and health are full. Save the nap for later.
+3,75,mender,strict,12015,first_sleep,1,06:00,home_sleep
+3,76,mender,lax,12016,job_goods_missing,0,06:00,"1 Wild Honeycomb, 2 Meadowsweet. | 1 Meadowsweet. at Honeybrook"
+3,76,mender,lax,12016,first_stop_job,0,06:30,_job_search cheer at Honeybrook
+3,76,mender,lax,12016,first_planting,0,07:30,
+3,76,mender,lax,12016,first_road,0,08:00,
+3,76,mender,lax,12016,first_fight,0,08:00,
+3,76,mender,lax,12016,first_fight_won,0,08:00,garden-snail
+3,76,mender,lax,12016,sleep_away_from_home,1,06:00,inn_pay at The Maplewold Market
+3,76,mender,lax,12016,first_sleep,1,06:00,inn_pay
+3,77,mender,uncaring,12017,nap_refused,0,06:00,You are already rested: energy and health are full. Save the nap for later.
+3,77,mender,uncaring,12017,first_sleep,1,06:00,home_sleep
+3,78,trader,strict,12018,first_planting,0,06:10,
+3,78,trader,strict,12018,job_goods_missing,0,08:10,"3 Oats, 2 Lentil. | 2 Acorn Cap. at Poppyburrow"
+3,78,trader,strict,12018,first_stop_job,0,09:10,_job_work repairs at Poppyburrow
+3,78,trader,strict,12018,first_explore,0,10:00,
+3,78,trader,strict,12018,first_wander,0,10:00,
+3,78,trader,strict,12018,first_fight,0,12:30,
+3,78,trader,strict,12018,first_fight_won,0,12:30,garden-snail
+3,78,trader,strict,12018,first_sleep,1,06:00,home_sleep
+3,79,trader,lax,12019,first_explore,0,06:20,
+3,79,trader,lax,12019,first_wander,0,06:20,
+3,79,trader,lax,12019,first_fight,0,06:50,
+3,79,trader,lax,12019,first_fight_won,0,06:50,garden-snail
+3,79,trader,lax,12019,job_goods_missing,0,07:00,"1 Wild Honeycomb, 2 Meadowsweet. | 1 Meadowsweet. at Honeybrook"
+3,79,trader,lax,12019,first_stop_job,0,08:00,_job_work repairs at Honeybrook
+3,79,trader,lax,12019,first_planting,0,10:50,
+3,79,trader,lax,12019,soil_improved,0,13:20,
+3,79,trader,lax,12019,job_step_deliver,0,13:20,
+3,79,trader,lax,12019,first_sleep,1,06:00,home_sleep
+3,61,generalist,lax,12001,nap_refused,1,06:00,You are already rested: energy and health are full. Save the nap for later.
+3,62,generalist,uncaring,12002,first_planting,1,06:00,
+3,62,generalist,uncaring,12002,jigsaw_solved_advanced,1,06:00,jig-monsoontangle in 960 s
+3,62,generalist,uncaring,12002,puzzle_pal_released,1,06:00,jig-monsoontangle
+3,62,generalist,uncaring,12002,job_goods_missing,1,10:00,"2 Wild Strawberries, 1 Meadowsweet. | 2 Nettle. at Cloverholt"
+3,62,generalist,uncaring,12002,first_stop_job,1,11:00,_job_work repairs at Cloverholt
+3,62,generalist,uncaring,12002,first_road,1,12:00,
+3,62,generalist,uncaring,12002,first_fight,1,12:00,
+3,62,generalist,uncaring,12002,first_fight_won,1,12:00,garden-snail
+3,63,gardener,strict,12003,soil_improved,1,12:40,
+3,64,gardener,lax,12004,job_goods_missing,1,07:35,"3 Oats, 2 Lentil. | 2 Acorn Cap. at Poppyburrow"
+3,64,gardener,lax,12004,first_stop_job,1,08:35,_job_work repairs at Poppyburrow
+3,65,gardener,uncaring,12005,job_goods_missing,1,06:00,"2 Wild Strawberries, 1 Meadowsweet. | 2 Nettle. at Cloverholt"
+3,65,gardener,uncaring,12005,first_stop_job,1,06:30,_job_search cheer at Cloverholt
+3,65,gardener,uncaring,12005,first_planting,1,07:30,
+3,65,gardener,uncaring,12005,first_explore,1,11:50,
+3,65,gardener,uncaring,12005,first_wander,1,11:50,
+3,65,gardener,uncaring,12005,place_found,1,11:50,Mossgate (village)
+3,65,gardener,uncaring,12005,first_road,1,12:20,
+3,65,gardener,uncaring,12005,first_fight,1,12:30,
+3,65,gardener,uncaring,12005,first_fight_won,1,12:30,garden-snail
+3,66,cook,strict,12006,first_planting,1,06:00,
+3,66,cook,strict,12006,first_explore,1,06:20,
+3,66,cook,strict,12006,first_wander,1,06:20,
+3,66,cook,strict,12006,soil_improved,1,08:20,
+3,66,cook,strict,12006,job_goods_missing,1,10:20,"3 Oats, 2 Lentil. | 2 Acorn Cap. at Poppyburrow"
+3,66,cook,strict,12006,first_stop_job,1,10:50,_job_search cheer at Poppyburrow
+3,67,cook,lax,12007,job_step_deliver,1,09:55,
+3,68,cook,uncaring,12008,job_goods_missing,1,06:00,"2 Wild Strawberries, 1 Meadowsweet. | 2 Nettle. at Cloverholt"
+3,68,cook,uncaring,12008,first_stop_job,1,06:30,_job_search cheer at Cloverholt
+3,68,cook,uncaring,12008,first_explore,1,09:50,
+3,68,cook,uncaring,12008,first_wander,1,09:50,
+3,68,cook,uncaring,12008,first_planting,1,10:20,
+3,68,cook,uncaring,12008,first_road,1,12:50,
+3,68,cook,uncaring,12008,first_sight,1,13:00,236-haywagon
+3,68,cook,uncaring,12008,first_fight,1,13:00,
+3,68,cook,uncaring,12008,first_fight_won,1,13:00,aphid-swarm
+3,68,cook,uncaring,12008,sleep_away_from_home,2,06:00,inn_pay at The Maplewold Market
+3,70,explorer,lax,12010,first_cheer_found,1,11:30,at Poppyburrow
+3,71,explorer,uncaring,12011,job_goods_missing,1,06:00,"2 Wild Strawberries, 1 Meadowsweet. | 2 Nettle. at Cloverholt"
+3,71,explorer,uncaring,12011,first_stop_job,1,06:30,_job_search cheer at Cloverholt
+3,71,explorer,uncaring,12011,first_explore,1,07:50,
+3,71,explorer,uncaring,12011,first_wander,1,07:50,
+3,71,explorer,uncaring,12011,place_found,1,08:00,Mossgate (village)
+3,71,explorer,uncaring,12011,first_cheer_found,1,10:00,at Cloverholt
+3,71,explorer,uncaring,12011,first_planting,1,10:00,
+3,72,fighter,strict,12012,place_found,1,06:20,Pebblestead (village)
+3,72,fighter,strict,12012,left_start_region,1,07:10,to region 5
+3,72,fighter,strict,12012,region_5,1,07:10,Windbottom
+3,72,fighter,strict,12012,job_step_deliver,1,09:50,
+3,73,fighter,lax,12013,level_5,1,06:30,
+3,74,fighter,uncaring,12014,first_explore,1,06:20,
+3,74,fighter,uncaring,12014,first_wander,1,06:20,
+3,74,fighter,uncaring,12014,place_found,1,06:20,Iciclecrest (village)
+3,74,fighter,uncaring,12014,first_planting,1,06:20,
+3,74,fighter,uncaring,12014,job_goods_missing,1,06:20,"2 Wild Strawberries, 1 Meadowsweet. | 2 Nettle. at Cloverholt"
+3,74,fighter,uncaring,12014,first_stop_job,1,11:10,_job_search cheer at Cloverholt
+3,75,mender,strict,12015,first_explore,1,06:20,
+3,75,mender,strict,12015,first_wander,1,06:20,
+3,75,mender,strict,12015,first_fight,1,06:20,
+3,75,mender,strict,12015,job_goods_missing,1,06:30,"3 Oats, 2 Lentil. | 2 Acorn Cap. at Poppyburrow"
+3,75,mender,strict,12015,first_stop_job,1,07:00,_job_search cheer at Poppyburrow
+3,75,mender,strict,12015,first_fight_won,1,10:20,aphid-swarm
+3,75,mender,strict,12015,first_road,1,10:50,
+3,75,mender,strict,12015,sleep_away_from_home,2,06:00,inn_pay at The Maplewold Market
+3,76,mender,lax,12016,first_explore,1,12:35,
+3,76,mender,lax,12016,first_wander,1,12:35,
+3,77,mender,uncaring,12017,job_goods_missing,1,06:00,"2 Wild Strawberries, 1 Meadowsweet. | 2 Nettle. at Cloverholt"
+3,77,mender,uncaring,12017,first_stop_job,1,07:00,_job_work repairs at Cloverholt
+3,77,mender,uncaring,12017,first_planting,1,07:30,
+3,77,mender,uncaring,12017,first_explore,1,09:50,
+3,77,mender,uncaring,12017,first_wander,1,09:50,
+3,77,mender,uncaring,12017,place_found,1,09:50,Iciclecrest (village)
+3,77,mender,uncaring,12017,first_road,1,10:20,
+3,77,mender,uncaring,12017,first_fight,1,10:20,
+3,77,mender,uncaring,12017,first_fight_won,1,10:20,garden-snail
+3,78,trader,strict,12018,soil_improved,1,06:00,
+3,78,trader,strict,12018,first_cheer_found,1,09:00,at Poppyburrow
+3,78,trader,strict,12018,first_road,1,09:20,
+3,79,trader,lax,12019,first_cheer_found,1,10:20,at Honeybrook
+3,79,trader,lax,12019,first_road,1,10:50,
+3,79,trader,lax,12019,trader_buy_for_order,1,12:05,
+3,79,trader,lax,12019,trader_order_far,1,14:45,
+3,79,trader,lax,12019,sleep_away_from_home,2,06:00,inn_pay at The Maplewold Market
+3,60,generalist,strict,12000,nap_refused,2,06:00,You are already rested: energy and health are full. Save the nap for later.
+3,61,generalist,lax,12001,first_sight,2,06:40,232-picnicrise
+3,63,gardener,strict,12003,place_found,2,13:15,Aurora Camp (haven)
+3,63,gardener,strict,12003,mulched,2,14:00,
+3,64,gardener,lax,12004,job_step_deliver,2,13:40,
+3,67,cook,lax,12007,first_craft,2,06:15,shell-meal-spiral
+3,69,explorer,strict,12009,place_found,2,10:10,Pebblestead (village)
+3,71,explorer,uncaring,12011,first_road,2,06:30,
+3,71,explorer,uncaring,12011,first_sight,2,06:40,236-haywagon
+3,71,explorer,uncaring,12011,first_fight,2,07:40,
+3,71,explorer,uncaring,12011,first_fight_won,2,07:40,garden-snail
+3,71,explorer,uncaring,12011,sleep_away_from_home,3,06:00,inn_pay at The Maplewold Market
+3,72,fighter,strict,12012,level_5,2,08:10,
+3,74,fighter,uncaring,12014,first_fight,2,06:40,
+3,74,fighter,uncaring,12014,first_fight_won,2,06:40,garden-snail
+3,74,fighter,uncaring,12014,first_road,2,12:30,
+3,74,fighter,uncaring,12014,first_cheer_found,2,13:00,at Cloverholt
+3,75,mender,strict,12015,first_sight,2,07:20,232-beehive
+3,75,mender,strict,12015,left_start_region,2,15:35,to region 5
+3,75,mender,strict,12015,region_5,2,15:35,Windbottom
+3,77,mender,uncaring,12017,soil_improved,2,06:00,
+3,79,trader,lax,12019,place_found,2,12:10,Granitegate (village)
+3,62,generalist,uncaring,12002,first_explore,3,06:20,
+3,62,generalist,uncaring,12002,first_wander,3,06:20,
+3,62,generalist,uncaring,12002,first_pal_found,3,10:00,
+3,64,gardener,lax,12004,first_cheer_found,3,06:00,at Poppyburrow
+3,65,gardener,uncaring,12005,first_cheer_found,3,09:20,at Cloverholt
+3,66,cook,strict,12006,first_road,3,06:00,
+3,66,cook,strict,12006,first_fight,3,07:30,
+3,66,cook,strict,12006,sleep_away_from_home,4,06:00,inn_pay at The Maplewold Market
+3,67,cook,lax,12007,first_alchemy,3,07:05,lucky-draught
+3,67,cook,lax,12007,first_cheer_found,3,14:00,at Poppyburrow
+3,68,cook,uncaring,12008,place_found,3,06:20,Snowcombe (village)
+3,69,explorer,strict,12009,first_sight,3,06:40,236-wildflowers
+3,73,fighter,lax,12013,region_1,3,12:45,Poppyburrow
+3,73,fighter,lax,12013,region_5,3,19:10,Windbottom
+3,73,fighter,lax,12013,level_10,3,21:10,
+3,73,fighter,lax,12013,job_step_deliver,3,21:10,
+3,74,fighter,uncaring,12014,soil_improved,3,06:00,
+3,74,fighter,uncaring,12014,mulched,3,06:00,
+3,74,fighter,uncaring,12014,first_sight,3,11:05,scarecrow
+3,74,fighter,uncaring,12014,sleep_away_from_home,4,06:00,inn_pay at Poppyburrow
+3,75,mender,strict,12015,place_found,3,06:20,Sleetford (village)
+3,75,mender,strict,12015,first_cheer_found,3,08:50,at Windbottom
+3,75,mender,strict,12015,job_step_hand_in,3,11:30,
+3,76,mender,lax,12016,place_found,3,08:55,The Sugar Shack (haven)
+3,76,mender,lax,12016,first_cheer_found,3,17:10,at Honeybrook
+3,77,mender,uncaring,12017,first_cheer_found,3,07:30,at Cloverholt
+3,79,trader,lax,12019,first_sight,3,13:05,pondmill
+3,60,generalist,strict,12000,first_sight,4,09:15,ford
+3,60,generalist,strict,12000,jigsaw_solved_advanced,4,09:25,jig-spicepeak in 768 s
+3,60,generalist,strict,12000,puzzle_pal_released,4,09:25,jig-spicepeak
+3,60,generalist,strict,12000,catfish_played,4,11:25,
+3,60,generalist,strict,12000,place_found,4,12:45,Aurora Camp (haven)
+3,60,generalist,strict,12000,first_pal_found,4,12:45,
+3,61,generalist,lax,12001,jigsaw_solved_advanced,4,06:00,jig-olivewhistle in 576 s
+3,61,generalist,lax,12001,puzzle_pal_released,4,06:00,jig-olivewhistle
+3,61,generalist,lax,12001,catfish_played,4,06:00,
+3,62,generalist,uncaring,12002,soil_improved,4,08:00,
+3,62,generalist,uncaring,12002,mulched,4,08:00,
+3,63,gardener,strict,12003,stop_mended,4,11:40,Poppyburrow
+3,64,gardener,lax,12004,place_found,4,06:40,Granitegate (village)
+3,65,gardener,uncaring,12005,soil_improved,4,06:00,
+3,66,cook,strict,12006,first_fight_won,4,11:45,garden-snail
+3,67,cook,lax,12007,soil_improved,4,14:55,
+3,67,cook,lax,12007,mulched,4,14:55,
+3,68,cook,uncaring,12008,first_alchemy,4,08:10,aug-ooze-salve
+3,70,explorer,lax,12010,stop_mended,4,07:40,Poppyburrow
+3,70,explorer,lax,12010,left_start_region,4,10:39,to region 2
+3,70,explorer,lax,12010,region_2,4,10:39,Larkbrook
+3,72,fighter,strict,12012,region_1,4,07:10,Honeybrook
+3,72,fighter,strict,12012,calling,4,14:40,brewroot
+3,72,fighter,strict,12012,region_2,4,15:55,Larkbrook
+3,72,fighter,strict,12012,job_step_hand_in,4,16:55,
+3,73,fighter,lax,12013,calling,4,08:00,seedkeeper
+3,73,fighter,lax,12013,first_lair,4,10:20,
+3,73,fighter,lax,12013,entered_lair,4,10:20,Barrow of the Frost Toad
+3,74,fighter,uncaring,12014,left_start_region,4,06:50,to region 2
+3,74,fighter,uncaring,12014,region_2,4,06:50,Larkbrook
+3,76,mender,lax,12016,soil_improved,4,09:50,
+3,76,mender,lax,12016,mulched,4,09:50,
+3,76,mender,lax,12016,left_start_region,4,10:20,to region 5
+3,76,mender,lax,12016,region_5,4,10:20,Windbottom
+3,77,mender,uncaring,12017,left_start_region,4,16:55,to region 2
+3,77,mender,uncaring,12017,region_2,4,16:55,Larkbrook
+3,77,mender,uncaring,12017,sleep_away_from_home,5,06:00,inn_pay at Larkbrook
+3,78,trader,strict,12018,job_step_deliver,4,10:40,
+3,60,generalist,strict,12000,jigsaw_solved_easy,5,13:30,jig-maizehollow in 120 s
+3,61,generalist,lax,12001,jigsaw_solved_easy,5,06:00,jig-maplewold in 192 s
+3,61,generalist,lax,12001,soil_improved,5,06:00,
+3,61,generalist,lax,12001,mulched,5,06:00,
+3,61,generalist,lax,12001,jigsaw_solved_expert,5,09:50,jig-greatcanopy in 1296 s
+3,63,gardener,strict,12003,sleep_away_from_home,6,06:00,inn_pay at The Maplewold Market
+3,64,gardener,lax,12004,stop_mended,5,07:00,Poppyburrow
+3,64,gardener,lax,12004,first_sight,5,10:18,grassland-the-sleepy-windmill
+3,66,cook,strict,12006,first_cheer_found,5,08:30,at Poppyburrow
+3,67,cook,lax,12007,stop_mended,5,07:00,Honeybrook
+3,67,cook,lax,12007,first_sight,5,13:30,232-crossroads
+3,68,cook,uncaring,12008,first_cheer_found,5,07:30,at Cloverholt
+3,70,explorer,lax,12010,place_found,5,07:30,Frondthorpe (village)
+3,70,explorer,lax,12010,level_5,5,18:20,
+3,72,fighter,strict,12012,level_10,5,14:10,
+3,73,fighter,lax,12013,job_step_hand_in,5,13:15,
+3,74,fighter,uncaring,12014,level_5,5,07:10,
+3,78,trader,strict,12018,stop_mended,5,07:00,Poppyburrow
+3,61,generalist,lax,12001,stop_mended,6,09:00,Honeybrook
+3,63,gardener,strict,12003,job_step_deliver,6,10:30,
+3,65,gardener,uncaring,12005,mulched,6,06:00,
+3,65,gardener,uncaring,12005,stop_mended,6,07:00,Cloverholt
+3,65,gardener,uncaring,12005,built_kitchen,6,11:50,
+3,66,cook,strict,12006,stop_mended,6,14:30,Poppyburrow
+3,68,cook,uncaring,12008,soil_improved,6,06:20,
+3,69,explorer,strict,12009,left_start_region,6,13:20,to region 5
+3,69,explorer,strict,12009,region_5,6,13:20,Windbottom
+3,70,explorer,lax,12010,nap_refused,6,06:00,You are already rested: energy and health are full. Save the nap for later.
+3,72,fighter,strict,12012,first_sight,6,16:50,grassland-the-lonely-scarecrow
+3,73,fighter,lax,12013,first_delve,6,08:10,
+3,73,fighter,lax,12013,entered_delve,6,08:10,Jaguar Root Caves
+3,74,fighter,uncaring,12014,first_lair,6,16:10,
+3,74,fighter,uncaring,12014,entered_lair,6,16:10,Smokecap Caldera
+3,75,mender,strict,12015,level_5,6,18:55,
+3,77,mender,uncaring,12017,region_1,6,06:30,Poppyburrow
+3,77,mender,uncaring,12017,first_sight,6,14:20,232-beehive
+3,77,mender,uncaring,12017,region_5,6,20:20,Windbottom
+3,78,trader,strict,12018,place_found,6,07:34,Snowcombe (village)
+3,61,generalist,lax,12001,built_kitchen,7,08:30,
+3,61,generalist,lax,12001,first_cook,7,10:30,meadowsweet-tea
+3,61,generalist,lax,12001,axe_bought,7,10:30,"Mossbottom, from Honeybrook"
+3,63,gardener,strict,12003,first_sight,7,06:39,grassland-the-sleepy-windmill
+3,63,gardener,strict,12003,built_kitchen,7,06:49,
+3,65,gardener,uncaring,12005,first_sight,7,07:10,236-windmill
+3,65,gardener,uncaring,12005,axe_bought,7,12:40,"Mossbottom, from Cloverholt"
+3,66,cook,strict,12006,first_craft,7,07:54,fern-tea
+3,67,cook,lax,12007,built_kitchen,7,17:30,
+3,67,cook,lax,12007,first_cook,7,17:30,meadowsweet-tea
+3,72,fighter,strict,12012,first_lair,7,11:10,
+3,72,fighter,strict,12012,entered_lair,7,11:10,Barrow of the Frost Toad
+3,74,fighter,uncaring,12014,region_1,7,09:30,Poppyburrow
+3,75,mender,strict,12015,region_1,7,10:40,Honeybrook
+3,75,mender,strict,12015,job_step_deliver,7,20:45,
+3,76,mender,lax,12016,first_sight,7,10:10,grassland-the-plank-footbridge
+3,78,trader,strict,12018,trader_buy_for_order,7,07:39,
+3,78,trader,strict,12018,first_sight,7,15:17,232-picnicrise
+3,78,trader,strict,12018,sleep_away_from_home,8,06:00,inn_pay at The Maplewold Market
+3,60,generalist,strict,12000,first_craft,8,13:50,shell-meal-spiral
+3,61,generalist,lax,12001,made_timber-plank,8,08:40,timber-plank-birch
+3,61,generalist,lax,12001,first_craft,8,08:40,timber-plank
+3,61,generalist,lax,12001,left_start_region,8,14:00,to region 5
+3,61,generalist,lax,12001,region_5,8,14:00,Windbottom
+3,61,generalist,lax,12001,sleep_away_from_home,9,06:00,inn_pay at Windbottom
+3,62,generalist,uncaring,12002,catfish_played,8,06:00,
+3,64,gardener,lax,12004,nap_refused,8,08:40,You are already rested: energy and health are full. Save the nap for later.
+3,65,gardener,uncaring,12005,made_timber-plank,8,08:40,timber-plank-birch
+3,65,gardener,uncaring,12005,first_craft,8,08:40,timber-plank
+3,66,cook,strict,12006,mulched,8,06:00,
+3,68,cook,uncaring,12008,stop_mended,8,09:00,Cloverholt
+3,69,explorer,strict,12009,level_5,8,09:30,
+3,70,explorer,lax,12010,first_lair,8,13:30,
+3,70,explorer,lax,12010,entered_lair,8,13:30,Smokecap Caldera
+3,71,explorer,uncaring,12011,level_5,8,12:00,
+3,71,explorer,uncaring,12011,left_start_region,8,12:10,to region 2
+3,71,explorer,uncaring,12011,region_2,8,12:10,Larkbrook
+3,72,fighter,strict,12012,first_delve,8,06:40,
+3,72,fighter,strict,12012,entered_delve,8,06:40,Sea-cave Smugglers' Run
+3,73,fighter,lax,12013,calling_start,8,06:00,rootwarden
+3,74,fighter,uncaring,12014,region_5,8,06:30,Windbottom
+3,75,mender,strict,12015,region_2,8,16:25,Larkbrook
+3,76,mender,lax,12016,level_5,8,14:05,
+3,76,mender,lax,12016,region_1,8,14:05,Honeybrook
+3,76,mender,lax,12016,stop_mended,8,15:05,Honeybrook
+3,76,mender,lax,12016,region_2,8,23:20,Larkbrook
+3,77,mender,uncaring,12017,job_step_deliver,8,10:10,
+3,79,trader,lax,12019,mulched,8,08:00,
+3,61,generalist,lax,12001,place_found,9,06:30,Sleetford (village)
+3,62,generalist,uncaring,12002,place_found,9,06:30,Iciclecrest (village)
+3,62,generalist,uncaring,12002,first_cheer_found,9,10:30,at Cloverholt
+3,62,generalist,uncaring,12002,built_kitchen,9,12:50,
+3,63,gardener,strict,12003,nap_refused,9,06:00,You are already rested: energy and health are full. Save the nap for later.
+3,64,gardener,lax,12004,first_planting,9,16:23,
+3,66,cook,strict,12006,built_kitchen,9,06:50,
+3,66,cook,strict,12006,first_sight,9,10:34,haybales
+3,66,cook,strict,12006,first_cook,9,15:39,meadowsweet-tea
+3,66,cook,strict,12006,job_step_deliver,9,15:59,
+3,67,cook,lax,12007,level_5,9,18:35,
+3,67,cook,lax,12007,left_start_region,9,18:35,to region 2
+3,67,cook,lax,12007,region_2,9,18:35,Larkbrook
+3,69,explorer,strict,12009,calling,9,06:00,seedkeeper
+3,71,explorer,uncaring,12011,first_delve,9,15:10,
+3,71,explorer,uncaring,12011,entered_delve,9,15:10,Jaguar Root Caves
+3,73,fighter,lax,12013,lair_boss_beaten,9,13:00,boss-lm-na-4-lair-den-of-the-great-white-owl
+3,74,fighter,uncaring,12014,level_10,9,06:40,
+3,74,fighter,uncaring,12014,job_step_hand_in,9,09:50,
+3,79,trader,lax,12019,stop_mended,9,07:00,Honeybrook
+3,61,generalist,lax,12001,job_step_hand_in,10,13:30,
+3,62,generalist,uncaring,12002,first_cook,10,06:00,meadowsweet-tea
+3,64,gardener,lax,12004,soil_improved,10,06:00,
+3,64,gardener,lax,12004,mulched,10,06:00,
+3,67,cook,lax,12007,nap_refused,10,06:00,You are already rested: energy and health are full. Save the nap for later.
+3,68,cook,uncaring,12008,mulched,10,06:00,
+3,68,cook,uncaring,12008,built_kitchen,10,06:00,
+3,68,cook,uncaring,12008,first_cook,10,06:00,meadowsweet-tea
+3,68,cook,uncaring,12008,axe_bought,10,06:00,"Mossbottom, from Cloverholt"
+3,68,cook,uncaring,12008,made_timber-plank,10,08:45,timber-plank-birch
+3,68,cook,uncaring,12008,first_craft,10,08:45,timber-plank
+3,71,explorer,uncaring,12011,calling,10,09:50,rootwarden
+3,74,fighter,uncaring,12014,lair_boss_beaten,10,09:00,boss-lm-na-4-lair-den-of-the-great-white-owl
+3,74,fighter,uncaring,12014,first_delve,10,13:40,
+3,74,fighter,uncaring,12014,entered_delve,10,13:40,Beaverdam Tunnels
+3,77,mender,uncaring,12017,mulched,10,06:00,
+3,77,mender,uncaring,12017,stop_mended,10,07:00,Cloverholt
+3,78,trader,strict,12018,mulched,10,11:38,
+3,79,trader,lax,12019,level_5,10,08:35,
+3,60,generalist,strict,12000,soil_improved,11,15:35,
+3,60,generalist,strict,12000,mulched,11,15:35,
+3,60,generalist,strict,12000,job_step_deliver,11,17:45,
+3,60,generalist,strict,12000,first_cheer_found,11,17:45,at Poppyburrow
+3,60,generalist,strict,12000,level_5,11,19:05,
+3,60,generalist,strict,12000,left_start_region,11,19:15,to region 2
+3,60,generalist,strict,12000,region_2,11,19:15,Larkbrook
+3,60,generalist,strict,12000,first_alchemy,11,19:30,aug-ooze-salve
+3,60,generalist,strict,12000,jigsaw_solved_expert,11,19:30,jig-maizehollow in 1512 s
+3,61,generalist,lax,12001,first_delve,11,08:40,
+3,61,generalist,lax,12001,entered_delve,11,08:40,Sea-cave Smugglers' Run
+3,61,generalist,lax,12001,first_alchemy,11,14:55,aug-ooze-salve
+3,62,generalist,uncaring,12002,built_rain_barrel,11,12:20,
+3,62,generalist,uncaring,12002,first_sight,11,14:40,236-haywagon
+3,63,gardener,strict,12003,built_rain_barrel,11,08:00,
+3,63,gardener,strict,12003,built_root_cellar,11,08:00,
+3,66,cook,strict,12006,first_alchemy,11,07:35,aug-wing-fletch
+3,66,cook,strict,12006,built_rain_barrel,11,07:35,
+3,66,cook,strict,12006,axe_bought,11,07:35,"Mossbottom, from Poppyburrow"
+3,66,cook,strict,12006,level_5,11,13:25,
+3,71,explorer,uncaring,12011,region_1,11,18:20,Poppyburrow
+3,72,fighter,strict,12012,calling_start,11,06:00,brewroot
+3,72,fighter,strict,12012,nap_refused,11,06:00,You are already rested: energy and health are full. Save the nap for later.
+3,73,fighter,lax,12013,level_20,11,14:55,
+3,75,mender,strict,12015,stop_mended,11,17:35,Poppyburrow
+3,77,mender,uncaring,12017,first_cheer_delivered,11,08:30,at Poppynook
+3,61,generalist,lax,12001,level_5,12,07:20,
+3,62,generalist,uncaring,12002,stop_mended,12,09:00,Cloverholt
+3,63,gardener,strict,12003,level_5,12,06:00,
+3,66,cook,strict,12006,made_timber-plank,12,07:00,timber-plank-birch
+3,68,cook,uncaring,12008,job_step_hand_in,12,06:30,
+3,63,gardener,strict,12003,calling,13,08:40,wayfinder
+3,65,gardener,uncaring,12005,job_step_hand_in,13,10:50,
+3,67,cook,lax,12007,region_1,13,16:15,Poppyburrow
+3,72,fighter,strict,12012,lair_boss_beaten,13,13:05,boss-lm-na-4-lair-den-of-the-great-white-owl
+3,74,fighter,uncaring,12014,calling,13,14:25,brewroot
+3,76,mender,lax,12016,nap_refused,13,10:40,You are already rested: energy and health are full. Save the nap for later.
+3,78,trader,strict,12018,nap_refused,13,06:00,You are already rested: energy and health are full. Save the nap for later.
+3,79,trader,lax,12019,calling,13,15:30,brewroot
+3,60,generalist,strict,12000,first_delve,14,10:50,
+3,60,generalist,strict,12000,entered_delve,14,10:50,Jaguar Root Caves
+3,60,generalist,strict,12000,calling,14,14:50,rootwarden
+3,62,generalist,uncaring,12002,jigsaw_solved_easy,14,06:30,jig-rainroot in 120 s
+3,62,generalist,uncaring,12002,built_snail_jar,14,08:30,
+3,64,gardener,lax,12004,built_kitchen,14,06:00,
+3,64,gardener,lax,12004,axe_bought,14,06:00,"Mossbottom, from Honeybrook"
+3,66,cook,strict,12006,pantry_added,14,06:20,
+3,67,cook,lax,12007,calling,14,17:50,brewroot
+3,68,cook,uncaring,12008,built_rain_barrel,14,06:00,
+3,68,cook,uncaring,12008,pantry_added,14,06:00,
+3,75,mender,strict,12015,level_10,14,17:53,
+3,77,mender,uncaring,12017,job_step_hand_in,14,19:00,
+3,60,generalist,strict,12000,job_step_hand_in,15,06:30,
+3,60,generalist,strict,12000,region_1,15,08:00,Poppyburrow
+3,63,gardener,strict,12003,axe_bought,15,11:22,"Mossbottom, from The Maplewold Market"
+3,64,gardener,lax,12004,made_timber-plank,15,08:40,timber-plank-birch
+3,64,gardener,lax,12004,first_craft,15,08:40,timber-plank
+3,64,gardener,lax,12004,level_5,15,11:59,
+3,64,gardener,lax,12004,job_step_hand_in,15,14:49,
+3,66,cook,strict,12006,first_pantry,15,06:00,tomato-passata
+3,66,cook,strict,12006,calling,15,08:59,seedkeeper
+3,68,cook,uncaring,12008,job_step_deliver,15,10:15,
+3,69,explorer,strict,12009,job_step_deliver,15,06:00,
+3,69,explorer,strict,12009,nap_refused,15,06:00,You are already rested: energy and health are full. Save the nap for later.
+3,71,explorer,uncaring,12011,job_step_deliver,15,11:50,
+3,74,fighter,uncaring,12014,calling_start,15,06:00,brewroot
+3,74,fighter,uncaring,12014,job_step_deliver,15,15:25,
+3,62,generalist,uncaring,12002,built_root_cellar,16,11:00,
+3,63,gardener,strict,12003,made_timber-plank,16,08:54,timber-plank-birch
+3,63,gardener,strict,12003,first_craft,16,08:54,timber-plank
+3,63,gardener,strict,12003,built_worm_farm,16,08:54,
+3,63,gardener,strict,12003,job_step_hand_in,16,16:03,
+3,64,gardener,lax,12004,calling,16,06:30,rootwarden
+3,67,cook,lax,12007,built_rain_barrel,16,15:18,
+3,69,explorer,strict,12009,first_delve,16,09:50,
+3,69,explorer,strict,12009,entered_delve,16,09:50,Sea-cave Smugglers' Run
+3,70,explorer,lax,12010,calling,16,17:10,thornblade
+3,71,explorer,uncaring,12011,stop_mended,16,11:10,Honeybrook
+3,72,fighter,strict,12012,level_20,16,08:00,

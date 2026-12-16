@@ -1,0 +1,182 @@
+world,bot,role,profile,seed,day_from,action,reason,count
+3,60,generalist,strict,12000,0,cook:make,You need a Kitchen in one of your gardens for that (garden level #).,2
+3,60,generalist,strict,12000,0,events:enter,Gardens need a curb appeal of at least # to enter. Add some decor!,1
+3,60,generalist,strict,12000,0,satchel:eat,"⚠️ This would replace a stronger boost (Hardiness +#, Grit +# for #.# hours more). Eat it ",1
+3,60,generalist,strict,12000,0,sleep:bench_nap,You are already rested: energy and health are full. Save the nap for later.,3
+3,60,generalist,strict,12000,0,stop:act:chores,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+3,60,generalist,strict,12000,0,stop:act:hang_lanterns,That isn’t on offer here right now.,1
+3,60,generalist,strict,12000,0,stop:act:mend_board,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+3,60,generalist,strict,12000,0,stop:act:tidy_yard,That isn’t on offer here right now.,1
+3,60,generalist,strict,12000,0,stop:act:w2_dawn_carts,That isn’t on offer here right now.,1
+3,61,generalist,lax,12001,0,cook:collect_all,No pot is ready yet.,2
+3,61,generalist,lax,12001,0,cook:make,You need a Kitchen in one of your gardens for that (garden level #).,1
+3,61,generalist,lax,12001,0,events:enter,New gnomes can’t enter the contest yet. Give it a few days.,1
+3,61,generalist,lax,12001,0,games:look,"Not here. The letter mentions The Maplewold, so keep looking.",1
+3,61,generalist,lax,12001,0,garden:water_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",2
+3,61,generalist,lax,12001,0,pantry:add_pantry,You need # × Timber Plank for a Pantry (Satchel → Crafting → Building makes Timber Planks),1
+3,61,generalist,lax,12001,0,satchel:eat,⚠️ This would replace a stronger boost (Hardiness +# for #.# hours more). Eat it again to ,1
+3,61,generalist,lax,12001,0,shop:buy:seeds,"That one is not on your shelf yet. Field sacks. ‘When carts reach the Maplewold again, or ",2
+3,61,generalist,lax,12001,0,sleep:home_nap,You are already rested: energy and health are full. Save the nap for later.,3
+3,61,generalist,lax,12001,0,social:enter,New gnomes can’t enter the contest yet. Give it a few days.,1
+3,62,generalist,uncaring,12002,0,cook:make,You need a Kitchen in one of your gardens for that (garden level #).,1
+3,62,generalist,uncaring,12002,0,sleep:home_nap,You are already rested: energy and health are full. Save the nap for later.,4
+3,63,gardener,strict,12003,0,events:enter,New gnomes can’t enter the contest yet. Give it a few days.,2
+3,63,gardener,strict,12003,0,garden:harvest_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+3,63,gardener,strict,12003,0,garden:water_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",4
+3,63,gardener,strict,12003,0,garden_more:expand,Adding beds costs # Petals and # × Timber Plank.,1
+3,63,gardener,strict,12003,0,satchel:eat,⚠️ This would replace a stronger boost (Hardiness +# for # minutes more). Eat it again t,1
+3,63,gardener,strict,12003,0,satchel:eat,⚠️ This would replace a stronger boost (Hardiness +# for #.# hours more). Eat it again to ,1
+3,63,gardener,strict,12003,0,satchel:eat,"⚠️ This would replace a stronger boost (Hardiness +#, Grit +# for # hours more). Eat it ag",1
+3,63,gardener,strict,12003,0,satchel:eat,"⚠️ This would replace a stronger boost (Hardiness +#, Grit +# for #.# hours more). Eat it ",2
+3,63,gardener,strict,12003,0,satchel:eat,⚠️ This would replace a stronger boost (Nimble +# for # hours more). Eat it again to swap.,2
+3,63,gardener,strict,12003,0,satchel:eat,⚠️ This would replace a stronger boost (Nimble +# for #.# hours more). Eat it again to swa,1
+3,63,gardener,strict,12003,0,shop:buy:seeds,That one is not on your shelf yet. Flower crates. They come when the Maplewold Market is m,1
+3,63,gardener,strict,12003,0,shop:buy:seeds,"That one is not on your shelf yet. Herb shelf. ‘Finish one bar at any stop, or grow ten di",1
+3,63,gardener,strict,12003,0,sleep:home_nap,You are already rested: energy and health are full. Save the nap for later.,1
+3,63,gardener,strict,12003,0,stop:act:_rest,You have napped twice today. Time for a proper sleep tonight.,1
+3,63,gardener,strict,12003,0,stop:act:hang_lanterns,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+3,63,gardener,strict,12003,0,stop:act:porter,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+3,63,gardener,strict,12003,0,stop:act:tidy_yard,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",3
+3,63,gardener,strict,12003,0,stop:act:w2_dawn_carts,That isn’t on offer here right now.,1
+3,64,gardener,lax,12004,0,events:enter,New gnomes can’t enter the contest yet. Give it a few days.,2
+3,64,gardener,lax,12004,0,shop:buy:seeds,That one is not on your shelf yet. Flower crates. They come when the Maplewold Market is m,1
+3,64,gardener,lax,12004,0,sleep:bench_nap,You are already rested: energy and health are full. Save the nap for later.,2
+3,64,gardener,lax,12004,0,sleep:inn_pay,Not enough Petals.,1
+3,64,gardener,lax,12004,0,stopjob:search:cheer,There is nothing to search for now.,1
+3,65,gardener,uncaring,12005,0,garden:harvest_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+3,65,gardener,uncaring,12005,0,garden:water_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+3,65,gardener,uncaring,12005,0,pantry:add_pantry,You need # × Timber Plank for a Pantry (Satchel → Crafting → Building makes Timber Planks),1
+3,65,gardener,uncaring,12005,0,road:start,🛡️ The Warden: Clovercove opens when you hold all # Seals. You hold # of #. Nearest: Map,1
+3,65,gardener,uncaring,12005,0,sleep:home_nap,You are already rested: energy and health are full. Save the nap for later.,1
+3,66,cook,strict,12006,0,cook:collect_all,No pot is ready yet.,1
+3,66,cook,strict,12006,0,cook:make,You need a Kitchen in one of your gardens for that (garden level #).,1
+3,66,cook,strict,12006,0,garden:harvest_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",3
+3,66,cook,strict,12006,0,garden_more:extend,Extending the yard costs # Petals.,3
+3,66,cook,strict,12006,0,satchel:eat,⚠️ This would replace a stronger boost (Hardiness +# for #.# hours more). Eat it again to ,1
+3,66,cook,strict,12006,0,satchel:eat,"⚠️ This would replace a stronger boost (Hardiness +#, Grit +# for #.# hours more). Eat it ",2
+3,66,cook,strict,12006,0,shop:buy:seeds,"That one is not on your shelf yet. Field sacks. ‘When carts reach the Maplewold again, or ",1
+3,66,cook,strict,12006,0,shop:buy:seeds,That one is not on your shelf yet. Flower crates. They come when the Maplewold Market is m,1
+3,66,cook,strict,12006,0,shop:buy:seeds,"That one is not on your shelf yet. Not unpacked yet. Harvest two Maplewold staples, or len",1
+3,66,cook,strict,12006,0,sleep:home_nap,You are already rested: energy and health are full. Save the nap for later.,1
+3,66,cook,strict,12006,0,stop:act:hang_lanterns,That isn’t on offer here right now.,1
+3,66,cook,strict,12006,0,stop:act:host_table,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+3,66,cook,strict,12006,0,stop:act:w2_dawn_carts,That isn’t on offer here right now.,1
+3,67,cook,lax,12007,0,cook:collect_all,No pot is ready yet.,3
+3,67,cook,lax,12007,0,cook:make,"All your pots are busy. Collect a finished one, or wait for a timer.",1
+3,67,cook,lax,12007,0,cook:make,You need a Kitchen in one of your gardens for that (garden level #).,2
+3,67,cook,lax,12007,0,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,1
+3,67,cook,lax,12007,0,fight:pfb_play,You’re not hurt. Save the snack.,2
+3,67,cook,lax,12007,0,garden_more:extend,Extending the yard costs # Petals.,1
+3,67,cook,lax,12007,0,pantry:make,You need a Kitchen in one of your gardens for that (garden level #).,1
+3,67,cook,lax,12007,0,satchel:eat,"⚠️ This would replace a stronger boost (Hardiness +#, Grit +# for #.# hours more). Eat it ",1
+3,67,cook,lax,12007,0,satchel:eat,⚠️ This would replace a stronger boost (Luck +# for # minutes more). Eat it again to swap,2
+3,67,cook,lax,12007,0,shop:buy:seeds,That one is not on your shelf yet. Flower crates. They come when the Maplewold Market is m,2
+3,67,cook,lax,12007,0,shop:buy:seeds,"That one is not on your shelf yet. Not unpacked yet. Harvest two Maplewold staples, or len",1
+3,67,cook,lax,12007,0,stop:act:w2_dawn_carts,That isn’t on offer here right now.,1
+3,67,cook,lax,12007,0,workshop:eat,⚠️ This would replace a stronger boost (Nimble +# for #.# hours more). Eat it again to sw,1
+3,68,cook,uncaring,12008,0,cook:make,You need a Kitchen in one of your gardens for that (garden level #).,1
+3,68,cook,uncaring,12008,0,garden:harvest_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+3,68,cook,uncaring,12008,0,garden:water_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",3
+3,68,cook,uncaring,12008,0,road:start,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+3,68,cook,uncaring,12008,0,road:start,🛡️ The Warden: Clovercove opens when you hold all # Seals. You hold # of #. Nearest: Map,1
+3,68,cook,uncaring,12008,0,satchel:eat,⚠️ This would replace a stronger boost (Nimble +# for #.# hours more). Eat it again to swa,1
+3,68,cook,uncaring,12008,0,shop:buy:seeds,That one is not on your shelf yet. Flower crates. They come when the Maplewold Market is m,1
+3,68,cook,uncaring,12008,0,sleep:home_nap,You are already rested: energy and health are full. Save the nap for later.,1
+3,69,explorer,strict,12009,0,satchel:eat,⚠️ This would replace a stronger boost (Hardiness +# for # minutes more). Eat it again to,1
+3,69,explorer,strict,12009,0,shop:buy:seeds,That one is not on your shelf yet. Flower crates. They come when the Maplewold Market is m,2
+3,69,explorer,strict,12009,0,stop:act:hang_lanterns,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+3,69,explorer,strict,12009,0,stop:act:tidy_yard,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+3,69,explorer,strict,12009,0,stop:act:w2_dawn_carts,That isn’t on offer here right now.,2
+3,70,explorer,lax,12010,0,road:start,🛡️ The Warden: This door needs the Maizehollow and Mistmoor Seals. You hold # of #. Neares,1
+3,70,explorer,lax,12010,0,shop:buy:seeds,That one is not on your shelf yet. Flower crates. They come when the Maplewold Market is m,1
+3,70,explorer,lax,12010,0,shop:buy:seeds,"That one is not on your shelf yet. Not unpacked yet. Harvest two Maizehollow staples, or l",1
+3,70,explorer,lax,12010,0,sleep:bench_nap,You are already rested: energy and health are full. Save the nap for later.,2
+3,70,explorer,lax,12010,0,stop:act:hang_lanterns,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",3
+3,70,explorer,lax,12010,0,stop:act:tidy_yard,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+3,71,explorer,uncaring,12011,0,shop:buy:seeds,That one is not on your shelf yet. Flower crates. They come when the Maplewold Market is m,1
+3,71,explorer,uncaring,12011,0,shop:buy:seeds,"That one is not on your shelf yet. The top shelf. ‘When the Maplewold thrives, or you’ve g",1
+3,71,explorer,uncaring,12011,0,sleep:home_nap,You are already rested: energy and health are full. Save the nap for later.,1
+3,71,explorer,uncaring,12011,0,stop:act:_rest,You have napped twice today. Time for a proper sleep tonight.,1
+3,71,explorer,uncaring,12011,0,stop:act:mend_board,That isn’t on offer here right now.,1
+3,71,explorer,uncaring,12011,0,stop:act:w2_dawn_carts,That isn’t on offer here right now.,1
+3,72,fighter,strict,12012,0,fight:pfb_play,You have no snack to eat.,3
+3,72,fighter,strict,12012,0,fight:pfb_play,You’re not hurt. Save the snack.,1
+3,72,fighter,strict,12012,0,road:start,🛡️ The Warden: Clovercove opens when you hold all # Seals. You hold # of #. Nearest: Mis,1
+3,72,fighter,strict,12012,0,road:start,🛡️ The Warden: This door needs the Maizehollow and Mistmoor Seals. You hold # of #. Neares,7
+3,72,fighter,strict,12012,0,satchel:eat,"⚠️ This would replace a stronger boost (Hardiness +#, Grit +# for # hours more). Eat it ag",1
+3,72,fighter,strict,12012,0,satchel:eat,⚠️ This would replace a stronger boost (Nimble +# for #.# hours more). Eat it again to swa,1
+3,72,fighter,strict,12012,0,shop:buy:seeds,That one is not on your shelf yet. Flower crates. They come when Maizehollow Market is mer,1
+3,72,fighter,strict,12012,0,shop:buy:seeds,"That one is not on your shelf yet. Flower crates. They come when Mistmoor Market is merry,",2
+3,72,fighter,strict,12012,0,shop:buy:seeds,"That one is not on your shelf yet. Herb shelf. ‘Finish one bar at any stop, or grow ten di",1
+3,72,fighter,strict,12012,0,shop:buy:seeds,"That one is not on your shelf yet. Not unpacked yet. Harvest two Maplewold staples, or len",1
+3,72,fighter,strict,12012,0,shop:buy:seeds,"That one is not on your shelf yet. The orchard order. It comes when Mistmoor thrives, or w",1
+3,72,fighter,strict,12012,0,stop:act:_rest,You have napped twice today. Time for a proper sleep tonight.,1
+3,73,fighter,lax,12013,0,road:start,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+3,73,fighter,lax,12013,0,road:start,🛡️ The Warden: Clovercove opens when you hold all # Seals. You hold # of #. Nearest: Mai,2
+3,73,fighter,lax,12013,0,road:start,🛡️ The Warden: This door needs the Maizehollow and Mistmoor Seals. You hold # of #. Neares,7
+3,73,fighter,lax,12013,0,satchel:eat,⚠️ This would replace a stronger boost (Hardiness +# for # minutes more). Eat it again to,2
+3,73,fighter,lax,12013,0,satchel:eat,⚠️ This would replace a stronger boost (Hardiness +# for #.# hours more). Eat it again to,3
+3,73,fighter,lax,12013,0,satchel:eat,"⚠️ This would replace a stronger boost (Nimble +#, Sense +# for # hours more). Eat it agai",1
+3,73,fighter,lax,12013,0,shop:buy:decor,Closed for the day. Come back after you sleep (it opens at #:#).,1
+3,73,fighter,lax,12013,0,shop:buy:florist,Closed for the day. Come back after you sleep (it opens at #:#).,1
+3,73,fighter,lax,12013,0,shop:buy:seeds,Closed for the day. Come back after you sleep (it opens at #:#).,1
+3,73,fighter,lax,12013,0,shop:buy:seeds,That one is not on your shelf yet. Flower crates. They come when Maizehollow Market is mer,1
+3,73,fighter,lax,12013,0,shop:buy:seeds,"That one is not on your shelf yet. Flower crates. They come when Mistmoor Market is merry,",1
+3,73,fighter,lax,12013,0,shop:buy:seeds,That one is not on your shelf yet. Flower crates. They come when the Maplewold Market is m,1
+3,73,fighter,lax,12013,0,shop:buy:seeds,"That one is not on your shelf yet. Not unpacked yet. Harvest two Maizehollow staples, or l",1
+3,73,fighter,lax,12013,0,shop:buy:seeds,"That one is not on your shelf yet. Not unpacked yet. Harvest two Maplewold staples, or len",1
+3,73,fighter,lax,12013,0,shop:buy:seeds,"That one is not on your shelf yet. The orchard order. It comes when Maizehollow thrives, o",1
+3,73,fighter,lax,12013,0,shop:buy:seeds,"That one is not on your shelf yet. The top shelf. ‘When the Maplewold thrives, or you’ve g",2
+3,73,fighter,lax,12013,0,stop:act:_rest,You have napped twice today. Time for a proper sleep tonight.,1
+3,73,fighter,lax,12013,0,stop:act:hang_lanterns,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+3,73,fighter,lax,12013,0,stop:act:mend_board,That isn’t on offer here right now.,1
+3,73,fighter,lax,12013,0,stop:act:w2_dawn_carts,That isn’t on offer here right now.,1
+3,73,fighter,lax,12013,0,stopjob:search:cheer,Closed for the day. Come back after you sleep (it opens at #:#).,1
+3,74,fighter,uncaring,12014,0,road:start,🛡️ The Warden: This door needs the Maizehollow and Mistmoor Seals. You hold # of #. Neares,4
+3,74,fighter,uncaring,12014,0,shop:buy:seeds,That one is not on your shelf yet. Flower crates. They come when Maizehollow Market is mer,2
+3,74,fighter,uncaring,12014,0,shop:buy:seeds,"That one is not on your shelf yet. Flower crates. They come when Mistmoor Market is merry,",1
+3,74,fighter,uncaring,12014,0,shop:buy:seeds,That one is not on your shelf yet. Flower crates. They come when the Maplewold Market is m,1
+3,74,fighter,uncaring,12014,0,shop:buy:seeds,"That one is not on your shelf yet. Herb shelf. ‘Finish one bar at any stop, or grow ten di",1
+3,74,fighter,uncaring,12014,0,shop:buy:seeds,"That one is not on your shelf yet. The top shelf. ‘When the Maplewold thrives, or you’ve g",1
+3,74,fighter,uncaring,12014,0,sleep:home_nap,You are already rested: energy and health are full. Save the nap for later.,1
+3,74,fighter,uncaring,12014,0,stop:act:hang_lanterns,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+3,74,fighter,uncaring,12014,0,stop:act:mend_board,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+3,74,fighter,uncaring,12014,0,stop:act:porter,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+3,74,fighter,uncaring,12014,0,stopjob:search:cheer,There is nothing to search for now.,2
+3,75,mender,strict,12015,0,folk:_errand,You’re already carrying # errands. Finish one first.,5
+3,75,mender,strict,12015,0,road:start,🛡️ The Warden: Clovercove opens when you hold all # Seals. You hold # of #. Nearest: Mis,1
+3,75,mender,strict,12015,0,road:start,🛡️ The Warden: This door needs the Maizehollow and Mistmoor Seals. You hold # of #. Neares,3
+3,75,mender,strict,12015,0,shop:buy:seeds,That one is not on your shelf yet. Flower crates. They come when the Maplewold Market is m,2
+3,75,mender,strict,12015,0,shop:buy:seeds,"That one is not on your shelf yet. Herb shelf. ‘Finish one bar at any stop, or grow ten di",1
+3,75,mender,strict,12015,0,shop:buy:seeds,"That one is not on your shelf yet. Not unpacked yet. Harvest two Maplewold staples, or len",1
+3,75,mender,strict,12015,0,sleep:home_nap,You are already rested: energy and health are full. Save the nap for later.,1
+3,75,mender,strict,12015,0,stop:act:_rest,You have napped twice today. Time for a proper sleep tonight.,1
+3,75,mender,strict,12015,0,stop:act:mend_board,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+3,75,mender,strict,12015,0,stop:act:porter,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+3,75,mender,strict,12015,0,stop:act:tidy_yard,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+3,75,mender,strict,12015,0,stop:act:w2_dawn_carts,That isn’t on offer here right now.,1
+3,75,mender,strict,12015,0,stop:act:w2_taster_showdown,That isn’t on offer here right now.,1
+3,75,mender,strict,12015,0,stopjob:search:cheer,There is nothing to search for now.,1
+3,76,mender,lax,12016,0,road:start,🛡️ The Warden: This door needs the Maizehollow and Mistmoor Seals. You hold # of #. Neares,3
+3,76,mender,lax,12016,0,shop:buy:seeds,That one is not on your shelf yet. Flower crates. They come when the Maplewold Market is m,2
+3,76,mender,lax,12016,0,stop:act:_rest,You have napped twice today. Time for a proper sleep tonight.,1
+3,76,mender,lax,12016,0,stop:act:mend_board,That isn’t on offer here right now.,2
+3,76,mender,lax,12016,0,stop:act:w2_dawn_carts,That isn’t on offer here right now.,1
+3,77,mender,uncaring,12017,0,fight:pfb_play,You have no snack to eat (snack limit reached this fight).,4
+3,77,mender,uncaring,12017,0,garden:harvest_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",2
+3,77,mender,uncaring,12017,0,road:start,🛡️ The Warden: Clovercove opens when you hold all # Seals. You hold # of #. Nearest: Map,1
+3,77,mender,uncaring,12017,0,road:start,🛡️ The Warden: This door needs the Maizehollow and Mistmoor Seals. You hold # of #. Neares,2
+3,77,mender,uncaring,12017,0,shop:buy:seeds,That one is not on your shelf yet. Flower crates. They come when the Maplewold Market is m,1
+3,77,mender,uncaring,12017,0,shop:buy:seeds,"That one is not on your shelf yet. Waiting on a cart. Mend the villages of Mistmoor, or gr",1
+3,77,mender,uncaring,12017,0,sleep:home_nap,You are already rested: energy and health are full. Save the nap for later.,1
+3,77,mender,uncaring,12017,0,stopjob:bring:cheer,You still need # Meadowsweet.,1
+3,77,mender,uncaring,12017,0,stopjob:search:cheer,Too late to start that here: it closes at #:#.,1
+3,78,trader,strict,12018,0,garden:harvest_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",2
+3,78,trader,strict,12018,0,garden:water_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+3,78,trader,strict,12018,0,stop:act:w2_dawn_carts,That isn’t on offer here right now.,2
+3,78,trader,strict,12018,0,stopjob:search:cheer,There is nothing to search for now.,1
+3,78,trader,strict,12018,0,town:snack,Trading opens up at gnome level #.,1
+3,79,trader,lax,12019,0,garden:water_all,"😴 Not enough energy: that costs ⚡# right now and you have ⚡#. Sleep, nap or eat to get it ",1
+3,79,trader,lax,12019,0,stop:act:mend_board,That isn’t on offer here right now.,1
+3,79,trader,lax,12019,0,stop:act:w2_dawn_carts,That isn’t on offer here right now.,1
+3,79,trader,lax,12019,0,town:wave,You’ve already waved at Bot Dahi today.,1

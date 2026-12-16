@@ -1,1 +1,1 @@
-{"day":1,"wall_s":35.8,"dead":0,"state":"running","world":2,"days":60,"bots":20,"bot_days":20,"requests":1833,"pid":582,"started":"2026-12-16T22:10:37+00:00","updated":"2026-12-16T22:11:15+00:00"}
+{"day":35,"wall_s":5642.7,"dead":0,"checkpoint_day":30,"state":"running","world":2,"days":60,"bots":20,"bot_days":700,"requests":224223,"pid":582,"started":"2026-12-16T22:10:37+00:00","updated":"2026-12-16T23:44:42+00:00"}
