@@ -802,3 +802,6 @@ world,bot,role,profile,seed,first,day,clock,detail
 9,196,mender,lax,21016,village_quest_finish,105,16:31,nwe-v42-sleetford
 9,180,generalist,strict,21000,level_30,106,07:19,
 9,182,generalist,uncaring,21002,job_step_order,106,06:50,
+9,189,explorer,strict,21009,level_30,112,10:30,
+9,191,explorer,uncaring,21011,level_30,112,09:38,
+9,181,generalist,lax,21001,job_step_finish,113,16:40,

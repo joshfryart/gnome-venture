@@ -688,3 +688,17 @@ world,bot,role,profile,seed,first,day,clock,detail
 12,240,generalist,strict,27000,village_quest_start,42,11:05,ca-v23-orchiddell
 12,246,cook,strict,27006,calling_start,42,06:00,wayfinder
 12,254,fighter,uncaring,27014,job_step_order,41,22:15+4d,
+12,241,generalist,lax,27001,village_quest_step,45,14:33,ca-v22-frondthorpe
+12,241,generalist,lax,27001,level_20,45,16:43,
+12,251,explorer,uncaring,27011,calling_start,45,08:00,rootwarden
+12,248,cook,uncaring,27008,built_beehive,46,15:05,
+12,242,generalist,uncaring,27002,village_quest_step,47,22:32,ca-v22-frondthorpe
+12,249,explorer,strict,27009,calling_start,47,06:00,wayfinder
+12,255,mender,strict,27015,first_lair,47,11:10,
+12,255,mender,strict,27015,entered_lair,47,11:10,Smokecap Caldera
+12,255,mender,strict,27015,lair_boss_beaten,47,11:10,boss-lm-ca-4-lair-smokecap-caldera
+12,243,gardener,strict,27003,region_1,48,11:40,Honeybrook
+12,250,explorer,lax,27010,stop_mended,48,09:00,Saffroncrest
+12,244,gardener,lax,27004,calling_start,49,06:00,bloomcaller
+12,247,cook,lax,27007,calling_start,49,06:00,seedkeeper
+12,250,explorer,lax,27010,village_quest_step,49,20:15,ca-v23-orchiddell

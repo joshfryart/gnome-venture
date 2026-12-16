@@ -760,3 +760,12 @@ world,bot,role,profile,seed,first,day,clock,detail
 8,173,palkeeper,uncaring,18023,level_20,137,06:00,
 8,170,trader,uncaring,18020,region_1,141,12:19,Poppyburrow
 8,170,trader,uncaring,18020,region_5,143,06:50,Windbottom
+8,161,explorer,uncaring,18011,level_30,146,12:38,
+8,174,townsfolk,strict,18024,village_quest_start,146,16:15,ca-v23-orchiddell
+8,167,mender,uncaring,18017,seal_5,147,06:00,Standing 78.3
+8,167,mender,uncaring,18017,seals_for_tier3,147,06:00,day 147
+8,167,mender,uncaring,18017,region_7,147,06:50,Thistleburrow
+8,167,mender,uncaring,18017,first_tier3_area,147,06:50,Thistleburrow (area 7)
+8,166,mender,lax,18016,stop_tier_2,148,12:17,Windbottom (area 5)
+8,167,mender,uncaring,18017,region_6,148,19:10,Brinewick
+8,174,townsfolk,strict,18024,village_quest_step,148,16:40,ca-v23-orchiddell
