@@ -1,1 +1,11 @@
 world,count,type,file,line,message
+14,8,E2,includes/bootstrap.php,27,require_once(/tmp/claude-#/s/#/scratchpad/bots/wideA/w#/game/includes/logrotate.php): Failed to open stream:
+14,8,fatal,includes/bootstrap.php,27,Uncaught Error: Failed opening required '/tmp/claude-#/s/#/scratchpad/bots/wideA/w#/game/includes/logrotate.
+14,8,harness,,0,state read: SQLSTATE[HY#]: General error: # no such table: users
+14,5,php_error_log,adventure.php,0,PHP Fatal error:  Uncaught Error: Failed opening required '/tmp/claude-#/s/#/scratchpad/bots/wideA/w#/game/i
+14,3,php_error_log,index.php,0,PHP Fatal error:  Uncaught Error: Failed opening required '/tmp/claude-#/s/#/scratchpad/bots/wideA/w#/game/i
+14,1,E2,includes/pfdeck.php,301,"Undefined array key ""Beast"""
+14,1,E2,includes/pfdeck.php,301,Trying to access array offset on null
+14,1,E2,includes/pfdeck.php,311,"Undefined array key ""Beast"""
+14,1,E2,includes/pfdeck.php,311,Trying to access array offset on null
+14,1,E2,includes/pfdeck.php,311,"foreach() argument must be of type array|object, null given"

@@ -11,3 +11,24 @@ world,bot,role,profile,seed,day,why,energy,petals,place,detail
 14,284,fighter,uncaring,30014,84,runaway,855,328637,Poppyburrow,"requests today 10019, turns 354, on a trip: null"
 14,284,fighter,uncaring,30014,94,runaway,1021,513444,Maizehollow Market,"requests today 5022, turns 164, on a trip: null"
 14,284,fighter,uncaring,30014,100,runaway,1095,655817,Larkbrook,"requests today 5007, turns 279, on a trip: null"
+14,294,townsfolk,strict,30024,109,stuck on the road,101,2080,Meadowmere,"{""id"":23987,""kind"":""walk"",""step"":0,""total"":3,""hp"":48,""max_hp"":95,""to"":2,""route"":240,""depth"":0,""enc"":""creature"",""pf"":1,""won"":0,""lost"":0,""enc_n"":0,""sc"":3339545570,""ph"":""section"",""sec"":0,""S"":3}"
+14,294,townsfolk,strict,30024,109,stuck on the road,101,2080,Meadowmere,"{""id"":23987,""kind"":""walk"",""step"":0,""total"":3,""hp"":48,""max_hp"":95,""to"":2,""route"":240,""depth"":0,""enc"":""creature"",""pf"":1,""won"":0,""lost"":0,""enc_n"":0,""sc"":3339545570,""ph"":""section"",""sec"":0,""S"":3}"
+14,294,townsfolk,strict,30024,109,stuck on the road,101,2080,Meadowmere,"{""id"":23987,""kind"":""walk"",""step"":0,""total"":3,""hp"":48,""max_hp"":95,""to"":2,""route"":240,""depth"":0,""enc"":""creature"",""pf"":1,""won"":0,""lost"":0,""enc_n"":0,""sc"":3339545570,""ph"":""section"",""sec"":0,""S"":3}"
+14,294,townsfolk,strict,30024,109,stuck on the road,101,2080,Meadowmere,"{""id"":23987,""kind"":""walk"",""step"":0,""total"":3,""hp"":48,""max_hp"":95,""to"":2,""route"":240,""depth"":0,""enc"":""creature"",""pf"":1,""won"":0,""lost"":0,""enc_n"":0,""sc"":3339545570,""ph"":""section"",""sec"":0,""S"":3}"
+14,294,townsfolk,strict,30024,109,stuck on the road,101,2080,Meadowmere,"{""id"":23987,""kind"":""walk"",""step"":0,""total"":3,""hp"":48,""max_hp"":95,""to"":2,""route"":240,""depth"":0,""enc"":""creature"",""pf"":1,""won"":0,""lost"":0,""enc_n"":0,""sc"":3339545570,""ph"":""section"",""sec"":0,""S"":3}"
+14,294,townsfolk,strict,30024,109,BOT STOPPED,101,2080,Meadowmere,"stuck on the road: {""id"":23987,""kind"":""walk"",""step"":0,""total"":3,""hp"":48,""max_hp"":95,""to"":2,""route"":240,""depth"":0,""enc"":""creature"",""pf"":1,""won"":0,""lost"":0,""enc_n"":0,""sc"":3339545570,""ph"":""section"",""sec"":0,""S"":3}"
+14,295,townsfolk,lax,30025,109,day would not end,126,6117,Hollowknoll,"turns 40, still 40"
+14,295,townsfolk,lax,30025,109,no useful action all day,126,6117,Hollowknoll,"requests 211, refusals 3"
+14,295,townsfolk,lax,30025,109,BOT STOPPED,126,6117,Hollowknoll,day would not end (turns 40)
+14,296,townsfolk,uncaring,30026,109,day would not end,112,494,Cenote of Echoes,"turns 40, still 40"
+14,296,townsfolk,uncaring,30026,109,no useful action all day,112,494,Cenote of Echoes,"requests 210, refusals 2"
+14,296,townsfolk,uncaring,30026,109,BOT STOPPED,112,494,Cenote of Echoes,day would not end (turns 40)
+14,297,homebody,strict,30027,109,day would not end,109,1055,Poppyburrow,"turns 40, still 40"
+14,297,homebody,strict,30027,109,no useful action all day,109,1055,Poppyburrow,"requests 138, refusals 44"
+14,297,homebody,strict,30027,109,BOT STOPPED,109,1055,Poppyburrow,day would not end (turns 40)
+14,298,homebody,lax,30028,109,day would not end,98,1343,Honeybrook,"turns 40, still 40"
+14,298,homebody,lax,30028,109,no useful action all day,98,1343,Honeybrook,"requests 138, refusals 44"
+14,298,homebody,lax,30028,109,BOT STOPPED,98,1343,Honeybrook,day would not end (turns 40)
+14,299,homebody,uncaring,30029,109,day would not end,90,1543,The Maplewold Market,"turns 40, still 40"
+14,299,homebody,uncaring,30029,109,no useful action all day,90,1543,The Maplewold Market,"requests 177, refusals 4"
+14,299,homebody,uncaring,30029,109,BOT STOPPED,90,1543,The Maplewold Market,day would not end (turns 40)
