@@ -13,7 +13,7 @@ require_once __DIR__ . '/stop_folk.php';
 require_once __DIR__ . '/stop_pass.php';
 require_once __DIR__ . '/stop_adopt.php';
 
-/** Everything the POST can do at a stop. $kind is an activity slug, or _chat _errand _deliver _drop _adopt _give _perk _release _job_bring _job_work. */
+/** Everything the POST can do at a stop. $kind is an activity slug, or _chat _errand _deliver _drop _adopt _give _perk _release _job_bring _job_work _job_search _job_deliver _rest _inn. */
 function local_do(array $u, array $loc, string $kind, array $in): array
 {
     if (!stop_is_place($loc)) return [false, 'There’s nothing like that here.'];
@@ -27,9 +27,15 @@ function local_do(array $u, array $loc, string $kind, array $in): array
         case '_give': return stop_contribute($u, $loc, (string)($in['need'] ?? ''), (int)($in['qty'] ?? 0));
         case '_perk': return stop_adopter_perk($u, $loc);
         case '_upkeep': return stop_upkeep_give($u, $loc, (string)($in['need'] ?? ''), (int)($in['qty'] ?? 0));   // v2.5.57
-        case '_job_bring': case '_job_work':   // stop jobs (stop_jobs.php): hand over the materials of the repair job's stage; one work session, by the approach picked
+        case '_job_bring': case '_job_work': case '_job_search': case '_job_deliver': case '_rest': case '_inn':   // stop jobs (stop_jobs.php, stop_jobs2.php): a hand-over, a work session, a search (job = repairs / larder / cheer), carrying a thing to its stop, a nap, a bed at the inn
             require_once __DIR__ . '/adventure.php';
             if (active_expedition((int)$u['id'])) return [false, 'Finish your trip first.'];   // as game/crate.php: no job step at the stop a walk set out from while the walk is on
+            $jb = (string)($in['job'] ?? 'repairs');
+            if ($kind === '_rest') return stop_job2_rest($u, $loc);
+            if ($kind === '_inn') return stop_job2_inn($u, $loc);
+            if ($kind === '_job_deliver') return stop_job2_deliver($u, $loc, (int)($in['src'] ?? 0));
+            if ($kind === '_job_search') return stop_job2_search($u, $loc, (int)($in['opt'] ?? -1));
+            if (isset(STOP_JOBS2_PFX[$jb])) return $kind === '_job_bring' ? stop_job2_bring($u, $loc, $jb) : stop_job2_work($u, $loc, $jb, (int)($in['opt'] ?? -1));
             return $kind === '_job_bring' ? stop_job_bring($u, $loc) : stop_job_work($u, $loc, (int)($in['opt'] ?? -1));
     }
     return stop_do($u, $loc, $kind, $in);
@@ -44,7 +50,7 @@ function local_card(array $u, array $loc): array
     $offer = stop_pool($loc, null, (int)$u['id'])['offer'];
     $done = stop_done_today((int)$u['id'], (int)$loc['id']);
     $left = count(array_filter($offer, fn($a) => !in_array((string)$a['slug'], $done, true)));
-    if (($job = local_job($u, $loc)) && (local_job_key($job) === 'work' || $job['can_bring'])) $left++;   // stop jobs: a step of the repair job that can be done now
+    foreach (local_jobs($u, $loc) as $js) if (local_job_todo($js)) $left++;   // stop jobs: a step of one of the three jobs that can be done now
     $folkN = count(stop_folk_of($loc));
     if ($offer && $left === 0) return [($t['icon'] ?? '🪧') . ' ' . ($t['name'] ?? 'Rest stop') . ': you’ve done everything here today. Come back tomorrow, and meet the ' . $folkN . ' villagers meanwhile.', 'See the stop →'];
     return [($t['icon'] ?? '🪧') . ' ' . ($t['name'] ?? 'Rest stop') . ': ' . $left . ' thing' . ($left === 1 ? '' : 's') . ' to do today, and ' . $folkN . ' villagers to meet.', 'Stay a while →'];
@@ -311,6 +317,28 @@ function local_act_card(array $u, array $loc, array $a, bool $isDone, string $wh
 /** What the repair job is, for the "What is this?" fold of the stop page's panel (the crate row's REPAIR_WHAT_IS stays for stops without a job). */
 const STOP_JOB_WHAT_IS = 'Every village and haven has one thing to mend, in three stages. For each stage, bring the materials and hand them over, then put in days of work. Only this job moves the Repairs bar. Finish stage 3 and the stop is mended for good.';
 
+/** The one short paragraph under "Do here" at a job place. */
+const STOP_JOB_GUIDE = 'Every stop has three jobs, one for each bar: Repairs, Larder and Cheer. Each has three stages. Bring what is asked, then put in a day of work (a job gets one work day each game day). You can also take a nap here once a day, and sleep at an inn.';
+
+/** Is there a step of this state (a job, the nap, a bed, a thing to hand over) the gnome can do now, for the "still to do today" count? Rest and a bed do not count. */
+function local_job_todo(array $s): bool
+{
+    if (isset($s['svc'])) return $s['svc'] === 'deliver' && $s['svc_key'] === 'work';
+    return local_job_key($s) === 'work' || !empty($s['can_bring']) || !empty($s['search']['can']);
+}
+
+/** The cards of "Do here" on the stop page: one box per state of local_jobs(), each a .doblock that posts in place (assets/hubscene.js). */
+function local_jobs_html(array $u, array $loc, array $jobs): string
+{
+    $h = '<div class="jobcards">';
+    foreach ($jobs as $s) {
+        $isSvc = isset($s['svc']);
+        $h .= '<div class="jobpanel box" ' . (($s['job'] ?? '') === 'repairs' ? 'id="repairjob" ' : '') . 'data-jobname="' . e((string)($isSvc ? $s['name'] : $s['name'] ?? 'Repair job')) . '" data-jobicon="' . e((string)($s['icon'] ?? '🔨')) . '" data-job="' . local_job_key($s) . '">'
+            . '<div class="doblock jobblock" data-slug="' . e($isSvc ? (string)$s['job'] : '_job_' . $s['job']) . '" data-post="' . e(url('town.php')) . '">' . local_any_block($u, $loc, $s) . '</div></div>';
+    }
+    return $h . '</div>';
+}
+
 /** The repair job of this stop for the screen: stop_job_state() at a job place, else null (a market town, the hub, stop_jobs_on 0: nothing changes). */
 function local_job(array $u, array $loc): ?array
 {
@@ -330,7 +358,9 @@ function local_job(array $u, array $loc): ?array
  */
 function local_job_key(array $s): string
 {
+    if (isset($s['svc'])) return (string)$s['svc_key'];   // the Rest card, the inn, a thing to hand over here (stop_jobs2.php): work = can be done now, worked = done today, wait = not now
     if ($s['done']) return 'done';
+    if (!empty($s['carry'])) return 'carry';
     if ($s['landmark']) return 'rebuild';
     if (!$s['brought']) return 'bring';
     if ($s['worked_today']) return 'worked';
@@ -340,7 +370,7 @@ function local_job_key(array $s): string
 /** "Stage 2 of 3" (the stage being worked on), "Mended" when finished, "Rebuild" at a ruined haven. */
 function local_job_stage_text(array $s): string
 {
-    return $s['done'] ? 'Mended' : ($s['landmark'] ? 'Rebuild' : 'Stage ' . min(3, (int)$s['stage'] + 1) . ' of 3');
+    return $s['done'] ? (($s['job'] ?? 'repairs') === 'repairs' ? 'Mended' : 'Done') : ($s['landmark'] ? 'Rebuild' : 'Stage ' . min(3, (int)$s['stage'] + 1) . ' of 3');
 }
 
 /** The cost of one work session the way an activity shows it: "⚡2 · 🕐1 h 30 min" (energy with the tired surcharge; game time only with the game clock on). */
@@ -385,15 +415,19 @@ function local_job_block(array $u, array $loc, array $s, string $back = '', stri
 {
     $key = local_job_key($s);
     $form = fn(string $kind, string $inner, string $cls): string => '<form method="post" action="' . e(url('town.php')) . '" class="' . $cls . '">' . csrf_field()
-        . ($back !== '' ? '<input type="hidden" name="back" value="' . e($back) . '">' : '') . '<input type="hidden" name="do" value="local"><input type="hidden" name="kind" value="' . $kind . '">' . $inner . '</form>';
+        . ($back !== '' ? '<input type="hidden" name="back" value="' . e($back) . '">' : '') . '<input type="hidden" name="do" value="local"><input type="hidden" name="kind" value="' . $kind . '"><input type="hidden" name="job" value="' . e((string)($s['job'] ?? 'repairs')) . '">' . $inner . '</form>';
     $pips = '';
     for ($i = 0; $i < 3; $i++) $pips .= '<i class="' . ($s['done'] || $i < (int)$s['stage'] ? 'on' : ($i === (int)$s['stage'] && !$s['landmark'] ? 'now' : '')) . '"></i>';
     $h = '<div class="jobp jobp--' . $key . '" data-job="' . $key . '" data-job-stage="' . (int)$s['stage'] . '">'
-        . '<p class="jobp-head"><b class="jobp-thing">🔨 ' . e(ucfirst((string)$s['thing'])) . '</b> <span class="chip jobp-stage">' . e(local_job_stage_text($s)) . '</span>'
+        . '<p class="jobp-head"><b class="jobp-thing">' . e(($s['icon'] ?? '🔨') . ' ' . (($s['job'] ?? 'repairs') === 'repairs' ? ucfirst((string)$s['thing']) : (string)$s['name'])) . '</b> <span class="chip jobp-stage">' . e(local_job_stage_text($s)) . '</span>'
         . ($s['landmark'] && !$s['done'] ? '' : ' <span class="jobp-pips" aria-hidden="true">' . $pips . '</span>') . '</p>'
+        . (($s['story'] ?? '') !== '' ? '<p class="help jobp-story">' . e((string)$s['story']) . '</p>' : '')
         . ($msg !== '' ? '<p class="vmsg ' . ($ok ? 'ok' : 'err') . ' doresult" role="status">' . e($msg) . '</p>' : '');
     foreach ($s['notes'] as $n) if ($msg === '' || !str_contains($msg, (string)$n)) $h .= '<p class="help jobp-note">' . e((string)$n) . '</p>';
     if ($key === 'done') return $h . '<p class="jobp-done dodone">✔ ' . e((string)$s['done_line']) . '</p></div>';
+    if ($key === 'carry') {   // Cheer, stage 3: the thing is carried to the named stop, where a card hands it over
+        return $h . '<p class="jobp-carry">📦 ' . e((string)$s['carry']['text']) . '. Hand it over there: the card is in Do here at ' . e((string)$s['carry']['to']) . '.</p></div>';
+    }
     if ($key === 'rebuild') {
         return $h . '<p class="jobp-ruin">🏚️ ' . e((string)$loc['name']) . ' is in ruins. Rebuilding it is the repair job here: finish the rebuild and Repairs is mended for good.</p>'
             . '<p><a class="btn small" href="' . e(url('world.php')) . '">Open the rebuild ›</a></p></div>';
@@ -406,10 +440,11 @@ function local_job_block(array $u, array $loc, array $s, string $back = '', stri
             $rows .= '<li class="' . ($has ? 'has' : 'short') . '"><span class="jobp-item">' . ($has ? '✔' : '•') . ' ' . e((string)$n['label']) . '</span> <b class="jobp-n">' . min((int)$n['have'], 999) . '/' . (int)$n['need'] . '</b></li>';
         }
         $miss = local_job_missing($s);
-        $h .= '<div class="jobp-step jobp-bring"><p class="jobp-h"><b>1. Bring</b> <span class="muted">from your Satchel</span></p><ul class="jobp-needs">' . $rows . '</ul>'
+        $h .= '<div class="jobp-step jobp-bring"><p class="jobp-h"><b>' . (($s['job'] ?? '') === 'cheer' ? '1. Find' : '1. Bring') . '</b> <span class="muted">' . (($s['job'] ?? '') === 'cheer' ? e((string)$s['task']) : 'from your Satchel') . '</span></p><ul class="jobp-needs">' . $rows . '</ul>'
             . $form('_job_bring', '<button class="btn small jobp-btn"' . ($s['can_bring'] ? '' : ' disabled') . '>📦 Hand over</button>', 'jobp-form doacts')
             . ($s['can_bring'] ? ((string)$s['take'] !== '' ? '<p class="help jobp-why">It takes: ' . e((string)$s['take']) . '. No energy, no time.</p>' : '')
                 : '<p class="help jobp-why">Still missing: ' . e($miss ? implode(', ', $miss) : 'the materials') . '.</p>') . '</div>';
+        if (!empty($s['search'])) return $h . local_job_search_html($s, $form) . '</div>';   // Cheer: or search nearby for it
     } else {
         $h .= '<p class="jobp-brought">✔ The materials for this stage are here.</p>';
     }
@@ -434,6 +469,69 @@ function local_job_block(array $u, array $loc, array $s, string $back = '', stri
     if (!$can) $h .= '<p class="help jobp-why">' . e((string)$s['why_not']) . '</p>';
     else $h .= '<p class="help jobp-why">A good day finishes more of the stage. A slow day still counts. One work day here each game day.</p>';
     return $h . '</div></div>';
+}
+
+/** Cheer, find stage: the "search nearby" half of the card: the approaches as .choice rows, its cost, and why not when it cannot be done now. */
+function local_job_search_html(array $s, callable $form): string
+{
+    $sr = $s['search'];
+    $can = (bool)$sr['can'];
+    $best = 0;
+    foreach ($s['approaches'] as $i => $ap) if ((int)$ap['pct'] > (int)$s['approaches'][$best]['pct']) $best = $i;
+    $rows = '';
+    foreach ($s['approaches'] as $i => $ap) {
+        $stat = GNOME_STATS[(string)$ap['stat']] ?? [(string)$ap['stat'], '🎲'];
+        $pct = (int)$ap['pct'];
+        $rows .= '<label class="choice jobp-way' . ($can ? '' : ' is-disabled') . '"><input type="radio" class="vh" name="opt" value="' . (int)$i . '"' . ($can && $i === $best ? ' checked' : '') . ($can ? ' required' : ' disabled') . '>'
+            . '<span class="choice-ico" aria-hidden="true">' . e((string)$stat[1]) . '</span><span class="choice-body"><b class="choice-title">' . e((string)$ap['label']) . '</b>'
+            . '<small class="choice-sub">' . e((string)$stat[0]) . ' check · ' . stop_chance_word($pct) . '</small></span><b class="choice-badge' . (choice_odds_class($pct) !== '' ? ' ' . choice_odds_class($pct) : '') . '">' . $pct . '%</b></label>';
+    }
+    $cost = '⚡' . (int)$sr['energy'] . ' · 🕐' . gclock_span_text((int)$sr['minutes']);
+    return '<div class="jobp-step jobp-search"><p class="jobp-h"><b>Or search nearby</b> <span class="cost">' . e($cost) . '</span></p>'
+        . $form('_job_search', '<fieldset class="jobp-ways"><legend class="vh">How will you look?</legend>' . $rows . '</fieldset><button class="btn jobp-btn"' . ($can ? '' : ' disabled') . '>🔎 Search</button>', 'choiceform jobp-form doacts')
+        . ($can ? '<p class="help jobp-why">Once a game day. Keep looking and you will find it.</p>' : '<p class="help jobp-why">' . e((string)$sr['why_not']) . '</p>') . '</div>';
+}
+
+/**
+ * A card of the services of a job place: the Rest nap, a bed at the inn, a thing to hand over here (state of stop_jobs2.php, key svc). One button; the line says what it does
+ * and the cost, and why not when it cannot be done now.
+ */
+function local_svc_block(array $s, string $back = '', string $msg = '', bool $ok = true): string
+{
+    $kind = $s['svc'] === 'deliver' ? '_job_deliver' : ($s['svc'] === 'rest' ? '_rest' : '_inn');
+    $key = (string)$s['svc_key'];
+    $form = '<form method="post" action="' . e(url('town.php')) . '" class="jobp-form doacts">' . csrf_field() . ($back !== '' ? '<input type="hidden" name="back" value="' . e($back) . '">' : '')
+        . '<input type="hidden" name="do" value="local"><input type="hidden" name="kind" value="' . $kind . '">' . ($s['svc'] === 'deliver' ? '<input type="hidden" name="src" value="' . (int)$s['src'] . '">' : '')
+        . '<button class="btn small jobp-btn"' . ($key === 'work' ? '' : ' disabled') . '>' . e((string)$s['icon']) . ' ' . e($s['svc'] === 'deliver' ? 'Hand it over' : ($s['svc'] === 'rest' ? 'Take a nap' : 'Sleep here')) . '</button></form>';
+    return '<div class="jobp jobp--' . $key . ' jobp--svc" data-job="' . $key . '" data-svc="' . e((string)$s['svc']) . '">'
+        . '<p class="jobp-head"><b class="jobp-thing">' . e((string)$s['icon'] . ' ' . (string)$s['name']) . '</b></p>'
+        . ($msg !== '' ? '<p class="vmsg ' . ($ok ? 'ok' : 'err') . ' doresult" role="status">' . e($msg) . '</p>' : '')
+        . '<p class="help">' . e((string)$s['line']) . '</p>'
+        . ($key === 'worked' ? '<p class="muted dodone">✔ ' . e((string)$s['why_not']) . '</p>' : $form . ($key === 'wait' && (string)$s['why_not'] !== '' ? '<p class="help jobp-why">' . e((string)$s['why_not']) . '</p>' : ''))
+        . '</div>';
+}
+
+/**
+ * Everything "Do here" shows at a job place, in order, as states: Repairs, Larder, Cheer (the three jobs), the Rest nap, a bed at the inn (inn stops), and a thing to hand
+ * over here for a Cheer job begun elsewhere. [] at a market town, the hub, or where stop jobs are off. Each state has 'job' (repairs / larder / cheer / _rest / _inn / _deliver).
+ */
+function local_jobs(array $u, array $loc): array
+{
+    if (!function_exists('stop_job_place') || !stop_job_place($loc)) return [];
+    $out = [];
+    if ($r = local_job($u, $loc)) $out[] = $r;
+    foreach (['larder', 'cheer'] as $bar) if ($s = stop_job2_state($u, $loc, $bar)) $out[] = $s;
+    $fresh = q_one('SELECT * FROM users WHERE id = ?', [(int)$u['id']]) ?: $u;
+    foreach (stop_job2_deliver_states($u, $loc) as $d) $out[] = $d;
+    $out[] = stop_job2_rest_state($fresh, $loc);
+    if ($inn = stop_job2_inn_state($fresh, $loc)) $out[] = $inn;
+    return $out;
+}
+
+/** The card of any state of local_jobs(): a job's block or a service's. */
+function local_any_block(array $u, array $loc, array $s, string $back = '', string $msg = '', bool $ok = true): string
+{
+    return isset($s['svc']) ? local_svc_block($s, $back, $msg, $ok) : local_job_block($u, $loc, $s, $back, $msg, $ok);
 }
 
 /**
@@ -589,8 +687,9 @@ function local_panel(array $u, array $loc): string
     $pool = stop_pool($loc, $now, $uid);
     $doneToday = stop_done_today($uid, (int)$loc['id']);
     $leftToday = count(array_filter($pool['offer'], fn($a) => !in_array((string)$a['slug'], $doneToday, true)));
-    $job = local_job($u, $loc);   // stop jobs: the repair job of a village or haven (null at a market town, the hub, and with stop_jobs_on 0)
-    if ($job && (local_job_key($job) === 'work' || $job['can_bring'])) $leftToday++;   // a job step that can be done now counts as a thing to do
+    $jobs = local_jobs($u, $loc);   // stop jobs: the three jobs, the nap and the inn of a village or haven ([] at a market town, the hub, and with stop_jobs_on 0)
+    $job = $jobs ? $jobs[0] : null;
+    foreach ($jobs as $js) if (local_job_todo($js)) $leftToday++;   // a job step that can be done now counts as a thing to do
     $adoption = stop_adoption((int)$loc['id']);
     $tier = $adoption ? (int)$adoption['tier'] : 0;
 
@@ -662,8 +761,7 @@ function local_panel(array $u, array $loc): string
     // activities
     // v2.0.67: felt scene cards (mockup2); each opens a sheet with the blurb and the same forms as before
     $h .= $job ? '<div class="jobbars">' . stop_meters_html($uid, (int)$loc['id']) . '</div>' : stop_meters_html($uid, (int)$loc['id']);   // v2.5.72 (stop jobs: in a box the job's in-place reply refreshes)
-    if ($job) $h .= local_job_panel($u, $loc);   // stop jobs: the Repair job panel comes first, then Do here, then For sale
-    $head = $job ? '<h3 class="st-h gx-h">🧭 Do here <span class="gx-h__sub">each once a day</span></h3><div class="gcards docards">'
+    $head = $job ? '<h3 class="st-h gx-h">🧭 Do here <span class="gx-h__sub">three jobs, one for each bar</span></h3><p class="help jobguide">' . e(STOP_JOB_GUIDE) . '</p>' . local_jobs_html($u, $loc, $jobs) . '<div class="gcards docards">'
         : '<h3 class="st-h gx-h">🧭 Things to do <span class="gx-h__sub">' . ($pool['offer'] && $leftToday === 0 ? 'all done today: come back tomorrow' : $leftToday . ' left today · each once a day') . '</span></h3><div class="gcards docards">';
     $locked = false;   // 2.8.64: only the activities done today are greyed ($isDone); nothing locks the rest
     $why = '';
@@ -674,7 +772,6 @@ function local_panel(array $u, array $loc): string
     foreach ($pool['offer'] as $a) {
         $isDone = in_array((string)$a['slug'], $doneToday, true);   // 2.8.64: done here today
         if (in_array((string)$a['kind'], ['buy', 'snack'], true)) { $shelf .= local_buy_tile($u, $loc, $a, $isDone, $locked); continue; }   // v2.0.17: stalls are picture tiles
-        if ($job && ($a['job_slot'] ?? '') === 'service') { $serv .= local_act_card($u, $loc, $a, $isDone, $why, $folk0); continue; }
         $acts .= local_act_card($u, $loc, $a, $isDone, $why, $folk0);
     }
     if ($pool['tiers'] && stop_adopt_limit() > 0) {   // the next adopter tier's activities, locked, saying the tier they need (the Stop tab lists every tier)
@@ -683,9 +780,8 @@ function local_panel(array $u, array $loc): string
     }
     $acts .= '</div>';
     $sale = $shelf !== '' ? '<div class="mkstall"><h3 class="st-h">🛒 For sale</h3><div class="shopwrap">' . item_grid($shelf) . '</div></div>' : '';
-    if ($job) {   // stop jobs: Do here (the special, the signature), then For sale (the stalls) and the other services
-        $h .= implode('', mark_flag_fx($uid, 'stop_page', ['u' => $u, 'loc' => $loc])['line']) . $head . $acts . $sale
-            . ($serv !== '' ? '<h3 class="st-h gx-h">🛎️ Services</h3><div class="gcards docards jobserv">' . $serv . '</div>' : '');
+    if ($job) {   // stop jobs: Do here = the three jobs, the nap and the inn, then the special when its time is on
+        $h .= implode('', mark_flag_fx($uid, 'stop_page', ['u' => $u, 'loc' => $loc])['line']) . $head . $acts;
     } else {
         $h .= $sale . implode('', mark_flag_fx($uid, 'stop_page', ['u' => $u, 'loc' => $loc])['line']) . $head . $acts;   // lasting marks: The Parrot Repeats It
     }

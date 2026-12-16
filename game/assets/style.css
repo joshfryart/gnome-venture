@@ -9547,3 +9547,12 @@ form.choiceform.jobp-form { max-width: none; margin: 0; }
 dialog.isheet.dosheet .jobblock form.jobp-form.doacts { display: block; width: auto; max-width: none; margin: 0; }   /* the job's forms carry .doacts like every act card's buttons; keep their own layout */
 .jobp-more { max-width: 720px; margin: 6px auto 0; }
 .jobp-more > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+/* 3.0.05 stop jobs v2 (claude/plan-stop-jobs-v2.md): Do here is three job cards (Repairs, Larder, Cheer), a nap, a bed at the inn. Compact: one column on a phone, cards side by side when there is room. */
+.jobcards { display: grid; gap: 8px; margin: 0 0 10px; }
+.jobcards > .jobpanel { margin: 0; padding: 8px 10px; }
+.jobguide { margin: 0 0 8px; }
+.jobp-story { font-style: italic; }
+.jobp-carry { padding: 8px 10px; background: var(--accent-soft); color: var(--accent-ink); border: 1px solid var(--accent-line); }
+.jobp--svc .jobp-form { margin-top: 4px; }
+.jobp--svc .jobp-thing { font-size: 15px; }
+@media (min-width: 900px) { .jobcards { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; } .jobcards .jobpanel .jobp { max-width: none; } }

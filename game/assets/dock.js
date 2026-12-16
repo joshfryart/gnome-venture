@@ -465,7 +465,7 @@
       var tm = [];
       [].forEach.call(document.querySelectorAll('main .jobpanel[data-jobname]'), function (p) {   /* stop jobs: the repair job's panel on the stop page, first; the tile goes to it (worked today or not now: greyed; a finished job: no tile) */
         var st = p.getAttribute('data-job'); if (st === 'done') return;
-        tm.push({ label: p.getAttribute('data-jobname'), icon: '🔨', href: '#' + p.id, menu: [], why: st === 'worked' ? 'done today' : st === 'wait' ? 'not now' : '', badge: '', mlabel: '', remote: {}, cands: [] });
+        tm.push({ label: p.getAttribute('data-jobname'), icon: p.getAttribute('data-jobicon') || '🔨', href: '#' + p.id, menu: [], why: st === 'worked' ? 'done today' : st === 'wait' ? 'not now' : '', badge: '', mlabel: '', remote: {}, cands: [] });
       });
       [].forEach.call(document.querySelectorAll('main button.docard'), function (b) {   // a rest stop's activity cards: the card opens its sheet; done today = disabled, not now = aria-disabled
         var lb = b.querySelector('.gcard__label'), nm = (lb ? lb.textContent : b.textContent).replace(/\s+/g, ' ').trim();

@@ -404,7 +404,7 @@ function here_do_fronts(array $u, array $node, string $back, int $fronts, bool $
     $offer = here_do_offer($u, $node, $skipStall);   // v2.5.49: the stalls have their own front (here_stall_fronts); stop jobs: the repair job first
     foreach (array_slice($offer, 0, $fronts) as $a) {
         if ((string)$a['kind'] === '_job') {   // stop jobs: the repair job's card (bring, work), posted in place like an activity
-            $out[] = ['Repair job', '🔨', '<div class="doblock jobblock" data-slug="_job" data-post="' . e(url('town.php')) . '">' . local_job_block($u, $node, $a['job'], $back) . '</div>', local_job_key($a['job']) === 'worked'];
+            $out[] = [(string)$a['name'], (string)$a['icon'], '<div class="doblock jobblock" data-slug="' . e((string)$a['slug']) . '" data-post="' . e(url('town.php')) . '">' . local_any_block($u, $node, $a['job'], $back) . '</div>', local_job_key($a['job']) === 'worked'];
             continue;
         }
         $isDone = in_array((string)$a['slug'], $done, true);
@@ -415,20 +415,22 @@ function here_do_fronts(array $u, array $node, string $back, int $fronts, bool $
 
 /**
  * Stop jobs (claude/plan-stop-jobs.md section 8): the things to do at a rest stop in the order the picture's "Do" fronts and the dock's strip show them.
- * Away from a job place (a market town, the hub, stop_jobs_on 0) this is the stop's offer as it is. At a job place: the repair job first (a row of kind
- * '_job' that carries the job's state in 'job'; left out once the job is finished), then the signature, then the special, then the rest in the pool's order.
+ * Away from a job place (a market town, the hub, stop_jobs_on 0) this is the stop's offer as it is. At a job place (3.0.05): the three jobs (rows of kind
+ * '_job' that carry the state in 'job'; a finished job is left out), a thing to hand over here, the special and any act a quest step asks for, then Rest and the inn.
  */
 function here_do_offer(array $u, array $node, bool $skipStall = false): array
 {
     require_once __DIR__ . '/local.php';
     $offer = stop_pool($node, null, (int)$u['id'])['offer'];
     if ($skipStall) $offer = array_values(array_filter($offer, fn($a) => !in_array((string)$a['kind'], ['buy', 'snack'], true)));
-    $job = local_job($u, $node);
-    if (!$job) return $offer;
+    $jobs = local_jobs($u, $node);
+    if (!$jobs) return $offer;
+    $row = fn(array $js) => ['slug' => isset($js['svc']) ? (string)$js['job'] : '_job_' . $js['job'], 'kind' => '_job', 'name' => (string)$js['name'], 'icon' => (string)$js['icon'], 'energy' => (int)($js['energy'] ?? 0), 'job' => $js];
     $out = [];
-    foreach (['signature', 'special'] as $slot) foreach ($offer as $a) if (($a['job_slot'] ?? '') === $slot) $out[] = $a;
-    foreach ($offer as $a) if (!in_array($a['job_slot'] ?? '', ['signature', 'special'], true)) $out[] = $a;
-    if (!$job['done']) array_unshift($out, ['slug' => '_job', 'kind' => '_job', 'name' => 'Repair job', 'icon' => '🔨', 'energy' => (int)$job['energy'], 'job' => $job]);
+    foreach ($jobs as $js) if (!isset($js['svc']) && !$js['done']) $out[] = $row($js);   // the three jobs (a finished one is left out)
+    foreach ($jobs as $js) if (isset($js['svc']) && $js['svc'] === 'deliver') $out[] = $row($js);   // a thing carried here for a Cheer job begun elsewhere
+    foreach ($offer as $a) $out[] = $a;   // the special when its time is on; a village-quest or Journey act a step asks for by name
+    foreach ($jobs as $js) if (isset($js['svc']) && $js['svc'] !== 'deliver') $out[] = $row($js);   // Rest (once a game day), Sleep at the inn
     return $out;
 }
 
@@ -474,12 +476,17 @@ function here_do_reply(array $u, string $slug, string $msg, bool $ok, string $ba
     require_once __DIR__ . '/local.php';
     $u = q_one('SELECT * FROM users WHERE id = ?', [(int)$u['id']]) ?: $u;
     $node = player_node($u);
-    if (in_array($slug, ['_job_bring', '_job_work'], true) && ($job = local_job($u, $node))) {   // stop jobs: a step of the repair job comes back as the job's card, with the bars and the header
+    $jobKey = (string)($_POST['job'] ?? 'repairs');
+    $jobAll = in_array($slug, ['_job_bring', '_job_work', '_job_search', '_job_deliver', '_rest', '_inn'], true) ? local_jobs($u, $node) : [];
+    $job = null;
+    foreach ($jobAll as $js) if ((string)$js['job'] === ($slug === '_job_deliver' ? '_deliver' : ($slug === '_rest' || $slug === '_inn' ? $slug : $jobKey)) && ($slug !== '_job_deliver' || (int)$js['src'] === (int)($_POST['src'] ?? 0))) { $job = $js; break; }
+    if ($jobAll && $slug === '_job_deliver' && !$job) $job = ['svc' => 'deliver', 'job' => '_deliver', 'name' => 'Deliver', 'icon' => '📦', 'svc_key' => 'worked', 'why_not' => 'Handed over.', 'done' => true, 'src' => 0, 'line' => '', 'energy' => 0, 'stage' => 0, 'landmark' => false];   // nothing left to hand over: the card says so
+    if ($job) {   // stop jobs: a step of the repair job comes back as the job's card, with the bars and the header
         header('Content-Type: application/json; charset=utf-8');
         [$hdrE, $hdrMax] = current_energy($u);
         $toasts = take_toasts();
         $fx = here_fx_reply($toasts);
-        echo json_encode(['ok' => $ok, 'msg' => $msg, 'html' => local_job_block($u, $node, $job, ($_POST['back'] ?? '') === 'here.php' ? 'here.php' : '', $msg, $ok), 'toasts' => $toasts, 'perks' => stop_perk_body($u, $node),
+        echo json_encode(['ok' => $ok, 'msg' => $msg, 'html' => local_any_block($u, $node, $job, ($_POST['back'] ?? '') === 'here.php' ? 'here.php' : '', $msg, $ok), 'toasts' => $toasts, 'perks' => stop_perk_body($u, $node),
             'bars' => stop_meters_html((int)$u['id'], (int)$node['id']), 'job' => ['state' => local_job_key($job), 'stage' => local_job_stage_text($job)],
             'sart' => (function () use ($u): string { if (setting('stop_art_states_open') !== '1') return ''; require_once __DIR__ . '/stop_art.php'; return stop_art_card_here($u); })(),
             'hdr' => ['energy' => (int)$hdrE, 'max' => (int)$hdrMax, 'title' => energy_line($u), 'next' => energy_next_text($u), 'coins' => (int)$u['coins'], 'coins_label' => money((int)$u['coins']), 'coins_text' => number_format((int)$u['coins'])]] + $fx, JSON_UNESCAPED_SLASHES);
@@ -965,11 +972,11 @@ function here_extra_do(array $u, array $node, string $back, array $spots, string
         }
         if ($x['t'] === 'job') {   // stop jobs: the repair job's card (the same inside as on the stop page; its two forms post in place)
             $js = $x['a']['job']; $jk = local_job_key($js);
-            $id = 'x-do-job';
-            $inner = '<div class="doblock jobblock" data-slug="_job" data-post="' . e(url('town.php')) . '">' . local_job_block($u, $node, $js, $back) . '</div>';
+            $id = 'x-do-' . preg_replace('/[^a-z0-9_-]/', '-', strtolower((string)$x['a']['slug']));
+            $inner = '<div class="doblock jobblock" data-slug="' . e((string)$x['a']['slug']) . '" data-post="' . e(url('town.php')) . '">' . local_any_block($u, $node, $js, $back) . '</div>';
             $jwhy = $jk !== 'wait' ? '' : (str_starts_with((string)$js['why_not'], 'Too late') ? 'too late' : (str_starts_with((string)$js['why_not'], 'Closed') ? 'closed' : (str_starts_with((string)$js['why_not'], 'You need') ? 'no energy' : 'not now')));
-            $attrs = ' data-xicon="🔨"' . ($x['done'] ? ' data-done="1"' : '') . ($jk === 'work' ? ' data-energy="' . (int)$js['energy'] . '"' : '') . ($jwhy !== '' ? ' data-why="' . e($jwhy) . '"' : '');
-            $name = 'Repair job';
+            $attrs = ' data-xicon="' . e((string)$x['a']['icon']) . '"' . ($x['done'] ? ' data-done="1"' : '') . ($jk === 'work' ? ' data-energy="' . (int)$js['energy'] . '"' : '') . ($jwhy !== '' ? ' data-why="' . e($jwhy) . '"' : '');
+            $name = (string)$x['a']['name'];
         } elseif ($x['t'] === 'act') {
             $a = $x['a'];
             $id = 'x-do-' . preg_replace('/[^a-z0-9_-]/', '-', strtolower((string)$a['slug']));

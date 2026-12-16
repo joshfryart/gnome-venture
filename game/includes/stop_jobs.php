@@ -24,6 +24,7 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/stop_marks.php';
+require_once __DIR__ . '/stop_jobs2.php';   // 3.0.05: the Larder and Cheer jobs, the nap and the inn
 
 /** Region tier => [work sessions per stage, game minutes per session, energy per session] (plan section 4). */
 const STOP_JOB_TIERS = [1 => [1, 60, 1], 2 => [2, 60, 1], 3 => [2, 90, 2], 4 => [3, 90, 2], 5 => [3, 120, 2]];
@@ -141,36 +142,17 @@ function stop_job_pool(array $loc, array $now, int $uid = 0): array
     require_once __DIR__ . '/stop_adopt.php';
     $type = stop_type_of($loc);
     $region = stop_region_code($loc);
-    $tier = stop_tier((int)$loc['id']);
     $menu = stop_menu()[(string)$loc['slug']];
     $acts = stop_acts();
     $sigSlugs = stop_sig_slugs();
-    $services = $upgrades = $later = $lockedUp = [];
-    foreach ($acts as $slug => $a) {
-        $slug = (string)$slug;
-        if (isset($sigSlugs[$slug]) || $slug === $menu['sig'] || $slug === $menu['special']) continue;
-        $ts = array_map('trim', explode(',', (string)$a['types']));
-        if (!in_array($type, $ts, true) && !in_array('any', $ts, true)) continue;
-        $rg = array_filter(array_map('trim', explode(',', (string)($a['region'] ?? ''))));
-        if ($rg && !in_array($region, $rg, true)) continue;
-        $gated = stop_cond_parse((string)$a['cond']) !== [];
-        if ((int)$a['tier'] > 0) {
-            if ((int)$a['tier'] <= $tier) { if (!$gated || stop_cond_ok((string)$a['cond'], $now)) $upgrades[] = $a + ['job_slot' => 'tier']; else $later[] = $a + ['job_slot' => 'tier']; }
-            else $lockedUp[] = $a;
-            continue;
-        }
-        if ($gated || !in_array((string)$a['kind'], STOP_JOB_SERVICE_KINDS, true)) continue;
-        if ((stop_act_state()[$slug]['needs'] ?? '') !== '') continue;
-        $services[] = $a + ['job_slot' => 'service'];
-    }
+    $later = [];
     $offer = [];
     $sp = $menu['special'] !== '' ? ($acts[$menu['special']] ?? null) : null;
-    if ($sp) {
+    if ($sp) {   // the special stays, a rare extra when its time comes
         if (stop_cond_ok((string)$sp['cond'], $now)) $offer[] = $sp + ['now' => true, 'job_slot' => 'special'];
         else array_unshift($later, $sp + ['job_slot' => 'special']);
     }
-    if ($sig = $acts[$menu['sig']] ?? null) $offer[] = $sig + ['job_slot' => 'signature'];
-    $offer = array_merge($offer, $services, $upgrades);
+    // 3.0.05: no signature act, no services, no adopter tier acts any more: the three jobs (stop_jobs2.php) are what there is to do; the signature act's text is the Cheer job's story
     if ($uid > 0 && setting('maplewold_side_quests_open') === '1') {   // the act a village quest step asks for, as in the old pool
         require_once __DIR__ . '/village_quests.php';
         if (($vqa = village_quest_pool_act($uid, $loc)) && !in_array($vqa['slug'], array_column($offer, 'slug'), true)) array_unshift($offer, $vqa);
@@ -185,7 +167,7 @@ function stop_job_pool(array $loc, array $now, int $uid = 0): array
         if (stop_cond_parse((string)$ja['cond']) === [] || stop_cond_ok((string)$ja['cond'], $now)) $offer[] = $ja + ['job_slot' => 'journey'];
         else $later[] = $ja + ['job_slot' => 'journey'];
     }
-    return ['offer' => $offer, 'later' => $later, 'tiers' => $lockedUp, 'happening' => stop_happenings()[(string)($now['hp'] ?? '')] ?? null];
+    return ['offer' => $offer, 'later' => $later, 'tiers' => [], 'happening' => stop_happenings()[(string)($now['hp'] ?? '')] ?? null];
 }
 
 /**
@@ -465,12 +447,12 @@ function stop_job_sync(array $u, array $loc, ?array $jp = null): array
 /** Did this gnome do a job step (a hand-over or a work session) at this stop this game day? */
 function stop_job_step_today(int $uid, int $lid): bool
 {
-    return (bool)q_val("SELECT 1 FROM stop_log WHERE user_id = ? AND location_id = ? AND day = ? AND kind = 'job' LIMIT 1", [$uid, $lid, gclock_my_date()]);
+    return (bool)q_val("SELECT 1 FROM stop_log WHERE user_id = ? AND location_id = ? AND day = ? AND kind = 'job' AND act NOT IN ('stop_rest', 'stop_inn') LIMIT 1", [$uid, $lid, gclock_my_date()]);
 }
 
-function stop_job_worked_today(int $uid, int $lid): bool
+function stop_job_worked_today(int $uid, int $lid, string $act = 'job_work'): bool
 {
-    return (bool)q_val("SELECT 1 FROM stop_log WHERE user_id = ? AND location_id = ? AND day = ? AND act = 'job_work' LIMIT 1", [$uid, $lid, gclock_my_date()]);
+    return (bool)q_val("SELECT 1 FROM stop_log WHERE user_id = ? AND location_id = ? AND day = ? AND act = ? LIMIT 1", [$uid, $lid, gclock_my_date(), $act]);
 }
 
 /**
@@ -542,7 +524,7 @@ function stop_job_state(array $u, array $loc): ?array
     $job = stop_jobs_data()[(string)$loc['slug']];
     $jp = stop_job_plan($uid, $loc);
     $s = stop_job_sync($u, $loc, $jp);
-    $out = ['thing' => $job['thing'], 'stage' => $s['stage'], 'done' => $s['done'], 'landmark' => $s['landmark'], 'brought' => (bool)$s['brought'], 'needs' => [], 'can_bring' => false,
+    $out = ['job' => 'repairs', 'name' => 'Repair job', 'icon' => '🔨', 'thing' => $job['thing'], 'stage' => $s['stage'], 'done' => $s['done'], 'landmark' => $s['landmark'], 'brought' => (bool)$s['brought'], 'needs' => [], 'can_bring' => false,
         'units' => $s['units'], 'units_need' => $jp['units_need'], 'sessions_left' => 0, 'minutes' => $jp['minutes'], 'energy' => $jp['energy'], 'task' => '', 'approaches' => [],
         'worked_today' => false, 'why_not' => null, 'done_line' => stop_say($job['done'], $loc, null),
         'tier' => $jp['tier'], 'bar' => $s['done'] ? 100 : mark_bar_get($uid, $lid, 'repairs'), 'take' => '', 'notes' => $s['notes']];
@@ -659,6 +641,36 @@ function stop_job_bring(array $u, array $loc): array
     return [true, stop_job_text($lines)];
 }
 
+/**
+ * The mechanics every work session shares (the repair job's and the Larder and Cheer jobs'): inside the caller's transaction with the gnome's row locked.
+ * Checks why-not (once a game day for this $act, a long job carried over, closing time, energy), takes the approach $opt of $aps, charges energy and
+ * the session's game minutes, rolls stop_check at 10 + tier, logs the step as $act (kind job), pays the win or miss reward, and on a win befriends
+ * the villager $folkId (+1). Throws UserError on a refusal. Returns [ok, reward lines, stat, label, round bonus line].
+ */
+function stop_job_session(array $u, array $loc, array $jp, array $aps, int $opt, string $act, ?array $mkAct, int $folkId, string $folkName): array
+{
+    $uid = (int)$u['id'];
+    $lid = (int)$loc['id'];
+    $fresh = q_one('SELECT * FROM users WHERE id = ?', [$uid]);
+    if ($why = stop_job_work_refusal($fresh, $loc, $jp, stop_job_worked_today($uid, $lid, $act))) throw new UserError($why);
+    if (!isset($aps[$opt])) throw new UserError('Pick how to go about it.');
+    [$stat, $label] = $aps[$opt];
+    $bonus = stop_job_round_bonus($uid, $loc);
+    if (!spend_energy($uid, $jp['energy'])) throw new UserError('You need ' . (gclock_on() ? game_energy_cost($fresh, $jp['energy']) : $jp['energy']) . ' energy for that.');
+    if (gclock_on()) {
+        gclock_ledger_snap($uid);
+        if (game_spend($uid, $jp['minutes']) === null) throw new UserError('Something got in a muddle there. Try again.');
+    }
+    $fresh = q_one('SELECT * FROM users WHERE id = ?', [$uid]);
+    [$ok] = stop_check($fresh, $stat, 10 + $jp['tier']);
+    if (!$ok && $mkAct && mark_roll(mark_fx($uid, 'check', $mkAct))) $ok = true;   // F16 lasting marks: a kinder check
+    if (defined('GV_TEST_JOB_ROLL') && isset($GLOBALS['gv_test_job_roll'])) $ok = (bool)$GLOBALS['gv_test_job_roll'];   // tests define it (like GV_TEST_NO_CALENDAR) to count on a win or a miss; the game never does
+    stop_job_log($u, $lid, $act, $stat . ($ok ? ' ok' : ' miss'));
+    $got = stop_rewards($fresh, $loc, $ok ? STOP_JOB_WIN : STOP_JOB_MISS, 1.0, $uid . '|' . $lid . '|' . gclock_my_date() . '|' . $act);
+    if ($ok && $folkId > 0) { stop_friend_add($uid, $folkId, 1); $got[] = '💛 ' . $folkName . ' likes you a little more'; }
+    return [$ok, $got, $stat, $label, $bonus];
+}
+
 // ---------------------------------------------------------------- work
 
 /**
@@ -691,24 +703,9 @@ function stop_job_work(array $u, array $loc, int $opt): array
         $raw = stop_job_raw($uid, $lid);
         if ($raw['stage'] >= 3 || isset(mark_latched($uid, $lid, true)['repairs'])) throw new UserError('This job is finished.');
         if (!$raw['brought']) throw new UserError(STOP_JOB_BRING_FIRST_MSG);
-        $fresh = q_one('SELECT * FROM users WHERE id = ?', [$uid]);
-        if ($why = stop_job_work_refusal($fresh, $loc, $jp, stop_job_worked_today($uid, $lid))) throw new UserError($why);
         [$title, $aps] = $job['stages'][$raw['stage']];
-        if (!isset($aps[$opt])) throw new UserError('Pick how to go about it.');
-        [$stat, $label] = $aps[$opt];
-        $bonus = stop_job_round_bonus($uid, $loc);
-        if (!spend_energy($uid, $jp['energy'])) throw new UserError('You need ' . (gclock_on() ? game_energy_cost($fresh, $jp['energy']) : $jp['energy']) . ' energy for that.');
-        if (gclock_on()) {
-            gclock_ledger_snap($uid);
-            if (game_spend($uid, $jp['minutes']) === null) throw new UserError('Something got in a muddle there. Try again.');
-        }
-        $fresh = q_one('SELECT * FROM users WHERE id = ?', [$uid]);
-        [$ok] = stop_check($fresh, $stat, 10 + $jp['tier']);
-        if (!$ok && $mkAct && mark_roll(mark_fx($uid, 'check', $mkAct))) $ok = true;   // F16 lasting marks: a kinder check
-        if (defined('GV_TEST_JOB_ROLL') && isset($GLOBALS['gv_test_job_roll'])) $ok = (bool)$GLOBALS['gv_test_job_roll'];   // tests define it (like GV_TEST_NO_CALENDAR) to count on a win or a miss; the game never does
-        stop_job_log($u, $lid, 'job_work', $stat . ($ok ? ' ok' : ' miss'));
-        $got = stop_rewards($fresh, $loc, $ok ? STOP_JOB_WIN : STOP_JOB_MISS, 1.0, $uid . '|' . $lid . '|' . gclock_my_date() . '|job_work');
-        if ($ok && ($mender = stop_job_mender($lid))) { stop_friend_add($uid, (int)$mender['id'], 1); $got[] = '💛 ' . $mender['name'] . ' likes you a little more'; }
+        $mender = stop_job_mender($lid);
+        [$ok, $got, , $label, $bonus] = stop_job_session($u, $loc, $jp, $aps, $opt, 'job_work', $mkAct, (int)($mender['id'] ?? 0), $mender ? (string)$mender['name'] : '');
         $units = min($jp['units_need'], $raw['units'] + ($ok ? 2 : 1));
         stop_job_put($uid, $lid, 'units', $units);
         $left = (int)ceil(($jp['units_need'] - $units) / 2);
