@@ -2907,3 +2907,4 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 12,253,fighter,lax,27013,146,inn_pay,1495,00:55,1600,2097,A short night in a proper bed. A new day  with about 84% of a full rest. Day 147  06:00 (+,84,1761,1761,ok
 12,254,fighter,uncaring,27014,141,inn_chores,8887,04:07,2045,2045,You lay down after the chores with no night left. A new day  but no energy or health back.,0,2045,2045,ok
 12,254,fighter,uncaring,27014,142,inn_chores,5390,17:50,2080,2080,You lay down after the chores with no night left. A new day  but no energy or health back.,0,2080,2080,ok
+12,254,fighter,uncaring,27014,143,inn_chores,420,07:00,2079,2080,You swept and stacked all evening  then slept well. A new day: energy full. Day 144  06:00,100,2080,2080,ok
