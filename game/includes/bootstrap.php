@@ -367,6 +367,9 @@ if (setting('db_version') !== APP_VERSION && (int)setting('boot_retry_after') <=
         boot_step('ensure_staple_stock', function () {
             if (setting('staple_stock_v') !== '1') { require_once __DIR__ . '/catalog.php'; ensure_staple_stock(); set_setting('staple_stock_v', '1'); }   // v2.0.99: staple seeds in regional markets (once, even on a site already on 2.0.99)
         });
+        boot_step('trade_area_goods', function () {
+            if (setting('trade_area_goods_v') !== '1') { require_once __DIR__ . '/catalog.php'; trade_area_goods_ensure(); set_setting('trade_area_goods_v', '1'); }   // 3.0.04: 5 goods per area that only its market sells (once; an admin's stock is kept)
+        });
         boot_step('upgrade_2065_seed_shop_names', function () {
             if (version_compare((string)setting('db_version'), '2.0.65', '<')) { require_once __DIR__ . '/catalog.php'; upgrade_2065_seed_shop_names(); }   // v2.0.65: unique seed shop names
         });

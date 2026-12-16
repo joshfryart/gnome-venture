@@ -101,7 +101,7 @@ if ($PORT > 0) {
     $t0 = $get('town.php'); $s0 = $get('shop.php?id=' . (int)$shop['id']); $h0 = $get('here.php');
     ok('logged in: the town square shows', str_contains($t0, 'Town square'), substr(strip_tags($t0), 0, 200));
     $G = ['town' => sha1($townFrag($t0)), 'shop' => sha1($shopFrag($s0)), 'here' => sha1($hereFrag($h0))];
-    $GOLD = ['town' => 'b29c2642f2f067d38f7b40422d0133e74f4bc5fd', 'shop' => 'd243ed2ad560c2c0eeb78e0249684905f750ac0e', 'here' => 'c3a2e40362adb8117d9278bfcb010ce06e7a38b9'];   // recorded from the 2.8.99 code
+    $GOLD = ['town' => 'b29c2642f2f067d38f7b40422d0133e74f4bc5fd', 'shop' => '3941093218cafac7bfdc8f1a48cdd8e9e4614571', 'here' => 'c3a2e40362adb8117d9278bfcb010ce06e7a38b9'];   // recorded from the 2.8.99 code; the shop hash re-recorded for 3.0.04 (the shop page now lists the 5 area goods on its shelf)
     foreach ($G as $k => $v) ok("golden $k page with town_states_open = 0", $v === $GOLD[$k], "got $v; if the page changed on purpose, record the new hash here");
     if (getenv('TS_GOLD_DUMP')) { echo "--- town\n" . $townFrag($t0) . "\n--- shop\n" . $shopFrag($s0) . "\n--- here\n" . $hereFrag($h0) . "\n"; }
 }

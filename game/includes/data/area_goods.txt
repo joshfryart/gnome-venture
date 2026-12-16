@@ -1,0 +1,16 @@
+# 3.0.04 area-only goods: each area's seed market also sells 5 goods of its own that no other shop sells (not Mossbottom either), so a townsfolk order for them needs a trip (trade3004.php, claude/trader-3004.md).
+# Region code (regions.txt) | item slugs (produce of that area's own crops; shop = <code>-seed-market). The shelf price is 1.1x to 1.4x the item's base price.
+NA|wild-rice|raspberry|hops|apple|oats
+CA|chili-pepper|tomatillo|nopal|avocado|papaya
+CB|pineapple|guava|plantain|lime|soursop
+SA|passion-fruit|quinoa|cassava|cherimoya|peanut
+NWE|rhubarb|lingonberry|leek|blackcurrant|kohlrabi
+SE|olive|fig|grape|lemon|artichoke
+EE|buckwheat|elderberry|sorrel|cherry|plum
+MENA|date|pomegranate|sesame|chickpea|cumin
+WCA|okra|yam|millet|egusi|hibiscus
+ESA|teff|rooibos|tamarind|sorghum|watermelon
+CSA|mango|turmeric|ginger|jackfruit|mung-bean
+EA|lotus-root|bamboo-shoot|daikon|persimmon|star-anise
+SEA|dragon-fruit|rambutan|bitter-melon|lemongrass|rice
+OC|taro|coconut|kiwi|warrigal-greens|pandanus

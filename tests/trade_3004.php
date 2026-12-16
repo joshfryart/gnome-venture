@@ -22,6 +22,32 @@ ok('flower is far from Maizehollow and Mossbottom, not from Blossomreach', trade
 $hubItem = (int)q_val("SELECT st.item_id FROM shop_stock st WHERE st.shop_id = $H LIMIT 1");
 ok('a Mossbottom good is never far', !trade_is_far($hubItem, 'Maizehollow'));
 
+echo "== area goods: 4-5 per area, only that area's shops\n";
+$areas = q("SELECT DISTINCT region FROM locations WHERE kind = 'market' ORDER BY region")->fetchAll(PDO::FETCH_COLUMN);
+ok('14 areas have a market', count($areas) === 14, (string)count($areas));
+$homes = trade_homes(true);
+$all = [];
+foreach ($areas as $a) {
+    $mine = [];
+    foreach ($homes as $iid => $h) {
+        if (isset($h['hub']) || count($h) !== 1 || !isset($h[$a])) continue;
+        if (!q_val("SELECT 1 FROM items WHERE id = ? AND category IN ('produce','food','part','forage')", [$iid])) continue;   // goods; seeds, guides and cut flowers (Blossomreach florist) come on top
+        $mine[] = $iid;
+    }
+    $all = array_merge($all, $mine);
+    ok("$a: 4-5 area-only goods (" . count($mine) . ')', count($mine) >= 4 && count($mine) <= 5);
+    $poolIds = array_column(trade_far_pool('Mossbottom'), 'id');
+    ok("$a: its goods are far orders from other towns, none for its own", !array_diff($mine, $poolIds) && !array_intersect($mine, array_column(trade_far_pool($a), 'id')));
+}
+ok('no area-only good is sold in Mossbottom', !array_filter($all, fn($i) => isset($homes[$i]['hub'])));
+ok('70 area-only goods in all', count($all) === 70, (string)count($all));
+$before = (int)q_val('SELECT COUNT(*) FROM shop_stock');
+ok('the boot step data is idempotent (adds nothing twice)', trade_area_goods_ensure() === 0 && (int)q_val('SELECT COUNT(*) FROM shop_stock') === $before);
+$gone = (int)$all[0]; q('DELETE FROM shop_stock WHERE item_id = ?', [$gone]); $gs = (int)q_val("SELECT id FROM shops WHERE slug = 'na-seed-market'");
+q('INSERT INTO shop_stock (shop_id, item_id, price_min, price_max, max_stock, restock_chance, current_stock, current_price) VALUES (?, ?, 5, 5, 1, 1, 1, 5)', [$gs, $gone]);
+ok('an item an admin put on a shelf is left alone', trade_area_goods_ensure() === 0 && (int)q_val('SELECT price_min FROM shop_stock WHERE item_id = ?', [$gone]) === 5);
+q('DELETE FROM shop_stock WHERE item_id = ?', [$gone]); ok('a missing shelf row is put back', trade_area_goods_ensure() === 1);
+
 echo "== 3 far buy-back\n";
 q('UPDATE users SET calling = NULL, level = 3 WHERE id = ?', [$uid]);
 $plain = sell_price($F, $U());
@@ -75,6 +101,8 @@ $set('trade_far_order_pct', '100');
 $town = (string)q_val("SELECT region FROM town_spots WHERE region NOT IN ('Blossomreach') AND region <> 'Mossbottom' LIMIT 1");
 $pool = trade_far_pool($town);
 ok("the pool for $town holds the Blossomreach flowers", count($pool) >= 12 && in_array((int)$F['id'], array_column($pool, 'id'), true));
+$fromAreas = []; foreach ($pool as $g) foreach (explode(', ', $g['from']) as $a) $fromAreas[$a] = true;
+ok('the pool for ' . $town . ' reaches goods of several areas (' . count($fromAreas) . ')', count($fromAreas) >= 10 && count($pool) >= 12 + 50, count($pool) . ' goods');
 ok('the pool for Blossomreach has none of them', !in_array((int)$F['id'], array_column(trade_far_pool('Blossomreach'), 'id'), true));
 require_once APP_ROOT . '/includes/town_social.php';
 $board = orders_board($town);
@@ -82,7 +110,7 @@ ok('the board has orders, all for far goods at 100%', $board && count(array_filt
 $o = $board[0]['o']; $npc = $board[0]['npc'];
 $shelf = (int)q_val('SELECT MIN(price_min) FROM shop_stock WHERE item_id = ?', [(int)$o['item_id']]);
 ok("pays a premium: {$o['coins']} for {$o['qty']} x {$o['item_name']} at shelf $shelf", $o['coins'] >= (int)round($shelf * $o['qty'] * 1.59) && $o['coins'] > $shelf * $o['qty']);
-ok('it says where the goods come from', $o['from'] === 'Blossomreach' && str_contains($o['text'], 'Blossomreach'));
+ok('it says where the goods come from', $o['from'] !== '' && $o['from'] !== $town && str_contains($o['text'], explode(', ', $o['from'])[0]), $o['from']);
 $set('trade_far_order_pct', '0');
 ok('at 0% no far orders', !array_filter(orders_board($town), fn($b) => $b['o']['kind'] === 'far'));
 $set('trade_far_order_pct', '100');

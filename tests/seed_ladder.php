@@ -74,7 +74,7 @@ $buyFrag = function (int $shopId, string $plant) use ($rowBySlug, $U, $stockOf, 
     [$okB, $msg] = buy_from_shop($U(), (int)$r['id'], 1);
     return ($okB ? 'ok' : 'no') . '|' . $norm($msg) . '|' . ($s0 - $stockOf((int)$r['id'])) . '|' . ($haveQty((int)$r['item_id']) - $h0);
 };
-$GOLD = ['hub' => '4d9069516aa3567c7dbbcd070b0365914cf7a358', 'na' => '6d4d4f40e5cb60b8f685a4000c84618424c74b42', 'petal' => '6b50dbe15580db0ce6995e53327d42265143de9b', 'buy' => '7ed4105e7104dc7037062da2fb164cbe7e20f740'];   // recorded from the code before the ladder; petal re-recorded 2026-12-10 (Almanac review: the florist page says a shift takes 8 game hours)
+$GOLD = ['hub' => '18dc54bbbe597ce4ff67920c9acaa4b6b7badf35', 'na' => '995eb31dfa26eb476bf7a718c1f7257be6dd4038', 'petal' => 'ad63c0314cffb1cfcdaf15d2383ea5b49ad37584', 'buy' => '7ed4105e7104dc7037062da2fb164cbe7e20f740'];   // recorded from the code before the ladder; hub, na and petal re-recorded 3.0.04 (the area goods are on the shelves; the pages list/price them); petal earlier 2026-12-10 (Almanac review: the florist page says a shift takes 8 game hours)
 $golden = function () use ($PORT, $get, $shopFrag, $buyFrag, $pin, $hub, $naShop, $petal): array {
     $pin();
     $g = [];

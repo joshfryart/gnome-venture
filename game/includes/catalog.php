@@ -349,6 +349,7 @@ function import_catalog(?array $onlyCrops = null): array
         // ----- Gardening guides (one per region) + regional markets, zones, landmarks
         $stats['markets'] = import_markets($regions, $regionIds, $regionById, $regionTiers, $regionFlowers, $stats);
         ensure_staple_stock();   // v2.0.99
+        trade_area_goods_ensure();   // 3.0.04: each area's own goods (trade3004.php)
 
         // ----- Living soil: Almanac pages and milestones for no-till soil grades
         ensure_soil_content($stats);

@@ -115,3 +115,28 @@ function trade_npc_town(array $npc): string
     $sid = (int)($npc['fav_spot_id'] ?? 0);
     return $c[$sid] ??= (string)q_val('SELECT region FROM town_spots WHERE id = ?', [$sid]);
 }
+
+/**
+ * Area-only goods (data/area_goods.txt): 5 goods per area that only that area's seed market sells. Adds a shelf row only when the item is on no shelf anywhere
+ * (so an admin who stocked, moved or removed it keeps their choice) and the shop exists. Idempotent; returns the rows made. Fresh installs: import_catalog();
+ * old worlds: boot step 'trade_area_goods' (once, setting trade_area_goods_v).
+ */
+function trade_area_goods_ensure(): int
+{
+    require_once __DIR__ . '/catalog.php';
+    $n = 0;
+    foreach (catalog_lines('area_goods.txt') as $row) {
+        $shop = (int)q_val('SELECT id FROM shops WHERE slug = ?', [strtolower(array_shift($row)) . '-seed-market']);
+        if (!$shop) continue;
+        foreach ($row as $slug) {
+            $it = q_one('SELECT id, base_price, rarity FROM items WHERE slug = ?', [$slug]);
+            if (!$it || q_val('SELECT 1 FROM shop_stock WHERE item_id = ?', [$it['id']])) continue;
+            $p = max(1, (int)$it['base_price']);
+            db_insert('shop_stock', ['shop_id' => $shop, 'item_id' => $it['id'], 'price_min' => max(1, (int)ceil($p * 1.1)), 'price_max' => (int)ceil($p * 1.4),
+                'max_stock' => 6, 'restock_chance' => max(20, 100 - (int)$it['rarity']), 'current_stock' => 3, 'current_price' => $p]);
+            $n++;
+        }
+    }
+    trade_homes(true);
+    return $n;
+}
