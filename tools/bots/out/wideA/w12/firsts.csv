@@ -710,3 +710,14 @@ world,bot,role,profile,seed,first,day,clock,detail
 12,259,trader,lax,27019,left_start_region,49,16:25,to region 2
 12,259,trader,lax,27019,region_2,49,16:25,Larkbrook
 12,259,trader,lax,27019,region_1,49,19:45,Poppyburrow
+12,257,mender,uncaring,27017,journey_step_help,50,06:39+1d,
+12,240,generalist,strict,27000,level_20,51,07:50,
+12,242,generalist,uncaring,27002,level_20,51,08:13,
+12,245,gardener,uncaring,27005,built_greenhouse,51,15:30,
+12,243,gardener,strict,27003,calling_start,52,06:00,seedkeeper
+12,250,explorer,lax,27010,level_20,54,06:30,
+12,250,explorer,lax,27010,region_5,54,21:35,Windbottom
+12,245,gardener,uncaring,27005,calling_start,55,06:00,thornblade
+12,248,cook,uncaring,27008,job_step_order,56,17:30,
+12,250,explorer,lax,27010,first_lair,56,10:00,
+12,250,explorer,lax,27010,entered_lair,56,10:00,Barrow of the Frost Toad

@@ -633,3 +633,90 @@ world,bot,role,profile,seed,first,day,clock,detail
 13,276,cook,strict,30006,region_1,29,16:40,Honeybrook
 13,276,cook,strict,30006,built_rain_barrel,29,20:06,
 13,260,trader,uncaring,27020,level_10,30,07:00,
+13,271,generalist,lax,30001,built_compost_bin,30,08:22,
+13,277,cook,lax,30007,region_2,30,10:38,Larkbrook
+13,278,cook,uncaring,30008,level_10,30,16:30,
+13,275,gardener,uncaring,30005,built_root_cellar,31,14:45,
+13,261,palkeeper,strict,27021,region_2,32,16:29,Larkbrook
+13,276,cook,strict,30006,region_2,32,13:32,Larkbrook
+13,276,cook,strict,30006,built_tool_shed,33,12:03,
+13,279,explorer,strict,30009,stop_adopted,33,16:43,Meadowmere (area 2)
+13,260,trader,uncaring,27020,left_start_region,34,14:20,to region 5
+13,260,trader,uncaring,27020,region_5,34,14:20,Windbottom
+13,265,townsfolk,lax,27025,region_1,34,06:50,Honeybrook
+13,271,generalist,lax,30001,compost_heap_fed,34,09:23,
+13,272,generalist,uncaring,30002,left_start_region,34,07:35,to region 2
+13,272,generalist,uncaring,30002,region_2,34,07:35,Larkbrook
+13,272,generalist,uncaring,30002,journey_stage,34,08:35,chapter 22
+13,272,generalist,uncaring,30002,journey_stage_area2,34,08:35,chapter 22
+13,276,cook,strict,30006,built_compost_bin,34,12:50,
+13,276,cook,strict,30006,compost_heap_fed,34,12:50,
+13,279,explorer,strict,30009,calling_start,34,06:00,bloomcaller
+13,279,explorer,strict,30009,journey_step_escort,34,07:18,
+13,260,trader,uncaring,27020,region_1,35,06:30,Honeybrook
+13,263,palkeeper,uncaring,27023,job_step_deliver,35,09:10,
+13,264,townsfolk,strict,27024,pick_bought,35,06:30,"Mossbottom, from Honeybrook"
+13,264,townsfolk,strict,27024,axe_bought,35,06:30,"Mossbottom, from Honeybrook"
+13,264,townsfolk,strict,27024,made_building-stone,35,09:55,building-stone-flint
+13,264,townsfolk,strict,27024,first_craft,35,09:55,building-stone
+13,264,townsfolk,strict,27024,journey_stage,35,13:40,chapter 22
+13,264,townsfolk,strict,27024,journey_stage_area2,35,13:40,chapter 22
+13,270,generalist,strict,30000,calling_start,35,06:00,bloomcaller
+13,270,generalist,strict,30000,stop_tier_1,35,18:28,Larkbrook (area 2)
+13,270,generalist,strict,30000,stop_handed_back,35,18:28,Larkbrook
+13,271,generalist,lax,30001,level_20,35,01:25+1d,
+13,272,generalist,uncaring,30002,region_1,35,07:50,Poppyburrow
+13,273,gardener,strict,30003,built_beehive,35,09:37,
+13,264,townsfolk,strict,27024,made_timber-plank,36,14:10,timber-plank-birch
+13,272,generalist,uncaring,30002,first_delve,36,16:45,
+13,272,generalist,uncaring,30002,entered_delve,36,16:45,Jaguar Root Caves
+13,273,gardener,strict,30003,left_start_region,36,13:38,to region 5
+13,273,gardener,strict,30003,region_5,36,13:38,Windbottom
+13,275,gardener,uncaring,30005,level_10,36,14:55,
+13,276,cook,strict,30006,built_beehive,36,16:33,
+13,279,explorer,strict,30009,journey_step_defeat,36,06:58,
+13,279,explorer,strict,30009,stop_tier_1,36,07:17,Meadowmere (area 2)
+13,279,explorer,strict,30009,stop_handed_back,36,07:17,Meadowmere
+13,264,townsfolk,strict,27024,job_step_hand_in,37,06:30,
+13,269,homebody,uncaring,27029,hybrid_seed_found,37,06:00,hybrid seeds so far: 1
+13,272,generalist,uncaring,30002,journey_step_defeat,37,15:30,
+13,276,cook,strict,30006,job_step_hand_in,37,10:04,
+13,270,generalist,strict,30000,job_step_deliver,38,13:29,
+13,272,generalist,uncaring,30002,made_rope,38,18:00,rope-cottongrass
+13,267,homebody,strict,27027,calling_start,39,06:00,thornblade
+13,270,generalist,strict,30000,built_compost_bin,40,06:00,
+13,272,generalist,uncaring,30002,journey_step_escort,41,09:00,
+13,273,gardener,strict,30003,region_1,41,14:45,Honeybrook
+13,277,cook,lax,30007,calling_start,41,06:00,bloomcaller
+13,266,townsfolk,uncaring,27026,pick_bought,42,09:30,"Mossbottom, from Larkden"
+13,266,townsfolk,uncaring,27026,made_building-stone,42,12:45,building-stone-flint
+13,266,townsfolk,uncaring,27026,first_craft,42,12:45,building-stone
+13,266,townsfolk,uncaring,27026,journey_stage,42,15:15,chapter 22
+13,266,townsfolk,uncaring,27026,journey_stage_area2,42,15:15,chapter 22
+13,266,townsfolk,uncaring,27026,axe_bought,42,16:05,"Mossbottom, from Larkden"
+13,266,townsfolk,uncaring,27026,made_timber-plank,42,19:15,timber-plank-birch
+13,266,townsfolk,uncaring,27026,job_step_hand_in,42,00:25+1d,
+13,270,generalist,strict,30000,journey_step_escort,42,14:25,
+13,270,generalist,strict,30000,journey_step_help,42,14:25,
+13,271,generalist,lax,30001,stop_tier_1,43,17:21,Poppynook (area 2)
+13,271,generalist,lax,30001,stop_handed_back,43,17:21,Poppynook
+13,272,generalist,uncaring,30002,calling_start,43,06:00,seedkeeper
+13,274,gardener,lax,30004,calling_start,44,06:00,brewroot
+13,276,cook,strict,30006,calling_start,44,06:00,seedkeeper
+13,271,generalist,lax,30001,journey_step_deliver,45,07:15,
+13,271,generalist,lax,30001,journey_step_defeat,45,07:15,
+13,271,generalist,lax,30001,job_step_finish,45,10:15,
+13,273,gardener,strict,30003,calling_start,45,06:00,rootwarden
+13,270,generalist,strict,30000,compost_heap_fed,46,06:14,
+13,278,cook,uncaring,30008,built_tool_shed,46,17:45,
+13,275,gardener,uncaring,30005,hybrid_seed_found,47,06:00,hybrid seeds so far: 1
+13,266,townsfolk,uncaring,27026,made_rope,48,01:56+1d,rope-cottongrass
+13,270,generalist,strict,30000,plan_meal_cooked,48,06:00,samphire-salad
+13,270,generalist,strict,30000,level_20,48,06:44,
+13,270,generalist,strict,30000,built_root_cellar,49,08:59,
+13,275,gardener,uncaring,30005,built_compost_bin,49,18:10,
+13,268,homebody,lax,27028,built_beehive,50,06:30,
+13,268,homebody,lax,27028,calling_start,51,06:00,wayfinder
+13,278,cook,uncaring,30008,built_compost_bin,51,15:00,
+13,278,cook,uncaring,30008,compost_heap_fed,51,15:30,
+13,270,generalist,strict,30000,lair_boss_beaten,52,08:30,boss-lm-nwe-4-lair-barrow-of-the-frost-toad

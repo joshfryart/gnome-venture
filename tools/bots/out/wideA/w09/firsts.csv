@@ -806,3 +806,11 @@ world,bot,role,profile,seed,first,day,clock,detail
 9,191,explorer,uncaring,21011,level_30,112,09:38,
 9,181,generalist,lax,21001,job_step_finish,113,16:40,
 9,180,generalist,strict,21000,journey_step_deliver,118,13:55,
+9,184,gardener,lax,21004,job_step_order,121,23:27,
+9,198,trader,strict,21018,trader_dry_for_order,122,06:14,
+9,198,trader,strict,21018,trader_buy_for_order,122,06:14,
+9,196,mender,lax,21016,level_40,124,20:27,
+9,195,mender,strict,21015,seal_5,125,08:42,Standing 79.4
+9,195,mender,strict,21015,seals_for_tier3,125,08:42,day 125
+9,195,mender,strict,21015,region_6,125,15:14,Brinewick
+9,195,mender,strict,21015,first_tier3_area,125,15:14,Brinewick (area 6)
