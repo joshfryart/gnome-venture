@@ -2908,3 +2908,8 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 12,254,fighter,uncaring,27014,141,inn_chores,8887,04:07,2045,2045,You lay down after the chores with no night left. A new day  but no energy or health back.,0,2045,2045,ok
 12,254,fighter,uncaring,27014,142,inn_chores,5390,17:50,2080,2080,You lay down after the chores with no night left. A new day  but no energy or health back.,0,2080,2080,ok
 12,254,fighter,uncaring,27014,143,inn_chores,420,07:00,2079,2080,You swept and stacked all evening  then slept well. A new day: energy full. Day 144  06:00,100,2080,2080,ok
+12,255,mender,strict,27015,146,inn_pay,1102,18:22,186,186,A proper bed. A new day: energy full. Day 147  06:00 (+11 h 38 min) · ⚡ 186 → 186 (+0),100,186,186,ok
+12,256,mender,lax,27016,146,inn_pay,1470,00:30,191,195,A short night in a proper bed. A new day  with about 91% of a full rest. Day 147  06:00 (+,91,191,191,ok
+12,257,mender,uncaring,27017,146,inn_pay,1463,00:23,188,190,A short night in a proper bed. A new day  with about 93% of a full rest. Day 147  06:00 (+,93,188,188,ok
+12,258,trader,strict,27018,146,inn_pay,1220,20:20,121,132,A proper bed. A new day: energy full. Day 147  06:00 (+9 h 40 min) · ⚡ 121 → 132 (+11) · ❤,100,132,132,ok
+12,259,trader,lax,27019,146,inn_pay,1440,00:00,125,125,A proper bed. A new day: energy full. Day 147  06:00 (+6 h) · ⚡ 125 → 125 (+0),100,125,125,ok
