@@ -315,7 +315,7 @@ function local_act_card(array $u, array $loc, array $a, bool $isDone, string $wh
 // ---------------------------------------------------------------- stop jobs: the repair job on screen (claude/plan-stop-jobs.md section 8)
 
 /** What the repair job is, for the "What is this?" fold of the stop page's panel (the crate row's REPAIR_WHAT_IS stays for stops without a job). */
-const STOP_JOB_WHAT_IS = 'Every village and haven has one thing to mend, in three stages. For each stage, bring the materials and hand them over, then put in days of work. Only this job moves the Repairs bar. Finish stage 3 and the stop is mended for good.';
+const STOP_JOB_WHAT_IS = 'Every village and haven has one thing to mend, in three stages. For each stage, bring the materials and hand them over, then put in days of work. Only this job fills the Repairs bar. Finish stage 3 and the stop is mended for good.';
 
 /** The one short paragraph under "Do here" at a job place. */
 const STOP_JOB_GUIDE = 'Every stop has three jobs, one for each bar: Repairs, Larder and Cheer. Each has three stages. Bring what is asked, then put in a day of work (a job gets one work day each game day). You can also take a nap here once a day, and sleep at an inn.';
@@ -723,7 +723,7 @@ function local_panel(array $u, array $loc): string
 
     if ($tab === 'stop') {
         $h .= '<p class="st-intro muted">' . e((string)$t['intro']) . '</p>' . stop_board_html($u, $loc) . stop_plaque($loc);
-        if ($pool['tiers'] && stop_adopt_limit() > 0) {
+        if (!$job && $pool['tiers'] && stop_adopt_limit() > 0) {   // 3.0.05: a job place offers no tier acts, so there is nothing to list there
             $h .= '<details class="st-later"><summary>🏡 Unlocked by an adopter (' . count($pool['tiers']) . ')</summary><ul>';
             foreach ($pool['tiers'] as $a) $h .= '<li>' . e((string)$a['icon']) . ' <b>' . e((string)$a['name']) . '</b> <small class="muted">needs tier ' . (int)$a['tier'] . '</small></li>';
             $h .= '</ul></details>';
