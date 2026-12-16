@@ -705,7 +705,7 @@ function town_orders_html(int $uid, string $town, bool $hub): string
         $c = $done ? null : order_check($uid, $o);
         $d = (int)$o['diff'];
         $tags = '<span class="otag otag--stars" role="img" aria-label="Difficulty: ' . $d . ' of 3" title="Difficulty">' . str_repeat('★', $d) . str_repeat('☆', 3 - $d) . '</span>'
-            . ($o['bar'] ? '<span class="otag">' . e($o['bar']) . '</span>' : '')
+            . ($o['bar'] ? '<span class="otag">' . e($o['bar']) . '</span>' : '') . (!empty($o['from']) ? '<span class="otag" title="Sold only in other areas">🧭 from ' . e($o['from']) . '</span>' : '')
             . '<span class="otag' . ($o['days_left'] <= 1 ? ' otag--warn' : '') . '">⏳ ' . (int)$o['days_left'] . ' day' . ($o['days_left'] === 1 ? '' : 's') . ' left</span>';
         $rw = 'Reward: ' . money($o['coins']) . ', ' . (int)$o['xp'] . ' XP, +' . (int)$o['friend'] . ' friendship' . ($o['reward_item'] ? ', 🎁 ' . e($o['reward_item']['name']) : '');
         if ($c) $rw .= ' · you have ' . (int)$c['have'] . ($c['quality'] !== null && ($o['kind'] === 'arrangement' || $o['minq'] > 0) ? ' (' . ($o['kind'] === 'arrangement' ? 'best ' . (int)$c['quality'] : 'grade ' . e(market_grade((int)$c['quality'])) . ', ' . (int)$c['quality']) . ')' : '') . ($c['note'] ? ' · ' . e($c['note']) : '');

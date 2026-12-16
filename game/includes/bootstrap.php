@@ -72,6 +72,7 @@ require_once __DIR__ . '/game_clock.php';   // sleep-days: personal game clock
 require_once __DIR__ . '/upgrade100.php';   // v1.0.0: guarded upgrade steps
 require_once __DIR__ . '/social.php';   // v1.0.0 wave 3: settings, tables, the welcome-back note
 require_once __DIR__ . '/market100.php';   // v1.0.0 wave 2b: orders, market day, price drift
+require_once __DIR__ . '/trade3004.php';   // 3.0.04: far orders, trader rank, far buy-back
 require_once __DIR__ . '/pixel_art.php';   // v2.0.31: pixel art helpers
 require_once __DIR__ . '/layout.php';
 require_once __DIR__ . '/progression.php';   // region levels and where you've been (v0.7.43)

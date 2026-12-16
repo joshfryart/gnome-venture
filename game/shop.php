@@ -250,21 +250,25 @@ if (($shop['shop_type'] ?? '') === 'florist') { require_once __DIR__ . '/include
   <?php $anyWant = false; foreach ($sellable as $i) if (market_price_parts($i)['wanted']) { $anyWant = true; break; } ?>
   <?= $anyWant ? '<p class="help shopwlegend"><b>W</b> = Wanted</p>' : '' ?>
   <details class="helpfold shophelp"><summary>ℹ️ What sells here</summary><p class="help">Shopkeepers buy crops, flowers, arrangements, food, creature parts and finds. Rarer things fetch much more. Prices drift: ↑ pays more than usual (wanted, out of season), ↓ pays less (in season, or lots sold lately).</p></details>
-  <?php $cropN = 0; $cropV = 0; foreach ($sellable as $i) if ($i['category'] === 'produce') { $cropN += (int)$i['qty']; $cropV += sell_price_with_bonus($i, $u, $sellBonus) * (int)$i['qty']; } ?>
+  <?php $cropN = 0; $cropV = 0; foreach ($sellable as $i) if ($i['category'] === 'produce') { $cropN += (int)$i['qty']; $cropV += sell_price_with_bonus($i, $u, $sellBonus, $sid) * (int)$i['qty']; } ?>
   <?php if ($open && $cropN > 0): ?>
     <form method="post" class="sellcrops" action="<?= e(url('shop.php?id=' . $sid . '&tab=sell')) ?>" data-confirm="Sell all crops: <?= $cropN ?> items for about <?= number_format($cropV) ?> <?= e(setting('currency_name')) ?>?"><?= csrf_field() ?><input type="hidden" name="do" value="sell_crops">
       <button class="btn small">🌾 Sell all crops</button> <span class="help">Sell all crops: <?= number_format($cropN) ?> items for about <?= number_format($cropV) ?> <?= e(setting('currency_name')) ?></span></form>
   <?php endif; ?>
+  <?= ($trk = trade_rank_pct((int)$u['id'])) ? '<p class="help">🧺 Trader rank ' . trade_rank((int)$u['id']) . ': +' . $trk . '% on what you sell. Fill orders for goods from other areas to rank up.</p>' : '' ?>
   <?= $sellBonus ? '<p class="help">🧭 Your Journey project here: ' . $sellBonus . '% extra.</p>' : '' ?>
   <div class="shopwrap">
   <?= $open ? shop_basket_html('sell', url('shop.php?id=' . $sid . '&tab=sell')) : '' ?>
   <?= shop_chips($sellable, 'sell') ?>
   <div class="itmwrap"><div class="itms">
   <?php foreach ($sellable as $i):
-      $p = sell_price_with_bonus($i, $u, $sellBonus);
+      $p = sell_price_with_bonus($i, $u, $sellBonus, $sid);
+      $trTags = [];   // 3.0.04: why this pays more
+      if ($tr = trade_rank_pct((int)$u['id'])) $trTags[] = '<span class="tag up" title="Your trader rank: fill orders for goods from other areas to raise it">+' . $tr . '% trader</span>';
+      if ($fb = trade_far_buyback_pct((int)$i['id'], $sid)) $trTags[] = '<span class="tag up" title="Only other areas sell this, so this shop pays more (never above its shelf price)">+' . $fb . '% far goods</span>';
       $mc = market_chip($i);   // v1.0.0: ↑/↓ and ⭐ wanted
       $info = item_origin_html($i, $IL) . '<p class="help">👜 You have ' . (int)$i['qty'] . '</p>';
-      echo shop_tile(['id' => (int)$i['id'], 'item' => $i, 'price' => $p, 'max' => (int)$i['qty'], 'priceHtml' => money($p), 'mini' => shop_mini($mc), 'tags' => $mc !== '' ? [$mc] : [],
+      echo shop_tile(['id' => (int)$i['id'], 'item' => $i, 'price' => $p, 'max' => (int)$i['qty'], 'priceHtml' => money($p), 'mini' => shop_mini($mc), 'tags' => array_merge($mc !== '' ? [$mc] : [], $trTags),
           'info' => $info, 'badge' => (string)(int)$i['qty'], 'mode' => 'sell', 'qtyDefault' => (int)$i['qty'], 'action' => url('shop.php?id=' . $sid . '&tab=sell'), 'open' => (bool)$open, 'basket' => true]);
   endforeach; ?>
   </div></div>

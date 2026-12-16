@@ -1,0 +1,100 @@
+<?php
+// 3.0.04 Trading: far orders (goods only another area sells), trader rank (+10/+20/+30% on sell prices), far buy-back (+25%), and the cap.
+// Usage: php tests/trade_3004.php GAME_DIR   (a walk.sh install: player "sprout")
+$_SERVER['SCRIPT_NAME'] = '/shop.php';
+require $argv[1] . '/includes/bootstrap.php';
+require_once APP_ROOT . '/includes/world.php';
+$fails = 0;
+function ok(string $what, bool $cond, string $extra = ''): void { global $fails; echo ($cond ? '  ok   ' : '  FAIL ') . $what . ($cond ? '' : "  $extra") . "\n"; if (!$cond) $fails++; }
+$uid = (int)q_val("SELECT id FROM users WHERE username = 'sprout'");
+$U = fn() => q_one('SELECT * FROM users WHERE id = ?', [$uid]);
+$set = function (string $k, string $v) { set_setting($k, $v); setting('__reload__'); };
+
+echo "== data\n";
+$F = q_one("SELECT i.* FROM items i WHERE i.slug LIKE 'cut-%' AND i.id IN (SELECT st.item_id FROM shop_stock st JOIN shops s ON s.id = st.shop_id JOIN locations l ON l.id = s.location_id WHERE l.region = 'Blossomreach') AND i.id NOT IN (SELECT st.item_id FROM shop_stock st JOIN shops s ON s.id = st.shop_id JOIN locations l ON l.id = s.location_id WHERE l.region <> 'Blossomreach') ORDER BY i.id LIMIT 1");
+ok('a cut flower only Blossomreach sells', (bool)$F);
+$S = (int)q_val("SELECT s.id FROM shops s JOIN locations l ON l.id = s.location_id WHERE l.region = 'Maizehollow' LIMIT 1");   // another area's shop
+$B = (int)q_val("SELECT s.id FROM shops s JOIN locations l ON l.id = s.location_id WHERE l.region = 'Blossomreach' LIMIT 1");   // its home shop
+$H = (int)q_val("SELECT s.id FROM shops s JOIN locations l ON l.id = s.location_id WHERE l.region = 'Mossbottom' LIMIT 1");
+ok('shops found', $S > 0 && $B > 0 && $H > 0);
+ok('settings exist', setting('trade_far_buyback_pct') === '25' && setting('trade_rank_step_pct') === '10' && setting('trade_far_pay_pct') === '160');
+ok('flower is far from Maizehollow and Mossbottom, not from Blossomreach', trade_is_far((int)$F['id'], 'Maizehollow') && trade_is_far((int)$F['id'], 'Mossbottom') && !trade_is_far((int)$F['id'], 'Blossomreach'));
+$hubItem = (int)q_val("SELECT st.item_id FROM shop_stock st WHERE st.shop_id = $H LIMIT 1");
+ok('a Mossbottom good is never far', !trade_is_far($hubItem, 'Maizehollow'));
+
+echo "== 3 far buy-back\n";
+q('UPDATE users SET calling = NULL, level = 3 WHERE id = ?', [$uid]);
+$plain = sell_price($F, $U());
+$local = sell_price_with_bonus($F, $U(), 0, $B);
+$far = sell_price_with_bonus($F, $U(), 0, $S);
+$hub = sell_price_with_bonus($F, $U(), 0, $H);
+ok("local = normal sell price ($plain / $local)", $local === $plain);
+ok("far shop pays more ($far > $local)", $far > $local);
+ok('far is about +25% (not above)', $far <= (int)round($plain * 1.25) + 1, "$far vs $plain");
+ok("Mossbottom's shop counts as far too ($hub)", $hub === $far);
+ok('no shop given (market buyers): no far bonus', sell_price_with_bonus($F, $U(), 0, 0) === $plain);
+$set('trade_3004_open', '0');
+ok('switch off: back to the old price', sell_price_with_bonus($F, $U(), 0, $S) === $plain);
+$set('trade_3004_open', '1');
+// end to end: the coins really paid
+give_item($uid, (int)$F['id'], 2);
+$c0 = (int)q_val('SELECT coins FROM users WHERE id = ?', [$uid]);
+sell_to_shop($U(), (int)$F['id'], 1, $S); $c1 = (int)q_val('SELECT coins FROM users WHERE id = ?', [$uid]);
+sell_to_shop($U(), (int)$F['id'], 1, $B); $c2 = (int)q_val('SELECT coins FROM users WHERE id = ?', [$uid]);
+ok('sell_to_shop pays the far price, then the local one (' . ($c1 - $c0) . ' > ' . ($c2 - $c1) . ')', ($c1 - $c0) > ($c2 - $c1) && ($c1 - $c0) === $far, ($c1 - $c0) . '/' . ($c2 - $c1) . " want $far");
+
+echo "== 2 trader rank\n";
+q("DELETE FROM npc_orders WHERE user_id = ? AND kind = 'far'", [$uid]);
+$mk = function (int $n) use ($uid) { q("DELETE FROM npc_orders WHERE user_id = ? AND kind = 'far'", [$uid]); for ($k = 1; $k <= $n; $k++) q("INSERT INTO npc_orders (user_id, npc_id, cycle, kind, quality, coins, done_at) VALUES (?, ?, ?, 'far', 0, 100, datetime('now'))", [$uid, 9000 + $k, 1]); return trade_rank_pct($uid, true); };
+ok('0 far orders: +0', $mk(0) === 0);
+ok('1 far order: +0', $mk(1) === 0);
+ok('2 far orders: +10', $mk(2) === 10);
+ok('6 far orders: +20', $mk(6) === 20);
+ok('12 far orders: +30', $mk(12) === 30);
+$p0 = (function () use ($mk, $F, $U, $B) { $mk(0); return sell_price_with_bonus($F, $U(), 0, $B); })();
+$mk(2); $p1 = sell_price_with_bonus($F, $U(), 0, $B);
+$mk(12); $p3 = sell_price_with_bonus($F, $U(), 0, $B);
+ok("rank raises a local sell price ($p0 < $p1 < $p3)", $p0 < $p1 && $p1 < $p3);
+// a crop no shop sells: raised, but never above its base price
+$R = q_one("SELECT i.* FROM items i WHERE i.category = 'produce' AND i.id NOT IN (SELECT item_id FROM shop_stock) AND i.base_price > 20 ORDER BY i.id LIMIT 1");
+$mk(0); $r0 = sell_price_with_bonus($R, $U(), 0, $B); $mk(12); $r3 = sell_price_with_bonus($R, $U(), 0, $B);
+ok("a crop gets the rank bonus ($r0 -> $r3) ...", $r3 > $r0);
+ok('... and stays within its base price ' . $R['base_price'], $r3 <= max($r0, (int)$R['base_price']));
+
+echo "== cap\n";
+$floor = shop_buy_floor((int)$F['id'], $U());
+$mk(12);
+$big = sell_price_with_bonus($F, $U(), 500, $S);
+ok("rank 3 + far + a 500% Journey bonus: still at most the shelf price ($big <= $floor)", $floor !== null && $big <= $floor);
+ok('rank 3 + far, no Journey bonus: at most the shelf price', sell_price_with_bonus($F, $U(), 0, $S) <= $floor);
+ok('buy then sell can never make money', sell_price_with_bonus($F, $U(), 0, $S) <= (int)q_val('SELECT MIN(price_min) FROM shop_stock WHERE item_id = ?', [(int)$F['id']]));
+
+echo "== 1 far orders\n";
+$mk(0);
+$set('trade_far_order_pct', '100');
+$town = (string)q_val("SELECT region FROM town_spots WHERE region NOT IN ('Blossomreach') AND region <> 'Mossbottom' LIMIT 1");
+$pool = trade_far_pool($town);
+ok("the pool for $town holds the Blossomreach flowers", count($pool) >= 12 && in_array((int)$F['id'], array_column($pool, 'id'), true));
+ok('the pool for Blossomreach has none of them', !in_array((int)$F['id'], array_column(trade_far_pool('Blossomreach'), 'id'), true));
+require_once APP_ROOT . '/includes/town_social.php';
+$board = orders_board($town);
+ok('the board has orders, all for far goods at 100%', $board && count(array_filter($board, fn($b) => $b['o']['kind'] === 'far')) === count($board));
+$o = $board[0]['o']; $npc = $board[0]['npc'];
+$shelf = (int)q_val('SELECT MIN(price_min) FROM shop_stock WHERE item_id = ?', [(int)$o['item_id']]);
+ok("pays a premium: {$o['coins']} for {$o['qty']} x {$o['item_name']} at shelf $shelf", $o['coins'] >= (int)round($shelf * $o['qty'] * 1.59) && $o['coins'] > $shelf * $o['qty']);
+ok('it says where the goods come from', $o['from'] === 'Blossomreach' && str_contains($o['text'], 'Blossomreach'));
+$set('trade_far_order_pct', '0');
+ok('at 0% no far orders', !array_filter(orders_board($town), fn($b) => $b['o']['kind'] === 'far'));
+$set('trade_far_order_pct', '100');
+// deliver it
+$loc = q_one("SELECT id, region FROM locations WHERE region = ? AND kind IN ('market','village','hub','town') ORDER BY id LIMIT 1", [$town]);
+q('UPDATE users SET location = ?, location_id = ? WHERE id = ?', [$town, (int)($loc['id'] ?? 0), $uid]);
+give_item($uid, (int)$o['item_id'], $o['qty']);
+$c0 = (int)q_val('SELECT coins FROM users WHERE id = ?', [$uid]);
+ob_start(); [$dok, $dmsg] = order_deliver($U(), (int)$npc['id'], $town); ob_end_clean();
+$gain = (int)q_val('SELECT coins FROM users WHERE id = ?', [$uid]) - $c0;
+ok("delivered ($dmsg)", $dok);
+ok("paid at least the premium ($gain)", $gain >= $o['coins'] && $gain > $shelf * $o['qty']);
+ok('the order is counted for trader rank', trade_filled($uid) === 1);
+echo $fails ? "$fails FAILED\n" : "ok\n";
+exit($fails ? 1 : 0);

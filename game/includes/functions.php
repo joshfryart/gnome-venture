@@ -421,6 +421,7 @@ function settings_schema(): array
     require_once __DIR__ . '/mail_nudge.php';   // v1.6.8: reminder email settings
     require_once __DIR__ . '/social.php';   // v1.0.0 wave 3: its settings are added at the end
     require_once __DIR__ . '/market100.php';   // v1.0.0 wave 2b: orders, market day and price settings
+    require_once __DIR__ . '/trade3004.php';   // 3.0.04: trading settings
     require_once __DIR__ . '/garden_world.php';   // v1.0.0 wave 2a: seasons, weather, pests and animals in the garden
     require_once __DIR__ . '/mentors120.php';   // v1.2.0: player mentors
     require_once __DIR__ . '/trek_data.php';   // v1.8.0: Treks
@@ -865,7 +866,7 @@ function settings_schema(): array
         'repair_leads_on' => ['label' => 'Rebuild the area: repair leads, the stop\'s mender and the area lead say a line by the Repairs bar (low, held, paid, work, done) and story beats on Wren\'s area page. Needs Lasting marks on. Off = no lead lines (2.9.90)', 'type' => 'select', 'default' => '1', 'options' => ['0' => 'Off', '1' => 'On']],
         'seal_threshold' => ['label' => 'Seals: Expedition Standing (percent) that earns an area\'s Seal (2.8.85)', 'type' => 'int', 'default' => '78', 'min' => 1, 'max' => 100],
         'gotm_thanks'        => ['label' => 'Garden of the Month: Petals for every other entry', 'type' => 'int', 'default' => '50', 'min' => 0, 'max' => 1000000],
-    ] + social100_settings() + market100_settings() + garden100_settings() + mentors120_settings() + social169_settings() + nudge_settings() + trek_settings() + dm_settings() + hp_settings() + gclock_settings() + ico_settings() + here_settings() + dock_settings() + sights6_settings();   // v1.2.0: mentors. v1.6.8: reminder emails. v1.8.0: Treks
+    ] + social100_settings() + market100_settings() + garden100_settings() + mentors120_settings() + social169_settings() + nudge_settings() + trek_settings() + dm_settings() + hp_settings() + gclock_settings() + ico_settings() + here_settings() + dock_settings() + sights6_settings() + trade_settings();   // v1.2.0: mentors. v1.6.8: reminder emails. v1.8.0: Treks
 }
 
 /** v1.7.6: scale a mini-game's Petal payout by games_petals_percent (never below 1 if the game paid something). */

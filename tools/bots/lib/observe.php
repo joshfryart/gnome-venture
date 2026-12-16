@@ -163,7 +163,7 @@ function gvb_eval_orders(array $req): array
     foreach ($towns as [$town, $hub]) {
         try { $board = orders_board($town); } catch (Throwable $e) { continue; }
         foreach ($board as ['npc' => $n, 'o' => $o]) {
-            if (!in_array($o['kind'], ['crop', 'preserve', 'dish', 'dried'], true) || order_done($uid, (int)$n['id'], (int)$o['cycle'])) continue;
+            if (!in_array($o['kind'], ['crop', 'preserve', 'dish', 'dried', 'far'], true) || order_done($uid, (int)$n['id'], (int)$o['cycle'])) continue;
             $c = order_check($uid, $o);
             if (!$c['enough'] && $c['note'] !== '' && $c['have'] > 0) continue;   // held but not good enough (a quality bar): nothing to bring
             $cut = $o['kind'] === 'dried' ? (int)($cuts[$o['item_name']] ?? 0) : 0;
@@ -173,6 +173,7 @@ function gvb_eval_orders(array $req): array
         }
     }
     try { $out['rack'] = [dry_busy($uid), dry_ready_count($uid), (int)setting('dry_racks'), (int)setting('dry_per_rack')]; foreach (dry_list($uid) as $r) $out['drying'][(int)$r['item_id']] = ($out['drying'][(int)$r['item_id']] ?? 0) + (int)$r['qty']; } catch (Throwable $e) {}
+    foreach (array_filter(explode(',', (string)($req['far'] ?? ''))) as $fid) $want[(int)$fid] = 1;   // 3.0.04: goods of far orders seen on other boards: bought when the bot stands at their shop
     unset($want[0], $want[-1]);
     if ($want) foreach (q('SELECT st.id, st.shop_id, st.item_id, st.current_price, st.current_stock, s.location_id FROM shop_stock st JOIN shops s ON s.id = st.shop_id WHERE s.open = 1 AND st.current_stock > 0 AND st.item_id IN (' . implode(',', array_map('intval', array_keys($want))) . ') ORDER BY st.id')->fetchAll() as $r) {
         try { if (!shop_reachable($u, q_one('SELECT * FROM shops WHERE id = ?', [(int)$r['shop_id']]))) continue; $p = shop_price($u, (int)$r['current_price'], (int)$r['shop_id'], (int)$r['item_id']); } catch (Throwable $e) { continue; }

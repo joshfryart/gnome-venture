@@ -90,6 +90,7 @@ $fold = function (string $icon, string $title, bool $open = false): string {
     <li>Open the <a href="<?= e(url('world.php')) ?>">World</a> and follow the roads to the next village. Walking costs energy.</li>
     <li>Rest stops along the road have things to do and folk to meet. Each activity can be done once a game day; sleep and it is there again.</li>
     <li>Wander off the path to find things and creatures. Some creatures fight back. Check the odds first and bring a snack.</li>
+    <li>Some orders ask for goods only another area sells. Fill them to become a better trader: shops then pay up to 30% more, and a bit more again for goods from far away.</li>
     <li>Shopkeepers keep their own hours<?php if (gclock_on()): ?> (most close at 22:00)<?php endif; ?>. Chat and give gifts to make friends.</li>
   </ul>
 </div></details>

@@ -453,6 +453,8 @@ function npc_order(array $npc, ?string $date = null): ?array
     $kind = $kinds[0][0];
     foreach ($kinds as [$k, $w]) { if ($pick < $w) { $kind = $k; break; } $pick -= $w; }
 
+    $far = null;   // 3.0.04: some orders ask for a good only another area's shops sell
+    if (trade_on() && $h('far') % 100 < mk_int('trade_far_order_pct', 30) && ($fp = trade_far_pool(trade_npc_town($npc)))) { $far = $fp[$h('faritem') % count($fp)]; $kind = 'far'; }
     $itemId = 0; $name = ''; $qty = 1; $minq = 0; $diff = 1; $unit = 20; $text = '';
     $r = $h('bar') % 100;
     $foodQ = (string)setting('orders_food_quality') === '1';   // v1.7.6
@@ -477,6 +479,11 @@ function npc_order(array $npc, ?string $date = null): ?array
             [$minq, $diff] = $r < 28 ? [40, 1] : ($r < 62 ? [55, 2] : ($r < 88 ? [70, 2] : [85, 3]));
             $qty = 1; $name = 'Arrangement'; $unit = 70 + $minq;
             $text = 'I’d love an arrangement scoring ' . $minq . '+ for the table.';
+            break;
+        case 'far':
+            $qty = 2 + $h('qty') % 3;
+            $itemId = (int)$far['id']; $name = $far['name']; $unit = (int)$far['p'];
+            $text = 'I miss ' . $name . ' from ' . $far['from'] . '. Could you bring me ' . $qty . '?';
             break;
         case 'dish':
             $it = $P['meal'][$h('item') % count($P['meal'])];
@@ -504,6 +511,7 @@ function npc_order(array $npc, ?string $date = null): ?array
     $daysLeft = hollow_day_number($deadline) - hollow_day_number($date) + 1;
 
     $coins = max(40, (int)round($unit * $qty * mk_int('orders_pay_percent', 150) / 100 * [1.0, 1.25, 1.6][$diff - 1]));
+    if ($kind === 'far') $coins = max(40, (int)round($unit * $qty * mk_int('trade_far_pay_pct', 160) / 100));   // 3.0.04: the shelf price plus a premium
     $reward = null;
     if ($diff === 3 && $P['seed']) { $s = $P['seed'][$h('rw') % count($P['seed'])]; $reward = ['id' => (int)$s['id'], 'name' => $s['name'], 'qty' => 1]; }
     elseif ($diff === 2 && $h('rw') % 100 < 45) {
@@ -512,7 +520,7 @@ function npc_order(array $npc, ?string $date = null): ?array
         if ($row) $reward = ['id' => (int)$row['id'], 'name' => $row['name'], 'qty' => 1];
     }
     return ['npc_id' => $nid, 'cycle' => $cy['cycle'], 'kind' => $kind, 'item_id' => $itemId, 'item_name' => $name, 'qty' => $qty, 'minq' => $minq, 'diff' => $diff,
-        'deadline' => $deadline, 'days_left' => $daysLeft, 'coins' => $coins, 'friend' => 5 * $diff, 'xp' => 8 * $diff, 'reward_item' => $reward, 'text' => $text,
+        'deadline' => $deadline, 'days_left' => $daysLeft, 'coins' => $coins, 'friend' => 5 * $diff, 'xp' => 8 * $diff, 'reward_item' => $reward, 'text' => $text, 'from' => $far['from'] ?? '',
         'bar' => $minq > 0 ? market_bar_label($minq) : ''];
 }
 
@@ -545,7 +553,7 @@ function order_check(int $uid, array $o): array
     $need = (int)$o['qty'];
     $res = ['takes' => [], 'enough' => false, 'have' => 0, 'quality' => null, 'note' => ''];
     switch ($o['kind']) {
-        case 'crop': case 'preserve': case 'dish': case 'dried':
+        case 'crop': case 'preserve': case 'dish': case 'dried': case 'far':
             if ($o['item_id'] <= 0) { $res['note'] = 'You have none yet.'; return $res; }
             $have = (int)q_val('SELECT qty FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, $o['item_id']]);
             $res['have'] = $have;
@@ -610,7 +618,10 @@ function order_deliver(array $u, int $npcId, string $town): array
     q('UPDATE users SET coins = coins + ? WHERE id = ?', [$coins, $uid]);
     add_xp($uid, $o['xp']);
     $new = friend_add($uid, $npcId, $o['friend']);
+    $rk = 0;
+    if ($o['kind'] === 'far') { $nf = trade_filled($uid); $rk = trade_rank_for($nf) > trade_rank_for($nf - 1) ? trade_rank_for($nf) : 0; trade_rank_pct($uid, true); }   // a new trader rank
     $lines = ['−' . $o['qty'] . ' × ' . $o['item_name'], '+' . money($coins) . ($bonus ? ' (friends pay a little extra)' : ''), '+' . $o['xp'] . ' XP', '💛 +' . $o['friend'] . ' friendship (' . friend_level($new)['name'] . ')'];
+    if ($rk > 0) $lines[] = '🧺 Trader rank ' . $rk . ': shops pay ' . ($rk * max(0, mk_int('trade_rank_step_pct', 10))) . '% more';
     if ($o['reward_item']) { give_item($uid, $o['reward_item']['id'], $o['reward_item']['qty']); $lines[] = '🎁 +' . $o['reward_item']['qty'] . ' × ' . $o['reward_item']['name']; }
     db()->commit();
     prize(npc_icon($npc['species']), $npc['name'] . ' is delighted!', '“' . ['Just what I needed.', 'Oh, lovely work.', 'Now that is quality!'][$o['diff'] - 1] . '”', $lines);
@@ -631,7 +642,7 @@ function orders_board_box(int $uid, string $town, bool $hub, int $sid): void
           <div><b><a href="<?= e(url('villagers.php?id=' . (int)$n['id'])) ?>"><?= e($n['name']) ?></a></b>: “<?= e($o['text']) ?>”
             <br><small>
               <span class="tag" role="img" aria-label="Difficulty: <?= (int)$o['diff'] ?> of 3" title="Difficulty"><?= str_repeat('★', $o['diff']) . str_repeat('☆', 3 - $o['diff']) ?></span>
-              <?php if ($o['bar']): ?><span class="tag"><?= e($o['bar']) ?></span> <?php endif; ?>
+              <?php if ($o['bar']): ?><span class="tag"><?= e($o['bar']) ?></span> <?php endif; ?><?php if (!empty($o['from'])): ?><span class="tag" title="Sold only in other areas">🧭 from <?= e($o['from']) ?></span> <?php endif; ?>
               <span class="tag <?= $o['days_left'] <= 1 ? 'warn' : '' ?>">⏳ <?= $o['days_left'] ?> day<?= $o['days_left'] === 1 ? '' : 's' ?> left</span></small>
             <br><small class="muted">Reward: <?= money($o['coins']) ?>, <?= (int)$o['xp'] ?> XP, +<?= (int)$o['friend'] ?> friendship<?= $o['reward_item'] ? ', 🎁 ' . e($o['reward_item']['name']) : '' ?>
               <?php if ($c): ?> · you have <?= (int)$c['have'] ?><?= $c['quality'] !== null && ($o['kind'] === 'arrangement' || $o['minq'] > 0) ? ' (' . ($o['kind'] === 'arrangement' ? 'best ' . (int)$c['quality'] : 'grade ' . e(market_grade((int)$c['quality'])) . ', ' . (int)$c['quality']) . ')' : '' ?><?= $c['note'] ? ' · ' . e($c['note']) : '' ?><?php endif; ?></small></div>

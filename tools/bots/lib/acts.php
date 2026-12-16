@@ -562,8 +562,9 @@ function gvb_a_town(GvbBot $b): Generator
 function gvb_trader_orders(GvbBot $b, GvbMap $map): Generator
 {
     $out = ['did' => false, 'hold' => [], 'buy' => []];
-    $o = yield from $b->evalReq('gvb_eval_orders');
+    $o = yield from $b->evalReq('gvb_eval_orders', ['far' => implode(',', array_keys($b->mem['far_orders'] ?? []))]);
     if (!is_array($o) || !isset($o['orders'])) return $out;
+    foreach ($o['orders'] as $or) if ($or[3] === 'far' && $or[4] > 0 && !$or[7]) $b->mem['far_orders'][$or[4]] = max((int)($b->mem['far_orders'][$or[4]] ?? 0), (int)$or[5]);   // 3.0.04: goods only another area sells: remembered, bought at that area's shop, delivered on the way back
     if (($o['rack'][1] ?? 0) > 0) {   // dry bundles ready: take them down (the order check below then sees them)
         $r = yield from $b->post('inventory.php?tab=arrange&t=dry', ['do' => 'dry_all'], 'arrange:dry_all');
         if ($r['ok']) { $out['did'] = true; $o = yield from $b->evalReq('gvb_eval_orders'); if (!is_array($o) || !isset($o['orders'])) return $out; }
@@ -574,7 +575,7 @@ function gvb_trader_orders(GvbBot $b, GvbMap $map): Generator
     foreach ($o['orders'] as [$town, $hub, $npc, $kind, $iid, $qty, $have, $enough, $pay, $daysLeft, $cut, $cutHave]) {
         if ($enough) {
             $res = yield from $b->post('town.php' . ($hub ? '?hub=1' : ''), ['do' => 'order', 'npc' => (string)$npc] + ($hub ? ['hub' => '1'] : []), 'town:order');
-            if ($res['ok']) { $out['did'] = true; $b->rec?->first($b, 'trader_order_' . $kind); continue; }
+            if ($res['ok']) { $out['did'] = true; $b->rec?->first($b, 'trader_order_' . $kind); unset($b->mem['far_orders'][$iid]); continue; }
         }
         if (!$cut) {   // crops, preserves, dishes: kept back from the shop; bought only off a shelf
             if ($iid <= 0) continue;
@@ -600,6 +601,12 @@ function gvb_trader_orders(GvbBot $b, GvbMap $map): Generator
         [$shop, $stock, $price, $left] = $src[$cut];
         if ($buyN > $left || $price * $buyN * 10 > $pay * 7 || $price * $buyN > $coins - 60) continue;
         $out['buy'] = [$shop, $stock, $cut, $buyN, $need];
+    }
+    if (!$out['buy']) foreach ($b->mem['far_orders'] ?? [] as $iid => $qty) {   // standing at the shop of a far order's goods: buy them for the trip back
+        if (!isset($src[$iid])) continue;
+        [$shop, $stock, $price, $left] = $src[$iid];
+        if ($qty > $left || $price * $qty > $coins - 60) continue;
+        $out['buy'] = [$shop, $stock, $iid, $qty, 0]; $out['hold'][$iid] = ($out['hold'][$iid] ?? 0) + $qty; break;
     }
     return $out;
 }

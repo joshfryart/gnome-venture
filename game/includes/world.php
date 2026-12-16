@@ -566,10 +566,17 @@ function shop_buy_floor(int $itemId, ?array $u): ?int
 }
 
 /** v1.0.0: what a shop pays for one, with a Journey sell bonus on top, still never above the buy-back floor. */
-function sell_price_with_bonus(array $item, ?array $u, int $bonusPct): int
+function sell_price_with_bonus(array $item, ?array $u, int $bonusPct, int $shopId = 0): int
 {
-    $p = (int)round(sell_price($item, $u) * (100 + $bonusPct) / 100);
+    $base = sell_price($item, $u);
+    $p = (int)round($base * (100 + $bonusPct) / 100);
     $cap = shop_buy_floor((int)($item['id'] ?? 0), $u);
+    $tb = $u ? trade_rank_pct((int)$u['id']) + trade_far_buyback_pct((int)($item['id'] ?? 0), $shopId) : 0;   // 3.0.04: trader rank + far goods (includes/trade3004.php)
+    if ($tb > 0) {
+        $p2 = (int)round($base * (100 + $bonusPct + $tb) / 100);
+        $ceil = $cap ?? max($p, (int)($item['base_price'] ?? 0));   // never above the shelf price (or the base price when no shop sells it)
+        $p = max($p, min($p2, $ceil));
+    }
     return $cap !== null ? max(1, min($p, $cap)) : $p;
 }
 
@@ -591,7 +598,7 @@ function shop_sell_bonus(int $uid, int $shopId): int
 function sell_quote_each(array $u, array $item, int $shopId): int
 {
     $uid = (int)$u['id'];
-    $each = sell_price_with_bonus($item, $u, shop_sell_bonus($uid, $shopId));
+    $each = sell_price_with_bonus($item, $u, shop_sell_bonus($uid, $shopId), $shopId);
     $mk = mark_fx($uid, 'sell', mark_ctx_shop($shopId, (int)$item['id']));
     if ($mk <= 0) return $each;
     $room = ($cap = shop_buy_floor((int)$item['id'], $u)) === null ? $each : max(0, $cap - $each);
@@ -617,7 +624,7 @@ function sell_to_shop(array $u, int $itemId, int $qty, int $shopId = 0): array
     $room = 0;
     for ($left = $qty; $left > 0; $left -= $chunk) {
         $n = min($chunk, $left);
-        $each = sell_price_with_bonus($item, $u, $bonus);
+        $each = sell_price_with_bonus($item, $u, $bonus, $shopId);
         $total += $each * $n;
         if ($mk > 0) $room += (($cap = shop_buy_floor($itemId, $u)) === null ? $each : max(0, $cap - $each)) * $n;
         try { market_volume_add($itemId, $n); } catch (PDOException $e) { /* pressure is a nicety */ }   // v1.0.0: selling lots of one thing lowers its price a little
