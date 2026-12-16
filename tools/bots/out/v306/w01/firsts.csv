@@ -209,3 +209,33 @@ world,bot,role,profile,seed,first,day,clock,detail
 1,33,gardener,strict,8003,job_goods_missing,1,10:25,"3 Oats, 2 Lentil. | 2 Acorn Cap. at Poppyburrow"
 1,33,gardener,strict,8003,first_planting,1,12:25,
 1,33,gardener,strict,8003,soil_improved,1,12:25,
+1,34,gardener,lax,8004,first_road,1,09:30,
+1,34,gardener,lax,8004,first_fight,1,09:30,
+1,34,gardener,lax,8004,first_fight_won,1,09:30,aphid-swarm
+1,34,gardener,lax,8004,soil_improved,1,09:50,
+1,35,gardener,uncaring,8005,first_planting,1,06:00,
+1,36,cook,strict,8006,job_goods_missing,1,06:00,"3 Oats, 2 Lentil. | 2 Acorn Cap. at Poppyburrow"
+1,36,cook,strict,8006,first_stop_job,1,07:00,_job_work repairs at Poppyburrow
+1,36,cook,strict,8006,first_cheer_found,1,09:30,at Poppyburrow
+1,36,cook,strict,8006,first_explore,1,10:50,
+1,36,cook,strict,8006,first_wander,1,10:50,
+1,36,cook,strict,8006,first_planting,1,11:20,
+1,36,cook,strict,8006,soil_improved,1,11:20,
+1,37,cook,lax,8007,first_planting,1,06:00,
+1,37,cook,lax,8007,job_goods_missing,1,06:00,"1 Wild Honeycomb, 2 Meadowsweet. | 1 Meadowsweet. at Honeybrook"
+1,37,cook,lax,8007,first_stop_job,1,06:30,_job_search cheer at Honeybrook
+1,37,cook,lax,8007,first_road,1,08:00,
+1,37,cook,lax,8007,first_fight,1,08:00,
+1,37,cook,lax,8007,first_fight_won,1,08:00,aphid-swarm
+1,37,cook,lax,8007,soil_improved,1,12:30,
+1,38,cook,uncaring,8008,job_goods_missing,1,06:00,"2 Wild Strawberries, 1 Meadowsweet. | 2 Nettle. at Cloverholt"
+1,38,cook,uncaring,8008,first_stop_job,1,06:30,_job_search cheer at Cloverholt
+1,38,cook,uncaring,8008,first_explore,1,09:50,
+1,38,cook,uncaring,8008,first_wander,1,09:50,
+1,38,cook,uncaring,8008,first_fight,1,09:50,
+1,38,cook,uncaring,8008,first_planting,1,10:20,
+1,20,trader,uncaring,4020,soil_improved,2,06:00,
+1,20,trader,uncaring,4020,mulched,2,06:00,
+1,20,trader,uncaring,4020,first_road,2,09:30,
+1,20,trader,uncaring,4020,first_sight,2,09:40,236-haywagon
+1,21,palkeeper,strict,4021,soil_improved,2,10:30,

@@ -173,3 +173,25 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,9,explorer,strict,4009,first_explore,1,06:20,
 0,9,explorer,strict,4009,first_wander,1,06:20,
 0,9,explorer,strict,4009,place_found,1,07:00,Iciclecrest (village)
+0,9,explorer,strict,4009,first_sight,1,16:10,232-beehive
+0,10,explorer,lax,4010,first_planting,1,06:30,
+0,10,explorer,lax,4010,first_cheer_found,1,06:30,at Honeybrook
+0,10,explorer,lax,4010,soil_improved,1,12:30,
+0,11,explorer,uncaring,4011,first_road,1,06:30,
+0,11,explorer,uncaring,4011,first_sight,1,06:40,236-haywagon
+0,11,explorer,uncaring,4011,first_fight,1,07:40,
+0,11,explorer,uncaring,4011,first_fight_won,1,07:40,aphid-swarm
+0,11,explorer,uncaring,4011,job_goods_missing,1,10:20,"2 Wild Strawberries, 1 Meadowsweet. | 2 Nettle. at Cloverholt"
+0,11,explorer,uncaring,4011,first_stop_job,1,10:50,_job_search cheer at Cloverholt
+0,11,explorer,uncaring,4011,first_planting,1,11:50,
+0,11,explorer,uncaring,4011,soil_improved,1,13:50,
+0,12,fighter,strict,4012,first_explore,1,06:20,
+0,12,fighter,strict,4012,first_wander,1,06:20,
+0,12,fighter,strict,4012,first_fight,1,06:20,
+0,12,fighter,strict,4012,first_fight_won,1,06:20,garden-snail
+0,12,fighter,strict,4012,first_road,1,07:00,
+0,12,fighter,strict,4012,job_goods_missing,1,12:10,"1 Wild Honeycomb, 2 Meadowsweet. | 1 Meadowsweet. at Honeybrook"
+0,12,fighter,strict,4012,first_stop_job,1,12:40,_job_search cheer at Honeybrook
+0,12,fighter,strict,4012,first_cheer_found,1,15:40,at Honeybrook
+0,12,fighter,strict,4012,sleep_away_from_home,2,06:00,inn_pay at Honeybrook
+0,13,fighter,lax,4013,first_stop_job,1,06:50,_job_search cheer at Poppynook

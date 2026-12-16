@@ -150,3 +150,14 @@ world,bot,role,profile,seed,first,day,clock,detail
 2,42,fighter,strict,8012,region_5,1,09:20,Windbottom
 2,43,fighter,lax,8013,job_step_deliver,1,09:20,
 2,43,fighter,lax,8013,first_sight,1,10:00,grassland-the-sleepy-windmill
+2,43,fighter,lax,8013,level_5,1,15:45,
+2,44,fighter,uncaring,8014,job_goods_missing,1,06:00,"2 Wild Strawberries, 1 Meadowsweet. | 2 Nettle. at Cloverholt"
+2,44,fighter,uncaring,8014,first_stop_job,1,07:00,_job_work repairs at Cloverholt
+2,44,fighter,uncaring,8014,first_road,1,08:00,
+2,44,fighter,uncaring,8014,first_fight,1,08:00,
+2,44,fighter,uncaring,8014,first_fight_won,1,08:00,garden-snail
+2,44,fighter,uncaring,8014,first_explore,1,17:00,
+2,44,fighter,uncaring,8014,first_wander,1,17:00,
+2,44,fighter,uncaring,8014,sleep_away_from_home,2,06:00,inn_pay at Poppyburrow
+2,45,mender,strict,8015,first_delve,1,06:50,
+2,45,mender,strict,8015,entered_delve,1,06:50,Hollow Peak

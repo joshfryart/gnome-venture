@@ -28,3 +28,7 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 0,6,cook,strict,4006,2,home_sleep,910,15:10,0,10,You sleep soundly. A new day: energy full. Day 3  06:00 (+14 h 50 min) · ⚡ 0 → 10 (+10),100,10,10,ok
 0,7,cook,lax,4007,2,home_sleep,850,14:10,0,11,You sleep soundly. A new day: energy full. Day 3  06:00 (+15 h 50 min) · ⚡ 0 → 11 (+11),100,11,11,ok
 0,8,cook,uncaring,4008,2,inn_pay,945,15:45,0,10,A proper bed. A new day: energy full. Day 3  06:00 (+14 h 15 min) · ⚡ 0 → 10 (+10) · ❤️ +3,100,10,10,ok
+0,9,explorer,strict,4009,2,inn_pay,990,16:30,0,17,A proper bed. A new day: energy full. Day 3  06:00 (+13 h 30 min) · ⚡ 0 → 17 (+17) · ❤️ +1,100,17,17,ok
+0,10,explorer,lax,4010,2,home_sleep,750,12:30,0,10,You sleep soundly. A new day: energy full. Day 3  06:00 (+17 h 30 min) · ⚡ 0 → 10 (+10),100,10,10,ok
+0,11,explorer,uncaring,4011,2,home_sleep,830,13:50,0,10,You sleep soundly. A new day: energy full. Day 3  06:00 (+16 h 10 min) · ⚡ 0 → 10 (+10),100,10,10,ok
+0,12,fighter,strict,4012,2,inn_pay,1000,16:40,0,15,A proper bed. A new day: energy full. Day 3  06:00 (+13 h 20 min) · ⚡ 0 → 15 (+15),100,15,15,ok
