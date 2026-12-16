@@ -2932,3 +2932,12 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 12,257,mender,uncaring,27017,147,inn_pay,1717,04:37,183,190,A short night in a proper bed. A new day  with about 23% of a full rest. Day 148  06:00 (+,23,183,183,ok
 12,258,trader,strict,27018,147,inn_pay,1170,19:30,132,132,A proper bed. A new day: energy full. Day 148  06:00 (+10 h 30 min) · ⚡ 132 → 132 (+0),100,132,132,ok
 12,259,trader,lax,27019,147,inn_pay,1440,00:00,125,125,A proper bed. A new day: energy full. Day 148  06:00 (+6 h) · ⚡ 125 → 125 (+0) · ❤️ +2 hea,100,125,125,ok
+12,240,generalist,strict,27000,148,inn_pay,1238,20:38,178,189,A proper bed. A new day: energy full. Day 149  06:00 (+9 h 22 min) · ⚡ 178 → 189 (+11) · ❤,100,189,189,ok
+12,241,generalist,lax,27001,148,inn_pay,1489,00:49,153,191,A short night in a proper bed. A new day  with about 86% of a full rest. Day 149  06:00 (+,86,164,164,ok
+12,242,generalist,uncaring,27002,148,inn_pay,1544,01:44,206,206,A short night in a proper bed. A new day  with about 71% of a full rest. Day 149  06:00 (+,71,206,206,ok
+12,243,gardener,strict,27003,148,inn_pay,1090,18:10,160,160,A proper bed. A new day: energy full. Day 149  06:00 (+11 h 50 min) · ⚡ 160 → 160 (+0) · ❤,100,160,160,ok
+12,244,gardener,lax,27004,148,inn_pay,1521,01:21,150,150,A short night in a proper bed. A new day  with about 77% of a full rest. Day 149  06:00 (+,77,150,150,ok
+12,245,gardener,uncaring,27005,148,home_sleep,1460,00:20,151,151,A short night in bed. A new day  with about 94% of a full rest. Day 149  06:00 (+5 h 40 mi,94,151,151,ok
+12,246,cook,strict,27006,148,inn_pay,1235,20:35,105,157,A proper bed. A new day: energy full. Day 149  06:00 (+9 h 25 min) · ⚡ 105 → 157 (+52) · ❤,100,157,157,ok
+12,247,cook,lax,27007,148,inn_pay,1465,00:25,149,151,A short night in a proper bed. A new day  with about 93% of a full rest. Day 149  06:00 (+,93,149,149,ok
+12,248,cook,uncaring,27008,147,home_sleep,1975,08:55,124,151,You lay down in bed with no night left. A new day  but no energy or health back. Day 148  ,0,124,124,ok
