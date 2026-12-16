@@ -387,3 +387,5 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 13,265,townsfolk,lax,27025,20,inn_chores,1540,01:40,35,35,A short night after the chores. A new day  with about 22% of a full rest. Day 21  06:00 (+,22,35,35,ok
 13,266,townsfolk,uncaring,27026,20,inn_pay,1470,00:30,41,41,A short night in a proper bed. A new day  with about 91% of a full rest. Day 21  06:00 (+5,91,41,41,ok
 13,267,homebody,strict,27027,20,home_sleep,1098,18:18,62,62,You sleep soundly. A new day: energy full. Day 21  06:00 (+11 h 42 min) · ⚡ 62 → 62 (+0),100,62,62,ok
+13,268,homebody,lax,27028,20,home_sleep,1515,01:15,6,58,A short night in bed. A new day  with about 79% of a full rest. Day 21  06:00 (+4 h 45 min,79,45,45,ok
+13,269,homebody,uncaring,27029,20,inn_pay,1555,01:55,46,46,A short night in a proper bed. A new day  with about 68% of a full rest. Day 21  06:00 (+4,68,46,46,ok
