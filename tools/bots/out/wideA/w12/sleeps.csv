@@ -2913,3 +2913,12 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 12,257,mender,uncaring,27017,146,inn_pay,1463,00:23,188,190,A short night in a proper bed. A new day  with about 93% of a full rest. Day 147  06:00 (+,93,188,188,ok
 12,258,trader,strict,27018,146,inn_pay,1220,20:20,121,132,A proper bed. A new day: energy full. Day 147  06:00 (+9 h 40 min) · ⚡ 121 → 132 (+11) · ❤,100,132,132,ok
 12,259,trader,lax,27019,146,inn_pay,1440,00:00,125,125,A proper bed. A new day: energy full. Day 147  06:00 (+6 h) · ⚡ 125 → 125 (+0),100,125,125,ok
+12,240,generalist,strict,27000,147,inn_pay,1278,21:18,153,184,A proper bed. A new day: energy full. Day 148  06:00 (+8 h 42 min) · ⚡ 153 → 184 (+31) · ❤,100,184,184,ok
+12,241,generalist,lax,27001,147,inn_pay,1530,01:30,191,191,A short night in a proper bed. A new day  with about 75% of a full rest. Day 148  06:00 (+,75,191,191,ok
+12,242,generalist,uncaring,27002,147,inn_pay,1608,02:48,193,201,A short night in a proper bed. A new day  with about 53% of a full rest. Day 148  06:00 (+,53,193,193,ok
+12,243,gardener,strict,27003,147,inn_pay,1185,19:45,160,160,A proper bed. A new day: energy full. Day 148  06:00 (+10 h 15 min) · ⚡ 160 → 160 (+0) · ❤,100,160,160,ok
+12,244,gardener,lax,27004,147,inn_pay,1506,01:06,143,150,A short night in a proper bed. A new day  with about 81% of a full rest. Day 148  06:00 (+,81,143,143,ok
+12,245,gardener,uncaring,27005,147,home_sleep,1490,00:50,146,146,A short night in bed. A new day  with about 86% of a full rest. Day 148  06:00 (+5 h 10 mi,86,146,146,ok
+12,246,cook,strict,27006,147,inn_pay,1295,21:35,121,157,A proper bed. A new day: energy full. Day 148  06:00 (+8 h 25 min) · ⚡ 121 → 157 (+36) · ❤,100,157,157,ok
+12,247,cook,lax,27007,147,inn_pay,1515,01:15,151,151,A short night in a proper bed. A new day  with about 79% of a full rest. Day 148  06:00 (+,79,151,151,ok
+12,248,cook,uncaring,27008,146,home_sleep,2100,11:00,141,151,You lay down in bed with no night left. A new day  but no energy or health back. Day 147  ,0,141,141,ok
