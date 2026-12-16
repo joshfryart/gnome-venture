@@ -20,5 +20,5 @@ cedar_shaving_broom | Once a day, the first craft act you do in the Dunewhisper 
 # A number perk (F16 "kinder") with slot=signature: on a check it works as before; on a pick a wrong guess comes right, on a contest a lost
 # throw is thrown again, that often (mark_slot_pct).
 samovar_never_cold | Once a day at Thistleburrow, the first time you flip the blini or work on the repair job, you get 1 energy | A3 | at=here/trig=first_act_of_a_kind_at_the_stop/slot=signature,job
-one_very_small_brush | Work at the Painted Egg House is 3% kinder: now and then a missed check comes right after all | F16 | at=here/slot=job
-roof_cloth_stretched_tight | Work days at the Spice Souk are 3% kinder: now and then a missed check comes right after all | F16 | at=here/slot=job
+one_very_small_brush | Work at the Painted Egg House is 3% kinder: now and then a missed check comes right after all | F16 | at=here/slot=signature,job
+roof_cloth_stretched_tight | Work days at the Spice Souk are 3% kinder: now and then a missed check comes right after all | F16 | at=here/slot=signature,job

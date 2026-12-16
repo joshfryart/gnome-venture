@@ -752,7 +752,7 @@ foreach (['one_very_small_brush', 'roof_cloth_stretched_tight'] as $key) {
     $l = $latchPerk($key); $goTo($l, 10);
     $jpx = stop_job_plan($uid, $l);
     $ctxs = ['larder' => stop_job2_mkact($l, 'larder', $jpx), 'cheer' => stop_job2_mkact($l, 'cheer', $jpx), 'repair' => mark_ctx_act($l, ['slug' => 'job_work', 'kind' => 'job', 'name' => 'Repair job', 'blurb' => '', 'energy' => 1, 'win' => STOP_JOB_WIN, 'lose' => STOP_JOB_MISS], 1) + ['slug' => 'job_work']];
-    ok("$key: an F16 place perk on slot=job", mark_catalogue()[$key]['family'] === 'F16' && mark_catalogue()[$key]['scope']['slot'] === ['job']);
+    ok("$key: an F16 place perk on slot=signature,job", mark_catalogue()[$key]['family'] === 'F16' && mark_catalogue()[$key]['scope']['slot'] === ['signature', 'job']);
     foreach ($ctxs as $w => $c) ok("$key: the $w work session's check counts 3 (and 0 without a slot)", $c && mark_fx($uid, 'check', $c) === 3 && mark_fx($uid, 'check', array_diff_key($c, ['slot' => 1])) === 0, json_encode($c));
     $o = null; foreach (q("SELECT * FROM locations WHERE region_id = ? AND kind = 'village' AND id <> ? ORDER BY id", [(int)$l['region_id'], (int)$l['id']])->fetchAll() as $x) if (stop_job_place($x)) { $o = $x; break; }
     ok("$key: nothing at another stop", $o && mark_fx($uid, 'check', stop_job2_mkact($o, 'larder', stop_job_plan($uid, $o))) === 0);
