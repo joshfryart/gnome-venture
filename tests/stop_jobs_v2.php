@@ -131,7 +131,8 @@ ok('a stop that is not an inn: no bed, no card', !$r[0] && (int)$U()['game_day']
 echo "== Larder: three stages (bring, then work) fill the bar\n";
 $reset(); $at($cb);
 $def = stop_job2_def($cb, 'larder');
-ok('the stop with no written row uses the template (3 stages of local goods)', $def['source'] === 'fallback' && count($def['stages']) === 3, $def['source']);
+$fbL = stop_job2_fallback_larder($cb);
+ok('every stop has a written larder row now; the template (used when a row is missing or bad) still gives 3 stages of real local goods', $def['source'] === 'file' && count($def['stages']) === 3 && count($fbL['stages']) === 3 && $fbL['stages'][0]['items'] !== [] && !array_filter(array_merge(...array_column($fbL['stages'], 'items')), fn($it) => !item_id_by_slug($it[0])), $def['source']);
 $s = stop_job2_state($U(), $cb, 'larder');
 $jp = stop_job_plan($uid, $cb);
 ok('the card: stage 1 of 3, the goods to bring, no work yet', $s['stage'] === 0 && !$s['brought'] && local_job_key($s) === 'bring' && count($s['needs']) >= 1 && !$s['can_bring'] && count($s['approaches']) >= 2);
@@ -174,7 +175,9 @@ $reset(); $at($cb);
 $cd = stop_job2_def($cb, 'cheer');
 $cs = stop_job2_state($U(), $cb, 'cheer');
 $target = stop_job2_target($cb, $cd);
-ok('the template: a villager of the stop, a find, a hand, a neighbouring job place to carry it to', $cd['source'] === 'fallback' && $cs['folk'] !== '' && $cs['story'] !== '' && $cs['stage_kind'] === 'find' && $target && stop_job_place($target) && (int)$target['id'] !== (int)$cb['id'] && $cs['search'] !== null, json_encode([$cs['folk'], $cs['stage_kind'], $target['slug'] ?? null]));
+$fbC = stop_job2_fallback_cheer($cb); $fbT = stop_job2_target($cb, $fbC);
+ok('the cheer template (used when a row is missing or bad): a villager of the stop, find, hand, deliver to a neighbouring job place', stop_job2_folk($cb, $fbC) && array_column($fbC['stages'], 'kind') === ['find', 'hand', 'deliver'] && $fbT && stop_job_place($fbT) && (int)$fbT['id'] !== (int)$cb['id'], json_encode([$fbC['folk'] ?? null, $fbT['slug'] ?? null]));
+ok('this stop\'s written cheer job: a villager of the stop, a find, a hand, a neighbouring job place to carry it to', $cd['source'] === 'file' && $cs['folk'] !== '' && $cs['story'] !== '' && $cs['stage_kind'] === 'find' && $target && stop_job_place($target) && (int)$target['id'] !== (int)$cb['id'] && $cs['search'] !== null, json_encode([$cs['folk'], $cs['stage_kind'], $target['slug'] ?? null]));
 $findItem = $cd['stages'][0]['items'][0][0];
 $setq($findItem, 0);
 $r = $do($cb, '_job_bring', ['job' => 'cheer']);
@@ -235,7 +238,7 @@ foreach (stop_menu() as $w => $m) {
         if ($b === 'cheer') { if (!stop_job2_folk($l, $d)) $bad[] = "$w: no villager"; if (stop_job2_target($l, $d)) $targets++; }
     }
 }
-ok('166 stops: three stages, real items, 2-3 approaches, a villager', !$bad && $files === 4, implode(' | ', array_slice($bad, 0, 5)) . " files=$files");
+ok('166 stops: three stages, real items, 2-3 approaches, a villager', !$bad && $files === 332, implode(' | ', array_slice($bad, 0, 5)) . " files=$files");
 ok('almost every stop has a neighbour to carry to (a stop with none ends the job with the help)', $targets >= 160, (string)$targets);
 
 echo "== old worlds: the jobs continue from the bar\n";
