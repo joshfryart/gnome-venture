@@ -602,3 +602,107 @@ world,bot,role,profile,seed,first,day,clock,detail
 2,53,palkeeper,uncaring,8023,built_ladybird_lodge,29,17:15,
 2,53,palkeeper,uncaring,8023,built_quail_coop,29,17:15,
 2,59,homebody,uncaring,8029,calling,29,10:00,wayfinder
+2,46,mender,lax,8016,journey_step_deliver,30,22:30,
+2,53,palkeeper,uncaring,8023,level_10,30,12:05,
+2,53,palkeeper,uncaring,8023,first_craft,30,13:30,wood-chips-log
+2,53,palkeeper,uncaring,8023,first_alchemy,30,16:10,aug-plate-edge
+2,41,explorer,uncaring,8011,region_5,31,08:28,Windbottom
+2,41,explorer,uncaring,8011,level_10,31,11:28,
+2,45,mender,strict,8015,built_kitchen,31,13:38,
+2,45,mender,strict,8015,plan_meal_cooked,31,13:38,smoked-trout
+2,45,mender,strict,8015,first_cook,32,21:22,meadowsweet-tea
+2,51,palkeeper,strict,8021,job_step_deliver,32,10:50,
+2,43,fighter,lax,8013,first_cheer_delivered,33,08:00,at Poppynook
+2,47,mender,uncaring,8017,journey_step_help,33,12:05,
+2,49,trader,lax,8019,left_start_region,33,09:37,to region 5
+2,49,trader,lax,8019,region_5,33,09:37,Windbottom
+2,59,homebody,uncaring,8029,built_compost_bin,33,13:10,
+2,40,explorer,lax,8010,made_building-stone,34,07:24,building-stone
+2,40,explorer,lax,8010,first_craft,34,07:24,building-stone
+2,40,explorer,lax,8010,journey_stage,34,14:24,chapter 22
+2,40,explorer,lax,8010,journey_stage_area2,34,14:24,chapter 22
+2,40,explorer,lax,8010,axe_bought,34,14:24,"Mossbottom, from Windbottom"
+2,40,explorer,lax,8010,made_timber-plank,34,18:04,timber-plank-birch
+2,43,fighter,lax,8013,stop_mended,34,13:55,Poppyburrow
+2,44,fighter,uncaring,8014,level_30,34,13:05,
+2,48,trader,strict,8018,level_10,34,13:43,
+2,53,palkeeper,uncaring,8023,built_butterfly_bush,34,12:00,
+2,57,homebody,strict,8027,level_10,34,06:00,
+2,57,homebody,strict,8027,first_cook,34,06:30,pickled-radishes
+2,58,homebody,lax,8028,built_compost_bin,34,09:40,
+2,58,homebody,lax,8028,compost_heap_fed,34,10:10,
+2,58,homebody,lax,8028,pantry_added,34,10:10,
+2,43,fighter,lax,8013,level_50,35,06:20,
+2,46,mender,lax,8016,level_20,35,11:42,
+2,47,mender,uncaring,8017,village_quest_start,35,06:35,ca-v23-orchiddell
+2,57,homebody,strict,8027,first_pantry,35,06:00,tempeh
+2,40,explorer,lax,8010,made_rope,36,16:40,rope-cattail
+2,42,fighter,strict,8012,job_step_order,36,09:40,
+2,42,fighter,strict,8012,level_50,36,16:50,
+2,43,fighter,lax,8013,job_step_order,36,01:22+1d,
+2,57,homebody,strict,8027,first_alchemy,36,09:54,aug-ooze-salve
+2,46,mender,lax,8016,journey_step_defeat,37,15:55,
+2,47,mender,uncaring,8017,village_quest_step,37,13:04,ca-v23-orchiddell
+2,59,homebody,uncaring,8029,job_step_deliver,37,10:30,
+2,42,fighter,strict,8012,stop_mended,38,19:05,Poppyburrow
+2,54,townsfolk,strict,8024,level_10,38,06:10,
+2,55,townsfolk,lax,8025,region_2,38,06:29,Larkbrook
+2,55,townsfolk,lax,8025,pick_bought,38,06:29,"Mossbottom, from Larkbrook"
+2,55,townsfolk,lax,8025,made_building-stone,38,15:19,building-stone-flint
+2,55,townsfolk,lax,8025,first_craft,38,15:19,building-stone
+2,55,townsfolk,lax,8025,journey_stage,38,15:49,chapter 22
+2,55,townsfolk,lax,8025,journey_stage_area2,38,15:49,chapter 22
+2,57,homebody,strict,8027,built_beehive,38,08:00,
+2,40,explorer,lax,8010,journey_step_escort,39,18:50,
+2,40,explorer,lax,8010,journey_step_help,39,18:50,
+2,40,explorer,lax,8010,first_cheer_delivered,39,18:50,at Hazelmere
+2,44,fighter,uncaring,8014,job_step_order,39,19:35,
+2,47,mender,uncaring,8017,made_rope,39,09:44,rope-cottongrass
+2,49,trader,lax,8019,region_1,39,06:40,Honeybrook
+2,55,townsfolk,lax,8025,axe_bought,39,06:00,"Mossbottom, from Larkbrook"
+2,55,townsfolk,lax,8025,made_timber-plank,39,08:45,timber-plank-birch
+2,55,townsfolk,lax,8025,job_step_hand_in,39,18:55,
+2,45,mender,strict,8015,level_20,40,14:27,
+2,51,palkeeper,strict,8021,level_10,40,17:07,
+2,51,palkeeper,strict,8021,first_craft,40,20:40,tool-repair-kit-silk
+2,56,townsfolk,uncaring,8026,level_10,40,08:55,
+2,56,townsfolk,uncaring,8026,job_step_deliver,40,17:20,
+2,59,homebody,uncaring,8029,level_10,40,07:20,
+2,41,explorer,uncaring,8011,pick_bought,41,15:44,"Mossbottom, from The Maplewold Market"
+2,47,mender,uncaring,8017,first_delve,41,18:46,
+2,47,mender,uncaring,8017,entered_delve,41,18:46,Jaguar Root Caves
+2,51,palkeeper,strict,8021,first_alchemy,41,09:15,aug-ooze-salve
+2,59,homebody,uncaring,8029,first_pantry,41,10:15,doenjang
+2,59,homebody,uncaring,8029,first_alchemy,41,10:45,aug-ooze-salve
+2,41,explorer,uncaring,8011,made_building-stone,42,15:16,building-stone-flint
+2,41,explorer,uncaring,8011,first_craft,42,15:16,building-stone
+2,41,explorer,uncaring,8011,journey_stage,42,18:45,chapter 22
+2,41,explorer,uncaring,8011,journey_stage_area2,42,18:45,chapter 22
+2,41,explorer,uncaring,8011,axe_bought,42,18:45,"Mossbottom, from Windbottom"
+2,41,explorer,uncaring,8011,made_rope,42,19:00,rope-cattail
+2,42,fighter,strict,8012,first_cheer_delivered,42,21:47,at Poppynook
+2,51,palkeeper,strict,8021,first_cook,42,06:00,smoked-trout
+2,58,homebody,lax,8028,level_10,42,14:55,
+2,41,explorer,uncaring,8011,made_timber-plank,43,10:50,timber-plank-birch
+2,46,mender,lax,8016,job_step_finish,43,21:50,
+2,58,homebody,lax,8028,first_alchemy,43,07:25,aug-ooze-salve
+2,58,homebody,lax,8028,first_cook,43,07:25,green-pea-soup
+2,58,homebody,lax,8028,first_pantry,44,09:40,pickled-onions
+2,59,homebody,uncaring,8029,first_cook,44,15:55,wild-berry-jam
+2,41,explorer,uncaring,8011,journey_step_escort,45,06:20,
+2,41,explorer,uncaring,8011,journey_step_help,45,06:20,
+2,53,palkeeper,uncaring,8023,built_frog_pond,45,13:10,
+2,56,townsfolk,uncaring,8026,left_start_region,45,06:49,to region 5
+2,56,townsfolk,uncaring,8026,region_5,45,06:49,Windbottom
+2,44,fighter,uncaring,8014,stop_mended,46,18:20,Cloverholt
+2,47,mender,uncaring,8017,level_20,46,11:05,
+2,49,trader,lax,8019,level_10,46,07:18,
+2,51,palkeeper,strict,8021,built_ladybird_lodge,46,08:45,
+2,59,homebody,uncaring,8029,compost_heap_fed,47,12:20,
+2,40,explorer,lax,8010,mulched,48,12:18,
+2,44,fighter,uncaring,8014,level_40,48,21:35,
+2,46,mender,lax,8016,first_lair,48,09:55,
+2,46,mender,lax,8016,entered_lair,48,09:55,Smokecap Caldera
+2,46,mender,lax,8016,lair_boss_beaten,48,09:55,boss-lm-ca-4-lair-smokecap-caldera
+2,41,explorer,uncaring,8011,village_quest_start,49,07:20,nwe-v41-froststead
+2,54,townsfolk,strict,8024,region_5,49,06:39,Windbottom
