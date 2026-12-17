@@ -1,10 +1,9 @@
 # Gnome Venture: LIVE TO-DO (open items only; reviewed for stale 2026-12-08; main = 3.0.05 (2026-12-16, head `a38bf90d`); LIVE is on 3.0.00 (Josh installed it 2026-12-08, "seems ok for now"); test server: last known 2.9.97 (2026-12-05), 3.0.00 not confirmed there). History: `claude/todo_history.md`
 
 Rules: add new items here only. Tick or delete when done, and MOVE finished blocks to `claude/todo_history.md` (newest on top). STANDING RULE (Josh, 2026-11-05): after every change or release, update this file. Items marked (2.7.x) were carried from older lists and not re-verified: check before building.
-## NEXT VERSION NUMBER: after 3.0.05 comes 3.0.06.
-## In progress for 3.0.06: pal shop shifts (02f7bd21, 5ec7bbf7): pal minds an NPC shop at a stop you started mending (any bar > 0), 1/3/8 h, pay/h = 6 + barSum*3/100, +3%/Crafting lvl; cap 2/day (inside station cap 4); Crafting XP 4/h. Cheer nudge skipped (would clear bar job flag). Suite pal_shop in CI. Not yet bot-measured.
-## Latest: 3.0.05 (2026-12-16, branch `claude/stop-acts-179695680723189`, CI green on `095ea259`, on main `a38bf90d`; includes 3.0.04): stop jobs v2 (Do here = Repair / Stock the larder / Help a local, nap once a day, inn bed; 332 hand-written jobs), nap limit 2/day, lair drops, trading (far orders, trader rank, far buy-back, 70 area-only goods at 2x). Zip `releases/GnomeVenture-3.0.05-web-update.zip` (slim, 31 files, needs 3.0.03+). Josh: dock_portrait_off and stop_card_bar test lists changed (RETRY / HOLLOW_ON).
-## Previous: 3.0.03 (2026-12-15, on main `74186df5`). Zip `releases/GnomeVenture-3.0.03-web-update.zip` (needs 3.0.02+).
+## NEXT VERSION NUMBER: after 3.0.06 comes 3.0.07.
+## Latest: 3.0.06 (2026-12-17, branch `claude/stop-acts-179695680723189`, NOT on main yet): pal shop shifts (02f7bd21, 5ec7bbf7). Zip `releases/GnomeVenture-3.0.06-web-update.zip` (6 files, needs 3.0.05+). New suite pal_shop in CI. Bot run v306 (80 bots, 60 days): 445 shifts ~120 Petals each; palkeeper ~58/day from shops. Cheer nudge skipped.
+## Previous: 3.0.05 (2026-12-16, branch `claude/stop-acts-179695680723189`, CI green on `095ea259`, on main `a38bf90d`; includes 3.0.04): stop jobs v2 (Do here = Repair / Stock the larder / Help a local, nap once a day, inn bed; 332 hand-written jobs), nap limit 2/day, lair drops, trading (far orders, trader rank, far buy-back, 70 area-only goods at 2x). Zip `releases/GnomeVenture-3.0.05-web-update.zip` (slim, 31 files, needs 3.0.03+). Josh: dock_portrait_off and stop_card_bar test lists changed (RETRY / HOLLOW_ON).
 
 ## A. Owner picks / decisions waiting
 - Almanac review + portrait dock: released as 3.0.01 (2026-12-12). Josh: dock_portrait was added to RETRY_SUITES by the portrait author.
