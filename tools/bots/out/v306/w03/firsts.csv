@@ -686,3 +686,66 @@ world,bot,role,profile,seed,first,day,clock,detail
 3,60,generalist,strict,12000,made_timber-plank,37,17:04,timber-plank
 3,64,gardener,lax,12004,built_root_cellar,37,06:00,
 3,71,explorer,uncaring,12011,journey_step_escort,37,15:06,
+3,79,trader,lax,12019,level_10,37,07:38,
+3,60,generalist,strict,12000,made_rope,38,21:33,rope-cottongrass
+3,62,generalist,uncaring,12002,level_10,38,15:45,
+3,62,generalist,uncaring,12002,left_start_region,38,15:55,to region 2
+3,62,generalist,uncaring,12002,region_2,38,15:55,Larkbrook
+3,62,generalist,uncaring,12002,jigsaw_solved_expert,38,15:55,pl-wonder-lighthouse-of-the-lost-lantern-390d6d in 1512 s
+3,64,gardener,lax,12004,built_beehive,38,06:00,
+3,60,generalist,strict,12000,built_tool_shed,39,10:04,
+3,62,generalist,uncaring,12002,region_1,39,11:20,Poppyburrow
+3,69,explorer,strict,12009,journey_step_escort,39,06:20,
+3,69,explorer,strict,12009,journey_step_help,39,06:20,
+3,69,explorer,strict,12009,first_cheer_delivered,39,11:30,at Thatchtop Tearoom
+3,76,mender,lax,12016,built_kitchen,39,16:22,
+3,76,mender,lax,12016,plan_meal_cooked,39,16:22,smoked-trout
+3,76,mender,lax,12016,first_cook,39,20:09,smoked-trout
+3,77,mender,uncaring,12017,first_delve,39,11:52,
+3,77,mender,uncaring,12017,entered_delve,39,11:52,Jaguar Root Caves
+3,63,gardener,strict,12003,left_start_region,40,14:28,to region 5
+3,63,gardener,strict,12003,region_5,40,14:28,Windbottom
+3,73,fighter,lax,12013,stop_mended,40,19:50,Honeybrook
+3,62,generalist,uncaring,12002,region_5,41,14:30,Windbottom
+3,68,cook,uncaring,12008,calling,41,12:50,seedkeeper
+3,60,generalist,strict,12000,built_compost_bin,43,12:10,
+3,60,generalist,strict,12000,first_cheer_delivered,43,12:10,at Poppyburrow
+3,60,generalist,strict,12000,compost_heap_fed,43,12:10,
+3,64,gardener,lax,12004,built_greenhouse,43,06:00,
+3,60,generalist,strict,12000,village_quest_start,44,11:46,na-v21-acornby
+3,61,generalist,lax,12001,pick_bought,44,18:02,"Mossbottom, from Poppyburrow"
+3,61,generalist,lax,12001,made_building-stone,44,20:32,building-stone-flint
+3,61,generalist,lax,12001,journey_stage,44,00:47+1d,chapter 22
+3,61,generalist,lax,12001,journey_stage_area2,44,00:47+1d,chapter 22
+3,76,mender,lax,12016,level_20,44,13:55,
+3,60,generalist,strict,12000,village_quest_step,45,09:33,na-v21-acornby
+3,63,gardener,strict,12003,region_1,45,08:30,Honeybrook
+3,77,mender,uncaring,12017,level_20,45,07:20,
+3,60,generalist,strict,12000,built_worm_farm,46,16:38,
+3,61,generalist,lax,12001,first_cheer_delivered,46,14:27,at Acornby
+3,65,gardener,uncaring,12005,built_beehive,46,12:50,
+3,72,fighter,strict,12012,level_50,46,08:50,
+3,60,generalist,strict,12000,built_root_cellar,47,06:00,
+3,61,generalist,lax,12001,plan_meal_cooked,47,06:30,fiddlehead-fry
+3,61,generalist,lax,12001,made_rope,47,12:49,rope-cottongrass
+3,75,mender,strict,12015,first_lair,47,12:30,
+3,75,mender,strict,12015,entered_lair,47,12:30,Smokecap Caldera
+3,75,mender,strict,12015,lair_boss_beaten,47,12:30,boss-lm-ca-4-lair-smokecap-caldera
+3,64,gardener,lax,12004,left_start_region,48,19:04,to region 2
+3,64,gardener,lax,12004,region_2,48,19:04,Larkbrook
+3,74,fighter,uncaring,12014,level_40,48,17:30,
+3,60,generalist,strict,12000,first_pantry,49,07:05,tomato-passata
+3,61,generalist,lax,12001,village_quest_start,49,11:37,na-v32-pebblestead
+3,62,generalist,uncaring,12002,pick_bought,49,11:00,"Mossbottom, from Windburrow"
+3,62,generalist,uncaring,12002,made_building-stone,49,15:30,building-stone-flint
+3,60,generalist,strict,12000,calling_start,50,06:00,wayfinder
+3,61,generalist,lax,12001,village_quest_step,50,06:19,na-v32-pebblestead
+3,62,generalist,uncaring,12002,journey_stage,50,06:30,chapter 22
+3,62,generalist,uncaring,12002,journey_stage_area2,50,06:30,chapter 22
+3,62,generalist,uncaring,12002,first_delve,50,09:20,
+3,62,generalist,uncaring,12002,entered_delve,50,09:20,Sea-cave Smugglers' Run
+3,62,generalist,uncaring,12002,village_quest_start,50,20:45,nwe-v23-hazelmere
+3,62,generalist,uncaring,12002,journey_step_escort,50,20:45,
+3,62,generalist,uncaring,12002,journey_step_help,50,20:45,
+3,69,explorer,strict,12009,region_1,50,07:10,Honeybrook
+3,71,explorer,uncaring,12011,village_quest_start,50,14:18,ca-v22-frondthorpe

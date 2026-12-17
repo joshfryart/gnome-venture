@@ -743,3 +743,35 @@ world,bot,role,profile,seed,first,day,clock,detail
 0,9,explorer,strict,4009,journey_step_escort,46,10:20,
 0,10,explorer,lax,4010,calling_start,46,06:00,bloomcaller
 0,11,explorer,uncaring,4011,first_cheer_delivered,46,09:40,at Larkbrook
+0,19,trader,lax,4019,region_2,46,10:38,Larkbrook
+0,2,generalist,uncaring,4002,first_cheer_delivered,47,17:02,at Acornby
+0,17,mender,uncaring,4017,made_rope,47,12:53,rope-cattail
+0,11,explorer,uncaring,4011,made_rope,48,15:01,rope-cottongrass
+0,18,trader,strict,4018,mulched,48,11:20,
+0,5,gardener,uncaring,4005,compost_heap_fed,49,06:40,
+0,16,mender,lax,4016,first_lair,49,14:35,
+0,16,mender,lax,4016,entered_lair,49,14:35,Smokecap Caldera
+0,16,mender,lax,4016,lair_boss_beaten,49,14:35,boss-lm-ca-4-lair-smokecap-caldera
+0,1,generalist,lax,4001,village_quest_start,50,21:05,ca-v23-orchiddell
+0,1,generalist,lax,4001,journey_step_escort,50,21:25,
+0,2,generalist,uncaring,4002,village_quest_start,50,06:49,na-v42-snowcombe
+0,2,generalist,uncaring,4002,village_quest_step,50,10:12,na-v42-snowcombe
+0,1,generalist,lax,4001,calling_start,51,06:00,brewroot
+0,2,generalist,uncaring,4002,made_rope,51,14:40,rope-cottongrass
+0,18,trader,strict,4018,level_10,52,09:25,
+0,7,cook,lax,4007,built_tool_shed,54,14:20,
+0,7,cook,lax,4007,built_compost_bin,54,19:00,
+0,7,cook,lax,4007,built_beehive,54,19:00,
+0,8,cook,uncaring,4008,calling_start,54,06:00,bloomcaller
+0,16,mender,lax,4016,job_step_deliver,54,19:30,
+0,0,generalist,strict,4000,journey_step_deliver,55,10:25,
+0,0,generalist,strict,4000,journey_step_escort,55,10:25,
+0,6,cook,strict,4006,left_start_region,55,15:33,to region 2
+0,6,cook,strict,4006,region_2,55,15:33,Larkbrook
+0,6,cook,strict,4006,region_1,55,16:48,Poppyburrow
+0,7,cook,lax,4007,compost_heap_fed,55,06:30,
+0,17,mender,uncaring,4017,first_lair,56,12:50,
+0,17,mender,uncaring,4017,entered_lair,56,12:50,Smokecap Caldera
+0,17,mender,uncaring,4017,lair_boss_beaten,56,12:50,boss-lm-ca-4-lair-smokecap-caldera
+0,17,mender,uncaring,4017,journey_step_deliver,56,16:10,
+0,2,generalist,uncaring,4002,journey_step_escort,58,17:35,

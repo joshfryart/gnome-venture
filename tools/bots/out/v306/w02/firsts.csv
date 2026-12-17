@@ -706,3 +706,28 @@ world,bot,role,profile,seed,first,day,clock,detail
 2,46,mender,lax,8016,lair_boss_beaten,48,09:55,boss-lm-ca-4-lair-smokecap-caldera
 2,41,explorer,uncaring,8011,village_quest_start,49,07:20,nwe-v41-froststead
 2,54,townsfolk,strict,8024,region_5,49,06:39,Windbottom
+2,45,mender,strict,8015,journey_step_defeat,51,15:55,
+2,41,explorer,uncaring,8011,village_quest_step,52,09:30,nwe-v41-froststead
+2,54,townsfolk,strict,8024,pick_bought,52,06:30,"Mossbottom, from Windbottom"
+2,54,townsfolk,strict,8024,made_building-stone,52,13:40,building-stone-flint
+2,54,townsfolk,strict,8024,first_craft,52,13:40,building-stone
+2,54,townsfolk,strict,8024,job_step_hand_in,52,14:10,
+2,40,explorer,lax,8010,calling_start,53,06:00,rootwarden
+2,45,mender,strict,8015,job_step_finish,53,17:00,
+2,52,palkeeper,lax,8022,nap_refused,53,06:00,You are already rested: energy and health are full. Save the nap for later.
+2,54,townsfolk,strict,8024,journey_stage,53,09:44,chapter 22
+2,54,townsfolk,strict,8024,journey_stage_area2,53,09:44,chapter 22
+2,54,townsfolk,strict,8024,axe_bought,53,09:44,"Mossbottom, from The Maplewold Market"
+2,54,townsfolk,strict,8024,made_timber-plank,53,14:19,timber-plank-drift
+2,47,mender,uncaring,8017,journey_step_defeat,54,16:35,
+2,52,palkeeper,lax,8022,compost_heap_fed,55,13:20,
+2,54,townsfolk,strict,8024,made_rope,55,06:45,rope-cottongrass
+2,54,townsfolk,strict,8024,first_cheer_delivered,55,13:43,at Poppynook
+2,44,fighter,uncaring,8014,level_50,56,06:20,
+2,52,palkeeper,lax,8022,calling_start,56,06:00,seedkeeper
+2,41,explorer,uncaring,8011,first_cheer_delivered,57,12:05,at Cattailmere
+2,48,trader,strict,8018,left_start_region,57,12:16,to region 5
+2,48,trader,strict,8018,region_5,57,12:16,Windbottom
+2,55,townsfolk,lax,8025,calling_start,58,06:00,brewroot
+2,48,trader,strict,8018,region_1,59,09:30,Honeybrook
+2,58,homebody,lax,8028,built_beehive,59,08:30,
