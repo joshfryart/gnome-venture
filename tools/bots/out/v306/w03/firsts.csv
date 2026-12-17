@@ -749,3 +749,27 @@ world,bot,role,profile,seed,first,day,clock,detail
 3,62,generalist,uncaring,12002,journey_step_help,50,20:45,
 3,69,explorer,strict,12009,region_1,50,07:10,Honeybrook
 3,71,explorer,uncaring,12011,village_quest_start,50,14:18,ca-v22-frondthorpe
+3,74,fighter,uncaring,12014,stop_mended,50,14:40,Cloverholt
+3,64,gardener,lax,12004,region_1,51,13:10,Poppyburrow
+3,66,cook,strict,12006,built_tool_shed,51,06:00,
+3,69,explorer,strict,12009,region_2,51,14:20,Larkbrook
+3,69,explorer,strict,12009,journey_step_defeat,51,14:20,
+3,69,explorer,strict,12009,pick_bought,51,14:20,"Mossbottom, from Larkbrook"
+3,70,explorer,lax,12010,calling_start,51,06:00,bloomcaller
+3,60,generalist,strict,12000,journey_step_escort,52,18:25,
+3,62,generalist,uncaring,12002,first_cheer_delivered,52,09:35,at Thatchtop Tearoom
+3,63,gardener,strict,12003,calling_start,52,06:00,bloomcaller
+3,69,explorer,strict,12009,made_building-stone,52,08:15,building-stone
+3,69,explorer,strict,12009,first_craft,52,08:15,building-stone
+3,69,explorer,strict,12009,journey_stage,52,09:30,chapter 22
+3,69,explorer,strict,12009,journey_stage_area2,52,09:30,chapter 22
+3,69,explorer,strict,12009,axe_bought,52,09:30,"Mossbottom, from Larkbrook"
+3,69,explorer,strict,12009,made_timber-plank,52,09:45,timber-plank-oak
+3,62,generalist,uncaring,12002,made_rope,53,17:30,rope-cattail
+3,72,fighter,strict,12012,first_cheer_delivered,53,12:35,at Poppynook
+3,69,explorer,strict,12009,calling_start,54,06:00,bloomcaller
+3,70,explorer,lax,12010,village_quest_step,55,10:10,ca-v23-orchiddell
+3,71,explorer,uncaring,12011,calling_start,56,06:00,bloomcaller
+3,61,generalist,lax,12001,built_tool_shed,57,06:39,
+3,71,explorer,uncaring,12011,first_lair,57,08:30,
+3,71,explorer,uncaring,12011,entered_lair,57,08:30,Smokecap Caldera

@@ -65,3 +65,8 @@ world,bot,role,profile,seed,day,why,energy,petals,place,detail
 3,77,mender,uncaring,12017,49,left a trip that would not end,100,13527,Jaguar Root Caves,"trip delve, door leave, turns 43, still 40"
 3,68,cook,uncaring,12008,51,no useful action all day,65,936,The Maplewold Market,"requests 9, refusals 2"
 3,72,fighter,strict,12012,51,no useful action all day,279,4304,Larkden,"requests 7, refusals 2"
+3,77,mender,uncaring,12017,51,no useful action all day,106,13509,Jaguar Root Caves,"requests 10, refusals 1"
+3,78,trader,strict,12018,53,no useful action all day,66,3151,Honeybrook,"requests 9, refusals 1"
+3,64,gardener,lax,12004,57,no useful action all day,73,424,Larkbrook,"requests 7, refusals 1"
+3,78,trader,strict,12018,57,no useful action all day,66,3968,Poppyburrow,"requests 8, refusals 1"
+3,70,explorer,lax,12010,58,no useful action all day,86,1553,Orchiddell,"requests 12, refusals 2"

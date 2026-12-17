@@ -60,3 +60,5 @@ world,bot,role,profile,seed,day,why,energy,petals,place,detail
 0,9,explorer,strict,4009,58,no useful action all day,97,5892,Jaguar Root Caves,"requests 10, refusals 1"
 0,17,mender,uncaring,4017,58,no useful action all day,120,14959,Market of a Thousand Chilies,"requests 6, refusals 2"
 0,1,generalist,lax,4001,59,no useful action all day,81,2095,Orchiddell,"requests 12, refusals 1"
+0,4,gardener,lax,4004,60,no useful action all day,74,1670,Meadowmere,"requests 10, refusals 2"
+0,9,explorer,strict,4009,59,left a trip that would not end,100,6703,Jaguar Root Caves,"trip delve, door leave, turns 41, still 40"
