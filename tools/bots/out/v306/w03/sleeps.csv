@@ -1151,3 +1151,15 @@ world,bot,role,profile,seed,day,how,bed_minute,bed_clock,energy_before,energy_ma
 3,69,explorer,strict,12009,58,inn_pay,950,15:50,81,81,A proper bed. A new day: energy full. Day 59  06:00 (+14 h 10 min) · ⚡ 81 → 81 (+0),100,81,81,ok
 3,70,explorer,lax,12010,58,inn_chores,360,06:00,86,86,You swept and stacked all evening  then slept well. A new day: energy full. Day 59  06:00 ,100,86,86,ok
 3,71,explorer,uncaring,12011,58,inn_pay,1015,16:55,75,81,A proper bed. A new day: energy full. Day 59  06:00 (+13 h 5 min) · ⚡ 75 → 81 (+6) · ❤️ +4,100,81,81,ok
+3,72,fighter,strict,12012,58,inn_pay,1245,20:45,302,330,A proper bed. A new day: energy full. Day 59  06:00 (+9 h 15 min) · ⚡ 302 → 330 (+28),100,330,330,ok
+3,73,fighter,lax,12013,58,inn_pay,1505,01:05,435,520,A short night in a proper bed. A new day  with about 81% of a full rest. Day 59  06:00 (+4,81,435,435,ok
+3,74,fighter,uncaring,12014,58,inn_pay,1065,17:45,150,233,A proper bed. A new day: energy full. Day 59  06:00 (+12 h 15 min) · ⚡ 150 → 233 (+83) · ❤,100,233,233,ok
+3,75,mender,strict,12015,58,inn_pay,1097,18:17,125,135,A proper bed. A new day: energy full. Day 59  06:00 (+11 h 43 min) · ⚡ 125 → 135 (+10),100,135,135,ok
+3,76,mender,lax,12016,58,inn_pay,875,14:35,109,115,A proper bed. A new day: energy full. Day 59  06:00 (+15 h 25 min) · ⚡ 109 → 115 (+6) · ❤️,100,115,115,ok
+3,77,mender,uncaring,12017,58,inn_pay,360,06:00,111,111,A proper bed. A new day: energy full. Day 59  06:00 (+24 h) · ⚡ 111 → 111 (+0),100,111,111,ok
+3,78,trader,strict,12018,58,inn_pay,861,14:21,46,66,A proper bed. A new day: energy full. Day 59  06:00 (+15 h 39 min) · ⚡ 46 → 66 (+20) · ❤️ ,100,66,66,ok
+3,79,trader,lax,12019,58,inn_pay,956,15:56,53,66,A proper bed. A new day: energy full. Day 59  06:00 (+14 h 4 min) · ⚡ 53 → 66 (+13) · ❤️ +,100,66,66,ok
+3,60,generalist,strict,12000,59,inn_pay,535,08:55,91,91,A proper bed. A new day: energy full. Day 60  06:00 (+21 h 5 min) · ⚡ 91 → 91 (+0),100,91,91,ok
+3,61,generalist,lax,12001,59,inn_pay,540,09:00,72,72,A proper bed. A new day: energy full. Day 60  06:00 (+21 h) · ⚡ 72 → 72 (+0),100,72,72,ok
+3,62,generalist,uncaring,12002,59,home_sleep,960,16:00,0,78,You sleep soundly. A new day: energy full. Day 60  06:00 (+14 h) · ⚡ 0 → 78 (+78) · ❤️ +42,100,78,78,ok
+3,63,gardener,strict,12003,59,inn_pay,1065,17:45,82,84,A proper bed. A new day: energy full. Day 60  06:00 (+12 h 15 min) · ⚡ 82 → 84 (+2),100,84,84,ok
