@@ -774,3 +774,7 @@ world,bot,role,profile,seed,first,day,clock,detail
 3,71,explorer,uncaring,12011,first_lair,57,08:30,
 3,71,explorer,uncaring,12011,entered_lair,57,08:30,Smokecap Caldera
 3,74,fighter,uncaring,12014,first_cheer_delivered,57,09:00,at Poppynook
+3,66,cook,strict,12006,built_compost_bin,58,06:45,
+3,66,cook,strict,12006,compost_heap_fed,58,06:45,
+3,62,generalist,uncaring,12002,pantry_added,59,12:50,
+3,71,explorer,uncaring,12011,village_quest_step,59,15:45,ca-v22-frondthorpe

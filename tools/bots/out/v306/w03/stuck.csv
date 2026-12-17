@@ -71,3 +71,5 @@ world,bot,role,profile,seed,day,why,energy,petals,place,detail
 3,78,trader,strict,12018,57,no useful action all day,66,3968,Poppyburrow,"requests 8, refusals 1"
 3,70,explorer,lax,12010,58,no useful action all day,86,1553,Orchiddell,"requests 12, refusals 2"
 3,77,mender,uncaring,12017,58,no useful action all day,111,13763,Jaguar Root Caves,"requests 8, refusals 1"
+3,64,gardener,lax,12004,60,no useful action all day,78,737,Maizehollow Market,"requests 8, refusals 1"
+3,70,explorer,lax,12010,60,no useful action all day,86,1373,Flintcove,"requests 8, refusals 2"
