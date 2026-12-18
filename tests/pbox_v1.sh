@@ -40,6 +40,7 @@ install() {   # install, register sprout, onboard: on the server at $1 with the 
   db "UPDATE users SET energy=100, tour_step=99 WHERE username='sprout'" >/dev/null
   db "INSERT OR REPLACE INTO settings (name,value) VALUES ('pfight_open','1')" >/dev/null; db "INSERT OR REPLACE INTO settings (name,value) VALUES ('pfight_mode','board')" >/dev/null
   db "INSERT OR REPLACE INTO settings (name,value) VALUES ('pfight_v1','0')" >/dev/null; db "INSERT OR REPLACE INTO settings (name,value) VALUES ('pfight_intro','0')" >/dev/null   # 2.7.57: v1 and the intro card are on by default; this suite starts from v1 Off
+  db "INSERT OR REPLACE INTO settings (name,value) VALUES ('pfight_table','0'), ('pfight_table_3008','1')" >/dev/null   # 3.0.08: the puzzle table look is on by default; this suite checks the plain v1 board (the table look has pftable, pftable_layout)
   BASE=$B; GAME=$G
 }
 echo "== static: JS syntax, the built fork, php -l"

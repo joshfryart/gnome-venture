@@ -36,6 +36,7 @@ install() {   # install, register sprout, onboard: on the server at $1 with the 
 install "$BASE" "$GAME"
 db "INSERT OR REPLACE INTO settings (name,value) VALUES ('pfight_v1','1')" >/dev/null
 db "INSERT OR REPLACE INTO settings (name,value) VALUES ('pfight_intro','0')" >/dev/null   # 2.7.57: the first-time intro card would cover the board
+db "INSERT OR REPLACE INTO settings (name,value) VALUES ('pfight_table','0'), ('pfight_table_3008','1')" >/dev/null   # 3.0.08: the puzzle table look is on by default; this suite checks the plain v1 board (the table look has pftable, pftable_layout)
 db "UPDATE users SET level=12 WHERE username='sprout'" >/dev/null
 echo "== charm pieces and the end of the fight (browser)"
 if [ -d /opt/node-tools/node_modules/playwright ] || node -e "require('playwright')" 2>/dev/null; then
