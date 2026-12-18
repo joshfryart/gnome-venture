@@ -8689,6 +8689,7 @@ body.game:has(.fightscene) .toasts .prizebox, body.game:has(.fightscene) .toasts
 body.game:has(.fightscene) .toasts.phone { right: 8px; left: auto; width: min(70vw, 300px); }
 .toasts.toasts-top { top: calc(var(--hdr) + 8px); bottom: auto; }
 .toasts.toasts-tiny { width: min(56vw, 240px); font-size: 12px; gap: 3px; }
+body.game:has(svg.tmbg) .toasts.toasts-tiny, body.game:has(.fightscene) .toasts.toasts-tiny { width: min(56vw, 240px); }   /* 3.0.07: the map and fight-scene rules above (300 px) out-ranked the tiny toasts while a fight scene was up */
 .toasts.toasts-tiny .flash, .toasts.toasts-tiny .prizebox, .toasts.toasts-tiny .newpages { padding: 4px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .toasts.toasts-tiny .prizebox ul, .toasts.toasts-tiny .pzbig, .toasts.toasts-tiny .pzicon { display: none; }
 /* 2.7.xx: the puzzle piece a wearable gives, on its shop sheet (a 132x92 picture shown at 2x; never wider than the sheet) */

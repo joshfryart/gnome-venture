@@ -1486,11 +1486,15 @@
   var NOSKIP = 'button, a, input, select, textarea, label, summary, [role="button"], [role="dialog"], #pf-hand, .pf-tray, .pf-tile, #pf-inspect, .pfv-pop, .pfb-zoom, #pf-opts, .pf-heldrow, #pf-plan';
   var skipEat = false, skipEatT = 0, skipDown = null;
   function skipNow() { if (!playing) return; try { root.dispatchEvent(new CustomEvent('pfv-skip')); } catch (e) {} stopPlay(true); }
+  /** 3.0.07: true while the opt-in table look is due on this fight (its settings block is on the page, or it has marked the root) and has neither built its stage nor given up */
+  function tableWait() { if (root.classList.contains('pft-built')) return false; if (root.classList.contains('pf-table')) return true; return !!document.getElementById('pft-cfg') && !root.dataset.pft; }
+  var tableGaveUp = false;
   function maybeReplay() {
     var P = window.PFParts;
     if (replayed || playing) return;
     if (!data.replay || !data.replay.length || !willReplay) { replayed = true; showGone = false; hideSpawn = false; revealAllChips(); return; }
     if (data.parts && !(P && P.ok) && !forceReplay) return;   // wait for the art so the pieces are there to light up (but not for ever)
+    if (tableWait() && !tableGaveUp) return;   // 3.0.07: the table look (pftable.js) is still building its stage: a replay started now threw pieces onto a board that was not there yet (slow phone); 'pft-built' / 'pft-off' on the root, or 9 s, start it
     try { window.sessionStorage.setItem(replayKey, '1'); } catch (e) {}
     replayed = true; playing = true; fxOn = false; root.classList.add('pf-playing');
     if (skipBtn) skipBtn.hidden = false;
@@ -1508,17 +1512,24 @@
         if (side === 'foe') tt += BAN;
       }
       playTimers.push(setTimeout(function () {
-        if (ev.note === 'quick') { var nx = data.replay[k + 1], qp = nx && nx.id ? pieceById(nx.id) : null; if (qp) setQuickAim({ x: qp.x, y: qp.y, n: qp.n || nx.n, t: qp.t || nx.t, v: nx.v }); }
+        if (ev.note === 'quick') { var nx = data.replay[k + 1], qp = nx && nx.id ? pieceById(nx.id) : null; if (qp) setQuickAim({ x: qp.x, y: qp.y, n: qp.n || nx.n || 'a piece', t: qp.t || nx.t || '', v: nx.v !== undefined && nx.v !== null ? nx.v : (qp.v !== undefined && qp.v !== null ? qp.v : '') }); }   // 3.0.07: the replay event can carry no value: the piece's own (was 'undefined' on the marker and chip)
         else if (ev.id) setQuickAim(null);
         if ((ev.ta || ev.by) === 'foe') aimHide = true;   // its aim was on the board while its banner showed
-        if (ev.cs && ev.rid && hiddenIds[ev.rid]) { delete hiddenIds[ev.rid]; revealId = ev.rid; render(); revealId = null; pfaPlace(ev.rid, step); }   // next release: the placed piece appears when its chain starts, even when other pieces of the chain (environment, guard, trick) fire before it
-        if (ev.id && hiddenIds[ev.id]) { delete hiddenIds[ev.id]; revealId = ev.id; render(); revealId = null; pfaPlace(ev.id, step); }   // its piece is put down now, then it scores
+        var landed = false;   // 3.0.07: a piece put down in this step
+        if (ev.cs && ev.rid && hiddenIds[ev.rid]) { landed = true; delete hiddenIds[ev.rid]; revealId = ev.rid; render(); revealId = null; pfaPlace(ev.rid, step); }   // next release: the placed piece appears when its chain starts, even when other pieces of the chain (environment, guard, trick) fire before it
+        if (ev.id && hiddenIds[ev.id]) { landed = true; delete hiddenIds[ev.id]; revealId = ev.id; render(); revealId = null; pfaPlace(ev.id, step); }   // its piece is put down now, then it scores
         Array.prototype.forEach.call(boardEl.querySelectorAll('.pfb-scoring'), function (c) { c.classList.remove('pfb-scoring'); });
         stepNote = ev.ln || ''; envStep(ev); pfaStep(ev, step);   // 2.7.55 piece effects: started here, they never add a timer
+        var score = function () {
         if (ev.id) { var c = boardEl.querySelector('.pfb-cell[data-id="' + ev.id + '"]'); if (c) c.classList.add('pfb-scoring'); if (c && ev.strike) { c.classList.add('pfv-struck'); var sk = c; setTimeout(function () { sk.classList.remove('pfv-struck'); }, 900); } var pc = pieceById(ev.id); if (pc && ev.env !== 'place') { picked = ev.id; if (!dockOn) showText(pc.n, pieceInfo(pc), pc); } }
         revealChip(k);
         if (ev.bar !== null && ev.bar !== undefined) setBar(ev.bar, data.barmax); if (ev.fh !== null && ev.fh !== undefined) setFh(ev.fh, data.fhmax); if (ev.hp !== null && ev.hp !== undefined) setHp(ev.hp);
         setGuard(ev.g); setFoeGuard(ev.fg);
+        };
+        /* 3.0.07: with the table look the piece put down this step is thrown and lands about 0.4 s later (pftable.js slam); its score, the bars and its numbers wait for the landing
+           (they showed while it was still in the air). Same step length: the wait comes out of the step, never past 60 % of it; skip and stopPlay drop it (playTimers). */
+        var wait = landed && root.classList.contains('pft-built') && !pfaRm() ? Math.min(400, Math.round(step * 0.6)) : 0;
+        if (wait) playTimers.push(setTimeout(function () { if (playing) score(); }, wait)); else score();
       }, tt));
       tt += step;
     });
@@ -1662,6 +1673,8 @@
   window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
   if (window.__pfbOff) window.__pfbOff();   // a swapped-in copy of this script: let go of the old one's listeners and timer
   document.addEventListener('pfparts-ready', render);
+  root.addEventListener('pft-built', render); root.addEventListener('pft-off', render);   // 3.0.07: the table look is ready (or off): a replay that waited for it starts
+  setTimeout(function () { if (!replayed && !playing && tableWait()) { tableGaveUp = true; render(); } }, 9000);   // the table never came: play the replay on the plain board
   setTimeout(function () { if (!replayed && !playing) { forceReplay = true; render(); } }, 4000);   // the art never came: play the replay with the plain pieces
   v1Boot();
   window.__pfbOff = function () { v1Off(); document.removeEventListener('pfparts-ready', render); window.removeEventListener('resize', fan); clearInterval(glowTimer); clearTimeout(hintTimer); playTimers.forEach(clearTimeout); };

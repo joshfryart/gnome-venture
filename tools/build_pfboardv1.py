@@ -205,6 +205,32 @@ rep("    var avail = handEl.clientWidth, w = vis[0].offsetWidth || 112, m = wind
 # --- 2.9.89: a skip by the player (a tap on the fight, Skip, speed set to skip) goes through skipNow(), which tells the table look (the 'pfv-skip' event) before the replay stops
 rep("  function maybeReplay() {", '  /** 2.9.89 (owner): a skip by the player (a tap on the fight, Skip, speed set to skip): the replay jumps to the turn\'s end state. Nothing is posted and no state changes: the page already holds it.\n      The event lets the table look (assets/pftable.js) finish or drop its throws at once. A control (End turn, Undo, the hand, the piece card, Skip, zoom) is not a skip tap. */\n  var NOSKIP = \'button, a, input, select, textarea, label, summary, [role="button"], [role="dialog"], #pf-hand, .pf-tray, .pf-tile, #pf-inspect, .pfv-pop, .pfb-zoom, #pf-opts, .pf-heldrow, #pf-plan\';\n  var skipEat = false, skipEatT = 0, skipDown = null;\n  function skipNow() { if (!playing) return; try { root.dispatchEvent(new CustomEvent(\'pfv-skip\')); } catch (e) {} stopPlay(true); }\n  function maybeReplay() {')
 rep("  if (skipBtn) skipBtn.addEventListener('click', function () { stopPlay(true); });", "  if (skipBtn) skipBtn.addEventListener('click', function () { skipNow(); });")
+# --- 3.0.07 combat fixes (fight-bugs pass): quick-aim value, replay waits for the table look, a thrown piece scores when it lands
+rep("if (qp) setQuickAim({ x: qp.x, y: qp.y, n: qp.n || nx.n, t: qp.t || nx.t, v: nx.v }); }",
+    "if (qp) setQuickAim({ x: qp.x, y: qp.y, n: qp.n || nx.n || 'a piece', t: qp.t || nx.t || '', v: nx.v !== undefined && nx.v !== null ? nx.v : (qp.v !== undefined && qp.v !== null ? qp.v : '') }); }   // 3.0.07: the replay event can carry no value: the piece's own (was 'undefined' on the marker and chip)")
+rep("    if (data.parts && !(P && P.ok) && !forceReplay) return;   // wait for the art so the pieces are there to light up (but not for ever)\n",
+    "    if (data.parts && !(P && P.ok) && !forceReplay) return;   // wait for the art so the pieces are there to light up (but not for ever)\n    if (tableWait() && !tableGaveUp) return;   // 3.0.07: the table look (pftable.js) is still building its stage: a replay started now threw pieces onto a board that was not there yet (slow phone); 'pft-built' / 'pft-off' on the root, or 9 s, start it\n")
+rep("  function maybeReplay() {\n",
+    "  /** 3.0.07: true while the opt-in table look is due on this fight (its settings block is on the page, or it has marked the root) and has neither built its stage nor given up */\n  function tableWait() { if (root.classList.contains('pft-built')) return false; if (root.classList.contains('pf-table')) return true; return !!document.getElementById('pft-cfg') && !root.dataset.pft; }\n  var tableGaveUp = false;\n  function maybeReplay() {\n")
+rep("  document.addEventListener('pfparts-ready', render);\n",
+    "  document.addEventListener('pfparts-ready', render);\n  root.addEventListener('pft-built', render); root.addEventListener('pft-off', render);   // 3.0.07: the table look is ready (or off): a replay that waited for it starts\n  setTimeout(function () { if (!replayed && !playing && tableWait()) { tableGaveUp = true; render(); } }, 9000);   // the table never came: play the replay on the plain board\n")
+rep("        if (ev.cs && ev.rid && hiddenIds[ev.rid]) { delete hiddenIds[ev.rid];",
+    "        var landed = false;   // 3.0.07: a piece put down in this step\n        if (ev.cs && ev.rid && hiddenIds[ev.rid]) { landed = true; delete hiddenIds[ev.rid];")
+rep("        if (ev.id && hiddenIds[ev.id]) { delete hiddenIds[ev.id];",
+    "        if (ev.id && hiddenIds[ev.id]) { landed = true; delete hiddenIds[ev.id];")
+rep("""        if (ev.id) { var c = boardEl.querySelector('.pfb-cell[data-id="' + ev.id + '"]'); if (c) c.classList.add('pfb-scoring');""",
+    """        var score = function () {
+        if (ev.id) { var c = boardEl.querySelector('.pfb-cell[data-id="' + ev.id + '"]'); if (c) c.classList.add('pfb-scoring');""")
+rep("""        setGuard(ev.g); setFoeGuard(ev.fg);
+      }, tt));
+      tt += step;""", """        setGuard(ev.g); setFoeGuard(ev.fg);
+        };
+        /* 3.0.07: with the table look the piece put down this step is thrown and lands about 0.4 s later (pftable.js slam); its score, the bars and its numbers wait for the landing
+           (they showed while it was still in the air). Same step length: the wait comes out of the step, never past 60 % of it; skip and stopPlay drop it (playTimers). */
+        var wait = landed && root.classList.contains('pft-built') && !pfaRm() ? Math.min(400, Math.round(step * 0.6)) : 0;
+        if (wait) playTimers.push(setTimeout(function () { if (playing) score(); }, wait)); else score();
+      }, tt));
+      tt += step;""")
 out = os.path.join(R, 'game/assets/pfboardv1.js')
 if '--check' in sys.argv:
     sys.exit(0 if open(out, encoding='utf-8').read() == s else 'build_pfboardv1: game/assets/pfboardv1.js is not what the build gives (run tools/build_pfboardv1.py)')

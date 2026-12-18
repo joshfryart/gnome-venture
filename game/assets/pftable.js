@@ -30,13 +30,15 @@
       var sc = document.createElement('script'); sc.src = js.shift(); sc.async = false; sc.onload = next; sc.onerror = function () { clearTimeout(t); done(); }; document.head.appendChild(sc);
     })();
   }
+  /* 3.0.07: the v1 board waits for the stage before it starts a replay (pfboardv1.js tableWait): tell it when the stage is up, or will not come */
+  function tell(root, name) { try { root.dispatchEvent(new CustomEvent(name)); } catch (e) {} }
   function init(root) {
     root.dataset.pft = '1'; root.classList.add('pf-table');
     var tries = 0;
     needEngine(function wait() {
       if (!root.isConnected) return;
-      if (!root.querySelector('.pfv-bwrap') || !root.querySelector('.pfb-world') || !root.querySelector('.pfc-top')) { if (tries++ < 100) setTimeout(wait, 50); else root.classList.remove('pf-table'); return; }   // never leave the fight hidden: after 5 s the plain v1 board stays
-      try { build(root); } catch (e) { root.classList.remove('pf-table'); try { console.warn('pftable: off for this fight', e); } catch (x) {} }
+      if (!root.querySelector('.pfv-bwrap') || !root.querySelector('.pfb-world') || !root.querySelector('.pfc-top')) { if (tries++ < 100) setTimeout(wait, 50); else { root.classList.remove('pf-table'); tell(root, 'pft-off'); } return; }   // never leave the fight hidden: after 5 s the plain v1 board stays
+      try { build(root); tell(root, 'pft-built'); } catch (e) { root.classList.remove('pf-table'); tell(root, 'pft-off'); try { console.warn('pftable: off for this fight', e); } catch (x) {} }
     });
   }
   function el(tag, cls) { var e = document.createElement(tag); if (cls) e.className = cls; return e; }
@@ -510,7 +512,7 @@
   /* 2.9.98: pfb-gone alone means "leaves later this turn, still standing" (pfboardv1.js keeps such a piece on the board until its step). It was read as leaving, so every such piece
      faded out at the first frame of the replay and came back at its use-up step. Leaving is pfv-used (used up at its step), pfv-fades (an environment piece's rounds are up) and
      pfb-leaving (the end of the replay). An environment piece that arrives (pfv-envin) grows in. */
-  function fxOf(c) { var l = c.classList; return l.contains('pfv-used') ? 'used' : l.contains('pfb-leaving') ? 'leave' : l.contains('pfv-fades') ? 'fades' : l.contains('pfb-scoring') ? 'score' : l.contains('pfv-struck') ? 'struck' : l.contains('pfv-envin') ? 'envin' : ''; }
+  function fxOf(c) { var l = c.classList; return l.contains('pfv-used') ? 'used' : l.contains('pfb-leaving') ? 'leave' : l.contains('pfv-fades') ? 'fades' : l.contains('pfv-struck') ? 'struck' : l.contains('pfb-scoring') ? 'score' : l.contains('pfv-envin') ? 'envin' : ''; }
   function fxFor(S, c) {   // a piece that has faded stays faded until its cell goes (the v1 board redraws the cell without the class at the next step: it came back)
     var id = c.dataset.id, f = fxOf(c); S.faded = S.faded || {};
     if (id && (f === 'fades' || f === 'used')) S.faded[id] = f; else if (id && S.faded[id]) f = S.faded[id];

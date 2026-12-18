@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.0.07 (2026-12-18)
+- **Puzzle Combat fixes** (Josh, 2026-12-18: "fix combat open bugs"; the open list in `claude/todo.md`, section B).
+  - **Quick aim showed "undefined".** When a creature with Quick plays its second piece, the aim marker and the aim chip read the value from the replay step, which can carry none; they now fall back to the piece's own value and name (`tools/build_pfboardv1.py`, generated `pfboardv1.js`).
+  - **The replay waits for the table look** (setting `pfight_table`). On a slow phone the turn's replay could start before `pftable.js` had built its stage, so pieces were thrown at a board that was not there yet. The v1 board now waits until the stage says it is built (`pft-built`) or gave up (`pft-off`), at most 9 s, then plays on the plain board (`tableWait()`).
+  - **A thrown piece scores when it lands.** With the table look, a piece put down in a replay step is thrown and lands about 0.4 s later; its score glow, the bars and the numbers showed while it was still in the air. They now wait for the landing (at most 60% of the step; the step lengths are unchanged; skip still jumps to the end).
+  - **A struck piece shakes instead of glowing.** On the table look a piece the creature strikes had both the score and the struck class and showed the score glow (the fire pulse); struck now wins (`pftable.js` `fxOf`).
+  - **Tiny toasts stay tiny in a fight.** `.toasts-tiny` (240 px) was out-ranked by the fight-scene and map toast rules (300 px); it now wins there too (`style.css`).
+  - **Landscape fight pop-up rules apply again.** A stray `}` in `dock.css` (after the status plate rules) made the browser drop the next block: the Trail's Wander fight pop-up on a phone held sideways (full width above the rail, anchored to both edges). Removed. A second stray `}` later in `dock.css` (before the 2.8.05 Puzzle Pals book rules) is left as it was (Puzzles, not combat): Josh's call.
+  - Already done before this release: the fox too big in the fight header on a phone (fixed 2026-12-11, `fcf60e590`, shots in `claude/fox-fix-shots/`).
+  - Not tested in a browser here (no browser in this workspace); CI's browser suites (`pftable`, `pfstage`) run on the branch. Not checked on a real phone.
+
 ## 3.0.06 (2026-12-17)
 - **Pal shop shifts.** A pal can mind the NPC shop of a town where you have started mending (any of Repairs, Larder or Cheer above 0) and earns Petals: a new "Work a shop" job on the Pal Jobs page, 1, 3 or 8 hours, one pal a town. Built into the station framework (job kind station, tool `shop`, target `shop:<town>`), so settle, recall (half the pay so far, from 10%) and collect work as for any shift; it counts toward `pj_stations_per_day` and has its own cap `pj_shop_per_day` (2). Pay per hour = `pj_shop_base` (6) + mending points (sum of the three bars, 0 to 300) x `pj_shop_mend` (3) / 100, then +`pj_shop_level_pct` (3) % per pal Crafting level above 1; an 8 h shift pays about 55 to 150 Petals. Pal earns `pj_shop_xp_hour` (4) Crafting XP an hour. Test `tests/pal_shop.sh` (in CI); bots try it (`tools/bots/COVERAGE.md`).
   - Bot run v306 (80 bots, 60 days): 445 shop shifts, about 120 Petals each; palkeepers earned about 58 Petals a day from shops, generalists and homebodies about 35.
