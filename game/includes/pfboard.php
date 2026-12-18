@@ -2609,12 +2609,15 @@ function pfb_end_round(array &$s): void
     pfb_intent($s);
 }
 
-/** Pass the turn with nothing to place (no piece fits anywhere): the creature moves, the round ends. */
-function pfb_pass(array &$s, int $turn): array
+/** Pass the turn with nothing to place (no piece fits anywhere): the creature moves, the round ends.
+ *  $canPlay: the same hook as pfb_play; a piece it refuses (3.0.08: a Snack when you are not hurt or have nothing to eat) does not count as one that fits,
+ *  so the old board (no free pass) cannot lock you in a turn where only that piece fits. */
+function pfb_pass(array &$s, int $turn, ?callable $canPlay = null): array
 {
     if ($s['over'] || $turn !== $s['turn']) return ['ev' => [], 'err' => $s['over'] ? 'The fight is over.' : 'stale'];
     if (!empty($s['start'])) return ['ev' => [], 'err' => 'Pick your start piece first.'];
     if (!pfb_v1r($s, 'freepass')) foreach ($s['me']['hand'] as $i => $t) {   // 2.6.95: passing is free in a new fight
+        if ($canPlay && $canPlay($t) !== null) continue;   // 3.0.08: a piece you may not play does not block a pass
         if (pfb_cells($s, $t)) return ['ev' => [], 'err' => 'You still have a piece that fits somewhere.'];
         if (pfb_can_flip($s, $i)) { $ft = $t; if (!empty($ft['flip'])) unset($ft['flip']); else $ft['flip'] = true; if (pfb_cells($s, $ft)) return ['ev' => [], 'err' => 'You still have a piece that fits somewhere when you flip it.']; }   // v1
     }

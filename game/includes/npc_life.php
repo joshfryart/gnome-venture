@@ -113,12 +113,6 @@ function ensure_npc_lives(): void
                 'activity' => 'visiting', 'days' => $rest['days'], 'start_hour' => $from, 'end_hour' => ($from + 2) % 24]);
         }
     }
-    // The travelling merchant can turn up as a random event too
-    if (!q_val("SELECT 1 FROM random_events WHERE slug = 'merchant'")) {
-        db_insert('random_events', ['slug' => 'merchant', 'weight' => 5, 'kind' => 'click', 'effect' => 'merchant', 'icon' => '🐢',
-            'title' => 'Tobias Trundle, travelling merchant!', 'text' => '“Psst! A rare seed, gnome? Just for you, a special price…” He opens a little drawer in his shell.',
-            'button' => '', 'active' => 1]);
-    }
 }
 
 /** NPCs at a town place right now (shopkeepers on their break, plus a traveller on the Green). */

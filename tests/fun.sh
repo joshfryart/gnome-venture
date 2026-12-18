@@ -9,16 +9,10 @@ C=/tmp/fun-ck; rm -f $C; curl -s -c $C -b $C $BASE/login.php > /tmp/f.html; curl
 SID=$(db "SELECT id FROM users WHERE username='sprout'"); dbx "UPDATE expeditions SET status='done' WHERE user_id=$SID"; dbx "UPDATE users SET tour_step=0, energy=30, coins=500 WHERE id=$SID"
 P=$(db "SELECT active_plot_id FROM users WHERE id=$SID"); PL=$(db "SELECT id FROM plants WHERE slug='pumpkin'")
 dbx "UPDATE plot_tiles SET tilled=1, method='till', plant_id=$PL, planted_at=datetime('now'), growth_seconds=0, growth_updated_at=datetime('now'), last_watered=datetime('now'), weeds=40 WHERE plot_id=$P AND y=0"
-dbx "UPDATE settings SET value='2' WHERE name='event_chance'"; dbx "INSERT OR IGNORE INTO settings (name,value) VALUES ('event_cooldown_minutes','0'),('event_daily_max','1000')"; dbx "UPDATE settings SET value='0' WHERE name='event_cooldown_minutes'"; dbx "UPDATE settings SET value='1000' WHERE name='event_daily_max'"
-echo "== nine new events"
-for ev in fairy-ring bee fireflies moonlit rainbow weather-vane caterpillar puddle-hat riddle; do
-  dbx "UPDATE random_events SET weight = CASE WHEN slug='$ev' THEN 10 ELSE 0 END"
-  for i in $(seq 25); do curl -s -b $C -c $C $BASE/inventory.php > /tmp/f.html; grep -q 'class="eventbox' /tmp/f.html && break; done
-  if grep -q 'eventbox waiting' /tmp/f.html; then T=$(grep -o 'name="token" value="[a-f0-9]*"' /tmp/f.html | head -1 | sed 's/.*value="//; s/"//'); CH=$(grep -o 'name="choice" value="[^"]*"' /tmp/f.html | head -1 | sed 's/.*value="//; s/"//')
-    R=$(grep -oE 'class="riddle"><i>[^<]*' /tmp/f.html | sed 's/.*<i>//'); curl -s -b $C -c $C -X POST $BASE/event.php --data-urlencode "csrf=$(csrf /tmp/f.html)" -d token=$T -d choice=$CH -d back=inventory.php -o /dev/null; curl -s -b $C -c $C $BASE/inventory.php > /tmp/f.html; [ -n "$R" ] && echo "  (riddle: $R)"; fi
-  echo "  $ev: $(grep -oE 'evtitle">[^<]*' /tmp/f.html | head -1 | sed 's/.*">//') → $(grep -oE '<li>[^<]*' /tmp/f.html | sed 's/<li>//' | head -3 | tr '\n' ';')"
-done
-dbx "UPDATE random_events SET weight=10"; dbx "UPDATE settings SET value='100000' WHERE name='event_chance'"
+echo "== random page-view events are gone (3.0.08): 25 page views, no event box"
+n=0; for i in $(seq 25); do curl -s -b $C -c $C $BASE/inventory.php | grep -q 'class="eventbox' && n=$((n+1)); done; echo "  event boxes: $n"; [ "$n" = 0 ] || echo "FAIL an event box showed"
+# the old event flags still work when set (fairy ring, bee, fireflies, sale), so the steps below set them directly
+dbx "UPDATE users SET ev_harvest_bonus=2, ev_quickwalk=1, ev_sale_until=datetime('now','+1 hour') WHERE id=$SID"; dbx "UPDATE plot_tiles SET bonus_yield=1 WHERE plot_id=$P AND x=0 AND y=0"
 echo "  flags: $(db "SELECT 'harvest+'||ev_harvest_bonus||' quickwalk '||ev_quickwalk||' gather '||(ev_gather_until > datetime('now'))||' sale '||(ev_sale_until > datetime('now')) FROM users WHERE id=$SID") · bee tiles: $(db "SELECT COUNT(*) FROM plot_tiles WHERE plot_id=$P AND bonus_yield > 0") · weeds left: $(db "SELECT MAX(weeds) FROM plot_tiles WHERE plot_id=$P")"
 echo "== sale price at Twigg's: $(php -r 'chdir("'$GAME'"); $_SERVER["HTTP_HOST"]="x"; require "includes/bootstrap.php"; require_once "includes/world.php"; $u=q_one("SELECT * FROM users WHERE username=\"sprout\""); echo shop_price($u, 100, 15); q("UPDATE users SET ev_sale_until=NULL WHERE id=?",[$u["id"]]); echo " (normal ", shop_price(q_one("SELECT * FROM users WHERE id=?",[$u["id"]]), 100, 15), ")";')"
 echo "== fireflies walk: "; HOME=$(db "SELECT home_village_id FROM users WHERE id=$SID"); dbx "UPDATE users SET location_id=$HOME, ev_quickwalk=1 WHERE id=$SID"; R=$(db "SELECT id FROM routes WHERE kind='road' AND (a_id=$HOME OR b_id=$HOME) LIMIT 1"); E0=$(db "SELECT energy FROM users WHERE id=$SID")

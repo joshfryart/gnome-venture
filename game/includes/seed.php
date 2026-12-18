@@ -80,7 +80,7 @@ function seed_starter_content(): void
     require_once __DIR__ . '/account.php';
     ensure_launch();      // privacy page
     require_once __DIR__ . '/events.php';
-    ensure_events();      // random events
+    ensure_events();      // the Puddle Hat and Pretty Feather items
     require_once __DIR__ . '/crafting.php';
     ensure_crafts();
     require_once __DIR__ . '/hired_help.php';

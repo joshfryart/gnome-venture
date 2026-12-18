@@ -39,7 +39,6 @@ function page_header(string $title, bool $admin = false): void
     $eventHtml = '';
     if ($u && !$onboarding && !$admin) {
         require_once __DIR__ . '/events.php';
-        if (!is_post() && !tour_active($u)) maybe_random_event($u);   // rare little surprises (v0.7.19)
         $eventHtml = event_box_html();
     }
     if (!$admin && $tourStep > 0 && isset(TOUR_PAGES[$page]) && !($page === 'gnome.php' && !empty($GLOBALS['gv_today_page']))) {   // the home page's TODAY tab is not "meeting your gnome"; its MY GNOME tab is

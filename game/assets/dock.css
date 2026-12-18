@@ -1193,7 +1193,6 @@ body.dock-rail .dockroot .dk-msg { bottom: 42px; }
   body.dock-on .pfight.pf-v1 .pfv-pair { max-height: 46px; overflow-y: auto; }
 }
 
-}
 
 /* v2.8.05: tall-page survey fixes */
 @media (orientation: landscape) {
