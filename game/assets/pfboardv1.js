@@ -1087,7 +1087,7 @@
   function anyFits() {
     var b = baseBoard();
     if (data.held && data.held.spots && data.held.spots.length) return true;
-    for (var i = 0; i < tiles.length; i++) { for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) if (legal(b, data.hand[i].e, x, y)) return true; }
+    for (var i = 0; i < tiles.length; i++) { if (data.hand[i] && data.hand[i].nouse) continue; for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) if (legal(b, data.hand[i].e, x, y)) return true; }
     return false;
   }
   // joining pieces (set aside): every touching edge must fit and at least one joint must be linked (a knob in a matching hole), like pfb_group_fit
@@ -1284,7 +1284,7 @@
     undo.disabled = busy || (moves.length === 0 && selected === null); go.disabled = busy || moves.length === 0;
     if (flipBtn) flipBtn.disabled = busy || flipBusy || typeof selected !== 'number' || !data.hand[selected].canflip || redrawMode;
     passMode(busy);
-    var fits = anyFits() || tiles.some(function (t, i) { return usable(i) && data.hand[i] && data.hand[i].canflip && !handWhy(i); });   // v1: a piece that fits once flipped is not 'nothing fits' (the server refuses that pass)
+    var fits = anyFits() || tiles.some(function (t, i) { return usable(i) && data.hand[i] && !data.hand[i].nouse && data.hand[i].canflip && !handWhy(i); });   // v1: a piece that fits once flipped is not 'nothing fits' (the server refuses that pass)
     if (pform) pform.hidden = FREEP || !(moves.length === 0 && !fits && selected === null);
     var sel = typeof selected === 'number' ? tiles[selected] : null, hasJoin = !!(sel && (ASIDE || data.held) && joinOptions(selected).length);
     prev.textContent = offMsg && !playing && !rewind ? offMsg : stepNote && playing ? stepNote : sel && !redrawMode && !data.start && !Object.keys(lit).length && data.hand[selected].canflip ? sel.dataset.name + ' fits nowhere this way up. Flip it.' : data.start && !rewind && !playing ? (sel ? sel.dataset.name + ': pick a side of \u2726. Nothing fires.' : moves.length ? 'Start piece chosen. Confirm start when ready.' : 'Opening: pick a piece, then a side of \u2726. Nothing fires; the creature picks its side too, hidden.') : rewind ? 'Rewound. Nothing can be played until you go back to now.' : playing ? 'Watch the chain: each piece is scored in turn.' : data.won ? 'It is over. End the fight to collect your reward.' : redrawMode ? 'Tap the piece to swap for a fresh one.'

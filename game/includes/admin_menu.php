@@ -106,7 +106,6 @@ function admin_menu_def(): array
             ['r:encyclopedia_entries', '📚', null, 'The Almanac’s pages', 't:encyclopedia_entries'],
             ['r:news', '📰', null, 'News posts on the front page', 't:news'],
             ['r:pages', '📄', null, 'Rules, About and other site pages', 't:pages'],
-            ['r:random_events', '🎲', null, 'Surprises that can happen as players play', 't:random_events'],
         ]],
         ['art', '🖼️', 'Images & art', [
             ['images.php', admin_icon('art'), 'Images', 'Upload pictures and see which are still missing', 'img'],
@@ -189,7 +188,7 @@ function admin_entry_icon(string $key, string $sid): string
         'items' => 'items', 'recipes' => 'pot', 'gatherables' => 'sprout', 'creature_drops' => 'gift', 'plants' => 'leaf', 'plant_regions' => 'pin', 'plots' => 'garden', 'garden_buildings' => 'folk',
         'garden_objects' => 'garden', 'cellar_plants' => 'jar', 'problems' => 'warn', 'pest_kinds' => 'bug', 'companion_plants' => 'leaf', 'critter_kinds' => 'paw', 'creatures' => 'paw',
         'stall_listings' => 'shop', 'trade_offers' => 'trade', 'gifts' => 'gift', 'job_templates' => 'log', 'user_jobs' => 'log', 'player_jobs' => 'people', 'garden_hires' => 'person',
-        'quest_chapters' => 'scroll', 'quest_tasks' => 'log', 'almanac_milestones' => 'star', 'encyclopedia_entries' => 'content', 'news' => 'news', 'pages' => 'content', 'random_events' => 'dice'];
+        'quest_chapters' => 'scroll', 'quest_tasks' => 'log', 'almanac_milestones' => 'star', 'encyclopedia_entries' => 'content', 'news' => 'news', 'pages' => 'content'];
     if (str_starts_with($key, 'r:') && isset($ed[substr($key, 2)])) return admin_icon($ed[substr($key, 2)]);
     return admin_icon($m[$key] ?? $sid);
 }

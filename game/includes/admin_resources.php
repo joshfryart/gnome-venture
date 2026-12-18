@@ -383,7 +383,7 @@ function admin_resources(): array
                 'slug' => ['type' => 'text', 'required' => true, 'max' => 60],
                 'label' => ['type' => 'text', 'required' => true, 'max' => 80, 'help' => 'The button, e.g. Feed the koi (3 Petals)'],
                 'kind' => ['type' => 'select', 'options' => ['effect' => 'Do something (effect)', 'read' => 'Read local lore', 'quiz' => 'Answer a question', 'link' => 'Link to a page']],
-                'effect' => ['type' => 'text', 'max' => 190, 'help' => 'The reward on success, like random events: coins:10-30 · item:slug:qty · rand:seed|forage|uncommon|rare|food|soil · energy:N · xp:N · tbuff:stat:amount:minutes · tip · join with +'],
+                'effect' => ['type' => 'text', 'max' => 190, 'help' => 'The reward on success: coins:10-30 · item:slug:qty · rand:seed|forage|uncommon|rare|food|soil · energy:N · xp:N · tbuff:stat:amount:minutes · tip · join with +'],
                 'link' => ['type' => 'text', 'max' => 80, 'help' => 'For links: a page, e.g. jobs.php'],
                 'cost_coins' => ['type' => 'int', 'min' => 0, 'default' => 0],
                 'cost_item' => ['type' => 'text', 'max' => 60, 'help' => 'An item slug, anyseed or anyfood. Blank = none.'],
@@ -402,22 +402,6 @@ function admin_resources(): array
             'fields' => [
                 'region' => ['type' => 'text', 'required' => true, 'max' => 60],
                 'text' => ['type' => 'textarea', 'required' => true],
-            ],
-        ],
-        'random_events' => [
-            'table' => 'random_events', 'label' => 'Random events', 'title_col' => 'title',
-            'list' => ['id', 'icon', 'title', 'kind', 'weight', 'effect', 'active'],
-            'search' => ['title', 'slug', 'text'], 'filters' => ['kind', 'active'], 'order' => 'id',
-            'fields' => [
-                'slug' => ['type' => 'text', 'required' => true, 'max' => 40, 'help' => 'A short unique name, e.g. lost-kitten'],
-                'icon' => ['type' => 'text', 'max' => 16, 'help' => 'An emoji'],
-                'title' => ['type' => 'text', 'required' => true, 'max' => 120],
-                'text' => ['type' => 'textarea', 'required' => true],
-                'kind' => ['type' => 'select', 'options' => ['instant' => 'Instant', 'click' => 'One button to claim', 'choice' => 'Shooting star (pick one of three)', 'game' => 'Quick game (rps, duel, pebbles)']],
-                'effect' => ['type' => 'text', 'required' => true, 'max' => 190, 'help' => 'coins:10-30 · item:slug:qty · rand:seed|flowerseed|treeseed|forage|uncommon|rare|food|soil · energy:10 · xp:5 · buff:luck:2:60 · water · tip · landmark · swapseed · friendmail · community:energy:5 · join with + (games use rps, duel, pebbles, duck, star)'],
-                'button' => ['type' => 'text', 'max' => 60, 'help' => 'Button text for "click" events'],
-                'weight' => ['type' => 'int', 'min' => 0, 'max' => 1000, 'default' => 10, 'help' => '10 = normal, 2 = rare, 0 = never'],
-                'active' => ['type' => 'bool', 'default' => 1],
             ],
         ],
         'job_templates' => [

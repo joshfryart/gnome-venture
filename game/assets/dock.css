@@ -503,7 +503,6 @@ body.dock-rail .dockroot .dk-msg { bottom: 42px; }
 .dockroot .dk-pc.dk-plate progress.dk-hp::-webkit-progress-value{background:#c0392b}
 .dockroot .dk-pc.dk-plate progress.dk-hp::-moz-progress-bar{background:#c0392b}
 
-}
 
 /* the fight stage (pfight_stage, the Trail's Wander fight in a pop-up): in the dock layout it is the same two-column screen as the plain fight, full width above the rail, and looks the same before and after its script has run (the stage's own geometry was cutting the hand off at the right and flashed at every End turn) */
 @media (orientation: landscape) and (max-height: 520px) {
@@ -1194,7 +1193,6 @@ body.dock-rail .dockroot .dk-msg { bottom: 42px; }
   body.dock-on .pfight.pf-v1 .pfv-pair { max-height: 46px; overflow-y: auto; }
 }
 
-}
 
 /* v2.8.05: tall-page survey fixes */
 @media (orientation: landscape) {

@@ -1,10 +1,9 @@
 <?php
 declare(strict_types=1);
 /**
- * Random events (v0.7.19): rare, small surprises while browsing, shown in a pop-up box.
- * About 1 in N page views (setting event_chance), at least event_cooldown_minutes apart, at most event_daily_max a day.
- * Events live in the random_events table (Admin → Random events), first filled from includes/data/events.txt.
- * Click/choice/game events are remembered in the session and finished on event.php, so they can only be claimed once.
+ * The pop-up box (event_box) and the effect language ("coins:10-30+xp:5", apply_event_effect) used by Sights, finds, folk and the like.
+ * 3.0.07 (Josh, 2026-12-18): the random page-view events (v0.7.19, about 1 in 150 page views) are gone: no roll, no click/choice events,
+ * no event.php form. The random_events table stays in old databases, unused.
  */
 
 function ensure_events(): int
@@ -18,75 +17,7 @@ function ensure_events(): int
         db_insert('items', ['name' => 'Pretty Feather', 'slug' => 'pretty-feather', 'category' => 'part', 'rarity' => 10, 'base_price' => 12,
             'description' => 'A soft, striped feather that drifted down from somewhere. Crafters like them.']);
     }
-    $added = 0;
-    foreach (catalog_lines('events.txt') as $r) {
-        if (count($r) < 7) continue;
-        [$slug, $weight, $kind, $effect, $icon, $title, $text] = $r;
-        $button = $r[7] ?? '';
-        if (q_val('SELECT 1 FROM random_events WHERE slug = ?', [$slug])) continue;
-        db_insert('random_events', ['slug' => $slug, 'weight' => max(0, (int)$weight), 'kind' => $kind, 'effect' => energy_scale_effect($effect), 'icon' => $icon,
-            'title' => $title, 'text' => energy_scale_text($text), 'button' => $button ?: null, 'active' => 1]);
-        $added++;
-    }
-    return $added;
-}
-
-/** Riddles for the riddle letter: [riddle, options, index of the answer]. */
-const EVENT_RIDDLES = [
-    ['I have roots that nobody sees, I’m taller than trees, up, up I go, yet I never grow.', ['A mountain', 'A beanstalk', 'A cloud'], 0],
-    ['What has ears but cannot hear?', ['A rabbit', 'Corn', 'A teapot'], 1],
-    ['I’m full of holes but still hold water.', ['A sponge', 'A sieve', 'A watering can'], 0],
-    ['The more you take, the more you leave behind.', ['Seeds', 'Footsteps', 'Petals'], 1],
-    ['What has a head and a tail but no body?', ['A worm', 'A coin', 'A comet'], 1],
-    ['I am always in front of you but can’t be seen.', ['The future', 'Your nose', 'The wind'], 0],
-    ['What kind of tree fits in your hand?', ['A bonsai', 'A palm', 'A pine'], 1],
-    ['What grows when it eats, but dies when it drinks?', ['A slug', 'Fire', 'A seed'], 1],
-];
-
-/** Called on page loads. Maybe something happens! */
-function maybe_random_event(array $u): void
-{
-    if (!empty($_SESSION['event_pending']) || !empty($_SESSION['event_box'])) return;
-    random_event_roll($u);   // Puzzle Pals no longer turn up on pages (the old ppal_lane); they wait on the map
-}
-
-/** The ordinary event roll. True = it set an event box or a pending event. */
-function random_event_roll(array $u): bool
-{
-    $force = !empty($_SESSION['event_force']);   // the admin's "test an event" button
-    if (!$force) {
-        $chance = max(2, (int)setting('event_chance'));
-        if (random_int(1, $chance) !== 1) return false;
-        $cool = max(0, (int)setting('event_cooldown_minutes')) * 60;
-        if ($u['event_at'] && strtotime($u['event_at'] . ' UTC') > time() - $cool) return false;
-        $day = hollow_date('Y-m-d');   // v0.7.85: the Hollow's day, not UTC
-        if (($u['event_day'] ?? '') === $day && (int)$u['event_count'] >= (int)setting('event_daily_max')) return false;
-    }
-    unset($_SESSION['event_force']);
-    $ev = pick_event();
-    if (!$ev) return false;
-    $day = hollow_date('Y-m-d');
-    q('UPDATE users SET event_at = ?, event_count = CASE WHEN event_day = ? THEN event_count + 1 ELSE 1 END, event_day = ? WHERE id = ?',
-        [now(), $day, $day, $u['id']]);
-    if ($ev['kind'] === 'instant') {
-        $lines = apply_event_effect($u, (string)$ev['effect']);
-        $_SESSION['event_box'] = ['icon' => $ev['icon'], 'title' => $ev['title'], 'text' => $ev['text'], 'lines' => $lines];
-    } else {
-        $_SESSION['event_pending'] = ['slug' => $ev['slug'], 'token' => bin2hex(random_bytes(8))];
-    }
-    return true;
-}
-
-function pick_event(): ?array
-{
-    $all = q('SELECT * FROM random_events WHERE active = 1 AND weight > 0')->fetchAll();
-    if (!$all) return null;
-    $roll = random_int(1, array_sum(array_map(fn($e) => (int)$e['weight'], $all)));
-    foreach ($all as $e) {
-        $roll -= (int)$e['weight'];
-        if ($roll <= 0) return $e;
-    }
-    return $all[0];
+    return 0;   // 3.0.07: the random events are gone; the two items stay (old gnomes may hold them)
 }
 
 /** A random item of a kind, for rand:… effects. */
@@ -266,90 +197,7 @@ function apply_event_effect(array $u, string $effect): array
     return $lines;
 }
 
-/** Finish a click/choice/game event from event.php. */
-function finish_event(array $u, string $token, string $choice): array
-{
-    $pend = $_SESSION['event_pending'] ?? null;
-    if (!$pend || !hash_equals((string)$pend['token'], $token)) return [false, 'That moment has passed.'];
-    unset($_SESSION['event_pending']);   // one go only
-    $ev = q_one('SELECT * FROM random_events WHERE slug = ?', [$pend['slug']]);
-    if (!$ev) return [false, 'That moment has passed.'];
-    $uid = (int)$u['id'];
-    $lines = [];
-    $title = $ev['title'];
-    switch ($ev['effect']) {
-        case 'star':
-            $title = 'Your wish comes true!';
-            $lines = apply_event_effect($u, ['petals' => 'coins:50-50', 'energy' => 'energy:3', 'seed' => 'rand:treeseed'][$choice] ?? 'coins:50-50');
-            break;
-        case 'rps':
-            $moves = ['rock' => '✊ Rock', 'paper' => '✋ Paper', 'trowel' => '🔪 Trowel'];
-            if (!isset($moves[$choice])) $choice = 'rock';
-            $them = array_rand($moves);
-            $beats = ['rock' => 'trowel', 'trowel' => 'paper', 'paper' => 'rock'];
-            $result = $choice === $them ? 'draw' : ($beats[$choice] === $them ? 'win' : 'lose');
-            $title = ['win' => 'You win!', 'lose' => 'You lose!', 'draw' => 'A draw!'][$result];
-            $lines[] = 'You: ' . $moves[$choice] . ' · Them: ' . $moves[$them];
-            $lines = array_merge($lines, $result === 'win' ? apply_event_effect($u, 'coins:30-50') : ($result === 'draw' ? apply_event_effect($u, 'coins:10-10') : ['“Better luck next time!”']));
-            break;
-        case 'duel':
-            if ($choice === 'bow') {
-                $title = 'You bow out politely.';
-                $lines = array_merge(['The beetle knight bows back, deeply impressed by your manners.'], apply_event_effect($u, 'xp:2'));
-                break;
-            }
-            $win = random_int(1, 100) <= 55 + 3 * max(0, eff_mod($u, 'grit'));
-            $title = $win ? 'Victory! The beetle knight yields.' : 'The beetle knight wins this round.';
-            $lines = $win ? apply_event_effect($u, 'coins:40-60+item:flint:1+xp:10') : array_merge(['It bows politely and marches off.'], apply_event_effect($u, 'xp:3'));
-            break;
-        case 'pebbles':
-            $skips = random_int(1, 6) + (eff_mod($u, 'nimble') > 0 ? 1 : 0);
-            $title = $skips > 4 ? $skips . ' skips! You beat the toad!' : $skips . ' skip' . ($skips === 1 ? '' : 's') . '. The toad looks smug.';
-            $lines = apply_event_effect($u, 'coins:' . ($skips * 6) . '-' . ($skips * 6) . ($skips > 4 ? '+xp:5' : ''));
-            break;
-        case 'merchant':
-            if ($choice !== 'buy') {
-                $title = 'Maybe next time.';
-                $lines = ['“No matter! I’ll be on the Green in some town or other.” He trundles off.'];
-                break;
-            }
-            $seed = q_one("SELECT i.id, i.name FROM plant_regions pr JOIN plants p ON p.id = pr.plant_id JOIN items i ON i.id = p.seed_item_id
-                           WHERE pr.tier = 'uncommon' ORDER BY " . sql_random() . ' LIMIT 1');
-            if ($seed && take_petals((int)$uid, 60)) {
-                give_item($uid, (int)$seed['id'], 1);
-                $title = 'A bargain!';
-                $lines = ['−' . money(60), '+1 × ' . $seed['name']];
-            } else {
-                $common = event_random_item('seed');
-                if ($common) give_item($uid, (int)$common['id'], 1);
-                $title = 'Short of Petals?';
-                $lines = ['“Ah, never mind. Have this one on me.”', '+1 × ' . ($common['name'] ?? 'seed')];
-            }
-            break;
-        case 'riddle':
-            $rd = EVENT_RIDDLES[crc32((string)$pend['token']) % count(EVENT_RIDDLES)];
-            if ($choice === (string)$rd[2]) {
-                $title = 'Correct!';
-                $lines = array_merge(['“' . $rd[1][$rd[2]] . '.” A puff of glitter, and a prize falls out of the envelope.'], apply_event_effect($u, 'coins:40-70+xp:8'));
-            } else {
-                $title = 'Not quite…';
-                $lines = ['The letter crumbles into leaves. (It was “' . $rd[1][$rd[2]] . '”.)'];
-                $lines = array_merge($lines, apply_event_effect($u, 'xp:2'));
-            }
-            break;
-        case 'duck':
-            $title = 'Back with its family!';
-            $lines = array_merge(['The mother duck quacks her thanks.'], apply_event_effect($u, 'coins:30-40+xp:10'));
-            break;
-        default:   // plain click: the effect itself (e.g. chasing your hat)
-            $title = $ev['kind'] === 'click' ? 'Got it!' : $ev['title'];
-            $lines = apply_event_effect($u, (string)$ev['effect']);
-    }
-    $_SESSION['event_box'] = ['icon' => $ev['icon'], 'title' => $title, 'text' => '', 'lines' => $lines];
-    return [true, ''];
-}
-
-/** The pop-up box for the current page: a finished event, or one waiting for a click. */
+/** The pop-up box for the current page (a find, a Sight's prize, a pal hello). */
 /** v1.4.6: the delve chest's hidden treat block (assets/chest.js) rides in front of the event box on every page. */
 function event_box_html(): string
 {
@@ -370,32 +218,6 @@ function event_box_html_core(): string
             . ($b['lines'] ? '<ul>' . implode('', array_map(fn($l) => '<li>' . e($l) . '</li>', $b['lines'])) . '</ul>' : '')
             . '</div></div>';
     }
-    $pend = $_SESSION['event_pending'] ?? null;
-    if (!$pend) return '';
-    $back = ltrim((string)preg_replace('~^' . preg_quote(rtrim(url(''), '/'), '~') . '/~', '', (string)($_SERVER['REQUEST_URI'] ?? '')), '/');
-    if (!preg_match('~^[a-z0-9_/-]+\.php(\?[A-Za-z0-9=&_.-]*)?$~', $back)) $back = 'index.php';
-    $ev = q_one('SELECT * FROM random_events WHERE slug = ?', [$pend['slug']]);
-    if (!$ev) { unset($_SESSION['event_pending']); return ''; }
-    $form = function (string $choice, string $label) use ($pend, $back): string {
-        return '<form method="post" action="' . e(url('event.php')) . '">' . csrf_field()
-            . '<input type="hidden" name="token" value="' . e($pend['token']) . '"><input type="hidden" name="choice" value="' . e($choice) . '">'
-            . '<input type="hidden" name="back" value="' . e($back) . '">'
-            . '<button class="btn">' . $label . '</button></form>';
-    };
-    $buttons = match ($ev['effect']) {
-        'star' => $form('petals', '💰 Petals') . $form('energy', '⚡ Energy') . $form('seed', '🌳 A tree seed'),
-        'rps' => $form('rock', '✊ Rock') . $form('paper', '✋ Paper') . $form('trowel', '🔪 Trowel'),
-        'duel' => $form('fight', '⚔️ Accept the duel') . $form('bow', '🙇 Bow out politely'),
-        'merchant' => $form('buy', '🌱 Buy a rare seed (60 Petals)') . $form('pass', 'No thanks'),
-        'riddle' => (function () use ($pend, $form) {
-            $rd = EVENT_RIDDLES[crc32((string)$pend['token']) % count(EVENT_RIDDLES)];
-            $h = '<p class="riddle"><i>' . e($rd[0]) . '</i></p>';
-            foreach ($rd[1] as $i => $opt) $h .= $form((string)$i, e($opt));
-            return $h;
-        })(),
-        default => $form('go', e((string)($ev['button'] ?: 'Okay!'))),
-    };
-    return '<div class="eventbox waiting" role="dialog" aria-label="' . e($ev['title']) . '"><div class="evicon">' . e($ev['icon']) . '</div><div class="evbody">'
-        . '<div class="evkicker">✨ Something is happening!</div><div class="evtitle">' . e($ev['title']) . '</div><p>' . e($ev['text']) . '</p>'
-        . '<div class="evbtns">' . $buttons . '</div></div></div>';
+    unset($_SESSION['event_pending']);   // 3.0.07: a click event left in a session from before the update is dropped
+    return '';
 }

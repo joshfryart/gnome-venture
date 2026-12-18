@@ -2,6 +2,9 @@
 
 Live list: `claude/todo.md`. Newest first for release blocks; archives below.
 
+## 3.0.07 (2026-12-18; moved from todo.md the same day)
+- Josh's answers to the 7 open items (2026-12-18): (1) random page-view events removed entirely (was: the event box and instant gifts made suites fail at random, about 1 view in 150; fixed earlier in `delve_v2_play`, `gather099`); (2) old-board softlock (not hurt, only a Snack fits, Pass refused): Pass allowed; (3) quick turns Off by default, player can set On (already so in code, no change); (5) puzzle table look on for everyone; (6) Guide line: only Twigg's in Mossbottom sells hatchets, axes, rock picks. Small fixes: stray `}` in `dock.css` (two, lines 506 and 1197), `puzzles.sh` / `beds.sh` fixed `/tmp` paths. Open still in todo.md: (4) fox board on phone, (7) stop-job perk questions.
+
 ## 3.0.00 go-live and 2.9.100 (2026-12-05 to 2026-12-08; moved from todo.md on 2026-12-08)
 - 3.0.00: built 2026-12-07 on `ccr-001046ea-hp579b`, merged to main 2026-12-08 (fast-forward, Josh's word), installed on LIVE by Josh 2026-12-08 ("seems ok for now"). Go-live steps done: zips for 2.9.97+ and 2.8.89+, upgrade and edge checks (CHANGELOG 3.0.00), news post, all features on at once (Josh). Settings export / import was not needed.
 - Before: 2.9.100 (2026-12-05, PR 125 merged 2026-12-06, branch `ccr-eae2bdcc-tjrqe8`; slim zip `releases/GnomeVenture-2.9.100-web-update.zip`, built against 2.9.89): puzzle table look, desktop "versus bar" layout (mockup A of `claude/mockups/desktop/`). Notes: `claude/plan-puzzle-table.md`. After it, tests only (no version): PR 125 also fixed `sights_v2` (clock: forces day) and `pfboard` (move helper `tests/pfboard_move.php` plays a held group, offers no group move in a finished fight, skips refused Snack pieces; 4 fails in 19 runs before, 0 in 42 after). PR 126 (2026-12-06, commit e94554e6): `delve_v2_play` and `gather099` set `event_chance` 100000.

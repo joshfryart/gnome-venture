@@ -91,11 +91,6 @@ if (is_post()) {
         }
         redirect('admin/tools.php#images');
     }
-    if ($do === 'test_event') {
-        $_SESSION['event_force'] = 1;   // the next game page you open shows a random event
-        flash('Open any game page and a random event will happen.');
-        redirect('admin/tools.php');
-    }
     if ($do === 'test_ppal') {   // v2.2.4: pals wait on the map: put one on yours (with nothing released it releases the first picture with a roster)
         require_once __DIR__ . '/../includes/puzzle_pals.php';
         $msg = ppal_admin_spawn(current_user() ?: []);
@@ -151,10 +146,7 @@ page_header('Tools', true);
   <?php endif; ?>
 </div>
 <div class="box">
-  <h2>Random events</h2>
-  <p class="help">Events happen about once every <?= (int)setting('event_chance') ?> page views, at least <?= (int)setting('event_cooldown_minutes') ?> minutes apart,
-    at most <?= (int)setting('event_daily_max') ?> a day (change these in Game settings). Edit the events themselves in <a href="<?= e(url('admin/crud.php?r=random_events')) ?>">Random events</a>.</p>
-  <form method="post"><?= csrf_field() ?><input type="hidden" name="do" value="test_event"><button class="btn small">🎲 Show me one on my next page</button></form>
+  <h2>Puzzle Pals</h2>
   <form method="post"><?= csrf_field() ?><input type="hidden" name="do" value="test_ppal"><button class="btn small">🧩 Test a pal find</button> <small class="muted">Puzzle Pals: puts one pal on your map now.</small></form>
   <form method="post" class="form"><?= csrf_field() ?><input type="hidden" name="do" value="reset_ppal">
     <h3>Reset pals and jigsaws</h3>

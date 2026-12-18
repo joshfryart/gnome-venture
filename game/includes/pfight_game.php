@@ -24,7 +24,7 @@ function pfight_v1_on(array $u): bool
     return $v === '1' || ($v === 'admin' && ($u['role'] ?? '') === 'admin');
 }
 
-/** Setting pfight_table: 0 off (the default), admin = admins only, 1 = everyone. The isometric table look for a v1 board fight (assets/pftable.css and pftable.js re-skin the same board; no rule changes). */
+/** Setting pfight_table: 0 off, admin = admins only, 1 = everyone (the default from 3.0.07, Josh 2026-12-18). The isometric table look for a v1 board fight (assets/pftable.css and pftable.js re-skin the same board; no rule changes). */
 function pfight_table_on(array $u): bool
 {
     $v = setting('pfight_table');
@@ -472,7 +472,10 @@ function pfight_do(array $u, array &$exp, string $do): bool
             if (++$want > min($left, $have)) return 'You have no snack to eat' . ($left <= 0 ? ' (snack limit reached this fight).' : '.');
             return null;
         };
-        if ($do === 'pfb_pass') $r = pfb_pass($s, (int)($_POST['turn'] ?? -1));
+        if ($do === 'pfb_pass') $r = pfb_pass($s, (int)($_POST['turn'] ?? -1), function (array $t) use ($left, $have, $s) {   // 3.0.07: a Snack you may not eat (not hurt, none left) does not block a pass on the old board
+            if ($t['tag'] !== 'snack') return null;
+            return ((int)$s['me']['hp'] >= (int)$s['me']['max'] || min($left, $have) <= 0) ? 'no' : null;
+        });
         elseif ($board) {   // moves arrive as "handIndex,x,y;handIndex,x,y"
             $moves = pfight_parse_moves((string)($_POST['moves'] ?? ''));
             $r = $moves === null ? ['ev' => [], 'err' => 'Those moves are not valid.'] : pfb_play($s, $moves, (int)($_POST['turn'] ?? -1), $guard);
@@ -972,6 +975,10 @@ function pfight_board_html(array $u, array &$enc, array $c, array $s): string
     if ($more !== '') $h .= '<details class="pfc-more"><summary>More: piece tips and the last turn</summary>' . $more . '</details>';
     // the board and the hand's edges for the script (public information: the board is out in the open)
     $data = ['start' => !empty($s['start']), 'foe' => (string)$c['name'], 'won' => ($won || $lost) ? (string)$s['over'] : null, 'life' => PFB_LIFE, 'tags' => isset($v['v1']) ? PF_TAGS_V1 : PF_TAGS, 'held' => $v['held'] ?? null, 'gone' => $v['gone'] ?? [], 'snaps' => (object)$usedSn, 'bar' => $v['bar']['now'], 'barmax' => $v['bar']['max'], 'fh' => pf_round($v['fh']['now'] + (!empty($v['onebar']) ? $v['bar']['now'] : 0), 1), 'fhmax' => $v['fh']['max'], 'charmable' => !empty($v['charmable']), 'hp' => $v['hp'], 'guard' => (int)$v['block'], 'fguard' => (int)($v['foe']['block'] ?? 0), 'replay' => $enc['replay'] ?? [], 'replay0' => $enc['replay0'] ?? null, 'mods' => array_map(fn($m) => [$m[1], $m[0], (int)$m[3], $m[2]], PF_MODS), 'art' => url('assets/img/pfight/'), 'fx' => $v['fx'] ?? [], 'tint' => (int)(crc32((string)($c['slug'] ?? $c['name'] ?? '')) % 360), 'parts' => isset($v['v1']) ? pfight_parts_url() : (is_file(__DIR__ . '/../assets/img/pfight/parts/atlas.json') ? url('assets/img/pfight/parts/') : null), 'w' => $v['w'], 'h' => $v['h'], 'pcs' => $v['pcs'], 'hand' => array_map(fn($t) => ['e' => $t['e'], 't' => $t['t'], 'tag' => $t['tag'], 'm' => $t['m']], $v['hand']), 'combos' => $v['combos'], 'pico' => url('assets/img/pfight/pieces/'), 'icons' => ['hurt' => '⚔️', 'guard' => '🛡️', 'heal' => '💚', 'charm' => '🌸', 'soothe' => '😌', 'trick' => '🎭', 'item' => '🎒']];
+    if (!pfb_v1r($s, 'freepass')) {   // 3.0.07: a Snack you may not eat (not hurt, or none left) is marked, so the old board's Pass shows when only it fits (pfb_pass skips it too)
+        $snOk = (int)$s['me']['hp'] < (int)$s['me']['max'] && min(snacks_left($u, $enc), array_sum(array_column(fight_snacks($u), 'qty'))) > 0;
+        foreach ($data['hand'] as $i => $t) if ($t['tag'] === 'snack' && !$snOk) $data['hand'][$i]['nouse'] = 1;
+    }
     if (isset($v['v1'])) {   // the v1 board rules: ground, forecast, the creature's aim, flip, piece life (pfb_view); the page script for them is stage C
         foreach (['v1', 'round', 'ter', 'envs', 'envlog', 'aim', 'reaim', 'flip'] as $k) $data[$k] = $v[$k];
         $data['cslug'] = (string)($c['slug'] ?? '');   // 2.7.55 piece effects (assets/pfanim.js): the creature's themed look in assets/pfanim-data.json is keyed by its slug (page data only)

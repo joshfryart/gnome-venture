@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 define('APP_ROOT', dirname(__DIR__));
-define('APP_VERSION', '3.0.06');
+define('APP_VERSION', '3.0.07');
 
 if (!is_file(APP_ROOT . '/config.php')) {
     http_response_code(503);
@@ -731,6 +731,7 @@ if (setting('nap_cols_3001') !== '1') boot_step('nap_cols_3001', 'gclock_nap_col
 if (setting('almanac_sleep_3001') !== '1') boot_step('almanac_sleep_3001', function () { require_once __DIR__ . '/almanac_pages.php'; ensure_almanac_sleep_3001(); });   // 3.0.01 sleep rules (shrinking naps, a short night gives less): the two rest pages of the Almanac say so in a world that already holds the old sentences
 if (setting('lair_drops_3004') !== '1') boot_step('lair_drops_3004', function () { require_once __DIR__ . '/landmarks.php'; lair_drops_3004(); set_setting('lair_drops_3004', '1'); });   // 3.0.04 (Josh, 2026-12-16): six lair keepers drop what fits the animal (data/landmarks.txt 7th column), only where the copied table is untouched; Smokecap's keeper is the Smokecap Salamander (claude/proposal-lair-drops.md)
 if (setting('dock_port_3003') !== '1') boot_step('dock_port_3003', function () { require_once __DIR__ . '/dock.php'; dock_port_column(); });   // 3.0.03 (Josh): users.dock_port, the player's switch for the portrait phone dock (Account); default 1 = on
+if (setting('pfight_table_3007') !== '1') boot_step('pfight_table_3007', function () { set_setting('pfight_table', '1'); set_setting('pfight_table_3007', '1'); setting('__reload__'); });   // 3.0.07 (Josh, 2026-12-18): the puzzle table look is on for everyone, once (an admin can switch it back off after this)
 if (setting('level_cap_v') !== (string)gnome_max_level()) boot_step('level_cap_3002', 'gnome_level_cap_boot');   // 3.0.02 (Josh): the top gnome level (setting max_level, 101): gnomes above it come down to it, XP to what it needs (gnome.php); runs again when max_level changes
 if (setting('upg100_stops') === '1' && setting('stop_jobs_sig_v') !== '1') boot_step('stop_jobs_sig', function () { require_once __DIR__ . '/stops.php'; stops_import_regional(); set_setting('stop_jobs_sig_v', '1'); setting('__reload__'); });   // stop jobs: the signature and special acts (data/stop_acts_sig.txt) reach a world whose version is not bumped; an upgrade adds them in living_stops_2572
 if (setting('upg100_stops') === '1' && setting('stop_jobs_serv_v') !== '1') boot_step('stop_jobs_serv', function () { require_once __DIR__ . '/stops.php'; stop_job_services_import(); set_setting('stop_jobs_serv_v', '1'); setting('__reload__'); });   // stop jobs: the two services added to data/stop_acts.txt (rope_yard, chowder_pot) reach a world that already holds its stop_acts rows, so every workshop and jetty has a service

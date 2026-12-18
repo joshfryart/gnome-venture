@@ -140,7 +140,7 @@
   function anyFits() {
     var b = baseBoard();
     if (data.held && data.held.spots && data.held.spots.length) return true;
-    for (var i = 0; i < tiles.length; i++) { for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) if (legal(b, data.hand[i].e, x, y)) return true; }
+    for (var i = 0; i < tiles.length; i++) { if (data.hand[i] && data.hand[i].nouse) continue; for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) if (legal(b, data.hand[i].e, x, y)) return true; }
     return false;
   }
   // joining pieces (set aside): every touching edge must fit and at least one joint must be linked (a knob in a matching hole), like pfb_group_fit

@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.0.07 (2026-12-18)
+- **Random page-view events are gone** (Josh, 2026-12-18: "Remove them entirely"). No more surprise event boxes while you browse; the Admin "Random events" list, its test button and the three event settings are gone too. The `random_events` table and the old users columns stay in the database, unused. `event.php` now just sends you home (old pages may still link to it). Puzzle Pals buttons on Admin > Tools stay (the box is called "Puzzle Pals" now). This also removes the cause of the random test failures (about 1 page view in 150). Tests: `events.sh` now checks that no event ever shows; `fun.sh` sets the event boosts directly.
+- **Old puzzle board: Pass works when only a Snack fits** (Josh: "Ok"). If you are not hurt (or have no snacks left) and the only piece that fits is a Snack, Pass is no longer refused, and the Pass button shows. Only boards without the free-Pass rule are affected (the old board, `pfight_v1` = 0); `pfb_pass()` takes a check for pieces that fit but cannot be played.
+- **Puzzle table look is on for everyone** (Josh: "Turn on"). Setting `pfight_table` now defaults to 1; a one-time boot step (`pfight_table_3007`) switches it on for existing worlds. Admins can still set it back to 0 or `admin`.
+- **Guide: where to buy gathering tools.** How to play > Travel now says that only Twigg's Seed Emporium in Mossbottom Market sells hatchets, axes and rock picks.
+- Quick turns: unchanged, Off by default, each player can turn it On on the Puzzle box page (Josh: "Off but allow set to on").
+- Small fixes: two stray `}` in `assets/dock.css` (lines 506 and 1197); `tests/puzzles.sh` and `tests/beds.sh` use their own scratch folder, so two runs at once no longer collide.
+- Not changed: the fox board size on phones (could not reproduce here; needs a screenshot from Josh's phone). Stop-job perk questions from 2026-12-11 are still open (see `claude/todo.md`).
+
 ## 3.0.06 (2026-12-17)
 - **Pal shop shifts.** A pal can mind the NPC shop of a town where you have started mending (any of Repairs, Larder or Cheer above 0) and earns Petals: a new "Work a shop" job on the Pal Jobs page, 1, 3 or 8 hours, one pal a town. Built into the station framework (job kind station, tool `shop`, target `shop:<town>`), so settle, recall (half the pay so far, from 10%) and collect work as for any shift; it counts toward `pj_stations_per_day` and has its own cap `pj_shop_per_day` (2). Pay per hour = `pj_shop_base` (6) + mending points (sum of the three bars, 0 to 300) x `pj_shop_mend` (3) / 100, then +`pj_shop_level_pct` (3) % per pal Crafting level above 1; an 8 h shift pays about 55 to 150 Petals. Pal earns `pj_shop_xp_hour` (4) Crafting XP an hour. Test `tests/pal_shop.sh` (in CI); bots try it (`tools/bots/COVERAGE.md`).
   - Bot run v306 (80 bots, 60 days): 445 shop shifts, about 120 Petals each; palkeepers earned about 58 Petals a day from shops, generalists and homebodies about 35.
