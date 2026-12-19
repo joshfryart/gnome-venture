@@ -1,7 +1,7 @@
 name: Live bot
 
 # Plays the live site as a guest garden and writes a bug report (tools/livebot). Runs by hand from the Actions tab
-# ("Run workflow"), and on a pull request that changes the bot itself. Report: the run's Summary page, files in the
+# ("Run workflow"). Not on pull requests: since 2026-12-19 the host's bot shield turns GitHub's runners away (see tools/livebot/README.md). Report: the run's Summary page, files in the
 # livebot-report artifact (report, log, screenshots).
 on:
   workflow_dispatch:
@@ -12,10 +12,6 @@ on:
       pace:
         description: 'Milliseconds between actions (keep it gentle on the server)'
         default: '2000'
-  pull_request:
-    paths:
-      - 'tools/livebot/**'
-      - '.github/workflows/livebot.yml'
 
 permissions:
   contents: read

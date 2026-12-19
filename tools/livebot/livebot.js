@@ -1,6 +1,6 @@
 // Live playtest bot (tools/livebot). Plays the real site in a phone-sized Chromium as a guest garden (no account, no password; the game
 // deletes a guest garden after its idle hours), slowly, like one player, and writes a bug report. Never touches a real account.
-//   node tools/livebot/livebot.js [--base URL] [--out DIR] [--actions N] [--pace MS] [--seed N]
+//   node tools/livebot/livebot.js [--base URL] [--out DIR] [--actions N] [--pace MS] [--seed N] [--show]
 // Defaults: base https://www.gnomeventure.ca, out livebot-out, 220 actions (page loads + button presses), pace 2000 ms between actions.
 // Exit code 0 when the run finished (bugs or not; they are in the report), 2 when it could not start a guest garden, 3 when the host's bot shield
 // challenged it (it never tries to get past one), 1 on a crash.
@@ -14,6 +14,7 @@ const BASE = String(arg('base', 'https://www.gnomeventure.ca')).replace(/\/$/, '
 const OUT = arg('out', 'livebot-out');
 const MAX_ACTIONS = +arg('actions', 220);
 const PACE = +arg('pace', 2000);
+const SHOW = process.argv.includes('--show');   // open a visible browser window so you can watch it play
 let seed = +arg('seed', Date.now() % 100000);
 const SEED0 = seed;
 const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
@@ -315,7 +316,7 @@ function report(meta) {
 }
 
 (async () => {
-  const b = await chromium.launch({ args: ['--no-sandbox'] }).catch(() => chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--no-sandbox'] }));
+  const b = await chromium.launch({ headless: !SHOW, args: ['--no-sandbox'] }).catch(() => chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--no-sandbox'] }));
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, userAgent: undefined });
   const ua = (await (await ctx.newPage()).evaluate(() => navigator.userAgent)).replace('HeadlessChrome', 'Chrome') + ' GnomeVentureLiveBot/1';
   await ctx.close();

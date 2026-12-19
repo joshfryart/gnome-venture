@@ -31,9 +31,12 @@ Output folder: `report.md` (the list), `issues.json`, `log.txt` (every action), 
 ## Run it
 
 - GitHub: Actions tab -> "Live bot" -> Run workflow (you can set actions and pace). The report shows on the run's Summary page; the files are
-  in the `livebot-report` artifact. It also runs on a pull request that changes the bot.
-- On a computer with Node 20+: `npm i playwright && npx playwright install chromium`, then
-  `node tools/livebot/livebot.js --base https://www.gnomeventure.ca --out livebot-out --actions 220 --pace 2000 [--seed N]`.
+  in the `livebot-report` artifact. Since 2026-12-19 the host's bot shield turns GitHub's runners away, so use your own computer for now.
+- Windows PC: install Node.js LTS from nodejs.org once, then double-click `tools/livebot/run-livebot.bat`. The first run downloads
+  Playwright and Chromium (about 150 MB, once). It plays for about 10 to 20 minutes, then opens `livebot-out\report.md` in Notepad.
+  Options pass through: `run-livebot.bat --actions 100` (shorter run), `run-livebot.bat --show` (a visible browser window, to watch it play).
+- Any computer with Node 20+: in `tools/livebot`, `npm install && npx playwright install chromium`, then
+  `node livebot.js --base https://www.gnomeventure.ca --out livebot-out --actions 220 --pace 2000 [--seed N] [--show]`.
 
 ## The web host's bot shield
 
