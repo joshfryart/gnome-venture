@@ -25,10 +25,13 @@ const DENY_DO = new Set(['rename', 'switch', 'dismiss', 'delete', 'reset', 'save
   'clear', 'logout', 'password', 'email', 'delete_account', 'block', 'unblock', 'theme', 'set_region', 'travel', 'dest_forget', 'dest_opts', 'pm_end',
   'critter_rename', 'unupgrade', 'crew_recall', 'pal_recall', 'stamp_clear', 'uncellar', 'cellar', 'dig', 'heap_out', 'skip', 'later', 'reroll',
   'register', 'convert', 'pfd_toggle', 'pfd_auto', 'pfd_quick', 'pulse', 'home_sleep', 'camp_sleep', 'inn_pay']);
+const ROAD_DO = /^(start|continue|explore|trail_|gather|sight|camp|wander)/;
 const DENY_LABEL = /delete|reset|log ?out|sign ?up|join|register|sell all|abandon|forget|rename|unsubscribe|report|leave|quit|give up|clear/i;
 
 fs.mkdirSync(path.join(OUT, 'shots'), { recursive: true });
 const issues = new Map();   // key -> {kind, where, text, n, shot}
+const hard = new Map();     // buttons a real tap could not reach: label|page -> {where, label, why, n}
+const guestOnly = new Set(); // pages that showed the guest "needs an account" card (normal for a guest, not a bug)
 const log = [];
 let actions = 0, presses = 0, server5xx = 0, shots = 0;
 const pagesSeen = new Set();
@@ -52,6 +55,8 @@ async function issue(p, kind, text) {
 async function check(p, status) {
   where = p.url().replace('https://' + HOST, '').replace('http://' + HOST, '') || '/';
   pagesSeen.add(where.replace(/\?.*$/, ''));
+  const guestCard = await p.locator('.guestcard img[alt*="key" i], .guestcard .lp-jeffface').count().catch(() => 0) > 0 && /gnomes with an account/i.test(await p.locator('main').innerText().catch(() => ''));
+  if (guestCard) { guestOnly.add(where.replace(/#.*$/, '')); note('guest-only page: ' + where); return; }
   if (status >= 500) { server5xx++; await issue(p, 'server error ' + status, 'page answered ' + status); }
   else if (status >= 400) await issue(p, 'http ' + status, 'page answered ' + status);
   const st = await p.evaluate(() => {
@@ -92,10 +97,21 @@ async function press(p, formSel, label) {
   p.on('response', onResp);
   note('press "' + label + '" on ' + where);
   const btn = p.locator(formSel + ' [data-lbbtn]').first();
-  await Promise.all([
-    p.waitForNavigation({ timeout: 15000 }).catch(() => {}),
-    btn.click({ timeout: 8000 }).catch(e => note('click failed: ' + e.message.split('\n')[0])),
-  ]);
+  let failed = null;
+  const nav = p.waitForNavigation({ timeout: 15000 }).catch(() => {});
+  await btn.click({ timeout: 6000 }).catch(e => { failed = e.message; });
+  if (failed) {
+    // a player's tap would not reach it (covered by something, off screen, not visible): note why, then send the form the way its button would
+    const m = failed.match(/<[^>]{1,160}>[^\n]{0,40}intercepts pointer events|element is not visible|element is outside of the viewport|not stable|not attached/);
+    const why = m ? m[0].replace(/\s+/g, ' ').slice(0, 200) : failed.split('\n').slice(0, 3).join(' ').slice(0, 200);
+    const pg = where.replace(/[?#].*$/, '');
+    const k = label.replace(/\d+/g, 'N') + '|' + pg;
+    const h = hard.get(k); if (h) h.n++; else hard.set(k, { where, label, why, n: 1 });
+    note('tap could not reach "' + label + '" (' + why.slice(0, 90) + '); sending the form');
+    const sent = await p.evaluate((s) => { const f = document.querySelector(s); const b = f && f.querySelector('[data-lbbtn]'); if (!f) return false; try { f.requestSubmit(b && b.type !== 'button' ? b : undefined); } catch (e) { f.submit(); } return true; }, formSel).catch(() => false);
+    if (!sent) note('form gone before it could be sent');
+  }
+  await nav;
   await p.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
   p.off('response', onResp);
   where = before.replace(/^https?:\/\/[^/]+/, '') + ' [' + label + ']';
@@ -127,7 +143,7 @@ async function forms(p) {
       f.querySelectorAll('select[required]').forEach(s => { if (!s.value) { const o = [...s.options].find(o => o.value && !o.disabled); if (o) s.value = o.value; } });
       f.querySelectorAll('textarea[required]').forEach(t => { if (!t.value) t.value = 'Hello'; });
       f.setAttribute('data-lbform', String(i)); btn.setAttribute('data-lbbtn', '1');
-      out.push({ sel: 'form[data-lbform="' + i + '"]', sig: action.replace(/\?.*$/, '') + '|' + doV + '|' + label.replace(/\d+/g, 'N'), label: label || doV || 'button' });
+      out.push({ do: doV, sel: 'form[data-lbform="' + i + '"]', sig: action.replace(/\?.*$/, '') + '|' + doV + '|' + label.replace(/\d+/g, 'N'), label: label || doV || 'button' });
     });
     return out;
   }, { denyDo: [...DENY_DO], denyLabel: DENY_LABEL.source, denyPages: DENY_PAGES.source }).catch(() => []);
@@ -174,6 +190,7 @@ async function explore(p, budget) {
     let n = 0;
     for (const f of await forms(p)) {
       if (n >= 2 || actions >= stop) break;
+      if (ROAD_DO.test(f.do) || /adventure|landmark|delve|lair/.test(url.pathname)) continue;   // roads are the road phase's job (a walk started here strands the rest of the tour)
       if (pressed.has(f.sig)) continue;
       pressed.add(f.sig); n++;
       await press(p, f.sel, f.label);
@@ -183,50 +200,68 @@ async function explore(p, budget) {
   note('explore done: ' + seenKey.size + ' page kinds');
 }
 
-// ---- phase 3: walk a road and play any fight to its end ----------------------------------------------------------------------
+// ---- phase 3: set off on a road, walk it, play any fight to its end ---------------------------------------------------------
+// Walk order on a trail map, as tools/bots/lib/acts.php learned it: arrive > walk to the way on > next stretch > continue > tap the farthest tile.
+const WALK_ORDER = ['trail_arrive', 'trail_walkon', 'trail_next', 'continue'];
+const ROAD_SKIP = /^(trail_back|trail_stance|trail_wander|trail_stay|trail_prev|trail_camp|trail_mapscrap|trail_chalk|trail_toll|gather|sight|start|explore_back|explore_road|local|repair_drop)/;
 async function road(p, budget) {
   const stop = actions + budget;
-  let fights = 0, moves = 0;
+  let fights = 0, moves = 0, setoffs = 0, idle = 0, lastUrl = '';
+  const tries = new Map();   // sig -> times pressed with no change
+  const st0 = async () => p.evaluate(() => {
+    const pfi = document.getElementById('pfi'); const d = document.getElementById('pf-data');
+    let data = null; try { data = d ? JSON.parse(d.textContent) : null; } catch (e) {}
+    return { intro: !!(pfi && !pfi.hidden), pre: !!document.getElementById('pfv-pre'), board: !!document.getElementById('pfb-board'), data,
+      end: !!document.getElementById('pf-end') || !!document.getElementById('pfv-res'), path: location.pathname,
+      sig: location.href + '|' + (document.querySelector('main') ? document.querySelector('main').innerText.length : 0) };
+  }).catch(() => ({}));
   await go(p, '/adventure.php');
   while (actions < stop && actions < MAX_ACTIONS) {
-    const st = await p.evaluate(() => {
-      const pfi = document.getElementById('pfi'); const d = document.getElementById('pf-data');
-      let data = null; try { data = d ? JSON.parse(d.textContent) : null; } catch (e) {}
-      return { intro: !!(pfi && !pfi.hidden), pre: !!document.getElementById('pfv-pre'), board: !!document.getElementById('pfb-board'), data,
-        end: !!document.getElementById('pf-end') || !!document.getElementById('pfv-res'),
-        cont: !!document.querySelector('form:has(input[name=do][value=continue]) button'), path: location.pathname };
-    }).catch(() => ({}));
-    if (st.intro) { const nx = p.locator('#pfi .pfi-done, #pfi .pfi-next').first(); if (await nx.count()) { await nx.click().catch(() => {}); await sleep(400); continue; } }
-    if (st.pre) { actions++; await pause(); fights++; note('fight starts'); await Promise.all([p.waitForNavigation().catch(() => {}), p.click('#pfv-go').catch(() => {})]); await check(p, 200); continue; }
-    if (st.board && st.data && !st.data.won) {
-      actions++; await sleep(800 + rnd() * 600);
+    const st = await st0();
+    if (st.sig === lastUrl) idle++; else idle = 0;
+    lastUrl = st.sig;
+    if (idle >= 6) { note('road: nothing changes after 6 tries, giving up the road'); break; }
+    if (st.intro) { actions++; const nx = p.locator('#pfi .pfi-done:visible, #pfi .pfi-next:visible').first(); if (await nx.count()) await nx.click().catch(() => {}); else await p.keyboard.press('Escape'); await sleep(500); continue; }
+    if (st.pre) { actions++; await pause(); fights++; note('fight ' + fights + ' starts'); await Promise.all([p.waitForNavigation({ timeout: 15000 }).catch(() => {}), p.click('#pfv-go').catch(() => {})]); await check(p, 200); continue; }
+    if (st.board && st.data && !st.data.won && !st.end) {
+      actions++; await sleep(900 + rnd() * 600);
       const hand = p.locator('#pf-hand .pf-tile:not(.pfv-off)');
-      if (await hand.count()) { await hand.nth(Math.floor(rnd() * await hand.count())).click().catch(() => {}); await sleep(350); }
-      const lit = p.locator('.pfb-lit'); if (await lit.count()) { await lit.nth(Math.floor(rnd() * await lit.count())).click().catch(() => {}); await sleep(300); }
+      if (await hand.count()) { await hand.nth(Math.floor(rnd() * await hand.count())).click({ timeout: 4000 }).catch(() => {}); await sleep(350); }
+      const lit = p.locator('.pfb-lit'); if (await lit.count()) { await lit.nth(Math.floor(rnd() * await lit.count())).click({ timeout: 4000 }).catch(() => {}); await sleep(300); }
       const g = p.locator('#pf-go');
       if (await g.count() && await g.isEnabled().catch(() => false)) {
-        await Promise.all([p.waitForResponse(r => r.request().method() === 'POST', { timeout: 12000 }).catch(() => null), g.click().catch(() => {})]);
-        await sleep(600);
-        const cw = p.locator('#pf-go'); if (await cw.count() && /sure|anyway|still/i.test(await cw.innerText().catch(() => ''))) await cw.click().catch(() => {});
-        moves++;
-      } else { const ps = p.locator('#pf-pass'); if (await ps.count()) { await ps.click().catch(() => {}); await sleep(500); } else { await go(p, '/adventure.php'); } }
+        await Promise.all([p.waitForResponse(r => r.request().method() === 'POST', { timeout: 12000 }).catch(() => null), g.click({ timeout: 4000 }).catch(() => {})]);
+        await sleep(700);
+        const cw = p.locator('#pf-go'); if (await cw.count() && /sure|anyway|still/i.test(await cw.innerText().catch(() => ''))) await cw.click({ timeout: 4000 }).catch(() => {});
+        moves++; idle = 0; lastUrl = '';
+      } else { const ps = p.locator('#pf-pass'); if (await ps.count()) { await ps.click({ timeout: 4000 }).catch(() => {}); await sleep(500); } else await go(p, '/adventure.php'); }
       continue;
     }
-    if ((st.board && st.data && st.data.won) || st.end) { note('fight over: ' + ((st.data && st.data.won) || 'result')); await go(p, '/adventure.php'); if (fights >= 3) break; continue; }
-    if (st.cont) { await press2(p, 'form:has(input[name=do][value=continue])', 'Walk on'); continue; }
-    // a road event or problem: answer with its first offered choice
-    const f = (await forms(p)).filter(x => !/sleep|nap|camp/i.test(x.label));
-    if (/adventure|landmark/.test(st.path || '') && f.length) { await press(p, f[0].sel, f[0].label); continue; }
-    // not on a road: set off on the first way out
-    if (!await go(p, '/world.php?tab=go')) break;
-    const rt = p.locator('form:has(input[name=route_id]) button:not([disabled])');
-    if (!await rt.count()) { note('no road to take from here'); break; }
-    actions++; await pause(); note('set off on a road');
-    await Promise.all([p.waitForNavigation().catch(() => {}), rt.first().click().catch(() => {})]);
-    await check(p, 200);
+    if ((st.board && st.data && st.data.won) || st.end) {
+      note('fight over: ' + ((st.data && st.data.won) || 'result card'));
+      const cont = (await forms(p))[0];
+      if (cont) await press(p, cont.sel, cont.label); else await go(p, '/adventure.php');
+      continue;
+    }
+    if (/adventure|landmark/.test(st.path || '')) {
+      const f = (await forms(p)).filter(x => !ROAD_SKIP.test(x.do) && !/sleep|nap|camp|turn back/i.test(x.label) && (tries.get(x.sig) || 0) < 2);
+      let pick = null;
+      for (const d of WALK_ORDER) { pick = f.find(x => x.do === d); if (pick) break; }
+      if (!pick) { const gos = f.filter(x => x.do === 'trail_go'); if (gos.length) pick = gos[gos.length - 1]; }
+      if (!pick) pick = f.find(x => !/^trail_/.test(x.do));   // a road event or problem: its first choice
+      if (pick) { tries.set(pick.sig, (tries.get(pick.sig) || 0) + 1); await press(p, pick.sel, pick.label); continue; }
+    }
+    // not walking: set off on the first open way from the stop (the compass list of ways on)
+    if (setoffs >= 4) break;
+    if (!await go(p, '/here.php?o=routes')) break;
+    const way = (await forms(p)).filter(x => x.do === 'start' && !/closed/i.test(x.label));
+    if (!way.length) { note('no road to set off on from here'); break; }
+    setoffs++;
+    const w = way[Math.floor(rnd() * way.length)];
+    await press(p, w.sel, w.label);
   }
-  note('road done: ' + fights + ' fights, ' + moves + ' moves');
-  return { fights, moves };
+  note('road done: ' + setoffs + ' roads, ' + fights + ' fights, ' + moves + ' moves');
+  return { fights, moves, setoffs };
 }
 async function press2(p, sel, label) {   // press a form found by a selector (not from forms())
   await p.evaluate((s) => { const f = document.querySelector(s); const b = f && f.querySelector('button'); if (b) b.setAttribute('data-lbbtn', '1'); }, sel).catch(() => {});
@@ -252,7 +287,7 @@ function report(meta) {
   const md = [];
   md.push('# Gnome Venture live bot report', '');
   md.push(`Site ${BASE} (${meta.version || 'version not seen'}), ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC, seed ${SEED0}.`);
-  md.push(`Played as a guest garden. ${actions} actions (${presses} button presses), ${pagesSeen.size} pages, ${meta.road.fights} fights (${meta.road.moves} moves).`, '');
+  md.push(`Played as a guest garden. ${actions} actions (${presses} button presses), ${pagesSeen.size} pages, ${meta.road.setoffs || 0} roads, ${meta.road.fights} fights (${meta.road.moves} moves).`, '');
   if (!list.length) md.push('**No bugs found.**', '');
   else {
     md.push(`**${list.length} problems found**: ` + Object.entries(byKind).map(([k, n]) => `${n} ${k}`).join(', ') + '.', '');
@@ -260,6 +295,13 @@ function report(meta) {
     list.forEach((i, n) => md.push(`| ${n + 1} | ${i.kind} | \`${i.where.replace(/\|/g, '/')}\` | ${i.text.replace(/\|/g, '/')}${i.shot ? ` (${i.shot})` : ''} | ${i.n} |`));
     md.push('');
   }
+  if (hard.size) {
+    md.push(`**Buttons a tap could not reach** (${hard.size}; the bot sent the form instead. Check by hand: something may cover the button on a phone):`, '');
+    md.push('| Button | Where | Why | Times |', '|---|---|---|---|');
+    for (const h of hard.values()) md.push(`| ${h.label.replace(/\|/g, '/')} | \`${h.where.replace(/\|/g, '/')}\` | ${h.why.replace(/\|/g, '/').replace(/</g, '&lt;')} | ${h.n} |`);
+    md.push('');
+  }
+  if (guestOnly.size) md.push('Guest-only cards seen (normal for a guest, not bugs): ' + [...guestOnly].map(x => '`' + x + '`').join(', ') + '.', '');
   md.push('<details><summary>Pages visited</summary>', '', [...pagesSeen].sort().join(', '), '', '</details>', '');
   fs.writeFileSync(path.join(OUT, 'report.md'), md.join('\n'));
   fs.writeFileSync(path.join(OUT, 'issues.json'), JSON.stringify(list, null, 1));
@@ -285,7 +327,7 @@ function report(meta) {
   if (!await startGuest(p)) { report(meta); await b.close(); process.exit(2); }
   meta.version = await p.evaluate(() => (document.querySelector('footer, .footer, [role=contentinfo]')?.innerText.match(/v\d+\.\d+\.\d+/) || [''])[0]).catch(() => '');
   const watchdog = setInterval(() => { if (server5xx >= 5) { note('5 server errors: stopping to be gentle'); actions = MAX_ACTIONS; } }, 1000);
-  await explore(p, Math.round(MAX_ACTIONS * 0.55));
+  await explore(p, Math.round(MAX_ACTIONS * 0.45));
   await garden(p, Math.round(MAX_ACTIONS * 0.1));
   meta.road = await road(p, MAX_ACTIONS);
   clearInterval(watchdog);
