@@ -2,7 +2,8 @@
 // deletes a guest garden after its idle hours), slowly, like one player, and writes a bug report. Never touches a real account.
 //   node tools/livebot/livebot.js [--base URL] [--out DIR] [--actions N] [--pace MS] [--seed N]
 // Defaults: base https://www.gnomeventure.ca, out livebot-out, 220 actions (page loads + button presses), pace 2000 ms between actions.
-// Exit code 0 when the run finished (bugs or not; they are in the report), 2 when it could not start a guest garden, 1 on a crash.
+// Exit code 0 when the run finished (bugs or not; they are in the report), 2 when it could not start a guest garden, 3 when the host's bot shield
+// challenged it (it never tries to get past one), 1 on a crash.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -26,6 +27,8 @@ const DENY_DO = new Set(['rename', 'switch', 'dismiss', 'delete', 'reset', 'save
   'critter_rename', 'unupgrade', 'crew_recall', 'pal_recall', 'stamp_clear', 'uncellar', 'cellar', 'dig', 'heap_out', 'skip', 'later', 'reroll',
   'register', 'convert', 'pfd_toggle', 'pfd_auto', 'pfd_quick', 'pulse', 'home_sleep', 'camp_sleep', 'inn_pay']);
 const ROAD_DO = /^(start|continue|explore|trail_|gather|sight|camp|wander)/;
+// The web host's bot shield (a challenge page, e.g. wsidchk / failedChecks=webdriverCheck). The bot never tries to get past it: it stops and says so.
+const SHIELD = /wsidchk|failedChecks=|captcha|cf-challenge|\/cdn-cgi\/challenge/i;
 const DENY_LABEL = /delete|reset|log ?out|sign ?up|join|register|sell all|abandon|forget|rename|unsubscribe|report|leave|quit|give up|clear/i;
 
 fs.mkdirSync(path.join(OUT, 'shots'), { recursive: true });
@@ -33,7 +36,7 @@ const issues = new Map();   // key -> {kind, where, text, n, shot}
 const hard = new Map();     // buttons a real tap could not reach: label|page -> {where, label, why, n}
 const guestOnly = new Set(); // pages that showed the guest "needs an account" card (normal for a guest, not a bug)
 const log = [];
-let actions = 0, presses = 0, server5xx = 0, shots = 0;
+let actions = 0, presses = 0, server5xx = 0, shots = 0, shield = false;
 const pagesSeen = new Set();
 let where = 'start';
 const note = (s) => { const line = new Date().toISOString().slice(11, 19) + ' ' + s; log.push(line); console.log(line); };
@@ -288,7 +291,8 @@ function report(meta) {
   md.push('# Gnome Venture live bot report', '');
   md.push(`Site ${BASE} (${meta.version || 'version not seen'}), ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC, seed ${SEED0}.`);
   md.push(`Played as a guest garden. ${actions} actions (${presses} button presses), ${pagesSeen.size} pages, ${meta.road.setoffs || 0} roads, ${meta.road.fights} fights (${meta.road.moves} moves).`, '');
-  if (!list.length) md.push('**No bugs found.**', '');
+  if (shield) md.push('**Stopped: the web host\'s bot shield challenged the bot** (it checks for an automated browser). The bot does not try to get past it. Ask the host to let it through, or run it from your own computer.', '');
+  if (!list.length) md.push(shield ? 'No bugs found before it stopped.' : '**No bugs found.**', '');
   else {
     md.push(`**${list.length} problems found**: ` + Object.entries(byKind).map(([k, n]) => `${n} ${k}`).join(', ') + '.', '');
     md.push('| # | Kind | Where | What | Times |', '|---|---|---|---|---|');
@@ -320,11 +324,11 @@ function report(meta) {
   p.on('dialog', d => { note('dialog dismissed: ' + d.message().slice(0, 100)); d.dismiss().catch(() => {}); });   // a confirm box means "are you sure": always say no
   p.on('pageerror', e => issue(null, 'script error', String(e.message || e)));
   p.on('console', m => { if (m.type() === 'error' && !/favicon|Failed to load resource/i.test(m.text())) issue(null, 'console error', m.text()); });
-  p.on('response', r => { const u = r.url(); if (u.includes(HOST) && r.status() >= 400 && !r.request().isNavigationRequest() && !/favicon/.test(u)) issue(null, 'missing file ' + r.status(), u.replace(/^https?:\/\/[^/]+/, '')); });
+  p.on('response', r => { const u = r.url(); if (SHIELD.test(u)) { if (!shield) note('the host\'s bot shield challenged the bot: ' + u.replace(/^https?:\/\/[^/]+/, '').slice(0, 120)); shield = true; actions = MAX_ACTIONS; return; } if (u.includes(HOST) && r.status() >= 400 && !r.request().isNavigationRequest() && !/favicon/.test(u)) issue(null, 'missing file ' + r.status(), u.replace(/^https?:\/\/[^/]+/, '')); });
   p.on('requestfailed', r => { const u = r.url(); if (u.includes(HOST) && !/favicon/.test(u) && !/ERR_ABORTED/.test(r.failure()?.errorText || '')) issue(null, 'request failed', u.replace(/^https?:\/\/[^/]+/, '') + ' ' + (r.failure()?.errorText || '')); });
   const meta = { road: { fights: 0, moves: 0 } };
   note(`live bot: ${BASE}, ${MAX_ACTIONS} actions, pace ${PACE} ms, seed ${SEED0}`);
-  if (!await startGuest(p)) { report(meta); await b.close(); process.exit(2); }
+  if (!await startGuest(p)) { report(meta); await b.close(); process.exit(shield ? 3 : 2); }
   meta.version = await p.evaluate(() => (document.querySelector('footer, .footer, [role=contentinfo]')?.innerText.match(/v\d+\.\d+\.\d+/) || [''])[0]).catch(() => '');
   const watchdog = setInterval(() => { if (server5xx >= 5) { note('5 server errors: stopping to be gentle'); actions = MAX_ACTIONS; } }, 1000);
   await explore(p, Math.round(MAX_ACTIONS * 0.45));

@@ -34,3 +34,9 @@ Output folder: `report.md` (the list), `issues.json`, `log.txt` (every action), 
   in the `livebot-report` artifact. It also runs on a pull request that changes the bot.
 - On a computer with Node 20+: `npm i playwright && npx playwright install chromium`, then
   `node tools/livebot/livebot.js --base https://www.gnomeventure.ca --out livebot-out --actions 220 --pace 2000 [--seed N]`.
+
+## The web host's bot shield
+
+The host can answer an automated browser with a challenge page instead of the game (seen 2026-12-19 on the second run from GitHub:
+`wsidchk ... failedChecks=webdriverCheck`). The bot does not try to get past it: it stops, says so at the top of the report, and exits with
+code 3. To let it play, ask the host to let it through (its user agent ends with `GnomeVentureLiveBot/1`), or run it from your own computer.
