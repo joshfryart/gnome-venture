@@ -1,0 +1,32 @@
+# Live bot (tools/livebot)
+
+A bot that plays the **live site** (https://www.gnomeventure.ca) in a phone-sized Chromium, like one player, and writes a bug report.
+Not the same as `tools/bots` (many rule bots on a local copy for many game days). This one checks what players get on the real server today.
+
+## How it plays
+
+- As a **guest garden** (`guest.php`, "Start my guest garden"): no account, no email, no password. The game deletes a guest garden after
+  `guest_ttl_hours` (24) idle hours, and a guest cannot trade, post or enter contests, so the bot never touches other players.
+  Each run makes one guest garden (it adds 1 to the admin counter `guest_made_total`). It needs Admin setting `guest_open` = On.
+- Phases: start the guest garden (and any welcome steps) -> explore: open every page it can reach from the links, press up to 2 new kinds
+  of button per page -> garden: plant, water, harvest (random button on `garden.php`) -> road: set off on a road, walk on, answer road
+  events with the first choice, play puzzle fights to the end (random hand piece on a lit spot).
+- Never: admin, account, register (turning the guest into an account), log-in pages, logout, delete, reset, rename, sell all, travel, sleep,
+  anything with a password, email or upload field. A confirm box ("are you sure?") is always answered No.
+- Gentle: one browser, one page at a time, about 2 s between actions (`--pace`), about 220 actions per run (`--actions`). Stops early after
+  5 server errors. User agent ends with `GnomeVentureLiveBot/1` so its requests can be told apart in the server logs.
+
+## What it reports
+
+PHP errors and warnings on a page, the "Something went wrong" page, HTTP 4xx/5xx, files that fail to load (pictures, scripts, CSS),
+broken images, JavaScript errors, console errors, near-empty pages, pages that do not load. A game refusal (a red message such as
+"Not enough energy") is normal play: it goes in the log, not in the bug list.
+
+Output folder: `report.md` (the list), `issues.json`, `log.txt` (every action), `shots/` (a screenshot at the first time each problem was seen).
+
+## Run it
+
+- GitHub: Actions tab -> "Live bot" -> Run workflow (you can set actions and pace). The report shows on the run's Summary page; the files are
+  in the `livebot-report` artifact. It also runs on a pull request that changes the bot.
+- On a computer with Node 20+: `npm i playwright && npx playwright install chromium`, then
+  `node tools/livebot/livebot.js --base https://www.gnomeventure.ca --out livebot-out --actions 220 --pace 2000 [--seed N]`.

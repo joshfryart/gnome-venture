@@ -1,0 +1,48 @@
+name: Live bot
+
+# Plays the live site as a guest garden and writes a bug report (tools/livebot). Runs by hand from the Actions tab
+# ("Run workflow"), and on a pull request that changes the bot itself. Report: the run's Summary page, files in the
+# livebot-report artifact (report, log, screenshots).
+on:
+  workflow_dispatch:
+    inputs:
+      actions:
+        description: 'How many actions (page loads + button presses)'
+        default: '220'
+      pace:
+        description: 'Milliseconds between actions (keep it gentle on the server)'
+        default: '2000'
+  pull_request:
+    paths:
+      - 'tools/livebot/**'
+      - '.github/workflows/livebot.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: livebot
+  cancel-in-progress: false
+
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Playwright + Chromium
+        run: |
+          npm install --no-save --prefix "$RUNNER_TEMP/pw" playwright
+          npx --prefix "$RUNNER_TEMP/pw" playwright install --with-deps chromium
+          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+      - name: Play the live site
+        run: node tools/livebot/livebot.js --base https://www.gnomeventure.ca --out livebot-out --actions "${{ inputs.actions || '220' }}" --pace "${{ inputs.pace || '2000' }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: livebot-report
+          path: livebot-out
+          retention-days: 14
