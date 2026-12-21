@@ -2,6 +2,9 @@
 
 Live list: `claude/todo.md`. Newest first for release blocks; archives below.
 
+## 3.0.06 (moved from todo.md 2026-12-21)
+3.0.06 (2026-12-17, branch `claude/stop-acts-179695680723189`): pal shop shifts (02f7bd21, 5ec7bbf7). Zip `releases/GnomeVenture-3.0.06-web-update.zip` (6 files, needs 3.0.05+). New suite pal_shop in CI. Bot run v306 (80 bots, 60 days): 445 shifts ~120 Petals each; palkeeper ~58/day from shops. Cheer nudge skipped.
+
 ## 3.0.08 (2026-12-18; moved from todo.md the same day)
 - Josh's answers to the 7 open items (2026-12-18): (1) random page-view events removed entirely (was: the event box and instant gifts made suites fail at random, about 1 view in 150; fixed earlier in `delve_v2_play`, `gather099`); (2) old-board softlock (not hurt, only a Snack fits, Pass refused): Pass allowed; (3) quick turns Off by default, player can set On (already so in code, no change); (5) puzzle table look on for everyone; (6) Guide line: only Twigg's in Mossbottom sells hatchets, axes, rock picks. Small fixes: stray `}` in `dock.css` (two, lines 506 and 1197), `puzzles.sh` / `beds.sh` fixed `/tmp` paths. Open still in todo.md: (4) fox board on phone, (7) stop-job perk questions.
 
