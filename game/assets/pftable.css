@@ -698,3 +698,37 @@ html body #pfight#pfight.pf-table .pfb2r-tiles .st span, html body #pfight#pfigh
 .pf-table .pft-sky > .pfc-histrow .pf-chip { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 3px; height: auto; padding: 2px 4px; font-size: 11px; line-height: 1.2; overflow: hidden; }
 .pf-table .pft-sky > .pfc-histrow .pf-chip .pfh-txt { font-size: 11px; display: inline; overflow-wrap: anywhere; }
 @container (max-height: 330px) { .pf-table .pft-sky > .pfc-histrow, .pf-table .pft-sky > .pfv-row { padding: 2px 4px; } }
+
+/* 3.0.09 the Turn track (Josh, Dec 21: mockup 4; setting pfight_track). Looks only, no rule changes.
+   Every layout: the round chip reads "R3 You > Fox > Env" with the one whose turn it is lit (the words "· You" stay in it for screen readers, not drawn).
+   A phone held upright: the chips row is the track, one box for each step (you, the creature, the environment, each with its own chips), the lit box is the
+   one whose turn it is, and a Played button opens the list of what has been played over the stage. Everywhere else the boxes are display: contents, so every
+   chip keeps its old place, and the Played list stays where it was. */
+#pfight.pf-track .pfv-row .pftk-w { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+#pfight.pf-track .pfv-row .pftk-t { display: inline-flex; align-items: center; gap: 2px; margin-left: 5px; min-width: 0; }
+#pfight.pf-track .pfv-row .pftk-k { font-style: normal; padding: 0 4px; border-radius: 8px; opacity: .55; max-width: 6em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#pfight.pf-track .pfv-row .pftk-k.on { opacity: 1; background: #e8a317; color: #2b1d14; font-weight: 700; }
+#pfight.pf-track .pfv-row .pftk-ar { font-weight: 400; opacity: .5; }
+#pfight.pf-track .pfv-row .pftk-s { display: contents; }
+#pfight.pf-track .pfv-row :is(.pftk-n, .pftk-pl) { display: none; }
+@media (orientation: landscape) and (max-height: 599px) and (min-width: 700px) {   /* the flanks: the round chip keeps clear of the dots chip at the left flank's right */
+  html body #pfight#pfight#pfight.pf-table.pf-track.pft-built.pfv-fit .pfv-row .tg.step { max-width: calc(var(--fl-l) - var(--fl-pl) - 60px); overflow: hidden; }
+}
+@media (orientation: portrait) and (max-width: 999px), (orientation: landscape) and (max-width: 559px), (orientation: landscape) and (max-width: 999px) and (min-height: 600px) {
+  /* one row, always 46 px high (nothing under it moves when the chips change): Played (with the round over it), then the three steps */
+  html body #pfight#pfight.pf-table.pf-track.pft-built.pfv-fit > .pfv-row { display: grid; grid-template-columns: 58px repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: 4px; height: 46px; min-height: 46px; max-height: 46px; margin: 0; overflow: hidden; align-items: stretch; }
+  html body #pfight#pfight.pf-table.pf-track.pft-built.pfv-fit > .pfv-row > .tg.step { grid-area: 1 / 1; align-self: start; justify-self: stretch; justify-content: center; height: 20px; min-height: 0; margin: 2px 2px 0; padding: 0 4px; z-index: 1; pointer-events: none; }
+  html body #pfight#pfight.pf-table.pf-track.pft-built.pfv-fit > .pfv-row > .tg.step .pftk-t { display: none; }   /* the boxes say whose turn it is */
+  html body #pfight#pfight.pf-table.pf-track.pft-built.pfv-fit > .pfv-row > .pftk-pl { grid-area: 1 / 1; display: flex; align-items: flex-end; justify-content: center; min-height: 44px; margin: 0; padding: 0 0 5px; box-sizing: border-box; font: 700 11px/1.2 system-ui, sans-serif; color: #f2e4c0; background: #3d2a1c; border: 1px solid rgba(242, 228, 192, .28); border-radius: 6px; cursor: pointer; }
+  html body #pfight#pfight.pf-table.pf-track.pftk-open.pft-built.pfv-fit > .pfv-row > .pftk-pl { border-color: #e8a317; }
+  html body #pfight#pfight.pf-table.pf-track.pft-built.pfv-fit > .pfv-row > .pftk-s { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 2px 3px; min-width: 0; padding: 2px 4px; box-sizing: border-box; background: #3d2a1c; border: 1px solid rgba(242, 228, 192, .2); border-radius: 6px; overflow: hidden; opacity: .8; }
+  html body #pfight#pfight.pf-table.pf-track.pft-built.pfv-fit > .pfv-row > .pftk-s.on { opacity: 1; border-color: #e8a317; box-shadow: 0 0 0 1px #e8a317, 0 0 8px rgba(232, 163, 23, .5); }
+  html body #pfight#pfight.pf-table.pf-track.pft-built.pfv-fit > .pfv-row > .pftk-s > .pftk-n { display: block; flex: 1 1 100%; font: 700 11px/14px system-ui, sans-serif; color: #c9a96e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html body #pfight#pfight.pf-table.pf-track.pft-built.pfv-fit > .pfv-row > .pftk-s.on > .pftk-n { color: #e8a317; }
+  html body #pfight#pfight.pf-table.pf-track.pft-built.pfv-fit > .pfv-row > .pftk-s > .tg { flex: 0 1 auto; min-width: 0; max-width: 100%; height: 22px; min-height: 0; padding: 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html body #pfight#pfight.pf-table.pf-track.pft-built.pfv-fit > .pfv-row > .pftk-s > .tg.aim { flex: 1 1 0; }
+  html body #pfight#pfight.pf-table.pf-track.pft-built.pfv-fit > .pfv-row > .pftk-s[data-k="2"]:not(:has(> .tg))::after { content: "\2014"; font: 600 11px/22px system-ui, sans-serif; color: #c9a96e; opacity: .6; }
+  /* the Played list, opened from the track: over the stage, scrolls */
+  html body #pfight#pfight.pf-table.pf-track.pftk-open.pft-built.pfv-fit .pfv-bwrap > .pfc-histrow { display: block !important; visibility: visible !important; position: absolute; z-index: 30; left: 2cqw; right: 2cqw; top: 4px; width: auto; max-height: 70cqh; overflow: auto; box-shadow: 0 6px 18px rgba(0, 0, 0, .5); }
+  html body #pfight#pfight.pf-table.pf-track.pftk-open.pft-built.pfv-fit .pfv-bwrap > .pfc-histrow .pf-hist { overflow: visible; }
+}

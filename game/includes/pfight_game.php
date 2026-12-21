@@ -31,6 +31,16 @@ function pfight_table_on(array $u): bool
     return $v === '1' || ($v === 'admin' && ($u['role'] ?? '') === 'admin');
 }
 
+/** Setting pfight_track (3.0.09, Josh 2026-12-21: mockup 4, "Turn track"): 0 off, admin = admins only, 1 = everyone (the default). With the table look on, the round chip becomes a
+ * three-step track (you, the creature, the environment; the step whose turn it is glows), each step's chips sit with it on a phone held upright, the Played list opens from the track
+ * there. Looks only: no rule changes. */
+function pfight_track_on(array $u): bool
+{
+    if (!pfight_table_on($u)) return false;
+    $v = setting('pfight_track');
+    return $v === '' || $v === '1' || ($v === 'admin' && ($u['role'] ?? '') === 'admin');
+}
+
 /** The table look's settings for pftable.js, as a JSON data block (the strict Content-Security-Policy runs no inline script): the player's own gnome sheet (gnome_rig.php),
  * the creature's slug and where the creature sheets are, and the fight engine scripts pftable.js loads itself when the page does not have them yet (a fight that arrives by an in-place swap runs no
  * script tag in it except the data-rerun ones; adventure.php already loads them when the fight_scene setting is on). Markup only; nothing secret. */
@@ -894,7 +904,7 @@ function pfight_board_html(array $u, array &$enc, array $c, array $s): string
     $v = pfb_view($s);
     $nonce = e((string)$s['nonce']);
     $sm = fn(string $t) => ($i = pfight_art('ico-' . $t . '-s.png')) ? '<img class="pfh-ico" src="' . e($i) . '" alt="">' : '<span class="pfh-emo" aria-hidden="true">' . e(pfight_icon($t)) . '</span>';
-    $h = '<div class="pfight pf-screen pf-boardmode' . (pfight_part('resolve-frame.png') ? ' pfx-art' : '') . (!empty($s['start']) ? ' pf-opening' : '') . (isset($v['v1']) ? ' pf-v1' : '') . (isset($v['v1']) && (!empty($enc['won']) || !empty($enc['lost'])) && !empty($enc['replay']) ? ' pfv-endwait' : '') . '" id="pfight" data-turn="' . (int)$v['turn'] . '" data-mode="board" data-redraws="' . (int)$v['redraws'] . '">';
+    $h = '<div class="pfight pf-screen pf-boardmode' . (pfight_part('resolve-frame.png') ? ' pfx-art' : '') . (!empty($s['start']) ? ' pf-opening' : '') . (isset($v['v1']) ? ' pf-v1' : '') . (isset($v['v1']) && pfight_track_on($u) ? ' pf-track' : '') . (isset($v['v1']) && (!empty($enc['won']) || !empty($enc['lost'])) && !empty($enc['replay']) ? ' pfv-endwait' : '') . '" id="pfight" data-turn="' . (int)$v['turn'] . '" data-mode="board" data-redraws="' . (int)$v['redraws'] . '">';
     $mini = fn(string $cls, string $name, int $n) => '<span class="pfc-pile ' . $cls . '" role="img" aria-label="' . $name . ': ' . $n . ' pieces">' . (($pi = pfight_part($cls === 'deck' ? 'deck-book.png' : 'discard-bin.png')) ? '<img src="' . e($pi) . '" alt="">' : '<span aria-hidden="true">' . ($cls === 'deck' ? '📖' : '🗑️') . '</span>') . '<b>' . $n . '</b></span>';
     $h .= '@@TOP@@<div class="pfc-histrow"><ol class="pf-hist" aria-label="What has been played" aria-live="polite">';
     // the history bar IS the log: one chip per scored piece (actor, what it did, how much, who it landed on), the newest on the left, scrolling sideways; tap one to rewind the board to then.
@@ -999,6 +1009,7 @@ function pfight_board_html(array $u, array &$enc, array $c, array $s): string
         $data['hints'] = max(0, pf_hint_n() - (int)($enc['hints'] ?? 0)); $data['hintmax'] = pf_hint_n();   // 2.7.01 the Hint button: free hints left in this fight
         $st = setting('pfight_stall_turn'); $data['stall'] = $st === '' ? 8 : max(0, (int)$st);   // 2.7.01 the stall nudge: from this turn while the bar is under half (0 = never)
         require_once __DIR__ . '/pfdeck.php'; $data['quick'] = pfd_quick_on($u);   // quick turns (opt-in player setting, Off by default)
+        if (pfight_track_on($u)) $data['track'] = 1;   // 3.0.09 the Turn track (assets/pfboardv1.js drawRows, pftable.css)
         $data['box'] = url('puzzlebox.php'); $data['turncap'] = PF_TURN_CAP; $data['toolwear'] = PFB_TOOL_WEAR; $data['fires'] = PFB_FOE_FIRES;
         $data['tools'] = (object)[];
         if (!empty((array)$v['wear']) || array_filter(array_column($data['hand'], 'tool'))) {

@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.0.09 (2026-12-21)
+- **Puzzle combat: the Turn track** (Josh, 2026-12-21: picked mockup 4 "Turn track", "Start, keep table look"). Looks only: no rule changes, and the table look stays.
+  - Every screen: the round chip reads "R3 You › Fox › Env", with the step whose turn it is lit.
+  - Phone held upright: the chips row is the track. One box each for you, the creature and the environment, each with its own chips (your chain dots, Teamwork, tool wear; the creature's aim, class rule, area attack, guard; the environment's events). The box whose turn it is glows. The row is always 46 px high, so nothing under it moves.
+  - Phone held upright: a **Played** button at the start of the track opens the list of what has been played over the stage (it scrolls); tap it again to close. Before, that list was hidden on phones.
+  - Phone sideways and desktop: the chips keep their places; only the round chip changes.
+  - New setting `pfight_track` (Admin settings): 1 = everyone (the default), admin = admins only, 0 = off. Needs the table look (`pfight_table`) on.
+  - Not like the mockup: the environment strip, help (?) and speed stay in their own row under the stage; the turn banner stays; in landscape the track is in the right rail, not on the left edge.
+  - Not tested in a browser here (no browser in this workspace): CI's browser suites only. Not checked on a real phone.
+
 ## 3.0.08 (2026-12-18)
 - **Random page-view events are gone** (Josh, 2026-12-18: "Remove them entirely"). No more surprise event boxes while you browse; the Admin "Random events" list, its test button and the three event settings are gone too. The `random_events` table and the old users columns stay in the database, unused. `event.php` now just sends you home (old pages may still link to it). Puzzle Pals buttons on Admin > Tools stay (the box is called "Puzzle Pals" now). This also removes the cause of the random test failures (about 1 page view in 150). Tests: `events.sh` now checks that no event ever shows; `fun.sh` sets the event boosts directly.
 - **Old puzzle board: Pass works when only a Snack fits** (Josh: "Ok"). If you are not hurt (or have no snacks left) and the only piece that fits is a Snack, Pass is no longer refused, and the Pass button shows. Only boards without the free-Pass rule are affected (the old board, `pfight_v1` = 0); `pfb_pass()` takes a check for pieces that fit but cannot be played.

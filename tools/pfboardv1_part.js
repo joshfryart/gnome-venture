@@ -4,6 +4,7 @@
   if (willReplay) (data.gone || []).forEach(function (g) { if (g.fnew) hiddenIds[g.id] = true; });   // 2.6.986: a creature piece put down AND used up this turn shows at its own step, not from the first frame
   // T12 (2.6.95): the week-1 rules as the view resolved them (a fight under way keeps its own: 2.6.94 fights carry set-aside, must-link, the pass button, the once-a-turn flip, Teamwork, Wind and Mud)
   var MUSTL = V1.must === undefined || !!V1.must, ASIDE = V1.aside === undefined || !!V1.aside, FREEP = !!V1.freepass, FLIP1 = V1.flip1 === undefined || !!V1.flip1, TEAM = (V1.team2 || 1) > 1, ONE = !!V1.onebar, AIMT = !!V1.aimtot, NOWM = !!V1.nowm;
+  var TRACK = !!data.track && root.classList.contains('pf-track'), trackOpen = false;   // 3.0.09 the Turn track (Josh: mockup 4): the round chip is a three-step track, each step's chips sit with it (pftable.css)
   var YIELD = data.yieldw || 'Yield';   // the creature's bar in a new-rule fight (PF_YIELD in pfboard.php sends it); a 2.6.94 fight keeps its health and charm bars
   var ONETIP = 'The ' + YIELD + ' bar: both ways to win fill it. Hurt pieces fill it red, Charm pieces fill it pink. When it is full the creature yields: with more charm than hurt you win it over for a better reward, otherwise it backs off. Guard and Heal keep you alive meanwhile. Great creatures cannot be charmed.';
   var flipBusy = false, wrapObs = null, wrapEl = null, fitTW = 0, fitTH = 0;
@@ -337,30 +338,42 @@
   // ---- the rows above the board: turn order, chain dots, Teamwork, the aim, the forecast (with words), what waits on each side, tool wear
   function drawRows() {
     if (!rowEl) return;
+    var cell = ['', '', ''], put = function (k, x) { if (TRACK) cell[k] += x; else h += x; };   // 3.0.09: with the Turn track each chip goes in its own step's box (you, the creature, the environment)
     var foe = data.foe || 'Creature', h = '', lim = V1.limit || 0, n = planQ && moves.length ? planQ.n || 0 : 0, tw = planQ && moves.length ? planQ.tw || 1 : 1, st = data.status || {}, i, dots = '';
-    h += '<span class="tg step on" title="Every round goes: you, the creature, then the ' + (ENV ? 'environment' : 'terrain') + '">R' + (data.round || 1) + ' \u00B7 ' + (data.won ? 'over' : stepNow === 1 ? '<span class="fn">' + esc(foe) + '</span>' : stepNow === 2 ? (ENV ? 'Environment' : 'Terrain') : 'You') + '</span>';
+    var who = data.won ? 'over' : stepNow === 1 ? '<span class="fn">' + esc(foe) + '</span>' : stepNow === 2 ? (ENV ? 'Environment' : 'Terrain') : 'You';
+    if (TRACK) {   // 3.0.09: R3, then You, the creature and Env, the one whose turn it is lit; the words "· You" stay in the chip for screen readers (and the replay's step watchers), not drawn
+      var kk = ['You', foe, 'Env'], tk = '';
+      kk.forEach(function (n, k) { tk += (k ? '<b class="pftk-ar" aria-hidden="true">\u203A</b>' : '') + '<i class="pftk-k' + (!data.won && stepNow === k ? ' on' : '') + '" data-k="' + k + '">' + esc(n) + '</i>'; });
+      h += '<span class="tg step on pftk-step" title="Every round goes: you, the creature, then the ' + (ENV ? 'environment' : 'terrain') + '">R' + (data.round || 1) + '<span class="pftk-t" aria-hidden="true">' + tk + '</span><span class="pftk-w"> \u00B7 ' + who + '</span></span>';
+      h += '<button type="button" class="pftk-pl" data-a="played" aria-expanded="' + (trackOpen ? 'true' : 'false') + '" aria-label="What has been played: show or hide the list">Played<span aria-hidden="true">' + (trackOpen ? ' \u25B4' : ' \u25BE') + '</span></button>';
+    } else h += '<span class="tg step on" title="Every round goes: you, the creature, then the ' + (ENV ? 'environment' : 'terrain') + '">R' + (data.round || 1) + ' \u00B7 ' + who + '</span>';
     for (i = 1; i <= Math.max(lim, 3); i++) dots += '<i class="' + (n >= i ? (lim > 0 && n >= lim ? 'over' : 'on') : '') + '"></i>';
-    h += '<span class="tg" role="img" aria-label="Pieces that fire in your chain: ' + n + '. ' + (lim > 0 ? lim + ' or more: every piece that fired is used up.' : '') + '" title="' + (lim > 0 ? 'A chain of ' + lim + ' or more uses up every piece that fired.' : 'Chain') + '"><span class="dots">' + dots + '</span></span>';   // 2.6.90 (Josh: "very busy"): no word, the dots say it
-    if (planQ && moves.length && planQ.pal) h += '<span class="tg good pal" title="Pal targeting: a pal piece you place knocks the ' + esc(foe) + '\u2019s strongest piece (up to the pal piece\u2019s own number) off the board after its chain">\uD83D\uDC3E knocks off ' + esc(planQ.pal.n) + '</span>';   // 2.7.08 pal targeting: what your pal goes for from this cell
-    if (TEAM && tw > 1) h += '<span class="tg team on" title="Pieces from different sources in one chain (pal, tool, crop, craft, region, knack, calling): 2 kinds +30%, 3 or more +60%">Teamwork +' + Math.round((tw - 1) * 100) + '%</span>';   // 2.6.90: only when the chain has it (the rule is in the help sheet)
+    put(0, '<span class="tg" role="img" aria-label="Pieces that fire in your chain: ' + n + '. ' + (lim > 0 ? lim + ' or more: every piece that fired is used up.' : '') + '" title="' + (lim > 0 ? 'A chain of ' + lim + ' or more uses up every piece that fired.' : 'Chain') + '"><span class="dots">' + dots + '</span></span>');   // 2.6.90 (Josh: "very busy"): no word, the dots say it
+    if (planQ && moves.length && planQ.pal) put(0, '<span class="tg good pal" title="Pal targeting: a pal piece you place knocks the ' + esc(foe) + '\u2019s strongest piece (up to the pal piece\u2019s own number) off the board after its chain">\uD83D\uDC3E knocks off ' + esc(planQ.pal.n) + '</span>');   // 2.7.08 pal targeting: what your pal goes for from this cell
+    if (TEAM && tw > 1) put(0, '<span class="tg team on" title="Pieces from different sources in one chain (pal, tool, crop, craft, region, knack, calling): 2 kinds +30%, 3 or more +60%">Teamwork +' + Math.round((tw - 1) * 100) + '%</span>');   // 2.6.90: only when the chain has it (the rule is in the help sheet)
     if (!data.won) {
       var aim = dispAim();
-      if (!data.start) h += st.foe_slow && phase !== 'pre' ? '<span class="tg good">' + esc(foe) + ' is slowed: no move</span>' : aim ? aimChip(aim) : '<span class="tg aim">no aim</span>';
-      h += kindChip();   // 2.6.98: the creature's class rule
-      var ao2 = dispAoe(); if (ao2) h += ao2.cells && ao2.cells.length ? '<span class="tg bad aoe" title="' + esc(aoeWhat(ao2)) + '">' + svg('aoe') + esc(ao2.n) + ': lands after its move</span>' : (ao2.in > 0 ? '<span class="tg aoe" title="' + esc(aoeWhat(ao2)) + '">' + svg('aoe') + esc(ao2.n) + ' in ' + ao2.in + '</span>' : '');   // 2.7.55 boss AOE
-      dispEnvs().forEach(function (e, k) { if (phase === 'pre' && envDone[k]) return; h += '<button type="button" class="tg ev" data-ev="' + k + '">' + svg(EVG[e.kind]) + (e.kind === 'gust' && e.on ? 'Gust: pushes ' + esc(e.on.n) : EVN[e.kind]) + '</button>'; });
-      if (st.poison) h += '<span class="tg bad">poisoned ' + st.poison + '</span>';
-      if (st.slowdraw) h += '<span class="tg bad">tripped −1 draw</span>';
-      else if (data.tripped) h += '<span class="tg bad" title="The creature tripped you: you drew one fewer piece this turn">tripped −1 draw</span>';
-      if (st.foe_block > 0) h += '<span class="tg bad" title="The creature has guard: your Hurt pieces lose this much before they reach the bar" aria-label="The creature has ' + st.foe_block + ' guard">its guard ' + st.foe_block + '</span>';
-      if (st.foe_evade) h += '<span class="tg bad" title="The creature dodges your next hit">dodges next hit</span>';
-      if (st.foe_thorns) h += '<span class="tg bad">thorny guard</span>';
-      if (st.foe_bash) h += '<span class="tg bad">bash waits</span>';
-      if (st.evade) h += '<span class="tg good" title="You dodge the creature\u2019s next hit">you dodge next</span>';
+      if (!data.start) put(1, st.foe_slow && phase !== 'pre' ? '<span class="tg good">' + esc(foe) + ' is slowed: no move</span>' : aim ? aimChip(aim) : '<span class="tg aim">no aim</span>');
+      put(1, kindChip());   // 2.6.98: the creature's class rule
+      var ao2 = dispAoe(); if (ao2) put(1, ao2.cells && ao2.cells.length ? '<span class="tg bad aoe" title="' + esc(aoeWhat(ao2)) + '">' + svg('aoe') + esc(ao2.n) + ': lands after its move</span>' : (ao2.in > 0 ? '<span class="tg aoe" title="' + esc(aoeWhat(ao2)) + '">' + svg('aoe') + esc(ao2.n) + ' in ' + ao2.in + '</span>' : ''));   // 2.7.55 boss AOE
+      dispEnvs().forEach(function (e, k) { if (phase === 'pre' && envDone[k]) return; put(2, '<button type="button" class="tg ev" data-ev="' + k + '">' + svg(EVG[e.kind]) + (e.kind === 'gust' && e.on ? 'Gust: pushes ' + esc(e.on.n) : EVN[e.kind]) + '</button>'); });
+      if (st.poison) put(0, '<span class="tg bad">poisoned ' + st.poison + '</span>');
+      if (st.slowdraw) put(0, '<span class="tg bad">tripped −1 draw</span>');
+      else if (data.tripped) put(0, '<span class="tg bad" title="The creature tripped you: you drew one fewer piece this turn">tripped −1 draw</span>');
+      if (st.foe_block > 0) put(1, '<span class="tg bad" title="The creature has guard: your Hurt pieces lose this much before they reach the bar" aria-label="The creature has ' + st.foe_block + ' guard">its guard ' + st.foe_block + '</span>');
+      if (st.foe_evade) put(1, '<span class="tg bad" title="The creature dodges your next hit">dodges next hit</span>');
+      if (st.foe_thorns) put(1, '<span class="tg bad">thorny guard</span>');
+      if (st.foe_bash) put(1, '<span class="tg bad">bash waits</span>');
+      if (st.evade) put(0, '<span class="tg good" title="You dodge the creature\u2019s next hit">you dodge next</span>');
     }
     var tools = data.tools || {}, wear = data.wear || {}, inHand = {}, tl = [], worst = 1; data.hand.forEach(function (t) { if (t.tool) inHand[t.tool] = 1; });
     Object.keys(tools).forEach(function (ty) { var w = wear[ty] || 0; if (!w && !inHand[ty]) return; var left = Math.max(0, tools[ty].left - w), f = left / Math.max(1, tools[ty].max); worst = Math.min(worst, f); tl.push(tools[ty].n + ' ' + left + '/' + tools[ty].max); });
-    if (tl.length) h += '<span class="tg wear' + (worst <= .25 ? ' crit' : worst <= .5 ? ' low' : '') + '" title="Tool durability (\u2212' + (data.toolwear || 2) + ' each time its piece is played): ' + esc(tl.join(', ')) + '" aria-label="Tool durability: ' + esc(tl.join(', ')) + '">\uD83D\uDD27 ' + tl.length + '</span>';   // 2.6.90: one chip for all the tools in play; the numbers are in its title
+    if (tl.length) put(0, '<span class="tg wear' + (worst <= .25 ? ' crit' : worst <= .5 ? ' low' : '') + '" title="Tool durability (\u2212' + (data.toolwear || 2) + ' each time its piece is played): ' + esc(tl.join(', ')) + '" aria-label="Tool durability: ' + esc(tl.join(', ')) + '">\uD83D\uDD27 ' + tl.length + '</span>');   // 2.6.90: one chip for all the tools in play; the numbers are in its title
+    if (TRACK) {   // the three step boxes (a phone held upright draws them as boxes; every other layout sets them display: contents so each chip keeps its old place)
+      var nm = ['You', foe, ENV ? 'Environment' : 'Terrain'];
+      cell.forEach(function (c, k) { h += '<span class="pftk-s' + (!data.won && stepNow === k ? ' on' : '') + '" data-k="' + k + '"><b class="pftk-n" aria-hidden="true">' + esc(nm[k]) + '</b>' + c + '</span>'; });
+      rowEl.dataset.step = data.won ? 'over' : String(stepNow);
+    }
     rowEl.innerHTML = h;
     Array.prototype.forEach.call(rowEl.querySelectorAll('.tg.ev'), function (bt) { var e = dispEnvs()[+bt.dataset.ev]; if (e && e.kind === 'gust') { var sv = bt.querySelector('svg'); if (sv) sv.style.transform = 'rotate(' + ROT[e.dir] + 'deg)'; } });
   }
@@ -739,7 +752,7 @@
     if (!willReplay || !SPD || !(data.replay && data.replay.length)) endReveal();
     else setTimeout(endReveal, 40000);   // never hold the card for ever (a replay that never ran)
     drawLegend();
-    if (rowEl) rowEl.addEventListener('click', function (ev) { var ab = ev.target.closest('[data-a=aim]'); if (ab) { showPop({ t: 'aim', k: 'aim', y: null }); drawRows(); return; } var b = ev.target.closest('[data-ev]'); if (!b) return; var e = dispEnvs()[+b.dataset.ev]; if (e) showPop({ t: 'ev', k: e.kind, rot: e.kind === 'gust' ? ROT[e.dir] : 0, y: e.y }); });
+    if (rowEl) rowEl.addEventListener('click', function (ev) { if (ev.target.closest('[data-a=played]')) { trackOpen = !trackOpen; root.classList.toggle('pftk-open', trackOpen); drawRows(); return; } var ab = ev.target.closest('[data-a=aim]'); if (ab) { showPop({ t: 'aim', k: 'aim', y: null }); drawRows(); return; } var b = ev.target.closest('[data-ev]'); if (!b) return; var e = dispEnvs()[+b.dataset.ev]; if (e) showPop({ t: 'ev', k: e.kind, rot: e.kind === 'gust' ? ROT[e.dir] : 0, y: e.y }); });
     if (legendEl) legendEl.addEventListener('click', function (ev) {
       var b = ev.target.closest('button'); if (!b) return;
       if (b.dataset.en !== undefined) { var it = stripItems()[+b.dataset.en]; if (it) showPop({ t: 'envp', k: it.kind, life: it.life, y: null }); }

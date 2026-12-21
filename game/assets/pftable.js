@@ -58,7 +58,8 @@
     var st = el('div', 'pft-stars'); st.textContent = '✦✦✦'; st.setAttribute('aria-hidden', 'true'); wrap.appendChild(st);
     wrap.appendChild(top);   // the status row becomes an overlay of the stage (pftable.css)
     var hr = root.querySelector('.pfc-histrow'); if (hr) { S.hist = hr; S.histHome = { p: hr.parentNode, n: hr.nextSibling }; wrap.appendChild(hr); }   // the played list too (a landscape phone keeps it in v1's rail: placeHist)
-    var rw = root.querySelector('#pfv-row'); if (rw) { S.row = rw; S.rowHome = { p: rw.parentNode, n: rw.nextSibling }; S.sky = el('div', 'pft-sky'); wrap.appendChild(S.sky); }   // 2.9.96: the sky above the board holds the Played list (left half) and the turn chips and aim (right half), when there is room (placeSky)
+    var rw = root.querySelector('#pfv-row'); if (rw && !root.classList.contains('pf-track')) {   // 3.0.09: the Turn track keeps its row in place (no sky)
+    S.row = rw; S.rowHome = { p: rw.parentNode, n: rw.nextSibling }; S.sky = el('div', 'pft-sky'); wrap.appendChild(S.sky); }   // 2.9.96: the sky above the board holds the Played list (left half) and the turn chips and aim (right half), when there is room (placeSky)
     ['pft-seat', 'pft-spot pft-spot-me', 'pft-spot pft-spot-foe'].forEach(function (c) { var z = el('div', c); z.setAttribute('aria-hidden', 'true'); wrap.appendChild(z); });   // the portrait zones (pftable.css): empty boxes the script measures
     S.seat = wrap.querySelector('.pft-seat'); S.spotMe = wrap.querySelector('.pft-spot-me'); S.spotFoe = wrap.querySelector('.pft-spot-foe');
     var hint = root.querySelector('.pf-buttons > #pf-hint'); if (hint && hint.nextElementSibling) hint.parentNode.appendChild(hint);   // the chain reads Box, Undo, End turn, Flip, Run, Hint: Hint goes last in the markup too, so the Tab key walks the pieces in the order they are seen
