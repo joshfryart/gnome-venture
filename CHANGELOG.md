@@ -8,7 +8,10 @@
   - Phone sideways, desktop, and the Turn track switched off: unchanged.
   - The text in the turn boxes is 12 px, was 11 px, on an upright phone.
 - **Puzzle combat: no more invisible creature or gnome.** When the picture sheet of a moving creature or gnome does not load, its still picture shows instead (until the page is loaded again). Every screen size.
-- Red Fox fights run in headless Chromium at 320 to 412 px wide and sideways (`tests/pffox.sh`). Not checked on a real phone.
+- **Puzzle combat: a much bigger board on tall phones** (held upright, puzzle table look). The gnome and the creature stand above the board instead of beside it, so the board takes nearly the whole width: the 5x5 Red Fox board goes from 204 to 372 px wide on a 412 x 915 screen.
+  - Only where it makes the board at least 15% bigger. Short phones, sideways, tablets and desktop: unchanged. Turning the phone in the middle of a fight changes the layout and back.
+  - To switch it off: `--pft-above: 0` in `assets/pftable.css`.
+- Red Fox fights measured in headless Chromium at 320 to 412 px wide and sideways (new suite `tests/pffox.sh`): board, fox and gnome stay on the screen, also with a big uploaded picture. Not checked on a real phone.
 
 ## 3.0.09 (2026-12-21)
 - **Puzzle combat: the Turn track** (Josh, 2026-12-21: picked mockup 4 "Turn track", "Start, keep table look"). Looks only: no rule changes, and the table look stays.
