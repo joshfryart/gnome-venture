@@ -166,6 +166,7 @@
     --pft-apron: 6px;                           /* between the board's front edge and the hand */
     --pft-gutter: 4px;                          /* the seat's outer limit: pftable.js narrows it to the room between the gnome and the creature as drawn */
     --pft-rise: 14px;                           /* the top row's upright pieces stand this far above the board */
+    --pft-above: 1; --pft-cellmaxp: 96px;       /* the actors may stand behind the board, the board as wide as the stage, when that makes it 15% bigger (pftable.js); a cell is at most this wide then */
     --pft-hold-scale: .7;
     --pft-hintl: 30px;                          /* the hint line under the context row (pfv1.css: 2.5em of 12px; 1.3em under 700 px high) */
     gap: 4px; }
@@ -232,14 +233,15 @@
   /* the actors: ONE box height for the gnome and the creature, feet on one ground line. The spots measure the most (--pft-act); pftable.js fit() centres the board and sets
      the boxes: --pft-acth (height) and --pft-actg (the side gutter the board leaves). sizeActs / fitStill scale each picture so its drawn pixels, not its transparent frame,
      fill that height (a wide one is held to the gutter's width), nearest neighbour, and stand them on the line. */
-  .pf-table.pft-built .pft-stage > .pft-spot { display: block; bottom: var(--pft-handh); height: var(--pft-act); }
+  .pf-table.pft-built .pft-stage > .pft-spot { display: block; bottom: var(--pft-actb, var(--pft-handh)); height: var(--pft-act); }
   .pf-table.pft-built .pft-stage > .pft-spot-me { left: 2px; width: var(--pft-actw-me); }
   .pf-table.pft-built .pft-stage > .pft-spot-foe { right: 2px; width: var(--pft-actw-foe); }
-  .pf-table.pft-built .pft-gnome { left: 2px; bottom: var(--pft-handh); width: var(--pft-actg, var(--pft-actw-me)); height: var(--pft-acth, var(--pft-act)); aspect-ratio: auto; }
+  .pf-table.pft-above .pft-fe .fe-sh { display: none; }   /* actors behind the board (pftable.js): the engine's round shadows stay where it placed the actors, on the board's far corners */
+  .pf-table.pft-built .pft-gnome { left: 2px; bottom: var(--pft-actb, var(--pft-handh)); width: var(--pft-actg, var(--pft-actw-me)); height: var(--pft-acth, var(--pft-act)); aspect-ratio: auto; }
   .pf-table.pft-built .pft-gnome img { position: absolute; left: var(--pft-ix, 0px); top: var(--pft-iy, 0px); width: var(--pft-iw, 100%); height: var(--pft-ih, 100%); max-width: none; image-rendering: pixelated; }
   .pf-table.pft-built .pft-gnome.pft-strip { overflow: hidden; }
   .pf-table.pft-built .pft-gnome.pft-strip img { width: var(--pft-iw, 813.6%); object-fit: fill; clip-path: inset(0 var(--pft-icr, 87.7%) 0 0); }   /* the first of the 8 frames */
-  .pf-table.pft-built .pfc-top .pfc-foe .pfc-av { right: 2px; bottom: var(--pft-handh); width: var(--pft-actg, var(--pft-actw-foe)); height: var(--pft-acth, var(--pft-act)); max-width: none; max-height: none; font-size: calc(var(--pft-acth, var(--pft-act)) * .8); line-height: 1; text-align: right; }
+  .pf-table.pft-built .pfc-top .pfc-foe .pfc-av { right: 2px; bottom: var(--pft-actb, var(--pft-handh)); width: var(--pft-actg, var(--pft-actw-foe)); height: var(--pft-acth, var(--pft-act)); max-width: none; max-height: none; font-size: calc(var(--pft-acth, var(--pft-act)) * .8); line-height: 1; text-align: right; }
   .pf-table.pft-built .pfc-top .pfc-foe .pfc-av > img { position: absolute; left: var(--pft-ix, 0px); top: var(--pft-iy, 0px); width: var(--pft-iw, 100%); height: var(--pft-ih, 100%); max-width: none; max-height: none; object-fit: contain; object-position: 50% 100%; image-rendering: pixelated; }
   .pf-table.pft-built .pfc-top .pfc-foe .pf-intent-bubble { left: min(calc(100% - 44px), calc(var(--pft-vl, 30%) + var(--pft-vw, 40%) - 30px)); top: max(-40px, calc(var(--pft-vt, 0px) - 30px)); }   /* over the creature's head as drawn, on the side away from the board */
   .pf-table.pft-built .pft-fl.pft-held::after { display: none; }   /* the held piece touches the hand: no shadow under it */
@@ -721,14 +723,25 @@ html body #pfight#pfight.pf-table .pfb2r-tiles .st span, html body #pfight#pfigh
   html body #pfight#pfight.pf-table.pf-track.pft-built.pfv-fit > .pfv-row > .tg.step .pftk-t { display: none; }   /* the boxes say whose turn it is */
   html body #pfight#pfight.pf-table.pf-track.pft-built.pfv-fit > .pfv-row > .pftk-pl { grid-area: 1 / 1; display: flex; align-items: flex-end; justify-content: center; min-height: 44px; margin: 0; padding: 0 0 5px; box-sizing: border-box; font: 700 11px/1.2 system-ui, sans-serif; color: #f2e4c0; background: #3d2a1c; border: 1px solid rgba(242, 228, 192, .28); border-radius: 6px; cursor: pointer; }
   html body #pfight#pfight.pf-table.pf-track.pftk-open.pft-built.pfv-fit > .pfv-row > .pftk-pl { border-color: #e8a317; }
-  html body #pfight#pfight.pf-table.pf-track.pft-built.pfv-fit > .pfv-row > .pftk-s { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 2px 3px; min-width: 0; padding: 2px 4px; box-sizing: border-box; background: #3d2a1c; border: 1px solid rgba(242, 228, 192, .2); border-radius: 6px; overflow: hidden; opacity: .8; }
+  /* 3.0.10 the words in the boxes are 12 px (were 11): 2 px side padding and a hair less letter spacing make up most of the width: "Environment" and the chips that fitted before still fit from 320 px; a few long creature names now end in "..." */
+  html body #pfight#pfight.pf-table.pf-track.pft-built.pfv-fit > .pfv-row > .pftk-s { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 2px 3px; min-width: 0; padding: 2px; box-sizing: border-box; background: #3d2a1c; border: 1px solid rgba(242, 228, 192, .2); border-radius: 6px; overflow: hidden; opacity: .8; }
   html body #pfight#pfight.pf-table.pf-track.pft-built.pfv-fit > .pfv-row > .pftk-s.on { opacity: 1; border-color: #e8a317; box-shadow: 0 0 0 1px #e8a317, 0 0 8px rgba(232, 163, 23, .5); }
-  html body #pfight#pfight.pf-table.pf-track.pft-built.pfv-fit > .pfv-row > .pftk-s > .pftk-n { display: block; flex: 1 1 100%; font: 700 11px/14px system-ui, sans-serif; color: #c9a96e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html body #pfight#pfight.pf-table.pf-track.pft-built.pfv-fit > .pfv-row > .pftk-s > .pftk-n { display: block; flex: 1 1 100%; font: 700 12px/14px system-ui, sans-serif; letter-spacing: -.2px; color: #c9a96e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   html body #pfight#pfight.pf-table.pf-track.pft-built.pfv-fit > .pfv-row > .pftk-s.on > .pftk-n { color: #e8a317; }
-  html body #pfight#pfight.pf-table.pf-track.pft-built.pfv-fit > .pfv-row > .pftk-s > .tg { flex: 0 1 auto; min-width: 0; max-width: 100%; height: 22px; min-height: 0; padding: 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html body #pfight#pfight.pf-table.pf-track.pft-built.pfv-fit > .pfv-row > .pftk-s > .tg { flex: 0 1 auto; min-width: 0; max-width: 100%; height: 22px; min-height: 0; padding: 0 3px; font-size: 12px; letter-spacing: -.2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   html body #pfight#pfight.pf-table.pf-track.pft-built.pfv-fit > .pfv-row > .pftk-s > .tg.aim { flex: 1 1 0; }
-  html body #pfight#pfight.pf-table.pf-track.pft-built.pfv-fit > .pfv-row > .pftk-s[data-k="2"]:not(:has(> .tg))::after { content: "\2014"; font: 600 11px/22px system-ui, sans-serif; color: #c9a96e; opacity: .6; }
+  html body #pfight#pfight.pf-table.pf-track.pft-built.pfv-fit > .pfv-row > .pftk-s[data-k="2"]:not(:has(> .tg))::after { content: "\2014"; font: 600 12px/22px system-ui, sans-serif; color: #c9a96e; opacity: .6; }
   /* the Played list, opened from the track: over the stage, scrolls */
   html body #pfight#pfight.pf-table.pf-track.pftk-open.pft-built.pfv-fit .pfv-bwrap > .pfc-histrow { display: block !important; visibility: visible !important; position: absolute; z-index: 30; left: 2cqw; right: 2cqw; top: 4px; width: auto; max-height: 70cqh; overflow: auto; box-shadow: 0 6px 18px rgba(0, 0, 0, .5); }
   html body #pfight#pfight.pf-table.pf-track.pftk-open.pft-built.pfv-fit .pfv-bwrap > .pfc-histrow .pf-hist { overflow: visible; }
+  /* 3.0.10 the turn banner keeps off the board. One with a second line (a lost turn, Quick, tripped, the opening) says more than the track: a slim strip right under the track,
+     over the cards. A plain "Your turn" / "Red Fox's turn" only repeats the lit box: not drawn, still there for screen readers. */
+  html body #pfight#pfight.pf-table.pf-track.pft-built.pfv-fit > .pf-turn { top: calc(var(--pf-rowb, 50px) + 6px) !important; box-sizing: border-box; width: max-content; max-width: calc(100% - 12px); padding: 1px 10px; border-width: 1px; border-radius: 10px; font-size: 12px; line-height: 16px; text-align: center; white-space: normal; }
+  html body #pfight#pfight.pf-table.pf-track.pft-built.pfv-fit > .pf-turn > small { display: inline; font-size: 12px; line-height: 16px; }
+  html body #pfight#pfight.pf-table.pf-track.pft-built.pfv-fit > .pf-turn > small::before { content: " \00B7  "; }
+  html body #pfight#pfight.pf-table.pf-track.pft-built.pfv-fit > .pf-turn:not(.pf-turn-env):not(:has(> small)) { width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; box-shadow: none; transform: none; animation: none; }
+}
+@keyframes pftk-lit { from { background-color: #7a5320; box-shadow: 0 0 0 1px #e8a317, 0 0 8px rgba(232, 163, 23, .5), inset 0 0 0 3px #e8a317; } }
+@media (prefers-reduced-motion: no-preference) {   /* the box that has just been lit, once (the step boxes are drawn as boxes on an upright phone only) */
+  #pfight.pf-table.pf-track:not(.pfv-ghost) .pfv-row > .pftk-s.pftk-lit { animation: pftk-lit .6s ease-out; }
 }

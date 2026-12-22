@@ -4,7 +4,7 @@
 # A suite counts as failed when it prints a line starting with "FAIL" (optionally indented), "N FAILED", a PHP fatal, or exits non-zero.
 # Suites that install themselves (they call walk.sh) get a copy with no data/; the others get a copy walk.sh has installed first (player "sprout", admin "admin").
 HERE=$(cd "$(dirname "$0")" && pwd)
-SELF_INSTALLING="${SELF_INSTALLING:-walk clock gourmand calling garden100 market100 mentors120 roads097 roadlife roadtext scenes social100 stops100 heredo treks trekshell villagers fix100 breeding110 security190 updrollback pfight pfight_sim pfight_js pfboard_sim pf_bots pfboard_combo_set trail_fam_collapse pfboard_fixes pfv1_charm pfv1_guide pf_endwait pf_tapskip pftable pfboard_v1 pfboard_v1_page pfdeck_v1 pfdeck_reset pbox_v1 pfboard pfboard_js pfengine_js pf_stat_pieces pfmap pfstage pf_golive}"
+SELF_INSTALLING="${SELF_INSTALLING:-walk clock gourmand calling garden100 market100 mentors120 roads097 roadlife roadtext scenes social100 stops100 heredo treks trekshell villagers fix100 breeding110 security190 updrollback pfight pfight_sim pfight_js pfboard_sim pf_bots pfboard_combo_set trail_fam_collapse pfboard_fixes pfv1_charm pfv1_guide pf_endwait pf_tapskip pftable pffox pfboard_v1 pfboard_v1_page pfdeck_v1 pfdeck_reset pbox_v1 pfboard pfboard_js pfengine_js pf_stat_pieces pfmap pfstage pf_golive}"
 LIST="${*:-$SUITES}"
 [ -n "$LIST" ] || LIST="${DEFAULT_SUITES:-}"
 [ -n "$LIST" ] || { echo "no suites given"; exit 2; }
@@ -33,8 +33,9 @@ run_one() {
     PORT=$((PORT+1))
   fi
   RC=0
+  # 3.0.10: 1200 s a suite (was 600): pbox_v1 takes 9.5 to 10 minutes on a CI runner and was cut off with every check ok
   : >"$T/.start"   # walk.sh and images.sh write their scratch files under TMPDIR (= $T), so parallel runs do not share them
-  TMPDIR="$T" timeout 600 bash "$HERE/$s.sh" "$T/game" "$PORT" "$HERE/router.php" >"$T/out" 2>&1; rc=$?   # TMPDIR: the suite's own mktemp logs land inside $T
+  TMPDIR="$T" timeout "${SUITE_TIMEOUT:-1200}" bash "$HERE/$s.sh" "$T/game" "$PORT" "$HERE/router.php" >"$T/out" 2>&1; rc=$?   # TMPDIR: the suite's own mktemp logs land inside $T
   if [ $rc -ne 0 ] || grep -qE '^\s*FAIL|[0-9]+ FAILED|PHP Fatal|Fatal error' "$T/out"; then
     echo "FAIL $s (exit $rc)"; grep -E '^\s*FAIL|[0-9]+ FAILED|Fatal' "$T/out" | head -8 | sed 's/^/     /'; RC=1
     echo "   --- last 25 lines of $s output"; { grep -a "diag" "$T/out"; tail -25 "$T/out"; } | cut -c1-300 | sed 's/^/   | /'

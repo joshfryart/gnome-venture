@@ -112,26 +112,44 @@
   /* the proper 2.5D actors: the fight engine (fightengine.js + fightrigs.js + fightarch.js) in flat mode over the stage, the gnome and the creature as rigged puppets.
      Pictures: window.PFT_FE = { gnome: url, foe: function (slug) { return url; } } (the game: assets/img/fight/rig-<slug>.png, the gnome from gnome_parts.php); without the engine or a rig the old pictures stay. */
   function slugOf(S) { var c = cfgOf(); if (c.slug) return c.slug; var n = S.top.querySelector('.pfc-fname b'); return n ? n.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : ''; }
+  /* 3.0.10: a rig whose sheet does not load (a 404, a dropped connection) would be an invisible actor with its still picture hidden behind it. Each sheet is tried once per page
+     load; when one fails the stage is mounted again without that actor, and the still picture stands there as for a creature with no rig. Not the slow-device park: the other rig stays. */
+  var SHEET = {};   // url: 1 loaded, 0 failed (until the page is loaded again)
+  function probe(S, eng, url) {
+    if (SHEET[url] === 1) return;
+    var im = new Image();
+    im.onload = function () { SHEET[url] = 1; };
+    im.onerror = function () { SHEET[url] = 0; if (S.root.isConnected && S.eng === eng) { S.feW = 0; mountEngine(S); } };   // a replaced engine: the newer one has its own probe; feW 0: a stage hidden right now is mounted again by the next fit
+    im.src = url;
+  }
   function mountEngine(S) {
     var FE = window.FightEngine; if (!FE || !FE.DATA || !FE.create || isSlow()) return;
     var slug = slugOf(S), cfg = cfgOf(), rigs = FE.DATA.rigs || {}, foeRig = !!rigs[slug];   // a creature with no rig keeps its still picture on the stage; the gnome is rigged either way
     var w = S.wrap.clientWidth, h = S.wrap.clientHeight; if (!w || !h) return;
+    var sheets = { me: cfg.gnome || (cfg.base || 'assets/img/fight/') + 'rig-gnome.png', foe: cfg.foe ? cfg.foe(slug) : (cfg.base || 'assets/img/fight/') + 'rig-' + slug + '.png' };
+    var meRig = SHEET[sheets.me] !== 0; if (SHEET[sheets.foe] === 0) foeRig = false;
     if (S.eng) { try { S.eng.destroy(); } catch (e) {} if (S.feHost) S.feHost.remove(); }
+    if (!meRig && !foeRig) { S.eng = null; S.feHost = null; standIns(S, false, false); return; }
     var host = el('div', 'pft-fe'); S.wrap.appendChild(host); S.feHost = host;
     var cols = Math.max(6, Math.round(w / 68)), c = w / cols - 1, rows = Math.ceil(h / (c + 1)) + 1, sc = Math.max(.5, Math.min(2.4, .56 * h / (2.5 * c)));
     if (zones(S)) sc = .5;   // portrait: each actor is scaled to its spot afterwards (sizeActs); the engine's own size only has to be sharp enough
-    var eng; try { eng = FE.create(host, { flat: true, cols: cols, rows: rows, scale: sc, speed: 1, terrain: function () { return ''; } }); } catch (e) { host.remove(); S.feHost = null; S.eng = null; return; }
+    var eng; try { eng = FE.create(host, { flat: true, cols: cols, rows: rows, scale: sc, speed: 1, terrain: function () { return ''; } }); } catch (e) { host.remove(); S.feHost = null; S.eng = null; standIns(S, false, false); return; }
     var av = S.top.querySelector('.pfc-foe .pfc-av'), ar = av ? rel(S, av.getBoundingClientRect()) : { x: w * .85, y: h * .2, h: h * .28 };
     function colOf(x) { return (x - c / 2) / (c + 1); } function rowOf(y) { return (y - c * .86) / (c + 1); }
     var Z = zones(S), fm = Z ? { x: Z.me.x, y: Z.me.t + Z.me.h } : { x: w * .13, y: h * .97 }, ff = Z ? { x: Z.foe.x, y: Z.foe.t + Z.foe.h } : { x: ar.x, y: ar.t + ar.h * .96 };   // portrait: the feet stand on the spots (pftable.css)
-    var sheets = { me: cfg.gnome || (cfg.base || 'assets/img/fight/') + 'rig-gnome.png', foe: cfg.foe ? cfg.foe(slug) : (cfg.base || 'assets/img/fight/') + 'rig-' + slug + '.png' };
     try {
-    eng.add('me', { rig: 'gnome', sheet: sheets.me, col: colOf(fm.x), row: rowOf(fm.y), side: 'me', name: 'You', hp: 20 });
+    if (meRig) eng.add('me', { rig: 'gnome', sheet: sheets.me, col: colOf(fm.x), row: rowOf(fm.y), side: 'me', name: 'You', hp: 20 });
     if (foeRig) eng.add('foe', { rig: slug, sheet: sheets.foe, col: colOf(ff.x), row: rowOf(ff.y), flip: true, side: 'foe', name: slug, hp: 12 });
     if (Z) sizeActs(S, eng, host, Z, sheets);
     plant(eng);
-    } catch (e) { try { eng.destroy(); } catch (x) {} host.remove(); S.feHost = null; S.eng = null; return; }
-    S.eng = eng; S.feW = w; S.feH = h; S.wrap.classList.add('pft-fe-on'); S.wrap.classList.toggle('pft-fe-foe', foeRig); if (S.gnome) S.gnome.style.display = 'none';
+    } catch (e) { try { eng.destroy(); } catch (x) {} host.remove(); S.feHost = null; S.eng = null; standIns(S, false, false); return; }
+    S.eng = eng; S.feW = w; S.feH = h; standIns(S, meRig, foeRig);
+    if (meRig) probe(S, eng, sheets.me); if (foeRig) probe(S, eng, sheets.foe);
+  }
+  /* which actors are rigs: a rig hides its still picture, the other one's still picture shows and is fitted to its box */
+  function standIns(S, me, foe) {
+    S.wrap.classList.toggle('pft-fe-on', me); S.wrap.classList.toggle('pft-fe-foe', foe); if (S.gnome) S.gnome.style.display = me ? 'none' : '';
+    if (!(me && foe) && zones(S)) fitStills(S);
   }
   /* the engine's idle breath lifts the whole body 4% of a cell (6 to 9 px here) every 1.6 s: on the table the feet then leave the ground line and the actor stands taller
      than the other one for half of the time. Here the breath is a small squash from the feet (1.2% of the height: under 2 px on the tallest actor) (the body's transform origin is its bottom centre): the boots stay on the line. */
@@ -252,7 +270,7 @@
         var z = (S.box && S.box[id]) || Z[id];   // the actor's box (fit), else its spot
         var l = a.flip && !box.posed ? 1 - box.r : box.l, r = a.flip && !box.posed ? 1 - box.l : box.r;   // a flipped sprite (the creature) is drawn mirrored; a posed box was read as drawn
         var rr = (r - l) * bw / ((box.b - box.t) * bh); setRat(S, id, sheets[id] && rr > 0 ? steady(sheets[id], rr, !!box.posed) : rr);
-        var f = Math.min(z.h / ((box.b - box.t) * bh), (z.w - 4) / ((r - l) * bw)), pad = 4;
+        var f = Math.min(z.h / ((box.b - box.t) * bh), (z.w - 4) / ((r - l) * bw)), pad = S.above ? 10 : 4;   // behind the board there is room: a nodding hat or a wagging tail stays on the stage
         var tx = (S.mid ? z.l + z.w / 2 - ((l + r) / 2 - .5) * bw * f : id === 'me' ? z.l + pad - (l - .5) * bw * f : z.l + z.w - pad - (r - .5) * bw * f) - ax;   // at the box's outer edge (the desktop: in its middle)
         var ty = z.t + z.h + (1 - box.b) * bh * f - ay;
         host.style.setProperty('--pft-s-' + id, f.toFixed(3)); host.style.setProperty('--pft-tx-' + id, Math.round(tx) + 'px'); host.style.setProperty('--pft-ty-' + id, ty.toFixed(2) + 'px');
@@ -278,9 +296,10 @@
     var go = function (box) {
       var nw = img.naturalWidth, nh = img.naturalHeight, H = holder.clientHeight, W = holder.clientWidth, fw = nw / n; if (!nw || !nh || !H || !W) return;
       box = box || { l: 0, t: 0, r: 1, b: 1 };
+      var pd = S.above ? 10 : 4;
       var sn = parseFloat(getComputedStyle(S.root).getPropertyValue('--pft-snap')) || .97;   // whole pixels only when they cost almost nothing (under 3%): the creature stays as tall as the gnome
       var s = Math.min(H / ((box.b - box.t) * nh), (W - 4) / ((box.r - box.l) * fw)), si = Math.floor(s); if (si >= 1 && si / s >= sn) s = si;
-      var iw = Math.round(nw * s), ih = Math.round(nh * s); s = ih / nh; var iy = H - box.b * ih, ix = S.mid ? (W - (box.l + box.r) * fw * s) / 2 : side === 'me' ? 4 - box.l * fw * s : W - 4 - box.r * fw * s;   // at the box's outer edge (the desktop: in its middle), feet on its bottom
+      var iw = Math.round(nw * s), ih = Math.round(nh * s); s = ih / nh; var iy = H - box.b * ih, ix = S.mid ? (W - (box.l + box.r) * fw * s) / 2 : side === 'me' ? pd - box.l * fw * s : W - pd - box.r * fw * s;   // at the box's outer edge (the desktop: in its middle), feet on its bottom
       [['--pft-iw', iw], ['--pft-ih', ih], ['--pft-ix', Math.round(ix)], ['--pft-iy', iy.toFixed(2)], ['--pft-icr', Math.round(iw - fw * s)]].forEach(function (v) { holder.style.setProperty(v[0], v[1] + 'px'); });   // whole-pixel size; the feet exactly on the box's bottom (the ground line)
       iw = fw * s;
       if (side === 'me' ? S.wrap.classList.contains('pft-fe-on') : S.wrap.classList.contains('pft-fe-foe')) return;   // the rig stands in for it
@@ -314,6 +333,13 @@
     if (rail && hr.parentNode === S.wrap) home.p.insertBefore(hr, home.n && home.n.parentNode === home.p ? home.n : null);
     else if (!rail && hr.parentNode !== S.wrap) S.wrap.appendChild(hr);
   }
+  /* leave the tall phone's layout (the actors above the board) for one that does not know it: the spots go back to their place and the rigs are mounted there */
+  function dropAbove(S) {
+    if (!S.above) return false;
+    S.above = false; S.root.classList.remove('pft-above'); S.root.style.removeProperty('--pft-actb');
+    if (S.eng) { S.feW = 0; clearTimeout(S.feT); S.feT = setTimeout(function () { if (S.root.isConnected) mountEngine(S); }, 120); }
+    return true;
+  }
   /* size and place the tilted board, and the creature, to the stage */
   function fit(S) {
     placeHist(S);
@@ -326,6 +352,7 @@
       S.flank = zs.getPropertyValue('--pft-flank').trim() === '1';
       S.deskA = !S.flank && zs.getPropertyValue('--pft-desk').trim() === 'A';   // the desktop's versus bar (pftable.css, deskA): the cards are in the bar, the seat's top is all CSS
       if (S.flank) {   // a landscape phone, 700 px and up (pftable.css, the two flanks): the board fills its seat in the middle column, the gnome and the creature are portraits in the flanks (each in its own spot), no sky
+        if (dropAbove(S)) Z = zones(S) || Z;   // turned sideways in the middle of a fight
         placeSky(S, false); S.info = false; S.mid = true;
         var cf = Math.cos(38 * Math.PI / 180), bx0 = S.wrap.clientLeft + b.offsetLeft + bw / 2, by0 = S.wrap.clientTop + b.offsetTop + bh / 2, zb = function (z) { return { l: z.l, t: z.t, w: z.w, h: z.h, x: z.l + z.w / 2 }; };
         S.k = Math.max(.2, Math.min(Z.seat.w / bw, Z.seat.h / (bh * cf)));
@@ -363,18 +390,36 @@
         var hm = Math.floor(gt - sb + bh * cos * S.k + rise - ih - 12);
         if (A > hm) { A = Math.max(40, hm); S.k = scale(); }
       }
+      /* a tall upright phone (--pft-above): the actors stand behind the board's back edge, at the stage's two sides, and the board takes the stage's width, when that makes it
+         clearly bigger (15%). Only the stage, the cards and the hand decide, never what this sets, so it cannot swing; once on it stays until the board would be smaller for it
+         (the chips leaving the top row change the stage's height by a line). A cell stays under --pft-cellmaxp px: a 3x3 board does not become three huge squares. */
+      var above = false, kA = 0, Ha = Math.max(48, Math.min(72, A)), gap = Math.max(6, rise), wasAb = !!S.above;
+      if (!info && !S.deskA && w <= 600 && zs.getPropertyValue('--pft-above').trim() === '1') {   // phones: a tablet's board is big enough beside them
+        var cel = b.querySelector('.gc, .pfb-cell'), cmx = parseFloat(zs.getPropertyValue('--pft-cellmaxp'));
+        kA = Math.min(Z.seat.w / bw, .94 * w / bw, (sh - Ha - gap - 6) / (bh * cos)); if (cel && cel.offsetWidth && cmx > 0) kA = Math.min(kA, cmx / cel.offsetWidth);
+        above = kA >= (wasAb && Math.abs(w - S.aboveW) < 5 ? 1 : 1.15) * S.k;
+      }
+      S.above = above; S.aboveW = w; if (above) S.k = kA;
+      S.root.classList.toggle('pft-above', above);
+      if (above) { gt = Math.round(sb - bh * cos * S.k - gap); S.root.style.setProperty('--pft-actb', (S.wrap.clientTop + h - gt) + 'px'); }
+      else if (wasAb) S.root.style.removeProperty('--pft-actb');
+      if (above !== wasAb) {   // the feet line moved: the spots are read again, and the rigs are mounted at their new place
+        Z = zones(S) || Z; gt = above ? gt : Z.me.t + Z.me.h;
+        if (S.eng) { S.feW = 0; clearTimeout(S.feT); S.feT = setTimeout(function () { if (S.root.isConnected) mountEngine(S); }, 120); }
+      }
       S.root.style.setProperty('--pft-k', S.k.toFixed(3));
       var G = Math.max(8, gw(bw * S.k / 2)), H = Math.round(Math.max(Math.min(F, 40), Math.min(A, (G - 4) / rg, (G - 4) / rc))), ax = 0;   // ONE height: the gnome comes down with a wide creature (owner: the same size), never under 40 px
-      if (gm > 0) { var gc = Math.max(need, Math.ceil(gm * H)); if (gc < G) { ax = G - gc; G = gc; } }   // a wide stage: the actors' boxes stay beside the board (--pft-gmax heights wide at most)
+      if (above) { var gx = Math.floor(w / 2 - 8), rw = Math.max(rg, rc); H = Math.round(Math.min(Ha, (gx - 11) / rw)); G = Math.min(gx, Math.ceil(H * rw) + 11); }   // half the stage each: a wide creature keeps the full height too
+      if (gm > 0 && !above) { var gc = Math.max(need, Math.ceil(gm * H)); if (gc < G) { ax = G - gc; G = gc; } }   // a wide stage: the actors' boxes stay beside the board (--pft-gmax heights wide at most)
       S.box = { me: { l: Z.me.l + ax, t: gt - H, w: G, h: H, x: Z.me.l + ax + G / 2 }, foe: { l: Z.foe.l + Z.foe.w - G - ax, t: gt - H, w: G, h: H, x: Z.foe.l + Z.foe.w - ax - G / 2 } };
       S.root.style.setProperty('--pft-acth', H + 'px'); S.root.style.setProperty('--pft-actg', G + 'px'); S.root.style.setProperty('--pft-actx', ax + 'px');
       S.root.style.setProperty('--pft-infow', Math.max(96, Math.min(G - 8, 250)) + 'px');
       fitStills(S); if (S.puts) { if (S.puts.me) S.puts.me(); if (S.puts.foe) S.puts.foe(); }
       var bx = S.wrap.clientLeft + b.offsetLeft + bw / 2, by = S.wrap.clientTop + b.offsetTop + bh / 2;   // the plane's untransformed centre, in the same box as rel()
-      var dh = bh * cos * S.k, cy = Math.max((st + sb) / 2, sb - dh / 2);   // a board held to the width (the actors beside it) stands on the front of its seat, by the actors' feet
+      var dh = bh * cos * S.k, cy = above ? sb - dh / 2 : Math.max((st + sb) / 2, sb - dh / 2);   // a board held to the width (the actors beside it) stands on the front of its seat, by the actors' feet
       S.root.style.setProperty('--pft-dx', Math.round(cx - bx) + 'px'); S.root.style.setProperty('--pft-dy', Math.round(cy - by) + 'px');
       S.root.style.setProperty('--pft-btnshift', (info ? Math.max(0, Math.round(cy - dh / 2 - st)) : 0) + 'px');   // the action pieces stay right above the board when it does not fill its seat
-      var skyT = cb + 4, skyB = cy - dh / 2 - Math.min(rise, 10) - 2, skyH = Math.min(170, Math.floor(skyB - skyT));   // flat pieces lie on the board: only a thrown or held one rises above it
+      var skyT = cb + 4, skyB = above ? gt - H - 2 : cy - dh / 2 - Math.min(rise, 10) - 2, skyH = Math.min(170, Math.floor(skyB - skyT));   // flat pieces lie on the board: only a thrown or held one rises above it
       if (info || S.deskA || !S.sky) placeSky(S, false);
       else {
         placeSky(S, S.skyOn ? skyH >= 36 : skyH >= 48);   // a little hysteresis: moving the chips out of the top row changes the stage's height
@@ -384,6 +429,7 @@
       if (S.world) queueSync(S);
       return;
     }
+    dropAbove(S);
     S.k = Math.max(.2, Math.min(w * .62 / bw, h * .46 / (bh * Math.cos(38 * Math.PI / 180))));   // a straight grid, tilted back 38 degrees: the faces of the pieces stay readable
     S.root.style.setProperty('--pft-k', S.k.toFixed(3));
     S.root.style.setProperty('--pft-dy', Math.round(h * .08) + 'px'); S.root.style.setProperty('--pft-dx', '0px');
@@ -445,6 +491,7 @@
     var over = function (p) { return p.x + hw + 3 > b.l && p.x - hw - 3 < b.l + b.w && p.y + hh > b.t && p.y - hh < b.t + b.h; };   // 3 px clear of the board's sides
     var fix = function (p) { p.y = Math.max(hh + 2, Math.min(p.y, Z.me.t + Z.me.h - hh - 2)); p.x = Math.max(hw + 2, Math.min(W - hw - 2, p.x)); return p; };   // never into the hand strip, never out of the stage
     var p = { x: q.l + q.w * .72 + hw - 6, y: q.t + q.h * .5 };
+    if (S.above) { p = fix(p); p.y = Math.min(p.y, b.t - hh - 2); return p; }   // he stands behind the board: the piece beside him, over the board's back edge
     if (over(p)) { var g = fix({ x: Math.max(hw + 2, b.l - hw - 4), y: p.y }); if (!over(g)) return g; }   // the board is centred: the gnome's gutter, the piece held closer in (over his front)
     if (over(p)) p.y = b.t + b.h + hh + 3;   // off the board: just under its front edge
     p = fix(p); if (!over(p)) return p;
@@ -692,7 +739,7 @@
   }
   function stun(S) {
     var f = S.ifl; if (!f) return; S.ifl = null; f.classList.remove('pft-held');
-    var fp = foePt(S), w = parseFloat(f.style.width), h = parseFloat(f.style.height), gy = fp.y + (S.flank ? 12 : S.wrap.clientHeight * .16), fk = S.fk || 1;
+    var fp = foePt(S), w = parseFloat(f.style.width), h = parseFloat(f.style.height), gy = fp.y + (S.flank ? 12 : S.above && S.box ? Math.max(12, Math.min(S.wrap.clientHeight * .16, S.box.foe.t + S.box.foe.h - fp.y - h / 2)) : S.wrap.clientHeight * .16), fk = S.fk || 1;
     S.wrap.classList.add('pft-stun'); pose(S, 'foe', ['hit']);
     var sr = S.wrap.querySelector('.pft-stars'), fq = actRect(S, 'foe'), fav = S.top.querySelector('.pfc-foe .pfc-av'); if (!fq && fav) fq = rel(S, fav.getBoundingClientRect());
     if (sr && fq) { sr.style.right = 'auto'; sr.style.left = Math.round(fq.x - 24) + 'px'; sr.style.top = Math.round(Math.max(4, fq.t - 20)) + 'px'; }   // the stars over the creature's head, not on its card
