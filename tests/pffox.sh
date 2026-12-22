@@ -1,6 +1,6 @@
 #!/bin/bash
 # The Red Fox puzzle fight (large: a 5x5 board) measured on phones, with the table look and the Turn track on as they are by default: board, creature, gnome and stage
-# inside the screen, no sideways scroll, with the rigged fox, with no fox rig (its still picture) and with an uploaded 1536x1024 picture. See tests/pffox.js (SHOT=dir keeps the pictures).
+# inside the screen, no sideways scroll, with the rigged fox, with no fox rig (its still picture), with a fox or gnome sheet that answers 404 (the still picture again) and with an uploaded 1536x1024 picture. See tests/pffox.js (SHOT=dir keeps the pictures).
 # Usage: tests/pffox.sh [GAME_COPY_DIR] [PORT] [ROUTER]   (default: copies game/ to a temp dir; SRC=dir uses another game tree)
 HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$HERE/.." && pwd)
 GAME=${1:-}; PORT=${2:-8875}; ROUTER=${3:-$HERE/router.php}

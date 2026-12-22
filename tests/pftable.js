@@ -344,6 +344,13 @@ const SLUG = 'garden-snail';   // a rigged creature: the fight engine draws it
   };
   const both = (p) => p.waitForFunction(() => { const w = (window.__bn || []).map(x => x.who); return w.includes('foe') && w.includes('me') && !document.querySelector('.pf-turn:not([hidden])'); }, null, { timeout: 25000 }).catch(() => {}).then(() => p.evaluate(() => ({ B: window.__bn, lit: window.__lit })));   // the creature's banner in the replay, then yours after it
   const turnBanners = async (p) => { await fight(p, 'plain'); await built(p); await tile(p, 0).click(); await p.waitForTimeout(400); await p.locator('#pfb-board .pfb-lit').first().click(); await p.waitForTimeout(400); await p.waitForFunction(() => !document.querySelector('.pf-turn:not([hidden])'), null, { timeout: 8000 }).catch(() => {}); await p.evaluate(() => { window.__bn = []; window.__lit = []; }); await p.click('#pf-go'); return both(p); };
+  // the words in the step boxes: 12 px or more, the row 46 px, no box out of the row (sz: what is drawn; empty = the track is not there, a FAIL)
+  const boxes = (p) => p.evaluate(() => {
+    const row = document.querySelector('#pfight.pf-track.pft-built #pfv-row'); if (!row) return null;
+    const q = row.getBoundingClientRect(), seen = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+    const txt = (s) => [...row.querySelectorAll(s)].filter(seen).map(e => ({ t: e.textContent, px: parseFloat(getComputedStyle(e).fontSize) })), nm = txt('.pftk-n'), tg = txt('.pftk-s > .tg'), bx = [...row.querySelectorAll('.pftk-s')].filter(seen).map(e => e.getBoundingClientRect());
+    return { names: nm.length, chips: tg.length > 0, small: nm.concat(tg).filter(x => !(x.px >= 12)), boxes: bx.length, rowH: Math.round(q.height * 10) / 10, out: bx.filter(r => r.left < q.left - .5 || r.right > q.right + .5 || r.top < q.top - .5 || r.bottom > q.bottom + .5).length };
+  });
   const okBan = (x) => x.board && (x.sub ? x.seen && !x.over && x.inPanel : x.clip);
   setv('pfight_table', '1'); setv('pfight_track', '1');
   for (const [w, h, note, say] of [[360, 640, 'slow', /loses its turn/], [390, 664, 'trip', /Tripped/]]) {
@@ -353,6 +360,8 @@ const SLUG = 'garden-snail';   // a rigged creature: the fight engine draws it
     ck(`${tag} turn track: no banner on the board (plain ones clipped, others a strip under the track)`, B.filter(x => !okBan(x)).slice(0, 2), []);
     ck(`${tag} turn track: one lit step box and a 46 px row while a banner is up`, [[...new Set(B.map(x => x.on))], [...new Set(B.map(x => x.rowH))]], [[1], [46]]);
     ck(`${tag} turn track: the box that has just been lit pulses`, lit, ['pftk-lit']);
+    await quiet(p); await built(p);
+    ck(`${tag} turn track: names and chips in the step boxes 12 px or more, the row 46 px, no box out of it`, await boxes(p), { names: 3, chips: true, small: [], boxes: 3, rowH: 46, out: 0 });
     seed('fight', 'small', 'no', SLUG); seed('notes', note);   // a turn whose banner has more to say
     await p.goto(base + '/adventure.php', { waitUntil: 'domcontentloaded' }); ({ B, lit } = await both(p)); await shot(p, `${w}x${h}-banner-${note}`);
     ck(`${tag} turn track, ${note}: the banner that says more is drawn, clear of the board, under the track`, [B.some(x => say.test(x.sub) && x.seen), B.filter(x => !okBan(x)).slice(0, 2)], [true, []]);

@@ -3,6 +3,8 @@
 //  still   no rig for the fox (its entry taken out of fightrigs.js on the way to the page): the still picture, the gnome still rigged
 //  upload  uploads/creatures/red-fox.png is there (1536x1024) and the actors are parked, as pftable.js does on a slow phone (sessionStorage pftslow): the uploaded picture is what shows
 //  upload+rig (one size)  the same picture with the rig running: the rig is what shows, the picture lies hidden behind it
+//  rig404 (one size)  the fox has a rig but its sheet answers 404: the still picture must show (3.0.10; before, an invisible fox), the gnome still rigged
+//  rig404me (one size)  the gnome's sheet answers 404: his still picture shows, the fox still rigged
 //  off     pfight_table 0 (one size): the old v1 board
 // Each case prints its boxes as x,y wxh in CSS px, then checks (1 px): board, fox and gnome inside the screen, the board inside its stage, no sideways scroll, no page error.
 // "fox" and "gnome" are what is DRAWN (the opaque part of the picture or of the rig's sheet at rest, laid on the element as placed); a missing or empty box is a FAIL.
@@ -68,12 +70,14 @@ const inside = (a, s) => some(a) && some(s) && a.l >= s.l - 1 && a.t >= s.t - 1 
   say(noFox !== rigs, 'fightrigs.js has a red-fox rig to take out (the still cases)');
 
   const one = async (state, [w, h, dpr]) => {
-    const tag = `${w}x${h} ${state}`, errs = [], table = state !== 'off';
+    let n404 = 0; const tag = `${w}x${h} ${state}`, errs = [], table = state !== 'off';
     const c = await br.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, isMobile: true, hasTouch: true, storageState: signed, serviceWorkers: 'block' });
     try {
       const p = await c.newPage(); p.setDefaultTimeout(20000);
       p.on('pageerror', e => { if (!/Transition was aborted/.test(String(e))) errs.push(String(e).slice(0, 160)); });   // a view transition cut short by an emulated phone: site-wide
       if (state === 'still') await p.route(/\/fightrigs\.js/, r => r.fulfill({ contentType: 'application/javascript', body: noFox }));
+      const lost = { rig404: /\/rig-red-fox\.png/, rig404me: /\/(gnome_parts\.php|rig-gnome\.png)/ }[state];
+      if (lost) await p.route(lost, r => { n404++; return r.fulfill({ status: 404, contentType: 'text/plain', body: 'gone' }); });
       if (state === 'upload') await p.addInitScript(() => { try { sessionStorage.setItem('pftslow', '1'); } catch (e) {} });
       await p.goto(base + '/adventure.php', { waitUntil: 'load' });
       await p.waitForFunction((t) => { const f = document.getElementById('pfight'); return f && f.dataset.mode === 'board' && !f.classList.contains('pf-playing') && (!t || document.querySelector('#pfight.pft-built .pft-stage .pft-pcs')); }, table).catch(() => errs.push(table ? 'the table never built' : 'the fight never showed'));
@@ -86,8 +90,9 @@ const inside = (a, s) => some(a) && some(s) && a.l >= s.l - 1 && a.t >= s.t - 1 
       const bad = [];
       if (table && m.slug !== 'red-fox') bad.push('creature ' + m.slug); if (!/red fox/i.test(m.name || '')) bad.push('name ' + m.name); if (m.grid !== '5x5') bad.push('grid ' + m.grid);
       if (m.table !== table || m.track !== table) bad.push(`table ${m.table} track ${m.track}`);
-      const want = { rig: 'rig rig', still: 'still rig', upload: 'still still', 'upload+rig': 'rig rig', off: 'still still' }[state], got = `${m.foe ? m.foe.how : 'none'} ${m.me ? m.me.how : 'none'}`;
+      const want = { rig: 'rig rig', still: 'still rig', upload: 'still still', 'upload+rig': 'rig rig', rig404: 'still rig', rig404me: 'rig still', off: 'still still' }[state], got = `${m.foe ? m.foe.how : 'none'} ${m.me ? m.me.how : 'none'}`;
       if (got !== want) bad.push(`fox and gnome drawn as ${got}, want ${want}`);
+      if (lost && !n404) bad.push('the sheet was never asked for: nothing was tested');
       if (/uploads\/creatures\/red-fox\.png/.test(m.pic) !== /^upload/.test(state)) bad.push('picture ' + m.pic);
       say(!bad.length, `${tag}: a 5x5 Red Fox fight in this state`, bad.join('; '));
       const out = [];
@@ -101,7 +106,7 @@ const inside = (a, s) => some(a) && some(s) && a.l >= s.l - 1 && a.t >= s.t - 1 
   };
   const run = async (jobs) => { const q = jobs.slice(); await Promise.all([0, 1, 2].map(async () => { while (q.length) await one(...q.shift()); })); };
 
-  await run([...VIEWS.map(v => ['rig', v]), ...VIEWS.map(v => ['still', v])]);
+  await run([...VIEWS.map(v => ['rig', v]), ...VIEWS.map(v => ['still', v]), ...MID.map(v => ['rig404', v]), ...MID.map(v => ['rig404me', v])]);
   fs.mkdirSync(path.join(game, 'uploads/creatures'), { recursive: true }); fs.copyFileSync(path.join(game, 'data/red-fox-upload.png'), path.join(game, 'uploads/creatures/red-fox.png'));
   await run([...VIEWS.map(v => ['upload', v]), ...MID.map(v => ['upload+rig', v])]);
   fs.unlinkSync(path.join(game, 'uploads/creatures/red-fox.png')); setv('pfight_table', '0');

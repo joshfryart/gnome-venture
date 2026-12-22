@@ -6,7 +6,9 @@
   - A banner that says more (loses its turn, Quick, tripped, how many pieces the creature opened with) shows as a slim strip right under the track, clear of the board.
   - The box that has just been lit pulses once (0.6 s; not with reduced motion). The track stays 46 px high.
   - Phone sideways, desktop, and the Turn track switched off: unchanged.
-  - Not tested in a browser here (no browser in this workspace): CI's browser suites only. Not checked on a real phone.
+  - The text in the turn boxes is 12 px, was 11 px, on an upright phone.
+- **Puzzle combat: no more invisible creature or gnome.** When the picture sheet of a moving creature or gnome does not load, its still picture shows instead (until the page is loaded again). Every screen size.
+- Red Fox fights run in headless Chromium at 320 to 412 px wide and sideways (`tests/pffox.sh`). Not checked on a real phone.
 
 ## 3.0.09 (2026-12-21)
 - **Puzzle combat: the Turn track** (Josh, 2026-12-21: picked mockup 4 "Turn track", "Start, keep table look"). Looks only: no rule changes, and the table look stays.

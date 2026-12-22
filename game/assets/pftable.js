@@ -112,26 +112,44 @@
   /* the proper 2.5D actors: the fight engine (fightengine.js + fightrigs.js + fightarch.js) in flat mode over the stage, the gnome and the creature as rigged puppets.
      Pictures: window.PFT_FE = { gnome: url, foe: function (slug) { return url; } } (the game: assets/img/fight/rig-<slug>.png, the gnome from gnome_parts.php); without the engine or a rig the old pictures stay. */
   function slugOf(S) { var c = cfgOf(); if (c.slug) return c.slug; var n = S.top.querySelector('.pfc-fname b'); return n ? n.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : ''; }
+  /* 3.0.10: a rig whose sheet does not load (a 404, a dropped connection) would be an invisible actor with its still picture hidden behind it. Each sheet is tried once per page
+     load; when one fails the stage is mounted again without that actor, and the still picture stands there as for a creature with no rig. Not the slow-device park: the other rig stays. */
+  var SHEET = {};   // url: 1 loaded, 0 failed (until the page is loaded again)
+  function probe(S, eng, url) {
+    if (SHEET[url] === 1) return;
+    var im = new Image();
+    im.onload = function () { SHEET[url] = 1; };
+    im.onerror = function () { SHEET[url] = 0; if (S.root.isConnected && S.eng === eng) { S.feW = 0; mountEngine(S); } };   // a replaced engine: the newer one has its own probe; feW 0: a stage hidden right now is mounted again by the next fit
+    im.src = url;
+  }
   function mountEngine(S) {
     var FE = window.FightEngine; if (!FE || !FE.DATA || !FE.create || isSlow()) return;
     var slug = slugOf(S), cfg = cfgOf(), rigs = FE.DATA.rigs || {}, foeRig = !!rigs[slug];   // a creature with no rig keeps its still picture on the stage; the gnome is rigged either way
     var w = S.wrap.clientWidth, h = S.wrap.clientHeight; if (!w || !h) return;
+    var sheets = { me: cfg.gnome || (cfg.base || 'assets/img/fight/') + 'rig-gnome.png', foe: cfg.foe ? cfg.foe(slug) : (cfg.base || 'assets/img/fight/') + 'rig-' + slug + '.png' };
+    var meRig = SHEET[sheets.me] !== 0; if (SHEET[sheets.foe] === 0) foeRig = false;
     if (S.eng) { try { S.eng.destroy(); } catch (e) {} if (S.feHost) S.feHost.remove(); }
+    if (!meRig && !foeRig) { S.eng = null; S.feHost = null; standIns(S, false, false); return; }
     var host = el('div', 'pft-fe'); S.wrap.appendChild(host); S.feHost = host;
     var cols = Math.max(6, Math.round(w / 68)), c = w / cols - 1, rows = Math.ceil(h / (c + 1)) + 1, sc = Math.max(.5, Math.min(2.4, .56 * h / (2.5 * c)));
     if (zones(S)) sc = .5;   // portrait: each actor is scaled to its spot afterwards (sizeActs); the engine's own size only has to be sharp enough
-    var eng; try { eng = FE.create(host, { flat: true, cols: cols, rows: rows, scale: sc, speed: 1, terrain: function () { return ''; } }); } catch (e) { host.remove(); S.feHost = null; S.eng = null; return; }
+    var eng; try { eng = FE.create(host, { flat: true, cols: cols, rows: rows, scale: sc, speed: 1, terrain: function () { return ''; } }); } catch (e) { host.remove(); S.feHost = null; S.eng = null; standIns(S, false, false); return; }
     var av = S.top.querySelector('.pfc-foe .pfc-av'), ar = av ? rel(S, av.getBoundingClientRect()) : { x: w * .85, y: h * .2, h: h * .28 };
     function colOf(x) { return (x - c / 2) / (c + 1); } function rowOf(y) { return (y - c * .86) / (c + 1); }
     var Z = zones(S), fm = Z ? { x: Z.me.x, y: Z.me.t + Z.me.h } : { x: w * .13, y: h * .97 }, ff = Z ? { x: Z.foe.x, y: Z.foe.t + Z.foe.h } : { x: ar.x, y: ar.t + ar.h * .96 };   // portrait: the feet stand on the spots (pftable.css)
-    var sheets = { me: cfg.gnome || (cfg.base || 'assets/img/fight/') + 'rig-gnome.png', foe: cfg.foe ? cfg.foe(slug) : (cfg.base || 'assets/img/fight/') + 'rig-' + slug + '.png' };
     try {
-    eng.add('me', { rig: 'gnome', sheet: sheets.me, col: colOf(fm.x), row: rowOf(fm.y), side: 'me', name: 'You', hp: 20 });
+    if (meRig) eng.add('me', { rig: 'gnome', sheet: sheets.me, col: colOf(fm.x), row: rowOf(fm.y), side: 'me', name: 'You', hp: 20 });
     if (foeRig) eng.add('foe', { rig: slug, sheet: sheets.foe, col: colOf(ff.x), row: rowOf(ff.y), flip: true, side: 'foe', name: slug, hp: 12 });
     if (Z) sizeActs(S, eng, host, Z, sheets);
     plant(eng);
-    } catch (e) { try { eng.destroy(); } catch (x) {} host.remove(); S.feHost = null; S.eng = null; return; }
-    S.eng = eng; S.feW = w; S.feH = h; S.wrap.classList.add('pft-fe-on'); S.wrap.classList.toggle('pft-fe-foe', foeRig); if (S.gnome) S.gnome.style.display = 'none';
+    } catch (e) { try { eng.destroy(); } catch (x) {} host.remove(); S.feHost = null; S.eng = null; standIns(S, false, false); return; }
+    S.eng = eng; S.feW = w; S.feH = h; standIns(S, meRig, foeRig);
+    if (meRig) probe(S, eng, sheets.me); if (foeRig) probe(S, eng, sheets.foe);
+  }
+  /* which actors are rigs: a rig hides its still picture, the other one's still picture shows and is fitted to its box */
+  function standIns(S, me, foe) {
+    S.wrap.classList.toggle('pft-fe-on', me); S.wrap.classList.toggle('pft-fe-foe', foe); if (S.gnome) S.gnome.style.display = me ? 'none' : '';
+    if (!(me && foe) && zones(S)) fitStills(S);
   }
   /* the engine's idle breath lifts the whole body 4% of a cell (6 to 9 px here) every 1.6 s: on the table the feet then leave the ground line and the actor stands taller
      than the other one for half of the time. Here the breath is a small squash from the feet (1.2% of the height: under 2 px on the tallest actor) (the body's transform origin is its bottom centre): the boots stay on the line. */
