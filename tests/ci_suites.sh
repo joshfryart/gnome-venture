@@ -33,8 +33,9 @@ run_one() {
     PORT=$((PORT+1))
   fi
   RC=0
+  # 3.0.10: 1200 s a suite (was 600): pbox_v1 takes 9.5 to 10 minutes on a CI runner and was cut off with every check ok
   : >"$T/.start"   # walk.sh and images.sh write their scratch files under TMPDIR (= $T), so parallel runs do not share them
-  TMPDIR="$T" timeout 600 bash "$HERE/$s.sh" "$T/game" "$PORT" "$HERE/router.php" >"$T/out" 2>&1; rc=$?   # TMPDIR: the suite's own mktemp logs land inside $T
+  TMPDIR="$T" timeout "${SUITE_TIMEOUT:-1200}" bash "$HERE/$s.sh" "$T/game" "$PORT" "$HERE/router.php" >"$T/out" 2>&1; rc=$?   # TMPDIR: the suite's own mktemp logs land inside $T
   if [ $rc -ne 0 ] || grep -qE '^\s*FAIL|[0-9]+ FAILED|PHP Fatal|Fatal error' "$T/out"; then
     echo "FAIL $s (exit $rc)"; grep -E '^\s*FAIL|[0-9]+ FAILED|Fatal' "$T/out" | head -8 | sed 's/^/     /'; RC=1
     echo "   --- last 25 lines of $s output"; { grep -a "diag" "$T/out"; tail -25 "$T/out"; } | cut -c1-300 | sed 's/^/   | /'
