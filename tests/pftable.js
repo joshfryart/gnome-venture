@@ -326,5 +326,48 @@ const SLUG = 'garden-snail';   // a rigged creature: the fight engine draws it
     ck(`${tag} zoom (table ${t}): no page or console error`, L.errs, []);
     await c.close();
   }
+  // ---------- 12. (3.0.10) the Turn track on a phone held upright: the turn banner keeps off the board. A plain one is clipped (screen readers only), one with a second line is a strip clear of the board;
+  //            one lit step box at a time, the row 46 px. Every frame a banner is up is sampled from the page's start, so nothing is missed and nothing waits on a guess. Track off or sideways: not clipped
+  const BANNERS = () => {
+    window.__bn = []; window.__lit = [];
+    const go = () => {
+      const f = document.getElementById('pfight'), b = f && f.querySelector(':scope > .pf-turn:not([hidden])'), bd = f && f.querySelector('.pfb-board'), row = f && f.querySelector('#pfv-row');
+      if (f && f.classList.contains('pft-built') && row) for (const x of row.querySelectorAll('.pftk-s.on')) { const a = getComputedStyle(x).animationName; if (x.classList.contains('pftk-lit') && !window.__lit.includes(a)) window.__lit.push(a); }
+      if (b && bd && row && f.classList.contains('pft-built')) {
+        const r = b.getBoundingClientRect(), q = bd.getBoundingClientRect(), sm = b.querySelector('small');
+        window.__bn.push({ who: (b.className.match(/pf-turn-(me|foe|env)/) || [])[1], text: b.textContent, sub: sm ? sm.textContent : '', clip: r.width <= 1.01 && r.height <= 1.01, seen: r.width > 40 && r.height > 10, board: q.width > 40 && q.height > 20,
+          over: !(r.right <= q.left || q.right <= r.left || r.bottom <= q.top || q.bottom <= r.top), inPanel: r.left >= -1 && r.right <= innerWidth + 1 && r.top >= row.getBoundingClientRect().bottom - 1, on: row.querySelectorAll('.pftk-s.on').length, rowH: Math.round(row.getBoundingClientRect().height) });
+      }
+      requestAnimationFrame(go);
+    };
+    requestAnimationFrame(go);
+  };
+  const both = (p) => p.waitForFunction(() => { const w = (window.__bn || []).map(x => x.who); return w.includes('foe') && w.includes('me') && !document.querySelector('.pf-turn:not([hidden])'); }, null, { timeout: 25000 }).catch(() => {}).then(() => p.evaluate(() => ({ B: window.__bn, lit: window.__lit })));   // the creature's banner in the replay, then yours after it
+  const turnBanners = async (p) => { await fight(p, 'plain'); await built(p); await tile(p, 0).click(); await p.waitForTimeout(400); await p.locator('#pfb-board .pfb-lit').first().click(); await p.waitForTimeout(400); await p.waitForFunction(() => !document.querySelector('.pf-turn:not([hidden])'), null, { timeout: 8000 }).catch(() => {}); await p.evaluate(() => { window.__bn = []; window.__lit = []; }); await p.click('#pf-go'); return both(p); };
+  const okBan = (x) => x.board && (x.sub ? x.seen && !x.over && x.inPanel : x.clip);
+  setv('pfight_table', '1'); setv('pfight_track', '1');
+  for (const [w, h, note, say] of [[360, 640, 'slow', /loses its turn/], [390, 664, 'trip', /Tripped/]]) {
+    const { c, p, L, tag } = await open(w, h); await p.addInitScript(BANNERS);
+    let { B, lit } = await turnBanners(p);
+    ck(`${tag} turn track: the creature's banner and yours both came up`, ['foe', 'me'].map(k => B.some(x => x.who === k)), [true, true]);
+    ck(`${tag} turn track: no banner on the board (plain ones clipped, others a strip under the track)`, B.filter(x => !okBan(x)).slice(0, 2), []);
+    ck(`${tag} turn track: one lit step box and a 46 px row while a banner is up`, [[...new Set(B.map(x => x.on))], [...new Set(B.map(x => x.rowH))]], [[1], [46]]);
+    ck(`${tag} turn track: the box that has just been lit pulses`, lit, ['pftk-lit']);
+    seed('fight', 'small', 'no', SLUG); seed('notes', note);   // a turn whose banner has more to say
+    await p.goto(base + '/adventure.php', { waitUntil: 'domcontentloaded' }); ({ B, lit } = await both(p)); await shot(p, `${w}x${h}-banner-${note}`);
+    ck(`${tag} turn track, ${note}: the banner that says more is drawn, clear of the board, under the track`, [B.some(x => say.test(x.sub) && x.seen), B.filter(x => !okBan(x)).slice(0, 2)], [true, []]);
+    ck(`${tag} turn track banners: no page or console error`, L.errs, []);
+    await c.close();
+  }
+  for (const [w, h, tr, reduce] of [[390, 664, '0', false], [844, 390, '1', false], [390, 664, '1', true]]) {
+    setv('pfight_track', tr);
+    const { c, p, L, tag } = await open(w, h, { reduce }); await p.addInitScript(BANNERS);
+    const { B, lit } = await turnBanners(p), me = B.filter(x => x.who === 'me'), foe = B.filter(x => x.who === 'foe');
+    if (reduce) ck(`${tag} turn track: no banner on the board, the lit box does not pulse`, [me.length > 0 && foe.length > 0, B.filter(x => !okBan(x)).slice(0, 2), lit], [true, [], ['none']]);
+    else ck(`${tag} track ${tr === '1' ? 'on, sideways' : 'off'}: the plain banners are drawn as before (not clipped)`, [me.some(x => x.seen), foe.some(x => x.seen), B.some(x => x.clip)], [true, true, false]);
+    ck(`${tag} banners (track ${tr}): no page or console error`, L.errs, []);
+    await c.close();
+  }
+  setv('pfight_track', '1');
   await br.close(); console.log('pftable: done'); process.exit(fails ? 1 : 0);
 })().catch(e => { console.log('FAIL ' + e.stack); process.exit(1); });

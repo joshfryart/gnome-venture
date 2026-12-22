@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.0.10 (2026-12-22)
+- **Puzzle combat: the turn banner no longer crosses the board** (phone held upright, Turn track on). Looks only: no rule or timing changes.
+  - "Your turn" and "Red Fox's turn" are not drawn any more: the lit box in the track says it. Screen readers still get them.
+  - A banner that says more (loses its turn, Quick, tripped, how many pieces the creature opened with) shows as a slim strip right under the track, clear of the board.
+  - The box that has just been lit pulses once (0.6 s; not with reduced motion). The track stays 46 px high.
+  - Phone sideways, desktop, and the Turn track switched off: unchanged.
+  - Not tested in a browser here (no browser in this workspace): CI's browser suites only. Not checked on a real phone.
+
 ## 3.0.09 (2026-12-21)
 - **Puzzle combat: the Turn track** (Josh, 2026-12-21: picked mockup 4 "Turn track", "Start, keep table look"). Looks only: no rule changes, and the table look stays.
   - Every screen: the round chip reads "R3 You › Fox › Env", with the step whose turn it is lit.

@@ -336,6 +336,7 @@
   }
 
   // ---- the rows above the board: turn order, chain dots, Teamwork, the aim, the forecast (with words), what waits on each side, tool wear
+  var litAt = 0;   // 3.0.10: when the lit step last changed
   function drawRows() {
     if (!rowEl) return;
     var cell = ['', '', ''], put = function (k, x) { if (TRACK) cell[k] += x; else h += x; };   // 3.0.09: with the Turn track each chip goes in its own step's box (you, the creature, the environment)
@@ -372,9 +373,12 @@
     if (TRACK) {   // the three step boxes (a phone held upright draws them as boxes; every other layout sets them display: contents so each chip keeps its old place)
       var nm = ['You', foe, ENV ? 'Environment' : 'Terrain'];
       cell.forEach(function (c, k) { h += '<span class="pftk-s' + (!data.won && stepNow === k ? ' on' : '') + '" data-k="' + k + '"><b class="pftk-n" aria-hidden="true">' + esc(nm[k]) + '</b>' + c + '</span>'; });
-      rowEl.dataset.step = data.won ? 'over' : String(stepNow);
+      var sk = data.won ? 'over' : String(stepNow); if (rowEl.dataset.step !== undefined && rowEl.dataset.step !== sk) litAt = Date.now();   // 3.0.10: the step changed (not on the first draw)
+      rowEl.dataset.step = sk;
     }
     rowEl.innerHTML = h;
+    var lit = TRACK && Date.now() - litAt < 650 ? rowEl.querySelector('.pftk-s.on') : null;   // 3.0.10: the newly lit box pulses once (pftable.css, upright phones); a redraw in the middle of the pulse picks it up where it was
+    if (lit) { lit.style.animationDelay = '-' + (Date.now() - litAt) + 'ms'; lit.classList.add('pftk-lit'); setTimeout(function () { lit.classList.remove('pftk-lit'); }, 700); }
     Array.prototype.forEach.call(rowEl.querySelectorAll('.tg.ev'), function (bt) { var e = dispEnvs()[+bt.dataset.ev]; if (e && e.kind === 'gust') { var sv = bt.querySelector('svg'); if (sv) sv.style.transform = 'rotate(' + ROT[e.dir] + 'deg)'; } });
   }
   function spdLabel() { return '▶ ' + (SPD === 2 ? '2×' : SPD === 1.25 ? '1.25×' : SPD === 0 ? 'skip' : '1×'); }

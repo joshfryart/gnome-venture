@@ -731,4 +731,14 @@ html body #pfight#pfight.pf-table .pfb2r-tiles .st span, html body #pfight#pfigh
   /* the Played list, opened from the track: over the stage, scrolls */
   html body #pfight#pfight.pf-table.pf-track.pftk-open.pft-built.pfv-fit .pfv-bwrap > .pfc-histrow { display: block !important; visibility: visible !important; position: absolute; z-index: 30; left: 2cqw; right: 2cqw; top: 4px; width: auto; max-height: 70cqh; overflow: auto; box-shadow: 0 6px 18px rgba(0, 0, 0, .5); }
   html body #pfight#pfight.pf-table.pf-track.pftk-open.pft-built.pfv-fit .pfv-bwrap > .pfc-histrow .pf-hist { overflow: visible; }
+  /* 3.0.10 the turn banner keeps off the board. One with a second line (a lost turn, Quick, tripped, the opening) says more than the track: a slim strip right under the track,
+     over the cards. A plain "Your turn" / "Red Fox's turn" only repeats the lit box: not drawn, still there for screen readers. */
+  html body #pfight#pfight.pf-table.pf-track.pft-built.pfv-fit > .pf-turn { top: calc(var(--pf-rowb, 50px) + 6px) !important; box-sizing: border-box; width: max-content; max-width: calc(100% - 12px); padding: 1px 10px; border-width: 1px; border-radius: 10px; font-size: 12px; line-height: 16px; text-align: center; white-space: normal; }
+  html body #pfight#pfight.pf-table.pf-track.pft-built.pfv-fit > .pf-turn > small { display: inline; font-size: 12px; line-height: 16px; }
+  html body #pfight#pfight.pf-table.pf-track.pft-built.pfv-fit > .pf-turn > small::before { content: " \00B7  "; }
+  html body #pfight#pfight.pf-table.pf-track.pft-built.pfv-fit > .pf-turn:not(.pf-turn-env):not(:has(> small)) { width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; box-shadow: none; transform: none; animation: none; }
+}
+@keyframes pftk-lit { from { background-color: #7a5320; box-shadow: 0 0 0 1px #e8a317, 0 0 8px rgba(232, 163, 23, .5), inset 0 0 0 3px #e8a317; } }
+@media (prefers-reduced-motion: no-preference) {   /* the box that has just been lit, once (the step boxes are drawn as boxes on an upright phone only) */
+  #pfight.pf-table.pf-track:not(.pfv-ghost) .pfv-row > .pftk-s.pftk-lit { animation: pftk-lit .6s ease-out; }
 }
