@@ -7,16 +7,20 @@ import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Intent;
+import android.content.pm.ShortcutInfo;
+import android.content.pm.ShortcutManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.DocumentsContract;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.CookieManager;
 import android.webkit.RenderProcessGoneDetail;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -26,19 +30,31 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
 import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /** One full-screen web view on the game's own server inside the app. */
 public class MainActivity extends Activity {
@@ -46,11 +62,18 @@ public class MainActivity extends Activity {
     private WebView web;
     private TextView note;
     private GameServer server;
-    private volatile boolean starting;
+    private Saves saves;
+    private final ExecutorService work = Executors.newSingleThreadExecutor();   // everything that touches the save happens one after the other
+    private final AtomicInteger jobs = new AtomicInteger();
+    private boolean busy() { return jobs.get() > 0; }
+    private boolean forget, toWebsite;
+    private AlertDialog box;
+    private ValueCallback<Uri[]> pagePick;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         server = new GameServer(this);
+        saves = new Saves(server);
         root = new FrameLayout(this);
         root.setBackgroundColor(getColor(R.color.bark));
         root.setOnApplyWindowInsetsListener((v, in) -> {   // keep the game clear of the status bar, camera hole, gesture bar and keyboard
@@ -70,8 +93,10 @@ public class MainActivity extends Activity {
         note.setTextIsSelectable(true);
         setContentView(root);
         makeWeb();
+        shortcuts();
         begin();
-        speedReport(getIntent());
+        shortcut(getIntent());
+        if (Updates.on() && System.currentTimeMillis() - server.prefs().getLong("asked", 0) > 20 * 3_600_000L) lookForUpdate(false);
     }
 
     private void makeWeb() {
@@ -86,7 +111,15 @@ public class MainActivity extends Activity {
         s.setTextZoom(100);
         s.setMediaPlaybackRequiresUserGesture(false);
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
-        web.setWebChromeClient(new WebChromeClient());   // the game's own "are you sure?" boxes
+        web.setWebChromeClient(new WebChromeClient() {   // also shows the game's own "are you sure?" boxes
+            @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> done, FileChooserParams how) {
+                if (pagePick != null) pagePick.onReceiveValue(null);
+                pagePick = done;
+                if (pick(how.createIntent(), PAGE_FILE)) return true;
+                pagePick = null;
+                return false;
+            }
+        });
         web.setWebViewClient(new Client());
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
         root.addView(note, new FrameLayout.LayoutParams(-1, -1));
@@ -94,30 +127,49 @@ public class MainActivity extends Activity {
 
     private void say(String s) { runOnUiThread(() -> { note.setText(s); note.setVisibility(s.isEmpty() ? View.GONE : View.VISIBLE); }); }
 
-    /** Starts the server when it isn't running, then opens (or reopens) the game. */
-    private void begin() {
-        if (starting) return;
-        starting = true;
-        new Thread(() -> {
-            try {
-                server.start(this::say);
+    /** One piece of work off the main thread, with the page put away while it runs. */
+    private void job(String what, GameJob j) {
+        jobs.incrementAndGet();
+        work.execute(() -> {
+            try { j.run(); } catch (Throwable e) {
+                Log.e(GameServer.TAG, what + " failed", e);
                 runOnUiThread(() -> {
-                    CookieManager cm = CookieManager.getInstance();
-                    cm.setAcceptCookie(true);
-                    cm.setCookie(GameServer.base(), "gvapp=" + GameServer.token() + "; Path=/; HttpOnly; SameSite=Strict",
-                            ok -> web.loadUrl(GameServer.base() + "/app-enter"));
+                    if (!server.hasSave()) say("");
+                    show(new AlertDialog.Builder(this).setTitle(what + " did not work").setMessage(e.getMessage()).setPositiveButton("OK", (d, w) -> begin()).setCancelable(false));
                 });
-            } catch (Throwable e) {
-                Log.e(GameServer.TAG, "start failed", e);
-                say("The game could not start.\n\n" + e.getMessage());
-            } finally { starting = false; }
-        }, "server-start").start();
+            } finally { jobs.decrementAndGet(); }
+        });
+    }
+    private interface GameJob { void run() throws Exception; }
+
+    /** Starts the server when it isn't running, then opens (or reopens) the game. Without a save it asks how to begin. */
+    private void begin() {
+        job("Starting the game", () -> {
+            boolean updated = server.prepare(this::say);
+            if (!server.hasSave()) { runOnUiThread(this::firstScreen); return; }
+            if (updated) {
+                say("Keeping a copy of your garden…");
+                try { saves.keepCopy("before " + BuildConfig.VERSION_NAME); } catch (Exception e) { Log.w(GameServer.TAG, "no copy kept", e); }
+            }
+            server.start(this::say);
+            enter();
+        });
+    }
+
+    private void enter() {
+        runOnUiThread(() -> {
+            CookieManager cm = CookieManager.getInstance();
+            cm.setAcceptCookie(true);
+            forget = true;   // back must not lead into the page before
+            cm.setCookie(GameServer.base(), "gvapp=" + GameServer.token() + "; Path=/; HttpOnly; SameSite=Strict", ok -> web.loadUrl(GameServer.base() + "/app-enter"));
+        });
     }
 
     @Override protected void onResume() {
         super.onResume();
         if (web != null) web.onResume();
-        if (!starting && web != null && web.getUrl() != null && !GameServer.alive()) begin();   // Android may stop the server while the app sleeps
+        if (toWebsite) { toWebsite = false; liveSteps(); }
+        if (!busy() && web != null && web.getUrl() != null && !GameServer.alive()) begin();   // Android may stop the server while the app sleeps
     }
 
     @Override protected void onPause() {
@@ -126,7 +178,7 @@ public class MainActivity extends Activity {
         super.onPause();
     }
 
-    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); speedReport(i); }
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); shortcut(i); }
 
     @SuppressWarnings("deprecation")
     @Override public void onBackPressed() {
@@ -135,6 +187,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onDestroy() {
         if (web != null) web.destroy();
+        work.shutdown();
         if (isFinishing()) GameServer.stop();
         super.onDestroy();
     }
@@ -144,6 +197,7 @@ public class MainActivity extends Activity {
 
         @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
             Uri u = r.getUrl();
+            if (ours(u) && "/app-menu".equals(u.getPath())) { menu(); return true; }
             if (ours(u)) return false;
             if (r.isForMainFrame() && r.hasGesture() && ("https".equals(u.getScheme()) || "http".equals(u.getScheme()) || "mailto".equals(u.getScheme()))) {
                 try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (ActivityNotFoundException ignored) { }
@@ -202,10 +256,18 @@ public class MainActivity extends Activity {
             }
         }
 
-        @Override public void onPageCommitVisible(WebView v, String url) { say(""); }
+        @Override public void onPageCommitVisible(WebView v, String url) { if (url.startsWith("http")) say(""); }
+
+        /** Adds "App" to the bottom of the game's own menu, and takes out Log out, which has no meaning here. */
+        @Override public void onPageFinished(WebView v, String url) {
+            if (!url.startsWith("http")) return;
+            if (forget) { forget = false; v.clearHistory(); }
+            v.evaluateJavascript("(()=>{const n=document.querySelector('.navacct');if(!n||document.getElementById('gvapp'))return;const a=document.createElement('a');a.id='gvapp';a.className='navtile';"
+                    + "a.href='/app-menu';a.innerHTML='<span class=\"nti\">📱</span><span class=\"ntl\">App and backup</span>';n.append(a);document.querySelectorAll('.navlogout').forEach(l=>l.hidden=true)})()", null);
+        }
 
         @Override public void onReceivedError(WebView v, WebResourceRequest r, android.webkit.WebResourceError e) {
-            if (r.isForMainFrame() && !GameServer.alive()) begin();
+            if (r.isForMainFrame() && !busy() && !GameServer.alive()) begin();
         }
 
         @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {   // Android took the page's memory back
@@ -216,13 +278,212 @@ public class MainActivity extends Activity {
         }
     }
 
-    // ---- speed report (press and hold the app icon) ----
+    // ---- the app's own menu: from the game's menu, or press and hold the app icon ----
 
-    private void speedReport(Intent i) {
-        if (i == null || !"ca.gnomeventure.game.SPEED".equals(i.getAction())) return;
+    private static final int BACKUP = 1, RESTORE = 2, LIVE = 3, PAGE_FILE = 4;
+    private static final String MENU = "ca.gnomeventure.game.MENU", SPEED = "ca.gnomeventure.game.SPEED";
+
+    private void shortcuts() {
+        ShortcutManager m = getSystemService(ShortcutManager.class);
+        List<ShortcutInfo> l = new ArrayList<>();
+        for (String[] s : new String[][]{{MENU, getString(R.string.menu)}, {SPEED, getString(R.string.speed)}})
+            l.add(new ShortcutInfo.Builder(this, s[0]).setShortLabel(s[1]).setIntent(new Intent(this, MainActivity.class).setAction(s[0])).build());
+        try { m.setDynamicShortcuts(l); } catch (RuntimeException e) { Log.w(GameServer.TAG, "no shortcuts", e); }
+    }
+
+    private void shortcut(Intent i) {
+        if (i == null || i.getAction() == null) return;
+        if (SPEED.equals(i.getAction())) speedReport();
+        if (MENU.equals(i.getAction()) && server.hasSave()) menu();
+        i.setAction(null);
+    }
+
+    /** One box at a time. */
+    private void show(AlertDialog.Builder b) {
+        if (isFinishing() || isDestroyed()) return;
+        if (box != null) box.dismiss();
+        box = b.show();
+    }
+
+    private void tell(String title, String text) { show(new AlertDialog.Builder(this).setTitle(title).setMessage(text).setPositiveButton("OK", null)); }
+
+    private void firstScreen() {
+        say("");
+        String[] a = {"Plant a new garden", "Bring my garden from gnomeventure.ca", "Open a backup"};
+        show(new AlertDialog.Builder(this).setTitle("Welcome to Gnome Venture").setCancelable(false).setItems(a, (d, w) -> {
+            if (w == 0) job("Planting the garden", () -> { saves.fresh(this::say); server.start(this::say); enter(); });
+            else if (w == 1) liveSteps();
+            else pick(open(), RESTORE);
+        }));
+    }
+
+    private void menu() {
+        List<String> a = new ArrayList<>(Arrays.asList("Save a backup", "Open a backup", "Earlier saves on this phone", "Bring my garden from gnomeventure.ca", getString(R.string.speed)));
+        if (Updates.on()) a.add("Check for an update");
+        show(new AlertDialog.Builder(this).setTitle("Gnome Venture " + BuildConfig.VERSION_NAME).setNegativeButton("Close", null).setItems(a.toArray(new String[0]), (d, w) -> {
+            if (w == 0) {
+                String day = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new Date());
+                pick(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/zip").putExtra(Intent.EXTRA_TITLE, "Gnome Venture backup " + day + ".zip"), BACKUP);
+            } else if (w == 1) pick(open(), RESTORE);
+            else if (w == 2) earlier();
+            else if (w == 3) liveSteps();
+            else if (w == 4) speedReport();
+            else lookForUpdate(true);
+        }));
+    }
+
+    private Intent open() {
+        return new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+                .putExtra(DocumentsContract.EXTRA_INITIAL_URI, Uri.parse("content://com.android.externalstorage.documents/document/primary%3ADownload"));
+    }
+
+    private boolean pick(Intent i, int what) {
+        try { startActivityForResult(i, what); return true; } catch (ActivityNotFoundException e) { tell("No file picker", "This phone has no app that can pick files."); return false; }
+    }
+
+    @Override protected void onActivityResult(int what, int result, Intent data) {
+        super.onActivityResult(what, result, data);
+        if (what == PAGE_FILE) {
+            if (pagePick != null) pagePick.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
+            pagePick = null;
+            return;
+        }
+        Uri u = result == RESULT_OK && data != null ? data.getData() : null;
+        if (u == null) { if (!busy() && !server.hasSave()) firstScreen(); return; }
+        if (what == BACKUP) job("Saving the backup", () -> {
+            String name;
+            try (OutputStream o = getContentResolver().openOutputStream(u, "wt")) { name = saves.backup(o); }
+            runOnUiThread(() -> tell("Backup saved", name + "'s garden is in that file. Keep it somewhere other than this phone too."));
+        });
+        else if (what == RESTORE) sure("Open this backup?", () -> restore(() -> getContentResolver().openInputStream(u)));
+        else if (what == LIVE) readLive(u);
+    }
+
+    /** Asks before the garden in the app is replaced; without one there is nothing to ask. */
+    private void sure(String title, Runnable go) {
+        if (!server.hasSave()) { go.run(); return; }
+        show(new AlertDialog.Builder(this).setTitle(title).setMessage("It takes the place of the garden in the app now. A copy of that one stays under Earlier saves on this phone.")
+                .setNegativeButton("Cancel", (d, w) -> saves.liveFile().delete()).setOnCancelListener(d -> saves.liveFile().delete()).setPositiveButton("Yes, go on", (d, w) -> go.run()));
+    }
+
+    private void restore(Callable<InputStream> from) {
+        web.loadUrl("about:blank");
+        job("Opening the backup", () -> {
+            JSONObject r;
+            try (InputStream in = from.call()) { r = saves.restore(in, this::say); }
+            server.start(this::say);
+            enter();
+            runOnUiThread(() -> tell("Welcome back", r.optString("name") + "'s garden is open."));
+        });
+    }
+
+    private void earlier() {
+        File[] f = saves.copies();
+        if (f.length == 0) { tell("Earlier saves", "None yet. The app keeps a copy before each update, and before another garden takes this one's place."); return; }
+        String[] n = new String[f.length];
+        for (int i = 0; i < n.length; i++) n[i] = f[i].getName().replace(".zip", "").replaceFirst("(\\d\\d)\\.(\\d\\d)\\.\\d\\d ", "$1:$2 ");
+        show(new AlertDialog.Builder(this).setTitle("Earlier saves").setNegativeButton("Close", null)
+                .setItems(n, (d, w) -> sure("Open this earlier save?", () -> restore(() -> new FileInputStream(f[w])))));
+    }
+
+    // ---- the garden on the website ----
+
+    private void liveSteps() {
+        show(new AlertDialog.Builder(this).setTitle("Bring my garden").setMessage("1. Open the website and log in.\n2. In Admin, Tools, press Download SQL backup.\n3. Come back here and pick that file.\n\n"
+                        + "Your garden on the website stays as it is. The file is read on this phone only.")
+                .setPositiveButton("Pick the file", (d, w) -> pick(open(), LIVE))
+                .setNeutralButton("Open the website", (d, w) -> {
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(Saves.SITE + "admin/tools.php"))); toWebsite = true; } catch (ActivityNotFoundException e) { tell("No browser", "This phone has no browser."); }
+                })
+                .setNegativeButton("Cancel", (d, w) -> { if (!server.hasSave()) firstScreen(); }).setCancelable(false));
+    }
+
+    private void readLive(Uri u) {
+        if (!server.hasSave()) say("Reading the file…");
+        job("Reading that file", () -> {
+            JSONObject l;
+            try {
+                try (InputStream in = getContentResolver().openInputStream(u); OutputStream o = new FileOutputStream(saves.liveFile())) { Saves.copy(in, o, 2_000_000_000L); }
+                l = saves.liveAccounts();
+                if (l.optBoolean("newer")) throw new IOException("The website runs " + l.getString("version") + " and this app " + l.getString("app") + ". Update the app first.");
+            } catch (Throwable e) { saves.liveFile().delete(); throw e; }
+            JSONArray who = l.getJSONArray("users");
+            String[] n = new String[who.length()];
+            for (int i = 0; i < n.length; i++) {
+                JSONObject x = who.getJSONObject(i);
+                n[i] = (x.optString("gnome").isEmpty() ? "" : x.getString("gnome") + ", ") + x.getString("username") + ", level " + x.getInt("level");
+            }
+            runOnUiThread(() -> {
+                say("");
+                show(new AlertDialog.Builder(this).setTitle("Which gnome is yours?").setItems(n, (d, w) -> sure("Bring " + n[w] + "?", () -> bring(who.optJSONObject(w).optInt("id"), u)))
+                        .setNegativeButton("Cancel", (d, w) -> { saves.liveFile().delete(); if (!server.hasSave()) firstScreen(); }).setCancelable(false));
+            });
+        });
+    }
+
+    private void bring(int id, Uri download) {
+        web.loadUrl("about:blank");
+        job("Moving the garden", () -> {
+            JSONObject r;
+            try { r = saves.bringLive(id, this::say); } finally { saves.liveFile().delete(); }
+            server.start(this::say);
+            enter();
+            StringBuilder t = new StringBuilder();
+            t.append(r.optString("name")).append(" is here: level ").append(r.optInt("level")).append(", ").append(String.format(Locale.ROOT, "%,d", r.optInt("coins"))).append(" petals, ")
+                    .append(r.optInt("items")).append(" things, ").append(r.optInt("plants")).append(" plants.\n\n");
+            if (r.optInt("returned") > 0) t.append("Open trades and jobs with other players were closed, and what you had in them came back.\n\n");
+            if (r.optInt("missing") > 0) t.append(r.optInt("missing")).append(" pictures uploaded on the website could not be fetched.\n\n");
+            t.append("The downloaded file also holds other players' details. Delete it now?");
+            runOnUiThread(() -> show(new AlertDialog.Builder(this).setTitle("Your garden moved in").setMessage(t).setCancelable(false).setNegativeButton("Keep it", null).setPositiveButton("Delete the file", (d, w) -> {
+                boolean gone = false;
+                try { gone = DocumentsContract.deleteDocument(getContentResolver(), download); } catch (Exception e) { Log.w(GameServer.TAG, "not deleted", e); }
+                if (!gone) tell("Still there", "Android did not let the app delete it. Please delete it in your Downloads.");
+            })));
+        });
+    }
+
+    // ---- updates ----
+
+    private void lookForUpdate(boolean asked) {
+        new Thread(() -> {
+            try {
+                Updates.Update u = Updates.check();
+                server.prefs().edit().putLong("asked", System.currentTimeMillis()).apply();
+                runOnUiThread(() -> {
+                    if (u == null) { if (asked) tell("No update", "This is the newest version."); return; }
+                    if (!asked && (busy() || !server.hasSave())) return;
+                    show(new AlertDialog.Builder(this).setTitle("Version " + u.version + " is ready").setMessage(Math.round(u.size / 1e6) + " MB from GitHub. Your garden stays, and a copy of it is kept first.")
+                            .setNegativeButton("Later", null).setPositiveButton("Update", (d, w) -> getUpdate(u)));
+                });
+            } catch (Exception e) {
+                Log.i(GameServer.TAG, "no update check: " + e);
+                if (asked) runOnUiThread(() -> tell("Could not check", "GitHub could not be reached. The game itself needs no internet."));
+            }
+        }, "update-check").start();
+    }
+
+    private void getUpdate(Updates.Update u) {
+        AlertDialog d = new AlertDialog.Builder(this).setTitle("Updating").setMessage("Downloading…").setCancelable(false).create();
+        if (box != null) box.dismiss();
+        box = d;
+        d.show();
+        new Thread(() -> {
+            try {
+                Updates.install(this, u, s -> runOnUiThread(() -> d.setMessage(s)), why -> runOnUiThread(() -> { if (why != null && why.isEmpty()) d.dismiss(); else tell("Not updated", "Android said: " + why); }));
+                runOnUiThread(() -> { d.setMessage("Android will ask to install it."); d.setCancelable(true); });
+            } catch (Exception e) {
+                Log.w(GameServer.TAG, "update", e);
+                runOnUiThread(() -> tell("Not updated", e.getMessage() + " Nothing has changed."));
+            }
+        }, "update").start();
+    }
+
+    // ---- speed report ----
+
+    private void speedReport() {
         String t = reportText();
-        new AlertDialog.Builder(this).setTitle(R.string.speed).setMessage(t).setNegativeButton("Close", null)
-                .setPositiveButton("Copy", (d, w) -> getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("speed", t))).show();
+        show(new AlertDialog.Builder(this).setTitle(R.string.speed).setMessage(t).setNegativeButton("Close", null)
+                .setPositiveButton("Copy", (d, w) -> getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("speed", t))));
     }
 
     private String reportText() {

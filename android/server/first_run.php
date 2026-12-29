@@ -31,4 +31,5 @@ $uid = db_insert('users', [   // the same row register.php makes
     'created_at' => now(), 'onboarded' => 0, 'agreed_at' => now(), 'email_nudges' => 0,
 ]);
 set_setting('registration_open', '0');
+set_setting('app_player_id', (string)$uid);
 echo "set up, player $uid\n";

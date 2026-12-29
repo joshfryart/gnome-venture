@@ -2,13 +2,13 @@
 """Packs the game for the app: every tracked file under game/, with smaller art, plus the app's server files, into one zip.
 Usage: pack_game.py <repo folder> <out.zip>
 Art keeps its .png name (pages and PHP code ask for it by name) but holds WebP: the same pixels for sprites, a half-size softer picture for the
-big trail grounds. The website's files are not touched."""
+big trail grounds. The admin's style guide PDF stays out. The website's files are not touched."""
 import io, os, re, subprocess, sys, zipfile
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
 
 GROUND = 'game/assets/img/trail/ground/'
-SKIP = re.compile(r'^game/(data|uploads)/|(^|/)config\.php$|\.(sqlite|log|sql)')
+SKIP = re.compile(r'^game/(data|uploads)/|(^|/)config\.php$|^game/assets/guides/.*\.pdf$|\.(sqlite|log|sql)')
 
 def one(a):
     root, rel = a
@@ -22,10 +22,10 @@ def one(a):
         o = io.BytesIO()
         if rel.startswith(GROUND):
             im = im.convert('RGB').resize((im.width // 2, im.height // 2), Image.LANCZOS)
-            im.save(o, 'WEBP', quality=75, method=4)
+            im.save(o, 'WEBP', quality=45, method=6)
         else:
             alpha = im.mode in ('RGBA', 'LA', 'PA') or 'transparency' in im.info
-            im.convert('RGBA' if alpha else 'RGB').save(o, 'WEBP', lossless=True, quality=75, method=4, exact=True)
+            im.convert('RGBA' if alpha else 'RGB').save(o, 'WEBP', lossless=True, quality=90, method=5, exact=True)
         b = o.getvalue()
         return rel, (b if len(b) < len(raw) else raw), zipfile.ZIP_STORED
     except Exception as e:
@@ -41,7 +41,7 @@ def main():
         n = 0
         for rel, b, how in ex.map(one, [(root, f) for f in files], chunksize=32):
             z.writestr(zipfile.ZipInfo(rel, (2026, 1, 1, 0, 0, 0)), b, how); n += 1
-        for f in ('prepend.php', 'router.php', 'first_run.php', 'php.ini'):
+        for f in ('prepend.php', 'router.php', 'first_run.php', 'import_live.php', 'save_tool.php', 'php.ini'):
             z.write(os.path.join(root, 'android/server', f), 'server/' + f)
     print(f'{n} files, {before / 1e6:.1f} MB in the repo, {os.path.getsize(out) / 1e6:.1f} MB packed')
 

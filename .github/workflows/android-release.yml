@@ -1,0 +1,50 @@
+name: Android release
+
+# Makes the real app and publishes it as a GitHub release (tag app-<game version>.<number of this run>); installed apps find it there by themselves.
+# Only started by hand: Actions > Android release > Run workflow. Needs two repository secrets, made once: GV_KEYSTORE_B64 and GV_KEYSTORE_PASS.
+# Keep this file's name: the run number is the app's build number and must only go up.
+on:
+  workflow_dispatch:
+    inputs:
+      notes: { description: 'What is new (one line)', default: 'Gnome Venture for Android, offline.' }
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: ./.github/workflows/android.yml
+
+  release:
+    needs: checks
+    runs-on: ubuntu-24.04
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "android\ngame/includes\ngame/assets/img" }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: actions/download-artifact@v4
+        with: { name: game, path: android/app/src/main/assets }
+      - uses: actions/download-artifact@v4
+        with: { name: php-arm64-v8a, path: android/app/src/main/jniLibs/arm64-v8a }
+      - name: Build and sign
+        env:
+          KEY: ${{ secrets.GV_KEYSTORE_B64 }}
+          GV_KEYSTORE_PASS: ${{ secrets.GV_KEYSTORE_PASS }}
+        run: |
+          if [ -z "$KEY" ] || [ -z "$GV_KEYSTORE_PASS" ]; then echo "::error::the signing secrets are missing"; exit 1; fi
+          export GV_KEYSTORE=$RUNNER_TEMP/k.p12; trap 'rm -f "$GV_KEYSTORE"' EXIT; (umask 077; base64 -d <<<"$KEY" > "$GV_KEYSTORE")
+          mkdir -p android/app/src/main/res/mipmap-xxxhdpi && cp game/assets/img/icon-192.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          (cd android && ./gradlew --no-daemon -q assembleRelease)
+          V=$(grep -oE "APP_VERSION', *'[0-9.]+" game/includes/bootstrap.php | grep -oE '[0-9.]+$').$GITHUB_RUN_NUMBER
+          mkdir out; cp android/app/build/outputs/apk/release/app-release.apk out/GnomeVenture-$V.apk; echo "V=$V" >> "$GITHUB_ENV"
+          S=$("$ANDROID_HOME"/build-tools/35.0.0/apksigner verify --print-certs out/GnomeVenture-$V.apk); echo "$S"
+          if grep -qi 'android debug' <<<"$S"; then echo "::error::signed with a debug key"; exit 1; fi
+          unzip -p out/GnomeVenture-$V.apk assets/game.zip > g.zip; unzip -Z1 g.zip > names.txt
+          if grep -E '(^|/)config\.php$|^[^/]*/?(data|uploads)/.|\.(sqlite|sql|log|key|jks|keystore|p12|pem)$|(^|/)\.env' names.txt; then echo '::error::private files inside'; exit 1; fi
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES: ${{ inputs.notes }}
+        run: gh release create "app-$V" "out/GnomeVenture-$V.apk" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Android app $V" --notes "$NOTES"

@@ -5,6 +5,8 @@ import android.content.SharedPreferences;
 import android.system.Os;
 import android.util.Log;
 
+import org.json.JSONObject;
+
 import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -27,8 +29,8 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 /**
- * Unpacks the game, makes the save on the first start and runs PHP's own small web server on 127.0.0.1.
- * Folders in the app's private storage: app/ (game code and art, replaced by an app update), save/ (the player's save, never replaced).
+ * Unpacks the game and runs PHP's own small web server on 127.0.0.1.
+ * Folders in the app's private storage: app/ (game code and art, replaced by an app update), save/ (the player's save, see Saves).
  */
 final class GameServer {
     interface Progress { void say(String line); }
@@ -41,7 +43,7 @@ final class GameServer {
     private static String token;
 
     private final Context ctx;
-    private final File dir, cache, app, save;
+    final File dir, cache, app, save;
     private final String php;
 
     GameServer(Context c) {
@@ -60,37 +62,40 @@ final class GameServer {
     static String token() { return token; }
     static synchronized boolean alive() { return process != null && process.isAlive(); }
 
-    /** Everything needed before the first page. Runs off the main thread. */
-    synchronized void start(Progress p) throws Exception {
+    boolean hasSave() { return new File(save, "config.php").exists(); }
+
+    /** Puts the game's files in place. Runs off the main thread, like everything below. Returns whether a newer app was just installed over a save. */
+    boolean prepare(Progress p) throws Exception {
         synchronized (GameServer.class) {
-            if (alive()) return;
-            long t0 = System.currentTimeMillis();
+            if (alive()) return false;
             for (String d : new String[]{"sessions", "tmp", "opcache"}) new File(cache, d).mkdirs();
-            new File(save, "data").mkdirs();
-            new File(save, "uploads").mkdirs();
-            unpackIfNew(p);
-            long t1 = System.currentTimeMillis();
-            boolean first = !new File(save, "config.php").exists();
-            if (first) {
-                p.say("Planting your garden…");
-                makeSave();
-            }
-            long t2 = System.currentTimeMillis();
-            p.say("Waking the gnomes…");
-            serve();
-            long t3 = System.currentTimeMillis();
-            Log.i(TAG, "unpack " + (t1 - t0) + " ms, setup " + (t2 - t1) + " ms, server " + (t3 - t2) + " ms");
-            SharedPreferences.Editor e = prefs().edit().putLong("serverMs", t3 - t2);
-            if (t1 - t0 > 1000) e.putLong("unpackMs", t1 - t0);
-            if (first) e.putLong("setupMs", t2 - t1);
-            e.apply();
+            Saves saves = new Saves(this);
+            saves.undoCutOff();
+            saves.liveFile().delete();   // left by a move that was cut off
+            long t0 = System.currentTimeMillis();
+            boolean fresh = unpackIfNew(p);
+            if (fresh) prefs().edit().putLong("unpackMs", System.currentTimeMillis() - t0).apply();
+            return fresh && hasSave();
         }
     }
 
-    private void unpackIfNew(Progress p) throws Exception {
+    /** Starts the server on the save there is. */
+    void start(Progress p) throws Exception {
+        synchronized (GameServer.class) {
+            if (alive()) return;
+            long t = System.currentTimeMillis();
+            p.say("Waking the gnomes…");
+            serve();
+            t = System.currentTimeMillis() - t;
+            Log.i(TAG, "server " + t + " ms");
+            prefs().edit().putLong("serverMs", t).apply();
+        }
+    }
+
+    private boolean unpackIfNew(Progress p) throws Exception {
         String want = BuildConfig.VERSION_CODE + "-" + ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0).lastUpdateTime;
         File mark = new File(app, "version.txt");
-        if (mark.exists() && want.equals(read(mark))) return;
+        if (mark.exists() && want.equals(read(mark))) return false;
         p.say("Unpacking the garden…");
         File fresh = new File(dir, "app-new");
         delete(fresh);
@@ -123,6 +128,7 @@ final class GameServer {
         if (app.exists() && !app.renameTo(old)) throw new IOException("could not move the old game files");
         if (!fresh.renameTo(app)) throw new IOException("could not place the new game files");
         delete(old);
+        return true;
     }
 
     private ProcessBuilder phpRun(String... args) throws IOException {
@@ -137,12 +143,23 @@ final class GameServer {
         return b;
     }
 
-    private void makeSave() throws Exception {
-        File out = new File(cache, "setup-log.txt");
-        Process s = phpRun(new File(app, "server/first_run.php").getPath(), gameDir().getPath()).redirectOutput(out).start();
-        if (!s.waitFor(10, TimeUnit.MINUTES)) { s.destroyForcibly(); throw new IOException("Setup took too long."); }
-        if (s.exitValue() != 0 || !new File(save, "config.php").exists())
-            throw new IOException("Setup stopped (" + s.exitValue() + ").\n" + tail(out));
+    /** Runs one of the app's own scripts (server/) on the game folder. Returns the line of JSON it ends with; an "error" in it is thrown. */
+    JSONObject script(String name, String... args) throws Exception {
+        File out = new File(cache, "script-log.txt");
+        List<String> a = new ArrayList<>();
+        a.add(new File(app, "server/" + name).getPath());
+        a.addAll(Arrays.asList(args));
+        Process s = phpRun(a.toArray(new String[0])).redirectOutput(out).start();
+        if (!s.waitFor(20, TimeUnit.MINUTES)) { s.destroyForcibly(); throw new IOException("That took too long."); }
+        String t = tail(out, 1 << 22).trim(), last = t.substring(t.lastIndexOf('\n') + 1);
+        out.delete();
+        if (last.startsWith("{")) {
+            JSONObject o = new JSONObject(last);
+            if (!o.optBoolean("ok")) throw new IOException(o.optString("error", "It did not work."));
+            return o;
+        }
+        if (s.exitValue() != 0) throw new IOException("It stopped (" + s.exitValue() + ").\n" + t.substring(Math.max(0, t.length() - 1500)));
+        return new JSONObject();
     }
 
     private void serve() throws Exception {
@@ -165,7 +182,7 @@ final class GameServer {
         process = b.redirectOutput(log).start();
         long end = System.currentTimeMillis() + 20_000;
         while (System.currentTimeMillis() < end) {
-            if (!process.isAlive()) throw new IOException("PHP stopped (" + process.exitValue() + ").\n" + tail(log));
+            if (!process.isAlive()) throw new IOException("PHP stopped (" + process.exitValue() + ").\n" + tail(log, 1500));
             try {
                 HttpURLConnection c = (HttpURLConnection) new URL(base() + "/robots.txt").openConnection();
                 c.setRequestProperty("Cookie", "gvapp=" + token);
@@ -177,22 +194,24 @@ final class GameServer {
             } catch (IOException ignored) { }
             Thread.sleep(50);
         }
-        throw new IOException("PHP did not answer.\n" + tail(log));
+        throw new IOException("PHP did not answer.\n" + tail(log, 1500));
     }
 
     static synchronized void stop() {
-        if (process != null) process.destroy();
+        if (process == null) return;
+        process.destroy();
+        try { if (!process.waitFor(5, TimeUnit.SECONDS)) process.destroyForcibly().waitFor(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
         process = null;
     }
 
     static String read(File f) throws IOException { return new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8); }
     static void write(File f, String s) throws IOException { Files.write(f.toPath(), s.getBytes(StandardCharsets.UTF_8)); }
-    private static String tail(File f) {
-        try { String s = read(f); return s.substring(Math.max(0, s.length() - 1500)); } catch (IOException e) { return ""; }
+    private static String tail(File f, int n) {
+        try { String s = read(f); return s.substring(Math.max(0, s.length() - n)); } catch (IOException e) { return ""; }
     }
 
     /** Deletes a folder. Links inside it are removed, never followed, so the save behind them stays. */
-    private static void delete(File f) {
+    static void delete(File f) {
         if (!Files.isSymbolicLink(f.toPath())) {
             File[] in = f.listFiles();
             if (in != null) for (File x : in) delete(x);

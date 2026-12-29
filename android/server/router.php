@@ -8,7 +8,8 @@ if ($gvToken === '' || !is_string($_COOKIE['gvapp'] ?? null) || !hash_equals($gv
     http_response_code(403);
     exit('Forbidden');
 }
-if (preg_match('~(^|/)(includes|data)(/|$)|(^|/)(config|install)\.php$|(^|/)\.~i', $gvPath)) {
+// The game's files come with the app, so the website's own updater is closed too.
+if (preg_match('~(^|/)(includes|data)(/|$)|(^|/)(config|install)\.php$|^/admin/update\.php$|(^|/)\.~i', $gvPath)) {
     http_response_code(403);
     exit('Forbidden');
 }
@@ -21,7 +22,7 @@ if ($gvPath === '/app-enter') {
     chdir($_SERVER['DOCUMENT_ROOT']);
     $_SERVER['SCRIPT_NAME'] = $_SERVER['PHP_SELF'] = '/index.php';
     require $_SERVER['DOCUMENT_ROOT'] . '/includes/bootstrap.php';
-    $gvU = q_one("SELECT * FROM users WHERE username = 'player'");
+    $gvU = q_one("SELECT * FROM users WHERE id = (SELECT CAST(value AS INTEGER) FROM settings WHERE name = 'app_player_id')") ?? q_one("SELECT * FROM users WHERE username = 'player'");
     if (!$gvU) { http_response_code(500); exit('No player in this save.'); }
     log_in_user($gvU);
     redirect((int)$gvU['onboarded'] === 1 ? 'index.php' : 'welcome.php');
