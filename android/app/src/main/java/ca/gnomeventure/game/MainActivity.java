@@ -130,6 +130,7 @@ public class MainActivity extends Activity {
     /** One piece of work off the main thread, with the page put away while it runs. */
     private void job(String what, GameJob j) {
         jobs.incrementAndGet();
+        root.setKeepScreenOn(true);   // a sleeping phone may stop a long move halfway
         work.execute(() -> {
             try { j.run(); } catch (Throwable e) {
                 Log.e(GameServer.TAG, what + " failed", e);
@@ -137,7 +138,7 @@ public class MainActivity extends Activity {
                     if (!server.hasSave()) say("");
                     show(new AlertDialog.Builder(this).setTitle(what + " did not work").setMessage(e.getMessage()).setPositiveButton("OK", (d, w) -> begin()).setCancelable(false));
                 });
-            } finally { jobs.decrementAndGet(); }
+            } finally { if (jobs.decrementAndGet() == 0) runOnUiThread(() -> root.setKeepScreenOn(busy())); }
         });
     }
     private interface GameJob { void run() throws Exception; }
@@ -202,6 +203,16 @@ public class MainActivity extends Activity {
             if (r.isForMainFrame() && r.hasGesture() && ("https".equals(u.getScheme()) || "http".equals(u.getScheme()) || "mailto".equals(u.getScheme()))) {
                 try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (ActivityNotFoundException ignored) { }
             }
+            return true;
+        }
+
+        /** Android may end the page's own process, for example when memory runs low. Unless it is caught here, the whole app goes with it. */
+        @Override public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail d) {
+            Log.w(GameServer.TAG, "the page's process ended, crash: " + d.didCrash());
+            if (v != web) { v.destroy(); return true; }
+            makeWeb();
+            v.destroy();
+            if (!busy() && server.hasSave()) begin();   // a job that is running opens the game itself when it is done
             return true;
         }
 
