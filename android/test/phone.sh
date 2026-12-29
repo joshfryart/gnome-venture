@@ -12,7 +12,15 @@ open_app() {
   for _ in $(seq 1 240); do S=$(adb shell cat /proc/net/unix | grep -oE 'webview_devtools_remote_[0-9]+' | tail -1); [ -n "$S" ] && break; sleep 0.5; done
   adb forward --remove-all; adb forward tcp:9222 localabstract:$S >/dev/null
 }
-ok() { echo "ok   $1"; }; bad() { echo "FAIL $1"; fail=1; adb exec-out screencap -p > "$OUT/fail-$(date +%s).png"; }
+ok() { echo "ok   $1"; }
+bad() { echo "FAIL $1"; adb exec-out screencap -p > "$OUT/fail-$(date +%s).png"; [ $fail = 1 ] || why; fail=1; }
+# why the app went away: crashes, kills and "not responding" from the phone's own log, shown at the first failure
+why() {
+  adb logcat -d -b crash | tail -60
+  adb logcat -d -b events -s am_crash am_anr am_kill am_proc_died am_low_memory wm_finish_activity wm_destroy_activity wm_set_resumed_activity am_proc_start | grep -iE 'gnome|webview|low_mem' | tail -40
+  adb logcat -d -b main,system | grep -iE 'GnomeVenture|chromium|gnomeventure|lowmemorykiller|FATAL|phantom|RenderProcess' | tail -60
+  adb shell dumpsys activity exit-info $PKG | head -40; adb shell cat /proc/meminfo | head -3
+}
 # tap <text>: waits for a button, row or file with that text on the screen and presses it (ui.py finds it in the screen's own description)
 tap() { for _ in $(seq ${2:-40}); do adb exec-out uiautomator dump /dev/tty 2>/dev/null > "$OUT/ui.xml"; P=$(python3 "$HERE/ui.py" "$OUT/ui.xml" "$1") && { sleep 0.4; adb shell input tap $P; echo "pressed: $1"; sleep 1; return 0; }; sleep 1; done; bad "never saw: $1"; python3 "$HERE/ui.py" "$OUT/ui.xml"; return 1; }
 see() { for _ in $(seq ${2:-40}); do adb exec-out uiautomator dump /dev/tty 2>/dev/null > "$OUT/ui.xml"; python3 "$HERE/ui.py" "$OUT/ui.xml" "$1" >/dev/null && { ok "shows: $1"; return 0; }; sleep 1; done; bad "never saw: $1"; python3 "$HERE/ui.py" "$OUT/ui.xml"; return 1; }

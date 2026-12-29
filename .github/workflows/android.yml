@@ -181,3 +181,21 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: screens-emulator, path: shots, if-no-files-found: ignore }
+
+  moves:
+    name: Move a garden in many times (${{ matrix.n }})
+    needs: [apk, move]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy: { fail-fast: false, matrix: { n: [1, 2, 3, 4] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: android }
+      - uses: actions/download-artifact@v4
+        with: { name: for-the-emulator }
+      - uses: actions/download-artifact@v4
+        with: { name: made-up-backup }
+      - run: |
+          sudo chmod 666 /dev/kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+          bash android/test/moves.sh test-1.apk made-up.sql 10 shots
