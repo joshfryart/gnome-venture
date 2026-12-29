@@ -1,6 +1,6 @@
 plugins { id("com.android.application") }
 
-val run = (findProperty("build") as String? ?: System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
+val run = (findProperty("appBuild") as String? ?: System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
 val gameVersion = Regex("define\\('APP_VERSION', '([0-9.]+)'\\)").find(file("../../game/includes/bootstrap.php").readText())!!.groupValues[1]
 
 android {
