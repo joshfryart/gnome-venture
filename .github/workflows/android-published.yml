@@ -4,28 +4,24 @@ on:
   push:
     branches: ['claude/android-**']
     paths: ['.github/workflows/android-published.yml']
-permissions: { contents: read }
+permissions: { contents: read, actions: read }
 jobs:
-  names:
-    name: Phone with ${{ matrix.dns }} name server
+  published:
+    name: Published app, ${{ matrix.how }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     strategy:
       fail-fast: false
-      matrix: { dns: [usual, computer] }
+      matrix: { how: [at once, at once again, once the phone is online] }
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: android }
+      - uses: actions/download-artifact@v4
+        with: { name: older, run-id: 52563281235, github-token: "${{ github.token }}" }
       - run: |
-          sudo chmod 666 /dev/kvm; mkdir shots
-          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH" OUT=shots HERE=android/test PKG=x
-          # the name server that this computer itself was given
-          D=$(resolvectl dns | grep -oE '([0-9]+[.]){3}[0-9]+' | head -1); echo "computer uses $D"
-          [ "${{ matrix.dns }}" = usual ] || sed -i "s/-no-snapshot /-no-snapshot -dns-server $D /" android/test/phone.sh
-          . android/test/phone.sh
-          for t in $(seq 8); do
-            for h in api.github.com github.com release-assets.githubusercontent.com; do echo "$t $(adb shell ping -c1 -W2 $h 2>&1 | head -1)"; done
-            echo "$t connect $(adb shell 'nc -w 4 api.github.com 443 </dev/null; echo $?' 2>&1 | tr '\n' ' ')"; sleep 8
-          done
-          adb shell dumpsys connectivity | grep -iE 'DnsAddresses|VALIDATED' | cut -c1-600 | head -6; adb shell ip route; grep -iE 'dns|net' shots/emulator.txt | head -20
-          adb emu kill || true
+          sudo chmod 666 /dev/kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+          case "${{ matrix.how }}" in at*) export NO_WAIT=1;; esac
+          bash android/test/released.sh older.apk 3.0.10.12 8d0dc4c128a7a5a6aadba51195a10b20b0e03f46250290391c3d2c2f97ebc6a0 shots
+      - if: always()
+        run: pip install -q --break-system-packages pillow; python3 android/test/sheet.py shots
