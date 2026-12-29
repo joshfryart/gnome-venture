@@ -1,0 +1,25 @@
+name: Android published app
+# Temporary, on this branch only: why the emulated phone gets no address for api.github.com on GitHub's computers.
+on:
+  push:
+    branches: ['claude/android-**']
+    paths: ['.github/workflows/android-published.yml']
+permissions: { contents: read }
+jobs:
+  names:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - run: |
+          cat /etc/hosts; cat /etc/resolv.conf | grep -v '^#'; resolvectl status | head -30
+          for h in api.github.com github.com release-assets.githubusercontent.com; do echo "== $h"; getent ahosts $h | head -4; resolvectl query $h; done
+          curl -sS -o /dev/null -w '%{http_code} %{remote_ip}\n' "https://api.github.com/repos/joshfryart/gnome-venture/releases?per_page=30"
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: android }
+      - run: |
+          sudo chmod 666 /dev/kvm; mkdir shots
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH" OUT=shots HERE=android/test PKG=x
+          . android/test/phone.sh
+          adb shell getprop | grep -i dns; adb shell dumpsys connectivity | grep -iE 'DnsAddresses' | head -5
+          for h in api.github.com github.com release-assets.githubusercontent.com; do adb shell ping -c1 -W2 $h | head -1; done
+          adb emu kill || true
