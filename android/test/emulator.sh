@@ -42,7 +42,7 @@ devtools; GARDEN="Test Patch" ADB_SHOTS=1 node "$HERE/drive.mjs" 9222 "$OUT/earl
 
 echo "== a change of save that is cut off is undone at the next start"
 adb shell am force-stop $PKG; inside sh -c "'mv files/save files/save-old; mkdir -p files/save/data; echo half > files/save/data/game.sqlite'"
-open_app; GARDEN="Test Patch" ADB_SHOTS=1 node "$HERE/drive.mjs" 9222 "$OUT/cutoff" again || fail=1
+open_app; see "Your garden is as it was" 90; tap "OK"; GARDEN="Test Patch" ADB_SHOTS=1 node "$HERE/drive.mjs" 9222 "$OUT/cutoff" again || fail=1
 
 adb shell dumpsys meminfo $PKG | grep -E 'TOTAL PSS|TOTAL RSS' ; adb shell ps -A -o PID,RSS,ARGS | grep -E 'libphp|gnomeventure'
 inside du -sm files/app files/save files/backups cache

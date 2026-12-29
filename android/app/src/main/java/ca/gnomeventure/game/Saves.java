@@ -36,18 +36,27 @@ final class Saves {
     interface Build { void run() throws Exception; }
 
     private final GameServer g;
-    private final File old, copies;
+    private final File old, copies, building;   // building: a mark that stands while a new save is being made
 
     Saves(GameServer server) {
         g = server;
         old = new File(g.dir, "save-old");
         copies = new File(g.dir, "backups");
+        building = new File(g.dir, "save-unfinished");
     }
 
-    void undoCutOff() throws IOException {
-        if (!old.exists()) return;
-        GameServer.delete(g.save);
-        if (!old.renameTo(g.save)) throw new IOException("The earlier save could not be put back.");
+    /** Undoes a change of save that was cut off. Returns whether there was one. */
+    boolean undoCutOff() throws IOException {
+        if (old.exists()) {
+            building.delete();   // first, so that the mark can never outlive the half-made save
+            GameServer.delete(g.save);
+            if (!old.renameTo(g.save)) throw new IOException("The earlier save could not be put back.");
+            return true;
+        }
+        if (!building.exists()) return false;
+        GameServer.delete(g.save);   // half made, with no earlier save: it must not pass for a garden
+        building.delete();
+        return true;
     }
 
     private void folders() {
@@ -62,11 +71,13 @@ final class Saves {
             if (g.hasSave() && !g.save.renameTo(old)) throw new IOException("The save could not be moved aside.");
             GameServer.delete(g.save);   // nothing there, or a first start that was cut off
             try {
+                if (!building.createNewFile() && !building.exists()) throw new IOException("There is no room for a new save.");   // only once the earlier save is out of the way
                 folders();
                 b.run();
+                if (!building.delete()) throw new IOException("The new save could not be kept.");
             } catch (Throwable e) {
                 GameServer.delete(g.save);
-                if (old.exists()) undoCutOff();
+                undoCutOff();
                 throw e;
             }
             File gone = new File(g.dir, "save-gone");

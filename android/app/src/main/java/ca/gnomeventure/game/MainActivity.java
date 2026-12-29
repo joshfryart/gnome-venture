@@ -154,8 +154,10 @@ public class MainActivity extends Activity {
             }
             server.start(this::say);
             enter();
+            if (server.cutOff) { server.cutOff = false; runOnUiThread(() -> tell("Your garden is as it was", CUT_OFF)); }
         });
     }
+    private static final String CUT_OFF = "The app was closed while it was bringing a garden in, so that was undone. Nothing is lost. You can start it again.";
 
     private void enter() {
         runOnUiThread(() -> {
@@ -188,8 +190,8 @@ public class MainActivity extends Activity {
 
     @Override protected void onDestroy() {
         if (web != null) web.destroy();
+        if (isFinishing()) { if (busy()) work.execute(GameServer::stop); else GameServer.stop(); }   // never wait here for a long job: Android would call the app stuck
         work.shutdown();
-        if (isFinishing()) GameServer.stop();
         super.onDestroy();
     }
 
@@ -207,12 +209,12 @@ public class MainActivity extends Activity {
         }
 
         /** Android may end the page's own process, for example when memory runs low. Unless it is caught here, the whole app goes with it. */
-        @Override public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail d) {
+        @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
             Log.w(GameServer.TAG, "the page's process ended, crash: " + d.didCrash());
             if (v != web) { v.destroy(); return true; }
             makeWeb();
             v.destroy();
-            if (!busy() && server.hasSave()) begin();   // a job that is running opens the game itself when it is done
+            job("Starting the game", () -> { if (server.hasSave()) begin(); });   // after any job that is running
             return true;
         }
 
@@ -280,13 +282,6 @@ public class MainActivity extends Activity {
         @Override public void onReceivedError(WebView v, WebResourceRequest r, android.webkit.WebResourceError e) {
             if (r.isForMainFrame() && !busy() && !GameServer.alive()) begin();
         }
-
-        @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {   // Android took the page's memory back
-            v.destroy();
-            makeWeb();
-            begin();
-            return true;
-        }
     }
 
     // ---- the app's own menu: from the game's menu, or press and hold the app icon ----
@@ -321,7 +316,9 @@ public class MainActivity extends Activity {
     private void firstScreen() {
         say("");
         String[] a = {"Plant a new garden", "Bring my garden from gnomeventure.ca", "Open a backup"};
-        show(new AlertDialog.Builder(this).setTitle("Welcome to Gnome Venture").setCancelable(false).setItems(a, (d, w) -> {
+        String title = server.cutOff ? "The app was closed before the garden was in. Nothing is lost, please start again." : "Welcome to Gnome Venture";
+        server.cutOff = false;
+        show(new AlertDialog.Builder(this).setTitle(title).setCancelable(false).setItems(a, (d, w) -> {
             if (w == 0) job("Planting the garden", () -> { saves.fresh(this::say); server.start(this::say); enter(); });
             else if (w == 1) liveSteps();
             else pick(open(), RESTORE);

@@ -62,6 +62,8 @@ final class GameServer {
     static String token() { return token; }
     static synchronized boolean alive() { return process != null && process.isAlive(); }
 
+    volatile boolean cutOff;   // a change of save was cut off and has been undone; the person is told once
+
     boolean hasSave() { return new File(save, "config.php").exists(); }
 
     /** Puts the game's files in place. Runs off the main thread, like everything below. Returns whether a newer app was just installed over a save. */
@@ -70,7 +72,7 @@ final class GameServer {
             if (alive()) return false;
             for (String d : new String[]{"sessions", "tmp", "opcache"}) new File(cache, d).mkdirs();
             Saves saves = new Saves(this);
-            saves.undoCutOff();
+            if (saves.undoCutOff()) cutOff = true;
             saves.liveFile().delete();   // left by a move that was cut off
             long t0 = System.currentTimeMillis();
             boolean fresh = unpackIfNew(p);
