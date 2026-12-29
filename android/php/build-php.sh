@@ -51,6 +51,8 @@ export LIBS="-lm"
   --with-zlib --enable-gd --with-webp \
   php_cv_shm_mmap_anon=yes php_cv_shm_ipc=no php_cv_shm_mmap_posix=no \
   >configure.out 2>&1 || { tail -40 configure.out; tail -80 config.log; exit 1; }
-make -j$J cli >make.out 2>&1 || { grep -nE 'error|undefined' make.out | head -40; tail -30 make.out; exit 1; }
+# Android lacks the raw DNS functions that configure thinks it has (dns_get_record and friends: the game has no use for them)
+sed -i -E '/HAVE_(RES_N?SEARCH|RES_NDESTROY|DNS_SEARCH|DN_EXPAND|DN_SKIPNAME) /d' main/php_config.h
+make -k -j$J cli >make.out 2>&1 || { grep -E 'error:|undefined' make.out | sort -u | head -60; tail -30 make.out; exit 1; }
 "$STRIP" -o "$OUT/libphp.so" sapi/cli/php
 ls -l "$OUT/libphp.so"; "$TC/llvm-readelf" -d "$OUT/libphp.so" | grep NEEDED

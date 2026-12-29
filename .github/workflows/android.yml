@@ -62,7 +62,7 @@ jobs:
           KEEP=1 PORT=8793 bash android/test/server_smoke.sh game.zip > smoke.txt 2>&1 &
           for _ in $(seq 60); do grep -q 'serving on' smoke.txt && break; sleep 1; done; cat smoke.txt
           google-chrome --headless=new --no-sandbox --remote-debugging-port=9333 --window-size=412,850 --user-data-dir=/tmp/cr about:blank >/dev/null 2>&1 &
-          sleep 4
+          for _ in $(seq 60); do curl -s -o /dev/null http://127.0.0.1:9333/json && break; sleep 0.5; done
           cat > enter.mjs <<'J'
           const t = (await (await fetch('http://127.0.0.1:9333/json')).json()).find(t => t.type === 'page');
           const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r);

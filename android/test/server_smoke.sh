@@ -25,4 +25,5 @@ cat > "$D/gd.php" <<'P'
 P
 want "png reader reads the packed art" "$("$PHP" -c "$D/php.ini" "$D/gd.php" "$D/app/game")" "512;960;"
 want "no PHP errors" "$(cat "$D/save/php-log.txt" "$D/save/data/error-log.txt" 2>/dev/null | wc -l)" 0
+cat "$D/save/php-log.txt" "$D/save/data/error-log.txt" 2>/dev/null | head -20 || true
 echo "folder $D"; if [ -n "${KEEP:-}" ]; then echo "$fail" > "$D/result"; echo "serving on $B"; wait $S; fi; exit $fail
