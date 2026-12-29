@@ -92,7 +92,7 @@ jobs:
         run: |
           docker create --name termux termux/termux-docker:aarch64
           docker export termux | sudo tar -x -C / --wildcards 'system*' 'data*' 'apex*' 'linkerconfig*' || true # /system points into /data there
-          ls -ld /system /system/bin/linker64; sudo chmod a+rx /data /data/data /data/data/com.termux /data/data/com.termux/files || true
+          sudo chmod -R a+rX /data; ls -lL /system/bin/linker64
           chmod +x php/libphp.so; php/libphp.so -v; php/libphp.so -m | tr '\n' ' '
       - run: bash android/test/server_smoke.sh game.zip $PWD/php/libphp.so
 
