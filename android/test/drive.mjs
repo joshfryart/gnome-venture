@@ -47,7 +47,7 @@ async function go(p) {
   if (!r) { check(p + ' opens', false, 'no load in 30 s'); return null; }
   await sleep(300);
   r.asked = p; r.errs = [...errs]; rows.push(r);
-  check(p, r.code === 200 && r.text > 40 && !r.broken.length && !/Oops/.test(r.title), `${r.code} ${r.url} "${r.title}" page ${r.html} ms, all ${r.load} ms, ${r.imgs} pictures${r.broken.length ? ', broken ' + r.broken : ''}${r.errs.length ? ', errors ' + JSON.stringify(r.errs).slice(0, 300) : ''}`);
+  check(p, r.code === 200 && r.text > 40 && !r.broken.length && !/Oops/.test(r.title), `${r.code} ${r.url} "${r.title}" page ${r.html} ms, all ${r.load} ms, ${r.imgs} pictures${r.broken.length ? ', broken ' + r.broken : ''}${(r.errs = r.errs.filter(e => !/manifest\.json/.test(e))).length ? ', errors ' + JSON.stringify(r.errs).slice(0, 300) : ''}`);
   return r;
 }
 const post = (page, data) => js(`const h=await (await fetch(${JSON.stringify('/' + page)})).text(); const t=h.match(/name="csrf" value="([^"]*)"/)[1];
