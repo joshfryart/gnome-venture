@@ -15,12 +15,12 @@ for n in $(seq "$TIMES"); do
   adb shell am force-stop $PKG; adb shell ls -a /data/data/$PKG/files /data/data/$PKG/files/save | tr '\n' ' '; echo
   adb shell ls /data/data/$PKG/files/save-unfinished >/dev/null 2>&1 && ok "killed halfway" || echo "too late to kill, the move was over"
   if adb shell ls /data/data/$PKG/files/save-unfinished >/dev/null 2>&1; then
-    adb shell am start -W -n $PKG/ca.gnomeventure.game.MainActivity >/dev/null; see "Nothing is lost, please start again" 90; pic "$n-cut"
+    adb shell am start -W -n $PKG/ca.gnomeventure.game.MainActivity >/dev/null; see "Nothing is lost, please try again" 90; pic "$n-cut"
     adb shell ls /data/data/$PKG/files/save/config.php >/dev/null 2>&1 && bad "half a garden was left"
   else adb shell pm clear $PKG; adb shell am start -W -n $PKG/ca.gnomeventure.game.MainActivity >/dev/null; see "Plant a new garden" 90; fi
   move; kill_page; T=$SECONDS; see "Your garden moved in" 60 && echo "took $((SECONDS - T)) s"
   tap "Keep it"; sleep 6; pic "$n-moved"; kill_page; sleep 8; pic "$n-again"; adb logcat -d | grep "page's process ended" | tail -2
-  adb exec-out uiautomator dump /dev/tty 2>/dev/null | grep -q "Fernhollow Patch" && ok "the garden is back" || bad "no garden after the page's process ended"
+  adb exec-out uiautomator dump /dev/tty 2>/dev/null | grep -q "Bramble" && ok "the garden is back" || bad "no garden after the page's process ended"
   [ $fail = 0 ] || break
 done
 adb emu kill >/dev/null 2>&1; exit $fail

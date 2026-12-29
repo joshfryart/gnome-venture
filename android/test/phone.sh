@@ -6,6 +6,9 @@ echo no | avdmanager create avd -n t -k "$IMG" -d pixel_6 --force >/dev/null || 
 printf 'hw.ramSize=4096\nhw.cpu.ncore=4\ndisk.dataPartition.size=6G\n' >> "$ANDROID_AVD_HOME/t.avd/config.ini" || exit 1
 "$ANDROID_HOME/emulator/emulator" -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on >"$OUT/emulator.txt" 2>&1 &
 timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done' || { tail "$OUT/emulator.txt"; exit 1; }
+# A fresh phone updates Google Play services within minutes, and Android then closes every app that has borrowed a font from it, web pages' process owners
+# included (exit reason DEPENDENCY DIED, seen twice on 2026-12-29). moves.sh tests being closed halfway on purpose, so keep the accident out of every other step.
+adb shell pm disable-user com.google.android.gms
 fail=0
 open_app() {
   adb shell am start -W -n $PKG/ca.gnomeventure.game.MainActivity | grep -E 'TotalTime|Error'

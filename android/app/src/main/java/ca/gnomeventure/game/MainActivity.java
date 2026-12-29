@@ -316,7 +316,7 @@ public class MainActivity extends Activity {
     private void firstScreen() {
         say("");
         String[] a = {"Plant a new garden", "Bring my garden from gnomeventure.ca", "Open a backup"};
-        String title = server.cutOff ? "The app was closed before the garden was in. Nothing is lost, please start again." : "Welcome to Gnome Venture";
+        String title = server.cutOff ? "That was cut off. Nothing is lost, please try again." : "Welcome to Gnome Venture";
         server.cutOff = false;
         show(new AlertDialog.Builder(this).setTitle(title).setCancelable(false).setItems(a, (d, w) -> {
             if (w == 0) job("Planting the garden", () -> { saves.fresh(this::say); server.start(this::say); enter(); });

@@ -183,7 +183,7 @@ jobs:
         with: { name: screens-emulator, path: shots, if-no-files-found: ignore }
 
   moves:
-    name: Move a garden in while Android ends the page's process
+    name: Move a garden in while Android closes things halfway
     needs: [apk, move]
     runs-on: ubuntu-24.04
     timeout-minutes: 25

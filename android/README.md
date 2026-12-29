@@ -34,3 +34,6 @@ sits beside the real app, and a throw-away key, so each new test APK needs the o
 `app-<game version>.<build>`, then downloads it like anybody and updates an older app to it on an emulated phone. Installed apps offer a new release within a day.
 The key is made from the repository secret `GV_SIGN_PHRASE` (`tools/signing_key.py`): 40 or more random characters, chosen and kept by the owner, never changed. The same
 phrase always gives the same key, so keep a copy in a password manager. If it is lost, a new one means: save a backup, uninstall, install, open the backup.
+
+Android may close the app at any time, for one when Google Play services updates itself while a page has borrowed a font from it. A change of save
+that is cut off this way is undone at the next start and the person is told (`Saves.undoCutOff`, marks `save-old` and `save-unfinished`).
