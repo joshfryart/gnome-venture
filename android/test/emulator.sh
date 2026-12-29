@@ -87,7 +87,7 @@ open_app; ADB_SHOTS=1 node "$HERE/drive.mjs" 9222 "$OUT/reinstalled" again || fa
 adb shell am start -n $PKG/ca.gnomeventure.game.MainActivity -a ca.gnomeventure.game.SPEED >/dev/null; sleep 2; adb exec-out screencap -p > "$OUT/90-speed-report.png"
 echo "== the release build opens too, beside the test app"
 adb install "$RELEASE"; adb shell am start -n ca.gnomeventure.game/ca.gnomeventure.game.MainActivity >/dev/null; see "Plant a new garden" 90; tap "Plant a new garden"; sleep 40; pic 91-release
-adb shell run-as ca.gnomeventure.game ls 2>&1 | grep -q 'not debuggable' && ok "release is closed to debugging" || bad "release is debuggable"
+F=$(adb shell dumpsys package ca.gnomeventure.game | grep -m1 -i 'flags=\['); echo "$F"; [ -n "$F" ] && ! echo "$F" | grep -q DEBUGGABLE && ok "release is closed to debugging" || bad "release is debuggable"
 echo "== logs"; adb logcat -d -s GnomeVenture AndroidRuntime | tail -30
 for f in files/save/php-log.txt files/save/data/error-log.txt; do adb shell "run-as $PKG cat $f 2>/dev/null" | head -40 | sed "s#^#$f: #"; done | tee "$OUT/php-errors.txt"
 [ -s "$OUT/php-errors.txt" ] && fail=1

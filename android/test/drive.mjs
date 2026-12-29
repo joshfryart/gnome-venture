@@ -66,7 +66,7 @@ if (!again) {
 const g = await go('garden.php'); await sleep(1500); await shot(again ? '20-after-restart' : '03-garden');
 check('the garden is there', g && g.url.startsWith('/garden.php'), g?.url);
 if (process.env.GNOME) {
-  await go('gnome.php'); const t = await js('return document.body.innerText');
+  await go('gnome.php'); const t = (await js('return document.body.innerText')).replaceAll('\u2019', "'");
   check('the right gnome: ' + process.env.GNOME, t.includes(process.env.GNOME) && !(process.env.NOT && t.includes(process.env.NOT)));
   check('the app link is in the menu', await js(`return !!document.getElementById('gvapp')`));
 }
