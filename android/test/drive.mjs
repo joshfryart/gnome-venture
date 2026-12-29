@@ -65,9 +65,9 @@ if (!again) {
 }
 const g = await go('garden.php'); await sleep(1500); await shot(again ? '20-after-restart' : '03-garden');
 check('the garden is there', g && g.url.startsWith('/garden.php'), g?.url);
-if (process.env.GNOME) {
-  await go('gnome.php'); const t = (await js('return document.body.innerText')).replaceAll('\u2019', "'");
-  check('the right gnome: ' + process.env.GNOME, t.includes(process.env.GNOME) && !(process.env.NOT && t.includes(process.env.NOT)));
+if (process.env.GARDEN) {  // the page only greets by first name, so the garden's name tells the two saves apart
+  const t = await js(`return document.querySelector('h1')?.innerText || ''`);
+  check(`the right garden: ${process.env.GARDEN} (page says ${t.trim().slice(0, 40)})`, t.includes(process.env.GARDEN)); await go('gnome.php');
   check('the app link is in the menu', await js(`return !!document.getElementById('gvapp')`));
 }
 if (!again) {
