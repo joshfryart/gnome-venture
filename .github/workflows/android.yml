@@ -90,8 +90,8 @@ jobs:
         with: { name: php-arm64-v8a, path: php }
       - name: Android's own C library, from the termux image
         run: |
-          docker create --name t termux/termux-docker:aarch64
-          sudo docker cp t:/system /system
+          docker create --name termux termux/termux-docker:aarch64
+          sudo docker cp termux:/system /system
           sudo chmod -R a+rX /system
           chmod +x php/libphp.so; php/libphp.so -v; php/libphp.so -m | tr '\n' ' '
       - run: bash android/test/server_smoke.sh game.zip $PWD/php/libphp.so
@@ -116,8 +116,15 @@ jobs:
           cd android && mkdir ../apk
           for a in arm64-v8a x86_64; do ./gradlew --no-daemon -q assembleDebug -PtestAbi=$a; cp app/build/outputs/apk/debug/app-debug.apk ../apk/gnome-test-$a.apk; done
           ls -l ../apk; "$ANDROID_HOME"/build-tools/35.0.0/aapt2 dump badging ../apk/gnome-test-arm64-v8a.apk | head -8
-      - uses: actions/upload-artifact@v4
-        with: { name: gnome-test-arm64, path: apk/gnome-test-arm64-v8a.apk, compression-level: 0 }
+      - name: Nothing private inside, and a clear file name
+        run: |
+          V=$(grep -oE "APP_VERSION', *'[0-9.]+" game/includes/bootstrap.php | grep -oE '[0-9.]+$'); F=apk/GnomeVenture-test-$V.apk; mv apk/gnome-test-arm64-v8a.apk $F
+          unzip -l $F | grep -vE ' (res|META-INF)/'
+          unzip -p $F assets/game.zip > g.zip; unzip -Z1 g.zip > names.txt; wc -l < names.txt
+          if grep -E '(^|/)config\.php$|^[^/]*/?(data|uploads)/.|\.(sqlite|sql|log|key|jks|keystore|pem)$|(^|/)\.env' names.txt; then echo 'private files inside'; exit 1; fi
+          sha256sum $F
+      - uses: actions/upload-artifact@v7
+        with: { path: apk/GnomeVenture-test-*.apk, archive: false }
       - uses: actions/upload-artifact@v4
         with: { name: gnome-test-x86_64, path: apk/gnome-test-x86_64.apk, compression-level: 0 }
 
@@ -137,6 +144,8 @@ jobs:
           sudo chmod 666 /dev/kvm
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
           bash android/test/emulator.sh gnome-test-x86_64.apk shots
+      - if: always()
+        run: pip install -q --break-system-packages pillow; python3 android/test/sheet.py shots
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: screens-emulator, path: shots, if-no-files-found: ignore }
