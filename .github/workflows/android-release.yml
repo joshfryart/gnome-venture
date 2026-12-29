@@ -1,8 +1,9 @@
 name: Android release
 
 # Makes the real app and publishes it as a GitHub release (tag app-<game version>.<number of this run>); installed apps find it there by themselves.
-# Only started by hand: Actions > Android release > Run workflow. Needs two repository secrets, made once: GV_KEYSTORE_B64 and GV_KEYSTORE_PASS.
-# Keep this file's name: the run number is the app's build number and must only go up.
+# Only started by hand: Actions > Android release > Run workflow. Needs one repository secret, made once by the owner: GV_SIGN_PHRASE, 40 or more random
+# characters. It must never change (android/tools/signing_key.py).
+# Keep this file's name: the app's build number is the run number + 10 and must only go up.
 on:
   workflow_dispatch:
     inputs:
@@ -12,13 +13,23 @@ permissions:
   contents: read
 
 jobs:
+  phrase:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: android/tools }
+      - run: python3 android/tools/signing_key.py --check
+        env: { GV_SIGN_PHRASE: "${{ secrets.GV_SIGN_PHRASE }}" }
+
   checks:
+    needs: phrase
     uses: ./.github/workflows/android.yml
 
   release:
     needs: checks
     runs-on: ubuntu-24.04
     permissions: { contents: write }
+    outputs: { V: "${{ steps.b.outputs.V }}", CERT: "${{ steps.b.outputs.CERT }}" }
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: "android\ngame/includes\ngame/assets/img" }
@@ -28,23 +39,53 @@ jobs:
         with: { name: game, path: android/app/src/main/assets }
       - uses: actions/download-artifact@v4
         with: { name: php-arm64-v8a, path: android/app/src/main/jniLibs/arm64-v8a }
+      - uses: actions/download-artifact@v4
+        with: { name: php-x86_64, path: android/app/src/main/jniLibs/x86_64 }
       - name: Build and sign
         env:
-          KEY: ${{ secrets.GV_KEYSTORE_B64 }}
-          GV_KEYSTORE_PASS: ${{ secrets.GV_KEYSTORE_PASS }}
+          GV_SIGN_PHRASE: ${{ secrets.GV_SIGN_PHRASE }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [ -z "$KEY" ] || [ -z "$GV_KEYSTORE_PASS" ]; then echo "::error::the signing secrets are missing"; exit 1; fi
-          export GV_KEYSTORE=$RUNNER_TEMP/k.p12; trap 'rm -f "$GV_KEYSTORE"' EXIT; (umask 077; base64 -d <<<"$KEY" > "$GV_KEYSTORE")
-          mkdir -p android/app/src/main/res/mipmap-xxxhdpi && cp game/assets/img/icon-192.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
-          (cd android && ./gradlew --no-daemon -q assembleRelease)
-          V=$(grep -oE "APP_VERSION', *'[0-9.]+" game/includes/bootstrap.php | grep -oE '[0-9.]+$').$GITHUB_RUN_NUMBER
-          mkdir out; cp android/app/build/outputs/apk/release/app-release.apk out/GnomeVenture-$V.apk; echo "V=$V" >> "$GITHUB_ENV"
-          S=$("$ANDROID_HOME"/build-tools/35.0.0/apksigner verify --print-certs out/GnomeVenture-$V.apk); echo "$S"
-          if grep -qi 'android debug' <<<"$S"; then echo "::error::signed with a debug key"; exit 1; fi
+          pip install --quiet --break-system-packages cryptography==46.0.3
+          export GV_KEYSTORE=$RUNNER_TEMP/k.p12 GV_KEYSTORE_PASS=$(openssl rand -hex 24); trap 'rm -f "$GV_KEYSTORE"' EXIT
+          python3 android/tools/signing_key.py "$GV_KEYSTORE"; unset GV_SIGN_PHRASE
+          mkdir -p out older android/app/src/main/res/mipmap-xxxhdpi && cp game/assets/img/icon-192.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          B=$((GITHUB_RUN_NUMBER + 10)); V=$(grep -oE "APP_VERSION', *'[0-9.]+" game/includes/bootstrap.php | grep -oE '[0-9.]+$').$B; O=android/app/build/outputs/apk/release/app-release.apk
+          # an older build with the same key, only for the emulated phone that tests the update
+          (cd android && ./gradlew --no-daemon -q assembleRelease -PtestAbi=x86_64 -PappBuild=1); cp $O older/older.apk
+          (cd android && ./gradlew --no-daemon -q assembleRelease -PtestAbi=arm64-v8a -PappBuild=$B); cp $O out/GnomeVenture-$V.apk
+          cert() { "$ANDROID_HOME"/build-tools/35.0.0/apksigner verify --print-certs "$1" | tee /dev/stderr | grep -oP 'certificate SHA-256 digest: \K[0-9a-f]+'; }
+          CERT=$(cert out/GnomeVenture-$V.apk); echo "V=$V" >> "$GITHUB_ENV"; echo "V=$V" >> "$GITHUB_OUTPUT"; echo "CERT=$CERT" >> "$GITHUB_OUTPUT"
+          L=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=30" --jq '[.[]|select(.tag_name|startswith("app-"))][0].tag_name // ""')
+          if [ -n "$L" ]; then
+            gh release download "$L" --repo "$GITHUB_REPOSITORY" --pattern '*.apk' --output last.apk
+            if [ "$(cert last.apk)" != "$CERT" ]; then echo "::error::GV_SIGN_PHRASE has changed: phones with $L would refuse this app"; exit 1; fi
+          fi
+          "$ANDROID_HOME"/build-tools/35.0.0/aapt2 dump badging out/GnomeVenture-$V.apk | grep -E '^package|native-code'
           unzip -p out/GnomeVenture-$V.apk assets/game.zip > g.zip; unzip -Z1 g.zip > names.txt
           if grep -E '(^|/)config\.php$|^[^/]*/?(data|uploads)/.|\.(sqlite|sql|log|key|jks|keystore|p12|pem)$|(^|/)\.env' names.txt; then echo '::error::private files inside'; exit 1; fi
+        id: b
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
           NOTES: ${{ inputs.notes }}
         run: gh release create "app-$V" "out/GnomeVenture-$V.apk" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Android app $V" --notes "$NOTES"
+      - uses: actions/upload-artifact@v4
+        with: { name: older, path: older, compression-level: 0, retention-days: 1 }
+
+  published:
+    name: Get the published app like anybody, and update to it on an emulated phone
+    needs: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: android }
+      - uses: actions/download-artifact@v4
+        with: { name: older }
+      - run: |
+          sudo chmod 666 /dev/kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+          bash android/test/released.sh older.apk "${{ needs.release.outputs.V }}" "${{ needs.release.outputs.CERT }}" shots
+      - if: always()
+        run: pip install -q --break-system-packages pillow; python3 android/test/sheet.py shots

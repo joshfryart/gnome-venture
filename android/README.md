@@ -30,6 +30,7 @@ New tables or columns with a user id: add them to the lists at the top of `impor
 `.github/workflows/android.yml` builds and tests on pushes to `claude/android-*` branches. It publishes nothing. Its test app ("Gnome Test") has its own id, so it
 sits beside the real app, and a throw-away key, so each new test APK needs the old test app uninstalled first.
 
-`.github/workflows/android-release.yml` is started by hand (Actions > Android release > Run workflow). It runs all those tests, signs the real app with the lasting key
-from the repository secrets `GV_KEYSTORE_B64` and `GV_KEYSTORE_PASS`, and publishes a release `app-<game version>.<build>`. Installed apps offer it within a day.
-GitHub never shows a secret again. If the key is ever lost, a new one means: save a backup, uninstall, install, open the backup.
+`.github/workflows/android-release.yml` is started by hand (Actions > Android release > Run workflow). It runs all those tests, signs the real app, publishes a release
+`app-<game version>.<build>`, then downloads it like anybody and updates an older app to it on an emulated phone. Installed apps offer a new release within a day.
+The key is made from the repository secret `GV_SIGN_PHRASE` (`tools/signing_key.py`): 40 or more random characters, chosen and kept by the owner, never changed. The same
+phrase always gives the same key, so keep a copy in a password manager. If it is lost, a new one means: save a backup, uninstall, install, open the backup.

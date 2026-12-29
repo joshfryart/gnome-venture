@@ -3,30 +3,10 @@
 # Usage: emulator.sh <apk> <newer apk> <release apk> <made-up website backup.sql> <out folder>
 set -uo pipefail
 APK=$1; NEWER=$2; RELEASE=$3; SQL=$4; OUT=$5; HERE=$(cd "$(dirname "$0")" && pwd); PKG=ca.gnomeventure.game.test; mkdir -p "$OUT"
-export ANDROID_AVD_HOME=$HOME/avd; mkdir -p "$ANDROID_AVD_HOME"
-IMG="system-images;android-34;google_apis;x86_64"
-yes | sdkmanager --licenses >/dev/null 2>&1; sdkmanager --install "$IMG" emulator platform-tools >/dev/null || exit 1
-echo no | avdmanager create avd -n t -k "$IMG" -d pixel_6 --force >/dev/null || exit 1
-printf 'hw.ramSize=4096\nhw.cpu.ncore=4\ndisk.dataPartition.size=6G\n' >> "$ANDROID_AVD_HOME/t.avd/config.ini" || exit 1
-"$ANDROID_HOME/emulator/emulator" -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on >"$OUT/emulator.txt" 2>&1 &
-timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done' || { tail "$OUT/emulator.txt"; exit 1; }
+. "$HERE/phone.sh"
 adb shell settings put global window_animation_scale 0
 adb logcat -c
 time adb install "$APK" || exit 1
-fail=0
-open_app() {
-  adb shell am start -W -n $PKG/ca.gnomeventure.game.MainActivity | grep -E 'TotalTime|Error'
-  for _ in $(seq 1 240); do S=$(adb shell cat /proc/net/unix | grep -oE 'webview_devtools_remote_[0-9]+' | tail -1); [ -n "$S" ] && break; sleep 0.5; done
-  adb forward --remove-all; adb forward tcp:9222 localabstract:$S >/dev/null
-}
-ok() { echo "ok   $1"; }; bad() { echo "FAIL $1"; fail=1; adb exec-out screencap -p > "$OUT/fail-$(date +%s).png"; }
-# tap <text>: waits for a button, row or file with that text on the screen and presses it (ui.py finds it in the screen's own description)
-tap() { for _ in $(seq ${2:-40}); do adb exec-out uiautomator dump /dev/tty 2>/dev/null > "$OUT/ui.xml"; P=$(python3 "$HERE/ui.py" "$OUT/ui.xml" "$1") && { sleep 0.4; adb shell input tap $P; echo "pressed: $1"; sleep 1; return 0; }; sleep 1; done; bad "never saw: $1"; python3 "$HERE/ui.py" "$OUT/ui.xml"; return 1; }
-see() { for _ in $(seq ${2:-40}); do adb exec-out uiautomator dump /dev/tty 2>/dev/null > "$OUT/ui.xml"; python3 "$HERE/ui.py" "$OUT/ui.xml" "$1" >/dev/null && { ok "shows: $1"; return 0; }; sleep 1; done; bad "never saw: $1"; python3 "$HERE/ui.py" "$OUT/ui.xml"; return 1; }
-pic() { adb exec-out screencap -p > "$OUT/$1.png"; }
-menu() { adb shell am start -n $PKG/ca.gnomeventure.game.MainActivity -a ca.gnomeventure.game.MENU >/dev/null; sleep 1; }
-inside() { adb shell run-as $PKG "$@"; }
-devtools() { for _ in $(seq 60); do S=$(adb shell cat /proc/net/unix | grep -oE 'webview_devtools_remote_[0-9]+' | tail -1); [ -n "$S" ] && break; sleep 0.5; done; adb forward --remove-all; adb forward tcp:9222 localabstract:$S >/dev/null; }
 
 echo "== first start: bring a garden over from the website's backup"
 adb push "$SQL" /sdcard/Download/made-up.sql >/dev/null
