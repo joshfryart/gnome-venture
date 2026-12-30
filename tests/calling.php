@@ -58,9 +58,9 @@ ok('tier still 1 while working', $tier() === 1);
 echo '  progress: ', implode(' ', $prog($cid)), "\n";
 
 echo "== events advance tasks\n";
-calling_event($uid, 'tend', 'plant', 1, ['kind' => 'vegetable']);
-calling_event($uid, 'tend', 'sheet', 3, ['kind' => '']);   // n is ignored by nothing: adds 3
-job_event($uid, 'harvest', 'radish', 4, ['kind' => 'vegetable', 'plant' => 'radish', 'bedgrade' => 3, 'helper' => false]);   // grade D: too low
+calling_event($uid, 'tend', 'sheet', 1, ['kind' => '']);   // not planting
+calling_event($uid, 'tend', 'plant', 3, ['kind' => 'vegetable']);
+job_event($uid, 'harvest', 'radish', 4, ['kind' => 'vegetable', 'plant' => 'radish', 'bedgrade' => 3, 'helper' => false]);
 job_event($uid, 'harvest', 'radish', 10, ['kind' => 'vegetable', 'plant' => 'radish', 'bedgrade' => 5, 'helper' => false]);
 job_event($uid, 'harvest', 'radish', 4, ['kind' => 'vegetable', 'plant' => 'radish', 'bedgrade' => 5, 'helper' => true]);   // a helper: ignored
 job_event($uid, 'craft', 'rock-dust', 2, ['cat' => 'garden']);
@@ -68,26 +68,27 @@ job_event($uid, 'craft', 'garden-hoe', 5, ['cat' => 'tools']);   // wrong catego
 job_event($uid, 'gather', 'moss', 7);
 echo '  progress: ', implode(' ', $prog($cid)), "\n";
 $p = $prog($cid);
-ok('sheet 3/4', $p[1] === '3/4', $p[1]);
-ok('harvest 10/15 (low grade and helper ignored)', $p[2] === '10/15', $p[2]);
+ok('plant 3/15', $p[1] === '3/15', $p[1]);
+ok('harvest 14/30 (helper ignored)', $p[2] === '14/30', $p[2]);
 ok('craft garden 2/3', $p[3] === '2/3', $p[3]);
 ok('gather 7/12', $p[4] === '7/12', $p[4]);
-calling_event($uid, 'tend', 'sheet', 1, ['kind' => '']);
+calling_event($uid, 'tend', 'plant', 20, ['kind' => 'vegetable']);
 job_event($uid, 'harvest', 'radish', 20, ['kind' => 'vegetable', 'plant' => 'radish', 'bedgrade' => 9, 'helper' => false]);
 job_event($uid, 'craft', 'rock-dust', 9, ['cat' => 'garden']);
 job_event($uid, 'gather', 'moss', 99);
 $p = $prog($cid);
-ok('capped at the goal', $p[1] === '4/4' && $p[2] === '15/15' && $p[3] === '3/3' && $p[4] === '12/12', implode(' ', $p));
+ok('capped at the goal', $p[1] === '15/15' && $p[2] === '30/30' && $p[3] === '3/3' && $p[4] === '12/12', implode(' ', $p));
 
 echo "== state tasks\n";
 $st = calling_status($row(), calling_chapter($cid));
-ok('grade task not done yet', !$st['tasks'][0]['done']);
-$tile = (int)q_val('SELECT id FROM plot_tiles WHERE user_id = ? ORDER BY id LIMIT 1', [$uid]);
-q("UPDATE plot_tiles SET method = 'notill', bed_score = ? WHERE id = ?", [4 * GRADE_STEP, $tile]);
+q('UPDATE plot_tiles SET fertility = 60 WHERE user_id = ?', [$uid]);
 $st = calling_status($row(), calling_chapter($cid));
-ok('grade C bed ticks the state task at once', $st['tasks'][0]['done'], json_encode($st['tasks'][0]['now']));
-$npc = q_one("SELECT n.id FROM npcs n JOIN town_spots s ON s.id = n.fav_spot_id WHERE s.region = 'Birchbramble Steppe' LIMIT 1");
-ok('a Birchbramble local exists', (bool)$npc);
+ok('hearts task not done yet: 3 hearts are not 4', !$st['tasks'][0]['done']);
+foreach (q('SELECT id FROM plot_tiles WHERE user_id = ? ORDER BY id LIMIT 3', [$uid])->fetchAll(PDO::FETCH_COLUMN) as $tile) q('UPDATE plot_tiles SET tilled = 1, fertility = 61 WHERE id = ?', [$tile]);
+$st = calling_status($row(), calling_chapter($cid));
+ok('three beds of 4 hearts tick the state task at once', $st['tasks'][0]['done'], json_encode($st['tasks'][0]['now']));
+$npc = q_one("SELECT n.id FROM npcs n JOIN town_spots s ON s.id = n.fav_spot_id WHERE s.region = 'Mistmoor' LIMIT 1");
+ok('a Mistmoor local exists', (bool)$npc);
 $st = calling_status($row(), calling_chapter($cid));
 ok('friend task not done', !$st['tasks'][5]['done']);
 if ($npc) q('INSERT INTO npc_friends (user_id, npc_id, points) VALUES (?, ?, 20)', [$uid, $npc['id']]);
@@ -126,7 +127,7 @@ ok('calling_chapter cleared', $u['calling_chapter'] === null);
 ok('tier II at L15', calling_tier($u) === 2, (string)calling_tier($u));
 q('UPDATE users SET level = 40 WHERE id = ?', [$uid]);
 ok('tier stays II at L40 (no tier III chapter yet)', $tier() === 2);
-ok('coins paid (+800)', (int)$row()['coins'] === $coins0 + 800, (string)$row()['coins']);
+ok('coins paid (+1500)', (int)$row()['coins'] === $coins0 + 1500, (string)$row()['coins']);
 ok('rich-loam x3 paid', (int)q_val("SELECT qty FROM user_items WHERE user_id = ? AND item_id = (SELECT id FROM items WHERE slug = 'rich-loam')", [$uid]) >= 3);
 ok('title earned', calling_titles($uid) === ['Soil Tender'], json_encode(calling_titles($uid)));
 ok('Almanac page unlocked', (bool)q_val("SELECT 1 FROM user_encyclopedia ue JOIN encyclopedia_entries e ON e.id = ue.entry_id WHERE ue.user_id = ? AND e.unlock_key = 'calling:rootwarden-1'", [$uid]));
