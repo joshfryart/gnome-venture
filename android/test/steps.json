@@ -1,0 +1,14 @@
+{
+  "note": "What drive.mjs does in the game. Change this file when pages or the welcome flow change; the script itself should not need it.",
+  "welcome": {
+    "page": "welcome.php",
+    "fill": { "gnome_name": "$GNOME", "garden_name": "$GARDEN" },
+    "press": ["form.wform button.btn", "form button[type=submit]", "main button", "main a.btn"],
+    "most": 10
+  },
+  "name_on": "gnome.php",
+  "post": [["garden.php?sel=0-0", { "do": "till", "x": 0, "y": 0 }]],
+  "pages": ["gnome.php", "here.php", "world.php", "town.php", "inventory.php", "book.php", "adventure.php", "catfish.php", "kitchen.php", "jobs.php", "puzzles.php", "puzzlepals.php", "workshop.php", "yard.php", "hovel.php", "hollow.php", "journey.php", "folk.php", "letters.php", "daily.php", "games.php", "account.php", "customise.php", "passport.php", "mushroom.php", "worms.php", "tailor.php", "market.php", "community.php", "guide.php"],
+  "shots": ["gnome.php", "here.php", "world.php", "adventure.php", "catfish.php", "puzzles.php", "inventory.php"],
+  "trail": "247-1-r"
+}

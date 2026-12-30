@@ -1,8 +1,13 @@
 // Plays the first steps in the app's own web view (or any Chrome) over the DevTools port, opens many pages, and measures them.
-// Usage: node drive.mjs <devtools port> <out folder> [again]     again = the app was closed and reopened: the garden must still be there
+// Usage: node drive.mjs <devtools port> <out folder> [again|start]     again = the app was closed and reopened: the garden must still be there
+//                                                                      start = only the welcome flow and the garden
+// What it presses and which pages it opens is in steps.json. Environment: GNOME, GARDEN names to give (or, with again, to find); ADB_SHOTS=1 pictures from the
+// phone; WIDE=1 the phone is held sideways; TURN=1 turn the phone both ways and see that the page stays; VIEW=844x390 the size of the page (Chrome only).
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
-const [port, out, again] = process.argv.slice(2);
+const [port, out, how] = process.argv.slice(2), again = how === 'again', { ADB_SHOTS, WIDE, TURN, VIEW } = process.env;
+const GNOME = process.env.GNOME ?? 'Bramble', GARDEN = process.env.GARDEN ?? 'Test Patch';
+const steps = JSON.parse(fs.readFileSync(new URL('steps.json', import.meta.url), 'utf8'));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 fs.mkdirSync(out, { recursive: true });
 let bad = 0;
@@ -27,9 +32,11 @@ const cmd = (method, params = {}) => new Promise((r, j) => { const n = ++id; wai
 const js = async e => { const r = await cmd('Runtime.evaluate', { expression: `(async()=>{${e}})()`, awaitPromise: true, returnByValue: true }); if (r.result?.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails).slice(0, 400)); return r.result?.result?.value; };
 await cmd('Runtime.enable'); await cmd('Log.enable'); await cmd('Page.enable');
 const shot = async n => {
-  if (process.env.ADB_SHOTS) fs.writeFileSync(`${out}/${n}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 27 }));
+  if (ADB_SHOTS) fs.writeFileSync(`${out}/${n}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 27 }));
   else fs.writeFileSync(`${out}/${n}.png`, Buffer.from((await cmd('Page.captureScreenshot')).result.data, 'base64'));
 };
+if (VIEW) { const [width, height] = VIEW.split('x').map(Number); await cmd('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 2, mobile: true }); }
+const wide = () => js('return innerWidth > innerHeight');
 const rows = [];
 async function go(p) {
   errs.length = 0;
@@ -53,35 +60,54 @@ async function go(p) {
 const post = (page, data) => js(`const h=await (await fetch(${JSON.stringify('/' + page)})).text(); const t=h.match(/name="csrf" value="([^"]*)"/)[1];
   const b=new URLSearchParams({csrf:t,...${JSON.stringify(data)}}); const r=await fetch(${JSON.stringify('/' + page.split('?')[0])},{method:'POST',body:b}); return r.status+' '+new URL(r.url).pathname`);
 
-if (!again) {
-  await sleep(1000); await shot('01-first-screen');
-  check('starts at the welcome flow', /welcome\.php/.test(await js('return location.href')));
-  console.log('gnome', await post('welcome.php', { do: 'gnome', gnome_name: 'Bramble', hat: '#2e7d4f', beard: '#b5651d' }));
-  await go('welcome.php?step=place'); await shot('02-village');
-  const v = await js(`return document.querySelector('[name=village_id]')?.value`);
-  check('villages are offered', !!v, String(v));
-  console.log('place', await post('welcome.php?step=place', { do: 'place', village_id: v }));
-  console.log('finish', await post('welcome.php?step=garden', { do: 'finish', garden_name: 'Test Patch' }));
+/** Goes through the welcome flow however many steps it has: gives the names it asks for and presses its main button until the game begins. */
+async function welcome({ page, fill, press, most }) {
+  const names = JSON.parse(JSON.stringify(fill).replaceAll('$GNOME', GNOME).replaceAll('$GARDEN', GARDEN));
+  const here = () => js('return location.pathname.slice(1)').catch(() => page);
+  await sleep(1000);
+  check('starts at the welcome flow', (await here()) === page, await here());
+  let n = 0;
+  for (; n < most && (await here()) === page; n++) {
+    await shot(`01-welcome-${n + 1}`);
+    const pressed = await js(`for (const [k, v] of Object.entries(${JSON.stringify(names)})) { const i = document.querySelector('[name="' + k + '"]'); if (i && i.type !== 'hidden') { i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); } }
+      for (const s of ${JSON.stringify(press)}) { const b = [...document.querySelectorAll(s)].find(b => b.offsetParent && !b.disabled); if (b) { setTimeout(() => b.click(), 0); return s + ' "' + b.innerText.trim() + '"'; } } return ''`);
+    console.log('welcome', n + 1, pressed || 'nothing to press');
+    if (!pressed) break;
+    await sleep(2500);
+  }
+  check('the welcome flow ends', (await here()) !== page, `${n} steps, then ${await here()}`);
 }
+
+if (!again) await welcome(steps.welcome);
+if (WIDE) check('the page is wider than tall', await wide());
 const g = await go('garden.php'); await sleep(1500); await shot(again ? '20-after-restart' : '03-garden');
 check('the garden is there', g && g.url.startsWith('/garden.php'), g?.url);
-if (process.env.GARDEN) {  // the page only greets by first name, so the garden's name tells the two saves apart
-  const t = await js(`return document.querySelector('h1')?.innerText || ''`);
-  check(`the right garden: ${process.env.GARDEN} (page says ${t.trim().slice(0, 40)})`, t.includes(process.env.GARDEN)); await go('gnome.php');
-  check('the app link is in the menu', await js(`return !!document.getElementById('gvapp')`));
+if (again && process.env.GNOME) {   // tells one save from another
+  await go(steps.name_on);
+  check(`the right gnome: ${GNOME}`, await js(`return document.body.innerText.includes(${JSON.stringify(GNOME)})`));
+  if (ADB_SHOTS) check('the app link is in the menu', await js(`return !!document.getElementById('gvapp')`));
 }
-if (!again) {
-  console.log('till', await post('garden.php?sel=0-0', { do: 'till', x: 0, y: 0 }));
-  await go('garden.php?sel=0-0'); await shot('04-tilled');
-  const seen = ['gnome.php', 'here.php', 'world.php', 'town.php', 'inventory.php', 'book.php', 'adventure.php', 'catfish.php', 'kitchen.php', 'jobs.php', 'puzzles.php', 'puzzlepals.php', 'workshop.php', 'yard.php', 'hovel.php', 'hollow.php', 'journey.php', 'folk.php', 'letters.php', 'daily.php', 'games.php', 'account.php', 'customise.php', 'passport.php', 'mushroom.php', 'worms.php', 'tailor.php', 'market.php', 'community.php', 'guide.php'];
-  for (const p of seen) { await go(p); if (['gnome.php', 'here.php', 'world.php', 'adventure.php', 'catfish.php', 'puzzles.php', 'inventory.php'].includes(p)) { await sleep(1200); await shot('p-' + p.replace('.php', '')); } }
-  check('a big trail picture shows', await js(`const i=new Image(); i.src='/assets/img/trail/ground/247-1-r.png'; await i.decode(); return i.naturalWidth`) === 960);
+if (TURN) {   // the same page must still be there after a turn, not a fresh load of it
+  await go('garden.php'); await js('window.__turn = 1');
+  const first = await wide(), start = first ? 1 : 0;
+  for (const [i, r] of [1 - start, start].entries()) {
+    execFileSync('adb', ['shell', 'settings', 'put', 'system', 'user_rotation', String(r)]);
+    let now = !first; for (let t = 0; t < 40 && (now = await wide()) !== (r === 1); t++) await sleep(250);
+    await sleep(800); await shot(`05-turn-${i + 1}`);
+    check(`turned ${r ? 'sideways' : 'upright'}: the page follows and is not loaded again`, now === (r === 1) && await js('return window.__turn === 1'));
+  }
+}
+if (!how) {
+  for (const [p, data] of steps.post) { console.log('post', p, data.do, await post(p, data).catch(e => e.message.slice(0, 200))); await go(p); }
+  await shot('04-after-posts');
+  for (const p of steps.pages) { await go(p); if (steps.shots.includes(p)) { await sleep(1200); await shot('p-' + p.replace('.php', '')); } }
+  check('a big trail picture shows', await js(`const i=new Image(); i.src='/assets/img/trail/ground/${steps.trail}.png'; await i.decode(); return i.naturalWidth`) === 960);
   check('private files are blocked', (await js(`return (await Promise.all(['/config.php','/data/game.sqlite','/install.php'].map(u=>fetch(u)))).map(r=>r.status).join()`)) === '403,403,403');
   const again2 = []; for (let i = 0; i < 20; i++) again2.push(await js(`const t=performance.now(); await (await fetch('/garden.php')).text(); return performance.now()-t`));
   again2.sort((a, b) => a - b); console.log(`garden.php 20 times: middle ${Math.round(again2[10])} ms, slowest ${Math.round(again2[19])} ms`);
 }
 const mid = k => rows.map(r => r[k]).sort((a, b) => a - b)[rows.length >> 1];
 console.log(`${rows.length} pages: middle ${mid('html')} ms for the page, ${mid('load')} ms with pictures; slowest ${Math.max(...rows.map(r => r.load))} ms`);
-fs.writeFileSync(`${out}/pages${again ? '-again' : ''}.json`, JSON.stringify(rows, null, 1));
+fs.writeFileSync(`${out}/pages${how ? '-' + how : ''}.json`, JSON.stringify(rows, null, 1));
 ws.close();
 process.exit(bad ? 1 : 0);

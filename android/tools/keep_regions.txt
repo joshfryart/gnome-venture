@@ -1,0 +1,7 @@
+# The regions in this build of the game, one code a line. pack_game.py leaves out the trail pictures of every other region's roads
+# (which roads stay is read from a fresh save, so world5_prune() decides). Delete every code, or this file, to pack all pictures.
+NA
+NWE
+CA
+CB
+SA

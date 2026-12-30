@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Packs the game for the app: every tracked file under game/, with smaller art, plus the app's server files, into one zip.
-Usage: pack_game.py <repo folder> <out.zip>
+Usage: pack_game.py <repo folder> <out.zip> [fresh save.sqlite]
+With a fresh save (fresh_save.sh) the trail pictures of roads that are not in it stay out: see keep_art.py and keep_regions.txt. Without one all are packed.
 Art keeps its .png name (pages and PHP code ask for it by name) but holds WebP: the same pixels for sprites, a half-size softer picture for the
 big trail grounds. The admin's style guide PDF stays out. The website's files are not touched."""
 import io, os, re, subprocess, sys, zipfile
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
+import keep_art
 
 GROUND = 'game/assets/img/trail/ground/'
 SKIP = re.compile(r'^game/(data|uploads)/|(^|/)config\.php$|^game/assets/guides/.*\.pdf$|\.(sqlite|log|sql)')
@@ -36,8 +38,17 @@ def main():
     root, out = os.path.abspath(sys.argv[1]), sys.argv[2]
     files = subprocess.run(['git', '-C', root, 'ls-files', '-z', 'game'], check=True, capture_output=True, text=True).stdout.split('\0')
     files = [f for f in files if f and not SKIP.search(f)]
+    new = subprocess.run(['git', '-C', root, 'ls-files', '-o', '--exclude-standard', 'game'], check=True, capture_output=True, text=True).stdout.split('\n')[:-1]
+    if new: sys.exit(f'STOP: {len(new)} files under game/ are not in git, so they would be missing in the app: {new[:20]}')
+    if len(sys.argv) > 3:
+        try:
+            drop, say = keep_art.left_out(root, files, sys.argv[3], keep_art.region_codes(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'keep_regions.txt')))
+        except keep_art.Stop as e:
+            sys.exit(f'STOP: {e}')
+        print(*say, f'left out: {len(drop)} pictures, {sum(os.path.getsize(os.path.join(root, f)) for f in drop) / 1e6:.1f} MB in the repo', sep='\n')
+        files = [f for f in files if f not in drop]
     before = sum(os.path.getsize(os.path.join(root, f)) for f in files)
-    with ProcessPoolExecutor() as ex, zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+    with ProcessPoolExecutor(int(os.environ.get('WORKERS') or 0) or None) as ex, zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         n = 0
         for rel, b, how in ex.map(one, [(root, f) for f in files], chunksize=32):
             z.writestr(zipfile.ZipInfo(rel, (2026, 1, 1, 0, 0, 0)), b, how); n += 1

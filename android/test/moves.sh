@@ -1,9 +1,10 @@
 #!/bin/bash
 # Moves the made-up garden into an empty app again and again. Android may close things at any time, so each time the whole app is
 # killed halfway first (the half garden must be gone at the next start), then the page's own process is killed during the second try (the move must go on).
+# Needs an APK built with -PwebsiteMove=true.
 # Usage: moves.sh <apk> <made-up website backup.sql> <times> <out folder>
 set -uo pipefail
-APK=$1; SQL=$2; TIMES=$3; OUT=$4; HERE=$(cd "$(dirname "$0")" && pwd); PKG=ca.gnomeventure.game.test; mkdir -p "$OUT"
+APK=$1; SQL=$2; TIMES=$3; OUT=$4; HERE=$(cd "$(dirname "$0")" && pwd); PKG=ca.gnomeventure.game.rework; mkdir -p "$OUT"
 . "$HERE/phone.sh"
 adb root; sleep 3; adb wait-for-device; adb install "$APK" || exit 1
 kill_page() { P=$(adb shell ps -A -o PID,NAME | grep -E "webview.*sandboxed|sandboxed_process" | awk '{print $1}'); echo "page process: $P"; [ -n "$P" ] && adb shell kill -9 $P; }

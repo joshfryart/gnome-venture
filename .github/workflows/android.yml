@@ -2,12 +2,17 @@ name: Android app
 
 # Builds and tests the offline Android app (android/README.md). Needs no secrets and publishes nothing: the test APK is a build artifact.
 # android-release.yml runs all of this first, then signs and publishes.
+# A push to a claude/android-... branch starts it when something under android/ changed. After a change to game/ alone: raise the number in android/BUILD.
 on:
   push:
     branches: ['claude/android-**']
     paths: ['android/**', '.github/workflows/android.yml']
   workflow_dispatch:
+    inputs:
+      website_move: { description: 'Also test bringing a garden over from the website', type: boolean, default: false }
   workflow_call:
+    inputs:
+      website_move: { type: boolean, default: true }
 
 permissions:
   contents: read
@@ -43,7 +48,14 @@ jobs:
         id: c
         with: { path: game.zip, key: "game-${{ hashFiles('game/**', 'android/tools/**', 'android/server/**') }}" }
       - if: steps.c.outputs.cache-hit != 'true'
-        run: pip install --quiet --break-system-packages pillow==12.0.0; python3 android/tools/pack_game.py . game.zip
+        uses: shivammathur/setup-php@v2
+        with: { php-version: '8.5', extensions: 'gd, pdo_sqlite, mbstring, fileinfo', coverage: none }
+      - name: Make a fresh save, and pack what its world needs
+        if: steps.c.outputs.cache-hit != 'true'
+        run: |
+          pip install --quiet --break-system-packages pillow==12.0.0
+          bash android/tools/fresh_save.sh . "$RUNNER_TEMP/fresh.sqlite"
+          python3 android/tools/pack_game.py . game.zip "$RUNNER_TEMP/fresh.sqlite"
       - name: Nothing private inside
         run: |
           if unzip -Z1 game.zip | grep -E '(^|/)config\.php$|\.(sqlite|log|sql|jks|keystore|pem|key)|^game/(data|uploads)/'; then echo "::error::private file in the pack"; exit 1; fi
@@ -52,6 +64,7 @@ jobs:
 
   move:
     name: Bring a website account over (MySQL 8, made-up players)
+    if: inputs.website_move
     runs-on: ubuntu-24.04
     services:
       mysql:
@@ -85,7 +98,7 @@ jobs:
       - run: |
           KEEP=1 PORT=8793 bash android/test/server_smoke.sh game.zip > smoke.txt 2>&1 &
           for _ in $(seq 60); do grep -q 'serving on' smoke.txt && break; sleep 1; done; cat smoke.txt
-          google-chrome --headless=new --no-sandbox --remote-debugging-port=9333 --window-size=412,850 --user-data-dir=/tmp/cr about:blank >/dev/null 2>&1 &
+          google-chrome --headless=new --no-sandbox --remote-debugging-port=9333 --window-size=915,850 --user-data-dir=/tmp/cr about:blank >/dev/null 2>&1 &
           for _ in $(seq 60); do curl -s -o /dev/null http://127.0.0.1:9333/json && break; sleep 0.5; done
           cat > enter.mjs <<'J'
           const t = (await (await fetch('http://127.0.0.1:9333/json')).json()).find(t => t.type === 'page');
@@ -95,7 +108,8 @@ jobs:
           setTimeout(() => process.exit(), 1500);
           J
           node enter.mjs
-          node android/test/drive.mjs 9333 shots
+          WIDE=1 VIEW=844x390 node android/test/drive.mjs 9333 shots
+          VIEW=412x915 node android/test/drive.mjs 9333 shots/upright again
           ! grep -E '^FAIL' smoke.txt
       - if: always()
         uses: actions/upload-artifact@v4
@@ -135,32 +149,48 @@ jobs:
         with: { name: php-arm64-v8a, path: android/app/src/main/jniLibs/arm64-v8a }
       - uses: actions/download-artifact@v4
         with: { name: php-x86_64, path: android/app/src/main/jniLibs/x86_64 }
-      - run: |
+      - uses: actions/cache@v4
+        id: k
+        with: { path: test-key, key: rework-test-key-1 }
+      - name: One key for all test APKs, so that a newer one installs over an older one
+        if: steps.k.outputs.cache-hit != 'true'
+        run: |
+          mkdir test-key; keytool -genkeypair -keystore test-key/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=Android Debug,O=Android,C=US'
+          echo '::warning::A new test key was made: phones with an older test APK must save a backup, uninstall it, install this one and open the backup.'
+      - name: Build
+        env:
+          GV_TEST_KEYSTORE: ${{ github.workspace }}/test-key/debug.keystore
+          MOVE: ${{ inputs.website_move && 'true' || 'false' }}
+        run: |
           mkdir -p android/app/src/main/res/mipmap-xxxhdpi && cp game/assets/img/icon-192.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
           cd android && mkdir ../apk ../emu; G="./gradlew --no-daemon -q"; O=app/build/outputs/apk
-          $G assembleDebug -PtestAbi=arm64-v8a; cp $O/debug/app-debug.apk ../apk/gnome-test-arm64-v8a.apk
-          for n in 1 2; do $G assembleDebug -PtestAbi=x86_64 -PappBuild=$n -Pupdates=http://10.0.2.2:8099/releases.json; cp $O/debug/app-debug.apk ../emu/test-$n.apk; done
+          $G assembleDebug -PtestAbi=arm64-v8a; cp $O/debug/app-debug.apk ../apk/test.apk
+          for n in 1 2; do $G assembleDebug -PtestAbi=x86_64 -PappBuild=$n -PwebsiteMove=$MOVE -Pupdates=http://10.0.2.2:8099/releases.json; cp $O/debug/app-debug.apk ../emu/test-$n.apk; done
           # a made-up phrase, to test the way the real app is signed
           pip install --quiet --break-system-packages cryptography==46.0.3
           export GV_KEYSTORE=$RUNNER_TEMP/k.p12 GV_KEYSTORE_PASS=made-up-for-this-test
           GV_SIGN_PHRASE=made-up-only-for-this-test-0123456789-abcdefghij python3 tools/signing_key.py "$GV_KEYSTORE"
           $G assembleRelease -PtestAbi=x86_64; cp $O/release/app-release.apk ../emu/release.apk
           "$ANDROID_HOME"/build-tools/35.0.0/apksigner verify --print-certs ../emu/release.apk | tee c.txt; grep -q "DN: CN=Gnome Venture" c.txt; ls -l ../apk ../emu; for f in ../apk/*.apk ../emu/release.apk; do "$ANDROID_HOME"/build-tools/35.0.0/aapt2 dump badging $f | head -4; done
-      - name: Nothing private inside, and a clear file name
+      - name: Its own app, nothing private inside, and a clear file name
         run: |
-          V=$(grep -oE "APP_VERSION', *'[0-9.]+" game/includes/bootstrap.php | grep -oE '[0-9.]+$'); F=apk/GnomeVenture-test-$V.apk; mv apk/gnome-test-arm64-v8a.apk $F
+          B=$("$ANDROID_HOME"/build-tools/35.0.0/aapt2 dump badging apk/test.apk); V=$(grep -oP "versionName='\K[^']+" <<< "$B" | head -1); F=apk/GnomeMend-$V.apk; mv apk/test.apk "$F"
+          grep -q "^package: name='ca.gnomeventure.game.rework'" <<< "$B" && grep -q "^application-label:'Gnome Mend'" <<< "$B" && grep -q "^3\.1\.0-rework\.$GITHUB_RUN_NUMBER$" <<< "$V" || { echo '::error::wrong app id, name or version'; exit 1; }
+          unzip -p "$F" 'classes*.dex' > d.bin
+          if grep -qa 'repos/joshfryart/gnome-venture/releases' d.bin; then echo '::error::this test app would offer the real app as an update'; exit 1; fi
+          "$ANDROID_HOME"/build-tools/35.0.0/apksigner verify --print-certs "$F" | grep SHA-256
           unzip -l $F | grep -vE ' (res|META-INF)/'
           unzip -p $F assets/game.zip > g.zip; unzip -Z1 g.zip > names.txt; wc -l < names.txt
           if grep -E '(^|/)config\.php$|^[^/]*/?(data|uploads)/.|\.(sqlite|sql|log|key|jks|keystore|pem)$|(^|/)\.env' names.txt; then echo 'private files inside'; exit 1; fi
           sha256sum $F
       - uses: actions/upload-artifact@v7
-        with: { path: apk/GnomeVenture-test-*.apk, archive: false }
+        with: { path: apk/GnomeMend-*.apk, archive: false }
       - uses: actions/upload-artifact@v4
         with: { name: for-the-emulator, path: emu, compression-level: 0 }
 
   emulator:
     name: Play it on an emulated phone
-    needs: [apk, move]
+    needs: apk
     runs-on: ubuntu-24.04
     timeout-minutes: 50
     steps:
@@ -170,12 +200,10 @@ jobs:
         with: { node-version: '22' }
       - uses: actions/download-artifact@v4
         with: { name: for-the-emulator }
-      - uses: actions/download-artifact@v4
-        with: { name: made-up-backup }
       - run: |
           sudo chmod 666 /dev/kvm
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
-          bash android/test/emulator.sh test-1.apk test-2.apk release.apk made-up.sql shots
+          bash android/test/emulator.sh test-1.apk test-2.apk release.apk shots
       - if: always()
         run: pip install -q --break-system-packages pillow; python3 android/test/sheet.py shots
       - if: always()
@@ -184,6 +212,7 @@ jobs:
 
   moves:
     name: Move a garden in while Android closes things halfway
+    if: inputs.website_move
     needs: [apk, move]
     runs-on: ubuntu-24.04
     timeout-minutes: 25
