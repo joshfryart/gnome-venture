@@ -74,7 +74,7 @@ ok('knack levels in pf_pieces.txt = the level table' . (LEVEL_UNLOCKS ? '' : ' (
 rw_hook('boot', null);
 ok('the starter box is packed before the first visit', (int)q_val('SELECT COUNT(*) FROM pf_deck_pieces WHERE user_id = ? AND starter = 1', [$uid]) === 10);
 $d = pfd_deck($uid);
-ok('a new gnome: 10 pieces, full, no tools pushed in, nothing to say', $d['counts']['n'] === 10 && $d['counts']['max'] === 10 && !$d['err'] && !$d['notes'], json_encode([$d['counts'], $d['err'], $d['notes']]));
+ok('a new gnome: 10 pieces and the 2 belt tools fill the 12, nothing to say', $d['counts']['kit'] === 10 && $d['counts']['belt'] === 2 && $d['counts']['max'] === 12 && !$d['err'] && !$d['notes'], json_encode([$d['counts'], $d['err'], $d['notes']]));
 ok('a grant of a piece that is not given is refused', !pfd_grant($uid, 'swing', 'x') && !pfd_grant($uid, 'nonsense', 'x'));
 $loc = q_one("SELECT * FROM locations WHERE slug = 'v-na-1-1'");
 $row = rw_hook('mend_step', [], $uid, $loc, 'home');
@@ -82,9 +82,12 @@ $row = array_values(array_filter($row, fn($r) => $r[0] === 'piece'));
 ok('Poppyburrow brought home gives its piece, once', $row === [['piece', 'stat-sidestep', 'New puzzle piece: Poppyburrow Step']] && !array_filter(rwh_mend_step__pfdeck([], $uid, $loc, 'home')), json_encode($row));
 ok('other steps give none', !rwh_mend_step__pfdeck([], $uid, $loc, 'build'));
 $p = $find('stat-sidestep');
-ok('it waits on the shelf of a full box, marked New', $p && !$p['on'] && $p['new']);
-ok('taking a piece out and putting it in works, and the mark goes', pfd_swap($uid, 'snack', 'stat-sidestep') === null && ($p = $find('stat-sidestep'))['on'] && !$p['new']);
-ok('a full deck takes no more', str_contains((string)pfd_toggle($uid, 'snack', true), 'Your deck holds 10'));
+ok('there is room: it goes in by itself, a belt tool makes way', $p && $p['on'] && pfd_deck($uid)['counts']['n'] === 12 && pfd_deck($uid)['counts']['belt'] === 1);
+$more = array_slice(array_keys(array_filter(pfd_place_pieces(), fn($q) => $q['place'] !== 'v-na-1-1')), 0, 2);
+pfd_grant($uid, $more[0], 'test'); pfd_grant($uid, $more[1], 'test');   // the 12th and one too many
+ok('the piece after the 12th waits on the shelf, marked New', $find($more[0])['on'] && !($p = $find($more[1]))['on'] && $p['new']);
+ok('taking a piece out and putting it in works, and the mark goes', pfd_swap($uid, 'snack', $more[1]) === null && ($p = $find($more[1]))['on'] && !$p['new']);
+ok('a full deck takes no more', str_contains((string)pfd_toggle($uid, 'snack', true), 'Your deck holds 12'));
 pfd_toggle($uid, 'soothe', false);
 pfd_grant($uid, 'r:NA', 'test');
 ok('with room a new piece goes in by itself', ($p = $find('r:NA'))['on'] && $p['rank'] === 1);
@@ -113,7 +116,7 @@ ok('harvest marks 25, 75, 200', array_map('pfd_harvest_rank', [1, 24, 25, 75, 19
 // ---- level gates (once the level table is filled)
 if (LEVEL_UNLOCKS) {
     $at = fn(int $l) => [pfd_deck_max($l), pfd_belt_slots(['level' => $l]), pfd_slots($l)['larder'], pfd_slots($l)['keeps']];
-    ok('deck, belt, Larder and Keepsakes at levels 1, 8, 15, 29, 49, 100', [$at(1), $at(8), $at(15), $at(29), $at(49), $at(100)] === [[10, 2, 3, 1], [10, 3, 3, 1], [12, 3, 4, 1], [14, 4, 5, 1], [16, 5, 5, 3], [16, 5, 6, 5]], json_encode([$at(1), $at(8), $at(15), $at(29), $at(49), $at(100)]));
+    ok('deck, belt, Larder and Keepsakes at levels 1, 8, 15, 29, 49, 100', [$at(1), $at(8), $at(15), $at(29), $at(49), $at(100)] === [[12, 2, 3, 1], [12, 3, 3, 1], [12, 3, 4, 1], [14, 4, 5, 1], [16, 5, 5, 3], [16, 5, 6, 5]], json_encode([$at(1), $at(8), $at(15), $at(29), $at(49), $at(100)]));
     $rk = function (int $l, string $k): int { foreach (pfd_build(['level' => $l])['pieces'] as $p) if ($p['key'] === $k) return $p['rank']; return 0; };
     ok('Hum comes at 4; Brace is rank II at 18, Swing at 98', [$rk(3, 'hum'), $rk(4, 'hum'), $rk(17, 'brace'), $rk(18, 'brace'), $rk(97, 'swing'), $rk(98, 'swing')] === [0, 1, 1, 2, 1, 2]);
 }

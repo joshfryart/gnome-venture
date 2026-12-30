@@ -43,7 +43,7 @@ page_header('Make your gnome');
     <div>
       <label>Your gnome’s name
         <input name="gnome_name" value="<?= e($name) ?>" required maxlength="24" placeholder="e.g. Bramble Puddlefoot" autocomplete="off"></label>
-      <p class="help">This is the name other players and NPCs will see. Your log-in name stays private.</p>
+      <p class="help"><?= rw_on() ? 'This is what folk will call you.' : 'This is the name other players and NPCs will see. Your log-in name stays private.' ?></p>
       <fieldset class="swatches"><legend>Hat</legend>
         <?php foreach (HAT_COLORS as $c => $label): ?>
           <label title="<?= e($label) ?>"><input type="radio" name="hat" value="<?= e($c) ?>" data-part="hat"<?= $hat === $c ? ' checked' : '' ?>> <?= swatch($c) ?> <span><?= e($label) ?></span></label>

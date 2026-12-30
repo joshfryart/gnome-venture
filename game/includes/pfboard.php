@@ -400,8 +400,8 @@ const PF_FOE_CURVE = [
     'h' => [30, 3],                                                                            // health: 30 + 3 x level
     'd' => [[1, 6.0], [10, 6.6], [25, 12.3], [50, 19.4], [75, 26.4], [100, 35.0]],
     'share' => ['small' => 0.095, 'medium' => 0.071, 'large' => 0.057],                        // the share of your health a x1 Hurt piece takes
-    'ramp' => [[1, 1.1], [15, 1.15], [25, 1.2], [50, 1.05], [75, 1.0], [100, 1.05]],
-    'boss' => [[20, 0.069], [40, 0.077], [60, 0.060], [80, 0.051], [100, 0.048]],              // the share for a lair boss (no ramp)
+    'ramp' => [[1, 1.3], [15, 1.25], [25, 1.3], [50, 1.05], [75, 1.0], [100, 1.05]],
+    'boss' => [[20, 0.072], [40, 0.077], [60, 0.060], [80, 0.051], [100, 0.048]],              // the share for a lair boss (no ramp)
     'plays' => ['small' => 7.0, 'medium' => 10.5, 'large' => 14.0, 'boss' => 19.0],            // Temper: this many turns' worth of d
     'ramp2' => [[1, 0.85], [15, 1.0], [50, 1.05], [100, 1.1]],
     'soft' => 0.6,                                                                             // its Guard and Heal pieces: this share of d

@@ -1311,6 +1311,7 @@ function ensure_yards(): void
             . "🏆 [b]Garden of the Month:[/b] enter one garden a month from the 🏆 Contests tab of the Games page. Everyone gets a few votes. When the month ends, "
             . "the top three win Petals and a ribbon, and every other entry with at least one vote gets a little thank-you."],
     ];
+    if (rw_on()) $pages = [];   // the garden of the five regions has its own page
     foreach ($pages as [$ch, $cat, $title, $key, $hint, $sort, $body]) {
         if (q_val('SELECT 1 FROM encyclopedia_entries WHERE title = ? AND chapter = ?', [$title, $ch])) continue;
         $eid = db_insert('encyclopedia_entries', ['chapter' => $ch, 'category' => $cat, 'title' => $title, 'body' => $body,

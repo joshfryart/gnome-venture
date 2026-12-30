@@ -37,7 +37,7 @@ page_header(gnome_name($g));
       · gardening since <?= e(hollow_date('F Y', ts($g['created_at']))) ?></p>
     <p>🎀 <?= (int)$g['ribbons'] ?> ribbon<?= (int)$g['ribbons'] === 1 ? '' : 's' ?> · 📖 <?= (int)$pages ?> Almanac pages</p>
     <p class="palactions"><?= pal_profile_actions($me, $g) ?> <?php require_once __DIR__ . '/includes/mentors120.php'; echo mentors120_profile_button($me, $g); ?></p>
-    <?php if ($mine): ?><p class="help">This is how other gnomes see you. <?= (int)$g['garden_public'] === 1 ? 'Your gardens are open to visitors.' : 'Your gardens are private.' ?>
+    <?php if ($mine && !rw_on()): ?><p class="help">This is how other gnomes see you. <?= (int)$g['garden_public'] === 1 ? 'Your gardens are open to visitors.' : 'Your gardens are private.' ?>
       <a href="<?= e(url('account.php')) ?>">Change on the Account page</a>.</p><?php endif; ?>
   </div>
 </div>

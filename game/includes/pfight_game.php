@@ -160,6 +160,14 @@ function pf_ease(array $u, array $c, ?array $s = null): array
     return $c;
 }
 
+/** Rework: does the deck page open before this fight? For the first three fights, a boss, a lair or a delve, and a deck that is not right. Any other creature: straight to the table. */
+const PF_PAGE_FIGHTS = 3;
+function pf_page_first(array $u, array $exp, array $c): bool
+{
+    return !rw_on() || ($c['size'] ?? '') === 'boss' || in_array($exp['kind'] ?? 'walk', ['lair', 'delve'], true)
+        || pf_learn_fights((int)$u['id']) < PF_PAGE_FIGHTS || pfd_deck($u)['err'] !== null;
+}
+
 /** 2.7.01 guided first turns: one-line coaching in a gnome's first fights (setting pfight_guide_n, default 2), until the gnome switches it off (pf_learn.guide_off). */
 function pf_guide_on(int $uid): bool
 {
@@ -898,7 +906,7 @@ function pfight_html(array $u, array $exp, array &$enc, array $c): string
         if (!$first && !pfd_deck($u)['starter']) pfd_ensure_starter($u);   // 2.7.01: the same starter box for everyone, packed here when the gnome has none
         require_once __DIR__ . '/pfintro.php';   // 2.7.57: the 4-step intro, the first time (it does not hold the fight up)
         if (!$first && !pfd_deck($u)['starter']) return pfv_starter_html($u, pfd_deck($u), true) . pfv_assets() . pfi_card_html($u, 'adventure');
-        if (!$first && empty($enc['pfgo'])) return pfv_prefight_html($u, $exp, $c) . pfi_card_html($u, 'adventure') . pfight_flat_preload();
+        if (!$first && empty($enc['pfgo']) && pf_page_first($u, $exp, $c)) return pfv_prefight_html($u, $exp, $c) . pfi_card_html($u, 'adventure') . pfight_flat_preload();
     }
     $s = pfight_state($u, $exp, $enc, $c);
     if ($fresh) {   // the hand you see must be the hand the server plays: write it only if the row is still exactly what this page read (compare-and-swap)

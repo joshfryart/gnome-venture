@@ -131,11 +131,12 @@ function pfcx_human(string $s): string { return ucfirst(str_replace(['-', '_'], 
 function pfcx_creatures(): array
 {
     require_once __DIR__ . '/pfdeck.php';
-    $db = [];
-    foreach (q('SELECT slug, name, size, landscapes, level, description FROM creatures WHERE active = 1') as $r) $db[(string)$r['slug']] = $r;
+    $db = []; $rw = pfd_rw();   // the five regions: only their own creatures, guardians too, at the level they have there
+    foreach (q('SELECT slug, name, size, landscapes, level, description FROM creatures' . ($rw ? '' : ' WHERE active = 1')) as $r) $db[(string)$r['slug']] = $r;
     $out = [];
-    foreach (pfd_creature_rows() as $slug => $r) {
+    foreach ($rw ? array_intersect_key(pfd_creature_rows(), pfd_roster()) : pfd_creature_rows() as $slug => $r) {
         $d = $db[$slug] ?? [];
+        if ($rw) $r = ['level' => $d['level'] ?? null, 'name' => $d['name'] ?? null, 'regions' => [pfd_roster()[$slug]['region']]] + $r;
         $name = (string)($r['name'] ?? $d['name'] ?? ''); if ($name === '') $name = pfcx_human($slug);
         $base = $r['family'] !== '' ? ($db[$r['family']] ?? []) : [];
         $size = (string)($r['size'] ?? $d['size'] ?? $base['size'] ?? 'small');
@@ -279,7 +280,7 @@ function pfcx_html(array $u, string $slug = '', string $size = 'all'): string
         . '<progress class="cx-bar" max="' . max(1, count($list)) . '" value="' . $met . '" aria-label="Creatures met"></progress><nav class="cx-chips" aria-label="Size">';
     foreach (['all' => 'All', 'small' => 'Small', 'medium' => 'Medium', 'large' => 'Large', 'boss' => 'Boss'] as $k => $l) $h .= '<a href="' . e(pfcx_url($k)) . '"' . ($k === $size ? ' class="on" aria-current="page"' : '') . '>' . $l . '</a>';
     $h .= '</nav>' . ($met === 0 ? '<p class="cx-empty">No creatures yet. Meet one in a fight and it shows up here.</p>' : '') . '<div class="cx-grid">';
-    $cxFold = function_exists('dock_on') && dock_on($u) && empty($_GET['cxu']); $cxHid = 0;   // v2.8.09: landscape dock: the undiscovered ? tiles fold into one line
+    $cxFold = function_exists('dock_on') && dock_on($u) && empty($_GET['cxu']) && !($met === 0 && pfd_rw()); $cxHid = 0;   // v2.8.09: landscape dock: the undiscovered ? tiles fold into one line
     foreach ($list as $c) {
         if ($size !== 'all' && $c['size'] !== $size) continue;
         if ($cxFold && !($st[$c['slug']] ?? 0) && $slug !== (string)$c['slug']) { $cxHid++; continue; }

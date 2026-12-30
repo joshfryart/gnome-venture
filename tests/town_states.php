@@ -101,7 +101,7 @@ if ($PORT > 0) {
     $t0 = $get('town.php'); $s0 = $get('shop.php?id=' . (int)$shop['id']); $h0 = $get('here.php');
     ok('logged in: the town square shows', str_contains($t0, 'Town square'), substr(strip_tags($t0), 0, 200));
     $G = ['town' => sha1($townFrag($t0)), 'shop' => sha1($shopFrag($s0)), 'here' => sha1($hereFrag($h0))];
-    $GOLD = ['town' => 'b29c2642f2f067d38f7b40422d0133e74f4bc5fd', 'shop' => '3941093218cafac7bfdc8f1a48cdd8e9e4614571', 'here' => 'c3a2e40362adb8117d9278bfcb010ce06e7a38b9'];   // recorded from the 2.8.99 code; the shop hash re-recorded for 3.0.04 (the shop page now lists the 5 area goods on its shelf)
+    $GOLD = ['town' => 'b29c2642f2f067d38f7b40422d0133e74f4bc5fd', 'shop' => '37c309bf482877a7ca340b3bbede0b02493d3620', 'here' => 'c3a2e40362adb8117d9278bfcb010ce06e7a38b9'];   // recorded from the 2.8.99 code; the shop hash re-recorded for 3.0.04 (the shop page now lists the 5 area goods on its shelf) and for the five regions (new seeds and tools: other item numbers on the shelf, the page is the same)
     foreach ($G as $k => $v) ok("golden $k page with town_states_open = 0", $v === $GOLD[$k], "got $v; if the page changed on purpose, record the new hash here");
     if (getenv('TS_GOLD_DUMP')) { echo "--- town\n" . $townFrag($t0) . "\n--- shop\n" . $shopFrag($s0) . "\n--- here\n" . $hereFrag($h0) . "\n"; }
 }
@@ -180,9 +180,9 @@ if (is_file(APP_ROOT . '/includes/area_rebuild.php')) {
     ok('2.9.90: area_rebuild_on 0: the count as before', !str_contains(town_state_count_html($uid, $na), 'rb-count'));
     setg('area_rebuild_on', '1');
 }
-ok('the story line', TOWN_STORY_LINE === 'The towns kept one lamp lit and the door open. Then the carts stopped coming.');
+ok('the story line', TOWN_STORY_LINE === 'The town kept one lamp in the window after the Shrug, with a shutter to save the oil.');
 $clean(); $fresh();
-ok('Wren\'s arrival line at a Run low town', str_contains(town_wren_html($uid, $na), 'They never shut. They just ran out. Mend the villages and the carts come back.') && str_contains(town_wren_html($uid, $na), TOWN_STORY_LINE));
+ok('Wren\'s arrival line at a Run low town', str_contains(town_wren_html($uid, $na), TOWN_WREN_ARRIVAL) && str_contains(town_wren_html($uid, $na), TOWN_STORY_LINE));
 $latch($home); $meter($others[0], 40); $fresh();
 ok('...not once the town is Mending', town_wren_html($uid, $na) === '');
 setg('town_states_open', '0'); $fresh();
@@ -343,7 +343,7 @@ if ($PORT > 0) {
     $clean(); $fresh();
     $t = $get('town.php'); $s = $get('shop.php?id=' . (int)$shop['id']); $h = $get('here.php');
     ok('Run low town page: chip and lines 1 and 2', str_contains($t, 'tstate-ruin') && str_contains($t, 'Run low') && str_contains($t, 'The shelves are thin but the door is open.') && str_contains($t, 'No cart has come up the road in a long while.'));
-    ok('...Wren\'s arrival line and the story line', str_contains($t, 'They never shut. They just ran out.') && str_contains($t, 'Then the carts stopped coming.'));
+    ok('...Wren\'s arrival line and the story line', str_contains($t, 'They ran out of people to be open for.') && str_contains($t, 'with a shutter to save the oil.'));
     ok('Run low shop page: line 3', str_contains($s, 'What you see is what there is. Nothing in the back.'));
     ok('Run low shop page: every shelf row is still listed', $shopFrag($s) === $shopFrag($get('shop.php?id=' . (int)$shop['id'])) && substr_count($s, 'class="btile stile') === (int)q_val('SELECT COUNT(*) FROM shop_stock WHERE shop_id = ? AND current_stock > 0', [(int)$shop['id']]));
     ok('Run low Here picture: the town scene carries the state (twin or filter) and a caption', (bool)preg_match('/class="hubscene[^"]*tstate-ruin/', $h) && str_contains($h, 'class="tstate-cap'));

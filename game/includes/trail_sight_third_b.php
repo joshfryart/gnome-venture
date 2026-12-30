@@ -273,7 +273,7 @@ function trail_sight_quest_begin(array $u, array $q): string
     if ($q['gate'] !== '' && preg_match('/^quest:([a-z0-9-]+)$/', $q['gate'], $gm)) { $gr = trail_sight_quest_row($uid, $gm[1]); if (!$gr || $gr['done_at'] === null) return ''; }
     try { db_insert('user_sight_quests', ['user_id' => $uid, 'quest' => $q['slug'], 'beats' => '[]', 'started_at' => now(), 'done_at' => null]); } catch (Throwable $e) { return ''; }
     if (($q['limit'] ?? 0) > 0) trail_sight_tally_set($uid, 'qstart#' . $q['slug'], max(1, function_exists('gclock_on') && gclock_on() ? (int)($u['game_day'] ?? 0) : (int)floor(time() / 86400)));
-    return '📜 A quest begins: ' . $q['title'] . '. ' . $q['intro'] . (($q['limit'] ?? 0) > 0 ? ' (You have ' . (int)$q['limit'] . ' game days.)' : '');
+    return (rw_on() ? '📜 An errand: ' : '📜 A quest begins: ') . $q['title'] . '. ' . $q['intro'] . (($q['limit'] ?? 0) > 0 ? ' (You have ' . (int)$q['limit'] . ' game days.)' : '');
 }
 
 /** The board lines this gnome may take now (start = board, gate done, not begun). */

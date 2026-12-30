@@ -552,7 +552,9 @@ function pfv_prefight_html(array $u, array $exp, array $c): string
     }
     $F = pfv_foe_parts($c, $region, (float)(pf_stage_cfg(pf_stage($u))['foe_x'] ?? 1.0));
     $hp = max(1, (int)$exp['hp']); $mx = max(1, (int)$exp['max_hp']);
-    $go = '<div class="actrow pfv-act"><a class="btn ghost" href="' . e(url('puzzlebox.php')) . '">🧩 Box</a><form method="post" class="grow pfv-gof">' . csrf_field() . '<input type="hidden" name="do" value="pfv_go"><button class="btn primary" id="pfv-go">⚔️ Let’s fight</button></form></div>';
+    $enc = json_decode((string)($exp['encounter'] ?? ''), true);
+    $away = is_array($enc) && fight_can_back_away($exp, $enc) ? '<form method="post">' . csrf_field() . '<input type="hidden" name="do" value="pfd_away"><button class="btn ghost" id="pfv-away">👣 Back away</button></form>' : '';
+    $go = '<div class="actrow pfv-act"><a class="btn ghost" href="' . e(url('puzzlebox.php')) . '">🧩 Box</a>' . $away . '<form method="post" class="grow pfv-gof">' . csrf_field() . '<input type="hidden" name="do" value="pfv_go"><button class="btn primary" id="pfv-go">⚔️ Let’s fight</button></form></div>';
     $me = '<div class="pfb2-side pfb2-me"><div class="pfb2-pic">' . gnome_avatar_pals($u, 64) . '</div><div class="pfb2-nm"><small>You</small><b>' . e(gnome_name($u)) . '</b></div>'
         . '<div class="pfb2-meter"><span>Health <b>' . $hp . '/' . $mx . '</b></span><span class="pfb2-bar hp" role="img" aria-label="Health ' . $hp . ' of ' . $mx . '"><i data-w="' . (int)pf_round(100 * $hp / $mx) . '"></i></span></div>'
         . '<p class="pfb2-sub">' . $n . ' piece' . ($n === 1 ? '' : 's') . ' packed' . ($auto ? ' · Auto deck' : '') . '</p></div>';
@@ -593,6 +595,7 @@ function pfv_prefight_html(array $u, array $exp, array $c): string
 function pfv_adv_post(array $u, array &$exp, array $enc, string $do): void
 {
     if (!empty($enc['pf'])) { if (!in_array($do, ['pfd_auto', 'pfd_quick'], true)) { flash('The fight has started. The deck is locked until it is over.', 'err'); return; } }
+    if ($do === 'pfd_away') { fight_back_away($exp); return; }
     if ($do === 'pfv_go') {
         if (!pfd_deck($u)['starter']) { flash('Pack your first Puzzle box before the fight.', 'err'); return; }
         $enc['pfgo'] = 1; $exp['encounter'] = json_encode($enc);

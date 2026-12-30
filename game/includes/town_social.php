@@ -14,6 +14,7 @@ const RPS_MOVES = ['rock' => '✊ Rock', 'paper' => '✋ Paper', 'trowel' => '�
 
 function ensure_town_social(): void
 {
+    if (rw_on()) return;   // one gnome, nobody to meet
     if (q_val("SELECT 1 FROM encyclopedia_entries WHERE title = 'Meeting other gnomes' AND chapter = 'General'")) return;
     $eid = db_insert('encyclopedia_entries', ['chapter' => 'General', 'category' => 'Getting started', 'title' => 'Meeting other gnomes',
         'body' => "When you visit a place in a town square, other gnomes there can see you, and you can see them, for about 15 minutes.\n\n"
