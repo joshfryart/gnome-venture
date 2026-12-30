@@ -25,7 +25,7 @@ require_once __DIR__ . '/stop_marks.php';
 const STOP_ART_WORK_AT = 34;
 const STOP_ART_HALF_AT = 50;
 const STOP_ART_STEPS = ['ruin' => ['🏚️', 'Ruined'], 'work' => ['🔨', 'Being worked on'], 'fixed' => ['🌟', 'Fixed']];
-const STOP_ART_WREN_NOTE = 'Every roof you see sagging is somebody\'s job nobody took. Mend what you like, in any order. I draw them as I find them.';
+const STOP_ART_WREN_NOTE = 'None of these is anybody’s fault, and none is anybody’s job. That’s how they got like this. Start wherever you like. I draw them as I find them.';
 
 function stop_art_on(): bool
 {
@@ -667,8 +667,8 @@ function stop_art_whole_map_html(array $u, int $rid): string
 /** The letters: arrive = the first time the gnome stands in an area; mending / thriving = the area first reaches that state (the town state ladder). */
 const STOP_ART_WREN_LETTERS = [
     'arrive' => 'A letter from Wren about {area}: “' . STOP_ART_WREN_NOTE . '”',
-    'mending' => 'A letter from Wren: “A cart got through to {town} today. I heard the wheels from my desk. {area} is mending, and so is my drawing of it.”',
-    'thriving' => 'A letter from Wren: “{area} is thriving. Every lamp in {town} is lit and the roads are busy again. I have started the whole map of it on my last page. Come and look.”',
+    'mending' => 'A letter from Wren: “A cart got through to {town} today. I heard the wheels from my desk and spoiled a perfectly good line. {area} is mending. I shall have to draw it again.”',
+    'thriving' => 'A letter from Wren: “I walked across {town} after dark and didn’t need my lantern. I’d lit it anyway. A child asked me what it was for.”',
 ];
 
 /** The area's state rank for the letters: 0 Run low, 1 Mending, 2 Thriving (town_state when town states are on, else the same rule from the villages and the Seal). */

@@ -32,13 +32,45 @@ const AREA_RB_LETTERS = [
     75 => 'A letter from Wren: “Market day is back in {town}. Somebody sold me a cabbage I did not need. I was glad to buy it.”',
     100 => 'A letter from Wren: “Every stop in {area} is mended. I wrote your name at the foot of the page, where the builders go. Rebuilder of {area}.”',
 ];
-/** With mending on: the region's beats (percent => [name, icon]) and Wren's letters for them. They pay XP (mend.php), never Petals. */
-const AREA_RB_BEATS = [25 => ['The first cart', '🛒'], 50 => ['Half mended', '🧱'], 75 => ['Market day', '🎪'], 100 => ['Mended', '🏆']];
+/** With mending on: the region's beats (percent => [name, icon]) and Wren's letters for them, by region code, else '*'. They pay XP (mend.php), never Petals. */
+const AREA_RB_BEATS = [25 => ['First smoke', '💨'], 50 => ['Half mended', '🧱'], 75 => ['Market day back', '🎪'], 100 => ['Mended', '🏮']];
 const AREA_RB_BEAT_LETTERS = [
-    25 => 'A letter from Wren: “A cart came into {town} today, the first since the Big Shrug. Turnips, mostly. I counted them twice, for the pleasure of it.”',
-    50 => 'A letter from Wren: “Half of {area} is mended. I have stopped drawing it in pencil.”',
-    75 => 'A letter from Wren: “Market day is back in {town}. Somebody sold me a cabbage I did not need. I was glad to buy it.”',
-    100 => 'A letter from Wren: “{area} is mended, all of it. I wrote your name at the foot of the page, where the builders go.”',
+    '*' => [
+        25 => 'A letter from Wren: “Smoke this morning, from an actual chimney. I drew it straight away, in case it stopped. It hasn’t stopped. {area} is {pct}% mended.”',
+        50 => 'A letter from Wren: “{area} is half mended. I have stopped writing “the ruins of” in front of it.”',
+        75 => 'A letter from Wren: “Market day is back in {town}. Somebody sold me a cabbage I did not need. I was glad to buy it.”',
+        100 => 'A letter from Wren: “All of {area} is mended. I looked for something to put on tomorrow’s list and had to write “lunch”.”',
+    ],
+    'NA' => [
+        25 => 'A letter from Wren: “I passed a kitchen window in the Maplewold with six people in it and one pie. They were arguing about who cuts. I stood in the road until it was settled. The grandmother cuts.”',
+        50 => 'A letter from Wren: “Half the Maplewold is mended and the other half has come round to look. They bring their own chairs. Clover says chairs are how it starts.”',
+        75 => 'A letter from Wren: “Market day is back. Somebody sold me a cabbage I did not need. I was glad to buy it. Clover undercharged me, then got cross about it.”',
+        100 => 'A letter from Wren: “The whole of the Maplewold is mended. There’s one bucket left, hanging on a nail at Maple & Furrow. I asked if I might draw it. Clover dusted it first.”',
+    ],
+    'NWE' => [
+        25 => 'A letter from Wren: “Two people passed each other on the causeway today and both said good morning. Then both went home and told everybody the other one said it first.”',
+        50 => 'A letter from Wren: “Half of Mistmoor has a bridge now. The other half has opinions on the bridge. They’ve been coming across it to share them.”',
+        75 => 'A letter from Wren: “Market day at Mistmoor. I bought a leek from a gnome who told me not to buy one from his neighbour. Then I bought one from the neighbour, who said exactly the same. They share a stall.”',
+        100 => 'A letter from Wren: “Mistmoor is mended. I asked all six villages what the quarrel had been about. I have six pages, and it’s possible that it was a wheelbarrow.”',
+    ],
+    'CA' => [
+        25 => 'A letter from Wren: “Somebody has left a bowl of beans on a doorstep in Maizehollow, with a note. The note says: this is one. Hazel has framed it.”',
+        50 => 'A letter from Wren: “Half of Maizehollow. I can hear a trumpet from here. It’s only doing the high bits, but it’s doing all of them.”',
+        75 => 'A letter from Wren: “Market day under the paper flags. Everything was sold by the dozen, and every dozen was thirteen. I pointed this out. Hazel said yes, and looked at me until I understood.”',
+        100 => 'A letter from Wren: “Maizehollow is mended. Hazel closed the red book today. She held it for a bit. Then she opened a new one, and wrote: One.”',
+    ],
+    'CB' => [
+        25 => 'A letter from Wren: “A boat went past this morning with washing on it. Somebody lives near enough to somebody else to borrow a line. I waved. The washing waved back.”',
+        50 => 'A letter from Wren: “Half the Isles. The drums used to be one island at a time. Last night there were three at once, not quite together, and then for about a minute they were.”',
+        75 => 'A letter from Wren: “Market day on the quay. Forty stalls and one straight line, and the line is Nettle’s. A child stood on it, looking right at her. She has offered the child a job.”',
+        100 => 'A letter from Wren: “The Isles are mended. Everyone I asked said they’d always been fine. This time I looked behind them, and there was nothing there but a jetty.”',
+    ],
+    'SA' => [
+        25 => 'A letter from Wren: “There’s a rope up the first cliff. An old lady came down it with a cake. She said she’d been meaning to, and it was only her knees that had stopped her. And the cliff.”',
+        50 => 'A letter from Wren: “Halfway up the Reaches. The shouting has gone quieter. I was worried until I saw why. You don’t shout at somebody who’s holding your other bag.”',
+        75 => 'A letter from Wren: “Market day, on four levels. You buy the bread at the bottom and the butter at the top, and by the time you’ve met them both you’ve met everybody. Rowan calls this his design.”',
+        100 => 'A letter from Wren: “The Reaches are mended. I shouted good morning across the valley, out of habit. A door opened behind me and somebody said good morning at the ordinary size.”',
+    ],
 ];
 /** The journey chapters that are not a part of any one area's rebuild. */
 const AREA_RB_SKIP_CHAPTERS = ['the-crossing', 'the-last-page', 'the-long-table'];
@@ -184,7 +216,7 @@ function area_rb_beats(int $uid, int $rid, int $from, int $to): array
         if ($from >= $ms || $to < $ms || isset(area_rb_held($uid, $rid)[$ms])) continue;
         db_insert('stop_prog', ['user_id' => $uid, 'location_id' => $tid, 'k' => 'rb:' . $ms, 'n' => 1, 'data' => json_encode(['day' => gclock_day_no(q_one('SELECT * FROM users WHERE id = ?', [$uid]))]), 'updated_at' => now()]);
         $area = area_rb_name($rid);
-        notify($uid, strtr(AREA_RB_BEAT_LETTERS[$ms], ['{area}' => $area, '{town}' => (string)(town_of_region($rid)['name'] ?? $area)]));
+        notify($uid, strtr(AREA_RB_BEAT_LETTERS[mend_code($rid)][$ms] ?? AREA_RB_BEAT_LETTERS['*'][$ms], ['{pct}' => $ms, '{area}' => $area, '{town}' => (string)(town_of_region($rid)['name'] ?? $area)]));
         rb_fx_note(['ms' => $ms, 'a' => strtolower(mend_code($rid))]);
         $out[$ms] = $icon . ' ' . $name . ': ' . mend_region_name(mend_code($rid)) . ' is ' . $ms . '% mended.';
     }
@@ -313,7 +345,7 @@ function area_rb_banner_html(array $u, int $rid): string
         . area_rb_bar_html($b);
     require_once __DIR__ . '/items.php';   // art_drop: the drawn banner pieces and keepsake (claude/art-wiring-contract.md 2, 3), else the emoji and CSS strips
     $strip = fn(string $n): string => ($a = art_drop('assets/img/actfx/banner-' . $n . '.png')) ? ' rb-art-' . $n . ($a['src2'] !== '' ? ' rb-art2' : '') : '';
-    if (isset($held[15]) || $b >= (mend_on() ? 250 : 150)) $h .= '<p class="rb-ms rb-cart">' . (art_drop_img('assets/img/actfx/banner-cart.png', 16, 16, 'rb-artico') ?: '🛒') . ' <span>The first cart came through.</span></p>';
+    if (isset($held[15]) || $b >= (mend_on() ? 250 : 150)) $h .= '<p class="rb-ms rb-cart">' . (mend_on() ? '💨' : (art_drop_img('assets/img/actfx/banner-cart.png', 16, 16, 'rb-artico') ?: '🛒')) . ' <span>' . (mend_on() ? 'There is smoke from a chimney.' : 'The first cart came through.') . '</span></p>';
     if (!mend_on() && (isset($held[34]) || $b >= 340)) $h .= '<p class="rb-ms rb-strip rb-scaf' . $strip('scaffold') . '"><span>🏗️ Scaffolds up</span></p>';
     if (isset($held[75]) || $b >= 750) $h .= '<p class="rb-ms rb-strip rb-bunt' . $strip('bunting') . '"><span>🎪 Market day is back</span></p>';
     if (isset($held[100]) || $b >= 1000) {

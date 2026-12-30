@@ -361,7 +361,7 @@ function mkf_seed_got(int $uid, array $p, array $ctx): array
 {
     $i = $ctx['item'] ?? [];
     $got = (string)($i['got_at'] ?? '');
-    if (($i['category'] ?? '') !== 'seed' || $got === '' || ts($got) < 1) return [];
+    if (($i['category'] ?? '') !== 'seed' || $got === '' || ts($got) < 1 || rw_one_clock()) return [];   // the app has no real time to count
     return ['text' => 'got ' . nice_time(max(0, time() - ts($got))) . ' ago'];
 }
 
@@ -443,6 +443,7 @@ function mkf_seed_here(int $uid, array $p, array $ctx): array
     $plant = ($ctx['IL']['seed'] ?? [])[(int)($i['id'] ?? 0)] ?? null;
     $rid = (int)($ctx['node']['region_id'] ?? 0);
     if (($i['category'] ?? '') !== 'seed' || !$plant || $rid < 1) return [];
+    if (rw_fn('g5_on') && g5_on()) return [];   // the new garden: a crop takes the same sleeps everywhere
     $reg = null;
     foreach (mkf_regions() as [$id, $name]) if ($id === $rid) $reg = $name;
     if ($reg === null) return [];

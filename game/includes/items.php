@@ -65,6 +65,43 @@ function item_rarity(array $i, array $L): array
     return [$l, RARITY_WORDS[$l]];
 }
 
+/** The garden rule of a region's crops, as the item card says it (the rule itself: g5_trait() in garden5.php). */
+const ITEM_TRAIT_LINES = [
+    'NA' => 'Windfall: +1 beside any tree', 'NWE' => 'Rain-fed: +1 if rained on, or beside a pond or rain barrel', 'CA' => 'Patchwork: +1 when it touches two other families',
+    'CB' => 'Tide row: three of the same in a line give +1 each', 'SA' => 'Terrace: +1 beside a path, wall or fence',
+];
+const ITEM_FAMILY_LINES = ['leaf' => 'Leaf family', 'root' => 'Root family', 'fruit' => 'Fruit family', 'healer' => 'Soil healer: the bed is richer after it'];
+
+/** Garden tools with the new garden rules: every one does the whole job. */
+const ITEM_TOOLS5 = ['till' => 'For digging, and for leaning on', 'water' => 'Waters every bed in one go', 'plant' => 'Pokes the holes', 'spread' => 'Works in compost', 'weed' => 'For weeds, should one ever turn up',
+    'harvest' => 'Carries what you pick'];
+
+/** Are the new garden rules on? (sleeps, soil hearts and region rules in place of minutes, fertility and N P K) */
+function item_g5(): bool
+{
+    return rw_fn('g5_on') && g5_on();
+}
+
+/** The same with the new garden rules: "Home: The Maplewold. Windfall: +1 beside any tree". '' for a crop of every region. */
+function item_home(array $p): string
+{
+    if (!($c = g5_crop($p)) || !isset(ITEM_TRAIT_LINES[$c['home']])) return '';
+    static $names = null;
+    $names ??= q('SELECT code, gnomish_name FROM regions')->fetchAll(PDO::FETCH_KEY_PAIR);
+    return 'Home: ' . ($names[$c['home']] ?? '') . ($c['family'] === 'flower' ? '' : '. ' . ITEM_TRAIT_LINES[$c['home']]);
+}
+
+/** What a seed does with the new garden rules. */
+function item_seed_facts5(array $p): array
+{
+    $n = fn(int $s) => $s . ' sleep' . ($s === 1 ? '' : 's');
+    $c = g5_crop($p);
+    $again = rw_fn('crop5_regrow') ? crop5_regrow($p) : 0;
+    $f = ['🌱 Ready after ' . $n((int)$c['sleeps']) . ($again ? ', then again every ' . $n($again) : '') . '. A dry bed waits.'];
+    if (isset(ITEM_FAMILY_LINES[$c['family']])) $f[] = '🪴 ' . ITEM_FAMILY_LINES[$c['family']] . '.';
+    return $f;
+}
+
 /** v0.9.0: a crop's tier and region(s), e.g. "Staple: The Maplewold · Uncommon: Mistmoor". '' if it isn't a regional crop. */
 function item_origin(array $i, array $L): string
 {
@@ -72,6 +109,7 @@ function item_origin(array $i, array $L): string
     if (!in_array($i['category'] ?? '', ['seed', 'produce', 'flower'], true)) return '';
     $p = $L['seed'][$id] ?? $L['produce'][$id] ?? null;
     if (!$p || empty($L['regtier'][(int)$p['id']])) return '';
+    if (item_g5()) return item_home($p);
     $words = ['staple' => 'Staple', 'uncommon' => 'Uncommon', 'treasure' => 'Treasure', 'flower' => 'Flower'];
     $out = [];
     foreach ($words as $tier => $word) {
@@ -95,7 +133,9 @@ function item_facts(array $i, array $L): array
     $id = (int)$i['id'];
     $fx = json_decode((string)($i['effects'] ?? ''), true) ?: [];
     $f = [];
-    if ($i['category'] === 'seed' && ($p = $L['seed'][$id] ?? null)) {
+    $g5 = item_g5();
+    if ($g5 && $i['category'] === 'seed' && isset($L['seed'][$id])) $f = array_map('e', item_seed_facts5($L['seed'][$id]));
+    elseif ($i['category'] === 'seed' && ($p = $L['seed'][$id] ?? null)) {
         $grow = '🌱 Grows in ' . nice_minutes((int)$p['grow_minutes']) . ' of watered growing';
         if ((int)$p['perennial']) $grow .= '; 🔄 perennial, comes back every ' . nice_minutes((int)$p['regrow_minutes']);
         $f[] = e($grow . '.');
@@ -104,17 +144,19 @@ function item_facts(array $i, array $L): array
         if (isset(NUTRIENTS[(string)($p['nutrient'] ?? '')])) $need[] = 'Feeds on ' . strtolower(NUTRIENTS[(string)$p['nutrient']][0]) . ' (' . NUTRIENTS[(string)$p['nutrient']][1] . ').';
         if ($need) $f[] = e('🪴 ' . implode(' ', $need));
     }
-    if (($o = item_origin($i, $L)) !== '') $f[] = '<b>' . e('🌍 ' . $o) . '</b>' . e(' · grows ' . (int)setting('native_bonus_percent') . '% faster there.');   // v0.9.0
-    if (in_array($i['category'], ['soil', 'mulch'], true) && function_exists('amend_summary') && ($s = amend_summary($i)) !== '') $f[] = e('🪱 ' . $s . '.');
+    if (($o = item_origin($i, $L)) !== '') $f[] = '<b>' . e('🌍 ' . $o) . '</b>' . ($g5 ? '.' : e(' · grows ' . (int)setting('native_bonus_percent') . '% faster there.'));   // v0.9.0
+    if ($g5 && $i['category'] === 'soil') $f[] = e('🪱 Feeds one bed: +' . (($h = max(1, intdiv(g5_compost_worth($i), 20))) === 1 ? '1 soil heart' : $h . ' soil hearts') . '. Once a sleep.');
+    elseif (!$g5 && in_array($i['category'], ['soil', 'mulch'], true) && function_exists('amend_summary') && ($s = amend_summary($i)) !== '') $f[] = e('🪱 ' . $s . '.');
     if ($i['category'] === 'tool' && isset($fx['tool'], TOOL_TYPES[$fx['tool']])) {
         $tier = (int)($fx['tier'] ?? 1);
         [$label, $icon, $what] = TOOL_TYPES[$fx['tool']];
         $reach = tool_reach($tier);
+        if ($g5) $what = ITEM_TOOLS5[$fx['tool']] ?? $what;
         $f[] = e($icon . ' ' . $label . ' tool, ' . (TOOL_TIERS[$tier] ?? 'tier ' . $tier) . ': ' . rtrim($what, '.') . '.');
         $bits = [];
         if (!empty(TOOL_TYPES[$fx['tool']][4])) $bits[] = $reach >= 99 ? 'reaches a whole row' : ($reach === 3 ? 'reaches 3 squares' : 'one square at a time');
         if (tool_free_chance($tier)) $bits[] = tool_free_chance($tier) . '% chance a use costs no energy';
-        if ($bits) $f[] = e('⚙️ ' . ucfirst(implode(', ', $bits)) . '. Used automatically, no need to equip.');
+        if ($bits && !($g5 && !empty(TOOL_TYPES[$fx['tool']][4]))) $f[] = e('⚙️ ' . ucfirst(implode(', ', $bits)) . '. Used automatically, no need to equip.');
     }
     if ($i['category'] === 'tool' && ($wf = tool_wear_fact($i)) !== '') $f[] = e($wf);   // v0.7.86
     if ($i['category'] === 'broken') $f[] = e('💥 Broken. Mend it in your Satchel to use it again.');   // v0.7.86

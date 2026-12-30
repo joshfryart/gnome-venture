@@ -25,8 +25,8 @@ const TOWN_STATE_RANK = ['ruin' => 0, 'work' => 1, 'fixed' => 2];
 const TOWN_STATE_NAMES = ['ruin' => 'Run low', 'work' => 'Mending', 'fixed' => 'Thriving'];
 /** Back room caps (owner's decision 4 and 6): per shop row per gnome game day; the guide copy once ever. */
 const TOWN_BACKROOM = ['work' => ['staple' => 5], 'fixed' => ['staple' => 10, 'rare' => 2, 'guide' => 1]];
-const TOWN_STORY_LINE = 'The towns kept one lamp lit and the door open. Then the carts stopped coming.';
-const TOWN_WREN_ARRIVAL = 'They never shut. They just ran out. Mend the villages and the carts come back.';
+const TOWN_STORY_LINE = 'The town kept one lamp in the window after the Shrug, with a shutter to save the oil.';
+const TOWN_WREN_ARRIVAL = 'They never shut. They ran out of people to be open for. Mend the villages, and see who turns up.';
 
 function town_states_on(): bool
 {
