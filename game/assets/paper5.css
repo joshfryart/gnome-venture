@@ -114,7 +114,8 @@ main.paper .st .st-hap { color: #2a1a10; } main.paper .st .st-hap b { color: #7a
 /* Small things drawn inside pictures: a clear ring makes the tap area a full thumb wide. */
 body.game :is(#hs-catfish, #hs-s-stop) .hit { stroke: transparent; stroke-width: 18px; }
 body.game .ht-hit { stroke: transparent; stroke-width: 15px; }
-body.game .w5-world .mgate .ms { transform: scale(1.16); }
+body.game .w5-world .mgate .ms { scale: 1.36; }
+@media (orientation: landscape) { body.game .w5-world svg.worldmap { box-sizing: border-box; padding-left: 14px; } }
 body.game .w5-world a:has(> .folk) { pointer-events: none; }   /* a face on the far-off map: Villagers has its own button */
 body.game :is(.ppalslot .ppalname, #pz.jig .pztiers .btn small):not(#_):not(#_) { font-size: 12px; }
 main.paper :is(.ppfold, .fold) > summary:not(#_) { min-height: 40px; display: flex; align-items: center; }
@@ -125,3 +126,6 @@ body.game .lvlup-card :is(.lvlup-sub, .lvlup-next, li) { color: #4a2c1a; } body.
 body.game #pz.jig .pztiers .btn.pztier:not(#_) { min-height: 50px; padding: 4px 3px; justify-content: center; }
 body.game .pztier :is(img, svg, .ico, .emo) { display: none; }
 @media (orientation: portrait) { body.game main.paper > nav.tabs:first-of-type { padding-right: 58px !important; } body.game main.paper > nav.tabs:first-of-type a { padding-inline: 6px; } }
+body.game .gx-note:not(#_) { min-width: 42px; min-height: 42px; }
+@media (orientation: landscape) and (max-width: 780px) { body.game .w5-sign .tr5-chips { gap: 2px 8px; font-size: 12px; } body.game .w5-sign .tr5-chips span { font-size: 12px; } }
+@media (orientation: landscape) and (max-width: 780px) { body.game .tr5 .w5-sign { gap: 4px; padding-inline: 5px 18px; } }
