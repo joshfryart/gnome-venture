@@ -10,7 +10,7 @@ declare(strict_types=1);
  *   What a step needs to remember: stop_prog_get/set($uid, 0, 'tour:base').
  */
 /** key => [kind, words (12 at most), page, link, [what to ring, most specific first: selector or [selector, its own words, only while fewer than this many are chosen]]]. Scenes only have the kind; their words are in tour5_scene(). */
-const TOUR5_MEND = ['#mendsheet[open] .ms-foot .mbtn', '#mendopen', '.jobp-btn', '#hubpop-s-do .btn', '#hs-s-do'];
+const TOUR5_MEND = ['#mendsheet[open] .ms-foot .mbtn', '#mendopen', '.jobp-btn', '#hubpop-s-do .btn'];
 const TOUR5_WATER = [['.tool[data-tool=water]:not(.on)', 'Dry as biscuits. Tap Water.'], '.tool[data-tool=water]'];
 const TOUR5_SLEEP = [['main button[name=do][value=home_sleep]', 'Press Sleep.'], ['#dockroot [aria-label=Sleep]', 'Now Sleep.'], '#dockroot button[aria-label=Rest]:not([disabled])'];
 const TOUR5_WALK = 'Pick things up as you go, or just walk on.';
@@ -33,7 +33,7 @@ const TOUR5 = [
     'hatchet'  => ['scene'],
     'home'     => ['scene'],
     'chair'    => ['scene'],
-    'sell'     => ['do', 'Twigg buys radishes. Tap the radishes.', 'shop.php', 'shop.php?id={twigg}&tab=sell', [['.stile[data-name="Radish"] .isheet[open] .sgo', 'Three pay for a new seed and change. Sell.'], '.stile[data-name="Radish"] [data-sheet]', '.sellcrops .btn']],
+    'sell'     => ['do', 'Twigg buys radishes. Tap the radishes.', 'shop.php', 'shop.php?id={twigg}&tab=sell', [['.stile[data-name="Radish"] .isheet[open] .sgo', 'Sell the lot, or keep a few to crunch.'], '.stile[data-name="Radish"] [data-sheet]', '.sellcrops .btn']],
     'pea'      => ['do', 'Pea seeds, for soup. Tap the peas.', 'shop.php', 'shop.php?id={twigg}', [['.stile[data-name="Pea Seeds"] .isheet[open] .qbtn[data-q="1"]', 'Three of them.', 3], ['.stile[data-name="Pea Seeds"] .isheet[open] .sgo', 'That’s three. Buy.'], '.stile[data-name="Pea Seeds"] [data-sheet]']],
     'onion'    => ['do', 'And one onion. Soup insists.', 'shop.php', 'shop.php?id={twigg}', [['.stile[data-name="Onion Seeds"] .isheet[open] .sgo', 'One will do. Buy.'], '.stile[data-name="Onion Seeds"] [data-sheet]']],
     'rubble'   => ['do', 'Burdock’s here with a spade. Tap some rubble.', 'garden.php', 'garden.php', ['[data-act=clear]', '.bed.is-rubble']],
@@ -531,14 +531,16 @@ function tour5_road(int $uid, string $key): void
     }
 }
 
-/** Nothing jumps out on the first road, and one thing at most on the second. True when something was sent away. */
+/** Nothing blocks the first road (no fights, locks or side choices), and one creature at most the second. True when something was sent away. */
 function tour5_shy(int $uid, string $key): bool
 {
-    $exp = q_one("SELECT id, encounter FROM expeditions WHERE user_id = ? AND status = 'active'", [$uid]);
+    $exp = q_one("SELECT id, encounter, log FROM expeditions WHERE user_id = ? AND status = 'active'", [$uid]);
     $enc = $exp ? json_decode((string)$exp['encounter'], true) : null;
-    if (!is_array($enc) || ($enc['type'] ?? '') !== 'creature' || !empty($enc['t5'])) return false;
-    if ($key === 'market' || stop_prog_get($uid, 0, 'tour:met')[0]) {
-        q('UPDATE expeditions SET encounter = NULL WHERE id = ?', [(int)$exp['id']]);
+    if (!is_array($enc) || !empty($enc['t5'])) return false;
+    if ($key === 'market' || ($enc['type'] ?? '') !== 'creature' || stop_prog_get($uid, 0, 'tour:met')[0]) {
+        $log = (array)json_decode((string)$exp['log'], true);
+        array_pop($log);   // the line that told of it
+        q('UPDATE expeditions SET encounter = NULL, log = ? WHERE id = ?', [json_encode(array_values($log)), (int)$exp['id']]);
         return true;
     }
     stop_prog_set($uid, 0, 'tour:met', 1);

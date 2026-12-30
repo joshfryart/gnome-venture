@@ -73,6 +73,16 @@ $seed('pea-seed', 3); $seed('onion-seed', 1); ok('peas and onion', $settle() ===
 $water(); ok('watered', $settle() === 'sleep2', $at());
 game_sleep($uid); ok('slept', $settle() === 'harvest2', $at());
 g5_round($uid); ok('picked', $settle() === 'dark' && tour5_qty($uid, 'pea') >= 3 && tour5_qty($uid, 'onion') >= 1, $at());
+// a lock or a side choice never stands on the tour's roads; one creature may, on the second
+$rid = (int)q_val('SELECT id FROM routes LIMIT 1');
+$put = function (array $e) use ($uid, $rid): void { q("UPDATE expeditions SET status = 'done' WHERE user_id = ? AND status = 'active'", [$uid]);
+    q("INSERT INTO expeditions (user_id, from_id, to_id, route_id, steps_total, step, hp, max_hp, encounter, log, status, started_at, arrive_at) SELECT ?, a_id, b_id, id, 3, 1, 9, 9, ?, '[\"one\",\"two\"]', 'active', '2026-01-01 00:00:00', '2026-01-01 00:00:00' FROM routes WHERE id = ?", [$uid, json_encode($e), $rid]); };
+$enc = fn() => q_one("SELECT encounter, log FROM expeditions WHERE user_id = ? AND status = 'active'", [$uid]);
+foreach (['problem', 'choice', 'creature'] as $t) { $put(['type' => $t, 'id' => 1]); ok("first road: no $t", tour5_shy($uid, 'market') && $enc() === ['encounter' => null, 'log' => '["one"]']); }
+foreach (['problem', 'choice', 'meet'] as $t) { $put(['type' => $t, 'id' => 1]); ok("second road: no $t", tour5_shy($uid, 'honey') && $enc()['encounter'] === null); }
+$put(['type' => 'creature', 'id' => 1]); ok('second road: one creature may stay', !tour5_shy($uid, 'honey') && !tour5_shy($uid, 'honey') && $enc()['encounter'] !== null);
+$put(['type' => 'creature', 'id' => 1]); ok('second road: not two', tour5_shy($uid, 'honey'));
+q("UPDATE expeditions SET status = 'done', encounter = NULL WHERE user_id = ?", [$uid]);
 tour5_press($uid, 'dark'); $go('market-na'); ok('the Market', $settle() === 'clover', $at());
 tour5_press($uid, 'clover'); $go('v-na-1-2'); ok('Honeybrook', $settle() === 'clear2', $at());
 ok('clear', $mend($honey, 'work', 0) && $settle() === 'birch', $at());

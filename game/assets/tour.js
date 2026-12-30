@@ -153,6 +153,7 @@
     if (el !== hl) { if (hl) hl.classList.remove('w5hl'); hl = el; if (hl) { hl.classList.add('w5hl'); var r = hl.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight - 4) hl.scrollIntoView({ block: 'center' }); } }
     else if (hl && !hl.classList.contains('w5hl')) hl.classList.add('w5hl');
     box.classList.toggle('w5-lost', !hl && box.classList.contains('w5-here'));
+    if (!hl && /strip=adventure/.test(box.getAttribute('data-src') || '')) box.classList.add('w5-hide');   // the road is asking something: 'Go' would only load it again
     settle(box);
   }
   function soon(ms) { clearTimeout(t); t = setTimeout(aim, ms || 80); }
