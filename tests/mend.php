@@ -36,6 +36,18 @@ $give = function (array $needs) use ($uid): void {
 $do = function (array $l, string $act, int $opt = 0) use ($uid): array { return mend_do(rw_app_user($uid), (int)$l['id'], $act, $opt); };
 $coins = fn(): int => (int)q_val('SELECT coins FROM users WHERE id = ?', [$uid]);
 $say = fn(array $r): string => implode(' / ', $r['msgs']);
+$has = fn(string $slug): int => mend_have($uid, $slug)[2];
+$kind = fn(array $l, string $key): array => mend_kind($uid, $l, mend_place($l), $key);
+/** Play the fight of a mend to its end the way the fight page does: won (win_fight), fled, or knocked out. Then the next page settles it. */
+$fight = function (string $end) use ($uid): ?array {
+    $exp = active_expedition($uid); $u = rw_app_user($uid);
+    $c = encounter_creature(json_decode((string)$exp['encounter'], true));
+    if ($end === 'win') { win_fight($u, $exp, $c, false); $exp['encounter'] = null; }
+    elseif ($end === 'ko') knock_out($u, $exp, $c);
+    else $exp['encounter'] = null;
+    save_exp($exp);
+    return mend_try_settle($uid);
+};
 
 echo "== before anything\n";
 $pop = $loc('v-na-1-1');
@@ -89,8 +101,18 @@ $hon = $loc('v-na-1-2');
 $r = $do($hon, 'work');
 ok('you have to be there', !$r['ok'], $say($r));
 $stand($hon);
+$n = mend_state($uid, (int)$hon['id'])['next'];
+ok('Clear is a fight, and only that', $n['kind']['kind'] === 'calm' && count($n['ways']) === 1 && str_contains($n['ways'][0][1], $n['kind']['foe']['name']) && str_contains($n['line'], 'In the way'), json_encode($n['ways']));
 $r = $do($hon, 'work');
-ok('third block of the day', $r['ok'] && mend_blocks_left($uid) === 0, $say($r));
+$exp = active_expedition($uid);
+ok('it starts the fight, and costs nothing yet', $r['ok'] && $r['go'] === 'adventure.php' && $r['step'] === '' && $exp && (int)json_decode($exp['encounter'], true)['id'] === (int)$n['kind']['foe']['id'] && mend_blocks_left($uid) === 1, $say($r));
+ok('nothing to settle while it runs, no work meanwhile', mend_try_settle($uid) === null && !$do($hon, 'work')['ok']);
+$pts = fn(): int => (int)q_val('SELECT SUM(points) FROM stop_friend WHERE user_id = ?', [$uid]);
+$p0 = $pts();
+$r = $fight('win');
+ok('the win clears it: third block of the day', $r && $r['ok'] && $r['step'] === 'clear' && mend_blocks_left($uid) === 0 && !active_expedition($uid) && in_array('v-na-1-2:clear', $heard, true), $r ? $say($r) : 'null');
+ok('...with a heart, half a letter, and what the fight gave', $pts() === $p0 + 1 && str_contains($say($r), '+1 heart with') && $r['find']['kind'] === 'page' && !$r['find']['letter']['whole'] && str_contains($say($r), 'marry you …') && str_contains($say($r), 'From the '), $say($r));
+ok('the result waits for the page, once', (mend_result_take((int)$hon['id'])['step'] ?? '') === 'clear' && mend_result_take((int)$hon['id']) === null && empty($_SESSION['flash']));
 $give([['birch-log', 3]]);
 $b = $coins();
 $r = $do($hon, 'work');
@@ -106,6 +128,7 @@ unset($GLOBALS['gv_test_job_roll']);
 ok('a miss still builds it, for 1 more energy', $r['ok'] && $r['step'] === 'build' && (int)q_val('SELECT energy FROM users WHERE id = ?', [$uid]) === 28 && $coins() === $b - 80, $say($r));
 $s = mend_state($uid, (int)$hon['id']);
 $h = $s['steps']['home'];
+ok('Bring home is a walk: nothing to carry', $h['kind']['kind'] === 'walk' && $h['needs'] === [] && $h['ready'], json_encode($h));
 ok('Bring home names the place they are at', $h['to'] === null || q_val('SELECT 1 FROM locations WHERE id = ? AND slug = ?', [$h['to'][0], $h['to'][1]]), json_encode($h));
 $give($h['needs']);
 if ($h['to']) {
@@ -135,8 +158,8 @@ foreach (R5 as $code) {
         $p = mend_place($l);
         foreach (array_slice(MEND_KEYS, 0, $p['steps']) as $k) {
             $st = mend_step(rw_app_user($uid), $l, $p, $k);
-            foreach ($st['needs'] as $n) if (!in_array($n[0], ['built', 'fine', 'rare', 'meal'], true) && !item_id_by_slug($n[0])) $bad[] = "$l[slug] $k $n[0]";
-            if (($k === 'clear' || $k === 'build') && (count($st['ways']) < 2 || $st['title'] === '')) $bad[] = "$l[slug] $k ways";
+            foreach ($st['needs'] as $n) if (!in_array($n[0], ['built', 'fine', 'rare', 'meal', 'supper'], true) && !item_id_by_slug($n[0])) $bad[] = "$l[slug] $k $n[0]";
+            if (($k === 'clear' || $k === 'build') && (count($st['ways']) < ($st['kind']['kind'] === 'calm' ? 1 : 2) || array_filter($st['ways'], fn($w) => $w[3] === '') || $st['title'] === '')) $bad[] = "$l[slug] $k ways";
             if ($k === 'build' && $l['slug'] !== 'v-na-1-1' && ($st['petals'] < 50 || !$st['needs'])) $bad[] = "$l[slug] build $st[petals]";
         }
     }
@@ -219,4 +242,176 @@ ok('its state card has pips', str_contains(stop_art_card_html($uid, $den), 'Step
 ok('town and region pieces draw', town_banner_html($uid, (int)$pop['region_id'], 'x') !== '' && str_contains(area_rb_count_html($u, (int)$pop['region_id']), '26 of 26'));
 ok('stops cannot be adopted', stop_adopt_limit() === 0 && !stop_adopt($u, $pop)[0] && stop_adopt_panel($u, $pop, fn($a, $b) => '') === '');
 ok('an act feeds no bar', mark_bar_add($uid, $den, 'larder', 100) === [0, null]);
+echo "== kinds\n";
+$table = [];
+foreach (R5 as $code) foreach (mend_places_of($code) as $l) if (mend_place($l)['kind'] === 'village') { $table[$code]['clear'][] = $kind($l, 'clear')['kind']; $table[$code]['home'][] = $kind($l, 'home')['kind']; }
+ok('every column clears its own way', count(array_unique(array_map(fn($t) => implode(',', $t['clear']), $table))) === 1 && $table['NA']['clear'] === ['check', 'calm', 'check', 'barrel', 'calm', 'check'], json_encode($table['NA']));
+ok('no two villages next to each other bring home the same way', !array_filter($table, fn($t) => array_filter(array_keys($t['home']), fn($i) => $i > 0 && $t['home'][$i] === $t['home'][$i - 1])), json_encode(array_column($table, 'home')));
+$foes = [];
+foreach (R5 as $code) foreach (mend_places_of($code) as $l) foreach (['clear', 'home'] as $key) if (($k = $kind($l, $key))['kind'] === 'calm') $foes[$k['foe']['slug']] = abs((int)$k['foe']['level'] - rw_place_level((int)$l['id'])) <= 9;
+ok('the creatures belong to the place, and are not all the same', count($foes) >= 8 && !in_array(false, $foes, true), json_encode($foes));
+
+/** Undo a village, so its steps can be played: rows only a test may take away. */
+$undo = function (array $l) use ($uid): void { foreach (['stop_prog', 'stop_marks', 'stop_log'] as $t) q("DELETE FROM $t WHERE user_id = ? AND location_id = ?", [$uid, $l['id']]); mark_latched($uid, (int)$l['id'], true); };
+$fresh = function (array $l, array $steps = []) use ($undo, $uid, $stand, $morning): void {
+    $undo($l); $stand($l); $morning();
+    foreach ($steps as $s) db_tx(fn(): array => mend_finish(rw_app_user($uid), $l, mend_place($l), $s, mend_result()));
+};
+q('UPDATE users SET coins = 90000 WHERE id = ?', [$uid]);
+$fen = $loc('v-na-3-2'); $fresh($fen);
+$e0 = (int)rw_app_user($uid)['energy']; $hp0 = q_val('SELECT hp FROM users WHERE id = ?', [$uid]);
+$do($fen, 'work');
+$r = $fight('ko');
+ok('calm: a knock-out costs no energy, no health and no block', $r['step'] === '' && (int)rw_app_user($uid)['energy'] === $e0 && q_val('SELECT hp FROM users WHERE id = ?', [$uid]) === $hp0 && mend_blocks_left($uid) === 3 && !active_expedition($uid), $say($r));
+$n = mend_state($uid, (int)$fen['id'])['next'];
+ok('...and the plain check is there instead', count($n['ways']) === 3 && $n['ways'][0][2] < 100, json_encode($n['ways']));
+$r = $do($fen, 'work', 1);
+ok('...and does it: the two halves of a letter fit', $r['step'] === 'clear' && $r['go'] === '' && $r['find']['letter']['whole'] && str_contains($say($r), 'marry you in my old hat') && mend_letters($uid)[1]['whole'], $say($r));
+$rue = $loc('v-na-2-1'); $fresh($rue);
+$n = mend_state($uid, (int)$rue['id'])['next'];
+ok('barrel: the puzzle, or the plain check', $n['kind']['kind'] === 'barrel' && count($n['ways']) === 4 && $n['ways'][0][2] === 100, json_encode($n['ways']));
+$r = $do($rue, 'work', 0);
+ok('...it opens the puzzle', $r['ok'] && str_starts_with($r['go'], 'rainbarrel.php') && mend_try_settle($uid) === null && mend_blocks_left($uid) === 3);
+[, $tok] = pz_barrel_start(rw_app_user($uid), 'practice', 5);
+ok('...a barrel that is only started is not enough', mend_try_settle($uid) === null);
+q("UPDATE puzzle_runs SET status = 'done' WHERE token = ?", [$tok]);
+$offers = count(pfight_offers($uid));
+$r = mend_try_settle($uid);
+ok('...a solved one is: the step, a seed, and a free Polish', $r && $r['step'] === 'clear' && mend_blocks_left($uid) === 2 && str_contains($say($r), 'eed') && count(pfight_offers($uid)) === $offers + 1 && str_contains($say($r), 'free Polish'), $r ? $say($r) : 'null');
+$fresh($rue);
+$do($rue, 'work', 0);
+$r = $do($rue, 'work', 2);
+ok('...skipping it is the plain check, and the puzzle is off', $r['step'] === 'clear' && $r['go'] === '' && stop_prog_get($uid, 0, 'mend:try')[0] === 0, $say($r));
+set_setting('pz_barrel_open', '0'); set_setting('pfight_open', '0'); setting('__reload__');
+ok('a puzzle or fight that is switched off is a plain check', $kind($rue, 'clear')['kind'] === 'check' && $kind($fen, 'home')['kind'] !== '');
+set_setting('pz_barrel_open', '1'); set_setting('pfight_open', '1'); setting('__reload__');
+$fresh($hon); $do($hon, 'work');
+q('UPDATE users SET energy = 0 WHERE id = ?', [$uid]);
+$r = $fight('win');
+ok('too tired after a win: the step waits, and is sure then', !$r['ok'] && mend_state($uid, (int)$hon['id'])['next']['ways'][0][2] === 100 && $morning() && $do($hon, 'work')['step'] === 'clear', $say($r));
+
+echo "== who comes home, and how\n";
+$to = fn(array $l): array => mend_home($l)['to'];
+$fresh($rue, ['clear', 'build']);
+$s = mend_state($uid, (int)$rue['id'])['steps']['home'];
+ok('calm: no goods', $s['kind']['kind'] === 'calm' && $s['needs'] === []);
+$stand($to($rue));
+$in = array_values(array_filter(stop_job2_incoming(rw_app_user($uid), $to($rue)), fn($x) => $x['src']['slug'] === $rue['slug']));
+ok('...the card there says who is in the way', count($in) === 1 && str_contains(stop_job2_mend_card($uid, $in[0])['line'], 'In the way'));
+$r = $do($rue, 'bring', 4);
+ok('...it starts the fight there', $r['go'] === 'adventure.php' && active_expedition($uid) !== null, $say($r));
+$r = $fight('win');
+ok('...and the win brings them home', $r['step'] === 'home' && $r['door'] !== null, $say($r));
+$fresh($rue, ['clear', 'build']); $stand($to($rue));
+$do($rue, 'bring', 4); $fight('run');
+$s = mend_state($uid, (int)$rue['id'])['steps']['home'];
+ok('...lost: the plain find is asked for', $s['needs'] !== [] && $s['needs'][0][0] === mend_home($rue)['find'][0][0], json_encode($s['needs']));
+$stand($rue); $r = $do($rue, 'search');
+ok('...a search always finds it', $r['ok'], $say($r));
+$stand($to($rue)); $r = $do($rue, 'bring', 4);
+ok('...and that brings them home', $r['step'] === 'home' && $r['go'] === '', $say($r));
+
+$clo = $loc('v-na-1-3'); $fresh($clo, ['clear', 'build']);
+q("DELETE FROM user_items WHERE user_id = ? AND item_id IN (SELECT output_item_id FROM recipes WHERE category = 'cooking')", [$uid]);
+q('DELETE FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, item_id_by_slug(mend_home($clo)['find'][0][0])]);
+$s = mend_state($uid, (int)$clo['id'])['steps']['home'];
+ok('supper: anything home-cooked', $s['needs'][0][0] === 'supper' && !$s['ready'], json_encode($s['needs']));
+$dish = (string)q_val("SELECT i.slug FROM items i JOIN recipes r ON r.output_item_id = i.id WHERE r.category = 'cooking' AND r.tier = 'snack' AND i.edible = 1 LIMIT 1");
+$give([[$dish, 1]]); $stand($to($clo));
+$r = $do($clo, 'bring', 4);
+ok('...is eaten, and they walk home', $r['step'] === 'home' && $has($dish) === 0, $say($r));
+$fresh($clo, ['clear', 'build']); $r = $do($clo, 'search');
+$stand($to($clo)); $r = $do($clo, 'bring', 4);
+ok('...with no supper the plain find does', $r['step'] === 'home', $say($r));
+
+foreach (R5 as $code) {
+    $l = array_values(mend_places_of($code))[4]; $act = $kind($l, 'home')['act'];
+    foreach (array_slice(R5, 0, (int)array_search($code, R5, true)) as $c) if (!mend_lamp_lit($uid, $c)) mend_debug_set($uid, $c, 0, true);
+    $fresh($l, ['clear', 'build']);
+    $won = false; $card = stop_job2_state(rw_app_user($uid), $l, 'cheer');
+    $sees = $card['task'] === $act['name'] && count($card['approaches']) >= 2 && !stop_do(rw_app_user($uid), $l, (string)$act['slug'], ['pick' => 1, 'power' => 1, 'opt' => 0])[0];
+    for ($i = 0; $i < 60 && !$won; $i++) {
+        q('UPDATE users SET game_day = game_day + 1, game_minute = 600, energy = 31 WHERE id = ?', [$uid]);
+        $r = $do($l, 'game', 0);
+        if (!$r['ok']) break;
+        $won = $kind($l, 'home')['state'] === MEND_WON;
+        if (!$won && $do($l, 'game', 0)['ok']) $sees = false;   // once a day
+    }
+    $said = $say($r); $stand($to($l)); $r = $do($l, 'bring', 4);
+    ok("game: {$act['name']} at $l[name] is played on its card only, and won it brings them home", $sees && $won && $r['step'] === 'home' && mend_game_now() === null, json_encode([$sees, $won, $i]) . $said . $say($r));
+}
+$fresh($fen, ['clear', 'build']);
+$do($fen, 'search'); $stand($to($fen));
+ok('...without it, the plain find', $do($fen, 'bring', 4)['step'] === 'home');
+
+echo "== under the rubble of the Maplewold\n";
+$bad = [];
+foreach (mend_places_of('NA') as $l) if (mend_place($l)['kind'] === 'village') {
+    $fresh($l); mend_kind_set($uid, (int)$l['id'], 'clear', MEND_LOST);
+    $row = mend_rows('mend_finds.txt')[$l['slug']]; [$w, $slug] = explode(':', $row[1]);
+    $n0 = in_array($w, ['item', 'decor'], true) ? $has($slug) : 0;
+    $r = $do($l, 'work', 1);
+    if ($r['step'] !== 'clear' || !str_contains($say($r), $row[2]) || $r['find']['kind'] !== $w || (in_array($w, ['item', 'decor'], true) && $has($slug) <= $n0) || ($w === 'page' && !$r['find']['letter'])) $bad[] = $l['slug'] . ' ' . $say($r);
+}
+ok('all six show their find and give it', !$bad, implode(' | ', $bad));
+$bad = [];
+foreach (R5 as $code) foreach (mend_places_of($code) as $l) if (trim(implode('', mend_find($uid, $l, mend_place($l))['lines'])) === '') $bad[] = $l['slug'];
+ok('no place has nothing under it, and all six letters are whole', !$bad && count(array_filter(mend_letters($uid), fn($l) => $l['whole'])) === 6, implode(',', $bad));
+
+echo "== traces\n";
+$p = mend_place($clo);
+ok('grit leaves material, sense a seed, charm a heart', mend_trace($uid, $clo, $p, 'clear', 'grit')[1] === mend_material($uid, $clo, $p) && q_val("SELECT category FROM items WHERE slug = ?", [mend_trace($uid, $clo, $p, 'clear', 'sense')[1]]) === 'seed' && mend_trace($uid, $clo, $p, 'clear', 'charm')[0] === 'heart',
+    json_encode([mend_trace($uid, $clo, $p, 'clear', 'grit'), mend_trace($uid, $clo, $p, 'clear', 'sense'), mend_trace($uid, $clo, $p, 'clear', 'charm')]));
+foreach ([1, 0] as $roll) {
+    $fresh($clo); $GLOBALS['gv_test_job_roll'] = $roll;
+    $w = mend_state($uid, (int)$clo['id'])['next']['ways'][0]; $t = mend_trace($uid, $clo, $p, 'clear', $w[0]);
+    $r = $do($clo, 'work', 0);
+    ok($roll ? 'a win leaves what the button said' : 'a miss leaves nothing', str_contains($say($r), $t[2]) === (bool)$roll && $w[3] === $t[2], $say($r));
+}
+unset($GLOBALS['gv_test_job_roll']);
+
+echo "== the four regions' own rules\n";
+ok('the Maplewold is plain', mend_twist('NA') === [] && mend_notes($uid, mend_place($clo), 'build') === []);
+$wet = function (bool $want) use ($uid): void { for ($i = 0; $i < 400 && in_array(gclock_my_weather('NWE'), MEND_WET, true) !== $want; $i++) q('UPDATE users SET game_day = game_day + 1, game_minute = 360, energy = 31 WHERE id = ?', [$uid]); };
+$nw = $loc('v-nwe-1-3'); $base = (int)rw_by_region('mend_energy', 'NWE');
+$fresh($nw); $wet(true);
+$n = mend_state($uid, (int)$nw['id'])['next']; $GLOBALS['gv_test_job_roll'] = 1; $e0 = (int)rw_app_user($uid)['energy'];
+$do($nw, 'work');
+ok('Mistmoor, wet: a Clear takes 1 less', $n['energy'] === $base - 1 && $n['notes'] !== [] && (int)rw_app_user($uid)['energy'] === $e0 - $base + 1, json_encode([$n['energy'], $n['notes']]));
+$n = mend_state($uid, (int)$nw['id'])['next']; $give($n['needs']); $e0 = (int)rw_app_user($uid)['energy'];
+$do($nw, 'work');
+ok('...a Build 1 more', $n['energy'] === $base + 1 && (int)rw_app_user($uid)['energy'] === $e0 - $base - 1, json_encode($n['notes']));
+$wet(false);
+ok('...and on a dry day both are plain', mend_energy('NWE', 'clear') === $base && mend_energy('NWE', 'build') === $base && mend_energy('NWE') === $base);
+unset($GLOBALS['gv_test_job_roll']);
+
+$ca = $loc('v-ca-1-3'); mend_debug_set($uid, 'NWE', 0, true); $fresh($ca, ['clear', 'build']);
+$need = mend_stock_needs($uid, $ca, mend_place($ca)); [$slug, $qty] = $need[0];
+q("DELETE FROM user_items WHERE user_id = ? AND item_id IN (SELECT produce_item_id FROM plants)", [$uid]);
+$kin = mend_family($uid, $slug, array_column($need, 0));
+ok('Maizehollow barters within a family', $kin !== [] && array_unique(array_map(fn($k) => crop5($k)['family'], $kin)) === [crop5($slug)['family']], json_encode([$slug, $kin]));
+$give(array_slice($need, 1)); $give([[$slug, 1], [$kin[0], $qty - 2]]);
+ok('...one short is still short', !$do($ca, 'bring', 3)['ok']);
+$give([[$kin[0], 1]]);
+$r = $do($ca, 'bring', 3);
+ok('...the same number does, and takes both', $r['step'] === 'stock' && $has($slug) === 0 && $has($kin[0]) === 0, $say($r));
+
+$cb = $loc('v-cb-1-3'); mend_debug_set($uid, 'CA', 0, true); $fresh($cb);
+$m = mend_material($uid, $cb, mend_place($cb)); $h0 = $has($m); $GLOBALS['gv_test_job_roll'] = 0;
+$r = $do($cb, 'work', 0);
+ok('the Isles: a Clear washes up 2 of what the Build needs', $has($m) === $h0 + 2 && str_contains($say($r), 'The tide left 2') && mend_state($uid, (int)$cb['id'])['next']['needs'][0][2] >= 2, $say($r));
+unset($GLOBALS['gv_test_job_roll']);
+
+$sa = array_values(mend_places_of('SA')); mend_debug_set($uid, 'CB', 0, true);
+$price = fn(array $l): int => mend_build_needs($uid, $l, mend_place($l))[1];
+foreach ($sa as $l) $undo($l);
+$full = $price($sa[1]);
+$fresh($sa[0], ['clear', 'build', 'stock']);
+$before = $price($sa[1]);
+db_tx(fn(): array => mend_finish(rw_app_user($uid), $sa[0], mend_place($sa[0]), 'home', mend_result()));
+$fresh($sa[1], ['clear']);
+$n = mend_state($uid, (int)$sa[1]['id'])['next']; $give($n['needs']); $c0 = $coins();
+$r = $do($sa[1], 'work');
+ok('the Reaches: a mended village halves its partner’s Petals', $full === mend_cost(rw_place_level((int)$sa[1]['id'])) && $before === $full && $n['petals'] === intdiv($full, 2) && $r['step'] === 'build' && $coins() === $c0 - $n['petals'], $say($r));
+ok('...and nobody else’s', $price($sa[2]) === mend_cost(rw_place_level((int)$sa[2]['id'])) && mend_pair(mend_place($sa[4]))['slug'] === $sa[5]['slug'] && mend_pair(mend_place($sa[6])) === null);
 rw_app_end();
