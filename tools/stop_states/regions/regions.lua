@@ -54,15 +54,15 @@ local function flock(T, x, y, col) for _, b in ipairs({ { 0, 0 }, { 9, 5 }, { -8
 local moor = {}
 function moor.pal(L, rp)
   set(L, {
-    ground = rp("#a9b48c #83946c #66785a #4b5c4b #33423c"), groundFar = "#a3ad94",
+    ground = rp("#b9cf86 #90b064 #6f8f54 #4e6c48 #33483a"), groundFar = "#b4c592",
     road = rp("#c0c3d2 #9c9fb4 #7b7e95 #5b5f78 #40435a"), stone = rp("#b9bccd #9094aa #6e738b #50556e #35394f"),
     plaster = rp("#f4f0ea #d9d6d6 #b4b2bc #888899 #565568"), wall2 = rp("#c9d4dc #a3b2c0 #7f8fa2 #5e6d83 #3e4a60"),
     timber = rp("#94807e #6d5b60 #50424b #392f3a #241d28"),
     tile = rp("#a4b1ca #7989a8 #5d6b8b #44506e #2c344c"), roof2 = rp("#b79fc0 #8c7299 #6b5578 #4e3e5c #33283f"),
     accent = rp("#8fd0c4 #529c98 #3c757a #2c555e #1c3642"), board = rp("#d8bfa0 #b4977a #90755f #6b5549 #453733"),
-    foliage = rp("#b5bf86 #8a9a62 #68794e #4a5a42 #303c34"), foliage2 = rp("#d9b2dc #b184bb #8a6197 #644672 #42304f"),
+    foliage = rp("#bfd482 #8fb05e #6a8a4c #4a6642 #2f4236"), foliage2 = rp("#ecbcec #c78ad0 #9a64aa #6e4880 #463056"),
     leaf = rp("#b3c98a #86a366 #647f52 #485f45 #2e4034"), farTree = rp("#a9a6b8 #918ea6 #7b7893 #67657f #54526a"),
-    shadow = "#5f6a62", shadowRoad = "#6b6e86",
+    shadow = "#5a7350", shadowRoad = "#6b6e86",
   })
 end
 moor.haze = "#c4bfd0"
@@ -81,7 +81,7 @@ end
 moor.standing = standing
 function moor.back(T)
   local c, L, HZ = T.c, T.L, T.HZ
-  c:stripes(0, HZ, { "#8a8bb0", "#a09fc0", "#b9b2cb", "#d0c3d0", "#e4d5cf" }, { 3, 3, 3, 2, 2 })
+  c:stripes(0, HZ, { "#8391c0", "#9ba7d0", "#bdb9d8", "#e2c9d0", "#fbdcb8" }, { 3, 3, 3, 2, 2 })
   for y = 14, 62 do for x = 0, T.W - 1 do if (x + y * 2) % 34 < 1 and T.hash((x + y * 2) // 34, y // 9, 31) < .5 then T.px(x, y, y < 40 and "#a7a7c6" or "#c2bad0") end end end   -- rain
   clouds(T, { { 60, 34, 86 }, { 196, 26, 70 }, { 284, 40, 96 }, { 398, 28, 60 }, { 150, 58, 54 }, { 0, 56, 46 } }, "#dcd6e2", "#a8a3c2")
   clouds(T, { { 330, 62, 60 }, { 232, 50, 40 } }, "#ece4e6", "#bcb2c8")
@@ -89,8 +89,8 @@ function moor.back(T)
   hill(T, function(x) return HZ - 15 + 7 * sin(x / 33 + .6) + 3 * sin(x / 11 + 1) end, "#918fae", "#a19dba", 3)
   mist(T, HZ - 16, HZ - 10, "#cbc6d6", .34)
   local tor = function(x) return HZ - 4 - 25 * math.exp(-((x - 336) / 44) ^ 2) - 15 * math.exp(-((x - 118) / 46) ^ 2) + 2 * sin(x / 13) end
-  local m = hill(T, tor, "#7f8f82")
-  m:each(function(x, y) local v = T.hash(x // 6, y // 2, 12) if v < .3 then T.px(x, y, (x + y) % 3 == 0 and "#b193bd" or "#94799f") elseif v > .82 then T.px(x, y, "#93a28c") end end)   -- heather
+  local m = hill(T, tor, "#86a07c")
+  m:each(function(x, y) local v = T.hash(x // 6, y // 2, 12) if v < .3 then T.px(x, y, (x + y) % 3 == 0 and "#cf9bd6" or "#aa7cb8") elseif v > .82 then T.px(x, y, "#93a28c") end end)   -- heather
   standing(T, 334, HZ - 27, 15, T.rp("#d6d3e2 #a9a8c0 #87869f #66667f"))
   standing(T, 112, HZ - 17, 9, T.rp("#c9c5d8 #a3a1b8 #87859e #6c6b84"))
   mist(T, HZ - 7, HZ - 1, "#cfcbd8", .3, 26)
@@ -286,23 +286,23 @@ local function rain(T, y0, y1, a, b) for y = y0, y1 do for x = 0, T.W - 1 do if 
 
 REGIONS.coast_mistmoor = also(moor, { opts = { noSun = true }, haze = "#c3c3d2",
   pal = function(L, rp)
-    set(L, { sky = { "#8486aa", "#9898b8", "#adabc6", "#c2bcd0", "#d6cbd4" }, cloud = { top = "#dedae6", mid = "#c9c6d8", shade = "#b2b0c8", under = "#9996b4" },
+    set(L, { sky = { "#8391c0", "#9ba7d0", "#bdb9d8", "#e0c8d2", "#f8dcbc" }, cloud = { top = "#dedae6", mid = "#c9c6d8", shade = "#b2b0c8", under = "#9996b4" },
       hillMid = "#8f9a78", hillMidShade = "#74806a", ridgeMid = "#7d8a86", mist = "#cbc9d8", mist2 = "#d6d3de",
-      ground = rp("#b0b790 #8c9670 #6e7a5e #525e50 #373f3f"), groundFar = "#a6ab90", road = rp("#c4c6d4 #a0a3b6 #7e8197 #5d617a #41445b"), stone = rp("#bcbfcf #9598ad #73778f #545972 #383c52"),
-      sea = rp("#a9b6cc #7f90b0 #627396 #485878 #303c58"), water = rp("#b8c8d8 #8299b8 #5f7898 #455a7a #2c3a56"), foam = "#e4e4ee", chalk = rp("#c4c2d2 #a4a3b8 #86869e #686982 #4b4c64"),
+      ground = rp("#b8c886 #92a868 #708a58 #50684a #35463c"), groundFar = "#aebb90", road = rp("#c4c6d4 #a0a3b6 #7e8197 #5d617a #41445b"), stone = rp("#bcbfcf #9598ad #73778f #545972 #383c52"),
+      sea = rp("#aac2d8 #7a9cc0 #5a7ea6 #426084 #2c4060"), water = rp("#b8d6e0 #7eaac6 #5886a8 #406486 #2a4060"), foam = "#e4e4ee", chalk = rp("#c4c2d2 #a4a3b8 #86869e #686982 #4b4c64"),
       sand = rp("#dcd3cc #c2b8b4 #a59c9e #847d84 #5e5962"), wetSand = rp("#b8b0b2 #9c9499 #7e7880 #605c68 #43404c"), marram = rp("#cbc79a #a8a67a #878660 #676850 #45483c"),
       timber = rp("#a39a9c #7f7679 #60585e #443e47 #29252e"), roof = rp("#a0adc6 #7486a4 #5a6888 #424d6a #2a3248"), roof2 = rp("#b79fc0 #8c7299 #6b5578 #4e3e5c #33283f"),
-      leaf = rp("#b3c08c #8c9c6a #6b7c54 #4e5e48 #333f36"), foliage = rp("#c7aed0 #9d7eae #7a5d8c #593f69 #392a48"), foliage2 = rp("#a0b08c #788a68 #5a6b54 #425044 #2b3532"), shadow = "#747a6c", shadowRoad = "#707289" })
+      leaf = rp("#b3c08c #8c9c6a #6b7c54 #4e5e48 #333f36"), foliage = rp("#c7aed0 #9d7eae #7a5d8c #593f69 #392a48"), foliage2 = rp("#aac684 #7e9e5e #5c7a4c #425c42 #2b3c34"), shadow = "#6c7d60", shadowRoad = "#707289" })
   end,
   mid = function(T) rain(T, 14, 74, "#a5a5c2", "#bab5cb") standing(T, 74, 72, 13, T.rp(STONES)) standing(T, 440, 73, 9, T.rp(STONES)) mist(T, 88, 93, "#c6c4d4", .3) end })
 
 REGIONS.forest_mistmoor = also(moor, { opts = { noSun = true }, haze = "#bfbfd0",
   pal = function(L, rp)
-    set(L, { sky = { "#8788ac", "#9d9cba", "#b5b0c8", "#cac1ce", "#dccfd0" }, cloud = { top = "#d8d3e0", under = "#a5a1c0" }, hillFar = "#8f92aa", hillMid = "#6d7f82", hillMidShade = "#5b6b74",
+    set(L, { sky = { "#8391c0", "#9ba7d0", "#bdb9d8", "#e0c8d2", "#f8dcbc" }, cloud = { top = "#d8d3e0", under = "#a5a1c0" }, hillFar = "#8f92aa", hillMid = "#6d7f82", hillMidShade = "#5b6b74",
       ridgeFar = "#7e829e", ridgeMid = "#4b5d6c", mist = "#c6c4d4", mist2 = "#d6d2dc", farTree = rp("#9ba4b6 #7a879e #616e86 #4c586e #39435a"),
-      ground = rp("#b4b49c #96907f #787068 #585154 #3a363f"), groundFar = "#a2a5a2", mossGround = rp("#9dab84 #7a8a6a #5f6e58 #475547 #2f3a34"), duff = "#7b6a80",
+      ground = rp("#b8be90 #969c72 #767a5c #565a4c #393c3c"), groundFar = "#a8b098", mossGround = rp("#a9c280 #82a060 #627e4e #486044 #2f4036"), duff = "#7b6a80",
       road = rp("#c0c3d2 #9c9fb4 #7b7e95 #5b5f78 #40435a"), stone = rp("#b9bccd #9094aa #6e738b #50556e #35394f"),
-      foliage = rp("#8fb09a #65897c #486a66 #334e52 #1f3239"), foliage2 = rp("#8ea8bc #66829c #4a6480 #354a64 #203046"), needle = rp("#c79ecb #9b72a4 #775482 #563c62 #372742"), fern = rp("#a9c494 #7f9e74 #5e7c5e #44604c #2b4038"),
+      foliage = rp("#9cc49a #6c9c7a #4a7a66 #335a52 #1f3a39"), foliage2 = rp("#8ea8bc #66829c #4a6480 #354a64 #203046"), needle = rp("#c79ecb #9b72a4 #775482 #563c62 #372742"), fern = rp("#a9c494 #7f9e74 #5e7c5e #44604c #2b4038"),
       roof = rp("#a0adc6 #7486a4 #5a6888 #424d6a #2a3248"), roof2 = rp("#b79fc0 #8c7299 #6b5578 #4e3e5c #33283f"), timber = rp("#94807e #6d5b60 #50424b #392f3a #241d28"), shadow = "#57545f", shadowRoad = "#6b6e86" })
   end,
   mid = function(T) rain(T, 14, 80, "#a2a1be", "#bdb7ca")
