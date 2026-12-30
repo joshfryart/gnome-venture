@@ -312,7 +312,7 @@ function msglog_render(): array
             $cls = 'pages';
         } elseif ($m['k'] === 'prize') {
             $body = '<b>' . e($m['icon'] . ' ' . $m['title']) . '</b>' . ($m['big'] !== '' ? ' <span class="mlbig">' . e($m['big']) . '</span>' : '')
-                . ($m['lines'] ? '<br><small>' . e(implode(' · ', $m['lines'])) . '</small>' : '');
+                . ($m['lines'] ? ' <br><small>' . e(implode(' · ', $m['lines'])) . '</small>' : '');
             $cls = 'prize';
         } else {
             $body = e($m['msg']);

@@ -123,5 +123,5 @@ $arrPrev = array_slice(townsfolk_merge(arrangement_leaders(show_week_before(), 3
 <?php if ($arrPrev): ?><div class="box"><h3>Last week’s arrangement winners</h3><ol class="podrest pastlist"><?php foreach ($arrPrev as $i => $l): ?><li><i aria-hidden="true"><?= ['🥇', '🥈', '🥉'][$i] ?? '' ?></i><span><b><?= e($l['gname']) ?></b> <small class="muted">“<?= e($l['title']) ?>”</small></span><b><?= (int)$l['score'] ?></b></li><?php endforeach; ?></ol></div><?php endif; ?>
 </div>
 </div>
-<p><a href="<?= e(url('games.php?tab=contests')) ?>">← Contests</a></p>
+<?php if (!$solo): ?><p><a href="<?= e(url('games.php?tab=contests')) ?>">← Contests</a></p><?php endif; ?>
 <?php page_footer();

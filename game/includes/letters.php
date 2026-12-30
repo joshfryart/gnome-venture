@@ -157,7 +157,8 @@ function letters_pick_target(array $u): ?int
     if (letters_solo()) {   // the regions this gnome can walk to; not the place they stand in this morning
         require_once __DIR__ . '/market100.php';
         $codes = open_regions($uid) ?: [R5[0]];
-        $stops = array_map('intval', q("SELECT l.id FROM locations l JOIN regions r ON r.id = l.region_id WHERE l.kind IN ('village', 'market') AND r.code IN (" . implode(',', array_fill(0, count($codes), '?')) . ') ORDER BY l.id', $codes)->fetchAll(PDO::FETCH_COLUMN));
+        $rows = q("SELECT l.* FROM locations l JOIN regions r ON r.id = l.region_id WHERE l.kind IN ('village', 'market') AND r.code IN (" . implode(',', array_fill(0, count($codes), '?')) . ') ORDER BY l.id', $codes)->fetchAll();
+        $stops = array_map(fn(array $l): int => (int)$l['id'], array_filter($rows, fn(array $l): bool => $l['kind'] === 'market' || mend_place($l)));   // places the World card names
         $stops = array_values(array_filter($stops, fn(int $id): bool => $id !== (int)($u['location_id'] ?? 0)));
         $was = (int)(game_state($uid, 'letters')['target'] ?? 0);
         if (count($stops) > 1) $stops = array_values(array_diff($stops, [$was]));   // not under yesterday's stone
