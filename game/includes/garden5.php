@@ -520,10 +520,26 @@ function g5_lay_bed(int $plotId, int $uid, int $x, int $y, bool $ready, int $row
     q('UPDATE plot_tiles SET ' . implode(' = ?, ', array_keys($row)) . ' = ? WHERE id = ?', [...array_values($row), $rowId]);
 }
 
-/** Decor cards in the satchel say what the piece does under these rules. */
+/** Decor cards in the satchel, and the recipe pages that quote them, say what the piece does under these rules. */
 function g5_decor_words(): void
 {
-    foreach (G5_BONUS_WORDS as $k => $new) q("UPDATE items SET description = REPLACE(description, ?, ?) WHERE category = 'decor'", [YARD_BONUSES[$k][3], $new]);
+    foreach (G5_BONUS_WORDS as $k => $new) {
+        q("UPDATE items SET description = REPLACE(description, ?, ?) WHERE category = 'decor'", [YARD_BONUSES[$k][3], $new]);
+        q("UPDATE encyclopedia_entries SET body = REPLACE(body, ?, ?) WHERE unlock_key LIKE 'recipe:%'", [YARD_BONUSES[$k][3], $new]);
+    }
+}
+
+/** Once after every new version: the goods of the garden say what they do now. */
+function rwh_boot__garden5(mixed $v): mixed
+{
+    if (setting('goods5_v') === APP_VERSION || setting('world5_done') !== '1') return $v;
+    require_once __DIR__ . '/goods5.php';
+    goods5_finish();
+    g5_boot();
+    g5_decor_words();
+    set_setting('goods5_v', APP_VERSION);
+    setting('__reload__');
+    return $v;
 }
 
 /** Make a garden fit these rules and open the plots its lamps have earned. Returns the good news, if any. */

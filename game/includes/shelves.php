@@ -121,7 +121,7 @@ function sh_bag_entries(array $u, array $items, string $hid): array
             $acts[] = sh_bag_form('drink_heal', $id, '🧪 Drink (+' . alchemy_gnome_pct((string)$i['slug']) . '% health)', $hid);
             $quick ??= sh_bag_form('drink_heal', $id, '🧪 Drink', $hid, 'btn small', true);
         } elseif ($i['slug'] === 'garden-tonic') {
-            $acts[] = '<a class="btn" href="' . e(url('garden.php')) . '">🪴 Pour on a garden square</a>';
+            $acts[] = '<a class="btn" href="' . e(url('garden.php')) . '">🪴 ' . (rw_fn('g5_on') && g5_on() ? 'Feed a bed' : 'Pour on a garden square') . '</a>';
         }
         foreach (array_merge(sights5_satchel_acts($i, $hid), sights6_satchel_acts($i, $hid, $uid)) as $sa) $acts[] = $sa;   // fifth pass: star chart (file in the Almanac), message bottle (open)
         if ($i['category'] === 'decor') $acts[] = '<a class="btn" href="' . e(url('yard.php')) . '">✏️ Place it in your yard</a>';

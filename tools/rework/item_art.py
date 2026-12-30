@@ -128,7 +128,18 @@ def clover(c):
     crown(c, [(32, 13, 9)], ramp('c0a0b4 dcc4d0 f4e8ec ffffff ffffff'), 3, tuft=1.1)
 
 
-ITEMS = {'black-truffle': truffle, 'metal-pins': pins, 'silk-cocoon': cocoon, 'silver-brush': brush, 'sesame-date-sweets': dates, 'toffee-apple': toffee, 'aug-plate-edge': plate, 'windmill-loaf': loaf, 'white-clover': clover}
+def birch(c):
+    shadow(c, 32, 58, 16)
+    bark, green = ramp('6c7088 a4a8bc d4d6e2 f2f2f8 ffffff'), ramp('1c4a34 2f7040 4c9848 7cc050 b4e070')
+    stem(c, [(30, 58), (31, 40), (33, 16)], 3.4, bark, taper=.5)
+    stem(c, [(32, 38), (22, 29)], 1.3, bark)
+    stem(c, [(32, 33), (43, 25)], 1.3, bark)
+    for x, y, w in ((29, 53, 3), (32, 48, 2), (29, 44, 3), (32, 40, 2)):   # the black marks of the bark
+        for i in range(w): dot(c, x + i, y, rgb('2c2a3c'))
+    crown(c, [(32, 13, 10), (21, 21, 8), (43, 20, 8), (18, 30, 6), (46, 29, 6), (32, 23, 8)], green, 5, tuft=1.1)
+
+
+ITEMS = {'black-truffle': truffle, 'metal-pins': pins, 'silk-cocoon': cocoon, 'silver-brush': brush, 'sesame-date-sweets': dates, 'toffee-apple': toffee, 'aug-plate-edge': plate, 'windmill-loaf': loaf, 'white-clover': clover, 'silver-birch': birch}
 
 if __name__ == '__main__':
     for name, fn in ITEMS.items():

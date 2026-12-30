@@ -229,12 +229,21 @@ function hollow_unit(string $seed): float
     return hexdec(substr(md5($seed), 0, 8)) / 4294967296.0;
 }
 
+/** The weather a gnome picked for this date with the last lamp's power (morning.php), before, on and after the day; '' for any other date. */
+function hollow_weather_picked(string $date): string
+{
+    if (!rw_on() || ($raw = (string)setting('morning_pick')) === '') return '';
+    $p = json_decode($raw, true) ?: [];
+    return ($p['date'] ?? '') === $date && isset(HOLLOW_WEATHER[$p['w'] ?? '']) ? (string)$p['w'] : '';
+}
+
 /** Weather for a region (null = the Hollow) on a date. Stable all day; same for everyone. */
 function hollow_weather(?string $region = null, ?string $date = null): string
 {
     $today = hollow_today();
     $date = hollow_clock_date($date);
     if ($date === $today && ($f = hollow_weather_forced()) !== '') return $f;
+    if (($w = hollow_weather_picked($date)) !== '') return $w;
     if (rw_on() && ($n = hollow_day_number($date) - hollow_day_number(setting('season_epoch') ?: '2026-01-05')) >= 0 && $n < 3) return ['sun', 'sun', 'rain'][$n];   // the first three days are part of the story: planting, a second bed, and a day the rain waters
     $region = ($region !== null && $region !== '' && setting('weather_regions') === '1') ? strtoupper($region) : null;   // regions off: one weather for the whole Hollow
     $season = hollow_season($date);
