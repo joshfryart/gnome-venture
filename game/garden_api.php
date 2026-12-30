@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 // The garden scene (rework): POST only, field csrf, always JSON in the shape of g5_reply() in includes/garden5.php.
-// do = state | tend (tool, sq[], item_id) | round (replant 0, same or turn) | clear (sq[]) | place (kind, ref, x, y, rot, shape) | move, away (obj, x, y, rot) | undo | crew (role, pal)
+// do = state | tend (tool, sq[], item_id) | round (replant 0, same or turn) | clear (sq[]) | place (kind, ref, x, y, rot, shape) | move, away (obj, x, y, rot) | undo | crew (role, pal) | friend (give: Food Scraps, or Percy's seed item)
 require __DIR__ . '/includes/bootstrap.php';
 require_once __DIR__ . '/includes/gardens.php';
 g5_boot();
@@ -10,6 +10,7 @@ header('Cache-Control: no-store');
 
 $out = function (array $r, int $code = 200): never {
     $r['seeds'] = (object)$r['seeds'];   // {} and not [] when there are none
+    $r['flags'] = (object)$r['flags'];
     http_response_code($code);
     echo json_encode($r, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
     exit;
@@ -39,6 +40,7 @@ try {
         'away' => g5_away($uid, $obj),
         'undo' => g5_undo($uid),
         'crew' => g5_crew($uid, $str('role'), $str('pal')),
+        'friend' => g5_meet($uid, max(0, $int('give'))),
         default => g5_refuse($uid, 'That is not something the garden knows.'),
     };
 } catch (Throwable $e) {
