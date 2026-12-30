@@ -8,8 +8,17 @@ $u = require_login();
 $uid = (int)$u['id'];
 $ajax = ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'fetch';
 
+$rw5 = rw_fn('mend_on') && mend_on() && !$ajax;   // the rework's Folk page (includes/folk5_view.php); a fetch from the villager card keeps the old panel
+if ($rw5) require_once __DIR__ . '/includes/folk5_view.php';
+
 if (is_post()) {
     csrf_check();
+    if ($rw5 && isset($_POST['who'])) {
+        [$ok, $msg, $say] = folk5_post($u, $_POST);
+        if ($msg !== '') $_SESSION['f5_did'] = [$msg, $ok];
+        if ($say !== '') $_SESSION['f5_say'] = $say;
+        redirect('villagers.php?' . http_build_query(['tab' => (string)($_POST['tab'] ?? '')] + (($_POST['back'] ?? '') === 'need' ? ['view' => 'need'] : ['who' => (string)$_POST['who']])));
+    }
     $nid = (int)($_POST['id'] ?? 0);
     [$ok, $msg] = villagers_act($u, (string)($_POST['do'] ?? ''), $nid, $_POST);
     if ($ajax) {
@@ -26,6 +35,13 @@ if ($ajax && isset($_GET['id'])) {   // the panel on its own, for the in-page op
     header('Content-Type: application/json; charset=utf-8');
     $html = villager_panel($u, (int)$_GET['id']);
     echo json_encode(['ok' => $html !== '', 'msg' => $html === '' ? 'You haven’t met them yet.' : '', 'html' => $html], JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
+if ($rw5 && !isset($_GET['home'])) {
+    page_header('Folk');
+    echo folk5_page($u, $_GET);
+    page_footer();
     exit;
 }
 

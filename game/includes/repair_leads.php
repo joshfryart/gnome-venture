@@ -22,6 +22,12 @@ function lead_on(): bool
     return setting('repair_leads_on') === '1' && function_exists('stop_marks_on') && stop_marks_on();
 }
 
+/** Are places mended step by step (includes/mend.php)? */
+function lead_mends(): bool
+{
+    return rw_fn('mend_on') && mend_on();
+}
+
 // ---------------------------------------------------------------- the data files
 
 /** data/repair_lines.txt: [[state, personality, line], ...]. */
@@ -49,11 +55,11 @@ function lead_beat_lines(): array
     return $rows;
 }
 
-/** The line of a beat: area + part, then * + kind (town, haven), then area + *. '' = none. */
+/** The line of a beat: area + part, area + kind (chapter, town, haven), then * + kind, then area + *. '' = none. */
 function lead_beat_text(string $code, string $part, string $kind, int $beat): string
 {
     $L = lead_beat_lines();
-    foreach ([$code . '|' . $part, '*|' . $kind, $code . '|*'] as $k) if (isset($L[$k . '|' . $beat])) return $L[$k . '|' . $beat];
+    foreach ([$code . '|' . $part, $code . '|' . $kind, '*|' . $kind, $code . '|*'] as $k) if (isset($L[$k . '|' . $beat])) return $L[$k . '|' . $beat];
     return '';
 }
 
@@ -101,6 +107,7 @@ function lead_village_mender(int $rid, int $zone = 0): ?array
 /** The area lead. */
 function lead_area(int $rid): ?array
 {
+    if (lead_mends() && ($code = mend_code($rid)) !== '' && ($l = lead_npc(R5_LEAD[$code]))) return $l;
     foreach (lead_chapters($rid) as $ch) {
         if ((string)($ch['npc_slug'] ?? '') === '') continue;
         if ($l = lead_npc((string)$ch['npc_slug'])) return $l;
@@ -142,6 +149,7 @@ function lead_away(array $lead): bool
 {
     if ($lead['kind'] !== 'folk') return false;
     $k = 's' . (int)$lead['id'];
+    if (rw_fn('folk_stays') && ($f = q_one('SELECT * FROM stop_folk WHERE id = ?', [(int)$lead['id']])) && folk_stays($f)) return false;   // holding up the roof
     return (function_exists('gclock_npc_away') && gclock_npc_away($k)) || (function_exists('npc_cw_out') && npc_cw_out($k));
 }
 
@@ -162,9 +170,52 @@ function lead_needs_text(array $needs): string
     return implode(', ', $out);
 }
 
+/** The needs of the next step at a place that are not in the satchel yet, as text ("3 Birch Log"). '' = nothing missing, or nothing asked. */
+function lead_mend_need(int $uid, int $locId): string
+{
+    $s = mend_state($uid, $locId);
+    foreach ($s['steps'] as $st) {
+        $short = array_filter($st['needs'], fn(array $n): bool => $n[2] < $n[1]);
+        if ($short) return implode(', ', array_map(fn(array $n): string => $n[1] . ' ' . mend_need_name((string)$n[0]) . ' (you have ' . (int)$n[2] . ')', $short));
+    }
+    return '';
+}
+
+/** The same for a region: the first place of it, in order, that lacks something. */
+function lead_region_need(int $uid, string $code): string
+{
+    foreach (mend_places_of($code) as $id => $loc) {
+        if (count(mend_done($uid, $loc, mend_place($loc))) < mend_place($loc)['steps'] && ($t = lead_mend_need($uid, (int)$id)) !== '') return $t . ' for ' . $loc['name'];
+    }
+    return '';
+}
+
+/** lead_stop_state() while places are mended: by the steps of a mend place, by the region's look for a hamlet. Null = neither. */
+function lead_mend_state(int $uid, array $loc): ?array
+{
+    if (!lead_mends()) return null;
+    if (mend_hamlet($loc) !== '') return [['ruin' => 'low', 'work' => 'work', 'fixed' => 'done'][mend_region_look($uid, mend_hamlet($loc))], ''];
+    if (!($p = mend_stop($loc))) return null;
+    $done = mend_done($uid, $loc, $p);
+    if (count($done) >= $p['steps']) return ['done', ''];
+    if (!$done) return ['low', ''];
+    $need = (string)preg_replace('/ \(you have \d+\)/', '', lead_mend_need($uid, (int)$loc['id']));
+    if ($need !== '') return ['held', $need];
+    return [$done === ['clear'] && stop_job_raw($uid, (int)$loc['id'])['brought'] ? 'paid' : 'work', ''];
+}
+
+/** What the mender of a village has to say for themselves: their line before the one they wait for is home, their line after (data/mend_home.txt). '' = none, or nothing done yet. */
+function lead_own_line(int $uid, array $loc): string
+{
+    if (!lead_mends() || !($p = mend_stop($loc)) || $p['steps'] < 4) return '';
+    $done = mend_done($uid, $loc, $p);
+    return $done ? (string)mend_home($loc)[in_array('home', $done, true) ? 'after' : 'before'] : '';
+}
+
 /** [state, item text] of a village's Repairs bar for a gnome: low, held, paid, work or done. */
 function lead_stop_state(int $uid, array $loc): array
 {
+    if ($m = lead_mend_state($uid, $loc)) return $m;
     $lid = (int)$loc['id'];
     if (isset(mark_latched($uid, $lid)['repairs'])) return ['done', ''];
     $bar = mark_bar_get($uid, $lid, 'repairs');
@@ -199,6 +250,11 @@ function lead_stop_line(int $uid, array $loc, array $folk): string
     if (!lead_on() || $uid < 1 || ($loc['kind'] ?? '') !== 'village') return '';
     $m = lead_mender($loc);
     if (!$m || $m['id'] !== (int)($folk['id'] ?? 0) || lead_away($m)) return '';
+    $own = lead_own_line($uid, $loc);
+    if ($own !== '') {   // step 1 and step 4: their own two lines; later every other time
+        $n = count(mend_done($uid, $loc, mend_stop($loc)));
+        if ($n === 1 || $n === 4 && crc32('own|' . $uid . '|' . $m['id'] . '|' . gclock_my_date()) % 2 === 0) return '“' . $own . '”';
+    }
     [$state, $item] = lead_stop_state($uid, $loc);
     if (!in_array($state, ['held', 'paid'], true) && !lead_stop_today($uid, $m['id'])) return '';
     $rows = array_values(array_filter(lead_stop_lines(), fn($r) => $r[0] === $state));
@@ -274,7 +330,12 @@ function lead_beat(int $uid, int $rid, string $part, ?array $lead = null): array
         $bar = mark_bar_get($uid, $lid, 'repairs');
         $open = !$done;
         $half = $bar >= 50;
+        if ($code !== '' && lead_mends() && mend_code($rid) !== '') {   // the town follows the region, a haven its own two steps
+            $pct = $p['type'] === 'town' ? mend_region_pct($uid, $code) : 50 * count(mend_done($uid, $p['loc'], mend_stop($p['loc']) ?? ['steps' => 2]));
+            [$done, $open, $half] = [$pct >= 100, $pct < 100, $pct >= 50];
+        }
     }
+    if ($open && $need === '' && lead_mends() && mend_code($rid) !== '') $need = $p['type'] === 'haven' && $p['loc'] ? lead_mend_need($uid, (int)$p['loc']['id']) : lead_region_need($uid, $code);
     $first = lead_chapters($rid)[0]['slug'] ?? 'town';   // the Seal beat is said once for the area: on its first part
     $seal = false;
     if ($part === $first && setting('seals_open') === '1') { require_once __DIR__ . '/seals.php'; try { $seal = seal_held($uid, $rid); } catch (PDOException $e) { $seal = false; } }

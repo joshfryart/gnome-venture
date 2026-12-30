@@ -9,6 +9,8 @@ declare(strict_types=1);
 /** [points needed, name, shop discount %] */
 const FRIEND_LEVELS = [[0, 'Stranger', 0], [20, 'Acquaintance', 0], [100, 'Friend', 5], [250, 'Good friend', 8], [500, 'Best friend', 12]];
 const FRIEND_MAX = 600;
+/** Hearts, 0 to 5: the points where each is full. Hearts 2, 3 and 5 are the discounts above (5, 8 and 12%). */
+const FRIEND_HEARTS = [20, 100, 250, 400, 500];
 /** Gift categories an NPC can like or dislike. */
 const GIFT_CATS = ['produce' => 'fresh crops', 'flower' => 'flowers', 'food' => 'home cooking', 'forage' => 'wild finds', 'soil' => 'soil and compost', 'part' => 'creature bits', 'seed' => 'seeds'];
 
@@ -20,6 +22,32 @@ function friend_level(int $points): array
         if ($points >= $l[0]) { $lvl = $l + [3 => $i]; $next = FRIEND_LEVELS[$i + 1] ?? null; }
     }
     return ['name' => $lvl[1], 'discount' => $lvl[2], 'index' => $lvl[3], 'next' => $next];
+}
+
+/** Hearts of a points total, 0 to 5. $at: FRIEND_HEARTS, or STOP_FRIEND_HEARTS for the villagers of a stop. */
+function friend_hearts(int $points, array $at = FRIEND_HEARTS): int
+{
+    return count(array_filter($at, fn(int $a): bool => $points >= $a));
+}
+
+/** Five hearts, $n of them full. */
+function hearts_html(int $n): string
+{
+    $src = e(url('assets/img/ico/ico-heart-red.png'));
+    $h = '';
+    for ($i = 1; $i <= 5; $i++) $h .= '<img class="fheart' . ($i <= $n ? ' on' : '') . '" src="' . $src . '" width="16" height="16" alt="">';
+    return '<span class="fhearts" role="img" aria-label="' . $n . ' of 5 hearts">' . $h . '</span>';
+}
+
+/** Fill the next heart (or up to heart $to). Returns the hearts now, 0 when nothing changed. */
+function friend_heart_up(int $uid, int $npcId, int $to = 0): int
+{
+    $pts = (int)friendship($uid, $npcId)['points'];
+    $h = friend_hearts($pts);
+    $to = min(5, $to > 0 ? $to : $h + 1);
+    if ($to <= $h) return 0;
+    friend_add($uid, $npcId, FRIEND_HEARTS[$to - 1] - $pts);
+    return $to;
 }
 
 /** An NPC's tastes, fixed from their slug: loved item, two liked categories, one disliked. */
@@ -107,24 +135,37 @@ function npc_here(array $u, int $npcId): bool
 }
 
 const TALK_LINES = [
-    'Cheerful' => ['Isn’t it a lovely day for it?', 'You look like someone who grows a fine radish!', 'Every day’s a good day in the Hollow.'],
-    'Grumpy' => ['Hmph. You again.', 'Mind the mud on your boots.', 'Back in my day, turnips were bigger.'],
-    'Dreamy' => ['Do you ever wonder what the mushrooms dream about?', 'The clouds look like cabbages today.', 'I was miles away. Hello!'],
-    'Chatty' => ['Did you hear? Someone grew a pumpkin the size of a wheelbarrow!', 'Oh, I could talk to you all day!', 'Let me tell you about my cousin’s compost heap…'],
-    'Shy' => ['Oh! H-hello.', '…nice weather.', 'I like your hat.'],
-    'Curious' => ['What have you got in your satchel today?', 'Have you been down the old mine yet?', 'Where did you travel last?'],
-    'Fussy' => ['Wipe your feet, please.', 'That watering can is dented, you know.', 'Everything in its proper place.'],
-    'Generous' => ['Take care of yourself out there.', 'If you ever need a hand, just ask.', 'Sharing makes the garden grow.'],
-    'Sleepy' => ['*yawn* Oh, hello there.', 'Is it morning already?', 'Five more minutes…'],
-    'Proud' => ['My shop is the finest in the region, of course.', 'I won a ribbon once, you know.', 'Only the best for my customers.'],
-    'Eager' => ['Hello hello hello!', 'Is there anything I can help with? Anything?', 'Today’s going to be great, I can feel it!'],
-    'Warm' => ['Come in, come in, you look chilly.', 'There’s always a kettle on for you.', 'It’s good to see a friendly face.'],
+    'Cheerful' => ['Morning! Or evening! One of the good ones!', 'I’ve named all my turnips. Don’t tell the soup.', 'My umbrella blew inside out. Now it’s a bowl!'],
+    'Grumpy' => ['Hmph. You again.', 'I’m not grumpy. This is where my face stops.', 'Nice day. It won’t last. I give it till lunch.'],
+    'Dreamy' => ['The clouds look like cabbages today. That one’s been picked.', 'I was miles away. It was nice. There was a gate.', 'Do worms know which way is up, or do they just get told?'],
+    'Chatty' => ['You’ll never guess who’s got a new door. Well, it’s the old door. But it’s blue.', 'I won’t keep you. I say that, and then an hour goes by, and there’s cake.', 'My cousin’s compost heap has started smoking. We’re all very proud.'],
+    'Shy' => ['Oh! Hello. I had something ready. It’s gone.', '…I like your hat.', 'I waved yesterday. You were quite far away. It’s all right.'],
+    'Curious' => ['What’s in the satchel? Is it heavy? Does it hum?', 'If you dig straight down, where do you put the ladder?', 'Who was the first person to eat a radish, and who dared them?'],
+    'Fussy' => ['Wipe your feet. The other one, too.', 'That watering can is dented. I expect you know. I expect you’ve got used to it.', 'I alphabetised the spoons. It didn’t take long, but I feel better.'],
+    'Generous' => ['Have a biscuit. Have the tin, it goes with the biscuit.', 'I knitted a scarf and it came out long enough for two, so I only had to find somebody.', 'Take the good chair. I’ve been keeping it warm.'],
+    'Sleepy' => ['Hm? Oh. It’s you. Is it still today?', 'I only sat down to take my boots off. That was Wednesday.', 'Bees sleep holding each other’s feet. I think about that a lot. Usually with my eyes shut.'],
+    'Proud' => ['You’ll have heard of me. Give it a moment.', 'I came second in the marrow class. There were two marrows. It was close.', 'I don’t like to boast, so I’ve had it put on a sign.'],
+    'Eager' => ['Hello! I can carry that! What is it? I can carry it!', 'I got up early to be ready, and then I was ready, and it was still early!', 'Is it a job? I’ll do it! Is it a big job? I’ll do half!'],
+    'Warm' => ['There’s a kettle on. There’s always a kettle on. I’ve gone through four kettles.', 'You look like you’ve been outside. Come and tell me what it was like.', 'I made too much soup again. I do it on purpose.'],
+];
+/** One line before the place is mended, one after. folk_line() mixes one in about every third day. */
+const TALK_LINES_MEND = [
+    'Cheerful' => ['before' => 'We’ve got a skylight now! It’s the whole roof!', 'after' => 'I miss the skylight a bit. I don’t miss the sky getting in.'],
+    'Grumpy' => ['before' => 'It’s broken. I’ve looked at it. It’s still broken.', 'after' => 'It’s fixed. I keep walking over to be annoyed by it, and then I’ve had the walk for nothing.'],
+    'Dreamy' => ['before' => 'If you squint, it’s all still there. I squint quite a lot.', 'after' => 'I opened my eyes all the way this morning. It looks just like when I squinted.'],
+    'Chatty' => ['before' => 'We don’t talk about the Shrug. I’ve been not talking about it all morning, to everyone.', 'after' => 'There’s people coming past now, and they’ve all got news, and some of it isn’t even mine!'],
+    'Shy' => ['before' => 'It’s easier with fewer people. That’s what I thought it would be.', 'after' => 'Somebody new said hello. I said it back. Out loud, I think.'],
+    'Curious' => ['before' => 'Where did all the noise go? It was here. I’ve looked under most things.', 'after' => 'You found the noise! Where was it? Was it all in one place?'],
+    'Fussy' => ['before' => 'I dust the rubble on Fridays. One has standards.', 'after' => 'I had nothing to dust on Friday. I sat down. I didn’t care for it. I’ll try again next week.'],
+    'Generous' => ['before' => 'I still cook for six. It’s only the three of us. The hens are enormous.', 'after' => 'I cooked for six and nine came. I’ve never been so happy to have toast.'],
+    'Sleepy' => ['before' => 'It’s ever so quiet now. You’d think I’d sleep better.', 'after' => 'It’s noisy again. Carts, and somebody singing. I went out like a candle.'],
+    'Proud' => ['before' => 'This is all deliberate. It’s called open plan.', 'after' => 'I did most of that. You held the ladder. And the hammer. And you may have done most of that.'],
+    'Eager' => ['before' => 'I moved a brick! It was the wrong brick! I’ve put it back! I’ve got my eye on another one!', 'after' => 'What’s next? Is there a next? I’ve still got nails!'],
+    'Warm' => ['before' => 'We light one fire and all sit round it. There’s worse ways to get to know a person.', 'after' => 'Everybody’s got their own fire now. They still come and sit at mine.'],
 ];
 const TALK_TIPS = [
-    'Tip: beans put nitrogen back in the soil.', 'Tip: follow the numbers when you hunt worms. Worms like company.',
-    'Tip: a cover crop dug in feeds every nutrient at once.', 'Tip: no-till beds get better every season if you keep them mulched.',
-    'Tip: saplings let a friend grow a crop they don’t know yet.', 'Tip: Lightning Larry hardly ever wins, but when he does…',
-    'Tip: hired helpers keep a share of the harvest, so pick your crops wisely.', 'Tip: flowers next to crops bring pollinators.',
+    'Tip: beans put nitrogen back in the soil.', 'Tip: a cover crop dug in feeds every nutrient at once.', 'Tip: mulch a bed and it stays wet for longer.',
+    'Tip: flowers next to crops bring pollinators.', 'Tip: everyone has a favourite thing. Bring presents and find out.', 'Tip: mend a place and the folk there like you more.',
 ];
 
 function npc_talk(array $u, int $npcId): array
@@ -136,7 +177,7 @@ function npc_talk(array $u, int $npcId): array
     $f = friendship($uid, $npcId);
     $today = gclock_my_date();   // v0.7.85: the Hollow's day (midnight Halifax), like the landmarks and towns
     if ($f['last_talk'] === $today) return [false, $npc['name'] . ' has already had a good chat with you today.'];
-    $gain = max(1, 3 + (function_exists('eff_mod') ? eff_mod($u, 'charm') : 0));
+    $gain = max(1, (rw_on() ? 8 : 3) + (function_exists('eff_mod') ? eff_mod($u, 'charm') : 0));   // rework: a talk a day fills a heart in days, not weeks
     require_once __DIR__ . '/npc_life.php';
     $fav = npc_at_favourite($npc);
     if ($fav) $gain *= 2;   // v0.7.21: found them at their favourite place
@@ -161,6 +202,7 @@ function npc_talk(array $u, int $npcId): array
     $lines = TALK_LINES[$persKey];
     $lineIdx = random_int(0, count($lines) - 1);
     $line = $lines[$lineIdx];
+    if (rw_fn('folk_line') && rw_on() && ($own = folk_line($uid, $npc, folk_state($npc, $uid))) !== '') $line = $own;   // how it goes with their place
     require_once __DIR__ . '/stop_mark_flags_b.php';
     $heardBefore = mark_hooks_on() && mark_heard_has($uid, $persKey, $lineIdx);   // lasting marks s6b: A Vow Against Repeating Yourself (the log is written for every gnome)
     mark_heard_note($uid, $persKey, $lineIdx);
@@ -208,6 +250,7 @@ function npc_gift(array $u, int $npcId, int $itemId, bool $door = false): array
         default => [4, 'smiles politely. “How kind.”', null],
     };
     if ($pts > 0) $pts = (int)round($pts * (1 + 0.08 * max(0, function_exists('eff_mod') ? eff_mod($u, 'charm') : 0)));
+    if (rw_on() && $pts > 0) $pts *= 2;   // rework: hearts fill in days
     if ($door && $pts > 0) $pts = max(1, intdiv($pts, 2));   // left at the door: half
     require_once __DIR__ . '/npc_life.php';
     $bday = npc_birthday_today($npc);

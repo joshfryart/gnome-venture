@@ -299,9 +299,9 @@ pl-haven-floating-market-f899c8|pl-flmk-3|Stir Wave|common|brewroot|1|0|1|1|4-6|
 pl-haven-floating-market-f899c8|pl-flmk-4|Coconut Lookout|uncommon|thornblade|2|1|1|1|6-1|inner-TTTT|peg|-|The palm that leans over the canal, dropping coconuts only when the boats are looking away.
 pl-haven-floating-market-f899c8|pl-flmk-5|Basket Rock|uncommon|bloomcaller|1|0|2|2|10-6|inner-BBBB|round|-|A round basket of melons and fruit on the right-hand boat, rocking gently on the canal.
 pl-haven-floating-market-f899c8|pl-flmk-6|Noodle Skipper|rare|wayfinder|2|2|1|1|6-6|whimsy-noodlebowl|round|-|A gnome in a pointed straw hat who sells noodles from a little boat and always has one more bowl.
-pl-haven-gaucho-gnome-ranch-3c3ac8|pl-gaun-1|Redroof Rest|common|rootwarden|1|1|1|0|2-3|corner-TB|round|-|The red roof of the ranch house, where the gauchos sit out to share a mate after supper.
-pl-haven-gaucho-gnome-ranch-3c3ac8|pl-gaun-2|Rail Lean|common|seedkeeper|0|2|1|0|6-5|edge-TTB|peg|-|A long fence rail across the pampas, where the cows lean in for a scratch.
-pl-haven-gaucho-gnome-ranch-3c3ac8|pl-gaun-3|Gourd Pass|common|brewroot|1|0|1|1|5-6|inner-TBTB|round|-|A yerba-mate gourd on the stump, passed round the fire until the whole ranch has had a sip.
+pl-haven-gaucho-gnome-ranch-3c3ac8|pl-gaun-1|Redroof Rest|common|rootwarden|1|1|1|0|2-3|corner-TB|round|-|The red roof of the ranch house, where everybody sits out with a mug after supper.
+pl-haven-gaucho-gnome-ranch-3c3ac8|pl-gaun-2|Rail Lean|common|seedkeeper|0|2|1|0|6-5|edge-TTB|peg|-|A long fence rail across the grass, where the cows lean in for a scratch.
+pl-haven-gaucho-gnome-ranch-3c3ac8|pl-gaun-3|Gourd Pass|common|brewroot|1|0|1|1|5-6|inner-TBTB|round|-|A big warm mug on the stump, passed round the fire until the whole ranch has had a sip.
 pl-haven-gaucho-gnome-ranch-3c3ac8|pl-gaun-4|Windmill Whirl|uncommon|thornblade|2|1|1|1|11-2|inner-TTTT|peg|-|A windmill vane that turns in the pampas breeze and pumps water for the horses.
 pl-haven-gaucho-gnome-ranch-3c3ac8|pl-gaun-5|Noon Shade|uncommon|bloomcaller|1|0|2|2|3-3|inner-BBBB|round|-|A round tree on the pampas, its crown shading the riders at noon.
 pl-haven-gaucho-gnome-ranch-3c3ac8|pl-gaun-6|Pampas Rider|rare|wayfinder|2|2|1|1|8-5|whimsy-horse|round|-|A chibi gaucho gnome riding his chibi horse across the pampas, tipping his hat to every cow.

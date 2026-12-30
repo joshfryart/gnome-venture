@@ -346,7 +346,9 @@ function ppal_on_solve(int $uid, int $picId, string $tier, string $src, int $run
             try {
                 db_insert('ppal_releases', ['user_id' => $uid, 'pic_id' => $picId, 'released_at' => now(), 'src' => $src, 'run_id' => $runId ?: null]);
                 $released = count(ppal_roster($pic));
-            } catch (Throwable $e) {}   // UNIQUE: released already
+            } catch (Throwable $e) {   // UNIQUE: released already, or one pal of it was a present: then the rest come now
+                if (q("UPDATE ppal_releases SET src = ?, run_id = ?, released_at = ? WHERE user_id = ? AND pic_id = ? AND src = 'gift'", [$src, $runId ?: null, now(), $uid, $picId])->rowCount() === 1) $released = count(ppal_roster($pic));
+            }
         }
         if ($released) {
             try { q('UPDATE users SET ppal_spawn_day = NULL WHERE id = ?', [$uid]); } catch (Throwable $e) {}   // v2.0.92: the new roster gets its map spawns on the next page
@@ -380,11 +382,11 @@ function ppal_pic(int $picId): ?array
     return $c[$picId];
 }
 
-/** Pictures this gnome has released: pic_id => released_at. */
-function ppal_releases(int $uid): array
+/** Pictures this gnome has released: pic_id => released_at. $gifts false: without those only one pal of was given (ppal_gift), whose others still wait for the jigsaw. */
+function ppal_releases(int $uid, bool $gifts = true): array
 {
     if (!ppal_ensure()) return [];
-    try { return q('SELECT pic_id, released_at FROM ppal_releases WHERE user_id = ? ORDER BY released_at, id', [$uid])->fetchAll(PDO::FETCH_KEY_PAIR); } catch (Throwable $e) { return []; }
+    try { return q('SELECT pic_id, released_at FROM ppal_releases WHERE user_id = ?' . ($gifts ? '' : " AND src <> 'gift'") . ' ORDER BY released_at, id', [$uid])->fetchAll(PDO::FETCH_KEY_PAIR); } catch (Throwable $e) { return []; }
 }
 
 /** What this gnome has found: pal_key => ['times', 'found_at', 'active', 'pic_id']. */
@@ -459,6 +461,70 @@ function ppal_claim(array $u, string $key, int $picId): array
         $head = $pal['name'] . ' waves!';
     }
     return [true, ['icon' => '🧩', 'title' => $head, 'text' => '', 'lines' => $lines, 'ppal' => $key]];
+}
+
+// ---------------- pals from mended places (rework) ----------------
+
+/** The pal that moves in with you when somebody is brought home there: village slug => pal key. The first is Honeybrook's; then column 6 of each region, and column 5 of the last. */
+const PPAL_GIFTS = [
+    'v-na-1-2' => 'mw-acorn-nip', 'v-na-4-1' => 'mw-bark-badger', 'v-nwe-4-1' => 'mm-stone-sentry', 'v-ca-4-1' => 'mh-stitch-crow',
+    'v-cb-4-1' => 'ss-coral-cuff', 'v-sa-3-1' => 'rr-hammock-hush', 'v-sa-4-2' => 'rr-highland-ring',
+];
+/** The landmark's own pal, when its lamp is lit: region code => pal key. */
+const PPAL_LAMP_GIFTS = ['NA' => 'pl-wlig-6', 'NWE' => 'pl-stnd-6', 'CA' => 'pl-step-6', 'CB' => 'pl-sung-6', 'SA' => 'pl-skyc-6'];
+
+/** The key of the pal a finished step brings, or ''. */
+function ppal_gift_key(array $loc, string $key): string
+{
+    if ($key === 'home') return PPAL_GIFTS[(string)$loc['slug']] ?? '';
+    return $key === 'lamp' ? (PPAL_LAMP_GIFTS[mend_code((int)$loc['region_id'])] ?? '') : '';
+}
+
+/** The picture a pal belongs to, or null. */
+function ppal_pic_of(string $key): ?array
+{
+    require_once __DIR__ . '/jigsaw.php';
+    if (!jigsaw_ensure() || !ppal_ensure()) return null;
+    foreach (q("SELECT * FROM puzzle_pics WHERE kind = 'still' ORDER BY id")->fetchAll() as $pic) if (ppal_find_pal($pic, $key)) return $pic;
+    return null;
+}
+
+/** Give a pal: it is in the Pal Book at once, and walks along when there is room. The rest of its picture still waits for the jigsaw. Returns the pal, null when it was there already (or cannot be). */
+function ppal_gift(int $uid, string $key): ?array
+{
+    if (!$uid || !ppal_ensure() || isset(ppal_found_map($uid)[$key])) return null;
+    $u = q_one('SELECT * FROM users WHERE id = ?', [$uid]);
+    $pic = $u && !is_guest($u) ? ppal_pic_of($key) : null;
+    $pal = $pic ? ppal_find_pal($pic, $key) : null;
+    if (!$pal) return null;
+    if (!ppal_released($uid, (int)$pic['id'])) {
+        try { db_insert('ppal_releases', ['user_id' => $uid, 'pic_id' => (int)$pic['id'], 'released_at' => now(), 'src' => 'gift', 'run_id' => null]); } catch (PDOException $e) { /* released a moment ago */ }
+    }
+    try { db_insert('ppal_found', ['user_id' => $uid, 'pal_key' => $key, 'pic_id' => (int)$pic['id'], 'found_at' => now(), 'times' => 1, 'active' => 0, 'pal_uid' => bin2hex(random_bytes(8))]); }
+    catch (PDOException $e) { return null; }
+    q('DELETE FROM ppal_spawns WHERE user_id = ? AND pal_key = ?', [$uid, $key]);   // it may have been waiting on the map
+    ppal_spawns_reset();
+    if ((int)q_val('SELECT COUNT(*) FROM ppal_found WHERE user_id = ? AND active = 1', [$uid]) < ppal_party_max($u)) ppal_set_active($u, $key, true);
+    return $pal;
+}
+
+/** A finished step may bring a pal along. Another module's 'pal' row for the step is replaced: there is one pal, and this file gives it. */
+function rwh_mend_step__puzzle_pals(array $unlocks, int $uid, array $loc, string $key): array
+{
+    $k = ppal_gift_key($loc, $key);
+    if ($k === '') return $unlocks;
+    $pal = ppal_gift($uid, $k);
+    $unlocks = array_values(array_filter($unlocks, fn(array $r): bool => $r[0] !== 'pal'));
+    if ($pal) $unlocks[] = ['pal', $k, $pal['name'] . ' comes to live with you, a puzzle pal. ' . $pal['blurb']];
+    return $unlocks;
+}
+
+/** "This will open": a pal. */
+function rwh_mend_opens__puzzle_pals(array $lines, int $uid, array $loc, string $key): array
+{
+    $k = ppal_gift_key($loc, $key);
+    if ($k !== '' && !isset(ppal_found_map($uid)[$k])) $lines[] = 'a puzzle pal';
+    return $lines;
 }
 
 // ---------------- step 3: the Pal Book, shelf badges ----------------
@@ -575,9 +641,13 @@ function ppal_party_on(): bool
     return setting('ppal_party') === '1' && ppal_open();
 }
 
-/** Pals a gnome may take along (setting ppal_party_max, 1 to 3, default 2). */
-function ppal_party_max(): int
+/** Pals a gnome may take along (setting ppal_party_max, 1 to 3, default 2). In the rework: one, and two once the level opens it (LEVEL_UNLOCKS pals2). $u: whose, null = the signed-in gnome. */
+function ppal_party_max(int|array|null $u = null): int
 {
+    if (rw_on() && rw_fn('level_has')) {
+        $u = $u === null ? current_user() : ppal_user($u);
+        return $u && level_has($u, 'pals2') ? 2 : 1;
+    }
     $v = setting('ppal_party_max');
     return $v === '' ? 2 : max(1, min(3, (int)$v));
 }
@@ -620,7 +690,7 @@ function ppal_equipped(int|array $u, bool $reset = false): array
     try {
         if (!$uid || !ppal_can_party($row)) return [];
         foreach (q('SELECT pal_key, pic_id FROM ppal_found WHERE user_id = ? AND active = 1 AND status = \'home\' ORDER BY found_at, id', [$uid])->fetchAll() as $r) {
-            if (count($c[$uid]) >= ppal_party_max()) break;
+            if (count($c[$uid]) >= ppal_party_max($row)) break;
             $pic = ppal_pic((int)$r['pic_id']);
             $pal = $pic ? ppal_find_pal($pic, (string)$r['pal_key']) : null;
             if (!$pal) continue;
@@ -680,7 +750,7 @@ function ppal_set_active(array $u, string $key, bool $on): array
     }
     if ((string)$f['status'] !== 'home') return [false, $name . ' is out on a job.'];
     if ((int)$f['active'] === 1) return [true, $name . ' is already with you.'];
-    if ((int)q_val('SELECT COUNT(*) FROM ppal_found WHERE user_id = ? AND active = 1', [$uid]) >= ppal_party_max()) return [false, 'Your party is full (' . ppal_party_max() . '). Send a pal home first.'];
+    if ((int)q_val('SELECT COUNT(*) FROM ppal_found WHERE user_id = ? AND active = 1', [$uid]) >= ($max = ppal_party_max($u))) return [false, $max === 1 ? 'One pal walks with you for now. Send that one home first.' : 'Your party is full (' . $max . '). Send a pal home first.'];
     q("UPDATE ppal_found SET active = 1, eq_since = ?, eq_tick = ? WHERE user_id = ? AND pal_key = ? AND status = 'home'", [now(), gclock_tick_or_null($uid), $uid, $key]);
     ppal_party_reset();
     return [true, $name . ' comes along with you.'];
@@ -873,7 +943,7 @@ function ppal_spawn_refresh(array $u, int $extra = 0): int
         $day = gclock_my_date();
         $prevDay = (string)q_val('SELECT ppal_spawn_day FROM users WHERE id = ?', [$uid]);
         if ($extra <= 0 && $prevDay === $day) return 0;
-        $rel = ppal_releases($uid);
+        $rel = ppal_releases($uid, false);
         if (!$rel) return 0;
         if (ppal_spawn_prune($uid) > 0) ppal_spawns_reset();   // pals waiting where the gnome cannot go go back in the pool
         if ($extra <= 0 && q('UPDATE users SET ppal_spawn_day = ? WHERE id = ? AND (ppal_spawn_day IS NULL OR ppal_spawn_day <> ?)', [$day, $uid, $day])->rowCount() !== 1) return 0;   // a second tab got there first

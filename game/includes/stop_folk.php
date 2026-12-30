@@ -34,6 +34,8 @@ const STOP_BIOS = [
     'Curious' => 'Asks you all about the road and writes it down.', 'Dreamy' => 'Is usually thinking of somewhere else, often something lovely.', 'Sleepy' => 'Yawns a lot, but is rarely out of bed late.',
 ];
 const STOP_FRIEND_LEVELS = [[0, 'Stranger'], [3, 'Familiar face'], [8, 'Friend'], [15, 'Dear friend']];
+/** Hearts, 0 to 5: the points where each is full. The levels above end at heart 3. */
+const STOP_FRIEND_HEARTS = [3, 8, 15, 24, 36];
 
 /** Make the villagers of a stop (once). Returns how many exist. */
 function stop_folk_ensure(array $loc): int
@@ -64,13 +66,30 @@ function stop_folk_ensure(array $loc): int
     return (int)q_val('SELECT COUNT(*) FROM stop_folk WHERE location_id = ?', [(int)$loc['id']]);
 }
 
-/** The villagers at a stop. */
+/**
+ * The villagers at a stop. While places are mended (includes/folk_state.php): only the first of them until the place is whole, then everybody, and the one who was brought home.
+ */
 function stop_folk_of(array $loc, bool $presentOnly = false): array
 {
     stop_folk_ensure($loc);
+    $uid = mend_on_here() ? (int)((current_user() ?? [])['id'] ?? 0) : 0;
+    $crowd = $uid > 0 ? folk_crowd($uid, $loc) : 0;   // 0 = not our business
+    if ($crowd >= 999) folk_homecomer($loc, $uid);
     $all = q('SELECT * FROM stop_folk WHERE location_id = ? AND active = 1 ORDER BY slot', [(int)$loc['id']])->fetchAll();
+    if ($crowd > 0 && $crowd < 999) $all = array_slice($all, 0, $crowd);
     // 2.6.28: $presentOnly leaves out villagers who are away today (pictures, Villagers tab, panel); errand givers still use the full list so they stay stable
-    return $presentOnly ? array_values(array_filter($all, fn($f) => !gclock_npc_away('s' . (int)$f['id']) && !npc_cw_out('s' . (int)$f['id']))) : $all;
+    return $presentOnly ? array_values(array_filter($all, fn($f) => !stop_folk_away($f) && (!npc_cw_out('s' . (int)$f['id']) || folk_stays_here($f)))) : $all;
+}
+
+/** Is this villager visiting family today? Never the one who holds up an unmended place. */
+function stop_folk_away(array $folk): bool
+{
+    return gclock_npc_away('s' . (int)$folk['id']) && !folk_stays_here($folk);
+}
+
+function folk_stays_here(array $folk): bool
+{
+    return rw_fn('folk_stays') && folk_stays($folk);
 }
 
 /** One of the stop's villagers, picked by a seed (the same seed always gives the same one). */
@@ -83,6 +102,17 @@ function stop_pick_folk(int $uid, array $loc, string $seed): ?array
 function stop_friend_points(int $uid, int $folkId): int
 {
     return (int)q_val('SELECT points FROM stop_friend WHERE user_id = ? AND folk_id = ?', [$uid, $folkId]);
+}
+
+/** Fill the next heart of a villager. Returns the hearts now, 0 when they were all full. */
+function stop_friend_heart_up(int $uid, int $folkId): int
+{
+    require_once __DIR__ . '/friends.php';
+    $pts = stop_friend_points($uid, $folkId);
+    $h = friend_hearts($pts, STOP_FRIEND_HEARTS);
+    if ($h >= 5) return 0;
+    stop_friend_add($uid, $folkId, STOP_FRIEND_HEARTS[$h] - $pts);
+    return $h + 1;
 }
 
 /** [index, name, next at (or null)] for a points total. */
@@ -120,12 +150,17 @@ function stop_friend_add(int $uid, int $folkId, int $n): int
             if ($seed) { give_item($uid, $seed, 1); $extra = ' and a seed'; }
         }
         $name = (string)q_val('SELECT name FROM stop_folk WHERE id = ?', [$folkId]);
-        if (session_status() === PHP_SESSION_ACTIVE) flash('💛 ' . $name . ' counts you a ' . STOP_FRIEND_LEVELS[$lvl][1] . ' now, and gives you ' . $coins . ' ' . setting('currency_name') . $extra . '!');
+        if (session_status() === PHP_SESSION_ACTIVE) flash((rw_on() ? '❤️ ' : '💛 ') . $name . ' counts you a ' . STOP_FRIEND_LEVELS[$lvl][1] . ' now, and gives you ' . $coins . ' ' . setting('currency_name') . $extra . '!');
     }
     return (int)$row['points'];
 }
 
 // ---------------------------------------------------------------- chat
+
+function mend_on_here(): bool
+{
+    return rw_fn('mend_on') && mend_on();
+}
 
 /** The line a villager says today, from stop_chat.txt: the most specific line that fits the time, season, weather and personality. */
 function stop_chat_line(array $u, array $loc, array $folk): string
@@ -133,6 +168,7 @@ function stop_chat_line(array $u, array $loc, array $folk): string
     // 2.9.90 rebuild the area (plan section 9): the stop's mender talks about the Repairs bar (includes/repair_leads.php); '' = the line below as before
     if (setting('repair_leads_on') === '1' && setting('stop_marks_open') === '1' && function_exists('rb_fn') && rb_fn('repair_leads', 'lead_stop_line')
         && ($lead = lead_stop_line((int)$u['id'], $loc, $folk)) !== '') return $lead;
+    if (rw_fn('folk_line') && mend_on_here() && ($own = folk_line((int)$u['id'], $folk, folk_state($folk, (int)$u['id']))) !== '') return '“' . $own . '”';
     static $lines = null;
     if ($lines === null) $lines = stops_file_rows('stop_chat.txt');
     $now = stop_now($loc);
@@ -157,7 +193,7 @@ function stop_chat(array $u, array $loc, int $folkId, ?string $lineText = null):
     $uid = (int)$u['id'];
     $folk = q_one('SELECT * FROM stop_folk WHERE id = ? AND location_id = ? AND active = 1', [$folkId, (int)$loc['id']]);
     if (!$folk) return [false, 'Nobody by that name is here.'];
-    if (gclock_npc_away('s' . $folkId)) return [false, $folk['name'] . ' is away today (visiting family). Try again after you sleep.'];
+    if (stop_folk_away($folk)) return [false, $folk['name'] . ' is away today (visiting family). Try again after you sleep.'];
     $today = gclock_my_date();
     stop_friend_ensure($uid, $folkId);
     $line = npc_icon($folk['species']) . ' ' . $folk['name'] . ': ' . ($lineText ?? stop_chat_line($u, $loc, $folk));
@@ -189,7 +225,7 @@ function stop_gift(array $u, array $loc, int $folkId, int $itemId): array
     if (!$folk) return [false, 'Nobody by that name is here.'];
     $item = q_one("SELECT * FROM items WHERE id = ? AND tradable = 1 AND category NOT IN ('tool', 'broken')", [$itemId]);
     if (!$item) return [false, 'Pick something to give.'];
-    if (gclock_npc_away('s' . $folkId)) return [false, $folk['name'] . ' is away today (visiting family). Try again after you sleep.'];
+    if (stop_folk_away($folk)) return [false, $folk['name'] . ' is away today (visiting family). Try again after you sleep.'];
     $today = gclock_my_date();
     stop_friend_ensure($uid, $folkId);
     db()->beginTransaction();
@@ -243,7 +279,7 @@ function stop_errand_givers(array $loc): array
 function stop_errand_offer(array $u, array $loc, array $folk): ?array
 {
     $uid = (int)$u['id'];
-    if (gclock_npc_away('s' . (int)$folk['id'])) return null;   // 2.6.28: away today: no errand
+    if (stop_folk_away($folk)) return null;   // 2.6.28: away today: no errand
     $today = gclock_my_date();
     $taken = q_one('SELECT * FROM stop_errands WHERE user_id = ? AND folk_id = ? AND offered_day = ?', [$uid, (int)$folk['id'], $today]);
     if ($taken) return ['taken' => $taken];
@@ -355,6 +391,10 @@ function stop_errand_drop(array $u, int $errandId): array
 /** v2.5.37: the v3 art of a stop villager: $dir 'sprite' (4 frames of 64 x 96, first is the idle) or 'portrait' (80 x 100). Three looks per species, picked by the villager. Returns a path under the app or ''. */
 function stop_folk_art(array $folk, string $dir): string
 {
+    if ((int)($folk['slot'] ?? 0) === 90 && isset($folk['location_id']) && rw_fn('folk_state_loc') && mend_on_here() && ($loc = folk_state_loc((int)$folk['location_id']))) {   // FOLK_HOME_SLOT: the face the story gave them
+        $rel = 'assets/img/folk/' . $dir . '/' . mend_home($loc)['art'] . '.png';
+        if (is_file(APP_ROOT . '/' . $rel)) return $rel;
+    }
     $sp = strtolower(trim((string)$folk['species']));
     $sp = $sp === 'mouse' ? 'field-mouse' : str_replace(' ', '-', $sp);
     $rel = 'assets/img/folk/' . $dir . '/folk-' . $sp . '-' . (1 + crc32('look|' . (int)$folk['id'] . $folk['name']) % 3) . '.png';
