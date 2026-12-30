@@ -70,7 +70,7 @@ function page_header(string $title, bool $admin = false): void
 <?php endif; /* 2.6.41: the living scenes of the logged-out front page */ ?>
 <?php if ($admin): ?><link rel="stylesheet" href="<?= e(url('assets/admin.css?v=' . APP_VERSION)) ?>"><script src="<?= e(url('assets/admin.js?v=' . APP_VERSION)) ?>" defer></script><?php endif; /* v1.6.3: admin look and menu, admin pages only */ ?>
 <?php if (isset($_GET['pfdebug']) || isset($_COOKIE['pfdbg'])): ?><script src="<?= e(url('assets/pfdebug.js?v=' . APP_VERSION)) ?>"></script><?php endif; /* 2.6.81: debug log for "End turn reloads", only with ?pfdebug=1 (cookie), assets/pfdebug.js */ ?>
-<?php if (!$admin && $u && !$onboarding && dock_on($u)): ?><link rel="stylesheet" href="<?= e(url('assets/dock.css?v=' . APP_VERSION)) ?>"<?= dock_port_on($u) ? '' : ' media="not all and (orientation: portrait) and (max-width: 599px)"' ?>><script src="<?= e(url('assets/dock.js?v=' . APP_VERSION)) ?>" defer></script><script src="<?= e(url('assets/fullscreen.js?v=' . APP_VERSION)) ?>" defer></script>
+<?php if (!$admin && $u && !$onboarding && dock_on($u)): ?><link rel="stylesheet" href="<?= e(url('assets/dock.css?v=' . APP_VERSION)) ?>"<?= dock_port_on($u) ? '' : ' media="not all and (orientation: portrait) and (max-width: 599px)"' ?>><script src="<?= e(url('assets/dock.js?v=' . APP_VERSION)) ?>" defer></script><?php if (!rw_on()): /* the app is full screen by itself */ ?><script src="<?= e(url('assets/fullscreen.js?v=' . APP_VERSION)) ?>" defer></script><?php endif; ?>
 <?php endif; /* nav dock: only when the setting nav_dock is on for this viewer (admins first); CSS shows it in landscape and on portrait phones (dock.css) */ ?>
 <script src="<?= e(url('assets/early.js?v=' . APP_VERSION)) ?>"></script>
 <script src="<?= e(url('assets/site.js?v=' . APP_VERSION)) ?>" defer></script>
@@ -129,8 +129,9 @@ function page_header(string $title, bool $admin = false): void
 <?php if (!$admin && $u && !$onboarding) echo layout_rb_assets(); /* 2.9.90 rebuild the area: actfx.css / crate.css / rebuild.css and actfx.js, each when its file is there and its switch is on */ ?>
 <?php if (!$admin && $u) echo rw_assets_html($page); /* the rework's css and js (RW_ASSETS in rework.php), last so they win */ ?>
 </head>
-<body class="<?= $admin ? 'admin' : 'game' ?><?= !$admin && $u && !$onboarding && dock_on($u) ? ' dock-on' . (dock_port_on($u) ? '' : ' dock-noport') : '' ?>"<?= $admin ? '' : ' data-area="' . e(page_area($page)) . '"' ?><?= !$admin && (in_array($page, AJAX_PAGES, true) || !empty($GLOBALS['AJAX_PAGE'])) ? ' data-ajax' : '' ?>>
-<a class="skip" href="#main">Skip to content</a>
+<body class="<?= $admin ? 'admin' : 'game' ?><?= !$admin && $u && !$onboarding && dock_on($u) ? ' dock-on' . (dock_port_on($u) ? '' : ' dock-noport') . dock_rail_class($page) : '' ?>"<?= $admin ? '' : ' data-area="' . e(page_area($page)) . '"' ?><?= !$admin && (in_array($page, AJAX_PAGES, true) || !empty($GLOBALS['AJAX_PAGE'])) ? ' data-ajax' : '' ?>>
+<?php if (!$admin && $u && !$onboarding && dock_on($u) && dock_rail_on()): /* not deferred: the rail's room is there from the first frame */ ?><script src="<?= e(url('assets/rail-early.js?v=' . APP_VERSION)) ?>"></script>
+<?php endif; ?><a class="skip" href="#main">Skip to content</a>
 <header class="banner"><div class="bannerin">
   <a class="logo" href="<?= e(url($admin ? 'admin/index.php' : 'index.php')) ?>"><?= e($site) ?><?= $admin ? ' <small>Admin</small>' : '' ?></a>
   <span class="tagline"><?= e(setting('site_tagline')) ?></span>
@@ -521,7 +522,7 @@ function page_footer(): void
   <button type="button" class="menubtn more" aria-controls="sidenav" aria-expanded="false"><span aria-hidden="true">☰</span>More<?php if (msg_unread((int)$u['id'])): ?><b class="barpip bang" role="img" aria-label="New message">!</b><?php endif;   // v2.6.37 ?></button>
 </nav>
 <?php endif; ?>
-<footer>&copy; <?= gmdate('Y') ?> <?= e(setting('site_name')) ?> · v<?= e(APP_VERSION) ?> · <a href="<?= e(url('guide.php')) ?>">How to play</a> · <a href="<?= e(url('page.php?p=rules')) ?>">Rules</a> · <a href="<?= e(url('page.php?p=privacy')) ?>">Privacy</a><?php if (preg_match('~^https://~i', setting('vote_url'))) echo ' · <a href="' . e(setting('vote_url')) . '" target="_blank" rel="noopener">Vote for us</a>'; ?><?php if (!$u || $inAdmin) echo ' ' . theme_toggle('th-foot');   // v1.6.5: logged-out pages and admin get the switch here (players have it in the menu) ?></footer>
+<?php if (!rw_on() || $inAdmin || !$u): /* the rework has no footer: Settings holds what it linked to */ ?><footer>&copy; <?= gmdate('Y') ?> <?= e(setting('site_name')) ?> · v<?= e(APP_VERSION) ?> · <a href="<?= e(url('guide.php')) ?>">How to play</a> · <a href="<?= e(url('page.php?p=rules')) ?>">Rules</a> · <a href="<?= e(url('page.php?p=privacy')) ?>">Privacy</a><?php if (preg_match('~^https://~i', setting('vote_url'))) echo ' · <a href="' . e(setting('vote_url')) . '" target="_blank" rel="noopener">Vote for us</a>'; ?><?php if (!$u || $inAdmin) echo ' ' . theme_toggle('th-foot');   // v1.6.5: logged-out pages and admin get the switch here (players have it in the menu) ?></footer><?php endif; ?>
 </body>
 </html>
 <?php
@@ -608,6 +609,10 @@ function nav_sheet(array $u, string $page): string
 {
     $uid = (int)$u['id'];
     [$groups, $b] = nav_groups($u, $page);   // the dock reads the same groups (includes/dock.php)
+    if (rw_on()) {   // the rework's menus; Hovel and Settings have their own places in this sheet
+        $groups = dock_nav($groups, $u);
+        if (isset($groups['Explore'])) $groups['You'] = array_values(array_filter($groups['You'], fn(array $t): bool => !in_array($t[4] ?? '', ['hovel', 'account'], true)));
+    }
     require_once __DIR__ . '/messages.php';   // v2.6.37: a reply from the game keeper puts a yellow ! on Together (asked fresh on every page, not with the 60 s badges)
     $tile = function (string $file, string $icon, string $label, string $badge = '', string $slug = '') use ($page): string {
         $cur = $page . (isset($_GET['tab']) && $_GET['tab'] === 'craft' ? '?tab=craft' : '');

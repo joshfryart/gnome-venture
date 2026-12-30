@@ -392,7 +392,7 @@ body.dock-on .cbed { cursor: pointer; }
 .dockroot .dk-msg { position: fixed; right: 6px; bottom: calc(var(--dock-h, 106px) * .2); z-index: 46; width: 40px; height: 40px; padding: 0; border: 2px solid #2a1a10; border-radius: 50%; background: #f2e4c0; display: none; align-items: center; justify-content: center; pointer-events: auto; cursor: pointer; }
 .dockroot .dk-msg img { width: 24px; height: 24px; image-rendering: pixelated; }
 .dockroot .dk-msg .dk-msgn { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: #a8241f; color: #fff; font: 700 11px/18px system-ui, sans-serif; text-align: center; }
-.dockroot .dk-msgpop { position: fixed; right: 8px; bottom: calc(var(--dock-h, 106px) + 6px); z-index: 47; width: min(440px, calc(100vw - 16px)); max-height: calc(100dvh - var(--dock-h, 106px) - 20px); display: none; flex-direction: column; background: var(--surface, #3d2a1c); color: var(--ink, #f2e4c0); border: 3px solid #2a1a10; box-shadow: 0 4px 18px rgba(0, 0, 0, .4); pointer-events: auto; }
+.dockroot .dk-msgpop { position: fixed; right: 8px; bottom: calc(var(--dock-h, 106px) + 6px); z-index: 47; width: min(440px, calc((100vw - var(--rail-l, 0px)) - 16px)); max-height: calc(100dvh - var(--dock-h, 106px) - 20px); display: none; flex-direction: column; background: var(--surface, #3d2a1c); color: var(--ink, #f2e4c0); border: 3px solid #2a1a10; box-shadow: 0 4px 18px rgba(0, 0, 0, .4); pointer-events: auto; }
 .dockroot .dk-msgpop.dk-on { display: flex; }
 .dockroot .dk-msgpop header { display: flex; align-items: center; justify-content: space-between; padding: 4px 10px; border-bottom: 1px solid var(--line, #6a4a30); font-weight: 700; flex: none; }
 .dockroot .dk-msgpop header button { min-width: 36px; min-height: 36px; background: none; border: 0; color: inherit; font-size: 18px; cursor: pointer; }
@@ -401,7 +401,7 @@ body.dock-on .cbed { cursor: pointer; }
 .dockroot .dk-msgpop .mlwhen { opacity: .7; margin-left: 4px; }
 @media (orientation: landscape), (orientation: portrait) and (max-width: 599px) { .dockroot.dk-has .dk-msg { display: flex; } }
 /* v2.8.68: the bell glows and the newest message shows beside it for a few seconds */
-.dockroot .dk-note { position: fixed; right: 54px; bottom: calc(var(--dock-h, 106px) * .2 + 2px); z-index: 46; max-width: min(380px, calc(100vw - 70px)); padding: 6px 10px; border: 2px solid #2a1a10; border-radius: 8px; background: #f2e4c0; color: #2a1a10; font: 600 13px/1.3 system-ui, sans-serif; text-align: left; opacity: 0; transform: translateX(10px); pointer-events: none; transition: opacity .4s ease, transform .4s ease; display: none; }
+.dockroot .dk-note { position: fixed; right: 54px; bottom: calc(var(--dock-h, 106px) * .2 + 2px); z-index: 46; max-width: min(380px, calc((100vw - var(--rail-l, 0px)) - 70px)); padding: 6px 10px; border: 2px solid #2a1a10; border-radius: 8px; background: #f2e4c0; color: #2a1a10; font: 600 13px/1.3 system-ui, sans-serif; text-align: left; opacity: 0; transform: translateX(10px); pointer-events: none; transition: opacity .4s ease, transform .4s ease; display: none; }
 @media (orientation: landscape), (orientation: portrait) and (max-width: 599px) { .dockroot .dk-note { display: block; } }
 .dockroot .dk-note.dk-in { opacity: 1; transform: none; pointer-events: auto; cursor: pointer; }
 .dockroot .dk-msg.dk-glow { animation: dkglow 1.2s ease-in-out 5; }
@@ -448,7 +448,7 @@ body.dock-on .cbed { cursor: pointer; }
 
 /* dock layout, landscape: the puzzle fight is two columns, the board on the left and the bars, tips, buttons and your hand on the right (the portrait column left the board no height at all) */
 @media (orientation: landscape) and (max-height: 520px) {
-  body.dock-on #pfight.pf-v1, body.dock-on .pfight.pf-v1 { width: min(100vw, 880px); display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); grid-auto-rows: min-content; column-gap: 8px; align-content: center; }
+  body.dock-on #pfight.pf-v1, body.dock-on .pfight.pf-v1 { width: min((100vw - var(--rail-l, 0px)), 880px); display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); grid-auto-rows: min-content; column-gap: 8px; align-content: center; }
   body.dock-on #pfight.pf-v1 > *, body.dock-on .pfight.pf-v1 > * { grid-column: 2; }
   body.dock-on #pfight.pf-v1 > .pfv-bwrap, body.dock-on #pfight.pf-v1 > .pfb-board, body.dock-on .pfight.pf-v1 > .pfv-bwrap, body.dock-on .pfight.pf-v1 > .pfb-board { grid-column: 1; grid-row: 1 / span 12; align-self: stretch; min-height: 240px; }
   body.dock-on #pfight.pf-v1 > .pfb-board, body.dock-on .pfight.pf-v1 > .pfb-board { max-height: 340px; }
@@ -465,7 +465,7 @@ body.dock-on .cbed { cursor: pointer; }
 .dockroot .dk-msg { transition: none; }
 body.dock-rail .dockroot .dk-msg { bottom: 42px; }
 @media (orientation: landscape) and (max-height: 520px) {
-  body.dock-on #pfv-pre.pfv-fit { width: min(100vw, 820px); }
+  body.dock-on #pfv-pre.pfv-fit { width: min((100vw - var(--rail-l, 0px)), 820px); }
 }
 
 /* dock layout, landscape: Wander's heading and its status chip share one row */
@@ -507,8 +507,8 @@ body.dock-rail .dockroot .dk-msg { bottom: 42px; }
 /* the fight stage (pfight_stage, the Trail's Wander fight in a pop-up): in the dock layout it is the same two-column screen as the plain fight, full width above the rail, and looks the same before and after its script has run (the stage's own geometry was cutting the hand off at the right and flashed at every End turn) */
 @media (orientation: landscape) and (max-height: 520px) {
   body.dock-on dialog.trailpop.pfst { position: fixed; left: 0; top: 0; right: 0; bottom: var(--dock-h, 0px); width: auto; height: auto; }   /* anchored to both edges, not sized in dvh: the browser's address bar hiding and showing must not resize it */
-  body.dock-on dialog.trailpop.pfst #pfight.pf-v1, body.dock-on dialog.trailpop.pfst #pfight.pf-v1.pfv-fit, body.dock-on dialog.trailpop.pfst .pfight.pf-v1, body.dock-on dialog.trailpop.pfst .pfight.pf-v1.pfv-fit { position: fixed; top: 0; bottom: var(--dock-h, 0px); left: 50%; right: auto; width: min(100vw, 880px); transform: translateX(-50%); display: grid; }
-  body.dock-on dialog.trailpop.pfst #pfv-pre.pfv-fit { position: fixed; top: 0; bottom: var(--dock-h, 0px); left: 50%; right: auto; width: min(100vw, 820px); transform: translateX(-50%); }
+  body.dock-on dialog.trailpop.pfst #pfight.pf-v1, body.dock-on dialog.trailpop.pfst #pfight.pf-v1.pfv-fit, body.dock-on dialog.trailpop.pfst .pfight.pf-v1, body.dock-on dialog.trailpop.pfst .pfight.pf-v1.pfv-fit { position: fixed; top: 0; bottom: var(--dock-h, 0px); left: 50%; right: auto; width: min((100vw - var(--rail-l, 0px)), 880px); transform: translateX(-50%); display: grid; }
+  body.dock-on dialog.trailpop.pfst #pfv-pre.pfv-fit { position: fixed; top: 0; bottom: var(--dock-h, 0px); left: 50%; right: auto; width: min((100vw - var(--rail-l, 0px)), 820px); transform: translateX(-50%); }
 }
 
 .dockroot .dk-pc.dk-plate img.dk-pt{width:14px;height:14px;flex:none;image-rendering:pixelated}
@@ -1546,7 +1546,7 @@ body.dock-on .vunmetline { margin: 6px 0; }
 /* v2.8.18: Garden, landscape dock: the garden and the "Pick a square" panel sit side by side and never push the page sideways; the squares shrink to leave the panel 250 px */
 @media (orientation: landscape) {
   body.dock-on .gardenwrap { grid-template-columns: auto minmax(0, 250px); max-width: 100%; gap: 0 10px; }
-  body.dock-on .gardenwrap .yard:not(.mini) { --cell: min(46px, calc((100vw - 48px - 250px - 40px) / var(--cw, 12))); }
+  body.dock-on .gardenwrap .yard:not(.mini) { --cell: min(46px, calc(((100vw - var(--rail-l, 0px)) - 48px - 250px - 40px) / var(--cw, 12))); }
   body.dock-on .gardenwrap > .panel.box { width: auto; max-width: 250px; min-width: 0; padding: 8px 10px; font-size: 12px; line-height: 1.3; overflow-wrap: anywhere; text-align: left; }
   body.dock-on .gardenwrap > .panel.box h3 { font-size: 14px; margin: 0 0 4px; text-align: left; }
   body.dock-on .gardenwrap > .panel.box p, body.dock-on .gardenwrap > .panel.box div { text-align: left; margin-top: 2px; margin-bottom: 2px; }
@@ -1580,7 +1580,7 @@ body.dock-on .vunmetline { margin: 6px 0; }
   body.dock-on .gardenwrap { grid-template-columns: max-content minmax(0, 290px); justify-content: start; gap: 0 8px; }
   body.dock-on .gardenwrap > div:first-child { align-items: flex-start; }
   body.dock-on .gardenwrap .yardwrap { margin-left: 0; margin-right: 0; }
-  body.dock-on .gardenwrap .yard:not(.mini) { --cell: min(46px, calc((100vw - 48px - 290px - 24px) / var(--cw, 12)), calc((100vh - var(--dock-h, 106px) - 120px) / var(--ch, 4))); }
+  body.dock-on .gardenwrap .yard:not(.mini) { --cell: min(46px, calc(((100vw - var(--rail-l, 0px)) - 48px - 290px - 24px) / var(--cw, 12)), calc((100vh - var(--dock-h, 106px) - 120px) / var(--ch, 4))); }
   body.dock-on .gardenwrap > .panel.box { max-width: 290px; }
   body.dock-on .gardenwrap > .legend { text-align: left; }
 }
@@ -1608,14 +1608,14 @@ body:has(.dk-fs) .gvfs { display: none !important; }
 }
 /* 2.8.59: the Library's question, landscape: the popover is wide and stops above the dock, so the question and its answers (side by side) fit without scrolling under the dock */
 @media (orientation: landscape) {
-  body.dock-on dialog.hubpop:has(.quizbox) .pickbox { width: min(720px, calc(100vw - 16px)); max-width: none; max-height: calc(100dvh - var(--dock-h, 106px) - 6px); overflow-y: auto; align-self: flex-start; margin-top: 4px; }
+  body.dock-on dialog.hubpop:has(.quizbox) .pickbox { width: min(720px, calc((100vw - var(--rail-l, 0px)) - 16px)); max-width: none; max-height: calc(100dvh - var(--dock-h, 106px) - 6px); overflow-y: auto; align-self: flex-start; margin-top: 4px; }
   body.dock-on dialog.hubpop:has(.quizbox) { align-items: flex-start; place-items: start center; }
   body.dock-on dialog.hubpop .quizbox .evicon { display: none; }
   body.dock-on dialog.hubpop .quizbox .evbtns { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
 }
 /* v2.8.37: the Gather popover on the Trail, landscape: the big tool cards go (the tool belt buttons gather with the same post), the popover takes the screen's width, picture left, belt and finds right */
 @media (orientation: landscape) {
-  body.dock-on dialog#hubpop-tgather .pickbox { width: calc(100vw - 16px); max-width: none; }
+  body.dock-on dialog#hubpop-tgather .pickbox { width: calc((100vw - var(--rail-l, 0px)) - 16px); max-width: none; }
   body.dock-on #hubpop-tgather .gx.gatherbox { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 4px 12px; align-items: start; }
   body.dock-on #hubpop-tgather .gx.gatherbox > .gx-hero { grid-column: 1; grid-row: 1 / span 8; margin: 0; }
   body.dock-on #hubpop-tgather .gx.gatherbox > :not(.gx-hero) { grid-column: 2; min-width: 0; margin-block: 0; }
@@ -1975,7 +1975,7 @@ body.dock-on:has(#pfight.pf-v1, #pfi:not([hidden])) .dockroot .dk-msg { display:
    .dk-msgpop, so its text is the size written here on every screen. Tab row fixed, the body scrolls. Cards are read only; rows (44 px, a chevron) are tappable;
    a row that wants a tap now has a gold left edge. Nothing under 11 px. */
 .dockroot .dk-sheet { --sh-bg: #2c1d12; --sh-card: #3a281a; --sh-line: #6b4a2b; --sh-ol: #1b110a; --sh-fg: #f2e4c0; --sh-mu: #c9a96a; --sh-gold: #ffcf6a; --sh-amber: #ffb84a;
-  position: fixed; left: 0; right: 0; margin: 0 auto; bottom: calc(var(--dock-h, 106px) + env(safe-area-inset-bottom, 0px) + 6px); z-index: 47; width: min(640px, calc(100vw - 16px));
+  position: fixed; left: 0; right: 0; margin: 0 auto; bottom: calc(var(--dock-h, 106px) + env(safe-area-inset-bottom, 0px) + 6px); z-index: 47; width: min(640px, calc((100vw - var(--rail-l, 0px)) - 16px));
   max-height: calc(100dvh - var(--dock-h, 106px) - env(safe-area-inset-bottom, 0px) - 12px); display: flex; flex-direction: column; box-sizing: border-box;
   background: var(--sh-bg); color: var(--sh-fg); border: 3px solid var(--sh-ol); box-shadow: 0 0 0 2px var(--sh-line) inset, 0 6px 20px rgba(0, 0, 0, .5); pointer-events: auto;
   font: 600 13px/1.3 var(--font, system-ui, sans-serif); user-select: text; -webkit-user-select: text; }
@@ -2224,7 +2224,7 @@ body.dock-on .dockroot.dk-small .dk-pc .dk-chip { white-space: nowrap; padding: 
   .dockroot.dk-port .dk-pc.dk-plate.dk-pt .dk-in > span:nth-child(n+3) { flex-direction: row; align-items: center; gap: 3px; }
   .dockroot.dk-port .dk-pc.dk-plate.dk-pt .dk-in b { font-size: 11px; line-height: 1.1; }
   .dockroot.dk-port .dk-pc.dk-plate.dk-pt progress { width: 100%; height: 6px; margin: 0; }
-  .dockroot.dk-port .dk-sheet { width: calc(100vw - 16px); max-height: calc(100dvh - var(--dock-h, 134px) - env(safe-area-inset-bottom, 0px) - env(safe-area-inset-top, 0px) - 16px); }
+  .dockroot.dk-port .dk-sheet { width: calc((100vw - var(--rail-l, 0px)) - 16px); max-height: calc(100dvh - var(--dock-h, 134px) - env(safe-area-inset-bottom, 0px) - env(safe-area-inset-top, 0px) - 16px); }
   .dockroot.dk-port .dk-cols.dk-c2, .dockroot.dk-port .dk-cols.dk-c3, .dockroot.dk-port .dk-cols.dk-c3.dk-now, .dockroot.dk-port .dk-foe, .dockroot.dk-port .dk-foe.dk-nopic { grid-template-columns: minmax(0, 1fr); }
   .dockroot.dk-port .dk-stab:not(.dk-sx) { flex: 1 1 auto; justify-content: center; padding: 0 6px; white-space: normal; text-align: center; }
 }
