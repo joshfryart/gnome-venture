@@ -389,6 +389,7 @@ function encounter_creature(array $enc): ?array
 function learner_creature(array $u, ?array $c, string $land, int $level, string $region = ''): ?array
 {
     if (!$c) return $c;
+    if (rw_on() && $c['size'] === 'boss' && (int)$c['level'] > (int)$u['level']) $c = pick_creature($land, $level, false, false, 0, $region) ?? $c;   // a roaming boss is never above your level
     require_once __DIR__ . '/pfight_game.php';
     return pf_learner_creature($u, $c, $land, $level, $region);
 }
@@ -412,6 +413,7 @@ function pick_creature(string $land, int $level, bool $allowBoss = true, bool $f
     if ($region !== '') {
         require_once __DIR__ . '/pfdeck.php';
         $inRegion = array_values(array_filter($all, fn($c) => pfd_creature_in_region((string)$c['slug'], $region)));
+        if (pfd_rw()) return pick_creature_region($inRegion ?: $all, $land, $level, $allowBoss, $cap);
         if (count($inRegion) < count($all)) {
             if ($pick = pick_creature_from($inRegion, $land, $level, $allowBoss, $full, $cap, true)) return $pick;
             $rolled = $allowBoss && (bool)array_filter($inRegion, fn($c) => $c['size'] === 'boss' && ($c['landscapes'] === 'any' || in_array($land, array_map('trim', explode(',', $c['landscapes'])), true)) && (int)$c['level'] <= $level + 8);   // 2.7.06: the 6% boss roll was made in the region pass already: no second roll in the fallback
@@ -419,6 +421,43 @@ function pick_creature(string $land, int $level, bool $allowBoss = true, bool $f
         }
     }
     return pick_creature_from($all, $land, $level, $allowBoss, $full, $cap);
+}
+
+/**
+ * The five regions: a creature of the region 3 levels under to 1 over the place, that lives on this land. If there is none: 6 under to 2 over, then the rest of the region at the first band,
+ * then the strongest of the region below it, grown to the level. A boss (6 in 100) is never above the place. $all = the region's creatures.
+ */
+function pick_creature_region(array $all, string $land, int $level, bool $allowBoss, int $cap): ?array
+{
+    $here = fn(array $c): bool => $c['landscapes'] === 'any' || in_array($land, array_map('trim', explode(',', $c['landscapes'])), true);
+    $band = fn(array $rows, int $lo, int $hi): array => array_values(array_filter($rows, fn($c) => (int)$c['level'] >= $lo && (int)$c['level'] <= ($cap > 0 ? min($cap, $hi) : $hi)));
+    $ord = array_values(array_filter($all, fn($c) => $c['size'] !== 'boss')); $local = array_values(array_filter($ord, $here));
+    $bosses = $allowBoss ? $band(array_values(array_filter($all, fn($c) => $c['size'] === 'boss' && $here($c))), 1, $level) : [];
+    if ($bosses && random_int(1, 100) <= 6 && ($b = road_pick($bosses, 'cr', 'slug'))) return (int)$b['level'] < $level ? scale_creature($b, $level) : $b;
+    foreach ([[$local, 3, 1], [$local, 6, 2], [$ord, 3, 1]] as [$rows, $down, $up]) {
+        if ($pick = road_pick($band($rows, $level - $down, $level + $up), 'cr', 'slug')) return $pick;
+    }
+    $below = $band($local, 1, $level) ?: $band($ord, 1, $level) ?: $ord;
+    if (!$below) return null;
+    usort($below, fn($a, $b) => abs((int)$a['level'] - $level) <=> abs((int)$b['level'] - $level));
+    return (int)$below[0]['level'] < $level ? scale_creature($below[0], $level) : $below[0];
+}
+
+/** The five regions: may the gnome walk away from this creature before the fight? Only from a boss met on the road (any other creature lets you run). */
+function fight_can_back_away(array $exp, array $enc): bool
+{
+    if (!rw_on() || ($enc['type'] ?? '') !== 'creature' || !empty($enc['pf']) || in_array($exp['kind'] ?? 'walk', ['lair', 'delve'], true)) return false;
+    return (encounter_creature($enc)['size'] ?? '') === 'boss';
+}
+
+/** Back away from a roaming boss: it costs nothing and the walk goes on. False when it is too late or not that kind of creature. */
+function fight_back_away(array &$exp): bool
+{
+    $enc = json_decode((string)($exp['encounter'] ?? ''), true);
+    if (!is_array($enc) || !fight_can_back_away($exp, $enc)) return false;
+    exp_log($exp, '👣 You step back, one foot at a time. The ' . encounter_creature($enc)['name'] . ' watches you go.');
+    $exp['encounter'] = null;
+    return true;
 }
 
 /** pick_creature on a given list of creature rows (the region has already been applied). $strict: null when no creature of the list is in the level band (the caller then picks from the whole list). */
@@ -1042,6 +1081,25 @@ function creature_drop_open(array $dr, string $region, int $level): bool
     return true;
 }
 
+/** The five regions: what golden drops can be (gold_drop). */
+const GOLD_DROPS = ['golden-talon', 'jade-eye', 'desert-gem', 'toad-jewel', 'pearl', 'marsh-pearl', 'sky-talon'];
+const RARE_DROP_MAX = 4;    // a drop of this chance or less is a rare one
+const RARE_DROP_PLUS = 6;   // from the level of 'rare_drops' it comes this much more often
+const GOLD_DROP_PCT = 4;    // from the level of 'gold_drops' a won fight gives one of GOLD_DROPS this often
+
+/** The chance of one drop row for this gnome, before luck. */
+function creature_drop_chance(array $u, array $dr): int
+{
+    return (int)$dr['chance'] + (rw_fn('level_has') && (int)$dr['chance'] <= RARE_DROP_MAX && level_has($u, 'rare_drops') ? RARE_DROP_PLUS : 0);
+}
+
+/** From level 89 a won fight sometimes gives a golden thing: its item id, or 0. */
+function gold_drop(array $u): int
+{
+    if (!rw_fn('level_has') || !level_has($u, 'gold_drops') || random_int(1, 100) > GOLD_DROP_PCT) return 0;
+    return (int)item_id_by_slug(GOLD_DROPS[array_rand(GOLD_DROPS)]);
+}
+
 /** 2.7.01: [min, max] Petals a win over this creature gives (data/pf_creatures.txt; [0, 0] for a creature the file does not list). */
 function creature_petal_range(array $c): array
 {
@@ -1097,7 +1155,7 @@ function win_fight(array $u, array &$exp, array $c, bool $peaceful, bool $full =
         foreach (q('SELECT * FROM creature_drops WHERE creature_id = ?', [$c['id']])->fetchAll() as $dr) {
             if (!creature_drop_open($dr, $dropReg, (int)$c['level'])) continue;
             if ($peaceful && !in_array($dr['special'], ['seed', 'guide'], true)) continue;
-            if (random_int(1, 100) > min(100, (int)$dr['chance'] + $luckBonus + (int)($ps['spoils'] ?? 0))) continue;
+            if (random_int(1, 100) > min(100, creature_drop_chance($u, $dr) + $luckBonus + (int)($ps['spoils'] ?? 0))) continue;
             if ($dr['special'] === 'seed') {
                 unset($GLOBALS['gv_last_seed_id']);
                 $sLog = give_local_seed($u, $scene);
@@ -1119,6 +1177,12 @@ function win_fight(array $u, array &$exp, array $c, bool $peaceful, bool $full =
                 $loot[] = ['name' => (string)q_val('SELECT name FROM items WHERE id = ?', [$dr['item_id']]), 'qty' => (int)$qty, 'img' => (string)(item_art_map()['id'][(int)$dr['item_id']] ?? '')];
             }
         }
+    }
+    if (!$peaceful && $pct >= 100 && ($gid = gold_drop($u))) {
+        $gname = (string)q_val('SELECT name FROM items WHERE id = ?', [$gid]);
+        give_item($uid, $gid, 1);
+        exp_log($exp, '🎁 Something golden falls: ' . $gname);
+        $loot[] = ['name' => $gname, 'qty' => 1, 'img' => (string)(item_art_map()['id'][$gid] ?? '')];
     }
     if ($peaceful && $full) {   // puzzle combat Charm: the species' gift (pfight_data.php PF_GIFT; a Bloomcaller gets the rarer one), else its likeliest drop
         require_once __DIR__ . '/pfight_data.php';

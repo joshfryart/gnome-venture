@@ -139,8 +139,8 @@ const PFB_ABIL = [
     'venom-trail' => ['E', 'reptile', 0, [], 'Venom trail', 'Where its piece leaves is venom 2 rounds; a piece there costs 3% health a round'],
     'venom-long' => ['E', 'reptile', 1, ['vrnds' => 3, 'vpoison' => 1], 'Long venom', 'Where its piece leaves is venom 3 rounds; a piece there costs 1.5% health each'],
     'two-turns' => ['E', 'boss', 0, [], 'Two turns', 'It also shows the piece it plays next round; that piece is forced'],
-    'drain1' => ['N', 'drain', 1, ['pct' => 0.25], 'Drain', 'A hit that lands heals it by a quarter of the damage'],
-    'drain2' => ['N', 'drain', 2, ['pct' => 0.5], 'Drain', 'A hit that lands heals it by half of the damage'],
+    'drain1' => ['N', 'drain', 1, ['pct' => 0.25], 'Drain', 'A hit that lands gives it some Temper back'],
+    'drain2' => ['N', 'drain', 2, ['pct' => 0.5], 'Drain', 'A hit that lands gives it a lot of Temper back'],
     'plated1' => ['N', 'plated', 1, ['pct' => 0.03], 'Plated', 'Starts each turn with some guard'],
     'plated2' => ['N', 'plated', 2, ['pct' => 0.05], 'Plated', 'Starts each turn with a good deal of guard'],
     'enrage1' => ['N', 'enrage', 1, ['at' => 0.5, 'mult' => 1.15], 'Enrage', 'Past half its Temper, its Hurt hits 15% harder'],
@@ -228,8 +228,13 @@ function pfb_abnote(array $s, string $kind, string $n): array
 function pfb_ab_hit(array &$s, array &$e, int $dmg): void
 {
     if ($dmg <= 0) return;
-    if ($d = pfb_ab($s, 'drain')) { $h = $dmg * (float)$d['pct']; pf_foe_heal($s, $h); $e['drained'] = pf_round($h, 1); }
-    if (($g = pfb_ab($s, 'stagger')) && $dmg >= (float)$g['pct'] * (float)$s['me']['max']) { $s['me']['slowdraw'] = 1; $e['staggered'] = 1; }
+    if ($d = pfb_ab($s, 'drain')) { $h = $dmg * (float)$d['pct'] * pfb_your_unit($s); pf_foe_heal($s, $h); $e['drained'] = pf_round($h, 1); }
+    if (($g = pfb_ab($s, 'stagger')) && $dmg >= (pfb_v1r($s, 'rw5') ? PF_FOE_CURVE['stagger'] * 5 * (float)$g['pct'] * (float)$s['v1']['foe'] : (float)$g['pct'] * (float)$s['me']['max'])) { $s['me']['slowdraw'] = 1; $e['staggered'] = 1; }
+}
+/** Rework: its Hurt is counted in your health, its Temper in your hits. This many Temper stand for one health (old fights: 1). */
+function pfb_your_unit(array $s): float
+{
+    return pfb_v1r($s, 'rw5') && (float)$s['v1']['foe'] > 0 ? (float)$s['v1']['foe_soft'] / PF_FOE_CURVE['soft'] / (float)$s['v1']['foe'] : 1.0;
 }
 /** The start of its turn, after the poison tick: its turn count, Regrow, Plated. */
 function pfb_ab_turn(array &$s, array &$ev): void
@@ -395,14 +400,15 @@ const PF_FOE_CURVE = [
     'h' => [30, 3],                                                                            // health: 30 + 3 x level
     'd' => [[1, 6.0], [10, 6.6], [25, 12.3], [50, 19.4], [75, 26.4], [100, 35.0]],
     'share' => ['small' => 0.095, 'medium' => 0.071, 'large' => 0.057],                        // the share of your health a x1 Hurt piece takes
-    'ramp' => [[1, 0.85], [15, 1.0], [25, 1.15], [50, 1.0], [75, 1.0], [100, 1.15]],
-    'boss' => [[20, 0.057], [40, 0.060], [60, 0.056], [80, 0.052], [100, 0.062]],              // the share for a lair boss (no ramp)
+    'ramp' => [[1, 0.85], [15, 1.0], [25, 1.15], [50, 1.0], [75, 1.0], [100, 1.08]],
+    'boss' => [[20, 0.062], [40, 0.069], [60, 0.057], [80, 0.051], [100, 0.047]],              // the share for a lair boss (no ramp)
     'plays' => ['small' => 7.0, 'medium' => 10.5, 'large' => 14.0, 'boss' => 19.0],            // Temper: this many turns' worth of d
     'ramp2' => [[1, 0.85], [15, 1.0], [50, 1.05], [100, 1.1]],
     'soft' => 0.6,                                                                             // its Guard and Heal pieces: this share of d
     'restless' => ['small' => 6, 'medium' => 8, 'large' => 10, 'boss' => 12], 'restless_pct' => 0.10,   // from this round on its Hurt grows by this much a round
     'chain' => 0.10, 'chain_max' => 0.50,                                                      // your pieces: this much more per fired piece past 2
     'swarm' => 0.12, 'venom' => 0.015, 'hide' => 0.08,                                         // Swarm a step (share of the piece), venom a point (share of your health), Tough hide a point (share of your hit)
+    'stagger' => 1.05,                                                                         // Stagger: a hit of this many plain Hurt pieces leaves you a piece short
     'temper' => [66, 33],                                                                      // a boss changes at these shares of its Temper
 ];
 function pf_curve(array $P, float $L): float
@@ -448,6 +454,52 @@ function pfb_boss_phase(array $s): int
     $pc = 100 * ((float)$s['fh']['max'] - (float)$s['fh']['now'] - (float)$s['bar']['now']) / max(1.0, (float)$s['fh']['max']); $n = 1;
     foreach (PF_FOE_CURVE['temper'] as $at) if ($pc <= $at) $n++;
     return $n;
+}
+/** What a boss changes when it enters phase $n: [trait id or '', name, one sentence]. Phase 2: the trait of its row ('phase2'). Phase 3: its area attack lands every 2 rounds. */
+function pfb_phase_info(array $s, int $n): array
+{
+    if ($n === 3) return ['', $s['aoed'][3] ?? 'Area attack', 'Its ' . ($s['aoed'][3] ?? 'area attack') . ' now comes every 2 rounds'];
+    $id = (string)($s['foe']['ph2'] ?? '');
+    if (!isset(PFB_ABIL[$id])) return ['', '', ''];
+    return [$id, PFB_ABIL[$id][4], PFB_PHASE_TEXT[$id] ?? PFB_ABIL[$id][5]];
+}
+/** Traits that read differently when they come in the middle of a fight. */
+const PFB_PHASE_TEXT = ['enrage1' => 'Its Hurt hits 15% harder', 'plated1' => 'It starts each turn with some guard'];
+/**
+ * The end of a round of a boss fight: the change announced a round ago happens now, then the next one is announced ('phn'), so you always have one whole turn between.
+ * A change with nothing in it (a road boss has no second trait) passes without a word.
+ */
+function pfb_phase_step(array &$s): void
+{
+    if (!isset($s['foe']['ph'])) return;
+    $s['foe']['phnew'] = 0;
+    if (!empty($s['foe']['phn'])) {
+        $n = $s['foe']['ph'] = (int)$s['foe']['phn']; $s['foe']['phn'] = 0; $s['foe']['phnew'] = $n;
+        [$id] = pfb_phase_info($s, $n);
+        if ($id !== '') pfb_ab_gain($s, $id);
+        if ($n === 3 && !empty($s['aoed'])) $s['aoen'] = min((int)$s['aoen'], (int)$s['round'] + 1);
+    }
+    while ($s['foe']['ph'] < pfb_boss_phase($s)) {
+        $n = $s['foe']['ph'] + 1;
+        if (pfb_phase_info($s, $n)[1] !== '') { $s['foe']['phn'] = $n; break; }
+        $s['foe']['ph'] = $n;
+    }
+}
+/** A trait gained in the middle of a fight. Enrage starts at once. */
+function pfb_ab_gain(array &$s, string $id): void
+{
+    if (in_array($id, $s['foe']['ab'] ?? [], true)) return;
+    $s['foe'] += ['ab' => [], 'abp' => [], 'enr' => 0, 'amb' => 0, 'turns' => 0];
+    $s['foe']['ab'][] = $id; $s['foe']['abp'][$id] = PFB_ABIL[$id][3]; $s['me'] += ['tough' => 0];
+    if (PFB_ABIL[$id][1] === 'enrage') $s['foe']['enr'] = 1;
+}
+/** The log lines of a boss's phases after a round: what is new, what comes next. */
+function pfb_phase_notes(array $s, array &$ev): void
+{
+    foreach (['phasenow' => $s['foe']['phnew'] ?? 0, 'phasenext' => $s['foe']['phn'] ?? 0] as $k => $n) if ($n && empty($s['over'])) {
+        [, $name, $text] = pfb_phase_info($s, (int)$n); if ($name === '') continue;
+        $e = pfb_note($k, $name); $e['ta'] = $ev ? (string)(end($ev)['ta'] ?? 'foe') : 'foe'; $e['ph'] = (int)$n; $e['txt'] = $text; $ev[] = $e;
+    }
 }
 
 /** One compat rule of a fight: its own value, or the 2.6.94 value when the state has none (an older save, or no v1 rules at all). */
@@ -1746,9 +1798,9 @@ function pfb_aoe_cells(string $shape, int $ax, int $ay, int $w, int $h): array
 function pfb_aoe_in(array $s): int
 {
     if (empty($s['aoed'])) return -1;
+    if (isset($s['aoen'])) return max(0, (int)$s['aoen'] - (int)$s['round']);   // rework: the round it lands next is kept, so a change of pace never lands two in a row
     $r = (int)$s['round']; if ($r <= PFB_AOE_FIRST) return PFB_AOE_FIRST - $r;
-    $every = pfb_v1r($s, 'rw5') && pfb_boss_phase($s) === 3 ? 2 : PFB_AOE_EVERY;   // rework: every 2 rounds in its last third
-    return ($every - ($r - PFB_AOE_FIRST) % $every) % $every;
+    return (PFB_AOE_EVERY - ($r - PFB_AOE_FIRST) % PFB_AOE_EVERY) % PFB_AOE_EVERY;
 }
 /** pfb_intent: in a round the AOE lands, the boss marks where (the anchor covering most of YOUR pieces; ties by the seeded roll). $s['aoe'] = [x, y, cells, r] or null. */
 function pfb_aoe_mark(array &$s): void
@@ -1771,7 +1823,7 @@ function pfb_aoe_mark(array &$s): void
 function pfb_aoe_land(array &$s, array &$ev): void
 {
     $a = $s['aoe'] ?? null; if (!$a || empty($s['aoed'])) return;
-    $s['aoe'] = null;
+    $s['aoe'] = null; if (isset($s['aoen'])) $s['aoen'] = (int)$s['round'] + (($s['foe']['ph'] ?? 1) === 3 ? 2 : PFB_AOE_EVERY);   // every 2 rounds in its last third
     if ($s['over']) return;
     [$shape, $fx, $pct, $name] = $s['aoed'];
     $hit = []; $held = [];
@@ -2367,7 +2419,8 @@ function pfb_new(array $me, array $c, int $seed, array $opt = []): array
             $s['me'] += ['wblk' => [], 'wmiss' => [], 'wmend' => [], 'wk1' => 0, 'wmore' => 0]; $s['foe'] += ['wnx' => 0, 'whf' => 0, 'wsk' => 0];
         }
         if (!empty($c['ab']) && pfb_v1r($s, 'abil') === 1) pfb_ab_init($s, $c);   // 2.7.01 abilities (an E id replaces the class rule)
-        if (pfb_v1r($s, 'aoe') === 1 && $s['size'] === 'boss') { $s['aoed'] = $c['aoe'] ?? PFB_AOE[(string)($c['slug'] ?? '')] ?? PFB_AOE_DEFAULT; $s['aoe'] = null; }   // 2.7.55 boss AOE: its shape, effect, number and name (kept in the state)
+        if (pfb_v1r($s, 'aoe') === 1 && $s['size'] === 'boss') { $s['aoed'] = $c['aoe'] ?? PFB_AOE[(string)($c['slug'] ?? '')] ?? PFB_AOE_DEFAULT; $s['aoe'] = null; if ($rw5) $s['aoen'] = PFB_AOE_FIRST; }   // 2.7.55 boss AOE: its shape, effect, number and name (kept in the state)
+        if ($rw5 && $s['size'] === 'boss') { $s['foe']['ph'] = 1; $s['foe']['phn'] = 0; $s['foe']['ph2'] = (string)($c['phase2'] ?? ''); }   // rework: its three phases (pfb_phase_step)
         if (pfb_v1r($s, 'style') === 1 && !empty($c['ai']) && isset(PFB_AI[(string)$c['ai']])) { $s['foe']['aid'] = (string)$c['ai']; if ($ai = pfb_ai_make((string)$c['ai'], (array)($c['aip'] ?? []))) $s['foe']['ai'] = $ai; }   // 2.7.01 play style
     }
     if (!empty($opt['blank'])) {   // variant: a blank wild piece in the centre; both sides put a start piece next to it, hidden (see pfb_start)
@@ -2591,6 +2644,7 @@ function pfb_play(array &$s, array $moves, int $turn, ?callable $canPlay = null,
     if (!empty($w['v1'])) $ev = array_merge($ev, pfb_env_events($w));   // v1: the terrain turn, as events after the creature's (ta 'env')
     if ($trip && !$w['over']) { $tn = pfb_note('trip'); $tn['ta'] = $ev ? (string)(end($ev)['ta'] ?? 'foe') : 'foe'; $ev[] = $tn; }   // 2.6.76: you draw one fewer
     pfb_guard_notes($w, $ev);   // 2.6.77
+    pfb_phase_notes($w, $ev);
     $w['fx'] = pfb_fx($ev);
     $w['log'][] = ['turn' => $s['turn'], 'n' => 1];
     $s = $w;
@@ -2759,6 +2813,7 @@ function pfb_end_round(array &$s): void
     $s['gone'] = array_merge(array_map(fn($p) => pfb_gone_entry($s, $p, true), $s['spent'] ?? []), array_map(fn($p) => pfb_gone_entry($s, $p, false), $gone));   // for the replay: they are shown until everything has scored, then they go
     $s['spawn'] = (!empty($s['nospawn']) || !pfb_v1r($s, 'spawn')) ? null : pfb_spawn($s); unset($s['nospawn']);   // next release (Josh: an enemy piece popping in at the end of your resolution is a bug): new fights get no free board piece for the creature (rule 'spawn' 0); fights started earlier keep it.   // 2.6.99: a strike spent the creature's turn: no free piece pops in before yours
     if ($s['turn'] > PF_TURN_CAP) { $s['over'] = $s['boss'] ? 'defeat' : 'stall'; return; }
+    pfb_phase_step($s);
     pfb_intent($s);
 }
 
@@ -2784,6 +2839,7 @@ function pfb_pass(array &$s, int $turn, ?callable $canPlay = null): array
     if (!empty($w['v1'])) $ev = array_merge($ev, pfb_env_events($w));
     if ($trip && !$w['over']) { $tn = pfb_note('trip'); $tn['ta'] = $ev ? (string)(end($ev)['ta'] ?? 'foe') : 'foe'; $ev[] = $tn; }
     pfb_guard_notes($w, $ev);   // 2.6.77
+    pfb_phase_notes($w, $ev);
     $s = $w;
     return ['ev' => $ev, 'err' => null];
 }
@@ -2860,6 +2916,11 @@ function pfb_view5(array $v, array $s): array
         $chip = ['k' => $id, 'name' => PFB_ABIL[$id][4], 'text' => PFB_ABIL[$id][5]];
         if (PFB_ABIL[$id][0] === 'E') $chips[0] = $chip; else $chips[] = $chip;
     }
+    if (!empty($s['foe']['ph'])) {   // a boss: what its next phase brings goes first while it is announced (the page shows two chips)
+        $soon = (int)$s['foe']['phn']; [, $pn, $pt] = pfb_phase_info($s, $soon ?: (int)$s['foe']['ph']);
+        if ($soon) array_unshift($chips, ['k' => 'phase', 'name' => 'Next turn: ' . $pn, 'text' => 'After this round: ' . lcfirst($pt)]);
+        elseif ((int)$s['foe']['ph'] === 3 && $pn !== '') $chips[] = ['k' => 'phase', 'name' => 'Last stand', 'text' => $pt];
+    }
     if ($rest > 0) $chips[] = ['k' => 'restless', 'name' => 'Restless +' . (int)pf_round(100 * PF_FOE_CURVE['restless_pct'] * $rest) . '%', 'text' => 'The fight drags on: its Hurt grows 10% each round'];
     $v['foe']['chips'] = $chips;
     $sky = $s['env']['next'][0] ?? null;
@@ -2879,8 +2940,8 @@ function pfb_view5(array $v, array $s): array
     }
     $v['lit'] = $v['hand'][0]['lit'] ?? [];
     $v['fresh'] = !empty($s['me']['fresh']);
-    $ph = pfb_boss_phase($s);
-    $v['boss'] = !empty($s['boss']) ? ['phase' => $ph, 'next' => isset(PF_FOE_CURVE['temper'][$ph - 1]) ? (int)floor(PF_FOE_CURVE['temper'][$ph - 1] / 100 * (float)$s['fh']['max']) : null, 'aoe' => isset($v['aoe']) ? ['cells' => $v['aoe']['cells'], 'in' => $v['aoe']['in']] : null] : null;
+    $ph = (int)($s['foe']['ph'] ?? pfb_boss_phase($s)); $soon = (int)($s['foe']['phn'] ?? 0); [, $pn, $pt] = pfb_phase_info($s, $soon ?: 1);
+    $v['boss'] = !empty($s['boss']) ? ['phase' => $ph, 'soon' => $soon ? ['phase' => $soon, 'name' => $pn, 'text' => $pt] : null, 'next' => isset(PF_FOE_CURVE['temper'][$ph - 1]) ? (int)floor(PF_FOE_CURVE['temper'][$ph - 1] / 100 * (float)$s['fh']['max']) : null, 'aoe' => isset($v['aoe']) ? ['cells' => $v['aoe']['cells'], 'in' => $v['aoe']['in']] : null] : null;
     $v['guide'] = null; $v['result'] = null;
     return $v;
 }
