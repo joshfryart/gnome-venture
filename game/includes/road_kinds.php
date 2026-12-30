@@ -140,6 +140,13 @@ function rk_tool_refusal(array $u, array $route): ?array
     $type = rk_tool($k['kind']);
     if (!function_exists('tool_tier')) require_once __DIR__ . '/tools.php';
     if (tool_tier((int)$u['id'], $type) >= $k['tier']) return null;
+    if (rw_on()) {   // by its name in the shop, and what makes it be sold there
+        require_once __DIR__ . '/shop5.php';
+        $name = (string)(array_values(array_filter(TOOL_ITEMS, fn(array $i): bool => $i[0] === $type && $i[1] === $k['tier']))[0][2] ?? 'better ' . $type);
+        $shut = shop5_shut($u, item_id_by_slug(tool_slug($name)));
+        return ['why' => ($k['kind'] === 'tunnel' ? 'A dark tunnel' : 'A steep mountain pass') . '. You need ' . an($name) . '. ' . ($shut !== '' ? $shut : 'Twigg sells it.'),
+            'short' => 'Needs ' . an($name), 'tool' => $type, 'tier' => $k['tier']];
+    }
     $names = [1 => 'Worn', 2 => 'Sturdy', 3 => 'Fine', 4 => 'Masterwork'];
     return ['why' => ($k['kind'] === 'tunnel' ? 'A dark tunnel: bring a lantern' : 'A steep mountain pass: bring a walking staff') . ' of tier ' . $k['tier'] . ' (' . ($names[$k['tier']] ?? '') . ') or better.',
         'short' => 'Needs ' . an(($names[$k['tier']] ?? 'better') . ' ' . ($type === 'lantern' ? 'lantern' : 'walking staff')), 'tool' => $type, 'tier' => $k['tier']];

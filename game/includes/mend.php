@@ -334,6 +334,48 @@ function mend_home(array $loc): array
         'who' => $r[5], 'where' => $r[6], 'door' => trim($r[7], '"“” ') !== '' ? $r[7] : stop_say((string)$def['done'], $loc, $folk), 'before' => $r[8], 'after' => $r[9]];
 }
 
+/** Things a begun place of this region still lacks: item slug => the place's name. */
+function mend_wanted(int $uid, string $code): array
+{
+    if (!in_array($code, R5, true) || !mend_region_open($uid, $code)) return [];
+    mend_load();
+    $out = [];
+    foreach (mend_places_of($code) as $loc) {
+        $p = mend_place($loc); $open = mend_open_keys(mend_done($uid, $loc, $p), $p);
+        $needs = [];
+        if (in_array('build', $open, true) && !stop_job_raw($uid, (int)$loc['id'])['brought']) $needs = mend_build_needs($uid, $loc, $p)[0];
+        if (in_array('stock', $open, true)) $needs = mend_stock_needs($uid, $loc, $p);
+        foreach ($needs ? mend_pick($uid, $needs, $code)['rows'] : [] as [$slug, $n, $have]) if ($have < $n) $out[$slug] ??= (string)$loc['name'];
+    }
+    return $out;
+}
+
+/**
+ * The nearest walk that finds a thing of these lands: [location id, name] of where it leads, or null. A trail has the land of the place it leads to
+ * (exp_scene() in includes/adventure.php), a town that of the place it starts from. Closed roads do not count.
+ */
+function mend_trail_to(int $uid, array $lands): ?array
+{
+    static $c = [];
+    $key = implode(',', $lands);
+    if (array_key_exists($key, $c)) return $c[$key];
+    require_once __DIR__ . '/destination.php';
+    $u = q_one('SELECT * FROM users WHERE id = ?', [$uid]);
+    $place = fn(int $id): array => q_one('SELECT id, name, landscape, region_id FROM locations WHERE id = ?', [$id]) ?: ['id' => $id, 'name' => '', 'landscape' => '', 'region_id' => 0];
+    $from = $place((int)$u['location_id']); $seen = [(int)$from['id'] => 1]; $queue = [$from];
+    while ($at = array_shift($queue)) {
+        foreach (dest_edges($uid, (int)$at['id']) as $to => $route) {
+            if (isset($seen[$to]) || road_closed($u, $route, (int)$at['id'])) continue;
+            $l = $place((int)$to);
+            if ((int)$l['region_id'] !== (int)$from['region_id']) continue;
+            $seen[$to] = 1;
+            if ($lands === ['any'] || in_array((string)($l['landscape'] ?: $at['landscape']), $lands, true)) return $c[$key] = [(int)$to, (string)$l['name']];
+            $queue[] = $l;
+        }
+    }
+    return $c[$key] = null;
+}
+
 /** The name of a need: an item, or "building materials (stone, plank or rope)". */
 function mend_need_name(string $slug): string
 {
