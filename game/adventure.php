@@ -450,7 +450,7 @@ if (($last['kind'] ?? '') === 'explore' && !$wanderView && !$enc && ($exp || ($l
     $pop = fn(string $id, string $title, string $body, bool $open) => '<dialog class="picker hubpop wspop" id="' . $id . '" aria-labelledby="' . $id . '-t"' . ($open ? ' open' : '') . '><div class="pickbox"><div class="pickhead"><h3 id="' . $id . '-t">' . $title . '</h3>'
         . '<a class="pickx" href="' . e(url('adventure.php')) . '" data-pop-close aria-label="Close">✕</a></div><div class="hubcard">' . $body . '</div></div></dialog>';
     $gOpen = !empty($_GET['g']) || !empty($_SESSION['gather_reveal']);
-    if ($exp && $dep >= 1) echo $pop('hubpop-wgather', '🧺 Gather here', gather_here_box($u, explore_land($exp), url('adventure.php'), ''), $gOpen);   // v0.7.80 (v2.1.11: open when a find has just come in)
+    if ($exp && $dep >= 1) echo $pop('hubpop-wgather', '🧺 Gather here', gather_here_box($u, explore_land($exp), url('adventure.php'), '', rw_on(), rw_on()), $gOpen);   // v0.7.80 (v2.1.11: open when a find has just come in)
     echo $pop('hubpop-wmore', rw_on() ? 'Journal' : 'More', $wsNotes, !empty($_GET['m']));
     if (rw_on()) { page_footer(); exit; }
     echo '<div class="gardenwrap"><details class="panel box advjournal"' . ($exp ? '' : ' open') . '><summary><b>Journal</b> <small class="muted">(' . count($log) . ')</small>' . ($log ? '<span class="jpeek">' . e((string)end($log)) . '</span>' : '') . '</summary><ul class="journal">';

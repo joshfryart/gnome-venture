@@ -62,3 +62,8 @@ html body.game .pb5 .rbox .card { width: 130px; box-sizing: border-box; }
 /* the Morning round and what a harvest brought */
 html body.game .g5 .sheet .card { width: min(500px, calc(100% - 52px)); max-height: calc(100% - 44px); border: 3px solid transparent; border-radius: 0; background: none; box-shadow: none; border-image: url(pz/piece-cream.svg) 78 fill / 78px / 22px; }
 html body.game .g5 .sheet .acts { position: static; background: none; }
+/* off the path: the Latest piece's knobs stand out of its box, so it keeps more room to the tag on its right and the sign on its left */
+@media (min-width: 760px) {
+  html body.game .wscroll .ws-slip { left: calc(var(--sll) - 16px); }
+  html body.game .wscroll .ws-head { max-width: calc(var(--sll) - var(--ML) - 40px); }
+}

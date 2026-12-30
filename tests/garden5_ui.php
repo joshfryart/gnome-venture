@@ -28,6 +28,7 @@ switch ($what) {
         onboard_create($uid, 'Moss Tester', (string)array_key_first(HAT_COLORS), (string)array_key_first(BEARD_COLORS), (int)$home['region_id'], (int)$home['id'], $arg ?: 'Fern Thistledown Garden', 0);
         q('UPDATE users SET tour_step = 0, tour_ask = 0 WHERE id = ?', [$uid]);
         break;
+    case 'calm': q("UPDATE expeditions SET encounter = NULL, hp = max_hp WHERE user_id = ? AND status = 'active'", [$uid]); break;   // whatever met them on the way is gone
     case 'seeds':   // "radish:6,pea:3", all other seeds gone
         foreach (q("SELECT i.id FROM user_items ui JOIN items i ON i.id = ui.item_id WHERE ui.user_id = ? AND i.category IN ('seed', 'sapling')", [$uid])->fetchAll(PDO::FETCH_COLUMN) as $id) $have((int)$id, 0);
         foreach (array_filter(explode(',', $arg)) as $s) { [$slug, $n] = explode(':', $s); $have($seed($slug), (int)$n); }

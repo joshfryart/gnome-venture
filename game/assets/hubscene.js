@@ -9,7 +9,7 @@
     var t = ev.target;
     if (!t.closest) return;
     var hs = t.closest('[data-pop]');
-    if (hs && hs.closest('.hubscene, .gnavtools, .trailui, .tmgrid') && plain(ev)) {
+    if (hs && hs.closest('.hubscene, .gnavtools, .trailui, .tmgrid, .wscroll') && plain(ev)) {
       var d = document.getElementById(hs.getAttribute('data-pop'));
       if (d && d.classList.contains('sginline') && sgWide()) {   /* 2.8.99: on a computer the Sights panel opens in the page, under the Trail buttons, not as a pop-up */
         ev.preventDefault();
@@ -70,10 +70,15 @@
   }
   document.addEventListener('DOMContentLoaded', sgPromote);
   /* the rework's Here page: a card that arrives open (here.php?o=...) would lie half under the card beside the picture, so it opens as a real pop-up */
-  document.addEventListener('DOMContentLoaded', function () {
+  /* The same for the pages whose picture fills the screen: the road (.tr5) and off the path (.wscroll). A box that arrives open there (adventure.php?g=1, or right
+     after a gather) would lie under the map, seen but not to be tapped. */
+  function popPromote() {
     var d = document.querySelector('.heremend dialog.hubpop[open]');
-    if (d && d.showModal && !d.matches(':modal') && !document.querySelector('dialog:modal')) { d.removeAttribute('open'); d.showModal(); lazyLoad(d); }
-  });
+    if (!d && document.querySelector('.tr5, .wscroll')) d = document.querySelector('dialog.hubpop[open]:not(.trailpop):not(.sgpromote)');
+    if (d && d.showModal && !d.matches(':modal') && !document.querySelector('dialog:modal')) { d.removeAttribute('open'); d.showModal(); d.tabIndex = -1; try { d.focus({ preventScroll: true }); } catch (e) {} lazyLoad(d); }
+  }
+  document.addEventListener('DOMContentLoaded', popPromote);
+  document.addEventListener('gv:swapped', popPromote);
   document.addEventListener('gv:swapped', sgPromote);
   document.addEventListener('gv:walked', sgPromote);
   /* The encounter on a Trail walk is a popover that cannot be dismissed until it is settled: open it as a real modal on load and after an in-place page swap. */

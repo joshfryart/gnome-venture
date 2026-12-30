@@ -1615,41 +1615,41 @@ body:has(.dk-fs) .gvfs { display: none !important; }
 }
 /* v2.8.37: the Gather popover on the Trail, landscape: the big tool cards go (the tool belt buttons gather with the same post), the popover takes the screen's width, picture left, belt and finds right */
 @media (orientation: landscape) {
-  body.dock-on dialog#hubpop-tgather .pickbox { width: calc((100vw - var(--rail-l, 0px)) - 16px); max-width: none; }
-  body.dock-on #hubpop-tgather .gx.gatherbox { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 4px 12px; align-items: start; }
-  body.dock-on #hubpop-tgather .gx.gatherbox > .gx-hero { grid-column: 1; grid-row: 1 / span 8; margin: 0; }
-  body.dock-on #hubpop-tgather .gx.gatherbox > :not(.gx-hero) { grid-column: 2; min-width: 0; margin-block: 0; }
-  body.dock-on #hubpop-tgather .gx.gatherbox > .gx-form, body.dock-on #hubpop-tgather .gx.gatherbox > h3.gx-h:not(.gx-h--belt):has(+ .gx-form) { display: none; }
-  body.dock-on dialog#hubpop-tgather { align-items: flex-start; place-items: start center; }
-  body.dock-on dialog#hubpop-tgather .pickbox { align-self: flex-start; margin-top: 4px; }
-  body.dock-on dialog#hubpop-tgather .pickbox { max-height: calc(100dvh - var(--dock-h, 106px) - 6px); overflow: auto; }
-  body.dock-on #hubpop-tgather .gx.gatherbox > .gx-hero { max-width: calc((100dvh - var(--dock-h, 106px) - 52px) * 16 / 9); }
-  body.dock-on #hubpop-tgather .gx-hero__chips { display: none; }
-  body.dock-on #hubpop-tgather .gx-h--belt { display: none; }
-  body.dock-on #hubpop-tgather .belt { transform-origin: left top; zoom: .75; }
-  body.dock-on #hubpop-tgather .gx-h { font-size: 13px; margin: 2px 0; }
-  body.dock-on #hubpop-tgather .belt__now { font-size: 11px; margin: 0; }
-  body.dock-on #hubpop-tgather .finds { max-height: 7.5em; overflow: auto; }
+  body.dock-on dialog:is(#hubpop-tgather, #hubpop-wgather) .pickbox { width: calc((100vw - var(--rail-l, 0px)) - 16px); max-width: none; }
+  body.dock-on :is(#hubpop-tgather, #hubpop-wgather) .gx.gatherbox { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 4px 12px; align-items: start; }
+  body.dock-on :is(#hubpop-tgather, #hubpop-wgather) .gx.gatherbox > .gx-hero { grid-column: 1; grid-row: 1 / span 8; margin: 0; }
+  body.dock-on :is(#hubpop-tgather, #hubpop-wgather) .gx.gatherbox > :not(.gx-hero) { grid-column: 2; min-width: 0; margin-block: 0; }
+  body.dock-on :is(#hubpop-tgather, #hubpop-wgather) .gx.gatherbox > .gx-form, body.dock-on :is(#hubpop-tgather, #hubpop-wgather) .gx.gatherbox > h3.gx-h:not(.gx-h--belt):has(+ .gx-form) { display: none; }
+  body.dock-on dialog:is(#hubpop-tgather, #hubpop-wgather) { align-items: flex-start; place-items: start center; }
+  body.dock-on dialog:is(#hubpop-tgather, #hubpop-wgather) .pickbox { align-self: flex-start; margin-top: 4px; }
+  body.dock-on dialog:is(#hubpop-tgather, #hubpop-wgather) .pickbox { max-height: calc(100dvh - var(--dock-h, 106px) - 6px); overflow: auto; }
+  body.dock-on :is(#hubpop-tgather, #hubpop-wgather) .gx.gatherbox > .gx-hero { max-width: calc((100dvh - var(--dock-h, 106px) - 52px) * 16 / 9); }
+  body.dock-on :is(#hubpop-tgather, #hubpop-wgather) .gx-hero__chips { display: none; }
+  body.dock-on :is(#hubpop-tgather, #hubpop-wgather) .gx-h--belt { display: none; }
+  body.dock-on :is(#hubpop-tgather, #hubpop-wgather) .belt { transform-origin: left top; zoom: .75; }
+  body.dock-on :is(#hubpop-tgather, #hubpop-wgather) .gx-h { font-size: 13px; margin: 2px 0; }
+  body.dock-on :is(#hubpop-tgather, #hubpop-wgather) .belt__now { font-size: 11px; margin: 0; }
+  body.dock-on :is(#hubpop-tgather, #hubpop-wgather) .finds { max-height: 7.5em; overflow: auto; }
 }
 @media (orientation: landscape) {
-  body.dock-on #hubpop-tgather .gx-fold { border: 2px solid var(--ol, #2a1a10); background: var(--surface); }
-  body.dock-on #hubpop-tgather .gx-fold > summary { cursor: pointer; padding: 3px 8px; font-size: 12px; font-weight: 700; min-height: 0; }
-  body.dock-on #hubpop-tgather .gx-fold .gx-h__sub { font-weight: 400; opacity: .8; }
-  body.dock-on #hubpop-tgather .gx-fold .finds { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 3px; margin: 0; padding: 4px; list-style: none; max-height: 7em; overflow: auto; }
-  body.dock-on #hubpop-tgather .gx-fold .find { display: grid; grid-template-columns: 24px 1fr; column-gap: 4px; align-items: center; padding: 2px 4px; font-size: 10px; line-height: 1.15; border: 1px solid var(--line, rgba(127,127,127,.35)); }
-  body.dock-on #hubpop-tgather .gx-fold .find .aimg { grid-row: 1 / span 2; width: 24px; height: 24px; }
-  body.dock-on #hubpop-tgather .gx-fold .find__name { font-weight: 700; overflow-wrap: anywhere; }
-  body.dock-on #hubpop-tgather .gx-fold .find__need { font-size: 9px; opacity: .85; }
+  body.dock-on :is(#hubpop-tgather, #hubpop-wgather) .gx-fold { border: 2px solid var(--ol, #2a1a10); background: var(--surface); }
+  body.dock-on :is(#hubpop-tgather, #hubpop-wgather) .gx-fold > summary { cursor: pointer; padding: 3px 8px; font-size: 12px; font-weight: 700; min-height: 0; }
+  body.dock-on :is(#hubpop-tgather, #hubpop-wgather) .gx-fold .gx-h__sub { font-weight: 400; opacity: .8; }
+  body.dock-on :is(#hubpop-tgather, #hubpop-wgather) .gx-fold .finds { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 3px; margin: 0; padding: 4px; list-style: none; max-height: 7em; overflow: auto; }
+  body.dock-on :is(#hubpop-tgather, #hubpop-wgather) .gx-fold .find { display: grid; grid-template-columns: 24px 1fr; column-gap: 4px; align-items: center; padding: 2px 4px; font-size: 10px; line-height: 1.15; border: 1px solid var(--line, rgba(127,127,127,.35)); }
+  body.dock-on :is(#hubpop-tgather, #hubpop-wgather) .gx-fold .find .aimg { grid-row: 1 / span 2; width: 24px; height: 24px; }
+  body.dock-on :is(#hubpop-tgather, #hubpop-wgather) .gx-fold .find__name { font-weight: 700; overflow-wrap: anywhere; }
+  body.dock-on :is(#hubpop-tgather, #hubpop-wgather) .gx-fold .find__need { font-size: 9px; opacity: .85; }
 }
 /* v2.8.39: after a gather in the Trail popover: the "Into your satchel" banner is one slim row (the belt stays in view) and the toasts (new Almanac page, -1 energy) sit small at the bottom left over the picture, not over the belt */
 @media (orientation: landscape) {
-  body.dock-on #hubpop-tgather .gx-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 3px 10px; padding: 6px 8px 7px; margin: 0; outline-offset: -4px; }
-  body.dock-on #hubpop-tgather .gx-banner__kick { font-size: 9px; }
-  body.dock-on #hubpop-tgather .gx-banner__name { margin: 0; font-size: 15px; }
-  body.dock-on #hubpop-tgather .gx-banner__meta { gap: 3px; }
-  body.dock-on #hubpop-tgather .gx-tag { font-size: 10px; padding: 0 5px; }
-  body.dock-on:has(#hubpop-tgather[open]) .toasts { left: 8px; right: auto; transform: none; width: min(44vw, 330px); gap: 3px; }
-  body.dock-on:has(#hubpop-tgather[open]) .toasts .flash { padding: 3px 8px; font-size: 11px; line-height: 1.25; }
+  body.dock-on :is(#hubpop-tgather, #hubpop-wgather) .gx-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 3px 10px; padding: 6px 8px 7px; margin: 0; outline-offset: -4px; }
+  body.dock-on :is(#hubpop-tgather, #hubpop-wgather) .gx-banner__kick { font-size: 9px; }
+  body.dock-on :is(#hubpop-tgather, #hubpop-wgather) .gx-banner__name { margin: 0; font-size: 15px; }
+  body.dock-on :is(#hubpop-tgather, #hubpop-wgather) .gx-banner__meta { gap: 3px; }
+  body.dock-on :is(#hubpop-tgather, #hubpop-wgather) .gx-tag { font-size: 10px; padding: 0 5px; }
+  body.dock-on:has(:is(#hubpop-tgather, #hubpop-wgather)[open]) .toasts { left: 8px; right: auto; transform: none; width: min(44vw, 330px); gap: 3px; }
+  body.dock-on:has(:is(#hubpop-tgather, #hubpop-wgather)[open]) .toasts .flash { padding: 3px 8px; font-size: 11px; line-height: 1.25; }
 }
 @media (orientation: landscape) and (max-height: 520px) { html body.dock-on .advgrid:has(> .mapcol > .trailstrip) .trailfoot { display: none; } }   /* the dock's Trail menu has Gather / Sights / Wander / Sneak / Hunt / Turn back (it presses these hidden buttons) */
 
