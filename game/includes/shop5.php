@@ -125,10 +125,10 @@ function shop5_shelf_of(array $r): array
     return ['c-' . $r['category'], $icon, $name, ''];
 }
 
-/** "Maplewold" for a region code. */
+/** "Maplewold", "Rainroot": the short name of a region for a shelf. */
 function shop5_region(string $code): string
 {
-    return $code === 'ALL' ? 'Everyday' : (string)preg_replace('/^The /i', '', crops5_region_name($code));
+    return $code === 'ALL' ? 'Everyday' : explode(' ', (string)preg_replace('/^The /i', '', crops5_region_name($code)))[0];
 }
 
 /**
@@ -300,7 +300,7 @@ function shop5_sellable(array $u, array $shop, array $ctx): array
         $price = sell_price_with_bonus($i, $u, $bonus, (int)$shop['id']);
         $chip = market_chip($i);
         [$icon, $name] = SHOP5_SELL[$i['category']];
-        $out[] = ['c-' . $i['category'], $icon, $name, '', (string)$i['name'], shop_tile(['id' => (int)$i['id'], 'item' => $i, 'price' => $price, 'max' => $max, 'mini' => shop_mini($chip), 'tags' => $chip !== '' ? [$chip] : [],
+        $out[] = ['c-' . $i['category'], $icon, $name, '', (string)$i['name'], shop_tile(['id' => (int)$i['id'], 'item' => $i, 'price' => $price, 'max' => $max, 'mini' => shop_mini($chip), 'tags' => shop_mini($chip) !== '' ? [$chip] : [],
             'info' => '<p class="help">👜 You have ' . (int)$i['qty'] . '.</p>', 'badge' => (string)(int)$i['qty'], 'mode' => 'sell', 'qtyDefault' => $max, 'action' => $ctx['action'], 'open' => $ctx['open'], 'basket' => true]),
             $order[$i['category']], $i['category'] === 'produce' ? $price * (int)$i['qty'] : 0];
     }
