@@ -36,6 +36,7 @@ const PFB_SUN_MULT = 2.0;                     // a Hurt or Charm piece on a sunn
 const PFB_BRAMBLE = 0.10, PFB_BRAMBLE_FOE = 0.5;   // bramble: share of max health a piece on it costs its owner each terrain turn (x PFB_BRAMBLE_FOE for a creature piece). 2.7.06 (Josh): halved on creatures (was 1.0; it took 14-21% of the creature's bar for free)
 const PFB_THORN = 0.10, PFB_EVENT_FOE = 0.7;  // thorn burst: share of max health per piece in the zone; event damage on the creature is halved
 const PFB_TEAM2 = 1.3, PFB_TEAM3 = 1.6;       // Teamwork: your pieces in a chain you start come from 2 / 3 of the sources pal, tool, crop
+const PFB_TEAM_SRC5 = ['basic', 'legend', 'stat', 'pal', 'tool', 'crop', 'craft', 'region', 'knack', 'calling'];   // rework: your basic pieces count as a source too
 const PFB_TEAM_SRC = ['pal', 'tool', 'crop', 'craft', 'region', 'knack', 'calling'];   // 2.7.06: craft and region pieces count as sources too, so Teamwork can happen (it fired once in 20 turns with three)
 const PFB_SRC = ['basic', 'knack', 'calling', 'tool', 'crop', 'craft', 'pal', 'region', 'legend', 'wear', 'creature', 'env', 'stat'];   // stat: a stat piece (setting pfight_statpieces, data/pf_stat_pieces.txt)
 const PFB_ROLL_BASE = 50, PFB_ROLL_PER = 2, PFB_ROLL_MAX = 90;
@@ -116,7 +117,7 @@ function pfb_v1_over(array $c, array $over = []): array
  *  redraw = the hand is redrawn each round, onebar = one shared bar, aimtot = the aim shows its total, keepmine = your pieces survive use-up, aimhit = the aimed cell can be struck,
  *  useroot, kinds = class rules (later tasks). A NEW fight takes its defaults from pfb_v1_cfg (each task flips its own default); an old state falls back to this. */
 const PFB_V1_ONEBAR_BAR = 1.15;   // 2.6.95: the shared bar is this much longer than the old creature health (rules.md: large 7.7 against 7.8 turns)
-const PFB_V1_PRE = ['aside' => 1, 'must' => 1, 'freepass' => 0, 'flip1' => 1, 'nowm' => 0, 'nothorn' => 0, 'redraw' => 0, 'onebar' => 0, 'aimtot' => 0, 'keepmine' => 0, 'aimhit' => 0, 'useroot' => 0, 'kinds' => 0, 'blankrand' => 0, 'order' => 0, 'spawn' => 0, 'abil' => 0, 'style' => 0, 'cset' => 0, 'envopen' => 0, 'tagfx' => 0, 'paltgt' => 0, 'firex' => 0, 'aoe' => 0, 'envmax' => 0, 'envonce' => 0];   // aoe / envmax / envonce (2.7.55): the boss AOE, the environment's field cap, a small fight's environment piece fires once.   // firex (2.7.31): boss pieces fire 3 times, a creature Guard / Hold piece one more; paltgt (2.7.08): a pal piece you place knocks the creature's strongest piece off the board (pfb_pal_target)
+const PFB_V1_PRE = ['aside' => 1, 'must' => 1, 'freepass' => 0, 'flip1' => 1, 'nowm' => 0, 'nothorn' => 0, 'redraw' => 0, 'onebar' => 0, 'aimtot' => 0, 'keepmine' => 0, 'aimhit' => 0, 'useroot' => 0, 'kinds' => 0, 'blankrand' => 0, 'order' => 0, 'spawn' => 0, 'abil' => 0, 'style' => 0, 'cset' => 0, 'envopen' => 0, 'tagfx' => 0, 'paltgt' => 0, 'firex' => 0, 'aoe' => 0, 'envmax' => 0, 'envonce' => 0, 'rw5' => 0];   // aoe / envmax / envonce (2.7.55): the boss AOE, the environment's field cap, a small fight's environment piece fires once.   // firex (2.7.31): boss pieces fire 3 times, a creature Guard / Hold piece one more; paltgt (2.7.08): a pal piece you place knocks the creature's strongest piece off the board (pfb_pal_target)
 /** 2.6.98 class rules (switch kinds): one readable rule per creature class. Swarm: Critter plays 2 pieces a turn at x0.6. Grudge: Beast Hurt +25% per block (max 3). Venom: Reptile leaves venom 2 rounds, poison 2 x 2. */
 const PFB_KIND_SWARM_ADD = 1, PFB_KIND_SWARM_MAX = 2, PFB_KIND_GRUDGE = 0.25, PFB_KIND_GRUDGE_MAX = 3, PFB_KIND_VENOM_RNDS = 2, PFB_KIND_VENOM_POISON = 2;
 /**
@@ -125,8 +126,8 @@ const PFB_KIND_SWARM_ADD = 1, PFB_KIND_SWARM_MAX = 2, PFB_KIND_GRUDGE = 0.25, PF
  * The creature row carries `ab` (the ids) and `abp` (id => overrides); pfb_new keeps the ids in $s['foe']['ab'] and the resolved numbers in $s['foe']['abp'].
  */
 const PFB_ABIL = [
-    'swarm' => ['E', 'critter', 0, [], 'Swarm', 'Its Hurt hits +1 for every 2 of its other pieces on board, up to +2'],
-    'swarm-dense' => ['E', 'critter', 1, ['smax' => 3], 'Dense Swarm', 'Its Hurt hits +1 for every 2 of its other pieces on board, up to +3'],
+    'swarm' => ['E', 'critter', 0, [], 'Swarm', 'Its Hurt hits 12% harder for every 2 of its other pieces out, up to 24%'],
+    'swarm-dense' => ['E', 'critter', 1, ['smax' => 3], 'Dense Swarm', 'Its Hurt hits 12% harder for every 2 of its other pieces out, up to 36%'],
     'two-aims' => ['E', 'bird', 0, [], 'Two aims', 'It shows two cells; take the first and it plays the second'],
     'grudge' => ['E', 'beast', 0, [], 'Grudge', 'Each block of its aim makes its Hurt 25% harder, up to 3 times'],
     'grudge-fury' => ['E', 'beast', 1, ['gpct' => 0.35, 'gmax' => 2], 'Fury grudge', 'Each block of its aim makes its Hurt 35% harder, up to 2 times'],
@@ -135,19 +136,19 @@ const PFB_ABIL = [
     'current-hard' => ['E', 'water', 1, ['slide' => 2], 'Strong current', 'After its piece lands, one of your touching pieces slides up to 2 cells'],
     'grows' => ['E', 'plant', 0, [], 'Grows', 'After its turn a Bramble grows beside its piece (one of its own at a time)'],
     'grows-twin' => ['E', 'plant', 1, ['gcap' => 2], 'Twin growth', 'After its turn a Bramble grows beside its piece (up to 2 of its own)'],
-    'venom-trail' => ['E', 'reptile', 0, [], 'Venom trail', 'Where its piece leaves is venom 2 rounds; your piece there poisons you 2 a round'],
-    'venom-long' => ['E', 'reptile', 1, ['vrnds' => 3, 'vpoison' => 1], 'Long venom', 'Where its piece leaves is venom 3 rounds; your piece there poisons you 1 a round'],
+    'venom-trail' => ['E', 'reptile', 0, [], 'Venom trail', 'Where its piece leaves is venom 2 rounds; a piece there costs 3% health a round'],
+    'venom-long' => ['E', 'reptile', 1, ['vrnds' => 3, 'vpoison' => 1], 'Long venom', 'Where its piece leaves is venom 3 rounds; a piece there costs 1.5% health each'],
     'two-turns' => ['E', 'boss', 0, [], 'Two turns', 'It also shows the piece it plays next round; that piece is forced'],
     'drain1' => ['N', 'drain', 1, ['pct' => 0.25], 'Drain', 'A hit that lands heals it by a quarter of the damage'],
     'drain2' => ['N', 'drain', 2, ['pct' => 0.5], 'Drain', 'A hit that lands heals it by half of the damage'],
     'plated1' => ['N', 'plated', 1, ['pct' => 0.03], 'Plated', 'Starts each turn with some guard'],
     'plated2' => ['N', 'plated', 2, ['pct' => 0.05], 'Plated', 'Starts each turn with a good deal of guard'],
-    'enrage1' => ['N', 'enrage', 1, ['at' => 0.5, 'mult' => 1.15], 'Enrage', 'Past half its resolve, its Hurt hits 15% harder'],
-    'enrage2' => ['N', 'enrage', 2, ['at' => 0.4, 'mult' => 1.25], 'Enrage', 'Past 40% of its resolve, its Hurt hits 25% harder'],
+    'enrage1' => ['N', 'enrage', 1, ['at' => 0.5, 'mult' => 1.15], 'Enrage', 'Past half its Temper, its Hurt hits 15% harder'],
+    'enrage2' => ['N', 'enrage', 2, ['at' => 0.4, 'mult' => 1.25], 'Enrage', 'Once 40% of its Temper is gone, its Hurt hits 25% harder'],
     'wary1' => ['N', 'wary', 1, ['mult' => 0.85], 'Wary', 'Your Charm fills 15% less'],
     'wary2' => ['N', 'wary', 2, ['mult' => 0.75], 'Wary', 'Your Charm fills 25% less'],
-    'toughhide1' => ['N', 'toughhide', 1, ['cut' => 2], 'Tough hide', 'Your first Hurt each turn is 2 weaker'],
-    'toughhide2' => ['N', 'toughhide', 2, ['cut' => 3], 'Tough hide', 'Your first Hurt each turn is 3 weaker'],
+    'toughhide1' => ['N', 'toughhide', 1, ['cut' => 2], 'Tough hide', 'Your first Hurt each turn is 16% weaker'],
+    'toughhide2' => ['N', 'toughhide', 2, ['cut' => 3], 'Tough hide', 'Your first Hurt each turn is 24% weaker'],
     'ambush1' => ['N', 'ambush', 1, ['mult' => 1.4, 'pierce' => 0], 'Ambush', 'Its first hit of the fight is 40% harder'],
     'ambush2' => ['N', 'ambush', 2, ['mult' => 1.7, 'pierce' => 1], 'Ambush', 'Its first hit of the fight is 70% harder and ignores guard'],
     'stagger1' => ['N', 'stagger', 1, ['pct' => 0.2], 'Stagger', 'A big hit leaves you one piece short next round'],
@@ -358,12 +359,12 @@ function pfb_kind_of(array $c, string $size): string
 }
 /** The class rules in words (name, one sentence): the creature card and the page's chip say the same. */
 const PFB_KIND_TEXT = [
-    'critter' => ['Swarm', 'Its Hurt hits +1 for every 2 of its other pieces on the board (up to +2). Use up or outlast its pieces to shrink it.'],
+    'critter' => ['Swarm', 'Its Hurt hits 12% harder for every 2 of its other pieces on the board (up to 24%). Use up or outlast its pieces to shrink it.'],
     'bird' => ['Two aims', 'It shows two moves on different cells. Take the first cell and it plays the second; take both and it picks again.'],
     'beast' => ['Grudge', 'Each time you block its aim, its Hurt hits 25% harder (up to 3 times). A hit that lands on you clears it. Blocking only sends the hit to another cell: it still plays a piece at full value.'],
     'water' => ['Current', 'After its piece lands, one of your pieces touching it slides a cell away, if that cell is free.'],
     'plant' => ['Grows', 'After its turn it grows a Bramble beside its piece (one of its own at a time). Whoever chains the Bramble fires it.'],
-    'reptile' => ['Venom trail', 'When one of its pieces leaves the board, that cell is venom for 2 turns. A piece of yours put there poisons you (2 a round, 2 rounds).'],
+    'reptile' => ['Venom trail', 'When one of its pieces leaves the board, that cell is venom for 2 turns. A piece of yours put there poisons you (3% of your health a round, 2 rounds).'],
     'boss' => ['Two turns', 'It also shows the piece it will play next round. That piece is forced; its cell is chosen then.'],
 ];
 /** The class rule of THIS fight ('' when the switch is off or an old state has none). */
@@ -375,6 +376,7 @@ const PF_YIELD = 'Yield';
 function pfb_yield_max(array $c): int
 {
     $size = (string)($c['size'] ?? 'small'); $boss = $size === 'boss'; $lv = max(1, (int)($c['level'] ?? 1));
+    if (pf5()) return pf_foe_temper($size, $lv);
     $base = max(6.0, pf_round(pf_pace($size) * ($boss ? PF_BAR_BOSS : PF_BAR_K) * (PF_BAR_BASE + PF_BAR_SLOPE * $lv), 1));
     $cfg = pfb_v1_cfg($size, pfb_v1_over($c), $lv);   // the same rule numbers pfb_new gives a new fight (the level curve shortens the bar of a weak creature)
     return (int)pf_round(pf_round(pf_round($base * $cfg['bar'], 1) * PFB_V1_ONEBAR_BAR, 1));
@@ -385,6 +387,67 @@ function pf_yield_phrase(array $c): string { return PF_YIELD . ' bar ' . pfb_yie
 function pf_foe_numbers(array $c, bool $newRules): string
 {
     return ($newRules ? pf_yield_phrase($c) : 'health ' . (int)$c['hp']) . ', attack +' . (int)$c['attack'] . ', defence ' . (int)$c['defense'] . '.';
+}
+
+// ---------------------------------------------------------------- rework (design section 9, rule 'rw5'): what a creature is worth, one curve for all of them
+/** Points are [level, number], straight lines between. A piece of the creature = its own multiplier x pf_foe_value; its Temper = pf_foe_temper. h = your expected health, d = your expected Hurt a turn. */
+const PF_FOE_CURVE = [
+    'h' => [30, 3],                                                                            // health: 30 + 3 x level
+    'd' => [[1, 6.0], [10, 6.6], [25, 12.3], [50, 19.4], [75, 26.4], [100, 35.0]],
+    'share' => ['small' => 0.095, 'medium' => 0.071, 'large' => 0.057],                        // the share of your health a x1 Hurt piece takes
+    'ramp' => [[1, 0.85], [15, 1.0], [25, 1.15], [50, 1.0], [75, 1.0], [100, 1.15]],
+    'boss' => [[20, 0.057], [40, 0.060], [60, 0.056], [80, 0.052], [100, 0.062]],              // the share for a lair boss (no ramp)
+    'plays' => ['small' => 7.0, 'medium' => 10.5, 'large' => 14.0, 'boss' => 19.0],            // Temper: this many turns' worth of d
+    'ramp2' => [[1, 0.85], [15, 1.0], [50, 1.05], [100, 1.1]],
+    'soft' => 0.6,                                                                             // its Guard and Heal pieces: this share of d
+    'restless' => ['small' => 6, 'medium' => 8, 'large' => 10, 'boss' => 12], 'restless_pct' => 0.10,   // from this round on its Hurt grows by this much a round
+    'chain' => 0.10, 'chain_max' => 0.50,                                                      // your pieces: this much more per fired piece past 2
+    'swarm' => 0.12, 'venom' => 0.015, 'hide' => 0.08,                                         // Swarm a step (share of the piece), venom a point (share of your health), Tough hide a point (share of your hit)
+    'temper' => [66, 33],                                                                      // a boss changes at these shares of its Temper
+];
+function pf_curve(array $P, float $L): float
+{
+    if ($L <= $P[0][0]) return (float)$P[0][1];
+    for ($i = 1; $i < count($P); $i++) if ($L <= $P[$i][0]) { [$a, $x] = $P[$i - 1]; [$b, $y] = $P[$i]; return $x + ($y - $x) * ($L - $a) / ($b - $a); }
+    return (float)$P[count($P) - 1][1];
+}
+/** What a x1 Hurt or Trick piece ($soft: Guard or Heal piece) of a creature is worth, not rounded: multiply by the piece's own number first, round once. */
+function pf_foe_unit(string $size, int $L, bool $soft = false): float
+{
+    $c = PF_FOE_CURVE; $L = max(1, $L);
+    if ($soft) return pf_curve($c['d'], $L) * pf_curve($c['ramp2'], $L) * $c['soft'];
+    return ($c['h'][0] + $c['h'][1] * $L) * ($size === 'boss' ? pf_curve($c['boss'], $L) : ($c['share'][$size] ?? $c['share']['medium']) * pf_curve($c['ramp'], $L));
+}
+/** The number on a plain (x1) Hurt piece of a creature of this size and level. */
+function pf_foe_value(string $size, int $L): int { return max(1, (int)pf_round(pf_foe_unit($size, $L))); }
+/** The Temper a creature of this size and level starts with. */
+function pf_foe_temper(string $size, int $L): int
+{
+    $c = PF_FOE_CURVE; $L = max(1, $L);
+    return max(1, (int)pf_round(pf_curve($c['d'], $L) * ($c['plays'][$size] ?? $c['plays']['medium']) * pf_curve($c['ramp2'], $L)));
+}
+/** A creature piece's own multiplier: the deck row says it ('mul'); without it, its old value over the old value of the creature. */
+function pf_foe_mul(array $c, array $t): float
+{
+    if (isset($t['mul'])) return (float)$t['mul'];
+    $v = max(1, (int)pf_round((((int)($c['dmg_die'] ?? 4) + 1) / 2 + (int)($c['dmg_bonus'] ?? 0)) * (($c['size'] ?? '') === 'boss' ? PF_FOE_BOSS : PF_FOE_DMG)));
+    return (int)$t['v'] / $v;
+}
+/** Does this creature piece count by the soft number (Guard, Heal, a healing Trick)? */
+function pf_foe_soft(array $t): bool { return in_array($t['t'], ['guard', 'heal'], true) || ($t['t'] === 'trick' && ($t['tag'] ?? '') === 'heal'); }
+/** Temper left, as shown: rounded up, 0 exactly when the fight ends. */
+function pfb_temper_left(array $s): int { return max(0, (int)ceil(pf_round((float)$s['fh']['max'] - (float)$s['fh']['now'] - (float)$s['bar']['now'], 1))); }
+/** Restless: how many steps of +10% its Hurt has grown by this round. */
+function pfb_restless(array $s): int
+{
+    return pfb_v1r($s, 'rw5') ? max(0, (int)$s['round'] - (PF_FOE_CURVE['restless'][$s['size']] ?? 8) + 1) : 0;
+}
+/** The phase a boss is in: 1, 2 (66% of its Temper left), 3 (33%). */
+function pfb_boss_phase(array $s): int
+{
+    $pc = 100 * ((float)$s['fh']['max'] - (float)$s['fh']['now'] - (float)$s['bar']['now']) / max(1.0, (float)$s['fh']['max']); $n = 1;
+    foreach (PF_FOE_CURVE['temper'] as $at) if ($pc <= $at) $n++;
+    return $n;
 }
 
 /** One compat rule of a fight: its own value, or the 2.6.94 value when the state has none (an older save, or no v1 rules at all). */
@@ -407,9 +470,13 @@ function pfb_v1_cfg(string $size, array $over = [], int $level = 0): array
     foreach ($over as $k => $v) if (array_key_exists($k, $cfg) && is_numeric($v)) $cfg[$k] = is_int($cfg[$k]) ? (int)$v : (float)$v;
     if (isset($over['foe_x'])) $cfg['foe'] = pf_round($cfg['foe'] * (float)$over['foe_x'], 4);
     if (isset($over['bar_x'])) $cfg['bar'] = pf_round($cfg['bar'] * (float)$over['bar_x'], 4);
+    $cfg['rw5'] = (int)($over['rw5'] ?? (pf5() ? 1 : 0));
+    if ($cfg['rw5']) { $x = (float)($over['foe_x'] ?? 1.0); $cfg['foe'] = pf_foe_unit($size, $level) * $x; $cfg['foe_soft'] = pf_foe_unit($size, $level, true) * $x; $cfg['bar'] = 1.0; $cfg['lvx'] = 1.0; }   // rework: PF_FOE_CURVE and nothing else (foe_x: the first fights are softer)
+    else {
     $cfg['lvx'] = $level > 0 ? pfb_v1_lvx(is_array($over['lv'] ?? null) ? $over['lv'] : PFB_V1_LEVEL[$size], $level) : 1.0;   // the level curve: piece values x f, bar x min(1, f)
     $cfg['foe'] = pf_round($cfg['foe'] * $cfg['lvx'], 4); $cfg['bar'] = pf_round($cfg['bar'] * min(1.0, $cfg['lvx']), 4);
     if (!isset($over['ease']) || $over['ease']) $cfg['bar'] = pf_round($cfg['bar'] * pfb_bar_ease($size, $level), 4);   // 2.7.01: the medium low-level bar ease (sims: 'ease' => 0 switches it off)
+    }
     // 2.6.93 (Josh: "give me a version with a 4x4 board to test"): a test board. adventure.php?pfboard=4x4 (the session) or the setting pfight_board_test = 4x4 gives every fight that STARTS from then on that board, whatever the creature's size; ?pfboard=off clears it. Rules that name cells (ground, environment pieces) keep working on the smaller board.
     $bt = (string)($_SESSION['pfb_test'] ?? '') !== '' ? (string)$_SESSION['pfb_test'] : (function_exists('setting') ? (string)setting('pfight_board_test') : '');
     if ($bt !== '' && !isset($over['w']) && !isset($over['h']) && preg_match('/^([3-9])x([3-9])$/', $bt, $bm)) { $cfg['w'] = (int)$bm[1]; $cfg['h'] = (int)$bm[2]; }
@@ -1037,11 +1104,12 @@ function pfb_fire(array &$s, int $root, bool $alone = false): array
 {
     $ev = [];
     $chain = $alone ? [[$root, null]] : pfb_fire_order($s, $root);   // alone: only this piece fires (Shadow Step), no chain
-    $v1 = $s['v1'] ?? null; $rb = $s['pcs'][$root]['by']; $tw = 1.0;
+    $v1 = $s['v1'] ?? null; $rb = $s['pcs'][$root]['by']; $tw = 1.0; $chb = 1.0; $rw5 = pfb_v1r($s, 'rw5') === 1;
     if ($v1) {   // v1: what fired (for use-up) and Teamwork: the starter's pieces in this chain come from 2 or 3 of the sources pal, tool, crop
         $s['fired'] = []; $s['firedby'] = $rb; $s['firedroot'] = $root; $srcs = [];
-        foreach ($chain as [$cid]) { $cp = $s['pcs'][$cid]; if ($cp['by'] === $rb && in_array($cp['tile']['src'] ?? '', PFB_TEAM_SRC, true)) $srcs[$cp['tile']['src']] = 1; }
+        foreach ($chain as [$cid]) { $cp = $s['pcs'][$cid]; if ($cp['by'] === $rb && in_array($cp['tile']['src'] ?? '', $rw5 ? PFB_TEAM_SRC5 : PFB_TEAM_SRC, true)) $srcs[$cp['tile']['src']] = 1; }
         if ($rb === 'me' && count($srcs) >= 3) $tw = (float)$v1['team3']; elseif ($rb === 'me' && count($srcs) === 2) $tw = (float)$v1['team2'];
+        if ($rw5 && $rb === 'me') $chb = 1 + min(PF_FOE_CURVE['chain_max'], PF_FOE_CURVE['chain'] * max(0, count($chain) - 2));   // rework: the chain bonus, whoever owns the pieces in it
     }
     $cset = $v1 && pfb_v1r($s, 'cset') === 1;
     $esun = 1.0;   // 2.6.75: a Sun piece in the chain: every piece of the side that started the chain counts x sun in it (once, however many Suns)
@@ -1067,11 +1135,14 @@ function pfb_fire(array &$s, int $root, bool $alone = false): array
         if ($ck !== null && $who === 'foe' && !empty($s['foe']['nocombo'])) { $val = (int)pf_round((float)$tile['v']); $ck = null; }   // stat pieces (Not Fooled): its chain gets no combos
         $val = (int)pf_round($val * (float)($p['cm'] ?? 1.0));   // a placed 3-piece group plays for more
         if (isset($p['wv'])) $val = max(1, $val + (int)$p['wv']);   // 2.7.09 wear effects: a boost (+) or a shrink (-) on this board piece
+        $halfHit = $who === 'foe' && !empty($p['half']);
+        if ($halfHit) $val = max(1, $val - intdiv($val, 2));   // rework: skipped twice in a row (or a boss): this piece counts half
+        if ($rw5 && $who === 'foe' && $tile['t'] === 'hurt') $val = (int)pf_round($val * (1 + PF_FOE_CURVE['restless_pct'] * pfb_restless($s)));
         $snrHit = $who === 'foe' && !empty($p['snr']);
         if ($snrHit) $val = max(1, $val - intdiv($val, 2));   // stat pieces (Snare Field): it came down on a snare: half its value ($e['snr'] tells the replay: the trapdoor)
         if ($who === 'foe' && $tile['t'] === 'hurt' && ($gr = (int)($s['foe']['grudge'] ?? 0)) > 0 && pfb_kind($s) === 'beast') $val = (int)pf_round($val * (1 + (float)pfb_abp($s, 'gpct', PFB_KIND_GRUDGE) * $gr));   // 2.6.98 Grudge (2.7.01: Fury / Slow grudge change the number)
         $grd = $who === 'foe' && $tile['t'] === 'hurt' && pfb_kind($s) === 'beast' ? (int)($s['foe']['grudge'] ?? 0) : 0; $swm = 0;   // 2.7.51: the class rule's share of this hit, named in the event (the harness's WHAT HAPPENED)
-        if ($who === 'foe' && $tile['t'] === 'hurt' && pfb_kind($s) === 'critter') { $others = 0; foreach ($s['pcs'] as $q) if ($q['by'] === 'foe' && (int)$q['id'] !== $id) $others++; $swm = min((int)pfb_abp($s, 'smax', PFB_KIND_SWARM_MAX), intdiv($others, 2)) * PFB_KIND_SWARM_ADD; $val += $swm; }   // 2.6.988 Swarm grows: +1 Hurt for each other creature piece out
+        if ($who === 'foe' && $tile['t'] === 'hurt' && pfb_kind($s) === 'critter') { $others = 0; foreach ($s['pcs'] as $q) if ($q['by'] === 'foe' && (int)$q['id'] !== $id) $others++; $swm = min((int)pfb_abp($s, 'smax', PFB_KIND_SWARM_MAX), intdiv($others, 2)) * ($rw5 ? max(1, (int)pf_round(PF_FOE_CURVE['swarm'] * (int)$tile['v'])) : PFB_KIND_SWARM_ADD); $val += $swm; }   // 2.6.988 Swarm grows: +1 Hurt for each other creature piece out
         $ambp = false; $ambd = false;
         if ($who === 'foe' && $tile['t'] === 'hurt' && !empty($s['foe']['ab'])) {   // 2.7.01 Enrage (past its share of the bar) and Ambush (its first Hurt in its first turn)
             if (!empty($s['foe']['enr']) && ($en = pfb_ab($s, 'enrage'))) $val = (int)pf_round($val * (float)$en['mult']);
@@ -1082,11 +1153,11 @@ function pfb_fire(array &$s, int $root, bool $alone = false): array
         if ($esun > 1 && $who === $rb && $ci >= 0) { $val = (int)pf_round($val * $esun); $sunny = true; }   // (a refired piece outside this chain: no Sun, no Teamwork of this chain)
         $muddy = $v1 && !empty($v1['env']) && (float)($v1['mud'] ?? 0) > 0 && pfb_mud_near($s, $p['x'], $p['y']);   // Mud's teeth: a piece next to a Mud counts less (where it stands when it fires)
         if ($muddy) $val = (int)pf_round($val * (1 - (float)$v1['mud']));
-        if ($tw > 1 && $who === $rb && $ci >= 0) $val = (int)pf_round($val * $tw);
+        if ($tw * $chb > 1 && $who === $rb && $ci >= 0) $val = (int)pf_round($val * $tw * $chb);
         $cntr = $who === 'me' && !empty($tile['cnt']) && $tile['cnt'] === pfb_kind($s);   // 2.7.08 counter piece against its own class
         if ($cntr) $val += PFB_COUNTER_ADD;
         $toughed = false;
-        if ($who === 'me' && $rb === 'me' && $tile['t'] === 'hurt' && empty($s['me']['tough']) && ($th = pfb_ab($s, 'toughhide'))) { $val = max(1, $val - (int)$th['cut']); $s['me']['tough'] = 1; $toughed = true; }   // 2.7.01 Tough hide: your first Hurt of the turn counts less
+        if ($who === 'me' && $rb === 'me' && $tile['t'] === 'hurt' && empty($s['me']['tough']) && ($th = pfb_ab($s, 'toughhide'))) { $val = max(1, $rw5 ? (int)pf_round($val * (1 - PF_FOE_CURVE['hide'] * (int)$th['cut'])) : $val - (int)$th['cut']); $s['me']['tough'] = 1; $toughed = true; }   // 2.7.01 Tough hide: your first Hurt of the turn counts less
         $isRoot = !$re && $id === $root; $wcl = null; $whalf = false;
         if ($who === 'me' && !empty($s['wfx']) && !empty($tile['fx'])) {   // 2.7.09 wear effects: the conditions are checked as it fires, before its own effect; dmg and pierce change its own hit
             $wcx = ['id' => $id, 't' => $tile, 'ch' => $chain, 'ph' => 'fire', 'g' => 0]; if ($re) $wcx['re'] = 1; $wcl = pfb_wx_fire($s, $wcx, $isRoot && $rb === 'me');
@@ -1098,6 +1169,8 @@ function pfb_fire(array &$s, int $root, bool $alone = false): array
         if ($sunny) $e['sun'] = 1;
         if ($muddy) $e['mud'] = 1;
         if ($tw > 1 && $who === $rb) $e['tw'] = $tw;
+        if ($chb > 1 && $who === $rb) $e['chb'] = (int)pf_round(($chb - 1) * 100);
+        if ($halfHit) $e['half'] = 1;
         if ($ambd) $e['amb'] = 1;
         if ($ambp) $e['ambp'] = 1;
         if ($toughed) $e['tough'] = 1;
@@ -1220,6 +1293,7 @@ function pfb_place(array &$s, string $who, int $handIdx, int $x, int $y): ?array
         if ($who === 'foe' && $tile['t'] === 'hurt' && (int)($s['foe']['wup'] ?? 0) > 0) { $s['pcs'][$id]['wv'] = (int)($s['pcs'][$id]['wv'] ?? 0) + (int)$s['foe']['wup']; $s['foe']['wup'] = 0; }   // stat pieces (Hedge Rummage's miss): its next Hurt gets +N
     }
     if ($who === 'foe' && !empty($s['snr']["$x,$y"])) { $s['pcs'][$id]['snr'] = 1; unset($s['snr']["$x,$y"]); if (!$s['snr']) unset($s['snr']); }   // stat pieces (Snare Field): it came down on a snare: the mark is used up
+    if ($who === 'foe' && !empty($s['foe']['half'])) { $s['pcs'][$id]['half'] = 1; $s['foe']['half'] = 0; }
     $joints = pfb_check_after($s, $id);
     $ev = pfb_fire($s, $id);
     if ($ev) { $ev[0]['linked'] = $joints; $ev[0]['snap'] = pfb_snap($s); $ev[0]['cs'] = 1; $ev[0]['rid'] = $id; }   // cs / rid: this event opens the chain and the placed piece is rid (after the firing order changed the placed piece is not always the first to fire); linked: how many linked joints the new piece made; snap: the board for the history rewind
@@ -1230,6 +1304,7 @@ function pfb_place(array &$s, string $who, int $handIdx, int $x, int $y): ?array
     if ($ev && $who === 'me' && !$s['over'] && empty($s['boss']) && pfb_v1r($s, 'paltgt') === 1 && pfb_src($tile) === 'pal' && ($tid = pfb_pal_target($s, $x, $y, (int)$tile['v'])) !== null) $ev[] = pfb_pal_nip($s, $tid, (string)$tile['n']);   // 2.7.08 pal targeting: after its chain, the pal knocks the creature's strongest piece off (a boss shrugs it off, as it cannot be charmed)
     if ($ev && $who === 'me' && isset($s['ven']["$x,$y"]) && pfb_kind($s) === 'reptile' && !empty($s['v1']['tags'])) {   // 2.6.98 Venom trail: you stepped on it
         $vr = (int)pfb_abp($s, 'vrnds', PFB_KIND_VENOM_RNDS); $vp = (int)pfb_abp($s, 'vpoison', PFB_KIND_VENOM_POISON);
+        if (pfb_v1r($s, 'rw5')) $vp = max(1, (int)pf_round($vp * PF_FOE_CURVE['venom'] * (int)$s['me']['max']));
         $s['me']['poison'] = min(PF_POISON_CAP, (int)$s['me']['poison'] + $vr); $s['me']['poison_v'] = max((int)$s['me']['poison_v'], $vp);
         $vn = pfb_note('venom', (string)$tile['n']); $vn['by'] = 'me'; if ($vr !== PFB_KIND_VENOM_RNDS || $vp !== PFB_KIND_VENOM_POISON) { $vn['pr'] = $vr; $vn['pv'] = $vp; } $ev[] = $vn;
     }
@@ -1532,11 +1607,13 @@ function pfb_foe_turn(array &$s, int $extra): array
     }
     if (!empty($s['foe']['ab'])) { pfb_ab_turn($s, $ev); $s['infoe'] = 1; }   // 2.7.01: its turn count, Regrow, Plated; Ambush is live for this turn
     if (!empty($s['v1']['tags']) && (int)$s['foe']['slow'] > 0 && $s['foe']['hand']) { $ev[] = pfb_note('slow'); if (!empty($s['wfx'])) $s['foe']['wsk']++; }   // 2.6.76: it loses its turn (2.7.09: counted for wear effects)
+    $rw5 = pfb_v1r($s, 'rw5') === 1; if ($rw5) $s['foe']['sklast'] = (int)$s['foe']['slow'] > 0 ? 1 : 0;   // a second skip in a row only halves its piece
     $n = pfb_foe_len($s); $s['lastfoe'] = []; $again = false; $hp0 = (int)$s['me']['hp']; $kind = pfb_kind($s);
     if (!empty($s['v1']['tags'])) $s['foe']['again'] = 0;
     if (!empty($s['v1'])) $s['reaim'] = 0;   // the pieces it puts down this turn (the page holds only these back until the replay reaches them)
     for ($k = 0; $k < $n && !$s['over']; $k++) {
-        $r = null; $plan = !empty($s['v1']['aim']) && $k === 0 ? ($s['foe']['plan'] ?? null) : null;
+        $r = null; $plan = !empty($s['v1']['aim']) && $k === 0 ? ($s['foe']['plan'] ?? null) : ($rw5 && $k === 1 ? ($quick ?? null) : null);
+        if ($k === 0) $quick = $plan['quick'] ?? null;   // rework: a Quick piece showed its second cell too
         if ($plan && ($plan['t'] ?? '') === 'hurt' && pfb_v1r($s, 'aimhit') === 1) {   // 2.6.98 AIMHIT: YOUR piece on the cell its Hurt aim wanted is struck instead of the creature picking again
             $cid = $s['cell'][$plan['x'] . ',' . $plan['y']] ?? null;
             if ($cid !== null && ($s['pcs'][$cid]['by'] ?? '') === 'me') {
@@ -1545,15 +1622,16 @@ function pfb_foe_turn(array &$s, int $extra): array
             }
         }
         if ($plan && isset($s['cell'][$plan['x'] . ',' . $plan['y']])) {   // its cell is taken
-            if ($kind === 'bird' && !empty($plan['alt']) && !isset($s['cell'][$plan['alt']['x'] . ',' . $plan['alt']['y']])) $plan = $plan['alt'];   // 2.6.98 Two aims: it plays the second one
-            elseif ($kind === 'beast') $s['foe']['grudge'] = min((int)pfb_abp($s, 'gmax', PFB_KIND_GRUDGE_MAX), (int)($s['foe']['grudge'] ?? 0) + 1);   // 2.6.98 Grudge: you blocked it
+            if ($rw5 && $k === 0 && $kind === 'beast') $s['foe']['grudge'] = min((int)pfb_abp($s, 'gmax', PFB_KIND_GRUDGE_MAX), (int)($s['foe']['grudge'] ?? 0) + 1);
+            if (($kind === 'bird' || $rw5) && !empty($plan['alt']) && !isset($s['cell'][$plan['alt']['x'] . ',' . $plan['alt']['y']])) $plan = $plan['alt'];   // 2.6.98 Two aims: it plays the second one
+            elseif ($kind === 'beast' && !$rw5) $s['foe']['grudge'] = min((int)pfb_abp($s, 'gmax', PFB_KIND_GRUDGE_MAX), (int)($s['foe']['grudge'] ?? 0) + 1);   // 2.6.98 Grudge: you blocked it
         }
         $why = '';
         if ($plan && !empty($s['wfx'])) { $ev = array_merge($ev, pfb_wx_shadow($s, $plan)); if ($s['over']) break; }   // stat pieces: Shadow Step jumps in beside its aimed piece
         if ($plan) { foreach ($s['foe']['hand'] as $hi => $ht) if ($ht['k'] === $plan['k']) { $s['aimforce'] = true; $r = pfb_place($s, 'foe', $hi, $plan['x'], $plan['y']); if ($r === null && ($plan['wt'] ?? '') === 'pick') $r = pfb_place($s, 'foe', $hi, (int)$plan['from'][0], (int)$plan['from'][1]); unset($s['aimforce']); $why = (string)($plan['why'] ?? ''); break; } }   // v1 AIM: it plays the piece and the cell it showed (Phantom Footing: your picked cell; if it does not take it, its own aim)
         unset($s['wshid']);
         if ($r === null) {   // no aim, or its cell is taken (or its piece is gone): it picks again at full value (no fumble)
-            if ($plan) $s['reaim'] = 1;
+            if ($plan && $k === 0) $s['reaim'] = 1;
             $only = $plan && !empty($s['wfx']) ? pfb_wx_pins($s) : null;   // Pinning Stance: only a cell touching it (none: it loses the move)
             $m = pfb_search($s, 'foe', true, null, $plan && ($plan['wt'] ?? '') === 'shove' ? [(int)$plan['from'][0], (int)$plan['from'][1]] : null, $only);   // Wrong Turn: not back on its old cell
             if ($m === null) break;
@@ -1670,7 +1748,8 @@ function pfb_aoe_in(array $s): int
 {
     if (empty($s['aoed'])) return -1;
     $r = (int)$s['round']; if ($r <= PFB_AOE_FIRST) return PFB_AOE_FIRST - $r;
-    return (PFB_AOE_EVERY - ($r - PFB_AOE_FIRST) % PFB_AOE_EVERY) % PFB_AOE_EVERY;
+    $every = pfb_v1r($s, 'rw5') && pfb_boss_phase($s) === 3 ? 2 : PFB_AOE_EVERY;   // rework: every 2 rounds in its last third
+    return ($every - ($r - PFB_AOE_FIRST) % $every) % $every;
 }
 /** pfb_intent: in a round the AOE lands, the boss marks where (the anchor covering most of YOUR pieces; ties by the seeded roll). $s['aoe'] = [x, y, cells, r] or null. */
 function pfb_aoe_mark(array &$s): void
@@ -2118,7 +2197,7 @@ function pfb_wx_act(array &$s, array $o, array &$cx, array &$e): void
         case 'heal': $s['me']['hp'] = max((int)$s['me']['hp'], min((int)$s['me']['max'], (int)$s['me']['hp'] + $n)); break;
         case 'charm': pfb_wx_charm($s, $n); break;
         case 'soothe': $s['foe']['agg'] += $n; break;
-        case 'skip': $s['foe']['slow'] = 1; break;
+        case 'skip': pf_skip($s, $id !== null && empty($cx['re']) && ($s['firedroot'] ?? null) === $id); break;
         case 'poison': $n = pfb_wx_num($x[0], $cx['t']); $s['foe']['poison'] = max((int)$s['foe']['poison'], (int)($x[1] ?? 2)); $s['foe']['poison_v'] = max((int)$s['foe']['poison_v'], $n); break;
         case 'evade': $s['me']['evade'] = 1; break;
         case 'hold': $n = (int)($cx['g'] ?? 0); $s['me']['keep'] += $n; break;
@@ -2263,11 +2342,16 @@ function pfb_wx_keep(array $s, array $t): bool
 function pfb_new(array $me, array $c, int $seed, array $opt = []): array
 {
     $s = pf_new($me, $c, $seed, $opt);
-    $v1 = !empty($opt['v1']) ? pfb_v1_cfg($s['size'], pfb_v1_over($c, is_array($opt['v1']) ? $opt['v1'] : []), max(1, (int)($c['level'] ?? 1))) : null;   // v1 rules (admin setting pfight_v1): this fight's rule numbers, kept in the state
+    $v1 = !empty($opt['v1']) ? pfb_v1_cfg($s['size'], pf5() ? (is_array($opt['v1']) ? $opt['v1'] : []) : pfb_v1_over($c, is_array($opt['v1']) ? $opt['v1'] : []), max(1, (int)($c['level'] ?? 1))) : null;   // v1 rules (admin setting pfight_v1): this fight's rule numbers, kept in the state
     $fm = ($v1 ? $v1['foe'] : PFB_FOE_MULT) * ($s['size'] === 'boss' ? PFB_BOSS_MULT : 1.0) * (!empty($opt['blank']) ? PFB_BLANK_FOE_MULT : 1.0) * (PFB_FOE_FIRES > 0 ? PFB_FOE_FIRE_MULT : 1.0);
-    foreach (['hand', 'draw', 'discard'] as $z) foreach ($s['foe'][$z] as $i => $t) $s['foe'][$z][$i]['v'] = max(1, (int)pf_round($t['v'] * $fm));
+    $rw5 = $v1 && !empty($v1['rw5']);
+    foreach (['hand', 'draw', 'discard'] as $z) foreach ($s['foe'][$z] as $i => $t) $s['foe'][$z][$i]['v'] = max(1, (int)pf_round($rw5 ? pf_foe_mul($c, $t) * $v1[pf_foe_soft($t) ? 'foe_soft' : 'foe'] : $t['v'] * $fm));
     $s['bar']['max'] = pf_round($s['bar']['max'] * ($v1 ? $v1['bar'] : PFB_BAR_MULT), 1);
     if ($v1 && !empty($v1['onebar'])) { $s['bar']['max'] = pf_round($s['bar']['max'] * PFB_V1_ONEBAR_BAR, 1); if ($s['cm'] <= 0 && $s['boss']) $s['cm'] = PF_HOSTILE_CM; }   // 2.6.95 (one shared bar): the bar is 1.15 x as long; a boss takes Charm too (it still ends seen off)
+    if ($rw5) {
+        $s['bar']['max'] = (float)pf_foe_temper($s['size'], max(1, (int)($c['level'] ?? 1)));
+        if (!empty($opt['mended']) && !$s['boss']) $s['cm'] = max(1.0, $s['cm']);   // a region that is 75% mended: every creature but the bosses takes Charm well
+    }
     $s['fh']['max'] = $s['bar']['max'];
     $s['mode'] = 'board'; $s['strip'] = []; $s['pcs'] = []; $s['cell'] = []; $s['pid'] = 0; $s['seq'] = 0; $s['round'] = 1;
     if ($v1) {
@@ -2367,13 +2451,27 @@ function pfb_aim(array &$s): void
     $s['foe']['intent'] = $m ? $s['foe']['hand'][$m[0]]['t'] : null;
     if (!empty($s['v1']['aim'])) { $h = $m ? $s['foe']['hand'][$m[0]] : null; $s['foe']['plan'] = $h && pfb_foe_len($s) > 0 ? ['k' => $h['k'], 'n' => $h['n'], 't' => $h['t'], 'v' => $h['v'], 'tag' => $h['tag'], 'x' => $m[1], 'y' => $m[2]] : null; if ($s['foe']['plan'] && pfb_v1r($s, 'style') === 1) $s['foe']['plan']['why'] = pfb_why($s, $m); }   // v1 AIM: the piece and the cell of its next move, shown to the player and committed (2.7.01: with its reason)
     if ($kind !== '' && !empty($s['foe']['plan'])) {   // 2.6.98 class rules that add to the aim
-        if ($kind === 'bird') { $am = pfb_search($s, 'foe', true, null, [(int)$m[1], (int)$m[2]]); if ($am) { $ah = $s['foe']['hand'][$am[0]]; $s['foe']['plan']['alt'] = ['k' => $ah['k'], 'n' => $ah['n'], 't' => $ah['t'], 'v' => $ah['v'], 'tag' => $ah['tag'], 'x' => $am[1], 'y' => $am[2]]; if (pfb_v1r($s, 'style') === 1) $s['foe']['plan']['alt']['why'] = pfb_why($s, $am); } }   // Two aims
+        if ($kind === 'bird' && !pfb_v1r($s, 'rw5')) { $am = pfb_search($s, 'foe', true, null, [(int)$m[1], (int)$m[2]]); if ($am) { $ah = $s['foe']['hand'][$am[0]]; $s['foe']['plan']['alt'] = ['k' => $ah['k'], 'n' => $ah['n'], 't' => $ah['t'], 'v' => $ah['v'], 'tag' => $ah['tag'], 'x' => $am[1], 'y' => $am[2]]; if (pfb_v1r($s, 'style') === 1) $s['foe']['plan']['alt']['why'] = pfb_why($s, $am); } }   // Two aims
         if ($kind === 'boss') {   // Two turns: the piece after this one, chosen on the board as it will stand once the aim has landed
             $w = $s;
             if (pfb_place($w, 'foe', $m[0], (int)$m[1], (int)$m[2]) !== null) { $nm = pfb_search($w, 'foe'); if ($nm) { $nh = $w['foe']['hand'][$nm[0]]; $s['foe']['plan']['next'] = ['k' => $nh['k'], 'n' => $nh['n'], 't' => $nh['t'], 'v' => $nh['v'], 'tag' => $nh['tag']]; $s['foe']['nextk'] = $nh['k']; } }
         }
     }
+    if (!empty($s['foe']['plan']) && pfb_v1r($s, 'rw5')) pfb_aim_more($s, $m);
     if (!empty($s['foe']['plan']) && pfb_v1r($s, 'aimtot')) $s['foe']['plan']['tot'] = pfb_aim_total($s);   // 2.6.95: what its committed move would do now (one dry run; stored with the aim)
+}
+
+/** Rework: every creature shows its backup (what it plays when you take its cell), and a Quick piece the cell of the piece after it. $m = the move it aims. */
+function pfb_aim_more(array &$s, array $m): void
+{
+    $row = fn(array $q): array => array_intersect_key($s['foe']['hand'][$q[0]], ['k' => 1, 'n' => 1, 't' => 1, 'v' => 1, 'tag' => 1]) + ['x' => $q[1], 'y' => $q[2]];
+    $a = pfb_search($s, 'foe', true, null, [(int)$m[1], (int)$m[2]]);
+    if ($a) { $s['foe']['plan']['alt'] = $row($a); if (pfb_v1r($s, 'style') === 1) $s['foe']['plan']['alt']['why'] = pfb_why($s, $a); }
+    if (($s['foe']['plan']['tag'] ?? '') !== 'quick' || !in_array($s['foe']['plan']['t'], ['hurt', 'trick'], true)) return;
+    $w = $s;
+    if (pfb_place($w, 'foe', $m[0], (int)$m[1], (int)$m[2]) === null || $w['over']) return;
+    $q = pfb_search($w, 'foe'); if (!$q) return;
+    $s['foe']['plan']['quick'] = array_intersect_key($w['foe']['hand'][$q[0]], ['k' => 1, 'n' => 1, 't' => 1, 'v' => 1, 'tag' => 1]) + ['x' => $q[1], 'y' => $q[2]];
 }
 
 /**
@@ -2394,7 +2492,7 @@ function pfb_aim_total(array $s): ?array
             $g = ($mp['tile']['t'] ?? '') === 'guard' ? (int)$mp['tile']['v'] : 0; $hit = (int)($plan['v'] ?? 0);
             return ['hp' => 0, 'g' => 0, 'bait' => 0.0, 'heal' => 0, 'n' => 1, 'why' => [], 'ids' => [], 'strike' => ['id' => (int)$cid, 'n' => (string)($mp['tile']['n'] ?? ''), 'broke' => $g < $hit, 'hit' => $hit, 'guard' => $g]];
         }
-        if (pfb_kind($s) === 'bird' && !empty($plan['alt']) && !isset($s['cell'][$plan['alt']['x'] . ',' . $plan['alt']['y']])) { $plan = $plan['alt']; $x = (int)$plan['x']; $y = (int)$plan['y']; $usedAlt = true; }   // 2.6.98 Two aims: the second aim plays
+        if ((pfb_kind($s) === 'bird' || pfb_v1r($s, 'rw5')) && !empty($plan['alt']) && !isset($s['cell'][$plan['alt']['x'] . ',' . $plan['alt']['y']])) { $plan = $plan['alt']; $x = (int)$plan['x']; $y = (int)$plan['y']; $usedAlt = true; }   // 2.6.98 Two aims: the second aim plays
         else return ['broken' => 'cell'];
     }
     $hi = null; foreach ($s['foe']['hand'] as $i => $ht) if ($ht['k'] === $plan['k']) { $hi = $i; break; }
@@ -2422,6 +2520,7 @@ function pfb_aim_total(array $s): ?array
     foreach (array_keys($combo) as $c) $why[] = 'combo ' . $c;
     foreach ($fires as $f) $why[] = $f;
     if ($quick) $why[] = 'Quick: plays again';
+    if (!empty($s['foe']['half'])) $why[] = 'half: it was kept waiting';
     if ($mud) $why[] = 'Mud -' . (int)pf_round(100 * (float)($s['v1']['mud'] ?? 0)) . '%';
     if (!empty($usedAlt)) array_unshift($why, 'its second aim');
     $hpTot = $hp0 - (int)$w['me']['hp'];
@@ -2486,7 +2585,7 @@ function pfb_play(array &$s, array $moves, int $turn, ?callable $canPlay = null,
         $ev = [['snap' => pfb_snap($w), 'by' => 'me', 'connect' => true, 'n' => implode(' + ', $names), 'types' => array_map(fn($gp) => (string)$gp['tile']['t'], $w['me']['held']['pcs']), 'size' => count($names)]];
     } else return $bad;
     foreach ($ev as $i => $e0) $ev[$i]['ta'] = 'me';   // whose turn the event happened in (a chain can run through the other side's pieces; the page groups by this)
-    if ($dry) return ['ev' => $ev, 'err' => null, 'bar' => pf_round($w['bar']['now'], 1), 'max' => $w['bar']['max'], 'fh' => pf_round($w['fh']['now'], 1), 'fhmax' => $w['fh']['max'], 'hp' => $w['me']['hp'], 'block' => $w['me']['block'], 'over' => $w['over']] + ($withAim && pfb_v1r($w, 'aimtot') ? ['aim' => pfb_aim_total($w)] : []);
+    if ($dry) return ['ev' => $ev, 'err' => null, 'bar' => pf_round($w['bar']['now'], 1), 'max' => $w['bar']['max'], 'fh' => pf_round($w['fh']['now'], 1), 'fhmax' => $w['fh']['max'], 'hp' => $w['me']['hp'], 'block' => $w['me']['block'], 'over' => $w['over']] + ($withAim && pfb_v1r($w, 'aimtot') ? ['aim' => pfb_aim_total($w)] : []) + (pfb_v1r($w, 'rw5') ? pfb_dry5($s, $w, $ev) : []);
     if (!$w['over']) { $fe = pfb_foe_turn($w, 0); foreach ($fe as $i => $e0) $fe[$i]['ta'] = 'foe'; $ev = array_merge($ev, $fe); }
     $trip = !$w['over'] && !empty($w['v1']) && !empty($w['me']['slowdraw']);
     if (!$w['over']) pfb_end_round($w);
@@ -2497,6 +2596,35 @@ function pfb_play(array &$s, array $moves, int $turn, ?callable $canPlay = null,
     $w['log'][] = ['turn' => $s['turn'], 'n' => 1];
     $s = $w;
     return ['ev' => $ev, 'err' => null];
+}
+
+/** Rework: health and Temper left if the turn ended now: the creature plays its move, then the poison on you works (the sky piece that lands after it is not in it). */
+function pfb_after(array $s): array
+{
+    if (!$s['over'] && empty($s['start'])) {
+        pfb_foe_turn($s, 0);
+        if (!$s['over'] && (int)($s['me']['poison'] ?? 0) > 0 && (int)$s['me']['evade'] <= 0 && empty($s['me']['evd'])) $s['me']['hp'] = max(0, (int)$s['me']['hp'] - max(1, (int)$s['me']['poison_v']));
+    }
+    return ['me' => (int)$s['me']['hp'], 'foe' => pfb_temper_left($s)];
+}
+/** Rework: what a tried placement does ($s before, $w after your chain, $ev its events): v and kind for the lit cell, the cells of the chain, whether the chain uses its pieces up, and pfb_after. */
+function pfb_dry5(array $s, array $w, array $ev): array
+{
+    $at = []; foreach ($ev[0]['snap'] ?? [] as $p) $at[(int)$p['id']] = [(int)$p['x'], (int)$p['y']];
+    $chain = []; $root = '';
+    foreach ($ev as $e) { if (!isset($e['id'], $at[(int)$e['id']])) continue; if (!empty($e['root'])) $root = (string)$e['t']; if (!in_array($at[(int)$e['id']], $chain, true)) $chain[] = $at[(int)$e['id']]; }
+    $gain = ['hurt' => $w['fh']['now'] - $s['fh']['now'], 'charm' => $w['bar']['now'] - $s['bar']['now'], 'guard' => $w['me']['block'] - $s['me']['block'], 'heal' => $w['me']['hp'] - $s['me']['hp'], 'soothe' => $w['foe']['agg'] - $s['foe']['agg']];
+    $kind = $root === 'item' ? 'heal' : $root;
+    if (($gain[$kind] ?? 0) < 1) { $kind = 'trick'; foreach ($gain as $k => $n) if ($n >= 1 && $n > ($gain[$kind] ?? 0)) $kind = $k; }
+    $v = in_array($kind, ['hurt', 'charm'], true) ? $gain['hurt'] + $gain['charm'] : ($gain[$kind] ?? 0);   // both lower the same Temper
+    return ['v' => (int)pf_round((float)$v), 'kind' => $kind, 'chain' => $chain, 'chainUse' => !empty($ev[0]['used']), 'after' => pfb_after($w)];
+}
+/** Rework: the lit cells of a hand piece: [['cell' => [x, y], 'v', 'kind', 'best'], ...]; best = the one cell that leaves you best off after the creature's answer. */
+function pfb_lit(array $s, int $i, bool $flip = false): array
+{
+    $o = [];
+    foreach (pfb_cell_preview($s, $i, $flip) as $at => $c) $o[] = ['cell' => array_map('intval', explode(',', (string)$at)), 'v' => $c['v'], 'kind' => $c['kind'], 'best' => $c['best']];
+    return $o;
 }
 
 /**
@@ -2523,8 +2651,12 @@ function pfb_cell_preview(array $s, $handIdx, bool $flip = false): array
                 if ((int)$e['hpnow'] < $hpp) $hw[] = [(string)$e['n'], (string)$e['by'], $hpp - (int)$e['hpnow']]; $hpp = (int)$e['hpnow']; }   // 2.7.01 costly cell: each piece of the chain that took your health (name, whose, how much)
             $o[$c[0] . ',' . $c[1]] = ['dmg' => (int)pf_round($r['fh'] - $fh0), 'ch' => (int)pf_round($r['bar'] - $b0), 'hp' => max(0, $hp0 - (int)$r['hp']), 'n' => $n, 'used' => !empty($r['ev'][0]['used']), 'tw' => $tw, 'sun' => $sun, 'end' => (bool)$r['over']] + (!empty($s['v1']['env']) ? ['mud' => $mud] : []) + ($hp0 > (int)$r['hp'] && $hw ? ['hw' => $hw] : []);   // mud: your pieces in the chain that a Mud weakens; hw (2.7.01): only on a cell that costs health
             foreach ($r['ev'] as $e) if (($e['by'] ?? '') === 'me' && ($e['t'] ?? '') === 'hurt' && isset($e['evaded'])) { $o[$c[0] . ',' . $c[1]]['miss'] = (string)$e['n']; break; }   // 2.7.51: its Evade makes one of your Hurts in this chain miss (the numbers already leave it out; this names it)
+            if (isset($r['after'])) $o[$c[0] . ',' . $c[1]] += ['v' => $r['v'], 'kind' => $r['kind'], 'chain' => $r['chain'], 'chainUse' => $r['chainUse'], 'after' => $r['after'], 'best' => false];
             foreach ($r['ev'] as $e) if (($e['note'] ?? '') === 'palaim') $o[$c[0] . ',' . $c[1]]['pal'] = ['id' => (int)$e['tid'], 'n' => (string)$e['n'], 'x' => (int)$e['x'], 'y' => (int)$e['y']];   // 2.7.08 pal targeting: the creature piece your pal knocks off from here
         }
+        $best = null; $top = null;
+        foreach ($o as $at => $q) if (isset($q['after'])) { $n = $q['end'] ? PHP_INT_MAX : $q['after']['me'] - $q['after']['foe']; if ($top === null || $n > $top) { $top = $n; $best = $at; } }
+        if ($best !== null) $o[$best]['best'] = true;
         return $o;
     }
     foreach ($cells as $c) {
@@ -2551,6 +2683,27 @@ function pfb_fx(array $ev): array
         $o[count($o) - 1]['ids'][] = (int)$e['id'];
     }
     return array_values(array_filter($o, fn($c) => count($c['ids']) >= 2));
+}
+
+/** Rework: on a 3 x 3 board, once a fight, a hand of which nothing fits (flipped or not) is swapped for a fresh one. */
+function pfb_fresh_hand(array &$s): void
+{
+    $s['me']['fresh'] = 0;
+    if (!empty($s['me']['freshed']) || pfb_w($s) * pfb_h($s) > 9 || !$s['me']['hand'] || !$s['me']['draw'] && !$s['me']['discard']) return;
+    foreach ($s['me']['hand'] as $i => $t) if (pfb_fits_any($s, $i)) return;
+    $n = count($s['me']['hand']); $old = $s['me']['hand']; $s['me']['hand'] = [];
+    pf_draw($s, 'me', $n);
+    foreach ($old as $t) { if (count($s['me']['hand']) < $n) $s['me']['hand'][] = $t; else $s['me']['discard'][] = $t; }
+    $s['me']['freshed'] = 1; $s['me']['fresh'] = 1;
+}
+/** Does this hand piece fit anywhere, as it is or flipped? */
+function pfb_fits_any(array $s, int $i): bool
+{
+    $t = $s['me']['hand'][$i];
+    if (pfb_cells($s, $t, 'me')) return true;
+    if (!pfb_can_flip($s, $i)) return false;
+    if (!empty($t['flip'])) unset($t['flip']); else $t['flip'] = true;
+    return (bool)pfb_cells($s, $t, 'me');
 }
 
 function pfb_end_round(array &$s): void
@@ -2603,6 +2756,7 @@ function pfb_end_round(array &$s): void
         pf_draw($s, 'me', PF_HAND_CAP - $slow + $more);
     }   // 2.6.990 Keeper: a Keeper piece stays in the hand   // 2.6.95: every unplayed piece goes to the discard (flip cleared), then a fresh hand of 5 (4 when tripped)
     else { if ($wfx && !empty($s['me']['wpin'])) { foreach ($s['me']['wpin'] as $pt) $s['me']['hand'][] = $pt; $s['me']['wpin'] = []; } pf_draw($s, 'me', min(PF_HAND_CAP + $more, count($s['me']['hand']) + PF_DRAW - $slow)); }
+    if (pfb_v1r($s, 'rw5')) pfb_fresh_hand($s);
     $s['gone'] = array_merge(array_map(fn($p) => pfb_gone_entry($s, $p, true), $s['spent'] ?? []), array_map(fn($p) => pfb_gone_entry($s, $p, false), $gone));   // for the replay: they are shown until everything has scored, then they go
     $s['spawn'] = (!empty($s['nospawn']) || !pfb_v1r($s, 'spawn')) ? null : pfb_spawn($s); unset($s['nospawn']);   // next release (Josh: an enemy piece popping in at the end of your resolution is a bug): new fights get no free board piece for the creature (rule 'spawn' 0); fights started earlier keep it.   // 2.6.99: a strike spent the creature's turn: no free piece pops in before yours
     if ($s['turn'] > PF_TURN_CAP) { $s['over'] = $s['boss'] ? 'defeat' : 'stall'; return; }
@@ -2639,7 +2793,7 @@ function pfb_pass(array &$s, int $turn, ?callable $canPlay = null): array
 function pfb_view(array $s): array
 {
     $v = pf_view($s);
-    if (!empty($s['v1']['onebar'])) { $v['onebar'] = 1; $v['charmable'] = $s['cm'] > 0 && empty($s['boss']); }   // 2.6.95: one shared bar
+    if (!empty($s['v1']['onebar'])) { $v['onebar'] = 1; $v['charmable'] = $s['cm'] > 0 && (empty($s['boss']) || pfb_v1r($s, 'rw5') === 1); }   // 2.6.95: one shared bar
     $v['start'] = !empty($s['start']); $v['mode'] = 'board'; $v['w'] = pfb_w($s); $v['h'] = pfb_h($s); $v['fx'] = $s['fx'] ?? [];
     $g = $s['me']['held'] ?? null;
     $v['held'] = $g ? ['pcs' => array_map(fn($p) => ['n' => $p['tile']['n'], 't' => $p['tile']['t'], 'v' => $p['tile']['v'], 'tag' => $p['tile']['tag'], 'm' => (string)($p['tile']['m'] ?? ''), 'e' => pfb_edges($p['tile']), 'x' => $p['x'], 'y' => $p['y']], $g['pcs']), 'spots' => pfb_group_spots($s, $g), 'link' => (bool)array_filter(pfb_group_cells_all($s, $g), fn($o) => $o[2])] : null;
@@ -2687,5 +2841,52 @@ function pfb_view(array $s): array
         foreach ($v['gone'] as $i => $q) if (($s['gone'][$i]['tile']['src'] ?? '') === 'stat') $v['gone'][$i]['st'] = (string)($s['gone'][$i]['tile']['st'] ?? '');   // st: a stat piece that left keeps its corner badge
         foreach ($v['gone'] as $i => $q) if (!empty($s['gone'][$i]['fnew'])) $v['gone'][$i]['fnew'] = true;   // the creature put it down this turn and it left in the same turn: the page holds it back until the replay reaches its step (pfb_gone_entry marks it; the view used to drop the mark, so it showed from the first frame)
     }
+    if (pfb_v1r($s, 'rw5')) $v = pfb_view5($v, $s);
+    return function_exists('rw_hook') ? rw_hook('pf_view', $v, $s) : $v;
+}
+
+/** Where a piece of yours comes from, for the fight page: [icon, words]. */
+const PFB_SRC_WORDS = ['basic' => ['👊', 'One of your basic pieces'], 'knack' => ['⭐', 'Learned by practice'], 'calling' => ['🧭', 'From your calling'], 'tool' => ['🛠️', 'From a tool on your belt'], 'crop' => ['🌱', 'From a crop you grew'],
+    'craft' => ['🔨', 'From your workshop'], 'pal' => ['🐾', 'Your pal lends a paw'], 'region' => ['🗺️', 'From a region you helped'], 'legend' => ['🌟', 'From a rare crop'], 'wear' => ['🎒', 'From what you wear'], 'stat' => ['📈', 'From one of your stats']];
+
+/** Rework: the keys of the design's view contract (section 9) on top of the old ones. guide and result are filled in by the game (hook pf_view). */
+function pfb_view5(array $v, array $s): array
+{
+    $kind = pfb_kind($s); $plan = $s['foe']['plan'] ?? null; $rest = pfb_restless($s); $chips = [];
+    $v['foe']['temper'] = [pfb_temper_left($s), (int)ceil((float)$s['fh']['max'])];
+    $v['foe']['lean'] = ['charm' => (int)pf_round((float)$s['bar']['now']), 'hurt' => (int)pf_round((float)$s['fh']['now'])];
+    if (isset(PFB_KIND_TEXT[$kind])) $chips[] = ['k' => $kind, 'name' => PFB_KIND_TEXT[$kind][0], 'text' => PFB_KIND_TEXT[$kind][1]];
+    foreach ($s['foe']['ab'] ?? [] as $id) {   // a class rule with other numbers replaces the rule chip; anything else is its trait
+        $chip = ['k' => $id, 'name' => PFB_ABIL[$id][4], 'text' => PFB_ABIL[$id][5]];
+        if (PFB_ABIL[$id][0] === 'E') $chips[0] = $chip; else $chips[] = $chip;
+    }
+    if ($rest > 0) $chips[] = ['k' => 'restless', 'name' => 'Restless +' . (int)pf_round(100 * PF_FOE_CURVE['restless_pct'] * $rest) . '%', 'text' => 'The fight drags on: its Hurt grows 10% each round'];
+    $v['foe']['chips'] = $chips;
+    $sky = $s['env']['next'][0] ?? null;
+    $v['track'] = ['live' => 'you', 'foe' => (string)$s['foe']['name'], 'sky' => $sky ? ['name' => (string)$sky['n'], 'text' => pfb_sky_text((string)$sky['k'])] : null];
+    if ($plan) {
+        $pc = function (array $q) use ($s): array { foreach ($s['foe']['hand'] as $t) if ($t['k'] === $q['k']) { $ik = (string)($t['ik'] ?? ''); break; } return ['id' => (string)$q['k'], 'name' => (string)$q['n'], 'type' => (string)$q['t'], 'icon' => $ik ?? '', 'v' => (int)$q['v']]; };
+        $v['aim']['piece'] = $pc($plan); $v['aim']['cell'] = [(int)$plan['x'], (int)$plan['y']]; $v['aim']['total'] = (int)($plan['tot']['hp'] ?? 0);
+        $v['aim']['alt'] = !empty($plan['alt']) ? $plan['alt'] + ['piece' => $pc($plan['alt']), 'cell' => [(int)$plan['alt']['x'], (int)$plan['alt']['y']]] : null;
+        $v['aim']['quick'] = !empty($plan['quick']) ? ['piece' => $pc($plan['quick']), 'cell' => [(int)$plan['quick']['x'], (int)$plan['quick']['y']]] : null;
+    }
+    $v['after'] = pfb_after($s); $v['chain'] = []; $v['chainUse'] = false; $v['lit'] = [];   // nothing is placed yet: the page swaps in the numbers of the cell it tries (hand[i].lit, cells)
+    foreach ($v['hand'] as $i => $t) {
+        $ht = $s['me']['hand'][$i]; $sk = (string)($ht['src'] ?? 'basic'); $w = PFB_SRC_WORDS[$sk] ?? PFB_SRC_WORDS['basic'];
+        $v['hand'][$i]['src'] = ['kind' => $sk, 'icon' => $w[0], 'where' => $w[1]];
+        $v['hand'][$i]['lit'] = pfb_lit($s, (int)$i);
+        $v['hand'][$i]['useful'] = !$s['over'] && pfb_fits_any($s, (int)$i) && !(in_array($ht['t'], ['heal', 'item'], true) && (int)$s['me']['hp'] >= (int)$s['me']['max']);
+    }
+    $v['lit'] = $v['hand'][0]['lit'] ?? [];
+    $v['fresh'] = !empty($s['me']['fresh']);
+    $ph = pfb_boss_phase($s);
+    $v['boss'] = !empty($s['boss']) ? ['phase' => $ph, 'next' => isset(PF_FOE_CURVE['temper'][$ph - 1]) ? (int)floor(PF_FOE_CURVE['temper'][$ph - 1] / 100 * (float)$s['fh']['max']) : null, 'aoe' => isset($v['aoe']) ? ['cells' => $v['aoe']['cells'], 'in' => $v['aoe']['in']] : null] : null;
+    $v['guide'] = null; $v['result'] = null;
     return $v;
+}
+/** What a sky piece does, in a few words (data/pf_env.txt). */
+function pfb_sky_text(string $k): string
+{
+    foreach (pfb_env_table()['pieces'] as $p) if ($p['k'] === $k) return (string)$p['blurb'];
+    return '';
 }
