@@ -236,6 +236,20 @@ function mend_form(int $lid, string $act, string $inner, int $opt = 0, string $c
         . ($opt ? '<input type="hidden" name="opt" value="' . $opt . '">' : '') . $inner . '</form>';
 }
 
+/** Where a creature (its row) walks in a region: ["Acornby way", the place's id], or ["forest roads", 0]. */
+function mend_creature_way(int $uid, array $c, string $code): array
+{
+    $lands = array_map('trim', explode(',', (string)$c['landscapes']));
+    $at = [];
+    foreach (q("SELECT l.* FROM locations l JOIN regions g ON g.id = l.region_id WHERE g.code = ? AND l.kind IN ('village', 'haven')", [$code])->fetchAll() as $l) {
+        $d = (int)$c['level'] - rw_place_level((int)$l['id']);   // pick_creature_region(): at the most 6 below the road and 2 above it, and the nearer the more often
+        if ($d < -6 || $d > 2 || (!in_array('any', $lands, true) && !in_array((string)$l['landscape'], $lands, true))) continue;
+        $at[] = [place_known($uid, $l) ? 0 : 1, abs($d), (string)$l['name'], (int)$l['id']];
+    }
+    sort($at);
+    return $at ? [$at[0][2] . ' way', $at[0][3]] : [($lands[0] === 'any' ? 'any road' : str_replace('_', ' ', $lands[0]) . ' roads'), 0];
+}
+
 /**
  * Who drops this thing and where they walk: "Beaver Foreman, Acornby way"; '' when no creature of an open region does. Of several the one nearest
  * to the gnome's own level; the place is one of its region whose roads suit it, a place already known first.
@@ -255,15 +269,7 @@ function mend_drop_line(int $uid, string $slug): string
         if (!$best || abs((int)$r['level'] - $lv) < abs((int)$best['level'] - $lv)) $best = $r + ['code' => $code];
     }
     if (!$best) return $c[$slug] = '';
-    $lands = array_map('trim', explode(',', (string)$best['landscapes']));
-    $at = [];
-    foreach (q("SELECT l.* FROM locations l JOIN regions g ON g.id = l.region_id WHERE g.code = ? AND l.kind IN ('village', 'haven')", [$best['code']])->fetchAll() as $l) {
-        $d = (int)$best['level'] - rw_place_level((int)$l['id']);   // pick_creature_region(): at the most 6 below the road and 2 above it, and the nearer the more often
-        if ($d < -6 || $d > 2 || (!in_array('any', $lands, true) && !in_array((string)$l['landscape'], $lands, true))) continue;
-        $at[] = [place_known($uid, $l) ? 0 : 1, abs($d), (string)$l['name']];
-    }
-    sort($at);
-    return $c[$slug] = $best['name'] . ', ' . ($at ? $at[0][2] . ' way' : ($lands[0] === 'any' ? 'any road' : str_replace('_', ' ', $lands[0]) . ' roads'));
+    return $c[$slug] = $best['name'] . ', ' . mend_creature_way($uid, $best, $best['code'])[0];
 }
 
 /** The needs, each with what is in the satchel and where to get it: where it grows, and who drops it. */
@@ -457,10 +463,13 @@ function mend_sheet_great(array $u, array $loc, array $s): array
         [$cost, $why] = mend_block_cost($u, $s['energy']);
         return [$body, mend_form($lid, 'work', mend_btn('Put in a go', $cost, $why))];
     }
-    if ($of) return [$body, '<p class="ms-why">Now the jar. ' . money($left) . ' to go.</p>'];
+    $jar = $can < 1 ? '<p class="ms-why">Now the jar: ' . money($left) . ' to go.</p><a class="mbtn mbtn--road" href="' . e(url('world.php?tab=markets')) . '"><span>Sell something</span></a>'
+        : mend_form($lid, 'jar', mend_btn($can === $left ? 'Fill the jar' : 'Put in ' . number_format($put = min($can, max(20, (int)(round($price / 20) * 10)))), $can === $left ? money($left) : money($left) . ' to go'), $can === $left ? $left : $put);
+    if ($of) return [$body, $jar];
     $short = (bool)array_filter($s['needs'], fn(array $n): bool => $n[2] < $n[1]);
     if ($short) return [$body, mend_get_btn($s['needs'], 'Some of it is still missing.')];
-    return [$body, mend_form($lid, 'bring', mend_btn($s['stage'] === 4 ? 'Light the lamp' : 'Hand it over', '', $left > 0 ? 'The jar still needs ' . money($left) . '.' : ''))];
+    if ($left > 0) return [$body, $jar];
+    return [$body, mend_form($lid, 'bring', mend_btn($s['stage'] === 4 ? 'Light the lamp' : 'Hand it over', ''))];
 }
 
 /** The jar, filled to a part of 0-1. */

@@ -81,8 +81,11 @@ function mend_now_first(array $u, array $r, bool $here): string
 function mend_now_row(array $u, array $r): string
 {
     ['loc' => $loc, 'p' => $p, 'm' => $m] = $r;
+    require_once __DIR__ . '/destination.php';
+    $plan = dest_plan($u, (int)$loc['id']);
+    $shut = $plan && $plan['closed_at'] !== null ? (string)($plan['stops'][$plan['closed_at']]['closed']['short'] ?? '') : '';   // "Needs a Sturdy lantern"
     return '<li><a class="mnow-row' . (!$m['done'] ? ' is-dark' : ($m['next'] && $m['next']['ready'] && !$m['next']['to'] ? ' is-ready' : '')) . '" href="' . e(url('world.php?go=' . (int)$loc['id'])) . '"><span class="mnow-th">' . mend_pic_svg((int)$u['id'], $loc, $p) . '</span>'
-        . '<span class="mnow-t"><b>' . e((string)$loc['name']) . '</b><small>' . e(mend_now_word($m, $loc)) . '</small></span><span class="mnow-n">' . mend_now_pips($m) . mend_now_missing($u, $m) . '</span></a></li>';
+        . '<span class="mnow-t"><b>' . e((string)$loc['name']) . '</b><small' . ($shut !== '' ? ' class="shut"' : '') . '>' . e($shut !== '' ? 'The road: ' . lcfirst($shut) : mend_now_word($m, $loc)) . '</small></span><span class="mnow-n">' . mend_now_pips($m) . mend_now_missing($u, $m) . '</span></a></li>';
 }
 
 /** The Great Repair of a region: its jar while it is in work, what it waits for before that. */

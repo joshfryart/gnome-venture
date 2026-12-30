@@ -4,13 +4,16 @@ declare(strict_types=1);
  * Rework: the Story page (journey_view.php sends here while rw_on()). One full screen, three faces:
  *   book.php?ch=Journey                 the chapter that is open now: its goals and one button for the next thing
  *   book.php?ch=Journey&l=all           every letter so far
- *   book.php?ch=Journey&l=p|in|out&j=ID a letter as pages of large text: the prologue, a chapter's opening, Wren's page when it is done
+ *   book.php?ch=Journey&l=p             how it began: three picture cards, swiped or tapped on
+ *   book.php?ch=Journey&l=in|out&j=ID   a letter as pages of large text: a chapter's opening, Wren's page when it is done. The first page has at most 60 words and the way on
+ *   book.php?ch=Journey&l=h&j=N         a torn letter from before the Shrug (mend_letters())
  * A finished chapter's &j=ID opens Wren's page (that is where journey_finish() lands). Letters that were opened are kept in stop_prog, 0, 'story:read'.
  * No script: the pages turn with radio buttons. Styles: assets/journey5.css.
  */
 
 const JOURNEY_PAGE_LINES = 9;      // what fits the smallest sideways phone (740x360) at 20px
 const JOURNEY_LINE_CHARS = 43;
+const JOURNEY_FIRST_WORDS = 60;    // of a letter's first page; the rest waits behind Read on
 const JOURNEY_PAGES_MAX = 9;      // journey5.css has a rule for each
 
 function journey_story(array $u): void
@@ -21,7 +24,9 @@ function journey_story(array $u): void
     $row = $ch ? journey_row((int)$u['id'], $ch) : null;
     if ($l === '' && $row && $row['done_at']) $l = 'out';
     if ($l === 'all') echo journey_letters_html($u);
-    elseif ($l === 'p' || ($l === 'in' && $row) || ($l === 'out' && $row && $row['done_at'])) echo journey_reader_html($u, $l, $l === 'p' ? null : $ch);
+    elseif ($l === 'p') echo journey_prologue_html($u);
+    elseif ($l === 'h' && isset(mend_letters((int)$u['id'])[(int)($_GET['j'] ?? 0)])) echo journey_torn_html($u, (int)$_GET['j']);
+    elseif (($l === 'in' && $row) || ($l === 'out' && $row && $row['done_at'])) echo journey_reader_html($u, $l, $ch);
     else echo journey_now_html($u);
 }
 
@@ -83,6 +88,7 @@ function journey_letters(array $u): array
         $out[] = ['in:' . $ch['slug'], 'in', $ch, (string)$ch['title'], $ch['region'] . ', a letter'];
         if ($row['done_at']) $out[] = ['out:' . $ch['slug'], 'out', $ch, (string)$ch['title'], $ch['region'] . ', mended'];
     }
+    foreach (mend_letters((int)$u['id']) as $n => $h) $out[] = ['half:' . $n . ($h['whole'] ? ':2' : ''), 'h', ['id' => $n], $h['whole'] ? 'A torn letter, whole again' : 'Half a letter', 'From under the rubble'];
     return $out;
 }
 
@@ -98,10 +104,10 @@ function journey_letter_lines(string $s): int
  * [i] and [b] that run over a cut are closed and opened again.
  * @return string[]
  */
-function journey_letter_pages(string $text, int $max = JOURNEY_PAGE_LINES): array
+function journey_letter_pages(string $text, int $max = JOURNEY_PAGE_LINES, int $first = 0): array
 {
     $pages = []; $cur = '';
-    $fits = fn(string $s): bool => journey_letter_lines($s) <= $max;
+    $fits = function (string $s) use (&$pages, $max, $first): bool { return journey_letter_lines($s) <= ($pages || !$first ? $max : $first) && ($pages || !$first || journey_words($s) <= JOURNEY_FIRST_WORDS); };
     foreach (preg_split('/\n\s*\n/', trim($text)) as $para) {
         if ($cur !== '' && $fits($cur . "\n\n" . $para)) { $cur .= "\n\n" . $para; continue; }
         if ($cur !== '' && journey_letter_lines($cur) > $max / 2 && $fits($para)) { $pages[] = $cur; $cur = $para; continue; }
@@ -124,12 +130,15 @@ function journey_letter_pages(string $text, int $max = JOURNEY_PAGE_LINES): arra
     return $pages;
 }
 
-/** The pages of a letter; the gifts come on the last one, or in the envelope when it is full. */
+/** The pages of a letter. The first is short, and leaves room for what came with it. */
 function journey_reader_pages(string $text, bool $gifts): array
 {
-    $pages = journey_letter_pages($text);
-    if ($gifts && journey_letter_lines((string)end($pages)) > JOURNEY_PAGE_LINES - 4) $pages[] = 'Also in the envelope:';
-    return $pages;
+    return journey_letter_pages($text, JOURNEY_PAGE_LINES, JOURNEY_PAGE_LINES - ($gifts ? 2 : 0));
+}
+
+function journey_words(string $s): int
+{
+    return count(preg_split('/\s+/u', trim((string)preg_replace('/\[\/?[ib]\]/', '', $s)), -1, PREG_SPLIT_NO_EMPTY));
 }
 
 /** What a finished chapter gave, as plain words. */
@@ -153,23 +162,75 @@ function journey_reader_next(array $u, string $l): array
 
 function journey_reader_html(array $u, string $l, ?array $ch): string
 {
-    journey_read_mark((int)$u['id'], $l === 'p' ? 'p' : $l . ':' . $ch['slug']);
-    $text = $l === 'p' ? journey_prologue() : ($l === 'in' ? (string)$ch['intro'] : journey_v2_letter($u, $ch));
+    journey_read_mark((int)$u['id'], $l . ':' . $ch['slug']);
+    $text = ($l === 'in' ? (string)$ch['intro'] : journey_v2_letter($u, $ch));
     $gifts = $l === 'out' ? journey_story_gifts($ch) : [];
-    $pages = array_slice(journey_reader_pages($text, (bool)$gifts), 0, JOURNEY_PAGES_MAX);
+    return journey_sheet_html(journey_story_scene($ch), (string)$ch['region'], (string)$ch['title'], journey_reader_pages($text, (bool)$gifts), $gifts, journey_reader_next($u, $l));
+}
+
+/** A torn letter from under the rubble. */
+function journey_torn_html(array $u, int $n): string
+{
+    $h = mend_letters((int)$u['id'])[$n];
+    journey_read_mark((int)$u['id'], 'half:' . $n . ($h['whole'] ? ':2' : ''));
+    $text = $h['text'] . ($h['whole'] ? '' : "\n\n[i]The other half is still under somebody’s roof.[/i]");
+    return journey_sheet_html('<img class="scene" src="' . e(url('assets/img/scenes/banner-NA.png')) . '" alt="">', 'From before the Shrug', $h['whole'] ? 'Whole again' : 'Half a letter', journey_reader_pages($text, false), [], [journey_story_url('all'), 'Back to the letters'], false);
+}
+
+/** A letter as pages. The first carries the way on, so nobody has to read the rest. $next = [address, label]. */
+function journey_sheet_html(string $scene, string $small, string $title, array $pages, array $gifts, array $next, bool $wren = true): string
+{
+    $pages = array_slice($pages, 0, JOURNEY_PAGES_MAX);
     $n = count($pages);
-    [$href, $label] = journey_reader_next($u, $l);
+    [$href, $label] = $next;
     $h = '<div class="st5 st5-read">';
     for ($i = 1; $i <= $n; $i++) $h .= '<input type="radio" name="lp" class="lpr" id="lp' . $i . '" aria-label="Page ' . $i . ' of ' . $n . '"' . ($i === 1 ? ' checked' : '') . '>';
-    $h .= '<div class="sheet"><div class="s5side">' . ($ch ? journey_story_scene($ch) : '<img class="scene" src="' . e(url('assets/img/scenes/banner-NA.png')) . '" alt="">')
-        . journey_story_face('wren-thimblewick') . '<h2>' . ($ch ? '<small>' . e($ch['region']) . '</small>' . e((string)$ch['title']) : '<small>Wren’s first page</small>How it began') . '</h2>'
+    $h .= '<div class="sheet"><div class="s5side">' . $scene . ($wren ? journey_story_face('wren-thimblewick') : '') . '<h2><small>' . e($small) . '</small>' . e($title) . '</h2>'
         . '<a class="shut" href="' . e(journey_story_url()) . '" aria-label="Close the letter">' . "\u{2715}" . '</a></div>';
     foreach ($pages as $i => $p) {
         $no = $i + 1;
-        $h .= '<section class="lp lp' . $no . '"><' . ($no < $n ? 'label for="lp' . ($no + 1) . '"' : 'div') . ' class="txt">' . format_text($p) . ($gifts && $no === $n ? '<p class="gifts"><span>' . implode('</span><span>', array_map('e', $gifts)) . '</span></p>' : '') . '</' . ($no < $n ? 'label' : 'div') . '>'
-            . '<div class="turn">' . ($no > 1 ? '<label class="b5 plain" for="lp' . $i . '">Back</label>' : '<span class="b5 none"></span>')
-            . '<span class="dots" aria-hidden="true">' . str_repeat('<i></i>', $i) . '<i class="on"></i>' . str_repeat('<i></i>', $n - $no) . '</span>'
-            . ($no < $n ? '<label class="b5" for="lp' . ($no + 1) . '">Turn the page</label>' : '<a class="b5 go" href="' . e($href) . '">' . e($label) . '</a>') . '</div></section>';
+        $h .= '<section class="lp lp' . $no . '"><' . ($no < $n ? 'label for="lp' . ($no + 1) . '"' : 'div') . ' class="txt">' . format_text($p) . ($gifts && $no === 1 ? '<p class="gifts"><span>' . implode('</span><span>', array_map('e', $gifts)) . '</span></p>' : '') . '</' . ($no < $n ? 'label' : 'div') . '>'
+            . '<div class="turn">' . ($no < $n ? '<label class="b5 plain" for="lp' . ($no + 1) . '">Read on</label>' : ($n > 1 ? '<label class="b5 plain" for="lp1">From the top</label>' : '<span class="b5 none"></span>'))
+            . ($n > 1 ? '<span class="dots" aria-hidden="true">' . str_repeat('<i></i>', $i) . '<i class="on"></i>' . str_repeat('<i></i>', $n - $no) . '</span>' : '')
+            . '<a class="b5 go" href="' . e($href) . '">' . e($label) . '</a></div></section>';
+    }
+    return $h . '</div></div>';
+}
+
+/** How it began, on three cards of at most 30 words: [picture, title, words]. */
+function journey_prologue_cards(): array
+{
+    return [
+        ['town', 'The Big Shrug', 'One night the ground shrugged. Roofs came down, bridges sat in their rivers, and every lamp in the Hollow went out. It was nobody’s fault. I looked into that.'],
+        ['thread', 'The Long Quiet', 'Under every road runs a glowing thread. That night it snapped. Folk stopped visiting, and got used to eating on their own, which is the worst thing I can say.'],
+        ['trowel', 'A clean page', 'This morning a new gnome climbed out of the toadstool, with mud on both knees and a trowel. I have sharpened the pencil, which I admit was hopeful.'],
+    ];
+}
+
+function journey_prologue_html(array $u): string
+{
+    require_once __DIR__ . '/here_view.php'; require_once __DIR__ . '/stop_art.php';
+    journey_read_mark((int)$u['id'], 'p');
+    [$href, $label] = journey_reader_next($u, 'p');
+    $home = q_one("SELECT * FROM locations WHERE slug = 'v-na-1-1'") ?: [];
+    $town = '';
+    if ($home) {
+        $k = here_kind($home);
+        $town = 'assets/img/scenes/' . stop_art_scene((here_layout_find(here_layouts_all(), $k, (string)$home['landscape'], (string)$home['slug'], here_layout_ctx($home, $k)) ?: ['generic'])[0], 'ruin');
+    }
+    $img = fn(string $f, string $cls = 'back'): string => '<img class="' . $cls . '" src="' . e(url($f)) . '" alt="">';
+    $pic = [
+        'town' => $img($town !== '' && is_file(APP_ROOT . '/' . $town) ? $town : 'assets/img/scenes/here-town-na-ruin.png'),
+        'thread' => $img('assets/img/scenes/stage-forest.png') . '<svg class="thr" viewBox="0 0 480 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="g" d="M-10 212 C60 190 96 236 160 214 S214 196 224 206"/><path class="t" d="M-10 212 C60 190 96 236 160 214 S214 196 224 206"/><path class="d" d="M262 222 C300 236 344 196 396 210 S460 226 490 206"/>'
+            . '<g class="sp"><rect x="226" y="196" width="5" height="5"/><rect x="236" y="206" width="4" height="4"/><rect x="232" y="184" width="3" height="3"/><rect x="246" y="194" width="3" height="3"/></g></svg>',
+        'trowel' => $img('assets/img/scenes/here-town-hub.png') . '<span class="halo"></span>' . $img('assets/img/ph/worn-trowel.png', 'thing'),
+    ];
+    $cards = journey_prologue_cards(); $n = count($cards);
+    $h = '<div class="st5 st5-pro"><a class="shut" href="' . e(journey_story_url()) . '" aria-label="Close">' . "\u{2715}" . '</a><div class="reel" tabindex="0" aria-label="How it began, ' . $n . ' cards">';
+    foreach ($cards as $i => [$k, $title, $text]) {
+        $h .= '<section class="lpc is-' . $k . '" id="pc' . ($i + 1) . '">' . $pic[$k] . '<div class="cap"><div><h2>' . e($title) . '</h2><p>' . e($text) . '</p></div>'
+            . '<div class="nx"><span class="dots" aria-hidden="true">' . str_repeat('<i></i>', $i) . '<i class="on"></i>' . str_repeat('<i></i>', $n - $i - 1) . '</span>'
+            . ($i + 1 < $n ? '<a class="b5 go" href="#pc' . ($i + 2) . '">Next</a>' : '<a class="b5 go" href="' . e($href) . '">' . e($label) . '</a>') . '</div></div></section>';
     }
     return $h . '</div></div>';
 }
@@ -180,7 +241,7 @@ function journey_letters_html(array $u): string
     $h = '<div class="st5 st5-all"><div class="top"><h2>Letters from Wren</h2><a class="b5" href="' . e(journey_story_url()) . '">Back to the story</a></div><div class="list">';
     foreach (journey_letters($u) as [$key, $l, $ch, $title, $small]) {
         $h .= '<a class="let' . (isset($read[$key]) ? '' : ' new') . '" href="' . e(journey_story_url($l, $ch ? (int)$ch['id'] : 0)) . '">'
-            . '<img src="' . e(url('assets/img/ico/ico-' . ($l === 'in' ? 'envelope' : 'book-open') . '.png')) . '" alt="" width="32" height="32"><span><b>' . e($title) . '</b><small>' . e($small) . '</small></span>' . (isset($read[$key]) ? '' : '<em>New</em>') . '</a>';
+            . '<img src="' . e(url('assets/img/ico/ico-' . ($l === 'in' ? 'envelope' : ($l === 'h' ? 'scroll' : 'book-open')) . '.png')) . '" alt="" width="32" height="32"><span><b>' . e($title) . '</b><small>' . e($small) . '</small></span>' . (isset($read[$key]) ? '' : '<em>New</em>') . '</a>';
     }
     return $h . '</div></div>';
 }
@@ -200,7 +261,7 @@ function journey_goal(array $u, array $ch, array $task, ?array $p): array
     if ($done) return $g;
     if ($t['kind'] === 'plant') $g['go'] = [url('garden.php'), 'To the garden'];
     if ($t['kind'] === 'mend') {
-        $g['go'][1] = isset($sp['lamps']) || isset($sp['great']) ? 'Open the map' : 'Find a place to mend';
+        $g['go'] = [url('mending.php'), isset($sp['lamps']) || isset($sp['great']) ? 'See how it stands' : 'Find a place to mend'];
         if (isset($sp['great']) && !mend_great_open((int)$u['id'], mend_code((int)$ch['region_id']))) $g['sub'] = 'Can start at ' . MEND_GREAT_AT . '% mended';
     }
     if ($t['kind'] === 'stage' || ($t['kind'] === 'deliver' && !journey_v2_is_hello('deliver', (string)$t['spec']))) {
@@ -210,6 +271,12 @@ function journey_goal(array $u, array $ch, array $task, ?array $p): array
         elseif ($need === 1) $g['sub'] = 'You have one with you';
     }
     if ($t['kind'] !== 'stage' && ($act = journey_v2_action($u, $ch, $t, $p)) && $act['button'] !== '') $g['do'] = ['step', (string)preg_replace('/^[^\p{L}]+/u', '', $act['button'])];
+    if ($t['kind'] === 'deliver' && !$g['do'] && $g['sub'] !== 'Cook one first' && ($to = (int)q_val('SELECT id FROM locations WHERE name = ?', [(string)($sp['to'] ?? '')]))) $g['go'] = [url('world.php?go=' . $to), 'Walk to the Market'];
+    if ($t['kind'] === 'defeat' && isset($sp['creature']) && ($c = q_one('SELECT * FROM creatures WHERE slug = ?', [$sp['creature']]))) {
+        require_once __DIR__ . '/mend_view.php';
+        [$way, $to] = mend_creature_way((int)$u['id'], $c, mend_code((int)$ch['region_id']));
+        if ($to) $g['go'] = [url('world.php?go=' . $to), 'Look ' . $way];
+    }
     if ($t['kind'] === 'defeat' && journey_v2_alt($t)) $g['sub'] = $g['do'] ? 'Your dishes would do it too' : 'Or bring ' . journey_goal_alt($ch, $t);
     return $g;
 }

@@ -45,3 +45,4 @@ html:has(.mnow), body:has(.mnow) { overflow: hidden; overscroll-behavior: none; 
 .mbtn.is-plain { background: linear-gradient(#fff3cf, #ead6a4); }
 .ms-two { display: grid; grid-template-columns: 1.35fr 1fr; gap: 8px; align-items: end; } .ms-two .mbtn { font-size: 16px; }
 .mn-t small { text-wrap: pretty; }
+.mnow-t > small.shut { color: var(--mno); font-weight: 700; }
