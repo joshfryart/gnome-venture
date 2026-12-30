@@ -42,8 +42,22 @@ function rk_all(): array
     return $c;
 }
 
-/** The kind of a route (['kind', 'tier']) or null for a plain road. */
-function rk_of(int $routeId): ?array { return rk_all()[$routeId] ?? null; }
+/** The kind of a route (['kind', 'tier']) or null for a plain road, or one the gnome (the signed-in one by default) has mended for good. */
+function rk_of(int $routeId, ?int $uid = null): ?array
+{
+    $k = rk_all()[$routeId] ?? null;
+    return $k && rk_mended($uid ?? (int)($GLOBALS['CURRENT_USER']['id'] ?? 0), $routeId, $k['kind']) ? null : $k;
+}
+
+/** Is a broken road mended? The Build of a region's road village does all of that region, and the crossings into it. Tunnels and passes ask for a tool for ever. */
+function rk_mended(int $uid, int $routeId, string $kind): bool
+{
+    if ($uid < 1 || rk_tool($kind) !== '' || !rw_on() || !rw_fn('place_open')) return false;
+    static $ends = null;
+    $ends ??= q('SELECT r.id, a.region_id AS a, b.region_id AS b FROM routes r JOIN locations a ON a.id = r.a_id JOIN locations b ON b.id = r.b_id WHERE r.id IN (' . implode(',', array_keys(rk_all())) . ')')->fetchAll(PDO::FETCH_UNIQUE);
+    foreach (array_unique($ends[$routeId] ?? []) as $rid) if (($code = mend_code((int)$rid)) !== '' && place_open($uid, 'road', $code)) return true;
+    return false;
+}
 
 /** 2.7.01: does the kind's map marker stand on this stretch (0 = the first one walked)? Ferry, tunnel, pass and toll are met where the walk starts; overgrown and flooded slow every stretch. */
 function rk_on_stretch(string $kind, int $sec): bool { return in_array($kind, ['overgrown', 'flooded', 'hazard'], true) || ($sec === 0 && in_array($kind, RK_KINDS, true)); }
@@ -108,7 +122,7 @@ function rk_has_item(int $uid, string $slug): bool
  */
 function rk_start_check(array $u, array $route): ?string
 {
-    $k = rk_of((int)$route['id']);
+    $k = rk_of((int)$route['id'], (int)$u['id']);
     if (!$k) return null;
     if ($t = rk_tool_refusal($u, $route)) return $t['why'];
     if ($k['kind'] === 'ferry' && (int)($u['coins'] ?? 0) < RK_FERRY_PETALS) return 'The ferry costs ' . RK_FERRY_PETALS . ' Petals and you do not have them.';
@@ -121,7 +135,7 @@ function rk_start_check(array $u, array $route): ?string
  */
 function rk_tool_refusal(array $u, array $route): ?array
 {
-    $k = rk_of((int)($route['id'] ?? 0));
+    $k = rk_of((int)($route['id'] ?? 0), (int)($u['id'] ?? 0));
     if (!$k || ($k['kind'] !== 'tunnel' && $k['kind'] !== 'pass')) return null;
     $type = rk_tool($k['kind']);
     if (!function_exists('tool_tier')) require_once __DIR__ . '/tools.php';
@@ -137,7 +151,7 @@ function rk_tool_refusal(array $u, array $route): ?array
  */
 function rk_start_costs(array $u, array $route): array
 {
-    $k = rk_of((int)$route['id']);
+    $k = rk_of((int)$route['id'], (int)$u['id']);
     if (!$k) return [0, 0, ''];
     $uid = (int)$u['id'];
     if ($k['kind'] === 'ferry') return [0, RK_FERRY_PETALS, '⛴️ You pay ' . RK_FERRY_PETALS . ' Petals for the ferry.'];
@@ -225,12 +239,17 @@ function rk_charge_travel(int $uid, int $sections, int $minPerSection): void
     game_spend($uid, $minPerSection * max(1, $sections));
 }
 
-/** F05 lasting marks: % less game time for this walk; 0 with marks off or when the old Spring in Step is larger (never both). */
+/** % less game time for every walk from the level that has it (levels.php: walk_fast). */
+const RK_FAST_PCT = 25;
+
+/** % less game time for this walk: the level's, and the F05 lasting marks (0 with marks off or when the old Spring in Step is larger, never both). */
 function walk_mark_pct(array $u, int $fromId, int $toId, int $routeId): int
 {
-    if ((int)($u['id'] ?? 0) < 1 || !mark_hooks_on()) return 0;
+    if ((int)($u['id'] ?? 0) < 1) return 0;
+    $fast = rw_on() && level_has($u, 'walk_fast') ? RK_FAST_PCT : 0;
+    if (!mark_hooks_on()) return $fast;
     [, $mk] = mark_vs_old((int)$u['id'], 'walk', mark_ctx_walk($fromId, $toId, $routeId), 'spring_step', 'perk_spring_step');
-    return max(0, $mk);
+    return $fast + max(0, $mk);
 }
 
 /** A walk's game minutes after $pct % less, at least 1 minute less when it fires (what the planner shows), never under 1 minute a section. */

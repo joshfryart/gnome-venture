@@ -126,14 +126,14 @@ function seed_ladder_start_slugs(): array
     return $out;
 }
 
-/** A shop as the ladder sees it: kind 'hub' (Twigg's), 'town' (a region town's seed shop) or '' (not in the ladder). Cached. */
+/** A shop as the ladder sees it: kind 'hub' (Twigg's), 'town' (a region town's seed shop; in the rework a village's seed shelf too) or '' (not in the ladder). Cached. */
 function seed_ladder_shop_ctx(int $shopId): ?array
 {
     $c = &seed_ladder_cache();
     if (!array_key_exists('shop' . $shopId, $c)) {
         $s = q_one('SELECT s.id, s.name, s.shop_type, l.id AS loc_id, l.name AS loc_name, l.kind AS loc_kind, l.region_id, r.code, r.gnomish_name
                     FROM shops s LEFT JOIN locations l ON l.id = s.location_id LEFT JOIN regions r ON r.id = l.region_id WHERE s.id = ?', [$shopId]) ?: null;
-        if ($s) $s['kind'] = ($s['shop_type'] ?? '') !== 'seeds' ? '' : (($s['loc_kind'] ?? '') === 'hub' ? 'hub' : (($s['loc_kind'] ?? '') === 'market' && (int)$s['region_id'] > 0 ? 'town' : ''));
+        if ($s) $s['kind'] = ($s['shop_type'] ?? '') !== 'seeds' ? '' : (($s['loc_kind'] ?? '') === 'hub' ? 'hub' : ((in_array($s['loc_kind'] ?? '', rw_on() ? ['market', 'village'] : ['market'], true) && (int)$s['region_id'] > 0) ? 'town' : ''));
         $c['shop' . $shopId] = $s;
     }
     return $c['shop' . $shopId];
@@ -497,8 +497,10 @@ function seed_ladder_lint(): array
 function seed_ladder_row_open(array $u, array $row, bool $asNew = false): bool
 {
     if (!seed_ladder_on()) return true;
-    if (rw_on()) {   // the rework: what a gnome has mended opens a seed, at every counter alike
+    if (rw_on()) {   // the rework: what a gnome has mended opens a seed, or a better tool, at every counter alike
         $p = seed_ladder_plants()['item'][(int)$row['item_id']] ?? null;
+        $tier = $p ? 0 : seed_ladder_tool_tier((int)$row['item_id']);
+        if ($tier > 1) return $tier <= place_tools_max((int)($u['id'] ?? 0));
         return !$p || crop5_open((int)($u['id'] ?? 0), $p['slug']);
     }
     $gate = (string)($row['ladder_gate'] ?? '');
@@ -517,6 +519,17 @@ function seed_ladder_row_open(array $u, array $row, bool $asNew = false): bool
     if ($plant) { require_once __DIR__ . '/jobs.php'; require_once __DIR__ . '/contests.php'; if ($plant['slug'] === seed_ladder_show_crop()) return true; }   // this week's Village Show crop
     if (isset(seed_ladder_story_items($uid)[$item])) { seed_ladder_item_latch($uid, $item, 'step'); return true; }   // S2
     return seed_ladder_gate_open($uid, (int)$row['shop_id'], $gate);
+}
+
+/** The tier of a tool by its item id, 0 for anything else. */
+function seed_ladder_tool_tier(int $itemId): int
+{
+    $c = &seed_ladder_cache();
+    if (!isset($c['tools'])) {
+        rw_load_modules();
+        $c['tools'] = array_filter(array_map('place_tool_tier', q("SELECT id, slug FROM items WHERE category = 'tool'")->fetchAll(PDO::FETCH_KEY_PAIR)));
+    }
+    return $c['tools'][$itemId] ?? 0;
 }
 
 function seed_ladder_show_crop(): string
@@ -581,6 +594,7 @@ function seed_ladder_gate_line(array $u, int $shopId, string $gate): string
 function seed_ladder_buy_block(array $u, array $row): string
 {
     if (seed_ladder_row_open($u, $row)) return '';
+    if (rw_on() && ($tier = seed_ladder_tool_tier((int)$row['item_id']))) return 'That one is not on the shelf yet. ' . place_tool_line($tier) . ' first.';
     if (rw_on()) return 'That one is not on the shelf yet. ' . crop5_unlock_line(seed_ladder_plants()['item'][(int)$row['item_id']]['slug'] ?? '') . '.';
     return 'That one is not on your shelf yet. ' . seed_ladder_gate_line($u, (int)$row['shop_id'], (string)$row['ladder_gate']);
 }
@@ -704,18 +718,26 @@ function seed_ladder_order(array $u, int $stockId): array
     return [true, '📦 Special order: ' . $n . ' × ' . $s['name'] . ' for ' . number_format($cost) . ' ' . setting('currency_name') . '. Grow it once and the keeper puts it on your shelf for good.' . ($mkLine !== '' ? ' ' . $mkLine . '.' : ''), $cost];
 }
 
-/** The rework's folded list: the seeds still to come in the regions that are open, by what opens them, soonest first (no more than five lines). */
+/** The rework's folded list: the better tools and the seeds still to come in the regions that are open, by what opens them, soonest first (no more than five lines of seeds). */
 function seed_ladder_locked5_html(array $locked): string
 {
-    $by = [];
+    $by = $tiers = $soon = [];
     $uid = (int)(current_user()['id'] ?? 0);
     foreach (array_merge(...array_values($locked)) as $r) {
-        $p = seed_ladder_plants()['item'][(int)($r['iid'] ?? $r['item_id'])] ?? null;
+        $item = (int)($r['iid'] ?? $r['item_id']);
+        $p = seed_ladder_plants()['item'][$item] ?? null;
+        if (!$p && ($tier = seed_ladder_tool_tier($item))) $tiers[$tier][] = $r['name'];
         $home = $p ? (plant5($p['slug'])['home'] ?? 'ALL') : 'ALL';
-        if ($p && ($home === 'ALL' || mend_region_open($uid, $home))) $by[crop5_unlock_line($p['slug'])][] = $p['name'];
+        if (!$p || ($home !== 'ALL' && !mend_region_open($uid, $home))) continue;
+        $line = crop5_unlock_line($p['slug']);
+        $by[$line][] = $p['name'];
+        $soon[$line] = crop5_gate($p['slug'])[1] ?: PHP_INT_MAX;
     }
-    if (!$by) return '';
-    $h = '<details class="sl-locked"><summary>🔒 Not on the shelf yet (' . array_sum(array_map('count', $by)) . ')</summary><ul>';
+    if (!$by && !$tiers) return '';
+    $h = '<details class="sl-locked"><summary>🔒 Not on the shelf yet (' . array_sum(array_map('count', $by + $tiers)) . ')</summary><ul>';
+    ksort($tiers);
+    uksort($by, fn($a, $b) => $soon[$a] <=> $soon[$b]);
+    if ($tiers) $h .= '<li><b>Tools of tier ' . array_key_first($tiers) . '</b><br><small class="muted">' . e(place_tool_line((int)array_key_first($tiers))) . '</small></li>';
     foreach (array_slice($by, 0, 5) as $line => $names) $h .= '<li><b>' . e(implode(', ', $names)) . '</b><br><small class="muted">' . e($line) . '</small></li>';
     return $h . (count($by) > 5 ? '<li class="muted">The rest comes with more mending.</li>' : '') . '</ul></details>';
 }
@@ -754,6 +776,7 @@ const SEED_LADDER_PAGE = 'The seed shelves';
 /** The page "The seed shelves" (chapter General, with the other Places pages such as Mossbottom Market), in plain words; the numbers come from the rules above. */
 function seed_ladder_page_body(): string
 {
+    if (rw_on()) return seed_ladder_page_body5();
     $n = SEED_LADDER_NEED;
     $start = count(array_filter(seed_ladder_data()['hub'], fn($g) => $g === ''));
     return "🌱 The seed shops do not put every packet out for a new gnome. [b]Twigg’s Seed Emporium[/b] in Mossbottom starts you with $start seeds, and the seed shop of each region town starts you with five: the seeds that area’s story asks for first. The rest come onto [i]your[/i] shelf as you grow and mend.\n\n"
@@ -764,6 +787,21 @@ function seed_ladder_page_body(): string
         . "[b]Sold out?[/b] A seed from the first shelf still sells from the bottom drawer: " . SEED_LADDER_DRAWER . " a day for you, at the top price.\n"
         . "[b]Special order:[/b] any seed not on your shelf yet can be ordered at the counter, " . SEED_LADDER_ORDER_SEEDS . ' seeds at ' . (SEED_LADDER_ORDER_MULT === 2 ? 'twice' : SEED_LADDER_ORDER_MULT . ' times') . " the top price, once a day.\n\n"
         . "Every gnome has its own shelves. The shop, its stock and its prices are the same for everyone, and gnomes who were playing before the shelves came keep every seed they had.";
+}
+
+/** The page in the rework: mending fills the shelves. */
+function seed_ladder_page_body5(): string
+{
+    rw_load_modules();
+    return "🌱 [b]Twigg’s Seed Emporium[/b] in Mossbottom has twelve everyday seeds from the first day. The other jars fill up again as you mend.\n\n"
+        . "[b]Reaching a region[/b] puts 5 of its crops and 2 of its flowers on the shelf.\n"
+        . "[b]Every Stock[/b] in a region opens its next crop, whichever village you help, and gives you the first " . PLACE_SEEDS . " seeds.\n"
+        . "[b]A quarter, half and three quarters mended:[/b] another crop each time, and flowers.\n"
+        . "[b]The Great Repair[/b] opens its rarest crops, and the last ones come when all of the region is mended.\n"
+        . "[b]In the Maplewold[/b] every Clear opens an everyday seed too, and so does the rubble in your own garden.\n\n"
+        . "[b]Better tools[/b] come the same way: the workshop at Acornby brings tier 2 to Twigg’s, Jadedell tier 3 and Highcove tier 4.\n\n"
+        . "[b]Or just keep growing.[/b] Every different plant you harvest counts, and with enough of them a shelf opens by itself. A crop you have grown once stays on the shelf for good.\n"
+        . "[b]Where to buy:[/b] Twigg has every seed you have opened. A region town has its own, and so has the village with the seed shelf, once it is built.";
 }
 
 /** Make the page once (only while the ladder is on). Returns its id (0 when off). */
@@ -791,4 +829,5 @@ function seed_ladder_fresh_start(int $uid): void
     foreach (['seed_ladder_gates', 'seed_ladder_items', 'seed_ladder_orders'] as $t) { try { q("DELETE FROM $t WHERE user_id = ?", [$uid]); } catch (Throwable $e) { /* not made on this install yet */ } }
     try { db_insert('seed_ladder_gates', ['user_id' => $uid, 'shop_id' => 0, 'gate' => 'snap', 'opened_at' => now(), 'seen' => 1]); } catch (Throwable $e) {}
     seed_ladder_reset();
+    if (rw_on()) set_setting('place_shops_v', '');   // the village counters close again on the next page (place_unlocks.php)
 }
