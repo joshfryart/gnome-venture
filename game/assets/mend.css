@@ -3,8 +3,8 @@
 
 .heremend, .mendsheet, .mendfx {
   --mp: #f6e7c1; --mp2: #ead6a4; --mi: #2a1a10; --mi2: #5d4128; --mw: #6b4224; --mw2: #8a5a34; --mw3: #43291a; --mg: #f0a81c; --mg2: #ffd166; --mok: #3f7a3a; --mno: #a8391f;
-  color: var(--mi);
 }
+.mcard, .mendsheet, .mendfx { color: var(--mi); }   /* not the page: its popovers keep the theme's ink */
 .heremend *, .mendsheet *, .mendfx * { box-sizing: border-box; }
 .pix { image-rendering: pixelated; }
 
