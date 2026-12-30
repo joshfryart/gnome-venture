@@ -644,8 +644,10 @@ function mend_find(int $uid, array $loc): string
 {
     $f = mend_rows('mend_finds.txt')[(string)$loc['slug']] ?? null;
     if (!$f || ($f[2] ?? '') === '') return '';
-    [$slug, $n] = array_pad(explode(':', $f[1], 2), 2, '1');
-    if ($slug !== '' && ($id = item_id_by_slug($slug))) give_item($uid, $id, max(1, (int)$n));
+    [$what, $slug, $n] = array_pad(explode(':', $f[1], 3), 3, '1');
+    // Pages and free polishes have no home yet: their lines wait too, so nothing is promised that is not given.
+    if (!in_array($what, ['item', 'decor'], true) || !($id = item_id_by_slug($slug))) return '';
+    give_item($uid, $id, max(1, (int)$n));
     return '🔎 Under the rubble: ' . $f[2];
 }
 

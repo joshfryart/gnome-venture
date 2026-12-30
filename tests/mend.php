@@ -54,6 +54,8 @@ $GLOBALS['gv_test_job_roll'] = 0;   // the first Clear ever cannot miss
 $r = $do($pop, 'work', 1);
 ok('Clear', $r['ok'] && $r['step'] === 'clear' && $r['xp'] === share_xp(0.08, rw_place_level((int)$pop['id'])) && !str_contains($say($r), 'hard way'), $say($r));
 unset($GLOBALS['gv_test_job_roll']);
+$row = mend_rows('mend_finds.txt')['v-na-1-1'] ?? null;
+if ($row) ok('what was under the rubble is in the satchel', (bool)q_val('SELECT qty FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, item_id_by_slug(explode(':', $row[1])[1])]) && str_contains($say($r), $row[2]), $say($r));
 ok('it took 2 energy, 2 hours and a block', (int)q_val('SELECT energy FROM users WHERE id = ?', [$uid]) === 29 && mend_blocks_left($uid) === 2 && (int)q_val('SELECT game_minute FROM users WHERE id = ?', [$uid]) === 480,
     json_encode(q_one('SELECT energy, game_minute FROM users WHERE id = ?', [$uid])));
 stop_art_reset();
