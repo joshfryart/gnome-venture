@@ -49,10 +49,16 @@ function journey_story_no(array $ch): string
     return 'Chapter ' . (1 + (int)array_search((int)$ch['id'], array_map(fn($c) => (int)$c['id'], $same), true)) . ' of ' . count($same);
 }
 
+/** The place a chapter names: its region; the last one, filed under the first region, is set in Mossbottom. */
+function journey_story_place(array $ch): string
+{
+    return $ch['slug'] === 'the-long-table' ? HUB_REGION : (string)$ch['region'];
+}
+
 /** The painted scene of the chapter's region, or ''. */
 function journey_story_scene(array $ch): string
 {
-    $f = 'assets/img/scenes/banner-' . (string)q_val('SELECT code FROM regions WHERE id = ?', [$ch['region_id']]) . '.png';
+    $f = 'assets/img/scenes/' . ($ch['slug'] === 'the-long-table' ? 'here-town-hub' : 'banner-' . (string)q_val('SELECT code FROM regions WHERE id = ?', [$ch['region_id']])) . '.png';
     return is_file(APP_ROOT . '/' . $f) ? '<img class="scene" src="' . e(url($f)) . '" alt="">' : '';
 }
 
@@ -85,8 +91,8 @@ function journey_letters(array $u): array
     $out = [['p', 'p', null, 'How it began', 'Wren’s first page']];
     foreach (journey_chapters() as $ch) {
         if (!($row = journey_row((int)$u['id'], $ch))) continue;
-        $out[] = ['in:' . $ch['slug'], 'in', $ch, (string)$ch['title'], $ch['region'] . ', a letter'];
-        if ($row['done_at']) $out[] = ['out:' . $ch['slug'], 'out', $ch, (string)$ch['title'], $ch['region'] . ', mended'];
+        $out[] = ['in:' . $ch['slug'], 'in', $ch, (string)$ch['title'], journey_story_place($ch) . ', a letter'];
+        if ($row['done_at']) $out[] = ['out:' . $ch['slug'], 'out', $ch, (string)$ch['title'], journey_story_place($ch) . ($ch['slug'] === 'the-long-table' ? ', the last page' : ', mended')];
     }
     foreach (mend_letters((int)$u['id']) as $n => $h) $out[] = ['half:' . $n . ($h['whole'] ? ':2' : ''), 'h', ['id' => $n], $h['whole'] ? 'A torn letter, whole again' : 'Half a letter', 'From under the rubble'];
     return $out;
@@ -153,8 +159,9 @@ function journey_story_gifts(array $ch): array
 }
 
 /** Where the last page of a letter leads: [address, label]. */
-function journey_reader_next(array $u, string $l): array
+function journey_reader_next(array $u, string $l, ?array $ch = null): array
 {
+    if ($ch && $l === 'out' && $ch['slug'] === 'the-long-table') return [url('villagers.php?tab=table'), 'Sit down at the table', true];
     $cur = $l !== 'in' ? journey_current($u) : null;
     if ($cur && !isset(journey_read_map((int)$u['id'])['in:' . $cur['slug']])) return [journey_story_url('in', (int)$cur['id']), $l === 'p' ? 'Read on' : 'Next: ' . $cur['title']];
     return [journey_story_url(), $l === 'in' ? 'See what needs doing' : 'Back to the story'];
@@ -165,7 +172,7 @@ function journey_reader_html(array $u, string $l, ?array $ch): string
     journey_read_mark((int)$u['id'], $l . ':' . $ch['slug']);
     $text = ($l === 'in' ? (string)$ch['intro'] : journey_v2_letter($u, $ch));
     $gifts = $l === 'out' ? journey_story_gifts($ch) : [];
-    return journey_sheet_html(journey_story_scene($ch), (string)$ch['region'], (string)$ch['title'], journey_reader_pages($text, (bool)$gifts), $gifts, journey_reader_next($u, $l));
+    return journey_sheet_html(journey_story_scene($ch), journey_story_place($ch), (string)$ch['title'], journey_reader_pages($text, (bool)$gifts), $gifts, journey_reader_next($u, $l, $ch));
 }
 
 /** A torn letter from under the rubble. */
@@ -177,12 +184,13 @@ function journey_torn_html(array $u, int $n): string
     return journey_sheet_html('<img class="scene" src="' . e(url('assets/img/scenes/banner-NA.png')) . '" alt="">', 'From before the Shrug', $h['whole'] ? 'Whole again' : 'Half a letter', journey_reader_pages($text, false), [], [journey_story_url('all'), 'Back to the letters'], false);
 }
 
-/** A letter as pages. The first carries the way on, so nobody has to read the rest. $next = [address, label]. */
+/** A letter as pages. The first carries the way on, so nobody has to read the rest; the last letter of all keeps it for its last page. $next = [address, label, keep]. */
 function journey_sheet_html(string $scene, string $small, string $title, array $pages, array $gifts, array $next, bool $wren = true): string
 {
     $pages = array_slice($pages, 0, JOURNEY_PAGES_MAX);
     $n = count($pages);
     [$href, $label] = $next;
+    $keep = !empty($next[2]);
     $h = '<div class="st5 st5-read">';
     for ($i = 1; $i <= $n; $i++) $h .= '<input type="radio" name="lp" class="lpr" id="lp' . $i . '" aria-label="Page ' . $i . ' of ' . $n . '"' . ($i === 1 ? ' checked' : '') . '>';
     $h .= '<div class="sheet"><div class="s5side">' . $scene . ($wren ? journey_story_face('wren-thimblewick') : '') . '<h2><small>' . e($small) . '</small>' . e($title) . '</h2>'
@@ -190,9 +198,9 @@ function journey_sheet_html(string $scene, string $small, string $title, array $
     foreach ($pages as $i => $p) {
         $no = $i + 1;
         $h .= '<section class="lp lp' . $no . '"><' . ($no < $n ? 'label for="lp' . ($no + 1) . '"' : 'div') . ' class="txt">' . format_text($p) . ($gifts && $no === 1 ? '<p class="gifts"><span>' . implode('</span><span>', array_map('e', $gifts)) . '</span></p>' : '') . '</' . ($no < $n ? 'label' : 'div') . '>'
-            . '<div class="turn">' . ($no < $n ? '<label class="b5 plain" for="lp' . ($no + 1) . '">Read on</label>' : ($n > 1 ? '<label class="b5 plain" for="lp1">From the top</label>' : '<span class="b5 none"></span>'))
+            . '<div class="turn">' . ($no < $n ? '<label class="b5' . ($keep ? '' : ' plain') . '" for="lp' . ($no + 1) . '">Read on</label>' : ($n > 1 ? '<label class="b5 plain" for="lp1">From the top</label>' : '<span class="b5 none"></span>'))
             . ($n > 1 ? '<span class="dots" aria-hidden="true">' . str_repeat('<i></i>', $i) . '<i class="on"></i>' . str_repeat('<i></i>', $n - $no) . '</span>' : '')
-            . '<a class="b5 go" href="' . e($href) . '">' . e($label) . '</a></div></section>';
+            . ($keep && $no < $n ? '<span class="b5 none"></span>' : '<a class="b5 go" href="' . e($href) . '">' . e($label) . '</a>') . '</div></section>';
     }
     return $h . '</div></div>';
 }
@@ -266,7 +274,7 @@ function journey_goal(array $u, array $ch, array $task, ?array $p): array
     }
     if ($t['kind'] === 'stage' || ($t['kind'] === 'deliver' && !journey_v2_is_hello('deliver', (string)$t['spec']))) {
         [$have, $need] = journey_goal_hands($u, (string)$t['spec']);
-        if ($have < $need) $g = ['now' => $have, 'goal' => $need, 'sub' => $need > 1 ? '' : 'Cook one first', 'go' => [craft_url('cooking'), 'To the kitchen']] + $g;
+        if ($have < $need) $g = ['now' => $have, 'goal' => $need, 'sub' => $need > 1 ? 'Meals or feasts. A snack won’t do' : 'Cook one first', 'go' => [craft_url('cooking'), 'To the kitchen']] + $g;
         elseif ($t['kind'] === 'stage') $g['do'] = ['hand_in', 'Put them on the table'];
         elseif ($need === 1) $g['sub'] = 'You have one with you';
     }
@@ -363,7 +371,7 @@ function journey_now_open(array $u, array $ch): string
 {
     $st = journey_v2_status($u, $ch);
     $goals = journey_goals($u, $ch, $st);
-    return '<div class="s5left">' . journey_story_scene($ch) . journey_story_face((string)$ch['npc_slug']) . '<h2><small>' . e($ch['region']) . '</small>' . e((string)$ch['title']) . '<small>' . e(journey_story_no($ch)) . '</small></h2></div>'
+    return '<div class="s5left">' . journey_story_scene($ch) . journey_story_face((string)$ch['npc_slug']) . '<h2><small>' . e(journey_story_place($ch)) . '</small>' . e((string)$ch['title']) . '<small>' . e(journey_story_no($ch)) . '</small></h2></div>'
         . '<div class="s5right"><ul>' . implode('', array_map(fn($g) => journey_goal_html($ch, $g), $goals)) . '</ul>' . journey_now_button($u, $ch, $st, $goals) . '</div>';
 }
 
@@ -375,7 +383,12 @@ function journey_now_between(array $u): string
     $ch = $next ?: end($all);
     $where = preg_replace('/^The /', 'the ', (string)$ch['region']);
     $h = '<div class="s5left">' . journey_story_scene($ch) . journey_story_face($next ? 'wren-thimblewick' : (string)$ch['npc_slug']) . '<h2>' . ($next ? '<small>Next</small>' . e((string)$ch['region']) : '<small>The last page</small>' . e((string)$ch['title'])) . '</h2></div><div class="s5right"><p class="say">';
-    if (!$next) return $h . 'All five lamps are lit and everybody has a chair.</p><a class="b5 go" href="' . e(journey_story_url('out', (int)$ch['id'])) . '">Read the last page</a></div>';
+    if (!$next) {
+        $dark = 0;
+        foreach (R5 as $code) foreach (mend_places_of($code) as $id => $loc) if (count(mend_done_map((int)$u['id'], [$id])[$id] ?? []) < mend_place($loc)['steps']) $dark++;
+        return $h . 'All five lamps are lit and everybody has a chair. ' . ($dark ? ($dark === 1 ? 'One place still wants' : $dark . ' places still want') . ' a bit of mending. There is no hurry now.' : 'Every last place is mended. You can put the hammer down.') . '</p>'
+            . '<a class="b5" href="' . e(url('villagers.php?tab=table')) . '">Sit down at the Long Table</a><a class="b5 plain" href="' . e(journey_story_url('out', (int)$ch['id'])) . '">Read the last page again</a></div>';
+    }
     return $h . 'The road to ' . e($where) . ' is open. Wren has gone on ahead with the book.</p>'
         . (($t = mend_town(mend_code((int)$ch['region_id']))) ? '<a class="b5 go" href="' . e(url('world.php?go=' . (int)$t['id'])) . '">Walk to ' . e($where) . '</a>' : '<a class="b5 go" href="' . e(url('world.php')) . '">Open the map</a>') . '</div>';
 }

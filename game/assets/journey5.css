@@ -134,6 +134,9 @@ body:has(.st5) footer { display: none; }
 }
 @media (orientation: portrait) and (max-width: 700px) and (max-height: 860px) { .st5 .txt { font-size: 18px; line-height: 1.35; padding: 12px 16px 6px; } .st5 .s5left .scene, .st5 .s5side .scene { height: 80px; } }
 
+/* a note stands above the letter's buttons, not on them */
+html body.dock-side:has(.st5-read) .toasts:not(#_):not(#x) { bottom: 72px; }
+
 /* how it began: three pictures to swipe */
 .st5.st5-pro { padding: 0; gap: 0; background: #17100b; }
 .st5-pro .reel { flex: 1; min-height: 0; display: flex; overflow: auto hidden; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; outline: 0; }

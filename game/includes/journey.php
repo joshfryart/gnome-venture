@@ -340,6 +340,7 @@ function journey_hand_in(array $u, int $chapterId): array
     if (setting('seals_open') === '1') { require_once __DIR__ . '/seals.php'; region_seal_check($uid, (int)$ch['region_id']); }   // 2.8.85: a stage moves the Repair row of Standing
     $nextSt = journey_status(q_one('SELECT * FROM users WHERE id = ?', [$uid]) ?: $u, $ch);   // v1.0.0: say what comes next
     $tail = $nextSt['complete'] ? ' Everything is built: finish the chapter!' : ($nextSt['next_stage'] ? ' Next: ' . preg_replace('/\s*\(.*\)$/', '', (string)$nextSt['next_stage']['label']) . '.' : '');
+    if ($ch['slug'] === 'the-long-table' && $nextSt['complete']) return [true, 'Five dishes on the table. Everybody shuffles up.'];
     return [true, $ch['project_icon'] . ' ' . preg_replace('/\s*\(.*\)$/', '', (string)$stage['label']) . ': done!' . $tail];
 }
 

@@ -107,6 +107,8 @@ html:has(.f5), body:has(.f5) { overflow: hidden; }
 .lchair img { width: auto; height: 100%; max-width: 100%; object-fit: contain; }
 .lchair.in { background: rgba(255, 226, 150, .55); }
 .lchair.you { box-shadow: inset 0 0 0 2px var(--gold); }
+.fface img[src*="/npc25/"], .fcard img[src*="/npc25/"] { aspect-ratio: 4 / 5; object-fit: cover; object-position: 0 0; image-rendering: pixelated; }
+.lchair.you img { width: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 0 0; image-rendering: pixelated; }   /* the first frame of the gnome's own strip */
 .lchair.you i { filter: none; opacity: 1; }
 .lchair.on { box-shadow: inset 0 0 0 3px #fff; }
 .ltop { padding: 6px 14px; border: 3px solid var(--edge); border-radius: 10px; background: linear-gradient(#a8713f, #8d5a2e); color: #fff; text-align: center; box-shadow: 0 4px 0 var(--edge); margin-bottom: 4px; }
