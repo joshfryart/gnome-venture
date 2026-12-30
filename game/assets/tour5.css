@@ -57,7 +57,7 @@ body:has(#w5strip.w5-away) .mc-btns.main, body:has(#w5strip.w5-scene) .mc-btns.m
 .t5-flags i:nth-child(3n+1) { background: #f0b43c; animation-delay: -.7s; }
 .t5-flags i:nth-child(3n+2) { background: #4f8f6a; animation-delay: -1.4s; }
 @keyframes t5flag { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
-.t5-pair { position: absolute; left: 50%; top: 14px; transform: translateX(-50%) rotate(-1.2deg); display: flex; align-items: center; gap: 10px; padding: 10px 12px 12px; background: #fbf1d8; border: 1px solid #b9945c; box-shadow: 0 8px 22px rgba(0,0,0,.5); color: #5c3617; }
+.t5-pair { position: absolute; left: 50%; top: 14px; transform: translateX(-50%) rotate(-1.2deg); width: max-content; display: flex; align-items: center; gap: 10px; padding: 10px 12px 12px; background: #fbf1d8; border: 1px solid #b9945c; box-shadow: 0 8px 22px rgba(0,0,0,.5); color: #5c3617; }
 .t5-pair img { width: min(232px, 38vw); aspect-ratio: 16 / 9; object-fit: cover; image-rendering: pixelated; border: 2px solid #5c3617; }
 .t5-pair b { font-size: 28px; }
 @media (max-width: 620px) {
