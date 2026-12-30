@@ -128,7 +128,7 @@ $check = function (string $name) use ($uid, $row, $chosen): void {
     $main = null; foreach ($sleep as $o) if ($o['ok']) { $main = $o; break; } $main ??= $sleep[0];
     $btn = fn(string $html, string $key): ?string => preg_match('~<button class="[^"]*" type="submit" name="do" value="' . $key . '"[^>]*>~', $html, $m) ? $m[0] : null;
     $row1 = substr($ban, (int)strpos($ban, '<div class="hs-btns">'));
-    ok("$name: the row is a form to hovel.php that comes back to Today", str_contains($ban, '<form method="post" action="/hovel.php" class="hs-rest"><input type="hidden" name="csrf"') && str_contains($ban, '<input type="hidden" name="back" value="today"><div class="hs-btns">'));
+    ok("$name: the row is a form to hovel.php that comes back to Today", str_contains($ban, '<form method="post" action="/hovel.php" class="hs-rest"><input type="hidden" name="csrf"') && preg_match('~<input type="hidden" name="back" value="today"><input type="hidden" name="day" value="\d+"><div class="hs-btns">~', $ban) === 1);
     ok("$name: the row's first button is the same rest as the old Go to sleep", ($b = $btn($row1, $main['key'])) !== null && $btn($old, $main['key']) !== null && str_contains($b, 'disabled') === !$main['ok'], (string)$b);
     ok("$name: ...and Nap is the same nap", !$nap || (($b = $btn($row1, $nap[0]['key'])) !== null && $btn($old, $nap[0]['key']) !== null && str_contains($b, 'disabled') === !$nap[0]['ok']));
     ok("$name: no big buttons on Today", !str_contains($ban, 'btn big') && !str_contains($ban, 'hs-acts') && !str_contains($ban, 'hs-more'));

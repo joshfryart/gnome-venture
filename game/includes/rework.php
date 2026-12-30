@@ -155,7 +155,7 @@ const RW_APP_SETTINGS = [
     'ppal_party' => '1', 'ppal_boons' => '1', 'pfight_statpieces' => '1', 'pz_barrel_open' => '1', 'pz_beds_open' => '1',
     'catfish_open' => '1', 'catfish_pet_shops_open' => '0', 'goals_on' => '0', 'friend_gifts_on' => '0', 'pmentor_on' => '0', 'social169_water_on' => '0',
     'nudges_on' => '0', 'sights_shared_on' => '0', 'puzzles_front' => '0', 'vote_url' => '', 'trek_open' => '0', 'gourmand_open' => '0',
-    'pests_on' => '1', 'seals_open' => '0', 'road_fixed_below' => '999', 'stop_marks_open' => '1', 'fresh_hold_days' => '0',
+    'pests_on' => '1', 'seals_open' => '0', 'road_fixed_below' => '999', 'stop_marks_open' => '1', 'fresh_hold_days' => '0', 'fresh_hold_level' => '1',
 ];
 
 /** data/rw_tune.txt: [name => value]. Lines "name|value", # starts a comment. */

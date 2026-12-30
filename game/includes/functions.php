@@ -292,6 +292,11 @@ function csrf_check(): void
 {
     $sent = $_POST['csrf'] ?? '';
     if (!is_string($sent) || !hash_equals(csrf_token(), $sent)) {
+        if (rw_solo() && empty($_SERVER['HTTP_X_REQUESTED_WITH'])) {   // the app: a page from before it was closed. It has no address bar, so a bare line of text would be the end
+            flash('That page was from before you left. Nothing was done: tap it once more.', 'ok');
+            header('Location: ' . post_back_url(), true, 303);
+            exit;
+        }
         http_response_code(400);
         exit('Your form expired or was invalid. Go back, refresh the page and try again.');
     }
@@ -304,17 +309,21 @@ function csrf_check(): void
         $prev = $_SESSION['last_post'] ?? null;
         $_SESSION['last_post'] = [$fp, microtime(true)];
         if ($prev && $prev[0] === $fp && microtime(true) - (float)$prev[1] < 2.0) {
-            // v2.3.94: go back to the page the form was on: same-site Referer only, else this very URL (query string kept)
-            $ref = (string)($_SERVER['HTTP_REFERER'] ?? '');
-            $rp = $ref !== '' ? parse_url($ref) : false;
-            $back = ($rp && isset($rp['host']) && strcasecmp($rp['host'], (string)preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? ''))) === 0)
-                ? (($rp['path'] ?? '/') . (isset($rp['query']) ? '?' . $rp['query'] : ''))
-                : (string)($_SERVER['REQUEST_URI'] ?? ($_SERVER['SCRIPT_NAME'] ?? '/'));
             flash('Already done: that was sent twice.', 'ok');
-            header('Location: ' . $back, true, 303);
+            header('Location: ' . post_back_url(), true, 303);
             exit;
         }
     }
+}
+
+/** The page a posted form was on (v2.3.94): same-site Referer only, else this very URL (query string kept). */
+function post_back_url(): string
+{
+    $ref = (string)($_SERVER['HTTP_REFERER'] ?? '');
+    $rp = $ref !== '' ? parse_url($ref) : false;
+    return ($rp && isset($rp['host']) && strcasecmp($rp['host'], (string)preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? ''))) === 0)
+        ? (($rp['path'] ?? '/') . (isset($rp['query']) ? '?' . $rp['query'] : ''))
+        : (string)($_SERVER['REQUEST_URI'] ?? ($_SERVER['SCRIPT_NAME'] ?? '/'));
 }
 
 function is_post(): bool
@@ -1007,7 +1016,7 @@ function require_login(): array
 {
     $u = current_user();
     if (!$u) {
-        flash('Please log in first.', 'err');
+        if (!rw_solo()) flash('Please log in first.', 'err');   // the app signs the one player in by itself (router.php)
         redirect('login.php');
     }
     // A brand-new gnome finishes the welcome flow (gnome, homeland, garden) before anything else.

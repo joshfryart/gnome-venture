@@ -423,7 +423,7 @@ function morning_chips(array $u, array $gd, array $note): string
         }
         $h .= morning_chip($pics ?: $ico('🌱'), implode(', ', $says) . (count($gd['ripe']) > 3 ? ' and more' : '') . ' ripe', 'grew');
     }
-    if (!$gd['ripe'] && $gd['soon']) $h .= morning_chip($ico('🌱'), $gd['soon'] . ' ripe after one more sleep', 'grew');
+    if (!$gd['ripe'] && $gd['soon']) $h .= morning_chip($ico('🌱'), $gd['soon'] . ' ripe after one more sleep' . ($gd['dry'] ? ', once watered' : ''), 'grew');
     if ($gd['pest']) $h .= morning_chip($ico('🐛'), 'Pests on ' . $gd['pest'] . ' bed' . ($gd['pest'] === 1 ? '' : 's'), 'grew');
     $m = (array)($note['mended'] ?? []);
     foreach (array_slice($m, 0, 2) as $line) $h .= morning_chip($ico('🔨'), (string)$line, 'mended');

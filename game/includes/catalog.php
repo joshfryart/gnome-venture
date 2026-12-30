@@ -32,8 +32,9 @@ const HEAVY_FEEDERS = ['corn', 'tomato', 'pumpkin', 'cabbage', 'potato', 'eggpla
 
 function catalog_lines(string $file): array
 {
+    require_once __DIR__ . '/folk_names.php';
     $out = [];
-    foreach (file(__DIR__ . '/data/' . $file, FILE_IGNORE_NEW_LINES) as $line) {
+    foreach (folk_new_lines(file(__DIR__ . '/data/' . $file, FILE_IGNORE_NEW_LINES)) as $line) {
         $line = trim($line);
         if ($line === '' || $line[0] === '#') {
             continue;

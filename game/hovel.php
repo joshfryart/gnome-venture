@@ -31,10 +31,13 @@ $slimHome = (int)($u['onboarded'] ?? 1) === 1 && home_slim_on();   // slim home:
 if (is_post()) {
     csrf_check();
     $do = (string)($_POST['do'] ?? '');
+    if (rw_on() && isset($_POST['day']) && (int)$_POST['day'] !== (int)$u['game_day']) { flash('That day is over already. This is a new one.', 'ok'); redirect('gnome.php?tab=today'); }   // an old page (Back, or a second tap that came late): never a second night
+    if ($wet = str_starts_with($do, 'wet:')) $do = substr($do, 4);   // "Water and sleep"
     $kind = ''; foreach (gclock_rest_options($u) as $o0) if ($o0['key'] === $do) $kind = (string)$o0['kind'];   // read before acting (options change after a sleep)
     $before = q_one('SELECT energy, game_day, game_minute FROM users WHERE id = ?', [$uid]);
     $hpBefore = function_exists('hp_display') ? hp_display($u)[0] : 0;
-    [$ok, $msg] = gclock_rest($uid, (string)($_POST['do'] ?? ''), (int)($_POST['camp_recipe'] ?? 0));
+    if ($wet && $kind === 'sleep') { require_once __DIR__ . '/includes/garden_logic.php'; g5_tend($uid, 'water', []); }
+    [$ok, $msg] = gclock_rest($uid, $do, (int)($_POST['camp_recipe'] ?? 0));
     gclock_plot_day(0, true);
     if ($ok && $before) {   // say exactly what it did to the clock, energy and health
         $a = q_one('SELECT * FROM users WHERE id = ?', [$uid]);

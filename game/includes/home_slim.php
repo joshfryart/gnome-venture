@@ -587,6 +587,30 @@ function home_slim_rest(array $u, array $s): array
     return ['main' => $main, 'nap' => $nap[0] ?? null, 'others' => array_values(array_filter($sleep, fn($o) => $o !== $main)), 'notes' => $notes, 'plain' => $plain];
 }
 
+/** Rework: "Water and sleep" beside a bed that can be had, when beds are dry: [key, label, "6 beds are dry"]. null when nothing is dry. */
+function home_slim_wet_sleep(array $u, ?array $o): ?array
+{
+    if (!$o || !$o['ok'] || $o['kind'] !== 'sleep' || !rw_on()) return null;
+    require_once __DIR__ . '/garden_logic.php';
+    $n = g5_dry_count((int)$u['id']);
+    return $n ? ['wet:' . $o['key'], 'Water and sleep', $n . ' bed' . ($n === 1 ? ' is' : 's are') . ' dry'] : null;
+}
+
+/** Rework: what the day still holds, for the bed's card and the line under the Sleep button. Nothing here is a must. */
+function home_slim_still_open(array $u): array
+{
+    if (!rw_on() || !mend_on()) return [];
+    require_once __DIR__ . '/pantry.php';
+    require_once __DIR__ . '/morning.php';
+    $uid = (int)$u['id'];
+    $out = [];
+    if (($n = mend_blocks_left($uid)) > 0 && morning_region($uid) !== '') $out[] = $n . ' go' . ($n === 1 ? '' : 'es') . ' at mending left today';
+    if (!pantry_supper_had($uid) && q_val("SELECT 1 FROM user_recipes ur JOIN recipes r ON r.id = ur.recipe_id WHERE ur.user_id = ? AND r.category = 'cooking' LIMIT 1", [$uid]))
+        $out[] = 'No supper yet (cooked, after 18:00: +' . pantry_supper_energy($u) . ' energy tomorrow)';
+    elseif (pantry_supper_had($uid)) $out[] = 'Supper is in you: +' . pantry_supper_energy($u) . ' energy tomorrow';
+    return $out;
+}
+
 /** What a rest button says when you hover it: its full name, the price, and why not. */
 function home_slim_rest_title(array $o): string
 {
@@ -687,7 +711,7 @@ function home_slim_banner_html(array $u, array $chosen, string $tab, string $hel
             $sb = fn(array $o, string $label, string $cls): string => '<button class="btn small hs-sb' . $cls . '" type="submit" name="do" value="' . e($o['key']) . '" title="' . e(home_slim_rest_title($o)) . '"' . ($o['ok'] ? '' : ' disabled') . '>' . e($label) . '</button>';
             $inn = fn(array $o): string => '🛏️ Inn · ' . (int)$o['cost'];
             $m = $rest['main'];
-            $h .= '<form method="post" action="' . e(url('hovel.php')) . '" class="hs-rest">' . csrf_field() . '<input type="hidden" name="back" value="today"><div class="hs-btns">'
+            $h .= '<form method="post" action="' . e(url('hovel.php')) . '" class="hs-rest">' . csrf_field() . '<input type="hidden" name="back" value="today"><input type="hidden" name="day" value="' . (int)$u['game_day'] . '"><div class="hs-btns">'
                 . $sb($m, $m['key'] === 'inn_pay' ? $inn($m) : '🌙 Sleep', '') . ($rest['nap'] ? $sb($rest['nap'], '💤 ' . home_slim_nap_label($rest['nap']), ' ghost') : '');
             $more = 0;
             foreach ($rest['others'] as $o) { if ($o['key'] === 'inn_pay') $h .= $sb($o, $inn($o), ' ghost'); else $more++; }
@@ -706,8 +730,8 @@ function home_slim_banner_html(array $u, array $chosen, string $tab, string $hel
         $main = $rest['main']; $n0 = $rest['nap'];
         $back = in_array($tab, ['today', 'furnish', 'gnome'], true) ? $tab : 'today';
         $btn = fn(array $o, string $label, string $cls) => '<button class="btn big' . $cls . '" type="submit" name="do" value="' . e($o['key']) . '" title="' . e(home_slim_rest_title($o)) . '"' . ($o['ok'] ? '' : ' disabled') . '>' . e($label) . '</button>';
-        $h .= '<form method="post" action="' . e(url('hovel.php')) . '" class="hs-rest">' . csrf_field() . '<input type="hidden" name="back" value="' . e($back) . '">'
-            . '<div class="hs-acts">' . ($main ? $btn($main, 'Go to sleep', '') : '') . ($n0 ? $btn($n0, home_slim_nap_label($n0), ' ghost') : '') . '</div>';
+        $h .= '<form method="post" action="' . e(url('hovel.php')) . '" class="hs-rest">' . csrf_field() . '<input type="hidden" name="back" value="' . e($back) . '"><input type="hidden" name="day" value="' . (int)$u['game_day'] . '">'
+            . '<div class="hs-acts">' . (($wet = home_slim_wet_sleep($u, $main)) ? $btn(['key' => $wet[0]] + $main, $wet[1], '') : '') . ($main ? $btn($main, 'Go to sleep', $wet ? ' ghost' : '') : '') . ($n0 ? $btn($n0, home_slim_nap_label($n0), ' ghost') : '') . '</div>';
         foreach ($rest['notes'] as $note) $h .= '<p class="hs-note">' . e($note) . '</p>';
         if ($rest['others']) {
             $h .= '<details class="hs-more"><summary>Other beds</summary>';
@@ -735,10 +759,11 @@ function home_slim_things_html(array $u): string
         $m = $rest['main']; $n0 = $rest['nap'];
         $btn = fn(array $o, string $label, string $cls): string => '<button class="btn' . $cls . '" type="submit" name="do" value="' . e($o['key']) . '" title="' . e(home_slim_rest_title($o)) . '"' . ($o['ok'] ? '' : ' disabled') . '>' . e($label) . '</button>';
         $h .= '<dialog class="hpick hpop" id="hp-bed" aria-labelledby="hp-bed-h"' . ($open === 'bed' ? ' open' : '') . '>'
-            . '<form method="post" action="' . e(url('hovel.php')) . '">' . csrf_field() . '<input type="hidden" name="back" value="today">'
+            . '<form method="post" action="' . e(url('hovel.php')) . '">' . csrf_field() . '<input type="hidden" name="back" value="today"><input type="hidden" name="day" value="' . (int)$u['game_day'] . '">'
             . '<div class="hpick-h"><h3 id="hp-bed-h"><span aria-hidden="true">🛏️</span> Your bed</h3>';
-        foreach ($rest['notes'] as $note) $h .= '<small>' . e($note) . '</small>';
-        $h .= '</div><div class="hpop-acts">' . $btn($m, 'Go to sleep', '') . ($n0 ? $btn($n0, home_slim_nap_label($n0), ' ghost') : '') . '</div>';
+        $wet = home_slim_wet_sleep($u, $m);
+        foreach ([...$rest['notes'], ...($wet ? [$wet[2] . '. A dry crop stands still tonight.'] : []), ...home_slim_still_open($u)] as $note) $h .= '<small>' . e($note) . '</small>';
+        $h .= '</div><div class="hpop-acts">' . ($wet ? $btn(['key' => $wet[0]] + $m, $wet[1], '') : '') . $btn($m, $wet ? 'Just sleep' : 'Go to sleep', $wet ? ' ghost' : '') . ($n0 ? $btn($n0, home_slim_nap_label($n0), ' ghost') : '') . '</div>';
         $h .= '<small class="hpop-sm">' . e(home_slim_rest_title($m)) . ($n0 ? '<br>' . e(home_slim_rest_title($n0)) : '') . '</small>';
         if ($rest['others']) {
             $h .= '<h4 class="hpop-sub">Other beds</h4><ul class="hpop-beds">';
@@ -832,11 +857,15 @@ function home_slim_day_html(array $u): string
         sprintf('%02d:%02d', intdiv($s['minute'], 60) % 24, $s['minute'] % 60) . ' · ' . $now['season_label'] . ' ' . (int)$now['season_day'], $s['hour'] < 12 ? 'Good morning' : ($s['hour'] < 18 ? 'Good afternoon' : 'Good evening'));
     if ($rest['main']) {
         $btn = fn(array $o, string $label, string $cls): string => '<button class="btn ' . $cls . '" type="submit" name="do" value="' . e($o['key']) . '" title="' . e(home_slim_rest_title($o)) . '"' . ($o['ok'] ? '' : ' disabled') . '>' . e($label) . '</button>';
-        $h .= '<form method="post" action="' . e(url('hovel.php')) . '" class="day-rest">' . csrf_field() . '<input type="hidden" name="back" value="today">'
+        $h .= '<form method="post" action="' . e(url('hovel.php')) . '" class="day-rest">' . csrf_field() . '<input type="hidden" name="back" value="today"><input type="hidden" name="day" value="' . (int)$u['game_day'] . '">'
+            . (($wet = home_slim_wet_sleep($u, $rest['main'])) ? $btn(['key' => $wet[0]] + $rest['main'], '💧 ' . $wet[1], 'wet') : '')
             . $btn($rest['main'], home_slim_bed_label($rest['main']), 'alt') . ($rest['nap'] ? $btn($rest['nap'], home_slim_nap_label($rest['nap']), 'alt') : '')
             . ($rest['others'] ? '<a class="btn alt small" href="' . e(url('gnome.php?thing=bed') . '#hp-bed') . '" data-hdlg="hp-bed" aria-label="Other beds">🛏️</a>' : '')
             . ($tea ? '<a class="btn alt small" href="' . e(tea_url(true)) . '" data-hdlg="htea" aria-label="Tea">🫖</a>' : '') . '</form>';
-        foreach (array_slice($rest['notes'], $rest['plain'] ? 1 : 0, 1) as $note) $h .= '<p class="day-note">' . e($note) . '</p>';
+        $lines = array_slice($rest['notes'], $rest['plain'] ? 1 : 0, 1);
+        $open = [...($wet ? [$wet[2]] : []), ...home_slim_still_open($u)];
+        if ($open) $lines[] = implode('. ', $open) . '.';
+        foreach ($lines as $note) $h .= '<p class="day-note">' . e($note) . '</p>';
     }
     $h .= morning_week_html($u) . '</div><div class="day-card">';
     if (ppal_open() && !is_guest($u)) { require_once __DIR__ . '/pal_jobs.php'; $h .= pj_home_notice_html($u); }

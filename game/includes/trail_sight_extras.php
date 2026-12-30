@@ -29,7 +29,8 @@ function trail_sight_data_lines(string $kind, ?string $file = null): array
 {
     $out = [];
     foreach (trail_sight_data_files($kind, $file) as $f) foreach (is_file($f) ? (file($f, FILE_IGNORE_NEW_LINES) ?: []) : [] as $l) { $l = trim($l); if ($l !== '' && $l[0] !== '#') $out[] = $l; }
-    return $out;
+    require_once __DIR__ . '/folk_names.php';
+    return folk_new_lines($out);
 }
 
 

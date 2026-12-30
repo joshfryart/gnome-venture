@@ -282,7 +282,8 @@ function mend_rows(string $file, int $keys = 1): array
     static $c = [];
     if (isset($c[$file])) return $c[$file];
     $c[$file] = [];
-    foreach (@file(__DIR__ . '/data/' . $file, FILE_IGNORE_NEW_LINES) ?: [] as $l) {
+    require_once __DIR__ . '/folk_names.php';
+    foreach (folk_new_lines(@file(__DIR__ . '/data/' . $file, FILE_IGNORE_NEW_LINES) ?: []) as $l) {
         if (trim($l) === '' || $l[0] === '#') continue;
         $f = array_map('trim', explode('|', $l));
         $c[$file][implode('|', array_slice($f, 0, $keys))] = $f;

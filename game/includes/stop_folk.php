@@ -8,6 +8,7 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/stops.php';
+require_once __DIR__ . '/folk_names.php';
 require_once __DIR__ . '/npc_life.php';   // npc_icon
 require_once __DIR__ . '/npc_clockwork.php';
 
@@ -56,6 +57,7 @@ function stop_folk_ensure(array $loc): int
             if (!in_array($name, $used, true)) break;
         }
         $used[] = $name;
+        $name = folk_new_name((string)$loc['slug'], $s, $name);
         $pers = STOP_PERSONALITIES[intdiv($h, 3) % count(STOP_PERSONALITIES)];
         $role = $roles ? $roles[($s - 1) % count($roles)] : 'Villager';
         try {
