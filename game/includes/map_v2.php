@@ -6,11 +6,12 @@ declare(strict_types=1);
  * map_v2_open (off by default). With it off nothing in here is reached and every map is drawn exactly as before.
  *
  * Region maps: a region is either fully v2 (map2-CODE.png, the spread layout of data/region_spread.json, the widget below) or fully old.
- *   The spread moves only the OFF-ROAD places (spread over the cavern floor); towns, stops, exits and roads stay where the v1 layout
- *   (region_layout_build) puts them, which is what the spread and the art were planned on (checked with a fingerprint, rl_stop_sig).
+ *   The spread moves the OFF-ROAD places over the cavern floor. Towns, stops, exits and roads stand where the picture was painted for them:
+ *   _meta.stops holds those spots (the v1 layout moves them once roads are cut), _meta.lost the painted roads into closed regions.
  *   Each off-road place hangs on its stop by a thick root (a quadratic curve, rl_root_ctrl); the Trail map turn of a side trail
  *   (bow / heading / ctrl) stays the v1 one.
- * World map: map2-world.png (640 x 360 art over the same 1000 x 560 unit view box), positions from data/world_v2_layout.json.
+ * World map: map2-world.png (640 x 360 art over the same 1000 x 560 unit view box), positions from data/world_v2_layout.json: five caverns,
+ *   each with its lamp in a ring of how much is mended.
  */
 
 require_once __DIR__ . '/stop_mark_flags.php';   // lasting marks s6b: Cartographer's Corrections
@@ -94,7 +95,7 @@ function rl_spread_for(string $code): ?array
     if (!is_array($entry) || !$entry) return null;
     require_once __DIR__ . '/region_layout.php';
     $L = region_layout($code, false);
-    if (!$L || (string)($all['_meta']['sig'][$code] ?? '') !== rl_stop_sig($L)) return null;
+    if (!$L || !rl_stops_fit($L)) return null;
     $slugs = (array)($all['_meta']['slugs'][$code] ?? []);
     $offBySlug = [];
     foreach ($L['slots'] as $id => $s) if ($s['type'] === 'off') $offBySlug[(string)$s['loc']['slug']] = (int)$id;
@@ -111,6 +112,17 @@ function rl_spread_for(string $code): ?array
     }
     ksort($out);
     return $c['for'][$code] = $out;
+}
+
+/** Every painted town, stop and exit of the region is in this world, as the same place on the same kind of spot. */
+function rl_stops_fit(array $L): bool
+{
+    $stops = (array)(rl_spread_all()['_meta']['stops'][$L['code']] ?? []);
+    foreach ($stops as $id => [$slug, $type]) {
+        $s = $L['slots'][(int)$id] ?? null;
+        if (!$s || $s['type'] !== $type || (string)$s['loc']['slug'] !== $slug) return false;
+    }
+    return (bool)$stops;
 }
 
 function rl_spread_fits(string $code): bool
@@ -135,9 +147,31 @@ function rl_spread_ver(): string
     return $c['ver'] = $t === '' ? '0' : substr(sha1($t), 0, 8);
 }
 
-/** The v1 layout with the off-road places moved to their spread points (pure; proposal section 3.5). */
+/** The towns, stops, exits and roads of a layout put on their painted spots; 'lost' = the painted roads into closed regions, [['id', 'from', 'pts']]. */
+function rl_apply_painted(array $L): array
+{
+    $meta = rl_spread_all()['_meta'] ?? [];
+    foreach ((array)($meta['stops'][$L['code']] ?? []) as $id => [, , $x, $y, $side]) {
+        if (isset($L['slots'][$id])) $L['slots'][$id] = ['x' => (int)$x, 'y' => (int)$y, 'side' => $side] + $L['slots'][$id];
+    }
+    $S = $L['slots'];
+    foreach ($L['roads'] as &$rd) $rd['pts'] = array_map(fn($n) => [$S[$n]['x'], $S[$n]['y']], $rd['nodes']);
+    unset($rd);
+    foreach (['exits', 'clear'] as $k) foreach ($L[$k] as &$o) { $o['x'] = $S[$o['id']]['x']; $o['y'] = $S[$o['id']]['y']; if ($k === 'exits') $o['side'] = $S[$o['id']]['side']; }
+    unset($o);
+    $L['pin']['x'] = $S[$L['town']]['x']; $L['pin']['y'] = $S[$L['town']]['y'];
+    $ends = array_map(fn($rd) => (int)end($rd['nodes']), $L['roads']);
+    $L['lost'] = [];
+    foreach ((array)($meta['lost'][$L['code']] ?? []) as [$from, $pts]) {   // only where the road really stops at that village
+        if (in_array((int)$from, $ends, true)) $L['lost'][] = ['id' => 'lost' . $from, 'from' => (int)$from, 'pts' => $pts];
+    }
+    return $L;
+}
+
+/** The v1 layout on its painted roads, the off-road places moved to their spread points (pure; proposal section 3.5). */
 function rl_apply_spread(array $L, array $spread): array
 {
+    $L = rl_apply_painted($L);
     $L['v'] = 2;
     $W = (int)$L['w']; $H = (int)$L['h'];
     $stops = [];
@@ -202,7 +236,7 @@ function village_role(string $code, array $slot): string
 
 // ======================= world map =======================
 
-/** data/world_v2_layout.json, read once; null unless 640 x 360, every REGION_MAP code and the hub are there. */
+/** data/world_v2_layout.json, read once; null unless 640 x 360, every REGION_MAP code (so both files hold the same five) and the hub are there. */
 function world2_layout(): ?array
 {
     $c = &$GLOBALS['gv_mv2'];
@@ -271,6 +305,23 @@ function map_poly_d(array $poly): string
     return $d;
 }
 
+/** Where the villages of a road between two caverns stand on its thread (0..1): each inside the cavern of its own region. $codes = their regions, in road order. */
+function world2_stop_ts(array $poly, string $a, string $b, array $codes): array
+{
+    $W = world2_layout();
+    $in = function (string $code, float $t) use ($W, $poly): bool {
+        $e = $W['regions'][$code]; $p = map_poly_at($poly, $t);
+        return (($p[0] * 0.64 - $e['x']) / $e['rx']) ** 2 + (($p[1] * 360 / 560 - $e['y']) / $e['ry']) ** 2 <= 0.8;
+    };
+    $ta = 0.0; $tb = 1.0;   // the thread is on a's floor up to $ta, on b's floor from $tb
+    while ($ta < 0.5 && $in($a, $ta + 0.02)) $ta += 0.02;
+    while ($tb > 0.5 && $in($b, $tb - 0.02)) $tb -= 0.02;
+    $na = count(array_keys($codes, $a, true)); $nb = count($codes) - $na;
+    $out = [];
+    foreach (array_keys($codes) as $i) $out[] = $i < $na ? $ta * ($i + 1) / $na : $tb + (1 - $tb) * ($i - $na) / ($nb + 1);
+    return $out;
+}
+
 /** Where every place sits on the delve-down world map: [location id => [x, y]] in units. Fills gv_side_of and gv_road_curves (with 'poly'). */
 function map_positions_v2(): array
 {
@@ -282,9 +333,10 @@ function map_positions_v2(): array
     foreach (q('SELECT id, code FROM regions')->fetchAll() as $r) $codeOf[(int)$r['id']] = (string)$r['code'];
     $centre = [];
     foreach (array_keys(REGION_MAP) as $code) $centre[$code] = world2_xy((float)$W['regions'][$code]['x'], (float)$W['regions'][$code]['y']);
-    $regOf = []; $kindOf = [];
-    foreach (q('SELECT id, kind, region_id FROM locations ORDER BY id')->fetchAll() as $l) {
+    $regOf = []; $kindOf = []; $slugOf = [];
+    foreach (q('SELECT id, slug, kind, region_id FROM locations ORDER BY id')->fetchAll() as $l) {
         $id = (int)$l['id'];
+        $slugOf[$id] = (string)$l['slug'];
         $regOf[$id] = $codeOf[(int)$l['region_id']] ?? ''; $kindOf[$id] = (string)$l['kind'];
         if ($l['kind'] === 'hub') $pos[$id] = world2_xy((float)$W['hub']['x'], (float)$W['hub']['y']);
         elseif ($l['kind'] === 'market' && isset($centre[$regOf[$id]])) $pos[$id] = $centre[$regOf[$id]];
@@ -296,9 +348,10 @@ function map_positions_v2(): array
         if ($n < 2) continue;
         $ca = $regOf[$nodes[0]] ?? ''; $cb = $regOf[$nodes[$n - 1]] ?? '';
         if (!isset($centre[$ca], $centre[$cb])) continue;
-        $poly = $ca !== $cb ? world2_route($ca, $cb) : null;
+        $stub = $ca === $cb ? ($W['lost'][$slugOf[$nodes[$n - 1]] ?? ''][0] ?? null) : null;   // a road the Big Shrug cut: town to its last village
+        $poly = $stub ? [$pos[$nodes[0]] ?? $centre[$ca], world2_xy((float)$stub[0], (float)$stub[1])] : ($ca !== $cb ? world2_route($ca, $cb) : null);
         if ($poly === null) $poly = [$pos[$nodes[0]] ?? $centre[$ca], $pos[$nodes[$n - 1]] ?? $centre[$cb]];
-        if (($kindOf[$nodes[$n - 1]] ?? '') !== 'market') {   // a dead-end road: it ends where it first comes within 0.85 of the far cavern's floor
+        if (!$stub && ($kindOf[$nodes[$n - 1]] ?? '') !== 'market') {   // a dead-end road: it ends where it first comes within 0.85 of the far cavern's floor
             $e = $W['regions'][$cb]; $ex = $e['x'] * 1000 / 640; $ey = $e['y'] * 560 / 360; $erx = max(1.0, $e['rx'] * 1000 / 640); $ery = max(1.0, $e['ry'] * 560 / 360);
             $in = fn(array $p): bool => (($p[0] - $ex) / $erx) ** 2 + (($p[1] - $ey) / $ery) ** 2 <= 0.85 ** 2;
             $cut = [$poly[0]];
@@ -311,9 +364,10 @@ function map_positions_v2(): array
             $poly = $cut;
         }
         $len = max(1.0, map_poly_len($poly));
+        $at = $ca !== $cb ? world2_stop_ts($poly, $ca, $cb, array_map(fn($nid) => $regOf[$nid] ?? '', array_slice($nodes, 1, -1))) : [];
         $t = [];
         for ($i = 0; $i < $n; $i++) {
-            $ti = $n > 1 ? $i / ($n - 1) : 0.0;
+            $ti = $at[$i - 1] ?? $i / ($n - 1);
             $nid = $nodes[$i];
             if (($kindOf[$nid] ?? '') !== 'market') {
                 if ($i > 0) {   // at least 12 units from the stop before it (one forward pass along the thread)
@@ -356,6 +410,97 @@ function map2_plate(float $x, float $y, string $txt, float $fs, string $fill = '
         . '<text x="' . round($x, 1) . '" y="' . round($y, 1) . '" text-anchor="middle" font-size="' . $fs . '" font-weight="700" fill="' . $fill . '">' . e($txt) . '</text></g>';
 }
 
+/** How a region stands for this gnome: ['open', 'lit' => its lamp, 'pct' => mended, 'line' => the second line of its name plate]. */
+function map2_region_state(array $u, array $reg): array
+{
+    $uid = (int)$u['id']; $code = (string)$reg['code']; $rid = (int)$reg['id'];
+    $rw = rw_on() && rw_fn('mend_region_open');
+    $open = $rw ? mend_region_open($uid, $code) : can_fast_travel($u, $rid) || in_array($rid, visited_regions($uid), true);
+    $lit = $rw && mend_lamp_lit($uid, $code);
+    $pct = $rw ? max(0, min(100, mend_region_pct($uid, $code))) : 0;
+    $line = 'Level ' . map2_level_words($reg);
+    if ($lit) $line = 'Lamp lit · ' . $pct . '% mended';
+    elseif ($pct > 0) $line .= ' · ' . $pct . '% mended';
+    return ['open' => $open, 'lit' => $lit, 'pct' => $pct, 'line' => $line];
+}
+
+/** "21 to 40" */
+function map2_level_words(array $reg): string
+{
+    $lo = rw_on() ? (R5_FLOOR[(string)$reg['code']] ?? 1) : max(1, (int)$reg['min_level']);
+    return $lo . (rw_on() ? ' to ' . ($lo + 19) : '');
+}
+
+/** A region's name plate, drawn round (0, 0): its lamp in a ring of how much is mended, its name, one line under it. */
+function map2_region_plate(string $name, array $m): string
+{
+    $w = max(mb_strlen($name) * 9.9, mb_strlen($m['line']) * 7.6) + 36; $x = -$w / 2 - 6;
+    return '<rect x="' . round($x, 1) . '" y="-22" width="' . round($w + 6, 1) . '" height="44" rx="7" fill="#0e0f09" fill-opacity="0.88"/>'
+        . '<text x="' . round($x + 40, 1) . '" y="-3" font-size="17" font-weight="700" fill="#f4ead0">' . e($name) . '</text>'
+        . '<text x="' . round($x + 40, 1) . '" y="15" font-size="14.5" font-weight="700" fill="' . ($m['lit'] ? '#ffd76a' : ($m['open'] ? '#cfe8a8' : '#c9bda3')) . '">' . e($m['line']) . '</text>'
+        . '<g transform="translate(' . round($x + 12, 1) . ' 0)"><circle r="21" fill="#0e0f09" stroke="#4a3c2a" stroke-width="5"/>'
+        . ($m['pct'] > 0 ? '<circle r="21" fill="none" stroke="#8fd14f" stroke-width="5" pathLength="100" stroke-dasharray="' . $m['pct'] . ' 100" transform="rotate(-90)"/>' : '')
+        . ($m['open'] ? map2_lamp_shape($m['lit']) : '<path d="M-7-1h14v11h-14z" fill="#c9bda3"/><path d="M-4.5-1v-4a4.5 4.5 0 0 1 9 0v4" fill="none" stroke="#c9bda3" stroke-width="3"/>') . '</g>';
+}
+
+/** A hanging lamp round (0, 0), lit or dark. */
+function map2_lamp_shape(bool $lit): string
+{
+    return ($lit ? '<circle r="16" fill="#ffc857" fill-opacity="0.35"/>' : '')
+        . '<path d="M-4-8a4 4 0 0 1 8 0" fill="none" stroke="#b89b72" stroke-width="2"/><rect x="-6.5" y="-7" width="13" height="15" rx="2.5" fill="' . ($lit ? '#ffd76a' : '#2f2a22') . '" stroke="#b89b72" stroke-width="2"/>'
+        . '<path d="M-8 10h16" stroke="#b89b72" stroke-width="3" stroke-linecap="round"/>' . ($lit ? '<path d="M0-4c3 3 3 7 0 9c-3-2-3-6 0-9z" fill="#fff7e6"/>' : '');
+}
+
+const MAPV2_LOST = 'Road lost in the Big Shrug';
+
+/** The broken end of a road into a closed region, drawn round (x, y): tap, Enter or focus shows its line, as on a gate (site.js, mapv2.js). */
+function map2_lost_mark(float $x, float $y, string $village, string $id, float $size): string
+{
+    return '<g class="mk mgate mlost" transform="translate(' . round($x, 1) . ' ' . round($y, 1) . ')" tabindex="0" role="button" aria-label="' . MAPV2_LOST . '" data-gate="' . e(map2_lost_words($village)) . '" data-gid="' . e($id) . '">'
+        . '<g class="ms"><g transform="translate(0 0)"><title>' . MAPV2_LOST . '</title><circle class="hit" r="' . round($size * 1.35, 1) . '" fill="#ffffff" fill-opacity="0"/>'
+        . '<circle class="gfoc" r="' . round($size * 0.62, 1) . '" fill="none" stroke="#ffe38a" stroke-width="2.5"/><g transform="scale(' . round($size / 26, 3) . ')">' . map2_lost_shape() . '</g></g></g></g>';
+}
+
+function map2_lost_shape(): string
+{
+    return '<circle r="12" fill="#1d150e" stroke="#a58a63" stroke-width="2.4"/><path d="M1-11 L-3-4 3 0 -3 5 1 11" fill="none" stroke="#e0a35c" stroke-width="3" stroke-linejoin="round"/>';
+}
+
+/** The mark alone, for a sheet row or the key. */
+function map2_lost_icon(): string
+{
+    return '<svg class="mv2-ico" viewBox="-15 -15 30 30" aria-hidden="true">' . map2_lost_shape() . '</svg>';
+}
+
+function map2_lost_words(string $village): string
+{
+    return 'The ground heaved and took the road past ' . $village . '. Nobody has walked it since.';
+}
+
+/** A lost road: the painted line darkened, then loose stones of it. $w = the width of the painted road, in map units. */
+function map2_lost_path(array $pts, float $w): string
+{
+    $d = map_poly_d($pts);
+    return '<path d="' . $d . '" stroke="#1d150e" stroke-width="' . $w . '" stroke-opacity="0.82" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+        . '<path d="' . $d . '" stroke="#a58a63" stroke-width="' . round($w * 0.4, 1) . '" stroke-dasharray="' . round($w * 0.5) . ' ' . round($w * 1.4) . '" fill="none"/>';
+}
+
+/** The broken ends on the world map: [last village's id => its road ends there] from the layout's 'lost' threads. */
+function world2_lost_svg(array $pos): string
+{
+    $lost = (array)(world2_layout()['lost'] ?? []);
+    if (!$lost) return '';
+    $ends = [];   // the last village of each cut road
+    foreach (q('SELECT nodes FROM roads')->fetchAll(PDO::FETCH_COLUMN) as $n) { $n = json_decode((string)$n, true) ?: [0]; $ends[(int)end($n)] = true; }
+    $o = '';
+    foreach (q('SELECT id, name, slug, kind FROM locations WHERE slug IN (' . implode(',', array_fill(0, count($lost), '?')) . ')', array_keys($lost))->fetchAll() as $l) {
+        if (!isset($ends[(int)$l['id']], $pos[(int)$l['id']])) continue;
+        $pts = array_map(fn($p) => world2_xy((float)$p[0], (float)$p[1]), $lost[$l['slug']]);
+        $o .= map2_lost_path($pts, 6) . map2_lost_mark($pts[1][0], $pts[1][1], place_known((int)(current_user()['id'] ?? 0), $l) ? (string)$l['name'] : 'the last village', 'lost' . $l['id'], 20);
+    }
+    return $o;
+}
+
 /** The delve-down world map (same outer markup as world_map_svg, so site.js gvMaps() binds it). */
 function world_map2_svg(array $u, ?int $sel = null): string
 {
@@ -368,8 +513,6 @@ function world_map2_svg(array $u, ?int $sel = null): string
     $guides = guide_regions($uid);
     $prc = [];
     if (setting('ppal_open') === '1' || is_admin()) { require_once __DIR__ . '/puzzle_pals.php'; $prc = ppal_region_counts($u); }
-    $been = visited_regions($uid);
-    $lvl = (int)$u['level'];
     $walking = (bool)active_expedition($uid);
     $here = player_node($u);
     $go = [];
@@ -378,24 +521,17 @@ function world_map2_svg(array $u, ?int $sel = null): string
     $svg = '<svg class="worldmap art v2" viewBox="0 0 1000 560" role="img" aria-label="Map of the Hollow">'
         . '<rect x="-2000" y="-2000" width="5000" height="4560" fill="#0e0f09"/>'
         . pixel_image(scene_path('map2', 'world') . '?v=' . rl_spread_ver(), 0, 0, 1000, 560, '', '', 'none', 'mapart');
-    // the level ruler on the left edge
-    $ru = '<g class="w2ruler" aria-hidden="true">';
-    foreach ((array)($W['ruler']['bands'] ?? []) as $b) {
-        $y0 = $b['y0'] * $sy; $y1 = $b['y1'] * $sy; $ym = ($y0 + $y1) / 2;
-        $ru .= '<rect x="4" y="' . round($y0 + 2, 1) . '" width="7" height="' . round($y1 - $y0 - 4, 1) . '" rx="2" fill="' . e((string)$b['colour']) . '"/>'
-            . '<rect x="14" y="' . round($ym - 10, 1) . '" width="46" height="18" rx="3" fill="#0e0f09" fill-opacity="0.85"/>'
-            . '<text x="37" y="' . round($ym + 3.5, 1) . '" text-anchor="middle" font-size="11" font-weight="700" fill="' . e((string)$b['colour']) . '">Lv ' . e((string)$b['lv']) . '</text>';
-    }
-    $svg .= $ru . '</g>';
     // roads: along the painted threads
     $roads = q('SELECT id, name, nodes FROM roads ORDER BY id')->fetchAll();
+    $ends = q("SELECT id, slug, name, kind FROM locations WHERE kind IN ('market', 'village')")->fetchAll(PDO::FETCH_UNIQUE);
     foreach ($roads as $rd) {
-        $poly = null;
+        $poly = null; $last = (int)(array_slice(json_decode((string)$rd['nodes'], true) ?: [0], -1)[0]);
+        $title = isset($ends[$last]) ? map_road_name($rd, [['id' => $last] + $ends[$last]]) : (string)$rd['name'];
         foreach ($curves as $cv) if (($cv['road'] ?? 0) === (int)$rd['id']) { $poly = $cv['poly']; break; }
         if (!$poly || count($poly) < 2) continue;
         $d = map_poly_d($poly);
         $svg .= '<path class="roadcase" d="' . $d . '" stroke="#14110a" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'
-            . '<path class="road" d="' . $d . '" stroke="#f4ead0" stroke-width="3" stroke-dasharray="7 6" fill="none" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"><title>' . e($rd['name']) . '</title></path>';
+            . '<path class="road" d="' . $d . '" stroke="#f4ead0" stroke-width="3" stroke-dasharray="7 6" fill="none" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"><title>' . e($title) . '</title></path>';
     }
     // which places you have found
     $keys = array_fill_keys(q('SELECT e.unlock_key FROM user_encyclopedia ue JOIN encyclopedia_entries e ON e.id = ue.entry_id WHERE ue.user_id = ?', [$uid])->fetchAll(PDO::FETCH_COLUMN), true);
@@ -420,21 +556,18 @@ function world_map2_svg(array $u, ?int $sel = null): string
         $rx = (int)round(($g['rx'] ?? 30) * $sx); $ry = (int)round(($g['ry'] ?? 12) * $sy);
         $rid = (int)$reg['id'];
         $isSel = $sel === $rid;
-        $open = can_fast_travel($u, $rid) || in_array($rid, $been, true);
-        $min = max(1, (int)$reg['min_level']);
-        $lb = $g['label'] ?? [$g['x'] - 30, $g['y'] + $g['ry'] + 2, $g['x'] + 30, $g['y'] + $g['ry'] + 14];
-        $lx = (int)round(($lb[0] + $lb[2]) / 2 * $sx) - $x; $ly = (int)round(($lb[1] + $lb[3]) / 2 * $sy) - $y;
-        $lvTxt = !$open && $min <= $lvl ? '🥾 not yet visited' : ($open ? '' : '🔒 ') . 'Lv ' . $min;
-        $svg .= '<a class="region" href="' . e(url('world.php?tab=map&r=' . $rid . '#regionmap')) . '" aria-label="' . e($reg['gnomish_name']) . '">'
-            . '<title>' . e($reg['gnomish_name'] . ' (' . $reg['real_name'] . ')') . '</title>'
+        $m = map2_region_state($u, $reg);
+        $lb = $g['label'];
+        [$lx, $ly] = world2_xy(($lb[0] + $lb[2]) / 2, ($lb[1] + $lb[3]) / 2);
+        $svg .= '<a class="region" href="' . e(url('world.php?tab=map&r=' . $rid . '#regionmap')) . '" aria-label="' . e($reg['gnomish_name'] . ', ' . $m['line']) . '">'
+            . '<title>' . e($reg['gnomish_name']) . '</title>'
             . '<ellipse class="hit" cx="' . $x . '" cy="' . $y . '" rx="' . ($rx + 14) . '" ry="' . ($ry + 14) . '" fill="#ffffff" fill-opacity="0"/>'
             . ($isSel ? '<ellipse cx="' . $x . '" cy="' . $y . '" rx="' . ($rx + 6) . '" ry="' . ($ry + 6) . '" fill="none" stroke="#f0c85a" stroke-width="4" vector-effect="non-scaling-stroke"/>' : '')
             . (isset($GLOBALS['gv_seek_regions'][$rid]) ? '<ellipse class="seekglow" cx="' . $x . '" cy="' . $y . '" rx="' . ($rx + 12) . '" ry="' . ($ry + 12) . '" fill="#7bc96f" fill-opacity="0.18" stroke="#3f9a35" stroke-width="3" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"/>' : '')
-            . map_mark($x, $y, '<text y="7" text-anchor="middle" font-size="18"' . ($open ? '' : ' opacity="0.45"') . '>🏘️</text>'
-                . map2_plate($lx, $ly + 4, (string)$reg['gnomish_name'], 12)
-                . map2_plate($lx, $ly + 22, $lvTxt, 10, $min > $lvl ? '#f0a08a' : '#cfe8a8')
+            . map_mark($x, $y, '<text y="7" text-anchor="middle" font-size="18"' . ($m['open'] ? '' : ' opacity="0.45"') . '>🏘️</text>'
                 . (in_array($rid, $guides, true) ? '<text x="-22" y="-12" text-anchor="middle" font-size="14">📗</text>' : '')
                 . (isset($prc[$rid]) ? ppal_region_badge($prc[$rid], '22 -12') : ''))
+            . map_mark($lx, $ly, map2_region_plate((string)$reg['gnomish_name'], $m), 'regplate')
             . '</a>';
     }
     // every stop on the roads (layer 2)
@@ -492,9 +625,10 @@ function world_map2_svg(array $u, ?int $sel = null): string
     }
     // the hub
     [$hx, $hy] = world2_xy((float)$W['hub']['x'], (float)$W['hub']['y']);
-    $hly = (int)round(((float)($W['hub']['label_y'] ?? $W['hub']['y'] + 30)) * $sy) - $hy;
+    $hly = (int)round(((float)($W['hub']['label_y'] ?? $W['hub']['y'] + 30)) * $sy);
     $svg .= '<a href="' . e(url(hub_entry_url())) . '" aria-label="Mossbottom hub"><title>Mossbottom: the hub, reachable from anywhere</title>'
-        . map_mark($hx, $hy, '<text y="8" text-anchor="middle" font-size="28">🍄</text>' . map2_plate(0, $hly, 'Mossbottom', 13)) . '</a>';
+        . map_mark($hx, $hy, '<text y="8" text-anchor="middle" font-size="28">🍄</text>' . '') . map_mark($hx, $hly, map2_plate(-24, 5, 'Mossbottom', 15)) . '</a>';
+    $svg .= world2_lost_svg($pos);
     // 2.9.7: a red gate on each road with a Seal door closed for this gnome, halfway along its thread
     require_once __DIR__ . '/map_gates.php';
     $gates = map_world_gates($u);
@@ -503,7 +637,7 @@ function world_map2_svg(array $u, ?int $sel = null): string
     if ($gates || $tools) foreach (REGION_MAP as $code => $p) {
         if (!isset($W['regions'][$code])) continue;
         $g = $W['regions'][$code];
-        $lb = $g['label'] ?? [$g['x'] - 30, $g['y'] + $g['ry'] + 2, $g['x'] + 30, $g['y'] + $g['ry'] + 14];
+        $lb = $g['label'];
         $avoid[] = [$lb[0] * $sx - 4, $lb[1] * $sy - 4, $lb[2] * $sx + 4, $lb[3] * $sy + 26];
         [$cx, $cy] = world2_xy((float)$g['x'], (float)$g['y']);
         $avoid[] = [$cx - 12, $cy - 12, $cx + 12, $cy + 12];
@@ -615,6 +749,12 @@ function map2_near_url(int $rid, int $near, int $at = 0): string
     return url('world.php?tab=map&r=' . $rid . '&near=' . $near . ($at ? '&at=' . $at : '') . '#regionmap');
 }
 
+/** The village a lost road starts from, by name once it is known. */
+function map2_lost_from(array $M, array $lost): string
+{
+    return map2_stop_name($M, $lost['from']) ?: 'the last village';
+}
+
 /** The name a stop shows (unvisited stops have none). */
 function map2_stop_name(array $M, int $id): string
 {
@@ -645,9 +785,10 @@ function region_map2_svg(array $M): string
             $case .= '<path class="rcase" d="' . $d . '" stroke="#14110a" stroke-width="9" stroke-linecap="round" fill="none"/>';
             $mkDark = mkf_road_walked((int)(current_user()['id'] ?? 0), (string)$M['code'], (int)$rd['nodes'][$i - 1], (int)$rd['nodes'][$i]);   // lasting marks s6b: Cartographer's Corrections
             $lines .= '<path class="road' . ($walked ? '' : ' unwalked') . '" d="' . $d . '" stroke="' . ($mkDark ? '#3a2614" data-mkf="cartographers_corrections' : '#f4ead0') . '" stroke-width="5"'
-                . ($walked ? '' : ' stroke-dasharray="7 7" stroke-opacity="0.75"') . ' stroke-linecap="round" fill="none"><title>' . e($rd['name']) . '</title></path>';
+                . ($walked ? '' : ' stroke-dasharray="7 7" stroke-opacity="0.75"') . ' stroke-linecap="round" fill="none"><title>' . e(map_road_name($rd, [$S[end($rd['nodes'])]['loc']])) . '</title></path>';
         }
     }
+    foreach ($L['lost'] as $lo) $case .= map2_lost_path(array_merge([[$S[$lo['from']]['x'], $S[$lo['from']]['y']]], $lo['pts']), 9);
     $svg .= $case . $lines;
     // roots: every trail, found or not
     $rootD = [];
@@ -745,6 +886,11 @@ function region_map2_svg(array $M): string
         $door = $g['kind'] === 'door';
         $svg .= map_gate_svg($g['x'], $g['y'], $g['c'] ?? $g['why'], 15, $door ? $g['off'][0] : 0, $door ? $g['off'][1] : 0, $g['id']);
     }
+    foreach ($L['lost'] as $lo) {
+        [$x, $y] = $lo['pts'][0];
+        $svg .= map2_lost_mark($x, $y, map2_lost_from($M, $lo), $lo['id'], 17);
+        $labs[] = ['for' => 0, 'x' => $x, 'y' => $y, 'r' => 9, 'txt' => MAPV2_LOST, 'k' => 'exit', 'stop' => 0, 'pri' => 6, 'side' => 'b', 'cls' => ' lost'];
+    }
     return $svg . $top . map2_labels_svg($labs) . '</svg>';
 }
 
@@ -835,6 +981,10 @@ function map2_sheet_html(array $M): string
         $rows .= '<ul class="mv2-grp mv2-gategrp" data-gate="' . e($g['id']) . '" data-t1="' . e($c['label']) . '" data-t2="' . e($t2) . '" hidden>'   // 2.9.8: the Warden's three lines, the Standing rows folded
             . '<li class="mv2-row gate">' . map_gate_icon($c['badge']) . '<span class="mv2-rt"><b>' . e($c['label']) . '</b><span class="gatewhy">' . $c['html'] . '</span></span></li></ul>';
     }
+    foreach ($L['lost'] as $lo) {   // the broken end of a lost road, shown like a gate
+        $rows .= '<ul class="mv2-grp mv2-gategrp" data-gate="' . e($lo['id']) . '" data-t1="' . MAPV2_LOST . '" data-t2="' . e('Past ' . map2_lost_from($M, $lo)) . '" hidden>'
+            . '<li class="mv2-row gate">' . map2_lost_icon() . '<span class="mv2-rt"><span class="gatewhy">' . e(map2_lost_words(map2_lost_from($M, $lo))) . '</span></span></li></ul>';
+    }
     return '<section class="mv2-sheet open" aria-label="Places near the chosen stop">'
         . '<button type="button" class="mv2-hd" aria-expanded="true" aria-controls="mv2-rows-' . $code . '"><span><b class="mv2-t1" aria-live="polite">' . e($t1) . '</b><small class="mv2-t2">' . e($t2) . '</small></span><span class="mv2-ch">Hide</span></button>'
         . '<div class="mv2-rows" id="mv2-rows-' . $code . '">' . $rows . '</div></section>';
@@ -869,6 +1019,7 @@ function region_map_block(array $u, int $regionId, int $selId = 0, bool $focus =
     if (isset($gk['seal'])) $legend .= '<li>' . map_gate_icon() . ' closed Seal door</li>';   // 2.9.7
     if (isset($gk['lantern'])) $legend .= '<li>' . map_gate_icon('lantern') . ' closed: needs a better lantern</li>';   // 2.9.8
     if (isset($gk['staff'])) $legend .= '<li>' . map_gate_icon('staff') . ' closed: needs a better walking staff</li>';
+    if ($M['L']['lost']) $legend .= '<li>' . map2_lost_icon() . ' lost road</li>';
     $legend .= '<li><span class="mv2-key root" aria-hidden="true"></span> root to a place you have found</li><li><span class="mv2-key root un" aria-hidden="true"></span> not found yet</li><li>❔ not visited</li><li>🎩 you</li>';
     return '<div class="mv2" data-region="' . e($M['code']) . '" data-lv="' . e(rl_spread_ver()) . '" data-sel="' . (int)$M['sel'] . '" data-here="' . (int)$h['x'] . ' ' . (int)$h['y'] . '"' . ($focus ? ' data-focus="1"' : '') . '>' . $top
         . '<div class="mv2-vp" tabindex="0" role="group" aria-label="' . e('Map of ' . $M['reg']['gnomish_name'] . '. Drag to look around, plus and minus to zoom.') . '">'
@@ -952,7 +1103,7 @@ function map_v2_report(): array
     foreach (array_keys(REGION_MAP) as $code) {
         $L = function_exists('region_layout') ? region_layout($code, false) : null;
         $pic = scene_path('map2', $code) !== '';
-        $sig = $L && ($all['_meta']['sig'][$code] ?? '') === rl_stop_sig($L);
+        $sig = $L && rl_stops_fit($L);
         $o[] = $code . ': picture ' . ($pic ? 'found' : 'MISSING') . ', roads ' . ($sig ? 'match' : 'DO NOT match') . ' -> ' . (map_v2_region_on($code) ? 'new map ON' : 'old map');
     }
     return $o;
