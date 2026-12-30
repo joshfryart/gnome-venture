@@ -528,8 +528,8 @@ function home_slim_overnight(array $u): array
                         $isJars ? url('inventory.php?tab=craft&c=pantry') : ($cook ? url('inventory.php?tab=craft&c=cooking') : url('paljobs.php'))];
                 } else {
                     $t = strtotime((string)$j['ends_at']); $t0 = strtotime((string)$j['started_at']);
-                    $pct = $t && $t0 && $t > $t0 ? (int)max(0, min(100, round((time() - $t0) * 100 / ($t - $t0)))) : 0;
-                    $o['out'][] = [$j['kind'] === 'delve' ? '⛏️' : '🌲', $name . ' · ' . ($j['kind'] === 'delve' ? 'delve' : 'trip'), $t && $t > time() ? 'Back in ' . pj_ago($t - time()) : 'Back any moment', url('paljobs.php'), $pct];
+                    $pct = $t && $t0 && $t > $t0 ? (int)max(0, min(100, round(($pnow - $t0) * 100 / ($t - $t0)))) : 0;
+                    $o['out'][] = [$j['kind'] === 'delve' ? '⛏️' : '🌲', $name . ' · ' . ($j['kind'] === 'delve' ? 'delve' : 'trip'), $t && $t > $pnow ? 'Back in ' . pj_ago($t - $pnow) : 'Back any moment', url('paljobs.php'), $pct];
                 }
             }
         }

@@ -62,7 +62,7 @@ function show_prizes_solo(int $uid): array
 /** The crop of the week: one this gnome can grow by now, never last week's again. Written down, so a crop that opens in the middle of the week does not change it. */
 function show_crop_solo(int $uid, string $week): string
 {
-    $was = (array)json_decode((string)setting('show_pick'), true);
+    $was = (array)json_decode((string)q_val("SELECT value FROM settings WHERE name = 'show_pick'"), true);   // not setting(): that one remembers the start of the request
     if (($was['week'] ?? '') === $week && isset(SHOW_CROPS[$was['crop'] ?? ''])) return (string)$was['crop'];
     rw_load_modules();
     $open = array_values(array_filter(array_keys(SHOW_CROPS), fn(string $k): bool => plant5($k) !== null && crop5_open($uid, $k) && (bool)q_val('SELECT 1 FROM plants WHERE slug = ?', [$k])));

@@ -148,6 +148,27 @@ $set(['energy' => 0]); gclock_rest($uid, 'bench');
 ok("a bench gives $rough%", abs($en() - $max * $rough / 100) <= 1, $en() . '/' . $max);
 ok('no shop sells camping gear', !q_val('SELECT 1 FROM shop_stock WHERE item_id = ?', [gclock_gear_item_id()]));
 
+echo "== no real clock left in the rules\n";
+require_once APP_ROOT . '/includes/npc_life.php';
+$wren = q_one("SELECT * FROM npcs WHERE traveller IS NOT NULL AND traveller <> 'gourmand' AND active = 1 ORDER BY id LIMIT 1");
+$stops = [];
+for ($i = 0; $i < 5; $i++) { $set(['game_minute' => 400]); $a = traveller_stop($wren); $set(['game_minute' => 800]); $stops[] = $a['town']; $stops[] = traveller_stop($wren)['town']; game_sleep($uid); rw_app_user(); }
+ok('a traveller moves on at noon and overnight', count(array_unique($stops)) === count(traveller_towns()) && $stops[0] !== $stops[1] && $stops[1] !== $stops[2], implode(' ', $stops));
+/* A day, week or month taken from the phone ("date('Y-m-d')" with no time given) in a rule. Every file that still has one is listed here with its reason; a new one fails. */
+$allowed = [
+    'contests.php' => 'carving, hidden', 'place_ui.php' => 'upkeep of an adopted stop, hidden', 'stop_adopt.php' => 'the same', 'trail_sights_6.php' => 'shared sights, hidden', 'puzzles.php' => 'tournaments, hidden', 'jigsaw.php' => 'website branch', 'gifsaw.php' => 'tournaments, hidden',
+    'pfight_game.php' => 'website branch', 'layout.php' => 'website footer', 'account.php' => 'mail, website', 'settings_transfer.php' => 'file name', 'updater.php' => 'file name', 'code_edit.php' => 'file name',
+];
+$hits = [];
+foreach ([...glob(APP_ROOT . '/*.php'), ...glob(APP_ROOT . '/includes/*.php')] as $f) {
+    if (isset($allowed[basename($f)])) continue;
+    foreach (file($f) as $n => $line) {
+        $line = preg_replace("~function_exists\\('gclock_my_date'\\) \\? gclock_my_date\\(\\) : date\\('Y-m-d'\\)~", '', $line);
+        if (preg_match_all("~(?<![\\w>\$])(?:gm)?date\\('([^']*)'\\)~", $line, $m)) foreach ($m[1] as $fmt) if (!str_contains($fmt, 's') && $fmt !== 'r') $hits[] = basename($f) . ':' . ($n + 1);
+    }
+}
+ok('no rule reads the day from the phone', !$hits, implode(' ', $hits));
+
 echo "== long jobs run late, nothing waits for the morning\n";
 ok('a block and a shift are two hours', gclock_time_cost('repair') === 120 && gclock_time_cost('shift') === 120);
 $t = (int)$set(['game_minute' => 1300])['game_day'] * 1440 + 1300;
