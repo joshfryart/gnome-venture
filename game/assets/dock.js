@@ -699,6 +699,7 @@
     var key = slip || '', same = key === lastKey, st = document.body.classList;
     root.classList.remove('dk-none', 'dk-small'); st.remove('rail-none', 'dock-rail'); if (D.play) st.remove('rail-slim');
     K = 1; RW = window.innerWidth <= 760 ? 60 : 64; RH = Math.max(300, window.innerHeight);   // with the keyboard up the post keeps its shape and runs on under it
+    root.classList.toggle('dk-low', RH < 352);
     if (key !== lastKey) hdPage = 0;
     if (!stage) { stage = document.createElement('div'); stage.className = 'dockstage'; root.appendChild(stage); }
     stage.style.width = RW + 'px'; stage.style.height = RH + 'px'; stage.style.transform = '';

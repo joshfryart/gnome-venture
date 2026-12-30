@@ -62,6 +62,11 @@ body.dock-side .dockroot .dockfb { display: none !important; }
 .dockroot.dk-side .dk-plate .dk-tag { font-size: 12px; background: none; border: 0; padding: 0; color: #ffcf6a; }
 .dockroot.dk-side .dk-plate .dk-badge { top: -2px; right: -3px; }
 
+/* a very low window: smaller pictures so the names fit */
+.dockroot.dk-side.dk-low .dock .dk-pc .dk-in { padding-top: 3px; }
+.dockroot.dk-side.dk-low .dock .dk-pc .dk-ic, .dockroot.dk-side.dk-low .dock .dk-pc .dk-ic.dk-pi, .dockroot.dk-side.dk-low .dock .dk-pc .dk-ic.dk-pi img { width: 16px; height: 16px; font-size: 11px; }
+.dockroot.dk-side.dk-low .dk-pc.dk-plate .dk-in { padding-top: 2px; line-height: 12px; gap: 1px; }
+
 /* a board beside the post */
 .dockroot.dk-side .dk-board { position: absolute; pointer-events: auto; animation: dkboard .16s steps(4) both; }
 .dockroot.dk-side .dockslip.dk-still .dk-board { animation: none; }
@@ -116,9 +121,11 @@ body.dock-side .toasts :is(a, button, .toastn, .toastx) { pointer-events: auto; 
 
 /* full-window layers start beside the post */
 body.dock-side dialog.trailpop.pfst { left: var(--rail-l); }
-body.dock-side dialog:modal { max-width: calc(100vw - 12px); }
-body.dock-side dialog.hubpop:not(.pfdlg) { padding-left: var(--rail-l); box-sizing: border-box; }
+body.dock-side dialog:modal { left: var(--rail-l); max-width: calc(100vw - var(--rail-l)); }   /* centred on the page, not on the window */
 body.dock-side :is(.gstat, dialog.tkfoe) { left: calc(50% + var(--rail-l) / 2); }
 body.dock-side.tourbub #wrentour.tour-on, html.js body.dock-side #wrentour { top: 8px; }
 html.js body.dock-side #wrentour.tour-l, html.js body.dock-side.tourbub #wrentour.tour-away:not(.tour-open) { left: calc(var(--rail-l) + 8px); }
 @media (prefers-reduced-motion: reduce) { .dockroot.dk-side .dk-board, .dockroot.dk-side .dk-sheet.dk-rise, .dockroot.dk-side .dk-sign.dk-in { animation: none; } }
+
+/* a page's name takes one quiet line */
+body.dock-side main > h1, body.dock-side main > :is(div, header, .box):first-child h1 { font-size: 18px; line-height: 1.25; margin-block: 2px 6px; }
