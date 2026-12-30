@@ -6,13 +6,15 @@ changed by anything in this folder; no file under `game/` is edited for the app.
 
 - `php/build-php.sh`: builds PHP 8.5 for Android from the official sources (pinned versions and SHA-256).
 - `tools/pack_game.py`: packs the tracked files of `game/` with smaller art (WebP under the same `.png` names). Never `config.php`, `data/` or `uploads/`.
+  It leaves out the trail pictures of roads that a fresh save no longer has (`tools/fresh_save.sh` makes that save, `tools/keep_art.py` decides, `tools/keep_regions.txt`
+  lists the regions) and stops when a kept road would miss a picture or when a new file under `game/` is not in git yet.
 - `server/`: what the app adds around the game: `router.php` (blocks private files, lets only this app in, signs the one player in),
   `first_run.php` (runs `install.php` with SQLite and adds the player), `prepend.php` (reads WebP art, times pages), `php.ini`,
   `import_live.php` (moves one account out of the website's own SQL backup), `save_tool.php` (checks and copies a save).
 - `app/`: the Android app. `GameServer` unpacks the game, makes the save, starts `php -S 127.0.0.1`; `MainActivity` shows it and has the app's own menu;
   `Saves` makes, copies, restores and swaps saves; `Updates` finds and installs newer releases.
-- `test/`: `server_smoke.sh` (any PHP on a computer), `drive.mjs` (plays the first steps and opens many pages), `emulator.sh`
-  (first start, account move, backup, restore, cut-off, update), `port_check.sh` (account move from a MySQL site, compared row by row).
+- `test/`: `server_smoke.sh` (any PHP on a computer), `drive.mjs` (plays the first steps and opens many pages; what it presses and opens is in `steps.json`), `emulator.sh`
+  (first start, sideways play, turning, backup, restore, cut-off, update, beside the real app), `moves.sh` (account move, cut off on purpose), `port_check.sh` (account move from a MySQL site, compared row by row).
 
 On the phone: `files/app/` is the game and is replaced by an app update; `files/save/` is the player's save (`data/game.sqlite`, `uploads/`,
 `config.php` made on the phone) and is kept. Uninstalling the app deletes the save.
@@ -27,8 +29,13 @@ New tables or columns with a user id: add them to the lists at the top of `impor
 
 ## Builds and releases
 
-`.github/workflows/android.yml` builds and tests on pushes to `claude/android-*` branches. It publishes nothing. Its test app ("Gnome Test") has its own id, so it
-sits beside the real app, and a throw-away key, so each new test APK needs the old test app uninstalled first.
+`.github/workflows/android.yml` builds and tests on pushes to `claude/android-*` branches that change something under `android/`. After a change to `game/` alone, raise the
+number in `android/BUILD`. It publishes nothing. The test APK is under the run's Artifacts as `GnomeMend-3.1.0-rework.<run>.apk`, not zipped.
+
+The test app is called "Gnome Mend" (`ca.gnomeventure.game.rework`, violet icon with a lamp, made by `tools/test_icon.py`). It sits beside the real app and the older "Gnome Test",
+keeps its own save, never looks for updates and does not offer the website's garden. Its key is kept in the workflow's cache, so a newer test APK installs over an older one; when
+the cache has expired (7 days without a build) the run says so, and the old one must be uninstalled first (save a backup before that).
+The account move from the website is tested in releases, or by hand with `website_move` ticked.
 
 `.github/workflows/android-release.yml` is started by hand (Actions > Android release > Run workflow). It runs all those tests, signs the real app, publishes a release
 `app-<game version>.<build>`, then downloads it like anybody and updates an older app to it on an emulated phone. Installed apps offer a new release within a day.
