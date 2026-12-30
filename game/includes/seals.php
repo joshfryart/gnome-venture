@@ -200,7 +200,7 @@ function lamp_door_parts(int $uid, int $rid): array
     return ['short' => 'Needs the ' . $lamp, 'lines' => [
         'The road to ' . lamp_region_name($code) . ' is dark, and it stays shut until the ' . $lamp . ' is lit.',
         'That lamp hangs at ' . $where . '.',
-        ucfirst(lamp_region_name($before)) . ' is ' . $pct . '% mended. ' . ($pct >= 70 ? 'The Great Repair can be done now.' : 'The Great Repair there starts at 70%.'),
+        ucfirst(lamp_region_name($before)) . (preg_match('/(Isles|Reaches)$/', lamp_region_name($before)) ? ' are ' : ' is ') . $pct . '% mended. ' . ($pct >= 70 ? 'The Great Repair can be done now.' : 'The Great Repair there starts at 70%.'),
     ], 'rows' => [], 'tier' => $tier];
 }
 
