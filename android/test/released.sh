@@ -7,7 +7,7 @@ curl -sSfL -o "$OUT/public.apk" "https://github.com/joshfryart/gnome-venture/rel
 ls -l "$OUT/public.apk"; "$ANDROID_HOME"/build-tools/35.0.0/apksigner verify --print-certs "$OUT/public.apk" | tee "$OUT/cert.txt"
 grep -q "certificate SHA-256 digest: $CERT" "$OUT/cert.txt" || { echo "FAIL other signature"; exit 1; }
 . "$HERE/phone.sh"
-adb shell settings put global window_animation_scale 0; adb shell getprop ro.product.cpu.abilist
+adb shell getprop ro.product.cpu.abilist
 # a fresh phone has no internet for its first seconds; without any, this test says nothing about the app
 [ "${NO_WAIT:-}" ] || for t in $(seq 60); do adb shell 'nc -w 4 api.github.com 443 </dev/null' >/dev/null 2>&1 && break; [ $t = 60 ] && { echo "FAIL this computer's emulated phone has no way to GitHub"; exit 1; }; sleep 1; done
 adb install "$OLD" || exit 1
@@ -21,5 +21,5 @@ for _ in $(seq 60); do [ "$(code)" = "versionCode=${V##*.}" ] && break; sleep 1;
 [ "$(code)" = "versionCode=${V##*.}" ] && ok "the published version is installed" || bad "not updated: $(code)"
 adb uninstall $PKG; adb install "$OUT/public.apk" && ok "the published app installs fresh" || bad "no fresh install"
 adb shell am start -W -n $PKG/ca.gnomeventure.game.MainActivity | grep -E 'Status|Error'; sleep 60; pic 04-published-app; rm "$OUT/public.apk"
-adb logcat -d -s GnomeVenture AndroidRuntime | tail -20; adb emu kill >/dev/null 2>&1
+adb logcat -d -s GnomeVenture AndroidRuntime | tail -20
 exit $fail

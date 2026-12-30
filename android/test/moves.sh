@@ -24,4 +24,4 @@ for n in $(seq "$TIMES"); do
   adb exec-out uiautomator dump /dev/tty 2>/dev/null | grep -q "Bramble" && ok "the garden is back" || bad "no garden after the page's process ended"
   [ $fail = 0 ] || break
 done
-adb emu kill >/dev/null 2>&1; exit $fail
+exit $fail

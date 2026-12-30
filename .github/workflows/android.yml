@@ -108,9 +108,14 @@ jobs:
           setTimeout(() => process.exit(), 1500);
           J
           node enter.mjs
+          export GNOME=Bramble
           WIDE=1 VIEW=844x390 node android/test/drive.mjs 9333 shots
+          WIDE=1 VIEW=844x390 node android/test/drive.mjs 9333 shots/again again
           VIEW=412x915 node android/test/drive.mjs 9333 shots/upright again
           ! grep -E '^FAIL' smoke.txt
+          D=$(grep -oP '^folder \K.*' smoke.txt); cat "$D/save/php-log.txt" "$D/save/data/error-log.txt" 2>/dev/null | sort | uniq -c | head -40 > php.txt || true; cat php.txt
+          if grep -q Deprecated php.txt; then echo "::warning::old PHP ways (Deprecated), nothing broken: $(grep -m1 Deprecated php.txt | cut -c1-300)"; fi
+          if grep -vq Deprecated php.txt; then echo "::error::PHP errors: $(grep -v Deprecated php.txt | head -1 | cut -c1-300)"; exit 1; fi
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: screens-computer, path: shots, if-no-files-found: ignore }
@@ -192,7 +197,7 @@ jobs:
     name: Play it on an emulated phone
     needs: apk
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    timeout-minutes: 25   # the script stops itself after 21
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: android }
@@ -203,9 +208,12 @@ jobs:
       - run: |
           sudo chmod 666 /dev/kvm
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
-          bash android/test/emulator.sh test-1.apk test-2.apk release.apk shots
+          timeout -k 30 21m bash android/test/emulator.sh test-1.apk test-2.apk release.apk shots
       - if: always()
         run: pip install -q --break-system-packages pillow; python3 android/test/sheet.py shots
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: four-pictures, path: shots/four, if-no-files-found: ignore }
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: screens-emulator, path: shots, if-no-files-found: ignore }

@@ -13,7 +13,8 @@ changed by anything in this folder; no file under `game/` is edited for the app.
   `import_live.php` (moves one account out of the website's own SQL backup), `save_tool.php` (checks and copies a save).
 - `app/`: the Android app. `GameServer` unpacks the game, makes the save, starts `php -S 127.0.0.1`; `MainActivity` shows it and has the app's own menu;
   `Saves` makes, copies, restores and swaps saves; `Updates` finds and installs newer releases.
-- `test/`: `server_smoke.sh` (any PHP on a computer), `drive.mjs` (plays the first steps and opens many pages; what it presses and opens is in `steps.json`), `emulator.sh`
+- `test/`: `server_smoke.sh` (any PHP on a computer), `drive.mjs` (welcome, then `glow.mjs` plays the tour by tapping what glows, through the first fight, then many pages; what it presses
+  and opens is in `steps.json`), `phone.sh` (the emulated phone; a step that never comes ends the run with one clear line; 21 minutes at most), `sheet.py` (pictures into the job log), `emulator.sh`
   (first start, sideways play, turning, backup, restore, cut-off, update, beside the real app), `moves.sh` (account move, cut off on purpose), `port_check.sh` (account move from a MySQL site, compared row by row).
 
 On the phone: `files/app/` is the game and is replaced by an app update; `files/save/` is the player's save (`data/game.sqlite`, `uploads/`,

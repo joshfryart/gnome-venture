@@ -1,14 +1,17 @@
 {
-  "note": "What drive.mjs does in the game. Change this file when pages or the welcome flow change; the script itself should not need it.",
+  "note": "What drive.mjs does in the game. Change this file when pages or the welcome flow change; the scripts themselves should not need it.",
   "welcome": {
     "page": "welcome.php",
-    "fill": { "gnome_name": "$GNOME", "garden_name": "$GARDEN" },
-    "press": ["form.wform button.btn", "form button[type=submit]", "main button", "main a.btn"],
-    "most": 10
+    "fill": { "gnome_name": "$GNOME" },
+    "press": ["a.w5open", "form.w5form button[value=new]"],
+    "skip": ["a.w5open", "form.w5form button[value=known]"],
+    "most": 4
   },
+  "play": { "until": "sell", "secs": 300, "pictures": { "sleep": "four/garden", "fight": "four/fight" } },
   "name_on": "gnome.php",
-  "post": [["garden.php?sel=0-0", { "do": "till", "x": 0, "y": 0 }]],
-  "pages": ["gnome.php", "here.php", "world.php", "town.php", "inventory.php", "book.php", "adventure.php", "catfish.php", "kitchen.php", "jobs.php", "puzzles.php", "puzzlepals.php", "workshop.php", "yard.php", "hovel.php", "hollow.php", "journey.php", "folk.php", "letters.php", "daily.php", "games.php", "account.php", "customise.php", "passport.php", "mushroom.php", "worms.php", "tailor.php", "market.php", "community.php", "guide.php"],
-  "shots": ["gnome.php", "here.php", "world.php", "adventure.php", "catfish.php", "puzzles.php", "inventory.php"],
+  "post": [],
+  "four": { "here.php": "here", "world.php": "world" },
+  "pages": ["garden.php", "here.php", "world.php", "gnome.php", "inventory.php", "inventory.php?tab=craft", "workshop.php", "book.php", "book.php?ch=Journey", "jobs.php", "villagers.php", "world.php?tab=markets", "puzzlebox.php", "puzzlepals.php", "treehouse.php", "memory.php", "mushroom.php", "worms.php", "jigsaw.php", "catfish.php", "account.php", "daily.php", "kitchen.php", "yard.php", "market.php", "guide.php", "community.php"],
+  "shots": ["gnome.php", "inventory.php", "book.php", "jobs.php", "puzzlebox.php", "treehouse.php"],
   "trail": "247-1-r"
 }
