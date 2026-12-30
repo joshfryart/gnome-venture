@@ -133,16 +133,11 @@
       if (!words.length) words.push(all('ready').length ? all('ready').length + ' empty' : 'All is well');
       $('.status').textContent = words.join(', ');
       $('.status').style.left = $('.chip.name').offsetLeft + $('.chip.name').offsetWidth + 6 + 'px';
-      dockCount(ripe);
       $('.round').hidden = tool !== 'hand' || !(ripe || dry || pest || waiting) || !sheet.hidden;
       badge('water', dry); badge('harvest', ripe);
       root.querySelectorAll('.charm s').forEach(function (n, i) { n.classList.toggle('on', i < ((S.charm || {}).flowers || 0)); });
       if (D.crew && !$('.tool[data-tool="hand"] .all')) $('.tool[data-tool="hand"]').insertAdjacentHTML('beforeend', '<i class="all">Crew</i>');
       paintCan(); showHint();
-    }
-    /** The number on the Garden button of the rail follows what is ripe here. */
-    function dockCount(n) {
-      document.querySelectorAll('#dockroot [data-slug="garden"] .dk-badge').forEach(function (b) { b.textContent = n; b.hidden = !n; });
     }
     function badge(name, n) {
       var b = $('.tool[data-tool="' + name + '"]'), s = b.querySelector('.n');
@@ -704,7 +699,7 @@
     // ---------- go ----------
     function fit() {   // whole pixels, for sharp soil lines
       var tall = matchMedia('(orientation: portrait)').matches, W = scene.clientWidth, H = scene.clientHeight;
-      var c = tall ? Math.min(Math.floor(W / 6), Math.floor(H / 12), 64) : Math.min(Math.round(W / 12), Math.floor((H - 8) / 6), 64);
+      var c = tall ? Math.min(Math.floor(W / 6), Math.floor((H - 44) / 12), 64) : Math.min(Math.round(W / 12), Math.floor((H - 8) / 6), 64);
       if (c > 20) root.style.setProperty('--cell', c + 'px');
       closeBubble(); glow();
       if (window.G5 && window.G5.turned) window.G5.turned();

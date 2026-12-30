@@ -910,7 +910,7 @@ function g5_harvest_bed(array $u, array $t, array $p, ?string $pal = null, bool 
         $name = (string)q_val('SELECT name FROM items WHERE id = ?', [$item]);
         fair_record($u, $t, $p);
         give_item($uid, $item, $n);
-        hv_note_add($pal !== null ? 'pal' : 'self', $p, $item, $n, (string)$pal);
+        if ($pal !== null) hv_note_add('pal', $p, $item, $n, $pal);   // shown on waking; what the gnome picks shows in the garden at once
         $news[] = food_mastery_up_line($name, food_mastery_add($uid, $item, 'grown', $n));
         market_note_harvest($u, $t, $p, $n);
         job_event($uid, 'harvest', (string)$p['slug'], $n, $ctx + ['bedgrade' => -1, 'helper' => $pal !== null]);
@@ -960,7 +960,7 @@ function g5_do_harvest(int $uid, int $plotId, array $sq, bool $hand = true): arr
         $r = db_tx(fn() => g5_harvest_bed($u, $t, $p, null, $hand));
         $rows[] = ['crop' => $r['crop'], 'n' => $r['n'], 'why' => $r['why'], 'xp' => $r['xp']];
         if ($r['n']) $got[$r['name']] = ($got[$r['name']] ?? 0) + $r['n'];
-        foreach ($r['seeds'] as $s => $c) $seeds[$s] = ($seeds[$s] ?? 0) + $c;
+        foreach ($r['seeds'] as $s => $c) $seeds[$s = (string)preg_replace('/ Seeds?$/', '', $s)] = ($seeds[$s] ?? 0) + $c;
         foreach ($r['news'] as $l) $news[$l] = ['new', $l];
         $was[$k] = (int)$p['id'];
         $xp += $r['xp'];

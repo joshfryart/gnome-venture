@@ -184,9 +184,9 @@
         var d = D.decor[p.ref], n = drag && drag.list ? drag.list.length : 0, cost = price(p, n);
         h += '<span class="tell">' + img(d.img) + '<b>' + esc(d.name) + '</b> ' + (n ? 'x' + n + (cost ? ', ' + n0(cost) + ' Petals' : '') : (d.own ? 'x' + d.own + '. ' : n0(d.price) + ' each. ') + 'Draw it.') + '</span>'
           + (joins(p) ? key('turn', 'refresh', 'Turn', p.rot ? 'down' : '') : '') + key('no', 'check', 'Done');
-      } else if (!p && !G.openDrawer()) h += '<span class="tell">Drag to move. Tap for more.</span>';
+      } else if (!p && !G.openDrawer()) h += '<span class="tell">' + (root.clientWidth < 500 ? 'Drag it, or tap it.' : 'Drag to move. Tap for more.') + '</span>';
       if (!p && !G.openDrawer()) h += '<button type="button" class="mk word" data-b="more">Add</button>';
-      if (S.undo && !(p && !p.line)) h += '<button type="button" class="mk word" data-b="undo">' + ico('undo') + 'Undo</button>';
+      if (S.undo && !(p && !p.line)) h += '<button type="button" class="mk word" data-b="undo" aria-label="Undo">' + ico('undo') + (root.clientWidth < 500 ? '' : 'Undo') + '</button>';
       bar.innerHTML = h;
     }
 
