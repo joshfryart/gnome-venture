@@ -1,6 +1,6 @@
 /* The garden scene of the rework: tools first, then tap or drag over the beds; one request when the finger lifts (garden_api.php).
  * The page and its first picture come from includes/garden_scene.php; bedHtml() here is the twin of g5_bed_html() there.
- * window.G5 is what garden5-build.js (placing things) hooks into: G5.tools.build, G5.api, G5.redraw, G5.say, G5.fx, G5.cellAt. */
+ * window.G5 is what garden5-build.js (placing things) hooks into; while the Build tool is held, fingers on the scene go to G5.hand(event). */
 (function () {
   'use strict';
   var root = document.getElementById('g5');
@@ -38,8 +38,8 @@
     var news = [];
 
     // ---------- the server ----------
-    function api(what, data) {
-      return new Promise(function (done) { queue.push([what, data || {}, done]); next(); });
+    function api(what, data, url) {
+      return new Promise(function (done) { queue.push([what, data || {}, done, url]); next(); });
     }
     function next() {
       if (busy || !queue.length) return;
@@ -47,10 +47,18 @@
       var job = queue.shift(), body = new FormData();
       body.append('csrf', D.csrf); body.append('do', job[0]);
       Object.keys(job[1]).forEach(function (k) { [].concat(job[1][k]).forEach(function (v) { body.append(Array.isArray(job[1][k]) ? k + '[]' : k, v); }); });
-      fetch(D.api, { method: 'POST', body: body, credentials: 'same-origin', headers: { Accept: 'application/json' } })
+      fetch(job[3] || D.api, { method: 'POST', body: body, credentials: 'same-origin', headers: { Accept: 'application/json' } })
         .then(function (r) { return r.json(); })
         .catch(function () { return { ok: false, msgs: [{ t: 'err', text: 'That did not go through. Try once more.' }], tiles: [], lost: true }; })
-        .then(function (r) { busy = false; r.quiet = job[0] === 'round' && r.ok && (r.harvest || r.replant); take(r); job[2](r); next(); });
+        .then(function (r) { busy = false; r.quiet = job[0] === 'round' && r.ok && (r.harvest || r.replant); gone(job[0], job[1], r); take(r); job[2](r); next(); });
+    }
+    /** A changed row can't say that something is gone: a bed or a thing that moved, went away or was undone. */
+    function gone(what, data, r) {
+      if (!r.ok) return;
+      if (what === 'undo') { S.objs = []; Object.keys(tiles).forEach(function (k) { delete tiles[k]; }); }
+      if (what === 'move' && String(data.obj).indexOf('-') > 0) delete tiles[data.obj];
+      if (what === 'away') S.objs = S.objs.filter(function (o) { return o.id !== +data.obj; });
+      if (['undo', 'move', 'away', 'g5_set'].indexOf(what) >= 0) r.ground = true;
     }
     /** Take over what a reply changed. */
     function take(r) {
@@ -58,7 +66,7 @@
       if (r.lost) return;
       ['energy', 'petals', 'glevel', 'plots', 'charm', 'undo'].forEach(function (k) { if (r[k] !== undefined && r[k] !== null) S[k] = r[k]; });
       if (r.seeds && !Array.isArray(r.seeds)) S.seeds = r.seeds;
-      var fresh = false;
+      var fresh = !!r.ground;
       (r.tiles || []).forEach(function (t) {
         var k = key(t), old = tiles[k];
         if (!old || (old.state === RUB) !== (t.state === RUB) || (t.crop && !D.crops[t.crop])) fresh = true;
@@ -70,7 +78,7 @@
         S.objs = S.objs.filter(function (q) { return q.id !== o.id; });
         if (o.x >= 0) S.objs.push(o);
       });
-      if (fresh) redraw();
+      r.drawn = fresh ? redraw() : Promise.resolve();
       tidy();
       document.dispatchEvent(new CustomEvent('gv:garden', { detail: r }));
     }
@@ -78,7 +86,7 @@
     function redraw() {
       return fetch(D.page + '?part=scene', { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (h) {
         if (h.indexOf('class="g5plot') < 0) return;
-        world.innerHTML = h; paintCan(); turn(page);
+        world.innerHTML = h; paintCan(); turn(page); glow();
       }).catch(function () {});
     }
 
@@ -90,7 +98,7 @@
       if (t.state === 'dry') h += '<i class="mark dry"></i>';
       if (t.state === 'pest') h += '<i class="mark pest"></i>';
       if (t.gold) h += '<i class="goldglow"></i>';
-      if (t.flag) h += '<i class="flag"></i>';
+      if (t.flag) h += '<i class="flag f' + String(t.flag).split('').reduce(function (n, ch) { return n + ch.charCodeAt(0); }, 0) % 5 + '"></i>';
       return h;
     }
     function draw(k) {
@@ -106,13 +114,15 @@
     function tidy() {
       var ripe = all('ripe').length, dry = all('dry').length, pest = all('pest').length, waiting = (S.objs || []).filter(function (o) { return o.ready; }).length;
       var words = [];
-      if (ripe) words.push(ripe + ' ripe');
+      if (ripe) words.push(ripe + ' ripe' + (Object.keys(tiles).some(function (k) { return tiles[k].gold; }) ? ', one golden' : ''));
       if (dry) words.push(dry + ' dry');
       if (pest) words.push(pest + (pest === 1 ? ' pest' : ' pests'));
       if (!words.length) words.push(all('ready').length ? all('ready').length + ' empty' : 'All is well');
       $('.status').textContent = words.join(', ');
       $('.round').hidden = tool !== 'hand' || !(ripe || dry || pest || waiting) || !sheet.hidden;
       badge('water', dry); badge('harvest', ripe);
+      root.querySelectorAll('.charm s').forEach(function (n, i) { n.classList.toggle('on', i < ((S.charm || {}).flowers || 0)); });
+      if (D.crew && !$('.tool[data-tool="hand"] .all')) $('.tool[data-tool="hand"]').insertAdjacentHTML('beforeend', '<i class="all">Crew</i>');
       paintCan(); showHint();
     }
     function badge(name, n) {
@@ -158,15 +168,15 @@
       root.querySelectorAll('.tool').forEach(function (b) {
         var on = b.dataset.tool === name;
         b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
-        var tag = b.querySelector('.all');
+        var tag = name !== 'hand' && b.dataset.tool !== 'hand' ? b.querySelector('.all') : null;
         if (tag) tag.remove();
         if (on && (name === 'water' || name === 'harvest')) b.insertAdjacentHTML('beforeend', '<i class="all">All</i>');
       });
       closeBubble(); drawers(null); tidy();
     }
     function tapTool(name) {
-      var again = tool === name;
-      if (name === 'hand') return setTool('hand');
+      var again = tool === name, was = openDrawer();
+      if (name === 'hand') { setTool('hand'); if (again && D.crew && !was) drawers('crew'); return; }
       if (again && (name === 'water' || name === 'harvest')) return doAll(name);
       if (again && !root.querySelector('#g5-' + name + '[hidden]')) return drawers(null);
       if (!again) setTool(name);
@@ -251,6 +261,7 @@
         var m = b.querySelector('.mark.dry'); if (m) m.remove();
       } else if (what === 'harvest') {
         flyHome(crop(tiles[k]).own, p); puff(p, 4);
+        if (tiles[k].gold) for (i = 0; i < 8; i++) { var g = Math.PI * i / 4; bit('spark', [{ transform: at(p.x - 11, p.y - 11, ' scale(.4)') }, { transform: at(p.x - 11 + Math.cos(g) * p.w, p.y - 11 + Math.sin(g) * p.w, ' scale(1.3)') }, { transform: at(p.x - 11 + Math.cos(g) * p.w * 1.3, p.y - 11 + Math.sin(g) * p.w * 1.3, ' scale(0)') }], 700, i * 25, img(D.img + 'ico/ico-sparkle.png')); }
         b.querySelectorAll('.crop, .glint, .fruit, .goldglow').forEach(function (n) { n.remove(); });
       } else if (what === 'compost') { puff(p, 7); }
       else if (what === 'pick') { var s = b.querySelector('.mark.pest'); if (s) s.remove(); bit('bug', [{ transform: at(p.x - 14, p.y - 14) }, { transform: at(p.x + p.w, p.y - p.w * 1.2, ' rotate(220deg)'), offset: .6 }, { transform: at(p.x + p.w * 2, p.y - p.w * .2, ' rotate(400deg)'), opacity: 0 }], 620, 0, img(D.img + 'animals/snail.png')); }
@@ -350,7 +361,8 @@
       closeBubble();
       if (which === 'plant') plantDrawer();
       if (which === 'care') careDrawer();
-      if (which === 'build') buildDrawer();
+      if (which === 'build') window.G5 && window.G5.build && window.G5.build();
+      if (which === 'crew') crewDrawer();
       showHint();
     }
     function shell(id, title, body) { $('#' + id).innerHTML = '<header><b>' + esc(title) + '</b><button type="button" class="x" data-close aria-label="Close">×</button></header><div class="dbody">' + body + '</div>'; }
@@ -373,16 +385,22 @@
       h += '<button type="button" class="line' + (careDo === 'dig' ? ' on' : '') + '" data-care="dig">' + img(D.img + 'ph/worn-trowel.png') + '<span><b>Dig up</b><small>Takes a crop out for good.</small></span></button>';
       shell('g5-care', 'Care for the soil', h);
     }
-    /** Until garden5-build.js is here: clear rubble and set up a building on the first free spot. */
-    function buildDrawer() {
-      if (window.G5.build) return window.G5.build();
-      var rub = all(RUB).length, cost = S.plots && S.plots.clear, h = '';
-      if (rub) h += '<button type="button" class="line" data-clear="1">' + img(D.img + 'trail/obj/x-boulder-0-1.png') + '<span><b>Clear rubble</b><small>Two more beds. ' + rub + ' still under stones.</small></span><em>' + (cost ? (cost.free ? 'Free' : cost.petals) : '') + '</em></button>';
-      h += D.shop.map(function (b) {
-        var no = S.glevel[0] < b.need ? 'Garden level ' + b.need : '';
-        return '<button type="button" class="line" data-buy="' + b.ref + '"' + (no ? ' disabled' : '') + '>' + img(b.img) + '<span><b>' + esc(b.name) + '</b><small>' + esc(no || b.what) + '</small></span><em>' + b.cost + '</em></button>';
-      }).join('');
-      shell('g5-build', 'Build', h);
+    /** Five jobs, one pal each. `pick` = the job being filled. */
+    function crewDrawer(pick) {
+      var c = D.crew, h = '', who = '';
+      if (!c) return drawers(null);
+      if (pick) {
+        var job = c.roles.filter(function (q) { return q.role === pick; })[0];
+        c.pals.forEach(function (p) { who += '<button type="button" class="pal" data-crew="' + pick + '" data-pal="' + p.uid + '"' + (p.rest ? ' disabled' : '') + '>' + img(p.img) + '<b>' + esc(p.name) + '</b>' + (p.rest || p.party ? '<small>' + (p.rest ? 'resting' : 'with you') + '</small>' : '') + '</button>'; });
+        h = '<p>' + esc(job.what) + '</p>' + (who ? '<div class="pals">' + who + '</div>' : '<p>Every pal is out. Call one home first.</p>') + '<button type="button" class="gbtn alt" data-crewjob="">Back</button>';
+        return shell('g5-crew', job.label + ': who?', h);
+      }
+      c.roles.forEach(function (q) {
+        var full = !q.pal && c.n >= c.max;
+        h += '<button type="button" class="line crewrow' + (q.pal ? ' on' : '') + '" ' + (q.pal ? 'data-crew="' + q.role + '" data-pal="0"' : 'data-crewjob="' + q.role + '"') + (full ? ' disabled' : '') + '>' + (q.pal ? img(q.pal.img) : '<i class="empty">' + (full ? '' : '+') + '</i>')
+          + '<span><b>' + esc(q.label) + (q.pal ? ': ' + esc(q.pal.name) : '') + '</b><small>' + esc(q.pal && q.pal.tired ? 'Tired of it, and slow. A day at home helps.' : q.what) + '</small></span>' + (q.pal ? '<em>Home</em>' : '') + '</button>';
+      });
+      shell('g5-crew', 'Crew ' + c.n + ' of ' + c.max, h + '<p class="note">They start at six in the morning, before you are up.' + (c.more ? ' One more pal: ' + esc(c.more.replace(/^O/, 'o')) : '') + '</p>');
     }
 
     // ---------- the bubble by a bed ----------
@@ -408,7 +426,8 @@
       if (t.state === 'ready') h = '<b>Empty bed</b><p>' + hearts(t.hearts) + '</p><div class="acts">' + btn('plant', 'Plant', k) + (D.compost.length && t.hearts < 5 ? btn('compost', 'Feed', k, 1) : '') + '</div>';
       else {
         h = '<b>' + esc(c.name) + '</b><p>' + (t.state === 'dry' ? 'Dry. It waits for water.' : (t.state === 'pest' ? 'Something is nibbling at it.' : (t.state === 'ripe' ? 'Ripe.' : sleeps(t.sleeps) + ' to go.'))) + '<br>' + hearts(t.hearts)
-          + (t.links || []).slice(0, 2).map(function (l) { var o = crop(tiles[l.to]); return '<br>' + esc(l.fx) + (o ? ' from the ' + esc(o.name.toLowerCase()) : ''); }).join('') + '</p><div class="acts">'
+          + (t.links || []).slice(0, 2).map(function (l) { var o = crop(tiles[l.to]); return '<br>' + esc(l.fx) + (o ? ' from the ' + esc(o.name.toLowerCase()) : ''); }).join('')
+          + (t.gold ? '<br><b class="au">Golden: 3 more by hand</b>' : '') + (t.flag ? '<br>Wanted in ' + esc(D.places[t.flag] || 'a village') : '') + '</p><div class="acts">'
           + (t.state === 'dry' ? btn('water', 'Water', k) : (t.state === 'pest' ? btn('pick', 'Pick it off', k) : (t.state === 'ripe' ? btn('harvest', 'Harvest', k) : (D.compost.length && t.hearts < 5 ? btn('compost', 'Feed', k) : btn('close', 'Good', k)))))
           + (more ? btn('dig', 'Dig up', k, 1) : btn('more', 'More', k, 1)) + '</div>';
       }
@@ -459,13 +478,13 @@
       var back = seedsBack(r.msgs), tell = (back ? [{ text: back + '.' }] : []).concat((r.msgs || []).filter(function (m) { return !/^You picked/.test(m.text); }));
       if (tell.length) h += '<ul class="news">' + tell.map(function (m) { return '<li>' + esc(m.text) + '</li>'; }).join('') + '</ul>';
       if (r.replant) {
-        h += '<p class="also"><b>Plant the empty beds?</b></p><div class="acts">'
-          + (r.replant.same ? '<button type="button" class="gbtn alt" data-replant="same"><span>Same again<br><small>costs ' + r.replant.same.hearts + ' soil hearts</small></span></button>' : '')
-          + (r.replant.turn ? '<button type="button" class="gbtn alt" data-replant="turn"><span>Turn the beds<br><small>' + (r.replant.turn.links >= 0 ? '+' : '') + r.replant.turn.links + ' good neighbours</small></span></button>' : '')
-          + '<button type="button" class="gbtn alt" data-done>Not now</button></div>';
+        h += '<p class="also"><b>Plant the empty beds?</b> Same family twice tires the soil.</p><div class="acts">'
+          + (r.replant.same ? '<button type="button" class="gbtn alt chip2" data-replant="same"><span>Same again<small>' + (r.replant.same.hearts ? 'costs ' + r.replant.same.hearts + (r.replant.same.hearts === 1 ? ' soil heart' : ' soil hearts') : 'the soil can take it') + '</small></span></button>' : '')
+          + (r.replant.turn ? '<button type="button" class="gbtn alt chip2" data-replant="turn"><span>Turn the beds<small>' + (r.replant.turn.links ? (r.replant.turn.links > 0 ? '+' : '') + r.replant.turn.links + (Math.abs(r.replant.turn.links) === 1 ? ' good neighbour' : ' good neighbours') : 'saves the soil') + '</small></span></button>' : '')
+          + '<button type="button" class="later" data-done>Not now</button></div>';
       } else h += '<div class="acts"><button type="button" class="gbtn" data-done>Lovely</button></div>';
       sheet.innerHTML = h + '</div>'; sheet.hidden = false; tidy();
-      sheet.querySelector('button').focus({ preventScroll: true });
+      var c = sheet.querySelector('.card'); c.tabIndex = -1; c.focus({ preventScroll: true });   // on the card: neither answer is chosen for them
     }
 
     // ---------- plots ----------
@@ -473,18 +492,31 @@
     function turn(n) {
       var was = page;
       page = Math.max(0, Math.min(pages() - 1, n));
-      world.style.transform = page ? 'translateX(' + -100 * page + '%)' : '';
+      world.style.transform = $('.glows').style.transform = page ? 'translateX(' + -100 * page + '%)' : '';
       $('.prev').hidden = page < 1; $('.next').hidden = page >= pages() - 1;
       closeBubble();
+      if (was !== page && window.G5 && window.G5.turned) window.G5.turned();
       if (gno && was !== page) {   // he comes along, unless there is only thicket
         gno.classList.add('gone');
         setTimeout(function () { var f = freeSpots(), q = f[Math.floor(f.length * .45)]; if (!q) return; here = null; walk({ x: q.x + cellPx() * .5, y: q.y + cellPx() * .1 }, true); gno.classList.remove('gone'); }, 380);
       }
     }
 
+    /** After eight the lanterns are lit: pools of light over the dusk, one for each lamp and each kitchen. */
+    function glow() {
+      var box = $('.glows'), w = world.getBoundingClientRect(), h = '';
+      if (!root.classList.contains('lit')) return;
+      var lamps = world.querySelectorAll('.t-light, .b-kitchen');
+      for (var i = 0; i < lamps.length; i++) h += '<i></i>';
+      box.innerHTML = h;
+      lamps.forEach(function (o, n) { var q = o.getBoundingClientRect(); box.children[n].style.left = q.left - w.left + q.width / 2 + 'px'; box.children[n].style.top = q.top - w.top + q.height / 2 + 'px'; });
+    }
+
     // ---------- fingers ----------
     var down = null;
+    function build(ev) { down = null; if (ev.isPrimary && window.G5.hand) window.G5.hand(ev); }
     scene.addEventListener('pointerdown', function (ev) {
+      if (tool === 'build') return build(ev);
       if (ev.button || !ev.isPrimary) return;
       due = '';
       down = { x: ev.clientX, y: ev.clientY, target: ev.target, moved: false };
@@ -496,12 +528,14 @@
       }
     });
     scene.addEventListener('pointermove', function (ev) {
+      if (tool === 'build') return build(ev);
       if (!down || !ev.isPrimary) return;
       if (Math.abs(ev.clientX - down.x) + Math.abs(ev.clientY - down.y) > 12) down.moved = true;
       if (!stroke) return;
       (ev.getCoalescedEvents ? ev.getCoalescedEvents() : [ev]).concat(ev).forEach(function (e) { brush(e.clientX, e.clientY); });
     });
     scene.addEventListener('pointerup', function (ev) {
+      if (tool === 'build') return build(ev);
       if (!down || !ev.isPrimary) return;
       var d = down, dx = ev.clientX - d.x; down = null;
       if (d.closing) return drawers(null);
@@ -509,7 +543,7 @@
       if (tool === 'hand' && d.moved) { if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(ev.clientY - d.y)) turn(page + (dx < 0 ? 1 : -1)); return; }
       if (!d.moved) tap(d);
     });
-    scene.addEventListener('pointercancel', function () { down = null; if (stroke) send(); });
+    scene.addEventListener('pointercancel', function (ev) { if (tool === 'build') return build(ev); down = null; if (stroke) send(); });
     /** A tap with a tool on a bed it can do nothing for. */
     function missed(d) {
       var c = cellAt(d.x, d.y), t = c && tiles[c.x + '-' + c.y];
@@ -522,9 +556,9 @@
     var due = '';   // a card opens on the click that follows the tap; sooner, that click would land beside the card and close it
     function tap(d) {
       if (d.target.closest('[data-wild]')) return;
+      if (d.target.closest('[data-friend]') && tool === 'hand') { if (d.key) card('friend'); else due = 'friend'; return; }
       var o = d.target.closest('.building');
       if (o && tool === 'hand') { if (d.key) card(o.dataset.ref); else due = o.dataset.ref; return; }
-      if (tool === 'build') { if (window.G5.tap) window.G5.tap(d); return; }
       var c = cellAt(d.x, d.y), k = c && c.x + '-' + c.y, t = tiles[k];
       if (!t) return closeBubble();
       if (t.state === 'ripe') return once('harvest', k);
@@ -546,9 +580,9 @@
     // keyboard: a bed that has the focus answers to Enter
     scene.addEventListener('click', function (ev) {
       if (ev.detail) return;
-      var b = ev.target.closest('.bed, .building'); if (!b) return;
+      var b = ev.target.closest('.bed, .building, .friend'); if (!b) return;
       var r = b.getBoundingClientRect(), p = { x: r.left + r.width / 2, y: r.top + r.height / 2, target: b, key: true };
-      if (tool === 'hand' || tool === 'build') tap(p); else { stroke = newStroke(); brush(p.x, p.y); if (stroke.list.length) send(); else { stroke = null; missed(p); } }
+      if (tool === 'build') { if (window.G5.tap) window.G5.tap(b); } else if (tool === 'hand') tap(p); else { stroke = newStroke(); brush(p.x, p.y); if (stroke.list.length) send(); else { stroke = null; missed(p); } }
     });
 
     var hold = null;
@@ -583,8 +617,11 @@
       }
       if ((b = t.closest('[data-compost]'))) { compost = +b.dataset.compost; careDo = 'compost'; drawers(null); return tidy(); }
       if ((b = t.closest('[data-care]'))) { careDo = b.dataset.care; drawers(null); return tidy(); }
-      if (t.closest('[data-clear]')) { drawers(null); return bedBubble(all(RUB)[0]); }
-      if ((b = t.closest('[data-buy]'))) return buy(b.dataset.buy);
+      if ((b = t.closest('[data-crewjob]'))) return crewDrawer(b.dataset.crewjob);
+      if ((b = t.closest('[data-crew]'))) {
+        b.disabled = true;
+        return api('crew', { role: b.dataset.crew, pal: b.dataset.pal }).then(function () { return more(); }).then(function () { if (!$('#g5-crew').hidden) crewDrawer(); });
+      }
       if ((b = t.closest('[data-act]'))) {
         var k = b.dataset.k, a = b.dataset.act;
         if (a === 'close') return closeBubble();
@@ -594,16 +631,13 @@
         return once(a, k);
       }
     });
-    function buy(ref) {
-      var f = D.foot[ref] || [1, 1], used = {};
-      Object.keys(tiles).forEach(function (k) { used[k] = 1; });
-      (S.objs || []).forEach(function (o) { for (var i = 0; i < o.w; i++) for (var j = 0; j < o.h; j++) used[(o.x + i) + '-' + (o.y + j)] = 1; });
-      for (var p = 0; p < (S.plots.open || 1); p++) for (var r = 1; r <= 7 - f[1]; r++) for (var x = p * 6, y = r % (7 - f[1]); x <= p * 6 + 6 - f[0]; x++) {   // the top row last: it is behind the garden's name
-        var ok = true;
-        for (var a = 0; a < f[0]; a++) for (var c = 0; c < f[1]; c++) if (used[(x + a) + '-' + (y + c)]) ok = false;
-        if (ok) return api('place', { kind: 'building', ref: ref, x: x, y: y, rot: 0 }).then(function (r) { if (r.ok) location.href = D.page; });
-      }
-      say('No room for it. Move something first.', 'err');
+    /** Shelves, crew and building cards after something was placed, bought or handed out. */
+    function more() {
+      return fetch(D.page + '?part=build', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (r) {
+        D.shop = r.shop; D.decor = r.decor; D.crew = r.crew;
+        document.getElementById('g5cards').innerHTML = r.html;
+        tidy();
+      }).catch(function () {});
     }
 
     // ---------- go ----------
@@ -611,16 +645,18 @@
       var tall = matchMedia('(orientation: portrait)').matches, W = scene.clientWidth, H = scene.clientHeight;
       var c = tall ? Math.min(Math.floor(W / 6), Math.floor(H / 12), 64) : Math.min(Math.round(W / 12), Math.floor((H - 8) / 6), 64);
       if (c > 20) root.style.setProperty('--cell', c + 'px');
-      closeBubble();
+      closeBubble(); glow();
+      if (window.G5 && window.G5.turned) window.G5.turned();
     }
     S.tiles.forEach(function (t) { tiles[key(t)] = t; });
     if (Array.isArray(S.seeds)) S.seeds = {};
-    window.G5 = { data: D, state: S, tiles: tiles, api: api, redraw: redraw, say: say, setTool: setTool, drawer: drawers, shell: shell, cellAt: cellAt, puff: puff, spot: spot, el: el };
+    window.G5 = { data: D, state: S, tiles: tiles, api: api, redraw: redraw, more: more, say: say, setTool: setTool, drawer: drawers, openDrawer: openDrawer, shell: shell, cellAt: cellAt, cellPx: cellPx, puff: puff, spot: spot, el: el, img: img, esc: esc, bedBubble: bedBubble, closeBubble: closeBubble, linkAt: linkAt, page: function () { return page; } };
     addEventListener('resize', fit);
     fit(); turn(0); tidy();
     var first = freeSpots();
     if (first.length) { var q = first[Math.floor(first.length * .45)]; walk({ x: q.x + cellPx() * .5, y: q.y + cellPx() * .1 }, true); }
     if (D.card) card(D.card);
     if (D.build) tapTool('build');
+    if (D.crewopen && D.crew) drawers('crew');
   }
 })();

@@ -26,7 +26,9 @@ const PCREW_ROLES = [   // key => [icon, label, what it does, open?]
     'pests'   => ['🐛', 'Pests', 'Picks pests off the beds.', true],
     'harvest' => ['🧺', 'Harvest', 'Picks every ripe crop into your satchel.', true],
     'plant'   => ['🌰', 'Plant', 'Replants emptied beds with the same seed, or seeds you pick.', true],
+    'fetch'   => ['🧺', 'Fetch', 'Brings in what your buildings and animals have ready.', false],   // rework only, in place of Weed: pcrew_roles()
 ];
+const PCREW_START = 3;   // rework: jobs that can be filled at once, before the levels that add one (key 'crew')
 const PCREW_NIGHTS = [1, 3, 7];
 const PCREW_FRESH_NIGHTS = 7;    // full speed for this many nights on the same job
 const PCREW_TIRED_NIGHT = 14;    // from this night on the pal wants a change (! and a note)
@@ -56,6 +58,18 @@ function pcrew_open(array $u): bool
 {
     if (g5_on()) return function_exists('ppal_open') && ppal_open() && gclock_on() && q_val('SELECT 1 FROM garden_buildings b JOIN plots p ON p.id = b.plot_id WHERE p.user_id = ?', [$u['id']]);   // rework: with the first garden building
     return function_exists('ppal_open') && ppal_open() && !is_guest($u) && pj_open($u) && gclock_on();
+}
+
+/** The jobs there are: key => [icon, label, what it does]. The reworked garden has no weeds, but it has buildings to empty. */
+function pcrew_roles(): array
+{
+    return g5_on() ? array_diff_key(PCREW_ROLES, ['weed' => 1]) : array_filter(PCREW_ROLES, fn($r) => $r[3]);
+}
+
+/** How many jobs can be filled at once. */
+function pcrew_max(array $u): int
+{
+    return g5_on() ? min(count(pcrew_roles()), PCREW_START + (rw_fn('level_count') ? level_count($u, 'crew') : 0)) : count(pcrew_roles());
 }
 
 /** The slots of a garden by role. */
@@ -115,7 +129,7 @@ function pcrew_assign(array $u, int $plotId, string $role, string $palUid, strin
     if (g5_on() && $role === 'weed') return [false, 'No weeds here to pull.'];
     if (g5_on() && !pcrew_open($u)) return [false, 'Pals help in the garden once your first garden building stands.'];
     if (!pcrew_open($u)) return [false, 'Garden crews open with pal jobs (gnome level ' . pj_min_level() . ').'];
-    if (!isset(PCREW_ROLES[$role]) || !PCREW_ROLES[$role][3]) return [false, 'That job is not open yet.'];
+    if (!isset(pcrew_roles()[$role])) return [false, 'That job is not open yet.'];
     if (!q_val('SELECT 1 FROM plots WHERE id = ? AND user_id = ?', [$plotId, $uid])) return [false, 'That is not your garden.'];
     if ($mode !== 'full' && !in_array($nights, PCREW_NIGHTS, true)) return [false, 'Pick 1, 3 or 7 days, or full time.'];
     $today = (int)$u['game_day'];
@@ -125,6 +139,7 @@ function pcrew_assign(array $u, int $plotId, string $role, string $palUid, strin
     if ($p['status'] !== 'home') return [false, $p['name'] . ' is already out.'];
     if ($p['active'] && !$unequip) return [false, $p['name'] . ' is on your party. Tick "Take off my party" to send them out instead.'];
     if (q_val('SELECT 1 FROM garden_pal_slots WHERE plot_id = ? AND role = ?', [$plotId, $role])) return [false, 'That slot already has a pal.'];
+    if (($n = count(pcrew_slots($plotId))) >= pcrew_max($u)) return [false, $n . ' pals work here already. ' . (level_lock_line('crew', $n - PCREW_START + 1) ?: 'That is a full crew.')];
     if (!pj_claim_pal($uid, $palUid, 'crew')) return [false, $p['name'] . ' is already out.'];
     try {
         db_insert('garden_pal_slots', ['plot_id' => $plotId, 'user_id' => $uid, 'role' => $role, 'pal_uid' => $palUid, 'mode' => $mode === 'full' ? 'full' : 'timed',
@@ -248,7 +263,7 @@ function pcrew_night(int $uid, ?int $D = null): void
 function pcrew_work_plot(array $owner, array $plot, array $roles, int $D): array
 {
     $uid = (int)$owner['id'];
-    $out = ['water' => 0, 'weed' => 0, 'pests' => 0, 'harvest' => 0, 'plant' => 0];
+    $out = ['water' => 0, 'weed' => 0, 'pests' => 0, 'harvest' => 0, 'plant' => 0, 'fetch' => 0];
     $names = [];
     foreach ($roles as $role => $s) $names[$role] = (string)(pj_pal($uid, (string)$s['pal_uid'])['name'] ?? 'Your pal');
     $plants = [];
@@ -333,7 +348,12 @@ function pcrew_work_plot(array $owner, array $plot, array $roles, int $D): array
             $out['water']++;
         }
     }
+    if (isset($roles['fetch']) && g5_on()) {
+        g5_forget();
+        $out['fetch'] = (int)collect_all_buildings($owner, (int)$plot['id'])[0];
+    }
     $texts = [];
+    if (isset($roles['fetch'])) $texts['fetch'] = $names['fetch'] . ($out['fetch'] ? ' brought in what the buildings made' : ' found the buildings empty');
     if (isset($roles['water'])) $texts['water'] = $names['water'] . ' watered ' . $out['water'] . ' bed' . ($out['water'] === 1 ? '' : 's');
     if (isset($roles['weed'])) $texts['weed'] = $names['weed'] . ' weeded ' . $out['weed'] . ' bed' . ($out['weed'] === 1 ? '' : 's');
     if (isset($roles['pests'])) $texts['pests'] = $names['pests'] . ' cleared pests from ' . $out['pests'] . ' bed' . ($out['pests'] === 1 ? '' : 's');

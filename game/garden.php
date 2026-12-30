@@ -26,6 +26,15 @@ if (is_post()) {
     $tq = $postTab !== 'beds' ? '?t=' . $postTab : '';
     $back = 'garden.php' . ($x >= 0 ? "?sel=$x-$y" : $tq);
 
+    if ($do === 'g5_set' && g5_on()) {   // the garden scene: one stroke of decor or path, bought where the satchel runs out
+        require_once __DIR__ . '/includes/garden_scene.php';
+        $sq = array_values(array_unique(array_filter((array)($_POST['sq'] ?? []), fn($k) => is_string($k) && preg_match('/^\d{1,2}-\d$/', $k))));
+        $r = g5_set_many($uid, (string)($_POST['ref'] ?? ''), array_slice($sq, 0, 48), (int)($_POST['rot'] ?? 0), (string)($_POST['shape'] ?? ''), !empty($_POST['buy']));
+        $r['seeds'] = (object)$r['seeds'];
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($r, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+        exit;
+    }
     if ($do === 'switch') {
         if (!switch_garden($uid, (int)($_POST['plot_id'] ?? 0))) flash('That isn’t your garden.', 'err');
         redirect('garden.php' . $tq);
@@ -236,12 +245,12 @@ if (!$plot) {   // no garden yet (e.g. the welcome flow was skipped in Admin): s
     redirect('welcome.php');
 }
 critter_ready_map((int)$plot['id']); critter_flush_news();   // v1.0.0: bring the animals up to date (a tadpole may have grown up) before the page starts
-// The rework: one full-screen scene. The old pages stay for a building's extras (?bld=, ?t=bld&bld=), the animals (?t=an) and the crew (?t=help).
-if (rw_on() && setting('garden5_on') === '1' && !isset($_GET['bld']) && !isset($_GET['an']) && !in_array($_GET['t'] ?? '', ['an', 'help'], true)) {
+// The rework: one full-screen scene. The old pages stay for a building's extras (?bld=, ?t=bld&bld=), the animals (?t=an) the crew (?t=help) is a drawer of the scene.
+if (rw_on() && setting('garden5_on') === '1' && !isset($_GET['bld']) && !isset($_GET['an']) && !($_GET['t'] ?? '') !== 'an') {
     require_once __DIR__ . '/includes/gyard.php';
     require_once __DIR__ . '/includes/garden_scene.php';
     rw_load_modules();
-    g5_page($u, (string)($_GET['o'] ?? ''), isset($_GET['build']) || ($_GET['t'] ?? '') === 'bld');
+    g5_page($u, (string)($_GET['o'] ?? ''), isset($_GET['build']) || ($_GET['t'] ?? '') === 'bld', ($_GET['t'] ?? '') === 'help');
     exit;
 }
 $known = known_plants($u);
