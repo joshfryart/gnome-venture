@@ -52,6 +52,7 @@ $fight = function (string $end) use ($uid): ?array {
 echo "== before anything\n";
 $pop = $loc('v-na-1-1');
 $s = mend_state($uid, (int)$pop['id']);
+$tune = static fn(string $k, int $i): float => preg_match('/^' . $k . '\|(.+)$/m', (string)file_get_contents(APP_ROOT . '/includes/data/rw_tune.txt'), $m) ? (float)explode(',', $m[1])[$i] / 100 : -1.0;   // the XP shares as W3-6 tuned them
 ok('0 of 4, next is Clear, a block of 2 energy, 3 approaches', $s['done'] === 0 && $s['of'] === 4 && $s['next']['key'] === 'clear' && $s['next']['block'] && $s['next']['energy'] === 2 && count($s['next']['ways']) === 3 && $s['open'] === ['clear'], json_encode($s));
 ok('home shows as a ruin', stop_art_state($uid, $pop) === 'ruin' && town_state($uid, (int)$pop['region_id']) === 'ruin');
 ok('Build and Stock wait for the Clear', !$do($pop, 'bring', 2)['ok'] && !$do($pop, 'bring', 3)['ok']);
@@ -64,7 +65,7 @@ $day = (int)q_val('SELECT game_day FROM users WHERE id = ?', [$uid]);
 $c0 = $coins();
 $GLOBALS['gv_test_job_roll'] = 0;   // the first Clear ever cannot miss
 $r = $do($pop, 'work', 1);
-ok('Clear', $r['ok'] && $r['step'] === 'clear' && $r['xp'] === share_xp(0.08, rw_place_level((int)$pop['id'])) && !str_contains($say($r), 'hard way'), $say($r));
+ok('Clear', $r['ok'] && $r['step'] === 'clear' && $r['xp'] === share_xp($tune('share_steps', 0), rw_place_level((int)$pop['id'])) && !str_contains($say($r), 'hard way'), $say($r));
 unset($GLOBALS['gv_test_job_roll']);
 $row = mend_rows('mend_finds.txt')['v-na-1-1'] ?? null;
 if ($row) ok('what was under the rubble is in the satchel', (bool)q_val('SELECT qty FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, item_id_by_slug(explode(':', $row[1])[1])]) && str_contains($say($r), $row[2]), $say($r));
@@ -138,13 +139,13 @@ if ($h['to']) {
 }
 $r = $do($hon, 'bring', 4);
 $lv = rw_place_level((int)$hon['id']);
-ok('they come home: 7 steps, and the 25% beat pays its XP', $r['ok'] && $r['step'] === 'home' && $r['xp'] === share_xp(0.15, $lv) + share_xp(0.2, $lv) && in_array('v-na-1-2:beat:25', $heard, true), $r['xp'] . ' ' . $say($r));
+ok('they come home: 7 steps, and the 25% beat pays its XP', $r['ok'] && $r['step'] === 'home' && $r['xp'] === share_xp($tune('share_steps', 3), $lv) + share_xp($tune('share_beats', 0), $lv) && in_array('v-na-1-2:beat:25', $heard, true), $r['xp'] . ' ' . $say($r));
 ok('Petals never come out of a mend', $coins() === $b - 80);
 $stand($hon);
 $n = mend_state($uid, (int)$hon['id'])['next'];
 $give($n['needs']);
 $r = $do($hon, 'bring');
-ok('8 steps = 31%, no beat twice', $r['ok'] && mend_region_pct($uid, 'NA') === 31 && $r['xp'] === share_xp(0.12, $lv) && count(array_keys($heard, 'v-na-1-2:beat:25')) === 1, $r['xp'] . ' ' . $say($r));
+ok('8 steps = 31%, no beat twice', $r['ok'] && mend_region_pct($uid, 'NA') === 31 && $r['xp'] === share_xp($tune('share_steps', 2), $lv) && count(array_keys($heard, 'v-na-1-2:beat:25')) === 1, $r['xp'] . ' ' . $say($r));
 ok('Wren wrote', (bool)q_val("SELECT 1 FROM notices WHERE user_id = ? AND text LIKE '%six people in it and one pie%'", [$uid]));
 $ham = q_one("SELECT * FROM locations WHERE region_id = ? AND kind = 'village' AND slug NOT IN ('" . implode("','", R5_MEND['NA'][0]) . "') LIMIT 1", [$pop['region_id']]);
 stop_art_reset(); q('INSERT INTO stop_stamps (user_id, location_id, first_at) SELECT ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM stop_stamps WHERE user_id = ? AND location_id = ?)', [$uid, $ham['id'], now(), $uid, $ham['id']]);
@@ -198,7 +199,7 @@ for ($i = 0; $i < 30 && !mend_lamp_lit($uid, 'NA'); $i++) {
 }
 ok('four stages light the lamp', mend_lamp_lit($uid, 'NA') && mend_state($uid, (int)$lh['id'])['finished'], $say($r));
 ok('it cost four jars and paid no Petals', $coins() === $c0 - 4 * 340, (string)($c0 - $coins()));
-ok('stage XP is a share of a level', $r['xp'] === share_xp(0.3, rw_place_level((int)$lh['id'])), (string)$r['xp']);
+ok('stage XP is a share of a level', $r['xp'] === share_xp($tune('share_great', 0), rw_place_level((int)$lh['id'])), (string)$r['xp']);
 ok('events', array_slice($heard, -2) === [$lh['slug'] . ':stage:4', $lh['slug'] . ':lamp'], json_encode(array_slice($heard, -3)));
 ok('it is open for good, and the next region too', !landmark_in_ruins(mend_great_lm('NA'), $uid) && mend_region_open($uid, 'NWE') && mend_state($uid, (int)$hay['id'])['open'] === ['clear'] && mend_great_start(rw_app_user($uid), 'NA') === []);
 

@@ -52,6 +52,7 @@ function pantry_supper_energy(array $u): int
 /** After a sleep: a supper of the evening before gives a tenth of the bar more, over the full bar too. 'supper' in the answer = that energy. */
 function rwh_slept__pantry(mixed $result, int $uid = 0): mixed
 {
+    if (is_array($result) && $uid > 0) { require_once __DIR__ . '/jobs.php'; job_slept($uid, (int)$result['game_day']); }
     if (!is_array($result) || $uid < 1 || !pantry_supper_had($uid, (int)$result['game_day'] - 1)) return $result;
     stop_prog_set($uid, 0, 'supper', 0);   // once
     $n = pantry_supper_energy(q_one('SELECT * FROM users WHERE id = ?', [$uid]));

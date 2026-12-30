@@ -18,7 +18,7 @@ const JOB_PERIODS = ['daily' => ['Daily', '☀️', 3], 'weekly' => ['Weekly', '
 const JOB_XP_SHARE = ['daily' => 0.10, 'weekly' => 0.50];   // rework: of the level the gnome is in
 const JOB_REWARD_RW = ['kelp-meal' => 'rich-loam', 'rock-dust' => 'rich-loam', 'worm-castings' => 'rich-loam', '@guide' => '@treasure-seed'];   // rework: things the garden no longer uses
 const JOB_KINDS = ['harvest', 'harvest_crop', 'deliver_crop', 'deliver_gather', 'deliver_part', 'deliver_dish', 'water', 'gather', 'cook', 'craft', 'defeat', 'grade', 'rebuild'];
-// 'gather_item' (find n of one thing, and keep it) is made by job_mend_offers() alone: it has no template of its own
+// 'gather_item' (find n of one thing, and keep it) and 'plant_crop' (plant n beds of a crop today) are made by job_mend_offers() alone: they have no template of their own
 
 /** Period key for now. v1.2.2: the day turns over at midnight Hollow time (game_timezone), not a fixed UTC hour. Same key formats as before. */
 function job_period_key(string $period, ?int $at = null): string
@@ -241,8 +241,15 @@ function job_mend_offers(array $u, array $tpls): array
     $out = [];
     foreach ($villages as [$loc, $done, $p]) {
         if (!isset($out['crop']) && !in_array('stock', $done, true)) foreach (mend_stock_needs($uid, $loc, $p) as [$slug, $n]) {
-            if (!job_can_grow($uid, $slug) || job_has($uid, $slug) >= $n) continue;
-            $out['crop'] = $offer('harvest_crop', 'harvest_crop', $loc, $n, '{item} for {place}', '{npc} is dusting the shelves at {place}. Grow {qty} × {item}. Keep them: the shelves will ask for them.', $slug);
+            if (!job_can_grow($uid, $slug) || ($need = $n - job_has($uid, $slug)) < 1) continue;
+            $g = job_garden($uid);   // a daily ends with the day, so it asks for what can be done today: pick what is ripe, else plant what is missing
+            if ($ripe = $g['ripe'][$slug] ?? 0) {
+                $out['crop'] = $offer('harvest_crop', 'harvest_crop', $loc, min($need, $ripe), '{item} for {place}', '{npc} is dusting the shelves at {place}, and your {item} is ripe. Pick {qty}. Keep them: the shelves will ask for them.', $slug);
+                break;
+            }
+            $beds = min($g['free'], (int)ceil($need / 2) - ($g['growing'][$slug] ?? 0));   // a bed gives two or more
+            if ($beds < 1) continue;
+            $out['crop'] = $offer('plant_crop', 'harvest_crop', $loc, $beds, '{item} for {place}', '{npc} is dusting the shelves at {place}, and they will want {item}. Plant {qty} ' . ($beds === 1 ? 'bed' : 'beds') . ' of it today.', $slug);
             break;
         }
         if (!isset($out['find'])) foreach (job_mend_finds($uid, $loc, $done, $p) as [$slug, $n]) {
@@ -284,6 +291,26 @@ function job_can_find(int $uid, string $slug): bool
     return $g && tool_tier($uid, (string)$g['tool']) >= (GATHER_RARITY[$g['rarity']][0] ?? 1);
 }
 
+/** Rework: the beds as they are now: ['ripe' => [produce slug => crops they give], 'beds' => ripe beds, 'growing' => [produce slug => beds], 'dry' => beds to water, 'free' => empty ready beds]. */
+function job_garden(int $uid): array
+{
+    $out = ['ripe' => [], 'beds' => 0, 'growing' => [], 'dry' => 0, 'free' => 0];
+    if (!rw_fn('g5_on') || !g5_on()) return $out;
+    foreach (q('SELECT id FROM plots WHERE user_id = ?', [$uid])->fetchAll(PDO::FETCH_COLUMN) as $plot) {
+        $g = g5_garden((int)$plot);
+        foreach ($g['beds'] as $t) {
+            if (!$p = g5_bed_plant($g, $t)) { $out['free'] += (int)$t['tilled'] ? 1 : 0; continue; }
+            $i = g5_info($t, $p);
+            if ($i['ready'] && $p['produce_item_id']) {
+                $out['beds']++;
+                $out['ripe'][$p['slug']] = ($out['ripe'][$p['slug']] ?? 0) + array_sum(array_column(g5_yield($t), 1));
+            } elseif (!$i['ready']) $out['growing'][$p['slug']] = ($out['growing'][$p['slug']] ?? 0) + 1;
+            if ($i['thirsty']) $out['dry']++;
+        }
+    }
+    return $out;
+}
+
 /** Beds the gnome can plant. */
 function job_beds(int $uid): int
 {
@@ -294,11 +321,20 @@ function job_beds(int $uid): int
 function job_from_template(array $tpl, array $ctx, JobRng $rng): ?array
 {
     $item = null;
+    $most = null;   // rework, a daily: no more than the garden can give today
+    if (rw_on() && $tpl['period'] === 'daily' && in_array($tpl['kind'], ['harvest', 'harvest_crop', 'deliver_crop', 'water'], true)) {
+        $g = job_garden((int)$ctx['uid']);
+        $give = fn(array $c): int => ($g['ripe'][$c['slug']] ?? 0) + ($tpl['kind'] === 'deliver_crop' ? job_has((int)$ctx['uid'], (string)$c['slug']) : 0);
+        $ctx['crops'] = array_values(array_filter($ctx['crops'], fn(array $c): bool => $give($c) >= 2));
+        $most = $tpl['kind'] === 'harvest' ? $g['beds'] : ($tpl['kind'] === 'water' ? $g['dry'] : null);
+        if ($most === 0) return null;
+    }
     switch ($tpl['kind']) {
         case 'harvest_crop':
         case 'deliver_crop':
             $item = $rng->pick($ctx['crops']);
             if (!$item) return null;
+            if (isset($give)) $most = $give($item);
             break;
         case 'deliver_gather':
             $item = $rng->pick($ctx['gathers']);
@@ -334,6 +370,7 @@ function job_from_template(array $tpl, array $ctx, JobRng $rng): ?array
     if (in_array($tpl['kind'], ['harvest', 'harvest_crop', 'deliver_crop'], true)) $qty = (int)round($qty * $ctx['scale']);
     if (!empty($ctx['early']) && in_array($tpl['kind'], ['harvest', 'harvest_crop', 'deliver_crop', 'water', 'gather', 'deliver_gather', 'deliver_part', 'defeat'], true)) $qty = max(1, (int)ceil($qty / 2));
     if (rw_on() && $tpl['kind'] === 'water') $qty = min($qty, job_beds((int)$ctx['uid']));   // once round the garden is enough
+    if ($most !== null) $qty = min($qty, $most);
     $coins = rw_on() ? job_petals((int)$tpl['reward_coins'], (int)$ctx['level']) : (int)$tpl['reward_coins'];
     if (rw_on() && in_array($tpl['kind'], ['deliver_crop', 'deliver_dish', 'deliver_gather'], true)) $coins = max($coins, (int)round(1.2 * $qty * (int)q_val('SELECT base_price FROM items WHERE id = ?', [$item['item_id']])));   // never less than a shop would give
     $npc = (string)$rng->pick($ctx['npcs']);
@@ -391,9 +428,34 @@ function current_job(int $uid, string $period): ?array
     // NPC jobs end at the reset; player jobs run to their own deadline (settled in player_jobs.php)
     q("UPDATE user_jobs SET status = 'expired' WHERE user_id = ? AND period = ? AND status = 'active' AND period_key <> ? AND player_job_id IS NULL",
         [$uid, $period, job_board_key($period, $uid)]);
-    return q_one("SELECT * FROM user_jobs WHERE user_id = ? AND period = ?
+    $job = q_one("SELECT * FROM user_jobs WHERE user_id = ? AND period = ?
                   AND ((period_key = ? AND status IN ('active', 'done')) OR (player_job_id IS NOT NULL AND status = 'active'))
                   ORDER BY id DESC LIMIT 1", [$uid, $period, job_board_key($period, $uid)]) ?: null;
+    if (($job['kind'] ?? '') === 'plant_crop' && $job['status'] === 'active' && ($n = job_planted($uid, (string)$job['target'])) > (int)$job['progress']) {   // read off the beds: planting sends no job event
+        $job['progress'] = min((int)$job['qty'], $n);
+        q('UPDATE user_jobs SET progress = ? WHERE id = ?', [$job['progress'], $job['id']]);
+        job_pay($uid, $job);
+        $job = q_one('SELECT * FROM user_jobs WHERE id = ?', [$job['id']]);
+    }
+    return $job;
+}
+
+/** Beds of a crop that were planted since the morning of this game day (null = today). */
+function job_planted(int $uid, string $slug, ?int $day = null): int
+{
+    $day ??= (int)q_val('SELECT game_day FROM users WHERE id = ?', [$uid]);
+    $from = gmdate('Y-m-d H:i:s', (int)strtotime(hollow_season_epoch() . ' 00:00:00 UTC') + $day * 86400 + GAME_WAKE_MINUTE * 60);   // as gclock_plot_vnow()
+    return (int)q_val('SELECT COUNT(*) FROM plot_tiles t JOIN plants p ON p.id = t.plant_id WHERE t.user_id = ? AND p.slug = ? AND t.planted_at >= ?', [$uid, $slug, $from]);
+}
+
+/** After a sleep: a planting job that was done, but not looked at before bed, still pays. */
+function job_slept(int $uid, int $day): void
+{
+    foreach (q("SELECT * FROM user_jobs WHERE user_id = ? AND kind = 'plant_crop' AND status = 'active' AND period_key = ?", [$uid, 'g' . ($day - 1)])->fetchAll() as $job) {
+        if (job_planted($uid, (string)$job['target'], $day - 1) < (int)$job['qty']) continue;
+        q('UPDATE user_jobs SET progress = qty WHERE id = ?', [$job['id']]);
+        job_pay($uid, ['progress' => (int)$job['qty']] + $job);
+    }
 }
 
 /**
@@ -632,6 +694,7 @@ function job_hint(array $job): string
 {
     return match ((string)$job['kind']) {
         'harvest', 'harvest_crop' => '🌱 Grow it in your garden. ' . (rw_on() ? 'What you pick is yours to keep.' : 'Seeds are sold at the seed market in town.'),
+        'plant_crop' => '🌱 Plant it in your garden before you sleep. The seeds are on the seed shelves.',
         'deliver_crop' => rw_solo() ? '🌱 Grow it.' : '🌱 Grow it, or buy it at the Trading Post.',
         'deliver_part' => '🦴 Creature parts drop from creatures on the roads and in the wilds. Any part of the family counts, cheapest first.',
         'gather_item' => rw_fn('mend_where') ? '🔍 ' . ucfirst(mend_where((string)$job['target'])) . '.' : '',
