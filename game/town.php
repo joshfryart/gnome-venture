@@ -212,7 +212,8 @@ page_header($spot ? $spot['name'] : $town . ' Town Square');
     <h3>Who’s here</h3>
     <?php if ($here): ?><p class="faces"><?= npc_faces($here, true) ?></p><?php require_once __DIR__ . '/includes/local.php'; ?><?= folk_overlay_html() ?><p class="help">Tap a townsfolk to say hello. A chat at someone’s favourite place counts double.</p>
     <?php else: ?><p class="muted">None of the townsfolk right now.</p><?php endif; ?>
-    <?php if (!$gnomes): ?><p class="muted">No other gnomes in the last <?= TOWN_PRESENCE_MINUTES ?> minutes. <?= (int)$u['town_hidden'] ? 'You’re hidden from these lists (Account page).' : 'Others will see you here for a little while.' ?></p>
+    <?php if (!$gnomes && rw_on()): // one gnome only
+    elseif (!$gnomes): ?><p class="muted">No other gnomes in the last <?= TOWN_PRESENCE_MINUTES ?> minutes. <?= (int)$u['town_hidden'] ? 'You’re hidden from these lists (Account page).' : 'Others will see you here for a little while.' ?></p>
     <?php else: ?><div class="gnomelist">
       <?php foreach ($gnomes as $g): $hid = '<input type="hidden" name="to" value="' . (int)$g['id'] . '"><input type="hidden" name="spot" value="' . $sid . '">' . ($hub ? '<input type="hidden" name="hub" value="1">' : ''); ?>
         <details class="gnomerow"><summary><?= gnome_avatar_pals($g, 36) ?><b><?= e(gnome_name($g)) ?></b> <small class="muted">level <?= (int)$g['level'] ?> · tap to say hi</small></summary>

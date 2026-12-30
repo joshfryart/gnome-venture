@@ -61,6 +61,11 @@ check_milestones($uid);
 ok('a mended region with its lamp: both steps and the first lamp', $got('mend:NA:50') && $got('mend:NA:100') && $got('lamps:1'));
 ok('and no Petals for it', (int)rw_app_user($uid)['coins'] === $before);
 
+echo "== opening the book pays goals that are due\n";
+$src = (string)file_get_contents(APP_ROOT . '/includes/almanac_book.php');
+ok('mbk_page() looks at the goals first', (bool)preg_match('/function mbk_page\(.*?check_milestones\(/s', $src));
+ok('no job asks for a soil grade', !(int)q_val("SELECT COUNT(*) FROM job_templates WHERE kind = 'grade'"));
+
 echo "== every page in its leaf\n";
 mend_debug_set($uid, 'NWE', 11, false);
 q('UPDATE users SET tour_step = 99, game_day = 40, level = 24 WHERE id = ?', [$uid]);

@@ -14,6 +14,7 @@ const BAD = [
     'AI name' => '~\b(?:Claude|Anthropic|ChatGPT|OpenAI|language model|A\.?I\. assistant)\b~u',
     'closed region' => '~\b(?:Olivewhistle|Birchbramble|Dunewhisper|Greatcanopy|Thornacre|Spicepeak|Blossomreach|Monsoon Tangle|Coralscatter)\b~u',
     'real time' => '~\b\d+(?:\.\d+)? ?(?:minutes?|hours|hrs?)\b|\b\d+h(?: ?\d+m)?\b|\bgame min\b|\bmin of\b~iu',   // the app counts sleeps; "30 min" of the game's own day is fine
+    'removed system' => '~\bno-till\b|\bsoil grade|\bN[, ]+P (?:and|&) K\b|\bNPK\b|\bnitrogen\b|\bhired help|\bunstudied\b|\btreks?\b|\bregion seals?\b|\bmoisture\b|\bpH\b~u',
     'other players' => '~\b(?:(?:other|another|fellow) (?:players?|gnomes?)|multiplayer|leaderboard)\b~iu',
     'website word' => '~\b(?:browser|web ?site|sign[- ]?up|sign[- ]?in|log(?:ged)?[- ]?in|password|adverts?)\b~iu',
     'real-world place' => '~\b(?:(?:North |South |Central |Latin )?Americas?n?|Europe(?:an)?|Africa[n]?|Asian?|Australian?|Canad(?:a|ian)|Mexic(?:o|an)|Brazil(?:ian)?|Peru(?:vian)?|Andean|Andes|Japan(?:ese)?|Chin(?:a|ese)|India|Thai(?:land)?|Vietnam(?:ese)?|Korean?|Egypt(?:ian)?|Moroccan?|Ethiopian?|Nigerian?|Ital(?:y|ian)|Spain|Spanish|France|German(?:y)?|Scotland|Scottish|Ireland|Irish|England|English|Britain|British|Mediterranean|Caribbean|Jamaican?|Cuban?|Hawaii(?:an)?|Amazon|Siberian?|Himalayan?)\b~u',

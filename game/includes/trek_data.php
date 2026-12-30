@@ -496,7 +496,7 @@ function trek_pools(): array
 
 /** The items the trek adds. slug => [name, category, price, rarity, tradable, description]. Quest items never bank or get lost (see trek.php). */
 const TREK_ITEMS = [
-    'camp-kit' => ['Camp Kit', 'misc', 60, 5, 0, 'A rolled kit of tin and cloth for making camp on a trek.'],
+    'camp-kit' => ['Camp Kit', 'misc', 60, 5, 0, 'A rolled kit of tin and cloth for making camp out of doors.'],
     'clean-dew' => ['Clean Dew', 'misc', 20, 8, 0, 'Water from the unblighted pools.'],
     'cellar-key' => ['Cellar Key', 'misc', 30, 8, 0, 'A small old key, still warm.'],
     'blight-shard' => ['Blight Shard', 'misc', 200, 40, 0, 'A black shard that hums and points down.'],

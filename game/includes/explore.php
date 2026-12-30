@@ -238,7 +238,7 @@ function explore_deeper(array $u, array &$exp, int $delta = 1): void
     if ($roll <= 27 && ($c = learner_creature($u, pick_creature($land, (int)$exp['level'], $depth >= $wild, $depth >= $wild, $easyCap, scene_region_code(exp_scene($exp))), $land, (int)$exp['level'], scene_region_code(exp_scene($exp))))) {   // 2.7.01: a learner's creature
         $exp['encounter'] = json_encode(['type' => 'creature', 'id' => (int)$c['id'], 'lv' => !empty($c['_scaled']) ? (int)$c['level'] : 0, 'sp' => (int)($c['_pct'] ?? 100), 'hpp' => (int)($c['_hpp'] ?? 100),
             'hp' => (int)$c['hp'], 'max' => (int)$c['hp'], 'bark' => 0, 'poison' => 0, 'used' => false]);
-        exp_log($exp, '⚔️ ' . (preg_match('/^[AEIOU]/i', $c['name']) ? 'An ' : 'A ') . $c['name'] . ' blocks your way!');
+        exp_log($exp, '⚔️ ' . (preg_match('/^[AEIOU]/i', $c['name']) ? 'An ' : 'A ') . $c['name'] . (rw_on() ? ' is in the way, and rattled.' : ' blocks your way!'));
     } elseif ($roll <= 40 && ($p = pick_problem($land))) {
         $exp['encounter'] = json_encode(['type' => 'problem', 'id' => (int)$p['id'], 'dc_bonus' => intdiv($depth, 2)]);
         exp_log($exp, '❓ ' . $p['text']);

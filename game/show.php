@@ -40,7 +40,7 @@ if (game_tab() === 'rules'):   // v1.4.1
     echo game_rules_html([
         ['🎯', 'Goal.', 'Grow the biggest one of the week’s crop. The crop changes every week.'],
         ['📏', 'Entering.', 'Nothing to press. Each one you harvest is measured, and your best is entered for you.'],
-        ['🌱', 'Growing big.', 'Rich soil, the crop’s own nutrient, healthy soil life and a good soil grade all help. So does a little luck.'],
+        ['🌱', 'Growing big.', rw_on() ? 'A bed full of soil hearts grows the biggest. A little luck helps too.' : 'Rich soil, the crop’s own nutrient, healthy soil life and a good soil grade all help. So does a little luck.'],
         ['⏳', 'Judging.', 'At the end of the week, when the weekly reset comes.'],
         ['🥇', 'Prizes.', '1st ' . money(SHOW_PRIZES[1][0]) . ' and a rare seed, 2nd ' . money(SHOW_PRIZES[2][0]) . ', 3rd ' . money(SHOW_PRIZES[3][0]) . '. The top three also get a 🎀 ribbon.'],
         ['🎁', 'Everyone else.', 'Anyone who enters gets ' . money(25) . ' for taking part.'],

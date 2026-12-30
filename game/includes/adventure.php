@@ -647,7 +647,7 @@ function next_step(array $u, array &$exp): void
     if ($rr <= $rb['creature'] * 100 && ($c = learner_creature($u, pick_creature($scene['land'], $scene['level'], !$scene['scaled'], false, $cap, scene_region_code($scene)), $scene['land'], (int)$scene['level'], scene_region_code($scene)))) {   // 2.7.01: a learner's creature
         $exp['encounter'] = json_encode(['type' => 'creature', 'id' => (int)$c['id'], 'lv' => !empty($c['_scaled']) ? (int)$c['level'] : 0, 'sp' => (int)($c['_pct'] ?? 100), 'hpp' => (int)($c['_hpp'] ?? 100),
             'hp' => (int)$c['hp'], 'max' => (int)$c['hp'], 'bark' => 0, 'poison' => 0, 'used' => false]);
-        exp_log($exp, '⚔️ ' . (preg_match('/^[AEIOU]/i', $c['name']) ? 'An ' : 'A ') . $c['name'] . ' blocks your way!');
+        exp_log($exp, '⚔️ ' . (preg_match('/^[AEIOU]/i', $c['name']) ? 'An ' : 'A ') . $c['name'] . (rw_on() ? ' is in the way, and rattled.' : ' blocks your way!'));
     } elseif ($rr <= $rb['problem'] * 100 && ($p = pick_problem($scene['land']))) {   // v1.9.4: problems 30 -> 22 ...
         $exp['encounter'] = json_encode(['type' => 'problem', 'id' => (int)$p['id']]);
         exp_log($exp, '❓ ' . $p['text']);
