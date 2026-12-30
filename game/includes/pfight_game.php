@@ -206,6 +206,11 @@ function pf_hint(array $s, string $foe): ?array
     if ($m === null) return null;
     [$i, $x, $y] = $m;
     $q = pfb_cell_preview($s, $i)["$x,$y"] ?? null;
+    if (!empty($q['lost'])) {   // never point at a chain that knocks the gnome out: the best cell that does not, or none
+        $q = null;
+        foreach (array_keys($s['me']['hand']) as $k) foreach (pfb_cell_preview($s, (int)$k) as $at => $o) if (isset($o['after']) && empty($o['lost']) && (!$q || $o['after']['me'] - $o['after']['foe'] > $q['after']['me'] - $q['after']['foe'])) { $q = $o; $i = (int)$k; [$x, $y] = array_map('intval', explode(',', (string)$at)); }
+        if (!$q) return null;
+    }
     $nm = (string)($s['me']['hand'][$i]['n'] ?? 'this piece');
     $bits = [];
     if ($q) {
@@ -233,7 +238,7 @@ function pfight_hint_out(array $u, array $exp): void
     if (!$again && $used >= $max) $bad('No hints left in this fight.');
     $s['me']['hp'] = min((int)$s['me']['max'], max(1, (int)$exp['hp']));
     $h = pf_hint($s, (string)$c['name']);
-    if (!$h) $bad(!empty($s['start']) ? 'Any side of the blank is fine to start with.' : 'Nothing fits this turn.');
+    if (!$h) $bad(!empty($s['start']) ? 'Any side of the blank is fine to start with.' : 'Nothing good fits this turn. Pass, and you draw new pieces.');
     if (!$again) { $enc['hints'] = ++$used; $enc['hintturn'] = (int)$s['turn']; q("UPDATE expeditions SET encounter = ? WHERE id = ? AND status = 'active'", [json_encode($enc), $exp['id']]); }
     if (db()->inTransaction()) db()->commit();
     $out(['ok' => true, 'left' => max(0, $max - $used)] + $h);

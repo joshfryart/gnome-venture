@@ -188,3 +188,8 @@ body .pb5 .ppage .cx-sheet { background: #fff3cf; border: 3px solid var(--edge);
 body .pb5 .ppage .cx-sheet h4 { font-size: 12px; }
 :root .pb5.pb5 .ppage .cx-pic { background: #ecd9a6; } :root .pb5.pb5 .ppage .cx-pc.cx-q .cx-art { border-color: rgba(42,26,16,.4); }
 @media (orientation: portrait) and (max-width: 700px) { body .pb5 .ppage .cx-sheet { padding-bottom: 170px; } }   /* the bottom bar lies over the sheet */
+
+/* the Help tab: rule cards on the same paper as the rest of the box */
+.pfi-page .pfi-all { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; align-items: start; }
+.pfi-page .pfi-all .pfi-step { height: 100%; box-sizing: border-box; padding: 12px 14px 8px; border: 2px solid #2a1a10; border-radius: 10px; background: #fff3c9; color: #2f1d10; box-shadow: inset 0 0 0 1px #c9a96e, 0 3px 0 #2a1a1055; }
+.pfi-page .pfi-tx h3 { margin: 0 0 6px; font-size: 17px; } .pfi-page .pfi-tx ul { padding: 0; list-style: none; } .pfi-page .pfi-tx li { margin: 0; padding: 5px 0; line-height: 1.35; border-top: 1px dashed #c9a96e; }

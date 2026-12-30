@@ -101,7 +101,7 @@ function pfi_card_html(array $u, string $back = 'puzzlebox', bool $keep = false)
 /** The "How it works" tab of the Puzzle box: the same text, all steps open. */
 function pfi_tab_html(): string
 {
-    return '<section class="pfi-page" aria-labelledby="pfi-th"><h3 id="pfi-th" class="pfi-title">How puzzle combat works</h3><ol class="pfi-steps pfi-all">' . pfi_steps_html(false) . '</ol></section>';
+    return '<section class="pfi-page" aria-labelledby="pfi-th"><h3 id="pfi-th" class="pfi-title' . (rw_on() ? ' visually-hidden' : '') . '">How puzzle combat works</h3><ol class="pfi-steps pfi-all">' . pfi_steps_html(false) . '</ol></section>';
 }
 
 /** The same four steps in the rules of the five regions. */
@@ -116,6 +116,13 @@ function pfi_steps5(): array
             'Hurt and Charm both empty its Temper. At 0 you win.',
             'More Charm than Hurt and it is Calmed, which pays better.',
         ]],
+        ['sky', 'What the sky drops', 'ico/ico-sun-rain.png', [
+            'Sun doubles the chain it is in. Rain guards you, Spring heals you.',
+            'Bramble hurts the other side. Tremor knocks its pieces off.',
+            'Thorns hurt whoever links them. Mud makes its neighbours weaker.',
+            'Wind pushes one piece along.',
+            'These work for the creature too, when its chain runs through them.',
+        ]],
         ['box', 'Your Puzzle box', 'ico/ico-jigsaw-box.png', [
             'Kit: your own pieces. You choose which ones come along.',
             'Belt: tools you carry. Each adds a piece and wears as you play it.',
@@ -126,8 +133,8 @@ function pfi_steps5(): array
             'New pieces come from mended places and from creatures you calm.',
             'Your deck is locked while a fight is on.',
         ]],
-        ['codex', 'The Creature Codex', 'ico/ico-book-open.png', [
-            'It lists every creature you have met.',
+        ['codex', 'Creatures', 'ico/ico-book-open.png', [
+            'The Mending Book keeps a page for every creature you meet.',
             'Its pieces fill in as it plays them on the board.',
         ]],
     ];
