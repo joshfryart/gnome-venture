@@ -13,7 +13,7 @@ R|MB|hub-green|Long Table|Pomeroy has laid the Long Table on the Green. There is
 # ---- plates: a raw crop, judged by harvest quality
 M|NA|plate|1|wild-rice|3|Wild rice, raw, if you please. I want to hear it crunch before I hear it cooked.|It rattled like rain on a tin roof. Honest.
 M|CA|plate|1|chili-pepper|3|Chili peppers! Little lanterns of trouble. Three, and I’ll forgive the café for the chocolate I haven’t had yet.|Red, loud and honest. A lantern lit from inside.
-M|CB|plate|1|banana|2|Juniper says I’m not to be fussy. So: two bananas, ripe, and I shan’t mention the colour.|Sweet as a long afternoon. I did not mention the colour.
+M|CB|plate|1|coconut|2|Juniper says I’m not to be fussy. So: two coconuts, cracked, and I shan’t mention the noise.|Sweet as a long afternoon. I did not mention the noise.
 M|SA|plate|1|quinoa|3|Quinoa, three handfuls. The Rainroot has a hundred potatoes, and I am pacing myself.|Nutty and clean. A grain that minds its own business.
 M|NWE|plate|1|rhubarb|3|Rhubarb. Raw. Don’t look at me like that. A gnome must face the sour to deserve the crumble.|I faced it. It faced back. We respect each other now.
 #

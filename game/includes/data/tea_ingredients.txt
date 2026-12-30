@@ -6,14 +6,14 @@
 #   power  steep points: 2 = true leaves, roots and spices; 1 = other herbs, flowers and fruit; 0 = sweet and milk.
 #   items  item slugs that count as this ingredient, comma separated, tried in this order (empty = the same slug).
 #          A "?" after a slug = the item is made on first use by the game (dried flowers), so it may not exist yet.
-# v2.7.31: six tea crops (lemon balm, peppermint, lemon verbena, garden sage, tulsi, star anise) were added: one stat each, luck stays at 5 (41 stat ingredients: six stats have 6, luck 5).
+# Keep the stats even: 23 ingredients carry one, 3 or 4 for each stat.
 # Adding a plant later is one row here (and a row in teas.txt if it makes a named tea). tests/tea.php checks every item slug.
 tea|Tea Leaves|leaf|lore|2|
 ginger|Ginger|herb|nimble|2|
 turmeric|Turmeric|herb|hardiness|2|
 mint|Mint|herb|sense|1|
 chamomile|Chamomile|flower|luck|1|cut-chamomile,dried-chamomile?
-lemongrass|Lemongrass|herb|nimble|1|
+lemongrass|Lemongrass|herb|charm|1|
 meadowsweet|Meadowsweet|herb|hardiness|1|
 desert-sage|Desert Sage|herb|lore|1|
 nettle|Nettle|herb|grit|1|

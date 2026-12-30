@@ -74,11 +74,3 @@ ITEM|lantern|Walk Lantern|A lit lantern for the dusk walk.
 ITEM|honest-crate|Honest Crate|A crate with a bill of sale, signed.
 ITEM|salt-block|Salt Block|A block cut from the Mirror Salt Flat.
 ITEM|stall-load|Stall Load|A market stall's worth of goods from the ranch, on your back.
-ITEM|oil-jar|Jar of First Pressing|Green oil from the Olive Press Piazza. It bites.
-ITEM|painted-egg|Painted Egg|One day's work of the painter at the Painted Egg House. Walk carefully.
-ITEM|water-skin|Water-skin|A full skin from the oasis.
-ITEM|tea-brick|Tea Brick|Pressed leaf from the Tea Garden Slopes. It keeps for years.
-ITEM|library-book|Overdue Book|Out "for a week", some years ago.
-ITEM|roasted-beans|Roasted Beans|Coffee beans roasted slowly in a pan while everyone watched.
-ITEM|market-bundle|Market Bundle|A parcel that changes hulls three times before it is sold.
-ITEM|shell-chart|Shell Chart|Shells tied to a frame of sticks: islands and swells.
