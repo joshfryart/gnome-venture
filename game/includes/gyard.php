@@ -88,6 +88,7 @@ function gyard_body(array $u, array $plot, array $built, string $key, int $ready
     $next = building_next($key, $lvl + 1) ?: null;
     $acts = '';
     if ($ready > 0) $acts .= '<form method="post"><input type="hidden" name="do" value="collect">' . $post . '<button class="btn">Collect ' . $ready . '</button></form>';
+    if (g5_on()) $acts .= gyard_uses($u, $plot, $built[$key], $key, $post);
     $strip = '';
     if ($next !== null) {
         [$uc, $um, $ul] = upgrade_cost($key, $lvl + 1);
@@ -101,7 +102,6 @@ function gyard_body(array $u, array $plot, array $built, string $key, int $ready
     } else {
         $strip = 'Fully upgraded. Nothing more to unlock here.';
     }
-    if (g5_on()) $acts = gyard_uses($u, $plot, $built[$key], $key, $post) . $acts;
     if ($ready > 0) $strip = '<i>!</i>' . e(GYARD_READY[$key] ?? ($ready . ' waiting.'));
     if (critter_is_home($key)) {
         $pid = (int)$plot['id'];
@@ -145,7 +145,7 @@ function gyard_body(array $u, array $plot, array $built, string $key, int $ready
     return '<div class="gybd"><p class="gynow">' . e(building_words($key, 'now', $lvl) ?: $desc) . '</p><p class="gystrip' . ($ready > 0 ? ' alert' : '') . '">' . $strip . '</p><div class="gyacts">' . $acts . $more . '</div></div>';
 }
 
-/** What a building of the reworked garden is there to be used for: its buttons, before Collect and the next level. */
+/** What a building of the reworked garden is there to be used for: its buttons, between Collect and the next level. */
 function gyard_uses(array $u, array $plot, array $row, string $key, string $post): string
 {
     $go = fn(string $to, string $label): string => '<a class="btn" href="' . e($to) . '">' . $label . '</a>';

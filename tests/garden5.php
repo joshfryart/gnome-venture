@@ -481,6 +481,16 @@ ok('tilling a ready bed is harmless', $ok);
 ok('load_plot() still gives [y][x]', isset($tiles[3][0]) && count($tiles, COUNT_RECURSIVE) > 12);
 [$ok, $m] = build_building(rw_app_user($uid), $pid, 'compost_bin');
 ok('build_building finds a place itself', $ok && (int)q_val("SELECT x FROM garden_objects WHERE plot_id = ? AND ref = 'compost_bin'", [$pid]) >= 0, $m);
+build_building(rw_app_user($uid), $pid, 'root_cellar');
+put('4-3', 'apple'); put2('4-3', ['water_day' => gclock_plot_day($pid)]);
+game_sleep($uid);
+$was = tile(g5_state($uid), '4-3')['sleeps'];
+$in = g5_cellar($uid, '4-3');
+ok('a plant that stays goes into the Root Cellar', $in['ok'] && !row('4-3')['plant_id'] && array_column($in['cellar']['in'], 'crop') === ['apple'], json_encode($in['msgs']));
+$back = g5_cellar($uid, '4-3', (int)($in['cellar']['in'][0]['id'] ?? 0));
+$is = tile(g5_state($uid), '4-3')['sleeps'];
+ok('and comes back as grown as it was', $back['ok'] && $is === $was && $back['cellar']['in'] === [], json_encode([$was, $is, $back['msgs']]));
+ok('a radish does not', !(function () use ($uid) { clean(); put('0-3', 'radish'); return g5_cellar($uid, '0-3')['ok']; })());
 ok('building words follow the new rules', str_contains(building_words('rain_barrel', 'now', 1), '3 sleeps') && building_words('kitchen') === BUILDING_SHORT['kitchen']);
 ok('no second garden', !buy_land_deed(rw_app_user($uid), ['kind' => 'village', 'region_id' => 1])[0]);
 
