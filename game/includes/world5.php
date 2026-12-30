@@ -8,6 +8,7 @@ declare(strict_types=1);
  *   world5_prune()          the cut, once (world5_done): called by first_run.php and, as a safety net, by bootstrap.php
  *   world5_ruins_fix()      the five Great Repairs in ruins, the five mend havens not
  *   world5_place_band()     [lowest, highest] level around a place; world5_floors() the level each place starts at
+ *   world5_types()          the pictures that show what the place opens
  *   rwh_boot__world5()      on every page: puts the ruin flags right, and sweeps again after a version change (its import steps bring old rows back)
  */
 
@@ -30,6 +31,7 @@ function world5_transaction(bool $first): void
         world5_sweep();
         world5_levels();
         world5_ruins_fix();
+        world5_types();
         set_setting('world5_swept', APP_VERSION);
         if ($first) set_setting('world5_done', '1');
         $db->commit();
@@ -116,6 +118,7 @@ function world5_sweep(): void
 
     // the stamp passport: no page for a closed region, no prize for more stops than there are
     q("DELETE FROM stop_sets WHERE scope = 'region' AND target IN $codes");
+    q("UPDATE stop_sets SET need = (SELECT COUNT(*) FROM locations l JOIN regions g ON g.id = l.region_id WHERE g.code = stop_sets.target AND l.kind = 'village') WHERE scope = 'region'");   // every village, not only the few on the road
     q("UPDATE stop_sets SET active = 0 WHERE scope = 'total' AND need > (SELECT COUNT(*) FROM locations WHERE kind = 'village')");
 }
 
@@ -182,6 +185,25 @@ function world5_levels(): void
         q('UPDATE routes SET level = ?, min_level = ?, max_level = ? WHERE id = ?', [$lo, $lo, $hi, $r['id']]);
     }
     foreach (R5_BOSS as $code => $slug) world_v2_lair_boss_level($slug, R5_FLOOR[$code] + 19);
+}
+
+// ======================= Pictures =======================
+
+/** Villages drawn as something else than data/stop_perks.txt says, so that the picture shows what the Build opens (R5_SERVICE) and still fits the text of the repair. */
+const WORLD5_TYPES = [
+    'v-na-1-1' => 'herb',       // the seed shelf: a cottage with a hole in its roof, and seed beds
+    'v-na-1-2' => 'inn',
+    'v-na-2-1' => 'workshop',
+    'v-ca-1-1' => 'market',     // a seed shelf beside the bread
+    'v-sa-1-1' => 'camp',       // a seed shelf beside the grill
+];
+
+function world5_types(): void
+{
+    require_once __DIR__ . '/stop_marks.php';
+    require_once __DIR__ . '/stop_art.php';
+    stop_art_types_sync();   // first: it would put the file's types back on a later page
+    foreach (WORLD5_TYPES as $slug => $type) q('UPDATE locations SET stop_type = ? WHERE slug = ?', [$type, $slug]);
 }
 
 // ======================= Ruins =======================

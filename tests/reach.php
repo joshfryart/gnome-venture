@@ -56,6 +56,24 @@ function reached(int $uid): array
     return $seen;
 }
 
+/** Is the item on the shelf of an open shop, and sold to this gnome? */
+function on_shelf(int $uid, int $item): bool
+{
+    return q_val('SELECT 1 FROM shop_stock st JOIN shops s ON s.id = st.shop_id WHERE s.open = 1 AND st.item_id = ?', [$item]) && seed_ladder_buy_block(rw_app_user($uid), ['item_id' => $item, 'shop_id' => 0]) === '';
+}
+
+/** Can the gnome hold a tool of this type and tier (or better) now: from the start basket or a shop? '' = no tool needed. */
+function has_tool(int $uid, string $type, int $tier): bool
+{
+    if ($type === '') return true;
+    foreach (TOOL_ITEMS as [$t, $n, $name]) {
+        if ($t !== $type || $n < $tier || !place_open($uid, 'tools', (string)$n)) continue;
+        $id = item_id_by_slug(tool_slug($name));
+        if (on_shelf($uid, $id) || q_val('SELECT 1 FROM user_items WHERE user_id = ? AND item_id = ? AND qty > 0', [$uid, $id])) return true;
+    }
+    return false;
+}
+
 /** '' when an item can be had now, else what is in the way. $w = ['uid', 'lands' => [landscape => true]]. */
 function had(string $slug, array $w, array $chain = []): string
 {
@@ -64,20 +82,22 @@ function had(string $slug, array $w, array $chain = []): string
     $id = item_id_by_slug($slug);
     if (!$id) return "no item $slug";
     $why = [];
-    foreach (q('SELECT slug FROM plants WHERE produce_item_id = ?', [$id])->fetchAll(PDO::FETCH_COLUMN) as $plant) {
-        if (opened($w['uid'], $plant)) return '';
-        $why[] = "$plant is closed";
+    foreach (q('SELECT slug, seed_item_id FROM plants WHERE produce_item_id = ?', [$id])->fetchAll() as $plant) {   // any season: off season a crop only takes a sleep more
+        if (opened($w['uid'], $plant['slug']) && on_shelf($w['uid'], (int)$plant['seed_item_id'])) return '';
+        $why[] = $plant['slug'] . (opened($w['uid'], $plant['slug']) ? ' has no seed in a shop' : ' is closed');
     }
-    foreach (q('SELECT landscapes, rarity FROM gatherables WHERE item_id = ? AND active = 1', [$id])->fetchAll() as $g) {
+    foreach (q('SELECT landscapes, rarity, tool, cond FROM gatherables WHERE item_id = ? AND active = 1', [$id])->fetchAll() as $g) {
         $tier = ['common' => 1, 'uncommon' => 2, 'rare' => 3][$g['rarity']];
         $land = array_map('trim', explode(',', $g['landscapes']));
-        if ($tier <= place_tools_max($w['uid']) && ($land === ['any'] || array_intersect_key(array_flip($land), $w['lands']))) return '';
+        if (str_starts_with((string)$g['cond'], '!')) { $why[] = "$slug is only there when {$g['cond']}"; continue; }
+        if (has_tool($w['uid'], (string)$g['tool'], $tier) && ($land === ['any'] || array_intersect_key(array_flip($land), $w['lands']))) return '';
         $why[] = "$slug asks tool tier $tier and " . implode('/', $land);
     }
     $row = ['item_id' => $id, 'shop_id' => 0];
     if (q_val("SELECT 1 FROM shop_stock st JOIN shops s ON s.id = st.shop_id JOIN items i ON i.id = st.item_id WHERE s.open = 1 AND st.item_id = ? AND i.category <> 'seed'", [$id])
         && seed_ladder_row_open(rw_app_user($w['uid']), $row)) return '';
-    foreach (q('SELECT slug, ingredients FROM recipes WHERE output_item_id = ?', [$id])->fetchAll() as $r) {
+    foreach (q('SELECT slug, ingredients, category FROM recipes WHERE output_item_id = ?', [$id])->fetchAll() as $r) {
+        if ($r['category'] === 'cooking' && !array_filter(R5, fn($c) => place_open($w['uid'], 'inn', $c))) { $why[] = $r['slug'] . ' waits for a hearth'; continue; }
         if (!place_open($w['uid'], 'recipe', $r['slug'])) { $why[] = $r['slug'] . ' waits for a mill'; continue; }
         $miss = array_filter(array_map(fn($s) => part_key((string)$s) ? '' : had((string)$s, $w, $chain), array_keys(json_decode($r['ingredients'], true))));
         if (!$miss) return '';
@@ -140,6 +160,12 @@ foreach (R5 as $i => $code) {
     record_region_visit($uid, (int)$town['region_id']);
     ok('its guide is there, and its start crops', (bool)q_val('SELECT 1 FROM user_guides WHERE user_id = ? AND guide_key = ?', [$uid, 'region:' . strtolower($code)])
         && !array_filter(crops5_list($code, 'start'), fn($s) => !crop5_open($uid, $s)));
+    $own = array_filter(q('SELECT DISTINCT landscape FROM locations WHERE region_id = ?', [seal_region_id($code)])->fetchAll(PDO::FETCH_COLUMN)); $far = [];
+    foreach (mend_places_of($code) as $loc) if (mend_place($loc)['kind'] === 'village') foreach (mend_home($loc)['find'] as [$slug]) {
+        $lands = array_map('trim', explode(',', (string)q_val('SELECT GROUP_CONCAT(g.landscapes) FROM gatherables g JOIN items i ON i.id = g.item_id WHERE i.slug = ? AND g.active = 1', [$slug])));
+        if (!in_array('any', $lands, true) && !array_intersect($lands, $own)) $far[] = "$loc[name]: $slug";
+    }
+    ok('what they miss at home is found in the region itself', !$far, implode(', ', $far));
     $stuck = ''; $shown70 = null; $before = count($told['way'] ?? []);
     while (mend_region_steps($uid, $code) < 26) {
         best_tools($uid);
@@ -172,6 +198,13 @@ foreach (R5 as $i => $code) {
         if (in_array($nd[0], ['item', 'meal', 'fine', 'deco'], true) && ($x = need($nd[0] === 'item' ? $nd[1] : $nd[0], $code, $w)) !== '') $no[] = "stage $n: $x";
     }
     ok('its goods can be had too', $r && !$no, implode(' | ', $no));
+    $no = [];   // ruins that are nobody's job: mended for the XP
+    foreach (q('SELECT m.*, l.id AS lid FROM landmarks m JOIN locations l ON l.id = m.location_id WHERE m.ruined = 1 AND m.region_id = ?', [seal_region_id($code)])->fetchAll() as $lm) {
+        if ($lm['name'] === R5_GREAT[$code]) continue;
+        if (!q_val('SELECT 1 FROM routes WHERE a_id = ? OR b_id = ?', [$lm['lid'], $lm['lid']])) $no[] = "$lm[name] has no path";   // found by wandering
+        foreach (repair_stages($lm) as $n => $st) foreach ($st['needs'] as $nd) if (in_array($nd[0], ['item', 'meal', 'fine', 'deco'], true) && ($x = need($nd[0] === 'item' ? $nd[1] : $nd[0], $code, $w)) !== '') $no[] = "$lm[name] $n: $x";
+    }
+    ok('the ruins beside it can be mended', !$no, implode(' | ', $no));
     if ($i < 4) ok('the next region is still dark', !region_gate_open($uid, seal_region_id(R5[$i + 1])));
     mend_debug_set($uid, $code, 26, true);
     ok('the lamp gives its power', lamp_power($uid, $code));
