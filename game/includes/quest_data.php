@@ -109,6 +109,7 @@ function stop_band_lines(string $regionCode): array
 {
     $out = ['A' => [], 'C' => [], 'P' => []];
     $band = QUEST_BANDS[$regionCode] ?? 0;
+    if ($band && rw_on()) $band = rw_tier($regionCode);   // the five in play order
     foreach (quest_data_rows('stop_band_lines.txt') as $r) {
         if (count($r) >= 4 && isset($out[$r[0]]) && (int)$r[1] === $band) $out[$r[0]][] = array_slice($r, 2);
     }

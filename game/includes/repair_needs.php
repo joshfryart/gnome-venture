@@ -86,7 +86,7 @@ function repair_needs_parse(string $s): array
 /** The tier of a region code (1-5). */
 function repair_region_tier(string $code): int
 {
-    return REPAIR_REGION_TIER[strtoupper($code)] ?? 3;
+    return rw_on() ? rw_tier(strtoupper($code)) : (REPAIR_REGION_TIER[strtoupper($code)] ?? 3);   // the rework: the five in play order
 }
 
 /** The gnome's home village id. */

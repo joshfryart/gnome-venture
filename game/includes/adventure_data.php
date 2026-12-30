@@ -159,7 +159,7 @@ function import_adventure(array $regions, array $regionIds, array $regionById, a
         $zoneNum = (int)$zoneNum;
         $villageCount = max(1, min(5, (int)$villageCount));
         $difficulty = in_array($difficulty, ['easy', 'medium', 'hard'], true) ? $difficulty : 'easy';
-        if (!isset($regionIds[$regCode])) continue;
+        if (!isset($regionIds[$regCode]) || !rw_code_kept($regCode)) continue;   // a closed region stays closed (world5.php)
         $rid = $regionIds[$regCode];
 
         $zoneId = (int)q_val('SELECT id FROM zones WHERE region_id = ? AND zone_num = ?', [$rid, $zoneNum]);
@@ -222,7 +222,7 @@ function import_adventure(array $regions, array $regionIds, array $regionById, a
         if (count($row) < 2) continue;
         $regCode = $row[0];
         $rid = $regionIds[$regCode] ?? null;
-        if (!$rid) continue;
+        if (!$rid || !rw_code_kept($regCode)) continue;
         $market = (int)q_val("SELECT id FROM locations WHERE region_id = ? AND kind = 'market' LIMIT 1", [$rid]);
         if (!$market) continue;
 
@@ -248,6 +248,7 @@ function import_adventure(array $regions, array $regionIds, array $regionById, a
         [$regCode, $zoneNum, $kind, $name, $desc] = $row;
         $zoneNum = (int)$zoneNum;
         if (!in_array($kind, ['haven', 'wonder', 'delve', 'lair'], true)) continue;
+        if (!rw_code_kept($regCode)) continue;
         $rid = $regionIds[$regCode] ?? null;
         $zoneId = $zoneIdByCode[$regCode][$zoneNum] ?? null;
         if (!$rid || !$zoneId) continue;

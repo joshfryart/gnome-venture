@@ -11,6 +11,8 @@ declare(strict_types=1);
  * Gates: a region of tier 3 or above opens when the gnome holds the Seal(s) GATE_NEEDS names for it, or is grandfathered
  * (home region, a garden there, walked there before, standing there now). Walking between two regions of the same tier, or down a tier,
  * is never gated; nor is any region of tier 1 or 2, nor a guest. A closed gate can never trap a gnome: the way back is always open.
+ *
+ * The rework (rework_on): lamps instead of Seals. Every door asks lamp_gate_open(), whatever seals_open says, and no Seal is earned.
  */
 
 /** Tier (band) of each area, master doc 2.1. */
@@ -59,7 +61,13 @@ function seal_threshold(): int
 
 function region_tier_of(string $code): int
 {
-    return REGION_TIERS[strtoupper($code)] ?? 1;
+    return rw_on() ? rw_tier(strtoupper($code)) : (REGION_TIERS[strtoupper($code)] ?? 1);
+}
+
+/** Any doors between regions: the Seals, or the lamps of the rework. */
+function gates_on(): bool
+{
+    return rw_on() || seals_on();
 }
 
 /** @return array<int,array> region rows by id (cached for the request) */
@@ -138,6 +146,7 @@ function seal_sibling_reached(int $uid, string $code): bool
 /** The real gate (progression.php's region_gate_open() calls this). */
 function seal_region_gate_open(int $uid, int $rid): bool
 {
+    if (rw_on()) return lamp_gate_open($uid, $rid);
     if (!seals_on() || $uid < 1 || $rid < 1) return true;
     $code = seal_region_code($rid);
     if ($code === '' || region_tier_of($code) <= 2) return true;
@@ -150,6 +159,7 @@ function seal_region_gate_open(int $uid, int $rid): bool
 /** The door on one road crossing: walking from region $from into region $to. True = open. */
 function road_gate_open(int $uid, int $from, int $to): bool
 {
+    if (rw_on()) return $from < 1 || $from === $to || lamp_gate_open($uid, $to);
     if (!seals_on() || $uid < 1 || $from < 1 || $to < 1 || $from === $to) return true;
     $fc = seal_region_code($from); $tc = seal_region_code($to);
     if ($fc === '' || $tc === '' || region_tier_of($tc) <= 2) return true;
@@ -158,6 +168,40 @@ function road_gate_open(int $uid, int $from, int $to): bool
     if ($alts === []) return true;   // same tier or down a tier: always open (the way back never closes)
     foreach (array_unique(array_merge(...$alts)) as $c) if (($rid = seal_region_id($c))) region_seal_check($uid, $rid);   // earned on the way: award it now
     return seal_needs_met($alts, seals_held($uid));
+}
+
+/**
+ * The rework: a region opens when the lamp of the region before it is lit (mend.php); the hub and the first region always are. No level, no Seal,
+ * and no way for a gnome to be shut out of where they stand: the lamps are lit in order.
+ */
+function lamp_gate_open(int $uid, int $rid): bool
+{
+    $code = seal_region_code($rid);
+    if ($code === '' || $uid < 1) return true;
+    return rw_fn('mend_region_open') ? mend_region_open($uid, $code) : $code === R5[0];
+}
+
+/** "the Maplewold", "Mistmoor": a region's name inside a sentence. */
+function lamp_region_name(string $code): string
+{
+    $n = (string)(seal_regions()[seal_region_id($code)]['gnomish_name'] ?? '?');
+    return (string)preg_replace('/^The\s/', 'the ', $n);
+}
+
+/** A closed door of the rework, in the shape of seal_warden_parts(): whose lamp it waits for, where that is lit, and how far that region is. */
+function lamp_door_parts(int $uid, int $rid): array
+{
+    $code = seal_region_code($rid);
+    $tier = rw_tier($code);
+    $before = R5[max(0, $tier - 2)];
+    $lamp = seal_area_name(seal_region_id($before)) . ' lamp';
+    $where = 'the ' . (string)preg_replace('/^The\s/', '', R5_GREAT[$before]);
+    $pct = rw_fn('mend_region_pct') ? mend_region_pct($uid, $before) : 0;
+    return ['short' => 'Needs the ' . $lamp, 'lines' => [
+        'The road to ' . lamp_region_name($code) . ' is dark, and it stays shut until the ' . $lamp . ' is lit.',
+        'That lamp hangs at ' . $where . '.',
+        ucfirst(lamp_region_name($before)) . ' is ' . $pct . '% mended. ' . ($pct >= 70 ? 'The Great Repair can be done now.' : 'The Great Repair there starts at 70%.'),
+    ], 'rows' => [], 'tier' => $tier];
 }
 
 /** What a crossing needs: [] = nothing. */
@@ -182,6 +226,7 @@ function seal_warden_message(int $uid, int $from, int $to): string
 function seal_warden_message_parts(int $uid, int $from, int $to): ?array
 {
     if (road_gate_open($uid, $from, $to)) return null;
+    if (rw_on()) return lamp_door_parts($uid, $to);
     $fc = seal_region_code($from); $tc = seal_region_code($to);
     return seal_warden_parts($uid, seal_road_needs($fc, $tc), region_tier_of($tc), GATE_ROAD_NAMES[$fc . '>' . $tc] ?? '');
 }
@@ -197,6 +242,7 @@ function seal_region_warden_message(int $uid, int $rid): string
 function seal_region_warden_parts(int $uid, int $rid): ?array
 {
     if (seal_region_gate_open($uid, $rid)) return null;
+    if (rw_on()) return lamp_door_parts($uid, $rid);
     $code = seal_region_code($rid);
     return seal_warden_parts($uid, GATE_NEEDS[$code] ?? [], region_tier_of($code), seal_area_name($rid));
 }
@@ -210,7 +256,7 @@ function seal_warden_text(int $uid, array $alts, int $tier, string $toName = '')
 
 function seal_warden_join(array $p): string
 {
-    return '🛡️ The Warden: ' . implode(' ', $p['lines']);
+    return (rw_on() ? '🏮 ' : '🛡️ The Warden: ') . implode(' ', $p['lines']);
 }
 
 /**
@@ -272,7 +318,7 @@ function seal_rb_row(int $uid, int $rid, string $name): string
 /** The Warden as HTML: the three lines, then the Standing rows in a "Show the full list" fold. */
 function seal_warden_html(array $p): string
 {
-    $h = '<p class="warden">🛡️ <b>The Warden:</b> ' . implode('<br>', array_map('e', $p['lines'])) . '</p>';
+    $h = '<p class="warden">' . (rw_on() ? '🏮 ' : '🛡️ <b>The Warden:</b> ') . implode('<br>', array_map('e', $p['lines'])) . '</p>';
     if ($p['rows']) $h .= '<details class="wardenmore"><summary>Show the full list</summary><ul>' . implode('', array_map(fn($r) => '<li>' . e($r) . '</li>', $p['rows'])) . '</ul></details>';
     return $h;
 }

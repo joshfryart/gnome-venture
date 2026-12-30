@@ -39,6 +39,10 @@ function region_min_level(?int $regionId): int
 function location_min_level(int $locId): int
 {
     static $cache = null;
+    if (rw_on()) {   // the rework: each zone has its own band, and a border is no softer than the land behind it
+        require_once __DIR__ . '/world5.php';
+        $cache ??= world5_floors();
+    }
     if ($cache === null) {
         $cache = [];
         $regionOf = [];
@@ -95,9 +99,13 @@ function accessible_regions(int $uid): array
     return array_values(array_filter($ids, fn($rid) => region_gate_open($uid, $rid)));
 }
 
-/** Seal gate (2.8.85, seals.php): can this gnome go into this region? Always true while seals_open is 0, for tier 1-2 regions, guests and grandfathered regions. */
+/** Seal gate (2.8.85, seals.php; the rework: the lamp of the region before it): can this gnome go into this region? Always true while seals_open is 0, for tier 1-2 regions, guests and grandfathered regions. */
 function region_gate_open(int $uid, int $regionId): bool
 {
+    if (rw_on()) {
+        require_once __DIR__ . '/seals.php';
+        return lamp_gate_open($uid, $regionId);
+    }
     if (setting('seals_open') !== '1') return true;
     require_once __DIR__ . '/seals.php';
     return seal_region_gate_open($uid, $regionId);
@@ -161,12 +169,18 @@ function ensure_progression(): void
     }
 }
 
+function same_region(int $a, int $b): bool
+{
+    return (int)q_val('SELECT region_id FROM locations WHERE id = ?', [$a]) === (int)q_val('SELECT region_id FROM locations WHERE id = ?', [$b]);
+}
+
 /** Starting villages (v0.7.48): only ones whose next stops along the road are gentle for a brand-new gnome. */
 function gentle_start_village(int $villageId): bool
 {
     $base = location_min_level($villageId);
     foreach (q("SELECT a_id, b_id FROM routes WHERE kind = 'road' AND (a_id = ? OR b_id = ?)", [$villageId, $villageId])->fetchAll() as $r) {
         $other = (int)$r['a_id'] === $villageId ? (int)$r['b_id'] : (int)$r['a_id'];
+        if (rw_on() && !same_region($villageId, $other)) continue;   // that road is closed until a lamp is lit
         if (location_min_level($other) > $base + 3) return false;
     }
     return true;
