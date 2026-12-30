@@ -23,7 +23,10 @@ declare(strict_types=1);
  *   walk        how long road walks into the region take
  *   finds       extra Petals and a chance of a second find on walks there
  * A greenhouse shelters crops from growth penalties (bonuses still count).
+ * With the rework on a crop takes its fixed sleeps everywhere, so no effect counts: the line names the garden rule of the region's crops (crops5.php).
  */
+
+require_once __DIR__ . '/crops5.php';
 
 const CLIMATE_DEFAULTS = [
     'NA' => ['Crisp winters', 'cool:10, tropical:-10'],
@@ -85,7 +88,7 @@ function ensure_climates(): void
 function climate_fx(int $regionId): array
 {
     static $cache = [];
-    if ($regionId <= 0) return [];
+    if ($regionId <= 0 || rw_on()) return [];
     if (!isset($cache[$regionId])) {
         $fx = [];
         foreach (explode(',', (string)q_val('SELECT climate FROM regions WHERE id = ?', [$regionId])) as $part) {
@@ -98,14 +101,13 @@ function climate_fx(int $regionId): array
 }
 
 /** Crops that count as cool-climate or tropical (each plant's label is editable in Admin → Plants; this only fills in blanks). */
-const CLIMATE_COOL_CROPS = 'crimson-clover white-clover winter-rye blackcurrant blueberry cloudberry cranberry elderberry gooseberry lingonberry raspberry sea-buckthorn strawberry '
-    . 'barley buckwheat oats rye wheat wild-rice dill mint peppermint lemon-balm garden-sage parsley sorrel thyme fava-bean pea chestnut hazelnut walnut pecan hops ginseng wasabi horseradish '
-    . 'apple cherry pear plum quince apricot rhubarb potato asparagus beet bok-choy broccoli brussels-sprouts cabbage carrot cauliflower celery collard kale '
-    . 'kohlrabi leek lettuce napa-cabbage radish spinach turnip daikon garlic onion fennel';
-const CLIMATE_TROPICAL_CROPS = 'banana dragon-fruit ensete papaya passion-fruit pineapple plantain fonio sugarcane lemongrass black-pepper cardamom cinnamon clove '
-    . 'ginger grains-of-paradise nutmeg turmeric tulsi star-anise vanilla acai ackee breadfruit cacao coconut coffee durian guava jackfruit kava longan lychee mamey mango '
-    . 'mangosteen noni pandanus rambutan sago salak soursop starfruit cassava taro yam kangkong bitter-melon okra chayote egusi jute-mallow lotus-root '
-    . 'brazil-nut cashew kola macadamia shea bambara cowpea pigeon-pea moringa naranjilla cherimoya tamarind avocado';
+const CLIMATE_COOL_CROPS = 'white-clover blackcurrant blueberry cloudberry cranberry elderberry lingonberry raspberry strawberry '
+    . 'barley buckwheat oats rye wheat wild-rice dill mint sorrel thyme fava-bean pea chestnut hazelnut walnut pecan '
+    . 'apple cherry pear plum apricot rhubarb potato beet brussels-sprouts cabbage carrot kale '
+    . 'leek lettuce napa-cabbage radish spinach daikon garlic onion';
+const CLIMATE_TROPICAL_CROPS = 'banana dragon-fruit papaya passion-fruit pineapple sugarcane lemongrass cinnamon '
+    . 'ginger turmeric vanilla breadfruit cacao coconut coffee durian kava mango '
+    . 'pandanus rambutan taro yam kangkong okra macadamia';
 
 /** Label crops that have no climate yet: the lists above, then flowers by where they're native. Runs on every upgrade; only fills blanks. */
 function ensure_plant_climates(): void
@@ -156,6 +158,10 @@ function climate_tile(int $regionId, ?array $p, bool $greenhouse = false): array
 function climate_text(array $region): string
 {
     $name = trim(strtok((string)($region['climate_trait'] ?? ''), ':') ?: '');
+    if (rw_on()) {
+        $trait = crop5_trait_line((string)($region['code'] ?? q_val('SELECT code FROM regions WHERE id = ?', [$region['id']])));
+        return $name . ($trait !== '' ? '. Crops from here have ' . $trait : '') . '.';
+    }
     $fx = climate_fx((int)$region['id']);
     $grow = fn(string $what, int $n) => $what . ' grow' . (str_ends_with($what, 'thing') ? 's ' : ' ') . abs($n) . '% ' . ($n >= 0 ? 'faster' : 'slower');
     $bits = [];

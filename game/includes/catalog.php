@@ -8,12 +8,11 @@ declare(strict_types=1);
  * It only ADDS what's missing, so admin edits are never overwritten.
  */
 
-/** Everyday crops every gardener already knows how to grow, sold at the Mossbottom hub. */
-const COMMON_CROPS = ['tomato', 'potato', 'onion', 'garlic', 'carrot', 'cabbage', 'lettuce', 'radish', 'spinach',
-    'cucumber', 'pumpkin', 'green-bean', 'pea', 'beet', 'turnip', 'kale', 'basil', 'mint', 'parsley', 'coriander',
-    'dill', 'sunflower', 'strawberry', 'white-clover', 'winter-rye', 'crimson-clover',
-    'celery', 'cauliflower', 'broccoli', 'fennel', 'horseradish', 'rosemary', 'thyme',
-    'lemon-balm', 'peppermint', 'garden-sage'];   // the last three: tea crops (v2.7.31), sold at Twigg's like mint
+require_once __DIR__ . '/crops5.php';   // homes, sleeps, families, prices
+
+/** Everyday crops every gardener already knows how to grow, sold at the Mossbottom hub (home ALL in data/crops5.txt). */
+const COMMON_CROPS = ['radish', 'lettuce', 'carrot', 'tomato', 'onion', 'potato', 'pea', 'mint', 'strawberry', 'sunflower', 'white-clover', 'wheat',
+    'beet', 'cucumber', 'spinach', 'green-bean', 'garlic', 'basil', 'dill', 'pumpkin', 'cabbage', 'thyme'];
 
 /** The "where it grows" line of a crop page for a crop tied to no region. */
 const CATALOG_EVERYWHERE_LINE = 'At home in gnome gardens everywhere.';
@@ -28,8 +27,8 @@ function catalog_market_blurb(string $gnomish, string $realName, int $regionId, 
 }
 
 /** Hungry crops that drain soil fertility faster. */
-const HEAVY_FEEDERS = ['corn', 'tomato', 'pumpkin', 'cabbage', 'potato', 'broccoli', 'cauliflower', 'eggplant',
-    'bell-pepper', 'sugarcane', 'watermelon', 'melon', 'napa-cabbage', 'celery', 'brussels-sprouts', 'rice', 'cassava'];
+const HEAVY_FEEDERS = ['corn', 'tomato', 'pumpkin', 'cabbage', 'potato', 'eggplant',
+    'bell-pepper', 'sugarcane', 'napa-cabbage', 'brussels-sprouts', 'rice'];
 
 function catalog_lines(string $file): array
 {
@@ -64,8 +63,8 @@ function guide_item_slug(string $regionCode): string
     return 'guide-' . strtolower($regionCode);
 }
 
-/** The six tea crops (data/crops.txt, v2.7.31). A live world gets them from the boot step tea_crops_ensure (bootstrap.php), once. */
-const TEA_CROPS = ['lemon-balm', 'peppermint', 'lemon-verbena', 'garden-sage', 'tulsi', 'star-anise'];
+/** Crops a live world gets from the boot step tea_crops_ensure (bootstrap.php), once. None since the five regions: the six tea crops are cut. */
+const TEA_CROPS = [];
 
 /**
  * $onlyCrops (a list of crop slugs from data/crops.txt) = the incremental import a live world needs when a release adds crops: only those crops (seed and produce items,
@@ -77,10 +76,11 @@ function import_catalog(?array $onlyCrops = null): array
     $stats = ['items' => 0, 'plants' => 0, 'regions' => 0, 'zones' => 0, 'landmarks' => 0,
         'links' => 0, 'pages' => 0, 'milestones' => 0, 'markets' => 0];
 
+    crops5_columns();
     $crops = catalog_lines('crops.txt');
     $flowers = $onlyCrops === null ? catalog_lines('flowers.txt') : [];
     if ($onlyCrops !== null) $crops = array_values(array_filter($crops, fn($r) => in_array($r[0] ?? '', $onlyCrops, true)));
-    $regions = catalog_lines('regions.txt');
+    $regions = array_values(array_filter(catalog_lines('regions.txt'), fn($r) => rw_code_kept($r[0])));   // a region that was closed never comes back
     $regionCrops = catalog_lines('region_crops.txt');
 
     // --- Index: which plants belong to each region, and at what tier
@@ -102,48 +102,24 @@ function import_catalog(?array $onlyCrops = null): array
         $regionFlowers[$f[2]][] = $f[0];
     }
 
-    $growByTier = [1 => 15, 2 => 40, 3 => 90, 4 => 180, 5 => 360, 6 => 720];
     $waterByTier = [1 => 360, 2 => 480, 3 => 720, 4 => 1080, 5 => 1440, 6 => 1440];
     $seedNames = [
-        'potato' => 'Seed Potatoes', 'sweet-potato' => 'Sweet Potato Slips', 'cassava' => 'Cassava Cuttings',
-        'yam' => 'Seed Yams', 'taro' => 'Taro Corms', 'garlic' => 'Garlic Cloves', 'ginger' => 'Ginger Rhizome',
-        'turmeric' => 'Turmeric Rhizome', 'saffron' => 'Saffron Corms', 'horseradish' => 'Horseradish Root',
-        'sugarcane' => 'Sugarcane Cuttings', 'asparagus' => 'Asparagus Crowns', 'rhubarb' => 'Rhubarb Crown',
-        'strawberry' => 'Strawberry Runners', 'mint' => 'Mint Cutting', 'lemongrass' => 'Lemongrass Stalk',
-        'peppermint' => 'Peppermint Cutting', 'lemon-verbena' => 'Lemon Verbena Cutting', 'star-anise' => 'Star Anise Seedling',
-        'banana' => 'Banana Sucker', 'plantain' => 'Plantain Sucker', 'ensete' => 'Enset Sucker',
-        'pineapple' => 'Pineapple Crown', 'vanilla' => 'Vanilla Cutting', 'black-pepper' => 'Pepper Vine Cutting',
-        'hops' => 'Hop Rhizome', 'wasabi' => 'Wasabi Offset', 'nopal' => 'Cactus Pad', 'bamboo-shoot' => 'Bamboo Rhizome',
-        'grape' => 'Grape Vine Cutting', 'kava' => 'Kava Cutting', 'lotus-root' => 'Lotus Rhizome',
-        'greigs-tulip' => "Greig's Tulip Bulbs", 'dutch-tulip' => 'Dutch Tulip Bulbs', 'giant-allium' => 'Giant Allium Bulbs',
-        'snowdrop' => 'Snowdrop Bulbs', 'bluebell' => 'Bluebell Bulbs', 'crinum-lily' => 'Crinum Lily Bulb',
-        'blood-lily' => 'Blood Lily Bulb', 'spider-lily' => 'Spider Lily Bulb', 'dahlia' => 'Dahlia Tuber',
-        'cyclamen' => 'Cyclamen Tuber', 'gloriosa-lily' => 'Gloriosa Tuber', 'crown-anemone' => 'Anemone Corms',
-        'persian-buttercup' => 'Ranunculus Corms', 'bukhara-iris' => 'Bukhara Iris Bulb', 'florentine-iris' => 'Iris Rhizome',
-        'black-iris' => 'Black Iris Rhizome', 'agapanthus' => 'Agapanthus Division', 'blue-lotus' => 'Blue Lotus Tuber',
-        'sacred-lotus' => 'Sacred Lotus Tuber', 'lily-of-the-valley' => 'Lily of the Valley Pips', 'foxtail-lily' => 'Foxtail Lily Crown',
+        'potato' => 'Seed Potatoes', 'sweet-potato' => 'Sweet Potato Slips', 'yam' => 'Seed Yams', 'taro' => 'Taro Corms', 'garlic' => 'Garlic Cloves',
+        'ginger' => 'Ginger Rhizome', 'turmeric' => 'Turmeric Rhizome', 'saffron' => 'Saffron Corms', 'sugarcane' => 'Sugarcane Cuttings',
+        'rhubarb' => 'Rhubarb Crown', 'strawberry' => 'Strawberry Runners', 'mint' => 'Mint Cutting', 'lemongrass' => 'Lemongrass Stalk',
+        'banana' => 'Banana Sucker', 'pineapple' => 'Pineapple Crown', 'vanilla' => 'Vanilla Cutting', 'nopal' => 'Cactus Pad',
+        'bamboo-shoot' => 'Bamboo Rhizome', 'grape' => 'Grape Vine Cutting', 'kava' => 'Kava Cutting',
+        'dutch-tulip' => 'Dutch Tulip Bulbs', 'bluebell' => 'Bluebell Bulbs', 'dahlia' => 'Dahlia Tuber',
     ];
     $produceNames = [
-        'date' => 'Dates', 'sago' => 'Sago Starch', 'pandanus' => 'Pandanus Fruit', 'tea' => 'Tea Leaves',
-        'coffee' => 'Coffee Cherries', 'cacao' => 'Cacao Pods', 'sugarcane' => 'Sugarcane Stalks',
-        'hops' => 'Hop Cones', 'kava' => 'Kava Root', 'yerba-mate' => 'Yerba Mate Leaves',
-        'saffron' => 'Saffron Threads', 'nopal' => 'Prickly Pears', 'ensete' => 'Enset Stem',
-        'hibiscus' => 'Roselle Calyces', 'sunflower' => 'Sunflower Kernels', 'sesame' => 'Sesame Grains',
-        'olive' => 'Olives', 'grape' => 'Grapes', 'acai' => 'Açaí Berries', 'coconut' => 'Coconut',
-        'moringa' => 'Moringa Leaves', 'baobab' => 'Baobab Fruit', 'shea' => 'Shea Nuts', 'cashew' => 'Cashews',
-        'almond' => 'Almonds', 'walnut' => 'Walnuts', 'hazelnut' => 'Hazelnuts', 'pistachio' => 'Pistachios',
-        'chestnut' => 'Chestnuts', 'macadamia' => 'Macadamias', 'brazil-nut' => 'Brazil Nuts', 'pecan' => 'Pecans',
-        'kola' => 'Kola Nuts', 'vanilla' => 'Vanilla Pods', 'black-pepper' => 'Peppercorns', 'cinnamon' => 'Cinnamon Bark',
-        'clove' => 'Cloves', 'nutmeg' => 'Nutmeg', 'cardamom' => 'Cardamom Pods', 'caper' => 'Capers',
-        'cumin' => 'Cumin Spice', 'sea-buckthorn' => 'Sea Buckthorn Berries', 'carob' => 'Carob Pods',
-        'star-anise' => 'Star Anise Pods',
+        'date' => 'Dates', 'pandanus' => 'Pandanus Fruit', 'tea' => 'Tea Leaves', 'coffee' => 'Coffee Cherries', 'cacao' => 'Cacao Pods',
+        'sugarcane' => 'Sugarcane Stalks', 'kava' => 'Kava Root', 'saffron' => 'Saffron Threads', 'nopal' => 'Prickly Pears',
+        'sunflower' => 'Sunflower Kernels', 'sesame' => 'Sesame Grains', 'olive' => 'Olives', 'grape' => 'Grapes', 'coconut' => 'Coconut',
+        'almond' => 'Almonds', 'walnut' => 'Walnuts', 'hazelnut' => 'Hazelnuts', 'pistachio' => 'Pistachios', 'chestnut' => 'Chestnuts',
+        'macadamia' => 'Macadamias', 'pecan' => 'Pecans', 'vanilla' => 'Vanilla Pods', 'cinnamon' => 'Cinnamon Bark', 'cumin' => 'Cumin Spice',
     ];
-    $notRaw = ['cassava', 'kidney-bean', 'coffee', 'cacao', 'tea', 'hops', 'kava', 'wheat', 'rice', 'barley', 'rye',
-        'oats', 'millet', 'sorghum', 'teff', 'fonio', 'quinoa', 'buckwheat', 'corn', 'yam', 'taro', 'potato',
-        'ackee', 'sago', 'ensete', 'yerba-mate', 'soybean', 'lentil', 'chickpea', 'fava-bean', 'black-bean',
-        'adzuki', 'cowpea', 'pigeon-pea', 'bambara', 'olive', 'shea', 'nutmeg', 'clove', 'cinnamon',
-        'black-pepper', 'vanilla', 'cumin', 'saffron', 'ginseng', 'cardamom', 'hibiscus', 'lotus-root',
-        'bamboo-shoot', 'egusi', 'wild-rice'];
+    $notRaw = ['coffee', 'cacao', 'tea', 'kava', 'wheat', 'rice', 'barley', 'rye', 'oats', 'quinoa', 'buckwheat', 'corn', 'yam', 'taro', 'potato',
+        'lentil', 'chickpea', 'fava-bean', 'black-bean', 'olive', 'cinnamon', 'vanilla', 'cumin', 'saffron', 'bamboo-shoot', 'wild-rice'];
     $statByKind = ['vegetable' => 'hardiness', 'tuber' => 'grit', 'legume' => 'grit', 'grain' => 'grit',
         'fruit' => 'nimble', 'tree' => 'nimble', 'nut' => 'lore', 'herb' => 'sense', 'spice' => 'charm'];
     $itemId = fn(string $slug): int => item_id_by_slug($slug);
@@ -206,8 +182,8 @@ function import_catalog(?array $onlyCrops = null): array
                     : ($isTreasure ? max(60, min(95, 85 + $tier * 2))
                         : ($n > 0 ? max(10, min(75, 50 + $tier * 5 - $n * 5))
                             : 40 + $tier * 5)));
-            $seedPrice = (int)round(4 + $tier * 4 + $rarity * 0.6 + ($perennial ? $tier * 6 : 0));
-            $producePrice = (int)round(3 + $tier * 3 + $rarity * 0.4 + ($isFlower ? 6 : 0));
+            $c5 = plant5($slug) ?? ['home' => 'ALL', 'opens' => 'start', 'order' => 1, 'sleeps' => CROP5_FLOWER_SLEEPS[$tier], 'family' => 'fruit'];   // one an admin added to crops.txt
+            [$producePrice, $seedPrice] = crop5_prices($c5);
             $treeLike = in_array($kind, ['tree', 'nut'], true) || ($perennial && $tier >= 6);
 
             $seedName = $seedNames[$slug] ?? ($treeLike ? $name . ' Seedling'
@@ -253,19 +229,15 @@ function import_catalog(?array $onlyCrops = null): array
             };
             $plantId = (int)q_val('SELECT id FROM plants WHERE slug = ?', [$slug]);
             if (!$plantId) {
-                $grow = $growByTier[$tier];
                 $plantId = db_insert('plants', [
                     'name' => $name, 'slug' => $slug, 'kind' => $kind, 'perennial' => $perennial,
-                    'regrow_minutes' => $perennial ? max(30, intdiv($grow, 3)) : 0,
                     'common' => $common, 'region_code' => $c['region_code'], 'pollinator' => $c['pollinator'], 'soil_effect' => $soilEffect,
                     'seed_item_id' => $seedId, 'produce_item_id' => $produceId,
-                    'grow_minutes' => $grow, 'water_interval_minutes' => $waterByTier[$tier],
+                    'water_interval_minutes' => $waterByTier[$tier],
                     'stages' => 4, 'yield_min' => $treeLike ? 2 : 1, 'yield_max' => $treeLike ? 5 : 3,
-                    'xp_per_harvest' => $tier * $tier * 2 + intdiv($rarity, 10),
                     'knowledge_max' => 100, 'knowledge_per_harvest' => 8 + $tier * 2,
-                    'min_soil' => $tier >= 5 ? 40 : ($tier >= 3 ? 25 : 0),
                     'description' => $c['desc'],
-                ]);
+                ] + crops5_growth($c5['sleeps'], $c5['family'], (bool)$perennial));
                 $stats['plants']++;
             }
 
@@ -352,7 +324,7 @@ function import_catalog(?array $onlyCrops = null): array
         trade_area_goods_ensure();   // 3.0.04: each area's own goods (trade3004.php)
 
         // ----- Living soil: Almanac pages and milestones for no-till soil grades
-        ensure_soil_content($stats);
+        if (!rw_on()) ensure_soil_content($stats);   // the five hearts have no grades
 
         // ----- Villages, routes, landmarks, creatures, problems
         require_once __DIR__ . '/adventure_data.php';
@@ -518,7 +490,7 @@ function import_markets(array $regions, array $regionIds, array $regionById, arr
                 'max_stock' => max(2, 14 - intdiv($r, 8)), 'restock_chance' => max(15, 100 - (int)($r * 0.8)),
                 'current_stock' => 0, 'current_price' => $p]);
         }
-        db_insert('shop_stock', ['shop_id' => $shopId, 'item_id' => $guideId, 'price_min' => 1500, 'price_max' => 2500,
+        if (!rw_on()) db_insert('shop_stock', ['shop_id' => $shopId, 'item_id' => $guideId, 'price_min' => 1500, 'price_max' => 2500,
             'max_stock' => 1, 'restock_chance' => 6, 'current_stock' => 0, 'current_price' => 1800]);
 
         // Staff: three shifts around the clock; after work they wander the market, then go home.
@@ -727,8 +699,8 @@ function ensure_food_scrap(): int
 }
 
 /** v0.9.4: heavy produce leaves more scraps when eaten raw (slug => scraps). Everything else leaves 1. */
-const HEAVY_SCRAPS = ['pumpkin' => 3, 'watermelon' => 3, 'jackfruit' => 3, 'breadfruit' => 3, 'melon' => 2, 'pineapple' => 2,
-    'coconut' => 2, 'cabbage' => 2, 'cauliflower' => 2];
+const HEAVY_SCRAPS = ['pumpkin' => 3, 'breadfruit' => 3, 'pineapple' => 2,
+    'coconut' => 2, 'cabbage' => 2];
 
 /**
  * v0.9.4: raw food gives a little energy: setting raw_energy_values "1,2" = everyday, filling (tubers, legumes and grains
