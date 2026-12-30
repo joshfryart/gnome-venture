@@ -111,7 +111,8 @@ function stop_friend_heart_up(int $uid, int $folkId): int
     $pts = stop_friend_points($uid, $folkId);
     $h = friend_hearts($pts, STOP_FRIEND_HEARTS);
     if ($h >= 5) return 0;
-    stop_friend_add($uid, $folkId, STOP_FRIEND_HEARTS[$h] - $pts);
+    stop_friend_ensure($uid, $folkId);
+    q('UPDATE stop_friend SET points = ? WHERE user_id = ? AND folk_id = ? AND points < ?', [STOP_FRIEND_HEARTS[$h], $uid, $folkId, STOP_FRIEND_HEARTS[$h]]);   // not stop_friend_add(): a mend never pays Petals; the new level's present comes with the next talk
     return $h + 1;
 }
 

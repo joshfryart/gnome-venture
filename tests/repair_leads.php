@@ -255,7 +255,7 @@ q('UPDATE npcs SET active = 1 WHERE id = ?', [$cl]);
 $ht = lead_part_html($uid, $NA, 'town');
 ok('town square: the area lead and the Maplewold town line', str_contains($ht, 'Clover Puddlejump') && str_contains($ht, e($L['NA|town|1'])), $ht);
 $hv = q_val("SELECT slug FROM locations WHERE region_id = ? AND kind = 'haven' ORDER BY id LIMIT 1", [$NA]);
-if ($hv) ok('a haven: the area lead and the haven line', str_contains($hh = lead_part_html($uid, $NA, (string)$hv), e($L['*|haven|1'] ?? $L['NA|haven|1'])), $hh);
+if ($hv) ok('a haven: the area lead and the haven line of its own region', str_contains($hh = lead_part_html($uid, $NA, (string)$hv), e($L['NA|haven|1'] ?? $L['*|haven|1'])), $hh);
 setg('seals_open', '1');
 try { db_insert('region_seals', ['user_id' => $uid, 'region_id' => $NA, 'earned_at' => now()]); } catch (Throwable $e) { /* there */ }
 $first = (string)lead_chapters($NA)[0]['slug'];   // a walk.sh world still lists one chapter of the old Journey first; a new save starts with $ch1

@@ -57,11 +57,12 @@ function folk_crowd(int $uid, array $loc): int
     return $code === '' ? 999 : ['ruin' => 1, 'work' => 2, 'fixed' => 999][mend_region_look($uid, $code)];
 }
 
-/** Is this villager the one who looks after the mend of an unfinished place? They never go visiting while the roof is open. */
+/** Does this villager never go visiting? The one who looks after an unfinished place (the roof is open), and the one who has only just come home. */
 function folk_stays(array $folk): bool
 {
     if (!rw_fn('mend_on') || !mend_on()) return false;
     $loc = folk_state_loc((int)($folk['location_id'] ?? 0));
+    if ((int)($folk['slot'] ?? 0) === FOLK_HOME_SLOT) return true;
     if (!$loc || (int)($folk['slot'] ?? 0) > 3) return false;
     $uid = (int)((current_user() ?? [])['id'] ?? 0);
     return $uid > 0 && (mend_stop($loc) || mend_hamlet($loc) !== '') && folk_place_state($uid, $loc) < 4;

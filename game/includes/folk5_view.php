@@ -57,7 +57,7 @@ function folk5_card(string $key, string $name, string $img, int $state, int $hea
 function folk5_short(string $name): string
 {
     $first = explode(' ', $name)[0];
-    return in_array($first, ['Captain', 'Old', 'Lantern', 'Mister', 'Mrs', 'Aunt', 'Uncle', 'Granny', 'Grandpa', 'The'], true) ? $name : $first;
+    return in_array($first, ['Captain', 'Old', 'Lantern', 'Mister', 'Mrs', 'Aunt', 'Uncle', 'Granny', 'Mother', 'Miller', 'Grandpa', 'The'], true) ? $name : $first;
 }
 
 function folk5_npc_img(array $n): string
@@ -346,7 +346,7 @@ function folk5_post(array $u, array $in): array
         $msg = (string)preg_replace('/.*“.+?”\s*/u', '', $msg, 1);
         $msg = trim($msg, ' ()') === '' ? '' : ucfirst(trim(strtr($msg, ['(' => '', ')' => ''])));
     }
-    return [$ok, $msg, $say];
+    return [$ok, (string)preg_replace('/💛 \+(\d+)/u', '+$1 friendship', $msg), $say];
 }
 
 // ======================= The Long Table =======================
