@@ -165,8 +165,8 @@ function gyard_uses(array $u, array $plot, array $row, string $key, string $post
     $lvl = max(1, (int)$row['level']);
     $out = heap_output($row);
     $need = heap_need($lvl, $out);
-    $h = '<p class="gyuse"><b>' . e(HEAP_OUTPUTS[$out][0]) . ':</b> ' . ((int)$row['scraps'] % $need) . ' of ' . $need . ' scraps towards the next.</p>';
-    if ($lvl >= 2) foreach (HEAP_OUTPUTS as $slug => [$name, $min]) if ($slug !== $out && $lvl >= $min) $h .= $do('heap_out', 'Make ' . e($name), '<input type="hidden" name="out" value="' . $slug . '">');
+    $h = '<p class="gyuse"><b>' . e(HEAP_OUTPUTS[$out][0]) . ':</b> ' . ((int)$row['scraps'] % $need) . ' of ' . $need . ' scraps towards the next.' . ($lvl >= 2 ? ' Pick another, with its scraps:' : '') . '</p>';
+    if ($lvl >= 2) foreach (HEAP_OUTPUTS as $slug => [$name, $min]) if ($slug !== $out && $lvl >= $min) $h .= $do('heap_out', e($name) . ' · ' . heap_need($lvl, $slug), '<input type="hidden" name="out" value="' . $slug . '">');
     $scraps = (int)q_val("SELECT ui.qty FROM user_items ui JOIN items i ON i.id = ui.item_id WHERE ui.user_id = ? AND i.slug = 'food-scrap'", [(int)$u['id']]);
     if ($scraps > 0) $h .= $do('add_scraps', 'Add scraps · ' . $scraps);
     if ($parts = array_sum(heap_parts_held((int)$u['id']))) $h .= $do('add_parts', 'Add parts · ' . $parts, '', 'Put all your hides, wings, silk and ooze on the heap?');
