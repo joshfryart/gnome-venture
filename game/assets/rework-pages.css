@@ -147,6 +147,7 @@ main:has(> .tday) :is(.gcard__label, .pchip, .mtabs__badge) { font-size: 12px; }
 /* today's lost letter: the stone lies on the picture of the place, not under the fold (letters_box() through the here_extra hook) */
 .heremend .hm-left { position: relative; }
 .heremend .hm-more .letter-find { position: absolute; right: 10px; bottom: 10px; z-index: 5; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.heremend .hm-left:has(.letter-find) .hubscene > .hubstreet:not(#x) { box-sizing: border-box; border-right: 158px solid #6b4628; }   /* the row of folk scrolls beside the stone */
 .heremend .hm-more .letter-find > p { display: none; }
 .heremend .hm-more .letter-find .btn { min-height: 44px; padding: 0 12px; font-size: 14px; }
 .heremend .hm-more .letter-find .btn::before { content: "📬"; margin-right: 6px; }
@@ -175,3 +176,14 @@ main:has(> .tday) :is(.gcard__label, .pchip, .mtabs__badge) { font-size: 12px; }
 @keyframes sh5want { 50% { outline-color: #fff6cf; outline-offset: 3px; } }
 @media (prefers-reduced-motion: reduce) { .stile.sh5-want > .itm, .stile.sh5-want > button { animation: none; } }
 @media (max-width: 400px) { .mc-head { grid-template-columns: auto minmax(0, 1fr); } .mc-wren { grid-row: 1 / span 3; } .mc-head .mc-wx { grid-column: 2; justify-content: flex-start; } }
+
+/* A villager's card, sideways: wider, no second name and no box in the box, so the buttons stand without a scroll */
+@media (orientation: landscape) and (max-height: 519px) {
+  body.game dialog.hubpop .vlazy .vpanel.box { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+  .hubpop .vpanel .npcid > h2 { display: none; }
+  .hubpop .vpanel .npchead ~ p { margin: 6px 0 0; }
+  body.dock-side dialog.hubpop:has(.vpanel) > .pickbox { width: min(600px, calc(100vw - 96px)); max-width: none; }
+  .hubpop .vpanel .vact { display: inline-block; margin: 8px 8px 0 0; }
+  .hubpop:has(.vpanel) .pickhead { padding-block: 4px; }
+}
+.hubpop .fheart { image-rendering: pixelated; } .hubpop .fheart:not(.on) { filter: grayscale(1) brightness(.7); opacity: .4; }   /* as on the Folk page */

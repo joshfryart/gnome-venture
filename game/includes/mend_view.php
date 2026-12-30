@@ -308,10 +308,11 @@ function mend_way_to(int $uid, string $slug): ?array
         $plant = (string)$p['slug'];
         if (!crop5_open($uid, $plant)) return $c[$slug] = ['line' => 'No seed yet. ' . crop5_unlock_line($plant), 'go' => ['mending.php', 'See what to mend']];
         $st = q_one("SELECT t.shop_id, t.current_price, i.slug FROM shop_stock t JOIN shops s ON s.id = t.shop_id JOIN items i ON i.id = t.item_id WHERE s.slug = 'twigg-s-seed-emporium' AND t.item_id = ?", [$p['seed_item_id']]);
+        if (!$st) return $c[$slug] = ['line' => 'No shop has the seed. It turns up on the road', 'go' => $garden];
         require_once __DIR__ . '/world.php';
         $n = (int)(plant5($plant)['sleeps'] ?? 0);
-        $say = array_filter([$st && $st['current_price'] > 0 ? shop_price(q_one('SELECT * FROM users WHERE id = ?', [$uid]), (int)$st['current_price'], (int)$st['shop_id'], (int)$p['seed_item_id']) . ' Petals' : '', $n ? $n . ($n === 1 ? ' sleep' : ' sleeps') . ' to grow' : '']);
-        return $c[$slug] = ['line' => 'Seed at Twigg’s' . ($say ? ': ' . implode(', ', $say) : ''), 'go' => $twigg('To Twigg’s for seeds', (string)($st['slug'] ?? '')), 'buy' => true];
+        $say = array_filter([$st['current_price'] > 0 ? shop_price(q_one('SELECT * FROM users WHERE id = ?', [$uid]), (int)$st['current_price'], (int)$st['shop_id'], (int)$p['seed_item_id']) . ' Petals' : '', $n ? $n . ($n === 1 ? ' sleep' : ' sleeps') . ' to grow' : '']);
+        return $c[$slug] = ['line' => 'Seed at Twigg’s' . ($say ? ': ' . implode(', ', $say) : ''), 'go' => $twigg('To Twigg’s for seeds', (string)$st['slug']), 'buy' => true];
     }
     if (!$g = q_one('SELECT tool, landscapes, rarity FROM gatherables WHERE item_id = ? AND active = 1', [$id])) {
         $c[$slug] = null;
@@ -860,7 +861,7 @@ function mend_arrival_html(array $u, array $node): string
 {
     $code = mend_code((int)($node['region_id'] ?? 0)); $uid = (int)$u['id'];
     require_once __DIR__ . '/stops.php';
-    if (!in_array($code, array_slice(R5, 1), true) || fetched_from_away() || isset($_SESSION['mend_result']) || stop_prog_get($uid, 0, 'seen:' . $code)[0]) return '';
+    if (!in_array($code, array_slice(R5, 1), true) || fetched_from_away() || isset($_SESSION['mend_result']) || mend_region_steps($uid, $code) > 0 || stop_prog_get($uid, 0, 'seen:' . $code)[0]) return '';
     stop_prog_set($uid, 0, 'seen:' . $code, 1);
     require_once __DIR__ . '/friends.php';
     $npc = q_one('SELECT * FROM npcs WHERE slug = ?', [R5_LEAD[$code]]);
