@@ -774,7 +774,7 @@ function dock_page_spec_all(string $page): array
                 ], '', '', 'Do here', ['townDo' => 1]), 'R' => dock_action('World', '🌍', $u('world.php'))];
         case 'here.php':
             // Do here: every doable thing at this place that its picture has no spot for (2.9.89: all of them, done today greyed; it was the first three), each opening its card in place
-            return ['watch' => true, 'L' => dock_remote('Do here', '🎈', ['hereDo' => 3], ['mlabel' => 'Do here']), 'R' => dock_remote('Menu', '🧭', ['hereMenu' => 1], ['mlabel' => 'Menu'])];
+            return ['watch' => true, 'L' => dock_remote('Do here', '🎈', ['hereDo' => 3], ['mlabel' => 'Do here']), 'R' => dock_remote(rw_on() ? 'Travel' : 'Menu', '🧭', ['hereMenu' => 1], ['mlabel' => rw_on() ? 'Travel' : 'Menu'])];
         case 'world.php':
             return ['watch' => true, 'L' => dock_action('Here', 'here', $u('here.php')), 'R' => dock_action('Explore', '🧭', '', [], '', '', '', [], [dock_remote('Explore', '🧭', ['doForm' => 'explore'])])];
         case 'market.php':

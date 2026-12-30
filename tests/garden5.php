@@ -152,9 +152,9 @@ ok('Terrace: +1 beside a path', $trait('0-3', 'Terrace'));
 
 // ---- plants that stay
 clean();
-put('0-3', 'strawberry', ['fertility' => 60]); ripe('0-3');
+put('0-3', 'raspberry', ['fertility' => 60]); ripe('0-3');
 $r = g5_tend($uid, 'harvest', ['0-3']);
-ok('a strawberry stays after its harvest', $r['ok'] && row('0-3')['plant_id'] && tile($r, '0-3')['sleeps'] === 3, json_encode(tile($r, '0-3')));
+ok('a raspberry stays after its harvest', $r['ok'] && row('0-3')['plant_id'] && tile($r, '0-3')['sleeps'] === 3, json_encode(tile($r, '0-3')));
 put2('0-3', ['planted_at' => date('Y-m-d H:i:s', gclock_plot_now($pid) - 31 * 86400)]); ripe('0-3');
 ok('and gives its last after 30 days', g5_tend($uid, 'harvest', ['0-3'])['ok'] && !row('0-3')['plant_id'] && (int)row('0-3')['tilled'] === 1);
 ok('a crop can be dug up', !g5_tend($uid, 'dig', [])['ok']);

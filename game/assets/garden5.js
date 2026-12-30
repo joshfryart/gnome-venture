@@ -534,7 +534,8 @@
     }
     function card(ref) {
       var d = document.getElementById('gypop-' + ref);
-      if (d && !d.open) {
+      if (!d) return ref === 'well' ? say('The well. Every bed stays wet for 2 sleeps.', 'ok') : undefined;
+      if (!d.open) {
         if (window.gvOpenDlg) window.gvOpenDlg(d); else d.showModal();
       }
     }
@@ -597,7 +598,7 @@
       var f = D.foot[ref] || [1, 1], used = {};
       Object.keys(tiles).forEach(function (k) { used[k] = 1; });
       (S.objs || []).forEach(function (o) { for (var i = 0; i < o.w; i++) for (var j = 0; j < o.h; j++) used[(o.x + i) + '-' + (o.y + j)] = 1; });
-      for (var p = 0; p < (S.plots.open || 1); p++) for (var y = 0; y <= 6 - f[1]; y++) for (var x = p * 6; x <= p * 6 + 6 - f[0]; x++) {
+      for (var p = 0; p < (S.plots.open || 1); p++) for (var r = 1; r <= 7 - f[1]; r++) for (var x = p * 6, y = r % (7 - f[1]); x <= p * 6 + 6 - f[0]; x++) {   // the top row last: it is behind the garden's name
         var ok = true;
         for (var a = 0; a < f[0]; a++) for (var c = 0; c < f[1]; c++) if (used[(x + a) + '-' + (y + c)]) ok = false;
         if (ok) return api('place', { kind: 'building', ref: ref, x: x, y: y, rot: 0 }).then(function (r) { if (r.ok) location.href = D.page; });
