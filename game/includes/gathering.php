@@ -117,6 +117,7 @@ function gather_on_walk(array $u, string $land, ?string $tool = null, bool $sure
         $gem[$g['tool']] ??= aug_gem_luck($uid, (string)$g['tool']);
         $w = GATHER_RARITY[$g['rarity']][1] + ($g['rarity'] !== 'common' ? 3 * ($luck + $gem[$g['tool']]) : 0);
         if ($g['rarity'] === 'rare' && $palG > 0) $w = (int)round($w * (1 + $palG / 100));   // v2.0.88: the Puzzle Pals gather perk (+1% per unit, cap +6%)
+        if (rw_on() && ($_SESSION['seek'] ?? '') === $g['slug']) $w *= 3;   // what a gnome looks for, a gnome finds sooner
         $w = max(1, (int)round($w * $cw));
         $weights[$k] = $w;
         $total += $w;
@@ -450,7 +451,7 @@ function gather_scene_html(array $u, string $land, string $action, string $hidde
         $tool = $t['tool'];
         $art = gather_ui_img('vig-' . $tool . '.png', 144, 108);
         if ($t['has']) {
-            $meta = ['⚡1'];
+            $meta = ['⚡' . (rw_on() ? game_action_energy('gather', game_here_code($uid), tool_tier($uid, $tool)) : 1)];
             if (($left = tool_left_text($uid, $tool)) !== '') $meta[] = $left;
             $cards .= gather_card_html($art, $t['label'], $meta, 'type="submit" class="gcard" name="tool" value="' . e($tool) . '"' . ($tool === $picked ? ' aria-pressed="true"' : ''));
         } else {
@@ -458,7 +459,7 @@ function gather_scene_html(array $u, string $land, string $action, string $hidde
             $cards .= gather_card_html($art, $t['label'], [[$why, 'gx-why-' . $tool]], 'type="button" class="gcard" aria-disabled="true" aria-describedby="gx-why-' . e($tool) . '"');
         }
     }
-    $h .= '<h3 class="gx-h">Gather here <span class="gx-h__sub">⚡1 a try</span></h3>'
+    $h .= '<h3 class="gx-h">Gather here <span class="gx-h__sub">' . (rw_on() ? 'each try gives 2 or 3' : '⚡1 a try') . '</span></h3>'
         . '<form method="post" action="' . e($action) . '" class="gx-form" id="gx-gather-form">' . csrf_field() . '<input type="hidden" name="do" value="gather">' . $hiddenHtml
         . '<div class="gcards">' . $cards . '</div></form>';
 

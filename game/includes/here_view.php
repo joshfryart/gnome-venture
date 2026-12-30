@@ -963,7 +963,7 @@ function here_view(array $u, array $node, bool $debug = false, string $open = ''
         $opts = ['src' => $ms['src'], 'cls' => $ms['cls'], 'dress' => $ms['dress']] + $opts;
     } elseif (!$peek && mend_on() && ($own = mend_own_pic($node)) !== '') $opts['src'] = $own;
     if (!$peek && setting('stop_art_states_open') === '1' && (int)($node['region_id'] ?? 0) > 0) { require_once __DIR__ . '/stop_art.php'; stop_art_wren_check((int)$u['id'], $node); }   // 2.9.89 Wren's letters: arriving in an area, the area Mending or Thriving (once each)
-    if (!$peek) { require_once __DIR__ . '/destination.php'; $tsCap = dest_resume_html($u) . (here_mend_card_on($node) ? '' : $tsCap); }   // 2.9.86: the 'Heading to ...' strip sits down with the villagers (it was a big box above the picture)
+    if (!$peek) { require_once __DIR__ . '/destination.php'; $tsCap = here_mend_card_on($node) ? (mend_heading_btn($u) === '' ? dest_resume_html($u) : '') : dest_resume_html($u) . $tsCap; }   // 2.9.86: the 'Heading to ...' strip sits down with the villagers (it was a big box above the picture)
     if ($tsCap !== '') $opts['side'] = $tsCap;
     $mkCss = '';
     if (!$peek && mark_hooks_on() && stop_is_place($node)) {   // A6 looks (lasting marks): still mere, piazza lamps, star-tile floor

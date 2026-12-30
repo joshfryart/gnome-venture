@@ -413,6 +413,7 @@ function trail_walkon_html(array $u, array $exp, array $sc): string
 function trail_leg_base(array $sc): ?float
 {
     $base = rk_enc_base($sc['st']);
+    if (rw_on() && function_exists('tour5_at') && in_array(tour5_at((int)($GLOBALS['CURRENT_USER']['id'] ?? 0)), ['market', 'honey'], true)) return 0.0;   // the two walks of the first hour: nothing cuts a stretch short
     if (!rw_on() || empty($sc['map']['spots']['9'])) return $base;
     [$ex, $ey] = $sc['map']['spots']['9'];
     [$sx, $sy] = $sc['map']['entry'];

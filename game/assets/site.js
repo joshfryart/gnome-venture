@@ -769,7 +769,7 @@ gvAdvFold();
         if (!fresh || !cur) throw new Error('box');
         var wasFight = !!document.querySelector('.advgrid.fighting');
         cur.replaceWith(fresh);
-        ['.statusstrip', '.userbar', '.advbar', '.railsrv', '.msglog.mlside', '.msglog.top'].forEach(function (sel) {
+        ['.seekrow', '.statusstrip', '.userbar', '.advbar', '.railsrv', '.msglog.mlside', '.msglog.top'].forEach(function (sel) {
           var a = document.querySelector(sel), b = doc.querySelector(sel);
           if (a && b) a.innerHTML = b.innerHTML;
         });

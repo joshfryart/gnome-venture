@@ -280,6 +280,7 @@ function mend_needs_html(array $needs, int $uid = 0): string
     foreach ($needs as [$slug, $n, $have, $where]) {
         $it = q_one('SELECT * FROM items WHERE slug = ?', [$slug]);
         $ok = $have >= $n;
+        if (!$ok && $uid && $it && $where === 'grow it' && ($beds = (int)q_val('SELECT COUNT(*) FROM plot_tiles t JOIN plants p ON p.id = t.plant_id WHERE t.user_id = ? AND p.produce_item_id = ?', [$uid, (int)$it['id']]))) $where = 'growing in ' . $beds . ($beds === 1 ? ' bed' : ' beds');
         $h .= '<li class="' . ($ok ? 'ok' : 'short') . '"><span class="mn-i">' . ($it ? item_icon($it, 'md') : '<span class="mu-e">' . (['meal' => '🍲', 'built' => '🧱', 'deco' => '🪴'][$slug] ?? '✨') . '</span>') . '</span>'
             . '<span class="mn-t"><b>' . e($it ? (string)$it['name'] : ucfirst(mend_need_name($slug))) . '</b><small>' . ($ok ? 'In your satchel' : e(ucfirst($where)) . ($uid && $it && ($by = mend_drop_line($uid, $slug)) !== '' ? '<br>Or ' . e($by) : '')) . '</small></span>'
             . '<b class="mn-n">' . ($ok ? '✔ ' : '') . min($have, 999) . '/' . $n . '</b></li>';
@@ -317,9 +318,12 @@ function mend_sheet_html(array $u, array $loc): string
     return $h . '</div>';
 }
 
+const MEND_TIRED = 'That is all the heavy work a gnome has in a day.';
+
 /** The main button and, under it, why not (when it is closed). */
 function mend_btn(string $label, string $cost, string $why = ''): string
 {
+    if ($why === MEND_TIRED) return '<p class="ms-why">' . e($label) . ': tomorrow. ' . e($why) . '</p><a class="mbtn mbtn--road" href="' . e(url('gnome.php?tab=today')) . '"><span>Call it a day</span></a>';
     return ($why !== '' ? '<p class="ms-why">' . e($why) . '</p>' : '') . '<button class="mbtn" data-mend-go' . ($why !== '' ? ' disabled' : '') . '><span>' . e($label) . '</span>' . ($cost !== '' ? '<small>' . $cost . '</small>' : '') . '</button>';
 }
 
@@ -327,32 +331,78 @@ function mend_btn(string $label, string $cost, string $why = ''): string
 function mend_block_cost(array $u, int $energy): array
 {
     $cost = game_energy_cost($u, $energy); $left = mend_blocks_left((int)$u['id']);
-    $why = $left < 1 ? 'That is all the heavy work a gnome has in a day. Sleep on it.' : ((int)$u['energy'] < $cost ? 'This takes ⚡' . $cost . ' and you have ⚡' . (int)$u['energy'] . '. Eat something, or sleep.' : '');
+    $why = $left < 1 ? MEND_TIRED : ((int)$u['energy'] < $cost ? 'This takes ⚡' . $cost . ' and you have ⚡' . (int)$u['energy'] . '. Eat something, or sleep.' : '');
     return ['⚡' . $cost . ' · 🕐' . (MEND_MINUTES / 60) . ' h', $why];
 }
 
 /** The way to a place, from anywhere: its card on the map. */
 function mend_walk_btn(int $lid, string $name): string
 {
+    require_once __DIR__ . '/destination.php';
+    if (($u = current_user()) && ($l = q_one('SELECT * FROM locations WHERE id = ?', [$lid])) && ($go = mend_go_btn($u, $l)) !== '') return $go;   // one tap and off
     return '<a class="mbtn mbtn--road" href="' . e(url('world.php?go=' . $lid)) . '"><span>Walk to ' . e($name) . '</span></a>';
+}
+
+/** A crop that is missing, with no seed of it in the satchel and none in the ground: [link, words] to a counter that can be reached from here and sells it. */
+function mend_seed_btn(int $uid, string $slug): ?array
+{
+    $p = q_one('SELECT p.id, p.slug, p.seed_item_id, i.name FROM plants p JOIN items o ON o.id = p.produce_item_id JOIN items i ON i.id = p.seed_item_id WHERE o.slug = ? LIMIT 1', [$slug]);
+    if (!$p || (int)q_val('SELECT qty FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, (int)$p['seed_item_id']]) > 0 || q_val('SELECT 1 FROM plot_tiles WHERE user_id = ? AND plant_id = ? LIMIT 1', [$uid, (int)$p['id']])) return null;
+    require_once __DIR__ . '/crops5.php';
+    if (!crop5_open($uid, (string)$p['slug'])) return null;
+    require_once __DIR__ . '/world.php';
+    $u = q_one('SELECT * FROM users WHERE id = ?', [$uid]);
+    foreach (q('SELECT s.* FROM shops s JOIN shop_stock st ON st.shop_id = s.id WHERE st.item_id = ? AND s.open = 1 ORDER BY s.id', [(int)$p['seed_item_id']])->fetchAll() as $shop)
+        if (shop_reachable($u, $shop)) return [url('shop.php?id=' . (int)$shop['id'] . '&want=' . (int)$p['seed_item_id']), 'Buy ' . strtolower((string)$p['name'])];
+    return null;
+}
+
+/** A find of the wild that is missing: [link, words] to the Gather page, which is set to seek it; it is found here, or the page says where. A tool that is missing comes first. */
+function mend_seek_btn(int $uid, string $slug): ?array
+{
+    require_once __DIR__ . '/seek.php';
+    $g = seek_catalog($uid)[$slug] ?? null;
+    if (!$g) return null;
+    if (!seek_tool_check($uid, $g)[0]) return [url('world.php?tab=gather&seek=' . $slug), 'See what it takes'];
+    $land = (string)(player_node(q_one('SELECT * FROM users WHERE id = ?', [$uid]))['landscape'] ?? '') ?: 'grassland';
+    $here = in_array('any', $g['lands'], true) || in_array($land, $g['lands'], true);
+    return [url('world.php?tab=gather&seek=' . $slug), $here ? 'Gather ' . lcfirst((string)$g['name']) . ' here' : 'See where it grows'];
+}
+
+/** The Gather page while something is sought that is found right here: what for, how many, and the one button that goes on. $g = a seek_catalog() row. */
+function mend_seek_row(array $u, array $node, array $g): string
+{
+    $uid = (int)$u['id'];
+    $have = (int)q_val('SELECT qty FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, (int)$g['item_id']]);
+    $need = 0;
+    foreach (mend_state($uid, (int)$node['id'])['steps'] as $s) foreach ($s['needs'] as $n) if ($n[0] === $g['slug']) $need = max($need, (int)$n[1]);
+    $img = gather_item_img(gather_art_path((int)$g['item_id'], (string)$g['slug']), 40, 'aimg aimg-md');
+    $say = '<b>' . e((string)$g['name']) . ($need ? ' ' . min($have, $need) . '/' . $need : '') . '</b> ' . ($need && $have >= $need ? 'That is all ' . e((string)$node['name']) . ' asked for.' : ($need ? 'For ' . e((string)$node['name']) . '. It is found right here.' : 'It is found right here. You have ' . $have . '.'));
+    if ($need && $have >= $need) $btn = '<a class="btn" href="' . e(url('here.php?mend=1')) . '">Back to mending</a>';
+    elseif (!seek_tool_check($uid, $g)[0]) $btn = '<span class="muted">' . e(seek_tool_check($uid, $g)[1]) . '</span>';
+    else $btn = '<button class="btn" type="submit" form="gx-gather-form" name="tool" value="' . e((string)$g['tool']) . '">Look for it <small>⚡' . game_action_energy('gather', game_here_code($uid), tool_tier($uid, (string)$g['tool'])) . '</small></button>';
+    return '<div class="seekrow">' . $img . '<p>' . $say . '</p>' . $btn . '<a class="seekx" href="' . e(url('world.php?tab=gather&seek=off')) . '" aria-label="Stop looking for it">✖</a></div>';
 }
 
 /** Something is missing: the button that goes and gets it ($needs = rows of a step), with what the step itself costs above it. */
 function mend_get_btn(array $needs, string $why): string
 {
+    $uid = (int)(current_user()['id'] ?? 0);
     require_once __DIR__ . '/here_schema.php';
-    $go = ['here.php?o=routes', 'Go and look for it'];
+    $go = null;
     foreach ($needs as [$slug, $n, $have, $where]) {
         if ($have >= $n) continue;
-        $go = match (true) {
-            str_starts_with($where, 'grow') => [url('garden.php'), 'To the garden'],
+        $way = match (true) {
+            str_starts_with($where, 'grow') => mend_seed_btn($uid, (string)$slug) ?? [url('garden.php'), 'To the garden'],
             str_starts_with($where, 'cook') => [craft_url('cooking'), 'To the kitchen'],
             str_starts_with($where, 'craft') => [url('workshop.php'), 'To the workshop'],
             str_starts_with($where, 'look in') => [url('world.php?tab=markets'), 'To the shops'],
-            default => [url('here.php?o=routes'), 'Set off to find it'],
+            default => mend_seek_btn($uid, (string)$slug) ?? [url('here.php?o=routes'), 'Set off to find it'],
         };
-        break;
+        $go ??= $way;
+        if (str_starts_with($way[1], 'Gather ')) { $go = $way; break; }   // what grows at their feet comes first
     }
+    $go ??= ['here.php?o=routes', 'Go and look for it'];
     return ($why !== '' ? '<p class="ms-why">' . $why . '</p>' : '') . '<a class="mbtn mbtn--road" href="' . e($go[0]) . '"' . (str_contains($go[0], 'o=routes') ? ' data-mend-routes' : '') . '><span>' . e($go[1]) . '</span></a>';
 }
 
@@ -534,16 +584,38 @@ function mend_card_place(array $u, array $node, array $p, string $guests): strin
     }
     $n = $m['next'];
     $verb = isset($n['stage']) ? $n['title'] : ($n['key'] === 'home' ? $n['title'] : MEND_VERB[$n['key']]);
-    if (count($m['open']) > 1 && !$n['ready']) $verb = 'Stock, or bring someone home';
-    return mend_card_wrap((string)$node['name'], $word, $body, '<a class="mbtn" id="mendopen" href="' . e(url('here.php?mend=1')) . '"><span>' . e($verb) . '</span></a>', $guests);
+    if (count($m['open']) > 1 && !$n['ready']) $verb = 'Keep mending here';
+    $late = $n['block'] && $n['ready'] && mend_blocks_left($uid) < 1;   // no strength left for it today
+    return mend_card_wrap((string)$node['name'], $word, $body, '<a class="mbtn" id="mendopen" href="' . e(url('here.php?mend=1')) . '"><span>' . e($verb) . '</span>' . ($late ? '<small>tomorrow, after a sleep</small>' : '') . '</a>' . mend_heading_btn($u), $guests);
 }
 
-/** "Next: Honeybrook": opens the ways out. */
+/** "On to Cloverholt": sets off to a place in one tap; the walk stops at every place on the way. '' = no way there, or the first road is shut. */
+function mend_go_btn(array $u, array $loc): string
+{
+    $plan = active_expedition((int)$u['id']) ? null : dest_plan($u, (int)$loc['id']);
+    if (!$plan || !$plan['stops'] || $plan['closed_at'] === 0) return '';
+    $first = $plan['stops'][0];
+    return '<form method="post" action="' . e(url('adventure.php')) . '">' . csrf_field() . '<input type="hidden" name="do" value="start"><input type="hidden" name="dest" value="' . (int)$loc['id'] . '"><input type="hidden" name="dest_auto" value="1">'
+        . '<button class="mbtn mbtn--road"><span>On to ' . e(dest_name((int)$u['id'], $loc)) . '</span><small>' . (count($plan['stops']) > 1 ? 'via ' . e(dest_name((int)$u['id'], $first['loc'])) . ' · ' : '') . '⚡' . (int)$first['energy'] . '</small></button></form>';
+}
+
+/** The road to where the gnome is heading already, '' = nowhere. */
+function mend_heading_btn(array $u): string
+{
+    require_once __DIR__ . '/destination.php';
+    $ds = dest_status($u);
+    return $ds ? mend_go_btn($u, $ds[0]) : '';
+}
+
+/** "On to Honeybrook": where the gnome is heading, or else the next place to mend. No straight way there: opens the ways out. */
 function mend_routes_btn(int $uid, string $code): string
 {
+    $u = q_one('SELECT * FROM users WHERE id = ?', [$uid]);
+    if (($on = mend_heading_btn($u)) !== '') return $on;
     $next = '';
     foreach (mend_places_of($code) as $l) if (count(mend_done($uid, $l, mend_place($l))) < mend_place($l)['steps']) { $next = (string)$l['name']; break; }
     if (mend_great_open($uid, $code) && !mend_lamp_lit($uid, $code)) $next = R5_GREAT[$code];
+    if ($next !== '' && ($to = q_one('SELECT * FROM locations WHERE name = ?', [$next])) && ($on = mend_go_btn($u, $to)) !== '') return $on;
     return '<a class="mbtn mbtn--road" href="' . e(url('here.php?o=routes')) . '" data-pop="hubpop-routes"><span>' . e($next !== '' ? 'On to ' . $next : 'Set off') . '</span></a>';
 }
 

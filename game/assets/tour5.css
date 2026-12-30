@@ -107,3 +107,9 @@ body:has(#w5strip.w5-away) .mc-btns.main, body:has(#w5strip.w5-scene) .mc-btns.m
   .w5open p { font-size: 21px; }
 }
 @media (prefers-reduced-motion: reduce) { #w5strip, .w5hl, .t5 *, .w5w * { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; } }
+
+/* In the garden: Wren says it, so the garden's own hint line keeps still; and the plank stays off the tool post */
+body:has(#w5strip:not(.w5-hide)) .g5 .hint > span, body:has(#w5strip:not(.w5-hide)) .g5 .hint:not(:has(.held)) { display: none; }
+@media (orientation: landscape) { body:has(.g5) #w5strip.w5-r:not(.w5-low) { right: 72px; } }
+/* It is bedtime: the Morning card waits with its own button */
+body:has(#w5strip:is([data-k="sleep"], [data-k="sleep2"])) .mc-btns.main { visibility: hidden; }

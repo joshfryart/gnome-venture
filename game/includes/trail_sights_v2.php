@@ -61,7 +61,7 @@ function sights_v2_gives(array $row): array
 function sights_v2_button_label(array $row, string $name): string
 {
     $verb = trim((string)$row['verb']);
-    if (str_contains($verb, ' ') || $name === '') return $verb;
+    if (str_contains($verb, ' ') || $name === '' || (function_exists('rw_on') && rw_on())) return $verb;   // the app: the card has the name and the picture, "Knock" is enough
     return $verb . ' ' . (preg_match('/^(The|A|An) /', $name) ? lcfirst($name) : $name);
 }
 
@@ -217,7 +217,7 @@ function sights_v2_card_html(array $u, array $sc, array $m, array $loc, bool $ne
     $label = sights_v2_button_label($row, $name);
     if ($m['left'] < 1) $act = '<p class="sgrest">' . e(sights_v2_rest_line(sights_v2_rest_sleeps($u, $sc, $row))) . '</p>';
     elseif ($row['when'] !== '-' && !trail_sight_cond_ok((string)$row['when'], $now)) $act = '<p class="sgrest">' . e(sights_v2_gate_line($row)) . '</p>';
-    elseif (!$near) $act = '<form method="post" class="inline sgv2do">' . csrf_field() . '<input type="hidden" name="do" value="trail_go"><button class="btn" name="gosg" value="' . e($slug) . '">' . e($row['icon']) . ' ' . e($label) . ' <small>walk there</small></button></form>';
+    elseif (!$near) $act = '<form method="post" class="inline sgv2do">' . csrf_field() . '<input type="hidden" name="do" value="trail_go">' . (rw_on() ? '<input type="hidden" name="then" value="1">' : '') . '<button class="btn" name="gosg" value="' . e($slug) . '">' . e($row['icon']) . ' ' . e($label) . ' <small>' . (rw_on() && (int)$row['energy'] > 0 ? '⚡' . (int)$row['energy'] . ' · ' : '') . 'walk there</small></button></form>';
     else {
         $pk = trail_sight_pick_info($row); $ch = trail_sight_choose_info($row);
         $cost = (int)$row['energy'] > 0 ? '⚡' . (int)$row['energy'] : 'free';
@@ -295,7 +295,7 @@ function sights_v2_result_html(): string
     if (!empty($r['page'])) $h .= '<p class="sgpage">📖 New page for Wren\'s Almanac</p>';
     if (($r['area'] ?? '') !== '') $h .= '<p class="sgarea">' . e((string)$r['area']) . '</p>';   // 2.8.101 slice 4: "Sights of the Maplewold 15 of 82"
     if (($r['also'] ?? '') !== '') $also = (string)$r['also'];   // 2.8.101 slice 6: the bar of the nearer stop ("Cloverholt Cheer +3")
-    if ($also !== '') $h .= '<p class="sgalso">Also: ' . e($also) . '</p>';
+    if ($also !== '' && !(function_exists('rw_on') && rw_on())) $h .= '<p class="sgalso">Also: ' . e($also) . '</p>';
     if (($r['rest'] ?? '') !== '') $h .= '<p class="sgrest">' . e((string)$r['rest']) . '</p>';
     $h .= '<p class="actrow"><a class="btn primary" href="' . e(url('adventure.php')) . '" data-pop-close>Lovely</a></p>';
     return '<dialog class="picker hubpop sginline sgpromote sgres" id="hubpop-tsightres" aria-labelledby="hubpop-tsightres-t" open><div class="pickbox">'

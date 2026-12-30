@@ -205,7 +205,7 @@ function morning_way(array $u, array $loc, string $at = 'Get to work'): array
     require_once __DIR__ . '/destination.php';
     $id = (int)$loc['id'];
     if (active_expedition((int)$u['id'])) return [['Back to the road', url('adventure.php'), null], 'You are out on the road'];
-    if ((int)(player_node($u)['id'] ?? 0) === $id) return [[$at, url('here.php'), null], 'You are there now'];
+    if ((int)(player_node($u)['id'] ?? 0) === $id) return [[$at, url('here.php' . ($at === 'Get to work' ? '?mend=1' : '')), null], 'You are there now'];
     $plan = dest_plan($u, $id);
     if (!$plan || !$plan['stops'] || $plan['closed_at'] !== null) return [['Look at the map', url('world.php'), null], 'The way there is still to be found'];
     $steps = array_sum(array_column($plan['stops'], 'steps')); $e = array_sum(array_column($plan['stops'], 'energy'));
@@ -243,8 +243,9 @@ function morning_goal_goods(array $u, array $loc, array $s): array
     [$slug, $qty, $have, $where] = $miss;
     $name = mend_need_name($slug); $n = $qty - $have;
     require_once __DIR__ . '/here_schema.php';
+    require_once __DIR__ . '/mend_view.php';
     [$line, $btn] = match (true) {
-        str_starts_with($where, 'grow') => ['It waits for ' . $n . ' ' . $name . '. That is a job for a bed or two.', ['To the garden', url('garden.php'), null]],
+        str_starts_with($where, 'grow') => ['It waits for ' . $n . ' ' . $name . '. That is a job for a bed or two.', ($sd = mend_seed_btn($uid, $slug)) ? [$sd[1], $sd[0], null] : ['To the garden', url('garden.php'), null]],
         str_starts_with($where, 'cook') => ['It waits for something warm to eat. Any hearth will do.', ['Cook', craft_url('cooking'), null]],
         str_starts_with($where, 'craft') => ['It waits for ' . $n . ' ' . $name . '. You can make it.', ['To the workbench', craft_url(), null]],
         str_contains($where, 'trail') => ['It waits for ' . $n . ' ' . $name . '. Look on ' . (string)preg_replace('/^an? (uncommon|rare) find of the trail/', 'any trail', $where) . '.', ['Go and gather', url('world.php?tab=gather'), null]],
@@ -431,7 +432,7 @@ function morning_chips(array $u, array $gd, array $note): string
     if (($to = (int)($note['to'] ?? 0)) > ($from = (int)($note['from'] ?? $to))) {
         $rows = [];
         foreach (level_unlocks_between($from, $to) as $l) foreach ($l as $r) $rows[] = [level_row_icon((string)$r[0]), level_row_text($r, $u)];
-        $h .= count($rows) === 1 ? morning_chip($ico($rows[0][0]), $rows[0][1], 'new') : morning_chip($ico('✨'), 'Level ' . $to . ($rows ? ': ' . count($rows) . ' new things' : ''), 'new', url('gnome.php?tab=gnome'));
+        $h .= count($rows) === 1 ? morning_chip($ico($rows[0][0]), $rows[0][1], 'new', $rows[0][1] === 'You can choose a calling' ? url('gnome.php?tab=calling') : '') : morning_chip($ico('✨'), 'Level ' . $to . ($rows ? ': ' . count($rows) . ' new things' : ''), 'new', url('gnome.php?tab=gnome'));
     }
     return $h === '' ? '' : '<ul class="mc-chips">' . $h . '</ul>';
 }

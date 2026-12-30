@@ -337,6 +337,14 @@ function tour5_targets(string $key): string
     return strtr($j, ['{market}' => $road('v-na-1-1', 'market-na'), '{honey}' => $road('market-na', 'v-na-1-2')]);
 }
 
+/** The first stretch to Honeybrook has a berry patch: ring Look, once, so a new gnome knows that the road has things to do. */
+function tour5_berries(int $uid): array
+{
+    $at = q_val("SELECT step FROM expeditions WHERE user_id = ? AND status = 'active'", [$uid]);
+    if ($at === false || $at === null || (int)$at > 0 || !function_exists('sights_v2_on') || q_val('SELECT 1 FROM trail_sight_uses WHERE user_id = ? LIMIT 1', [$uid])) return [];
+    return [['#hubpop-tsights[open] .btn[name=gosg][value$="-berrypatch"]', 'Over there. Tap it.'], ['#hubpop-tsights[open] [id$="-berrypatch"] .sgv2do .btn', 'Go on. Nobody’s counting.'], ['body:not(:has(.tilemap.tmplay, .tilemap[data-walk]:not([data-played]))) .tr5-acts .trailsights:has(.n)', 'Berries, just off the road. Tap Look.']];
+}
+
 /** The plank at the edge of the page: Wren's face, one line, and a button when the thing is on another page. */
 function tour5_strip(int $step): string
 {
@@ -350,6 +358,7 @@ function tour5_strip(int $step): string
     $uid = (int)($GLOBALS['CURRENT_USER']['id'] ?? 0);
     $road = isset(TOUR5_PLACE[$k]) && active_expedition_any($uid) && !($k === 'clear2' && tour5_foe($uid));   // out walking in the middle of a mend
     $snag = tour5_snag($uid, $k);
+    if ($k === 'honey' && $page === 'adventure.php' && ($berry = tour5_berries($uid))) $aims = (string)json_encode([...$berry, ...json_decode($aims, true)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     if ($road) { $words = 'Finish this walk. The work will wait. It’s good at that.'; $aims = (string)json_encode([TOUR5_ON]); }
     if (!$snag && !$road && in_array($k, TOUR5_HEAVY, true) && mend_blocks_left($uid) < 1) {   // the heavy work of the day went into another place
         $words = 'That’s all the heavy work for today. Sleep on it.'; $aims = (string)json_encode(TOUR5_SLEEP, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -464,6 +473,10 @@ function tour5_press(int $uid, string $key, string $pick = ''): string
             tour5_snail($u);
             if ($key === 'snail') tour5_go($uid, tour5_no('fight'));
             return 'adventure.php';
+        case 'clover':
+            require_once __DIR__ . '/journey_v2.php';
+            journey_v2_said_hello($uid, 'clover-puddlejump');   // the Story asks for it: they have just met
+            break;
         case 'after': tour5_off_road($u); break;
         case 'hatchet':
             tour5_off_road($u);

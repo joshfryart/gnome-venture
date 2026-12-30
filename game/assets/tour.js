@@ -123,7 +123,7 @@
     return null;
   }
   /* something the player opened lies over it: that has to be shut first */
-  var SHUT = ['dialog:modal [data-pop-close]', 'dialog:modal .sheetx', 'dialog:modal [data-mend-close]', 'dialog:modal [data-hdlg-close]', 'dialog:modal [aria-label="Close"], dialog:modal .pickclose, dialog:modal form[method=dialog] button', '#dockpop [data-popx]', '.pfv-dsheet .dx'], OVER = 'dialog, #dockpop, .pfv-dsheet';
+  var SHUT = ['dialog:modal.sgres .actrow .btn', 'dialog:modal [data-pop-close]', 'dialog:modal .sheetx', 'dialog:modal [data-mend-close]', 'dialog:modal [data-hdlg-close]', 'dialog:modal [aria-label="Close"], dialog:modal .pickclose, dialog:modal form[method=dialog] button', '#dockpop [data-popx]', '.pfv-dsheet .dx'], OVER = 'dialog, #dockpop, .pfv-dsheet';
   function under(el) {
     var r = el.getBoundingClientRect(), on = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     return !!on && !el.contains(on) && !!on.closest(OVER) && !on.closest(OVER).contains(el);

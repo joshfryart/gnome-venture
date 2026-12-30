@@ -48,6 +48,7 @@
   if (sheet) {
     if (sheet.hasAttribute('data-auto')) openSheet();
     sheet.addEventListener('submit', function (ev) {
+      if (!ev.target.classList.contains('msform')) return;   // the road ("On to ...") is a page of its own
       ev.preventDefault();
       if (busy) return;
       var data = new FormData(ev.target);
