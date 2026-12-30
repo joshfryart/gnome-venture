@@ -212,3 +212,7 @@
 @media (orientation: landscape) and (max-height: 375px) { #pfv-pre.pff-pre .pfb2-foe .pfb2-pic, #pfv-pre.pff-pre .pfb2-foe .pfb2-pic :is(img, svg) { height: 52px; } #pfv-pre.pff-pre .pfb2-vs { gap: 5px; padding-block: 4px; } #pfv-pre .pff-tr p { font-size: 12px; line-height: 1.25; margin: 0 0 2px; } }
 @media (orientation: portrait) { #pfv-pre.pff-pre .pfb2-vs { grid-template-columns: 1.7fr 1fr; padding-right: 8px; } #pfv-pre.pff-pre .pfb2-in > .pfv-act { padding-inline: 8px; } }
 @media (prefers-reduced-motion: reduce) { #pfight.pf-flat * { animation: none !important; transition: none !important; } }
+
+/* the page after a beaten guardian: what you carry out */
+.lairout { list-style: none; margin: 6px 0 12px; padding: 0; display: grid; gap: 6px; } .lairout li { padding: 8px 12px; border-radius: 9px; background: #fff6dc; color: #3a2414; }
+.encounter:has(.lairout) .btn { min-height: 44px; }

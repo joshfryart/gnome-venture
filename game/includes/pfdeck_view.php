@@ -551,7 +551,7 @@ function pfv_prefight_html(array $u, array $exp, array $c): string
         elseif (!$p['gear'] && !$auto) $bench .= pfv_pc($p, ['a' => 'tog', 'd' => pfv_desc($p, $p['out'] !== '' ? 'over the rarity cap' : ''), 'x' => ' data-on="' . ($p['on'] ? '1' : '0') . '"', 'cls' => $p['out'] !== '' ? 'out' : '']);
     }
     $F = pfv_foe_parts($c, $region, (float)(pf_stage_cfg(pf_stage($u))['foe_x'] ?? 1.0));
-    $hp = max(1, (int)$exp['hp']); $mx = max(1, (int)$exp['max_hp']);
+    $mx = max(1, (int)$exp['max_hp']); $hp = pf_learner_left((int)$u['id']) ? $mx : max(1, (int)$exp['hp']);   // the first fights start at full health (pfight_state)
     $enc = json_decode((string)($exp['encounter'] ?? ''), true);
     $away = is_array($enc) && fight_can_back_away($exp, $enc) ? '<form method="post">' . csrf_field() . '<input type="hidden" name="do" value="pfd_away"><button class="btn ghost" id="pfv-away">👣 Back away</button></form>' : '';
     $go = '<div class="actrow pfv-act"><a class="btn ghost" href="' . e(url('puzzlebox.php')) . '">🧩 Box</a>' . $away . '<form method="post" class="grow pfv-gof">' . csrf_field() . '<input type="hidden" name="do" value="pfv_go"><button class="btn primary" id="pfv-go">⚔️ Let’s fight</button></form></div>';

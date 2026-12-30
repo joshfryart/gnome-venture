@@ -252,12 +252,20 @@
     body.className = 'body b-stall' + (psel ? ' open' : '');
     keep(function () { body.replaceChildren(stall, mid, el('section', 'cuts', k ? cuts(k) : [])); });
   }
+  /** A polish is spent for good, so the first tap only asks. */
+  function twice(fn) {
+    return function (e) {
+      var b = e.currentTarget; if (b.classList.contains('sure')) return fn();
+      root.querySelectorAll('.cut.sure').forEach(function (o) { o.classList.remove('sure'); o.querySelector('.ask').remove(); });
+      b.classList.add('sure'); b.append(el('b', 'ask', 'Tap again'));
+    };
+  }
   function cuts(k) {
     var p = S.P[k], L = S.pol, out = [head(k)], list = el('div', 'scroll');
     var c = L.n ? L.cuts[k] || [] : [];
     c.forEach(function (m) {
       var cut = m === 'cut', f = cut ? ['Finer cut', 'From rank I to rank II. A third stronger.'] : D.fin[m];
-      list.append(btn('cut' + (cut ? ' fine' : ''), [cut ? rank(2) : img('pfight/parts/marks/mod-' + m + '.png'), el('span', '', [el('b', '', f[0]), el('span', '', f[1])])], function () { post('pb_polish', { offer: L.id, key: k, cut: m }, function (r) { if (r.ok) { say(r.msg); pop(k); } }); }));
+      list.append(btn('cut' + (cut ? ' fine' : ''), [cut ? rank(2) : img('pfight/parts/marks/mod-' + m + '.png'), el('span', '', [el('b', '', f[0]), el('span', '', f[1])])], twice(function () { post('pb_polish', { offer: L.id, key: k, cut: m }, function (r) { if (r.ok) { say(r.msg); pop(k); } }); })));
     });
     if (L.n && !c.length) list.append(el('p', 'hush', 'Nothing left to do on this one. It is perfect.'));
     if (!L.n) {   // nothing to use yet: what one could do for this piece
@@ -266,7 +274,7 @@
       if (p.rk < 2 && !p.held) list.append(el('p', 'could', [rank(2), el('span', '', [el('b', '', 'Finer cut. '), 'From rank I to rank II.'])]));
       Object.keys(D.fin).forEach(function (m) { if (m !== p.m && D.fin[m][2].indexOf(p.t) >= 0) list.append(el('p', 'could', [img('pfight/parts/marks/mod-' + m + '.png'), el('span', '', [el('b', '', D.fin[m][0] + '. '), D.fin[m][1]])])); });
     }
-    if (L.tok && p.tok) list.append(btn('cut token', [img('ico/ico-medal-gold.png'), el('span', '', [el('b', '', 'Rank-up token'), el('span', '', 'Rank ' + ROM[p.held || p.rk] + ' becomes rank ' + ROM[(p.held || p.rk) + 1] + '.')])], function () { post('pb_token', { key: k }, function (r) { if (r.ok) { say(r.msg); pop(k); } }); }));
+    if (L.tok && p.tok) list.append(btn('cut token', [img('ico/ico-medal-gold.png'), el('span', '', [el('b', '', 'Rank-up token'), el('span', '', 'Rank ' + ROM[p.held || p.rk] + ' becomes rank ' + ROM[(p.held || p.rk) + 1] + '.')])], twice(function () { post('pb_token', { key: k }, function (r) { if (r.ok) { say(r.msg); pop(k); } }); })));
     out.push(list);
     return out;
   }
