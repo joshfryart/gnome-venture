@@ -192,6 +192,7 @@ function town_rps_play(array $u, int $gameId, string $move): array
 /** This week's favour from an NPC to this gnome, or null if they don't know each other well enough yet. */
 function favour_offer(int $uid, array $npc, string $town): ?array
 {
+    if (rw_on()) return null;   // rework: one list of asks, "Folk need" (orders and errands, includes/folk5_view.php)
     require_once __DIR__ . '/friends.php';
     require_once __DIR__ . '/jobs.php';
     if (gclock_npc_away('n' . (int)$npc['id'])) return null;   // 2.6.28: away today: no favour
