@@ -16,6 +16,8 @@ declare(strict_types=1);
 
 /** Fixed routes may reach this level once world v2 is on (a band-top lair is 55, its path 53-57). Before: 40. */
 const WORLD_V2_ROUTE_CAP = 57;
+/** The same in the rework: the last lair is 100, its path 98-102. */
+const WORLD5_ROUTE_CAP = 102;
 
 /** Maplewold zone ladder (master doc 2.3), zone number => [min, max]. Zones 5 and 6 are new; the North stays zone 4. */
 const WORLD_V2_NA_ZONES = [1 => [1, 4], 2 => [4, 7], 3 => [7, 10], 4 => [11, 13], 5 => [8, 11], 6 => [12, 15]];
@@ -26,6 +28,12 @@ const WORLD_V2_DOORS = ['Granitegate' => 'seal', 'Den of the Great White Owl' =>
 function world_v2_on(): bool
 {
     return setting('world_v2_open') === '1';
+}
+
+/** The highest level a fixed route may have in this world. */
+function world_route_cap(): int
+{
+    return rw_on() ? WORLD5_ROUTE_CAP : (world_v2_on() ? WORLD_V2_ROUTE_CAP : 40);
 }
 
 /** [floor, top] of a region's band: the floor from REGION_LEVELS_V2, the top 10 above it (the Maplewold 1-15). */
@@ -258,6 +266,10 @@ function world_v2_add_place(string $code, string $zoneNum, string $kind, string 
  */
 function world_v2_door_refusal(int $uid, array $from, array $to): string
 {
+    if (rw_on()) {   // the three side doors wait for a lamp like the roads do
+        require_once __DIR__ . '/seals.php';
+        return seal_warden_message($uid, (int)$from['region_id'], (int)$to['region_id']);
+    }
     if (!world_v2_on() || (int)$from['region_id'] === (int)$to['region_id']) return '';
     $door = WORLD_V2_DOORS[(string)$from['name']] ?? '';
     if ($door === '') return '';
@@ -282,6 +294,7 @@ function world_v2_door_refusal(int $uid, array $from, array $to): string
 function world_v2_door_short(int $uid, array $from, array $to): array
 {
     if (world_v2_door_refusal($uid, $from, $to) === '') return ['', ''];
+    if (rw_on()) return ['seal', (string)(seal_warden_message_parts($uid, (int)$from['region_id'], (int)$to['region_id'])['short'] ?? '')];
     $door = WORLD_V2_DOORS[(string)$from['name']] ?? '';
     return match ($door) {
         'owl' => ['owl', 'Opens when the Great White Owl is beaten or charmed'],
