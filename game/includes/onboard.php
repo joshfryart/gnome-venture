@@ -152,9 +152,9 @@ function welcome5(array $u): void
         if (isset(HAT_COLORS[(string)($_POST['hat'] ?? '')])) $hat = (string)$_POST['hat'];
         if (isset(BEARD_COLORS[(string)($_POST['beard'] ?? '')])) $beard = (string)$_POST['beard'];
         require_once __DIR__ . '/moderation.php';
-        if ($name === '') $err = 'I have to put something. “Muddy Knees” is free.';
-        elseif (!preg_match("/^\\p{L}[\\p{L} '’.-]{0,23}$/u", $name)) $err = 'Letters, please, and no more than 24. My pen is small.';
-        elseif (blocked_word($name)) $err = 'I’m not writing that. Try another.';
+        if ($name === '') $err = 'I have to put something. “Muddy Knees” is free, or "Framblefloot Hamperwinkle".';
+        elseif (!preg_match("/^\\p{L}[\\p{L} '’.-]{0,24}$/u", $name)) $err = 'Letters, please, and no more than 25. My pen is small.';
+        elseif (blocked_word($name)) $err = 'I’m not writing that. Try another. That\'s a bad word';
         if ($err === '') {
             $village = (int)q_val("SELECT id FROM locations WHERE slug = 'v-na-1-1'") ?: (int)first_village(start_region_id());
             onboard_create($uid, $name, $hat, $beard, start_region_id(), $village, $name . '’s Garden', 1);
@@ -191,9 +191,8 @@ function welcome5(array $u): void
     <div class="w5gnome"><?= gnome25_avatar($me, 264) ?: gnome_avatar($me, 264) ?></div>
     <div class="w5panel">
       <div class="w5wren"><img src="<?= e(url('assets/img/welcome/wren-portrait.png')) ?>" width="56" height="56" alt="Wren"><div>
-        <p>“You’re awake! Nobody has slept in that toadstool for years. I’d started keeping hats in it.”</p><p>“I’m Wren. I’m writing the book of how the Hollow gets mended. What’s your name?”</p></div></div>
-      <?php if ($err !== ''): ?><p class="w5err" role="alert"><?= e($err) ?></p><?php endif; ?>
-      <div class="w5name"><input name="gnome_name" value="<?= e($name) ?>" maxlength="24" aria-label="Your name" autocomplete="off" spellcheck="false" enterkeyhint="done">
+        <p>“You’re awake! Nobody has slept in that toadstool for years. I’ll have to move all my hats I've been keeping in it, you can take one!.”</p><p>“I’m Wren. I'm trying to figure out what happened, but theres been so much to repair.. not to mention the creatures started acting mean!   What’s your name?”</p><?php if ($err !== ''): ?><p class="w5err" role="alert"><?= e($err) ?></p><?php endif; ?></div></div>
+      <div class="w5name"><input name="gnome_name" value="<?= e($name) ?>" maxlength="25" aria-label="Your name" autocomplete="off" spellcheck="false" enterkeyhint="done">
         <button type="button" id="w5dice" aria-label="Pick one for me" title="Pick one for me" data-first="<?= e((string)json_encode(ONBOARD_FIRST)) ?>" data-last="<?= e((string)json_encode(ONBOARD_LAST)) ?>">🎲</button></div>
       <?= $dots('hat', 'Hat', HAT_COLORS, $hat) . $dots('beard', 'Beard', BEARD_COLORS, $beard) ?>
       <div class="w5end"><button class="t5-btn" name="do" value="new">Off we go</button><button class="w5skip" name="do" value="known" title="Starts you on day 2, with the first roof mended and a hatchet.">I know my way around</button></div>

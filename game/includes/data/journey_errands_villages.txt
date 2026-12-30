@@ -99,7 +99,7 @@ S|ca-v23-orchiddell|visit|giver|1|-|Come back when the bees have had time to thi
 # Stonethorpe (v-ca-4-1, spring, Smokecap Volcanoes; off Larkbrook). Broken in the picture: the pools silted, no steam.
 Q|ca-v41-stonethorpe|CA|4|deliver|spring|regular@zone:4|once|24|c=220,xp=300,fp=2|page=stonethorpe-ash-book,title=Bucket Carrier|Ash for the Beds|The pools at Stonethorpe are full to the lip with fine grey ash off the mountain. Fennel Fiddlewood digs out a bucket a day and gives it to anyone who passes, because ash grows beans. Nobody much passes. Hazel Dewdrop sits on the edge of the empty pool in a towel and says the steam will come, and that it is a nice towel in the meantime.|The pool runs clear and the steam comes up at first light, as Hazel Dewdrop said it would. Folk from the two stops below come up the road with empty buckets and stay for the bath. Fennel Fiddlewood gives away ash, beans and towels till dark and is very happy. The towels will want counting.
 S|ca-v41-stonethorpe|act|chores|1|-|Lend a hand at the spring: dig one pool clear of ash. It fills two buckets.
-S|ca-v41-stonethorpe|deliver|item:ash-bucket:2,from:giver,to:stop*2|1|-|Carry the 2 buckets of ash down the mountain to 2 other stops. Their beds will want it.
+S|ca-v41-stonethorpe|deliver|item:ash-bucket:2,from:giver,to:stop|1|-|Carry the 2 buckets of ash down the mountain to Flintcove. Their beds will want it.
 S|ca-v41-stonethorpe|plant|crop:black-bean/corn:3|1|-|Grow black beans or corn and harvest 3. A pinch of the ash in the bed does no harm.
 S|ca-v41-stonethorpe|deliver|item:black-bean/corn:3,to:giver|1|-|Bring the 3 back up to Stonethorpe, for the pot.
 S|ca-v41-stonethorpe|act|soak|1|-|Take a long soak in the clear pool. Hazel Dewdrop will move up.
@@ -125,8 +125,8 @@ S|nwe-v22-fernden|act|firewood|1|-|Collect firewood. A pudding boils a long time
 Q|nwe-v23-hazelmere|NWE|2|lost|orchard|regular@zone:2|once|19|c=200,xp=280,fp=2|page=hazelmere-score-book,title=Conker Judge|The Conker Final|In the press-house at Hazelmere two conkers hang on one nail, each on its string. Rue Oakenpot says they are the two finalists of the last Hazelmere conker match, which stood at three all when the lamps went out and everyone went home. One was Rue's grandmother's. The other belonged to a miller from Windburrow, and so does the title, Rue says, until somebody plays it off.|Rue Oakenpot's grandmother's conker wins at the fourth strike. The miller's goes to powder, and the miller cheers louder than anyone, being free of it at last. Sorrel Tumblethorn has already picked a bucket of new conkers for next year. The winner goes back on the nail, alone, with the date under it.
 S|nwe-v23-hazelmere|talk|Rue Oakenpot|1|-|Ask Rue Oakenpot to see the score book. Three all. The last line says "light stopped play".
 S|nwe-v23-hazelmere|deliver|item:timber-plank:2,to:giver|1|-|Bring 2 Timber Planks for a stile over the hedge. A match needs a crowd, and the crowd needs a way in.
-S|nwe-v23-hazelmere|find|the miller of Windburrow|1|-|Find the miller at Windburrow. The family has been champion ever since without playing, and is tired of it.
-S|nwe-v23-hazelmere|escort|who:the miller of Windburrow,from:stop,to:giver|1|-|Walk the miller to Hazelmere. It is two stretches and one stile.
+S|nwe-v23-hazelmere|find|the miller of Windburrow,at:v-nwe-1-2|1|-|Find the miller at Windburrow. The family has been champion ever since without playing, and is tired of it.
+S|nwe-v23-hazelmere|escort|who:the miller of Windburrow,from:v-nwe-1-2,to:giver|1|-|Walk the miller to Hazelmere. It is two stretches and one stile.
 S|nwe-v23-hazelmere|act|judge the conker final|1|-|Judge the final. Stand well back. Count aloud.
 
 # Froststead (v-nwe-4-1, workshop, The Long Night Fells; off Windbottom). Broken in the picture: tools and work left in the yard.

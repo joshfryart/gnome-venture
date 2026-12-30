@@ -16,7 +16,7 @@ if (is_post()) {
     csrf_check();
     $name = trim(preg_replace('/\s+/u', ' ', (string)($_POST['gnome_name'] ?? '')));
     $hat = (string)($_POST['hat'] ?? ''); $beard = (string)($_POST['beard'] ?? '');
-    if (!preg_match("/^\\p{L}[\\p{L} '’.-]{1,23}$/u", $name)) $errors[] = 'Gnome names need 2–24 letters. Spaces, apostrophes and hyphens are fine too.';
+    if (!preg_match("/^\\p{L}[\\p{L} '’.-]{1,24}$/u", $name)) $errors[] = 'Gnome names need 2–25 letters. Spaces, apostrophes and hyphens are fine too.';
     require_once __DIR__ . '/includes/moderation.php';
     if ($name !== '' && blocked_word($name)) $errors[] = 'Please pick a friendlier name.';
     if (!isset(HAT_COLORS[$hat])) $errors[] = 'Pick a hat colour.';
@@ -42,7 +42,7 @@ page_header('Make your gnome');
     <div class="avatarcol"><?= gnome_avatar_pals($preview, 120) ?></div>
     <div>
       <label>Your gnome’s name
-        <input name="gnome_name" value="<?= e($name) ?>" required maxlength="24" placeholder="e.g. Bramble Puddlefoot" autocomplete="off"></label>
+        <input name="gnome_name" value="<?= e($name) ?>" required maxlength="25" placeholder="e.g. Bramble Puddlefoot" autocomplete="off"></label>
       <p class="help"><?= rw_on() ? 'This is what folk will call you.' : 'This is the name other players and NPCs will see. Your log-in name stays private.' ?></p>
       <fieldset class="swatches"><legend>Hat</legend>
         <?php foreach (HAT_COLORS as $c => $label): ?>

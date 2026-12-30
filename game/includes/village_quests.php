@@ -244,6 +244,7 @@ function village_quest_at(array $u, array $q, string $where, array $seen = []): 
     $loc = village_quest_loc($q);
     if (!$here || !$loc) return false;
     $where = (string)preg_replace('/\*\d+$/', '', $where);
+    if (str_starts_with($where, 'v-')) return (string)$here['slug'] === $where;   // a named village
     if ($where === 'off') {
         require_once __DIR__ . '/roads.php';
         return (int)$here['region_id'] === (int)$loc['region_id'] && !in_array($here['kind'], ['market', 'hub'], true) && !on_road((int)$here['id']);
@@ -257,6 +258,7 @@ function village_quest_where_text(array $q, string $where): string
     $loc = village_quest_loc($q);
     $where = (string)preg_replace('/\*\d+$/', '', $where);
     if ($where === 'off') return 'a place off the road in ' . ($loc['region'] ?? 'the area');
+    if (str_starts_with($where, 'v-')) return (string)(q_val('SELECT name FROM locations WHERE slug = ?', [$where]) ?: 'the village');
     if ($where === 'stop') return implode(' or ', array_column(village_quest_stops($q), 'name'));
     return (string)($loc['name'] ?? 'the village');
 }
@@ -317,7 +319,9 @@ function village_quest_part_eval(array $u, array $q, array $part, int $prog, arr
                 try { $n = (int)q_val("SELECT COUNT(DISTINCT slug) FROM trail_sight_first WHERE user_id = ? AND slug IN ($in)", array_merge([$uid], $sights)); } catch (Throwable $e) { $n = 0; }
                 return ['now' => $n, 'goal' => min(max(1, $qty), count($sights)), 'auto' => true, 'why' => 'Use them on the Trail: ' . str_replace('/', ', ', $spec) . '.'] + $out;
             }
-            return ['button' => $atGiver ? '🔎 Look for ' . village_quest_who($spec) : '', 'why' => $atGiver ? '' : $goTo] + $out;
+            [$who, $where] = explode(',at:', $spec) + [1 => 'giver'];
+            $at = village_quest_at($u, $q, $where);
+            return ['button' => $at ? '🔎 Look for ' . village_quest_who($who) : '', 'why' => $at ? '' : 'Go to ' . village_quest_where_text($q, $where) . ' first.'] + $out;
         case 'escort':
             $who = village_quest_who((string)($sp['who'] ?? 'them'));
             if ($row['state'] !== 'met') {
@@ -581,16 +585,46 @@ function village_quests_standing_errands(int $uid, int $rid): int
 /** The quest card of a village (its Here page and place list). '' when it has none or the setting is off. $back: the page to come back to. */
 function village_quest_card_html(array $u, array $loc, string $back = 'here.php'): string
 {
-    if (!village_quests_on() || ($loc['kind'] ?? '') !== 'village') return '';
+    if (!village_quests_on()) return '';
+    return (($loc['kind'] ?? '') === 'village' ? village_quest_own_card_html($u, $loc, $back) : '') . village_quest_away_html($u, $loc, $back);
+}
+
+/** The steps of other villages' quests that are done at this place (meet the miller at Windburrow, hand the ash over): one small card each, with its button. '' when none. */
+function village_quest_away_html(array $u, array $loc, string $back): string
+{
+    try { $ids = q('SELECT quest FROM user_village_quests WHERE user_id = ? AND done_at IS NULL ORDER BY started_at', [(int)$u['id']])->fetchAll(PDO::FETCH_COLUMN); } catch (Throwable $e) { return ''; }   // before Upgrade database
+    $h = '';
+    foreach ($ids as $id) {
+        $q = village_quests()[$id] ?? null;
+        if (!$q || !($home = village_quest_loc($q)) || (int)$home['id'] === (int)$loc['id']) continue;
+        $ev = village_quest_state($u, $q)['eval'];
+        if (!$ev || ($ev['button'] === '' && ($ev['alt']['button'] ?? '') === '')) continue;
+        $h .= '<div class="box vquest vquest--away"><h3>📜 ' . e($q['title']) . '</h3><p class="vquest__step"><b>Step ' . ($ev['i'] + 1) . ' of ' . count($q['steps']) . '</b> · ' . e($ev['label']) . '</p>'
+            . ($ev['goal'] > 1 ? '<p class="help">' . (int)min($ev['now'], $ev['goal']) . ' of ' . (int)$ev['goal'] . '</p>' : '')
+            . ($ev['button'] !== '' ? village_quest_form($q, $back, 'step', $ev['button']) : '')
+            . (($ev['alt']['button'] ?? '') !== '' ? village_quest_form($q, $back, 'step', $ev['alt']['button'], '<input type="hidden" name="which" value="alt">') : '') . '</div>';
+    }
+    return $h;
+}
+
+/** One button of a quest card. */
+function village_quest_form(array $q, string $back, string $do, string $label, string $extra = ''): string
+{
+    return '<form method="post" action="' . e(url('sidequest.php')) . '" class="inline">' . csrf_field()
+        . '<input type="hidden" name="do" value="' . e($do) . '"><input type="hidden" name="quest" value="' . e($q['id']) . '"><input type="hidden" name="back" value="' . e($back) . '">' . $extra
+        . '<button class="btn small">' . e($label) . '</button></form>';
+}
+
+/** The card of the village's own quest. */
+function village_quest_own_card_html(array $u, array $loc, string $back): string
+{
     $q = village_quest_for_loc((int)$loc['id']);
     if (!$q) return '';
     village_quests_ensure_pages();
     $st = village_quest_state($u, $q);
     if (rw_on() && in_array($st['state'], ['open', 'locked'], true) && ($p = mend_place($loc)) && !in_array('build', mend_done((int)$u['id'], $loc, $p), true)) return '';   // nobody asks for a seat by the fire while the roof is down
     $title = '<h3>📜 ' . e($q['title']) . '</h3>';
-    $form = fn(string $do, string $label, string $extra = '') => '<form method="post" action="' . e(url('sidequest.php')) . '" class="inline">' . csrf_field()
-        . '<input type="hidden" name="do" value="' . e($do) . '"><input type="hidden" name="quest" value="' . e($q['id']) . '"><input type="hidden" name="back" value="' . e($back) . '">' . $extra
-        . '<button class="btn small">' . e($label) . '</button></form>';
+    $form = fn(string $do, string $label, string $extra = '') => village_quest_form($q, $back, $do, $label, $extra);
     switch ($st['state']) {
         case 'locked':
             $zone = (string)q_val('SELECT name FROM zones WHERE id = ?', [(int)$loc['zone_id']]);
@@ -631,9 +665,10 @@ function village_quests_errands_html(array $u): string
         if (!$q || !($loc = village_quest_loc($q))) continue;
         $st = village_quest_state($u, $q);
         $next = $st['state'] === 'ready' ? 'Go back to ' . $loc['name'] . ' and finish it.' : ($st['eval']['label'] ?? '');
+        $why = (string)($st['eval']['why'] ?? '');
         $n = $st['state'] === 'ready' ? count($q['steps']) : (int)($st['eval']['i'] ?? 0) + 1;
         $h .= '<li class="vquest-row">📜 <b>' . e($q['title']) . '</b> <span class="tag">at ' . e($loc['name']) . '</span> <small class="muted">Step ' . $n . ' of ' . count($q['steps']) . '</small>'
-            . '<br><small class="muted">Next: ' . e($next) . '</small></li>';
+            . '<br><small class="muted">Next: ' . e($next) . '</small>' . ($why !== '' ? '<br><small class="muted">' . e($why) . '</small>' : '') . '</li>';
     }
     return $h;
 }

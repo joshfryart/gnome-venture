@@ -46,8 +46,8 @@ if (is_post()) {
         $name = trim(preg_replace('/\s+/u', ' ', (string)($_POST['gnome_name'] ?? '')));
         $hat = (string)($_POST['hat'] ?? '');
         $beard = (string)($_POST['beard'] ?? '');
-        if (!preg_match("/^\\p{L}[\\p{L} '’.-]{1,23}$/u", $name)) {
-            $errors[] = 'Gnome names need 2–24 letters. Spaces, apostrophes and hyphens are fine too.';
+        if (!preg_match("/^\\p{L}[\\p{L} '’.-]{1,24}$/u", $name)) {
+            $errors[] = 'Gnome names need 2–25 letters. Spaces, apostrophes and hyphens are fine too.';
         }
         require_once __DIR__ . '/includes/moderation.php';
         if ($name !== '' && blocked_word($name)) $errors[] = 'Please pick a friendlier name.';
@@ -162,7 +162,7 @@ page_header('Welcome to the Hollow');
       <img class="pxl wstagebg" src="<?= e(url('assets/img/welcome/stage-backdrop.png')) ?>" width="380" height="230" alt="">
       <div class="wgnome"><?php require_once __DIR__ . '/includes/gnome25.php'; ?><?= gnome25_avatar($preview, 160) ?: gnome_avatar($preview, 160) ?></div>
     </div>
-    <input class="wname" name="gnome_name" value="<?= e($wf['name']) ?>" required maxlength="24" placeholder="Your gnome’s name, e.g. Bramble Puddlefoot" aria-label="Your gnome’s name" autocomplete="off">
+    <input class="wname" name="gnome_name" value="<?= e($wf['name']) ?>" required maxlength="25" placeholder="Your gnome’s name, e.g. Bramble Puddlefoot" aria-label="Your gnome’s name" autocomplete="off">
     <fieldset class="wrow"><legend class="sr">Hat colour</legend>
       <span class="rowico" aria-hidden="true">🎩</span>
       <?php foreach (HAT_COLORS as $c => $label): echo swatch_tile('hat', $c, $c, $label . ' hat', $wf['hat'] === $c, 'hat'); endforeach; ?>
