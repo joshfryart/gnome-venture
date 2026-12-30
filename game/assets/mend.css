@@ -101,7 +101,7 @@ body.dock-side .heremend .hubscene { display: block; margin: 0; padding: 0; bord
 .mp-own.mp-n0 .back, .mp-filter .back { filter: grayscale(.85) sepia(.25) brightness(.58) contrast(1.08); }
 .mp-own.mp-n1 .back { filter: grayscale(.62) sepia(.22) brightness(.62); }
 .mp-own.mp-n2 .back { filter: grayscale(.4) sepia(.15) brightness(.76); }
-.mp-own.mp-n3 .back { filter: grayscale(.18) brightness(.9); }
+.mp-own.mp-n3 .back { filter: grayscale(.3) sepia(.1) brightness(.74); }   /* all but the lamp */
 .mcord { fill: none; stroke: #2a1a10; stroke-width: 1.4; }
 .mbulb { fill: #ffe08a; stroke: #6b3d0c; stroke-width: 1; }
 .mglow { mix-blend-mode: soft-light; }
@@ -187,7 +187,7 @@ body.dock-side dialog.mendfx:modal { left: 0; width: 100vw; max-width: none; }
 .mendfx.is-new .mf-halo { animation: mhalo 1.9s ease-out forwards; }
 @keyframes mhalo { 0% { opacity: 0; } 18% { opacity: 1; } 100% { opacity: 0; scale: 40; } }
 .mf-dust { pointer-events: none; }
-.mf-title { position: absolute; left: 50%; top: 16px; translate: -50% -140px; display: flex; align-items: center; gap: 12px; padding: 9px 22px 10px; max-width: calc(100% - 32px); color: #fff3d6; font-size: 23px; font-weight: 800; line-height: 1.1; background: linear-gradient(var(--mw2), var(--mw)); border: 3px solid var(--mw3); border-radius: 9px; box-shadow: inset 0 2px 0 rgba(255, 220, 160, .35), 0 5px 0 rgba(20, 10, 4, .6); }
+.mf-title { position: absolute; left: 50%; top: 16px; translate: -50% -140px; display: flex; align-items: center; gap: 12px; padding: 9px 22px 10px; width: max-content; max-width: calc(100% - 32px); color: #fff3d6; text-wrap: balance; font-size: 23px; font-weight: 800; line-height: 1.1; background: linear-gradient(var(--mw2), var(--mw)); border: 3px solid var(--mw3); border-radius: 9px; box-shadow: inset 0 2px 0 rgba(255, 220, 160, .35), 0 5px 0 rgba(20, 10, 4, .6); }
 .mendfx.is-title .mf-title { translate: -50% 0; transition: translate .7s cubic-bezier(.3, 1.5, .5, 1); }
 .mf-rays { position: absolute; left: var(--fx); top: var(--fy); width: 0; height: 0; opacity: 0; transition: opacity 1.4s; }
 .mf-rays::before { content: ''; position: absolute; left: -110vmax; top: -110vmax; width: 220vmax; height: 220vmax; background: repeating-conic-gradient(rgba(255, 225, 150, .34) 0 7deg, transparent 7deg 20deg); -webkit-mask: radial-gradient(circle, #000 0, transparent 62%); mask: radial-gradient(circle, #000 0, transparent 62%); animation: mspin 40s linear infinite; }

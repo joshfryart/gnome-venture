@@ -125,7 +125,7 @@ function mend_pic_svg(int $uid, array $loc, array $p, string $cls = ''): string
 function mend_focus(int $uid, array $loc, array $p, string $key): array
 {
     $b = mend_scene($uid, $loc, $p)['box'];
-    $y = ['clear' => .5, 'build' => .4, 'stock' => .98, 'home' => .8][$key] ?? .5;
+    $y = ['clear' => .5, 'build' => .4, 'stock' => .98, 'home' => .8, 'lamp' => .25][$key] ?? .5;
     return [round(($b[0] + $b[2]) / 9.6, 1), round(($b[1] + ($b[3] - $b[1]) * $y) / 2.7, 1)];
 }
 
@@ -536,12 +536,13 @@ function mend_change(array $u, array $loc, array $p, array $r, string $from, int
         if ($find && str_starts_with($x, '🔎')) {
             $it = q_one('SELECT * FROM items WHERE slug = ?', [explode(':', $find[1] . ':')[1]]);
             $rows .= '<li class="mr-find"><span class="mu-i">' . ($it ? item_icon($it, 'md') : '🔎') . '</span><p><b>Under the rubble</b>' . e($find[2]) . '</p></li>';
-        } elseif (!preg_match('/^(🌟|💛|🎁|🧺|📦)/u', $x)) $lines[] = trim((string)preg_replace(['/^[^\p{L}\p{N}“"]+/u', '/\s*\+[\d,]+ XP\.?/u'], '', $x));   // the XP has its own line
+        } elseif (!preg_match('/^(🌟|💛|🎁|🧺|📦)/u', $x)) $lines[] = trim((string)preg_replace(['/\p{Extended_Pictographic}\x{FE0F}?\s*/u', '/\s*\+[\d,]+ XP\.?/u'], '', $x));   // the XP has its own line
     }
+    if ($lamp) $lines = [];   // the title says it
     foreach ($r['unlocks'] as [$kind, $ref, $line]) $rows .= '<li><span class="mu-i">' . mend_unlock_pic((string)$kind, (string)$ref) . '</span><p>' . e((string)$line) . '</p></li>';
     $now = mend_region_pct($uid, $p['code']);
     $more = (bool)array_filter($m['steps'], fn(array $s): bool => $s['ready'] && $s['to'] === null) && (int)$u['location_id'] === (int)$loc['id'];
-    return ['from' => $from, 'to' => mend_pic_svg($uid, $loc, $p), 'focus' => $great ? [50, 45] : mend_focus($uid, $loc, $p, $r['step']), 'title' => $title, 'big' => $lamp || $m['finished'], 'lamp' => $lamp,
+    return ['from' => $from, 'to' => mend_pic_svg($uid, $loc, $p), 'focus' => mend_focus($uid, $loc, $p, $lamp ? 'lamp' : $r['step']), 'title' => $title, 'big' => $lamp || $m['finished'], 'lamp' => $lamp,
         'door' => (string)($r['door'] ?? '') === '' ? '' : '<span class="mface">' . mend_folk_pic($h['art'], $h['name']) . '</span><blockquote>' . e($r['door']) . '</blockquote><cite>' . e($h['name']) . '</cite>',
         'html' => '<div>' . mend_lanterns($m, $p) . '</div><h2>' . e($title) . '</h2>' . ($lines ? '<p class="mr-lines">' . e(implode(' ', $lines)) . '</p>' : '') . ($rows !== '' ? '<ul class="mr-list">' . $rows . '</ul>' : '')
             . '<div class="mr-region">' . mend_ring($now, 'is-grow') . '<p><b>+' . number_format($r['xp']) . ' XP</b><span>' . e(ucfirst(mend_region_name($p['code']))) . ' ' . $now . '% mended</span></p></div>',
