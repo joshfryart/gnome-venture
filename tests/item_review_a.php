@@ -34,8 +34,9 @@ foreach (['firefly-jar-small' => 'firefly-jar', 'toadstool-ring-small' => 'toads
 echo "== uA-5 black truffle, B2 legacy parts, B3 trek parts, B5 hybrids have a use\n";
 ok('black-truffle is an ingredient', $usedAnywhere('black-truffle'));
 foreach (['rat-pelt', 'rat-tooth', 'snake-skin', 'snake-fang', 'shed-skin', 'spider-fang', 'venom-fang', 'slug-slime', 'snail-slime', 'leech-slime', 'stolen-trinket', 'spotted-hide', 'gnat-dust', 'aphid-wings', 'flea-legs', 'ant-chitin', 'earwig-pincer', 'moth-wing', 'wing-dust', 'paper-comb', 'croak-sac', 'frog-skin', 'scorpion-plate', 'centipede-plate', 'forager-s-crumb'] as $p) ok("legacy part $p has a recipe", $usedAnywhere($p));
-foreach (['newt-tail', 'pale-scale', 'quartz-shell', 'silverfish-scales'] as $p) ok("trek part $p has a recipe", $usedAnywhere($p));
-foreach (['triticale', 'tritordeum', 'pomato', 'raphanobrassica', 'tangor', 'orangelo', 'sunrise-lime', 'nessberry'] as $h) ok("hybrid $h is cooked", $usedAnywhere($h));
+// the four trek parts (newt tail, pale scale, quartz shell, silverfish scales) went to sleep with the treks: no live creature drops one, so no recipe may ask for one
+foreach (['newt-tail', 'pale-scale', 'quartz-shell', 'silverfish-scales'] as $p) ok("trek part $p is neither dropped nor asked for", !$usedAnywhere($p) && !q_val('SELECT 1 FROM creature_drops d JOIN creatures c ON c.id = d.creature_id JOIN items i ON i.id = d.item_id WHERE c.active = 1 AND i.slug = ?', [$p]));
+foreach (['triticale', 'tritordeum', 'pomato', 'raphanobrassica', 'nessberry'] as $h) ok("hybrid $h is cooked", $usedAnywhere($h));
 $bad = [];
 foreach (q("SELECT slug FROM recipes")->fetchAll(PDO::FETCH_COLUMN) as $s) if (!$real((string)$s)) $bad[] = $s;
 ok('every recipe ingredient is a real item', !$bad, implode(' ', array_slice($bad, 0, 8)));

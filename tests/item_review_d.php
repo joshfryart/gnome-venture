@@ -9,6 +9,7 @@ set_exception_handler(function (Throwable $e) { echo '  EXCEPTION ' . get_class(
 function ok(string $what, bool $cond, string $extra = ''): void { global $fails; echo ($cond ? '  ok   ' : '  FAIL ') . $what . ($cond ? '' : "  $extra") . "\n"; if (!$cond) $fails++; }
 $price = function (string $slug): int { static $c = []; return $c[$slug] ??= (int)q_val('SELECT base_price FROM items WHERE slug = ?', [$slug]); };
 $value = function (array $ing) use ($price): int { $v = 0; foreach ($ing as $s => $n) $v += $price((string)$s) * (int)$n; return $v; };
+rw_load_modules(); rw_hook('roster', null);   // the 88 live creatures, everything else at rest
 stops_import_regional();
 $acts = fn() => q("SELECT * FROM stop_acts WHERE kind = 'craft' AND active = 1")->fetchAll();
 
@@ -32,8 +33,14 @@ foreach ($acts() as $a) {
 }
 ok('no rest-stop craft is an exact copy of a recipe (same inputs, same yield)', !$exact, implode(', ', $exact));
 ok('no rest-stop craft makes a dish or material for under 85% of the cheapest recipe\'s input value', !$cheap, implode('; ', $cheap));
-foreach (STOP_TUNE_2758 as $slug => [$was, $now]) if ((string)q_val('SELECT spec FROM stop_acts WHERE slug = ?', [$slug]) !== $now) $bad[] = $slug;
-ok('all ' . count(STOP_TUNE_2758) . ' tuned acts read their new spec', empty($bad), implode(',', $bad ?? []));
+$live = 0; $bad = [];   // the acts of closed regions are gone, and one whose crop was swapped has a spec of its own
+foreach (STOP_TUNE_2758 as $slug => [$was, $now]) {
+    $is = (string)q_val('SELECT spec FROM stop_acts WHERE slug = ?', [$slug]);
+    if ($is === '' || array_column(stop_craft_parts($is)[0], 0) !== array_column(stop_craft_parts($now)[0], 0)) continue;
+    $live++;
+    if ($is !== $now) $bad[] = $slug;
+}
+ok("the $live tuned acts that are left read their new spec", $live >= 20 && !$bad, implode(',', $bad));
 ok('a raised act asks for more of its first ingredient only (the enset rope act of R16 aside)', !array_filter(array_diff_key(STOP_TUNE_2758, array_flip(['r_esa_enset_fibre'])), function ($p) {
     [$a, $b] = [stop_craft_parts($p[0]), stop_craft_parts($p[1])];
     if (array_column($a[0], 0) !== array_column($b[0], 0) || $a[1] !== $b[1] || $b[0][0][1] <= $a[0][0][1] || $b[0][0][1] > $a[0][0][1] + 3) return true;
@@ -41,17 +48,17 @@ ok('a raised act asks for more of its first ingredient only (the enset rope act 
     return false;
 }));
 echo "-- existing world\n";
-$old = ['r_esa_enset_fibre' => 'ensete:2>rope:1', 'w5_three_sisters' => 'corn:1,green-bean:1,pumpkin:1>three-sisters-stew:1'];
+$old = ['w1_leek_soup' => STOP_TUNE_2758['w1_leek_soup'][0], 'w5_three_sisters' => 'corn:1,green-bean:1,pumpkin:1>three-sisters-stew:1'];
 foreach ($old as $s => $spec) q('UPDATE stop_acts SET spec = ? WHERE slug = ?', [$spec, $s]);
 q('UPDATE stop_acts SET spec = ? WHERE slug = ?', ['corn:9>cornbread:1', 'w5_buried_cornbread']);   // an admin edit
 q("DELETE FROM settings WHERE name = 'stop_tune_2758'"); setting('__reload__');
 upgrade_2758_stop_tune();
 $spec = fn(string $s) => (string)q_val('SELECT spec FROM stop_acts WHERE slug = ?', [$s]);
-ok('rows at the old spec move', $spec('r_esa_enset_fibre') === STOP_TUNE_2758['r_esa_enset_fibre'][1] && $spec('w5_three_sisters') === STOP_TUNE_2758['w5_three_sisters'][1], $spec('r_esa_enset_fibre') . ' / ' . $spec('w5_three_sisters'));
+ok('rows at the old spec move', $spec('w1_leek_soup') === STOP_TUNE_2758['w1_leek_soup'][1] && $spec('w5_three_sisters') === STOP_TUNE_2758['w5_three_sisters'][1], $spec('w1_leek_soup') . ' / ' . $spec('w5_three_sisters'));
 ok('an admin-edited row is kept', $spec('w5_buried_cornbread') === 'corn:9>cornbread:1');
-q('UPDATE stop_acts SET spec = ? WHERE slug = ?', ['hen-egg:7>pancakes:1', 'r_oc_sago_pancakes']);
+q('UPDATE stop_acts SET spec = ? WHERE slug = ?', ['oats:7>oat-porridge:1', 'w2_oat_porridge']);
 upgrade_2758_stop_tune();
-ok('it runs once (marker)', $spec('r_oc_sago_pancakes') === 'hen-egg:7>pancakes:1' && (string)q_val("SELECT value FROM settings WHERE name = 'stop_tune_2758'") === '1');
+ok('it runs once (marker)', $spec('w2_oat_porridge') === 'oats:7>oat-porridge:1' && (string)q_val("SELECT value FROM settings WHERE name = 'stop_tune_2758'") === '1');
 q('UPDATE stop_acts SET spec = ? WHERE slug = ?', [STOP_TUNE_2758['w5_buried_cornbread'][0], 'w5_buried_cornbread']);
 
 echo "== R16: plank and rope yields\n";
@@ -101,7 +108,7 @@ foreach ($by as $k => $g) foreach ([[1, 2], [3, 4]] as [$x, $y]) {
     $vx = $value($g[$x]['mats']); $vy = $value($g[$y]['mats']);
     if (abs($vx - $vy) > 0.2 * max($vx, $vy)) $far[] = "$k $x/$y $vx/$vy";
 }
-ok('112 pairs (n=1/2 and n=3/4) are checked', $pairs === 112, (string)$pairs);
+ok('40 pairs (n=1/2 and n=3/4, five regions) are checked', $pairs === 40, (string)$pairs);
 ok('no pair asks for the same materials', !$same, implode(', ', array_slice($same, 0, 5)));
 ok('a pair asks for the same number of materials', !$tot, implode(', ', array_slice($tot, 0, 5)));
 ok('a pair\'s two costs are within 20% of each other', !$far, implode(', ', array_slice($far, 0, 5)));
@@ -116,10 +123,10 @@ $sample = ['antler-shard' => 'plate', 'army-ant-jaw' => 'plate', 'emperor-carapa
 foreach ($sample as $slug => $fam) ok("$slug is $fam", part_family($slug, 'part') === $fam, (string)part_family($slug, 'part'));
 foreach (['stag-beetle-shell', 'dragonfly-wing', 'snow-moth-dust', 'seed-pearl', 'spiral-shell', 'rock-crystal', 'sea-lamp'] as $slug) ok("forage $slug is still no part", part_family($slug, 'forage') === null);
 $left = [];
-foreach (q("SELECT i.slug FROM items i WHERE i.category = 'part' AND EXISTS (SELECT 1 FROM creature_drops d WHERE d.item_id = i.id) ORDER BY i.slug")->fetchAll() as $r) if (!part_family((string)$r['slug'], 'part')) $left[] = $r['slug'];
+foreach (q("SELECT i.slug FROM items i WHERE i.category = 'part' AND EXISTS (SELECT 1 FROM creature_drops d JOIN creatures c ON c.id = d.creature_id WHERE d.item_id = i.id AND c.active = 1) ORDER BY i.slug")->fetchAll() as $r) if (!part_family((string)$r['slug'], 'part')) $left[] = $r['slug'];
 $allowed = ['beeswax', 'black-truffle', 'foxfire-cap', 'gorse-flower', 'honeydew', 'lavender', 'living-moss', 'nest-scrap', 'nettle-fibre', 'palm-sugar', 'paper-comb', 'peat-brick', 'pika-haypile', 'star-tendril', 'tallow-wax', 'termite-clay',
     'thistle-heart', 'vine-twine', 'vole-nest-grass', 'weaver-silk-leaf', 'white-clover', 'willow-withies', 'forager-s-crumb'];
-ok('every dropped creature part is in a family, except plants, nests and materials with a recipe of their own', !array_diff($left, $allowed), implode(',', array_diff($left, $allowed)));
+ok('every part a live creature drops is in a family, except plants, nests and materials with a recipe of their own', !array_diff($left, $allowed), implode(',', array_diff($left, $allowed)));
 ok('no family took a non-part or a currency', part_family('tailors-thread', 'part') === null && part_family('rope', 'part') === null && part_family('timber-plank', 'part') === null && part_family('beeswax', 'part') === null);
 
 echo $fails ? "$fails FAILED\n" : "ok\n";

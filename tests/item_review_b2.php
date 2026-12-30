@@ -70,17 +70,12 @@ foreach (['rock-garden-cut' => 'rock-garden', 'grand-healing-elixir-cut' => 'gra
     ok("$rs exists, takes cut-edelweiss, makes $out", $r && isset($ing['cut-edelweiss']) && !isset($ing['edelweiss']) && (int)$r['output_item_id'] === $iid($out));
 }
 
-echo "== R4 the three stop crafts make the dedicated item\n";
-$want = ['r_wca_egusi_soup' => 'egusi-soup', 'r_ee_buckwheat_kasha' => 'buckwheat-kasha', 'r_wca_roselle_cordial' => 'hibiscus-cordial'];
-foreach ($want as $s => $o) { $sp = (string)q_val('SELECT spec FROM stop_acts WHERE slug = ?', [$s]); ok("$s makes $o", str_ends_with($sp, '>' . $o . ':1') && $iid($o) > 0, $sp); }
-q('UPDATE stop_acts SET spec = ? WHERE slug = ?', ['egusi:2,okra:2>garden-vegetable-soup:1', 'r_wca_egusi_soup']);
-q('UPDATE stop_acts SET spec = ? WHERE slug = ?', ['buckwheat:9>goat-milk-porridge:1', 'r_ee_buckwheat_kasha']);   // an admin edit
-q('UPDATE stop_acts SET spec = ? WHERE slug = ?', ['hibiscus:3,garden-honey:1>mixed-berry-cordial:1', 'r_wca_roselle_cordial']);
+echo "== R4 the three stop crafts of closed regions (egusi soup, kasha, roselle cordial) are gone, and the old step brings none back\n";
+$r4 = fn() => (int)q_val("SELECT COUNT(*) FROM stop_acts WHERE slug IN ('r_wca_egusi_soup', 'r_ee_buckwheat_kasha', 'r_wca_roselle_cordial')");
 set_setting('stop_acts_2758', '');
-function_exists('upgrade_2758_stop_acts') ? upgrade_2758_stop_acts() : null;
-$sp = fn(string $s) => (string)q_val('SELECT spec FROM stop_acts WHERE slug = ?', [$s]);
-ok('an old spec is moved (egusi, hibiscus)', str_ends_with($sp('r_wca_egusi_soup'), '>egusi-soup:1') && str_ends_with($sp('r_wca_roselle_cordial'), '>hibiscus-cordial:1'));
-ok('an edited spec is kept', $sp('r_ee_buckwheat_kasha') === 'buckwheat:9>goat-milk-porridge:1');
+ok('none before', $r4() === 0);
+upgrade_2758_stop_acts();  setting('__reload__');
+ok('none after', $r4() === 0 && setting('stop_acts_2758') === '1');
 
 echo "== E2 Twigg's tier 2-4 tools cost less\n";
 $bad = [];
