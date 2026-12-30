@@ -101,10 +101,18 @@ function rwh_boot__solo(mixed $v): mixed
     return $v;
 }
 
+/** Almanac words that are not true for one gnome without a wall clock. */
+const SOLO_ALMANAC = [
+    'Pantry' => ['a small, long buff (12 to 24 hours)', 'a small buff that lasts until you sleep'],
+    'saplings' => ['to sell or give to other players', 'to sell or give away'],
+];
+
 /** On a fresh save: the notice boards of the towns lose their link to the community garden. */
 function rwh_roster__solo(mixed $v): mixed
 {
-    if (rw_solo()) q("DELETE FROM town_actions WHERE kind = 'link' AND link LIKE 'community.php%'");
+    if (!rw_solo()) return $v;
+    q("DELETE FROM town_actions WHERE kind = 'link' AND link LIKE 'community.php%'");
+    foreach (SOLO_ALMANAC as $title => [$old, $new]) q('UPDATE encyclopedia_entries SET body = REPLACE(body, ?, ?) WHERE title = ? OR body LIKE ?', [$old, $new, $title, '%' . $old . '%']);
     return $v;
 }
 
