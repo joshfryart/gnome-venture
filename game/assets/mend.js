@@ -11,7 +11,7 @@
   function openSheet() {
     if (!sheet || !sheet.showModal) return false;
     if (sheet.open && !sheet.matches(':modal')) sheet.removeAttribute('open');
-    if (!sheet.open) sheet.showModal();
+    if (!sheet.open) { sheet.tabIndex = -1; sheet.showModal(); sheet.focus({ preventScroll: true }); }   // no frame round the X after a tap
     return true;
   }
   function tab(key) {
@@ -58,9 +58,9 @@
         .then(function (r) {
           if (r.step) { moment(r); return; }
           var was = curTab();
-          sheet.innerHTML = r.sheet;
+          sheet.innerHTML = r.html;
           if (was && sheet.querySelector('[data-mtab="' + was + '"]')) tab(was);
-          say(r.msg, r.ok);
+          if (!r.ok || data.get('mend_act') !== 'jar') say(r.msg, r.ok);   // a jar that fills says enough
         })
         .catch(function () { say('That did not go through. Try again.', false); })
         .then(function () { busy = false; sheet.removeAttribute('aria-busy'); });
@@ -84,7 +84,7 @@
     var title = el('mf-title', '<svg class="mlan is-on" viewBox="0 0 24 30" width="24" height="30" aria-hidden="true"><circle class="ml-glow" cx="12" cy="17" r="12"/><path class="ml-iron" d="M9 3h6v2h2v2h3v3H4V7h3V5h2zM5 24h14v3H5zM5 10h2v14H5zM17 10h2v14h-2z"/><path class="ml-glass" d="M7 10h10v14H7z"/><path class="ml-fire" d="M11 13h2v2h1v2h1v4h-1v1h-4v-1H9v-4h1v-2h1z"/></svg>');
     title.append(r.title);
     var canvas = document.createElement('canvas'); canvas.className = 'mf-dust';
-    var panel = el('mf-panel'), inner = el('mf-in', r.panel), foot = el('mf-foot', '<a class="mbtn"><span></span></a>');
+    var panel = el('mf-panel'), inner = el('mf-in', r.html), foot = el('mf-foot', '<a class="mbtn"><span></span></a>');
     var go = foot.firstChild; go.href = r.go; go.firstChild.textContent = r.go_t;
     go.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); location.assign(r.go); });   // a whole new page, the moment stays up until it is there
     panel.append(inner, foot);
@@ -127,10 +127,11 @@
   }
   function buzz(ms) { try { if (!calm && navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
 
-  /* where the change starts on this screen: the picture covers it all, cropped (viewBox 480 x 270, slice) */
+  /* where the change starts on this screen: the picture covers it all, cropped (viewBox 480 x 270, slice, kept to the side the house is on) */
   function place(d, focus) {
     var W = d.clientWidth, H = d.clientHeight, s = Math.max(W / 480, H / 270);
-    var x = W / 2 + (focus[0] * 4.8 - 240) * s, y = H / 2 + (focus[1] * 2.7 - 135) * s;
+    var side = d.querySelector('.mpic').getAttribute('preserveAspectRatio').indexOf('xMin') === 0 ? 0 : .5;
+    var x = (W - 480 * s) * side + focus[0] * 4.8 * s, y = H / 2 + (focus[1] * 2.7 - 135) * s;
     x = Math.max(40, Math.min(W - 40, x)); y = Math.max(40, Math.min(H - 40, y));
     d.style.setProperty('--fx', x + 'px'); d.style.setProperty('--fy', y + 'px');
     d.style.setProperty('--fr', Math.ceil(Math.hypot(Math.max(x, W - x), Math.max(y, H - y)) + 20) + 'px');

@@ -661,12 +661,12 @@ function here_spots(array $u, array $node, array $L, string $back, string $kind)
         $lmId = $lm ? (int)$lm['id'] : 0;
         $note = $lock ? journey_lock_note($lock, (string)$node['name']) : ($ruin ? '<p class="box notice">🏚️ In ruins. Make it safe first on the <a href="' . e(url('world.php')) . '">World page</a>.</p>' : '');
         $f = ['lm' => $lmId, 'back' => $back];
-        if ($ruin && here_mend_open($u, $node)) {   // still broken: its door is the mend sheet
+        if (here_mend_open($u, $node)) {   // still broken: its door is the mend sheet
             $add($kind === 'haven' ? 'fire' : 'investigate', 'Mend', '🔨', url('here.php?mend=1'), '', 'Mend');
         } elseif ($lm && $kind === 'haven') {
             $card = $note ?: landmark_panel($u, $node, $back);   // the World page panel: rest, stay and today's pantry; its buttons come back to this page
             $add('fire', (string)$node['name'], '🔥', url('world.php'), $card, '', $lock ? 'locked' : ($ruin ? 'ruin' : ''));
-            $add('shop', 'Haven shop', '🧺', url('world.php'), $lock || $ruin ? ($note ?: '') : here_haven_shop_card($u, $lm, $back));   // v2.5.49: the pantry in a popover
+            $add('shop', here_mend_card_on($node) ? 'Pantry' : 'Haven shop', '🧺', url('world.php'), $lock || $ruin ? ($note ?: '') : here_haven_shop_card($u, $lm, $back));   // v2.5.49: the pantry in a popover
         } elseif ($lm && $kind === 'wonder') {
             $card = $note;
             if (!$card) $card = landmark_panel($u, $node, $back);   // the same panel as the World page (picture, intro, mood, ways in with their chances); its buttons come back to this page
@@ -872,7 +872,7 @@ function here_view(array $u, array $node, bool $debug = false, string $open = ''
     if ($gate && ($gurl = (function () use ($u): string { require_once __DIR__ . '/gnome25.php'; return gnome25_url($u); })()) !== '') {   // you stand in the street line too, in your own colours (the 2.5D gnome rig)
         array_unshift($sprites, ['id' => 'you', 'x' => 0, 'y' => 0, 'name' => 'You', 'href' => url('gnome.php'), 'src' => $gurl, 'w' => 64, 'h' => 80, 'fw' => 64, 'fh' => 80, 'frames' => 8, 'emoji' => '🧙']);
     }
-    if (!$peek && mend_on()) $sprites = array_merge($sprites, mend_folk_sprites((int)$u['id'], $node));   // the one who mends the place, and who came home
+    if (!$peek && mend_on()) $sprites = mend_folk_sprites($u, $node, $sprites);   // and the one who mends the place, who came home, the door of the hovel
     $opts = ['layout' => $L, 'alt' => 'Where you are: ' . $node['name'], 'open' => $open, 'debug' => $debug, 'close_href' => url($back), 'title' => 'List view'];
     $canWander = !$peek && can_wander_from((int)$node['id']) && ts($u['community_shift_until'] ?? null) <= time();   // v2.6.72: Wander is a round button under the picture, like Fast travel and GPS
     if ($gate) {
@@ -931,7 +931,7 @@ function here_view(array $u, array $node, bool $debug = false, string $open = ''
     $h = $mkCss . $h;
     if ($gate && $canWander) $h .= '<form method="post" action="' . e(url('adventure.php')) . '" id="wanderform" hidden>' . csrf_field() . '<input type="hidden" name="do" value="explore"></form>';
     if ($more) $h .= '<p><a class="btn alt" href="' . e($more['href']) . '">' . e($more['label']) . '</a></p>';
-    if ((int)($u['home_village_id'] ?? 0) === (int)$node['id']) $h .= '<p class="herehovel"><a class="btn alt" href="' . e(url('hovel.php')) . '">🏠 Hovel</a></p>';   // your home village: the way into your hovel
+    if ((int)($u['home_village_id'] ?? 0) === (int)$node['id'] && ($peek || !here_mend_card_on($node))) $h .= '<p class="herehovel"><a class="btn alt" href="' . e(url('hovel.php')) . '">🏠 Hovel</a></p>';   // your home village: the way into your hovel
     return $h . here_extra_do($u, $node, $back, $spots, $kind, $L, $peek);   // 2.9.89: every doable thing the picture does not show
 }
 

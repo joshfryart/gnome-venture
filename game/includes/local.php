@@ -414,6 +414,7 @@ function local_job_missing(array $s): array
 function local_job_block(array $u, array $loc, array $s, string $back = '', string $msg = '', bool $ok = true): string
 {
     $key = local_job_key($s);
+    if (mend_stop($loc)) return local_mend_block($u, $loc, $msg, $ok);
     $form = fn(string $kind, string $inner, string $cls): string => '<form method="post" action="' . e(url('town.php')) . '" class="' . $cls . '">' . csrf_field()
         . ($back !== '' ? '<input type="hidden" name="back" value="' . e($back) . '">' : '') . '<input type="hidden" name="do" value="local"><input type="hidden" name="kind" value="' . $kind . '"><input type="hidden" name="job" value="' . e((string)($s['job'] ?? 'repairs')) . '">' . $inner . '</form>';
     $pips = '';
@@ -470,6 +471,16 @@ function local_job_block(array $u, array $loc, array $s, string $back = '', stri
     if (!$can) $h .= '<p class="help jobp-why">' . e((string)$s['why_not']) . '</p>';
     else $h .= '<p class="help jobp-why">A good day finishes more of the stage. A slow day still counts. One work day here each game day.</p>';
     return $h . '</div></div>';
+}
+
+/** The rework: the steps of a village or haven live in the mend sheet; here is the way to it. */
+function local_mend_block(array $u, array $loc, string $msg = '', bool $ok = true): string
+{
+    $m = mend_state((int)$u['id'], (int)$loc['id']);
+    $said = $msg !== '' ? '<p class="vmsg ' . ($ok ? 'ok' : 'err') . ' doresult" role="status">' . e($msg) . '</p>' : '';
+    if ($m['finished']) return '<div class="jobp jobp--done" data-job="done">' . $said . '<p class="jobp-done dodone">✔ ' . e((string)$loc['name']) . ' is mended, for good.</p></div>';
+    return '<div class="jobp" data-job="' . ($m['open'] ? 'work' : 'wait') . '">' . $said . '<p class="jobp-head"><b class="jobp-thing">🔨 ' . e($m['next'] ? stop_say((string)$m['next']['title'], $loc, null) : (string)$loc['name']) . '</b> <span class="chip jobp-stage">Step ' . min($m['of'], $m['done'] + 1) . ' of ' . $m['of'] . '</span></p>'
+        . ($m['open'] ? '<p><a class="btn" href="' . e(url('here.php?mend=1')) . '">Mend ›</a></p>' : '<p class="help">' . e($m['why']) . '</p>') . '</div>';
 }
 
 /** Cheer, find stage: the "search nearby" half of the card: the approaches as .choice rows, its cost, and why not when it cannot be done now. */
@@ -545,6 +556,10 @@ function local_job_line_html(array $u, array $loc): string
     $s = local_job($u, $loc);
     if (!$s) return '';
     $k = local_job_key($s);
+    if (mend_stop($loc)) {
+        $m = mend_state((int)$u['id'], (int)$loc['id']);
+        return $m['open'] ? '<p class="jobline" data-job="work"><span class="jobline-t">🔨 <b>Mend</b> · step ' . ($m['done'] + 1) . ' of ' . $m['of'] . '</span><a class="btn small" href="' . e(url('here.php?mend=1')) . '">Mend ›</a></p>' : '';
+    }
     $go = $k === 'done' ? '' : ($k === 'rebuild' ? '<a class="btn small" href="' . e(url('world.php')) . '">Open the rebuild ›</a>'
         : '<a class="btn small" href="' . e(url('town.php#repairjob')) . '" data-jobopen>' . ($k === 'bring' && $s['can_bring'] ? 'Hand over ›' : ($k === 'work' ? 'Start work ›' : 'See the job ›')) . '</a>');
     return '<p class="jobline jobline--' . $k . '" data-job="' . $k . '"><span class="jobline-t">🔨 <b>Repair job</b> · ' . e(local_job_line($s, $loc)) . '</span>' . $go . '</p>';

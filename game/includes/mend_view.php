@@ -13,7 +13,7 @@ require_once __DIR__ . '/mend.php';
 
 const MEND_WORD = ['clear' => 'Clear', 'build' => 'Build', 'stock' => 'Stock', 'home' => 'Home'];
 const MEND_VERB = ['clear' => 'Clear the rubble', 'build' => 'Build it up', 'stock' => 'Fill the larder', 'home' => 'Bring them home'];
-const MEND_CHANGED = ['clear' => 'The way in is clear', 'build' => 'It stands again', 'stock' => 'The larder is full', 'home' => 'Home'];
+const MEND_CHANGED = ['clear' => 'The way in is clear', 'build' => 'It stands again', 'stock' => 'The larder is full'];
 const MEND_BEAT_WORD = [25 => 'the town wakes up', 50 => 'half mended', 70 => 'the Great Repair', 75 => 'market day is back', 100 => 'all of it mended'];
 /** Where the doors are in a place's own picture (480 x 270): [behaviour => box]. The havens and the five Great Repairs have a picture each. */
 const MEND_OWN_SPOTS = [
@@ -109,14 +109,16 @@ function mend_lights(array $box, bool $street): array
         }
         $s .= '<path class="mcord" d="' . $cord . '"/><g class="mflags">' . $flags . '</g>' . $lamps;
     }
-    return [['k' => 'mend-light', 'svg' => '<defs><radialGradient id="' . $gid . '"><stop offset="0" stop-color="#ffd87a" stop-opacity=".6"/><stop offset=".5" stop-color="#ffb347" stop-opacity=".22"/><stop offset="1" stop-color="#ff9a2e" stop-opacity="0"/></radialGradient></defs>' . $s . '</g>']];
+    return [['k' => 'mend-light', 'svg' => '<defs><radialGradient id="' . $gid . '"><stop offset="0" stop-color="#ffd87a" stop-opacity=".95"/><stop offset=".5" stop-color="#ffb347" stop-opacity=".5"/><stop offset="1" stop-color="#ff9a2e" stop-opacity="0"/></radialGradient></defs>' . $s . '</g>']];
 }
 
 /** The picture alone, as big as its box. */
 function mend_pic_svg(int $uid, array $loc, array $p, string $cls = ''): string
 {
     $s = mend_scene($uid, $loc, $p);
-    return '<svg class="mpic ' . e(trim($s['cls'] . ' ' . $cls)) . '" viewBox="0 0 480 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image class="pix back" href="' . e(url($s['src'])) . '" width="480" height="270" image-rendering="pixelated"/>' . hub_dress_svg($s['dress']) . '</svg>';
+    $mid = ($s['box'][0] + $s['box'][2]) / 2;
+    $side = $mid < 190 ? 'xMin' : 'xMid';   // a narrow box keeps the house, not the middle of the road
+    return '<svg class="mpic ' . e(trim($s['cls'] . ' ' . $cls)) . '" viewBox="0 0 480 270" preserveAspectRatio="' . $side . 'YMid slice" aria-hidden="true"><image class="pix back" href="' . e(url($s['src'])) . '" width="480" height="270" image-rendering="pixelated"/>' . hub_dress_svg($s['dress']) . '</svg>';
 }
 
 /** Where the change is, in % of the picture: [x, y]. */
@@ -184,7 +186,7 @@ function mend_speaker(int $uid, array $loc, array $p, array $m): array
         return ['name' => (string)$folk['name'], 'img' => $img, 'line' => mend_line($uid, $loc, $folk, $m)];
     }
     $npc = q_one('SELECT * FROM npcs WHERE slug = ?', [R5_LEAD[$p['code']]]);
-    $text = $p['kind'] === 'great' ? (string)($m['next']['text'] ?? '') : '';
+    $text = $p['kind'] !== 'great' ? '' : (string)($m['next']['text'] ?? ($m['finished'] ? 'Lit, and staying lit. Go on, have a look at it.' : ''));
     if ($text === '') {
         $beat = $m['finished'] ? 4 : ($m['done'] > 0 ? 3 : 1);
         $text = str_replace(['{need}', '{place}'], ['a pair of hands', (string)$loc['name']], lead_beat_text($p['code'], $p['kind'] === 'great' ? R5_LEAD[$p['code']] : '*', 'haven', $beat));
@@ -264,6 +266,7 @@ function mend_sheet_html(array $u, array $loc): string
     if (!$m['steps']) return $h . '<div class="ms-body">' . $say . '<p class="mnote">' . e($m['finished'] ? $loc['name'] . ' is mended, for good.' : $m['why']) . '</p></div></div>';
     $many = count($m['steps']) > 1;
     $sel = $many ? (string)$m['next']['key'] : '';
+    if ($many && isset($m['steps']['home']) && (int)$u['location_id'] !== (int)$loc['id']) $sel = 'home';   // seen from where somebody waits
     if ($many) {
         $h .= '<div class="ms-tabs" role="tablist">';
         foreach ($m['steps'] as $k => $s) $h .= '<button type="button" role="tab" class="ms-tab" data-mtab="' . $k . '" aria-selected="' . ($k === $sel ? 'true' : 'false') . '">' . e($k === 'home' ? $s['title'] : MEND_VERB[$k]) . '</button>';
@@ -272,7 +275,7 @@ function mend_sheet_html(array $u, array $loc): string
     foreach ($m['steps'] as $k => $s) {
         [$body, $foot] = isset($s['stage']) ? mend_sheet_great($u, $loc, $s) : ($k === 'home' ? mend_sheet_home($u, $loc, $s) : ($k === 'stock' ? mend_sheet_stock($u, $loc, $s) : mend_sheet_work($u, $loc, $p, $s)));
         $opens = $s['opens'] ? '<p class="mopens"><b>Opens</b> ' . e(implode(', ', $s['opens'])) . '</p>' : '';
-        $h .= '<section class="ms-step" data-mstep="' . $k . '"' . ($many && $k !== $sel ? ' hidden' : '') . '><div class="ms-body">' . ($k === 'home' ? '' : $say) . $body . $opens . '</div><div class="ms-foot">' . $foot . '</div></section>';
+        $h .= '<section class="ms-step" data-mstep="' . $k . '"' . ($many && $k !== $sel ? ' hidden' : '') . '><div class="ms-body">' . ($k === 'home' || isset($s['stage']) ? '' : $say) . $body . $opens . '</div><div class="ms-foot">' . $foot . '</div></section>';
     }
     return $h . '</div>';
 }
@@ -303,10 +306,9 @@ function mend_sheet_work(array $u, array $loc, array $p, array $s): array
     $ways = '';
     foreach ($s['ways'] as $i => [$stat, $label, $pct]) {
         $st = GNOME_STATS[$stat] ?? [$stat, '🎲'];
-        $ways .= '<label class="mway"><input type="radio" class="vh" name="opt" value="' . $i . '"' . ($i === $best ? ' checked' : '') . '><span class="mway-i" aria-hidden="true">' . e((string)$st[1]) . '</span><span class="mway-t"><b>' . e($label) . '</b><small>' . e((string)$st[0] . (isset($s['ways'][$i][3]) ? ' · ' . $s['ways'][$i][3] : '')) . '</small></span>' . ($sure ? '' : '<b class="mway-p">' . $pct . '%</b>') . '</label>';
+        $ways .= '<label class="mway"><input type="radio" class="vh" name="opt" value="' . $i . '"' . ($i === $best ? ' checked' : '') . '><span class="mway-i" aria-hidden="true">' . e((string)$st[1]) . '</span><span class="mway-t"><b>' . e($label) . '</b></span><small>' . e((string)$st[0]) . ($sure ? '' : ' <b class="mway-p">' . $pct . '%</b>') . '</small></label>';
     }
-    $body = '<h3 class="ms-t">' . e(stop_say($s['title'], $loc, null)) . '</h3>' . mend_needs_html($s['needs']) . ($s['ready'] ? '<div class="mways" role="radiogroup" aria-label="How will you go about it?">' . $ways . '</div>' : '');
-    if ($s['key'] === 'build' && !$s['needs'] && !$s['petals']) $body .= '<p class="mnote">Everything is here already. Wren paid.</p>';
+    $body = '<h3 class="ms-t">' . e(stop_say($s['title'], $loc, null)) . '</h3>' . ($s['key'] === 'build' && !$s['needs'] && !$s['petals'] ? '<p class="mnote">Everything is here already. Wren paid.</p>' : '') . mend_needs_html($s['needs']) . ($s['ready'] ? '<div class="mways" role="radiogroup" aria-label="How will you go about it?">' . $ways . '</div>' : '');
     $form = 'mf-' . $s['key'];
     return [str_replace('name="opt"', 'name="opt" form="' . $form . '"', $body), str_replace('<form ', '<form id="' . $form . '" ', mend_form((int)$loc['id'], 'work', mend_btn(MEND_VERB[$s['key']], $cost, $why)))];
 }
@@ -392,7 +394,7 @@ function mend_here_card(array $u, array $node, array $spots = []): string
     $uid = (int)$u['id'];
     $p = mend_place($node);
     $code = $p['code'] ?? mend_code((int)($node['region_id'] ?? 0));
-    if (($node['kind'] ?? '') === 'hub') return mend_card_wrap((string)$node['name'], 'The road starts here', mend_lamps_html($uid), '');
+    if (($node['kind'] ?? '') === 'hub') return mend_card_wrap((string)$node['name'], 'The road starts here', mend_lamps_html($uid), mend_routes_btn($uid, array_values(array_filter(R5, fn(string $c): bool => mend_region_open($uid, $c) && !mend_lamp_lit($uid, $c)))[0] ?? R5[0]));
     if ($code === '') return mend_card_wrap((string)$node['name'], '', '', '');
     $guests = mend_guests_html($uid, $node, $code);
     if ($p) return mend_card_place($u, $node, $p, $guests);
@@ -405,7 +407,7 @@ function mend_here_card(array $u, array $node, array $spots = []): string
         $foot = '<a class="mbtn" href="' . e((string)$s['href']) . '" data-pop="hubpop-' . e((string)$s['id']) . '"><span>' . (['delve' => 'Go down', 'lair' => 'Knock', 'wonder' => 'Take a look', 'haven' => 'Sit by the fire'][$k] ?? 'Go in') . '</span></a>';
         break;
     }
-    return mend_card_wrap((string)$node['name'], ucfirst(mend_region_name($code)), '<p class="mnote">' . e($lines[$k] ?? '') . '</p>' . $ring, $foot, $guests);
+    return mend_card_wrap((string)$node['name'], ucfirst(mend_region_name($code)), '<p class="mnote">' . e($lines[$k] ?? '') . '</p>' . $ring . mend_places_html($uid, $code), $foot, $guests);
 }
 
 function mend_card_wrap(string $name, string $sub, string $body, string $foot, string $guests = ''): string
@@ -421,14 +423,15 @@ function mend_card_place(array $u, array $node, array $p, string $guests): strin
     $word = $m['finished'] ? 'Mended' : ($m['done'] > 0 ? 'Mending' : 'Ruined');
     $body = mend_lanterns($m, $p) . mend_say_html(mend_speaker($uid, $node, $p, $m));
     if (!$m['open'] && $m['why'] !== '') $body .= '<p class="mnote">' . e($m['why']) . '</p>';
-    $body .= mend_ring_row($uid, $p['code']);
+    if ($m['next'] && $m['next']['opens']) $body .= '<p class="mopens"><b>Opens</b> ' . e(implode(', ', $m['next']['opens'])) . '</p>';
+    if ($p['kind'] !== 'great' || !$m['open']) $body .= mend_ring_row($uid, $p['code']);
     if (!$m['open']) {
         $own = $m['finished'] && $p['kind'] !== 'village' ? ($p['kind'] === 'haven' ? ['fire', 'Sit by the fire'] : ['investigate', 'Take a look']) : null;
         $foot = $own ? '<a class="mbtn" href="' . e(url('here.php?o=s-' . $own[0])) . '" data-pop="hubpop-s-' . $own[0] . '"><span>' . $own[1] . '</span></a>' : mend_routes_btn($uid, $p['code']);
         return mend_card_wrap((string)$node['name'], $word, $body, $foot, $guests);
     }
     $n = $m['next'];
-    $verb = isset($n['stage']) ? 'Mend: ' . $n['title'] : ($n['key'] === 'home' ? $n['title'] : MEND_VERB[$n['key']]);
+    $verb = isset($n['stage']) ? $n['title'] : ($n['key'] === 'home' ? $n['title'] : MEND_VERB[$n['key']]);
     if (count($m['open']) > 1 && !$n['ready']) $verb = 'Stock, or bring someone home';
     return mend_card_wrap((string)$node['name'], $word, $body, '<a class="mbtn" id="mendopen" href="' . e(url('here.php?mend=1')) . '"><span>' . e($verb) . '</span></a>', $guests);
 }
@@ -442,19 +445,22 @@ function mend_routes_btn(int $uid, string $code): string
     return '<a class="mbtn mbtn--road" href="' . e(url('here.php?o=routes')) . '" data-pop="hubpop-routes"><span>' . e($next !== '' ? 'On to ' . $next : 'Set off') . '</span></a>';
 }
 
-/** Who stands under the picture of a village: the one who mends it and, once home, the one who was missing. */
-function mend_folk_sprites(int $uid, array $loc): array
+/** Who stands under the picture ($sprites), and with them, in a village: the one who mends it, once home the one who was missing, and your hovel's door. */
+function mend_folk_sprites(array $u, array $loc, array $sprites): array
 {
+    $add = function (string $id, string $name, string $href, string $src, string $emoji) use (&$sprites): void {
+        if (in_array($name, array_column($sprites, 'name'), true)) return;   // stands here already
+        $sprites[] = ['id' => $id, 'x' => 0, 'y' => 0, 'name' => $name, 'href' => url($href), 'src' => $src !== '' && is_file(APP_ROOT . '/' . $src) ? url($src) : '', 'w' => 64, 'h' => 96, 'fw' => 64, 'fh' => 96, 'frames' => 4, 'emoji' => $emoji];
+    };
     $p = mend_place($loc);
     $f = $p && $p['kind'] === 'village' ? (stop_folk_of($loc)[0] ?? null) : null;
-    if (!$f) return [];
-    $row = fn(string $id, string $name, string $src): array => ['id' => $id, 'x' => 0, 'y' => 0, 'name' => explode(' ', $name)[0], 'href' => url('town.php?t=folk'), 'src' => $src !== '' ? url($src) : '', 'w' => 64, 'h' => 96, 'fw' => 64, 'fh' => 96, 'frames' => 4, 'emoji' => '🙂'];
-    $out = [$row('mender', (string)$f['name'], stop_folk_art($f, 'sprite'))];
-    if (in_array('home', mend_done($uid, $loc, $p), true)) {
-        $h = mend_home($loc); $src = 'assets/img/folk/sprite/' . $h['art'] . '.png';
-        $out[] = $row('home', $h['name'], $h['art'] !== '' && is_file(APP_ROOT . '/' . $src) ? $src : '');
+    if ($f) {
+        $add('mender', (string)$f['name'], 'town.php?t=folk', stop_folk_art($f, 'sprite'), '🙂');
+        $h = mend_home($loc);
+        if (in_array('home', mend_done((int)$u['id'], $loc, $p), true)) $add('home', $h['name'], 'town.php?t=folk', $h['art'] !== '' ? 'assets/img/folk/sprite/' . $h['art'] . '.png' : '', '🙂');
     }
-    return $out;
+    if ((int)($u['home_village_id'] ?? 0) === (int)$loc['id']) $add('hovel', 'Hovel', 'hovel.php', '', '🏠');
+    return $sprites;
 }
 
 /** Somebody who waits here to be walked home. */
@@ -509,7 +515,7 @@ function mend_post(array $u): never
     }
     $u = q_one('SELECT * FROM users WHERE id = ?', [$uid]);
     $out = ['ok' => $r['ok'], 'msg' => implode(' ', $r['msgs']), 'step' => $r['step']];
-    $out += $r['step'] === '' ? ['sheet' => mend_sheet_html($u, $loc)] : mend_change($u, $loc, $p, $r, $from, $pct);
+    $out += $r['step'] === '' ? ['html' => mend_sheet_html($u, $loc)] : mend_change($u, $loc, $p, $r, $from, $pct);
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode($out, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
     exit;
@@ -521,7 +527,8 @@ function mend_change(array $u, array $loc, array $p, array $r, string $from, int
     $uid = (int)$u['id'];
     $m = mend_view_state($uid, $loc, $p);
     $great = $p['kind'] === 'great'; $lamp = $great && $m['finished'];
-    $title = $lamp ? 'The lamp of ' . mend_region_name($p['code']) . ' is lit' : ($great ? 'Stage ' . $m['done'] . ' of 4 is done' : ($m['finished'] ? $loc['name'] . ' is mended' : MEND_CHANGED[$r['step']]));
+    $h = $p['kind'] === 'village' ? mend_home($loc) : ['name' => '', 'art' => ''];
+    $title = $lamp ? 'The lamp of ' . mend_region_name($p['code']) . ' is lit' : ($great ? 'Stage ' . $m['done'] . ' of 4 is done' : ($m['finished'] ? $loc['name'] . ' is mended' : ($r['step'] === 'home' ? explode(' ', $h['name'])[0] . ' is home' : MEND_CHANGED[$r['step']])));
     $rows = '';
     $find = $r['step'] === 'clear' && !$great ? (mend_rows('mend_finds.txt')[(string)$loc['slug']] ?? null) : null;
     $lines = [];
@@ -529,15 +536,14 @@ function mend_change(array $u, array $loc, array $p, array $r, string $from, int
         if ($find && str_starts_with($x, '🔎')) {
             $it = q_one('SELECT * FROM items WHERE slug = ?', [explode(':', $find[1] . ':')[1]]);
             $rows .= '<li class="mr-find"><span class="mu-i">' . ($it ? item_icon($it, 'md') : '🔎') . '</span><p><b>Under the rubble</b>' . e($find[2]) . '</p></li>';
-        } elseif (!preg_match('/^(🌟|💛|🎁|🧺|📦)/u', $x)) $lines[] = trim((string)preg_replace('/^🔨\s*/u', '', $x));
+        } elseif (!preg_match('/^(🌟|💛|🎁|🧺|📦)/u', $x)) $lines[] = trim((string)preg_replace(['/^[^\p{L}\p{N}“"]+/u', '/\s*\+[\d,]+ XP\.?/u'], '', $x));   // the XP has its own line
     }
     foreach ($r['unlocks'] as [$kind, $ref, $line]) $rows .= '<li><span class="mu-i">' . mend_unlock_pic((string)$kind, (string)$ref) . '</span><p>' . e((string)$line) . '</p></li>';
     $now = mend_region_pct($uid, $p['code']);
-    $h = mend_home($p['kind'] === 'village' ? $loc : ['slug' => ''] + $loc);
     $more = (bool)array_filter($m['steps'], fn(array $s): bool => $s['ready'] && $s['to'] === null) && (int)$u['location_id'] === (int)$loc['id'];
     return ['from' => $from, 'to' => mend_pic_svg($uid, $loc, $p), 'focus' => $great ? [50, 45] : mend_focus($uid, $loc, $p, $r['step']), 'title' => $title, 'big' => $lamp || $m['finished'], 'lamp' => $lamp,
         'door' => (string)($r['door'] ?? '') === '' ? '' : '<span class="mface">' . mend_folk_pic($h['art'], $h['name']) . '</span><blockquote>' . e($r['door']) . '</blockquote><cite>' . e($h['name']) . '</cite>',
-        'panel' => '<header>' . mend_lanterns($m, $p) . '</header><h2>' . e($title) . '</h2>' . ($lines ? '<p class="mr-lines">' . e(implode(' ', $lines)) . '</p>' : '') . ($rows !== '' ? '<ul class="mr-list">' . $rows . '</ul>' : '')
+        'html' => '<div>' . mend_lanterns($m, $p) . '</div><h2>' . e($title) . '</h2>' . ($lines ? '<p class="mr-lines">' . e(implode(' ', $lines)) . '</p>' : '') . ($rows !== '' ? '<ul class="mr-list">' . $rows . '</ul>' : '')
             . '<div class="mr-region">' . mend_ring($now, 'is-grow') . '<p><b>+' . number_format($r['xp']) . ' XP</b><span>' . e(ucfirst(mend_region_name($p['code']))) . ' ' . $now . '% mended</span></p></div>',
         'ring' => [$pct, $now], 'go' => url($more ? 'here.php?mend=1' : 'here.php'), 'go_t' => $more ? 'Keep going' : 'Look around'];
 }
