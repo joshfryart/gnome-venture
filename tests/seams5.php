@@ -13,6 +13,11 @@ $steps = function (array $l, int $n) use ($uid): void {   // finish the first $n
     while (count(mend_done($uid, $l, $p)) < $n) mend_after($uid, $l, $p, db_tx(fn(): array => mend_finish(rw_app_user($uid), $l, $p, mend_open_keys(mend_done($uid, $l, $p), $p)[0], mend_result())));
 };
 
+require_once APP_ROOT . '/includes/repair_leads.php';
+echo "== a chapter's lead has a first word\n";
+[$b, $t] = lead_beat($uid, (int)$pop['region_id'], 'maplewold-1-first-lamp');
+ok('the lead of the first chapter says the opening line', $b === 1 && $t !== '', "$b $t");
+
 echo "== the way on\n";
 ok('Acornby is not on the map at the start', !place_known($uid, $aco));
 $steps($pop, 1); closed_roads_flush();
