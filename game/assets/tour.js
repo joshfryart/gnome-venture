@@ -94,7 +94,7 @@
 /* The first 30 minutes (includes/tour5.php): the plank #w5strip. It rings the first thing of data-targets that can be tapped, finds a place on the page where it covers nothing,
    and asks the server for the next line when something happened without a new page (the garden, a card, a swap). */
 (function () {
-  var hl = null, t = 0, asking = false, again = false, seen = null;
+  var hl = null, t = 0, asking = false, again = false, seen = null, tapped = false;
   function strip() { return document.getElementById('w5strip'); }
   function shown(el) {
     if (!el || !el.getClientRects().length || el.disabled) return false;
@@ -104,6 +104,10 @@
     return r.width > 4 && r.height > 4 && r.right > 0 && r.left < innerWidth && getComputedStyle(el).visibility !== 'hidden';
   }
   function enough(el, n) { var q = el.closest('form'); q = q && q.querySelector('.qin'); return !!q && +q.value >= n; }
+  function clear(el) {   // nothing on top of it (the bubble of another bed)
+    var r = el.getBoundingClientRect(), on = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return !!on && (el.contains(on) || on.contains(el));
+  }
   var words = '';
   function find(list) {
     words = '';
@@ -111,11 +115,18 @@
       var all = [];
       var one = Array.isArray(list[i]) ? list[i] : [list[i], ''];   // [selector, its own words]
       try { all = document.querySelectorAll(one[0]); } catch (e) { continue; }
-      for (var j = 0; j < all.length; j++) if (shown(all[j]) && !(one[2] && enough(all[j], one[2]))) { words = one[1]; return all[j]; }
+      var ok = [].filter.call(all, function (e) { return shown(e) && !(one[2] && enough(e, one[2])); });
+      if (ok.length) { words = one[1]; return ok.filter(clear)[0] || ok[0]; }
       var tile = all[0] && all[0].closest('.stile.catoff[data-cat]'), shelf = tile && document.querySelector('.shopcats button[data-cat="' + tile.dataset.cat + '"]');
       if (shelf && shown(shelf)) { words = 'It’s on this shelf.'; return shelf; }   // the shop has it, one shelf over
     }
     return null;
+  }
+  /* something the player opened lies over it: that has to be shut first */
+  var SHUT = ['dialog:modal [data-pop-close]', 'dialog:modal .sheetx', 'dialog:modal [data-mend-close]', 'dialog:modal [data-hdlg-close]', 'dialog:modal [aria-label="Close"], dialog:modal .pickclose, dialog:modal form[method=dialog] button', '#dockpop [data-popx]', '.pfv-dsheet .dx'], OVER = 'dialog, #dockpop, .pfv-dsheet';
+  function under(el) {
+    var r = el.getBoundingClientRect(), on = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return !!on && !el.contains(on) && !!on.closest(OVER) && !on.closest(OVER).contains(el);
   }
   /* how much is under the plank here: the ringed thing counts for everything, buttons for a lot */
   function cost(box) {
@@ -143,18 +154,21 @@
     if (best) best.split(' ').forEach(function (k) { box.classList.add(k); });
   }
   function aim() {
-    var box = strip(), list = [], el, shut = ['dialog:modal [data-pop-close]', 'dialog:modal .sheetx', 'dialog:modal [data-mend-close]'];
+    var box = strip(), list = [], el;
     if (hl && !hl.isConnected) hl = null;
     if (!box) { if (hl) hl.classList.remove('w5hl'); hl = null; return; }
     var fight = document.querySelector('#pfight, .pfboard, .pfdlg[open], .mendfx');
     var card = document.querySelector('.acts [data-done]');   // the garden's Morning round is up: read it first
     box.classList.toggle('w5-hide', !!(fight && fight.getClientRects().length || card && shown(card)));
     try { list = JSON.parse(box.getAttribute('data-targets') || '[]'); } catch (e) { list = []; }
-    el = card && shown(card) ? card : box.classList.contains('w5-here') ? find(list) || find(shut) : find(shut);   // something else is open: close it first
+    el = card && shown(card) ? card : box.classList.contains('w5-here') ? find(list) : null;
+    if (el ? under(el) : document.querySelector('dialog:modal') || under(box.querySelector('.w5-go'))) el = find(SHUT) || el;
     var line = box.querySelector('.w5-t');
     if (line && el) { if (!line.dataset.w) line.dataset.w = line.textContent; var say = words || line.dataset.w; if (line.textContent !== say) line.textContent = say; }
-    if (el !== hl) { if (hl) hl.classList.remove('w5hl'); hl = el; if (hl) { hl.classList.add('w5hl'); var r = hl.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight - 4) hl.scrollIntoView({ block: 'center' }); } }
+    if (el !== hl) { if (hl) hl.classList.remove('w5hl'); hl = el; if (hl) hl.classList.add('w5hl'); tapped = true; }
     else if (hl && !hl.classList.contains('w5hl')) hl.classList.add('w5hl');
+    if (hl && tapped) { var r = hl.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight - 4 || !clear(hl)) hl.scrollIntoView({ block: 'center' }); }   // after a tap, never while the player scrolls
+    tapped = false;
     box.classList.toggle('w5-lost', !hl && box.classList.contains('w5-here'));
     if (!hl && /strip=adventure/.test(box.getAttribute('data-src') || '')) box.classList.add('w5-hide');   // the road is asking something: 'Go' would only load it again
     settle(box);
@@ -200,6 +214,7 @@
     if (!seen) { try { seen = JSON.parse(localStorage.getItem('gvTiles') || 'null'); } catch (e) { seen = null; } }
     var first = !seen; if (first) seen = {};
     root.querySelectorAll('a[href]').forEach(function (a) {
+      if (a.closest('#dockpop')) return;
       var k = a.getAttribute('href').split('/').pop();
       if (first) seen[k] = 1;
       else if (!seen[k]) { a.classList.add('w5new'); a.addEventListener('click', function () { seen[k] = 1; keep(); }, { once: true }); }
@@ -209,7 +224,7 @@
   function keep() { try { localStorage.setItem('gvTiles', JSON.stringify(seen)); } catch (e) {} }
   ['gv:swapped', 'gv:garden', 'gv:dockdrawn', 'gv:mended'].forEach(function (n) { document.addEventListener(n, function () { soon(90); if (n === 'gv:dockdrawn') sparkle(); }); });
   addEventListener('resize', function () { soon(150); });
-  document.addEventListener('click', function () { soon(350); setTimeout(aim, 900); });
+  document.addEventListener('click', function () { soon(350); setTimeout(function () { tapped = true; aim(); }, 900); });
   document.addEventListener('scroll', function () { soon(200); }, true);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { soon(60); setTimeout(aim, 700); sparkle(); }); else { soon(60); setTimeout(aim, 700); sparkle(); }
 })();

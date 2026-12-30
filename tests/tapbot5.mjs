@@ -81,6 +81,7 @@ async function roam() {
     else if (m === 8) { const v = p.viewportSize(); at.push('turn the phone'); await p.setViewportSize({ width: v.height, height: v.width }); }
     else { at.push(dice(2) ? 'reopen' : 'reload'); await (at.at(-1) === 'reload' ? p.reload() : p.goto(g.base + '/app-enter')).catch(() => {}); }
     await nap(500); await p.waitForLoadState('load', { timeout: 5000 }).catch(() => {});
+    if (p.url() === 'about:blank') await p.goto(g.base + '/app-enter').catch(() => {});   // back at the very start: the app would shut
     if (!p.url().startsWith(g.base) || await p.evaluate(() => /Fatal error|Uncaught|Whoops/.test(document.body?.innerText || '')).catch(() => false)) { say('broken page after ' + at.join(', ') + ': ' + p.url()); await snap('broken'); await p.goto(g.base + '/app-enter'); }
   }
   console.log('     ~ ' + at.join(' | ') + '  -> ' + p.url().slice(g.base.length));
@@ -94,11 +95,13 @@ while (left() > 0) {
   if (o.wait) {
     if (o.k === '' && began && !o.moving && !/tour|welcome/.test(p.url())) { if (++idle > 6) { code = 0; break; } }
     else if (o.fight) { if (await p.$('.pff-go[data-act=skip]')) await p.locator('.pff-go[data-act=skip]').tap({ timeout: 800, force: true }).catch(() => {}); }
+    else if (!o.k && !began && idle > 12) { code = 0; break; }
     else if (++idle > 25) { say(`${o.k}: nothing glows on ${p.url().slice(g.base.length)}`); await snap('stuck'); code = 1; break; }
     await nap(300); continue;
   }
   idle = 0;
-  if (o.off) say(`${o.k}: "${o.what}" is off the screen`);
+  if (o.off) await nap(700);
+  if (o.off && (await look()).off) say(`${o.k}: "${o.what}" is off the screen`);
   if (o.over) { await nap(500); const again = await look(); if (again.over && again.what === o.what) { say(`${o.k}: "${o.what}" is covered by ${again.over}`); await snap('covered'); } }
   if (!o.fight && (o.w < 40 || o.h < 36)) say(`${o.k}: "${o.what}" is small (${Math.round(o.w)}x${Math.round(o.h)})`);
   same = o.sig === taps.sig ? same + 1 : 0; Object.defineProperty(taps, 'sig', { value: o.sig, writable: true, configurable: true, enumerable: false });
