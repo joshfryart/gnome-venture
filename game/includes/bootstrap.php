@@ -9,6 +9,9 @@ if (!is_file(APP_ROOT . '/config.php')) {
     exit('This site is not installed yet. Open install.php to set it up.');
 }
 
+// A form sent in the background that lands on ANOTHER page: site.js opens that page for real a moment later. Drawing it here too would use up its messages, prizes and level-up card unseen.
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && ($_SERVER['HTTP_X_PAGE'] ?? '') !== '' && $_SERVER['HTTP_X_PAGE'] !== strtok((string)($_SERVER['REQUEST_URI'] ?? ''), '?')) exit;
+
 $CONFIG = require APP_ROOT . '/config.php';
 date_default_timezone_set('UTC');
 error_reporting(E_ALL);

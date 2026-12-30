@@ -756,7 +756,7 @@ gvAdvFold();
       form.requestSubmit ? form.requestSubmit(sub || undefined) : form.submit();
     };
     fetch(new URL(form.getAttribute('action') || location.href, location.href).href,
-      { method: 'POST', body: new URLSearchParams(fd), credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch' } })
+      { method: 'POST', body: new URLSearchParams(fd), credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch', 'X-Page': location.pathname } })
       .then(function (r) {
         answered = true;   // the server has the form: from here on it is never sent a second time
         if (r.ok && new URL(r.url).pathname !== location.pathname) { location.assign(r.url); return new Promise(function () {}); }
@@ -853,7 +853,7 @@ gvAdvFold();
     busy = true;
     var y = window.scrollY;
     init.credentials = 'same-origin';
-    init.headers = { 'X-Requested-With': 'fetch' };
+    init.headers = { 'X-Requested-With': 'fetch', 'X-Page': location.pathname };   // a redirect to another page is not drawn (bootstrap.php): it is opened below, with its messages still new
     fetch(url, init)
       .then(function (r) {
         if (!r.ok) { location.reload(); return null; }   // the server already did it: just show the page

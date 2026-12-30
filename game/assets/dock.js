@@ -741,7 +741,7 @@
     if (PORT) {   // portrait: a narrow plate, energy (no maximum once it is 100 or more) and health over their bars, the clock and the petals under them
       base.cls += ' pt';
       var cn = +String(p.coins).replace(/[^\d]/g, '') || 0, cs = cn >= 100000 ? Math.round(cn / 1000) + 'k' : cn >= 10000 ? (Math.round(cn / 100) / 10) + 'k' : String(p.coins);
-      base.inner = '<span><b>\u26a1' + p.energy[0] + (p.energy[1] < 100 ? '/' + p.energy[1] : '') + '</b><progress max="100" value="' + ep + '"></progress></span>'
+      base.inner = '<span><b>\u26a1' + p.energy[0] + (p.energy[1] < 100 && base.w >= 118 ? '/' + p.energy[1] : '') + '</b><progress max="100" value="' + ep + '"></progress></span>'
         + (hp ? '<span><b>\u2764\ufe0f' + hp[0] + '</b><progress class="hp" max="100" value="' + hpp + '"></progress></span>' : '<span><b>\ud83c\udf31 ' + p.level + '</b><progress class="xp" max="100" value="' + p.xp + '"></progress></span>')
         + '<span>' + (p.time ? (base.w >= 118 ? dialSVG() : '') + '<span class="dk-tm">' + esc(p.time) + '</span>' : '') + '</span><span>' + petal() + '<span class="tag">' + esc(cs) + '</span></span>';
       return pc(base);

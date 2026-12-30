@@ -149,6 +149,7 @@ function flash(string $msg, string $type = 'ok'): void
         if (is_array($fx) && $fx) { $q[array_key_last($q)]['fx'] = $fx; $_SESSION['flash'] = $q; }
         return;
     }
+    if ($last && $type === 'err' && str_starts_with($last['msg'], '😴 Not enough energy') && preg_match('/energy|⚡|too tired/iu', $msg)) return;   // spend_energy() said it already, with the real price
     if (count($q) >= 20) array_shift($q);                                    // and the queue is capped
     $q[] = ['msg' => $msg, 'type' => $type] + (is_array($fx) && $fx ? ['fx' => $fx] : []);
     $_SESSION['flash'] = $q;
@@ -434,6 +435,7 @@ function energy_rate_text(): string
 
 function settings_schema(): array
 {
+    require_once __DIR__ . '/game_clock.php';   // a request that comes in while the tables are being made asks before bootstrap got there
     static $schema = null;   // v1.0.0: built once per request (it is ~300 entries and setting() falls back to it for every default)
     if ($schema !== null) return $schema;
     require_once __DIR__ . '/social169.php';   // v1.6.9: friend watering + garden reactions
