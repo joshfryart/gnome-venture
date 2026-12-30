@@ -403,7 +403,22 @@ function trail_walkon_html(array $u, array $exp, array $sc): string
     if (!empty($exp['encounter']) || (string)($sc['st']['phase'] ?? '') !== 'section') return '';
     $why = trail_walkon_block($u, $exp, $sc);
     if ($why !== '') return '<p class="trailnoway" role="status">🚧 ' . e($why) . '</p>';
-    return '<form method="post" class="inline">' . csrf_field() . '<input type="hidden" name="do" value="trail_walkon"><button class="btn alt trailwalkon">🚶 Walk to the way on <small>free</small></button></form>';
+    return '<form method="post" class="inline">' . csrf_field() . '<input type="hidden" name="do" value="trail_walkon"><button class="btn alt trailwalkon">🚶 ' . (rw_on() ? 'Walk on' : 'Walk to the way on <small>free</small>') . '</button></form>';
+}
+
+/**
+ * The base percent of a random fight per tile. In the rework it is set so that a whole walk, short or long, meets about one: the chance is shared out
+ * over the stretches and their length, and drops to a quarter once the walk has had its fight. A paid toll halves it, as before.
+ */
+function trail_leg_base(array $sc): ?float
+{
+    $base = rk_enc_base($sc['st']);
+    if (!rw_on() || empty($sc['map']['spots']['9'])) return $base;
+    [$ex, $ey] = $sc['map']['spots']['9'];
+    [$sx, $sy] = $sc['map']['entry'];
+    $n = max(4, count(tm_path($sc['map'], $sx, $sy, (int)$ex, (int)$ey) ?: []) - 5);   // the first and last tiles are always quiet
+    $p = min(.6, 1.1 / max(1, (int)$sc['st']['S'])) / (empty($sc['st']['legf']) ? 1 : 4);
+    return 100 * (1 - (1 - $p) ** (1 / $n)) * ($base ?? (float)setting('trail_enc_pct')) / 3;
 }
 
 /** A tap on a tile of the section. [ok, message]. The scene is saved with a compare-and-swap, so a second tab cannot repeat it. */
@@ -426,8 +441,9 @@ function trail_go(array $u, array &$exp, int $tx, int $ty): array
     [$path, $tx, $ty, $why] = trail_plan($u, $exp, $sc, $tx, $ty);
     if (!$path) return [false, $why];
     $t = tm_tile($map, $tx, $ty);
-    [$stop, $sc['st']['quiet'], $sc['st']['fights']] = trail_encounter_index($map, $path, (int)($sc['st']['quiet'] ?? 0), trail_fights_had($u, $sc), null, (string)($sc['st']['stance'] ?? ''), rk_enc_base($sc['st']));   // 2.7.00: a paid toll road halves the chance
+    [$stop, $sc['st']['quiet'], $sc['st']['fights']] = trail_encounter_index($map, $path, (int)($sc['st']['quiet'] ?? 0), trail_fights_had($u, $sc), null, (string)($sc['st']['stance'] ?? ''), trail_leg_base($sc));   // 2.7.00: a paid toll road halves the chance
     if ($stop === null && $t === '9') trail_clear_note($u, $sc);
+    if ($stop !== null && rw_on()) $sc['st']['legf'] = 1 + (int)($sc['st']['legf'] ?? 0);
     if ($stop !== null) {   // something rustles: the walk stops on that tile and a random fight starts
         $path = array_slice($path, 0, $stop + 1);
         [$tx, $ty] = end($path);
@@ -519,6 +535,7 @@ function trail_next(array $u, array &$exp): array
     $new['st'] = ['sec' => $nsec, 'S' => (int)$sc['st']['S'], 'sx' => (int)($sc['st']['sx'] ?? $exp['id']), 'phase' => 'section', 'stance' => (string)($sc['st']['stance'] ?? ''), 'hist' => $hist,
         'tokens' => $revisit ? $hist[$nsec] : trail_pickup_apply((int)$exp['user_id'], $rid, trail_phys_sec($rid, $nsec, $sc['st']), array_map(fn($t) => [$t[0], $t[1], $t[2], 0], $tokens))];
     if (!empty($sc['st']['rev'])) $new['st']['rev'] = 1;
+    if (!empty($sc['st']['legf'])) $new['st']['legf'] = $sc['st']['legf'];   // the fights of the whole walk (trail_leg_base)
     if (isset($sc['st']['toll'])) $new['st']['toll'] = $sc['st']['toll'];   // 2.7.00: the toll answer stays for the whole walk
     $new['x'] = $map['entry'][0];
     $new['y'] = $map['entry'][1];
@@ -557,7 +574,7 @@ function trail_prev(array $u, array &$exp): array
     $new['st'] = ['sec' => $psec, 'S' => (int)$st['S'], 'sx' => (int)($st['sx'] ?? $exp['id']), 'phase' => 'section', 'stance' => (string)($st['stance'] ?? ''), 'hist' => $hist, 'tokens' => $ptokens];
     if (!empty($st['rev'])) $new['st']['rev'] = 1;
     if (isset($st['toll'])) $new['st']['toll'] = $st['toll'];
-    foreach (['nxt', 'escort', 'fog', 'lit'] as $keep) if (!empty($st[$keep])) $new['st'][$keep] = $st[$keep];   // 2.7.08 third pass A: a pending nxt= effect and the escort stay when you walk back
+    foreach (['nxt', 'escort', 'fog', 'lit', 'legf'] as $keep) if (!empty($st[$keep])) $new['st'][$keep] = $st[$keep];   // 2.7.08 third pass A: a pending nxt= effect and the escort stay when you walk back
     $new['st']['phase'] = 'confirm';   // you stand on that stretch's exit: Continue is offered at once (or "Not yet" to look around)
     $new['x'] = $ex; $new['y'] = $ey; $new['seen'] = $seen;
     if (!trail_save($new)) return [false, 'You already moved. Look again.'];
@@ -663,7 +680,7 @@ function trail_road_mark_name(string $kind, int $rid): array
 }
 
 /** The tile map block for adventure.php: the section picture with its buttons (same markup and script as the delve map), then the confirm card. */
-function trail_view_html(array $u, array $exp, array $sc, bool $busy, bool $fightOver = false, ?array $fightExp = null): string
+function trail_view_html(array $u, array $exp, array $sc, bool $busy, bool $fightOver = false, ?array $fightExp = null, bool $strip = true): string
 {
     require_once __DIR__ . '/trek_art.php';
     $map = $sc['map'];
@@ -793,7 +810,7 @@ function trail_view_html(array $u, array $exp, array $sc, bool $busy, bool $figh
     if ($walk) $data .= ' data-walk="' . e(implode(';', array_map(fn($p) => $p[0] . ',' . $p[1], $walk['p']))) . '"' . $extData;
     require_once __DIR__ . '/stop_mark_looks.php';
     $mkl = mark_looks_map($u, $exp, $land, $win, $sc, $walk);   // A6 looks (lasting marks): zebra border, wake, gulls ...
-    $out = trail_strip_html($u, $exp, $sc) . $mkl['css'] . '<div class="tmwrap tm-' . e($land) . ($busy ? ' busy' : '') . $mkl['cls'] . '"><form method="post" class="tmform">' . csrf_field() . '<input type="hidden" name="do" value="trail_go">'
+    $out = ($strip ? trail_strip_html($u, $exp, $sc) : '') . $mkl['css'] . '<div class="tmwrap tm-' . e($land) . ($busy ? ' busy' : '') . $mkl['cls'] . '"><form method="post" class="tmform">' . csrf_field() . '<input type="hidden" name="do" value="trail_go">'
         . '<div class="tilemap tm-cave tm-trail' . ($fightOver ? ' tm-fight' : '') . '" role="group" aria-label="The Trail, section ' . ((int)$sc['st']['sec'] + 1) . ' of ' . (int)$sc['st']['S'] . '"' . $data . '><div class="tmview">' . $extSvg . '<div class="tmstage">' . $svg . $mkl['svg']
         . '<svg class="tmpv" viewBox="0 0 ' . (DM_VIEW * TM_UNIT) . ' ' . (DM_VIEW * TM_UNIT) . '" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg><span class="tmchip" hidden></span>'
         . '<div class="tmgrid">' . $btn . '</div>' . $fightOver_html . '</div></div></div></form>' . $fightDock
@@ -898,4 +915,123 @@ function trail_resume_html(array $u): string
     $st = json_decode((string)$r['state'], true) ?: [];
     return '<form method="post" action="' . e(url('adventure.php')) . '" class="box destresume trailui">' . csrf_field() . '<input type="hidden" name="do" value="trail_resume">'
         . '<span class="drwhere">🍄 Your walk to <b>' . e($to) . '</b> is waiting (section ' . ((int)($st['sec'] ?? 0) + 1) . ' of ' . (int)($st['S'] ?? 1) . ').</span> <button class="btn small">↩ Resume it</button></form>';
+}
+
+// ---------------------------------------------------------------- the rework's walk page (assets/trail5.css)
+
+/** One stretch on one screen: the painted map left, on the right a signpost, what is going on (a question sits above its answers), one main button and small actions. */
+function trail5_html(array $u, array $exp, array $sc, array $log, string $answers = ''): string
+{
+    require_once __DIR__ . '/trail_sights.php';
+    $marks = $answers === '' ? trail_sights_marks($u, $sc) : [];
+    $res = sights_v2_on() ? sights_v2_result_html() : '';
+    return '<div class="tr5' . ($answers !== '' ? ' asking' : '') . '"><div class="tr5-map">' . trail_view_html($u, $exp, $sc, $answers !== '', false, null, false) . '</div>'
+        . '<section class="tr5-side" aria-label="Your walk">' . trail5_sign_html($u, $exp, $sc)
+        . '<div class="tr5-card">' . ($answers !== '' ? $answers : trail5_card_html($u, $exp, $sc, $log)) . '</div>'
+        . ($answers === '' ? trail5_main_html($u, $exp, $sc) . trail5_acts_html($u, $exp, $sc, $marks) : '')
+        . '</section></div>' . ($answers === '' ? trail5_pops_html($u, $exp, $sc, $marks) . $res : '');
+}
+
+/** The signpost: where you are going, a stone for each stretch, your health and what is special about this road. */
+function trail5_sign_html(array $u, array $exp, array $sc): string
+{
+    require_once __DIR__ . '/health.php';
+    require_once __DIR__ . '/road_kinds.php';
+    $sec = (int)$sc['st']['sec']; $S = (int)$sc['st']['S'];
+    $name = (string)(q_val('SELECT name FROM locations WHERE id = ?', [(int)$exp['to_id']]) ?: 'the next place');
+    $dots = '';
+    for ($i = 0; $i < $S; $i++) $dots .= '<i class="' . ($i < $sec ? 'did' : ($i === $sec ? 'now' : '')) . '"></i>';
+    $chips = '';
+    if (hp_on()) { [$hp, $max] = hp_display($u); $chips .= '<span class="tr5-hp" title="Health">❤️ ' . hp_bar_html($hp, $max, 'hpbar-s') . ' ' . $hp . '/' . $max . '</span>'; }
+    if ($rk = rk_of((int)substr((string)$sc['row']['map_key'], 6))) $chips .= '<span title="' . e(rk_text($rk['kind'], $rk['tier'])) . '">' . e($rk['kind'] === 'toll' ? (string)preg_replace('/ · .*$/u', '', rk_label($rk)) : rk_label($rk)) . '</span>';
+    if (sights4_fog_on((array)$sc['st'])) $chips .= '<span title="Finds show only when you are next to them.">🌫️ Fog</span>';
+    return '<header class="tr5-sign trailstrip"><h1><small>To</small> ' . e($name) . '</h1><p class="tr5-dots" role="img" aria-label="Stretch ' . ($sec + 1) . ' of ' . $S . '">' . $dots . '<i class="end"></i></p><p class="tr5-chips">' . $chips . '</p></header>';
+}
+
+/** The card under the signpost while nothing asks for an answer: a toll, a camp, the end of the stretch, what you just found, or the look of the place. */
+function trail5_card_html(array $u, array $exp, array $sc, array $log): string
+{
+    require_once __DIR__ . '/road_kinds.php';
+    require_once __DIR__ . '/trail_camps.php';
+    $row = fn(string $do, string $icon, string $title, string $sub, string $extra = '', string $attrs = '', string $cls = ''): string =>
+        '<form method="post" class="choiceform">' . csrf_field() . '<input type="hidden" name="do" value="' . $do . '">' . $extra . choice_row($icon, $title, $sub, '', $cls, $attrs) . '</form>';
+    if (rk_toll_open((int)substr((string)$sc['row']['map_key'], 6), (array)$sc['st'])) {
+        $poor = (int)$u['coins'] < RK_TOLL_PETALS;
+        return '<h3>A toll gate. The toll keeper keeps the good road swept.</h3><div class="choicelist">'
+            . $row('trail_toll', '🪙', 'Pay ' . RK_TOLL_PETALS . ' Petals', $poor ? 'Not enough Petals' : 'Quicker, and fewer creatures', '<input type="hidden" name="pay" value="1">', $poor ? 'disabled' : '', 'primary')
+            . $row('trail_toll', '🥾', 'Take the old road', 'Free', '<input type="hidden" name="pay" value="0">') . '</div>';
+    }
+    if ((string)$sc['st']['phase'] === 'confirm') {
+        $last = (int)$sc['st']['sec'] + 1 >= (int)$sc['st']['S'];
+        return trail5_news_html($log) ?: '<p class="tr5-look">' . ($last ? 'Chimney smoke, and somebody’s washing on a line. You are nearly there.' : 'The road goes on past the next bend. Something small is singing up there.') . '</p>';
+    }
+    if (tc_here($sc)) {
+        $min = (int)($u['game_minute'] ?? GAME_WAKE_MINUTE);
+        $rest = fn(string $v): string => '<input type="hidden" name="mode_min" value="' . $v . '">';
+        return '<h3>🏕️ A dry spot with old ashes. Rest here?</h3><div class="choicelist">'
+            . $row('trail_camp', '🌙', 'Sleep until morning', gclock_sleep_pct($min, tc_sleep_pct($u)) . '% of your energy back', $rest('sleep'))
+            . $row('trail_camp', '💤', 'Take a nap', gclock_nap_full($u) ? 'No more naps today' : '+' . gclock_nap_pct($u) . '% energy', $rest('nap'), gclock_nap_full($u) ? 'disabled' : '') . '</div>';
+    }
+    $cap = trim((string)($sc['map']['art']['caption'] ?? ''));
+    return trail5_news_html($log) ?: '<p class="tr5-look">' . e($cap !== '' ? $cap : 'A quiet stretch. Something rustles, then thinks better of it.') . '</p>';
+}
+
+/** The last thing that happened on this walk as a small card, or '' when it was only a line of weather and scenery. */
+function trail5_news_html(array $log): string
+{
+    $line = $log ? (string)end($log) : '';
+    if ($line === '' || preg_match('/You step onto the mycelium|^(↩️|⚔️)/u', $line)) return '';
+    if (str_starts_with($line, '🍃')) return '<p class="tr5-look">' . e(trim(mb_substr($line, 1))) . '</p>';
+    [$cls, $ico, $title, $sub] = road_result_parts($line);
+    return '<div class="roadresult ' . e($cls) . '" aria-live="polite"><span class="rr-ico" aria-hidden="true">' . e($ico) . '</span><span class="rr-body"><b class="rr-title">' . e($title) . '</b>' . ($sub !== '' ? '<small class="rr-sub">' . e($sub) . '</small>' : '') . '</span></div>';
+}
+
+/** The one big button: walk on, go on to the next stretch, or walk into the place. '' while a toll waits for its answer. */
+function trail5_main_html(array $u, array $exp, array $sc): string
+{
+    require_once __DIR__ . '/road_kinds.php';
+    if (rk_toll_open((int)substr((string)$sc['row']['map_key'], 6), (array)$sc['st'])) return '';
+    if ((string)$sc['st']['phase'] !== 'confirm') return '<div class="tr5-main trailfoot">' . trail_walkon_html($u, $exp, $sc) . '</div>';
+    $last = (int)$sc['st']['sec'] + 1 >= (int)$sc['st']['S'];
+    return '<div class="tr5-main"><form method="post">' . csrf_field() . '<input type="hidden" name="do" value="' . ($last ? 'trail_arrive' : 'trail_next') . '"><button class="btn">' . ($last ? '🏡 Walk in' : '🚶 Walk on') . '</button></form></div>';
+}
+
+/** The small actions under the main button. The rail's Trail menu presses the same buttons (class trailfoot). */
+function trail5_acts_html(array $u, array $exp, array $sc, array $marks): string
+{
+    $form = fn(string $do, string $icon, string $label, string $extra = '', string $cls = '', string $attrs = ''): string =>
+        '<form method="post">' . csrf_field() . '<input type="hidden" name="do" value="' . $do . '">' . $extra . '<button class="btn ' . $cls . '"' . $attrs . '><i>' . $icon . '</i>' . $label . '</button></form>';
+    $o = '';
+    $toll = trail5_main_html($u, $exp, $sc) === '';   // the toll keeper waits: pay, or turn back
+    if (!$toll && (string)$sc['st']['phase'] === 'confirm') {
+        $o .= $form('trail_stay', '👣', 'Look around');
+    } elseif (!$toll) {
+        $o .= '<a class="btn" data-pop="hubpop-tgather" href="' . e(url('adventure.php?g=1')) . '"><i>🧺</i>Gather</a>';
+        if ($marks) $o .= '<a class="btn trailsights" data-pop="hubpop-tsights" href="' . e(url('adventure.php?sg=1')) . '"><i>🔎</i>Look<b class="n">' . count($marks) . '</b></a>';
+        if (trail_fish_here($sc)) $o .= $form('gather', '🎣', 'Fish', '<input type="hidden" name="tool" value="rod">', 'trailfish');
+        if (on_road((int)$exp['from_id'])) $o .= '<a class="btn" data-pop="hubpop-twander" href="' . e(url('adventure.php?w=1')) . '"><i>🌿</i>Wander</a>';
+        $now = (string)($sc['st']['stance'] ?? '');
+        foreach (['sneak' => ['🤫', 'Sneak'], 'hunt' => ['🏹', 'Hunt']] as $k => [$ic, $lab])
+            $o .= $form('trail_stance', $ic, $lab, '<input type="hidden" name="mode" value="' . $k . '">', $now === $k ? 'stanceon' : '', ' aria-pressed="' . ($now === $k ? 'true' : 'false') . '" title="' . ($k === 'sneak' ? 'Meet fewer creatures' : 'Meet more creatures') . '"');
+        if ((int)$sc['st']['sec'] > 0 && $sc['x'] === (int)$sc['map']['entry'][0] && $sc['y'] === (int)$sc['map']['entry'][1]) $o .= $form('trail_prev', '👈', 'Last bend');
+    }
+    $extra = $toll ? '' : sights5_trailfoot_html($u, $exp, $sc);   // a map scrap or chalk in the satchel
+    $o .= $form('trail_back', '↩️', 'Go back');
+    $n = substr_count($o, '<button') + substr_count($o, '<a ');
+    return '<div class="tr5-acts trailfoot c' . ($n > 6 ? 4 : min(3, $n)) . '">' . $o . '</div>' . ($extra !== '' ? '<div class="tr5-more trailfoot">' . $extra . '</div>' : '');
+}
+
+/** The boxes that open over the page: gather, wander off, sights, and the villagers standing about. */
+function trail5_pops_html(array $u, array $exp, array $sc, array $marks): string
+{
+    $back = e(url('adventure.php'));
+    $pop = fn(string $id, string $title, string $body, bool $open = false, string $cls = ''): string => '<dialog class="picker hubpop ' . $cls . '" id="hubpop-' . $id . '" aria-labelledby="hubpop-' . $id . '-t"' . ($open ? ' open' : '') . '><div class="pickbox"><div class="pickhead"><h3 id="hubpop-' . $id . '-t">' . $title . '</h3>'
+        . '<a class="pickx" href="' . $back . '" data-pop-close aria-label="Close">✕</a></div>' . $body . '</div></dialog>';
+    require_once __DIR__ . '/gathering.php';
+    $o = $pop('tgather', '🧺 Gather here', '<div class="hubcard">' . gather_here_box($u, (string)(exp_scene($exp)['land'] ?? 'grassland'), url('adventure.php'), '', true, true) . '</div>', !empty($_GET['g']));
+    if (on_road((int)$exp['from_id'])) $o .= $pop('twander', '🌿 Wander off the road?', '<div class="hubcard trailui"><p>Into the wilds for finds and hidden places. Your walk waits for you.</p><form method="post">' . csrf_field()
+        . '<input type="hidden" name="do" value="trail_wander"><button class="btn">🌿 Wander off <small>⚡1</small></button></form></div>', !empty($_GET['w']), 'trailsmall');
+    if ($marks) $o .= $pop('tsights', '🔎 Worth a look', '<div class="hubcard sgcards">' . (sights_v2_on() ? sights_v2_cards_html($u, $sc, $marks, $exp, is_string($_GET['sgs'] ?? null) ? (string)$_GET['sgs'] : '') : trail_sights_cards_html($u, $sc, $marks, $exp)) . '</div>', !empty($_GET['sg']), 'sgpromote');
+    foreach (trail_sights_folk_on_map($u, $exp, $sc, $marks) as $i => $f) $o .= $pop('tfolk-' . (int)$i, '💬 ' . e((string)$f[3]), '<div class="hubcard sgcards">' . trail_sight_folk_card_html($u, $f, $sc) . '</div>');
+    return $o;
 }

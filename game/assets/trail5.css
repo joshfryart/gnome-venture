@@ -1,0 +1,111 @@
+/* trail5: the walk page of the rework (trail5_html in includes/trail_tiles.php). Sideways: the painted map fills the left, a wooden notice board the right. Upright: map above, board below. */
+.tr5 { --tr-wood: #3d2a1c; --tr-wood2: #4a2f1c; --tr-ol: #1a0f08; --tr-ink: #f6ead0; --tr-mut: #dcc597; --tr-gold: #f5cf6a; color: var(--tr-ink); text-align: left; }
+.tr5 * { box-sizing: border-box; }
+.tr5 :is(h1, h3, p, form) { margin: 0; text-align: left; max-width: none; }
+.tr5 .tr5-map .tmwrap { max-width: none; width: 100%; margin: 0; container-type: normal; }
+.tr5-map .tilemap { border-radius: 0; box-shadow: none; }
+.tr5-map .tilemap .tmview { aspect-ratio: 9 / 7; }
+.tr5-map .tilemap .tmstage { width: 100%; margin: calc(-100% / 9) 0; }
+.tr5-map .tilemap .tmt.ring { visibility: visible; }
+.tr5-map :is(.tmcap, .tmlegend) { display: none; }
+.tr5-map .tmwrap.busy .tilemap { filter: none; }
+
+.tr5-side { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 8px 10px 10px; background: repeating-linear-gradient(90deg, #0000 0 62px, #1a0f0855 62px 64px), linear-gradient(#33221699, #1d120a99), #38261a; }
+
+/* the signpost */
+.tr5-sign.trailstrip { position: relative; display: block; margin: 0; padding: 7px 22px 7px 12px; border: 0; border-radius: 6px; background: linear-gradient(#a2713c, #7d5128); color: #fff6dc; filter: drop-shadow(0 3px 0 var(--tr-ol)); clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%); }
+.tr5-sign h1::after, .tr5-sign h1::before { content: none; }
+.tr5 .tr5-sign h1 { padding: 0; border: 0; background: none; font-size: 17px; line-height: 1.15; font-weight: 800; color: #fff6dc; text-shadow: 0 1px 0 #3a210c; }
+.tr5-sign h1 small { font-size: 13px; font-weight: 700; color: #f7dfa9; }
+.tr5-sign .tr5-dots { display: flex; align-items: center; margin: 5px 0 4px; }
+.tr5-dots i { position: relative; flex: 0 0 34px; height: 12px; }
+.tr5-dots i::before { content: ''; position: absolute; left: 0; top: 0; width: 12px; height: 12px; border-radius: 50%; background: #4a2f16; box-shadow: inset 0 0 0 2px #2c1a0b; }
+.tr5-dots i:not(.end)::after { content: ''; position: absolute; left: 15px; right: 3px; top: 5px; border-top: 2px dotted #3a210c; }
+.tr5-dots .did::before { background: #ffd76a; }
+.tr5-dots .did::after { border-color: #ffd76a !important; }
+.tr5-dots .now::before { background: #ffd76a; box-shadow: 0 0 0 2px #2c1a0b, 0 0 9px 3px #ffd76acc; animation: tr5now 1.8s ease-in-out infinite; }
+.tr5-dots .end { flex-basis: 16px; }
+.tr5-dots .end::before { width: 16px; height: 16px; top: -3px; border-radius: 0; box-shadow: none; background: #2c1a0b; clip-path: polygon(50% 0, 100% 48%, 86% 48%, 86% 100%, 14% 100%, 14% 48%, 0 48%); }
+@keyframes tr5now { 50% { transform: scale(.8); } }
+.tr5-sign .tr5-chips { display: flex; flex-wrap: nowrap; gap: 12px; overflow: hidden; white-space: nowrap; font-size: 13px; font-weight: 700; line-height: 18px; }
+.tr5-sign .hpbar { width: 60px; height: 9px; vertical-align: 0; }
+
+/* the card: a sheet of paper pinned to the board */
+.tr5-card { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; padding: 10px 12px; border-radius: 4px; background: linear-gradient(#f7ebcb, #ecd9ac); color: #35200f; box-shadow: 0 3px 0 var(--tr-ol), inset 0 0 0 1px #c9a564; font-size: 14px; line-height: 1.35; }
+.tr5-card :is(h3, .choice-title, .rr-title) { color: #35200f; }
+.tr5-card h3 { font-size: 15px; line-height: 1.3; font-weight: 700; }
+.tr5-card .tr5-look { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; font-size: 15px; font-style: italic; color: #5b3d20; }
+.tr5 .tr5-card h3 .bigfoe { float: left; margin: 0 7px 0 0; font-size: 22px; line-height: 1.1; }
+.tr5-card .scenecard h3 { font-size: 14px; font-weight: 600; }
+.tr5-card .scenecard .help, .tr5-card .roadkind { display: none; }
+.tr5-card .choicelist { margin-top: 9px; gap: 7px; }
+.tr5 .tr5-card :is(.choice, .choice-body) { text-align: left; align-items: flex-start; }
+.tr5 .tr5-card .choice { align-items: center; }
+.tr5-card :is(.choice, a.choice) { min-height: 46px; padding: 5px 10px 5px 6px; gap: 6px; border: 2px solid #6d4522; border-radius: 6px; background: #fffaf0; color: #35200f; box-shadow: 0 2px 0 #6d4522; }
+.tr5-card .choice:active { transform: translateY(2px); box-shadow: none; }
+:root .tr5 .tr5-card .choice.primary { background: #dcefb8; border-color: #44701f; box-shadow: 0 2px 0 #44701f; }
+.tr5-card .choice-ico { font-size: 20px; }
+.tr5-card .choice-title { font-size: 14px; font-weight: 700; line-height: 1.2; }
+.tr5-card .choice-sub { font-size: 12px; color: #6b4a2a; }
+.tr5-card .choice-badge { min-width: 42px; padding: 2px 5px; border-radius: 10px; font-weight: 800; background: #f3e3bb; color: #6b4a16; border-color: #c49a4a; }
+.tr5-card .choice-badge.good { background: #cfe8a4; color: #2f5413; border-color: #7da446; }
+.tr5-card .choice-badge.poor { background: #f6cdbd; color: #8a2a14; border-color: #cf7f67; }
+.tr5 .tr5-card :is(.meetcard, .scenecard) { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.tr5 .tr5-card .meetcard { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; }
+.tr5 .tr5-card .meet-who { display: contents; }
+.tr5-card .meet-who > :first-child { grid-row: 1 / span 3; }
+.tr5-card .meet-who b { font-size: 15px; text-align: left; }
+:root .tr5 .tr5-card .meetcard .meet-who small { color: #6b4a2a; font-size: 12px; text-align: left; }
+.tr5-card .meetface { width: 64px; height: 80px; margin: 0; border: 2px solid #6d4522; border-radius: 4px; background: #d9c08a; image-rendering: pixelated; }
+.tr5-card .meet-says { grid-column: 2; margin-top: 2px; color: #35200f; }
+.tr5 .tr5-card .roadresult { display: flex; flex-direction: row; min-height: 0; text-align: left; align-items: center; gap: 8px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: #35200f; }
+.tr5-card .roadresult .rr-ico { font-size: 24px; animation: tr5pop .45s cubic-bezier(.3, 1.8, .5, 1); }
+.tr5 .tr5-card .rr-body { align-items: flex-start; text-align: left; }
+.tr5-card .rr-title { font-size: 15px; }
+:root .tr5 .tr5-card .rr-sub { font-size: 13px; color: #6b4a2a; }
+@keyframes tr5pop { 0% { transform: scale(.2) rotate(-20deg); } }
+
+/* the buttons */
+.tr5-main { margin: 0; display: block; }
+.tr5-main form { width: 100%; }
+.tr5 .tr5-main .btn, .tr5 .tr5-main .btn.alt { width: 100%; min-height: 54px; padding: 6px 12px; flex-direction: row; font-size: 18px; font-weight: 800; color: #fff; background: linear-gradient(#6aa53c, #47801f); border: 2px solid #1f3a0c; border-radius: 10px; box-shadow: inset 0 2px 0 #a5d86c, 0 4px 0 #1f3a0c; text-shadow: 0 1px 1px #1f3a0c; }
+.tr5 .tr5-main .btn:active { transform: translateY(3px); box-shadow: inset 0 2px 0 #a5d86c, 0 1px 0 #1f3a0c; }
+.tr5 .tr5-main .btn small { display: none; }
+.tr5-main .trailnoway { font-size: 14px; padding: 10px 12px; }
+.tr5-acts.trailfoot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 6px; margin: 0; height: 104px; }
+.tr5-acts.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+.tr5-acts.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+.tr5-acts.c1 { grid-template-columns: minmax(0, 1fr) !important; }
+.tr5 .tr5-acts > * { min-width: 0; margin: 0; display: flex; }
+.tr5 .tr5-acts .btn { position: relative; width: 100%; min-width: 0; min-height: 48px; padding: 3px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; font-weight: 700; line-height: 14px; white-space: nowrap; color: var(--tr-ink); background: var(--tr-wood2); border: 2px solid var(--tr-ol); border-radius: 8px; box-shadow: inset 0 1px 0 #8a6236, 0 2px 0 var(--tr-ol); }
+.tr5-acts .btn i { font-style: normal; font-size: 18px; line-height: 20px; }
+.tr5-acts .btn .n { position: absolute; right: 3px; top: 3px; min-width: 16px; padding: 0 4px; border-radius: 8px; font-size: 12px; line-height: 16px; color: #2c1a0b; background: var(--tr-gold); }
+:root .tr5 .tr5-acts .btn:not(.stanceon):is(:hover, :focus) { background: var(--tr-wood2); }
+.tr5 .tr5-acts .btn.stanceon, .tr5 .tr5-acts .btn.stanceon:hover { color: #2c1a0b; background: var(--tr-gold); outline: 0; box-shadow: inset 0 2px 5px #7a5a12; }
+.tr5-acts.trailfoot:has(> :only-child) { height: 48px; }
+.tr5-more.trailfoot { margin: 0; }
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .tr5 { --mw: calc((100vw - var(--rail-l, 0px)) * .57); position: fixed; z-index: 1; left: var(--rail-l, 0px); right: 0; top: 0; bottom: var(--dock-h, 0px); display: flex; }
+  .tr5-map { flex: none; width: var(--mw); height: 100%; overflow: hidden; background: #05040a; }
+  .tr5-map :is(.tmwrap, .tmform, .tilemap) { height: 100%; }
+  .tr5-map .tilemap .tmview { aspect-ratio: auto; height: 100%; }
+  .tr5-map .tilemap .tmstage { margin: calc((100dvh - var(--dock-h, 0px) - var(--mw)) / 2) 0; }
+  .tr5.asking { --mw: max(100dvh, calc((100vw - var(--rail-l, 0px)) * .5)); }
+  .asking .tr5-sign :is(.tr5-dots, .tr5-chips) { display: none; }
+  .tr5-side { flex: 1; min-width: 0; overflow-y: auto; box-shadow: -4px 0 0 var(--tr-ol), -10px 0 14px #0007; z-index: 1; }
+}
+@media (orientation: landscape) and (max-height: 375px) {
+  .tr5-side { gap: 6px; padding-block: 6px; }
+  .tr5-sign .tr5-dots { margin: 3px 0 2px; }
+  .tr5-card { padding: 7px 10px; font-size: 13px; line-height: 1.3; }
+  .tr5 .tr5-main .btn { min-height: 48px; }
+  .tr5-acts.trailfoot { height: 94px; }
+  .tr5 .tr5-acts .btn { min-height: 44px; }
+}
+@media (orientation: portrait) {
+  .tr5 { margin: -8px -8px 0; }
+  .tr5-acts.trailfoot.trailfoot { height: auto; }
+  .tr5 .tr5-acts .btn { min-height: 52px; font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) { .tr5 * { animation: none !important; } }
