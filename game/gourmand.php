@@ -26,7 +26,7 @@ if (is_post()) {
     redirect('gourmand.php?t=now');
 }
 $npc = q_one("SELECT * FROM npcs WHERE traveller = 'gourmand'");
-$beats = gourmand_beats($u);   // plays the finale once, at the first meeting after the 14th Taste
+$beats = gourmand_beats($u);   // plays the finale once, at the first meeting after the last Taste
 $stop = gourmand_stop();
 $tour = $stop['tour'];
 $day = (int)hollow_date('j', gourmand_now());
@@ -160,7 +160,7 @@ page_header('The Gourmand');
     <?php foreach (gourmand_itinerary($tr) as $w): $town = $w['town']; $mc = $w['code']; $menu = gourmand_menu($mc, $tr); if (!$menu) { ?>
       <p>🪑 <b><?= e($town) ?></b> · day <?= (int)$w['from'] ?>: the Long Table (a seat for gnomes who fed him <?= GOURMAND_SEAT_MIN ?>+ courses last month).</p>
       <?php continue; } $nm = $names($menu); ?>
-      <p><?= TOWN_FESTIVALS[$town][1] ?? '' ?> <b><?= e($town) ?></b> · camp days <?= (int)$w['from'] ?>–<?= (int)$w['to'] ?>
+      <p><?= TOWN_FESTIVALS[$town][1] ?? '' ?> <b><?= e($town) ?></b> · camp days <?= (int)$w['from'] ?>–<?= (int)$w['to'] ?><?= $w['again'] ? ' and ' . (int)$w['again'][0] . '–' . (int)$w['again'][1] : '' ?>
         <br><small>
         <?php foreach (GOURMAND_COURSES + ['grand' => GOURMAND_GRAND] as $course => [$ic]): if (empty($menu[$course])) continue; ?><?= $ic ?> <?= (int)$menu[$course]['qty'] ?> × <?= e($nm[$menu[$course]['item']] ?? $menu[$course]['item']) ?> &nbsp;<?php endforeach; ?></small></p>
     <?php endforeach; ?>

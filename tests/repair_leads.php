@@ -1,7 +1,7 @@
 <?php
 // 2.9.90 rebuild the area, repair leads (claude/plan-rebuild-final.md sections 9, 10): includes/repair_leads.php and its two data files.
 // Every lead is a real npcs or stop_folk row of its area; no cast name is a lead; ottilie-kettlewick and a missing giver fall back to a mender;
-// the 14 areas have a beat 1 line; {item} only in held; beats once; away mender = no line; switch off (or Lasting marks off) = exactly as before.
+// the five areas have a beat 1 line; {item} only in held; beats once; away mender = no line; switch off (or Lasting marks off) = exactly as before.
 // Run by repair_leads.sh on a walk.sh install: php tests/repair_leads.php GAME
 $_SERVER['SCRIPT_NAME'] = '/index.php';
 require $argv[1] . '/includes/bootstrap.php';
@@ -30,8 +30,8 @@ $CAST = ['Bodkin', 'Thrum', 'Fenna', 'Tully', 'Garrow', 'Hobb', 'Fusby', 'Ottili
 // the cast as they are named in the data files (a townsfolk row may share a first name, like Sorrel Petalwing; the cast never resolve)
 $CAST_ROWS = ['ottilie-kettlewick', 'pell-quickthistle', 'puff-morelby', 'hobb-stiles', 'fenna-reedwhistle', 'fusby-crumb', 'garrow-stonecount', 'tully-sedgewick', 'sorrel-inkpot', 'bodkin', 'thrum', 'linnet', 'the-stranger', 'stranger'];
 $LATE_OK = ['Pell', 'Morelby', 'Linnet', 'Stranger'];   // tiers 3-5 may quote only these
-$AREAS = ['NA', 'CA', 'NWE', 'CB', 'SE', 'SA', 'EE', 'MENA', 'CSA', 'WCA', 'ESA', 'EA', 'SEA', 'OC'];
-$TIER = ['NA' => 1, 'CA' => 2, 'NWE' => 2, 'CB' => 3, 'SE' => 3, 'SA' => 3, 'EE' => 3, 'MENA' => 4, 'CSA' => 4, 'WCA' => 4, 'ESA' => 4, 'EA' => 5, 'SEA' => 5, 'OC' => 5];
+$AREAS = ['NA', 'NWE', 'CA', 'CB', 'SA'];   // the five regions of the rework; the lines of the closed ones went with them
+$TIER = ['NA' => 1, 'NWE' => 2, 'CA' => 3, 'CB' => 4, 'SA' => 5];
 
 echo "== data/repair_lines.txt\n";
 $raw = array_values(array_filter(array_map('trim', file(APP_ROOT . '/includes/data/repair_lines.txt')), fn($l) => $l !== '' && $l[0] !== '#'));
@@ -50,8 +50,8 @@ foreach ($rows as [$st, $pers, $line]) {
 }
 foreach (LEAD_STATES as $st) ok("state $st has an 'any' line", (bool)array_filter($rows, fn($r) => $r[0] === $st && $r[1] === 'any'));
 ok('{item} only in held, and every held line has it', !array_filter($rows, fn($r) => ($r[0] === 'held') !== str_contains($r[2], '{item}')));
-foreach (['low' => "Roof's been like that since my gran. Nobody's job, see.", 'held' => "We can go on once there's {item}. I'd fetch it, but I'd have to stop holding this up.",
-          'paid' => "That'll do it. Stand back. No, further.", 'work' => "Scaffold's up. First time {place} has had a ladder in years.", 'done' => "Mended. I keep looking up at it. Habit."] as $st => $l)
+foreach (['low' => "We sweep round the hole. It’s a tidy hole, as holes go.", 'held' => "We can go on once there’s {item}. I’d fetch it, but I’d have to stop holding this up.",
+          'paid' => "That’ll do it. Stand back. No, further.", 'work' => "Scaffold’s up. First time {place} has had a ladder in years.", 'done' => "Mended. I keep looking up at it. Habit."] as $st => $l)
     ok("spec line for $st is there", (bool)array_filter($rows, fn($r) => $r[0] === $st && $r[1] === 'any' && $r[2] === $l));
 ok('spec Grumpy held and Proud done lines', (bool)array_filter($rows, fn($r) => $r[0] === 'held' && $r[1] === 'Grumpy' && $r[2] === '{item}. Not much to ask. I asked anyway.')
     && (bool)array_filter($rows, fn($r) => $r[0] === 'done' && $r[1] === 'Proud' && $r[2] === 'Best roof on the road. Tell them at the next stop.'));
@@ -76,15 +76,10 @@ foreach ($L as $k => $line) {
     if ($beat === '5' && preg_match('/\b(' . implode('|', array_map(fn($r) => preg_quote((string)$r, '/'), q('SELECT gnomish_name FROM regions')->fetchAll(PDO::FETCH_COLUMN))) . ')\b/', $line)) ok("$tag: beat 5 names no area", false);
 }
 foreach ($AREAS as $a) for ($b = 1; $b <= 5; $b++) ok("$a has a * beat $b line", isset($L["$a|*|$b"]));
-$B1 = ['NA' => "The roof went in the winter. The sap doesn't know that. It's running anyway.", 'CA' => "Granary door's off. The maize does not mind. The mice are thrilled.",
-    'NWE' => "It's a bridge on one side. We need the other side.", 'CB' => 'A lamp nobody keeps is still a lamp. Bring oil.', 'SE' => 'The sails are fine. It is the hill that moved.',
-    'SA' => 'Jetty goes halfway. So do the canoes.', 'EE' => "Hay's wet. Barn's wetter. Start with the roof.", 'MENA' => "It turns if you push. I've been pushing since spring.",
-    'CSA' => 'Twelve walls down. Tea grows on the thirteenth.', 'WCA' => "No platform, no stories. I've been telling them to a stump.", 'ESA' => "Handle's there. Pump's there. They've not met in years.",
-    'EA' => 'It was red. It was also a bridge.', 'SEA' => 'Four stilts left of twelve. The boats are being brave.', 'OC' => 'Furthest garden there is. Somebody lit a lamp here last year. Not us.'];
-foreach ($B1 as $a => $l) ok("$a beat 1 is the spec line", ($L["$a|*|1"] ?? '') === $l);
-foreach (['maplewold-m2-hand-it-back', 'maplewold-m3-lost-lantern', 'maplewold-m4-dam-debt', 'maplewold-m5-three-chairs', 'maplewold-m6-one-stone', 'town'] as $p)
-    ok("Maplewold $p has beat 1 and beat 4", isset($L["NA|$p|1"], $L["NA|$p|4"]));
-ok('Maplewold m1 beat 4 is the spec line', ($L['NA|maplewold-m1-first-lamp|4'] ?? '') === "First jar's yours. Second is Wren's. Don't mix them up.");
+$B1 = ['NA' => 'The roof went the night of the Shrug.', 'NWE' => 'It’s a bridge on one side, that’s the trouble,', 'CA' => 'One granary, no door.', 'CB' => 'The jetty was perfectly straight.', 'SA' => 'Jetty goes halfway. So do the canoes.'];
+foreach ($B1 as $a => $l) ok("$a beat 1 is the spec line", str_starts_with($L["$a|*|1"] ?? '', $l));
+foreach (journey_v2_data()['C'] as $p => $c) if ($p !== 'the-long-table') ok("$p has beat 1 and beat 4", isset($L["{$c['area']}|$p|1"], $L["{$c['area']}|$p|4"]));
+foreach ($AREAS as $a) foreach (['town', 'haven'] as $p) ok("$a $p has beat 1 and beat 4", isset($L["$a|$p|1"], $L["$a|$p|4"]));
 
 echo "== leads are rows of their own area (journey v1 and v2)\n";
 $SPEC = ['NA' => 'clover-puddlejump', 'CA' => 'hazel-dewberry', 'NWE' => 'willow-rootstock', 'CB' => 'nettle-thornwhistle', 'SE' => 'dew-dewberry', 'SA' => 'rowan-burrowman',
@@ -128,21 +123,15 @@ $NA = (int)q_val("SELECT id FROM regions WHERE code = 'NA'");
 echo "== fallbacks\n";
 ok('ottilie-kettlewick (M5 giver) is not an npcs row', lead_npc('ottilie-kettlewick') === null);
 foreach ($CAST_ROWS as $c) ok("cast $c: not an npcs row, never a lead", lead_npc($c) === null && !q_val('SELECT 1 FROM npcs WHERE slug LIKE ?', [$c . '%']));
-$m5 = lead_part($NA, 'maplewold-m5-three-chairs');
-$z4 = q_one("SELECT l.* FROM locations l JOIN zones z ON z.id = l.zone_id WHERE l.region_id = ? AND l.kind = 'village' AND z.zone_num = 4 ORDER BY l.id LIMIT 1", [$NA]);
-$want = $z4 ? lead_mender($z4) : lead_area($NA);
-ok('M5 falls to the mender of the lowest-id village of zone 4 (' . ($m5['name'] ?? '-') . ')', $m5 && $want && $m5['kind'] === $want['kind'] && $m5['id'] === $want['id']);
-ok('M5 lead is a villager row, not Ottilie', $m5 && $m5['kind'] === 'folk' && !str_contains($m5['name'], 'Ottilie'));
-$m2 = lead_part($NA, 'maplewold-m2-hand-it-back');
-ok('M2 (no giver) falls to a zone 2 mender', $m2 && $m2['kind'] === 'folk' && (int)q_val('SELECT z.zone_num FROM stop_folk f JOIN locations l ON l.id = f.location_id JOIN zones z ON z.id = l.zone_id WHERE f.id = ?', [$m2['id']]) === 2);
-ok('M7 (zone 0) and town: the area lead', lead_part($NA, 'maplewold-m7-the-lighting') == lead_area($NA) && lead_part($NA, 'town') == lead_area($NA));
+ok('every chapter of the story has a real giver, so its lead is that townsfolk', !array_filter(journey_v2_data()['C'], fn($c) => !lead_npc($c['giver'])));
+ok('town: the area lead', lead_part($NA, 'town') == lead_area($NA));
 ok('an unknown part: the area lead', lead_part($NA, 'no-such-part') == lead_area($NA));
 $cl = (int)q_val("SELECT id FROM npcs WHERE slug = 'clover-puddlejump'");
 q('UPDATE npcs SET active = 0 WHERE id = ?', [$cl]);
 $fb = lead_area($NA);
 $low = q_one("SELECT * FROM locations WHERE region_id = ? AND kind = 'village' ORDER BY id LIMIT 1", [$NA]);
 ok('area giver gone: the area lead is the mender of the lowest-id village (' . ($fb['name'] ?? '-') . ')', $fb && $fb['kind'] === 'folk' && $fb['loc_id'] === (int)$low['id'] && $real($fb, $NA) === '');
-ok('area giver gone: M1 falls to its zone mender', ($l = lead_part($NA, 'maplewold-m1-first-lamp')) && $l['kind'] === 'folk');
+ok('area giver gone: the first chapter (whole area, no zone) falls to the area lead, a mender', ($l = lead_part($NA, 'maplewold-1-first-lamp')) && $l['kind'] === 'folk' && $l['id'] === $fb['id']);
 q('UPDATE npcs SET active = 1 WHERE id = ?', [$cl]);
 ok('giver back: Clover again', (lead_area($NA)['id'] ?? 0) === $cl);
 
@@ -175,7 +164,7 @@ foreach (q("SELECT * FROM locations WHERE kind = 'village' ORDER BY id LIMIT 80"
 if ($quiet) {
     stop_prog_set($uid, (int)$quiet[0]['id'], 'meter:repairs', 10, ['d' => gclock_my_date(), 'mk' => 1]);
     $qf = q_one('SELECT * FROM stop_folk WHERE id = ?', [$quiet[1]['id']]);
-    ok('a quiet day for a mender at bar 10: no lead line, the usual chat', lead_stop_line($uid, $quiet[0], $qf) === '' && !str_contains(stop_chat_line($u, $quiet[0], $qf), 'Roof'));
+    ok('a quiet day for a mender at bar 10: no lead line, the usual chat', lead_stop_line($uid, $quiet[0], $qf) === '' && !str_contains(stop_chat_line($u, $quiet[0], $qf), 'tidy hole'));
 }
 $setBar(50);
 db_insert('stop_marks', ['user_id' => $uid, 'location_id' => $lid, 'bar' => 'repairs', 'perk_key' => '', 'filled_on' => gclock_my_date(), 'latched_at' => now(), 'kept' => 0]);
@@ -193,7 +182,7 @@ $off = stop_chat_line($u, $vil, $mender);
 setg('repair_leads_on', '1'); setg('stop_marks_open', '0');
 ok('Lasting marks off: no lead line, the same line as with the switch off', lead_stop_line($uid, $vil, $mender) === '' && stop_chat_line($u, $vil, $mender) === $off);
 setg('stop_marks_open', '1');
-ok('switch off: the line comes from data/stop_chat.txt as before', !str_contains($off, 'Roof') && !in_array($off, array_merge(...array_map(fn($s) => $lineOf($s, 'any'), LEAD_STATES)), true));
+ok('switch off: the line comes from data/stop_chat.txt as before', !str_contains($off, 'tidy hole') && !in_array($off, array_merge(...array_map(fn($s) => $lineOf($s, 'any'), LEAD_STATES)), true));
 $hl = q_one("SELECT * FROM locations WHERE kind = 'haven' LIMIT 1");
 if ($hl) ok('not a village: no line', lead_stop_line($uid, $hl, $mender) === '');
 
@@ -235,53 +224,68 @@ echo "== beats (Maplewold, journey v2)\n";
 $town = q_one("SELECT * FROM locations WHERE region_id = ? AND kind = 'market' ORDER BY id LIMIT 1", [$NA]);
 q('DELETE FROM stop_prog WHERE user_id = ? AND location_id = ?', [$uid, (int)$town['id']]);
 try { db_insert('region_visits', ['user_id' => $uid, 'region_id' => $NA, 'first_at' => now()]); } catch (Throwable $e) { /* there */ }
-$ch1 = 'maplewold-m1-first-lamp';
+$ch1 = 'maplewold-1-first-lamp';
 $nBeats = fn(string $p) => (int)q_val('SELECT COUNT(*) FROM stop_prog WHERE user_id = ? AND location_id = ? AND k LIKE ?', [$uid, (int)$town['id'], 'lead:' . $p . ':%']);
 $h1 = lead_part_html($uid, $NA, $ch1);
-ok('first talk: beat 1 (what broke), linked townsfolk name', str_contains($h1, e($L['NA|*|1'])) && str_contains($h1, 'villagers.php?id=' . $cl) && str_contains($h1, 'Clover Puddlejump'), $h1);
-[$b, $t] = lead_beat($uid, $NA, $ch1);
-ok('next talk: beat 2, the next stage with what the gnome holds', $b === 2 && str_contains($t, '3 Flint Nodule (you have 0)') && str_contains($t, 'Petals (you have'), "$b $t");
-lead_beat($uid, $NA, $ch1);
-ok('beats are kept once each (2 rows after 3 talks)', $nBeats($ch1) === 2);
-ok('beat key at most 60 characters (longest part)', strlen(lead_beat_key('greatcanopy-the-storytellers-platform', 5)) <= 44 && strlen(lead_beat_key(str_repeat('x', 80), 5)) <= 60);
-$m2slug = 'maplewold-m2-hand-it-back';
+ok('first talk: beat 1 (what broke), linked townsfolk name', str_contains($h1, e($L["NA|$ch1|1"] ?? $L['NA|*|1'])) && str_contains($h1, 'villagers.php?id=' . $cl) && str_contains($h1, 'Clover Puddlejump'), $h1);
+lead_beat($uid, $NA, $ch1); lead_beat($uid, $NA, $ch1);
+ok('a beat is kept once (1 row after 3 talks)', $nBeats($ch1) === 1);
+// beat 2 names what the next stage needs: of the new chapters only the finale has a stage
+$fin = array_values(array_filter(lead_chapters($NA), fn($c) => $c['slug'] === 'the-long-table'))[0];
+db_insert('user_quests', ['user_id' => $uid, 'chapter_id' => $fin['id'], 'started_at' => now()]);
+lead_beat($uid, $NA, 'the-long-table');
+[$b, $t] = lead_beat($uid, $NA, 'the-long-table');
+ok('next talk: beat 2, the next stage with what the gnome holds', $b === 2 && str_contains($t, '(you have 0)') && str_starts_with($t, 'Next it wants 5 '), "$b $t");
+q('DELETE FROM user_quests WHERE user_id = ? AND chapter_id = ?', [$uid, $fin['id']]);
+ok('beat key at most 60 characters (longest part)', strlen(lead_beat_key('sunsprinkle-2-half-the-boats', 5)) <= 44 && strlen(lead_beat_key(str_repeat('x', 80), 5)) <= 60);
+$m2slug = 'maplewold-2-halfway-home';
+q('UPDATE npcs SET active = 0 WHERE id = ?', [$cl]);   // every new chapter has a townsfolk giver: with Clover gone a villager leads
+$m2 = lead_part($NA, $m2slug);
+ok('giver gone: a villager leads the chapter', $m2 && $m2['kind'] === 'folk');
 $ch2 = array_values(array_filter(lead_chapters($NA), fn($c) => $c['slug'] === $m2slug))[0];
-journey_row($uid, $ch2);
-q('UPDATE user_quests SET done_at = ? WHERE user_id = ? AND chapter_id = ?', [now(), $uid, $ch2['id']]);
+db_insert('user_quests', ['user_id' => $uid, 'chapter_id' => $ch2['id'], 'started_at' => now(), 'done_at' => now()]);   // its own needs are not met yet, so journey_row would not start it
 $fp0 = stop_friend_points($uid, $m2['id']);
 [$b, $t] = lead_beat($uid, $NA, $m2slug);
 ok('part done: beat 4, its own line', $b === 4 && $t === $L["NA|$m2slug|4"], "$b $t");
 ok('beat 4 with a villager lead: +3 friendship', stop_friend_points($uid, $m2['id']) - $fp0 === 3);
 lead_beat($uid, $NA, $m2slug); lead_part_html($uid, $NA, $m2slug);
 ok('beat 4 again: no more friendship, one row', stop_friend_points($uid, $m2['id']) - $fp0 === 3 && $nBeats($m2slug) === 1);
+$hf = lead_part_html($uid, $NA, $m2slug);
+q('UPDATE npcs SET active = 1 WHERE id = ?', [$cl]);
 $ht = lead_part_html($uid, $NA, 'town');
 ok('town square: the area lead and the Maplewold town line', str_contains($ht, 'Clover Puddlejump') && str_contains($ht, e($L['NA|town|1'])), $ht);
 $hv = q_val("SELECT slug FROM locations WHERE region_id = ? AND kind = 'haven' ORDER BY id LIMIT 1", [$NA]);
-if ($hv) ok('a haven: the area lead and the haven line', str_contains(lead_part_html($uid, $NA, (string)$hv), e($L['*|haven|1'])));
+if ($hv) ok('a haven: the area lead and the haven line', str_contains($hh = lead_part_html($uid, $NA, (string)$hv), e($L['*|haven|1'] ?? $L['NA|haven|1'])), $hh);
 setg('seals_open', '1');
 try { db_insert('region_seals', ['user_id' => $uid, 'region_id' => $NA, 'earned_at' => now()]); } catch (Throwable $e) { /* there */ }
-[$b, $t] = lead_beat($uid, $NA, $ch1);
-ok('Seal held: beat 5 on the area\'s first part', $b === 5 && $t === $L['NA|*|5'], "$b $t");
+$first = (string)lead_chapters($NA)[0]['slug'];   // a walk.sh world still lists one chapter of the old Journey first; a new save starts with $ch1
+[$b, $t] = lead_beat($uid, $NA, $first);
+ok('Seal held: beat 5 on the area\'s first part', $b === 5 && $t === ($L["NA|$first|5"] ?? $L['NA|*|5']), "$b $t");
 ok('Seal held: other parts keep their beat', lead_beat($uid, $NA, $m2slug)[0] === 4);
 q('DELETE FROM region_seals WHERE user_id = ?', [$uid]);
 setg('seals_open', '0');
-$hf = lead_part_html($uid, $NA, $m2slug);
 ok('a villager lead: name and stop, no link', str_contains($hf, e($m2['name'])) && str_contains($hf, 'at ' . e($m2['place'])) && !str_contains($hf, '<a '));
 
 echo "== journey view: the lead of a chapter with no townsfolk giver\n";
 require_once APP_ROOT . '/includes/journey_view.php';
-$box = function (string $slug) use ($U, $NA): string {
+$box = function (string $slug, bool $noGiver = false) use ($U, $NA): string {   // $noGiver: as if the chapter named nobody (all 16 do name a townsfolk giver)
     $ch = array_values(array_filter(lead_chapters($NA), fn($c) => $c['slug'] === $slug))[0];
+    if ($noGiver) $ch['npc_slug'] = null;
     ob_start(); journey_chapter_box($U(), $ch, journey_status($U(), $ch)); return (string)ob_get_clean();
 };
-$m3 = 'maplewold-m3-lost-lantern';
+$m3 = 'maplewold-3-lost-lantern';
+ok('chapter box (Clover resolves): no extra lead line', !str_contains($box($ch1), 'jlead') && !str_contains($box($m3), 'jlead'));
+q('UPDATE npcs SET active = 0 WHERE id = ?', [$cl]);
 $l3 = lead_part($NA, $m3);
-ok('M3 box: "Ask <villager>"', str_contains($box($m3), 'class="help jlead"') && str_contains($box($m3), e($l3['name'])));
-ok('M1 box (Clover resolves): no extra lead line', !str_contains($box($ch1), 'jlead'));
+$ch3 = array_values(array_filter(lead_chapters($NA), fn($c) => $c['slug'] === $m3))[0];
+if (!q_val('SELECT 1 FROM user_quests WHERE user_id = ? AND chapter_id = ?', [$uid, $ch3['id']])) db_insert('user_quests', ['user_id' => $uid, 'chapter_id' => $ch3['id'], 'started_at' => now()]);   // open the chapter: a locked one shows no lead
+$bx = $box($m3, true);
+ok('giver gone, chapter box: "Ask <villager>"', str_contains($bx, 'class="help jlead"') && str_contains($bx, e($l3['name'])), $bx);
 setg('repair_leads_on', '0');
-ok('switch off: no lead line, no lead html', !str_contains($box($m3), 'jlead') && lead_part_html($uid, $NA, $ch1) === '' && lead_link_html(['npc_slug' => '', 'slug' => $m3, 'region_id' => $NA]) === '');
+ok('switch off: no lead line, no lead html', !str_contains($box($m3, true), 'jlead') && lead_part_html($uid, $NA, $ch1) === '' && lead_link_html(['npc_slug' => '', 'slug' => $m3, 'region_id' => $NA]) === '');
 setg('repair_leads_on', '1'); setg('stop_marks_open', '0');
-ok('Lasting marks off: no lead line', !str_contains($box($m3), 'jlead') && lead_part_html($uid, $NA, $ch1) === '');
+ok('Lasting marks off: no lead line', !str_contains($box($m3, true), 'jlead') && lead_part_html($uid, $NA, $ch1) === '');
 setg('stop_marks_open', '1');
+q('UPDATE npcs SET active = 1 WHERE id = ?', [$cl]);
 
 echo $fails === 0 ? "ok\n" : "$fails FAILED\n";

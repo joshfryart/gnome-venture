@@ -6,10 +6,10 @@
 #   | title | intro | outro
 # S | errand id | kind | spec | qty | alt (kind:spec:qty, a second, peaceful way; - = none) | label
 #
-# kind:    lost (find someone and walk them to a lamp) · creature (beat it, charm it, or the peaceful alt) · deliver · garden   = the 63 errands
-#          counted as side quests (with the 17 area threads of stop_threads_v2.txt: 80);
+# kind:    lost (find someone and walk them to a lamp) · creature (beat it, charm it, or the peaceful alt) · deliver · garden   = the 27 errands
+#          counted as side quests (with the 8 area threads of stop_threads_v2.txt: 35);
 #          helper (an errand a main chapter asks for with `help errand:id`; not counted) ·
-#          happening (one of the 14 happening acts: not a quest, an act offered on that happening's day, which keeps its first-time extra).
+#          happening (one of the 5 happening acts: not a quest, an act offered on that happening's day, which keeps its first-time extra).
 # giver:   a townsfolk slug (npcs), a cast member (sorrel-inkpot, pell-quickthistle, puff-morelby, hobb-stiles, garrow-stonecount, dab-tarrow,
 #          bracken-tuppence), a rest stop type (the keeper of such a stop), a haven (its slug), or any.
 # trigger: all must hold, joined by commas, read live. tier>=N@zone:Z / @type:x / @area (a village there at tier N or better; "*2" = two) ·
@@ -46,7 +46,7 @@ S|na-s03|visit|giver|1|-|Tell the weigher. She rubs out "probably".
 Q|na-s04|NA|0|garden|mill|tier>=1@type:mill,hp=bake_day/bread_day|regular|6|c=30:5,xp=12:2,fp=1|unlock=recipe:mill-day-apple-loaf|Apples for the Bake Day|It is bake day at the mill and the miller has flour to his eyebrows. He wants apples for the loaf or raspberries for the top, and he is not particular which, so long as it is three.|The loaf comes out the size of a hat. The miller cuts you the end, which he says is the best bit, and writes the recipe on a flour sack so that you will stop asking.
 S|na-s04|deliver|item:apple/raspberry:3,to:giver|1|-|Hand in 3 apples or 3 raspberries at the mill.
 
-Q|na-s06|NA|3|deliver|tower|chapter=maplewold-m3-lost-lantern|regular|10|c=25:5,xp=12:2,fp=1|unlock=theme:lantern-glass-post|Oil for the Lost Lantern|The keeper of the Lost Lantern has found, now that it is lit, that it eats. Two cakes of beeswax a week, and it likes its wick trimmed by somebody with steady hands. The keeper holds his out. They are not steady.|The big lamp settles to a clean flame. The keeper gives you the old glass from the lamp room. It would look well on a lantern post, he says, somewhere a boat could see it.
+Q|na-s06|NA|3|deliver|tower|chapter=maplewold-3-lost-lantern|regular|10|c=25:5,xp=12:2,fp=1|unlock=theme:lantern-glass-post|Oil for the Lost Lantern|The keeper of the Lost Lantern has found, now that it is lit, that it eats. Two cakes of beeswax a week, and it likes its wick trimmed by somebody with steady hands. The keeper holds his out. They are not steady.|The big lamp settles to a clean flame. The keeper gives you the old glass from the lamp room. It would look well on a lantern post, he says, somewhere a boat could see it.
 S|na-s06|deliver|item:beeswax:2,to:Lighthouse of the Lost Lantern|1|-|Bring 2 Beeswax to the lighthouse.
 S|na-s06|act|trim the wick|1|-|Trim the wick. Slowly. The lamp is watching.
 
@@ -83,7 +83,7 @@ Q|ca-s03|CA|0|creature|herb|bed>=1|once|18|c=140,xp=180|seed=vanilla:1|The Leafc
 S|ca-s03|defeat|creature:leafcutter-column|1|plant:flower:marigold:3:1|Move the Leafcutter Column: beat it, charm it, or grow 3 marigold as a decoy row.
 S|ca-s03|visit|giver|1|-|Tell the herbalist.
 
-Q|ca-s05|CA|1|garden|mill|chapter=maizehollow-c1-the-granary|once|17|c=160,xp=220|unlock=recipe:three-sisters-stew|Three Sisters|The miller by the Granary grows corn and nothing else, in rows, like a parade. His grandmother grew three things in one hill and he has never known why. He would like to see it done before he says it is nonsense.|Corn for the pole, beans up the corn, a pumpkin sprawling at their feet. The miller looks at it for a long while. "Well," he says. Then he asks how his grandmother cooked it.
+Q|ca-s05|CA|1|garden|mill|chapter=maizehollow-1-first-lamp|once|17|c=160,xp=220|unlock=recipe:three-sisters-stew|Three Sisters|The miller by the Granary grows corn and nothing else, in rows, like a parade. His grandmother grew three things in one hill and he has never known why. He would like to see it done before he says it is nonsense.|Corn for the pole, beans up the corn, a pumpkin sprawling at their feet. The miller looks at it for a long while. "Well," he says. Then he asks how his grandmother cooked it.
 S|ca-s05|plant|crop:corn:2|1|-|Grow corn and harvest 2.
 S|ca-s05|plant|crop:black-bean:2|1|-|Grow black beans and harvest 2.
 S|ca-s05|plant|crop:pumpkin:2|1|-|Grow pumpkins and harvest 2.
@@ -115,10 +115,10 @@ Q|nwe-s05|NWE|1|creature|mill|bed>=1|once|19|c=180,xp=240|seed=hazelnut:1|The Bo
 S|nwe-s05|defeat|creature:wild-boar|1|deliver:item:timber-plank:3,item:rope:2,to:bed:1|Save the bed from the Wild Boar: beat it, charm it, or fence it (3 Timber Planks, 2 Rope).
 S|nwe-s05|visit|giver|1|-|Tell the miller. He will introduce you to Bess.
 
-Q|nwe-s06|NWE|3|deliver|dab-tarrow|chapter=mistmoor-n3-a-smuggler-wants-out|once|23|c=200,xp=220|unlock=shop:smugglers-shelf|Honest Crates|Dab Tarrow has three crates, each with a bill of sale, each bill signed. He holds them up to the light for you. He would like them delivered in daylight, by the front door, and he would like somebody else to do it, because his knees go to water.|Three stalls sign for three crates. Dab frames the receipts. His jetty stall gets a shelf of things from far off, with a card on it in his best hand: "Paid for."
+Q|nwe-s06|NWE|3|deliver|dab-tarrow|chapter=mistmoor-2-halfway-across|once|23|c=200,xp=220|unlock=shop:smugglers-shelf|Honest Crates|Dab Tarrow has three crates, each with a bill of sale, each bill signed. He holds them up to the light for you. He would like them delivered in daylight, by the front door, and he would like somebody else to do it, because his knees go to water.|Three stalls sign for three crates. Dab frames the receipts. His jetty stall gets a shelf of things from far off, with a card on it in his best hand: "Paid for."
 S|nwe-s06|deliver|item:honest-crate:3,from:giver,to:stall*3|1|-|Carry 3 crates from the jetty to 3 different stalls. Knock.
 
-Q|nwe-s08|NWE|4|lost|bracken-tuppence|chapter=mistmoor-n4-lamps-in-the-fog|once|25|c=220,xp=300|unlock=theme:goat-bell-post|The Goat That Stayed|Bracken Tuppence has counted her goats, and there are three, and there have always been three. But the bell she can hear from the Barrow's edge is not one of hers, and it has been ringing since the fog lifted.|A fourth goat, small and grey, that nobody counted because nobody owned it. It walks into camp behind you and lies down under the lamp. Bracken hangs its bell on the lantern post, so the post will know when it is home.
+Q|nwe-s08|NWE|4|lost|bracken-tuppence|chapter=mistmoor-3-standing-stones|once|25|c=220,xp=300|unlock=theme:goat-bell-post|The Goat That Stayed|Bracken Tuppence has counted her goats, and there are three, and there have always been three. But the bell she can hear from the Barrow's edge is not one of hers, and it has been ringing since the fog lifted.|A fourth goat, small and grey, that nobody counted because nobody owned it. It walks into camp behind you and lies down under the lamp. Bracken hangs its bell on the lantern post, so the post will know when it is home.
 S|nwe-s08|find|Barrow of the Frost Toad|1|-|Find the kid at the edge of the Barrow. Do not go in. It has not.
 S|nwe-s08|escort|who:the grey kid,from:Barrow of the Frost Toad,to:giver|1|-|Walk it to the Fells camp. It will want carrying. It is heavier than it looks.
 
@@ -131,7 +131,7 @@ Q|cb-s01|CB|2|lost|sorrel-inkpot|tier>=1@area|once|27|c=350,xp=600|page=sorrel-m
 S|cb-s01|find|Sunken Gnome Galleon|1|-|Find Sorrel Inkpot at the Sunken Gnome Galleon. She is on the highest bit of it, drawing the lowest.
 S|cb-s01|escort|who:sorrel-inkpot,from:Sunken Gnome Galleon,to:lit|1|-|Walk her to the nearest lit stop. Wade, in places.
 
-Q|cb-s02|CB|0|creature|tower|stage>=1@sunsprinkle-the-lighthouse|once|28|c=350,xp=600|unlock=theme:shell-lamp-post|The Hoarder's Lens|One shard of the lighthouse lens is missing, and a Hermit Crab Hoarder on the rocks below is wearing something that flashes. The keeper says it suits him, which is the trouble.|The crab drops the shard and goes off sideways, shell-less and furious, to find a bucket.;;The crab lends the shard to the lighthouse, on the understanding that it is still his. He comes up the stairs on clear nights to look at it.;;Two spiral shells are laid on the rock. The crab tries on both, keeps the larger, and leaves the shard behind like a hat he has gone off.
+Q|cb-s02|CB|0|creature|tower|chapter=sunsprinkle-1-first-lamp|once|28|c=350,xp=600|unlock=theme:shell-lamp-post|The Hoarder's Lens|One shard of the lighthouse lens is missing, and a Hermit Crab Hoarder on the rocks below is wearing something that flashes. The keeper says it suits him, which is the trouble.|The crab drops the shard and goes off sideways, shell-less and furious, to find a bucket.;;The crab lends the shard to the lighthouse, on the understanding that it is still his. He comes up the stairs on clear nights to look at it.;;Two spiral shells are laid on the rock. The crab tries on both, keeps the larger, and leaves the shard behind like a hat he has gone off.
 S|cb-s02|defeat|creature:hermit-crab-hoarder|1|deliver:item:spiral-shell:2,to:giver:1|Get the lens shard from the Hermit Crab Hoarder: beat him, charm him, or offer a better shell (2 Spiral Shell).
 S|cb-s02|visit|giver|1|-|Bring the shard up to the keeper. Two hundred steps.
 
@@ -150,7 +150,7 @@ Q|sa-s01|SA|2|lost|sorrel-inkpot|tier>=1@area|once|27|c=350,xp=600|page=sorrel-m
 S|sa-s01|find|The Sky City Ruins|1|-|Find Sorrel Inkpot half-way up the Sky City Ruins stairs. Do not say a number near her.
 S|sa-s01|escort|who:sorrel-inkpot,from:The Sky City Ruins,to:lit|1|-|Walk her down to the nearest lit stop.
 
-Q|sa-s02|SA|0|creature|jetty|stage>=2@rainroot-the-canoe-jetty|once|28|c=350,xp=600|unlock=theme:carved-prow-jetty|Python on the Planks|The new jetty has its frame up and an Emerald Python asleep across it, end to end, with a lump in the middle that was somebody's lunch. The carpenters are taking a long tea.|The python goes into the river like a rope being paid out.;;The python agrees to sleep on the bank side, where the sun stays longer, and is shown the spot. It takes the afternoon to get there.;;Two suppers are set down at the far end of the bank. Some hours later the python has moved to them, and then past them, and the jetty is only planks again.
+Q|sa-s02|SA|0|creature|jetty|chapter=rainroot-2-halfway-up|once|28|c=350,xp=600|unlock=theme:carved-prow-jetty|Python on the Planks|The new jetty has its frame up and an Emerald Python asleep across it, end to end, with a lump in the middle that was somebody's lunch. The carpenters are taking a long tea.|The python goes into the river like a rope being paid out.;;The python agrees to sleep on the bank side, where the sun stays longer, and is shown the spot. It takes the afternoon to get there.;;Two suppers are set down at the far end of the bank. Some hours later the python has moved to them, and then past them, and the jetty is only planks again.
 S|sa-s02|defeat|creature:emerald-python|1|deliver:meal:2,to:giver:1|Clear the jetty of the Emerald Python: beat it, charm it, or wait it out with 2 home-cooked meals.
 S|sa-s02|visit|giver|1|-|Tell the carpenters tea is over. The head carpenter carves a prow for the end post, python-shaped, out of respect.
 

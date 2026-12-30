@@ -56,7 +56,7 @@ function tea_kettle_icon(int $tier): string
     return '<img class="tea-ki tea-k' . $tier . ' pix" src="' . e(url($f)) . '" alt="" width="20" height="20">';
 }
 
-/** The kettle line: which kettle and how strong, then what the next one needs: "Cast-Iron at 8 teas  5/8" with a bar, or the Buy button for the Copper Kettle. */
+/** The kettle line: which kettle and how strong, then what the next one needs: "Cast-Iron at 6 teas  5/6" with a bar, or the Buy button for the Copper Kettle. */
 function tea_kettle_html(array $u): string
 {
     $tier = max(0, (int)($u['kettle'] ?? 0));

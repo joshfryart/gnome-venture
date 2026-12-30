@@ -35,7 +35,7 @@ ok('fresh start empties the journal', (FRESH_LAZY_TABLES['user_tea_journal'] ?? 
 ok('tea_ensure is a no-op on an upgraded copy', tea_ensure() === true);
 
 echo "== data: ingredients and named teas\n";
-ok('46 ingredients', count($ING) === 46, (string)count($ING));
+ok('28 ingredients', count($ING) === 28, (string)count($ING));
 $bad = [];
 foreach ($ING as $s => $g) {
     $real = 0;
@@ -45,35 +45,27 @@ foreach ($ING as $s => $g) {
     if (in_array($g['role'], ['steep', 'add'], true) ? (!isset(GNOME_STATS[$g['stat']]) || $g['power'] < 1 || $g['power'] > 2) : ($g['stat'] !== '' || $g['power'] !== 0)) $bad[] = "$s: stat / power";
 }
 ok('every ingredient slug is a real item (optional "?" items may be made later), with a real stat and power', !$bad, implode('; ', $bad));
-// 2.7.23: the nine plants added to tea_ingredients.txt. Eight are wild finds (data/gatherables.txt, a foraging knife), Jasmine is the cut Night-flowering Jasmine.
+// 2.7.23: eight wild finds (data/gatherables.txt, a foraging knife). The ninth, Jasmine, went with its flower in the rework.
 $NEW = ['nettle' => ['herb', 'grit', 1], 'raspberry-leaf' => ['herb', 'lore', 1], 'spruce-tips' => ['herb', 'nimble', 1], 'dandelion-root' => ['herb', 'luck', 2], 'licorice-root' => ['herb', 'charm', 2],
-    'jasmine' => ['flower', 'sense', 1], 'linden-blossom' => ['flower', 'sense', 1], 'elderflower' => ['flower', 'luck', 1], 'rose-hips' => ['fruit', 'nimble', 1]];
+    'linden-blossom' => ['flower', 'sense', 1], 'elderflower' => ['flower', 'luck', 1], 'rose-hips' => ['fruit', 'nimble', 1]];
 $bad = [];
 foreach ($NEW as $s => [$kind, $stat, $pw]) { $g = $ING[$s] ?? null; if (!$g || $g['kind'] !== $kind || $g['stat'] !== $stat || $g['power'] !== $pw) $bad[] = $s; }
-ok('the nine new plants are rows with the decided kind, stat and power', !$bad, implode(', ', $bad));
-// next release: six garden herbs / spices, each a CROP (data/crops.txt). Stat balance: 41 stat ingredients = six stats with 6, Luck with 5 (the gap is at most one).
-$CROP = ['lemon-balm' => ['herb', 'charm', 1], 'peppermint' => ['herb', 'nimble', 1], 'lemon-verbena' => ['herb', 'sense', 1], 'garden-sage' => ['herb', 'lore', 1], 'tulsi' => ['herb', 'hardiness', 1], 'star-anise' => ['spice', 'grit', 2]];
-$bad = [];
-foreach ($CROP as $s => [$kind, $stat, $pw]) {
-    $g = $ING[$s] ?? null; if (!$g || $g['kind'] !== $kind || $g['stat'] !== $stat || $g['power'] !== $pw) { $bad[] = $s; continue; }
-    $pl = q_one('SELECT p.kind, p.seed_item_id, p.produce_item_id, i.slug FROM plants p JOIN items i ON i.id = p.produce_item_id WHERE p.slug = ?', [$s]);
-    if (!$pl || $pl['slug'] !== $s || !(int)$pl['seed_item_id'] || !item_id_by_slug($s . '-seed')) $bad[] = "$s: no crop / seed";
-    if (!is_file(APP_ROOT . '/assets/img/ph/' . $s . '.svg') || !is_file(APP_ROOT . '/assets/img/ph/' . $s . '-seed.svg')) $bad[] = "$s: no placeholder art";
-}
-ok('the six tea crops are ingredients with a plant, a seed item and placeholder art', !$bad, implode(', ', $bad));
+ok('the eight wild finds are rows with the decided kind, stat and power', !$bad, implode(', ', $bad));
+// the rework cut the six tea crops (lemon balm, peppermint, lemon verbena, garden sage, tulsi, star anise): no row may be left behind
+$gone = array_filter(['lemon-balm', 'peppermint', 'lemon-verbena', 'garden-sage', 'tulsi', 'star-anise', 'jasmine'], fn($s) => isset($ING[$s]) || (bool)q_val('SELECT 1 FROM plants WHERE slug = ?', [$s]));
+ok('no cut tea plant is left', !$gone, implode(', ', $gone));
 $per = []; foreach ($ING as $g) if ($g['stat'] !== '') $per[$g['stat']] = ($per[$g['stat']] ?? 0) + 1;
-ok('stats are even: 41 stat ingredients, 6 each but Luck 5 (max - min <= 1)', array_sum($per) === 41 && max($per) - min($per) <= 1 && ($per['luck'] ?? 0) === 5 && count($per) === 7, json_encode($per));
+ok('stats are even: 23 stat ingredients, 3 or 4 each (max - min <= 1)', array_sum($per) === 23 && max($per) - min($per) <= 1 && count($per) === 7, json_encode($per));
 $bad = [];
 foreach (array_keys($NEW) as $s) {
-    if ($s === 'jasmine') { if ($ING[$s]['items'] !== [['cut-night-jasmine', false], ['dried-night-jasmine', true]] || q_val("SELECT category FROM items WHERE slug = 'cut-night-jasmine'") !== 'flower') $bad[] = $s; continue; }
     $g = q_one("SELECT g.tool, g.rarity, g.active, i.category FROM gatherables g JOIN items i ON i.id = g.item_id WHERE i.slug = ?", [$s]);
     if (!$g || $g['tool'] !== 'forage' || !(int)$g['active'] || $g['category'] !== 'forage' || ($NEW[$s][2] === 2 && $g['rarity'] !== 'uncommon') || $g['rarity'] === 'rare') $bad[] = "$s: " . json_encode($g);
     if (!q_val('SELECT 1 FROM encyclopedia_entries WHERE unlock_key = ?', ['gather:' . $s])) $bad[] = "$s: no Almanac page";
 }
-ok('...each one is an item a gnome can get: a wild find for a foraging knife (none rare; the two strong roots uncommon), Jasmine = the cut flower', !$bad, implode('; ', $bad));
+ok('...each one is an item a gnome can get: a wild find for a foraging knife (none rare; the two strong roots uncommon)', !$bad, implode('; ', $bad));
 require_once APP_ROOT . '/includes/gathering.php';
 $bad = [];
-foreach (array_keys($NEW) as $s) { if ($s === 'jasmine') continue; $lands = array_map('trim', explode(',', (string)q_val('SELECT g.landscapes FROM gatherables g JOIN items i ON i.id = g.item_id WHERE i.slug = ?', [$s])));
+foreach (array_keys($NEW) as $s) { $lands = array_map('trim', explode(',', (string)q_val('SELECT g.landscapes FROM gatherables g JOIN items i ON i.id = g.item_id WHERE i.slug = ?', [$s])));
     foreach ($lands as $l) if (!in_array($s, array_column(gather_candidates($l, 'forage'), 'slug'), true)) $bad[] = "$s not found in $l"; }
 ok('...and it really turns up where its row says (gather_candidates)', !$bad, implode('; ', $bad));
 $bad = []; $spread = array_fill_keys(array_keys(TEA_STATS), 0);
@@ -86,15 +78,15 @@ foreach ($ING as $s => $g) {
     if (tea_ing_pic($s, [], 'md') === '') $bad[] = "$s: nothing drawn when none is held";
 }
 ok('every ingredient draws a picture (real art, flower art or a placeholder file that exists) or the emoji fallback, held or not', !$bad, implode('; ', array_slice($bad, 0, 6)));
-$noPh = array_values(array_filter(array_keys($NEW), fn($s) => $s !== 'jasmine' && !is_file(APP_ROOT . '/assets/img/ph/' . $s . '.svg') && !is_file(APP_ROOT . '/assets/img/ph/' . $s . '.png')));
+$noPh = array_values(array_filter(array_keys($NEW), fn($s) => !is_file(APP_ROOT . '/assets/img/ph/' . $s . '.svg') && !is_file(APP_ROOT . '/assets/img/ph/' . $s . '.png')));
 ok('the eight new wild finds have a placeholder picture in assets/img/ph', !$noPh, implode(', ', $noPh));
-ok('the stat spread is even: six ingredients for each stat but Luck (five); max - min is 1', count($spread) === 7 && max($spread) - min($spread) === 1 && $spread['luck'] === 5 && array_sum($spread) === 41, json_encode($spread));
+$bad = [];
 foreach (array_keys($NEW) as $s) { $c = $ING[$s]['role'] === 'steep' ? tea_cup([$s], 0) : tea_cup(['mint', $s], 3); if (!$c['ok'] || !$c['buff'] || $c['named']) $bad[] = "$s: " . json_encode($c); }
 ok('each new plant brews a legal House Blend (a herb, root or flower alone as the base; Rose Hips as an extra only)', !$bad && tea_cup(['rose-hips', 'mint'], 0)['error'] === 'The base must be a leaf, herb, flower or root.', implode('; ', $bad));
 $c = tea_cup(['dandelion-root', 'elderflower', 'goat-milk', 'garden-honey'], 3);
 ok('the caps hold for the new roots: dandelion root + elderflower + milk + honey in the Samovar is Luck +3 and no more', $c['ok'] && $c['buff'] === ['luck' => 3] && $c['steep']['main']['steep'] === 8, json_encode($c));
 ok('TEA_STATS are the gnome stats', array_keys(TEA_STATS) === array_keys(GNOME_STATS) && !array_filter(TEA_STATS, fn($n, $k) => GNOME_STATS[$k][0] !== $n, ARRAY_FILTER_USE_BOTH));
-ok('20 named teas', count($NAMED) === 20, (string)count($NAMED));
+ok('15 named teas', count($NAMED) === 15, (string)count($NAMED));
 $bad = []; $keys = [];
 foreach ($NAMED as $s => $t) {
     foreach ($t['parts'] as $p) if (!isset($ING[$p])) $bad[] = "$s: unknown part $p";
@@ -114,7 +106,7 @@ $hits = fn(string $slug): array => array_keys(array_filter($objs, fn($g) => craf
 ok('a made-up xyz-tea lands on no scene object', $hits('xyz-tea') === [], json_encode($hits('xyz-tea')));
 $kettleOnly = array_values(array_filter(array_keys($NAMED), fn($s) => !q_val('SELECT 1 FROM recipes WHERE slug = ?', [$s])));
 $bad = array_filter($kettleOnly, fn($s) => $hits($s) !== []);
-ok('the kettle-only named teas (' . count($kettleOnly) . ', e.g. oswego-tea) land on no scene object', count($kettleOnly) === 20 && !$bad, implode(', ', $bad));
+ok('the kettle-only named teas (' . count($kettleOnly) . ', e.g. oswego-tea) land on no scene object', count($kettleOnly) === 15 && !$bad, implode(', ', $bad));
 ok('town teahouse spots (<town>-tea) land on no scene object', !array_filter(q("SELECT slug FROM town_spots WHERE kind = 'teahouse'")->fetchAll(PDO::FETCH_COLUMN), fn($s) => $hits((string)$s) !== []));
 ok('the three snack teas open from the Stove only, the two fertiliser teas from the can and the seed trays only',
     $hits('mint-tea') === ['cooking/stove'] && $hits('meadowsweet-tea') === ['cooking/stove'] && $hits('desert-sage-tea') === ['cooking/stove'] && $hits('worm-tea') === ['garden/can', 'garden/seeds'] && $hits('fern-tea') === ['garden/can', 'garden/seeds'],
@@ -134,23 +126,23 @@ $c = tea_cup(['chamomile'], 0);
 ok('Dented Tin, chamomile: Luck 1 x 2 = 2 -> floor(2 x 4 / 8) = 1', $c['ok'] && $c['buff'] === ['luck' => 1] && $c['steep']['main']['steep'] === 2 && $c['steep']['K'] === 4 && $c['name'] === TEA_HOUSE, json_encode($c));
 $c = tea_cup(['mint', 'lavender', 'lemon'], 1);
 ok('Copper, mint + lavender + lemon: Sense 4 -> floor(20 / 8) = 2', $c['buff'] === ['sense' => 2] && $c['steep']['main']['steep'] === 4 && $c['side'] === '', json_encode($c));
-$c = tea_cup(['rooibos', 'clove', 'lemon', 'garden-honey'], 2);
-ok('Cast-Iron, rooibos + clove + lemon + honey: Hardiness 7 -> 5, cap 2; Sense 2 -> 1', $c['buff'] === ['hardiness' => 2, 'sense' => 1] && $c['steep']['main']['steep'] === 7 && $c['steep']['main']['raw'] === 5 && $c['steep']['side']['steep'] === 2, json_encode($c));
-$c = tea_cup(['tea', 'ginseng', 'ginger', 'garden-honey'], 3);
-ok('Silver Samovar, tea + ginseng + ginger + honey: Lore 7 -> 6, cap 3; Nimble 3 -> 2', $c['buff'] === ['lore' => 3, 'nimble' => 2] && $c['steep']['main']['raw'] === 6 && $c['steep']['side']['steep'] === 3, json_encode($c));
+$c = tea_cup(['turmeric', 'elderberry', 'lemon', 'garden-honey'], 2);
+ok('Cast-Iron, turmeric + elderberry + lemon + honey: Hardiness 6 -> 4, cap 2; Sense 2 -> 1', $c['buff'] === ['hardiness' => 2, 'sense' => 1] && $c['steep']['main']['steep'] === 6 && $c['steep']['main']['raw'] === 4 && $c['steep']['side']['steep'] === 2, json_encode($c));
+$c = tea_cup(['tea', 'raspberry-leaf', 'ginger', 'garden-honey'], 3);
+ok('Silver Samovar, tea + raspberry leaf + ginger + honey: Lore 6 -> 5, cap 3; Nimble 3 -> 2', $c['buff'] === ['lore' => 3, 'nimble' => 2] && $c['steep']['main']['raw'] === 5 && $c['steep']['side']['steep'] === 3, json_encode($c));
 ok('K is 4 / 5 / 6 / 7 and the caps 1-1 / 2-1 / 2-2 / 3-2', array_map(fn($t) => array_slice(tea_kettle($t), 1), [0, 1, 2, 3]) === [[4, 1, 1], [5, 2, 1], [6, 2, 2], [7, 3, 2]]);
 ok('Tea Leaves alone reach the copper cap', tea_cup(['tea'], 1)['buff'] === ['lore' => 2]);
 ok('milk adds 2 steep to the main stat', tea_cup(['mint', 'goat-milk'], 3)['steep']['main']['steep'] === 4);
 ok('a sweetener adds 1 to main and 1 to side', (function () { $c = tea_cup(['mint', 'cinnamon', 'cane-syrup'], 3); return $c['steep']['main']['steep'] === 3 && $c['steep']['side']['steep'] === 3; })());
-ok('side tie: the stat earlier in Charm, Lore, Sense, Nimble, Grit, Hardiness, Luck wins, whatever the order (cardamom Charm 2 = cinnamon Grit 2)', tea_cup(['tea', 'cardamom', 'cinnamon'], 3)['side'] === 'charm' && tea_cup(['tea', 'cinnamon', 'cardamom'], 3)['side'] === 'charm');
+ok('side tie: the stat earlier in Charm, Lore, Sense, Nimble, Grit, Hardiness, Luck wins, whatever the order (licorice root Charm 2 = cinnamon Grit 2)', tea_cup(['tea', 'licorice-root', 'cinnamon'], 3)['side'] === 'charm' && tea_cup(['tea', 'cinnamon', 'licorice-root'], 3)['side'] === 'charm');
 ok('TEA_SIDE_ORDER is the decided list and covers every stat', TEA_SIDE_ORDER === ['charm', 'lore', 'sense', 'nimble', 'grit', 'hardiness', 'luck'] && !array_diff(array_keys(TEA_STATS), TEA_SIDE_ORDER));
 $tie = function (array $a, array $b, string $want, int $t = 3): bool { $x = tea_cup($a, $t); $y = tea_cup($b, $t); return $x['side'] === $want && $y['side'] === $want && $x['buff'] === $y['buff'] && $x['steep'] === $y['steep']; };
 ok('tie Nimble vs Grit: Nimble (tea + cinnamon + ginger, both orders)', $tie(['tea', 'cinnamon', 'ginger'], ['tea', 'ginger', 'cinnamon'], 'nimble'));
 ok('tie Sense vs Hardiness: Sense (tea + meadowsweet + mint)', $tie(['tea', 'meadowsweet', 'mint'], ['tea', 'mint', 'meadowsweet'], 'sense'));
 ok('tie Lore vs Luck on a mint base: Lore (desert sage 1 = chamomile 1)', $tie(['mint', 'chamomile', 'desert-sage'], ['mint', 'desert-sage', 'chamomile'], 'lore'));
-ok('three-way tie Charm / Grit / Nimble: Charm', $tie(['tea', 'cinnamon', 'ginger', 'cardamom'], ['tea', 'ginger', 'cinnamon', 'cardamom'], 'charm'));
-ok('no tie: the most steep still wins over an earlier stat (Grit 4 beats Charm 1)', tea_cup(['tea', 'orange', 'cinnamon', 'black-pepper'], 3)['side'] === 'grit');
-ok('a tie never changes the points, only the side\'s name', tea_cup(['tea', 'cinnamon', 'cardamom'], 1)['steep']['side']['points'] === tea_cup(['tea', 'cardamom', 'cinnamon'], 1)['steep']['side']['points']);
+ok('three-way tie Charm / Grit / Nimble: Charm', $tie(['tea', 'cinnamon', 'ginger', 'licorice-root'], ['tea', 'ginger', 'cinnamon', 'licorice-root'], 'charm'));
+ok('no tie: the most steep still wins over an earlier stat (Grit 3 beats Charm 1)', tea_cup(['tea', 'lemongrass', 'cinnamon', 'nettle'], 3)['side'] === 'grit');
+ok('a tie never changes the points, only the side\'s name', tea_cup(['tea', 'cinnamon', 'licorice-root'], 1)['steep']['side']['points'] === tea_cup(['tea', 'licorice-root', 'cinnamon'], 1)['steep']['side']['points']);
 mt_srand(7);
 $legal = 0; $diff = [];
 $allS = array_keys($ING); $stp = array_values(array_filter($allS, fn($x) => $ING[$x]['role'] === 'steep'));
@@ -181,41 +173,42 @@ ok('unknown ingredient', $err(['tea', 'no-such-plant']) === 'Unknown ingredient.
 ok('a refused cup gives nothing', tea_cup(['cinnamon'], 3)['buff'] === [] && tea_cup(['cinnamon'], 3)['name'] === '');
 ok('tea_pick: the base first, the rest in card order; no base named = the first that steeps', tea_pick(['base' => 'mint', 'c' => ['lemon', 'tea', 'mint']]) === ['mint', 'tea', 'lemon'] && tea_pick(['c' => 'lemon,ginger']) === ['ginger', 'lemon'] && tea_pick(['base' => 'x', 'c' => ['lemon']]) === ['lemon'] && tea_pick([]) === []);
 cfg(['tea_cap_main' => 2, 'tea_cap_side' => 1]);
-ok('settings tea_cap_main / tea_cap_side lower the best cup', tea_cup(['tea', 'ginseng', 'ginger', 'garden-honey'], 3)['buff'] === ['lore' => 2, 'nimble' => 1] && tea_kettle(0) === ['Dented Tin Kettle', 4, 1, 1]);
+ok('settings tea_cap_main / tea_cap_side lower the best cup', tea_cup(['tea', 'raspberry-leaf', 'ginger', 'garden-honey'], 3)['buff'] === ['lore' => 2, 'nimble' => 1] && tea_kettle(0) === ['Dented Tin Kettle', 4, 1, 1]);
 cfg(['tea_cap_main' => 0, 'tea_cap_side' => 0]);
-ok('... down to nothing', tea_cup(['tea', 'ginseng', 'ginger', 'garden-honey'], 3)['buff'] === []);
+ok('... down to nothing', tea_cup(['tea', 'raspberry-leaf', 'ginger', 'garden-honey'], 3)['buff'] === []);
 q("DELETE FROM settings WHERE name IN ('tea_cap_main', 'tea_cap_side')"); setting('__reload__');
 ok('defaults: 3 and 2', tea_caps() === [3, 2] && setting('tea_cap_main') === '3' && setting('tea_cap_side') === '2');
 
 echo "== named teas\n";
-$c = tea_cup(['tea', 'cardamom', 'cinnamon', 'ginger'], 1);
-ok('Masala Chai on Copper: named, +1 steep (Lore 5), Lore +2 and Charm +1', $c['name'] === 'Masala Chai' && $c['slug'] === 'masala-chai' && $c['named'] && $c['steep']['main']['steep'] === 5 && $c['buff'] === ['lore' => 2, 'charm' => 1], json_encode($c));
-ok('the set is order-free', tea_cup(['ginger', 'cinnamon', 'tea', 'cardamom'], 1)['name'] === 'Masala Chai' && tea_cup(['tea', 'ginger', 'cinnamon', 'cardamom'], 1)['name'] === 'Masala Chai');
-ok('a part more or less is a House Blend with the plain formula', tea_cup(['tea', 'cardamom', 'cinnamon'], 1)['name'] === TEA_HOUSE && !tea_cup(['tea', 'cardamom', 'cinnamon'], 1)['named'] && tea_cup(['tea', 'cardamom', 'cinnamon'], 1)['steep']['main']['steep'] === 4 && tea_cup(['mint', 'lemon'], 1)['name'] === TEA_HOUSE);
-ok('single-part named teas', tea_cup(['mint'], 0)['name'] === 'Mint Tea' && tea_cup(['bee-balm'], 0)['name'] === 'Oswego Tea');
-ok('Masala Chai and Milk Chai: Lore +2, Charm +1 on Copper (Charm wins the side tie over Nimble and Grit), from every order', (function () use ($NAMED) { foreach (['masala-chai', 'milk-chai'] as $sl) { $p = tea_recipe($NAMED[$sl]); $rest = array_slice($p, 1); foreach ([$rest, array_reverse($rest)] as $r) { $c = tea_cup(array_merge([$p[0]], $r), 1); if ($c['buff'] !== ['lore' => 2, 'charm' => 1]) return false; } } return true; })());
-ok('Golden Milk on Cast-Iron: Hardiness +2, Nimble +1', $pts(tea_cup(['turmeric', 'ginger', 'black-pepper', 'goat-milk'], 2)) === '{"hardiness":2,"nimble":1}', $pts(tea_cup(['turmeric', 'ginger', 'black-pepper', 'goat-milk'], 2)));
+$c = tea_cup(['tea', 'cinnamon', 'ginger'], 1);
+ok('Masala Chai on Copper: named, +1 steep (Lore 5), Lore +2 and Nimble +1', $c['name'] === 'Masala Chai' && $c['slug'] === 'masala-chai' && $c['named'] && $c['steep']['main']['steep'] === 5 && $c['buff'] === ['lore' => 2, 'nimble' => 1], json_encode($c));
+ok('the set is order-free', tea_cup(['ginger', 'cinnamon', 'tea'], 1)['name'] === 'Masala Chai' && tea_cup(['tea', 'ginger', 'cinnamon'], 1)['name'] === 'Masala Chai');
+ok('a part more or less is a House Blend with the plain formula', tea_cup(['tea', 'licorice-root', 'cinnamon'], 1)['name'] === TEA_HOUSE && !tea_cup(['tea', 'licorice-root', 'cinnamon'], 1)['named'] && tea_cup(['tea', 'licorice-root', 'cinnamon'], 1)['steep']['main']['steep'] === 4 && tea_cup(['mint', 'lemon'], 1)['name'] === TEA_HOUSE);
+ok('single-part named teas', tea_cup(['mint'], 0)['name'] === 'Mint Tea' && tea_cup(['bee-balm'], 0)['name'] === 'Bee Balm Tea');
+ok('Masala Chai and Milk Chai: Lore +2, Nimble +1 on Copper (Nimble wins the side tie over Grit), from every order', (function () use ($NAMED) { foreach (['masala-chai', 'milk-chai'] as $sl) { $p = tea_recipe($NAMED[$sl]); $rest = array_slice($p, 1); foreach ([$rest, array_reverse($rest)] as $r) { $c = tea_cup(array_merge([$p[0]], $r), 1); if ($c['buff'] !== ['lore' => 2, 'nimble' => 1]) return false; } } return true; })());
+ok('Golden Milk on Cast-Iron: Hardiness +2, Nimble +1', $pts(tea_cup(['turmeric', 'ginger', 'cinnamon', 'goat-milk'], 2)) === '{"hardiness":2,"nimble":1}', $pts(tea_cup(['turmeric', 'ginger', 'cinnamon', 'goat-milk'], 2)));
 
 echo "== the B2 popover's helpers: hints, recipes, stamps\n";
 $hint = fn(string $s): string => tea_hint($NAMED[$s]);
 ok('hint: a one-part tea', $hint('kettle-mint-tea') === 'Try one herb on its own' && $hint('oswego-tea') === 'Try one flower on its own');
-ok('hint: Masala Chai = a leaf with an herb and two spices', $hint('masala-chai') === 'Try a leaf with an herb and two spices');
+ok('hint: Masala Chai = a leaf with an herb and a spice', $hint('masala-chai') === 'Try a leaf with an herb and a spice');
 ok('hint: Sleepy Meadow = a flower with another flower and something sweet', $hint('sleepy-meadow') === 'Try a flower with another flower and something sweet');
 ok('hint: Golden Milk = an herb with another herb, a spice and milk', $hint('golden-milk') === 'Try an herb with another herb, a spice and milk');
-ok('hint: Osmanthus Tea = a leaf with a flower; Red Latte = a leaf with something sweet and milk', $hint('osmanthus-tea') === 'Try a leaf with a flower' && $hint('red-latte') === 'Try a leaf with something sweet and milk');
+ok('hint: Rose and Honey Tea = a leaf with a flower and something sweet; Vanilla Tea = a leaf with a spice', $hint('rose-honey-tea') === 'Try a leaf with a flower and something sweet' && $hint('vanilla-tea') === 'Try a leaf with a spice');
 $leak = [];
 foreach ($NAMED as $s => $t) { $x = tea_hint($t); if (!str_starts_with($x, 'Try ')) $leak[] = "$s: $x"; foreach ($t['parts'] as $p) if (stripos($x, $ING[$p]['name']) !== false && !in_array(strtolower($ING[$p]['name']), ['milk'], true)) $leak[] = "$s names {$ING[$p]['name']}"; }
 ok('every hint starts "Try" and names kinds, never the real parts', !$leak, implode('; ', $leak));
-ok('tea_recipe: the base first, then card order', tea_recipe($NAMED['masala-chai']) === ['tea', 'ginger', 'cardamom', 'cinnamon'] && tea_recipe($NAMED['mate-cocido']) === ['yerba-mate', 'cane-syrup', 'goat-milk']);
+ok('tea_recipe: the base first, then card order', tea_recipe($NAMED['masala-chai']) === ['tea', 'ginger', 'cinnamon'] && tea_recipe($NAMED['moroccan-mint']) === ['tea', 'mint', 'cane-syrup']);
 ok('tea_lacks / tea_need_text', tea_lacks($NAMED['moroccan-mint'], ['tea', 'mint']) === ['cane-syrup'] && tea_need_text(['cane-syrup']) === 'Need 1 Cane Syrup' && tea_need_text(['vanilla', 'goat-milk']) === 'Need 1 Vanilla, 1 Goat Milk' && tea_lacks($NAMED['kettle-mint-tea'], ['mint']) === []);
 $rows = tea_recipe_rows(['tea', 'mint', 'lemon', 'garden-honey'], ['moroccan-mint' => 1, 'kettle-mint-tea' => 1, 'honey-lemon-tea' => 1], 1);
 $bySlug = array_column($rows, null, 'slug');
-ok('recipe rows: one per named tea; the ones you can make now first, then "need X", then the unknown', count($rows) === 20 && array_column(array_slice($rows, 0, 3), 'slug') === ['kettle-mint-tea', 'honey-lemon-tea', 'moroccan-mint'] && !$rows[3]['known']);
+ok('recipe rows: one per named tea; the ones you can make now first, then "need X", then the unknown', count($rows) === 15 && array_column(array_slice($rows, 0, 3), 'slug') === ['kettle-mint-tea', 'honey-lemon-tea', 'moroccan-mint'] && !$rows[3]['known']);
 ok('...can make now: Fill, the cup it gives (server-built text)', $bySlug['kettle-mint-tea']['can'] && $bySlug['kettle-mint-tea']['buff'] === 'Sense +1' && $bySlug['honey-lemon-tea']['can'] && $bySlug['honey-lemon-tea']['buff'] === 'Lore +2 · Sense +1');
 ok('...cannot: Need 1 Cane Syrup, no buff', !$bySlug['moroccan-mint']['can'] && $bySlug['moroccan-mint']['miss'] === ['cane-syrup'] && $bySlug['moroccan-mint']['need'] === 'Need 1 Cane Syrup' && $bySlug['moroccan-mint']['buff'] === '');
-ok('...unknown: no name, a hint', $bySlug['masala-chai']['name'] === '' && $bySlug['masala-chai']['hint'] === 'Try a leaf with an herb and two spices' && !$bySlug['masala-chai']['can']);
-ok('stamps: every named tea in file order, found = true', tea_stamps(['zobo' => 1, 'kettle-mint-tea' => 1]) === array_map(fn($s) => in_array($s, ['zobo', 'kettle-mint-tea'], true), array_combine(array_keys($NAMED), array_keys($NAMED))) && count(tea_stamps([])) === 20 && !array_filter(tea_stamps([])));
-ok('kettle sub line', tea_kettle_sub(0, 3) === 'Tin · Copper for 150 Petals' && tea_kettle_sub(1, 5) === 'Copper · Cast-Iron at 8 teas (5/8)' && tea_kettle_sub(2, 20) === 'Cast-Iron · Samovar at 16 teas (16/16)' && tea_kettle_sub(3, 20) === 'Samovar · the finest kettle');
+ok('...unknown: no name, a hint', $bySlug['masala-chai']['name'] === '' && $bySlug['masala-chai']['hint'] === 'Try a leaf with an herb and a spice' && !$bySlug['masala-chai']['can']);
+ok('stamps: every named tea in file order, found = true', tea_stamps(['honey-lemon-tea' => 1, 'kettle-mint-tea' => 1]) === array_map(fn($s) => in_array($s, ['honey-lemon-tea', 'kettle-mint-tea'], true), array_combine(array_keys($NAMED), array_keys($NAMED))) && count(tea_stamps([])) === 15 && !array_filter(tea_stamps([])));
+ok('both kettles of the journal can be reached with the teas there are', max(TEA_KETTLE_NEED) <= count($NAMED));
+ok('kettle sub line', tea_kettle_sub(0, 3) === 'Tin · Copper for 150 Petals' && tea_kettle_sub(1, 5) === 'Copper · Cast-Iron at 6 teas (5/6)' && tea_kettle_sub(2, 20) === 'Cast-Iron · Samovar at 12 teas (12/12)' && tea_kettle_sub(3, 20) === 'Samovar · the finest kettle');
 
 echo "== who sees it\n";
 $me = $row(); $adm = ['role' => 'admin'] + $me; $guest = ['guest' => 1] + $adm;
@@ -241,7 +234,7 @@ ok('a guest gets plain art', !str_contains(hovel_room_svg($guest, $chosen, 'crop
 echo "== brewing\n";
 cfg(['game_clock_on' => 1]);
 $reset(); q('UPDATE users SET game_day = 20 WHERE id = ?', [$uid]);
-$stock(['tea', 'mint', 'cardamom', 'cinnamon', 'ginger', 'lemon', 'garden-honey', 'goat-milk', 'cut-chamomile'], 5);
+$stock(['tea', 'mint', 'cinnamon', 'ginger', 'lemon', 'garden-honey', 'goat-milk', 'cut-chamomile'], 5);
 q('DELETE FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, item_id_by_slug('vanilla')]);
 $u0 = $row(); $base = []; foreach (array_keys(GNOME_STATS) as $s) $base[$s] = eff_stat($u0, $s);
 [$ok, $msg] = tea_brew($u0, ['tea', 'vanilla']);
@@ -304,11 +297,11 @@ ok('a broken slot is harmless', gnome_tea_buff(['tea' => 'x', 'tea_day' => '5', 
 
 echo "== the journal and the kettles\n";
 $reset(); q('UPDATE users SET game_day = 30, coins = 100 WHERE id = ?', [$uid]);
-$stock(['tea', 'mint', 'cardamom', 'cinnamon', 'ginger', 'lemon', 'garden-honey', 'goat-milk', 'cane-syrup'], 9);
-[$ok, $msg] = tea_brew($row(), ['tea', 'cardamom', 'cinnamon', 'ginger']);
+$stock(['tea', 'mint', 'cinnamon', 'ginger', 'lemon', 'garden-honey', 'goat-milk', 'cane-syrup'], 9);
+[$ok, $msg] = tea_brew($row(), ['tea', 'cinnamon', 'ginger']);
 $j = tea_journal($uid);
-ok('a named tea is stamped: first day, once', $ok && $j['n'] === 1 && $j['total'] === 20 && $j['found']['masala-chai'] === ['first_day' => '30', 'times' => 1] && str_contains($msg, 'New in your Tea Journal: Masala Chai (1 of 20)'), $msg . json_encode($j));
-[$ok, $msg] = tea_brew($row(), ['ginger', 'cinnamon', 'cardamom', 'tea'], true);
+ok('a named tea is stamped: first day, once', $ok && $j['n'] === 1 && $j['total'] === 15 && $j['found']['masala-chai'] === ['first_day' => '30', 'times' => 1] && str_contains($msg, 'New in your Tea Journal: Masala Chai (1 of 15)'), $msg . json_encode($j));
+[$ok, $msg] = tea_brew($row(), ['ginger', 'cinnamon', 'tea'], true);
 $j = tea_journal($uid);
 ok('the same tea again (any order): counted, not new', $ok && $j['n'] === 1 && $j['found']['masala-chai']['times'] === 2 && !str_contains($msg, 'New in your'), $msg);
 ok('one row per gnome and tea', (int)q_val('SELECT COUNT(*) FROM user_tea_journal WHERE user_id = ?', [$uid]) === 1);
@@ -322,24 +315,24 @@ ok('bought: Copper Kettle, 150 Petals taken', $ok && (int)$row()['kettle'] === 1
 ok('... once only', tea_kettle_buy($row())[0] === false && (int)$row()['coins'] === 250);
 ok('the copper cup is stronger', tea_brew($row(), ['tea'], true)[2]['buff'] === ['lore' => 2]);
 $nx = tea_kettle_next($row());
-ok('next kettle: Cast-Iron at 8 named teas', $nx['tier'] === 2 && $nx['buy'] === 0 && $nx['need'] === 8);
+ok('next kettle: Cast-Iron at 6 named teas', $nx['tier'] === 2 && $nx['buy'] === 0 && $nx['need'] === 6);
 $slugs = array_keys($NAMED); $add = function (int $upTo) use ($uid, $slugs): void { for ($i = 0; $i < $upTo; $i++) tea_journal_stamp($uid, $slugs[$i], '30'); };
 q('DELETE FROM user_tea_journal WHERE user_id = ?', [$uid]);
-$add(7);
-ok('7 named teas: still Copper', tea_kettle_unlocks($uid) === [] && (int)$row()['kettle'] === 1 && tea_journal($uid)['n'] === 7);
-q('DELETE FROM user_tea_journal WHERE user_id = ? AND tea_slug = ?', [$uid, 'moroccan-mint']);   // make sure the 8th is found by a brew
+$add(5);
+ok('5 named teas: still Copper', tea_kettle_unlocks($uid) === [] && (int)$row()['kettle'] === 1 && tea_journal($uid)['n'] === 5);
+q('DELETE FROM user_tea_journal WHERE user_id = ? AND tea_slug = ?', [$uid, 'moroccan-mint']);   // make sure the 6th is found by a brew
 $have = array_keys(tea_journal($uid)['found']);
-if (count($have) < 7) tea_journal_stamp($uid, $slugs[10], '30');
+if (count($have) < 5) tea_journal_stamp($uid, $slugs[10], '30');
 [$ok, $msg] = tea_brew($row(), ['tea', 'mint', 'cane-syrup'], true);
-ok('the 8th named tea, brewed: the Cast-Iron Kettle unlocks free', $ok && tea_journal($uid)['n'] === 8 && (int)$row()['kettle'] === 2 && str_contains($msg, 'Cast-Iron Kettle') && (int)$row()['coins'] === 250, $msg . ' n=' . tea_journal($uid)['n']);
-$add(15);
-ok('15 named teas: still Cast-Iron', tea_kettle_unlocks($uid) === [] && (int)$row()['kettle'] === 2 && tea_journal($uid)['n'] === 15, (string)tea_journal($uid)['n']);
-$add(16);
-ok('16: the Silver Samovar unlocks free', tea_kettle_unlocks($uid) === ['Silver Samovar'] && (int)$row()['kettle'] === 3);
+ok('the 6th named tea, brewed: the Cast-Iron Kettle unlocks free', $ok && tea_journal($uid)['n'] === 6 && (int)$row()['kettle'] === 2 && str_contains($msg, 'Cast-Iron Kettle') && (int)$row()['coins'] === 250, $msg . ' n=' . tea_journal($uid)['n']);
+$add(11);
+ok('11 named teas: still Cast-Iron', tea_kettle_unlocks($uid) === [] && (int)$row()['kettle'] === 2 && tea_journal($uid)['n'] === 11, (string)tea_journal($uid)['n']);
+$add(12);
+ok('12: the Silver Samovar unlocks free', tea_kettle_unlocks($uid) === ['Silver Samovar'] && (int)$row()['kettle'] === 3);
 ok('... and that is the top', tea_kettle_next($row()) === null && tea_kettle_unlocks($uid) === [] && (int)$row()['kettle'] === 3);
-ok('the samovar brews the top cup', tea_cup(['tea', 'ginseng', 'ginger', 'garden-honey'], (int)$row()['kettle'])['buff'] === ['lore' => 3, 'nimble' => 2]);
+ok('the samovar brews the top cup', tea_cup(['tea', 'raspberry-leaf', 'ginger', 'garden-honey'], (int)$row()['kettle'])['buff'] === ['lore' => 3, 'nimble' => 2]);
 q('UPDATE users SET kettle = 0 WHERE id = ?', [$uid]);
-ok('a straight ladder: 16 teas but no Copper Kettle = still the tin one', tea_kettle_unlocks($uid) === [] && (int)$row()['kettle'] === 0);
+ok('a straight ladder: 12 teas but no Copper Kettle = still the tin one', tea_kettle_unlocks($uid) === [] && (int)$row()['kettle'] === 0);
 q('UPDATE users SET coins = 150 WHERE id = ?', [$uid]);
 [$ok, $msg] = tea_kettle_buy($row());
 ok('... buying Copper then climbs as far as the journal allows', $ok && (int)$row()['kettle'] === 3 && str_contains($msg, 'Silver Samovar'), $msg);
@@ -347,50 +340,50 @@ ok('stamping an unknown tea does nothing', tea_journal_stamp($uid, 'nope', '1') 
 
 echo "== the popover\n";
 $reset(); q('UPDATE users SET game_day = 40, coins = 10 WHERE id = ?', [$uid]);
-$stock(['tea', 'mint', 'cardamom', 'garden-honey', 'goat-milk', 'cut-chamomile'], 2);
-foreach (array_keys($ING) as $s) if (!in_array($s, ['tea', 'mint', 'cardamom', 'garden-honey', 'goat-milk', 'chamomile'], true)) foreach ($ING[$s]['items'] as [$it]) if ($id = item_id_by_slug($it)) q('DELETE FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, $id]);
+$stock(['tea', 'mint', 'cinnamon', 'garden-honey', 'goat-milk', 'cut-chamomile'], 2);
+foreach (array_keys($ING) as $s) if (!in_array($s, ['tea', 'mint', 'cinnamon', 'garden-honey', 'goat-milk', 'chamomile'], true)) foreach ($ING[$s]['items'] as [$it]) if ($id = item_id_by_slug($it)) q('DELETE FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, $id]);
 $_GET = [];
 $h = tea_dialog_html($row(), false);
 ok('a dialog the kettle link opens (data-hdlg="htea"), closed until then', str_starts_with($h, '<dialog class="hpick htea" id="htea" aria-labelledby="htea-h">') && str_contains($h, 'data-hdlg-close'));
 ok('cards only for what the satchel holds (6), the cut flower counts as chamomile', substr_count($h, 'data-tea-ing=') === 6 && str_contains($h, 'data-tea-ing="chamomile" title="Uses your Cut Chamomile"') && !str_contains($h, 'data-tea-ing="ginger"'));
-ok('the base can only be something that steeps (3 Base choices)', substr_count($h, 'name="base"') === 3 && !str_contains($h, 'name="base" value="cardamom"'));
+ok('the base can only be something that steeps (3 Base choices)', substr_count($h, 'name="base"') === 3 && !str_contains($h, 'name="base" value="cinnamon"'));
 ok('Brew posts do=brew to hovel.php with CSRF', (bool)preg_match('~<form method="post" action="[^"]*hovel\.php" class="tea-form"~', $h) && str_contains($h, 'name="csrf"') && str_contains($h, 'name="do" value="brew" data-tea-brew'));
 ok('the kettle line and the next kettle', str_contains($h, 'Dented Tin Kettle') && str_contains($h, 'Next: <b>Copper Kettle</b> · 150 Petals (you have 10)') && str_contains($h, 'name="do" value="kettle_buy"'));
-ok('the journal: 0 of 20, twenty "???" (and twenty in Recipes), no names shown', str_contains($h, 'Tea Journal · 0 of 20 found') && substr_count($h, '<li class="unk">') === 20 && substr_count($h, '<b>???</b>') === 40 && !str_contains($h, 'Masala Chai') && str_contains($h, '20 named teas still to find'));
+ok('the journal: 0 of 15, fifteen "???" (and fifteen in Recipes), no names shown', str_contains($h, 'Tea Journal · 0 of 15 found') && substr_count($h, '<li class="unk">') === 15 && substr_count($h, '<b>???</b>') === 30 && !str_contains($h, 'Masala Chai') && str_contains($h, '15 named teas still to find'));
 ok('no inline styles (CSP style-src self)', !preg_match('/\sstyle=/', $h));
-$_GET = ['tea' => '1', 'base' => 'tea', 'c' => 'mint,cardamom'];
+$_GET = ['tea' => '1', 'base' => 'tea', 'c' => 'mint,cinnamon'];
 $h = tea_dialog_html($row(), true);
 ok('?tea=1&base=&c=: drawn open, the cards ticked, the base marked', str_contains($h, 'id="htea" aria-labelledby="htea-h" open>') && str_contains($h, '<div class="tea-card on base" data-tea-ing="tea"') && str_contains($h, 'name="base" value="tea" checked') && substr_count($h, ' checked>') === 4, (string)substr_count($h, ' checked>'));
-ok('the preview is made by the function that brews', str_contains($h, tea_preview_html(tea_cup(['tea', 'mint', 'cardamom'], 0))) && str_contains(tea_preview_html(tea_cup(['tea', 'mint', 'cardamom'], 0)), 'Lore: steep 4 × 4 ÷ 8 = 2, cap 1'));
+ok('the preview is made by the function that brews', str_contains($h, tea_preview_html(tea_cup(['tea', 'mint', 'cinnamon'], 0))) && str_contains(tea_preview_html(tea_cup(['tea', 'mint', 'cinnamon'], 0)), 'Lore: steep 4 × 4 ÷ 8 = 2, cap 1'));
 ok('a named tea in the preview', str_contains(tea_preview_html(tea_cup(['mint'], 0)), '<b>Mint Tea</b> <span class="tea-stamp">named tea · +1 steep</span>'));
-ok('an illegal cup in the preview', str_contains(tea_preview_html(tea_cup(['cardamom'], 0)), 'The base must be a leaf, herb, flower or root.') && str_contains(tea_preview_html(null), 'Pick a base'));
+ok('an illegal cup in the preview', str_contains(tea_preview_html(tea_cup(['cinnamon'], 0)), 'The base must be a leaf, herb, flower or root.') && str_contains(tea_preview_html(null), 'Pick a base'));
 tea_brew($row(), ['mint']);
 $_GET = [];
 $h = tea_dialog_html($row(), false);
-ok('after a brew: today\'s cup, the confirm box, the stamped tea in the journal', str_contains($h, 'Today’s cup: Mint Tea</b> · Sense +1 · until you sleep') && str_contains($h, 'name="confirm" value="1"> Pour out my Mint Tea') && str_contains($h, 'data-tea-pour="This pours out your Mint Tea."') && str_contains($h, 'data-tea-confirm') && str_contains($h, 'data-tea-sheet hidden') && str_contains($h, '>Brew again</button>') && str_contains($h, 'Tea Journal · 1 of 20 found') && substr_count($h, '<li class="unk">') === 19 && (bool)preg_match('~<li class="got"><span class="tea-ics">.*?</span><span class="tx"><b>Mint Tea</b>~', $h));
+ok('after a brew: today\'s cup, the confirm box, the stamped tea in the journal', str_contains($h, 'Today’s cup: Mint Tea</b> · Sense +1 · until you sleep') && str_contains($h, 'name="confirm" value="1"> Pour out my Mint Tea') && str_contains($h, 'data-tea-pour="This pours out your Mint Tea."') && str_contains($h, 'data-tea-confirm') && str_contains($h, 'data-tea-sheet hidden') && str_contains($h, '>Brew again</button>') && str_contains($h, 'Tea Journal · 1 of 15 found') && substr_count($h, '<li class="unk">') === 14 && (bool)preg_match('~<li class="got"><span class="tea-ics">.*?</span><span class="tx"><b>Mint Tea</b>~', $h));
 $b2 = '';
 if (preg_match('~<div class="tea-b2">.*?<div class="tea-plain">~s', $h, $mm)) $b2 = $mm[0];
 ok('B2: the cup has four slots, the first is the base (bigger, marked), empty slots show a faint +', substr_count($b2, '<div class="tea-slot">') + substr_count($b2, '<div class="tea-slot base">') === 4 && substr_count($b2, '<div class="tea-slot base">') === 1 && substr_count($b2, '<span class="tea-sl empty" aria-hidden="true">+</span>') === 4 && str_contains($b2, '<span class="tea-cap">Base ×2</span>'));
 ok('B2: the result line and Brew sit in the cup form, posting do=brew with CSRF', (bool)preg_match('~<form method="post" action="[^"]*hovel\.php" class="tea-cupf" data-tea="~', $b2) && str_contains($b2, 'name="csrf"') && str_contains($b2, 'class="tea-go" type="submit" name="do" value="brew" data-tea-go disabled') && str_contains($b2, 'data-tea-pv'));
 ok('B2: three tabs (Recipes, Leaves, Extras) and three panes', substr_count($b2, 'role="tab"') === 3 && substr_count($b2, 'role="tabpanel"') === 3 && (bool)preg_match('~>Recipes</button>.*>Leaves</button>.*>Extras</button>~s', $b2));
-ok('B2: Recipes has the found Mint Tea with Fill (it can be made), 19 "???" rows with hints', str_contains($b2, 'data-tea-fill="kettle-mint-tea" data-tea-parts="mint"') && substr_count($b2, 'class="tea-rrow unk"') === 19 && str_contains($b2, '<span class="hint">Try a leaf with an herb and two spices</span>'));
+ok('B2: Recipes has the found Mint Tea with Fill (it can be made), 14 "???" rows with hints', str_contains($b2, 'data-tea-fill="kettle-mint-tea" data-tea-parts="mint"') && substr_count($b2, 'class="tea-rrow unk"') === 14 && str_contains($b2, '<span class="hint">Try a leaf with an herb and a spice</span>'));
 ok('B2: every recipe row (found or still ???) lists what it needs ("Needs ..."), the missing parts marked', str_contains($b2, '<span class="ing">Needs ') && substr_count($b2, 'class="tea-rrow" data-tea-row=') + substr_count($b2, 'class="tea-rrow unk"') === substr_count($b2, '<span class="ing">Needs '));
-ok('B2: Leaves holds tea and mint, Extras the rest (cardamom, honey, milk, chamomile)', (bool)preg_match('~id="htea-p1".*data-tea-add="tea".*data-tea-add="mint".*id="htea-p2"~s', $b2) && (bool)preg_match('~id="htea-p2".*data-tea-add="garden-honey".*data-tea-add="goat-milk".*data-tea-add="cardamom".*data-tea-add="chamomile"~s', $b2));
+ok('B2: Leaves holds tea and mint, Extras the rest (cinnamon, honey, milk, chamomile)', (bool)preg_match('~id="htea-p1".*data-tea-add="tea".*data-tea-add="mint".*id="htea-p2"~s', $b2) && (bool)preg_match('~id="htea-p2".*data-tea-add="garden-honey".*data-tea-add="goat-milk".*data-tea-add="cinnamon".*data-tea-add="chamomile"~s', $b2));
 ok('B2: ingredient tiles use the game pictures, not emoji (cut chamomile = flower art)', (bool)preg_match('~data-tea-add="tea"[^>]*>.*?<img class="aimg~s', $b2) && (bool)preg_match('~data-tea-add="chamomile"[^>]*>.*?<svg class="flsvg~s', $b2));
-ok('the stamp row: 20 tiny stamps, 1 found, opens the journal', substr_count($h, '<span class="tea-dot"></span>') + substr_count($h, '<span class="tea-dot f">') === 20 && substr_count($h, '<span class="tea-dot f">') === 1 && str_contains($h, 'class="tea-stamps" href="#htea-jr" data-tea-jopen') && str_contains($h, '<span class="lb">1/20 ›</span>'));
+ok('the stamp row: 15 tiny stamps, 1 found, opens the journal', substr_count($h, '<span class="tea-dot"></span>') + substr_count($h, '<span class="tea-dot f">') === 15 && substr_count($h, '<span class="tea-dot f">') === 1 && str_contains($h, 'class="tea-stamps" href="#htea-jr" data-tea-jopen') && str_contains($h, '<span class="lb">1/15 ›</span>'));
 ok('the header: kettle sub line, a close control', str_contains($h, '<small class="tea-sub">Tin · Copper for 150 Petals</small>') && str_contains($h, 'class="tea-x" href="/gnome.php" data-hdlg-close'));
 ok('the replace sheet (only with a cup today): Keep my cup / Pour out and brew', str_contains($h, '>Keep my cup</button>') && str_contains($h, 'data-tea-pourgo>Pour out and brew</button>'));
 ok('the plain form without script is still there (tick boxes, a Base radio, Show the cup)', str_contains($h, '<div class="tea-plain"><form method="post"') && str_contains($h, 'name="do" value="tea_preview"') && str_contains($h, 'name="c[]"'));
 ok('no inline style attributes anywhere in the popover', !preg_match('/\sstyle=/', $h));
-$_GET = ['tea' => '1', 'base' => 'tea', 'c' => 'mint,cardamom'];
+$_GET = ['tea' => '1', 'base' => 'tea', 'c' => 'mint,cinnamon'];
 $hs = tea_dialog_html($row(), true);
-ok('?base=&c=: the B2 cup is drawn with those slots, the hidden inputs and the cup\'s result', str_contains($hs, 'data-tea-sel="tea,mint,cardamom"') && str_contains($hs, 'data-tea-take="tea" aria-label="Tea Leaves, the base. Tap to take it out"') && str_contains($hs, '<input type="hidden" name="base" value="tea"><input type="hidden" name="c[]" value="tea">') && str_contains($hs, '<button type="button" class="tea-mkb" data-tea-base="mint">Make base</button>') && str_contains($hs, '<span class="tea-cap">Charm 2</span>') && str_contains($hs, '<span class="sub ok">Lore +1 · Charm +1</span>'));
+ok('?base=&c=: the B2 cup is drawn with those slots, the hidden inputs and the cup\'s result', str_contains($hs, 'data-tea-sel="tea,mint,cinnamon"') && str_contains($hs, 'data-tea-take="tea" aria-label="Tea Leaves, the base. Tap to take it out"') && str_contains($hs, '<input type="hidden" name="base" value="tea"><input type="hidden" name="c[]" value="tea">') && str_contains($hs, '<button type="button" class="tea-mkb" data-tea-base="mint">Make base</button>') && str_contains($hs, '<span class="tea-cap">Grit 2</span>') && str_contains($hs, '<span class="sub ok">Lore +1 · Grit +1</span>'));
 $_GET = [];
 foreach (array_keys($ING) as $s) foreach ($ING[$s]['items'] as [$it]) if ($id = item_id_by_slug($it)) q('DELETE FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, $id]);
 $h = tea_dialog_html($row(), false);
 ok('an empty satchel: no form, a hint, the kettle and the journal still show', !str_contains($h, 'tea-form') && str_contains($h, 'Nothing to steep') && str_contains($h, 'tea-kettle') && str_contains($h, 'class="tea-jm"') && str_contains($h, 'class="tea-stamps"'));
 $d = tea_js_data(1);
-ok('the data for the JS twin: every ingredient, 20 teas, the kettle', count($d['ing']) === 46 && count($d['named']) === 20 && $d['k'] === [5, 2, 1] && $d['max'] === 4);
+ok('the data for the JS twin: every ingredient, 15 teas, the kettle', count($d['ing']) === 28 && count($d['named']) === 15 && $d['k'] === [5, 2, 1] && $d['max'] === 4);
 ok('... trimmed to the satchel for the page', array_keys(tea_js_data(0, null, ['tea', 'mint'])['ing']) === ['tea', 'mint'] && array_column(tea_js_data(0, null, ['tea', 'mint'])['named'], 0) === ['Mint Tea']);
 
 if (!empty($argv[2])) {   // cups for the JS twin (tests/tea_parity.js): every named tea, the worked cups, and random legal and illegal cups, in every kettle and under lowered caps
@@ -400,7 +393,7 @@ if (!empty($argv[2])) {   // cups for the JS twin (tests/tea_parity.js): every n
     $push = function (array $slugs, int $tier, array $caps) use (&$cups, $norm): void { $c = tea_cup($slugs, $tier, $caps); $n = $norm($c); if ($c['ok'] && !$c['steep']['side']) $n['capSide'] = tea_kettle($tier, $caps)[3]; $cups[] = ['slugs' => $slugs, 'tier' => $tier, 'caps' => $caps, 'want' => $n]; };
     foreach ([[3, 2], [2, 1], [1, 0]] as $caps) for ($t = 0; $t < 4; $t++) {
         foreach ($NAMED as $n) { $p = $n['parts']; usort($p, fn($a, $b) => ($ING[$a]['role'] === 'steep' ? 0 : 1) <=> ($ING[$b]['role'] === 'steep' ? 0 : 1)); $push($p, $t, $caps); }
-        foreach ([['chamomile'], ['mint', 'lavender', 'lemon'], ['rooibos', 'clove', 'lemon', 'garden-honey'], ['tea', 'ginseng', 'ginger', 'garden-honey'], [], ['', 'mint'], ['tea', 'no-such-plant'], ['nettle', 'rose-hips', 'elderflower', 'licorice-root'], ['dandelion-root', 'jasmine', 'linden-blossom'], ['spruce-tips', 'raspberry-leaf'], ['rose-hips', 'nettle']] as $w) $push($w, $t, $caps);
+        foreach ([['chamomile'], ['mint', 'lavender', 'lemon'], ['turmeric', 'elderberry', 'lemon', 'garden-honey'], ['tea', 'raspberry-leaf', 'ginger', 'garden-honey'], [], ['', 'mint'], ['tea', 'no-such-plant'], ['nettle', 'rose-hips', 'elderflower', 'licorice-root'], ['dandelion-root', 'chamomile', 'linden-blossom'], ['spruce-tips', 'raspberry-leaf'], ['rose-hips', 'nettle']] as $w) $push($w, $t, $caps);
     }
     for ($i = 0; $i < 1500; $i++) {
         $n = mt_rand(1, 5); $s = [];

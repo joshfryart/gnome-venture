@@ -30,7 +30,8 @@ function rw_app_make(): string
     // pictures: this checkout's own, those beside a gvtest world, or the main checkout's when this is a git worktree without them
     $main = dirname(trim((string)shell_exec('git -C ' . escapeshellarg($repo) . ' rev-parse --path-format=absolute --git-common-dir 2>/dev/null')));
     foreach ([$repo, dirname($repo), $main] as $p) {
-        if (is_dir($p . '/game/assets/img/ph')) { symlink($p . '/game/assets/img', $dir . '/game/assets/img'); break; }
+        if (is_file($p . '/game/assets/img/ph/tomato.png')) {   // a worktree that only holds its own new pictures does not count
+            symlink($p . '/game/assets/img', $dir . '/game/assets/img'); break; }
     }
     exec(escapeshellarg(PHP_BINARY) . ' -d display_errors=1 -d error_reporting=-1 ' . escapeshellarg($repo . '/android/server/first_run.php') . ' ' . escapeshellarg($dir . '/game') . ' 2>&1', $out, $rc);
     $GLOBALS['rw_first_run'] = implode("\n", $out);
