@@ -109,6 +109,25 @@ function game_tab(): string
     return ($_GET['t'] ?? '') === 'rules' ? 'rules' : 'play';
 }
 
+/** The way back under a game. In the app the post beside the page has it. */
+function games_back_html(): string
+{
+    return rw_on() ? '' : '<p><a href="' . e(url('games.php')) . '">← All games</a></p>';
+}
+
+/** "2 goes left today · your best 14", or that you are done till you sleep. */
+function game_left_text(int $left, string $one, int $best, string $bestText): string
+{
+    return ($left > 0 ? $left . ' ' . $one . ($left === 1 ? '' : ($one === 'go' ? 'es' : 's')) . ' left today' : 'Done for today. Sleep, and come back') . ($best > 0 ? ' · your best: ' . $bestText : '');
+}
+
+/** The page before a game starts: its picture, one line, what is left today, the start buttons ($form = html). $art is a file in assets/img. */
+function game_start_html(string $art, string $line, string $facts, string $form): string
+{
+    return '<div class="box gstart"><img class="gstart-pic" src="' . e(url('assets/img/' . $art)) . '" alt="" decoding="async"><div class="gstart-b"><p class="gstart-line">' . e($line) . '</p>'
+        . '<p class="gstart-facts">' . e($facts) . '</p>' . $form . '</div></div>';
+}
+
 /** The Play / Rules tab bar for a game page (loads in place like the other tabs). */
 function game_tabs_html(string $page): string
 {

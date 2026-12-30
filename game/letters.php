@@ -38,7 +38,7 @@ page_header('Lost Letters');
         ['🔁', 'Daily limit.', (int)setting('letters_per_day') . ' letter a day. A new one comes ' . letters_next_text() . '.'],
         ['💡', 'Tip.', 'Looking in the wrong place costs nothing.'],
     ]);
-    echo '<p><a href="' . e(url('games.php')) . '">← All games</a></p>';
+    echo games_back_html();
     page_footer(); return;
 endif; ?>
 <p class="gtagline">Work out where today’s letter is hiding. New one <?= job_period_text('daily') ?>.</p>
@@ -101,5 +101,5 @@ endif; ?>
   <?php endif; ?>
 <?php endif; ?>
 
-<p><a href="<?= e(url('games.php')) ?>">← All games</a></p>
+<?= games_back_html() ?>
 <?php page_footer();

@@ -49,7 +49,7 @@ function quests_overview(array $u): void
         echo '<div class="box">' . repair_box($u, $rp, 'jobs.php?t=journey') . '</div>';
     }
 
-    if (!$any) echo '<p class="muted">No quests on the go. Walk to a new region to start a Journey chapter.</p>';
+    if (!$any) echo '<p class="muted">Nothing on the go. Walk to a new region to start a chapter of the story.</p>';
 }
 
 
@@ -140,7 +140,7 @@ function tasks_requests(array $u, bool $hub): void
         }
     }
     echo '<h2>📌 Requests</h2><p class="help">Orders pinned on town boards and errands from rest-stop villagers, soonest deadline first.</p>';
-    if (rw_on()) echo '<p><a class="btn alt" href="' . e(url('villagers.php?view=need')) . '">What the folk need →</a></p>';
+    if (rw_on() && !rw_solo()) echo '<p><a class="btn alt" href="' . e(url('villagers.php?view=need')) . '">What the folk need →</a></p>';
     if ($errands && $errands[0]['days_left'] < $orderSoon) {
         tasks_errands_box($errands, $u);
         tasks_orders($u, $hub);

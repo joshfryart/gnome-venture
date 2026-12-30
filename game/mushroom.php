@@ -42,7 +42,7 @@ page_header('Mushroom Sweeper');
         ['🧺', 'Stop any time.', 'Take what you found and head home whenever you like.'],
         ['🔁', 'Daily limit.', (int)setting('mush_plays_per_day') . ' walks a day.'],
     ]);
-    echo '<p><a href="' . e(url('games.php')) . '">← All games</a></p>';
+    echo games_back_html();
     page_footer(); return;
 endif; ?>
 <p class="gtagline">Clear the forest floor without stepping on a toadstool.</p>
@@ -92,10 +92,8 @@ endif; ?>
 <?php endif; ?>
 
 <?php if (!$s): $left = game_plays_left($uid, 'mushroom'); ?>
-  <div class="box">
-    <p><?= $left ?> walk<?= $left === 1 ? '' : 's' ?> left today · your best: <?= game_best($uid, 'mushroom') ?> squares</p>
-    <form method="post"><?= csrf_field() ?><input type="hidden" name="do" value="start"><button class="btn" <?= $left ? '' : 'disabled' ?>>🍄 Start a walk</button></form>
-    <p><a href="<?= e(url('games.php')) ?>">← All games</a></p>
-  </div>
+  <?= game_start_html('gather/scene3-forest.png', 'Clear the forest floor. Mind the toadstools.', game_left_text($left, 'walk', $best = game_best($uid, 'mushroom'), $best . ' squares'),
+      '<form method="post">' . csrf_field() . '<input type="hidden" name="do" value="start"><button class="btn"' . ($left ? '' : ' disabled') . '>🍄 Start a walk</button></form>') ?>
+  <?= games_back_html() ?>
 <?php endif; ?>
 <?php page_footer();

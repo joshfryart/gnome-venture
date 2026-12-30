@@ -20,11 +20,11 @@ $data = ['api' => url('puzzle_game_api.php'), 'csrf' => csrf_token(), 'hintMs' =
 page_header('Rain Barrel');
 ?>
 <div id="pz" class="rb">
-  <h1>🚰 Rain Barrel</h1>
+  <h1><?= rw_on() ? "🪣" : "🚰" ?> Rain Barrel</h1>
   <div class="pzhost box">
     <?= puzzle_cast('jeff-water', 'Jeff with a watering can', 'pzface') ?>
     <div>
-      <p class="pzline"><b>Jeff:</b> “Tip the barrel and turn the gutters until water reaches every sprout. Leaks are bad. Today’s barrel is the same for every gnome.”</p>
+      <p class="pzline"><b>Jeff:</b> “Tip the barrel and turn the gutters until water reaches every sprout. Leaks are bad.<?= rw_solo() ? '' : ' Today’s barrel is the same for every gnome.' ?>”</p>
       <details class="fold"><summary>How to play</summary>
         <p class="help">Tap a gutter to turn it a quarter turn. Water runs from the barrel (brown) through joined gutters and turns blue. Every gutter must be joined up and no gutter may point at nothing. Sprouts are the green ends. The Old Wizard can fix one wrong tile for you: +<?= intdiv(PZ_HINT_MS, 1000) ?> seconds each, <?= PZ_MAX_HINTS ?> at most.</p>
         <p class="help">Daily barrel: best time counts, the daily reward comes once a day. Practice: any size, no reward.</p>
@@ -51,12 +51,12 @@ page_header('Rain Barrel');
     <?php if ($mend): ?><p><a class="btn" href="<?= e(url('here.php')) ?>">Back to <?= e((string)$mend['name']) ?></a></p><?php endif; ?>
   </div>
   <div class="box">
-    <h2>Today’s fastest gnomes</h2>
+    <h2><?= rw_solo() ? 'Your times today' : 'Today’s fastest gnomes' ?></h2>
     <?php if ($board): ?>
     <ol class="pzboard">
       <?php foreach ($board as $r): ?><li class="<?= (int)$r['user_id'] === $uid ? 'me' : '' ?>"><span class="nm"><?= eu((string)$r['name']) ?></span> <b><?= e(puzzle_ms_text((int)$r['best'])) ?></b></li><?php endforeach; ?>
     </ol>
-    <?php else: ?><div class="pzempty"><?= puzzle_cast('empty-box', '') ?><p class="muted">No finished times yet. Be the first!</p></div><?php endif; ?>
+    <?php else: ?><div class="pzempty"><?= puzzle_cast('empty-box', '') ?><p class="muted"><?= rw_solo() ? 'No time yet today.' : 'No finished times yet. Be the first!' ?></p></div><?php endif; ?>
     <p class="help">Fun only: no trophies. The daily reward is Petals and a little energy, once a day.</p>
   </div>
   <p><a href="<?= e(url('puzzles.php')) ?>">← All puzzles</a></p>

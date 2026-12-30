@@ -39,7 +39,7 @@ $R = PEST_RULES;
         ['🔁', 'Daily limit.', (int)setting('pest_plays_per_day') . ' rounds a day. Starting one uses a go.'],
         game_energy_rule('for ' . PEST_GOOD . ' points or more'),
     ]);
-    echo '<p><a href="' . e(url('games.php')) . '">← All games</a></p>';
+    echo games_back_html();
     page_footer(); return;
 endif; ?>
 <p class="gtagline">Flick the pests off before they eat the leaves.</p>
@@ -54,13 +54,10 @@ endif; ?>
 </div>
 <?php else:
     $lodge = (pest_dur($uid) - 30000) / 1000; ?>
-<div class="box pestbox">
-  <div class="psthero" aria-hidden="true"><span>🌱</span><i></i><span>🪰</span></div>
-  <p><?= $left ?> round<?= $left === 1 ? '' : 's' ?> left today · your best this week: <?= game_best($uid, 'pest') ?></p>
-  <p class="help">🦋 Bug net: <?= pest_has_net($uid) ? 'in your satchel' : 'none (needed to catch butterflies)' ?><?= $lodge > 0 ? ' · 🐞 Ladybird Lodge: +' . (int)$lodge . ' s' : '' ?></p>
-  <form method="post"><?= csrf_field() ?><input type="hidden" name="do" value="start"><button class="btn act" <?= $left ? '' : 'disabled' ?>>🪰 Start patrol</button></form>
-</div>
+<?= game_start_html('scenes/here-stop-herb-grassland_maplewold.png', 'Flick the pests off before they eat the leaves.', $left . ' round' . ($left === 1 ? '' : 's') . ' left today' . (($best = game_best($uid, 'pest')) > 0 ? ' · your best: ' . $best : '')
+    . ' · 🦋 Bug net: ' . (pest_has_net($uid) ? 'in your satchel' : 'none, so butterflies get away') . ($lodge > 0 ? ' · 🐞 Ladybird Lodge: +' . (int)$lodge . ' s' : ''),
+    '<form method="post">' . csrf_field() . '<input type="hidden" name="do" value="start"><button class="btn act"' . ($left ? '' : ' disabled') . '>🪰 Start patrol</button></form>') ?>
 <?php endif; ?>
-<?php $top = game_top('pest'); if ($top): ?><div class="box"><h3>This week’s best</h3><ol class="top"><?php foreach ($top as $t): ?><li><?= e($t['name']) ?>: <?= (int)$t['best'] ?></li><?php endforeach; ?></ol></div><?php endif; ?>
-<p><a href="<?= e(url('games.php')) ?>">← All games</a></p>
+<?php $top = rw_solo() ? [] : game_top('pest'); if ($top): ?><div class="box"><h3>This week’s best</h3><ol class="top"><?php foreach ($top as $t): ?><li><?= e($t['name']) ?>: <?= (int)$t['best'] ?></li><?php endforeach; ?></ol></div><?php endif; ?>
+<?= games_back_html() ?>
 <?php page_footer();

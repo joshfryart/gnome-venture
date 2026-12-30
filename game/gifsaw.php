@@ -33,7 +33,7 @@ if ($t) {
     $live = $tourOn && puzzles_ensure() ? q("SELECT t.*, p.title AS pic_title FROM puzzle_tournaments t JOIN puzzle_pics p ON p.id = t.pic_id WHERE t.kind = 'gif' AND t.status IN ('live', 'settled') AND t.ends_at > ? ORDER BY t.starts_at LIMIT 6", [gmdate('Y-m-d H:i:s', time() - 7 * 86400)])->fetchAll() : [];
 }
 $J = JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
-page_header($t ? $t['title'] : 'GIFsaw');   // assets/puzzles.css and assets/puzzles.js are added by page_header() for this page
+page_header($t ? $t['title'] : (rw_on() ? 'Moving jigsaw' : 'GIFsaw'));   // assets/puzzles.css and assets/puzzles.js are added by page_header() for this page
 ?>
 <div id="pz">
 <?php if ($t): ?>
@@ -69,12 +69,12 @@ page_header($t ? $t['title'] : 'GIFsaw');   // assets/puzzles.css and assets/puz
         <?php if ($myPlace): $pl = (int)$myPlace; ?><br><?= puzzle_cast(PUZZLE_PLACES[$pl <= 3 ? $pl : 0][0], '', 'pzmini') ?> You placed <b>#<?= $pl ?></b>: <?= e(PUZZLE_PLACES[$pl <= 3 ? $pl : 0][1]) ?>.<?php endif; ?></p>
     </div>
   </div>
-  <p><a href="<?= e(url('gifsaw.php')) ?>">← GIFsaw</a></p>
+  <p><a href="<?= e(url('gifsaw.php')) ?>">← <?= rw_on() ? 'Moving jigsaw' : 'GIFsaw' ?></a></p>
 </div>
 <?php else: ?>
 <div id="lib">
   <?= puzzle_cast('puzzles-banner', '', 'pzbanner') ?>
-  <h1>🧩 GIFsaw</h1>
+  <h1>🧩 <?= rw_on() ? 'Moving jigsaw' : 'GIFsaw' ?></h1>
   <div class="pzhost box">
     <?= puzzle_cast('jeff-host', 'Jeff', 'pzface') ?>
     <div>

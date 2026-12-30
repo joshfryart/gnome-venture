@@ -734,7 +734,7 @@
       base.cls += ' sd'; base.after = '';
       var un = unseen(), c0 = +String(p.coins).replace(/[^\d]/g, '') || 0, c1 = c0 >= 100000 ? Math.round(c0 / 1000) + 'k' : c0 >= 10000 ? (Math.round(c0 / 100) / 10) + 'k' : num(c0);
       base.attrs = 'id="dockplate" aria-label="Status: ' + p.energy[0] + ' of ' + p.energy[1] + ' energy' + (p.time ? ', ' + esc(p.time) : '') + ', ' + num(c0) + ' Petals' + (un ? ', ' + un + ' new messages' : '') + '" aria-haspopup="dialog" aria-expanded="' + open + '"';
-      base.inner = '<span class="sr"><b>\u26a1' + p.energy[0] + (p.energy[1] < 100 && RW > 60 && !un ? '<i>/' + p.energy[1] + '</i>' : '') + '</b></span><progress max="100" value="' + ep + '"></progress>'
+      base.inner = '<span class="sr"><b>\u26a1' + p.energy[0] + (p.energy[0] < 10 && p.energy[1] < 100 && RW > 60 && !un ? '<i>/' + p.energy[1] + '</i>' : '') + '</b></span><progress max="100" value="' + ep + '"></progress>'
         + '<span class="sr">' + (p.time ? dialSVG() + '<span class="dk-tm">' + esc(p.time) + '</span>' : 'Lv ' + p.level) + '</span><span class="sr">' + petal() + '<span class="tag">' + esc(c1) + '</span></span>' + (un ? '<b class="badge">' + Math.min(un, 99) + '</b>' : '');
       return pc(base);
     }

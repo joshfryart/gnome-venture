@@ -412,5 +412,6 @@ function stop_folk_art(array $folk, string $dir): string
     $sp = strtolower(trim((string)$folk['species']));
     $sp = $sp === 'mouse' ? 'field-mouse' : str_replace(' ', '-', $sp);
     $rel = 'assets/img/folk/' . $dir . '/folk-' . $sp . '-' . (1 + crc32('look|' . (int)$folk['id'] . $folk['name']) % 3) . '.png';
+    if ($dir === 'portrait' && $sp === 'scarecrow') $rel = 'assets/img/ph/scarecrow.png';   // Sir Barnaby is the only one of his kind
     return is_file(APP_ROOT . '/' . $rel) ? $rel : '';
 }

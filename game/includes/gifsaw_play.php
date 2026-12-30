@@ -8,7 +8,7 @@ $pzStill = !empty($pzStill);   // v2.0.87: Jigsaw (jigsaw.php): fixed tiers inst
   <div id="prog" role="presentation"></div>
   <div class="brand">
     <div>
-      <div class="gt">🧩 <?= $t ? e($t['title']) : ($pzStill ? 'Jigsaw' : 'GIFsaw') ?></div>
+      <div class="gt">🧩 <?= $t ? e($t['title']) : ($pzStill ? 'Jigsaw' : (rw_on() ? 'Moving jigsaw' : 'GIFsaw')) ?></div>
       <p class="sub" id="sub">Drop pieces on the outline and neighbours snap together. Drag the empty table to look around.</p>
     </div>
   </div>

@@ -29,7 +29,7 @@ page_header('Puzzles');
   <div class="pzhost box">
     <?= puzzle_cast('jeff-host', 'Jeff', 'pzface') ?>
     <div>
-      <p class="pzline"><b>Jeff:</b> “Welcome to the puzzle room! Pick a game. More are coming, and I’ll tell you when they arrive.”</p>
+      <p class="pzline"><b>Jeff:</b> “Welcome to the puzzle room! Pick a game.<?= rw_on() ? '' : ' More are coming, and I’ll tell you when they arrive.' ?>”</p>
     </div>
   </div>
   <ul class="pzhub">
@@ -52,14 +52,14 @@ page_header('Puzzles');
     <?php endif; ?>
     <li><a class="box pzhubcard" href="<?= e(url('gifsaw.php')) ?>">
       <span class="gticon"><?= puzzle_cast('tile-puzzles', '', 'gtart') ?: '🧩' ?></span>
-      <b>GIFsaw</b>
-      <small>Moving jigsaws. The picture plays while you solve it.</small>
+      <b><?= rw_on() ? 'Moving jigsaw' : 'GIFsaw' ?></b>
+      <small>The picture plays while you solve it.</small>
       <span class="gtbadge"><?= $live ? '🏆 Tournament' : 'Relax' ?></span>
     </a></li>
-    <?php $soon = ['snail' => ['🐌', 'Snail Trail', 'Draw one slimy trail through every square.']];
+    <?php $soon = rw_on() ? [] : ['snail' => ['🐌', 'Snail Trail', 'Draw one slimy trail through every square.']];
     foreach (PUZZLE_GAMES as $k => [$nm, $ic, $pg, $bl]): if (!puzzle_game_open($k)) { $soon = [$k => [$ic, $nm, $bl]] + $soon; continue; } $bd = pz_done_today((int)$u['id'], $k); ?>
     <li><a class="box pzhubcard" href="<?= e(url($pg)) ?>">
-      <span class="gticon"><?= $ic ?></span>
+      <span class="gticon"><?= $k === 'barrel' && rw_on() ? (puzzle_cast('jeff-water', '', 'gtart') ?: '🪣') : $ic ?></span>
       <b><?= e($nm) ?></b>
       <small><?= e($bl) ?></small>
       <span class="gtbadge"><?= $bd !== null ? 'Daily done ✓' : 'Daily ready' ?></span>
@@ -74,7 +74,7 @@ page_header('Puzzles');
     </div></li>
     <?php endforeach; ?>
   </ul>
-  <p><a href="<?= e(url('games.php')) ?>">← All games</a></p>
+  <?= games_back_html() ?>
 </div>
 </div>
 <?php page_footer();

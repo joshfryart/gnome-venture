@@ -567,7 +567,7 @@ function dock_play(string $page, ?array $foe = null): ?array
 {
     if ($page === 'adventure.php' && $foe && !empty($foe['pf'])) return ['name' => 'Fight', 'back' => '', 'backLabel' => ''];   // a puzzle fight takes the whole screen: the thin rail, not the dock
     $games = ['memory.php' => 'Memory', 'race.php' => 'Race', 'spit.php' => 'Spit', 'mushroom.php' => 'Mushroom', 'pest.php' => 'Pest', 'marrow.php' => 'Marrow', 'worms.php' => 'Worms', 'catfish.php' => 'Catfish'];
-    $puz = ['jigsaw.php' => 'Jigsaw', 'gifsaw.php' => 'GIFsaw'];
+    $puz = ['jigsaw.php' => 'Jigsaw', 'gifsaw.php' => rw_on() ? 'Moving jigsaw' : 'GIFsaw'];
     if (isset($games[$page])) return ['name' => $games[$page], 'back' => url('games.php'), 'backLabel' => 'Games'];
     if (isset($puz[$page])) return ['name' => $puz[$page], 'back' => url('puzzles.php'), 'backLabel' => 'Puzzles'];
     return null;
@@ -610,7 +610,7 @@ function dock_page_spec_all(string $page): array
             require_once __DIR__ . '/jigsaw.php';   // jigsaw_open(): Jigsaw has its own switch (jigsaw_open); closed, its tile greys too
             $jigOn = jigsaw_open();
             return ['L' => dock_action('Games', '↩', $u('games.php')), 'R' => dock_action('Play', '🧩', '', [
-                dock_action('Jigsaw', '🧩', $jigOn ? $u('jigsaw.php') : '', [], $jigOn ? '' : 'soon'), dock_action('GIFsaw', '🎞️', $u('gifsaw.php')), dock_action('Pals', '🐾', $palsOn ? $u('puzzlepals.php') : '', [], $palsOn ? '' : 'soon'),
+                dock_action('Jigsaw', '🧩', $jigOn ? $u('jigsaw.php') : '', [], $jigOn ? '' : 'soon'), dock_action(rw_on() ? 'Moving' : 'GIFsaw', '🎞️', $u('gifsaw.php')), dock_action('Pals', '🐾', $palsOn ? $u('puzzlepals.php') : '', [], $palsOn ? '' : 'soon'),
                 dock_action('Barrel', '🛢️', puzzle_game_open('barrel') ? $u('rainbarrel.php') : '', [], puzzle_game_open('barrel') ? '' : 'soon'),
                 dock_action('Beds', '🛏️', puzzle_game_open('beds') ? $u('gnomebeds.php') : '', [], puzzle_game_open('beds') ? '' : 'soon'),
             ], '', '', 'Puzzles')];
