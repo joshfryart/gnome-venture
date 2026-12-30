@@ -38,12 +38,12 @@ $P = SPIT_PHYS;
         ['🔁', 'Daily limit.', (int)setting('spit_plays_per_day') . ' goes a day. Loading a seed uses one.'],
         game_energy_rule('for 45 cm or more'),
     ]);
-    echo '<p><a href="' . e(url('games.php')) . '">← All games</a></p>';
+    echo games_back_html();
     page_footer(); return;
 endif; ?>
 <p class="gtagline">Pucker up and spit a seed as far as you can.</p>
-<div class="box spitbox">
 <?php if ($s): $w = (int)$s['wind']; ?>
+<div class="box spitbox">
   <div class="spitgame" data-wind="<?= $w ?>" data-gust="<?= !empty($s['gust']) ? 1 : 0 ?>" data-grit="<?= (int)$s['grit'] ?>" data-nim="<?= (int)$s['nim'] ?>"
        data-phys="<?= e(json_encode($P)) ?>" data-minms="<?= max(0, (int)setting('spit_min_ms')) ?>"
        data-sheet="<?= e(gnome_rig_url($u) ?: url('assets/img/fight/rig-gnome.png')) ?>" data-sheet0="<?= e(url('assets/img/fight/rig-gnome.png')) ?>" data-wmax="<?= max(1, (int)round((int)setting('spit_wind_max') * 1.5)) ?>">
@@ -56,17 +56,14 @@ endif; ?>
     <p class="help spithow">Drag back from the gnome like a slingshot, then let go. Or use the sliders and the button.</p>
   </div>
   <form method="post" data-confirm="Spit quickly instead, with no aiming? It uses this go."><?= csrf_field() ?><button class="btn small alt">Quick spit instead</button></form>
-<?php else: ?>
-  <div class="spitlane" aria-hidden="true"><span>🧑‍🌾</span><i></i><span>🍉</span></div>
-  <p><?= $left ?> go<?= $left === 1 ? '' : 'es' ?> left today · your best this week: <?= number_format(game_best($uid, 'spit') / 10, 1) ?> cm · the Hollow’s best: <?= number_format(spit_record() / 10, 1) ?> cm</p>
-  <?php if (setting('spit_game_on') === '1'): ?>
-  <form method="post"><?= csrf_field() ?><input type="hidden" name="do" value="start"><button class="btn act" <?= $left ? '' : 'disabled' ?>>🍉 Load a seed</button></form>
-  <form method="post" class="spitquick"><?= csrf_field() ?><button class="btn small alt" <?= $left ? '' : 'disabled' ?>>Quick spit (no aiming)</button></form>
-  <?php else: ?>
-  <form method="post"><?= csrf_field() ?><button class="btn act" <?= $left ? '' : 'disabled' ?>>💨 Spit!</button></form>
-  <?php endif; ?>
-<?php endif; ?>
 </div>
-<?php $top = game_top('spit'); if ($top): ?><div class="box"><h3>This week’s best</h3><ol class="top"><?php foreach ($top as $t): ?><li><?= e($t['name']) ?>: <?= number_format((int)$t['best'] / 10, 1) ?> cm</li><?php endforeach; ?></ol></div><?php endif; ?>
-<p><a href="<?= e(url('games.php')) ?>">← All games</a></p>
+<?php else:
+    $off = $left ? '' : ' disabled'; $aim = setting('spit_game_on') === '1';
+    echo game_start_html('gather/scene3-grassland.png', 'Pucker up and spit a seed as far as you can.', game_left_text($left, 'go', $best = game_best($uid, 'spit'), number_format($best / 10, 1) . ' cm')
+        . (rw_solo() ? '' : ' · the Hollow’s best: ' . number_format(spit_record() / 10, 1) . ' cm'),
+        ($aim ? '<form method="post">' . csrf_field() . '<input type="hidden" name="do" value="start"><button class="btn act"' . $off . '>🍉 Load a seed</button></form>' : '')
+        . '<form method="post"' . ($aim ? ' class="spitquick"' : '') . '>' . csrf_field() . '<button class="btn ' . ($aim ? 'small alt' : 'act') . '"' . $off . '>' . ($aim ? 'Quick spit, no aiming' : '💨 Spit!') . '</button></form>'); ?>
+<?php endif; ?>
+<?php $top = rw_solo() ? [] : game_top('spit'); if ($top): ?><div class="box"><h3>This week’s best</h3><ol class="top"><?php foreach ($top as $t): ?><li><?= e($t['name']) ?>: <?= number_format((int)$t['best'] / 10, 1) ?> cm</li><?php endforeach; ?></ol></div><?php endif; ?>
+<?= games_back_html() ?>
 <?php page_footer();

@@ -20,6 +20,7 @@ if (is_post()) {
 }
 hollow_goal_settle_flash($uid);
 $f = festival_active();
+if (!$f && rw_solo()) redirect('gnome.php');   // the app has no page for "nothing on"
 if ($f && hollow_goals_on()) festival_ensure_goals();   // the jar is made on the first look, whichever page that is (idempotent)
 $next = $f ? null : festival_next();
 $last = $f ? null : festival_last();
@@ -105,5 +106,5 @@ page_header($f ? $f['name'] : 'Festivals');
   <?php if ($season): ?><p class="help"><?= e($season) ?></p><?php endif; ?>
 </div>
 <?php endif; ?>
-<p><a href="<?= e(url('community.php?t=jar')) ?>">← The Hollow jar</a></p>
+<?php if (!rw_solo()): ?><p><a href="<?= e(url('community.php?t=jar')) ?>">← The Hollow jar</a></p><?php endif; ?>
 <?php page_footer();

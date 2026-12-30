@@ -74,7 +74,7 @@ page_header('Puzzles');
     </div></li>
     <?php endforeach; ?>
   </ul>
-  <p><a href="<?= e(url('games.php')) ?>">← All games</a></p>
+  <?= games_back_html() ?>
 </div>
 </div>
 <?php page_footer();

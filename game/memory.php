@@ -35,18 +35,15 @@ page_header('Seed Memory');
         game_energy_rule('for a hard game or a score of 40+'),
         ['💡', 'Tip.', 'Remember where the packets were. A miss turns back over when you pick the next one.'],
     ]);
-    echo '<p><a href="' . e(url('games.php')) . '">← All games</a></p>';
+    echo games_back_html();
     page_footer(); return;
 endif; ?>
 <p class="gtagline">Find the matching seed packets in as few turns as you can.</p>
 <?php if (!$s): $left = game_plays_left($uid, 'memory'); ?>
-  <div class="box">
-    <p><?= $left ?> game<?= $left === 1 ? '' : 's' ?> left today · your best: <?= game_best($uid, 'memory') ?></p>
-    <form method="post" class="inline"><?= csrf_field() ?><input type="hidden" name="do" value="start">
-      <button class="btn" name="mode" value="easy" <?= $left ? '' : 'disabled' ?>>Easy · 4 × 4</button>
-      <button class="btn" name="mode" value="hard" <?= $left ? '' : 'disabled' ?>>Hard · 6 × 6</button></form>
-    <p><a href="<?= e(url('games.php')) ?>">← All games</a></p>
-  </div>
+  <?= game_start_html('craftmap/garden.png', 'The seed packets fell off the shelf. Find the pairs.', game_left_text($left, 'game', $best = game_best($uid, 'memory'), (string)$best),
+      '<form method="post">' . csrf_field() . '<input type="hidden" name="do" value="start"><button class="btn" name="mode" value="easy"' . ($left ? '' : ' disabled') . '>Easy · 4 × 4</button> '
+      . '<button class="btn" name="mode" value="hard"' . ($left ? '' : ' disabled') . '>Hard · 6 × 6</button></form>') ?>
+  <?= games_back_html() ?>
 <?php else: $side = MEMORY_MODES[$s['mode']][0]; ?>
   <div class="gmchips" role="status"><?php /* v1.4.6: tidy chips */ ?>
     <span class="gmchip"><?= $s['mode'] === 'hard' ? '🧠' : '🌱' ?> <b><?= ucfirst($s['mode']) ?></b></span>

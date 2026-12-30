@@ -37,16 +37,14 @@ page_header('Worm Hunting');
         ['🔁', 'Daily limit.', (int)setting('worm_rounds_per_day') . ' goes a day, back ' . (rw_one_clock() ? 'after a sleep' : 'at the daily reset') . '.'],
         game_energy_rule('for 10 points or more'),
     ]);
-    echo '<p><a href="' . e(url('games.php')) . '">← All games</a></p>';
+    echo games_back_html();
     page_footer(); return;
 endif; ?>
 <p class="gtagline">Dig the old mine for worms, fossils and gems.</p>
 <?php if (!$s): $left = game_plays_left($uid, 'worms'); ?>
-  <div class="box">
-    <p><?= $left ?> go<?= $left === 1 ? '' : 'es' ?> left today · <?= worm_digs($uid) ?> digs per go · your best score: <?= game_best($uid, 'worms') ?></p>
-    <form method="post"><?= csrf_field() ?><input type="hidden" name="do" value="start"><button class="btn" <?= $left ? '' : 'disabled' ?>>⛏️ Start digging</button></form>
-    <p><a href="<?= e(url('games.php')) ?>">← All games</a></p>
-  </div>
+  <?= game_start_html('wonders/delve-salt-mine-galleries.png', 'Dig the old mine for worms, fossils and gems.', game_left_text($left, 'go', $best = game_best($uid, 'worms'), (string)$best) . ' · ' . worm_digs($uid) . ' digs each',
+      '<form method="post">' . csrf_field() . '<input type="hidden" name="do" value="start"><button class="btn"' . ($left ? '' : ' disabled') . '>⛏️ Start digging</button></form>') ?>
+  <?= games_back_html() ?>
 <?php else: ?>
   <p><b>Digs left: <?= (int)$s['digs'] ?></b> · score so far: <?= (int)$s['score'] ?>
     <?php if ((int)setting('worm_wander') > 0): ?><small class="muted">· worms wander: a square that shivers has a worm right next to it</small><?php endif; ?></p>

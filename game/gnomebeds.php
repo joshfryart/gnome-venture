@@ -23,7 +23,7 @@ page_header('Gnome Beds');
   <div class="pzhost box">
     <?= puzzle_cast('jeff-gnomehat', 'Jeff in a gnome hat', 'pzface') ?>
     <div>
-      <p class="pzline"><b>Jeff:</b> “Every flower bed needs one sleepy gnome. One per row, one per column, one per bed, and they don’t like touching. Today’s garden is the same for every gnome.”</p>
+      <p class="pzline"><b>Jeff:</b> “Every flower bed needs one sleepy gnome. One per row, one per column, one per bed, and they don’t like touching.<?= rw_solo() ? '' : ' Today’s garden is the same for every gnome.' ?>”</p>
       <details class="fold"><summary>How to play</summary>
         <p class="help">Tap a square once to mark it ✕ (no gnome here), twice to put a gnome there, a third time to clear it. Each coloured bed has its own corner mark, so you can tell them apart. A square turns red when it breaks a rule. The Old Wizard can place one correct gnome: +<?= intdiv(PZ_HINT_MS, 1000) ?> seconds each, <?= PZ_MAX_HINTS ?> at most.</p>
         <p class="help">Daily garden: best time counts, the daily reward comes once a day. Practice: any size, no reward.</p>
@@ -49,12 +49,12 @@ page_header('Gnome Beds');
     <p id="rbwintx"></p>
   </div>
   <div class="box">
-    <h2>Today’s fastest gnomes</h2>
+    <h2><?= rw_solo() ? 'Your times today' : 'Today’s fastest gnomes' ?></h2>
     <?php if ($board): ?>
     <ol class="pzboard">
       <?php foreach ($board as $r): ?><li class="<?= (int)$r['user_id'] === $uid ? 'me' : '' ?>"><span class="nm"><?= eu((string)$r['name']) ?></span> <b><?= e(puzzle_ms_text((int)$r['best'])) ?></b></li><?php endforeach; ?>
     </ol>
-    <?php else: ?><div class="pzempty"><?= puzzle_cast('empty-box', '') ?><p class="muted">No finished times yet. Be the first!</p></div><?php endif; ?>
+    <?php else: ?><div class="pzempty"><?= puzzle_cast('empty-box', '') ?><p class="muted"><?= rw_solo() ? 'No time yet today.' : 'No finished times yet. Be the first!' ?></p></div><?php endif; ?>
     <p class="help">Fun only: no trophies. The daily reward is Petals and a little energy, once a day.</p>
   </div>
   <p><a href="<?= e(url('puzzles.php')) ?>">← All puzzles</a></p>
