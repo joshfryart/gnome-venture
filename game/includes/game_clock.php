@@ -691,6 +691,7 @@ function gclock_camps_here(array $u): bool
 function gclock_inn_fee(int $uid): int
 {
     $fee = gclock_setting_int('inn_fee_petals', 110);
+    if (rw_on()) $fee = (int)ceil($fee * [36, 60, 85, 100, 100][rw_tier(game_here_code($uid)) - 1] / 100);   // 40 Petals in the first region, where a whole day's mending costs 80
     require_once __DIR__ . '/trail_sight_extras.php';
     $d = trail_sight_disc_pct($uid, 'rest');
     return $d > 0 ? max(1, (int)round($fee * (100 - $d) / 100)) : $fee;

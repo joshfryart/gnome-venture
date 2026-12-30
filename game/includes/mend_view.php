@@ -317,9 +317,12 @@ function mend_sheet_html(array $u, array $loc): string
     return $h . '</div>';
 }
 
+const MEND_TIRED = 'That is all the heavy work a gnome has in a day.';
+
 /** The main button and, under it, why not (when it is closed). */
 function mend_btn(string $label, string $cost, string $why = ''): string
 {
+    if ($why === MEND_TIRED) return '<p class="ms-why">' . e($label) . ': tomorrow. ' . e($why) . '</p><a class="mbtn mbtn--road" href="' . e(url('gnome.php?tab=today')) . '"><span>Call it a day</span></a>';
     return ($why !== '' ? '<p class="ms-why">' . e($why) . '</p>' : '') . '<button class="mbtn" data-mend-go' . ($why !== '' ? ' disabled' : '') . '><span>' . e($label) . '</span>' . ($cost !== '' ? '<small>' . $cost . '</small>' : '') . '</button>';
 }
 
@@ -327,7 +330,7 @@ function mend_btn(string $label, string $cost, string $why = ''): string
 function mend_block_cost(array $u, int $energy): array
 {
     $cost = game_energy_cost($u, $energy); $left = mend_blocks_left((int)$u['id']);
-    $why = $left < 1 ? 'That is all the heavy work a gnome has in a day. Sleep on it.' : ((int)$u['energy'] < $cost ? 'This takes ⚡' . $cost . ' and you have ⚡' . (int)$u['energy'] . '. Eat something, or sleep.' : '');
+    $why = $left < 1 ? MEND_TIRED : ((int)$u['energy'] < $cost ? 'This takes ⚡' . $cost . ' and you have ⚡' . (int)$u['energy'] . '. Eat something, or sleep.' : '');
     return ['⚡' . $cost . ' · 🕐' . (MEND_MINUTES / 60) . ' h', $why];
 }
 
@@ -577,7 +580,8 @@ function mend_card_place(array $u, array $node, array $p, string $guests): strin
     $n = $m['next'];
     $verb = isset($n['stage']) ? $n['title'] : ($n['key'] === 'home' ? $n['title'] : MEND_VERB[$n['key']]);
     if (count($m['open']) > 1 && !$n['ready']) $verb = 'Keep mending here';
-    return mend_card_wrap((string)$node['name'], $word, $body, '<a class="mbtn" id="mendopen" href="' . e(url('here.php?mend=1')) . '"><span>' . e($verb) . '</span></a>' . mend_heading_btn($u), $guests);
+    $late = $n['block'] && $n['ready'] && mend_blocks_left($uid) < 1;   // no strength left for it today
+    return mend_card_wrap((string)$node['name'], $word, $body, '<a class="mbtn" id="mendopen" href="' . e(url('here.php?mend=1')) . '"><span>' . e($verb) . '</span>' . ($late ? '<small>tomorrow, after a sleep</small>' : '') . '</a>' . mend_heading_btn($u), $guests);
 }
 
 /** "On to Cloverholt": sets off to a place in one tap; the walk stops at every place on the way. '' = no way there, or the first road is shut. */
