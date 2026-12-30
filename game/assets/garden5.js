@@ -376,8 +376,8 @@
     /** Until garden5-build.js is here: clear rubble and set up a building on the first free spot. */
     function buildDrawer() {
       if (window.G5.build) return window.G5.build();
-      var rub = all(RUB).length, h = '';
-      if (rub) h += '<button type="button" class="line" data-clear="1">' + img(D.img + 'trail/obj/x-boulder-0-1.png') + '<span><b>Clear rubble</b><small>Two more beds. ' + rub + ' still under stones.</small></span></button>';
+      var rub = all(RUB).length, cost = S.plots && S.plots.clear, h = '';
+      if (rub) h += '<button type="button" class="line" data-clear="1">' + img(D.img + 'trail/obj/x-boulder-0-1.png') + '<span><b>Clear rubble</b><small>Two more beds. ' + rub + ' still under stones.</small></span><em>' + (cost ? (cost.free ? 'Free' : cost.petals) : '') + '</em></button>';
       h += D.shop.map(function (b) {
         var no = S.glevel[0] < b.need ? 'Garden level ' + b.need : '';
         return '<button type="button" class="line" data-buy="' + b.ref + '"' + (no ? ' disabled' : '') + '>' + img(b.img) + '<span><b>' + esc(b.name) + '</b><small>' + esc(no || b.what) + '</small></span><em>' + b.cost + '</em></button>';
@@ -402,7 +402,7 @@
       var t = tiles[k], c = crop(t), h;
       if (t.state === RUB) {
         var pal = mate(k), cost = S.plots && S.plots.clear;
-        h = '<b>Under the rubble</b><p>' + (cost ? (cost.free ? 'Burdock helps with the first two. Free.' : cost.petals + ' Petals and ' + cost.planks + (cost.planks === 1 ? ' plank' : ' planks') + ' for two beds.') : 'Good earth, two beds of it.') + '</p><div class="acts">' + btn('clear', 'Clear two', k) + '</div>';
+        h = '<b>Under the rubble</b><p>' + (cost ? (cost.free ? 'Burdock lends a hand. Free.' : cost.petals + ' Petals and ' + cost.planks + (cost.planks === 1 ? ' plank' : ' planks') + ' for two beds.') : 'Good earth, two beds of it.') + '</p><div class="acts">' + btn('clear', 'Clear two', k) + '</div>';
         return bubbleAt(k, h, pal);
       }
       if (t.state === 'ready') h = '<b>Empty bed</b><p>' + hearts(t.hearts) + '</p><div class="acts">' + btn('plant', 'Plant', k) + (D.compost.length && t.hearts < 5 ? btn('compost', 'Feed', k, 1) : '') + '</div>';

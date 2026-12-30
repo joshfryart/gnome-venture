@@ -38,7 +38,7 @@ const G5_WELL = ['Well', '🪣', 1, 300, 'Mended, it keeps every bed wet for 2 s
 const G5_SLEEPS = ['kale' => 1, 'taro' => 1, 'coconut' => 3, 'kangkong' => 1, 'leek' => 1, 'lime' => 2];
 const G5_ROOTS = ['radish', 'carrot', 'beet', 'potato', 'sweet-potato', 'onion', 'garlic', 'leek', 'taro', 'yam', 'daikon', 'ginger', 'turmeric', 'kava', 'turnip', 'parsnip', 'cassava'];
 const G5_LEAVES = ['lettuce', 'spinach', 'cabbage', 'kale', 'broccoli', 'cauliflower', 'brussels-sprouts', 'bok-choy', 'napa-cabbage', 'kangkong', 'sorrel', 'rhubarb', 'warrigal-greens', 'bamboo-shoot', 'tea'];
-const G5_SISTERS = ['corn' => 'corn', 'kidney-bean' => 'bean', 'black-bean' => 'bean', 'green-bean' => 'bean', 'fava-bean' => 'bean', 'mung-bean' => 'bean', 'pumpkin' => 'squash'];
+const G5_SISTERS = ['corn' => 'corn', 'black-bean' => 'bean', 'green-bean' => 'bean', 'fava-bean' => 'bean', 'mung-bean' => 'bean', 'pumpkin' => 'squash'];
 const G5_TRAITS = ['NA' => 'Windfall', 'NWE' => 'Rain-fed', 'CA' => 'Patchwork', 'CB' => 'Tide row', 'SA' => 'Terrace'];
 const G5_SIDES = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 const G5_ROUND = [[0, -1], [1, 0], [0, 1], [-1, 0], [1, -1], [1, 1], [-1, 1], [-1, -1]];
@@ -892,12 +892,29 @@ function g5_do_harvest(int $uid, int $plotId, array $sq): array
     return [$rows, [['ok', $line . ($seeds ? ' Seeds back: ' . g5_list($seeds) . '.' : '') . ' +' . $xp . ' XP'], ...array_values($news)], $was];
 }
 
-/** The seeds you hold for the crops that stood on these beds, as a planting stroke. */
-function g5_same_again(int $uid, array $was): array
+/** The seeds you hold for what stood last on the empty beds, as a planting stroke. */
+function g5_same_again(int $uid, int $plotId): array
 {
-    $out = [];
-    foreach ($was as $k => $plantId) if ($id = garden_held_seed_for_plant($uid, g5_plant($plantId))) $out[] = [$k, $id];
+    $out = $left = [];
+    foreach (g5_garden($plotId)['beds'] as $k => $t) {
+        if ($t['plant_id'] || !(int)$t['tilled'] || !($p = g5_plant((int)$t['soil_quality'])) || !($id = garden_held_seed_for_plant($uid, $p))) continue;
+        $left[$id] ??= (int)q_val('SELECT qty FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, $id]);
+        if ($left[$id]-- > 0) $out[] = [$k, $id];
+    }
     return $out;
+}
+
+/** What the page may offer for the empty beds: ['same' => ['hearts' => soil hearts it will cost]], null when there is nothing to put back. */
+function g5_replant_offer(int $uid, int $plotId): ?array
+{
+    if (!$pairs = g5_same_again($uid, $plotId)) return null;
+    $beds = g5_garden($plotId)['beds'];
+    $cost = 0;
+    foreach ($pairs as [$k]) {
+        $t = $beds[$k];
+        $cost += g5_hearts($t) - g5_hearts(['fertility' => clamp100((int)$t['fertility'] + g5_soil_change($t, g5_plant((int)$t['soil_quality'])))]);
+    }
+    return ['same' => ['hearts' => max(0, $cost)]];
 }
 
 // ======================= Placing =======================
@@ -933,10 +950,10 @@ function g5_fits(array $g, int $x, int $y, int $w, int $h, string $type, int $sk
     return true;
 }
 
-/** The first free spot, nearest the top left of the first plot with room. */
+/** The first free spot of the first plot with room. The top row comes last: a tall house there stands behind the garden's name. */
 function g5_free_spot(array $g, int $w, int $h, string $type = 'building'): ?array
 {
-    for ($n = 0; $n * G5_CELLS < (int)$g['plot']['width']; $n++) for ($y = 0; $y < G5_CELLS; $y++) for ($x = 0; $x < G5_CELLS; $x++)
+    for ($n = 0; $n * G5_CELLS < (int)$g['plot']['width']; $n++) foreach ([...range(1, G5_CELLS - 1), 0] as $y) for ($x = 0; $x < G5_CELLS; $x++)
         if (g5_fits($g, $n * G5_CELLS + $x, $y, $w, $h, $type)) return [$n * G5_CELLS + $x, $y];
     return null;
 }
@@ -1160,6 +1177,10 @@ function g5_picture(int $uid, int $plotId): array
     $open = intdiv((int)$g['plot']['width'], G5_CELLS);
     $code = array_search($open + 1, G5_PLOT_LAMPS, true);
     $r['plots'] = ['open' => $open, 'next' => $code === false ? null : ['needs' => 'Light the ' . G5_LAMP_NAMES[$code] . '’s lamp']];
+    if (array_filter($r['tiles'], fn($t) => $t['state'] === 'rubble')) {
+        [$petals, $planks] = g5_clear_cost($g['plot'], $uid);
+        $r['plots']['clear'] = ['free' => $petals === 0, 'petals' => $petals, 'planks' => $planks];
+    }
     return $r;
 }
 
@@ -1179,7 +1200,7 @@ function g5_changed(array $before, array $after, callable $key): array
 }
 
 /**
- * Run one action and answer with what changed. $act(plot id) returns lines [t, text], or ['lines' => ..., 'harvest' => rows]; a UserError becomes ok false.
+ * Run one action and answer with what changed. $act(plot id) returns lines [t, text], or ['lines' => ..., 'harvest' => rows, 'replant' => offer]; a UserError becomes ok false.
  * $layout = true keeps the layout of before for Undo.
  */
 function g5_run(int $uid, callable $act, bool $layout = false): array
@@ -1208,6 +1229,7 @@ function g5_run(int $uid, callable $act, bool $layout = false): array
     foreach ($news as $n) $out['msgs'][] = ['t' => 'new', 'text' => $n];
     foreach ($r['lines'] as [$t, $text]) $out['msgs'][] = ['t' => $t, 'text' => $text];
     $out['harvest'] = $r['harvest'];
+    $out['replant'] = $r['replant'] ?? null;
     return $out;
 }
 
@@ -1257,10 +1279,10 @@ function g5_tend(int $uid, string $tool, array $sq, int $itemId = 0): array
 function g5_round(int $uid, string $replant = '0'): array
 {
     return g5_run($uid, function (int $plotId) use ($uid, $replant): array {
-        [$rows, $lines, $was] = g5_do_harvest($uid, $plotId, []);
+        [$rows, $lines] = g5_do_harvest($uid, $plotId, []);
         [$pests, $more] = g5_do_pick($uid, $plotId, []);
         foreach ($more as $l) $lines[] = ['new', $l];
-        if ($replant === 'same' && ($pairs = g5_same_again($uid, array_filter($was, fn($k) => empty(g5_garden($plotId)['beds'][$k]['plant_id']), ARRAY_FILTER_USE_KEY)))) {
+        if ($replant === 'same' && ($pairs = g5_same_again($uid, $plotId))) {
             try { $lines = [...$lines, ...g5_do_plant($uid, $plotId, $pairs)]; } catch (UserError $e) { $lines[] = ['err', $e->getMessage()]; }
         }
         $wet = g5_do_water($uid, $plotId, []);
@@ -1269,7 +1291,7 @@ function g5_round(int $uid, string $replant = '0'): array
         if ($did) $lines[] = ['ok', ucfirst(implode(', ', $did)) . '.'];
         if ($got) $lines[] = ['ok', $what];
         if (!$lines) throw new UserError('All is well. Nothing needs you this morning.');
-        return ['lines' => $lines, 'harvest' => $rows ?: null];
+        return ['lines' => $lines, 'harvest' => $rows ?: null, 'replant' => $rows && $replant !== 'same' ? g5_replant_offer($uid, $plotId) : null];
     });
 }
 

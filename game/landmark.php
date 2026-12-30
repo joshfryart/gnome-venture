@@ -15,7 +15,7 @@ if (!str_starts_with($do, 'repair_') && active_expedition((int)$u['id'])) {   //
 }
 require_once __DIR__ . '/includes/journey.php';   // v0.7.66: places closed until a Journey chapter is finished
 $lmSlug = (string)q_val('SELECT l.slug FROM landmarks m JOIN locations l ON l.id = m.location_id WHERE m.id = ?', [$lm]);
-if ($lmSlug !== '' && ($jc = journey_lock((int)$u['id'], 'place', $lmSlug))) {
+if (!(mend_on() && str_starts_with($do, 'repair_')) && $lmSlug !== '' && ($jc = journey_lock((int)$u['id'], 'place', $lmSlug))) {
     flash('🚧 This place is closed for repairs. Help rebuild it in Wren’s Journey (' . $jc['region'] . ': ' . $jc['title'] . ').', 'err');
     redirect('world.php');
 }

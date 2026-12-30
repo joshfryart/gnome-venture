@@ -541,6 +541,7 @@ function gclock_grow_sleeps(array $p): int
 function gclock_tile_grow(array $t, ?array $p, ?int $today = null): array
 {
     if (empty($t['plant_id']) || !$p) return $t;
+    if (g5_on()) return g5_grow($t, $p, $today);
     $today ??= gclock_plot_day((int)$t['plot_id']);
     $from = $t['grow_day'] === null || $t['grow_day'] === '' ? $today : (int)$t['grow_day'];
     $need = max(1, (int)$p['grow_minutes'] * 60);

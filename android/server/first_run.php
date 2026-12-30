@@ -43,6 +43,7 @@ world_v2_boot();
 creatures_v2_boot();
 foreach (['world_v2_done', 'creatures_v2_done'] as $k) if (setting($k) !== '1') $fail($k . ' is not set');   // both give up quietly when they cannot work
 world5_prune();
+if (setting('world5_done') !== '1') $fail('world5_done is not set');
 rw_hook('roster', null);
 setting('__reload__');
 

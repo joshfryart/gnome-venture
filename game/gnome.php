@@ -177,7 +177,7 @@ endif; ?>
   <p class="gcline">🏡 <?= count($gardens) ?>/<?= max_gardens($u) ?> garden<?= max_gardens($u) === 1 ? '' : 's' ?><?= $slim ? '' : ' · ⚡ ' . (int)$u['energy'] . '/' . max_energy($u) . ' energy' ?></p>
   <?php if ($slim && ($fx = active_effects($u))): ?><p class="gcline hs-boosts"><?php foreach (array_slice($fx, 0, 3) as $fx1): [$fi, $fn, $fw] = $fx1; ?><span><b><?= e($fi . ' ' . $fw) ?></b> <?= e(effect_left($fx1)) ?></span> <?php endforeach; ?><a href="<?= e($gurl('stats', [], '#effects')) ?>">All boosts</a></p><?php endif; ?>
   <?php if (!is_guest($u)) echo hp_card_html($u); ?>
-  <p class="gcprof"><a href="<?= e(url('profile.php')) ?>">See your profile as others do</a></p>
+  <?php if (!rw_solo()): ?><p class="gcprof"><a href="<?= e(url('profile.php')) ?>">See your profile as others do</a></p><?php endif; ?>
 </section>
 <?php require_once __DIR__ . '/includes/wearables.php'; if (wear_live($u) && !is_guest($u) && !$closetOn) { require_once __DIR__ . '/includes/wear_view.php'; echo wear_panel_html($u, (string)($_GET['wear'] ?? '')); }   // 2.7.14: what the gnome wears (7 slots) ?>
 <?php endif; ?>
@@ -259,7 +259,7 @@ endif; ?>
     $keys = array_keys(GNOME_STATS);
     $selK = (string)($_GET['s'] ?? $keys[0]);
     if (!isset(GNOME_STATS[$selK])) $selK = $keys[0];
-    $stMax = (int)setting('stat_max'); ?>
+    $stMax = stat_cap($u); ?>
     <?php require_once __DIR__ . '/includes/pfight_game.php'; if (pfight_on($u) && pfight_v1_on($u)): ?><p class="help">🧩 <a href="<?= e(url('puzzlebox.php')) ?>">Your Puzzle box</a>: the deck you bring to a fight (kit, belt tools, pals).</p><?php elseif (pfight_on($u)): ?><p class="help">🧩 <a href="<?= e(url('puzzlebox.php')) ?>">Your Puzzle box</a>: pick the tiles you bring to a fight (<?= (int)pf_box_capacity((int)$u['level']) ?> fit).</p><?php endif; ?>
     <section class="box">
       <div class="palhead"><h2>💪 Stats</h2><?php if ($pts > 0): ?><span class="gvbadge big">✨ <?= $pts ?> point<?= $pts === 1 ? '' : 's' ?> to spend</span><?php endif; ?></div>

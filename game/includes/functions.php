@@ -1129,6 +1129,7 @@ function create_garden(int $userId, ?int $regionId, ?int $villageId, string $nam
             db_insert('plot_tiles', ['plot_id' => $plotId, 'user_id' => $userId, 'x' => $x, 'y' => $y]);
         }
     }
+    rw_hook('garden_create', $plotId, $userId);
     return $plotId;
 }
 

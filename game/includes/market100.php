@@ -699,7 +699,7 @@ function market_stall_price(array $it, int $wobble, ?array $L = null): int
     static $RL = null;
     require_once __DIR__ . '/items.php';
     $L ??= ($RL ??= item_lookups());
-    $mult = ['C' => 100, 'U' => mk_int('sell_mult_uncommon', 130), 'R' => mk_int('sell_mult_rare', 180), 'L' => mk_int('sell_mult_legendary', 250)][item_rarity($it, $L)[0]] ?? 100;
+    $mult = sell_rarity_pct($it, item_rarity($it, $L)[0]);
     return max(1, (int)round((int)$it['base_price'] * mk_int('market_stall_markup', 115) / 100 * $wobble / 100 * max(1, $mult) / 100));
 }
 

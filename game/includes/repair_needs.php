@@ -30,7 +30,7 @@ const REPAIR_WHAT_IS = 'At set points the menders need materials. Hand in the cr
 /** Marks on and repair_items_on 1. */
 function repair_gates_on(): bool
 {
-    return stop_marks_on() && setting('repair_items_on') === '1';
+    return !mend_on() && stop_marks_on() && setting('repair_items_on') === '1';
 }
 
 /**

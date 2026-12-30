@@ -557,7 +557,7 @@ function lair_victory(array $u, array &$exp): void
     if (!$lm) { $exp['status'] = 'done'; return; }
     $first = landmark_record_clear($uid, (int)$lm['id']);
     $lvl = (int)$exp['level'];
-    $coins = ($first ? 40 : 15) * $lvl;
+    $coins = ($first ? (rw_on() ? 20 : 40) : (rw_on() ? 8 : 15)) * $lvl;
     q('UPDATE users SET coins = coins + ?' . ($first ? ', ribbons = ribbons + 1' : '') . ' WHERE id = ?', [$coins, $uid]);
     exp_log($exp, '💰 The lair’s hoard: ' . money($coins) . '.');
     if ($first) exp_log($exp, '🎗️ First victory here! A ribbon for your hat, and the tale goes in your Almanac.');
@@ -855,8 +855,7 @@ function landmark_panel(array $u, array $node, string $back = ''): string   // $
             } else {   // v0.7.77 repairs replace the monthly rebuild job
                 $h .= '<p class="ruin">🏚️ This place has fallen into ruin. Clear your path in and shore it up to use it: four stages' . (build_plan_of($lm) ? ' of hauling, gathering, cooking and hard work.' : ' of building materials, meals and fine finds.') . '</p>';
                 if (($why = repair_can_start($u, $lm)) === null) {
-                    [$rCoins, $rXp] = repair_rewards($lm);
-                    $h .= $form('repair_start', '🔨 Take on the repair') . '<p class="help">Each stage pays ' . money($rCoins) . ' and ' . $rXp . ' XP.</p>';
+                    $h .= $form('repair_start', '🔨 Take on the repair') . '<p class="help">Each stage pays ' . repair_pay_text($lm) . '.</p>';
                 } else {
                     $h .= '<p class="help">' . e($why) . '</p>';
                 }

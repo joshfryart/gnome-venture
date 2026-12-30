@@ -115,6 +115,9 @@ const DOCK_SLUG_ICON = ['shops' => 'buy', 'almanac' => 'almanac', 'satchel' => '
 /** The rework's four menus: the dock's key => [name, drawn icon]. */
 const DOCK_RAIL_MENUS = ['you' => ['You', 'you'], 'hobby' => ['Garden', 'hobby'], 'out' => ['Explore', 'out'], 'tog' => ['Mend', 'crafting']];
 
+/** Short names of the ways to rest (gclock_rest_options), so they fit a tile. */
+const DOCK_REST_NAMES = ['inn_pay' => 'Inn', 'inn_chores' => 'Chores', 'bench' => 'Bench', 'bench_nap' => 'Nap', 'villager' => 'Friend', 'camp_sleep' => 'Camp', 'camp_nap' => 'Nap'];
+
 /** Are the rework's menus and, on a sideways phone, the left rail in use? */
 function dock_rail_on(): bool
 {
@@ -140,7 +143,7 @@ function dock_nav(array $groups, array $u): array
         'You' => array_merge([['gnome.php', '🛏️', 'Hovel', '', 'hovel']], $pick('satchel', 'crafting', 'almanac'), [['account.php', '⚙️', 'Settings', '', 'account']]),
         'Garden' => $pick('garden', 'puzzlepals', 'games'),
         'Explore' => array_merge($pick('world', 'town', 'villagers'), [['world.php?tab=markets', '🛒', 'Shops', '', 'shops']], $pick('festival')),
-        'Mend' => array_merge([['jobs.php?t=journey', '📜', 'Story', '', 'journey']], $pick('tasks', 'puzzlebox')),
+        'Mend' => array_merge([['book.php?ch=Journey', '📜', 'Story', '', 'journey']], $pick('tasks', 'puzzlebox')),
     ];
 }
 
@@ -347,12 +350,12 @@ function dock_now(array $u): array
         $kind = (string)($loc['kind'] ?? ''); $bits = [];
         if ($kind === 'market') {
             require_once __DIR__ . '/town_states.php';
-            if (town_states_on() && (int)($loc['region_id'] ?? 0) > 0 && ($st = town_state_at($uid, $loc)) !== '') { $row['pill'] = TOWN_STATE_NAMES[$st] ?? ''; $row['tone'] = $st; }
+            if (town_states_on() && (int)($loc['region_id'] ?? 0) > 0 && ($st = town_state_at($uid, $loc)) !== '') { $row['pill'] = town_state_names()[$st] ?? ''; $row['tone'] = $st; }
         } elseif ($kind === 'village' || $kind === 'haven') {
             require_once __DIR__ . '/stop_art.php';
             if (stop_art_on()) {
                 $st = stop_art_state_here($uid, $loc);
-                $row['pill'] = STOP_ART_STEPS[$st][1] ?? ''; $row['tone'] = $st;
+                $row['pill'] = stop_art_steps()[$st][1] ?? ''; $row['tone'] = $st;
                 if ($kind === 'village' && !isset(mark_latched($uid, (int)$loc['id'])['repairs']) && ($rp = mark_bar_get($uid, (int)$loc['id'], 'repairs')) > 0) $bits[] = 'Repairs ' . $rp;   // no "0": a row part with nothing to show is left out
             }
         }
@@ -569,8 +572,22 @@ function dock_play(string $page, ?array $foe = null): ?array
     return null;
 }
 
-/** Specs for pages' two actions: plain links and strips of links, or pieces that click the page's own control. */
+/** Specs for pages' two actions, without what the app hides. */
 function dock_page_spec(string $page): array
+{
+    $spec = dock_page_spec_all($page);
+    if (!rw_solo()) return $spec;
+    $hidden = fn(?array $a): bool => ($a['href'] ?? '') !== '' && solo_hide((string)$a['href']);
+    foreach (['L', 'R'] as $k) {
+        if (empty($spec[$k])) continue;
+        if ($hidden($spec[$k])) { unset($spec[$k]); continue; }
+        if (!empty($spec[$k]['menu'])) $spec[$k]['menu'] = array_values(array_filter($spec[$k]['menu'], fn($a) => !$hidden($a)));
+    }
+    return $spec;
+}
+
+/** Plain links and strips of links, or pieces that click the page's own control. */
+function dock_page_spec_all(string $page): array
 {
     $u = fn(string $f) => url($f);
     switch ($page) {
@@ -702,8 +719,9 @@ function dock_page_spec(string $page): array
                     $ropts = gclock_rest_options($u0);
                     $nNap = count(array_filter($ropts, fn($o) => $o['kind'] === 'nap')); $one = $nNap === 1 && count($ropts) - $nNap === 1;   // one sleep and one nap: short names
                     foreach ($ropts as $o) {
-                        $nm = $one ? ($o['kind'] === 'nap' ? 'Nap' : 'Sleep') : preg_replace('/ \(.*$/', '', (string)$o['label']);
+                        $nm = $one ? ($o['kind'] === 'nap' ? 'Nap' : 'Sleep') : (rw_on() ? DOCK_REST_NAMES[$o['key']] ?? null : null) ?? preg_replace('/ \(.*$/', '', (string)$o['label']);
                         if ($o['kind'] === 'nap') $nm .= ' +' . (int)($o['pct'] ?? 0) . '%';   // 3.0.01 shrinking naps: the piece says what the next nap gives
+                        elseif (rw_on()) $nm .= (int)$o['pct'] < 100 ? ' +' . (int)$o['pct'] . '%' : '';
                         elseif (($o['note'] ?? '') !== '') $nm .= (int)$o['pct'] > 0 ? ' (short night, ' . (int)$o['pct'] . '%)' : ' (no night left, no energy)';   // 3.0.01 short night: said on the piece, before the tap
                         $rest[] = dock_remote($nm, $o['kind'] === 'nap' ? '💤' : '🌙', ['sel' => 'main button[name="do"][value="' . $o['key'] . '"]', 'href' => $u($page === 'gnome.php' ? 'gnome.php' : 'hovel.php?t=sleep')] + (!empty($o['ok']) ? ['post' => ['url' => $u('hovel.php?t=sleep'), 'do' => $o['key']]] : []));   // button absent (classic gnome.php): post the key in place, hovel.php accepts any rest key
                     }

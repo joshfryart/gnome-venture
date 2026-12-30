@@ -13,6 +13,12 @@ const REGION_LEVELS = ['NA' => 1, 'CA' => 4, 'NWE' => 6, 'CB' => 8, 'SE' => 10, 
 const REGION_LEVELS_V2 = ['NA' => 1, 'CA' => 15, 'NWE' => 15, 'CB' => 25, 'SA' => 25, 'SE' => 25, 'EE' => 25,
     'MENA' => 35, 'CSA' => 35, 'WCA' => 35, 'ESA' => 35, 'EA' => 45, 'SEA' => 45, 'OC' => 45];
 
+/** The level a gnome should have for a region (what its Tailor's shelf asks for). */
+function region_level(string $code, int $else = 1): int
+{
+    return (int)((rw_on() ? R5_FLOOR : REGION_LEVELS)[$code] ?? $else);
+}
+
 /** The region new gnomes start in (admin setting, by code). */
 function start_region_id(): int
 {

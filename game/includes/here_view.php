@@ -33,7 +33,7 @@ function route_enter_cost(array $u, array $route, bool $roll = false): int
     if (setting('gnav_tiles') === '1') {
         if ($road && calling_perk($u, 'free_walks') > 0) return 0;
         if ((int)($u['ev_quickwalk'] ?? 0) > 0 || ($roll && staff_free((int)$u['id']))) return 0;
-        return max(0, (int)setting('gnav_enter_energy'));
+        return rw_on() ? game_action_energy('walk', game_here_code((int)$u['id'])) : max(0, (int)setting('gnav_enter_energy'));
     }
     $c = route_energy($u, $route);
     if ($c > 0 && ((int)($u['ev_quickwalk'] ?? 0) > 0 || ($roll && staff_free((int)$u['id'])))) return 0;

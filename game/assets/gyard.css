@@ -17,7 +17,7 @@
 .gyt>span{position:absolute;image-rendering:pixelated;background-repeat:no-repeat;animation-duration:.8s;animation-timing-function:steps(1,end);animation-iteration-count:infinite}
 .gyt-b{position:absolute;right:5px;top:5px;z-index:2;width:22px;height:22px;border-radius:50%;background:#e8a317;border:2px solid #150d08;color:#2a1a10;font:800 14px/18px system-ui;text-align:center;font-style:normal;animation:gyb .8s steps(1,end) infinite}
 @keyframes gyb{0%{transform:translateY(0)}25%{transform:translateY(-1px)}50%{transform:translateY(0)}75%{transform:translateY(1px)}}
-dialog.gycard .pickbox{width:min(330px,calc(100vw - 28px));padding:0;overflow:hidden;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);display:flex;flex-direction:column}
+dialog.gycard .pickbox{width:min(330px,calc(100vw - var(--rail-l, 0px) - 28px));padding:0;overflow:hidden;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);display:flex;flex-direction:column}
 .gycard .gyhd{flex:none}
 .gycard .gybd{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
 .gycard .gybd.fence{min-height:0;gap:8px}
@@ -383,7 +383,7 @@ dialog.gycard .pickbox{width:min(330px,calc(100vw - 28px));padding:0;overflow:hi
 .gy-bg-fence-r1{background-image:url(img/gyard/fence-r1.png)}
 /* a phone on its side: the whole building card scrolls as one (head and body together, so the buttons are always reachable), is wider, and its head is slim */
 @media (orientation: landscape) and (max-height: 520px) {
-  dialog.gycard .pickbox { width: min(520px, calc(100vw - 28px)); max-height: calc(100dvh - 12px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; display: block; }
+  dialog.gycard .pickbox { width: min(520px, calc(100vw - var(--rail-l, 0px) - 28px)); max-height: calc(100dvh - 12px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; display: block; }
   .gycard .gyhd { min-height: 0; padding-block: 6px; gap: 10px; }
   .gycard .gyhd img, .gycard .gyhd svg, .gycard .gyart { max-height: 84px; width: auto; }
   .gycard .gybd, .gycard .gybd.home, .gycard .gybd:not(.home), .gycard .gybd.fence { min-height: 0; overflow: visible; }
