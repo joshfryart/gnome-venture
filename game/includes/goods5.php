@@ -30,6 +30,7 @@ const GOODS5_TEXT = [
     'frankincense-tear' => 'A golden bead of resin from a very long way off. Warm it and the whole burrow smells like a temple.',
     'saffron-thread' => 'A single red thread of saffron, worth more than its weight in almost anything.',
     'agarwood-chip' => 'A dark, resin-soaked chip of a very rare wood. One splinter scents a room for a week.',
+    'tanzanite-chip' => 'A violet-blue chip of stone from a mountain nobody here has seen. It changes colour when you turn it.',
     'black-opal' => 'A black stone with a fire of every colour inside it.',
 ];
 

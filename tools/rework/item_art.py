@@ -139,7 +139,126 @@ def birch(c):
     crown(c, [(32, 13, 10), (21, 21, 8), (43, 20, 8), (18, 30, 6), (46, 29, 6), (32, 23, 8)], green, 5, tuft=1.1)
 
 
-ITEMS = {'black-truffle': truffle, 'metal-pins': pins, 'silk-cocoon': cocoon, 'silver-brush': brush, 'sesame-date-sweets': dates, 'toffee-apple': toffee, 'aug-plate-edge': plate, 'windmill-loaf': loaf, 'white-clover': clover, 'silver-birch': birch}
+def nettle(c):
+    shadow(c, 32, 59, 13)
+    stem(c, [(32, 59), (31, 36), (33, 10)], 1.8, STALK)
+    for y, w in ((46, 19), (33, 16), (21, 12)):   # toothed leaves in pairs
+        for d in (-1, 1): leaf(c, [(32, y), (32 + d * w * .55, y - 7), (32 + d * w * 1.25, y + 3)], w * .36, GREEN, 'lobe', True, y + d)
+    for d in (-1, 1): leaf(c, [(33, 14), (33 + d * 5, 7), (33 + d * 9, 7)], 3, LEAF, 'lobe', True, d)
+    for x, y in ((27, 40), (38, 41), (28, 28), (37, 28), (31, 17)): stem(c, [(32, y - 3), (x, y), (x, y + 5)], .8, ramp('8c9c4c c4cc74 eef0a8'), line=False)
+
+
+def raspleaf(c):
+    shadow(c, 32, 58, 15)
+    stem(c, [(32, 59), (33, 46), (32, 34)], 1.6, ramp('6a3a34 a05c48 cc8c68'))
+    for pts, w in (([(32, 44), (20, 44), (6, 33)], 8), ([(32, 44), (44, 44), (58, 33)], 8), ([(32, 38), (31, 24), (33, 5)], 11)):
+        leaf(c, pts, w, GREEN, 'lobe', True, w + int(pts[2][0]))
+        p = curve(pts)
+        for k in (14, 22, 30):
+            for d in (-1, 1):
+                t = p[k + 2] - p[k]; t = t / (np.hypot(*t) + 1e-6)
+                stem(c, [p[k], p[k] + t * 4 + np.array([-t[1], t[0]]) * d * w * .55], .4, [rgb('6cc258')], line=False)
+
+
+def spruce(c):
+    shadow(c, 32, 58, 18)
+    for pts, n in (([(30, 57), (22, 42), (14, 26)], 11), ([(33, 57), (42, 44), (50, 28)], 11), ([(32, 57), (32, 34), (33, 12)], 15)):
+        stem(c, pts, 1.5, WOOD)
+        p = curve(pts)
+        for i in range(n):
+            k = 10 + int(i * 37 / n)
+            t = p[min(k + 1, 47)] - p[k]; t = t / (np.hypot(*t) + 1e-6)
+            old = i < n * .55
+            for d in (-1, 1): stem(c, [p[k], p[k] + t * 5 + np.array([-t[1], t[0]]) * d * (7 if old else 5)], 1.1, (DARK if old else LEAF)[2:6])
+        x, y = p[-1]
+        leaf(c, [(x, y + 5), (x, y), (x, y - 7)], 3.4, ramp('4a8e3c 7ab44c a4d860 d4f498'), 'oval', False, int(x))   # the soft new tip
+
+
+def elderflower(c):
+    shadow(c, 32, 59, 13)
+    for d in (-1, 1): leaf(c, [(32, 50), (32 + d * 12, 44), (32 + d * 25, 50)], 5.5, GREEN, 'lance', True, d + 3)
+    for x, y in ((12, 26), (22, 20), (32, 17), (42, 20), (52, 26), (26, 28), (39, 28)): stem(c, [(32, 58), (32, 42), (x, y)], 1, STALK)
+    seed = np.random.RandomState(5)
+    for x, y, r in ((13, 25, 8), (51, 25, 8), (23, 17, 9), (42, 17, 9), (32, 13, 9), (25, 27, 8), (40, 27, 8), (32, 24, 9)):
+        crown(c, [(x, y, r)], ramp('b0a888 d4ccac f0ead0 fffcec ffffff'), int(x), tuft=1.2)
+        for _ in range(7):
+            a, q = seed.rand() * 6.3, seed.rand() ** .5 * r * .75
+            dot(c, x + math.cos(a) * q, y + math.sin(a) * q, rgb('e8c44c'))
+
+
+def hips(c):
+    shadow(c, 32, 58, 20)
+    stem(c, [(10, 8), (30, 8), (54, 18)], 1.8, WOOD)
+    for x0, y0, x, y in ((24, 9, 18, 24), (36, 11, 34, 28), (47, 15, 49, 30)): stem(c, [(x0, y0), (x, y0 + 5), (x, y)], 1.1, STALK)
+    leaf(c, [(30, 9), (24, 4), (12, 16)], 4.6, GREEN, 'oval', True, 2)
+    leaf(c, [(44, 13), (54, 4), (61, 9)], 4.6, GREEN, 'oval', True, 4)
+    for x, y in ((18, 36), (49, 42), (34, 42)):
+        for a in (-5, 0, 5): stem(c, [(x, y + 10), (x + a, y + 16)], .9, ramp('4a3a20 7c6430 a88c44'))
+        u, v = egg(x, y, 9, 12)
+        m = u * u * (1 + .25 * v) + v * v < 1
+        solid(c, m, .62 - .34 * u - .3 * v, ramp('701420 a81e24 d8342a f05c38 fc9058'))
+        for i in range(4): dot(c, x - 4, y - 5 + i, rgb('ffe0c8'))
+
+
+def linden(c):
+    shadow(c, 32, 59, 14)
+    leaf(c, [(40, 14), (22, 20), (6, 44)], 6, ramp('6c8c3c 98b44c c0d470 e4f0a4'), 'lance', True, 3)   # the pale wing the flowers hang from
+    leaf(c, [(38, 13), (50, 12), (58, 32)], 10, GREEN, 'heart', True, 6)
+    stem(c, [(28, 8), (38, 11), (46, 6)], 1.6, WOOD)
+    for x, y in ((24, 46), (35, 51), (45, 45), (33, 39)): stem(c, [(30, 23), (32, 34), (x, y)], .9, STALK)
+    for x, y in ((24, 47), (45, 46), (33, 39), (35, 52)):
+        for a in range(5):
+            r = a * 1.257 - 1.57
+            ball(c, x + math.cos(r) * 4, y + math.sin(r) * 4, 2.8, ramp('c8a83c ecd468 fcf0a4 fffbdc'), shine=False)
+        ball(c, x, y, 2.2, ramp('b0701c e8a430 fcd068'), line=False)
+
+
+def root(c, pal, kids, top):
+    """A dug-up root: a thick bent one with side roots, and what grew on it."""
+    for p, w in kids: stem(c, p, w, pal, taper=.75)
+    stem(c, [(28, 20), (34, 36), (30, 60)], 5.6, pal, taper=.8)
+    for y, w in ((27, 5), (33, 4), (39, 4), (45, 3)): stem(c, [(31 - w * .7, y), (31 + w, y + 1)], .45, [pal[0]], line=False)
+    top(c)
+
+
+def dandelion(c):
+    def top(c):
+        for a, b, y in ((8, 14, 20), (54, 44, 18), (17, 22, 5), (43, 38, 5), (30, 30, 3)): leaf(c, [(29, 20), (b, 12 if y > 9 else 10), (a, y)], 4.6, GREEN, 'lobe', True, a)
+    root(c, ramp('4a2c1c 74482a a06c3c c89858 e8c88c'), [([(31, 32), (42, 38), (48, 50)], 2.2), ([(32, 40), (22, 44), (17, 55)], 2)], top)
+
+
+def licorice(c):
+    shadow(c, 32, 56, 25)
+    bark = ramp('3a2018 5c3424 80502f a87442 cc9c60')
+    for pts, x, y in (([(6, 46), (26, 41), (54, 50)], 55, 50), ([(9, 26), (30, 32), (55, 24)], 56, 24), ([(11, 53), (30, 36), (50, 12)], 51, 11)):
+        stem(c, pts, 4.6, bark)
+        p = curve(pts)
+        for k in (9, 19, 30): stem(c, [p[k] + (-1, -4), p[k] + (1, 4)], .5, [bark[0]], line=False)
+        ball(c, x, y, 4.8, ramp('a87424 d8a83c f4d468 fcec9c'), shine=False)   # the yellow heart
+        ball(c, x, y, 1.6, ramp('b07c28 d0983c'), line=False, shine=False)
+    stem(c, [(20, 28), (27, 38), (22, 52)], 1.8, ramp('8c2c34 c84848 f08070'))   # tied with a bit of red wool
+    stem(c, [(22, 52), (17, 56)], 1.2, ramp('8c2c34 c84848 f08070'))
+
+
+def repairkit(c):
+    shadow(c, 32, 57, 26)
+    stem(c, [(20, 26), (15, 8)], 2.4, WOOD)   # a mallet, a file and a coil of twine look out of the roll
+    stem(c, [(7, 11), (24, 6)], 5, ramp('5c3a24 8a5a34 b88450 dcb078'))
+    stem(c, [(33, 27), (34, 5)], 2.6, STEEL, taper=.4)
+    ball(c, 48, 20, 8, STRAW, shine=False)
+    for r in (3, 5.4): c[np.abs(np.hypot(XX - 48, YY - 20) - r) < .5] = (*rgb('9a7230'), 255)
+    cloth = ramp('3c2a4c 5c3f68 80588a a878ac cc9ccc')
+    m = (np.abs(XX - 32) < 24 + 1.5 * np.sin(YY * .3)) & (YY > 27) & (YY < 55 - np.abs(XX - 32) * .06)
+    solid(c, m, .72 - (YY - 27) / 48 - (XX - 32) / 110 + (noise(8) - .5) * .08, cloth)
+    solid(c, m & (YY < 34), .85 - (XX - 32) / 90, cloth[2:])
+    stem(c, [(9, 43), (32, 45), (55, 42)], 2.4, ramp('5c3018 8c5028 b87c40 dcac68'))   # the strap
+    solid(c, (np.abs(XX - 32) < 5) & (np.abs(YY - 44) < 5), .8 - (YY - 39) / 14, STRAW[1:])
+    solid(c, (np.abs(XX - 32) < 2) & (np.abs(YY - 44) < 2), .4 + 0 * XX, cloth[:2])
+
+
+ITEMS = {'black-truffle': truffle, 'metal-pins': pins, 'silk-cocoon': cocoon, 'silver-brush': brush, 'sesame-date-sweets': dates, 'toffee-apple': toffee, 'aug-plate-edge': plate, 'windmill-loaf': loaf, 'white-clover': clover, 'silver-birch': birch,
+    'nettle': nettle, 'raspberry-leaf': raspleaf, 'spruce-tips': spruce, 'elderflower': elderflower, 'rose-hips': hips, 'linden-blossom': linden, 'dandelion-root': dandelion,
+    'licorice-root': licorice, 'tool-repair-kit': repairkit}
 
 if __name__ == '__main__':
     for name, fn in ITEMS.items():
