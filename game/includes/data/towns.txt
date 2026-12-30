@@ -8,7 +8,7 @@
 #     effect: the same as random events (coins:10-30 · item:slug:qty · rand:forage · energy:N · xp:N · tbuff:stat:amount:minutes · tip …)
 # L | region | a line of local lore for the library
 
-S|The Maplewold|na-sugarshack|🍁|The Sugar Shack|||Steam pours from the roof of a log cabin at the edge of the maple wood. Inside, sap bubbles in a long pan and everything smells of syrup.
+S|The Maplewold|na-sugarshack|🍁|The Sugar Shack|||A log cabin at the edge of the maple wood, with one long pan and one long bench. Even the nails smell of syrup.
 A|na-sugarshack|na-boil|Help boil the sap|effect|coins:15-30+xp:4|0||8|100||2|Sticky, sweet work. The sugarmaker pays you in Petals and a little taffy on snow.|
 S|The Maplewold|na-pond|⛸️|Beaver Pond||12,1,2,3|In winter the pond freezes hard and the whole town comes out to skate. The beavers grumble about it.
 A|na-pond|na-skate|Go skating|effect|xp:6+tbuff:nimble:2:60|0||5|70|nimble|2|You swoop around the pond like a pro!|Whoops! You land on your bottom. Still fun, though.
@@ -24,7 +24,7 @@ S|The Rainroot Reaches|rr-bridge|🌉|The Canopy Bridge|||A rope bridge strung b
 A|rr-bridge|rr-cross|Cross the rope bridge|effect|rand:uncommon+xp:5|0||6|65|nimble|2|You make it across and find something tucked in a hollow branch!|You freeze halfway and creep back. Next time!
 S|The Rainroot Reaches|rr-canoe|🛶|River Landing|||Dugout canoes are pulled up on the muddy bank. The river winds away into the green.
 A|rr-canoe|rr-paddle|Paddle the river|effect|rand:seed+xp:4|0||8|100||1|Round a bend you spot a wild garden on the bank and gather a few seeds.|
-S|Mistmoor|mm-stones|🪨|The Standing Stones|||A ring of grey stones on the hill, older than anyone can remember. People leave little coins on top for luck.
+S|Mistmoor|mm-stones|🪨|The Standing Stones|||Grey stones on the hill, older than anyone can remember. People leave little coins on them for luck, and the stones have never once said thank you.
 A|mm-stones|mm-wish|Make a wish (5 Petals)|effect|coins:40-80|5||3|25|luck|3|The stones hum. When you look down, there are Petals at your feet!|The stones hum politely. Nothing happens. Maybe next time.
 S|Mistmoor|mm-pub|🍺|The Crooked Kettle|18-23||A low, warm pub with a crackling fire. On quiz nights the regulars take it very seriously.
 A|mm-pub|mm-quiz|Pub quiz night|quiz|coins:20-40+xp:5|0||3|100||3|“Correct!” The table bangs their mugs.|“Ooh, no!” the quizmaster says kindly.
@@ -69,21 +69,21 @@ A|hub-meadow|hub-listen|Listen to the wind|effect|tip+xp:3|0||0|100||1|You lie b
 S|Mossbottom|hub-burrows|🕳️|Rootling Burrows|||A maze of cosy tunnels where the rootlings live. They’re always digging, and always throwing out good earth.
 A|hub-burrows|hub-dig|Help the rootlings dig|effect|rand:soil|0||5|100||1|The rootlings thank you with a bucket of their best earth.|
 
-L|The Maplewold|Long ago the first gnomes of the Maplewold tapped the maples by moonlight, because the trees were said to give sweeter sap when they thought nobody was watching.
-L|The Maplewold|The beavers of Beaver Pond have a written agreement with the town: skating is allowed, but only after the first of December, and only quietly.
-L|The Maplewold|Every autumn the Maplewold holds a leaf-pile contest. The record is a pile so tall the winner needed a ladder to jump in.
-L|Maizehollow|Maizehollow gnomes plant the three sisters together: corn, beans and squash. Sisters, they say, grow better side by side.
-L|Maizehollow|The bells in the plaza were cast from a hundred melted thimbles, given by every family in town.
-L|Maizehollow|Hot chocolate was once so precious here that cocoa beans were used as coins. Some old gnomes still keep a few in their pockets, just in case.
-L|The Sunsprinkle Isles|Every island in the Sunsprinkles has its own drum rhythm. Sailors used to find their way home by listening for it.
-L|The Sunsprinkle Isles|The crabs of Sandpiper Beach hold a parade every full moon. Nobody knows where they’re going.
-L|The Sunsprinkle Isles|A Sunsprinkle saying: plant a coconut and you plant for your grandchildren.
-L|The Rainroot Reaches|The Rainroot has two worlds: the misty highlands where potatoes come in a hundred colours, and the steaming forest below.
-L|The Rainroot Reaches|The Canopy Bridge was built by spiders and finished by gnomes. The spiders still charge a toll of one fly a year.
-L|The Rainroot Reaches|Highland gnomes say there is a potato for every day of the year, and they intend to grow them all.
-L|Mistmoor|In Mistmoor it rains a little almost every day, which is why the gardens are so green and the gnomes own so many umbrellas.
-L|Mistmoor|No one knows who raised the Standing Stones. The stones aren’t telling.
-L|Mistmoor|The Crooked Kettle’s quiz has had the same champion for forty years: an owl called Professor Hoot, who never says a word.
+L|The Maplewold|The ground shrugged on bath night. Eleven Maplewolders were in the tub, and all eleven will tell you theirs went the furthest downhill.
+L|The Maplewold|After the Big Shrug the Maplewold had one dry roof between six villages. They took turns, by candle, and nobody has ever quite stopped calling it “our week”.
+L|The Maplewold|The beavers’ dam held through the Shrug. They don’t like to go on about it. There is a small sign.
+L|Maizehollow|The plaza bell was cast from a hundred thimbles, one for each family. It cracked in the Big Shrug, and ninety-eight families still say it wasn’t theirs.
+L|Maizehollow|On the night of the Shrug, the Maizehollow band played on until they noticed the roof had gone. The second verse is said to have been much better for it.
+L|Maizehollow|Old gnomes here keep one cocoa bean in a pocket, from when they were money. After the Shrug they put them all in one pot. It made a cup each, small, with a biscuit.
+L|The Sunsprinkle Isles|Every island has its own drum rhythm, so sailors can find it in the dark. After the Shrug there were no sailors. They kept drumming, a little louder.
+L|The Sunsprinkle Isles|The crabs of Sandpiper Beach were halfway through their full moon parade when the Big Shrug came. They stopped, waited, and carried on. They do not discuss it.
+L|The Sunsprinkle Isles|An island saying: plant a coconut and you plant for your grandchildren. A newer one, since the Shrug: tie it to something.
+L|The Rainroot Reaches|Spiders built the Canopy Bridge and gnomes finished it. In the Big Shrug the gnomes’ half fell off. The spiders still charge one fly a year, and now they charge it smugly.
+L|The Rainroot Reaches|Highland gnomes say there is a potato for every day of the year. On the night of the Shrug the whole store rolled downhill, and the forest has been finding them ever since.
+L|The Rainroot Reaches|The echo above Highcove used to answer at once. Since the Shrug it takes a moment first, as if it were checking who’s asking.
+L|Mistmoor|For a week after the Big Shrug, half of Mistmoor thought it was the other half moving furniture. Two letters of complaint survive.
+L|Mistmoor|No one knows who raised the Standing Stones. Everyone knows what laid them down: a Tuesday, about nine o’clock, and a noise like a big dog getting comfortable.
+L|Mistmoor|The quiz at the Crooked Kettle was on question six when the lamps went out. An owl called Professor Hoot has been waiting to answer it ever since.
 L|Olivewhistle Shore|Some olive trees on the Shore are a thousand years old. The gnomes call them grandmother and grandfather and always say good morning.
 L|Olivewhistle Shore|The Shore’s cicadas sing so loudly in summer that the fishers time their nets by them.
 L|Olivewhistle Shore|A good olive oil, the press owners say, should make you cough just a little.
@@ -111,6 +111,6 @@ L|The Monsoon Tangle|Every lantern on Lantern Bridge carries a wish. The ones th
 L|The Coralscatter|In the Coralscatter, island time is a real thing: every walk takes longer, but you come home with fuller pockets.
 L|The Coralscatter|The surfing beetles of Breaker Beach once rode a single wave for a whole afternoon.
 L|The Coralscatter|Coralscatter gnomes greet each other by touching noses, so they always know who’s had garlic for lunch.
-L|Mossbottom|Mossbottom sits where every mycelium thread in the Hollow meets. That’s why everyone passes through sooner or later.
-L|Mossbottom|Old Twigg has run the seed emporium for so long that some of his seeds are older than his customers.
-L|Mossbottom|The rootlings of the Burrows were here before the gnomes. They’re happy to share, as long as nobody stomps.
+L|Mossbottom|Every thread in the Hollow meets under Mossbottom, so this is where the Big Shrug broke them. You can see down the crack, if you lift the plank. People do, and then put it back.
+L|Mossbottom|Old Twigg slept through the Shrug standing up, in the window, among the bean poles. Three customers thanked him for holding still.
+L|Mossbottom|The rootlings of the Burrows were here before the gnomes. The morning after the Shrug they came up with cake. Nobody had known they could make cake.
