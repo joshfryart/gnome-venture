@@ -34,6 +34,7 @@ function luck_mod(array $u): int
 /** v0.7.75: how much of its XP and Petals an area still gives this gnome (100 = all of it). Items are never scaled. */
 function outlevel_percent(array $u, int $areaLevel): int
 {
+    if (rw_on()) $areaLevel = min(gnome_max_level(), intdiv(max(1, $areaLevel) + 19, 20) * 20);   // the five regions: 20 levels each, so nothing is outgrown before the top of its region
     $gap = (int)$u['level'] - $areaLevel - (int)setting('outlevel_grace');
     if ($gap <= 0) return 100;
     return max((int)setting('outlevel_min_percent'), 100 - $gap * (int)setting('outlevel_step_percent'));
@@ -162,6 +163,7 @@ function near_home(array $u, int $locId): bool
  */
 function route_danger(array $u, array $route): array
 {
+    if (rw_on()) return route_band($u, $route);
     // v0.7.43: never easier than the recommended level of the region the path is in (the far end, for roads between regions)
     $floor = max(location_min_level((int)$route['a_id']), location_min_level((int)$route['b_id']));
     $u['level'] = gnome_level_cap((int)$u['level']);   // 3.0.02: danger that follows the gnome stops at the top level
@@ -180,6 +182,19 @@ function route_danger(array $u, array $route): array
     $cap = setting('world_v2_open') === '1' ? 57 : 40;
     $min = min($cap, max(1, (int)$route['min_level']));
     return [$min, min($cap, max($min, (int)$route['max_level'])), false];
+}
+
+/** The five regions: every path has the level band of its zone, wherever the gnome lives. Easy roads still hold a path near home a few levels below the gnome. */
+const RW_ROUTE_CAP = 102;
+function route_band(array $u, array $route): array
+{
+    $min = min(RW_ROUTE_CAP, max(1, (int)$route['min_level']));
+    $max = min(RW_ROUTE_CAP, max($min, (int)$route['max_level']));
+    $floor = max(location_min_level((int)$route['a_id']), location_min_level((int)$route['b_id']));
+    if ($max < $floor) $min = $max = min(RW_ROUTE_CAP, $floor);   // a path nobody gave a band (1-1)
+    if (!easy_roads_on($u) || (int)$route['fixed'] || !(near_home($u, (int)$route['a_id']) || near_home($u, (int)$route['b_id']))) return [$min, $max, false];
+    $cap = easy_road_cap($u);
+    return [min($min, $cap), min($max, $cap), true];
 }
 
 /**
@@ -1030,6 +1045,10 @@ function creature_drop_open(array $dr, string $region, int $level): bool
 /** 2.7.01: [min, max] Petals a win over this creature gives (data/pf_creatures.txt; [0, 0] for a creature the file does not list). */
 function creature_petal_range(array $c): array
 {
+    if (rw_on()) {   // 10 + 3 a level, by size, give or take a sixth; a boss pays double
+        $n = (10 + 3 * max(1, (int)$c['level'])) * (['small' => 0.7, 'large' => 1.4, 'boss' => 2.0][(string)$c['size']] ?? 1.0);
+        return [(int)round($n * 5 / 6), (int)round($n * 7 / 6)];
+    }
     require_once __DIR__ . '/pfdeck.php';
     $r = pfd_creature_rows()[(string)($c['slug'] ?? '')] ?? null;
     return $r ? [(int)$r['petals'][0], (int)$r['petals'][1]] : [0, 0];
@@ -1038,6 +1057,7 @@ function creature_petal_range(array $c): array
 /** 2.7.01: the XP of a win before outgrown-area scaling: the creature's xp times the row's exp multiplier (1.0 for a creature the file does not list). */
 function creature_win_xp(array $c): int
 {
+    if (rw_on()) return creature_xp((string)$c['size'], (int)$c['level']);
     require_once __DIR__ . '/pfdeck.php';
     $r = pfd_creature_rows()[(string)($c['slug'] ?? '')] ?? null;
     return $r ? (int)round((int)$c['xp'] * (float)$r['expm']) : (int)$c['xp'];
@@ -1058,13 +1078,14 @@ function win_fight(array $u, array &$exp, array $c, bool $peaceful, bool $full =
     if ($full && $peaceful) $petals = intdiv($petals * 125 + 99, 100);
     if ($petals > 0) { if ($peaceful && !$full) $petals = max(1, intdiv($petals, 2)); give_petals($uid, outlevel_scale($petals, $pct), 'creature'); $petals = outlevel_scale($petals, $pct); }
     if (!empty($ps['lesson'])) $xp = intdiv($xp * (100 + (int)$ps['lesson']), 100);
-    [$xp, $lvl] = add_action_xp($uid, $xp, 'Fighting', (int)$u['level']);   // v0.9.7: action XP grows with the gnome's level (after the outgrown-area cut)
+    if (rw_on()) $lvl = add_xp($uid, $xp, 'Fighting');   // creature XP grows with the creature's level already
+    else [$xp, $lvl] = add_action_xp($uid, $xp, 'Fighting', (int)$u['level']);   // v0.9.7: action XP grows with the gnome's level (after the outgrown-area cut)
     require_once __DIR__ . '/jobs.php';
     $fx = ['size' => (string)($c['size'] ?? 'small'), 'peaceful' => $peaceful ? 1 : 0];
     job_event($uid, 'defeat', (string)$c['slug'], 1, $fx);   // v0.9.4 N9: creature slug + size (defeat counts befriended too; peaceful=0 for fights only)
     if ($peaceful) calling_event($uid, 'befriend', (string)$c['slug'], 1, $fx);
     exp_log($exp, ($peaceful ? '🌸' : '🏆') . ' The ' . $c['name'] . ' is ' . ($peaceful ? 'befriended' : 'defeated') . '! +' . $xp . ' XP' . ($petals > 0 ? ', +' . $petals . ' Petals' : '') . outlevel_note($pct));
-    if ($lvl) exp_log($exp, '🎉 Gnome level ' . $lvl . '! New stat points to spend.');
+    if ($lvl) exp_log($exp, rw_on() ? level_up_line($u, (int)$u['level'], $lvl) : '🎉 Gnome level ' . $lvl . '! New stat points to spend.');
     if (unlock_entries($uid, 'creature:' . $c['slug'])) {
         exp_log($exp, '📖 New Almanac page: ' . $c['name'] . '!');
     }
@@ -1116,8 +1137,35 @@ function win_fight(array $u, array &$exp, array $c, bool $peaceful, bool $full =
         $exp['hp'] = (int)$exp['max_hp'];
         exp_log($exp, '🗡️ You shake it off: full health.');
     }
+    if (rw_on()) win_fight_after($exp, $c, $peaceful, ['xp' => (int)$xp, 'petals' => $petals, 'drops' => $loot, 'level' => (int)$lvl]);
     fight_ev(['__merge' => ['xp' => (int)$xp, 'lvl' => $lvl ? (int)$lvl : 0, 'loot' => $loot]]);   // the end scene shows these
     $exp['encounter'] = null;
+}
+
+/**
+ * The end of a won fight in the five regions: a quarter of the health comes back, the other modules hear of it (hook fight_won), and what was won
+ * is kept for the result card: fight_result_take(). $won = [xp, petals, drops: [{name, qty, img}], level: the new level or 0].
+ */
+function win_fight_after(array &$exp, array $c, bool $calmed, array $won): void
+{
+    $max = (int)$exp['max_hp'];
+    $heal = min($max - (int)$exp['hp'], (int)ceil($max / 4));
+    if ($heal > 0) {
+        $exp['hp'] = (int)$exp['hp'] + $heal;
+        exp_log($exp, '🌿 You catch your breath: +' . $heal . ' health.');
+    }
+    $more = rw_hook('fight_won', [], (int)$exp['user_id'], $c, $calmed);
+    $_SESSION['fight_result'] = $won + ['exp' => (int)($exp['id'] ?? 0), 'end' => $calmed ? 'calmed' : 'off', 'slug' => (string)$c['slug'], 'name' => (string)$c['name'],
+        'lv' => (int)$c['level'], 'size' => (string)$c['size'], 'heal' => max(0, $heal), 'more' => $more];
+}
+
+/** What the last won fight of this walk gave (win_fight_after), once; null when there is none. */
+function fight_result_take(int $expId): ?array
+{
+    $r = $_SESSION['fight_result'] ?? null;
+    if (!is_array($r) || (int)$r['exp'] !== $expId) return null;
+    unset($_SESSION['fight_result']);
+    return $r;
 }
 
 function knock_out(array $u, array &$exp, array $c): void
