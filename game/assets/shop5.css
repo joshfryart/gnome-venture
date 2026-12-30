@@ -1,0 +1,135 @@
+/* The shop as one screen (includes/shop5.php): a counter row, the shelves down the left, 12 goods on two boards, a card from the right on tap.
+   Sideways nothing scrolls but a long column of shelves; upright the shelves are a row above and the page scrolls. */
+
+.sh5 { --wood: #5b3a22; --wood-hi: #8a5a34; --wood-lo: #2c1a0e; --cream: #f2e4c0; --gold: #e8a317; display: flex; flex-direction: column; gap: 6px; min-width: 0; color: var(--cream); }
+
+/* the counter: who, which way, what is in the purse */
+.sh5-head { display: flex; align-items: center; gap: 8px; height: 44px; min-width: 0; padding: 0 8px 0 0; background: linear-gradient(#7d502d, #633f23); border: 2px solid #1c110a; box-shadow: inset 0 2px 0 #b07c4e, inset 0 -2px 0 #4a2c18; }
+.sh5-face { flex: none; width: 46px; height: 40px; overflow: hidden; background: #f0cf7a; border-right: 2px solid #1c110a; }
+.sh5-face .portrait { display: block; width: 46px; height: 58px; max-width: none; margin: 0; border: 0; border-radius: 0; object-fit: cover; object-position: 50% 0; }
+body[data-area] main .sh5 .sh5-head h1 { flex: 1 1 auto; min-width: 0; margin: 0; padding: 0; border: 0; background: none; font: 800 17px/19px var(--font); color: #fff3c8; text-shadow: 1px 1px 0 #1c110a; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sh5-head h1::before, .sh5-head h1::after { content: none; }
+.sh5-head h1 small { display: block; font: 600 12px/14px var(--font); color: #ffdf9a; overflow: hidden; text-overflow: ellipsis; }
+.sh5-tabs { flex: none; display: flex; align-self: stretch; }
+.sh5-tabs a { display: flex; align-items: center; justify-content: center; min-width: 68px; font: 800 15px/1 var(--font); color: #ffdf9a; text-decoration: none; border-left: 2px solid #1c110a; }
+.sh5-tabs a:last-child { border-right: 2px solid #1c110a; }
+.sh5-tabs a.on { background: var(--gold); color: #2a1a10; box-shadow: inset 0 2px 0 #ffcf6a, inset 0 -2px 0 #a86f0a; }
+.sh5-all { flex: none; margin: 0; }
+.sh5-all .btn { min-height: 40px; margin: 0; padding: 0 12px; font-size: 14px; white-space: nowrap; }
+.sh5-purse { flex: none; display: flex; align-items: center; gap: 4px; font: 800 17px/1 var(--font); font-variant-numeric: tabular-nums; color: #fff3c8; text-shadow: 1px 1px 0 #1c110a; }
+.sh5-purse .itm__pet { width: 16px; height: 18px; margin: 0; }
+
+.sh5-note { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; padding: 2px 4px 2px 12px; min-height: 40px; font-size: 14px; font-weight: 700; color: #ffdf9a; background: #3a2118; border: 2px dashed #a8643a; }
+.sh5-note .btn { flex: none; min-height: 40px; margin: 0; }
+
+/* the shelves */
+.sh5-room { display: flex; gap: 8px; min-height: 0; text-align: left; }
+.sh5 .sh5-shelves { flex: none; display: flex; flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; gap: 3px; width: 122px; margin: 0; padding: 0; overflow: hidden auto; scrollbar-width: none; overscroll-behavior: contain; }
+.sh5 .sh5-shelves::-webkit-scrollbar { display: none; }
+.sh5 .sh5-shelves button, .sh5-shut { flex: 0 0 41px; display: flex; align-items: center; gap: 7px; box-sizing: border-box; width: 100%; min-width: 0; height: 41px; margin: 0; padding: 0 6px; text-align: left; border-radius: 0; }
+.sh5 .sh5-shelves button { font: 700 13px/14px var(--font); color: var(--cream); background: var(--wood); border: 2px solid #1c110a; box-shadow: inset 0 2px 0 var(--wood-hi); cursor: pointer; }
+.sh5 .sh5-shelves button.on { color: #2a1a10; background: var(--gold); box-shadow: inset 0 2px 0 #ffcf6a, inset 0 -2px 0 #a86f0a; }
+.sh5-shelves i { flex: none; width: 20px; font-style: normal; font-size: 17px; line-height: 1; text-align: center; }
+.sh5-shelves i .ico { width: 20px; height: 20px; display: block; }
+.sh5-shelves span { min-width: 0; }
+.sh5-shelves small { display: block; font: 600 12px/12px var(--font); color: inherit; opacity: .9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sh5-shut { font: 700 13px/14px var(--font); color: #d8b98a; border: 2px dashed #8a5a34; }
+
+/* the goods on two boards: a square is a small window with its name plate below, the picture as big as the board allows */
+.sh5-main { flex: 1 1 auto; display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 0; container-type: inline-size; }
+body.dock-on .sh5 .sh5-room .itms { flex: 1 1 auto; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 1fr; min-height: 0; max-width: none; margin: 0; padding: 0 9px; gap: 0 9px;
+  background: linear-gradient(transparent calc(100% - 12px), #1c110a 0 calc(100% - 10px), #b07c4e 0 calc(100% - 7px), #7d502d 0 calc(100% - 2px), #1c110a 0) 0 0 / 100% 50%, linear-gradient(#3f2718, #2b190f); border: 2px solid #1c110a; box-shadow: inset 0 0 0 2px #5b3a22; }
+.sh5 .sh5-room .sh5-main .btile.catoff { display: none; }
+.sh5 .sh5-room .stile { align-self: stretch; min-width: 0; min-height: 0; padding: 12px 0 16px; }
+.sh5 .sh5-room .stile > .itm { width: 100%; height: 100%; aspect-ratio: auto; }
+body.dock-on .sh5 .sh5-room .itms .itm .itm__win { height: auto; }
+body.dock-on .sh5 .sh5-room .itms .itm :is(.itm__ic, .itm__svg, .itm__svg > svg, .itm__emo img, .itm__emo svg) { width: 60px; height: 60px; max-width: none; object-fit: contain; image-rendering: pixelated; }
+.sh5 .sh5-room .itm__win { align-items: center; padding: 6px 0 30px; }
+.sh5 .sh5-room .itm__emo { display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; }
+body.dock-on .sh5 .sh5-room .itms .itm .itm__rib { min-height: 24px; margin: 0 -2px; padding-inline: 0; opacity: 1; }
+body.dock-on .sh5 .sh5-room .itms .itm .itm__name { font-size: 12px; line-height: 1.1; -webkit-line-clamp: 3; }
+.sh5 .sh5-room .stile:is([data-cat^="seed-"], [data-cat^="flowers"]) .itm__win { align-items: flex-start; }
+.sh5 .sh5-room .stile[data-cat^="dye-"] .itm * { filter: none; }   /* a colour is what you buy: it shows even when it is too dear */
+.sh5 .sh5-room .itm__trend { display: none; }
+.sh5 .sh5-room .itm__foot { font-size: 12px; }
+.sh5 .sh5-room .itm__mid { flex-wrap: wrap; }
+.sh5 .sh5-room .itm__foot > * { white-space: nowrap; }
+.sh5 .sh5-room .itm__foot > .itm__short, .sh5 .sh5-room .itm__foot > [class*="short"] { white-space: normal; }
+.sh5 .sh5-room .itm__n { font-size: 13px; }
+.sh5 .sh5-room .itm__price { font-size: 14px; }
+.sh5 .sh5-room .stile[data-cat^="saplings"] .itm__price { display: none; }
+
+.sh5 .sh5-more { flex: none; display: flex; flex-direction: row; min-height: 0; align-items: center; gap: 6px; margin: 0; padding: 5px 10px; font: 700 13px/16px var(--font); color: #e6c99a; border: 2px dashed #8a5a34; text-align: left; }
+.sh5-more i { flex: none; font-style: normal; }
+.sh5-main:has(.basket:not([hidden])) .sh5-more.sh5-more { display: none; }
+
+.sh5-none { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 40px 16px; text-align: center; font-size: 16px; font-weight: 700; background: linear-gradient(#3f2718, #2b190f); border: 2px solid #1c110a; box-shadow: inset 0 0 0 2px #5b3a22; }
+.sh5-none p { margin: 0; }
+
+/* the basket lies on the counter below the goods */
+.sh5 .basket { position: static; display: flex; align-items: center; gap: 8px; margin: 0; padding: 2px 2px 2px 8px; background: #7d502d; border: 2px solid #1c110a; border-radius: 0; box-shadow: inset 0 2px 0 #b07c4e; color: #fff3c8; }
+.sh5 .basket[hidden] { display: none; }
+.sh5 .basket .blist { flex: 1 1 auto; display: flex; gap: 6px; min-width: 0; margin: 0; overflow: auto hidden; scrollbar-width: none; }
+.sh5 .basket .bchip { flex: none; min-height: 40px; margin: 0; padding: 0 10px; white-space: nowrap; border-radius: 0; color: #2a1a10; background: var(--cream); border: 2px solid #1c110a; font-weight: 700; }
+.sh5 .basket .sbad { flex: none; margin: 0; color: #ffcf6a; font-weight: 700; }
+.sh5 .basket .bfoot { flex: none; flex-wrap: nowrap; }
+.sh5 .basket .btn { min-height: 40px; margin: 0; padding: 0 12px; white-space: nowrap; }
+
+/* the card */
+body.dock-on .sh5 dialog.isheet:not(.dosheet) .shead { flex-direction: row; justify-content: flex-start; flex-wrap: wrap; gap: 0 10px; text-align: left; padding-right: 44px; }
+body.dock-on .sh5 dialog.isheet:not(.dosheet) .sico { flex: none; width: 64px; height: 64px; }
+body.dock-on .sh5 dialog.isheet:not(.dosheet) .sico > * { width: 64px; height: 64px; }
+body.dock-on .sh5 dialog.isheet:not(.dosheet) .sname { flex: 1 1 0; min-width: 0; font: 800 18px/1.15 var(--font); }
+body.dock-on .sh5 dialog.isheet:not(.dosheet) .rarword { display: none; }
+body.dock-on .sh5 dialog.isheet:not(.dosheet) .stags { justify-content: flex-start; }
+body.dock-on .sh5 dialog.isheet:not(.dosheet) .tag { font-size: 13px; padding: 3px 7px; }
+body.dock-on .sh5 dialog.isheet:not(.dosheet) .helpfold summary { display: none; }
+body.dock-on .sh5 dialog.isheet:not(.dosheet) :is(.helpfold, .help, .sdesc p) { text-align: left; font-size: 14px; color: var(--ink); }
+
+@media (orientation: landscape) and (max-height: 520px) {
+  body.dock-side:has(.sh5) .wrap { padding: 6px 8px; }
+  body.dock-side:has(.sh5) main { padding: 0; margin: 0; }
+  .sh5 { height: calc(100dvh - 12px); }
+  .sh5-room, .sh5-none { flex: 1 1 0; }
+  .sh5-note ~ .sh5-room :is(.sh5-more.sh5-more, .itm__foot) { display: none; }   /* closed: the line takes the room, the goods keep theirs */
+  body.dock-on .sh5 .sh5-room .itms { grid-template-rows: repeat(2, minmax(0, 1fr)); }
+  body.dock-on .sh5 dialog.isheet[open]:not(.dosheet) { inset: 0 0 0 auto; margin: 0; width: 330px; max-width: none; height: 100dvh; max-height: none; box-sizing: border-box; padding: 12px 14px 10px; overflow: hidden; text-align: left; border-left: 3px solid #1c110a; box-shadow: inset 3px 0 0 var(--wood-hi); }
+  body.dock-on .sh5 dialog.isheet[open]:not(.dosheet) { display: flex; flex-direction: column; animation: sh5card .16s steps(4) both; }
+  body.dock-on .sh5 dialog.isheet:not(.dosheet) > * { flex: none; }
+  body.dock-on .sh5 dialog.isheet:not(.dosheet) > .helpfold { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+  body.dock-on .sh5 dialog.isheet:not(.dosheet) > :is(.sheetform, .confirmform, .sown) { margin: auto 0 0; }
+  body.dock-on .sh5 dialog.isheet:not(.dosheet) .sheetform { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  body.dock-on .sh5 dialog.isheet:not(.dosheet) .sheetform > :is(.qctl, .sline, .sbad) { grid-column: 1 / -1; margin: 0; text-align: center; }
+  body.dock-on .sh5 dialog.isheet:not(.dosheet) .sheetform .btn { min-width: 0; width: 100%; min-height: 48px; margin: 0; padding: 0 6px; white-space: nowrap; }
+  body.dock-on .sh5 dialog.isheet:not(.dosheet) .sheetform .sgo { order: 2; }
+  body.dock-on .sh5 dialog.isheet:not(.dosheet) .confirmform .btn { width: 100%; min-height: 48px; }
+}
+@media (orientation: landscape) and (max-width: 799px) {
+  .sh5 .sh5-shelves { width: 116px; }
+  .sh5 .sh5-shelves button, .sh5-shut { gap: 5px; padding: 0 4px; font-size: 13px; }
+  body.dock-on .sh5 .sh5-room .itms { padding: 0 7px; gap: 0 7px; }
+  body.dock-on .sh5 .sh5-room .itms .itm .itm__name { padding-inline: 0; letter-spacing: -.04em; overflow-wrap: normal; word-break: normal; }
+  .sh5 .sh5-room .itm__price { font-size: 13px; }
+  .sh5 .sh5-room .itm__foot > * { padding: 0 2px; letter-spacing: -.02em; }
+  body.dock-on .sh5 .sh5-room .itms .stile:is([data-cat^="seed-"], [data-cat^="flowers"]) .itm :is(.itm__ic, .itm__svg, .itm__svg > svg, .itm__emo, .itm__emo img, .itm__emo svg) { width: 48px; height: 48px; }
+}
+@keyframes sh5card { from { transform: translateX(60px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { body.dock-on .sh5 dialog.isheet[open]:not(.dosheet) { animation: none; } }
+
+@media (orientation: portrait), (min-height: 521px) {
+  .sh5-room { flex-direction: column; }
+  .sh5 .sh5-shelves { flex-direction: row; width: auto; overflow: auto hidden; }
+  .sh5 .sh5-shelves button, .sh5-shut { flex: 0 0 auto; width: auto; padding: 0 10px; }
+  body.dock-on .sh5 .sh5-room .itms { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 150px; align-content: start; background: linear-gradient(transparent 138px, #1c110a 0 140px, #b07c4e 0 143px, #7d502d 0 148px, #1c110a 0) 0 0 / 100% 150px, linear-gradient(#3f2718, #2b190f); }
+}
+@media (max-width: 520px) {
+  .sh5-tabs a { min-width: 52px; }
+  .sh5-face { display: none; }
+  .sh5-head { padding-left: 8px; }
+  .sh5 .sh5-head:has(.sh5-all) { justify-content: space-between; padding-left: 0; }
+  body[data-area] main .sh5 .sh5-head:has(.sh5-all) h1 { display: none; }   /* no room for the name beside both buttons */
+  body.dock-on .sh5 .sh5-room .itms { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sh5 .basket { flex-wrap: wrap; }
+}
+
+body[data-area] main .sh5 .sh5-head > h1:first-child { padding-left: 10px; }   /* a counter with nobody at it */

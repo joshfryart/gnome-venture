@@ -18,6 +18,10 @@ if (!$shop) {
     flash('That shop doesn’t exist or is closed.', 'err');
     redirect('world.php');
 }
+if (rw_on()) {   // one counter each for seeds and for the home: the small shops around them are gone
+    require_once __DIR__ . '/includes/shop5.php';
+    if ($to = shop5_leads_to($shop)) redirect('shop.php?id=' . $to);
+}
 $sid = (int)$shop['id'];
 $tab = ($_GET['tab'] ?? '') === 'sell' ? 'sell' : 'buy';   // v0.7.61: Buy and Sell tabs, each with a basket
 $shopTown = $shop['location_id'] ? q_one('SELECT id, name, region FROM locations WHERE id = ?', [$shop['location_id']]) : null;
@@ -28,6 +32,11 @@ if ($isPets) { require_once __DIR__ . '/includes/catfish.php'; $GLOBALS['gv_catf
 if (is_post()) {
     csrf_check();
     $do = (string)($_POST['do'] ?? '');
+    $shelf = rw_on() ? shop5_shelf_q() : '';
+    if (rw_on() && ($r5 = shop5_post($u, $shop, $do, $reachable))) {
+        flash($r5[1], $r5[0] ? 'ok' : 'err');
+        redirect('shop.php?id=' . $sid . $shelf);
+    }
     if (str_starts_with($do, 'flo_')) {   // v0.9.9: volunteering at a florist
         require_once __DIR__ . '/includes/flowers.php';
         refresh_energy($u);
@@ -44,7 +53,7 @@ if (is_post()) {
     if (str_starts_with($do, 'sink_')) {   // v0.9.7: the Curio Cabinet and the Dye Pot
         [$ok, $msg] = sink_shop_post($u, $shop, $do, $reachable);
         flash($msg, $ok ? 'ok' : 'err');
-        redirect('shop.php?id=' . $sid);
+        redirect('shop.php?id=' . $sid . $shelf);
     }
     if ($do === 'sell_crops') {   // Sell all crops: every produce stack, through the normal per-item checks
         if (!$reachable) { flash('You need to be in ' . ($shopTown['name'] ?? 'that town') . ' to shop here.', 'err'); }
@@ -82,7 +91,9 @@ if (is_post()) {
     } elseif ($do === 'buy') {
         $got = []; $spent = 0; $errs = [];
         foreach ($want as $stockId => $n) {
-            if ((int)q_val('SELECT shop_id FROM shop_stock WHERE id = ?', [$stockId]) !== $sid) { $errs[] = 'Something in your basket isn’t sold here.'; continue; }
+            $row = q_one('SELECT shop_id, item_id FROM shop_stock WHERE id = ?', [$stockId]);
+            if ((int)($row['shop_id'] ?? 0) !== $sid) { $errs[] = 'Something in your basket isn’t sold here.'; continue; }
+            if (rw_on() && ($why = shop5_shut($u, (int)$row['item_id'])) !== '') { $errs[] = $why; continue; }
             [$ok, $msg, $cost, $name] = buy_from_shop($u, $stockId, $n) + [2 => 0, 3 => ''];
             if ($ok) { $got[] = $n . ' × ' . $name; $spent += $cost; }
             else { $errs[] = $msg; if (str_contains($msg, 'afford')) break; }
@@ -99,7 +110,7 @@ if (is_post()) {
         if ($got) flash('💰 You sell ' . implode(', ', $got) . ' for ' . number_format($earned) . ' ' . setting('currency_name') . '.');
         foreach (array_unique($errs) as $m) flash($m, 'err');
     }
-    redirect('shop.php?id=' . $sid . ($tab === 'sell' || $do === 'sell' ? '&tab=sell' : ''));
+    redirect('shop.php?id=' . $sid . ($tab === 'sell' || $do === 'sell' ? '&tab=sell' : '') . $shelf);
 }
 
 shop_restock($sid);
@@ -117,6 +128,11 @@ $fresh = (int)q_val('SELECT coins FROM users WHERE id = ?', [$u['id']]);
 $open = $reachable && $staff;
 
 page_header($shop['name']);
+if (rw_on()) {
+    echo shop5_html(['coins' => $fresh] + $u, $shop, $tab === 'sell', $reachable, $staff, $owned);
+    page_footer();
+    exit;
+}
 ?>
 <p class="crumbs">🌍 <a href="<?= e(url('world.php?tab=markets')) ?>">Shops</a> › <b><?= e($shop['name']) ?></b><?= $shopTown ? ' <span class="muted">in ' . e($shopTown['name']) . '</span>' : '' ?></p>
 <?php if ($isPets) { echo petshop_page_html($u, $shop, $reachable); page_footer(); exit; }   // 2.2.x: banner, keeper and the five room things instead of the stock tabs
