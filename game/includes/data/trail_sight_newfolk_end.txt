@@ -1,3 +1,4 @@
 # Villagers the end-piece designs name that the world did not make (claude/sights/ideas-end-pieces.md). Name | species | personality | role | bio | village slug (a village of the destination's region and land)
 Gaffer Brineworth|Toad|Grumpy|Retired smuggler|Retired smuggler at Spraywell. Sits on a barrel by the sea caves and swears the rope he sells is perfectly honest now.|v-nwe-3-1
 Pip Pinchkin|Shrew|Eager|Crab-sitter|Crab-sitter at Heronholt. Feeds the Hurricane Crab at low tide, so it stays sleepy instead of grumpy.|v-cb-4-1
+Plume Rosewader|Dragonfly|Cheerful|Feather-crafter|Feather-crafter at Mireburrow. Makes hats from the feathers the flamingos drop and gives most of them away.|v-cb-4-2

@@ -80,4 +80,31 @@ foreach ($rows('journey_chapters.txt') as $c) {
     if ($area !== $want) $bad[] = "$c[1] asks for $m[1], who lives in $area";
 }
 ok('every chapter is in a kept region, and its creature lives there', !$bad, implode('; ', $bad));
+echo "== the Sights of the Trail\n";
+require_once APP_ROOT . '/includes/trail_art.php';
+require_once APP_ROOT . '/includes/stop_folk.php';
+$maps = trail_authored_all(); $at = []; $bad = [];   // the Sights a gnome can walk up to: the landmarks drawn on a live road
+foreach (q('SELECT id FROM routes')->fetchAll(PDO::FETCH_COLUMN) as $id) {
+    if (!isset($maps[$id])) { $bad[] = $id; continue; }
+    foreach ($maps[$id]['sections'] as $s) foreach ($s['objs'] as $o) if (str_starts_with((string)$o[2], 'lm-')) $at[substr((string)$o[2], 3)] = true;
+}
+ok('every live road has its map, ' . count($at) . ' Sights stand on them', !$bad && count($at) > 150, implode(' ', $bad));
+trail_sights_ensure_newfolk();
+foreach (q("SELECT * FROM locations WHERE kind = 'village'")->fetchAll() as $v) stop_folk_ensure($v);
+$folk = array_flip(q('SELECT name FROM stop_folk UNION SELECT name FROM npcs')->fetchAll(PDO::FETCH_COLUMN));   // npcs: also one whose feature is switched off
+$who = static fn(string $w): bool => isset($folk[trail_sight_split_who($w)[0]]);
+$bad = [];
+foreach (trail_sight_quests() as $x) {
+    if (!$who($x['giver'])) $bad[] = "$x[slug]: no giver $x[giver]";
+    foreach ($x['beats'] as $b) {
+        if ($b[0][0] !== '@' && !isset($at[$b[0]])) $bad[] = "$x[slug]: no road leads to $b[0]";
+        if (!str_starts_with($b[3], 'npc=')) continue;
+        $n = substr($b[3], 4);
+        if (!$who($n) || !array_filter(trail_sight_folk()[$b[0]] ?? [], static fn($f) => trail_sight_split_who($f['who'])[0] === trail_sight_split_who($n)[0])) $bad[] = "$x[slug]: $n is never at $b[0]";
+    }
+}
+ok(count(trail_sight_quests()) . ' errands of the Sights can be walked to the end', !$bad, implode('; ', $bad));
+$bad = [];
+foreach (trail_sight_folk() as $s => $l) if (isset($at[$s])) foreach ($l as $f) if (!$who($f['who'])) $bad[$f['who']] = $s;
+ok('everybody met at a Sight lives in a kept place', !$bad, json_encode($bad, JSON_UNESCAPED_UNICODE));
 rw_app_end();

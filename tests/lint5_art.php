@@ -4,7 +4,7 @@
 declare(strict_types=1);
 require __DIR__ . '/rw_app.php';
 $uid = rw_app();
-foreach (['items', 'layout', 'yard', 'friends', 'garden_critters', 'crop_art', 'flower_art', 'stop_folk', 'stop_art', 'folk5_view', 'landmarks', 'pfdeck'] as $f) require_once APP_ROOT . "/includes/$f.php";
+foreach (['items', 'layout', 'yard', 'friends', 'garden_critters', 'crop_art', 'flower_art', 'stop_folk', 'stop_art', 'folk5_view', 'landmarks', 'pfdeck', 'trail_sights', 'trail_art'] as $f) require_once APP_ROOT . "/includes/$f.php";
 rw_load_modules();
 /** Is it a picture file, and a png? Takes a path, a url or an <img>. */
 $png = function (string $s): bool {
@@ -47,7 +47,12 @@ echo "== folk and creatures\n";
 $check('creatures', $rows('SELECT slug FROM creatures WHERE active = 1'), fn(array $c) => creature_image($c['slug'], true));
 $check('people', $rows('SELECT * FROM npcs WHERE active = 1'), fn(array $n) => npc_portrait($n));
 $check('people in the folk panel', $rows('SELECT * FROM npcs WHERE active = 1'), fn(array $n) => folk5_npc_img($n));
+trail_sights_ensure_newfolk();   // the few made for a Sight
 $folk = $rows('SELECT * FROM stop_folk WHERE active = 1');
 $check('villagers, face', $folk, fn(array $f) => stop_folk_art($f, 'portrait'));
 $check('villagers, figure', $folk, fn(array $f) => stop_folk_art($f, 'sprite'));
+echo "== the Sights\n";
+$at = []; $maps = trail_authored_all();
+foreach ($rows('SELECT id FROM routes') as $r) foreach ($maps[$r['id']]['sections'] ?? [] as $x) foreach ($x['objs'] as $o) if (str_starts_with((string)$o[2], 'lm-')) $at[(string)$o[2]] = (string)$o[2];
+$check('landmarks on live roads', $at, fn(string $k) => 'assets/img/trail/obj/' . $k . '.png');
 rw_app_end();
