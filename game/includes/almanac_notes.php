@@ -221,7 +221,7 @@ const ALMANAC_HOWTO = [
         "🫙 The [b]Pantry[/b] is an add-on for a Kitchen, not a building of its own. Open 🏠 Garden buildings, tap your Kitchen and press [b]Add a Pantry[/b] (Petals and a few Timber Planks). Your jars live in Satchel → Crafting → [b]Pantry[/b].\n\n"
         . "[b]Jars:[/b] you start with 5. One jar holds one batch, and a batch gives 3 or 4 jars of jam, pickles or cordial. A jar stays busy until you collect it, even when the preserve is done. A Kitchen III with a Pantry gives 2 more jars, and a Pantry in each of your other gardens adds 1 more (up to 3 more).\n"
         . "[b]Sleeps:[/b] the timers count your sleeps (game days): jam 1, chutney 2, pickles 3, kimchi 5, sauerkraut 7 and cordials 14. Nothing spoils: a finished jar waits until you come back.\n"
-        . "[b]Energy:[/b] a batch costs 1 energy to start, and every preserve restores energy when eaten, like a meal. Some also give a small, long buff (12 to 24 hours). Like any meal buff, a new one replaces the old one.\n\n"
+        . "[b]Energy:[/b] a batch costs 1 energy to start, and every preserve restores energy when eaten, like a meal. Some also give a small, long buff (half a day to a day). Like any meal buff, a new one replaces the old one.\n\n"
         . "Tip: start the slow cordials first and the quick jams when you have spare crops. The page [b]Preserves[/b] has the prices and the Harvest Fair.", 'pantry'],
     'Preserves' => ['Getting started', 30,
         "🫙 [b]Preserves[/b] are crops kept in jars: jam, chutney, pickles, kimchi, sauerkraut and cordials. Each recipe appears in Satchel → Crafting → Pantry once you have collected all its crops.\n\n"

@@ -29,6 +29,7 @@ if (is_post()) {
         $cs = (string)($_POST['c'] ?? ''); $cz = (string)($_POST['z'] ?? 'all');
         [$ok, $msg] = pfcx_donate($u, $cs);
         flash($msg, $ok ? 'ok' : 'err');
+        if (rw_on()) redirect('book.php?b=wild&e=' . rawurlencode($cs));   // creatures live in the Mending Book
         redirect(pfcx_url(in_array($cz, ['small', 'medium', 'large', 'boss'], true) ? $cz : 'all', $cs));
     }
     if (pfight_v1_on($u) && rw_on()) {   // the five regions: the page posts and gets its new state back (includes/pbox5.php); without script the form goes back to the page

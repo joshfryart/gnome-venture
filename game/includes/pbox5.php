@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 /**
- * The Puzzle box page of the five regions (puzzlebox.php while pfd_rw()): Box, Collection, Jeff's Piece Stall, Creatures (the Codex) and Help on one screen that never scrolls as a whole.
+ * The Puzzle box page of the five regions (puzzlebox.php while pfd_rw()): Box, Collection, Jeff's Piece Stall and Help on one screen (Creatures opens that chapter of the Mending Book) that never scrolls as a whole.
  * The server sends the shell and one JSON state (pb5_state); assets/pbox5.js draws it and posts to puzzlebox.php, which answers with the new state. Rules: pfdeck.php, piece_stall.php.
  */
 require_once __DIR__ . '/pfdeck_view.php';
@@ -209,23 +209,23 @@ function pb5_post(array $u, string $do, array $in): array
     return pfv_post($u, $do, $in);
 }
 
-/** The page. $tab: box | all | stall | codex | how. */
+/** The page. $tab: box | all | stall | how; codex = the Mending Book's Creatures. */
 function pb5_page(array $u, string $tab): void
 {
     $tab = ['kit' => 'box', 'belt' => 'box', 'pals' => 'box'][$tab] ?? $tab;
-    if (!in_array($tab, ['box', 'all', 'stall', 'codex', 'how'], true)) $tab = 'box';
+    if ($tab === 'codex') redirect('book.php?b=wild' . (isset($_GET['c']) ? '&e=' . rawurlencode((string)$_GET['c']) : ''));
+    if (!in_array($tab, ['box', 'all', 'stall', 'how'], true)) $tab = 'box';
     page_header('Puzzle box');
     $v = '?v=' . APP_VERSION;
     echo '<link rel="stylesheet" href="' . e(url('assets/pbox5.css' . $v)) . '">'
         . '<div class="pb5" id="pb5" data-tab="' . $tab . '"><header class="ptop"><h1>' . pfv_img('ico/ico-jigsaw-box.png', 32) . '<span>Puzzle box</span></h1><nav class="ptabs" aria-label="Puzzle box">';
     foreach (['box' => 'Box', 'all' => 'Collection', 'stall' => 'Jeff’s stall', 'codex' => 'Creatures', 'how' => 'Help'] as $k => $l)
-        echo '<a href="' . e(url('puzzlebox.php' . ($k === 'box' ? '' : '?t=' . $k))) . '" data-tab="' . $k . '"' . ($k === $tab ? ' class="on" aria-current="page"' : '') . '>' . $l . '<b class="n" hidden></b></a>';
+        echo '<a href="' . e(url($k === 'codex' ? 'book.php?b=wild' : 'puzzlebox.php' . ($k === 'box' ? '' : '?t=' . $k))) . '" data-tab="' . $k . '"' . ($k === $tab ? ' class="on" aria-current="page"' : '') . '>' . $l . '<b class="n" hidden></b></a>';
     echo '</nav></header>';
     if ($tab === 'how') { require_once __DIR__ . '/pfintro.php'; echo '<div class="ppage pfv">' . pfi_tab_html() . '</div>'; }
-    elseif ($tab === 'codex') { require_once __DIR__ . '/pfcodex.php'; $z = (string)($_GET['z'] ?? 'all'); echo '<div class="ppage pfv pbx">' . pfcx_html($u, (string)($_GET['c'] ?? ''), in_array($z, ['small', 'medium', 'large', 'boss'], true) ? $z : 'all') . '</div>'; }
     else echo '<div class="body"></div>';
     echo '<div class="says" role="status" aria-live="polite"></div></div>' . str_replace(e(url('assets/pfv1box.js' . $v)), e(url('assets/pbox5.js' . $v)), str_replace('"mods":{}', '"mods":' . json_encode(array_map(fn($m) => 1, PFD_FINISH)), pfv_assets()));
-    if (!in_array($tab, ['how', 'codex'], true)) echo '<script type="application/json" id="pb5data">' . json_encode(pb5_static() + ['S' => pb5_state($u)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE) . '</script>';
+    if ($tab !== 'how') echo '<script type="application/json" id="pb5data">' . json_encode(pb5_static() + ['S' => pb5_state($u)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE) . '</script>';
     page_footer();
 }
 

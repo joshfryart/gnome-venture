@@ -222,7 +222,7 @@ function kitchen_level(int $uid): int
 function kitchen_need_text(): string
 {
     $b = BUILDINGS['kitchen'];
-    return 'You need a ' . $b[0] . ' in one of your gardens for that (garden level ' . $b[2] . ').' . (rw_on() ? ' Or stand at the hearth of an inn you have mended, like the one in Honeybrook.' : '');
+    return 'You need a ' . $b[0] . ' in one of your gardens for that (garden level ' . $b[2] . ').' . (rw_on() ? ' Or borrow the hearth of an inn you have mended. Honeybrook has one.' : '');
 }
 
 /** What to do without a Tool Shed. */

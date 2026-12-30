@@ -80,7 +80,8 @@ function unlock_reason(string $key): string
 function unlock_entries(int $userId, string $key): int
 {
     $n = 0;
-    foreach (q('SELECT id FROM encyclopedia_entries WHERE unlock_key = ?', [$key])->fetchAll() as $r) {
+    $inBook = rw_on() ? " AND chapter NOT IN ('General', 'Callings', 'Treks')" : '';   // the Mending Book has no such pages: nothing to announce
+    foreach (q('SELECT id FROM encyclopedia_entries WHERE unlock_key = ?' . $inBook, [$key])->fetchAll() as $r) {
         if (!q_val('SELECT 1 FROM user_encyclopedia WHERE user_id = ? AND entry_id = ?', [$userId, $r['id']])) {
             db_insert('user_encyclopedia', ['user_id' => $userId, 'entry_id' => $r['id'], 'unlocked_at' => now()]);
             $n++;

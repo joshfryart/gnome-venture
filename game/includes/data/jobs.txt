@@ -7,15 +7,15 @@
 # {qty} {item} {npc} are filled in. Amounts for harvest/deliver jobs grow a little with your garden size.
 # Monthly jobs pay part of the reward at every stage, and the rest plus the item at the end.
 
-daily|harvest|A busy morning|{npc} wants to see a productive garden. Harvest {qty} crops of any kind.|4|8|1|60|20|-
+daily|harvest|A busy morning|{npc} would like to see somebody carrying a full basket. Pick {qty} crops, any kind.|4|8|1|60|20|-
 daily|harvest_crop|Fresh for the stall|{npc} has customers asking for {item}. Harvest {qty}.|5|12|1|70|25|-
 daily|deliver_crop|Market basket|{npc} is short of {item} at the market. Bring {qty}.|4|10|1|90|25|plain-compost:1
 daily|water|Thirsty weather|It hasn’t rained in days. Water plants {qty} times.|8|16|1|50|20|-
 daily|gather|Bits and bobs|{npc} collects curiosities. Gather {qty} things on an adventure.|2|4|1|70|25|-
 daily|cook|Lunch for the workers|{npc} is feeding a work crew. Cook {qty} meal.|1|1|1|80|25|-
-daily|craft|Handy gnome|{npc} needs a hand at the workbench. Craft {qty} things (any tab).|1|2|1|70|25|-
+daily|craft|Handy gnome|{npc} has the glue out and nothing to stick. Make {qty} things, any kind.|1|2|1|70|25|-
 daily|deliver_part|Hides for the tanner|{npc} is short of hides. Bring {qty} {item}, whichever you have.|2|4|1|90|25|-|any-hide
-daily|defeat|Pests on the path|Creatures are bothering travellers. Calm or beat {qty} on the road.|2|4|1|80|30|-
+daily|defeat|Pests on the path|Travellers are being looked at. Calm {qty} creatures on the road, or see them off.|2|4|1|80|30|-
 
 weekly|harvest_crop|Bulk order|{npc} is stocking up on {item} for the week. Harvest {qty}.|30|60|1|450|120|rich-loam:2
 weekly|deliver_crop|The big shop|{npc} is putting on a feast and needs {qty} {item}.|20|40|1|550|130|worm-castings:3

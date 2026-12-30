@@ -90,8 +90,12 @@ if ($view === 'belt') {   // v0.7.88: the toolbelt, by job. Its mend forms post 
     $travel = array_intersect_key(TOOL_TYPES, array_flip($travelKeys));
     $brokenOwned = q("SELECT i.* FROM user_items ui JOIN items i ON i.id = ui.item_id
                       WHERE ui.user_id = ? AND i.category = 'broken' AND ui.qty > 0 ORDER BY i.name", [$uid])->fetchAll();
-    $jobRow = function (string $type, array $t, bool $upgrade = false) use ($uid): string {
+    // the rework's garden needs no tools: there each one is a piece on the puzzle box belt, and the page says which
+    if (rw_on()) require_once __DIR__ . '/includes/goods5.php';
+    $pieceOnly = fn(string $type): string => rw_on() && !in_array($type, GATHER_TOOLS, true) ? (string)(goods5_tool_pieces()[$type] ?? '') : '';
+    $jobRow = function (string $type, array $t, bool $upgrade = false) use ($uid, $pieceOnly): string {
         [$label, $icon, $what, $byHand] = $t;
+        if (($piece = $pieceOnly($type)) !== '') [$what, $byHand] = ['Adds the ' . $piece . ' to your puzzle box belt.', false];
         $tier = tool_tier($uid, $type);
         $best = best_tool($uid, $type);
         $brokenCopy = $best ? null : tool_broken_owned($uid, $type);
@@ -113,11 +117,12 @@ if ($view === 'belt') {   // v0.7.88: the toolbelt, by job. Its mend forms post 
         <?php return (string)ob_get_clean();
     };
     ?>
-<details class="helpfold"><summary>ℹ️ How tools work</summary><p class="help">Your best tool of each kind is used automatically. No need to equip anything. Tools wear out with use: gathering tools, the walking staff and the lantern by uses, garden tools by days of use. A broken tool is mended here or in your Satchel (a Tool Shed mends one free each day). Sturdy, Fine and Masterwork tools also give a 20%, 30% or 50% chance that a garden action costs no energy.</p></details>
+<details class="helpfold"><summary>ℹ️ How tools work</summary><p class="help"><?php if (rw_on()): ?>Your best tool of each kind is used by itself. A garden tool is a piece on your puzzle box belt: the garden needs none. Gathering tools, the walking staff and the lantern wear out with use. Mend a broken one here or in your Satchel.<?php else: ?>Your best tool of each kind is used automatically. No need to equip anything. Tools wear out with use: gathering tools, the walking staff and the lantern by uses, garden tools by days of use. A broken tool is mended here or in your Satchel (a Tool Shed mends one free each day). Sturdy, Fine and Masterwork tools also give a 20%, 30% or 50% chance that a garden action costs no energy.<?php endif; ?></p></details>
 <div class="toolbelt">
   <div class="belt">
     <span class="buckle" aria-hidden="true"></span>
     <?php foreach (TOOL_TYPES as $type => [$label, $icon, $what, $byHand]):
+        if (($piece = $pieceOnly($type)) !== '') [$what, $byHand] = ['Adds the ' . $piece . ' to your puzzle box belt.', false];
         $tier = tool_tier($uid, $type);
         $best = best_tool($uid, $type);
         $broken = $best ? null : tool_broken_owned($uid, $type); ?>
@@ -134,7 +139,7 @@ if ($view === 'belt') {   // v0.7.88: the toolbelt, by job. Its mend forms post 
   </nav>
   <?php if ($bNow === 'garden' || $bNow === 'gather' || $bNow === 'travel'):
       $list = ['garden' => $garden, 'gather' => $adventure, 'travel' => $travel][$bNow]; ?>
-  <h2><?= $bNow === 'garden' ? '🌱 Garden jobs' : ($bNow === 'gather' ? '🧺 Gathering gear' : '🥾 Travel gear') ?></h2>
+  <h2><?= $bNow === 'garden' ? (rw_on() ? '🌱 Garden tools' : '🌱 Garden jobs') : ($bNow === 'gather' ? '🧺 Gathering gear' : '🥾 Travel gear') ?></h2>
   <div class="toolcards"><?php foreach ($list as $type => $t) echo $jobRow($type, $t); ?></div>
   <?php elseif ($bNow === 'upgrade'): ?>
   <h2>⬆️ What to make next</h2>

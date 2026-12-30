@@ -319,6 +319,7 @@ const STOP_JOB_WHAT_IS = 'Every village and haven has one thing to mend, in thre
 
 /** The one short paragraph under "Do here" at a job place. */
 const STOP_JOB_GUIDE = 'Every stop has three jobs, one for each bar: Repairs, Larder and Cheer. Each has three stages. Bring what is asked, then put in a day of work (a job gets one work day each game day). You can also take a nap here once a day, and sleep at an inn.';
+const STOP_JOB_GUIDE5 = 'A village is mended in four steps: Clear, Build, Stock, and Bring them home. Three work blocks a day are plenty. You can nap here once a day, too.';
 
 /** Is there a step of this state (a job, the nap, a bed, a thing to hand over) the gnome can do now, for the "still to do today" count? Rest and a bed do not count. */
 function local_job_todo(array $s): bool
@@ -779,7 +780,7 @@ function local_panel(array $u, array $loc): string
     // activities
     // v2.0.67: felt scene cards (mockup2); each opens a sheet with the blurb and the same forms as before
     $h .= $job ? '<div class="jobbars">' . stop_meters_html($uid, (int)$loc['id']) . '</div>' : stop_meters_html($uid, (int)$loc['id']);   // v2.5.72 (stop jobs: in a box the job's in-place reply refreshes)
-    $head = $job ? '<h3 class="st-h gx-h">🧭 Do here <span class="gx-h__sub">three jobs, one for each bar</span></h3><p class="help jobguide">' . e(STOP_JOB_GUIDE) . '</p>' . local_jobs_html($u, $loc, $jobs) . '<div class="gcards docards">'
+    $head = $job ? '<h3 class="st-h gx-h">🧭 Do here <span class="gx-h__sub">' . (rw_on() ? 'mending, and a sit down' : 'three jobs, one for each bar') . '</span></h3><p class="help jobguide">' . e(rw_on() ? STOP_JOB_GUIDE5 : STOP_JOB_GUIDE) . '</p>' . local_jobs_html($u, $loc, $jobs) . '<div class="gcards docards">'
         : '<h3 class="st-h gx-h">🧭 Things to do <span class="gx-h__sub">' . ($pool['offer'] && $leftToday === 0 ? 'all done today: come back tomorrow' : $leftToday . ' left today · each once a day') . '</span></h3><div class="gcards docards">';
     $locked = false;   // 2.8.64: only the activities done today are greyed ($isDone); nothing locks the rest
     $why = '';

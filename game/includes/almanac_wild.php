@@ -90,7 +90,8 @@ function mbk_creature(array $u, string $slug): array
     $list = mbk_wild_list($ro['region']);
     [$prev, $next] = mbk_around($list, $slug);
     $l = mbk_head((string)$c['name'], $boss ? 'Guardian' : $ro['class']) . '<div class="mbk-plate beast' . (['', ' half', ''][$st]) . ($st ? '' : ' off') . '">' . mbk_creature_art($slug, 128) . '</div>'
-        . '<p class="mbk-p cap">' . e($st === 2 || $boss ? (string)$c['description'] : ($st ? 'Met, but not on speaking terms. Calm it to learn more.' : 'Not met yet. It has probably seen you.')) . '</p>';
+        . '<p class="mbk-p cap">' . e($st === 2 || $boss ? (string)$c['description'] : ($st ? 'Met, but not on speaking terms. Calm it to learn more.' : 'Not met yet. It has probably seen you.')) . '</p>'
+        . ($st ? mbk_parts($uid, $slug) : '');
     $lands = str_replace(['_', ','], [' ', ', '], $ro['lands']);
     $facts = [['Level', (string)$c['level']], ['Where', $boss ? 'In its lair' : e($lands === 'any' ? 'anywhere in ' . mend_region_name($ro['region']) : $lands . ' trails, ' . mend_region_name($ro['region']))]];
     if ($st) {
@@ -107,6 +108,18 @@ function mbk_creature(array $u, string $slug): array
         $r .= '<h3 class="mbk-sub">Pieces seen <small>' . count($seen) . '</small></h3>' . ($lis !== '' ? '<ul class="cx-pcs mbk-pcs" data-pico="' . e(url('assets/img/pfight/pieces/')) . '">' . $lis . '</ul>' . mbk_piece_scripts() : '<p class="mbk-p">None yet.</p>');
     } else $r .= '<p class="mbk-p">Its pieces and its habits go here once you have sat across a board from it.</p>' . mbk_btn(url('world.php'), 'Go for a walk', 'q');
     return ['l' => $l, 'r' => $r, 'prev' => $prev !== '' ? mbk_url('wild', ['e' => $prev]) : '', 'next' => $next !== '' ? mbk_url('wild', ['e' => $next]) : '', 'up' => mbk_url('wild', ['r' => $ro['region']])];
+}
+
+/** The parts it leaves behind: three for the book pay once (pfcx_donate). */
+function mbk_parts(int $uid, string $slug): string
+{
+    if (!pfcx_drop_parts($slug)) return '';
+    [$given, $done] = pfcx_parts_state($uid, $slug);
+    $need = max(1, (int)setting('codex_part_need'));
+    $held = $done ? 0 : pfcx_parts_held($uid, $slug);
+    $h = '<div class="mbk-parts"><span>' . ($done ? 'Its parts are pressed in the book.' : 'Parts for the book: ' . $given . ' of ' . $need) . '</span>';
+    if ($held) $h .= '<form method="post" action="' . e(url('puzzlebox.php')) . '">' . csrf_field() . '<input type="hidden" name="do" value="cx_donate"><input type="hidden" name="c" value="' . e($slug) . '"><button class="mbk-btn q">Give ' . min($held, $need - $given) . '</button></form>';
+    return $h . '</div>';
 }
 
 function mbk_first_sentence(string $s): string

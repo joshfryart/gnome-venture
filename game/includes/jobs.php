@@ -109,6 +109,7 @@ function ensure_jobs(): int
         $token = $r[10] ?? '';   // 2.7.58: optional 11th column, a deliver_part row's family token (any-hide, rare-plate)
         if (!isset(JOB_PERIODS[$period]) || !in_array($kind, JOB_KINDS, true)) continue;
         if ($kind === 'deliver_part' && !job_part_token_ok($token)) continue;
+        if ($kind === 'grade' && rw_on()) continue;   // soil has hearts now, and no letters
         if (q_val('SELECT 1 FROM job_templates WHERE period = ? AND title = ?', [$period, $title])) continue;
         db_insert('job_templates', ['period' => $period, 'kind' => $kind, 'title' => $title, 'text' => $text,
             'qty_min' => (int)$min, 'qty_max' => max((int)$min, (int)$max), 'stages' => max(1, (int)$stages),
@@ -244,21 +245,21 @@ function job_mend_offers(array $u, array $tpls): array
             if (!job_can_grow($uid, $slug) || ($need = $n - job_has($uid, $slug)) < 1) continue;
             $g = job_garden($uid);   // a daily ends with the day, so it asks for what can be done today: pick what is ripe, else plant what is missing
             if ($ripe = $g['ripe'][$slug] ?? 0) {
-                $out['crop'] = $offer('harvest_crop', 'harvest_crop', $loc, min($need, $ripe), '{item} for {place}', '{npc} is dusting the shelves at {place}, and your {item} is ripe. Pick {qty}. Keep them: the shelves will ask for them.', $slug);
+                $out['crop'] = $offer('harvest_crop', 'harvest_crop', $loc, min($need, $ripe), '{item} for {place}', '{npc} has dusted a shelf in {place}, and your {item} is ripe. Pick {qty}, and hold on to it. The shelf will ask.', $slug);
                 break;
             }
             $beds = min($g['free'], (int)ceil($need / 2) - ($g['growing'][$slug] ?? 0));   // a bed gives two or more
             if ($beds < 1) continue;
-            $out['crop'] = $offer('plant_crop', 'harvest_crop', $loc, $beds, '{item} for {place}', '{npc} is dusting the shelves at {place}, and they will want {item}. Plant {qty} ' . ($beds === 1 ? 'bed' : 'beds') . ' of it today.', $slug);
+            $out['crop'] = $offer('plant_crop', 'harvest_crop', $loc, $beds, '{item} for {place}', '{npc} has dusted a shelf in {place}, and then stood looking at it. Plant {qty} ' . ($beds === 1 ? 'bed' : 'beds') . ' of {item} today.', $slug);
             break;
         }
         if (!isset($out['find'])) foreach (job_mend_finds($uid, $loc, $done, $p) as [$slug, $n]) {
             if (!job_can_find($uid, $slug) || job_has($uid, $slug) >= $n) continue;
-            $out['find'] = $offer('gather_item', 'gather', $loc, $n, '{item} for {place}', '{npc} needs {qty} × {item} at {place}. Find them on a walk, and keep them until you mend there.', $slug);
+            $out['find'] = $offer('gather_item', 'gather', $loc, $n, '{item} for {place}', '{npc} is {qty} × {item} short in {place}. Look about on a walk, and keep what you find till you mend there.', $slug);
             break;
         }
     }
-    $out['calm'] = $offer('defeat', 'defeat', $villages[0][0], 1, 'The road to {place}', 'The carts will not take the road to {place}. {npc} asks you to calm one creature, or beat it. Any creature counts.');
+    $out['calm'] = $offer('defeat', 'defeat', $villages[0][0], 1, 'The road to {place}', 'The carts won’t go to {place}. Something looked at them. Calm one creature for {npc}, or see it off. Any one will do.');
     return array_values(array_filter($out));
 }
 

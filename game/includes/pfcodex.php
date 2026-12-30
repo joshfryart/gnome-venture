@@ -99,12 +99,12 @@ function pfcx_parts_held(int $uid, string $slug): int
 /** Give a met creature the parts it drops (up to the number still needed). The last one pays once: Petals x the creature's level band, and XP. [ok, message] */
 function pfcx_donate(array $u, string $slug): array
 {
-    $uid = (int)$u['id']; $list = pfcx_creatures();
-    if (!isset($list[$slug]) || !pfcx_ensure() || !pfcx_parts_ensure()) return [false, 'The Codex cannot take that.'];
+    $uid = (int)$u['id']; $list = pfcx_creatures(); $book = rw_on() ? 'Mending Book' : 'Codex';
+    if (!isset($list[$slug]) || !pfcx_ensure() || !pfcx_parts_ensure()) return [false, 'The ' . $book . ' cannot take that.'];
     if (!q_val('SELECT 1 FROM pf_codex WHERE user_id = ? AND slug = ? AND piece = ?', [$uid, $slug, ''])) return [false, 'Meet that creature in a fight first.'];
     $need = max(1, (int)setting('codex_part_need'));
     [$given, $done] = pfcx_parts_state($uid, $slug);
-    if ($done) return [false, 'You have already given this creature’s parts to the Codex.'];
+    if ($done) return [false, 'You have already given this creature’s parts to the ' . $book . '.'];
     $want = $need - $given; $took = 0;
     foreach (pfcx_drop_parts($slug) as $p) {
         $have = (int)q_val('SELECT qty FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, (int)$p['id']]);
@@ -116,13 +116,13 @@ function pfcx_donate(array $u, string $slug): array
     if ($given === 0 && !q_val('SELECT 1 FROM pf_codex_parts WHERE user_id = ? AND slug = ?', [$uid, $slug])) q('INSERT INTO pf_codex_parts (user_id, slug, given) VALUES (?, ?, 0)', [$uid, $slug]);
     q('UPDATE pf_codex_parts SET given = given + ? WHERE user_id = ? AND slug = ?', [$took, $uid, $slug]);
     $now = $given + $took; $name = (string)$list[$slug]['name'];
-    if ($now < $need) return [true, 'You give the Codex ' . $took . ' part' . ($took === 1 ? '' : 's') . ' (' . $now . ' of ' . $need . ').'];
+    if ($now < $need) return [true, 'You give the ' . $book . ' ' . $took . ' part' . ($took === 1 ? '' : 's') . ' (' . $now . ' of ' . $need . ').'];
     if (q('UPDATE pf_codex_parts SET done_at = ? WHERE user_id = ? AND slug = ? AND done_at IS NULL', [now(), $uid, $slug])->rowCount() !== 1) return [true, 'Parts given.'];
     $band = 1 + intdiv(max(1, (int)$list[$slug]['level']) - 1, 10);
     $pet = (int)setting('codex_part_petals') * $band; $xp = (int)setting('codex_part_xp');
     if ($pet > 0) give_petals($uid, $pet, 'codex parts');
     if ($xp > 0) add_xp($uid, $xp, 'Codex');
-    return [true, '📖 The Codex now has all it needs of the ' . $name . '’s parts: +' . $pet . ' Petals, +' . $xp . ' XP.'];
+    return [true, '📖 The ' . $book . ' now has all it needs of the ' . $name . '’s parts: +' . $pet . ' Petals, +' . $xp . ' XP.'];
 }
 
 function pfcx_human(string $s): string { return ucfirst(str_replace(['-', '_'], ' ', trim($s))); }
