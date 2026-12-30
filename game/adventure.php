@@ -35,7 +35,7 @@ if (is_post()) {
         } else {
             [$ok, $msg] = start_expedition($u, (int)($_POST['route_id'] ?? 0));
         }
-        flash($msg, $ok ? 'ok' : 'err');
+        if (!$ok || !rw_on()) flash($msg, $ok ? 'ok' : 'err');   // rework: the walk's own page says where you are off to
         redirect($ok ? 'adventure.php' : (gnav_on() ? 'here.php' : 'world.php'));   // 2.9.83: a refusal keeps you where you are (the Here page), not on the world map
     }
     if ($do === 'dest_forget' || $do === 'dest_opts') {   // v0.9.3
@@ -170,7 +170,7 @@ if (is_post()) {
             elseif (trail_can_arrive($exp)) { arrive($u, $exp); dm_scene_drop((int)$exp['id']); $arrivedAt = (int)$exp['to_id']; $tok = true; $tmsg = ''; }
             else { $tok = false; $tmsg = 'Not there yet.'; }
             if (!$tok && $tmsg !== '') flash($tmsg, 'err');
-            elseif ($tok && in_array($do, ['trail_back', 'trail_wander', 'trail_stance', 'trail_toll', 'trail_camp', 'trail_mapscrap', 'trail_chalk'], true)) flash($tmsg, 'ok');
+            elseif ($tok && !(rw_on() && in_array($do, ['trail_stance', 'trail_toll'], true)) && in_array($do, ['trail_back', 'trail_wander', 'trail_stance', 'trail_toll', 'trail_camp', 'trail_mapscrap', 'trail_chalk'], true)) flash($tmsg, 'ok');
         } elseif ($do === 'continue' && (int)$exp['step'] < (int)$exp['steps_total'] && !(($exp['kind'] ?? 'walk') === 'walk' && trail_scene($exp))) {   // a tile walk is only walked on its map (trail_go ...), never by the old step button
             next_step($u, $exp);
         } elseif ($do === 'arrive' && (int)$exp['step'] >= (int)$exp['steps_total'] && ts($exp['arrive_at']) <= time() && !(($exp['kind'] ?? 'walk') === 'walk' && trail_scene($exp))) {
@@ -241,6 +241,77 @@ function act_choice(string $do, string $icon, string $title, string $sub = '', $
 {
     return '<form method="post" class="choiceform">' . csrf_field() . '<input type="hidden" name="do" value="' . e($do) . '">'
         . $extra . choice_row($icon, $title, $sub, $badge, $cls, $attrs) . '</form>';
+}
+
+/** What stands in front of the gnome that is no fight: the question (a choice, a meeting, a problem) and its answers. */
+function road_answers_html(array $u, array $exp, array $enc): string
+{
+    ob_start(); ?>
+  <?php if ($enc['type'] === 'choice'):
+    $ch = road_event_get($enc) ?? road_events()['ev'][array_key_first(road_events()['ev'])];
+    $kindLabel = ROAD_KIND_LABEL[$ch['kind'] ?? 'choice'] ?? '';   // v2.0.79: fork / riddle / trade / chain / sketch
+    $order = isset($enc['ord']) && count((array)$enc['ord']) === count($ch['opts']) ? array_map('intval', (array)$enc['ord']) : array_keys($ch['opts']); ?>
+  <div class="scenecard">
+  <?php if ($kindLabel !== ''): $kimg = 'assets/img/roadkinds/' . ($ch['kind'] ?? '') . '.png'; ?><p class="help roadkind"><?= pixel_has($kimg) ? '<img class="ico pix roadkindimg" src="' . e(url($kimg)) . '" alt="" width="24" height="24"> ' : '' ?><?= e($kindLabel) ?></p><?php endif; ?>
+  <h3><span class="bigfoe"><?= e($ch['icon']) ?></span> <?= e($ch['text']) ?></h3>
+  <p class="help"><?= ($ch['kind'] ?? '') === 'riddle' ? 'Which answer is right?' : (($ch['kind'] ?? '') === 'trade' ? 'Will you trade?' : 'What do you do?') ?></p>
+  </div>
+  <div class="choicelist">
+  <?php foreach ($order as $i): $o = $ch['opts'][$i];   // v1.9.3: .choice rows with the odds badge, like the fight and the problems
+      $rolls = $o['stat'] !== '' && isset(GNOME_STATS[$o['stat']]);
+      $icon = '👉'; $sub = rw_on() ? '' : 'No roll needed'; $badge = ''; $off = '';
+      if ($rolls) {
+          $dc = (int)$o['dc'] + intdiv(max(1, (int)$exp['depth']) - 1, 2);
+          $mod = eff_mod($u, $o['stat']);
+          $chance = max(5, min(100, (21 - ($dc - $mod)) * 5));
+          $icon = GNOME_STATS[$o['stat']][1];
+          $sub = GNOME_STATS[$o['stat']][0] . (rw_on() ? '' : ' ' . ($mod >= 0 ? '+' : '') . $mod . ' vs ' . $dc);   // rework: the badge already says the chance
+          $badge = [$chance . '%', choice_odds_class($chance)];
+      } elseif ($o['stat'] === '!') { $sub = ''; }
+      foreach (explode('+', (string)$o['win']) as $part) {   // v2.0.79: a trade or a toll shows its price and is off when you cannot pay it
+          $pp = explode(':', trim($part));
+          if ($pp[0] === 'pay' && (int)($pp[1] ?? 0) > 0) { $sub .= ($sub !== '' ? ' · ' : '') . 'costs ' . money((int)$pp[1]); if ((int)$u['coins'] < (int)$pp[1]) $off = ' disabled'; }
+          if ($pp[0] === 'take' && isset($pp[1])) {
+              $need = max(1, (int)($pp[2] ?? 1));
+              $haveN = (int)q_val('SELECT COALESCE(SUM(ui.qty), 0) FROM user_items ui JOIN items it ON it.id = ui.item_id WHERE ui.user_id = ? AND it.slug = ?', [(int)$u['id'], $pp[1]]);
+              if (rw_on()) $sub .= ($sub !== '' ? ' · ' : '') . 'you have ' . $haveN;   // the label already says what it wants
+              else $sub .= ($sub !== '' ? ' · ' : '') . 'give ' . $need . ' × ' . (string)(q_val('SELECT name FROM items WHERE slug = ?', [$pp[1]]) ?: $pp[1]) . ' (you have ' . $haveN . ')';
+              if ($haveN < $need) $off = ' disabled';
+          }
+      } ?>
+    <?= act_choice('choose', $icon, (string)$o['label'], $sub, $badge, '', '<input type="hidden" name="option" value="' . (int)$i . '">', $off) ?>
+  <?php endforeach; ?>
+  </div>
+
+<?php elseif ($enc && $enc['type'] === 'meet'): // v1.9.4: somebody on the road. The card holds everything it shows (road_meet_start) ?>
+  <div class="meetcard">
+    <div class="meet-who"><?php
+      $face = '';
+      if (rw_on() && ($enc['w'] ?? '') === 'f' && function_exists('stop_folk_art') && ($folk = q_one('SELECT * FROM stop_folk WHERE id = ?', [(int)$enc['id']]))) $face = stop_folk_art($folk, 'portrait');
+      ?><?= $face !== '' ? '<img class="pix meetface" src="' . e(url($face)) . '" alt="">' : '<span class="bigfoe">' . e((string)$enc['ic']) . '</span>' ?><b><?= e((string)$enc['n']) ?></b><small><?= e((string)$enc['s']) ?></small></div>
+    <p class="meet-says"><?= e((string)$enc['t']) ?></p>
+  </div>
+  <div class="choicelist">
+  <?= act_choice('meet', '💬', 'Stop for a chat', rw_on() ? 'Your chat for today' : 'Free · counts as today’s chat with ' . (string)$enc['n'], '', 'primary', '<input type="hidden" name="option" value="0">') ?>
+  <?= act_choice('meet', '👋', 'Wave and walk on', 'Free', '', '', '<input type="hidden" name="option" value="1">') ?>
+  </div>
+
+<?php elseif ($enc && $enc['type'] === 'problem'):
+    $p = q_one('SELECT * FROM problems WHERE id = ?', [$enc['id']]); ?>
+  <h3 class="probq">❓ <?= e($p['text']) ?></h3>
+  <?php if (!rw_on()): ?><p class="help probq">Pick an approach: d20 + the stat’s modifier must reach the number.</p><?php endif; ?>
+  <div class="choicelist">
+  <?php foreach (json_decode((string)$p['options'], true) ?: [] as $i => $o):
+      $st = GNOME_STATS[$o['stat']] ?? GNOME_STATS['grit'];
+      $mod = eff_mod($u, $o['stat']);
+      $o['dc'] = (int)$o['dc'] + (int)($enc['dc_bonus'] ?? 0);
+      $chance = max(5, min(100, (21 - ((int)$o['dc'] - $mod)) * 5)); ?>
+    <form method="post" class="option"><?= csrf_field() ?><input type="hidden" name="do" value="solve"><input type="hidden" name="option" value="<?= (int)$i ?>">
+      <?= choice_row($st[1], (string)$o['label'], $st[0] . (rw_on() ? '' : ' ' . ($mod >= 0 ? '+' : '') . $mod . ' vs ' . (int)$o['dc']), [$chance . '%', choice_odds_class($chance)]) ?></form>   <?php // v1.6.3: .choice row ?>
+  <?php endforeach; ?>
+  </div>
+  <?php endif;
+    return (string)ob_get_clean();
 }
 
 /**
@@ -317,6 +388,14 @@ $wanderView = null;
 if ($exp && ($exp['kind'] ?? '') === 'explore' && ($snap = trail_snapshot($u))) $wanderView = trail_snapshot_view($u, $snap, $exp);
 if ($wanderView && !$enc) $wanderView = null;   // 2.9.88: wandering off from the middle of a route shows the wander scroll like any other wander; the Trail map behind is only for something in front of you (a fight, a choice)
 if ($pfRes !== '') { if (($trailSc || $wanderView || ($exp && ($exp['kind'] ?? '') === 'explore')) && pfight_stage_on($u)) $pfStageRes = $pfRes; else echo $pfRes; }   // pfight_stage: on a Trail map, behind a wander off the Trail, or off the road with no map, the card of a fight that was run from is shown over the map's place (below), not above it
+if (rw_on() && $exp && ($exp['kind'] ?? '') === 'explore' && $enc && ($enc['type'] ?? '') !== 'creature') {   // the rework: something asks off the path: the scroll left, the question and its answers right
+    require_once __DIR__ . '/includes/wander_scroll.php';
+    if ($pfStageRes !== '') echo '<dialog class="picker hubpop trailpop pfdlg pfst" open aria-label="Fight result"><div class="pickbox"><div class="hubcard trailui pfst-res">' . $pfStageRes . '<p class="actrow pfst-act"><button type="button" class="btn primary" data-pfst-dismiss>Back to the map</button></p></div></div></dialog>';
+    echo '<div class="tr5 tr5-wander asking"><div class="tr5-map">' . wander_scroll_html($u, $exp, ['mini' => true]) . '</div><section class="tr5-side"><header class="tr5-sign"><h1><small>Off the path by</small> ' . e((string)$from['name']) . '</h1></header>'
+        . '<div class="tr5-card">' . road_answers_html($u, $exp, $enc) . '</div></section></div>';
+    page_footer();
+    exit;
+}
 if ($wanderView) {
     $wOver = $exp && fight_scene_on() && (($enc && ($enc['type'] ?? '') === 'creature' && !pfight_on($u)) || fight_finale_pending($exp));   // (a puzzle fight never draws the old stage)   // a fight off the Trail still plays on the map behind it
     echo '<div class="wanderbehind">' . trail_view_html($u, $wanderView[0], $wanderView[1], true, $wOver, $exp) . '</div>';
@@ -350,6 +429,10 @@ if (($last['kind'] ?? '') === 'explore' && !$wanderView && !$enc && ($exp || ($l
             . ($outPct < 100 ? '<p class="help">🌱 You’ve outgrown these parts: XP and Petals here are ' . $outPct . '%. Items are the same. Head for the deep wilds (step ' . $deepAt . ') for a real challenge.</p>' : '');
     }
     $wsNotes .= '<p class="help">If you’re knocked out, you wake up on the road with all your things.</p><p class="help">Every place near a road stop is found for good: the tag on the scroll counts the ones still hidden near here.</p>';
+    if (rw_on()) {   // the More box: one line, then the journal
+        $wsNotes = $exp && $dep > 0 && $outPct < 100 ? '<p class="help">🌱 You have outgrown these parts: XP and Petals here are ' . $outPct . '%.</p>' : '';
+        $wsNotes .= '<ul class="journal">' . implode('', array_map(fn($l): string => '<li>' . e((string)$l) . '</li>', array_reverse(array_slice($log, -25)))) . '</ul>';
+    }
     $wsLatest = $log ? trim(preg_replace('/\s+/u', ' ', (string)end($log))) : '';
     if ($pfStageRes !== '') echo '<dialog class="picker hubpop trailpop pfdlg pfst" id="trailpop" open aria-label="Fight result"><div class="pickbox"><div class="hubcard trailui pfst-res">' . $pfStageRes . '<p class="actrow pfst-act"><button type="button" class="btn primary" data-pfst-dismiss>Back to the map</button></p></div></div></dialog>';
     if ($exp && fight_scene_on() && fight_finale_pending($exp)) echo fight_finale_html($u, $exp, null);   // a fight off the path just ended: its end scene plays first
@@ -358,10 +441,17 @@ if (($last['kind'] ?? '') === 'explore' && !$wanderView && !$enc && ($exp || ($l
         . '<a class="pickx" href="' . e(url('adventure.php')) . '" data-pop-close aria-label="Close">✕</a></div><div class="hubcard">' . $body . '</div></div></dialog>';
     $gOpen = !empty($_GET['g']) || !empty($_SESSION['gather_reveal']);
     if ($exp && $dep >= 1) echo $pop('hubpop-wgather', '🧺 Gather here', gather_here_box($u, explore_land($exp), url('adventure.php'), ''), $gOpen);   // v0.7.80 (v2.1.11: open when a find has just come in)
-    echo $pop('hubpop-wmore', 'More', $wsNotes, !empty($_GET['m']));
+    echo $pop('hubpop-wmore', rw_on() ? 'Journal' : 'More', $wsNotes, !empty($_GET['m']));
+    if (rw_on()) { page_footer(); exit; }
     echo '<div class="gardenwrap"><details class="panel box advjournal"' . ($exp ? '' : ' open') . '><summary><b>Journal</b> <small class="muted">(' . count($log) . ')</small>' . ($log ? '<span class="jpeek">' . e((string)end($log)) . '</span>' : '') . '</summary><ul class="journal">';
     foreach (array_reverse(array_slice($log, -25)) as $line) echo '<li>' . e($line) . '</li>';
     echo '</ul></details></div><p class="tmlinks worldlink"><a href="' . e(url('world.php?tab=map#regionmap')) . '">🗺️ Region map →</a></p>';
+    page_footer();
+    exit;
+}
+if (rw_on() && $trailSc && ($enc['type'] ?? '') !== 'creature') {   // the rework's walk: map left, question above answers right
+    if ($pfStageRes !== '') echo '<dialog class="picker hubpop trailpop pfdlg pfst" open aria-label="Fight result"><div class="pickbox"><div class="hubcard trailui pfst-res">' . $pfStageRes . '<p class="actrow pfst-act"><button type="button" class="btn primary" data-pfst-dismiss>Back to the map</button></p></div></div></dialog>';
+    echo trail5_html($u, $exp, $trailSc, $log, $enc ? road_answers_html($u, $exp, $enc) : '');
     page_footer();
     exit;
 }
@@ -539,65 +629,8 @@ if ($trailPop): ?><dialog class="picker hubpop trailpop<?= $pfAct ? ' pfdlg' : '
   </div>
   <?php endif; ?>
 
-<?php elseif ($enc && $enc['type'] === 'choice'):
-    $ch = road_event_get($enc) ?? road_events()['ev'][array_key_first(road_events()['ev'])];
-    $kindLabel = ROAD_KIND_LABEL[$ch['kind'] ?? 'choice'] ?? '';   // v2.0.79: fork / riddle / trade / chain / sketch
-    $order = isset($enc['ord']) && count((array)$enc['ord']) === count($ch['opts']) ? array_map('intval', (array)$enc['ord']) : array_keys($ch['opts']); ?>
-  <div class="scenecard">
-  <?php if ($kindLabel !== ''): $kimg = 'assets/img/roadkinds/' . ($ch['kind'] ?? '') . '.png'; ?><p class="help roadkind"><?= pixel_has($kimg) ? '<img class="ico pix roadkindimg" src="' . e(url($kimg)) . '" alt="" width="24" height="24"> ' : '' ?><?= e($kindLabel) ?></p><?php endif; ?>
-  <h3><span class="bigfoe"><?= e($ch['icon']) ?></span> <?= e($ch['text']) ?></h3>
-  <p class="help"><?= ($ch['kind'] ?? '') === 'riddle' ? 'Which answer is right?' : (($ch['kind'] ?? '') === 'trade' ? 'Will you trade?' : 'What do you do?') ?></p>
-  </div>
-  <div class="choicelist">
-  <?php foreach ($order as $i): $o = $ch['opts'][$i];   // v1.9.3: .choice rows with the odds badge, like the fight and the problems
-      $rolls = $o['stat'] !== '' && isset(GNOME_STATS[$o['stat']]);
-      $icon = '👉'; $sub = 'No roll needed'; $badge = ''; $off = '';
-      if ($rolls) {
-          $dc = (int)$o['dc'] + intdiv(max(1, (int)$exp['depth']) - 1, 2);
-          $mod = eff_mod($u, $o['stat']);
-          $chance = max(5, min(100, (21 - ($dc - $mod)) * 5));
-          $icon = GNOME_STATS[$o['stat']][1];
-          $sub = GNOME_STATS[$o['stat']][0] . ' ' . ($mod >= 0 ? '+' : '') . $mod . ' vs ' . $dc;
-          $badge = [$chance . '%', choice_odds_class($chance)];
-      } elseif ($o['stat'] === '!') { $sub = ''; }
-      foreach (explode('+', (string)$o['win']) as $part) {   // v2.0.79: a trade or a toll shows its price and is off when you cannot pay it
-          $pp = explode(':', trim($part));
-          if ($pp[0] === 'pay' && (int)($pp[1] ?? 0) > 0) { $sub .= ($sub !== '' ? ' · ' : '') . 'costs ' . money((int)$pp[1]); if ((int)$u['coins'] < (int)$pp[1]) $off = ' disabled'; }
-          if ($pp[0] === 'take' && isset($pp[1])) {
-              $need = max(1, (int)($pp[2] ?? 1));
-              $haveN = (int)q_val('SELECT COALESCE(SUM(ui.qty), 0) FROM user_items ui JOIN items it ON it.id = ui.item_id WHERE ui.user_id = ? AND it.slug = ?', [(int)$u['id'], $pp[1]]);
-              $sub .= ($sub !== '' ? ' · ' : '') . 'give ' . $need . ' × ' . (string)(q_val('SELECT name FROM items WHERE slug = ?', [$pp[1]]) ?: $pp[1]) . ' (you have ' . $haveN . ')';
-              if ($haveN < $need) $off = ' disabled';
-          }
-      } ?>
-    <?= act_choice('choose', $icon, (string)$o['label'], $sub, $badge, '', '<input type="hidden" name="option" value="' . (int)$i . '">', $off) ?>
-  <?php endforeach; ?>
-  </div>
-
-<?php elseif ($enc && $enc['type'] === 'meet'): // v1.9.4: somebody on the road. The card holds everything it shows (road_meet_start) ?>
-  <div class="meetcard">
-    <div class="meet-who"><span class="bigfoe"><?= e((string)$enc['ic']) ?></span><b><?= e((string)$enc['n']) ?></b><small><?= e((string)$enc['s']) ?></small></div>
-    <p class="meet-says"><?= e((string)$enc['t']) ?></p>
-  </div>
-  <div class="choicelist">
-  <?= act_choice('meet', '💬', 'Stop for a chat', 'Free · counts as today’s chat with ' . (string)$enc['n'], '', 'primary', '<input type="hidden" name="option" value="0">') ?>
-  <?= act_choice('meet', '👋', 'Wave and walk on', 'Free', '', '', '<input type="hidden" name="option" value="1">') ?>
-  </div>
-
-<?php elseif ($enc && $enc['type'] === 'problem'):
-    $p = q_one('SELECT * FROM problems WHERE id = ?', [$enc['id']]); ?>
-  <h3 class="probq">❓ <?= e($p['text']) ?></h3>
-  <p class="help probq">Pick an approach: d20 + the stat’s modifier must reach the number.</p>
-  <div class="choicelist">
-  <?php foreach (json_decode((string)$p['options'], true) ?: [] as $i => $o):
-      $st = GNOME_STATS[$o['stat']] ?? GNOME_STATS['grit'];
-      $mod = eff_mod($u, $o['stat']);
-      $o['dc'] = (int)$o['dc'] + (int)($enc['dc_bonus'] ?? 0);
-      $chance = max(5, min(100, (21 - ((int)$o['dc'] - $mod)) * 5)); ?>
-    <form method="post" class="option"><?= csrf_field() ?><input type="hidden" name="do" value="solve"><input type="hidden" name="option" value="<?= (int)$i ?>">
-      <?= choice_row($st[1], (string)$o['label'], $st[0] . ' ' . ($mod >= 0 ? '+' : '') . $mod . ' vs ' . (int)$o['dc'], [$chance . '%', choice_odds_class($chance)]) ?></form>   <?php // v1.6.3: .choice row ?>
-  <?php endforeach; ?>
-  </div>
+<?php elseif ($enc): // a choice, a meeting or a problem ?>
+  <?= road_answers_html($u, $exp, $enc) ?>
 
 <?php elseif ($dv2Scene): // v2.3.1: nothing in front of you ?>
   <?php if ($kind === 'delve' && (int)$exp['depth'] >= (int)$exp['steps_total']): ?>

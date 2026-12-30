@@ -14,7 +14,7 @@ $cfg = function (array $kv): void { foreach ($kv as $k => $v) { q('DELETE FROM s
 $u = q_one("SELECT * FROM users WHERE username = 'sprout'"); $uid = (int)$u['id'];
 $GLOBALS['CURRENT_USER'] = $u;
 
-echo "== authored floors: all 14 delves\n";
+echo "== authored floors: all 15 delves\n";
 $all = dv_floors();
 $txt = (string)file_get_contents($game . '/includes/data/delve_floors.txt');
 $lint = dv_floors_from_text($txt);
@@ -29,7 +29,7 @@ foreach ($slugs as $s) {
     foreach ($p as $f) foreach ($f['for'] as $k) $kinds[$k] = true;
     if (count($p) < 8 || count($boss) < 1 || !$sig || count(dv_pool($s, 'small', null, $all)) < 4 || array_diff(DV_FOR, array_keys($kinds))) $short[] = $s . ' ' . count($p);
 }
-ok('every delve has 8+ floors: 4 small, a signature floor, a guardian floor, every node kind', !$short && count($slugs) === 14, implode('; ', $short));
+ok('every delve has 8+ floors: 4 small, a signature floor, a guardian floor, every node kind', !$short && count($slugs) === 15, implode('; ', $short));
 $titles = array_map(fn($f) => $f['slug'] . '|' . $f['title'], $all);
 ok('floor titles are unique within a delve and every floor has one', count(array_unique($titles)) === count($titles) && !array_filter($all, fn($f) => $f['title'] === ''));
 $shapes = [];

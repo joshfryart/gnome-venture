@@ -37,6 +37,7 @@ function explore_tier(int $depth): array
 function explore_base(array $u, int $fromId): int
 {
     $floor = location_min_level($fromId);
+    if (rw_on()) return near_home($u, $fromId) && easy_roads_on($u) ? max(1, min($floor, easy_road_cap($u))) : max(1, $floor);   // rework: a place keeps its own level, home too
     $u['level'] = gnome_level_cap((int)$u['level']);   // 3.0.02: stops at the top gnome level
     if (near_home($u, $fromId)) {   // v0.9.7: next to home the wilds start at the gnome's level (easy roads: a few levels below)
         $lvl = max(1, (int)$u['level'], $floor);
@@ -223,6 +224,7 @@ function explore_deeper(array $u, array &$exp, int $delta = 1): void
     $discoverChance = $depth <= 2 ? 12 : ($depth <= 5 ? 16 : 14);
     $discoverChance = (int)round($discoverChance * (100 + calling_perk($u, 'spot_pct')) / 100);   // v0.9.1: Wayfinders spot hidden places more often
     if (mark_hooks_on()) $discoverChance += mark_more($discoverChance, mark_fx((int)$u['id'], 'spot', ['land' => $land] + mark_ctx_walk((int)$exp['from_id'], (int)$exp['to_id'], (int)$exp['route_id'])));   // F19 lasting marks
+    if (rw_on() && explore_mend_left((int)$u['id'], (int)$exp['from_id'])) $discoverChance = max($discoverChance, 22);   // rework: a place that waits to be mended is found sooner (no room left for a sight then)
     if ($roll > 40 && $roll <= 62) {
         if ($ev = road_event_pick(exp_scene($exp), 'wild')) {   // v1.9.3: not the same scene again soon; v1.9.4: from road_events.txt, by land, region and weather
             $exp['encounter'] = json_encode(['type' => 'choice', 'ev' => $ev['id']]);
@@ -278,6 +280,15 @@ function explore_side_places(int $uid, array $from): array
     return q("SELECT l.* FROM locations l JOIN routes r ON r.b_id = l.id AND r.kind = 'side' WHERE l.region_id = ? AND r.a_id IN ($in) ORDER BY l.id", [$from['region_id']])->fetchAll();
 }
 
+/** Rework: the places to mend near a road stop that this gnome has not found yet. @return int[] location ids */
+function explore_mend_left(int $uid, int $fromId): array
+{
+    if (!rw_fn('mend_on') || !mend_on()) return [];
+    $from = q_one('SELECT * FROM locations WHERE id = ?', [$fromId]);
+    $left = array_filter($from ? explore_side_places($uid, $from) : [], fn(array $l): bool => ($p = mend_place($l)) !== null && !place_known($uid, $l) && ($p['kind'] !== 'great' || mend_great_open($uid, $p['code'])));
+    return array_map('intval', array_column($left, 'id'));
+}
+
 /** Maybe find a hidden village or landmark of this region. Returns the log line, or null if there's nothing left to find here. 2.9.81: the find is added to the expedition's found list (explore_found_add). */
 function explore_discover(array $u, array &$exp, int $pct = 100): ?string
 {
@@ -292,6 +303,7 @@ function explore_discover(array $u, array &$exp, int $pct = 100): ?string
         $candidates[in_array($l['kind'], $want, true) ? 0 : 1][] = $l;
     }
     $pool = $candidates[0] ?? $candidates[1] ?? [];
+    if ($mend = rw_on() ? explore_mend_left($uid, (int)$from['id']) : []) $pool = array_values(array_filter(array_merge(...$candidates), fn(array $l): bool => in_array((int)$l['id'], $mend, true)));
     if (!$pool) return null;
     $l = $pool[array_rand($pool)];
     $key = ($l['kind'] === 'village' ? 'village:' : 'landmark:') . $l['slug'];
