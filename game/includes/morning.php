@@ -20,13 +20,15 @@ const MORNING_WREN = [
     'goods' => ['%s asked after you. Well, they asked after %s. But they asked nicely.'],
 ];
 /** What a finished step looks like the morning after. %s = the place. */
-const MORNING_MENDED = ['clear' => '%s: way in is clear', 'build' => '%s: roof is back on', 'stock' => '%s: shelves are full', 'home' => '%s: a neighbour is home'];
+const MORNING_MENDED = ['clear' => '%s: way in is clear', 'build' => '%s: roof is back on', 'stock' => '%s: larder is full', 'home' => '%s: a neighbour is home'];
 const MORNING_SERVICE = ['shelf' => 'the seed shelf is open', 'mill' => 'the mill turns', 'inn' => 'the inn has its hearth lit', 'workshop' => 'the workshop is open', 'road' => 'the road is safer', 'tailor' => 'the tailor is back'];
 /** The button that takes the gnome to a service place, while more than one is asking. */
 const MORNING_ASK = ['shelf' => 'The seed shelf', 'mill' => 'The mill', 'inn' => 'The inn', 'workshop' => 'The workshop', 'road' => 'The road', 'tailor' => 'The tailor'];
 const MORNING_PICKS = ['sun' => '☀️', 'rain' => '🌧️', 'fog' => '🌫️', 'snow' => '❄️'];
 const MORNING_PICK_EVERY = 7;      // sleeps between two weather picks
 const MORNING_ASK_HEARTS = 20;     // friendship points of the week's ask: twice a present they like
+const MORNING_WISH_EVERY = 7;      // once all is mended somebody asks every day, and every so many wishes a thank-you comes for the garden
+const MORNING_WISH_GIFTS = ['koi-pond', 'carved-heron', 'butterfly-house', 'gilded-sundial', 'tea-shrine', 'stained-glass-arbor', 'dragon-topiary', 'marble-cascade', 'gnome-bandstand', 'lantern-tree'];
 
 // ======================= The night =======================
 
@@ -152,7 +154,7 @@ function morning_goal(array $u): array
     $uid = (int)$u['id'];
     if ($supper = morning_goal_supper($u)) return $supper;
     $code = morning_region($uid);
-    if ($code === '') return morning_goal_row('Every place is mended', 'The Hollow can look after itself for a morning. So can you.', [['To the garden', url('garden.php'), null]], morning_scene($uid, array_values(mend_places_of(R5[0]))[0]));
+    if ($code === '') return morning_goal_after($u);
     $places = mend_places_of($code);
     $done = mend_done_map($uid, array_keys($places));
     $going = $fresh = [];
@@ -195,6 +197,57 @@ function morning_goal_supper(array $u): ?array
     [$have, $need] = journey_goal_hands($u, 'meal:5');
     return morning_goal_row('Supper at the Long Table', $have < $need ? 'Five dishes, one for each lamp. You have ' . $have . '.' : 'Five dishes, and everybody is on the road to Mossbottom. It is time.',
         $have < $need ? [['To the kitchen', craft_url('cooking'), null], ['Read the letter', journey_story_url(), null]] : [['Lay the Long Table', journey_story_url(), null]], ['pic' => 'assets/img/scenes/here-town-hub.png']);
+}
+
+/** Every place is mended: one wish a day, then a guardian who wants another game, then the rest of the day off. */
+function morning_goal_after(array $u): array
+{
+    $uid = (int)$u['id'];
+    if ($a = morning_ask($u)) {
+        $who = strtok((string)$a['npc']['name'], ' '); $crop = (string)$a['item']['name'];
+        $home = q_one('SELECT * FROM locations WHERE id = ?', [(int)$a['npc']['home_location_id']]);
+        $left = MORNING_WISH_EVERY - morning_wishes($uid) % MORNING_WISH_EVERY;
+        return morning_goal_row($who . '’s wish: ' . $crop, ($left === 1 ? 'After this one' : 'After ' . $left . ' wishes') . ' a gift comes back for your garden.',
+            [$a['have'] ? ['Send one with Wren', url('gnome.php'), ['do' => 'mc_ask']] : ['To the garden', url('garden.php'), null]], ['wish' => true] + morning_scene($uid, $home));
+    }
+    if ($g = morning_rematch($u)) return morning_goal_row('The ' . $g['name'] . ' wants another game', 'Nothing hangs on it now. ' . ucfirst($g['way']) . '.', [$g['btn']], ['rematch' => true] + morning_scene($uid, $g['loc']));
+    return morning_goal_row('Every place is mended', 'The Hollow can look after itself till tomorrow. So can you.', [['To the garden', url('garden.php'), null]], morning_scene($uid, array_values(mend_places_of(R5[0]))[0]));
+}
+
+/** Wishes sent since all was mended. */
+function morning_wishes(int $uid): int
+{
+    require_once __DIR__ . '/stops.php';
+    return stop_prog_get($uid, 0, 'morning:wishes')[0];
+}
+
+/** One wish more; the name of the thank-you when one is due, else ''. */
+function morning_wish_done(int $uid): string
+{
+    $n = morning_wishes($uid) + 1;
+    stop_prog_set($uid, 0, 'morning:wishes', $n);
+    if ($n % MORNING_WISH_EVERY) return '';
+    $item = (int)item_id_by_slug(MORNING_WISH_GIFTS[(intdiv($n, MORNING_WISH_EVERY) - 1) % count(MORNING_WISH_GIFTS)]);
+    return $item && give_item($uid, $item, 1) ? (string)q_val('SELECT name FROM items WHERE id = ?', [$item]) : '';
+}
+
+/** Today's guardian for another game, one with an open road: ['name', 'loc' => row, 'btn', 'way'], null when one was met today. */
+function morning_rematch(array $u): ?array
+{
+    require_once __DIR__ . '/landmarks.php';
+    $found = null;
+    for ($i = 0; $i < count(R5); $i++) {
+        $slug = R5_BOSS[R5[((int)$u['game_day'] + $i) % count(R5)]];
+        $loc = q_one('SELECT * FROM locations WHERE slug = ?', [substr($slug, 5)]);
+        $lm = $loc ? (int)q_val("SELECT id FROM landmarks WHERE kind = 'lair' AND location_id = ?", [$loc['id']]) : 0;
+        if ($lm && landmark_done_today((int)$u['id'], $lm, 'lair')) return null;
+        if (!$lm || $found) continue;
+        [$btn, $way] = morning_way($u, $loc, 'Go in');
+        if ($btn[1] !== url('world.php')) $found = ['slug' => $slug, 'loc' => $loc, 'btn' => $btn, 'way' => $way];
+    }
+    if (!$found) return null;
+    ['slug' => $slug, 'loc' => $loc, 'btn' => $btn, 'way' => $way] = $found;
+    return ['name' => (string)q_val('SELECT name FROM creatures WHERE slug = ?', [$slug]), 'loc' => $loc, 'btn' => $btn, 'way' => $way];
 }
 
 function morning_goal_row(string $title, string $line, array $btns, array $more = []): array
@@ -247,7 +300,7 @@ function morning_goal_step(array $u, array $loc, array $s): array
     return morning_goal_row($loc['name'] . ': ' . lcfirst_plain((string)$s['title']), $line . $way . '.', [$btn], ['needs' => $s['needs'], 'loc' => (int)$loc['id']] + morning_scene($uid, $loc));
 }
 
-/** "Fill the shelves" inside a sentence: "fill the shelves". */
+/** "Fill the larder" inside a sentence: "fill the larder". */
 function lcfirst_plain(string $s): string
 {
     return mb_strtolower(mb_substr($s, 0, 1)) . mb_substr($s, 1);
@@ -301,12 +354,15 @@ function morning_weekday(int $add = 0): int
     return (int)gmdate('N', strtotime(hollow_date_add(gclock_my_date(), $add) . ' 12:00:00 UTC'));
 }
 
-/** Day 3's ask: ['npc' => row, 'item' => row, 'have' => n], or null when it is another day or it is done. A crop the gnome has grown or holds, else a first one. */
+/** Day 3's ask (every day's once all is mended): ['npc' => row, 'item' => row, 'have' => n], or null when it is another day or it is done. A crop the gnome has grown or holds, else a first one. */
 function morning_ask(array $u): ?array
 {
     $uid = (int)$u['id']; $day = (int)$u['game_day'];
-    if (morning_weekday() !== 3 || !empty(morning_note($uid, $day)['asked'])) return null;
-    $folk = q('SELECT n.* FROM npcs n JOIN locations l ON l.id = n.home_location_id JOIN regions r ON r.id = l.region_id WHERE n.active = 1 AND r.code = ? ORDER BY n.id', [morning_region($uid) ?: R5[0]])->fetchAll();
+    if (!empty(morning_note($uid, $day)['asked'])) return null;
+    $code = morning_region($uid);
+    if ($code === '') return morning_ask_free($uid, $day);
+    if (morning_weekday() !== 3) return null;
+    $folk = q('SELECT n.* FROM npcs n JOIN locations l ON l.id = n.home_location_id JOIN regions r ON r.id = l.region_id WHERE n.active = 1 AND r.code = ? ORDER BY n.id', [$code])->fetchAll();
     $crops = q("SELECT i.*, COALESCE(ui.qty, 0) AS have FROM plants p JOIN items i ON i.id = p.produce_item_id LEFT JOIN user_items ui ON ui.item_id = i.id AND ui.user_id = ? WHERE p.kind NOT IN ('flower', 'cover') AND (ui.qty > 0 OR p.slug = 'radish')
         ORDER BY (ui.qty > 0) DESC, i.base_price DESC, i.id LIMIT 4", [$uid])->fetchAll();
     if (!$folk || !$crops) return null;
@@ -314,6 +370,21 @@ function morning_ask(array $u): ?array
     $held = array_values(array_filter($crops, fn($c) => (int)$c['have'] > 0)) ?: $crops;
     $item = $pick($held, 'mcrop');
     return ['npc' => $pick($folk, 'mfolk'), 'item' => $item, 'have' => (int)$item['have']];
+}
+
+/** The wish of a day with nothing left to mend: somebody of the five regions whose hearts are not full yet, and a crop the gnome holds. */
+function morning_ask_free(int $uid, int $day): ?array
+{
+    $folk = q('SELECT n.*, COALESCE(f.points, 0) AS pts FROM npcs n JOIN locations l ON l.id = n.home_location_id JOIN regions r ON r.id = l.region_id LEFT JOIN npc_friends f ON f.npc_id = n.id AND f.user_id = ?
+        WHERE n.active = 1 AND r.code IN (' . implode(',', array_fill(0, count(R5), '?')) . ')', [$uid, ...R5])->fetchAll();
+    $folk = array_filter($folk, fn($n) => (int)$n['pts'] < FRIEND_HEARTS[4]) ?: $folk;
+    $crops = q("SELECT i.*, COALESCE(ui.qty, 0) AS have FROM plants p JOIN items i ON i.id = p.produce_item_id LEFT JOIN user_items ui ON ui.item_id = i.id AND ui.user_id = ? WHERE p.kind NOT IN ('flower', 'cover') AND (ui.qty > 0 OR p.slug = 'radish')", [$uid])->fetchAll();
+    $crops = array_filter($crops, fn($c) => (int)$c['have'] > 0) ?: $crops;
+    if (!$folk || !$crops) return null;
+    // the lowest lot wins, so the wish stays the same while the satchel changes
+    $draw = function (array $rows) use ($uid, $day): array { usort($rows, fn($a, $b) => crc32($a['slug'] . '|' . $uid . '|' . $day) <=> crc32($b['slug'] . '|' . $uid . '|' . $day)); return $rows[0]; };
+    $item = $draw($crops);
+    return ['npc' => $draw($folk), 'item' => $item, 'have' => (int)$item['have']];
 }
 
 /** Send the crop with Wren. [ok, line]. */
@@ -327,7 +398,8 @@ function morning_ask_post(array $u): array
         if (!give_item($uid, (int)$a['item']['id'], -1)) return [false, 'You have no ' . $a['item']['name'] . ' to send.'];
         friend_add($uid, (int)$a['npc']['id'], MORNING_ASK_HEARTS);
         morning_note_add($uid, (int)$u['game_day'], ['asked' => true]);
-        return [true, 'Wren takes the ' . $a['item']['name'] . ' along. ' . strtok((string)$a['npc']['name'], ' ') . ' will be very pleased.'];
+        $gift = morning_region($uid) === '' ? morning_wish_done($uid) : '';
+        return [true, 'Wren takes the ' . $a['item']['name'] . ' along. ' . strtok((string)$a['npc']['name'], ' ') . ' will be very pleased.' . ($gift !== '' ? ' And look what came back, from everybody: a ' . $gift . '. It is in your satchel.' : '')];
     });
 }
 
@@ -444,7 +516,7 @@ function morning_chips(array $u, array $gd, array $note): string
         $pics = ''; $says = [];
         foreach (array_slice($gd['ripe'], 0, 3) as $slug => $n) {
             if (($art = crop_art((string)$slug, 4)) !== '') $pics .= '<img src="' . e(url($art)) . '" alt="" width="32" height="32">';
-            $says[] = $n . ' ' . q_val('SELECT name FROM plants WHERE slug = ?', [$slug]);
+            $says[] = $n . ' ' . g5_many((string)q_val('SELECT name FROM plants WHERE slug = ?', [$slug]), $n);
         }
         $h .= morning_chip($pics ?: $ico('🌱'), implode(', ', $says) . (count($gd['ripe']) > 3 ? ' and more' : '') . ' ripe', 'grew');
     }
@@ -471,10 +543,13 @@ function morning_round_html(int $uid, int $day): string
     $h = '';
     foreach (array_slice((array)$r['harvest'], 0, 4) as $row) {
         $slug = (string)($row['crop'] ?? ''); $art = crop_art($slug, 4);
-        $h .= morning_chip($art !== '' ? '<img src="' . e(url($art)) . '" alt="" width="32" height="32">' : '', '+' . (int)($row['n'] ?? 0) . ' ' . (string)(q_val('SELECT name FROM plants WHERE slug = ?', [$slug]) ?: $slug), 'grew');
+        $h .= morning_chip($art !== '' ? '<img src="' . e(url($art)) . '" alt="" width="32" height="32">' : '', '+' . (int)($row['n'] ?? 0) . ' ' . g5_many((string)(q_val('SELECT name FROM plants WHERE slug = ?', [$slug]) ?: $slug), (int)($row['n'] ?? 0)), 'grew');
     }
     $h = $h === '' ? '' : '<ul class="mc-chips">' . $h . '</ul>';
-    foreach (array_slice((array)$r['msgs'], 0, 3) as $m) $h .= '<p>' . e((string)$m) . '</p>';
+    $lv = '/^You are level \d+ now!$/';
+    $says = (array)$r['msgs'];
+    usort($says, fn($a, $b) => preg_match($lv, (string)$b) <=> preg_match($lv, (string)$a));   // a new level before everything else
+    foreach (array_slice($says, 0, 3) as $m) $h .= preg_match($lv, (string)$m) ? '<p><b>🎩 ' . e((string)$m) . '</b></p>' : '<p>' . e((string)$m) . '</p>';
     $btns = '';
     if (isset($r['replant']['same'])) $btns .= morning_btn(['Same again', url('gnome.php'), ['do' => 'round', 'replant' => 'same']], 'alt');
     if (isset($r['replant']['turn'])) $btns .= morning_btn(['Turn the beds', url('gnome.php'), ['do' => 'round', 'replant' => 'turn']], 'alt');
@@ -543,10 +618,11 @@ function morning_card(int $uid): string
     $h .= '</div>';
 
     if ($f = morning_friend($uid)) $h .= '<a class="mc-row" href="' . e(url('garden.php')) . '"><img src="' . e(url((string)$f['img'])) . '" alt="" width="32" height="32"><span>' . e((string)$f['line']) . '</span></a>';
-    if ($a = morning_ask($u)) {
+    if (empty($goal['wish']) && ($a = morning_ask($u))) {
         $h .= '<div class="mc-row"><i aria-hidden="true">🧺</i><span>' . e(strtok((string)$a['npc']['name'], ' ') . ' has asked for ' . $a['item']['name'] . '. Double hearts today.') . '</span>'
             . ($a['have'] ? morning_btn(['Send one', url('gnome.php'), ['do' => 'mc_ask']], 'alt small') : '') . '</div>';
     }
+    if (!empty($goal['wish']) && ($g = morning_rematch($u))) $h .= '<div class="mc-row"><i aria-hidden="true">⚔️</i><span>' . e('The ' . $g['name'] . ' wants another game.') . '</span>' . morning_btn($g['btn'], 'alt small') . '</div>';
     $h .= solo_morning_rows($u);   // last week's show, today's lost letter
     if (morning_pick_wait($u) === 0) {
         $h .= '<div class="mc-row"><span>Tomorrow’s sky is yours to pick</span><form method="post" action="' . e(url('gnome.php')) . '" class="mc-sky">' . csrf_field() . '<input type="hidden" name="do" value="mc_sky">';

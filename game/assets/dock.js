@@ -1287,6 +1287,7 @@
     if (!noteEl) { noteEl = document.createElement('div'); noteEl.className = 'dk-sign'; noteEl.setAttribute('role', 'status'); root.appendChild(noteEl); }
     noteEl.classList.remove('dk-in');
     if (!noteQ.length) { noteT = 0; return; }
+    if (document.querySelector('.g5 .sheet:not([hidden])')) { noteT = setTimeout(nextSign, 700); return; }   // a card of the garden is open: the note waits for it
     noteEl.innerHTML = '<span>' + esc(noteQ.shift()) + '</span>';
     void noteEl.offsetWidth; noteEl.classList.add('dk-in');
     noteT = setTimeout(nextSign, noteQ.length ? 2000 : 3000);

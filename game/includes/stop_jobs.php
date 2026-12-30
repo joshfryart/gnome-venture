@@ -789,7 +789,7 @@ function stop_job_mend_state(array $u, array $loc, string $bar): ?array
     $s = $m['steps'][$bar === 'repairs' ? (in_array('clear', $done, true) ? 'build' : 'clear') : array_search($bar, MEND_BAR, true)] ?? null;
     if (!$isDone && !$s) return null;
     $home = $bar === 'cheer' ? mend_home($loc) : null;
-    [$icon, $name] = ['repairs' => ['🔨', 'Repair job'], 'larder' => ['🥫', 'Fill the shelves'], 'cheer' => ['💛', 'Bring ' . ($home['name'] ?? '') . ' home']][$bar];
+    [$icon, $name] = ['repairs' => ['🔨', 'Repair job'], 'larder' => ['🥫', 'Fill the larder'], 'cheer' => ['💛', 'Bring ' . ($home['name'] ?? '') . ' home']][$bar];
     $work = $s && $s['block'];
     $needs = array_map(fn(array $n): array => ['label' => mend_need_name($n[0]), 'have' => $n[2], 'need' => $n[1], 'token' => $n[0], 'text' => $n[1] . ' ' . mend_need_name($n[0])], $s['needs'] ?? []);
     if ($s && $s['petals'] > 0) $needs[] = ['label' => (string)setting('currency_name'), 'have' => (int)$u['coins'], 'need' => $s['petals'], 'token' => 'petals', 'text' => money($s['petals'])];

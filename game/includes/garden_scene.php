@@ -45,7 +45,7 @@ function g5_crop_info(array $p): array
     for ($n = 1; $n <= 4; $n++) $art[] = url(crop_art($slug, $n) ?: 'assets/img/ph/stage-vegetable-' . $n . '.png');
     $own = ph_path($slug);
     $tree = in_array((string)$p['kind'], ['tree', 'nut', 'cover'], true);
-    return ['name' => (string)$p['name'], 'art' => $art, 'own' => $own !== '' ? url($own) : $art[3], 'tree' => $tree ? 1 : 0, 'stays' => (int)$p['perennial'] && $p['kind'] !== 'cover' ? 1 : 0];
+    return ['name' => (string)$p['name'], 'many' => g5_many((string)$p['name']), 'art' => $art, 'own' => $own !== '' ? url($own) : $art[3], 'tree' => $tree ? 1 : 0, 'stays' => (int)$p['perennial'] && $p['kind'] !== 'cover' ? 1 : 0];
 }
 
 /** Every crop and seed the page may have to draw: ['crops' => [slug => info], 'seeds' => [itemId => info]]. */

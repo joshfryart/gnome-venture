@@ -41,12 +41,14 @@
       setTimeout(function () { p.remove(); if (news.length && kind === 'new') say(news.shift(), 'new'); }, kind === 'new' ? 2600 + text.length * 14 : 3000);
     }
     var news = [];
-    /** Bed after bed is one story: "Planted 2 Radish." and "Planted 1 Radish." become "Planted 3 Radish.". '' when the two have nothing in common. */
+    /** The word for several of a crop, from the word for one or several. */
+    function many(w) { var s = Object.keys(D.crops).filter(function (k) { return D.crops[k].name === w; })[0]; return s ? D.crops[s].many : w; }
+    /** Bed after bed is one story: "Planted 2 Radishes." and "Planted 1 Radish." become "Planted 3 Radishes.". '' when the two have nothing in common. */
     function join(a, b) {
       var A = /^(Planted|Watered) (\d+) ([^,]+?)\.$/.exec(a), B = /^(Planted|Watered) (\d+) ([^,]+?)\.$/.exec(b);
       if (!A || !B || A[1] !== B[1] || / and /.test(A[3] + B[3])) return '';
       if (A[1] === 'Watered') return 'Watered ' + (+A[2] + +B[2]) + ' beds.';
-      return A[3] === B[3] ? 'Planted ' + (+A[2] + +B[2]) + ' ' + A[3] + '.' : '';
+      return many(A[3]) === many(B[3]) ? 'Planted ' + (+A[2] + +B[2]) + ' ' + many(A[3]) + '.' : '';
     }
     /** "about 12 more harvests", from now to a sum of garden XP. */
     function harvests(xp) { var n = Math.max(1, Math.ceil((xp - S.glevel[1]) / D.pickxp)); return n + ' more harvest' + (n === 1 ? '' : 's'); }
@@ -517,10 +519,13 @@
       if (sum.length) h += '<ul class="got">' + sum.map(function (g) { xp += g.xp || 0; var c = D.crops[g.crop] || { name: g.crop, own: '' }; return '<li>' + img(c.own) + '<span><b>' + esc(c.name) + ' x' + g.n + '</b><small>' + esc(why(g.why)) + '</small></span></li>'; }).join('') + '</ul>';
       if (xp) h = h.replace('</h2>', ' <small>+' + xp + ' XP</small></h2>');
       var back = seedsBack(r.msgs), tell = (back ? [{ text: back + '.' }] : []).concat((r.msgs || []).filter(function (m) { return !/^You picked/.test(m.text); }));
+      var LV = /^You are level (\d+) now!$/, lv = 0;   // a new level stands first, with a hat
+      tell = tell.filter(function (m) { var q = LV.exec(m.text); if (q) lv = Math.max(lv, +q[1]); return !q; });
       var pages = [], NEW = /^\W*New Almanac page: (.+?)!$/;   // eight new pages are one line
       tell = tell.filter(function (m) { var q = NEW.exec(m.text); if (q) pages.push(q[1]); return !q; });
       if (pages.length) tell.push({ text: (pages.length > 1 ? 'New Almanac pages: ' : 'New Almanac page: ') + pages.join(', ') + '.' });
       tell.sort(function (a, b) { return /^\ud83c\udfc6/.test(a.text) - /^\ud83c\udfc6/.test(b.text); });   // prizes after what the garden did
+      if (lv) h = h.replace('</h2>', '</h2><p class="lvup">' + img(D.img + 'ph/hat-bloomcaller.png') + '<b>You are level ' + lv + ' now!</b></p>');
       if (tell.length) h += '<ul class="news">' + tell.map(function (m) { return '<li>' + esc(m.text) + '</li>'; }).join('') + '</ul>';
       if (r.replant) {
         h += '<div class="acts"><p class="also"><b>Plant the empty beds?</b> Same family twice tires the soil.</p>'

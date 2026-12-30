@@ -630,6 +630,7 @@ function shop_street_hotspots(array $L, array $local, array $hub, string $town):
         $hot[] = $h + ['label' => $mark . preg_replace('/^The\s+/u', '', (string)$s['name']), 'href' => shop_street_href($s), 'chip' => $s['st']['chip'],
                        'cls' => $s['st']['state'] === 'away' ? 'is-away' : ($s['st']['state'] === 'closed' ? 'is-closed' : ''), 'state' => $s['st']['state'] === 'away' ? 'away' : ($s['st']['state'] === 'closed' ? 'closed' : 'open')];
     }
+    usort($hot, fn($a, $b) => !empty($b['inert']) <=> !empty($a['inert']));   // the empty fronts first: drawn under the names of the open ones
     return $hot;
 }
 

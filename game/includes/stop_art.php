@@ -332,7 +332,7 @@ function stop_art_mend_lines(int $uid, array $node): array
     if (mend_hamlet($node) !== '') return ['A small place with no jobs of its own. It gets better as the region does.', ''];
     if (!mend_stop($node)) return ['', ''];
     $m = mend_state($uid, (int)$node['id']);
-    $word = ['clear' => 'Clear the way in.', 'build' => 'Build it up again.', 'stock' => 'Fill the shelves.', 'home' => 'Bring somebody home.'];
+    $word = ['clear' => 'Clear the way in.', 'build' => 'Build it up again.', 'stock' => 'Fill the larder.', 'home' => 'Bring somebody home.'];
     $next = implode(' ', array_map(fn(string $k): string => $word[$k], $m['open']));
     return [$m['done'] . ' of ' . $m['of'] . ' steps done. What is mended stays mended.', $m['finished'] ? 'All done here.' : ($next !== '' ? $next : $m['why'])];
 }

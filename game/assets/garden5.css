@@ -155,7 +155,7 @@ html:has(.g5), body:has(.g5) { overflow: hidden; overscroll-behavior: none; }
 .g5 .seed img { display: block; width: 44px; height: 44px; margin: 2px auto 0; }
 .g5 .seed b { display: block; padding: 0 2px; font-size: 12px; line-height: 13px; max-height: 26px; overflow: hidden; }
 .g5 .seed .q { position: absolute; right: 2px; top: 1px; font-size: 12px; font-weight: 800; background: #fffaf0; padding: 0 2px; }
-.g5 #g5-plant .seed { height: 92px; display: flex; flex-direction: column; } .g5 #g5-plant .seed img { flex: none; } .g5 #g5-plant .seed b { margin: auto 0; padding: 0; overflow-wrap: anywhere; letter-spacing: -.4px; line-height: 12px; max-height: 24px; }
+.g5 #g5-plant .seed { height: 88px; display: flex; flex-direction: column; } .g5 #g5-plant .seed img { flex: none; } .g5 #g5-plant .seed b { margin: auto 0; padding: 0; overflow-wrap: break-word; letter-spacing: -.3px; line-height: 12px; max-height: 24px; }
 .g5 #g5-plant .seed em { flex: none; padding-bottom: 1px; font: 600 12px/13px inherit; font-size: 12px; line-height: 13px; font-style: normal; color: #5b4028; } .g5 #g5-plant .seed em.no { color: #a3301a; font-weight: 700; }
 .g5 .fams { display: flex; gap: 4px; margin: 0 0 8px; } .g5 .fams button { flex: 1 1 auto; min-height: 40px; margin: 0; padding: 0 2px; border: 2px solid #74462a; border-radius: 6px; background: #e8cf9a; box-shadow: none; color: var(--ink); font-size: 13px; font-weight: 700; } .g5 .fams .on { background: #ffe9a3; border-color: #b07a10; }
 .g5 .seed .flag { position: absolute; left: 4px; top: 18px; width: 16px; height: 22px; } .g5 .asks .flag { display: inline-block; width: 11px; height: 15px; vertical-align: -3px; }
@@ -182,6 +182,7 @@ html:has(.g5), body:has(.g5) { overflow: hidden; overscroll-behavior: none; }
 .g5 .sheet h2 { margin: 0 0 8px; font-size: 20px; text-align: center; color: var(--ink); }
 .g5 .got { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 4px 12px; margin: 0 0 8px; padding: 0; list-style: none; }
 .g5 .got li { display: flex; align-items: center; gap: 8px; } .g5 .got img { width: 42px; height: 42px; } .g5 .got b { font-size: 16px; } .g5 .got small { display: block; font-size: 12px; line-height: 1.2; color: #5b4028; }
+.g5 .sheet .lvup { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 8px; padding: 4px 10px; background: #ffe08a; border: 2px solid #b07a10; border-radius: 8px; font-size: 17px; } .g5 .sheet .lvup img { width: 34px; height: 34px; }
 .g5 .sheet .news { margin: 0 0 10px; padding: 6px 10px; list-style: none; background: #f3e2b4; border-radius: 6px; font-size: 13px; line-height: 1.35; } .g5 .sheet .news li + li { margin-top: 3px; }
 .g5:has(.drawer:not([hidden])) .says .new, .g5:has(.sheet:not([hidden])) .says { display: none; }
 .g5 .sheet .acts { position: sticky; bottom: -14px; margin: 0 -16px -14px; padding: 8px 16px 12px; background: var(--paper); display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
@@ -330,5 +331,7 @@ html:has(.g5), body:has(.g5) { overflow: hidden; overscroll-behavior: none; }
   .g5 .buildbar { right: 6px; flex-wrap: wrap; }
   .g5 .got { grid-template-columns: 1fr 1fr; gap: 4px 8px; } .g5 .chip2 { flex: 1 1 0; min-width: 0; padding: 6px 8px; } .g5 .chip2 small { white-space: normal; line-height: 1.2; } .g5 .sheet .later { flex: 1 0 100%; }
 }
+@media (orientation: landscape) { .g5 #g5-plant .seeds { grid-template-columns: repeat(3, 1fr); } }   /* a long name keeps to its lines */
+@media (orientation: portrait) { .g5 #g5-plant .seeds { grid-template-columns: repeat(4, 1fr); } }
 @media (orientation: landscape) { .g5:has(.drawer:not([hidden])) .chip.status { visibility: hidden; } }   /* a drawer would cut it in half */
 @media (orientation: landscape) { body.dock-side:has(#g5) .dockroot.dk-side .dk-sign { top: 44px; bottom: auto; } }   /* the shared notices: not over the hint, Morning round or a card's button */

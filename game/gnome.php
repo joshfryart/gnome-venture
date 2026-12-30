@@ -136,11 +136,11 @@ $radarSvg = function (string $selK = '') use ($u, $gurl): string {   // the stat
     $ring = function (float $f) use ($n, $ptAt): string { $o = []; for ($i = 0; $i < $n; $i++) { [$x, $y] = $ptAt($i, $f); $o[] = "$x,$y"; } return implode(' ', $o); };
     $now = []; $axes = '';
     foreach ($keys as $i => $k) { [$x, $y] = $ptAt($i, min(1, eff_stat($u, $k) / 20)); $now[] = "$x,$y"; [$ax, $ay] = $ptAt($i, 1); $axes .= "M$cx $cy L$ax $ay "; }
-    $o = '<svg class="radar" viewBox="0 0 260 256" role="img" aria-label="Your stats as a chart: ' . e(implode(', ', array_map(fn($k) => GNOME_STATS[$k][0] . ' ' . eff_stat($u, $k), $keys))) . '">'
+    $o = '<svg class="radar" viewBox="-54 6 372 236" role="img" aria-label="Your stats as a chart: ' . e(implode(', ', array_map(fn($k) => GNOME_STATS[$k][0] . ' ' . eff_stat($u, $k), $keys))) . '">'
        . '<polygon points="' . $ring(1) . '" class="r20"/><polygon points="' . $ring(.75) . '" class="r15"/><path d="' . $axes . '" class="rax"/>'
        . '<polygon points="' . $ring(.5) . '" class="r10"/><polygon points="' . implode(' ', $now) . '" class="rnow"/>';
-    foreach ($keys as $i => $k) { [$lx, $ly] = $ptAt($i, 1.16);
-        $o .= '<a href="' . e($gurl('stats', ['s' => $k])) . '"><text x="' . $lx . '" y="' . $ly . '" text-anchor="middle" class="rlab' . ($k === $selK ? ' on' : '') . '">' . GNOME_STATS[$k][1] . ' ' . e(GNOME_STATS[$k][0]) . '</text></a>'; }
+    foreach ($keys as $i => $k) { [$lx, $ly] = $ptAt($i, 1.1); $side = abs($lx - $cx) < 10 ? 'middle' : ($lx < $cx ? 'end' : 'start');
+        $o .= '<a href="' . e($gurl('stats', ['s' => $k])) . '"><text x="' . $lx . '" y="' . ($ly + ($ly > $cy ? 10 : 2)) . '" text-anchor="' . $side . '" class="rlab' . ($k === $selK ? ' on' : '') . '">' . e(GNOME_STATS[$k][0]) . '</text></a>'; }
     return $o . '</svg>';
 };
 

@@ -54,6 +54,8 @@ const G5_FIXED = [
     'lamp-cb' => ['Sunsprinkle lamp', '🏮', 1, 1, 'gyard/lamp-cb-l1.png', 'The Sunsprinkle lamp, in small. It smells of salt.'],
     'lamp-sa' => ['Rainroot lamp', '🏮', 1, 1, 'gyard/lamp-sa-l1.png', 'The Rainroot lamp, in small. Moths approve.'],
 ];
+/** What the folk of the region set down beside their lamp in the garden: decor slug. The gnome's to move or put away, like any other. */
+const G5_LAMP_TUBS = ['NA' => 'flower-pot', 'NWE' => 'birdbath', 'CA' => 'rock-garden', 'CB' => 'rose-arch', 'SA' => 'toadstool-ring'];
 /** Where a lamp post would like to stand: region code => cells, the first free one wins. */
 const G5_LAMP_SPOTS = ['NA' => [[2, 1], [2, 0]], 'NWE' => [[17, 2], [12, 2]], 'CA' => [[11, 2], [11, 5]], 'CB' => [[18, 2], [23, 2]], 'SA' => [[6, 2], [6, 5]]];
 /** What stands round the beds of a new garden, by hand or by foot: [decor slug, x, y, shape]. All of it is the gnome's to move or put away. */
@@ -548,7 +550,22 @@ function g5_lamp_posts(int $plotId, int $uid): void
     foreach (G5_LAMP_SPOTS as $code => $cells) {
         if (!mend_lamp_lit($uid, $code)) continue;
         $have ??= q("SELECT ref FROM garden_objects WHERE plot_id = ? AND kind = 'building'", [$plotId])->fetchAll(PDO::FETCH_COLUMN);
-        if (!in_array($ref = 'lamp-' . strtolower($code), $have, true)) g5_lay_fixed($plotId, $ref, $cells);
+        if (in_array($ref = 'lamp-' . strtolower($code), $have, true)) continue;
+        g5_lay_fixed($plotId, $ref, $cells);
+        g5_lamp_tubs($plotId, $ref, G5_LAMP_TUBS[$code]);
+    }
+}
+
+/** Flowers or a birdbath left and right of a new lamp post, where the grass is free. */
+function g5_lamp_tubs(int $plotId, string $ref, string $slug): void
+{
+    $at = q_one("SELECT x, y FROM garden_objects WHERE plot_id = ? AND kind = 'building' AND ref = ? AND x >= 0", [$plotId, $ref]);
+    $item = (int)item_id_by_slug($slug);
+    if (!$at || !$item) return;
+    foreach ([-1, 1] as $side) {
+        g5_forget();
+        $x = (int)$at['x'] + $side;
+        if (g5_fits(g5_garden($plotId), $x, (int)$at['y'], 1, 1, DECOR[$slug][2])) g5_insert_obj($plotId, 'decor', null, $item, $x, (int)$at['y'], 1, 1, 0, null);
     }
 }
 
@@ -764,10 +781,21 @@ function g5_do_plant(int $uid, int $plotId, array $pairs): array
     return $out;
 }
 
-/** "3 Radish and 2 Pea" */
-function g5_list(array $n): string
+/** Crops that are counted without an s: "3 Kale". */
+const G5_MASS = '/(^Cut |s$|(Amaranth|Barley|Basil|Buckwheat|Cinnamon|Clover|Corn|Cumin|Daikon|Dill|Edelweiss|[Ff]ruit|Chamomile|Garlic|Ginger|Goldenrod|Heather|Kale|Kava|Lavender|Lemongrass|Maize|Mint|Milkweed|Okra|Oregano|Palm|Balm|Quinoa|Rhubarb|Rice|Rye|Sesame|Sorrel|Spinach|Sugarcane|Taro|Tea|Thyme|Triticale|Tritordeum|Turmeric|Vanilla|Wheat|Coffee|Cacao|Vitae|Valley|Root|Bark|Spice)$)/';
+
+/** The name of a crop for a number of them: 1 Radish, 3 Radishes, 2 Cherries, 3 Kale. */
+function g5_many(string $name, int $n = 2): string
 {
-    $bits = array_map(fn($k, $v) => $v . ' ' . $k, array_keys($n), $n);
+    if ($n === 1 || preg_match(G5_MASS, $name)) return $name;
+    if (preg_match('/[^aeiou]y$/i', $name)) return substr($name, 0, -1) . 'ies';
+    return $name . (preg_match('/(ch|sh|x|z|[tg]o)$/i', $name) ? 'es' : 's');
+}
+
+/** "3 Radishes and 2 Peas"; the names as they are when $plain ("Seeds back: 3 Radish"). */
+function g5_list(array $n, bool $plain = false): string
+{
+    $bits = array_map(fn($k, $v) => $v . ' ' . ($plain ? $k : g5_many((string)$k, (int)$v)), array_keys($n), $n);
     $last = array_pop($bits);
     return $bits ? implode(', ', $bits) . ' and ' . $last : (string)$last;
 }
@@ -978,7 +1006,7 @@ function g5_do_harvest(int $uid, int $plotId, array $sq, bool $hand = true): arr
     calling_event($uid, 'tend', 'harvest', count($rows), []);
     tour_event($uid, 'harvest');
     $line = $got ? 'You picked ' . g5_list($got) . '.' : 'You dug the clover in. The soil is glad of it.';
-    return [$rows, [['ok', $line . ($seeds ? ' Seeds back: ' . g5_list($seeds) . '.' : '') . ' +' . $xp . ' XP'], ...array_values($news)], $was];
+    return [$rows, [['ok', $line . ($seeds ? ' Seeds back: ' . g5_list($seeds, true) . '.' : '') . ' +' . $xp . ' XP'], ...array_values($news)], $was];
 }
 
 /** The seeds you hold for what stood last on the empty beds, as a planting stroke. */
