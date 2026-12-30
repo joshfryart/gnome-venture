@@ -225,7 +225,7 @@ function job_askers(array $u): array
 function job_mend_offers(array $u, array $tpls): array
 {
     if (($code = job_mend_code($u)) === '' || !($villages = job_mend_villages((int)$u['id'], $code))) return [];
-    require_once __DIR__ . '/stop_jobs.php';
+    mend_load();
     $uid = (int)$u['id'];
     if (job_rerolled($uid, 'daily')) $villages[] = array_shift($villages);
     $tpl = array_column($tpls, null, 'kind');
@@ -631,10 +631,10 @@ function job_progress_text(array $job): string
 function job_hint(array $job): string
 {
     return match ((string)$job['kind']) {
-        'harvest', 'harvest_crop' => '🌱 Grow it in your garden. Seeds are sold at the seed market in town.',
+        'harvest', 'harvest_crop' => '🌱 Grow it in your garden. ' . (rw_on() ? 'What you pick is yours to keep.' : 'Seeds are sold at the seed market in town.'),
         'deliver_crop' => rw_solo() ? '🌱 Grow it.' : '🌱 Grow it, or buy it at the Trading Post.',
         'deliver_part' => '🦴 Creature parts drop from creatures on the roads and in the wilds. Any part of the family counts, cheapest first.',
-        'gather_item' => '🔍 ' . ucfirst(mend_where((string)$job['target'])) . '.',
+        'gather_item' => rw_fn('mend_where') ? '🔍 ' . ucfirst(mend_where((string)$job['target'])) . '.' : '',
         'deliver_gather', 'gather' => '🔍 Found while wandering off the road (a foraging tool helps).',
         'deliver_dish' => '🍳 Cook it in Crafting → Cooking (needs a Kitchen in your garden' . (rw_on() ? ', or the hearth of a mended inn' : '') . ').',
         'cook' => '🍳 Cook meals or feasts in Crafting → Cooking (snacks don’t count). A dish counts when you collect it from the pot.',   // v0.9.4
