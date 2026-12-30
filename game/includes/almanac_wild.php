@@ -15,7 +15,7 @@ function mbk_wild(array $u, array $a): array
     }
     $n = almanac5_calmed($uid);
     $goal = $n < 10 ? 10 : ($n < 25 ? 25 : 50);
-    $r = mbk_head('They are only rattled') . '<p class="mbk-p">None of them got over the Shrug. Calm one and it goes home. Some of them write.</p>'
+    $r = mbk_head('They are only rattled') . '<p class="mbk-p">None of them got over the Quake. Calm one and it goes home. Some of them write.</p>'
         . mbk_bar($n, $goal, $n . ' of ' . $goal . ' kinds calmed');
     $last = array_slice(array_keys($met), -6);
     $r .= $last ? '<h3 class="mbk-sub">You have met</h3>' . mbk_tiles(mbk_wild_tiles($uid, $last)) : mbk_photo(mbk_img('assets/img/scenes/banner-forest.png', 480, 120), 'Somewhere in there', 'wide');

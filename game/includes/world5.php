@@ -51,6 +51,7 @@ function rwh_boot__world5(mixed $value): mixed
         require_once __DIR__ . '/upgrade100.php';
         if (upgrade_lock(5000)) world5_transaction(false);
     } elseif (setting('world5_ruins') !== '1') world5_ruins_fix();
+    if (setting('world5_quake') !== '1') world5_quake_words();
     return $value;
 }
 
@@ -204,6 +205,16 @@ function world5_types(): void
     require_once __DIR__ . '/stop_art.php';
     stop_art_types_sync();   // first: it would put the file's types back on a later page
     foreach (WORLD5_TYPES as $slug => $type) q('UPDATE locations SET stop_type = ? WHERE slug = ?', [$type, $slug]);
+}
+
+// ======================= The Big Quake =======================
+
+/** A save from before the calamity was called the Big Quake: its stored lore, chapters and Almanac pages get the new name. Once. */
+function world5_quake_words(): void
+{
+    foreach (['town_lore' => ['text'], 'encyclopedia_entries' => ['body'], 'quest_chapters' => ['intro', 'outro']] as $t => $cols) foreach ($cols as $c)
+        q("UPDATE $t SET $c = REPLACE(REPLACE(REPLACE($c, 'The ground shrugged on bath night.', 'The Big Quake came on bath night.'), 'Big Shrug', 'Big Quake'), 'the Shrug', 'the Quake') WHERE $c LIKE '%shrug%'");
+    set_setting('world5_quake', '1');
 }
 
 // ======================= Ruins =======================

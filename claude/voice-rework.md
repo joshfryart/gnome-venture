@@ -7,7 +7,7 @@ area_leads, repair_lines, towns, regions, stop_jobs). Line numbers are those of 
 somebody being serious. Nobody says how they feel; they mention a spoon. Never: a villain, a rescue, "thank you, brave one", two exclamation marks running.
 Wren's one device, "I have crossed that out and written", is already in most region letters: do not add it to buttons, cards or errors.
 
-**Words.** Mend (not repair, rebuild, restore). Mended (not "100% rebuilt"). Lamp (not Seal). Rattled (not wild, evil). The Big Shrug, the Long Quiet, the
+**Words.** Mend (not repair, rebuild, restore). Mended (not "100% rebuilt"). Lamp (not Seal). Rattled (not wild, evil). The Big Quake, the Long Quiet, the
 Waythread. Petals. Calm or see off (not kill, beat up).
 
 ---
@@ -147,7 +147,7 @@ If the region beats of part 3 are on, `mending` and `thriving` come at the same 
 
 ```php
 const TOWN_STATE_NAMES = ['ruin' => 'Ruined', 'work' => 'Mending', 'fixed' => 'Mended'];
-const TOWN_STORY_LINE = 'The town kept one lamp in the window after the Shrug, with a shutter to save the oil.';
+const TOWN_STORY_LINE = 'The town kept one lamp in the window after the Quake, with a shutter to save the oil.';
 const TOWN_WREN_ARRIVAL = 'They never shut. They ran out of people to be open for. Mend the villages, and see who turns up.';
 ```
 
@@ -172,7 +172,7 @@ const TOWN_WREN_ARRIVAL = 'They never shut. They ran out of people to be open fo
 Replace these rows:
 
 ```php
-'Region'       => 'One of the five parts of the Hollow. Each has its own crops, its own weather, and its own way of not mentioning the Shrug.',
+'Region'       => 'One of the five parts of the Hollow. Each has its own crops, its own weather, and its own way of not mentioning the Quake.',
 'Region level' => 'The gnome level a region suits. It’s advice. Nobody will stop you, though something may bite you.',
 'Journey'      => 'Wren’s story of the mending, three chapters to a region and one at the end. It’s on the Story page.',
 'Rest stop'    => 'A village on a road. It’s mended in four steps: Clear, Build, Stock, and Bring them home.',
@@ -183,10 +183,10 @@ Replace these rows:
 Add these:
 
 ```php
-'Big Shrug'    => 'The night the ground heaved, for no reason anyone has found. It put out every lamp and brought down most of what was up.',
-'Long Quiet'   => 'All the years since the Shrug. Folk made do, and stopped visiting.',
-'Waythread'    => 'The glowing root that runs under every road and used to light every lamp. It snapped in the Shrug. It heals where people walk.',
-'Rattled'      => 'Said of a creature that never got over the Shrug. It isn’t wicked. Calm it, or see it off.',
+'Big Quake'    => 'The night the ground heaved, for no reason anyone has found. It put out every lamp and brought down most of what was up.',
+'Long Quiet'   => 'All the years since the Quake. Folk made do, and stopped visiting.',
+'Waythread'    => 'The glowing root that runs under every road and used to light every lamp. It snapped in the Quake. It heals where people walk.',
+'Rattled'      => 'Said of a creature that never got over the Quake. It isn’t wicked. Calm it, or see it off.',
 'Lamp'         => 'Each region has one great lamp. Lighting it opens the road to the next region, and leaves you a gift for good.',
 'Mended %'     => 'How much of a region is mended: every step of every place counts the same. At 70% its Great Repair can begin.',
 'Great Repair' => 'The one big broken thing of a region. It takes four stages, and a jar of Petals for each.',
@@ -238,7 +238,7 @@ const TALK_LINES_MEND = [
     'Cheerful' => ['before' => 'We’ve got a skylight now! It’s the whole roof!', 'after' => 'I miss the skylight a bit. I don’t miss the sky getting in.'],
     'Grumpy' => ['before' => 'It’s broken. I’ve looked at it. It’s still broken.', 'after' => 'It’s fixed. I keep walking over to be annoyed by it, and then I’ve had the walk for nothing.'],
     'Dreamy' => ['before' => 'If you squint, it’s all still there. I squint quite a lot.', 'after' => 'I opened my eyes all the way this morning. It looks just like when I squinted.'],
-    'Chatty' => ['before' => 'We don’t talk about the Shrug. I’ve been not talking about it all morning, to everyone.', 'after' => 'There’s people coming past now, and they’ve all got news, and some of it isn’t even mine!'],
+    'Chatty' => ['before' => 'We don’t talk about the Quake. I’ve been not talking about it all morning, to everyone.', 'after' => 'There’s people coming past now, and they’ve all got news, and some of it isn’t even mine!'],
     'Shy' => ['before' => 'It’s easier with fewer people. That’s what I thought it would be.', 'after' => 'Somebody new said hello. I said it back. Out loud, I think.'],
     'Curious' => ['before' => 'Where did all the noise go? It was here. I’ve looked under most things.', 'after' => 'You found the noise! Where was it? Was it all in one place?'],
     'Fussy' => ['before' => 'I dust the rubble on Fridays. One has standards.', 'after' => 'I had nothing to dust on Friday. I sat down. I didn’t care for it. I’ll try again next week.'],

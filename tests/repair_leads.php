@@ -76,7 +76,7 @@ foreach ($L as $k => $line) {
     if ($beat === '5' && preg_match('/\b(' . implode('|', array_map(fn($r) => preg_quote((string)$r, '/'), q('SELECT gnomish_name FROM regions')->fetchAll(PDO::FETCH_COLUMN))) . ')\b/', $line)) ok("$tag: beat 5 names no area", false);
 }
 foreach ($AREAS as $a) for ($b = 1; $b <= 5; $b++) ok("$a has a * beat $b line", isset($L["$a|*|$b"]));
-$B1 = ['NA' => 'The roof went the night of the Shrug.', 'NWE' => 'It’s a bridge on one side, that’s the trouble,', 'CA' => 'One granary, no door.', 'CB' => 'The jetty was perfectly straight.', 'SA' => 'Jetty goes halfway. So do the canoes.'];
+$B1 = ['NA' => 'The roof went the night of the Quake.', 'NWE' => 'It’s a bridge on one side, that’s the trouble,', 'CA' => 'One granary, no door.', 'CB' => 'The jetty was perfectly straight.', 'SA' => 'Jetty goes halfway. So do the canoes.'];
 foreach ($B1 as $a => $l) ok("$a beat 1 is the spec line", str_starts_with($L["$a|*|1"] ?? '', $l));
 foreach (journey_v2_data()['C'] as $p => $c) if ($p !== 'the-long-table') ok("$p has beat 1 and beat 4", isset($L["{$c['area']}|$p|1"], $L["{$c['area']}|$p|4"]));
 foreach ($AREAS as $a) foreach (['town', 'haven'] as $p) ok("$a $p has beat 1 and beat 4", isset($L["$a|$p|1"], $L["$a|$p|4"]));

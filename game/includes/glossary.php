@@ -6,7 +6,7 @@ declare(strict_types=1);
  * Only things that really exist in the Hollow are listed here. The page sorts them A to Z.
  */
 const GLOSSARY = [
-    'Big Shrug' => 'The night the ground heaved, for no reason anyone has found. It put out every lamp and brought down most of what was up.',
+    'Big Quake' => 'A bellow from the depths, then an earthquake through every region. It put out every lamp and brought down most of what was up. Nobody knows what bellowed.',
     'Bring home' => 'The last step of a mend: fetch whoever the village is missing. They stay.',
     'Build' => 'The second step of a mend: wood, stone and Petals. It brings back whatever the place was for.',
     'Calling' => 'Your gnome’s way of doing things, picked at level 5 and kept. It has three tiers.',
@@ -24,7 +24,7 @@ const GLOSSARY = [
     'Lair' => 'The home of a region’s biggest creature. Knock.',
     'Lamp' => 'Each region has one great lamp. Lighting it opens the road to the next region, and leaves you a gift for good.',
     'Link' => 'In the garden, two plants that like each other. In a puzzle fight, a knob in a hole of its own colour.',
-    'Long Quiet' => 'All the years since the Shrug. Folk made do, and stopped visiting.',
+    'Long Quiet' => 'All the years since the Quake. Folk made do, and stopped visiting.',
     'Long Table' => 'The table on the square at Mossbottom. It has thirty-six chairs, and one is taken every time somebody comes home.',
     'Mastered' => 'A plant you know by heart. Every harvest teaches a little.',
     'Medal' => 'Bronze, silver or gold for growing a region’s crops. Each one includes the one before.',
@@ -34,8 +34,8 @@ const GLOSSARY = [
     'Petals' => 'The money of the Hollow. Nobody can say why. They do smell nice.',
     'Plot' => 'Twelve beds and the ground around them. Your garden starts with one, mostly under rubble.',
     'Polish' => 'What makes a puzzle piece better. Finish a puzzle for one, or buy one a day at Jeff’s stall.',
-    'Rattled' => 'Said of a creature that never got over the Shrug. It isn’t wicked. Calm it, or see it off.',
-    'Region' => 'One of the five parts of the Hollow. Each has its own crops, its own weather, and its own way of not mentioning the Shrug.',
+    'Rattled' => 'Said of a creature that never got over the Quake. It isn’t wicked. Calm it, or see it off.',
+    'Region' => 'One of the five parts of the Hollow. Each has its own crops, its own weather, and its own way of not mentioning the Quake.',
     'Region level' => 'The gnome level a region suits. It’s advice. Nobody will stop you, though something may bite you.',
     'Rest stop' => 'A village on a road. It’s mended in four steps: Clear, Build, Stock, and Bring them home.',
     'Satchel' => 'Your bag. Everything you carry is in it, including the thing you are looking for.',
@@ -45,7 +45,7 @@ const GLOSSARY = [
     'Stock' => 'A step of a mend: fill the larder with things you grew. It puts a new seed on the shelf.',
     'Temper' => 'How cross a creature is. Empty the bar and the fight is over.',
     'Toolbelt' => 'The strip of tools in your satchel. The best one of each kind is used by itself. They wear out. Mend them.',
-    'Waythread' => 'The glowing root that runs under every road and used to light every lamp. It snapped in the Shrug. It heals where people walk.',
+    'Waythread' => 'The glowing root that runs under every road and used to light every lamp. It snapped in the Quake. It heals where people walk.',
     'Wonders' => 'Strange places off the road, with something in them to work out.',
     'Work block' => 'Two hours of proper mending. Three a day is the most a back will take.',
 ];

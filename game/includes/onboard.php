@@ -16,8 +16,11 @@ const ONBOARD_SNACK = 'toffee';
 const ONBOARD_FIRST = ['Pip', 'Bramble', 'Tuck', 'Hazel', 'Fennel', 'Dilly', 'Posy', 'Thimble', 'Nutmeg', 'Barley', 'Sorrel', 'Cobb', 'Tansy', 'Quill', 'Rowan', 'Biscuit', 'Clem', 'Juniper', 'Button', 'Wick'];
 const ONBOARD_LAST = ['Muddyknees', 'Puddlefoot', 'Mossgrove', 'Crumblewick', 'Thistledown', 'Teaspoon', 'Kettleby', 'Acorncap', 'Bumbleby', 'Dewdrop', 'Oakenpot', 'Lanternby', 'Snailwick', 'Honeycomb', 'Wheelbarrow', 'Turnipseed'];
 
-/** The three lines on the dark picture before anybody is awake. */
-const WELCOME_OPENING = ['One night the ground shrugged, and every lamp in the Hollow went out.', 'Folk put a bucket under it and carried on. That was years ago.', 'This morning, something is moving in the toadstool.'];
+/** The opening, on two dark screens with Continue: the owner's own words, so leave them as they are. */
+const WELCOME_OPENING = [
+    ['Ages ago the ground shook, and a terrible bellow emerged from the depths. A horrible earthquake tore through all regions of the Hollow.', 'Roofs caved in, gardens ruined. Towns scattered.'],
+    ['Then, this morning, you awoke in this world - you are here to help.'],
+];
 
 /** Make the gnome, garden and starter basket for an account that has none. Returns true when this call did it. $tourStep 0 = no Wren tour (guests). */
 function onboard_create(int $uid, string $name, string $hat, string $beard, int $regionId, int $villageId, string $garden, int $tourStep): bool
@@ -166,10 +169,11 @@ function welcome5(array $u): void
     }
     $pic = '<img class="t5-pic" src="' . e(url(tour5_place_pic(tour5_loc('v-na-1-1'), 'ruin'))) . '" alt="">';
     page_header('Welcome to the Hollow');
-    if (!is_post() && !isset($_GET['up'])) { ?>
+    if (!is_post() && !isset($_GET['up'])) {
+        $two = ($_GET['s'] ?? '') === '2'; ?>
 <div class="w5w w5dark"><?= $pic ?>
   <svg class="w5thread" viewBox="0 0 844 390" preserveAspectRatio="none" aria-hidden="true"><path d="M-10 352 C 120 300 170 372 290 340 S 470 296 560 330 S 740 372 860 312"/></svg>
-  <a class="w5open" href="<?= e(url('welcome.php?up=1')) ?>"><?php foreach (WELCOME_OPENING as $l): ?><p><?= e($l) ?></p><?php endforeach; ?><span class="t5-btn">Tap to wake</span></a>
+  <a class="w5open" href="<?= e(url($two ? 'welcome.php?up=1' : 'welcome.php?s=2')) ?>"><?php foreach (WELCOME_OPENING[(int)$two] as $l): ?><p><?= e($l) ?></p><?php endforeach; ?><span class="t5-btn">Continue</span></a>
 </div>
 <?php   page_footer();
         return;
@@ -187,7 +191,7 @@ function welcome5(array $u): void
     <div class="w5gnome"><?= gnome25_avatar($me, 264) ?: gnome_avatar($me, 264) ?></div>
     <div class="w5panel">
       <div class="w5wren"><img src="<?= e(url('assets/img/welcome/wren-portrait.png')) ?>" width="56" height="56" alt="Wren"><div>
-        <p>“You’re up! Nobody has come out of that toadstool for years. I’d started keeping hats in it.”</p><p>“I’m Wren. I write things down. What shall I put?”</p></div></div>
+        <p>“You’re awake! Nobody has slept in that toadstool for years. I’d started keeping hats in it.”</p><p>“I’m Wren. I’m writing the book of how the Hollow gets mended. What’s your name?”</p></div></div>
       <?php if ($err !== ''): ?><p class="w5err" role="alert"><?= e($err) ?></p><?php endif; ?>
       <div class="w5name"><input name="gnome_name" value="<?= e($name) ?>" maxlength="24" aria-label="Your name" autocomplete="off" spellcheck="false" enterkeyhint="done">
         <button type="button" id="w5dice" aria-label="Pick one for me" title="Pick one for me" data-first="<?= e((string)json_encode(ONBOARD_FIRST)) ?>" data-last="<?= e((string)json_encode(ONBOARD_LAST)) ?>">🎲</button></div>

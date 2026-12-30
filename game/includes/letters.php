@@ -72,7 +72,7 @@ const LETTER_SENDERS = ['Tansy', 'Old Hobb', 'Marigold', 'Dunstan', 'Fennel', 'O
 /** In the app: post that went astray when the lamps went out. No dash in front of the name, and the sender lives there. */
 const LETTER_NOTES_SOLO = [
     'I wrote this the week the lamps went out and there was nobody to carry it. If the kettle still works, so do I. Yours, {who}, {place}.',
-    'I owe you a loaf from before the Big Shrug. It is not the same loaf. Come anyway. {who}, {place}.',
+    'I owe you a loaf from before the Big Quake. It is not the same loaf. Come anyway. {who}, {place}.',
     'If you are reading this, the stone held. Good stone. Tell nobody, they will all want one. {who}, {place}.',
     'It is very quiet in {place}. I have started talking to the beans. The beans have opinions. Write back. {who}.',
     'I am well, the roof is not. If you see a gnome with a hammer, point this way. {who}, {place}.',

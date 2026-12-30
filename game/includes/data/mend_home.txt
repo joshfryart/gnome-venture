@@ -1,5 +1,5 @@
 # Who comes home (rework section 3 and 4): step 4 of a mend, one row for each of the 30 mend villages. Havens have no step 4. Read by includes/mend.php.
-# loc slug | kind | find > target | name | portrait | who they are to the mender | where they have been since the Shrug | first words at the door | line_before | line_after
+# loc slug | kind | find > target | name | portrait | who they are to the mender | where they have been since the Quake | first words at the door | line_before | line_after
 # - kind: search, walk, supper, calm, game or scripted. It replaces only the FIND; the target stays. If a kind is not built, the plain step runs: find it, take it to the target.
 # - find > target: item slug:how many > the slug of the village where the person waits. "scripted" = the fixed wander of the first 30 minutes.
 # - portrait: a picture of assets/img/folk/portrait, without the ending.

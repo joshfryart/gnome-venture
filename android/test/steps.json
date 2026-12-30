@@ -5,7 +5,7 @@
     "fill": { "gnome_name": "$GNOME" },
     "press": ["a.w5open", "form.w5form button[value=new]"],
     "skip": ["a.w5open", "form.w5form button[value=known]"],
-    "most": 4
+    "most": 5
   },
   "play": { "until": "sell", "secs": 420, "pictures": { "sleep": "four/garden", "fight": "four/fight" } },
   "name_on": "gnome.php",

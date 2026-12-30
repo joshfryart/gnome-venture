@@ -12,7 +12,7 @@ const SITE_TEXTS = [
     // ---- Front page (visitors)
     'home.title' => ['Front page', 'Browser tab & Google title', '{site}: a free, cosy garden game in your browser', 'line'],
     'home.headline' => ['Front page', 'Headline', 'Grow a garden. Wander the Hollow. 🍄', 'line'],
-    'home.lede' => ['Front page', 'Opening paragraph', 'A cosy game about a garden gnome with a trowel. One night the ground shrugged and every lamp in the Hollow went out. Grow things, cook them, mend a roof, and bring somebody home to sit under it.', 'text'],
+    'home.lede' => ['Front page', 'Opening paragraph', 'A cosy game about a garden gnome with a trowel. Ages ago an earthquake tore through the Hollow. Roofs caved in, towns scattered, and the lamps went out. Grow things, cook them, mend a roof, and bring somebody home to sit under it.', 'text'],
     'home.button' => ['Front page', 'Sign-up button', '🌱 Claim your plot, it’s free', 'line'],
     'home.sub' => ['Front page', 'Line under the headline (landing card)', 'A free, cosy garden game about gnomes. It plays in your browser, a few minutes at a time.', 'line'],
     'home.htp.lede' => ['Front page', 'How to play: opening line', 'Small things, round and round. A few minutes a day is plenty.', 'line'],

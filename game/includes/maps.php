@@ -823,7 +823,7 @@ function region_nav(array $u, int $sel): string
     return $h . '</nav>';
 }
 
-/** A road's name. One the Big Shrug cut stops at a village: it goes by that village once found, never by the region it once led to. */
+/** A road's name. One the Big Quake cut stops at a village: it goes by that village once found, never by the region it once led to. */
 function map_road_name(array $road, array $stops): string
 {
     $last = end($stops);

@@ -8,7 +8,7 @@
 # Voices: NA flat, a bucket, the weather. NWE never lands. CA counts. CB particular, and it is the spray. SA grand, from a canoe.
 
 # ---- The Maplewold (NA): Clover, Grumpy
-NA|*|1|The roof went the night of the Shrug. The sap doesn’t know that. It’s running anyway.
+NA|*|1|The roof went the night of the Quake. The sap doesn’t know that. It’s running anyway.
 NA|*|2|Next it wants {need}. I’d help, but I’m holding the bucket.
 NA|*|3|Better. Drip’s slower. I’ve started counting it, which is no way to live.
 NA|*|4|Done. All of Maplewold smells of syrup and nobody is complaining. I’ve checked.

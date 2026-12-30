@@ -153,7 +153,7 @@ const TALK_LINES_MEND = [
     'Cheerful' => ['before' => 'We’ve got a skylight now! It’s the whole roof!', 'after' => 'I miss the skylight a bit. I don’t miss the sky getting in.'],
     'Grumpy' => ['before' => 'It’s broken. I’ve looked at it. It’s still broken.', 'after' => 'It’s fixed. I keep walking over to be annoyed by it, and then I’ve had the walk for nothing.'],
     'Dreamy' => ['before' => 'If you squint, it’s all still there. I squint quite a lot.', 'after' => 'I opened my eyes all the way this morning. It looks just like when I squinted.'],
-    'Chatty' => ['before' => 'We don’t talk about the Shrug. I’ve been not talking about it all morning, to everyone.', 'after' => 'There’s people coming past now, and they’ve all got news, and some of it isn’t even mine!'],
+    'Chatty' => ['before' => 'We don’t talk about the Quake. I’ve been not talking about it all morning, to everyone.', 'after' => 'There’s people coming past now, and they’ve all got news, and some of it isn’t even mine!'],
     'Shy' => ['before' => 'It’s easier with fewer people. That’s what I thought it would be.', 'after' => 'Somebody new said hello. I said it back. Out loud, I think.'],
     'Curious' => ['before' => 'Where did all the noise go? It was here. I’ve looked under most things.', 'after' => 'You found the noise! Where was it? Was it all in one place?'],
     'Fussy' => ['before' => 'I dust the rubble on Fridays. One has standards.', 'after' => 'I had nothing to dust on Friday. I sat down. I didn’t care for it. I’ll try again next week.'],

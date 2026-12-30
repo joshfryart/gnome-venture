@@ -10,14 +10,14 @@ low|any|We sweep round the hole. It’s a tidy hole, as holes go.
 low|any|Somebody will fix it, they said. That was years ago. I think they meant you.
 low|any|It was all over before the kettle boiled. The kettle’s fine. It’s more or less everything round the kettle.
 low|Cheerful|Look at it this way: you can see the stars from the kitchen now! And the kitchen from the stars!
-low|Grumpy|The ground shrugged. I shrugged back. That’s as far as it’s got.
+low|Grumpy|The ground bellowed. I bellowed back. That’s as far as it’s got.
 low|Dreamy|There used to be a wall there. I still go round by the door.
 low|Chatty|Everyone on the road has a theory about that roof. None of them involve a hammer.
 low|Shy|It’s… you might want to… not lean on that.
 low|Curious|Is that a trowel? Does it do walls? Has it ever done walls? Would it like to?
 low|Fussy|Mind the rubble. It’s in order. That’s the large, that’s the small, and that’s the sofa.
 low|Generous|It isn’t much, but come in. Well. You are in. That was the front of it.
-low|Sleepy|I slept through the Shrug. I woke up and thought, that’s draughty.
+low|Sleepy|I slept through the Quake. I woke up and thought, that’s draughty.
 low|Proud|Finest ruin on this road. People used to say house.
 low|Eager|I’ve got a hammer! I’ve had it ready for years! I don’t know which end you’d like!
 low|Warm|Sit by me, it’s the dry bit. We take turns at it, and it’s yours.

@@ -1,7 +1,7 @@
 # Under the rubble (rework section 4): what the Clear step of each mend village turns up. Shown in the result, never listed beforehand. Read by includes/mend.php.
 # loc slug | what | one dry line | letter half (page rows only)
 # what: item:slug:qty (into the satchel) · decor:slug (one piece for the yard) · polish:1 (Ffej asleep in a crate: one free Polish) · page:letter-N-a or page:letter-N-b
-# Six letters from before the Shrug, torn in half, two villages each. Half b always changes what half a seemed to say. Whichever is found first is shown alone,
+# Six letters from before the Quake, torn in half, two villages each. Half b always changes what half a seemed to say. Whichever is found first is shown alone,
 # with the torn edge; with both, they are read as one letter. Letter 6 has one half in the first region and one in the last.
 # The line: at most 120 characters. The letter half: at most 220. A half opens or closes in the middle of its sentence on purpose.
 #

@@ -6,7 +6,7 @@ declare(strict_types=1);
  *   book.php?ch=Journey&l=all           every letter so far
  *   book.php?ch=Journey&l=p             how it began: three picture cards, swiped or tapped on
  *   book.php?ch=Journey&l=in|out&j=ID   a letter as pages of large text: a chapter's opening, Wren's page when it is done. The first page has at most 60 words and the way on
- *   book.php?ch=Journey&l=h&j=N         a torn letter from before the Shrug (mend_letters())
+ *   book.php?ch=Journey&l=h&j=N         a torn letter from before the Quake (mend_letters())
  * A finished chapter's &j=ID opens Wren's page (that is where journey_finish() lands). Letters that were opened are kept in stop_prog, 0, 'story:read'.
  * No script: the pages turn with radio buttons. Styles: assets/journey5.css.
  */
@@ -181,7 +181,7 @@ function journey_torn_html(array $u, int $n): string
     $h = mend_letters((int)$u['id'])[$n];
     journey_read_mark((int)$u['id'], 'half:' . $n . ($h['whole'] ? ':2' : ''));
     $text = $h['text'] . ($h['whole'] ? '' : "\n\n[i]The other half is still under somebody’s roof.[/i]");
-    return journey_sheet_html('<img class="scene" src="' . e(url('assets/img/scenes/banner-NA.png')) . '" alt="">', 'From before the Shrug', $h['whole'] ? 'Whole again' : 'Half a letter', journey_reader_pages($text, false), [], [journey_story_url('all'), 'Back to the letters'], false);
+    return journey_sheet_html('<img class="scene" src="' . e(url('assets/img/scenes/banner-NA.png')) . '" alt="">', 'From before the Quake', $h['whole'] ? 'Whole again' : 'Half a letter', journey_reader_pages($text, false), [], [journey_story_url('all'), 'Back to the letters'], false);
 }
 
 /** A letter as pages. The first carries the way on, so nobody has to read the rest; the last letter of all keeps it for its last page. $next = [address, label, keep]. */
@@ -209,9 +209,9 @@ function journey_sheet_html(string $scene, string $small, string $title, array $
 function journey_prologue_cards(): array
 {
     return [
-        ['town', 'The Big Shrug', 'One night the ground shrugged. Roofs came down, bridges sat in their rivers, and every lamp in the Hollow went out. It was nobody’s fault. I looked into that.'],
+        ['town', 'The Big Quake', 'Ages ago something bellowed in the depths, and an earthquake tore through every region. Roofs came down, towns scattered, and every lamp went out.'],
         ['thread', 'The Long Quiet', 'Under every road runs a glowing thread. That night it snapped. Folk stopped visiting, and got used to eating on their own, which is the worst thing I can say.'],
-        ['trowel', 'A clean page', 'This morning a new gnome climbed out of the toadstool, with mud on both knees and a trowel. I have sharpened the pencil, which I admit was hopeful.'],
+        ['trowel', 'A clean page', 'This morning a new gnome woke up in the toadstool, with mud on both knees and a trowel. I have sharpened the pencil, which I admit was hopeful.'],
     ];
 }
 

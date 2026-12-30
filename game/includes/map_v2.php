@@ -348,7 +348,7 @@ function map_positions_v2(): array
         if ($n < 2) continue;
         $ca = $regOf[$nodes[0]] ?? ''; $cb = $regOf[$nodes[$n - 1]] ?? '';
         if (!isset($centre[$ca], $centre[$cb])) continue;
-        $stub = $ca === $cb ? ($W['lost'][$slugOf[$nodes[$n - 1]] ?? ''][0] ?? null) : null;   // a road the Big Shrug cut: town to its last village
+        $stub = $ca === $cb ? ($W['lost'][$slugOf[$nodes[$n - 1]] ?? ''][0] ?? null) : null;   // a road the Big Quake cut: town to its last village
         $poly = $stub ? [$pos[$nodes[0]] ?? $centre[$ca], world2_xy((float)$stub[0], (float)$stub[1])] : ($ca !== $cb ? world2_route($ca, $cb) : null);
         if ($poly === null) $poly = [$pos[$nodes[0]] ?? $centre[$ca], $pos[$nodes[$n - 1]] ?? $centre[$cb]];
         if (!$stub && ($kindOf[$nodes[$n - 1]] ?? '') !== 'market') {   // a dead-end road: it ends where it first comes within 0.85 of the far cavern's floor
@@ -451,7 +451,7 @@ function map2_lamp_shape(bool $lit): string
         . '<path d="M-8 10h16" stroke="#b89b72" stroke-width="3" stroke-linecap="round"/>' . ($lit ? '<path d="M0-4c3 3 3 7 0 9c-3-2-3-6 0-9z" fill="#fff7e6"/>' : '');
 }
 
-const MAPV2_LOST = 'Road lost in the Big Shrug';
+const MAPV2_LOST = 'Road lost in the Big Quake';
 
 /** The broken end of a road into a closed region, drawn round (x, y): tap, Enter or focus shows its line, as on a gate (site.js, mapv2.js). */
 function map2_lost_mark(float $x, float $y, string $village, string $id, float $size): string

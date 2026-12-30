@@ -1207,7 +1207,7 @@ function mend_letter_far(string $code, int $n, string $half): string
     return '';
 }
 
-/** The letters from before the Shrug that the gnome has: number => ['a' => bool, 'b' => bool, 'whole' => bool, 'text']. One half shows its torn edge as dots. */
+/** The letters from before the Quake that the gnome has: number => ['a' => bool, 'b' => bool, 'whole' => bool, 'text']. One half shows its torn edge as dots. */
 function mend_letters(int $uid): array
 {
     require_once __DIR__ . '/stops.php';

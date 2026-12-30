@@ -180,7 +180,7 @@ if (is_file(APP_ROOT . '/includes/area_rebuild.php')) {
     ok('2.9.90: area_rebuild_on 0: the count as before', !str_contains(town_state_count_html($uid, $na), 'rb-count'));
     setg('area_rebuild_on', '1');
 }
-ok('the story line', TOWN_STORY_LINE === 'The town kept one lamp in the window after the Shrug, with a shutter to save the oil.');
+ok('the story line', TOWN_STORY_LINE === 'The town kept one lamp in the window after the Quake, with a shutter to save the oil.');
 $clean(); $fresh();
 ok('Wren\'s arrival line at a Run low town', str_contains(town_wren_html($uid, $na), TOWN_WREN_ARRIVAL) && str_contains(town_wren_html($uid, $na), TOWN_STORY_LINE));
 $latch($home); $meter($others[0], 40); $fresh();
