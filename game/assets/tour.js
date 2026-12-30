@@ -143,14 +143,14 @@
     if (best) best.split(' ').forEach(function (k) { box.classList.add(k); });
   }
   function aim() {
-    var box = strip(), list = [], el;
+    var box = strip(), list = [], el, shut = ['dialog:modal [data-pop-close]', 'dialog:modal .sheetx', 'dialog:modal [data-mend-close]'];
     if (hl && !hl.isConnected) hl = null;
     if (!box) { if (hl) hl.classList.remove('w5hl'); hl = null; return; }
     var fight = document.querySelector('#pfight, .pfboard, .pfdlg[open], .mendfx');
     var card = document.querySelector('.acts [data-done]');   // the garden's Morning round is up: read it first
     box.classList.toggle('w5-hide', !!(fight && fight.getClientRects().length || card && shown(card)));
     try { list = JSON.parse(box.getAttribute('data-targets') || '[]'); } catch (e) { list = []; }
-    el = card && shown(card) ? card : box.classList.contains('w5-here') ? find(list) || find(['dialog:modal [data-pop-close]', 'dialog:modal .sheetx']) : null;   // something else is open: close it first
+    el = card && shown(card) ? card : box.classList.contains('w5-here') ? find(list) || find(shut) : find(shut);   // something else is open: close it first
     var line = box.querySelector('.w5-t');
     if (line && el) { if (!line.dataset.w) line.dataset.w = line.textContent; var say = words || line.dataset.w; if (line.textContent !== say) line.textContent = say; }
     if (el !== hl) { if (hl) hl.classList.remove('w5hl'); hl = el; if (hl) { hl.classList.add('w5hl'); var r = hl.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight - 4) hl.scrollIntoView({ block: 'center' }); } }

@@ -17,13 +17,15 @@ if (tour5_on()) {   // the first 30 minutes: its full-picture scenes live here (
         $do = (string)($_POST['do'] ?? '');
         if ($do === 'skip') { tour_skip($uid); redirect('here.php'); }
         $key = tour5_key($step);
+        if ($do === 'next' && in_array($_POST['k'] ?? '', ['lost', 'tired'], true) && TOUR5[$key][0] !== 'scene') redirect(tour5_unsnag($uid, $key));
         if ($do === 'next' && $key !== '' && $key === (string)($_POST['k'] ?? '')) redirect(tour5_press($uid, $key, (string)($_POST['pick'] ?? '')));
         redirect('tour.php');
     }
     if ($step > 0) $step = tour_settle($uid, $step);
     $key = tour5_key($step);
     if ($key === '') redirect('here.php');
-    if (TOUR5[$key][0] !== 'scene' && tour5_link($key) !== 'tour.php') redirect(tour5_link($key));
+    if ($snag = tour5_snag($uid, $key)) $key = $snag;
+    elseif (TOUR5[$key][0] !== 'scene' && tour5_link($key) !== 'tour.php') redirect(tour5_link($key));
     $s = tour5_scene($uid, $key);
     $img = fn(string $f, string $cls, string $alt = ''): string => '<img class="' . $cls . '" src="' . e(url($f)) . '" alt="' . e($alt) . '">';
     $GLOBALS['t5_scene'] = true;  unset($_SESSION['t5_show']);

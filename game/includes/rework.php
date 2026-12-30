@@ -150,7 +150,7 @@ const RW_APP_SETTINGS = [
     'xp_curve_base' => '50', 'xp_curve_line' => '25', 'xp_curve_square' => '3', 'max_level' => '100',
     'starting_coins' => '100', 'max_energy' => '31', 'energy_per_level' => '1', 'energy_regen_amount' => '0', 'trickle_energy_cap_pct' => '0',
     'season_epoch' => '2026-01-05',   // spring day 1 on a Monday, so week keys turn every 7th sleep
-    'starter_items' => 'radish-seed:6,lettuce-seed:3,carrot-seed:3,worn-trowel:1,tin-watering-can:1,foraging-knife:1,plain-compost:2',
+    'starter_items' => 'radish-seed:6,lettuce-seed:3,carrot-seed:3,pea-seed:3,worn-trowel:1,tin-watering-can:1,foraging-knife:1,plain-compost:2',
     'home_seed_qty' => '0', 'start_region' => 'NA', 'repair_min_level' => '1', 'ruins_assigned' => '1', 'first_week_on' => '0',
     'ppal_party' => '1', 'ppal_boons' => '1', 'pfight_statpieces' => '1', 'pz_barrel_open' => '1', 'pz_beds_open' => '1',
     'catfish_open' => '1', 'catfish_pet_shops_open' => '0', 'goals_on' => '0', 'friend_gifts_on' => '0', 'pmentor_on' => '0', 'social169_water_on' => '0',

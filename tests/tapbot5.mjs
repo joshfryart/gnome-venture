@@ -3,8 +3,10 @@
 //   node tests/tapbot5.mjs <port> [844x390] [shots folder]
 // It says how many taps each step took and complains about: a glowing thing that is covered or off the screen, a tap that changes nothing, page and script errors.
 // One run lasts at most TAPBOT_SECS (55); run it again to go on from the same save. Exit 0 = the tour is over, 1 = stuck, 2 = out of time.
+// TAPBOT_WANDER=7 (any number) makes it a curious person: now and then it taps other rail tiles and buttons, goes back, reloads, shuts and opens the app, or turns the phone.
+// TAPBOT_KEEP='<folder>/save/data/game.sqlite|<other folder>' keeps the save of every step it reaches, to go back to.
 // Needs the phone browser of /home/claude/pw/gv.mjs (or GV_PW = another file with the same open()).
-import { mkdirSync } from 'fs';
+import { mkdirSync, copyFileSync, existsSync } from 'fs';
 const { open } = await import(process.env.GV_PW || '/home/claude/pw/gv.mjs');
 const [port, size = '844x390', dir = ''] = process.argv.slice(2);
 if (!port) { console.log('node tests/tapbot5.mjs <port> [WxH] [shots folder]'); process.exit(1); }
@@ -13,6 +15,7 @@ if (dir) mkdirSync(dir, { recursive: true });
 const g = await open(+port, { w, h }), p = g.page, nap = ms => p.waitForTimeout(ms), cdp = await g.c.newCDPSession(p);
 const taps = {}, bad = new Set(), order = []; let shot = Date.now() % 1e8, last = '', same = 0;
 const snap = async n => { if (dir) await p.screenshot({ path: `${dir}/${shot++}-${n}.png` }).catch(() => {}); };
+const [db, keepIn] = (process.env.TAPBOT_KEEP || '').split('|'), keep = k => { if (keepIn) { mkdirSync(keepIn, { recursive: true }); for (const x of ['', '-wal']) if (existsSync(db + x)) copyFileSync(db + x, `${keepIn}/${k}.sqlite${x}`); } };
 const say = s => { if (!bad.has(s)) { bad.add(s); console.log('  ! ' + s); } };
 
 /** What a finger would go for now: { k: step, what, x, y, over: what covers it, sig: how the screen looks }. */
@@ -62,12 +65,34 @@ async function drag() {
   await ev('touchEnd'); return true;
 }
 
+/* A curious person: off the path and back. The same number gives the same mood, not the same run (the screens differ). */
+let seed = +(process.env.TAPBOT_WANDER || 0); const wander = !!seed, dice = n => { seed = (seed * 1103515245 + 12345 + Date.now() % 97) % 2147483648; return Math.floor(seed / 65536) % n; };
+const oddTap = async sel => {
+  const all = await p.evaluate(s => [...document.querySelectorAll(s)].map(e => { const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, on = document.elementFromPoint(x, y); return on && e.contains(on) && !e.disabled ? { x, y, n: (e.getAttribute('aria-label') || e.innerText || e.className || '').toString().trim().replace(/\s+/g, ' ').slice(0, 34) } : null; }).filter(o => o && !/know my way|start over|new gnome|delete|erase|sign out|log out/i.test(o.n)), sel).catch(() => []);
+  if (!all.length) return 'nothing'; const o = all[dice(all.length)]; await p.touchscreen.tap(o.x, o.y).catch(() => {}); return o.n;
+};
+async function roam() {
+  const at = [];
+  for (let i = 0, n = 1 + dice(4); i < n; i++) {
+    const m = dice(10);
+    if (m < 3) at.push('tile ' + await oddTap('#dockroot a, #dockroot button'));
+    else if (m < 7) at.push('tap ' + await oddTap('main a, main button, main summary, .bed, dialog[open] button, dialog[open] a'));
+    else if (m === 7) { at.push('back'); await p.goBack({ timeout: 4000 }).catch(() => {}); }
+    else if (m === 8) { const v = p.viewportSize(); at.push('turn the phone'); await p.setViewportSize({ width: v.height, height: v.width }); }
+    else { at.push(dice(2) ? 'reopen' : 'reload'); await (at.at(-1) === 'reload' ? p.reload() : p.goto(g.base + '/app-enter')).catch(() => {}); }
+    await nap(500); await p.waitForLoadState('load', { timeout: 5000 }).catch(() => {});
+    if (!p.url().startsWith(g.base) || await p.evaluate(() => /Fatal error|Uncaught|Whoops/.test(document.body?.innerText || '')).catch(() => false)) { say('broken page after ' + at.join(', ') + ': ' + p.url()); await snap('broken'); await p.goto(g.base + '/app-enter'); }
+  }
+  console.log('     ~ ' + at.join(' | ') + '  -> ' + p.url().slice(g.base.length));
+}
+
 let code = 2, idle = 0, began = false;
 while (left() > 0) {
+  if (wander && began && dice(5) === 0) { await roam(); idle = 0; same = 0; }
   const o = await look();
-  if (o.k && o.k !== last) { console.log(`${String(Math.round((Date.now() - t0) / 1000)).padStart(3)}s ${o.k}`); last = o.k; order.push(o.k); same = 0; await nap(500); await snap(o.k); began = true; continue; }
+  if (o.k && o.k !== last) { console.log(`${String(Math.round((Date.now() - t0) / 1000)).padStart(3)}s ${o.k}`); last = o.k; order.push(o.k); same = 0; keep(o.k); await nap(500); await snap(o.k); began = true; continue; }
   if (o.wait) {
-    if (o.k === '' && began && !o.moving && !/tour|welcome/.test(p.url())) { if (++idle > 3) { code = 0; break; } }
+    if (o.k === '' && began && !o.moving && !/tour|welcome/.test(p.url())) { if (++idle > 6) { code = 0; break; } }
     else if (o.fight) { if (await p.$('.pff-go[data-act=skip]')) await p.locator('.pff-go[data-act=skip]').tap({ timeout: 800, force: true }).catch(() => {}); }
     else if (++idle > 25) { say(`${o.k}: nothing glows on ${p.url().slice(g.base.length)}`); await snap('stuck'); code = 1; break; }
     await nap(300); continue;
