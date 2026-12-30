@@ -11,7 +11,7 @@ function mbk_folk(array $u, array $a): array
     $parts = array_merge(R5, ['HUB']);
     $part = in_array($a['s'], $parts, true) ? $a['s'] : mbk_here_code($u);
     [$prev, $next] = mbk_around($parts, $part);
-    $sp = $part === 'HUB' ? mbk_folk_hub($u) : mbk_folk_region($u, $part);
+    $sp = $part === 'HUB' ? mbk_folk_hub($u, max(1, (int)$a['p'])) : mbk_folk_region($u, $part);
     return $sp + ['prev' => $prev !== '' ? mbk_url('folk', ['s' => $prev]) : '', 'next' => $next !== '' ? mbk_url('folk', ['s' => $next]) : ''];
 }
 
@@ -66,14 +66,21 @@ function mbk_folk_region(array $u, string $code): array
             . mbk_btn(mbk_url('folk', ['s' => 'HUB']), 'Mossbottom folk', 'q')];
 }
 
-function mbk_folk_hub(array $u): array
+const MBK_FACES = 12;   // faces on a page of the Mossbottom folk: 4 x 3
+
+function mbk_folk_hub(array $u, int $p): array
 {
-    $uid = (int)$u['id'];
     $folk = mbk_folk_all()['HUB'];
-    $tiles = mbk_folk_tiles($uid, $folk);
+    $tiles = mbk_folk_tiles((int)$u['id'], $folk);
     $met = count(array_filter($tiles, fn(array $t): bool => $t['st'] === 2));
-    $half = (int)min(MBK_PER, ceil(count($tiles) / 2));
-    return ['l' => mbk_head('Mossbottom folk', $met . ' of ' . count($folk) . ' met') . mbk_tiles(array_slice($tiles, 0, $half), 'four'), 'r' => mbk_head('And the rest of them') . mbk_tiles(array_slice($tiles, $half, MBK_PER), 'four')];
+    $spreads = max(1, (int)ceil(count($tiles) / (2 * MBK_FACES)));
+    $p = min($p, $spreads);
+    [$left, $right] = array_chunk(array_slice($tiles, ($p - 1) * 2 * MBK_FACES, 2 * MBK_FACES), MBK_FACES) + [[], []];
+    $out = ['l' => mbk_head('Mossbottom folk', $met . ' of ' . count($folk) . ' met') . mbk_tiles($left, 'four'),
+        'r' => $right ? mbk_head($spreads > 1 ? 'Page ' . $p . ' of ' . $spreads : 'And the rest of them') . mbk_tiles($right, 'four') : mbk_head('Room for more')];
+    if ($p > 1) $out['prev'] = mbk_url('folk', ['s' => 'HUB', 'p' => $p - 1]);
+    if ($p < $spreads) $out['next'] = mbk_url('folk', ['s' => 'HUB', 'p' => $p + 1]);
+    return $out;
 }
 
 function mbk_folk_entry(array $u, array $n): array

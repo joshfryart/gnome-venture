@@ -124,7 +124,7 @@ function sh_bag_entries(array $u, array $items, string $hid): array
             $acts[] = '<a class="btn" href="' . e(url('garden.php')) . '">🪴 ' . (rw_fn('g5_on') && g5_on() ? 'Feed a bed' : 'Pour on a garden square') . '</a>';
         }
         foreach (array_merge(sights5_satchel_acts($i, $hid), sights6_satchel_acts($i, $hid, $uid)) as $sa) $acts[] = $sa;   // fifth pass: star chart (file in the Almanac), message bottle (open)
-        if ($i['category'] === 'decor') $acts[] = '<a class="btn" href="' . e(url('yard.php')) . '">✏️ Place it in your yard</a>';
+        if ($i['category'] === 'decor') $acts[] = '<a class="btn" href="' . e(url('yard.php')) . '">✏️ ' . (rw_on() ? 'Put it in the garden' : 'Place it in your yard') . '</a>';
         if ($i['category'] === 'guide') {
             $acts[] = sh_bag_form('read', $id, '📗 Read guide', $hid);
             $quick = sh_bag_form('read', $id, '📗 Read', $hid, 'btn small', true);

@@ -523,9 +523,11 @@ function g5_lay_bed(int $plotId, int $uid, int $x, int $y, bool $ready, int $row
 /** Decor cards in the satchel, and the recipe pages that quote them, say what the piece does under these rules. */
 function g5_decor_words(): void
 {
-    foreach (G5_BONUS_WORDS as $k => $new) {
-        q("UPDATE items SET description = REPLACE(description, ?, ?) WHERE category = 'decor'", [YARD_BONUSES[$k][3], $new]);
-        q("UPDATE encyclopedia_entries SET body = REPLACE(body, ?, ?) WHERE unlock_key LIKE 'recipe:%'", [YARD_BONUSES[$k][3], $new]);
+    $words = ['Place it in your yard with the yard designer.' => 'Put it in your garden with Build.'];
+    foreach (G5_BONUS_WORDS as $k => $new) $words[YARD_BONUSES[$k][3]] = $new;
+    foreach ($words as $old => $new) {
+        q("UPDATE items SET description = REPLACE(description, ?, ?) WHERE category = 'decor'", [$old, $new]);
+        q("UPDATE encyclopedia_entries SET body = REPLACE(body, ?, ?) WHERE unlock_key LIKE 'recipe:%'", [$old, $new]);
     }
 }
 

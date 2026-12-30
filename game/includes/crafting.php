@@ -197,7 +197,7 @@ function workshop_need(int $uid, array $need): array
     static $tools = null;
     $tools ??= array_flip(q("SELECT slug FROM items WHERE category = 'tool'")->fetchAll(PDO::FETCH_COLUMN));
     if (!array_intersect_key($need, $tools) || !mended_workshop($uid)) return $need;
-    foreach ($need as $slug => $n) if (!isset($tools[$slug])) $need[$slug] = max(1, (int)ceil($n * 0.75));
+    foreach ($need as $slug => $n) if (!isset($tools[$slug])) $need[$slug] = max(1, $n - (int)ceil($n / 4));
     return $need;
 }
 

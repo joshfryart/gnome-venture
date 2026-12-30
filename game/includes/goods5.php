@@ -43,6 +43,8 @@ const GOODS5_TOOL = [
     'soil-probe' => 'A long steel probe with a dial. The dial goes up to eleven.',
 ];
 
+const GOODS5_CLOVER = 'A low clover that wakes tired soil up again. Bees adore it.';
+
 /** Tools that cost more than their piece is worth: slug => Petals. */
 const GOODS5_PRICE = ['broadfork' => 60, 'soil-test-kit' => 60];
 
@@ -81,6 +83,8 @@ function goods5_finish(): void
             q('UPDATE items SET base_price = ? WHERE slug = ?', [$p, $slug]);
             q('UPDATE shop_stock SET price_min = ?, price_max = ?, current_price = ? WHERE item_id IN (SELECT id FROM items WHERE slug = ?)', [$p, $p, $p, $slug]);
         }
+        q("UPDATE plants SET description = ? WHERE slug = 'white-clover'", [GOODS5_CLOVER]);
+        q("UPDATE encyclopedia_entries SET body = ? WHERE unlock_key = 'plant:white-clover'", [GOODS5_CLOVER . "\n\nIt is dug in, not picked, and heals the bed."]);
         goods5_drop_guides();
     });
 }
