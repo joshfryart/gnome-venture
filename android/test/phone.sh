@@ -5,6 +5,7 @@ part() { STEP=$1; echo "== $1 ($((SECONDS / 60)) min $((SECONDS % 60)) s)"; }
 stop() { bad "$1"; exit 1; }
 at_end() {
   local code=$?; trap '' TERM; trap - EXIT
+  kill -0 "${EMU:-0}" 2>/dev/null || { echo "NOTE the emulator program itself crashed"; touch "$OUT/emulator-died"; tail -30 "$OUT/emulator.txt"; }
   timeout 20 adb logcat -d > "$OUT/logcat.txt" 2>/dev/null; timeout 10 adb emu kill >/dev/null 2>&1
   [ -s "$FAILS" ] || [ $code = 0 ] || echo "at \"$STEP\": the script ended early, code $code" >> "$FAILS"
   echo; echo "== RESULT after $((SECONDS / 60)) min $((SECONDS % 60)) s: $([ -s "$FAILS" ] && echo "$(wc -l < "$FAILS") problem(s)" || echo "all good")"
@@ -16,7 +17,7 @@ IMG="system-images;android-34;google_apis;x86_64"
 yes | sdkmanager --licenses >/dev/null 2>&1; sdkmanager --install "$IMG" emulator platform-tools >/dev/null || exit 1
 echo no | avdmanager create avd -n t -k "$IMG" -d pixel_6 --force >/dev/null || exit 1
 printf 'hw.ramSize=4096\nhw.cpu.ncore=4\ndisk.dataPartition.size=6G\n' >> "$ANDROID_AVD_HOME/t.avd/config.ini" || exit 1
-"$ANDROID_HOME/emulator/emulator" -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on >"$OUT/emulator.txt" 2>&1 &
+"$ANDROID_HOME/emulator/emulator" -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu ${GV_GPU:-swiftshader_indirect} -accel on >"$OUT/emulator.txt" 2>&1 & EMU=$!
 timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done' || { tail "$OUT/emulator.txt"; exit 1; }
 # A fresh phone updates Google Play services within minutes, and Android then closes every app that has borrowed a font from it, web pages' process owners
 # included (exit reason DEPENDENCY DIED, seen twice on 2026-12-29). moves.sh tests being closed halfway on purpose, so keep the accident out of every other step.

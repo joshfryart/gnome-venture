@@ -133,7 +133,7 @@ function market176_almanac(): void
 function upgrade_100_market(): void
 {
     if (setting('market100') === '1') return;
-    foreach (MARKET_ALMANAC as $title => [$sort, $body]) {
+    foreach (rw_on() ? [] : MARKET_ALMANAC as $title => [$sort, $body]) {   // the Mending Book has its own page on orders
         if (q_val("SELECT 1 FROM encyclopedia_entries WHERE chapter = 'General' AND title = ?", [$title])) continue;
         $eid = db_insert('encyclopedia_entries', ['chapter' => 'General', 'category' => 'Getting started', 'title' => $title, 'body' => $body, 'unlock_key' => 'start', 'hint' => '', 'sort_order' => $sort]);
         foreach (q("SELECT DISTINCT ue.user_id FROM user_encyclopedia ue JOIN encyclopedia_entries e ON e.id = ue.entry_id WHERE e.unlock_key = 'start'")->fetchAll(PDO::FETCH_COLUMN) as $uid) {

@@ -56,8 +56,8 @@ $kindIcons = ['village' => '🏡', 'haven' => '🏕️', 'wonder' => '✨', 'lai
 <?= $peek ? '' : gnav_tools_html($u, 'here.php', !$gate) ?>
 <?= $peek ? rw_hook('here_extra', '', $u, $node) : '' ?>
 <?php if (!$gate): ?><p class="heretools">
-  <a class="btn alt" href="<?= e(url($peek ? 'town.php?hub=1' : 'town.php')) ?>"><?= in_array($node['kind'], ['market', 'hub'], true) ? '🏘️ Town square' : '🪧 This place (list)' ?></a>
-  <a class="btn alt" href="<?= e(url('world.php')) ?>">🌍 World map</a>
+<?php $sq = in_array($node['kind'], ['market', 'hub'], true); if ($sq || !rw_on()): ?>  <a class="btn alt" href="<?= e(url($peek ? 'town.php?hub=1' : 'town.php')) ?>"><?= $sq ? '🏘️ Town square' : '🪧 This place (list)' ?></a>
+<?php endif; ?>  <a class="btn alt" href="<?= e(url('world.php')) ?>">🌍 World map</a>
   <a class="btn alt" href="<?= e(url('villagers.php')) ?>">👥 Villagers</a>
 </p><?php endif; ?>
 </div>

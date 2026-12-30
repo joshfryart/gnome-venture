@@ -138,15 +138,15 @@ const PFB_ABIL = [
     'grows-twin' => ['E', 'plant', 1, ['gcap' => 2], 'Twin growth', 'After its turn a Bramble grows beside its piece (up to 2 of its own)'],
     'venom-trail' => ['E', 'reptile', 0, [], 'Venom trail', 'Where its piece leaves is venom 2 rounds; a piece there costs 3% health a round'],
     'venom-long' => ['E', 'reptile', 1, ['vrnds' => 3, 'vpoison' => 1], 'Long venom', 'Where its piece leaves is venom 3 rounds; a piece there costs 1.5% health each'],
-    'two-turns' => ['E', 'boss', 0, [], 'Two turns', 'It also shows the piece it plays next round; that piece is forced'],
+    'two-turns' => ['E', 'boss', 0, [], 'Two turns', 'You also see the piece it plays the turn after'],
     'drain1' => ['N', 'drain', 1, ['pct' => 0.25], 'Drain', 'A hit that lands gives it some Temper back'],
     'drain2' => ['N', 'drain', 2, ['pct' => 0.5], 'Drain', 'A hit that lands gives it a lot of Temper back'],
     'plated1' => ['N', 'plated', 1, ['pct' => 0.03], 'Plated', 'Starts each turn with some guard'],
     'plated2' => ['N', 'plated', 2, ['pct' => 0.05], 'Plated', 'Starts each turn with a good deal of guard'],
     'enrage1' => ['N', 'enrage', 1, ['at' => 0.5, 'mult' => 1.15], 'Enrage', 'Past half its Temper, its Hurt hits 15% harder'],
     'enrage2' => ['N', 'enrage', 2, ['at' => 0.4, 'mult' => 1.25], 'Enrage', 'Once 40% of its Temper is gone, its Hurt hits 25% harder'],
-    'wary1' => ['N', 'wary', 1, ['mult' => 0.85], 'Wary', 'Your Charm fills 15% less'],
-    'wary2' => ['N', 'wary', 2, ['mult' => 0.75], 'Wary', 'Your Charm fills 25% less'],
+    'wary1' => ['N', 'wary', 1, ['mult' => 0.85], 'Wary', 'Your Charm lowers its Temper 15% less'],
+    'wary2' => ['N', 'wary', 2, ['mult' => 0.75], 'Wary', 'Your Charm lowers its Temper 25% less'],
     'toughhide1' => ['N', 'toughhide', 1, ['cut' => 2], 'Tough hide', 'Your first Hurt each turn is 16% weaker'],
     'toughhide2' => ['N', 'toughhide', 2, ['cut' => 3], 'Tough hide', 'Your first Hurt each turn is 24% weaker'],
     'ambush1' => ['N', 'ambush', 1, ['mult' => 1.4, 'pierce' => 0], 'Ambush', 'Its first hit of the fight is 40% harder'],
@@ -370,7 +370,7 @@ const PFB_KIND_TEXT = [
     'water' => ['Current', 'After its piece lands, one of your pieces touching it slides a cell away, if that cell is free.'],
     'plant' => ['Grows', 'After its turn it grows a Bramble beside its piece (one of its own at a time). Whoever chains the Bramble fires it.'],
     'reptile' => ['Venom trail', 'When one of its pieces leaves the board, that cell is venom for 2 turns. A piece of yours put there poisons you (3% of your health a round, 2 rounds).'],
-    'boss' => ['Two turns', 'It also shows the piece it will play next round. That piece is forced; its cell is chosen then.'],
+    'boss' => ['Two turns', 'You also see the piece it plays the turn after.'],
 ];
 /** The class rule of THIS fight ('' when the switch is off or an old state has none). */
 function pfb_kind(array $s): string { return pfb_v1r($s, 'kinds') === 1 ? (string)($s['foe']['kind'] ?? '') : ''; }

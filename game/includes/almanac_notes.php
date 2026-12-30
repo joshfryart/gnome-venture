@@ -168,7 +168,7 @@ const ALMANAC_HOWTO = [
         . "[*]⭐ [b]master[/b] a single crop by harvesting it again and again: that one crop counts as studied.[/list]"],
     'Knowledge & mastery' => ['Getting started', 5,
         "Each harvest teaches you more about a plant (Lore helps). The 📝 notes on its Almanac page show how many more harvests you need.\n\n"
-        . "At full knowledge you've [b]mastered[/b] it ⭐. A mastered crop counts as studied even without its region’s guide, and masters can raise saplings to sell or give to other players."],
+        . "At full knowledge you've [b]mastered[/b] it ⭐. A mastered crop counts as studied even without its region’s guide, and masters can raise saplings to sell or give away."],
     'Wren’s Journey' => ['Getting started', 20,
         "Wren is finishing her teacher Tansy’s field guide to the Hollow, and she needs your help. Every region has a chapter, which starts the first time you arrive there.\n\n"
         . "[list][*]⬜ First get to know the place: reach it, harvest a few of its staple crops, befriend a local, find a hidden place.\n"

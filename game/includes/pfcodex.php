@@ -217,7 +217,7 @@ function pfcx_sheet(array $c, int $st, array $seen, string $size = 'all', ?array
     $h .= '<span class="cx-st">' . ($st > 1 ? 'Beaten' : ($st ? 'Met' : 'Not met yet')) . '</span></div></div></div>';
     $where = [];
     foreach (array_filter(array_map('trim', explode(',', (string)$c['lands']))) as $l) if ($l !== 'any') $where[] = pfcx_human($l);
-    foreach ((array)$c['regions'] as $rg) if ($rg !== '*') $where[] = pfcx_human((string)$rg);
+    foreach ((array)$c['regions'] as $rg) if ($rg !== '*') $where[] = preg_match('/^[A-Z]{2,3}$/', (string)$rg) && function_exists('mend_region_name') ? mend_region_name((string)$rg) : pfcx_human((string)$rg);
     $h .= '<h4>Where to look</h4><p class="cx-where">' . ($where ? implode('', array_map(fn($w) => '<span>' . e($w) . '</span>', array_values(array_unique($where)))) : '<span>Almost anywhere</span>') . '</p>';
     $h .= '<h4>About</h4>' . ($st > 1 ? '<p class="cx-desc">' . e((string)$c['desc']) . '</p>' : '<p class="cx-lock">Win a fight against it to learn what it is.</p>');
     if ($st > 1) {   // what it does, in plain words: its class rule (or that rule's variant) and its own abilities, the same texts the fight shows

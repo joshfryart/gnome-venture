@@ -42,9 +42,10 @@ export async function play({ js, cmd, shot, until, secs, pictures = {} }) {
     for (let i = 1; i < pts.length; i++) for (let s = 1; s <= 4; s++) { await ev('touchMove', [0, 1].map(n => pts[i - 1][n] + (pts[i][n] - pts[i - 1][n]) * s / 4)); await sleep(12); }
     await ev('touchEnd');
   };
-  let sig = '', same = 0, moves = 0;
+  let sig = '', same = 0, moves = 0, lost = 0;
   while (Date.now() < end) {
-    const o = await js(LOOK).catch(() => ({ wait: 1 }));   // between two pages
+    const o = await js(LOOK).then(v => (lost = 0, v)).catch(() => (lost++, { wait: 1 }));   // between two pages
+    if (lost > 80) { r.stuck = `the phone stopped answering at "${r.at}"`; return r; }
     if (o.k && o.k !== r.at) { r.at = o.k; r.steps++; r.words.push(o.k); if (o.k === until) return r; await sleep(300); if (pictures[o.k] && o.k !== 'fight') await shot(pictures[o.k]); continue; }
     if (o.fight) r.fight = true;
     if (o.wait) { await js(`document.querySelector('.pff-go[data-act=skip]')?.click()`).catch(() => {}); await sleep(250); continue; }

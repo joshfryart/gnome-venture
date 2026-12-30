@@ -202,7 +202,7 @@ function dock_menus(array $u, string $page): array
     $garden = dock_garden_ready($u);
     $keys = ['You' => 'you', 'Hobbies' => 'hobby', 'Out & about' => 'out', 'Together' => 'tog'];
     if ($five) $keys = array_combine(array_column(DOCK_RAIL_MENUS, 0), array_keys(DOCK_RAIL_MENUS));
-    $mk = function (string $file, string $label, string $slug, string $badge) use ($cur, $road, $garden): array {
+    $mk = function (string $file, string $label, string $slug, string $badge) use ($cur, $road, $garden, $five): array {
         $why = '';
         $icon = DOCK_SLUG_ICON[$slug] ?? '';
         if ($road) {

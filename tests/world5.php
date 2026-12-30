@@ -67,7 +67,7 @@ function check_world(string $when, callable $n, callable $col): void
     foreach ($closed as $name) if ($n("SELECT COUNT(*) FROM encyclopedia_entries WHERE chapter IN ('Villages', 'Landmarks', 'Regions', 'Towns') AND (category = ? OR title LIKE ? OR body LIKE ?)", [$name, "%$name%", "%[b]In:[/b] $name%"])) $named[] = "almanac: $name";
     ok('no closed name in places, roads, towns, shops, prizes or their pages', !$named, implode('; ', $named));
     ok('no old chapter, no medal of a closed region', !$n('SELECT COUNT(*) FROM quest_chapters WHERE engine = 0')
-        && $n("SELECT COUNT(*) FROM almanac_milestones WHERE unlock_key LIKE 'region:%:%'") === 15);
+        && (setting('almanac5_v') ? !$n("SELECT COUNT(*) FROM almanac_milestones WHERE unlock_key LIKE 'region:%:%'") : $n("SELECT COUNT(*) FROM almanac_milestones WHERE unlock_key LIKE 'region:%:%'") === 15));   // the Mending Book, once opened, has goals in their place
     ok('no pet shop, and nobody in one', !$n("SELECT COUNT(*) FROM shops WHERE shop_type = 'pets'") && !$n("SELECT COUNT(*) FROM npcs WHERE active = 1 AND slug IN ('coral-pennyfeather', 'abuela-quilla')"));
     ok('the travellers and the leads are about', $n("SELECT COUNT(*) FROM npcs WHERE active = 1 AND slug IN " . world5_in(array_merge(array_values(R5_LEAD), ['tobias-trundle', 'lyra-fiddlewing', 'old-twigg']))) === 8);
 

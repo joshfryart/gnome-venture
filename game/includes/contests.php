@@ -159,7 +159,8 @@ function show_measure(int $uid, array $t, array $p, array $u): ?string
     if ($crop !== show_crop()) return null;
     [$name, , $base] = SHOW_CROPS[$crop];
     $need = (string)($p['nutrient'] ?? '');
-    $q = 0.55 + 0.30 * clamp100((int)$t['fertility']) / 100
+    if (rw_on() && function_exists('g5_hearts')) $q = 0.85 + 0.12 * min(5, max(0, g5_hearts($t))) + random_int(0, 250) / 1000 + 0.01 * max(0, eff_mod($u, 'luck'));   // soil hearts are the whole soil story now
+    else $q = 0.55 + 0.30 * clamp100((int)$t['fertility']) / 100
         + 0.25 * (isset(NUTRIENTS[$need]) ? clamp100((int)($t[$need] ?? 50)) : 50) / 100
         + 0.20 * clamp100((int)$t['soil_life']) / 100
         + 0.05 * max(0, grade_index($t), care_stars($t) * 0.6)   // v0.8.7: soil care stars count a little
