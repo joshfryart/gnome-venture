@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * Maps (v0.7.38): a drawn world map of the 14 regions with their roads, a region panel listing its town, roads and
+ * Maps (v0.7.38): a drawn world map of the regions with their roads, a region panel listing its town, roads and
  * the places you've found, and a journey map for walks and exploring. All inline SVG (no images, no inline styles:
  * colours are SVG attributes, which the security policy allows).
  */
@@ -16,13 +16,10 @@ require_once __DIR__ . '/stop_mark_flags.php';   // lasting marks s6b: Cartograp
 require_once __DIR__ . '/map_v2.php';   // 2.8.93: Map v2 (setting map_v2_open, off by default)
 require_once __DIR__ . '/maps_myc.php';   // v1.6.0: mycelium maps (map_style: fallback style when a map picture is missing; classic keeps the functions below)
 
-// Region code => [x, y, land colour, blob radius] on a 1000 × 560 map, roughly where they sit on Earth.
+// Region code => [x, y, land colour, blob radius] on a 1000 × 560 map: the five regions. The same codes as data/world_v2_layout.json (world2_layout()).
 const REGION_MAP = [
-    'NA'   => [215, 140, '#8fbf6a', 70], 'CA'  => [190, 262, '#cdb65c', 38], 'CB'  => [318, 238, '#74c6b4', 30, 't'],
-    'SA'   => [305, 390, '#4f9a4a', 62], 'NWE' => [462, 112, '#9cc58a', 42], 'SE'  => [505, 195, '#d8c27a', 36],
-    'EE'   => [612, 105, '#b8c98a', 48], 'MENA' => [560, 245, '#e2c48a', 52], 'WCA' => [490, 315, '#5f9e48', 44],
-    'ESA'  => [590, 395, '#c8b062', 50], 'CSA' => [700, 225, '#c79a62', 58], 'EA'  => [830, 170, '#e8a9bb', 55],
-    'SEA'  => [800, 300, '#57a07a', 44], 'OC'  => [885, 440, '#e6c27a', 52],
+    'NA' => [215, 140, '#8fbf6a', 70], 'NWE' => [462, 112, '#9cc58a', 42], 'CA' => [190, 262, '#cdb65c', 38],
+    'CB' => [318, 238, '#74c6b4', 30, 't'], 'SA' => [305, 390, '#4f9a4a', 62],
 ];
 const HUB_MAP = [395, 470];   // Mossbottom: a little mushroom island, reachable from anywhere
 
@@ -407,7 +404,7 @@ function world_map_svg(array $u, ?int $sel = null): string
         $ny = $top ? -$r - 10 : 26;
         $lv = map_text(!$open && $min <= $lvl ? '🥾 not yet visited' : ($open ? '' : '🔒 ') . 'Lv ' . $min, $top ? $ny - 17 : $ny + 17, 12, ['fill' => $min > $lvl ? '#9b2c1f' : '#3c5a2a']);
         $svg .= '<a class="region" href="' . e(url('world.php?tab=map&r=' . $rid . '#regionmap')) . '" aria-label="' . e($reg['gnomish_name']) . '">'   // v0.9.3: opens the region's own zoom map
-            . '<title>' . e($reg['gnomish_name'] . ' (' . $reg['real_name'] . ')') . '</title>'
+            . '<title>' . e($reg['gnomish_name']) . '</title>'
             . '<circle class="hit" cx="' . $x . '" cy="' . $y . '" r="' . ($r + 14) . '" fill="#ffffff" fill-opacity="0"/>'
             . '<circle cx="' . $x . '" cy="' . $y . '" r="' . ($r + 6) . '" fill="#ffffff" fill-opacity="' . ($isSel ? '0.35' : '0') . '" stroke="' . ($isSel ? '#d9a520' : 'none') . '" stroke-width="4" vector-effect="non-scaling-stroke"/>'
             . (isset($GLOBALS['gv_seek_regions'][$rid]) ? '<circle class="seekglow" cx="' . $x . '" cy="' . $y . '" r="' . ($r + 12) . '" fill="#7bc96f" fill-opacity="0.18" stroke="#3f9a35" stroke-width="3" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"/>' : '')   // v0.7.97: seeking
@@ -806,6 +803,7 @@ function region_map_svg(array $u, int $regionId, int $selId = 0, bool $focus = f
 function region_nav(array $u, int $sel): string
 {
     $list = all_regions();
+    if (rw_on()) usort($list, fn($a, $b) => rw_tier((string)$a['code']) <=> rw_tier((string)$b['code']));   // play order
     $ids = array_map(fn($r) => (int)$r['id'], $list);
     $at = array_search($sel, $ids, true);
     if ($at === false || !$list) return '';
@@ -825,6 +823,14 @@ function region_nav(array $u, int $sel): string
     return $h . '</nav>';
 }
 
+/** A road's name. One the Big Shrug cut stops at a village: it goes by that village once found, never by the region it once led to. */
+function map_road_name(array $road, array $stops): string
+{
+    $last = end($stops);
+    if (!rw_on() || !$last || $last['kind'] === 'market') return (string)$road['name'];
+    return place_known((int)(current_user()['id'] ?? 0), $last) ? 'The road to ' . (string)$last['name'] : 'The broken road';
+}
+
 /**
  * v0.9.3: a road as a "metro line": a coloured track with a big round stop for every place on it, town to town.
  * Every stop is a link to its "Head to" panel; the stop you're at is filled (🎩), visited stops are solid, new ones hollow (❔).
@@ -835,6 +841,8 @@ function road_board(array $u, array $stops, int $hereId = 0, string $name = '', 
     $uid = (int)$u['id'];
     $n = count($stops);
     if ($name === '') $name = (string)(road_of((int)$stops[min(1, $n - 1)]['id'])['name'] ?? 'The road');
+    $name = map_road_name(['name' => $name], $stops);
+    $cut = rw_on() && $stops[$n - 1]['kind'] !== 'market';
     $mine = array_fill_keys(array_map('intval', q('SELECT village_id FROM plots WHERE user_id = ? AND village_id IS NOT NULL', [$uid])->fetchAll(PDO::FETCH_COLUMN)), true);
     $li = '';
     foreach ($stops as $i => $st) {
@@ -853,7 +861,7 @@ function road_board(array $u, array $stops, int $hereId = 0, string $name = '', 
             . '<span class="mname">' . e($seen ? (string)$st['name'] : '???') . $sub . '</span></' . $tag . '></li>';
     }
     return '<div class="metro l' . (crc32($name) % 6) . '" role="group" aria-label="Road: ' . e($name) . '">'
-        . '<div class="metrohead">🛣️ <b>' . e($name) . '</b> <small class="muted">' . e((string)$stops[0]['name']) . ' ⇄ ' . e((string)$stops[$n - 1]['name']) . '</small></div>'
+        . '<div class="metrohead">🛣️ <b>' . e($name) . '</b> <small class="muted">' . e((string)$stops[0]['name']) . ($cut ? ' · ' . MAPV2_LOST : ' ⇄ ' . e((string)$stops[$n - 1]['name'])) . '</small></div>'
         . '<ol class="metroline">' . $li . '</ol></div>';
 }
 
@@ -867,13 +875,16 @@ function region_panel(array $u, int $regionId): string
     $isHere = (int)($here['region_id'] ?? 0) === $regionId && ($here['kind'] ?? '') !== 'hub';
     $isHome = (int)($u['region_id'] ?? 0) === $regionId;
     $town = q_one("SELECT * FROM locations WHERE region_id = ? AND kind = 'market' ORDER BY id LIMIT 1", [$regionId]);
-    $h = '<div class="box regionpanel" id="region">' . ph_img('banner-' . strtolower((string)$reg['code']), 64, '', 'phbanner') . '<h2>' . e($reg['gnomish_name']) . ' <small class="muted">' . e($reg['real_name']) . '</small></h2>'
+    $h = '<div class="box regionpanel" id="region">' . ph_img('banner-' . strtolower((string)$reg['code']), 64, '', 'phbanner') . '<h2>' . e($reg['gnomish_name']) . '</h2>'
         . '<p class="help">🌦️ ' . e(climate_text($reg)) . '</p><p>'
         . ($isHere ? '🎩 <b>You are here.</b> ' : '')
         . ($isHome ? '🏡 Your home region. ' : '');
     $min = max(1, (int)$reg['min_level']);
-    $h .= '<span class="tag' . ($min > (int)$u['level'] ? ' warn' : '') . '">Recommended level ' . $min . '</span> ';
-    if (!$isHere && !can_fast_travel($u, $regionId)) {   // v0.7.43: walk there once before you can travel straight there
+    $h .= '<span class="tag' . ($min > (int)$u['level'] ? ' warn' : '') . '">' . (rw_on() ? 'Level ' . map2_level_words($reg) : 'Recommended level ' . $min) . '</span> ';
+    if (rw_on() && rw_fn('mend_region_open') && !mend_region_open($uid, (string)$reg['code'])) {
+        $before = (string)q_val('SELECT gnomish_name FROM regions WHERE code = ?', [R5[max(0, rw_tier((string)$reg['code']) - 2)]]);
+        $h .= '<span class="muted">🔒 The road here is dark. It opens when the lamp of ' . e($before) . ' is lit.</span>';
+    } elseif (!$isHere && !can_fast_travel($u, $regionId)) {   // v0.7.43: walk there once before you can travel straight there
         $h .= '<span class="muted">🔒 You haven’t been here yet. Walk the roads from a neighbouring region to reach it'
             . ($min > (int)$u['level'] ? ' (you’re level ' . (int)$u['level'] . ', so go carefully)' : '') . '.</span>';
     } elseif (!$isHere) {
@@ -897,7 +908,7 @@ function region_panel(array $u, int $regionId): string
                 if ($st = q_one('SELECT id, name, slug, kind, landscape, region FROM locations WHERE id = ?', [$id])) $stops[] = $st;
             }
             if ($stops && (int)$stops[0]['id'] !== (int)$town['id']) $stops = array_reverse($stops);   // start from this region's town
-            $h .= road_board($u, $stops, (int)$here['id'], (string)$rd['name'], (string)$reg['gnomish_name']);
+            $h .= road_board($u, $stops, (int)$here['id'], map_road_name($rd, $stops), (string)$reg['gnomish_name']);
         }
     }
     // Off-road places: found ones by name, the rest as a count
