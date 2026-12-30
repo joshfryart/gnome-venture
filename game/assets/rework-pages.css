@@ -1,0 +1,144 @@
+/* The rework's own pages: one header row for every page beside the rail, Home (Today with the Morning card, My Gnome), Settings, the town.
+   Loaded last on every page (RW_ASSETS), so a plain selector is mostly enough; the ones with a body class step over dock.css. */
+
+/* ---- one 44 px header row, sideways: the title and the tabs side by side, always in reach ---- */
+@media (orientation: landscape) and (max-height: 519px) {
+  body.dock-side .rwhome.homepage.hslim.hslim { display: block; }
+  body.dock-side .rwhome > .hstabs { position: sticky; top: 0; z-index: 6; margin: 0 0 8px; min-height: 44px; background: var(--bg); }
+  body.dock-side .rwhome.homepage > .hstabs a { min-height: 42px; padding-block: 2px; font-size: 15px; }
+}
+
+/* ---- Today: the room and the Morning card ---- */
+.rwhome .day2 { display: grid; gap: 10px; }
+.day-room { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start; min-width: 0; }
+.day-room .hs-pic { box-shadow: 0 0 0 2px var(--thread), 0 0 0 4px var(--ol); border: 0; }
+.day-room .hs-tag { font-size: 13px; }
+.day-rest { display: flex; gap: 6px; margin: 0; }
+.day-rest .btn { flex: 1 1 0; min-width: 0; min-height: 48px; margin: 0; padding: 4px 8px; font-size: 16px; white-space: nowrap; }
+.day-rest .btn.small { flex: 0 0 48px; padding: 0; font-size: 20px; }
+.day-note { margin: 0; font-size: 13px; line-height: 1.3; }
+
+/* the week on a string */
+.mc-week { position: relative; display: flex; justify-content: space-between; margin: 2px 4px 0; padding: 0; list-style: none; }
+.mc-week::before { content: ""; position: absolute; left: 4px; right: 4px; top: 50%; border-top: 2px dashed var(--thread); opacity: .7; }
+.mc-week li { position: relative; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--surface-2); color: var(--ink); box-shadow: 0 0 0 2px var(--line-2); font-size: 13px; font-weight: 700; }
+.mc-week li.past { background: var(--line); }
+.mc-week li.now { background: #f5cf6a; color: #2a1a10; box-shadow: 0 0 0 2px var(--ol), 0 0 10px 3px rgba(245, 207, 106, .55); }
+.mc-wline { margin: 0; font-size: 14px; line-height: 1.3; }
+
+/* the card: a sheet from Wren's sketch pad, pinned to the wall. Paper is paper by lamp or by daylight. */
+.mc-card { position: relative; display: grid; gap: 8px; padding: 10px 12px 12px; background: #fff3c8 linear-gradient(#fff8dc, #f7e4ae); color: #2a1a10; box-shadow: 0 0 0 2px #2a1a10, 0 0 0 5px #8a5a33, 0 0 0 7px #2a1a10, 0 6px 14px 6px rgba(0, 0, 0, .3); margin: 7px; }
+.mc-card :is(h2, h3, p) { margin: 0; color: inherit; }
+.mc-head { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 0 10px; align-items: center; }
+.mc-wren { grid-row: 1 / span 2; width: 52px; height: 52px; image-rendering: pixelated; background: #cfe3b4; box-shadow: 0 0 0 2px #2a1a10; }
+.mc-card h2 { font-size: 18px; line-height: 1.2; }
+.mc-say { grid-column: 2 / -1; align-self: start; font-size: 14px; line-height: 1.25; font-style: italic; }
+.mc-card .mc-say { color: #5a3a1e; }
+.mc-wx { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 8px; align-items: baseline; font-size: 14px; line-height: 1.3; }
+.mc-wx i, .mc-chip i, .mc-row i { font-style: normal; }
+.mc-wx small { font-size: 13px; }
+.mc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.mc-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 2px 10px 2px 6px; background: #fffbe9; box-shadow: 0 0 0 2px #c9a96e; color: #2a1a10; font-size: 14px; font-weight: 600; line-height: 1.2; text-decoration: none; }
+a.mc-chip { min-height: 44px; }
+.mc-chip img { width: 30px; height: 30px; image-rendering: pixelated; }
+.mc-chip i { font-size: 18px; }
+.mc-chip.grew { box-shadow: 0 0 0 2px #7ab55c; background: #eef5d3; }
+.mc-chip.mended { box-shadow: 0 0 0 2px #c98a3c; background: #ffe9c2; }
+.mc-chip.new { box-shadow: 0 0 0 2px #a894dc; background: #efe7fb; }
+.mc-row { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 2px 8px; background: #f2dca4; color: #2a1a10; font-size: 14px; line-height: 1.25; text-decoration: none; }
+.mc-row > span { flex: 1 1 auto; min-width: 0; }
+.mc-row > i { font-size: 20px; }
+.mc-row form { margin: 0; }
+.mc-row img { image-rendering: pixelated; }
+.mc-sky { display: flex; gap: 4px; }
+.mc-sky .btn { min-width: 44px; min-height: 44px; padding: 0; margin: 0; font-size: 20px; }
+.mc-did { display: grid; gap: 6px; font-size: 14px; }
+.mc-did .mc-btns > span { align-self: center; font-weight: 700; }
+.mc-goal { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 10px; align-items: center; padding: 8px; background: #f2dca4; box-shadow: inset 0 0 0 2px #c9a96e; }
+.mc-goal:not(:has(.mc-pic)) { grid-template-columns: minmax(0, 1fr); }
+.mc-pic { width: 100%; height: auto; image-rendering: pixelated; box-shadow: 0 0 0 2px #2a1a10; }
+.mc-gt { display: grid; gap: 4px; }
+.mc-gt h3 { font-size: 17px; line-height: 1.2; }
+.mc-gt p { font-size: 14px; line-height: 1.3; }
+.mc-needs { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 2px 0 0; padding: 0; list-style: none; }
+.mc-needs li { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 4px; min-height: 28px; font-size: 13px; background: #fffbe9; box-shadow: 0 0 0 2px #c9a96e; }
+.mc-needs li.ok { box-shadow: 0 0 0 2px #7ab55c; background: #eef5d3; }
+.mc-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.mc-btns form { display: flex; margin: 0; }
+.mc-btns .btn { margin: 0; min-height: 44px; }
+.mc-btns.main > * { flex: 1 1 0; min-width: 130px; }
+.mc-btns.main .btn { width: 100%; min-height: 48px; font-size: 16px; }
+.mc-card .btn.gold, :root[data-theme] .mc-card .btn.gold { background: linear-gradient(#ffe08a, #f0b73a); color: #2a1a10; box-shadow: 0 0 0 2px #2a1a10, 0 4px 0 2px #8a5a10; text-shadow: none; font-weight: 800; }
+.mc-card .btn.gold:hover { background: linear-gradient(#ffeaa6, #f5c550); }
+.mc-card .btn.alt, :root[data-theme] .mc-card .btn.alt { background: #fffbe9; color: #2a1a10; box-shadow: 0 0 0 2px #8a5a33; }
+.mc-card .btn:active { transform: translateY(2px); }
+
+/* ---- My Gnome: who you are on the left, what comes on the right ---- */
+.comingup h2 { margin: 0 0 6px; font-size: 17px; }
+.comingup ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.comingup li { text-align: left; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 40px; padding: 2px 8px; background: var(--surface-2); font-size: 14px; line-height: 1.25; }
+.comingup li i { font-style: normal; font-size: 20px; text-align: center; }
+.comingup li b { font-size: 13px; white-space: nowrap; color: var(--accent-ink); }
+.clater { margin: 6px 0; padding: 0; list-style: none; font-size: 14px; }
+.clater li { padding: 2px 0; }
+.clater li.got { color: var(--brand-ink); }
+
+/* ---- Settings: one row, one tap ---- */
+.setlist { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; max-width: 760px; }
+.setlist > li { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 12px; background: var(--surface); box-shadow: 0 0 0 2px var(--line-2); }
+.setlist i { font-style: normal; font-size: 24px; text-align: center; }
+.setlist b { display: block; font-size: 16px; }
+.setlist small { font-size: 13px; color: var(--ink-2); }
+.setlist form { display: flex; margin: 0; gap: 0; flex-wrap: nowrap; }
+.setlist form button { min-height: 44px; min-width: 76px; margin: 0; padding: 4px 12px; border: 0; border-radius: 0; background: var(--surface-2); color: var(--ink); box-shadow: 0 0 0 2px var(--line-2); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.setlist form button + button { margin-left: 2px; }
+.setlist form button[aria-pressed="true"], .setlist .themechoice .thb[aria-pressed="true"] { background: #f0b73a; color: #2a1a10; box-shadow: 0 0 0 2px #2a1a10; }
+@media (max-width: 620px) {
+  .setlist > li { grid-template-columns: 36px minmax(0, 1fr); }
+  .setlist form { grid-column: 1 / -1; }
+  .setlist form button { flex: 1 1 auto; min-width: 0; padding-inline: 8px; }
+}
+
+@media (orientation: portrait) { .rwhome .day-card { order: -1; } }
+
+/* ---- sideways: everything beside everything ---- */
+@media (orientation: landscape) and (max-height: 519px) {
+  .rwhome .day-card .mc-btns.main { position: sticky; bottom: 0; z-index: 2; margin: 0 -12px; padding: 6px 12px 8px; background: #f7e4ae; }
+  .rwhome .day-card .mc-card { gap: 7px; padding: 8px 12px 6px; }
+  .rwhome .day2 { grid-template-columns: minmax(0, 38fr) minmax(0, 62fr); align-items: start; }
+  body.dock-side .rwhome .day-room { position: sticky; top: 52px; }
+  .rwhome .homepanel.hs-cols { display: block; }
+  .rwhome.hs-tab-gnome .homepanel > .hs-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-flow: dense; gap: 8px 10px; align-items: start; }
+  .rwhome.hs-tab-gnome .hs-main > * { margin: 0; min-width: 0; grid-column: 1; }
+  .rwhome.hs-tab-gnome .hs-main > .gvtiles { grid-column: 1 / -1; grid-row: 1; display: flex; gap: 6px; }
+  .rwhome.hs-tab-gnome .hs-main > .gvtiles a { flex: 1 1 0; flex-direction: row; min-height: 44px; padding: 2px 4px; gap: 5px; font-size: 13px; }
+  .rwhome.hs-tab-gnome .gvtiles .gvtl { overflow-wrap: normal; }
+  .rwhome .day-card .mc-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 8px; }
+  .rwhome .day-card .mc-chips li:only-child { grid-column: 1 / -1; }
+  .rwhome .day-card .mc-goal:has(.mc-pic) { grid-template-columns: 116px minmax(0, 1fr); }
+  .rwhome .day-card .mc-goal { padding: 6px; }
+  .rwhome .day-card .mc-chip { display: flex; line-height: 1.15; min-height: 34px; font-size: 13px; padding-right: 8px; }
+  .rwhome .day-card .mc-chip img { width: 26px; height: 26px; }
+  .rwhome .day-card a.mc-chip { min-height: 40px; }
+  .rwhome.hs-tab-gnome .hs-main > .comingup { grid-column: 2; grid-row: 2 / span 4; padding: 10px; }
+  .rwhome.hs-tab-gnome .hs-main > :is(.palpick, .pjnotice) { grid-column: 1 / -1; }
+  .rwhome.hs-tab-gnome .gvhead { display: none; }
+}
+
+/* ---- My Gnome and the town: words and taps big enough for a thumb ---- */
+.rwhome .palhead a, .rwhome .gpalhow a { display: inline-flex; align-items: center; min-height: 40px; min-width: 44px; }
+main:has(> .tday) :is(.gcard__label, .pchip, .mtabs__badge) { font-size: 12px; }
+
+/* the town square, sideways: the menus say where you are, so the page starts with the square */
+@media (orientation: landscape) and (max-height: 519px) {
+  body.dock-side main:has(> .tday) > .crumbs { display: none; }
+  body.dock-side main:has(> .tday) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; }
+  body.dock-side main:has(> .tday) > * { grid-column: 1 / -1; margin: 0; min-width: 0; }
+  body.dock-side main:has(> .tday) > .hubmaplink { grid-column: 2; }
+  body.dock-side main:has(> .tday) > .ph:has(+ .hubmaplink) { grid-column: 1; }
+  body.dock-side main:has(> .tday) > .ph { min-height: 0; }
+  body.dock-side main:has(> .tday) > .ph .ph-art, body.dock-side main:has(> .tday) > .ph .ph-art img { height: 64px; min-height: 0; object-fit: cover; }
+  body.dock-side main:has(> .tday) > .tday { padding: 4px 10px; }
+}
+.day-rest:has(.small + .small) .btn:not(.small) { font-size: 14px; gap: 3px; }
+.day-rest:has(.small + .small) .btn.small { flex-basis: 44px; }

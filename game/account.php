@@ -64,9 +64,24 @@ if (is_post()) {
     redirect('account.php');
 }
 page_header($solo ? 'Settings' : 'Account');
+if ($solo) {   // the app: one row a setting, one tap to change it
+    $seg = function (string $do, string $name, array $opts, string $on): string {
+        $h = '<form method="post" class="seg">' . csrf_field() . '<input type="hidden" name="do" value="' . e($do) . '">';
+        foreach ($opts as $v => $l) $h .= '<button name="' . e($name) . '" value="' . e((string)$v) . '" aria-pressed="' . ((string)$v === $on ? 'true' : 'false') . '">' . e($l) . '</button>';
+        return $h . '</form>';
+    };
+    $row = fn(string $id, string $ic, string $title, string $small, string $control): string => '<li id="' . $id . '"><i aria-hidden="true">' . $ic . '</i><div><b>' . e($title) . '</b><small>' . e($small) . '</small></div>' . $control . '</li>';
+    $h = '<h1>Settings</h1><ul class="setlist">' . $row('look', '🎨', 'Look', 'Lantern light or daylight.', theme_choice());
+    if (gnav_on()) $h .= $row('startpage', '🏁', 'Start on', 'What you see when the game opens.', $seg('start_page', 'start_page', ['here' => 'The place', 'home' => 'Home'], ($u['start_page'] ?? null) === 'home' ? 'home' : 'here'));
+    if (dock_on($u)) $h .= $row('dockport', '📱', 'Menu when upright', 'Sideways it is always on the left.', $seg('dock_port', 'dock_port', ['on' => 'At the bottom', 'off' => 'At the top'], dock_port_on($u) ? 'on' : 'off'));
+    $easy = easy_roads_on($u);
+    $h .= $row('easyroads', '🛣️', 'Easy roads', $easy ? 'Creatures near home stay a few levels below you.' : 'Creatures near home match your level.', $seg('easy_roads', 'easy_roads', ['1' => 'On', '0' => 'Off'], $easy ? '1' : '0'));
+    echo $h . '</ul>';
+    page_footer();
+    exit;
+}
 ?>
-<h1>⚙️ <?= $solo ? 'Settings' : 'Account' ?></h1>
-<?php if (!$solo): ?>
+<h1>⚙️ Account</h1>
 <p class="help">Logged in as <b><?= e($u['username']) ?></b> (your log-in name, which only you see). See our <a href="<?= e(url('page.php?p=privacy')) ?>">privacy policy</a>.</p>
 <?php if (empty($u['email_verified_at'])): ?>
 <form method="post" class="form"><?= csrf_field() ?><input type="hidden" name="do" value="resend">
@@ -87,17 +102,16 @@ page_header($solo ? 'Settings' : 'Account');
     <label>New password again <input type="password" name="password2" required minlength="10" autocomplete="new-password"></label>
     <button class="btn small">Change password</button></form>
 </div>
-<?php endif; ?>
 <div class="box narrow">
   <h2>Look</h2>
   <?= theme_choice() /* v1.6.5 */ ?>
-  <p class="help"><?= $solo ? '“Match my phone” follows your phone’s own setting.' : 'Dark is the default. “Match my phone” follows your phone’s own setting.' ?></p>
+  <p class="help">Dark is the default. “Match my phone” follows your phone’s own setting.</p>
 </div>
 <?php if (gnav_on()): $sp = ($u['start_page'] ?? null) === 'home' ? 'home' : 'here'; ?>
 <div class="box narrow" id="startpage">
   <h2>🏁 Start on</h2>
   <form method="post" class="form startrow"><?= csrf_field() ?><input type="hidden" name="do" value="start_page">
-    <label><?= $solo ? 'When I open the game, show' : 'When I log in, open' ?> <select name="start_page"><option value="here"<?= $sp === 'here' ? ' selected' : '' ?>>Here (the picture of where I am)</option><option value="home"<?= $sp === 'home' ? ' selected' : '' ?>><?= $solo ? 'The Hovel (today and my gnome)' : 'Home (today’s news and my gnome)' ?></option></select></label>
+    <label>When I log in, open <select name="start_page"><option value="here"<?= $sp === 'here' ? ' selected' : '' ?>>Here (the picture of where I am)</option><option value="home"<?= $sp === 'home' ? ' selected' : '' ?>>Home (today’s news and my gnome)</option></select></label>
     <button class="btn small">Save</button></form>
 </div>
 <?php endif; ?>
@@ -107,7 +121,7 @@ page_header($solo ? 'Settings' : 'Account');
   <form method="post" class="form startrow"><?= csrf_field() ?><input type="hidden" name="do" value="dock_port">
     <label>Phone dock in portrait: <select name="dock_port"><option value="on"<?= $dp ? ' selected' : '' ?>>On</option><option value="off"<?= $dp ? '' : ' selected' ?>>Off</option></select></label>
     <button class="btn small">Save</button></form>
-  <p class="help">On a phone held upright, the dock (menus, status plate and page buttons) sits along the bottom. <?= $solo ? 'Off brings back the older header and menu. Held sideways, the menus are always at the left edge.' : 'Off brings back the header, status strip, bottom bar and menu. Held sideways, the dock is always there. Tablets and computers are not changed.' ?></p>
+  <p class="help">On a phone held upright, the dock (menus, status plate and page buttons) sits along the bottom. Off brings back the header, status strip, bottom bar and menu. Held sideways, the dock is always there. Tablets and computers are not changed.</p>
 </div>
 <?php endif; ?>
 <div class="box narrow" id="easyroads">
@@ -117,7 +131,6 @@ page_header($solo ? 'Settings' : 'Account');
     <p class="help"><?= easy_roads_on($u) ? 'On: on the roads next to your home, towns and gardens, creatures stay at most ' . (int)setting('easy_roads_gap') . ' levels below you (level ' . easy_road_cap($u) . ' or lower) and legendary creatures stay away.' : 'Off: on the roads next to your home, towns and gardens, creatures match your level (level ' . max(1, (int)$u['level']) . '), and the ones you meet can be tough.' ?> Roads further out and off the path are not changed.</p>
     <button class="btn small">Save</button></form>
 </div>
-<?php if ($solo): page_footer(); exit; endif; ?>
 <div class="box narrow">
   <h2>Being seen</h2>
   <form method="post" class="form"><?= csrf_field() ?><input type="hidden" name="do" value="privacy">

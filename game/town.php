@@ -344,7 +344,7 @@ page_header($spot ? $spot['name'] : $town . ' Town Square');
   <?php $up = upcoming_festivals(3); if ($up): ?>
     <details class="fold box festivals"><summary>🎪 Festivals coming up</summary>
       <?php foreach ($up as [$ft, $ff, $days]): ?><p><?= $ff[1] ?> <b><?= e($ff[0]) ?></b> in <?= e($ft) ?> · <?= $days === 0 ? '<b>today!</b>' : ($days === 1 ? 'tomorrow' : 'in ' . $days . ' days') ?></p><?php endforeach; ?>
-      <p class="help">Each town has one festival day a month.</p></details>
+      <p class="help"><?= rw_on() ? 'One square has a festival every market day.' : 'Each town has one festival day a month.' ?></p></details>
   <?php endif; ?>
   <?php endif; ?>
   <?php if ($view === 'square'): ?><p class="gx-note">Town things have no daily limits; your game day turns over when you sleep. ⭐ Gold-edged places are found only in <?= e($town) ?>.</p><?php endif; ?>

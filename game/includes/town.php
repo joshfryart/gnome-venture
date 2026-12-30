@@ -51,10 +51,25 @@ const TOWN_FESTIVALS = [
     'The Coralscatter' => ['Tide-turn Feast', '🐚', 28, 'A feast on the beach as the big tide turns.'],
 ];
 
+/** The towns of the rework by region: one of them has its festival on each market day, in turn, once the road there is open. */
+const TOWN_FESTIVAL_R5 = ['NA' => 'The Maplewold', 'NWE' => 'Mistmoor', 'CA' => 'Maizehollow', 'CB' => 'The Sunsprinkle Isles', 'SA' => 'The Rainroot Reaches'];
+
+/** The rework: the town that has its festival on this date ('Y-m-d'), '' on every day but the seventh of the week. */
+function festival_town_r5(string $date): string
+{
+    $day = hollow_day_number($date);
+    if ((int)gmdate('N', $day * 86400) !== 7) return '';
+    $uid = (int)(current_user()['id'] ?? 0);
+    $towns = ['Mossbottom'];
+    foreach (TOWN_FESTIVAL_R5 as $code => $town) if (!rw_fn('mend_region_open') || mend_region_open($uid, $code)) $towns[] = $town;
+    return $towns[intdiv($day, 7) % count($towns)];
+}
+
 /** Today's festival in a town (Hollow time), or null. */
 function town_festival(string $town, ?int $ts = null): ?array
 {
     $f = TOWN_FESTIVALS[$town] ?? null;
+    if (rw_on()) return $f && festival_town_r5($ts === null ? gclock_my_date() : hollow_date('Y-m-d', $ts)) === $town ? $f : null;
     $dom = $ts === null && gclock_me() ? (int)substr(gclock_my_date(), 8, 2) : (int)hollow_date('j', $ts);   // sleep-days: the day of month on the gnome's own date
     return $f && $dom === $f[2] ? $f : null;
 }
@@ -63,6 +78,10 @@ function town_festival(string $town, ?int $ts = null): ?array
 function upcoming_festivals(int $n = 3): array
 {
     $out = [];
+    if (rw_on()) {
+        for ($d = 0; $d < 7 * ($n + 1) && count($out) < $n; $d++) if (($town = festival_town_r5(hollow_date_add(gclock_my_date(), $d))) !== '') $out[] = [$town, TOWN_FESTIVALS[$town], $d];
+        return $out;
+    }
     for ($d = 0; $d < 32 && count($out) < $n; $d++) {
         $ts = time() + $d * 86400;
         $dom = gclock_me() ? (int)substr(hollow_date_add(gclock_my_date(), $d), 8, 2) : (int)hollow_date('j', $ts);

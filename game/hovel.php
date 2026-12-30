@@ -42,7 +42,7 @@ if (is_post()) {
         $hpAfter = hp_display($a)[0];
         $msg .= ' ' . gclock_rest_summary($before, $a, $hpAfter - $hpBefore);
     }
-    flash($msg, $ok ? 'ok' : 'err');
+    if (!($ok && $kind === 'sleep' && $slimHome && rw_on())) flash($msg, $ok ? 'ok' : 'err');   // the rework: the Morning card says it, a toast would lie on its buttons
     if ($slimHome) { $back = (string)($_POST['back'] ?? 'today'); redirect('gnome.php?tab=' . (in_array($back, ['furnish', 'gnome'], true) && !($ok && $kind === 'sleep') ? $back : 'today')); }   // after a sleep: TODAY, what changed overnight
     redirect('hovel.php' . ($ok && $kind !== 'nap' && $kind !== '' ? '?t=today' : ''));   // after sleeping: what changed overnight
 }

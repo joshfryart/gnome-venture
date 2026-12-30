@@ -54,6 +54,15 @@ if (is_post()) {
         $wt = $closetOn ? 'closet' : 'gnome';
         redirect('gnome.php?tab=' . $wt . (!$ok && isset(WEAR_SLOTS[$ws]) ? '&wear=' . $ws : '') . '#' . ($closetOn ? 'closet' : 'wearing'));
     }
+    if (in_array($do, ['round', 'mc_ask', 'mc_sky'], true) && rw_on()) {   // the Morning card's own buttons
+        require_once __DIR__ . '/includes/morning.php';
+        if ($do === 'round') morning_round_post((int)$u['id'], (string)($_POST['replant'] ?? ''));
+        else {
+            [$ok, $msg] = $do === 'mc_ask' ? morning_ask_post($u) : morning_pick_post($u, (string)($_POST['w'] ?? ''));
+            flash($msg, $ok ? 'ok' : 'err');
+        }
+        redirect('gnome.php');
+    }
     if ($do === 'heal') {   // v2.3.5: a Healing Potion or a snack, from the Health box
         [$ok, $msg] = hp_use($u, (string)($_POST['what'] ?? ''), (int)($_POST['item'] ?? 0));
         flash($msg, $ok ? 'ok' : 'err');
@@ -142,12 +151,12 @@ if (!$tctx) { $hour = gclock_my_hour(); $tctx['hello'] = $hour < 12 ? 'Good morn
 require_once __DIR__ . '/includes/today_view.php';
 $onGnome = $tab !== 'today';
 ?>
-<div class="homepage<?= $slim ? ' hslim hs-tab-' . e($tab) : '' ?>">
+<div class="homepage<?= $slim ? ' hslim hs-tab-' . e($tab) : '' ?><?= $slim && rw_on() ? ' rwhome' : '' ?>">
 <?php if ($slim):
     $hsDecor = hovel_decor_chosen($uid);
-    $hsNeeds = $tab === 'today' ? home_slim_needs($u) : null;
+    $hsNeeds = $tab === 'today' && !rw_on() ? home_slim_needs($u) : (rw_on() ? ['need' => [], 'quiet' => []] : null);   // the rework: the Morning card asks, so no count on the tab
     $hsNeedN = $hsNeeds ? count($hsNeeds['need']) : (function () use ($u): int { $n = home_slim_needs($u); return count($n['need']); })();
-    echo home_slim_banner_html($u, $hsDecor, $tab, (string)$tctx['hello']);
+    if (!rw_on()) echo home_slim_banner_html($u, $hsDecor, $tab, (string)$tctx['hello']);   // the rework keeps the room on Today and Furnish
     echo home_slim_tabs_html($tab, home_slim_badges($u, $hsNeedN));
     if ($tab === 'today') echo home_slim_today_html($u, $hsNeeds);
     elseif ($tab === 'furnish') echo home_slim_furnish_html($u, $hsDecor);
@@ -180,6 +189,12 @@ endif; ?>
   <?php if (!is_guest($u)) echo hp_card_html($u); ?>
   <?php if (!rw_solo()): ?><p class="gcprof"><a href="<?= e(url('profile.php')) ?>">See your profile as others do</a></p><?php endif; ?>
 </section>
+<?php if (rw_on()):   // what the next levels bring ?>
+<section class="box comingup" aria-labelledby="cu-h"><h2 id="cu-h">Coming up</h2>
+  <?php $coming = level_coming($u, 4); if ($coming): ?><ul><?php foreach ($coming as [$cl, $ci, $ct]): ?><li><i aria-hidden="true"><?= e($ci) ?></i><span><?= e($ct) ?></span><b>Level <?= (int)$cl ?></b></li><?php endforeach; ?></ul>
+  <?php else: ?><p>You have learned all there is. Now you may simply potter.</p><?php endif; ?>
+</section>
+<?php endif; ?>
 <?php require_once __DIR__ . '/includes/wearables.php'; if (wear_live($u) && !is_guest($u) && !$closetOn) { require_once __DIR__ . '/includes/wear_view.php'; echo wear_panel_html($u, (string)($_GET['wear'] ?? '')); }   // 2.7.14: what the gnome wears (7 slots) ?>
 <?php endif; ?>
 <?php if (in_array($tab, ['gnome', 'pals'], true)): ?>
@@ -236,7 +251,8 @@ endif; ?>
 <p class="gvback"><a class="gvbacklink" href="<?= e($gurl('gnome')) ?>">← My Gnome</a> <span class="muted">· <?= e($SUBS[$tab][1]) ?></span></p>
 <?php endif; ?>
 <?php if ($tab === 'gnome'): ?>
-<?php if ($slim): $hsN = home_slim_news($uid); ?><p class="hs-newsl"><a href="<?= e(home_slim_news_url($hsN['post'])) ?>">News &amp; release notes →<?= $hsN['unread'] ? '<b class="hs-bang" role="img" aria-label="Unread news">!</b>' : '' ?></a></p>
+<?php if (rw_solo()): ?>
+<?php elseif ($slim): $hsN = home_slim_news($uid); ?><p class="hs-newsl"><a href="<?= e(home_slim_news_url($hsN['post'])) ?>">News &amp; release notes →<?= $hsN['unread'] ? '<b class="hs-bang" role="img" aria-label="Unread news">!</b>' : '' ?></a></p>
 <?php elseif (gclock_on()): ?><p class="help"><a href="<?= e(url('hovel.php')) ?>">🛏️ Your hovel: sleep or nap</a></p><?php endif; ?>
 <?php elseif ($tab === 'pals'):
     $perks = $canParty ? ppal_perks($u) : ['lines' => []]; ?>
@@ -282,7 +298,7 @@ endif; ?>
         <div>🌱 <?= e($sgar) ?></div><div>⚔️ <?= e($sadv) ?></div>
         <?php $sp = eff_stat_parts($u, $selK); ?>
         <div class="sbreak"><b>Base <?= (int)$sp['base'] ?></b> <span class="muted">(your own points)</span><?php foreach ($sp['parts'] as [$pl, $pn]): ?><br><span class="good"><?= $pn > 0 ? '+' : '' ?><?= (int)$pn ?></span> <?= e($pl) ?><?php endforeach; ?><?php if ($sp['parts']): ?><br><b>= <?= (int)$sp['total'] ?></b> <span class="muted">now</span><?php endif; ?></div>
-        <?php require_once __DIR__ . '/includes/pfdeck.php'; if (function_exists('pfd_statpieces_open') && pfd_statpieces_open($u) && in_array($selK, ['nimble', 'lore', 'luck', 'sense'], true)): ?><div class="muted">🧩 Stat pieces unlock from your base points (<?= (int)$sp['base'] ?>), not boosts. Boosts make the pieces you own stronger.</div><?php endif; ?>
+        <?php require_once __DIR__ . '/includes/pfdeck.php'; if (!rw_on() && function_exists('pfd_statpieces_open') && pfd_statpieces_open($u) && in_array($selK, ['nimble', 'lore', 'luck', 'sense'], true)): ?><div class="muted">🧩 Stat pieces unlock from your base points (<?= (int)$sp['base'] ?>), not boosts. Boosts make the pieces you own stronger.</div><?php endif; ?>
         <div class="muted">🍴 food bonus <?= (int)($food[$selK] ?? 0) ?>/<?= $cap ?><?= $sb ? ' · <span class="good">+' . $sb . ' from a boost</span>' : '' ?></div></div>
       <h3 id="effects">✨ Active effects</h3>
       <?php $fx = active_effects($u); if ($fx): ?>
@@ -391,12 +407,14 @@ endif; ?>
   <?php if (!$u['calling']): ?>
     <div class="flash ok">🎩 You’re ready to choose your calling! Choose well: changing it later costs Petals (<?= (int)setting('calling_change_cost') ?> the first time, doubling each time).</div>
   <?php else: ?>
-    <p>You are a <b><?= e(calling_tier_name($myTier)) ?> <?= e(CALLINGS[$u['calling']][0]) ?></b>.
+    <p>You are <?= preg_match('/^[AEIOU]/', calling_tier_name($myTier)) ? 'an' : 'a' ?> <b><?= e(calling_tier_name($myTier)) ?> <?= e(CALLINGS[$u['calling']][0]) ?></b>.
       <?= $myTier < 3 ? 'Your calling grows stronger at gnome level ' . ($myTier < 2 ? $t2 : $t3) . ' once you finish ' . ($myTier < 2 ? 'its Journeyman' : 'its Master') . ' chapter with your calling’s mentor.' : 'You’ve mastered your calling.' ?>
       <?= $changeCost > 0 ? 'Changing your calling costs ' . $changeCost . ' Petals.' : 'You have one free change.' ?></p>
     <?php require_once __DIR__ . '/includes/calling_view.php'; echo calling_gnome_line($u);   // v0.9.4: mentor and chapter ?>
   <?php endif; ?>
+<?php if (rw_on()): ?><p class="help">Pick the life that suits you. Each one grows with your level.</p><?php else: ?>
   <p class="help">Each calling has three tiers: 🎩 Apprentice (level <?= $callingLevel ?>), 🎗️ Journeyman (level <?= $t2 ?> and a chapter) and ⭐ Master (level <?= $t3 ?> and a chapter). Each chapter is a set of tasks for your calling’s mentor. Each tier keeps what the one before gave. All six mentors live in <a href="<?php require_once __DIR__ . '/includes/calling_quests.php'; echo e(url(calling_hall_url())); ?>">the Mentors’ Hall in Mossbottom</a>, reachable from anywhere.</p>
+  <?php endif; ?>
   <div class="callings">
     <?php $foldOpen = false; $list = CALLINGS;
     if ($u['calling'] && isset($list[$u['calling']])) $list = [$u['calling'] => $list[$u['calling']]] + $list;   // v0.9.1a: yours first
@@ -413,6 +431,9 @@ endif; ?>
             <li class="<?= $mine && $myTier >= $tn ? 'got' : '' ?>"><b><?= ['', '🎩 Apprentice', '🎗️ Journeyman', '⭐ Master'][$tn] ?? '' ?></b> <small class="muted">(level <?= [1 => $callingLevel, 2 => $t2, 3 => $t3][$tn] ?? '' ?><?= $tn > 1 ? ' + chapter' : '' ?>)</small>: <?= e(rtrim($txt, '.')) ?>.</li>
           <?php endforeach; ?>
         </ol>
+        <?php if (rw_on() && ($later = array_filter(CALLING_STEPS[$key] ?? [], fn($st) => $st[2] !== '' && level_of($st[0])))): ?><ul class="clater">
+          <?php foreach ($later as $st): $at = level_of($st[0])[0]; ?><li class="<?= $mine && (int)$u['level'] >= $at ? 'got' : '' ?>"><b>Level <?= $at ?></b> <?= e($st[2]) ?></li><?php endforeach; ?>
+        </ul><?php endif; ?>
         <p>⚔️ <b>Adventure:</b> <?= e($adventure) ?></p>
         <?php if (!$mine && (!$u['calling'] || $canChange)): ?>
           <form method="post" data-confirm="Become a <?= e($name) ?>?<?= $u['calling'] ? ($changeCost > 0 ? ' This costs ' . $changeCost . ' Petals.' : ' This uses your one free change.') : ' Changing it later costs Petals.' ?>">
@@ -427,7 +448,7 @@ endif; ?>
 <?php endif; ?>
 <?php endif; ?>
 <?php endif; ?>
-<?php if ($slim && $tab === 'gnome'): require_once __DIR__ . '/includes/today_social.php'; ?></div><aside class="hs-rail" aria-label="The Hollow"><?= today_social_html($u, 'line') ?></aside><?php endif; ?>
+<?php if ($slim && $tab === 'gnome' && rw_solo()): ?></div><?php elseif ($slim && $tab === 'gnome'): require_once __DIR__ . '/includes/today_social.php'; ?></div><aside class="hs-rail" aria-label="The Hollow"><?= today_social_html($u, 'line') ?></aside><?php endif; ?>
 </div>
 <?php endif; ?>
 </div>
