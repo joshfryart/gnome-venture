@@ -538,7 +538,7 @@ echo "== v2.4.70: calling pals home early\n";
 q('DELETE FROM ppal_jobs'); q('DELETE FROM cook_pots'); q("UPDATE ppal_found SET status = 'home', hp = 30, active = 0");
 $iid0 = (int)q_val("SELECT id FROM items ORDER BY id LIMIT 1");
 $mkTrip = fn(string $kind, int $doneSecs, int $totalSecs, string $pal, array $extra = []) => db_insert('ppal_jobs', ['user_id' => $uid, 'pal_uid' => $pal, 'kind' => $kind, 'target' => 'forest', 'plot_id' => null, 'day' => landmark_day(), 'tool' => 'forage',
-    'started_at' => gmdate('Y-m-d H:i:s', time() - $doneSecs), 'ends_at' => gmdate('Y-m-d H:i:s', time() + $totalSecs - $doneSecs), 'last_tick' => now(), 'potions' => 2, 'state' => 'active',
+    'started_at' => gmdate('Y-m-d H:i:s', ($now = time()) - $doneSecs), 'ends_at' => gmdate('Y-m-d H:i:s', $now + $totalSecs - $doneSecs), 'last_tick' => now(), 'potions' => 2, 'state' => 'active',
     'result' => json_encode($extra + ['items' => [[$iid0, 10, 'Thing']], 'coins' => 100, 'rounds' => 4, 'hp' => 20, 'potions_used' => 2, 'potions_back' => 0, 'fainted' => false])]);
 q("UPDATE ppal_found SET status = 'trip' WHERE pal_uid = ?", [$sp1]);
 $jt = $mkTrip('trip', 1800, 3600, $sp1);
