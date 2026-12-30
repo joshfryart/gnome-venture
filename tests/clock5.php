@@ -131,6 +131,12 @@ ok('gather and walk by region', $row('gather') === [1, 1, 2, 2, 3] && $row('walk
 ok('wander 1, delve 2, lair 4', $row('wander') === [1, 1, 1, 1, 1] && $row('delve') === [2, 2, 2, 2, 2] && $row('lair') === [4, 4, 4, 4, 4]);
 ok('a tool one tier up takes 1 off, never under 1', game_action_energy('gather', R5[4], 6) === 2 && game_action_energy('gather', R5[2], 4) === 1 && game_action_energy('gather', R5[0], 5) === 1 && game_action_energy('gather', R5[4], 5) === 3);
 
+echo "== level keys\n";
+if (LEVEL_UNLOCKS) {
+    $known = array_column(array_merge(...array_values(LEVEL_UNLOCKS)), 0);
+    ok('every key is in the level table', !array_diff(GAME_LEVEL_KEYS, $known), implode(' ', array_diff(GAME_LEVEL_KEYS, $known)));
+}
+
 echo "== where to rest\n";
 $home = (int)$u['home_village_id'];
 $set(['location_id' => $home]);

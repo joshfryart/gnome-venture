@@ -19,7 +19,7 @@ const GAME_FOOD_PCT = ['snack' => 10, 'preserve' => 10, 'meal' => 25, 'feast' =>
 const GAME_FOOD_BOUGHT_PCT = 5;  // shop-bought food
 const GAME_FILLING_A_DAY = 3;    // meals and feasts a game day
 /** Keys of LEVEL_UNLOCKS (levels.php) this part of the game asks for. */
-const GAME_LEVEL_KEYS = ['pals' => 'pal_jobs', 'pal_slot' => 'pal_job_slot', 'nap' => 'nap_better', 'nap2' => 'nap_second', 'food' => 'energy_food', 'rough' => 'sleep_anywhere'];
+const GAME_LEVEL_KEYS = ['pals' => 'pal_jobs', 'pal_slot' => 'pal_jobs_more', 'nap' => 'nap_better', 'nap2' => 'nap_full', 'food' => 'energy_food', 'rough' => 'sleep_anywhere'];
 /** Energy of an action by region (R5 order). Mend blocks are not here: setting mend_energy. */
 const GAME_ENERGY_COSTS = ['gather' => [1, 1, 2, 2, 3], 'walk' => [1, 1, 2, 2, 3], 'wander' => [1, 1, 1, 1, 1], 'delve' => [2, 2, 2, 2, 2], 'lair' => [4, 4, 4, 4, 4]];
 
