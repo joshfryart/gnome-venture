@@ -94,7 +94,7 @@ ok('4 of 4, the same day, no Petals in or out', $s['finished'] && $s['next'] ===
 ok('Mended % is 15', mend_region_pct($uid, 'NA') === 15 && area_rb_figure($uid, (int)$pop['region_id']) === '15%', (string)mend_region_pct($uid, 'NA'));
 ok('nothing more to do', !$do($pop, 'work')['ok'] && !$do($pop, 'bring')['ok']);
 ok('the hook heard it all, and its rows came back', $heard === ['v-na-1-1:clear', 'v-na-1-1:build', 'v-na-1-1:home', 'v-na-1-1:stock', 'v-na-1-1:mended'] && end($r['unlocks'])[2] === 'heard mended', json_encode($heard));
-ok('no perk by itself, one when it is given', mark_held($uid) === [] && (($pk = mark_perk_for((int)$pop['id'], 'larder')) === null || (mark_mend_perk($uid, (int)$pop['id'], $pk['key']) && count(mark_held($uid)) === 1)));
+ok('one perk comes by itself at Mended', count(mark_held($uid)) === 1);
 
 echo "== Honeybrook: goods, Petals, blocks, a miss\n";
 $hon = $loc('v-na-1-2');

@@ -68,6 +68,14 @@ function job_period_left(string $period): int
     return max(0, job_period_span($period)[1] - time());
 }
 
+/** "in 3 sleeps" / "when you sleep" until a period ends: the app has no real clock. The website: "in 21h 5m". */
+function job_period_text(string $period): string
+{
+    if (!rw_one_clock()) return 'in ' . nice_time(job_period_left($period));
+    $n = $period === 'daily' ? 1 : ($period === 'weekly' ? 8 - (int)hollow_date('N') : (int)hollow_date('t') - (int)hollow_date('j') + 1);
+    return $n <= 1 ? 'when you sleep' : 'in ' . $n . ' sleeps';
+}
+
 /** 2.7.58: a deliver_part row's token must be an any-/rare- family key (parts.php). */
 function job_part_token_ok(string $token): bool
 {

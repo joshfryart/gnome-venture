@@ -186,7 +186,6 @@ $badge = function (int $min, int $max = 0) use ($lvl): string {
 };
 
 page_header('World');
-if (rw_on()) echo '<link rel="stylesheet" href="' . e(url('assets/trail5.css?v=' . APP_VERSION)) . '">';
 if (rw_on() && $gn && $home && map_v2_world_on() && ($tab === 'map' || $tab === 'go')) {
     echo world5_html($u, $node, isset($_GET['r']) ? $selRegion : null, $goId, (int)($_GET['c'] ?? 0) ?: ((int)($node['region_id'] ?? 0) ?: (int)$home['id']));
     page_footer();

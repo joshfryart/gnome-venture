@@ -49,7 +49,7 @@ page_header('Guess the Weight');
     echo '<p><a href="' . e(url('games.php')) . '">← All games</a></p>';
     page_footer(); return;
 endif; ?>
-<p class="gtagline">Guess today’s giant crop to the nearest 0.1 kg. Results in <?= nice_time(job_period_left('daily')) ?>.</p>
+<p class="gtagline">Guess today’s giant crop to the nearest 0.1 kg. Results <?= job_period_text('daily') ?>.</p>
 <?php /* v1.4.7: fair-stall look. The scale art is inline SVG (includes/games.php), the slider and needle swing are in assets/marrow.js. The server still takes and settles every guess. */ ?>
 <div class="gmchips" role="status">
   <span class="gmchip gold">💰 Jackpot <b><?= money(marrow_pot()) ?></b></span>

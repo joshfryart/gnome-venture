@@ -35,12 +35,8 @@ html:has(.g5), body:has(.g5) { overflow: hidden; overscroll-behavior: none; }
 .g5 .bed.is-planted .soil, .g5 .bed.is-pest .soil, .g5 .bed.is-ripe .soil { background-image: url(img/ph/tile-soil-planted.png); }
 .g5 .bed.is-dry .soil { background-image: url(img/ph/tile-soil-thirsty.png); }
 .g5 .bed.is-rubble .soil { display: none; }
-.g5 .bed .crop, .g5 .bed .junk, .g5 .bed .fruit { position: absolute; left: 4%; bottom: 6%; width: 92%; height: 92%; transform-origin: 50% 92%; }
-.g5 .bed .junk { height: auto; bottom: 8%; }
-.g5 .bed .crop.s1 { transform: scale(.72); }
-.g5 .bed .crop.s2 { transform: scale(.88); }
-.g5 .bed .crop.s4 { transform: scale(1.12); }
-.g5 .bed .fruit { width: 52%; height: 52%; left: auto; right: 0; bottom: 0; }
+.g5 .bed .crop, .g5 .bed .junk { position: absolute; left: 1%; bottom: 4%; width: 98%; height: 98%; transform-origin: 50% 92%; }
+.g5 .bed .junk { left: 5%; bottom: 5%; width: 90%; height: 90%; border-radius: 16%; box-shadow: 0 0 0 2px rgba(40, 24, 16, .55); }
 .g5 .bed .mark { position: absolute; right: 2%; top: 0; width: 38%; height: 38%; background: url(img/ico/ico-droplet.png) center / contain no-repeat; image-rendering: pixelated; }
 .g5 .bed .mark.pest { background-image: url(img/animals/snail.png); width: 46%; height: 46%; top: 30%; }
 .g5 .bed .flag { position: absolute; left: 6%; top: 2%; width: 28%; height: 34%; background: linear-gradient(90deg, var(--edge) 0 3px, #d6322b 3px); clip-path: polygon(0 0, 100% 28%, 3px 56%, 3px 100%, 0 100%); }
@@ -264,7 +260,6 @@ html:has(.g5), body:has(.g5) { overflow: hidden; overscroll-behavior: none; }
 /* ---- movement ---- */
 @media (prefers-reduced-motion: no-preference) {
   .g5 .bed .crop { animation: g5sway 3.6s ease-in-out infinite alternate; }
-  .g5 .bed .crop.s1 { --s: .72; } .g5 .bed .crop.s2 { --s: .88; } .g5 .bed .crop.s4 { --s: 1.12; }
   .g5 .cx1 .crop, .g5 .cx4 .crop { animation-delay: -1.3s; } .g5 .cx2 .crop, .g5 .cx5 .crop { animation-delay: -2.4s; }
   .g5.wx-wind .bed .crop, .g5.wx-storm .bed .crop { animation-duration: 1.4s; }
   .g5 .bed .crop.ripe { animation: g5ripe 1.9s ease-in-out infinite; }

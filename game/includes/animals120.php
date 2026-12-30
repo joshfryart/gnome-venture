@@ -170,6 +170,7 @@ const ANIMALS120_NEIGHBOURS = [
 
 function neighbour120_here(array $plot, string $kind, ?string $date = null): bool
 {
+    if (g5_on()) return g5_friend_is((int)$plot['id'], $kind);   // rework: charm brings the visitors (garden5.php)
     if (!isset(ANIMALS120_NEIGHBOURS[$kind]) || setting($kind . '_on') === '0' || setting('animals_on') === '0') return false;
     $date ??= hollow_today();
     $chance = max(0, (int)setting($kind . '_chance')) + min(20, intdiv((int)($plot['appeal'] ?? 0), 5));
@@ -228,6 +229,7 @@ function clementine_trade(array $u, int $plotId, int $scraps): array
 /** Seeds Percy has not brought this gnome before: staple and uncommon crops the gnome does not usually get. Returns plant rows (id, name, seed_item_id). */
 function percy_candidates(array $u): array
 {
+    if (g5_on()) return g5_percy_seeds((int)$u['id']);   // rework: only what can be planted
     require_once __DIR__ . '/world.php';
     $known = known_plants($u, false);
     $rows = q("SELECT DISTINCT p.id, p.name, p.seed_item_id FROM plants p JOIN plant_regions pr ON pr.plant_id = p.id

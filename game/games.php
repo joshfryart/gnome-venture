@@ -28,7 +28,7 @@ page_header('Games');
 </nav>
 <?php if ($tab === 'games'): ?>
 <?php if (gnav_on() && setting('gnav_tree') === '1'): ?><p><a class="btn alt" href="<?= e(url('games.php?view=tree')) ?>">🌳 Back to the treehouse picture</a></p><?php endif; ?>
-<p class="help">Plays come back at the daily reset (in <?= nice_time(job_period_left('daily')) ?>).</p>
+<p class="help">Plays come back <?= rw_one_clock() ? 'when you sleep' : 'at the daily reset (' . job_period_text('daily') . ')' ?>.</p>
 <div class="gtiles">
 <?php foreach (GAMES as $key => [$name, $icon, $page, $blurb]):
     $left = game_plays_left($uid, $key);

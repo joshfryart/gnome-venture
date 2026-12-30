@@ -41,7 +41,7 @@ page_header('Lost Letters');
     echo '<p><a href="' . e(url('games.php')) . '">← All games</a></p>';
     page_footer(); return;
 endif; ?>
-<p class="gtagline">Work out where today’s letter is hiding. New one in <?= nice_time(job_period_left('daily')) ?>.</p>
+<p class="gtagline">Work out where today’s letter is hiding. New one <?= job_period_text('daily') ?>.</p>
 <?php /* v1.4.7: postbag look. Envelope art is inline SVG (includes/letters.php), the opening animation is in assets/letters.js. The server still decides every hint and find. */ ?>
 
 <?php if (!$info): ?>

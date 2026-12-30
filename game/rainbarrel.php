@@ -10,6 +10,7 @@ require_once __DIR__ . '/includes/puzzle_games.php';
 $u = require_login();
 if (!puzzle_game_open('barrel')) { flash('Rain Barrel is coming soon.', 'err'); redirect('puzzles.php'); }
 $uid = (int)$u['id'];
+$mend = !empty($_GET['mend']) && mend_on() ? q_one('SELECT id, name FROM locations WHERE id = ?', [(int)$_GET['mend']]) : null;   // a flooded village (mend.php): one small barrel, then back; opening this page again after a win settles it
 $done = pz_done_today($uid, 'barrel');
 $board = pz_daily_board('barrel', 10);
 $solved = pz_solved($uid, 'barrel');
@@ -31,9 +32,9 @@ page_header('Rain Barrel');
     </div>
   </div>
   <div class="pzrow" id="rbtop">
-    <button class="btn" id="rbdaily" type="button"><?= $done !== null ? 'Another go at today’s barrel' : 'Start today’s barrel' ?></button>
-    <span class="pzprac"><select id="rbsize" aria-label="Practice size"><option value="5">Small 5×5</option><option value="6" selected>Medium 6×6</option><option value="8">Big 8×8</option></select>
-    <button class="btn ghost" id="rbprac" type="button">Practice</button></span>
+    <button class="btn" id="rbdaily" type="button"<?= $mend ? ' hidden' : '' ?>><?= $done !== null ? 'Another go at today’s barrel' : 'Start today’s barrel' ?></button>
+    <span class="pzprac"><select id="rbsize" aria-label="Practice size"><option value="5"<?= $mend ? ' selected' : '' ?>>Small 5×5</option><option value="6"<?= $mend ? '' : ' selected' ?>>Medium 6×6</option><option value="8">Big 8×8</option></select>
+    <button class="btn ghost" id="rbprac" type="button"><?= $mend ? 'Open the gutters' : 'Practice' ?></button></span>
   </div>
   <p class="help" id="rbstat" aria-live="polite">
     <?php if ($done !== null): ?><span class="rbface rbsleep"><?= puzzle_cast('jeff-sleep', 'Jeff asleep') ?></span> Today: done ✓ best <b><?= e(puzzle_ms_text((int)$best)) ?></b>.<?php else: ?>Today’s barrel is waiting.<?php endif; ?>
@@ -47,6 +48,7 @@ page_header('Rain Barrel');
   <div id="rbwin" class="box" hidden>
     <span class="pzcast-wrap"><?= puzzle_cast('jeff-cheer', 'Jeff cheering', 'pzface') ?></span>
     <p id="rbwintx"></p>
+    <?php if ($mend): ?><p><a class="btn" href="<?= e(url('here.php')) ?>">Back to <?= e((string)$mend['name']) ?></a></p><?php endif; ?>
   </div>
   <div class="box">
     <h2>Today’s fastest gnomes</h2>

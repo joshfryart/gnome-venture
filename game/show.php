@@ -56,7 +56,7 @@ endif; ?>
 <div class="ppanel" data-ppanel="crop" id="crop">
   <div class="hero">
     <span class="herobig" aria-hidden="true">🏅</span><h2><?= e($name) ?></h2>
-    <p class="help">Grow and harvest <b><?= e($plantName) ?></b>. Your best is entered for you. Judging in <?= nice_time(job_period_left('weekly')) ?>.</p>
+    <p class="help">Grow and harvest <b><?= e($plantName) ?></b>. Your best is entered for you. Judging <?= job_period_text('weekly') ?>.</p>
     <p class="heropills"><span class="tag">Your best: <?= $mine ? e(show_size_text($crop, (float)$mine['size'])) : 'not entered yet' ?></span></p>
   </div>
   <?php if ($board): $mark = fn($b) => !$b['npc'] && (int)$b['user_id'] === $uid; $podium = array_slice($board, 0, 3); $restRows = array_slice($board, 3); ?>

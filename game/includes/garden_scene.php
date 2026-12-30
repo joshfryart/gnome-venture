@@ -12,8 +12,6 @@ const G5_SIDE = 6;
 const G5_LAMPS = [2 => 'Maplewold', 3 => 'Mistmoor', 4 => 'Sunsprinkle'];   // the lamp that opens each plot
 /** Footprints on the scene: building => [width, height]. */
 const G5_FOOT = ['kitchen' => [3, 2], 'greenhouse' => [2, 2], 'tool_shed' => [2, 1], 'tailor' => [2, 1], 'root_cellar' => [2, 1], 'frog_pond' => [2, 1], 'tortoise_run' => [2, 1], 'quail_coop' => [2, 1]];
-/** What lies on a rubble bed: pictures of assets/img/trail/obj, picked by place. */
-const G5_RUBBLE = ['x-boulder-0-1', 'x-biglog-1-1-0', 'x-boulder-2-1', 'x-bramble-3', 'x-sticks-5', 'boulder-moss-0'];
 /** What grows on a closed plot: [picture, x, y, size class]. */
 const G5_WILD = [
     ['x-tree-3-moss', 1, 0, 'big'], ['x-tree-0-leaf', 5, 0, 'big'], ['x-bramble-1', 3, 0, ''], ['x-bramble-5', 0, 1, ''], ['x-boulder-1-1', 2, 1, ''], ['x-birch-3', 4, 1, 'big'],
@@ -196,9 +194,9 @@ function g5_bed_html(array $t, array $crops, int $mask): string
     $c = $t['crop'] !== null ? ($crops[$t['crop']] ?? null) : null;
     $in = '';
     if ($s === 'rubble') {
-        $in = g5_img('trail/obj/' . G5_RUBBLE[g5_dice('r', (int)$t['x'], (int)$t['y'], count(G5_RUBBLE))] . '.png', 'junk');
+        $in = g5_img('ph/tile-rubble-' . (1 + g5_dice('r', (int)$t['x'], (int)$t['y'], 4)) . '.png', 'junk');
     } elseif ($c) {
-        if ($s === 'ripe') $in = ($c['tree'] ? '<img class="crop s4" src="' . e($c['art'][3]) . '" alt="" draggable="false">' : '') . '<img class="' . ($c['tree'] ? 'fruit' : 'crop ripe') . '" src="' . e($c['own']) . '" alt="" draggable="false"><i class="glint"></i>';
+        if ($s === 'ripe') $in = '<img class="crop s4 ripe" src="' . e($c['art'][3]) . '" alt="" draggable="false"><i class="glint"></i>';
         else $in = '<img class="crop s' . max(1, min(3, (int)$t['stage'])) . '" src="' . e($c['art'][max(1, min(3, (int)$t['stage'])) - 1]) . '" alt="" draggable="false">';
     }
     if ($s === 'dry') $in .= '<i class="mark dry"></i>';

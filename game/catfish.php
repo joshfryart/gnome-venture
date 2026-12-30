@@ -128,8 +128,8 @@ page_header('Cat Fish');
 <?php if ($r2): ?></div><?php endif; ?>
 
 <?php if ($room || !$cat): if ($r2) echo '<div class="cfdp" data-tab="shelter" data-label="Shelter">'; foreach ($shelter as $sc) catfish_book_add($uid, $sc['pattern'], $sc['colour'], 0); ?>
-<details class="fold box cfshelter"<?= $cat ? '' : ' open' ?>><summary>🏠 Shelter <span class="cfsav"><?php foreach ($shelter as $s) echo catfish_cat_html($s, 64, 'idleA'); ?></span><small class="muted"> · <?= $adoptCost === 0 ? 'first cat free' : number_format($adoptCost) . ' Kibble' ?> · new in <?= nice_time(job_period_left('daily')) ?></small></summary>
-<p class="help"><?= $adoptCost === 0 ? 'Your first cat is free.' : 'Taking another home costs ' . number_format($adoptCost) . ' Kibble.' ?> New cats arrive in <?= nice_time(job_period_left('daily')) ?>.</p>
+<details class="fold box cfshelter"<?= $cat ? '' : ' open' ?>><summary>🏠 Shelter <span class="cfsav"><?php foreach ($shelter as $s) echo catfish_cat_html($s, 64, 'idleA'); ?></span><small class="muted"> · <?= $adoptCost === 0 ? 'first cat free' : number_format($adoptCost) . ' Kibble' ?> · new <?= job_period_text('daily') ?></small></summary>
+<p class="help"><?= $adoptCost === 0 ? 'Your first cat is free.' : 'Taking another home costs ' . number_format($adoptCost) . ' Kibble.' ?> New cats arrive <?= job_period_text('daily') ?>.</p>
 <div class="cflist">
 <?php foreach ($shelter as $s): $has = in_array($s['seed'], array_column($cats, 'seed'), true); ?>
   <form method="post" class="cfshelf">
@@ -261,7 +261,7 @@ if ($capWk > 0): ?>
 <?php if ($owned > 0): $week = catfish_show_week(); $theme = catfish_show_theme($week); $entry = $meta['show'] ?? null; $entered = is_array($entry) && ($entry['week'] ?? '') === $week ? $entry : null; $myRibbons = catfish_ribbons($uid, 6);
 ?>
 <section class="cfpanel box" id="cf-p-show" data-icon="🎀" data-title="Cat Show" data-status="<?php $en = ''; if ($entered) foreach ($cats as $c) if ($c['id'] === (int)$entered['cat']) $en = $c['name']; echo e($en !== '' ? $en . ' entered' : 'Not entered'); ?>" data-badge="0"><h3>🎀 Cat Show · <?= e($theme['label']) ?></h3>
-  <p class="help">A new show every week (Monday to Sunday, <?= e(setting('game_timezone') ?: 'America/Halifax') ?> time). This one is judged in <?= nice_time(job_period_left('weekly')) ?>. Enter one cat. Three judges look at it when the week ends; a cat that fits the theme and a rarer cat score higher. Kibble and Yarn do not count. Prizes are ribbons on your profile.</p>
+  <p class="help">A new show every 7 sleeps. This one is judged <?= job_period_text('weekly') ?>. Enter one cat. Three judges look at it when the week ends; a cat that fits the theme and a rarer cat score higher. Kibble and Yarn do not count. Prizes are ribbons on your profile.</p>
   <?php if ($entered): foreach ($cats as $c) if ($c['id'] === (int)$entered['cat']): ?><p>Entered: <b><?= e($c['name']) ?></b><?= ($c[$theme['trait']] ?? '') === $theme['value'] ? ' (fits the theme!)' : '' ?></p><?php endif; endif; ?>
   <?php if ($entered && !empty($entered['cat2'])): foreach ($cats as $c) if ($c['id'] === (int)$entered['cat2']): ?><p>Second entry: <b><?= e($c['name']) ?></b><?= ($c[$theme['trait']] ?? '') === $theme['value'] ? ' (fits the theme!)' : '' ?></p><?php endif; endif; ?>
   <form method="post" class="cfshowform"><?= csrf_field() ?><input type="hidden" name="do" value="show">

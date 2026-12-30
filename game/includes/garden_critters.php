@@ -499,6 +499,7 @@ function critter_appeal(int $plotId): int
 /** Is Biddy at this garden's fence on a Hollow day? */
 function biddy_here(array $plot, ?string $date = null): bool
 {
+    if (g5_on()) return g5_friend_is((int)$plot['id'], 'biddy');   // rework: charm brings the visitors (garden5.php)
     if (setting('biddy_on') === '0' || setting('animals_on') === '0') return false;
     $date ??= hollow_today();
     $chance = max(0, (int)setting('biddy_chance')) + min(20, intdiv((int)($plot['appeal'] ?? 0), 5));

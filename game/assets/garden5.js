@@ -93,7 +93,7 @@
     // ---------- drawing ----------
     function bedHtml(t) {   // twin of g5_bed_html()
       var c = crop(t), h = '', n = Math.max(1, Math.min(3, t.stage || 1));
-      if (c && t.state === 'ripe') h = (c.tree ? img(c.art[3], 'crop s4') : '') + img(c.own, c.tree ? 'fruit' : 'crop ripe') + '<i class="glint"></i>';
+      if (c && t.state === 'ripe') h = img(c.art[3], 'crop s4 ripe') + '<i class="glint"></i>';
       else if (c) h = img(c.art[n - 1], 'crop s' + n);
       if (t.state === 'dry') h += '<i class="mark dry"></i>';
       if (t.state === 'pest') h += '<i class="mark pest"></i>';
@@ -253,7 +253,7 @@
         var c = D.crops[D.seedinfo[seed].crop];
         while (b.querySelector('.soil').nextSibling) b.querySelector('.soil').nextSibling.remove();
         b.insertAdjacentHTML('beforeend', img(c.art[0], 'crop s1'));
-        if (!calm.matches && b.animate) b.querySelector('.crop').animate([{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(0)', opacity: 1, offset: .45 }, { transform: 'scale(.9)' , offset: .8 }, { transform: 'scale(.72)' }], { duration: 620, easing: 'ease-out' });
+        if (!calm.matches && b.animate) b.querySelector('.crop').animate([{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(0)', opacity: 1, offset: .45 }, { transform: 'scale(1.2)' , offset: .8 }, { transform: 'scale(1)' }], { duration: 620, easing: 'ease-out' });
       } else if (what === 'water') {
         for (i = 0; i < 9; i++) { var dx = p.x + r(p.w * .8); bit('drop', [{ transform: at(dx + 8, p.y - p.w * .7 + r(10)), opacity: 1 }, { transform: at(dx, p.y + r(p.w * .5)), opacity: 1, offset: .8 }, { transform: at(dx, p.y + p.w * .3, ' scale(1.8,.3)'), opacity: 0 }], 380, i * 28); }
         for (i = 0; i < 2; i++) bit('spark', [{ transform: at(p.x - 11 + r(p.w * .7), p.y - 11 + r(p.w * .5), ' scale(0)') }, { transform: at(p.x - 11 + r(p.w * .7), p.y - 16, ' scale(1)') }, { transform: at(p.x - 11, p.y - 26, ' scale(0)') }], 520, 280 + i * 120, img(D.img + 'ico/ico-sparkle.png'));

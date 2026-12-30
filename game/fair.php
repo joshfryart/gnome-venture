@@ -43,7 +43,7 @@ page_header('Grand Harvest Fair');
     echo '<p><a href="' . e(url('games.php?tab=contests')) . '">← Contests</a></p>';
     page_footer(); return;
 endif; ?>
-<p class="gtagline">Enter your best crop in each class. Judging in <?= nice_time(job_period_left('monthly')) ?>.</p>
+<p class="gtagline">Enter your best crop in each class. Judging <?= job_period_text('monthly') ?>.</p>
 <?php if (!$inPlay): ?><p class="help">You are in a time-out, so you can look but not enter this month.</p><?php endif; ?>
 
 <?php $tiles = ""; $sheets = "";

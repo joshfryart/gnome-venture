@@ -145,7 +145,7 @@ page_header('Together');
   <div class="commside">
     <div class="box">
       <h3>🧺 Today’s take</h3>
-      <?php if ($took): ?><p class="muted">You’ve had your share today. Back after the reset (<?= nice_time(job_period_left('daily')) ?>).</p>
+      <?php if ($took): ?><p class="muted">You’ve had your share today. Back <?= job_period_text('daily') ?>.</p>
       <?php elseif (!community_need_ok($u)): ?><p class="muted">The daily gift is for gnomes who are short of Petals (under <?= money((int)setting('community_need_coins')) ?>). You’re doing fine, so why not donate some seeds?</p>
       <?php else: ?>
         <?php if ($ripe): ?>

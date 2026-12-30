@@ -1385,12 +1385,15 @@ function pfight_mod_fits(string $mod, string $tileType): bool
     return isset(PF_MODS[$mod]) && in_array($tileType, PF_MODS[$mod][4], true);
 }
 
-/** Today's offers earned so far: [n, cap]. The day is the real (server) day, not the game clock. */
+/** Today's offers earned so far: [n, cap]. Five regions: a game day, and the cap grows with the level (pfd_offer_cap). Otherwise the real (server) day. */
 function pfight_offer_today(int $uid): array
 {
     if (!pmod_ensure()) return [0, PF_OFFER_DAILY];
-    return [(int)q_val('SELECT n FROM user_pgrant WHERE user_id = ? AND day = ?', [$uid, date('Y-m-d')]), PF_OFFER_DAILY];
+    $cap = rw_on() && function_exists('pfd_offer_cap') ? pfd_offer_cap(['level' => (int)q_val('SELECT level FROM users WHERE id = ?', [$uid])]) : PF_OFFER_DAILY;
+    return [(int)q_val('SELECT n FROM user_pgrant WHERE user_id = ? AND day = ?', [$uid, pfight_offer_day()]), $cap];
 }
+
+function pfight_offer_day(): string { return rw_on() ? substr(game_day(), 0, 10) : date('Y-m-d'); }
 
 function pfight_offers(int $uid): array
 {
@@ -1439,6 +1442,14 @@ function pfight_puzzle_reward(array $u, string $ref, int $rarity): string
     $uid = (int)$u['id'];
     if (q_val('SELECT 1 FROM user_poffer WHERE user_id = ? AND ref = ?', [$uid, $ref])) return '';
     [$n, $cap] = pfight_offer_today($uid);
+    if (rw_on() && function_exists('pfd_polish_give')) {   // five regions: a Polish for Jeff's stall; which piece and which cut is chosen there
+        if ($n >= $cap) return '';
+        if (count(pfight_offers($uid)) >= PF_OFFER_BANK) return ' You have ' . PF_OFFER_BANK . " polishes waiting at Jeff's stall. Use one to earn more.";
+        if (!pfd_polish_give($uid, $ref, $rarity)) return '';
+        $day = pfight_offer_day();
+        if (!q('UPDATE user_pgrant SET n = n + 1 WHERE user_id = ? AND day = ?', [$uid, $day])->rowCount()) { try { q('INSERT INTO user_pgrant (user_id, day, n) VALUES (?, ?, 1)', [$uid, $day]); } catch (Throwable $e) {} }
+        return " You earned a polish. Use it at Jeff's stall.";
+    }
     if ($n >= $cap) return ' 🧩 No Puzzle upgrade this time: you have earned all ' . $cap . ' for today. They come back at midnight.';
     if (count(pfight_offers($uid)) >= PF_OFFER_BANK) return ' 🧩 You have ' . PF_OFFER_BANK . ' Puzzle upgrade offers waiting. Open your Puzzle box to choose one.';
     $choices = pfight_offer_choices($u, $rarity);

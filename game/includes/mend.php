@@ -1107,7 +1107,7 @@ function mend_find(int $uid, array $loc, array $p): array
         $out['lines'][] = ($out['letter']['whole'] ? '📜 The two halves fit: “' : '📜 It says: “') . $out['letter']['text'] . '”';
         return $out;
     }
-    if ($kind === 'polish' && mend_polish($uid, (string)$loc['slug'])) { $out['lines'][] = '✨ Ffej owes you 1 free Polish. It waits in your Puzzle box.'; return $out; }
+    if ($kind === 'polish' && mend_polish($uid, (string)$loc['slug'])) { $out['lines'][] = '✨ You found a polish. Use it at the piece stall.'; return $out; }
     if (in_array($kind, ['item', 'decor'], true) && ($id = item_id_by_slug($slug))) { give_item($uid, $id, max(1, (int)$n)); return $out; }
     $slug = mend_material($uid, $loc, $p);
     give_item($uid, item_id_by_slug($slug), 1);
@@ -1118,6 +1118,7 @@ function mend_find(int $uid, array $loc, array $p): array
 function mend_polish(int $uid, string $slug): bool
 {
     require_once __DIR__ . '/pfight_game.php';
+    if (rw_fn('pfd_polish_give')) return pfd_polish_give($uid, 'find:' . $slug);
     $u = q_one('SELECT * FROM users WHERE id = ?', [$uid]);
     if (!pfight_on($u) || !pmod_ensure() || !($c = pfight_offer_choices($u, 0))) return false;
     if (!q_val('SELECT 1 FROM user_poffer WHERE user_id = ? AND ref = ?', [$uid, 'mend:' . $slug])) q('INSERT INTO user_poffer (user_id, ref, rarity, choices, created_at) VALUES (?, ?, 0, ?, ?)', [$uid, 'mend:' . $slug, json_encode($c), now()]);
