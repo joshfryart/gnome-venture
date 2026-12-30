@@ -130,7 +130,9 @@
   function sideShelf() {
     var out = [], list = keys(function (p) { return spare(p) && (!filter || p.t === filter); });
     list.sort(function (a, b) { return isNew(b) - isNew(a) || TYPES.indexOf(S.P[a].t) - TYPES.indexOf(S.P[b].t) || S.P[b].v - S.P[a].v; });
-    S.notes.forEach(function (n) { out.push(el('p', 'pnote', n)); });
+    var wait = S.notes.filter(function (n) { return n.indexOf(' waits beside the box') > 0; });
+    S.notes.forEach(function (n) { if (wait.length < 2 || wait.indexOf(n) < 0) out.push(el('p', 'pnote', n)); });
+    if (wait.length > 1) out.push(el('p', 'pnote', wait.length + ' pieces wait beside the box. It is full.'));
     if (S.locked) out.push(el('p', 'pnote', 'You are in a fight. The lid stays shut until it is over.'));
     var g = el('div', 'grid');
     list.forEach(function (k) { g.append(cell(k, { fn: function () { pick(k); } })); });
@@ -163,7 +165,7 @@
     else {
       if (p.pol && tab === 'box' && S.pol.n) acts.append(btn('go', 'Polish it', function () { psel = k; go('stall'); }));
       if (p.on && !p.out) acts.append(btn('go main', 'Take it out', function () { sel = ''; post('pfd_toggle', { key: k, on: 0 }); }));
-      else if (p.why || S.c.n >= S.max) acts.append(btn('go main', 'Swap it in', function () { swap = k; sel = ''; draw(); }));
+      else if (p.why || S.c.n - S.c.belt >= S.max) acts.append(btn('go main', 'Swap it in', function () { swap = k; sel = ''; draw(); }));
       else acts.append(btn('go main', 'Pack it', function () { sel = ''; post('pfd_toggle', { key: k, on: 1 }); }));
     }
     out.push(acts);

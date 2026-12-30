@@ -906,7 +906,9 @@ function pfd_toggle(int|array $u, string $key, ?bool $on = null): ?string
     $on ??= !$e['on'];
     if ($on === $e['on']) return null;
     $src['state'][$key] = $on; $nb = pfd_build($src);
-    if ($on && count($nb['notes']) > count($b['notes'])) return 'Your deck holds ' . $b['counts']['max'] . ' pieces. Take one out first.';
+    // five regions: a belt tool that steps aside for the piece is no reason to refuse it (kit before belt, pfd_fit)
+    $wait = fn(array $x): int => pfd_rw() ? count(array_filter($x['pieces'], fn($p) => $p['out'] === 'full' && $p['src'] !== 'tool')) : count($x['notes']);
+    if ($on && $wait($nb) > $wait($b)) return 'Your deck holds ' . $b['counts']['max'] . ' pieces. Take one out first.';
     if ($nb['err'] !== null && ($b['err'] === null || !$on)) return $nb['err'];   // a deck that was already illegal may still be mended by adding
     pfd_row($uid);
     if (q_val('SELECT 1 FROM pf_deck_pieces WHERE user_id = ? AND piece_key = ?', [$uid, $key])) q('UPDATE pf_deck_pieces SET active = ?, pos = CASE WHEN pos = ' . PFD_POS_SEEN . ' THEN 100 ELSE pos END WHERE user_id = ? AND piece_key = ?', [$on ? 1 : 0, $uid, $key]);

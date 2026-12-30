@@ -66,6 +66,13 @@ $txt = implode("\n", array_map(fn($p) => implode(' ', [$p['n'], $p['w'], $p['bl'
 ok('no word the game does not use', !preg_match('/destiny|chosen|curse|doom|\bhero|saviour|\bquest|\x{2014}|!!/iu', $txt, $m), $m[0] ?? '');
 ok('it can be sent', json_encode($s) !== false && strlen(json_encode($s)) < 90000, (string)strlen((string)json_encode($s)));
 ok('posts answer', pb5_post($me(), 'pfd_toggle', ['key' => 'rest', 'on' => '0'])[0] && !pb5_post($me(), 'pfd_toggle', ['key' => 'nope'])[0] && !pb5_post($me(), 'pb_nonsense', [])[0]);
+// A full box with a tool waiting on the belt: taking a piece out lets the tool in, and a piece can still go in its place.
+$b = pb5_state($me()); $spare = array_keys(array_filter($b['P'], fn($p) => $p['own'] && empty($p['on']) && !in_array($p['g'], ['tool', 'pal'], true) && empty($p['why'])));
+while (pb5_state($me())['c']['kit'] < $b['max'] && $spare) pb5_post($me(), 'pfd_toggle', ['key' => array_shift($spare), 'on' => '1']);
+$out = array_keys(array_filter(pb5_state($me())['P'], fn($p) => !empty($p['on']) && !in_array($p['g'], ['tool', 'pal'], true)));
+$n = pb5_state($me())['c']; $r = $spare ? pfd_swap($me(), $out[2], $spare[0]) : 'no spare piece'; $a = pb5_state($me());
+ok('full box and a tool on the belt: one tap swaps', $n['kit'] === $b['max'] && $r === null && !empty($a['P'][$spare[0]]['on']) && empty($a['P'][$out[2]]['on']), json_encode([$n, $r]));
+ok('taken out by hand, the same holds', pfd_toggle($me(), $out[3], false) === null && pfd_toggle($me(), $out[2], true) === null && pfd_toggle($me(), $out[3], true) !== null);
 $set('level', 5); $set('calling', 'thornblade');
 $k = array_keys(array_filter(pb5_state($me())['P'], fn($p) => $p['g'] === 'call'));
 ok('only the gifts of the own calling are listed', $k === ['thorn', 'barb'], implode(' ', $k));
