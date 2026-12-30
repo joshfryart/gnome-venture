@@ -127,6 +127,11 @@ $words = seal_warden_message($uid, (int)$rid['NA'], (int)$rid['NWE']);
 echo "     $words\n";
 ok('a closed door says which lamp, where and how far', str_contains($words, 'Maplewold lamp') && str_contains($words, 'Lighthouse of the Lost Lantern') && str_contains($words, '0% mended') && !preg_match('/Seal|Warden|level/', $words));
 
+echo "== pictures\n";
+$type = fn(string $slug): string => (string)q_val('SELECT stop_type FROM locations WHERE slug = ?', [$slug]);
+ok('the villages of WORLD5_TYPES are drawn as what they open', !array_filter(WORLD5_TYPES, fn($t, $slug) => $type($slug) !== $t, ARRAY_FILTER_USE_BOTH));
+ok('every mill is a mill, no shelf is drawn as an inn', !array_filter(R5_SERVICE, fn($s) => $type($s['mill']) !== 'mill' || $type($s['shelf']) === 'inn'));
+
 echo "== nothing comes back\n";
 $sum = fn() => md5(json_encode(array_map(fn($t) => q("SELECT * FROM $t ORDER BY id")->fetchAll(), ['regions', 'locations', 'zones', 'routes', 'roads', 'landmarks', 'shops', 'npcs', 'quest_chapters', 'encyclopedia_entries', 'creatures'])));
 $was = $sum();
@@ -144,4 +149,5 @@ exec(escapeshellarg(PHP_BINARY) . ' -d display_errors=1 -r ' . escapeshellarg($p
 setting('__reload__');
 ok('the upgrade ran', $rc === 0 && setting('db_version') === APP_VERSION && setting('boot_failed_steps') === '', $rc . ' ' . setting('db_version') . ' ' . setting('boot_failed_steps') . ' ' . substr(implode("\n", $out), 0, 400));
 check_world('after a version change', $n, $col);
+ok('the pictures too', $type('v-na-1-1') === 'herb' && $type('v-na-1-2') === 'inn');
 rw_app_end();
