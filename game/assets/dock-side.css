@@ -73,6 +73,8 @@ body.dock-side .dockroot .dockfb { display: none !important; }
 .dockroot.dk-side .dockslip .dk-pc.dk-big .dk-in { padding: 6px 5px 0; }
 .dockroot.dk-side .dockslip .dk-pc .dk-lb { font-size: 13px; line-height: 13px; max-height: 26px; letter-spacing: -.1px; margin-top: 1px; overflow-wrap: normal; }
 .dockroot.dk-side .dockslip .dk-pc.dk-big:has(.dk-bwhy) .dk-ic, .dockroot.dk-side .dockslip .dk-pc.dk-big:has(.dk-bwhy) .dk-ic.dk-pi, .dockroot.dk-side .dockslip .dk-pc.dk-big:has(.dk-bwhy) .dk-ic.dk-pi img { width: 24px; height: 24px; }
+.dockroot.dk-side .dockslip .dk-pc.dk-big.dk-two .dk-ic, .dockroot.dk-side .dockslip .dk-pc.dk-big.dk-two .dk-ic.dk-pi, .dockroot.dk-side .dockslip .dk-pc.dk-big.dk-two .dk-ic.dk-pi img { width: 26px; height: 26px; }
+.dockroot.dk-side .dockslip .dk-pc.dk-big.dk-two .dk-in { padding-top: 5px; }
 .dockroot.dk-side .dk-bwhy { font-size: 12px; line-height: 12px; font-weight: 700; color: #ffcf6a; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dockroot.dk-side .dockslip .dk-pc .dk-badge { top: -4px; right: -3px; height: 18px; min-width: 18px; font-size: 12px; }
 .dockroot.dk-side .dockslip .dk-pc .dk-onmark { font-size: 12px; bottom: -6px; }

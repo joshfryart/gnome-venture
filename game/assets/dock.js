@@ -567,7 +567,7 @@
   }
   /* ---- the left rail ---- */
   function planks(x, y, w, h, n, seed) {   // upright boards with grain and knots
-    var s = '', i, j, a, b, px, pw = w / n;
+    var s = '<svg x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" viewBox="' + [x, y, w, h].join(' ') + '">', i, j, a, b, px, pw = w / n;   // its own svg: nothing runs over the edge
     for (i = 0; i < n; i++) {
       px = Math.round(x + i * pw); a = Math.round(x + (i + 1) * pw) - px;
       s += rc(['w-a', 'w-b', 'w-c'][(i + seed) % 3], px, y, a, h) + rc('w-h', px, y, 1, h) + rc('w-d', px + a - 1, y, 1, h);
@@ -580,7 +580,7 @@
         s += rc('w-g', kx, ky + 1, 7, 6) + rc('w-g', kx + 1, ky, 5, 8) + rc('w-d', kx + 2, ky + 2, 3, 4) + rc('w-h', kx + 1, ky + 1, 1, 5);
       }
     }
-    return s;
+    return s + '</svg>';
   }
   function strap(x, y, w) {   // an iron strap with two rivets
     return rc('f-ol', x, y, w, 7) + rc('w-i', x, y + 1, w, 5) + rc('w-il', x, y + 1, w, 1) + [x + 4, x + w - 7].map(function (q) { return rc('f-ol', q - 1, y + 2, 5, 4) + rc('w-r', q, y + 2, 3, 3) + rc('w-rl', q, y + 2, 1, 1); }).join('');
@@ -661,7 +661,7 @@
     it.forEach(function (t, i) {
       var c = i % cols, rr = (i / cols) | 0, rem = t.rem !== undefined && !t.why, link = t.href && !t.why && !rem;
       o += pc({ x: x + pad + c * (tw + gap), y: y + head + rr * (th + gap), w: tw, h: th, rot: 0, seed: i + 40, en: t.cls === 'do' ? 'hobby' : t.cls === 'danger' ? 'tog' : en, dis: !!t.why, ring: !!t.on, lamp: !!(t.pr && t.on), tag: rem ? 'button' : link ? 'a' : 'span',
-        cls: 'tile big' + (t.on ? ' on' : '') + (t.pr && t.on ? ' pressed' : '') + (t.why ? ' dis' : '') + (t.cls ? ' ' + t.cls : ''),
+        cls: 'tile big' + (t.label.length > 11 ? ' two' : '') + (t.on ? ' on' : '') + (t.pr && t.on ? ' pressed' : '') + (t.why ? ' dis' : '') + (t.cls ? ' ' + t.cls : ''),
         attrs: (rem ? 'data-rem="' + t.rem + '"' : link ? 'href="' + esc(t.href) + '"' : 'aria-disabled="true"') + (t.pr ? ' aria-pressed="' + (t.on ? 'true' : 'false') + '"' : t.on ? ' aria-current="page"' : '') + ' aria-label="' + esc(t.aria || t.label) + '"' + (t.why && !t.nav ? ' title="' + esc(t.label + ': ' + (t.whyLong || t.why)) + '"' : ''), o: i, fx: -22,
         inner: ic(t.icon) + '<span class="lb">' + esc(t.label) + '</span>' + (t.why ? '<span class="bwhy">' + esc(t.why) + '</span>' : '') + (t.badge && !t.why ? '<b class="badge">' + esc(t.badge) + '</b>' : '') + (t.pr && t.on && !t.why ? '<span class="onmark" aria-hidden="true">\u2713 ON</span>' : '') });
     });
@@ -732,7 +732,7 @@
       base.cls += ' sd'; base.after = '';
       var un = unseen(), c0 = +String(p.coins).replace(/[^\d]/g, '') || 0, c1 = c0 >= 100000 ? Math.round(c0 / 1000) + 'k' : c0 >= 10000 ? (Math.round(c0 / 100) / 10) + 'k' : num(c0);
       base.attrs = 'id="dockplate" aria-label="Status: ' + p.energy[0] + ' of ' + p.energy[1] + ' energy' + (p.time ? ', ' + esc(p.time) : '') + ', ' + num(c0) + ' Petals' + (un ? ', ' + un + ' new messages' : '') + '" aria-haspopup="dialog" aria-expanded="' + open + '"';
-      base.inner = '<span class="sr"><b>\u26a1' + p.energy[0] + (p.energy[1] < 100 && RW > 60 ? '<i>/' + p.energy[1] + '</i>' : '') + '</b></span><progress max="100" value="' + ep + '"></progress>'
+      base.inner = '<span class="sr"><b>\u26a1' + p.energy[0] + (p.energy[1] < 100 && RW > 60 && !un ? '<i>/' + p.energy[1] + '</i>' : '') + '</b></span><progress max="100" value="' + ep + '"></progress>'
         + '<span class="sr">' + (p.time ? dialSVG() + '<span class="dk-tm">' + esc(p.time) + '</span>' : 'Lv ' + p.level) + '</span><span class="sr">' + petal() + '<span class="tag">' + esc(c1) + '</span></span>' + (un ? '<b class="badge">' + Math.min(un, 99) + '</b>' : '');
       return pc(base);
     }
@@ -1041,7 +1041,7 @@
     if (selOn) { if (slip !== 'status') slip = 'sel'; } else if (slip === 'sel') slip = null;   // select mode shows its two strips by itself
     ACT = { L: finalAct(D.actions.L), R: finalAct(D.actions.R) };
     if (SIDE) {   // a tablet with nothing behind it is not hung up at all
-      ['L', 'R'].forEach(function (q) { if (ACT[q] && !ACT[q].info && /^(nothing|none|n\/a|on shift|Beds)/.test(ACT[q].why || '')) ACT[q] = null; });
+      ['L', 'R'].forEach(function (q) { if (ACT[q] && !ACT[q].info && /^(nothing|none|n\/a|on shift|Beds|set in|not a)/.test(ACT[q].why || '')) ACT[q] = null; });
       renderSide(); return;
     }
     var pinned = pinOn() && !selOn && !qMode;

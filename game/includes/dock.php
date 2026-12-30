@@ -134,7 +134,7 @@ function dock_nav(array $groups, array $u): array
     $groups = rw_hook('nav', $groups, $u);
     if (isset($groups['Explore']) || !rw_solo()) return $groups;
     $by = [];   // no answer from the app's own menu module: the full set, every tile open
-    foreach ($groups as $tiles) foreach ($tiles as $t) $by[(string)($t[4] ?? '')] = $t;
+    foreach ($groups as $tiles) foreach ($tiles as $t) { $t[2] = ['crafting' => 'Workshop', 'puzzlepals' => 'Pals'][$t[4] ?? ''] ?? $t[2]; $by[(string)($t[4] ?? '')] = $t; }
     $pick = fn(string ...$slugs): array => array_values(array_filter(array_map(fn(string $s): ?array => $by[$s] ?? null, $slugs)));
     return [
         'You' => array_merge([['gnome.php', '🛏️', 'Hovel', '', 'hovel']], $pick('satchel', 'crafting', 'almanac'), [['account.php', '⚙️', 'Settings', '', 'account']]),
