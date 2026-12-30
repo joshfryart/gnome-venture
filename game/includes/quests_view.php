@@ -29,7 +29,7 @@ function quests_overview(array $u): void
             . ' <small class="muted">' . $n . '/' . count($st['tasks']) . ($rd === 'finish' ? ' · <b>ready to finish</b>' : ($rd === 'stage' ? ' · <b>stage ready</b>' : '')) . '</small>' . $hf . '</li>';
     }
     if ($rows === '' && ($nl = journey_next_locked($u))) {
-        $rows = '<li class="muted">Next chapter: ' . e($nl['region']) . ' (level ' . (int)$nl['min_level'] . '). It starts when you walk there.</li>';
+        $rows = '<li class="muted">Next chapter: ' . e($nl['region']) . (rw_on() ? '' : ' (level ' . (int)$nl['min_level'] . ')') . '. It starts when you walk there.</li>';
     }
     if ($rows !== '') { $any = true; echo '<section class="box qsec"><h3>🧭 Wren’s Journey</h3><ul class="qlist">' . $rows . '</ul></section>'; }
 
@@ -68,7 +68,7 @@ function tasks_counts(array $u, bool $hub = false): array
     $uid = (int)$u['id'];
     $c = ['jobs' => 0, 'journey' => 0, 'orders' => 0, 'errands' => 0, 'requests' => 0];   // T2.2: requests = orders ready + errands carried (one tab); the nav badge still uses orders only
     try {
-        foreach (array_keys(JOB_PERIODS) as $pk) {
+        foreach (array_keys(job_periods()) as $pk) {
             $j = current_job($uid, $pk);
             if (!$j || $j['status'] !== 'active') continue;
             if ($j['kind'] === 'rebuild') continue;
@@ -140,6 +140,7 @@ function tasks_requests(array $u, bool $hub): void
         }
     }
     echo '<h2>📌 Requests</h2><p class="help">Orders pinned on town boards and errands from rest-stop villagers, soonest deadline first.</p>';
+    if (rw_on()) echo '<p><a class="btn alt" href="' . e(url('villagers.php?view=need')) . '">What the folk need →</a></p>';
     if ($errands && $errands[0]['days_left'] < $orderSoon) {
         tasks_errands_box($errands, $u);
         tasks_orders($u, $hub);

@@ -13,11 +13,17 @@ require_once __DIR__ . '/flowers.php';
 const ARR_URL = 'inventory.php?tab=arrange';
 const ARR_TABS = ['arrange' => '💐 Arrange', 'dry' => '🪢 Drying rack', 'packets' => '📦 Seed packets', 'florists' => '🌷 Florists'];
 
+/** The sub-tabs there are: the rework has no florists. */
+function arrange_tabs(): array
+{
+    return rw_on() ? array_diff_key(ARR_TABS, ['florists' => 1]) : ARR_TABS;
+}
+
 /** The sub-tab asked for (?t=), or 'arrange'. 'preview' is the JSON score. */
 function arrange_tab(): string
 {
     $tab = (string)($_GET['t'] ?? 'arrange');
-    return isset(ARR_TABS[$tab]) || $tab === 'preview' ? $tab : 'arrange';
+    return isset(arrange_tabs()[$tab]) || $tab === 'preview' ? $tab : 'arrange';
 }
 
 function arrange_url(string $tab = 'arrange', string $extra = ''): string
@@ -93,7 +99,7 @@ function arrange_view(array $u, string $tab): void
     $dryReady = dry_ready_count($uid);
     ?>
 <nav class="chips arrtabs" aria-label="Arranging">
-  <?php foreach (ARR_TABS as $k => $label): ?>
+  <?php foreach (arrange_tabs() as $k => $label): ?>
     <a class="<?= $k === $tab ? 'on' : '' ?>" href="<?= e(url(arrange_url($k))) ?>"><?= $label ?><?= $k === 'dry' && $dryReady ? ' <small>' . $dryReady . ' ready</small>' : '' ?></a>
   <?php endforeach; ?>
   <a href="<?= e(url('show.php#arrangements')) ?>">🎗️ Weekly show</a>
@@ -116,7 +122,7 @@ function arrange_view(array $u, string $tab): void
   <?php endif; ?>
 
   <?php if (!$stock): ?>
-    <div class="box notice"><b>No flowers in your satchel yet.</b> Grow flowers and harvest them (they become cut flowers), buy some at a 🌷 florist, or <a href="<?= e(url(arrange_url('florists'))) ?>">volunteer at one</a> for a free bundle.</div>
+    <div class="box notice"><b>No flowers in your satchel yet.</b> Grow flowers and harvest them: they become cut flowers<?php if (!rw_on()): ?>. Or buy some at a 🌷 florist, or <a href="<?= e(url(arrange_url('florists'))) ?>">volunteer at one</a> for a free bundle<?php endif; ?>.</div>
   <?php else:
     $flowers = [];
     foreach ($stock as $f) {
@@ -194,7 +200,7 @@ function arrange_view(array $u, string $tab): void
   </section>
   <section class="box">
     <h2>Hang a bundle</h2>
-    <?php if (!$cuts): ?><p class="muted">You have no cut flowers. Harvest some, buy them at a florist or volunteer at one.</p>
+    <?php if (!$cuts): ?><p class="muted">You have no cut flowers. <?= rw_on() ? 'Grow some first.' : 'Harvest some, buy them at a florist or volunteer at one.' ?></p>
     <?php elseif (count($racks) >= $maxRacks): ?><p class="muted">The rack is full. Collect a dry bundle first.</p>
     <?php else: ?>
     <form method="post" action="<?= e(url(arrange_url('dry'))) ?>" class="arrdryform"><?= csrf_field() ?><input type="hidden" name="do" value="dry">

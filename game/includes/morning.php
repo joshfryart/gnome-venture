@@ -367,7 +367,7 @@ function morning_pick_wait(array $u): int
 function morning_pick_post(array $u, string $w): array
 {
     if (!isset(MORNING_PICKS[$w]) || morning_pick_wait($u) !== 0) return [false, 'The clouds are busy. Ask again another morning.'];
-    set_setting('morning_pick', (string)json_encode(['day' => (int)$u['game_day'] + 1, 'w' => $w, 'at' => (int)$u['game_day'], 'on' => false]));
+    set_setting('morning_pick', (string)json_encode(['day' => (int)$u['game_day'] + 1, 'w' => $w, 'at' => (int)$u['game_day'], 'on' => false, 'date' => hollow_date_add(gclock_my_date(), 1)]));
     return [true, 'The clouds have been told. Tomorrow: ' . strtolower((string)hollow_weather_info($w)['label']) . '.'];
 }
 

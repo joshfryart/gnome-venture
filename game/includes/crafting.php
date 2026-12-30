@@ -179,6 +179,38 @@ function inn_hearth(int $uid): bool
     return $at && in_array((int)q_val('SELECT location_id FROM users WHERE id = ?', [$uid]), $at, true);
 }
 
+/** Is the gnome standing in a workshop they have mended? Tools can be made there without a shed, and an upgrade takes a quarter less material. */
+function mended_workshop(int $uid): bool
+{
+    if (!rw_on() || $uid < 1) return false;
+    rw_load_modules();
+    if (!mend_on()) return false;
+    $slug = (string)q_val('SELECT l.slug FROM users u JOIN locations l ON l.id = u.location_id WHERE u.id = ?', [$uid]);
+    foreach (R5_SERVICE as $code => $places) if ($slug !== '' && $places['workshop'] === $slug) return place_open($uid, 'workshop', $code);
+    return false;
+}
+
+/** [slug => qty] of a recipe at the bench where the gnome stands: in a mended workshop a tool upgrade (it uses up a tool) takes 25% less of the rest. */
+function workshop_need(int $uid, array $need): array
+{
+    if (count($need) < 2 || !rw_on()) return $need;
+    static $tools = null;
+    $tools ??= array_flip(q("SELECT slug FROM items WHERE category = 'tool'")->fetchAll(PDO::FETCH_COLUMN));
+    if (!array_intersect_key($need, $tools) || !mended_workshop($uid)) return $need;
+    foreach ($need as $slug => $n) if (!isset($tools[$slug])) $need[$slug] = max(1, $n - (int)ceil($n / 4));
+    return $need;
+}
+
+/** Why a known recipe cannot be made yet: its grain waits for a mill. '' when nothing is in the way. */
+function recipe_shut_text(int $uid, string $slug): string
+{
+    if (!rw_on() || $uid < 1) return '';
+    rw_load_modules();
+    if (!mend_on() || place_open($uid, 'recipe', $slug)) return '';
+    $code = place_recipe_mill($slug);
+    return 'The grain needs a mill. Build the one at ' . q_val('SELECT name FROM locations WHERE slug = ?', [place_service_slug('mill', $code)]) . '.';
+}
+
 /** The best Kitchen this gnome can cook in right now: 1-3, the hearth of a mended inn counts as 1, 0 = none. */
 function kitchen_level(int $uid): int
 {
@@ -193,6 +225,13 @@ function kitchen_need_text(): string
     return 'You need a ' . $b[0] . ' in one of your gardens for that (garden level ' . $b[2] . ').' . (rw_on() ? ' Or stand at the hearth of an inn you have mended, like the one in Honeybrook.' : '');
 }
 
+/** What to do without a Tool Shed. */
+function shed_need_text(): string
+{
+    $b = BUILDINGS['tool_shed'];
+    return 'You need a ' . $b[0] . ' in one of your gardens for that (garden level ' . $b[2] . ').' . (rw_on() ? ' Or stand in a village workshop you have mended.' : '');
+}
+
 /** Which building (if any) the player has for each category: category => plot id (0 = none needed / missing). */
 function craft_stations(int $uid): array
 {
@@ -202,6 +241,7 @@ function craft_stations(int $uid): array
                      WHERE p.user_id = ? AND gb.building = ? ORDER BY gb.plot_id LIMIT 1', [$uid, $b]);
     }
     if ($out['cooking'] === 0 && inn_hearth($uid)) $out['cooking'] = -1;
+    if ($out['tools'] === 0 && mended_workshop($uid)) $out['tools'] = -1;
     return $out;   // -1 = no building needed, 0 = missing, >0 = the garden that has it
 }
 
@@ -239,7 +279,7 @@ function craft_recipes(int $uid, ?string $category = null): array
         $ings = [];
         $all = true;
         $can = true;
-        foreach (json_decode((string)$r['ingredients'], true) ?: [] as $slug => $qty) {
+        foreach (workshop_need($uid, json_decode((string)$r['ingredients'], true) ?: []) as $slug => $qty) {
             $qty = craft_mastery_qty((int)$qty, $mt);   // lighter materials at mastery tiers
             $names[$slug] ??= part_ingredient_label((string)$slug) ?? (string)$slug;
             $pk = part_key((string)$slug);
@@ -271,7 +311,7 @@ function craft_stock(int $uid, string $json, int $recipeId = 0): array
 {
     require_once __DIR__ . '/craft_mastery.php';
     $mt = craft_mastery_recipe_tier($uid, $recipeId);   // mastery: lighter materials, never below 1 or half the base
-    $need = json_decode($json, true) ?: [];
+    $need = workshop_need($uid, json_decode($json, true) ?: []);
     if (!$need) return [];
     $slugs = array_values(array_filter(array_map('strval', array_keys($need)), fn($k) => !part_key($k)));   // 2.7.58: any-/rare- keys are not item slugs
     $in = implode(',', array_fill(0, count($slugs), '?'));
@@ -363,6 +403,7 @@ function craft(array &$u, int $recipeId, int|string $want = 1): array
     $station = craft_stations($uid)[$cat];
     if ($station === 0) {
         if ($cat === 'cooking') return [false, kitchen_need_text()];
+        if ($cat === 'tools') return [false, shed_need_text()];
         $b = BUILDINGS[CRAFT_CATEGORIES[$cat][2]];
         return [false, 'You need a ' . $b[0] . ' in one of your gardens for that (garden level ' . $b[2] . ').'];
     }
@@ -370,6 +411,7 @@ function craft(array &$u, int $recipeId, int|string $want = 1): array
     if (str_starts_with((string)$r['slug'], 'feast-') && !user_building_bonus($uid, 'kitchen')['feasts']) {   // v0.7.96: feasts need a level 3 Kitchen
         return [false, 'Feasts need a level 3 Kitchen (🍳 Kitchen III). Upgrade one in 🏠 Garden buildings.'];
     }
+    if (($shut = recipe_shut_text($uid, (string)$r['slug'])) !== '') return [false, $shut];
     if ($cat === 'pantry') return pantry_start($u, $r, $want);   // v0.9.8: jars with game-day timers (ready after N sleeps; collected later, like pots)
     if ($cat === 'cooking') {
         [$ok, $msg, $info] = cook_start($u, $r, $want, (int)$station);
@@ -587,6 +629,7 @@ function cook_start(array $u, array $r, int|string $want, int $station, bool $ca
     $chunk = cook_chunk($u, $r);
     $free = $pots ? ($camp ? 1 : cook_pot_limit($u) - cook_pots_busy($uid)) : 0;   // a camp pot is one extra pot, whatever the kitchen holds
     $none = ['ids' => [], 'qty' => 0, 'cost' => 0, 'fee' => 0, 'clamped' => false];
+    if (($shut = recipe_shut_text($uid, (string)$r['slug'])) !== '') return [false, $shut, $none];
     if ($pots && $free < 1) return [false, 'All your pots are busy. Collect a finished one, or wait for a timer.', $none];
     $energy = craft_energy_cost($u, 'cooking', (int)$r['energy'], $tier, (string)($r['slug'] ?? ''));
     $feeEach = $tier === 'feast' ? max(0, (int)setting('feast_petal_fee')) : 0;

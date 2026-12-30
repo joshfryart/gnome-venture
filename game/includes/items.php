@@ -72,10 +72,6 @@ const ITEM_TRAIT_LINES = [
 ];
 const ITEM_FAMILY_LINES = ['leaf' => 'Leaf family', 'root' => 'Root family', 'fruit' => 'Fruit family', 'healer' => 'Soil healer: the bed is richer after it'];
 
-/** Garden tools with the new garden rules: every one does the whole job. */
-const ITEM_TOOLS5 = ['till' => 'For digging, and for leaning on', 'water' => 'Waters every bed in one go', 'plant' => 'Pokes the holes', 'spread' => 'Works in compost', 'weed' => 'For weeds, should one ever turn up',
-    'harvest' => 'Carries what you pick'];
-
 /** Are the new garden rules on? (sleeps, soil hearts and region rules in place of minutes, fertility and N P K) */
 function item_g5(): bool
 {
@@ -151,12 +147,13 @@ function item_facts(array $i, array $L): array
         $tier = (int)($fx['tier'] ?? 1);
         [$label, $icon, $what] = TOOL_TYPES[$fx['tool']];
         $reach = tool_reach($tier);
-        if ($g5) $what = ITEM_TOOLS5[$fx['tool']] ?? $what;
+        $belt = $g5 && !in_array($fx['tool'], GATHER_TOOLS, true);   // the new garden needs no tools: they are pieces of the puzzle box
+        if ($belt) $what = tool_tier_text($fx['tool'], $tier);
         $f[] = e($icon . ' ' . $label . ' tool, ' . (TOOL_TIERS[$tier] ?? 'tier ' . $tier) . ': ' . rtrim($what, '.') . '.');
         $bits = [];
         if (!empty(TOOL_TYPES[$fx['tool']][4])) $bits[] = $reach >= 99 ? 'reaches a whole row' : ($reach === 3 ? 'reaches 3 squares' : 'one square at a time');
         if (tool_free_chance($tier)) $bits[] = tool_free_chance($tier) . '% chance a use costs no energy';
-        if ($bits && !($g5 && !empty(TOOL_TYPES[$fx['tool']][4]))) $f[] = e('⚙️ ' . ucfirst(implode(', ', $bits)) . '. Used automatically, no need to equip.');
+        if ($bits && !$belt) $f[] = e('⚙️ ' . ucfirst(implode(', ', $bits)) . '. Used automatically, no need to equip.');
     }
     if ($i['category'] === 'tool' && ($wf = tool_wear_fact($i)) !== '') $f[] = e($wf);   // v0.7.86
     if ($i['category'] === 'broken') $f[] = e('💥 Broken. Mend it in your Satchel to use it again.');   // v0.7.86

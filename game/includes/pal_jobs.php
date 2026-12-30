@@ -794,7 +794,7 @@ function pj_pantry_pass(int $uid, array $u, int $jobId, ?int $day): void
 function pj_station_all_recipes(int $uid, string $area): array
 {
     $out = [];
-    foreach (craft_recipes($uid, $area) as $r) if ($r['known']) $out[(int)$r['id']] = $r;
+    foreach (craft_recipes($uid, $area) as $r) if ($r['known'] && recipe_shut_text($uid, (string)$r['slug']) === '') $out[(int)$r['id']] = $r;
     return $out;
 }
 
@@ -812,7 +812,7 @@ function pj_station_order(int $uid, array $plan): array
 function pj_station_recipes(int $uid, string $area, array $globs): array
 {
     $out = [];
-    foreach (craft_recipes($uid, $area) as $r) if ($r['known'] && craft_tag_match($globs, (string)($r['slug'] ?? ''))) $out[(int)$r['id']] = $r;
+    foreach (craft_recipes($uid, $area) as $r) if ($r['known'] && recipe_shut_text($uid, (string)($r['slug'] ?? '')) === '' && craft_tag_match($globs, (string)($r['slug'] ?? ''))) $out[(int)$r['id']] = $r;
     return $out;
 }
 

@@ -5,12 +5,13 @@ declare(strict_types=1);
  * Steps are rows of almanac_milestones (kind 'key', unlock_key below); user_milestones keeps what is earned, as before.
  *   mend:<code>:50|100   that much of the region is mended        crops:<code>:bronze|silver|gold   its crop set (region_tier_progress)
  *   calm:<n>             kinds of creature calmed                 lamps:<n>                         regions with their lamp lit
- * Mending never pays Petals (rework section 6): those goals give a good or a title.
+ * Only the crop medals pay Petals (rework section 6): every other goal gives a title and a thing to place or plant.
  */
 
 const ALMANAC5_MEDAL = ['bronze' => 100, 'silver' => 250, 'gold' => 500];   // Petals, times the region's tier
-const ALMANAC5_CALM = [10 => 100, 25 => 250, 50 => 500];
+const ALMANAC5_CALM = [10 => ['Quiet Step', 'bird-box'], 25 => ['Calm Voice', 'birdbath'], 50 => ['Friend of the Rattled', 'fountain']];   // kinds calmed => title, a thing to place
 const ALMANAC5_TITLES = ['NA' => 'Maple Mender', 'NWE' => 'Mist Mender', 'CA' => 'Maize Mender', 'CB' => 'Island Mender', 'SA' => 'Mountain Mender'];
+const ALMANAC5_MENDED = ['NA' => 'silver-birch', 'NWE' => 'stone-lantern', 'CA' => 'sundial', 'CB' => 'hammock', 'SA' => 'gnome-statue'];   // a thing to place, once all of a region is mended
 const ALMANAC5_VERSION = '1';
 
 /** The 15 goals: key => ['icon', 'name', 'kind' => mend|crops|calm|lamps, 'code', 'steps' => [[unlock key, Petals, item slug, qty, title], ...]]. */
@@ -21,18 +22,18 @@ function almanac5_goals(): array
     $g = [];
     foreach (R5 as $code) {
         $g['mend-' . $code] = ['icon' => '🏮', 'name' => 'Mend ' . mend_region_name($code), 'kind' => 'mend', 'code' => $code,
-            'steps' => [["mend:$code:50", 0, 'plain-compost', 5, null], ["mend:$code:100", 0, null, 0, ALMANAC5_TITLES[$code]]]];
+            'steps' => [["mend:$code:50", 0, 'plain-compost', 5, null], ["mend:$code:100", 0, ALMANAC5_MENDED[$code], 1, ALMANAC5_TITLES[$code]]]];
     }
     foreach (R5 as $code) {
         $steps = [];
         foreach (ALMANAC5_MEDAL as $medal => $petals) $steps[] = ["crops:$code:$medal", $petals * rw_tier($code), null, 0, null];
         $g['crops-' . $code] = ['icon' => '🌾', 'name' => 'Crops of ' . mend_region_name($code), 'kind' => 'crops', 'code' => $code, 'steps' => $steps];
     }
-    foreach (ALMANAC5_CALM as $n => $petals) {
-        $g['calm-' . $n] = ['icon' => '🐾', 'name' => 'Calm ' . $n . ' kinds', 'kind' => 'calm', 'code' => '', 'steps' => [["calm:$n", $petals, null, 0, $n === 50 ? 'Friend of the Rattled' : null]]];
+    foreach (ALMANAC5_CALM as $n => [$title, $thing]) {
+        $g['calm-' . $n] = ['icon' => '🐾', 'name' => 'Calm ' . $n . ' kinds', 'kind' => 'calm', 'code' => '', 'steps' => [["calm:$n", 0, $thing, 1, $title]]];
     }
-    $g['lamps-1'] = ['icon' => '🕯️', 'name' => 'The first lamp', 'kind' => 'lamps', 'code' => '', 'steps' => [['lamps:1', 0, null, 0, 'Wick Trimmer']]];
-    $g['lamps-5'] = ['icon' => '🌟', 'name' => 'All five lamps', 'kind' => 'lamps', 'code' => '', 'steps' => [['lamps:5', 0, null, 0, 'Light of the Hollow']]];
+    $g['lamps-1'] = ['icon' => '🕯️', 'name' => 'The first lamp', 'kind' => 'lamps', 'code' => '', 'steps' => [['lamps:1', 0, 'garden-bench', 1, 'Wick Trimmer']]];
+    $g['lamps-5'] = ['icon' => '🌟', 'name' => 'All five lamps', 'kind' => 'lamps', 'code' => '', 'steps' => [['lamps:5', 0, 'lantern-tree', 1, 'Light of the Hollow']]];
     return $g;
 }
 

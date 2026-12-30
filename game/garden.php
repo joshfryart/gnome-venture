@@ -982,7 +982,7 @@ $maxLv = fn(string $k): int => 1 + count(BUILDING_UPGRADES[$k] ?? []);
   <p class="help">Put a pal on each job. They work <b>while you sleep</b>, and what they did is in the Hovel under Pals.</p>
   <?php if (!$crewOpen): ?><p class="muted">Garden crews open with pal jobs (gnome level <?= (int)pj_min_level() ?>) once you have a Puzzle Pal.</p><?php endif; ?>
   <div class="crewslots">
-  <?php foreach (PCREW_ROLES as $rk => [$ri, $rl, $rd, $ropen]): $s = $cslots[$rk] ?? null; $sp = $s ? pj_pal($uid, (string)$s['pal_uid']) : null; ?>
+  <?php foreach (g5_on() ? pcrew_roles() : PCREW_ROLES as $rk => [$ri, $rl, $rd, $ropen]): $s = $cslots[$rk] ?? null; $sp = $s ? pj_pal($uid, (string)$s['pal_uid']) : null; ?>
     <div class="crewslot<?= $s ? ' on' : '' ?><?= $ropen ? '' : ' off' ?>">
       <span class="crewic" aria-hidden="true"><?= $ri ?></span>
       <div class="crewb">

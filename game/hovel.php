@@ -130,7 +130,7 @@ if (tea_open_for($u)) $tabs['tea'] = ['🫖', 'Tea'];   // opens the kettle page
 <section class="box hov hov-tasks">
   <p class="help">Jobs change when you sleep. Pick today’s here, then open the full page to take or hand in.</p>
   <ul class="hov-tl">
-  <?php foreach (JOB_PERIODS as $pk => [$pl, $pi]): $cj = current_job($uid, $pk);
+  <?php foreach (job_periods() as $pk => [$pl, $pi]): $cj = current_job($uid, $pk);
       $st = !$cj ? 'none' : ($cj['status'] === 'done' ? 'done' : 'active');
       $multi = $cj && (int)$cj['stages'] > 1; ?>
     <li class="hov-t <?= $st ?>">
@@ -155,7 +155,7 @@ if (tea_open_for($u)) $tabs['tea'] = ['🫖', 'Tea'];   // opens the kettle page
     $slotsNow = q('SELECT s.*, pl.garden_name AS plot_name FROM garden_pal_slots s LEFT JOIN plots pl ON pl.id = s.plot_id WHERE s.user_id = ? ORDER BY s.plot_id, s.id', [$uid])->fetchAll(); ?>
 <section class="box hov hov-pals">
   <?php if (!$slotsNow && !$rep): ?>
-    <p>No pals are working your garden.</p><p class="muted sm">Put a pal on Water, Weed, Pests or Harvest. They work every night while you sleep.</p>
+    <p>No pals are working your garden.</p><p class="muted sm">Put a pal on <?= e(implode(', ', array_column(pcrew_roles(), 1))) ?>. They work every night while you sleep.</p>
     <p><a class="btn" href="<?= e(url('garden.php?t=help')) ?>">Set up the crew →</a></p>
   <?php else: ?>
     <?php if ($rep && !empty($rep[1]['crew'])): ?>

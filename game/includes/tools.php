@@ -81,7 +81,7 @@ const TOOL_ITEMS = [
     ['prune', 4, 'Masterwork Secateurs', 5250, 70, 'Plants seem to grow back out of gratitude.'],
     ['forage', 1, 'Foraging Knife', 60, 3, 'A small curved blade with a brush on the handle for mushrooms.'],
     ['forage', 2, 'Hooked Forager’s Knife', 250, 12, 'Reaches the high berries and the tricky stems.'],
-    ['forage', 3, 'Fine Foraging Knife', 960, 28, 'Finds the rare things other gnomes walk past.'],
+    ['forage', 3, 'Fine Foraging Knife', 960, 28, 'Finds the rare things everyone else walks past.'],
     ['pick', 1, 'Rock Pick', 70, 3, 'A light hammer with a pointed end.'],
     ['pick', 2, 'Prospector’s Pick', 270, 12, 'Splits stones cleanly along their seams.'],
     ['pick', 3, 'Fine Rock Hammer', 1020, 28, 'Rings like a bell when it finds a geode.'],
@@ -94,7 +94,7 @@ const TOOL_ITEMS = [
     // v0.7.81: logging and fishing
     ['axe', 1, 'Hatchet', 70, 3, 'A short axe with a leather grip. Good for fallen branches.'],
     ['axe', 2, 'Woodcutter’s Axe', 270, 12, 'Bites clean through seasoned logs.'],
-    ['axe', 3, 'Fine Felling Axe', 1020, 28, 'Finds the heartwood other gnomes miss.'],
+    ['axe', 3, 'Fine Felling Axe', 1020, 28, 'Finds the heartwood everyone else misses.'],
     ['rod', 1, 'Willow Fishing Rod', 60, 3, 'A bendy willow stick with a line and a bent pin.'],
     ['rod', 2, 'Cane Fishing Rod', 250, 12, 'A proper reel and a lucky float.'],
     ['rod', 3, 'Fine Fly Rod', 960, 28, 'Casts like a whisper. The big ones bite.'],
@@ -129,6 +129,10 @@ function reach_label(int $reach): string
 /** What a tier does, in words, for item descriptions and the toolbelt. */
 function tool_tier_text(string $type, int $tier): string
 {
+    if (rw_on() && !in_array($type, GATHER_TOOLS, true)) {   // the new garden needs no tools: they are pieces of the puzzle box
+        require_once __DIR__ . '/goods5.php';
+        return 'On your puzzle box belt it is the ' . (goods5_tool_pieces()[$type] ?? 'odd one out') . '.';
+    }
     if (in_array($type, ['forage', 'pick', 'net', 'bucket', 'axe', 'rod'], true)) {   // axe, rod: v0.7.81
         return ['', 'Gathers common finds.', 'Gathers common and uncommon finds.', 'Gathers everything, including rare finds.', 'Gathers everything, including rare finds.'][$tier] ?? '';
     }
@@ -299,6 +303,7 @@ function tool_wear_info(array $item, int $wear, ?int $uid = null): ?array
     $fx = json_decode((string)($item['effects'] ?? ''), true) ?: [];
     $type = (string)($fx['tool'] ?? '');
     if (($item['category'] ?? '') !== 'tool' || $type === '' || !tool_wear_on()) return null;
+    if (rw_on() && !in_array($type, GATHER_TOOLS, true)) return null;   // the new garden does not wear them out
     $limit = $uid ? tool_wear_limit_for($uid, $item) : tool_wear_limit($type, (int)($fx['tier'] ?? $fx['power'] ?? 1));   // 2.7.58: a Hide Binding lengthens it
     return ['kind' => in_array($type, GARDEN_WEAR_TYPES, true) ? 'day' : 'use', 'limit' => $limit, 'left' => max(0, $limit - $wear)];
 }

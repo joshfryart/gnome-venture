@@ -53,10 +53,8 @@ $potsOn = $tab === 'cooking' && cook_pots_on() && $stations['cooking'] !== 0;   
     grown it, gathered it on an adventure, or carried it in your satchel. Once found, it stays found.<?= $tab === 'cooking' ? ' Dishes wait in the pot until you collect them. Snacks cook in minutes, meals take longer, feasts longest.' : '' ?></p></details>
 </div>
 <?php if ($stations[$tab] === 0): $b = BUILDINGS[$building]; ?>
-  <div class="box notice">You need a <b><?= e($b[1] . ' ' . $b[0]) ?></b> in one of your gardens to make these.
-    A garden at <b>level <?= (int)$b[2] ?></b> can build one for <?= money((int)$b[3]) ?> from
-    <a href="<?= e(url('garden.php')) ?>">the garden page</a>. Every harvest raises your garden level.
-    You can still discover recipes in the meantime.</div>
+  <div class="box notice"><?= e($tab === 'cooking' ? kitchen_need_text() : ($tab === 'tools' ? shed_need_text() : 'You need a ' . $b[0] . ' in one of your gardens for that (garden level ' . $b[2] . ').')) ?>
+    It costs <?= money((int)$b[3]) ?>: <a href="<?= e(url('garden.php')) ?>">open the garden</a>.</div>
 <?php endif; ?>
 <section class="p2jars shstation" aria-label="<?= $potsOn ? 'Pots' : 'Station' ?>">
   <div class="p2jarrow<?= $potsOn ? ' p2shelf' : '' ?>">
@@ -117,7 +115,7 @@ $potsOn = $tab === 'cooking' && cook_pots_on() && $stations['cooking'] !== 0;   
     <?php elseif ($stations[$tab] === 0): $b = BUILDINGS[$building]; ?>
       <span class="p2jar shstat empty"><span class="p2ic" aria-hidden="true">🔒</span><span class="p2jt"><?= e($b[0]) ?> needed</span></span>
     <?php elseif ($building !== null): $b = BUILDINGS[$building]; ?>
-      <span class="p2jar shstat done"><span class="p2ic" aria-hidden="true"><?= $b[1] ?></span><span class="p2jt"><?= e($b[0]) ?> ready</span></span>
+      <span class="p2jar shstat done"><span class="p2ic" aria-hidden="true"><?= $b[1] ?></span><span class="p2jt"><?= e($stations[$tab] === -1 ? 'Workshop open: upgrades take 25% less' : $b[0] . ' ready') ?></span></span>
     <?php else: ?>
       <span class="p2jar shstat empty"><span class="p2jt">No building needed</span></span>
     <?php endif; ?>

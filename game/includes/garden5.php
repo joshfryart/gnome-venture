@@ -520,10 +520,28 @@ function g5_lay_bed(int $plotId, int $uid, int $x, int $y, bool $ready, int $row
     q('UPDATE plot_tiles SET ' . implode(' = ?, ', array_keys($row)) . ' = ? WHERE id = ?', [...array_values($row), $rowId]);
 }
 
-/** Decor cards in the satchel say what the piece does under these rules. */
+/** Decor cards in the satchel, and the recipe pages that quote them, say what the piece does under these rules. */
 function g5_decor_words(): void
 {
-    foreach (G5_BONUS_WORDS as $k => $new) q("UPDATE items SET description = REPLACE(description, ?, ?) WHERE category = 'decor'", [YARD_BONUSES[$k][3], $new]);
+    $words = ['Place it in your yard with the yard designer.' => 'Put it in your garden with Build.'];
+    foreach (G5_BONUS_WORDS as $k => $new) $words[YARD_BONUSES[$k][3]] = $new;
+    foreach ($words as $old => $new) {
+        q("UPDATE items SET description = REPLACE(description, ?, ?) WHERE category = 'decor'", [$old, $new]);
+        q("UPDATE encyclopedia_entries SET body = REPLACE(body, ?, ?) WHERE unlock_key LIKE 'recipe:%'", [$old, $new]);
+    }
+}
+
+/** Once after every new version: the goods of the garden say what they do now. */
+function rwh_boot__garden5(mixed $v): mixed
+{
+    if (setting('goods5_v') === APP_VERSION || setting('world5_done') !== '1') return $v;
+    require_once __DIR__ . '/goods5.php';
+    goods5_finish();
+    g5_boot();
+    g5_decor_words();
+    set_setting('goods5_v', APP_VERSION);
+    setting('__reload__');
+    return $v;
 }
 
 /** Make a garden fit these rules and open the plots its lamps have earned. Returns the good news, if any. */
@@ -643,12 +661,6 @@ function g5_bed_plant(array $g, array $t): ?array
     return $t['plant_id'] ? ($g['crops'][(int)$t['plant_id']] ?? g5_plant((int)$t['plant_id'])) : null;
 }
 
-/** Energy of planting $n beds in one stroke. */
-function g5_plant_energy(int $uid, int $n): int
-{
-    return $n < 1 || tour_action_is_free($uid, 'plant') ? 0 : intdiv($n + 1, 2);
-}
-
 /** Put a crop in an empty bed. $day = the first day it grows. False when the bed was taken meanwhile. */
 function g5_sow(array $t, array $p, int $day, bool $sapling = false): bool
 {
@@ -664,7 +676,7 @@ function g5_sow(array $t, array $p, int $day, bool $sapling = false): bool
     return $ok;
 }
 
-/** Plant a stroke: [["x-y", seed item id], ...]. Lines [t, text]. Plants as many as seeds and energy allow. */
+/** Plant a stroke: [["x-y", seed item id], ...]. Lines [t, text]. Plants as many as there are seeds. It costs no energy: one tap at a time and one long stroke are the same. */
 function g5_do_plant(int $uid, int $plotId, array $pairs): array
 {
     $g = g5_garden($plotId);
@@ -686,13 +698,8 @@ function g5_do_plant(int $uid, int $plotId, array $pairs): array
         $todo[] = [$t, $item];
     }
     if (!$todo) throw new UserError($why ?: 'Pick a bed first.');
-    $u = q_one('SELECT * FROM users WHERE id = ?', [$uid]);
-    $all = count($todo);
-    while ($todo && ($e = g5_plant_energy($uid, count($todo))) && game_energy_cost($u, $e) > (int)$u['energy']) array_pop($todo);
-    if (!$todo) throw new UserError('You’re too tired to plant. Eat or sleep first.');
     $done = [];
     db_tx(function () use ($uid, $todo, $seed, $day, &$done): void {
-        if (!spend_energy($uid, g5_plant_energy($uid, count($todo)))) throw new UserError('You’re too tired to plant. Eat or sleep first.');
         foreach ($todo as [$t, $item]) {
             $p = $seed[$item];
             if (!give_item($uid, $item, -1) || !g5_sow($t, $p, $day, (int)$p['seed_item_id'] !== $item)) throw new UserError('Something changed there. Try again.');
@@ -702,8 +709,7 @@ function g5_do_plant(int $uid, int $plotId, array $pairs): array
     foreach ($todo as [, $item]) calling_event($uid, 'tend', 'plant', 1, ['kind' => (string)$seed[$item]['kind'], 'plant' => (string)$seed[$item]['slug']]);
     foreach (['till', 'soil', 'plant'] as $step) tour_event($uid, $step);   // nothing to till here: planting settles those steps too
     $out = [['ok', 'Planted ' . g5_list($done) . '.']];
-    if (count($todo) < $all) $out[] = ['err', 'You ran out of energy for the rest.'];
-    elseif ($why !== '' && count($pairs) > $all) $out[] = ['err', $why];
+    if ($why !== '' && count($pairs) > count($todo)) $out[] = ['err', $why];
     return $out;
 }
 
