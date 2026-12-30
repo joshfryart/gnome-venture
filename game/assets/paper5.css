@@ -25,7 +25,7 @@ main.paper, dialog.hubpop:not(.trailpop) .pickbox {
 
 /* ---- the sheet fills the page beside the post ---- */
 .wrap:has(> main.paper) { padding: 0 !important; }
-main.paper { padding: 8px 12px 14px; min-height: 100vh; min-height: 100dvh; }
+main.paper { padding: 8px 12px 14px; min-height: 100vh; min-height: 100dvh; align-content: start; }
 main.paper > :last-child { margin-bottom: 0; }
 @media (orientation: portrait) { main.paper { padding-bottom: calc(14px + var(--dock-h, 0px)); } }
 
@@ -34,13 +34,13 @@ main.paper > :last-child { margin-bottom: 0; }
 main.paper { position: relative; isolation: isolate; }
 main.paper:has(> nav.tabs, > .homepage > .hstabs)::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: 59px; background: var(--plank); box-shadow: inset 0 -3px 0 #4a2c18, inset 0 2px 0 #b07c4e; }
 main.paper > nav.tabs:first-of-type { margin-top: 0; }
-main.paper > nav.tabs:first-of-type + *, main.paper > .homepage > .hstabs + * { margin-top: 8px; }
+main.paper > nav.tabs:first-of-type { margin-bottom: 11px !important; } main.paper > .homepage > .hstabs + * { margin-top: 11px; }
 main.paper > h1:has(+ nav.tabs), main.paper > h1:has(+ p + nav.tabs) { color: var(--plank-ink); text-shadow: 0 2px 0 #3a210f; border: 0; background-image: none; box-shadow: none; }
 main.paper > h1:has(+ nav.tabs)::after, main.paper > h1:has(+ p + nav.tabs)::after, main.paper > h1:has(+ nav.tabs)::before { display: none; }
-main.paper > h1:not(:has(+ nav.tabs, + p + nav.tabs)), main.paper > .ppalbook > h1, main.paper > .jig > h1, main.paper > .rb > h1, main.paper > div:not([class]):first-child > h1:first-child {
+main.paper > h1:not(:has(+ nav.tabs, + p + nav.tabs)), main.paper > :is(.ppalbook, .jig, .rb, div:not([class]):first-child) h1:first-of-type, main.paper:not(:has(> h1, nav.tabs, .ph, .psw)) > h2:first-of-type {
   display: flex; align-items: center; justify-content: flex-start; gap: 8px; min-height: 48px; margin: -8px -12px 10px !important; padding: 4px 14px; border: 0; text-align: left;
   color: var(--plank-ink); background: var(--plank); box-shadow: inset 0 -3px 0 #4a2c18, inset 0 2px 0 #b07c4e; text-shadow: 0 2px 0 #3a210f; }
-main.paper > h1::after, main.paper > :is(.ppalbook, .jig, .rb) > h1::after { display: none; }
+main.paper > h1::after, main.paper > :is(.ppalbook, .jig, .rb, div:not([class]):first-child) h1::after { display: none; }
 main.paper h1 .ico { filter: none; }
 
 /* the tabs: tiles of paper on the wood, the open one lit */
@@ -74,13 +74,16 @@ main.paper :is(.chips, .crafttabs, .ccfilter) :is(a, button).on:not(#_) { color:
 main.paper .shtaste { color: #7a4a1f; }
 
 /* ---- nothing under 12 px, and a finger's height for the links that stand alone ---- */
-body.game :is(.shqt, .shtb, .shtm, .shtaste, .pouch .pname, .pouch .pwear, .toolbelt small, .shpt small, .shpt b, .cmap-hs span, .shpn, .potleft, .ppalname, .ppalslot small, .ppalpslot small, .ppaltake .btn, .sbadge, .pklab, .pkdot, .mk-name, #hubpop-perks h4,
+body.game :is(.shqt, .shqt small, .shtb, .hubnavcap, .cmap-strip a span, .stb-kick, .ppalme small, .palalong small, .rar, .shtm, .shtaste, .pouch .pname, .pouch .pwear, .toolbelt small, .shpt small, .shpt b, .cmap-hs span, .shpn, .potleft, .ppalname, .ppalslot small, .ppalpslot small, .ppaltake .btn, .sbadge, .pklab, .pkdot, .mk-name, .pkpop h4,
   .st-stamp b, .st-stamp small, .pztier small, .pod small, .chsq :is(small, em, .tag), .itm__want, .itm__name, .cfrar, .ws-cell, .ws-lk, .ws-wrap span, .ws-village, .tag, .gypill, .gyslot, .gyslot small):not(#_) { font-size: 12px; }
-main.paper :is(p, li, small, .help) > a:not([class]) { padding-block: 11px; }
+main.paper :is(p, li, small, .help) > a:not([class]) { padding-block: 12px; }
 main.paper .crumbs a { padding: 12px 4px; }
 main.paper summary { min-height: 40px; }
 main.paper :is(details > summary):not([class]) { display: flex; align-items: center; }
-body.game .btn.pztier, body.game .cmap-in .cmap-all, body.game .cmap-strip a, body.game .arrvessel, body.game .hubchip { min-height: 40px; }
+body.game .btn.pztier, body.game .cmap-in .cmap-all, body.game .cmap-strip a, body.game .arrvessel, body.game .hubchip, main.paper nav.tabs a, main.paper .ppaltake .btn { min-height: 42px !important; }
+main.paper :is(p, li, .help, .gx-note) > a { min-width: 40px; }
+main.paper a.gx-note, main.paper .pkchip > summary { min-width: 40px; min-height: 40px; }
+body.game .w5-you a { padding-block: 11px; } main.paper .scard__walk { padding-block: 12px; } body.game .drgo .small { min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
 
 /* ---- the cards that open over a picture: the same paper, a wooden name row ---- */
 dialog.hubpop:not(.trailpop) .pickbox { border: 3px solid #5a3a22; border-radius: 10px; box-shadow: 0 0 0 2px #2a1a10, 0 10px 24px rgba(0, 0, 0, .5); }
@@ -96,9 +99,29 @@ dialog.hubpop:not(.trailpop) :is(.pickx, .gyx) { min-width: 44px; min-height: 44
 .roadback { position: fixed; z-index: 45; left: calc(50% + var(--rail-l, 0px) / 2); bottom: calc(8px + var(--dock-h, 0px)); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; width: max-content; max-width: calc(100vw - var(--rail-l, 0px) - 16px); margin: 0; padding: 6px 8px 8px 14px;
   color: #2a1a10; background: linear-gradient(#f6dfa6, #e3bf78); border: 2px solid #4a2c18; border-radius: 10px; box-shadow: inset 0 2px 0 #fff3c8, 0 4px 0 rgba(28, 17, 10, .5); }
 @media (orientation: landscape) { .roadback { left: calc(var(--rail-l, 0px) + 8px); transform: none; max-width: calc(58vw - var(--rail-l, 0px)); } }
-.roadback p { margin: 0; font-size: 15px; line-height: 1.25; } .roadback .btn { flex: none; min-height: 44px; margin: 0; }
+.roadback p { margin: 0; font-size: 15px; line-height: 1.25; } .roadback .btn { color: #2a1a10 !important; flex: none; min-height: 44px; margin: 0; }
 @media (orientation: landscape) and (max-height: 519px) {   /* a building's card, sideways: everything on one screen */
   dialog.gycard .pickbox { width: min(560px, calc(100vw - var(--rail-l, 0px) - 28px)); }
   .gycard .gyhd { padding: 4px 6px 4px 10px; } .gycard .gyt { zoom: .56; }
   .gycard .gybd { padding: 10px 12px 14px; gap: 8px; } .gycard .gystrip { min-height: 40px; }
 }
+
+main.paper .pztier { min-height: 46px; padding-block: 3px 5px; line-height: 1.15; } main.paper .pztier small { color: #eef7dc; }
+body.dock-side main.paper > .crumbs:has(+ h1) { display: none; }   /* the post says where you are */
+main.paper .jb-per.on .s { color: #4a2c1a; opacity: 1; }
+main.paper .st .st-hap { color: #2a1a10; } main.paper .st .st-hap b { color: #7a4a1f; }
+@media (orientation: portrait) { main.paper:not(:has(> h1, nav.tabs, .ph, .psw)) > h2:first-of-type { margin-top: 8px !important; } }
+/* Small things drawn inside pictures: a clear ring makes the tap area a full thumb wide. */
+body.game :is(#hs-catfish, #hs-s-stop) .hit { stroke: transparent; stroke-width: 18px; }
+body.game .ht-hit { stroke: transparent; stroke-width: 15px; }
+body.game .w5-world .mgate .ms { transform: scale(1.16); }
+body.game .w5-world a:has(> .folk) { pointer-events: none; }   /* a face on the far-off map: Villagers has its own button */
+body.game :is(.ppalslot .ppalname, #pz.jig .pztiers .btn small):not(#_):not(#_) { font-size: 12px; }
+main.paper :is(.ppfold, .fold) > summary:not(#_) { min-height: 40px; display: flex; align-items: center; }
+main.paper a.gx-note:not(#_), main.paper li > a:not([class]) { display: inline-flex; align-items: center; min-width: 42px; }
+/* The level-up card in the same cream and wood. */
+body.game .lvlup-card { background: #f3e2b5; color: #2a1a10; border: 3px solid #2a1a10; border-radius: 8px; box-shadow: inset 0 0 0 3px #a3703f, 0 6px 0 rgba(30, 16, 8, .5); }
+body.game .lvlup-card :is(.lvlup-sub, .lvlup-next, li) { color: #4a2c1a; } body.game .lvlup-card :is(.lvlup-sub, .lvlup-next) { font-size: 14px; } body.game .lvlup-card .lvlup-next { font-weight: 700; }
+body.game #pz.jig .pztiers .btn.pztier:not(#_) { min-height: 50px; padding: 4px 3px; justify-content: center; }
+body.game .pztier :is(img, svg, .ico, .emo) { display: none; }
+@media (orientation: portrait) { body.game main.paper > nav.tabs:first-of-type { padding-right: 58px !important; } body.game main.paper > nav.tabs:first-of-type a { padding-inline: 6px; } }
