@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/rework.php';   // the rework core: rw_on(), hooks, the five regions (first: everything may use it)
 require_once __DIR__ . '/health.php';   // v2.3.5: health that stays with the gnome (settings, regen)
 require_once __DIR__ . '/hollow_clock.php';   // v1.0.0: season, weather, part of the day (its constants are used by settings_schema)
 
@@ -865,7 +866,7 @@ function settings_schema(): array
         'repair_leads_on' => ['label' => 'Rebuild the area: repair leads, the stop\'s mender and the area lead say a line by the Repairs bar (low, held, paid, work, done) and story beats on Wren\'s area page. Needs Lasting marks on. Off = no lead lines (2.9.90)', 'type' => 'select', 'default' => '1', 'options' => ['0' => 'Off', '1' => 'On']],
         'seal_threshold' => ['label' => 'Seals: Expedition Standing (percent) that earns an area\'s Seal (2.8.85)', 'type' => 'int', 'default' => '78', 'min' => 1, 'max' => 100],
         'gotm_thanks'        => ['label' => 'Garden of the Month: Petals for every other entry', 'type' => 'int', 'default' => '50', 'min' => 0, 'max' => 1000000],
-    ] + social100_settings() + market100_settings() + garden100_settings() + mentors120_settings() + social169_settings() + nudge_settings() + trek_settings() + dm_settings() + hp_settings() + gclock_settings() + ico_settings() + here_settings() + dock_settings() + sights6_settings() + trade_settings();   // v1.2.0: mentors. v1.6.8: reminder emails. v1.8.0: Treks
+    ] + social100_settings() + market100_settings() + garden100_settings() + mentors120_settings() + social169_settings() + nudge_settings() + trek_settings() + dm_settings() + hp_settings() + gclock_settings() + ico_settings() + here_settings() + dock_settings() + sights6_settings() + trade_settings() + rework_settings_schema();   // v1.2.0: mentors. v1.6.8: reminder emails. v1.8.0: Treks
 }
 
 /** v1.7.6: scale a mini-game's Petal payout by games_petals_percent (never below 1 if the game paid something). */
@@ -1016,6 +1017,7 @@ function require_login(): array
         redirect('welcome.php');
     }
     if (!empty($u['guest'])) { require_once __DIR__ . '/guest.php'; guest_gate($page); }   // v2.0.75: guests look around; what touches other players is blocked here
+    if (rw_solo() && rw_fn('solo_gate')) solo_gate();   // the one-player app: hidden pages lead back
     return $u;
 }
 
@@ -1228,6 +1230,7 @@ function hollow_tz(): DateTimeZone
 function hollow_date(string $format, ?int $ts = null): string
 {
     static $memo = [];   // v1.0.0: a page asks for the same date/hour hundreds of times
+    if ($ts === null && rw_one_clock() && ($own = rw_game_date($format)) !== null) return $own;   // one clock: read fresh each time, so a sleep in this request counts at once
     $ts ??= time();
     $k = $format . '|' . $ts;
     if (isset($memo[$k])) return $memo[$k];
