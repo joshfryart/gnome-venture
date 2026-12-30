@@ -143,7 +143,7 @@ main > .gx .belt.belt { flex-wrap: wrap; overflow: hidden; }   /* Gather tab: ev
   .tr5-map :is(.tmwrap, .tmform, .tilemap) { height: 100%; }
   .tr5-map .tilemap .tmview { aspect-ratio: auto; height: 100%; }
   .tr5-map .tilemap .tmstage { margin: calc((100dvh - var(--dock-h, 0px) - var(--mw)) / 2) 0; }
-  .tr5.asking { --mw: max(100dvh, calc((100vw - var(--rail-l, 0px)) * .5)); }
+  .tr5.asking { --mw: max(100dvh, 50.5vw); }
   .asking .tr5-sign :is(.tr5-dots, .tr5-chips) { display: none; }
   .w5 { --mw: calc((100vw - var(--rail-l, 0px)) * .6); }
   .w5-region, .w5-region :is(.mv2, .mv2-vp.mv2-vp) { width: 100%; height: 100%; max-width: none; margin: 0; border-radius: 0; }
