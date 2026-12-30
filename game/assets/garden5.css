@@ -327,3 +327,4 @@ html:has(.g5), body:has(.g5) { overflow: hidden; overscroll-behavior: none; }
   .g5 .buildbar { right: 6px; flex-wrap: wrap; }
   .g5 .got { grid-template-columns: 1fr 1fr; gap: 4px 8px; } .g5 .chip2 { flex: 1 1 0; min-width: 0; padding: 6px 8px; } .g5 .chip2 small { white-space: normal; line-height: 1.2; } .g5 .sheet .later { flex: 1 0 100%; }
 }
+@media (orientation: landscape) { .g5:has(.drawer:not([hidden])) .chip.status { visibility: hidden; } }   /* a drawer would cut it in half */
