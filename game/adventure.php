@@ -461,11 +461,11 @@ if (rw_on() && $trailSc && ($small || ($enc['type'] ?? '') !== 'creature')) {   
     exit;
 }
 ?>
-<?php $isExplore = ($last['kind'] ?? 'walk') === 'explore'; $kind = $last['kind'] ?? 'walk'; $isWalk = !in_array($kind, ['delve', 'lair', 'explore'], true);   // v2.0.51: a road walk gets the route ribbon instead of the heading, status line and route strip ?>
+<?php $isExplore = ($last['kind'] ?? 'walk') === 'explore'; $kind = $last['kind'] ?? 'walk'; $isWalk = !in_array($kind, ['delve', 'lair', 'explore'], true); $lairOut = !$exp && $kind === 'lair' && $last['status'] === 'done';   // v2.0.51: a road walk gets the route ribbon instead of the heading, status line and route strip ?>
 <?php if ($kind === 'delve' || $kind === 'lair'): ?>
 <h1><?= $kind === 'delve' ? '🕳️' : '🐉' ?> <?= e($from['name']) ?></h1>
 <p class="status<?= $dv2Scene ? ' dv2status' : '' ?>">
-  <?= $kind === 'delve' ? (($dv2Scene || ($last['status'] !== 'active' && (int)$last['steps_total'] !== DELVE_ROOMS)) ? 'Stage <b>' . min((int)$last['steps_total'], (int)$last['depth'] + ($last['status'] === 'done' && (int)$last['depth'] >= (int)$last['steps_total'] ? 0 : 1)) . '</b>/' . (int)$last['steps_total'] : 'Room <b>' . (int)$last['depth'] . '</b>/' . DELVE_ROOMS) . ' · ' : '' ?>danger level <?= (int)$last['level'] ?>
+  <?= $kind === 'delve' ? (($dv2Scene || ($last['status'] !== 'active' && (int)$last['steps_total'] !== DELVE_ROOMS)) ? 'Stage <b>' . min((int)$last['steps_total'], (int)$last['depth'] + ($last['status'] === 'done' && (int)$last['depth'] >= (int)$last['steps_total'] ? 0 : 1)) . '</b>/' . (int)$last['steps_total'] : 'Room <b>' . (int)$last['depth'] . '</b>/' . DELVE_ROOMS) . ' · ' : '' ?><?= $lairOut ? 'You are back outside' : 'danger level ' . (int)$last['level'] ?>
 <?php elseif ($isExplore): [$tierName] = explore_tier((int)$last['depth']); ?>
 <h1>🌿 Off the path near <?= e($from['name']) ?></h1>
 <?php require_once __DIR__ . '/includes/seek.php'; echo seek_chip($u, $exp);   // v0.7.97 ?>
@@ -535,7 +535,7 @@ elseif ($exp && !$trailSc && !$fsc && !$pfAct && !($overMap && !$hasMap)) { echo
 <?php elseif ($isWalk): ?>
 <?= route_ribbon_html($u, $last, $wi, (int)$scene['level']) ?>
 <?php else: ?>
-<?php if (in_array($kind, ['delve', 'lair'], true)): ?><div class="mapwrap small"><?= mycelium_track($last) ?></div>
+<?php if ($lairOut): elseif (in_array($kind, ['delve', 'lair'], true)): ?><div class="mapwrap small"><?= mycelium_track($last) ?></div>
 <?php elseif ($isExplore): require_once __DIR__ . '/includes/wander_scroll.php'; /* 2.9.81: off the path, something in front of you: the wander scroll, small */ ?><?= wander_scroll_html($u, $last, ['mini' => true]) ?>
 <?php endif; ?>
 <?php if ($dmScene): ?><p class="tmlinks"><a data-inplace href="<?= e(url('adventure.php?view=map')) ?>">🗺️ Show the map</a></p><?php endif; ?>
@@ -549,7 +549,7 @@ $lastLine = $log ? (string)end($log) : '';
 $resultCard = ($exp && !$enc && $lastLine !== '' && !str_contains($lastLine, 'You step onto the mycelium') && in_array(preg_match('/^(\X)\s/us', $lastLine, $rm) ? $rm[1] : '', $rcIcons, true)) ? road_result_parts($lastLine) : null;
 if ($resultCard): ?>
   <div class="roadresult <?= e($resultCard[0]) ?>" aria-live="polite"><span class="rr-ico" aria-hidden="true"><?= e($resultCard[1]) ?></span><span class="rr-body"><b class="rr-title"><?= e($resultCard[2]) ?></b><?php if ($resultCard[3] !== ''): ?><small class="rr-sub"><?= e($resultCard[3]) ?></small><?php endif; ?></span></div>
-<?php elseif ($log && !($enc && in_array($enc['type'] ?? '', ['choice', 'meet', 'problem'], true))): // v0.7.61: what just happened, right under the map so you don't have to scroll to the journal (v1.9.4: not while the card says the same thing) ?>
+<?php elseif ($log && !$lairOut && !($enc && in_array($enc['type'] ?? '', ['choice', 'meet', 'problem'], true))): // v0.7.61: what just happened, right under the map so you don't have to scroll to the journal (v1.9.4: not while the card says the same thing) ?>
   <div class="advlatest" aria-live="polite"><b>Latest:</b> <?= e((string)end($log)) ?></div>
 <?php endif;
 $latestHtml = ob_get_clean(); if ($fighting) $latestHtml = '';
@@ -576,7 +576,9 @@ if ($trailPop): ?><dialog class="picker hubpop trailpop<?= $pfAct ? ' pfdlg' : '
   <?php if ($last['status'] === 'done' && $kind === 'delve'): ?>
     <h3>🪜 You’re back out at <?= e($from['name']) ?>.</h3>
   <?php elseif ($last['status'] === 'done' && $kind === 'lair'): ?>
-    <h3>🐉 You walk out of <?= e($from['name']) ?>.</h3><p class="help">See the journal for how it went.</p>
+    <?php $hoard = array_keys(array_filter($log, fn($l) => str_contains((string)$l, 'The lair’s hoard: ')));   // what you carry out, told once ?>
+    <h3><?= $hoard ? 'You did it. It is quiet here now.' : 'You walk out of ' . e($from['name']) . '.' ?></h3>
+    <?php if ($hoard): ?><p>You carry this out with you:</p><ul class="lairout"><?php foreach (array_slice($log, (int)end($hoard)) as $hl): ?><li><?= e((string)$hl) ?></li><?php endforeach; ?></ul><?php endif; ?>
   <?php elseif ($last['status'] === 'done' && $isExplore): ?>
     <h3>🛣️ You’re back on the road at <?= e($from['name']) ?>.</h3>
   <?php elseif ($last['status'] === 'done'): ?>

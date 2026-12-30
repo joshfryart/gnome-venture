@@ -145,8 +145,8 @@ const PFB_ABIL = [
     'plated2' => ['N', 'plated', 2, ['pct' => 0.05], 'Plated', 'Starts each turn with a good deal of guard'],
     'enrage1' => ['N', 'enrage', 1, ['at' => 0.5, 'mult' => 1.15], 'Enrage', 'Past half its Temper, its Hurt hits 15% harder'],
     'enrage2' => ['N', 'enrage', 2, ['at' => 0.4, 'mult' => 1.25], 'Enrage', 'Once 40% of its Temper is gone, its Hurt hits 25% harder'],
-    'wary1' => ['N', 'wary', 1, ['mult' => 0.85], 'Wary', 'Your Charm lowers its Temper 15% less'],
-    'wary2' => ['N', 'wary', 2, ['mult' => 0.75], 'Wary', 'Your Charm lowers its Temper 25% less'],
+    'wary1' => ['N', 'wary', 1, ['mult' => 0.85], 'Wary', 'Your Charm counts 15% less'],
+    'wary2' => ['N', 'wary', 2, ['mult' => 0.75], 'Wary', 'Your Charm counts 25% less'],
     'toughhide1' => ['N', 'toughhide', 1, ['cut' => 2], 'Tough hide', 'Your first Hurt each turn is 16% weaker'],
     'toughhide2' => ['N', 'toughhide', 2, ['cut' => 3], 'Tough hide', 'Your first Hurt each turn is 24% weaker'],
     'ambush1' => ['N', 'ambush', 1, ['mult' => 1.4, 'pierce' => 0], 'Ambush', 'Its first hit of the fight is 40% harder'],
@@ -2733,13 +2733,13 @@ function pfb_cell_preview(array $s, $handIdx, bool $flip = false): array
             $n = 0; $tw = 1.0; $sun = 0; $mud = 0; $hw = []; $hpp = $hp0;
             foreach ($r['ev'] as $e) { if (!isset($e['barnow'])) continue; $n++; if (isset($e['tw'])) $tw = (float)$e['tw']; if (!empty($e['sun']) && $e['by'] === 'me') $sun++; if (!empty($e['mud']) && $e['by'] === 'me') $mud++;
                 if ((int)$e['hpnow'] < $hpp) $hw[] = [(string)$e['n'], (string)$e['by'], $hpp - (int)$e['hpnow']]; $hpp = (int)$e['hpnow']; }   // 2.7.01 costly cell: each piece of the chain that took your health (name, whose, how much)
-            $o[$c[0] . ',' . $c[1]] = ['dmg' => (int)pf_round($r['fh'] - $fh0), 'ch' => (int)pf_round($r['bar'] - $b0), 'hp' => max(0, $hp0 - (int)$r['hp']), 'n' => $n, 'used' => !empty($r['ev'][0]['used']), 'tw' => $tw, 'sun' => $sun, 'end' => (bool)$r['over']] + (!empty($s['v1']['env']) ? ['mud' => $mud] : []) + ($hp0 > (int)$r['hp'] && $hw ? ['hw' => $hw] : []);   // mud: your pieces in the chain that a Mud weakens; hw (2.7.01): only on a cell that costs health
+            $o[$c[0] . ',' . $c[1]] = ['dmg' => (int)pf_round($r['fh'] - $fh0), 'ch' => (int)pf_round($r['bar'] - $b0), 'hp' => max(0, $hp0 - (int)$r['hp']), 'n' => $n, 'used' => !empty($r['ev'][0]['used']), 'tw' => $tw, 'sun' => $sun, 'end' => (bool)$r['over']] + ($r['over'] === 'defeat' ? ['lost' => true] : []) + (!empty($s['v1']['env']) ? ['mud' => $mud] : []) + ($hp0 > (int)$r['hp'] && $hw ? ['hw' => $hw] : []);   // mud: your pieces in the chain that a Mud weakens; hw (2.7.01): only on a cell that costs health
             foreach ($r['ev'] as $e) if (($e['by'] ?? '') === 'me' && ($e['t'] ?? '') === 'hurt' && isset($e['evaded'])) { $o[$c[0] . ',' . $c[1]]['miss'] = (string)$e['n']; break; }   // 2.7.51: its Evade makes one of your Hurts in this chain miss (the numbers already leave it out; this names it)
             if (isset($r['after'])) $o[$c[0] . ',' . $c[1]] += ['v' => $r['v'], 'kind' => $r['kind'], 'chain' => $r['chain'], 'chainUse' => $r['chainUse'], 'after' => $r['after'], 'best' => false];
             foreach ($r['ev'] as $e) if (($e['note'] ?? '') === 'palaim') $o[$c[0] . ',' . $c[1]]['pal'] = ['id' => (int)$e['tid'], 'n' => (string)$e['n'], 'x' => (int)$e['x'], 'y' => (int)$e['y']];   // 2.7.08 pal targeting: the creature piece your pal knocks off from here
         }
         $best = null; $top = null;
-        foreach ($o as $at => $q) if (isset($q['after'])) { $n = $q['end'] ? PHP_INT_MAX : $q['after']['me'] - $q['after']['foe']; if ($top === null || $n > $top) { $top = $n; $best = $at; } }
+        foreach ($o as $at => $q) if (isset($q['after'])) { $n = !empty($q['lost']) ? -PHP_INT_MAX : ($q['end'] ? PHP_INT_MAX : $q['after']['me'] - $q['after']['foe']); if ($top === null || $n > $top) { $top = $n; $best = $at; } }
         if ($best !== null) $o[$best]['best'] = true;
         return $o;
     }

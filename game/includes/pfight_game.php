@@ -206,6 +206,11 @@ function pf_hint(array $s, string $foe): ?array
     if ($m === null) return null;
     [$i, $x, $y] = $m;
     $q = pfb_cell_preview($s, $i)["$x,$y"] ?? null;
+    if (!empty($q['lost'])) {   // never point at a chain that knocks the gnome out: the best cell that does not, or none
+        $q = null;
+        foreach (array_keys($s['me']['hand']) as $k) foreach (pfb_cell_preview($s, (int)$k) as $at => $o) if (isset($o['after']) && empty($o['lost']) && (!$q || $o['after']['me'] - $o['after']['foe'] > $q['after']['me'] - $q['after']['foe'])) { $q = $o; $i = (int)$k; [$x, $y] = array_map('intval', explode(',', (string)$at)); }
+        if (!$q) return null;
+    }
     $nm = (string)($s['me']['hand'][$i]['n'] ?? 'this piece');
     $bits = [];
     if ($q) {
@@ -233,7 +238,7 @@ function pfight_hint_out(array $u, array $exp): void
     if (!$again && $used >= $max) $bad('No hints left in this fight.');
     $s['me']['hp'] = min((int)$s['me']['max'], max(1, (int)$exp['hp']));
     $h = pf_hint($s, (string)$c['name']);
-    if (!$h) $bad(!empty($s['start']) ? 'Any side of the blank is fine to start with.' : 'Nothing fits this turn.');
+    if (!$h) $bad(!empty($s['start']) ? 'Any side of the blank is fine to start with.' : 'Nothing good fits this turn. Pass, and you draw new pieces.');
     if (!$again) { $enc['hints'] = ++$used; $enc['hintturn'] = (int)$s['turn']; q("UPDATE expeditions SET encounter = ? WHERE id = ? AND status = 'active'", [json_encode($enc), $exp['id']]); }
     if (db()->inTransaction()) db()->commit();
     $out(['ok' => true, 'left' => max(0, $max - $used)] + $h);
@@ -623,7 +628,7 @@ function pfight_result(array $u, array $exp, array $c, array $s, array $w, int $
     foreach ((array)($more['pieces'] ?? []) as $p) if (is_array($p) && ($p[0] ?? '') === 'piece') $pieces[] = pfight_new_piece((string)$p[1], (string)$p[2]);
     $kind = pfd_trophy_kind($c); $tro = $more['trophy'] ?? ($kind !== '' ? pfd_trophy_state($kind, pfd_calmed($uid, $kind)) : null);
     $wear = array_map(fn($r) => ['name' => (string)$r['n'], 'cost' => (int)$r['cost'], 'left' => (int)$r['left'], 'broke' => !empty($r['broke'])], array_values(array_filter(pfv_wear_rows($u, $s), fn($r) => (int)$r['cost'] > 0)));
-    return ['xp' => (int)($w['xp'] ?? 0), 'first' => !empty($w['first']) && $s['over'] === 'charmed', 'petals' => (int)($w['petals'] ?? 0), 'heal' => (int)($w['heal'] ?? 0), 'bar' => [$l0, $pct($xp0, $l0), $pct((int)$me['xp'], $l1), $l1], 'level' => $l1 > $l0 ? $l1 : 0,
+    return ['xp' => (int)($w['xp'] ?? 0), 'first' => !empty($w['first']) && $s['over'] === 'charmed', 'petals' => (int)($w['petals'] ?? 0), 'heal' => (int)($w['heal'] ?? 0), 'bar' => [$l0, $pct($xp0, $l0), $pct((int)$me['xp'], $l1), $l1], 'level' => $l1 > $l0 ? $l1 : 0, 'top' => $l0 >= gnome_max_level(),
         'unlocks' => $l1 > $l0 ? array_slice(array_values(array_unique(array_map(fn($r) => level_row_text($r, $me), array_merge(...array_values(level_unlocks_between($l0, $l1)))))), 0, 3) : [],
         'drops' => array_values($drops), 'piece' => $pieces, 'trophy' => $tro ? ['have' => (int)$tro['have'], 'need' => (int)$tro['need'], 'line' => (string)$tro['line'], 'name' => (string)$tro['name'], 'new' => !empty($more['trophy'])] : null,
         'need' => pfight_need_rows($uid, scene_region_code(exp_scene($exp)), array_keys($drops)), 'wear' => $wear];

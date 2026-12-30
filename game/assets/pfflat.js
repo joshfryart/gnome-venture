@@ -10,7 +10,7 @@
   const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
   const z = k => document.getElementById('pff-' + k);
-  const plain = x => String(x || '').replace(/^[^\p{L}\p{N}]+/u, '').replace(/\p{Extended_Pictographic}\uFE0F?\s*/gu, '').replace(/^The environment places/, 'The sky drops').replace(/Thornburst/g, 'Thorns').replace(/^The .{2,40}?[’']s chain fires its/, 'Its chain fires');   // a log line in the words of this page
+  const plain = x => String(x || '').replace(/^[^\p{L}\p{N}]+/u, '').replace(/\p{Extended_Pictographic}\uFE0F?\s*/gu, '').replace(/^The environment places/, 'The sky drops').replace(/Thornburst/g, 'Thorns').replace('An environment piece fades', 'A sky piece fades').replace('environment piece', 'sky piece').replace(/^(.+) plays (.+) for 0 damage/, '$1 plays $2: no harm done').replace(/^The .{2,40}?[’']s chain fires its/, 'Its chain fires');   // a log line in the words of this page
   const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
   const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
 
@@ -39,7 +39,7 @@
   }
 
   /* ---------------- the pieces: the jigsaw kit of parts48, made square ---------------- */
-  const A = { imgs: {}, done: null, sock: {}, base: {}, W: 140, H: 124, body: [96, 80] };
+  const A = { imgs: {}, done: null, sock: {}, base: {}, pics: new Map(), W: 140, H: 124, body: [96, 80] };
   const TYPES = ['hurt', 'guard', 'heal', 'charm', 'soothe', 'trick', 'item'], KINDS = ['sun', 'bramble', 'rain', 'wind', 'mud', 'thorn'], SOCKS = ['body-knob', 'body-hole', 'mind-knob', 'mind-hole', 'craft-knob', 'craft-hole'];
   const RECT = { T: [51, 0, 89, 46], R: [94, 43, 140, 81], B: [51, 78, 89, 124], L: [0, 43, 46, 81] };
   const TAGICON = { quick: 'jab', heavy: 'smash', pierce: 'pierce', poison: 'sting', trip: 'trip', bash: 'bash', hold: 'brace', evade: 'roll', thorns: 'thornhide', mend: 'mending', hum: 'hum', lull: 'lull', bond: 'bond', keep: 'brace', plenty: 'bond', simmer: 'mending', pluck: 'pluck' };
@@ -60,11 +60,11 @@
     const all = d.pcs.concat(d.gone, d.hand, d.aim ? [d.aim.piece, d.aim.alt ? d.aim.alt.piece : null] : []).filter(Boolean);
     return all.map(iconPath).filter(Boolean).map(img);
   }
-  function canvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+  function canvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d', { willReadFrequently: true }); return c; }   // small and still: kept in plain memory, not one graphics surface each
   function sock(name, any) {   // one edge of the kit as [picture of the knob, mask of the hole]
     const key = name + (any ? '*' : ''); if (A.sock[key]) return A.sock[key];
     const sheet = got(any ? 'stat/socks-any-hand.png' : 'parts48/socks-hand.png'), i = any ? (name === 'knob' ? 0 : 1) : SOCKS.indexOf(name);
-    const c = canvas(A.W, A.H), g = c.getContext('2d', { willReadFrequently: true }); if (!sheet || i < 0) return null;
+    const c = canvas(A.W, A.H), g = c.getContext('2d'); if (!sheet || i < 0) return null;
     g.drawImage(sheet, i * A.W, 0, A.W, A.H, 0, 0, A.W, A.H);
     const d = g.getImageData(0, 0, A.W, A.H), hole = g.createImageData(A.W, A.H), p = d.data;
     for (let k = 0; k < p.length; k += 4) if (p[k + 3] && p[k] > 230 && p[k + 1] < 26 && p[k + 2] > 230) { p[k + 3] = 0; hole.data[k + 3] = 255; }   // magenta = cut out
@@ -107,13 +107,19 @@
     }
     g.drawImage(c, Math.round(cx - c.width / 2), Math.round(cy - c.height / 2));
   }
-  function pic(o, body) {   // the piece as one canvas: slab, face, icon. body = the side of its square in CSS px
-    const dpr = Math.min(3, window.devicePixelRatio || 1), W = Math.round(body * A.W / A.body[0] * dpr), H = Math.round(body * A.H / A.body[1] * dpr), th = Math.max(2, Math.round(body * .055 * dpr));
-    const face = scaled(basePic(o), 0, 0, A.W, A.H, W, H), c = canvas(W, H + th), g = c.getContext('2d'), low = tinted(face, '#1a0f08'), side = tinted(face, EDGE[o.by || 'me']);
-    for (let k = th; k >= 1; k--) g.drawImage(k > th - 2 * dpr / 2 ? low : side, 0, k);
-    g.drawImage(face, 0, 0);
-    icon(g, o, W / 2 + body * .05 * dpr, H / 2 + body * .05 * dpr, Math.round(body * .5 * dpr));
-    c.style.width = W / dpr + 'px'; c.style.height = (H + th) / dpr + 'px'; c.style.left = (body - W / dpr) / 2 + 'px'; c.style.top = (body - H / dpr) / 2 + 'px';
+  function pic(o, body) {   // the piece as one canvas: shadow, slab, face, icon. body = the side of its square in CSS px. Drawn once, then copied
+    const dpr = Math.min(3, window.devicePixelRatio || 1), W = Math.round(body * A.W / A.body[0] * dpr), H = Math.round(body * A.H / A.body[1] * dpr), th = Math.max(2, Math.round(body * .055 * dpr)), pad = Math.round(6 * dpr);
+    const ip = iconPath(o), key = [faceOf(o), edgeKey(o), o.by === 'env' ? '' : o.t, ip && got(ip) ? ip : '', W, H].join('|'); let made = A.pics.get(key);
+    if (!made) {
+      const face = scaled(basePic(o), 0, 0, A.W, A.H, W, H), low = tinted(face, '#1a0f08'), side = tinted(face, EDGE[o.by || 'me']), g = (made = canvas(W, H + th + pad)).getContext('2d');
+      g.shadowColor = '#0006'; g.shadowBlur = 4 * dpr; g.shadowOffsetY = 3 * dpr; g.drawImage(low, 0, th); g.shadowColor = 'transparent';
+      for (let k = th; k >= 1; k--) g.drawImage(k > th - dpr ? low : side, 0, k);
+      g.drawImage(face, 0, 0);
+      icon(g, o, W / 2 + body * .05 * dpr, H / 2 + body * .05 * dpr, Math.round(body * .5 * dpr));
+      if (A.pics.size > 60) A.pics.clear(); A.pics.set(key, made);
+    }
+    const c = canvas(made.width, made.height); c.getContext('2d').drawImage(made, 0, 0);
+    c.style.width = W / dpr + 'px'; c.style.height = made.height / dpr + 'px'; c.style.left = (body - W / dpr) / 2 + 'px'; c.style.top = (body - H / dpr) / 2 + 'px'; c.style.transformOrigin = '50% ' + H / 2 / dpr + 'px';
     return c;
   }
   function pieceEl(o, body, cls) {
@@ -261,13 +267,13 @@
   /* one text at a time: the replay, a cost, the guide, the hint, a chain, the piece you hold, a tip */
   function banner(head, text) {   // a boss changes: said across the table, so nobody misses it
     if (skip) return; const b = el('div', 'pff-ban', '<b>' + esc(head) + '</b><span>' + esc(text) + '</span>'); z('board').appendChild(b);
-    if (reduce) setTimeout(() => b.remove(), 1400); else anim(b, [{ opacity: 0, transform: 'scaleX(.2)' }, { opacity: 1, transform: 'scaleX(1.04)', offset: .14 }, { opacity: 1, transform: 'none', offset: .85 }, { opacity: 0, transform: 'none' }], { duration: 1700, easing: 'ease-out', fill: 'forwards' }).then(() => b.remove());
+    if (reduce) setTimeout(() => b.remove(), 1400); else anim(b, [{ opacity: 0, transform: 'scaleX(.2)' }, { opacity: 1, transform: 'scaleX(1.04)', offset: .14 }, { opacity: 1, transform: 'none', offset: .85 }, { opacity: 0, transform: 'none' }], { duration: 1200, easing: 'ease-out', fill: 'forwards' }).then(() => b.remove());
   }
   function coach(line, cls) {
-    const c = z('coach'), p = ui.plan, h = ui.held !== null ? D.hand[ui.held] : null, say = (cls, head, text, more) => { c.className = 'pff-z ' + cls; c.innerHTML = '<button type="button" class="tap" data-act="log"><span class="in">' + (head ? '<b>' + esc(head) + '</b>' : '') + '<span class="tx">' + esc(text) + '</span></span></button>' + (more || ''); const t = c.querySelector('.in'); for (let f = 14; f > 11 && t.offsetHeight > c.clientHeight - 18 - (more ? 42 : 0); f--) t.style.fontSize = f + 'px'; };
+    const c = z('coach'), p = ui.plan, h = ui.held !== null ? D.hand[ui.held] : null, say = (cls, head, text, more) => { c.className = 'pff-z ' + cls; c.innerHTML = '<button type="button" class="tap" data-act="log"><span class="in">' + (head ? '<b>' + esc(head) + '</b>' : '') + '<span class="tx">' + esc(text) + '</span></span></button>' + (more || ''); const t = c.querySelector('.in'); for (let f = 14; f > 11 && t.offsetHeight > c.clientHeight - 18 - (more || root.querySelector('.pff-2x') ? 42 : 0); f--) t.style.fontSize = f + 'px'; };
     if (line) return say('play ' + (cls || ''), '', line);
     if (ui.note) return say('warn', '', ui.note);
-    if (p && p.q && p.q.hp > 0) return say('warn', 'This costs you ' + p.q.hp, 'Your chain runs through ' + (p.q.hw && p.q.hw[0] ? (p.q.hw[0][1] === 'foe' ? 'its ' : '') + p.q.hw[0][0] : 'something sharp') + ', and that hits you. Undo to look for a kinder spot.');
+    if (p && p.q && p.q.hp > 0) return say('warn', 'This costs you ' + p.q.hp, 'Your chain runs through ' + (p.q.hw && p.q.hw[0] ? (p.q.hw[0][1] === 'foe' ? 'its ' : '') + plain(p.q.hw[0][0]) : 'something sharp') + ', and that hits you. ' + (p.q.lost ? 'You have no health left after that. ' : '') + 'Undo to look for a kinder spot.');
     if (ui.peek) return say('piece', ui.peek.n, ui.peek.txt + (ui.peek.left === 1 && ui.peek.by !== 'none' ? ' Leaves after this round.' : ''));
     if (D.guide && D.guide.text && (led() || !p && !h)) { const g = D.guide, pips = g.of ? '<i class="pips" aria-hidden="true">' + Array.from({ length: g.of }, (_, i) => '<i' + (i < g.step ? ' class="on"' : '') + '></i>').join('') + '</i>' : ''; say('tip guide', g.step ? '' : g.head || 'New', p ? g.put : g.text); if (pips) c.querySelector('.in').insertAdjacentHTML('beforeend', pips); return; }
     if (p && p.after && p.after.use) return say('chain', 'Chain of ' + p.after.chain.length + '!', 'All of them fire at once. Then they are used up and leave the board.');
@@ -321,14 +327,14 @@
     const g = el('div', 'gh lab ' + (alt ? 'alt' : 'aim2')); g.style.width = g.style.height = cell + 'px'; xy(g, a.cell[0], a.cell[1]); g.appendChild(el('span', 'gl', '<b data-fit="' + esc(alt ? 'if you block|if blocked|2nd' : p.name + ' ' + big + '|' + p.name.split(' ').pop() + ' ' + big + '|' + big) + '"></b>')); m.appendChild(e); layer('over').appendChild(g); fitWords(g);   // the label lies on top, so no knob hides it
   }
   function lits(l) {
-    const t = D.hand[ui.held], S = spots(t.e), n = nums[ui.held], q = n ? (n.flip === t.flip ? n.cells : n.flipped) || {} : {}, score = c => { const v = q[c.join()]; return v ? v.dmg + v.ch + v.n * .5 - v.hp * 1.2 + (v.end ? 999 : 0) + (D.aim && D.aim.piece.type === 'hurt' && D.aim.cell.join() === c.join() ? D.aim.total * .4 : 0) : -99; };
+    const t = D.hand[ui.held], S = spots(t.e), n = nums[ui.held], q = n ? (n.flip === t.flip ? n.cells : n.flipped) || {} : {}, score = c => { const v = q[c.join()]; return v ? v.dmg + v.ch + v.n * .5 - v.hp * 1.2 + (v.lost ? -999 : v.end ? 999 : 0) + (D.aim && D.aim.piece.type === 'hurt' && D.aim.cell.join() === c.join() ? D.aim.total * .4 : 0) : -99; };
     let best = null; S.forEach(c => { if (best === null || score(c) > score(best)) best = c; });
     S.forEach(c => {
       const v = q[c.join()], first = !v && !t.turned && (t.lit || []).find(w => w.cell[0] === c[0] && w.cell[1] === c[1]), b = el('button', 'lit' + (ui.hint && ui.hint.i === ui.held ? (ui.hint.x === c[0] && ui.hint.y === c[1] ? ' best' : '') : v && c === best && S.length > 1 && score(c) > 1 ? ' best' : '')); b.type = 'button'; b.dataset.x = c[0]; b.dataset.y = c[1]; b.style.width = b.style.height = cell + 'px'; xy(b, c[0], c[1]);
       const own = '<b class="v ' + t.t + '">' + ico(t.t) + (t.t === 'trick' ? '+' : t.t === 'soothe' ? '−' : '') + t.v + '</b>';   // a piece that touches nobody's health or Temper: its own number
       let h = first && first.v > 0 && (t.t === 'hurt' || t.t === 'charm') ? '<b class="v ' + (t.t === 'charm' ? 'ch' : 'hu') + '">' + ico(t.t) + first.v + '</b>' : t.t === 'hurt' || t.t === 'charm' ? '' : own, say = 'Place it here';
       if (v) {
-        if (v.end) h = '<b class="v win">Win!</b>'; else if (v.ch > 0 && v.ch >= v.dmg) h = '<b class="v ch">' + ico('charm') + (v.ch + v.dmg) + '</b>'; else if (v.dmg > 0) h = '<b class="v hu">' + ico('hurt') + (v.dmg + v.ch) + '</b>';
+        if (v.lost) h = '<b class="v hu">You fall</b>'; else if (v.end) h = '<b class="v win">Win!</b>'; else if (v.ch > 0 && v.ch >= v.dmg) h = '<b class="v ch">' + ico('charm') + (v.ch + v.dmg) + '</b>'; else if (v.dmg > 0) h = '<b class="v hu">' + ico('hurt') + (v.dmg + v.ch) + '</b>';
         else h = own;
         if (v.miss) h += '<b class="v bad">dodged</b>'; else if (v.hp > 0) h += '<b class="v bad">you −' + v.hp + '</b>'; else if (v.n > 1) h += '<b class="v lk">' + (v.n > 2 ? 'chain ' : 'link ') + v.n + '</b>';
         say += ': ' + (v.dmg + v.ch) + ' off its temper' + (v.hp ? ', costs you ' + v.hp : '');
@@ -436,7 +442,7 @@
   }
   function finish(note) {
     busy = pace.on = false; const was = skip; skip = false; wakers = []; root.classList.remove('playing'); root.querySelectorAll('.pff-pop,.pff-dust,.pff-shard,.pff-bolt,.fly,.pff-sh').forEach(e => e.remove());
-    ui = fresh(); ui.note = note; root.dataset.turn = D.turn; log = D.log.map(plain); draw(!was); if (D.over) result();
+    ui = fresh(); ui.note = note; root.dataset.turn = D.turn; log = D.log.map(plain); draw(!was); if (D.over) z('coach').innerHTML = ''; if (D.over) result();
   }
 
   /* ---------------- the turn, played back ---------------- */
@@ -456,7 +462,7 @@
     drawTrack('you'); o.querySelectorAll('.lab').forEach(e => e.remove()); await wait(120);
     for (const e of ev) {
       const w = e.ta === 'foe' ? 'foe' : e.ta === 'env' ? 'sky' : 'you'; await turnTo(w); if (e.ln) log.push(plain(e.ln));
-      if (e.note === 'phasenow' || e.note === 'phasenext') { if (n.over) continue; const now = e.note === 'phasenow'; coach((now ? e.n + '! ' : 'Next round: ' + e.n + '. ') + (e.txt || '') + '.', 'boss'); act('foe', 'hop'); banner(now ? e.n + '!' : 'It is changing', now ? e.txt : 'Next round: ' + e.n); pace.end += 1500; await wait(now ? 1500 : 1250, true); continue; }
+      if (e.note === 'phasenow' || e.note === 'phasenext') { if (n.over) continue; const now = e.note === 'phasenow'; coach((now ? e.n + '! ' : 'Next round: ' + e.n + '. ') + (e.txt || '') + '.', 'boss'); act('foe', 'hop'); banner(now ? e.n + '!' : 'It is changing', now ? e.txt : 'Next round: ' + e.n); pace.end += 700; await wait(1200, true); continue; }
       if (e.note === 'aoe') { D.boss && z('board').querySelectorAll('.mk.aoe').forEach(m => { m.classList.add('boom'); }); anim(z('board'), [{ transform: 'none' }, { transform: 'translate(-5px,4px)' }, { transform: 'translate(5px,-3px)' }, { transform: 'translate(-3px,2px)' }, { transform: 'none' }], { duration: 380 }); (e.hit || []).forEach(id => { const x = P[id]; if (!x) return; if (e.fx === 'break') { delete P[id]; anim(x, [{ transform: 'none', opacity: 1 }, { transform: 'rotate(-14deg) scale(1.1)', opacity: 1, offset: .4 }, { transform: 'rotate(20deg) scale(.4)', opacity: 0 }], { duration: 520, fill: 'forwards' }).then(() => x.remove()); } else anim(x, [{ filter: 'brightness(1)' }, { filter: 'brightness(2.2)', offset: .4 }, { filter: 'brightness(1)' }], { duration: 480 }); }); await wait(300); }
       if (e.env === 'pass') continue;   // the sky keeps its piece: nothing to see
       if (e.cs && w === 'foe' && !P[e.rid] && all[e.rid]) { const q = all[e.rid]; coach('The ' + D.foe.name + ' plays ' + q.n + '.'); act('foe', 'throw'); await wait(120); const to = await throwPiece(q, mid(z('foe').querySelector('.who'), cell), q.x, q.y, 540, -1); slam(addPiece(q), to); await wait(220); }
@@ -473,7 +479,7 @@
       else if (dh > 0) { pop(z('you'), '+' + dh, 'he'); act('you', 'hop'); big = true; }
       if (dg > 0) { pop(z('you'), ico('guard') + '+' + dg, 'gu'); big = true; } else if (dg < 0 && dh >= 0 && w === 'foe') { pop(z('you'), ico('guard') + 'blocked ' + -dg, 'gu'); big = true; }
       if (df > 0) { pop(z('foe'), ico('guard') + '+' + df, 'gu'); big = true; }
-      if (e.dodged) { pop(z(w === 'foe' ? 'you' : 'foe'), 'Dodged', 'gu'); act(w === 'foe' ? 'you' : 'foe', 'hop'); big = true; }
+      if (e.dodged) { const s = (e.by || w) === 'foe' ? 'you' : 'foe'; pop(z(s), 'Dodged', 'gu'); act(s, 'hop'); big = true; }
       if (e.note === 'slow') { pop(z('foe'), 'Loses its turn', 'gu'); act('foe', 'hit'); big = true; }
       cur.hp += dh; cur.g += dg; cur.fg += df;
       setYou(cur.hp, cur.g); if (e.bar !== null && e.bar !== undefined) charm = e.bar; hurt = Math.max(0, cur.y - charm); setFoe(Math.max(0, Math.ceil(D.foe.temper[1] - cur.y - .001)), cur.fg, { charm: charm, hurt: hurt });
@@ -486,7 +492,7 @@
     if (n.over === 'charmed' || n.over === 'seen_off') await cheer(n.over === 'charmed'); else if (n.over) await wait(350);
   }
   function tell(e, w, dy, dh, dg, df) {   // one short line for one thing that happened
-    if (e.dodged) return e.ta === 'me' ? 'It dodges your ' + e.n + '.' : 'You dodge its ' + e.n + '.';
+    if (e.dodged) return (e.by || e.ta) !== 'foe' ? 'It dodges your ' + e.n + '.' : 'You dodge its ' + e.n + '.';
     if (!e.n || e.env || e.note) return plain(e.ln);
     const who = (e.by === 'foe' ? 'Its ' : e.by === 'me' ? 'Your ' : 'The ') + e.n, o = [];
     if (dy > .05) o.push(e.t === 'charm' ? 'calms it by ' + shown(dy) : 'hits it for ' + shown(dy)); if (dy < -.05) o.push('winds it up again by ' + shown(-dy));
@@ -544,14 +550,14 @@
   function result() {
     closeSheet(); if (offered) store.set('pfv2x', '1'); const f = D.foe, R = D.result || {}, k = D.over, win = k === 'charmed' || k === 'seen_off', B = R.bar;
     const T = { charmed: ['Calmed', 'The ' + f.name + ' settled down. You two are fine now.'], seen_off: ['Seen off', 'The ' + f.name + ' had enough and trotted off.'], defeat: ['Worn out', D.learn ? 'The ' + f.name + ' won this one and wandered off. You feel yourself again.' : 'You need a sit down. You wake up back where you set out, a bit sore, with all your things.'], stall: ['It wandered off', 'Nobody won. The ' + f.name + ' got bored first.'] }[k] || ['Over', ''];
-    const xp = B ? '<div class="xp"><b class="lv">Level <span>' + B[0] + '</span></b><span class="xbar"><i></i></span><b class="gain">+<span data-up="' + R.xp + '">' + R.xp + '</span> XP</b></div>' + (R.first ? '<p class="first"><b>First calm:</b> twice the XP</p>' : '') + '<p class="up" hidden><b>Level ' + R.level + '!</b> ' + esc((R.unlocks || []).join(' · ')) + '</p>' : '';
+    const xp = R.top ? '<p class="first"><b>Level ' + B[0] + ':</b> as high as a gnome can go</p>' : B ? '<div class="xp"><b class="lv">Level <span>' + B[0] + '</span></b><span class="xbar"><i></i></span><b class="gain">+<span data-up="' + R.xp + '">' + R.xp + '</span> XP</b></div>' + (R.first ? '<p class="first"><b>First calm:</b> twice the XP</p>' : '') + '<p class="up" hidden><b>Level ' + R.level + '!</b> ' + esc((R.unlocks || []).join(' · ')) + '</p>' : '';
     const go = win ? 'Walk on' : k === 'defeat' && !D.learn ? 'Go and rest' : 'Walk on';
     const s = el('div', 'pff-sheet res ' + (k === 'charmed' ? 'calm' : win ? 'win' : 'lose'), '<div class="pff-card" role="dialog" aria-modal="true" aria-label="' + T[0] + '"><div class="pic">' + (win ? '<i class="rays" aria-hidden="true"></i>' : '') + '<span class="cr">' + (f.img ? '<img src="' + esc(f.img) + '" alt="">' : '<span class="noart">' + (f.icon || '🐾') + '</span>') + '</span><h2>' + T[0] + (win ? '!' : '') + '</h2></div><div class="bd">' + (R.level ? '' : '<p>' + esc(T[1]) + '</p>') + (!win && D.recap ? '<p class="why">' + esc(D.recap.replace('the environment', 'the sky').replace('a Thornburst', 'Thorns')) + '</p>' : '') + xp + (win ? '<ul class="gain">' + gains(R) + '</ul>' : '')
       + '<div class="acts' + (D.retry ? ' two' : '') + '">' + (D.retry ? '<button type="button" class="pff-b" data-act="collect">' + go + '</button><button type="button" class="pff-go ready" data-act="retry"><b>Try again</b></button>' : '<button type="button" class="pff-go ready" data-act="collect"><b>' + go + '</b></button>') + '</div></div></div>');
     s.id = 'pff-sheet'; root.appendChild(s); s.querySelectorAll('[data-np]').forEach(n => { const p = R.piece[+n.dataset.np]; if (p.e) n.appendChild(pieceEl(p, 34)); });
     const card = s.firstChild; anim(card, [{ transform: 'translateY(40px) scale(.92)', opacity: 0 }, { transform: 'translateY(-4px) scale(1.02)', opacity: 1, offset: .7 }, { transform: 'none' }], { duration: 380, easing: 'ease-out' });
     if (win) { anim(s.querySelector('.cr'), [{ transform: 'scale(.5)' }, { transform: 'scale(1.14)', offset: .6 }, { transform: 'none' }], { duration: 520, delay: 160, easing: 'ease-out', fill: 'backwards' }); setTimeout(() => { if (s.isConnected) { const m = mid(s.querySelector('.cr')); confetti(s, m.x, m.y, k === 'charmed', 26); } }, 320); }
-    if (B) fillXp(s, B, R.level);
+    if (B && !R.top) fillXp(s, B, R.level);
     s.querySelectorAll('.gain > li').forEach((l, i) => anim(l, [{ transform: 'translateX(26px)', opacity: 0 }, { transform: 'translateX(-3px)', opacity: 1, offset: .75 }, { transform: 'none' }], { duration: 300, delay: 420 + i * 130, easing: 'ease-out', fill: 'backwards' }));
     if (!reduce) s.querySelectorAll('[data-up]').forEach(e => { const to = +e.dataset.up, t0 = performance.now() + 380; (function step(t) { const q = Math.max(0, Math.min(1, (t - t0) / 700)); e.textContent = Math.round(to * (1 - Math.pow(1 - q, 3))); if (q < 1 && e.isConnected) requestAnimationFrame(step); })(performance.now()); });
   }

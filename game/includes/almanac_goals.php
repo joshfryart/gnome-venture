@@ -89,15 +89,16 @@ function almanac5_calmed(int $uid): int
     return count(array_filter(almanac5_met($uid), fn(int $st): bool => $st === 2));
 }
 
-/** creature slug => 1 met, 2 calmed. The fight's own notes (pf_codex); a page from before them counts as calmed. */
+/** creature slug => 1 met (fought, lost to or seen off), 2 calmed: the calm the trophies count. A creature of no trophy family, like a guardian, counts as calmed once beaten. */
 function almanac5_met(int $uid): array
 {
     static $c = [];
     if (isset($c[$uid])) return $c[$uid];
     require_once __DIR__ . '/pfcodex.php';
     $out = [];
-    if (pfcx_ensure()) foreach (q("SELECT slug, won FROM pf_codex WHERE user_id = ? AND piece = ''", [$uid])->fetchAll() as $r) $out[(string)$r['slug']] = (int)$r['won'] === 1 ? 2 : 1;
-    foreach (q("SELECT e.unlock_key FROM user_encyclopedia ue JOIN encyclopedia_entries e ON e.id = ue.entry_id WHERE ue.user_id = ? AND e.unlock_key LIKE 'creature:%'", [$uid])->fetchAll(PDO::FETCH_COLUMN) as $k) $out[substr((string)$k, 9)] = 2;
+    foreach (q("SELECT e.unlock_key FROM user_encyclopedia ue JOIN encyclopedia_entries e ON e.id = ue.entry_id WHERE ue.user_id = ? AND e.unlock_key LIKE 'creature:%'", [$uid])->fetchAll(PDO::FETCH_COLUMN) as $k) $out[substr((string)$k, 9)] = 1;
+    if (pfcx_ensure()) foreach (q("SELECT slug, won FROM pf_codex WHERE user_id = ? AND piece = ''", [$uid])->fetchAll() as $r) $out[(string)$r['slug']] = (int)$r['won'] === 1 && (pfd_trophy_kind($r) === '' || in_array($r['slug'], R5_BOSS, true)) ? 2 : 1;
+    foreach (array_keys(pfd_grants($uid)) as $k) if (str_starts_with((string)$k, 'calm:')) $out[substr((string)$k, 5)] = 2;
     return $c[$uid] = array_intersect_key($out, pfd_roster());
 }
 
