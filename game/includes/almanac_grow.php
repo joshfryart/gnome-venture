@@ -110,8 +110,9 @@ function mbk_grow_page(array $u, string $part): array
     $l = mbk_head($part === 'mix' ? 'Crosses' : mbk_grow_parts()[$part], $n . ' of ' . $of) . mbk_tiles(mbk_plant_tiles($uid, array_slice($crops, 0, MBK_PER)));
     $r = '';
     $rest = array_slice($crops, MBK_PER);
-    if ($rest) $r .= mbk_head('And also') . mbk_tiles(mbk_plant_tiles($uid, $rest), 'four');
-    if ($flowers) $r .= mbk_head(($rest ? 'More flowers' : 'Flowers')) . mbk_tiles(mbk_plant_tiles($uid, $flowers), count($flowers) > 8 ? '' : 'four');
+    if ($rest && $flowers) $r .= mbk_head('More, and flowers') . mbk_tiles(mbk_plant_tiles($uid, array_merge($rest, $flowers)));
+    elseif ($rest) $r .= mbk_head('And also') . mbk_tiles(mbk_plant_tiles($uid, $rest), 'four');
+    elseif ($flowers) $r .= mbk_head('Flowers') . mbk_tiles(mbk_plant_tiles($uid, $flowers), count($flowers) > 8 ? '' : 'four');
     if (in_array($part, R5, true)) $r .= mbk_crop_set($uid, $part);
     if ($part === 'ALL') $r .= '<p class="mbk-p note">These grow anywhere, and nobody minds if you start with radishes. Everybody starts with radishes.</p>' . mbk_btn(url('garden.php'), 'To the garden', 'q');
     if ($part === 'mix') $r .= mbk_head('Growing something new') . '<p class="mbk-p">Two crops you know by heart, planted touching, sometimes have ideas of their own. Now and then the harvest holds one seed of something new. Write down who the parents were. They will want to know.</p>' . mbk_btn(url('garden.php'), 'To the garden', 'q');

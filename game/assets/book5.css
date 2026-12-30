@@ -96,7 +96,7 @@
 .mbk-card small { display: block; font-weight: 400; margin-top: 2px; color: var(--ink2); }
 .mbk-ico { font-style: normal; font-size: 26px; line-height: 1; width: 40px; text-align: center; flex: none; }
 .mbk-cards.n5 { grid-template-columns: 1fr; }
-.mbk-soon { display: grid; gap: 4px; } .mbk-soon a { display: flex; align-items: center; gap: 8px; min-height: 40px; color: var(--ink); text-decoration: none; font-size: 13px; line-height: 1.25; border-bottom: 1px dotted var(--rule); }
+.mbk-soon { display: grid; } .mbk-soon a { display: flex; align-items: center; gap: 8px; min-height: 40px; color: var(--ink); text-decoration: none; font-size: 13px; line-height: 1.25; border-bottom: 1px dotted var(--rule); }
 .mbk-soon img { width: 30px; height: 30px; } .mbk-soon b { display: block; font-size: 14px; }
 
 /* Mending: the thread and its lamps */
@@ -123,7 +123,7 @@
 .mbk-stamps { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: 1fr 1fr; gap: 6px; }
 .mbk .mbk-stamp { min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--ink); text-decoration: none; }
 .mbk-stamp > span { flex: 1; min-height: 0; width: 100%; border: 3px solid #fffaf0; outline: 1px dotted #b89a66; box-shadow: 0 1px 3px #5a371877; overflow: hidden; } .mbk-stamp > span img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.mbk-stamp b { font: 600 12px/13px var(--slim); text-align: center; min-height: 26px; max-height: 39px; overflow: hidden; display: grid; align-content: center; } .mbk-stamp.done > span { outline: 2px solid var(--gold); }
+.mbk-stamp b { max-width: 100%; font: 600 12px/13px var(--slim); text-align: center; min-height: 26px; max-height: 39px; overflow: hidden; display: grid; align-content: center; } .mbk-stamp.done > span { outline: 2px solid var(--gold); }
 .mbk-ph { position: relative; background: #fffaf0; padding: 5px 5px 3px !important; box-shadow: 0 2px 5px #5a371888; } .mbk-ph img { width: 100%; height: auto; display: block; } .mbk-ph figcaption { text-align: center; font-size: 12.5px; font-style: italic; padding-top: 1px; }
 .mbk-ph::before { content: ""; position: absolute; top: -6px; left: 50%; width: 56px; height: 14px; margin-left: -28px; background: #e2c98fbb; rotate: -2deg; box-shadow: 0 1px 1px #0002; z-index: 1; }
 .mbk-ph.wide img { max-height: 118px; object-fit: cover; } .mbk-ph.one { margin-top: 8px; } .mbk-ph.unk img { filter: grayscale(1) sepia(.5) opacity(.3); }
@@ -175,7 +175,7 @@
 .mbk-live .journey { background: none !important; color: var(--ink) !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; } .mbk-live .journey > :is(h2, .helpfold, .jchapters) { display: none; }
 .mbk-live .box { background: #fff8e8 !important; color: var(--ink) !important; border: 1px solid #d8c291 !important; box-shadow: 0 1px 3px #5a371855 !important; } .mbk-live :is(h3, h4, b, p, li, small, summary, .muted, .jwhy, .ptext) { color: inherit !important; } .mbk-live small { font-size: 13px; } .mbk-live :is(details, summary, .jnext) { background: none !important; border-color: #d8c291 !important; } .mbk-live .jnext { border-width: 0 0 1px !important; padding: 4px 0 !important; } .mbk-live summary { min-height: 44px; align-content: center; }
 
-@media (max-width: 790px) { .mbk-in { inset: 7px 13px 29px 10px; } .mbk-r .mbk-in { inset: 7px 10px 29px 14px; } .mbk-ban { height: 66px; } .mbk-text, .mbk-p { font-size: 13.5px; line-height: 1.34; } .mbk-ts:not(.four, .faces) .im { width: 42px; } .mbk-ts:not(.four, .faces) .mbk-t { height: 77px; } .mbk .mbk-goal { gap: 1px; } .mbk-goal img { width: 30px; height: 30px; }
+@media (max-width: 790px) { .mbk-in { inset: 7px 13px 29px 10px; } .mbk-r .mbk-in { inset: 7px 10px 29px 14px; } .mbk-ban { height: 66px; } .mbk-text, .mbk-p { font-size: 13.5px; line-height: 1.34; } .mbk-ts:not(.four, .faces) .im { width: 42px; } .mbk-ts:not(.four, .faces) .mbk-t { height: 77px; } .mbk-ts ~ .mbk-soon li:nth-child(3) { display: none; } .mbk .mbk-goal { gap: 1px; } .mbk-goal img { width: 30px; height: 30px; }
   .mbk .mbk-pcs { gap: 2px 4px; } .mbk-pcs .cx-art { max-width: 48px; } .mbk-pcs .cx-nm { font-size: 12px; line-height: 12px; } .mbk-words dd { font-size: 13px; line-height: 1.3; margin-bottom: 5px; } .mbk-reg small { line-height: 1; } }
 @media (min-width: 791px) { .mbk-text { font-size: 15px; } .mbk-reg .ring { scale: 1.12; } .mbk-reg b { margin-top: 6px; } }
 /* Larger windows: the book keeps the size of a book */

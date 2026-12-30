@@ -141,7 +141,7 @@ function mbk_region(array $u, string $code, int $p): array
 
 function mbk_stamp(string $slug, string $name, string $img, int $n, int $of): string
 {
-    return '<a class="mbk-stamp ' . ($n >= $of ? 'done' : ($n ? 'work' : 'ruin')) . '" href="' . e(mbk_url('mend', ['pl' => $slug])) . '" aria-label="' . e($name . ', ' . $n . ' of ' . $of . ' steps') . '"><span>' . $img . '</span><b>' . e($name) . '</b>' . mbk_dots($n, $of) . '</a>';
+    return '<a class="mbk-stamp ' . ($n >= $of ? 'done' : ($n ? 'work' : 'ruin')) . '" href="' . e(mbk_url('mend', ['pl' => $slug])) . '" aria-label="' . e($name . ', ' . $n . ' of ' . $of . ' steps') . '"><span>' . $img . '</span><b>' . mbk_name($name) . '</b>' . mbk_dots($n, $of) . '</a>';
 }
 
 /** The picture of a mend place at $n of $of steps. */

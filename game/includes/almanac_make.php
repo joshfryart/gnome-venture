@@ -58,7 +58,7 @@ function mbk_nearest(int $uid, int $n): array
     foreach (array_keys(mbk_recipes()) as $s) $miss[$s] = array_sum(array_map(fn(array $r): int => max(0, $r[1] - $r[2]), mbk_recipe_needs($uid, (string)$s)));
     asort($miss);
     $names = [];   // two recipes can make one thing: show the nearer
-    foreach (array_keys($miss) as $s) $names[mbk_recipes()[$s]['name'] ?? $s] ??= $s;
+    foreach (array_keys($miss) as $s) $names[mbk_recipes()[$s]['out_slug']] ??= $s;
     return array_slice(array_values($names), 0, $n);
 }
 

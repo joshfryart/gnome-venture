@@ -95,7 +95,7 @@ function mbk_head(string $title, string $count = ''): string
 }
 
 /** Second halves that a long name may break before ("Rasp-berry"). */
-const MBK_BREAK = 'berr|flower|wheat|weed|sweet|wrack|grass|root|leaf|wood|nut|fruit|moss|crest|combe|hollow|gate|stead|mere|knoll|clover|head';
+const MBK_BREAK = 'berr|flower|wheat|weed|sweet|wrack|grass|root|leaf|wood|nut|fruit|moss|crest|combe|bottom|holt|burrow|ford|hollow|gate|stead|mere|knoll|clover|head';
 
 /** A name for a narrow tile: the bracket dropped, long words may break with a hyphen ("Cauli-flower"). */
 function mbk_name(string $name): string

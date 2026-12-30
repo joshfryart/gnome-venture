@@ -43,14 +43,21 @@ function almanac5_step_progress(int $uid, string $key): array
     if ($kind === 'mend') return [min((int)$b, mend_region_pct($uid, $a)), (int)$b];
     if ($kind === 'calm') return [min((int)$a, almanac5_calmed($uid)), (int)$a];
     if ($kind === 'lamps') return [min((int)$a, count(array_filter(R5, fn(string $c): bool => mend_lamp_lit($uid, $c)))), (int)$a];
-    static $tiers = [];
-    $p = $tiers["$uid:$a"] ??= region_tier_progress($uid, almanac5_region_id($a));
+    $p = almanac5_tiers($uid, $a);
     $now = $goal = 0;
     foreach (['bronze' => ['staple'], 'silver' => ['staple', 'uncommon'], 'gold' => ['staple', 'uncommon', 'treasure', 'flower']][$b] as $part) {
         $now += min($p[$part]['have'], $p[$part]['need']);
         $goal += $p[$part]['need'];
     }
     return [$now, max(1, $goal)];
+}
+
+/** region_tier_progress() by region code, read once until $forget (three steps ask for the same numbers). */
+function almanac5_tiers(int $uid, string $code, bool $forget = false): array
+{
+    static $t = [];
+    if ($forget) $t = [];
+    return $code === '' ? [] : ($t["$uid:$code"] ??= region_tier_progress($uid, almanac5_region_id($code)));
 }
 
 /** What a step asks, in a few words. */
@@ -105,6 +112,7 @@ function almanac5_check(int $uid): array
 {
     almanac5_boot();
     almanac5_open_regions($uid);
+    almanac5_tiers($uid, '', true);
     $keys = array_flip(array_column(array_merge(...array_values(array_column(almanac5_goals(), 'steps'))), 0));
     $open = q('SELECT m.* FROM almanac_milestones m LEFT JOIN user_milestones um ON um.milestone_id = m.id AND um.user_id = ? WHERE m.active = 1 AND um.milestone_id IS NULL', [$uid])->fetchAll();
     $msgs = [];
@@ -140,6 +148,7 @@ function almanac5_boot(): void
             'reward_item_id' => $item === null ? null : item_id_by_slug($item), 'reward_qty' => $qty, 'reward_title' => $title, 'active' => 1]);
     }
     set_setting('almanac5_v', ALMANAC5_VERSION);
+    setting('__reload__');   // or a second check in this same request would tidy, and pay, again
 }
 
 /** Delete pages and what gnomes had read of them. */
@@ -165,7 +174,7 @@ function mbk_goals(array $u, array $a): array
         $full += (int)($n === count($g['steps']));
         $h .= '<a class="mbk-goal ' . $g['kind'] . ($n === count($g['steps']) ? ' done' : ($n ? ' part' : '')) . ($k === $a['e'] ? ' sel' : '') . '" href="' . e(mbk_url('goals', ['e' => $k])) . '" aria-label="' . e($g['name'] . ', ' . $n . ' of ' . count($g['steps'])) . '"><span>'
             . ($g['code'] !== '' ? mbk_medal($g['code'], 40) : '') . '<i aria-hidden="true">' . $g['icon'] . '</i></span>' . '<b>' . ($g['code'] === '' ? e($g['name']) : mbk_goal_place($g['code'])) . '</b>' . mbk_dots($n, count($g['steps'])) . '</a>';
-        foreach ($g['steps'] as $s) if (!isset($got[$s[0]])) { [$now, $goal] = almanac5_step_progress($uid, $s[0]); $near[$k] = [$now / $goal, $g, $s, $now, $goal]; break; }
+        foreach ($g['steps'] as $s) if (!isset($got[$s[0]])) { [$now, $goal] = almanac5_step_progress($uid, $s[0]); if ($now || in_array($g['code'], ['', mbk_here_code($u)], true)) $near[$k] = [$now / $goal, $g, $s, $now, $goal]; break; }
     }
     if (isset($goals[$a['e']])) $r = mbk_goal_full($uid, $goals[$a['e']], $got);
     else {
