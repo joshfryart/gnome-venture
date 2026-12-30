@@ -202,3 +202,4 @@ main > .gx .belt.belt { flex-wrap: wrap; overflow: hidden; }   /* Gather tab: ev
   body.dock-on dialog#hubpop-tgather .gcard__meta { font-size: 12px; }
 }
 .gx .gx-want { margin: 0 0 12px; padding: 4px 9px; font: 600 13px/1.3 var(--font); text-align: left; color: #3b2210; background: #f3dfae; border-left: 4px solid #e59a1c; border-radius: 0 6px 6px 0; }
+.gx .gcard[aria-pressed="true"] .gcard__label { text-shadow: 0 0 2px #ffd36a, 0 0 2px #ffd36a, 0 0 3px #ffd36a, 1px 0 0 #ffd36a, -1px 0 0 #ffd36a, 0 1px 0 #ffd36a, 0 -1px 0 #ffd36a; }   /* the wheat on the gold ribbon ran through the word */

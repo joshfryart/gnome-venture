@@ -283,18 +283,18 @@ function mend_way_to(int $uid, string $slug): ?array
     require_once __DIR__ . '/tools.php';
     require_once __DIR__ . '/gathering.php';
     $id = item_id_by_slug($slug);
-    $twigg = fn(string $what): array => ['shop.php?id=' . (int)q_val("SELECT id FROM shops WHERE slug = 'twigg-s-seed-emporium'"), $what];
+    $twigg = fn(string $what, string $want = ''): array => ['shop.php?id=' . (int)q_val("SELECT id FROM shops WHERE slug = 'twigg-s-seed-emporium'") . ($want !== '' ? '&want=' . $want : ''), $what];
     if ($p = q_one('SELECT id, seed_item_id FROM plants WHERE produce_item_id = ? LIMIT 1', [$id])) {
         $beds = (int)q_val('SELECT COUNT(*) FROM plot_tiles t JOIN plots g ON g.id = t.plot_id WHERE g.user_id = ? AND t.plant_id = ?', [$uid, $p['id']]);
         $seeds = (int)q_val('SELECT qty FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, $p['seed_item_id']]);
         $garden = ['garden.php', 'To the garden'];
         return $c[$slug] = $beds ? ['line' => 'Growing in ' . $beds . ($beds === 1 ? ' bed' : ' beds'), 'go' => $garden]
-            : ($seeds ? ['line' => 'Grow it. You have ' . $seeds . ($seeds === 1 ? ' seed' : ' seeds'), 'go' => $garden] : ['line' => 'Grow it. Twigg has the seeds', 'go' => $twigg('To Twigg’s for seeds')]);
+            : ($seeds ? ['line' => 'Grow it. You have ' . $seeds . ($seeds === 1 ? ' seed' : ' seeds'), 'go' => $garden] : ['line' => 'Grow it. Twigg has the seeds', 'go' => $twigg('To Twigg’s for seeds', (string)q_val('SELECT slug FROM items WHERE id = ?', [$p['seed_item_id']]))]);
     }
     if (!$g = q_one('SELECT tool, landscapes, rarity FROM gatherables WHERE item_id = ? AND active = 1', [$id])) return $c[$slug] = null;
     $need = GATHER_RARITY[$g['rarity']][0] ?? 1;
     $name = (string)(array_values(array_filter(TOOL_ITEMS, fn(array $i): bool => $i[0] === $g['tool'] && $i[1] === $need))[0][2] ?? 'better tool');
-    if (tool_tier($uid, (string)$g['tool']) < $need) return $c[$slug] = ['line' => 'Needs ' . an($name) . ' from Twigg', 'go' => $twigg('To Twigg’s for ' . an($name))];
+    if (tool_tier($uid, (string)$g['tool']) < $need) return $c[$slug] = ['line' => 'Needs ' . an($name) . ' from Twigg', 'go' => $twigg('To Twigg’s for ' . an($name), (string)q_val('SELECT slug FROM items WHERE name = ?', [$name]))];
     $to = mend_trail_to($uid, array_map('trim', explode(',', (string)$g['landscapes'])));
     return $c[$slug] = $to ? ['line' => 'On the walk to ' . $to[1], 'go' => ['world.php?go=' . $to[0], 'Set off to ' . $to[1]]] : null;
 }
@@ -409,7 +409,7 @@ function mend_ways_html(array $ways, int $best, bool $sure = false, bool $first 
         $st = GNOME_STATS[$stat] ?? [$stat, '🎲'];
         $plain = $sure || ($first && $i === 0);
         $h .= '<label class="mway"><input type="radio" class="vh" name="opt" value="' . $i . '"' . ($i === $best ? ' checked' : '') . '><span class="mway-i" aria-hidden="true">' . e((string)$st[1]) . '</span><span class="mway-t"><b>' . e($label) . '</b></span>'
-            . ($plain ? '' : '<small>' . e((string)$st[0]) . ' <b class="mway-p">' . $pct . '%</b></small>') . ($extra !== '' ? '<small class="mway-x">' . e($extra) . '</small>' : '') . '</label>';
+            . ($plain ? ($first && $i === 0 ? '<small>No luck needed</small>' : '') : '<small>' . e((string)$st[0]) . ' <b class="mway-p">' . $pct . '%</b></small>') . ($extra !== '' ? '<small class="mway-x">' . e($extra) . '</small>' : '') . '</label>';
     }
     return '<div class="mways' . (count($ways) === 1 ? ' is-one' : (count($ways) === 4 ? ' is-four' : '')) . '" role="radiogroup" aria-label="How will you go about it?">' . $h . '</div>';
 }
@@ -585,7 +585,13 @@ function mend_next_place(array $u, string $code): ?array
     $uid = (int)$u['id'];
     $next = dest_status($u)[0] ?? null;
     if (!$next && mend_great_open($uid, $code) && !mend_lamp_lit($uid, $code)) $next = q_one('SELECT * FROM locations WHERE slug = ?', [mend_great_lm($code)['loc_slug'] ?? '']);
-    if (!$next) foreach (mend_places_of($code) as $l) if ((int)$l['id'] !== (int)$u['location_id'] && count(mend_done($uid, $l, mend_place($l))) < mend_place($l)['steps']) { $next = $l; break; }
+    if ($next) return $next;
+    $best = 9;   // heavy work first (Clear and Build), then a larder or a walk home, and a shut road last
+    foreach (mend_places_of($code) as $l) {
+        if ((int)$l['id'] === (int)$u['location_id'] || count($done = mend_done($uid, $l, $p = mend_place($l))) >= $p['steps']) continue;
+        $rank = (in_array('build', $done, true) ? 1 : 0) + ((dest_plan($u, (int)$l['id'])['closed_at'] ?? null) !== null ? 2 : 0);
+        if ($rank < $best) [$best, $next] = [$rank, $l];
+    }
     return $next ?: null;
 }
 
