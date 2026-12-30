@@ -13,6 +13,7 @@ declare(strict_types=1);
 const TOUR5_MEND = ['#mendsheet[open] .ms-foot .mbtn', '#mendopen', '.jobp-btn', '#hubpop-s-do .btn'];
 const TOUR5_WATER = [['.tool[data-tool=water]:not(.on)', 'Dry as biscuits. Tap Water.'], '.tool[data-tool=water]'];
 const TOUR5_SLEEP = [['main button[name=do][value=home_sleep]', 'Press Sleep.'], ['#dockroot [aria-label=Sleep]', 'Now Sleep.'], '#dockroot button[aria-label=Rest]:not([disabled])'];
+const TOUR5_PACKED = ['#pfv-go', 'Your pieces are packed. Off you go.'];   // the page before a fight
 const TOUR5_WALK = 'Pick things up as you go, or just walk on.';
 const TOUR5 = [
     'door'     => ['scene'],
@@ -28,7 +29,7 @@ const TOUR5 = [
     'find'     => ['scene'],
     'choice'   => ['scene'],
     'snail'    => ['scene'],
-    'fight'    => ['do', 'It’s Rattled, not wicked. Place a piece where the light is.', 'adventure.php', 'adventure.php', []],
+    'fight'    => ['do', 'It’s Rattled, not wicked. Place a piece where the light is.', 'adventure.php', 'adventure.php', [TOUR5_PACKED]],
     'after'    => ['scene'],
     'hatchet'  => ['scene'],
     'home'     => ['scene'],
@@ -36,7 +37,7 @@ const TOUR5 = [
     'sell'     => ['do', 'Twigg buys radishes. Tap the radishes.', 'shop.php', 'shop.php?id={twigg}&tab=sell', [['.stile[data-name="Radish"] .isheet[open] .sgo', 'Sell the lot, or keep a few to crunch.'], '.stile[data-name="Radish"] [data-sheet]', '.sellcrops .btn']],
     'pea'      => ['do', 'Pea seeds, for soup. Tap the peas.', 'shop.php', 'shop.php?id={twigg}', [['.stile[data-name="Pea Seeds"] .isheet[open] .qbtn[data-q="1"]', 'Three of them.', 3], ['.stile[data-name="Pea Seeds"] .isheet[open] .sgo', 'That’s three. Buy.'], '.stile[data-name="Pea Seeds"] [data-sheet]']],
     'onion'    => ['do', 'And one onion. Soup insists.', 'shop.php', 'shop.php?id={twigg}', [['.stile[data-name="Onion Seeds"] .isheet[open] .sgo', 'One will do. Buy.'], '.stile[data-name="Onion Seeds"] [data-sheet]']],
-    'rubble'   => ['do', 'Burdock’s here with a spade. Tap some rubble.', 'garden.php', 'garden.php', ['[data-act=clear]', '.bed.is-rubble']],
+    'rubble'   => ['do', 'Burdock’s here with a spade. Tap some rubble.', 'garden.php', 'garden.php', [['[data-act=clear]', 'Two at a time. Clear them.'], '.bed.is-rubble']],
     'plant2'   => ['do', 'Plant the peas and the onion. Then anything you like.', 'garden.php', 'garden.php', [['.seeds .seed[aria-label^="Pea"]', 'Peas first. Three of them.'], ['.seeds .seed[aria-label^="Onion"]', 'Now the onion.'], ['.tool[data-tool=plant]:not(.on)', 'Peas and an onion. Tap Plant.'], '.bed.is-ready']],
     'water2'   => ['do', 'Tap it again. In they go.', 'garden.php', 'garden.php', TOUR5_WATER],
     'sleep2'   => ['do', 'That’s a whole day’s mending. Bed.', 'gnome.php', 'gnome.php?tab=today', TOUR5_SLEEP],
@@ -45,9 +46,9 @@ const TOUR5 = [
     'market'   => ['do', 'Follow the road to the Market.', 'here.php', 'here.php', [['.trailwalkon, form:has([value=trail_next], [value=trail_arrive]) .btn', TOUR5_WALK], '[id^=hubpop-routes] .hroute[open] form:has([name=route_id][value="{market}"]) .btn', '[id^=hubpop-routes] a.rmpin[data-route="{market}"]', '.mbtn--road', '#hs-routes']],
     'clover'   => ['scene'],
     'honey'    => ['do', 'On to Honeybrook. It’s the dark one.', 'here.php', 'here.php', [['.trailwalkon, form:has([value=trail_next], [value=trail_arrive]) .btn', TOUR5_WALK], '[id^=hubpop-routes] .hroute[open] form:has([name=route_id][value="{honey}"]) .btn', '[id^=hubpop-routes] a.rmpin[data-route="{honey}"]', '.mbtn--road', '#hs-routes']],
-    'clear2'   => ['do', 'Clear the way in. Same as at home.', 'here.php', 'here.php?mend=1&o=s-do', TOUR5_MEND],
+    'clear2'   => ['do', 'Somebody is sitting on the rubble. Go and have a word.', 'here.php', 'here.php?mend=1&o=s-do', [TOUR5_PACKED, ...TOUR5_MEND]],
     'birch'    => ['scene'],
-    'build2'   => ['do', 'Birch grows off any road. This lot is the inn’s roof.', 'here.php', 'here.php?mend=1&o=s-do', TOUR5_MEND],
+    'build2'   => ['do', 'Birch grows off any road. These three are for Honeybrook.', 'here.php', 'here.php?mend=1&o=s-do', TOUR5_MEND],
     'lit'      => ['scene'],
     'cook'     => ['scene'],
     'eat'      => ['scene'],
@@ -294,12 +295,9 @@ function tour5_strip(int $step): string
     $scene = TOUR5[$k][0] === 'scene';
     $page = $GLOBALS['t5_page'] ?? basename((string)($_SERVER['SCRIPT_NAME'] ?? ''));
     $words = $scene ? '' : TOUR5[$k][1];
-    $here = !$scene && ($page === TOUR5[$k][2] || ($page === 'adventure.php' && in_array($k, ['market', 'honey'], true)));
-    $css = dirname(__DIR__) . '/assets/tour5.css';
-    $v = APP_VERSION . '-' . (int)@filemtime($css);
-    $link = '<link rel="stylesheet" href="' . e(url('assets/tour5.css?v=' . $v)) . '">';
-    if (!empty($GLOBALS['t5_scene'])) return $link;
-    return $link . '<div id="w5strip" class="' . ($scene ? 'w5-scene' : ($here ? 'w5-here' : 'w5-away')) . '" data-k="' . e($k) . '"' . ($step <= tour5_no(TOUR5_QUIET_TO) ? ' data-quiet="1"' : '') . ' data-src="' . e(url('tour.php?strip=' . $page)) . '" data-targets="' . e($scene ? '[]' : tour5_targets($k)) . '" role="status">'
+    $here = !$scene && ($page === TOUR5[$k][2] || ($page === 'adventure.php' && in_array($k, ['market', 'honey', 'clear2'], true)));
+    if (!empty($GLOBALS['t5_scene'])) return '';
+    return '<div id="w5strip" class="' . ($scene ? 'w5-scene' : ($here ? 'w5-here' : 'w5-away')) . '" data-k="' . e($k) . '"' . ($step <= tour5_no(TOUR5_QUIET_TO) ? ' data-quiet="1"' : '') . ' data-src="' . e(url('tour.php?strip=' . $page)) . '" data-targets="' . e($scene ? '[]' : tour5_targets($k)) . '" role="status">'
         . '<img src="' . e(url('assets/img/welcome/wren-portrait.png')) . '" width="36" height="36" alt="Wren">'
         . ($words !== '' ? '<span class="w5-t">' . e($words) . '</span>' : '')
         . '<a class="w5-go" href="' . e(url(tour5_link($k))) . '">' . ($scene ? 'Go on' : 'Go') . '</a></div>';
@@ -522,7 +520,7 @@ function tour5_road(int $uid, string $key): void
 {
     if (basename((string)($_SERVER['SCRIPT_NAME'] ?? '')) !== 'adventure.php' || is_post()) return;
     if (in_array($key, ['market', 'honey'], true)) {
-        if (tour5_toll($uid) | tour5_shy($uid, $key)) redirect('adventure.php');
+        if (tour5_toll($uid) | tour5_shy($uid)) redirect('adventure.php');
     } elseif (in_array($key, ['fight', 'after'], true)) {
         $won = !empty($_SESSION['t5_won']);
         unset($_SESSION['t5_won']);
@@ -531,21 +529,15 @@ function tour5_road(int $uid, string $key): void
     }
 }
 
-/** Nothing blocks the first road (no fights, locks or side choices), and one creature at most the second. True when something was sent away. */
-function tour5_shy(int $uid, string $key): bool
+/** Nothing stops the gnome on the two tour roads: no fight, lock or side choice (the fight of this part sits on Honeybrook's rubble). True when something was sent away. */
+function tour5_shy(int $uid): bool
 {
     $exp = q_one("SELECT id, encounter, log FROM expeditions WHERE user_id = ? AND status = 'active'", [$uid]);
-    $enc = $exp ? json_decode((string)$exp['encounter'], true) : null;
-    if (!is_array($enc) || !empty($enc['t5'])) return false;
-    if ($key === 'market' || ($enc['type'] ?? '') !== 'creature' || stop_prog_get($uid, 0, 'tour:met')[0]) {
-        $log = (array)json_decode((string)$exp['log'], true);
-        array_pop($log);   // the line that told of it
-        q('UPDATE expeditions SET encounter = NULL, log = ? WHERE id = ?', [json_encode(array_values($log)), (int)$exp['id']]);
-        return true;
-    }
-    stop_prog_set($uid, 0, 'tour:met', 1);
-    q('UPDATE expeditions SET encounter = ? WHERE id = ?', [json_encode(['t5' => 1] + $enc), (int)$exp['id']]);
-    return false;
+    if (!$exp || !is_array(json_decode((string)$exp['encounter'], true))) return false;
+    $log = (array)json_decode((string)$exp['log'], true);
+    array_pop($log);   // the line that told of it
+    q('UPDATE expeditions SET encounter = NULL, log = ? WHERE id = ?', [json_encode(array_values($log)), (int)$exp['id']]);
+    return true;
 }
 
 /** The toll keeper waves a gnome on the first errand through. */

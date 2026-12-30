@@ -36,8 +36,15 @@ document.documentElement.className += ' js';
 document.addEventListener('submit', function (ev) {
   var f = ev.target;
   if (!f || !f.tagName) return;
-  if (f.getAttribute('data-sent') && Date.now() - Number(f.getAttribute('data-sent')) < 2000) { ev.preventDefault(); ev.stopImmediatePropagation(); }
+  if (f.getAttribute('data-sent') && Date.now() - Number(f.getAttribute('data-sent')) < 2000) { ev.preventDefault(); ev.stopImmediatePropagation(); return; }
+  /* the page is swapped in place after a sleep, with a new Sleep button under the same finger: a double tap must not cost a second day */
+  var b = ev.submitter;
+  if (b && b.name === 'do' && /_sleep$/.test(b.value) && (f.dataset.gvOk || !(f.dataset.confirm || b.dataset.confirm))) {
+    if (Date.now() - gvSlept < 2500) { ev.preventDefault(); ev.stopImmediatePropagation(); return; }
+    gvSlept = Date.now();
+  }
 }, true);
+var gvSlept = 0;
 window.addEventListener('submit', function (ev) {
   var f = ev.target;
   if (!f || !f.tagName || ev.defaultPrevented) return;

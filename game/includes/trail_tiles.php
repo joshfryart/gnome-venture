@@ -986,14 +986,16 @@ function trail5_news_html(array $log): string
     return '<div class="roadresult ' . e($cls) . '" aria-live="polite"><span class="rr-ico" aria-hidden="true">' . e($ico) . '</span><span class="rr-body"><b class="rr-title">' . e($title) . '</b>' . ($sub !== '' ? '<small class="rr-sub">' . e($sub) . '</small>' : '') . '</span></div>';
 }
 
-/** The one big button: walk on, go on to the next stretch, or walk into the place. '' while a toll waits for its answer. */
+/** The one big button: walk on (over the way on too), go on to the next stretch, or walk into the place. '' while a toll waits for its answer. */
 function trail5_main_html(array $u, array $exp, array $sc): string
 {
     require_once __DIR__ . '/road_kinds.php';
     if (rk_toll_open((int)substr((string)$sc['row']['map_key'], 6), (array)$sc['st'])) return '';
     if ((string)$sc['st']['phase'] !== 'confirm') return '<div class="tr5-main trailfoot">' . trail_walkon_html($u, $exp, $sc) . '</div>';
     $last = (int)$sc['st']['sec'] + 1 >= (int)$sc['st']['S'];
-    return '<div class="tr5-main"><form method="post">' . csrf_field() . '<input type="hidden" name="do" value="' . ($last ? 'trail_arrive' : 'trail_next') . '"><button class="btn">' . ($last ? '🏡 Walk in' : '🚶 Walk on') . '</button></form></div>';
+    static $on = null;   // "Walk on" was pressed a moment ago: one tap a stretch, so this button presses itself when the walk has played (assets/tilemap.js)
+    if ($on === null) { $on = (int)($_SESSION['tr5_on'] ?? 0) === (int)$exp['id'] && empty($exp['encounter']); unset($_SESSION['tr5_on']); }
+    return '<div class="tr5-main"><form method="post">' . csrf_field() . '<input type="hidden" name="do" value="' . ($last ? 'trail_arrive' : 'trail_next') . '"><button class="btn' . ($on ? ' tr5-auto' : '') . '">' . ($last ? '🏡 Walk in' : '🚶 Walk on') . '</button></form></div>';
 }
 
 /** The small actions under the main button. The rail's Trail menu presses the same buttons (class trailfoot). */

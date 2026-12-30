@@ -152,7 +152,7 @@ if (is_post()) {
         } elseif (in_array($do, ['trail_go', 'trail_walkon', 'trail_next', 'trail_prev', 'trail_stay', 'trail_back', 'trail_arrive', 'trail_wander', 'trail_stance', 'trail_toll', 'trail_camp', 'gather', 'sight', 'sightgive', 'sightchat', 'sightgift', 'trail_mapscrap', 'trail_chalk'], true) && ($exp['kind'] ?? 'walk') === 'walk' && trail_scene($exp)) {   // graphical navigation 2d
             if ($do === 'trail_go' && sights_v2_on() && is_scalar($_POST['gosg'] ?? null) && preg_match('/^[a-z0-9-]+$/', (string)$_POST['gosg'])) { [$tok, $tmsg] = sights_v2_go($u, $exp, (string)$_POST['gosg']); if ($tok) $_POST['back'] = 'adventure.php?sg=1&sgs=' . $_POST['gosg']; }   // 2.8.99 Sights v2: a tap on a Sight's picture walks there and opens its card
             elseif ($do === 'trail_go') { $xy = explode(',', (string)($_POST['go'] ?? '')); [$tok, $tmsg] = trail_go($u, $exp, (int)($xy[0] ?? -1), (int)($xy[1] ?? -1)); }
-            elseif ($do === 'trail_walkon') [$tok, $tmsg] = trail_walk_on($u, $exp);
+            elseif ($do === 'trail_walkon') { [$tok, $tmsg] = trail_walk_on($u, $exp); $_SESSION['tr5_on'] = $tok ? (int)$exp['id'] : 0; }   // at the way on the page goes on by itself (trail5_main_html)
             elseif ($do === 'trail_next') [$tok, $tmsg] = trail_next($u, $exp);
             elseif ($do === 'trail_prev') [$tok, $tmsg] = trail_prev($u, $exp);
             elseif ($do === 'trail_stay') [$tok, $tmsg] = trail_stay($u, $exp);

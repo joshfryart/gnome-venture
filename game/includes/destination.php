@@ -54,6 +54,10 @@ function dest_path(int $uid, int $from, int $to): ?array
 /** A place's name as this gnome knows it ("???" until visited, towns always). */
 function dest_name(int $uid, array $loc): string
 {
+    if (rw_on()) {   // folk talk about the places to mend, and the town page lists them: they have names from the start
+        require_once __DIR__ . '/mend.php';
+        if (($p = mend_place($loc)) && mend_region_open($uid, $p['code'])) return (string)$loc['name'];
+    }
     return in_array($loc['kind'], ['market', 'hub'], true) || place_known($uid, $loc) ? (string)$loc['name'] : '???';
 }
 

@@ -57,6 +57,7 @@
         .then(function (r) { if (!r.ok) throw new Error('no'); return r.json(); })
         .then(function (r) {
           if (r.step) { moment(r); return; }
+          if (r.go) { location.assign(r.go); return; }   // a fight or a puzzle first
           var was = curTab();
           sheet.innerHTML = r.html;
           if (was && sheet.querySelector('[data-mtab="' + was + '"]')) tab(was);
