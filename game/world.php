@@ -15,12 +15,26 @@ function world5_html(array $u, array $node, ?int $r, int $goId, int $card): stri
     if ($mapOf) {
         $map = region_map_block($u, $mapOf, $goId, $goId > 0, (int)($_GET['near'] ?? 0), (int)($_GET['at'] ?? 0));
         $left = '<div class="w5-region" id="regionmap">' . $map . '</div>';
-        $side = ($go ? dest_panel($u, $goId) : world5_card_html($u, $node, $mapOf, true)) . '<a class="btn w5-back" href="' . e(url('world.php?c=' . $mapOf)) . '"><i>🌍</i> The whole world</a>';
+        $side = ($go ? world5_unfound_html($u, $node, $goId) ?: dest_panel($u, $goId) : world5_card_html($u, $node, $mapOf, true)) . '<a class="btn w5-back" href="' . e(url('world.php?c=' . $mapOf)) . '"><i>🌍</i> The whole world</a>';
     } else {
         $left = '<div class="w5-world" id="worldmap">' . str_replace(['world.php?tab=map&amp;r=', 'class="mapzoom"'], ['world.php?c=', 'class="w5-map"'], world_map_svg($u, $card))   /* the whole world fits: no zoom, and a region opens its card */ . '</div>' . world5_bar_html($u, $node);
         $side = world5_card_html($u, $node, $card, false);
     }
     return '<div class="tr5 w5"><div class="tr5-map">' . $left . '</div><section class="tr5-side">' . $side . '</section></div>';
+}
+
+/** A place off the road that nobody has shown the gnome yet: from which stop to wander. '' when it is found or on the road. */
+function world5_unfound_html(array $u, array $node, int $id): string
+{
+    $l = q_one('SELECT * FROM locations WHERE id = ?', [$id]);
+    if (!$l || on_road($id) || place_known((int)$u['id'], $l)) return '';
+    $from = q("SELECT a.id, a.name FROM routes r JOIN locations a ON a.id = r.a_id WHERE r.kind = 'side' AND r.b_id = ? ORDER BY a.id = ? DESC, r.id", [$id, (int)$node['id']])->fetch();
+    if (!$from) return '';
+    $here = (int)$from['id'] === (int)$node['id'];
+    return '<div class="tr5-card w5-dark"><p class="w5-lamp">🌿</p><h3>' . e(mend_place($l) ? (string)$l['name'] : 'A place not found yet') . '</h3><p>Hidden off the road by ' . e((string)$from['name']) . '. ' . ($here ? 'Wander a little and you will find it.' : 'Go there and wander.') . '</p></div>'
+        . '<div class="tr5-main">' . ($here && can_wander_from((int)$node['id'])
+            ? '<form method="post" action="' . e(url('adventure.php')) . '">' . csrf_field() . '<input type="hidden" name="do" value="explore"><button class="btn">🌿 Wander · ⚡1</button></form>'
+            : '<a class="btn" href="' . e(url('world.php?go=' . (int)$from['id'])) . '">🧭 To ' . e((string)$from['name']) . '</a>') . '</div>';
 }
 
 /** Under the world map: where you stand and what to do from here. */

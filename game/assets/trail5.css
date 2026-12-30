@@ -115,6 +115,7 @@
 .w5-dots .on { background: #6fae2e; box-shadow: inset 0 0 0 1.5px #2f5413; }
 .w5-dark { text-align: center; align-items: center; gap: 6px; background: linear-gradient(#5a4732, #3c2d1e); color: var(--tr-ink); }
 .w5 .w5-dark :is(h3, p) { text-align: center; color: var(--tr-ink); }
+.w5 .w5-lamp { font-size: 44px; line-height: 1; }
 .w5-lamp svg { width: 72px; height: 72px; }
 .w5 .w5-back { width: 100%; min-height: 44px; margin: 0; gap: 6px; font-size: 14px; font-weight: 700; color: var(--tr-ink); background: var(--tr-wood2); border: 2px solid var(--tr-ol); border-radius: 8px; box-shadow: inset 0 1px 0 #8a6236, 0 2px 0 var(--tr-ol); }
 .w5-back i { font-style: normal; }
@@ -127,6 +128,8 @@
 .w5 .destpanel .dptitle { display: block; font-size: 18px; }
 .w5 .destpanel .dpset { width: 100%; min-height: 54px; font-size: 16px; font-weight: 800; color: #fff; background: linear-gradient(#6aa53c, #47801f); border: 2px solid #1f3a0c; border-radius: 10px; box-shadow: inset 0 2px 0 #a5d86c, 0 4px 0 #1f3a0c; }
 .w5 .destpanel .dpset.isclosed { background: #8d7a5c; border-color: #4a3a22; box-shadow: none; }
+
+main > .gx .belt.belt { flex-wrap: wrap; overflow: hidden; }   /* Gather tab: every tool in sight */
 
 @media (orientation: landscape) and (max-height: 520px) {
   .tr5 { --mw: calc((100vw - var(--rail-l, 0px)) * .57); position: fixed; z-index: 1; left: var(--rail-l, 0px); right: 0; top: 0; bottom: var(--dock-h, 0px); display: flex; }
