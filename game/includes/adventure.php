@@ -413,7 +413,7 @@ function pick_creature(string $land, int $level, bool $allowBoss = true, bool $f
     if ($region !== '') {
         require_once __DIR__ . '/pfdeck.php';
         $inRegion = array_values(array_filter($all, fn($c) => pfd_creature_in_region((string)$c['slug'], $region)));
-        if (rw_on()) return pick_creature_region($inRegion ?: $all, $land, $level, $allowBoss, $cap);
+        if (pfd_rw()) return pick_creature_region($inRegion ?: $all, $land, $level, $allowBoss, $cap);
         if (count($inRegion) < count($all)) {
             if ($pick = pick_creature_from($inRegion, $land, $level, $allowBoss, $full, $cap, true)) return $pick;
             $rolled = $allowBoss && (bool)array_filter($inRegion, fn($c) => $c['size'] === 'boss' && ($c['landscapes'] === 'any' || in_array($land, array_map('trim', explode(',', $c['landscapes'])), true)) && (int)$c['level'] <= $level + 8);   // 2.7.06: the 6% boss roll was made in the region pass already: no second roll in the fallback
