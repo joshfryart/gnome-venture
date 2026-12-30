@@ -359,6 +359,7 @@ function stop_job2_state(array $u, array $loc, string $bar): ?array
 {
     $uid = (int)($u['id'] ?? 0);
     if ($uid < 1 || !isset(STOP_JOBS2_PFX[$bar]) || !stop_job_place($loc)) return null;
+    if (mend_on()) return stop_job_mend_state($u, $loc, $bar);
     require_once __DIR__ . '/stops.php';
     require_once __DIR__ . '/stop_folk.php';
     require_once __DIR__ . '/gnome.php';
@@ -423,6 +424,7 @@ function stop_job2_bring(array $u, array $loc, string $bar): array
 {
     $uid = (int)($u['id'] ?? 0);
     if ($uid < 1 || !isset(STOP_JOBS2_PFX[$bar]) || !stop_job_place($loc)) return [false, 'There’s nothing like that here.'];
+    if (mend_on()) return stop_job_mend_do($u, $loc, 'bring', $bar === 'larder' ? 3 : 4);
     require_once __DIR__ . '/stops.php';
     require_once __DIR__ . '/stop_folk.php';
     $lid = (int)$loc['id'];
@@ -474,6 +476,7 @@ function stop_job2_work(array $u, array $loc, string $bar, int $opt): array
 {
     $uid = (int)($u['id'] ?? 0);
     if ($uid < 1 || !isset(STOP_JOBS2_PFX[$bar]) || !stop_job_place($loc)) return [false, 'There’s nothing like that here.'];
+    if (mend_on()) return [false, 'No heavy work left here.'];
     require_once __DIR__ . '/stops.php';
     require_once __DIR__ . '/stop_folk.php';
     require_once __DIR__ . '/gnome.php';
@@ -521,6 +524,7 @@ function stop_job2_search(array $u, array $loc, int $opt): array
 {
     $uid = (int)($u['id'] ?? 0);
     if ($uid < 1 || !stop_job_place($loc)) return [false, 'There’s nothing like that here.'];
+    if (mend_on()) return stop_job_mend_do($u, $loc, 'search');
     require_once __DIR__ . '/stops.php';
     require_once __DIR__ . '/stop_folk.php';
     require_once __DIR__ . '/gnome.php';
@@ -564,6 +568,7 @@ function stop_job2_incoming(array $u, array $loc): array
 {
     $uid = (int)($u['id'] ?? 0);
     if ($uid < 1 || !stop_job_place($loc)) return [];
+    if (mend_on()) return stop_job2_mend_incoming($uid, $loc);
     $out = [];
     foreach (q("SELECT location_id FROM stop_prog WHERE user_id = ? AND k = 'jc:to' AND n = ? ORDER BY updated_at", [$uid, (int)$loc['id']])->fetchAll(PDO::FETCH_COLUMN) as $src) {
         $sl = q_one('SELECT * FROM locations WHERE id = ?', [(int)$src]);
@@ -571,6 +576,18 @@ function stop_job2_incoming(array $u, array $loc): array
         $def = stop_job2_def($sl, 'cheer');
         $folk = stop_job2_folk($sl, $def);
         $out[] = ['src' => $sl, 'def' => $def, 'folk' => $folk ? (string)$folk['name'] : 'a villager'];
+    }
+    return $out;
+}
+
+/** Mending: the neighbours of other villages who are HERE and may be brought home now. Same rows as stop_job2_incoming(). */
+function stop_job2_mend_incoming(int $uid, array $loc): array
+{
+    $out = [];
+    foreach (mend_places_of(mend_code((int)$loc['region_id'])) as $id => $src) {
+        if (!mend_stop($src) || !in_array('home', mend_open_keys(mend_done($uid, $src, mend_place($src)), mend_place($src)), true)) continue;
+        $h = mend_home($src);
+        if ((int)($h['to']['id'] ?? 0) === (int)$loc['id']) $out[] = ['src' => $src, 'def' => stop_job2_def($src, 'cheer'), 'folk' => $h['name']];
     }
     return $out;
 }
@@ -584,6 +601,7 @@ function stop_job2_deliver(array $u, array $loc, int $srcId): array
     require_once __DIR__ . '/stop_folk.php';
     $src = q_one('SELECT * FROM locations WHERE id = ?', [$srcId]);
     if (!$src) return [false, 'You are not carrying that.'];
+    if (mend_on()) return stop_job_mend_do($u, $src, 'bring', 4);
     $bar = 'cheer';
     $jp = stop_job_plan($uid, $src);
     [$ok, $lines] = stop_job2_tx($uid, $srcId, function () use ($u, $loc, $src, $bar, $jp, $uid, $srcId): array {
@@ -704,8 +722,19 @@ function stop_job2_deliver_states(array $u, array $loc): array
 {
     $out = [];
     foreach (stop_job2_incoming($u, $loc) as $in) {
+        if (mend_on()) { $out[] = stop_job2_mend_card((int)$u['id'], $in); continue; }
         $out[] = ['svc' => 'deliver', 'job' => '_deliver', 'name' => 'Deliver for ' . $in['folk'], 'icon' => '📦', 'svc_key' => 'work', 'why_not' => null, 'done' => false, 'src' => (int)$in['src']['id'],
             'line' => stop_say('{folk} at ' . $in['src']['name'] . ' asked you to bring this here. Hand it over.', $in['src'], ['name' => $in['folk']]), 'energy' => 0, 'stage' => 0, 'landmark' => false];
     }
     return $out;
+}
+
+/** Mending: the card of a neighbour waiting at this stop. */
+function stop_job2_mend_card(int $uid, array $in): array
+{
+    $h = mend_home($in['src']);
+    $pick = mend_pick($uid, $h['find'], mend_place($in['src'])['code']);
+    $wants = implode(', ', array_map(fn(array $n): string => $n[1] . ' ' . mend_need_name($n[0]), $pick['rows']));
+    return ['svc' => 'deliver', 'job' => '_deliver', 'name' => 'Bring ' . $h['name'] . ' home', 'icon' => '💛', 'svc_key' => $pick['short'] ? 'wait' : 'work', 'why_not' => $pick['short'] ? 'Still missing: ' . implode(', ', $pick['short']) . '.' : null, 'done' => false,
+        'src' => (int)$in['src']['id'], 'line' => $h['name'] . ' belongs at ' . $in['src']['name'] . '.' . ($wants !== '' ? ' First they want ' . $wants . '.' : ''), 'energy' => 0, 'stage' => 0, 'landmark' => false];
 }

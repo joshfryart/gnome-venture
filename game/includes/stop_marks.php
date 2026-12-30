@@ -39,6 +39,7 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/stop_living.php';
+require_once __DIR__ . '/mend.php';   // with mending on, only a mended step moves a bar and no bar gives a perk by itself
 
 const MARK_BARS = ['repairs' => 'Mended', 'larder' => 'Stocked', 'cheer' => 'Merry'];   // stamp words (proposal 7)
 /** code => [short name, unit, world cap] (proposal-stop-perks.md 4). */
@@ -190,6 +191,7 @@ function mark_bar_get(int $uid, int $locId, string $bar): int
 function mark_bar_add(int $uid, array $loc, string $bar, int $pts): array
 {
     $lid = (int)$loc['id'];
+    if (mend_on()) return [mark_bar_get($uid, $lid, $bar), null];   // the acts of a stop feed nothing: mark_mend_latch() fills a bar
     if ($bar === 'repairs' && !mark_job_feed() && mark_job_place($loc)) return [isset(mark_latched($uid, $lid)[$bar]) ? 100 : mark_bar_get($uid, $lid, $bar), null];   // stop jobs: at a job place only the repair job moves Repairs (stop_jobs.php)
     if (isset(mark_latched($uid, $lid)[$bar])) {
         q('UPDATE stop_marks SET kept = kept + 1 WHERE user_id = ? AND location_id = ? AND bar = ?', [$uid, $lid, $bar]);
@@ -214,6 +216,27 @@ function mark_bar_add(int $uid, array $loc, string $bar, int $pts): array
     mark_latched($uid, $lid, true);
     mark_held($uid, true);
     return [100, $perk ?? ['key' => '', 'icon' => '🏅', 'name' => 'A lasting mark', 'effect' => '']];
+}
+
+/** Mending: a finished Build, Stock or Bring home fills its bar for good. No perk comes with it (mark_mend_perk). */
+function mark_mend_latch(int $uid, int $lid, string $bar): void
+{
+    if (isset(mark_latched($uid, $lid, true)[$bar])) return;
+    db_insert('stop_marks', ['user_id' => $uid, 'location_id' => $lid, 'bar' => $bar, 'perk_key' => '', 'filled_on' => gclock_my_date(), 'latched_at' => now(), 'kept' => 0]);
+    stop_prog_set($uid, $lid, 'meter:' . $bar, 100, ['d' => gclock_my_date(), 'mk' => 1]);
+    mark_latched($uid, $lid, true);
+    rb_fx_note(['latch' => $bar]);
+}
+
+/** Mending: give the one lasting perk of a mended place (a key of data/stop_perks.txt for that place). True when it is held now. */
+function mark_mend_perk(int $uid, int $lid, string $perkKey): bool
+{
+    $p = mark_catalogue()[$perkKey] ?? null;
+    if (!$p || $p['loc_id'] !== $lid || !isset(mark_latched($uid, $lid, true)[$p['bar']])) return false;
+    q('UPDATE stop_marks SET perk_key = ? WHERE user_id = ? AND location_id = ? AND bar = ?', [$perkKey, $uid, $lid, $p['bar']]);
+    mark_latched($uid, $lid, true);
+    mark_held($uid, true);
+    return true;
 }
 
 /** @return array<string,array{0:string,1:string}> data/stop_act_bars.txt: "slug|type" => [first bar, second bar or '']. */
@@ -342,6 +365,7 @@ function mark_points(int $uid, array $loc, array $a, string $note, bool $fest): 
 /** After a done act, with lasting marks on: feed its bars, latch a bar at 100. Returns the lines to show. */
 function mark_after(array $u, array $loc, array $a, string $note, bool $fest): array
 {
+    if (mend_on()) return [];
     $uid = (int)$u['id'];
     $lines = [];
     $byBar = mark_points($uid, $loc, $a, $note, $fest);
@@ -414,7 +438,7 @@ function mark_repairs_done(array $u, array $loc, array $watch): array
 /** Repair crates can be shown and said: Lasting marks on, repair_items_on 1, includes/repair_needs.php there. */
 function mark_gates_ready(): bool
 {
-    return stop_marks_on() && setting('repair_items_on') === '1' && rb_fn('repair_needs', 'repair_gate_filter') && function_exists('repair_gate_lines') && function_exists('repair_gate_row_html');
+    return !mend_on() && stop_marks_on() && setting('repair_items_on') === '1' && rb_fn('repair_needs', 'repair_gate_filter') && function_exists('repair_gate_lines') && function_exists('repair_gate_row_html');
 }
 
 /** Rebuild milestones can run: Lasting marks on, area_rebuild_on 1, includes/area_rebuild.php there. */
@@ -594,6 +618,7 @@ function mark_bars_html(int $uid, int $lid): string
 function mark_plaque_html(array $u, array $loc): string
 {
     $uid = (int)$u['id'];
+    if (mend_on()) return '';
     $h = '';
     foreach (mark_latched($uid, (int)$loc['id']) as $bar => $r) {
         $perk = mark_perk_for((int)$loc['id'], $bar);
@@ -615,6 +640,7 @@ function mark_card_html(int $uid): string
 function mark_card_inner(int $uid): string
 {
     $held = mark_held($uid);
+    if (mend_on()) return mark_card_mend($held);
     $na = count(array_filter($held, fn($p) => in_array($p['region'], ['NA'], true) || in_array($p['stop'], ['Larkbrook', 'Windbottom', 'Honeythorpe'], true)));
     $h = '<h4>🏅 Lasting marks <small class="muted">' . count($held) . ' earned · ' . $na . ' of 54 on the Maplewold roads</small></h4>';
     $stops = q("SELECT DISTINCT l.id, l.name FROM stop_prog p JOIN locations l ON l.id = p.location_id WHERE p.user_id = ? AND p.k LIKE 'meter:%' ORDER BY l.name", [$uid])->fetchAll();
@@ -650,13 +676,24 @@ function mark_card_inner(int $uid): string
     return $h;
 }
 
+/** The card while mending is on: the perks of mended places, by name. */
+function mark_card_mend(array $held): string
+{
+    $h = '<h4>🏅 Lasting marks <small class="muted">' . count($held) . ' earned</small></h4>';
+    if (!$held) return $h . '<div class="pkempty"><span>No marks yet. Some places thank you with one when all their steps are done.</span></div>';
+    $li = '';
+    foreach ($held as $p) $li .= '<li class="mk-chip got"><b>' . e($p['stop']) . '</b> <span class="mk-name">' . e($p['icon'] . ' ' . $p['name'] . ': ' . $p['effect']) . '</span></li>';
+    return $h . '<ul class="mk-list">' . $li . '</ul>';
+}
+
 /** The Perks popover's list for one stop: each bar's perk, earned (gold) or what it is for (greyed). */
 function mark_stop_perks_html(int $uid, int $lid): string
 {
     $h = '';
+    $mine = mend_on() ? array_column(mark_latched($uid, $lid), 'perk_key') : null;   // mending: only the perk this place gave
     foreach (STOP_METERS as $bar => [$ico, $lab]) {
         $p = mark_perk_for($lid, $bar);
-        if (!$p) continue;
+        if (!$p || ($mine !== null && !in_array($p['key'], $mine, true))) continue;
         $full = isset(mark_latched($uid, $lid)[$bar]);
         $h .= '<div class="pkperk' . ($full ? '' : ' mk-off') . '"><span class="pkbadge">' . e($p['icon']) . '</span><div class="pkpt"><b>' . e($p['name']) . '</b><span class="pkfx">' . e($p['effect']) . '</span></div>'
             . '<div class="pkleft"><small>' . ($full ? e(MARK_BARS[$bar]) . ', for good' : e($lab) . ' ' . mark_bar_get($uid, $lid, $bar) . '%') . '</small></div></div>';

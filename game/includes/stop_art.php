@@ -32,6 +32,12 @@ function stop_art_on(): bool
     return stop_marks_on() && setting('stop_art_states_open') === '1';
 }
 
+/** The three steps of a stop, by the rules in force. */
+function stop_art_steps(): array
+{
+    return mend_on() ? ['ruin' => ['🏚️', 'Ruined'], 'work' => ['🔨', 'Mending'], 'fixed' => ['🌟', 'Mended']] : STOP_ART_STEPS;
+}
+
 /** Per-request cache. */
 function &stop_art_cache(): array
 {
@@ -47,7 +53,7 @@ function stop_art_reset(): void
 
 function stop_art_word(string $state): string
 {
-    return $state === 'unknown' ? 'Not visited yet' : (STOP_ART_STEPS[$state][1] ?? '');
+    return $state === 'unknown' ? 'Not visited yet' : (stop_art_steps()[$state][1] ?? '');
 }
 
 /** Has the gnome stood at this stop (a passport stamp)? One query per gnome per request. */
@@ -83,6 +89,10 @@ function stop_art_state(int $uid, array $node): string
     $home = $lid === stop_art_home($uid);
     if (isset(mark_latched($uid, $lid)['repairs'])) return $c['state'][$k] = 'fixed';
     if (!$home && !stop_art_stamped($uid, $lid)) return $c['state'][$k] = 'unknown';
+    if (mend_on()) {   // no floor for home or old friends: a village is a ruin until it is cleared; one without steps looks like its region
+        if (($code = mend_hamlet($node)) !== '') return $c['state'][$k] = mend_region_look($uid, $code);
+        return $c['state'][$k] = mark_bar_get($uid, $lid, 'repairs') >= STOP_ART_WORK_AT ? 'work' : 'ruin';
+    }
     if ($home || mark_bar_get($uid, $lid, 'repairs') >= STOP_ART_WORK_AT) return $c['state'][$k] = 'work';
     require_once __DIR__ . '/stop_living.php';
     return $c['state'][$k] = in_array(stop_fam_level($uid, $lid), ['local', 'pillar'], true) ? 'work' : 'ruin';   // owner's decision 3: computed, never stored
@@ -163,6 +173,7 @@ function stop_art_hearth_is(int $uid, array $node, ?int $tier = null): bool
 {
     if (!stop_art_on() || $uid < 1 || !in_array((string)($node['kind'] ?? ''), ['village', 'haven'], true)) return false;
     $lid = (int)($node['id'] ?? 0);
+    if (mend_on()) return false;
     if ($tier === null) { require_once __DIR__ . '/stop_adopt.php'; $tier = stop_tier($lid); }
     if ($tier >= STOP_ART_HEARTH_TIER) return true;
     $rid = (int)($node['region_id'] ?? 0);
@@ -271,7 +282,7 @@ function stop_art_tag_html(int $uid, array $loc): string
 {
     if (!stop_art_on() || !in_array((string)($loc['kind'] ?? ''), ['village', 'haven'], true)) return '';
     $st = stop_art_state($uid, $loc);
-    return '<span class="sart-tag sart-tag-' . $st . '">' . e(trim(($st === 'unknown' ? '❔' : STOP_ART_STEPS[$st][0]) . ' ' . stop_art_word($st))) . '</span>';
+    return '<span class="sart-tag sart-tag-' . $st . '">' . e(trim(($st === 'unknown' ? '❔' : stop_art_steps()[$st][0]) . ' ' . stop_art_word($st))) . '</span>';
 }
 
 // ---------------------------------------------------------------- the banner and the caption
@@ -288,7 +299,8 @@ function stop_art_info(int $uid, array $node): array
         return isset($held[$bar]) ? $word . ' full: ' . $adds . ' are up for good.' : 'Fill ' . $word . ' for ' . $adds . ' (' . $word . ' ' . mark_bar_get($uid, $lid, $bar) . ' of 100).';
     };
     $means = $bit('larder', 'Larder', 'crates and sacks by the door') . ' ' . $bit('cheer', 'Cheer', 'bunting and lanterns');
-    if ($st === 'fixed') $next = 'Mended for good. Nothing here can fall back.';
+    if (mend_on()) [$means, $next] = stop_art_mend_lines($uid, $node);
+    elseif ($st === 'fixed') $next = 'Mended for good. Nothing here can fall back.';
     elseif ($haven) $next = $st === 'ruin' ? 'Take on the repair here to start mending it.' : 'Finish the repair stages to make it safe.';
     elseif (mark_job_place($node)) $next = $st === 'work' ? 'Finish the repair job to mend it for good (Repairs ' . $rep . ' of 100).'   // stop jobs: Repairs moves only from the job's three stages
         : 'Finish stage 1 of the repair job to get the scaffolding up (Repairs ' . $rep . ' of ' . STOP_ART_WORK_AT . ').';
@@ -296,8 +308,36 @@ function stop_art_info(int $uid, array $node): array
     elseif ($st === 'work') $next = 'Fill Repairs to 100 to mend it for good (Repairs ' . $rep . ' of 100).';
     else $next = 'Raise Repairs to ' . STOP_ART_WORK_AT . ' to get the scaffolding up (Repairs ' . $rep . ' of ' . STOP_ART_WORK_AT . ').';
     $steps = [];
-    foreach (STOP_ART_STEPS as $k => [$i, $w]) $steps[$k] = [$i, $w];
+    foreach (stop_art_steps() as $k => [$i, $w]) $steps[$k] = [$i, $w];
     return ['key' => $st, 'steps' => $steps, 'kicker' => 'Stop state', 'means' => $means, 'next' => $next];
+}
+
+/** Mending: [what the state means, the next step] in one short line each. */
+function stop_art_mend_lines(int $uid, array $node): array
+{
+    if (mend_hamlet($node) !== '') return ['A small place with no jobs of its own. It gets better as the region does.', ''];
+    if (!mend_stop($node)) return ['', ''];
+    $m = mend_state($uid, (int)$node['id']);
+    $word = ['clear' => 'Clear the way in.', 'build' => 'Build it up again.', 'stock' => 'Fill the shelves.', 'home' => 'Bring somebody home.'];
+    $next = implode(' ', array_map(fn(string $k): string => $word[$k], $m['open']));
+    return [$m['done'] . ' of ' . $m['of'] . ' steps done. What is mended stays mended.', $m['finished'] ? 'All done here.' : ($next !== '' ? $next : $m['why'])];
+}
+
+/** Mending: the state card: the word, the step, one pip for each step, the region's bar and the next step. */
+function stop_art_mend_card(int $uid, array $node): string
+{
+    $st = stop_art_state_here($uid, $node);
+    $m = mend_stop($node) ? mend_state($uid, (int)$node['id']) : null;
+    [$means, $next] = stop_art_mend_lines($uid, $node);
+    $pips = '';
+    for ($i = 1; $i <= ($m['of'] ?? 0); $i++) $pips .= '<i class="' . ($i <= $m['done'] ? 'on' : ($i === $m['done'] + 1 ? 'now' : '')) . '"></i>';
+    $h = '<div class="sart-cap sartcard sart-cap-' . $st . '" data-sart-lid="' . (int)$node['id'] . '" data-sart-now="' . ($m['done'] ?? 0) . '" data-sart-max="' . ($m['of'] ?? 0) . '" data-sart-state="' . $st . '">'
+        . '<p class="sartc-top"><b class="sartc-word">' . stop_art_steps()[$st][0] . ' ' . e(stop_art_word($st)) . '</b>'
+        . ($m ? ' <span class="sartc-num">' . ($m['finished'] ? 'all ' . $m['of'] . ' steps done' : 'Step ' . ($m['done'] + 1) . ' of ' . $m['of']) . '</span> <span class="jobp-pips" aria-hidden="true">' . $pips . '</span>' : '') . '</p>';
+    $rid = (int)($node['region_id'] ?? 0);
+    if (setting('area_rebuild_on') === '1' && rb_fn('area_rebuild', 'area_rb_row_html') && ($rb = area_rb_row_html($uid, $rid)) !== '') $h .= '<div class="sartc-rb">' . $rb . '</div>';
+    if (($line = $m ? $next : $means) !== '') $h .= '<p class="sartc-next">' . e($line) . '</p>';
+    return $h . '</div>';
 }
 
 /** The banner for a village or haven stop ('' when off or not one). */
@@ -364,6 +404,7 @@ function stop_art_fill(string $key, int $v, int $max, string $cls): string
 function stop_art_card_html(int $uid, array $node, array $layers = []): string
 {
     if (!stop_art_on() || $uid < 1 || !in_array((string)($node['kind'] ?? ''), ['village', 'haven'], true)) return '';
+    if (mend_on()) return stop_art_mend_card($uid, $node);
     $haven = ($node['kind'] ?? '') === 'haven' && !stop_art_job_haven($node);   // an open haven with a repair job shows the Repairs bar of its job, like a village
     $gates = ($node['kind'] ?? '') === 'village' && rb_fn('repair_needs', 'repair_gate_settle');   // 2.9.90 repair crates (repair_needs.php): a waiting bank is paid in on this read
     if ($gates && repair_gate_settle($uid, $node) > 0) { stop_art_reset(); mark_latched($uid, (int)$node['id'], true); }
@@ -374,7 +415,7 @@ function stop_art_card_html(int $uid, array $node, array $layers = []): string
     [$now, $max, $lab, $mark] = stop_art_card_nums($uid, $node, $st);
     $num = $max > 0 ? $lab . ' ' . $now . ' of ' . $max : '';
     $h = '<div class="sart-cap sartcard sart-cap-' . $st . '" data-sart-lid="' . $lid . '" data-sart-now="' . $now . '" data-sart-max="' . $max . '" data-sart-state="' . $st . '">'
-        . '<p class="sartc-top"><b class="sartc-word">' . STOP_ART_STEPS[$st][0] . ' ' . e(stop_art_word($st)) . '</b>'
+        . '<p class="sartc-top"><b class="sartc-word">' . stop_art_steps()[$st][0] . ' ' . e(stop_art_word($st)) . '</b>'
         . ($num !== '' ? ' <span class="sartc-num">' . e($num) . '</span>' : '') . '</p>';
     if ($max > 0) {
         $h .= '<div class="sartc-bar" role="progressbar" aria-label="' . e($haven ? 'Repair stages' : 'Repairs') . '" aria-valuemin="0" aria-valuemax="' . $max . '" aria-valuenow="' . $now . '" aria-valuetext="' . e(!empty($gate[2]) ? $now . ' of ' . $max . ', held until the crate is handed in' : $num . ': ' . stop_art_word($st)) . '">'
@@ -609,7 +650,7 @@ function stop_art_whole_map_html(array $u, int $rid): string
     $line = $done ? 'Every stop in ' . $area . ' is mended. Wren has drawn the whole map: her last page for it is done.'
         : 'Wren draws every stop of ' . $area . ' as it stands for you: mended, under repair or still in ruins. The page fills in as you go.';
     $legend = '';
-    foreach (['fixed' => 'Fixed', 'work' => 'Being worked on', 'ruin' => 'Ruined', 'unknown' => 'Not visited yet'] as $k => $w) {
+    foreach (array_map(fn($s) => $s[1], array_reverse(stop_art_steps())) + ['unknown' => 'Not visited yet'] as $k => $w) {
         $f = 'assets/img/map/state-' . $k . '.png';
         $legend .= '<li>' . (is_file(APP_ROOT . '/' . $f) ? '<img class="pix" src="' . e(url($f)) . '" alt="" width="12" height="12"> ' : '') . e($w) . ' ' . $n[$k] . '</li>';
     }
@@ -666,7 +707,7 @@ function stop_art_wren_check(int $uid, array $node): array
     $tid = (int)$t['id'];
     $sent = [];
     $vars = ['{area}' => (string)q_val('SELECT gnomish_name FROM regions WHERE id = ?', [$rid]), '{town}' => (string)$t['name']];
-    $rank = stop_art_area_rank($uid, $rid);
+    $rank = mend_on() ? 0 : stop_art_area_rank($uid, $rid);   // mending: the region's beats write the other letters (area_rebuild.php)
     $seen = q_one('SELECT n FROM stop_prog WHERE user_id = ? AND location_id = ? AND k = ?', [$uid, $tid, 'wren:rank']);
     if (!$seen) {
         try { db_insert('stop_prog', ['user_id' => $uid, 'location_id' => $tid, 'k' => 'wren:rank', 'n' => $rank, 'data' => null, 'updated_at' => now()]); } catch (PDOException $e) {}
