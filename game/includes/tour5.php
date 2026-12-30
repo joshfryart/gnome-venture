@@ -296,11 +296,8 @@ function tour5_strip(int $step): string
     $page = $GLOBALS['t5_page'] ?? basename((string)($_SERVER['SCRIPT_NAME'] ?? ''));
     $words = $scene ? '' : TOUR5[$k][1];
     $here = !$scene && ($page === TOUR5[$k][2] || ($page === 'adventure.php' && in_array($k, ['market', 'honey', 'clear2'], true)));
-    $css = dirname(__DIR__) . '/assets/tour5.css';
-    $v = APP_VERSION . '-' . (int)@filemtime($css);
-    $link = '<link rel="stylesheet" href="' . e(url('assets/tour5.css?v=' . $v)) . '">';
-    if (!empty($GLOBALS['t5_scene'])) return $link;
-    return $link . '<div id="w5strip" class="' . ($scene ? 'w5-scene' : ($here ? 'w5-here' : 'w5-away')) . '" data-k="' . e($k) . '"' . ($step <= tour5_no(TOUR5_QUIET_TO) ? ' data-quiet="1"' : '') . ' data-src="' . e(url('tour.php?strip=' . $page)) . '" data-targets="' . e($scene ? '[]' : tour5_targets($k)) . '" role="status">'
+    if (!empty($GLOBALS['t5_scene'])) return '';
+    return '<div id="w5strip" class="' . ($scene ? 'w5-scene' : ($here ? 'w5-here' : 'w5-away')) . '" data-k="' . e($k) . '"' . ($step <= tour5_no(TOUR5_QUIET_TO) ? ' data-quiet="1"' : '') . ' data-src="' . e(url('tour.php?strip=' . $page)) . '" data-targets="' . e($scene ? '[]' : tour5_targets($k)) . '" role="status">'
         . '<img src="' . e(url('assets/img/welcome/wren-portrait.png')) . '" width="36" height="36" alt="Wren">'
         . ($words !== '' ? '<span class="w5-t">' . e($words) . '</span>' : '')
         . '<a class="w5-go" href="' . e(url(tour5_link($k))) . '">' . ($scene ? 'Go on' : 'Go') . '</a></div>';

@@ -43,6 +43,7 @@ Phone (412px, dark theme):
 - `game/includes/schema.php` tables, columns (`$c`), indexes (`$i`). Feature files add tables via `*_schema()`.
 - `game/data/` denied to web by `.htaccess`. Runtime cache lives here.
 - `tests/` test suites, walk script, release builder (`build_update.sh`), screenshot scripts (`shots.sh` for the front page, `readme_shots.sh` for this README).
+- `tests/tapbot5.mjs` plays the first 30 minutes by touch on a running private copy (`node tests/tapbot5.mjs PORT 844x390 [shots]`) and reports covered buttons, dead taps and errors.
 - `tools/` lint and art helpers (`lint_*.py`, `jigsaw_cell_check.py`, `gen_place_crops.py`). `aseprite-source/` pixel-art sources and the scripts that draw scenes (`scenes-pil/`). `claude/` plans, handoff and to-do notes.
 
 ## Key systems

@@ -164,10 +164,8 @@ function welcome5(array $u): void
             redirect('tour.php');
         }
     }
-    $css = '<link rel="stylesheet" href="' . e(url('assets/tour5.css?v=' . APP_VERSION . '-' . (int)@filemtime(APP_ROOT . '/assets/tour5.css'))) . '">';
     $pic = '<img class="t5-pic" src="' . e(url(tour5_place_pic(tour5_loc('v-na-1-1'), 'ruin'))) . '" alt="">';
     page_header('Welcome to the Hollow');
-    echo $css;
     if (!is_post() && !isset($_GET['up'])) { ?>
 <div class="w5w w5dark"><?= $pic ?>
   <svg class="w5thread" viewBox="0 0 844 390" preserveAspectRatio="none" aria-hidden="true"><path d="M-10 352 C 120 300 170 372 290 340 S 470 296 560 330 S 740 372 860 312"/></svg>

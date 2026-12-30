@@ -17,7 +17,7 @@ const say = s => { if (!bad.has(s)) { bad.add(s); console.log('  ! ' + s); } };
 
 /** What a finger would go for now: { k: step, what, x, y, over: what covers it, sig: how the screen looks }. */
 const look = () => p.evaluate(() => {
-  const seen = e => { if (!e || e.disabled || !e.getClientRects().length) return false; const s = getComputedStyle(e); return s.visibility !== 'hidden' && +s.opacity > .1; };
+  const seen = e => { if (!e || e.disabled || e.closest('.sending') || !e.getClientRects().length) return false; const s = getComputedStyle(e); return s.visibility !== 'hidden' && +s.opacity > .1; };
   const q = (s, r = document) => [...r.querySelectorAll(s)].find(seen);
   const strip = document.getElementById('w5strip'), scene = document.getElementById('t5');
   const k = scene ? scene.dataset.k : strip ? strip.dataset.k : document.querySelector('.w5w') ? 'welcome' : '';
@@ -46,7 +46,8 @@ const look = () => p.evaluate(() => {
   const fx = q('.mendfx'); if (fx) return { ...out(q('.mendfx button, .mendfx a') || fx, 'mending show'), over: '' };
   if (scene || k === 'welcome') { const b = q('.t5-btn'); return b ? out(b, b.textContent.trim()) : { k, wait: 1 }; }
   if (!strip) return { k: '', wait: 1 };
-  const hl = q('.w5hl'); if (hl) { const n = (hl.getAttribute('aria-label') || hl.innerText || hl.className).trim().replace(/\s+/g, ' ').slice(0, 40); return out(hl, n, { hl: 1, bed: hl.matches('.bed.is-ready'), sig: hl.className + document.querySelectorAll('.bed.is-ready,.bed.is-ripe,.bed.is-dry').length + (hl.closest('form')?.querySelector('.qin')?.value || '') + document.querySelector('.gclock,.dk-time')?.textContent }); }
+  if (document.querySelector('.tr5-auto')) return { k, wait: 1, moving: 1 };   // the gnome walks on by itself
+  const hl = q('.w5hl'); if (hl) { const n = (hl.getAttribute('aria-label') || hl.innerText || hl.className).trim().replace(/\s+/g, ' ').slice(0, 40); return out(hl, n, { hl: 1, bed: hl.matches('.bed.is-ready'), sig: hl.className + (document.querySelector('.tm-trail')?.getAttribute('aria-label') || '') + document.querySelectorAll('.bed.is-ready,.bed.is-ripe,.bed.is-dry').length + (hl.closest('form')?.querySelector('.qin')?.value || '') + document.querySelector('.gclock,.dk-time')?.textContent }); }
   const go = q('#w5strip .w5-go'); if (go) return out(go, go.textContent.trim(), { go: 1 });
   const lone = q('main button.btn--go'); return lone ? out(lone, lone.textContent.trim().slice(0, 40)) : { k, wait: 1, sig: location.pathname + 'nothing glows' };
 }).catch(() => ({ k: last, wait: 1, moving: 1 }));

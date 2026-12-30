@@ -124,6 +124,7 @@
     box.style.visibility = 'hidden';
     for (x = 0; x < 7; x++) for (y = 0; y < 3; y++) {
       el = document.elementFromPoint(r.left + 4 + (r.width - 8) * x / 6, r.top + 4 + (r.height - 8) * y / 2);
+      if (el && el.closest('.tilemap')) { n -= 1; continue; }   // over the trail picture is best: taps go through the plank
       if (el && el.closest('a,button,input,select,textarea,label,[role=button],.bed')) n += 3;
       else if (el && !el.closest('canvas,svg,img') && el.childElementCount === 0 && el.textContent.trim()) n += 1;
     }
