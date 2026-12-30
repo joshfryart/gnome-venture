@@ -59,9 +59,9 @@ function today_data(array $u): array
         if (!empty($cnt['journey'])) $need[] = ['📜', 'Journey: ' . $cnt['journey'] . ' ready', '', $link('jobs.php?t=journey')];
         if (!empty($cnt['requests'])) $need[] = ['📌', $cnt['requests'] . ' request' . ($cnt['requests'] > 1 ? 's' : '') . ' to hand in or carry', '', $link('jobs.php?t=requests')];
         require_once __DIR__ . '/jobs.php';
-        if (!current_job($uid, 'daily')) $need[] = ['📋', 'New daily job', 'Your job board changed when you slept', $link('jobs.php')];
+        if (!current_job($uid, 'daily') && (!rw_solo() || isset(solo_tiles_open($u)['tasks']))) $need[] = ['📋', 'New daily job', 'Your job board changed when you slept', $link('jobs.php')];
     } catch (Throwable $e) {}
-    try { if (function_exists('msg_unread') && msg_unread($uid) > 0) $need[] = ['💬', 'Reply from the game keeper', '', $link('community.php?t=msgs')]; } catch (Throwable $e) {}
+    try { if (!rw_solo() && function_exists('msg_unread') && msg_unread($uid) > 0) $need[] = ['💬', 'Reply from the game keeper', '', $link('community.php?t=msgs')]; } catch (Throwable $e) {}
     try {
         $out = (int)q_val("SELECT COUNT(*) FROM ppal_jobs WHERE user_id = ? AND state = 'ready'", [$uid]);
         if ($out > 0) $need[] = ['🌲', $out . ' pal trip' . ($out > 1 ? 's' : '') . ' ready to collect', '', $link('paljobs.php')];
@@ -103,7 +103,7 @@ function today_data(array $u): array
         foreach ($bd as $nm) $vill[] = ['🎂', $nm . '’s birthday', 'A friend’s day', ''];
         if ($away || $back) $vill[] = ['🚶', $away ? 'Away today: ' . implode(', ', $away) : 'Everyone you know is about', $back ? 'Back: ' . implode(', ', $back) : '', ''];
         elseif ($known) $vill[] = ['🚶', 'Everyone you know is about.', '', ''];
-        if (market_day_on($today)) $vill[] = ['🛒', 'Market day today', 'The stalls are open', $link('market.php')];
+        if (market_day_on($today)) $vill[] = ['🛒', 'Market day today', 'The stalls are open', $link(rw_solo() ? 'marketday.php' : 'market.php')];
     } catch (Throwable $e) {}
     return ['need' => $need, 'night' => $night, 'village' => $vill];
 }

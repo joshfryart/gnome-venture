@@ -5,9 +5,11 @@ require_once __DIR__ . '/includes/garden_logic.php';
 require_once __DIR__ . '/includes/items.php';   // v0.9.8: item_pic
 $u = require_login();
 $uid = (int)$u['id'];
+$solo = rw_solo();   // the app: no jobs from other gnomes, no monthly jobs
+$jbPeriods = $solo ? array_diff_key(JOB_PERIODS, ['monthly' => 1]) : JOB_PERIODS;
 $jbDockFold = dock_on($u);   // v2.8.10: landscape dock: the long explaining lines fold
 
-settle_player_jobs();
+if (!rw_solo()) settle_player_jobs();
 // v1.7.2 tasks: one Tasks page, tabs ?t= jobs | journey | requests. Inside Jobs, ?p= is daily | weekly | monthly | post.
 // Old links keep working: ?s=quests, ?t=quests (now Journey), ?t=daily|weekly|monthly|post (the old Job Board sub-tabs), and ?t=orders|errands (T2.2: now one Requests tab).
 $T = (string)($_GET['t'] ?? '');
@@ -18,10 +20,10 @@ $hub = !empty($_GET['hub']) || !empty($_POST['hub']);
 if (!is_post() && in_array($T, ['orders', 'errands'], true)) redirect('jobs.php?t=requests' . ($hub ? '&hub=1' : ''));   // T2.2: old Orders / Errands tab links
 if (!is_post() && $T === 'quests') redirect('jobs.php?t=journey' . ($hub ? '&hub=1' : ''));   // the Quests tab is now Journey
 if (!in_array($T, ['jobs', 'journey', 'requests'], true)) $T = 'jobs';
-if (!isset(JOB_PERIODS[$tab]) && $tab !== 'post') $tab = 'daily';
+if (!isset($jbPeriods[$tab]) && ($tab !== 'post' || $solo)) $tab = 'daily';
 if (!is_post() && !isset($_GET['t']) && !isset($_GET['p']) && !isset($_GET['s'])) {   // opens where something is ready; an explicit tab or period is never overridden
     $rdyP = '';
-    foreach (array_keys(JOB_PERIODS) as $pk) {
+    foreach (array_keys($jbPeriods) as $pk) {
         $cj = current_job($uid, $pk);
         if (!$cj || $cj['status'] !== 'active') continue;
         if ($cj['kind'] === 'rebuild') {
@@ -47,7 +49,7 @@ if (is_post()) {
     csrf_check();
     unset($_SESSION['nav_badges']);   // v1.7.5: the Tasks badge is recounted after any job/order action
     $do = (string)($_POST['do'] ?? '');
-    if (in_array($do, ['post', 'cancel', 'take_player'], true)) {
+    if (!$solo && in_array($do, ['post', 'cancel', 'take_player'], true)) {
         [$ok, $msg] = match ($do) {
             'post' => post_player_job($u, $_POST),
             'cancel' => cancel_player_job($u, (int)($_POST['id'] ?? 0)),
@@ -63,7 +65,7 @@ if (is_post()) {
         redirect('jobs.php?t=requests' . ($hub ? '&hub=1' : ''));
     }
     $period = (string)($_POST['period'] ?? '');
-    if (!isset(JOB_PERIODS[$period])) redirect('jobs.php?t=jobs&p=' . $tab);
+    if (!isset($jbPeriods[$period])) redirect('jobs.php?t=jobs&p=' . $tab);
     [$ok, $msg] = match ($do) {
         'take' => take_job($u, $period, (int)($_POST['tpl'] ?? 0), (string)($_POST['target'] ?? '')),
         'deliver' => deliver_job($uid, $period),
@@ -101,7 +103,7 @@ $tq = $hub ? '&hub=1' : '';
 ?>
 <h1>📋 Tasks</h1>
 <nav class="tabs tabs4 tabs3 jqtabs">
-  <?php foreach (['jobs' => ['📋', 'Jobs'], 'journey' => ['📜', 'Journey'], 'requests' => ['📌', 'Requests']] as $tk => [$ti, $tl]): ?>
+  <?php foreach (['jobs' => ['📋', 'Jobs'], 'journey' => ['📜', $solo ? 'Story' : 'Journey'], 'requests' => ['📌', $solo ? 'Folk need' : 'Requests']] as $tk => [$ti, $tl]): ?>
     <a class="<?= $T === $tk ? 'on' : '' ?>" href="<?= e(url('jobs.php?t=' . $tk . ($tk === 'requests' ? $tq : ''))) ?>"><span aria-hidden="true"><?= $ti ?></span><?= $tl ?><?= !empty($cnt[$tk]) ? '<small>' . (int)$cnt[$tk] . '</small>' : '' ?></a>
   <?php endforeach; ?>
 </nav>
@@ -118,7 +120,7 @@ $jbChips = function (string $text): string {
     foreach (explode(' · ', $text) as $i => $bit) $out .= '<span class="jb-chip ' . ($i === 0 ? 'gold' : (str_ends_with($bit, ' XP') ? 'xp' : 'item')) . '">' . e($bit) . '</span>';
     return $out;
 };
-$jbPostOk = !pjob_allowed($u);
+$jbPostOk = !$solo && !pjob_allowed($u);
 $jbOpen = [];
 if ($jbPostOk) foreach (['daily', 'weekly'] as $jp) foreach (open_player_jobs($u, $jp) as $pj) $jbOpen[] = $pj;
 $jbAct = e(url('jobs.php?t=jobs&p=' . $tab));
@@ -126,22 +128,22 @@ $jbAct = e(url('jobs.php?t=jobs&p=' . $tab));
 <div class="jb">
 <p class="help jb-streak">✅ Dailies finished: <b><?= (int)$u['job_dailies'] ?></b>. Every <?= (int)setting('job_streak_every') ?> earns <?= money((int)setting('job_streak_bonus_coins')) ?>. Missing a day never resets it.</p>
 <nav class="jobtabs jb-periods" aria-label="Job period">
-  <?php foreach (JOB_PERIODS as $pk => [$pl, $pi]): $cj = current_job($uid, $pk);
+  <?php foreach ($jbPeriods as $pk => [$pl, $pi]): $cj = current_job($uid, $pk);
       $st = !$cj ? '' : ($cj['status'] === 'done' ? 'done' : 'act');
       $sline = !$cj ? 'Pick a job' : ($cj['status'] === 'done' ? 'Done' : ($cj['kind'] === 'rebuild' ? 'Stage ' . min(4, (int)$cj['progress'] + 1) . ' of 4' : (int)$cj['progress'] . ' / ' . (int)$cj['qty'])); ?>
     <a class="jb-per<?= $tab === $pk ? ' on' : '' ?>" href="<?= e(url('jobs.php?t=jobs&p=' . $pk)) ?>"<?= $tab === $pk ? ' aria-current="page"' : '' ?>>
       <span class="t"><span class="jb-dot <?= $st ?>" aria-hidden="true"></span><span aria-hidden="true"><?= $pi ?></span><?= e($pl) ?></span>
       <span class="s"><?= e($sline) ?> · <?= e($jbPeriodLeft($pk)) ?></span></a>
   <?php endforeach; ?>
-  <a class="jb-per board<?= $tab === 'post' ? ' on' : '' ?>" href="<?= e(url('jobs.php?t=jobs&p=post')) ?>"<?= $tab === 'post' ? ' aria-current="page"' : '' ?>>
+  <?php if (!$solo): ?><a class="jb-per board<?= $tab === 'post' ? ' on' : '' ?>" href="<?= e(url('jobs.php?t=jobs&p=post')) ?>"<?= $tab === 'post' ? ' aria-current="page"' : '' ?>>
     <span class="t"><span aria-hidden="true">📌</span>Community board<?= $jbOpen ? '<span class="n">' . count($jbOpen) . '</span>' : '' ?></span>
-    <span class="s"><?= $jbPostOk ? count($jbOpen) . ' open · post your own' : 'Opens at a higher level' ?></span></a>
+    <span class="s"><?= $jbPostOk ? count($jbOpen) . ' open · post your own' : 'Opens at a higher level' ?></span></a><?php endif; ?>
 </nav>
 <?php if ($nRep = count(repair_list($uid))): ?>   <?php // v1.1.0: repairs live in Journey; a pointer here ?>
-  <p class="help"><a href="<?= e(url('jobs.php?t=journey#repairs')) ?>">🔨 <?= $nRep ?> repair<?= $nRep === 1 ? '' : 's' ?> under way → Journey</a></p>
+  <p class="help"><a href="<?= e(url('jobs.php?t=journey#repairs')) ?>">🔨 <?= $nRep ?> repair<?= $nRep === 1 ? '' : 's' ?> under way → <?= $solo ? 'Story' : 'Journey' ?></a></p>
 <?php endif; ?>
 
-<?php foreach (JOB_PERIODS as $period => [$label, $icon, $count]):
+<?php foreach ($jbPeriods as $period => [$label, $icon, $count]):
     if ($period !== $tab) continue;
     $job = current_job($uid, $period); ?>
 <div class="jb-cols" id="<?= $period ?>">

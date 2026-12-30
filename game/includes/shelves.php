@@ -131,8 +131,8 @@ function sh_bag_entries(array $u, array $items, string $hid): array
         }
         if ($broken) $quick = sh_bag_form('mend', $id, sh_mend_label($uid, $i), $hid, 'btn small', true);
         if (!$isTool && !$broken && (int)($i['tradable'] ?? 1) === 1) {
-            $acts[] = '<a class="btn alt" href="' . e(url('market.php?t=stall')) . '">🏷️ Sell</a>';
-            $acts[] = '<a class="btn alt" href="' . e(url('market.php?t=gifts')) . '">🎁 Gift</a>';
+            $acts[] = '<a class="btn alt" href="' . e(url(rw_solo() ? 'world.php?tab=markets' : 'market.php?t=stall')) . '">🏷️ Sell' . (rw_solo() ? ' at a shop' : '') . '</a>';
+            if (!rw_solo()) $acts[] = '<a class="btn alt" href="' . e(url('market.php?t=gifts')) . '">🎁 Gift</a>';
         }
         $tags = '<span class="tag">' . $gIc . ' ' . e($kind) . '</span>' . ($rl !== 'C' ? ' <span class="tag rarword r' . $rl . '">' . e($rw) . '</span>' : '')
               . ($status === 'use' ? ' <span class="tag shok">In use</span>' : ($isTool ? ' <span class="tag">Spare</span>' : '')) . ($flag !== '' ? ' <span class="tag shflag">' . e($flag) . '</span>' : '');

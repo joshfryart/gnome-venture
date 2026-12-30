@@ -213,6 +213,14 @@ function ensure_contests(): void
     }
 }
 
+/** "Closes in 5 sleeps": in the app a week is 7 sleeps and nothing runs on the real clock. */
+function contest_closes(string $period): string
+{
+    if (!rw_one_clock()) return 'Closes in ' . nice_time(job_period_left($period));
+    $n = $period === 'weekly' ? 8 - (int)hollow_date('N') : (int)hollow_date('t') - (int)hollow_date('j') + 1;
+    return $n <= 1 ? 'Closes when you sleep' : 'Closes in ' . $n . ' sleeps';
+}
+
 /** v1.7.2: the Contests hub. One card per contest: what it is, status, your entry, one button. */
 function contests_hub_rows(array $u): array
 {
@@ -223,11 +231,12 @@ function contests_hub_rows(array $u): array
     $in = (bool)q_val('SELECT 1 FROM show_entries WHERE week = ? AND user_id = ? UNION ALL SELECT 1 FROM arrangement_entries WHERE week = ? AND user_id = ?',
         [job_period_key('weekly'), $uid, job_period_key('weekly'), $uid]);   // T2.1: the Arrangements class is on the same page
     $rows[] = ['🏅', 'Village Show', 'This week: ' . SHOW_CROPS[$crop][0] . ', and flower arrangements.',
-        'Closes in ' . nice_time(job_period_left('weekly')), $in, 'show.php', $in ? 'View' : 'Enter'];
+        contest_closes('weekly'), $in, 'show.php', $in ? 'View' : 'Enter'];
     // Grand Harvest Fair (monthly)
     $n = (int)q_val('SELECT COUNT(*) FROM fair_entries WHERE user_id = ? AND month = ?', [$uid, job_period_key('monthly')]);
     $rows[] = ['🏆', 'Grand Harvest Fair', 'Enter your best crop in each class.',
-        'Closes in ' . nice_time(job_period_left('monthly')), $n > 0, 'fair.php', $n > 0 ? 'View' : 'Enter', $n > 0 ? $n . ' class' . ($n === 1 ? '' : 'es') : ''];
+        contest_closes('monthly'), $n > 0, 'fair.php', $n > 0 ? 'View' : 'Enter', $n > 0 ? $n . ' class' . ($n === 1 ? '' : 'es') : ''];
+    if (rw_solo()) return $rows;   // the other two are decided by votes
     // Garden of the Month
     $in = (bool)q_val('SELECT 1 FROM gotm_entries WHERE user_id = ? AND month = ?', [$uid, hollow_date('Y-m')]);
     $d = (int)hollow_date('t') - (int)hollow_date('j');
