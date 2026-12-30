@@ -652,7 +652,7 @@ chk('a saved 2.6.94 state (no aimtot key) never computes a total', !isset($j['fo
 
 echo "== 23. the rework's rules (rule rw5, design section 9)\n";
 $GLOBALS['PF5'] = 1;
-chk('curve: level 1 small hits 3 with Temper 36; level 50 medium 13 and 214; level 100 large 20 and 539', [pf_foe_value('small', 1), pf_foe_temper('small', 1), pf_foe_value('medium', 50), pf_foe_temper('medium', 50), pf_foe_value('large', 100), pf_foe_temper('large', 100)] === [3, 36, 13, 214, 20, 539]);
+chk('curve: level 1 small hits 4 with Temper 36; level 50 medium 13 and 214; level 100 large 20 and 539', [pf_foe_value('small', 1), pf_foe_temper('small', 1), pf_foe_value('medium', 50), pf_foe_temper('medium', 50), pf_foe_value('large', 100), pf_foe_temper('large', 100)] === [4, 36, 13, 214, 20, 539]);
 $p5 = fn(int $rank, int $grit, int $lv) => pf_make_tile('swing', ['grit' => $grit, 'level' => $lv], 5, ['rank' => $rank])['v'];
 chk('piece value: (6 + stat + level / 10) x rank, the stat counts at most 3 + level / 10, the old rank bonus does not', [$p5(1, 2, 1), $p5(2, 2, 1), $p5(1, 9, 1), $p5(4, 9, 50)] === [8, 11, 9, 42], [$p5(1, 2, 1), $p5(2, 2, 1), $p5(1, 9, 1), $p5(4, 9, 50)]);
 $n5 = fn(string $size = 'medium', int $seed = 5, array $o = []) => pfb_new(v1_me(), v1_foe($size), $seed, ['v1' => true] + $o);

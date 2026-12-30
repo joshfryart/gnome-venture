@@ -15,7 +15,7 @@ foreach (['ppal_releases', 'ppal_found', 'ppal_trophies'] as $t) ok("guest purge
 ok('no function named pal_* was added by Puzzle Pals', !function_exists('pal_on_solve') && function_exists('ppal_on_solve'));
 echo "== authored rosters\n";
 $d = ppal_data();
-ok('authored pictures (14 gallery + lair + delve), 6 pals each', count($d) >= 42 && array_sum(array_map('count', $d)) === 6 * count($d) && isset($d['maplewold'], $d['maizehollow'], $d['sunsprinkle']), count($d) . ' pictures');
+ok('authored pictures (5 gallery + lair + delve), 6 pals each', count($d) >= 42 && array_sum(array_map('count', $d)) === 6 * count($d) && isset($d['maplewold'], $d['maizehollow'], $d['sunsprinkle']), count($d) . ' pictures');
 foreach ($d as $slug => $rows) {
     $m = array_count_values(array_column($rows, 'rarity'));
     ok("$slug: 6 pals = 3 common / 2 uncommon / 1 rare", count($rows) === 6 && ($m['common'] ?? 0) === 3 && ($m['uncommon'] ?? 0) === 2 && ($m['rare'] ?? 0) === 1);
@@ -24,7 +24,7 @@ $map = q_one("SELECT * FROM puzzle_pics WHERE slug = 'jig-maplewold'");
 ok('ppal_pic_slug strips jig-', ppal_pic_slug($map) === 'maplewold');
 ok('ppal_roster(maplewold) = authored 6', count(ppal_roster($map)) === 6 && ppal_roster($map)[0]['key'] === 'mw-acorn-nip');
 ok('perk "-" falls back to the calling', ppal_roster($map)[0]['perk'] === 'tinker');
-ok('every built-in gallery picture has an authored roster', (function () use ($d) { $n = 0; foreach (q("SELECT * FROM puzzle_pics WHERE source = 'builtin' AND kind = 'still'")->fetchAll() as $b) { if (!isset($d[ppal_pic_slug($b)])) return false; $n++; } return $n === 14; })());
+ok('every built-in gallery picture has an authored roster', (function () use ($d) { $n = 0; foreach (q("SELECT * FROM puzzle_pics WHERE source = 'builtin' AND kind = 'still'")->fetchAll() as $b) { if (!isset($d[ppal_pic_slug($b)])) return false; $n++; } return $n === 5; })());
 ok('a built-in picture with no authored row has no roster', ppal_roster(['slug' => 'jig-nowhere', 'source' => 'builtin', 'kind' => 'still']) === []);
 ok('a picture with no authored row and source place/upload gets a generated roster', count(ppal_roster(['slug' => 'pl-haven-zzz-abc123', 'source' => 'place', 'kind' => 'still', 'unlock_key' => 'haven-zzz', 'title' => 'Z'])) === 6 && count(ppal_roster(['slug' => 'upload-zzz', 'source' => 'upload', 'kind' => 'still', 'title' => 'Z'])) === 6);
 ok('a GIFsaw picture has no roster', ppal_roster(['slug' => 'sunflower', 'source' => 'builtin', 'kind' => 'gif']) === []);

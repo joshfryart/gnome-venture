@@ -400,8 +400,8 @@ const PF_FOE_CURVE = [
     'h' => [30, 3],                                                                            // health: 30 + 3 x level
     'd' => [[1, 6.0], [10, 6.6], [25, 12.3], [50, 19.4], [75, 26.4], [100, 35.0]],
     'share' => ['small' => 0.095, 'medium' => 0.071, 'large' => 0.057],                        // the share of your health a x1 Hurt piece takes
-    'ramp' => [[1, 0.85], [15, 1.0], [25, 1.15], [50, 1.0], [75, 1.0], [100, 1.08]],
-    'boss' => [[20, 0.062], [40, 0.069], [60, 0.057], [80, 0.051], [100, 0.047]],              // the share for a lair boss (no ramp)
+    'ramp' => [[1, 1.3], [15, 1.25], [25, 1.3], [50, 1.05], [75, 1.0], [100, 1.05]],
+    'boss' => [[20, 0.072], [40, 0.077], [60, 0.060], [80, 0.051], [100, 0.048]],              // the share for a lair boss (no ramp)
     'plays' => ['small' => 7.0, 'medium' => 10.5, 'large' => 14.0, 'boss' => 19.0],            // Temper: this many turns' worth of d
     'ramp2' => [[1, 0.85], [15, 1.0], [50, 1.05], [100, 1.1]],
     'soft' => 0.6,                                                                             // its Guard and Heal pieces: this share of d
@@ -2459,9 +2459,10 @@ function pfb_start_side(array $s, int $x, int $y): ?string
 /**
  * Blank-centre variant: the hidden start. You pick a hand piece and a side of the blank (L, R, T, B). The creature picked its piece and side already, without seeing yours
  * (its gentlest non-Hurt piece, a side by the seeded roll); if you chose the same side, yours stays and its piece takes the next free side. Nothing fires. A boss puts out two.
+ * In the rework your opening piece fires by itself before the creature puts its own down ($ev = what it did); it can end a fight with a creature far below you.
  * Returns an error string or null. Afterwards turn 1 begins; the blank vanishes at the end of round 1 and its place becomes an open site.
  */
-function pfb_start(array &$s, int $handIdx, string $side): ?string
+function pfb_start(array &$s, int $handIdx, string $side, ?array &$ev = null): ?string
 {
     if (empty($s['start'])) return 'The fight has already started.';
     if (!isset(PFB_SIDE[$side])) return 'Pick a side: L, R, T or B.';
@@ -2475,7 +2476,8 @@ function pfb_start(array &$s, int $handIdx, string $side): ?string
         $s['pcs'][$id] = ['id' => $id, 'by' => $who, 'tile' => $tile, 'x' => $x, 'y' => $y, 'born' => 1, 'seq' => $s['seq']];
         $s['cell']["$x,$y"] = $id;
     };
-    $put('me', $handIdx, $side);
+    $put('me', $handIdx, $side); $ev = [];
+    if (pfb_v1r($s, 'rw5')) { $ev = pfb_open_fire($s, $s['pid']); if ($s['over']) { $s['start'] = false; return null; } }
     $n = $s['size'] === 'boss' ? 2 : 1; $free = array_values(array_diff($sides, [$side]));
     $start = array_search($fs, $free, true); if ($start === false) $start = 0;
     for ($k = 0; $k < $n; $k++) {
@@ -2485,6 +2487,20 @@ function pfb_start(array &$s, int $handIdx, string $side): ?string
     pf_draw($s, 'foe', $s['foe']['hsize']); pfb_intent($s);
     $s['start'] = false;
     return null;
+}
+
+/** Rework: the opening piece ($id, just put down beside the Blank) fires, alone. Its events, with the marks a placement has. */
+function pfb_open_fire(array &$s, int $id): array
+{
+    $s['reshuf'] = []; $s['cut'] = 0; $s['spent'] = []; $s['lastfoe'] = []; $s['gone'] = []; $tile = $s['pcs'][$id]['tile'];
+    if (isset($tile['tool'])) $s['wear'][$tile['tool']] = (int)($s['wear'][$tile['tool']] ?? 0) + PFB_TOOL_WEAR;
+    if (!empty($s['wfx'])) pfb_wx_placed($s, $id, $tile);
+    $ev = pfb_fire($s, $id, true);
+    if ($ev) { $ev[0]['linked'] = 0; $ev[0]['snap'] = pfb_snap($s); $ev[0]['cs'] = 1; $ev[0]['rid'] = $id; }
+    pfb_spend($s);
+    $s['gone'] = array_map(fn($p) => pfb_gone_entry($s, $p, true), $s['spent']);
+    foreach ($ev as $i => $_) $ev[$i]['ta'] = 'me';
+    return $ev;
 }
 
 function pfb_intent(array &$s): void
@@ -2580,6 +2596,20 @@ function pfb_aim_total(array $s): ?array
     return ['hp' => $hpTot, 'g' => $g, 'bait' => pf_round($bait, 1), 'heal' => $heal, 'n' => $n, 'why' => $why, 'ids' => $ids];
 }
 
+/** Rework: the opening as a play: [[hand index, x, y]] with a cell beside the Blank. The same answer as pfb_play; turn 1 is still to come. */
+function pfb_play_start(array &$s, array $moves, int $turn, ?callable $canPlay, bool $dry): array
+{
+    if ($turn !== $s['turn']) return ['ev' => [], 'err' => 'stale'];
+    [$i, $x, $y] = array_pad((array)($moves[0] ?? []), 3, null);
+    $side = is_int($i) && is_int($x) && is_int($y) ? pfb_start_side($s, $x, $y) : null;
+    if ($side === null || !isset($s['me']['hand'][$i])) return ['ev' => [], 'err' => 'Pick a side of the star.'];
+    if ($canPlay && ($why = $canPlay($s['me']['hand'][$i])) !== null) return ['ev' => [], 'err' => $why];
+    $w = $s; $ev = [];
+    if ($err = pfb_start($w, $i, $side, $ev)) return ['ev' => [], 'err' => $err];
+    if (!$dry) { $w['log'][] = ['turn' => $s['turn'], 'n' => 1]; $s = $w; return ['ev' => $ev, 'err' => null]; }
+    return ['ev' => $ev, 'err' => null, 'bar' => pf_round($w['bar']['now'], 1), 'max' => $w['bar']['max'], 'fh' => pf_round($w['fh']['now'], 1), 'fhmax' => $w['fh']['max'], 'hp' => $w['me']['hp'], 'block' => $w['me']['block'], 'over' => $w['over']];
+}
+
 /**
  * The player's turn: ONE action. $moves holds one entry:
  *   [handIdx, x, y]        place a hand piece at (x,y)
@@ -2591,7 +2621,7 @@ function pfb_aim_total(array $s): ?array
 function pfb_play(array &$s, array $moves, int $turn, ?callable $canPlay = null, bool $dry = false, bool $withAim = false): array
 {
     if ($s['over']) return ['ev' => [], 'err' => 'The fight is over.'];
-    if (!empty($s['start'])) return ['ev' => [], 'err' => 'Pick your start piece first.'];
+    if (!empty($s['start'])) return pfb_v1r($s, 'rw5') ? pfb_play_start($s, $moves, $turn, $canPlay, $dry) : ['ev' => [], 'err' => 'Pick your start piece first.'];
     if ($turn !== $s['turn']) return ['ev' => [], 'err' => 'stale'];
     if (count($moves) !== 1) return ['ev' => [], 'err' => 'One action a turn.'];
     $mv = $moves[0]; $bad = ['ev' => [], 'err' => 'Those moves are not valid.'];

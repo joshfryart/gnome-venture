@@ -54,7 +54,7 @@ page_header('Welcome back');
     <p><b><?= e($g['title']) ?></b></p>
     <p class="jarnums"><?= number_format($st['total']) ?> of <?= number_format($st['target']) ?> (<?= $st['pct'] ?>%)</p>
     <progress max="<?= $st['target'] ?>" value="<?= $st['total'] ?>" aria-label="Jar progress"></progress>
-    <p class="help">The townsfolk and the other gnomes have been busy. <?= $s['goal']['mine'] ? 'You’ve put in ' . number_format($s['goal']['mine']) . '.' : 'Anything you do now counts.' ?></p>
+    <p class="help"><?= rw_on() ? 'The townsfolk have' : 'The townsfolk and the other gnomes have' ?> been busy. <?= $s['goal']['mine'] ? 'You’ve put in ' . number_format($s['goal']['mine']) . '.' : 'Anything you do now counts.' ?></p>
     <p><a href="<?= e(url('community.php?t=jar')) ?>">The Hollow jar →</a></p>
   </section>
   <?php endif; ?>

@@ -160,6 +160,14 @@ function pf_ease(array $u, array $c, ?array $s = null): array
     return $c;
 }
 
+/** Rework: does the deck page open before this fight? For the first three fights, a boss, a lair or a delve, and a deck that is not right. Any other creature: straight to the table. */
+const PF_PAGE_FIGHTS = 3;
+function pf_page_first(array $u, array $exp, array $c): bool
+{
+    return !rw_on() || ($c['size'] ?? '') === 'boss' || in_array($exp['kind'] ?? 'walk', ['lair', 'delve'], true)
+        || pf_learn_fights((int)$u['id']) < PF_PAGE_FIGHTS || pfd_deck($u)['err'] !== null;
+}
+
 /** 2.7.01 guided first turns: one-line coaching in a gnome's first fights (setting pfight_guide_n, default 2), until the gnome switches it off (pf_learn.guide_off). */
 function pf_guide_on(int $uid): bool
 {
@@ -475,7 +483,7 @@ function pfight_do(array $u, array &$exp, string $do): bool
         if ($err) { if ($err !== 'stale') flash($err, 'err'); $exp['encounter'] = json_encode($enc); return false; }
     } elseif ($do === 'pf_redraw') {
         if (!pf_redraw($s, (int)($_POST['card'] ?? -1), (int)($_POST['turn'] ?? -1))) { $exp['encounter'] = json_encode($enc); return false; }   // no redraws left, or a stale page: nothing happens
-    } elseif ($do === 'pfb_play' && !empty($s['start']) && ($s['mode'] ?? '') === 'board') {   // 2.6.66: the blank-centre opening: the page posts "hand,x,y" with x,y next to the blank; that is your start piece and its side (nothing fires)
+    } elseif ($do === 'pfb_play' && !empty($s['start']) && ($s['mode'] ?? '') === 'board' && !pfb_v1r($s, 'rw5')) {   // 2.6.66: the blank-centre opening: the page posts "hand,x,y" with x,y next to the blank; that is your start piece and its side (nothing fires; in the rework it does, and the opening is played like any turn, below)
         $moves = pfight_parse_moves((string)($_POST['moves'] ?? ''));
         $cx = (int)($s['pcs'][1]['x'] ?? intdiv(pfb_w($s), 2)); $cy = (int)($s['pcs'][1]['y'] ?? intdiv(pfb_h($s), 2)); $side = null;   // where the Blank is (it starts on a random inner cell since 2.6.981)
         if ($moves && is_int($moves[0][0])) $side = pfb_start_side($s, (int)$moves[0][1], (int)$moves[0][2]);
@@ -729,7 +737,7 @@ function pfight_line(array $e, string $foe): string
     if (!empty($e['strike'])) return '💥 STRUCK: its ' . $e['n'] . ' hit your ' . ($e['mine'] ?? 'piece') . ' (' . (int)$e['hit'] . ')' . (!empty($e['broke']) ? ' and it breaks.' : ' but your guard ' . (int)$e['guard'] . ' holds.');   // 2.6.98 aimhit
     if (!empty($e['connect'])) return '🧩 You set ' . $e['n'] . ' aside, joined (' . (int)$e['size'] . ' pieces).';
     if (!empty($e['tick'])) return '🧪 The poison works on the ' . $foe . ' (+' . (int)$e['v'] . ').';
-    if (isset($e['note'])) return match ($e['note']) { 'quick' => '⚡ ' . ($e['n'] !== '' ? $e['n'] . ': ' : '') . 'Quick. The ' . $foe . ' plays a second piece.', 'slow' => '⏳ The ' . $foe . ' loses its turn.', 'fade' => '🛡️ Your guard fades (-' . (int)$e['n'] . ') as your turn starts.', 'hold' => '🛡️ Hold: ' . (int)$e['n'] . ' guard stays up into your turn.', 'simmer' => '🍵 Simmer: you heal ' . (int)$e['n'] . ' as your turn starts.', 'current' => '🌊 The current pushes your ' . $e['n'] . ' one cell.', 'grows' => '🌿 The ' . $foe . ' grows a Bramble beside its piece.', 'venom' => '☠️ Venom: your ' . $e['n'] . ' poisons you (' . (int)($e['pv'] ?? 2) . ' a round, ' . (int)($e['pr'] ?? 2) . ' rounds).', 'drain' => '🩸 Drain: the ' . $foe . ' heals ' . (float)$e['n'] . ' from the hit.', 'stagger' => '💫 Stagger: the hit leaves you one piece short next round.', 'regrow' => '🌱 Regrow: the ' . $foe . ' heals ' . (float)$e['n'] . '.', 'plated' => '🛡️ Plated: the ' . $foe . ' starts its turn with ' . (int)$e['n'] . ' guard.', 'palaim' => '🐾 ' . (string)($e['pal'] ?? 'Your pal') . ' goes for the ' . $foe . '’s strongest piece: its ' . $e['n'] . ' is knocked off the board.', 'aoe' => pfb_aoe_line($e, $foe), default => '🦶 Tripped: you draw 1 fewer piece next turn.' };   // 2.6.76
+    if (isset($e['note'])) return match ($e['note']) { 'quick' => '⚡ ' . ($e['n'] !== '' ? $e['n'] . ': ' : '') . 'Quick. The ' . $foe . ' plays a second piece.', 'slow' => '⏳ The ' . $foe . ' loses its turn.', 'fade' => '🛡️ Your guard fades (-' . (int)$e['n'] . ') as your turn starts.', 'hold' => '🛡️ Hold: ' . (int)$e['n'] . ' guard stays up into your turn.', 'simmer' => '🍵 Simmer: you heal ' . (int)$e['n'] . ' as your turn starts.', 'current' => '🌊 The current pushes your ' . $e['n'] . ' one cell.', 'grows' => '🌿 The ' . $foe . ' grows a Bramble beside its piece.', 'venom' => '☠️ Venom: your ' . $e['n'] . ' poisons you (' . (int)($e['pv'] ?? 2) . ' a round, ' . (int)($e['pr'] ?? 2) . ' rounds).', 'drain' => '🩸 Drain: the ' . $foe . ' heals ' . (float)$e['n'] . ' from the hit.', 'stagger' => '💫 Stagger: the hit leaves you one piece short next round.', 'regrow' => '🌱 Regrow: the ' . $foe . ' heals ' . (float)$e['n'] . '.', 'plated' => '🛡️ Plated: the ' . $foe . ' starts its turn with ' . (int)$e['n'] . ' guard.', 'palaim' => '🐾 ' . (string)($e['pal'] ?? 'Your pal') . ' goes for the ' . $foe . '’s strongest piece: its ' . $e['n'] . ' is knocked off the board.', 'aoe' => pfb_aoe_line($e, $foe), 'phasenow' => '🔥 The ' . $foe . ' changes. ' . rtrim((string)($e['txt'] ?? ''), '.') . '.', 'phasenext' => '⚠️ The ' . $foe . ' is about to change. After the next round: ' . lcfirst(rtrim((string)($e['txt'] ?? ''), '.')) . '.', default => '🦶 Tripped: you draw 1 fewer piece next turn.' };   // 2.6.76
     $who = $e['by'] === 'me' ? 'You play' : 'The ' . $foe . ' plays';
     if (!empty($e['ta']) && $e['ta'] !== $e['by'] && in_array($e['ta'], ['me', 'foe'], true) && in_array($e['by'], ['me', 'foe'], true)) $who = $e['ta'] === 'me' ? 'Your chain fires the ' . $foe . '’s' : 'The ' . $foe . '’s chain fires your';   // 2.6.76: a chain through the other side's piece
     elseif (($e['root'] ?? null) === false && in_array($e['by'], ['me', 'foe'], true)) $who = $e['by'] === 'me' ? 'Your chain fires your' : 'The ' . $foe . '’s chain fires its';   // after 2.6.96 (owner: "random plays"): a piece already on the board that fires in its own side's chain is not played again
@@ -898,7 +906,7 @@ function pfight_html(array $u, array $exp, array &$enc, array $c): string
         if (!$first && !pfd_deck($u)['starter']) pfd_ensure_starter($u);   // 2.7.01: the same starter box for everyone, packed here when the gnome has none
         require_once __DIR__ . '/pfintro.php';   // 2.7.57: the 4-step intro, the first time (it does not hold the fight up)
         if (!$first && !pfd_deck($u)['starter']) return pfv_starter_html($u, pfd_deck($u), true) . pfv_assets() . pfi_card_html($u, 'adventure');
-        if (!$first && empty($enc['pfgo'])) return pfv_prefight_html($u, $exp, $c) . pfi_card_html($u, 'adventure') . pfight_flat_preload();
+        if (!$first && empty($enc['pfgo']) && pf_page_first($u, $exp, $c)) return pfv_prefight_html($u, $exp, $c) . pfi_card_html($u, 'adventure') . pfight_flat_preload();
     }
     $s = pfight_state($u, $exp, $enc, $c);
     if ($fresh) {   // the hand you see must be the hand the server plays: write it only if the row is still exactly what this page read (compare-and-swap)
@@ -1018,7 +1026,7 @@ function pfight_flat_text(array $t, bool $foe = false): string
  */
 function pfight_flat_after(array $s, ?array $moves): ?array
 {
-    if (!empty($s['over']) || !empty($s['start'])) return null;
+    if (!empty($s['over']) || (!empty($s['start']) && $moves === null)) return null;
     $w = $s; $turn = (int)$s['turn'];
     $left = fn(array $q) => (int)ceil(max(0.0, (float)$q['fh']['max'] - (float)$q['fh']['now'] - (float)$q['bar']['now']) - 0.001);   // the same rounding as the bar
     $r = $moves === null ? pfb_pass($w, $turn) : pfb_play($w, $moves, $turn);

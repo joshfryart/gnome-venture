@@ -90,7 +90,7 @@ $fight = function (bool $calm) use ($uid, $cr, $hub, $set): array {
     return [$exp, rw_app_user($uid)];
 };
 $GLOBALS['won5'] = [];
-if (!function_exists('rwh_fight_won__tour')) { function rwh_fight_won__tour(array $v, int $u, array $c, bool $calmed): array { $GLOBALS['won5'][] = [$u, $c['slug'], $calmed]; return $v + ['seen' => 1]; } }
+if (!function_exists('rwh_fight_won__solo')) { function rwh_fight_won__solo(array $v, int $u, array $c, bool $calmed): array { $GLOBALS['won5'][] = [$u, $c['slug'], $calmed]; return $v + ['seen' => 1]; } }
 [$exp, $after] = $fight(false);
 $r = fight_result_take((int)$exp['id']);
 ok('XP by the formula, not scaled by the gnome', (int)$after['xp'] - xp_for_level(20) === 149 && $r['xp'] === 149, (int)$after['xp'] - xp_for_level(20) . ' / ' . $r['xp']);

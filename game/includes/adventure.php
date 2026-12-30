@@ -79,7 +79,7 @@ function gnome_combat(array $u, bool $pals = false): array
     $grit = eff_mod($u, 'grit') + $pal + $tonic;
     $nim = eff_mod($u, 'nimble') + $pal + $tonic;
     return [   // v0.9.1: calling numbers now come from the tier table (calling_perk)
-        'max_hp' => max(10, 20 + 3 * $lvl + 5 * (eff_mod($u, 'hardiness') + $pal) + calling_perk($u, 'hp_bonus') + ($sk['bulwark'] ?? 0)),
+        'max_hp' => max(10, (rw_on() ? 30 : 20) + 3 * $lvl + 5 * (eff_mod($u, 'hardiness') + $pal) + calling_perk($u, 'hp_bonus') + ($sk['bulwark'] ?? 0)),
         'ac' => 10 + $nim + intdiv($lvl, 4) + calling_perk($u, 'def_bonus') + ($sk['foot'] ?? 0),
         'atk' => 2 + intdiv($lvl, 2) + max($grit, $nim + calling_perk($u, 'atk_nimble')) + calling_perk($u, 'atk_bonus'),
         'dmg_die' => 8,

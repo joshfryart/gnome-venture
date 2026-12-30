@@ -343,7 +343,7 @@ echo "== Wren's area count (behind seals_open)\n";
 setg('seals_open', '1');
 $c = stop_art_count_html($uid, $na);
 ok('"Mended 1 of 10 · under repair 1 · still in ruins 8"', str_contains($c, 'Mended 1 of 10 · under repair 1 · still in ruins 8'), strip_tags($c));
-ok("...with Wren's cover note", str_contains($c, 'Every roof you see sagging'));
+ok("...with Wren's cover note", str_contains($c, 'That’s how they got like this.'));
 setg('seals_open', '0');
 ok('seals off: no count', stop_art_count_html($uid, $na) === '');
 

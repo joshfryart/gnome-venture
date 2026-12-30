@@ -397,6 +397,7 @@ function raise_sapling(array $u, int $plantId): array
 
 function ensure_trade_content(): void
 {
+    if (rw_on()) return;   // one gnome: no stalls, no trades
     if (q_val("SELECT 1 FROM encyclopedia_entries WHERE title = 'Trading' AND chapter = 'General'")) return;
     $eid = db_insert('encyclopedia_entries', ['chapter' => 'General', 'category' => 'Getting started', 'title' => 'Trading',
         'body' => "The [b]Trading Post[/b] is where gnomes swap and sell.\n\n"

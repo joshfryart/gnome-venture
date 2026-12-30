@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 /**
  * level => [[key, text], ...]. Every level from 2 to 100 has a row (tests/levels5.php).
- * Counting keys, with what a gnome has before the first one: belt 2 tools, larder 3 slots, keepsake 1 slot, deck 10 pieces (+2 each), crew 3 pals, pal_jobs_more 3 pals out,
+ * Counting keys, with what a gnome has before the first one: belt 2 tools, larder 3 slots, keepsake 1 slot, deck 12 pieces (+2 each), crew 3 pals, pal_jobs_more 3 pals out,
  * stat_cap 30 (+5 each), hybrid_chance x1 (then x1.5, x2), polish_offer 1 a day, energy_food +0% (+10% each), rank_token 0.
  */
 const LEVEL_UNLOCKS = [
@@ -26,7 +26,7 @@ const LEVEL_UNLOCKS = [
     7 => [['knack:pluck', 'New knack piece: Pluck']],
     8 => [['belt', 'Your fight belt holds 3 tools']],
     9 => [['knack:pestring', 'New knack piece: Pest Ring']],
-    10 => [['deck', 'Your puzzle deck holds 12 pieces'], ['pals2', 'Two pals can walk along with you']],
+    10 => [['pals2', 'Two pals can walk along with you']],
     11 => [['zone:NA:3', 'Pebblestead and the Fens suit you now']],
     12 => [['delve:NA', 'You could manage a delve in the Maplewold'], ['knack:scarecrow', 'New knack piece: Scarecrow Flap']],
     13 => [['hybrids', 'Crop breeding: neighbours can make hybrids']],

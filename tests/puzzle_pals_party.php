@@ -182,7 +182,7 @@ q('UPDATE creatures SET attack = ?, dmg_die = ?, dmg_bonus = ? WHERE id = ?', [(
 // every authored pal has a Boon row; a generated pal gets a seeded one (always the same)
 $missing = 0; $nAuth = 0;
 foreach (ppal_data() as $pics) foreach ($pics as $pp) { $nAuth++; if (!isset(ppal_boon_data()[$pp['key']])) $missing++; }
-ok('all ' . $nAuth . ' authored pals have a Boon row', $nAuth === 570 && $missing === 0, "$missing missing of $nAuth");
+ok('all ' . $nAuth . ' authored pals have a Boon row', $nAuth === 516 && $missing === 0, "$missing missing of $nAuth");
 $gen = ['key' => 'up-test-pal-1', 'rarity' => 'rare', 'calling' => 'seedkeeper'];
 $g1 = ppal_boon($gen); $g2 = ppal_boon($gen);
 ok('a generated rare gets a seeded Boon and an active, the same every time', $g1 !== null && $g1 === $g2 && isset(PPAL_EFFECTS[$g1['effect']]) && isset(PPAL_ACTIVES[$g1['active']]), json_encode($g1));

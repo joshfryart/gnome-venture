@@ -1123,7 +1123,7 @@ function pfd_post(array $u, string $do, array $in): array
 // Gates by level ask level_has() / level_count() for: knack:KEY, knack2:KEY, knack2:all, belt, larder, keepsake, deck.
 
 const PFD_POS_SEEN = 101;          // pf_deck_pieces.pos of a piece that came while the deck was full: off, and still marked New
-const PFD_DECK_BASE = 10;          // pieces a deck holds before the first 'deck' level; +2 for each
+const PFD_DECK_BASE = 12;          // pieces a deck holds before the first 'deck' level; +2 for each
 const PFD_SECOND = ['brace', 'jab', 'pierce', 'soothe'];   // starter pieces with a rank II level of their own (knack2:KEY); knack2:all lifts the rest
 const PFD_HARVEST_MARKS = [25, 75, 200];   // harvests for rank II, III, IV of a crop or legend piece
 const PFD_TROPHY_STEPS = [1, 3, 6];        // different creatures of a family calmed for its three trophies
