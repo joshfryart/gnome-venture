@@ -476,7 +476,7 @@ function stop_job2_work(array $u, array $loc, string $bar, int $opt): array
 {
     $uid = (int)($u['id'] ?? 0);
     if ($uid < 1 || !isset(STOP_JOBS2_PFX[$bar]) || !stop_job_place($loc)) return [false, 'There’s nothing like that here.'];
-    if (mend_on()) return [false, 'No heavy work left here.'];
+    if (mend_on()) return $bar === 'cheer' ? stop_job_mend_do($u, $loc, 'game', $opt) : [false, 'No heavy work left here.'];
     require_once __DIR__ . '/stops.php';
     require_once __DIR__ . '/stop_folk.php';
     require_once __DIR__ . '/gnome.php';
@@ -732,9 +732,11 @@ function stop_job2_deliver_states(array $u, array $loc): array
 /** Mending: the card of a neighbour waiting at this stop. */
 function stop_job2_mend_card(int $uid, array $in): array
 {
-    $h = mend_home($in['src']);
-    $pick = mend_pick($uid, $h['find'], mend_place($in['src'])['code']);
-    $wants = implode(', ', array_map(fn(array $n): string => $n[1] . ' ' . mend_need_name($n[0]), $pick['rows']));
-    return ['svc' => 'deliver', 'job' => '_deliver', 'name' => 'Bring ' . $h['name'] . ' home', 'icon' => '💛', 'svc_key' => $pick['short'] ? 'wait' : 'work', 'why_not' => $pick['short'] ? 'Still missing: ' . implode(', ', $pick['short']) . '.' : null, 'done' => false,
-        'src' => (int)$in['src']['id'], 'line' => $h['name'] . ' belongs at ' . $in['src']['name'] . '.' . ($wants !== '' ? ' First they want ' . $wants . '.' : ''), 'energy' => 0, 'stage' => 0, 'landmark' => false];
+    $src = $in['src'];
+    $h = mend_home($src);
+    $s = mend_step(q_one('SELECT * FROM users WHERE id = ?', [$uid]), $src, mend_place($src), 'home');
+    $short = array_filter($s['needs'], fn(array $n): bool => $n[2] < $n[1]);
+    $say = fn(array $rows, bool $lack): string => implode(', ', array_map(fn(array $n): string => ($lack ? $n[1] - $n[2] : $n[1]) . ' ' . mend_need_name($n[0]), $rows));
+    return ['svc' => 'deliver', 'job' => '_deliver', 'name' => 'Bring ' . $h['name'] . ' home', 'icon' => '💛', 'svc_key' => $short ? 'wait' : 'work', 'why_not' => $short ? 'Still missing: ' . $say($short, true) . '.' : null, 'done' => false,
+        'src' => (int)$src['id'], 'line' => $h['name'] . ' belongs at ' . $src['name'] . '.' . ($s['needs'] ? ' First they want ' . $say($s['needs'], false) . '.' : ($s['line'] !== '' ? ' ' . $s['line'] : '')), 'energy' => 0, 'stage' => 0, 'landmark' => false];
 }

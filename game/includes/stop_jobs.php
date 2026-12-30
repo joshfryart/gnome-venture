@@ -153,6 +153,7 @@ function stop_job_pool(array $loc, array $now, int $uid = 0): array
         else array_unshift($later, $sp + ['job_slot' => 'special']);
     }
     // 3.0.05: no signature act, no services, no adopter tier acts any more: the three jobs (stop_jobs2.php) are what there is to do; the signature act's text is the Cheer job's story
+    if ($game = mend_game_now()) $offer[] = $game;   // mend_do() is playing it for a Bring home
     if ($uid > 0 && setting('maplewold_side_quests_open') === '1') {   // the act a village quest step asks for, as in the old pool
         require_once __DIR__ . '/village_quests.php';
         if (($vqa = village_quest_pool_act($uid, $loc)) && !in_array($vqa['slug'], array_column($offer, 'slug'), true)) array_unshift($offer, $vqa);
@@ -795,9 +796,14 @@ function stop_job_mend_state(array $u, array $loc, string $bar): ?array
     $out = ['job' => $bar, 'name' => $name, 'icon' => $icon, 'thing' => $bar === 'repairs' ? (string)(stop_jobs_data()[(string)$loc['slug']]['thing'] ?? $loc['name']) : $name, 'story' => $home && !$isDone ? $home['where'] : '', 'folk' => $home['name'] ?? '',
         'stage' => $isDone ? 3 : ($s['key'] === 'build' ? 1 : 0), 'done' => $isDone, 'landmark' => false, 'brought' => $work && !$needs, 'needs' => $needs, 'can_bring' => $s && ($needs || !$work) && $s['ready'] && !$s['to'],
         'units' => 0, 'units_need' => 2, 'sessions_left' => $work ? 1 : 0, 'minutes' => MEND_MINUTES, 'energy' => $s['energy'] ?? 0, 'task' => $s['title'] ?? '', 'worked_today' => false, 'why_not' => null,
-        'approaches' => array_map(fn(array $w): array => ['stat' => $w[0], 'label' => $w[1], 'pct' => $w[2]], $s['ways'] ?? []), 'done_line' => $home ? $home['door'] : $loc['name'] . ($bar === 'repairs' ? ' stands again.' : ' has full shelves.'),
-        'tier' => rw_tier(stop_region_code($loc)), 'bar' => mark_bar_get($uid, (int)$loc['id'], $bar), 'take' => implode(', ', array_column($needs, 'text')), 'notes' => [], 'stage_kind' => $work ? 'work' : 'bring', 'search' => null, 'carry' => null];
+        'approaches' => array_map(fn(array $w): array => ['stat' => $w[0], 'label' => $w[1] . (($w[3] ?? '') !== '' ? ' (' . $w[3] . ')' : ''), 'pct' => $w[2]], $s['ways'] ?? []), 'done_line' => $home ? $home['door'] : $loc['name'] . ($bar === 'repairs' ? ' stands again.' : ' has full shelves.'),
+        'tier' => rw_tier(stop_region_code($loc)), 'bar' => mark_bar_get($uid, (int)$loc['id'], $bar), 'take' => implode(', ', array_column($needs, 'text')), 'notes' => $s ? array_values(array_filter(array_merge([$s['line']], $s['notes']), 'strlen')) : [], 'stage_kind' => $work ? 'work' : 'bring', 'search' => null, 'carry' => null];
     if ($isDone) return ['why_not' => 'This job is finished.'] + $out;
+    if ($home && $s['ways']) {   // a Bring home whose game is still to be won: the old work form plays it
+        $act = $s['kind']['act'];
+        return ['brought' => true, 'needs' => [], 'can_bring' => false, 'stage_kind' => 'work', 'sessions_left' => 1, 'task' => $act['name'], 'energy' => (int)$act['energy'], 'minutes' => gclock_time_cost(stop_time_key($act)),
+            'worked_today' => in_array($act['slug'], stop_done_today($uid, (int)$loc['id']), true)] + $out;
+    }
     if ($s['to']) $out['carry'] = ['to' => $s['to'][2], 'slug' => $s['to'][1], 'text' => $home['name'] . ' is at ' . $s['to'][2] . ($needs ? ' and wants ' . $out['take'] : '')];
     if ($work && $needs) $out['why_not'] = STOP_JOB_BRING_FIRST_MSG;
     elseif ($work && mend_blocks_left($uid) < 1) $out['why_not'] = 'That is all the heavy work for today. Sleep on it.';
@@ -809,6 +815,6 @@ function stop_job_mend_state(array $u, array $loc, string $bar): ?array
 function stop_job_mend_do(array $u, array $loc, string $act, int $opt = 0): array
 {
     $r = mend_do($u, (int)$loc['id'], $act, max(0, $opt));
-    $msgs = array_merge($r['door'] !== null ? [$r['door']] : [], $r['msgs'], array_column($r['unlocks'], 2));
-    return [$r['ok'], stop_job_text(array_merge($msgs, $r['xp'] > 0 ? ['+' . number_format($r['xp']) . ' XP'] : []))];
+    if ($r['go'] !== '' && PHP_SAPI !== 'cli' && ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') !== 'fetch') redirect($r['go']);   // a fight or a puzzle first
+    return [$r['ok'], mend_result_text($r)];
 }
