@@ -3,12 +3,14 @@ declare(strict_types=1);
 /** v0.7.65: the Almanac's Journey tab. Expects $u. Buttons post to journey.php. */
 require_once __DIR__ . '/journey.php';
 require_once __DIR__ . '/journey_v2.php';
+require_once __DIR__ . '/journey_story.php';
 require_once __DIR__ . '/friends.php';
 require_once __DIR__ . '/npc_life.php';
 require_once __DIR__ . '/garden_logic.php';   // nice_time()
 
 function journey_view(array $u): void
 {
+    if (rw_on() && journey_v2_on()) { journey_story($u); return; }   // rework: the full-screen Story page
     $uid = (int)$u['id'];
     $chapters = journey_chapters();
     $states = [];
