@@ -76,6 +76,7 @@ $us = $set(['level' => 68]);
 ok('35 at 68, 40 at 88', stat_cap($us) === 35 && spend_stat_point($us, 'grit')[0] === true && stat_cap(['level' => 88]) === 40);
 
 echo "== a won fight\n";
+ok('a fair fight pays 6% of a level early (calmed 10%), small fry nothing extra', fight_xp_floor(4, 4, false) === (int)round(.0584 * xp_step(4)) && fight_xp_floor(4, 4, true) === (int)round(.0972 * xp_step(4)) && fight_xp_floor(95, 100, false) === share_xp(.02, 100) && fight_xp_floor(3, 9, true) === 0);
 ok('creature XP = (8L + 5) x size', creature_xp('small', 1) === 9 && creature_xp('medium', 50) === 405 && creature_xp('large', 100) === 1127 && creature_xp('boss', 20) === 495);
 $cr = q_one("SELECT * FROM creatures WHERE size = 'medium' AND active = 1 ORDER BY id LIMIT 1");
 $cr = ['level' => 18] + $cr;

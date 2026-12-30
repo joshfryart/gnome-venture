@@ -176,6 +176,14 @@ function creature_xp(string $size, int $level): int
     return (int)round((8 * max(1, $level) + 5) * (['small' => 0.7, 'large' => 1.4, 'boss' => 3.0][$size] ?? 1.0));
 }
 
+/** The least XP a won fight pays at gnome level $L, for a creature at most 5 levels under it: a share of the level (share_fight, sliding to share_fight_top at 100). 0 for smaller fry. */
+function fight_xp_floor(int $foeL, int $L, bool $calmed): int
+{
+    if ($foeL < $L - 5) return 0;
+    $at = static fn(string $k): float => (float)(explode(',', (string)setting($k))[$calmed ? 1 : 0] ?? 0);
+    return share_xp(($at('share_fight') + ($at('share_fight_top') - $at('share_fight')) * min(100, $L) / 100) / 100, $L);
+}
+
 // ======================= The gates =======================
 
 /** Levels that hold $key, lowest first. */

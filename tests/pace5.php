@@ -115,7 +115,8 @@ $run = static function (array $p) use ($W, $ch, $listed, $crop, $sellPct, $avg):
         if ($room < $fights) { $tired++; $fights = max(0, floor($room)); }
         $use += $fights * LEGS[$r];
         $foe = min($L, $W[$r]['great'] + 6);
-        $add($fights * creature_xp('medium', $foe) * 1.12, 'fights');                    // half of them charmed
+        $cx = creature_xp('medium', $foe);                                               // half of them charmed
+        $add($fights * (max($cx, fight_xp_floor($foe, $L, false)) + max(1.25 * $cx, fight_xp_floor($foe, $L, true))) / 2, 'fights');
         $earn($fights * (10 + 3 * $foe) * 1.05, 'fights');
         if ($day > 3) {
             $add($p['jobs'] * (JOB_XP_SHARE['daily'] + JOB_XP_SHARE['weekly'] / 7) * xp_step($L), 'jobs');

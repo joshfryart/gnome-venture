@@ -1250,6 +1250,7 @@ function win_fight(array $u, array &$exp, array $c, bool $peaceful, bool $full =
     $petals = $pMax > 0 ? random_int($pMin, $pMax) : 0;
     if ($full && $peaceful) $petals = intdiv($petals * 125 + 99, 100);
     if ($petals > 0) { if ($peaceful && !$full) $petals = max(1, intdiv($petals, 2)); give_petals($uid, outlevel_scale($petals, $pct), 'creature'); $petals = outlevel_scale($petals, $pct); }
+    if (rw_on()) $xp = max($xp, fight_xp_floor((int)$c['level'], (int)$u['level'], $peaceful));   // a fair fight is always worth a real bit of the level
     $first = $full && $peaceful && creature_first_calm($uid, $c);
     if ($first) $xp *= 2;
     if (!empty($ps['lesson'])) $xp = intdiv($xp * (100 + (int)$ps['lesson']), 100);

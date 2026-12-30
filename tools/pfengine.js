@@ -566,8 +566,8 @@
     'plated2': ["N", "plated", 2, {"pct": 0.05}, "Plated", "Starts each turn with a good deal of guard"],
     'enrage1': ["N", "enrage", 1, {"at": 0.5, "mult": 1.15}, "Enrage", "Past half its Temper, its Hurt hits 15% harder"],
     'enrage2': ["N", "enrage", 2, {"at": 0.4, "mult": 1.25}, "Enrage", "Once 40% of its Temper is gone, its Hurt hits 25% harder"],
-    'wary1': ["N", "wary", 1, {"mult": 0.85}, "Wary", "Your Charm lowers its Temper 15% less"],
-    'wary2': ["N", "wary", 2, {"mult": 0.75}, "Wary", "Your Charm lowers its Temper 25% less"],
+    'wary1': ["N", "wary", 1, {"mult": 0.85}, "Wary", "Your Charm counts 15% less"],
+    'wary2': ["N", "wary", 2, {"mult": 0.75}, "Wary", "Your Charm counts 25% less"],
     'toughhide1': ["N", "toughhide", 1, {"cut": 2}, "Tough hide", "Your first Hurt each turn is 16% weaker"],
     'toughhide2': ["N", "toughhide", 2, {"cut": 3}, "Tough hide", "Your first Hurt each turn is 24% weaker"],
     'ambush1': ["N", "ambush", 1, {"mult": 1.4, "pierce": 0}, "Ambush", "Its first hit of the fight is 40% harder"],
@@ -2787,14 +2787,15 @@
     var cs, o = {};
     if (handIdx === 'c') { if (!truthy(s.me.held) || isEmpty(s.me.held)) return {}; cs = groupSpots(s, s.me.held); }
     else { var tile = nn(s.me.hand[handIdx], null); if (!tile) return {}; cs = cells(s, tile, 'me'); }
-    var fh0 = Number(s.fh.now), b0 = Number(s.bar.now), hp0 = toInt(s.me.hp);
+    var fh0 = Number(s.fh.now), b0 = Number(s.bar.now), hp0 = toInt(s.me.hp), left = function (fh, bar) { return Math.max(0, Math.ceil(round(Number(s.fh.max) - Number(fh) - Number(bar), 1))); };   // the Temper as shown (pfb_temper_left)
     cs.forEach(function (c) {
       var r = play(clone(s), [[handIdx === 'c' ? 'c' : handIdx, c[0], c[1]]], s.turn, true);
       if (r.err) return;
       var n = 0, tw = 1.0, sun = 0, mud = 0, hw = [], hpp = hp0;
       r.ev.forEach(function (e) { if (e.barnow === undefined) return; n++; if (e.tw !== undefined) tw = Number(e.tw); if (truthy(e.sun) && e.by === 'me') sun++; if (truthy(e.mud) && e.by === 'me') mud++;
         if (toInt(e.hpnow) < hpp) hw.push([String(e.n), String(e.by), hpp - toInt(e.hpnow)]); hpp = toInt(e.hpnow); });   // 2.7.01 costly cell (pfb_cell_preview)
-      o[c[0] + ',' + c[1]] = { dmg: iround(r.fh - fh0), ch: iround(r.bar - b0), hp: Math.max(0, hp0 - toInt(r.hp)), n: n, used: !!(r.ev[0] && r.ev[0].used && r.ev[0].used.length), tw: tw, sun: sun, end: truthy(r.over) };
+      o[c[0] + ',' + c[1]] = { dmg: iround(r.fh - fh0), ch: iround(r.bar - b0), off: left(s.fh.now, s.bar.now) - left(r.fh, r.bar), hp: Math.max(0, hp0 - toInt(r.hp)), n: n, used: !!(r.ev[0] && r.ev[0].used && r.ev[0].used.length), tw: tw, sun: sun, end: truthy(r.over) };
+      if (r.over === 'defeat') o[c[0] + ',' + c[1]].lost = true;   // this chain knocks the gnome out
       if (truthy(s.v1.env)) o[c[0] + ',' + c[1]].mud = mud;
       if (hp0 > toInt(r.hp) && hw.length) o[c[0] + ',' + c[1]].hw = hw;
       for (var mi = 0; mi < r.ev.length; mi++) { var me0 = r.ev[mi]; if (me0.by === 'me' && me0.t === 'hurt' && me0.evaded !== undefined) { o[c[0] + ',' + c[1]].miss = String(me0.n); break; } }   // 2.7.51 (pfb_cell_preview)

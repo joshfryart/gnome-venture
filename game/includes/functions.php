@@ -323,6 +323,7 @@ function csrf_check(): void
  */
 function fetched_from_away(): bool
 {
+    if (isset($_SERVER['HTTP_X_GV_SHOP'])) return basename((string)($_SERVER['SCRIPT_NAME'] ?? '')) !== 'shop.php';   // a shop's popover (hubscene.js loadPage) that was led out of the shop: the same
     return ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'fetch' && basename((string)($_SERVER['SCRIPT_NAME'] ?? '')) === 'here.php' && basename((string)parse_url(post_back_url(), PHP_URL_PATH)) !== 'here.php';
 }
 

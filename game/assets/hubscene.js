@@ -132,7 +132,8 @@
     }
   }
   function loadPage(box, url, init) {
-    fetch(url, init || { credentials: 'same-origin' }).then(function (r) {
+    init = init || { credentials: 'same-origin' }; init.headers = { 'X-GV-Shop': '1' };   // led to another page, its messages wait for the real visit (fetched_from_away)
+    fetch(url, init).then(function (r) {
       if (!/\/shop\.php/.test(r.url)) { window.location.href = r.url; return null; }
       return r.text().then(function (t) { pageFill(box, t, r.url); });
     }).catch(function () { box.innerHTML = '<p class="vmsg err">Could not reach the server. Check your connection and try again.</p>'; });

@@ -204,6 +204,10 @@ if (is_post()) {
         // v0.7.61: every place has its page on town.php (town square, rest stop, haven…). local.php never existed.
         redirect(gnav_on() && $kind !== '' ? 'here.php' : ($kind === 'hub' ? 'town.php?hub=1' : ($kind ? 'town.php' : 'world.php')));   // arrived: the Here page of the place
     }
+    if ($do === 'pf_finish' && $exp && $exp['status'] === 'ko' && rw_on()) {   // knocked out: what it cost is said on the page you wake up on, so the table's own script gets no page that would use the words up
+        flash('💫 You are back in ' . q_val('SELECT name FROM locations WHERE id = ?', [$exp['from_id']]) . ', a bit sore: half your health and 2 energy gone. A nap helps.');
+        if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'fetch') { http_response_code(204); exit; }
+    }
     redirect(safe_back('adventure.php'));
     } catch (UserError $e) {
         if (db()->inTransaction()) db()->rollBack();

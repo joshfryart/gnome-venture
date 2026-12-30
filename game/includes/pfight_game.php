@@ -216,8 +216,7 @@ function pf_hint(array $s, string $foe): ?array
     if ($q) {
         if (!empty($q['end'])) $bits[] = 'it ends the fight';
         if ((int)$q['n'] >= 2) $bits[] = 'your chain fires ' . (int)$q['n'] . ' pieces';
-        if ((int)$q['dmg'] > 0) $bits[] = 'it hurts the ' . $foe . ' ' . (int)$q['dmg'];
-        if ((int)$q['ch'] > 0) $bits[] = 'it charms the ' . $foe . ' ' . (int)$q['ch'];
+        if ((int)$q['off'] > 0) $bits[] = 'it takes ' . (int)$q['off'] . ' off the ' . $foe . '\'s Temper';
         $bits[] = (int)$q['hp'] > 0 ? 'it costs you ' . (int)$q['hp'] . ' health (every other spot is worse)' : 'it costs you no health';
     }
     $aim = $s['foe']['plan'] ?? null;

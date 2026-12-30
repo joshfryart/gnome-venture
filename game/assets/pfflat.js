@@ -334,10 +334,10 @@
       const own = '<b class="v ' + t.t + '">' + ico(t.t) + (t.t === 'trick' ? '+' : t.t === 'soothe' ? '−' : '') + t.v + '</b>';   // a piece that touches nobody's health or Temper: its own number
       let h = first && first.v > 0 && (t.t === 'hurt' || t.t === 'charm') ? '<b class="v ' + (t.t === 'charm' ? 'ch' : 'hu') + '">' + ico(t.t) + first.v + '</b>' : t.t === 'hurt' || t.t === 'charm' ? '' : own, say = 'Place it here';
       if (v) {
-        if (v.lost) h = '<b class="v hu">You fall</b>'; else if (v.end) h = '<b class="v win">Win!</b>'; else if (v.ch > 0 && v.ch >= v.dmg) h = '<b class="v ch">' + ico('charm') + (v.ch + v.dmg) + '</b>'; else if (v.dmg > 0) h = '<b class="v hu">' + ico('hurt') + (v.dmg + v.ch) + '</b>';
+        if (v.lost) h = '<b class="v hu">You fall</b>'; else if (v.end) h = '<b class="v win">Win!</b>'; else if (v.ch > 0 && v.ch >= v.dmg) h = '<b class="v ch">' + ico('charm') + v.off + '</b>'; else if (v.dmg > 0) h = '<b class="v hu">' + ico('hurt') + v.off + '</b>';
         else h = own;
         if (v.miss) h += '<b class="v bad">dodged</b>'; else if (v.hp > 0) h += '<b class="v bad">you −' + v.hp + '</b>'; else if (v.n > 1) h += '<b class="v lk">' + (v.n > 2 ? 'chain ' : 'link ') + v.n + '</b>';
-        say += ': ' + (v.dmg + v.ch) + ' off its temper' + (v.hp ? ', costs you ' + v.hp : '');
+        say += ': ' + v.off + ' off its temper' + (v.hp ? ', costs you ' + v.hp : '');
       }
       b.innerHTML = h; b.setAttribute('aria-label', say); l.appendChild(b);
     });
@@ -467,14 +467,14 @@
       if (e.env === 'pass') continue;   // the sky keeps its piece: nothing to see
       if (e.cs && w === 'foe' && !P[e.rid] && all[e.rid]) { const q = all[e.rid]; coach('The ' + D.foe.name + ' plays ' + q.n + '.'); act('foe', 'throw'); await wait(120); const to = await throwPiece(q, mid(z('foe').querySelector('.who'), cell), q.x, q.y, 540, -1); slam(addPiece(q), to); await wait(220); }
       if (e.env === 'place') { const q = all[e.id]; if (q && !P[e.id]) { coach(plain(e.ln)); const m = cellMid(e.x, e.y), to = await throwPiece(q, { x: m.x, y: -cell }, e.x, e.y, 420, 0); slam(addPiece(Object.assign({}, q, { x: e.x, y: e.y })), to); await wait(260); } continue; }
-      const el0 = P[e.id], dy = e.fh === null || e.fh === undefined ? 0 : e.fh - cur.y, dh = e.hp === null || e.hp === undefined ? 0 : e.hp - cur.hp;
+      const el0 = P[e.id], dy = e.fh === null || e.fh === undefined ? 0 : e.fh - cur.y, dt = left(cur.y) - left(cur.y + dy), dh = e.hp === null || e.hp === undefined ? 0 : e.hp - cur.hp;
       const dg = e.g === null || e.g === undefined ? 0 : e.g - cur.g, df = e.fg === null || e.fg === undefined ? 0 : e.fg - cur.fg; let big = false;
       if (el0) anim(el0, [{ transform: 'none', filter: 'brightness(1)' }, { transform: 'scale(1.16)', filter: 'brightness(1.45)', offset: .4 }, { transform: 'none', filter: 'brightness(1)' }], { duration: 420, easing: 'ease-out' });
       if (e.moved && P[e.moved.id || e.moved]) { const q = all[e.moved.id || e.moved], m = P[e.moved.id || e.moved]; if (q && q.x !== undefined) { m.classList.add('slide'); xy(m, q.x, q.y); } }
       if (e.broke && e.used && P[e.used[0]]) anim(P[e.used[0]], [{ transform: 'none' }, { transform: 'rotate(-14deg)' }, { transform: 'rotate(10deg)' }, { transform: 'none' }], { duration: 300 });
-      coach(tell(e, w, dy, dh, dg, df)); await wait(el0 ? 110 : 40);
-      if (dy > 0.05) { const c = e.t === 'charm'; cur.y += dy; bolt(el0, z('foe'), c ? 'ch' : 'hu'); await wait(200); act('foe', c ? 'hop' : 'hit'); pop(z('foe'), ico(c ? 'charm' : 'hurt') + '−' + shown(dy), c ? 'ch' : 'hu'); big = true; }
-      else if (dy < -0.05) { cur.y += dy; pop(z('foe'), ico('heal') + '+' + shown(-dy), 'he'); act('foe', 'hop'); big = true; }
+      coach(tell(e, w, dt, dy, dh, dg, df)); await wait(el0 ? 110 : 40);
+      if (dy > 0.05) { const c = e.t === 'charm'; cur.y += dy; bolt(el0, z('foe'), c ? 'ch' : 'hu'); await wait(200); act('foe', c ? 'hop' : 'hit'); pop(z('foe'), ico(c ? 'charm' : 'hurt') + '−' + shown(dt), c ? 'ch' : 'hu'); big = true; }
+      else if (dy < -0.05) { cur.y += dy; pop(z('foe'), ico('heal') + '+' + shown(-dt), 'he'); act('foe', 'hop'); big = true; }
       if (dh < 0) { bolt(el0, z('you'), 'hu'); await wait(200); act('you', 'hit'); pop(z('you'), '−' + -dh, 'hu'); anim(root, [{ transform: 'none' }, { transform: 'translate(-4px,2px)' }, { transform: 'translate(3px,-2px)' }, { transform: 'none' }], { duration: 220 }); big = true; }
       else if (dh > 0) { pop(z('you'), '+' + dh, 'he'); act('you', 'hop'); big = true; }
       if (dg > 0) { pop(z('you'), ico('guard') + '+' + dg, 'gu'); big = true; } else if (dg < 0 && dh >= 0 && w === 'foe') { pop(z('you'), ico('guard') + 'blocked ' + -dg, 'gu'); big = true; }
@@ -482,7 +482,7 @@
       if (e.dodged) { const s = (e.by || w) === 'foe' ? 'you' : 'foe'; pop(z(s), 'Dodged', 'gu'); act(s, 'hop'); big = true; }
       if (e.note === 'slow') { pop(z('foe'), 'Loses its turn', 'gu'); act('foe', 'hit'); big = true; }
       cur.hp += dh; cur.g += dg; cur.fg += df;
-      setYou(cur.hp, cur.g); if (e.bar !== null && e.bar !== undefined) charm = e.bar; hurt = Math.max(0, cur.y - charm); setFoe(Math.max(0, Math.ceil(D.foe.temper[1] - cur.y - .001)), cur.fg, { charm: charm, hurt: hurt });
+      setYou(cur.hp, cur.g); if (e.bar !== null && e.bar !== undefined) charm = e.bar; hurt = Math.max(0, cur.y - charm); setFoe(left(cur.y), cur.fg, { charm: charm, hurt: hurt });
       await wait(big ? 460 : el0 ? 220 : 150);
     }
     const end = usedBy(turn === 'foe' ? 'foe' : 'me').concat(n.gone.filter(g => g.used && P[g.id]).map(g => g.id)).filter((x, i, a) => a.indexOf(x) === i);
@@ -491,16 +491,16 @@
     const old = n.gone.filter(g => P[g.id]); if (old.length) { old.forEach(g => { const x = P[g.id]; delete P[g.id]; anim(x, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(8px) scale(.9)' }], { duration: 320, fill: 'forwards' }).then(() => x.remove()); }); await wait(320); }
     if (n.over === 'charmed' || n.over === 'seen_off') await cheer(n.over === 'charmed'); else if (n.over) await wait(350);
   }
-  function tell(e, w, dy, dh, dg, df) {   // one short line for one thing that happened
+  function tell(e, w, dt, dy, dh, dg, df) {   // one short line for one thing that happened
     if (e.dodged) return (e.by || e.ta) !== 'foe' ? 'It dodges your ' + e.n + '.' : 'You dodge its ' + e.n + '.';
     if (!e.n || e.env || e.note) return plain(e.ln);
     const who = (e.by === 'foe' ? 'Its ' : e.by === 'me' ? 'Your ' : 'The ') + e.n, o = [];
-    if (dy > .05) o.push(e.t === 'charm' ? 'calms it by ' + shown(dy) : 'hits it for ' + shown(dy)); if (dy < -.05) o.push('winds it up again by ' + shown(-dy));
+    if (dy > .05) o.push(e.t === 'charm' ? 'calms it by ' + shown(dt) : 'hits it for ' + shown(dt)); if (dy < -.05) o.push('winds it up again by ' + shown(-dt));
     if (dh < 0) o.push((w === 'you' ? 'costs you ' : 'hits you for ') + -dh); if (dh > 0) o.push('heals you ' + dh);
     if (dg > 0) o.push('guards you for ' + dg); if (dg < 0 && dh >= 0) o.push('meets your guard'); if (df > 0) o.push('guards it for ' + df); if (df < 0 && dy <= .05) o.push('meets its guard');
     return o.length ? who + ' ' + o.join(' and ') + '.' : plain(e.ln);
   }
-  const shown = v => Math.max(1, Math.round(v));
+  const shown = v => Math.max(1, v), left = y => Math.max(0, Math.ceil(D.foe.temper[1] - y - .001));   // what the bar shows goes down by exactly the numbers that fly
 
   /* ---------------- sheets: help, menu, log, the creature, the result ---------------- */
   function sheet(title, body, cls) { closeSheet(); const s = el('div', 'pff-sheet ' + (cls || ''), '<div class="pff-card" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><header><b>' + esc(title) + '</b><button type="button" class="pff-b x" data-act="close" aria-label="Close">✕</button></header><div class="bd">' + body + '</div></div>'); s.id = 'pff-sheet'; root.appendChild(s); return s; }
@@ -550,7 +550,7 @@
   let resAt = 0;   // when the card came up: a finger that was still skipping the show must not press its button
   function result() {
     closeSheet(); if (offered) store.set('pfv2x', '1'); const f = D.foe, R = D.result || {}, k = D.over, win = k === 'charmed' || k === 'seen_off', B = R.bar;
-    const T = { charmed: ['Calmed', 'The ' + f.name + ' settled down. You two are fine now.'], seen_off: ['Seen off', 'The ' + f.name + ' had enough and trotted off.'], defeat: ['Worn out', D.learn ? 'The ' + f.name + ' won this one and wandered off. You feel yourself again.' : 'You need a sit down. You wake up back where you set out, a bit sore, with all your things.'], stall: ['It wandered off', 'Nobody won. The ' + f.name + ' got bored first.'] }[k] || ['Over', ''];
+    const T = { charmed: ['Calmed', 'The ' + f.name + ' settled down. You two are fine now.'], seen_off: ['Seen off', 'The ' + f.name + ' had enough and trotted off.' + (R.trophy && R.trophy.have >= R.trophy.need ? '' : ' More Charm than Hurt calms it instead, and that pays more XP.')], defeat: ['Worn out', D.learn ? 'The ' + f.name + ' won this one and wandered off. You feel yourself again.' : 'You need a sit down. You wake up back where you set out, a bit sore, with all your things.'], stall: ['It wandered off', 'Nobody won. The ' + f.name + ' got bored first.'] }[k] || ['Over', ''];
     const xp = R.top ? '<p class="first"><b>Level ' + B[0] + ':</b> as high as a gnome can go</p>' : B ? '<div class="xp"><b class="lv">Level <span>' + B[0] + '</span></b><span class="xbar"><i></i></span><b class="gain">+<span data-up="' + R.xp + '">' + R.xp + '</span> XP</b></div>' + (R.first ? '<p class="first"><b>First calm:</b> twice the XP</p>' : '') + '<p class="up" hidden><b>Level ' + R.level + '!</b> ' + esc((R.unlocks || []).join(' · ')) + '</p>' : '';
     const go = win ? 'Walk on' : k === 'defeat' && !D.learn ? 'Go and rest' : 'Walk on';
     const s = el('div', 'pff-sheet res ' + (k === 'charmed' ? 'calm' : win ? 'win' : 'lose'), '<div class="pff-card" role="dialog" aria-modal="true" aria-label="' + T[0] + '"><div class="pic">' + (win ? '<i class="rays" aria-hidden="true"></i>' : '') + '<span class="cr">' + (f.img ? '<img src="' + esc(f.img) + '" alt="">' : '<span class="noart">' + (f.icon || '🐾') + '</span>') + '</span><h2>' + T[0] + (win ? '!' : '') + '</h2></div><div class="bd">' + (R.level ? '' : '<p>' + esc(T[1]) + '</p>') + (!win && D.recap ? '<p class="why">' + esc(D.recap.replace('the environment', 'the sky').replace('a Thornburst', 'Thorns')) + '</p>' : '') + xp + (win ? '<ul class="gain">' + gains(R) + '</ul>' : '')
@@ -559,8 +559,7 @@
     const card = s.firstChild; anim(card, [{ transform: 'translateY(40px) scale(.92)', opacity: 0 }, { transform: 'translateY(-4px) scale(1.02)', opacity: 1, offset: .7 }, { transform: 'none' }], { duration: 380, easing: 'ease-out' });
     if (win) { anim(s.querySelector('.cr'), [{ transform: 'scale(.5)' }, { transform: 'scale(1.14)', offset: .6 }, { transform: 'none' }], { duration: 520, delay: 160, easing: 'ease-out', fill: 'backwards' }); setTimeout(() => { if (s.isConnected) { const m = mid(s.querySelector('.cr')); confetti(s, m.x, m.y, k === 'charmed', 26); } }, 320); }
     if (B && !R.top) fillXp(s, B, R.level);
-    s.querySelectorAll('.gain > li').forEach((l, i) => anim(l, [{ transform: 'translateX(26px)', opacity: 0 }, { transform: 'translateX(-3px)', opacity: 1, offset: .75 }, { transform: 'none' }], { duration: 300, delay: 420 + i * 130, easing: 'ease-out', fill: 'backwards' }));
-    if (!reduce) s.querySelectorAll('[data-up]').forEach(e => { const to = +e.dataset.up, t0 = performance.now() + 380; (function step(t) { const q = Math.max(0, Math.min(1, (t - t0) / 700)); e.textContent = Math.round(to * (1 - Math.pow(1 - q, 3))); if (q < 1 && e.isConnected) requestAnimationFrame(step); })(performance.now()); });
+    s.querySelectorAll('.gain > li').forEach((l, i) => anim(l, [{ transform: 'translateX(26px)', opacity: 0 }, { transform: 'translateX(-3px)', opacity: 1, offset: .75 }, { transform: 'none' }], { duration: 260, delay: 150 + i * 80, easing: 'ease-out', fill: 'backwards' }));
   }
   async function fillXp(s, B, up) {   // the bar runs up; a new level fills it, flashes, and starts it again
     const i = s.querySelector('.xbar i'), set = (v, ms) => { i.style.transitionDuration = (reduce ? 0 : ms) + 'ms'; i.style.width = v + '%'; }, nap = ms => new Promise(ok => setTimeout(ok, reduce ? 0 : ms));

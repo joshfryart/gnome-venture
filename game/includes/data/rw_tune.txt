@@ -17,5 +17,9 @@ share_haven|10,13
 share_great|40
 share_beats|20,30,40,60
 
+# The least XP of a won fight with a creature near your level, in percent of one level: seen off, calmed. It slides from the first line (level 1) to the second (level 100)
+share_fight|6,10
+share_fight_top|2,3
+
 # Produce price factor by the crop's home region (home ALL = the first number)
 price_t|1,1.6,2.4,3.6,5

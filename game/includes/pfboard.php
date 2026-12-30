@@ -401,8 +401,9 @@ const PF_FOE_CURVE = [
     'd' => [[1, 6.0], [10, 6.6], [25, 12.3], [50, 19.4], [75, 26.4], [100, 35.0]],
     'share' => ['small' => 0.095, 'medium' => 0.071, 'large' => 0.057],                        // the share of your health a x1 Hurt piece takes
     'ramp' => [[1, 1.3], [15, 1.25], [25, 1.3], [50, 0.98], [75, 1.0], [100, 1.05]],
-    'boss' => [[20, 0.072], [40, 0.077], [60, 0.060], [80, 0.051], [100, 0.048]],              // the share for a lair boss (no ramp)
-    'plays' => ['small' => 7.0, 'medium' => 10.5, 'large' => 14.0, 'boss' => 19.0],            // Temper: this many turns' worth of d
+    'boss' => [[20, 0.072], [40, 0.077], [60, 0.062], [80, 0.053], [100, 0.052]],              // the share for a lair boss (no ramp)
+    'plays' => ['small' => 7.0, 'medium' => 10.5, 'large' => 14.0],                            // Temper: this many turns' worth of d
+    'plays_boss' => [[20, 18.0], [60, 17.5], [80, 17.0], [100, 16.0]],                          // the same for a boss: a guardian fight is 8 to 10 rounds
     'ramp2' => [[1, 0.85], [15, 1.0], [50, 1.05], [100, 1.1]],
     'soft' => 0.6,                                                                             // its Guard and Heal pieces: this share of d
     'restless' => ['small' => 6, 'medium' => 8, 'large' => 10, 'boss' => 12], 'restless_pct' => 0.10,   // from this round on its Hurt grows by this much a round
@@ -430,7 +431,8 @@ function pf_foe_value(string $size, int $L): int { return max(1, (int)pf_round(p
 function pf_foe_temper(string $size, int $L): int
 {
     $c = PF_FOE_CURVE; $L = max(1, $L);
-    return max(1, (int)pf_round(pf_curve($c['d'], $L) * ($c['plays'][$size] ?? $c['plays']['medium']) * pf_curve($c['ramp2'], $L)));
+    $plays = $size === 'boss' ? pf_curve($c['plays_boss'], $L) : ($c['plays'][$size] ?? $c['plays']['medium']);
+    return max(1, (int)pf_round(pf_curve($c['d'], $L) * $plays * pf_curve($c['ramp2'], $L)));
 }
 /** A creature piece's own multiplier: the deck row says it ('mul'); without it, its old value over the old value of the creature. */
 function pf_foe_mul(array $c, array $t): float
@@ -2707,12 +2709,12 @@ function pfb_dry5(array $s, array $w, array $ev): array
 function pfb_lit(array $s, int $i, bool $flip = false): array
 {
     $o = [];
-    foreach (pfb_cell_preview($s, $i, $flip) as $at => $c) $o[] = ['cell' => array_map('intval', explode(',', (string)$at)), 'v' => $c['v'], 'kind' => $c['kind'], 'best' => $c['best']];
+    foreach (pfb_cell_preview($s, $i, $flip) as $at => $c) $o[] = ['cell' => array_map('intval', explode(',', (string)$at)), 'v' => in_array($c['kind'], ['hurt', 'charm'], true) ? $c['off'] : $c['v'], 'kind' => $c['kind'], 'best' => $c['best']];
     return $o;
 }
 
 /**
- * 2.6.66: what placing a hand piece (or the set-aside group, $handIdx = 'c') at each of its legal cells would do, for the numbers on the lit cells. Runs the whole turn on a copy per cell
+ * 2.6.66: what placing a hand piece (or the set-aside group, $handIdx = 'c') at each of its legal cells would do, for the numbers on the lit cells. Runs the whole turn on a copy per cell ('off' = how far the shown Temper drops)
  * (your chain, then the creature's answer; nothing is saved). Returns ["x,y" => ['dmg' => creature health taken, 'ch' => charm gained, 'hp' => health you lose in your own chain
  * (the creature's Hurt pieces it links into), 'n' => pieces that fire, 'rp' => health the creature's answer takes next, 'end' => fight ends]]. Only numbers: nothing about the creature's hand is named.
  */
@@ -2725,7 +2727,7 @@ function pfb_cell_preview(array $s, $handIdx, bool $flip = false): array
     }
     if ($handIdx === 'c') { if (empty($s['me']['held'])) return []; $cells = pfb_group_spots($s, $s['me']['held']); }
     else { $tile = $s['me']['hand'][(int)$handIdx] ?? null; if (!$tile) return []; $cells = pfb_cells($s, $tile, 'me'); }
-    $o = []; $fh0 = (float)$s['fh']['now']; $b0 = (float)$s['bar']['now']; $hp0 = (int)$s['me']['hp'];
+    $o = []; $fh0 = (float)$s['fh']['now']; $b0 = (float)$s['bar']['now']; $hp0 = (int)$s['me']['hp']; $left0 = pfb_temper_left($s);
     if (!empty($s['v1'])) {   // v1: your own chain only (no reply number: the creature shows its aim instead). 'used' = the chain uses its pieces up, 'tw' = Teamwork factor, 'sun' = your pieces that fire on a sunny cell
         foreach ($cells as $c) {
             $w = $s; $r = pfb_play($w, [[$handIdx === 'c' ? 'c' : (int)$handIdx, $c[0], $c[1]]], $s['turn'], null, true);
@@ -2733,7 +2735,7 @@ function pfb_cell_preview(array $s, $handIdx, bool $flip = false): array
             $n = 0; $tw = 1.0; $sun = 0; $mud = 0; $hw = []; $hpp = $hp0;
             foreach ($r['ev'] as $e) { if (!isset($e['barnow'])) continue; $n++; if (isset($e['tw'])) $tw = (float)$e['tw']; if (!empty($e['sun']) && $e['by'] === 'me') $sun++; if (!empty($e['mud']) && $e['by'] === 'me') $mud++;
                 if ((int)$e['hpnow'] < $hpp) $hw[] = [(string)$e['n'], (string)$e['by'], $hpp - (int)$e['hpnow']]; $hpp = (int)$e['hpnow']; }   // 2.7.01 costly cell: each piece of the chain that took your health (name, whose, how much)
-            $o[$c[0] . ',' . $c[1]] = ['dmg' => (int)pf_round($r['fh'] - $fh0), 'ch' => (int)pf_round($r['bar'] - $b0), 'hp' => max(0, $hp0 - (int)$r['hp']), 'n' => $n, 'used' => !empty($r['ev'][0]['used']), 'tw' => $tw, 'sun' => $sun, 'end' => (bool)$r['over']] + ($r['over'] === 'defeat' ? ['lost' => true] : []) + (!empty($s['v1']['env']) ? ['mud' => $mud] : []) + ($hp0 > (int)$r['hp'] && $hw ? ['hw' => $hw] : []);   // mud: your pieces in the chain that a Mud weakens; hw (2.7.01): only on a cell that costs health
+            $o[$c[0] . ',' . $c[1]] = ['dmg' => (int)pf_round($r['fh'] - $fh0), 'ch' => (int)pf_round($r['bar'] - $b0), 'off' => $left0 - pfb_temper_left(['fh' => ['max' => $s['fh']['max'], 'now' => $r['fh']], 'bar' => ['now' => $r['bar']]]), 'hp' => max(0, $hp0 - (int)$r['hp']), 'n' => $n, 'used' => !empty($r['ev'][0]['used']), 'tw' => $tw, 'sun' => $sun, 'end' => (bool)$r['over']] + ($r['over'] === 'defeat' ? ['lost' => true] : []) + (!empty($s['v1']['env']) ? ['mud' => $mud] : []) + ($hp0 > (int)$r['hp'] && $hw ? ['hw' => $hw] : []);   // mud: your pieces in the chain that a Mud weakens; hw (2.7.01): only on a cell that costs health
             foreach ($r['ev'] as $e) if (($e['by'] ?? '') === 'me' && ($e['t'] ?? '') === 'hurt' && isset($e['evaded'])) { $o[$c[0] . ',' . $c[1]]['miss'] = (string)$e['n']; break; }   // 2.7.51: its Evade makes one of your Hurts in this chain miss (the numbers already leave it out; this names it)
             if (isset($r['after'])) $o[$c[0] . ',' . $c[1]] += ['v' => $r['v'], 'kind' => $r['kind'], 'chain' => $r['chain'], 'chainUse' => $r['chainUse'], 'after' => $r['after'], 'best' => false];
             foreach ($r['ev'] as $e) if (($e['note'] ?? '') === 'palaim') $o[$c[0] . ',' . $c[1]]['pal'] = ['id' => (int)$e['tid'], 'n' => (string)$e['n'], 'x' => (int)$e['x'], 'y' => (int)$e['y']];   // 2.7.08 pal targeting: the creature piece your pal knocks off from here

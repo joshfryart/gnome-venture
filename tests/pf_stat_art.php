@@ -9,7 +9,7 @@ if (!function_exists('url')) { function url(string $p = ''): string { return '/'
 require __DIR__ . '/../game/includes/pfdeck_view.php';
 $bad = 0; $n = 0;
 function chk(string $name, bool $ok, $got = ''): void { global $bad, $n; $n++; if (!$ok) { $bad++; echo 'FAIL ' . $name . ' (got ' . (is_string($got) ? $got : json_encode($got)) . ")\n"; } }
-$img = __DIR__ . '/../game/assets/img/pfight/';
+$img = (is_dir((string)($argv[1] ?? '') . '/assets/img/pfight/stat') ? $argv[1] : __DIR__ . '/../game') . '/assets/img/pfight/';   // the game copy under test, when the checkout has no pictures
 $js = (string)file_get_contents(__DIR__ . '/../game/assets/pfparts47.js');
 $bv = (string)file_get_contents(__DIR__ . '/../game/assets/pfboardv1.js');
 // the kit files, sizes from stat/README.md
