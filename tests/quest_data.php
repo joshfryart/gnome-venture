@@ -194,7 +194,7 @@ foreach ($vq as $id => $q) {
             $sp = $specOf($spec);
             foreach ($itemsOf($spec) as $i) { if (isset($vx['ITEM'][$i])) $vGiven[] = "ITEM:$i"; elseif (!$has('items', $i)) $bad[] = "$id item $i"; }
             if (isset($sp['creature']) && !$has('creatures', $sp['creature'])) $bad[] = "$id creature {$sp['creature']}";
-            foreach (['from', 'to'] as $k) if (isset($sp[$k]) && !in_array(preg_replace('/\*\d+$/', '', $sp[$k]), ['giver', 'stop', 'off'], true)) $bad[] = "$id place {$sp[$k]}";
+            foreach (['from', 'to', 'at'] as $k) if (isset($sp[$k]) && !in_array(preg_replace('/\*\d+$/', '', $sp[$k]), ['giver', 'stop', 'off'], true) && !(str_starts_with((string)$sp[$k], 'v-') && q_val("SELECT 1 FROM locations WHERE slug = ? AND kind = 'village'", [$sp[$k]]))) $bad[] = "$id place {$sp[$k]}";
         }
     }
 }

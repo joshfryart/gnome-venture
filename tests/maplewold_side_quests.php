@@ -82,7 +82,7 @@ foreach ($Q as $id => $q) {
             if (isset($sp['creature']) && !q_val('SELECT 1 FROM creatures WHERE slug = ?', [$sp['creature']])) $bad[] = "$id#$i creature";
             if ($kind === 'plant') foreach (explode('/', explode(':', $spec)[1] ?? '') as $pl) if (!q_val('SELECT 1 FROM plants WHERE slug = ?', [$pl])) $bad[] = "$id#$i plant $pl";
             if ($kind === 'act' && !isset($acts[$spec]) && $id !== 'nwe-v23-hazelmere') $bad[] = "$id#$i act $spec";
-            foreach (['from', 'to'] as $k) if (isset($sp[$k]) && !in_array(preg_replace('/\*\d+$/', '', (string)$sp[$k]), ['giver', 'stop', 'off'], true)) $bad[] = "$id#$i $k {$sp[$k]}";
+            foreach (['from', 'to', 'at'] as $k) if (isset($sp[$k]) && !in_array(preg_replace('/\*\d+$/', '', (string)$sp[$k]), ['giver', 'stop', 'off'], true) && !(str_starts_with((string)$sp[$k], 'v-') && q_val("SELECT 1 FROM locations WHERE slug = ? AND kind = 'village'", [$sp[$k]]))) $bad[] = "$id#$i $k {$sp[$k]}";
         }
         $ev = village_quest_step_eval($U(), $q, ['step' => $i, 'prog' => 0, 'alt_prog' => 0, 'state' => '', 'data' => '', 'step_at' => now()]);
         if ((int)$ev['goal'] < 1 || ($ev['button'] === '' && $ev['why'] === '' && !$ev['auto'])) $bad[] = "$id#$i cannot be done (" . json_encode($ev) . ')';
