@@ -278,6 +278,17 @@ function stop_errand_givers(array $loc): array
     return array_slice($ids, 0, $n);
 }
 
+/** Can the gnome walk to this village today: its region is open and no road on the way is shut. */
+function stop_errand_open(array $u, int $toId): bool
+{
+    require_once __DIR__ . '/destination.php';
+    require_once __DIR__ . '/mend.php';
+    $code = mend_code((int)q_val('SELECT region_id FROM locations WHERE id = ?', [$toId]));
+    if ($code === '' || !mend_region_open((int)$u['id'], $code)) return false;
+    $plan = dest_plan($u, $toId);
+    return $plan !== null && $plan['closed_at'] === null;
+}
+
 /** The villager's errand for this gnome today, or null. Fetch if there's no road to walk. */
 function stop_errand_offer(array $u, array $loc, array $folk): ?array
 {
@@ -299,7 +310,7 @@ function stop_errand_offer(array $u, array $loc, array $folk): ?array
         $at = array_search((int)$loc['id'], array_map('intval', $ids), true);
         foreach ($road['stops'] as $i => $s) {
             $d = abs($i - (int)$at);
-            if ($at !== false && $d >= 1 && $d <= 3 && $s['kind'] === 'village') $near[] = [$s, $d];
+            if ($at !== false && $d >= 1 && $d <= 3 && $s['kind'] === 'village' && (!rw_on() || stop_errand_open($u, (int)$s['id']))) $near[] = [$s, $d];
         }
     }
     if (!$near) return stop_errand_offer_fetch($loc, $h, $lvl);

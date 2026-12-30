@@ -88,3 +88,7 @@ html:has(.mnow), body:has(.mnow) { overflow: hidden; overscroll-behavior: none; 
 .hubpop .lmpanel:is(.lm-wonder, .lm-haven, .lm-delve) { background: none; border: 0; box-shadow: none; padding: 0; }
 .hubpop .lmpanel .wonderintro { margin: 0 0 8px; font-style: normal; text-align: left; }
 .hubpop .lmpanel > p { text-align: left; margin: 0 0 6px; }
+/* "Villagers" on the picture: the people under it light up and hop, so the tap is seen */
+.heremend .hubscene > .hubstreet.hlall { outline: 0; }
+.heremend .hubscene > .hubstreet.hlall .hubst { background: #ffe9a3; }
+.heremend .hubscene > .hubstreet.hlall .hubst .stn { color: #2a1a10; }
