@@ -1018,7 +1018,7 @@ function trail5_acts_html(array $u, array $exp, array $sc, array $marks): string
     $extra = $toll ? '' : sights5_trailfoot_html($u, $exp, $sc);   // a map scrap or chalk in the satchel
     $o .= $form('trail_back', '↩️', 'Go back');
     $n = substr_count($o, '<button') + substr_count($o, '<a ');
-    return '<div class="tr5-acts trailfoot c' . ($n > 6 ? 4 : min(3, $n)) . '">' . $o . '</div>' . ($extra !== '' ? '<div class="tr5-more trailfoot">' . $extra . '</div>' : '');
+    return '<div class="tr5-acts trailfoot trailui c' . ($n > 6 ? 4 : min(3, $n)) . '">' . $o . '</div>' . ($extra !== '' ? '<div class="tr5-more trailfoot">' . $extra . '</div>' : '');
 }
 
 /** The boxes that open over the page: gather, wander off, sights, and the villagers standing about. */
