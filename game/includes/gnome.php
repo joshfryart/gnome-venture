@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/stop_mark_hooks.php';   // lasting marks (behind stop_marks_open)
+require_once __DIR__ . '/levels.php';   // the curve, what each level opens, level_has()
 
 /**
  * The gnome: stats, callings, meals, gnome level and garden level.
@@ -97,9 +98,10 @@ function calling_tier(array $u): int
 {
     if (empty($u['calling']) || !isset(CALLING_TIERS[$u['calling']])) return 0;
     $lv = (int)($u['level'] ?? 1);
-    if ($lv >= (int)setting('calling_tier3_level')) $tier = 3;
-    elseif ($lv >= (int)setting('calling_tier2_level')) $tier = 2;
-    else return $lv >= (int)setting('calling_level') ? 1 : 0;
+    $at = fn(string $key, string $setting): bool => rw_on() ? level_has($u, $key) : $lv >= (int)setting($setting);
+    if ($at('calling3', 'calling_tier3_level')) $tier = 3;
+    elseif ($at('calling2', 'calling_tier2_level')) $tier = 2;
+    else return $at('calling1', 'calling_level') ? 1 : 0;
     if (setting('calling_quests') !== '1') return $tier;
     if (isset($u['calling_qt'])) $qt = (int)$u['calling_qt'];
     elseif (!empty($u['id'])) $qt = calling_qt_cached((int)$u['id']);
@@ -119,6 +121,7 @@ function calling_qt_cached(int $uid, bool $forget = false): int
 function calling_perk(array $u, string $key, int $default = 0): int
 {
     $t = calling_tier($u);
+    if ($t && rw_on()) return calling_step_perk($u, $key, $t, $default);   // some perks come a few levels after their tier
     return $t ? (int)(CALLING_TIERS[$u['calling']][$t][$key] ?? $default) : $default;
 }
 
@@ -309,17 +312,18 @@ function food_bonus(int $uid): array
 
 function xp_for_level(int $level): int
 {
+    if (rw_on()) return xp_curve_total($level);
     // gardener: L2 = 100, L3 = 300, L4 = 600 ... v0.7.64: from xp_steep_from on, each level past it needs xp_steep_percent % more
     $base = 50 * $level * ($level - 1);
     $over = max(0, $level - max(1, (int)setting('xp_steep_from')));
     return (int)round($base * (1 + $over * (int)setting('xp_steep_percent') / 100));
 }
 
-/** 3.0.02 (Josh): the top gnome level (setting max_level, default 101). Gnome XP stops at what that level needs (gnome_xp_cap). */
+/** 3.0.02 (Josh): the top gnome level (setting max_level; 100 in the app). Gnome XP stops at what that level needs (gnome_xp_cap). */
 function gnome_max_level(): int
 {
     $m = (int)setting('max_level');
-    return $m >= 2 ? $m : 101;
+    return $m >= 2 ? $m : 100;
 }
 
 /** 3.0.02: a gnome level held to the top level, for formulas that read the level (danger, action XP), so they stop growing there. */
@@ -415,7 +419,16 @@ function add_xp(int $uid, int $n, string $source = ''): ?int
         }
     }
     if ($gained > 0) hp_full($uid);   // v2.3.5: a level up heals fully
-    if ($gained > 0 && session_status() === PHP_SESSION_ACTIVE) $_SESSION['lvlup'] = ['uid' => $uid, 'lvl' => $level];   // v2.7.42: the next page plays the level-up animation (layout.php)
+    if ($gained > 0 && rw_on()) {
+        level_gifts($uid, $level - $gained, $level);
+        $full = max_energy(q_one('SELECT * FROM users WHERE id = ?', [$uid]));
+        q('UPDATE users SET energy = ? WHERE id = ? AND energy < ?', [$full, $uid, $full]);
+    }
+    if ($gained > 0 && session_status() === PHP_SESSION_ACTIVE) {   // v2.7.42: the next page plays the level-up animation (layout.php)
+        $was = $_SESSION['lvlup'] ?? null;   // two level-ups before the next page: the card shows both
+        $from = $was && (int)$was['uid'] === $uid ? min((int)($was['from'] ?? $level), $level - $gained) : $level - $gained;
+        $_SESSION['lvlup'] = ['uid' => $uid, 'lvl' => $level, 'from' => $from];
+    }
     if ($earned > 0) mentors120_after_xp($uid, $earned, $source !== '' ? $source : (string)(debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 2)[1]['function'] ?? 'other'), $level);   // v1.2.0: mentor share + graduation
     return $gained ? $level : null;
 }
@@ -451,7 +464,7 @@ function garden_max_side(array $plot): int
 function spend_stat_point(array $u, string $stat): array
 {
     if (!isset(GNOME_STATS[$stat])) return [false, 'Unknown stat.'];
-    $max = (int)setting('stat_max');
+    $max = stat_cap($u);
     if ((int)$u['stat_' . $stat] >= $max) return [false, GNOME_STATS[$stat][0] . ' is already at the maximum.'];
     $ok = q("UPDATE users SET stat_points = stat_points - 1, stat_$stat = stat_$stat + 1 WHERE id = ? AND stat_points > 0 AND stat_$stat < ?",
         [$u['id'], $max])->rowCount() === 1;
@@ -474,7 +487,8 @@ function calling_change_cost(array $u): int
 function choose_calling(array $u, string $calling): array
 {
     if (!isset(CALLINGS[$calling])) return [false, 'Unknown calling.'];
-    if ((int)$u['level'] < (int)setting('calling_level')) return [false, 'You can choose a calling at gnome level ' . setting('calling_level') . '.'];
+    if (rw_on() && !level_has($u, 'calling1')) return [false, 'You can choose a calling at level ' . level_of('calling1')[0] . '.'];
+    if (!rw_on() && (int)$u['level'] < (int)setting('calling_level')) return [false, 'You can choose a calling at gnome level ' . setting('calling_level') . '.'];
     if ($u['calling'] === $calling) return [false, 'That’s already your calling.'];
     $c = CALLINGS[$calling];
     $paid = '';
@@ -768,6 +782,7 @@ function gnome_avatar_pals(array $u, int $size = 96, bool|string $looks = false)
 {
     require_once __DIR__ . '/gnome25.php';
     $svg = gnome25_avatar($u, $size) ?: gnome_avatar($u, $size);   // v2.5.33: the 2.5D gnome wherever the avatar is shown (My Gnome, Today, nav, profile)
+    if ($size >= 30 && ($trim = level_trim($u)) !== '') $svg = gnome_with_trim($svg, $trim);
     $mkCss = '';
     if ($looks !== false && $size >= 30 && !empty($u['id']) && mark_hooks_on()) {   // A6 looks (lasting marks): true = every avatar look (profile), 'today' = the mittens only
         require_once __DIR__ . '/stop_mark_looks.php';
@@ -777,6 +792,14 @@ function gnome_avatar_pals(array $u, int $size = 96, bool|string $looks = false)
     if ($size < 30 || setting('ppal_party') !== '1') return $mkCss . $svg;
     require_once __DIR__ . '/puzzle_pals.php';
     return $mkCss . ppal_avatar($u, $size, $svg);
+}
+
+/** The gnome picture with the level's hat trim: a crown sits on the brim, the others are tucked in at the side. Both pictures have their own canvas (64 or 80 wide). */
+function gnome_with_trim(string $svg, string $trim): string
+{
+    $k = str_contains($svg, 'gnome25') ? 1.0 : 1.25;
+    [$x, $y] = $trim === 'crown' ? [31.5, 26] : [40.5, 25.5];
+    return substr($svg, 0, (int)strrpos($svg, '</svg>')) . level_trim_svg($trim, $x * $k, $y * $k, $k) . '</svg>';
 }
 
 function gnome_avatar(array $u, int $size = 96): string
