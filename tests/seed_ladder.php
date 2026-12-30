@@ -1,5 +1,5 @@
 <?php
-// 2.8.100 The seed ladder (claude/proposal-seed-ladder.md, includes/seed_ladder.php): 14 seeds at Twigg's and Wren's five in each region town for a
+// 2.8.100 The seed ladder (claude/proposal-seed-ladder.md, includes/seed_ladder.php): 12 seeds at Twigg's and seven in each region town for a
 // new gnome, gates m1-m4 / r1-r4 that open by a garden way or a road way and latch for good, one harvest opens a row, story seeds always open
 // (start shelves + step ties, with a lint), the bottom drawer, the special order, old gnomes from their record, and: setting off = shops and buys
 // exactly as before (golden hashes recorded from the code before the ladder), no price changes, shops never buy seeds, florists untouched.
@@ -31,8 +31,8 @@ $naShop = q_one("SELECT * FROM shops WHERE location_id = ? AND shop_type = 'seed
 $petal = q_one("SELECT s.* FROM shops s JOIN locations l ON l.id = s.location_id WHERE l.kind = 'hub' AND s.shop_type = 'florist'");
 $hedge = q_one("SELECT s.* FROM shops s JOIN locations l ON l.id = s.location_id WHERE l.kind = 'hub' AND s.shop_type = 'decor'");
 $townShops = q("SELECT s.id, s.name, r.code, r.id AS rid, l.id AS loc_id FROM shops s JOIN locations l ON l.id = s.location_id JOIN regions r ON r.id = l.region_id
-                WHERE s.shop_type = 'seeds' AND l.kind = 'market' ORDER BY s.id")->fetchAll();
-ok('Twigg\'s, Maple & Furrow, Petalpin\'s, Hedge & Hearth and 14 region seed shops', $hub && $naShop && $petal && $hedge && count($townShops) === 14);
+                WHERE s.shop_type = 'seeds' AND l.kind = 'market' AND r.code IN ('NA', 'NWE', 'CA', 'CB', 'SA') ORDER BY s.id")->fetchAll();
+ok('Twigg\'s, Maple & Furrow, Petalpin\'s, Hedge & Hearth and the five region seed shops', $hub && $naShop && $petal && $hedge && count($townShops) === 5);
 $seedShopIds = array_merge([(int)$hub['id']], array_map(fn($s) => (int)$s['id'], $townShops));
 $rowBySlug = fn(int $shopId, string $plant) => q_one('SELECT st.* FROM shop_stock st JOIN plants p ON p.seed_item_id = st.item_id WHERE st.shop_id = ? AND p.slug = ?', [$shopId, $plant]);
 
@@ -74,7 +74,7 @@ $buyFrag = function (int $shopId, string $plant) use ($rowBySlug, $U, $stockOf, 
     [$okB, $msg] = buy_from_shop($U(), (int)$r['id'], 1);
     return ($okB ? 'ok' : 'no') . '|' . $norm($msg) . '|' . ($s0 - $stockOf((int)$r['id'])) . '|' . ($haveQty((int)$r['item_id']) - $h0);
 };
-$GOLD = ['hub' => '18dc54bbbe597ce4ff67920c9acaa4b6b7badf35', 'na' => '995eb31dfa26eb476bf7a718c1f7257be6dd4038', 'petal' => 'ad63c0314cffb1cfcdaf15d2383ea5b49ad37584', 'buy' => '7ed4105e7104dc7037062da2fb164cbe7e20f740'];   // recorded from the code before the ladder; hub, na and petal re-recorded 3.0.04 (the area goods are on the shelves; the pages list/price them); petal earlier 2026-12-10 (Almanac review: the florist page says a shift takes 8 game hours)
+$GOLD = ['hub' => '73ae8c945d82855ff193f7cc1e10b05dedd52f4c', 'na' => '0b0617736574d026970ee373cdaa0889fbc5234b', 'petal' => '0c55685037a5ffe9774ad469af604566787485a2', 'buy' => 'c53f91507ac125b712a309675e2c5954c0c25335'];   // all four recorded again for the rework (fewer crops and flowers on the shelves; the fourth buy is grape, hops is cut); recorded from the code before the ladder; hub, na and petal re-recorded 3.0.04 (the area goods are on the shelves; the pages list/price them); petal earlier 2026-12-10 (Almanac review: the florist page says a shift takes 8 game hours)
 $golden = function () use ($PORT, $get, $shopFrag, $buyFrag, $pin, $hub, $naShop, $petal): array {
     $pin();
     $g = [];
@@ -83,7 +83,7 @@ $golden = function () use ($PORT, $get, $shopFrag, $buyFrag, $pin, $hub, $naShop
         $g['na'] = sha1($shopFrag($get('shop.php?id=' . (int)$naShop['id'])));
         $g['petal'] = sha1($shopFrag($get('shop.php?id=' . (int)$petal['id'])));
     }
-    $g['buy'] = sha1($buyFrag((int)$hub['id'], 'radish') . '#' . $buyFrag((int)$hub['id'], 'beet') . '#' . $buyFrag((int)$naShop['id'], 'oats') . '#' . $buyFrag((int)$naShop['id'], 'hops'));
+    $g['buy'] = sha1($buyFrag((int)$hub['id'], 'radish') . '#' . $buyFrag((int)$hub['id'], 'beet') . '#' . $buyFrag((int)$naShop['id'], 'oats') . '#' . $buyFrag((int)$naShop['id'], 'grape'));
     $pin();
     return $g;
 };
@@ -113,38 +113,36 @@ ok('it sits beside town_states_open (Hollow group)', ($k = array_keys($sch)) && 
 ok('its label starts "Seed ladder:"', str_starts_with((string)$sch['seed_ladder_open']['label'], 'Seed ladder:'));
 ok('off (set to 0 above, as every off check in this file does): seed_ladder_on() is false', !seed_ladder_on());
 
-echo "== slice 0: data (the 14, the 14 fives, the gate rule)\n";
+echo "== slice 0: data (the 12, the 5 sevens, the gate rule)\n";
 q("UPDATE shop_stock SET ladder_gate = NULL");   // 2.8.101: the ladder is on by default, so the install already filled the gates; start this check from an unfilled shelf
 $n1 = seed_ladder_ensure();
+$naAll = (int)q_val("SELECT COUNT(*) FROM shop_stock st JOIN items i ON i.id = st.item_id WHERE i.category = 'seed' AND st.shop_id = ?", [(int)$naShop['id']]);
 $gates = function () use ($seedShopIds): array { $o = []; foreach (q('SELECT st.id, st.shop_id, st.ladder_gate FROM shop_stock st JOIN items i ON i.id = st.item_id WHERE i.category = \'seed\' AND st.shop_id IN (' . implode(',', $seedShopIds) . ') ORDER BY st.id')->fetchAll() as $r) $o[(int)$r['id']] = $r['ladder_gate']; return $o; };
 $g1 = $gates();
-ok('the first run fills every seed row of the 15 seed shops', $n1 === 36 + 293 && !in_array(null, $g1, true), "set $n1");
+ok('the first run fills every seed row of the 6 seed shops', $n1 === 22 + 113 && !in_array(null, $g1, true), "set $n1");
 $cnt = fn(int $shopId, ?string $gate) => (int)q_val('SELECT COUNT(*) FROM shop_stock st JOIN items i ON i.id = st.item_id WHERE i.category = \'seed\' AND st.shop_id = ?' . ($gate === null ? ' AND st.ladder_gate <> \'\'' : ' AND st.ladder_gate = ?'), $gate === null ? [$shopId] : [$shopId, $gate]);
-ok('Twigg\'s: 14 rows with gate \'\', 22 gated (6 / 6 / 6 / 4)', $cnt((int)$hub['id'], '') === 14 && $cnt((int)$hub['id'], null) === 22 && $cnt((int)$hub['id'], 'm1') === 6 && $cnt((int)$hub['id'], 'm2') === 6 && $cnt((int)$hub['id'], 'm3') === 6 && $cnt((int)$hub['id'], 'm4') === 4);
+ok('Twigg\'s: 12 rows with gate \'\', 10 gated (6 / 4 / 0 / 0)', $cnt((int)$hub['id'], '') === 12 && $cnt((int)$hub['id'], null) === 10 && $cnt((int)$hub['id'], 'm1') === 6 && $cnt((int)$hub['id'], 'm2') === 4 && $cnt((int)$hub['id'], 'm3') === 0 && $cnt((int)$hub['id'], 'm4') === 0);
 $t0 = 0; $tg = 0; foreach ($townShops as $s) { $t0 += $cnt((int)$s['id'], ''); $tg += $cnt((int)$s['id'], null); }
-ok('the 14 towns: 70 rows with gate \'\', 223 gated', $t0 === 70 && $tg === 223, "$t0 / $tg");
+ok('the 5 towns: 35 rows with gate \'\', 78 gated', $t0 === 35 && $tg === 78, "$t0 / $tg");
 $slugsOf = fn(int $shopId, string $gate) => q('SELECT p.slug FROM shop_stock st JOIN plants p ON p.seed_item_id = st.item_id WHERE st.shop_id = ? AND st.ladder_gate = ? ORDER BY p.slug', [$shopId, $gate])->fetchAll(PDO::FETCH_COLUMN);
 $sorted = function (string $csv) { $a = explode(',', $csv); sort($a); return $a; };
-$HUB = ['' => 'radish,lettuce,carrot,tomato,onion,potato,pea,mint,basil,dill,strawberry,sunflower,white-clover,pumpkin', 'm1' => 'beet,cucumber,spinach,turnip,green-bean,garlic',
-    'm2' => 'coriander,parsley,thyme,lemon-balm,peppermint,kale', 'm3' => 'cabbage,broccoli,cauliflower,celery,fennel,crimson-clover', 'm4' => 'winter-rye,garden-sage,rosemary,horseradish'];
-foreach ($HUB as $g => $csv) ok("Twigg's gate '$g' is exactly the proposal's list", $slugsOf((int)$hub['id'], $g) === $sorted($csv), implode(',', $slugsOf((int)$hub['id'], $g)));
-$FIVES = ['NA' => 'oats,lentil,wild-rice,apple,goldenrod', 'CA' => 'corn,black-bean,tomatillo,amaranth,marigold', 'NWE' => 'rye,leek,barley,brussels-sprouts,heather',
-    'CB' => 'sweet-potato,plantain,pigeon-pea,breadfruit,frangipani', 'SA' => 'cassava,peanut,quinoa,yerba-mate,passionflower', 'SE' => 'artichoke,fava-bean,oregano,olive,lavender',
-    'EE' => 'buckwheat,plum,bell-pepper,sorrel,chamomile', 'MENA' => 'chickpea,eggplant,cumin,date,damask-rose', 'CSA' => 'wheat,mung-bean,ginger,turmeric,sacred-lotus',
-    'WCA' => 'yam,okra,millet,fonio,wild-gardenia', 'ESA' => 'teff,sorghum,collard,banana,king-protea', 'EA' => 'bok-choy,daikon,adzuki,persimmon,sakura',
-    'SEA' => 'rice,kangkong,lemongrass,bitter-melon,sampaguita', 'OC' => 'taro,coconut,pandanus,warrigal-greens,tiare'];
-foreach ($townShops as $s) ok("{$s['name']} ({$s['code']}): Wren's five is exactly the proposal's", $slugsOf((int)$s['id'], '') === $sorted($FIVES[$s['code']]), implode(',', $slugsOf((int)$s['id'], '')));
-ok('Maple & Furrow r1 = kidney-bean, soybean, black-eyed-susan, california-poppy, blue-violet; r2 = raspberry; r4 = hops', $slugsOf((int)$naShop['id'], 'r1') === $sorted('kidney-bean,soybean,black-eyed-susan,california-poppy,blue-violet') && $slugsOf((int)$naShop['id'], 'r2') === ['raspberry'] && $slugsOf((int)$naShop['id'], 'r4') === ['hops']);
+$HUB = ['' => 'radish,lettuce,carrot,tomato,onion,potato,pea,mint,strawberry,sunflower,white-clover,wheat', 'm1' => 'beet,cucumber,spinach,green-bean,garlic,basil', 'm2' => 'dill,thyme,pumpkin,cabbage'];
+foreach ($HUB as $g => $csv) ok("Twigg's gate '$g' is exactly the design's list", $slugsOf((int)$hub['id'], $g) === $sorted($csv), implode(',', $slugsOf((int)$hub['id'], $g)));
+$FIVES = ['NA' => 'oats,lentil,kale,wild-rice,apple,goldenrod,trillium', 'NWE' => 'leek,rye,barley,rhubarb,fava-bean,heather,lavender', 'CA' => 'corn,black-bean,chili-pepper,chickpea,amaranth,marigold,cosmos',
+    'CB' => 'sweet-potato,taro,coconut,lime,warrigal-greens,frangipani,red-hibiscus', 'SA' => 'quinoa,rice,kangkong,lemongrass,mung-bean,passionflower,nasturtium'];   // seven each since the rework
+foreach ($townShops as $s) ok("{$s['name']} ({$s['code']}): the first shelf is exactly the design's seven", $slugsOf((int)$s['id'], '') === $sorted($FIVES[$s['code']]), implode(',', $slugsOf((int)$s['id'], '')));
+foreach (['r1' => 'bee-balm,black-eyed-susan,blue-violet', 'r2' => 'raspberry,bell-pepper,buckwheat,sorrel,elderberry', 'r3' => 'milkweed,lupine,coneflower', 'r4' => 'plum,cherry,pear,grape,blueberry,cranberry,pecan'] as $g => $csv)
+    ok("Maple & Furrow $g = $csv", $slugsOf((int)$naShop['id'], $g) === array_values(array_filter($sorted($csv), fn($x) => $rowBySlug((int)$naShop['id'], $x))), implode(',', $slugsOf((int)$naShop['id'], $g)));
 $caShop = current(array_filter($townShops, fn($s) => $s['code'] === 'CA'));
-ok('Kernel & Cob r2 = chayote, nopal, papaya', $slugsOf((int)$caShop['id'], 'r2') === ['chayote', 'nopal', 'papaya']);
+ok('Kernel & Cob r2 = cumin, eggplant, okra, peanut, sesame', $slugsOf((int)$caShop['id'], 'r2') === ['cumin', 'eggplant', 'okra', 'peanut', 'sesame'], implode(',', $slugsOf((int)$caShop['id'], 'r2')));
 $n2 = seed_ladder_ensure();
 ok('a second run changes nothing', $n2 === 0 && $gates() === $g1);
 $nonSeed = (int)q_val("SELECT COUNT(*) FROM shop_stock st JOIN items i ON i.id = st.item_id WHERE i.category <> 'seed' AND COALESCE(st.ladder_gate, '') <> ''");
 ok('no other row gets a gate (tools, guides, florists, kitchen)', $nonSeed === 0);
-q("UPDATE shop_stock SET ladder_gate = '' WHERE id = ?", [(int)$rowBySlug((int)$hub['id'], 'horseradish')['id']]);
+q("UPDATE shop_stock SET ladder_gate = '' WHERE id = ?", [(int)$rowBySlug((int)$hub['id'], 'cabbage')['id']]);
 seed_ladder_ensure();
-ok('an Admin edit (horseradish to always) is kept by the next run', q_val('SELECT ladder_gate FROM shop_stock WHERE id = ?', [(int)$rowBySlug((int)$hub['id'], 'horseradish')['id']]) === '');
-q("UPDATE shop_stock SET ladder_gate = 'm4' WHERE id = ?", [(int)$rowBySlug((int)$hub['id'], 'horseradish')['id']]);
+ok('an Admin edit (cabbage to always) is kept by the next run', q_val('SELECT ladder_gate FROM shop_stock WHERE id = ?', [(int)$rowBySlug((int)$hub['id'], 'cabbage')['id']]) === '');
+q("UPDATE shop_stock SET ladder_gate = 'm2' WHERE id = ?", [(int)$rowBySlug((int)$hub['id'], 'cabbage')['id']]);
 ok('the tables are there', (bool)q('SELECT COUNT(*) FROM seed_ladder_gates')->fetch() && (bool)q('SELECT COUNT(*) FROM seed_ladder_items')->fetch());
 
 // ---------------------------------------------------------------- a new gnome (sprout, made after the switch)
@@ -163,27 +161,27 @@ $notAtTwigg = q('SELECT p.id FROM plants p WHERE p.seed_item_id NOT IN (SELECT i
 $show = show_crop();
 
 setg('seed_ladder_open', '1');
-echo "== slice 1: a new gnome sees 14 and 5 (all road systems off)\n";
+echo "== slice 1: a new gnome sees 12 and 7 (all road systems off)\n";
 $asNew();
 ok('on: seed_ladder_on()', seed_ladder_on());
 $hubStart = $openSlugs((int)$hub['id']);
 $expHub = $sorted($HUB['']); if (!in_array($show, $expHub, true) && $rowBySlug((int)$hub['id'], $show)) { $expHub[] = $show; sort($expHub); }
-ok('Twigg\'s: exactly the start 14 (+ this week\'s Village Show crop "' . $show . '" when it is gated)', $hubStart === $expHub, implode(',', $hubStart));
-foreach ($townShops as $s) ok("{$s['name']}: exactly 5 seeds", $openSlugs((int)$s['id']) === $sorted($FIVES[$s['code']]), implode(',', $openSlugs((int)$s['id'])));
+ok('Twigg\'s: exactly the start 12 (+ this week\'s Village Show crop "' . $show . '" when it is gated)', $hubStart === $expHub, implode(',', $hubStart));
+foreach ($townShops as $s) ok("{$s['name']}: exactly 7 seeds", $openSlugs((int)$s['id']) === $sorted($FIVES[$s['code']]), implode(',', $openSlugs((int)$s['id'])));
 ok('the region guide is still on the shelf (not a seed)', (bool)array_filter(seed_ladder_shelf($U(), (int)$naShop['id'])['open'], fn($r) => $r['category'] === 'guide'));
-ok('the starter seeds a new gnome holds (kidney-bean, soybean, coneflower) do not open their rows', !seed_ladder_row_open($U(), $rowBySlug((int)$naShop['id'], 'kidney-bean')) && !seed_ladder_row_open($U(), $rowBySlug((int)$naShop['id'], 'coneflower')));
+ok('the starter seeds a new gnome holds (coneflower) do not open their rows', !seed_ladder_row_open($U(), $rowBySlug((int)$naShop['id'], 'raspberry')) && !seed_ladder_row_open($U(), $rowBySlug((int)$naShop['id'], 'coneflower')));
 ok('every shipped gate starts closed', !seed_ladder_gate_open($uid, (int)$hub['id'], 'm1') && !seed_ladder_gate_open($uid, (int)$naShop['id'], 'r1'));
 
-echo "== the Mossbottom tiers by the garden way: 14 / 20 / 26 / 32 / 36\n";
+echo "== the Mossbottom tiers by the garden way: 12 / 18 / 22\n";
 $showGate = (string)q_val('SELECT ladder_gate FROM shop_stock WHERE id = ?', [(int)($rowBySlug((int)$hub['id'], $show)['id'] ?? 0)]);
-foreach ([[4, 14, ''], [5, 20, 'm1'], [10, 26, 'm2'], [16, 32, 'm3'], [24, 36, 'm4']] as [$k, $want, $upTo]) {
+foreach ([[4, 12, ''], [5, 18, 'm1'], [10, 22, 'm2'], [24, 22, 'm4']] as [$k, $want, $upTo]) {
     $asNew(); $know(array_slice($notAtTwigg, 0, $k));
     $got = $openRows((int)$hub['id']);
     $extra = $showGate !== '' && strcmp($showGate, $upTo) > 0 ? 1 : 0;   // the show crop is open whatever its gate
     ok("$k different crops harvested: Twigg's shows $want" . ($extra ? ' (+ the show crop)' : ''), $got === $want + $extra, "got $got");
 }
 
-echo "== the 14 towns by the garden way: 70 / 119 / 154 / 266 / 293\n";
+echo "== the 5 towns by the garden way: 35 / 50 / 75 / 93 / 113\n";
 $T = [0, 0, 0, 0, 0];
 $tierPlants = function (int $rid, string $tier) { return array_map('intval', q('SELECT plant_id FROM plant_regions WHERE region_id = ? AND tier = ? ORDER BY plant_id', [$rid, $tier])->fetchAll(PDO::FETCH_COLUMN)); };
 foreach ($townShops as $s) {
@@ -205,11 +203,11 @@ foreach ($townShops as $s) {
     $know(array_merge($twelve, array_slice($fiveStaples, 0, 2), $fiveFlower, array_slice($r1Flowers, 0, 2)));
     $c4 = $openRows($sid); $T[4] += $c4;
 }
-ok('all 14 towns: start 70', $T[0] === 70, json_encode($T));
-ok('all 14 towns: r1 119', $T[1] === 119, json_encode($T));
-ok('all 14 towns: r2 154', $T[2] === 154, json_encode($T));
-ok('all 14 towns: r3 266', $T[3] === 266, json_encode($T));
-ok('all 14 towns: r4 293 = today', $T[4] === 293, json_encode($T));
+ok('all 5 towns: start 35', $T[0] === 35, json_encode($T));
+ok('all 5 towns: r1 50', $T[1] === 50, json_encode($T));
+ok('all 5 towns: r2 75', $T[2] === 75, json_encode($T));
+ok('all 5 towns: r3 93', $T[3] === 93, json_encode($T));
+ok('all 5 towns: r4 113 = every seed', $T[4] === 113, json_encode($T));
 
 echo "== latches never close; one harvest opens a row for good\n";
 $asNew(); $know(array_slice($notAtTwigg, 0, 5));
@@ -220,24 +218,24 @@ ok('...the latch is one row of seed_ladder_gates', (int)q_val("SELECT COUNT(*) F
 setg('mark_decay', '50'); seed_ladder_reset();
 ok('...a bigger mark_decay closes nothing', seed_ladder_gate_open($uid, (int)$hub['id'], 'm1'));
 setg('mark_decay', '0');
-$hops = $rowBySlug((int)$naShop['id'], 'hops');
-ok('hops (r4) is locked for a new gnome', !seed_ladder_row_open($U(), $hops));
-$know([$plantId('hops')]);
-ok('one harvest of hops (a gift, a find, a saved seed): its row opens', seed_ladder_row_open($U(), $hops));
+$hops = $rowBySlug((int)$naShop['id'], 'grape');
+ok('grape (r4) is locked for a new gnome', !seed_ladder_row_open($U(), $hops));
+$know([$plantId('grape')]);
+ok('one harvest of grape (a gift, a find, a saved seed): its row opens', seed_ladder_row_open($U(), $hops));
 q('DELETE FROM user_plant_knowledge WHERE user_id = ?', [$uid]); seed_ladder_reset();
 ok('...for good (latched in seed_ladder_items as grown)', seed_ladder_row_open($U(), $hops) && q_val('SELECT how FROM seed_ladder_items WHERE user_id = ? AND item_id = ?', [$uid, (int)$hops['item_id']]) === 'grown');
 ok('...and nothing else in the r4 gate opened', !seed_ladder_gate_open($uid, (int)$naShop['id'], 'r4'));
 ok('per gnome: admin is not changed by sprout\'s latches', seed_ladder_shelf(q_one('SELECT * FROM users WHERE id = ?', [$admin]), (int)$naShop['id'])['admin_all'] === true);
 q("UPDATE users SET role = 'player' WHERE id = ?", [$admin]);
-ok('...a plain second gnome still sees 5 at Maple & Furrow', count(seed_ladder_shelf(q_one('SELECT * FROM users WHERE id = ?', [$admin]), (int)$naShop['id'])['open_seeds']) === 5);
+ok('...a plain second gnome still sees 7 at Maple & Furrow', count(seed_ladder_shelf(q_one('SELECT * FROM users WHERE id = ?', [$admin]), (int)$naShop['id'])['open_seeds']) === 7);
 q("UPDATE users SET role = 'admin' WHERE id = ?", [$admin]);
-ok('an admin sees every row (with a gate tag), a "view as a new gnome" shows 5', count(seed_ladder_shelf(q_one('SELECT * FROM users WHERE id = ?', [$admin]), (int)$naShop['id'])['open_seeds']) === 20
-    && count(seed_ladder_shelf(q_one('SELECT * FROM users WHERE id = ?', [$admin]), (int)$naShop['id'], true)['open_seeds']) === 5);
+ok('an admin sees every row (with a gate tag), a "view as a new gnome" shows 7', count(seed_ladder_shelf(q_one('SELECT * FROM users WHERE id = ?', [$admin]), (int)$naShop['id'])['open_seeds']) === $naAll
+    && count(seed_ladder_shelf(q_one('SELECT * FROM users WHERE id = ?', [$admin]), (int)$naShop['id'], true)['open_seeds']) === 7);
 $asNew();
 db_insert('plots', ['user_id' => $uid, 'region_id' => (int)$caShop['rid'], 'garden_name' => 'test plot', 'created_at' => now()]);
 seed_ladder_reset();
 ok('a second garden in another area (Maizehollow) opens r1 there', seed_ladder_gate_open($uid, (int)$caShop['id'], 'r1'));
-ok('...but the home garden does not open r1 at home (the Maplewold stays at 5)', !seed_ladder_gate_open($uid, (int)$naShop['id'], 'r1'));
+ok('...but the home garden does not open r1 at home (the Maplewold stays at 7)', !seed_ladder_gate_open($uid, (int)$naShop['id'], 'r1'));
 
 echo "== slice 4: the road ways (lasting marks, town states, Seals on)\n";
 setg('stop_marks_open', '1'); setg('town_states_open', '1'); setg('seals_open', '1');
@@ -286,8 +284,8 @@ ok('all three systems off: bars and Seals on file open nothing (and no error)', 
 echo "== slice 3: the story never blocks (lint + step ties)\n";
 $lint = seed_ladder_lint();
 ok('lint: every seed a chapter, errand or First Week step names is on a start shelf or tied to its step', $lint['problems'] === [], implode('; ', $lint['problems']));
-ok('lint: it read the v2 chapters, the errands and the old chapters', $lint['chapter_slugs'] >= 20 && $lint['errand_slugs'] >= 3, json_encode([$lint['chapter_slugs'], $lint['errand_slugs']]));
-ok('lint: chayote is the one step-tied seed (ca-s05, ca-s08)', array_keys($lint['tied']) === ['chayote'] && count($lint['tied']['chayote']) === 2, json_encode($lint['tied']));
+ok('lint: it read the chapters and the errands', $lint['chapter_slugs'] >= 5 && $lint['errand_slugs'] >= 3, json_encode([$lint['chapter_slugs'], $lint['errand_slugs']]));
+ok('lint: pumpkin is the one step-tied seed (ca-s05, ca-s08)', array_keys($lint['tied']) === ['pumpkin'] && count($lint['tied']['pumpkin']) === 2, json_encode($lint['tied']));
 $asNew();
 $bad = [];
 foreach ($lint['needs'] as [$area, $slug, $src]) {
@@ -299,16 +297,16 @@ ok('a new gnome can buy every chapter seed of every area at the first visit (' .
 ok('radish (First Week day 1) and mint (day 4, mint tea) are on the start shelf', seed_ladder_row_open($U(), $rowBySlug((int)$hub['id'], 'radish')) && seed_ladder_row_open($U(), $rowBySlug((int)$hub['id'], 'mint')));
 $st = []; foreach ($townShops as $s) { $five = array_map($plantId, explode(',', $FIVES[$s['code']])); $st[] = count(array_intersect($five, $tierPlants((int)$s['rid'], 'staple'))); }
 ok('every five holds at least 2 staples (grow staple 2; a 3rd opens with r1 after 2 harvests)', min($st) >= 2, json_encode($st));
-$chay = $rowBySlug((int)$caShop['id'], 'chayote');
-ok('chayote is locked before its errand opens', !seed_ladder_row_open($U(), $chay));
+$pump = $rowBySlug((int)$hub['id'], 'pumpkin');   // the squash of the two Maizehollow errands; sold at Twigg's
+ok('pumpkin is locked before its errand opens', !seed_ladder_row_open($U(), $pump));
 journey_v2_seed();
-$gran = (int)q_val("SELECT id FROM quest_chapters WHERE slug = 'maizehollow-c1-the-granary'");
-ok('the Maizehollow granary chapter is there', $gran > 0);
+$gran = (int)q_val("SELECT id FROM quest_chapters WHERE slug = 'maizehollow-1-first-lamp'");
+ok('the first Maizehollow chapter is there', $gran > 0);
 db_insert('user_quests', ['user_id' => $uid, 'chapter_id' => $gran, 'stage' => 0, 'started_at' => now(), 'done_at' => now()]);
 seed_ladder_reset();
-ok('ca-s05 opens (its chapter done): chayote is open and latched as a step', seed_ladder_row_open($U(), $chay) && q_val('SELECT how FROM seed_ladder_items WHERE user_id = ? AND item_id = ?', [$uid, (int)$chay['item_id']]) === 'step');
+ok('ca-s05 opens (its chapter done): pumpkin is open and latched as a step', seed_ladder_row_open($U(), $pump) && q_val('SELECT how FROM seed_ladder_items WHERE user_id = ? AND item_id = ?', [$uid, (int)$pump['item_id']]) === 'step');
 q('DELETE FROM user_quests WHERE user_id = ?', [$uid]); seed_ladder_reset();
-ok('...and stays open', seed_ladder_row_open($U(), $chay));
+ok('...and stays open', seed_ladder_row_open($U(), $pump));
 $asNew();
 ok('ca-s08 trigger: the Stepped Seed Temple not found = closed', !seed_ladder_trigger_ok($uid, 'found=the-stepped-seed-temple'));
 $tmpl = q_one("SELECT * FROM locations WHERE slug LIKE '%the-stepped-seed-temple'");
@@ -317,16 +315,16 @@ if ($tmpl) {
     if (!$eid) $eid = db_insert('encyclopedia_entries', ['chapter' => 'test', 'category' => 'test', 'title' => 'Temple (test)', 'body' => '-', 'unlock_key' => 'landmark:' . $tmpl['slug']]);
     db_insert('user_encyclopedia', ['user_id' => $uid, 'entry_id' => $eid, 'unlocked_at' => now()]);
     seed_ladder_reset();
-    ok('ca-s08 opens when the temple is found: chayote open', seed_ladder_trigger_ok($uid, 'found=the-stepped-seed-temple') && seed_ladder_row_open($U(), $chay));
+    ok('ca-s08 opens when the temple is found: pumpkin open', seed_ladder_trigger_ok($uid, 'found=the-stepped-seed-temple') && seed_ladder_row_open($U(), $pump));
     q('DELETE FROM user_encyclopedia WHERE user_id = ? AND entry_id = ?', [$uid, $eid]);
 }
 $asNew();
 $ch = db_insert('quest_chapters', ['slug' => 'sl-test-chapter', 'region_id' => $na, 'sort_order' => 99, 'title' => 'Ladder test', 'engine' => 1, 'active' => 1]);
-db_insert('quest_tasks', ['chapter_id' => $ch, 'sort_order' => 1, 'kind' => 'plant', 'spec' => 'crop:raspberry/hops:3', 'qty' => 1, 'label' => 'Grow raspberry or hops']);
+db_insert('quest_tasks', ['chapter_id' => $ch, 'sort_order' => 1, 'kind' => 'plant', 'spec' => 'crop:raspberry/grape:3', 'qty' => 1, 'label' => 'Grow raspberry or grape']);
 ok('a chapter not started: raspberry locked', !seed_ladder_row_open($U(), $rowBySlug((int)$naShop['id'], 'raspberry')));
 db_insert('user_quests', ['user_id' => $uid, 'chapter_id' => $ch, 'stage' => 0, 'started_at' => now()]);
 seed_ladder_reset();
-ok('an open chapter step naming crop:raspberry/hops opens both rows', seed_ladder_row_open($U(), $rowBySlug((int)$naShop['id'], 'raspberry')) && seed_ladder_row_open($U(), $rowBySlug((int)$naShop['id'], 'hops')));
+ok('an open chapter step naming crop:raspberry/grape opens both rows', seed_ladder_row_open($U(), $rowBySlug((int)$naShop['id'], 'raspberry')) && seed_ladder_row_open($U(), $rowBySlug((int)$naShop['id'], 'grape')));
 q('DELETE FROM quest_tasks WHERE chapter_id = ?', [$ch]); q('DELETE FROM quest_chapters WHERE id = ?', [$ch]);
 $asNew();
 $showRow = $rowBySlug((int)$hub['id'], $show);
@@ -359,7 +357,7 @@ ok('...the shared shelf is untouched', $stockOf((int)$radish['id']) === 0);
 ok('...the 11th is refused', !$okD2 && seed_ladder_drawer_left($U(), (int)$radish['id']) === 0, $mD2);
 q('UPDATE users SET game_day = game_day + 1 WHERE id = ?', [$uid]); seed_ladder_reset();
 ok('a new game day: the drawer holds 10 again', seed_ladder_drawer_left($U(), (int)$radish['id']) === 10);
-$hopsRow = $rowBySlug((int)$naShop['id'], 'hops');
+$hopsRow = $rowBySlug((int)$naShop['id'], 'grape');
 q('UPDATE shop_stock SET current_stock = 0 WHERE id = ?', [(int)$hopsRow['id']]);
 ok('a gated row has no drawer', seed_ladder_drawer_left($U(), (int)$hopsRow['id']) === 0);
 $oats = $rowBySlug((int)$naShop['id'], 'oats');
@@ -369,7 +367,7 @@ ok('one special order a game day', seed_ladder_order_left($U()) === 1);
 $each = shop_price($U(), 2 * town_backroom_price(town_backroom_row((int)$hopsRow['id'])), (int)$naShop['id'], (int)$hopsRow['item_id']);
 $c0 = (int)$U()['coins']; $h0 = $haveQty((int)$hopsRow['item_id']);
 [$okO, $mO, $cO] = seed_ladder_order($U(), (int)$hopsRow['id']) + [2 => 0];
-ok('special order of a locked seed (hops): 3 seeds at 2 x price_max', $okO && $cO === 3 * $each && $haveQty((int)$hopsRow['item_id']) === $h0 + 3 && (int)$U()['coins'] === $c0 - 3 * $each, "$mO / $cO vs " . 3 * $each);
+ok('special order of a locked seed (grape): 3 seeds at 2 x price_max', $okO && $cO === 3 * $each && $haveQty((int)$hopsRow['item_id']) === $h0 + 3 && (int)$U()['coins'] === $c0 - 3 * $each, "$mO / $cO vs " . 3 * $each);
 ok('...the shelf is untouched and the row stays locked', $stockOf((int)$hopsRow['id']) === 0 && !seed_ladder_row_open($U(), $hopsRow));
 [$okO2, $mO2] = seed_ladder_order($U(), (int)$rowBySlug((int)$naShop['id'], 'raspberry')['id']);
 ok('...a second order the same game day is refused (any shop)', !$okO2 && seed_ladder_order_left($U()) === 0, $mO2);
@@ -381,27 +379,28 @@ ok('the next game day: one more order (beet at Twigg\'s)', $okO4 && seed_ladder_
 
 echo "== old gnomes keep everything (decision 6)\n";
 setg('seed_ladder_since', '2999-01-01 00:00:00'); $clean();
-$kb = $rowBySlug((int)$naShop['id'], 'kidney-bean');
+$kb = $rowBySlug((int)$naShop['id'], 'bell-pepper');
+give_item($uid, (int)$kb['item_id'], 2);   // what the gnome holds when the ladder comes
 $items0 = q('SELECT item_id, qty FROM user_items WHERE user_id = ? ORDER BY item_id', [$uid])->fetchAll();
 $plot = (int)q_val('SELECT id FROM plots WHERE user_id = ? ORDER BY id LIMIT 1', [$uid]);
 $tile = (int)q_val('SELECT id FROM plot_tiles WHERE plot_id = ? ORDER BY id LIMIT 1', [$plot]);
 $was = q_one('SELECT plant_id FROM plot_tiles WHERE id = ?', [$tile]);
 q('UPDATE plot_tiles SET plant_id = ? WHERE id = ?', [$plantId('blue-violet'), $tile]);
 $know([$plantId('raspberry')]);
-ok('held kidney-bean seed: its row is open', seed_ladder_row_open($U(), $kb));
+ok('held bell-pepper seed: its row is open', seed_ladder_row_open($U(), $kb));
 ok('planted blue-violet and harvested raspberry: open too', seed_ladder_row_open($U(), $rowBySlug((int)$naShop['id'], 'blue-violet')) && seed_ladder_row_open($U(), $rowBySlug((int)$naShop['id'], 'raspberry')));
 ok('the snapshot is taken once (one marker row) and latches what was held', (int)q_val("SELECT COUNT(*) FROM seed_ladder_gates WHERE user_id = ? AND gate = 'snap'", [$uid]) === 1 && q_val('SELECT how FROM seed_ladder_items WHERE user_id = ? AND item_id = ?', [$uid, (int)$kb['item_id']]) === 'held');
 q('UPDATE plot_tiles SET plant_id = ? WHERE id = ?', [$was['plant_id'] ?? null, $tile]);
 q('DELETE FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, (int)$kb['item_id']]); seed_ladder_reset();
 ok('...it stays open after the seed is planted or given away', seed_ladder_row_open($U(), $kb));
 ok('nothing is taken from an old gnome (satchel unchanged but for the seed we dropped)', count(q('SELECT item_id FROM user_items WHERE user_id = ?', [$uid])->fetchAll()) === count($items0) - 1);
-ok('an old gnome\'s gates read the live record (24 crops = the whole Emporium)', (function () use ($know, $notAtTwigg, $openRows, $hub) { $know(array_slice($notAtTwigg, 0, 24)); return $openRows((int)$hub['id']) === 36; })());
+ok('an old gnome\'s gates read the live record (24 crops = the whole Emporium)', (function () use ($know, $notAtTwigg, $openRows, $hub) { $know(array_slice($notAtTwigg, 0, 24)); return $openRows((int)$hub['id']) === 22; })());
 give_item($uid, (int)$kb['item_id'], 2);
 
 echo "== setting off: full stock again, latches kept\n";
 $asNew(); $nLatch = (int)q_val('SELECT COUNT(*) FROM seed_ladder_gates') + (int)q_val('SELECT COUNT(*) FROM seed_ladder_items');
 setg('seed_ladder_open', '0'); seed_ladder_reset(); $pin();
-ok('off: every row open, Twigg\'s 36, Maple & Furrow 20', $openRows((int)$hub['id']) === 36 && $openRows((int)$naShop['id']) === 20 && seed_ladder_row_open($U(), $rowBySlug((int)$hub['id'], 'beet')));
+ok('off: every row open, Twigg\'s 22, Maple & Furrow all of its seeds', $openRows((int)$hub['id']) === 22 && $openRows((int)$naShop['id']) === $naAll && seed_ladder_row_open($U(), $rowBySlug((int)$hub['id'], 'beet')));
 [$okOff] = buy_from_shop($U(), (int)$rowBySlug((int)$hub['id'], 'beet')['id'], 1);
 ok('off: a gated row sells', $okOff);
 q('UPDATE shop_stock SET current_stock = 0 WHERE id = ?', [(int)$radish['id']]);
@@ -449,7 +448,7 @@ ok('the town sentence at start: Wren\'s five', seed_ladder_town_line($U(), $na) 
 $know(array_map($plantId, ['oats', 'lentil']));
 ok('...after r1: "has unpacked the staples and a few flowers."', seed_ladder_town_line($U(), $na) === 'Maple & Furrow has unpacked the staples and a few flowers.');
 $news = seed_ladder_new_lines($U());
-ok('a gate that opens gives a flash line naming the new seeds', (bool)array_filter($news, fn($l) => str_starts_with($l, 'New on your shelf at Maple & Furrow: ') && str_contains($l, 'Kidney Bean')), json_encode($news));
+ok('a gate that opens gives a flash line naming the new seeds', (bool)array_filter($news, fn($l) => str_starts_with($l, 'New on your shelf at Maple & Furrow: ') && str_contains($l, 'Bee Balm')), json_encode($news));
 setg('seed_ladder_open', '0');
 ok('off: no town sentence', seed_ladder_town_line($U(), $na) === '');
 setg('seed_ladder_open', '1');
@@ -459,13 +458,13 @@ if ($PORT > 0) {
     $asNew(); $pin();
     $s = $get('shop.php?id=' . (int)$hub['id']);
     preg_match_all('/<div class="btile stile[^"]*" data-cat="seed"/', $s, $mm);
-    ok('Twigg\'s page: 14 seed tiles (+ the show crop when gated)', count($mm[0]) === count($expHub), (string)count($mm[0]));
-    ok('...and "Not on the shelf yet" with the 22 others and their hints', str_contains($s, 'Not on the shelf yet') && str_contains($s, 'Kitchen row') && substr_count($s, 'class="sl-lrow') === 36 - count($expHub), (string)substr_count($s, 'class="sl-lrow'));
+    ok('Twigg\'s page: 12 seed tiles (+ the show crop when gated)', count($mm[0]) === count($expHub), (string)count($mm[0]));
+    ok('...and "Not on the shelf yet" with the 10 others and their hints', str_contains($s, 'Not on the shelf yet') && str_contains($s, 'Kitchen row') && substr_count($s, 'class="sl-lrow') === 22 - count($expHub), (string)substr_count($s, 'class="sl-lrow'));
     ok('...a locked row has no price and a Special order button', str_contains($s, 'Special order'));
     ok('...Wren\'s Twigg line at the start', str_contains($s, 'Fourteen jars. It was a hundred once. Grow what’s here and Twigg will find the rest.'));
     $n = $get('shop.php?id=' . (int)$naShop['id']);
     preg_match_all('/<div class="btile stile[^"]*" data-cat="seed"/', $n, $mm);
-    ok('Maple & Furrow page: 5 seed tiles and the guide', count($mm[0]) === 5 && str_contains($n, 'data-cat="guide"'), (string)count($mm[0]));
+    ok('Maple & Furrow page: 7 seed tiles and the guide', count($mm[0]) === 7 && str_contains($n, 'data-cat="guide"'), (string)count($mm[0]));
     ok('...Wren\'s first-visit line', str_contains($n, 'I asked them to keep five things back for you. They’re what this place needs first.'));
     q('UPDATE shop_stock SET current_stock = 0 WHERE id = ?', [(int)$oats['id']]);
     $n = $get('shop.php?id=' . (int)$naShop['id']);

@@ -83,7 +83,7 @@ foreach (stop_menu() as $w => $m) {
         if (!(stop_job_ruin($l) && array_slice($names, 0, 2) === ['Stock the larder', 'Help a local'])) $bad[] = "$w: names " . implode(',', array_slice($names, 0, 3));
     }
 }
-ok("all $n job places: only the special (and a Journey / quest act) on offer, no service, no signature, no tier act, three jobs in Do here", $n === 166 && !$bad, implode(' | ', array_slice($bad, 0, 5)));
+ok("all $n job places: only the special (and a Journey / quest act) on offer, no service, no signature, no tier act, three jobs in Do here", $n === 61 && !$bad, implode(' | ', array_slice($bad, 0, 5)));
 
 echo "== Rest: a nap once a game day per stop; it counts toward the nap limit\n";
 $reset(); $at($cb);
@@ -213,10 +213,10 @@ ok('delivered: Cheer latched at the first stop, stage 3 done, the card is gone',
 $r = $do($target, '_job_deliver', ['src' => (int)$cb['id']]);
 ok('a second hand-over is refused', !$r[0]);
 
-echo "== Cheer: a written row (find 2 Nettle, deliver to Honeythorpe)\n";
+echo "== Cheer: a written row (find 2 Nettle, deliver to Honeybrook)\n";
 $reset(); $at($nv);
 $nd = stop_job2_def($nv, 'cheer'); $ns = stop_job2_state($U(), $nv, 'cheer');
-ok('the written row: Basil Teaspoon, nettle:2, target v-ea-1-1', $ns['folk'] === 'Basil Teaspoon' && $nd['stages'][0]['items'] === [['nettle', 2]] && stop_job2_target($nv, $nd)['slug'] === 'v-ea-1-1', $ns['folk']);
+ok('the written row: Basil Teaspoon, nettle:2, target v-na-1-2', $ns['folk'] === 'Basil Teaspoon' && $nd['stages'][0]['items'] === [['nettle', 2]] && stop_job2_target($nv, $nd)['slug'] === 'v-na-1-2', $ns['folk']);
 $roll(true); $setq('nettle', 0);
 $r = $do($nv, '_job_search', ['opt' => 0]);
 ok('a winning search puts 2 Nettle in the Satchel', $r[0] && $qty('nettle') === 2, json_encode($r));
@@ -238,8 +238,8 @@ foreach (stop_menu() as $w => $m) {
         if ($b === 'cheer') { if (!stop_job2_folk($l, $d)) $bad[] = "$w: no villager"; if (stop_job2_target($l, $d)) $targets++; }
     }
 }
-ok('166 stops: three stages, real items, 2-3 approaches, a villager', !$bad && $files === 332, implode(' | ', array_slice($bad, 0, 5)) . " files=$files");
-ok('almost every stop has a neighbour to carry to (a stop with none ends the job with the help)', $targets >= 160, (string)$targets);
+ok('61 stops: three stages, real items, 2-3 approaches, a villager', !$bad && $files === 122, implode(' | ', array_slice($bad, 0, 5)) . " files=$files");
+ok('almost every stop has a neighbour to carry to (a stop with none ends the job with the help)', $targets >= 59, (string)$targets);
 
 echo "== old worlds: the jobs continue from the bar\n";
 $reset(); $at($cb);
@@ -255,9 +255,12 @@ ok('a Larder bar an act filled and latched: the job reads as done', $ls['done'] 
 
 echo "== the special and an act a Journey step asks for by name are still on offer\n";
 require_once APP_ROOT . '/includes/journey_v2.php';
-$owlCh = q_one("SELECT * FROM quest_chapters WHERE slug = 'maplewold-m7-the-lighting'");
+// no chapter of the new story asks for an act by name, so this check adds such a step to one (the engine still knows them)
+journey_v2_seed();
+$owlCh = q_one("SELECT * FROM quest_chapters WHERE slug = 'maplewold-2-halfway-home'");
+if ($owlCh) db_insert('quest_tasks', ['chapter_id' => (int)$owlCh['id'], 'sort_order' => 9, 'kind' => 'friend', 'spec' => '', 'qty' => 9, 'label' => 'test: hear the owl', 'lv' => '1', 'opt' => 0, 'alt' => 'act:r_na_owl_hoot:3']);
 $moss = $L('v-na-2-3');
-ok('Wren\'s Journey is on and The Lighting is there', $owlCh && journey_v2_on());
+ok('Wren\'s Journey is on and the chapter is there', $owlCh && journey_v2_on());
 if ($owlCh) {
     $reset(); q('DELETE FROM user_quests WHERE user_id = ? AND chapter_id = ?', [$uid, (int)$owlCh['id']]);
     ok('the chapter not started: not offered', !in_array('r_na_owl_hoot', $slugs(stop_pool($moss, null, $uid)['offer']), true));
