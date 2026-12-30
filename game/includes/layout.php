@@ -646,8 +646,9 @@ function nav_sheet(array $u, string $page): string
             . '<a class="adminlink" href="' . e(url('modtools.php')) . '">Moderation' . ($n ? ' (' . $n . ' reports)' : '') . '</a>'
             . ($u['role'] === 'admin' ? '<a class="adminlink" href="' . e(url('admin/index.php')) . '">Admin panel</a>' : '') . '</details>';
     }
-    $h .= '<a class="navfeedback" href="' . e(url('feedback.php?from=' . urlencode($page))) . '"><span class="nti">' . nav_icon('feedback', '💬', 18) . '</span> Send feedback</a>';   // v0.8.6
+    if (!rw_solo()) $h .= '<a class="navfeedback" href="' . e(url('feedback.php?from=' . urlencode($page))) . '"><span class="nti">' . nav_icon('feedback', '💬', 18) . '</span> Send feedback</a>';   // v0.8.6
     $h .= '<form method="post" action="' . e(url('logout.php')) . '" class="navlogout">' . csrf_field() . '<button class="linkbtn">Log out</button></form>';   // v0.9.2: phones hide the header's Log out
+    if (rw_solo()) return $h;   // no feedback, rules or pages in the app
     $h .= '<p class="navfoot"><a href="' . e(url('page.php?p=rules')) . '">Rules</a> · <a href="' . e(url('page.php?p=privacy')) . '">Privacy</a>';
     foreach (q('SELECT slug, title FROM pages WHERE published = 1 AND show_in_nav = 1 ORDER BY title')->fetchAll() as $p) {
         if (in_array($p['slug'], ['rules', 'privacy'], true)) continue;

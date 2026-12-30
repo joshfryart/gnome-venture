@@ -53,9 +53,17 @@ function sink_load(): void
 
 const CURIO_SHOP = 'hedge-and-hearth';
 
+/** The rework: the gnome's own days since the first morning (0 = the first). */
+function curio_day(): int
+{
+    $s = gclock_me();
+    return $s ? max(0, (int)$s['day'] - 1) : 0;
+}
+
 /** The ISO week in the Hollow's time, e.g. "2026-W42". Curios rotate when it changes (Monday). */
 function curio_week(): string
 {
+    if (rw_on()) { $d = curio_day(); return sprintf('%04d-W%02d', 2000 + intdiv(intdiv($d, 7), 52), intdiv($d, 7) % 52 + 1); }   // seven of the gnome's own days, not a real week
     return hollow_date('o-\WW');
 }
 
@@ -64,6 +72,7 @@ function curio_slugs(?string $week = null): array
 {
     sink_load();
     $pool = array_keys(CURIO_DECOR);
+    if ($week === null && rw_on()) $week = curio_week();
     $n = max(1, min(count($pool), (int)setting('curio_count')));
     $per = (int)ceil(count($pool) / $n);          // weeks in one full cycle
     $idx = $week === null ? (int)hollow_date('o') * 53 + (int)hollow_date('W') : (int)substr($week, 0, 4) * 53 + (int)substr($week, 6);
@@ -467,7 +476,7 @@ function sink_shop_panel(array $u, array $shop, bool $open): string
         require_once __DIR__ . '/items_ever.php';
         $leafOn = known_stalls_on($uid);   // 2.9.89 Known at the Stalls
         $h .= '<section class="box curios" id="curios"><h2>🗝️ The Curio Cabinet</h2>'
-            . '<p class="help">Rare pieces for a fine yard. Changes in <b>' . e(nice_time(curio_reset_in())) . '</b> (Mondays). Up to '
+            . '<p class="help">Rare pieces for a fine yard. Changes in <b>' . (rw_on() ? (7 - curio_day() % 7) . (curio_day() % 7 === 6 ? ' sleep' : ' sleeps') . '</b>.' : e(nice_time(curio_reset_in())) . '</b> (Mondays).') . ' Up to '
             . (int)setting('curio_item_limit') . ' of each a week.</p><div class="shopwrap"><div class="itmwrap"><div class="itms">';
         foreach ($stock as $r) {
             $it = $r['item'];

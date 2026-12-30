@@ -117,6 +117,7 @@ function jigsaw_ensure(): bool
         $have = q("SELECT slug, title FROM puzzle_pics WHERE kind = 'still' AND source = 'builtin'")->fetchAll(PDO::FETCH_KEY_PAIR);
         $n = 0;
         foreach (JIGSAWS as $slug => [$title, $cat, $file]) {
+            if ($cat === 'Regions' && rw_on() && !in_array($slug, ['maplewold', 'mistmoor', 'maizehollow', 'sunsprinkle', 'rainroot'], true)) continue;   // the closed regions
             $n++;
             if (isset($have['jig-' . $slug])) {   // stored as 'jig-<slug>'; rename an early-build placeholder title; an admin's own title is never touched
                 if (str_ends_with($have['jig-' . $slug], '(placeholder)') && $have['jig-' . $slug] !== $title) q('UPDATE puzzle_pics SET title = ? WHERE slug = ?', [$title, 'jig-' . $slug]);

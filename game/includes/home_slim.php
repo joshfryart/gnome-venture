@@ -577,7 +577,7 @@ function home_slim_rest(array $u, array $s): array
         $note = $main['key'] === 'home_sleep' ? 'Sleep: fresh start at 06:00' : $main['label'] . ' · ' . $main['cost'];
         $plain = $main['key'] === 'home_sleep' && $main['ok'] && !$s['tired'];
         if (!$main['ok']) $note = $main['label'] . ': ' . $main['why'];
-        if ($s['tired']) $note = 'After 22:00 everything costs +' . game_surcharge_pct($u) . '% energy. Sleep to start fresh at 06:00.';
+        if ($s['tired']) $note = (rw_on() ? 'It is late: ' : 'After 22:00 ') . 'everything costs +' . game_surcharge_pct($u) . '% energy. Sleep to start fresh at 06:00.';
         $notes[] = $note;
         if (($main['note'] ?? '') !== '') { $notes[] = '🌙 ' . $main['note']; $plain = false; }   // 3.0.01 short night: said before the tap, also where a plain night needs no line
         if (!empty($nap[0]) && ($nap[0]['note'] ?? '') !== '') $notes[] = '💤 ' . $nap[0]['note'];   // 3.0.01 shrinking naps

@@ -242,6 +242,7 @@ function gclock_end_boosts(int $uid): void
 {
     q('UPDATE users SET buff = NULL, buff_until = NULL, buff2 = NULL, buff2_until = NULL, town_stat = NULL, town_amt = 0, town_until = NULL, ev_gather_until = NULL, ev_sale_until = NULL WHERE id = ?', [$uid]);
     q("UPDATE users SET ev_stat = NULL, ev_amt = 0, ev_until = NULL, ev_day = NULL WHERE id = ? AND COALESCE(ev_scope, '') = ''", [$uid]);
+    try { q('UPDATE users SET ev_disc = NULL WHERE id = ?', [$uid]); } catch (PDOException $e) { /* the column is newer than some saves */ }   // Sight discounts last until you sleep
     try { q("UPDATE users SET ev2_stat = NULL, ev2_amt = 0, ev2_until = NULL, ev2_day = NULL WHERE id = ? AND COALESCE(ev2_scope, '') = ''", [$uid]); } catch (PDOException $e) { /* the second slot is made on first use */ }
 }
 

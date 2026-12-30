@@ -18,6 +18,7 @@ if (isset($_GET['id']) && (int)$_GET['id'] !== (int)$u['id']) redirect('profile.
 $palsOn = ppal_open() && !is_guest($u);
 $todayOn = (int)($u['onboarded'] ?? 1) === 1;   // a gnome still being set up has no garden yet: the gnome part only
 $SUBS = ['stats' => ['💪', 'Stats'], 'calling' => ['🎩', 'Calling'], 'pals' => ['🐾', 'Pals'], 'foods' => ['🍴', 'Foods'], 'folk' => ['💛', 'Villagers'], 'gardens' => ['🏡', 'Gardens']];
+if (rw_on()) unset($SUBS['gardens']);   // one garden that grows with the lamps
 if (!$palsOn) unset($SUBS['pals']);
 $slim = $todayOn && home_slim_on();   // slim home: the Hovel and Today are one page with a FURNISH tab (includes/home_slim.php)
 $closetOn = $slim && home_slim_closet_on($u);   // 2.7.16: the Closet tab: what the gnome wears
@@ -174,7 +175,7 @@ endif; ?>
 <section class="box gnomecard" aria-label="Your gnome">
   <p class="gcrank"><?= $u['title'] ? '“' . e($u['title']) . '” · ' : '' ?><?= $u['calling'] ? e(CALLINGS[$u['calling']][0]) . ' · ' : '' ?>Garden gnome<?= $home ? ' of ' . e($home['gnomish_name']) : '' ?></p>
   <p class="gclevel">🎩 <b>Level <?= (int)$u['level'] ?></b> · <?= gnome_at_top($u) ? 'Top level (' . number_format((int)$u['xp']) . ' XP)' : number_format((int)$u['xp']) . '/' . number_format(xp_for_level((int)$u['level'] + 1)) . ' XP' ?></p>
-  <p class="gcline">🏡 <?= count($gardens) ?>/<?= max_gardens($u) ?> garden<?= max_gardens($u) === 1 ? '' : 's' ?><?= $slim ? '' : ' · ⚡ ' . (int)$u['energy'] . '/' . max_energy($u) . ' energy' ?></p>
+  <p class="gcline"><?= rw_on() ? '' : '🏡 ' . count($gardens) . '/' . max_gardens($u) . ' garden' . (max_gardens($u) === 1 ? '' : 's') ?><?= $slim ? '' : (rw_on() ? '' : ' · ') . '⚡ ' . (int)$u['energy'] . '/' . max_energy($u) . ' energy' ?></p>
   <?php if ($slim && ($fx = active_effects($u))): ?><p class="gcline hs-boosts"><?php foreach (array_slice($fx, 0, 3) as $fx1): [$fi, $fn, $fw] = $fx1; ?><span><b><?= e($fi . ' ' . $fw) ?></b> <?= e(effect_left($fx1)) ?></span> <?php endforeach; ?><a href="<?= e($gurl('stats', [], '#effects')) ?>">All boosts</a></p><?php endif; ?>
   <?php if (!is_guest($u)) echo hp_card_html($u); ?>
   <?php if (!rw_solo()): ?><p class="gcprof"><a href="<?= e(url('profile.php')) ?>">See your profile as others do</a></p><?php endif; ?>
