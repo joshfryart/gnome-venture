@@ -15,6 +15,10 @@
   /* 3.0.03: a player can switch the portrait dock off (Account): the body then has dock-noport, and a portrait phone keeps today's chrome like a portrait tablet (dock.css is not even loaded there) */
   function noPort() { return document.body.classList.contains('dock-noport'); }
   function dockOn() { return mq.matches || (mqP.matches && !noPort()); }
+  /* The rework's left rail: a sideways phone (rail-early.js puts dock-side on the body) gets a carved post on the left with the same tablets hung on it, one under
+     the other: status, the menus, a mossy ledge, the page's two actions. Menus and action lists open as a board beside it. SIDE is set by render(). */
+  var SIDE = false, RW = 64, RH = 390, SY = {};   // RW, RH = the rail's width and height; SY = where each tablet hangs (its middle), for the boards
+  function sideOn() { return !!(D && D.side) && mq.matches && document.body.classList.contains('dock-side'); }
   var PORT = false, DH_L = 106, DH_P = 134;
   var DH = DH_L, AMP = 40, uid = 0;
   var D = null, slip = null, lastKey = '', stage = null, ghostTimer = 0, popTab = 'now', K = 1, LW = 844;   // K = how much the whole dock is scaled up on a big screen, LW = the screen width in dock units
@@ -561,13 +565,161 @@
     SEAMS = core0 === null ? [] : [core0 - 116, core0 - 58, core0, core1 + 58, core1 + 116];
     return row1 + row0 + main;
   }
+  /* ---- the left rail ---- */
+  function planks(x, y, w, h, n, seed) {   // upright boards with grain and knots
+    var s = '<svg x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" viewBox="' + [x, y, w, h].join(' ') + '">', i, j, a, b, px, pw = w / n;   // its own svg: nothing runs over the edge
+    for (i = 0; i < n; i++) {
+      px = Math.round(x + i * pw); a = Math.round(x + (i + 1) * pw) - px;
+      s += rc(['w-a', 'w-b', 'w-c'][(i + seed) % 3], px, y, a, h) + rc('w-h', px, y, 1, h) + rc('w-d', px + a - 1, y, 1, h);
+      for (j = 0; j < h / 34; j++) {
+        b = hsh(seed * 31 + i * 17 + j * 7); s += rc(b > .5 ? 'w-g' : 'w-h', px + 3 + Math.floor(b * (a - 6)), y + j * 34 + Math.floor(hsh(j * 5 + i + seed) * 12), 1, 12 + Math.floor(b * 18));
+        s += rc('w-g', px + 2 + Math.floor(hsh(j * 11 + i * 3 + seed) * (a - 5)), y + j * 34 + 10, 1, 9);
+      }
+      for (j = 0; j < h / 150; j++) {   // a knot: two stepped rings
+        b = hsh(seed * 13 + i * 29 + j * 3); var kx = px + Math.round(a / 2) - 3, ky = y + Math.round(j * 150 + 20 + b * 100); if (ky > y + h - 14) continue;
+        s += rc('w-g', kx, ky + 1, 7, 6) + rc('w-g', kx + 1, ky, 5, 8) + rc('w-d', kx + 2, ky + 2, 3, 4) + rc('w-h', kx + 1, ky + 1, 1, 5);
+      }
+    }
+    return s + '</svg>';
+  }
+  function strap(x, y, w) {   // an iron strap with two rivets
+    return rc('f-ol', x, y, w, 7) + rc('w-i', x, y + 1, w, 5) + rc('w-il', x, y + 1, w, 1) + [x + 4, x + w - 7].map(function (q) { return rc('f-ol', q - 1, y + 2, 5, 4) + rc('w-r', q, y + 2, 3, 3) + rc('w-rl', q, y + 2, 1, 1); }).join('');
+  }
+  function chainLinks(x, y0, y1) { var s = '', y; for (y = y0; y < y1; y += 5) s += rc('f-ol', x - 2, y, 5, 6) + rc('w-il', x - 1, y + 1, 3, 4) + rc('w-d', x, y + 2, 1, 2); return s; }
+  function tuft(x, y, k) { return rc('f-g1', x, y - 5 - k, 2, 5 + k) + rc('f-g2', x + 3, y - 8 - k, 2, 8 + k) + rc('f-g3', x + 6, y - 4, 2, 4); }
+  function railSVG(W, H, L) {   // L = { ends: [chain from, to], ledge: y, lh: its height, foot: where the actions end }
+    var s = '<svg class="band" width="' + (W + 6) + '" height="' + H + '" viewBox="0 0 ' + (W + 6) + ' ' + H + '" aria-hidden="true" focusable="false" shape-rendering="crispEdges">', y, k, x, ly = L.ledge;
+    s += rc('w-sh', W, 0, 4, H) + planks(0, 0, W, H, 3, 2) + rc('f-ol', 0, 0, 2, H) + rc('w-h', 2, 0, 1, H);
+    for (y = 0; y < H; y += 9) { k = hsh(y + 5); s += rc('w-bk', W - 5 - (k > .6 ? 1 : 0), y, 4 + (k > .6 ? 1 : 0), 9) + (k > .45 ? rc('w-d', W - 4, y + 2, 1, 5) : rc('w-h', W - 5, y + 1, 1, 4)); }   // the bark left on the outer edge
+    s += rc('f-ol', W - 1, 0, 2, H);
+    if (L.ends) [13, W - 14].forEach(function (cx) { s += chainLinks(cx, L.ends[0], L.ends[1]); });
+    if (L.straps) L.straps.forEach(function (q) { s += strap(0, q, W); });
+    if (ly) {   // the ledge: a shelf of its own wood, moss over its lip, grass, a toadstool and a flower
+      s += rc('w-sh', 0, ly + L.lh, W, 3) + rc('f-ol', 0, ly + L.lh - 8, W + 2, 8) + rc('w-c', 0, ly + L.lh - 7, W + 1, 6) + rc('w-h', 0, ly + L.lh - 7, W + 1, 1) + rc('w-g', 9, ly + L.lh - 4, 18, 1) + rc('w-g', 36, ly + L.lh - 3, 14, 1);
+      y = ly + L.lh - 8;
+      if (L.lh > 11) {
+        s += '<g class="lit">' + tuft(6, y, 1) + tuft(19, y, 0) + tuft(W - 14, y, 0) + '</g>';
+        s += rc('f-cream', 31, y - 4, 3, 4) + rc('f-ol', 27, y - 9, 11, 6) + rc('f-ol', 29, y - 10, 7, 1) + rc('f-ember', 28, y - 8, 9, 4) + rc('f-ember', 30, y - 9, 5, 1) + rc('f-cream', 30, y - 7, 2, 2) + rc('f-cream', 34, y - 8, 1, 2);
+        s += rc('f-stem', W - 21, y - 7, 2, 7) + rc('f-fl2', W - 23, y - 11, 6, 5) + rc('f-gold', W - 21, y - 9, 2, 2);
+      }
+      for (x = 0; x < W; x += 7) { k = hsh(x * 3 + 2); s += rc('f-moss', x, y - 1, Math.min(7, W + 1 - x), 3) + (k > .35 ? rc('f-mossdk', x + 1, y + 2, 4, 1 + Math.round(k * 4)) : '') + (k > .6 ? rc('f-mosslt', x + 2, y - 1, 3, 1) : ''); }
+    }
+    return s + '</svg>';
+  }
+  function hangLantern(x, y) {   // a small iron lantern on the current menu's corner; lit from golden hour on (the CSS clock)
+    return '<g class="lan"><g class="night-only">' + rc('halo h2', x - 5, y + 1, 21, 20) + '</g><g class="lit-only">' + rc('halo h3', x - 3, y + 3, 17, 16) + '</g>'
+      + rc('f-ol', x + 4, y - 3, 3, 6) + rc('w-il', x + 5, y - 3, 1, 5) + rc('f-ol', x + 2, y + 2, 7, 2) + rc('f-ol', x, y + 4, 11, 12) + rc('w-i', x + 1, y + 5, 9, 1)
+      + rc('f-glass', x + 2, y + 6, 7, 8) + rc('f-cream', x + 3, y + 7, 1, 3) + rc('f-ol', x + 5, y + 6, 1, 8)
+      + '<g class="lit-only">' + rc('f-lamp', x + 2, y + 6, 7, 8) + rc('f-flame', x + 4, y + 8, 3, 4) + '</g>' + rc('f-ol', x + 1, y + 16, 9, 2) + rc('w-i', x + 2, y + 16, 7, 1) + '</g>';
+  }
+  function sideGeom(H) {   // heights: the status plate, the menus, the ledge, the two actions; what is left over goes between them
+    var n = D.menus.length, st = H >= 380 ? 66 : H >= 340 ? 58 : 52, lh = H >= 380 ? 19 : H >= 350 ? 12 : 9, pad = 3;
+    var h = Math.max(38, Math.min(52, Math.floor((H - st - lh - 2 * pad - 5 * 4) / 6))), gap = Math.max(2, Math.min(9, Math.floor((H - st - lh - 2 * pad - 6 * h) / 6)));
+    return { st: st, lh: lh, pad: pad, h: h, gap: gap, n: n };
+  }
+  function chainS(W, H) {
+    var q = sideGeom(H), x = 4, w = W - 9, y = q.pad, main = '', over = '', first, last, acts = '', ay, ledge;
+    SY = { status: y + q.st / 2 };
+    main += platePiece({ x: x, y: y, w: w, h: q.st, rot: 0, seed: 6 });
+    y += q.st; first = y; y += q.gap + 2;
+    D.menus.forEach(function (m, i) {
+      SY[m.k] = y + q.h / 2;
+      main += menuPiece({ m: m.k }, { x: x, y: y, w: w, h: q.h, rot: 0, seed: i + 1 }, m);
+      if (D.here === m.k) over = hangLantern(x + 1, y + 3);
+      last = y; y += q.h + q.gap;
+    });
+    ay = H - q.pad - 3 - 2 * q.h - q.gap;   // each action has its own place: the ledge and the tablets never move from page to page
+    ledge = Math.max(y - q.gap + 3, Math.min(ay - q.lh - 3, Math.round((y - q.gap + ay - q.lh) / 2)));
+    y = ay;
+    ['L', 'R'].forEach(function (s) {
+      if (!ACT[s]) { y += q.h + q.gap; return; }
+      SY['act' + s] = y + q.h / 2;
+      acts += actPiece(s, ACT[s], { x: x, y: y, w: w, h: q.h, rot: 0, seed: s === 'L' ? 5 : 7 });
+      y += q.h + q.gap;
+    });
+    return railSVG(W, H, { ends: q.n ? [first, last] : null, ledge: ledge, lh: q.lh, straps: ay - ledge > q.lh + 30 ? [ledge + q.lh + 12] : [] }) + main + acts
+      + '<svg class="over" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true" focusable="false" shape-rendering="crispEdges">' + over + '</svg>';
+  }
+  /* a board beside the rail: planks, a name strip in the menu's enamel, rows of tablets with their whole names */
+  function boardHTML(s) {
+    var vw = window.innerWidth, vh = window.innerHeight, tw = 88, th = vh < 340 ? 56 : 64, gap = 7, pad = 11, head = 30, rows = Math.max(1, Math.floor((vh - 16 - head - pad) / (th + gap))), maxC = Math.max(3, Math.floor((vw - RW - 34) / (tw + gap)));
+    var all = s.items, cols = Math.min(maxC, Math.max(3, Math.ceil(all.length / rows))), cap = cols * rows, label = s.label, it = all, pages;
+    if (all.length > cap) {   // more than a screen of them: pages, with Back and More tablets
+      pages = Math.ceil(all.length / (cap - 2)); hdPage = Math.max(0, Math.min(pages - 1, hdPage)); it = all.slice(hdPage * (cap - 2), (hdPage + 1) * (cap - 2));
+      if (hdPage > 0) it.unshift({ label: 'Back', icon: 'back', rem: remKey({ page: -1 }), why: '', nav: true });
+      if (hdPage < pages - 1) it.push({ label: 'More', icon: '\u203a', rem: remKey({ page: 1 }), why: '', nav: true });
+      label += ' \u00b7 ' + (hdPage + 1) + '/' + pages;
+    } else hdPage = 0;
+    var n = it.length, nr = Math.max(1, Math.ceil(n / cols)), used = Math.min(cols, Math.max(n, 2)), w = pad * 2 + used * tw + (used - 1) * gap, h = head + nr * th + (nr - 1) * gap + pad + 3, mid = SY[slip] || vh / 2;
+    var y = Math.max(5, Math.min(vh - h - 9, Math.round(mid - h / 2))), x = RW + 9, o = '', a = Math.round(mid - y);
+    var en = s.en || 'l', b = '<svg class="bsvg" width="' + (w + 26) + '" height="' + (h + 10) + '" viewBox="-14 0 ' + (w + 26) + ' ' + (h + 10) + '" aria-hidden="true" focusable="false" shape-rendering="crispEdges">';
+    b += rc('w-sh', 4, 5, w, h) + [a - 9, a + 4].map(function (yy) { return rc('f-ol', -12, yy, 16, 5) + rc('w-i', -12, yy + 1, 15, 3) + rc('w-il', -12, yy + 1, 15, 1); }).join('')   // two iron arms hold it to the post
+      + rc('f-ol', 0, 0, w, h) + planks(2, 2, w - 4, h - 4, Math.max(2, Math.round(w / 74)), 5) + rc('w-bk', 2, 2, w - 4, 3) + rc('w-bk', 2, h - 5, w - 4, 3) + rc('w-bk', 2, 2, 3, h - 4) + rc('w-bk', w - 5, 2, 3, h - 4) + rc('w-h', 5, 5, w - 10, 1)
+      + [[3, 3], [w - 8, 3], [3, h - 8], [w - 8, h - 8]].map(function (p) { return rc('f-ol', p[0], p[1], 5, 5) + rc('w-r', p[0] + 1, p[1] + 1, 3, 3) + rc('w-rl', p[0] + 1, p[1] + 1, 1, 1); }).join('')
+      + '<g class="moss">' + [0, 1, 2, 3, 4].map(function (i) { return rc('f-moss', w - 46 + i * 7, -1, 7, 3 + (i % 2) * 2) + (i % 2 ? rc('f-mossdk', w - 45 + i * 7, 4, 3, 3) : ''); }).join('') + tuft(w - 38, 0, 0) + '</g></svg>';
+    o = '<div class="board en-' + en + '" data-pl="' + [x, y, w, h].join(',') + '" role="group" aria-label="' + esc(s.label) + '">' + b + '<div class="bhead">' + esc(label) + '</div></div>';
+    it.forEach(function (t, i) {
+      var c = i % cols, rr = (i / cols) | 0, rem = t.rem !== undefined && !t.why, link = t.href && !t.why && !rem;
+      o += pc({ x: x + pad + c * (tw + gap), y: y + head + rr * (th + gap), w: tw, h: th, rot: 0, seed: i + 40, en: t.cls === 'do' ? 'hobby' : t.cls === 'danger' ? 'tog' : en, dis: !!t.why, ring: !!t.on, lamp: !!(t.pr && t.on), tag: rem ? 'button' : link ? 'a' : 'span',
+        cls: 'tile big' + (t.label.length > 11 ? ' two' : '') + (t.on ? ' on' : '') + (t.pr && t.on ? ' pressed' : '') + (t.why ? ' dis' : '') + (t.cls ? ' ' + t.cls : ''),
+        attrs: (rem ? 'data-rem="' + t.rem + '"' : link ? 'href="' + esc(t.href) + '"' : 'aria-disabled="true"') + (t.pr ? ' aria-pressed="' + (t.on ? 'true' : 'false') + '"' : t.on ? ' aria-current="page"' : '') + ' aria-label="' + esc(t.aria || t.label) + '"' + (t.why && !t.nav ? ' title="' + esc(t.label + ': ' + (t.whyLong || t.why)) + '"' : ''), o: i, fx: -22,
+        inner: ic(t.icon) + '<span class="lb">' + esc(t.label) + '</span>' + (t.why ? '<span class="bwhy">' + esc(t.why) + '</span>' : '') + (t.badge && !t.why ? '<b class="badge">' + esc(t.badge) + '</b>' : '') + (t.pr && t.on && !t.why ? '<span class="onmark" aria-hidden="true">\u2713 ON</span>' : '') });
+    });
+    return o;
+  }
+  function selBarHTML(list) {   // squares are being picked: one low row along the bottom, so the beds stay in view
+    var n = list.reduce(function (a, s) { return a + s.items.length; }, 0), vw = window.innerWidth, tw = Math.max(40, Math.min(58, Math.floor((vw - RW - 24) / Math.max(1, n)))), h = 50, y = window.innerHeight - h - 6, x = RW + 8, o = '';
+    list.forEach(function (s, k) {
+      s.items.forEach(function (t, i) {
+        var rem = t.rem !== undefined && !t.why;
+        o += pc({ x: x, y: y, w: tw - 2, h: h, rot: 0, seed: i + 40 + k * 9, en: t.cls === 'do' ? 'hobby' : 'l', dis: !!t.why, tag: rem ? 'button' : 'span', cls: 'tile' + (t.why ? ' dis' : ''), attrs: (rem ? 'data-rem="' + t.rem + '"' : 'aria-disabled="true"') + ' aria-label="' + esc(t.label) + '"', o: i, fx: 0,
+          inner: ic(t.icon) + '<span class="lb">' + esc(t.label) + '</span>' + (t.badge && !t.why ? '<b class="badge">' + esc(t.badge) + '</b>' : '') });
+        x += tw;
+      });
+      x += 8;
+    });
+    return o;
+  }
+  /* a minigame: a slim post with only Back and Menu, so the game keeps the width; a puzzle fight has its own Menu and no post at all */
+  function renderSlim(back) {
+    var H = Math.max(240, window.innerHeight), s;
+    RW = back ? 44 : 0; root.classList.toggle('dk-none', !back);
+    document.body.classList.toggle('rail-slim', !!back); document.body.classList.toggle('rail-none', !back);
+    if (rail) rail.hidden = true;
+    if (!stage) { stage = document.createElement('div'); stage.className = 'dockstage'; root.appendChild(stage); }
+    stage.style.cssText = ''; stage.style.width = RW + 'px'; stage.style.height = H + 'px';
+    s = back ? railSVG(RW, H, { ledge: Math.round(H / 2) - 10, lh: 19, straps: [Math.round(H * .3), Math.round(H * .7)] })
+      + pc({ x: 2, y: 6, w: 39, h: 54, seed: 5, en: 'l', cls: 'act', tag: 'a', attrs: 'href="' + esc(D.play.back) + '" aria-label="Back to ' + esc(D.play.backLabel) + '"', inner: ic('back') + '<span class="lb">Back</span>' })
+      + pc({ x: 2, y: H - 62, w: 39, h: 54, seed: 7, en: 'you', cls: 'menu', attrs: 'data-rail="open" aria-label="Open the menu"', inner: ic('you') + '<span class="lb">Menu</span>' }) : '';
+    stage.innerHTML = pref(defs() + '<div class="dock">' + s + '</div>');
+    position(stage); root.setAttribute('data-tod', tod());
+    dockH('0px'); document.body.classList.remove('dock-rail'); document.body.classList.add('dock-ready');
+  }
+  function renderSide() {
+    var key = slip || '', same = key === lastKey, st = document.body.classList;
+    root.classList.remove('dk-none', 'dk-small'); st.remove('rail-none', 'dock-rail'); if (D.play) st.remove('rail-slim');
+    K = 1; RW = window.innerWidth <= 760 ? 60 : 64; RH = Math.max(300, window.innerHeight);   // with the keyboard up the post keeps its shape and runs on under it
+    root.classList.toggle('dk-low', RH < 352);
+    if (key !== lastKey) hdPage = 0;
+    if (!stage) { stage = document.createElement('div'); stage.className = 'dockstage'; root.appendChild(stage); }
+    stage.style.width = RW + 'px'; stage.style.height = RH + 'px'; stage.style.transform = '';
+    root.setAttribute('data-tod', tod());
+    var pieces = chainS(RW, RH), boards = !slip || slip === 'status' ? '' : slip === 'sel' ? selBarHTML(stripList()) : stripList().map(boardHTML).join('');
+    stage.innerHTML = pref(defs() + '<div class="dock">' + pieces + '</div><div class="dockslip' + (same ? ' still' : '') + '">' + boards + '</div>');
+    position(stage);
+    dockH('0px'); stripH(0); drawSheet();
+    lastKey = key;
+    quickPanel();
+    st.add('dock-ready');
+    document.dispatchEvent(new Event('gv:dockdrawn'));
+  }
   var LAMP = null, SEAMS = [];
   function menuPiece(o, base, m) {
     if (!m) return '';
     var here = D.here === m.k, open = slip === m.k, b = menuBadge(m);
     base.en = m.k; base.ring = here; base.lamp = here; base.dis = selOn; base.cls = 'menu' + (here ? ' here' : '') + (open ? ' open' : '');
     base.attrs = 'data-m="' + m.k + '" aria-expanded="' + open + '" aria-haspopup="true" aria-label="' + esc(m.name) + ' menu"' + (selOn ? ' disabled' : '');   // the menus wait while squares are being picked
-    base.inner = ic(m.k) + '<span class="lb">' + esc(m.name) + '</span>' + (b ? '<b class="badge">' + esc(b) + '</b>' : '');
+    base.inner = ic(m.icon || m.k) + '<span class="lb">' + esc(m.name) + '</span>' + (b ? '<b class="badge">' + esc(b) + '</b>' : '');
     return pc(base);
   }
   function petal() { return '<img class="pt" src="' + esc(D.iconBase.replace('img/nav/dock-', 'img/ico/ico-petal.png')) + '" width="14" height="14" alt="Petals">'; }
@@ -577,6 +729,14 @@
     base.attrs = 'id="dockplate" aria-label="Status, tap for more" aria-expanded="' + open + '"';
     base.after = '<span class="pip" aria-hidden="true">▴</span>';
     var ep = p.energy[1] ? Math.round(100 * p.energy[0] / p.energy[1]) : 0, hp = p.hp, hpp = hp && hp[1] ? Math.round(100 * hp[0] / hp[1]) : 0;
+    if (SIDE) {   // the rail: energy over its bar, the clock, the petals; a red dot while messages wait
+      base.cls += ' sd'; base.after = '';
+      var un = unseen(), c0 = +String(p.coins).replace(/[^\d]/g, '') || 0, c1 = c0 >= 100000 ? Math.round(c0 / 1000) + 'k' : c0 >= 10000 ? (Math.round(c0 / 100) / 10) + 'k' : num(c0);
+      base.attrs = 'id="dockplate" aria-label="Status: ' + p.energy[0] + ' of ' + p.energy[1] + ' energy' + (p.time ? ', ' + esc(p.time) : '') + ', ' + num(c0) + ' Petals' + (un ? ', ' + un + ' new messages' : '') + '" aria-haspopup="dialog" aria-expanded="' + open + '"';
+      base.inner = '<span class="sr"><b>\u26a1' + p.energy[0] + (p.energy[1] < 100 && RW > 60 && !un ? '<i>/' + p.energy[1] + '</i>' : '') + '</b></span><progress max="100" value="' + ep + '"></progress>'
+        + '<span class="sr">' + (p.time ? dialSVG() + '<span class="dk-tm">' + esc(p.time) + '</span>' : 'Lv ' + p.level) + '</span><span class="sr">' + petal() + '<span class="tag">' + esc(c1) + '</span></span>' + (un ? '<b class="badge">' + Math.min(un, 99) + '</b>' : '');
+      return pc(base);
+    }
     if (PORT) {   // portrait: a narrow plate, energy (no maximum once it is 100 or more) and health over their bars, the clock and the petals under them
       base.cls += ' pt';
       var cn = +String(p.coins).replace(/[^\d]/g, '') || 0, cs = cn >= 100000 ? Math.round(cn / 1000) + 'k' : cn >= 10000 ? (Math.round(cn / 100) / 10) + 'k' : String(p.coins);
@@ -602,13 +762,13 @@
   }
   function actPiece(side, a, base) {
     if (!a) { base.cls = 'act empty'; base.dis = true; base.attrs = 'disabled aria-label="No action"'; base.inner = '<span class="ic">·</span>'; return pc(base); }
-    var open = slip === 'act' + side, label = a.label.length > 10 ? a.label.slice(0, 9) + '…' : a.label, link = !a.menu.length && a.href && a.rem === undefined;
-    base.cls = 'act' + (side === 'R' && !a.why && !a.info ? ' go' : '') + (a.info ? ' info' : '') + (a.chip && !a.why ? ' soft' : '') + (a.qk === 'confirm' ? ' open' : '') + (open ? ' open' : '');
+    var open = slip === 'act' + side, label = !SIDE && a.label.length > 10 ? a.label.slice(0, 9) + '…' : a.label, link = !a.menu.length && a.href && a.rem === undefined;
+    base.cls = 'act' + (SIDE && a.label.length > 8 ? ' two' : '') + (side === 'R' && !a.why && !a.info ? ' go' : '') + (a.info ? ' info' : '') + (a.chip && !a.why ? ' soft' : '') + (a.qk === 'confirm' ? ' open' : '') + (open ? ' open' : '');
     base.tag = link && !a.why ? 'a' : 'button';
     base.dis = !!(a.why || a.info || (a.chip && !a.why && a.qk !== 'confirm')); base.en = side === 'R' ? 'r' : 'l';   // v2.8.55: helper = cream enamel, main verb = gold; greyed = a bare recess
     base.attrs = 'data-act="' + side + '" aria-label="' + esc(a.label) + '"' + (link && !a.why ? ' href="' + esc(a.href) + '"' : '') + (a.rem !== undefined && !a.why ? ' data-rem="' + a.rem + '"' : '') + (a.qk ? ' data-quick="' + a.qk + '"' : '') + (a.menu.length ? ' aria-haspopup="true" aria-expanded="' + open + '"' : '') + (a.why ? ' disabled' : '') + (a.info ? ' aria-disabled="true"' : '');
     base.inner = ic(a.icon) + '<span class="lb">' + esc(label) + '</span>' + (a.badge && !a.why ? '<b class="badge">' + esc(a.badge) + '</b>' : '') + ((a.why || a.chip) ? '<span class="chip">' + esc(a.why || a.chip) + '</span>' : '');
-    base.after = (a.menu.length ? '<span class="pip" aria-hidden="true">▴</span>' : '') + (a.qx ? '<span class="qx" role="button" data-qx="' + a.qx + '" aria-label="' + (a.qx === 'cancel' ? 'Cancel' : 'Clear the Quick button') + '">✕</span>' : '');
+    base.after = (a.menu.length ? '<span class="pip" aria-hidden="true">' + (SIDE ? '▸' : '▴') + '</span>' : '') + (a.qx ? '<span class="qx" role="button" data-qx="' + a.qx + '" aria-label="' + (a.qx === 'cancel' ? 'Cancel' : 'Clear the Quick button') + '">✕</span>' : '');
     return pc(base);
   }
 
@@ -620,7 +780,7 @@
   function pinKey() { return 'dkpin:' + location.pathname + ':' + ((D && D.actions && D.actions.pinKey) || ''); }
   function pinFolded() { try { return sessionStorage.getItem(pinKey()) === '1'; } catch (x) { return false; } }
   function pinFold(v) { try { if (v) sessionStorage.setItem(pinKey(), '1'); else sessionStorage.removeItem(pinKey()); } catch (x) {} }
-  function pinSide() { var p = D && D.actions && D.actions.pin, a = p && ACT && ACT[p]; return a && a.menu && a.menu.some(function (t) { return t.why !== 'n/a'; }) && !a.why ? p : ''; }   // the side whose strip is pinned, '' when none (or when the page has none of its buttons)
+  function pinSide() { if (SIDE) return ''; var p = D && D.actions && D.actions.pin, a = p && ACT && ACT[p]; return a && a.menu && a.menu.some(function (t) { return t.why !== 'n/a'; }) && !a.why ? p : ''; }   // the side whose strip is pinned, '' when none (or when the page has none of its buttons)
   function pinOn() { return !!pinSide() && !pinFolded(); }
   function stripList() {
     var m, a;
@@ -727,6 +887,7 @@
     var c1 = h ? '<div><h4>You</h4>' + h + '</div>' : '';
     h = '';
     if (t.clock) h += card('🕕 ' + esc(t.clock.time), '<span class="dk-pill">Day ' + t.clock.dayno + '</span>', '', esc((t.clock.part ? t.clock.part + ' · ' : '') + (t.clock.tired ? 'bedtime' : 'tired at ' + t.clock.tiredAt)));
+    if (SIDE && D.sleep) h += '<div class="dk-beds">' + D.sleep.opts.map(function (o, i) { return '<button type="button" class="dk-bed' + (o[1] === 'Sleep' ? ' dk-main' : '') + '" data-bed="' + i + '" aria-label="' + esc(o[4] + ', ' + o[2]) + '"><img src="' + esc(D.iconBase + (o[1] === 'Nap' ? 'nap' : 'sleep') + '.png') + '" alt=""><span>' + esc(o[1]) + '<small>' + esc(o[2]) + '</small></span></button>'; }).join('') + '</div>' + (D.sleep.opts[0][3] ? '<small class="dk-bednote">' + esc(D.sleep.opts[0][3]) + '</small>' : '');   // two taps from anywhere
     if (t.season) { var sn = t.season.name + ' ' + t.season.day + ' of ' + t.season.len, ss = t.season.wicon + ' ' + t.season.weather + ' \u00b7 ' + t.season.tomorrow + ' tomorrow', sv = t.season.wicon + ' ' + t.season.weather + ' \u2192 ' + t.season.tomorrow; h += srow({ icon: t.season.icon, title: sn, sub: esc(sv), subTxt: ss, href: t.season.href }); }
     if (t.petals !== undefined) h += card(petal() + ' Petals', num(t.petals));
     if (t.boosts) { var bt = t.boosts.n + ' boost' + (t.boosts.n === 1 ? '' : 's'), bs = t.boosts.name + ' ends in ' + hm(t.boosts.left); h += srow({ icon: '✨', title: t.boosts.name, v: esc(hm(t.boosts.left)), soon: true, sub: esc(bt), subTxt: bt + ', ' + bs, tab: 'rail' }); }
@@ -755,12 +916,17 @@
     if (!cols.length) return '<p class="dk-smute">Nothing cooking, no boosts, no tasks.<br>' + (R.kitchen ? '<a href="' + esc(R.kitchen) + '">Kitchen ›</a>' : '') + (R.tasksUrl ? '<a href="' + esc(R.tasksUrl) + '">Tasks ›</a>' : '') + '</p>';
     return '<div class="dk-cols dk-c' + cols.length + '">' + cols.join('') + '</div>';
   }
+  function msgsTab() {
+    var src = document.querySelector('.msglog.top .mllist'), h = '';
+    if (recent.length) h += recent.map(function (r) { return '<li>' + esc(r.t) + '<span class="mlwhen">just now</span></li>'; }).join('');
+    return h || msgLi().length ? '<div class="dk-msgs">' + (h ? '<ul class="mllist">' + h + '</ul>' : '') + (msgLi().length ? src.outerHTML : '') + '</div>' : '<p class="dk-smute">No messages yet.</p>';
+  }
   function moreTab() {
     var game = (D.more || []).filter(function (r) { return !r[2]; }), staff = (D.more || []).filter(function (r) { return r[2]; }), cols = [];
     function btn(r) { return '<a class="dk-sbtn" href="' + esc(r[1]) + '">' + esc(r[0]) + '</a>'; }
     cols.push('<div><h4>The game</h4>' + game.map(btn).join('') + '</div>');
     if (staff.length) cols.push('<div><h4>Staff</h4>' + staff.map(btn).join('') + '</div>');
-    cols.push('<div class="dk-sdev"><h4>This device</h4><!--dkTHEME--><div class="dk-out"><!--dkLOGOUT--></div></div>');
+    cols.push('<div class="dk-sdev"><h4>This device</h4><!--dkTHEME-->' + (D.logoutForm ? '<div class="dk-out"><!--dkLOGOUT--></div>' : '') + '</div>');
     return '<div class="dk-cols dk-c' + cols.length + '">' + cols.join('') + '</div>';
   }
   function foeTab() {
@@ -773,16 +939,17 @@
   }
   function sheetTabs() {
     var t = [['now', 'Now'], ['rail', 'Pots, boosts, tasks'], ['more', 'More']];
+    if (SIDE) t.splice(2, 0, ['msgs', 'Messages']);   // the rail has no bell: the list lives here
     if (D.foe) t.unshift(['foe', 'Creature']);
     return t;
   }
   function sheetHTML() {
     var tabs = sheetTabs(), cnt = D.rail && D.rail.count > 0 ? D.rail.count : 0, body;
     if (!tabs.some(function (t) { return t[0] === popTab; })) popTab = 'now';
-    body = popTab === 'foe' ? foeTab() : popTab === 'rail' ? railTab() : popTab === 'more' ? moreTab() : nowTab();
+    body = popTab === 'foe' ? foeTab() : popTab === 'rail' ? railTab() : popTab === 'more' ? moreTab() : popTab === 'msgs' ? msgsTab() : nowTab();
     return '<div class="dk-stabs" role="tablist" aria-label="Status">' + tabs.map(function (t) {
-      var on = popTab === t[0], n = t[0] === 'rail' && cnt ? cnt : 0;
-      return '<button type="button" class="dk-stab" role="tab" id="dkst-' + t[0] + '" aria-controls="dkspanel" aria-selected="' + on + '" tabindex="' + (on ? 0 : -1) + '" data-poptab="' + t[0] + '"' + (n ? ' aria-label="' + esc(t[1]) + ', ' + n + ' ready"' : '') + '>' + esc(t[1]) + (n ? '<b class="dk-n" aria-hidden="true">' + n + '</b>' : '') + '</button>';
+      var on = popTab === t[0], n = t[0] === 'rail' && cnt ? cnt : t[0] === 'msgs' ? unseen() : 0;
+      return '<button type="button" class="dk-stab" role="tab" id="dkst-' + t[0] + '" aria-controls="dkspanel" aria-selected="' + on + '" tabindex="' + (on ? 0 : -1) + '" data-poptab="' + t[0] + '"' + (n ? ' aria-label="' + esc(t[1]) + ', ' + n + (t[0] === 'msgs' ? ' new"' : ' ready"') : '') + '>' + esc(t[1]) + (n ? '<b class="dk-n" aria-hidden="true">' + n + '</b>' : '') + '</button>';
     }).join('') + '<button type="button" class="dk-stab dk-sx" data-popx aria-label="Close">✕</button></div>'
       + '<div class="dk-sbody" role="tabpanel" id="dkspanel" aria-labelledby="dkst-' + popTab + '" tabindex="0">' + body + '</div>';
   }
@@ -837,7 +1004,7 @@
   var fsAuto = true;   // the first tap on a fight enters full screen once; leaving it by hand stops that for the rest of the page
   function inFight() { return !!document.querySelector('#pfight.pf-v1, #pfv-pre'); }
   document.addEventListener('pointerup', function (e) {
-    if (!fsAuto || isFs() || !fsOk() || !inFight() || !mq.matches) return;
+    if ((D && D.side) || !fsAuto || isFs() || !fsOk() || !inFight() || !mq.matches) return;
     if (e.target.closest && e.target.closest('#dockroot')) return;
     fsEnter();
   }, true);
@@ -856,10 +1023,12 @@
     document.body.classList.add('dock-ready');
   }
   function render() {
+    SIDE = sideOn(); root.classList.toggle('dk-side', SIDE);
     PORT = !mq.matches && mqP.matches && !noPort(); DH = PORT ? DH_P : DH_L;
     root.classList.toggle('dk-port', PORT);
     root.hidden = !dockOn();   // 3.0.03: markup of a player with the portrait dock off carries hidden; turned to landscape it is shown (and hidden again in portrait)
     if (!D || !dockOn()) { if (stage) stage.innerHTML = ''; hideSheet(); stripH(0); document.body.classList.remove('dock-ready'); return; }
+    if (SIDE && D.play && !playOpen) { hideSheet(); stripH(0); renderSlim(D.play.back); return; }
     if (D.play && !playOpen) { hideSheet(); stripH(0); renderRail(); return; }
     PIN_TOP = 0;
     if (rail) rail.hidden = true;
@@ -872,6 +1041,10 @@
     tPaint();
     if (selOn) { if (slip !== 'status') slip = 'sel'; } else if (slip === 'sel') slip = null;   // select mode shows its two strips by itself
     ACT = { L: finalAct(D.actions.L), R: finalAct(D.actions.R) };
+    if (SIDE) {   // a tablet with nothing behind it is not hung up at all
+      ['L', 'R'].forEach(function (q) { if (ACT[q] && !ACT[q].info && /^(nothing|none|n\/a|on shift|Beds|set in|not a)/.test(ACT[q].why || '')) ACT[q] = null; });
+      renderSide(); return;
+    }
     var pinned = pinOn() && !selOn && !qMode;
     if (pinned && !slip) slip = 'act' + pinSide();   // 2.9.82: the pinned strip is open whenever nothing else is
     var key = slip || '';
@@ -914,7 +1087,9 @@
 
   root.addEventListener('click', function (e) {
     var m = e.target.closest('[data-m]'), a = e.target.closest('button[data-act]'), p = e.target.closest('#dockplate'), pt = e.target.closest('[data-poptab]');
-    if (pt) { popTab = pt.getAttribute('data-poptab'); render(); return; }
+    if (pt) { popTab = pt.getAttribute('data-poptab'); render(); if (SIDE) msgSeen(); return; }
+    var bed = e.target.closest('[data-bed]');
+    if (bed && D.sleep) { bed.disabled = true; slip = null; postTo(D.sleep.url, { do: D.sleep.opts[+bed.getAttribute('data-bed')][0] }); render(); return; }
     if (e.target.closest('[data-popx]')) { slip = null; render(); return; }
     if (e.target.closest('[data-rail="fs"]')) { if (isFs()) { fsAuto = false; fsLeave(); } else fsEnter(); return; }
     if (e.target.closest('[data-rail="open"]')) { playOpen = true; render(); return; }
@@ -936,7 +1111,7 @@
     var rm = e.target.closest('[data-rem]');
     if (rm && !rm.disabled) { if (remoteGo(REM[parseInt(rm.getAttribute('data-rem'), 10)]) !== 'keep' && !selOn) slip = null; render(); return; }   // a piece that works a control on the page
     if (m) { open(m.getAttribute('data-m')); return; }
-    if (p) { open('status'); return; }
+    if (p) { if (SIDE && slip !== 'status') popTab = unseen() && !D.foe ? 'msgs' : 'now'; open('status'); if (SIDE) msgSeen(); return; }
     if (a && !a.disabled) {
       var side = a.getAttribute('data-act'), act = ACT[side];
       if (act && act.menu.length) {
@@ -1000,7 +1175,7 @@
     document.body.appendChild(g);
     var gw = g.offsetWidth, gh = g.offsetHeight, x = r.left + r.width * (pct === null ? .5 : pct / 100) - gw / 2;
     x = Math.max(r.left - 8, Math.min(r.right + 8 - gw, x));
-    g.style.left = Math.round(x) + 'px'; g.style.top = Math.round(r.top - 2 - gh) + 'px';
+    g.style.left = Math.round(SIDE ? r.right + 12 : x) + 'px'; g.style.top = Math.round(SIDE ? r.top + 14 : r.top - 2 - gh) + 'px';
     var done = function () { if (g.parentNode) g.parentNode.removeChild(g); };
     if (!g.animate) { setTimeout(done, 1100); return; }
     var kf = RM.matches ? [{ opacity: 1 }, { opacity: 1, offset: .8 }, { opacity: 0 }]
@@ -1025,7 +1200,7 @@
     g.style.fontSize = Math.round(12 * K) + 'px';
     document.body.appendChild(g);
     var gw = g.offsetWidth, gh = g.offsetHeight;
-    g.style.left = Math.round(r.left + r.width / 2 - gw / 2) + 'px'; g.style.top = Math.round(r.top + r.height / 2 - gh / 2) + 'px';
+    g.style.left = Math.round(SIDE ? r.right + 14 : r.left + r.width / 2 - gw / 2) + 'px'; g.style.top = Math.round(r.top + r.height / 2 - gh / 2) + 'px';
     var done = function () { if (g.parentNode) g.parentNode.removeChild(g); a.style.opacity = ''; };
     var mh = g.querySelector('.mh'), hh = g.querySelector('.hh');
     if (!g.animate || RM.matches) { a.style.opacity = '.25'; g.style.opacity = '1'; setTimeout(done, 1300); return; }   // reduced motion: no ticking, just show and fade
@@ -1099,8 +1274,23 @@
 
   /* the message bell: the page's own top message list (.msglog.top, hidden in this layout) opens as a scrollable popover from a bell at the far right of the dock */
   var mBtn = null, mPop = null, recent = [], noteEl = null, noteT = 0, glowT = 0;   // v2.8.68: pop-ups with the dock go to the bell: it glows and the newest shows beside it for a few seconds
+  function unseen() { var n = 0, s = ''; try { s = sessionStorage.getItem('dkmsg') || ''; } catch (x) {} recent.forEach(function (r) { if (!r.seen) n++; }); return n + (msgLi().length && msgSeenKey() !== s && !n ? 1 : 0); }
+  function msgSeen() { if (slip !== 'status' || popTab !== 'msgs') return; recent.forEach(function (r) { r.seen = true; }); try { sessionStorage.setItem('dkmsg', msgSeenKey()); } catch (x) {} render(); }
+  function sideToast(texts) {   // the rail: a small wooden sign at the bottom of the page for three seconds; taps go through it
+    if (!noteEl) { noteEl = document.createElement('div'); noteEl.className = 'dk-sign'; noteEl.setAttribute('role', 'status'); root.appendChild(noteEl); }
+    noteEl.innerHTML = texts.slice(-3).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('');
+    noteEl.classList.remove('dk-in'); void noteEl.offsetWidth; noteEl.classList.add('dk-in');
+    clearTimeout(noteT); noteT = setTimeout(function () { noteEl.classList.remove('dk-in'); }, 3000);
+  }
   window.gvDockNote = function (nodes) {   // returns true when it took the messages (landscape dock + desktop); the caller keeps errors and prizes as pop-ups
     if (!D || !dockOn()) return false;
+    if (SIDE) {
+      var tx = [].map.call(nodes, function (n) { return (n.textContent || '').replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+      tx.forEach(function (t) { recent.unshift({ t: t, at: Date.now(), seen: false }); }); recent = recent.slice(0, 12);
+      if (tx.length) { sideToast(tx); render(); }
+      return true;
+    }
+    if (noteEl && noteEl.tagName !== 'BUTTON') { noteEl.remove(); noteEl = null; }   // turned upright: the bell's own bubble
     if (!mBtn) msgUpdate();
     if (!mBtn) return false;
     var last = '';
@@ -1131,6 +1321,7 @@
       mPop.addEventListener('click', function (e) { if (e.target.closest('[data-msgx]')) mPop.classList.remove('dk-on'); });
     }
     var shown = {}; msgLi().forEach(function (l) { shown[l.textContent.replace(/\s+/g, ' ').trim()] = 1; }); recent = recent.filter(function (r) { return !shown[r.t]; });   // the page list has it now
+    if (SIDE) { render(); return; }
     root.classList.toggle('dk-has', n > 0 || recent.length > 0);
     try { seen = sessionStorage.getItem('dkmsg') || ''; } catch (x) {}
     var dot = mBtn.querySelector('.dk-msgn'), fresh = n > 0 && msgSeenKey() !== seen;

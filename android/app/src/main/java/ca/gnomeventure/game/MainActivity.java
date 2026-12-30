@@ -15,9 +15,12 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.DocumentsContract;
 import android.util.Log;
+import android.view.DisplayCutout;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
@@ -76,13 +79,19 @@ public class MainActivity extends Activity {
         saves = new Saves(server);
         root = new FrameLayout(this);
         root.setBackgroundColor(getColor(R.color.bark));
-        root.setOnApplyWindowInsetsListener((v, in) -> {   // keep the game clear of the status bar, camera hole, gesture bar and keyboard
+        WindowManager.LayoutParams lp = getWindow().getAttributes();   // the window reaches under the camera hole on either short side; the padding below keeps the game out of it
+        lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+        getWindow().setAttributes(lp);
+        root.setOnApplyWindowInsetsListener((v, in) -> {   // full screen: only the camera hole and the keyboard take room; bars swiped in lie over the game for a moment
             if (Build.VERSION.SDK_INT >= 30) {
-                android.graphics.Insets i = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                android.graphics.Insets i = in.getInsets(WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
                 v.setPadding(i.left, i.top, i.right, i.bottom);
                 return WindowInsets.CONSUMED;
             }
-            v.setPadding(in.getSystemWindowInsetLeft(), in.getSystemWindowInsetTop(), in.getSystemWindowInsetRight(), in.getSystemWindowInsetBottom());
+            DisplayCutout c = in.getDisplayCutout();
+            int low = in.getSystemWindowInsetBottom();   // before Android 11 the keyboard and the button bar share this number: more than the bar's own height is the keyboard
+            v.setPadding(c == null ? 0 : c.getSafeInsetLeft(), c == null ? 0 : c.getSafeInsetTop(), c == null ? 0 : c.getSafeInsetRight(),
+                    low > in.getStableInsetBottom() ? low : c == null ? 0 : c.getSafeInsetBottom());
             return in.consumeSystemWindowInsets();
         });
         note = new TextView(this);
@@ -92,6 +101,7 @@ public class MainActivity extends Activity {
         note.setPadding(48, 48, 48, 48);
         note.setTextIsSelectable(true);
         setContentView(root);
+        fullScreen();
         makeWeb();
         shortcuts();
         begin();
@@ -166,6 +176,25 @@ public class MainActivity extends Activity {
             forget = true;   // back must not lead into the page before
             cm.setCookie(GameServer.base(), "gvapp=" + GameServer.token() + "; Path=/; HttpOnly; SameSite=Strict", ok -> web.loadUrl(GameServer.base() + "/app-enter"));
         });
+    }
+
+    /** Hide the status bar and the navigation bar; a swipe from the edge brings them back for a moment. */
+    private void fullScreen() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            getWindow().setDecorFitsSystemWindows(false);
+            WindowInsetsController c = getWindow().getInsetsController();   // there once the content view is set
+            if (c == null) return;
+            c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            c.hide(WindowInsets.Type.systemBars());
+            return;
+        }
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+    }
+
+    @Override public void onWindowFocusChanged(boolean has) {   // a dialog, the keyboard, a call or the recent apps bring the bars back
+        super.onWindowFocusChanged(has);
+        if (has) fullScreen();
     }
 
     @Override protected void onResume() {
@@ -313,29 +342,33 @@ public class MainActivity extends Activity {
 
     private void tell(String title, String text) { show(new AlertDialog.Builder(this).setTitle(title).setMessage(text).setPositiveButton("OK", null)); }
 
+    private static final String MOVE = "Bring my garden from gnomeventure.ca";
+
     private void firstScreen() {
         say("");
-        String[] a = {"Plant a new garden", "Bring my garden from gnomeventure.ca", "Open a backup"};
-        String title = server.cutOff ? "That was cut off. Nothing is lost, please try again." : "Welcome to Gnome Venture";
+        List<String> a = new ArrayList<>(Arrays.asList("Plant a new garden", "Open a backup"));
+        if (BuildConfig.WEBSITE_MOVE) a.add(1, MOVE);
+        String title = server.cutOff ? "That was cut off. Nothing is lost, please try again." : "Welcome to " + getString(R.string.app_name);
         server.cutOff = false;
-        show(new AlertDialog.Builder(this).setTitle(title).setCancelable(false).setItems(a, (d, w) -> {
+        show(new AlertDialog.Builder(this).setTitle(title).setCancelable(false).setItems(a.toArray(new String[0]), (d, w) -> {
             if (w == 0) job("Planting the garden", () -> { saves.fresh(this::say); server.start(this::say); enter(); });
-            else if (w == 1) liveSteps();
+            else if (MOVE.equals(a.get(w))) liveSteps();
             else pick(open(), RESTORE);
         }));
     }
 
     private void menu() {
-        List<String> a = new ArrayList<>(Arrays.asList("Save a backup", "Open a backup", "Earlier saves on this phone", "Bring my garden from gnomeventure.ca", getString(R.string.speed)));
+        List<String> a = new ArrayList<>(Arrays.asList("Save a backup", "Open a backup", "Earlier saves on this phone", getString(R.string.speed)));
+        if (BuildConfig.WEBSITE_MOVE) a.add(3, MOVE);
         if (Updates.on()) a.add("Check for an update");
-        show(new AlertDialog.Builder(this).setTitle("Gnome Venture " + BuildConfig.VERSION_NAME).setNegativeButton("Close", null).setItems(a.toArray(new String[0]), (d, w) -> {
+        show(new AlertDialog.Builder(this).setTitle(getString(R.string.app_name) + " " + BuildConfig.VERSION_NAME).setNegativeButton("Close", null).setItems(a.toArray(new String[0]), (d, w) -> {
             if (w == 0) {
                 String day = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new Date());
-                pick(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/zip").putExtra(Intent.EXTRA_TITLE, "Gnome Venture backup " + day + ".zip"), BACKUP);
+                pick(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/zip").putExtra(Intent.EXTRA_TITLE, getString(R.string.app_name) + " backup " + day + ".zip"), BACKUP);
             } else if (w == 1) pick(open(), RESTORE);
             else if (w == 2) earlier();
-            else if (w == 3) liveSteps();
-            else if (w == 4) speedReport();
+            else if (MOVE.equals(a.get(w))) liveSteps();
+            else if (a.get(w).equals(getString(R.string.speed))) speedReport();
             else lookForUpdate(true);
         }));
     }

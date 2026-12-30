@@ -1,0 +1,131 @@
+/* The rework's left rail (assets/dock.js SIDE, assets/rail-early.js): a sideways phone gets a carved post on the left with stone tablets on it, and the page
+   has everything to its right at full height.
+     body.dock-side   the switch; body.rail-slim = a minigame's slim post; a puzzle fight has none
+     --rail-l         the post's width: every fixed box starts at left: var(--rail-l), every 100vw sum takes it off
+     --dock-h         0px: nothing is at the bottom
+   Loaded after dock.css and only while the rework is on. */
+
+body.dock-side { --rail-l: 64px; --dock-h: 0px; --dock-strip-h: 0px; --bar: 0px; padding-left: var(--rail-l); box-sizing: border-box; }
+@media (max-width: 760px) { body.dock-side { --rail-l: 60px; } }
+body.dock-side.rail-slim { --rail-l: 44px; }
+body.dock-side.rail-none, body.dock-side:has(#pfight.pf-v1, #pfv-pre) { --rail-l: 0px; }
+html:has(> body.dock-side) { scroll-padding-top: 8px; }
+
+/* the page beside it */
+body.dock-side .wrap { padding: 8px 12px 10px; }
+body.dock-side main > h1:first-of-type, body.dock-side main > :is(div, header, .box):first-child:has(h1) { padding-inline-end: 0; }   /* the round full screen button is gone: no room kept for it */
+body.dock-side .gvfs { display: none !important; }
+
+/* the post */
+.dockroot {
+  --w-a: #8a5a34; --w-b: #7d502d; --w-c: #956540; --w-h: #b07c4e; --w-g: #6b4224; --w-d: #4a2c18; --w-bk: #5a3a22; --w-i: #4b4650; --w-il: #7d7884; --w-r: #a39dab; --w-rl: #e4deea;
+}
+.dockroot[data-tod="gold"] { --w-a: #96592e; --w-b: #884f28; --w-c: #a5673a; --w-h: #cf8f52; --w-g: #70401f; --w-d: #4c2a15; --w-bk: #5e3a1f; --w-il: #8d7a6a; --w-r: #c0a080; --w-rl: #ffe0ae; }
+.dockroot[data-tod="night"] { --w-a: #4b3a3c; --w-b: #433336; --w-c: #544245; --w-h: #6d585c; --w-g: #35272b; --w-d: #241a20; --w-bk: #32262b; --w-i: #37333f; --w-il: #5c5768; --w-r: #7c7688; --w-rl: #aaa3b6; }
+:root[data-theme="dark"] .dockroot:not([data-tod="gold"]):not([data-tod="night"]) { --w-a: #6e4729; --w-b: #633f23; --w-c: #794f30; --w-h: #92653f; --w-g: #53341d; --w-d: #382112; --w-bk: #462c19; }
+.dockroot .dk-w-a { fill: var(--w-a); } .dockroot .dk-w-b { fill: var(--w-b); } .dockroot .dk-w-c { fill: var(--w-c); } .dockroot .dk-w-h { fill: var(--w-h); } .dockroot .dk-w-g { fill: var(--w-g); }
+.dockroot .dk-w-d { fill: var(--w-d); } .dockroot .dk-w-bk { fill: var(--w-bk); } .dockroot .dk-w-i { fill: var(--w-i); } .dockroot .dk-w-il { fill: var(--w-il); } .dockroot .dk-w-r { fill: var(--w-r); } .dockroot .dk-w-rl { fill: var(--w-rl); }
+.dockroot .dk-w-sh { fill: #1c110a; fill-opacity: .35; }
+
+body.dock-side .dockroot { left: 0; right: auto; top: 0; bottom: 0; width: var(--rail-l); height: auto; background: linear-gradient(90deg, #633f23, #7d502d 60%, #462c19); }   /* the wood's colour from the first frame, before the drawing */
+body.dock-side .dockroot::before { display: none; }
+body.dock-side:is(.rail-none, :has(#pfight.pf-v1, #pfv-pre)) .dockroot { background: none; }
+body.dock-side .dockroot .dockstage { left: 0; top: 0; bottom: auto; transform-origin: left top; }
+body.dock-side .dockroot .dockfb { display: none !important; }
+
+/* tablets on the post */
+.dockroot.dk-side .dk-pc .dk-in { padding: 4px 1px 0; }
+.dockroot.dk-side .dock .dk-pc .dk-ic, .dockroot.dk-side .dock .dk-pc .dk-ic.dk-pi { width: 24px; height: 24px; font-size: 14px; margin-top: 0; }
+.dockroot.dk-side .dock .dk-pc .dk-ic.dk-pi img { width: 24px; height: 24px; }
+.dockroot.dk-side .dock .dk-pc .dk-lb { font-size: 12px; letter-spacing: -.25px; line-height: 12px; margin-top: 0; max-width: none; overflow: visible; text-overflow: clip; }
+.dockroot.dk-side .dock .dk-act.dk-two .dk-ic, .dockroot.dk-side .dock .dk-act.dk-two .dk-ic.dk-pi, .dockroot.dk-side .dock .dk-act.dk-two .dk-ic img { width: 16px; height: 16px; font-size: 11px; }
+.dockroot.dk-side .dock .dk-act.dk-two .dk-lb { white-space: normal; width: 52px; line-height: 11px; overflow-wrap: anywhere; }
+.dockroot.dk-side button.dk-pc::after, .dockroot.dk-side a.dk-pc::after { left: -3px; right: -4px; top: -2px; bottom: -2px; }   /* the whole width of the post answers a finger */
+.dockroot.dk-side .dk-rim2 { display: none; }
+.dockroot.dk-side .dock .dk-pc .dk-badge { top: -2px; right: -2px; height: 17px; min-width: 17px; font-size: 12px; }
+.dockroot.dk-side .dock .dk-pc .dk-chip { display: none; }   /* the greyed tablet keeps its name; the reason is in its title and on the board */
+.dockroot.dk-side .dock .dk-act.dk-soft .dk-chip { display: block; position: static; translate: none; background: none; border: 0; padding: 0; color: #2a1a10; font-size: 12px; line-height: 11px; white-space: normal; letter-spacing: -.4px; }
+.dockroot.dk-side .dock .dk-act.dk-soft .dk-lb { display: none; }
+.dockroot.dk-side .dk-pip { left: auto; right: 1px; top: 50%; margin: -7px 0 0; font-size: 12px; color: #2a1a10; }
+.dockroot.dk-side .dk-act .dk-qx { top: -4px; right: -4px; }
+/* the current menu keeps its icon clear of the lantern */
+.dockroot.dk-side .dock .dk-menu.dk-here .dk-ic { translate: 6px 0; }
+
+/* the status plate */
+.dockroot.dk-side .dk-pc.dk-plate .dk-in { display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 2px; padding: 4px 2px; font-size: 12px; line-height: 13px; color: #f2e4c0; }
+.dockroot.dk-side .dk-plate .dk-thread { display: none; }
+.dockroot.dk-side .dk-pc.dk-plate .dk-in > .dk-sr { display: flex; align-items: center; justify-content: center; gap: 2px; white-space: nowrap; overflow: visible; min-width: 0; letter-spacing: -.4px; font-weight: 800; }
+.dockroot.dk-side .dk-plate b { font-size: 12px; } .dockroot.dk-side .dk-plate i { font-style: normal; font-weight: 600; opacity: .85; }
+.dockroot.dk-side .dk-plate .dk-sr b { white-space: nowrap; }
+.dockroot.dk-side .dk-pc.dk-plate progress { height: 6px; width: auto; margin: 0 6px 1px; flex: none; }
+.dockroot.dk-side .dk-pc.dk-plate svg.dk-dial, .dockroot.dk-side .dk-plate img.dk-pt { width: 12px; height: 12px; }
+.dockroot.dk-side .dk-plate .dk-tag { font-size: 12px; background: none; border: 0; padding: 0; color: #ffcf6a; }
+.dockroot.dk-side .dk-plate .dk-badge { top: -2px; right: -3px; }
+
+/* a very low window: smaller pictures so the names fit */
+.dockroot.dk-side.dk-low .dock .dk-pc .dk-in { padding-top: 3px; }
+.dockroot.dk-side.dk-low .dock .dk-pc .dk-ic, .dockroot.dk-side.dk-low .dock .dk-pc .dk-ic.dk-pi, .dockroot.dk-side.dk-low .dock .dk-pc .dk-ic.dk-pi img { width: 16px; height: 16px; font-size: 11px; }
+.dockroot.dk-side.dk-low .dk-pc.dk-plate .dk-in { padding-top: 2px; line-height: 12px; gap: 1px; }
+
+/* a board beside the post */
+.dockroot.dk-side .dk-board { position: absolute; pointer-events: auto; animation: dkboard .16s steps(4) both; }
+.dockroot.dk-side .dockslip.dk-still .dk-board { animation: none; }
+@keyframes dkboard { from { opacity: 0; translate: -14px 0; } }
+.dockroot.dk-side .dk-bsvg { position: absolute; left: -14px; top: 0; overflow: visible; pointer-events: none; }
+.dockroot.dk-side .dk-bhead { position: absolute; left: 11px; right: 11px; top: 7px; height: 18px; padding: 0 8px; font: 800 14px/17px var(--font, system-ui, sans-serif); color: var(--dk-lbc, #2a1a10); background: var(--dk-en, #f2e4c0); border: 1px solid var(--dk-ol); box-shadow: inset 0 2px 0 var(--dk-enhi, #fff3c8), 0 1px 0 var(--w-h); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dockroot.dk-side .dk-board:is(.dk-en-you, .dk-en-hobby, .dk-en-out, .dk-en-tog) .dk-bhead { text-shadow: 1px 1px 0 #2a1a10; }
+.dockroot.dk-side .dockslip .dk-pc.dk-big .dk-ic, .dockroot.dk-side .dockslip .dk-pc.dk-big .dk-ic.dk-pi, .dockroot.dk-side .dockslip .dk-pc.dk-big .dk-ic.dk-pi img { width: 32px; height: 32px; font-size: 18px; }
+.dockroot.dk-side .dockslip .dk-pc.dk-big .dk-in { padding: 6px 5px 0; }
+.dockroot.dk-side .dockslip .dk-pc .dk-lb { font-size: 13px; line-height: 13px; max-height: 26px; letter-spacing: -.1px; margin-top: 1px; overflow-wrap: normal; }
+.dockroot.dk-side .dockslip .dk-pc.dk-big:has(.dk-bwhy) .dk-ic, .dockroot.dk-side .dockslip .dk-pc.dk-big:has(.dk-bwhy) .dk-ic.dk-pi, .dockroot.dk-side .dockslip .dk-pc.dk-big:has(.dk-bwhy) .dk-ic.dk-pi img { width: 24px; height: 24px; }
+.dockroot.dk-side .dockslip .dk-pc.dk-big.dk-two .dk-ic, .dockroot.dk-side .dockslip .dk-pc.dk-big.dk-two .dk-ic.dk-pi, .dockroot.dk-side .dockslip .dk-pc.dk-big.dk-two .dk-ic.dk-pi img { width: 26px; height: 26px; }
+.dockroot.dk-side .dockslip .dk-pc.dk-big.dk-two .dk-in { padding-top: 5px; }
+.dockroot.dk-side .dk-bwhy { font-size: 12px; line-height: 12px; font-weight: 700; color: #ffcf6a; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dockroot.dk-side .dockslip .dk-pc .dk-badge { top: -4px; right: -3px; height: 18px; min-width: 18px; font-size: 12px; }
+.dockroot.dk-side .dockslip .dk-pc .dk-onmark { font-size: 12px; bottom: -6px; }
+.dockroot.dk-side .dockslip .dk-pc:not(.dk-big) .dk-ic, .dockroot.dk-side .dockslip .dk-pc:not(.dk-big) .dk-ic.dk-pi, .dockroot.dk-side .dockslip .dk-pc:not(.dk-big) .dk-ic.dk-pi img { width: 20px; height: 20px; font-size: 13px; }
+.dockroot.dk-side .dockslip .dk-pc:not(.dk-big) .dk-lb { font-size: 12px; line-height: 11px; letter-spacing: -.4px; }
+
+/* a minigame's slim post */
+body.rail-slim .dockroot.dk-side .dock .dk-pc .dk-ic, body.rail-slim .dockroot.dk-side .dock .dk-pc .dk-ic img { margin-top: 4px; }
+
+/* the status sheet: a board as large as the page */
+.dockroot.dk-side .dk-sheet { left: calc(var(--rail-l) + 9px); right: 9px; top: 7px; bottom: 9px; width: auto; max-width: 780px; max-height: none; margin: 0; border: 2px solid var(--dk-ol); background: var(--sh-bg); box-shadow: inset 0 0 0 4px var(--w-a), inset 0 0 0 5px var(--w-d), inset 0 5px 0 var(--w-h), 5px 5px 0 rgba(28, 17, 10, .4); padding: 5px; }
+.dockroot.dk-side .dk-sheet.dk-rise { animation: dkboard .16s steps(4) both; }
+.dockroot.dk-side .dk-stab { min-height: 40px; }
+.dockroot.dk-side .dk-stab.dk-sx { min-width: 44px; color: var(--sh-fg); }
+.dockroot.dk-side .dk-sheet h4, .dockroot.dk-side .dk-sheet h4 a, .dockroot.dk-side .dk-sheet small, .dockroot.dk-side .dk-stab .dk-n, .dockroot.dk-side .dk-sheet .dk-pill { font-size: 12px; }
+.dockroot.dk-side .dk-sheet h4 { min-height: 20px; }
+.dockroot.dk-side .dk-beds { display: flex; gap: 6px; margin-bottom: 4px; }
+.dockroot.dk-side .dk-bed { flex: 1 1 0; display: flex; align-items: center; gap: 6px; min-height: 48px; min-width: 0; padding: 3px 8px; text-align: left; font: 800 14px/1.15 var(--font, system-ui, sans-serif); color: var(--sh-fg); background: #4a3320; border: 2px solid var(--sh-ol); box-shadow: inset 0 2px 0 var(--sh-line), 0 2px 0 var(--sh-ol); cursor: pointer; }
+.dockroot.dk-side .dk-bed.dk-main { flex-grow: 1.35; background: #e8a317; color: #2a1a10; box-shadow: inset 0 2px 0 #ffcf6a, inset 0 -2px 0 #a86f0a, 0 2px 0 var(--sh-ol); }
+.dockroot.dk-side .dk-bed:active { translate: 0 2px; box-shadow: none; }
+.dockroot.dk-side .dk-bed img { width: 24px; height: 24px; image-rendering: pixelated; flex: none; }
+.dockroot.dk-side .dk-bed:not(.dk-main) img { filter: brightness(1.9); }
+.dockroot.dk-side .dk-bed span { min-width: 0; } .dockroot.dk-side .dk-bed small { color: inherit; opacity: .85; margin: 0; }
+.dockroot.dk-side .dk-bednote { margin: 0 0 5px; white-space: normal; }
+.dockroot.dk-side .dk-msgs { max-width: 620px; }
+.dockroot.dk-side .dk-msgs ul { list-style: none; margin: 0; padding: 0; max-height: none; overflow: visible; background: none; }
+.dockroot.dk-side .dk-msgs li { padding: 7px 10px; margin: 0 0 4px; background: var(--sh-card); border: 1px solid var(--sh-line); color: var(--sh-fg); font-size: 14px; line-height: 1.35; }
+.dockroot.dk-side .dk-msgs li a { color: var(--sh-gold); } .dockroot.dk-side .dk-msgs .mlwhen { color: var(--sh-mu); font-size: 12px; margin-left: 8px; }
+
+/* no bell: messages show as a small sign at the bottom of the page and are kept in the sheet */
+.dockroot.dk-side :is(.dk-msg, .dk-msgpop, .dk-note) { display: none !important; }
+.dockroot .dk-sign { display: none; }
+.dockroot.dk-side .dk-sign { display: flex; flex-direction: column; gap: 3px; position: fixed; left: calc(50% + var(--rail-l) / 2); bottom: 8px; translate: -50% 0; z-index: 60; width: max-content; max-width: min(520px, calc(100vw - var(--rail-l) - 24px)); pointer-events: none; opacity: 0; transition: opacity .25s; }
+.dockroot.dk-side .dk-sign.dk-in { opacity: 1; animation: dksign .18s steps(3) both; }
+@keyframes dksign { from { transform: translateY(12px); } }
+.dockroot.dk-side .dk-sign span { padding: 5px 14px 6px; text-align: center; font-size: 14px; font-weight: 700; line-height: 1.25; color: #fff3c8; background: #4a2c18; border: 2px solid #1c110a; box-shadow: inset 0 2px 0 #956540, inset 0 -2px 0 #2c1a0e, 3px 3px 0 rgba(28, 17, 10, .4); text-shadow: 1px 1px 0 #1c110a; }
+html body.dock-side.game .toasts:not(#_), html body.dock-side.game .toasts.phone:not(#_) { top: auto; bottom: 8px; left: calc(50% + var(--rail-l) / 2); right: auto; transform: translateX(-50%); width: min(480px, calc(100vw - var(--rail-l) - 24px)); pointer-events: none; }
+body.dock-side .toasts :is(a, button, .toastn, .toastx) { pointer-events: auto; }
+
+/* full-window layers start beside the post */
+body.dock-side dialog.trailpop.pfst { left: var(--rail-l); }
+body.dock-side dialog:modal { left: var(--rail-l); max-width: calc(100vw - var(--rail-l)); }   /* centred on the page, not on the window */
+body.dock-side :is(.gstat, dialog.tkfoe) { left: calc(50% + var(--rail-l) / 2); }
+body.dock-side.tourbub #wrentour.tour-on, html.js body.dock-side #wrentour { top: 8px; }
+html.js body.dock-side #wrentour.tour-l, html.js body.dock-side.tourbub #wrentour.tour-away:not(.tour-open) { left: calc(var(--rail-l) + 8px); }
+@media (prefers-reduced-motion: reduce) { .dockroot.dk-side .dk-board, .dockroot.dk-side .dk-sheet.dk-rise, .dockroot.dk-side .dk-sign.dk-in { animation: none; } }
+
+/* a page's name takes one quiet line */
+body.dock-side main > h1, body.dock-side main > :is(div, header, .box):first-child h1 { font-size: 18px; line-height: 1.25; margin-block: 2px 6px; }

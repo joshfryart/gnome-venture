@@ -110,7 +110,57 @@ const DOCK_EMOJI_ICON = ['💧' => 'water', '🧺' => 'harvest', '⛏️' => 'ti
 /** The menu entry slug (NAV_ICONS) to the dock icon name. */
 const DOCK_SLUG_ICON = ['shops' => 'buy', 'almanac' => 'almanac', 'satchel' => 'satchel', 'crafting' => 'crafting', 'hovel' => 'hovel', 'tailor' => 'tailor', 'start' => 'start', 'account' => 'account',
     'garden' => 'garden', 'games' => 'games', 'puzzlepals' => 'pals', 'puzzlebox' => 'box', 'world' => 'world', 'town' => 'here', 'villagers' => 'villagers', 'gourmand' => 'gourmand',
-    'treks' => 'treks', 'trading' => 'trading', 'together' => 'together', 'tasks' => 'tasks', 'friends' => 'friends', 'festival' => 'festival', 'today' => 'hovel'];
+    'treks' => 'treks', 'trading' => 'trading', 'together' => 'together', 'tasks' => 'tasks', 'friends' => 'friends', 'festival' => 'festival', 'today' => 'hovel', 'journey' => 'journey'];
+
+/** The rework's four menus: the dock's key => [name, drawn icon]. */
+const DOCK_RAIL_MENUS = ['you' => ['You', 'you'], 'hobby' => ['Garden', 'hobby'], 'out' => ['Explore', 'out'], 'tog' => ['Mend', 'crafting']];
+
+/** Are the rework's menus and, on a sideways phone, the left rail in use? */
+function dock_rail_on(): bool
+{
+    return rw_on() && setting('rail_on') === '1';
+}
+
+/** Body class for the rail: '' | ' rail-on' | ' rail-on rail-slim' (a minigame: a slim post with Back and Menu). */
+function dock_rail_class(string $page): string
+{
+    return dock_rail_on() ? ' rail-on' . (dock_play($page) ? ' rail-slim' : '') : '';
+}
+
+/** The menus after the rework's hook, keyed by menu name. A name the hook left alone keeps working. */
+function dock_nav(array $groups, array $u): array
+{
+    if (!rw_on()) return $groups;
+    $groups = rw_hook('nav', $groups, $u);
+    if (isset($groups['Explore']) || !rw_solo()) return $groups;
+    $by = [];   // no answer from the app's own menu module: the full set, every tile open
+    foreach ($groups as $tiles) foreach ($tiles as $t) { $t[2] = ['crafting' => 'Workshop', 'puzzlepals' => 'Pals'][$t[4] ?? ''] ?? $t[2]; $by[(string)($t[4] ?? '')] = $t; }
+    $pick = fn(string ...$slugs): array => array_values(array_filter(array_map(fn(string $s): ?array => $by[$s] ?? null, $slugs)));
+    return [
+        'You' => array_merge([['gnome.php', '🛏️', 'Hovel', '', 'hovel']], $pick('satchel', 'crafting', 'almanac'), [['account.php', '⚙️', 'Settings', '', 'account']]),
+        'Garden' => $pick('garden', 'puzzlepals', 'games'),
+        'Explore' => array_merge($pick('world', 'town', 'villagers'), [['world.php?tab=markets', '🛒', 'Shops', '', 'shops']], $pick('festival')),
+        'Mend' => array_merge([['jobs.php?t=journey', '📜', 'Story', '', 'journey']], $pick('tasks', 'puzzlebox')),
+    ];
+}
+
+/** Which tile of the rail's menus is this page? The tile's own query must match; the one that asks for most wins. Returns the tile's file or ''. */
+function dock_rail_tile(array $groups, string $page): string
+{
+    $page = ['folk.php' => 'villagers.php', 'paljobs.php' => 'puzzlepals.php', 'hovel.php' => 'gnome.php', 'adventure.php' => 'here.php', 'town.php' => 'here.php', 'shop.php' => 'world.php'][$page] ?? $page;
+    $get = $_GET;
+    if (basename((string)($_SERVER['SCRIPT_NAME'] ?? '')) === 'shop.php') $get['tab'] = 'markets';
+    if (dock_play($page) || in_array($page, ['puzzles.php', 'rainbarrel.php', 'gnomebeds.php', 'fair.php', 'show.php', 'games.php'], true)) $page = 'treehouse.php';
+    $best = ''; $score = -1;
+    foreach ($groups as $tiles) foreach ($tiles as $t) {
+        [$path, $qs] = explode('?', (string)$t[0], 2) + [1 => ''];
+        if ($path === 'games.php') $path = 'treehouse.php';
+        parse_str($qs, $want);
+        if ($path !== $page || array_diff_assoc($want, array_filter($get, 'is_string'))) continue;
+        if (count($want) > $score) { $best = (string)$t[0]; $score = count($want); }
+    }
+    return $best;
+}
 
 /** The tile of the menu that lights for this page (same rules as the menu sheet). */
 function dock_current_tile(string $page): string
@@ -139,13 +189,16 @@ function dock_garden_ready(array $u): int
 function dock_menus(array $u, string $page): array
 {
     [$groups] = nav_groups($u, $page);
+    $groups = dock_nav($groups, $u);
+    $five = isset($groups['Explore']);   // the rework's four menus: complete as they are
     require_once __DIR__ . '/home_slim.php';
     $slim = home_slim_on();
     $road = false;
     try { require_once __DIR__ . '/adventure.php'; $road = active_expedition((int)$u['id']) !== null; } catch (Throwable $e) { $road = false; }
-    $cur = dock_current_tile($page);
+    $cur = $five ? dock_rail_tile($groups, $page) : dock_current_tile($page);
     $garden = dock_garden_ready($u);
     $keys = ['You' => 'you', 'Hobbies' => 'hobby', 'Out & about' => 'out', 'Together' => 'tog'];
+    if ($five) $keys = array_combine(array_column(DOCK_RAIL_MENUS, 0), array_keys(DOCK_RAIL_MENUS));
     $mk = function (string $file, string $label, string $slug, string $badge) use ($cur, $road, $garden): array {
         $why = '';
         $icon = DOCK_SLUG_ICON[$slug] ?? '';
@@ -161,11 +214,12 @@ function dock_menus(array $u, string $page): array
     $menus = [];
     foreach ($keys as $name => $k) {
         $tiles = [];
-        if ($k === 'you') $tiles[] = $mk('gnome.php', $slim ? 'Hovel' : 'Home', $slim ? 'hovel' : 'today', '');   // the one home entry (the menu sheet puts it in its header row)
+        if ($k === 'you' && !$five) $tiles[] = $mk('gnome.php', $slim ? 'Hovel' : 'Home', $slim ? 'hovel' : 'today', '');   // the one home entry (the menu sheet puts it in its header row)
         foreach (($groups[$name] ?? []) as $t) $tiles[] = $mk((string)$t[0], (string)$t[2], (string)($t[4] ?? ''), (string)($t[3] ?? ''));
-        if ($k === 'out') { $at = 0; foreach ($tiles as $i => $t) if ($t['label'] === 'Villagers') $at = $i + 1; array_splice($tiles, $at, 0, [$mk('world.php?tab=markets', 'Shops', 'shops', '')]); }   // the shops list (the world page's Shops tab)
-        if ($k === 'you') $tiles[] = $mk('account.php', 'Account', 'account', '');   // Account sits last under You (the menu sheet has it under the groups)
-        $menus[] = ['k' => $k, 'name' => $name, 'tiles' => $tiles];
+        if ($k === 'out' && !$five) { $at = 0; foreach ($tiles as $i => $t) if ($t['label'] === 'Villagers') $at = $i + 1; array_splice($tiles, $at, 0, [$mk('world.php?tab=markets', 'Shops', 'shops', '')]); }   // the shops list (the world page's Shops tab)
+        if ($k === 'you' && !$five) $tiles[] = $mk('account.php', 'Account', 'account', '');   // Account sits last under You (the menu sheet has it under the groups)
+        if ($five && !$tiles) continue;   // nothing in it yet (the first morning)
+        $menus[] = ['k' => $k, 'name' => $name, 'icon' => $five ? DOCK_RAIL_MENUS[$k][1] : $k, 'tiles' => $tiles];
     }
     $here = '';
     foreach ($menus as $m) foreach ($m['tiles'] as $t) if (!empty($t['on'])) $here = $m['k'];
@@ -441,6 +495,7 @@ function dock_rail(array $u): array
 /** The popover's third tab: what the old menu sheet kept at its foot (feedback, rules, privacy, the site's own pages, staff tools) plus Log out. */
 function dock_more(array $u, string $page): array
 {
+    if (rw_solo()) return [['📱 App and backup', '/app-menu'], ['⚙️ Settings', url('account.php')], ['📖 Almanac', url('book.php')]];   // the app: no website links, no log out. /app-menu is the app's own menu (MainActivity)
     $links = [['💬 Send feedback', url('feedback.php?from=' . urlencode($page))], ['📜 Rules', url('page.php?p=rules')], ['🔒 Privacy', url('page.php?p=privacy')]];
     try {
         foreach (q('SELECT slug, title FROM pages WHERE published = 1 AND show_in_nav = 1 ORDER BY title')->fetchAll() as $p) {
@@ -611,6 +666,7 @@ function dock_page_spec(string $page): array
         case 'garden.php':
             $t = (string)($_GET['t'] ?? '');
             if ($t !== '' && $t !== 'beds') return ['L' => dock_action('Beds', '🏡', $u('garden.php')), 'R' => dock_action('Hovel', 'hovel', $u('gnome.php'))];
+            if (setting('garden5_on') === '1' && rw_on() && is_file(__DIR__ . '/../assets/garden5.js')) return ['L' => dock_action('Hovel', 'hovel', $u('gnome.php')), 'R' => dock_action('Here', 'here', $u('here.php'))];   // the new garden works on the beds themselves
             // Beds tab: Select works the page's own "select squares" panel; the right piece is a strip of the page's own bulk buttons (the single-bed Tools piece needs a new in-page tool mode: phase 2b)
             return ['watch' => true,
                 'L' => dock_action('Select', 'select', '', [
@@ -754,6 +810,17 @@ function dock_page_spec(string $page): array
  * The dock markup: a plain list of links (visible only until assets/dock.js has drawn the dock, so the menu never vanishes if the script fails)
  * and the JSON the script reads (a data block, replaced by the in-place page swap so the plate and the actions stay current).
  */
+/** The status sheet's bed buttons: [post address, [[key, label, cost, note], ...]]; the first sleep that can be had now and the first nap. Null while the game clock is off. */
+function dock_sleep(array $u): ?array
+{
+    if (!gclock_on()) return null;
+    $out = [];
+    try {
+        foreach (gclock_rest_options($u) as $o) if ($o['ok'] && !isset($out[$o['kind']])) $out[$o['kind']] = [(string)$o['key'], $o['kind'] === 'nap' ? 'Nap' : 'Sleep', (string)$o['cost'], (string)$o['note'], (string)$o['label']];
+    } catch (Throwable $e) { error_log('dock sleep: ' . $e->getMessage()); }
+    return $out ? ['url' => url('hovel.php?t=sleep'), 'opts' => array_values($out)] : null;
+}
+
 function dock_html(array $u, string $page): string
 {
     require_once __DIR__ . '/theme.php';
@@ -765,9 +832,10 @@ function dock_html(array $u, string $page): string
     $data = [
         'menus' => $menus, 'here' => $here, 'plate' => $st['plate'], 'tod' => $st['tod'], 'now' => dock_now($u),
         'actions' => dock_actions($u, $page), 'themeForm' => theme_toggle('th-dock'), 'rail' => dock_rail($u), 'more' => dock_more($u, $page),
-        'logoutForm' => '<form method="post" action="' . e(url('logout.php')) . '" class="inline" data-noajax="1">' . csrf_field() . '<button type="submit">Log out</button></form>', 'unread' => msg_unread((int)$u['id']) ? 1 : 0,
+        'logoutForm' => rw_solo() ? '' : '<form method="post" action="' . e(url('logout.php')) . '" class="inline" data-noajax="1">' . csrf_field() . '<button type="submit">Log out</button></form>', 'unread' => msg_unread((int)$u['id']) ? 1 : 0,
         'quick' => $quick, 'csrf' => csrf_token(), 'quickUrl' => url('quick.php'), 'stateUrl' => url('dockstate.php'), 'back' => $back,
         'foe' => ($foe = dock_foe((int)$u['id'])),
+        'side' => dock_rail_on() ? 1 : 0, 'sleep' => dock_rail_on() ? dock_sleep($u) : null,
         'play' => dock_play($page, $foe),
         'iconBase' => url('assets/img/nav/dock-'), 'iconNames' => DOCK_ICONS, 'home' => url('gnome.php'),
     ];

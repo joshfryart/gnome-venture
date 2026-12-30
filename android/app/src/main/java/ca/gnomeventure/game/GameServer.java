@@ -36,7 +36,7 @@ final class GameServer {
     interface Progress { void say(String line); }
 
     static final String TAG = "GnomeVenture";
-    private static final int FIRST_PORT = 47813;   // the same port each time: the web view keeps the game's own settings per address
+    private static final int FIRST_PORT = BuildConfig.DEBUG ? 47913 : 47813;   // the test app sits beside the real one. The same port each time: the web view keeps the game's own settings per address
 
     private static Process process;   // one server for the whole app process
     private static int port;
