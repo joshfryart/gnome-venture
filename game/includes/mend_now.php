@@ -88,6 +88,16 @@ function mend_now_row(array $u, array $r): string
         . '<span class="mnow-t"><b>' . e((string)$loc['name']) . '</b><small' . ($shut !== '' ? ' class="shut"' : '') . '>' . e($shut !== '' ? 'The road: ' . lcfirst($shut) : mend_now_word($m, $loc)) . '</small></span><span class="mnow-n">' . mend_now_pips($m) . mend_now_missing($u, $m) . '</span></a></li>';
 }
 
+/** A lamp has opened a road and nobody has walked it yet: that comes before the odds and ends. */
+function mend_now_road(int $uid): string
+{
+    $code = mend_new_region($uid);
+    $t = $code !== '' ? mend_town($code) : null;
+    if (!$t) return '';
+    return '<li><a class="mnow-row is-ready" href="' . e(url('world.php?go=' . (int)$t['id'])) . '"><span class="mnow-th"><img src="' . e(url('assets/img/scenes/banner-' . $code . '.png')) . '" alt=""></span>'
+        . '<span class="mnow-t"><b>' . e(ucfirst(mend_region_name($code))) . '</b><small>The road is open. Go and see</small></span></a></li>';
+}
+
 /** The places of a region that stand again, as small pictures. */
 function mend_now_whole(array $u, string $code): string
 {
@@ -149,7 +159,7 @@ function mend_now_html(array $u): string
     $rest = array_values(array_filter($rows, fn(array $r): bool => !$first || $r['loc']['id'] !== $first['loc']['id']));
     $h = '<div class="heremend mnow"><h1 class="vh">Mending now</h1>';
     $h .= $first ? mend_now_first($u, $first, $here) : '<section class="mnow-here"><p class="mnow-all">Every place you know is mended. Put your feet up.</p></section>';
-    $h .= '<div class="mnow-side">' . mend_ring_row($uid, $code) . '<ul class="mnow-list">' . implode('', array_map(fn(array $r): string => mend_now_row($u, $r), $rest)) . mend_now_whole($u, $code) . '</ul>'
+    $h .= '<div class="mnow-side">' . mend_ring_row($uid, $code) . '<ul class="mnow-list">' . mend_now_road($uid) . implode('', array_map(fn(array $r): string => mend_now_row($u, $r), $rest)) . mend_now_whole($u, $code) . '</ul>'
         . ($first && $first['p']['kind'] === 'great' ? '' : mend_now_great($u, $code)) . mend_now_tiles($u) . '</div>';
     return $h . '</div>';
 }

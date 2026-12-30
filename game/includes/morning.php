@@ -150,6 +150,7 @@ function morning_goal(array $u): array
 {
     require_once __DIR__ . '/adventure.php';
     $uid = (int)$u['id'];
+    if ($supper = morning_goal_supper($u)) return $supper;
     $code = morning_region($uid);
     if ($code === '') return morning_goal_row('Every place is mended', 'The Hollow can look after itself for a morning. So can you.', [['To the garden', url('garden.php'), null]], morning_scene($uid, array_values(mend_places_of(R5[0]))[0]));
     $places = mend_places_of($code);
@@ -175,10 +176,25 @@ function morning_goal(array $u): array
         $ids = array_keys($fresh);
         if (!$start && $code === R5[0] && count($ids) > 1 && !$states && ($two = morning_goal_two($u, $fresh[$ids[0]], $fresh[$ids[1]]))) return $two;
         if ($start && isset($fresh[reset($start)])) $ids = [reset($start)];
+        else $ids = [morning_first_open($u, $ids)];
         if ($s = mend_state($uid, $ids[0])['next']) return morning_goal_step($u, $fresh[$ids[0]], $s);
     }
     foreach ($states as [$loc, $s]) if ($s['next'] && !$s['next']['ready']) return morning_goal_goods($u, $loc, $s['next']);
     return morning_goal_row('That’s three good goes today', 'The hammer’s hot. Put it down till morning.', [['To the garden', url('garden.php'), null]], morning_scene($uid, array_values($going ?: $places)[0]));
+}
+
+/** All five lamps burn and the last supper has not been held: that comes before the odds and ends. */
+function morning_goal_supper(array $u): ?array
+{
+    if (!mend_lamp_lit((int)$u['id'], R5[count(R5) - 1])) return null;
+    require_once __DIR__ . '/journey.php';
+    require_once __DIR__ . '/journey_story.php';
+    require_once __DIR__ . '/here_schema.php';
+    $ch = journey_current($u);
+    if (!$ch || $ch['slug'] !== 'the-long-table') return null;
+    [$have, $need] = journey_goal_hands($u, 'meal:5');
+    return morning_goal_row('Supper at the Long Table', $have < $need ? 'Five dishes, one for each lamp. You have ' . $have . '.' : 'Five dishes, and everybody is on the road to Mossbottom. It is time.',
+        $have < $need ? [['To the kitchen', craft_url('cooking'), null], ['Read the letter', journey_story_url(), null]] : [['Lay the Long Table', journey_story_url(), null]], ['pic' => 'assets/img/scenes/here-town-hub.png']);
 }
 
 function morning_goal_row(string $title, string $line, array $btns, array $more = []): array
@@ -194,9 +210,17 @@ function morning_scene(int $uid, array $loc): array
     $kind = here_kind($loc);
     $L = here_layout_find(here_layouts_all(), $kind, (string)($loc['landscape'] ?? ''), (string)($loc['slug'] ?? ''), here_layout_ctx($loc, $kind));
     if (!$L || !is_file(APP_ROOT . '/assets/img/scenes/' . here_layout_file($L[0]))) return ['pic' => '', 'cls' => ''];
-    $state = $kind === 'stop' ? stop_art_state($uid, $loc) : 'fixed';
+    $state = in_array($kind, ['stop', 'haven'], true) ? stop_art_state_here($uid, $loc) : 'fixed';
     $file = stop_art_scene((string)$L[0], $state);
     return ['pic' => art_path('assets/img/scenes/' . $file), 'cls' => stop_art_cls($file, $state)];
+}
+
+/** The first of these places whose road is open today, so the goal is never behind a shut gate while another is not. */
+function morning_first_open(array $u, array $ids): int
+{
+    require_once __DIR__ . '/destination.php';
+    foreach (array_slice($ids, 0, 10) as $id) if (($plan = dest_plan($u, $id)) && $plan['stops'] && $plan['closed_at'] === null) return $id;
+    return $ids[0];
 }
 
 /** The way to a place as a button: [label, address, post] and a few words about the walk. */
@@ -207,7 +231,7 @@ function morning_way(array $u, array $loc, string $at = 'Get to work'): array
     if (active_expedition((int)$u['id'])) return [['Back to the road', url('adventure.php'), null], 'You are out on the road'];
     if ((int)(player_node($u)['id'] ?? 0) === $id) return [[$at, url('here.php' . ($at === 'Get to work' ? '?mend=1' : '')), null], 'You are there now'];
     $plan = dest_plan($u, $id);
-    if (!$plan || !$plan['stops'] || $plan['closed_at'] !== null) return [['Look at the map', url('world.php'), null], 'The way there is still to be found'];
+    if (!$plan || !$plan['stops'] || $plan['closed_at'] !== null) return [['Look at the map', url('world.php'), null], ($shut = $plan && $plan['closed_at'] !== null ? (string)($plan['stops'][$plan['closed_at']]['closed']['short'] ?? '') : '') !== '' ? 'The road there: ' . lcfirst($shut) : 'The way there is still to be found'];
     $steps = array_sum(array_column($plan['stops'], 'steps')); $e = array_sum(array_column($plan['stops'], 'energy'));
     return [['Set off', url('adventure.php'), ['do' => 'start', 'dest' => $id, 'dest_auto' => 1]], $steps . ' steps to walk, ' . $e . ' energy'];
 }
@@ -249,7 +273,7 @@ function morning_goal_goods(array $u, array $loc, array $s): array
         str_starts_with($where, 'cook') => ['It waits for something warm to eat. Any hearth will do.', ['Cook', craft_url('cooking'), null]],
         str_starts_with($where, 'craft') => ['It waits for ' . $n . ' ' . $name . '. You can make it.', ['To the workbench', craft_url(), null]],
         str_contains($where, 'trail') => ['It waits for ' . $n . ' ' . $name . '. Look on ' . (string)preg_replace('/^an? (uncommon|rare) find of the trail/', 'any trail', $where) . '.', ['Go and gather', url('world.php?tab=gather'), null]],
-        default => ['It waits for ' . $n . ' ' . $name . '. A shop may have it.', ['To the shops', url('shops.php'), null]],
+        default => ['It waits for ' . $n . ' ' . $name . '. A shop may have it.', ['To the shops', url('world.php?tab=markets'), null]],
     };
     return morning_goal_row($title, $line, [$btn, $way], ['needs' => $s['needs'], 'loc' => (int)$loc['id'], 'goods' => $name] + morning_scene($uid, $loc));
 }

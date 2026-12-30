@@ -1529,7 +1529,7 @@ function gclock_npc_away(string $key): bool
         static $mentorIds = null;
         if ($mentorIds === null) {
             require_once __DIR__ . '/calling_quests.php';
-            $slugs = array_column(CALLING_MENTORS, 1);
+            $slugs = array_merge(array_column(CALLING_MENTORS, 1), rw_on() ? array_merge(array_values(R5_LEAD), ['marigold-puddleby']) : []);   // nor do those who look after a region
             $mentorIds = array_map('intval', q('SELECT id FROM npcs WHERE slug IN (' . implode(',', array_fill(0, count($slugs), '?')) . ')', $slugs)->fetchAll(PDO::FETCH_COLUMN));
         }
         if (in_array((int)substr($key, 1), $mentorIds, true)) return false;

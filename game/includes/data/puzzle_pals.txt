@@ -136,19 +136,19 @@ pl-delve-firefly-caves-dfbe7c|pl-ffy-2|Canoe Glimmer|common|bloomcaller|0|2|1|0|
 pl-delve-firefly-caves-dfbe7c|pl-ffy-3|Lake Twinkle|common|brewroot|1|0|1|1|6-6|inner-TBTB|peg|-|A firefly’s reflection that fell into the cave lake and keeps blinking from underneath.
 pl-delve-firefly-caves-dfbe7c|pl-ffy-4|Spare Wings|uncommon|thornblade|2|1|1|1|2-2|inner-TTTT|double|-|Four spare firefly wings in a neat stack, all of them fluttering at once.
 pl-delve-firefly-caves-dfbe7c|pl-ffy-5|Night Archway|uncommon|seedkeeper|1|0|2|2|6-4|inner-BBBB|tri|-|The round far mouth of the cave, where the moonlit night peeks in to count the fireflies.
-pl-delve-firefly-caves-dfbe7c|pl-ffy-6|Firefly Lamplighter|rare|wayfinder|2|2|1|1|11-4|whimsy-firefly|round|-|A big chibi firefly who lights the cave one blink at a time and calls itself a star.
+pl-delve-firefly-caves-dfbe7c|pl-ffy-6|Firefly Lamplighter|rare|wayfinder|2|2|1|1|11-4|whimsy-firefly|round|-|A big firefly who lights the cave one blink at a time and calls itself a star.
 pl-delve-fynbos-fire-trails-06ba6d|pl-fyn-1|Firelily Flicker|common|rootwarden|1|1|1|0|1-6|corner-TB|round|-|A fire lily that pops up orange from the ash, as if the flames left a present behind.
 pl-delve-fynbos-fire-trails-06ba6d|pl-fyn-2|Ash Sprout|common|seedkeeper|0|2|1|0|2-7|edge-TBB|peg|-|A green sprout that pops up through the ash the week after the fire.
 pl-delve-fynbos-fire-trails-06ba6d|pl-fyn-3|Charcoal Twiglet|common|brewroot|1|0|1|1|6-5|inner-TBTB|tri|-|A charred fynbos twig with one ember still glowing at its tip, like a sleepy candle.
 pl-delve-fynbos-fire-trails-06ba6d|pl-fyn-4|Protea Petals|uncommon|thornblade|2|1|1|1|8-6|inner-TTTT|double|-|A king protea as big as a dassie’s head, with pink petals pointing every way at once.
 pl-delve-fynbos-fire-trails-06ba6d|pl-fyn-5|Sunset Gap|uncommon|bloomcaller|1|0|2|2|1-4|inner-BBBB|round|-|A gap in the smoke where the dusk sun peeks over the ridge before bed.
-pl-delve-fynbos-fire-trails-06ba6d|pl-fyn-6|Trail Dassie|rare|wayfinder|2|2|1|1|4-6|whimsy-dassie|double|-|A chibi rock dassie sitting on the ash trail, sniffing a protea as if it were cake.
+pl-delve-fynbos-fire-trails-06ba6d|pl-fyn-6|Trail Dassie|rare|wayfinder|2|2|1|1|4-6|whimsy-dassie|double|-|A small rock dassie sitting on the ash trail, sniffing a protea as if it were cake.
 pl-delve-jaguar-root-caves-0a418b|pl-jrc-1|Rosette Nub|common|rootwarden|1|1|1|0|6-6|corner-BB|round|-|A spotty rosette the jaguar lost in the root tangle, still purring.
 pl-delve-jaguar-root-caves-0a418b|pl-jrc-2|Rootlet Swing|common|seedkeeper|0|2|1|0|3-3|edge-TBB|peg|-|Swings from a hanging root over the cave path and drops onto the jaguar’s nose for fun.
 pl-delve-jaguar-root-caves-0a418b|pl-jrc-3|Glowcap Nibble|common|brewroot|1|0|1|1|0-6|inner-TBTB|tri|-|A glow mushroom from the twisty side tunnel that lights the jaguar’s way to bed.
 pl-delve-jaguar-root-caves-0a418b|pl-jrc-4|Softpad Prints|uncommon|thornblade|2|1|1|1|3-7|inner-TTTT|double|-|Four soft paw prints pressed into the root path, all pointing at the sunny cave mouth.
 pl-delve-jaguar-root-caves-0a418b|pl-jrc-5|Sunspill Arch|uncommon|bloomcaller|1|0|2|2|10-4|inner-BBBB|round|-|The round sunlit mouth of the cave, where the jaguar sits to warm its whiskers.
-pl-delve-jaguar-root-caves-0a418b|pl-jrc-6|Boulder Jaguar|rare|wayfinder|2|2|1|1|5-5|whimsy-jaguar|peg|-|A chibi jaguar curled on its mossy boulder, guarding the twisty path with a very serious purr.
+pl-delve-jaguar-root-caves-0a418b|pl-jrc-6|Boulder Jaguar|rare|wayfinder|2|2|1|1|5-5|whimsy-jaguar|peg|-|A small jaguar curled on its mossy boulder, guarding the twisty path with a very serious purr.
 pl-delve-mangrove-root-maze-195d16|pl-mgr-1|Tidewater Toes|common|rootwarden|1|1|1|0|1-6|corner-TB|round|-|Dips its toes off the stilt roots at low tide and calls it a bath.
 pl-delve-mangrove-root-maze-195d16|pl-mgr-2|Frog Peeper|common|wayfinder|0|2|1|0|5-6|edge-TTB|peg|-|Peeks out from the mossy log between the roots and blinks at every bug.
 pl-delve-mangrove-root-maze-195d16|pl-mgr-3|Jarlight Twig|common|seedkeeper|1|0|1|1|7-5|inner-TBTB|tri|-|A firefly in a glass jar on a twig, held up high so the frog never loses the way.
@@ -166,7 +166,7 @@ pl-delve-rose-red-canyon-city-5571a1|pl-rrc-2|Window Peek|common|seedkeeper|0|2|
 pl-delve-rose-red-canyon-city-5571a1|pl-rrc-3|Rosestone Pillar|common|brewroot|1|0|1|1|4-5|inner-TBTB|tri|-|A rose-pink column on the carved facade that hums whenever a breeze plays across it.
 pl-delve-rose-red-canyon-city-5571a1|pl-rrc-4|Saddle Stripes|uncommon|thornblade|2|1|1|1|7-7|inner-TTTT|double|-|Four bright stripes off the camel’s woven saddle blanket, each one a different sunset.
 pl-delve-rose-red-canyon-city-5571a1|pl-rrc-5|Lamplit Doorway|uncommon|bloomcaller|1|0|2|2|5-5|inner-TTBB|round|-|The dark carved doorway of the canyon city, with one lamp left on for late visitors.
-pl-delve-rose-red-canyon-city-5571a1|pl-rrc-6|Rose Canyon Camel|rare|wayfinder|2|2|1|1|8-5|whimsy-camel|round|-|A chibi camel resting on the warm canyon sand in its striped blanket, in no hurry at all.
+pl-delve-rose-red-canyon-city-5571a1|pl-rrc-6|Rose Canyon Camel|rare|wayfinder|2|2|1|1|8-5|whimsy-camel|round|-|A small camel resting on the warm canyon sand in its striped blanket, in no hurry at all.
 pl-delve-salt-mine-galleries-228a12|pl-smg-1|Brass Hardhat|common|rootwarden|1|1|1|0|5-4|corner-BB|peg|-|A tiny lamp helmet that clinks against the salt ceiling every time it nods.
 pl-delve-salt-mine-galleries-228a12|pl-smg-2|Salt Lick|common|seedkeeper|0|2|1|0|2-7|edge-TBB|tri|-|Licks the salty walls and claims they taste like soup.
 pl-delve-salt-mine-galleries-228a12|pl-smg-3|Crystal Pendant|common|brewroot|1|0|1|1|6-2|inner-TBTB|round|-|A carved salt crystal off the chandelier that tinkles whenever a cart goes by.
@@ -190,7 +190,7 @@ pl-delve-the-canopy-bridges-073a0a|pl-tcb-2|Plank Skipper|common|seedkeeper|0|2|
 pl-delve-the-canopy-bridges-073a0a|pl-tcb-3|Yurt Kettle|common|brewroot|1|0|1|1|10-6|inner-TBTB|peg|-|A kettle in the tiny valley yurt that whistles whenever the bridge creaks.
 pl-delve-the-canopy-bridges-073a0a|pl-tcb-4|Bridge Knots|uncommon|thornblade|2|1|1|1|2-5|inner-TTTT|double|-|Four fat rope knots tying the bridge to the trunks, each one tied by a different marmot.
 pl-delve-the-canopy-bridges-073a0a|pl-tcb-5|Treetop Porch|uncommon|bloomcaller|1|0|2|2|11-4|inner-BBBB|round|-|A round platform on the trunk where the wind sits down for a rest.
-pl-delve-the-canopy-bridges-073a0a|pl-tcb-6|Bridgewalk Marmot|rare|wayfinder|2|2|1|1|4-4|whimsy-marmot|tri|-|A chibi marmot crossing the high rope bridge with a walnut held up like a prize.
+pl-delve-the-canopy-bridges-073a0a|pl-tcb-6|Bridgewalk Marmot|rare|wayfinder|2|2|1|1|4-4|whimsy-marmot|tri|-|A small marmot crossing the high rope bridge with a walnut held up like a prize.
 pl-delve-the-long-wall-walk-7eadc6|pl-lwp-1|Sentry Straw|common|rootwarden|1|1|1|0|3-3|corner-BB|round|-|A straw hat tied on with red cord that keeps watch on the wall and never blows away.
 pl-delve-the-long-wall-walk-7eadc6|pl-lwp-2|Brick Counter|common|seedkeeper|0|2|1|0|6-7|edge-TBB|peg|-|Counts every brick on the long wall, then starts again to be sure.
 pl-delve-the-long-wall-walk-7eadc6|pl-lwp-3|Autumn Flutter|common|brewroot|1|0|1|1|1-2|inner-TBTB|tri|-|An autumn leaf riding the gale along the wall, never once touching the stones.
@@ -226,7 +226,7 @@ pl-haven-driftwood-tavern-c9dacd|pl-drft-2|Frond Nod|common|seedkeeper|0|2|1|0|0
 pl-haven-driftwood-tavern-c9dacd|pl-drft-3|Dusk Lap|common|brewroot|1|0|1|1|6-4|inner-TBTB|round|-|Waves at sunset that lap up the sand and tickle the bar’s toes between songs.
 pl-haven-driftwood-tavern-c9dacd|pl-drft-4|Thatch Ridge|uncommon|thornblade|2|1|1|1|8-2|inner-TTTT|peg|-|The thatched roof of the beach bar, rippling in the breeze over the coconut cups.
 pl-haven-driftwood-tavern-c9dacd|pl-drft-5|Pink Porthole|uncommon|bloomcaller|1|0|2|2|9-3|inner-BBBB|round|-|A round pink window on the bar wall, glowing for guests who want a view of the sea.
-pl-haven-driftwood-tavern-c9dacd|pl-drft-6|Pinkhat Drummer|rare|wayfinder|2|2|1|1|3-4|whimsy-drum|peg|-|A chibi gnome in a pink pointed hat who drums out the beach-bar tune until the sun drops into the sea.
+pl-haven-driftwood-tavern-c9dacd|pl-drft-6|Pinkhat Drummer|rare|wayfinder|2|2|1|1|3-4|whimsy-drum|peg|-|A small gnome in a pink pointed hat who drums out the beach-bar tune until the sun drops into the sea.
 pl-haven-drum-circle-market-1b1e7c|pl-drmc-1|Groundnut Bubble|common|rootwarden|1|1|1|0|5-5|corner-TB|round|-|A groundnut stew bubbling in the big black pot, stirred by whichever gnome is hungriest.
 pl-haven-drum-circle-market-1b1e7c|pl-drmc-2|Moon Croon|common|seedkeeper|0|2|1|0|0-1|edge-TTB|peg|-|A crescent moon over the market that hums along with the drums until the night is over.
 pl-haven-drum-circle-market-1b1e7c|pl-drmc-3|Clap Along|common|brewroot|1|0|1|1|4-5|inner-TBTB|round|-|A gnome in a red hat who claps along to every beat of the drum circle, a bit off the rhythm.
@@ -250,13 +250,13 @@ pl-haven-gaucho-gnome-ranch-3c3ac8|pl-gaun-2|Rail Lean|common|seedkeeper|0|2|1|0
 pl-haven-gaucho-gnome-ranch-3c3ac8|pl-gaun-3|Gourd Pass|common|brewroot|1|0|1|1|5-6|inner-TBTB|round|-|A big warm mug on the stump, passed round the fire until the whole ranch has had a sip.
 pl-haven-gaucho-gnome-ranch-3c3ac8|pl-gaun-4|Windmill Whirl|uncommon|thornblade|2|1|1|1|11-2|inner-TTTT|peg|-|A windmill vane that turns in the pampas breeze and pumps water for the horses.
 pl-haven-gaucho-gnome-ranch-3c3ac8|pl-gaun-5|Noon Shade|uncommon|bloomcaller|1|0|2|2|3-3|inner-BBBB|round|-|A round tree on the pampas, its crown shading the riders at noon.
-pl-haven-gaucho-gnome-ranch-3c3ac8|pl-gaun-6|Pampas Rider|rare|wayfinder|2|2|1|1|8-5|whimsy-horse|round|-|A chibi gaucho gnome riding his chibi horse across the pampas, tipping his hat to every cow.
+pl-haven-gaucho-gnome-ranch-3c3ac8|pl-gaun-6|Pampas Rider|rare|wayfinder|2|2|1|1|8-5|whimsy-horse|round|-|A small gaucho gnome riding his horse across the pampas, tipping his hat to every cow.
 pl-haven-kava-circle-fb178e|pl-kava-1|Sliver Rise|common|rootwarden|1|1|1|0|10-1|corner-TB|round|-|A thin moon over the sea that rises just in time for the kava circle to start.
 pl-haven-kava-circle-fb178e|pl-kava-2|Palm Eavesdrop|common|seedkeeper|0|2|1|0|10-3|edge-TTB|peg|-|A palm tree leaning over the circle to listen in, dropping a leaf whenever it laughs.
 pl-haven-kava-circle-fb178e|pl-kava-3|Quiet Sipper|common|brewroot|1|0|1|1|1-6|inner-TBTB|round|-|A gnome in a red hat who sits in the ring and sips quietly while the evening lamps glow.
 pl-haven-kava-circle-fb178e|pl-kava-4|Dome Shelter|uncommon|thornblade|2|1|1|1|4-3|inner-TTTT|peg|-|The round thatched roof over the kava circle, keeping the sea breeze out and the gnomes cosy.
 pl-haven-kava-circle-fb178e|pl-kava-5|Shared Cup|uncommon|bloomcaller|1|0|2|2|6-7|inner-BBBB|round|-|The big wooden tanoa bowl passed around the circle, one shared cup at a time.
-pl-haven-kava-circle-fb178e|pl-kava-6|Tanoa Buddy|rare|wayfinder|2|2|1|1|5-7|whimsy-tanoa|peg|-|A chibi kava bowl with a sleepy smile, who keeps the circle company until the sea goes dark.
+pl-haven-kava-circle-fb178e|pl-kava-6|Tanoa Buddy|rare|wayfinder|2|2|1|1|5-7|whimsy-tanoa|peg|-|A small kava bowl with a sleepy smile, who keeps the circle company until the sea goes dark.
 pl-haven-lemon-grove-monastery-c58bd8|pl-lemn-1|Belfry Ding|common|wayfinder|1|1|1|0|4-1|corner-TT|round|-|Rings the belfry bell at dawn so every monk knows the herbs are ready.
 pl-haven-lemon-grove-monastery-c58bd8|pl-lemn-2|Cowl Hum|common|brewroot|0|2|1|0|10-6|edge-TTB|peg|-|A brown-robed monk who hums to the herbs and never quite finishes the tune.
 pl-haven-lemon-grove-monastery-c58bd8|pl-lemn-3|Jar Jostle|common|bloomcaller|1|0|1|1|8-7|inner-TBTB|round|-|Jars of lemon cordial that clink together on the bench, a little louder whenever a gnome walks by.
@@ -286,7 +286,7 @@ pl-haven-painted-egg-house-abccd0|pl-eggs-2|Dabbing Painter|common|seedkeeper|0|
 pl-haven-painted-egg-house-abccd0|pl-eggs-3|Spring Chick|common|wayfinder|1|0|1|1|7-7|inner-TBTB|round|-|A fluffy yellow chick that follows the painted eggs around like a little shadow.
 pl-haven-painted-egg-house-abccd0|pl-eggs-4|Fence Eggs|uncommon|thornblade|2|1|1|1|9-6|inner-TTTT|peg|-|Painted eggs lined up along the fence, each one dressed in a different spring stripe.
 pl-haven-painted-egg-house-abccd0|pl-eggs-5|Wreath Hollow|uncommon|bloomcaller|1|0|2|2|9-5|inner-BBBB|round|-|A round orange wreath on the wall that frames the garden like a little window.
-pl-haven-painted-egg-house-abccd0|pl-eggs-6|Pink Stripe Egg|rare|bloomcaller|2|2|1|1|2-6|whimsy-egg|round|-|A chibi painted egg in a red bow, grinning and never once cracking under pressure.
+pl-haven-painted-egg-house-abccd0|pl-eggs-6|Pink Stripe Egg|rare|bloomcaller|2|2|1|1|2-6|whimsy-egg|round|-|A small painted egg in a red bow, grinning and never once cracking under pressure.
 pl-haven-spice-souk-8d3043|pl-spsk-1|Awning Flutter|common|seedkeeper|1|1|1|0|2-0|corner-TT|round|-|Red and cream stripes hung over the stall so the sun has to take the long way round.
 pl-haven-spice-souk-8d3043|pl-spsk-2|Palm Sway|common|bloomcaller|0|2|1|0|0-3|edge-TBT|peg|-|A little palm by the souk gate that sways to the sound of the mint tea kettle.
 pl-haven-spice-souk-8d3043|pl-spsk-3|Lamp Dangle|common|brewroot|1|0|1|1|4-1|inner-TBTB|round|-|A hanging lantern that swings above the spice bowls and keeps the mint tea warm.
@@ -310,7 +310,7 @@ pl-haven-turtle-nesting-beach-ffa682|pl-turt-2|Flipper Dash|common|seedkeeper|0|
 pl-haven-turtle-nesting-beach-ffa682|pl-turt-3|Wave Ribbon|common|brewroot|1|0|1|1|7-4|inner-TBTB|round|-|A ribbon of moonlit wave that rolls up the sand and tickles the hatchlings’ toes.
 pl-haven-turtle-nesting-beach-ffa682|pl-turt-4|Hatchling Line|uncommon|thornblade|2|1|1|1|4-5|inner-TTTT|peg|-|Four hatchlings in a neat line, each one following the flipper prints in front.
 pl-haven-turtle-nesting-beach-ffa682|pl-turt-5|Mama Shell|uncommon|bloomcaller|1|0|2|2|9-5|inner-BBBB|round|-|A big round turtle shell, mossy green, resting on the sand after a long swim.
-pl-haven-turtle-nesting-beach-ffa682|pl-turt-6|Moonshell Hatchling|rare|wayfinder|2|2|1|1|7-5|whimsy-hatchling|peg|-|A chibi hatchling with a moonlit shell, who leads the others down to the water.
+pl-haven-turtle-nesting-beach-ffa682|pl-turt-6|Moonshell Hatchling|rare|wayfinder|2|2|1|1|7-5|whimsy-hatchling|peg|-|A small hatchling with a moonlit shell, who leads the others down to the water.
 pl-wonder-cedar-sanctuary-ff7cde|pl-wced-1|Misty Moonpeek|common|rootwarden|1|1|1|0|0-0|corner-BB|keyhole|-|A pale morning moon peeking over the cedars, shy as a first yawn.
 pl-wonder-cedar-sanctuary-ff7cde|pl-wced-2|Fireside Flickerling|common|seedkeeper|0|2|1|0|5-5|edge-TBB|keyhole|-|A flame-sprite on the stone ring that warms one cedar needle at a time.
 pl-wonder-cedar-sanctuary-ff7cde|pl-wced-3|Toadstool Tiptoe|common|brewroot|1|0|1|1|0-7|inner-TBTB|keyhole|-|A red-capped toadstool by the cedar roots that tiptoes round the ring.
@@ -424,100 +424,100 @@ pl-wonder-stork-chimney-village-fd6bb4|pl-stkv-2|Airmail Parcel Sway|common|seed
 pl-wonder-stork-chimney-village-fd6bb4|pl-stkv-3|Sunflower Nodder|common|bloomcaller|1|0|1|1|8-6|inner-TBTB|keyhole|-|A sunflower by the village green that nods hello to every stork going home.
 pl-wonder-stork-chimney-village-fd6bb4|pl-stkv-4|Bowtie Bundle|uncommon|seedkeeper|2|1|1|1|4-6|inner-TTTT|keyhole|-|A gift parcel with a big red bow, tied so neatly that the stork is rather proud.
 pl-wonder-stork-chimney-village-fd6bb4|pl-stkv-5|Lamplit Shutters|uncommon|wayfinder|1|0|2|2|2-4|inner-BBBB|double|-|A warm lit window with blue shutters, left glowing for the storks coming home.
-pl-wonder-stork-chimney-village-fd6bb4|pl-stkv-6|Rooftop Courier|rare|wayfinder|2|2|1|1|7-2|whimsy-whitestork|keyhole|-|A chibi white stork on a rooftop perch, parcel ready, waiting for the evening delivery round.
+pl-wonder-stork-chimney-village-fd6bb4|pl-stkv-6|Rooftop Courier|rare|wayfinder|2|2|1|1|7-2|whimsy-whitestork|keyhole|-|A small white stork on a rooftop perch, parcel ready, waiting for the evening delivery round.
 pl-wonder-sunken-gnome-galleon-1c85cc|pl-sung-1|Sunnyfin Shoal|common|bloomcaller|1|1|1|0|1-3|corner-TT|keyhole|-|A shoal of yellow fish who circle the old galleon, each one sure it found the wreck first.
 pl-wonder-sunken-gnome-galleon-1c85cc|pl-sung-2|Chestful Snore|common|wayfinder|0|2|1|0|9-6|edge-TBT|keyhole|-|A treasure chest on the sandy floor, snoring softly as the bubbles drift past.
 pl-wonder-sunken-gnome-galleon-1c85cc|pl-sung-3|Bubble Bop|common|seedkeeper|1|0|1|1|9-1|inner-TBTB|keyhole|-|A square little bubble that rises from the wreck and goes pop on the way up.
 pl-wonder-sunken-gnome-galleon-1c85cc|pl-sung-4|Topsail Bandage|uncommon|wayfinder|2|1|1|1|5-2|inner-TTTT|keyhole|-|The cream sail, patched with an orange mend, still hoping for a good current.
 pl-wonder-sunken-gnome-galleon-1c85cc|pl-sung-5|Porthole Peekaboo|uncommon|seedkeeper|1|0|2|2|6-4|inner-BBBB|double|-|A round porthole in the hull, just right for a curious eye to peek out of.
-pl-wonder-sunken-gnome-galleon-1c85cc|pl-sung-6|Hullmate Octopus|rare|wayfinder|2|2|1|1|3-5|whimsy-octopus|keyhole|-|A chibi red octopus with big startled eyes, tucked beside the hull and waving a curly arm.
+pl-wonder-sunken-gnome-galleon-1c85cc|pl-sung-6|Hullmate Octopus|rare|wayfinder|2|2|1|1|3-5|whimsy-octopus|keyhole|-|A small red octopus with big startled eyes, tucked beside the hull and waving a curly arm.
 pl-wonder-tea-garden-slopes-eb52f5|pl-tegr-1|Heapsy Basket|common|bloomcaller|1|1|1|0|0-6|corner-BB|keyhole|-|A basket piled high with fresh green tea leaves, heavier than it looks.
 pl-wonder-tea-garden-slopes-eb52f5|pl-tegr-2|Magenta Muffler|common|wayfinder|0|2|1|0|5-6|edge-TTB|keyhole|-|A picker’s bright magenta scarf, bobbing along between the tea rows.
 pl-wonder-tea-garden-slopes-eb52f5|pl-tegr-3|Steeping Cuppa|common|seedkeeper|1|0|1|1|4-7|inner-TBTB|keyhole|-|A little cup of tea steaming at the edge of the slope, the reward for the climb.
 pl-wonder-tea-garden-slopes-eb52f5|pl-tegr-4|Conehat Cluster|uncommon|seedkeeper|2|1|1|1|4-4|inner-TTTT|keyhole|-|Three straw hats in a row, nodding along as the pickers chat down the terrace.
 pl-wonder-tea-garden-slopes-eb52f5|pl-tegr-5|Buttermilk Daybreak|uncommon|wayfinder|1|0|2|2|10-0|inner-BBBB|double|-|A pale round sun over the misty ridge, rising just in time for the first pick.
-pl-wonder-tea-garden-slopes-eb52f5|pl-tegr-6|Beaming Headpicker|rare|wayfinder|2|2|1|1|11-5|whimsy-picker|keyhole|-|A chibi head picker in a big straw cone hat, grinning proudly at the best tea of the slope.
+pl-wonder-tea-garden-slopes-eb52f5|pl-tegr-6|Beaming Headpicker|rare|wayfinder|2|2|1|1|11-5|whimsy-picker|keyhole|-|A small head picker in a big straw cone hat, grinning proudly at the best tea of the slope.
 pl-wonder-the-amber-woods-f02aa5|pl-ambr-1|Sapdrop Bead|common|wayfinder|1|1|1|0|8-2|corner-BB|keyhole|-|A bead of golden sap sliding down a birch trunk, slow as a sleepy snail.
 pl-wonder-the-amber-woods-f02aa5|pl-ambr-2|Barkband Ladder|common|seedkeeper|0|2|1|0|4-1|edge-TBB|keyhole|-|Black bands up a white birch trunk, like tiny rungs for any beetle that fancies a climb.
 pl-wonder-the-amber-woods-f02aa5|pl-ambr-3|Redcap Pips|common|bloomcaller|1|0|1|1|2-7|inner-TBTB|keyhole|-|Two red-capped toadstools in the leaf litter, sharing a very small secret.
 pl-wonder-the-amber-woods-f02aa5|pl-ambr-4|Pinetop Procession|uncommon|seedkeeper|2|1|1|1|3-3|inner-TTTT|keyhole|-|A row of dark pine tops, marching past the low golden sun.
 pl-wonder-the-amber-woods-f02aa5|pl-ambr-5|Sprout Nook|uncommon|wayfinder|1|0|2|2|6-6|inner-BBBB|double|-|A dark little hollow in the big amber, with a green sprout peeking out of it.
-pl-wonder-the-amber-woods-f02aa5|pl-ambr-6|Plumetail Digger|rare|wayfinder|2|2|1|1|10-4|whimsy-redsquirrel|keyhole|-|A chibi red squirrel with a great plume of tail, perched on a crate beside the glowing amber.
+pl-wonder-the-amber-woods-f02aa5|pl-ambr-6|Plumetail Digger|rare|wayfinder|2|2|1|1|10-4|whimsy-redsquirrel|keyhole|-|A small red squirrel with a great plume of tail, perched on a crate beside the glowing amber.
 pl-wonder-the-great-migration-764397|pl-migr-1|Powderpuff Dust|common|seedkeeper|1|1|1|0|3-4|corner-TT|keyhole|-|A soft puff of savanna dust that the herd kicked up and forgot to put away.
 pl-wonder-the-great-migration-764397|pl-migr-2|Faraway Dashes|common|bloomcaller|0|2|1|0|8-4|edge-TBT|keyhole|-|A line of tiny far-off herd shapes trotting across the gold horizon.
 pl-wonder-the-great-migration-764397|pl-migr-3|Acacia Umbrella|common|wayfinder|1|0|1|1|0-3|inner-TBTB|keyhole|-|A flat-topped acacia that shades whoever needs a rest on the long walk.
 pl-wonder-the-great-migration-764397|pl-migr-4|Jade Sparklet|uncommon|seedkeeper|2|1|1|1|4-7|inner-TTTT|keyhole|-|A green gem with bright facets, lying in the dust where the herd just passed.
 pl-wonder-the-great-migration-764397|pl-migr-5|Honeysun Disc|uncommon|wayfinder|1|0|2|2|8-3|inner-BBBB|double|-|A low honey-coloured sun, which the whole herd walks toward all day.
-pl-wonder-the-great-migration-764397|pl-migr-6|Pinstripe Plodder|rare|wayfinder|2|2|1|1|4-5|whimsy-zebra|keyhole|-|A chibi zebra with bold black stripes, plodding happily along with the herd and never falling behind.
+pl-wonder-the-great-migration-764397|pl-migr-6|Pinstripe Plodder|rare|wayfinder|2|2|1|1|4-5|whimsy-zebra|keyhole|-|A small zebra with bold black stripes, plodding happily along with the herd and never falling behind.
 pl-wonder-the-hanging-garden-ruins-f5f93d|pl-hang-1|Fruit Tray Tumble|common|wayfinder|1|1|1|0|10-6|corner-TB|keyhole|-|A tray of red, purple and green fruit, jumbled together after a happy harvest.
 pl-wonder-the-hanging-garden-ruins-f5f93d|pl-hang-2|Leaning Palm Fringe|common|seedkeeper|0|2|1|0|3-1|edge-TTB|keyhole|-|A palm that leans over the ruin to see the garden, fringe fluttering in the breeze.
 pl-wonder-the-hanging-garden-ruins-f5f93d|pl-hang-3|Brimful Pool|common|bloomcaller|1|0|1|1|5-6|inner-TBTB|keyhole|-|The little blue pool at the foot of the terraces, always full to the brim.
 pl-wonder-the-hanging-garden-ruins-f5f93d|pl-hang-4|Berrybush Bobbles|uncommon|wayfinder|2|1|1|1|4-4|inner-TTTT|keyhole|-|Round green bushes bobbing with red berries, row after row on a stone step.
 pl-wonder-the-hanging-garden-ruins-f5f93d|pl-hang-5|Vine Curtain Gateway|uncommon|seedkeeper|1|0|2|2|5-1|inner-BBBB|double|-|A pair of green vines dangling under the old stone arch, swaying like a curtain.
-pl-wonder-the-hanging-garden-ruins-f5f93d|pl-hang-6|Swallow Swoop|rare|wayfinder|2|2|1|1|2-1|whimsy-swallow|keyhole|-|A chibi swallow swooping round the ruin, wings tucked and tail flicked, delivering seeds to the terraces.
+pl-wonder-the-hanging-garden-ruins-f5f93d|pl-hang-6|Swallow Swoop|rare|wayfinder|2|2|1|1|2-1|whimsy-swallow|keyhole|-|A small swallow swooping round the ruin, wings tucked and tail flicked, delivering seeds to the terraces.
 pl-wonder-the-labyrinth-isle-1eea49|pl-labi-1|Cypress Candle|common|wayfinder|1|1|1|0|11-5|corner-TT|keyhole|-|A dark cypress standing at the edge of the island like a green candle.
 pl-wonder-the-labyrinth-isle-1eea49|pl-labi-2|Creamsail Dawdle|common|seedkeeper|0|2|1|0|2-2|edge-TBT|keyhole|-|A cream sail drifting round the island, in no hurry to land.
 pl-wonder-the-labyrinth-isle-1eea49|pl-labi-3|Gatepost Lampshine|common|bloomcaller|1|0|1|1|5-7|inner-TBTB|keyhole|-|Two gateposts with orange lamps at the maze entrance, lit for any visitor who dares.
 pl-wonder-the-labyrinth-isle-1eea49|pl-labi-4|Hedgerow Swirls|uncommon|wayfinder|2|1|1|1|3-5|inner-TTTT|keyhole|-|Hedge lanes curling round and round, every turn a little greener than the last.
 pl-wonder-the-labyrinth-isle-1eea49|pl-labi-5|Questionmark Bubble|uncommon|seedkeeper|1|0|2|2|7-2|inner-BBBB|double|-|A round speech bubble with a big question mark, floating over the maze.
-pl-wonder-the-labyrinth-isle-1eea49|pl-labi-6|Plinth Riddler|rare|wayfinder|2|2|1|1|5-4|whimsy-stonegnome|keyhole|-|A chibi stone gnome in a grey pointy hat, who asks the same riddle and waits very patiently.
+pl-wonder-the-labyrinth-isle-1eea49|pl-labi-6|Plinth Riddler|rare|wayfinder|2|2|1|1|5-4|whimsy-stonegnome|keyhole|-|A small stone gnome in a grey pointy hat, who asks the same riddle and waits very patiently.
 pl-wonder-the-mirror-salt-flat-712d75|pl-mirr-1|Nugget Nap|common|bloomcaller|1|1|1|0|9-6|corner-TB|keyhole|-|A heap of golden nuggets dozing on the salt, sparkling now and then in its sleep.
 pl-wonder-the-mirror-salt-flat-712d75|pl-mirr-2|Pinklegs Strut|common|wayfinder|0|2|1|0|1-7|edge-TTB|keyhole|-|Long pink flamingo legs tiptoeing across the flat without a single splash.
 pl-wonder-the-mirror-salt-flat-712d75|pl-mirr-3|Saltcrack Smile|common|seedkeeper|1|0|1|1|7-7|inner-TBTB|keyhole|-|Cracks in the salt crust that curl up like a row of tiny smiles.
 pl-wonder-the-mirror-salt-flat-712d75|pl-mirr-4|Fluffy Pinkbelly|uncommon|wayfinder|2|1|1|1|3-5|inner-TTTT|keyhole|-|A round pink flamingo tummy, fluffed up and very proud of it.
 pl-wonder-the-mirror-salt-flat-712d75|pl-mirr-5|Peach Dawn Coin|uncommon|seedkeeper|1|0|2|2|8-3|inner-BBBB|double|-|A round peach sun just above the mountains, as if the sky had dropped a coin.
-pl-wonder-the-mirror-salt-flat-712d75|pl-mirr-6|Puddle Dancer|rare|wayfinder|2|2|1|1|1-4|whimsy-saltflamingo|keyhole|-|A chibi flamingo twirling on the wet salt, drawing a pink reflection with every step.
+pl-wonder-the-mirror-salt-flat-712d75|pl-mirr-6|Puddle Dancer|rare|wayfinder|2|2|1|1|1-4|whimsy-saltflamingo|keyhole|-|A small flamingo twirling on the wet salt, drawing a pink reflection with every step.
 pl-wonder-the-oasis-that-moves-dd37ca|pl-oasi-1|Awning Flop|common|bloomcaller|1|1|1|0|9-4|corner-BB|keyhole|-|An orange awning that flaps over a sleepy doorway, tired from being moved.
 pl-wonder-the-oasis-that-moves-dd37ca|pl-oasi-2|Frond Fanfare|common|wayfinder|0|2|1|0|9-2|edge-TBB|keyhole|-|Green palm fronds spread like a fan, rustling a welcome to the new village.
 pl-wonder-the-oasis-that-moves-dd37ca|pl-oasi-3|Plum Window Blink|common|seedkeeper|1|0|1|1|1-5|inner-TBTB|keyhole|-|A plum-dark window in a sandstone wall, peeking out at the morning’s surprise.
 pl-wonder-the-oasis-that-moves-dd37ca|pl-oasi-4|Goldbead Dates|uncommon|wayfinder|2|1|1|1|3-3|inner-TTTT|keyhole|-|Golden dates hanging in bunches from a palm, each one round as a bead.
 pl-wonder-the-oasis-that-moves-dd37ca|pl-oasi-5|Rimmed Pool Saucer|uncommon|seedkeeper|1|0|2|2|5-6|inner-BBBB|double|-|The little blue pool with its green rim, round as a moon in the sand.
-pl-wonder-the-oasis-that-moves-dd37ca|pl-oasi-6|Twinhump Stroller|rare|wayfinder|2|2|1|1|9-6|whimsy-bactrian|keyhole|-|A chibi two-humped camel in a red saddle blanket, strolling in with the oasis every morning.
+pl-wonder-the-oasis-that-moves-dd37ca|pl-oasi-6|Twinhump Stroller|rare|wayfinder|2|2|1|1|9-6|whimsy-bactrian|keyhole|-|A small two-humped camel in a red saddle blanket, strolling in with the oasis every morning.
 pl-wonder-the-silk-road-caravanserai-f002ba|pl-silk-1|Potstack Teeter|common|bloomcaller|1|1|1|0|2-6|corner-TT|keyhole|-|Pots stacked in the courtyard, teetering a little and giggling about it.
 pl-wonder-the-silk-road-caravanserai-f002ba|pl-silk-2|Doorlamp Dozer|common|wayfinder|0|2|1|0|1-5|edge-TTB|keyhole|-|A golden lamp by a courtyard door, dozing until the caravans come in.
 pl-wonder-the-silk-road-caravanserai-f002ba|pl-silk-3|Greenjar Giggle|common|seedkeeper|1|0|1|1|4-7|inner-TBTB|keyhole|-|A round green jar tucked among the wares, with a giggle that rattles the lid.
 pl-wonder-the-silk-road-caravanserai-f002ba|pl-silk-4|Starry Tilework|uncommon|wayfinder|2|1|1|1|4-3|inner-TTTT|keyhole|-|Blue tiles with little gold stars on the great gate, each one hand-set by a traveller.
 pl-wonder-the-silk-road-caravanserai-f002ba|pl-silk-5|Basin Splashback|uncommon|seedkeeper|1|0|2|2|6-7|inner-BBBB|double|-|The rim of the courtyard fountain, where the splashes always come home.
-pl-wonder-the-silk-road-caravanserai-f002ba|pl-silk-6|Purplehat Haggler|rare|wayfinder|2|2|1|1|8-6|whimsy-merchant|keyhole|-|A chibi travelling gnome in a purple cone hat, swapping seeds with a dozen lands at once.
+pl-wonder-the-silk-road-caravanserai-f002ba|pl-silk-6|Purplehat Haggler|rare|wayfinder|2|2|1|1|8-6|whimsy-merchant|keyhole|-|A small travelling gnome in a purple cone hat, swapping seeds with a dozen lands at once.
 pl-wonder-the-singing-waterfall-c23710|pl-sing-1|Hummed Quaver|common|wayfinder|1|1|1|0|2-2|corner-TB|keyhole|-|A cream music note drifting off the cliff, humming along with the waterfall.
 pl-wonder-the-singing-waterfall-c23710|pl-sing-2|Prism Streamer|common|seedkeeper|0|2|1|0|1-4|edge-TBT|keyhole|-|A rainbow ribbon curving off the cliff, there when the spray meets the sun.
 pl-wonder-the-singing-waterfall-c23710|pl-sing-3|Misty Foamcap|common|bloomcaller|1|0|1|1|5-6|inner-TBTB|keyhole|-|A white puff of foam at the foot of the fall, bobbing on the cool pool.
 pl-wonder-the-singing-waterfall-c23710|pl-sing-4|Pondrock Islets|uncommon|seedkeeper|2|1|1|1|4-7|inner-TTTT|keyhole|-|Grey rocks in the pool below the fall, each one a tiny island for a flower hunter’s boots.
 pl-wonder-the-singing-waterfall-c23710|pl-sing-5|Tuckaway Ledge|uncommon|wayfinder|1|0|2|2|7-4|inner-BBBB|double|-|The dark ledge behind the curtain of water, where the rarest flowers are tucked away.
-pl-wonder-the-singing-waterfall-c23710|pl-sing-6|Hollowhome Bluebird|rare|wayfinder|2|2|1|1|4-4|whimsy-bluebird|keyhole|-|A chibi bluebird peeking from a round hollow in the green cliff, singing along to the fall.
+pl-wonder-the-singing-waterfall-c23710|pl-sing-6|Hollowhome Bluebird|rare|wayfinder|2|2|1|1|4-4|whimsy-bluebird|keyhole|-|A small bluebird peeking from a round hollow in the green cliff, singing along to the fall.
 pl-wonder-the-sky-city-ruins-5b061c|pl-skyc-1|Cloudstep Climb|common|wayfinder|1|1|1|0|10-1|corner-BB|keyhole|-|A stone staircase that climbs off the ruins and just keeps going up.
 pl-wonder-the-sky-city-ruins-5b061c|pl-skyc-2|Pinkpad Float|common|seedkeeper|0|2|1|0|3-7|edge-TBB|keyhole|-|A big pink floating pad, drifting by the cliff like a tiny raft of cloud.
 pl-wonder-the-sky-city-ruins-5b061c|pl-skyc-3|Apricot Sunbun|common|bloomcaller|1|0|1|1|2-3|inner-TBTB|keyhole|-|A soft round sun sinking behind the mountain, warm as a fresh bun.
 pl-wonder-the-sky-city-ruins-5b061c|pl-skyc-4|Stonestep Benches|uncommon|wayfinder|2|1|1|1|9-5|inner-TTTT|keyhole|-|Long stone steps cut into the green hillside, like a staircase for giants.
 pl-wonder-the-sky-city-ruins-5b061c|pl-skyc-5|Amberlit Window|uncommon|seedkeeper|1|0|2|2|8-2|inner-BBBB|double|-|A tall window in the ruin wall, glowing amber from the sunset behind it.
-pl-wonder-the-sky-city-ruins-5b061c|pl-skyc-6|Trailpack Cubbie|rare|wayfinder|2|2|1|1|0-4|whimsy-bearcub|keyhole|-|A chibi brown cub with a red pack, perched on the cliff edge and gazing out at the sky.
+pl-wonder-the-sky-city-ruins-5b061c|pl-skyc-6|Trailpack Cubbie|rare|wayfinder|2|2|1|1|0-4|whimsy-bearcub|keyhole|-|A small brown cub with a red pack, perched on the cliff edge and gazing out at the sky.
 pl-wonder-the-standing-stones-f29dd4|pl-stnd-1|Spiral Scribble|common|seedkeeper|1|1|1|0|2-6|corner-TT|keyhole|-|A swirly spiral carved into a stone, drawn so long ago nobody remembers.
 pl-wonder-the-standing-stones-f29dd4|pl-stnd-2|Goldtip Twinkle|common|bloomcaller|0|2|1|0|9-5|edge-TBB|keyhole|-|A little gold knob on top of a mossy stone, twinkling in the moonlight.
 pl-wonder-the-standing-stones-f29dd4|pl-stnd-3|Lilac Sprinkle|common|wayfinder|1|0|1|1|7-7|inner-TBTB|keyhole|-|Lilac flecks sprinkled over the grass ring, as if the night had spilled some stars.
 pl-wonder-the-standing-stones-f29dd4|pl-stnd-4|Mosscap Toppers|uncommon|seedkeeper|2|1|1|1|2-5|inner-TTTT|keyhole|-|Green mossy caps sitting on the tall stones like cosy woolly hats.
 pl-wonder-the-standing-stones-f29dd4|pl-stnd-5|Buttercream Moonlight|uncommon|wayfinder|1|0|2|2|11-1|inner-BBBB|double|-|A round buttercream moon over the hill, which the stones all turn to face.
-pl-wonder-the-standing-stones-f29dd4|pl-stnd-6|Hollowtop Menhir|rare|wayfinder|2|2|1|1|6-5|whimsy-menhir|keyhole|-|A chibi standing stone with a mossy cap and a little dark hollow on top, humming softly at dusk.
+pl-wonder-the-standing-stones-f29dd4|pl-stnd-6|Hollowtop Menhir|rare|wayfinder|2|2|1|1|6-5|whimsy-menhir|keyhole|-|A small standing stone with a mossy cap and a little dark hollow on top, humming softly at dusk.
 pl-wonder-the-stepped-seed-temple-fd002d|pl-step-1|Grumpy Mossmask|common|bloomcaller|1|1|1|0|2-5|corner-BB|keyhole|-|A round carved face with leafy ears and big round eyes, grumbling kindly at climbers.
 pl-wonder-the-stepped-seed-temple-fd002d|pl-step-2|Glyph Doodle|common|wayfinder|0|2|1|0|3-5|edge-TBB|keyhole|-|Little triangles and squares carved along the terrace, the temple’s old doodles.
 pl-wonder-the-stepped-seed-temple-fd002d|pl-step-3|Marigold Dot Duo|common|seedkeeper|1|0|1|1|3-7|inner-TBTB|keyhole|-|Orange and pink flowers in the grass, nodding together at the temple’s foot.
 pl-wonder-the-stepped-seed-temple-fd002d|pl-step-4|Ziggurat Zigzag|uncommon|seedkeeper|2|1|1|1|4-4|inner-TTTT|keyhole|-|A zigzag of stone terraces that climbs up to the temple door.
 pl-wonder-the-stepped-seed-temple-fd002d|pl-step-5|Goldseal Gleam|uncommon|wayfinder|1|0|2|2|6-2|inner-BBBB|double|-|A round gold medallion on the temple roof, shining over the whole climb.
-pl-wonder-the-stepped-seed-temple-fd002d|pl-step-6|Scarlet Riddlecaller|rare|wayfinder|2|2|1|1|10-3|whimsy-macaw|keyhole|-|A chibi scarlet macaw on the top terrace, calling every riddle out loud for the climbers.
+pl-wonder-the-stepped-seed-temple-fd002d|pl-step-6|Scarlet Riddlecaller|rare|wayfinder|2|2|1|1|10-3|whimsy-macaw|keyhole|-|A small scarlet macaw on the top terrace, calling every riddle out loud for the climbers.
 pl-wonder-the-thousand-gates-147003|pl-gate-1|Lollipop Maple|common|wayfinder|1|1|1|0|4-3|corner-TB|keyhole|-|A round red maple on the hillside, like a lollipop stuck in the grass.
 pl-wonder-the-thousand-gates-147003|pl-gate-2|Hilltop Bowl Shimmer|common|seedkeeper|0|2|1|0|8-3|edge-TTB|keyhole|-|A little gold bowl on the hilltop shrine, catching the first rays of the sun.
 pl-wonder-the-thousand-gates-147003|pl-gate-3|Torii Tophat|common|bloomcaller|1|0|1|1|0-2|inner-TBTB|keyhole|-|The dark roof of the nearest red gate, tipped like a great black hat.
 pl-wonder-the-thousand-gates-147003|pl-gate-4|Redgate Staircase|uncommon|wayfinder|2|1|1|1|5-5|inner-TTTT|keyhole|-|Red gates stepping up the hillside one after another, each a little smaller.
 pl-wonder-the-thousand-gates-147003|pl-gate-5|Dawnglow Pearl|uncommon|seedkeeper|1|0|2|2|8-2|inner-BBBB|double|-|A big pale sun rising over the hill, its light spilling onto every gate.
-pl-wonder-the-thousand-gates-147003|pl-gate-6|Whisker Sentinel|rare|wayfinder|2|2|1|1|11-6|whimsy-gatecat|keyhole|-|A chibi shrine cat with a red collar, sitting very still beside the path and watching every climber.
+pl-wonder-the-thousand-gates-147003|pl-gate-6|Whisker Sentinel|rare|wayfinder|2|2|1|1|11-6|whimsy-gatecat|keyhole|-|A small shrine cat with a red collar, sitting very still beside the path and watching every climber.
 pl-wonder-thousand-rings-stump-668470|pl-trng-1|Redcap Speck|common|bloomcaller|1|1|1|0|11-3|corner-TT|keyhole|-|A tiny red mushroom with white spots on the stump’s edge, proud as can be.
 pl-wonder-thousand-rings-stump-668470|pl-trng-2|Leaf Raft|common|wayfinder|0|2|1|0|9-6|edge-TBB|keyhole|-|A green leaf lying on the rings like a little raft on a wooden pond.
 pl-wonder-thousand-rings-stump-668470|pl-trng-3|Cellar Apple Gleam|common|seedkeeper|1|0|1|1|6-7|inner-TBTB|keyhole|-|A red apple tucked in a doorway under the stump, glowing in the dark.
 pl-wonder-thousand-rings-stump-668470|pl-trng-4|Looking Glass Sparkle|uncommon|wayfinder|2|1|1|1|1-5|inner-TTTT|keyhole|-|A golden magnifying glass left on the rings, ready to count every year.
 pl-wonder-thousand-rings-stump-668470|pl-trng-5|Velvet Hollow|uncommon|seedkeeper|1|0|2|2|6-4|inner-BBBB|double|-|The dark hollow in the middle of the stump, soft as velvet and full of tiny glints.
-pl-wonder-thousand-rings-stump-668470|pl-trng-6|Tuftear Chipmunk|rare|wayfinder|2|2|1|1|2-4|whimsy-chipmunk|keyhole|-|A chibi chipmunk with big tufty ears and purple socks, holding a little white orb on top of the stump.
+pl-wonder-thousand-rings-stump-668470|pl-trng-6|Tuftear Chipmunk|rare|wayfinder|2|2|1|1|2-4|whimsy-chipmunk|keyhole|-|A small chipmunk with big tufty ears and purple socks, holding a little white orb on top of the stump.
 pl-wonder-volcano-spice-gardens-174315|pl-volc-1|Cinnamon Puff Bounce|common|wayfinder|1|1|1|0|4-1|corner-BB|keyhole|-|Round grey puffs bouncing up from the crater, scented like warm cinnamon buns.
 pl-wonder-volcano-spice-gardens-174315|pl-volc-2|Spiced Bun Snooze|common|seedkeeper|0|2|1|0|1-7|edge-TTB|keyhole|-|A warm spiced bun on the market ground, snoozing in the sun.
 pl-wonder-volcano-spice-gardens-174315|pl-volc-3|Podtree Wiggle|common|bloomcaller|1|0|1|1|1-6|inner-TBTB|keyhole|-|A tall pod-covered spice tree, wiggling its red-dotted branches in the breeze.
 pl-wonder-volcano-spice-gardens-174315|pl-volc-4|Pinkpetal Rows|uncommon|seedkeeper|2|1|1|1|4-5|inner-TTTT|keyhole|-|Rows of pink flowers striping the terrace, planted one tidy stripe at a time.
 pl-wonder-volcano-spice-gardens-174315|pl-volc-5|Cratermouth Hearth|uncommon|wayfinder|1|0|2|2|4-2|inner-BBBB|double|-|The warm orange glow of the crater, snug as a hearth on top of the mountain.
-pl-wonder-volcano-spice-gardens-174315|pl-volc-6|Sunhat Spicer|rare|wayfinder|2|2|1|1|5-6|whimsy-spicegnome|keyhole|-|A chibi gnome with a straw cone hat and a brown beard, gathering spice for the market below.
+pl-wonder-volcano-spice-gardens-174315|pl-volc-6|Sunhat Spicer|rare|wayfinder|2|2|1|1|5-6|whimsy-spicegnome|keyhole|-|A small gnome with a straw cone hat and a brown beard, gathering spice for the market below.

@@ -365,13 +365,19 @@ function mend_sheet_html(array $u, array $loc): string
     }
     foreach ($m['steps'] as $k => $s) {
         [$body, $foot] = isset($s['stage']) ? mend_sheet_great($u, $loc, $s) : ($k === 'home' ? mend_sheet_home($u, $loc, $s) : ($k === 'stock' ? mend_sheet_stock($u, $loc, $s) : mend_sheet_work($u, $loc, $p, $s)));
-        $opens = $s['opens'] ? '<p class="mopens"><b>Opens</b> ' . e(implode(', ', $s['opens'])) . '</p>' : '';
+        $opens = mend_opens_html($s['opens']);
         $h .= '<section class="ms-step" data-mstep="' . $k . '"' . ($many && $k !== $sel ? ' hidden' : '') . '><div class="ms-body">' . ($k === 'home' || isset($s['stage']) ? '' : $say) . $body . $opens . '</div><div class="ms-foot">' . $foot . '</div></section>';
     }
     return $h . '</div>';
 }
 
 const MEND_TIRED = 'That is all the heavy work a gnome has in a day.';
+/** What a step opens: things in a row, or (a lamp) whole sentences. */
+function mend_opens_html(array $opens): string
+{
+    if (!$opens) return '';
+    return '<p class="mopens"><b>' . (str_ends_with($opens[0], '.') ? 'Then' : 'Opens') . '</b> ' . e(str_replace('., ', '. ', implode(', ', $opens))) . '</p>';
+}
 
 /** The main button and, under it, why not (when it is closed). */
 function mend_btn(string $label, string $cost, string $why = ''): string
@@ -646,7 +652,7 @@ function mend_card_place(array $u, array $node, array $p, string $guests): strin
     $word = $m['finished'] ? 'Mended' : ($m['done'] > 0 ? 'Mending' : 'Ruined');
     $body = mend_lanterns($m, $p) . mend_say_html(mend_speaker($uid, $node, $p, $m));
     if (!$m['open'] && $m['why'] !== '') $body .= '<p class="mnote">' . e($m['why']) . '</p>';
-    if ($m['next'] && $m['next']['opens']) $body .= '<p class="mopens"><b>Opens</b> ' . e(implode(', ', $m['next']['opens'])) . '</p>';
+    if ($m['next']) $body .= mend_opens_html($m['next']['opens']);
     if ($p['kind'] !== 'great' || !$m['open']) $body .= mend_ring_row($uid, $p['code']);
     if (!$m['open']) {
         $own = $m['finished'] && $p['kind'] !== 'village' && !($p['kind'] === 'great' && mend_onward($uid, $p['code'])) ? ($p['kind'] === 'haven' ? ['fire', 'Sit by the fire'] : ['investigate', 'Take a look']) : null;
@@ -823,7 +829,14 @@ function mend_change(array $u, array $loc, array $p, array $r, string $from, int
     }
     if ($great) $lines = array_values(array_filter($lines, fn(string $x): bool => !$lamp && !str_ends_with($x, ': done!') && !str_starts_with($x, 'In the jar')));   // the title says it
     if ($great && !$lamp && isset($m['next']['title'])) $lines[] = 'Next: ' . $m['next']['title'] . '.';
-    if ($lamp) usort($r['unlocks'], fn(array $a, array $b): int => (int)in_array($b[0], ['road', 'power'], true) <=> (int)in_array($a[0], ['road', 'power'], true));   // the open road is the news
+    $wren = false;   // the chapter ends with the lamp: Wren's page is the way on
+    if ($lamp) {
+        $lines = [];   // the title says it
+        $first = fn(array $x): int => (int)!in_array($x[0], ['road', 'power', 'way'], true);   // the road and the power before seeds and pieces
+        usort($r['unlocks'], fn(array $a, array $b): int => $first($a) <=> $first($b));
+        require_once __DIR__ . '/journey.php';
+        $wren = ($ch = journey_current($u)) && journey_status($u, $ch)['complete'];
+    }
     foreach ($r['unlocks'] as [$kind, $ref, $line]) $rows .= '<li><span class="mu-i">' . mend_unlock_pic((string)$kind, (string)$ref) . '</span><p>' . e((string)$line) . '</p></li>';
     $now = mend_region_pct($uid, $p['code']);
     $more = (bool)array_filter($m['steps'], fn(array $s): bool => $s['ready'] && $s['to'] === null) && (int)$u['location_id'] === (int)$loc['id'];
@@ -831,7 +844,7 @@ function mend_change(array $u, array $loc, array $p, array $r, string $from, int
         'door' => (string)($r['door'] ?? '') === '' ? '' : '<span class="mface">' . mend_folk_pic($h['art'], $h['name']) . '</span><blockquote>' . e($r['door']) . '</blockquote><cite>' . e($h['name']) . '</cite>',
         'html' => '<div>' . mend_lanterns($m, $p) . '</div><h2>' . e($title) . '</h2>' . ($lines ? '<p class="mr-lines">' . e(implode(' ', $lines)) . '</p>' : '') . ($rows !== '' ? '<ul class="mr-list">' . $rows . '</ul>' : '')
             . '<div class="mr-region">' . mend_ring($now, 'is-grow') . '<p><b>+' . number_format($r['xp']) . ' XP</b><span>' . e(ucfirst(mend_region_name($p['code']))) . ' ' . $now . '% mended</span></p></div>',
-        'ring' => [$pct, $now], 'go' => url($more ? 'here.php?mend=1' : 'here.php'), 'go_t' => $more ? 'Keep going' : 'Look around'];
+        'ring' => [$pct, $now], 'go' => url($wren ? 'book.php?ch=Journey' : ($more ? 'here.php?mend=1' : 'here.php')), 'go_t' => $wren ? 'See what Wren wrote' : ($more ? 'Keep going' : 'Look around')];
 }
 
 // ======================= The page =======================

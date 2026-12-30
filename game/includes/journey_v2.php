@@ -594,6 +594,11 @@ function journey_v2_step_act(array $u, int $taskId): array
         db()->commit();
     }
     journey_v2_latch($uid, $taskId, $how);
+    if (rw_on() && journey_v2_is_hello($kind, $spec)) {   // whoever you came to see says something
+        require_once __DIR__ . '/repair_leads.php';
+        $line = lead_beat_text((string)q_val('SELECT code FROM regions WHERE id = ?', [$ch['region_id']]), (string)$ch['slug'], 'chapter', 1);
+        if ($line !== '') return [true, strtok((string)q_val('SELECT name FROM npcs WHERE slug = ?', [(string)$ch['npc_slug']]), ' ') . ': “' . $line . '”'];
+    }
     return [true, '✅ ' . preg_replace('/\s*\(.*\)$/', '', (string)$t['label']) . ': done!'];
 }
 

@@ -26,6 +26,7 @@ const LONG_TABLE_WREN = [
     15 => '“Fifteen, and somebody has asked for the salt from the far end. It took four people to pass it. I’ve been waiting years to see that.”',
     25 => '“Twenty-five. You can’t hear one conversation any more, only all of it. I shut my notebook. I thought I’d just sit.”',
     35 => '“One left. No, that one’s taken. Go and wash your hands.”',
+    36 => '“Thirty-six. Nobody has said anything for a while. It’s the good kind of quiet. Pass the potatoes.”',
 ];
 const LONG_TABLE_LEAD = [
     'NA' => '“I’ll sit by the door. In case of weather.”', 'NWE' => '“I’ll just perch. I’m not stopping.” That was three hours ago.', 'CA' => '“Thirty-six. I came early to check.”',
@@ -57,7 +58,7 @@ function folk5_card(string $key, string $name, string $img, int $state, int $hea
 function folk5_short(string $name): string
 {
     $first = explode(' ', $name)[0];
-    return in_array($first, ['Captain', 'Old', 'Lantern', 'Mister', 'Mrs', 'Aunt', 'Uncle', 'Granny', 'Mother', 'Miller', 'Grandpa', 'The'], true) ? $name : $first;
+    return in_array($first, ['Captain', 'Old', 'Lantern', 'Mister', 'Mrs', 'Aunt', 'Uncle', 'Granny', 'Mother', 'Miller', 'Grandpa', 'The', 'Sir', 'Mr', 'Auntie', 'Keeper', 'Beaver', 'Gaffer', 'Early'], true) ? $name : $first;
 }
 
 function folk5_npc_img(array $n): string
@@ -72,6 +73,7 @@ function folk5_npc_img(array $n): string
 function folk5_folk_card(int $uid, array $f, array $loc): array
 {
     $art = stop_folk_art($f, 'portrait');
+    if ($art === '' && !str_contains($sp = strtolower(str_replace(' ', '-', trim((string)$f['species']))), '.') && is_file(APP_ROOT . '/assets/img/npc25/' . $sp . '-front.png')) $art = 'assets/img/npc25/' . $sp . '-front.png';   // the beaver, two crabs and the scarecrow have a walk strip and no portrait (folk5.css shows its first frame)
     return folk5_card('s' . (int)$f['id'], (string)$f['name'], $art === '' ? '' : url($art), folk_state($f, $uid), friend_hearts(stop_friend_points($uid, (int)$f['id']), STOP_FRIEND_HEARTS), (string)$loc['name'], (int)$loc['id'], $f);
 }
 
@@ -370,7 +372,8 @@ function long_table(int $uid, bool $full = false): array
         $out[] = ['code' => $code, 'name' => (string)($n['name'] ?? ''), 'who' => 'Looks after ' . mend_region_name($code), 'img' => $n ? folk5_npc_img($n) : '', 'taken' => $in, 'say' => $in ? $n['name'] . ': ' . LONG_TABLE_LEAD[$code] : 'Nobody yet.'];
     }
     $n = count(array_filter($out, fn(array $c): bool => $c['taken']));
-    $out[] = ['code' => 'you', 'name' => 'You', 'who' => '', 'img' => '', 'taken' => $n >= 35, 'say' => $n >= 35 ? '“Sit. That one’s yours.”' : 'Wren says this one is taken. She won’t say who by.'];
+    if ($n >= 35) require_once __DIR__ . '/gnome25.php';
+    $out[] = ['code' => 'you', 'name' => 'You', 'who' => '', 'img' => $n >= 35 && ($me = q_one('SELECT * FROM users WHERE id = ?', [$uid])) ? gnome25_url($me) : '', 'taken' => $n >= 35, 'say' => $n >= 35 ? '“Sit. That one’s yours.”' : 'Wren says this one is taken. She won’t say who by.'];
     return $out;
 }
 
