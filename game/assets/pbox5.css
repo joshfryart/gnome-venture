@@ -176,3 +176,15 @@ html:has(.pb5), body:has(.pb5) { overflow: hidden; overscroll-behavior: none; }
   .pb5 .jeff { position: absolute; left: 10px; top: 22px; width: 88px; height: 88px; margin: 0; } .pb5 .bub { align-self: flex-start; margin: 20px 12px 0 112px; } .pb5 .bub::after { left: -8px; bottom: auto; top: 12px; border: 7px solid transparent; border-left: 0; border-right-color: var(--edge); } .pb5 .counter { margin-top: auto; }
   .pb5 .card { width: 128px; }
 }
+/* The Creatures tab: bigger pictures, a name that reads, buttons a thumb can hit. */
+:root .pb5.pb5 .ppage .cx { --cx-ink: #2a1a10; --cx-mute: #6a5138; --cx-line: rgba(42,26,16,.3); --cx-shade: #ecd9a6; --cx-panel: #fff3cf; --cx-acc: #2f7d6b; --cx-gold: #c8951c; }
+body .pb5 .ppage .cx-grid { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
+body .pb5 .ppage .cx-tile { max-width: 170px; border: 2px solid var(--edge); border-radius: 10px; background: #e8d6a8; }
+body .pb5 .ppage .cx-tile b { font-size: 13px; padding: 18px 6px 6px; text-align: center; } body .pb5 .ppage .cx-tile i { font-size: 12px; }
+body .pb5 .ppage .cx-met img { filter: saturate(.7); }
+body .pb5 .ppage .cx-chips a { min-height: 40px; min-width: 48px; padding: 5px 14px; justify-content: center; font-size: 13px; font-weight: 700; background: #fffaf0; border-color: var(--edge); } body .pb5 .ppage .cx-chips a.on { background: var(--edge); border-color: var(--edge); }
+body .pb5 .ppage .cx-unk a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 8px; } body .pb5 .ppage .cx-x { width: 44px; height: 44px; }
+body .pb5 .ppage .cx-sheet { background: #fff3cf; border: 3px solid var(--edge); } body .pb5 .ppage .cx-sheet :is(small, span, p, li) { font-size: max(12px, 1em); }
+body .pb5 .ppage .cx-sheet h4 { font-size: 12px; }
+:root .pb5.pb5 .ppage .cx-pic { background: #ecd9a6; } :root .pb5.pb5 .ppage .cx-pc.cx-q .cx-art { border-color: rgba(42,26,16,.4); }
+@media (orientation: portrait) and (max-width: 700px) { body .pb5 .ppage .cx-sheet { padding-bottom: 170px; } }   /* the bottom bar lies over the sheet */

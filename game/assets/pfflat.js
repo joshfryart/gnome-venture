@@ -10,16 +10,25 @@
   const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
   const z = k => document.getElementById('pff-' + k);
-  const plain = x => String(x || '').replace(/^[^\p{L}\p{N}]+/u, '').replace(/\p{Extended_Pictographic}\uFE0F?\s*/gu, '').replace(/^The environment places/, 'The sky drops').replace(/^The .{2,40}?[’']s chain fires its/, 'Its chain fires');   // a log line in the words of this page
+  const plain = x => String(x || '').replace(/^[^\p{L}\p{N}]+/u, '').replace(/\p{Extended_Pictographic}\uFE0F?\s*/gu, '').replace(/^The environment places/, 'The sky drops').replace(/Thornburst/g, 'Thorns').replace(/^The .{2,40}?[’']s chain fires its/, 'Its chain fires');   // a log line in the words of this page
   const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
   const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
 
-  let root, form, D, ui, P = {}, cell = 60, nums = {}, busy = false, skip = false, wakers = [], log = [], speed = store.get('pfvspd') === '2' ? 2 : 1;
+  let offered = false, root, form, D, ui, P = {}, cell = 60, nums = {}, busy = false, skip = false, wakers = [], log = [], speed = store.get('pfvspd') === '2' ? 2 : 1;
   const fresh = () => ({ held: null, plan: null, hint: null, note: '', peek: null });
 
-  function wait(ms) {   // a pause of the replay; a skip ends all of them at once
+  const CAP = 4700, pace = { on: false, end: 0, hold: 0, fly: 0 };   // a turn played back takes five seconds at most: the pauses give way, never the throws (end: when it must be over; hold, fly: ms of pauses and throws still to come)
+  function wait(ms, keep) {   // a pause of the replay; a skip ends all of them at once
     if (skip) return Promise.resolve();
-    return new Promise(ok => { const t = setTimeout(ok, ms / speed); wakers.push(() => { clearTimeout(t); ok(); }); });
+    let k = 1;
+    if (pace.on && !keep) { k = Math.max(.16, Math.min(1, (pace.end - performance.now() - pace.fly / speed) / Math.max(1, pace.hold / speed))); pace.hold = Math.max(0, pace.hold - ms); }
+    return new Promise(ok => { const t = setTimeout(ok, ms * k / speed); wakers.push(() => { clearTimeout(t); ok(); }); });
+  }
+  function setPace(ev, n, t0) {   // how long this turn would take at an easy pace
+    let hold = 700, fly = 0;
+    ev.forEach(e => { if (e.env === 'pass') return; if (e.env === 'place') { hold += 260; fly += 500; return; } if (e.cs && e.ta === 'foe') { hold += 340; fly += 620; } hold += e.id !== undefined && e.id !== null ? 700 : 190; });
+    if (n.gone.some(g => g.used)) hold += 600;
+    Object.assign(pace, { on: true, end: t0 + CAP / speed, hold: hold, fly: fly });
   }
   function skipNow() { if (!busy || skip) return; skip = true; const w = wakers; wakers = []; w.forEach(f => f()); }
   function anim(e, frames, opt) {
@@ -111,6 +120,7 @@
     const e = el('div', 'pp by-' + (o.by || 'me') + (cls ? ' ' + cls : '')); e.style.width = e.style.height = body + 'px';
     e.appendChild(pic(o, body));
     if (o.by !== 'env' && o.by !== 'none') e.appendChild(el('b', 'pp-n', String(o.v)));
+    if (o.by === 'env' && body > 50) e.appendChild(el('b', 'pp-sky', esc(SKYK[o.kind] || o.n || '')));
     if (o.by === 'env' && o.kind === 'wind' && o.dir) e.appendChild(el('b', 'pp-dir d' + o.dir, '➜'));
     return e;
   }
@@ -166,17 +176,20 @@
     z('you').querySelector('.line').innerHTML = (guard > 0 ? '<span class="gd">' + ico('guard') + guard + '</span>' : '') + (D.me.poison > 0 ? '<span class="gd bad">' + ico('sting') + 'poison</span>' : '') || '<span class="dim">no guard</span>';
   }
   function drawFoe() {
-    const f = D.foe, chips = f.chips.slice(0, 2).map(c => '<span class="chip">' + esc(c.name) + '</span>').join('');
-    z('foe').innerHTML = '<button type="button" class="tap" data-act="foe"><span class="who"><span class="pff-cr">' + (f.img ? '<img src="' + esc(f.img) + '" alt="">' : f.icon || '🐾') + '</span></span><span class="col"><b class="nm">' + esc(f.name) + ' <small>lv ' + f.level + '</small></b>'
-      + '<span class="bar temper" role="img"><i class="left"></i><i class="ch"></i><i class="hu"></i><span></span></span><span class="line"><span class="gd fg"></span><span class="lean"></span>' + chips + '</span></span></button>';
+    const f = D.foe, B = D.boss, chips = (B && B.soon ? [{ name: 'Soon: ' + B.soon.name, soon: 1 }] : []).concat(f.dodge ? [{ name: 'Will dodge', soon: 1 }] : [], f.chips.filter(c => c.k !== 'phase' || !B || !B.soon  )).map(c => '<span class="chip' + (c.soon ? ' soon' : '') + '">' + esc(c.name) + '</span>').join('');
+    z('foe').innerHTML = '<button type="button" class="tap" data-act="foe"><span class="who"><span class="pff-cr">' + (f.img ? '<img src="' + esc(f.img) + '" alt="">' : f.icon || '🐾') + '</span></span><span class="col"><b class="nm">' + esc(f.name) + ' <small>lv ' + f.level + '</small><span class="gd fg"></span></b>'
+      + '<span class="bar temper" role="img"><i class="left"></i><i class="ch"></i><i class="hu"></i><span></span>' + (D.boss ? '<i class="tick t2"></i><i class="tick t3"></i>' : '') + '</span><span class="line"><span class="lean"></span>' + chips + '</span></span></button>';
     setFoe(f.temper[0], f.guard, f.lean);
   }
   function setFoe(left, guard, lean) {
     const f = D.foe, b = z('foe').querySelector('.temper'), max = Math.max(1, f.temper[1]), gone = 100 * (max - left) / max, sum = lean.charm + lean.hurt; f.temper[0] = left; f.guard = guard; f.lean = lean;
     b.children[0].style.width = 100 - gone + '%'; b.children[1].style.width = (sum > 0 ? gone * lean.charm / sum : 0) + '%'; b.children[2].style.width = (sum > 0 ? gone * lean.hurt / sum : 0) + '%';
-    b.lastChild.textContent = left + ' left'; b.setAttribute('aria-label', 'Its temper: ' + left + ' of ' + max + ' left. At 0 you win.');
+    b.children[3].textContent = left + ' left'; b.setAttribute('aria-label', 'Its temper: ' + left + ' of ' + max + ' left. At 0 you win.');
     const l = z('foe').querySelector('.lean'); l.textContent = sum <= 0 ? '' : 'Leaning: ' + (lean.charm > lean.hurt ? 'Calmed' : 'Seen off'); l.className = 'lean ' + (lean.charm > lean.hurt ? 'c' : 'h');
     z('foe').querySelector('.fg').innerHTML = guard > 0 ? ico('guard') + guard : '';
+    const n = l.parentNode, cs = [...n.querySelectorAll('.chip:not(.more)')]; let more = n.querySelector('.more'), cut = more ? +more.dataset.n : 0;   // one line of chips: what does not fit is behind the tap
+    while (n.scrollWidth > n.clientWidth + 1 && cs.length) { cs.pop().remove(); more = more || n.appendChild(el('span', 'chip more')); more.dataset.n = ++cut; more.textContent = '+' + cut; }
+    if (more && n.scrollWidth > n.clientWidth + 1) more.remove();
   }
   function drawTrack(live) {
     const t = z('track'), T = D.track, who = { you: 0, foe: 1, sky: 2 }[live || T.live] || 0, nx = D.aim && !blocked() ? T.foe : '';
@@ -203,19 +216,21 @@
     const bt = el('button', 'tap'); bt.type = 'button'; bt.dataset.act = 'next'; n.appendChild(bt);
     if (!a) { bt.innerHTML = '<span class="qm">' + (b ? '✋' : '?') + '</span><span class="col"><small>Its next move</small><b>' + (b ? 'Blocked!' : 'No plan yet') + '</b><span>' + (b ? 'It picks another spot.' : 'It decides after you.') + '</span></span>'; return; }
     const p = Object.assign({ by: 'foe', t: a.piece.type, n: a.piece.name }, a.piece), hold = el('span', 'pc'); hold.appendChild(pieceEl(p, 42)); bt.appendChild(hold);
-    const does = p.type === 'hurt' ? 'hits you for ' + (b ? p.v : D.aim.total || p.v) : plain(p.text || '').replace(/\.$/, '').replace(/^./, c => c.toLowerCase());
+    const does = p.type === 'hurt' ? 'hits you for ' + (b ? p.v : D.aim.total || p.v) + (!b && D.aim.total > p.v ? ' in a chain' : '') : plain(p.text || '').replace(/\.$/, '').replace(/^./, c => c.toLowerCase());
     bt.appendChild(el('span', 'col', '<small>' + (b ? 'Blocked! So instead' : 'Its next move') + '</small><b>' + esc(p.name) + '</b><span>' + esc(does || 'a trick') + '</span>'));
     const c = bt.querySelector('.col'); if (c.scrollHeight > n.clientHeight - 8) c.firstChild.remove();   // a long line gets the room of the label
   }
   function drawAfter() {
     const a = ui.plan ? ui.plan.after : D.after, n = z('after'); n.classList.toggle('wait', !!ui.plan && !a);
     const num = (v, good) => '<b class="' + (v === 0 ? 'z' : (v > 0) === good ? 'good' : 'bad') + '">' + (v === 0 ? '0' : signed(v)) + '</b>';
-    n.innerHTML = '<small>' + (busy ? 'This turn' : D.start ? 'If you start here' : 'If you end the turn now') + '</small><span class="two">' + (D.start && !ui.plan ? '<span>You 0</span><span>It 0</span>' : a ? (a.end ? '<span class="fin ' + a.end + '">' + (a.end === 'won' ? 'You win!' : 'You are out') + '</span>' : '<span>You ' + num(a.me, true) + '</span><span>It ' + num(a.foe, false) + '</span>') : '<span>…</span>') + '</span>';
+    n.innerHTML = '<small>' + (busy ? 'This turn' : D.start ? 'If you start here' : 'If you end the turn now') + '</small><span class="two">' + (D.start && !ui.plan ? '<span>You <b class="z">0</b></span><span>It <b class="z">0</b></span>' : a ? (a.end ? '<span class="fin ' + a.end + '">' + (a.end === 'won' ? 'You win!' : 'You are out') + '</span>' : '<span>You ' + num(a.me, true) + '</span><span>It ' + num(a.foe, false) + '</span>') : '<span>…</span>') + '</span>';
   }
   function drawTools() {
     const h = ui.held !== null ? D.hand[ui.held] : null, b = (act, ic, w, off, cls) => '<button type="button" class="pff-b ' + (cls || '') + '" data-act="' + act + '"' + (off ? ' disabled' : '') + '><span class="g">' + ic + '</span>' + w + '</button>';
+    const w = root.querySelector('.pff-2x'); if (w) w.remove(); if (D.fast && D.start && speed === 1 && !store.get('pfv2x') && !busy && ui.held === null && !ui.plan) { const c = el('button', 'pff-2x', 'Seen it all? <b>Play at 2×</b>'); c.type = 'button'; c.dataset.act = 'speed'; root.appendChild(c); }
+    if (D.fast && speed === 1 && !D.over) offered = true;   // said in one fight only
     z('tools').innerHTML = b('flip', '⇅', 'Flip', !h || !h.canflip) + b('undo', '↶', 'Undo', !h && !ui.plan) + b('hint', '💡', 'Hint ' + D.hints, D.hints <= 0 || D.start);
-    z('small').innerHTML = b('help', '?', 'Help') + b('speed', speed + '×', 'Speed') + b('menu', '☰', 'Menu');
+    z('small').innerHTML = b('help', '?', 'Help') + b('speed', speed + '×', 'Speed', false, D.fast && speed === 1 && !store.get('pfv2x') ? 'offer' : '') + b('menu', '☰', 'Menu');
   }
   function drawGo() {
     const g = z('go'), p = ui.plan, cost = p && p.q ? p.q.hp : 0, st = busy ? 'busy' : led() && !p ? 'pass' : p ? (cost > 0 ? 'cost' : 'ready') : D.start || D.hand.some(usable) ? 'pass' : 'ready';
@@ -229,32 +244,41 @@
       b.type = 'button'; b.dataset.i = i; b.setAttribute('aria-pressed', ui.held === i); b.setAttribute('aria-label', t.n + ', ' + t.txt + (ok ? '' : ' Fits nowhere now.'));
       b.appendChild(pieceEl(t, handBody()));
       if (t.src && t.src.icon && t.src.kind !== 'basic') { const s = el('img', 'src'); s.src = D.root + t.src.icon; s.alt = ''; b.firstChild.appendChild(s); }
-      if (good) b.appendChild(el('span', 'now', '')); h.appendChild(b);
+      if (good) b.appendChild(el('span', 'now', '')); b.appendChild(el('span', 'hn', '<b data-fit="' + esc([t.n, t.n.split(' ').pop(), t.n.split(' ')[0]].concat(TYPEN[t.t] || []).join('|')) + '"></b>')); h.appendChild(b);
       if (deal) anim(b, [{ transform: 'translateY(60px) rotate(8deg)', opacity: 0 }, { transform: 'translateY(-6px)', opacity: 1, offset: .7 }, { transform: 'none' }], { duration: 320, delay: i * 55, easing: 'ease-out', fill: 'backwards' });
     });
+    fitWords(h);
   }
-  const handBody = () => Math.min(root.classList.contains('up') ? 58 : 46, Math.floor(z('hand').clientWidth / Math.max(5, D.hand.length) * (root.classList.contains('up') ? .74 : .66)));
+  const TYPEN = { hurt: 'Hurt', guard: 'Guard', heal: 'Heal', charm: 'Charm', soothe: 'Soothe', trick: 'Trick', item: 'Snack' };
+  const handBody = () => Math.min(z('hand').clientHeight - 20, 58, Math.floor(z('hand').clientWidth / Math.max(5, D.hand.length) * .72));
   function useful(t) {   // it does something for you this turn
     if (t.t === 'hurt' || t.t === 'charm') return true;
     if (t.t === 'heal' || t.t === 'item') return D.me.hp < D.me.max;
     return (t.t === 'guard' || t.t === 'soothe') && !!D.aim && D.aim.total > 0;
   }
 
+  const AOEFX = { break: 'Your pieces on the striped cells break when this round ends. Guard pieces hold.', hurt: 'Each of your pieces on the striped cells costs you health when this round ends.', drain: 'It feeds on each of your pieces on the striped cells when this round ends.' };
   /* one text at a time: the replay, a cost, the guide, the hint, a chain, the piece you hold, a tip */
-  function coach(line) {
+  function banner(head, text) {   // a boss changes: said across the table, so nobody misses it
+    if (skip) return; const b = el('div', 'pff-ban', '<b>' + esc(head) + '</b><span>' + esc(text) + '</span>'); z('board').appendChild(b);
+    if (reduce) setTimeout(() => b.remove(), 1400); else anim(b, [{ opacity: 0, transform: 'scaleX(.2)' }, { opacity: 1, transform: 'scaleX(1.04)', offset: .14 }, { opacity: 1, transform: 'none', offset: .85 }, { opacity: 0, transform: 'none' }], { duration: 1700, easing: 'ease-out', fill: 'forwards' }).then(() => b.remove());
+  }
+  function coach(line, cls) {
     const c = z('coach'), p = ui.plan, h = ui.held !== null ? D.hand[ui.held] : null, say = (cls, head, text, more) => { c.className = 'pff-z ' + cls; c.innerHTML = '<button type="button" class="tap" data-act="log"><span class="in">' + (head ? '<b>' + esc(head) + '</b>' : '') + '<span class="tx">' + esc(text) + '</span></span></button>' + (more || ''); const t = c.querySelector('.in'); for (let f = 14; f > 11 && t.offsetHeight > c.clientHeight - 18 - (more ? 42 : 0); f--) t.style.fontSize = f + 'px'; };
-    if (line) return say('play', '', line);
+    if (line) return say('play ' + (cls || ''), '', line);
     if (ui.note) return say('warn', '', ui.note);
     if (p && p.q && p.q.hp > 0) return say('warn', 'This costs you ' + p.q.hp, 'Your chain runs through ' + (p.q.hw && p.q.hw[0] ? (p.q.hw[0][1] === 'foe' ? 'its ' : '') + p.q.hw[0][0] : 'something sharp') + ', and that hits you. Undo to look for a kinder spot.');
     if (ui.peek) return say('piece', ui.peek.n, ui.peek.txt + (ui.peek.left === 1 && ui.peek.by !== 'none' ? ' Leaves after this round.' : ''));
-    if (D.guide && D.guide.text && (led() || !p && !h)) { const g = D.guide, pips = g.of ? '<i class="pips" aria-hidden="true">' + Array.from({ length: g.of }, (_, i) => '<i' + (i < g.step ? ' class="on"' : '') + '></i>').join('') + '</i>' : ''; say('tip guide', g.step ? '' : 'New', p ? g.put : g.text); if (pips) c.querySelector('.in').insertAdjacentHTML('beforeend', pips); return; }
+    if (D.guide && D.guide.text && (led() || !p && !h)) { const g = D.guide, pips = g.of ? '<i class="pips" aria-hidden="true">' + Array.from({ length: g.of }, (_, i) => '<i' + (i < g.step ? ' class="on"' : '') + '></i>').join('') + '</i>' : ''; say('tip guide', g.step ? '' : g.head || 'New', p ? g.put : g.text); if (pips) c.querySelector('.in').insertAdjacentHTML('beforeend', pips); return; }
     if (p && p.after && p.after.use) return say('chain', 'Chain of ' + p.after.chain.length + '!', 'All of them fire at once. Then they are used up and leave the board.');
     if (ui.hint) return say('tip', 'Try this', ui.hint.why);
     if (p) return say('tip', D.hand[p.i].n, p.after && p.after.chain.length === 2 ? 'Linked: both pieces fire.' : 'End the turn, or tap another piece to change your mind.');
     if (h) {
       const n = spots(h.e).length, f = h.canflip && spots(turned(h.e)).length;
-      return say('piece', h.n, h.txt + ' ' + (h.nouse ? 'You have no use for a snack now.' : n ? (f && D.turn < 4 ? 'Tap it again to flip it.' : '') : f ? 'Fits nowhere this way up: tap it again to flip it.' : 'It fits nowhere now.'), D.redraws > 0 ? '<button type="button" class="pff-b re" data-act="redraw">Swap it (' + D.redraws + ')</button>' : '');
+      return say('piece', h.n, h.txt + ' ' + (ui.selfturn && n ? 'Flipped to fit.' : h.nouse ? 'You have no use for a snack now.' : n ? (f && D.turn < 4 ? 'Tap it again to flip it.' : '') : f ? 'Fits nowhere this way up: tap it again to flip it.' : 'It fits nowhere now.'), D.redraws > 0 ? '<button type="button" class="pff-b re" data-act="redraw">Swap it (' + D.redraws + ')</button>' : '');
     }
+    if (D.boss && D.boss.soon && !h && !p) return say('boss', 'Next round: ' + D.boss.soon.name, D.boss.soon.text + '. You have this turn to get ready.');
+    if (D.boss && D.boss.aoe && D.boss.aoe.cells.length && !h && !p) return say('boss', D.boss.aoe.name + '!', AOEFX[D.boss.aoe.fx] || 'It lands on the striped cells when this round ends.');
     if (D.start) return say('tip', 'You begin', 'Pick a piece, then a side of the star. It fires at once, and the creature only puts a piece down.');
     if (D.tripped) return say('tip', 'Tripped', 'You drew one piece fewer this turn.');
     if (!D.hand.some(usable)) return say('tip', 'Nothing fits', 'Pass this turn. You get new pieces next round.');
@@ -281,7 +305,7 @@
     if (busy) return;
     if (D.aim) {
       const b = blocked(); if (!b) ghost(m, D.aim, 'aim');
-      if (D.aim.alt && !at(D.aim.alt.cell[0], D.aim.alt.cell[1])) ghost(m, D.aim.alt, b ? 'aim jump' : 'alt');
+      if (D.aim.alt && !at(D.aim.alt.cell[0], D.aim.alt.cell[1]) && !(ui.plan && ui.plan.x === D.aim.alt.cell[0] && ui.plan.y === D.aim.alt.cell[1])) ghost(m, D.aim.alt, b ? 'aim jump' : 'alt');
       if (D.aim.quick && D.aim.quick.cell) { const q = mark(m, 'quick', D.aim.quick.cell); q.textContent = 'then here'; }
     }
     if (ui.held !== null) lits(l);
@@ -293,19 +317,20 @@
   }
   function ghost(m, a, cls) {
     const p = Object.assign({ by: 'foe', t: a.piece.type }, a.piece), e = el('div', 'gh ' + cls); e.style.width = e.style.height = cell + 'px'; xy(e, a.cell[0], a.cell[1]);
-    e.appendChild(pieceEl(p, cell)); const alt = cls === 'alt';
-    const g = el('div', 'gh lab ' + (alt ? 'alt' : 'aim2')); g.style.width = g.style.height = cell + 'px'; xy(g, a.cell[0], a.cell[1]); g.appendChild(el('span', 'gl', '<b data-fit="' + esc(alt ? 'if you block|if blocked|2nd' : p.name + ' ' + p.v + '|' + p.v) + '"></b>')); m.appendChild(e); layer('over').appendChild(g); fitWords(g);   // the label lies on top, so no knob hides it
+    e.appendChild(pieceEl(p, cell)); const alt = cls === 'alt', big = a === D.aim && p.type === 'hurt' && D.aim.total ? D.aim.total : p.v;   // what lands on you, its whole chain counted: the number of the card on the right
+    const g = el('div', 'gh lab ' + (alt ? 'alt' : 'aim2')); g.style.width = g.style.height = cell + 'px'; xy(g, a.cell[0], a.cell[1]); g.appendChild(el('span', 'gl', '<b data-fit="' + esc(alt ? 'if you block|if blocked|2nd' : p.name + ' ' + big + '|' + p.name.split(' ').pop() + ' ' + big + '|' + big) + '"></b>')); m.appendChild(e); layer('over').appendChild(g); fitWords(g);   // the label lies on top, so no knob hides it
   }
   function lits(l) {
     const t = D.hand[ui.held], S = spots(t.e), n = nums[ui.held], q = n ? (n.flip === t.flip ? n.cells : n.flipped) || {} : {}, score = c => { const v = q[c.join()]; return v ? v.dmg + v.ch + v.n * .5 - v.hp * 1.2 + (v.end ? 999 : 0) + (D.aim && D.aim.piece.type === 'hurt' && D.aim.cell.join() === c.join() ? D.aim.total * .4 : 0) : -99; };
     let best = null; S.forEach(c => { if (best === null || score(c) > score(best)) best = c; });
     S.forEach(c => {
-      const v = q[c.join()], b = el('button', 'lit' + (ui.hint && ui.hint.i === ui.held ? (ui.hint.x === c[0] && ui.hint.y === c[1] ? ' best' : '') : v && c === best && S.length > 1 && score(c) > 1 ? ' best' : '')); b.type = 'button'; b.dataset.x = c[0]; b.dataset.y = c[1]; b.style.width = b.style.height = cell + 'px'; xy(b, c[0], c[1]);
-      let h = '', say = 'Place it here';
+      const v = q[c.join()], first = !v && !t.turned && (t.lit || []).find(w => w.cell[0] === c[0] && w.cell[1] === c[1]), b = el('button', 'lit' + (ui.hint && ui.hint.i === ui.held ? (ui.hint.x === c[0] && ui.hint.y === c[1] ? ' best' : '') : v && c === best && S.length > 1 && score(c) > 1 ? ' best' : '')); b.type = 'button'; b.dataset.x = c[0]; b.dataset.y = c[1]; b.style.width = b.style.height = cell + 'px'; xy(b, c[0], c[1]);
+      const own = '<b class="v ' + t.t + '">' + ico(t.t) + (t.t === 'trick' ? '+' : t.t === 'soothe' ? '−' : '') + t.v + '</b>';   // a piece that touches nobody's health or Temper: its own number
+      let h = first && first.v > 0 && (t.t === 'hurt' || t.t === 'charm') ? '<b class="v ' + (t.t === 'charm' ? 'ch' : 'hu') + '">' + ico(t.t) + first.v + '</b>' : t.t === 'hurt' || t.t === 'charm' ? '' : own, say = 'Place it here';
       if (v) {
         if (v.end) h = '<b class="v win">Win!</b>'; else if (v.ch > 0 && v.ch >= v.dmg) h = '<b class="v ch">' + ico('charm') + (v.ch + v.dmg) + '</b>'; else if (v.dmg > 0) h = '<b class="v hu">' + ico('hurt') + (v.dmg + v.ch) + '</b>';
-        else if (['guard', 'heal', 'item'].indexOf(t.t) >= 0) h = '<b class="v ' + t.t + '">' + ico(t.t) + t.v + '</b>';
-        if (v.hp > 0) h += '<b class="v bad">you −' + v.hp + '</b>'; else if (v.n > 1) h += '<b class="v lk">' + (v.n > 2 ? 'chain ' : 'link ') + v.n + '</b>';
+        else h = own;
+        if (v.miss) h += '<b class="v bad">dodged</b>'; else if (v.hp > 0) h += '<b class="v bad">you −' + v.hp + '</b>'; else if (v.n > 1) h += '<b class="v lk">' + (v.n > 2 ? 'chain ' : 'link ') + v.n + '</b>';
         say += ': ' + (v.dmg + v.ch) + ' off its temper' + (v.hp ? ', costs you ' + v.hp : '');
       }
       b.innerHTML = h; b.setAttribute('aria-label', say); l.appendChild(b);
@@ -324,6 +349,7 @@
   const mid = (e, s) => { const r = e.getBoundingClientRect(), b = root.getBoundingClientRect(); return { x: r.left - b.left + r.width / 2, y: r.top - b.top + r.height / 2, s: (s || r.width) }; };
   const cellMid = (x, y) => { const f = z('board').querySelector('.pff-felt').getBoundingClientRect(), b = root.getBoundingClientRect(); return { x: f.left - b.left + (x + .5) * cell, y: f.top - b.top + (y + .5) * cell }; };
   async function throwPiece(o, from, x, y, dur, spin) {   // pftable.js slam(): up in an arc, spinning, three fading copies behind it, then down hard
+    if (pace.on) pace.fly = Math.max(0, pace.fly - dur - 80);
     const to = cellMid(x, y), nodes = [], top = Math.max(26, Math.min(from.y, to.y) - root.clientHeight * .24), mx = (from.x + to.x) / 2, T = (px, py, s) => 'translate(' + (px - cell / 2) + 'px,' + (py - cell / 2) + 'px) scale(' + s + ')';
     if (!reduce && !skip) {
       const sh = el('div', 'pff-sh'); sh.style.width = cell * .9 + 'px'; sh.style.height = cell * .3 + 'px'; sh.style.left = to.x - cell * .45 + 'px'; sh.style.top = to.y + cell * .2 + 'px'; root.appendChild(sh); nodes.push(sh);
@@ -366,16 +392,18 @@
   function pick(i) {
     if (busy || D.over || !D.hand[i]) return;
     if (ui.plan && ui.plan.i === i) return undo();
-    if (ui.held === i) return flip();
-    ui = Object.assign(fresh(), { held: i, hint: ui.hint && ui.hint.i === i ? ui.hint : null }); redraw(); askCells(i);
+    if (ui.held === i) { ui.selfturn = false; return flip(); }
+    ui = Object.assign(fresh(), { held: i, hint: ui.hint && ui.hint.i === i ? ui.hint : null }); const t = D.hand[i];
+    if (t.canflip && !t.nouse && !spots(t.e).length && spots(turned(t.e)).length) { ui.selfturn = true; flip(); } else redraw();
+    askCells(i);
   }
   function askCells(i) {
     if (nums[i] || D.start) return; const turn = D.turn, was = D.hand[i].flip;
-    post({ do: 'pfb_cells', i: i }, true).then(j => { if (j.ok && D.turn === turn) { nums[i] = { cells: j.cells, flipped: j.flipped, flip: was }; if (ui.held === i) drawMarks(); } }).catch(() => {});
+    (ui.sync || Promise.resolve()).then(() => post({ do: 'pfb_cells', i: i }, true)).then(j => { if (j.ok && D.turn === turn) { nums[i] = { cells: j.cells, flipped: j.flipped, flip: was }; if (ui.held === i) drawMarks(); } }).catch(() => {});
   }
   function flip() {
     const i = ui.held, t = D.hand[i]; if (i === null || !t.canflip) return;
-    t.e = turned(t.e); t.flip = !t.flip; redraw();   // shown at once; the server keeps it
+    t.e = turned(t.e); t.flip = !t.flip; t.turned = !t.turned; redraw();   // shown at once; the server keeps it
     const b = z('hand').children[i]; if (b) anim(b.querySelector('canvas'), [{ transform: 'scaleY(-1)' }, { transform: 'scaleY(.1) scaleX(1.1)' }, { transform: 'none' }], { duration: 220, easing: 'ease-out' });
     ui.sync = post({ do: 'pfb_flip', hand: i }, true).then(j => { if (!j.ok) { ui.note = j.err; coach(); return; } j.hand.forEach((h, k) => { if (D.hand[k]) Object.assign(D.hand[k], { e: h.e, flip: h.flip, canflip: h.canflip }); }); if (!busy) redraw(); }).catch(() => { ui.note = 'The flip did not go through. Try again.'; coach(); });
   }
@@ -397,17 +425,17 @@
   }
   async function end() {
     if (busy || D.over || ((D.start || led()) && !ui.plan)) return;
-    const p = ui.plan; busy = true; skip = false; wakers = []; ui.held = null; ui.note = ''; ui.peek = null; root.classList.add('playing'); drawGo(); drawAfter(); drawTools(); coach(p ? D.hand[p.i].n + '!' : 'You pass.');
+    const p = ui.plan, t0 = performance.now(); busy = true; skip = false; wakers = []; ui.held = null; ui.note = ''; ui.peek = null; root.classList.add('playing'); drawGo(); drawAfter(); drawTools(); coach(p ? D.hand[p.i].n + '!' : 'You pass.');
     if (p && p.flying) { p.flying = false; }
     let n = null; try { if (ui.sync) await ui.sync; n = await turnPost(p ? { do: 'pfb_play', moves: p.i + ',' + p.x + ',' + p.y } : { do: 'pfb_pass' }); } catch (e) {}
     if (!n) { busy = false; root.classList.remove('playing'); ui.note = 'That did not go through. Tap End turn again.'; redraw(); return; }
     if (n.flash && n.turn === D.turn && !n.over && n.start === D.start) { D = n; nums = {}; finish(n.flash); return; }
     await Promise.all(loadIcons(n));
-    try { await replay(n, p); } catch (e) { if (window.console) console.warn('pfflat replay', e); }
+    try { setPace(n.replay, n, t0); await replay(n, p); } catch (e) { if (window.console) console.warn('pfflat replay', e); }
     D = n; nums = {}; finish('');
   }
   function finish(note) {
-    busy = false; const was = skip; skip = false; wakers = []; root.classList.remove('playing'); root.querySelectorAll('.pff-pop,.pff-dust,.pff-shard,.pff-bolt,.fly,.pff-sh').forEach(e => e.remove());
+    busy = pace.on = false; const was = skip; skip = false; wakers = []; root.classList.remove('playing'); root.querySelectorAll('.pff-pop,.pff-dust,.pff-shard,.pff-bolt,.fly,.pff-sh').forEach(e => e.remove());
     ui = fresh(); ui.note = note; root.dataset.turn = D.turn; log = D.log.map(plain); draw(!was); if (D.over) result();
   }
 
@@ -428,6 +456,8 @@
     drawTrack('you'); o.querySelectorAll('.lab').forEach(e => e.remove()); await wait(120);
     for (const e of ev) {
       const w = e.ta === 'foe' ? 'foe' : e.ta === 'env' ? 'sky' : 'you'; await turnTo(w); if (e.ln) log.push(plain(e.ln));
+      if (e.note === 'phasenow' || e.note === 'phasenext') { if (n.over) continue; const now = e.note === 'phasenow'; coach((now ? e.n + '! ' : 'Next round: ' + e.n + '. ') + (e.txt || '') + '.', 'boss'); act('foe', 'hop'); banner(now ? e.n + '!' : 'It is changing', now ? e.txt : 'Next round: ' + e.n); pace.end += 1500; await wait(now ? 1500 : 1250, true); continue; }
+      if (e.note === 'aoe') { D.boss && z('board').querySelectorAll('.mk.aoe').forEach(m => { m.classList.add('boom'); }); anim(z('board'), [{ transform: 'none' }, { transform: 'translate(-5px,4px)' }, { transform: 'translate(5px,-3px)' }, { transform: 'translate(-3px,2px)' }, { transform: 'none' }], { duration: 380 }); (e.hit || []).forEach(id => { const x = P[id]; if (!x) return; if (e.fx === 'break') { delete P[id]; anim(x, [{ transform: 'none', opacity: 1 }, { transform: 'rotate(-14deg) scale(1.1)', opacity: 1, offset: .4 }, { transform: 'rotate(20deg) scale(.4)', opacity: 0 }], { duration: 520, fill: 'forwards' }).then(() => x.remove()); } else anim(x, [{ filter: 'brightness(1)' }, { filter: 'brightness(2.2)', offset: .4 }, { filter: 'brightness(1)' }], { duration: 480 }); }); await wait(300); }
       if (e.env === 'pass') continue;   // the sky keeps its piece: nothing to see
       if (e.cs && w === 'foe' && !P[e.rid] && all[e.rid]) { const q = all[e.rid]; coach('The ' + D.foe.name + ' plays ' + q.n + '.'); act('foe', 'throw'); await wait(120); const to = await throwPiece(q, mid(z('foe').querySelector('.who'), cell), q.x, q.y, 540, -1); slam(addPiece(q), to); await wait(220); }
       if (e.env === 'place') { const q = all[e.id]; if (q && !P[e.id]) { coach(plain(e.ln)); const m = cellMid(e.x, e.y), to = await throwPiece(q, { x: m.x, y: -cell }, e.x, e.y, 420, 0); slam(addPiece(Object.assign({}, q, { x: e.x, y: e.y })), to); await wait(260); } continue; }
@@ -443,6 +473,7 @@
       else if (dh > 0) { pop(z('you'), '+' + dh, 'he'); act('you', 'hop'); big = true; }
       if (dg > 0) { pop(z('you'), ico('guard') + '+' + dg, 'gu'); big = true; } else if (dg < 0 && dh >= 0 && w === 'foe') { pop(z('you'), ico('guard') + 'blocked ' + -dg, 'gu'); big = true; }
       if (df > 0) { pop(z('foe'), ico('guard') + '+' + df, 'gu'); big = true; }
+      if (e.dodged) { pop(z(w === 'foe' ? 'you' : 'foe'), 'Dodged', 'gu'); act(w === 'foe' ? 'you' : 'foe', 'hop'); big = true; }
       if (e.note === 'slow') { pop(z('foe'), 'Loses its turn', 'gu'); act('foe', 'hit'); big = true; }
       cur.hp += dh; cur.g += dg; cur.fg += df;
       setYou(cur.hp, cur.g); if (e.bar !== null && e.bar !== undefined) charm = e.bar; hurt = Math.max(0, cur.y - charm); setFoe(Math.max(0, Math.ceil(D.foe.temper[1] - cur.y - .001)), cur.fg, { charm: charm, hurt: hurt });
@@ -455,6 +486,7 @@
     if (n.over === 'charmed' || n.over === 'seen_off') await cheer(n.over === 'charmed'); else if (n.over) await wait(350);
   }
   function tell(e, w, dy, dh, dg, df) {   // one short line for one thing that happened
+    if (e.dodged) return e.ta === 'me' ? 'It dodges your ' + e.n + '.' : 'You dodge its ' + e.n + '.';
     if (!e.n || e.env || e.note) return plain(e.ln);
     const who = (e.by === 'foe' ? 'Its ' : e.by === 'me' ? 'Your ' : 'The ') + e.n, o = [];
     if (dy > .05) o.push(e.t === 'charm' ? 'calms it by ' + shown(dy) : 'hits it for ' + shown(dy)); if (dy < -.05) o.push('winds it up again by ' + shown(-dy));
@@ -474,7 +506,12 @@
   function menu() { sheet('Menu', '<div class="acts"><button type="button" class="pff-b" data-act="log">What happened so far</button><button type="button" class="pff-b" data-act="help">How the table works</button>' + (D.run ? '<button type="button" class="pff-b" data-act="run">Run away</button>' : '<p>' + (D.lesson ? 'It is only a snail. Stay a minute.' : 'You cannot run from this one.') + '</p>') + '</div>', 'small'); }
   function askRun() { sheet('Run away?', '<p>You keep your health as it is. The ' + esc(D.foe.name) + ' keeps the path, and you get nothing for the fight.</p><div class="acts two"><button type="button" class="pff-b" data-act="close">Stay</button><button type="button" class="pff-b red" data-act="runyes">Run away</button></div>', 'small'); }
   function showLog() { sheet('What happened', log.length ? '<ol class="log">' + log.slice().reverse().map(l => '<li>' + esc(l) + '</li>').join('') + '</ol>' : '<p>' + esc(D.note || 'Nothing yet. You go first.') + '</p>'); }
-  function foeSheet() { const f = D.foe; sheet(f.name, '<p>Level ' + f.level + '. ' + (f.gentle ? 'Gentle: Charm works well on it, Hurt a little less.' : 'Rattled: Hurt works well on it, Charm a little less.') + '</p><ul class="how">' + f.chips.map(c => '<li><b>' + esc(c.name) + '.</b> ' + esc(c.text) + '</li>').join('') + '</ul>' + (D.boss && D.boss.aoe ? '<p><b>' + esc(D.boss.aoe.name || 'Big move') + '</b> hits the marked cells ' + (D.boss.aoe.in > 1 ? 'in ' + D.boss.aoe.in + ' rounds.' : 'this round.') + '</p>' : '')); }
+  function foeSheet() { const f = D.foe; sheet(f.name, '<p>Level ' + f.level + '. ' + (f.gentle ? 'Gentle: Charm works well on it, Hurt a little less.' : 'Rattled: Hurt works well on it, Charm a little less.') + '</p><ul class="how">' + (f.dodge ? '<li><b>Will dodge.</b> The first Hurt you fire this round does nothing. Let a small one go first.</li>' : '') + f.chips.map(c => '<li><b>' + esc(c.name) + '.</b> ' + esc(c.text) + '</li>').join('') + '</ul>' + (D.boss ? bossRows() : '')); }
+  function bossRows() {   // its three parts and its big move
+    const B = D.boss, a = B.aoe, row = (n, on, t) => '<li' + (on ? ' class="on"' : '') + '><b>' + n + '.</b> ' + t + '</li>';
+    const often = (B.parts || []).find(p => a && p.name === a.name);
+    return '<ul class="how parts">' + (B.parts || []).filter(p => p.name && !(a && p.name === a.name)).map(p => row(esc(p.name), B.phase >= p.phase, esc(p.text) + (B.phase >= p.phase ? '.' : ', from ' + p.at + ' Temper left.'))).join('') + (a && a.name ? row(esc(a.name), a.cells.length > 0, a.cells.length ? 'Lands on the striped cells this round.' : 'Its big move. Comes ' + (a.in > 1 ? 'in ' + a.in + ' rounds' : 'next round') + ', and the cells are striped a whole turn before.') + (often ? (B.phase >= often.phase ? ' It comes every 2 rounds now.' : ' Every 2 rounds once it has ' + often.at + ' Temper left.') : '') : '') + '</ul>';
+  }
   /* the moment it is over: its Temper is empty, petals or leaves fly, it settles down or trots off */
   function confetti(box, x, y, calm, n) {
     if (reduce || skip) return; const w = box.clientWidth, col = calm ? ['#ffb3d3', '#ff8fbd', '#fff1f6', '#f5cf6a'] : ['#f5cf6a', '#a7e06b', '#ffe9a8', '#e8a317'];
@@ -505,11 +542,11 @@
     return o.join('');
   }
   function result() {
-    closeSheet(); const f = D.foe, R = D.result || {}, k = D.over, win = k === 'charmed' || k === 'seen_off', B = R.bar;
+    closeSheet(); if (offered) store.set('pfv2x', '1'); const f = D.foe, R = D.result || {}, k = D.over, win = k === 'charmed' || k === 'seen_off', B = R.bar;
     const T = { charmed: ['Calmed', 'The ' + f.name + ' settles down. You two are fine now.'], seen_off: ['Seen off', 'The ' + f.name + ' has had enough and trots off.'], defeat: ['Worn out', D.learn ? 'The ' + f.name + ' wins this one and wanders off. You feel yourself again.' : 'You need a sit down. You wake up back where you set out, a bit sore, with all your things.'], stall: ['It wandered off', 'Nobody won. The ' + f.name + ' got bored first.'] }[k] || ['Over', ''];
-    const xp = B ? '<div class="xp"><b class="lv">Level <span>' + B[0] + '</span></b><span class="xbar"><i></i></span><b class="gain">+<span data-up="' + R.xp + '">' + R.xp + '</span> XP</b></div><p class="up" hidden><b>Level ' + R.level + '!</b> ' + esc((R.unlocks || []).join(' · ')) + '</p>' : '';
+    const xp = B ? '<div class="xp"><b class="lv">Level <span>' + B[0] + '</span></b><span class="xbar"><i></i></span><b class="gain">+<span data-up="' + R.xp + '">' + R.xp + '</span> XP</b></div>' + (R.first ? '<p class="first"><b>First calm:</b> twice the XP</p>' : '') + '<p class="up" hidden><b>Level ' + R.level + '!</b> ' + esc((R.unlocks || []).join(' · ')) + '</p>' : '';
     const go = win ? 'Walk on' : k === 'defeat' && !D.learn ? 'Go and rest' : 'Walk on';
-    const s = el('div', 'pff-sheet res ' + (k === 'charmed' ? 'calm' : win ? 'win' : 'lose'), '<div class="pff-card" role="dialog" aria-modal="true" aria-label="' + T[0] + '"><div class="pic">' + (win ? '<i class="rays" aria-hidden="true"></i>' : '') + '<span class="cr">' + (f.img ? '<img src="' + esc(f.img) + '" alt="">' : '<span class="noart">' + (f.icon || '🐾') + '</span>') + '</span><h2>' + T[0] + (win ? '!' : '') + '</h2></div><div class="bd">' + (R.level ? '' : '<p>' + esc(T[1]) + '</p>') + (!win && D.recap ? '<p class="why">' + esc(D.recap.replace('the environment', 'the sky')) + '</p>' : '') + xp + (win ? '<ul class="gain">' + gains(R) + '</ul>' : '')
+    const s = el('div', 'pff-sheet res ' + (k === 'charmed' ? 'calm' : win ? 'win' : 'lose'), '<div class="pff-card" role="dialog" aria-modal="true" aria-label="' + T[0] + '"><div class="pic">' + (win ? '<i class="rays" aria-hidden="true"></i>' : '') + '<span class="cr">' + (f.img ? '<img src="' + esc(f.img) + '" alt="">' : '<span class="noart">' + (f.icon || '🐾') + '</span>') + '</span><h2>' + T[0] + (win ? '!' : '') + '</h2></div><div class="bd">' + (R.level ? '' : '<p>' + esc(T[1]) + '</p>') + (!win && D.recap ? '<p class="why">' + esc(D.recap.replace('the environment', 'the sky').replace('a Thornburst', 'Thorns')) + '</p>' : '') + xp + (win ? '<ul class="gain">' + gains(R) + '</ul>' : '')
       + '<div class="acts' + (D.retry ? ' two' : '') + '">' + (D.retry ? '<button type="button" class="pff-b" data-act="collect">' + go + '</button><button type="button" class="pff-go ready" data-act="retry"><b>Try again</b></button>' : '<button type="button" class="pff-go ready" data-act="collect"><b>' + go + '</b></button>') + '</div></div></div>');
     s.id = 'pff-sheet'; root.appendChild(s); s.querySelectorAll('[data-np]').forEach(n => { const p = R.piece[+n.dataset.np]; if (p.e) n.appendChild(pieceEl(p, 34)); });
     const card = s.firstChild; anim(card, [{ transform: 'translateY(40px) scale(.92)', opacity: 0 }, { transform: 'translateY(-4px) scale(1.02)', opacity: 1, offset: .7 }, { transform: 'none' }], { duration: 380, easing: 'ease-out' });
@@ -533,7 +570,7 @@
   /* ---------------- taps and drags ---------------- */
   const ACT = {
     flip: flip, undo: undo, hint: hint, end: end, skip: skipNow, help: help, menu: menu, log: showLog, foe: foeSheet, close: closeSheet, run: askRun, runyes: () => leave('pf_run'), collect: collect, retry: () => leave('pf_retry'),
-    speed: () => { speed = speed === 2 ? 1 : 2; store.set('pfvspd', String(speed)); drawTools(); },
+    speed: () => { speed = speed === 2 ? 1 : 2; store.set('pfvspd', String(speed)); store.set('pfv2x', '1'); drawTools(); },
     next: () => { const a = aimNow(); if (a) { ui.peek = { n: a.piece.name, txt: a.piece.text || '', by: 'foe' }; coach(); } },
     redraw: () => { const i = ui.held; if (i === null || busy) return; busy = true; turnPost({ do: 'pf_redraw', card: i }).then(n => { if (n) { D = n; nums = {}; loadIcons(n); } finish(''); }).catch(() => finish('That did not go through.')); }
   };

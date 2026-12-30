@@ -272,7 +272,7 @@ function pf_loss_line(array $loss, string $foe): string
     foreach ($loss as $k => $n) if ((int)$n > 0 && isset($w[$k])) $bits[] = (int)$n . ($bits ? ' ' : ' health ') . $w[$k];
     if (!$bits) return '';
     $last = array_pop($bits);
-    return 'You lost ' . ($bits ? implode(', ', $bits) . ' and ' . $last : $last) . '.' . (!empty($loss['chain']) ? ' A red-edged spot costs you health: pick another when you can.' : '');
+    return 'You lost ' . ($bits ? implode(', ', $bits) . ' and ' . $last : $last) . '.' . (!empty($loss['chain']) ? (rw_on() ? ' A spot marked “you −3” costs you health: pick another when you can.' : ' A red-edged spot costs you health: pick another when you can.') : '');
 }
 
 /** One more finished fight for the gnome (called once per fight). */
@@ -560,7 +560,7 @@ function pfight_do(array $u, array &$exp, string $do): bool
             exp_log($exp, $ln); $enc['last'][] = $ln;
             if ($board) $enc['replay'][] = ['id' => isset($e['id']) ? (int)$e['id'] : null, 'by' => (string)$e['by'], 'ta' => (string)($e['ta'] ?? $e['by']), 'ln' => $ln, 'bar' => $e['barnow'] ?? null, 'fh' => pfight_fhnow($e, $one), 'hp' => $e['hpnow'] ?? null, 'g' => $e['gnow'] ?? null, 'fg' => $e['fgnow'] ?? null, 'n' => (string)($e['n'] ?? ''), 't' => (string)($e['t'] ?? '')]   // the board page plays these back one at a time
                 + (isset($e['env']) ? ['env' => (string)$e['env'], 'x' => $e['x'] ?? null, 'y' => $e['y'] ?? null, 'dir' => $e['dir'] ?? null, 'moved' => $e['moved'] ?? null, 'ids' => $e['ids'] ?? null, 'me' => $e['me'] ?? 0, 'foe' => $e['foe'] ?? 0] + (isset($e['kind']) ? ['kind' => (string)$e['kind']] : []) + (isset($e['for']) ? ['for' => (string)$e['for']] : []) + (isset($e['guard']) ? ['guard' => (int)$e['guard']] : []) : [])   // v1 (stage C): a terrain event: where it landed and what it did
-                + (isset($e['note']) ? ['note' => (string)$e['note']] + (isset($e['moved']) ? ['moved' => $e['moved']] : []) : []) + (!empty($e['strike']) ? ['strike' => 1, 'broke' => !empty($e['broke'])] : []) + (!empty($e['used']) ? ['used' => $e['used']] : []) + (!empty($e['cs']) ? ['cs' => 1, 'rid' => (int)($e['rid'] ?? 0)] : []) + (!empty($e['tw']) ? ['tw' => $e['tw']] : []) + (!empty($e['sun']) ? ['sun' => 1] : []) + (!empty($e['mud']) ? ['mud' => 1] : []) + (!empty($e['full']) ? ['full' => 1] : []);
+                + (isset($e['note']) ? ['note' => (string)$e['note']] + (isset($e['txt']) ? ['txt' => (string)$e['txt']] : []) + (isset($e['hit']) ? ['fx' => (string)($e['fx'] ?? ''), 'hit' => array_column($e['hit'], 'id')] : []) + (isset($e['moved']) ? ['moved' => $e['moved']] : []) : []) + (!empty($e['strike']) ? ['strike' => 1, 'broke' => !empty($e['broke'])] : []) + (!empty($e['used']) ? ['used' => $e['used']] : []) + (!empty($e['cs']) ? ['cs' => 1, 'rid' => (int)($e['rid'] ?? 0)] : []) + (!empty($e['tw']) ? ['tw' => $e['tw']] : []) + (!empty($e['evaded']) ? ['dodged' => 1] : []) + (!empty($e['sun']) ? ['sun' => 1] : []) + (!empty($e['mud']) ? ['mud' => 1] : []) + (!empty($e['full']) ? ['full' => 1] : []);
         }
     } else return false;
     $exp['hp'] = (int)$s['me']['hp'];
@@ -623,7 +623,7 @@ function pfight_result(array $u, array $exp, array $c, array $s, array $w, int $
     foreach ((array)($more['pieces'] ?? []) as $p) if (is_array($p) && ($p[0] ?? '') === 'piece') $pieces[] = pfight_new_piece((string)$p[1], (string)$p[2]);
     $kind = pfd_trophy_kind($c); $tro = $more['trophy'] ?? ($kind !== '' ? pfd_trophy_state($kind, pfd_calmed($uid, $kind)) : null);
     $wear = array_map(fn($r) => ['name' => (string)$r['n'], 'cost' => (int)$r['cost'], 'left' => (int)$r['left'], 'broke' => !empty($r['broke'])], array_values(array_filter(pfv_wear_rows($u, $s), fn($r) => (int)$r['cost'] > 0)));
-    return ['xp' => (int)($w['xp'] ?? 0), 'petals' => (int)($w['petals'] ?? 0), 'heal' => (int)($w['heal'] ?? 0), 'bar' => [$l0, $pct($xp0, $l0), $pct((int)$me['xp'], $l1), $l1], 'level' => $l1 > $l0 ? $l1 : 0,
+    return ['xp' => (int)($w['xp'] ?? 0), 'first' => !empty($w['first']) && $s['over'] === 'charmed', 'petals' => (int)($w['petals'] ?? 0), 'heal' => (int)($w['heal'] ?? 0), 'bar' => [$l0, $pct($xp0, $l0), $pct((int)$me['xp'], $l1), $l1], 'level' => $l1 > $l0 ? $l1 : 0,
         'unlocks' => $l1 > $l0 ? array_slice(array_values(array_unique(array_map(fn($r) => level_row_text($r, $me), array_merge(...array_values(level_unlocks_between($l0, $l1)))))), 0, 3) : [],
         'drops' => array_values($drops), 'piece' => $pieces, 'trophy' => $tro ? ['have' => (int)$tro['have'], 'need' => (int)$tro['need'], 'line' => (string)$tro['line'], 'name' => (string)$tro['name'], 'new' => !empty($more['trophy'])] : null,
         'need' => pfight_need_rows($uid, scene_region_code(exp_scene($exp)), array_keys($drops)), 'wear' => $wear];
@@ -1065,7 +1065,9 @@ function pfight_flat_fill(array $v, array $s, array $c): array
     $v += ['track' => ['live' => 'you', 'foe' => (string)($v['aim']['piece']['name'] ?? ''), 'sky' => $sky ? ['name' => $sky[0], 'text' => $sky[1]] : null], 'guide' => null, 'result' => null];
     $v['after'] = pfight_flat_after($s, null);   // as changes (you -9, it -11), not as what is left
     if ($sky) $v['track']['sky'] = ['name' => $sky[0], 'text' => $sky[1]];   // these words fit the line under the track
-    if (!isset($v['boss']) && !empty($v['aoe'])) $v['boss'] = ['phase' => 0, 'next' => null, 'aoe' => ['name' => (string)$v['aoe']['n'], 'cells' => $v['aoe']['cells'], 'in' => (int)$v['aoe']['in']]];
+    if (!isset($v['boss']) && !empty($v['aoe'])) $v['boss'] = ['phase' => 0, 'next' => null, 'aoe' => ['cells' => $v['aoe']['cells'], 'in' => (int)$v['aoe']['in']]];
+    if (!empty($v['boss']['aoe'])) $v['boss']['aoe'] += ['name' => (string)$v['aoe']['n'], 'fx' => (string)$v['aoe']['fx']];
+    if (!empty($v['boss'])) $v['boss']['parts'] = array_map(fn(int $n) => ['phase' => $n, 'name' => (string)pfb_phase_info($s, $n)[1], 'text' => (string)pfb_phase_info($s, $n)[2], 'at' => (int)floor(PF_FOE_CURVE['temper'][$n - 2] / 100 * (float)$s['fh']['max'])], [2, 3]);
     require_once __DIR__ . '/pfdeck_view.php';
     foreach ($v['hand'] as $i => $t) {
         $src = $t['src'] ?? 'basic'; $w = is_array($src) ? $src : ['kind' => (string)$src];
@@ -1081,19 +1083,19 @@ function pfight_flat_data(array $u, array $enc, array $c, array $s): array
     $v = pfight_flat_fill(pfb_view($s), $s, $c); $uid = (int)$u['id'];
     $piece = fn(array $p) => array_intersect_key($p, array_flip(['id', 'by', 'x', 'y', 'n', 't', 'v', 'tag', 'm', 'ik', 'st', 'e', 'left', 'life', 'kind', 'dir', 'used', 'fell', 'fnew'])) + ['txt' => ($p['by'] ?? 'me') === 'env' ? (PFF_SKY[$p['kind'] ?? ''][2] ?? '') : (($p['by'] ?? '') === 'none' ? 'Anything links to it.' : pfight_flat_text($p, ($p['by'] ?? 'me') === 'foe'))];
     $cim = creature_image((string)($c['slug'] ?? ''), true);
-    $ended = $s['over'] ?: null; $guide = pfight_guide($s) ?? $v['guide']; $led = !empty($guide['cell']); $lesson = !empty($s['first']) && pf5();
+    $ended = $s['over'] ?: null; $guide = pfight_guide($s) ?? ($v['guide'] ? $v['guide'] + ['head' => 'Sanded'] : null); $led = !empty($guide['cell']); $lesson = !empty($s['first']) && pf5();
     $snack = (int)$s['me']['hp'] < (int)$s['me']['max'] && min(snacks_left($u, $enc), array_sum(array_column(fight_snacks($u), 'qty'))) > 0;
     $hand = [];
-    foreach ($v['hand'] as $t) $hand[] = $piece($t) + ['flip' => !empty($t['flip']), 'canflip' => !$led && !empty($t['canflip']), 'src' => $t['src'], 'useful' => $t['useful'] ?? null, 'nouse' => ($t['tag'] ?? '') === 'snack' && !$snack];
+    foreach ($v['hand'] as $t) $hand[] = $piece($t) + ['flip' => !empty($t['flip']), 'canflip' => !$led && !empty($t['canflip']), 'src' => $t['src'], 'useful' => $t['useful'] ?? null, 'nouse' => ($t['tag'] ?? '') === 'snack' && !$snack, 'lit' => $t['lit'] ?? []];
     return ['turn' => (int)$v['turn'], 'cap' => PF_TURN_CAP, 'start' => !empty($s['start']), 'w' => (int)$v['w'], 'h' => (int)$v['h'], 'useup' => (int)($s['v1']['limit'] ?? PFB_USEUP),
         'me' => ['name' => gnome_name($u), 'img' => function_exists('gnome25_url') ? gnome25_url($u, 'side') : '', 'hp' => (int)$v['hp'], 'max' => (int)$v['max'], 'guard' => (int)$v['block'], 'poison' => (int)($v['status']['poison'] ?? 0)],
-        'foe' => ['name' => (string)$c['name'], 'level' => (int)$c['level'], 'boss' => !empty($s['boss']), 'gentle' => $s['temper'] === 'gentle', 'img' => $cim !== '' && art_path($cim) !== '' ? url($cim) : '', 'icon' => creature_icon((string)$c['name'], (string)$c['size']), 'guard' => (int)($v['foe']['block'] ?? 0)] + $v['foe'],
+        'foe' => ['name' => (string)$c['name'], 'level' => (int)$c['level'], 'boss' => !empty($s['boss']), 'gentle' => $s['temper'] === 'gentle', 'img' => $cim !== '' && art_path($cim) !== '' ? url($cim) : '', 'icon' => creature_icon((string)$c['name'], (string)$c['size']), 'guard' => (int)($v['foe']['block'] ?? 0), 'dodge' => (int)($v['status']['foe_evade'] ?? 0) > 0] + $v['foe'],
         'pcs' => array_map($piece, $v['pcs']), 'gone' => array_map($piece, $v['gone']), 'hand' => $hand,
         'aim' => $v['aim'] ?? null, 'track' => $v['track'], 'after' => $v['after'], 'boss' => $v['boss'] ?? null, 'ven' => array_map(fn($q) => [(int)$q['x'], (int)$q['y']], $v['ven'] ?? []),
         'guide' => $guide, 'result' => $enc['res'] ?? $v['result'], 'over' => $ended, 'retry' => $ended === 'defeat' && pf_retry_ok($uid), 'learn' => !empty($s['learn']), 'recap' => $ended === 'defeat' ? pf_loss_line((array)($enc['loss'] ?? []), (string)$c['name']) : '',
         'replay' => $enc['replay'] ?? [], 'log' => array_values(array_filter(array_map(fn($q) => (string)($q['ln'] ?? ''), (array)($enc['hist'] ?? [])))), 'note' => (string)($enc['note'] ?? ''),
         'hints' => $led ? 0 : max(0, pf_hint_n() - (int)($enc['hints'] ?? 0)), 'redraws' => $led ? 0 : (int)$v['redraws'], 'run' => !$lesson && !empty($v['can_run']), 'lesson' => $lesson, 'home' => gnav_on() ? url('here.php') : '', 'tripped' => (int)($s['me']['tripped'] ?? 0), 'coach' => pf_guide_on($uid),
-        'track_on' => pfight_track_on($u), 'chips' => (array)($v['chips'] ?? []), 'art' => url('assets/img/pfight/'), 'root' => url('')];
+        'track_on' => pfight_track_on($u), 'fast' => pf_learn_fights($uid) >= 10, 'chips' => (array)($v['chips'] ?? []), 'art' => url('assets/img/pfight/'), 'root' => url('')];
 }
 
 /** The coaching line of this turn: the lesson of the first fight, or one new idea in the next few. */
