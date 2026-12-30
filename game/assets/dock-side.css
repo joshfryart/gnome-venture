@@ -105,6 +105,7 @@ body.rail-slim .dockroot.dk-side .dock .dk-pc .dk-ic, body.rail-slim .dockroot.d
 .dockroot.dk-side .dk-bed:not(.dk-main) img { filter: brightness(1.9); }
 .dockroot.dk-side .dk-bed span { min-width: 0; } .dockroot.dk-side .dk-bed small { color: inherit; opacity: .85; margin: 0; }
 .dockroot.dk-side .dk-beds:has(.dk-bed:nth-child(3)) { gap: 4px; } .dockroot.dk-side .dk-beds:has(.dk-bed:nth-child(3)) .dk-bed { flex: 1 1 0; padding: 3px 4px; justify-content: center; text-align: center; } .dockroot.dk-side .dk-beds:has(.dk-bed:nth-child(3)) .dk-bed:first-child { flex-grow: 1.5; } .dockroot.dk-side .dk-beds:has(.dk-bed:nth-child(3)) .dk-bed.dk-wet { flex-basis: 100%; } .dockroot.dk-side .dk-beds:has(.dk-bed:nth-child(3)) .dk-bed:not(.dk-wet) img { display: none; }   /* inn, bench, nap: words only */
+@media (max-width: 800px) { .dockroot.dk-side .dk-bed:not(.dk-main, .dk-wet) img { display: none; } }
 .dockroot.dk-side .dk-bednote { margin: 0 0 5px; white-space: normal; }
 .dockroot.dk-side .dk-msgs { max-width: 620px; }
 .dockroot.dk-side .dk-msgs ul { list-style: none; margin: 0; padding: 0; max-height: none; overflow: visible; background: none; }
