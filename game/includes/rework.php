@@ -148,7 +148,8 @@ const RW_APP_SETTINGS = [
     'rework_on' => '1', 'solo_app' => '1', 'mend_on' => '1', 'mend_blocks_day' => '3', 'mend_cost_mul' => '100', 'garden5_on' => '1',
     'pf_flat' => '1', 'pfight_track' => '1', 'rail_on' => '1', 'one_clock' => '1',
     'xp_curve_base' => '50', 'xp_curve_line' => '25', 'xp_curve_square' => '3', 'max_level' => '100',
-    'starting_coins' => '100', 'max_energy' => '31', 'energy_per_level' => '1', 'energy_regen_amount' => '0',
+    'starting_coins' => '100', 'max_energy' => '31', 'energy_per_level' => '1', 'energy_regen_amount' => '0', 'trickle_energy_cap_pct' => '0',
+    'season_epoch' => '2026-01-05',   // spring day 1 on a Monday, so week keys turn every 7th sleep
     'starter_items' => 'radish-seed:6,lettuce-seed:3,carrot-seed:3,worn-trowel:1,tin-watering-can:1,foraging-knife:1,plain-compost:2',
     'home_seed_qty' => '0', 'start_region' => 'NA', 'repair_min_level' => '1', 'ruins_assigned' => '1', 'first_week_on' => '0',
     'ppal_party' => '1', 'ppal_boons' => '1', 'pfight_statpieces' => '1', 'pz_barrel_open' => '1', 'pz_beds_open' => '1',

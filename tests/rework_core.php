@@ -94,7 +94,9 @@ ok('past midnight the date stays until the gnome sleeps', hollow_date('Y-m-d H:i
 $key = job_period_key('daily'); $week = job_period_key('weekly');
 game_sleep($uid);
 ok('a sleep in the same request counts at once', job_period_key('daily') === hollow_date_add($key, 1));
-for ($i = 0; $i < 6; $i++) game_sleep($uid);
+for ($i = 0; $i < 5; $i++) game_sleep($uid);
+ok('six sleeps: still the first week', job_period_key('weekly') === $week);
+game_sleep($uid);
 ok('seven sleeps: another week', job_period_key('weekly') !== $week && hollow_season_day() === 8);
 ok('a date asked for with a timestamp is the real one', hollow_date('Y', 86400 * 366) === '1971');
 $me = $GLOBALS['CURRENT_USER']; $GLOBALS['CURRENT_USER'] = null;
