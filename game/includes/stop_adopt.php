@@ -66,6 +66,7 @@ function stop_tier_img(array $loc, int $n, array $t): string
 
 function stop_adoption(int $locId): ?array
 {
+    if (mend_on()) return null;   // mending: nobody owns a stop, nothing falls back
     static $settled = [];
     $row = q_one('SELECT a.*, u.gnome_name, u.username, f.gnome_name AS founder_name, f.username AS founder_user
                   FROM stop_adoptions a LEFT JOIN users u ON u.id = a.user_id LEFT JOIN users f ON f.id = a.founder_id WHERE a.location_id = ?', [$locId]);
@@ -157,11 +158,13 @@ function stop_upkeep_give(array $u, array $loc, string $key, int $qty): array
 
 function stop_tier(int $locId): int
 {
+    if (mend_on()) return 0;
     return (int)q_val('SELECT tier FROM stop_adoptions WHERE location_id = ?', [$locId]);
 }
 
 function stop_adopt_limit(): int
 {
+    if (mend_on()) return 0;
     return max(0, min(20, (int)setting('stop_adopt_limit')));
 }
 
@@ -363,6 +366,7 @@ function stop_plaque(array $loc): string
 /** The adopt / upgrade panel (HTML). */
 function stop_adopt_panel(array $u, array $loc, callable $form): string
 {
+    if (mend_on()) return '';
     $uid = (int)$u['id'];
     $a = stop_adoption((int)$loc['id']);
     $mine = $a && (int)$a['user_id'] === $uid;

@@ -33,6 +33,12 @@ function town_states_on(): bool
     return stop_marks_on() && setting('town_states_open') === '1';
 }
 
+/** The three words of a town, by the rules in force. */
+function town_state_names(): array
+{
+    return mend_on() ? ['ruin' => 'Ruined', 'work' => 'Mending', 'fixed' => 'Mended'] : TOWN_STATE_NAMES;
+}
+
 /** Per-request caches (parts, state, rows). */
 function &town_states_cache(): array
 {
@@ -48,7 +54,7 @@ function town_states_reset(): void
 
 function town_state_name(string $state): string
 {
-    return TOWN_STATE_NAMES[$state] ?? '';
+    return town_state_names()[$state] ?? '';
 }
 
 /** @return int[] village ids of a region (road and off-road). */
@@ -64,6 +70,7 @@ function town_region_parts(int $uid, int $rid): array
     $c = &town_states_cache();
     $k = $uid . ':' . $rid;
     if (isset($c['parts'][$k])) return $c['parts'][$k];
+    if (mend_on()) return $c['parts'][$k] = town_mend_parts($uid, mend_code($rid));
     $vill = town_region_villages($rid);
     $n = count($vill);
     $f = $w = 0;
@@ -80,6 +87,15 @@ function town_region_parts(int $uid, int $rid): array
     }
     $r = $n > 0 ? (int)floor(100 * (2 * $f + $w) / (2 * $n)) : 0;
     return $c['parts'][$k] = ['n' => $n, 'f' => $f, 'w' => $w, 'r' => min(100, $r)];
+}
+
+/** Mending: the same numbers from the steps: n places, f with all steps done, w begun, r = Mended %. */
+function town_mend_parts(int $uid, string $code): array
+{
+    $places = mend_places_of($code);
+    $f = $w = 0;
+    foreach (mend_done_map($uid, array_keys($places)) as $id => $keys) count($keys) >= mend_place($places[$id])['steps'] ? $f++ : $w++;
+    return ['n' => count($places), 'f' => $f, 'w' => $w, 'r' => mend_region_pct($uid, $code)];
 }
 
 function town_region_repair(int $uid, int $rid): int
@@ -100,6 +116,7 @@ function town_state(int $uid, int $rid): string
     $c = &town_states_cache();
     $k = $uid . ':' . $rid;
     if (isset($c['state'][$k])) return $c['state'][$k];
+    if (mend_on()) return $c['state'][$k] = mend_region_look($uid, mend_code($rid));
     $best = null;
     try { $best = q_one('SELECT state, r_best FROM town_state_best WHERE user_id = ? AND region_id = ?', [$uid, $rid]) ?: null; } catch (PDOException $e) { $best = null; }   // before Upgrade database
     $was = $best ? (int)$best['state'] : 0;
@@ -130,6 +147,7 @@ function town_state_at(int $uid, ?array $loc): string
 function town_r_best(int $uid, int $rid): int
 {
     $r = town_region_repair($uid, $rid);
+    if (mend_on()) return $r;
     try { $r = max($r, (int)q_val('SELECT r_best FROM town_state_best WHERE user_id = ? AND region_id = ?', [$uid, $rid])); } catch (PDOException $e) {}
     return $r;
 }
@@ -142,7 +160,7 @@ function town_state_lines(int $uid, int $rid, ?int $left = null): array
     $region = (string)q_val('SELECT gnomish_name FROM regions WHERE id = ?', [$rid]);
     return match ($st) {
         'ruin' => ['The shelves are thin but the door is open.', 'No cart has come up the road in a long while. Mend a village and one might.', 'What you see is what there is. Nothing in the back.'],
-        'work' => ['Carts are getting through again.', $p['f'] . ' of ' . $p['n'] . ' villages mended. The square is waking up.',
+        'work' => ['Carts are getting through again.', $p['f'] . ' of ' . $p['n'] . (mend_on() ? ' places' : ' villages') . ' mended. The square is waking up.',
             'Shelf bare? Ask. The keeper holds a few staples back for you.' . ($left !== null ? ' (' . $left . ' left today)' : '')],
         default => ['Every stall is up and the lamps are all lit.', 'The roads of ' . $region . ' carry goods again. You did that.',
             'The back room is full. Staples, rarer seeds, and a guide kept under the counter for you.'],
@@ -170,7 +188,7 @@ function town_wren_html(int $uid, int $rid): string
 function town_state_count_html(int $uid, int $rid): string
 {
     if (!town_states_on() || $rid < 1 || !town_of_region($rid)) return '';
-    return '<p class="help tstate-count">🏘️ Town: ' . e(town_state_name(town_state($uid, $rid))) . ' (region ' . town_r_best($uid, $rid) . '% mended, Thriving at ' . TOWN_FIXED_AT . '%)</p>'
+    return '<p class="help tstate-count">🏘️ Town: ' . e(town_state_name(town_state($uid, $rid))) . ' (region ' . town_r_best($uid, $rid) . '% mended' . (mend_on() ? '' : ', Thriving at ' . TOWN_FIXED_AT . '%') . ')</p>'
         . town_rb_html('count', $uid, $rid);   // 2.9.90 rebuild the area: the Rebuild bar and the parts list under it
 }
 
@@ -258,13 +276,14 @@ function town_state_info(int $uid, int $rid): array
     $p = town_region_parts($uid, $rid);
     $region = (string)q_val('SELECT gnomish_name FROM regions WHERE id = ?', [$rid]);
     $steps = [];
-    foreach (TOWN_STATE_NAMES as $k => $name) $steps[$k] = [TOWN_STATE_ICONS[$k], $name];
+    foreach (town_state_names() as $k => $name) $steps[$k] = [TOWN_STATE_ICONS[$k], $name];
     $back = match ($st) {
         'ruin' => 'empty for now.',
         'work' => TOWN_BACKROOM['work']['staple'] . ' staple seeds a day kept for you.',
         default => TOWN_BACKROOM['fixed']['staple'] . ' staple seeds and ' . TOWN_BACKROOM['fixed']['rare'] . ' rarer seeds a day, and one guide, kept for you.',
     };
-    if ($st === 'fixed') $next = 'The whole region is mended.';
+    if ($st === 'fixed') $next = mend_on() && $p['r'] < 100 ? 'The town is mended. The region stands at ' . $p['r'] . '%.' : 'The whole region is mended.';
+    elseif (mend_on()) $next = 'Mend more places in ' . mend_region_name(mend_code($rid)) . '. It is ' . $p['r'] . '% mended; the town is ' . ($st === 'ruin' ? 'Mending at 25%.' : 'Mended at 75%.');
     else {
         [$to, $at] = $st === 'ruin' ? ['work', TOWN_WORK_AT] : ['fixed', TOWN_FIXED_AT];
         $k = max(1, town_villages_to($p, $at));

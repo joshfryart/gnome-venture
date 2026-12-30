@@ -238,7 +238,7 @@ function stop_job_lock(int $uid): void
 function stop_job_ruin(array $loc): ?array
 {
     static $c = [];
-    if (($loc['kind'] ?? '') !== 'haven') return null;
+    if (($loc['kind'] ?? '') !== 'haven' || mend_stop($loc)) return null;   // a haven that is mended in steps is never a ruin of its own
     $lid = (int)$loc['id'];
     if (!array_key_exists($lid, $c)) {
         $lm = q_one("SELECT * FROM landmarks WHERE location_id = ? AND kind = 'haven' ORDER BY id LIMIT 1", [$lid]);
@@ -531,6 +531,7 @@ function stop_job_state(array $u, array $loc): ?array
 {
     $uid = (int)($u['id'] ?? 0);
     if ($uid < 1 || !stop_job_place($loc)) return null;
+    if (mend_on()) return stop_job_mend_state($u, $loc, 'repairs');
     require_once __DIR__ . '/stops.php';
     require_once __DIR__ . '/gnome.php';
     $lid = (int)$loc['id'];
@@ -607,6 +608,7 @@ function stop_job_bring(array $u, array $loc): array
 {
     $uid = (int)($u['id'] ?? 0);
     if ($uid < 1 || !stop_job_place($loc)) return [false, 'There’s nothing like that here.'];
+    if (mend_on()) return stop_job_mend_do($u, $loc, 'bring', 2);
     require_once __DIR__ . '/stops.php';
     require_once __DIR__ . '/stop_folk.php';
     require_once __DIR__ . '/gnome.php';
@@ -695,6 +697,7 @@ function stop_job_work(array $u, array $loc, int $opt): array
 {
     $uid = (int)($u['id'] ?? 0);
     if ($uid < 1 || !stop_job_place($loc)) return [false, 'There’s nothing like that here.'];
+    if (mend_on()) return stop_job_mend_do($u, $loc, 'work', $opt);
     require_once __DIR__ . '/stops.php';
     require_once __DIR__ . '/stop_folk.php';
     require_once __DIR__ . '/gnome.php';
@@ -760,7 +763,7 @@ function stop_job_work(array $u, array $loc, int $opt): array
 function stop_job_haven_rebuilt(array $u, array $lm): string
 {
     $uid = (int)($u['id'] ?? 0);
-    if ($uid < 1 || ($lm['kind'] ?? '') !== 'haven' || empty($lm['ruined']) || !stop_jobs_on()) return '';
+    if (mend_on() || $uid < 1 || ($lm['kind'] ?? '') !== 'haven' || empty($lm['ruined']) || !stop_jobs_on()) return '';
     $loc = q_one('SELECT * FROM locations WHERE id = ?', [(int)$lm['location_id']]);
     if (!$loc || !stop_job_place($loc)) return '';
     $lid = (int)$loc['id'];
@@ -769,4 +772,43 @@ function stop_job_haven_rebuilt(array $u, array $lm): string
         return isset(mark_latched($uid, $lid, true)['repairs']) ? [] : stop_job_bar_move($u, $loc, 100, true);
     });
     return stop_job_text($lines);
+}
+
+// ---------------------------------------------------------------- mending (mend.php): the old cards and posts of "Do here" on top of the four steps
+
+/** A mend step in the shape of stop_job_state() / stop_job2_state(): $bar repairs = Clear and Build, larder = Stock, cheer = Bring home. Null at a place without steps, and for a step that is not open yet. */
+function stop_job_mend_state(array $u, array $loc, string $bar): ?array
+{
+    if (!mend_stop($loc)) return null;
+    mend_load();
+    $uid = (int)$u['id'];
+    $m = mend_state($uid, (int)$loc['id']);
+    $done = mend_done($uid, $loc, mend_place($loc));
+    $isDone = in_array(array_search($bar, MEND_BAR, true), $done, true);
+    $s = $m['steps'][$bar === 'repairs' ? (in_array('clear', $done, true) ? 'build' : 'clear') : array_search($bar, MEND_BAR, true)] ?? null;
+    if (!$isDone && !$s) return null;
+    $home = $bar === 'cheer' ? mend_home($loc) : null;
+    [$icon, $name] = ['repairs' => ['🔨', 'Repair job'], 'larder' => ['🥫', 'Fill the shelves'], 'cheer' => ['💛', 'Bring ' . ($home['name'] ?? '') . ' home']][$bar];
+    $work = $s && $s['block'];
+    $needs = array_map(fn(array $n): array => ['label' => mend_need_name($n[0]), 'have' => $n[2], 'need' => $n[1], 'token' => $n[0], 'text' => $n[1] . ' ' . mend_need_name($n[0])], $s['needs'] ?? []);
+    if ($s && $s['petals'] > 0) $needs[] = ['label' => (string)setting('currency_name'), 'have' => (int)$u['coins'], 'need' => $s['petals'], 'token' => 'petals', 'text' => money($s['petals'])];
+    $out = ['job' => $bar, 'name' => $name, 'icon' => $icon, 'thing' => $bar === 'repairs' ? (string)(stop_jobs_data()[(string)$loc['slug']]['thing'] ?? $loc['name']) : $name, 'story' => $home && !$isDone ? $home['where'] : '', 'folk' => $home['name'] ?? '',
+        'stage' => $isDone ? 3 : ($s['key'] === 'build' ? 1 : 0), 'done' => $isDone, 'landmark' => false, 'brought' => $work && !$needs, 'needs' => $needs, 'can_bring' => $s && ($needs || !$work) && $s['ready'] && !$s['to'],
+        'units' => 0, 'units_need' => 2, 'sessions_left' => $work ? 1 : 0, 'minutes' => MEND_MINUTES, 'energy' => $s['energy'] ?? 0, 'task' => $s['title'] ?? '', 'worked_today' => false, 'why_not' => null,
+        'approaches' => array_map(fn(array $w): array => ['stat' => $w[0], 'label' => $w[1], 'pct' => $w[2]], $s['ways'] ?? []), 'done_line' => $home ? $home['door'] : $loc['name'] . ($bar === 'repairs' ? ' stands again.' : ' has full shelves.'),
+        'tier' => rw_tier(stop_region_code($loc)), 'bar' => mark_bar_get($uid, (int)$loc['id'], $bar), 'take' => implode(', ', array_column($needs, 'text')), 'notes' => [], 'stage_kind' => $work ? 'work' : 'bring', 'search' => null, 'carry' => null];
+    if ($isDone) return ['why_not' => 'This job is finished.'] + $out;
+    if ($s['to']) $out['carry'] = ['to' => $s['to'][2], 'slug' => $s['to'][1], 'text' => $home['name'] . ' is at ' . $s['to'][2] . ($needs ? ' and wants ' . $out['take'] : '')];
+    if ($work && $needs) $out['why_not'] = STOP_JOB_BRING_FIRST_MSG;
+    elseif ($work && mend_blocks_left($uid) < 1) $out['why_not'] = 'That is all the heavy work for today. Sleep on it.';
+    elseif ($work && (int)$u['energy'] < game_energy_cost($u, $s['energy'])) $out['why_not'] = 'You need ' . game_energy_cost($u, $s['energy']) . ' energy for that.';
+    return $out;
+}
+
+/** mend_do() with the [ok, text] answer of the old posts. */
+function stop_job_mend_do(array $u, array $loc, string $act, int $opt = 0): array
+{
+    $r = mend_do($u, (int)$loc['id'], $act, max(0, $opt));
+    $msgs = array_merge($r['door'] !== null ? [$r['door']] : [], $r['msgs'], array_column($r['unlocks'], 2));
+    return [$r['ok'], stop_job_text(array_merge($msgs, $r['xp'] > 0 ? ['+' . number_format($r['xp']) . ' XP'] : []))];
 }

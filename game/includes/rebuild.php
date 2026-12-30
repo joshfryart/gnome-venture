@@ -12,6 +12,8 @@ declare(strict_types=1);
  * itself (see repair_* below). Old jobs still run through rebuild_hand_in.
  */
 
+require_once __DIR__ . '/mend.php';
+
 const REBUILD_STAGES = [
     1 => ['Clear your path in', [['item', 'building-stone', 6], ['coins', '', 150]]],   // v0.7.88 stage names: the repair is making it safe for yourself
     2 => ['Shore up your corner', [['item', 'timber-plank', 6], ['item', 'rope', 3]]],
@@ -37,6 +39,10 @@ function landmark_rebuilt_by(array $lm, int $uid): bool
  */
 function landmark_in_ruins(array $lm, int $uid): bool
 {
+    if (mend_on()) {   // these two never ask the flag, so a wrong one cannot lock a place
+        if (in_array($lm['name'] ?? '', R5_GREAT, true)) return !landmark_rebuilt_by($lm, $uid);
+        if (in_array($lm['name'] ?? '', array_column(R5_MEND, 1), true)) return false;
+    }
     return in_array($lm['kind'] ?? '', ['haven', 'wonder', 'delve'], true) && !empty($lm['ruined']) && !landmark_rebuilt_by($lm, $uid);
 }
 
@@ -201,6 +207,10 @@ function rebuild_restore(array $u, int $lmId): string
         $job = stop_job_haven_rebuilt($u, $lm);
         if ($job !== '') $job = ' ' . $job;
     }
+    if (repair_great($lm) !== '') {
+        q('UPDATE landmarks SET restored_at = ?, restored_by = ? WHERE id = ? AND restored_at IS NULL', [now(), $uid, $lmId]);
+        return '🏮 ' . $lm['name'] . ' is mended, and its lamp is lit.';
+    }
     if (q('UPDATE landmarks SET restored_at = ?, restored_by = ? WHERE id = ? AND restored_at IS NULL', [now(), $uid, $lmId])->rowCount() === 1) {
         return '✨ You’ve made ' . $lm['name'] . ' safe again, the first gnome to do it: you’re its Founder, and your name is on the plaque.' . $job;
     }
@@ -330,18 +340,33 @@ function repair_ready(array $u, array $repair): bool
 // A gnome makes a ruined haven, wonder or delve safe for themselves, at the place itself. Four stages, handed in one at a time
 // (the same materials as the old job). Each stage pays Petals and XP. v0.7.88: ruins are per gnome; the first to finish is the Founder.
 
-/** Rewards per stage for a landmark: [coins, xp]. Higher-level regions pay more. */
+/** The region code of a Great Repair while mending is on, '' for any other landmark. */
+function repair_great(array $lm): string
+{
+    return mend_on() ? (string)array_search($lm['name'] ?? '', R5_GREAT, true) : '';
+}
+
+/** Rewards per stage for a landmark: [coins, xp]. Higher-level regions pay more. With mending on a repair never pays Petals. */
 function repair_rewards(array $lm): array
 {
+    if (repair_great($lm) !== '') return [0, share_xp((int)setting('share_great') / 100, rw_place_level((int)$lm['location_id']))];
     $L = region_min_level((int)($lm['region_id'] ?? 0));
     // v0.9.1: XP = repair_stage_xp + repair_stage_xp_per_level a level (was +20 a level)
-    return [(int)setting('repair_stage_coins') + 10 * $L, (int)setting('repair_stage_xp') + (int)setting('repair_stage_xp_per_level') * $L];   // v0.7.86: Petals +10 a level (was +50)
+    return [mend_on() ? 0 : (int)setting('repair_stage_coins') + 10 * $L, (int)setting('repair_stage_xp') + (int)setting('repair_stage_xp_per_level') * $L];   // v0.7.86: Petals +10 a level (was +50)
+}
+
+/** "120 Petals and 80 XP", or only the XP. */
+function repair_pay_text(array $lm): string
+{
+    [$coins, $xp] = repair_rewards($lm);
+    return ($coins > 0 ? money($coins) . ' and ' : '') . number_format($xp) . ' XP';
 }
 
 /** Null if this gnome can take on the repair here now, else the reason. */
 function repair_can_start(array $u, array $lm): ?string
 {
     $uid = (int)$u['id'];
+    if (($great = repair_great($lm)) !== '') return landmark_rebuilt_by($lm, $uid) ? 'The lamp is lit already.' : (mend_great_open($uid, $great) ? null : mend_great_why($uid, $great));   // one refusal, no other lock
     if (!landmark_in_ruins($lm, $uid)) return 'Nothing here needs repairing.';   // v0.7.87: only places in ruins; v0.7.88: not once this gnome has made it safe
     $min = (int)setting('repair_min_level');
     if ((int)$u['level'] < $min) return 'Repairs open up at gnome level ' . $min . '.';
@@ -366,7 +391,6 @@ function repair_start(array $u, int $lmId): array
     $lm = q_one('SELECT * FROM landmarks WHERE id = ?', [$lmId]);
     if (!$lm) return [false, 'Nothing here needs repairing.'];
     if ($why = repair_can_start($u, $lm)) return [false, $why];
-    [$coins, $xp] = repair_rewards($lm);
     $uid = (int)$u['id'];
     $old = q_one('SELECT id, stage FROM landmark_repairs WHERE user_id = ? AND landmark_id = ? AND done_at IS NULL AND dropped_at IS NOT NULL', [$uid, $lmId]);
     if ($old) {
@@ -382,7 +406,7 @@ function repair_start(array $u, int $lmId): array
         return [false, 'You’re already repairing this.'];   // a double click
     }
     if (!empty($newId)) repair_arm_wait($uid, (int)$newId, ['id' => $newId, 'plan' => build_plan_of($lm) ? 'v1' : null, 'name' => $lm['name']], 1);
-    return [true, '🔨 You start making ' . $lm['name'] . ' safe for yourself: clearing your own path in, shoring up your corner, earning the keeper’s trust. Hand in each stage when you have the materials, here, from the Job Board or from Tasks → Journey. Each one pays ' . money($coins) . ' and ' . $xp . ' XP.'];
+    return [true, '🔨 You start making ' . $lm['name'] . ' safe for yourself: clearing your own path in, shoring up your corner, earning the keeper’s trust. Hand in each stage when you have the materials, here, from the Job Board or from Tasks → Journey. Each one pays ' . repair_pay_text($lm) . '.'];
 }
 
 /**
@@ -398,9 +422,9 @@ function repair_advance(array $fresh, array $r, array $lm, int $stage, array $de
     }
     repair_arm_wait($uid, (int)$r['id'], $r + ['name' => $lm['name']], $stage + 1);   // 2.7.06: a wait stage starts counting its game days now
     [$coins, $xp] = repair_rewards($lm);
-    q('UPDATE users SET coins = coins + ? WHERE id = ?', [$coins, $uid]);
+    if ($coins > 0) q('UPDATE users SET coins = coins + ? WHERE id = ?', [$coins, $uid]);
     add_xp($uid, $xp, 'Repairs');   // v0.9.1: named source for the XP log
-    $msg = '🧱 ' . $def['name'] . ': done! +' . money($coins) . ', +' . $xp . ' XP.';
+    $msg = '🧱 ' . $def['name'] . ': done! ' . ($coins > 0 ? '+' . money($coins) . ', ' : '') . '+' . $xp . ' XP.';
     if ($stage === 4) {
         q('UPDATE landmark_repairs SET done_at = ? WHERE id = ? AND user_id = ? AND dropped_at IS NULL', [now(), (int)$r['id'], $uid]);
         $msg .= ' ' . rebuild_restore($fresh, (int)$lm['id']);
@@ -471,6 +495,7 @@ function repair_vigil(array $u, int $repairId): array
 function repair_hand(array $u, int $repairId): array
 {
     $uid = (int)$u['id'];
+    if ($g = repair_great_of($uid, $repairId)) return repair_great_do($u, $g, 'bring');
     repair_settle($uid);
     $r = q_one('SELECT * FROM landmark_repairs WHERE id = ? AND user_id = ? AND done_at IS NULL AND dropped_at IS NULL', [$repairId, $uid]);
     if (!$r) return [false, 'That repair is finished or gone.'];
@@ -516,6 +541,7 @@ function repair_hand(array $u, int $repairId): array
 function repair_work(array $u, int $repairId): array
 {
     $uid = (int)$u['id'];
+    if ($g = repair_great_of($uid, $repairId)) return repair_great_do($u, $g, 'work');
     repair_settle($uid);
     $r = q_one('SELECT * FROM landmark_repairs WHERE id = ? AND user_id = ? AND done_at IS NULL AND dropped_at IS NULL', [$repairId, $uid]);
     if (!$r) return [false, 'That repair is finished or gone.'];
@@ -526,6 +552,7 @@ function repair_work(array $u, int $repairId): array
     if ((int)$u['location_id'] !== (int)$lm['location_id']) return [false, 'You need to be there to work on it.'];
     [, $energy, $days] = $def['needs'][0];
     $energy = (int)$energy;
+    if (mend_on()) return repair_block($u, $r, $lm, $stage, $def, (int)$days);
     if (($busy = gclock_busy_minutes($uid)) > 0) return [false, 'You are still busy with a long job. Sleep, and finish it in the morning (' . round($busy / 60, 1) . ' h left).'];   // before anything is written
     $today = gclock_my_date();
     $fresh = q_one('SELECT * FROM users WHERE id = ?', [(int)$u['id']]);
@@ -544,7 +571,7 @@ function repair_work(array $u, int $repairId): array
     if (gclock_busy_minutes($uid) > 0) {   // the last day's work runs past 22:00: the stage pays once it is finished, after the next sleep
         q('UPDATE landmark_repairs SET settle_day = ? WHERE id = ?', [(int)q_val('SELECT game_day FROM users WHERE id = ?', [$uid]), $repairId]);
         db()->commit();
-        return [true, '🪓 The last day’s work on “' . $def['name'] . '” runs into the night. Sleep, and the stage is done (' . money(repair_rewards($lm)[0]) . ' and ' . repair_rewards($lm)[1] . ' XP then).'];
+        return [true, '🪓 The last day’s work on “' . $def['name'] . '” runs into the night. Sleep, and the stage is done (' . repair_pay_text($lm) . ' then).'];
     }
     [$ok, $msg] = repair_advance($fresh, $r, $lm, $stage, $def);
     if (!$ok) { db()->rollBack(); return [false, $msg]; }
@@ -552,9 +579,50 @@ function repair_work(array $u, int $repairId): array
     return [true, '🪓 ' . $msg];
 }
 
+/** Mending: a day of clearing at any other ruin is one work block, as many a day as the day has. */
+function repair_block(array $u, array $r, array $lm, int $stage, array $def, int $days): array
+{
+    $uid = (int)$u['id'];
+    return db_tx(function () use ($u, $uid, $r, $lm, $stage, $def, $days): array {
+        $fresh = mend_block($u, (string)q_val('SELECT code FROM regions WHERE id = ?', [(int)$lm['region_id']]));
+        q('UPDATE landmark_repairs SET prog = prog + 1 WHERE id = ? AND user_id = ?', [(int)$r['id'], $uid]);
+        $prog = (int)$r['prog'] + 1;
+        if ($prog < $days) return [true, '🪓 ' . $def['name'] . ': ' . $prog . ' of ' . $days . ' blocks done.'];
+        [$ok, $msg] = repair_advance($fresh, $r, $lm, $stage, $def);
+        if (!$ok) throw new UserError($msg);
+        return [true, '🪓 ' . $msg];
+    });
+}
+
+/** An open Great Repair by its id (with the landmark's name and location_id), or null: then the old rules hold. */
+function repair_great_of(int $uid, int $repairId): ?array
+{
+    if (!mend_on()) return null;
+    $r = q_one('SELECT r.*, m.name, m.location_id, m.region_id FROM landmark_repairs r JOIN landmarks m ON m.id = r.landmark_id WHERE r.id = ? AND r.user_id = ? AND r.done_at IS NULL AND r.dropped_at IS NULL', [$repairId, $uid]);
+    return $r && repair_great($r) !== '' ? $r : null;
+}
+
+/** The old posts of a Great Repair go through mend_do(). */
+function repair_great_do(array $u, array $r, string $act): array
+{
+    $lid = (int)$r['location_id'];
+    $say = fn(array $d): string => implode(' ', array_merge($d['msgs'], array_column($d['unlocks'], 2)));
+    $jar = '';
+    $lack = min((int)$u['coins'], mend_jar_price(mend_code((int)$r['region_id'])) - mend_jar((int)$u['id'], $lid));
+    if ($lack > 0) {   // the old box has no jar button: its one button fills the jar first, then does the stage
+        $d = mend_do($u, $lid, 'jar', $lack);
+        if (!$d['ok'] || $d['step'] !== '') return [$d['ok'], $say($d)];
+        $jar = $say($d) . ' ';
+        $u = q_one('SELECT * FROM users WHERE id = ?', [(int)$u['id']]);
+    }
+    $d = mend_do($u, $lid, $act);
+    return [$d['ok'] || $jar !== '', $jar . $say($d)];
+}
+
 /** Give up an unfinished repair. Materials already handed in are not returned. Returns [ok, message]. */
 function repair_drop(array $u, int $repairId): array
 {
+    if ($r = repair_great_of((int)$u['id'], $repairId)) return [false, 'No need to give it up. ' . $r['name'] . ' waits for you, jar and all.'];
     // v0.7.85: keep the row (stage kept) so taking it on again does not pay the stages twice
     if (q('UPDATE landmark_repairs SET dropped_at = ? WHERE id = ? AND user_id = ? AND done_at IS NULL AND dropped_at IS NULL', [now(), $repairId, (int)$u['id']])->rowCount() !== 1) {
         return [false, 'That repair is finished or gone.'];
@@ -583,9 +651,9 @@ function repair_box(array $u, array $repair, string $back): string
     $st = rebuild_need_rows($u, $def['needs'], (int)$repair['prog'], q_one('SELECT * FROM landmarks WHERE id = ?', [(int)$repair['landmark_id']]) ?: null);
     $ready = repair_ready($u, $repair);
     $today = gclock_my_date();
-    $workedToday = $isClear && (string)($repair['prog_day'] ?? '') === $today;
-    [$coins, $xp] = repair_rewards($repair);
+    $workedToday = $isClear && !mend_on() && (string)($repair['prog_day'] ?? '') === $today;
     $hidden = '<input type="hidden" name="lm" value="' . (int)$repair['landmark_id'] . '"><input type="hidden" name="repair" value="' . (int)$repair['id'] . '"><input type="hidden" name="back" value="' . e($back) . '">';
+    $great = repair_great_of((int)$u['id'], (int)$repair['id']) !== null;
     $h = '<div class="rebuild repair"><h3>🔨 ' . e((string)$repair['name']) . '</h3><ol class="stages">';
     foreach ($stages as $n => $s) {
         $h .= '<li class="' . ($n < $stage ? 'done' : ($n === $stage ? 'now' : '')) . '">' . ($n < $stage ? '✅ ' : build_verb_img($s['verb'])) . e($s['name']) . '</li>';
@@ -599,7 +667,8 @@ function repair_box(array $u, array $repair, string $back): string
     }
     $usesTools = false;   // build plans can ask for tools (lanterns, trugs, baskets): they are handed in for good
     foreach ($def['needs'] as $nd) if (($nd[0] ?? '') === 'item' && (string)q_val('SELECT category FROM items WHERE slug = ?', [(string)$nd[1]]) === 'tool') $usesTools = true;
-    $h .= '</ul>' . ($usesTools ? '<p class="help">🔧 Tools you hand in are used up.</p>' : '') . '<p class="help">Each stage pays ' . money($coins) . ' and ' . $xp . ' XP.</p>';
+    $h .= '</ul>' . ($usesTools ? '<p class="help">🔧 Tools you hand in are used up.</p>' : '') . '<p class="help">Each stage pays ' . repair_pay_text($repair) . '.</p>';
+    if ($great) $h .= '<p class="help">🫙 The jar on the wall: ' . number_format(mend_jar((int)$u['id'], (int)$repair['location_id'])) . ' of ' . money(mend_jar_price(mend_code((int)$repair['region_id']))) . '. It fills from your purse when you press.</p>';
     if ($isWait) {
         $left = max(0, (int)q_val('SELECT settle_day FROM landmark_repairs WHERE id = ?', [(int)$repair['id']]) + 1 - (int)q_val('SELECT game_day FROM users WHERE id = ?', [(int)$u['id']]));
         $h .= '<p class="help">⏳ Nothing to hand in: this stage finishes by itself. ' . ($left > 0 ? $left . ' more game day' . ($left === 1 ? '' : 's') . ' (sleep to let them pass).' : 'It finishes the next time you look.') . '</p>';
@@ -613,6 +682,7 @@ function repair_box(array $u, array $repair, string $back): string
         : '<form method="post" class="inline" action="' . e(url('landmark.php')) . '">' . csrf_field() . '<input type="hidden" name="do" value="repair_hand">' . $hidden
             . '<button class="btn small"' . ($ready ? '' : ' disabled') . '>' . build_verb_img($def['verb']) . 'Hand in stage ' . $stage . '</button></form> '));
     if (!$isClear && !$isWait && !$isVigil && in_array($def['verb'], ['haul', 'carry'], true)) $h .= '<a class="btn small alt" href="' . e(craft_url('building')) . '">Craft materials →</a> ';
+    if ($great) return $h . '</div>';   // never given up: it waits, jar and all
     $h .= '<form method="post" class="inline" action="' . e(url('landmark.php')) . '" data-confirm="Give up this repair? The materials you’ve handed in are not returned.">' . csrf_field() . '<input type="hidden" name="do" value="repair_drop">' . $hidden
         . '<button class="btn small alt">Give up</button></form></div>';
     return $h;

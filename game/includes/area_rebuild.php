@@ -32,6 +32,14 @@ const AREA_RB_LETTERS = [
     75 => 'A letter from Wren: “Market day is back in {town}. Somebody sold me a cabbage I did not need. I was glad to buy it.”',
     100 => 'A letter from Wren: “Every stop in {area} is mended. I wrote your name at the foot of the page, where the builders go. Rebuilder of {area}.”',
 ];
+/** With mending on: the region's beats (percent => [name, icon]) and Wren's letters for them. They pay XP (mend.php), never Petals. */
+const AREA_RB_BEATS = [25 => ['The first cart', '🛒'], 50 => ['Half mended', '🧱'], 75 => ['Market day', '🎪'], 100 => ['Mended', '🏆']];
+const AREA_RB_BEAT_LETTERS = [
+    25 => 'A letter from Wren: “A cart came into {town} today, the first since the Big Shrug. Turnips, mostly. I counted them twice, for the pleasure of it.”',
+    50 => 'A letter from Wren: “Half of {area} is mended. I have stopped drawing it in pencil.”',
+    75 => 'A letter from Wren: “Market day is back in {town}. Somebody sold me a cabbage I did not need. I was glad to buy it.”',
+    100 => 'A letter from Wren: “{area} is mended, all of it. I wrote your name at the foot of the page, where the builders go.”',
+];
 /** The journey chapters that are not a part of any one area's rebuild. */
 const AREA_RB_SKIP_CHAPTERS = ['the-crossing', 'the-last-page'];
 
@@ -66,6 +74,7 @@ function area_rb_weight(int $bar, bool $latched, bool $home): int
 function area_rb_raw(int $uid, int $rid): int
 {
     if ($uid < 1 || $rid < 1) return 0;
+    if (mend_on()) return 10 * mend_region_pct($uid, mend_code($rid));
     $c = &area_rb_cache();
     $k = $uid . ':' . $rid;
     if (isset($c[$k])) return $c[$k];
@@ -105,6 +114,7 @@ function area_rb_floor(int $uid, int $rid): int
  */
 function area_rb_sync(int $uid, int $rid): int
 {
+    if (mend_on()) return area_rb_raw($uid, $rid);   // steps are never undone, so there is no best to keep
     $b = max(area_rb_raw($uid, $rid), area_rb_floor($uid, $rid));
     if (!area_rb_on() || $uid < 1 || $rid < 1 || ($tid = area_rb_anchor($rid)) < 1) return $b;
     $best = q_val('SELECT n FROM stop_prog WHERE user_id = ? AND location_id = ? AND k = ?', [$uid, $tid, 'rb:best']);
@@ -136,6 +146,7 @@ function area_rb_tenths(int $uid, int $rid): int
 function area_rb_pct(int $b): string
 {
     $b = max(0, min(1000, $b));
+    if (mend_on()) return intdiv($b, 10) . '%';
     return $b >= 1000 ? '100%' : intdiv($b, 10) . '.' . ($b % 10) . '%';
 }
 
@@ -158,6 +169,28 @@ function area_rb_name(int $rid, bool $short = false): string
     return $short ? (string)preg_replace('/^The\s+/i', '', $n) : $n;
 }
 
+/** The milestones in force. */
+function area_rb_marks(): array
+{
+    return mend_on() ? AREA_RB_BEATS : AREA_RB_MS;
+}
+
+/** Mending: the beats between two Mended %, each once for good: writes its row, sends Wren's letter. [beat => line] */
+function area_rb_beats(int $uid, int $rid, int $from, int $to): array
+{
+    $tid = area_rb_anchor($rid);
+    $out = [];
+    foreach (AREA_RB_BEATS as $ms => [$name, $icon]) {
+        if ($from >= $ms || $to < $ms || isset(area_rb_held($uid, $rid)[$ms])) continue;
+        db_insert('stop_prog', ['user_id' => $uid, 'location_id' => $tid, 'k' => 'rb:' . $ms, 'n' => 1, 'data' => json_encode(['day' => gclock_day_no(q_one('SELECT * FROM users WHERE id = ?', [$uid]))]), 'updated_at' => now()]);
+        $area = area_rb_name($rid);
+        notify($uid, strtr(AREA_RB_BEAT_LETTERS[$ms], ['{area}' => $area, '{town}' => (string)(town_of_region($rid)['name'] ?? $area)]));
+        rb_fx_note(['ms' => $ms, 'a' => strtolower(mend_code($rid))]);
+        $out[$ms] = $icon . ' ' . $name . ': ' . mend_region_name(mend_code($rid)) . ' is ' . $ms . '% mended.';
+    }
+    return $out;
+}
+
 /** The milestone rows held: [ms => ['n' => 1 paid | 0 silent, 'data' => array]]. */
 function area_rb_held(int $uid, int $rid): array
 {
@@ -166,7 +199,7 @@ function area_rb_held(int $uid, int $rid): array
     $out = [];
     foreach (q("SELECT k, n, data FROM stop_prog WHERE user_id = ? AND location_id = ? AND k LIKE 'rb:%'", [$uid, $tid])->fetchAll() as $r) {
         $ms = (int)substr((string)$r['k'], 3);
-        if (isset(AREA_RB_MS[$ms]) && (string)$r['k'] === 'rb:' . $ms) $out[$ms] = ['n' => (int)$r['n'], 'data' => json_decode((string)$r['data'], true) ?: []];
+        if (isset(area_rb_marks()[$ms]) && (string)$r['k'] === 'rb:' . $ms) $out[$ms] = ['n' => (int)$r['n'], 'data' => json_decode((string)$r['data'], true) ?: []];
     }
     ksort($out);
     return $out;
@@ -228,7 +261,7 @@ function area_rb_after(array $u, array $loc): array
 {
     $uid = (int)($u['id'] ?? 0);
     $rid = (int)($loc['region_id'] ?? 0);
-    if (!area_rb_on() || $uid < 1 || $rid < 1 || ($loc['kind'] ?? '') === 'hub') return [];
+    if (mend_on() || !area_rb_on() || $uid < 1 || $rid < 1 || ($loc['kind'] ?? '') === 'hub') return [];
     area_rb_reset();
     if (function_exists('town_states_reset')) town_states_reset();
     $b = area_rb_sync($uid, $rid);   // a first read here records what is already passed, silent
@@ -256,7 +289,7 @@ function area_rb_row_html(int $uid, int $rid): string
 {
     if (!area_rb_on() || $uid < 1 || $rid < 1 || !town_region_villages($rid)) return '';
     $b = area_rb_tenths($uid, $rid);
-    return '<p class="rb-row"><span class="rb-lab">🧱 ' . e(area_rb_name($rid, true)) . ' <b>' . area_rb_pct($b) . '</b><span class="visually-hidden"> rebuilt</span></span>' . area_rb_bar_html($b) . '</p>';
+    return '<p class="rb-row"><span class="rb-lab">🧱 ' . e(area_rb_name($rid, true)) . ' <b>' . area_rb_pct($b) . '</b><span class="visually-hidden"> ' . (mend_on() ? 'mended' : 'rebuilt') . '</span></span>' . area_rb_bar_html($b) . '</p>';
 }
 
 /** One figure, for the map notes strip, the dock Now tab and the Warden fold: "46.3%" ('' when off or no area). */
@@ -274,20 +307,20 @@ function area_rb_banner_html(array $u, int $rid): string
     $b = area_rb_tenths($uid, $rid);
     $held = area_rb_held($uid, $rid);
     $next = null;
-    foreach (AREA_RB_MS as $ms => $m) if ($b < 10 * $ms) { $next = [$ms, $m[0]]; break; }
+    foreach (area_rb_marks() as $ms => $m) if ($b < 10 * $ms) { $next = [$ms, $m[0]]; break; }
     $h = '<div class="rb-ban">'
-        . '<p class="rb-line">🧱 <b>Rebuilt ' . area_rb_pct($b) . '</b>' . ($next ? ' <small class="rb-next">Next: ' . e($next[1]) . ' at ' . $next[0] . '%</small>' : '') . '</p>'
+        . '<p class="rb-line">🧱 <b>' . (mend_on() ? 'Mended ' : 'Rebuilt ') . area_rb_pct($b) . '</b>' . ($next ? ' <small class="rb-next">Next: ' . e($next[1]) . ' at ' . $next[0] . '%</small>' : '') . '</p>'
         . area_rb_bar_html($b);
     require_once __DIR__ . '/items.php';   // art_drop: the drawn banner pieces and keepsake (claude/art-wiring-contract.md 2, 3), else the emoji and CSS strips
     $strip = fn(string $n): string => ($a = art_drop('assets/img/actfx/banner-' . $n . '.png')) ? ' rb-art-' . $n . ($a['src2'] !== '' ? ' rb-art2' : '') : '';
-    if (isset($held[15]) || $b >= 150) $h .= '<p class="rb-ms rb-cart">' . (art_drop_img('assets/img/actfx/banner-cart.png', 16, 16, 'rb-artico') ?: '🛒') . ' <span>The first cart came through.</span></p>';
-    if (isset($held[34]) || $b >= 340) $h .= '<p class="rb-ms rb-strip rb-scaf' . $strip('scaffold') . '"><span>🏗️ Scaffolds up</span></p>';
+    if (isset($held[15]) || $b >= (mend_on() ? 250 : 150)) $h .= '<p class="rb-ms rb-cart">' . (art_drop_img('assets/img/actfx/banner-cart.png', 16, 16, 'rb-artico') ?: '🛒') . ' <span>The first cart came through.</span></p>';
+    if (!mend_on() && (isset($held[34]) || $b >= 340)) $h .= '<p class="rb-ms rb-strip rb-scaf' . $strip('scaffold') . '"><span>🏗️ Scaffolds up</span></p>';
     if (isset($held[75]) || $b >= 750) $h .= '<p class="rb-ms rb-strip rb-bunt' . $strip('bunting') . '"><span>🎪 Market day is back</span></p>';
     if (isset($held[100]) || $b >= 1000) {
         $day = (int)($held[100]['data']['day'] ?? 0);
         $code = strtolower((string)q_val('SELECT code FROM regions WHERE id = ?', [$rid]));
         $keep = preg_match('/^[a-z]{2,4}$/', $code) ? art_drop_img('assets/img/actfx/keep-' . $code . '.png', 32, 32, 'rb-keep') : '';
-        $h .= '<p class="rb-ms rb-plaque">🏆 ' . $keep . '<span>Rebuilt by ' . e(function_exists('gnome_name') ? gnome_name($u) : (string)($u['username'] ?? '')) . ($day > 0 ? ', game day ' . $day : '') . '.</span></p>';
+        $h .= '<p class="rb-ms rb-plaque">🏆 ' . $keep . '<span>' . (mend_on() ? 'Mended' : 'Rebuilt') . ' by ' . e(function_exists('gnome_name') ? gnome_name($u) : (string)($u['username'] ?? '')) . ($day > 0 ? ', game day ' . $day : '') . '.</span></p>';
     }
     return $h . '</div>';
 }
@@ -319,12 +352,29 @@ function area_rb_parts(int $uid, int $rid): array
     return $out;
 }
 
+/** Mending: the region's bar and its seven places with the steps done. */
+function area_rb_steps_html(int $uid, int $rid, int $b): string
+{
+    $code = mend_code($rid);
+    $places = mend_places_of($code);
+    if (!$places) return '';
+    $done = mend_done_map($uid, array_keys($places));
+    $h = '<div class="rb-count"><p class="help rb-line">🧱 ' . e(area_rb_name($rid)) . ' mended <b>' . area_rb_pct($b) . '</b> <small class="muted">(' . mend_region_steps($uid, $code) . ' of 26 steps)</small></p>' . area_rb_bar_html($b)
+        . '<details class="fold rb-parts"><summary>🗒️ Place by place</summary><ul class="rb-plist">';
+    foreach ($places as $id => $l) {
+        $of = mend_place($l)['steps']; $n = min($of, count($done[$id] ?? []));
+        $h .= '<li class="rb-part' . ($n >= $of ? ' is-done' : '') . '"><span class="rb-tick" aria-hidden="true">' . ($n >= $of ? '✓' : '') . '</span><span class="rb-pname">' . e((string)$l['name']) . '</span><span class="rb-lead">' . $n . ' of ' . $of . '</span></li>';
+    }
+    return $h . '</ul></details></div>';
+}
+
 /** Wren's area page: the Rebuild bar, then the parts list in a fold (each row: project, tick, its lead when repair_leads.php is there). */
 function area_rb_count_html(array $u, int $rid): string
 {
     $uid = (int)($u['id'] ?? 0);
     if (!area_rb_on() || $uid < 1 || $rid < 1 || !town_region_villages($rid)) return '';
     $b = area_rb_tenths($uid, $rid);
+    if (mend_on()) return area_rb_steps_html($uid, $rid, $b);
     $h = '<div class="rb-count"><p class="help rb-line">🧱 ' . e(area_rb_name($rid)) . ' rebuilt <b>' . area_rb_pct($b) . '</b> <small class="muted">(from the Repairs bars of its villages)</small></p>' . area_rb_bar_html($b);
     $parts = area_rb_parts($uid, $rid);
     if ($parts) {
