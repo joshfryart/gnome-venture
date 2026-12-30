@@ -100,7 +100,7 @@ ok('fight_won fires once, its answer is kept', count($GLOBALS['won5']) === 1 && 
 ok('the result is taken once', $r['end'] === 'off' && is_array($r['drops']) && fight_result_take((int)$exp['id']) === null);
 [$exp, $after] = $fight(true);
 $r = fight_result_take((int)$exp['id']);
-ok('calmed: +25% XP, a gift, the hook says calmed', $r['xp'] === 186 && $r['end'] === 'calmed' && count($GLOBALS['won5']) === 2 && $GLOBALS['won5'][1][2] === true, (string)$r['xp']);
+ok('the first calm of a species: +25% XP and that twice, a gift, the hook says calmed', $r['xp'] === 372 && $r['first'] === true && $r['end'] === 'calmed' && count($GLOBALS['won5']) === 2 && $GLOBALS['won5'][1][2] === true, (string)$r['xp']);
 
 echo "== outgrown cut and path bands\n";
 $g = (int)setting('outlevel_grace');

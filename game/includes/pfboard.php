@@ -400,7 +400,7 @@ const PF_FOE_CURVE = [
     'h' => [30, 3],                                                                            // health: 30 + 3 x level
     'd' => [[1, 6.0], [10, 6.6], [25, 12.3], [50, 19.4], [75, 26.4], [100, 35.0]],
     'share' => ['small' => 0.095, 'medium' => 0.071, 'large' => 0.057],                        // the share of your health a x1 Hurt piece takes
-    'ramp' => [[1, 1.3], [15, 1.25], [25, 1.3], [50, 1.05], [75, 1.0], [100, 1.05]],
+    'ramp' => [[1, 1.3], [15, 1.25], [25, 1.3], [50, 0.98], [75, 1.0], [100, 1.05]],
     'boss' => [[20, 0.072], [40, 0.077], [60, 0.060], [80, 0.051], [100, 0.048]],              // the share for a lair boss (no ramp)
     'plays' => ['small' => 7.0, 'medium' => 10.5, 'large' => 14.0, 'boss' => 19.0],            // Temper: this many turns' worth of d
     'ramp2' => [[1, 0.85], [15, 1.0], [50, 1.05], [100, 1.1]],
@@ -2400,6 +2400,7 @@ function pfb_new(array $me, array $c, int $seed, array $opt = []): array
     $s['bar']['max'] = pf_round($s['bar']['max'] * ($v1 ? $v1['bar'] : PFB_BAR_MULT), 1);
     if ($v1 && !empty($v1['onebar'])) { $s['bar']['max'] = pf_round($s['bar']['max'] * PFB_V1_ONEBAR_BAR, 1); if ($s['cm'] <= 0 && $s['boss']) $s['cm'] = PF_HOSTILE_CM; }   // 2.6.95 (one shared bar): the bar is 1.15 x as long; a boss takes Charm too (it still ends seen off)
     if ($rw5) {
+        $s['v1'] = $v1; pfb_deal_fair($s);
         $s['bar']['max'] = (float)pf_foe_temper($s['size'], max(1, (int)($c['level'] ?? 1)));
         if (!empty($opt['mended']) && !$s['boss']) $s['cm'] = max(1.0, $s['cm']);   // a region that is 75% mended: every creature but the bosses takes Charm well
     }
@@ -2768,16 +2769,49 @@ function pfb_fx(array $ev): array
     return array_values(array_filter($o, fn($c) => count($c['ids']) >= 2));
 }
 
+/** Pieces that lower Temper. */
+const PFB_TEMPER_T = ['hurt', 'charm'];
+/**
+ * Rework: no dead hand. A new hand holds at least PFB_DEAL_MIN pieces that lower Temper, and one of them fits somewhere (as it is or flipped), as long as the
+ * deck has such pieces: the piece wanted comes from the draw pile (else the discard) and trades places with one the hand can spare. When no such piece of the
+ * whole deck fits, the strongest in the hand has smooth sides this turn: it fits anywhere and links with nothing.
+ */
+const PFB_DEAL_MIN = 2;
+function pfb_deal_fair(array &$s): void
+{
+    $is = fn(array $t): bool => in_array($t['t'], PFB_TEMPER_T, true);
+    $board = !empty($s['pcs']) && empty($s['start']); unset($s['me']['smooth']);
+    foreach (['hand', 'draw', 'discard'] as $z) foreach ($s['me'][$z] as $k => $t) if (isset($t['ed0'])) { $s['me'][$z][$k]['ed'] = $t['ed0']; unset($s['me'][$z][$k]['ed0']); }
+    $fits = function (array $t) use (&$s, $board): bool { if (!$board) return true; $w = $s; $w['me']['hand'] = [$t]; return pfb_fits_any($w, 0); };
+    $swap = function (int $i, callable $want) use (&$s): bool {
+        foreach (['draw', 'discard'] as $z) for ($k = count($s['me'][$z]) - 1; $k >= 0; $k--) if ($want($s['me'][$z][$k])) {
+            [$s['me']['hand'][$i], $s['me'][$z][$k]] = [$s['me'][$z][$k], $s['me']['hand'][$i]];
+            unset($s['me']['hand'][$i]['flip'], $s['me']['hand'][$i]['ft'], $s['me'][$z][$k]['flip'], $s['me'][$z][$k]['ft']); return true;
+        }
+        return false;
+    };
+    $spare = function (bool $temper) use (&$s, $is): ?int { return array_key_last(array_filter($s['me']['hand'], fn($t) => $is($t) === $temper && ($t['tag'] ?? '') !== 'keep' && empty($t['kr']))); };   // a kept piece stays
+    while (count(array_filter($s['me']['hand'], $is)) < PFB_DEAL_MIN && ($i = $spare(false)) !== null) {
+        if (!$swap($i, fn($t) => $is($t) && $fits($t)) && !$swap($i, $is)) break;
+    }
+    if (!$board || array_filter($s['me']['hand'], fn($t) => $is($t) && $fits($t))) return;
+    if (($i = $spare(true) ?? $spare(false)) !== null && $swap($i, fn($t) => $is($t) && $fits($t))) return;
+    $i = null; foreach ($s['me']['hand'] as $k => $t) if ($is($t) && ($i === null || $t['v'] > $s['me']['hand'][$i]['v'])) $i = $k;
+    if ($i === null || !isset($s['me']['hand'][$i]['ed'])) return;
+    $t = $s['me']['hand'][$i]; $t['ed0'] = $t['ed']; $t['ed'] = array_fill_keys(['L', 'R', 'T', 'B'], ['flat', null]);
+    if ($fits($t)) { $s['me']['hand'][$i] = $t; $s['me']['smooth'] = $i; }
+}
 /** Rework: on a 3 x 3 board, once a fight, a hand of which nothing fits (flipped or not) is swapped for a fresh one. */
-function pfb_fresh_hand(array &$s): void
+function pfb_fresh_hand(array &$s): bool
 {
     $s['me']['fresh'] = 0;
-    if (!empty($s['me']['freshed']) || pfb_w($s) * pfb_h($s) > 9 || !$s['me']['hand'] || !$s['me']['draw'] && !$s['me']['discard']) return;
-    foreach ($s['me']['hand'] as $i => $t) if (pfb_fits_any($s, $i)) return;
+    if (!empty($s['me']['freshed']) || pfb_w($s) * pfb_h($s) > 9 || !$s['me']['hand'] || !$s['me']['draw'] && !$s['me']['discard']) return false;
+    foreach ($s['me']['hand'] as $i => $t) if (pfb_fits_any($s, $i)) return false;
     $n = count($s['me']['hand']); $old = $s['me']['hand']; $s['me']['hand'] = [];
     pf_draw($s, 'me', $n);
     foreach ($old as $t) { if (count($s['me']['hand']) < $n) $s['me']['hand'][] = $t; else $s['me']['discard'][] = $t; }
     $s['me']['freshed'] = 1; $s['me']['fresh'] = 1;
+    return true;
 }
 /** Does this hand piece fit anywhere, as it is or flipped? */
 function pfb_fits_any(array $s, int $i): bool
@@ -2839,7 +2873,7 @@ function pfb_end_round(array &$s): void
         pf_draw($s, 'me', PF_HAND_CAP - $slow + $more);
     }   // 2.6.990 Keeper: a Keeper piece stays in the hand   // 2.6.95: every unplayed piece goes to the discard (flip cleared), then a fresh hand of 5 (4 when tripped)
     else { if ($wfx && !empty($s['me']['wpin'])) { foreach ($s['me']['wpin'] as $pt) $s['me']['hand'][] = $pt; $s['me']['wpin'] = []; } pf_draw($s, 'me', min(PF_HAND_CAP + $more, count($s['me']['hand']) + PF_DRAW - $slow)); }
-    if (pfb_v1r($s, 'rw5')) pfb_fresh_hand($s);
+    if (pfb_v1r($s, 'rw5')) { pfb_deal_fair($s); if (pfb_fresh_hand($s)) pfb_deal_fair($s); }
     $s['gone'] = array_merge(array_map(fn($p) => pfb_gone_entry($s, $p, true), $s['spent'] ?? []), array_map(fn($p) => pfb_gone_entry($s, $p, false), $gone));   // for the replay: they are shown until everything has scored, then they go
     $s['spawn'] = (!empty($s['nospawn']) || !pfb_v1r($s, 'spawn')) ? null : pfb_spawn($s); unset($s['nospawn']);   // next release (Josh: an enemy piece popping in at the end of your resolution is a bug): new fights get no free board piece for the creature (rule 'spawn' 0); fights started earlier keep it.   // 2.6.99: a strike spent the creature's turn: no free piece pops in before yours
     if ($s['turn'] > PF_TURN_CAP) { $s['over'] = $s['boss'] ? 'defeat' : 'stall'; return; }
@@ -2972,7 +3006,8 @@ function pfb_view5(array $v, array $s): array
     $v['fresh'] = !empty($s['me']['fresh']);
     $ph = (int)($s['foe']['ph'] ?? pfb_boss_phase($s)); $soon = (int)($s['foe']['phn'] ?? 0); [, $pn, $pt] = pfb_phase_info($s, $soon ?: 1);
     $v['boss'] = !empty($s['boss']) ? ['phase' => $ph, 'soon' => $soon ? ['phase' => $soon, 'name' => $pn, 'text' => $pt] : null, 'next' => isset(PF_FOE_CURVE['temper'][$ph - 1]) ? (int)floor(PF_FOE_CURVE['temper'][$ph - 1] / 100 * (float)$s['fh']['max']) : null, 'aoe' => isset($v['aoe']) ? ['cells' => $v['aoe']['cells'], 'in' => $v['aoe']['in']] : null] : null;
-    $v['guide'] = null; $v['result'] = null;
+    $sm = $s['me']['hand'][$s['me']['smooth'] ?? -1] ?? null;
+    $v['guide'] = isset($sm['ed0']) && empty($s['over']) ? ['text' => 'Nothing fitted, so you sand down your ' . $sm['n'] . ': smooth sides fit anywhere, but do not link.', 'cell' => null, 'step' => 0] : null; $v['result'] = null;
     return $v;
 }
 /** What a sky piece does, in a few words (data/pf_env.txt). */

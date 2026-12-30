@@ -1,4 +1,6 @@
 #!/bin/bash
+# RETIRED for the rework: tools/pfengine.js plays only the rules from before the five regions (no page of the game loads it). The rework's rules are checked by
+# tests/pf_bots.php (r5, r5check, r5soft), tests/bosses5.php and tests/fights5.php. Run this only when the old rules are changed.
 # tools/pfengine.js (the JS port of the board engine) vs the PHP engine: whole fights replayed action by action (needs node).
 # 2.7.58: the fights are split by mode into 4 parts that run side by side (PHP writes a trace, node replays it), so the suite fits the 600 s CI limit;
 # one part = tests/pfengine_js.php with PFE_MODES set. The header checks (round, crc, decks, tables) run in every part. PFE_PARTS=1 runs everything in one piece.
