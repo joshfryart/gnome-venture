@@ -32,8 +32,7 @@ ok('a lost session comes back without a word about logging in', $b !== '' && !st
 echo "== water and sleep\n";
 $seed = (int)q_val("SELECT seed_item_id FROM plants WHERE slug = 'potato'"); give_item($uid, $seed, 9); g5_boot();
 $beds = array_values(array_filter(g5_state($uid)['tiles'], fn($t) => $t['state'] === 'ready'));
-foreach ([1, 2, 3] as $_) game_sleep($uid);   // the first three days have their own weather
-rw_app_user($uid); g5_forget();
+for ($i = 0; $i < 12 && ($i < 1 || g5_rains((int)active_plot_id($uid), (int)$me('game_day'))); $i++) { game_sleep($uid); rw_app_user($uid); g5_forget(); }   // a dry day
 $r = g5_tend($uid, 'plant', array_map(fn($t) => $t['x'] . '-' . $t['y'], $beds), $seed);
 q('UPDATE plot_tiles SET water_day = NULL'); g5_forget(); $n = g5_dry_count($uid);
 $b = $get('/gnome.php?thing=bed');
