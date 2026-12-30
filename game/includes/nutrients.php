@@ -17,10 +17,8 @@ const NUTRIENTS = [
 ];
 
 /** Vegetables that are really roots or fruit, for the default nutrient. Everything else is read from the crop kind. */
-const ROOT_VEG = ['carrot', 'beet', 'radish', 'turnip', 'onion', 'garlic', 'leek', 'shallot', 'parsnip', 'rutabaga',
-    'daikon', 'celeriac', 'horseradish', 'kohlrabi', 'jicama', 'burdock', 'salsify', 'sweet-potato', 'yam', 'taro'];
-const FRUIT_VEG = ['tomato', 'bell-pepper', 'chili-pepper', 'eggplant', 'cucumber', 'pumpkin', 'squash', 'zucchini',
-    'melon', 'watermelon', 'okra', 'tomatillo', 'bitter-melon', 'chayote', 'winter-melon', 'luffa', 'butternut-squash'];
+const ROOT_VEG = ['carrot', 'beet', 'radish', 'onion', 'garlic', 'leek', 'daikon'];
+const FRUIT_VEG = ['tomato', 'bell-pepper', 'chili-pepper', 'eggplant', 'cucumber', 'pumpkin', 'okra'];
 
 /** The nutrient a crop feeds on: 'n', 'p', 'k', or '' (cover crops feed the soil instead). */
 function default_nutrient(string $slug, string $kind): string
@@ -77,7 +75,10 @@ const NPK_BACKFILL = [
     'leaf-mould' => ['k' => 3],
 ];
 
-/** Add the NPK items, stock some at Twigg's, give crops their nutrient and the old amendments their NPK. Adds only. */
+/**
+ * Add the NPK items, stock some at Twigg's, give crops their nutrient and the old amendments their NPK. Adds only.
+ * With the rework on soil is five hearts: the items stay (recipes name them), but no shop sells them and no page explains them.
+ */
 function ensure_nutrients(): int
 {
     $added = 0;
@@ -89,7 +90,7 @@ function ensure_nutrients(): int
                 'rarity' => $rarity, 'description' => $desc, 'effects' => json_encode($fx)]);
             $added++;
         }
-        if ($sold && $shop && !q_val('SELECT 1 FROM shop_stock WHERE shop_id = ? AND item_id = ?', [$shop, $id])) {
+        if ($sold && $shop && !rw_on() && !q_val('SELECT 1 FROM shop_stock WHERE shop_id = ? AND item_id = ?', [$shop, $id])) {
             db_insert('shop_stock', ['shop_id' => $shop, 'item_id' => $id, 'price_min' => (int)floor($price * 0.9),
                 'price_max' => (int)ceil($price * 1.2), 'max_stock' => 15, 'restock_chance' => 70, 'current_stock' => 0, 'current_price' => $price]);
         }
@@ -104,7 +105,7 @@ function ensure_nutrients(): int
         q('UPDATE items SET effects = ?, description = ? WHERE id = ?', [json_encode($fx), rtrim((string)$row['description']) . $extra, $row['id']]);
     }
     // Almanac page in Getting started; players who already have the opening pages get it too
-    if (!q_val("SELECT 1 FROM encyclopedia_entries WHERE title = 'Soil nutrients: N, P and K' AND chapter = 'General'")) {
+    if (!rw_on() && !q_val("SELECT 1 FROM encyclopedia_entries WHERE title = 'Soil nutrients: N, P and K' AND chapter = 'General'")) {
         $eid = db_insert('encyclopedia_entries', ['chapter' => 'General', 'category' => 'Getting started', 'title' => 'Soil nutrients: N, P and K',
             'body' => "Besides fertility, every square holds three nutrients. Each crop feeds on one:\n"
                 . "🍃 [b]Nitrogen (N)[/b] for leaves and grains: lettuce, cabbage, wheat, rice, herbs.\n"
