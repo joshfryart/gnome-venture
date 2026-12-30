@@ -22,6 +22,7 @@ The rule: a test goes only when the thing it checked is gone. A failing test of 
 | seed_ladder_finish | the walk over 14 seeds, the five-shelf numbers, edges 3 to 7 and 15 | the shelf sells the five regions' seeds; see shop5.php, crops5.php, world5.php |
 | gourmand | a dish served for a calling's chapter | the calling chapters have no serve task now; the suite checks that |
 | repair_leads | the exact words of a lead's beat | rewritten story; seams5.php checks that the first chapter's lead has a first word |
+| art_2701 | 54 of the 128 pal pictures (6 for each of nine regions) looked up by name | those pals left puzzle_pals.txt; the suite checks that exactly those are gone |
 | map_notes | three notes, and the Last visit column that came with one of them | flags of closed regions |
 | map_gates | the Seals and Wardens of the 14-region world (12 closed crossings, the Granitegate, Owl and Ferry Landing doors, `seals_open` 1) | the app has the Seals off. The suite now lights the regions one by one and compares the red gates with what a walk refuses |
 | region_trails_gates | `tools/map_layout.lua` matches the game's layouts | the old region map pictures were drawn from it; the app draws Map v2 |

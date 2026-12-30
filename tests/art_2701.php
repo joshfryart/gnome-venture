@@ -52,18 +52,20 @@ echo "== pals: the 128 of art-2701-pals-all (step 2), by the key the game looks 
 $wl = json_decode((string)file_get_contents($repo . '/aseprite-source/v3/art-2701-pals-all/worklist.json'), true);
 $byKey = [];
 foreach (file($argv[1] . '/includes/data/puzzle_pals.txt', FILE_IGNORE_NEW_LINES) as $l) { if ($l === '' || $l[0] === '#') continue; $c = explode('|', $l); $byKey[$c[1]] = $c; }
-$miss = [];
+$miss = []; $gone = [];   // $gone: the pals of closed regions, which left puzzle_pals.txt with the rework (their pictures stay in the folder)
 $n = 0;
 for ($c = 0; $c < 16; $c++) foreach ($wl[$c] as $p) {
     $n++;
     $row = $byKey[$p['key']] ?? null;
+    if (!$row) { $gone[strtok($p['key'], '-')] = ($gone[strtok($p['key'], '-')] ?? 0) + 1; continue; }
     if (!$row || $row[0] !== $p['pic'] || $row[2] !== $p['name']) { $miss[] = $p['key'] . ' is not pic|key|name ' . $p['pic'] . '|' . $p['name'] . ' in puzzle_pals.txt'; continue; }
     $y = treehouse_pal_pic(['key' => $p['key']]); $q = treehouse_pal_pic(['key' => $p['key']], true);
     if (!str_contains((string)($y['src'] ?? ''), 'assets/img/pals/' . $p['key'] . '.png') || !str_contains((string)($q['src'] ?? ''), 'assets/img/pals/perch/' . $p['key'] . '.png')) $miss[] = $p['key'] . ' ' . json_encode([$y, $q]);
     elseif (md5_file(is_file($repo . '/aseprite-source/v3/pals-creature/' . $p['key'] . '.png') ? $repo . '/aseprite-source/v3/pals-creature/' . $p['key'] . '.png' : $img . 'pals/' . $p['key'] . '.png') !== md5_file(sprintf('%s/aseprite-source/v3/art-2701-pals-all/c%02d/opus3/%s-yard.png', $repo, $c, $p['key']))) $miss[] = $p['key'] . ' yard is not the opus3 file';
     elseif (art_path('assets/img/pals/perch/' . $p['key'] . '.png') === '' || art_path('assets/img/pals/' . $p['key'] . '.png') === '') $miss[] = $p['key'] . ' not found by art_path()';
 }
-ok('128 pals: in puzzle_pals.txt under the same picture and name, yard (64) and perch (36) picked by treehouse_pal_pic(), the opus3 bytes, art_path() finds both', $n === 128 && !$miss, $n . ' ' . implode('; ', array_slice($miss, 0, 4)));
+ok('the pals that left puzzle_pals.txt are those of the closed regions', $gone === array_fill_keys(['ow', 'bb', 'dw', 'gc', 'th', 'sp', 'br', 'mt', 'cs'], 6), json_encode($gone));
+ok('the other pals of the 128: in puzzle_pals.txt under the same picture and name, yard (64) and perch (36) picked by treehouse_pal_pic(), the opus3 bytes, art_path() finds both', $n === 128 && !$miss, $n . ' ' . implode('; ', array_slice($miss, 0, 4)));
 foreach (['pl-frt-1', 'ss-palm-fidget', 'pl-bjq-4'] as $k) { $a = @getimagesize($img . 'pals/' . $k . '.png'); $b = @getimagesize($img . 'pals/perch/' . $k . '.png'); ok("$k: yard 64x64, perch 36x36", $a && $a[0] === 64 && $a[1] === 64 && $b && $b[0] === 36 && $b[1] === 36); }
 
 echo "== gnome: Flood Boots over the tunic (front, back, side)\n";

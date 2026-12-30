@@ -428,9 +428,9 @@ ok('...and it is sulking, not gone', $list[0]['mood'] < 30 && critter_mood_word(
 // mood: fed + likes = delighted
 $ctxMood = ['weather' => 'rain', 'flowers' => 6, 'herbs' => 3, 'barrel' => true];
 $kw = critter_kinds()['worm'];
-ok('mood: fed lately in damp herbs = delighted', critter_mood_for(['fed_at' => now()], $kw, $ctxMood) >= 80);
-ok('mood: unfed for days in a dry plain garden = sulking', critter_mood_for(['fed_at' => gmdate('Y-m-d H:i:s', time() - 10 * 86400)], $kw, ['weather' => 'sun', 'flowers' => 0, 'herbs' => 0, 'barrel' => false]) < 30);
-ok('mood: never below 0, never above 100', critter_mood_for(['fed_at' => null], $kw, ['weather' => 'sun', 'flowers' => 0, 'herbs' => 0, 'barrel' => false]) >= 0 && critter_mood_for(['fed_at' => now()], critter_kinds()['frog'], ['weather' => 'rain', 'flowers' => 9, 'herbs' => 9, 'barrel' => true]) <= 100);
+ok('mood: fed lately in damp herbs = delighted', critter_mood_for(['plot_id' => 0, 'fed_at' => now()], $kw, $ctxMood) >= 80);
+ok('mood: unfed for days in a dry plain garden = sulking', critter_mood_for(['plot_id' => 0, 'fed_at' => gmdate('Y-m-d H:i:s', time() - 10 * 86400)], $kw, ['weather' => 'sun', 'flowers' => 0, 'herbs' => 0, 'barrel' => false]) < 30);
+ok('mood: never below 0, never above 100', critter_mood_for(['plot_id' => 0, 'fed_at' => null], $kw, ['weather' => 'sun', 'flowers' => 0, 'herbs' => 0, 'barrel' => false]) >= 0 && critter_mood_for(['plot_id' => 0, 'fed_at' => now()], critter_kinds()['frog'], ['weather' => 'rain', 'flowers' => 9, 'herbs' => 9, 'barrel' => true]) <= 100);
 // sulking works at half speed
 q('UPDATE garden_critters SET meals = 6, held = 0, fed_at = ?, gift_at = ?, mood = 10 WHERE id = ?', [gmdate('Y-m-d H:i:s', time() - 100 * 86400), gmdate('Y-m-d H:i:s', time() - 12 * 3600 - 60), $ids[1]]);
 critter_forget();   // v1.0.1: lists are remembered per page
