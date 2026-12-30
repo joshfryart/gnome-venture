@@ -456,7 +456,7 @@ function pfight_do(array $u, array &$exp, string $do): bool
     }
     if ($do === 'pf_finish') {   // the fight was won on an earlier turn and the page waited for this button: now the reward
         if (($s['mode'] ?? '') !== 'board' || !in_array($s['over'], ['seen_off', 'charmed'], true) || empty($enc['won'])) return false;
-        if (isset($enc['res'])) return pfight_paid_end($exp, $enc);   // the flat table paid on the winning turn
+        if (isset($enc['res'])) return pfight_paid_end($exp);   // the flat table paid on the winning turn
         $charm = $s['over'] === 'charmed';
         fight_ev(['end' => $charm ? 'peace' : 'win']);   // the end scene: the foe falls, the chest opens, the loot is drawn in
         win_fight($u, $exp, $c, $charm, $charm, (array)($enc['stolen'] ?? []));
@@ -594,11 +594,10 @@ function pfight_pay(array $u, array &$exp, array $c, array $s, array &$enc): voi
     win_fight($u, $exp, $c, $calm, $calm, (array)($enc['stolen'] ?? []));
     $w = fight_result_take((int)$exp['id']) ?? [];
     $enc['res'] = pfight_result($u, $exp, $c, $s, $w, $xp0);
-    if (!empty($_SESSION['lvlup'])) { $enc['lvlup'] = $_SESSION['lvlup']; unset($_SESSION['lvlup']); }   // the level-up card waits until the fight is closed: a page read in the background would use it up
+    unset($_SESSION['lvlup']);   // the card tells of the new level and what it opens: no second card on the walk
 }
-function pfight_paid_end(array &$exp, array $enc): bool
+function pfight_paid_end(array &$exp): bool
 {
-    if (!empty($enc['lvlup'])) $_SESSION['lvlup'] = $enc['lvlup'];
     $exp['_won'] = true; $exp['encounter'] = null;   // _won: the lair check in adventure.php
     return true;
 }
@@ -617,7 +616,7 @@ function pfight_result(array $u, array $exp, array $c, array $s, array $w, int $
     $kind = pfd_trophy_kind($c); $tro = $more['trophy'] ?? ($kind !== '' ? pfd_trophy_state($kind, pfd_calmed($uid, $kind)) : null);
     $wear = array_map(fn($r) => ['name' => (string)$r['n'], 'cost' => (int)$r['cost'], 'left' => (int)$r['left'], 'broke' => !empty($r['broke'])], array_values(array_filter(pfv_wear_rows($u, $s), fn($r) => (int)$r['cost'] > 0)));
     return ['xp' => (int)($w['xp'] ?? 0), 'petals' => (int)($w['petals'] ?? 0), 'heal' => (int)($w['heal'] ?? 0), 'bar' => [$l0, $pct($xp0, $l0), $pct((int)$me['xp'], $l1), $l1], 'level' => $l1 > $l0 ? $l1 : 0,
-        'unlocks' => $l1 > $l0 ? array_slice(array_values(array_unique(array_map(fn($r) => level_row_text($r, $me), array_merge(...array_values(level_unlocks_between($l0, $l1)))))), 0, 2) : [],
+        'unlocks' => $l1 > $l0 ? array_slice(array_values(array_unique(array_map(fn($r) => level_row_text($r, $me), array_merge(...array_values(level_unlocks_between($l0, $l1)))))), 0, 3) : [],
         'drops' => array_values($drops), 'piece' => $pieces, 'trophy' => $tro ? ['have' => (int)$tro['have'], 'need' => (int)$tro['need'], 'line' => (string)$tro['line'], 'name' => (string)$tro['name'], 'new' => !empty($more['trophy'])] : null,
         'need' => pfight_need_rows($uid, scene_region_code(exp_scene($exp)), array_keys($drops)), 'wear' => $wear];
 }

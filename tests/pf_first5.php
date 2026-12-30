@@ -73,6 +73,10 @@ ok('60 careless first fights (20 of them only pass): never lost, health never un
 $big = q_one("SELECT * FROM creatures WHERE active = 1 AND size = 'medium' AND level BETWEEN 4 AND 12 ORDER BY id LIMIT 1");
 $d = $view($fight($big));
 ok('fight 2: a stronger kind comes out at the gnome\'s level, with one tip and no lit cell', $d['foe']['level'] === (int)$me()['level'] && $d['guide'] && $d['guide']['cell'] === null && $d['start'], json_encode([$d['foe']['level'], $me()['level'], $d['guide'], $d['start']]));
+require_once APP_ROOT . '/includes/pfdeck_view.php'; $exp = $fight($big); $s = $enc($exp)['pf']; $h = pfv_prefight_html($me(), $exp, pf_ease($me(), $big));
+$txt = trim((string)preg_replace('/\s+/', ' ', strip_tags(str_replace('<', ' <', $h))));
+ok('the pre-fight page shows the Temper and the level of the fight', preg_match('/Temper (\d+)/', $txt, $m) && (int)$m[1] === (int)ceil($s['fh']['max']) && str_contains(strtolower($txt), 'lv ' . $me()['level']), ($m[1] ?? '-') . ' ' . $s['fh']['max']);
+ok('... and brings in the table', str_contains(pfight_flat_preload(), 'pfflat.js'));
 q('UPDATE pf_learn SET fights = 10 WHERE user_id = ?', [$uid]);
 ok('fight 11: at its own level', (fn($d) => $d['foe']['level'] === (int)$big['level'])($view($fight($big))));
 

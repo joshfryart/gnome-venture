@@ -142,7 +142,7 @@ function pfi_steps5(): array
 const PFI_SCRIPT = [
     1 => ['hand' => ['Swing'], 'cell' => [1, 1], 'text' => 'Tap Swing. Put it here.', 'put' => 'Good. Now end your turn.', 'foe' => [0, 1]],
     2 => ['hand' => ['Charm'], 'cell' => [2, 1], 'text' => 'Purple knob, purple hole. Link them and both fire.', 'put' => 'Click! Both will fire.', 'foe' => [1, 0]],
-    3 => ['hand' => ['Dodge'], 'cell' => [0, 0], 'text' => 'See its ghost? Its next Nip lands there. Put Dodge on it.', 'put' => 'Blocked! It has to think again.', 'foe' => [0, 0], 'alt' => [0, 2]],
+    3 => ['hand' => ['Dodge'], 'cell' => [0, 0], 'text' => 'See its ghost? Its {n} lands there next. Put Dodge on it.', 'put' => 'Blocked! It has to think again.', 'foe' => [0, 0], 'alt' => [0, 2]],
     4 => ['hand' => ['Charm', 'Swing', 'Rest', 'Dodge', 'Jab'], 'cell' => null, 'text' => 'Your turn, all yours. Link three! Charm calms it, Swing sees it off.', 'put' => '', 'foe' => [2, 2]],
 ];
 const PFI_NIP = 2;          // what the snail's Nip takes in the first fight
@@ -157,9 +157,9 @@ function pfi_script_deal(array &$s): void
     $s['pcs'] = []; $s['cell'] = [];
     $s['pool'] = [];   // one of each piece of the first kit, the right way up: the lesson deals from these
     foreach (['hand', 'draw', 'discard'] as $z) foreach ($s['me'][$z] as $t) $s['pool'][(string)$t['n']] ??= $t;
-    foreach (['Swing', 'Charm'] as $n) if (isset($s['pool'][$n])) $s['pool'][$n] = ['v' => 6, 'life' => PFB_LIFE_MAX] + $s['pool'][$n];   // the same for every gnome, and on the table until the last lesson
+    foreach (['Swing', 'Charm'] as $n) if (isset($s['pool'][$n])) $s['pool'][$n] = ['v' => 6, 'life' => 5] + $s['pool'][$n];   // the same for every gnome, and on the table until the last lesson
     $s['fh']['max'] = $s['bar']['max'] = (float)PFI_TEMPER;
-    $s['w'] = $s['h'] = 3; $s['ter'] = []; $s['v1']['life'] = 1;   // life: a piece may have its own number of rounds
+    $s['w'] = $s['h'] = 3; $s['ter'] = []; $s['v1']['life'] = 1; $s['v1']['kinds'] = 0;   // life: a piece may have its own number of rounds; kinds: no family rule yet
     $flat = ['L' => ['flat', null], 'R' => ['flat', null], 'T' => ['flat', null], 'B' => ['flat', null]];
     foreach (['hand', 'draw', 'discard'] as $z) foreach ($s['foe'][$z] as $i => $t) {
         if ($t['t'] === 'hurt') $s['foe'][$z][$i]['v'] = PFI_NIP;
@@ -202,13 +202,13 @@ function pfi_script_guide(array $s): ?array
 {
     if (empty($s['script']) || !empty($s['over'])) return null;
     $st = PFI_SCRIPT[(int)$s['script']];
-    return ['step' => (int)$s['script'], 'of' => count(PFI_SCRIPT), 'text' => $st['text'], 'put' => $st['put'], 'cell' => $st['cell'], 'i' => $st['cell'] ? 0 : null];
+    return ['step' => (int)$s['script'], 'of' => count(PFI_SCRIPT), 'text' => str_replace('{n}', (string)($s['foe']['plan']['n'] ?? 'piece'), $st['text']), 'put' => $st['put'], 'cell' => $st['cell'], 'i' => $st['cell'] ? 0 : null];
 }
 
 /** Fights 2 to 6: one new idea each, said on the first turn ('' = nothing new). */
 function pfi_tip(int $fights, int $turn): string
 {
     if ($turn > 1) return '';
-    return [1 => 'The star links to anything. Build out from it.', 2 => 'Tap a piece twice to flip it. Top and bottom swap.', 3 => 'It hits at full strength now. Block the ghost when it is a big one.',
+    return [1 => 'The star links to anything. Put a piece on any side of it.', 2 => 'Tap a piece twice to flip it. Top and bottom swap.', 3 => 'It hits at full strength now. Block the ghost when it is a big one.',
         4 => 'Link the sun into your chain and it counts double.', 5 => 'Used up means free cells. Time a chain of three for when the board is full.'][$fights] ?? '';
 }
