@@ -473,6 +473,10 @@ function tour5_press(int $uid, string $key, string $pick = ''): string
             tour5_snail($u);
             if ($key === 'snail') tour5_go($uid, tour5_no('fight'));
             return 'adventure.php';
+        case 'clover':
+            require_once __DIR__ . '/journey_v2.php';
+            journey_v2_said_hello($uid, 'clover-puddlejump');   // the Story asks for it: they have just met
+            break;
         case 'after': tour5_off_road($u); break;
         case 'hatchet':
             tour5_off_road($u);

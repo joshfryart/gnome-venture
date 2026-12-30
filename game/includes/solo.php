@@ -181,7 +181,7 @@ function solo_rule(array $u, string $rule): bool
     try {
         return match ($rule) {
             'built' => solo_mended($uid, 2) || solo_rule($u, 'days'),
-            'days' => (int)($u['game_day'] ?? 1) >= 3,   // the second sleep of the script
+            'days' => (int)($u['game_day'] ?? 0) >= 2,   // the second sleep of the script (the first day is 0)
             'mended' => solo_mended($uid, 4),
             'cooked' => (bool)q_val('SELECT 1 FROM user_recipes WHERE user_id = ? AND made > 0 LIMIT 1', [$uid]),
             'fought' => (bool)q_val("SELECT 1 FROM user_encyclopedia ue JOIN encyclopedia_entries e ON e.id = ue.entry_id WHERE ue.user_id = ? AND e.unlock_key LIKE 'creature:%' LIMIT 1", [$uid]),

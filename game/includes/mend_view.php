@@ -337,15 +337,30 @@ function mend_walk_btn(int $lid, string $name): string
     return '<a class="mbtn mbtn--road" href="' . e(url('world.php?go=' . $lid)) . '"><span>Walk to ' . e($name) . '</span></a>';
 }
 
+/** A crop that is missing, with no seed of it in the satchel and none in the ground: [link, words] to a counter that can be reached from here and sells it. */
+function mend_seed_btn(int $uid, string $slug): ?array
+{
+    $p = q_one('SELECT p.id, p.slug, p.seed_item_id, i.name FROM plants p JOIN items o ON o.id = p.produce_item_id JOIN items i ON i.id = p.seed_item_id WHERE o.slug = ? LIMIT 1', [$slug]);
+    if (!$p || (int)q_val('SELECT qty FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, (int)$p['seed_item_id']]) > 0 || q_val('SELECT 1 FROM plot_tiles WHERE user_id = ? AND plant_id = ? LIMIT 1', [$uid, (int)$p['id']])) return null;
+    require_once __DIR__ . '/crops5.php';
+    if (!crop5_open($uid, (string)$p['slug'])) return null;
+    require_once __DIR__ . '/world.php';
+    $u = q_one('SELECT * FROM users WHERE id = ?', [$uid]);
+    foreach (q('SELECT s.* FROM shops s JOIN shop_stock st ON st.shop_id = s.id WHERE st.item_id = ? AND s.open = 1 ORDER BY s.id', [(int)$p['seed_item_id']])->fetchAll() as $shop)
+        if (shop_reachable($u, $shop)) return [url('shop.php?id=' . (int)$shop['id']), 'Buy ' . strtolower((string)$p['name'])];
+    return null;
+}
+
 /** Something is missing: the button that goes and gets it ($needs = rows of a step), with what the step itself costs above it. */
 function mend_get_btn(array $needs, string $why): string
 {
+    $uid = (int)(current_user()['id'] ?? 0);
     require_once __DIR__ . '/here_schema.php';
     $go = ['here.php?o=routes', 'Go and look for it'];
     foreach ($needs as [$slug, $n, $have, $where]) {
         if ($have >= $n) continue;
         $go = match (true) {
-            str_starts_with($where, 'grow') => [url('garden.php'), 'To the garden'],
+            str_starts_with($where, 'grow') => mend_seed_btn($uid, (string)$slug) ?? [url('garden.php'), 'To the garden'],
             str_starts_with($where, 'cook') => [craft_url('cooking'), 'To the kitchen'],
             str_starts_with($where, 'craft') => [url('workshop.php'), 'To the workshop'],
             str_starts_with($where, 'look in') => [url('world.php?tab=markets'), 'To the shops'],

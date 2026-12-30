@@ -243,8 +243,9 @@ function morning_goal_goods(array $u, array $loc, array $s): array
     [$slug, $qty, $have, $where] = $miss;
     $name = mend_need_name($slug); $n = $qty - $have;
     require_once __DIR__ . '/here_schema.php';
+    require_once __DIR__ . '/mend_view.php';
     [$line, $btn] = match (true) {
-        str_starts_with($where, 'grow') => ['It waits for ' . $n . ' ' . $name . '. That is a job for a bed or two.', ['To the garden', url('garden.php'), null]],
+        str_starts_with($where, 'grow') => ['It waits for ' . $n . ' ' . $name . '. That is a job for a bed or two.', ($sd = mend_seed_btn($uid, $slug)) ? [$sd[1], $sd[0], null] : ['To the garden', url('garden.php'), null]],
         str_starts_with($where, 'cook') => ['It waits for something warm to eat. Any hearth will do.', ['Cook', craft_url('cooking'), null]],
         str_starts_with($where, 'craft') => ['It waits for ' . $n . ' ' . $name . '. You can make it.', ['To the workbench', craft_url(), null]],
         str_contains($where, 'trail') => ['It waits for ' . $n . ' ' . $name . '. Look on ' . (string)preg_replace('/^an? (uncommon|rare) find of the trail/', 'any trail', $where) . '.', ['Go and gather', url('world.php?tab=gather'), null]],
