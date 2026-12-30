@@ -13,6 +13,8 @@ The rework ("Gnome Mend"), asked for by Josh on 2026-12-29. It runs behind the s
 - **Phone held sideways first**, upright works too; the Back button closes what is open.
 - **After the end:** a villager's wish each day, a gift at every seventh, a guardian to meet again.
 - **Opening text is Josh's own**, on two screens with Continue (build 7): a bellow from the depths, then an earthquake. The calamity is now the Big Quake everywhere (was the Big Shrug), old saves included; about 24 unclear lines of the first hour say plainly what they mean.
+- **Text boxes are puzzle pieces** (Josh, build 8): scenes, speech, letters, messages, pop-ups and the Morning round use jigsaw frames (`assets/puzzle5.css`, `assets/pz/`, drawn by `tools/puzzle_frames.py`). Side menus unchanged.
+- **Together is back in the menu, with Admin in it** (Josh, build 8). `keeper.php`: jump to the start of a region, give items and Petals, set the level, mend a region, move time on, and the older data editors that make sense offline. Every player of the app has it, it only touches their own save; a website never has it (`admin_app()` needs the app's own server).
 - Found late and fixed: the guard against double taps also ate taps on the words beside tick boxes.
 
 ## 3.0.10 (2026-12-22)

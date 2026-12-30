@@ -130,7 +130,7 @@ function mend_now_tiles(array $u): string
 {
     require_once __DIR__ . '/dock.php';
     $h = '';
-    foreach (rwh_nav__solo([], $u)['Mend'] ?? [] as [$page, , $label, , $slug]) {
+    foreach (rwh_nav__solo([], $u)['Together'] ?? [] as [$page, , $label, , $slug]) {
         $h .= '<a class="mnow-tile" href="' . e(url($page)) . '"><img class="pix" src="' . e(url($slug === 'journey' ? 'assets/img/ico/ico-book-open.png' : 'assets/img/nav/dock-' . (DOCK_SLUG_ICON[$slug] ?? 'tasks') . '.png')) . '" alt="" width="28" height="28"><b>' . e($label) . '</b></a>';
     }
     return '<nav class="mnow-foot" aria-label="More">' . $h . '</nav>';

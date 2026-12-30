@@ -1352,10 +1352,10 @@ function mend_great_stage(array $u, array $r, array $lm, int $stage, array $def,
 
 // ======================= Tests =======================
 
-/** Command line only, for tests: $steps steps of the region done (villages in order, then the haven), and the lamp lit if asked. Steps that are done already stay. */
+/** For tests (command line) and the app's Admin page: $steps steps of the region done (villages in order, then the haven), and the lamp lit if asked. Steps that are done already stay. */
 function mend_debug_set(int $uid, string $code, int $steps, bool $lamp = false): void
 {
-    if (PHP_SAPI !== 'cli') return;
+    if (PHP_SAPI !== 'cli' && !admin_app()) return;
     mend_load();
     foreach (mend_places_of($code) as $loc) {
         $p = mend_place($loc);

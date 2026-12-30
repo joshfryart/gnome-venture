@@ -3,6 +3,7 @@ declare(strict_types=1);
 require dirname(__DIR__) . '/includes/bootstrap.php';
 require dirname(__DIR__) . '/includes/admin_helpers.php';
 $me = require_admin();
+if (admin_app() && !is_post()) redirect('keeper.php?t=more');   // the app: its own short list
 
 if (is_post() && ($_POST['do'] ?? '') === 'migrate') {
     csrf_check();

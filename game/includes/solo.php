@@ -33,7 +33,7 @@ const SOLO_FEATURES = ['friends', 'together', 'market', 'stall', 'gifts', 'commu
     'account_login', 'tournaments', 'pet_shops', 'player_mentors', 'hired_help', 'extra_gardens', 'adoption', 'standing', 'crates', 'family_panels', 'first_week', 'passport', 'welcome_back', 'favours', 'monthly_jobs'];
 
 /** The four menus: the dock's own key => the name in the app. rwh_nav__solo() answers with these names. */
-const SOLO_MENUS = ['you' => 'You', 'hobby' => 'Garden', 'out' => 'Explore', 'tog' => 'Mend'];
+const SOLO_MENUS = ['you' => 'You', 'hobby' => 'Garden', 'out' => 'Explore', 'tog' => 'Together'];
 
 /** Every tile: slug => [menu, page, emoji, label]. The slug is the one of NAV_ICONS and DOCK_SLUG_ICON. */
 const SOLO_TILES = [
@@ -42,7 +42,8 @@ const SOLO_TILES = [
     'garden' => ['Garden', 'garden.php', '🏡', 'Garden'], 'puzzlepals' => ['Garden', 'puzzlepals.php', '🧩', 'Pals'], 'games' => ['Garden', 'treehouse.php', '🎲', 'Games'],
     'world' => ['Explore', 'world.php', '🌍', 'World'], 'town' => ['Explore', 'here.php', '📍', 'Here'], 'villagers' => ['Explore', 'villagers.php', '👥', 'Villagers'],
     'shops' => ['Explore', 'world.php?tab=markets', '🛒', 'Shops'],
-    'journey' => ['Mend', 'book.php?ch=Journey', '📜', 'Story'], 'tasks' => ['Mend', 'jobs.php', '📋', 'Tasks'], 'puzzlebox' => ['Mend', 'puzzlebox.php', '🧩', 'Puzzle box'],
+    'journey' => ['Together', 'book.php?ch=Journey', '📜', 'Story'], 'tasks' => ['Together', 'jobs.php', '📋', 'Tasks'], 'puzzlebox' => ['Together', 'puzzlebox.php', '🧩', 'Puzzle box'],
+    'admin' => ['Together', 'keeper.php', '🗝️', 'Admin'],
 ];
 
 /** From this level every tile is there, whatever the gnome skipped. */
@@ -159,11 +160,11 @@ function solo_tiles_open(array $u): array
 {
     $uid = (int)$u['id'];
     $open = ($_SESSION['solo_tiles']['uid'] ?? 0) === $uid ? $_SESSION['solo_tiles']['open'] : ['hovel' => true, 'satchel' => true, 'account' => true, 'garden' => true, 'town' => true, 'journey' => true];
-    if (count($open) < count(SOLO_TILES)) {
+    if (count($open) < count(SOLO_TILES) - 1) {
         $all = (int)($u['level'] ?? 1) >= SOLO_ALL_LEVEL;
         $memo = [];
         foreach (array_keys(SOLO_TILES) as $slug) {
-            if (isset($open[$slug])) continue;
+            if (isset($open[$slug]) || $slug === 'admin') continue;   // Admin asks admin_app() each time
             $rule = SOLO_RULES[$slug];
             if ($all || ($memo[$rule] ??= solo_rule($u, $rule))) $open[$slug] = true;
         }
@@ -221,7 +222,7 @@ function rwh_nav__solo(array $groups, array $u): array
     $open = solo_tiles_open($u);
     $out = array_fill_keys(array_values(SOLO_MENUS), []);
     foreach (SOLO_TILES as $slug => [$menu, $page, $icon, $label]) {
-        if (isset($open[$slug])) $out[$menu][] = [$page, $icon, $label, $slug === 'games' ? '' : ($badge[$slug] ?? ''), $slug];
+        if ($slug === 'admin' ? admin_app() : isset($open[$slug])) $out[$menu][] = [$page, $icon, $label, $slug === 'games' ? '' : ($badge[$slug] ?? ''), $slug];
     }
     if (isset($badge['festival']) && isset($open['world'])) {   // while one runs
         require_once __DIR__ . '/festival.php';

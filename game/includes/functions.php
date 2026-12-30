@@ -1042,10 +1042,16 @@ function require_login(): array
     return $u;
 }
 
+/** The one-player app: every gnome may use the Admin area, it only touches the save on that phone (Josh, Dec 30). GV_TOKEN is set by the app's own server alone, so a website never gets it, even with solo_app on. */
+function admin_app(): bool
+{
+    return rw_solo() && (string)getenv('GV_TOKEN') !== '';
+}
+
 function require_admin(): array
 {
     $u = current_user();
-    if (!$u || $u['role'] !== 'admin') {
+    if (!$u || ($u['role'] !== 'admin' && !admin_app())) {
         http_response_code(403);
         exit('Admins only.');
     }

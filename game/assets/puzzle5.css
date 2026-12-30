@@ -1,0 +1,64 @@
+/* Text boxes cut like jigsaw pieces: scenes, speech, messages, pop-ups, letters. The frames are pz/*.svg (drawn by tools/puzzle_frames.py).
+   Two shapes: a big "piece" (78 fill / 78px / 22px) and a low "row" (30 66 fill / 30px 66px / 14px). Printed last on every page (RW_ASSETS in includes/rework.php).
+   The side menus keep their own look. */
+
+/* big pieces */
+html body.game .t5 .t5-low, html body.game .lvlup-card, html body.game #pfight.pf-flat .pff-card, html body.game .pb5 .rbox, html body.game .w5w .w5panel, html body.game main.paper .riddlepaper, html body.game dialog.gvask, html body.game .st5-pro .cap, html body.game .st5-read .sheet {
+  border: 3px solid transparent; border-radius: 0; background: none; box-shadow: none; border-image: url(pz/piece-cream.svg) 78 fill / 78px / 22px;
+}
+html body.game .t5 .t5-low { width: min(780px, calc(100% - 64px)); bottom: calc(26px + env(safe-area-inset-bottom, 0px)); padding: 12px 20px 16px 26px; }
+html body.game .lvlup-card { padding: 18px 26px 20px; border-image-source: url(pz/piece-gold.svg); }
+html body.game #pfight.pf-flat .pff-sheet { padding: 24px 26px 26px; }
+html body.game .pb5 .rbox { max-width: calc(100% - 50px); max-height: calc(100% - 44px); padding: 10px 18px 18px; color: #35200f; }
+html body.game .pb5 .rbox h2 { text-shadow: none; color: #35200f; }
+html body.game main.paper .riddlepaper { margin: 20px 22px; padding: 14px 24px 20px 26px; }
+
+html body.game dialog.gvask { overflow: visible; padding: 18px 28px 22px; color: #35200f; }
+html body.game .st5-pro .cap { left: 40px; right: 40px; bottom: 28px; padding: 10px 22px 16px 28px; color: #35200f; text-shadow: none; }
+html body.game .st5-pro .cap :is(h2, p) { color: #35200f; text-shadow: none; }
+html body.game .st5-pro .dots i { border-color: #6b4a2a; }
+html body.game .st5-pro .dots i.on { background: #6b4a2a; }
+html body.game .st5-read .sheet { width: calc(100% - 52px); margin: 14px auto 18px; }
+
+/* low pieces: speech and short messages */
+html body.game .fsay, html body.game .tr5 .tr5-card, html body.game .g5 .says p, html body.game .pb5 .says p, html body.game .toasts .flash, html body.dock-on .toasts .flash, html body.game .fdid, html body.game .wscroll .ws-slip, html body.game .mcard .msay, html body.game .mcard .mlost, html body.game .mendsheet .msay, html body.game .st5 .say, html body.game .mendfx .mf-title, html body.game #w5strip, html body.game .pzhost .pzline, html body.game .t5 .t5-name {
+  border: 3px solid transparent; border-radius: 0; background: none; box-shadow: none; color: #35200f; text-shadow: none; border-image: url(pz/row-cream.svg) 30 66 fill / 30px 66px / 14px;
+}
+html body.game .fsay { margin: 16px 0 6px !important; padding: 7px 12px 12px; }
+html body.game .fsay::before { content: none; }
+html body.game .toasts .flash { padding: 8px 14px 12px; text-align: center; }
+html body.dock-side.game .toasts:not(#_) { gap: 16px; bottom: 18px; }
+html body.game :is(.g5, .pb5) .says { gap: 16px; }
+html body.game :is(.g5, .pb5) .says p { padding: 7px 16px 11px; }
+html body.game .g5 .says p.new, html body.game .pb5 .says p:not(.bad), html body.game .toasts .flash:not(.err) { border-image-source: url(pz/row-mint.svg); }
+html body.game .g5 .says p.err, html body.game .pb5 .says p.bad, html body.game .toasts .flash.err { border-image-source: url(pz/row-red.svg); }
+html body.game .pzhost .pzline { width: fit-content; margin: 14px auto 12px; padding: 5px 18px 10px; border-image-source: url(pz/row-blue.svg); }
+html body.game .mcard .msay, html body.game .mcard .mlost, html body.game .mendsheet .msay { margin: 14px 12px 8px; padding: 6px 12px 12px; }
+html body.game .st5 .say { padding: 10px 20px 14px; margin: 12px 2px; }
+html body.game .tr5 .tr5-card { margin: 10px 2px 2px; padding: 8px 10px 14px; }
+html body.game .mendfx .mf-title { border-image-source: url(pz/row-gold.svg); }
+html body.game #w5strip { padding: 5px 8px 9px 12px; }
+html body.game .t5 .t5-name { border-image-source: url(pz/row-gold.svg); top: 22px; padding: 4px 26px 8px; }
+
+/* the face is the piece that fits in */
+html body.game .t5 .t5-who img { border: 3px solid transparent; border-radius: 0; background: none; box-shadow: none; border-image: url(pz/pic-gold.svg) 78 fill / 78px / 22px; }
+
+/* the answer you tap */
+html body.game .t5 .t5-btn, html body.game .w5w .t5-btn, html body.game #w5strip .w5-go { border: 3px solid transparent; border-radius: 0; background: none; box-shadow: none; border-image: url(pz/row-green.svg) 30 66 fill / 30px 66px / 14px; padding-bottom: 7px; }
+
+html body.game .t5 .t5-who { margin-top: -58px; }
+html body.game .t5 .t5-who figcaption { margin-top: 13px; line-height: 1.1; }
+html .dockroot.dk-side.dk-side .dk-sign { gap: 14px; bottom: 18px; }
+html .dockroot.dk-side.dk-side .dk-sign span { padding: 5px 16px 10px; border: 3px solid transparent; background: none; box-shadow: none; color: #35200f; text-shadow: none; border-image: url(pz/row-gold.svg) 30 66 fill / 30px 66px / 14px; }
+html body.game .fdid { margin: 14px 4px 12px !important; padding: 4px 12px 9px; border-image-source: url(pz/row-mint.svg); }
+html body.game .fdid.err { border-image-source: url(pz/row-red.svg); }
+html body.game .wscroll .ws-slip { padding: 3px 8px 8px; font-style: normal; font-family: inherit; }
+html body.game #w5strip:not(.w5-low) { top: 14px; }
+html body.game .t5 .t5-btns { gap: 15px; }
+html body.game:has(#w5strip:not(.w5-low, .w5-hide, .w5-l)) .g5 .says { top: 84px; }
+html body.game .wscroll .ws-slip { padding: 3px 8px 0; border-bottom-width: 11px; }
+html body.game .pb5 .rbox .cards { gap: 8px; }
+html body.game .pb5 .rbox .card { width: 130px; box-sizing: border-box; }
+/* the Morning round and what a harvest brought */
+html body.game .g5 .sheet .card { width: min(500px, calc(100% - 52px)); max-height: calc(100% - 44px); border: 3px solid transparent; border-radius: 0; background: none; box-shadow: none; border-image: url(pz/piece-cream.svg) 78 fill / 78px / 22px; }
+html body.game .g5 .sheet .acts { position: static; background: none; }

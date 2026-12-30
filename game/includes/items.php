@@ -262,7 +262,7 @@ function art_drop_href(string $rel): string
 const NAV_ICONS = ['gnome' => 'My Gnome', 'almanac' => 'Almanac', 'satchel' => 'Satchel', 'crafting' => 'Crafting', 'garden' => 'Garden', 'arranging' => 'Arranging',
     'world' => 'World', 'town' => 'Town', 'villagers' => 'Villagers', 'seasons' => 'Seasons', 'passport' => 'Passport', 'games' => 'Games', 'trading' => 'Trading',
     'together' => 'Together', 'tasks' => 'Tasks', 'friends' => 'Friends', 'account' => 'Account', 'today' => 'Today', 'festival' => 'Festival',
-    'start' => 'Getting started', 'feedback' => 'Send feedback'];
+    'start' => 'Getting started', 'admin' => 'Admin', 'feedback' => 'Send feedback'];
 
 /** menu icons: a menu icon as HTML: uploaded art (uploads/nav/{slug}.png) wins, then the placeholder, then the emoji. */
 function nav_icon(string $slug, string $emoji, int $px = 20): string

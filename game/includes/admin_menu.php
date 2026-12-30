@@ -232,7 +232,7 @@ function admin_crumbs(string $key, string $leaf = ''): void
 {
     $f = admin_menu_find($key);
     echo '<nav class="acrumbs" aria-label="Breadcrumb"><a class="aback" href="' . e(url('admin/index.php')) . '">' . admin_icon('home') . ' Admin</a>';
-    if ($f) echo '<span class="asep" aria-hidden="true">›</span><a href="' . e(url('admin/index.php#sec-' . $f[0])) . '">' . e($f[1]) . '</a>';
+    if ($f && !admin_app()) echo '<span class="asep" aria-hidden="true">›</span><a href="' . e(url('admin/index.php#sec-' . $f[0])) . '">' . e($f[1]) . '</a>';
     if ($f) {
         echo '<span class="asep" aria-hidden="true">›</span>';
         echo $leaf !== '' ? '<a href="' . e(admin_menu_url($key)) . '">' . e($f[2]) . '</a><span class="asep" aria-hidden="true">›</span><span aria-current="page">' . e($leaf) . '</span>'
@@ -310,6 +310,12 @@ function admin_menu_render(): void
  *  (tile grid per section). Quick tiles on top; the section holding this page opens, the rest fold. */
 function admin_nav_sheet(): string
 {
+    if (admin_app()) {   // the one-player app: only what keeper.php offers
+        require_once __DIR__ . '/keeper.php';
+        $h = '<div class="navtiles"><a class="navtile" href="' . e(url('keeper.php?t=more')) . '"><span class="nti">' . admin_icon('home') . '</span><span class="ntl">Back to Admin</span></a>';
+        foreach (KEEPER_PAGES as [$to, $name]) $h .= '<a class="navtile" href="' . e(url($to)) . '"><span class="ntl">' . e($name) . '</span></a>';
+        return $h . '</div>';
+    }
     $res = admin_resources();
     $here = basename((string)($_SERVER['SCRIPT_NAME'] ?? '')) . (isset($_GET['r']) ? '?r=' . (string)$_GET['r'] : '');
     $fbNew = 0;

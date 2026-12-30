@@ -11,7 +11,7 @@
   "name_on": "gnome.php",
   "post": [],
   "four": { "here.php": "here", "world.php": "world" },
-  "pages": ["garden.php", "here.php", "world.php", "gnome.php", "inventory.php", "inventory.php?tab=craft", "workshop.php", "book.php", "book.php?ch=Journey", "jobs.php", "villagers.php", "world.php?tab=markets", "puzzlebox.php", "puzzlepals.php", "treehouse.php", "memory.php", "mushroom.php", "worms.php", "jigsaw.php", "catfish.php", "account.php", "daily.php", "kitchen.php", "yard.php", "market.php", "guide.php", "community.php"],
-  "shots": ["gnome.php", "inventory.php", "book.php", "jobs.php", "puzzlebox.php", "treehouse.php"],
+  "pages": ["garden.php", "here.php", "world.php", "gnome.php", "inventory.php", "inventory.php?tab=craft", "workshop.php", "book.php", "book.php?ch=Journey", "jobs.php", "villagers.php", "world.php?tab=markets", "puzzlebox.php", "puzzlepals.php", "treehouse.php", "memory.php", "mushroom.php", "worms.php", "jigsaw.php", "catfish.php", "account.php", "keeper.php", "daily.php", "kitchen.php", "yard.php", "market.php", "guide.php", "community.php"],
+  "shots": ["gnome.php", "inventory.php", "book.php", "jobs.php", "puzzlebox.php", "treehouse.php", "keeper.php"],
   "trail": "247-1-r"
 }

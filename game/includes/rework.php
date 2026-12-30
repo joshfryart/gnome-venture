@@ -241,7 +241,7 @@ function rw_one_clock(): bool
 
 /** page => css and js files in assets/ ('*' = every page). Each is printed when it exists. */
 const RW_ASSETS = [
-    '*' => ['dock-side.css', 'rework-pages.css', 'paper5.css', 'tour5.css', 'polish5.css'],
+    '*' => ['dock-side.css', 'rework-pages.css', 'paper5.css', 'tour5.css', 'polish5.css', 'puzzle5.css'],
     'garden.php' => ['garden5.css', 'garden5.js', 'garden5-build.js'],
     'adventure.php' => ['pfflat.css', 'pfflat.js', 'trail5.css'],
     'here.php' => ['mend.css', 'mend5.css', 'mend.js'],
@@ -250,6 +250,7 @@ const RW_ASSETS = [
     'book.php' => ['book5.css', 'journey5.css'],
     'world.php' => ['trail5.css'],
     'shop.php' => ['shop5.css'],
+    'keeper.php' => ['keeper5.css'],
 ];
 
 /** The link and script tags of this page (layout.php prints them last in the head, so they win over the older sheets). */

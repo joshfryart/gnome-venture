@@ -19,7 +19,7 @@ if (is_post()) {
     }
     redirect('admin/puzzlebox.php?user=' . urlencode($username));
 }
-$prefill = (string)($_GET['user'] ?? '');
+$prefill = (string)($_GET['user'] ?? (admin_app() ? $me['username'] : ''));
 
 page_header('Reset Puzzle box', true);
 ?>

@@ -149,8 +149,8 @@ function page_header(string $title, bool $admin = false): void
       <strong><?= e(gnome_name($u)) ?></strong><?= $onboarding ? '' : ' · ' . money((int)$u['coins']) ?>
 <?php endif; ?>
       <?= theme_toggle('th-hdr') /* v1.6.5: desktop header switch (phones use the menu sheet) */ ?>
-      <form method="post" action="<?= e(url('logout.php')) ?>" class="inline"><?= csrf_field() ?><button class="linkbtn">Log out</button></form>
-    </div>
+<?php if (!rw_solo()): ?>      <form method="post" action="<?= e(url('logout.php')) ?>" class="inline"><?= csrf_field() ?><button class="linkbtn">Log out</button></form>
+<?php endif; ?>    </div>
   <?php else: ?>
     <div class="userbar"><?= theme_toggle('th-hdr') ?></div>
   <?php endif; ?>

@@ -110,10 +110,10 @@ const DOCK_EMOJI_ICON = ['💧' => 'water', '🧺' => 'harvest', '⛏️' => 'ti
 /** The menu entry slug (NAV_ICONS) to the dock icon name. */
 const DOCK_SLUG_ICON = ['shops' => 'buy', 'almanac' => 'almanac', 'satchel' => 'satchel', 'crafting' => 'crafting', 'hovel' => 'hovel', 'tailor' => 'tailor', 'start' => 'start', 'account' => 'account',
     'garden' => 'garden', 'games' => 'games', 'puzzlepals' => 'pals', 'puzzlebox' => 'box', 'world' => 'world', 'town' => 'here', 'villagers' => 'villagers', 'gourmand' => 'gourmand',
-    'treks' => 'treks', 'trading' => 'trading', 'together' => 'together', 'tasks' => 'tasks', 'friends' => 'friends', 'festival' => 'festival', 'today' => 'hovel', 'journey' => 'journey'];
+    'treks' => 'treks', 'trading' => 'trading', 'together' => 'together', 'tasks' => 'tasks', 'friends' => 'friends', 'festival' => 'festival', 'today' => 'hovel', 'journey' => 'journey', 'admin' => 'start'];
 
 /** The rework's four menus: the dock's key => [name, drawn icon]. */
-const DOCK_RAIL_MENUS = ['you' => ['You', 'you'], 'hobby' => ['Garden', 'hobby'], 'out' => ['Explore', 'out'], 'tog' => ['Mend', 'crafting']];
+const DOCK_RAIL_MENUS = ['you' => ['You', 'you'], 'hobby' => ['Garden', 'hobby'], 'out' => ['Explore', 'out'], 'tog' => ['Together', 'together']];
 
 /** Short names of the ways to rest (gclock_rest_options), so they fit a tile. */
 const DOCK_REST_NAMES = ['inn_pay' => 'Inn', 'inn_chores' => 'Chores', 'bench' => 'Bench', 'bench_nap' => 'Nap', 'villager' => 'Friend', 'camp_sleep' => 'Camp', 'camp_nap' => 'Nap'];
@@ -143,7 +143,7 @@ function dock_nav(array $groups, array $u): array
         'You' => array_merge([['gnome.php', '🛏️', 'Hovel', '', 'hovel']], $pick('satchel', 'crafting', 'almanac'), [['account.php', '⚙️', 'Settings', '', 'account']]),
         'Garden' => $pick('garden', 'puzzlepals', 'games'),
         'Explore' => array_merge($pick('world', 'town', 'villagers'), [['world.php?tab=markets', '🛒', 'Shops', '', 'shops']], $pick('festival')),
-        'Mend' => array_merge([['book.php?ch=Journey', '📜', 'Story', '', 'journey']], $pick('tasks', 'puzzlebox')),
+        'Together' => array_merge([['book.php?ch=Journey', '📜', 'Story', '', 'journey']], $pick('tasks', 'puzzlebox')),
     ];
 }
 
