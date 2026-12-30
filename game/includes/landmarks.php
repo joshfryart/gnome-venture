@@ -113,6 +113,19 @@ function shop_oneform(string $action, array $fields, string $priceHtml, string $
         . '<p class="sline">' . $priceHtml . '</p><button class="btn sgo"' . ($off ? ' disabled' : '') . '>' . e($label) . '</button></form>';
 }
 
+/** A night in a haven's bed (paid by the caller): a real sleep, full energy and health, and the haven's own boost for the new day. */
+function haven_night(array $u, array $lm, string $stat): array
+{
+    $uid = (int)$u['id'];
+    if (!game_sleep($uid)) {
+        q('UPDATE users SET coins = coins + 20 WHERE id = ?', [$uid]);
+        return [false, 'Something stirred. Try again.'];
+    }
+    $u = q_one('SELECT * FROM users WHERE id = ?', [$uid]);
+    prize('🛏️', $lm['name'], 'You sleep soundly and wake up feeling wonderful. A new day: energy full.', array_merge(['−' . money(20)], apply_event_effect($u, 'tbuff:' . $stat . ':3:120')));
+    return [true, ''];
+}
+
 function haven_act(array $u, int $lmId, string $what, int $itemId = 0): array
 {
     $lm = at_landmark($u, $lmId);
@@ -126,9 +139,14 @@ function haven_act(array $u, int $lmId, string $what, int $itemId = 0): array
         if ((int)q_val('SELECT energy FROM users WHERE id = ?', [$uid]) >= max_energy($u) && $hpNow >= $hpMax) {
             return [false, 'You’re already full of energy and health. Come back to rest when you’re tired or hurt.'];
         }
+        if (rw_on() && $hpNow >= $hpMax) return [false, 'You are not hurt. The fire is for sore feet; a bed upstairs is for tired ones.'];
         if (!landmark_once($uid, $lmId, 'rest')) return [false, 'You’ve already rested here today.'];
         calling_event($uid, 'haven', 'lm:' . $lmId, 1, ['act' => 'rest']);   // v0.9.4 N3: a haven used
         $healed = hp_heal_pct($u, hp_pct('hp_rest_percent', 50));   // v2.3.5
+        if (rw_on()) {   // a fire mends a gnome; energy comes from the bed upstairs
+            prize('🔥', $lm['name'], 'You doze by the fire while the kettle sings.', $healed > 0 ? ['❤️ +' . $healed . ' health'] : []);
+            return [true, ''];
+        }
         prize('🔥', $lm['name'], 'You doze by the fire while the kettle sings.', array_merge(apply_event_effect($u, 'energy:' . (landmark_rebuilt_by($lm, $uid) ? 6 : 4)), $healed > 0 ? ['+' . $healed . ' ❤️'] : []));   // v0.7.88: a rested fire for the gnome who made it safe
         return [true, ''];
     }
@@ -140,6 +158,7 @@ function haven_act(array $u, int $lmId, string $what, int $itemId = 0): array
         }
         $stat = haven_stat($lm);
         calling_event($uid, 'haven', 'lm:' . $lmId, 1, ['act' => 'stay']);   // v0.9.4 N3
+        if (rw_on()) return haven_night($u, $lm, $stat);
         $healed = hp_heal_pct($u, 100);   // v2.3.5: a night's sleep heals fully
         prize('🛏️', $lm['name'], 'You sleep soundly and wake up feeling wonderful.', array_merge(['−' . money(20)], apply_event_effect($u, 'tbuff:' . $stat . ':3:120+energy:2'), $healed > 0 ? ['+' . $healed . ' ❤️'] : []));
         return [true, ''];
@@ -356,9 +375,10 @@ function delve_start(array $u, int $lmId): array
     if (trek_inside($uid)) return [false, 'You’re on a trek. Leave the trek first.'];   // v1.8.0
     if (landmark_done_today($uid, $lmId, 'delve')) return [false, 'You’ve been down there today. The delve needs a day to settle.'];
     if (!landmark_once($uid, $lmId, 'delve')) return [false, 'You’ve been down there today. The delve needs a day to settle.'];   // the claim is the real once-a-day check (two tabs at once)
-    if (!spend_energy($uid, 1, 'landmark')) {
+    $cost = rw_on() ? game_action_energy('delve', game_here_code($uid)) : 1;
+    if (!spend_energy($uid, $cost, 'landmark')) {
         q('DELETE FROM landmark_uses WHERE user_id = ? AND landmark_id = ? AND action = ? AND day = ?', [$uid, $lmId, 'delve', landmark_day()]);
-        return [false, 'You need 1 energy to go in.'];
+        return [false, 'You need ' . $cost . ' energy to go in.'];
     }
     $gc = gnome_combat($u, true);
     $v2 = dv_on();   // v2.3.1: the route menu and tile floors (setting delve_v2); a delve that starts now keeps these rules to its end
@@ -373,7 +393,7 @@ function delve_start(array $u, int $lmId): array
         if (dm_on()) dm_scene_make($uid, $expId, $lm, 'delve');
     } elseif (!$v2 && dm_on()) dm_scene_make($uid, $expId, $lm, 'delve');   // v2.0.6: the map (the simple list works the same without it)
     if ($v2) { require_once __DIR__ . '/trail_sights_3a.php'; sights3a_delve_start($uid, $lm, $expId); }   // 2.7.08 third pass A: a Sight's hint=firstroom is told again inside, from this run's real route
-    return [true, '🕳️ Into the delve! (−1 energy)'];
+    return [true, '🕳️ Into the delve! (−' . $cost . ' energy)'];
 }
 
 /** Next room: a creature, a trap, or treasure; the last room has a guardian before the chest. */
@@ -381,7 +401,7 @@ function delve_next(array $u, array &$exp): void
 {
     if ($exp['encounter'] || (int)$exp['depth'] >= DELVE_ROOMS) return;
     $lantern = tool_tier((int)$u['id'], 'lantern');   // v0.7.30: a lantern lights the way (rooms free, traps easier)
-    if (!$lantern && !spend_energy((int)$u['id'], 1, 'landmark')) {
+    if (!$lantern && !rw_on() && !spend_energy((int)$u['id'], 1, 'landmark')) {
         exp_log($exp, '😮‍💨 You’re too tired to go on. Rest, or climb back out.');
         return;
     }
@@ -485,9 +505,10 @@ function lair_start(array $u, int $lmId): array
     if (trek_inside($uid)) return [false, 'You’re on a trek. Leave the trek first.'];   // v1.8.0
     if (landmark_done_today($uid, $lmId, 'lair')) return [false, 'The ' . $boss['name'] . ' won’t come out again today.'];
     if (!landmark_once($uid, $lmId, 'lair')) return [false, 'The ' . $boss['name'] . ' won’t come out again today.'];   // the claim is the real once-a-day check (two tabs at once)
-    if (!spend_energy($uid, 2, 'lair')) {
+    $cost = rw_on() ? game_action_energy('lair', game_here_code($uid)) : 2;
+    if (!spend_energy($uid, $cost, 'lair')) {
         q('DELETE FROM landmark_uses WHERE user_id = ? AND landmark_id = ? AND action = ? AND day = ?', [$uid, $lmId, 'lair', landmark_day()]);
-        return [false, 'You need 2 energy to face the ' . $boss['name'] . '.'];
+        return [false, 'You need ' . $cost . ' energy to face the ' . $boss['name'] . '.'];
     }
     $gc = gnome_combat($u, true);
     $map = dm_on() && dm_pref() === 'map';   // v2.0.6: with the map the boss waits at the far end of the lair; with the list it rises at once, as it always did
@@ -498,7 +519,7 @@ function lair_start(array $u, int $lmId): array
         'log' => json_encode([$map ? '🐉 You step into ' . $lm['name'] . '. The ' . $boss['name'] . ' waits somewhere deeper in the dark.' : '🐉 You step into ' . $lm['name'] . '. The ' . $boss['name'] . ' rises to meet you!']), 'started_at' => now(), 'arrive_at' => now(),
     ]);
     if ($map) dm_scene_make($uid, $expId, $lm, 'lair');
-    return [true, $map ? '🐉 You step into the lair. (−2 energy)' : '🐉 The fight is on! (−2 energy)'];
+    return [true, ($map ? '🐉 You step into the lair.' : '🐉 The fight is on!') . ' (−' . $cost . ' energy)'];
 }
 
 /** The fight state of a boss at the start of its fight. */
@@ -845,12 +866,13 @@ function landmark_panel(array $u, array $node, string $back = ''): string   // $
             return $h . '<p class="help">🚧 You can’t rest, explore or search here until you’ve made it safe.</p></div>';
         }
     }
+    $eUp = fn(string $what, int $old): int => rw_on() ? game_energy_cost($u, game_action_energy($what, game_here_code($uid))) : $old;
     switch ($lm['kind']) {
         case 'haven':
             $h .= '<h3>🏕️ A haven: safe and warm</h3><p class="help">Paths next to a haven are always gentle.</p>'
-                . $form('rest', '🔥 Rest by the fire <span class="cost">+' . (landmark_rebuilt_by($lm, $uid) ? 6 : 4) . '⚡</span>', '', landmark_done_today($uid, $id, 'rest'))
+                . $form('rest', '🔥 Rest by the fire <span class="cost">+' . (rw_on() ? hp_pct('hp_rest_percent', 50) . '% ❤️' : (landmark_rebuilt_by($lm, $uid) ? 6 : 4) . '⚡') . '</span>', '', landmark_done_today($uid, $id, 'rest'))
                 . $form('stay', '🛏️ Stay the night <span class="cost">' . money(20) . '</span>', '', landmark_done_today($uid, $id, 'stay'))
-                . '<p class="help">Staying the night: +3 ' . e(GNOME_STATS[haven_stat($lm)][0]) . ' for 2 hours and a little energy. Each once a day.</p>'
+                . '<p class="help">Staying the night: +3 ' . e(GNOME_STATS[haven_stat($lm)][0]) . ' ' . (rw_on() ? 'until you sleep again. It is a full night, so a full bar and a new morning' : 'for 2 hours and a little energy. Each once a day') . '.</p>'
                 . '<h4>🧺 Today’s pantry</h4>';
             require_once __DIR__ . '/shop_tiles.php';   // v2.0.17: the same picture tiles + sheet as the shops
             $h .= '<div class="shopwrap"><div class="itmwrap"><div class="itms">';
@@ -888,7 +910,7 @@ function landmark_panel(array $u, array $node, string $back = ''): string   // $
             $h .= '<h3>🕳️ A delve <small class="muted">danger level ' . (int)$lm['level'] . '–' . ((int)$lm['level'] + ($dvSt ?: DELVE_ROOMS) + 1) . '</small></h3>'
                 . ($dvSt ? '<p>' . $dvSt . ' stages down: pick your way on the route, walk each floor by torchlight (creatures, traps, finds and chests), and face the guardian and its chest at the bottom. Climb out whenever you like with what you’ve found.</p>'
                     : '<p>' . DELVE_ROOMS . ' rooms of creatures, traps and treasure, and a guarded chest at the bottom. Climb out whenever you like with what you’ve found.</p>')
-                . $form('delve', '🕳️ Go in <span class="cost">⚡1' . e(gclock_cost_tag(null, null, 'landmark')) . ($dvSt ? (tool_tier($uid, 'lantern') ? ', more torch (🏮)' : '') : (tool_tier($uid, 'lantern') ? ', rooms free (🏮)' : ', then ⚡1 and ' . (gclock_on() ? gclock_time_cost('landmark') . ' min ' : '') . 'a room')) . '</span>', '', $done)
+                . $form('delve', '🕳️ Go in <span class="cost">⚡' . $eUp('delve', 1) . e(gclock_cost_tag(null, null, 'landmark')) . ($dvSt ? (tool_tier($uid, 'lantern') ? ', more torch (🏮)' : '') : (tool_tier($uid, 'lantern') || rw_on() ? ', rooms free' . (rw_on() ? '' : ' (🏮)') : ', then ⚡1 and ' . (gclock_on() ? gclock_time_cost('landmark') . ' min ' : '') . 'a room')) . '</span>', '', $done)
                 . '<p class="help">' . ($done ? '✔️ Explored today. ' : '') . 'Once a day.' . ($cleared ? ' Cleared ' . $cleared . ' time' . ($cleared === 1 ? '' : 's') . '.' : '')
                 . ((int)$lm['level'] > (int)$u['level'] + 4 ? ' ⚠️ Well above your gnome level.' : '') . '</p>';
             $h .= landmark_runs_html($uid, $id);
@@ -900,7 +922,7 @@ function landmark_panel(array $u, array $node, string $back = ''): string   // $
             if ($boss) {
                 $h .= '<p><span class="bigfoe">' . creature_pic($boss, 'sm') . '</span> <b>' . e($boss['name']) . '</b> lives here. <small class="muted">Level ' . (int)$boss['level'] . ' · ❤️ ' . (function_exists('creature_hp_percent') ? max(1, (int)round((int)$boss['hp'] * creature_hp_percent($boss + ['size' => 'boss']) / 100)) : (int)$boss['hp']) . '</small></p>'
                     . '<p class="help">' . e((string)$boss['description']) . '</p>'
-                    . $form('lair', '⚔️ Challenge the ' . e($boss['name']) . ' <span class="cost">⚡2' . e(gclock_cost_tag(null, null, 'lair')) . '</span>', '', $done)
+                    . $form('lair', '⚔️ Challenge the ' . e($boss['name']) . ' <span class="cost">⚡' . $eUp('lair', 2) . e(gclock_cost_tag(null, null, 'lair')) . '</span>', '', $done)
                     . '<p class="help">' . ($done ? '✔️ It won’t come out again today. ' : '') . 'Once a day. Win for a big hoard; the first win also earns a ribbon and a treasure seed.'
                     . ($cleared ? ' You’ve beaten it ' . $cleared . ' time' . ($cleared === 1 ? '' : 's') . '.' : '')
                     . ((int)$boss['level'] > (int)$u['level'] + 4 ? ' ⚠️ This is a legendary creature, far above your level. Losing costs nothing but pride.' : '') . '</p>';

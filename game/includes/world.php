@@ -104,13 +104,23 @@ function read_guide(array $u, int $itemId): array
 
 // ----------------------------------------------------------------- Shops
 
-/** Neopets-style restock: when the timer runs out, each item has a chance to come back at a new price. */
+/** The morning a shop's shelves were last filled, on the gnome's own calendar ('' without the one clock: the shop's real minutes count). */
+function shop_morning(): string
+{
+    return rw_one_clock() && gclock_me() ? gclock_my_date() . ' 06:00:00' : '';
+}
+
+/** Neopets-style restock: each item has a chance to come back at a new price. One player: every morning; else when the shop's timer runs out. */
 function shop_restock(int $shopId): void
 {
     $shop = q_one('SELECT * FROM shops WHERE id = ?', [$shopId]);
-    $cut = gmdate('Y-m-d H:i:s', time() - (int)$shop['restock_minutes'] * 60);
-    $claimed = q('UPDATE shops SET last_restock = ? WHERE id = ? AND (last_restock IS NULL OR last_restock < ?)',
-        [now(), $shopId, $cut])->rowCount();
+    if (($day = shop_morning()) !== '') {   // any other morning than this one counts as old, so a changed phone clock never matters
+        $claimed = q('UPDATE shops SET last_restock = ? WHERE id = ? AND (last_restock IS NULL OR last_restock <> ?)', [$day, $shopId, $day])->rowCount();
+    } else {
+        $cut = gmdate('Y-m-d H:i:s', time() - (int)$shop['restock_minutes'] * 60);
+        $claimed = q('UPDATE shops SET last_restock = ? WHERE id = ? AND (last_restock IS NULL OR last_restock < ?)',
+            [now(), $shopId, $cut])->rowCount();
+    }
     if (!$claimed) return;
     foreach (q('SELECT * FROM shop_stock WHERE shop_id = ?', [$shopId])->fetchAll() as $s) {
         if (random_int(1, 100) > (int)$s['restock_chance']) continue;
@@ -261,7 +271,7 @@ function travel_blocked(array $u): string
     if (q_val("SELECT 1 FROM expeditions WHERE user_id = ? AND status = 'active'", [$u['id']])) return 'Finish your walk first.';
     require_once __DIR__ . '/trek_data.php';
     if (trek_inside((int)$u['id'])) return 'You’re on a trek. Leave the trek first.';   // v1.9.4: no fast travel inside a trek (gathering is fine)
-    if (ts($u['community_shift_until'] ?? null) > time()) return 'You’re on a tending shift at the community garden. Finish or end it first.';   // v0.7.85
+    if (!rw_solo() && ts($u['community_shift_until'] ?? null) > time()) return 'You’re on a tending shift at the community garden. Finish or end it first.';   // v0.7.85
     return '';
 }
 

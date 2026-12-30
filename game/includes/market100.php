@@ -239,7 +239,7 @@ function market_volume(int $itemId, ?int $at = null): float
 {
     $r = market_vol_rows()[$itemId] ?? null;
     if (!$r) return 0.0;
-    $days = max(0.0, (($at ?? time()) - $r[1]) / 86400);
+    $days = max(0.0, (($at ?? gclock_vnow()) - $r[1]) / 86400);   // game days with the one clock
     return $r[0] * (0.5 ** ($days / max(1, mk_int('price_vol_halflife', 3))));
 }
 
@@ -248,10 +248,12 @@ function market_volume_add(int $itemId, int $qty): void
 {
     if ($qty <= 0) return;
     $new = min(100000.0, market_volume($itemId) + $qty);
-    if (q('UPDATE market_volume SET vol = ?, at = ? WHERE item_id = ?', [$new, now(), $itemId])->rowCount() < 1) {
-        try { db_insert('market_volume', ['item_id' => $itemId, 'vol' => $new, 'at' => now()]); } catch (PDOException $e) { q('UPDATE market_volume SET vol = vol + ?, at = ? WHERE item_id = ?', [$qty, now(), $itemId]); }
+    $t = gclock_vnow();
+    $at = gmdate('Y-m-d H:i:s', $t);
+    if (q('UPDATE market_volume SET vol = ?, at = ? WHERE item_id = ?', [$new, $at, $itemId])->rowCount() < 1) {
+        try { db_insert('market_volume', ['item_id' => $itemId, 'vol' => $new, 'at' => $at]); } catch (PDOException $e) { q('UPDATE market_volume SET vol = vol + ?, at = ? WHERE item_id = ?', [$qty, $at, $itemId]); }
     }
-    market_vol_rows(false, [$itemId, $new, time()]);
+    market_vol_rows(false, [$itemId, $new, $t]);
 }
 
 /** The wanted-this-week goods: [item id => true]. Same for everyone. */
@@ -667,10 +669,16 @@ function orders_open_count(int $uid, string $town): int
 
 // ======================================================================= market day
 
+/** The market's weekday, 0 = Sunday. One clock: the 7th day of the gnome's week (day 1 is a Monday), whatever the setting says. */
+function mk_market_dow(): int
+{
+    return rw_one_clock() ? 0 : max(0, min(6, mk_int('market_day', 6)));
+}
+
 function market_day_on(?string $date = null): bool
 {
     if (setting('market_on') !== '1') return false;
-    return mk_weekday(mk_date($date)) === max(0, min(6, mk_int('market_day', 6)));
+    return mk_weekday(mk_date($date)) === mk_market_dow();
 }
 
 /** Days until the next market day (0 = today). -1 when markets are off. */
@@ -678,7 +686,7 @@ function market_days_until(?string $date = null): int
 {
     if (setting('market_on') !== '1') return -1;
     $date = mk_date($date);
-    return (max(0, min(6, mk_int('market_day', 6))) - mk_weekday($date) + 7) % 7;
+    return (mk_market_dow() - mk_weekday($date) + 7) % 7;
 }
 
 /**
@@ -872,7 +880,7 @@ function market_rail_section(): string
     // v1.0.1: the same for everyone and it only changes with the day, so each gnome keeps a copy for 10 minutes
     $ck = hollow_date('Y-m-d') . '|' . setting('market_day') . '|' . setting('price_wanted_count');
     $c = $_SESSION['gv_mrail'] ?? null;
-    if (is_array($c) && ($c['k'] ?? '') === $ck && ($c['at'] ?? 0) > time() - 600) return (string)$c['h'];
+    if (is_array($c) && ($c['k'] ?? '') === $ck && abs(time() - (int)($c['at'] ?? 0)) < 600) return (string)$c['h'];
     $h = market_rail_build();
     $_SESSION['gv_mrail'] = ['k' => $ck, 'at' => time(), 'h' => $h];
     return $h;
@@ -883,7 +891,7 @@ function market_rail_build(): string
     $now = market_day_on();
     $h = '<section class="rbox rmarket" aria-labelledby="rt-market"><h3 id="rt-market">🧺 Market' . ($now ? ' <b class="rbadge">today</b>' : '') . '</h3>';
     if ($now) $h .= '<p class="rhnow"><a href="' . e(url('marketday.php')) . '">Stalls are up. Wanted goods pay extra.</a></p>';
-    elseif (($d = market_days_until()) > 0) $h .= '<p class="muted rempty">Market day in ' . $d . ' day' . ($d === 1 ? '' : 's') . ' (' . e(MARKET_WEEKDAYS[max(0, min(6, mk_int('market_day', 6)))]) . ').</p>';
+    elseif (($d = market_days_until()) > 0) $h .= '<p class="muted rempty">Market day in ' . $d . ' day' . ($d === 1 ? '' : 's') . (rw_one_clock() ? '' : ' (' . e(MARKET_WEEKDAYS[mk_market_dow()]) . ')') . '.</p>';
     $w = market_wanted();
     if ($w) {
         $names = q('SELECT name FROM items WHERE id IN (' . implode(',', array_map('intval', array_slice(array_keys($w), 0, 6))) . ') ORDER BY name')->fetchAll(PDO::FETCH_COLUMN);

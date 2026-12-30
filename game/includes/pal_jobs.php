@@ -32,6 +32,7 @@ const PJ_EQUIP_XP_MAX = 24; // hours of equipped XP that can pile up before it i
 
 function pj_min_level(): int
 {
+    if (rw_on()) return level_of_key('pals', 17);
     $v = setting('pj_min_level');
     return $v === '' ? 10 : max(1, min(100, (int)$v));
 }
@@ -43,10 +44,15 @@ function pj_open(?array $u = null): bool
     if (is_admin()) return true;
     $u ??= current_user();
     if (!$u || is_guest($u) || setting('pj_open') === '0') return false;
-    return (int)($u['level'] ?? 0) >= pj_min_level();
+    return rw_on() ? level_has_key($u, 'pals') : (int)($u['level'] ?? 0) >= pj_min_level();
 }
 
-function pj_max_away(): int { $v = setting('pj_max_away'); return $v === '' ? 3 : max(1, min(10, (int)$v)); }
+function pj_max_away(): int
+{
+    $v = setting('pj_max_away');
+    $n = $v === '' ? 3 : max(1, min(10, (int)$v));
+    return $n + (rw_on() && ($me = current_user()) && rw_fn('level_count') ? level_count($me, GAME_LEVEL_KEYS['pal_slot']) : 0);   // rework: levels bring a 4th and a 5th
+}
 function pj_stations_per_day(): int { $v = setting('pj_stations_per_day'); return $v === '' ? 4 : max(1, min(30, (int)$v)); }   // v2.4.61: station shifts have their own daily cap
 /** 3.0.06 shop shifts: the numbers are settings (Petals an hour at the lowest mending, Petals an hour per 100 points of mending, % more per pal level above 1, XP an hour, shifts a day). */
 function pj_shop_base(): int { $v = setting('pj_shop_base'); return $v === '' ? 6 : max(0, min(1000, (int)$v)); }

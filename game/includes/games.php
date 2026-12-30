@@ -33,10 +33,16 @@ function games_pal_xp(int $uid, int $xp): int
     return ppal_xp($uid, $xp);
 }
 
+/** Energy a day of games can give; none with the rework (sleep, naps and food only). */
+function game_energy_cap(): int
+{
+    return rw_on() ? 0 : (int)setting('games_energy_cap');
+}
+
 /** v0.9.1a: a little energy for playing: +1 (+2 for a good game), at most games_energy_cap a game day. Returns ' ⚡+1' or ''. */
 function game_energy(int $uid, bool $good): string
 {
-    $cap = (int)setting('games_energy_cap');
+    $cap = game_energy_cap();
     if ($cap <= 0) return '';
     $u = q_one('SELECT * FROM users WHERE id = ?', [$uid]);
     if (!$u) return '';
@@ -56,6 +62,7 @@ function game_energy(int $uid, bool $good): string
 
 function game_plays_left(int $uid, string $game): int
 {
+    if ($game === 'race' && rw_one_clock()) return 0;   // the snails race on the real hour: closed in the app
     $max = (int)setting(GAMES[$game][4]);
     if ($game === 'race') return max(0, $max - (int)q_val('SELECT COUNT(*) FROM snail_bets WHERE user_id = ? AND day = ?', [$uid, game_day()]));
     if ($game === 'letters') { require_once __DIR__ . '/letters.php'; return letters_left($uid); }   // v0.8.1: an open letter isn't a used play
@@ -125,7 +132,7 @@ function game_rules_html(array $rules): string
 /** The "a little energy" rule row, or null when games give none. $good = what counts as a good game. */
 function game_energy_rule(string $good): ?array
 {
-    $cap = (int)setting('games_energy_cap');
+    $cap = game_energy_cap();
     if ($cap <= 0) return null;
     return ['⚡', 'Energy.', 'Playing gives you +1 energy, or +2 ' . $good . ($cap >= 100 ? '.' : ' (up to ' . $cap . ' a day).')];   // v1.6.2
 }
@@ -503,6 +510,7 @@ function place_bet(array $u, int $snail, int $amount): array
 {
     $uid = (int)$u['id'];
     if (!isset(SNAILS[$snail])) return [false, 'Pick a snail.'];
+    if (rw_one_clock()) return [false, 'The snails have gone home.'];
     $max = (int)setting('race_max_bet');
     if ($amount < 1 || $amount > $max) return [false, 'Bet between 1 and ' . money($max) . '.'];
     if (game_plays_left($uid, 'race') <= 0) return [false, 'That’s enough betting for today. Come back after the reset.'];
@@ -725,6 +733,7 @@ function marrow_block(array $u): string
     $lv = (int)setting('marrow_min_level');
     if ((int)$u['level'] < $lv) return 'Guessing opens at gnome level ' . $lv . '.';
     $days = (int)setting('marrow_min_days');
+    if ($days > 0 && rw_one_clock()) return gclock_day_no($u) > $days ? '' : 'Guessing opens on day ' . ($days + 1) . '.';
     if ($days > 0 && ts($u['created_at']) > time() - $days * 86400) return 'New gnomes can guess after ' . $days . ' day' . ($days === 1 ? '' : 's') . ' in the Hollow.';
     return '';
 }
