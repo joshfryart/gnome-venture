@@ -402,6 +402,11 @@ function action_cost(int $uid, string $action, int $plantId = 0): int
  */
 function garden_area_action(int $uid, string $action, int $x, int $y, int $itemId, string $reach): array
 {
+    if (g5_on()) {   // rework: any tool reaches the whole row
+        $far = ['row' => 99, 'three' => 1][$reach] ?? 0;
+        $row = array_filter(g5_garden(active_plot_id($uid))['beds'], fn($t) => (int)$t['y'] === $y && abs((int)$t['x'] - $x) <= $far);
+        return g5_old_action($uid, $action, array_map(fn($k) => [$k, $itemId], array_keys($row)));
+    }
     $type = ACTION_TOOL[$action] ?? null;
     $max = $type ? tool_reach(tool_tier($uid, $type)) : 1;
     $want = $reach === 'row' ? 99 : ($reach === 'three' ? 3 : 1);
@@ -460,6 +465,7 @@ function garden_area_action(int $uid, string $action, int $x, int $y, int $itemI
 function garden_batch_action(int $uid, string $action, array $squares, array $queue): array
 {
     if (!in_array($action, ['plant', 'soil', 'mulch', 'till', 'water', 'harvest', 'weed', 'dig', 'sheet'], true)) return [false, ['Unknown action.']];
+    if (g5_on()) return g5_old_action($uid, $action, g5_queue_pairs($squares, $queue));
     $needsItem = in_array($action, ['plant', 'soil', 'mulch', 'sheet'], true);   // v0.7.63: sheet mulch too
     if ($needsItem && !$queue) return [false, ['Pick something to use first.']];
     $done = 0;
@@ -543,6 +549,7 @@ function garden_batch_action(int $uid, string $action, array $squares, array $qu
  */
 function garden_claim_free_water(array $u, int $uid, array $tiles, array $plants): array
 {
+    if (g5_on()) return [false, false];   // rework: water never costs anything
     $thirsty = 0;
     foreach ($tiles as $row) foreach ($row as $t) if ($t['plant_id'] && isset($plants[(int)$t['plant_id']]) && tile_info($t, $plants[(int)$t['plant_id']])['thirsty']) $thirsty++;
     if (!$thirsty) return [false, false];
@@ -722,7 +729,7 @@ function garden_replant_beds(int $uid, int $plotId): array
         $pl = $plants[(int)$r['mem_plant']] ??= q_one('SELECT * FROM plants WHERE id = ?', [(int)$r['mem_plant']]);
         if (!$pl) continue;
         if ((int)$r['tilled'] === 1) $need = false;
-        elseif ($r['method'] !== 'notill') $need = true;
+        elseif ($r['method'] !== 'notill' && !g5_on()) $need = true;
         else continue;   // a no-till bed is never tilled for you
         $out[] = [$r, $pl, $need];
     }
@@ -733,6 +740,7 @@ function garden_replant_beds(int $uid, int $plotId): array
 function garden_replant_cost(int $uid, array $beds): int
 {
     $c = 0;
+    if (g5_on()) return g5_plant_energy($uid, count($beds));
     foreach ($beds as [, , $need]) $c += action_cost($uid, 'plant') + ($need ? action_cost($uid, 'till') : 0);
     return $c;
 }
@@ -750,6 +758,10 @@ function garden_replant_all(int $uid): array
     refresh_energy($u);
     $beds = garden_replant_beds($uid, $plotId);
     if (!$beds) return [false, ['No emptied beds remember a crop to put back.']];
+    if (g5_on()) {
+        $pairs = g5_same_again($uid, array_combine(array_map(fn($b) => $b[0]['x'] . '-' . $b[0]['y'], $beds), array_map(fn($b) => (int)$b[1]['id'], $beds)));
+        return $pairs ? g5_old_action($uid, 'plant', $pairs) : [false, ['You have no seeds left for these beds.']];
+    }
     $planted = [];   // plant name => count
     $tilled = 0;
     $skip = [];      // reason => count
@@ -799,6 +811,11 @@ function garden_replant_all(int $uid): array
 function perennial_life(array $t, array $p): ?array
 {
     if (!(int)$p['perennial'] || $p['kind'] === 'cover' || empty($t['planted_at'])) return null;
+    if (g5_on() && !empty($t['plot_id'])) {   // rework: a fixed number of game days, no smaller harvests for age
+        $life = g5_life($t);
+        $age = intdiv(max(0, gclock_plot_now((int)$t['plot_id']) - ts($t['planted_at'])), 86400);
+        return [$age, $life, 100, max(0, $life - $age), $age >= $life];
+    }
     $life = (int)setting(in_array($p['kind'], ['tree', 'nut'], true) ? 'life_tree_days' : ($p['kind'] === 'fruit' ? 'life_fruit_days' : 'life_other_days'));
     if (!empty($t['plot_id']) && garden_mods((int)$t['plot_id'])['greenhouse'] >= 3) $life = (int)round($life * 1.25);   // v0.7.96: greenhouse level 3
     $life = max(1, $life);
@@ -895,6 +912,7 @@ function garden_ready_count(int $plotId): int
 function tile_grow(array $t, ?array $p, ?int $at = null): array
 {
     if (!$t['plant_id'] || !$p) return $t;
+    if (g5_on()) return g5_grow($t, $p);
     if (gclock_on()) return gclock_tile_grow($t, $p);   // sleep-days: growth counts finished game-days, not minutes
     $at ??= time();   // a hired helper replays growth up to each of their visits
     $from = ts($t['growth_updated_at']) ?: ts($t['planted_at']);
@@ -969,6 +987,7 @@ function growth_sig(array $t): array
 
 function tile_info(array $t, array $p): array
 {
+    if (g5_on()) return g5_info($t, $p);
     $need = max(1, (int)$p['grow_minutes'] * 60);
     $progress = min(1, (int)$t['growth_seconds'] / $need);
     $wetUntil = $t['last_watered'] ? ts($t['last_watered']) + water_seconds($t, $p) : 0;
@@ -1096,6 +1115,7 @@ function load_plot(int $uid, bool $helperDone = false, ?int $visitPlot = null): 
 {
     $plotId = $visitPlot ?? active_plot_id($uid);
     $ownerRow = q_one('SELECT * FROM users WHERE id = ?', [$visitPlot ? (int)q_val('SELECT user_id FROM plots WHERE id = ?', [$visitPlot]) : $uid]) ?: [];   // v0.9.1: perks follow the garden owner
+    if (g5_on()) return g5_load_plot((int)$plotId, (int)($ownerRow['id'] ?? $uid));
     if ($visitPlot) $helperDone = true;
     if ($plotId) yard_sync((int)$plotId);   // every bed square and building has a spot in the yard (v0.7.32)
     $plot = q_one('SELECT * FROM plots WHERE id = ?', [$plotId]);
@@ -1230,6 +1250,7 @@ function npk_text(array $npk): string
 function garden_action(int $uid, string $action, int $x, int $y, int $itemId = 0): array
 {
     if (!isset(ENERGY_COST[$action])) return [false, ['Unknown action.']];
+    if (g5_on()) return g5_old_action($uid, $action, [[$x . '-' . $y, $itemId]]);
     $t = q_one('SELECT * FROM plot_tiles WHERE plot_id = ? AND user_id = ? AND x = ? AND y = ?', [active_plot_id($uid), $uid, $x, $y]);
     if (!$t) return [false, ['That square isn’t part of your plot.']];
     $u = q_one('SELECT * FROM users WHERE id = ?', [$uid]);
@@ -1511,6 +1532,7 @@ function neighbours(int $plotId, int $x, int $y): array
 /** $helper = the hired helper's name when they pick it: they keep a share, and the owner gets less XP. */
 function do_harvest(array $u, array $t, array $p, ?string $helper = null, int $cutTo = 0, bool $pal = false): array
 {
+    if (g5_on()) return g5_old_harvest($u, $t, $p, $helper);
     $uid = (int)$u['id'];
     $msgs = [];
     $isCover = $p['kind'] === 'cover';
@@ -1766,6 +1788,10 @@ function bed_add_cost(array $plot, ?int $n = null): array
 function expand_plot(int $uid): array
 {
     $plotId = active_plot_id($uid);
+    if (g5_on()) {   // rework: new beds come from under the rubble
+        $r = g5_clear($uid, []);
+        return [$r['ok'], implode(' ', array_column($r['msgs'], 'text'))];
+    }
     $plot = $plotId ? q_one('SELECT * FROM plots WHERE id = ? AND user_id = ?', [$plotId, $uid]) : null;
     if (!$plot) return [false, 'That isn’t your garden.'];
     yard_sync($plotId);

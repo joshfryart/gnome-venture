@@ -12,6 +12,7 @@ declare(strict_types=1);
  * rotation). Everything sent from the designer is checked again here: nothing from the browser is trusted.
  */
 
+require_once __DIR__ . '/garden5.php';
 require_once __DIR__ . '/gardens.php';
 require_once __DIR__ . '/items.php';   // v0.9.8: art_path / item_pic
 require_once __DIR__ . '/sinks.php';   // v0.9.7: skins, signs, curios
@@ -27,6 +28,9 @@ const YARD_BUILDINGS = [
     'butterfly_bush' => [1, 1, 'bush'], 'snail_jar' => [1, 1, ''],   // v1.4.0
 ];
 
+/** Footprints in the reworked garden (garden5.php); a building not named here takes one cell. */
+const YARD_FOOT5 = ['kitchen' => [3, 2], 'greenhouse' => [2, 2], 'tool_shed' => [2, 1], 'tailor' => [2, 1], 'root_cellar' => [2, 1], 'frog_pond' => [2, 1], 'tortoise_run' => [2, 1], 'quail_coop' => [2, 1]];
+
 // What each bonus does, and how far it reaches (squares, counting diagonals)
 const YARD_BONUSES = [
     'hive'   => ['🐝', 'Beehive', 2, 'Beds within 2 squares get a bigger pollinator chance.'],
@@ -38,6 +42,19 @@ const YARD_BONUSES = [
     'lodge'  => ['🐞', 'Ladybird Lodge', 2, 'Ladybirds keep aphids off beds within 2 squares (once someone lives there).'],
     'pond'   => ['🐸', 'Frog Pond', 3, 'Frogs keep slugs, snails and gnats off beds within 3 squares (once someone lives there).'],
     'bush'   => ['🦋', 'Butterfly Bush', 2, 'Flowers within 2 squares sometimes give an extra stem at harvest (once a butterfly lives there).'],   // v1.4.0
+];
+
+/** The same bonuses in the reworked garden, inside one plot. */
+const G5_BONUS_WORDS = [
+    'hive'   => 'Beds within 2 cells share their good neighbours at the corners too.',
+    'barrel' => 'Every bed in its plot stays wet for 3 sleeps.',
+    'shade'  => 'Beds next to it stay wet one sleep longer.',
+    'hedge'  => 'No pests on the beds next to it.',
+    'birds'  => 'No pests on beds within 2 cells: the birds see to that.',
+    'path'   => 'Crops of the Rainroot give 1 more beside it.',
+    'lodge'  => 'No pests on beds within 2 cells, once a ladybird lives there.',
+    'pond'   => 'No pests on beds within 3 cells, once a frog lives there.',
+    'bush'   => 'Flowers within 2 cells give 1 more, once a butterfly lives there.',
 ];
 
 const DECOR_TYPES = ['path' => 'Paths', 'fence' => 'Fences & walls', 'hedge' => 'Hedges', 'tree' => 'Trees',
@@ -153,6 +170,7 @@ function decor_owned(int $uid): array
 /** [width, height] of a garden's yard: the beds plus room around them, plus any extensions bought. */
 function yard_size(array $plot): array
 {
+    if (g5_on() && g5_is_set($plot)) return [(int)$plot['width'], G5_CELLS];
     return [min(YARD_MAX_SIDE, max(10, (int)$plot['width'] + 6) + (int)($plot['yard_xw'] ?? 0)),
             min(YARD_MAX_SIDE, max(8, (int)$plot['height'] + 4) + (int)($plot['yard_xh'] ?? 0))];
 }
@@ -222,6 +240,7 @@ function yard_free_spot(array $grid, int $yw, int $yh, int $w, int $h, ?array $p
  */
 function yard_sync(int $plotId): void
 {
+    if (g5_on()) return;   // rework: g5_ready() looks after the layout
     static $done = [];
     if (isset($done[$plotId])) return;
     $done[$plotId] = true;
@@ -312,9 +331,11 @@ function yard_objects(int $plotId): array
     foreach (q('SELECT o.*, i.name AS item_name, i.slug AS item_slug, i.effects, i.image AS item_image FROM garden_objects o
                 LEFT JOIN items i ON i.id = o.item_id WHERE o.plot_id = ? ORDER BY o.id', [$plotId])->fetchAll() as $o) {
         if ($o['kind'] === 'building') {
-            if (!isset(BUILDINGS[$o['ref']])) continue;
+            $def = BUILDINGS[$o['ref']] ?? ($o['ref'] === 'well' ? G5_WELL : null);
+            if (!$def) continue;
             [$bw, $bh, $bonus] = YARD_BUILDINGS[$o['ref']] ?? [1, 1, ''];
-            $o += ['name' => BUILDINGS[$o['ref']][0], 'icon' => BUILDINGS[$o['ref']][1], 'type' => 'building', 'look' => $o['ref'],
+            if (g5_on()) [$bw, $bh] = g5_footprint((string)$o['ref']);
+            $o += ['name' => $def[0], 'icon' => $def[1], 'type' => 'building', 'look' => $o['ref'],
                 'bonus' => $bonus, 'appeal' => 2, 'bw' => $bw, 'bh' => $bh, 'skin' => $skins[$o['ref']] ?? ''];
         } else {
             $def = decor_def($o) ?? ['type' => 'ornament', 'w' => 1, 'h' => 1, 'icon' => '❔', 'appeal' => 0, 'bonus' => ''];
@@ -339,6 +360,7 @@ function yard_reach(int $x, int $y, array $o): int
 function yard_bonus_map(int $plotId): array
 {
     static $cache = [];
+    if (g5_on()) $cache = [];   // rework: things move while the page is open
     if (isset($cache[$plotId])) return $cache[$plotId];
     $sources = [];
     foreach (q('SELECT o.*, i.effects FROM garden_objects o LEFT JOIN items i ON i.id = o.item_id WHERE o.plot_id = ? AND o.x >= 0', [$plotId])->fetchAll() as $o) {
@@ -349,6 +371,7 @@ function yard_bonus_map(int $plotId): array
     if ($sources) {
         foreach (q('SELECT yx, yy FROM plot_tiles WHERE plot_id = ? AND yx IS NOT NULL', [$plotId])->fetchAll() as $t) {
             foreach ($sources as [$bonus, $o]) {
+                if (g5_on() && g5_plot_of((int)$t['yx']) !== g5_plot_of((int)$o['x'])) continue;   // rework: inside a plot only
                 if (yard_reach((int)$t['yx'], (int)$t['yy'], $o) <= YARD_BONUSES[$bonus][2]) $map[$t['yx'] . ',' . $t['yy']][$bonus] = true;
             }
         }
@@ -872,7 +895,7 @@ function yard_save(array $u, int $plotId, string $json): array
         $k = $tx . '_' . $ty;
         if (!isset($tiles[$k]) || isset($tileMoves[$k])) return [false, 'Couldn’t read that layout. Nothing was changed.'];
         if ($x === (int)$tiles[$k]['yx'] && $y === (int)$tiles[$k]['yy']) continue;
-        if ($tiles[$k]['plant_id']) return [false, 'A bed with something growing in it can’t be moved. Harvest or dig it up first.'];
+        if ($tiles[$k]['plant_id'] && !g5_on()) return [false, 'A bed with something growing in it can’t be moved. Harvest or dig it up first.'];
         $tileMoves[$k] = [$x, $y];
     }
     foreach ($tiles as $k => $t) {
@@ -903,7 +926,7 @@ function yard_save(array $u, int $plotId, string $json): array
             q('UPDATE garden_objects SET x = ?, y = ?, w = ?, h = ?, rot = ?, shape = ? WHERE id = ? AND plot_id = ?', [$x, $y, $w, $h, $rot, $shape, $id, $plotId]);
         }
         foreach ($tileMoves as $k => [$x, $y]) {
-            if (q('UPDATE plot_tiles SET yx = ?, yy = ? WHERE id = ? AND plant_id IS NULL', [$x, $y, $tiles[$k]['id']])->rowCount() !== 1) {
+            if (q('UPDATE plot_tiles SET yx = ?, yy = ? WHERE id = ?' . (g5_on() ? '' : ' AND plant_id IS NULL'), [$x, $y, $tiles[$k]['id']])->rowCount() !== 1) {
                 throw new RuntimeException('Something was planted in a bed you moved. Reload the page and try again.');
             }
         }
@@ -914,6 +937,7 @@ function yard_save(array $u, int $plotId, string $json): array
     }
     $appeal = yard_appeal($plotId);
     q('UPDATE plots SET appeal = ? WHERE id = ?', [$appeal, $plotId]);
+    if (g5_on()) g5_rename_beds($plotId);
     if ($before !== yard_snapshot($plotId)) yard_history_push($plotId, $before);   // v0.9.5: undo remembers what it looked like
     $bits = array_filter([count($new) ? count($new) . ' placed' : '', count($away) ? count($away) . ' put away' : '',
         count($tileMoves) ? count($tileMoves) . ' bed square' . (count($tileMoves) === 1 ? '' : 's') . ' moved' : '']);
@@ -932,6 +956,7 @@ function yard_clean_shape($shape, string $family): ?string
 /** The whole layout as JSON: every object's spot and shape, and where each bed square sits. */
 function yard_snapshot(int $plotId): string
 {
+    if (g5_on()) return g5_snapshot($plotId);
     $o = q('SELECT id, kind, ref, item_id, x, y, w, h, rot, shape FROM garden_objects WHERE plot_id = ? ORDER BY id', [$plotId])->fetchAll(PDO::FETCH_NUM);
     $t = q('SELECT x, y, yx, yy FROM plot_tiles WHERE plot_id = ? ORDER BY y, x', [$plotId])->fetchAll(PDO::FETCH_NUM);
     return json_encode(['o' => $o, 't' => $t]);
@@ -958,6 +983,7 @@ function yard_history_count(int $plotId): int
 function yard_undo(array $u, int $plotId): array
 {
     $uid = (int)$u['id'];
+    if (g5_on()) { $r = g5_undo($uid); return [$r['ok'], implode(' ', array_column($r['msgs'], 'text'))]; }
     $plot = q_one('SELECT * FROM plots WHERE id = ? AND user_id = ?', [$plotId, $uid]);
     if (!$plot) return [false, 'That isn’t your garden.'];
     if (rate_limited('yard:' . $uid, 40, 10)) return [false, 'That’s a lot of saving! Wait a few minutes and try again.'];
@@ -1046,6 +1072,7 @@ function yard_undo(array $u, int $plotId): array
 /** Buy one more column or row of yard. */
 function yard_extend(array $u, int $plotId, string $dir): array
 {
+    if (g5_on()) return [false, 'New plots open when a lamp is lit.'];
     $plot = q_one('SELECT * FROM plots WHERE id = ? AND user_id = ?', [$plotId, $u['id']]);
     if (!$plot || !in_array($dir, ['w', 'h'], true)) return [false, 'That isn’t your garden.'];
     [$yw, $yh] = yard_size($plot);

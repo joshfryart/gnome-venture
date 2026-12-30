@@ -330,6 +330,7 @@ function pest_counter_here(array $t, array $d, array $ctx, string $date): string
  */
 function garden_pest_pass(array $plot, array &$tiles, array $plants): array
 {
+    if (g5_on()) return [];   // rework: g5_morning() brings them
     $msgs = [];
     if (setting('pests_on') === '0' || !gfx_on() || !pest_defs()) return $msgs;
     if ((int)$plot['garden_level'] < (int)setting('pest_min_garden_level')) return $msgs;
@@ -419,7 +420,7 @@ function pest_pick(int $uid, int $x, int $y): array
     if (!$t) return [false, ['That square isn’t part of your plot.']];
     if (empty($t['pest']) || empty($t['plant_id'])) return [false, ['No pests here.']];
     $d = pest_defs()[(string)$t['pest']] ?? null;
-    $cost = max(0, (int)setting('pest_pick_energy'));
+    $cost = g5_on() ? 0 : max(0, (int)setting('pest_pick_energy'));   // rework: picking is free
     // v1.0.0: take the pest off first (a conditional update), so two quick taps can't both spend the energy
     $took = db_tx(function () use ($t, $uid, $cost): bool {
         if (q('UPDATE plot_tiles SET pest = NULL, pest_at = NULL, pest_check = ? WHERE id = ? AND pest IS NOT NULL', [gclock_plot_date((int)$t['plot_id']), $t['id']])->rowCount() !== 1) { db()->rollBack(); return false; }
@@ -499,7 +500,7 @@ function tile_fx_html(array $t, array $p, array $plants = []): string
     if (!empty($t['pest'])) {
         $d = pest_defs()[(string)$t['pest']] ?? null;
         if ($d) {
-            $cost = max(0, (int)setting('pest_pick_energy'));
+            $cost = g5_on() ? 0 : max(0, (int)setting('pest_pick_energy'));
             $h .= '<div class="pesthelp"><p class="help">' . e($d['icon'] . ' ' . $d['name']) . ' are slowing this bed by ' . (int)setting('pest_slow_pct') . '%. ' . e($d['hint']) . '</p>'
                 . '<form method="post" class="inline">' . csrf_field() . '<input type="hidden" name="do" value="pick"><input type="hidden" name="x" value="' . (int)$t['x'] . '"><input type="hidden" name="y" value="' . (int)$t['y'] . '">'
                 . '<button class="btn act">🧤 Pick them off' . ($cost ? ' <span class="cost">⚡' . $cost . '</span>' : '') . '</button></form></div>';
