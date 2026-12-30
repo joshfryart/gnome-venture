@@ -8,8 +8,8 @@
 kettle-mint-tea|Mint Tea|mint|The plainest cup in the Hollow, and none the worse for it.
 kettle-meadowsweet-tea|Meadowsweet Tea|meadowsweet|Smells of hay meadows after rain.
 kettle-desert-sage-tea|Desert Sage Tea|desert-sage|A dry, clear cup for long thinking.
-oswego-tea|Oswego Tea|bee-balm|Bee balm, brewed the old way.
-moroccan-mint|Moroccan Mint|tea,mint,cane-syrup|Poured from a height, very sweet.
+oswego-tea|Bee Balm Tea|bee-balm|Bee balm, brewed the old way.
+moroccan-mint|High-Pour Mint|tea,mint,cane-syrup|Poured from a height, very sweet.
 masala-chai|Masala Chai|tea,cinnamon,ginger|Spice first, leaf second.
 milk-chai|Milk Chai|tea,cinnamon,ginger,goat-milk|Chai gone soft and creamy.
 honey-lemon-tea|Honey Lemon Tea|tea,lemon,garden-honey|For a scratchy throat and a slow morning.
