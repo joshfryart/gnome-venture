@@ -94,7 +94,7 @@
 /* The first 30 minutes (includes/tour5.php): the plank #w5strip. It rings the first thing of data-targets that can be tapped, finds a place on the page where it covers nothing,
    and asks the server for the next line when something happened without a new page (the garden, a card, a swap). */
 (function () {
-  var hl = null, t = 0, asking = false, again = false, seen = null, tapped = false;
+  var hl = null, t = 0, asking = false, again = false, seen = null, tapped = false, docked = false;   // tapped = look whether the ring can be seen, docked = the menu has come
   function strip() { return document.getElementById('w5strip'); }
   function shown(el) {
     if (!el || !el.getClientRects().length || el.disabled) return false;
@@ -222,8 +222,8 @@
     if (first) keep();
   }
   function keep() { try { localStorage.setItem('gvTiles', JSON.stringify(seen)); } catch (e) {} }
-  ['gv:swapped', 'gv:garden', 'gv:dockdrawn', 'gv:mended'].forEach(function (n) { document.addEventListener(n, function () { soon(90); if (n === 'gv:dockdrawn') sparkle(); }); });
-  addEventListener('resize', function () { soon(150); });
+  ['gv:swapped', 'gv:garden', 'gv:dockdrawn', 'gv:mended'].forEach(function (n) { document.addEventListener(n, function () { soon(90); if (n === 'gv:dockdrawn') { if (!docked) tapped = docked = true; sparkle(); } }); });
+  addEventListener('resize', function () { tapped = true; soon(150); });
   document.addEventListener('click', function () { soon(350); setTimeout(function () { tapped = true; aim(); }, 900); });
   document.addEventListener('scroll', function () { soon(200); }, true);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { soon(60); setTimeout(aim, 700); sparkle(); }); else { soon(60); setTimeout(aim, 700); sparkle(); }
