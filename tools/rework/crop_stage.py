@@ -7,6 +7,7 @@ import os, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from crop_paint import *
 
+SAGE = ramp('2a6a58 3c8a68 5aa87c 82c494 b0e0b0 dcf4c8')   # blue-green that still shows on wet earth
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DATA = os.path.join(REPO, 'game/includes/data')
 OUT = os.path.join(REPO, 'game/assets/img/ph')
@@ -23,7 +24,7 @@ CROPS = {
     'taro': ('plant', {'k': 36}), 'white-clover': ('clover', {}), 'pineapple': ('pineapple', {}),
     # roots: leaves above, a shoulder of the root showing when ripe
     'radish': ('root', {'part': (.4, .64), 'w': 16, 'h': 20, 'top': 'lobe'}), 'beet': ('root', {'part': (.4, .82), 'w': 16, 'h': 20, 'top': 'lobe', 'p': GREEN}), 'carrot': ('root', {'part': (.5, .84), 'w': 13, 'r': 42, 'top': 'frond', 'h': 21}),
-    'onion': ('root', {'part': (.28, .86), 'w': 17, 'top': 'blade', 'h': 20}), 'garlic': ('root', {'part': (.28, .86), 'w': 17, 'top': 'blade', 'h': 20, 'p': GREEN}), 'leek': ('root', {'part': (.45, .88), 'w': 8, 'r': 42, 'top': 'blade', 'h': 24, 'p': BLUE}),
+    'onion': ('root', {'part': (.28, .86), 'w': 17, 'top': 'blade', 'h': 20}), 'garlic': ('root', {'part': (.28, .86), 'w': 17, 'top': 'blade', 'h': 20, 'p': GREEN}), 'leek': ('root', {'part': (.45, .88), 'w': 8, 'r': 42, 'top': 'blade', 'h': 24, 'p': SAGE}),
     'daikon': ('root', {'part': (.4, .75), 'w': 12, 'h': 20, 'top': 'lobe'}),
     # leafy tops with the tuber lying at the foot
     'potato': ('tuber', {}), 'sweet-potato': ('tuber', {'leaf': 'heart', 'low': 1, 'p': LEAF}), 'yam': ('tuber', {'leaf': 'heart', 'low': 1}), 'kava': ('tuber', {'leaf': 'heart', 'p': LEAF}), 'ginger': ('tuber', {'leaf': 'blade', 'p': LEAF}),
@@ -92,9 +93,9 @@ def sprout(cv, o, xs=((18, 40), (45, 41), (32, 57)), tall=0):
     """Stage 1: three seedlings in the furrows."""
     for n, (x, y) in enumerate(xs):
         soilfoot(cv, [x], y, 6)
-        stem(cv, [(x, y), (x + (n - 1), y - 7 - tall)], 1.1, STALK)
+        stem(cv, [(x, y), (x + (n - 1), y - 7 - tall)], 1.2, STALK)
         p = o.get('p', LEAF)
-        for d in (-1, 1): leaf(cv, [(x, y - 6 - tall), (x + d * 4, y - 12 - tall), (x + d * 9, y - 10 - tall)], 3, p, 'oval', seed=n * 3 + d)
+        for d in (-1, 1): leaf(cv, [(x, y - 6 - tall), (x + d * 5, y - 14 - tall), (x + d * 11, y - 11 - tall)], 3.8, p, 'oval', seed=n * 3 + d)
         if tall: leaf(cv, [(x, y - 7), (x + 1, y - 12), (x + 1, y - 18)], 2, p, 'lance', seed=n)
     return cv
 
@@ -130,14 +131,14 @@ def root(cv, st, o):
     body = size(trim(im[int(im.shape[0] * a):int(im.shape[0] * b)]), o['w'])
     if st == 3: body = size(body, o['w'] * .6)
     p = o.get('p', LEAF)
-    k = {2: .8, 3: 1, 4: 1}[st]
+    k = {2: .95 if top == 'blade' else .8, 3: 1, 4: 1}[st]
     for n, (x, y) in enumerate(TRIO):
         y1 = y - (0 if st == 2 else body.shape[0] - 3)
         h = o.get('h', 17) * k
         for i, d in enumerate((-3, 3, -2, 2, -1, 1, 0) if top == 'blade' else (-2.6, 2.6, -1.3, 1.3, 0)):
             tip = (x + d * (4.2 if top == 'blade' else 5.2) * k, y1 - h * (1 - abs(d) * (.16 if top == 'blade' else .24)))
             if top == 'blade' and i in (0, 1): continue
-            leaf(cv, [(x + d * .5, y1), (x + d * (2 if top == 'blade' else 3) * k, y1 - h * (.7 if top == 'blade' else .62)), tip], {'blade': 2.1, 'lance': 3, 'frond': 2.7, 'lobe': 3}[top] * (.75 + .25 * k), BLUE if top == 'blade' and i % 2 else p, top, top != 'frond', seed=n * 9 + i)
+            leaf(cv, [(x + d * .5, y1), (x + d * (2 if top == 'blade' else 3) * k, y1 - h * (.7 if top == 'blade' else .62)), tip], {'blade': 2.1, 'lance': 3, 'frond': 2.7, 'lobe': 3}[top] * (.75 + .25 * k), SAGE if top == 'blade' and i % 2 else p, top, top != 'frond', seed=n * 9 + i)
         if st > 2: put(cv, body, x, y + 1, 'foot')
         soilfoot(cv, [x], y + 1, 8)
     return cv
@@ -433,7 +434,7 @@ def sunflower(cv, st, o):
     if st == 1: return sprout(cv, o, tall=2)
     im = o['icon'][:int(o['icon'].shape[0] * .7)]
     for x, y, h in ((16, 42, 24), (48, 42, 24), (32, 60, 34)):
-        k = {2: .55, 3: .9, 4: 1}[st]
+        k = {2: .72, 3: .95, 4: 1}[st]
         h *= k
         soilfoot(cv, [x], y, 7)
         stem(cv, [(x, y), (x + 1, y - h)], 1.5, STALK)
@@ -486,12 +487,12 @@ def clover(cv, st, o):
 def pineapple(cv, st, o):
     for x, y in ((17, 41), (47, 41), (32, 60)):
         soilfoot(cv, [x], y, 9)
-        k = {1: .5, 2: .75, 3: 1, 4: 1}[st]
-        for i, a in enumerate((12, 168, 35, 145, 60, 120, 90)): frond(cv, x, y, a, 17 * k, BLUE, 2.2, .1, i, 'blade')
+        k = {1: .72, 2: .9, 3: 1, 4: 1}[st]
+        for i, a in enumerate((12, 168, 35, 145, 60, 120, 90)): frond(cv, x, y, a, 17 * k, SAGE, 2.6, .1, i, 'blade')
         if st == 3: put(cv, greener(size(o['icon'], h=17), .9), x, y - 8, 'foot')
         if st == 4: put(cv, size(o['icon'], h=31 if y > 50 else 27), x, y - 3, 'foot')
         if st > 2:
-            for i, a in enumerate((25, 155)): frond(cv, x, y, a, 14, BLUE, 2.2, .1, i, 'blade')
+            for i, a in enumerate((25, 155)): frond(cv, x, y, a, 14, SAGE, 2.4, .1, i, 'blade')
     return cv
 
 
@@ -527,7 +528,7 @@ def flower(cv, st, o):
         spots = ((20, 23), (43, 21), (32, 35), (13, 41), (51, 40), (24, 50), (42, 52), (32, 11))
         for x, y in spots: put(cv, size(o['head'], 16, 17), x, y) if st == 4 else bud(cv, x, y, o['tint'])
         return cv
-    k = {2: .55, 3: .9, 4: 1}[st]
+    k = {2: .72, 3: .95, 4: 1}[st]
     for n, (x, y, h, lean) in enumerate(((15, 41, 23, -2), (49, 41, 23, 2), (32, 40, 29, 0), (22, 60, 25, -2), (43, 60, 27, 2))):
         h *= k
         soilfoot(cv, [x], y, 7)
