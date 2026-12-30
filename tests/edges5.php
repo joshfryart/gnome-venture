@@ -35,7 +35,7 @@ $beds = array_values(array_filter(g5_state($uid)['tiles'], fn($t) => $t['state']
 foreach ([1, 2, 3] as $_) game_sleep($uid);   // the first three days have their own weather
 rw_app_user($uid); g5_forget();
 $r = g5_tend($uid, 'plant', array_map(fn($t) => $t['x'] . '-' . $t['y'], $beds), $seed);
-for ($i = 0; $i < 4 && !($n = g5_dry_count($uid)); $i++) { game_sleep($uid); rw_app_user($uid); g5_forget(); }   // a rainy day waters by itself
+q('UPDATE plot_tiles SET water_day = NULL'); g5_forget(); $n = g5_dry_count($uid);
 $b = $get('/gnome.php?thing=bed');
 ok("$n dry beds: the bed offers to water first", $r['ok'] && $n > 0 && str_contains($b, 'Water and sleep'));
 $own = fn() => (int)q_val('SELECT SUM(owed_days) FROM plot_tiles WHERE plot_id = ?', [(int)active_plot_id($uid)]);
