@@ -598,15 +598,25 @@ function repair_block(array $u, array $r, array $lm, int $stage, array $def, int
 function repair_great_of(int $uid, int $repairId): ?array
 {
     if (!mend_on()) return null;
-    $r = q_one('SELECT r.*, m.name, m.location_id FROM landmark_repairs r JOIN landmarks m ON m.id = r.landmark_id WHERE r.id = ? AND r.user_id = ? AND r.done_at IS NULL AND r.dropped_at IS NULL', [$repairId, $uid]);
+    $r = q_one('SELECT r.*, m.name, m.location_id, m.region_id FROM landmark_repairs r JOIN landmarks m ON m.id = r.landmark_id WHERE r.id = ? AND r.user_id = ? AND r.done_at IS NULL AND r.dropped_at IS NULL', [$repairId, $uid]);
     return $r && repair_great($r) !== '' ? $r : null;
 }
 
 /** The old posts of a Great Repair go through mend_do(). */
 function repair_great_do(array $u, array $r, string $act): array
 {
-    $d = mend_do($u, (int)$r['location_id'], $act);
-    return [$d['ok'], implode(' ', array_merge($d['msgs'], array_column($d['unlocks'], 2)))];
+    $lid = (int)$r['location_id'];
+    $say = fn(array $d): string => implode(' ', array_merge($d['msgs'], array_column($d['unlocks'], 2)));
+    $jar = '';
+    $lack = min((int)$u['coins'], mend_jar_price(mend_code((int)$r['region_id'])) - mend_jar((int)$u['id'], $lid));
+    if ($lack > 0) {   // the old box has no jar button: its one button fills the jar first, then does the stage
+        $d = mend_do($u, $lid, 'jar', $lack);
+        if (!$d['ok'] || $d['step'] !== '') return [$d['ok'], $say($d)];
+        $jar = $say($d) . ' ';
+        $u = q_one('SELECT * FROM users WHERE id = ?', [(int)$u['id']]);
+    }
+    $d = mend_do($u, $lid, $act);
+    return [$d['ok'] || $jar !== '', $jar . $say($d)];
 }
 
 /** Give up an unfinished repair. Materials already handed in are not returned. Returns [ok, message]. */
@@ -643,6 +653,7 @@ function repair_box(array $u, array $repair, string $back): string
     $today = gclock_my_date();
     $workedToday = $isClear && !mend_on() && (string)($repair['prog_day'] ?? '') === $today;
     $hidden = '<input type="hidden" name="lm" value="' . (int)$repair['landmark_id'] . '"><input type="hidden" name="repair" value="' . (int)$repair['id'] . '"><input type="hidden" name="back" value="' . e($back) . '">';
+    $great = repair_great_of((int)$u['id'], (int)$repair['id']) !== null;
     $h = '<div class="rebuild repair"><h3>🔨 ' . e((string)$repair['name']) . '</h3><ol class="stages">';
     foreach ($stages as $n => $s) {
         $h .= '<li class="' . ($n < $stage ? 'done' : ($n === $stage ? 'now' : '')) . '">' . ($n < $stage ? '✅ ' : build_verb_img($s['verb'])) . e($s['name']) . '</li>';
@@ -657,6 +668,7 @@ function repair_box(array $u, array $repair, string $back): string
     $usesTools = false;   // build plans can ask for tools (lanterns, trugs, baskets): they are handed in for good
     foreach ($def['needs'] as $nd) if (($nd[0] ?? '') === 'item' && (string)q_val('SELECT category FROM items WHERE slug = ?', [(string)$nd[1]]) === 'tool') $usesTools = true;
     $h .= '</ul>' . ($usesTools ? '<p class="help">🔧 Tools you hand in are used up.</p>' : '') . '<p class="help">Each stage pays ' . repair_pay_text($repair) . '.</p>';
+    if ($great) $h .= '<p class="help">🫙 The jar on the wall: ' . number_format(mend_jar((int)$u['id'], (int)$repair['location_id'])) . ' of ' . money(mend_jar_price(mend_code((int)$repair['region_id']))) . '. It fills from your purse when you press.</p>';
     if ($isWait) {
         $left = max(0, (int)q_val('SELECT settle_day FROM landmark_repairs WHERE id = ?', [(int)$repair['id']]) + 1 - (int)q_val('SELECT game_day FROM users WHERE id = ?', [(int)$u['id']]));
         $h .= '<p class="help">⏳ Nothing to hand in: this stage finishes by itself. ' . ($left > 0 ? $left . ' more game day' . ($left === 1 ? '' : 's') . ' (sleep to let them pass).' : 'It finishes the next time you look.') . '</p>';
@@ -670,6 +682,7 @@ function repair_box(array $u, array $repair, string $back): string
         : '<form method="post" class="inline" action="' . e(url('landmark.php')) . '">' . csrf_field() . '<input type="hidden" name="do" value="repair_hand">' . $hidden
             . '<button class="btn small"' . ($ready ? '' : ' disabled') . '>' . build_verb_img($def['verb']) . 'Hand in stage ' . $stage . '</button></form> '));
     if (!$isClear && !$isWait && !$isVigil && in_array($def['verb'], ['haul', 'carry'], true)) $h .= '<a class="btn small alt" href="' . e(craft_url('building')) . '">Craft materials →</a> ';
+    if ($great) return $h . '</div>';   // never given up: it waits, jar and all
     $h .= '<form method="post" class="inline" action="' . e(url('landmark.php')) . '" data-confirm="Give up this repair? The materials you’ve handed in are not returned.">' . csrf_field() . '<input type="hidden" name="do" value="repair_drop">' . $hidden
         . '<button class="btn small alt">Give up</button></form></div>';
     return $h;

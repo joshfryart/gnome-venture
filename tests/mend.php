@@ -72,6 +72,7 @@ ok('Stock asks 4 radishes, with where', $s['steps']['stock']['needs'][0][0] === 
 $r = $do($pop, 'bring', 3);
 ok('not without radishes', !$r['ok'] && str_contains($say($r), '4 Radish'), $say($r));
 $give([['radish', 5]]);
+ok('the old card can hand over a step that needs nothing', stop_job2_state(rw_app_user($uid), $pop, 'cheer')['can_bring'] === true);
 $r = $do($pop, 'bring', 4);
 ok('Bring home first (either order)', $r['ok'] && $r['step'] === 'home' && $r['door'] !== null, $say($r));
 $r = $do($pop, 'bring');
@@ -195,6 +196,19 @@ ok('26 steps = 100%, four beats, the town is mended', mend_region_pct($uid, 'NA'
 ok('no Petals for any of it', $coins() === $c0);
 
 echo "== the older screens and posts\n";
+mend_debug_set($uid, 'CB', 19);
+$gl = $byName(R5_GREAT['CB']); $stand($gl); $morning();
+q('UPDATE users SET coins = 3740 WHERE id = ?', [$uid]);
+$box = fn(): array => array_values(array_filter(repair_list($uid), fn($x) => (int)$x['location_id'] === (int)$gl['id']))[0];
+ok('the old repair box shows the jar and no way to give up', str_contains($h = repair_box(rw_app_user($uid), $box(), 'x'), '0 of ') && !str_contains($h, 'Give up') && !repair_drop(rw_app_user($uid), (int)$box()['id'])[0]);
+$n = mend_state($uid, (int)$gl['id'])['next'];
+$give($n['needs']);
+for ($i = 0; $i < ($n['block'] ? $n['blocks'][1] : 1); $i++) {
+    if (mend_blocks_left($uid) < 1) $morning();
+    $post = $n['block'] ? 'repair_work' : 'repair_hand';
+    [$ok, $msg] = $post(rw_app_user($uid), (int)$box()['id']);
+}
+ok('...and its one button fills the jar and does the stage', $ok && mend_state($uid, (int)$gl['id'])['next']['stage'] === 2 && $coins() === 40, $msg);
 $u = rw_app_user($uid);
 $den = $loc('v-ca-1-1'); $stand($den); $morning(); $u = rw_app_user($uid);
 $st = stop_job_state($u, $den);
