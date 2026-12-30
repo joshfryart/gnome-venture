@@ -90,3 +90,123 @@
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.menubtn, #dockroot')) setTimeout(aim, 350); });   // the menu opened or closed
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', soon); else soon();
 })();
+
+/* The first 30 minutes (includes/tour5.php): the plank #w5strip. It rings the first thing of data-targets that can be tapped, finds a place on the page where it covers nothing,
+   and asks the server for the next line when something happened without a new page (the garden, a card, a swap). */
+(function () {
+  var hl = null, t = 0, asking = false, again = false, seen = null;
+  function strip() { return document.getElementById('w5strip'); }
+  function shown(el) {
+    if (!el || !el.getClientRects().length || el.disabled) return false;
+    var open = document.querySelectorAll('dialog:modal'), top = open[open.length - 1];
+    if (top && !top.contains(el)) return false;
+    var r = el.getBoundingClientRect();
+    return r.width > 4 && r.height > 4 && r.right > 0 && r.left < innerWidth && getComputedStyle(el).visibility !== 'hidden';
+  }
+  function enough(el, n) { var q = el.closest('form'); q = q && q.querySelector('.qin'); return !!q && +q.value >= n; }
+  var words = '';
+  function find(list) {
+    words = '';
+    for (var i = 0; i < list.length; i++) {
+      var all = [];
+      var one = Array.isArray(list[i]) ? list[i] : [list[i], ''];   // [selector, its own words]
+      try { all = document.querySelectorAll(one[0]); } catch (e) { continue; }
+      for (var j = 0; j < all.length; j++) if (shown(all[j]) && !(one[2] && enough(all[j], one[2]))) { words = one[1]; return all[j]; }
+    }
+    return null;
+  }
+  /* how much is under the plank here: the ringed thing counts for everything, buttons for a lot */
+  function cost(box) {
+    var r = box.getBoundingClientRect(), n = 0, x, y, el, h;
+    if (hl) { h = hl.getBoundingClientRect(); if (h.left < r.right + 8 && h.right > r.left - 8 && h.top < r.bottom + 8 && h.bottom > r.top - 8) n += 1000; }
+    box.style.visibility = 'hidden';
+    for (x = 0; x < 7; x++) for (y = 0; y < 3; y++) {
+      el = document.elementFromPoint(r.left + 4 + (r.width - 8) * x / 6, r.top + 4 + (r.height - 8) * y / 2);
+      if (el && el.closest('a,button,input,select,textarea,label,[role=button],.bed')) n += 3;
+      else if (el && !el.closest('canvas,svg,img') && el.childElementCount === 0 && el.textContent.trim()) n += 1;
+    }
+    box.style.visibility = '';
+    return n;
+  }
+  function settle(box) {
+    var best = '', low = 1e9;
+    ['', 'w5-low', 'w5-r', 'w5-r w5-low', 'w5-l', 'w5-l w5-low'].forEach(function (c, i) {
+      box.classList.remove('w5-low', 'w5-r', 'w5-l');
+      if (c) c.split(' ').forEach(function (k) { box.classList.add(k); });
+      var n = cost(box) + i * 0.1;
+      if (n < low) { low = n; best = c; }
+    });
+    box.classList.remove('w5-low', 'w5-r', 'w5-l');
+    if (best) best.split(' ').forEach(function (k) { box.classList.add(k); });
+  }
+  function aim() {
+    var box = strip(), list = [], el;
+    if (hl && !hl.isConnected) hl = null;
+    if (!box) { if (hl) hl.classList.remove('w5hl'); hl = null; return; }
+    var fight = document.querySelector('#pfight, .pfboard, .pfdlg[open], .mendfx');
+    var card = document.querySelector('.acts [data-done]');   // the garden's Morning round is up: read it first
+    box.classList.toggle('w5-hide', !!(fight && fight.getClientRects().length || card && shown(card)));
+    try { list = JSON.parse(box.getAttribute('data-targets') || '[]'); } catch (e) { list = []; }
+    el = card && shown(card) ? card : box.classList.contains('w5-here') ? find(list) || find(['dialog:modal [data-pop-close]', 'dialog:modal .sheetx']) : null;   // something else is open: close it first
+    var line = box.querySelector('.w5-t');
+    if (line && el) { if (!line.dataset.w) line.dataset.w = line.textContent; var say = words || line.dataset.w; if (line.textContent !== say) line.textContent = say; }
+    if (el !== hl) { if (hl) hl.classList.remove('w5hl'); hl = el; if (hl) { hl.classList.add('w5hl'); var r = hl.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight - 4) hl.scrollIntoView({ block: 'center' }); } }
+    else if (hl && !hl.classList.contains('w5hl')) hl.classList.add('w5hl');
+    box.classList.toggle('w5-lost', !hl && box.classList.contains('w5-here'));
+    if (!hl && /strip=adventure/.test(box.getAttribute('data-src') || '')) box.classList.add('w5-hide');   // the road is asking something: 'Go' would only load it again
+    settle(box);
+  }
+  function soon(ms) { clearTimeout(t); t = setTimeout(aim, ms || 80); }
+  /* the next picture comes by itself, once what just happened has been seen */
+  function turn() {
+    setTimeout(function () {
+      var b = strip();
+      if (!b || !b.classList.contains('w5-scene') || document.hidden) return;
+      if (document.querySelector('dialog:modal')) return;   // the page after this dialog leads on
+      if (b.classList.contains('w5-hide')) { turn(); return; }   // the Morning round is still being read
+      location.assign(b.querySelector('.w5-go').href);
+    }, 1500);
+  }
+  function ask() {
+    var box = strip();
+    if (!box) return;
+    if (asking) { again = true; return; }
+    asking = true;
+    fetch0(box.getAttribute('data-src'), { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.text() : null; }).then(function (h) {
+      asking = false;
+      var now = strip(), d = document.createElement('div'), nu;
+      if (h !== null && now) {
+        d.innerHTML = h; nu = d.querySelector('#w5strip');
+        if (!nu) now.remove();
+        else if (nu.getAttribute('data-k') !== now.getAttribute('data-k')) { now.replaceWith(nu); if (nu.classList.contains('w5-scene')) turn(); }
+      }
+      if (again) { again = false; ask(); }
+      soon(60);
+    }, function () { asking = false; });
+  }
+  var fetch0 = window.fetch.bind(window), later = 0;
+  window.fetch = function (a, o) {   /* anything the page sent may have finished the step */
+    var p = fetch0(a, o);
+    if (o && String(o.method || '').toUpperCase() === 'POST' && strip()) p.then(function () { clearTimeout(later); later = setTimeout(ask, 250); }, function () {});
+    return p;
+  };
+  /* a menu tile that was not there before sparkles until it is tapped */
+  function sparkle() {
+    var root = document.getElementById('dockroot');
+    if (!root) return;
+    if (!seen) { try { seen = JSON.parse(localStorage.getItem('gvTiles') || 'null'); } catch (e) { seen = null; } }
+    var first = !seen; if (first) seen = {};
+    root.querySelectorAll('a[href]').forEach(function (a) {
+      var k = a.getAttribute('href').split('/').pop();
+      if (first) seen[k] = 1;
+      else if (!seen[k]) { a.classList.add('w5new'); a.addEventListener('click', function () { seen[k] = 1; keep(); }, { once: true }); }
+    });
+    if (first) keep();
+  }
+  function keep() { try { localStorage.setItem('gvTiles', JSON.stringify(seen)); } catch (e) {} }
+  ['gv:swapped', 'gv:garden', 'gv:dockdrawn', 'gv:mended'].forEach(function (n) { document.addEventListener(n, function () { soon(90); if (n === 'gv:dockdrawn') sparkle(); }); });
+  addEventListener('resize', function () { soon(150); });
+  document.addEventListener('click', function () { soon(350); setTimeout(aim, 900); });
+  document.addEventListener('scroll', function () { soon(200); }, true);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { soon(60); setTimeout(aim, 700); sparkle(); }); else { soon(60); setTimeout(aim, 700); sparkle(); }
+})();

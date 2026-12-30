@@ -235,6 +235,7 @@ function hollow_weather(?string $region = null, ?string $date = null): string
     $today = hollow_today();
     $date = hollow_clock_date($date);
     if ($date === $today && ($f = hollow_weather_forced()) !== '') return $f;
+    if (rw_on() && ($n = hollow_day_number($date) - hollow_day_number(setting('season_epoch') ?: '2026-01-05')) >= 0 && $n < 3) return ['sun', 'sun', 'rain'][$n];   // the first three days are part of the story: planting, a second bed, and a day the rain waters
     $region = ($region !== null && $region !== '' && setting('weather_regions') === '1') ? strtoupper($region) : null;   // regions off: one weather for the whole Hollow
     $season = hollow_season($date);
     // v1.0.0: memoised per request (a garden asks for each bed and day); the key includes the settings the answer depends on

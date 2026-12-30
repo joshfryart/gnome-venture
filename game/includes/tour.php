@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/tour5.php';   // the rework's first 30 minutes; everything below hands over to it while rw_on()
+
 /**
  * Wren's welcome tour: a short chain of first tasks that walks a new gnome around the site.
  * users.tour_step = the step they're on (1 = first). 0 = no tour (finished, skipped, or an older account).
@@ -59,6 +61,7 @@ function tour_grow_text(string $slug, string $fallback): string
  */
 function tour_action_is_free(int $uid, string $action): bool
 {
+    if (tour5_on()) return in_array(tour5_at($uid), TOUR5_FREE[$action] ?? [], true);
     if (setting('tour_free_actions') !== '1') return false;
     if ($action === 'sheet') $action = 'till';
     [$step, $ask] = tour_state($uid);
@@ -68,6 +71,7 @@ function tour_action_is_free(int $uid, string $action): bool
 /** Is the gnome's current tour step waiting for this event? (Rain-watered plants must still be waterable on the "Water it" step, or the tour sticks.) */
 function tour_waiting_for(int $uid, string $event): bool
 {
+    if (tour5_on()) return in_array(tour5_at($uid), TOUR5_FREE[$event] ?? [], true);
     [$step, $ask] = tour_state($uid);
     return $ask === 0 && $step >= 1 && $step <= count(TOUR_STEPS) && TOUR_STEPS[$step - 1][0] === $event;
 }
@@ -82,6 +86,7 @@ function tour_state(int $uid): array
 /** v2.4.97: the answer to Wren's question ('start' or 'later'), and the one-step skip for a step the gnome cannot do. */
 function tour_answer(int $uid, string $do): void
 {
+    if (tour5_on()) return;
     if ($do === 'start') {
         q('UPDATE users SET tour_ask = 0 WHERE id = ? AND tour_step > 0', [$uid]);
         unset($_SESSION['tour_later']);
@@ -99,6 +104,7 @@ function tour_answer(int $uid, string $do): void
 /** Something happened. If it's what the current tour step is waiting for, move on. Returns the new step. */
 function tour_event(int $uid, string $event): int
 {
+    if (tour5_on()) return (int)q_val('SELECT tour_step FROM users WHERE id = ?', [$uid]);   // it asks the game how things stand (tour5_done), not which button was pressed
     if ($event === 'sheet') $event = 'till';   // sheet mulching a no-till bed counts as preparing the ground
     [$step, $ask] = tour_state($uid);
     if ($ask !== 0 || $step < 1 || $step > count(TOUR_STEPS) || TOUR_STEPS[$step - 1][0] !== $event) return $step;   // v2.4.97: nothing counts until Wren's "now or later?" is answered
@@ -134,6 +140,7 @@ function tour_boost_after_sleep(int $uid): void
 /** Called from game_sleep (every bed, so the dock's Rest piece counts too): moves the tour past its sleep step. */
 function tour_after_sleep(int $uid): void
 {
+    if (tour5_on()) { if (in_array(tour5_at($uid), ['plant', 'water', 'sleep', 'plant2', 'water2', 'sleep2'], true)) tour_boost_after_sleep($uid); return; }
     [$step, $ask] = tour_state($uid);
     if ($step < 1 || $ask !== 0) return;
     $ss = tour_sleep_step();
@@ -147,6 +154,7 @@ function tour_after_sleep(int $uid): void
  */
 function tour_settle(int $uid, int $step): int
 {
+    if (tour5_on()) return $step < 1 ? $step : tour5_settle($uid, $step);
     if ($step < 1 || $step > count(TOUR_STEPS) || TOUR_STEPS[$step - 1][0] !== 'sleep') return $step;
     [, $ask] = tour_state($uid);
     if ($ask !== 0) return $step;
@@ -221,6 +229,7 @@ function tour_energy_note(int $uid): string
 
 function tour_skip(int $uid): void
 {
+    if (tour5_on()) { tour5_skip($uid); return; }
     q('UPDATE users SET tour_step = 0, tour_ask = 0 WHERE id = ?', [$uid]);
     require_once __DIR__ . '/first_week.php';
     first_week_start($uid);   // v1.0.0: skipping the tour still gets the First Week
@@ -247,6 +256,7 @@ function tour_text_html(string $t): string
  *  $ask: tour_ask (1 = the "now or later?" question, 2 = paused). $arrived: the visit step just finished by opening this page (its words show first). */
 function tour_box(int $step, int $ask = 0, int $arrived = 0): string
 {
+    if (tour5_on()) return tour5_strip($step);
     if ($step < 1 || $step > count(TOUR_STEPS)) return '';
     $n = count(TOUR_STEPS);
     $skip = '<form method="post" action="' . e(url('tour.php')) . '" class="inline" data-confirm="Skip the rest of Wren’s tour? You won’t get the reward at the end.">'
