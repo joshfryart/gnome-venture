@@ -128,7 +128,7 @@ $o = $hook($hedge, 'dawn');
 ok('missed Clover at the hedgerow: she is not here, the next time is told, nothing counts', str_contains($o, 'Clover Puddlejump is not here now. Next: ') && !str_contains($o, 'quest begins'), $o);
 $GLOBALS['gv_cw_time'] = $t0;
 $o = $hook($hedge, 'dawn');
-ok('with Clover there at dawn: lantern 1, the line begins', str_contains($o, 'A quest begins') && str_contains($o, '1 of 5'), $o);
+ok('with Clover there at dawn: lantern 1, the line begins', str_contains($o, 'A new errand') && str_contains($o, '1 of 5'), $o);
 ok('beat 2 needs the right part of the day: not at dusk', $hook($apple, 'dusk') === '');
 $o = $hook($apple, 'day'); ok('lantern 2 (apple tree, by day)', str_contains($o, '2 of 5'), $o);
 $o = $hook('232-berrypatch', 'dusk'); ok('order matters: the berry patch before the signpost does not count', $o === '', $o);

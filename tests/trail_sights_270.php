@@ -145,13 +145,13 @@ q('DELETE FROM user_sight_quests WHERE user_id = ? AND quest = ?', [$u['id'], 'z
 $locq = ['id' => (int)$u['location_id'], 'region_id' => 0, 'landscape' => 'forest', 'kind' => 'village', 'name' => 'x'];
 $nowq = fn(int $gd) => ['gd' => $gd, 'dp' => 'day', 'se' => 'summer', 'we' => 'clear', 'hp' => '', 'st' => 'normal', 'pal' => '0', 'mo' => 'full', 'ti' => 'low', 'tl' => trail_sight_tallies((int)$u['id']), 'qd' => [], 'towns' => []];
 $o1 = trail_sight_quest_hook($u, $slugs[0], $locq, $nowq(50));
-ok('the first beat starts the quest and says how long it has', (bool)array_filter($o1, fn($x) => str_contains($x, 'A quest begins') && str_contains($x, '3 game days')), json_encode($o1));
+ok('the first beat starts the quest and says how long it has', (bool)array_filter($o1, fn($x) => str_contains($x, 'A new errand') && str_contains($x, '3 game days')), json_encode($o1));
 $o2 = trail_sight_quest_hook($u, $slugs[1], $locq, $nowq(52));
 ok('within the limit (day 52 of 50 + 3) the second beat counts', (bool)array_filter($o2, fn($x) => str_contains($x, 'second step')), json_encode($o2));
 $o3 = trail_sight_quest_hook($u, $slugs[2], $locq, $nowq(54));
 ok('past the limit (day 54 > 50 + 3) the quest times out instead of counting', (bool)array_filter($o3, fn($x) => str_contains($x, 'Time ran out')) && !q_val('SELECT 1 FROM user_sight_quests WHERE user_id = ? AND quest = ?', [$u['id'], 'zz-limit-quest']), json_encode($o3));
 $o4 = trail_sight_quest_hook($u, $slugs[0], $locq, $nowq(55));
-ok('the next first beat starts it again from the beginning', (bool)array_filter($o4, fn($x) => str_contains($x, 'A quest begins')), json_encode($o4));
+ok('the next first beat starts it again from the beginning', (bool)array_filter($o4, fn($x) => str_contains($x, 'A new errand')), json_encode($o4));
 q('DELETE FROM user_sight_quests WHERE user_id = ? AND quest = ?', [$u['id'], 'zz-limit-quest']); file_put_contents($qfile, $qorig); trail_sight_quests();
 echo "== take any (2.7.06)\n";
 $nuts = trail_sight_any_items('nut'); ok('take=any-nut finds the nut crops\' produce (at least two kinds)', count($nuts) >= 2, json_encode($nuts));

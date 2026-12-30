@@ -49,7 +49,7 @@ ok('css has the block and the dark theme', str_contains($css, '.tfisland') && st
 
 echo "== appointment chip
 ";
-$who = 'Tansy Thistledown';
+$who = 'Dorrit Brambleby';
 $f = npc_cw_forecast($who, $spit);
 ok("$who has a forecast at the sand spit", $f !== null);
 if ($f) {
@@ -112,7 +112,7 @@ ok('the line exists with 5 beats and at least 2 npc= beats', $qs && count($qs['b
 ok('it passes the quest lint', $qs && !trail_sight_quest_lint($qs, $all, trail_sight_quests()), json_encode($qs ? trail_sight_quest_lint($qs, $all, trail_sight_quests()) : null));
 ok('four islands in order then the palms on a 7th game day', $qs && array_column($qs['beats'], 0) === [$spit, $cave, $bell, $lag, $palms] && str_contains($qs['beats'][4][2], 'gd=7:0'));
 ok('no mentor is used', !array_filter(array_map(fn($b) => substr($b[3], 4), array_filter($qs['beats'], fn($b) => str_starts_with($b[3], 'npc='))), fn($n) => in_array($n, npc_cw_fixed_names(), true)));
-$npcs = ['Tansy Thistledown' => $spit, 'Willa Thistledown' => $cave, 'Fennel Mossgrove' => $lag];
+$npcs = ['Dorrit Brambleby' => $spit, 'Rook Hollowell' => $cave, 'Fennel Mossgrove' => $lag];
 foreach ($npcs as $n => $s) ok("$n is a free villager (the clockwork moves them)", npc_cw_profile(npc_cw_who_key($n))['mode'] === 'free');
 foreach ([[20000, 0], [20003, 2], [20009, 5], [20015, 6]] as [$di, $dow]) {
     $GLOBALS['gv_cw_time'] = [$dow, 8.0, $di];
@@ -135,8 +135,8 @@ $step = function (int $nth, string $slug, string $who, string $dp) use (&$base_t
     $base_t = [$f['dow'], $f['to'] + 0.5, $base_t[2] + $f['in']];
     return true;
 };
-$step(1, $spit, 'Tansy Thistledown', 'dawn');
-$step(2, $cave, 'Willa Thistledown', 'dawn');
+$step(1, $spit, 'Dorrit Brambleby', 'dawn');
+$step(2, $cave, 'Rook Hollowell', 'dawn');
 $GLOBALS['gv_cw_time'] = $base_t;
 $o = $hook($bell, 'day'); ok('beat 3 (shell-bell tree) does not count by day', !str_contains($o, ' of 5)'), $o);
 $o = $hook($bell, 'dusk'); ok('beat 3: at dusk the postcard chimes down', str_contains($o, '(3 of 5)'), $o);

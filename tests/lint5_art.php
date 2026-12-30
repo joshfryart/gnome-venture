@@ -49,6 +49,10 @@ $check('people', $rows('SELECT * FROM npcs WHERE active = 1'), fn(array $n) => n
 $check('people in the folk panel', $rows('SELECT * FROM npcs WHERE active = 1'), fn(array $n) => folk5_npc_img($n));
 trail_sights_ensure_newfolk();   // the few made for a Sight
 $folk = $rows('SELECT * FROM stop_folk WHERE active = 1');
+// Four are of a kind nobody has painted (beaver, hermit crab, scarecrow, crab): the game shows them without a face. Named here so a fifth fails, and so does one that gets its picture.
+$waiting = array_filter($folk, fn(array $f) => in_array($f['name'], ['Beaver Foreman', 'Mrs Whorl', 'Sir Barnaby', 'Pinchwell'], true));
+ok('four villagers still wait for a face and a figure', count($waiting) === 4 && !array_filter($waiting, fn(array $f) => stop_folk_art($f, 'portrait') . stop_folk_art($f, 'sprite') !== ''));
+$folk = array_diff_key($folk, $waiting);
 $check('villagers, face', $folk, fn(array $f) => stop_folk_art($f, 'portrait'));
 $check('villagers, figure', $folk, fn(array $f) => stop_folk_art($f, 'sprite'));
 echo "== the Sights\n";

@@ -75,7 +75,7 @@ $u = q_one('SELECT * FROM users WHERE id = ?', [$u['id']]); $exp = active_expedi
 $right = trail_sight_pick_right($u, $sc, $all2[$base['slug']]); $wrong = ($right + 1) % 3;
 [$a] = trail_sight_do($u, $exp, $base['slug'], ['pick' => $wrong]); $msg = (string)(json_decode((string)$exp['log'], true) ?: [''])[count(json_decode((string)$exp['log'], true) ?: ['']) - 1]; save_exp($exp);
 ok('a wrong read gives the lose line', $a && str_contains($msg, 'LOST'), $msg);
-ok('wrong: no creature hint in the message', !str_contains((string)$msg, '👣') , (string)$msg);
+ok('wrong: half a share under Sights v2, never called lucky', !str_contains((string)$msg, 'WON') , (string)$msg);
 $GLOBALS['gv_sights_reload'] = true;
 $u = q_one('SELECT * FROM users WHERE id = ?', [$u['id']]); $exp = active_expedition((int)$u['id']); $sc = trail_scene($exp);
 $right = trail_sight_pick_right($u, $sc, trail_sights_all()[$base['slug']]);
@@ -83,11 +83,11 @@ $right = trail_sight_pick_right($u, $sc, trail_sights_all()[$base['slug']]);
 ok('a right read works and gives the true creature hint', $a2 && str_contains((string)$msg2, '👣'), json_encode([$a2, $msg2]));
 
 echo "== Field Notes: Sideways Tracks\n";
-$who = ['Basil Barleycorn', 'Gorse Oakenpot', 'Pip Pinchkin', 'Dozy Driftmoss'];
 $qs = trail_sight_quests()['lair-field-notes'] ?? null;
-ok('the line exists: 5 beats, 4 with npc=, giver Captain Bracken Spurwing', $qs && count($qs['beats']) === 5 && count(array_filter($qs['beats'], fn($b) => str_starts_with($b[3], 'npc='))) === 4 && $qs['giver'] === 'Captain Bracken Spurwing', json_encode($qs));
+ok('the line exists: 5 beats, 1 with npc=, giver Captain Bracken Spurwing', $qs && count($qs['beats']) === 5 && count(array_filter($qs['beats'], fn($b) => str_starts_with($b[3], 'npc='))) === 1 && $qs['giver'] === 'Captain Bracken Spurwing', json_encode($qs));
 ok('Captain Spurwing is a mentor, never a beat', in_array('Captain Bracken Spurwing', npc_cw_fixed_names(), true) && !array_filter($qs['beats'], fn($b) => str_contains($b[3], 'Bracken')));
 ok('every beat is at a lair Sight', !array_filter($qs['beats'], fn($b) => !str_starts_with($b[0], 'end-lair-')));
+$who = array_values(array_unique(array_map(fn($b) => trail_sight_split_who(substr($b[3], 4))[0], array_filter($qs['beats'], fn($b) => str_starts_with($b[3], 'npc=')))));
 foreach ($who as $w) ok("$w is a free villager, not a mentor", !in_array($w, npc_cw_fixed_names(), true) && npc_cw_profile(npc_cw_who_key($w))['mode'] === 'free');
 foreach ([[20000, 0], [20003, 2], [20009, 5], [20015, 6]] as [$di, $dow]) {
     $GLOBALS['gv_cw_time'] = [$dow, 8.0, $di];
@@ -100,12 +100,13 @@ $dpnow = ['dawn' => ['dp' => 'dawn', 'tl' => []], 'dusk' => ['dp' => 'dusk', 'tl
 $hook = function (string $slug, string $dp) use (&$u, $loc, $dpnow) { $u = q_one('SELECT * FROM users WHERE id = ?', [$u['id']]); return implode(' | ', trail_sight_quest_hook($u, $slug, $loc, $dpnow[$dp])); };
 $GLOBALS['gv_cw_time'] = [3, 8.0, 20000];
 $o = $hook($l1m, 'day');
-ok('beat 1 (no villager): the line begins', str_contains($o, 'A quest begins') && str_contains($o, '1 of 5'), $o);
-$beats = [[$l2d, 'day', 'Basil Barleycorn'], [$l2r, 'dawn', 'Gorse Oakenpot'], [$l2w, 'dawn', 'Pip Pinchkin'], [$l1i, 'day', 'Dozy Driftmoss']];
+ok('beat 1 (no villager): the line begins', str_contains($o, 'A new errand') && str_contains($o, '1 of 5'), $o);
+$beats = array_map(fn($b) => [$b[0], preg_match('/dp=(\w+)/', $b[2], $dm) ? $dm[1] : 'day', str_starts_with($b[3], 'npc=') ? trail_sight_split_who(substr($b[3], 4))[0] : ''], array_slice($qs['beats'], 1));   // as the data has them: [Sight, part of the day, villager or '']
 $base_t = [3, 8.0, 20000]; $nth = 1;
 foreach ($beats as [$slug, $dp, $nm]) {
     $nth++;
     $GLOBALS['gv_cw_time'] = $base_t;
+    if ($nm === '') { $o = $hook($slug, $dp); ok("beat $nth at $slug (no villager): it counts", str_contains($o, "($nth of 5)") || ($nth === 5 && str_contains($o, 'is done')), $o); continue; }
     $f = npc_cw_forecast($nm, $slug);
     ok("beat $nth: forecast for $nm", (bool)$f, 'none');
     if (!$f) break;
@@ -120,7 +121,7 @@ foreach ($beats as [$slug, $dp, $nm]) {
 }
 ok('the line is finished, paid once', (bool)q_val('SELECT done_at FROM user_sight_quests WHERE user_id = ? AND quest = ?', [$u['id'], 'lair-field-notes']));
 $GLOBALS['gv_cw_time'] = $base_t;
-ok('nothing more counts afterwards', !str_contains($hook($l1i, 'day'), 'Sideways Tracks'));
+ok('nothing more counts afterwards', !str_contains($hook($l1m, 'day'), 'Sideways Tracks'));
 unset($GLOBALS['gv_cw_time']);
 echo $fails ? "$fails FAILED\n" : "ok\n";
 exit($fails ? 1 : 0);

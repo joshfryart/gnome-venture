@@ -2,7 +2,7 @@
 # Tobias Trundle is a traveller (no clockwork), so he is only the giver of the line this one extends and never an npc= beat.
 Q|haven-guestbook|The Guest Book|Tobias Trundle|📖|seq|xp=70,c=60,fp=2,fpto=Fig Windlass:2,title=Guest of Every Haven|Tobias says a bright new sign wants a bright new guest book, and every haven villager should sign it by hand, early or late.|Tobias reads every name aloud, slowly, and sets the book on the Rest Here shelf. It will be signed by a lot more feet before it is full.|quest:rest-here-repainted
 B|haven-guestbook|end-haven-2-grassland|Find the old guest book on the back of the sign|-
-B|haven-guestbook|end-haven-1-coast|Take it to the stall and have Posy Honeycomb sign at dawn|dp=dawn|npc=Posy Honeycomb
+B|haven-guestbook|end-haven-1-coast|Take it to the stall and have Linden Kettleby sign at dawn|dp=dawn|npc=Linden Kettleby
 B|haven-guestbook|end-haven-2-coast|Have Fig Windlass sign with the level pen at dawn|dp=dawn|npc=Fig Windlass
 B|haven-guestbook|end-haven-2-island|Blow the conch at night, and the whole tavern signs one page|dp=night|
 B|haven-guestbook|end-haven-1-grassland|Close the book with Tilly Puddlefoot at dusk|dp=dusk|npc=Tilly Puddlefoot

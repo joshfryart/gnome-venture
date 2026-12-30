@@ -57,9 +57,9 @@ echo "== The Dragonfly Bend Count\n";
 $qs = trail_sight_quests()['dragonfly-bend-count'] ?? null;
 ok('the line exists with 5 beats, 3 se= beats and 2 npc= beats', $qs && count($qs['beats']) === 5 && count(array_filter($qs['beats'], fn($b) => str_starts_with($b[2], 'se='))) === 3 && count(array_filter($qs['beats'], fn($b) => str_starts_with($b[3], 'npc='))) === 2);
 ok('it passes the quest lint', $qs && !trail_sight_quest_lint($qs, $all, trail_sight_quests()), json_encode($qs ? trail_sight_quest_lint($qs, $all, trail_sight_quests()) : null));
-ok('the finale is Pip at dusk', $qs && $qs['beats'][4][0] === $bend && $qs['beats'][4][2] === 'dp=dusk' && $qs['beats'][4][3] === 'npc=Pip Oakenpot');
+ok('the finale is Pip at dusk', $qs && $qs['beats'][4][0] === $bend && $qs['beats'][4][2] === 'dp=dusk' && $qs['beats'][4][3] === 'npc=Quill Marrowby');
 ok('no mentor is used', !array_filter(array_map(fn($b) => substr($b[3], 4), array_filter($qs['beats'], fn($b) => str_starts_with($b[3], 'npc='))), fn($n) => in_array($n, npc_cw_fixed_names(), true)));
-$npcs = ['Fig Hollowell' => $cause, 'Pip Oakenpot' => $bend];
+$npcs = ['Dilly Tumblethorn' => $cause, 'Quill Marrowby' => $bend];
 foreach ($npcs as $n => $s) ok("$n is a free villager", npc_cw_profile(npc_cw_who_key($n))['mode'] === 'free');
 foreach ([[20000, 0], [20003, 2], [20009, 5], [20015, 6]] as [$di, $dow]) {
     $GLOBALS['gv_cw_time'] = [$dow, 8.0, $di];
@@ -71,7 +71,7 @@ $loc = q_one("SELECT * FROM locations WHERE kind = 'village' ORDER BY id LIMIT 1
 $hook = function (string $slug, array $now) use (&$u, $loc) { $u = q_one('SELECT * FROM users WHERE id = ?', [$u['id']]); return implode(' | ', trail_sight_quest_hook($u, $slug, $loc, $now + ['dp' => 'day', 'tl' => [], 'gd' => 10])); };
 $GLOBALS['gv_cw_time'] = [3, 8.0, 20000];
 $o = $hook($bend, ['se' => 'spring']);
-ok('spring beat: the line begins and counts', str_contains($o, 'A quest begins') && str_contains($o, '1 of 5'), $o);
+ok('spring beat: the line begins and counts', str_contains($o, 'A new errand') && str_contains($o, '1 of 5'), $o);
 $o = $hook($bend, ['se' => 'spring']);
 ok('spring again does not count twice', !str_contains($o, '2 of 5'), $o);
 $o = $hook($bend, ['se' => 'winter']);
@@ -81,22 +81,22 @@ $o = $hook($bend, ['se' => 'autumn']); ok('autumn beat counts', str_contains($o,
 // Fig at the causeway
 $base_t = [3, 8.0, 20000];
 $GLOBALS['gv_cw_time'] = $base_t;
-$f = npc_cw_forecast('Fig Hollowell', $cause);
+$f = npc_cw_forecast('Dilly Tumblethorn', $cause);
 ok('beat 4: forecast for Fig', (bool)$f);
 if ($f) {
-    if (empty($f['now'])) { $o = $hook($cause, []); ok('Fig not there yet: it says when she is next and does not count', str_contains($o, 'Fig Hollowell is not here now. Next: ') && !str_contains($o, '(4 of 5)'), $o); }
+    if (empty($f['now'])) { $o = $hook($cause, []); ok('Fig not there yet: it says when she is next and does not count', str_contains($o, 'Dilly Tumblethorn is not here now. Next: ') && !str_contains($o, '(4 of 5)'), $o); }
     $GLOBALS['gv_cw_time'] = [$f['dow'], $f['from'] + 0.2, $base_t[2] + $f['in']];
     $o = $hook($cause, []); ok('Fig is there: it counts', str_contains($o, '(4 of 5)'), $o);
     $base_t = [$f['dow'], $f['to'] + 0.5, $base_t[2] + $f['in']];
 }
 // the finale: Pip at dusk only
 $GLOBALS['gv_cw_time'] = $base_t;
-$f = npc_cw_forecast('Pip Oakenpot', $bend);
+$f = npc_cw_forecast('Quill Marrowby', $bend);
 ok('finale: forecast for Pip', (bool)$f);
 if ($f) {
     $o = $hook($bend, ['dp' => 'day']);
     ok('by day it is not the finale (Pip rates at dusk only)', !str_contains($o, 'is done') && !str_contains($o, '(5 of 5)'), $o);
-    if (empty($f['now'])) { $GLOBALS['gv_cw_time'] = $base_t; $o = $hook($bend, ['dp' => 'dusk']); ok('dusk but Pip is away: says when he is next, nothing counts', str_contains($o, 'Pip Oakenpot is not here now. Next: ') && !str_contains($o, 'is done'), $o); }
+    if (empty($f['now'])) { $GLOBALS['gv_cw_time'] = $base_t; $o = $hook($bend, ['dp' => 'dusk']); ok('dusk but Pip is away: says when he is next, nothing counts', str_contains($o, 'Quill Marrowby is not here now. Next: ') && !str_contains($o, 'is done'), $o); }
     $GLOBALS['gv_cw_time'] = [$f['dow'], $f['from'] + 0.2, $base_t[2] + $f['in']];
     $o = $hook($bend, ['dp' => 'dusk']);
     ok('dusk with Pip there: the count is rated, the line is done', str_contains($o, 'The Dragonfly Bend Count is done'), $o);

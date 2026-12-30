@@ -4,5 +4,5 @@ Q|trader-dusk-lanterns|Lanterns for the Long Way Home|Tobias Trundle|🏮|seq|xp
 B|trader-dusk-lanterns|desert-the-trader-s-tent-poles|Hang the first dusk lantern between the tent poles|dp=dusk|
 B|trader-dusk-lanterns|desert-the-waystone-cluster|Hang one on the tallest waystone, where the light should go|dp=dusk|
 B|trader-dusk-lanterns|desert-the-sun-bleached-bones|Set one beside the old fish, where the cart tracks turn|dp=dusk|
-B|trader-dusk-lanterns|desert-the-well-and-its-rope|Nettle Puddlefoot holds the lantern while you lower the bucket|dp=dusk|npc=Nettle Puddlefoot
+B|trader-dusk-lanterns|desert-the-well-and-its-rope|Alder Peppercorn holds the lantern while you lower the bucket|dp=dusk|npc=Alder Peppercorn
 B|trader-dusk-lanterns|desert-the-trader-s-tent-poles|On the seventh day, hang the last lantern beside Tobias|dp=dusk/gd=7:0|

@@ -72,11 +72,11 @@ set_setting('npc_clockwork', '1'); setting('__reload__');
 
 echo "== Lanterns for the Long Way Home\n";
 $qs = trail_sight_quests()['trader-dusk-lanterns'] ?? null;
-ok('the line exists with 5 beats, 3 npc= beats, all dusk', $qs && count($qs['beats']) === 5 && count(array_filter($qs['beats'], fn($b) => str_starts_with($b[3], 'npc='))) === 3 && count(array_filter($qs['beats'], fn($b) => str_contains($b[2], 'dp=dusk'))) === 5);
+ok('the line exists with 5 beats, 1 npc= beat, all dusk', $qs && count($qs['beats']) === 5 && count(array_filter($qs['beats'], fn($b) => str_starts_with($b[3], 'npc='))) === 1 && count(array_filter($qs['beats'], fn($b) => str_contains($b[2], 'dp=dusk'))) === 5);
 ok('it passes the quest lint', $qs && !trail_sight_quest_lint($qs, $all, trail_sight_quests()), json_encode($qs ? trail_sight_quest_lint($qs, $all, trail_sight_quests()) : null));
 ok('it follows trader-went-home and the finale is the 7th day at the poles', $qs && ($qs['gate'] ?? '') === 'quest:trader-went-home' && $qs['beats'][4][0] === $poles && str_contains($qs['beats'][4][2], 'gd=7:0') && $qs['beats'][4][3] === '');
 ok('no npc= beat names a traveller or mentor', !array_filter(array_map(fn($b) => substr($b[3], 4), array_filter($qs['beats'], fn($b) => str_starts_with($b[3], 'npc='))), fn($n) => npc_cw_who_key($n) === '' || in_array($n, npc_cw_fixed_names(), true)));
-$npcs = ['Ivy Brambleby' => $arch, 'Yarrow Lanternby' => $ripple, 'Orla Teaspoon' => $well];
+$npcs = ['Alder Peppercorn' => $well];
 foreach ($npcs as $n => $s) ok("$n is a free villager", npc_cw_profile(npc_cw_who_key($n))['mode'] === 'free');
 foreach ([[20000, 0], [20003, 2], [20009, 5], [20015, 6]] as [$di, $dow]) {
     $GLOBALS['gv_cw_time'] = [$dow, 8.0, $di];
@@ -98,7 +98,7 @@ db_insert('user_sight_quests', ['user_id' => $u['id'], 'quest' => 'trader-went-h
 $o = $hook($poles, 'day');
 ok('by day the lantern beat does nothing (dusk only)', !str_contains($o, 'Lanterns for the Long Way Home'), $o);
 $o = $hook($poles, 'dusk');
-ok('beat 1 at dusk: the line begins', str_contains($o, 'A quest begins: Lanterns') && str_contains($o, '1 of 5'), $o);
+ok('beat 1 at dusk: the line begins', str_contains($o, 'A new errand: Lanterns') && str_contains($o, '1 of 5'), $o);
 $base_t = [3, 8.0, 20000];
 $step = function (int $nth, string $slug, string $who) use (&$base_t, $hook) {
     $GLOBALS['gv_cw_time'] = $base_t;
@@ -110,9 +110,11 @@ $step = function (int $nth, string $slug, string $who) use (&$base_t, $hook) {
     $o = $hook($slug, 'dusk'); ok("beat $nth at $slug: $who is there at dusk, it counts", str_contains($o, "($nth of 5)"), $o);
     $base_t = [$f['dow'], $f['to'] + 0.5, $base_t[2] + $f['in']];
 };
-$step(2, $arch, 'Ivy Brambleby');
-$step(3, $ripple, 'Yarrow Lanternby');
-$step(4, $well, 'Orla Teaspoon');
+foreach ([2 => 'desert-the-waystone-cluster', 3 => 'desert-the-sun-bleached-bones'] as $nth => $slug) {   // nobody to meet: dusk is enough
+    $o = $hook($slug, 'day'); ok("beat $nth by day does not count", !str_contains($o, "($nth of 5)"), $o);
+    $o = $hook($slug, 'dusk'); ok("beat $nth at $slug at dusk counts", str_contains($o, "($nth of 5)"), $o);
+}
+$step(4, $well, 'Alder Peppercorn');
 $GLOBALS['gv_cw_time'] = [3, 19.0, $base_t[2]];
 $o = $hook($poles, 'dusk', 15);
 ok('finale: not the seventh day, nothing counts', !str_contains($o, 'is done'), $o);
@@ -121,7 +123,7 @@ ok('finale: the seventh day but by day, nothing counts', !str_contains($o, 'is d
 $o = $hook($poles, 'dusk', 14);
 ok('finale: seventh day at dusk, the line is done', str_contains($o, 'Lanterns for the Long Way Home is done'), $o);
 ok('paid once, finished', (bool)q_val('SELECT done_at FROM user_sight_quests WHERE user_id = ? AND quest = ?', [$u['id'], 'trader-dusk-lanterns']));
-ok('nothing more counts afterwards', $hook($poles, 'dusk', 14) === '');
+ok('nothing more counts afterwards', !str_contains($hook($poles, 'dusk', 14), 'Lanterns for the Long Way Home'));
 unset($GLOBALS['gv_cw_time']);
 echo $fails ? "$fails FAILED\n" : "ok\n";
 exit($fails ? 1 : 0);

@@ -74,7 +74,7 @@ $css = file_get_contents($argv[1] . '/assets/style.css');
 ok('css has the block and the dark theme', str_contains($css, '.tfcoast') && str_contains($css, ':root[data-theme="dark"] .tfcoast'));
 
 echo "== appointment chip (next-appointment from the clockwork)\n";
-$who = 'Sorrel Dewdrop';
+$who = 'Elm Rushworth';
 $f = npc_cw_forecast($who, $rack);
 ok('Sorrel has a forecast at the rope-and-net rack', $f !== null);
 if ($f) {
@@ -100,7 +100,7 @@ foreach ([$kelp, $steps, $wall, $sandbar] as $s) {
 }
 $fk = trail_sight_folk();
 $nocheck = fn(string $slug, string $name) => (bool)array_filter($fk[$slug] ?? [], fn($r) => trail_sight_split_who($r['who'])[0] === $name && in_array('nocheck', array_map('trim', explode(',', $r['rewards'])), true));
-ok('the fisher makes the pool check a sure thing (nocheck folk rows at the steps and the wall)', $nocheck($steps, 'Nettle Teaspoon') && $nocheck($wall, 'Tuck Puddlefoot'));
+ok('the fisher makes the pool check a sure thing (nocheck folk rows at the steps and the wall)', $nocheck($steps, 'Fig Gillyflower') && $nocheck($wall, 'Sage Hollowell'));
 ok('the folk rows sit in the open window (dp=dusk / dp=dawn)', (bool)array_filter($fk[$steps], fn($r) => $r['when'] === 'dp=dusk') && (bool)array_filter($fk[$wall], fn($r) => $r['when'] === 'dp=dawn'));
 ok('the other villager at the steps (Rook) now comes when the pools are open', (bool)array_filter($fk[$steps], fn($r) => str_starts_with($r['who'], 'Rook Rushworth') && str_contains($r['when'], 'dawn')));
 
@@ -142,7 +142,7 @@ ok('the line exists with 5 beats and at least 2 npc= beats', $qs && count($qs['b
 ok('it passes the quest lint', $qs && !trail_sight_quest_lint($qs, $all, trail_sight_quests()), json_encode($qs ? trail_sight_quest_lint($qs, $all, trail_sight_quests()) : null));
 ok('the finale is the lighthouse keeper at dawn', $qs && $qs['beats'][4][0] === $light && $qs['beats'][4][2] === 'dp=dawn' && $qs['beats'][4][3] === 'npc=Keeper Loamwick');
 ok('no mentor is used', !array_filter(array_map(fn($b) => substr($b[3], 4), array_filter($qs['beats'], fn($b) => str_starts_with($b[3], 'npc='))), fn($n) => in_array($n, npc_cw_fixed_names(), true)));
-$npcs = ['Sorrel Dewdrop' => $rack, 'Alder Puddlefoot' => $gap];
+$npcs = ['Elm Rushworth' => $rack, 'Yarrow Bumbleby' => $gap];
 foreach ($npcs as $n => $s) ok("$n is a free villager (the clockwork moves them)", npc_cw_profile(npc_cw_who_key($n))['mode'] === 'free');
 foreach ([[20000, 0], [20003, 2], [20009, 5], [20015, 6]] as [$di, $dow]) {
     $GLOBALS['gv_cw_time'] = [$dow, 8.0, $di];
@@ -154,7 +154,7 @@ $loc = q_one('SELECT * FROM locations WHERE id = ?', [(int)$r['a_id']]);
 $hook = function (string $slug, string $dp) use (&$u, $loc) { $u = q_one('SELECT * FROM users WHERE id = ?', [$u['id']]); return implode(' | ', trail_sight_quest_hook($u, $slug, $loc, ['dp' => $dp, 'tl' => [], 'gd' => 10])); };
 $GLOBALS['gv_cw_time'] = [3, 8.0, 20000];
 $o = $hook($post, 'day');
-ok('beat 1 (the bottle post): the line begins', str_contains($o, 'A quest begins') && str_contains($o, '1 of 5'), $o);
+ok('beat 1 (the bottle post): the line begins', str_contains($o, 'A new errand') && str_contains($o, '1 of 5'), $o);
 // beat 2: Sorrel at the rack: too early says when, then at her appointment it counts
 $base_t = [3, 8.0, 20000];
 $step = function (int $nth, string $slug, string $who, string $dp) use (&$base_t, $hook) {
@@ -168,13 +168,13 @@ $step = function (int $nth, string $slug, string $who, string $dp) use (&$base_t
     $base_t = [$f['dow'], $f['to'] + 0.5, $base_t[2] + $f['in']];
     return true;
 };
-$step(2, $rack, 'Sorrel Dewdrop', 'dawn');
+$step(2, $rack, 'Elm Rushworth', 'dawn');
 $GLOBALS['gv_cw_time'] = $base_t;
 $o = $hook($kelp, 'day');
 ok('beat 3 (kelp line) does not count by day (high water)', !str_contains($o, ' of 5)'), $o);
 $o = $hook($kelp, 'dusk');
 ok('beat 3: at dusk (low tide) the kelp lets go of the bottle', str_contains($o, '(3 of 5)'), $o);
-$step(4, $gap, 'Alder Puddlefoot', 'dusk');
+$step(4, $gap, 'Yarrow Bumbleby', 'dusk');
 // finale: Keeper Loamwick, dawn shift only
 $GLOBALS['gv_cw_time'] = [3, 8.0, $base_t[2]];
 $o = $hook($light, 'day');

@@ -120,9 +120,9 @@ $loc = q_one('SELECT * FROM locations WHERE id = ?', [(int)$r['a_id']]);
 $hook = function (string $slug, string $we) use (&$u, $loc) { $u = q_one('SELECT * FROM users WHERE id = ?', [$u['id']]); return implode(' | ', array_filter(trail_sight_quest_hook($u, $slug, $loc, ['dp' => 'day', 'we' => $we, 'tl' => [], 'gd' => 10]), fn($l) => str_contains($l, "Sky Letters"))); };   // only my line (other families' quests share these Sights)
 $GLOBALS['gv_cw_time'] = [3, 8.0, 20000];
 $o = $hook($knoll, 'rain');
-ok('the wrong weather does not count (sun letter in rain)', !str_contains($o, ' of 5)') && !str_contains($o, 'A quest begins'), $o);
+ok('the wrong weather does not count (sun letter in rain)', !str_contains($o, ' of 5)') && !str_contains($o, 'A new errand'), $o);
 $o = $hook($knoll, 'sun');
-ok('the sun letter: the line begins (1 of 5)', str_contains($o, 'A quest begins') && str_contains($o, '(1 of 5)'), $o);
+ok('the sun letter: the line begins (1 of 5)', str_contains($o, 'A new errand') && str_contains($o, '(1 of 5)'), $o);
 $o = $hook($knoll, 'sun');
 ok('the sun letter counts once', !str_contains($o, ' of 5)'), $o);
 $o = $hook($meadow, 'sun');

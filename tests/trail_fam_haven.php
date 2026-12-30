@@ -26,7 +26,7 @@ $h1g = 'end-haven-1-grassland'; $h1c = 'end-haven-1-coast'; $h2c = 'end-haven-2-
 echo "== the layer\n";
 $h = trail_fam_haven($ctx([$mark($h1g), $mark($h1c)]));
 ok('renders for a haven section', str_contains($h, 'tfhaven') && str_contains($h, 'Guest book:') && str_contains($h, 'Bedtime round'), $h);
-ok('names the villagers of the havens in the book and the round', str_contains($h, 'Tilly Puddlefoot') && str_contains($h, 'Alder Barleycorn') && substr_count($h, "tfh-bed ") === 3 && substr_count($h, "tfh-sig ") === 3, $h);
+ok('names the villagers of the havens in the book and the round', str_contains($h, 'Tilly Puddlefoot') && str_contains($h, 'Linden Kettleby') && substr_count($h, "tfh-bed ") === 3 && substr_count($h, "tfh-sig ") === 3, $h);
 ok('the moon of the day is named', preg_match('/' . preg_quote(moon_phase(20000)['name'], '/') . '/', $h) === 1);
 ok('not for a section with no haven Sight', trail_fam_haven($ctx([$mark('grassland-the-clover-patch')])) === '' && trail_fam_haven($ctx([])) === '' && trail_fam_haven($ctx([$mark('end-wonder-1-coast')])) === '');
 ok('tucked tally shows', str_contains(trail_fam_haven($ctx([$mark($h1g)], 12.0, 20000, ['tucked' => 4])), 'Tucked in so far: 4'));
@@ -103,10 +103,10 @@ ok('by day nobody is tucked in: the tally stays', (trail_sight_tallies((int)$u['
 set_setting('stop_daypart_force', ''); setting('__reload__');
 
 echo "== The Guest Book\n";
-$who = ['Alder Barleycorn', 'Sorrel Acorncap', 'Posy Oakenpot', 'Tilly Puddlefoot'];
 $qs = trail_sight_quests()['haven-guestbook'] ?? null;
-ok('the line exists: 5 beats, 4 with npc=, gated on Rest Here, Repainted', $qs && count($qs['beats']) === 5 && count(array_filter($qs['beats'], fn($b) => str_starts_with($b[3], 'npc='))) === 4 && $qs['gate'] === 'quest:rest-here-repainted', json_encode($qs['gate'] ?? null));
+ok('the line exists: 5 beats, 3 with npc=, gated on Rest Here, Repainted', $qs && count($qs['beats']) === 5 && count(array_filter($qs['beats'], fn($b) => str_starts_with($b[3], 'npc='))) === 3 && $qs['gate'] === 'quest:rest-here-repainted', json_encode($qs['gate'] ?? null));
 ok('Tobias is not an npc= beat', !array_filter($qs['beats'], fn($b) => $b[3] === 'npc=Tobias Trundle'));
+$who = array_values(array_unique(array_map(fn($b) => trail_sight_split_who(substr($b[3], 4))[0], array_filter($qs['beats'], fn($b) => str_starts_with($b[3], 'npc=')))));
 foreach ($who as $w) ok("$w is a free villager, not a mentor", !in_array($w, npc_cw_fixed_names(), true) && npc_cw_profile(npc_cw_who_key($w))['mode'] === 'free');
 foreach ([[20000, 0], [20003, 2], [20009, 5], [20015, 6]] as [$di, $dow]) {
     $GLOBALS['gv_cw_time'] = [$dow, 8.0, $di];
@@ -121,18 +121,19 @@ $GLOBALS['gv_cw_time'] = [3, 8.0, 20000];
 ok('before Rest Here, Repainted is done the line does not begin', $hook('end-haven-2-grassland', 'day') !== '' ? !str_contains($hook('end-haven-2-grassland', 'day'), 'The Guest Book') : true);
 db_insert('user_sight_quests', ['user_id' => $u['id'], 'quest' => 'rest-here-repainted', 'beats' => '[0,1,2,3]', 'started_at' => now(), 'done_at' => now()]);
 $o = $hook('end-haven-2-grassland', 'day');
-ok('beat 1 (no villager): the line begins', str_contains($o, 'A quest begins') && str_contains($o, '1 of 5'), $o);
-$beats = [['end-haven-1-coast', 'dawn', 'Alder Barleycorn'], ['end-haven-2-coast', 'dawn', 'Sorrel Acorncap'], ['end-haven-1-island', 'night', 'Posy Oakenpot'], ['end-haven-1-grassland', 'dusk', 'Tilly Puddlefoot']];
+ok('beat 1 (no villager): the line begins', str_contains($o, 'A new errand') && str_contains($o, '1 of 5'), $o);
+$beats = array_map(fn($b) => [$b[0], preg_match('/dp=(\w+)/', $b[2], $dm) ? $dm[1] : 'day', str_starts_with($b[3], 'npc=') ? trail_sight_split_who(substr($b[3], 4))[0] : ''], array_slice($qs['beats'], 1));   // as the data has them: [Sight, part of the day, villager or '']
 $base_t = [3, 8.0, 20000]; $nth = 1;
 foreach ($beats as [$slug, $dp, $nm]) {
     $nth++;
     $GLOBALS['gv_cw_time'] = $base_t;
+    if ($nm === '') { $o = $hook($slug, $dp); ok("beat $nth at $slug (no villager): it counts", str_contains($o, "($nth of 5)") || ($nth === 5 && str_contains($o, 'is done')), $o); continue; }
     $f = npc_cw_forecast($nm, $slug);
     ok("beat $nth: forecast for $nm", (bool)$f, 'none');
     if (!$f) break;
     if (empty($f['now'])) {
         $o = $hook($slug, $dp);
-        ok("beat $nth: $nm is not there yet, it says when they are next and does not count", str_contains($o, "$nm is not here now. Next: ") && !str_contains($o, ' of 5)'), $o);
+        ok("beat $nth: $nm is not there yet, it says when they are next and does not count", str_contains($o, "$nm is not here now. Next: ") && !preg_match('/The Guest Book: [^|]* of 5\)/', $o), $o);
     }
     $GLOBALS['gv_cw_time'] = [$f['dow'], $f['from'] + 0.2, $base_t[2] + $f['in']];
     $o = $hook($slug, $dp);
@@ -141,7 +142,7 @@ foreach ($beats as [$slug, $dp, $nm]) {
 }
 ok('the line is finished, paid once', (bool)q_val('SELECT done_at FROM user_sight_quests WHERE user_id = ? AND quest = ?', [$u['id'], 'haven-guestbook']));
 $GLOBALS['gv_cw_time'] = $base_t;
-ok('nothing more counts afterwards', $hook('end-haven-1-grassland', 'dusk') === '');
+ok('nothing more counts afterwards', !str_contains($hook('end-haven-1-grassland', 'dusk'), 'The Guest Book'));
 unset($GLOBALS['gv_cw_time']);
 echo $fails ? "$fails FAILED\n" : "ok\n";
 exit($fails ? 1 : 0);

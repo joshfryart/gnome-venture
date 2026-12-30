@@ -19,7 +19,6 @@ forest-the-root-tangle-crossing|Linden Gillyflower|dp=day|40|Linden Gillyflower 
 forest-the-spring-and-the-pebbles|Wren Thimblewick|dp=dawn|35|Wren Thimblewick is testing the spring water and swaps you a seed for your prettiest pebble.|fp=1,seed=1
 forest-the-spring-and-the-pebbles|Wren Thimblewick|dp=dawn,day|30|Wren Thimblewick is collecting singing pebbles from the spring and would swap two seeds for one of yours.|give=singing-pebble:1,seed=2,fp=1
 forest-the-glow-moss-grotto|Nettle Mossgrove|we=rain|40|Nettle Mossgrove is reading by the glow of the moss and lends you a book, if you promise to bring it back.|fp=2
-forest-the-acorn-scatter|Hazel Fluster|se=autumn/tl=acorn-tidies:3|40|Hazel Fluster says this has been a good day, three times now, and trusts you with her spare key.|fp=2,item=squirrels-spare-key:1@40
 forest-the-fern-tunnel|Sorrel Peppercorn|we=rain|45|Sorrel Peppercorn holds a big leaf over you both "because it is raining anyway", and admits it is nice.|nocheck,fp=2
 forest-the-hollow-oak|Thimble Gillyflower|se=winter/dp=day|45|Thimble Gillyflower is holding Oak Tea in the hollow and saves you the sixth seat, and all the gossip.|fp=1,xp=3,hint=away
 forest-the-mushroom-ring|Sorrel Tumblethorn@v-nwe-2-3|we=fog|45|Sorrel Tumblethorn is dancing inside the mushroom ring and twirls you in. // Sorrel Tumblethorn holds out a hand to twirl you into the mushroom ring. You step on the same toe twice, and the mushrooms look unimpressed.|check=nimble:8,fp=2
@@ -50,16 +49,16 @@ coast-the-kelp-line|Pomeroy Crumbworth|se=summer/dp=dusk|35|Pomeroy Crumbworth i
 coast-the-rope-and-net-rack|Elm Rushworth|dp=dawn|45|Elm Rushworth is mending nets, grumbles that your knot is wrong, and gives you two sardines anyway. // Elm Rushworth is mending nets and hands you a rope end to knot. You tie something. It is not a knot. Elm takes it back without a word, and the sardines stay in the bucket.|check=nimble:8,fp=1,item=sardine:2@50
 coast-the-tide-pool-steps|Rook Rushworth|dp=dawn,dusk|40|Rook Rushworth is counting crabs in the pools and you count too. You both get a different number.|fp=2
 coast-the-stranded-rowboat|Ferrin Pennywhistle|we=storm|45|Ferrin Pennywhistle says the boat is his and the sea owes him. You help push, and he softens a bit.|fp=2
-coast-the-sandbar-causeway|Linden Kettleby|dp=dusk|40|Linden Kettleby times you across the sandbar with a shell-clock and declares it a record.|fp=2
+coast-the-sandbar-causeway|Posy Honeycomb|dp=dusk|40|Posy Honeycomb times you across the sandbar with a shell-clock and declares it a record.|fp=2
 coast-the-dune-grass-sweep|Lyra Fiddlewing|we=wind/dp=dusk|45|Lyra Fiddlewing is practising for the dune grass audience, so you clap along too.|fp=1,xp=3
 coast-the-driftwood-arch|Barnaby Cobblefield@v-sa-4-2|we=wind|40|Barnaby Cobblefield is resting in the arch's shade and shares a snack with you.|fp=2
 coast-the-sea-stack-gap|Yarrow Bumbleby|dp=dusk|40|Yarrow Bumbleby dares you to paddle one stack further, and pays up a pretty pebble when you do. // Yarrow Bumbleby dares you to paddle one stack further. You get halfway, think of supper, and paddle home. The dare keeps its pebble.|check=grit:9,fp=1,item=dare-pebble:1@40
 coast-the-shell-heap|Bunty Nettlebed@v-sa-4-1|dp=day|40|Bunty Nettlebed inspects your shell sorting and finds it perfect, which never happens.|fp=2
 desert-the-sun-bleached-bones|Orla Dewdrop@v-ca-3-2|dp=day|40|Orla Dewdrop is bursting to ask about the bones, so you sit and wonder about them together. // Orla Dewdrop is bursting to ask about the bones. You say they are probably a camel. Orla deflates like a small sad tent.|check=sense:8,fp=2
 desert-the-salt-flat|Pomeroy Crumbworth|we=heat|35|Pomeroy Crumbworth wants a pinch of real sea salt for a recipe and rates your crunching one spoon, which is high praise.|give=sea-salt:1,xp=30,fp=2
-desert-the-shade-awning|Nettle Puddlefoot|dp=day|40|Nettle Puddlefoot is already napping under the awning, so you nap beside them without snoring. Mostly.|fp=2
+desert-the-shade-awning|Alder Peppercorn|dp=day|40|Alder Peppercorn is already napping under the awning, so you nap beside them without snoring. Mostly.|fp=2
 desert-the-red-rock-arch|Ivy Brambleby|dp=dusk|40|Ivy Brambleby is watching the arch glow at dusk and shuffles over to share it.|fp=2
-desert-the-waystone-cluster|Alder Peppercorn|se=autumn|40|Alder Peppercorn leans on the waystones and tells you absolutely everything, including who is away today.|fp=1,xp=3,hint=away
+desert-the-waystone-cluster|Nettle Puddlefoot|se=autumn|40|Nettle Puddlefoot leans on the waystones and tells you absolutely everything, including who is away today.|fp=1,xp=3,hint=away
 desert-the-mirage-pool|Wren Thimblewick|we=heat|40|Wren Thimblewick is studying how real the pool is and trades you a seed for your opinion. // Wren Thimblewick asks how real the pool looks. You say very, and walk toward it. It moves. Wren writes that down and keeps the seed.|check=sense:9,fp=1,seed=1
 desert-the-cactus-garden|Moss Brambleby|dp=dawn|40|Moss Brambleby waters the cactus garden very bravely and lets you hold the can while showing off.|fp=2
 desert-the-trader-s-tent-poles|Old Marrowby|se=autumn|40|Old Marrowby has set up his autumn barter stall under the poles: three of a desert find for two from the sea.|give=desert-glass:3,item=sea-glass:2,fp=1
@@ -76,10 +75,10 @@ rainforest-the-rain-drum-leaf|Bunty Teaspoon|we=rain/dp=day|45|Bunty Teaspoon is
 rainforest-the-lantern-fruit|Linden Tumblethorn|dp=night|40|Linden Tumblethorn only dares walk the dark Trail with a lantern fruit, and has not got one. Could you spare yours?|give=lantern-fruit:1,fp=4
 rainforest-the-mist-pool|Pomeroy Crumbworth|we=fog/dp=dawn|40|Pomeroy Crumbworth insists the mist smells of soup and asks you to describe the flavour. Leek, you say. He writes it down. // Pomeroy Crumbworth insists the mist smells of soup and asks you to describe the flavour. "Wet," you say. He does not write it down.|check=sense:8,fp=2,xp=20
 island-the-hammock-palms|Pinchwell|dp=dawn,dusk|35|Pinchwell, the crab who writes letters, tells the hammock crab you are a friend, so of course you may share. There is a letter for you too.|nocheck,fp=1,item=cowrie-shell:1@40,letter=pinchwell-hello
-island-the-tide-cave|Fennel Brambleby@v-ca-1-1|we=cloud|40|Fennel Brambleby is napping to the cave's breathing, so you breathe very quietly too.|fp=2
+island-the-tide-cave|Rook Hollowell|we=cloud|40|Rook Hollowell is napping to the cave's breathing, so you breathe very quietly too.|fp=2
 island-the-shell-bell-tree|Lyra Fiddlewing|dp=dusk|40|Lyra Fiddlewing plays a duet with the shell bells, and you get to ring the high one.|fp=1,xp=3
 island-the-sand-spit|Dorrit Brambleby|dp=dawn|40|Dorrit Brambleby wonders what the sand spit points at, so you look together and spot a sea-bird. // Dorrit Brambleby wonders what the sand spit points at. You both look hard at the horizon, and today it points at nothing at all.|check=sense:9,fp=2,page=sand-spit-seabird
-island-the-rope-swing|Rook Hollowell|se=summer/dp=day|45|Rook Hollowell scores your splash a nine out of ten, docking one for style.|fp=2
+island-the-rope-swing|Fennel Brambleby@v-ca-1-1|se=summer/dp=day|45|Fennel Brambleby scores your splash a nine out of ten, docking one for style.|fp=2
 island-the-coconut-grove|Pomeroy Crumbworth|se=summer|35|Pomeroy Crumbworth needs one good coconut for a curry review and shares the curry with you.|give=coconut:1,item=coconut-curry:1,fp=2
 island-the-reef-shallows|Wren Thimblewick|we=sun|40|Wren Thimblewick is counting fish species, and you point out one she missed.|fp=1,seed=1
 island-the-lagoon-edge|Fennel Mossgrove|dp=dawn|40|Fennel Mossgrove is practising talking to their reflection, so you say hello instead.|fp=2

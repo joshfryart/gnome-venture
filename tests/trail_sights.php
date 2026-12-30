@@ -390,7 +390,7 @@ $rf = new ReflectionFunction('trail_sights_ensure_newfolk'); $st = $rf->getStati
 $dd = &$st;
 // the static guard is per request: run the body once by calling the lookup after clearing the guard through a fresh process-safe path
 $vrow = q_one("SELECT * FROM locations WHERE slug = ?", [$vs]); require_once $argv[1] . '/includes/stop_folk.php'; stop_folk_ensure($vrow);
-db_insert('stop_folk', ['location_id' => (int)$vrow['id'], 'slot' => 9, 'name' => 'Keeper Marram', 'species' => 'Mole', 'personality' => 'Generous', 'role' => 'Lighthouse keeper', 'bio' => 'x']);
+db_insert('stop_folk', ['location_id' => (int)$vrow['id'], 'slot' => max(9, 1 + (int)q_val('SELECT MAX(slot) FROM stop_folk WHERE location_id = ?', [(int)$vrow['id']])), 'name' => 'Keeper Marram', 'species' => 'Mole', 'personality' => 'Generous', 'role' => 'Lighthouse keeper', 'bio' => 'x']);
 ok('a made villager (Keeper Marram) can be found by name and befriended', trail_sight_folk_id('Keeper Marram') > 0 && trail_sight_befriend($u, 'Keeper Marram@' . $vs, 1) !== '');
 // quest orders, gates, duplicates, event beats, needs
 $GLOBALS['gv_sight_quests_file'] = $w('q.txt', "Q|q-last|Last Is Last|Nettle Cobblefield|📜|anylast|xp=5|intro|outro\nB|q-last|{$base['slug']}|one|-\nB|q-last|mountain-the-rope-bridge|two|-\nB|q-last|grassland-the-old-milestone|three|-\n"
