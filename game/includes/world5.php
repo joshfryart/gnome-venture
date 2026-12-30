@@ -118,6 +118,7 @@ function world5_sweep(): void
 
     // the stamp passport: no page for a closed region, no prize for more stops than there are
     q("DELETE FROM stop_sets WHERE scope = 'region' AND target IN $codes");
+    q("UPDATE stop_sets SET need = (SELECT COUNT(*) FROM locations l JOIN regions g ON g.id = l.region_id WHERE g.code = stop_sets.target AND l.kind = 'village') WHERE scope = 'region'");   // every village, not only the few on the road
     q("UPDATE stop_sets SET active = 0 WHERE scope = 'total' AND need > (SELECT COUNT(*) FROM locations WHERE kind = 'village')");
 }
 

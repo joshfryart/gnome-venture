@@ -132,6 +132,10 @@ $type = fn(string $slug): string => (string)q_val('SELECT stop_type FROM locatio
 ok('the villages of WORLD5_TYPES are drawn as what they open', !array_filter(WORLD5_TYPES, fn($t, $slug) => $type($slug) !== $t, ARRAY_FILTER_USE_BOTH));
 ok('every mill is a mill, no shelf is drawn as an inn', !array_filter(R5_SERVICE, fn($s) => $type($s['mill']) !== 'mill' || $type($s['shelf']) === 'inn'));
 
+require_once APP_ROOT . '/includes/stop_pass.php';
+$sets = q("SELECT * FROM stop_sets WHERE scope = 'region'")->fetchAll();
+ok('"every rest stop" of a region means every village', count($sets) === 5 && !array_filter($sets, fn($s) => stop_set_progress($uid, $s)[1] !== $n("SELECT COUNT(*) FROM locations l JOIN regions g ON g.id = l.region_id WHERE l.kind = 'village' AND g.code = '" . $s['target'] . "'") || (int)$s['need'] < 9));
+
 echo "== nothing comes back\n";
 $sum = fn() => md5(json_encode(array_map(fn($t) => q("SELECT * FROM $t ORDER BY id")->fetchAll(), ['regions', 'locations', 'zones', 'routes', 'roads', 'landmarks', 'shops', 'npcs', 'quest_chapters', 'encyclopedia_entries', 'creatures'])));
 $was = $sum();

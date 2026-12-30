@@ -198,6 +198,13 @@ foreach (R5 as $i => $code) {
         if (in_array($nd[0], ['item', 'meal', 'fine', 'deco'], true) && ($x = need($nd[0] === 'item' ? $nd[1] : $nd[0], $code, $w)) !== '') $no[] = "stage $n: $x";
     }
     ok('its goods can be had too', $r && !$no, implode(' | ', $no));
+    $no = [];   // ruins that are nobody's job: mended for the XP
+    foreach (q('SELECT m.*, l.id AS lid FROM landmarks m JOIN locations l ON l.id = m.location_id WHERE m.ruined = 1 AND m.region_id = ?', [seal_region_id($code)])->fetchAll() as $lm) {
+        if ($lm['name'] === R5_GREAT[$code]) continue;
+        if (!q_val('SELECT 1 FROM routes WHERE a_id = ? OR b_id = ?', [$lm['lid'], $lm['lid']])) $no[] = "$lm[name] has no path";   // found by wandering
+        foreach (repair_stages($lm) as $n => $st) foreach ($st['needs'] as $nd) if (in_array($nd[0], ['item', 'meal', 'fine', 'deco'], true) && ($x = need($nd[0] === 'item' ? $nd[1] : $nd[0], $code, $w)) !== '') $no[] = "$lm[name] $n: $x";
+    }
+    ok('the ruins beside it can be mended', !$no, implode(' | ', $no));
     if ($i < 4) ok('the next region is still dark', !region_gate_open($uid, seal_region_id(R5[$i + 1])));
     mend_debug_set($uid, $code, 26, true);
     ok('the lamp gives its power', lamp_power($uid, $code));
