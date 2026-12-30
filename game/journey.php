@@ -20,5 +20,5 @@ if (is_post()) {
     if ($msg !== '') flash($msg, $ok ? 'ok' : 'err');
 }
 $back = (string)($_POST['back'] ?? '');
-if (preg_match('/^(town\.php|jobs\.php)\?[a-z0-9=&_]*$/', $back)) redirect($back);   // v0.7.66: from the town square's Quests tab
+if (preg_match('/^(town\.php|jobs\.php|here\.php)\??[a-z0-9=&_]*$/', $back)) redirect($back);   // v0.7.66: from the town square's Quests tab
 redirect('book.php?ch=Journey' . ($ch ? '&j=' . $ch : ''));

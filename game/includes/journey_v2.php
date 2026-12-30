@@ -493,6 +493,7 @@ function journey_v2_event(int $uid, string $kind, string $target, int $n): void
 /** Is this deliver step only a hello (nothing to hand over)? */
 function journey_v2_is_hello(string $kind, string $spec): bool
 {
+    require_once __DIR__ . '/journey.php';
     return $kind === 'deliver' && !journey_needs($spec);
 }
 

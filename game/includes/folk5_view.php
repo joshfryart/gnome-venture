@@ -355,6 +355,7 @@ function folk5_post(array $u, array $in): array
 function long_table(int $uid, bool $full = false): array
 {
     $out = [];
+    $full = $full || long_table_supper($uid);
     foreach (R5 as $code) {
         $places = array_filter(mend_places_of($code), fn(array $l): bool => $l['kind'] === 'village');
         $done = mend_done_map($uid, array_keys($places));
@@ -371,6 +372,12 @@ function long_table(int $uid, bool $full = false): array
     $n = count(array_filter($out, fn(array $c): bool => $c['taken']));
     $out[] = ['code' => 'you', 'name' => 'You', 'who' => '', 'img' => '', 'taken' => $n >= 35, 'say' => $n >= 35 ? '“Sit. That one’s yours.”' : 'Wren says this one is taken. She won’t say who by.'];
     return $out;
+}
+
+/** Has the last chapter's supper been held? Then nobody is missing from the table, whatever is still unmended. */
+function long_table_supper(int $uid): bool
+{
+    return (bool)q_val("SELECT 1 FROM user_quests j JOIN quest_chapters c ON c.id = j.chapter_id WHERE j.user_id = ? AND c.slug = 'the-long-table' AND j.done_at IS NOT NULL", [$uid]);
 }
 
 /** How many chairs are taken. */

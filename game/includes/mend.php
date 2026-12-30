@@ -55,7 +55,7 @@ function mend_on(): bool
 /** The files the engine works with. */
 function mend_load(): void
 {
-    foreach (['stops', 'stop_jobs', 'stop_folk', 'gnome', 'repair_needs', 'rebuild', 'rewards', 'health', 'garden_logic', 'trade', 'levels', 'crops5', 'area_rebuild', 'town_states', 'stop_art'] as $f) require_once __DIR__ . '/' . $f . '.php';
+    foreach (['stops', 'stop_jobs', 'stop_folk', 'friends', 'gnome', 'repair_needs', 'rebuild', 'rewards', 'health', 'garden_logic', 'trade', 'levels', 'crops5', 'area_rebuild', 'town_states', 'stop_art'] as $f) require_once __DIR__ . '/' . $f . '.php';
 }
 
 // ======================= Places =======================
@@ -351,7 +351,7 @@ function mend_where(string $slug): string
     if (q_val('SELECT 1 FROM plants WHERE produce_item_id = ? LIMIT 1', [$id])) return $c[$slug] = 'grow it';
     if ($g = q_one('SELECT tool, landscapes, rarity FROM gatherables WHERE item_id = ? AND active = 1', [$id])) {
         $tool = ['forage' => 'foraging knife', 'pick' => 'pick', 'net' => 'net', 'bucket' => 'bucket', 'axe' => 'hatchet', 'rod' => 'fishing rod'][(string)$g['tool']] ?? '';
-        $land = array_slice(array_map('trim', explode(',', str_replace('_', ' ', (string)$g['landscapes']))), 0, 2);
+        $land = array_slice(array_map('trim', explode(',', str_replace('_', ' ', (string)$g['landscapes']))), 0, $tool === '' ? 2 : 1);
         return $c[$slug] = ($land === ['any'] ? 'any trail' : implode(' or ', $land) . ' trails') . ($tool !== '' ? ', ' . $tool : '');
     }
     if (q_val('SELECT 1 FROM recipes WHERE output_item_id = ? LIMIT 1', [$id])) return $c[$slug] = 'craft it';
@@ -587,7 +587,7 @@ function mend_trace(int $uid, array $loc, array $p, string $key, string $stat): 
 {
     if (in_array($stat, ['charm', 'nimble', 'luck'], true)) {
         $m = stop_job_mender((int)$loc['id']);
-        if ($m) return ['heart', (int)$m['id'], '+1 heart with ' . $m['name']];
+        if ($m && friend_hearts(stop_friend_points($uid, (int)$m['id']), STOP_FRIEND_HEARTS) < 5) return ['heart', (int)$m['id'], '+1 heart with ' . $m['name']];
     }
     $slug = in_array($stat, ['sense', 'lore'], true) ? mend_seed($uid, $p['code'], $loc['slug'] . '|' . $key) : '';
     $slug = $slug !== '' ? $slug : mend_material($uid, $loc, $p);
@@ -619,8 +619,7 @@ function mend_leave_trace(int $uid, ?array $t): string
 {
     if (!$t) return '';
     if ($t[0] === 'item') { give_item($uid, item_id_by_slug($t[1]), 1); return $t[2] . '.'; }
-    stop_friend_ensure($uid, $t[1]);   // the point alone: a repair pays no Petals, so a friend's gift waits for the next chat
-    q('UPDATE stop_friend SET points = points + 1 WHERE user_id = ? AND folk_id = ?', [$uid, $t[1]]);
+    if (stop_friend_heart_up($uid, $t[1]) < 1) return '';   // a whole heart, on top of the one every step gives; its present waits for the next chat
     return '💛 ' . $t[2] . '.';
 }
 
@@ -1105,12 +1104,14 @@ function mend_find(int $uid, array $loc, array $p): array
     if ($kind === 'page' && preg_match('/^letter-(\d+)-([ab])$/', $slug, $m)) {
         $out['letter'] = mend_letter_add($uid, (int)$m[1], $m[2]);
         $out['lines'][] = ($out['letter']['whole'] ? '📜 The two halves fit: “' : '📜 It says: “') . $out['letter']['text'] . '”';
+        if (!$out['letter']['whole'] && ($far = mend_letter_far($p['code'], (int)$m[1], $m[2] === 'a' ? 'b' : 'a')) !== '') $out['lines'][] = $far;
         return $out;
     }
     if ($kind === 'polish' && mend_polish($uid, (string)$loc['slug'])) { $out['lines'][] = '✨ You found a polish. Use it at the piece stall.'; return $out; }
     if (in_array($kind, ['item', 'decor'], true) && ($id = item_id_by_slug($slug))) { give_item($uid, $id, max(1, (int)$n)); return $out; }
     $slug = mend_material($uid, $loc, $p);
     give_item($uid, item_id_by_slug($slug), 1);
+    if ($kind === 'polish') return ['kind' => 'item', 'slug' => $slug, 'lines' => array_merge($out['lines'], ['+1 ' . repair_item_name($slug) . '.'])] + $out;   // three polishes wait already
     return ['kind' => 'item', 'slug' => $slug, 'line' => '1 ' . repair_item_name($slug) . ', hardly dented.', 'letter' => null, 'lines' => ['🔎 Under the rubble: 1 ' . repair_item_name($slug) . ', hardly dented.']];
 }
 
@@ -1130,6 +1131,16 @@ function mend_letter_add(int $uid, int $n, string $half): array
 {
     stop_prog_set($uid, 0, 'mend:letter:' . $n, stop_prog_get($uid, 0, 'mend:letter:' . $n)[0] | ($half === 'a' ? 1 : 2));
     return mend_letters($uid)[$n];
+}
+
+/** Where the other half of a letter lies when that is not in this region: a promise that takes the whole game to keep. */
+function mend_letter_far(string $code, int $n, string $half): string
+{
+    foreach (mend_rows('mend_finds.txt') as $slug => $f) {
+        if ($f[1] !== "page:letter-$n-$half" || !($to = mend_place(q_one('SELECT * FROM locations WHERE slug = ?', [$slug]) ?: [])) || $to['code'] === $code) continue;
+        return '📜 The other half is far ' . (rw_tier($to['code']) > rw_tier($code) ? 'south' : 'north') . '.';
+    }
+    return '';
 }
 
 /** The letters from before the Shrug that the gnome has: number => ['a' => bool, 'b' => bool, 'whole' => bool, 'text']. One half shows its torn edge as dots. */

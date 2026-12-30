@@ -27,7 +27,7 @@ const SEED_LADDER_ORDER_SEEDS = 3;    // S5: one special order a game day, 3 see
 const SEED_LADDER_ORDER_MULT = 2;
 const SEED_LADDER_HUB_AREA = 'NA';    // "the Maplewold" of the hub's road ways
 const SEED_LADDER_WREN = [
-    'hub' => 'Fourteen jars. It was a hundred once. Grow what’s here and Twigg will find the rest.',
+    'hub' => 'A short shelf. It was a hundred once. Grow what’s here and Twigg will find the rest.',
     'town' => 'I asked them to keep five things back for you. They’re what this place needs first.',
     'full' => 'Every hook has a packet on it again. That was you.',
 ];

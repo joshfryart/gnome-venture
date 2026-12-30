@@ -100,7 +100,7 @@ function seek_travel_cost(array $u, int $regionId): int
 {
     $home = home_region($u);
     require_once __DIR__ . '/journey.php';
-    if (($home && (int)$home['id'] === $regionId) || journey_benefit((int)$u['id'], 'free_travel', $regionId)) return 0;
+    if (($home && (int)$home['id'] === $regionId) || journey_benefit((int)$u['id'], 'free_travel', $regionId) || (rw_on() && travel_is_free($u, $regionId))) return 0;
     $c = (int)setting('travel_cost');
     // v0.9.1: calling perk (Wayfinder) Petals discount, by calling tier; same rule as travel_to()
     return (int)round($c * (100 - calling_perk($u, 'fast_travel_discount')) / 100);

@@ -240,6 +240,7 @@ function staff_on_duty(int $shopId): array
     }
     // 2.7.01 clockwork: a keeper who is out on one of their doings (or away today) is spelled by a free neighbour from the same town
     require_once __DIR__ . '/npc_clockwork.php';
+    if ($out && rw_on() && place_shop_of((string)q_val('SELECT slug FROM shops WHERE id = ?', [$shopId]))) return array_values($out);   // one keeper and no neighbour to spell them: the counters mending opened are always minded
     foreach ($out as $id => $r) {
         if (!npc_cw_on() || (!npc_cw_out('n' . $id) && !gclock_npc_away('n' . $id))) continue;
         unset($out[$id]);
@@ -247,6 +248,14 @@ function staff_on_duty(int $shopId): array
             'days' => 'all', 'start_hour' => 0, 'end_hour' => 0, 'covering' => $r['name']];
     }
     return array_values($out);
+}
+
+/** Rework: a shop whose counter another shop took over (the florist, the dye shop): no list shows it any more. */
+function shop_gone(array $shop): bool
+{
+    if (!rw_on()) return false;
+    require_once __DIR__ . '/shop5.php';
+    return shop5_leads_to($shop) !== 0;
 }
 
 /** The Gnomish name of the region the player is currently in (or HUB_REGION). */
@@ -283,7 +292,8 @@ function travel_quote(array $u, int $regionId): array
 {
     $home = home_region($u);
     require_once __DIR__ . '/journey.php';
-    $free = ($home && (int)$home['id'] === (int)$regionId) || journey_benefit((int)$u['id'], 'free_travel', (int)$regionId);   // v0.7.65: a Journey project
+    $free = ($home && (int)$home['id'] === (int)$regionId) || journey_benefit((int)$u['id'], 'free_travel', (int)$regionId)   // v0.7.65: a Journey project
+        || (rw_on() && travel_is_free($u, $regionId));
     $cost = $free ? 0 : (int)setting('travel_cost');
     $energy = $free ? 0 : (int)setting('travel_energy');
     // v0.9.1: calling perks (Wayfinder): a Petals discount and less energy, by calling tier
@@ -332,6 +342,7 @@ function travel_to(array $u, int $regionId): array
     record_region_visit((int)$u['id'], (int)$target['id']);
     db()->commit();
     calling_event((int)$u['id'], 'travel', (string)$target['code'], 1);   // v0.9.4 N4: a fast travel
+    if ($free && (int)(home_region($u)['id'] ?? 0) !== (int)$target['id']) return [true, 'You travel to ' . $target['gnomish_name'] . ', and nobody asks you for a thing.' . $find];
     return [true, ($free ? "You head home to " . $target['gnomish_name'] . "." : "You travel to " . $target['gnomish_name'] . ". (−" . number_format($cost) . ' ' . setting('currency_name') . ", −$energy energy)") . $find];
 }
 
@@ -533,8 +544,8 @@ function sell_recipes(int $itemId): array
     static $by = null;
     if ($by === null) {
         $by = [];
-        foreach (q('SELECT output_item_id, ingredients, output_qty, category FROM recipes')->fetchAll() as $r) {
-            $by[(int)$r['output_item_id']][] = [json_decode((string)$r['ingredients'], true) ?: [], max(1, (int)$r['output_qty']), (string)$r['category']];
+        foreach (q('SELECT output_item_id, ingredients, output_qty, category, slug FROM recipes')->fetchAll() as $r) {
+            $by[(int)$r['output_item_id']][] = [json_decode((string)$r['ingredients'], true) ?: [], max(1, (int)$r['output_qty']), (string)$r['category'], (string)$r['slug']];
         }
     }
     return $by[$itemId] ?? [];

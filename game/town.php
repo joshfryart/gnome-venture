@@ -243,14 +243,15 @@ page_header($spot ? $spot['name'] : $town . ' Town Square');
   <?= place_switcher_html($node, $hub ? 'hub' : 'here') ?>
   <?php $tsRid = !$hub && setting('town_states_open') === '1' ? (function () use ($uid, $node): int { require_once __DIR__ . '/includes/town_states.php'; return town_states_on() && $node['kind'] === 'market' ? (int)$node['region_id'] : 0; })() : 0;   // 2.8.100 town states (not the hub) ?>
   <?= place_header_html($tsRid ? town_state_art('stop-market.png', town_state($uid, $tsRid)) : 'stop-market.png', $town . ' town square', 'Main stop · Town square', $town, '', $tsRid ? array_merge(place_chips($u), [town_tag_html($uid, $tsRid)]) : place_chips($u)) ?>
-  <?= $tsRid ? town_banner_html($uid, $tsRid, $town) . town_chip_html($uid, $tsRid) . town_wren_html($uid, $tsRid) : '' ?>
+  <?= $tsRid ? town_banner_html($uid, $tsRid, $town) . (rw_on() ? '' : town_chip_html($uid, $tsRid) . town_wren_html($uid, $tsRid)) : '' ?>
   <?php if (!$hub && ($node['kind'] ?? '') === 'market' && setting('seed_ladder_open') === '1') { require_once __DIR__ . '/includes/seed_ladder.php'; echo seed_ladder_town_line_html($u, (int)$node['region_id']); }   // 2.8.100 the seed ladder: how full the seed shop is for this gnome ?>
+  <?php if ($glance && rw_on()) { require_once __DIR__ . '/includes/journey_view.php'; echo journey_here_html($u, $node, 'town.php' . ($hub ? '?hub=1' : '')); } ?>
   <?php if (!$hub) { require_once __DIR__ . '/includes/destination.php'; echo dest_resume_html($u); }   // v1.0.4: carry on along the route ?>
   <?php if ($hub && here_hub_map_on()): ?><p class="hubmaplink"><a class="btn" href="<?= e(url('here.php?hub=1')) ?>">🗺️ Mossbottom picture map</a></p><?php endif;   // 2.8.99b: the hub's Here picture ?>
   <?php if ($glance && ($fest = town_festival($town))): ?>
     <div class="festival"><span><?= $fest[1] ?></span><div><b>Today: the <?= e($fest[0]) ?>!</b> <?= e($fest[3]) ?><br><small>Everything in the square pays twice today, and there’s a festival stall on the Green.</small></div></div>
   <?php endif; ?>
-  <?php if ($glance && market_day_on()): ?>
+  <?php if ($glance && market_day_in($town)): ?>
     <div class="festival marketbanner"><span>🧺</span><div><b>Market day in <?= e($town) ?>!</b> Stalls are up on the square, wanted goods pay extra and the best-basket judging is on.<br><a class="btn small" href="<?= e(url('marketday.php' . ($hub ? '?hub=1' : ''))) ?>">To the market →</a></div></div>
   <?php endif; ?>
   <?php $bdays = $glance ? array_filter(town_folk($town), fn($n) => npc_birthday_today($n)) : []; if ($bdays): ?>
@@ -277,7 +278,7 @@ page_header($spot ? $spot['name'] : $town . ' Town Square');
     </ul>
     <?php $chips = [];
     if ($gnomesAll) $chips[] = '🧑‍🌾 ' . $gnomesAll . ' gnome' . ($gnomesAll === 1 ? '' : 's') . ' about';
-    if (market_day_on()) $chips[] = '🧺 <b><a class="inl" href="' . e(url('marketday.php' . ($hub ? '?hub=1' : ''))) . '">Market day</a></b>: stalls are up!';
+    if (market_day_in($town)) $chips[] = '🧺 <b><a class="inl" href="' . e(url('marketday.php' . ($hub ? '?hub=1' : ''))) . '">Market day</a></b>: stalls are up!';
     elseif (($md = market_days_until()) > 0 && $md <= 2) $chips[] = '🧺 Market day in ' . $md . ' day' . ($md === 1 ? '' : 's');
     if ($chips): ?><ul class="tday__more"><?php foreach ($chips as $ch): ?><li class="tday__chip"><?= $ch ?></li><?php endforeach; ?></ul><?php endif; ?>
     <?php foreach ($travHere as $th): $isG = $th['traveller'] === 'gourmand'; ?><a class="tday__row" href="<?= e(url($isG ? 'gourmand.php' : 'villagers.php?id=' . (int)$th['id'])) ?>"><span aria-hidden="true">🧭</span><span class="tday__rowt"><b><?= e($th['name']) ?></b> is <?= $isG ? 'at ' . e((string)(npc_now($th)['spot']['name'] ?? 'his camp')) : 'visiting' ?></span><span class="tday__go" aria-hidden="true">›</span></a><?php endforeach; ?>

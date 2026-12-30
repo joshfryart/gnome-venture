@@ -61,7 +61,7 @@ function festival_town_r5(string $date): string
     if ((int)gmdate('N', $day * 86400) !== 7) return '';
     $uid = (int)(current_user()['id'] ?? 0);
     $towns = ['Mossbottom'];
-    foreach (TOWN_FESTIVAL_R5 as $code => $town) if (!rw_fn('mend_region_open') || mend_region_open($uid, $code)) $towns[] = $town;
+    foreach (TOWN_FESTIVAL_R5 as $code => $town) if (place_open($uid, 'market', $code)) $towns[] = $town;
     return $towns[intdiv($day, 7) % count($towns)];
 }
 
@@ -238,7 +238,7 @@ function ensure_towns(): void
         $eid = db_insert('encyclopedia_entries', ['chapter' => 'General', 'category' => 'Getting started', 'title' => 'Town squares',
             'body' => "🏘️ Every region’s market town has a [b]Town Square[/b], and so does Mossbottom. There’s always something to do: "
                 . "rest on the Green, have a drink at the teahouse, read the local history at the library, and visit the places "
-                . "you’ll only find in that region, like the Standing Stones of Mistmoor or the Koi Pond of Blossomreach.\n\n"
+                . "you’ll only find in that region, like the Standing Stones of Mistmoor or " . (rw_on() ? 'the Beaver Pond of the Maplewold' : 'the Koi Pond of Blossomreach') . ".\n\n"
                 . "Most things can be done once or a few times a day. Some places only open at certain hours, or in certain months. "
                 . "Your gnome’s game clock is shown at the top of the town page, and places close by it.",
             'unlock_key' => 'start', 'hint' => '', 'sort_order' => 10]);

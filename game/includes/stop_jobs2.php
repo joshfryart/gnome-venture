@@ -627,9 +627,10 @@ function stop_job2_deliver(array $u, array $loc, int $srcId): array
 
 // ---------------------------------------------------------------- rest and the inn
 
-/** The stop type that has beds: a wayfarers' inn. */
+/** The stop type that has beds: a wayfarers' inn. The rework: of the places to mend, the one whose Build opened the inn. */
 function stop_job2_lodging(array $loc): bool
 {
+    if (rw_on() && mend_on() && ($p = mend_place($loc))) return place_service((string)$loc['slug'], $p['code']) === 'inn' && place_open((int)(current_user()['id'] ?? 0), 'inn', $p['code']);
     return stop_type_of($loc) === 'inn';
 }
 

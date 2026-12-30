@@ -358,6 +358,12 @@ function here_shop_card(array $s, array $u): string
         . '<p class="vmore"><a href="' . e($href) . '">Open full page ›</a></p>';
 }
 
+/** One shop as a front [name, icon, card, done, link]. The rework's shop is a screen of its own, so its door leads straight in. */
+function here_shop_front(array $s, array $u): array
+{
+    return [(string)$s['name'], '🏪', rw_on() ? '' : here_shop_card($s, $u), false, url('shop.php?id=' . (int)$s['id'])];
+}
+
 /** The shop fronts of a town picture: each front is one of the town's shops by name, the last is the Mossbottom stall (the hub shops, open from anywhere).
  *  More shops than fronts: the last town front lists the rest. One front: everything in one list. Returns [[label, emoji, card html], ...] by front. */
 function here_shop_fronts(array $u, array $node, int $fronts): array
@@ -365,7 +371,7 @@ function here_shop_fronts(array $u, array $node, int $fronts): array
     if ($fronts < 1) return [];
     require_once __DIR__ . '/world.php';
     require_once __DIR__ . '/wearables.php';
-    $list = fn(string $region): array => array_values(array_filter(q('SELECT s.*, l.name AS loc_name, l.id AS loc_id FROM shops s JOIN locations l ON l.id = s.location_id WHERE l.region = ? AND s.open = 1 ORDER BY s.name', [$region])->fetchAll(), fn($sh) => !wear_shop_hidden($sh, $u)));   // the regional outfitter shows only where the wearables are switched on
+    $list = fn(string $region): array => array_values(array_filter(q('SELECT s.*, l.name AS loc_name, l.id AS loc_id FROM shops s JOIN locations l ON l.id = s.location_id WHERE l.region = ? AND s.open = 1 ORDER BY s.name', [$region])->fetchAll(), fn($sh) => !wear_shop_hidden($sh, $u) && !shop_gone($sh)));   // the regional outfitter shows only where the wearables are switched on
     $isHub = (string)$node['region'] === HUB_REGION;
     $town = $list((string)$node['region']);
     $hub = $isHub ? [] : $list(HUB_REGION);
@@ -378,7 +384,7 @@ function here_shop_fronts(array $u, array $node, int $fronts): array
     foreach ($town as $i => $s) {
         if ($i >= $slots) break;
         if ($i === $slots - 1 && count($town) > $slots) { $rest = array_slice($town, $i); $out[$i] = ['More shops', '🏪', $rows($rest)]; break; }
-        $out[$i] = [(string)$s['name'], '🏪', here_shop_card($s, $u)];
+        $out[$i] = here_shop_front($s, $u);
     }
     if ($hub) $out[$fronts - 1] = ['Mossbottom Shops', '🍄', $hubCard()];
     return $out;
@@ -403,14 +409,47 @@ function here_do_fronts(array $u, array $node, string $back, int $fronts, bool $
     $done = stop_done_today((int)$u['id'], (int)$node['id']);   // 2.8.64: each activity once a game day here
     $out = [];
     if (here_mend_open($u, $node)) { $out[] = ['Mend', '🔨', '', false, url('here.php?mend=1')]; $fronts--; }   // the first front is the mend sheet
+    foreach (array_slice(here_services($u, $node), 0, max(0, $fronts)) as $s) { $out[] = $s; $fronts--; }
     $offer = here_do_offer($u, $node, $skipStall);   // v2.5.49: the stalls have their own front (here_stall_fronts); stop jobs: the repair job first
-    foreach (array_slice($offer, 0, $fronts) as $a) {
+    foreach (array_slice($offer, 0, max(0, $fronts)) as $a) {
         if ((string)$a['kind'] === '_job') {   // stop jobs: the repair job's card (bring, work), posted in place like an activity
             $out[] = [(string)$a['name'], (string)$a['icon'], '<div class="doblock jobblock" data-slug="' . e((string)$a['slug']) . '" data-post="' . e(url('town.php')) . '">' . local_any_block($u, $node, $a['job'], $back) . '</div>', local_job_key($a['job']) === 'worked'];
             continue;
         }
         $isDone = in_array((string)$a['slug'], $done, true);
         $out[] = [(string)$a['name'], (string)$a['icon'], '<div class="doblock" data-slug="' . e((string)$a['slug']) . '" data-post="' . e(url('town.php')) . '">' . here_do_block($u, $node, $back, $a, $isDone) . '</div>', $isDone];   // 2.8.64: [3] = done today (the spot is drawn dim, chip "Done")
+    }
+    return $out;
+}
+
+/** The counters in a village or haven that mending opened: shops rows with loc_name and loc_id. */
+function here_village_shops(array $u, array $node): array
+{
+    if (!mend_on() || !mend_place($node)) return [];
+    require_once __DIR__ . '/wearables.php';
+    return array_values(array_filter(q('SELECT s.*, l.name AS loc_name, l.id AS loc_id FROM shops s JOIN locations l ON l.id = s.location_id WHERE s.location_id = ? AND s.open = 1 ORDER BY s.id', [(int)$node['id']])->fetchAll(),
+        fn(array $s): bool => place_shop_of((string)$s['slug']) !== null && !wear_shop_hidden($s, $u)));
+}
+
+/** What a Build opened here, as fronts [name, icon, card]: the shelf, the mill, the tailor, the inn's cart. */
+function here_services(array $u, array $node): array
+{
+    if (!mend_on() || !($p = mend_place($node))) return [];
+    $out = [];
+    foreach ($p['kind'] === 'village' ? here_village_shops($u, $node) : [] as $s) $out[] = here_shop_front($s, $u);   // a haven's counter has its own spot
+    foreach (place_travel_list($u) as $t) if ($t['by'] === 'inn') {
+        $out[] = ['Cart to town', '🐎', '<p>The cart outside goes to ' . e((string)$t['loc']['name']) . ', and the driver will not hear of money.</p>' . here_form('world.php', ['do' => 'quick', 'loc' => (int)$t['loc']['id']], 'Climb on · free', 'btn')];
+    }
+    return $out;
+}
+
+/** The ones the picture has no door for stand first in the line under it. */
+function here_service_chips(array $u, array $node, array $spots): array
+{
+    $out = [];
+    foreach (here_services($u, $node) as $i => $s) {
+        [$name, $icon, $card] = $s;
+        if (!in_array($name, array_column($spots, 'label'), true)) $out[] = ['id' => 'svc' . $i, 'x' => 0, 'y' => 0, 'name' => $name, 'href' => $s[4] ?? url('here.php?o=svc' . $i), 'src' => '', 'w' => 64, 'h' => 80, 'emoji' => $icon, 'card' => $card, 'cls' => 'svc'];
     }
     return $out;
 }
@@ -666,7 +705,9 @@ function here_spots(array $u, array $node, array $L, string $back, string $kind)
         } elseif ($lm && $kind === 'haven') {
             $card = $note ?: landmark_panel($u, $node, $back);   // the World page panel: rest, stay and today's pantry; its buttons come back to this page
             $add('fire', (string)$node['name'], '🔥', url('world.php'), $card, '', $lock ? 'locked' : ($ruin ? 'ruin' : ''));
-            $add('shop', here_mend_card_on($node) ? 'Pantry' : 'Haven shop', '🧺', url('world.php'), $lock || $ruin ? ($note ?: '') : here_haven_shop_card($u, $lm, $back));   // v2.5.49: the pantry in a popover
+            $counter = $lock || $ruin ? null : (here_village_shops($u, $node)[0] ?? null);   // its own counter, once built; the pantry stays in the panel by the fire
+            if ($counter) $add('shop', 'Counter', '🏪', here_shop_front($counter, $u)[4], '');
+            else $add('shop', here_mend_card_on($node) ? 'Pantry' : 'Haven shop', '🧺', url('world.php'), $lock || $ruin ? ($note ?: '') : here_haven_shop_card($u, $lm, $back));   // v2.5.49: the pantry in a popover
         } elseif ($lm && $kind === 'wonder') {
             $card = $note;
             if (!$card) $card = landmark_panel($u, $node, $back);   // the same panel as the World page (picture, intro, mood, ways in with their chances); its buttons come back to this page
@@ -761,6 +802,7 @@ function here_sprites(array $u, array $node, array $L, string $kind): array
         $out[] = ['id' => 'ppal', 'x' => (int)$palSlot['x'], 'y' => (int)$palSlot['y'], 'name' => $pk['name'] . ' (Puzzle Pal)', 'href' => url('puzzlepals.php'), 'mark' => '🧩',
                   'card' => ppal_here_html($u, (int)$node['id']), 'src' => $art, 'w' => 56, 'h' => 56, 'emoji' => '🧩'];
     }
+    $mood = fn(array $n): array => rw_on() && rw_fn('folk_state') ? ['cls' => 'fst-' . folk_state($n, (int)$u['id'])] : [];   // grey until their place is on the mend
     foreach ($pairs as [$slot, $n]) {
         if (!empty($n['stop_folk'])) {
             $sp = ['src' => '', 'w' => 56, 'h' => 56, 'emoji' => npc_icon($n['species'])];
@@ -772,13 +814,13 @@ function here_sprites(array $u, array $node, array $L, string $kind): array
                 foreach (['mouse', 'bee', 'hedgehog', 'snail', 'frog', 'beetle', 'butterfly', 'cricket', 'ladybird'] as $k) if ($sp['src'] === '' && str_contains($sl, $k) && is_file(APP_ROOT . '/assets/img/ico/ico-' . $k . '.png')) $sp['src'] = url('assets/img/ico/ico-' . $k . '.png');
             }
             $out[] = ['id' => 'f' . (int)$n['id'], 'x' => (int)$slot['x'], 'y' => (int)$slot['y'], 'name' => $n['name'], 'href' => url('town.php?t=folk'), 'mark' => '', 'quest' => here_quest_ready($u, $node, $n),
-                      'card' => here_lazy_card(url('stopfolk.php?folk=' . (int)$n['id']), url('stopfolk.php'), '', '')] + $sp;
+                      'card' => here_lazy_card(url('stopfolk.php?folk=' . (int)$n['id']), url('stopfolk.php'), '', '')] + $sp + $mood($n);
             continue;
         }
         $sp = here_sprite($n);
         $out[] = ['id' => 'n' . (int)$n['id'], 'x' => (int)$slot['x'], 'y' => (int)$slot['y'], 'name' => (string)$n['name'], 'href' => url('villagers.php?id=' . (int)$n['id']),
                   'mark' => npc_birthday_today($n) ? '🎂' : '', 'quest' => here_quest_ready($u, $node, $n),
-                  'card' => here_npc_card((int)$n['id'])] + $sp;
+                  'card' => here_npc_card((int)$n['id'])] + $sp + $mood($n);
     }
     return [$out, $over];
 }
@@ -862,7 +904,7 @@ function here_view(array $u, array $node, bool $debug = false, string $open = ''
         $home = player_node($u);
         foreach ($L['spots'] ?? [] as $sp) {
             if ((string)($sp['as'] ?? $sp['k']) !== 'wild') continue;
-            $h = ['id' => 's-wild', 'x' => (int)$sp['x'], 'y' => (int)$sp['y'], 'label' => 'Back to ' . $home['name'], 'emoji' => '↩️', 'chip' => 'Go', 'cls' => '', 'href' => url('here.php'), 'card' => ''];
+            $h = ['id' => 's-wild', 'x' => (int)$sp['x'], 'y' => (int)$sp['y'], 'label' => rw_on() ? 'Back' : 'Back to ' . $home['name'], 'emoji' => '↩️', 'chip' => 'Go', 'cls' => '', 'href' => url('here.php'), 'card' => ''];
             if (isset($sp['box'])) $h['box'] = $sp['box'];
             $spots[] = $h;
             break;
@@ -872,6 +914,7 @@ function here_view(array $u, array $node, bool $debug = false, string $open = ''
     if ($gate && ($gurl = (function () use ($u): string { require_once __DIR__ . '/gnome25.php'; return gnome25_url($u); })()) !== '') {   // you stand in the street line too, in your own colours (the 2.5D gnome rig)
         array_unshift($sprites, ['id' => 'you', 'x' => 0, 'y' => 0, 'name' => 'You', 'href' => url('gnome.php'), 'src' => $gurl, 'w' => 64, 'h' => 80, 'fw' => 64, 'fh' => 80, 'frames' => 8, 'emoji' => '🧙']);
     }
+    if (!$peek && mend_on() && $gate) $sprites = array_merge(here_service_chips($u, $node, $spots), $sprites);
     if (!$peek && mend_on()) $sprites = mend_folk_sprites($u, $node, $sprites);   // and the one who mends the place, who came home, the door of the hovel
     $opts = ['layout' => $L, 'alt' => 'Where you are: ' . $node['name'], 'open' => $open, 'debug' => $debug, 'close_href' => url($back), 'title' => 'List view'];
     $canWander = !$peek && can_wander_from((int)$node['id']) && ts($u['community_shift_until'] ?? null) <= time();   // v2.6.72: Wander is a round button under the picture, like Fast travel and GPS
@@ -1080,6 +1123,7 @@ function gnav_tools_html(array $u, string $back, bool $buttons = true): string
     $here = player_location($u);
     $busy = active_expedition($uid) !== null;
     $rows = '';
+    foreach (rw_on() ? place_travel_list($u) : [] as $t) $rows .= '<li class="rrow"><b>' . e((string)$t['loc']['name']) . '</b> ' . here_form('world.php', ['do' => 'quick', 'loc' => (int)$t['loc']['id']], place_travel_label($t), 'btn small', $busy) . '</li>';
     foreach (all_regions() as $r) {
         $isHere = $r['gnomish_name'] === $here;
         $shut = $isHere ? null : region_closed($u, (int)$r['id']);   // 2.9.8: a Seal-locked region says so (it used to read "walk there first")

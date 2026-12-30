@@ -315,8 +315,8 @@ function start_expedition(array $u, int $routeId): array
     if ($rkDefer && !$rkScene) { if ($mkPct > 0) $mkSaved = walk_charge_minutes($u, $mkWalkIds, $rkSecs, gclock_time_cost('travel')); else gclock_charge((int)$u['id'], 'travel', $rkSecs); }   // no tile map to ask the toll on: the plain road's time
     $mkTaken = mark_charges_take((int)$u['id'], $mkWalk);
     $mkLess = count(array_filter($mkTaken, fn($p) => $p['family'] === 'A1'));
-    $mkNote = implode('', array_map(fn($l) => ' 🏅 ' . $l . '.', array_merge($mkLess ? [$mkLess . ' energy less (a lasting mark)'] : [], mark_charge_lines($mkTaken))));
-    if ($mkSaved > 0) $mkNote .= ' 🏅 ' . $mkSaved . ' game min quicker (a lasting mark).';
+    $mkNote = implode('', array_map(fn($l) => ' 🏅 ' . $l . '.', array_merge($mkLess ? [$mkLess . ' energy less' . (rw_on() ? '' : ' (a lasting mark)')] : [], mark_charge_lines($mkTaken))));
+    if ($mkSaved > 0) $mkNote .= ' 🏅 ' . $mkSaved . (rw_on() ? ' minutes quicker.' : ' game min quicker (a lasting mark).');
     return [true, '🍄 You step onto the mycelium. ' . ($quickWalk && !$quick ? '💨 Quick walk. ' : '') . ($cost ? '(−' . $cost . ' energy)' : ($roadFree ? '🧭 A Wayfinder knows the road: no energy used.' : ($preMk > 0 ? '' : '🦯 Your staff makes light work of it: no energy used.')))
         . ($staffWear ? ' ' . $staffWear : '') . ($rkNote !== '' ? ' ' . $rkNote : '') . $mkNote];
 }

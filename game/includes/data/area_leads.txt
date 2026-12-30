@@ -11,7 +11,7 @@
 NA|*|1|The roof went the night of the Shrug. The sap doesn’t know that. It’s running anyway.
 NA|*|2|Next it wants {need}. I’d help, but I’m holding the bucket.
 NA|*|3|Better. Drip’s slower. I’ve started counting it, which is no way to live.
-NA|*|4|Done. The whole prairie smells of syrup and nobody is complaining. I’ve checked.
+NA|*|4|Done. All of Maplewold smells of syrup and nobody is complaining. I’ve checked.
 NA|*|5|Wren’s on the road, on the lit side, walking slowly. She waved at a lamp.
 NA|maplewold-1-first-lamp|1|You’re the one with the trowel. Good. I’ve got a list. It’s a short list. It says roofs.
 NA|maplewold-1-first-lamp|4|Two roofs. It rained on both and I went and stood under them. Dry. Dull, almost. Do some more.
