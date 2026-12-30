@@ -15,6 +15,13 @@ const MEND_WORD = ['clear' => 'Clear', 'build' => 'Build', 'stock' => 'Stock', '
 const MEND_VERB = ['clear' => 'Clear the rubble', 'build' => 'Build it up', 'stock' => 'Fill the larder', 'home' => 'Bring them home'];
 const MEND_CHANGED = ['clear' => 'The way in is clear', 'build' => 'It stands again', 'stock' => 'The larder is full'];
 const MEND_BEAT_WORD = [25 => 'the town wakes up', 50 => 'half mended', 70 => 'the Great Repair', 75 => 'market day is back', 100 => 'all of it mended'];
+/** The first look at a region: what the gnome sees, and what its lead says. */
+const MEND_ARRIVE = [
+    'NWE' => ['Hedges, bog, and a wet sort of quiet. The lamps are out as far as you can see, which is not very far.', '“Mind the third step, there isn’t one. Come in, you’re only damp. Now, who sent you, was it my cousin?”'],
+    'CA' => ['Cornfields, cactus, and two volcanoes puffing at each other. Somebody is counting out loud in an empty plaza.', '“Four hundred and six. And one of you. That makes four hundred and seven. See? Better already.”'],
+    'CB' => ['Bright water, and a great deal of it. On every island somebody is waving, with both arms.', '“Mind the spray. It gets in the sandwiches. The boats used to touch, right across. We’d like that back.”'],
+    'SA' => ['Grass, then trees, then stairs, then cloud. From two valleys off, somebody shouts good morning.', '“Shout back! It’s only manners. The high road slid away, but the voices still get through.”'],
+];
 /** Where the doors are in a place's own picture (480 x 270): [behaviour => box]. The havens and the five Great Repairs have a picture each. */
 const MEND_OWN_SPOTS = [
     'the-sugar-shack' => ['fire' => [146, 36, 350, 222], 'shop' => [356, 200, 420, 250]],
@@ -67,6 +74,7 @@ function mend_scene(int $uid, array $loc, array $p): array
     $own = mend_own_pic($loc);
     if ($p['kind'] !== 'village' && $own !== '') {
         $box = array_values(MEND_OWN_SPOTS[slugify((string)$loc['name'])])[0];
+        if ($l['n'] >= $p['steps'] && is_file(APP_ROOT . '/' . ($new = str_replace('.png', '-fixed.png', $own)))) $own = $new;   // the galleon, afloat again
         return ['src' => $own, 'cls' => 'mp-own mp-' . $p['kind'] . ' mp-n' . ($p['kind'] === 'great' ? $l['n'] : $l['n'] * 2) . ' here-' . $p['code'], 'dress' => $l['n'] >= $p['steps'] ? mend_lights($box, false) : [], 'box' => $box];
     }
     $kind = here_kind($loc);
@@ -170,7 +178,7 @@ function mend_ring_row(int $uid, string $code): string
     $pct = mend_region_pct($uid, $code);
     $next = '';
     foreach (MEND_BEAT_WORD as $at => $w) if ($pct < $at) { $next = 'At ' . $at . '%: ' . $w; break; }
-    if (mend_lamp_lit($uid, $code)) $next = $pct >= 100 ? 'Every lamp is lit' : 'The lamp is lit';
+    if (mend_lamp_lit($uid, $code)) $next = $pct >= 100 ? 'All mended. The lamp is lit' : 'The lamp is lit';
     return '<div class="mregion">' . mend_ring($pct) . '<p><b>' . e(ucfirst(mend_region_name($code))) . '</b><span>' . e($next) . '</span></p></div>';
 }
 
@@ -290,12 +298,21 @@ function mend_way_to(int $uid, string $slug): ?array
     require_once __DIR__ . '/gathering.php';
     $id = item_id_by_slug($slug);
     $twigg = fn(string $what, string $want = ''): array => ['shop.php?id=' . (int)q_val("SELECT id FROM shops WHERE slug = 'twigg-s-seed-emporium'") . ($want !== '' ? '&want=' . $want : ''), $what];
-    if ($p = q_one('SELECT id, seed_item_id FROM plants WHERE produce_item_id = ? LIMIT 1', [$id])) {
+    if ($p = q_one('SELECT id, slug, seed_item_id FROM plants WHERE produce_item_id = ? LIMIT 1', [$id])) {
         $beds = (int)q_val('SELECT COUNT(*) FROM plot_tiles t JOIN plots g ON g.id = t.plot_id WHERE g.user_id = ? AND t.plant_id = ?', [$uid, $p['id']]);
         $seeds = (int)q_val('SELECT qty FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, $p['seed_item_id']]);
         $garden = ['garden.php', 'To the garden'];
-        return $c[$slug] = $beds ? ['line' => 'Growing in ' . $beds . ($beds === 1 ? ' bed' : ' beds'), 'go' => $garden]
-            : ($seeds ? ['line' => 'Grow it. You have ' . $seeds . ($seeds === 1 ? ' seed' : ' seeds'), 'go' => $garden] : ['line' => 'Grow it. Twigg has the seeds', 'go' => $twigg('To Twigg’s for seeds', (string)q_val('SELECT slug FROM items WHERE id = ?', [$p['seed_item_id']]))]);
+        if ($beds) return $c[$slug] = ['line' => 'Growing in ' . $beds . ($beds === 1 ? ' bed' : ' beds'), 'go' => $garden];
+        if ($seeds) return $c[$slug] = ['line' => 'Grow it. You have ' . $seeds . ($seeds === 1 ? ' seed' : ' seeds'), 'go' => $garden];
+        require_once __DIR__ . '/crops5.php';
+        $plant = (string)$p['slug'];
+        if (!crop5_open($uid, $plant)) return $c[$slug] = ['line' => 'No seed yet. ' . crop5_unlock_line($plant), 'go' => ['mending.php', 'See what to mend']];
+        $st = q_one("SELECT t.shop_id, t.current_price, i.slug FROM shop_stock t JOIN shops s ON s.id = t.shop_id JOIN items i ON i.id = t.item_id WHERE s.slug = 'twigg-s-seed-emporium' AND t.item_id = ?", [$p['seed_item_id']]);
+        if (!$st) return $c[$slug] = ['line' => 'No shop has the seed. It turns up on the road', 'go' => $garden];
+        require_once __DIR__ . '/world.php';
+        $n = (int)(plant5($plant)['sleeps'] ?? 0);
+        $say = array_filter([$st['current_price'] > 0 ? shop_price(q_one('SELECT * FROM users WHERE id = ?', [$uid]), (int)$st['current_price'], (int)$st['shop_id'], (int)$p['seed_item_id']) . ' Petals' : '', $n ? $n . ($n === 1 ? ' sleep' : ' sleeps') . ' to grow' : '']);
+        return $c[$slug] = ['line' => 'Seed at Twigg’s' . ($say ? ': ' . implode(', ', $say) : ''), 'go' => $twigg('To Twigg’s for seeds', (string)$st['slug']), 'buy' => true];
     }
     if (!$g = q_one('SELECT tool, landscapes, rarity FROM gatherables WHERE item_id = ? AND active = 1', [$id])) {
         $c[$slug] = null;
@@ -415,18 +432,11 @@ function mend_walk_btn(int $lid, string $name): string
     return '<a class="mbtn mbtn--road" href="' . e(url('world.php?go=' . $lid)) . '"><span>Walk to ' . e(mend_the($name)) . '</span></a>';
 }
 
-/** A crop that is missing, with no seed of it in the satchel and none in the ground: [link, words] to a counter that can be reached from here and sells it. */
+/** A crop that is missing, with no seed of it in the satchel and none in the ground: [link, words] to Twigg's shelf with it, ringed. */
 function mend_seed_btn(int $uid, string $slug): ?array
 {
-    $p = q_one('SELECT p.id, p.slug, p.seed_item_id, i.name FROM plants p JOIN items o ON o.id = p.produce_item_id JOIN items i ON i.id = p.seed_item_id WHERE o.slug = ? LIMIT 1', [$slug]);
-    if (!$p || (int)q_val('SELECT qty FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, (int)$p['seed_item_id']]) > 0 || q_val('SELECT 1 FROM plot_tiles WHERE user_id = ? AND plant_id = ? LIMIT 1', [$uid, (int)$p['id']])) return null;
-    require_once __DIR__ . '/crops5.php';
-    if (!crop5_open($uid, (string)$p['slug'])) return null;
-    require_once __DIR__ . '/world.php';
-    $u = q_one('SELECT * FROM users WHERE id = ?', [$uid]);
-    foreach (q('SELECT s.* FROM shops s JOIN shop_stock st ON st.shop_id = s.id WHERE st.item_id = ? AND s.open = 1 ORDER BY s.id', [(int)$p['seed_item_id']])->fetchAll() as $shop)
-        if (shop_reachable($u, $shop)) return [url('shop.php?id=' . (int)$shop['id'] . '&want=' . (int)$p['seed_item_id']), 'Buy ' . strtolower((string)$p['name'])];
-    return null;
+    $way = mend_way_to($uid, $slug);
+    return empty($way['buy']) ? null : [url($way['go'][0]), $way['go'][1]];
 }
 
 /** A find of the wild that is missing: [link, words] to the Gather page, which is set to seek it; it is found here, or the page says where. A tool that is missing comes first. */
@@ -464,7 +474,6 @@ function mend_get_btn(int $uid, array $needs, string $why): string
     foreach ($needs as [$slug, $n, $have, $where]) {
         if ($have >= $n) continue;
         $way = match (true) {
-            str_starts_with($where, 'grow') && ($b = mend_seed_btn($uid, (string)$slug)) !== null => $b,
             !str_starts_with($where, 'lying about') && ($b = mend_seek_btn($uid, (string)$slug)) !== null && str_starts_with($b[1], 'Gather ') => $b,
             !str_starts_with($where, 'lying about') && ($b = mend_way_to($uid, (string)$slug)) !== null => [url($b['go'][0]), $b['go'][1]],
             str_starts_with($where, 'grow') => [url('garden.php'), 'To the garden'],
@@ -673,7 +682,7 @@ function mend_go_btn(array $u, array $loc): string
     if (!$plan || !$plan['stops'] || $plan['closed_at'] === 0) return '';
     $first = $plan['stops'][0];
     return '<form method="post" action="' . e(url('adventure.php')) . '">' . csrf_field() . '<input type="hidden" name="do" value="start"><input type="hidden" name="dest" value="' . (int)$loc['id'] . '"><input type="hidden" name="dest_auto" value="1">'
-        . '<button class="mbtn mbtn--road"><span>On to ' . e(dest_name((int)$u['id'], $loc)) . '</span><small>' . (count($plan['stops']) > 1 ? 'via ' . e(dest_name((int)$u['id'], $first['loc'])) . ' · ' : '') . '⚡' . (int)$first['energy'] . '</small></button></form>';
+        . '<button class="mbtn mbtn--road"><span>On to ' . e(($to = dest_name((int)$u['id'], $loc)) === '???' ? 'the next place' : $to) . '</span><small>' . (count($plan['stops']) > 1 && ($by = dest_name((int)$u['id'], $first['loc'])) !== '???' ? 'via ' . e($by) . ' · ' : '') . '⚡' . (int)$first['energy'] . '</small></button></form>';
 }
 
 /** The road to where the gnome is heading already, '' = nowhere. */
@@ -847,6 +856,21 @@ function mend_change(array $u, array $loc, array $p, array $r, string $from, int
         'ring' => [$pct, $now], 'go' => url($wren ? 'book.php?ch=Journey' : ($more ? 'here.php?mend=1' : 'here.php')), 'go_t' => $wren ? 'See what Wren wrote' : ($more ? 'Keep going' : 'Look around')];
 }
 
+/** The first look at a region (not the first one): its picture, its lead and a word from them, over the page. Once each; '' after that. */
+function mend_arrival_html(array $u, array $node): string
+{
+    $code = mend_code((int)($node['region_id'] ?? 0)); $uid = (int)$u['id'];
+    require_once __DIR__ . '/stops.php';
+    if (!in_array($code, array_slice(R5, 1), true) || fetched_from_away() || isset($_SESSION['mend_result']) || mend_region_steps($uid, $code) > 0 || stop_prog_get($uid, 0, 'seen:' . $code)[0]) return '';
+    stop_prog_set($uid, 0, 'seen:' . $code, 1);
+    require_once __DIR__ . '/friends.php';
+    $npc = q_one('SELECT * FROM npcs WHERE slug = ?', [R5_LEAD[$code]]);
+    [$look, $say] = MEND_ARRIVE[$code];
+    return '<div class="t5 t5-region" id="t5"><img class="t5-pic" src="' . e(url('assets/img/scenes/here-town-' . strtolower($code) . (mend_lamp_lit($uid, $code) ? '' : '-ruin') . '.png')) . '" alt=""><i class="t5-shade" aria-hidden="true"></i>'
+        . '<h2 class="t5-name">' . e(ucfirst(mend_region_name($code))) . '</h2><div class="t5-low">' . ($npc ? '<figure class="t5-who">' . npc_portrait($npc) . '<figcaption>' . e((string)strtok((string)$npc['name'], ' ')) . '</figcaption></figure>' : '')
+        . '<div class="t5-say"><p>' . e($look) . '</p><p>' . e($say) . '</p></div><div class="t5-btns"><a class="t5-btn" href="' . e(url('here.php')) . '">Look around</a></div></div></div>';
+}
+
 // ======================= The page =======================
 
 /** The Here page of a place in the five regions, or of Mossbottom: the picture and who stands there, the card, the sheet. */
@@ -865,5 +889,5 @@ function mend_here_page(array $u, array $node, bool $debug, string $open): strin
         . mend_here_card($u, $node, here_spots($u, $node, $L, 'here.php', $kind)) . '</div>';
     $at = !empty($_GET['mend']) ? (int)($_GET['at'] ?? $node['id']) : (int)$node['id'];
     $loc = $at === (int)$node['id'] ? $node : q_one('SELECT * FROM locations WHERE id = ?', [$at]);
-    return $h . ($loc && mend_place($loc) ? mend_sheet_dialog($u, $loc, !empty($_GET['mend'])) : '');
+    return $h . ($loc && mend_place($loc) ? mend_sheet_dialog($u, $loc, !empty($_GET['mend'])) : '') . (empty($_GET) ? mend_arrival_html($u, $node) : '');
 }

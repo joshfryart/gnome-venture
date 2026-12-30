@@ -179,7 +179,7 @@ function explore_start(array $u): array
     db_insert('expeditions', [
         'user_id' => $uid, 'from_id' => $here['id'], 'to_id' => $here['id'], 'route_id' => 0, 'kind' => 'explore', 'depth' => 0,
         'steps_total' => 0, 'step' => 0, 'hp' => hp_start($u, (int)$gc['max_hp']), 'max_hp' => $gc['max_hp'], 'level' => max(1, (int)$u['level']), 'scaled' => 0,
-        'log' => json_encode(['🌿 You step off the road at ' . $here['name'] . ' and into the wild mycelium.']),
+        'log' => json_encode(['🌿 You step off the road at ' . $here['name'] . ' and into the long grass.']),
         'started_at' => now(), 'arrive_at' => now(),
     ]);
     $wear = ($free && calling_perk($u, 'staff_no_wear') < 1) ? tool_use($uid, 'staff') : null;   // v0.9.1: Master Wayfinder's staff never wears; v0.7.86: a staff that saves energy wears a little
@@ -546,7 +546,7 @@ function explore_come_back(array $u, string $how): array
     db_insert('expeditions', [
         'user_id' => $uid, 'from_id' => $from['id'], 'to_id' => $from['id'], 'route_id' => 0, 'kind' => 'explore', 'depth' => $depth,
         'steps_total' => $depth, 'step' => $depth, 'hp' => hp_start($u, (int)$gc['max_hp']), 'max_hp' => $gc['max_hp'], 'level' => explore_level($u, $depth, ['from_id' => $from['id']]),
-        'scaled' => 0, 'log' => json_encode(['🌿 You slip back into the wild mycelium, ' . $depth . ' step' . ($depth === 1 ? '' : 's') . ' out from ' . $from['name'] . '.']),
+        'scaled' => 0, 'log' => json_encode(['🌿 You slip back into the long grass, ' . $depth . ' step' . ($depth === 1 ? '' : 's') . ' out from ' . $from['name'] . '.']),
         'started_at' => now(), 'arrive_at' => now(),
     ]);
     calling_event($uid, 'depth', '', $depth);   // slipping back in at depth N counts as being N steps off the road (highest counts)

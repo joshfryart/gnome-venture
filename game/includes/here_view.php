@@ -948,13 +948,13 @@ function here_view(array $u, array $node, bool $debug = false, string $open = ''
         $opts['chrome'] = true; $opts['pills'] = true; $opts['navbar'] = true; $opts['street'] = true; $opts['legfold'] = true; $opts['twin'] = false; $GLOBALS['gnav_gate'] = true;
         $opts['nav'] = [
             'routes' => ['href' => url($back . '?o=routes'), 'title' => 'Routes', 'card' => here_routes_card($u, $node, $back)],
-            'extra' => array_merge((function () use ($u, $node): array { require_once __DIR__ . '/stops.php'; $pk = stop_perk_nav($u, $node); return $pk ? [$pk] : []; })(), array_merge(here_mentor_nav($node, $u), [['id' => 'ft', 'label' => 'Fast travel', 'icon' => 'ico-boot.png', 'href' => url('world.php?tab=travel#fasttravel')], ['id' => 'gps', 'label' => 'GPS', 'icon' => 'ico-map-pin.png', 'href' => url('world.php#gopanel')]], $canWander ? [['id' => 'wander', 'label' => 'Wander', 'title' => 'Wander off the path', 'icon' => 'ico-leaf.png', 'form' => 'wanderform']] : [])),
+            'extra' => array_merge((function () use ($u, $node): array { require_once __DIR__ . '/stops.php'; $pk = stop_perk_nav($u, $node); return $pk ? [$pk] : []; })(), array_merge(here_mentor_nav($node, $u), [['id' => 'ft', 'label' => 'Fast travel', 'icon' => 'ico-boot.png', 'href' => url('world.php?tab=travel#fasttravel')], ['id' => 'gps', 'label' => rw_on() ? 'Guide line' : 'GPS', 'icon' => 'ico-map-pin.png', 'href' => url('world.php#gopanel')]], $canWander ? [['id' => 'wander', 'label' => 'Wander', 'title' => 'Wander off the path', 'icon' => 'ico-leaf.png', 'form' => 'wanderform']] : [])),
             'world' => ['href' => url(here_o_href($back, 'world')), 'title' => 'World map', 'card' => '<p class="muted">The whole world, region by region.</p><p><a class="btn" href="' . e(url('world.php?tab=map#regionmap')) . '">Open region map</a></p><p><a class="btn alt" href="' . e(url('world.php')) . '">Open the World page</a> <a class="btn alt" href="' . e(url('world.php?tab=markets')) . '">🏪 Shops</a> <a class="btn alt" href="' . e(url('villagers.php')) . '">Villagers</a></p>'],
         ];
         if ($peek) {   // Mossbottom from anywhere: no roads out of it, the compass leads back; no Wander here
             $home = player_node($u);
             $opts['nav']['routes'] = ['href' => url(here_o_href($back, 'routes')), 'title' => 'Routes', 'card' => '<p class="muted">🍄 Mossbottom is reachable from anywhere: you look in without walking.</p><p><a class="btn" href="' . e(url('here.php')) . '">↩️ Back to ' . e((string)$home['name']) . '</a></p>'];
-            $opts['nav']['extra'] = array_merge(here_mentor_nav($node, $u), [['id' => 'ft', 'label' => 'Fast travel', 'icon' => 'ico-boot.png', 'href' => url('world.php?tab=travel#fasttravel')], ['id' => 'gps', 'label' => 'GPS', 'icon' => 'ico-map-pin.png', 'href' => url('world.php#gopanel')]]);   // 2.8.99c: the Mentors button (all six calling mentors live here)
+            $opts['nav']['extra'] = array_merge(here_mentor_nav($node, $u), [['id' => 'ft', 'label' => 'Fast travel', 'icon' => 'ico-boot.png', 'href' => url('world.php?tab=travel#fasttravel')], ['id' => 'gps', 'label' => rw_on() ? 'Guide line' : 'GPS', 'icon' => 'ico-map-pin.png', 'href' => url('world.php#gopanel')]]);   // 2.8.99c: the Mentors button (all six calling mentors live here)
             $opts['close_href'] = url($back);
         }
     }
@@ -989,7 +989,7 @@ function here_view(array $u, array $node, bool $debug = false, string $open = ''
         $opts = ['src' => $ms['src'], 'cls' => $ms['cls'], 'dress' => $ms['dress']] + $opts;
     } elseif (!$peek && mend_on() && ($own = mend_own_pic($node)) !== '') $opts['src'] = $own;
     if (!$peek && setting('stop_art_states_open') === '1' && (int)($node['region_id'] ?? 0) > 0) { require_once __DIR__ . '/stop_art.php'; stop_art_wren_check((int)$u['id'], $node); }   // 2.9.89 Wren's letters: arriving in an area, the area Mending or Thriving (once each)
-    if (!$peek) { require_once __DIR__ . '/destination.php'; $tsCap = here_mend_card_on($node) ? (mend_heading_btn($u) === '' ? dest_resume_html($u) : '') : dest_resume_html($u) . $tsCap; }   // 2.9.86: the 'Heading to ...' strip sits down with the villagers (it was a big box above the picture)
+    if (!$peek) { require_once __DIR__ . '/destination.php'; $tsCap = here_mend_card_on($node) ? '' : dest_resume_html($u) . $tsCap; }   // 2.9.86: the 'Heading to ...' strip sits down with the villagers (it was a big box above the picture); the mend card has "On to ..." instead
     if ($tsCap !== '') $opts['side'] = $tsCap;
     $mkCss = '';
     if (!$peek && mark_hooks_on() && stop_is_place($node)) {   // A6 looks (lasting marks): still mere, piazza lamps, star-tile floor
@@ -1178,6 +1178,6 @@ function gnav_tools_html(array $u, string $back, bool $buttons = true): string
         . '<a class="btn" data-pop="hubpop-ft" href="' . e(url('world.php?tab=travel#fasttravel')) . '">🧭 Fast travel</a>'
         . '<a class="btn" data-pop="hubpop-gps" href="' . e(url('world.php#gopanel')) . '">📡 GPS' . ($ds ? ' · ' . e(dest_name($uid, $ds[0])) : '') . '</a></div>' : '')
         . $card('ft', '🧭 Fast travel', '<p class="help">Hop to any region you’ve walked to. Home is free.</p><ul class="regionlist hubreg">' . $rows . '</ul>')
-        . $card('gps', '📡 GPS', $gps)
-        . (($pb = (function () use ($u): string { require_once __DIR__ . '/stops.php'; return stop_perk_body($u, player_node($u)); })()) !== '' ? $card('perks', '🏅 Perks here', $pb) : '');
+        . $card('gps', rw_on() ? '🧭 Guide line' : '📡 GPS', $gps)
+        . (($pb = (function () use ($u): string { require_once __DIR__ . '/stops.php'; return stop_perk_body($u, player_node($u)); })()) !== '' ? $card('perks', rw_on() ? '🏅 Village gifts' : '🏅 Perks here', $pb) : '');
 }

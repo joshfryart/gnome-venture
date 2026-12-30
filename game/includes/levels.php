@@ -308,6 +308,7 @@ function levelup_news_html(array $lv, array $u): string
     $h = '<p class="lvlup-sub">+' . $n . ' stat point' . ($n === 1 ? '' : 's') . ', full health and full energy</p><ul class="lvlup-new">';
     foreach (array_slice($rows, -4) as $r) $h .= '<li><span aria-hidden="true">' . level_row_icon($r[0]) . '</span> ' . e(level_row_text($r, $u)) . '</li>';
     $h .= '</ul>';
+    if ((int)($u['stat_points'] ?? 0) > 0 && !(int)($u['tour_step'] ?? 0)) $h .= '<a class="btn lvlup-go" href="' . e(url('gnome.php?tab=stats')) . '">' . ((int)$u['stat_points'] === 1 ? 'Spend it' : 'Spend them') . '</a>';
     $next = level_coming(['level' => $to] + $u, 1)[0] ?? null;
     return $h . ($next ? '<p class="lvlup-next">Next, at level ' . $next[0] . ': ' . e($next[2]) . '</p>' : '');
 }

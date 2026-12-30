@@ -176,7 +176,7 @@ function wander_tag_html(string $spot, int $found, int $total, array $rows, int 
         $line = '<b class="ws-left" data-left="' . $left . '">' . $num . '</b> of ' . $total . ' place' . ($total === 1 ? '' : 's') . ' left to find';
         $kp = 'Keep exploring: places can hide in any step.';
     }
-    return '<i class="ws-cord" aria-hidden="true"></i><div class="ws-tag" data-found="' . $found . '" data-total="' . $total . '"><i class="ws-eyelet" aria-hidden="true"></i><div class="ws-ey">Off the road near</div><h2 class="ws-spot">' . e($spot) . '</h2>'
+    return '<i class="ws-cord" aria-hidden="true"></i><div class="ws-tag" data-found="' . $found . '" data-total="' . $total . '"><i class="ws-eyelet" aria-hidden="true"></i>' . (rw_on() ? '<h2 class="ws-spot">Hidden near here</h2>' : '<div class="ws-ey">Off the road near</div><h2 class="ws-spot">' . e($spot) . '</h2>')
         . '<div class="ws-ln">' . $line . '</div>' . ($total > 0 ? wander_slots_html($rows, $total, $newId) : '') . '<div class="ws-kp">' . $kp . '</div></div>';
 }
 
@@ -313,7 +313,7 @@ function wander_scroll_html(array $u, array $exp, array $opt = []): string
     $o .= '<svg class="ws-defs" aria-hidden="true" width="0" height="0" focusable="false">' . wander_roof_symbol($code) . wander_trail_symbols() . wander_sketch_symbol() . '</svg>';
     $seek = '';
     if (!$mini && $active) { require_once __DIR__ . '/seek.php'; $seek = seek_chip($u, $exp); }
-    $o .= '<div class="ws-head"><h1 class="ws-ttl">' . $title . '</h1><p class="ws-chip status">' . $chip . '</p>' . $seek . '</div>';
+    $o .= '<div class="ws-head"><h1 class="ws-ttl">' . $title . '</h1>' . (rw_on() && $active && $d === 0 ? '' : '<p class="ws-chip status">' . $chip . '</p>') . $seek . '</div>';
     $o .= '<div class="ws-scroll"><i class="ws-shadow"></i><div class="ws-sheet"><div class="ws-paper"></div><i class="ws-curl l"></i><i class="ws-curl r"></i>'
         . '<div class="ws-win"><div class="ws-map">' . ($wet ? '<div class="ws-lake"></div>' : '') . '<div class="ws-strip">' . $s . '</div><i class="ws-vig"></i>' . $gn . $mvh . '</div>'
         . '<div class="ws-rulerw"><div class="ws-ruler">' . $ru . '</div></div><i class="ws-neat"></i>'

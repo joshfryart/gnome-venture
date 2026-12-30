@@ -443,7 +443,7 @@ function stop_perk_body(array $u, array $node): string
 /** The round Perks button for the row under the picture (next to World) as a hub_navbar "extra" entry, or null when there is nothing to show. */
 function stop_perk_nav(array $u, array $node): ?array
 {
-    return stop_perk_body($u, $node) === '' ? null : ['id' => 'perks', 'label' => 'Perks', 'icon' => 'ico-medal-gold.png', 'href' => url('town.php')];
+    return stop_perk_body($u, $node) === '' ? null : ['id' => 'perks', 'label' => rw_on() ? 'Gifts here' : 'Perks', 'icon' => 'ico-medal-gold.png', 'href' => url('town.php')];
 }
 
 /**
