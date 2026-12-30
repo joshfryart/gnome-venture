@@ -50,7 +50,7 @@ function mbk_old_address(string $ch): array
 function mbk_page(array $u): void
 {
     almanac5_boot();
-    almanac5_open_regions((int)$u['id']);
+    foreach (check_milestones((int)$u['id']) as $m) flash($m);   // a mend, a lamp or a new region since the last harvest or fight; opens the pages of regions too
     $ch = (string)($_GET['ch'] ?? '');
     if ($ch === 'Journey') { mbk_story_live($u); return; }   // the running chapter keeps its own page
     [$b, $a] = $ch !== '' ? mbk_old_address($ch) : [(string)($_GET['b'] ?? 'mend'), $_GET];

@@ -104,7 +104,7 @@
 .mbk-map { --mw: 100%; } .mbk-map > svg path { fill: none; stroke-linecap: round; stroke-width: 3; }
 .mbk-map path.dark { stroke: #b89a66; stroke-dasharray: 2 7; } .mbk-map path.lit { stroke: #e0932a; stroke-width: 4; filter: drop-shadow(0 0 4px #ffc04c); }
 .mbk .mbk-reg { position: absolute; width: 104px; margin: -34px 0 0 -52px; display: flex; flex-direction: column; align-items: center; color: var(--ink); text-decoration: none; line-height: 1.1; }
-.mbk-reg.p0 { left: 17%; top: 27%; } .mbk-reg.p1 { left: 50%; top: 18.5%; } .mbk-reg.p2 { left: 83%; top: 31%; } .mbk-reg.p3 { left: 71.5%; top: 77%; } .mbk-reg.p4 { left: 32%; top: 78%; }
+.mbk-reg.p0 { left: 17%; top: 27%; } .mbk-reg.p1 { left: 50%; top: 18.5%; } .mbk-reg.p2 small { background: var(--pp); padding: 0 4px; border-radius: 6px; } .mbk-reg.p2 { left: 83%; top: 31%; } .mbk-reg.p3 { left: 71.5%; top: 77%; } .mbk-reg.p4 { left: 32%; top: 78%; }
 .mbk-reg .ring { position: relative; width: 60px; height: 60px; border-radius: 50%; background: #fffaf0; box-shadow: 0 2px 4px #5a371866; }
 .mbk-reg .ring img { width: 60px; height: 60px; border-radius: 50%; display: block; padding: 6px; } .mbk-reg .ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
 .mbk-reg circle { fill: none; stroke: #d8c291; stroke-width: 3; } .mbk-reg circle.v { stroke: var(--red); }
@@ -118,6 +118,8 @@
 .mbk-fix { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 3px; padding: 6px 10px; background: #fff8e8; border: 1px solid #d8c291; box-shadow: 0 1px 3px #5a371855; }
 .mbk-fix h3 { font-size: 15px; line-height: 1.2; } .mbk-fix h3 small { font-weight: 400; font-style: italic; font-size: 13px; color: var(--red); }
 .mbk-fix .ttl { font-size: 13.5px; font-style: italic; line-height: 1.2; } .mbk-coin { font-size: 13px; } .mbk-fix .opens { font-size: 13px; line-height: 1.25; } .opens b { color: var(--green); }
+.mbk-fix.lamp { flex: 0 1 auto; display: block; padding: 12px 14px 12px 60px; position: relative; font-size: 14px; } .mbk-fix.lamp > i { position: absolute; left: 14px; top: 14px; font-size: 32px; font-style: normal; } .mbk-fix.lamp p { margin-top: 4px; }
+.mbk-parts { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 13px; }
 .mbk-need { display: flex; flex-wrap: wrap; gap: 3px 10px; font-size: 13px; line-height: 1.2; } .mbk-need li { display: flex; align-items: center; gap: 4px; } .mbk-need img { width: 22px; height: 22px; } .mbk-need b { color: var(--red); } .mbk-need .ok b { color: var(--green); }
 .mbk-need.tall { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; } .mbk-need.tall li span { min-width: 0; flex: 1; }
 .mbk-stamps { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: 1fr 1fr; gap: 6px; }

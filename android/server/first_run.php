@@ -45,6 +45,8 @@ foreach (['world_v2_done', 'creatures_v2_done'] as $k) if (setting($k) !== '1') 
 world5_prune();
 if (setting('world5_done') !== '1') $fail('world5_done is not set');
 rw_hook('roster', null);
+require_once $root . '/includes/almanac.php';
+almanac5_boot();   // the Mending Book's goals and pages, before anyone earns or reads one
 setting('__reload__');
 
 $uid = db_insert('users', [   // the same row register.php makes

@@ -89,7 +89,14 @@ function mbk_next_repair(array $u, string $code, array $places): string
     $loc = $lm ? q_one('SELECT * FROM locations WHERE id = ?', [$lm['location_id']]) : null;
     if (!$loc) return '';
     $st = mend_state($uid, (int)$loc['id']);
-    return $st['next'] ? mbk_repair_box($u, $loc, $st) : '<p class="mbk-p">' . e($st['finished'] ? 'The lamp is lit. Every chair here is taken.' : $st['why']) . '</p>';
+    return $st['next'] ? mbk_repair_box($u, $loc, $st) : ($st['finished'] ? mbk_lamp_box($code) : '<p class="mbk-p">' . e($st['why']) . '</p>');
+}
+
+/** A lit region: what its lamp gives for good (data/place_unlocks.txt). */
+function mbk_lamp_box(string $code): string
+{
+    $say = array_column(array_filter(place_event_rows($code, 'lamp'), fn(array $r): bool => $r[0] === 'power'), 2);
+    return '<div class="mbk-fix lamp"><i aria-hidden="true">🏮</i><h3>The lamp is lit</h3>' . ($say ? '<p>' . e($say[0]) . '</p>' : '') . '<p class="ttl">Everybody is home. Somebody has already complained about the noise.</p></div>';
 }
 
 function mbk_repair_box(array $u, array $loc, array $st, bool $named = true): string
