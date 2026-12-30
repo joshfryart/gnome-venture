@@ -198,7 +198,8 @@ function gather_here(array $u, string $land, string $tool): array
     $least = min(array_map(fn($g) => GATHER_RARITY[$g['rarity']][0] ?? 1, gather_candidates($land, $tool)));
     if ($tier < $least) return [false, 'Your ' . $noun . ' isn’t good enough for anything here. You need a ' . (TOOL_TIERS[$least] ?? 'better') . ' one.'];   // no energy spent
     $gFree = random_int(1, 100) <= calling_perk($u, 'gather_free_pct');   // v0.9.1: Wayfinder II+: sometimes free
-    if (!$gFree && !spend_energy($uid, 1, 'gather')) return [false, 'You need 1 energy to gather.'];
+    $cost = rw_on() ? game_action_energy('gather', game_here_code($uid), $tier) : 1;
+    if (!$gFree && !spend_energy($uid, $cost, 'gather')) return [false, 'You need ' . $cost . ' energy to gather.'];
     $line = gather_on_walk($u, $land, $tool, true, $found);
     if ($found) gather_reveal_set($found);
     return [true, $line ?? '🧺 You search but find nothing this time.'];
@@ -433,7 +434,7 @@ function gather_scene_html(array $u, string $land, string $action, string $hidde
             . '<span class="vh">' . e($name . ', ' . $tierName . ($on ? ', in use' : '')) . '</span><span class="belt__pips">' . $pips . '</span>';
         // a tool that finds something here is a button: a click gathers with it (same post as its felt card below)
         if (in_array($t, $usableIds, true)) {
-            $inner = '<button type="submit" form="gx-gather-form" class="belt__btn" name="tool" value="' . e($t) . '" title="' . e('Gather with ' . $name . ' · ⚡1' . gclock_cost_tag(null, null, 'gather')) . '">' . $inner . '</button>';
+            $inner = '<button type="submit" form="gx-gather-form" class="belt__btn" name="tool" value="' . e($t) . '" title="' . e('Gather with ' . $name . ' · ⚡' . (rw_on() ? game_action_energy('gather', game_here_code($uid), $tier) : 1) . gclock_cost_tag(null, null, 'gather')) . '">' . $inner . '</button>';
         }
         $slots['own'] .= '<li class="belt__slot' . ($on ? ' is-active' : '') . '" title="' . e($name . ' · ' . $tierName) . '">' . $inner . '</li>';
     }

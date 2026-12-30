@@ -18,7 +18,7 @@ require_once __DIR__ . '/closed_roads.php';   // 2.9.8: a gate is a closed mark 
 /** Gates show at all: the Seals are on and there is a gnome. */
 function map_gates_on(array $u): bool
 {
-    return seals_on() && (int)($u['id'] ?? 0) > 0;
+    return gates_on() && (int)($u['id'] ?? 0) > 0;
 }
 
 /** The closed mark for walking from region $from into region $to (null = open). Cached per request (the Standing sums are not cheap). */

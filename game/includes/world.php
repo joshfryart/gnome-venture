@@ -302,7 +302,7 @@ function travel_to(array $u, int $regionId): array
     $target =q_one('SELECT * FROM regions WHERE id = ?', [$regionId]);
     if (!$target) return [false, 'There’s no such place.'];
     if ($target['gnomish_name'] === player_location($u)) return [false, 'You’re already here.'];
-    if (setting('seals_open') === '1') {   // 2.8.85: a Seal-locked door still needs the Seal (home, gardens and places already reached stay open)
+    if (rw_on() || setting('seals_open') === '1') {   // 2.8.85: a Seal-locked door still needs the Seal (home, gardens and places already reached stay open)
         require_once __DIR__ . '/seals.php';
         if (($warden = seal_region_warden_message((int)$u['id'], (int)$target['id'])) !== '') return [false, $warden];
     }

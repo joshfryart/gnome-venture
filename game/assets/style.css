@@ -9557,3 +9557,18 @@ dialog.isheet.dosheet .jobblock form.jobp-form.doacts { display: block; width: a
 .jobp--svc .jobp-form { margin-top: 4px; }
 .jobp--svc .jobp-thing { font-size: 15px; }
 @media (min-width: 900px) { .jobcards { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; } .jobcards .jobpanel .jobp { max-width: none; } }
+
+.lvlup-card .lvlup-sub, .lvlup-next { margin: 4px 0 0; text-align: center; }
+.lvlup-new { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; font-size: 1rem; line-height: 1.3; text-align: left; }
+.lvlup-new li { display: grid; grid-template-columns: 22px 1fr; }
+.lvlup:has(.lvlup-new) { animation-delay: 6s; }
+.lvlup-next { font-size: .8rem; color: var(--felt-muted, #c9a96e); }
+@media (orientation: landscape) and (max-height: 519px) {
+  .lvlup-card { width: min(600px, calc(100vw - 96px)); grid-template-columns: 220px 1fr; column-gap: 20px; align-content: center; padding: 14px 20px; }
+  .lvlup-card > .lvlup-art { grid-column: 1; }
+  .lvlup-card > .lvlup-num { max-width: 150px; }
+  .lvlup-card > .lvlup-sub { grid-column: 2; grid-row: 1; align-self: end; }
+  .lvlup-card > .lvlup-new { grid-column: 2; grid-row: 2; align-self: start; justify-self: stretch; }
+  .lvlup-card > .lvlup-next { grid-column: 1 / -1; }
+  .lvlup-card > .lvlup-sub { text-align: left; justify-self: stretch; }
+}

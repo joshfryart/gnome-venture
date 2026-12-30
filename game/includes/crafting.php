@@ -732,9 +732,10 @@ function buff_text(?string $effects, ?array $u = null, bool $homeCooked = false,
     $t = implode(', ', $parts);
     if ($t !== '' && isset($fx['temp']['minutes'])) {
         $m = (int)$fx['temp']['minutes'];
-        $t .= ' for ' . nice_minutes($u ? buff_minutes($u, $m, $itemId) : $m);
+        $t .= rw_on() ? ' until you sleep' : ' for ' . nice_minutes($u ? buff_minutes($u, $m, $itemId) : $m);
     }
     if ($t !== '') $t = '(' . $t . ')';
-    if (!empty($fx['energy'])) $t = '⚡+' . ($homeCooked ? dish_energy((int)$fx['energy']) : (int)$fx['energy']) . ($t !== '' ? ' ' . $t : '');   // v0.9.4: dishes show what you get at cook_energy_percent
+    $me = rw_on() && $itemId > 0 ? ($u ?? current_user()) : null;
+    if (!empty($fx['energy'])) $t = '⚡+' . ($me ? gclock_food_energy($me, q_one('SELECT * FROM items WHERE id = ?', [$itemId]) ?: [], (int)$fx['energy']) : ($homeCooked ? dish_energy((int)$fx['energy']) : (int)$fx['energy'])) . ($t !== '' ? ' ' . $t : '');   // v0.9.4: dishes show what you get at cook_energy_percent
     return $t;
 }

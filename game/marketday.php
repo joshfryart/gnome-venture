@@ -33,7 +33,7 @@ page_header('Market day');
 ?>
 <p class="crumbs">🏘️ <a href="<?= e(url('town.php' . ($hub ? '?hub=1' : ''))) ?>"><?= e($town) ?> square</a> › <b>Market day</b></p>
 <h1>🧺 Market day in <?= e($town) ?></h1>
-<p class="status shopintro"><?= $on ? '🎪 <b>The market is open today.</b>' : ($until > 0 ? '🗓️ Next market day: <b>' . e(MARKET_WEEKDAYS[max(0, min(6, (int)setting('market_day')))]) . '</b>, in ' . $until . ' day' . ($until === 1 ? '' : 's') . '.' : ($until < 0 ? 'The market is switched off.' : '')) ?>
+<p class="status shopintro"><?= $on ? '🎪 <b>The market is open today.</b>' : ($until > 0 ? '🗓️ Next market day: <b>' . e(MARKET_WEEKDAYS[mk_market_dow()]) . '</b>, in ' . $until . ' day' . ($until === 1 ? '' : 's') . '.' : ($until < 0 ? 'The market is switched off.' : '')) ?>
   · You have <b class="mycoins" data-coins="<?= (int)$u['coins'] ?>"><?= money((int)$u['coins']) ?></b></p>
 <?php if (!$reach): ?><div class="flash err">🧭 This market is in <b><?= e($town) ?></b>. You need to be there to buy, sell or show a basket. <a href="<?= e(url('world.php')) ?>">Where to next →</a></div><?php endif; ?>
 

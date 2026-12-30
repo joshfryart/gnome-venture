@@ -800,7 +800,7 @@ function stop_rewards(array $u, array $loc, string $spec, float $f = 1.0, string
                 break;
             case 'en':
                 $n = (int)$p[0];
-                if ($n > 0) { apply_event_effect(q_one('SELECT * FROM users WHERE id = ?', [$uid]), 'energy:' . $n); $lines[] = '+' . $n . ' energy'; }
+                if ($n > 0) { apply_event_effect(q_one('SELECT * FROM users WHERE id = ?', [$uid]), 'energy:' . $n); if (!rw_on()) $lines[] = '+' . $n . ' energy'; }   // rework: a rest stop mends health, not energy
                 break;
             case 'item':
                 $id = item_id_by_slug($p[0] ?? '');

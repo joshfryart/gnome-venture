@@ -173,6 +173,7 @@ function active_effects(array $u): array
 /** How long an active_effects() row has left, for display: "1h 20m", or '' for one that ends with the day (the tea says so in its own text). */
 function effect_left(array $fx): string
 {
+    if (rw_on() && !isset($fx[4]) && (int)$fx[3] > 30 * 86400) return 'until you sleep';
     return isset($fx[4]) ? '' : effect_time((int)$fx[3]);
 }
 
@@ -563,7 +564,8 @@ function buff_would_lose(array $u, array $temp, int $itemId): string
     $buff = [];
     foreach ($temp as $stat => $n) if (isset(GNOME_STATS[$stat])) $buff[$stat] = (int)$n;
     if (!$buff) return '';
-    $new = buff_strength($buff, buff_minutes($u, (int)($temp['minutes'] ?? 60), $itemId));
+    $day = rw_on();   // every meal boost ends at the next sleep, so only its size counts
+    $new = buff_strength($buff, $day ? 60 : buff_minutes($u, (int)($temp['minutes'] ?? 60), $itemId));
     $cur = q_one('SELECT buff, buff_until, buff2, buff2_until FROM users WHERE id = ?', [(int)$u['id']]) ?: [];
     $slots = [];   // [strength, label] of each live slot
     foreach (['buff', 'buff2'] as $c) {
@@ -571,7 +573,7 @@ function buff_would_lose(array $u, array $temp, int $itemId): string
         if ($left < 1) continue;
         $b = json_decode((string)$cur[$c], true);
         if (!is_array($b)) continue;
-        $slots[$c] = [buff_strength($b, $left), $left, $b];
+        $slots[$c] = [buff_strength($b, $day ? 60 : $left), $left, $b];
     }
     if (!$slots) return '';
     if (calling_perk($u, 'two_buffs')) {
@@ -582,7 +584,7 @@ function buff_would_lose(array $u, array $temp, int $itemId): string
     $lose = array_sum(array_column($slots, 0));
     if ($lose <= $new) return '';
     $parts = [];
-    foreach ($slots as [, $left, $b]) $parts[] = implode(', ', array_map(fn($s, $n) => GNOME_STATS[$s][0] . ' +' . $n, array_keys($b), $b)) . ' for ' . nice_minutes($left) . ' more';
+    foreach ($slots as [, $left, $b]) $parts[] = implode(', ', array_map(fn($s, $n) => GNOME_STATS[$s][0] . ' +' . $n, array_keys($b), $b)) . ($day ? '' : ' for ' . nice_minutes($left) . ' more');
     return 'This would replace a stronger boost (' . implode(' and ', $parts) . ').';
 }
 
@@ -616,11 +618,13 @@ function eat_item(array $u, int $itemId, ?bool $confirm = null): array
             return [false, ['⚠️ ' . $lost . ' Eat it again to swap.'], 'confirm'];
         }
     }
+    if (rw_on() && ($full = gclock_food_full(q_one('SELECT * FROM users WHERE id = ?', [$uid]), $item)) !== '') return [false, [$full]];   // three filling meals a day
     db()->beginTransaction();
     if (!give_item($uid, $itemId, -1)) {
         db()->rollBack();
         return [false, ['You don’t have any.']];
     }
+    if (rw_on()) gclock_food_eaten($u, $item);
     $firstTaste = !q_val('SELECT 1 FROM user_tasted WHERE user_id = ? AND item_id = ?', [$uid, $itemId]);
     if ($firstTaste) db_insert('user_tasted', ['user_id' => $uid, 'item_id' => $itemId, 'tasted_at' => now()]);   // v0.7.61 drinks count too
     // 2.6.32: Foodie rank (different foods) and mastery of this food (times eaten + harvested)
@@ -674,7 +678,7 @@ function eat_item(array $u, int $itemId, ?bool $confirm = null): array
         }
         if ($buff) {
             $json = json_encode($buff);
-            $until = gmdate('Y-m-d H:i:s', time() + $minutes * 60);
+            $until = gclock_boost_until($minutes);
             for ($try = 0; $try < 2; $try++) {   // v0.9.1a: slot writes are guarded by the values read, so a double-click can't clobber a slot; one retry
                 $cur = q_one('SELECT buff, buff_until, buff2, buff2_until FROM users WHERE id = ?', [$uid]) ?: [];
                 $live1 = !empty($cur['buff']) && ts_gnome($cur['buff_until'] ?? null) > time();
@@ -695,7 +699,7 @@ function eat_item(array $u, int $itemId, ?bool $confirm = null): array
                 if ($rows > 0) break;
             }
             $parts = array_map(fn($s, $n) => GNOME_STATS[$s][0] . ' +' . $n, array_keys($buff), $buff);
-            $msgs[] = $rows > 0 ? ($item['category'] === 'supply' ? '🧪 Potion buff for ' : '🍽️ Meal buff for ') . nice_minutes($minutes) . ': ' . implode(', ', $parts) . '.'
+            $msgs[] = $rows > 0 ? ($item['category'] === 'supply' ? '🧪 Potion buff ' : '🍽️ Meal buff ') . (rw_on() ? 'until you sleep' : 'for ' . nice_minutes($minutes)) . ': ' . implode(', ', $parts) . '.'
                 : '🍽️ The meal boost didn’t settle (you ate two things at once). Eat another for the boost.';
         }
     }
@@ -705,8 +709,8 @@ function eat_item(array $u, int $itemId, ?bool $confirm = null): array
             $msgs[] = '(energy already full)';
         } else {
             $max = max_energy($u);
-            $n = (int)$fx['energy'];
-            if ($homeCooked) $n = dish_energy($n);   // v0.9.4: the cook_energy_percent knob (default 115) (home-cooked only)
+            $n = rw_on() ? gclock_food_energy($u, $item, (int)$fx['energy']) : (int)$fx['energy'];
+            if ($homeCooked && !rw_on()) $n = dish_energy($n);   // v0.9.4: the cook_energy_percent knob (default 115) (home-cooked only)
             $mkCtx = mark_ctx_here($uid) + mark_ctx_item((int)$item['id']);   // F07 lasting marks: energy from dishes, the larger of it and Seasoned
             [$sn, $mk] = mark_vs_old($uid, 'meal', $mkCtx, 'seasoned', 'perk_seasoned');
             if ($homeCooked && $sn > 0) $n += max(1, (int)round($n * $sn / 100));   // 2.6.33

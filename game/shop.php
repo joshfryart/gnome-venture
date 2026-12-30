@@ -241,7 +241,7 @@ if (($shop['shop_type'] ?? '') === 'florist') { require_once __DIR__ . '/include
   </div>
   <?= $slOn ? seed_ladder_locked_html($u, $shop, $slLocked, (bool)$open, $leafOn) : '' ?>
   <?php if ($stock && $friendOff): ?><p class="help">💛 Prices include your friends discount.</p><?php endif; ?>
-  <?php if (!$stock): ?><p class="muted">The shelves are bare. New stock arrives every <?= (int)$shop['restock_minutes'] ?> minutes or so.</p><?php endif; ?>
+  <?php if (!$stock): ?><p class="muted">The shelves are bare. New stock arrives <?= rw_one_clock() ? 'every morning' : 'every ' . (int)$shop['restock_minutes'] . ' minutes or so' ?>.</p><?php endif; ?>
 
 <?php else:
     $sellable = q("SELECT i.id, i.name, i.slug, i.base_price, i.category, i.description, i.rarity, i.effects, ui.qty FROM user_items ui JOIN items i ON i.id = ui.item_id

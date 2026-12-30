@@ -279,7 +279,7 @@ function teahouse_rumours(string $town, int $n = 2): array
             }
         }
     }
-    foreach (q('SELECT s.* FROM shops s JOIN locations l ON l.id = s.location_id WHERE l.region = ? AND s.open = 1', [$town])->fetchAll() as $sh) {
+    if (!rw_one_clock()) foreach (q('SELECT s.* FROM shops s JOIN locations l ON l.id = s.location_id WHERE l.region = ? AND s.open = 1', [$town])->fetchAll() as $sh) {
         $next = $sh['last_restock'] ? strtotime($sh['last_restock'] . ' UTC') + (int)$sh['restock_minutes'] * 60 - time() : 0;
         $pool[] = $next > 60 ? '“' . $sh['name'] . ' gets fresh stock in about ' . max(1, (int)round($next / 60)) . ' minutes. Be quick!”'
             : '“' . $sh['name'] . ' is due fresh stock any moment now.”';

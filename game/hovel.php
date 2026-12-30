@@ -124,7 +124,7 @@ if (tea_open_for($u)) $tabs['tea'] = ['🫖', 'Tea'];   // opens the kettle page
       <?php if ($napOpts): ?><div class="hov-col"><h2>💤 Nap</h2><?php foreach ($napOpts as $o) echo $optHtml($o); ?></div><?php endif; ?>
     </div>
   </form>
-  <p class="help hov-note">Sleep jumps to 06:00 and starts the next day. Go to bed by midnight and it fills your energy; a later bedtime gives less (03:00 about half, after 06:00 nothing). Each nap in a day gives less than the one before. Crops, jars, pots and pal jobs move on with your days.</p>
+  <p class="help hov-note">Sleep jumps to 06:00 and starts the next day. <?= rw_on() ? 'A bed fills your energy at any hour; a bench or a camp gives ' . gclock_rough_pct($u) . '%. At 02:00 you fall asleep where you stand.' : 'Go to bed by midnight and it fills your energy; a later bedtime gives less (03:00 about half, after 06:00 nothing).' ?> Each nap in a day gives less than the one before. Crops, jars, pots and pal jobs move on with your days.</p>
 </section>
 <?php elseif ($T === 'tasks'): ?>
 <section class="box hov hov-tasks">
@@ -182,7 +182,7 @@ if (tea_open_for($u)) $tabs['tea'] = ['🫖', 'Tea'];   // opens the kettle page
 </section>
 <?php else: ?>
 <section class="box hov-costs" id="costs">
-  <p class="help">Energy and game time are two budgets. Each button shows both, and a line after you act says what was spent. After 22:00 every energy cost goes up <?= game_surcharge_pct(['game_day' => 0, 'game_minute' => GAME_TIRED_MINUTE]) ?>% per hour.</p>
+  <p class="help">Energy and game time are two budgets. Each button shows both, and a line after you act says what was spent. After 22:00 every energy cost goes up <?= game_surcharge_pct(['game_day' => 0, 'game_minute' => GAME_TIRED_MINUTE]) ?>% per hour<?= rw_on() ? ', up to ' . GAME_TIRED_CAP . '%' : '' ?>.</p>
   <div class="tblwrap"><table class="tbl">
     <tr><th>Action</th><th>Energy</th><th>Game time</th></tr>
     <?php foreach (gclock_cost_guide($u) as [$what, $en, $tm]): ?>

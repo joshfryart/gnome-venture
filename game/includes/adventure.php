@@ -179,7 +179,7 @@ function route_danger(array $u, array $route): array
         return [$gentle, $gentle, true];
     }
     // v0.7.85: fixed-route levels are stored as absolute values (roads.php), so use them as they are; never above 40 (world v2: 57, a band-top lair's path)
-    $cap = setting('world_v2_open') === '1' ? 57 : 40;
+    $cap = world_route_cap();
     $min = min($cap, max(1, (int)$route['min_level']));
     return [$min, min($cap, max($min, (int)$route['max_level'])), false];
 }
@@ -219,7 +219,7 @@ function route_walk_minutes(array $u, array $route): array
 function route_energy(array $u, array $route): int
 {
     if (($route['kind'] ?? 'road') === 'road' && calling_perk($u, 'free_walks') > 0) return 0;   // v0.9.1: Master Wayfinders walk roads for free (the old halving is gone)
-    $cost = max(1, intdiv((int)$route['steps'], 3));   // v0.7.23 scale: 1 for a short walk, 2 for a long one
+    $cost = rw_on() && !empty($u['id']) ? game_action_energy('walk', game_here_code((int)$u['id'])) : max(1, intdiv((int)$route['steps'], 3));   // v0.7.23 scale: 1 for a short walk, 2 for a long one
     if (($route['kind'] ?? 'road') === 'road' && !empty($u['id'])) {   // 2.6.33: Light Feet perk
         require_once __DIR__ . '/player_perks.php';
         $cost = max(0, $cost - player_perk_pct((int)$u['id'], 'light_feet', 'perk_light_feet'));
@@ -244,7 +244,7 @@ function start_expedition(array $u, int $routeId): array
         if (!$dest || (!on_road($to) && !place_known((int)$u['id'], $dest) && !$sign)) return [false, 'You don’t know the way there yet. Explore off the road to find it.'];
         if ($sign && ($door = world_v2_door_refusal((int)$u['id'], $here, $dest)) !== '') return [false, $door];
     }
-    if (setting('seals_open') === '1') {   // 2.8.85: a Seal door on the border (the way back is never closed: seals.php)
+    if (rw_on() || setting('seals_open') === '1') {   // 2.8.85: a Seal door on the border (the way back is never closed: seals.php)
         $toRegion = (int)q_val('SELECT region_id FROM locations WHERE id = ?', [$to]);
         if ($toRegion && (int)($here['region_id'] ?? 0) && $toRegion !== (int)$here['region_id']) {
             require_once __DIR__ . '/seals.php';

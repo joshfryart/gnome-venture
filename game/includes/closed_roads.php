@@ -65,7 +65,7 @@ function road_closed_find(array $u, array $route, int $fromId): ?array
         [$kind, $short] = world_v2_door_short($uid, $from, $to);
         return closed_mark($kind, $why, $short);
     }
-    if (seals_on()) {
+    if (gates_on()) {
         // 2. the Seal door on the crossing (start_expedition: seal_warden_message, only while seals_open is on)
         $fr = (int)($from['region_id'] ?? 0); $tr = (int)($to['region_id'] ?? 0);
         if ($fr && $tr && $fr !== $tr && ($p = seal_warden_message_parts($uid, $fr, $tr))) return closed_mark('seal', seal_warden_join($p), $p['short'], seal_warden_html($p));
@@ -78,7 +78,7 @@ function road_closed_find(array $u, array $route, int $fromId): ?array
 /** Fast travel into region $rid: the closed mark (the Warden travel_to() refuses with), or null. */
 function region_closed(array $u, int $rid): ?array
 {
-    if (!seals_on() || (int)($u['id'] ?? 0) < 1) return null;
+    if (!gates_on() || (int)($u['id'] ?? 0) < 1) return null;
     if ((int)($u['region_id'] ?? 0) === $rid) return null;   // home: can_fast_travel() lets it through first
     $p = seal_region_warden_parts((int)$u['id'], $rid);
     return $p ? closed_mark('seal', seal_warden_join($p), $p['short'], seal_warden_html($p)) : null;
