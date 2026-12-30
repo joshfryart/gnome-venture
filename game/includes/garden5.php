@@ -772,6 +772,15 @@ function g5_list(array $n): string
     return $bits ? implode(', ', $bits) . ' and ' . $last : (string)$last;
 }
 
+/** Beds that stand still tonight unless they get water. Cheap: the bed buttons ask on every page. */
+function g5_dry_count(int $uid): int
+{
+    $plotId = g5_on() ? (int)active_plot_id($uid) : 0;
+    if ($plotId < 1) return 0;
+    $g = g5_garden($plotId);
+    return count(array_filter($g['beds'], fn($t) => ($p = g5_bed_plant($g, $t)) && g5_info($t, $p)['thirsty']));
+}
+
 /** Water the dry beds among these ([] = all). Returns how many. */
 function g5_do_water(int $uid, int $plotId, array $sq): int
 {

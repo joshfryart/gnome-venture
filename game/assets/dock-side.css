@@ -99,6 +99,7 @@ body.rail-slim .dockroot.dk-side .dock .dk-pc .dk-ic, body.rail-slim .dockroot.d
 .dockroot.dk-side .dk-beds { display: flex; gap: 6px; margin-bottom: 4px; }
 .dockroot.dk-side .dk-bed { flex: 1 1 0; display: flex; align-items: center; gap: 6px; min-height: 48px; min-width: 0; padding: 3px 8px; text-align: left; font: 800 14px/1.15 var(--font, system-ui, sans-serif); color: var(--sh-fg); background: #4a3320; border: 2px solid var(--sh-ol); box-shadow: inset 0 2px 0 var(--sh-line), 0 2px 0 var(--sh-ol); cursor: pointer; }
 .dockroot.dk-side .dk-bed.dk-main { flex-grow: 1.35; background: #e8a317; color: #2a1a10; box-shadow: inset 0 2px 0 #ffcf6a, inset 0 -2px 0 #a86f0a, 0 2px 0 var(--sh-ol); }
+.dockroot.dk-side .dk-beds:has(.dk-wet) { flex-wrap: wrap; } .dockroot.dk-side .dk-bed.dk-wet { flex: 1 1 100%; }
 .dockroot.dk-side .dk-bed:active { translate: 0 2px; box-shadow: none; }
 .dockroot.dk-side .dk-bed img { width: 24px; height: 24px; image-rendering: pixelated; flex: none; }
 .dockroot.dk-side .dk-bed:not(.dk-main) img { filter: brightness(1.9); }

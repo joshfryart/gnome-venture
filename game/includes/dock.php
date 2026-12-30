@@ -719,7 +719,9 @@ function dock_page_spec_all(string $page): array
                     $rest = [];
                     $ropts = gclock_rest_options($u0);
                     $nNap = count(array_filter($ropts, fn($o) => $o['kind'] === 'nap')); $one = $nNap === 1 && count($ropts) - $nNap === 1;   // one sleep and one nap: short names
+                    require_once __DIR__ . '/home_slim.php';
                     foreach ($ropts as $o) {
+                        if (!$rest && ($wet = home_slim_wet_sleep($u0, $o))) $rest[] = dock_remote($wet[1], '💧', ['sel' => 'main button[name="do"][value="' . $wet[0] . '"]', 'href' => $u('gnome.php'), 'post' => ['url' => $u('hovel.php?t=sleep'), 'do' => $wet[0]]]);   // rework: dry beds first
                         $nm = $one ? ($o['kind'] === 'nap' ? 'Nap' : 'Sleep') : (rw_on() ? DOCK_REST_NAMES[$o['key']] ?? null : null) ?? preg_replace('/ \(.*$/', '', (string)$o['label']);
                         if ($o['kind'] === 'nap') $nm .= ' +' . (int)($o['pct'] ?? 0) . '%';   // 3.0.01 shrinking naps: the piece says what the next nap gives
                         elseif (rw_on()) $nm .= (int)$o['pct'] < 100 ? ' +' . (int)$o['pct'] . '%' : '';
@@ -838,7 +840,9 @@ function dock_sleep(array $u): ?array
     try {
         foreach (gclock_rest_options($u) as $o) if ($o['ok'] && !isset($out[$o['kind']])) $out[$o['kind']] = [(string)$o['key'], $o['kind'] === 'nap' ? 'Nap' : 'Sleep', (string)$o['cost'], (string)$o['note'], (string)$o['label']];
     } catch (Throwable $e) { error_log('dock sleep: ' . $e->getMessage()); }
-    return $out ? ['url' => url('hovel.php?t=sleep'), 'opts' => array_values($out)] : null;
+    require_once __DIR__ . '/home_slim.php';
+    if (isset($out['sleep']) && ($wet = home_slim_wet_sleep($u, ['key' => $out['sleep'][0], 'kind' => 'sleep', 'ok' => true]))) $out['sleep'] = [$wet[0], $wet[1], $wet[2], $out['sleep'][3], $wet[1]];   // rework: dry beds get their water first
+    return $out ? ['url' => url('hovel.php?t=sleep'), 'day' => (int)$u['game_day'], 'opts' => array_values($out)] : null;
 }
 
 function dock_html(array $u, string $page): string

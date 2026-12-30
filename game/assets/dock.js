@@ -888,7 +888,7 @@
     var c1 = h ? '<div><h4>You</h4>' + h + '</div>' : '';
     h = '';
     if (t.clock) h += card('🕕 ' + esc(t.clock.time), '<span class="dk-pill">Day ' + t.clock.dayno + '</span>', '', esc((t.clock.part ? t.clock.part + ' · ' : '') + (t.clock.tired ? 'bedtime' : 'tired at ' + t.clock.tiredAt)));
-    if (SIDE && D.sleep) h += '<div class="dk-beds">' + D.sleep.opts.map(function (o, i) { return '<button type="button" class="dk-bed' + (o[1] === 'Sleep' ? ' dk-main' : '') + '" data-bed="' + i + '" aria-label="' + esc(o[4] + ', ' + o[2]) + '"><img src="' + esc(D.iconBase + (o[1] === 'Nap' ? 'nap' : 'sleep') + '.png') + '" alt=""><span>' + esc(o[1]) + '<small>' + esc(o[2]) + '</small></span></button>'; }).join('') + '</div>' + (D.sleep.opts[0][3] ? '<small class="dk-bednote">' + esc(D.sleep.opts[0][3]) + '</small>' : '');   // two taps from anywhere
+    if (SIDE && D.sleep) h += '<div class="dk-beds">' + D.sleep.opts.map(function (o, i) { return '<button type="button" class="dk-bed' + (o[1] !== 'Nap' ? ' dk-main' : '') + (/^wet:/.test(o[0]) ? ' dk-wet' : '') + '" data-bed="' + i + '" aria-label="' + esc(o[4] + ', ' + o[2]) + '"><img src="' + esc(D.iconBase + (o[1] === 'Nap' ? 'nap' : 'sleep') + '.png') + '" alt=""><span>' + esc(o[1]) + '<small>' + esc(o[2]) + '</small></span></button>'; }).join('') + '</div>' + (D.sleep.opts[0][3] ? '<small class="dk-bednote">' + esc(D.sleep.opts[0][3]) + '</small>' : '');   // two taps from anywhere
     if (t.season) { var sn = t.season.name + ' ' + t.season.day + ' of ' + t.season.len, ss = t.season.wicon + ' ' + t.season.weather + ' \u00b7 ' + t.season.tomorrow + ' tomorrow', sv = t.season.wicon + ' ' + t.season.weather + ' \u2192 ' + t.season.tomorrow; h += srow({ icon: t.season.icon, title: sn, sub: esc(sv), subTxt: ss, href: t.season.href }); }
     if (t.petals !== undefined) h += card(petal() + ' Petals', num(t.petals));
     if (t.boosts) { var bt = t.boosts.n + ' boost' + (t.boosts.n === 1 ? '' : 's'), bs = t.boosts.name + ' ends in ' + hm(t.boosts.left); h += srow({ icon: '✨', title: t.boosts.name, v: esc(hm(t.boosts.left)), soon: true, sub: esc(bt), subTxt: bt + ', ' + bs, tab: 'rail' }); }
@@ -1090,7 +1090,7 @@
     var m = e.target.closest('[data-m]'), a = e.target.closest('button[data-act]'), p = e.target.closest('#dockplate'), pt = e.target.closest('[data-poptab]');
     if (pt) { popTab = pt.getAttribute('data-poptab'); render(); if (SIDE) msgSeen(); return; }
     var bed = e.target.closest('[data-bed]');
-    if (bed && D.sleep) { bed.disabled = true; slip = null; postTo(D.sleep.url, { do: D.sleep.opts[+bed.getAttribute('data-bed')][0] }); render(); return; }
+    if (bed && D.sleep) { bed.disabled = true; slip = null; postTo(D.sleep.url, { do: D.sleep.opts[+bed.getAttribute('data-bed')][0], day: D.sleep.day }); render(); return; }
     if (e.target.closest('[data-popx]')) { slip = null; render(); return; }
     if (e.target.closest('[data-rail="fs"]')) { if (isFs()) { fsAuto = false; fsLeave(); } else fsEnter(); return; }
     if (e.target.closest('[data-rail="open"]')) { playOpen = true; render(); return; }
