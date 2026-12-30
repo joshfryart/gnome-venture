@@ -642,6 +642,30 @@ function hovel_lamp_on(string $dp): bool
     return $g === 'on' || ($g !== 'off' && in_array($dp, ['dusk', 'night'], true));
 }
 
+/** The whole room as a picture with its tappable things and the tag. $tag: time, season day and weather. */
+function home_slim_room_html(array $u, array $chosen, array $now, ?array $rest, string $tag, string $hello): string
+{
+    $s = gclock_on() ? gclock_state($u) : null;
+    $dp = (string)$now['daypart'];
+    $tagHtml = '<span class="hs-tag">' . e($tag) . '</span>';
+    $lamp = hovel_lamp_on($dp);
+    $first = hovel_first_look($u);   // once a game day: the bed pulses and the hint shows
+    [$doorHref, $doorLabel] = hovel_door($u);
+    $things = [
+        'window' => ['href' => url('gnome.php?thing=window') . '#hp-window', 'label' => 'The window. Today’s weather: ' . $now['weather_label'], 'attr' => ' data-hdlg="hp-window"'],
+        'gnome' => ['href' => url('gnome.php?tab=gnome'), 'label' => 'Your gnome. Say hello', 'attr' => ' data-hsay="' . e((string)json_encode(hovel_gnome_lines($u, $hello, $s), JSON_UNESCAPED_UNICODE)) . '"'],
+        'lamp' => ['href' => url('gnome.php?lamp=' . ($lamp ? 'off' : 'on')), 'label' => 'The lamp. Switch the light', 'attr' => ' data-hlamp role="button" aria-pressed="' . ($lamp ? 'true' : 'false') . '"'],
+        'door' => ['href' => $doorHref, 'label' => $doorLabel],
+    ];
+    require_once __DIR__ . '/stop_mark_looks.php';
+    $mkl = mark_looks_today($u);   // 2.9.90: the Today header's A6 looks (cedar, condor, canoe, drum ...) on the slim home's room picture too (they were only on the old header)
+    if ($rest && $rest['main']) $things['bed'] = ['href' => url('gnome.php?thing=bed') . '#hp-bed', 'label' => 'Your bed. Sleep or nap', 'attr' => ' data-hdlg="hp-bed"', 'cls' => $first ? 'pulse' : ''];
+    return '<div class="hs-pic hs-room mkl-today' . $mkl['cls'] . '">' . hovel_room_svg($u, $chosen, 'full', ['things' => $things, 'lamp' => $lamp, 'daypart' => $dp]) . $mkl['in']
+        . ($mkl['cedar'] . $mkl['drum'] !== '' ? substr($tagHtml, 0, -7) . $mkl['cedar'] . $mkl['drum'] . '</span>' : $tagHtml)   // the picture is the header here (the side column is hidden under the dock)
+        . ($first ? '<span class="hs-hint">Tap things in the room</span>' : '')
+        . '<span class="hs-say" role="status" hidden></span></div>';
+}
+
 /**
  * The slim banner. TODAY: the whole room with its tappable things, the time tag, a one-line greeting and the row of small rest buttons.
  * The other tabs: the room crop (on FURNISH also the whole room with the decor slots, shown on a phone), the greeting, Go to sleep and Nap.
@@ -656,23 +680,7 @@ function home_slim_banner_html(array $u, array $chosen, string $tab, string $hel
     $tagHtml = '<span class="hs-tag">' . e($tag) . '</span>';
     $rest = $s ? home_slim_rest($u, $s) : null;
     if ($tab === 'today') {
-        $lamp = hovel_lamp_on($dp);
-        $first = hovel_first_look($u);   // once a game day: the bed pulses and the hint shows
-        [$doorHref, $doorLabel] = hovel_door($u);
-        $things = [
-            'window' => ['href' => url('gnome.php?thing=window') . '#hp-window', 'label' => 'The window. Today’s weather: ' . $now['weather_label'], 'attr' => ' data-hdlg="hp-window"'],
-            'gnome' => ['href' => url('gnome.php?tab=gnome'), 'label' => 'Your gnome. Say hello', 'attr' => ' data-hsay="' . e((string)json_encode(hovel_gnome_lines($u, $hello, $s), JSON_UNESCAPED_UNICODE)) . '"'],
-            'lamp' => ['href' => url('gnome.php?lamp=' . ($lamp ? 'off' : 'on')), 'label' => 'The lamp. Switch the light', 'attr' => ' data-hlamp role="button" aria-pressed="' . ($lamp ? 'true' : 'false') . '"'],
-            'door' => ['href' => $doorHref, 'label' => $doorLabel],
-        ];
-        require_once __DIR__ . '/stop_mark_looks.php';
-        $mkl = mark_looks_today($u);   // 2.9.90: the Today header's A6 looks (cedar, condor, canoe, drum ...) on the slim home's room picture too (they were only on the old header)
-        if ($rest && $rest['main']) $things['bed'] = ['href' => url('gnome.php?thing=bed') . '#hp-bed', 'label' => 'Your bed. Sleep or nap', 'attr' => ' data-hdlg="hp-bed"', 'cls' => $first ? 'pulse' : ''];
-        $h = '<section class="hs-banner" aria-label="Your hovel">'
-            . '<div class="hs-pic hs-room mkl-today' . $mkl['cls'] . '">' . hovel_room_svg($u, $chosen, 'full', ['things' => $things, 'lamp' => $lamp, 'daypart' => $dp]) . $mkl['in']
-            . ($mkl['cedar'] . $mkl['drum'] !== '' ? substr($tagHtml, 0, -7) . $mkl['cedar'] . $mkl['drum'] . '</span>' : $tagHtml)   // the picture is the header here (the side column is hidden under the dock)
-            . ($first ? '<span class="hs-hint">Tap things in the room</span>' : '')
-            . '<span class="hs-say" role="status" hidden></span></div>'
+        $h = '<section class="hs-banner" aria-label="Your hovel">' . home_slim_room_html($u, $chosen, $now, $rest, $tag, $hello)
             . '<div class="hs-side"><h1 class="hs-hi">' . e($hello) . ', ' . e((string)strtok(gnome_name($u), ' ')) . '!</h1>';
         if ($rest && $rest['main']) {   // the row of small buttons: the same rest options as the big buttons had (same keys, prices and disabled states)
             $sb = fn(array $o, string $label, string $cls): string => '<button class="btn small hs-sb' . $cls . '" type="submit" name="do" value="' . e($o['key']) . '" title="' . e(home_slim_rest_title($o)) . '"' . ($o['ok'] ? '' : ' disabled') . '>' . e($label) . '</button>';
@@ -781,7 +789,6 @@ function home_slim_news_html(int $uid): string
     return $h . '<p class="hs-newsl"><a href="' . e(url('index.php?news=all#news')) . '">News &amp; release notes →</a></p>';
 }
 
-/** The TODAY tab: Needs you, the news row; the Hollow line on the side. */
 /** 2.8.77: Wren's Journey card for the slim Today tab (the old Today had it as a card): the current chapter with its progress and next hint, or the next locked chapter. */
 function home_slim_journey_html(array $u): string
 {
@@ -805,8 +812,45 @@ function home_slim_journey_html(array $u): string
         . ($hint !== '' ? '<small class="jhint">' . e($hint) . '</small>' : '') . '</span><span class="hs-go">Your Journey →</span></a></section>';
 }
 
+/**
+ * TODAY of the rework: the room with the ways to rest and the week on the left, the Morning card on the right (includes/morning.php).
+ * The banner is not drawn on this tab, so the room's things, their cards and the kettle are here.
+ */
+function home_slim_day_html(array $u): string
+{
+    require_once __DIR__ . '/morning.php';
+    require_once __DIR__ . '/stop_mark_flags.php';
+    require_once __DIR__ . '/puzzle_pals.php';
+    $s = gclock_state($u);
+    $now = hollow_now(hollow_user_region($u), null, $s);
+    $rest = home_slim_rest($u, $s);
+    $tea = tea_open_for($u);
+    $h = home_slim_things_html($u);
+    if ($tea) { require_once __DIR__ . '/tea_view.php'; $h .= tea_dialog_html($u, isset($_GET['tea'])); }
+    $h .= '<div class="day2"><div class="day-room">' . home_slim_room_html($u, hovel_decor_chosen((int)$u['id']), $now, $rest,
+        sprintf('%02d:%02d', intdiv($s['minute'], 60) % 24, $s['minute'] % 60) . ' · ' . $now['season_label'] . ' ' . (int)$now['season_day'], $s['hour'] < 12 ? 'Good morning' : ($s['hour'] < 18 ? 'Good afternoon' : 'Good evening'));
+    if ($rest['main']) {
+        $btn = fn(array $o, string $label, string $cls): string => '<button class="btn ' . $cls . '" type="submit" name="do" value="' . e($o['key']) . '" title="' . e(home_slim_rest_title($o)) . '"' . ($o['ok'] ? '' : ' disabled') . '>' . e($label) . '</button>';
+        $h .= '<form method="post" action="' . e(url('hovel.php')) . '" class="day-rest">' . csrf_field() . '<input type="hidden" name="back" value="today">'
+            . $btn($rest['main'], home_slim_bed_label($rest['main']), 'alt') . ($rest['nap'] ? $btn($rest['nap'], home_slim_nap_label($rest['nap']), 'alt') : '')
+            . ($rest['others'] ? '<a class="btn alt small" href="' . e(url('gnome.php?thing=bed') . '#hp-bed') . '" data-hdlg="hp-bed" aria-label="Other beds">🛏️</a>' : '')
+            . ($tea ? '<a class="btn alt small" href="' . e(tea_url(true)) . '" data-hdlg="htea" aria-label="Tea">🫖</a>' : '') . '</form>';
+        foreach (array_slice($rest['notes'], $rest['plain'] ? 1 : 0, 1) as $note) $h .= '<p class="day-note">' . e($note) . '</p>';
+    }
+    $h .= morning_week_html($u) . '</div><div class="day-card">';
+    if (ppal_open() && !is_guest($u)) { require_once __DIR__ . '/pal_jobs.php'; $h .= pj_home_notice_html($u); }
+    return $h . mark_today_flags_html($u) . morning_card((int)$u['id']) . '</div></div>';
+}
+
+/** What the big rest button says, by the bed on offer: Sleep, or where. */
+function home_slim_bed_label(array $o): string
+{
+    return match ($o['key']) { 'home_sleep' => '🌙 Sleep', 'inn_pay' => '🌙 Inn, ' . (int)$o['cost'] . ' Petals', default => '🌙 ' . $o['label'] };
+}
+
 function home_slim_today_html(array $u, array $needs): string
 {
+    if (rw_on()) return home_slim_day_html($u);   // the rework: the room and the Morning card
     $uid = (int)$u['id'];
     $h = '<div class="hs-cols"><div class="hs-main">';
     require_once __DIR__ . '/stop_mark_flags.php';
@@ -937,7 +981,7 @@ function home_slim_furnish_html(array $u, array $chosen): string
         $tiles .= '<a class="hs-slot' . ($sk === $sel ? ' on' : '') . '" href="' . e(hovel_slot_url($sk)) . '" data-hdlg="hpick-' . e($sk) . '"' . ($sk === $sel ? ' aria-current="true"' : '') . '>'
             . '<span class="sn">' . e($s['name']) . '</span><span class="cur">' . e($it['name']) . '</span><span class="ch">change</span></a>';
     }
-    $tiles .= '<a class="hs-slot more" href="' . e(url('market.php')) . '"><span class="sn">More</span><span class="cur">Find decor</span><span class="ch">Market →</span></a></div>';
+    $tiles .= rw_solo() ? '</div>' : '<a class="hs-slot more" href="' . e(url('market.php')) . '"><span class="sn">More</span><span class="cur">Find decor</span><span class="ch">Market →</span></a></div>';
     $picks = '';
     foreach ($cat['slots'] as $sk => $s) $picks .= home_slim_picker_html($uid, $s, $chosen[$sk], $sk === $sel, $sk === $sel ? $prev : '');
     return '<div class="hs-cols hs-furnish"><div class="hs-main"><h2 class="hs-h">Furnish your hovel</h2>' . $tiles . $picks . home_slim_trophy_html($uid) . '</div>'
