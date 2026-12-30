@@ -141,7 +141,7 @@ main:has(> .tday) :is(.gcard__label, .pchip, .mtabs__badge) { font-size: 12px; }
   body.dock-side main:has(> .tday) > .ph .ph-art, body.dock-side main:has(> .tday) > .ph .ph-art img { height: 64px; min-height: 0; object-fit: cover; }
   body.dock-side main:has(> .tday) > .tday { padding: 4px 10px; }
 }
-.day-rest:has(.small + .small) .btn:not(.small) { font-size: 14px; gap: 3px; }
+.day-rest:has(.small + .small) .btn:not(.small) { flex-basis: auto; padding: 2px 5px; font-size: 14px; line-height: 1.1; gap: 3px; white-space: normal; }
 .day-rest:has(.small + .small) .btn.small { flex-basis: 44px; }
 /* today's lost letter: the stone lies on the picture of the place, not under the fold (letters_box() through the here_extra hook) */
 .heremend .hm-left { position: relative; }

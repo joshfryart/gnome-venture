@@ -149,6 +149,7 @@ function flash(string $msg, string $type = 'ok'): void
         if (is_array($fx) && $fx) { $q[array_key_last($q)]['fx'] = $fx; $_SESSION['flash'] = $q; }
         return;
     }
+    if ($last && $type === 'err' && str_starts_with($last['msg'], '😴 Not enough energy') && preg_match('/energy|⚡|too tired/iu', $msg)) return;   // spend_energy() said it already, with the real price
     if (count($q) >= 20) array_shift($q);                                    // and the queue is capped
     $q[] = ['msg' => $msg, 'type' => $type] + (is_array($fx) && $fx ? ['fx' => $fx] : []);
     $_SESSION['flash'] = $q;
