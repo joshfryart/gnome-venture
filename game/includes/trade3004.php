@@ -7,6 +7,8 @@ declare(strict_types=1);
 //   3. Far buy-back: a shop pays trade_far_buyback_pct (25) more for a good that only another area's shops sell.
 // Cap (world.php sell_price_with_bonus): the extra from 2 and 3 never lifts a sell price above the cheapest shelf price for that gnome (the buy-back floor),
 // or above the item's base price when no shop sells it. So buying in one area and selling in another can never make money; the Petals come from the orders.
+// Rework: every sell bonus together stops at +25% and no sale pays over 90% of the cheapest way to buy the thing (world.php sell_price_cap); far orders pay base x1.5
+// like every order and only ask for goods of open regions.
 // Mossbottom (the hub market) is reachable from anywhere, so a good it stocks is never "far". Switch: setting trade_3004_open.
 
 function trade_on(): bool
@@ -89,13 +91,16 @@ function trade_rank_pct(int $uid, bool $refresh = false): int
     static $c = [];
     if (!trade_on() || $uid < 1) return 0;
     if ($refresh) unset($c[$uid]);
-    return $c[$uid] ??= trade_rank($uid) * max(0, mk_int('trade_rank_step_pct', 10));
+    $pct = trade_rank($uid) * max(0, mk_int('trade_rank_step_pct', 10));
+    return $c[$uid] ??= rw_on() ? min(SELL_BONUS_MAX, $pct) : $pct;   // rework: all sell bonuses together stop at 25%
 }
 
-/** Far goods an order in $town (a locations.region name) may ask for: [['id','name','p' => cheapest shelf price,'from' => 'Area, Area'], ...] by item id. Cached per town for the request. */
-function trade_far_pool(string $town): array
+/** Far goods an order in $town (a locations.region name) may ask for: [['id','name','p' => cheapest shelf price,'from' => 'Area, Area'], ...] by item id. Cached per town for the request.
+ * $open (rework, orders_open_goods()): only goods of regions the gnome may go to. */
+function trade_far_pool(string $town, ?array $open = null): array
 {
     static $c = [];
+    if ($open !== null) return array_values(array_filter(trade_far_pool($town), fn($g) => array_intersect($g['homes'], $open['regions']) && (!isset(goods_sources()['plant'][$g['id']]) || in_array($g['id'], $open['crop'], true))));
     if (isset($c[$town])) return $c[$town];
     $out = [];
     $homes = trade_homes();
@@ -103,9 +108,17 @@ function trade_far_pool(string $town): array
                WHERE i.tradable = 1 AND i.category IN ('produce','flower','food','part','forage') AND st.price_min > 0 GROUP BY i.id ORDER BY i.id")->fetchAll();
     foreach ($rows as $r) {
         if (!trade_is_far((int)$r['id'], $town)) continue;
-        $out[] = ['id' => (int)$r['id'], 'name' => (string)$r['name'], 'p' => (int)$r['p'], 'from' => implode(', ', array_keys($homes[(int)$r['id']]))];
+        $out[] = ['homes' => trade_home_codes(array_keys($homes[(int)$r['id']])), 'id' => (int)$r['id'], 'name' => (string)$r['name'], 'p' => (int)$r['p'], 'from' => implode(', ', array_keys($homes[(int)$r['id']]))];
     }
     return $c[$town] = $out;
+}
+
+/** Region codes of a list of locations.region names. */
+function trade_home_codes(array $names): array
+{
+    static $m = null;
+    $m ??= q('SELECT DISTINCT l.region, r.code FROM locations l JOIN regions r ON r.id = l.region_id')->fetchAll(PDO::FETCH_KEY_PAIR);
+    return array_values(array_filter(array_map(fn($n) => $m[$n] ?? '', $names)));
 }
 
 /** The town (locations.region name) an townsperson's order board belongs to. */

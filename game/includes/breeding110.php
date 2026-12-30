@@ -101,8 +101,22 @@ function breeding110_crosses(int $plantId, array $nbIds): array
 /** v1.1.0: the chance (%) for a hybrid in this garden. */
 function breeding110_chance(int $plotId, array $h): int
 {
+    if (rw_on()) return breeding110_chance_rw((int)q_val('SELECT user_id FROM plots WHERE id = ?', [$plotId]));
     $pct = (int)setting('hybrid_chance_pct') + (int)setting('hybrid_beehive_pct') * building_level($plotId, 'beehive') + (int)$h['chance_bonus'];
     return max(0, min((int)setting('hybrid_chance_max_pct'), $pct));
+}
+
+/** Rework: 15% a harvest, x1.5 and x2 at the two later levels; hives and the like change nothing. */
+function breeding110_chance_rw(int $uid): int
+{
+    $u = q_one('SELECT level FROM users WHERE id = ?', [$uid]) ?: ['level' => 1];
+    return (int)round(15 * (1 + 0.5 * level_count($u, 'hybrid_chance')));
+}
+
+/** The gnome level breeding opens at. */
+function breeding110_min_level(): int
+{
+    return rw_on() ? (level_of('hybrids')[0] ?? 1) : (int)setting('hybrid_min_level');
 }
 
 /**
@@ -111,7 +125,7 @@ function breeding110_chance(int $plotId, array $h): int
  */
 function breeding110_on_harvest(array $u, array $t, array $p): array
 {
-    if (!(int)setting('hybrid_on') || $p['kind'] === 'cover' || (int)$u['level'] < (int)setting('hybrid_min_level')) return [];
+    if (!(int)setting('hybrid_on') || $p['kind'] === 'cover' || (int)$u['level'] < breeding110_min_level()) return [];
     $uid = (int)$u['id'];
     $plotId = (int)$t['plot_id'];
     $nb = breeding110_neighbour_ids($plotId, (int)($t['yx'] ?? $t['x']), (int)($t['yy'] ?? $t['y']));
@@ -155,7 +169,7 @@ function breeding110_garden_note(array $u, array $sel, array $p): string
     $nb = breeding110_neighbour_ids((int)$sel['plot_id'], (int)($sel['yx'] ?? $sel['x']), (int)($sel['yy'] ?? $sel['y']));
     $cr = breeding110_crosses((int)$p['id'], $nb);
     if (!$cr) return '';
-    $min = (int)setting('hybrid_min_level');
+    $min = breeding110_min_level();
     if ((int)$u['level'] < $min) return '<p class="help">🔒 Breeding opens at gnome level ' . $min . '</p>';
     foreach ($cr as $h) {
         if (breeding110_mastered((int)$u['id'], (int)$h['parent_a_plant_id']) && breeding110_mastered((int)$u['id'], (int)$h['parent_b_plant_id'])) return '<p class="help">🧬 These two could cross</p>';
@@ -170,7 +184,7 @@ function breeding110_garden_note(array $u, array $sel, array $p): string
  */
 function breeding110_visit_note(array $viewer, int $plotId): string
 {
-    if (!(int)setting('hybrid_on') || (int)$viewer['level'] < (int)setting('hybrid_min_level')) return '';
+    if (!(int)setting('hybrid_on') || (int)$viewer['level'] < breeding110_min_level()) return '';
     $map = [];
     foreach (q('SELECT t.plant_id, COALESCE(t.yx, t.x) AS px, COALESCE(t.yy, t.y) AS py FROM plot_tiles t JOIN plants p ON p.id = t.plant_id
                 WHERE t.plot_id = ? AND t.plant_id IS NOT NULL AND p.kind <> \'cover\'', [$plotId])->fetchAll() as $r) {
@@ -201,7 +215,7 @@ function breeding110_visit_note(array $viewer, int $plotId): string
 function breeding110_notes(array $u): string
 {
     $uid = (int)$u['id'];
-    $min = (int)setting('hybrid_min_level');
+    $min = breeding110_min_level();
     $out = '';
     if (!(int)setting('hybrid_on')) $out .= '<p class="help">🧬 Breeding is switched off right now.</p>';
     elseif ((int)$u['level'] < $min) $out .= '<p class="help"><b>🔒 Breeding opens at gnome level ' . $min . '.</b> You are level ' . (int)$u['level'] . '.</p>';
@@ -329,7 +343,7 @@ function breeding110_import(): array
 /** The hint on a hybrid's locked Almanac page. It names the gnome level breeding opens at (breeding110_on_harvest checks it). */
 function breeding110_page_hint(): string
 {
-    return 'A hybrid. From gnome level ' . max(1, (int)setting('hybrid_min_level')) . ', find it by breeding two mastered crops that grow side by side.';
+    return 'A hybrid. From gnome level ' . max(1, breeding110_min_level()) . ', find it by breeding two mastered crops that grow side by side.';
 }
 
 /** Lazy one-off import for worlds upgraded from 1.0.0 (cheap check on every call; safe if the tables are missing). */

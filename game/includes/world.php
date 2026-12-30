@@ -506,7 +506,7 @@ function flat_sell_value(array $item, array $L): int
 /** The rarity multiplier of a shop's price, percent. A crop of the rework has its rarity in its price already. */
 function sell_rarity_pct(array $item, string $r): int
 {
-    if (rw_on() && crop5((string)($item['slug'] ?? ''))) return 100;
+    if (rw_on() && (($item['category'] ?? '') === 'food' || plant5((string)preg_replace('/^(cut|dried)-/', '', (string)($item['slug'] ?? ''))) || sell_recipes((int)($item['id'] ?? 0)))) return 100;   // their base price says it all
     return ['C' => 100, 'U' => mk_int('sell_mult_uncommon', 130), 'R' => mk_int('sell_mult_rare', 180), 'L' => mk_int('sell_mult_legendary', 250)][$r] ?? 100;
 }
 
@@ -519,8 +519,121 @@ function packet_sell_cap(array $item, int $pct, int $base): int
     return max(1, min($base, (int)floor($seed * max(1, (int)($fx['seeds'] ?? 1)) * $pct / 100)));
 }
 
+// ======================= Selling in the rework: one price, one cap =======================
+
+const SELL_BONUS_MAX = 25;      // all sell bonuses together, percent
+const SELL_CAP_PCT = 90;        // of the cheapest way to buy the thing, or what goes into it
+const SELL_YIELD_PCT = 115;     // the most a craft gives with full mastery
+const SELL_OLD_TOOL_PCT = 25;
+const SELL_CATS = ['produce', 'flower', 'food', 'part', 'forage', 'arrangement', 'packet'];
+
+/** The recipes that make an item: [[ingredient slug => n], units a make, category], ...]. */
+function sell_recipes(int $itemId): array
+{
+    static $by = null;
+    if ($by === null) {
+        $by = [];
+        foreach (q('SELECT output_item_id, ingredients, output_qty, category FROM recipes')->fetchAll() as $r) {
+            $by[(int)$r['output_item_id']][] = [json_decode((string)$r['ingredients'], true) ?: [], max(1, (int)$r['output_qty']), (string)$r['category']];
+        }
+    }
+    return $by[$itemId] ?? [];
+}
+
+/** The least this gnome can pay for one of an item at a shelf or a market stall; null when nobody sells it. */
+function buy_cost(int $itemId, ?array $u): ?int
+{
+    $shelf = shop_buy_floor($itemId, $u);
+    $stall = market_stall_floor($itemId);
+    return $shelf === null ? $stall : min($shelf, $stall ?? $shelf);
+}
+
+/** The least one of an item costs, bought or made from bought things (full mastery); null when some of it can only be grown or found. */
+function make_cost(int $itemId, ?array $u, int $depth = 0): ?float
+{
+    $best = buy_cost($itemId, $u);
+    if ($depth > 3) return $best;
+    foreach (sell_recipes($itemId) as [$ing, $units, $cat]) {
+        $c = craft_cost($ing, $units, $cat, $u, $depth);
+        if ($c !== null && ($best === null || $c < $best)) $best = $c;
+    }
+    return $best;
+}
+
+/** Cost of one unit of a recipe when every ingredient is bought; null when one is not for sale. */
+function craft_cost(array $ing, int $units, string $cat, ?array $u, int $depth = 0): ?float
+{
+    require_once __DIR__ . '/craft_mastery.php';
+    $sum = 0.0;
+    foreach ($ing as $slug => $n) {
+        $costs = array_filter(array_map(fn(int $id) => make_cost($id, $u, $depth + 1), sell_ingredient_ids((string)$slug)), fn($c) => $c !== null);
+        if (!$costs) return null;
+        $sum += min($costs) * craft_mastery_qty((int)$n, 3);
+    }
+    $luck = $u && $cat === 'cooking' ? calling_perk($u, 'extra_dish_pct') / 100 : 0;   // Brewroot: an extra dish now and then
+    return $ing ? $sum / ($units * SELL_YIELD_PCT / 100 + $luck) : null;
+}
+
+/** Item ids that fill one ingredient: the item, or every part of an any-/rare- family. */
+function sell_ingredient_ids(string $slug): array
+{
+    static $c = [];
+    if (isset($c[$slug])) return $c[$slug];
+    require_once __DIR__ . '/parts.php';
+    $k = part_key($slug);
+    return $c[$slug] = $k ? array_column(part_family_items($k[1], $k[0] === 'rare'), 'id') : array_filter([(int)q_val('SELECT id FROM items WHERE slug = ?', [$slug])]);
+}
+
+/** The most any sale may pay for one of an item: 90% of the cheapest way to buy it or buy what goes into it. Null = it can only be grown or found. */
+function sell_price_cap(array $item, ?array $u): ?int
+{
+    if (($item['category'] ?? '') === 'packet') {
+        $fx = json_decode((string)($item['effects'] ?? ''), true) ?: [];
+        $cost = buy_cost((int)q_val('SELECT seed_item_id FROM plants WHERE id = ?', [(int)($fx['packet'] ?? 0)]), $u);
+        if ($cost !== null) $cost *= max(1, (int)($fx['seeds'] ?? 1));
+    } else {
+        $cut = dried_cut_item($item);
+        $cost = make_cost((int)($cut['id'] ?? $item['id'] ?? 0), $u);
+    }
+    return $cost === null ? null : max(1, (int)floor($cost * SELL_CAP_PCT / 100));
+}
+
+/** What a sale pays for one: the drifting share of the base price, all bonuses in one sum (+25% at most), never above the cap. $extra = percent of the shop, rank and far goods. */
+function sell_price_rw(array $item, ?array $u, int $extra = 0): int
+{
+    if (($item['category'] ?? '') === 'tool') return max(1, intdiv((int)$item['base_price'] * SELL_OLD_TOOL_PCT, 100));
+    require_once __DIR__ . '/items.php';
+    static $L = null;
+    $L ??= item_lookups();
+    $pct = market_sell_pct($item);
+    $base = (int)$item['base_price'] * $pct / 100;
+    if ($item['category'] === 'packet') $base = packet_sell_cap($item, $pct, (int)floor($base));
+    elseif ($item['category'] !== 'arrangement') $base = $base * sell_rarity_pct($item, item_rarity($item, $L)[0]) / 100;
+    if ($u) $extra += 2 * eff_mod($u, 'charm') + ($item['category'] === 'flower' ? calling_perk($u, 'flower_sell_pct') : 0);
+    $p = max(1, (int)round($base * (100 + max(-50, min(SELL_BONUS_MAX, $extra))) / 100));
+    return min($p, sell_price_cap($item, $u) ?? $p);
+}
+
+/** How much a lasting mark may still add to $each: up to +25% in all, and never past the cap. */
+function sell_mark_room(array $item, array $u, int $each): int
+{
+    $plain = sell_price_rw($item, null);
+    $top = (int)round($plain * (100 + SELL_BONUS_MAX) / 100);
+    return max(0, min($top, sell_price_cap($item, $u) ?? $top) - $each);
+}
+
+/** May a shop take this tool? Only one you do not need: a better one of its kind is in the satchel, or a second of the same. */
+function sell_tool_ok(int $uid, array $item, int $qty): bool
+{
+    $fx = json_decode((string)($item['effects'] ?? ''), true) ?: [];
+    if (!isset($fx['tool'])) return false;
+    $have = (int)q_val('SELECT qty FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, (int)$item['id']]);
+    return $have >= $qty && ($have > $qty || tool_tier($uid, (string)$fx['tool']) > (int)($fx['tier'] ?? 1));
+}
+
 function sell_price(array $item, ?array $u = null): int
 {
+    if (rw_on()) return sell_price_rw($item, $u);
     $pct = market_sell_pct($item);   // v1.0.0: the shop's share of the base price drifts (45-80%) with the week, season, demand and sales
     $base = max(1, (int)floor((int)$item['base_price'] * $pct / 100));
     if (in_array($item['category'] ?? '', ['arrangement', 'packet'], true)) {   // v0.9.9: their value already carries the score, so no rarity multiplier
@@ -585,6 +698,7 @@ function shop_buy_floor(int $itemId, ?array $u): ?int
 /** v1.0.0: what a shop pays for one, with a Journey sell bonus on top, still never above the buy-back floor. */
 function sell_price_with_bonus(array $item, ?array $u, int $bonusPct, int $shopId = 0): int
 {
+    if (rw_on()) return sell_price_rw($item, $u, $bonusPct + ($u ? trade_rank_pct((int)$u['id']) + trade_far_buyback_pct((int)($item['id'] ?? 0), $shopId) : 0));
     $base = sell_price($item, $u);
     $p = (int)round($base * (100 + $bonusPct) / 100);
     $cap = shop_buy_floor((int)($item['id'] ?? 0), $u);
@@ -618,15 +732,17 @@ function sell_quote_each(array $u, array $item, int $shopId): int
     $each = sell_price_with_bonus($item, $u, shop_sell_bonus($uid, $shopId), $shopId);
     $mk = mark_fx($uid, 'sell', mark_ctx_shop($shopId, (int)$item['id']));
     if ($mk <= 0) return $each;
-    $room = ($cap = shop_buy_floor((int)$item['id'], $u)) === null ? $each : max(0, $cap - $each);
+    $room = rw_on() ? sell_mark_room($item, $u, $each) : (($cap = shop_buy_floor((int)$item['id'], $u)) === null ? $each : max(0, $cap - $each));
     return $each + min($room, mark_more($each, $mk));
 }
 
 function sell_to_shop(array $u, int $itemId, int $qty, int $shopId = 0): array
 {
-    $item = q_one("SELECT * FROM items WHERE id = ? AND category IN ('produce','flower','food','part','forage','arrangement','packet')", [$itemId]);
-    if (!$item) return [false, 'The shopkeeper isn’t interested in that.'];
+    $item = q_one('SELECT * FROM items WHERE id = ?', [$itemId]);
+    $tool = rw_on() && ($item['category'] ?? '') === 'tool';
+    if (!$item || (!$tool && !in_array($item['category'], SELL_CATS, true))) return [false, 'The shopkeeper isn’t interested in that.'];
     $qty = max(1, min(999, $qty));
+    if ($tool && !sell_tool_ok((int)$u['id'], $item, $qty)) return [false, 'Keep that one: it’s the best you have. A shop takes a tool once you own a better one.'];
     db()->beginTransaction();
     if (!give_item((int)$u['id'], $itemId, -$qty)) {
         db()->rollBack();
@@ -643,8 +759,8 @@ function sell_to_shop(array $u, int $itemId, int $qty, int $shopId = 0): array
         $n = min($chunk, $left);
         $each = sell_price_with_bonus($item, $u, $bonus, $shopId);
         $total += $each * $n;
-        if ($mk > 0) $room += (($cap = shop_buy_floor($itemId, $u)) === null ? $each : max(0, $cap - $each)) * $n;
-        try { market_volume_add($itemId, $n); } catch (PDOException $e) { /* pressure is a nicety */ }   // v1.0.0: selling lots of one thing lowers its price a little
+        if ($mk > 0 && !$tool) $room += (rw_on() ? sell_mark_room($item, $u, $each) : (($cap = shop_buy_floor($itemId, $u)) === null ? $each : max(0, $cap - $each))) * $n;
+        try { market_volume_add(market_vol_key($item), $n); } catch (PDOException $e) { /* pressure is a nicety */ }   // v1.0.0: selling lots of one thing lowers its price a little
     }
     $total += min($room, mark_more($total, $mk));
     q('UPDATE users SET coins = coins + ? WHERE id = ?', [$total, $u['id']]);

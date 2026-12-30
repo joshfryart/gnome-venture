@@ -36,9 +36,10 @@ function pantry_jar_limit(int $uid): int
 /** The Pantry's rooms (v2.3.9): one set of jars per kind, each with pantry_jar_limit() jars, so a full Jam room never stops a Pickle batch. Kind = the jar timer in days. */
 const PANTRY_KINDS = ['jam' => ['Jam', [1]], 'chutney' => ['Chutney', [2]], 'pickle' => ['Pickle', [3]], 'ferment' => ['Ferment', [5, 7]], 'cordial' => ['Cordial', [14]]];
 
-/** The room a recipe (any row with cook_minutes) preserves in. */
+/** The room a recipe (any row with cook_minutes and slug) preserves in. */
 function pantry_kind(array $r): string
 {
+    if (rw_on() && str_contains((string)($r['slug'] ?? ''), 'cordial')) return 'cordial';   // rework: cordials take 7 days as well, their name tells them apart
     $d = (int)round(pantry_seconds($r) / 86400);
     foreach (PANTRY_KINDS as $k => [, $ds]) if (in_array($d, $ds, true)) return $k;
     return 'jam';
@@ -48,7 +49,7 @@ function pantry_kind(array $r): string
 function pantry_busy_by_kind(int $uid): array
 {
     $o = array_fill_keys(array_keys(PANTRY_KINDS), 0);
-    foreach (q('SELECT r.cook_minutes FROM pantry_jars j LEFT JOIN recipes r ON r.id = j.recipe_id WHERE j.user_id = ? AND j.collected_at IS NULL', [$uid])->fetchAll() as $row) $o[pantry_kind($row)]++;
+    foreach (q('SELECT r.cook_minutes, r.slug FROM pantry_jars j LEFT JOIN recipes r ON r.id = j.recipe_id WHERE j.user_id = ? AND j.collected_at IS NULL', [$uid])->fetchAll() as $row) $o[pantry_kind($row)]++;
     return $o;
 }
 
@@ -74,7 +75,7 @@ function pantry_ready_count(int $uid): int
 /** Jars in use, soonest first, with the preserve's name and seconds left (0 = ready). */
 function pantry_jars_list(int $uid): array
 {
-    $rows = q('SELECT j.id, j.qty, j.score, j.ready_at, j.ready_day, i.name, i.id AS item_id, r.cook_minutes FROM pantry_jars j
+    $rows = q('SELECT j.id, j.qty, j.score, j.ready_at, j.ready_day, i.name, i.id AS item_id, r.cook_minutes, r.slug FROM pantry_jars j
                LEFT JOIN recipes r ON r.id = j.recipe_id LEFT JOIN items i ON i.id = r.output_item_id
                WHERE j.user_id = ? AND j.collected_at IS NULL ORDER BY j.ready_at, j.id', [$uid])->fetchAll();
     $gd = (int)q_val('SELECT game_day FROM users WHERE id = ?', [$uid]);

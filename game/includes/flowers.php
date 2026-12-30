@@ -290,7 +290,8 @@ function arrange_make(array $u, string $vessel, array $slots): array
     $energy = max(0, (int)setting('arrange_energy'));
     $comp = ['v' => $vessel, 's' => array_map(fn($s) => [$s['slot'], $s['slug'], $s['dried'] ? 1 : 0], $stems)];
     $kinds = array_values(array_unique(array_map(fn($s) => flower_plant_info($s['slug'])['name'], $stems)));
-    $value = max(5, (int)round($priceSum * (80 + $score['total']) / 100 * max(10, (int)setting('arrange_value_pct')) / 100));
+    $value = rw_on() ? max(1, (int)round($priceSum * (90 + 0.3 * $score['total']) / 100))   // rework: 0.9 to 1.2 times the stems
+        : max(5, (int)round($priceSum * (80 + $score['total']) / 100 * max(10, (int)setting('arrange_value_pct')) / 100));
     db()->beginTransaction();
     foreach ($need as $iid => $qty) {
         if (!give_item($uid, $iid, -$qty)) {
@@ -746,6 +747,7 @@ const FLOWERS_ALMANAC = [
 /** Make the florist shops, their staff and stock, and the Almanac pages. Idempotent. Run by upgrade_099_flowers(). */
 function flowers_ensure_shops(): void
 {
+    if (rw_on()) return;   // rework: no florists, flowers come from the garden
     $hub = (int)q_val("SELECT id FROM locations WHERE kind = 'hub' ORDER BY id LIMIT 1");
     $meadow = (int)q_val("SELECT id FROM locations WHERE slug = 'whispering-meadow'") ?: $hub;
     $burrows = (int)q_val("SELECT id FROM locations WHERE slug = 'rootling-burrows'") ?: $hub;
@@ -788,6 +790,7 @@ function upgrade_099_flowers(): void
 {
     flowers_ensure_shops();
     foreach (FLOWERS_ALMANAC as $title => [$sort, $body]) {
+        if (rw_on() && $title === 'The florists') continue;
         if (q_val("SELECT 1 FROM encyclopedia_entries WHERE chapter = 'General' AND title = ?", [$title])) continue;
         $eid = db_insert('encyclopedia_entries', ['chapter' => 'General', 'category' => 'Getting started', 'title' => $title, 'body' => $body, 'unlock_key' => 'start', 'hint' => '', 'sort_order' => $sort]);
         foreach (q("SELECT DISTINCT ue.user_id FROM user_encyclopedia ue JOIN encyclopedia_entries e ON e.id = ue.entry_id WHERE e.unlock_key = 'start'")->fetchAll(PDO::FETCH_COLUMN) as $uid) {
