@@ -19,6 +19,7 @@ $uid = (int)$u['id'];
 // a fixed gnome: walk.sh gives every install a random name and stats, and the golden must not depend on them
 $u['level'] = 4; $u['calling_qt'] = 99;
 foreach (['grit' => 12, 'nimble' => 11, 'hardiness' => 10, 'luck' => 20, 'charm' => 10, 'lore' => 10, 'cheer' => 10, 'cunning' => 10] as $k => $v) $u['stat_' . $k] = $v;
+foreach (['buff', 'buff2', 'ev_stat', 'town_stat', 'tea_day'] as $k) $u[$k] = null;   // and not on a meal, an outing or a cup of tea the walk had
 if (!active_expedition($uid)) explore_start($u);
 $base = active_expedition($uid);
 if (!$base) { echo "FAIL no expedition\n"; exit(1); }

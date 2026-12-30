@@ -1,7 +1,7 @@
 #!/bin/bash
 # 2.7.55 Creature Codex: table, note rules, sheets (met / beaten / unknown), the Codex tab renders. Installs a temp copy (player sprout).
 # 2.7.57: drawn pieces (tests/pfcodex.php), the How it works tab, the intro card once (pfi_seen), and a 390 px browser check of the sheet (tests/pfcodex.js, when playwright is there).
-HERE=$(cd "$(dirname "$0")" && pwd); PORT=${1:-8797}
+HERE=$(cd "$(dirname "$0")" && pwd); case ${1:-} in "") PORT=8797;; *[!0-9]*) PORT=${2:-8797};; *) PORT=$1;; esac   # PORT alone, or the ci_suites form: GAME PORT ROUTER
 T=$(mktemp -d); cp -r "$HERE/../game" "$T/game"; GAME=$T/game; rm -f "$GAME/config.php"; rm -rf "$GAME/data"; mkdir -p "$GAME/data"
 BASE=http://127.0.0.1:$PORT; LOG=$(mktemp); C=$(mktemp); H=$(mktemp)
 php -d session.save_path=/tmp -d display_errors=1 -S 127.0.0.1:$PORT -t "$GAME" "$HERE/router.php" >$LOG 2>&1 & PID=$!; sleep 1

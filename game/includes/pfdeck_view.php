@@ -329,7 +329,7 @@ function pfv_box_html(array $u, string $tab = 'kit'): string
         return $h . pfcx_html($u, (string)($_GET['c'] ?? ''), in_array($z, ['small', 'medium', 'large', 'boss'], true) ? $z : 'all') . '</div>' . pfv_assets();   // 2.7.57: with the piece renderer (the seen pieces are drawn)
     }
     require_once __DIR__ . '/wearables.php';
-    if (wear_live($u)) { require_once __DIR__ . '/wear_view.php'; $h .= wear_strip_html($u); }   // 2.7.14: what the gnome wears (read-only; changed on My Gnome). Only worn items offer their piece
+    if (wear_live($u)) { require_once __DIR__ . '/home_slim.php'; require_once __DIR__ . '/wear_view.php'; $h .= wear_strip_html($u); }   // 2.7.14: what the gnome wears (read-only; changed on My Gnome). Only worn items offer their piece
 
     // ---- locked banner, or the ready strip and what to fix
     if ($locked) {

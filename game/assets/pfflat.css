@@ -42,7 +42,7 @@
 #pff-coach { left: 8px; top: 88px; width: var(--cl); height: calc(100cqh - 234px); }
 #pfight.pf-flat #pff-coach .tap { align-items: flex-start; padding: 10px 12px; overflow: hidden; } #pff-coach .in { display: block; font-size: 14px; line-height: 1.3; } #pff-coach .in b { display: block; font-size: 16px; color: var(--bright); margin-bottom: 2px; }
 #pff-coach.warn { background: #7a2a1c; } #pff-coach.warn .in b { color: #ffd9a8; } #pff-coach.chain { background: #6b4a10; } #pff-coach.play .in { font-size: 15px; font-weight: 700; }
-#pff-coach .re { position: absolute; right: 6px; bottom: 6px; }
+#pfight.pf-flat #pff-coach .re { position: absolute; right: 6px; bottom: 6px; } #pfight.pf-flat #pff-coach .tap:has(+ .re) { padding-bottom: 50px; }
 #pff-track { left: 8px; bottom: 64px; width: var(--cl); height: 74px; }
 #pff-track ol { list-style: none; margin: 0; padding: 0; display: flex; height: 48px; align-items: flex-end; }
 #pff-track li { position: relative; flex: 1; min-width: 0; height: 42px; margin: 0; padding: 3px 4px 0; text-align: center; transition: transform .25s cubic-bezier(.3,1.7,.5,1); color: var(--mut); } #pff-track .s2, #pff-track .s3 { padding-left: 9px; }
@@ -125,6 +125,7 @@
 .pff-card .edges { display: inline-flex; gap: 14px; vertical-align: middle; margin: 4px 14px 6px; } .pff-card .edges .pp-n { display: none; }
 .pff-card .acts { display: grid; gap: 9px; color: #f6ead0; margin-top: 8px; } .pff-card .acts.two { grid-template-columns: 1fr 1fr; } #pfight.pf-flat .pff-card .acts .pff-b { font-size: 15px; }
 .pff-sheet.res .pff-card { flex-direction: row; width: min(600px, 100%); } .pff-sheet.res .pic { width: 38%; flex: none; display: grid; place-items: center; padding: 12px; background: radial-gradient(#8fae62, #47773f); } .pff-sheet.calm .pic { background: radial-gradient(#ffd3e4, #c86f97); } .pff-sheet.lose .pic { background: radial-gradient(#8a8fa0, #454c5c); } .pff-sheet.res .pic img { width: 100%; max-height: 220px; object-fit: contain; image-rendering: pixelated; }
+.pff .noart { font-size: 72px; line-height: 1; } .pff .noart img { width: 96px; height: 96px; }
 .pff-card .gain { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; padding: 0; } .pff-card .gain li { padding: 3px 10px; border-radius: 9px; background: #e4cf9f; } .pff-card .gain img { width: 24px; height: 24px; object-fit: contain; vertical-align: middle; margin-right: 4px; } .pff-card .gain .wide { width: 100%; }
 
 /* narrow sideways phones (740x360) */

@@ -54,9 +54,11 @@ $G = fn(array $w, array $o) => (int)$w['me']['block'] - (int)$o['me']['block']; 
 
 // ---------------------------------------------------------------- data
 $D = pfb_wx_data();
-chk('data: 25 payoffs, 37 triggers, 56 Rares, every action defined', count($D['pay']) === 25 && count($D['trig']) === 37 && count($D['rare']) === 56 && count($D['act']) >= 30, [count($D['pay']), count($D['trig']), count($D['rare'])]);
+chk('data: 25 payoffs, 37 triggers, 20 Rares (4 in each of the 5 regions), every action defined', count($D['pay']) === 25 && count($D['trig']) === 37 && count($D['rare']) === 20 && count($D['act']) >= 30, [count($D['pay']), count($D['trig']), count($D['rare'])]);
 $P = []; foreach (file(__DIR__ . '/../claude/wear-pieces/pieces.json') ? json_decode((string)file_get_contents(__DIR__ . '/../claude/wear-pieces/pieces.json'), true) : [] as $p) $P[] = $p;
-chk('pieces.json has the 280 pieces', count($P) === 280, count($P));
+const LANDS = ['NA', 'CA', 'NWE', 'CB', 'SA'];   // the rework keeps 5 regions; pieces.json is the design list of all 14
+$P = array_values(array_filter($P, fn($p) => in_array($p['region'], LANDS, true)));
+chk('pieces.json has the 100 pieces of the 5 regions', count($P) === 100, count($P));
 $miss = []; $txt = [];
 foreach ($P as $p) {
     $cl = pfb_wx_clauses($p['code']);
@@ -65,14 +67,12 @@ foreach ($P as $p) {
     foreach ($cl as $o) if (($o['a'] === 'dmg' || $o['a'] === 'pierce') && $p['type'] !== 'hurt') $miss[] = $p['code'] . ' (dmg/pierce off a Hurt)';
     foreach ($cl as $o) if ($o['a'] === 'keep' && $p['type'] !== 'guard') $miss[] = $p['code'] . ' (Keeper off a Guard)';
 }
-chk('every one of the 280 codes has clauses (and dmg / pierce only on Hurts, Keeper only on Guards)', !$miss, $miss);
+chk('every one of the 100 codes has clauses (and dmg / pierce only on Hurts, Keeper only on Guards)', !$miss, $miss);
 chk('the effect sentence of every piece is the design text (pieces.json effect)', !$txt, $txt);
 $rows = array_values(array_filter(pf_data_lines('wear_items_pieces.txt'), fn($r) => count($r) >= 15));
 $bl = []; foreach ($rows as $r) if (!str_ends_with($r[10], pfb_wx_text($r[12], (int)$r[13], (int)$r[14]))) $bl[] = $r[0];
-chk('the game pieces (wear_items_pieces.txt) carry fx|a|b and their blurb ends in the effect sentence', count($rows) === 280 && !$bl, $bl);
-$flax = array_values(array_filter($rows, fn($r) => $r[0] === 'w:oc-flax-wading-wraps'))[0] ?? [];   // balance.md: foeB2>skip measured -4.6 health (goal -4); its trigger is the rarer foeG, and no other piece has that pair
-chk('oc-flax-wading-wraps trips only when the creature has guard up (foeG>skip, value 6), a pair no other piece has', ($flax[12] ?? '') === 'foeG>skip' && ($flax[5] ?? '') === '6' && str_ends_with($flax[10] ?? '', 'If the creature has guard up, the creature skips its next turn.')
-    && count(array_filter($rows, fn($r) => $r[12] === 'foeG>skip')) === 1 && count(array_unique(array_column($rows, 12))) === 280, $flax);
+chk('the game pieces (wear_items_pieces.txt) carry fx|a|b and their blurb ends in the effect sentence', count($rows) === 100 && !$bl, $bl);
+chk('no two game pieces share an effect code', count(array_unique(array_column($rows, 12))) === count($rows));
 $unk = []; foreach (array_merge(...array_map(fn($p) => pfb_wx_clauses($p['code']), $P)) as $o) foreach (array_merge($o['c0'], $o['c1']) as $c) { $k = explode(':', ltrim($c, '!'))[0]; if (!in_array($k, ['link', 'links', 'cenv', 'cfoe', 'clen', 'cmine', 'aimnext', 'onaim', 'edge', 'corner', 'mid', 'hand', 'fevade', 'fguard', 'fpcs', 'fhas', 'ygt', 'ylt', 'hplt', 'hpfull', 'hit', 'nodmg', 'poisoned', 'round', 'last', 'disc', 'played', 'lastturn', 'kept', 'fskip', 'tgt', 'pt', 'first', 'full'], true)) $unk[] = $c; }
 chk('every condition in the data is one the engine knows', !$unk, $unk);
 
@@ -193,46 +193,10 @@ $R = [
     'CB:backpack' => [$nb + ['hand' => [T('guard', 1)], 'st' => $h10], fn($w, $o, $p) => $w['me']['hp'] - $o['me']['hp'] === $p['b'] && (int)$w['me']['more'] === 2],
     'CB:coat' => [$nb, function ($w, $o, $p) use ($G) { $w['me']['hp'] = 10; $b0 = $w['bar']['now']; $e = ['blocked' => 2, 'dmg' => 1]; pfb_wx_guard($w, $e, 99); return $w['me']['hp'] === 10 + $p['a'] && $w['bar']['now'] > $b0; }],
     'CB:cloak' => [['nb' => [['me', 'heal', 2, 0, 1], ['me', 'heal', 2, 2, 1]]], fn($w, $o, $p) => $w['foe']['slow'] === 1 && abs(($w['bar']['now'] - $o['bar']['now']) - $p['b'] * $w['cm']) < 0.01],
-    'SE:footwear' => [['nb' => [['me', 'guard', 2, 0, 1], ['me', 'guard', 2, 2, 1]], 'st' => $h10], fn($w, $o, $p) => $w['me']['hp'] - $o['me']['hp'] === 2 * $p['a'] && $w['fh']['now'] - $o['fh']['now'] >= $p['b'] * $w['hm'] - 0.01],
-    'SE:backpack' => [$nb + ['st' => function (&$s) { $s['foe']['block'] = 2; $s['me']['hp'] = 10; }], fn($w, $o, $p) => $w['me']['hp'] - $o['me']['hp'] === $p['b'] && $w['foe']['agg'] - $o['foe']['agg'] === $p['a'] && $w['bar']['now'] > $o['bar']['now']],
-    'SE:coat' => [['nb' => [['me', 'heal', 2, 0, 1], ['foe', 'hurt', 3, 3, 3]]], function ($w, $o, $p) use ($fp) { $f0 = $w['fh']['now']; $e = ['blocked' => 3, 'dmg' => 0]; $fid = $fp($w)[0]['id']; pfb_wx_guard($w, $e, $fid); $w['fired'] = []; pfb_spend($w); return abs($w['fh']['now'] - $f0 - $p['b'] * $w['hm']) < 0.01 && !$fp($w); }],
-    'SE:cloak' => [$nb, fn($w, $o, $p) => $w['foe']['slow'] === 1],
     'SA:footwear' => [['nb' => [['me', 'heal', 2, 0, 1], ['me', 'heal', 2, 2, 1]]], fn($w, $o, $p) => $w['foe']['slow'] === 1 && abs(($w['fh']['now'] - $o['fh']['now']) - $p['b'] * $w['hm']) < 0.01],
     'SA:backpack' => [$nb + ['st' => function (&$s) { $s['me']['hp'] = 10; $s['me']['discard'] = array_fill(0, 10, T('hurt', 1)); }], fn($w, $o, $p) => $w['me']['hp'] - $o['me']['hp'] === $p['b'] + $p['a'] && (int)$w['me']['more'] === 1],
     'SA:coat' => [$nb, function ($w, $o, $p) use ($G) { [$k] = play(['t' => 'guard'] + ['nb' => [['me', 'heal', 2, 0, 1]], 'st' => fn(&$s) => $s['me']['hand'] = []], null); $s = base(); put($s, 'me', T('heal', 2), 0, 1); $s['me']['hand'] = [T('guard', 4, ['fx' => 'R:SA:coat', 'fxa' => $p['a'], 'fxb' => $p['b'], 'kr' => 1])]; $b0 = $s['me']['block']; pfb_place($s, 'me', 0, 1, 1); return $s['me']['block'] - $b0 === 4 + 2 * $p['b'] && $G($w, $o) === $p['b']; }],
-    'EE:coat' => [['nb' => [['me', 'heal', 2, 0, 1], ['foe', 'heal', 1, 3, 3], ['foe', 'heal', 1, 3, 1], ['foe', 'heal', 1, 3, 0]]], function ($w, $o, $p) use ($G) { $f0 = $w['fh']['now']; $e = ['blocked' => 2, 'dmg' => 0]; pfb_wx_guard($w, $e, 99); return $G($w, $o) === $p['b'] && abs($w['fh']['now'] - $f0 - 2 * $p['a'] * $w['hm']) < 0.01; }],
     'SA:cloak' => [$nb + ['st' => fn(&$s) => $s['fh']['now'] = 300.0], fn($w, $o, $p) => $w['foe']['slow'] === 1 && $w['foe']['agg'] - $o['foe']['agg'] === $p['a']],
-    'EE:footwear' => [$nb + ['st' => fn(&$s) => $s['me']['wx']['lt'] = 'guard'], fn($w, $o, $p) => abs(($w['fh']['now'] - $o['fh']['now']) - $p['b'] * $w['hm']) < 0.01 && $w['me']['wx']['nx'] === [['hurt', 1, $p['a'], 0]]],
-    'EE:backpack' => [$nb + ['st' => function (&$s) { $s['me']['hp'] = 10; $s['me']['discard'] = array_fill(0, 5, T('hurt', 1)); }], fn($w, $o, $p) => count($w['me']['discard']) === count($o['me']['discard']) - $p['a'] && count($w['me']['draw']) === count($o['me']['draw']) + $p['a']],
-    'EE:cloak' => [['nb' => [['me', 'hurt', 3, 0, 1]], 'st' => fn(&$s) => $s['me']['luckmod'] = 9], fn($w, $o, $p) => ($w['pcs'][$w['pid'] - 1]['wv'] ?? 0) === $p['a'] && ($w['plucked'] === 1 || $w['rng'] !== $o['rng'])],   // it tries (a roll is spent)
-    'MENA:footwear' => [['nb' => [['me', 'guard', 2, 0, 1]]], fn($w, $o, $p) => $w['foe']['poison'] === 3 && $w['foe']['poison_v'] === $p['a'] && $w['foe']['agg'] - $o['foe']['agg'] === $p['a']],
-    'MENA:backpack' => [$nb + ['st' => function (&$s) { $s['fh']['now'] = 300.0; $s['me']['hp'] = 10; }], fn($w, $o, $p) => $w['foe']['slow'] === 1 && $w['me']['hp'] - $o['me']['hp'] === $p['b'] && $w['bar']['now'] > $o['bar']['now']],
-    'MENA:coat' => [$nb, function ($w, $o, $p) use ($G) { $s = base(); put($s, 'me', T('heal', 2), 0, 1); $s['me']['hand'] = [T('guard', 4, ['fx' => 'R:MENA:coat', 'fxa' => $p['a'], 'fxb' => $p['b'], 'kr' => 1])]; pfb_place($s, 'me', 0, 1, 1); return $s['me']['keep'] === 4 + $p['b'] && $w['me']['keep'] === 0 && $G($w, $o) === $p['b']; }],
-    'MENA:cloak' => [['nb' => [['me', 'heal', 2, 0, 1], ['foe', 'heal', 4, 3, 3]], 'st' => fn(&$s) => $s['foe']['wsk'] = 1], fn($w, $o, $p) => $w['foe']['slow'] === 1 && ($fp($w)[0]['wv'] ?? 0) === -$p['a']],
-    'EA:footwear' => [['nb' => [['me', 'trick', 2, 0, 1]]], fn($w, $o, $p) => $w['foe']['slow'] === 1 && $w['me']['wmore'] === 1 && abs(($w['fh']['now'] - $o['fh']['now']) - $p['b'] * $w['hm']) < 0.01],
-    'EA:backpack' => [['nb' => [['me', 'item', 2, 0, 1], ['me', 'heal', 2, 2, 1]], 'st' => $h10], fn($w, $o, $p) => $w['me']['hp'] - $o['me']['hp'] === $p['b'] + 2 * $p['a']],
-    'EA:coat' => [$nb, function ($w, $o, $p) use ($G) { $w['me']['hp'] = 10; foreach ([1, 2] as $k) { $e = ['blocked' => 2, 'dmg' => 0]; pfb_wx_guard($w, $e, 99); } return $w['me']['hp'] === 10 + $p['a']; }],
-    'EA:cloak' => [$nb, fn($w, $o, $p) => $w['me']['wx']['nx'] === [['charm', 2, $p['a'], 0]]],
-    'CSA:footwear' => [$nb, function ($w, $o, $p) use ($G) { $f0 = $w['fh']['now']; $e = ['evaded' => 4, 'dmg' => 0, 'blocked' => 0]; pfb_wx_guard($w, $e, 99); return $w['me']['evade'] === 1 && $G($w, $o) === $p['b'] && abs($w['fh']['now'] - $f0 - $p['a'] * $w['hm']) < 0.01; }],
-    'CSA:backpack' => [$nb + ['st' => $h10], fn($w, $o, $p) => $w['me']['wmend'] === [[$p['a'], 3, $w['pid']]] && $w['me']['hp'] - $o['me']['hp'] === $p['b']],
-    'CSA:coat' => [$nb + ['hand' => [T('hurt', 1), T('hurt', 1)], 'st' => $h10], fn($w, $o, $p) => $w['me']['hp'] - $o['me']['hp'] === 2 * $p['a'] && $G($w, $o) === $p['b']],
-    'CSA:cloak' => [$nb + ['st' => fn(&$s) => $s['foe']['block'] = 20], fn($w, $o, $p) => $o['foe']['block'] - $w['foe']['block'] === $p['b']],
-    'SEA:footwear' => [['nb' => [['me', 'heal', 2, 0, 1], ['foe', 'heal', 4, 3, 3], ['foe', 'heal', 5, 3, 0]]], fn($w, $o, $p) => $w['foe']['slow'] === 1 && ($fp($w)[0]['wv'] ?? 0) === -$p['a'] && ($fp($w)[1]['wv'] ?? 0) === -$p['a']],
-    'SEA:backpack' => [$nb + ['st' => function (&$s) { $s['me']['wx']['lt'] = 'heal'; }], fn($w, $o, $p) => (int)$w['me']['more'] === 2],
-    'SEA:coat' => [$nb, function ($w, $o, $p) use ($G) { $ev1 = $w['me']['evade'] === 1; $w['foe']['hand'] = [T('hurt', 6)]; $w['aimforce'] = true; pfb_place($w, 'foe', 0, 3, 3); return $ev1 && $w['me']['evade'] === 0 && ($w['pcs'][$w['pid']]['wv'] ?? 0) === -$p['a'] && $w['foe']['wnx'] === 0; }],
-    'SEA:cloak' => [$nb, function ($w, $o, $p) use ($G) { $w['foe']['hand'] = [T('hurt', 8)]; $hp = $w['me']['hp']; $w['me']['block'] = 0; $w['aimforce'] = true; pfb_place($w, 'foe', 0, 3, 3); return $w['me']['hp'] === $hp - 4 && $w['foe']['whf'] === 1; }],
-    'WCA:footwear' => [['nb' => [['me', 'hurt', 3, 0, 1]]], fn($w, $o, $p) => ($w['pcs'][$w['pid'] - 1]['wv'] ?? 0) === $p['a']],
-    'WCA:backpack' => [$nb + ['st' => $h10], fn($w, $o, $p) => $w['me']['wmend'] === [[$p['a'], 2, $w['pid']]] && $w['me']['wmore'] === 1],
-    'WCA:coat' => [$nb, function ($w, $o, $p) use ($G) { $s = base(); put($s, 'me', T('heal', 2), 0, 1); $s['me']['hand'] = [T('guard', 4, ['fx' => 'R:WCA:coat', 'fxa' => $p['a'], 'fxb' => $p['b'], 'kr' => 2])]; $b0 = $s['me']['block']; pfb_place($s, 'me', 0, 1, 1); return $s['me']['block'] - $b0 === 4 + $p['b'] + 2 * $p['a']; }],
-    'WCA:cloak' => [['nb' => [['me', 'charm', 2, 0, 1], ['me', 'charm', 2, 2, 1]]], fn($w, $o, $p) => $G($w, $o) === $p['b'] + 2 * $p['a']],
-    'ESA:footwear' => [['nb' => [['me', 'heal', 2, 0, 1], ['foe', 'heal', 4, 3, 3], ['foe', 'heal', 2, 3, 0]]], fn($w, $o, $p) => abs(($w['fh']['now'] - $o['fh']['now']) - 2 * $p['b'] * $w['hm']) < 0.01 && count($fp($w)) === 1 && $fp($w)[0]['tile']['v'] === 4],
-    'ESA:backpack' => [$nb, fn($w, $o, $p) => (int)$w['me']['more'] === 1 && $w['me']['wx']['nx'] === [['hurt', 99, $p['a'], 2]]],
-    'ESA:coat' => [['nb' => [['me', 'charm', 2, 0, 1], ['me', 'hurt', 2, 2, 1], ['me', 'heal', 2, 1, 0]]], fn($w, $o, $p) => $G($w, $o) === $p['b'] + 3 * $p['a']],
-    'ESA:cloak' => [['nb' => [['me', 'charm', 3, 0, 1]]], fn($w, $o, $p) => ($w['pcs'][$w['pid'] - 1]['wv'] ?? 0) === $p['a'] + $p['b']],
-    'OC:footwear' => [$nb + ['st' => fn(&$s) => $s['fh']['now'] = 300.0], fn($w, $o, $p) => $w['foe']['slow'] === 1 && abs(($w['fh']['now'] - $o['fh']['now']) - $p['b'] * $w['hm']) < 0.01],
-    'OC:backpack' => [$nb, function ($w, $o, $p) use ($G) { if ($w['me']['wk1'] !== 3) return false; pfb_end_round($w); $w['me']['hand'] = [T('hurt', 2), T('hurt', 9), T('heal', 3)]; pfb_end_round($w); return in_array(9, array_column($w['me']['hand'], 'v'), true); }],
-    'OC:coat' => [$nb, function ($w, $o, $p) use ($G) { $s = base(); put($s, 'me', T('heal', 2), 0, 1); $s['me']['hand'] = [T('guard', 4, ['fx' => 'R:OC:coat', 'fxa' => $p['a'], 'fxb' => $p['b'], 'kr' => 2])]; pfb_place($s, 'me', 0, 1, 1); return $s['me']['keep'] === 4 + $p['b'] && count($s['me']['wblk']) === 1 && $w['me']['wblk'] === []; }],
-    'OC:cloak' => [['nb' => [['me', 'heal', 2, 0, 1], ['foe', 'heal', 4, 3, 3]]], fn($w, $o, $p) => $w['plucked'] === 1 && ($fp($w)[0]['wv'] ?? 0) === -$p['b'] && $w['me']['wmore'] === 1],
 ];
 chk('a check for every Rare', !array_diff(array_keys($D['rare']), array_keys($R)), array_diff(array_keys($D['rare']), array_keys($R)));
 foreach ($R as $k => [$c, $f]) {
