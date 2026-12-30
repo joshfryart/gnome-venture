@@ -206,7 +206,7 @@ function dock_menus(array $u, string $page): array
         $why = '';
         $icon = DOCK_SLUG_ICON[$slug] ?? '';
         if ($road) {
-            if (in_array($file, ['trek.php'], true) || str_starts_with($file, 'world.php')) $why = 'on the road';
+            if (!$five && (in_array($file, ['trek.php'], true) || str_starts_with($file, 'world.php'))) $why = 'on the road';   // the rework: a tap leads to the walk, which offers to turn back (road_bounce())
             if (in_array($file, ['here.php', 'town.php'], true)) { $file = 'adventure.php'; $label = 'Trail'; $icon = 'treks'; }
         }
         if ($slug === 'games') $badge = '';   // game tiles carry no count in the dock (the classic menu sheet keeps its badge: it shares nav_groups())
@@ -748,7 +748,7 @@ function dock_page_spec_all(string $page): array
             if ($wander) {   // off the path: Visit the place just found (greyed when there is none), the moves, Gather (opens the wander scroll's Gather box, 2.9.81) and the way back to the road
                 return ['watch' => true, 'L' => dock_remote('Quick', '＋', ['quick' => 'use']), 'R' => dock_action('Wander', '🌿', '', [
                     dock_remote('Found place', '🚶', ['doForm' => 'visit']),   // 2.9.81: the Visit button for a place wandering just found
-                    dock_remote('Go deeper', '🌿', ['doForm' => 'deeper']), dock_remote('Keep exploring', '🔁', ['doForm' => 'roam']), dock_remote('Step back', '↩️', ['doForm' => 'back']),
+                    dock_remote('Go deeper', '🌿', ['doForm' => 'deeper']), dock_remote(rw_on() ? 'Explore on' : 'Keep exploring', '🔁', ['doForm' => 'roam']), dock_remote('Step back', '↩️', ['doForm' => 'back']),
                     dock_remote('Gather', '🧺', ['sel' => '.ws-rail [data-pop="hubpop-wgather"]']), dock_remote('To the road', '🛣️', ['doForm' => 'return']),
                 ], '', '', 'Wander')];
             }
@@ -764,6 +764,11 @@ function dock_page_spec_all(string $page): array
                     dock_remote('Hunt', '🏹', ['sel' => '.trailfoot form:has(input[name="mode"][value="hunt"]) button'], ['press' => 1, 'onLabel' => 'Hunting']),
                     dock_remote('Turn back', '↩️', ['sel' => '.trailfoot form:has(input[value="trail_back"]) button']),
                 ], '', '', 'On the Trail');
+            if (rw_on() && $exA && !$foe) {   // the rework: gold = walk on, one tap (the page's own big button: on to the bend, the next stretch, or into the place); the rest is the Trail panel
+                $way = fn(string $label, string $do): array => dock_remote($label, '🚶', ['sel' => '.tr5-main form:has(input[value="' . $do . '"]) button']);
+                return ['watch' => true, 'L' => $enc ? dock_remote('Quick', '＋', ['quick' => 'use']) : array_replace($R, ['menu' => array_values(array_filter($R['menu'], fn(array $t): bool => $t['label'] !== 'Way on'))]),
+                    'R' => dock_action('Walk on', '🚶', '', [], '', '', '', [], [$way('Walk on', 'trail_walkon'), $way('Walk on', 'trail_next'), $way('Walk in', 'trail_arrive')])];
+            }
             $scA = null;
             if (!$enc && $exA) try { $scA = function_exists('trail_scene') ? trail_scene($exA) : null; } catch (Throwable $e) { $scA = null; }
             if (!$scA) return ['watch' => true, 'L' => dock_remote('Quick', '＋', ['quick' => 'use']), 'R' => $R];

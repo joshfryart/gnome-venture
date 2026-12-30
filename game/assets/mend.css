@@ -26,10 +26,10 @@ body.dock-side .heremend .hubscene { display: block; margin: 0; padding: 0; bord
 
 /* the picture in its real colours by day; the dark theme's veil only at night */
 :root .heremend .hubsvg .hub-tint { opacity: 0; } body:has(.dockroot[data-tod="night"]) .heremend .hubsvg .hub-tint { opacity: .3; }
-/* news sits on the picture, never on the button */
+/* news sits at the foot of the picture's side: not over the village, not on the button */
 @media (orientation: landscape) and (max-height: 540px) {
-  body.dock-side:has(.heremend) .dockroot.dk-side .dk-sign { top: 8px; bottom: auto; left: calc(var(--rail-l) + (69vw - var(--rail-l)) / 2); max-width: calc(69vw - var(--rail-l) - 24px); }
-  html body.dock-side:has(.heremend) .toasts:not(#_):not(#x) { top: 8px; bottom: auto; left: calc(var(--rail-l) + (69vw - var(--rail-l)) / 2); width: calc(69vw - var(--rail-l) - 24px); }
+  body.dock-side:has(.heremend) .dockroot.dk-side .dk-sign { top: auto; bottom: 6px; left: calc(var(--rail-l) + (69vw - var(--rail-l)) / 2); max-width: calc(69vw - var(--rail-l) - 24px); }
+  html body.dock-side:has(.heremend) .toasts:not(#_):not(#x) { top: auto; bottom: 6px; left: calc(var(--rail-l) + (69vw - var(--rail-l)) / 2); width: calc(69vw - var(--rail-l) - 24px); }
 }
 
 /* the folk: a shelf under the picture */

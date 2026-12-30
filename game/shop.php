@@ -12,8 +12,7 @@ $shop = q_one('SELECT * FROM shops WHERE id = ? AND open = 1', [(int)($_GET['id'
 if ($shop) { require_once __DIR__ . '/includes/wearables.php'; if (wear_shop_hidden($shop, $u)) $shop = null; }   // the regional outfitter: only where the wearables are switched on
 if (!$shop) {
     if (active_expedition((int)$u['id'])) {   // v0.9.1a: say why, while walking
-        flash('You’re on the road; shops wait until you arrive.', 'err');
-        redirect('adventure.php');
+        road_bounce();
     }
     flash('That shop doesn’t exist or is closed.', 'err');
     redirect('world.php');

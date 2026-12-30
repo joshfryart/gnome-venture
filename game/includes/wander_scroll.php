@@ -347,7 +347,7 @@ function wander_scroll_html(array $u, array $exp, array $opt = []): string
     $at = fn(int $c): string => rw_on() ? 'level ' . $lvl($c) : $tn($c) . ' · danger ' . $lvl($c);
     $o .= '<nav class="ws-rail" aria-label="Wander moves">';
     if ($active) {
-        $o .= wander_rail_form('return', 'wander-return.png', rw_on() ? 'To the road' : 'Head to the road', 'keep everything', 'free', 'road');
+        $o .= wander_rail_form('return', 'wander-return.png', rw_on() ? 'To the road' : 'Head to the road', rw_on() ? 'keep all' : 'keep everything', 'free', 'road');
         $o .= wander_rail_form('back', 'wander-back.png', 'Step back', $d <= 1 ? 'next is the road' : $at($d - 1), $d <= 1 ? '' : '1', 'back', $d <= 1);
         $o .= wander_rail_form('roam', 'wander-roam.png', 'Keep exploring', $d < 1 ? 'step off first' : $at($d), $d < 1 ? '' : '1', 'roam', $d < 1);
         $o .= wander_rail_form('deeper', 'wander-deeper.png', 'Go deeper', $at($d + 1), '1', 'primary deeper');

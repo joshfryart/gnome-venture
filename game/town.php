@@ -72,7 +72,7 @@ if (is_post()) {
 
 if (($_GET['view'] ?? '') === 'quests') redirect('jobs.php?t=requests' . ($hub ? '&hub=1' : ''));   // v1.7.2 tasks: orders, Journey and repairs live on the Tasks page
 refresh_energy($u);
-if (active_expedition($uid)) { flash('You’re still on the road.', 'err'); redirect('adventure.php'); }   // v0.9.1a
+if (active_expedition($uid)) road_bounce();   // v0.9.1a
 $viewReq = (string)($_GET['view'] ?? '');
 if ($viewReq === 'folk') $viewReq = 'villagers';
 if ($viewReq === 'stop') $viewReq = 'passport';   // v2.0.61: the Stop tab (Passport, Orders link, Seasons, Land)   // v2.0.4 menu folds: old name of the Villagers tab
