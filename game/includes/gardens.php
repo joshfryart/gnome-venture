@@ -181,11 +181,32 @@ const BUILDING_NOW = [
                          3 => 'Four homes, +1 stem 10% more often, and Wing Scales 30% faster.'],
 ];
 
+/** What buildings do in the reworked garden, where that differs from the texts above: key => [short, at level 1, 2, 3]. */
+const BUILDING_WORDS5 = [
+    'rain_barrel' => ['Beds in its plot stay wet for 3 sleeps.', 'Every bed in its plot stays wet for 3 sleeps.', 'Every bed in its plot stays wet for 4 sleeps.', 'Every bed in its plot stays wet for 5 sleeps.'],
+    'tool_shed' => ['Craft tools. Clearing rubble takes less energy.', 'Craft tools here. Clearing two beds takes 1 energy less, and the first mend each day is free.', 'Clearing two beds takes no energy, and tools used here wear 15% slower.', 'As level 2, tools wear 30% slower, and you get 2 free mends a day.'],
+    'compost_bin' => ['Turns scraps into Plain Compost.', 'Makes 1 Plain Compost a day (holds 5). Harvests and dug-up plants add scraps; every 8 scraps make another.'],
+    'beehive' => ['Good neighbours reach the corners, and daily honey.', 'Beds within 2 cells share their good neighbours at the corners too. Bees make 1 Garden Honey a day (holds 5).', 'Reaches 3 cells. Bees make 1 Garden Honey a day (holds 10).', 'Reaches 4 cells. Bees make 1 Garden Honey (holds 10) and 1 Beeswax a day.'],
+    'greenhouse' => ['No crop is out of season in its plot.', 'No crop is out of season in its plot.', 'No crop is out of season in its plot, and slow crops (4 sleeps or more) take 1 sleep less.', 'As level 2, and plants that stay live 10 days longer.'],
+    'root_cellar' => ['Safe storage for up to 5 plants that stay.', 'Keeps up to 5 plants that stay while you need their beds. Dig one up into the cellar and replant it later, just as grown.'],
+    'ladybird_lodge' => ['Ladybirds keep pests off nearby beds.', 'Two homes for ladybirds. With one living there, no pests come within 2 cells. Pleased ladybirds leave a Ladybird Charm now and then.'],
+    'frog_pond' => ['Frogs keep pests off nearby beds.', 'Two homes for frogs and tadpoles. With one living there, no pests come within 3 cells. Frogs lay Frogspawn, which hatches into tadpoles.'],
+    'butterfly_bush' => ['Butterflies: more flowers nearby, Wing Scales.', 'Homes for butterflies. With one living there, flowers within 2 cells give 1 more.'],
+];
+
+/** The words for a building: 'short' (one line) or 'now' (what it does at $lvl). */
+function building_words(string $key, string $what = 'short', int $lvl = 1): string
+{
+    $new = g5_on() ? (BUILDING_WORDS5[$key][$what === 'short' ? 0 : $lvl] ?? null) : null;
+    return $new ?? ($what === 'short' ? BUILDING_SHORT[$key] ?? '' : BUILDING_NOW[$key][$lvl] ?? BUILDINGS[$key][4] ?? '');
+}
+
 
 /** The level of a building in a garden (0 = not built). */
 function building_level(int $plotId, string $b): int
 {
     static $cache = [];
+    if (g5_on()) $cache = [];   // rework: building happens while the page is open
     if (!isset($cache[$plotId])) {
         $cache[$plotId] = [];
         foreach (q('SELECT building, level FROM garden_buildings WHERE plot_id = ?', [$plotId])->fetchAll() as $r) $cache[$plotId][$r['building']] = max(1, (int)$r['level']);
@@ -396,9 +417,15 @@ function user_gardens(int $uid): array
 function active_plot_id(int $uid): int
 {
     $id = (int)q_val('SELECT active_plot_id FROM users WHERE id = ?', [$uid]);
-    if ($id && q_val('SELECT 1 FROM plots WHERE id = ? AND user_id = ?', [$id, $uid])) return $id;
-    $id = (int)q_val('SELECT id FROM plots WHERE user_id = ? ORDER BY id LIMIT 1', [$uid]);
-    if ($id) q('UPDATE users SET active_plot_id = ? WHERE id = ?', [$id, $uid]);
+    if (!$id || !q_val('SELECT 1 FROM plots WHERE id = ? AND user_id = ?', [$id, $uid])) {
+        $id = (int)q_val('SELECT id FROM plots WHERE user_id = ? ORDER BY id LIMIT 1', [$uid]);
+        if ($id) q('UPDATE users SET active_plot_id = ? WHERE id = ?', [$id, $uid]);
+    }
+    static $set = [];
+    if ($id && !isset($set[$id]) && g5_on()) {   // rework: a new garden becomes plot 1 of the scene the first time anyone asks for it
+        $set[$id] = true;
+        rw_hook('garden_create', $id, $uid);
+    }
     return $id;
 }
 
@@ -444,6 +471,7 @@ function plant_regions_native(int $plantId): array
 function garden_mods(int $plotId): array
 {
     static $cache = [];
+    if (g5_on()) $cache = [];
     return $cache[$plotId] ??= [
         'region_id' => (int)q_val('SELECT region_id FROM plots WHERE id = ?', [$plotId]),
         'rain' => building_level($plotId, 'rain_barrel'),   // v0.7.96: levels
@@ -456,6 +484,7 @@ function garden_mods(int $plotId): array
 /** Attach the garden modifiers a tile needs for growth/watering calculations. */
 function annotate_tile(array $t, ?array $p): array
 {
+    if (g5_on()) return $t;   // rework: garden5.php looks at the garden itself
     $m = garden_mods((int)$t['plot_id']);
     $t['_native'] = $p && ($m['greenhouse']
         || ($m['region_id'] && in_array($m['region_id'], plant_regions_native((int)$p['id']), true)));
@@ -509,6 +538,7 @@ function rename_garden(int $uid, int $plotId, string $name): array
 function buy_land_deed(array $u, array $village): array
 {
     $uid = (int)$u['id'];
+    if (g5_on()) return [false, 'One garden is plenty. New plots open when a lamp is lit.'];
     if ($village['kind'] !== 'village' || empty($village['region_id'])) return [false, 'You can only buy land in a village.'];
     $owned = (int)q_val('SELECT COUNT(*) FROM plots WHERE user_id = ?', [$uid]);
     if ($owned >= max_gardens($u)) {
@@ -532,6 +562,16 @@ function buy_land_deed(array $u, array $village): array
 
 function build_building(array $u, int $plotId, string $b): array
 {
+    if (g5_on()) {   // rework: it needs a place too; this older form takes the first free one
+        $r = g5_run((int)$u['id'], fn(int $id): array => g5_do_build((int)$u['id'], $id, $b), true);
+        return [$r['ok'], implode(' ', array_column($r['msgs'], 'text'))];
+    }
+    return build_building_paid($u, $plotId, $b);
+}
+
+/** The rules and the price of a building, without a place for it. */
+function build_building_paid(array $u, int $plotId, string $b): array
+{
     if (!isset(BUILDINGS[$b])) return [false, 'Unknown building.'];
     if ($b === 'tailor') { require_once __DIR__ . '/wearables.php'; if (!wear_live($u)) return [false, 'Unknown building.']; }
     [$name, , $level, $cost] = BUILDINGS[$b];
@@ -540,13 +580,14 @@ function build_building(array $u, int $plotId, string $b): array
     if ((int)$plot['garden_level'] < $level) return [false, "$name needs garden level $level" . garden_xp_hint($plot, $level) . '.'];   // v0.9.1a
     if (has_building($plotId, $b)) return [false, "This garden already has a $name."];
     if (critter_is_home($b) && (setting('animals_on') === '0' || animals120_blocked($b) || animals140_blocked($b))) return [false, 'Garden animals are resting for now.'];
-    db()->beginTransaction();
+    $own = !db()->inTransaction();
+    if ($own) db()->beginTransaction();
     if (q('UPDATE users SET coins = coins - ? WHERE id = ? AND coins >= ?', [$cost, $u['id'], $cost])->rowCount() !== 1) {
-        db()->rollBack();
+        if ($own) db()->rollBack();
         return [false, "A $name costs " . number_format($cost) . ' ' . setting('currency_name') . '.'];
     }
     db_insert('garden_buildings', ['plot_id' => $plotId, 'building' => $b, 'built_at' => gclock_maint_now($plotId), 'last_collect' => gclock_maint_now($plotId)]);
-    db()->commit();
+    if ($own) db()->commit();
     if (critter_is_home($b)) unlock_entries((int)$u['id'], 'critter:' . $b);   // v1.0.0: the animal's Almanac page
     return [true, BUILDINGS[$b][1] . " You build a $name!" . (critter_is_home($b) ? ' Now welcome someone to live there.' : '')];
 }

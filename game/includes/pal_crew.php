@@ -54,6 +54,7 @@ function pcrew_boot(): void
 
 function pcrew_open(array $u): bool
 {
+    if (g5_on()) return function_exists('ppal_open') && ppal_open() && gclock_on() && q_val('SELECT 1 FROM garden_buildings b JOIN plots p ON p.id = b.plot_id WHERE p.user_id = ?', [$u['id']]);   // rework: with the first garden building
     return function_exists('ppal_open') && ppal_open() && !is_guest($u) && pj_open($u) && gclock_on();
 }
 
@@ -111,6 +112,8 @@ function pcrew_assign(array $u, int $plotId, string $role, string $palUid, strin
 {
     $uid = (int)$u['id'];
     pcrew_boot();
+    if (g5_on() && $role === 'weed') return [false, 'No weeds here to pull.'];
+    if (g5_on() && !pcrew_open($u)) return [false, 'Pals help in the garden once your first garden building stands.'];
     if (!pcrew_open($u)) return [false, 'Garden crews open with pal jobs (gnome level ' . pj_min_level() . ').'];
     if (!isset(PCREW_ROLES[$role]) || !PCREW_ROLES[$role][3]) return [false, 'That job is not open yet.'];
     if (!q_val('SELECT 1 FROM plots WHERE id = ? AND user_id = ?', [$plotId, $uid])) return [false, 'That is not your garden.'];
@@ -260,6 +263,7 @@ function pcrew_work_plot(array $owner, array $plot, array $roles, int $D): array
         return $eff[$role] >= 1.0 || hollow_unit('crew|' . $role . '|' . $tileId . '|' . $D) < $eff[$role];
     };
     $plantDate = hollow_date_add(hollow_season_epoch(), $D - 1);
+    if (g5_on()) g5_morning((int)$plot['id'], $D);   // rework: the beds and the pests of this morning, before anyone starts
     $mem = [];
     foreach (q('SELECT m.* FROM garden_pal_memory m JOIN plot_tiles t ON t.id = m.tile_id WHERE t.plot_id = ?', [$plot['id']])->fetchAll() as $m) $mem[(int)$m['tile_id']] = $m;
     $workOnly = (bool)array_filter($mem, fn($m) => (int)($m['skip'] ?? 0) === 2);   // any bed ticked to work: the Plant pal plants only those
@@ -271,7 +275,7 @@ function pcrew_work_plot(array $owner, array $plot, array $roles, int $D): array
         if ($p) {
             // Josh 2026-11-26: the crew works the MORNING of day D, for day D. Every bed is settled through the day that just ended first (a watered or
             // rained-on day grows, a dry one is owed), so whatever is ripe this morning is there for the Harvest pal and nothing ripens later the same day.
-            $t = gclock_tile_grow($t, $p, $D);
+            $t = g5_on() ? g5_grow($t, $p, $D) : gclock_tile_grow($t, $p, $D);
         }
         $touched = false;
         if ($works('pests', (int)$t['id']) && !empty($t['pest'])) { q('UPDATE plot_tiles SET pest = NULL, pest_at = NULL WHERE id = ?', [$t['id']]); $t['pest'] = null; $t['pest_at'] = null; $raw['pest'] = null; $raw['pest_at'] = null; $out['pests']++; }   // $raw follows, or the guarded write below sees a changed row and drops the weeding
@@ -295,6 +299,7 @@ function pcrew_work_plot(array $owner, array $plot, array $roles, int $D): array
         if (!$fresh) continue;
         // plant: an empty, prepared bed gets the same seed back, or one of the ticked seeds
         $hadCrop = (int)($mem[(int)$fresh['id']]['plant_id'] ?? 0) > 0;
+        if (g5_on() && (int)$fresh['tilled'] !== 1) continue;   // rework: rubble
         $needTill = (int)$fresh['tilled'] !== 1;   // a harvested bed goes back to bare ground: the pal tills it again, but only a bed that grew something before
         if (!$fresh['plant_id'] && $works('plant', (int)$fresh['id']) && ((int)$fresh['tilled'] === 1 || ($needTill && $hadCrop && ($fresh['method'] ?? '') !== 'notill')) && (int)($mem[(int)$fresh['id']]['skip'] ?? 0) !== 1 && (!$workOnly || (int)($mem[(int)$fresh['id']]['skip'] ?? 0) === 2)
             && ts((string)$fresh['settle_until']) <= gclock_plot_now((int)$plot['id'])) {
@@ -308,7 +313,7 @@ function pcrew_work_plot(array $owner, array $plot, array $roles, int $D): array
             }
             if ($np && give_item($uid, $sid, -1)) {
                 $stock[$sid]--;
-                $upd = q('UPDATE plot_tiles SET plant_id = ?, planted_at = ?, growth_seconds = 0, growth_updated_at = ?, last_watered = NULL, water_day = NULL, owed_days = 0, grow_day = ?, harvests = 0, nipped = 0, pest = NULL, pest_at = NULL
+                $upd = g5_on() ? (int)g5_sow($fresh, $np, $D) : q('UPDATE plot_tiles SET plant_id = ?, planted_at = ?, growth_seconds = 0, growth_updated_at = ?, last_watered = NULL, water_day = NULL, owed_days = 0, grow_day = ?, harvests = 0, nipped = 0, pest = NULL, pest_at = NULL
                           WHERE id = ? AND plant_id IS NULL', [$np['id'], gclock_maint_now((int)$plot['id']), now(), $D, $fresh['id']])->rowCount();
                 if ($upd === 1) {
                     $out['plant']++; $planted[$np['name']] = ($planted[$np['name']] ?? 0) + 1;
@@ -321,6 +326,7 @@ function pcrew_work_plot(array $owner, array $plot, array $roles, int $D): array
         if (!$fresh || !$fresh['plant_id']) continue;   // nothing growing: nothing to water
         $p = $plants[(int)$fresh['plant_id']] ??= q_one('SELECT * FROM plants WHERE id = ?', [(int)$fresh['plant_id']]);
         if ($p && $works('water', (int)$fresh['id']) && (int)($fresh['water_day'] ?? -1) < $D) {   // waters for TODAY (day D), so the bed is not thirsty all day; it grows at the next sleep
+            if (g5_on() && (g5_wet(g5_garden((int)$plot['id']), $fresh, $D) || tile_info($fresh, $p)['ready'])) continue;
             $fx = gfx_on() ? garden_day_fx(annotate_tile($fresh, $p), $p, hollow_date_add(hollow_season_epoch(), $D)) : ['wet' => false];
             if (!empty($fx['wet'])) continue;   // rain does it today
             q('UPDATE plot_tiles SET water_day = ?, last_watered = ? WHERE id = ?', [$D, now(), $t['id']]);
@@ -428,7 +434,7 @@ function pcrew_pick_seed(array $owner, array $tile, ?array $mem, array $chosen, 
         if (($stock[$sid] ?? null) === null) $stock[$sid] = (int)q_val('SELECT qty FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, $sid]);
         if ($stock[$sid] < 1) { $why = $why ?: 'out of ' . strtolower($pl['name']) . ' seeds'; continue; }
         if (plant_season_state($pl, $date) === 'off') { $why = $why ?: strtolower($pl['name']) . ' is out of season'; continue; }
-        if ((int)$tile['fertility'] < (int)$pl['min_soil']) { $why = $why ?: strtolower($pl['name']) . ' needs richer soil'; continue; }
+        if (!g5_on() && (int)$tile['fertility'] < (int)$pl['min_soil']) { $why = $why ?: strtolower($pl['name']) . ' needs richer soil'; continue; }
         return [$sid, $pl, ''];
     }
     return [0, null, $why ?: ($chosen ? 'no seed to use' : 'no seed remembered here and none ticked (tick seeds in Seeds and beds)')];
