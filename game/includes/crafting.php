@@ -559,6 +559,7 @@ function cook_seconds(array $u, array $r): int
     $min = (int)$r['cook_minutes'];
     if ($min <= 0) $min = tier_setting('cook_minutes_tiers', [3, 15, 45])[(string)($r['tier'] ?: 'meal')] ?? 0;
     $uid = (int)($u['id'] ?? 0);
+    if (inn_hearth($uid) && !q_val('SELECT 1 FROM cook_pots WHERE user_id = ? LIMIT 1', [$uid])) return 0;   // rework: the very first dish at a mended hearth is ready at once
     [$old, $mk] = mark_vs_old($uid, 'cook', mark_ctx_here($uid) + mark_ctx_item((int)($r['output_item_id'] ?? 0)), 'slow_simmer', 'perk_slow_simmer');   // F06 lasting marks: the larger of the two
     $pct = min(100, max(0, calling_perk($u, 'cook_time_pct') + $old));   // 2.6.33
     return mark_less((int)round($min * 60 * (100 - $pct) / 100), $mk);
@@ -625,7 +626,6 @@ function cook_start(array $u, array $r, int|string $want, int $station, bool $ca
     }
     [$mkExtra, $mkLines] = cook_mark_charges($uid, $r, $stock);   // lasting marks: one extra dish / one ingredient back, once a game day
     $secs = $pots ? cook_seconds($u, $r) : 0;   // pots off: ready at once
-    if (inn_hearth($uid) && !q_val('SELECT 1 FROM cook_pots WHERE user_id = ? LIMIT 1', [$uid])) $secs = 0;   // rework: the very first dish at a mended hearth is ready at once
     $luck = calling_perk($u, 'extra_dish_pct');
     $ids = [];
     $extra = 0;

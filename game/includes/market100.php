@@ -584,7 +584,7 @@ function npc_order(array $npc, ?string $date = null): ?array
             break;
         case 'dish':
             $it = $P['meal'][$h('item') % count($P['meal'])];
-            $qty = 2 + $h('qty') % 3; $diff = 1;
+            $qty = $uid ? 1 + $h('qty') % 2 : 2 + $h('qty') % 3; $diff = 1;   // rework: fewer, a dish is worth a lot
             $itemId = (int)$it['id']; $name = $it['name']; $unit = max(30, (int)$it['base_price']);
             $text = 'We are hungry: ' . $qty . ' × ' . $name . ', please.';
             break;
