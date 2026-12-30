@@ -27,6 +27,8 @@ if (is_post()) {
     redirect('yard.php');
 }
 
+if (rw_on() && setting('garden5_on') === '1') redirect('garden.php?build=1');   // the rework: placing happens in the garden itself
+
 refresh_energy($u);
 [$plot, $tiles, $plants] = load_plot($uid);
 $objs = yard_objects($plotId);

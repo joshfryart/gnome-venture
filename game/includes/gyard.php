@@ -46,6 +46,26 @@ function gyard_head(string $id, string $name, string $tile, string $chips): stri
         . '<a class="gyx" href="' . e(url('garden.php?t=pic')) . '" data-pop-close aria-label="Close">✕</a></div>';
 }
 
+/** Level pips, the level in words and a "Ready" chip. */
+function gyard_level_chips(string $key, int $lvl, bool $ready): string
+{
+    $max = 1 + count(BUILDING_UPGRADES[$key] ?? []);
+    $h = '<span class="pips" role="img" aria-label="Level ' . $lvl . ' of ' . $max . '">';
+    for ($i = 1; $i <= $max; $i++) $h .= '<i class="' . ($i <= $lvl ? 'on' : '') . '">' . e(trim(BUILDING_LEVEL_MARK[$i] ?? '') ?: 'I') . '</i>';
+    return $h . '</span><span class="gypill">Level ' . $lvl . ($lvl >= $max ? ' · max' : '') . '</span>' . ($ready ? '<span class="gypill g">Ready</span>' : '');
+}
+
+/** The card of a building that stands in the garden, closed; the rework's garden scene opens it (includes/garden_scene.php). */
+function gyard_card_html(array $u, array $plot, array $built, string $key): string
+{
+    $lvl = min(3, max(1, (int)$built[$key]['level']));
+    $ready = isset(BUILDING_PRODUCE[$key]) ? building_ready($built[$key]) + heap_ready($built[$key]) : (critter_is_home($key) ? critter_ready((int)$plot['id'], $key) : 0);
+    $id = 'gypop-' . $key;
+    return '<dialog class="picker hubpop gycard" id="' . $id . '" aria-labelledby="' . $id . '-t"><div class="pickbox">'
+        . gyard_head($id, BUILDINGS[$key][0], gyard_tile($key, ($ready > 0 ? 'r' : 'l') . $lvl, $ready > 0), gyard_level_chips($key, $lvl, $ready > 0))
+        . gyard_body($u, $plot, $built, $key, $ready) . '</div></dialog>';
+}
+
 /** One building's card body: what it does now, one info strip, one row of buttons. Animal homes get a resident row. Everything else is under "More options" (the Buildings tab). */
 function gyard_body(array $u, array $plot, array $built, string $key, int $ready): string
 {
@@ -153,13 +173,10 @@ function gyard_html(array $u, array $plot, array $built, string $biddy, array $n
             elseif ($ready > 0) { $st = 'l' . $lvl; $tileSt = 'r' . $lvl; $sprites .= '<span class="gy-sp gy-a gy-' . $key . ' gy-bg-' . $key . '-r' . $lvl . '"></span>'; }
             else { $st = 'l' . $lvl; $tileSt = 'l' . $lvl; $sprites .= '<img class="gy-sp gy-' . $key . '" src="' . e(url('assets/img/gyard/' . $key . '-l' . $lvl . '.png')) . '" alt="">'; }
             $label = $name . ', ' . (!$isBuilt ? ($locked ? 'locked' : 'for sale') : 'level ' . $lvl) . ($ready > 0 ? ', ready' : '');
-            $max = 1 + count(BUILDING_UPGRADES[$key] ?? []);
             if (!$isBuilt) {
                 $chips = '<span class="gypill">' . ($locked ? 'Locked' : 'For sale') . '</span><span class="gypill">Garden lvl ' . (int)$needLv . '</span>';
             } else {
-                $chips = '<span class="pips" role="img" aria-label="Level ' . $lvl . ' of ' . $max . '">';
-                for ($i = 1; $i <= $max; $i++) $chips .= '<i class="' . ($i <= $lvl ? 'on' : '') . '">' . e(trim(BUILDING_LEVEL_MARK[$i] ?? '') ?: 'I') . '</i>';
-                $chips .= '</span><span class="gypill">Level ' . $lvl . ($lvl >= $max ? ' · max' : '') . '</span>' . ($ready > 0 ? '<span class="gypill g">Ready</span>' : '');
+                $chips = gyard_level_chips($key, $lvl, $ready > 0);
             }
             $head = gyard_head($id, $name, gyard_tile($key, $tileSt, $ready > 0), $chips);
             $body = gyard_body($u, $plot, $built, $key, $ready);
