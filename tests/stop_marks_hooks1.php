@@ -90,9 +90,9 @@ ok("an old 7-day perk and a mark never stack (the larger counts): $oldOnly / $wi
 echo "== F04 garden XP (add_garden_xp)\n";
 $plot = (int)q_val('SELECT id FROM plots WHERE user_id = ? ORDER BY id LIMIT 1', [$uid]);
 ok('sprout has a garden', $plot > 0);
-$gx = function () use ($plot): int { $b = (int)q_val('SELECT garden_xp FROM plots WHERE id = ?', [$plot]); add_garden_xp($plot, 100); return (int)q_val('SELECT garden_xp FROM plots WHERE id = ?', [$plot]) - $b; };
-[$off, $on] = $both(['propped_boughs'], $gx);
-ok("+1%: $off -> $on", $off === 100 && $on === 101, "$off $on");
+$gx = function () use ($plot): int { $b = (int)q_val('SELECT garden_xp FROM plots WHERE id = ?', [$plot]); add_garden_xp($plot, 100, ['items' => ['corn']]); return (int)q_val('SELECT garden_xp FROM plots WHERE id = ?', [$plot]) - $b; };
+[$off, $on] = $both(['ash_for_the_beds'], $gx);
+ok("maize: +2%: $off -> $on", $off === 100 && $on === 102, "$off $on");
 
 echo "== F05 walk time (route_walk_minutes)\n";
 $route = q_one('SELECT * FROM routes WHERE a_id = ? OR b_id = ? LIMIT 1', [$naTown, $naTown]);
@@ -120,9 +120,9 @@ ok("home-cooked: 2% longer, at least 1 minute: $off -> $on", $on === $off + mark
 ok('a raw crop: unchanged', $off2 === $on2);
 
 echo "== F09 healing (hp_heal_points, rest_heal)\n";
-$ee = q_one("SELECT id FROM locations WHERE region_id = ? AND landscape IN ('forest', 'mountain') AND kind = 'village' LIMIT 1", [$R['EE']]);
-$eeKey = (string)array_key_first(array_filter($cat, fn($p) => $p['family'] === 'F09' && ($p['scope']['region'] ?? []) === ['EE']));
-ok('an EE healing place perk and an EE forest/mountain village', $eeKey !== '' && $ee);
+$ee = q_one("SELECT id FROM locations WHERE region_id = ? AND landscape IN ('grassland', 'rainforest') AND kind = 'village' LIMIT 1", [$R['SA']]);
+$eeKey = (string)array_key_first(array_filter($cat, fn($p) => $p['family'] === 'F09' && ($p['scope']['region'] ?? []) === ['SA']));
+ok('a Rainroot Reaches healing place perk and a grassland/rainforest village there', $eeKey !== '' && $ee);
 q('UPDATE users SET location_id = ? WHERE id = ?', [(int)$ee['id'], $uid]);
 $heal = function () use ($u, $uid): int { setg('hp_persist', '1'); hp_store($uid, 1, hp_max($u()), false); return hp_heal_points($u(), 10); };
 [$off, $on] = $both([$eeKey], $heal);
@@ -164,11 +164,12 @@ echo "== F11 gather extra, F14 friendship, F16 stop check, F19 spot, F23 seed on
 ok('gathering in forest: 2%', $off === 0 && $on === 2);
 [, $on] = $both(['squirrels_arithmetic'], fn() => mark_fx($uid, 'gather', ['land' => 'desert'] + mark_ctx_here($uid)));
 ok('gathering in desert: 0', $on === 0);
-[$off, $on] = $both(['hop_yard_hum'], fn() => mark_fx($uid, 'friend', mark_ctx_here($uid) + mark_ctx_item($soup)));
-ok('a gift of food: 2% chance of +1 friendship', $off === 0 && $on === 2);
-[, $on] = $both(['hop_yard_hum'], fn() => mark_fx($uid, 'friend', mark_ctx_here($uid) + mark_ctx_item((int)q_val("SELECT id FROM items WHERE category = 'tool' LIMIT 1"))));
+$gift = item_id_by_slug('quinoa');
+[$off, $on] = $both(['passed_the_gourd'], fn() => mark_fx($uid, 'friend', mark_ctx_here($uid) + mark_ctx_item($gift)));
+ok('a gift of quinoa: 3% chance of +1 friendship', $gift > 0 && $off === 0 && $on === 3, "$off $on");
+[, $on] = $both(['passed_the_gourd'], fn() => mark_fx($uid, 'friend', mark_ctx_here($uid) + mark_ctx_item((int)q_val("SELECT id FROM items WHERE category = 'tool' LIMIT 1"))));
 ok('a gift of a tool: 0', $on === 0);
-[$off] = $both(['hop_yard_hum'], function () use ($uid, $soup) { $n = 0; for ($i = 0; $i < 300; $i++) $n += mark_friend_extra($uid, mark_ctx_item($soup)); return $n; });
+[$off] = $both(['passed_the_gourd'], function () use ($uid, $soup) { $n = 0; for ($i = 0; $i < 300; $i++) $n += mark_friend_extra($uid, mark_ctx_item($gift)); return $n; });
 ok('off: never an extra point', $off === 0);
 [$off, $on] = $both(['fireside_regular'], fn() => mark_fx($uid, 'check', ['at' => $naTown, 'kind' => 'check']));
 ok('stop checks 1% kinder', $off === 0 && $on === 1);
@@ -234,12 +235,13 @@ ok("a named delve ($grotto): +1", $on === $off + 1, "$off $on");
 
 echo "== A4 coins\n";
 $reset(); setg('stop_marks_open', '1');
-$shopOf = fn(string $code) => (int)q_val("SELECT s.id FROM shops s JOIN locations l ON l.id = s.location_id JOIN regions r ON r.id = l.region_id WHERE r.code = ? AND s.shop_type = 'seeds'", [$code]);
-$latch('grilled_fish_night'); $latch('pebble_in_the_boot');
-ok('a sale at another region\'s market: nothing', mark_coins_on($uid, 'first_sale_at_the_stops_stall', mark_ctx_shop($shopOf('NA'), $tomato)) === 0);
-$c1 = mark_coins_on($uid, 'first_sale_at_the_stops_stall', mark_ctx_shop($shopOf('WCA'), $tomato));
-$c2 = mark_coins_on($uid, 'first_sale_at_the_stops_stall', mark_ctx_shop($shopOf('WCA'), $tomato));
-ok("first sale at the Greatcanopy Market: 2 coins, once a game day ($c1, $c2)", $c1 === 2 && $c2 === 0);
+// the "first sale at the stop's stall" coins went with their regions; the coins of a day's first rest act are the kept kind
+$latch('a_wish_per_shooting_star'); $latch('pebble_in_the_boot');
+$sc = (int)$cat['a_wish_per_shooting_star']['loc_id'];
+ok('a rest act at another stop: nothing', $sc > 0 && mark_coins_on($uid, 'first_rest_act_at_the_stop', mark_ctx_loc($naTown)) === 0);
+$c1 = mark_coins_on($uid, 'first_rest_act_at_the_stop', mark_ctx_loc($sc));
+$c2 = mark_coins_on($uid, 'first_rest_act_at_the_stop', mark_ctx_loc($sc));
+ok("first rest act at Scorchburrow: 2 coins, once a game day ($c1, $c2)", $c1 === 2 && $c2 === 0);
 $sum = 0; for ($i = 0; $i < 400; $i++) $sum += mark_coins_on($uid, 'coin_on_a_road_walk', []);
 ok("road walk coins turn up, and all A4 coins stop at the 10-a-day ceiling ($sum + 2)", $sum > 0 && $sum + 2 <= MARK_A4_CEILING);
 setg('stop_marks_open', '0');
@@ -251,7 +253,7 @@ foreach ($cat as $k => $p) if ($p['class'] !== 'F') $latch($k);
 setg('stop_marks_open', '1');
 foreach (MARK_FAMILIES as $code => [$name, $unit, $cap]) {
     $most = 0;
-    foreach ([[], mark_ctx_here($uid), ['items' => ['corn', 'oats', 'black-bean'], 'group' => ['grain', 'sweet', 'homecooked', 'food', 'fish', 'trail', 'energy'], 'land' => ['forest', 'mountain', 'grassland'], 'region' => 'EE', 'type' => 'inn', 'at' => $naTown], ['region' => 'NA', 'land' => ['mountain'], 'delve' => ['x']]] as $ctx)
+    foreach ([[], mark_ctx_here($uid), ['items' => ['corn', 'oats', 'black-bean', 'quinoa'], 'group' => ['grain', 'sweet', 'homecooked', 'food', 'fish', 'trail', 'energy'], 'land' => ['forest', 'mountain', 'grassland'], 'region' => 'SA', 'type' => 'inn', 'at' => $naTown], ['region' => 'NA', 'land' => ['mountain'], 'delve' => ['x']]] as $ctx)
         $most = max($most, mark_pct($uid, $code, $ctx));
     $lim = $cap + (MARK_PLACE_STACK[$code] ?? MARK_PLACE_STACK_DEFAULT);
     ok("$code $name: at most $lim ($most)", $most <= $lim && $most > 0);

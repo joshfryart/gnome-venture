@@ -40,6 +40,9 @@ run_one() {
   # 3.0.10: 1200 s a suite (was 600): pbox_v1 takes 9.5 to 10 minutes on a CI runner and was cut off with every check ok
   : >"$T/.start"   # walk.sh and images.sh write their scratch files under TMPDIR (= $T), so parallel runs do not share them
   TMPDIR="$T" timeout "${SUITE_TIMEOUT:-1200}" "${run[@]}" >"$T/out" 2>&1; rc=$?   # TMPDIR: the suite's own mktemp logs land inside $T
+  # A crash inside the game's code goes to its own error log and ends with exit code 0 (bootstrap.php's handler), so a suite that died half way looked green.
+  if [[ $s == *.php ]]; then grep -qE '^all (passed|ok)|FAILED' "$T/out" || echo "FAIL $s did not reach its end" >>"$T/out"
+  elif grep -qE '^([A-Za-z_]+\\)*(PDO|[A-Z][A-Za-z]*)?(Error|Exception): ' "$T/game/data/error-log.txt" 2>/dev/null; then echo "FAIL $s: an error in game/data/error-log.txt" >>"$T/out"; fi
   if [ $rc -ne 0 ] || grep -qE '^\s*FAIL|[0-9]+ FAILED|PHP Fatal|Fatal error' "$T/out"; then
     echo "FAIL $s (exit $rc)"; grep -E '^\s*FAIL|[0-9]+ FAILED|Fatal' "$T/out" | head -8 | sed 's/^/     /'; RC=1
     echo "   --- last 25 lines of $s output"; { grep -a "diag" "$T/out"; tail -25 "$T/out"; } | cut -c1-300 | sed 's/^/   | /'

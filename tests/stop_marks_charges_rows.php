@@ -60,9 +60,9 @@ $catOn = mark_catalogue(true); $catOff = mark_catalogue(false);
 $cat = $catOn;
 $rows = array_filter($cat, fn($p) => $p['class'] === 'D');
 $rowsOff = array_filter(array_intersect_key($catOff, mark_catalogue_jobs()), fn($p) => $p['class'] === 'D');   // the same perks as stop_perks.txt has them (stop_jobs_on 0)
-ok('stop jobs: ' . count($rowsOff) . ' of the daily charges read differently while stop_jobs_on is 1; they are tested both ways', count($rowsOff) === 10 && setting('stop_jobs_on') === '1', implode(',', array_keys($rowsOff)));
+ok('stop jobs: ' . count($rowsOff) . ' of the daily charges read differently while stop_jobs_on is 1; they are tested both ways', array_keys($rowsOff) === ['driftwood_fence_mended'] && setting('stop_jobs_on') === '1', implode(',', array_keys($rowsOff)));
 $PASS = '';
-ok('91 daily-charge rows (class D, families A1-A4)', count($rows) === 91, (string)count($rows));
+ok('31 daily-charge rows (class D, families A1-A4)', count($rows) === 31, (string)count($rows));
 ok('...all of them A1-A4', !array_filter($rows, fn($p) => !in_array($p['family'], ['A1', 'A2', 'A3', 'A4'], true)));
 $fake = 900000;
 $latchCat = $cat;   // the catalogue of the pass being run (the loop below reuses the name $cat for an item category)
@@ -345,7 +345,7 @@ foreach ($rows as $key => $p) {
     if ($why) ok("$key ({$p['family']}, {$p['scope']['trig'][0]})", false, implode('; ', $why));
 }
 $all = count($rows) + count($rowsOff);
-ok("every row fired, once a game day, paid what its text says and stayed off with each scope key wrong ($tested of $all rows fired: " . count($rows) . ' as they read with stop jobs on, ' . count($rowsOff) . ' as they were)', $tested + count(array_diff_key($flag, KNOWN_OPEN)) + $open >= $all && $tested > 80 + count($rowsOff));
+ok("every row fired, once a game day, paid what its text says and stayed off with each scope key wrong ($tested of $all rows fired: " . count($rows) . ' as they read with stop jobs on, ' . count($rowsOff) . ' as they were)', $tested + count(array_diff_key($flag, KNOWN_OPEN)) + $open >= $all && $tested > 28 + count($rowsOff));
 echo "rows tested: $tested of $all; open (KNOWN_OPEN): $open\n";
 $finished = true;
 echo $fails ? "$fails FAILED\n" : "all ok\n";

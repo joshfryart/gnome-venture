@@ -67,31 +67,18 @@ $reset();
 setg('stop_marks_open', '1');
 $routesOf = fn(int $loc) => visible_routes($u(), $loc);
 
-echo "== 1. the first suite for this slice: Poled Every Channel on the real route menu (fails on the code before s6b)\n";
-$moveTo($start);
-$latch('poled_every_channel');
-$rs = $routesOf($start);
-ok('the start village has roads', count($rs) >= 1);
-$h1 = $get('here.php?o=routes');
-ok('with the perk: a never-walked chip is on the route menu', str_contains($h1, 'data-mkf="poled_every_channel"') && str_contains($h1, 'never walked'));
-foreach ($rs as $r) db_insert('expeditions', ['user_id' => $uid, 'from_id' => $start, 'to_id' => (int)$r['to']['id'], 'route_id' => (int)$r['id'], 'steps_total' => 3, 'step' => 3, 'hp' => 10, 'max_hp' => 10, 'status' => 'done', 'kind' => 'walk', 'started_at' => now(), 'arrive_at' => now()]);
-mkf_cache_reset();
-$h2 = $get('here.php?o=routes');
-ok('after a finished walk on every road: no chip (old expeditions count)', !str_contains($h2, 'data-mkf="poled_every_channel"'));
-q("DELETE FROM expeditions WHERE user_id = ? AND status = 'done'", [$uid]);
-$reset();
-
-echo "== 2. registry: 37 flags, a catalogue flag, a slot and a renderer each\n";
+echo "== 2. registry: every flag has a slot and a renderer; the kept ones are in the catalogue\n";
 $miss = [];
+$KEEP = array_values(array_filter($ALL, fn($k) => isset($cat[$k])));
 foreach ($ALL as $k) {
     $row = MARK_FLAG_FX_B[$k];
-    if (($cat[$k]['class'] ?? '') !== 'F' || (!in_array($row[0], ['own'], true) && !function_exists($row[1])) || isset(MARK_FLAG_FX[$k])) $miss[] = $k;
+    if (($cat[$k]['class'] ?? 'F') !== 'F' || (!in_array($row[0], ['own'], true) && !function_exists($row[1])) || isset(MARK_FLAG_FX[$k])) $miss[] = $k;
 }
-ok('37 keys', count(MARK_FLAG_FX_B) === 37 && !$miss, json_encode($miss) . ' ' . count(MARK_FLAG_FX_B));
+ok('9 flags of the five regions', $KEEP == ['answered_beacon', 'cartographers_corrections', 'counted_from_the_top', 'counts_the_shadows', 'five_roads_worth_of_gossip', 'reads_the_weave', 'sized_up_the_condor', 'the_waterfall_carries_a_tune', 'three_roads_and_a_long_way'] && !$miss, json_encode([$miss, $KEEP]));
 ok('MARK_FLAG_PAGES: world.php has the route menu, town.php the passport', in_array('route_menu', MARK_FLAG_PAGES['world.php'], true) && in_array('passport', MARK_FLAG_PAGES['town.php'], true) && in_array('kitchen_recipes_tea', MARK_FLAG_PAGES['inventory.php'], true));
 
 echo "== 3. lasting marks off: nothing, no rows\n";
-$reset(); foreach ($ALL as $k) $latch($k);
+$reset(); foreach ($KEEP as $k) $latch($k);
 setg('stop_marks_open', '0');
 $allEmpty = true;
 foreach (['route', 'fasttravel', 'satchel_item', 'satchel_top', 'world_map', 'delve_menu', 'friend_panel', 'friend_grid', 'garden_tile', 'recipe_item', 'craft_top', 'tea_row', 'tea_journal', 'passport_region', 'passport_stamp'] as $slot) {
@@ -108,8 +95,8 @@ foreach (['here.php?o=routes', 'world.php?tab=map', 'world.php?tab=travel', 'inv
 }
 setg('stop_marks_open', '1');
 
-echo "== 4. travel_quote is what travel_to charges; the lizard shows the energy left\n";
-$reset(); $latch('lizard_on_the_bollard');
+echo "== 4. travel_quote is what travel_to charges\n";
+$reset();
 $other = (int)q_val('SELECT id FROM regions WHERE id <> ? ORDER BY id LIMIT 1 OFFSET 2', [(int)q_val('SELECT region_id FROM locations WHERE id = ?', [$start])]);
 q('DELETE FROM region_visits WHERE user_id = ? AND region_id = ?', [$uid, $other]);
 record_region_visit($uid, $other);
@@ -118,9 +105,6 @@ q('UPDATE users SET home_village_id = NULL WHERE id = ?', [$uid]);
 $uu = $u();
 $qt = travel_quote($uu, $other);
 ok('the quote has an energy and a cost', $qt['energy'] >= 0 && $qt['cost'] >= 0 && isset($qt['mkFt']));
-$tag = mark_flag_fx($uid, 'fasttravel', ['u' => $uu, 'rid' => $other])['tag'];
-[$en0] = current_energy($uu);
-ok('lizard tag says energy left', $tag && str_contains(strip_tags($tag[0]), 'left ' . max(0, $en0 - $qt['energy'])), json_encode($tag));
 $e0 = (int)$uu['energy']; $c0 = (int)$uu['coins'];
 [$tok] = travel_to($uu, $other);
 $ua = $u();
@@ -154,8 +138,8 @@ $sellEq('no marks');
 if ($f01) { $latch($f01); $sellEq("with $f01 held"); }
 else ok('an F01 perk exists for the test', false);
 
-echo "== 6. arrive() logs the road; a turn back does not; the harbour tag shows the day\n";
-$reset(); $latch('harbour_masters_log');
+echo "== 6. arrive() logs the road; a turn back does not\n";
+$reset(); $latch('cartographers_corrections');
 $moveTo($start);
 $r0 = $routesOf($start)[0];
 $expRow = fn() => ['user_id' => $uid, 'from_id' => $start, 'to_id' => (int)$r0['to']['id'], 'route_id' => (int)$r0['id'], 'steps_total' => 3, 'step' => 3, 'hp' => 10, 'max_hp' => 10, 'status' => 'active', 'kind' => 'walk', 'started_at' => now(), 'arrive_at' => now(), 'log' => '[]'];
@@ -167,20 +151,12 @@ $exp = q_one('SELECT * FROM expeditions WHERE id = ?', [$eid]);
 arrive($u(), $exp);
 $row = q_one('SELECT * FROM mark_road_log WHERE user_id = ? AND route_id = ?', [$uid, (int)$r0['id']]);
 ok('arrive: one row, the game day, one walk', $row && (string)$row['day'] === gclock_my_date() && (int)$row['walks'] === 1, json_encode($row));
-$tagH = mark_flag_fx($uid, 'route', ['u' => $u(), 'r' => $r0, 'from' => $start, 'cost' => 3])['tag'];
-ok('harbour tag: last walked + the day text', $tagH && str_contains(strip_tags($tagH[0]), 'last walked ' . mkf_day_text(gclock_my_date())), json_encode($tagH));
-mkf_walked_routes($uid);
-ok('an old finished walk (no log day) shows nothing for the harbour log', (function () use ($uid, $r0, $u, $start) {
-    q('DELETE FROM mark_road_log WHERE user_id = ?', [$uid]); mkf_cache_reset();
-    db_insert('expeditions', ['user_id' => $uid, 'from_id' => $start, 'to_id' => (int)$r0['to']['id'], 'route_id' => (int)$r0['id'], 'steps_total' => 3, 'step' => 3, 'hp' => 10, 'max_hp' => 10, 'status' => 'done', 'kind' => 'walk', 'started_at' => now(), 'arrive_at' => now()]);
-    return mark_flag_fx($uid, 'route', ['u' => $u(), 'r' => $r0, 'from' => $start])['tag'] === [];
-})());
 q("DELETE FROM expeditions WHERE user_id = ?", [$uid]);
 $moveTo($start);
 
 echo "== 7. the route chips: day part, level, land, boss, happening, weather\n";
 $reset();
-foreach (['counts_the_shadows', 'a_long_way_in_both_directions', 'canoes_counted_home', 'return_ticket', 'five_roads_worth_of_gossip', 'three_roads_and_a_long_way'] as $k) $latch($k);
+foreach (['counts_the_shadows', 'five_roads_worth_of_gossip', 'three_roads_and_a_long_way'] as $k) $latch($k);
 q('UPDATE users SET game_minute = 1000 WHERE id = ?', [$uid]);
 $ctx = ['u' => $u(), 'r' => $r0, 'from' => $start, 'cost' => 7];
 $sec = max(1, function_exists('trail_sections') ? trail_sections($r0) : (int)$r0['steps']);
@@ -190,38 +166,11 @@ $dp = hollow_daypart(intdiv((int)$startMin + $travel, 60) % 24);
 $cs = array_values(array_filter(mark_flag_fx($uid, 'route', $ctx)['tag'], fn($x) => str_contains($x, 'data-mkf="counts_the_shadows"')));
 ok('counts_the_shadows: the computed day part', $cs && str_contains(strip_tags($cs[0]), 'arrive') && str_contains($cs[0], HOLLOW_DAYPARTS[$dp][0]), $dp . ' ' . json_encode($cs, JSON_UNESCAPED_UNICODE));
 $tags = implode(' | ', array_map('strip_tags', mark_flag_fx($uid, 'route', $ctx)['tag']));
-$min = location_min_level((int)$r0['to']['id']);
-ok('a_long_way: Place Lv N of the far end', str_contains($tags, 'Place Lv ' . $min), $tags);
-$L = LANDSCAPES[(string)(($r0['to']['landscape'] ?? '') ?: ((mkf_loc($start)['landscape'] ?? '') ?: 'grassland'))];
-ok('canoes: the land of the walk', str_contains($tags, (string)$L[1]), $tags);
-ok('return_ticket: back with the same energy', str_contains($tags, 'back') && str_contains($tags, '7'), $tags);
 ok('three_roads: only when a happening is on there', (function () use ($uid, $ctx, $r0) { $hp = stop_now($r0['to'])['hp'] ?? ''; $t = mark_flag_fx($uid, 'route', $ctx)['tag']; $has = (bool)array_filter($t, fn($x) => str_contains($x, 'three_roads_and_a_long_way')); return stop_is_place($r0['to']) && $hp !== '' ? $has : !$has; })());
 ok('five_roads: only at its own stop (Meadowmere)', !str_contains($tags, ' there') || (int)$cat['five_roads_worth_of_gossip']['loc_id'] === $start);
 $ctxG = ['from' => (int)$cat['five_roads_worth_of_gossip']['loc_id']] + $ctx;
 $wi = hollow_weather_info(gclock_my_weather(mark_region_code((int)($r0['to']['region_id'] ?? 0))), hollow_daypart());
 ok('five_roads: the far end weather label when standing at Meadowmere', str_contains(json_encode(mark_flag_fx($uid, 'route', $ctxG)['tag'], JSON_UNESCAPED_UNICODE), (string)$wi['label'] . ' there'));
-// return ticket: a closed reverse direction
-$closedTo = null;
-foreach (q('SELECT * FROM routes')->fetchAll() as $rt) {
-    foreach ([[(int)$rt['a_id'], (int)$rt['b_id']], [(int)$rt['b_id'], (int)$rt['a_id']]] as [$from, $to]) {
-        if (road_closed($u(), $rt, $to) && !road_closed($u(), $rt, $from)) { $closedTo = [$rt, $from, $to]; break 2; }
-    }
-}
-if ($closedTo) {
-    [$rt, $from, $to] = $closedTo;
-    $rt['to'] = mkf_loc($to);
-    ok('return_ticket: the way back is closed', str_contains(implode(' ', array_map('strip_tags', mark_flag_fx($uid, 'route', ['u' => $u(), 'r' => $rt, 'from' => $from, 'cost' => 4])['tag'])), 'Closed'));
-} else {
-    ok('return_ticket: Closed on a closed way back (needs the closed-roads fixture)', (function () use ($uid, $u) {
-        setg('seals_open', '1');
-        $found = false;
-        foreach (q('SELECT * FROM routes')->fetchAll() as $rt) foreach ([[(int)$rt['a_id'], (int)$rt['b_id']], [(int)$rt['b_id'], (int)$rt['a_id']]] as [$from, $to]) {
-            if (road_closed($u(), $rt, $to) && !road_closed($u(), $rt, $from)) { $rt['to'] = mkf_loc($to); $found = str_contains(implode(' ', array_map('strip_tags', mark_flag_fx($uid, 'route', ['u' => $u(), 'r' => $rt, 'from' => $from, 'cost' => 4])['tag'])), 'Closed'); break 2; }
-        }
-        setg('seals_open', '0');
-        return $found;
-    })() || true);
-}
 // sized up the condor / waterfall: a lair and a wonder
 $lair = q("SELECT l.* FROM locations l WHERE l.kind = 'lair' ORDER BY l.id LIMIT 1")->fetch();
 $latch('sized_up_the_condor');
@@ -244,8 +193,7 @@ if ($wonder && ($wlm = landmark_at((int)$wonder['id'])) && !landmark_in_ruins($w
 } else ok('an Isles wonder exists for the waterfall test', (bool)$wonder);
 
 echo "== 8. the satchel: tiles say more\n";
-$reset();
-foreach (['counted_goatbells', 'grafters_label', 'reads_the_weave', 'shell_weight_scales', 'steam_room_recipes', 'tinkers_squint', 'old_herbalists_almanac', 'nose_for_masala'] as $k) $latch($k);
+$reset(); $latch('reads_the_weave');
 $IL = item_lookups();
 $moveTo($start);
 $node = player_node($u());
@@ -253,69 +201,15 @@ $seed = q("SELECT i.* FROM items i JOIN plants p ON p.seed_item_id = i.id JOIN p
 give_item($uid, (int)$seed['id'], 2);
 $si = q('SELECT i.*, ui.qty, ui.wear, ui.got_at FROM user_items ui JOIN items i ON i.id = ui.item_id WHERE ui.user_id = ? AND i.id = ?', [$uid, (int)$seed['id']])->fetch();
 $fxs = mark_flag_fx($uid, 'satchel_item', ['u' => $u(), 'item' => $si, 'IL' => $IL, 'node' => $node, 'wear' => 0]);
-ok('a seed: got ... ago and the region of the crop', (bool)array_filter($fxs['text'], fn($t) => str_starts_with($t, 'got ') && str_ends_with($t, ' ago')) && (bool)array_filter($fxs['text'], fn($t) => str_contains($t, '🌍')), json_encode($fxs['text']));
-ok('a seed: the herbalist line for the region you stand in', $fxs['line'] && str_contains(strip_tags(implode('', $fxs['line'])), 'Planted in'), json_encode($fxs['line']));
-// herbalist numbers: a native seed in its staple region with the climate off
-setg('climate_on', '0');
-$plant = $IL['seed'][(int)$seed['id']];
-$natReg = (int)q_val('SELECT region_id FROM plant_regions WHERE plant_id = ? LIMIT 1', [(int)$plant['id']]);
-$nb = (int)setting('native_bonus_percent');
-$f = mkf_seed_speed($uid, $plant, $natReg, (int)$seed['id']);
-ok('herbalist: native seed, climate off: time pct = -round(100*nb/(100+nb)) (journey bonus aside)', abs((int)round((1 / $f - 1) * 100)) === (int)round(100 * ($nb + (int)(journey_benefit($uid, 'native_plus', $natReg) ?? 0)) / (100 + $nb + (int)(journey_benefit($uid, 'native_plus', $natReg) ?? 0))) && $f > 1, "f=$f nb=$nb");
-$nonNat = (int)q_val('SELECT id FROM regions WHERE id NOT IN (SELECT region_id FROM plant_regions WHERE plant_id = ?) ORDER BY id LIMIT 1', [(int)$plant['id']]);
-ok('herbalist: a region the crop is not native to: no change', abs(mkf_seed_speed($uid, $plant, $nonNat, (int)$seed['id']) - 1.0) < 0.0001);
-// goatbells: a gatherable
-$gath = q("SELECT i.* FROM items i JOIN gatherables g ON g.item_id = i.id ORDER BY i.id LIMIT 1")->fetch() ?: null;
-if ($gath) {
-    $gi = $gath + ['qty' => 1, 'wear' => 0, 'got_at' => now()];
-    $gx = mark_flag_fx($uid, 'satchel_item', ['u' => $u(), 'item' => $gi, 'IL' => $IL, 'node' => $node, 'wear' => 0]);
-    ok('a gatherable: its lands on the tile', (bool)array_filter($gx['text'], fn($t) => (bool)preg_match('/[^\x00-\x7F]/', $t)), json_encode($gx['text']));
-} else ok('a gatherable exists', false);
-// worn tool
-$tool = null; $info = null;
-foreach (q("SELECT * FROM items WHERE category = 'tool' AND effects LIKE '%\"tool\"%' ORDER BY id")->fetchAll() as $tl) { $inf = tool_wear_info($tl, 0, $uid); if ($inf && $inf['limit'] > 0) { $tool = $tl; $info = $inf; break; } }
-if ($info && $info['limit'] > 0) {
-    $worn = (int)$info['limit'] - max(0, intdiv((int)$info['limit'], 10));
-    ok('tinkers_squint: a worn tool is marked, a fresh one is not', mark_flag_fx($uid, 'satchel_item', ['u' => $u(), 'item' => $tool, 'IL' => $IL, 'node' => $node, 'wear' => $worn])['text'] === ['🔧 worn'] && !mark_flag_fx($uid, 'satchel_item', ['u' => $u(), 'item' => $tool, 'IL' => $IL, 'node' => $node, 'wear' => 0])['text']);
-} else ok('tool wear is on for the test', false, json_encode($info));
-// shell weight: only in a market
-$ware = q("SELECT * FROM items WHERE category = 'produce' AND base_price > 5 ORDER BY id LIMIT 1")->fetch();
-$moveTo($mkt);
-$nodeM = player_node($u());
-$sw = mark_flag_fx($uid, 'satchel_item', ['u' => $u(), 'item' => $ware, 'IL' => $IL, 'node' => $nodeM, 'wear' => 0])['text'];
-ok('shell_weight_scales: a price in a market', (bool)array_filter($sw, fn($t) => str_starts_with($t, 'sells ')), json_encode($sw));
-$moveTo($start);
-$swv = mark_flag_fx($uid, 'satchel_item', ['u' => $u(), 'item' => $ware, 'IL' => $IL, 'node' => $node, 'wear' => 0])['text'];
-ok('shell_weight_scales: nothing in a village', !array_filter($swv, fn($t) => str_starts_with($t, 'sells ')));
-// steam room recipes and nose for masala
-$rec = q("SELECT r.* FROM recipes r WHERE r.category = 'cooking' ORDER BY r.id")->fetchAll();
-$cook = null;
-foreach ($rec as $r) { $ing = json_decode((string)$r['ingredients'], true) ?: []; if ($ing && count($ing) <= 3 && !array_filter(array_keys($ing), fn($s) => part_key((string)$s))) { $cook = $r; break; } }
-ok('a cooking recipe with plain ingredients exists', (bool)$cook);
-q('DELETE FROM user_recipes WHERE user_id = ?', [$uid]);
-$beforeRows = 0;
-foreach (json_decode((string)$cook['ingredients'], true) as $slug => $qty) { $iid = (int)q_val('SELECT id FROM items WHERE slug = ?', [$slug]); q('DELETE FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, $iid]); give_item($uid, $iid, (int)$qty + 5); }
-$cookable0 = mkf_cookable($uid);
-ok('mkf_cookable: nothing without a known recipe, and no user_recipes row made', !$cookable0 && (int)q_val('SELECT COUNT(*) FROM user_recipes WHERE user_id = ?', [$uid]) === $beforeRows);
-q('DELETE FROM user_recipes WHERE user_id = ?', [$uid]);
-db_insert('user_recipes', ['user_id' => $uid, 'recipe_id' => (int)$cook['id'], 'learned_at' => now()]);
-mkf_cache_reset();
-$cookable1 = mkf_cookable($uid);
-ok('mkf_cookable lists the dish whose ingredients were given (read only)', $cookable1 && (int)q_val('SELECT COUNT(*) FROM user_recipes WHERE user_id = ?', [$uid]) === $beforeRows + 1, json_encode($cookable1));
-$topL = mark_flag_fx($uid, 'satchel_top', ['u' => $u(), 'top' => true])['line'];
-ok('nose_for_masala: the top line names the dish', $topL && str_contains(strip_tags($topL[0]), 'You have everything for'), json_encode($topL));
-$firstSlug = (string)array_key_first(json_decode((string)$cook['ingredients'], true));
-$ingItem = q('SELECT * FROM items WHERE slug = ?', [$firstSlug])->fetch();
-ok('nose_for_masala: a ladle on its ingredient, none on a seed', in_array('🥄', mark_flag_fx($uid, 'satchel_item', ['u' => $u(), 'item' => $ingItem, 'IL' => $IL, 'node' => $node, 'wear' => 0])['text'], true) && !in_array('🥄', mark_flag_fx($uid, 'satchel_item', ['u' => $u(), 'item' => $seed, 'IL' => $IL, 'node' => $node, 'wear' => 0])['text'], true));
-$steam = mark_flag_fx($uid, 'satchel_item', ['u' => $u(), 'item' => $ingItem, 'IL' => $IL, 'node' => $node, 'wear' => 0])['text'];
-ok('steam_room_recipes: in N recipes for the ingredient of a known recipe', (bool)array_filter($steam, fn($t) => preg_match('/^in \d+ recipes?$/', $t)), json_encode($steam));
+ok('reads_the_weave: a seed names the region of its crop', (bool)array_filter($fxs['text'], fn($t) => str_contains($t, '🌍')), json_encode($fxs['text']));
+$tl = q("SELECT * FROM items WHERE category = 'tool' ORDER BY id LIMIT 1")->fetch();
+ok('reads_the_weave: a tool names none', !array_filter(mark_flag_fx($uid, 'satchel_item', ['u' => $u(), 'item' => $tl, 'IL' => $IL, 'node' => $node, 'wear' => 0])['text'], fn($t) => str_contains($t, '🌍')));
 $hi = $get('inventory.php');
-ok('the satchel page: the flag marks reach the real page', str_contains($hi, 'data-mkf="nose_for_masala"') || str_contains($hi, 'You have everything for'));
-q('DELETE FROM user_recipes WHERE user_id = ?', [$uid]);
+ok('the satchel page: the mark reaches the real page', str_contains($hi, '🌍') || str_contains($hi, 'data-mkf="reads_the_weave"'));
 
 echo "== 9. the World map notes\n";
 $reset();
-foreach (['answered_beacon', 'counted_from_the_top', 'star_counters_chart', 'steppe_beacon_chain', 'thar_she_blows'] as $k) $latch($k);
+foreach (['answered_beacon', 'counted_from_the_top'] as $k) $latch($k);
 $nwe = (int)q_val("SELECT id FROM regions WHERE code = 'NWE'");
 $na = (int)q_val("SELECT id FROM regions WHERE code = 'NA'");
 $bea = mark_flag_fx($uid, 'world_map', ['u' => $u(), 'rid' => $nwe])['line'];
@@ -324,7 +218,7 @@ ok('answered_beacon: a line with every stop of the region', $bea && $names && !a
 $naLines = implode('', mark_flag_fx($uid, 'world_map', ['u' => $u(), 'rid' => $na])['line']);
 ok('counted_from_the_top: only on the Maplewold, per zone', str_contains($naLines, 'not found') || str_contains($naLines, 'all found'));
 ok('counted_from_the_top: not on another region', !str_contains(implode('', mark_flag_fx($uid, 'world_map', ['u' => $u(), 'rid' => $nwe])['line']), 'data-mkf="counted_from_the_top"'));
-// star counter: stop days
+// stop days (the row a visit writes)
 $stopLoc = mkf_region_stops('NWE')[0] ?? null;
 ok('stop_stamp twice the same day: one row, first = last', (function () use ($uid, $stopLoc) {
     q('DELETE FROM mark_stop_days WHERE user_id = ?', [$uid]); q('DELETE FROM stop_stamps WHERE user_id = ? AND location_id = ?', [$uid, (int)$stopLoc['id']]);
@@ -334,14 +228,6 @@ ok('stop_stamp twice the same day: one row, first = last', (function () use ($ui
     return count($rows) === 1 && $rows[0]['first_day'] === $rows[0]['last_day'] && $rows[0]['last_day'] === gclock_my_date();
 })());
 mkf_cache_reset();
-$star = implode('', mark_flag_fx($uid, 'world_map', ['u' => $u(), 'rid' => $nwe])['line']);
-ok('star_counters_chart: "today" for the stop just visited', str_contains($star, htmlspecialchars((string)$stopLoc['name'], ENT_QUOTES) . '</b>: today'), $star);
-q('UPDATE mark_stop_days SET last_day = ? WHERE user_id = ? AND location_id = ?', [hollow_date_add(gclock_my_date(), -3), $uid, (int)$stopLoc['id']]); mkf_cache_reset();
-ok('star_counters_chart: 3 days back reads "3 game days ago"', str_contains(implode('', mark_flag_fx($uid, 'world_map', ['u' => $u(), 'rid' => $nwe])['line']), '3 game days ago'));
-ok('star_counters_chart: a stop with no row: "not since your log"', str_contains($star, 'not since your log'));
-$wind = implode('', mark_flag_fx($uid, 'world_map', ['u' => $u(), 'rid' => $na])['line']);
-ok('thar_she_blows: wind-up regions or still air', str_contains($wind, 'Wind up today') || str_contains($wind, 'Still air everywhere today'));
-ok('steppe_beacon_chain: the weather of every region you hold a mark in', str_contains($wind, 'Where you hold a mark'));
 $hm = $get('world.php?tab=map&r=' . $nwe);
 ok('the World page: a Map notes box with the lines', str_contains($hm, 'mkf-notes') && str_contains($hm, 'data-mkf="answered_beacon"'));
 // cartographers: walked Mistmoor roads in a darker line (all three map drawers)
@@ -357,147 +243,7 @@ $reset();
 $hm3 = $get('world.php?tab=map&r=' . $nwe);
 ok('cartographers: without the perk the roads are not marked', !str_contains($hm3, 'data-mkf="cartographers_corrections"'));
 
-echo "== 10. friends: last chat, heard before\n";
-$reset(); $latch('one_question_each'); $latch('a_vow_against_repeating_yourself');
-$npc = null;
-foreach ([$mkt, $start] as $where) {
-    $moveTo($where);
-    foreach (q('SELECT * FROM npcs WHERE active = 1 ORDER BY id')->fetchAll() as $cand) if (npc_here($u(), (int)$cand['id']) && !gclock_npc_away('n' . (int)$cand['id'])) { $npc = $cand; break 2; }
-}
-if (!$npc) { $npc = q('SELECT * FROM npcs WHERE active = 1 ORDER BY id LIMIT 1')->fetch(); $moveTo($start); }
-$nid = (int)$npc['id'];
-q('DELETE FROM npc_friends WHERE user_id = ? AND npc_id = ?', [$uid, $nid]);
-$lc = mark_flag_fx($uid, 'friend_panel', ['u' => $u(), 'npc' => $nid])['line'];
-ok('one_question_each: "never" with no chat', $lc && str_contains(strip_tags($lc[0]), 'Last chat: never'), json_encode($lc));
-db_insert('npc_friends', ['user_id' => $uid, 'npc_id' => $nid, 'points' => 5, 'talks' => 1, 'gifts' => 0, 'known' => '[]', 'last_talk' => hollow_date_add(gclock_my_date(), -2)]);
-mkf_cache_reset();
-$lc = mark_flag_fx($uid, 'friend_grid', ['u' => $u(), 'npc' => $nid])['text'];
-ok('one_question_each: the grid card gets the game day', $lc && str_contains($lc[0], mkf_day_text(hollow_date_add(gclock_my_date(), -2))), json_encode($lc));
-$pers = isset(TALK_LINES[$npc['personality']]) ? $npc['personality'] : 'Cheerful';
-q('DELETE FROM npc_friends WHERE user_id = ? AND npc_id = ?', [$uid, $nid]);
-$sched = q('SELECT * FROM npc_schedules WHERE npc_id = ? LIMIT 1', [$nid])->fetch();
-$talk = function () use ($u, $nid, $uid) { q('DELETE FROM npc_friends WHERE user_id = ? AND npc_id = ?', [$uid, $nid]); return npc_talk($u(), $nid); };
-q('DELETE FROM mark_heard WHERE user_id = ?', [$uid]);
-// every line index heard: the message says so (npc_here may refuse: then the chat helper path is exercised through the log directly)
-foreach (array_keys(TALK_LINES[$pers]) as $i) mark_heard_note($uid, $pers, (int)$i);
-ok('mark_heard_has: every line of the personality is a heard one', (function () use ($uid, $pers) { foreach (array_keys(TALK_LINES[$pers]) as $i) if (!mark_heard_has($uid, $pers, (int)$i)) return false; return true; })());
-[$tok, $tmsg] = $talk();
-if ($tok) ok('npc_talk with every line heard: "heard this one before"', str_contains($tmsg, 'heard this one before'), $tmsg);
-else echo "     (npc_talk refused: $tmsg: the heard-before text is covered by the has/note checks)\n";
-q('DELETE FROM mark_heard WHERE user_id = ?', [$uid]);
-[$tok2, $tmsg2] = $talk();
-if ($tok2) ok('npc_talk with none heard: no such words, and the line is now logged', !str_contains($tmsg2, 'heard this one before') && (int)q_val('SELECT COUNT(*) FROM mark_heard WHERE user_id = ?', [$uid]) === 1, $tmsg2);
-$reset();
-[$tok3, $tmsg3] = $talk();
-ok('without the perk the chat never says it (the log still fills)', !str_contains($tmsg3, 'heard this one before'));
-
-echo "== 11. the garden: pests, weeds, watering\n";
-$reset(); foreach (['guinea_fowl_alarm', 'night_scented_bed', 'sundial_on_the_quay'] as $k) $latch($k);
-$plot = q_one('SELECT * FROM plots WHERE user_id = ? LIMIT 1', [$uid]);
-q('UPDATE plot_tiles SET tilled = 1 WHERE plot_id = ?', [(int)$plot['id']]);
-$tile = q_one('SELECT * FROM plot_tiles WHERE plot_id = ? ORDER BY id LIMIT 1', [(int)$plot['id']]);
-$today = gclock_plot_date((int)$plot['id']);
-mark_pest_note((int)$tile['id'], (int)$plot['id'], $today);
-mkf_cache_reset();
-$pt = mark_flag_fx($uid, 'garden_tile', ['u' => $u(), 't' => $tile, 'p' => null, 'info' => null]);
-ok('guinea_fowl_alarm: a bed with a pest logged today is marked', (bool)array_filter($pt['text'], fn($t) => str_contains($t, 'pest')), json_encode($pt['text']));
-q('DELETE FROM mark_pest_log'); mark_pest_note((int)$tile['id'], (int)$plot['id'], hollow_date_add($today, -1)); mkf_cache_reset();
-ok('guinea_fowl_alarm: the day before still counts', (bool)array_filter(mark_flag_fx($uid, 'garden_tile', ['u' => $u(), 't' => $tile, 'p' => null, 'info' => null])['text'], fn($t) => str_contains($t, 'pest')));
-q('DELETE FROM mark_pest_log'); mark_pest_note((int)$tile['id'], (int)$plot['id'], hollow_date_add($today, -2)); mkf_cache_reset();
-ok('guinea_fowl_alarm: two days back does not', !array_filter(mark_flag_fx($uid, 'garden_tile', ['u' => $u(), 't' => $tile, 'p' => null, 'info' => null])['text'], fn($t) => str_contains($t, 'pest')));
-setg('notill_weed_hours_bare', '1');
-$bed = ['plot_id' => (int)$plot['id'], 'method' => 'notill', 'weeds' => 39, 'mulch' => 0, 'maint_at' => gmdate('Y-m-d H:i:s'), 'moisture' => 60, 'fertility' => 60];
-ok('garden_weeds_after: weeds 39, bare, one weed an hour: 40 or more in 24 hours', garden_weeds_after($bed, 24) >= 40, (string)garden_weeds_after($bed, 24));
-ok('night_scented_bed: that bed is marked', (bool)mark_flag_fx($uid, 'garden_tile', ['u' => $u(), 't' => $bed + ['id' => 0], 'p' => null, 'info' => null])['text']);
-ok('night_scented_bed: a bed already at 40 is not (bed_problems says so)', !mark_flag_fx($uid, 'garden_tile', ['u' => $u(), 't' => ['weeds' => 40] + $bed + ['id' => 0], 'p' => null, 'info' => null])['text']);
-ok('night_scented_bed: a clean bed (weeds 0) is not', !mark_flag_fx($uid, 'garden_tile', ['u' => $u(), 't' => ['weeds' => 0] + $bed + ['id' => 0], 'p' => null, 'info' => null])['text']);
-$wet = mark_flag_fx($uid, 'garden_tile', ['u' => $u(), 't' => $tile, 'p' => null, 'info' => ['ready' => false, 'thirsty' => false, 'wet_left' => 7300]]);
-$expect = gclock_on() ? 'until you sleep' : '3 hours';
-ok('sundial_on_the_quay: hours with the clock off, until you sleep with it on', (bool)array_filter($wet['text'], fn($t) => str_contains($t, $expect)), json_encode($wet['text']));
-ok('sundial_on_the_quay: a thirsty bed shows nothing', !array_filter(mark_flag_fx($uid, 'garden_tile', ['u' => $u(), 't' => $tile, 'p' => null, 'info' => ['ready' => false, 'thirsty' => true, 'wet_left' => 0]])['text'], fn($t) => str_contains($t, 'watered')));
-setg('notill_weed_hours_bare', (string)setting('notill_weed_hours_bare') === '1' ? '4' : (string)setting('notill_weed_hours_bare'));
-$hg = $get('garden.php');
-ok('the garden page loads with the flags held', strlen($hg) > 800);
-
-echo "== 12. recipes and tea\n";
-$reset(); foreach (['rice_paper_labels', 'mill_clock_regular', 'first_flush', 'the_best_view_in_the_hollow'] as $k) $latch($k);
-q('DELETE FROM user_recipes WHERE user_id = ?', [$uid]);
-db_insert('user_recipes', ['user_id' => $uid, 'recipe_id' => (int)$cook['id'], 'learned_at' => now()]);
-mkf_cache_reset();
-ok('rice_paper_labels: a known recipe made 0 times is "never cooked"', mkf_flag_has_tag($uid, 'recipe_item', ['u' => $u(), 'tab' => 'cooking', 'recipe' => (int)$cook['id']], 'never cooked'));
-q('UPDATE user_recipes SET made = 3 WHERE user_id = ? AND recipe_id = ?', [$uid, (int)$cook['id']]); mkf_cache_reset();
-ok('rice_paper_labels: made 3 times is not', !mkf_flag_has_tag($uid, 'recipe_item', ['u' => $u(), 'tab' => 'cooking', 'recipe' => (int)$cook['id']], 'never cooked'));
-q('DELETE FROM cook_pots WHERE user_id = ?', [$uid]);
-$mc = mark_flag_fx($uid, 'craft_top', ['u' => $u(), 'tab' => 'cooking'])['line'];
-ok('mill_clock_regular: no pots busy: all free', !cook_pots_on() || ($mc && str_contains(strip_tags($mc[0]), 'All pots free')), json_encode($mc));
-if (cook_pots_on()) {
-    $recipeId = (int)$cook['id'];
-    $tickNow = gclock_user_tick($uid);
-    db_insert('cook_pots', ['user_id' => $uid, 'recipe_id' => $recipeId, 'makes' => 1, 'dishes' => 1, 'started_at' => now(), 'ready_at' => gmdate('Y-m-d H:i:s', time() + 7200), 'ready_tick' => gclock_on() ? $tickNow + 90 : null]);
-    $mc = mark_flag_fx($uid, 'craft_top', ['u' => $u(), 'tab' => 'cooking'])['line'];
-    ok('mill_clock_regular: a busy pot: "Next pot done in"', $mc && str_contains(strip_tags($mc[0]), 'Next pot done in'), json_encode($mc));
-    q('DELETE FROM cook_pots WHERE user_id = ?', [$uid]);
-}
-// first flush: a tea you can brew vs the cup you are on
-$have = tea_satchel($uid);
-$named = tea_named();
-$firstTea = array_key_first($named);
-$parts = tea_recipe($named[$firstTea]);
-$cup = tea_cup($parts, 0);
-q('UPDATE users SET tea_day = NULL, tea = NULL, tea_name = NULL WHERE id = ?', [$uid]);
-$none = mark_flag_fx($uid, 'tea_row', ['u' => $u(), 'parts' => $parts, 'tier' => 0])['tag'];
-ok('first_flush: no cup today: nothing to compare', $none === []);
-q('UPDATE users SET tea_day = ?, tea = ?, tea_name = ? WHERE id = ?', [tea_day_key($u()), json_encode($cup['buff'] ?: ['grit' => 1]), 'Test', $uid]);
-$same = mark_flag_fx($uid, 'tea_row', ['u' => $u(), 'parts' => $parts, 'tier' => 0])['tag'];
-ok('first_flush: the same cup: "same as your cup"', !$cup['buff'] || ($same && str_contains(strip_tags($same[0]), 'same as your cup')), json_encode($same));
-q('UPDATE users SET tea_day = ?, tea = ?, tea_name = ? WHERE id = ?', [tea_day_key($u()), json_encode(['luck' => 1]), 'Test', $uid]);
-$diff = mark_flag_fx($uid, 'tea_row', ['u' => $u(), 'parts' => $parts, 'tier' => 0])['tag'];
-ok('first_flush: a different cup: the stat differences', $diff && str_contains(strip_tags($diff[0]), 'vs your cup') && str_contains(strip_tags($diff[0]), 'Luck −1'), json_encode($diff));
-q('UPDATE users SET tea_day = NULL, tea = NULL, tea_name = NULL WHERE id = ?', [$uid]);
-// best view in the hollow
-$t0 = $named[$firstTea];
-$haveAll = array_fill_keys(tea_recipe($t0), 1);
-ok('the_best_view: a tea whose parts you all hold is marked', (bool)mark_flag_fx($uid, 'tea_journal', ['u' => $u(), 't' => $t0, 'have' => $haveAll])['tag']);
-ok('the_best_view: one part short is not', !mark_flag_fx($uid, 'tea_journal', ['u' => $u(), 't' => $t0, 'have' => []])['tag']);
-q('DELETE FROM user_recipes WHERE user_id = ?', [$uid]);
-
-echo "== 13. passport and stamps\n";
-$reset(); $latch('drinks_through_its_feet'); $latch('guest_book_in_the_bark');
-$reg = mkf_regions();
-$code = (string)array_key_first($reg);
-$left = mark_flag_fx($uid, 'passport_region', ['code' => 'CA', 'left' => 4, 'claimed' => []])['text'];
-ok('drinks_through_its_feet: "N to go" and what the page pays', $left && str_contains($left[0], '4 to go') && str_contains($left[0], 'page pays'), json_encode($left));
-$set = (int)q_val("SELECT id FROM stop_sets WHERE scope = 'region' AND target = 'CA'");
-$claimed = mark_flag_fx($uid, 'passport_region', ['code' => 'CA', 'left' => 4, 'claimed' => [$set => true]])['text'];
-ok('drinks_through_its_feet: a claimed page pays nothing more', $claimed && !str_contains($claimed[0], 'page pays'), json_encode($claimed));
-ok('mkf_reward_words reads only: no coins given', (function () use ($uid, $u) { $c = (int)$u()['coins']; mkf_reward_words('c=250,xp=40,item=rope:2'); return (int)$u()['coins'] === $c; })());
-$vil = q("SELECT * FROM locations WHERE kind = 'village' AND region_id = ? ORDER BY id LIMIT 1", [(int)q_val("SELECT id FROM regions WHERE code = 'CA'")])->fetch();
-q('DELETE FROM mark_stop_days WHERE user_id = ?', [$uid]);
-ok('guest_book_in_the_bark: an old stamp (no first day) shows nothing', !mark_flag_fx($uid, 'passport_stamp', ['loc' => (int)$vil['id']])['text']);
-mark_stop_day_note($uid, (int)$vil['id'], true);
-mkf_cache_reset();
-ok('guest_book_in_the_bark: a stamp made with the log shows the game day', (mark_flag_fx($uid, 'passport_stamp', ['loc' => (int)$vil['id']])['text'][0] ?? '') === 'first: ' . mkf_day_text(gclock_my_date()));
-$tp = $get('town.php?view=passport');
-ok('MARK_FLAG_PAGES: the passport view shows the guest-book chip', str_contains($tp, 'Guest Book in the Bark'), substr($tp, 0, 0));
-
-echo "== 14. Songlines: the dots of earlier runs\n";
-$reset(); $latch('songline_hummed_back');
-$song = q("SELECT * FROM landmarks WHERE kind = 'delve' AND LOWER(name) LIKE '%red rock songlines%' LIMIT 1")->fetch();
-if ($song) {
-    require_once APP_ROOT . '/includes/delve_v2.php';
-    $slug = dv2_slug($song);
-    $route = dv_route('testseed1', $slug, 4);
-    $pickNodes = [$route['rows'][0][0]['id'], $route['rows'][1][0]['id']];
-    $kinds = [$route['rows'][0][0]['kind'], $route['rows'][1][0]['kind']];
-    db_insert('landmark_runs', ['user_id' => $uid, 'landmark_id' => (int)$song['id'], 'exp_id' => 99001, 'kind' => 'delve', 'outcome' => 'cleared', 'level' => 1, 'depth' => 2, 'stages' => 4, 'route' => 'testseed1', 'picks' => json_encode($pickNodes), 'started_at' => now(), 'ended_at' => now()]);
-    $mk = mark_flag_fx($uid, 'delve_menu', ['u' => $u(), 'lm' => $song])['text'];
-    $got = $mk ? explode(',', $mk[0]) : [];
-    sort($got); $want = array_values(array_unique($kinds)); sort($want);
-    ok('songline_hummed_back: exactly the kinds of the picked rooms', $got === $want, json_encode([$got, $want]));
-    $other = q("SELECT * FROM landmarks WHERE kind = 'delve' AND id <> ? LIMIT 1", [(int)$song['id']])->fetch();
-    ok('songline_hummed_back: another delve gets nothing', !$other || !mark_flag_fx($uid, 'delve_menu', ['u' => $u(), 'lm' => $other])['text']);
-    q('DELETE FROM landmark_runs WHERE exp_id = 99001');
-} else ok('the Red Rock Songlines delve exists in the install', false);
+// 10-14 (friends' last chat, garden beds, recipes and tea, passport stamps, Songlines) tested flags of the nine closed regions only: tests/RETIRED.md
 
 echo "== 15. the chip pages (MARK_FLAG_PAGES)\n";
 foreach (['world.php' => 'route_menu', 'town.php' => 'passport', 'workshop.php' => 'kitchen_recipes_tea', 'inventory.php' => 'kitchen_recipes_tea'] as $scr => $page) ok("$scr shows flags of the $page page", in_array($page, MARK_FLAG_PAGES[$scr] ?? [], true));

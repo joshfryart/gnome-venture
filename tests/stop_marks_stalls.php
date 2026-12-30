@@ -83,7 +83,7 @@ foreach ($cat as $key => $p) {
     if (!$hit) { echo "FAIL $key (never fires at any seed/florist shop)\n"; $bad++; $fails++; }
 }
 $reset();
-ok("all $checked stall rows reachable", $bad === 0 && $checked >= 34, "$checked checked, $bad bad");
+ok("all $checked stall rows reachable", $bad === 0 && $checked >= 10, "$checked checked, $bad bad");
 setg('stop_marks_open', '0');
 
 echo "== 2. region rows\n";
@@ -105,18 +105,12 @@ setg('stop_marks_open', '0');
 echo "== 3. stacking at one market\n";
 [, $on] = $both(['patched_awnings', 'smoked_over_alder'], fn() => [$fx('sell', 'NWE', 'trout'), $fx('sell', 'NWE', 'tomato'), $fx('sell', 'CA', 'trout')]);
 ok('Mistmoor trout 4 (2 + 3 capped by the place stack), tomato 2, Maizehollow trout 0: ' . json_encode($on), $on === [4, 2, 0]);
-[, $on] = $both(['swept_colonnade', 'press_stones_rolled_home'], fn() => [$fx('buy', 'SE', 'olive-seed'), $fx('buy', 'SE', 'fig-seed'), $fx('buy', 'SE', 'grape-seed')]);
-ok('Olivewhistle olive 4, fig 2, grape 4: ' . json_encode($on), $on === [4, 2, 4]);
+[, $on] = $both(['leek_by_the_yard', 'porters_crate'], fn() => [$fx('buy', 'NWE', 'leek-seed'), $fx('buy', 'CA', 'leek-seed')]);
+ok('Mistmoor prices 3 (2 + the world perk\'s 1), Maizehollow 1: ' . json_encode($on), $on === [3, 1]);
 
 echo "== 4. the village stall rows at their market\n";
 $cases = [
     ['scoured_salt_scales', 'sell', 'CB', 'sea-salt', 'trout'],
-    ['smoke_rack_of_marsh_fish', 'sell', 'EE', 'perch', 'trout'],
-    ['tilapia_on_a_reed', 'sell', 'ESA', 'trout', 'perch'],
-    ['smoked_catfish_basket', 'sell', 'WCA', 'dried-figs', 'tomato'],
-    ['bailed_out_flower_boat', 'sell', 'CSA', $flower, 'tomato'],
-    ['bailed_and_balanced', 'sell', 'SEA', 'smoked-trout', 'tomato'],
-    ['preserved_lemon_jar', 'buy', 'MENA', 'cumin-seed', 'date-seed'],
 ];
 foreach ($cases as [$key, $fam, $code, $yes, $no]) {
     [$off, $on] = $both([$key], fn() => [$fx($fam, $code, $yes), $fx($fam, $code, $no), $fx($fam, 'NA', $yes)]);
@@ -136,60 +130,8 @@ ok("Maizehollow sale on: +$on within [floor..ceil, min 1] of 2% of $base", $on >
 [, $on] = $both(['thirteen_ears_to_the_dozen'], function () use ($sale, $hub) { [$p, $g] = $sale($hub); return $g - $p; });
 ok('hub sale on: no extra', $on === 0);
 
-echo "== 6. A3 crates_on_the_quay\n";
-$reset(); $latch('crates_on_the_quay');
-setg('stop_marks_open', '1');
-$seSeed = $it('olive-seed');
-ok('a guide at the SE stall does not burn it', mark_buy_charges($uid, $shopOf('SE'), $it('guide-se'), 'guide', 'x') === '');
-$have = (int)q_val('SELECT qty FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, $seSeed]);
-$line = mark_buy_charges($uid, $shopOf('SE'), $seSeed, 'seed', 'Olive seed');
-ok("olive seed at the SE stall: +1 ($line)", str_contains($line, '+1 ×') && (int)q_val('SELECT qty FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, $seSeed]) === $have + 1);
-ok('...only once a game day', mark_buy_charges($uid, $shopOf('SE'), $seSeed, 'seed', 'Olive seed') === '');
-q('DELETE FROM stop_mark_use WHERE user_id = ?', [$uid]);
-ok('another region\'s stall: nothing', mark_buy_charges($uid, $shopOf('NA'), $naSeed, 'seed', 'x') === '');
-ok('...and it was not burned: next day at SE fires', str_contains(mark_buy_charges($uid, $shopOf('SE'), $seSeed, 'seed', 'Olive seed'), '+1 ×'));
-q('DELETE FROM stop_mark_use WHERE user_id = ?', [$uid]);
-setg('stop_marks_open', '0');
-$have = (int)q_val('SELECT qty FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, $seSeed]);
-ok('marks off: nothing given', mark_buy_charges($uid, $shopOf('SE'), $seSeed, 'seed', 'Olive seed') === '' && (int)q_val('SELECT qty FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, $seSeed]) === $have);
-
-echo "== 7. A4 grilled_fish_night, noodles_sold_from_the_wok\n";
-$reset(); $latch('grilled_fish_night');
-setg('stop_marks_open', '1');
-$t = 'first_sale_at_the_stops_stall';
-ok('NA: 0', mark_coins_on($uid, $t, mark_ctx_shop($shopOf('NA'), $tomato)) === 0);
-$a = mark_coins_on($uid, $t, mark_ctx_shop($shopOf('WCA'), $tomato)); $b = mark_coins_on($uid, $t, mark_ctx_shop($shopOf('WCA'), $tomato));
-ok("WCA: 2 then 0 ($a, $b)", $a === 2 && $b === 0);
-$reset(); $latch('noodles_sold_from_the_wok');
-ok('SEA tomato: 0 and the charge is unused', mark_coins_on($uid, $t, mark_ctx_shop($shopOf('SEA'), $tomato)) === 0 && mark_daily_available($uid, 'noodles_sold_from_the_wok'));
-$a = mark_coins_on($uid, $t, mark_ctx_shop($shopOf('SEA'), $it('smoked-trout'))); $b = mark_coins_on($uid, $t, mark_ctx_shop($shopOf('SEA'), $it('smoked-trout')));
-ok("SEA smoked-trout: 2 then 0 ($a, $b)", $a === 2 && $b === 0);
-$reset(); $latch('noodles_sold_from_the_wok');
-ok('hub smoked-trout: 0', mark_coins_on($uid, $t, mark_ctx_shop($hub, $it('smoked-trout'))) === 0);
-setg('stop_marks_open', '0');
-ok('marks off: 0', mark_coins_on($uid, $t, mark_ctx_shop($shopOf('SEA'), $it('smoked-trout'))) === 0);
-
-echo "== 8. seed ladder special order\n";
-$reset(); $latch('crates_on_the_quay');
-setg('seed_ladder_open', '1'); setg('stop_marks_open', '1');
-$se = (int)q_val("SELECT location_id FROM shops WHERE id = ?", [$shopOf('SE')]);
-q('UPDATE users SET location_id = ?, coins = 100000, energy = 50 WHERE id = ?', [$se, $uid]);
-$row = null;
-foreach (q("SELECT st.*, sh.open, sh.open_minute, sh.close_minute, sh.location_id FROM shop_stock st JOIN shops sh ON sh.id = st.shop_id JOIN items i ON i.id = st.item_id WHERE st.shop_id = ? AND i.category = 'seed' ORDER BY st.id", [$shopOf('SE')])->fetchAll() as $r) {
-    if (!seed_ladder_row_open($u(), $r)) { $row = $r; break; }
-}
-if (!$row) echo "ok   seed ladder order skipped: no locked SE seed in this world\n";
-else {
-    $iid = (int)$row['item_id'];
-    $had = (int)q_val('SELECT COALESCE(SUM(qty), 0) FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, $iid]);
-    [$good, $msg] = seed_ladder_order($u(), (int)$row['id']);
-    if (!$good) echo "ok   seed ladder order skipped: $msg\n";
-    else {
-        $got = (int)q_val('SELECT COALESCE(SUM(qty), 0) FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, $iid]);
-        ok("order message carries the +1 line and the seeds are 3 + 1 ($msg)", str_contains($msg, '+1 ×') && $got === $had + SEED_LADDER_ORDER_SEEDS + 1, "$had -> $got");
-    }
-}
-setg('stop_marks_open', '0');
+// the "first buy / first sale at the stop's stall" perks went with their nine regions (tests/RETIRED.md): no kept perk has that trigger
+ok('no perk waits on a stall trigger that is not tested here', !array_filter($cat, fn($p) => array_intersect(['first_sale_at_the_stops_stall', 'first_buy_at_the_stops_stall'], $p['scope']['trig'] ?? [])));
 $reset();
 echo $fails ? "$fails FAILED\n" : "all ok\n";
 exit($fails ? 1 : 0);
