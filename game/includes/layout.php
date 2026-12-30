@@ -127,6 +127,7 @@ function page_header(string $title, bool $admin = false): void
 <?php if (!$admin && $u && $page === 'workshop.php'): ?><script src="<?= e(url('assets/workshop.js?v=' . APP_VERSION)) ?>" defer></script><?php endif; /* graphical navigation: crafting sections in the workshop popovers */ ?>
 <?php if (!$admin && $u && in_array($page, ['inventory.php', 'workshop.php'], true)): ?><script src="<?= e(url('assets/craftpop.js?v=' . APP_VERSION)) ?>" defer></script><script src="<?= e(url('assets/shpop.js?v=' . APP_VERSION)) ?>" defer></script><?php endif; /* v2.4.0: crafting scene popovers */ ?>
 <?php if (!$admin && $u && !$onboarding) echo layout_rb_assets(); /* 2.9.90 rebuild the area: actfx.css / crate.css / rebuild.css and actfx.js, each when its file is there and its switch is on */ ?>
+<?php if (!$admin && $u) echo rw_assets_html($page); /* the rework's css and js (RW_ASSETS in rework.php), last so they win */ ?>
 </head>
 <body class="<?= $admin ? 'admin' : 'game' ?><?= !$admin && $u && !$onboarding && dock_on($u) ? ' dock-on' . (dock_port_on($u) ? '' : ' dock-noport') : '' ?>"<?= $admin ? '' : ' data-area="' . e(page_area($page)) . '"' ?><?= !$admin && (in_array($page, AJAX_PAGES, true) || !empty($GLOBALS['AJAX_PAGE'])) ? ' data-ajax' : '' ?>>
 <a class="skip" href="#main">Skip to content</a>

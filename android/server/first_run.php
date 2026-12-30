@@ -14,6 +14,7 @@ session_name('garden_sess');
 session_id(bin2hex(random_bytes(16)));
 ini_set('session.use_strict_mode', '0');
 session_start();
+putenv('GV_INSTALL_SETTINGS=rework_on=1');   // rw_on() is already true while the installer fills the world
 $_SESSION['csrf'] = $csrf = bin2hex(random_bytes(32));
 $_POST = ['csrf' => $csrf, 'driver' => 'sqlite', 'site_name' => 'Gnome Venture', 'base_url' => '',
     'admin_user' => 'keeper', 'admin_email' => 'keeper@app.invalid', 'admin_pass' => $pass, 'admin_pass2' => $pass];
@@ -24,7 +25,27 @@ if (!is_file($root . '/config.php')) {
     fwrite(STDERR, "SETUP FAILED\n" . trim(strip_tags($html)) . "\n");
     exit(1);
 }
-require_once $root . '/includes/mentors120.php';
+// The app takes config.php as "there is a save": keep it away until the world and the player are complete, so a start that is cut off here begins again.
+$config = (string)realpath($root . '/config.php');
+rename($config, $config . '.new');
+$fail = static function (string $why): never { fwrite(STDERR, "SETUP FAILED\n" . $why . "\n"); exit(1); };
+set_exception_handler(static fn(Throwable $e) => $fail($e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine()));
+
+$_SESSION = [];
+foreach (['inventory', 'game_clock', 'upgrade100', 'social', 'market100', 'progression', 'rewards', 'world_v2', 'creatures_v2', 'mentors120'] as $f) require_once $root . '/includes/' . $f . '.php';
+rw_load_modules();
+
+// The order counts. 1: the app's settings. 2-4: all fourteen regions as on the website, then cut to five. 5: the creatures of the five. 6-7: the player, last.
+foreach (rw_app_settings() as $k => $v) set_setting($k, (string)$v);
+set_setting('gclock_started', hollow_season_epoch() . ' 00:00:00');   // the game clock runs from day 1: a later version must not move the gnome to "today"
+setting('__reload__');
+world_v2_boot();
+creatures_v2_boot();
+foreach (['world_v2_done', 'creatures_v2_done'] as $k) if (setting($k) !== '1') $fail($k . ' is not set');   // both give up quietly when they cannot work
+world5_prune();
+rw_hook('roster', null);
+setting('__reload__');
+
 $uid = db_insert('users', [   // the same row register.php makes
     'username' => 'player', 'email' => 'player@app.invalid', 'password_hash' => password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT),
     'role' => 'player', 'coins' => (int)setting('starting_coins'), 'energy' => (int)setting('max_energy'),
@@ -32,4 +53,5 @@ $uid = db_insert('users', [   // the same row register.php makes
 ]);
 set_setting('registration_open', '0');
 set_setting('app_player_id', (string)$uid);
+rename($config . '.new', $config);
 echo "set up, player $uid\n";
