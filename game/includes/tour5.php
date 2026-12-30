@@ -13,6 +13,7 @@ declare(strict_types=1);
 const TOUR5_MEND = ['#mendsheet[open] .ms-foot .mbtn', '#mendopen', '.jobp-btn', '#hubpop-s-do .btn', '#hs-s-do'];
 const TOUR5_WATER = [['.tool[data-tool=water]:not(.on)', 'Dry as biscuits. Tap Water.'], '.tool[data-tool=water]'];
 const TOUR5_SLEEP = [['main button[name=do][value=home_sleep]', 'Press Sleep.'], ['#dockroot [aria-label=Sleep]', 'Now Sleep.'], '#dockroot button[aria-label=Rest]:not([disabled])'];
+const TOUR5_WALK = 'Pick things up as you go, or just walk on.';
 const TOUR5 = [
     'door'     => ['scene'],
     'clear'    => ['do', 'Pick any way you like. You can’t get this one wrong.', 'here.php', 'here.php?mend=1&o=s-do', TOUR5_MEND],
@@ -41,15 +42,15 @@ const TOUR5 = [
     'sleep2'   => ['do', 'That’s a whole day’s mending. Bed.', 'gnome.php', 'gnome.php?tab=today', TOUR5_SLEEP],
     'harvest2' => ['do', 'Rain waters for you today. Pick the peas and the onion.', 'garden.php', 'garden.php', ['.round', '.tool[data-tool=harvest]', '.bed.is-ripe']],
     'dark'     => ['scene'],
-    'market'   => ['do', 'Follow the road to the Market.', 'here.php', 'here.php?o=routes', []],
+    'market'   => ['do', 'Follow the road to the Market.', 'here.php', 'here.php', [['.trailwalkon, form:has([value=trail_next], [value=trail_arrive]) .btn', TOUR5_WALK], '[id^=hubpop-routes] .hroute[open] form:has([name=route_id][value="{market}"]) .btn', '[id^=hubpop-routes] a.rmpin[data-route="{market}"]', '.mbtn--road', '#hs-routes']],
     'clover'   => ['scene'],
-    'honey'    => ['do', 'On to Honeybrook. It’s the dark one.', 'here.php', 'here.php?o=routes', []],
+    'honey'    => ['do', 'On to Honeybrook. It’s the dark one.', 'here.php', 'here.php', [['.trailwalkon, form:has([value=trail_next], [value=trail_arrive]) .btn', TOUR5_WALK], '[id^=hubpop-routes] .hroute[open] form:has([name=route_id][value="{honey}"]) .btn', '[id^=hubpop-routes] a.rmpin[data-route="{honey}"]', '.mbtn--road', '#hs-routes']],
     'clear2'   => ['do', 'Clear the way in. Same as at home.', 'here.php', 'here.php?mend=1&o=s-do', TOUR5_MEND],
-    'birch'    => ['do', 'Three birch logs. The hatchet knows birch.', 'here.php', 'here.php?o=s-gather', []],
-    'build2'   => ['do', 'Three logs and 80 Petals. That’s the inn’s roof.', 'here.php', 'here.php?mend=1&o=s-do', TOUR5_MEND],
+    'birch'    => ['scene'],
+    'build2'   => ['do', 'Birch grows off any road. This lot is the inn’s roof.', 'here.php', 'here.php?mend=1&o=s-do', TOUR5_MEND],
     'lit'      => ['scene'],
-    'cook'     => ['do', 'Three peas, one onion, somebody else’s pot.', 'crafting.php', 'crafting.php?c=cooking', []],
-    'eat'      => ['do', 'Now eat it. Watch the bar go up.', 'inventory.php', 'inventory.php', []],
+    'cook'     => ['scene'],
+    'eat'      => ['scene'],
     'page'     => ['scene'],
 ];
 
@@ -179,18 +180,26 @@ function tour5_done(int $uid, string $key): bool
         case 'rubble': return tour5_beds($uid)['rubble'] < (int)($b['rubble'] ?? 99) || tour5_beds($uid)['rubble'] < 1;
         case 'market': return !$out && in_array($at, ['market-na', 'v-na-1-2'], true);
         case 'honey':  return !$out && $at === 'v-na-1-2';
-        case 'birch':  return tour5_qty($uid, 'birch-log') >= 3 || $honey('build');
-        case 'cook':   return tour5_soup($uid) !== null && ((bool)q_val('SELECT 1 FROM user_recipes WHERE user_id = ? AND recipe_id = ? AND made > 0', [$uid, (int)tour5_soup($uid)['id']]));
-        case 'eat':    return tour5_qty($uid, (string)(tour5_soup($uid)['item'] ?? '')) < 1;
     }
     return false;
 }
 
 /** Green Pea Soup: its recipe row, 'item' = the slug of the dish. */
-function tour5_soup(int $uid): ?array
+function tour5_soup(): ?array
 {
     static $r = null;
     return $r ??= q_one("SELECT r.*, i.slug AS item FROM recipes r JOIN items i ON i.id = r.output_item_id WHERE i.slug = 'green-pea-soup'");
+}
+
+/** The first pot at the mended hearth: ready at once, with everything a pot gives (XP, the recipe's page). */
+function tour5_cook(int $uid): void
+{
+    require_once __DIR__ . '/crafting.php';
+    if (!$r = tour5_soup()) return;
+    foreach (TOUR5_SOUP as $c => $n) give_item($uid, item_id_by_slug($c), -$n);
+    if (!q_val('SELECT 1 FROM user_recipes WHERE user_id = ? AND recipe_id = ?', [$uid, (int)$r['id']])) db_insert('user_recipes', ['user_id' => $uid, 'recipe_id' => (int)$r['id'], 'learned_at' => now(), 'made' => 0]);
+    $pot = db_insert('cook_pots', ['user_id' => $uid, 'recipe_id' => (int)$r['id'], 'makes' => 1, 'dishes' => 1, 'started_at' => now(), 'ready_at' => now(), 'score' => 0]);
+    cook_collect_one(q_one('SELECT * FROM users WHERE id = ?', [$uid]), (int)$pot);
 }
 
 /** The steps done at a place: ['clear', 'build', ...]. */
@@ -214,8 +223,9 @@ function tour5_settle(int $uid, int $step): int
     $from = $step;
     try {
         while (($k = tour5_key($step)) !== '' && TOUR5[$k][0] === 'do' && tour5_done($uid, $k)) tour5_go($uid, ++$step);
-        if ($step !== $from || in_array($k, ['stock', 'pea', 'birch'], true)) tour5_help($uid, $k);
+        if ($step !== $from || in_array($k, ['stock', 'pea'], true)) tour5_help($uid, $k);
     } catch (Throwable $e) { error_log('tour5: ' . $e->getMessage()); }
+    unset($_SESSION['hv_note']);   // the Morning round has just shown the basket
     if ($step <= tour5_no(TOUR5_QUIET_TO)) tour5_quiet();
     tour5_road($uid, tour5_key($step));
     if ($step !== $from) $_SESSION['t5_show'] = 1;
@@ -252,7 +262,7 @@ function tour5_help(int $uid, string $key): void
 /** Letters, stamps, milestones and page notes wait: they are still in the Almanac and the message list of the game, only not on top of the first day. */
 function tour5_quiet(): void
 {
-    unset($_SESSION['new_pages'], $_SESSION['prizes'], $_SESSION['hv_note'], $_SESSION['lvlup']);
+    unset($_SESSION['new_pages'], $_SESSION['prizes'], $_SESSION['lvlup']);
     if (empty($_SESSION['flash'])) return;
     $_SESSION['flash'] = array_values(array_filter($_SESSION['flash'], fn($f): bool => $f['type'] === 'err' || !preg_match('/letter from|stamp|passport|milestone|Almanac|badge|level \d|new page|festival|calling/iu', (string)$f['msg'])));
 }
@@ -267,6 +277,15 @@ function tour5_link(string $key): string
     return $l;
 }
 
+/** The places to ring, for the page script. {market} and {honey} = the roads Poppyburrow to the Market, and the Market to Honeybrook. */
+function tour5_targets(string $key): string
+{
+    $j = (string)json_encode(TOUR5[$key][4], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    if (!in_array($key, ['market', 'honey'], true)) return $j;
+    $road = fn(string $a, string $b): string => (string)(int)q_val('SELECT id FROM routes WHERE (a_id = ? AND b_id = ?) OR (b_id = ? AND a_id = ?) LIMIT 1', [$x = (int)(tour5_loc($a)['id'] ?? 0), $y = (int)(tour5_loc($b)['id'] ?? 0), $x, $y]);
+    return strtr($j, ['{market}' => $road('v-na-1-1', 'market-na'), '{honey}' => $road('market-na', 'v-na-1-2')]);
+}
+
 /** The plank at the edge of the page: Wren's face, one line, and a button when the thing is on another page. */
 function tour5_strip(int $step): string
 {
@@ -275,12 +294,12 @@ function tour5_strip(int $step): string
     $scene = TOUR5[$k][0] === 'scene';
     $page = $GLOBALS['t5_page'] ?? basename((string)($_SERVER['SCRIPT_NAME'] ?? ''));
     $words = $scene ? '' : TOUR5[$k][1];
-    $here = !$scene && $page === TOUR5[$k][2];
+    $here = !$scene && ($page === TOUR5[$k][2] || ($page === 'adventure.php' && in_array($k, ['market', 'honey'], true)));
     $css = dirname(__DIR__) . '/assets/tour5.css';
     $v = APP_VERSION . '-' . (int)@filemtime($css);
     $link = '<link rel="stylesheet" href="' . e(url('assets/tour5.css?v=' . $v)) . '">';
     if (!empty($GLOBALS['t5_scene'])) return $link;
-    return $link . '<div id="w5strip" class="' . ($scene ? 'w5-scene' : ($here ? 'w5-here' : 'w5-away')) . '" data-k="' . e($k) . '"' . ($step <= tour5_no(TOUR5_QUIET_TO) ? ' data-quiet="1"' : '') . ' data-src="' . e(url('tour.php?strip=' . $page)) . '" data-targets="' . e($scene ? '[]' : (string)json_encode(TOUR5[$k][4], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) . '" role="status">'
+    return $link . '<div id="w5strip" class="' . ($scene ? 'w5-scene' : ($here ? 'w5-here' : 'w5-away')) . '" data-k="' . e($k) . '"' . ($step <= tour5_no(TOUR5_QUIET_TO) ? ' data-quiet="1"' : '') . ' data-src="' . e(url('tour.php?strip=' . $page)) . '" data-targets="' . e($scene ? '[]' : tour5_targets($k)) . '" role="status">'
         . '<img src="' . e(url('assets/img/welcome/wren-portrait.png')) . '" width="36" height="36" alt="Wren">'
         . ($words !== '' ? '<span class="w5-t">' . e($words) . '</span>' : '')
         . '<a class="w5-go" href="' . e(url(tour5_link($k))) . '">' . ($scene ? 'Go on' : 'Go') . '</a></div>';
@@ -300,6 +319,7 @@ function tour5_scene(int $uid, string $key): array
     $moss = [tour5_folk_pic($poppy, 1), 'Moss']; $brack = ['assets/img/folk/portrait/folk-hare-1.png', 'Bracken'];
     $wren = ['assets/img/welcome/wren-portrait.png', 'Wren'];
     $path = 'assets/img/scenes/stage-grassland.png'; $pond = 'assets/img/scenes/stage-wetland.png';
+    $pot = 'assets/img/craftmap/cooking.png';
     $s = match ($key) {
         'door' => ['pic' => $pic($poppy, 'ruin'), 'who' => $moss, 'say' => ['“Don’t look at the roof. I don’t. It’s easier that way.”'], 'btn' => [['', 'Look at the roof']]],
         'larder' => ['pic' => $pic($poppy, 'work'), 'who' => $moss, 'say' => ['“The kitchen’s warm and the larder’s bare. That’s one more warm than yesterday.”'], 'btn' => [['', 'Plant something']], 'gift' => [['radish-seed', '6 radish seeds, in your satchel']]],
@@ -314,9 +334,12 @@ function tour5_scene(int $uid, string $key): array
         'chair' => ['pic' => $pic($poppy, 'fixed'), 'who' => $wren, 'say' => ['Poppyburrow is mended. A chair at the Long Table is taken. Thirty-five to go.'], 'btn' => [['', 'What’s next?']], 'gift' => tour5_place_piece(), 'cls' => 't5-bunting'],
         'dark' => ['pic' => $pic($honey, 'ruin'), 'who' => $wren, 'say' => ['Honeybrook is dark. The road runs through the Market.'], 'btn' => [['', 'Take the road']]],
         'clover' => ['pic' => 'assets/img/scenes/here-town-na-work.png', 'who' => [tour5_npc_pic('clover-puddlejump'), 'Clover'], 'say' => ['“You’re the one with the trowel. Hm. Thought you’d be taller. Honeybrook’s that way.”'], 'btn' => [['', 'That way']]],
+        'birch' => ['pic' => 'assets/img/scenes/stage-forest-v2.png', 'who' => null, 'say' => ['A birch is leaning on Honeybrook’s fence. It has been meaning to lie down for years. The hatchet knows birch.'], 'btn' => [['', 'Chop it up']], 'gift' => [['birch-log', '3 birch logs']]],
         'lit' => ['pic' => $pic($honey, 'fixed'), 'who' => null, 'say' => ['The inn has a fire. Three people have come in to look at it. One has brought a chair.'], 'btn' => [['', 'Make soup']], 'cls' => 't5-quiet'],
-        'page' => ['pic' => $pic($poppy, 'fixed'), 'who' => $wren, 'say' => ['Wren pastes in the first page. Two more places are asking: Cloverholt has the mill, Acornby has the workshop.'],
-            'btn' => [['mill', 'The mill'], ['workshop', 'The workshop']], 'gift' => [['🌸', TOUR5_GIFT . ' Petals, from Wren’s jar']], 'pair' => [$pic($poppy, 'ruin'), $pic($poppy, 'fixed')]],
+        'cook' => ['pic' => $pot, 'who' => null, 'say' => ['Three peas, one onion, somebody else’s pot.'], 'btn' => [['', 'Stir it']], 'gift' => [['green-pea-soup', '1 Green Pea Soup']]],
+        'eat' => ['pic' => $pot, 'who' => [tour5_folk_pic($honey, 1), (string)strtok((string)(tour5_folk($honey, 1)['name'] ?? ''), ' ')], 'say' => ['“It’s very green. No, sit. You cooked it.”'], 'btn' => [['', 'Eat it']], 'gift' => [['⚡', (int)$u['energy'] . ' of ' . max_energy($u) . ' energy']]],
+        'page' => ['pic' => $pic($poppy, 'fixed'), 'who' => $wren, 'say' => ['Wren pastes in the first page. Cloverholt wants its mill back, Acornby its workshop. Which first?'],
+            'btn' => [['mill', 'The mill'], ['workshop', 'The workshop']], 'gift' => array_merge([['🌸', TOUR5_GIFT . ' Petals, from Wren’s jar']], isset($_SESSION['t5_ate']) ? [['⚡', 'Soup: ' . $_SESSION['t5_ate']]] : []), 'pair' => [$pic($poppy, 'ruin'), $pic($poppy, 'fixed')]],
         default => ['pic' => $path, 'who' => null, 'say' => [''], 'btn' => [['', 'Go on']]],
     };
     return $s + ['gift' => [], 'cls' => '', 'at' => 0, 'pair' => []];
@@ -332,11 +355,16 @@ function tour5_place_pic(array $loc, string $state): string
     return is_file(APP_ROOT . '/assets/img/scenes/' . $file) ? 'assets/img/scenes/' . $file : 'assets/img/scenes/here-stop.png';
 }
 
-function tour5_folk_pic(array $loc, int $slot): string
+function tour5_folk(array $loc, int $slot): ?array
 {
     require_once __DIR__ . '/stop_folk.php';
     stop_folk_ensure($loc);
-    $f = q_one('SELECT * FROM stop_folk WHERE location_id = ? AND slot = ?', [(int)$loc['id'], $slot]);
+    return q_one('SELECT * FROM stop_folk WHERE location_id = ? AND slot = ?', [(int)$loc['id'], $slot]);
+}
+
+function tour5_folk_pic(array $loc, int $slot): string
+{
+    $f = tour5_folk($loc, $slot);
     return $f ? stop_folk_art($f, 'portrait') : '';
 }
 
@@ -382,14 +410,30 @@ function tour5_press(int $uid, string $key, string $pick = ''): string
                 if (!$r['ok']) { flash($r['msgs'][0], 'err'); return 'here.php'; }
             }
             break;
+        case 'birch':
+            if (($n = 3 - tour5_qty($uid, 'birch-log')) > 0) $give('birch-log', $n);
+            unlock_entries($uid, 'gather:birch-log');
+            break;
+        case 'cook':
+            tour5_help($uid, 'cook');
+            tour5_cook($uid);
+            break;
+        case 'eat':
+            require_once __DIR__ . '/gnome.php';
+            $was = (int)$u['energy'];
+            if ($soup = tour5_soup()) eat_item($u, (int)$soup['output_item_id'], true);
+            $now = (int)q_val('SELECT energy FROM users WHERE id = ?', [$uid]);
+            if ($now > $was) $_SESSION['t5_ate'] = $was . ' to ' . $now . ' energy';
+            break;
         case 'page':
+            unset($_SESSION['t5_ate']);
             q('UPDATE users SET coins = coins + ? WHERE id = ?', [TOUR5_GIFT, $uid]);
             require_once __DIR__ . '/destination.php';
             $slug = R5_SERVICE['NA'][$pick === 'workshop' ? 'workshop' : 'mill'] ?? '';
             if ($slug !== '' && ($l = tour5_loc($slug))) dest_set($uid, (int)$l['id']);
             tour5_go($uid, count(TOUR5) + 1);
             flash('The other one says it will wait. It’s good at that.');
-            return 'here.php?o=routes';
+            return 'here.php';
     }
     $to = tour5_no($key) + 1;
     tour5_go($uid, $to);

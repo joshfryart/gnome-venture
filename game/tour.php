@@ -26,7 +26,7 @@ if (tour5_on()) {   // the first 30 minutes: its full-picture scenes live here (
     if (TOUR5[$key][0] !== 'scene' && tour5_link($key) !== 'tour.php') redirect(tour5_link($key));
     $s = tour5_scene($uid, $key);
     $img = fn(string $f, string $cls, string $alt = ''): string => '<img class="' . $cls . '" src="' . e(url($f)) . '" alt="' . e($alt) . '">';
-    $GLOBALS['t5_scene'] = true;
+    $GLOBALS['t5_scene'] = true;  unset($_SESSION['t5_show']);
     page_header('The first morning'); ?>
 <div class="t5 <?= e($s['cls']) ?>" id="t5" data-k="<?= e($key) ?>">
   <?= $img($s['pic'], 't5-pic') ?><i class="t5-shade" aria-hidden="true"></i>

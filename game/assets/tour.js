@@ -143,8 +143,9 @@
     var box = strip(), list = [], el;
     if (hl && !hl.isConnected) hl = null;
     if (!box) { if (hl) hl.classList.remove('w5hl'); hl = null; return; }
-    var fight = document.querySelector('#pfight, .pfboard, .mendfx');
-    box.classList.toggle('w5-hide', !!(fight && shown(fight)));
+    var fight = document.querySelector('#pfight, .pfboard, .pfdlg[open], .mendfx');
+    var card = document.querySelector('.acts [data-done]');   // the garden's Morning round is up: read it first
+    box.classList.toggle('w5-hide', !!(fight && fight.getClientRects().length || card && shown(card)));
     try { list = JSON.parse(box.getAttribute('data-targets') || '[]'); } catch (e) { list = []; }
     el = box.classList.contains('w5-here') ? find(list) : null;
     var line = box.querySelector('.w5-t');
@@ -155,6 +156,16 @@
     settle(box);
   }
   function soon(ms) { clearTimeout(t); t = setTimeout(aim, ms || 80); }
+  /* the next picture comes by itself, once what just happened has been seen */
+  function turn() {
+    setTimeout(function () {
+      var b = strip();
+      if (!b || !b.classList.contains('w5-scene') || document.hidden) return;
+      if (document.querySelector('dialog:modal')) return;   // the page after this dialog leads on
+      if (b.classList.contains('w5-hide')) { turn(); return; }   // the Morning round is still being read
+      location.assign(b.querySelector('.w5-go').href);
+    }, 1500);
+  }
   function ask() {
     var box = strip();
     if (!box) return;
@@ -166,7 +177,7 @@
       if (h !== null && now) {
         d.innerHTML = h; nu = d.querySelector('#w5strip');
         if (!nu) now.remove();
-        else if (nu.getAttribute('data-k') !== now.getAttribute('data-k')) now.replaceWith(nu);
+        else if (nu.getAttribute('data-k') !== now.getAttribute('data-k')) { now.replaceWith(nu); if (nu.classList.contains('w5-scene')) turn(); }
       }
       if (again) { again = false; ask(); }
       soon(60);
