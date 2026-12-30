@@ -14,6 +14,7 @@ permissions:
 
 jobs:
   phrase:
+    if: github.ref == 'refs/heads/main'   # the real app is only ever released from main
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
