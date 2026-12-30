@@ -12,14 +12,18 @@ declare(strict_types=1);
 require_once __DIR__ . '/pfboard.php';
 
 const PFD_FAM = ['body', 'mind', 'craft'];
-const PFD_PLAYER_SRC = ['basic', 'knack', 'calling', 'tool', 'crop', 'craft', 'region', 'legend', 'wear'];
+const PFD_PLAYER_SRC = ['basic', 'knack', 'calling', 'tool', 'crop', 'craft', 'region', 'legend', 'wear', 'trophy'];
 const PFD_LEGEND_HARVESTS = 3;                // 2.6.990: a legendary crop's piece is yours after you have harvested that crop this many times
 const PFD_RANK_NAME = ['', 'Common', 'Uncommon', 'Rare', 'Masterwork'];
 const PFD_RANK_BONUS = [0, 0, 2, 4, 5];       // value added by rank (I Common .. IV Masterwork)
 const PFD_LARDER_SRC = ['crop', 'legend', 'food'];        // 2.6.989: the Larder holds crop (and, later, food) pieces ...
 const PFD_KEEP_SRC = ['friend', 'gourmand', 'trophy', 'wear'];   // 2.7.00: wearables (includes/wearables.php) are Keepsakes too; 2.7.14: only a WORN wearable offers its piece   // ... the Keepsakes the friend, Gourmand and lair-trophy pieces (none exist yet)
 /** Slots by gnome level: the Larder 3 (4 from level 10, 5 from level 20), the Keepsakes 1 (2 from level 15, 3 from level 25, 4 from level 40; Josh 2026-11-15). */
-function pfd_slots(int $level): array { return ['larder' => $level >= 20 ? 5 : ($level >= 10 ? 4 : 3), 'keeps' => $level >= 40 ? 4 : ($level >= 25 ? 3 : ($level >= 15 ? 2 : 1))]; }
+function pfd_slots(int $level): array
+{
+    if (pfd_rw()) { $u = ['level' => $level]; return ['larder' => 3 + level_count($u, 'larder'), 'keeps' => 1 + level_count($u, 'keepsake')]; }
+    return ['larder' => $level >= 20 ? 5 : ($level >= 10 ? 4 : 3), 'keeps' => $level >= 40 ? 4 : ($level >= 25 ? 3 : ($level >= 15 ? 2 : 1))];
+}
 const PFD_RARE_CAP = 3, PFD_MW_CAP = 1;       // a deck holds at most 3 Rare and 1 Masterwork pieces (kit + gear)
 const PFD_KIT_MIN = 8;                        // kit pieces (not counting gear) a deck needs
 const PFD_CORE = ['swing', 'dodge', 'rest', 'charm'];   // the 4 fixed starter pieces
@@ -164,6 +168,7 @@ function pfd_creature_rows(bool $reload = false): array
 {
     static $R = null, $path = null;
     $now = pfd_creature_path() . '|' . pfd_creature_v2_path();
+    if (pfd_rw()) $now .= '|';   // the five regions have their own rows below
     if ($R !== null && !$reload && $path === $now) return $R;
     $R = []; $path = $now;
     $lines = [];
@@ -191,6 +196,8 @@ function pfd_creature_rows(bool $reload = false): array
             'ab' => $ab['ids'], 'abp' => $ab['p'], 'ai' => $ai, 'aip' => $aip, 'deck' => $deck, 'lean' => $lean, 'drops' => $c[11], 'petals' => [$pt[0], max($pt[0], $pt[1])],
             'expm' => is_numeric($c[13]) ? (float)$c[13] : 1.0, 'art' => $c[14], 'desc' => $c[15] === '=' ? null : $c[15], 'new_items' => $c[16] === '-' || $c[16] === '' ? [] : array_values(array_filter(array_map('trim', explode(',', $c[16]))))];
     }
+    if (pfd_rw()) foreach (pfd_roster() as $slug => $x) $R[$slug] = ['regions' => [$x['region']], 'ab' => $x['trait'] !== '' ? [$x['trait']] : [], 'abp' => [], 'ai' => $x['ai'], 'aip' => []]
+        + ($R[$slug] ?? ['slug' => $slug, 'family' => $slug, 'base' => true, 'name' => null, 'size' => 'boss', 'lands' => null, 'level' => null, 'cond' => '', 'deck' => null, 'lean' => '', 'drops' => '', 'petals' => [0, 0], 'expm' => 1.0, 'art' => '', 'desc' => null, 'new_items' => []]);
     return $R;
 }
 
@@ -207,6 +214,7 @@ function pfd_creature_overlay(array $c): array
 function pfd_creature_in_region(string $slug, string $region): bool
 {
     if ($region === '') return true;
+    if (pfd_rw()) return (pfd_roster()[$slug]['region'] ?? '') === $region;
     $r = pfd_creature_rows()[$slug] ?? null;
     return !$r || in_array('*', $r['regions'], true) || in_array($region, $r['regions'], true);
 }
@@ -296,6 +304,7 @@ function pfd_piece_icon_key(string $slug, string $name): string
  */
 function pfd_foe_pieces(array $c, string $region = ''): array
 {
+    if (pfd_rw() && isset(pfd_roster()[(string)($c['slug'] ?? '')])) return pfd_foe_six($c);
     $size = (string)($c['size'] ?? 'small'); $big = $size === 'large' || $size === 'boss'; $v = pfd_foe_v($c);
     $cl = pfd_class($c); $K = pfd_classes(); $slug = (string)($c['slug'] ?? ''); $u = pfd_unique_of($c);
     $lean = in_array($u['lean'] ?? '', PFD_FAM, true) ? $u['lean'] : $K['classes'][$cl]['lean'];
@@ -303,7 +312,7 @@ function pfd_foe_pieces(array $c, string $region = ''): array
     $ikSlug = isset(pfd_uniques()[$slug]) ? $slug : '';   // 2.7.44: a creature's own 3 pieces carry the key of their hand-drawn icon (assets/img/pfight/pieces/ico-<ik>[-s].png); a lair guardian borrowing a boss's pieces keeps the type emoji
     $add = function (string $layer, array $q) use (&$out, &$n, $v, $lean, $ikSlug) {
         $i = count($out); $n[$layer] = ($n[$layer] ?? -1) + 1;
-        $out[] = ['k' => 'f:' . ['base' => 'b', 'reg' => 'g', 'rar' => 'x', 'uni' => 'u'][$layer] . $n[$layer], 'n' => $q['n'], 't' => $q['t'], 'v' => max(1, (int)pf_round($q['m'] * $v)), 'r' => $q['r'], 'tag' => $q['tag'], 'life' => $q['life'],
+        $out[] = ['k' => 'f:' . ['base' => 'b', 'reg' => 'g', 'rar' => 'x', 'uni' => 'u'][$layer] . $n[$layer], 'n' => $q['n'], 't' => $q['t'], 'v' => max(1, (int)pf_round($q['m'] * $v)), 'mul' => $q['m'], 'r' => $q['r'], 'tag' => $q['tag'], 'life' => $q['life'],
             'ik' => $layer === 'uni' && $ikSlug !== '' ? pfd_piece_icon_key($ikSlug, (string)$q['n']) : '',
             'col' => $i % 5 < 3 ? $lean : (PF_HOLE[$q['t']] ?? 'body'), 'layer' => $layer];
     };
@@ -326,7 +335,8 @@ function pfd_foe_row(array $c, string $region = ''): array
         while ($soft || $hard) { if ($soft) $deck[] = array_shift($soft); if ($hard) $deck[] = array_shift($hard); if ($hard) $deck[] = array_shift($hard); }
     }
     $cl = pfd_class($c);
-    return ['deck' => $deck, 'class' => $cl, 'lean' => $deck ? pfd_foe_lean($c) : pfb_lean($c), 'region' => $region] + $c;
+    if (pfd_rw() && ($x = pfd_roster()[(string)($c['slug'] ?? '')] ?? null)) $c = ['region' => $x['region'], 'famn' => pfd_families()[$cl]['n'], 'phase2' => $x['phase2'], 'aoe' => pfd_aoe((string)$c['slug'])] + $c;
+    return ['deck' => $deck, 'class' => $cl, 'lean' => $deck ? pfd_foe_lean($c) : pfb_lean($c), 'region' => $c['region'] ?? $region] + $c;
 }
 
 function pfd_foe_lean(array $c): string
@@ -385,6 +395,9 @@ function pfd_sources_blank(int $level = 1, string $calling = '', string $home = 
         'crops' => [], 'crafts' => [], 'regions' => [], 'legends' => [],   // crop kind / recipe category / region code / legendary crop slug => rank 1-4
         'auto' => false,
         'statp' => false,           // stat pieces on for this gnome (setting pfight_statpieces)
+        'grants' => [],             // rework: piece key => true: what was given (place, region and trophy pieces)
+        'mended' => [],             // rework: region code => Mended %
+        'seen' => [],               // rework: piece key => true: it came while the deck was full and still counts as new
         'sbase' => [],              // stat => the gnome's own points (stat_<stat>, no boosts): which stat pieces it owns (missing = 10, a new gnome's)
         'spts' => []];              // stat => points as they are now (with boosts): the pieces' numbers (missing = sbase)
 }
@@ -422,15 +435,16 @@ function pfd_build(array $src): array
     $C = pfd_catalog(); $lvl = (int)$src['level']; $cal = (string)$src['calling'];
     $chosen = is_array($src['starter']);
     $starter = $chosen ? array_values($src['starter']) : array_merge(PFD_CORE, PFD_STARTER_FIXED);
-    $rankOf = function (array $p) use ($src): int {   // the rank of a piece: fixed in the file, or the rank of the gnome's source (at least Common)
-        if ($p['rar'] !== 'src') return (int)$p['rar'];
+    $rankOf = function (array $p) use ($src, $lvl): int {   // the rank of a piece: fixed in the file, or the rank of the gnome's source (at least Common)
+        if ($p['rar'] !== 'src') return pfd_rw() ? max(1, (int)$p['rar'], pfd_second($p, $lvl) ? 2 : 1) : (int)$p['rar'];
         $have = ['crop' => $src['crops'], 'craft' => $src['crafts'], 'region' => $src['regions'], 'tool' => $src['tools'], 'legend' => $src['legends'] ?? []][$p['src']] ?? [];
         return max(1, min(4, (int)($have[$p['ref']] ?? 1)));
     };
     $owned = function (array $p) use ($src, $lvl, $cal): bool {
         switch ($p['src']) {
             case 'basic': return $p['k'] !== 'breather';
-            case 'knack': return $lvl >= (int)$p['ref'];
+            case 'knack': return pfd_rw() ? (int)$p['ref'] <= 1 || level_has(['level' => $lvl], 'knack:' . $p['k']) : $lvl >= (int)$p['ref'];
+            case 'trophy': return isset($src['grants'][$p['k']]);
             case 'calling': [$rc, $rt] = explode(':', $p['ref'] . ':1'); return $rc !== '' && $rc === $cal && (int)($src['ctier'] ?? 1) >= max(1, (int)$rt);   // 2.7.08: ref `calling:3` = the tier III second piece
             case 'crop': return isset($src['crops'][$p['ref']]);
             case 'craft': return isset($src['crafts'][$p['ref']]);
@@ -453,7 +467,7 @@ function pfd_build(array $src): array
     }
     foreach ($C as $key => $p) {   // then everything else the gnome owns: crop, craft and region pieces are on unless switched off; knacks and the rest are off unless switched on
         if (isset($seen[$key]) || !in_array($p['src'], PFD_PLAYER_SRC, true) || !$owned($p)) continue;
-        $pieces[] = $entry($key, $p, $rankOf($p), ['on' => (bool)($src['state'][$key] ?? false), 'new' => !isset($src['state'][$key])]);   // 2.6.989: a piece the gnome has just earned arrives switched off, marked New, until they switch it
+        $pieces[] = $entry($key, $p, $rankOf($p), ['on' => (bool)($src['state'][$key] ?? false), 'new' => pfd_is_new($src, $key, $p)]);   // 2.6.989: a piece the gnome has just earned arrives switched off, marked New, until they switch it
     }
     if (!empty($src['worn'])) {   // 2.7.00 wearables: each WORN item (2.7.14) is a Keepsake piece (key w:<wearable>[-b]), off until switched on; its rank is the worn item's rank
         require_once __DIR__ . '/wearables.php';
@@ -462,7 +476,10 @@ function pfd_build(array $src): array
             $pieces[] = $entry($wp['key'], $wp, (int)$wp['rank'], ['on' => (bool)($src['state'][$wp['key']] ?? false), 'new' => !isset($src['state'][$wp['key']])]);
         }
     }
-    if (!empty($src['statp'])) foreach (pfd_stat_pieces() as $key => $sp) {   // stat pieces: owned from the gnome's points in the stat (tier 0 = everyone), off until switched on, like the knacks
+    if (pfd_rw()) foreach (pfd_place_pieces() as $key => $sp) {   // the five regions: a place piece is given by its village; its rank is how far that region is mended
+        if (!isset($src['grants'][$key])) continue;
+        $pieces[] = $entry($key, ['ref' => $sp['place']] + pfd_stat_entry($sp, (int)($src['spts'][$sp['stat']] ?? 10)), pfd_mend_rank((int)($src['mended'][$sp['code']] ?? 0)), ['on' => (bool)($src['state'][$key] ?? false), 'new' => pfd_is_new($src, $key)]);
+    } elseif (!empty($src['statp'])) foreach (pfd_stat_pieces() as $key => $sp) {   // stat pieces: owned from the gnome's points in the stat (tier 0 = everyone), off until switched on, like the knacks
         $own = (int)($src['sbase'][$sp['stat']] ?? 10);
         if ($own < $sp['tier'] || isset($seen[$key])) continue; $seen[$key] = 1;
         $pieces[] = $entry($key, pfd_stat_entry($sp, (int)($src['spts'][$sp['stat']] ?? $own)), 0, ['on' => (bool)($src['state'][$key] ?? false), 'new' => !isset($src['state'][$key])]);
@@ -476,10 +493,12 @@ function pfd_build(array $src): array
         $nm = (string)($q['n'] ?? 'Pal'); $key = 'pal:' . $nm; if (isset($seen[$key])) continue; $seen[$key] = 1;
         $pieces[] = $entry($key, ['k' => $key, 'n' => $nm, 't' => (string)$q['t'], 'v' => (int)$q['v'], 'r' => $q['r'] ?? null, 'tag' => !empty($q['boon']) ? 'boon' : 'pal', 'src' => 'pal', 'ref' => (string)($q['ref'] ?? ''), 'life' => 0], max(1, min(3, (int)($q['rank'] ?? 1))), ['gear' => true, 'on' => true]);
     }
-    $sl = pfd_slots($lvl); $cnt = ['n' => 0, 'kit' => 0, 'belt' => 0, 'pals' => 0, 'hurt' => 0, 'rare' => 0, 'mw' => 0, 'larder' => 0, 'larder_max' => $sl['larder'], 'keeps' => 0, 'keeps_max' => $sl['keeps'], 'src' => ['pal' => 0, 'tool' => 0, 'crop' => 0]];
+    $max = pfd_deck_max($lvl); $notes = [];
+    if (pfd_rw()) $pieces = pfd_fit($pieces, $max, $src['belt'] === null, $notes);
+    $sl = pfd_slots($lvl); $cnt = ['max' => $max, 'n' => 0, 'kit' => 0, 'belt' => 0, 'pals' => 0, 'hurt' => 0, 'rare' => 0, 'mw' => 0, 'larder' => 0, 'larder_max' => $sl['larder'], 'keeps' => 0, 'keeps_max' => $sl['keeps'], 'src' => ['pal' => 0, 'tool' => 0, 'crop' => 0]];
     $capOut = pfd_cap_out($pieces);
     foreach ($pieces as $i => $e) {
-        if (!$e['on']) continue;
+        if (!$e['on'] || $e['out'] !== '') continue;
         if (in_array($e['src'], PFD_LARDER_SRC, true) && ++$cnt['larder'] > $sl['larder']) $pieces[$i]['out'] = 'slots';   // 2.6.989: more crop pieces on than the Larder holds: the extra ones stay out
         if (in_array($e['src'], PFD_KEEP_SRC, true) && ++$cnt['keeps'] > $sl['keeps']) $pieces[$i]['out'] = 'slots';
         if ($e['rank'] === 3) $cnt['rare']++;
@@ -493,7 +512,7 @@ function pfd_build(array $src): array
     $err = pfd_validate($cnt);
     return ['pieces' => $pieces, 'deck' => array_values(array_filter($pieces, fn($e) => $e['on'] && $e['out'] === '')), 'counts' => $cnt, 'err' => $err,
         'starter' => $chosen, 'offer' => pfd_offer_keys($cal, (string)$src['home']), 'kits' => array_map(fn($k) => pfd_offer_keys($cal, (string)$src['home'], $k), PFD_KITS),
-        'belt' => $belt, 'slots' => (int)$src['slots'], 'auto' => !empty($src['auto'])];
+        'belt' => $belt, 'slots' => (int)$src['slots'], 'auto' => !empty($src['auto']), 'notes' => $notes];
 }
 
 /** 2.7.01 (Josh): which pieces (by index) the Rare / Masterwork cap leaves out. Pieces count in list order, except wearables (key w:...) which count LAST, so they never push a belt tool out of the deck. */
@@ -529,6 +548,7 @@ function pfd_fight_entries(array $src): array
     $b = pfd_build($src);
     $kitOk = (int)$b['counts']['kit'] >= PFD_KIT_MIN && (int)$b['counts']['hurt'] >= 1;
     if ($kitOk) return $b['deck'];
+    if (pfd_rw()) return pfd_build(pfd_repair($src)[0])['deck'];
     return pfd_build(['starter' => null, 'state' => []] + $src)['deck'];
 }
 
@@ -541,8 +561,9 @@ function pfd_tiles(array $entries, array $stats, array $typeBonus = [], string $
         if ($k === 'snack' && !$snack) { $deck[] = pf_make_tile('breather', $stats, (int)($typeBonus['heal'] ?? 0), ['src' => 'basic']); continue; }   // nothing to eat: a weak Breather instead of a dead piece
         $b = (int)($typeBonus[$t] ?? 0) + ($calling === 'bloomcaller' && in_array($t, ['charm', 'soothe'], true) ? 2 : 0);
         if ($e['src'] === 'calling') $b += max(0, $ctier - 1) * 2;
-        if ($e['src'] !== 'pal') $b += PFD_RANK_BONUS[(int)$e['rank']] ?? 0;
+        if ($e['src'] !== 'pal' && !(pfd_rw() && defined('PF_RANK_MUL'))) $b += PFD_RANK_BONUS[(int)$e['rank']] ?? 0;
         $over = ['n' => $e['n'], 't' => $t, 'v' => (int)$e['v'], 'r' => $e['r'], 'tag' => (string)$e['tag'], 'src' => $e['src'], 'life' => (int)$e['life'], 'rank' => (int)$e['rank']];
+        if (pfd_rw()) $over['plus'] = $b;   // the rework multiplies by rank; the calling's extra comes on top
         foreach (['col', 'up', 'mod', 'cnt', 'fx', 'fa', 'fb', 'st', 'sm', 'edges', 'ik'] as $f) if (isset($e[$f])) $over[$f] = $e[$f];
         if ($e['tool'] !== '') $over['tool'] = $e['tool'];
         $tile = pf_make_tile($k, $stats, $b, $over);
@@ -630,7 +651,7 @@ function pfd_ensure_content(): void
 {
     if (!pfd_live()) return;
     $shop = (int)q_val("SELECT id FROM shops WHERE slug = 'twigg-s-seed-emporium'");
-    foreach (PFD_BELT_ITEMS as $slug => [$name, $price, $rarity, $desc]) {
+    foreach (pfd_rw() ? [] : PFD_BELT_ITEMS as $slug => [$name, $price, $rarity, $desc]) {
         $id = item_id_by_slug($slug);
         if (!$id) $id = db_insert('items', ['name' => $name, 'slug' => $slug, 'category' => 'supply', 'rarity' => $rarity, 'base_price' => $price, 'description' => $desc, 'edible' => 0, 'effects' => json_encode(['fight_belt' => (int)array_search($slug, array_column(PFD_BELTS, 1), true) + 1]), 'tradable' => 0, 'max_stack' => 1]);
         if ($shop && $id && !q_val('SELECT 1 FROM shop_stock WHERE shop_id = ? AND item_id = ?', [$shop, $id])) {
@@ -654,6 +675,7 @@ function pfd_user(int|array $u): array
 function pfd_belt_tier(int|array $u): int
 {
     $u = pfd_user($u); $tier = 1;
+    if (pfd_rw()) return min(count(PFD_BELTS), 1 + level_count($u, 'belt'));
     foreach (PFD_BELTS as $t => [, $slug, $lv]) {
         if ($slug === null || (int)($u['level'] ?? 1) < $lv) continue;
         if (q_val('SELECT 1 FROM user_items ui JOIN items i ON i.id = ui.item_id WHERE ui.user_id = ? AND i.slug = ? AND ui.qty > 0', [(int)$u['id'], $slug])) $tier = max($tier, $t);
@@ -671,6 +693,7 @@ function pfd_belt_level_need(string $slug): int
 /** How many tools the gnome's belt holds (2, 3 or 4). */
 function pfd_belt_slots(int|array $u): int
 {
+    if (pfd_rw()) return PFD_BELTS[1][0] + level_count(pfd_user($u), 'belt');   // the belt grows with the gnome: 2 tools, then 3, 4 and 5
     return PFD_BELTS[pfd_belt_tier($u)][0];
 }
 
@@ -722,23 +745,26 @@ function pfd_sources(int|array $u): array
     });
     $try(function () use (&$src, $u) { $src['slots'] = pfd_belt_slots($u); });
     $try(function () use (&$src, $u) {   // stat pieces: owned from the gnome's own stat points, numbered from its points now (boosts count)
-        if (!pfd_statpieces_open($u)) return;
+        if (!pfd_statpieces_open($u) && !pfd_rw()) return;
         $src['statp'] = true;
         foreach (array_keys(PFD_STAT_STATS) as $k) { $src['sbase'][$k] = (int)($u['stat_' . $k] ?? 10); $src['spts'][$k] = function_exists('eff_stat') ? eff_stat($u, $k) : $src['sbase'][$k]; }
     });
     $try(function () use (&$src, $u) { $src['pals'] = pfd_pal_pieces($u); });
     $try(function () use (&$src, $uid) {   // crops: a kind is owned once a crop of it was grown; its rank is the best food mastery among them
         require_once __DIR__ . '/food_mastery.php'; $kinds = pfd_crop_kinds();
-        foreach (q('SELECT i.slug, m.eaten + m.grown AS n FROM user_food_mastery m JOIN items i ON i.id = m.item_id WHERE m.user_id = ? AND m.grown > 0', [$uid])->fetchAll() as $r) {
+        $sum = [];
+        foreach (q('SELECT i.slug, m.eaten + m.grown AS n, m.grown AS g FROM user_food_mastery m JOIN items i ON i.id = m.item_id WHERE m.user_id = ? AND m.grown > 0', [$uid])->fetchAll() as $r) {
             $kind = $kinds[(string)$r['slug']] ?? ''; if ($kind === '' || !isset(pfd_catalog()['c:' . $kind])) continue;
+            $sum[$kind] = ($sum[$kind] ?? 0) + (int)$r['g'];
             $src['crops'][$kind] = max((int)($src['crops'][$kind] ?? 1), max(1, min(4, food_mastery_tier((int)$r['n']))));
         }
+        if (pfd_rw()) $src['crops'] = array_map('pfd_harvest_rank', $sum);   // how many of that kind were harvested, all crops together
     });
     $try(function () use (&$src, $uid) {   // 2.6.990 legendary crops: the piece of a treasure crop is yours after PFD_LEGEND_HARVESTS harvests; its rank is your mastery of that crop
         require_once __DIR__ . '/food_mastery.php';
         foreach (q('SELECT i.slug, m.eaten + m.grown AS n, m.grown AS g FROM user_food_mastery m JOIN items i ON i.id = m.item_id WHERE m.user_id = ? AND m.grown >= ?', [$uid, PFD_LEGEND_HARVESTS])->fetchAll() as $r) {
             if (!isset(pfd_catalog()['g:' . $r['slug']])) continue;
-            $src['legends'][(string)$r['slug']] = max(1, min(4, food_mastery_tier((int)$r['n'])));
+            $src['legends'][(string)$r['slug']] = pfd_rw() ? pfd_harvest_rank((int)$r['g']) : max(1, min(4, food_mastery_tier((int)$r['n'])));
         }
     });
     $try(function () use (&$src, $uid) {   // crafts: a category is owned once something in it was made; rank 1 + its category mastery
@@ -747,7 +773,11 @@ function pfd_sources(int|array $u): array
             if (isset(pfd_catalog()['k:' . $r['c']])) $src['crafts'][(string)$r['c']] = max(1, min(4, 1 + craft_mastery_tier_of((int)$r['n'], $marks)));
         }
     });
-    $try(function () use (&$src, $uid) {   // regions: a region is owned once its Gardening Guide was read; the rank grows with the number of guides (1, 3, 7, 12)
+    if (pfd_rw()) $try(function () use (&$src, $uid) {   // the five regions: its two pieces are given when the Great Repair is done; rank = its Mended %
+        $src['grants'] = pfd_grants($uid);
+        foreach (R5 as $code) { $src['mended'][$code] = mend_region_pct($uid, $code); if (isset($src['grants']['r:' . $code])) $src['regions'][$code] = pfd_mend_rank($src['mended'][$code]); }
+    });
+    else $try(function () use (&$src, $uid) {   // regions: a region is owned once its Gardening Guide was read; the rank grows with the number of guides (1, 3, 7, 12)
         $codes = [];
         foreach (q('SELECT guide_key FROM user_guides WHERE user_id = ?', [$uid])->fetchAll(PDO::FETCH_COLUMN) as $k) if (str_starts_with((string)$k, 'region:')) $codes[] = strtoupper(substr((string)$k, 7));
         $n = count(array_unique($codes)); $rank = $n >= 12 ? 4 : ($n >= 7 ? 3 : ($n >= 3 ? 2 : 1));
@@ -757,9 +787,10 @@ function pfd_sources(int|array $u): array
     if (!pfd_ensure()) return $src;
     $row = q_one('SELECT * FROM pf_decks WHERE user_id = ?', [$uid]);
     $src['auto'] = !empty($row['auto_use']);
-    $rows = q('SELECT piece_key, starter, active FROM pf_deck_pieces WHERE user_id = ? ORDER BY pos, piece_key', [$uid])->fetchAll();
+    $rows = q('SELECT piece_key, starter, active, pos FROM pf_deck_pieces WHERE user_id = ? ORDER BY pos, piece_key', [$uid])->fetchAll();
     if (!empty($row['starter'])) { $src['starter'] = []; foreach ($rows as $r) if ((int)$r['starter'] === 1) $src['starter'][] = (string)$r['piece_key']; }
     foreach ($rows as $r) $src['state'][(string)$r['piece_key']] = (int)$r['active'] === 1;
+    foreach ($rows as $r) if ((int)$r['pos'] === PFD_POS_SEEN) $src['seen'][(string)$r['piece_key']] = true;
     if (!empty($row['belt_set'])) $src['belt'] = array_map('strval', q('SELECT tool_type FROM pf_belts WHERE user_id = ? ORDER BY slot', [$uid])->fetchAll(PDO::FETCH_COLUMN));
     foreach (q('SELECT tool_type, wear FROM pf_tool_wear WHERE user_id = ?', [$uid])->fetchAll() as $r) $src['wear'][(string)$r['tool_type']] = (int)$r['wear'];
     return $src;
@@ -769,7 +800,9 @@ function pfd_sources(int|array $u): array
 function pfd_deck(int|array $u): array
 {
     $u = pfd_user($u);
+    if (pfd_rw()) $lines = pfd_tidy($u);
     $b = pfd_build(pfd_sources($u));
+    if (!empty($lines)) $b['notes'] = array_merge($lines, $b['notes']);
     $b['locked'] = pfd_locked((int)$u['id']); $b['belt_tier'] = pfd_belt_tier($u);
     return $b;
 }
@@ -868,9 +901,10 @@ function pfd_toggle(int|array $u, string $key, ?bool $on = null): ?string
     $on ??= !$e['on'];
     if ($on === $e['on']) return null;
     $src['state'][$key] = $on; $nb = pfd_build($src);
+    if ($on && count($nb['notes']) > count($b['notes'])) return 'Your deck holds ' . $b['counts']['max'] . ' pieces. Take one out first.';
     if ($nb['err'] !== null && ($b['err'] === null || !$on)) return $nb['err'];   // a deck that was already illegal may still be mended by adding
     pfd_row($uid);
-    if (q_val('SELECT 1 FROM pf_deck_pieces WHERE user_id = ? AND piece_key = ?', [$uid, $key])) q('UPDATE pf_deck_pieces SET active = ? WHERE user_id = ? AND piece_key = ?', [$on ? 1 : 0, $uid, $key]);
+    if (q_val('SELECT 1 FROM pf_deck_pieces WHERE user_id = ? AND piece_key = ?', [$uid, $key])) q('UPDATE pf_deck_pieces SET active = ?, pos = CASE WHEN pos = ' . PFD_POS_SEEN . ' THEN 100 ELSE pos END WHERE user_id = ? AND piece_key = ?', [$on ? 1 : 0, $uid, $key]);
     else q('INSERT INTO pf_deck_pieces (user_id, piece_key, starter, active, pos) VALUES (?, ?, 0, ?, 100)', [$uid, $key, $on ? 1 : 0]);
     return null;
 }
@@ -903,6 +937,7 @@ function pfd_equip_tool(int|array $u, string $type, ?int $slot = null): ?string
     $u = pfd_user($u); $uid = (int)$u['id'];
     if ($why = pfd_guard($u)) return $why;
     $src = pfd_sources($u); $slots = (int)$src['slots'];
+    if (pfd_rw() && $slot === null && ($c = pfd_build($src)['counts'])['n'] - ($src['belt'] === null ? $c['belt'] : 0) >= $c['max']) return 'Your deck is full (' . $c['max'] . ' pieces). Take a piece out first.';
     if (!isset(pfd_catalog()['t:' . $type])) return 'That is not a fight tool.';
     if ((int)($src['tools'][$type] ?? 0) < 1) return 'You do not have that tool.';
     if (pfd_dur_max((int)$src['tools'][$type]) <= (int)($src['wear'][$type] ?? 0)) return 'That tool is worn out. Fix it with a Tool Repair Kit first.';
@@ -1020,6 +1055,7 @@ function pfd_exp_region(array $exp): string
 /** The fight hookup: the player's tiles for a v1 fight (the deck as it stands now; from here on it is locked). */
 function pfd_start_fight(array $u, array $stats, array $typeBonus, bool $canSnack): array
 {
+    if (pfd_rw()) pfd_tidy($u);
     $src = pfd_sources($u);
     return pfd_tiles(pfd_fight_entries($src), $stats, $typeBonus, (string)$src['calling'], (int)$src['ctier'], $canSnack);
 }
@@ -1071,4 +1107,334 @@ function pfd_post(array $u, string $do, array $in): array
     };
     $ok = ['pfd_starter' => 'Puzzle box packed.', 'pfd_toggle' => 'Deck changed.', 'pfd_swap' => 'Pieces swapped.', 'pfd_equip' => 'Tool on your belt.', 'pfd_unequip' => 'Tool off your belt.', 'pfd_remove' => 'Removed from your belt.', 'pfd_auto' => 'Saved.', 'pfd_quick' => 'Saved.', 'pfd_fix' => 'Tool fixed.'];
     return [$err === null, $err ?? ($ok[$do] ?? 'Done.')];
+}
+
+// ================================================================= Part 3: the five regions (rework)
+//
+// Creatures: data/pf5_roster.txt (88 + 5 guardians), pf5_family.txt (3 pieces a family), pf5_aoe.txt (area attacks). A deck is 6 pieces (a boss 8).
+// Pieces: crops, crafts, tools, knacks and callings are owned by what the gnome has done; place, region and trophy pieces are GIVEN (table pf_grants, pfd_grant).
+// Gates by level ask level_has() / level_count() for: knack:KEY, knack2:KEY, knack2:all, belt, larder, keepsake, deck.
+
+const PFD_POS_SEEN = 101;          // pf_deck_pieces.pos of a piece that came while the deck was full: off, and still marked New
+const PFD_DECK_BASE = 10;          // pieces a deck holds before the first 'deck' level; +2 for each
+const PFD_SECOND = ['brace', 'jab', 'pierce', 'soothe'];   // starter pieces with a rank II level of their own (knack2:KEY); knack2:all lifts the rest
+const PFD_HARVEST_MARKS = [25, 75, 200];   // harvests for rank II, III, IV of a crop or legend piece
+const PFD_TROPHY_STEPS = [1, 3, 6];        // different creatures of a family calmed for its three trophies
+const PFD_GRANTS_SQL = "CREATE TABLE IF NOT EXISTS pf_grants (user_id INTEGER NOT NULL, piece_key VARCHAR(64) NOT NULL, src VARCHAR(24) NOT NULL DEFAULT '', PRIMARY KEY (user_id, piece_key))";   // also 'calm:SLUG' = that creature was calmed
+
+/** Is this the game of the five regions? (A test or sim without a database sets $GLOBALS['PFD_RW'].) */
+function pfd_rw(): bool
+{
+    $on = $GLOBALS['PFD_RW'] ?? (function_exists('setting') && function_exists('rw_on') && rw_on());
+    if ($on) require_once __DIR__ . '/levels.php';
+    return $on;
+}
+
+// ----------------------------------------------------------------- creatures
+
+/** data/pf5_roster.txt: slug => ['slug', 'region', 'level', 'lands', 'class', 'trait', 'ai', 'own' (piece names, [] = all), 'phase2' (trait of a guardian's second phase)]. */
+function pfd_roster(): array
+{
+    static $R = null;
+    if ($R !== null) return $R;
+    $R = [];
+    foreach (pf_data_lines('pf5_roster.txt') as $c) {
+        if (count($c) < 8) continue;
+        $R[$c[0]] = ['slug' => $c[0], 'region' => $c[1], 'level' => (int)$c[2], 'lands' => $c[3], 'class' => $c[4], 'trait' => $c[5] === '-' ? '' : $c[5], 'ai' => $c[6],
+            'own' => $c[7] === '*' ? [] : explode('+', $c[7]), 'phase2' => (string)($c[8] ?? '')];
+    }
+    return $R;
+}
+
+/** data/pf5_family.txt: class => ['n' => family name, 'P' => [piece x3]]. */
+function pfd_families(): array
+{
+    static $F = null;
+    if ($F !== null) return $F;
+    $F = [];
+    foreach (pf_data_lines('pf5_family.txt') as $c) if (count($c) >= 7) { $F[$c[0]]['n'] = $c[1]; $F[$c[0]]['P'][] = pfd_foe_cells(array_slice($c, 2)); }
+    return $F;
+}
+
+/** A boss's area attack [shape, effect, share, name] (data/pf5_aoe.txt), or null for a creature without one. */
+function pfd_aoe(string $slug): ?array
+{
+    static $A = null;
+    if ($A === null) { $A = []; foreach (pf_data_lines('pf5_aoe.txt') as $c) if (count($c) >= 5) $A[$c[0]] = [$c[1], $c[2], (float)$c[3], $c[4]]; }
+    return $A[$slug] ?? null;
+}
+
+/**
+ * The 6 pieces of a creature of the roster: 3 of its family, 2 of its own, 1 of its region (its Hurt one when it has fewer than 3 Hurt). A boss: 3 + all 4 of its own + 1.
+ * Same shape as pfd_foe_pieces, plus 'm': the piece's multiplier (the engine makes its number from level and size: pf_foe_value).
+ */
+function pfd_foe_six(array $c): array
+{
+    $slug = (string)$c['slug']; $x = pfd_roster()[$slug]; $cl = pfd_class($c); $v = pfd_foe_v($c);
+    $uni = pfd_uniques()[$slug] ?? ['P' => []]; $own = $uni['P'];
+    if ($x['own']) $own = array_values(array_filter($own, fn($p) => in_array($p['n'], $x['own'], true)));
+    $q = [];
+    foreach (pfd_families()[$cl]['P'] as $p) $q[] = ['base', $p];
+    foreach ($own as $p) $q[] = ['uni', $p];
+    $hurt = count(array_filter($q, fn($p) => $p[1]['t'] === 'hurt'));
+    $q[] = ['reg', pfd_region_pieces()[$x['region']][$hurt < 3 ? 'hurt' : 'other']];
+    $lean = pfd_foe_lean($c); $out = []; $n = [];
+    foreach ($q as $i => [$layer, $p]) {
+        $n[$layer] = ($n[$layer] ?? -1) + 1;
+        $out[] = ['k' => 'f:' . ['base' => 'b', 'reg' => 'g', 'uni' => 'u'][$layer] . $n[$layer], 'n' => $p['n'], 't' => $p['t'], 'v' => max(1, (int)pf_round($p['m'] * $v)), 'mul' => $p['m'], 'r' => $p['r'], 'tag' => $p['tag'], 'life' => $p['life'],
+            'ik' => $layer === 'uni' ? pfd_piece_icon_key($slug, $p['n']) : '', 'col' => $i % 5 < 3 ? $lean : (PF_HOLE[$p['t']] ?? 'body'), 'layer' => $layer];
+    }
+    return $out;
+}
+
+// ----------------------------------------------------------------- the player's pieces (pure)
+
+/** data/pf5_place_pieces.txt over pf_stat_pieces.txt: key => the stat piece with its village's name for it, plus 'place' (village slug) and 'code' (region). */
+function pfd_place_pieces(): array
+{
+    static $P = null;
+    if ($P !== null) return $P;
+    $P = [];
+    foreach (pf_data_lines('pf5_place_pieces.txt') as [$key, $place, $name]) {
+        $p = pfd_stat_pieces()[$key] ?? null;
+        if ($p) $P[$key] = ['n' => $name, 'text' => str_replace($p['n'], $name, $p['text']), 'place' => $place, 'code' => strtoupper(explode('-', $place)[1])] + $p;
+    }
+    return $P;
+}
+
+function pfd_deck_max(int $level): int { return pfd_rw() ? PFD_DECK_BASE + 2 * level_count(['level' => $level], 'deck') : 999; }
+
+/** Rank of a place or region piece from its region's Mended %. */
+function pfd_mend_rank(int $pct): int { return max(1, min(4, intdiv($pct, 25))); }
+
+/** Rank of a crop piece from the harvests. */
+function pfd_harvest_rank(int $n): int { return 1 + count(array_filter(PFD_HARVEST_MARKS, fn($m) => $n >= $m)); }
+
+/** Has this starter or knack piece grown to rank II with the gnome's level? */
+function pfd_second(array $p, int $level): bool
+{
+    $u = ['level' => $level];
+    if (!in_array($p['src'], ['basic', 'knack'], true)) return false;
+    return (in_array($p['k'], PFD_SECOND, true) && level_has($u, 'knack2:' . $p['k'])) || (in_array($p['k'], array_merge(PFD_CORE, PFD_STARTER_FIXED), true) && level_has($u, 'knack2:all'));
+}
+
+/** Not switched on or off by the gnome yet: marked New. */
+function pfd_is_new(array $src, string $key, ?array $p = null): bool
+{
+    if (pfd_rw() && ($p['src'] ?? '') === 'basic') return false;
+    return !isset($src['state'][$key]) || isset($src['seen'][$key]);
+}
+
+/**
+ * Make the pieces that are on fit the deck: pals first, then the kit in its order, then the belt. What does not fit gets out = 'full'. Past 3 Rare or 1 Masterwork a piece plays at the best rank that is
+ * free ('held' = its real rank): a piece never leaves the deck because it grew. $autoBelt = the gnome never chose tools: they only fill free room, without a word. $notes gets a line for what stays out.
+ */
+function pfd_fit(array $pieces, int $max, bool $autoBelt, array &$notes): array
+{
+    $on = array_keys(array_filter($pieces, fn($p) => $p['on']));
+    $turn = fn(int $i): int => $pieces[$i]['src'] === 'pal' ? 0 : ($pieces[$i]['src'] === 'tool' ? 2 : 1);
+    usort($on, fn($a, $b) => ($turn($a) <=> $turn($b)) ?: ($a <=> $b));
+    $n = $rare = $mw = 0;
+    foreach ($on as $i) {
+        if (++$n > $max) {
+            if ($autoBelt && $pieces[$i]['src'] === 'tool') { $pieces[$i]['on'] = false; continue; }
+            $pieces[$i]['out'] = 'full'; $notes[] = $pieces[$i]['n'] . ' waits beside the box: your deck holds ' . $max . ' pieces.';
+            continue;
+        }
+        $rank = (int)$pieces[$i]['rank'];
+        if ($rank === 4 && ++$mw > PFD_MW_CAP) $rank = 3;
+        if ($rank === 3 && ++$rare > PFD_RARE_CAP) $rank = 2;
+        if ($rank !== (int)$pieces[$i]['rank']) $pieces[$i] = ['rank' => $rank, 'held' => (int)$pieces[$i]['rank']] + $pieces[$i];
+    }
+    return $pieces;
+}
+
+/** A deck that is too small, or has no Hurt piece, gets starter pieces back until it is legal. Returns [sources, names of the pieces that came back]. */
+function pfd_repair(array $src): array
+{
+    $back = [];
+    foreach (array_merge(['swing'], PFD_CORE, PFD_STARTER_FIXED) as $k) {
+        $c = pfd_build($src)['counts'];
+        if ($c['kit'] >= PFD_KIT_MIN && $c['hurt'] >= 1) break;
+        if (($src['state'][$k] ?? true) || ($src['starter'] !== null && !in_array($k, $src['starter'], true))) continue;
+        $src['state'][$k] = true; $back[$k] = pfd_piece($k)['n'];
+    }
+    return [$src, $back];
+}
+
+/** Every piece the gnome can have in the five regions, box order: key => the catalogue row (place pieces: the stat piece under its place's name, src 'stat'). Clothes and pals are not listed: they are what is worn and who comes along. */
+function pfd_all_pieces(): array
+{
+    $out = array_filter(pfd_catalog(), fn($p) => $p['k'] !== 'breather');
+    foreach (pfd_place_pieces() as $k => $p) $out[$k] = ['src' => 'stat', 'ref' => $p['place'], 'blurb' => $p['text']] + $p;
+    return $out;
+}
+
+/** The family name of a trophy ref ('critter' => 'Swarm'). */
+function pfd_family_name(string $kind): string
+{
+    foreach (pfd_families() as $class => $f) if (str_starts_with(strtolower($class), $kind)) return $f['n'];
+    return ucfirst($kind);
+}
+
+// ----------------------------------------------------------------- where a piece comes from, and getting it
+
+/** One true line on how a piece is earned (the greyed pieces of the box show it). '' for a key the game does not have. */
+function pfd_where(string $key): string
+{
+    if (str_starts_with($key, 'w:')) return 'Wear it: My Gnome, Wearing.';
+    if (str_starts_with($key, 'pal:')) return 'Take that pal along on your walk.';
+    if ($p = pfd_place_pieces()[$key] ?? null) return 'Bring everyone home in ' . (q_val('SELECT name FROM locations WHERE slug = ?', [$p['place']]) ?: 'its village') . '.';
+    if (!$p = pfd_piece($key)) return '';
+    $ref = $p['ref'];
+    switch ($p['src']) {
+        case 'basic': return 'Yours from the start.';
+        case 'knack': return (int)$ref <= 1 ? 'Yours from the start.' : 'You learn it at level ' . (int)$ref . '.';
+        case 'calling': [$c, $t] = explode(':', $ref . ':1'); return ((int)$t > 1 ? 'The Master chapter' : 'The first gift') . ' of the ' . ucfirst($c) . ' calling.';
+        case 'tool': require_once __DIR__ . '/tools.php'; return 'Put a ' . strtolower(TOOL_TYPES[$ref][0]) . ' tool on your fight belt.';
+        case 'crop': return ['vegetable' => 'Harvest a vegetable', 'tuber' => 'Harvest a root or tuber', 'legume' => 'Harvest a bean or pea', 'grain' => 'Harvest a grain', 'fruit' => 'Harvest a soft fruit', 'tree' => 'Harvest a fruit tree',
+            'nut' => 'Harvest a nut tree', 'herb' => 'Harvest a herb', 'spice' => 'Harvest a spice'][$ref] . ' once.';
+        case 'legend': return 'Harvest ' . strtolower((string)(q_val('SELECT name FROM items WHERE slug = ?', [$ref]) ?: str_replace('-', ' ', $ref))) . ' ' . PFD_LEGEND_HARVESTS . ' times.';
+        case 'craft': require_once __DIR__ . '/crafting.php'; return 'Make something at the workshop: ' . strtolower(CRAFT_CATEGORIES[$ref][0]) . '.';
+        case 'region': return 'Finish the Great Repair: ' . R5_GREAT[$ref] . '.';
+        case 'trophy': [$kind, $n] = explode(':', $ref);
+            if ($kind === 'boss') return 'Win against the ' . q_val('SELECT name FROM creatures WHERE slug = ?', [R5_BOSS[$n]]) . ' in its lair.';
+            return 'Calm ' . ((int)$n === 1 ? 'one ' . pfd_family_name($kind) . ' creature.' : $n . ' different ' . pfd_family_name($kind) . ' creatures.');
+    }
+    return '';
+}
+
+/** Everything given to this gnome: piece key => true. */
+function pfd_grants(int $uid): array
+{
+    static $made = false;
+    if (!$made) { db()->exec(PFD_GRANTS_SQL); $made = true; }
+    return array_fill_keys(q('SELECT piece_key FROM pf_grants WHERE user_id = ?', [$uid])->fetchAll(PDO::FETCH_COLUMN), true);
+}
+
+/** Give a piece (place, region or trophy) and pack it when there is room. False when it is no such piece or already owned. $src = where from: mend, fight, stall ... */
+function pfd_grant(int $uid, string $pieceId, string $src): bool
+{
+    if (!isset(pfd_place_pieces()[$pieceId]) && !in_array(pfd_catalog()[$pieceId]['src'] ?? '', ['region', 'trophy'], true)) return false;
+    if (!pfd_ensure() || isset(pfd_grants($uid)[$pieceId])) return false;
+    q('INSERT INTO pf_grants (user_id, piece_key, src) VALUES (?, ?, ?)', [$uid, $pieceId, $src]);
+    if (!pfd_locked($uid)) pfd_pack_new($uid);
+    return true;
+}
+
+/** Each new piece is looked at once: in it goes while there is room (deck, Larder, Keepsakes), else it waits on the shelf, still marked New. */
+function pfd_pack_new(int|array $u): void
+{
+    $u = pfd_user($u); $uid = (int)$u['id'];
+    foreach (pfd_build(pfd_sources($u))['pieces'] as $p) {
+        if ($p['gear'] || empty($p['new'])) continue;
+        $src = pfd_sources($u);
+        if (isset($src['state'][$p['key']])) continue;   // looked at before
+        $had = count(pfd_build($src)['notes']); $src['state'][$p['key']] = true; $b = pfd_build($src);
+        $fits = $b['err'] === null && count($b['notes']) === $had;
+        pfd_row($uid);
+        q('INSERT INTO pf_deck_pieces (user_id, piece_key, starter, active, pos) VALUES (?, ?, 0, ?, ?)', [$uid, $p['key'], $fits ? 1 : 0, $fits ? 100 : PFD_POS_SEEN]);
+    }
+}
+
+/** Before a deck is shown or fought with: the starter box is there, new pieces are packed, a deck that is not legal is put right. Returns the lines that say so. */
+function pfd_tidy(array $u): array
+{
+    $uid = (int)$u['id'];
+    if (!pfd_ensure() || pfd_locked($uid) || !pfd_ensure_starter($u)) return [];
+    pfd_pack_new($u);
+    [, $back] = pfd_repair(pfd_sources($u));
+    foreach ($back as $k => $name) q('UPDATE pf_deck_pieces SET active = 1 WHERE user_id = ? AND piece_key = ?', [$uid, $k]);
+    return $back ? ['Your deck was too thin for a fight. Back in: ' . implode(', ', $back) . '.'] : [];
+}
+
+// ----------------------------------------------------------------- trophies
+
+/** The kind ('critter' ...) of a creature of the roster, or ''. */
+function pfd_trophy_kind(array $c): string
+{
+    $class = pfd_roster()[(string)($c['slug'] ?? '')]['class'] ?? '';
+    foreach (array_keys(PFD_COUNTER_CLASSES) as $k) if (str_starts_with(strtolower($class), $k)) return $k;
+    return '';
+}
+
+/** Different creatures of a kind this gnome has calmed. */
+function pfd_calmed(int $uid, string $kind): int
+{
+    $n = 0;
+    foreach (array_keys(pfd_grants($uid)) as $k) if (str_starts_with($k, 'calm:') && pfd_trophy_kind(['slug' => substr($k, 5)]) === $kind) $n++;
+    return $n;
+}
+
+/**
+ * What calming this creature is worth to the trophies: ['family' => 'Swarm', 'have' => 2, 'need' => 3, 'piece' => key, 'name' => piece name, 'line' => 'Swarm 2 of 3'].
+ * null when it was calmed before, when the family's three trophies are won, or for a creature that is not in the five regions.
+ */
+function pfd_trophy_note(int $uid, array $creature): ?array
+{
+    $kind = pfd_trophy_kind($creature);
+    if ($kind === '' || isset(pfd_grants($uid)['calm:' . $creature['slug']])) return null;
+    return pfd_trophy_state($kind, pfd_calmed($uid, $kind));
+}
+
+function pfd_trophy_state(string $kind, int $have): ?array
+{
+    foreach (PFD_TROPHY_STEPS as $need) if ($have < $need) {
+        $key = 'y:' . $kind . ':' . $need; $fam = pfd_family_name($kind);
+        return ['family' => $fam, 'have' => $have, 'need' => $need, 'piece' => $key, 'name' => pfd_catalog()[$key]['n'], 'line' => $fam . ' ' . $have . ' of ' . $need];
+    }
+    return null;
+}
+
+/** Give a piece and say so as a row ['piece', key, line] (the row shape of the mend unlocks), or null. */
+function pfd_grant_row(int $uid, string $key, string $src): ?array
+{
+    if (!pfd_grant($uid, $key, $src)) return null;
+    return ['piece', $key, 'New puzzle piece: ' . (pfd_place_pieces()[$key] ?? pfd_catalog()[$key])['n']];
+}
+
+// ----------------------------------------------------------------- hooks
+
+/** A won fight: 'pieces' => [['piece', key, line], ...] and 'trophy' => the family's state after it (pfd_trophy_note's shape), for the result card. */
+function rwh_fight_won__pfdeck(array $value, int $uid, array $creature, bool $calmed): array
+{
+    $rows = []; $slug = (string)$creature['slug']; $kind = pfd_trophy_kind($creature);
+    if (($code = array_search($slug, R5_BOSS, true)) !== false) $rows[] = pfd_grant_row($uid, 'y:boss:' . $code, 'fight');
+    if ($calmed && $kind !== '' && !isset(pfd_grants($uid)['calm:' . $slug])) {
+        q('INSERT INTO pf_grants (user_id, piece_key, src) VALUES (?, ?, ?)', [$uid, 'calm:' . $slug, 'fight']);
+        $have = pfd_calmed($uid, $kind);
+        foreach (PFD_TROPHY_STEPS as $n) if ($have >= $n) $rows[] = pfd_grant_row($uid, 'y:' . $kind . ':' . $n, 'fight');
+        $value['trophy'] = pfd_trophy_state($kind, $have);
+    }
+    $value['pieces'] = array_merge($value['pieces'] ?? [], array_values(array_filter($rows)));
+    return $value;
+}
+
+/** A mending step is done: a village brought home gives its place piece, a finished Great Repair the two pieces of the region. */
+function rwh_mend_step__pfdeck(array $value, int $uid, array $loc, string $key): array
+{
+    $place = mend_place($loc); $keys = [];
+    if (($place['kind'] ?? '') === 'village' && $key === 'home') $keys = array_keys(array_filter(pfd_place_pieces(), fn($p) => $p['place'] === $loc['slug']));
+    if (($place['kind'] ?? '') === 'great' && mend_lamp_lit($uid, $place['code'])) $keys = ['r:' . $place['code'], 'r:' . $place['code'] . ':2'];
+    foreach ($keys as $k) if ($row = pfd_grant_row($uid, $k, 'mend')) $value[] = $row;
+    return $value;
+}
+
+/** The fight page's hand: each piece's source as 'src' => ['kind', 'icon' (assets/img/...), 'where']. */
+function rwh_pf_view__pfdeck(array $v, array $s): array
+{
+    require_once __DIR__ . '/pfdeck_view.php';
+    foreach ($v['hand'] ?? [] as $i => $t) {
+        $kind = (string)($s['me']['hand'][$i]['src'] ?? 'basic'); $k = (string)($s['me']['hand'][$i]['k'] ?? '');
+        $v['hand'][$i]['src'] = ['kind' => $kind, 'icon' => PFV_SRC_META[pfv_src_group($kind)][1], 'where' => pfd_where($k)];
+    }
+    return $v;
+}
+
+/** Once, on the first page of a new save: the gnome's starter box is packed. */
+function rwh_boot__pfdeck(mixed $value): mixed
+{
+    $uid = (int)setting('app_player_id');
+    if ($uid && setting('pfd_starter_packed') !== '1' && pfd_ensure_starter($uid)) set_setting('pfd_starter_packed', '1');
+    return $value;
 }

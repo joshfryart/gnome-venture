@@ -66,7 +66,7 @@ foreach (pf_data_lines('pf_pieces.txt') as $r) {
     if ($tag !== '-' && $tag !== 'snack' && !isset(PF_TAGS_V1[$tag])) $err[] = "$k: tag $tag";   // PF_TAGS_V1 also holds keep, plenty and simmer (2.6.990)
     if ($life !== '-' && ((int)$life < PFB_LIFE_MIN || (int)$life > PFB_LIFE_MAX)) $err[] = "$k: life $life";
     if ($rar !== 'src' && !in_array($rar, ['0', '1', '2', '3', '4'], true)) $err[] = "$k: rarity $rar";
-    if (in_array($src, ['tool', 'crop', 'craft', 'region', 'legend'], true) && $k !== ['tool' => 't:', 'crop' => 'c:', 'craft' => 'k:', 'region' => 'r:', 'legend' => 'g:'][$src] . $ref) $err[] = "$k: key does not match its source and ref";
+    if (in_array($src, ['tool', 'crop', 'craft', 'region', 'legend'], true) && $k !== ['tool' => 't:', 'crop' => 'c:', 'craft' => 'k:', 'region' => 'r:', 'legend' => 'g:'][$src] . $ref && $k !== 'r:' . $ref . ':2') $err[] = "$k: key does not match its source and ref";
 }
 chk('pf_pieces.txt: every row is well formed (source, type, value, knob / edges, tag, life 2-4, rarity)', !$err, $err);
 // no orphan sources: every ref names something the game has, and every tool type, crop kind, craft category and region has its piece
@@ -79,9 +79,8 @@ $s2 = fn(string $src) => (function (array $a) { sort($a); return $a; })($bySrc[$
 chk('tools: one piece per tool type, no orphan (' . count($toolTypes) . ' types)', $s2('tool') === $toolTypes && count($toolTypes) >= 18, [$s2('tool'), $toolTypes]);
 chk('crops: one piece per crop kind, no orphan (9 kinds)', $s2('crop') === $kinds && count($kinds) === 9, [$s2('crop'), $kinds]);
 chk('crafts: one piece per recipe category, no orphan (' . count($craftCats) . ')', $s2('craft') === $craftCats && count($craftCats) >= 6, [$s2('craft'), $craftCats]);
-chk('regions: one piece per region, no orphan (14)', $s2('region') === $codes && count($codes) === 14, [$s2('region'), $codes]);
+chk('regions: two pieces for each of the five kept regions', array_count_values($s2('region')) == array_fill_keys(['CA', 'CB', 'NA', 'NWE', 'SA'], 2), $s2('region'));
 chk('calling pieces: one per calling, as PF_CALLING_TILE', array_map(fn($k) => $C[$k]['ref'] ?? '', PF_CALLING_TILE) === array_combine(array_keys(PF_CALLING_TILE), array_keys(PF_CALLING_TILE)));
-chk('knacks unlock at the levels pf_unlocks gives (old tile library knacks; a counter knack, ref LEVEL:CLASS, is a deck-model piece)', (function () use ($C) { foreach ($C as $k => $p) if ($p['src'] === 'knack' && !str_contains($p['ref'], ':')) { $at = (int)$p['ref']; if ($at < 2 || in_array($k, pf_unlocks($at - 1), true) || !in_array($k, pf_unlocks($at), true)) return false; } return true; })());
 chk('the starter offer and the kits name real pieces; every kit is a legal starter for every calling', (function () {
     foreach (array_merge([''], array_keys(PF_CALLING_TILE)) as $cal) foreach (['NA', 'OC', 'XX'] as $home) {
         foreach (pfd_offer_keys($cal, $home) as $k) if (!pfd_piece($k)) return false;
@@ -94,14 +93,14 @@ $cnt = array_filter($C, fn($p) => $p['src'] === 'knack' && str_contains($p['ref'
 $cls = array_map(fn($p) => explode(':', $p['ref'])[1], $cnt); $cls2 = array_values($cls); sort($cls2);
 chk('counter pieces: exactly one per class rule (critter, bird, beast, water, plant, reptile = PFD_COUNTER_CLASSES)', count($cnt) === 6 && $cls2 === ['beast', 'bird', 'critter', 'plant', 'reptile', 'water'] && defined('PFD_COUNTER_CLASSES') && array_keys(PFD_COUNTER_CLASSES) === ['critter', 'bird', 'beast', 'water', 'plant', 'reptile'], $cls);
 $base = ['hurt' => 4, 'guard' => 4, 'heal' => 3, 'charm' => 4, 'item' => 5, 'trick' => 3, 'soothe' => 2]; $tcost = ['' => 0, 'quick' => 1, 'pierce' => 1, 'hold' => 1, 'poison' => 2, 'trip' => 2, 'bash' => 2, 'evade' => 2, 'mend' => 2, 'thorns' => 2, 'heavy' => -2];
-chk('counter pieces sit on the curve: type base minus tag cost, rarity 0, a level 2-30 knack', !array_filter($cnt, fn($p) => !isset($tcost[$p['tag']]) || $p['v'] !== $base[$p['t']] - $tcost[$p['tag']] || $p['rar'] !== 0 || (int)$p['ref'] < 2 || (int)$p['ref'] > 30), array_map(fn($p) => [$p['t'], $p['tag'], $p['v']], $cnt));
+chk('counter pieces sit on the curve: type base minus tag cost, rarity 0, a level 2-55 knack', !array_filter($cnt, fn($p) => !isset($tcost[$p['tag']]) || $p['v'] !== $base[$p['t']] - $tcost[$p['tag']] || $p['rar'] !== 0 || (int)$p['ref'] < 2 || (int)$p['ref'] > 55), array_map(fn($p) => [$p['t'], $p['tag'], $p['v']], $cnt));
 chk('counter pieces stay out of the old tile library (pf_tiles) and pf_unlocks', !array_intersect_key(pf_tiles(), $cnt) && !array_intersect(array_keys($cnt), pf_unlocks(99)));
 chk('pfd_counter_of names the class of a counter piece, and null for any other piece', (function () use ($cnt) { foreach ($cnt as $k => $p) if (pfd_counter_of($p) !== explode(':', $p['ref'])[1]) return false; return pfd_counter_of(pfd_piece('jab')) === null && pfd_counter_of(pfd_piece('k:garden')) === null; })());
-$srcC = pfd_sources_blank(30, 'thornblade'); $bC = pfd_build($srcC); $byC = array_column($bC['pieces'], null, 'key');
-chk('a level 30 gnome owns all six; they arrive switched off (the tuner\'s and the bots\' decks do not change)', !array_diff(array_keys($cnt), array_keys($byC)) && !array_filter(array_keys($cnt), fn($k) => $byC[$k]['on']) && !array_intersect(array_keys($cnt), array_column($bC['deck'], 'key')));
+$srcC = pfd_sources_blank(55, 'thornblade'); $bC = pfd_build($srcC); $byC = array_column($bC['pieces'], null, 'key');
+chk('a level 55 gnome owns all six; they arrive switched off (the tuner\'s and the bots\' decks do not change)', !array_diff(array_keys($cnt), array_keys($byC)) && !array_filter(array_keys($cnt), fn($k) => $byC[$k]['on']) && !array_intersect(array_keys($cnt), array_column($bC['deck'], 'key')));
 $lo = min(array_map(fn($p) => (int)$p['ref'], $cnt)); $bL = array_column(pfd_build(pfd_sources_blank($lo - 1, 'thornblade'))['pieces'], 'key');
 chk('below its level a counter piece is not owned', !array_intersect(array_keys(array_filter($cnt, fn($p) => (int)$p['ref'] === $lo)), $bL));
-$srcC['state'] = array_fill_keys(array_keys($cnt), true); $dC = pfd_tiles(pfd_fight_entries($srcC), dk_stats(30), [], 'thornblade', 3); $nC = array_filter($dC, fn($t) => isset($cnt[$t['k']]));
+$srcC['state'] = array_fill_keys(array_keys($cnt), true); $dC = pfd_tiles(pfd_fight_entries($srcC), dk_stats(55), [], 'thornblade', 3); $nC = array_filter($dC, fn($t) => isset($cnt[$t['k']]));
 chk('switched on, all six are in the fight deck with their tag, as engine tiles', count($nC) === 6 && !array_filter($nC, fn($t) => $t['tag'] !== $cnt[$t['k']]['tag'] || $t['t'] !== $cnt[$t['k']]['t']), array_column($dC, 'k'));
 // classes
 $cn = ['Critter', 'Bird', 'Beast', 'Reptile/Amphibian', 'Water', 'Plant/Fungus'];
@@ -118,9 +117,9 @@ chk('class table: the 6 classes, each a base 4 of 2 Hurt, 1 Guard, 1 class trick
 chk('class tricks: Critter quick, Bird evade, Beast bash, Reptile poison, Water trip, Plant heal (thorns on its guard)', array_map(fn($c) => $c['P'][3]['tag'], $K['classes']) === array_combine($cn, ['quick', 'evade', 'bash', 'poison', 'trip', 'heal']) && $K['classes']['Plant/Fungus']['P'][2]['tag'] === 'thorns');
 chk('class leans: Critter mind, Bird craft, Beast body, Reptile craft, Water body, Plant mind (and they match PFB_CLASS_LEAN)', array_map(fn($c) => $c['lean'], $K['classes']) === array_combine($cn, ['mind', 'craft', 'body', 'craft', 'body', 'mind']) && !array_filter($cn, fn($c) => pfb_lean(['class' => $c]) !== $K['classes'][$c]['lean']));
 chk('size extras: large 1 piece, boss 2, small and medium none', array_map('count', $K['extra']) === ['small' => 0, 'medium' => 0, 'large' => 1, 'boss' => 2]);
-$slugs = array_values(array_unique(array_merge(array_column($rows, 'slug'), array_keys(pfd_creature_rows()))));   // 2.7.01: the 88 creatures.txt rows and the variants of data/pf_creatures.txt (319)
+$slugs = array_values(array_unique(array_merge(array_column($rows, 'slug'), array_keys(pfd_creature_rows()), array_keys(pfd_roster()))));   // 2.7.01: the 88 creatures.txt rows and the variants of data/pf_creatures.txt (319)
 chk('every creature has a class, and no class row names an unknown creature', !array_diff($slugs, array_keys($CM)) && !array_diff(array_keys($CM), $slugs) && !array_diff(array_unique(array_values($CM)), $cn), [array_diff($slugs, array_keys($CM)), array_diff(array_keys($CM), $slugs)]);
-chk('class sizes (319 creatures with the variants; the 88 base rows were Critter 17, Bird 11, Beast 28, Reptile/Amphibian 15, Water 13, Plant/Fungus 4): Critter 66, Bird 40, Beast 100, Reptile/Amphibian 51, Water 47, Plant/Fungus 15', array_count_values($CM) == ['Critter' => 66, 'Bird' => 40, 'Beast' => 100, 'Reptile/Amphibian' => 51, 'Water' => 47, 'Plant/Fungus' => 15], array_count_values($CM));
+chk('class sizes (319 creatures with the variants; the 88 base rows were Critter 17, Bird 11, Beast 28, Reptile/Amphibian 15, Water 13, Plant/Fungus 4): Critter 66, Bird 42, Beast 102, Reptile/Amphibian 52, Water 49, Plant/Fungus 13; with the 5 guardians', array_count_values($CM) == ['Critter' => 66, 'Bird' => 42, 'Beast' => 102, 'Reptile/Amphibian' => 52, 'Water' => 49, 'Plant/Fungus' => 13], array_count_values($CM));
 chk('decided calls: sea otter, sea lion, bog leech = Water; reef turtle = Reptile; jade jaguar = Beast; thistle beast, wisp, bramblehorn = Plant', [$CM['sea-otter-bandit'], $CM['salt-sea-lion'], $CM['bog-leech'], $CM['reef-turtle'], $CM['jade-jaguar'], $CM['thistle-beast'], $CM['will-o-wisp'], $CM['old-bramblehorn']] === ['Water', 'Water', 'Water', 'Reptile/Amphibian', 'Beast', 'Plant/Fungus', 'Plant/Fungus', 'Plant/Fungus']);
 // creature pieces
 $foeRow = function (array $q, string $what) use (&$err): void {
@@ -143,9 +142,9 @@ foreach ($U as $slug => $u) {
     foreach ($u['P'] as $q) { $foeRow($q, "$slug {$q['n']}"); $names[] = $q['n']; }
 }
 chk('creature data: every base, size, region and unique piece is well formed (type, v_mult, knob, a tag its type can carry, life 2-4)', !$err, $err);
-chk('all 319 creatures (88 base + 231 variants) have 4 unique pieces (1276), none for an unknown creature', !array_diff($slugs, array_keys($U)) && !array_diff(array_keys($U), $slugs) && count($names) === 1276, count($names));
+chk('all 324 creatures (88 base + 231 variants + 5 guardians) have 4 unique pieces (1296), none for an unknown creature', !array_diff($slugs, array_keys($U)) && !array_diff(array_keys($U), $slugs) && count($names) === 1296, count($names));
 chk('unique piece names are unique across all creatures, and none repeats a class, size or region piece name', count($names) === count(array_unique($names)) && !array_intersect($names, array_merge(...array_map(fn($c) => array_column($c['P'], 'n'), array_values($K['classes'])), ...array_map(fn($p) => array_column($p, 'n'), array_values($R)), ...array_map(fn($p) => array_column($p, 'n'), array_values($K['extra'])))), array_diff_key($names, array_unique($names)));
-chk('region pieces: 14 regions x 2 (a Hurt piece and another), codes as regions.txt; the player\'s region piece is the creature\'s "other" one', (function () use ($R, $codes, $C) { $k = array_keys($R); sort($k); if ($k !== $codes) return false; foreach ($R as $code => $p) if (count($p) !== 2 || $C['r:' . $code]['n'] !== $p['other']['n'] || $C['r:' . $code]['t'] !== $p['other']['t']) return false; return true; })());
+chk('region pieces: 14 regions x 2 (a Hurt piece and another), codes as regions.txt; in the five regions the player\'s two are the creature\'s two', (function () use ($R, $codes, $C) { $k = array_keys($R); sort($k); if ($k !== $codes) return false; foreach ($R as $code => $p) if (count($p) !== 2) return false; foreach (['NA', 'NWE', 'CA', 'CB', 'SA'] as $code) foreach (['' => 'other', ':2' => 'hurt'] as $x => $w) if ($C['r:' . $code . $x]['n'] !== $R[$code][$w]['n'] || $C['r:' . $code . $x]['t'] !== $R[$code][$w]['t']) return false; return true; })());
 chk('every creature tag is used by some piece (pierce, poison, quick, trip, bash, hold, thorns, evade, heal)', (function () use ($K, $U, $R) { $t = []; foreach ($K['classes'] as $c) foreach ($c['P'] as $q) $t[$q['tag']] = 1; foreach ($U as $u) foreach ($u['P'] as $q) $t[$q['tag']] = 1; foreach ($R as $p) foreach ($p as $q) $t[$q['tag']] = 1; return !array_diff(['pierce', 'poison', 'quick', 'trip', 'bash', 'hold', 'thorns', 'evade', 'heal'], array_keys($t)); })());
 
 echo "== 2. creature deck layers\n";
@@ -267,15 +266,16 @@ chk('starter check: fewer than 3 Hurt pieces is refused (core Swing + none)', pf
 $src['starter'] = array_merge(PFD_CORE, pfd_offer_keys('thornblade', 'NWE', PFD_KITS['bold'])); $b = pfd_build($src);
 chk('the Bold kit: a second Swing is in the deck (10 pieces, 5 Hurt)', $b['starter'] && count($b['deck']) === 10 && $b['counts']['hurt'] === 5 && in_array('swing#2', array_column($b['deck'], 'key'), true) && array_count_values(array_column(pfd_tiles($b['deck'], dk_stats(1)), 'k'))['swing'] === 2, $b['counts']);
 chk('a starter piece is owned even without its source (Oat Cake with no grain grown: rank Common)', (function () use ($b) { foreach ($b['pieces'] as $e) if ($e['key'] === 'c:grain') return $e['starter'] && $e['rank'] === 1 && $e['on']; return false; })());
-chk('level 1 owns no knack beyond the starter; level 16 owns all 17 (off until switched on) and the 6 counter knacks (2.7.08)', count(array_filter($b['pieces'], fn($e) => $e['src'] === 'knack' && !$e['starter'])) === 0 && (function () { $b = pfd_build(['level' => 16] + pfd_sources_blank(16, 'thornblade')); $k = array_filter($b['pieces'], fn($e) => $e['src'] === 'knack' && !str_contains($e['ref'], ':')); if (count(array_filter($b['pieces'], fn($e) => $e['src'] === 'knack' && str_contains($e['ref'], ':') && !$e['on'])) !== 6) return false; return count($k) === 17 && array_values(array_column(array_filter($k, fn($e) => $e['on']), 'key')) === ['jab', 'pierce', 'brace', 'soothe'] && !array_filter($k, fn($e) => $e['on'] && !in_array($e['key'], PFD_STARTER_FIXED, true)); })());
-$src = pfd_sources_blank(12, 'bloomcaller', 'EA'); $src['crops'] = ['spice' => 3, 'fruit' => 1]; $src['crafts'] = ['potions' => 2]; $src['regions'] = ['EA' => 1, 'OC' => 1]; $src['state'] = array_fill_keys(['c:spice', 'c:fruit', 'k:potions', 'r:EA', 'r:OC'], true); $b = pfd_build($src); $keys = array_column($b['deck'], 'key');
-chk('crop, craft and region pieces the gnome owns are in the deck once switched on (2.6.989: they arrive off; no maximum deck size)', !array_diff(['c:spice', 'c:fruit', 'k:potions', 'r:EA', 'r:OC'], $keys) && count($keys) === 15 && $b['err'] === null, $keys);
-chk('a piece of a source the gnome does not have is not owned (no tuber, no garden craft, no Dunewhisper guide)', !array_filter($b['pieces'], fn($e) => in_array($e['key'], ['c:tuber', 'k:garden', 'r:MENA'], true)));
+chk('level 1 owns no knack beyond the starter; level 95 owns all 17 (off until switched on) and the 6 counter knacks (2.7.08)', count(array_filter($b['pieces'], fn($e) => $e['src'] === 'knack' && !$e['starter'] && (int)$e['ref'] > 1)) === 0 && (function () { $b = pfd_build(pfd_sources_blank(95, 'thornblade')); $k = array_filter($b['pieces'], fn($e) => $e['src'] === 'knack' && !str_contains($e['ref'], ':')); if (count(array_filter($b['pieces'], fn($e) => $e['src'] === 'knack' && str_contains($e['ref'], ':') && !$e['on'])) !== 6) return false; return count($k) === 17 && array_values(array_column(array_filter($k, fn($e) => $e['on']), 'key')) === ['jab', 'pierce', 'brace', 'soothe'] && !array_filter($k, fn($e) => $e['on'] && !in_array($e['key'], PFD_STARTER_FIXED, true)); })());
+$src = pfd_sources_blank(12, 'bloomcaller', 'EA'); $src['crops'] = ['spice' => 3, 'fruit' => 1]; $src['crafts'] = ['potions' => 2]; $src['regions'] = ['CB' => 1, 'SA' => 1]; $src['state'] = array_fill_keys(['c:spice', 'c:fruit', 'k:potions', 'r:CB', 'r:SA'], true); $b = pfd_build($src); $keys = array_column($b['deck'], 'key');
+chk('crop, craft and region pieces the gnome owns are in the deck once switched on (2.6.989: they arrive off; no maximum deck size)', !array_diff(['c:spice', 'c:fruit', 'k:potions', 'r:CB', 'r:SA'], $keys) && count($keys) === 15 && $b['err'] === null, $keys);
+chk('a piece of a source the gnome does not have is not owned (no tuber, no garden craft, no Mistmoor guide)', !array_filter($b['pieces'], fn($e) => in_array($e['key'], ['c:tuber', 'k:garden', 'r:NWE'], true)));
 chk('the rank comes from the source: spice mastery 3 = Rare, potions 2 = Uncommon', array_column($b['pieces'], 'rank', 'key')['c:spice'] === 3 && array_column($b['pieces'], 'rank', 'key')['k:potions'] === 2);
 // ---- 2.6.990 legendary crop pieces: one per treasure crop, harvest 3 times, mastery rank, in the Larder
-$LG = array_filter(pfd_catalog(), fn($p) => $p['src'] === 'legend'); $treas = [];
-foreach (file($DATA . 'region_crops.txt', FILE_IGNORE_NEW_LINES) as $l) { if ($l === '' || $l[0] === '#') continue; $c = explode('|', $l); if (($c[1] ?? '') === 'treasure') foreach (explode(',', $c[2]) as $s0) $treas[trim($s0)] = 1; }
-chk('legendary pieces: exactly one per treasure crop (' . count($treas) . ')', count($LG) === count($treas) && !array_diff_key($treas, array_column($LG, null, 'ref')) && !array_diff_key(array_column($LG, null, 'ref'), $treas), [count($LG), count($treas)]);
+$LG = array_filter(pfd_catalog(), fn($p) => $p['src'] === 'legend');
+$late = ['almond', 'blueberry', 'cacao', 'cinnamon', 'cloudberry', 'coffee', 'cranberry', 'durian', 'finger-lime', 'hazelnut', 'kava', 'macadamia', 'pecan', 'pistachio', 'saffron', 'vanilla', 'walnut'];
+$got = array_column($LG, 'ref'); sort($got);
+chk('legend pieces: exactly one per late crop of the five regions (17)', $got === $late, $got);
 $combo = []; $badL = [];
 foreach ($LG as $k => $p) {
     $combo[$p['t'] . '|' . $p['tag'] . '|' . ($p['mod'] ?? '') . '|' . $p['v']][] = $p['ref'];
@@ -283,21 +283,20 @@ foreach ($LG as $k => $p) {
 }
 chk('legendary pieces: keys, types, tags, knacks (fit the type), values 3-7, rank from mastery', !$badL, $badL);
 chk('legendary pieces: no two share the same type, effect, knack and value', !array_filter($combo, fn($v) => count($v) > 1), array_filter($combo, fn($v) => count($v) > 1));
-chk('the three new effects are each on exactly two legendary pieces', array_count_values(array_column($LG, 'tag'))['keep'] === 2 && array_count_values(array_column($LG, 'tag'))['plenty'] === 2 && array_count_values(array_column($LG, 'tag'))['simmer'] === 2);
 $srcG = pfd_sources_blank(12, 'bloomcaller', 'EA'); $bG = pfd_build($srcG);
-chk('a gnome who has not harvested a legendary crop owns none of the 42', !array_filter($bG['pieces'], fn($e) => $e['src'] === 'legend'));
-$srcG['legends'] = ['cacao' => 3, 'wasabi' => 1]; $bG = pfd_build($srcG); $byg = array_column($bG['pieces'], null, 'key');
-chk('after harvesting: the piece is owned, off, New, ranked by mastery (cacao Rare, wasabi Common)', isset($byg['g:cacao'], $byg['g:wasabi']) && !$byg['g:cacao']['on'] && $byg['g:cacao']['new'] && $byg['g:cacao']['rank'] === 3 && $byg['g:wasabi']['rank'] === 1 && count(array_filter($bG['pieces'], fn($e) => $e['src'] === 'legend')) === 2);
-$tl = pfd_tiles([$byg['g:wasabi']], dk_stats(12)); $tw = $tl[0];
-chk('the tile carries its tag and built-in knack (wasabi: poison + finisher)', $tw['tag'] === 'poison' && $tw['m'] === 'finisher' && $tw['src'] === 'legend', $tw);
-$srcG['level'] = 1; $srcG['legends'] = ['cacao' => 1, 'wasabi' => 1, 'tea' => 1, 'coffee' => 1]; $srcG['state'] = ['g:cacao' => true, 'g:wasabi' => true, 'g:tea' => true, 'g:coffee' => true]; $bG = pfd_build($srcG);
+chk('a gnome who has not harvested a legendary crop owns none of the 17', !array_filter($bG['pieces'], fn($e) => $e['src'] === 'legend'));
+$srcG['legends'] = ['cacao' => 3, 'durian' => 1]; $bG = pfd_build($srcG); $byg = array_column($bG['pieces'], null, 'key');
+chk('after harvesting: the piece is owned, off, New, ranked by mastery (cacao Rare, durian Common)', isset($byg['g:cacao'], $byg['g:durian']) && !$byg['g:cacao']['on'] && $byg['g:cacao']['new'] && $byg['g:cacao']['rank'] === 3 && $byg['g:durian']['rank'] === 1 && count(array_filter($bG['pieces'], fn($e) => $e['src'] === 'legend')) === 2);
+$tl = pfd_tiles([['key' => 'g:finger-lime', 'rank' => 1, 'life' => 3, 'tool' => ''] + pfd_piece('g:finger-lime')], dk_stats(12)); $tw = $tl[0];
+chk('the tile carries its tag and built-in knack (finger-lime: soft)', $tw['m'] === 'soft' && $tw['src'] === 'legend', $tw);
+$srcG['level'] = 1; $srcG['legends'] = ['cacao' => 1, 'durian' => 1, 'pecan' => 1, 'coffee' => 1]; $srcG['state'] = ['g:cacao' => true, 'g:durian' => true, 'g:pecan' => true, 'g:coffee' => true]; $bG = pfd_build($srcG);
 chk('legendary pieces share the Larder with crop pieces: with the starter\'s Oat Cake and 4 legendary on at level 1 (3 slots) only 3 crop-type pieces are in the deck, and the deck says why', count(array_filter($bG['deck'], fn($e) => in_array($e['src'], ['crop', 'legend'], true))) === 3 && str_contains((string)$bG['err'], 'Larder'), [$bG['counts']['larder'], $bG['err']]);
 // ---- 2.6.989 slots: new pieces arrive switched off; the Larder holds crop pieces, the Keepsakes the friend / Gourmand / trophy pieces
 $sl = pfd_slots(1); $sl15 = pfd_slots(15); $sl20 = pfd_slots(20); $sl10 = pfd_slots(10);
 chk('slots by level: Larder 3 (4 at level 10, 5 at level 20)', [$sl['larder'], $sl10['larder'], $sl20['larder']] === [3, 4, 5], [$sl, $sl10, $sl15, $sl20]);
 chk('Keepsake slots by level: 1 at level 1, 2 at 15, 3 at 25, 4 at 40 (edges: 14, 24, 39)', array_map(fn($l) => pfd_slots($l)['keeps'], [1, 14, 15, 24, 25, 39, 40, 99]) === [1, 1, 2, 2, 3, 3, 4, 4], array_map(fn($l) => pfd_slots($l)['keeps'], [1, 14, 15, 24, 25, 39, 40, 99]));
-$srcN = pfd_sources_blank(12, 'bloomcaller', 'EA'); $srcN['crops'] = ['spice' => 3, 'fruit' => 1]; $srcN['crafts'] = ['potions' => 2]; $srcN['regions'] = ['EA' => 1]; $bN = pfd_build($srcN); $byk = array_column($bN['pieces'], null, 'key');
-chk('new pieces arrive switched off with a New mark: crop, craft and region', !$byk['c:spice']['on'] && !$byk['c:fruit']['on'] && !$byk['k:potions']['on'] && !$byk['r:EA']['on'] && $byk['c:spice']['new'] && $byk['r:EA']['new'] && !in_array('c:spice', array_column($bN['deck'], 'key'), true), array_map(fn($e) => [$e['on'], $e['new'] ?? null], array_intersect_key($byk, array_flip(['c:spice', 'k:potions', 'r:EA']))));
+$srcN = pfd_sources_blank(12, 'bloomcaller', 'EA'); $srcN['crops'] = ['spice' => 3, 'fruit' => 1]; $srcN['crafts'] = ['potions' => 2]; $srcN['regions'] = ['CB' => 1]; $bN = pfd_build($srcN); $byk = array_column($bN['pieces'], null, 'key');
+chk('new pieces arrive switched off with a New mark: crop, craft and region', !$byk['c:spice']['on'] && !$byk['c:fruit']['on'] && !$byk['k:potions']['on'] && !$byk['r:CB']['on'] && $byk['c:spice']['new'] && $byk['r:CB']['new'] && !in_array('c:spice', array_column($bN['deck'], 'key'), true), array_map(fn($e) => [$e['on'], $e['new'] ?? null], array_intersect_key($byk, array_flip(['c:spice', 'k:potions', 'r:CB']))));
 $srcN['state'] = ['c:spice' => true, 'c:fruit' => false]; $bN = pfd_build($srcN); $byk = array_column($bN['pieces'], null, 'key');
 chk('once you switch a piece (on or off) it is no longer New', $byk['c:spice']['on'] && empty($byk['c:spice']['new']) && !$byk['c:fruit']['on'] && empty($byk['c:fruit']['new']) && !empty($byk['k:potions']['new']));
 $srcL = pfd_sources_blank(1, 'bloomcaller', 'EA'); $srcL['crops'] = ['spice' => 1, 'fruit' => 1, 'grain' => 1, 'herb' => 1, 'nut' => 1]; $srcL['state'] = array_fill_keys(['c:spice', 'c:fruit', 'c:grain', 'c:herb', 'c:nut'], true); $bL = pfd_build($srcL); $outL = array_column(array_filter($bL['pieces'], fn($e) => $e['src'] === 'crop' && $e['out'] !== ''), 'out', 'key');
@@ -305,15 +304,15 @@ chk('Larder: 5 crop pieces on at level 1 (3 slots): the first 3 are in the deck,
 chk('the counts carry the slots: larder 5 on of 3, keepsakes 0 of 1', $bL['counts']['larder'] === 5 && $bL['counts']['larder_max'] === 3 && $bL['counts']['keeps'] === 0 && $bL['counts']['keeps_max'] === 1, $bL['counts']);
 $srcL['level'] = 20; $bL20 = pfd_build($srcL);
 chk('Larder: 5 crop pieces fit at level 20 (5 slots), no error', count(array_filter($bL20['deck'], fn($e) => $e['src'] === 'crop')) === 5 && $bL20['err'] === null, $bL20['err']);
-$srcR = pfd_sources_blank(1, 'bloomcaller', 'EA'); $srcR['regions'] = ['EA' => 1, 'OC' => 1, 'NA' => 1, 'SE' => 1]; $srcR['crafts'] = ['potions' => 1, 'garden' => 1, 'tools' => 1]; $srcR['state'] = array_fill_keys(['r:EA', 'r:OC', 'r:NA', 'r:SE', 'k:potions', 'k:garden', 'k:tools'], true); $bR = pfd_build($srcR);
+$srcR = pfd_sources_blank(1, 'bloomcaller', 'EA'); $srcR['regions'] = ['CB' => 1, 'SA' => 1, 'NA' => 1, 'CA' => 1]; $srcR['crafts'] = ['potions' => 1, 'garden' => 1, 'tools' => 1]; $srcR['state'] = array_fill_keys(['r:CB', 'r:SA', 'r:NA', 'r:CA', 'k:potions', 'k:garden', 'k:tools'], true); $bR = pfd_build($srcR);
 chk('regions and crafts are not slotted: seven of them on at level 1, all in the deck', count(array_filter($bR['deck'], fn($e) => in_array($e['src'], ['region', 'craft'], true))) === 7 && $bR['err'] === null, $bR['err']);
 chk('another calling\'s piece is not owned; your own is', !in_array('thorn', array_column($b['pieces'], 'key'), true) && in_array('bloom', array_column($b['pieces'], 'key'), true));
-$src['state'] = ['c:fruit' => false, 'lull' => true, 'smash' => true]; $b2 = pfd_build($src); $k2 = array_column($b2['deck'], 'key');
-chk('switching: a crop piece off, an owned knack on; a knack above your level stays out', !in_array('c:fruit', $k2, true) && in_array('lull', $k2, true) && !in_array('smash', $k2, true), $k2);
+$src['state'] = ['c:fruit' => false, 'hum' => true, 'smash' => true]; $b2 = pfd_build($src); $k2 = array_column($b2['deck'], 'key');
+chk('switching: a crop piece off, an owned knack on; a knack above your level stays out', !in_array('c:fruit', $k2, true) && in_array('hum', $k2, true) && !in_array('smash', $k2, true), $k2);
 $src['state'] = array_fill_keys(['dodge', 'rest', 'charm', 'brace', 'snack', 'swing#2', 'pierce', 'c:fruit', 'k:potions'], false); $b3 = pfd_build($src);
 chk('validate: fewer than 8 kit pieces is refused', $b3['counts']['kit'] === 3 && $b3['err'] === 'Pack at least 8 kit pieces.', $b3['counts']);
 chk('a fight with an illegal deck falls back to the default kit (never an illegal deck in a fight)', count(pfd_fight_entries($src)) >= PFD_KIT_MIN && pfd_validate(pfd_build(['starter' => null, 'state' => []] + $src)) === null);
-$src = pfd_sources_blank(12, 'rootwarden'); $src['state'] = ['swing' => false, 'jab' => false, 'swing#2' => false, 'pierce' => false, 'taunt' => true, 'soothe' => true, 'hum' => true]; $b4 = pfd_build($src);
+$src = pfd_sources_blank(12, 'rootwarden'); $src['state'] = ['swing' => false, 'jab' => false, 'swing#2' => false, 'pierce' => false, 'hide' => true, 'soothe' => true, 'hum' => true]; $b4 = pfd_build($src);
 chk('validate: no Hurt piece is refused', $b4['counts']['hurt'] === 0 && str_starts_with((string)$b4['err'], 'Bring at least one Hurt piece'), $b4['counts']);
 $src = pfd_sources_blank(20, 'thornblade'); $src['crops'] = ['spice' => 3, 'fruit' => 3, 'nut' => 3, 'herb' => 3]; $src['state'] = array_fill_keys(['c:spice', 'c:fruit', 'c:nut', 'c:herb'], true); $b5 = pfd_build($src);
 chk('rarity cap: a 4th Rare piece is over the cap (refused; in a fight it is left out)', $b5['counts']['rare'] === 4 && $b5['err'] === 'At most 3 Rare pieces a deck. Take one out first.' && count(array_filter($b5['pieces'], fn($e) => $e['out'] === 'cap')) === 1 && count(array_filter($b5['deck'], fn($e) => $e['rank'] === 3)) === 3, $b5['counts']);
@@ -436,8 +435,8 @@ chk('legendary: 2 harvests of cacao is not enough for Cacao Bite', $cac > 0 && $
 if ($cac) q('UPDATE user_food_mastery SET grown = 3 WHERE user_id = ? AND item_id = ?', [$uid, $cac]);
 chk('legendary: the third harvest gives Cacao Bite (off, New, a legendary piece)', ($pv('g:cacao')['new'] ?? false) && !($pv('g:cacao')['on'] ?? true) && ($pv('g:cacao')['src'] ?? '') === 'legend', $pv('g:cacao'));
 chk('crafts: making something in Garden supplies gives Compost Lob (off, New)', ($pv('k:garden')['new'] ?? false) && !($pv('k:garden')['on'] ?? true));
-q('INSERT INTO user_guides (user_id, guide_key, read_at) VALUES (?, ?, ?)', [$uid, 'region:MENA', now()]);
-chk('regions: reading the Dunewhisper guide gives Heat Shimmer (off, New)', ($pv('r:MENA')['new'] ?? false) && !($pv('r:MENA')['on'] ?? true));
+q('INSERT INTO user_guides (user_id, guide_key, read_at) VALUES (?, ?, ?)', [$uid, 'region:NWE', now()]);
+chk('regions: reading the Mistmoor guide gives Mist Veil (off, New)', ($pv('r:NWE')['new'] ?? false) && !($pv('r:NWE')['on'] ?? true));
 chk('toggle: an owned crop piece can be switched off again', pfd_toggle($uid, 'c:vegetable', false) === null && !in_array('c:vegetable', array_column(pfd_deck($uid)['deck'], 'key'), true));
 // belt
 $item('hatchet'); $item('worn-trowel'); $item('willow-fishing-rod'); tool_cache_reset();

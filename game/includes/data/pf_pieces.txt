@@ -1,6 +1,6 @@
 # Puzzle combat pieces of the PLAYER (2.6.74, v1 deck model). Read by pf_tiles() (the basic, knack and calling rows: the old tile library) and pfd_catalog() (everything). Linted by tests/pfdeck_v1.php.
 # key|name|source|ref|type|v|knob/edges|tag|life|rarity|blurb|mod
-# source: basic, knack, calling, tool, crop, craft, region, legend (key g:SLUG, ref = the crop slug).  ref: knack = the level it unlocks at; calling = the calling; tool = tool type (TOOL_TYPES); crop = crop kind (crops.txt);
+# source: basic, knack, calling, tool, crop, craft, region, legend (key g:SLUG, ref = the crop slug).  ref: knack = the level it unlocks at (1 = in the starter box; the rework asks level_has('knack:KEY'), same numbers); calling = the calling; tool = tool type (TOOL_TYPES); crop = crop kind (crops.txt);
 #   craft = recipe category (CRAFT_CATEGORIES); region = region code (regions.txt).  key: tool pieces t:TYPE, crop c:KIND, craft k:CATEGORY, region r:CODE.
 # type: hurt guard heal charm soothe trick item.  v: base value (the gnome's stat, level / 3 and the rank bonus are added).
 # knob/edges: the family of the RIGHT knob (body, mind, craft; - = flat), then optionally /COLUMN family and /up or /down (default: the source's column family, see PFB_SRC_FAM; knob on top for hurt, charm, trick).
@@ -13,22 +13,22 @@ rest|Rest|basic|-|heal|5|craft|-|-|0|Catch your breath.
 charm|Charm|basic|-|charm|6|craft|-|-|0|A kind word.
 snack|Snack|basic|-|item|5|body|snack|-|0|Eat a snack from your satchel.
 hide|Hide|basic|-|trick|5|body|-|-|0|Duck out of sight.
-soothe|Soothe|knack|4|soothe|4|mind|-|-|0|Cuts damage from the creature next turn, then wears off.
-offer|Offer|knack|12|charm|6|-|-|-|0|A gift held out. Flat right edge.
-taunt|Taunt|knack|10|trick|3|body|-|-|0|Draw it in.
-jab|Jab|knack|5|hurt|6|craft|quick|-|0|A quick poke.
-pierce|Pierce|knack|8|hurt|6|mind|pierce|-|0|Goes through guard.
-sting|Sting|knack|13|hurt|2|body|poison|-|0|Keeps working.
-trip|Trip|knack|11|hurt|2|craft|trip|-|0|It loses its next move.
-bash|Shield Bash|knack|14|hurt|2|mind|bash|-|0|Your guard becomes the hit.
-smash|Smash|knack|16|hurt|6|body|heavy|-|0|A heavy blow.
-brace|Brace|knack|6|guard|6|craft|hold|-|0|Guard that lasts.
-roll|Roll|knack|9|guard|2|body|evade|-|0|Its next hit misses.
-thornhide|Thorn Hide|knack|12|guard|3|mind|thorns|-|0|Blocked hits prick back.
-mending|Mending|knack|15|guard|2|craft|mend|-|0|Guard and a little health.
-hum|Hum|knack|6|charm|3|body|hum|-|0|Charm that also calms.
-lull|Lull|knack|10|charm|3|craft|lull|-|0|It loses its next move.
-bond|Bond|knack|13|charm|3|mind|bond|-|0|Charm works better afterwards.
+soothe|Soothe|knack|1|soothe|4|mind|-|-|0|Cuts damage from the creature next turn, then wears off.
+offer|Offer|knack|27|charm|6|-|-|-|0|A gift held out. Flat right edge.
+taunt|Taunt|knack|75|trick|3|body|-|-|0|Draw it in.
+jab|Jab|knack|1|hurt|6|craft|quick|-|0|A quick poke.
+pierce|Pierce|knack|1|hurt|6|mind|pierce|-|0|Goes through guard.
+sting|Sting|knack|34|hurt|2|body|poison|-|0|Keeps working.
+trip|Trip|knack|22|hurt|2|craft|trip|-|0|It loses its next move.
+bash|Shield Bash|knack|48|hurt|2|mind|bash|-|0|Your guard becomes the hit.
+smash|Smash|knack|42|hurt|6|body|heavy|-|0|A heavy blow.
+brace|Brace|knack|1|guard|6|craft|hold|-|0|Guard that lasts.
+roll|Roll|knack|14|guard|2|body|evade|-|0|Its next hit misses.
+thornhide|Thorn Hide|knack|28|guard|3|mind|thorns|-|0|Blocked hits prick back.
+mending|Mending|knack|52|guard|2|craft|mend|-|0|Guard and a little health.
+hum|Hum|knack|4|charm|3|body|hum|-|0|Charm that also calms.
+lull|Lull|knack|95|charm|3|craft|lull|-|0|It loses its next move.
+bond|Bond|knack|33|charm|3|mind|bond|-|0|Charm works better afterwards.
 pluck|Pluck|knack|7|trick|2|body|pluck|-|0|May lift an item.
 breather|Breather|basic|-|heal|2|body|-|-|0|Stands in for Snack when there is nothing to eat.
 bark|Bark Wall|calling|rootwarden|guard|6|body|-|-|0|Rootwarden calling piece.
@@ -46,12 +46,12 @@ sidepath|Side Path|calling|wayfinder:3|guard|4|body|evade|-|0|Wayfinder tier III
 slowbrew|Slow Brew|calling|brewroot:3|heal|3|craft|simmer|-|0|Brewroot tier III piece: heals over two turns.
 # 2.7.08: COUNTER PIECES, one knack per creature class rule (ref LEVEL:CLASS = learned at that level, answers that class; PFD_COUNTER_CLASSES). Value = the curve (type base - tag cost, knacks rarity 0: claude/piece-audit-2.7.07.md).
 #   The knob is NOT the class's lean family (PFB_CLASS_LEAN), so the piece rarely links into that creature's own pieces. Owned by level like any knack, switched off until the gnome packs it (the tune rows do not move).
-pestring|Pest Ring|knack|6:critter|guard|2|body|thorns|-|0|Counter to Critters: a swarm that bites the ring gets pricked.
-scarecrow|Scarecrow Flap|knack|8:bird|hurt|2|mind|trip|-|0|Counter to Birds: it skips its next turn, both aims with it.
-honeypot|Honey Pot|knack|10:beast|soothe|2|craft|-|-|0|Counter to Beasts: its next hits land softer, so less to hold a grudge over.
-sandbag|Sandbag|knack|12:water|guard|3|craft|hold|-|0|Counter to Water creatures: guard that holds through the tide.
-billhook|Billhook|knack|14:plant|hurt|3|body|pierce|-|0|Counter to Plants and Fungi: cuts through its thick guard.
-antivenom|Antivenom|knack|16:reptile|guard|2|body|evade|-|0|Counter to Reptiles and Amphibians: its next hit misses and poison does nothing.
+pestring|Pest Ring|knack|9:critter|guard|2|body|thorns|-|0|Counter to Critters: a swarm that bites the ring gets pricked.
+scarecrow|Scarecrow Flap|knack|12:bird|hurt|2|mind|trip|-|0|Counter to Birds: it skips its next turn, both aims with it.
+honeypot|Honey Pot|knack|55:beast|soothe|2|craft|-|-|0|Counter to Beasts: its next hits land softer, so less to hold a grudge over.
+sandbag|Sandbag|knack|23:water|guard|3|craft|hold|-|0|Counter to Water creatures: guard that holds through the tide.
+billhook|Billhook|knack|32:plant|hurt|3|body|pierce|-|0|Counter to Plants and Fungi: cuts through its thick guard.
+antivenom|Antivenom|knack|47:reptile|guard|2|body|evade|-|0|Counter to Reptiles and Amphibians: its next hit misses and poison does nothing.
 
 # --- fight tools: one piece per tool type, added while the tool is on the fight belt
 t:till|Hoe Hook|tool|till|hurt|3|body|pierce|-|src|The edge of a tilling tool hooks past its guard.
@@ -93,62 +93,58 @@ k:potions|Tonic|craft|potions|heal|4|mind|-|-|src|A sip of green tonic.
 k:building|Stone Wall|craft|building|guard|4|body|-|-|src|Dressed stone, stacked.
 k:decor|Wind Chime|craft|decor|charm|3|body|hum|-|src|A soft tune on the breeze.
 
-# --- regions: one piece per region, owned once you have read its Gardening Guide (the creature side of the region: pf_region_pieces.txt)
+# --- regions: one piece per region, two pieces per region (r:CODE and r:CODE:2), yours when its Great Repair is done; rank = its Mended % (the creature side of the region: pf_region_pieces.txt)
 r:NA|Frost Bark|region|NA|guard|3|body|hold|-|src|The Maplewold: bark hard with frost.
+r:NA:2|Cold Snap|region|NA|hurt|3|body|trip|-|src|The Maplewold: a sudden nip of frost.
 r:CA|Dry Spell|region|CA|trick|3|body|-|-|src|Maizehollow: the ground cracks.
+r:CA:2|Ash Spit|region|CA|hurt|5|craft|pierce|-|src|Maizehollow: hot ash gets in everywhere.
 r:CB|Sea Breeze|region|CB|heal|3|mind|-|2|src|The Sunsprinkle Isles: a fresh breeze.
+r:CB:2|Breaker|region|CB|hurt|5|mind|quick|-|src|The Sunsprinkle Isles: a wave that does not wait.
 r:SA|Humus Hide|region|SA|guard|4|body|-|-|src|The Rainroot Reaches: deep forest floor.
+r:SA:2|Canopy Drop|region|SA|hurt|7|mind|-|-|src|The Rainroot Reaches: something heavy from high up.
 r:NWE|Mist Veil|region|NWE|guard|3|mind|evade|-|src|Mistmoor: lost in the mist.
-r:SE|Terra Wall|region|SE|guard|3|craft|hold|-|src|Olivewhistle Shore: a red stone terrace.
-r:EE|Black Earth|region|EE|heal|3|mind|-|-|src|Birchbramble Steppe: rich black soil.
-r:MENA|Heat Shimmer|region|MENA|guard|3|mind|evade|-|src|The Dunewhisper: the air bends.
-r:WCA|Laterite Crust|region|WCA|guard|3|craft|thorns|-|src|The Greatcanopy: baked red crust.
-r:ESA|Thornbush|region|ESA|guard|3|craft|thorns|-|src|Thornacre Savanna: thorn scrub.
-r:CSA|River Silt|region|CSA|heal|3|body|-|-|src|Spicepeak: silt from the great rivers.
-r:EA|Terrace Wall|region|EA|guard|3|mind|hold|-|src|Blossomreach: a hillside terrace.
-r:SEA|Steam|region|SEA|trick|3|mind|-|-|src|The Monsoon Tangle: thick steam.
-r:OC|Island Time|region|OC|guard|3|body|hold|-|src|The Coralscatter: no hurry at all.
+r:NWE:2|Bog Grip|region|NWE|hurt|6|body|-|-|src|Mistmoor: the bog holds on.
 
-# --- 2.6.990 legendary crops: one piece per TREASURE crop (region_crops.txt), unlocked by harvesting the crop 3 times, ranked by your mastery of that crop. Column 12 = a built-in knack (tender, leech, spiky, soft, warm, finisher, hardy). They sit in the Larder.
+# --- legend crops: one piece per LATE crop of the five regions, yours after 3 harvests of it, ranked by how many you have harvested (25 / 75 / 200). Column 12 = a built-in knack (tender, leech, spiky, soft, warm, finisher, hardy). They sit in the Larder.
 g:blueberry|Blueberry Burst|legend|blueberry|heal|4|body|-|-|src|Heals a bit more than it looks.|tender
 g:cloudberry|Cloudberry Gold|legend|cloudberry|item|7|body|-|-|src|A rare sweet snack; also calms the creature.|soft
 g:cranberry|Cranberry Preserve|legend|cranberry|guard|5|body|keep|-|src|Keeps in your hand until you play it.|-
-g:gooseberry|Gooseberry Prickle|legend|gooseberry|guard|5|body|-|-|src|Pricks the creature for 2 when played.|spiky
-g:sea-buckthorn|Buckthorn Zing|legend|sea-buckthorn|heal|4|body|plenty|-|src|Next round you pick from 6 pieces.|-
-g:sugarcane|Cane Crush|legend|sugarcane|hurt|5|body|-|-|src|Heals you a little when it hits.|leech
 g:almond|Almond Crack|legend|almond|hurt|5|mind|pierce|-|src|Ignores the creature's guard.|-
-g:brazil-nut|Brazil Nut Bash|legend|brazil-nut|hurt|4|mind|bash|-|src|Adds your guard to the hit, using it up.|-
-g:cashew|Cashew Calm|legend|cashew|soothe|4|mind|-|-|src|Its next hits do less.|-
-g:chestnut|Chestnut Roast|legend|chestnut|hurt|5|mind|-|-|src|A quarter of its damage also counts as Charm.|warm
 g:hazelnut|Hazelnut Hide|legend|hazelnut|guard|5|mind|hold|-|src|Some guard stays up into your next turn.|-
-g:kola|Kola Jolt|legend|kola|hurt|5|mind|-|-|src|+3 when the Yield bar is past 60%.|finisher
 g:macadamia|Macadamia Smash|legend|macadamia|hurt|6|mind|-|-|src|The plain big hit.|-
 g:pecan|Pecan Pie|legend|pecan|heal|4|mind|simmer|-|src|Heals you 2 at the start of your next 2 turns.|-
 g:pistachio|Pistachio Pop|legend|pistachio|trick|4|mind|pluck|-|src|Tries to lift an item from the creature.|-
-g:shea|Shea Shield|legend|shea|guard|5|mind|-|-|src|A thick butter coat.|hardy
 g:walnut|Walnut Crack|legend|walnut|hurt|6|mind|pierce|-|src|Ignores the creature's guard.|-
 g:saffron|Saffron Thread|legend|saffron|charm|6|craft|bond|-|src|The creature warms to Charm for the fight.|-
-g:caper|Caper Pop|legend|caper|guard|4|craft|evade|-|src|The creature's first hit misses.|-
-g:cardamom|Cardamom Hum|legend|cardamom|charm|5|craft|hum|-|src|It will not hit as hard this turn.|-
-g:grains-of-paradise|Paradise Lull|legend|grains-of-paradise|charm|5|craft|lull|-|src|It loses its next turn.|-
-g:black-pepper|Pepper Sting|legend|black-pepper|hurt|4|craft|poison|-|src|Hits again for the next 2 turns.|-
 g:cinnamon|Cinnamon Swirl|legend|cinnamon|charm|5|craft|-|-|src|Also calms the creature.|soft
-g:clove|Clove Prick|legend|clove|hurt|4|craft|trip|-|src|It skips its next turn.|-
-g:ginseng|Ginseng Root|legend|ginseng|heal|5|craft|-|-|src|Heals 2 more.|tender
-g:nutmeg|Nutmeg Whisper|legend|nutmeg|charm|6|craft|hum|-|src|It will not hit as hard this turn.|-
 g:vanilla|Vanilla Cream|legend|vanilla|charm|6|craft|-|-|src|Also calms the creature.|soft
-g:wasabi|Wasabi Burn|legend|wasabi|hurt|3|craft|poison|-|src|Poison, and +3 late in the fight.|finisher
-g:tea|Tea Leaf|legend|tea|heal|3|body|simmer|-|src|Heals you 2 at the start of your next 2 turns.|-
-g:acai|Açaí Bowl|legend|acai|heal|5|body|-|-|src|Heals and calms the creature.|soft
-g:ackee|Ackee Surprise|legend|ackee|item|6|body|-|-|src|A snack that heals more.|tender
-g:baobab|Baobab Bark|legend|baobab|guard|6|body|hold|-|src|Guard that stays up into your next turn.|-
 g:cacao|Cacao Bite|legend|cacao|charm|5|body|bond|-|src|The creature warms to Charm for the fight.|-
-g:carob|Carob Crust|legend|carob|guard|6|body|-|-|src|A thick crust.|hardy
 g:coffee|Coffee Rush|legend|coffee|hurt|5|body|plenty|-|src|Next round you pick from 6 pieces.|-
 g:durian|Durian Stink|legend|durian|guard|4|body|thorns|-|src|Hurts the creature when it hits you.|-
 g:finger-lime|Lime Pearls|legend|finger-lime|heal|4|body|-|-|src|Pops sour, heals, and calms the creature.|soft
 g:kava|Kava Calm|legend|kava|soothe|5|body|-|-|src|Its next hits do less.|-
-g:mangosteen|Mangosteen Gold|legend|mangosteen|heal|5|body|-|-|src|The plain big heal.|-
-g:quince|Quince Jelly|legend|quince|guard|6|body|keep|-|src|Keeps in your hand until you play it.|-
-g:salak|Snakeskin Plate|legend|salak|guard|5|body|evade|-|src|The creature's first hit misses.|-
-g:yuzu|Yuzu Zest|legend|yuzu|item|6|body|-|-|src|A sharp snack; also calms the creature.|soft
+
+# --- trophies (rework): one line of 3 per creature family (ref CLASS:N = calm N different creatures of it) and one signature per lair guardian (ref boss:REGION = win in its lair). They are Keepsakes.
+y:critter:1|Small Nip|trophy|critter:1|hurt|6|mind|-|-|1|The first Swarm creature you calmed showed you how.
+y:critter:3|Double Nip|trophy|critter:3|hurt|5|mind|quick|-|1|Two little bites before anyone has looked up.
+y:critter:6|Swarm Nip|trophy|critter:6|hurt|6|craft|quick|-|2|All of them at once, very politely.
+y:bird:1|Low Dive|trophy|bird:1|hurt|6|craft|-|-|1|The first Wing creature you calmed showed you how.
+y:bird:3|Side Dive|trophy|bird:3|guard|3|craft|evade|-|1|You were there a moment ago.
+y:bird:6|High Dive|trophy|bird:6|hurt|7|mind|-|-|2|From the top of the tallest tree you could face.
+y:beast:1|Borrowed Claw|trophy|beast:1|hurt|6|body|-|-|1|The first Fang creature you calmed showed you how.
+y:beast:3|Friendly Barge|trophy|beast:3|hurt|3|body|bash|-|1|Shoulder first, sorry second.
+y:beast:6|Deep Claw|trophy|beast:6|hurt|7|body|heavy|-|2|A swipe with your whole back in it.
+y:water:1|Little Snap|trophy|water:1|hurt|6|body|-|-|1|The first Tide creature you calmed showed you how.
+y:water:3|Toe Snap|trophy|water:3|hurt|3|craft|trip|-|1|Always the big toe.
+y:water:6|Tide Snap|trophy|water:6|hurt|6|mind|pierce|-|2|It comes in under the guard, like the tide.
+y:plant:1|Green Lash|trophy|plant:1|hurt|6|craft|-|-|1|The first Thorn creature you calmed showed you how.
+y:plant:3|Bramble Lash|trophy|plant:3|guard|4|body|thorns|-|1|A hedge that has opinions.
+y:plant:6|Long Lash|trophy|plant:6|hurt|6|craft|pierce|-|2|It reaches around corners.
+y:reptile:1|Dry Bite|trophy|reptile:1|hurt|6|body|-|-|1|The first Scale creature you calmed showed you how.
+y:reptile:3|Slow Bite|trophy|reptile:3|hurt|3|craft|poison|-|1|You feel it later.
+y:reptile:6|Old Bite|trophy|reptile:6|hurt|6|mind|-|-|2|Bites, and feels better for it.|leech
+y:boss:NA|White Swoop|trophy|boss:NA|hurt|7|craft|pierce|-|3|The Great White Owl's own move. Nobody hears it coming, you included.
+y:boss:NWE|Barrow Breath|trophy|boss:NWE|soothe|7|mind|-|-|3|The Frost Toad's own move. Cools any temper.
+y:boss:CA|Lava Spit|trophy|boss:CA|hurt|6|craft|poison|-|3|The Smokecap Salamander's own move. Keep it off the curtains.
+y:boss:CB|Island Shell|trophy|boss:CB|guard|7|body|thorns|-|3|The Hurricane Crab's own move. A whole island to stand behind.
+y:boss:SA|Cliff Dive|trophy|boss:SA|hurt|9|craft|heavy|-|3|The Grand Condor's own move. Straight down.

@@ -90,3 +90,15 @@ glacier-bear=Beast
 prairie-bison=Beast
 desert-camel=Beast
 lichen-reindeer=Beast
+
+# rework: their families are other classes, they are not
+roebuck=Beast
+red-stag=Beast
+sea-urchin-bed=Water
+
+# the 5 lair guardians of the rework
+boss-lm-na-4-lair-den-of-the-great-white-owl=Bird
+boss-lm-nwe-4-lair-barrow-of-the-frost-toad=Reptile/Amphibian
+boss-lm-ca-4-lair-smokecap-caldera=Reptile/Amphibian
+boss-lm-cb-4-lair-lair-of-the-hurricane-crab=Water
+boss-lm-sa-2-lair-condor-s-crag=Bird
