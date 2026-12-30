@@ -397,6 +397,7 @@ function pfd_sources_blank(int $level = 1, string $calling = '', string $home = 
         'statp' => false,           // stat pieces on for this gnome (setting pfight_statpieces)
         'grants' => [],             // rework: piece key => true: what was given (place, region and trophy pieces)
         'mended' => [],             // rework: region code => Mended %
+        'cuts' => [], 'tokens' => [],   // rework: engine key => finer cut (rank I plays as II) / rank-up tokens spent on it
         'seen' => [],               // rework: piece key => true: it came while the deck was full and still counts as new
         'sbase' => [],              // stat => the gnome's own points (stat_<stat>, no boosts): which stat pieces it owns (missing = 10, a new gnome's)
         'spts' => []];              // stat => points as they are now (with boosts): the pieces' numbers (missing = sbase)
@@ -494,7 +495,7 @@ function pfd_build(array $src): array
         $pieces[] = $entry($key, ['k' => $key, 'n' => $nm, 't' => (string)$q['t'], 'v' => (int)$q['v'], 'r' => $q['r'] ?? null, 'tag' => !empty($q['boon']) ? 'boon' : 'pal', 'src' => 'pal', 'ref' => (string)($q['ref'] ?? ''), 'life' => 0], max(1, min(3, (int)($q['rank'] ?? 1))), ['gear' => true, 'on' => true]);
     }
     $max = pfd_deck_max($lvl); $notes = [];
-    if (pfd_rw()) $pieces = pfd_fit($pieces, $max, $src['belt'] === null, $notes);
+    if (pfd_rw()) $pieces = pfd_fit(pfd_polished($pieces, $src), $max, $src['belt'] === null, $notes);
     $sl = pfd_slots($lvl); $cnt = ['max' => $max, 'n' => 0, 'kit' => 0, 'belt' => 0, 'pals' => 0, 'hurt' => 0, 'rare' => 0, 'mw' => 0, 'larder' => 0, 'larder_max' => $sl['larder'], 'keeps' => 0, 'keeps_max' => $sl['keeps'], 'src' => ['pal' => 0, 'tool' => 0, 'crop' => 0]];
     $capOut = pfd_cap_out($pieces);
     foreach ($pieces as $i => $e) {
@@ -775,6 +776,10 @@ function pfd_sources(int|array $u): array
     });
     if (pfd_rw()) $try(function () use (&$src, $uid) {   // the five regions: its two pieces are given when the Great Repair is done; rank = its Mended %
         $src['grants'] = pfd_grants($uid);
+        foreach (array_keys($src['grants']) as $g) {
+            if (str_starts_with($g, 'cut:')) $src['cuts'][substr($g, 4)] = true;
+            elseif (str_starts_with($g, 'tok:')) { $k = substr($g, 4, (int)strrpos($g, ':') - 4); $src['tokens'][$k] = ($src['tokens'][$k] ?? 0) + 1; }
+        }
         foreach (R5 as $code) { $src['mended'][$code] = mend_region_pct($uid, $code); if (isset($src['grants']['r:' . $code])) $src['regions'][$code] = pfd_mend_rank($src['mended'][$code]); }
     });
     else $try(function () use (&$src, $uid) {   // regions: a region is owned once its Gardening Guide was read; the rank grows with the number of guides (1, 3, 7, 12)
@@ -1120,7 +1125,7 @@ const PFD_DECK_BASE = 10;          // pieces a deck holds before the first 'deck
 const PFD_SECOND = ['brace', 'jab', 'pierce', 'soothe'];   // starter pieces with a rank II level of their own (knack2:KEY); knack2:all lifts the rest
 const PFD_HARVEST_MARKS = [25, 75, 200];   // harvests for rank II, III, IV of a crop or legend piece
 const PFD_TROPHY_STEPS = [1, 3, 6];        // different creatures of a family calmed for its three trophies
-const PFD_GRANTS_SQL = "CREATE TABLE IF NOT EXISTS pf_grants (user_id INTEGER NOT NULL, piece_key VARCHAR(64) NOT NULL, src VARCHAR(24) NOT NULL DEFAULT '', PRIMARY KEY (user_id, piece_key))";   // also 'calm:SLUG' = that creature was calmed
+const PFD_GRANTS_SQL = "CREATE TABLE IF NOT EXISTS pf_grants (user_id INTEGER NOT NULL, piece_key VARCHAR(64) NOT NULL, src VARCHAR(24) NOT NULL DEFAULT '', PRIMARY KEY (user_id, piece_key))";   // also markers: calm:SLUG (that creature was calmed), cut:K and tok:K:N (Polish), look:KEY (shown as new), stall:DAY (bought that day)
 
 /** Is this the game of the five regions? (A test or sim without a database sets $GLOBALS['PFD_RW'].) */
 function pfd_rw(): bool
@@ -1299,7 +1304,8 @@ function pfd_where(string $key): string
         case 'region': return 'Finish the Great Repair: ' . R5_GREAT[$ref] . '.';
         case 'trophy': [$kind, $n] = explode(':', $ref);
             if ($kind === 'boss') return 'Win against the ' . q_val('SELECT name FROM creatures WHERE slug = ?', [R5_BOSS[$n]]) . ' in its lair.';
-            return 'Calm ' . ((int)$n === 1 ? 'one ' . pfd_family_name($kind) . ' creature.' : $n . ' different ' . pfd_family_name($kind) . ' creatures.');
+            $n = pfd_trophy_need($kind, (int)$n);
+            return 'Calm ' . ($n === 1 ? 'one ' . pfd_family_name($kind) . ' creature.' : $n . ' different ' . pfd_family_name($kind) . ' creatures.');
     }
     return '';
 }
@@ -1348,6 +1354,133 @@ function pfd_tidy(array $u): array
     return $back ? ['Your deck was too thin for a fight. Back in: ' . implode(', ', $back) . '.'] : [];
 }
 
+// ----------------------------------------------------------------- Polish: finer cuts, finishes, rank-up tokens
+//
+// An offer (user_poffer) is one Polish: the gnome picks a piece they own, then one of up to three cuts for it. "Finer cut" (rank I plays as II) is always one of them while the piece is rank I;
+// the others are finishes (PF_MODS, one a piece, table user_pmod). A piece can have a finer cut and a finish. Offers come from finished puzzles (pfight_puzzle_reward), from the stall and from a few crates.
+
+/** The finishes that do something on the board: key => [name, what it does]. */
+const PFD_FINISH = [
+    'sticky' => ['Sticky', 'Stays on the board one more round.'],
+    'hardy' => ['Hardy', 'Guards 2 more.'],
+    'tender' => ['Tender', 'Heals 2 more.'],
+    'leech' => ['Leech', 'Heals you a little when it hits.'],
+    'spiky' => ['Spiky', 'Pricks the creature for 2 when you play it.'],
+    'soft' => ['Soft touch', 'The creature’s next hits do 2 less.'],
+    'warm' => ['Warm', 'A quarter of its hit also works as Charm.'],
+    'finisher' => ['Finisher', 'Hits 3 harder once a creature has lost most of its Temper.'],
+];
+const PFD_ROMAN = ['', 'I', 'II', 'III', 'IV'];
+
+/** Finer cuts and tokens lift the rank of the gnome's own pieces (never gear or clothes). */
+function pfd_polished(array $pieces, array $src): array
+{
+    foreach ($pieces as $i => $p) {
+        if (!pfd_can_polish($p)) continue;
+        $r = max((int)$p['rank'], isset($src['cuts'][$p['k']]) ? 2 : 1) + (pfd_takes_token($p) ? (int)($src['tokens'][$p['k']] ?? 0) : 0);
+        $pieces[$i]['rank'] = max((int)$p['rank'], min(4, $r));
+    }
+    return $pieces;
+}
+
+function pfd_can_polish(array $p): bool { return empty($p['gear']) && !in_array($p['src'], ['tool', 'pal', 'wear'], true); }
+
+/** Rank-up tokens work on starter pieces and knacks. */
+function pfd_takes_token(array $p): bool { return in_array($p['src'], ['basic', 'knack'], true); }
+
+/** Polishes a finished puzzle can earn in one game day. */
+function pfd_offer_cap(array $u): int { return 1 + level_count($u, 'polish_offer'); }
+
+/** Bank a Polish (a crate, the stall). $ref is unique per reason. False when that one was given before, or three are waiting. */
+function pfd_polish_give(int $uid, string $ref, int $rarity = 1): bool
+{
+    require_once __DIR__ . '/pfight_game.php';
+    if (!pmod_ensure() || count(pfight_offers($uid)) >= PF_OFFER_BANK || q_val('SELECT 1 FROM user_poffer WHERE user_id = ? AND ref = ?', [$uid, $ref])) return false;
+    q('INSERT INTO user_poffer (user_id, ref, rarity, choices, created_at) VALUES (?, ?, ?, ?, ?)', [$uid, $ref, max(0, min(2, $rarity)), '[]', now()]);
+    return true;
+}
+
+/**
+ * The cuts one offer has for one piece, always the same for that pair: ['cut', finish key, ...], at most three. $has = the finish the piece has now.
+ * A bigger puzzle (rarity 1, 2) puts the better finishes first.
+ */
+function pfd_polish_cuts(array $piece, int $offerId, int $rarity, string $has = ''): array
+{
+    if (!pfd_can_polish($piece)) return [];
+    $fit = array_values(array_filter(array_keys(PFD_FINISH), fn($m) => $m !== $has && in_array($piece['t'], PF_MODS[$m][4], true)));
+    $score = fn(string $m): int => crc32($offerId . '|' . $piece['k'] . '|' . $m) % 100 + ($rarity > 0 ? 40 * $rarity * PF_MODS[$m][3] : -40 * PF_MODS[$m][3]);
+    usort($fit, fn($a, $b) => ($score($b) <=> $score($a)) ?: strcmp($a, $b));
+    if ((int)($piece['held'] ?? $piece['rank']) < 2) array_unshift($fit, 'cut');
+    return array_slice($fit, 0, 3);
+}
+
+/** Use an offer on a piece. $cut = 'cut' or a finish key. Returns an error or null. */
+function pfd_polish_apply(array $u, int $offerId, string $key, string $cut): ?string
+{
+    require_once __DIR__ . '/pfight_game.php';
+    $uid = (int)$u['id'];
+    $offer = array_values(array_filter(pfight_offers($uid), fn($o) => (int)$o['id'] === $offerId))[0] ?? null;
+    if (!$offer) return 'That Polish is used up.';
+    $p = pfd_owned($u, $key);
+    if (!$p) return 'You do not have that piece.';
+    if (!in_array($cut, pfd_polish_cuts($p, $offerId, (int)$offer['rarity'], pfight_mods($uid)[$p['k']] ?? ''), true)) return 'That cut does not fit this piece.';
+    if (q('DELETE FROM user_poffer WHERE id = ? AND user_id = ?', [$offerId, $uid])->rowCount() !== 1) return 'That Polish is used up.';
+    if ($cut === 'cut') { pfd_mark($uid, 'cut:' . $p['k']); return null; }
+    pfight_mod_remove($u, $p['k']);
+    q('INSERT INTO user_pmod (user_id, tile_key, mod_key) VALUES (?, ?, ?)', [$uid, $p['k'], $cut]);
+    return null;
+}
+
+/** Rank-up tokens the gnome's level has given and that are not spent. */
+function pfd_tokens_left(array $u): int
+{
+    $used = count(array_filter(array_keys(pfd_grants((int)$u['id'])), fn($k) => str_starts_with((string)$k, 'tok:')));
+    return max(0, level_count($u, 'rank_token') - $used);
+}
+
+/** Spend a rank-up token: a starter piece or knack goes one rank up. Returns an error or null. */
+function pfd_token_use(array $u, string $key): ?string
+{
+    if (pfd_tokens_left($u) < 1) return 'You have no rank-up token. ' . level_lock_line('rank_token');
+    $p = pfd_owned($u, $key);
+    if (!$p || !pfd_takes_token($p)) return 'A token works on starter pieces and knacks.';
+    if ((int)($p['held'] ?? $p['rank']) >= 4) return $p['n'] . ' cannot get any better.';
+    $n = count(array_filter(array_keys(pfd_grants((int)$u['id'])), fn($k) => str_starts_with((string)$k, 'tok:' . $p['k'] . ':')));
+    pfd_mark((int)$u['id'], 'tok:' . $p['k'] . ':' . ($n + 1));
+    return null;
+}
+
+/** A piece the gnome has, by its key, or null. */
+function pfd_owned(array $u, string $key): ?array
+{
+    foreach (pfd_build(pfd_sources($u))['pieces'] as $p) if ($p['key'] === $key) return $p;
+    return null;
+}
+
+/** Write a marker once. True when it was not there yet. */
+function pfd_mark(int $uid, string $key, string $src = 'mark'): bool
+{
+    pfd_grants($uid);
+    $ig = db()->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite' ? 'INSERT OR IGNORE' : 'INSERT IGNORE';
+    return q($ig . ' INTO pf_grants (user_id, piece_key, src) VALUES (?, ?, ?)', [$uid, $key, $src])->rowCount() === 1;
+}
+
+const PFD_FIRST_TOOLS = ['till', 'water', 'forage'];   // in every new gnome's satchel
+
+/** Keys of the pieces that have not been shown as new yet (the box page shows each once). What every gnome starts with is never new. */
+function pfd_fresh(int $uid, array $pieces): array
+{
+    $g = pfd_grants($uid);
+    return array_values(array_map(fn($p) => $p['key'], array_filter($pieces, fn($p) => $p['src'] !== 'pal' && $p['src'] !== 'basic' && !($p['src'] === 'knack' && (int)$p['ref'] <= 1) && !($p['src'] === 'tool' && in_array($p['ref'], PFD_FIRST_TOOLS, true)) && !isset($g['look:' . $p['key']]))));
+}
+
+/** How many new pieces wait to be looked at (a badge for the box). */
+function pfd_fresh_count(int|array $u): int
+{
+    $u = pfd_user($u);
+    return pfd_rw() ? count(pfd_fresh((int)$u['id'], pfd_build(pfd_sources($u))['pieces'])) : 0;
+}
+
 // ----------------------------------------------------------------- trophies
 
 /** The kind ('critter' ...) of a creature of the roster, or ''. */
@@ -1356,6 +1489,14 @@ function pfd_trophy_kind(array $c): string
     $class = pfd_roster()[(string)($c['slug'] ?? '')]['class'] ?? '';
     foreach (array_keys(PFD_COUNTER_CLASSES) as $k) if (str_starts_with(strtolower($class), $k)) return $k;
     return '';
+}
+
+/** How many different creatures a trophy step asks for: a small family (Thorn has 4) never asks for more than there are. */
+function pfd_trophy_need(string $kind, int $step): int
+{
+    static $n = null;
+    $n ??= array_count_values(array_map('pfd_trophy_kind', array_values(pfd_roster())));
+    return min($step, max(1, $n[$kind] ?? $step));
 }
 
 /** Different creatures of a kind this gnome has calmed. */
@@ -1379,8 +1520,8 @@ function pfd_trophy_note(int $uid, array $creature): ?array
 
 function pfd_trophy_state(string $kind, int $have): ?array
 {
-    foreach (PFD_TROPHY_STEPS as $need) if ($have < $need) {
-        $key = 'y:' . $kind . ':' . $need; $fam = pfd_family_name($kind);
+    foreach (PFD_TROPHY_STEPS as $step) if ($have < ($need = pfd_trophy_need($kind, $step))) {
+        $key = 'y:' . $kind . ':' . $step; $fam = pfd_family_name($kind);
         return ['family' => $fam, 'have' => $have, 'need' => $need, 'piece' => $key, 'name' => pfd_catalog()[$key]['n'], 'line' => $fam . ' ' . $have . ' of ' . $need];
     }
     return null;
@@ -1403,7 +1544,7 @@ function rwh_fight_won__pfdeck(array $value, int $uid, array $creature, bool $ca
     if ($calmed && $kind !== '' && !isset(pfd_grants($uid)['calm:' . $slug])) {
         q('INSERT INTO pf_grants (user_id, piece_key, src) VALUES (?, ?, ?)', [$uid, 'calm:' . $slug, 'fight']);
         $have = pfd_calmed($uid, $kind);
-        foreach (PFD_TROPHY_STEPS as $n) if ($have >= $n) $rows[] = pfd_grant_row($uid, 'y:' . $kind . ':' . $n, 'fight');
+        foreach (PFD_TROPHY_STEPS as $n) if ($have >= pfd_trophy_need($kind, $n)) $rows[] = pfd_grant_row($uid, 'y:' . $kind . ':' . $n, 'fight');
         $value['trophy'] = pfd_trophy_state($kind, $have);
     }
     $value['pieces'] = array_merge($value['pieces'] ?? [], array_values(array_filter($rows)));

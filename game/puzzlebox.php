@@ -31,6 +31,17 @@ if (is_post()) {
         flash($msg, $ok ? 'ok' : 'err');
         redirect(pfcx_url(in_array($cz, ['small', 'medium', 'large', 'boss'], true) ? $cz : 'all', $cs));
     }
+    if (pfight_v1_on($u) && rw_on()) {   // the five regions: the page posts and gets its new state back (includes/pbox5.php); without script the form goes back to the page
+        require_once __DIR__ . '/includes/pbox5.php';
+        [$ok, $msg] = pb5_post($u, $do, $_POST);
+        if (str_contains((string)($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json')) {
+            header('Content-Type: application/json'); header('Cache-Control: no-store');
+            echo json_encode(['ok' => $ok, 'msg' => $msg, 'S' => pb5_state($u)], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+            exit;
+        }
+        if ($msg !== '') flash($msg, $ok ? 'ok' : 'err');
+        redirect('puzzlebox.php');
+    }
     if (str_starts_with($do, 'pfd_') && pfight_v1_on($u)) {   // 2.6.74, while pfight_v1 is on (default for everyone): starter, switch a piece, belt, auto-use, fix a tool (includes/pfdeck.php, pfd_post). The page for them is the UI stage
         require_once __DIR__ . '/includes/pfdeck.php';
         require_once __DIR__ . '/includes/pfdeck_view.php';
@@ -54,6 +65,11 @@ if (($_GET['pfd'] ?? '') === 'json' && pfight_v1_on($u)) {   // 2.6.74 debug hel
     require_once __DIR__ . '/includes/pfdeck.php';
     header('Content-Type: application/json'); header('Cache-Control: no-store');
     echo json_encode(pfd_deck($u) + ['wear' => pfd_wear($u)], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+if (pfight_v1_on($u) && rw_on()) {
+    require_once __DIR__ . '/includes/pbox5.php';
+    pb5_page($u, (string)($_GET['t'] ?? 'box'));
     exit;
 }
 if (pfight_v1_on($u)) {   // 2.6.74 stage C: the v1 Puzzle box (deck bar, kit / belt / pals, auto-use; the starter pick the first time). includes/pfdeck_view.php
