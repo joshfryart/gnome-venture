@@ -359,7 +359,7 @@ function tour5_strip(int $step): string
     $road = isset(TOUR5_PLACE[$k]) && active_expedition_any($uid) && !($k === 'clear2' && tour5_foe($uid));   // out walking in the middle of a mend
     $snag = tour5_snag($uid, $k);
     if ($k === 'honey' && $page === 'adventure.php' && ($berry = tour5_berries($uid))) $aims = (string)json_encode([...$berry, ...json_decode($aims, true)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-    if ($road) { $words = 'Finish this walk. The work will wait. It’s good at that.'; $aims = (string)json_encode([TOUR5_ON]); }
+    if ($road) { $words = 'Finish this walk. The work will wait. It’s good at that.'; $aims = (string)json_encode([TOUR5_ON, ['.ws-f-return .ws-b', 'The road is just over there. Back to it.']]); }
     if (!$snag && !$road && in_array($k, TOUR5_HEAVY, true) && mend_blocks_left($uid) < 1) {   // the heavy work of the day went into another place
         $words = 'That’s all the heavy work for today. Sleep on it.'; $aims = (string)json_encode(TOUR5_SLEEP, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         [$tpage, $link] = [TOUR5['sleep'][2], TOUR5['sleep'][3]];

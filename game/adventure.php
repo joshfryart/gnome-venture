@@ -221,7 +221,7 @@ refresh_energy($u);   // v2.3.94: a GET showed the energy from the last POST ("t
 // Show the last finished expedition's log if there's no active one
 $last = $exp ?: q_one('SELECT * FROM expeditions WHERE user_id = ? ORDER BY id DESC LIMIT 1', [$uid]);
 if (!$last) redirect('world.php');
-if (rw_on() && !$exp && ($last['kind'] ?? 'walk') === 'walk' && $last['status'] === 'done' && empty($_SESSION['pfv_res'])) redirect('here.php');   // Back after a walk: where you are, not "You have arrived" again
+if (rw_on() && !$exp && in_array($last['kind'] ?? 'walk', ['walk', 'explore'], true) && $last['status'] === 'done' && empty($_SESSION['pfv_res'])) redirect('here.php');   // Back after a walk: where you are, not "You have arrived" again
 $from = q_one('SELECT * FROM locations WHERE id = ?', [$last['from_id']]);
 $to = q_one('SELECT * FROM locations WHERE id = ?', [$last['to_id']]);
 $scene = exp_scene($last);
