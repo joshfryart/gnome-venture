@@ -896,6 +896,7 @@ function water_seconds(array $t, array $p): int
 function garden_ready_count(int $plotId): int
 {
     if ($plotId <= 0) return 0;
+    if (g5_on()) return count(array_filter(g5_garden($plotId)['beds'], fn($t) => $t['plant_id'] && ($p = g5_bed_plant(g5_garden($plotId), $t)) && $p['kind'] !== 'cover' && g5_info($t, $p)['ready']));
     $rows = q('SELECT t.* FROM plot_tiles t JOIN plants p ON p.id = t.plant_id WHERE t.plot_id = ? AND p.kind <> \'cover\'', [$plotId])->fetchAll();
     $plants = [];
     $n = 0;

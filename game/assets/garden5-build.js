@@ -184,9 +184,9 @@
         var d = D.decor[p.ref], n = drag && drag.list ? drag.list.length : 0, cost = price(p, n);
         h += '<span class="tell">' + img(d.img) + '<b>' + esc(d.name) + '</b> ' + (n ? 'x' + n + (cost ? ', ' + n0(cost) + ' Petals' : '') : (d.own ? 'x' + d.own + '. ' : n0(d.price) + ' each. ') + 'Draw it.') + '</span>'
           + (joins(p) ? key('turn', 'refresh', 'Turn', p.rot ? 'down' : '') : '') + key('no', 'check', 'Done');
-      } else if (!p && !G.openDrawer()) h += '<span class="tell">Drag to move. Tap for more.</span>';
+      } else if (!p && !G.openDrawer()) h += '<span class="tell">' + (root.clientWidth < 500 ? 'Drag it, or tap it.' : 'Drag to move. Tap for more.') + '</span>';
       if (!p && !G.openDrawer()) h += '<button type="button" class="mk word" data-b="more">Add</button>';
-      if (S.undo && !(p && !p.line)) h += '<button type="button" class="mk word" data-b="undo">' + ico('undo') + 'Undo</button>';
+      if (S.undo && !(p && !p.line)) h += '<button type="button" class="mk word" data-b="undo" aria-label="Undo">' + ico('undo') + (root.clientWidth < 500 ? '' : 'Undo') + '</button>';
       bar.innerHTML = h;
     }
 
@@ -345,17 +345,17 @@
       if (ref.charAt(0) === '#') { G.drawer(null); return G.bedBubble(ref.slice(1)); }
       var b = D.shop.filter(function (q) { return q.ref === ref; })[0];
       if (b) {
-        if (S.glevel[0] < b.need) return G.say(b.name + ' opens at garden level ' + b.need + '.', 'err');
+        if (S.glevel[0] < b.need) return G.say(b.name + ' opens at garden level ' + b.need + ', ' + G.harvests(b.xp) + '.', 'err');
         if (S.petals < b.cost) return G.say('You need ' + n0(b.cost - S.petals) + ' more Petals for that.', 'err');
         return hold(fromShop(b));
       }
       var p = fromDecor(ref), d = D.decor[ref];
-      if (most(p) < 1) return G.say(d.sold ? (S.glevel[0] < D.decorlv ? 'Hedge & Hearth delivers from garden level ' + D.decorlv + '.' : 'You need ' + n0(d.price - S.petals) + ' more Petals for that.') : 'This one is made, not bought. See the Workshop.', 'err');
+      if (most(p) < 1) return G.say(d.sold ? (S.glevel[0] < D.decorlv ? 'Hedge & Hearth delivers from garden level ' + D.decorlv + ', ' + G.harvests(D.decorxp) + '.' : 'You need ' + n0(d.price - S.petals) + ' more Petals for that.') : 'This one is made, not bought. See the Workshop.', 'err');
       hold(p);
     }
     function row(b) {
       var no = S.glevel[0] < b.need, poor = S.petals < b.cost;
-      return '<button type="button" class="line shopline' + (no ? ' off' : '') + '" data-take="' + b.ref + '">' + img(b.img) + '<span><b>' + esc(b.name) + '</b><small>' + esc(b.what) + '</small></span><em class="' + (poor && !no ? 'poor' : '') + '">' + (no ? '<small>Level ' + b.need + '</small>' : n0(b.cost)) + '</em></button>';
+      return '<button type="button" class="line shopline' + (no ? ' off' : '') + '" data-take="' + b.ref + '">' + img(b.img) + '<span><b>' + esc(b.name) + '</b><small>' + (no ? '<b class="far">' + G.harvests(b.xp) + '.</b> ' : '') + esc(b.what) + '</small></span><em class="' + (poor && !no ? 'poor' : '') + '">' + (no ? '<small>Level ' + b.need + '</small>' : n0(b.cost)) + '</em></button>';
     }
     function shelf(types, lone) {
       var own = [], sold = [], open = S.glevel[0] >= D.decorlv;
@@ -369,7 +369,7 @@
         return '<button type="button" class="seed piece' + (!d.own && !open ? ' off' : '') + '" data-take="' + ref + '">' + img(d.img) + (d.own ? '<i class="q">x' + d.own + '</i>' : '') + (d.bonus ? '<i class="z">' + ico('sprout') + '</i>' : '') + '<b>' + esc(d.name) + '</b>' + (d.own ? '' : '<em' + (open && d.price > S.petals ? ' class="poor"' : '') + '>' + n0(d.price) + '</em>') + '</button>';
       };
       return (own.length ? '<h3>In your satchel</h3><div class="pieces">' + own.map(tile).join('') + '</div>' : '')
-        + '<h3>' + (open ? 'Hedge &amp; Hearth delivers' : 'Hedge &amp; Hearth delivers from garden level ' + D.decorlv) + '</h3><div class="pieces">' + sold.map(tile).join('') + '</div>';
+        + '<h3>' + (open ? 'Hedge &amp; Hearth delivers' : 'Hedge &amp; Hearth delivers from garden level ' + D.decorlv + ': ' + G.harvests(D.decorxp)) + '</h3><div class="pieces">' + sold.map(tile).join('') + '</div>';
     }
     G.build = function () {
       var rub = Object.keys(tiles).filter(function (k) { return tiles[k].state === 'rubble'; }), c = S.plots.clear, h = '', well = D.shop.filter(function (b) { return b.ref === 'well'; });

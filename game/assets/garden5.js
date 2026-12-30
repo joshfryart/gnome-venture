@@ -29,6 +29,8 @@
     function hearts(n) { for (var h = '', i = 1; i <= 5; i++) h += '<i' + (i <= n ? ' class="on"' : '') + '></i>'; return '<span class="hearts" aria-label="Soil ' + n + ' of 5">' + h + '</span>'; }
     function say(text, kind) {
       if (kind === 'new' && says.querySelector('.new')) { news.push(text); return; }   // good news waits its turn, one at a time
+      var last = says.querySelector('p.ok:last-of-type'), sum = last && !kind || last && kind === 'ok' ? join(last.textContent, text) : '';
+      if (sum) { text = sum; last.remove(); }
       var p = document.createElement('p');
       p.className = kind || 'ok'; p.textContent = text;
       while (says.children.length > 1) says.querySelector('p:not(.new)') ? says.querySelector('p:not(.new)').remove() : says.firstChild.remove();
@@ -36,6 +38,15 @@
       setTimeout(function () { p.remove(); if (news.length && kind === 'new') say(news.shift(), 'new'); }, kind === 'new' ? 2600 + text.length * 14 : 3000);
     }
     var news = [];
+    /** Bed after bed is one story: "Planted 2 Radish." and "Planted 1 Radish." become "Planted 3 Radish.". '' when the two have nothing in common. */
+    function join(a, b) {
+      var A = /^(Planted|Watered) (\d+) ([^,]+?)\.$/.exec(a), B = /^(Planted|Watered) (\d+) ([^,]+?)\.$/.exec(b);
+      if (!A || !B || A[1] !== B[1] || / and /.test(A[3] + B[3])) return '';
+      if (A[1] === 'Watered') return 'Watered ' + (+A[2] + +B[2]) + ' beds.';
+      return A[3] === B[3] ? 'Planted ' + (+A[2] + +B[2]) + ' ' + A[3] + '.' : '';
+    }
+    /** "about 12 more harvests", from now to a sum of garden XP. */
+    function harvests(xp) { var n = Math.max(1, Math.ceil((xp - S.glevel[1]) / D.pickxp)); return n + ' more harvest' + (n === 1 ? '' : 's'); }
 
     // ---------- the server ----------
     function api(what, data, url) {
@@ -64,7 +75,7 @@
     function take(r) {
       if (!r.quiet) (r.msgs || []).forEach(function (m) { if (!(m.t === 'ok' && r.harvest && r.harvest.length)) say(m.text, m.t); });
       if (r.lost) return;
-      ['energy', 'petals', 'glevel', 'plots', 'charm', 'flags', 'undo'].forEach(function (k) { if (r[k] !== undefined && r[k] !== null) S[k] = r[k]; });
+      ['energy', 'petals', 'glevel', 'plots', 'charm', 'flags', 'wants', 'undo'].forEach(function (k) { if (r[k] !== undefined && r[k] !== null) S[k] = r[k]; });
       if (r.seeds && !Array.isArray(r.seeds)) S.seeds = r.seeds;
       var fresh = !!r.ground;
       (r.tiles || []).forEach(function (t) {
@@ -98,9 +109,11 @@
       if (t.state === 'dry') h += '<i class="mark dry"></i>';
       if (t.state === 'pest') h += '<i class="mark pest"></i>';
       if (t.gold) h += '<i class="goldglow"></i>';
-      if (t.flag) h += '<i class="flag f' + String(t.flag).split('').reduce(function (n, ch) { return n + ch.charCodeAt(0); }, 0) % 5 + '"></i>';
+      if (t.flag) h += flag(t.flag);
       return h;
     }
+    /** A village's little flag, always in the same colour. */
+    function flag(slug) { return '<i class="flag f' + String(slug).split('').reduce(function (n, ch) { return n + ch.charCodeAt(0); }, 0) % 5 + '"></i>'; }
     function draw(k) {
       var b = el(k), t = tiles[k];
       if (!b || t.state === RUB) return;
@@ -119,6 +132,7 @@
       if (pest) words.push(pest + (pest === 1 ? ' pest' : ' pests'));
       if (!words.length) words.push(all('ready').length ? all('ready').length + ' empty' : 'All is well');
       $('.status').textContent = words.join(', ');
+      $('.status').style.left = $('.chip.name').offsetLeft + $('.chip.name').offsetWidth + 6 + 'px';
       $('.round').hidden = tool !== 'hand' || !(ripe || dry || pest || waiting) || !sheet.hidden;
       badge('water', dry); badge('harvest', ripe);
       root.querySelectorAll('.charm s').forEach(function (n, i) { n.classList.toggle('on', i < ((S.charm || {}).flowers || 0)); });
@@ -248,6 +262,7 @@
       var b = el(k); if (!b) return;
       var p = spot(b), i, r = function (n) { return (Math.random() - .5) * n; };
       b.classList.add('busy'); b.classList.remove('can'); shake(b); walk(p);
+      try { sessionStorage.setItem('g5at', k); } catch (e) {}
       if (what === 'plant') {
         for (i = 0; i < 5; i++) { var x = p.x + r(p.w * .6); bit('grain', [{ transform: at(x, p.y - p.w * .8 + r(12)), opacity: 1 }, { transform: at(x + r(6), p.y + r(p.w * .4)), opacity: 1, offset: .75 }, { transform: at(x, p.y + p.w * .2), opacity: 0 }], 420, i * 35); }
         var c = D.crops[D.seedinfo[seed].crop];
@@ -347,7 +362,7 @@
       var n = stroke ? stroke.list.length : 0, h = '';
       if (tool === 'plant' && seed) {
         var s = D.seedinfo[seed], left = (S.seeds[seed] || 0) - n;
-        h = '<button type="button" class="held" data-open="g5-plant">' + img(D.crops[s.crop].own) + esc(name(seed)) + ' x' + left + '</button><span>' + (n ? n + (n === 1 ? ' bed' : ' beds') + ', ' + Math.ceil(n / 2) + ' of ' + S.energy[0] + ' energy' : 'Draw over the empty beds. ' + sleeps(s.sleeps) + '.') + '</span>';
+        h = '<button type="button" class="held" data-open="g5-plant">' + img(D.crops[s.crop].own) + esc(name(seed)) + ' x' + left + '</button><span>' + (n ? n + (n === 1 ? ' bed' : ' beds') + '. Let go to plant.' : 'Draw over the empty beds. ' + sleeps(s.sleeps) + '.') + '</span>';
       } else if (tool === 'water') h = '<span>&nbsp;Draw over dry beds, or tap Water again for all.</span>';
       else if (tool === 'harvest') h = '<span>&nbsp;Draw over ripe crops, or tap Harvest again for all.</span>';
       else if (tool === 'care' && !openDrawer()) h = '<span>&nbsp;' + (careDo === 'compost' ? 'Feed beds with fewer than 5 hearts. ' + bag().qty + ' left.' : (careDo === 'pick' ? 'Tap the beds with pests.' : 'Tap a crop to dig it up. It is gone for good.')) + '</span>';
@@ -363,7 +378,7 @@
       if (which === 'care') careDrawer();
       if (which === 'build') window.G5 && window.G5.build && window.G5.build();
       if (which === 'crew') crewDrawer();
-      if (which === 'spot') charmList();
+      if (which === 'spot') { charmList(); levelRow(); }
       showHint();
     }
     function shell(id, title, body) { $('#' + id).innerHTML = '<header><b>' + esc(title) + '</b><button type="button" class="x" data-close aria-label="Close">×</button></header><div class="dbody">' + body + '</div>'; }
@@ -371,11 +386,20 @@
       var last = +(localStorage.getItem('g5seed') || 0);
       var ids = Object.keys(S.seeds).map(Number).filter(function (id) { return S.seeds[id] > 0 && D.seedinfo[id]; });
       ids.sort(function (a, b) { var A = D.seedinfo[a], B = D.seedinfo[b]; return (B.in - A.in) || ((b === last) - (a === last)) || (A.sleeps - B.sleeps) || name(a).localeCompare(name(b)); });
+      var asks = ids.filter(function (id) { return wanted(D.seedinfo[id].crop); }).slice(0, 3).map(function (id) { var w = wanted(D.seedinfo[id].crop); return flag(w) + ' ' + esc((S.flags || {})[w] || D.places[w] || 'A village') + ' wants ' + esc(name(id).toLowerCase()) + '.'; }).join('<br>');
       shell('g5-plant', wish ? 'What goes in here?' : 'Pick a seed', ids.length ? '<div class="seeds">' + ids.map(function (id) {
         var s = D.seedinfo[id];
-        return '<button type="button" class="seed' + (id === seed ? ' on' : '') + (s.in ? '' : ' off') + '" data-seed="' + id + '" aria-label="' + esc(name(id) + ', ' + S.seeds[id] + ' seeds, ' + sleeps(s.sleeps) + (s.in ? '' : ', out of season')) + '">' + img(D.crops[s.crop].own) + '<i class="z">' + s.sleeps + 'z</i><i class="q">x' + S.seeds[id] + '</i><b>' + esc(name(id)) + '</b></button>';
-      }).join('') + '</div><p class="note">z = sleeps until it is ripe. Grey = out of season, one sleep longer.</p>'
+        return '<button type="button" class="seed' + (id === seed ? ' on' : '') + (s.in ? '' : ' off') + '" data-seed="' + id + '" aria-label="' + esc(name(id) + ', ' + S.seeds[id] + ' seeds, ' + sleeps(s.sleeps) + (s.in ? '' : ', out of season')) + '">' + img(D.crops[s.crop].own) + '<i class="z">' + s.sleeps + 'z</i><i class="q">x' + S.seeds[id] + '</i><b>' + esc(name(id)) + '</b>' + (s.price ? '<em>' + s.price + img(D.img + 'ico/ico-petal.png') + '</em>' : '') + (wanted(s.crop) ? flag(wanted(s.crop)) : '') + '</button>';
+      }).join('') + '</div>' + (asks ? '<p class="note asks">' + asks + '</p>' : '') + '<p class="note">z = sleeps until it is ripe. Grey = out of season, one sleep longer.</p>'
         : '<p>Your seed pouch is empty.</p><a class="gbtn" href="' + esc(D.shopUrl) + '">To the shops</a>');
+    }
+    function wanted(crop) { return (S.wants || {})[crop] || ''; }
+    /** How far the garden is, and what its next levels bring. */
+    function levelRow() {
+      var g = S.glevel, h = '<b>Garden level ' + g[0] + '</b>';
+      if (g[2] > 0) h += '<progress max="' + g[2] + '" value="' + g[1] + '"></progress>';
+      Object.keys(D.gates).map(Number).filter(function (n) { return n > g[0]; }).slice(0, 2).forEach(function (n) { h += '<small>Level ' + n + ', ' + harvests(D.gatexp[n]) + ': ' + esc(D.gates[n].join(', ')) + '.</small>'; });
+      root.querySelector('.glevel').innerHTML = h;
     }
     function careDrawer() {
       var h = '<p class="note">The hearts show how rich each bed is.</p>';
@@ -426,7 +450,7 @@
       }
       if (t.state === 'ready') h = '<b>Empty bed</b><p>' + hearts(t.hearts) + '</p><div class="acts">' + btn('plant', 'Plant', k) + (D.compost.length && t.hearts < 5 ? btn('compost', 'Feed', k, 1) : '') + '</div>';
       else {
-        h = '<b>' + esc(c.name) + '</b><p>' + (t.state === 'dry' ? 'Dry. It waits for water.' : (t.state === 'pest' ? 'Something is nibbling at it.' : (t.state === 'ripe' ? 'Ripe.' : sleeps(t.sleeps) + ' to go.'))) + '<br>' + hearts(t.hearts)
+        h = '<b>' + esc(c.name) + '</b><p>' + (t.state === 'dry' ? 'Dry. It waits for water.' : (t.state === 'pest' ? esc(t.bug || 'Something') + ' on it. It waits.' : (t.state === 'ripe' ? 'Ripe.' : sleeps(t.sleeps) + ' to go.'))) + '<br>' + hearts(t.hearts)
           + (t.links || []).slice(0, 2).map(function (l) { var o = crop(tiles[l.to]); return '<br>' + esc(l.fx) + (o ? ' from the ' + esc(o.name.toLowerCase()) : ''); }).join('')
           + (t.gold ? '<br><b class="au">Golden: 3 more by hand</b>' : '') + (t.flag ? '<br>Wanted in ' + esc((S.flags || {})[t.flag] || D.places[t.flag] || 'a village') : '') + '</p><div class="acts">'
           + (t.state === 'dry' ? btn('water', 'Water', k) : (t.state === 'pest' ? btn('pick', 'Pick it off', k) : (t.state === 'ripe' ? btn('harvest', 'Harvest', k) : (D.compost.length && t.hearts < 5 ? btn('compost', 'Feed', k) : btn('close', 'Good', k)))))
@@ -473,7 +497,9 @@
       });
     }
     /** One of the two answers, with its price in soil. */
-    function chip(act, label, o, first) { return o ? '<button type="button" class="gbtn alt chip2" data-replant="' + act + '"><span>' + label + '<small>' + first + (o.hearts ? 'costs ' + o.hearts + (o.hearts === 1 ? ' soil heart' : ' soil hearts') : 'the soil can take it') + '</small></span></button>' : ''; }
+    function chip(act, label, o, first, lit) { return o ? '<button type="button" class="gbtn alt chip2' + (lit ? ' lit' : '') + '" data-replant="' + act + '"><span>' + label + '<small>' + first + (o.hearts ? 'costs ' + o.hearts + (o.hearts === 1 ? ' soil heart' : ' soil hearts') : 'the soil can take it') + '</small></span></button>' : ''; }
+    /** With a tired bed about, turning the beds is the better answer and looks it. */
+    function tiredBeds() { return Object.keys(tiles).some(function (k) { return tiles[k].state !== RUB && tiles[k].hearts <= 2; }); }
     function roundCard(r) {
       var xp = 0, h = '<div class="card" role="dialog" aria-modal="true" aria-label="Morning round"><h2>Morning round</h2>';
       var sum = tally(r.harvest);
@@ -487,7 +513,7 @@
       if (tell.length) h += '<ul class="news">' + tell.map(function (m) { return '<li>' + esc(m.text) + '</li>'; }).join('') + '</ul>';
       if (r.replant) {
         h += '<div class="acts"><p class="also"><b>Plant the empty beds?</b> Same family twice tires the soil.</p>'
-          + chip('same', 'Same again', r.replant.same, '') + chip('turn', 'Turn the beds', r.replant.turn, r.replant.turn && r.replant.turn.links ? (r.replant.turn.links > 0 ? '+' : '') + r.replant.turn.links + ' good neighbour' + (Math.abs(r.replant.turn.links) === 1 ? '' : 's') + ', ' : '')
+          + chip('same', 'Same again', r.replant.same, '') + chip('turn', 'Turn the beds', r.replant.turn, r.replant.turn && r.replant.turn.links ? (r.replant.turn.links > 0 ? '+' : '') + r.replant.turn.links + ' good neighbour' + (Math.abs(r.replant.turn.links) === 1 ? '' : 's') + ', ' : '', tiredBeds())
           + '<button type="button" class="later" data-done>Not now</button></div>';
       } else h += '<div class="acts"><button type="button" class="gbtn" data-done>Lovely</button></div>';
       sheet.innerHTML = h + '</div>'; sheet.hidden = false; tidy();
@@ -534,8 +560,8 @@
     function glow() {
       var box = $('.glows'), w = world.getBoundingClientRect(), h = '';
       if (!root.classList.contains('lit')) return;
-      var lamps = world.querySelectorAll('.t-light, .b-kitchen');
-      for (var i = 0; i < lamps.length; i++) h += '<i></i>';
+      var lamps = world.querySelectorAll('.t-light, .b-kitchen, .b-hovel, [class*="b-lamp-"]');
+      for (var i = 0; i < lamps.length; i++) h += '<i class="' + (/b-(lamp-\w+)/.exec(lamps[i].className) || ['', ''])[1] + '"></i>';
       box.innerHTML = h;
       lamps.forEach(function (o, n) { var q = o.getBoundingClientRect(); box.children[n].style.left = q.left - w.left + q.width / 2 + 'px'; box.children[n].style.top = q.top - w.top + q.height / 2 + 'px'; });
     }
@@ -590,13 +616,14 @@
       var c = cellAt(d.x, d.y), k = c && c.x + '-' + c.y, t = tiles[k];
       if (!t) return closeBubble();
       if (t.state === 'ripe') return once('harvest', k);
-      if (t.state === 'pest') return once('pick', k);
       if (!bubble.hidden && el(k).classList.contains('sel')) return closeBubble();
       bedBubble(k);
     }
     function card(ref) {
       var d = document.getElementById('gypop-' + ref);
-      if (!d) return ref === 'well' ? say('The well. Every bed stays wet for 2 sleeps.', 'ok') : undefined;
+      if (ref === 'hovel') { location.href = D.home; return; }
+      if (ref === 'barrow' && all(RUB).length) return bedBubble(all(RUB)[0]);
+      if (!d) return ref === 'well' ? say('The well. Every bed stays wet for 2 sleeps.', 'ok') : (D.fixed[ref] ? say(D.fixed[ref], 'ok') : undefined);
       if (!d.open) {
         if (window.gvOpenDlg) window.gvOpenDlg(d); else d.showModal();
       }
@@ -672,18 +699,24 @@
     // ---------- go ----------
     function fit() {   // whole pixels, for sharp soil lines
       var tall = matchMedia('(orientation: portrait)').matches, W = scene.clientWidth, H = scene.clientHeight;
-      var c = tall ? Math.min(Math.floor(W / 6), Math.floor(H / 12), 64) : Math.min(Math.round(W / 12), Math.floor((H - 8) / 6), 64);
+      var c = tall ? Math.min(Math.floor(W / 6), Math.floor((H - 44) / 12), 64) : Math.min(Math.round(W / 12), Math.floor((H - 8) / 6), 64);
       if (c > 20) root.style.setProperty('--cell', c + 'px');
       closeBubble(); glow();
       if (window.G5 && window.G5.turned) window.G5.turned();
     }
     S.tiles.forEach(function (t) { tiles[key(t)] = t; });
     if (Array.isArray(S.seeds)) S.seeds = {};
-    window.G5 = { data: D, state: S, tiles: tiles, api: api, redraw: redraw, more: more, say: say, setTool: setTool, drawer: drawers, openDrawer: openDrawer, shell: shell, cellAt: cellAt, cellPx: cellPx, puff: puff, spot: spot, el: el, img: img, esc: esc, bedBubble: bedBubble, closeBubble: closeBubble, linkAt: linkAt, page: function () { return page; } };
+    window.G5 = { harvests: harvests, data: D, state: S, tiles: tiles, api: api, redraw: redraw, more: more, say: say, setTool: setTool, drawer: drawers, openDrawer: openDrawer, shell: shell, cellAt: cellAt, cellPx: cellPx, puff: puff, spot: spot, el: el, img: img, esc: esc, bedBubble: bedBubble, closeBubble: closeBubble, linkAt: linkAt, page: function () { return page; } };
     addEventListener('resize', fit);
     fit(); turn(0); tidy();
-    var first = freeSpots();
-    if (first.length) { var q = first[Math.floor(first.length * .45)]; walk({ x: q.x + cellPx() * .5, y: q.y + cellPx() * .1 }, true); }
+    greet();
+    /** The gnome stands where the last work was, else on the grass. */
+    function greet() {
+      var was = '', b, free = freeSpots(), q = free[Math.floor(free.length * .45)];
+      try { was = sessionStorage.getItem('g5at') || ''; } catch (e) {}
+      if (/^\d+-\d$/.test(was) && (b = el(was)) && b.getBoundingClientRect().left < scene.getBoundingClientRect().right) { walk(spot(b)); return; }
+      if (q) walk({ x: q.x + cellPx() * .5, y: q.y + cellPx() * .1 }, true); else walk({ x: scene.clientWidth / 2, y: scene.clientHeight / 2 }, true);
+    }
     if (D.card) card(D.card);
     if (D.build) tapTool('build');
     if (D.crewopen && D.crew) drawers('crew');

@@ -54,7 +54,7 @@ function g5_catalogue(array $st): array
     $grown = array_filter(array_unique(array_column($st['tiles'], 'crop')));
     $season = hollow_season();
     $crops = $seeds = [];
-    foreach (q('SELECT p.*, i.name AS seed_name FROM plants p LEFT JOIN items i ON i.id = p.seed_item_id')->fetchAll() as $p) {
+    foreach (q('SELECT p.*, i.base_price AS seed_price FROM plants p LEFT JOIN items i ON i.id = p.seed_item_id')->fetchAll() as $p) {
         $slug = (string)$p['slug'];
         $sid = (int)$p['seed_item_id'];
         $c5 = crop5($slug);
@@ -65,7 +65,7 @@ function g5_catalogue(array $st): array
         $min = (int)$p['grow_minutes'];
         $in = trim((string)$p['seasons']) === '' || in_array($season, array_map('trim', explode(',', (string)$p['seasons'])), true);
         $seeds[$sid] = ['crop' => $slug, 'sleeps' => ($c5['sleeps'] ?? ($min <= 20 ? 1 : ($min <= 45 ? 2 : ($min <= 90 ? 3 : ($min <= 180 ? 4 : 6))))) + ($in ? 0 : 1),
-            'in' => $in ? 1 : 0, 'fam' => (string)($c5['family'] ?? '')];
+            'in' => $in ? 1 : 0, 'fam' => (string)($c5['family'] ?? ''), 'price' => (int)$p['seed_price']];
     }
     return ['crops' => $crops, 'seeds' => $seeds];
 }
@@ -247,6 +247,7 @@ function g5_wild_html(int $n, bool $next): string
 /** Picture of a building under assets/img. */
 function g5_house_img(string $ref, int $lvl = 1): string
 {
+    if (isset(G5_FIXED[$ref])) return G5_FIXED[$ref][4];
     return $ref === 'well' ? 'ph/wishing-well.png' : 'gyard/' . $ref . '-l' . max(1, min(3, $lvl)) . '.png';
 }
 
@@ -257,7 +258,7 @@ function g5_obj_html(array $o, ?array $row, ?array $join, array $pets = []): str
     $ref = (string)$o['ref'];
     $pos = ' cx' . ((int)$o['x'] % G5_SIDE) . ' cy' . (int)$o['y'] . ' cw' . (int)$o['w'] . ' ch' . (int)$o['h'] . (!$join && (int)$o['rot'] === 180 ? ' flip' : '');   // facing the other way
     if ($kind === 'building') {
-        $name = $ref === 'well' ? G5_WELL[0] : (BUILDINGS[$ref][0] ?? $ref);
+        $name = $ref === 'well' ? G5_WELL[0] : (G5_FIXED[$ref][0] ?? BUILDINGS[$ref][0] ?? $ref);
         $ready = !empty($o['ready']);
         return '<button type="button" class="obj building b-' . e($ref) . ($ready ? ' ready' : '') . $pos . '" data-id="' . (int)$o['id'] . '" data-ref="' . e($ref) . '" aria-label="' . e($name . ($ready ? ', ready' : '')) . '">'
             . g5_img(g5_house_img($ref, (int)$o['lvl'])) . implode('', array_map(fn($kind, $i) => is_file(APP_ROOT . '/assets/img/animals/' . $kind . '.png') ? g5_img('animals/' . $kind . '.png', 'pet p' . $i) : '', $pets, array_keys($pets)))
@@ -325,7 +326,6 @@ function g5_spot_html(array $u, array $plot, array $st): string
 {
     $season = HOLLOW_SEASONS[hollow_season()] ?? ['', '', '', ''];
     $wx = HOLLOW_WEATHER[garden_weather_on((int)$plot['id'])] ?? ['', '', '', ''];
-    [$lv, $xp, $next] = $st['glevel'];
     $names = q('SELECT slug, name FROM plants')->fetchAll(PDO::FETCH_KEY_PAIR);
     $pairs = '';
     $kept = crop5('radish') !== null;   // then the list holds only crops of the five regions
@@ -336,7 +336,7 @@ function g5_spot_html(array $u, array $plot, array $st): string
     }
     $hearts = fn(int $n) => '<span class="hearts">' . str_repeat('<i class="on"></i>', $n) . str_repeat('<i></i>', 5 - $n) . '</span>';
     return '<section class="drawer" id="g5-spot" hidden aria-label="About this garden"><header><b>' . eu((string)$plot['garden_name']) . '</b><button type="button" class="x" data-close aria-label="Close">×</button></header><div class="dbody">'
-        . '<p class="row"><b>Garden level ' . (int)$lv . '</b>' . ((int)$next > 0 ? '<progress max="' . (int)$next . '" value="' . (int)$xp . '"></progress>' : '') . '</p>'
+        . '<div class="row glevel"></div>'
         . '<p class="row"><span>' . $season[0] . ' <b>' . e($season[1]) . '.</b> ' . e($season[3]) . '</span></p><p class="row"><span>' . $wx[0] . ' <b>' . e($wx[1]) . '.</b> ' . e((string)($wx[3] ?? '')) . '</span></p>'
         . '<h3>Charm</h3><ul class="charmlist"></ul><p class="note">Each flower may bring a visitor to the fence in the morning.</p>'
         . '<h3>Soil</h3><ul class="soilkey"><li>' . $hearts(2) . ' tired: nothing extra</li><li>' . $hearts(4) . ' good: +1 crop</li><li>' . $hearts(5) . ' rich: +2 crops</li></ul>'
@@ -352,12 +352,26 @@ function g5_shop_rows(array $u, array $plot, array $built, array $objs): array
     $out = [];
     if (!in_array('well', array_column($objs, 'ref'), true)) {
         [$name, , $need, $cost, $what] = G5_WELL;
-        $out[] = ['ref' => 'well', 'name' => $name, 'cost' => $cost, 'need' => $need, 'what' => $what, 'img' => url('assets/img/' . g5_house_img('well')), 'w' => 1, 'h' => 1];
+        $out[] = ['ref' => 'well', 'name' => $name, 'cost' => $cost, 'need' => $need, 'xp' => garden_xp_for_level($need), 'what' => $what, 'img' => url('assets/img/' . g5_house_img('well')), 'w' => 1, 'h' => 1];
     }
     foreach (BUILDINGS as $key => [$name, , $need, $cost, $desc]) {
         if (isset($built[$key]) || !gyard_listed($u, $plot, $built, $key)) continue;
-        $out[] = ['ref' => $key, 'name' => $name, 'cost' => (int)$cost, 'need' => (int)$need, 'what' => building_words($key) ?: $desc, 'img' => url('assets/img/' . g5_house_img($key)), 'w' => G5_FOOT[$key][0] ?? 1, 'h' => G5_FOOT[$key][1] ?? 1];
+        $out[] = ['ref' => $key, 'name' => $name, 'cost' => (int)$cost, 'need' => (int)$need, 'xp' => garden_xp_for_level((int)$need), 'what' => building_words($key) ?: $desc, 'img' => url('assets/img/' . g5_house_img($key)), 'w' => G5_FOOT[$key][0] ?? 1, 'h' => G5_FOOT[$key][1] ?? 1];
     }
+    return $out;
+}
+
+/** Garden XP of an average harvest here: the crops this gnome has grown, else a radish. */
+function g5_pick_xp(int $uid): int
+{
+    return max(1, (int)round((float)q_val('SELECT AVG(p.xp_per_harvest) FROM user_plant_knowledge k JOIN plants p ON p.id = k.plant_id WHERE k.user_id = ? AND k.knowledge > 0', [$uid]) ?: (float)q_val("SELECT xp_per_harvest FROM plants WHERE slug = 'radish'")));
+}
+
+/** What each garden level opens: level => names, for "this spot". */
+function g5_gates(): array
+{
+    $out = [G5_DECOR_LEVEL => ['decor by post']];
+    foreach (BUILDINGS as $b) if ((int)$b[2] > 1) $out[(int)$b[2]][] = $b[0];
     return $out;
 }
 
@@ -381,7 +395,7 @@ function g5_page(array $u, string $open = '', bool $build = false, bool $crew = 
     $flowers = (int)($st['charm']['flowers'] ?? 0);
     $tools = [['hand', 'Hand', 'ico/ico-hand-stop.png'], ['plant', 'Plant', 'ph/radish-seed.png'], ['water', 'Water', 'ph/tin-watering-can.png'], ['harvest', 'Harvest', 'ph/gathering-basket.png'], ['care', 'Care', 'ph/plain-compost.png'], ['build', 'Build', 'ico/ico-hammer.png']];
     $data = ['state' => $st, 'crops' => $cat['crops'], 'seedinfo' => $cat['seeds'], 'pairs' => g5_pair_list(), 'compost' => g5_composts($uid), 'csrf' => csrf_token(),
-        'api' => url('garden_api.php'), 'page' => url('garden.php'), 'img' => url('assets/img/'), 'shopUrl' => url('shop.php'), 'card' => $open, 'build' => $build, 'crewopen' => $crew, 'reach' => G5_REACH, 'bonus' => array_map(fn($b) => $b[2], array_filter(YARD_BUILDINGS, fn($b) => $b[2] !== '')), 'places' => g5_place_names(), 'decorlv' => G5_DECOR_LEVEL] + $more;
+        'api' => url('garden_api.php'), 'page' => url('garden.php'), 'img' => url('assets/img/'), 'shopUrl' => url('shop.php'), 'card' => $open, 'build' => $build, 'crewopen' => $crew, 'reach' => G5_REACH, 'bonus' => array_map(fn($b) => $b[2], array_filter(YARD_BUILDINGS, fn($b) => $b[2] !== '')), 'places' => g5_place_names(), 'decorlv' => G5_DECOR_LEVEL, 'decorxp' => garden_xp_for_level(G5_DECOR_LEVEL), 'pickxp' => g5_pick_xp($uid), 'gates' => $gates = g5_gates(), 'gatexp' => array_map('garden_xp_for_level', array_combine(array_keys($gates), array_keys($gates))), 'home' => url('gnome.php?tab=today'), 'fixed' => array_map(fn($f) => $f[5], G5_FIXED)] + $more;
     page_header('My Garden');
     echo '<link rel="stylesheet" href="' . e(url('assets/gyard.css?v=' . APP_VERSION)) . '">'
         . '<div class="g5 sky-' . $sky . ' wx-' . e($wxKey) . ' sn-' . e(hollow_season()) . ($hour >= 20 || $hour < 6 ? ' lit' : '') . '" id="g5" data-tool="hand"><h1 class="visually-hidden">' . eu((string)$plot['garden_name']) . '</h1>'
