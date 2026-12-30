@@ -168,3 +168,8 @@ main:has(> .tday) :is(.gcard__label, .pchip, .mtabs__badge) { font-size: 12px; }
   body.dock-on main > .gx.gatherbox, body.dock-on main .tabpanel > .gx.gatherbox { grid-template-columns: minmax(0, calc((100dvh - 200px) * 1.78)) minmax(0, 1fr); }
   body.dock-on main .gx.gatherbox .gcard__art { height: 58px; }
 }
+
+/* The thing the gnome was sent to the shop for */
+.stile.sh5-want > .itm, .stile.sh5-want > button { outline: 4px solid #ffd34d; outline-offset: -1px; animation: sh5want .8s ease-in-out 3; }
+@keyframes sh5want { 50% { outline-color: #fff6cf; outline-offset: 3px; } }
+@media (prefers-reduced-motion: reduce) { .stile.sh5-want > .itm, .stile.sh5-want > button { animation: none; } }

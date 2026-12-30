@@ -401,6 +401,9 @@ function shop5_html(array $u, array $shop, bool $sell, bool $reachable, array $s
     }
     $shelves = shop5_shelves($goods);
     $on = substr(shop5_shelf_q(), 7);
+    $want = !$sell && is_scalar($_GET['want'] ?? null) ? (int)q_val('SELECT id FROM shop_stock WHERE shop_id = ? AND item_id = ?', [$sid, (int)$_GET['want']]) : 0;   // somebody sent the gnome for this one: its shelf is open and it has a ring
+    if ($want > 0) foreach ($shelves as $key => &$s) foreach ($s['tiles'] as &$t) if (str_contains($t, ' data-id="' . $want . '"')) { $on = (string)$key; $t = preg_replace('/itmcell/', 'itmcell sh5-want', $t, 1); }
+    unset($s, $t);
     if (!isset($shelves[$on])) $on = (string)array_key_first($shelves);
 
     $nav = $tiles = $lines = '';

@@ -337,6 +337,8 @@ function mend_block_cost(array $u, int $energy): array
 /** The way to a place, from anywhere: its card on the map. */
 function mend_walk_btn(int $lid, string $name): string
 {
+    require_once __DIR__ . '/destination.php';
+    if (($u = current_user()) && ($l = q_one('SELECT * FROM locations WHERE id = ?', [$lid])) && ($go = mend_go_btn($u, $l)) !== '') return $go;   // one tap and off
     return '<a class="mbtn mbtn--road" href="' . e(url('world.php?go=' . $lid)) . '"><span>Walk to ' . e($name) . '</span></a>';
 }
 
@@ -350,7 +352,7 @@ function mend_seed_btn(int $uid, string $slug): ?array
     require_once __DIR__ . '/world.php';
     $u = q_one('SELECT * FROM users WHERE id = ?', [$uid]);
     foreach (q('SELECT s.* FROM shops s JOIN shop_stock st ON st.shop_id = s.id WHERE st.item_id = ? AND s.open = 1 ORDER BY s.id', [(int)$p['seed_item_id']])->fetchAll() as $shop)
-        if (shop_reachable($u, $shop)) return [url('shop.php?id=' . (int)$shop['id']), 'Buy ' . strtolower((string)$p['name'])];
+        if (shop_reachable($u, $shop)) return [url('shop.php?id=' . (int)$shop['id'] . '&want=' . (int)$p['seed_item_id']), 'Buy ' . strtolower((string)$p['name'])];
     return null;
 }
 
@@ -363,7 +365,7 @@ function mend_seek_btn(int $uid, string $slug): ?array
     if (!seek_tool_check($uid, $g)[0]) return [url('world.php?tab=gather&seek=' . $slug), 'See what it takes'];
     $land = (string)(player_node(q_one('SELECT * FROM users WHERE id = ?', [$uid]))['landscape'] ?? '') ?: 'grassland';
     $here = in_array('any', $g['lands'], true) || in_array($land, $g['lands'], true);
-    return [url('world.php?tab=gather&seek=' . $slug), $here ? 'Gather it here' : 'See where it grows'];
+    return [url('world.php?tab=gather&seek=' . $slug), $here ? 'Gather ' . lcfirst((string)$g['name']) . ' here' : 'See where it grows'];
 }
 
 /** The Gather page while something is sought that is found right here: what for, how many, and the one button that goes on. $g = a seek_catalog() row. */
@@ -386,18 +388,20 @@ function mend_get_btn(array $needs, string $why): string
 {
     $uid = (int)(current_user()['id'] ?? 0);
     require_once __DIR__ . '/here_schema.php';
-    $go = ['here.php?o=routes', 'Go and look for it'];
+    $go = null;
     foreach ($needs as [$slug, $n, $have, $where]) {
         if ($have >= $n) continue;
-        $go = match (true) {
+        $way = match (true) {
             str_starts_with($where, 'grow') => mend_seed_btn($uid, (string)$slug) ?? [url('garden.php'), 'To the garden'],
             str_starts_with($where, 'cook') => [craft_url('cooking'), 'To the kitchen'],
             str_starts_with($where, 'craft') => [url('workshop.php'), 'To the workshop'],
             str_starts_with($where, 'look in') => [url('world.php?tab=markets'), 'To the shops'],
             default => mend_seek_btn($uid, (string)$slug) ?? [url('here.php?o=routes'), 'Set off to find it'],
         };
-        break;
+        $go ??= $way;
+        if (str_starts_with($way[1], 'Gather ')) { $go = $way; break; }   // what grows at their feet comes first
     }
+    $go ??= ['here.php?o=routes', 'Go and look for it'];
     return ($why !== '' ? '<p class="ms-why">' . $why . '</p>' : '') . '<a class="mbtn mbtn--road" href="' . e($go[0]) . '"' . (str_contains($go[0], 'o=routes') ? ' data-mend-routes' : '') . '><span>' . e($go[1]) . '</span></a>';
 }
 

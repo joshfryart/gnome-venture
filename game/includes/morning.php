@@ -205,7 +205,7 @@ function morning_way(array $u, array $loc, string $at = 'Get to work'): array
     require_once __DIR__ . '/destination.php';
     $id = (int)$loc['id'];
     if (active_expedition((int)$u['id'])) return [['Back to the road', url('adventure.php'), null], 'You are out on the road'];
-    if ((int)(player_node($u)['id'] ?? 0) === $id) return [[$at, url('here.php'), null], 'You are there now'];
+    if ((int)(player_node($u)['id'] ?? 0) === $id) return [[$at, url('here.php' . ($at === 'Get to work' ? '?mend=1' : '')), null], 'You are there now'];
     $plan = dest_plan($u, $id);
     if (!$plan || !$plan['stops'] || $plan['closed_at'] !== null) return [['Look at the map', url('world.php'), null], 'The way there is still to be found'];
     $steps = array_sum(array_column($plan['stops'], 'steps')); $e = array_sum(array_column($plan['stops'], 'energy'));
