@@ -507,10 +507,11 @@ function home_slim_overnight(array $u): array
         require_once __DIR__ . '/pal_jobs.php';
         if (pj_open($u)) {
             $list = function_exists('pj_station_list') ? pj_station_list() : [];
-            $left = function (string $ends): string {
+            $pnow = gclock_pal_now($uid);   // pals work on the gnome's own time
+            $left = function (string $ends) use ($pnow): string {
                 $t = strtotime($ends);
-                if (!$t || $t - time() > 86400 * 365) return 'full time';
-                return $t <= time() ? 'time is up' : pj_ago($t - time()) . ' left';
+                if (!$t || $t - $pnow > 86400 * 365) return 'full time';
+                return $t <= $pnow ? 'time is up' : pj_ago($t - $pnow) . ' left';
             };
             foreach (q("SELECT * FROM ppal_jobs WHERE user_id = ? AND state = 'active' AND kind IN ('station','trip','delve') ORDER BY id", [$uid])->fetchAll() as $j) {
                 $pal = pj_pal($uid, (string)$j['pal_uid']);

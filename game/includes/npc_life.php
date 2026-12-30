@@ -155,7 +155,7 @@ function traveller_stop(array $npc, ?int $at = null): array
     $towns = traveller_towns();
     $n = max(1, count($towns));
     $len = TRAVEL_STOP_HOURS * 3600;
-    $slot = intdiv($at ?? time(), $len);
+    $slot = intdiv($at ?? gclock_vnow(), $len);   // in the app half a day of the gnome's own time
     $i = ($slot + (int)$npc['circuit_offset']) % $n;
     return ['town' => $towns[$i] ?? HUB_REGION, 'stop' => (string)$slot, 'ends' => ($slot + 1) * $len, 'next' => $towns[($i + 1) % $n] ?? HUB_REGION];
 }
@@ -241,9 +241,9 @@ function npc_routine(array $npc): array
     }
     if (!empty($npc['traveller'])) {
         $s = traveller_stop($npc);
-        $left = max(1, (int)round(($s['ends'] - time()) / 3600));
+        $left = max(1, (int)round(($s['ends'] - gclock_vnow()) / 3600));
         return ['🧭 Travels the Hollow, half a day in each region’s town, always on the Green.',
-            '📍 Now: ' . $s['town'] . ' (for about ' . $left . ' more hour' . ($left === 1 ? '' : 's') . ')', '➡️ Next: ' . $s['next']];
+            '📍 Now: ' . $s['town'] . (rw_one_clock() ? ' (until ' . ($s['ends'] % 86400 === 0 ? 'the day is over' : 'noon') . ')' : ' (for about ' . $left . ' more hour' . ($left === 1 ? '' : 's') . ')'), '➡️ Next: ' . $s['next']];
     }
     $out = [];
     foreach (q('SELECT s.*, sh.name AS shop_name, t.name AS spot_name FROM npc_schedules s LEFT JOIN shops sh ON sh.id = s.shop_id

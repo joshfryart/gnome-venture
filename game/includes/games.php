@@ -258,7 +258,7 @@ function worm_start(array $u): array
 {
     $uid = (int)$u['id'];
     if (game_state($uid, 'worms')) return [true, 'Your dig is still waiting for you.'];
-    if (game_plays_left($uid, 'worms') <= 0) return [false, 'The mine’s soft ground needs to rest. Come back after the daily reset.'];
+    if (game_plays_left($uid, 'worms') <= 0) return [false, 'The mine’s soft ground needs to rest. Come back ' . (rw_one_clock() ? 'after a sleep' : 'after the daily reset') . '.'];
     game_save($uid, 'worms', worm_new_board($uid));
     return [true, '⛏️ You climb down into the soft ground of the old mine. ' . worm_digs($uid) . ' digs before your arms give out!'];
 }
@@ -378,7 +378,7 @@ function memory_start(array $u, string $mode): array
     $uid = (int)$u['id'];
     if (!isset(MEMORY_MODES[$mode])) return [false, 'Pick easy or hard.'];
     if (game_state($uid, 'memory')) return [true, 'Your game is still on the table.'];
-    if (game_plays_left($uid, 'memory') <= 0) return [false, 'You’ve played enough Seed Memory for today. Come back after the reset.'];
+    if (game_plays_left($uid, 'memory') <= 0) return [false, 'You’ve played enough Seed Memory for today. Come back ' . (rw_one_clock() ? 'after a sleep' : 'after the reset') . '.'];
     [, $pairs] = MEMORY_MODES[$mode];
     $faces = MEMORY_FACES;
     shuffle($faces);

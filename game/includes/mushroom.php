@@ -66,7 +66,7 @@ function mush_start(array $u): array
 {
     $uid = (int)$u['id'];
     if (game_state($uid, 'mushroom')) return [true, 'Your forest walk is still on.'];
-    if (game_plays_left($uid, 'mushroom') <= 0) return [false, 'The forest floor needs a rest. Come back after the daily reset.'];
+    if (game_plays_left($uid, 'mushroom') <= 0) return [false, 'The forest floor needs a rest. Come back ' . (rw_one_clock() ? 'after a sleep' : 'after the daily reset') . '.'];
     game_save($uid, 'mushroom', ['toads' => [], 'placed' => false, 'open' => [], 'flags' => [], 'mode' => 'pick']);
     return [true, '🍄 The forest floor is covered in leaves. Your first pick is always safe!'];
 }

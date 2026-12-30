@@ -130,7 +130,7 @@ $ingLine = function (array $r) use ($icons): string {   // phone sheet: one slim
 $when = function (array $r) use ($freeIn): string {
     $s = pantry_seconds($r);
     $jarsFree = $freeIn(pantry_kind($r));
-    return '⏱ <b>' . e(pantry_time_text($s)) . '</b> <span class="muted">· ' . ($jarsFree > 0 ? 'ready ' . e(date('D j M', time() + $s)) . ' in a free jar' : 'no free jar right now') . '</span>';
+    return '⏱ <b>' . e(pantry_time_text($s)) . '</b> <span class="muted">· ' . ($jarsFree > 0 ? (rw_one_clock() ? 'a jar is free' : 'ready ' . e(date('D j M', time() + $s)) . ' in a free jar') : 'no free jar right now') . '</span>';
 };
 
 ?>

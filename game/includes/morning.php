@@ -522,6 +522,7 @@ function morning_card(int $uid): string
         $h .= '<div class="mc-row"><i aria-hidden="true">🧺</i><span>' . e(strtok((string)$a['npc']['name'], ' ') . ' has asked for ' . $a['item']['name'] . '. Double hearts today.') . '</span>'
             . ($a['have'] ? morning_btn(['Send one', url('gnome.php'), ['do' => 'mc_ask']], 'alt small') : '') . '</div>';
     }
+    $h .= solo_morning_rows($u);   // last week's show, today's lost letter
     if (morning_pick_wait($u) === 0) {
         $h .= '<div class="mc-row"><span>Tomorrow’s sky is yours to pick</span><form method="post" action="' . e(url('gnome.php')) . '" class="mc-sky">' . csrf_field() . '<input type="hidden" name="do" value="mc_sky">';
         foreach (MORNING_PICKS as $w => $i) $h .= '<button class="btn alt small" name="w" value="' . $w . '" aria-label="' . e((string)hollow_weather_info($w)['label']) . '">' . $i . '</button>';

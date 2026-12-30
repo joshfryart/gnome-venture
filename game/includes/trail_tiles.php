@@ -855,7 +855,7 @@ function trail_wander(array $u, array &$exp): array
     [$ok, $msg] = explore_start($u);
     if (!$ok) { q("UPDATE expeditions SET status = 'active' WHERE id = ?", [$exp['id']]); return [false, $msg]; }
     $_SESSION['trail_resume'] = ['uid' => (int)$u['id'], 'route' => (int)$exp['route_id'], 'from' => (int)$exp['from_id'], 'to' => (int)$exp['to_id'], 'level' => (int)$exp['level'], 'scaled' => (int)$exp['scaled'],
-        'x' => $sc['x'], 'y' => $sc['y'], 'seen' => $sc['seen'], 'state' => json_encode($sc['st']), 'at' => time()];
+        'x' => $sc['x'], 'y' => $sc['y'], 'seen' => $sc['seen'], 'state' => json_encode($sc['st']), 'at' => time(), 'gday' => hollow_date('Y-m-d')];
     $exp['status'] = 'done';
     $exp['encounter'] = null;
     exp_log($exp, '🌿 You step off the Trail. (Come back to the road to pick it up again.)');
@@ -863,11 +863,17 @@ function trail_wander(array $u, array &$exp): array
     return [true, $msg . ' Your walk waits at ' . (string)q_val('SELECT name FROM locations WHERE id = ?', [$exp['from_id']]) . '.'];
 }
 
+/** Is a put-away walk still good? Six real hours on the website; in the app until the gnome has slept. */
+function trail_resume_fresh(array $r): bool
+{
+    return rw_one_clock() ? (string)($r['gday'] ?? '') === hollow_date('Y-m-d') : time() - (int)$r['at'] <= 6 * 3600;
+}
+
 /** The walk put away by trail_wander, if it can be picked up here and now: null or the snapshot. */
 function trail_resume_offer(array $u): ?array
 {
     $r = $_SESSION['trail_resume'] ?? null;
-    if (!is_array($r) || (int)$r['uid'] !== (int)$u['id'] || time() - (int)$r['at'] > 6 * 3600) return null;
+    if (!is_array($r) || (int)$r['uid'] !== (int)$u['id'] || !trail_resume_fresh($r)) return null;
     if ((int)($u['location_id'] ?? 0) !== (int)$r['from'] || active_expedition((int)$u['id'])) return null;
     return $r;
 }
@@ -876,7 +882,7 @@ function trail_resume_offer(array $u): ?array
 function trail_snapshot(array $u): ?array
 {
     $r = $_SESSION['trail_resume'] ?? null;
-    return is_array($r) && (int)$r['uid'] === (int)$u['id'] && time() - (int)$r['at'] <= 6 * 3600 ? $r : null;
+    return is_array($r) && (int)$r['uid'] === (int)$u['id'] && trail_resume_fresh($r) ? $r : null;
 }
 
 /** A read-only view of the snapshot's section: [ghost walk row, scene] for trail_view_html($u, $ghost, $sc, true) behind the Wander popover. Null if it cannot be built. */
