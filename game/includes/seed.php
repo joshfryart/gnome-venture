@@ -122,7 +122,7 @@ function seed_starter_content(): void
         $sched($nid, $meadow, null, 'wandering', $eh, ($eh + 3) % 24);
         $sched($nid, $burrows, null, 'resting', ($eh + 3) % 24, $s);
     }
-    $wren = $npc('Wren Thimblewick', 'Wren', 'Curious', 'A travelling naturalist who trades stories for seeds from every corner of the world.');
+    $wren = $npc('Wren Thimblewick', 'Wren', 'Curious', 'A bookbinder with a handcart and a thimble for a hat. She is writing down the Hollow as it is, and crossing out the Hollow as it was. She’d like to do less of the second.');
     $sched($wren, $meadow, null, 'wandering', 8, 18);
     $sched($wren, $market, null, 'shopping', 18, 21);
     $sched($wren, $burrows, null, 'resting', 21, 8);
@@ -133,7 +133,7 @@ function seed_starter_content(): void
             'unlock_key' => $key, 'hint' => $hint, 'sort_order' => $sort]);
     };
     $entry('General', 'Getting started', 'Welcome to your Almanac',
-        "Every gardener in the Hollow carries one of these.\nIt fills itself in as you grow crops, visit the fourteen regions of the Hollow, meet their creatures and find their landmarks.\n\n[b]Plants[/b] fill in the first time you harvest each crop.\n[b]Flowers[/b] fill in when you cut one.\n[b]Villages & landmarks[/b] fill in on your first visit.\n[b]Regions[/b] earn Bronze, Silver and Gold tiers as you grow their staples, uncommons and treasures.", 'start', '', 0);
+        "This is the Mending Book. It’s mostly empty, which I’m told is exciting.\n\nIt fills in as you go. Pick a crop and it gets a page. Meet a creature, and it gets a page too, whether or not it wanted one. Mend a place and I’ll paste in two pictures, before and after, so you can show people.\n\nThe old book was longer. A good deal of it is no longer true.\n\nWren", 'start', '', 0);
     $entry('General', 'Getting started', 'Tending your plot',
         "1. Till a square with your trowel.\n2. Work in some compost. It feeds the soil slowly over about a day, and a square takes one batch at a time. Better soil = faster growth, and some crops need it.\n3. Plant a seed.\n4. Water it. Plants only grow while watered.\n5. Harvest when ready. You might save some seeds too.\n\n[b]Perennials[/b] (trees, bushes and some herbs) keep producing after each harvest.", 'start', '', 1);
     $entry('General', 'Getting started', 'Soil: till or no-till?',
@@ -143,14 +143,14 @@ function seed_starter_content(): void
     $entry('General', 'Getting started', 'Knowing your plants',
         "You start knowing everyday garden crops plus the staple crops of your home region and its flowers. Gardening guides teach a whole region at once. Find them as rare stock in regional markets, and later on adventures and in the mines.", 'start', '', 3);
     $entry('General', 'Getting started', 'Knowledge & mastery',
-        "Each harvest teaches you more about a plant. Reach full knowledge to master it. Masters will be able to raise saplings for other players.", 'start', '', 2);
-    $entry('General', 'Getting started', 'Zones & landmarks',
-        "Each of the fourteen regions has four [b]zones[/b]: a gentle starter zone next to the market, two medium zones, and a hard outer zone. Each zone holds a handful of villages and [b]landmarks[/b]: 🏕️ havens (safe rests and buffs), ✨ wonders (puzzles and events), 🕳️ delves (hard side paths) and 🐉 lairs (bosses with set levels).", 'start', '', 4);
-    $entry('General', 'Places', 'Mossbottom Market', 'The heart of Mossbottom. Its shops open at 06:00 and shut at 22:00 by your gnome’s clock.', 'start', '', 5);
-    $entry('General', 'People', 'Old Twigg', 'Runs the Seed Emporium in the mornings. Do not mention pinecones.', 'npc:old-twigg', 'Visit the Seed Emporium in the morning.');
+        "Each harvest teaches you more about a plant. Reach full knowledge to master it.", 'start', '', 2);
+    $entry('General', 'Getting started', 'The five regions',
+        "The Hollow has five regions, and the road through them goes one way: the Maplewold, Mistmoor, Maizehollow, the Sunsprinkle Isles, the Rainroot Reaches.\n\nEach has a town, six villages and a haven to mend, a lair, and one great broken thing with a lamp in it. Off the road there are [b]hamlets[/b], [b]wonders[/b] (puzzles, mostly) and [b]delves[/b] (downwards, mostly).\n\nLight the lamp and the thread wakes under the next road. It’s about the colour of weak tea. You’ll get fond of it.", 'start', '', 4);
+    $entry('General', 'Places', 'Mossbottom Market', 'The town in the middle, with a crack across the square and a plank across the crack. Shops open at 06:00 and shut at 22:00. The plank is always open.', 'start', '', 5);
+    $entry('General', 'People', 'Old Twigg', 'Runs the Seed Emporium. He looks like a stick and is tired of hearing it. Do not mention pinecones.', 'npc:old-twigg', 'Visit the Seed Emporium in the morning.');
 
     // Site content
-    db_insert('news', ['title' => 'The garden gates are open!', 'body' => "Welcome to the very first day of the Hollow.\nClaim your plot, plant your first seeds and start filling your Almanac with crops from the fourteen regions of the world.", 'published' => 1, 'created_at' => now()]);
+    db_insert('news', ['title' => 'Somebody’s up', 'body' => "A gnome came out of the toadstool this morning, the first in years. If you see one, it’s got a trowel. Be nice. Point it at a roof.", 'published' => 1, 'created_at' => now()]);
     db_insert('pages', ['slug' => 'rules', 'title' => 'Rules', 'body' => "[h]Be kind[/h]\nNo harassment, no cheating, one account per person.\nBreaking rules can get you banned.\n\n[h]Seen something wrong?[/h]\nTap the 🚩 next to a name or note to report it. Reports are private, and a moderator will deal with it.", 'published' => 1, 'show_in_nav' => 1, 'updated_at' => now()]);
 
     require_once __DIR__ . '/yard.php';
