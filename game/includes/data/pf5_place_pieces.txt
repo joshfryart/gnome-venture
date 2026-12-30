@@ -1,0 +1,28 @@
+# Place pieces (rework): the 24 pieces of pf_stat_pieces.txt, each given by one village when its folk are brought home, and named after it. Read by pfd_place_pieces().
+# piece key|village slug|name         Villages 1-5 of each region in R5_MEND order; the 5th of the Rainroot Reaches (Figknoll) and every 6th give a pal instead.
+# The strong ones are far away. Rank: the region's Mended % (50 = II, 75 = III, 100 = IV).
+
+stat-sidestep|v-na-1-1|Poppyburrow Step
+stat-old-saying|v-na-1-2|Honeybrook Saying
+stat-loaded-die|v-na-1-3|Cloverholt Die
+stat-sharp-eye|v-na-2-1|Acornby Eye
+stat-skitter|v-na-3-2|Pebblestead Skip
+stat-knot-of-twine|v-nwe-1-1|Windbottom Twine
+stat-hedge-rummage|v-nwe-1-2|Windburrow Rummage
+stat-soft-spot|v-nwe-1-3|Larkden Soft Spot
+stat-wrong-turn|v-nwe-2-1|Hollowknoll Turn
+stat-long-shot|v-nwe-3-1|Spraywell Throw
+stat-lantern-chain|v-ca-1-1|Larkbrook Lantern
+stat-not-fooled|v-ca-1-2|Poppynook Look
+stat-pinning-stance|v-ca-1-3|Meadowmere Stance
+stat-weather-lore|v-ca-2-1|Jadedell Sun
+stat-magpie-s-pinch|v-ca-3-1|Saffroncrest Pinch
+stat-saw-it-coming|v-cb-1-1|Shoreford Lookout
+stat-shadow-step|v-cb-1-2|Breezehollow Shadow
+stat-copybook|v-cb-1-3|Palmknoll Copybook
+stat-turn-of-the-coin|v-cb-2-1|Sandpipergate Coin
+stat-snare-field|v-cb-3-1|Lianacombe Snares
+stat-phantom-footing|v-sa-1-1|Barleyglen Footing
+stat-turn-of-the-tale|v-sa-1-2|Windwell Tale
+stat-lucky-streak|v-sa-2-1|Flintburrow Streak
+stat-eyes-of-the-wood|v-sa-2-2|Highcove Eyes

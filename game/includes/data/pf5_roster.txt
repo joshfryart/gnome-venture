@@ -1,0 +1,107 @@
+# The creatures of the five regions (rework): the 88 with their own picture, one region each, and the 5 lair guardians. Read by pfd_roster() in includes/pfdeck.php;
+# rwh_roster__creatures_v2() writes level, numbers and landscapes over the creatures table and rests every creature that is not here.
+# slug|region|level|landscapes|class|trait (- = none)|play style|own pieces it brings (two of pf_creature_pieces.txt; * = all four, bosses)|trait it gains in phase 2 (guardians)
+# Levels follow the land: a creature's level lies in the level band of the zone with its first landscape. The Maplewold has no traits at all.
+
+# The Maplewold (1-20)
+aphid-swarm|NA|1|grassland|Critter|-|crowd|Swarm+Honeydew
+garden-snail|NA|3|grassland,forest,coast,wetland|Critter|-|crowd|Shell Bash+Slime Trail
+ant-scouts|NA|4|grassland,forest|Critter|-|crowd|Scout Bite+Ant Trail
+prairie-bison|NA|6|grassland,forest|Beast|-|burst|Stampede+Wall of Wool
+barn-rat|NA|7|coast,forest,grassland|Beast|-|burst|Gnaw+Squeeze By
+bramble-wolf|NA|7|forest|Beast|-|burst|Bramble Bite+Howl
+raccoon|NA|8|forest,wetland,coast|Beast|-|burst|Scratch+Bandit Grab
+beaver-foreman|NA|9|forest,wetland|Beast|-|burst|Tail Slap+Log Wall
+grey-heron|NA|10|coast,wetland|Bird|-|ambusher|Spear Beak+Stand Still
+bog-leech|NA|11|wetland|Water|-|trickster|Latch+Slick
+great-hawk|NA|12|coast,grassland|Bird|-|balanced|*
+bog-pike|NA|13|wetland|Water|-|trickster|Pike Strike+Weed Lurk
+frost-hare|NA|13|mountain,tundra|Beast|-|burst|Hare Kick+Zigzag
+ancient-snapper|NA|14|wetland|Reptile/Amphibian|-|balanced|*
+orb-spider|NA|15|mountain,tundra,forest|Critter|-|crowd|Web Snare+Silk Wrap
+glacier-bear|NA|17|mountain,tundra|Beast|-|burst|Ice Paw+Blubber
+grumpy-lemming|NA|18|tundra|Beast|-|burst|Lemming Bite+Grumble
+arctic-fox|NA|19|tundra|Beast|-|burst|Snow Dive+White Out
+boss-lm-na-4-lair-den-of-the-great-white-owl|NA|20|tundra|Bird|-|ambusher|*|wary1
+
+# Mistmoor (21-40)
+paper-wasp|NWE|21|grassland,forest|Critter|-|crowd|Wasp Sting+Paper Nest
+carrion-crow|NWE|22|grassland,forest|Bird|-|ambusher|Dive Bomb+Hat Snatch
+tunnel-mole|NWE|23|grassland,forest|Beast|-|burst|Mole Claw+Burrow
+red-fox|NWE|24|grassland,forest,tundra|Beast|ambush1|burst|Quick Bite+Sly Pounce
+wild-boar|NWE|25|grassland,forest|Beast|enrage1|burst|Tusk Gore+Mud Wallow
+leopard-slug|NWE|26|forest|Critter|-|crowd|Slug Lunge+Slime Slick
+tawny-owl|NWE|27|forest|Bird|ambush1|ambusher|Silent Swoop+Hoot
+giant-bumblebee|NWE|29|forest,grassland|Critter|regrow1|crowd|Bumble Bump+Fuzz Coat
+old-bramblehorn|NWE|30|forest|Plant/Fungus|regrow1|balanced|*
+herring-gull|NWE|31|coast|Bird|-|ambusher|Gull Swoop+Chip Thief
+sea-otter-bandit|NWE|32|coast|Water|-|trickster|Rock Crack+Kelp Wrap
+clam-lurker|NWE|34|coast|Water|plated1|trickster|Clamp+Shut Tight
+salt-sea-lion|NWE|35|coast|Water|stagger1|trickster|Flipper Smack+Bull Bark
+ptarmigan-flock|NWE|36|tundra|Bird|-|ambusher|Snow Flurry+Huddle
+wolverine|NWE|37|tundra|Beast|enrage1|burst|Ripping Bite+Grump Snarl
+lichen-reindeer|NWE|38|tundra|Beast|toughhide1|burst|Antler Sweep+Herd Wheel
+snow-owl-monarch|NWE|39|tundra|Bird|ambush1|balanced|*
+boss-lm-nwe-4-lair-barrow-of-the-frost-toad|NWE|40|tundra|Reptile/Amphibian|-|balanced|*|plated1
+
+# Maizehollow (41-60)
+dusk-moth|CA|41|grassland,mountain|Critter|-|crowd|Flutter Bump+Wing Dust
+dung-beetle|CA|42|grassland,desert|Critter|-|crowd|Dung Roll+Hard Wings
+sun-lizard|CA|44|grassland,rainforest,desert|Reptile/Amphibian|-|poisoner|Lizard Dart+Sun Bask
+badger|CA|45|grassland|Beast|toughhide1|burst|Badger Maul+Dig In
+gnat-cloud|CA|46|rainforest|Critter|-|crowd|Gnat Nip+Whine
+leafcutter-column|CA|47|rainforest|Critter|-|crowd|Leaf Shears+March On
+mischief-monkey|CA|49|rainforest|Beast|wary1|burst|Fruit Fling+Pocket Pick
+jade-jaguar|CA|50|rainforest|Beast|ambush1|balanced|*
+dune-scorpion|CA|51|desert|Critter|-|crowd|Tail Sting+Plate Up
+dust-sidewinder|CA|52|desert|Reptile/Amphibian|-|poisoner|Dust Fang+Side Wind
+desert-gila-dragon|CA|53|desert|Reptile/Amphibian|drain1|poisoner|Gila Chew+Bead Hide
+griffon-vulture|CA|53|desert,mountain|Bird|drain1|ambusher|Carrion Rake+Wait It Out
+desert-tortoise|CA|54|desert|Reptile/Amphibian|plated1|poisoner|Beak Nip+Shell In
+dune-wyrm|CA|55|desert|Reptile/Amphibian|enrage1|balanced|*
+ember-beetle|CA|56|mountain,desert|Critter|-|crowd|Ember Spit+Hot Shell
+thistle-beast|CA|57|mountain,grassland|Plant/Fungus|-|stall|Needle Volley+Thistle Spines
+tufted-lynx|CA|58|mountain|Beast|ambush1|burst|Lynx Spring+Ear Twitch
+black-bear|CA|59|mountain|Beast|stagger1|burst|Bear Swipe+Stand Tall
+boss-lm-ca-4-lair-smokecap-caldera|CA|60|mountain|Reptile/Amphibian|-|burst|*|enrage1
+
+# The Sunsprinkle Isles (61-80)
+sand-fleas|CB|61|island,coast|Critter|-|crowd|Flea Hop+Sand Burrow
+shore-crab|CB|62|island,coast|Water|-|trickster|Pinch+Shell Up
+hermit-crab-hoarder|CB|64|island,coast|Water|plated1|trickster|Hoard Toss+Borrowed Shell
+reef-turtle|CB|65|island,coast|Reptile/Amphibian|plated1|poisoner|Flipper Slap+Reef Shell
+coconut-crab-titan|CB|66|island,coast|Water|plated1|balanced|*
+spice-monitor|CB|66|coast,island,rainforest|Reptile/Amphibian|wary1|poisoner|Spice Bite+Fork Tongue
+tide-crab-knight|CB|67|coast,island|Water|toughhide1|trickster|Knight's Claw+Tide Shield
+pelican-parliament|CB|68|coast,island|Bird|wary1|ambusher|Big Scoop+Wing Wall
+reef-eel-lord|CB|68|coast,island|Water|stagger1|trickster|Eel Shock+Slip Back
+deep-octopus|CB|69|coast,island|Water|wary1|trickster|Eight Arms+Ink Cloud
+reef-leviathan|CB|70|coast|Water|stagger1|balanced|*
+bullfrog|CB|71|rainforest,wetland|Reptile/Amphibian|-|poisoner|Tongue Lash+Deep Croak
+moss-golem|CB|73|rainforest|Plant/Fungus|regrow1|stall|Boulder Fist+Moss Cloak
+jungle-tiger|CB|75|rainforest|Beast|ambush1|burst|Tiger Pounce+Stripe Stalk
+will-o-wisp|CB|76|wetland|Plant/Fungus|drain1|stall|Wisp Burn+Lead Astray
+mire-toad|CB|77|wetland|Reptile/Amphibian|toughhide1|poisoner|Belly Flop+Toad Slime
+delta-gharial|CB|78|wetland|Reptile/Amphibian|stagger1|poisoner|Thin Snout+River Drift
+mangrove-crab-king|CB|79|wetland,island,coast|Water|enrage1|trickster|Root Grip+Mud Armour
+boss-lm-cb-4-lair-lair-of-the-hurricane-crab|CB|80|wetland|Water|-|trickster|*|toughhide1
+
+# The Rainroot Reaches (81-100)
+earwig|SA|81|grassland|Critter|-|crowd|Pincer+Tuck Under
+savanna-hyena|SA|82|grassland|Beast|enrage1|burst|Bone Crunch+Cackle
+honey-badger-brute|SA|84|grassland,desert|Beast|toughhide1|burst|Brute Bite+No Fear
+cave-glowworm|SA|86|mountain,rainforest|Critter|-|crowd|Sticky Thread+Glow Lure
+cliff-ram|SA|87|mountain|Beast|stagger1|burst|Ram Butt+Sure Hooves
+cloud-leopard|SA|88|mountain|Beast|ambush1|burst|Branch Drop+Cloud Coat
+thunder-yak|SA|89|mountain|Beast|toughhide1|burst|Thunder Charge+Shaggy Coat
+storm-eagle|SA|90|mountain|Bird|enrage1|balanced|*
+giant-centipede|SA|91|rainforest|Critter|wary1|crowd|Hundred Legs+Coil Up
+poison-dart-frog|SA|92|rainforest|Reptile/Amphibian|wary1|poisoner|Toxic Touch+Dart Skin
+giant-anteater|SA|93|rainforest|Beast|drain1|burst|Claw Hug+Long Tongue
+emerald-python|SA|94|rainforest|Reptile/Amphibian|drain1|poisoner|Squeeze+Emerald Coil
+fern-cassowary|SA|95|rainforest|Bird|stagger1|ambusher|Casque Butt+Fern Crouch
+outback-dingo|SA|96|desert,grassland|Beast|ambush1|burst|Dingo Snap+Circle Round
+grass-snake|SA|97|desert,grassland,rainforest|Reptile/Amphibian|-|poisoner|Strike+Coil
+desert-camel|SA|98|desert|Beast|regrow1|burst|Camel Spit+Hump Store
+sand-viper-matriarch|SA|99|desert|Reptile/Amphibian|drain1|poisoner|Viper Fang+Sidle
+boss-lm-sa-2-lair-condor-s-crag|SA|100|mountain|Bird|-|ambusher|*|stagger1

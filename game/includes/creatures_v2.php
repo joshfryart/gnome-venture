@@ -9,6 +9,7 @@ declare(strict_types=1);
  *  2. imports the 60 creatures of data/creatures_v2.txt (53 ordinary + 7 roaming bosses, levels 38-55; the importer only adds missing slugs)
  *  3. turns the seven tier 4-5 lair guardians (boss-<lair slug>, ensure_lair_bosses()) into the creatures of data/creatures_v2_lairs.txt:
  *     name, level (band top 45 / 55), drops, description, cond. The lair paths themselves are levelled by world_v2_ladder().
+ * In the five regions (rework) rwh_roster__creatures_v2() comes after all of this and has the last word on who lives where at what level.
  * Their region, ability, style and pieces for the board come from data/pf_creatures_v2.txt.
  */
 
@@ -100,4 +101,45 @@ function creatures_v2_lairs(): int
         $n++;
     }
     return $n;
+}
+
+/**
+ * The five regions: data/pf5_roster.txt written over the creatures table. The 88 get their level, numbers, landscapes and Almanac line, everything else rests (active 0), the 5 lair guardians stand at
+ * 20 / 40 / 60 / 80 / 100. Safe to repeat. Called by first_run.php and the bootstrap safety net, after world5_prune().
+ */
+function rwh_roster__creatures_v2(mixed $value): mixed
+{
+    require_once __DIR__ . '/pfdeck.php';
+    require_once __DIR__ . '/adventure_data.php';
+    $roster = pfd_roster(); $own = !db()->inTransaction();
+    if ($own) db()->beginTransaction();
+    try {
+        $names = array_column(q('SELECT code, gnomish_name FROM regions')->fetchAll(), 'gnomish_name', 'code');
+        foreach (q('SELECT id, slug, size, active FROM creatures')->fetchAll() as $c) {
+            $x = $roster[$c['slug']] ?? null;
+            if ($x) roster_write($c, $x, (string)$names[$x['region']]);
+            elseif ((int)$c['active'] === 1) q('UPDATE creatures SET active = 0 WHERE id = ?', [(int)$c['id']]);
+        }
+        if ($own) db()->commit();
+    } catch (Throwable $e) {
+        if ($own) db()->rollBack();
+        throw $e;
+    }
+    if (function_exists('road_rows')) road_rows('creatures', true);
+    return $value;
+}
+
+/** One creature of the roster: its row, its drops (no region or level bars any more) and its Almanac page. */
+function roster_write(array $c, array $x, string $region): void
+{
+    $lv = $x['level']; $id = (int)$c['id']; $guardian = in_array($c['slug'], R5_BOSS, true);
+    [$mult, $atk, $def] = ['small' => [0.8, 0, 0], 'medium' => [1.1, 0, 1], 'large' => [1.6, 2, 2], 'boss' => [2.4, 2, 3]][$c['size']];   // the numbers of import_creatures_txt()
+    q('UPDATE creatures SET level = ?, hp = ?, attack = ?, defense = ?, dmg_bonus = ?, xp = ?, landscapes = ?, active = ? WHERE id = ?',
+      [$lv, (int)round((5 + $lv * 3) * $mult), 1 + intdiv($lv, 3) + $atk, 9 + intdiv($lv, 3) + $def, intdiv($lv, 4), (int)round($lv * 6 * $mult), $x['lands'], $guardian ? 0 : 1, $id]);   // a guardian waits in its lair: never on a road
+    q('UPDATE creature_drops SET reg = NULL, lvmin = NULL, lvmax = NULL WHERE creature_id = ?', [$id]);
+    $page = q_one('SELECT id, body FROM encyclopedia_entries WHERE unlock_key = ?', ['creature:' . $c['slug']]);
+    if (!$page) return;
+    $about = explode("\n\n[b]Found in:[/b]", (string)$page['body'])[0]; $can = creature_drops_line($id);
+    $where = $guardian ? 'its lair in ' . $region : $region . ' (' . str_replace(',', ', ', $x['lands']) . ')';
+    q('UPDATE encyclopedia_entries SET body = ?, sort_order = ? WHERE id = ?', [$about . "\n\n[b]Found in:[/b] " . $where . ' · [b]Level:[/b] ' . $lv . ($can !== '' ? "\n" . $can : ''), $lv, (int)$page['id']]);
 }

@@ -1,0 +1,17 @@
+# The area attack of every boss (rework): slug|shape|effect|share of your health|name. Shapes and effects: PFB_AOE in includes/pfboard.php. Read by pfd_aoe(); rides on the foe row as 'aoe'.
+# effect: hurt = the marked cells hurt you, break = your pieces there fall, drain = it takes the health it hurts.
+
+boss-lm-na-4-lair-den-of-the-great-white-owl|corners|break|0.0|Whiteout
+boss-lm-nwe-4-lair-barrow-of-the-frost-toad|plus|hurt|0.05|Cold Croak
+boss-lm-ca-4-lair-smokecap-caldera|x|hurt|0.06|Ember Rain
+boss-lm-cb-4-lair-lair-of-the-hurricane-crab|ring|break|0.0|Eye Wall
+boss-lm-sa-2-lair-condor-s-crag|col|hurt|0.07|Falling Stones
+great-hawk|diag|hurt|0.06|Shadow Swoop
+ancient-snapper|plus|break|0.0|Great Snap
+old-bramblehorn|ring|hurt|0.04|Bramble Crown
+snow-owl-monarch|corners|break|0.0|Snow Blind
+jade-jaguar|ell|drain|0.05|Moonlit Pounce
+dune-wyrm|x|break|0.0|Sand Burst
+coconut-crab-titan|sq2|break|0.0|Husk Crush
+reef-leviathan|row|hurt|0.05|Tidal Sweep
+storm-eagle|col|hurt|0.07|Lightning

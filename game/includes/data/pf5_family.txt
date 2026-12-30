@@ -1,0 +1,26 @@
+# The six creature families (rework): the 3 pieces every creature of a class brings. A deck = 3 family + 2 of its own + 1 of its region (bosses: all 4 of their own).
+# class|family|name|type|v_mult|knob|tag         Read by pfd_families() in includes/pfdeck.php. The class rules (swarm, two aims, grudge, current, brambles, venom) stay in the engine.
+
+Critter|Swarm|Nip|hurt|0.9|mind|-
+Critter|Swarm|Nip|hurt|0.9|mind|-
+Critter|Swarm|Skitter|trick|0.4|mind|quick
+
+Bird|Wing|Dive|hurt|1.1|craft|-
+Bird|Wing|Peck|hurt|1.0|mind|-
+Bird|Wing|Flutter|trick|0.4|craft|evade
+
+Beast|Fang|Claw|hurt|1.0|body|-
+Beast|Fang|Maul|hurt|1.1|mind|-
+Beast|Fang|Barge|trick|0.5|craft|bash
+
+Water|Tide|Snap|hurt|1.0|body|-
+Water|Tide|Undertow|trick|0.4|mind|trip
+Water|Tide|Slick Hide|guard|0.7|body|-
+
+Plant/Fungus|Thorn|Lash|hurt|0.9|craft|-
+Plant/Fungus|Thorn|Coat|guard|0.7|body|thorns
+Plant/Fungus|Thorn|Mend|heal|0.4|mind|-
+
+Reptile/Amphibian|Scale|Bite|hurt|0.9|body|-
+Reptile/Amphibian|Scale|Spit|trick|0.5|craft|poison
+Reptile/Amphibian|Scale|Scale Guard|guard|0.7|mind|hold

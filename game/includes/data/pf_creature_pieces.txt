@@ -355,3 +355,25 @@ lichen-reindeer|body|Antler Sweep|hurt|1.1|craft|-|3
 lichen-reindeer|body|Herd Wheel|guard|0.7|body|evade|3
 lichen-reindeer|body|Snow Dig|heal|0.5|mind|-|3
 lichen-reindeer|body|Lichen Cloak|guard|0.6|body|thorns|2
+
+# The 5 lair guardians of the rework: 2 own pieces and 2 signature pieces each.
+boss-lm-na-4-lair-den-of-the-great-white-owl|craft|White Swoop|hurt|1.2|craft|pierce|3
+boss-lm-na-4-lair-den-of-the-great-white-owl|craft|Talon Storm|hurt|1.3|body|-|3
+boss-lm-na-4-lair-den-of-the-great-white-owl|craft|Snow Cloak|guard|0.7|craft|evade|3
+boss-lm-na-4-lair-den-of-the-great-white-owl|craft|Cold Stare|trick|0.5|mind|trip|3
+boss-lm-nwe-4-lair-barrow-of-the-frost-toad|craft|Barrow Tongue|hurt|1.1|craft|trip|3
+boss-lm-nwe-4-lair-barrow-of-the-frost-toad|craft|Barrow Breath|hurt|1.2|mind|-|3
+boss-lm-nwe-4-lair-barrow-of-the-frost-toad|craft|Mound Stone|guard|0.8|body|hold|4
+boss-lm-nwe-4-lair-barrow-of-the-frost-toad|craft|Old Croak|trick|0.5|craft|bash|3
+boss-lm-ca-4-lair-smokecap-caldera|body|Lava Spit|hurt|1.1|craft|poison|3
+boss-lm-ca-4-lair-smokecap-caldera|body|Lava Roll|hurt|1.4|body|-|3
+boss-lm-ca-4-lair-smokecap-caldera|body|Cooled Crust|guard|0.8|body|hold|4
+boss-lm-ca-4-lair-smokecap-caldera|body|Smoke Ring|trick|0.5|mind|evade|3
+boss-lm-cb-4-lair-lair-of-the-hurricane-crab|body|Hurricane Claw|hurt|1.3|body|bash|3
+boss-lm-cb-4-lair-lair-of-the-hurricane-crab|body|Gale Spin|hurt|1.1|mind|quick|2
+boss-lm-cb-4-lair-lair-of-the-hurricane-crab|body|Island Shell|guard|0.8|body|thorns|3
+boss-lm-cb-4-lair-lair-of-the-hurricane-crab|body|Calm Centre|heal|0.5|craft|-|3
+boss-lm-sa-2-lair-condor-s-crag|craft|Cliff Dive|hurt|1.4|craft|pierce|3
+boss-lm-sa-2-lair-condor-s-crag|craft|Wing Gust|hurt|1.1|mind|trip|3
+boss-lm-sa-2-lair-condor-s-crag|craft|High Perch|guard|0.8|body|hold|4
+boss-lm-sa-2-lair-condor-s-crag|craft|Updraught|trick|0.5|craft|quick|2
