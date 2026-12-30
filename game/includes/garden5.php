@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /*
  * Garden "Mend the ground": the rules behind garden_api.php (rework_on + garden5_on).
- * Every player action gives the same reply array, g5_reply(): ok, msgs, tiles, objs, seeds, energy, petals, glevel, harvest, undo, plots, charm, replant.
+ * Every player action gives the same reply array, g5_reply(): ok, msgs, tiles, objs, seeds, energy, petals, glevel, harvest, undo, plots, charm, replant, flags (village slug => name).
  * The older forms of garden.php reach the same rules through the g5_ branches in garden_logic.php, garden_fx.php, yard.php, gardens.php and pal_crew.php.
  *
  * One garden (a plots row) is 1 to 4 plots of 6 x 6 cells side by side. A bed is a plot_tiles row; x, y are its cell and equal yx, yy.
@@ -12,6 +12,7 @@ declare(strict_types=1);
  *             .owed_days          nights this crop has grown       .checkpoint 1 = planted off season (one more sleep)
  *             .moisture           1 = rained on while growing      .soil_quality  plant id of the bed's last crop (rotation)
  *             .neglect_hours      game day of the last compost + 1
+ *   garden_visitors: one row a morning of kind 'friend' (.scraps = who, 0 nobody, .traded = its find is given) and 'gold' (.scraps = the glowing bed's row id, .traded = picked)
  *   plots.width = 6 x plots, .bed_adds = rubble clears done, .yard_xw = how many of them were paid
  */
 
@@ -33,6 +34,16 @@ const G5_CLEAR_OPENS = [1 => ['dill-seed', 'thyme-seed'], 2 => ['pumpkin-seed'],
 const G5_PLOT_LAMPS = ['NA' => 2, 'NWE' => 3, 'CB' => 4];
 const G5_CLEAR_LAMPS = ['CA' => 2, 'SA' => 2];
 const G5_LAMP_NAMES = ['NA' => 'Maplewold', 'NWE' => 'Mistmoor', 'CB' => 'Sunsprinkle'];
+const G5_SEED_LAMP = 'CA';       // its lamp: crops you know by heart always give their seed back
+const G5_GOLD_MIN = 3;          // ripe beds on a morning for one of them to glow
+const G5_GOLD = 3;              // crops more, picked by hand
+const G5_FRIEND_PCT = 12;       // a flower of charm
+/** Who may lean on the fence: slug => [name, picture, line]. The place in this list + 1 is what the day's row keeps. */
+const G5_FENCE = [
+    'biddy'      => ['Biddy', 'assets/img/animals/hen.png', 'Biddy is at the fence, looking for scraps.'],
+    'clementine' => ['Clementine', 'assets/img/animals/goat.png', 'Clementine leans over the fence, chewing on nothing yet.'],
+    'percy'      => ['Percy', 'assets/img/animals/pigeon.png', 'Percy sits on the fence with an empty post bag.'],
+];
 const G5_WELL = ['Well', '🪣', 1, 300, 'Mended, it keeps every bed wet for 2 sleeps.'];
 /** Sleeps that do not follow from grow_minutes, and families that do not follow from the kind: used for crops that data/crops5.txt does not name. */
 const G5_SLEEPS = ['kale' => 1, 'taro' => 1, 'coconut' => 3, 'kangkong' => 1, 'leek' => 1, 'lime' => 2];
@@ -60,7 +71,7 @@ function g5_boot(): void
 function g5_reply(bool $ok, string $msg = ''): array
 {
     return ['ok' => $ok, 'msgs' => $msg === '' ? [] : [['t' => $ok ? 'ok' : 'err', 'text' => $msg]], 'tiles' => [], 'objs' => [], 'seeds' => [], 'energy' => [0, 0], 'petals' => 0,
-        'glevel' => [1, 0, 0], 'harvest' => null, 'undo' => false, 'plots' => ['open' => 1, 'next' => null], 'charm' => ['flowers' => 0, 'friend' => null], 'replant' => null];
+        'glevel' => [1, 0, 0], 'harvest' => null, 'undo' => false, 'plots' => ['open' => 1, 'next' => null], 'charm' => ['flowers' => 0, 'friend' => null, 'list' => []], 'replant' => null, 'flags' => []];
 }
 
 // ======================= What a garden holds =======================
@@ -227,7 +238,12 @@ function g5_links(array $plot, int $x, int $y, int $plantId): array
     g5_boot();
     $p = g5_plant($plantId);
     if (!$p) return [];
-    $g = g5_garden((int)$plot['id']);
+    return g5_links_in(g5_garden((int)$plot['id']), $x, $y, $p);
+}
+
+/** g5_links() in a garden as it is, or as it would be. */
+function g5_links_in(array $g, int $x, int $y, array $p): array
+{
     $out = [];
     $counted = 0;
     foreach (g5_near_crops($g, $x, $y, g5_reached($g, $x, $y, 'hive') ? G5_ROUND : G5_SIDES) as $k => $by) {
@@ -299,8 +315,8 @@ function g5_in_row(array $g, int $x, int $y, int $plantId, int $dx, int $dy): bo
     return $n >= 3;
 }
 
-/** What a bed (a plot_tiles row) gives and why: [[reason, n], ...]. Preview and harvest both use it: there is no other luck in it. A cover crop gives none. */
-function g5_yield(array $tile): array
+/** What a bed (a plot_tiles row) gives and why: [[reason, n], ...]. Preview and harvest both use it: there is no other luck in it. A cover crop gives none. $hand = picked by hand, which is what the golden one waits for. */
+function g5_yield(array $tile, bool $hand = true): array
 {
     g5_boot();
     $p = empty($tile['plant_id']) ? null : g5_plant((int)$tile['plant_id']);
@@ -320,6 +336,7 @@ function g5_yield(array $tile): array
         $u = q_one('SELECT * FROM users WHERE id = ?', [(int)$tile['user_id']]) ?: [];
         if (($n = (int)calling_perk($u, 'flower_extra')) > 0) $why[] = ['your calling', $n];
     }
+    if ($hand && g5_is_gold($tile)) $why[] = ['the golden one', G5_GOLD];
     return $why;
 }
 
@@ -445,6 +462,7 @@ function g5_morning(int $plotId, ?int $day = null): void
             [$t['growth_seconds'], $t['owed_days'], $t['grow_day'], $t['moisture'], $t['pest'] ?: null, $t['pest_at'], $t['pest_check'], $t['id'], $t['plant_id'], $t['grow_day']]);
     }
     g5_forget();
+    g5_dawn($plotId, $day);
 }
 
 /** After a sleep: the beds move on (first in line, before the Morning card counts what is ripe). */
@@ -791,25 +809,29 @@ function g5_soil_change(array $t, array $p): int
     return $last && g5_crop($last)['family'] === $fam ? -15 : -5;
 }
 
-/** Seeds that come back: 1 heart every other time, 2 to 4 hearts one, 5 hearts two. A plant that stays gives them with its first crop only. */
-function g5_seeds_back(array $t, array $p): int
+/**
+ * Seeds that come back: 1 heart every other time, 2 to 4 hearts one, 5 hearts two. A plant that stays gives them with its first crop only.
+ * $sure (the seed temple's lamp and a crop known by heart): one at least, and one more from a plant that gave its $last crop.
+ */
+function g5_seeds_back(array $t, array $p, bool $sure = false, bool $last = false): int
 {
-    if ((int)$p['perennial'] && (int)$t['harvests'] > 0) return 0;
+    if ((int)$p['perennial'] && (int)$t['harvests'] > 0) return $sure && $last ? 1 : 0;
+    if ($sure && g5_hearts($t) < 2) return 1;
     $h = g5_hearts($t);
     return $h === 5 ? 2 : ($h > 1 ? 1 : (hollow_unit('g5seed|' . $t['id'] . '|' . $t['planted_at']) < 0.5 ? 1 : 0));
 }
 
 /**
- * Harvest one ripe bed. $pal = the name of the crew pal who picks it (less XP). Call inside a transaction.
+ * Harvest one ripe bed. $pal = the name of the crew pal who picks it (less XP). $hand = the gnome picks this very bed. Call inside a transaction.
  * Returns ['crop' => slug, 'name' => produce name, 'n' => int, 'why' => [[reason, n]], 'xp' => int, 'seeds' => [name => n], 'news' => [line, ...]].
  */
-function g5_harvest_bed(array $u, array $t, array $p, ?string $pal = null): array
+function g5_harvest_bed(array $u, array $t, array $p, ?string $pal = null, bool $hand = false): array
 {
     foreach (['breeding110', 'animals120', 'food_mastery', 'harvest_show', 'contests'] as $f) require_once __DIR__ . '/' . $f . '.php';
     $uid = (int)$u['id'];
     $plotId = (int)$t['plot_id'];
     if (!g5_info($t, $p)['ready']) throw new UserError('Not ready yet.');
-    $why = g5_yield($t);
+    $why = g5_yield($t, $hand);
     $n = (int)array_sum(array_column($why, 1));
     $crop = g5_crop($p);
     $again = (int)$t['harvests'] > 0;
@@ -821,6 +843,7 @@ function g5_harvest_bed(array $u, array $t, array $p, ?string $pal = null): arra
                   WHERE id = ? AND plant_id = ? AND harvests = ?', [$soil, $soil, $p['id'], $t['id'], $p['id'], (int)$t['harvests']])->rowCount() === 1;
     } else $won = g5_empty_bed($t, $soil, (int)$p['id']);
     if (!$won) throw new UserError('That was just picked.');
+    if (g5_is_gold($t)) g5_day_done($plotId, 'gold');
     $news = [];
     $ctx = ['kind' => (string)$p['kind'], 'plant' => (string)$p['slug']];
     if (!$stays && (int)$p['perennial'] && $p['kind'] !== 'cover') $news[] = 'The ' . $p['name'] . ' has given its last. The bed is free again.';
@@ -838,7 +861,7 @@ function g5_harvest_bed(array $u, array $t, array $p, ?string $pal = null): arra
         $news[] = heap_add($plotId);
     }
     $seeds = [];
-    if ($s = g5_seeds_back($t, $p)) {
+    if ($s = g5_seeds_back($t, $p, mend_lamp_lit($uid, G5_SEED_LAMP) && breeding110_mastered($uid, (int)$p['id']), !$stays)) {
         $seedItem = breeding110_seed_item($p);
         give_item($uid, $seedItem, $s);
         $seeds[(string)q_val('SELECT name FROM items WHERE id = ?', [$seedItem])] = $s;
@@ -868,8 +891,8 @@ function g5_learn(array $u, array $p): bool
     return (int)$was < (int)$p['knowledge_max'] && $now >= (int)$p['knowledge_max'];
 }
 
-/** Harvest the ripe beds among these ([] = all). Returns [harvest rows, lines [t, text], ["x-y" => plant id]]. */
-function g5_do_harvest(int $uid, int $plotId, array $sq): array
+/** Harvest the ripe beds among these ([] = all), by hand or as part of the round. Returns [harvest rows, lines [t, text], ["x-y" => plant id]]. */
+function g5_do_harvest(int $uid, int $plotId, array $sq, bool $hand = true): array
 {
     $rows = $news = $got = $seeds = $was = [];
     $xp = 0;
@@ -877,7 +900,7 @@ function g5_do_harvest(int $uid, int $plotId, array $sq): array
         $p = $t['plant_id'] ? g5_plant((int)$t['plant_id']) : null;
         if (!$p || !g5_info($t, $p)['ready']) continue;
         $u = q_one('SELECT * FROM users WHERE id = ?', [$uid]);
-        $r = db_tx(fn() => g5_harvest_bed($u, $t, $p));
+        $r = db_tx(fn() => g5_harvest_bed($u, $t, $p, null, $hand));
         $rows[] = ['crop' => $r['crop'], 'n' => $r['n'], 'why' => $r['why'], 'xp' => $r['xp']];
         if ($r['n']) $got[$r['name']] = ($got[$r['name']] ?? 0) + $r['n'];
         foreach ($r['seeds'] as $s => $c) $seeds[$s] = ($seeds[$s] ?? 0) + $c;
@@ -904,17 +927,348 @@ function g5_same_again(int $uid, int $plotId): array
     return $out;
 }
 
-/** What the page may offer for the empty beds: ['same' => ['hearts' => soil hearts it will cost]], null when there is nothing to put back. */
+/** Soil hearts a planting stroke [["x-y", seed item id], ...] costs once it is harvested, all beds together; less than 0 = the soil gains. */
+function g5_heart_cost(int $plotId, array $pairs): int
+{
+    $beds = g5_garden($plotId)['beds'];
+    $soil = 0;
+    foreach ($pairs as [$k, $item]) $soil -= g5_soil_change($beds[$k], g5_seed_plant((int)$item));
+    return (int)round($soil / 20);
+}
+
+/** Good neighbours in the whole garden once this stroke is planted. */
+function g5_link_count(int $plotId, array $pairs): int
+{
+    $g = g5_garden($plotId);
+    foreach ($pairs as [$k, $item]) $g['beds'][$k]['plant_id'] = (int)g5_seed_plant((int)$item)['id'];
+    $n = 0;
+    foreach ($g['beds'] as $t) if ($t['plant_id']) $n += count(g5_links_in($g, (int)$t['x'], (int)$t['y'], g5_plant((int)$t['plant_id'])));
+    return $n;
+}
+
+/**
+ * "Turn the beds" as a planting stroke: the seeds of g5_same_again(), changed about so that no bed grows its last family again (as few as can be, when one family
+ * has more than half the beds), and then so that neighbours help each other most. [] when there is nothing to turn.
+ */
+function g5_turn_beds(int $uid, int $plotId): array
+{
+    $same = g5_same_again($uid, $plotId);
+    $n = count($same);
+    $g = g5_garden($plotId);
+    $fam = fn(array $p): string => g5_crop($p)['family'];
+    $rows = [];   // [cell, family it grew last, seed item, plant of the seed]
+    foreach ($same as [$k, $item]) $rows[] = [$k, $fam(g5_plant((int)$g['beds'][$k]['soil_quality'])), $item, g5_seed_plant($item)];
+    usort($rows, fn($a, $b) => [$a[1], $a[2], $a[0]] <=> [$b[1], $b[2], $b[0]]);
+    $most = $n ? max(array_count_values(array_column($rows, 1))) : 0;
+    if ($most === $n) return [];   // one family only
+    // sorted by family, every seed moves on by the size of the largest one: no bed meets its own family unless that one fills more than half
+    $sown = [];
+    foreach ($rows as $i => [$k, $last]) $sown[] = [$k, $last, $rows[($i + $most) % $n][2], $rows[($i + $most) % $n][3]];
+    return array_map(fn($r) => [$r[0], $r[2]], g5_best_links($g, $sown, $fam));
+}
+
+/** Change seeds about while that wins a good neighbour and brings no family back to its bed. $sown = [[cell, last family, item, plant], ...]. */
+function g5_best_links(array $g, array $sown, callable $fam): array
+{
+    foreach ($sown as [$k, , , $p]) $g['beds'][$k]['plant_id'] = (int)$p['id'];
+    $near = function (array $cells) use (&$g): int {   // links given and taken around these cells
+        $set = [];
+        foreach ($cells as $c) {
+            [$x, $y] = array_map('intval', explode('-', $c));
+            $set[$c] = true;
+            foreach (g5_round_cells($x, $y, G5_ROUND) as $k => $_) $set[$k] = true;
+        }
+        $n = 0;
+        foreach ($set as $k => $_) if ($id = (int)($g['beds'][$k]['plant_id'] ?? 0)) $n += count(g5_links_in($g, (int)$g['beds'][$k]['x'], (int)$g['beds'][$k]['y'], g5_plant($id)));
+        return $n;
+    };
+    for ($pass = 0, $won = true; $won && $pass < 3; $pass++) {
+        $won = false;
+        foreach ($sown as $i => $_) for ($j = $i + 1; $j < count($sown); $j++) {
+            [$a, $la, , $pa] = $sown[$i];
+            [$b, $lb, , $pb] = $sown[$j];
+            if ($pa['id'] === $pb['id'] || (int)($fam($pb) === $la) + (int)($fam($pa) === $lb) > (int)($fam($pa) === $la) + (int)($fam($pb) === $lb)) continue;
+            $was = $near([$a, $b]);
+            [$g['beds'][$a]['plant_id'], $g['beds'][$b]['plant_id']] = [(int)$pb['id'], (int)$pa['id']];
+            if ($near([$a, $b]) > $was) {
+                [$sown[$i], $sown[$j]] = [[$a, $la, $sown[$j][2], $pb], [$b, $lb, $sown[$i][2], $pa]];
+                $won = true;
+            } else [$g['beds'][$a]['plant_id'], $g['beds'][$b]['plant_id']] = [(int)$pa['id'], (int)$pb['id']];
+        }
+    }
+    return $sown;
+}
+
+/**
+ * What the page may offer for the empty beds: ['same' => ['hearts' => soil hearts it will cost], 'turn' => ['links' => good neighbours more (or less) than the same again, 'hearts' => its own price]].
+ * No 'turn' when one family is all there is; null when there is nothing to put back.
+ */
 function g5_replant_offer(int $uid, int $plotId): ?array
 {
-    if (!$pairs = g5_same_again($uid, $plotId)) return null;
-    $beds = g5_garden($plotId)['beds'];
-    $cost = 0;
-    foreach ($pairs as [$k]) {
-        $t = $beds[$k];
-        $cost += g5_hearts($t) - g5_hearts(['fertility' => clamp100((int)$t['fertility'] + g5_soil_change($t, g5_plant((int)$t['soil_quality'])))]);
+    if (!$same = g5_same_again($uid, $plotId)) return null;
+    $out = ['same' => ['hearts' => max(0, g5_heart_cost($plotId, $same))]];
+    if ($turn = g5_turn_beds($uid, $plotId)) $out['turn'] = ['links' => g5_link_count($plotId, $turn) - g5_link_count($plotId, $same), 'hearts' => max(0, g5_heart_cost($plotId, $turn))];
+    return $out;
+}
+
+// ======================= Garden life: charm, the visitor, the golden one, village flags =======================
+
+/** The five flowers of charm: [[key, what it asks, have, need], ...]. A flower is open when have >= need. */
+function g5_charm(int $plotId): array
+{
+    $g = g5_garden($plotId);
+    $decor = $cells = [];
+    $water = isset($g['lv']['rain_barrel']) || isset($g['lv']['frog_pond']);
+    $light = false;
+    foreach ($g['objs'] as $o) {
+        $look = (string)$o['look'];
+        $line = ['path' => 'path', 'fence' => 'fence', 'hedge' => 'fence'][$o['type']] ?? '';
+        if ($o['kind'] === 'decor' && !in_array($o['type'], ['path', 'fence'], true)) $decor[$look] = true;   // those count by their length
+        if ($line !== '') for ($i = 0; $i < (int)$o['w']; $i++) for ($j = 0; $j < (int)$o['h']; $j++) $cells[$line][((int)$o['x'] + $i) . '-' . ((int)$o['y'] + $j)] = true;
+        if ($look === 'well' || preg_match('/well$|pond$|fountain|cascade/', $look)) $water = true;
+        if ($o['type'] === 'light' || $look === 'lantern-tree') $light = true;
     }
-    return ['same' => ['hearts' => max(0, $cost)]];
+    $flowers = [];
+    foreach ($g['beds'] as $t) if ($t['plant_id'] && ($p = g5_bed_plant($g, $t))['kind'] === 'flower') $flowers[(int)$p['id']] = true;
+    return [
+        ['decor', '5 different decorations', count($decor), 5],
+        ['line', 'a path or a fence, 4 long', max([0, ...array_map('g5_longest', array_values($cells))]), 4],
+        ['flowers', '3 kinds of flower growing', count($flowers), 3],
+        ['water', 'a well, a pond or a rain barrel', (int)$water, 1],
+        ['light', 'a light for the dark', (int)$light, 1],
+    ];
+}
+
+/** The most of these cells (["x-y" => true, ...]) that touch side by side. */
+function g5_longest(array $cells): int
+{
+    $best = 0;
+    while ($cells) {
+        $todo = [array_key_first($cells)];
+        $n = 0;
+        while ($todo) {
+            $k = array_pop($todo);
+            if (!isset($cells[$k])) continue;
+            unset($cells[$k]);
+            $n++;
+            [$x, $y] = array_map('intval', explode('-', $k));
+            foreach (G5_SIDES as [$dx, $dy]) $todo[] = ($x + $dx) . '-' . ($y + $dy);
+        }
+        $best = max($best, $n);
+    }
+    return $best;
+}
+
+/** Flowers open, 0 to 5. */
+function g5_flowers(int $plotId): int
+{
+    return count(array_filter(g5_charm($plotId), fn($f) => $f[2] >= $f[3]));
+}
+
+function g5_date(int $day): string
+{
+    return hollow_date_add(hollow_season_epoch(), $day);
+}
+
+/** This morning's row of a kind ('friend' or 'gold'), [] when the morning has not been settled. */
+function g5_day_row(int $plotId, string $kind): array
+{
+    $memo = &g5_memo();
+    $day = gclock_plot_day($plotId);
+    return $memo[$kind . $plotId . '|' . $day] ??= q_one('SELECT * FROM garden_visitors WHERE plot_id = ? AND kind = ? AND day = ?', [$plotId, $kind, g5_date($day)]) ?: [];
+}
+
+/** Mark this morning's row as done. False when it was already. */
+function g5_day_done(int $plotId, string $kind): bool
+{
+    $ok = q('UPDATE garden_visitors SET traded = 1 WHERE plot_id = ? AND kind = ? AND day = ? AND traded = 0', [$plotId, $kind, g5_date(gclock_plot_day($plotId))])->rowCount() === 1;
+    g5_forget();
+    return $ok;
+}
+
+/** Write a morning's row; the first one stands. */
+function g5_day_set(int $plotId, string $kind, string $date, int $n): void
+{
+    try { db_insert('garden_visitors', ['plot_id' => $plotId, 'kind' => $kind, 'day' => $date, 'scraps' => $n]); } catch (PDOException) { /* another request was first */ }
+}
+
+/** Once a morning, after the beds have grown: which bed glows, and who stands at the fence. */
+function g5_dawn(int $plotId, int $day): void
+{
+    $date = g5_date($day);
+    $have = q("SELECT kind FROM garden_visitors WHERE plot_id = ? AND day = ? AND kind IN ('gold', 'friend')", [$plotId, $date])->fetchAll(PDO::FETCH_COLUMN);
+    if (count($have) >= 2) return;
+    $g = g5_garden($plotId);
+    if (!in_array('gold', $have, true)) {
+        $ripe = array_values(array_filter($g['beds'], fn($t) => ($p = g5_bed_plant($g, $t)) && $p['produce_item_id'] && g5_info($t, $p)['ready']));
+        $bed = count($ripe) >= G5_GOLD_MIN ? (int)$ripe[(int)floor(hollow_unit('g5gold|' . $plotId . '|' . $day) * count($ripe))]['id'] : 0;
+        g5_day_set($plotId, 'gold', $date, $bed);
+    }
+    if (!in_array('friend', $have, true)) {
+        $come = hollow_unit('g5friend|' . $plotId . '|' . $day) * 100 < G5_FRIEND_PCT * g5_flowers($plotId);
+        g5_day_set($plotId, 'friend', $date, $come ? g5_who_comes((int)$g['plot']['user_id'], $plotId, $day) : 0);
+    }
+    q("DELETE FROM garden_visitors WHERE plot_id = ? AND kind = 'gold' AND day < ?", [$plotId, g5_date($day - 3)]);
+    g5_forget();
+}
+
+/** The visitor of a morning as the day's row keeps it: 1-3 for G5_FENCE, 1000 + id for a creature you have calmed. Never the same one twice running if there is another. */
+function g5_who_comes(int $uid, int $plotId, int $day): int
+{
+    if (setting('animals_on') === '0') return 0;
+    $who = [];
+    foreach (array_keys(G5_FENCE) as $i => $slug) if (setting($slug . '_on') !== '0' && ($slug !== 'percy' || g5_percy_seeds($uid))) $who[] = $i + 1;
+    $calm = [];
+    if (rw_fn('pfd_grants')) foreach (array_keys(pfd_grants($uid)) as $k) if (str_starts_with((string)$k, 'calm:')) $calm[] = substr((string)$k, 5);
+    if ($calm) {
+        $ids = q("SELECT id FROM creatures WHERE active = 1 AND size <> 'boss' AND slug IN (" . implode(',', array_fill(0, count($calm), '?')) . ') ORDER BY id', $calm)->fetchAll(PDO::FETCH_COLUMN);
+        if ($ids) $who[] = 1000 + (int)$ids[(int)floor(hollow_unit('g5calm|' . $plotId . '|' . $day) * count($ids))];
+    }
+    $last = (int)q_val("SELECT scraps FROM garden_visitors WHERE plot_id = ? AND kind = 'friend' AND scraps > 0 ORDER BY day DESC LIMIT 1", [$plotId]);
+    $who = array_values(array_diff($who, [$last])) ?: $who;
+    return $who ? $who[(int)floor(hollow_unit('g5who|' . $plotId . '|' . $day) * count($who))] : 0;
+}
+
+/**
+ * Who stands at the fence this morning, or null: ['slug', 'name', 'img' => path, 'line', 'kind' => fence | calm, 'done' => traded or thanked already,
+ *  'want' => null or ['kind' => scraps | seeds, 'n' => for one trade, 'max' => most it takes]].
+ */
+function g5_friend(int $uid, int $plotId): ?array
+{
+    $row = g5_day_row($plotId, 'friend');
+    $n = (int)($row['scraps'] ?? 0);
+    if ($n < 1) return null;
+    if ($n > 1000) {
+        require_once __DIR__ . '/items.php';
+        $c = q_one('SELECT slug, name FROM creatures WHERE id = ?', [$n - 1000]);
+        return $c ? ['slug' => (string)$c['slug'], 'name' => (string)$c['name'], 'img' => creature_image((string)$c['slug'], true), 'line' => 'The ' . $c['name'] . ' came by to say hello.', 'kind' => 'calm',
+            'done' => (int)$row['traded'] === 1, 'want' => null] : null;
+    }
+    $slug = array_keys(G5_FENCE)[$n - 1] ?? '';
+    if ($slug === '') return null;
+    [$name, $img, $line] = G5_FENCE[$slug];
+    $want = match ($slug) {
+        'biddy' => ['kind' => 'scraps', 'n' => max(1, (int)setting('biddy_scraps_per_egg')), 'max' => max(1, (int)setting('biddy_max_scraps'))],
+        'clementine' => ['kind' => 'scraps', 'n' => max(1, (int)setting('clementine_scraps_per_milk')), 'max' => max(1, (int)setting('clementine_max_scraps'))],
+        'percy' => ['kind' => 'seeds', 'n' => max(1, (int)setting('percy_seeds')), 'max' => max(1, (int)setting('percy_seeds'))],
+    };
+    $done = (bool)q_val('SELECT 1 FROM garden_visitors WHERE plot_id = ? AND kind = ? AND day = ? AND traded = 1', [$plotId, $slug, hollow_today()]);
+    return ['slug' => $slug, 'name' => $name, 'img' => $img, 'line' => $line, 'kind' => 'fence', 'done' => $done, 'want' => $want];
+}
+
+/** Is this one of G5_FENCE here today? (biddy_here(), neighbour120_here()) */
+function g5_friend_is(int $plotId, string $slug): bool
+{
+    return (int)(g5_day_row($plotId, 'friend')['scraps'] ?? 0) === array_search($slug, array_keys(G5_FENCE), true) + 1;
+}
+
+/** Seeds Percy can bring: open crops of the regions that you hold no seed of. Rows id, name, seed_item_id. */
+function g5_percy_seeds(int $uid): array
+{
+    $held = array_flip(q('SELECT item_id FROM user_items WHERE user_id = ? AND qty > 0', [$uid])->fetchAll(PDO::FETCH_COLUMN));
+    $out = [];
+    foreach (q("SELECT id, slug, name, seed_item_id FROM plants WHERE common = 0 AND kind NOT IN ('flower', 'cover') AND seed_item_id IS NOT NULL ORDER BY id")->fetchAll() as $p)
+        if (!isset($held[$p['seed_item_id']]) && ($c = crop5((string)$p['slug'])) && $c['home'] !== 'ALL' && crop5_open($uid, (string)$p['slug'])) $out[] = $p;
+    return $out;
+}
+
+/** The find a calmed creature leaves, once: a common one of its own land. The line, '' when there is none (left). */
+function g5_friend_find(int $uid, int $plotId): string
+{
+    $f = g5_friend($uid, $plotId);
+    if (!$f || $f['kind'] !== 'calm' || $f['done']) return '';
+    $lands = array_map('trim', explode(',', (string)q_val('SELECT landscapes FROM creatures WHERE slug = ?', [$f['slug']])));
+    $finds = array_values(array_filter(q("SELECT g.item_id, g.landscapes, i.name FROM gatherables g JOIN items i ON i.id = g.item_id WHERE g.active = 1 AND g.rarity = 'common' ORDER BY g.id")->fetchAll(),
+        fn($r) => in_array('any', $lands, true) || $r['landscapes'] === 'any' || array_intersect($lands, array_map('trim', explode(',', (string)$r['landscapes'])))));
+    if (!$finds) return '';
+    $it = $finds[(int)floor(hollow_unit('g5find|' . $plotId . '|' . gclock_plot_day($plotId)) * count($finds))];
+    $won = db_tx(function () use ($uid, $plotId, $it): bool {
+        if (!g5_day_done($plotId, 'friend')) return false;
+        give_item($uid, (int)$it['item_id'], 1);
+        return true;
+    });
+    return $won ? 'The ' . $f['name'] . ' left you something from its walk: ' . $it['name'] . '.' : '';
+}
+
+/** Trade with the visitor, or thank it. $give = Food Scraps (0 = as many as it takes), or the seed item for Percy. Lines [t, text]. */
+function g5_do_friend(int $uid, int $plotId, int $give): array
+{
+    $f = g5_friend($uid, $plotId);
+    if (!$f) throw new UserError('Nobody is at the fence now.');
+    if ($f['kind'] === 'calm') return [['ok', g5_friend_find($uid, $plotId) ?: 'The ' . $f['name'] . ' is happy where it is.']];
+    require_once __DIR__ . '/garden_critters.php';
+    $u = q_one('SELECT * FROM users WHERE id = ?', [$uid]);
+    if ($f['slug'] === 'percy') {
+        if (!$give) throw new UserError('Percy wants ' . $f['want']['n'] . ' seeds of one kind. Pick which.');
+        [$ok, $m] = percy_trade($u, $plotId, $give);
+    } else {
+        $give = $give ?: min($f['want']['max'], (int)q_val("SELECT ui.qty FROM user_items ui JOIN items i ON i.id = ui.item_id WHERE ui.user_id = ? AND i.slug = 'food-scrap'", [$uid]));
+        [$ok, $m] = $f['slug'] === 'biddy' ? biddy_trade($u, $plotId, $give) : clementine_trade($u, $plotId, $give);
+    }
+    if (!$ok) throw new UserError($m);
+    return [['ok', $m]];
+}
+
+/** The charm part of a reply. 'list' = g5_charm(). */
+function g5_charm_row(int $uid, int $plotId): array
+{
+    return ['flowers' => g5_flowers($plotId), 'friend' => g5_friend($uid, $plotId), 'list' => g5_charm($plotId)];
+}
+
+/** Row id of the bed that glows, null when none does (or it is picked). */
+function g5_gold_bed(int $plotId): ?int
+{
+    $r = g5_day_row($plotId, 'gold');
+    if (!$r || !(int)$r['scraps'] || (int)$r['traded']) return null;
+    foreach (g5_garden($plotId)['beds'] as $t) if ((int)$t['id'] === (int)$r['scraps'] && ($p = g5_bed_plant(g5_garden($plotId), $t)) && g5_info($t, $p)['ready']) return (int)$t['id'];
+    return null;
+}
+
+/** Is this bed row the golden one? */
+function g5_is_gold(array $t): bool
+{
+    return g5_gold_bed((int)$t['plot_id']) === (int)$t['id'];
+}
+
+/** What the villages wait for: produce item id => [slug, name] of the first one whose open Stock or Bring home asks for more of it than you hold. */
+function g5_wanted(int $uid): array
+{
+    $memo = &g5_memo();
+    if (isset($memo['wanted'])) return $memo['wanted'];
+    $out = [];
+    if (!mend_on()) return $memo['wanted'] = $out;
+    mend_load();
+    foreach (R5 as $code) {
+        if (!mend_region_open($uid, $code)) break;
+        $places = mend_places_of($code);
+        foreach (mend_done_map($uid, array_keys($places)) as $id => $done) {
+            $p = mend_place($places[$id]);
+            $needs = [];
+            foreach (mend_open_keys($done, $p) as $key) $needs = [...$needs, ...match ($key) { 'stock' => mend_stock_needs($uid, $places[$id], $p), 'home' => mend_home($places[$id])['find'], default => [] }];
+            foreach ($needs as [$slug, $qty]) {
+                $it = q_one('SELECT i.id, COALESCE(ui.qty, 0) AS qty FROM items i LEFT JOIN user_items ui ON ui.item_id = i.id AND ui.user_id = ? WHERE i.slug = ?', [$uid, $slug]);
+                if ($it && (int)$it['qty'] < $qty) $out[(int)$it['id']] ??= [(string)$places[$id]['slug'], (string)$places[$id]['name']];
+            }
+        }
+    }
+    return $memo['wanted'] = $out;
+}
+
+/** The garden's news of this morning, for the Morning card: ['friend' => g5_friend() or null, 'gold' => crop name or '', 'ripe' => beds, 'flowers' => 0-5]. */
+function g5_morning_news(int $uid): array
+{
+    g5_boot();
+    $out = ['friend' => null, 'gold' => '', 'ripe' => 0, 'flowers' => 0];
+    if (!g5_on() || !$plotId = active_plot_id($uid)) return $out;
+    g5_morning($plotId);
+    $g = g5_garden($plotId);
+    $gold = g5_gold_bed($plotId);
+    foreach ($g['beds'] as $t) {
+        if (!($p = g5_bed_plant($g, $t)) || !g5_info($t, $p)['ready']) continue;
+        $out['ripe']++;
+        if ((int)$t['id'] === $gold) $out['gold'] = (string)$p['name'];
+    }
+    return ['friend' => g5_friend($uid, $plotId), 'flowers' => g5_flowers($plotId)] + $out;
 }
 
 // ======================= Placing =======================
@@ -1141,7 +1495,7 @@ function g5_bed_row(array $g, array $t): array
     $state = !(int)$t['tilled'] && !$p ? 'rubble' : (!$p ? 'ready' : ($i['ready'] ? 'ripe' : (!empty($t['pest']) ? 'pest' : ($i['thirsty'] ? 'dry' : 'planted'))));
     return ['x' => (int)$t['x'], 'y' => (int)$t['y'], 'state' => $state, 'crop' => $p ? (string)$p['slug'] : null, 'stage' => !$p ? 1 : ($i['ready'] ? 4 : 1 + (int)floor($i['progress'] * 3)),
         'sleeps' => $i['left'] ?? 0, 'hearts' => g5_hearts($t), 'fam' => $p ? g5_crop($p)['family'] : ((int)$t['soil_quality'] && ($l = g5_plant((int)$t['soil_quality'])) ? g5_crop($l)['family'] : ''),
-        'links' => $p ? g5_bed_links($t) : [], 'gold' => false, 'flag' => null];
+        'links' => $p ? g5_bed_links($t) : [], 'gold' => $p && g5_is_gold($t), 'flag' => $p ? (g5_wanted((int)$t['user_id'])[(int)$p['produce_item_id']][0] ?? null) : null];
 }
 
 /** Things as the page wants them. ref = building key, or the decor's item slug; kind 'path' for path pieces. */
@@ -1174,6 +1528,8 @@ function g5_picture(int $uid, int $plotId): array
     $lv = (int)$g['plot']['garden_level'];
     $r['glevel'] = [$lv, (int)$g['plot']['garden_xp'], garden_xp_for_level($lv + 1)];
     $r['undo'] = yard_history_count($plotId) > 0;
+    $r['charm'] = g5_charm_row($uid, $plotId);
+    $r['flags'] = array_column(g5_wanted($uid), 1, 0);
     $open = intdiv((int)$g['plot']['width'], G5_CELLS);
     $code = array_search($open + 1, G5_PLOT_LAMPS, true);
     $r['plots'] = ['open' => $open, 'next' => $code === false ? null : ['needs' => 'Light the ' . G5_LAMP_NAMES[$code] . '’s lamp']];
@@ -1275,14 +1631,17 @@ function g5_tend(int $uid, string $tool, array $sq, int $itemId = 0): array
     });
 }
 
-/** The Morning round: harvest, pests, water, buildings, one summary. $replant 'same' puts the same seeds back where you hold them. */
+/** The Morning round: harvest, pests, water, buildings, the visitor, one summary. $replant 'same' puts the same seeds back where you hold them, 'turn' the same seeds in other beds. */
 function g5_round(int $uid, string $replant = '0'): array
 {
     return g5_run($uid, function (int $plotId) use ($uid, $replant): array {
-        [$rows, $lines] = g5_do_harvest($uid, $plotId, []);
+        $gold = g5_gold_bed($plotId) !== null;
+        [$rows, $lines] = g5_do_harvest($uid, $plotId, [], false);
+        if ($gold) $lines[] = ['new', 'The golden one went into the basket with the rest. Picked by hand it gives ' . G5_GOLD . ' more.'];
         [$pests, $more] = g5_do_pick($uid, $plotId, []);
         foreach ($more as $l) $lines[] = ['new', $l];
-        if ($replant === 'same' && ($pairs = g5_same_again($uid, $plotId))) {
+        $again = in_array($replant, ['same', 'turn'], true);
+        if ($again && ($pairs = $replant === 'turn' ? g5_turn_beds($uid, $plotId) : g5_same_again($uid, $plotId))) {
             try { $lines = [...$lines, ...g5_do_plant($uid, $plotId, $pairs)]; } catch (UserError $e) { $lines[] = ['err', $e->getMessage()]; }
         }
         $wet = g5_do_water($uid, $plotId, []);
@@ -1290,8 +1649,9 @@ function g5_round(int $uid, string $replant = '0'): array
         $did = array_filter([$pests ? 'pests off ' . $pests . ' bed' . ($pests === 1 ? '' : 's') : '', $wet ? $wet . ' bed' . ($wet === 1 ? '' : 's') . ' watered' : '']);
         if ($did) $lines[] = ['ok', ucfirst(implode(', ', $did)) . '.'];
         if ($got) $lines[] = ['ok', $what];
+        if ($l = g5_friend_find($uid, $plotId)) $lines[] = ['new', $l];
         if (!$lines) throw new UserError('All is well. Nothing needs you this morning.');
-        return ['lines' => $lines, 'harvest' => $rows ?: null, 'replant' => $rows && $replant !== 'same' ? g5_replant_offer($uid, $plotId) : null];
+        return ['lines' => $lines, 'harvest' => $rows ?: null, 'replant' => $rows && !$again ? g5_replant_offer($uid, $plotId) : null];
     });
 }
 
@@ -1328,6 +1688,12 @@ function g5_undo(int $uid): array
 {
     $r = g5_run($uid, fn(int $plotId): array => g5_do_undo($uid, $plotId));
     return $r['ok'] ? array_intersect_key(g5_state($uid), ['tiles' => 1, 'objs' => 1]) + $r : $r;
+}
+
+/** Trade with the one at the fence. $give = Food Scraps (0 = as many as it takes) or, for Percy, a seed item id. */
+function g5_meet(int $uid, int $give = 0): array
+{
+    return g5_run($uid, fn(int $plotId): array => g5_do_friend($uid, $plotId, $give));
 }
 
 /** Give a crew job to a pal, or call the pal home ($pal = '' or '0'). */
