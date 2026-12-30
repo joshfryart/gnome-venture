@@ -125,11 +125,36 @@ function village_quest_trigger_ok(int $uid, array $q): bool
     require_once __DIR__ . '/journey_v2.php';
     $loc = village_quest_loc($q);
     if (!$loc || !village_quest_trigger_known($q['trigger'])) return false;
+    if (village_quest_mended($uid, $loc)) return true;
     foreach (explode(',', $q['trigger']) as $p) {
         $sp = str_starts_with(trim($p), 'regular@zone:') ? ['zone' => (int)substr(trim($p), 13)] : [];
         if (!array_filter(journey_v2_villages((int)$loc['region_id'], $sp), fn($v) => journey_v2_regular($uid, (int)$v['id']))) return false;
     }
     return true;
+}
+
+/** Rework: a village with its Build done, or any in a region that is a quarter mended, has time for a long errand. */
+function village_quest_mended(int $uid, array $loc): bool
+{
+    if (!rw_fn('mend_on') || !mend_on() || ($code = mend_code((int)$loc['region_id'])) === '') return false;
+    return in_array('build', mend_done_map($uid, [(int)$loc['id']])[(int)$loc['id']] ?? [], true) || mend_region_pct($uid, $code) >= 25;
+}
+
+/** How to be offered the errand, for the closed card and a press that comes too early. */
+function village_quest_trigger_text(string $where, string $region): string
+{
+    return rw_fn('mend_on') && mend_on() ? 'Finish Build here, or bring ' . preg_replace('/^The /', 'the ', $region) . ' to 25% mended.'
+        : 'Become a Regular at a village of ' . $where . ': do three things there.';
+}
+
+/** What a finished errand pays: the row's own reward, and with the rework its Petals and XP by the village's level. */
+function village_quest_reward(array $q, array $loc): string
+{
+    if (!rw_on()) return $q['reward'];
+    require_once __DIR__ . '/levels.php';
+    $L = max(1, stop_level($loc));
+    $pay = ['c' => rw_fn('mend_cost') ? (int)round(mend_cost($L) / 4) : 0, 'xp' => share_xp(0.12, $L)];
+    return (string)preg_replace_callback('/\b(c|xp)=\d+/', fn(array $m): string => $pay[$m[1]] > 0 ? $m[1] . '=' . $pay[$m[1]] : $m[0], $q['reward']);
 }
 
 /** The parts of a deliver spec the gnome must bring: [[type item|meal, [slugs], n]]. Carried things (ITEM rows) are not among them. */
@@ -410,7 +435,7 @@ function village_quest_start(array $u, string $id): array
     $loc = village_quest_loc($q);
     if (!$loc || !village_quest_at($u, $q, 'giver')) return [false, 'Go to ' . ($loc['name'] ?? 'the village') . ' first.'];
     if (village_quest_row((int)$u['id'], $id)) return [false, 'You have already taken this one on.'];
-    if (!village_quest_trigger_ok((int)$u['id'], $q)) return [false, 'Become a Regular here first: do three things at a village of this part of ' . $loc['region'] . '.'];
+    if (!village_quest_trigger_ok((int)$u['id'], $q)) return [false, village_quest_trigger_text('this part of ' . $loc['region'], (string)$loc['region'])];
     try {
         db_insert('user_village_quests', ['user_id' => (int)$u['id'], 'quest' => $id, 'step' => 0, 'prog' => 0, 'alt_prog' => 0, 'state' => '', 'data' => '', 'how' => '', 'step_at' => now(), 'started_at' => now()]);
     } catch (PDOException $e) {
@@ -471,7 +496,7 @@ function village_quest_finish(array $u, string $id): array
     village_quests_ensure_pages();
     db()->beginTransaction();
     if (q('UPDATE user_village_quests SET done_at = ? WHERE user_id = ? AND quest = ? AND done_at IS NULL', [now(), $uid, $id])->rowCount() !== 1) { db()->rollBack(); return [false, 'You have finished this one already.']; }
-    $lines = stop_rewards($u, $loc, $q['reward'], 1.0, 'vquest:' . $id);
+    $lines = stop_rewards($u, $loc, village_quest_reward($q, $loc), 1.0, 'vquest:' . $id);
     foreach (quest_extra_parts($q['extra']) as [$k, $v]) {
         if ($k === 'item') $lines = array_merge($lines, stop_rewards($u, $loc, 'item=' . $v));
         elseif ($k === 'mark') $lines = array_merge($lines, stop_rewards($u, $loc, 'reveal=1'));
@@ -568,8 +593,8 @@ function village_quest_card_html(array $u, array $loc, string $back = 'here.php'
     switch ($st['state']) {
         case 'locked':
             $zone = (string)q_val('SELECT name FROM zones WHERE id = ?', [(int)$loc['zone_id']]);
-            return '<div class="box vquest vquest--locked">' . $title . '<p class="muted">Someone here has a long errand. Become a Regular at a village of ' . e($zone !== '' ? $zone : (string)$loc['region'])
-                . ' (do three things there) and they will ask you.</p></div>';
+            return '<div class="box vquest vquest--locked">' . $title . '<p class="muted">Someone here has a long errand. '
+                . e(village_quest_trigger_text($zone !== '' ? $zone : (string)$loc['region'], (string)$loc['region'])) . ' Then they will ask you.</p></div>';
         case 'open':
             return '<div class="box vquest">' . $title . '<p>' . nl2br(e($q['intro'])) . '</p><p class="help">5 steps · no hurry, nothing to fail · level ' . (int)$q['lv'] . ' or so</p>'
                 . $form('start', '📜 Take it on') . '</div>';
