@@ -1,10 +1,11 @@
 #!/bin/bash
 # Runs the SQLite test suites the way CI does: every suite gets its own copy of game/ and its own port.
 # Usage: tests/ci_suites.sh [suite.sh ...]     (no arguments = every suite in the list below)
+# A name that ends in .php is a suite of the rework: php tests/NAME.php. It makes its own app save (tests/rw_app.php), so it gets no copy and no port. Retired suites: tests/RETIRED.md.
 # A suite counts as failed when it prints a line starting with "FAIL" (optionally indented), "N FAILED", a PHP fatal, or exits non-zero.
 # Suites that install themselves (they call walk.sh) get a copy with no data/; the others get a copy walk.sh has installed first (player "sprout", admin "admin").
 HERE=$(cd "$(dirname "$0")" && pwd)
-SELF_INSTALLING="${SELF_INSTALLING:-walk clock gourmand calling garden100 market100 mentors120 roads097 roadlife roadtext scenes social100 stops100 heredo treks trekshell villagers fix100 breeding110 security190 updrollback pfight pfight_sim pfight_js pfboard_sim pf_bots pfboard_combo_set trail_fam_collapse pfboard_fixes pfv1_charm pfv1_guide pf_endwait pf_tapskip pftable pffox pfboard_v1 pfboard_v1_page pfdeck_v1 pfdeck_reset pbox_v1 pfboard pfboard_js pfengine_js pf_stat_pieces pfmap pfstage pf_golive}"
+SELF_INSTALLING="${SELF_INSTALLING:-walk garden5_ui tapbot5 journey_v2 clock gourmand calling garden100 market100 mentors120 roads097 roadlife roadtext scenes social100 stops100 heredo treks trekshell villagers fix100 breeding110 security190 updrollback pfight pfight_sim pfight_js pfboard_sim pf_bots pfboard_combo_set trail_fam_collapse pfboard_fixes pfv1_charm pfv1_guide pf_endwait pf_tapskip pftable pffox pfboard_v1 pfboard_v1_page pfdeck_v1 pfdeck_reset pbox_v1 pfboard pfboard_js pfengine_js pf_stat_pieces pfmap pfstage pf_golive}"
 LIST="${*:-$SUITES}"
 [ -n "$LIST" ] || LIST="${DEFAULT_SUITES:-}"
 [ -n "$LIST" ] || { echo "no suites given"; exit 2; }
@@ -23,19 +24,22 @@ HOLLOW_OFF="${HOLLOW_OFF:-stop_marks_open=0 seals_open=0 world_v2_open=0 journey
 HOLLOW_ON_SUITES="${HOLLOW_ON_SUITES:-stop_jobs stop_jobs_v2 stop_card_bar}"   # stop_card_bar: its villages must be job places. stop_jobs: all 166 job places exist only in the world as installed by default (World v2 villages and havens)
 PORT=${PORT_BASE:-8810}; BAD=0; N=0
 run_one() {
-  local s=$1 T rc RC
+  local s=$1 T rc RC run
   PORT=$((PORT+10))   # 10 ports a suite: some suites open a second server on PORT+1 (catfish), which must never be the next suite's port
-  T=$(mktemp -d); cp -r "$HERE/../game" "$T/game"; rm -rf "$T/game/data" "$T/game/config.php"; mkdir -p "$T/game/data"
-  if ! echo " $SELF_INSTALLING " | grep -q " $s "; then
+  T=$(mktemp -d); mkdir -p "$T/game/data"
+  if [[ $s == *.php ]]; then run=(php "$HERE/$s")
+  else cp -r "$HERE/../game/." "$T/game"; rm -rf "$T/game/data" "$T/game/config.php"; mkdir -p "$T/game/data"; fi
+  if [[ $s != *.php ]] && ! echo " $SELF_INSTALLING " | grep -q " $s "; then
     local ws="$HOLLOW_OFF"; echo " $HOLLOW_ON_SUITES " | grep -q " $s " && ws=""
     WALK_SETTINGS="$ws" TMPDIR="$T" bash "$HERE/walk.sh" "$T/game" "$PORT" "$HERE/router.php" >"$T/walk.out" 2>&1
     grep -q "^installed" "$T/walk.out" || { echo "FAIL $s: walk.sh could not install"; rm -rf "$T"; return 1; }
     PORT=$((PORT+1))
   fi
+  [[ $s == *.php ]] || run=(bash "$HERE/$s.sh" "$T/game" "$PORT" "$HERE/router.php")
   RC=0
   # 3.0.10: 1200 s a suite (was 600): pbox_v1 takes 9.5 to 10 minutes on a CI runner and was cut off with every check ok
   : >"$T/.start"   # walk.sh and images.sh write their scratch files under TMPDIR (= $T), so parallel runs do not share them
-  TMPDIR="$T" timeout "${SUITE_TIMEOUT:-1200}" bash "$HERE/$s.sh" "$T/game" "$PORT" "$HERE/router.php" >"$T/out" 2>&1; rc=$?   # TMPDIR: the suite's own mktemp logs land inside $T
+  TMPDIR="$T" timeout "${SUITE_TIMEOUT:-1200}" "${run[@]}" >"$T/out" 2>&1; rc=$?   # TMPDIR: the suite's own mktemp logs land inside $T
   if [ $rc -ne 0 ] || grep -qE '^\s*FAIL|[0-9]+ FAILED|PHP Fatal|Fatal error' "$T/out"; then
     echo "FAIL $s (exit $rc)"; grep -E '^\s*FAIL|[0-9]+ FAILED|Fatal' "$T/out" | head -8 | sed 's/^/     /'; RC=1
     echo "   --- last 25 lines of $s output"; { grep -a "diag" "$T/out"; tail -25 "$T/out"; } | cut -c1-300 | sed 's/^/   | /'

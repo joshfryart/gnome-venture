@@ -31,7 +31,7 @@ chk "recipe Almanac pages for eggs" "$(db "SELECT COUNT(*) FROM encyclopedia_ent
 chk "cook_energy_percent default is 115" "$(php -r '$_SERVER["SCRIPT_NAME"]="/gnome.php"; require "'$GAME'/includes/bootstrap.php"; echo setting("cook_energy_percent");' 2>&1 | tail -1)" 115
 
 echo "== discovery: not known without an egg"
-give parsley 2; give wheat 4; give spinach 4
+give dill 2; give wheat 4; give spinach 4
 RS=$(db "SELECT id FROM recipes WHERE slug='scrambled-eggs'"); RP=$(db "SELECT id FROM recipes WHERE slug='spinach-quiche'")
 page "inventory.php?tab=craft&c=cooking"
 chk "scrambled eggs not yet known" "$(db "SELECT COUNT(*) FROM user_recipes WHERE user_id=$UID_ AND recipe_id=$RS")" 0
@@ -51,7 +51,7 @@ echo "== cook one"
 E0=$(db "SELECT energy FROM users WHERE id=$UID_"); S0=$(qty scrambled-eggs)
 post crafting.php "inventory.php?tab=craft&c=cooking" -d recipe_id=$RS -d qty=1
 chk "Scrambled Eggs +1" "$(qty scrambled-eggs)" $((S0+1))
-chk "2 eggs + 1 parsley used" "$(qty hen-egg) $(qty parsley)" "3 1"
+chk "2 eggs + 1 dill used" "$(qty hen-egg) $(qty dill)" "3 1"
 post crafting.php "inventory.php?tab=craft&c=cooking" -d recipe_id=$RP -d qty=1
 chk "Quiche made (meal)" "$(qty spinach-quiche)" 1
 chk "eggs 3 -> 1" "$(qty hen-egg)" 1

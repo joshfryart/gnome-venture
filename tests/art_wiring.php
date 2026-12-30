@@ -213,22 +213,7 @@ $m = ['w' => 3, 'h' => 3, 't' => ['...', '.==', '.=.']];   // (1,1): e + s = rai
 ok('a corner that is not drawn uses rail-h', $ra(1, 1) === 'rail-h', $ra(1, 1));
 foreach ($rails as $n) @unlink(APP_ROOT . '/assets/img/delve/' . $n . '.png');
 
-echo "== perk looks: the egg's season file, drawn-per-scene keys\n";
-$dir = sys_get_temp_dir() . '/awperks' . getmypid(); @mkdir($dir); $GLOBALS['gv_perk_img_dir'] = $dir;
-aw_png($dir . '/egg_on_the_windowsill-autumn.png', 12, 14);
-q('DELETE FROM stop_marks WHERE user_id = ?', [$uid]);
-$cat = mark_catalogue();
-foreach (['egg_on_the_windowsill', 'star_tile_floor'] as $k) db_insert('stop_marks', ['user_id' => $uid, 'location_id' => $cat[$k]['loc_id'] ?: 900001, 'bar' => $cat[$k]['bar'], 'perk_key' => $k, 'filled_on' => gclock_my_date(), 'latched_at' => now(), 'kept' => 0]);
-mark_held($uid, true);
-$sv = mark_looks_svg($uid, 'room', mark_look_env($uid, 'room', ['dp' => 'day', 'se' => 'autumn']));
-ok('autumn: the egg is egg_on_the_windowsill-autumn.png', str_contains($sv, 'egg_on_the_windowsill-autumn.png'), $sv);
-$sv = mark_looks_svg($uid, 'room', mark_look_env($uid, 'room', ['dp' => 'day', 'se' => 'spring']));
-ok('spring (not drawn): the reused ico-egg.png', str_contains($sv, 'ico/ico-egg.png') && !str_contains($sv, '-autumn'), $sv);
-ok('star_tile_floor: not drawable with no scene file', !mark_look_drawable('star_tile_floor'));
-aw_png($dir . '/star_tile_floor-some-scene.png', 8, 8);
-ok('star_tile_floor: drawable once one scene file exists (the chip stops saying picture coming)', mark_look_drawable('star_tile_floor'));
-array_map('unlink', glob($dir . '/*.png')); @rmdir($dir); unset($GLOBALS['gv_perk_img_dir']);
-q('DELETE FROM stop_marks WHERE user_id = ?', [$uid]); mark_held($uid, true);
+// Gone with the rework: the perk looks drawn per season (egg_on_the_windowsill) and per scene (star_tile_floor). Both perks belonged to closed regions and no other perk is drawn that way.
 
 echo "== delve-only items: item_icon\n";
 require_once APP_ROOT . '/includes/delve_loot.php';

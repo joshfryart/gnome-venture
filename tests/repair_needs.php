@@ -55,14 +55,12 @@ $d = repair_needs_data($tmp); @unlink($tmp);
 ok('good rows kept, a token twice adds up, region code upper case', $d['T'] === [1 => [100 => [['a', 3]]], 2 => [34 => [['a', 3]]]] && $d['R'] === ['OC' => [67 => [['built', 2]]]], json_encode($d));
 $D = repair_needs_data();
 ok('tier 1: gate 100 only; tier 2: 34, 100; tiers 3-5: 34, 67, 100', array_keys($D['T'][1]) === [100] && array_keys($D['T'][2]) === [34, 100] && array_keys($D['T'][3]) === [34, 67, 100] && array_keys($D['T'][5]) === [34, 67, 100]);
-ok('rows as section 5.2 (T|5|100, R|OC|100)', $D['T'][5][100] === [['built', 4], ['rare', 1], ['fine', 2], ['meal', 2]] && $D['R']['OC'][100] === [['built', 5], ['rare', 2], ['fine', 3], ['meal', 3]]);
+ok('rows as section 5.2 (T|5|100); no region has rows of its own any more', $D['T'][5][100] === [['built', 4], ['rare', 1], ['fine', 2], ['meal', 2]] && empty($D['R']));
 ok('parse drops unknown tokens and bad numbers', repair_needs_parse('a:2,zz:1,b:0,fine:x,meal:1') === [['a', 2], ['meal', 1]]);
 
 echo "== section 5.3: the locals of every region grow there, planks from local logs\n";
 $want = ['NA' => ['birch-log', 'pine-resin', 1], 'CA' => ['red-ochre', 'laterite-clay', 2], 'NWE' => ['sphagnum', 'cottongrass', 2], 'CB' => ['driftwood', 'coir-fibre', 3],
-    'SA' => ['palm-trunk', 'fiddleheads', 3], 'SE' => ['flint', 'sea-salt', 3], 'EE' => ['birch-log', 'river-clay', 3], 'MENA' => ['red-ochre', 'desert-sage', 4],
-    'CSA' => ['slate-shard', 'pine-resin', 4], 'WCA' => ['laterite-clay', 'palm-trunk', 4], 'ESA' => ['flint', 'red-ochre', 4], 'EA' => ['pine-log', 'river-clay', 5],
-    'SEA' => ['coir-fibre', 'palm-trunk', 5], 'OC' => ['coir-fibre', 'spiral-shell', 5]];
+    'SA' => ['palm-trunk', 'fiddleheads', 3]];
 $grows = function (string $code, string $slug): bool {
     $g = q_one('SELECT g.landscapes FROM gatherables g JOIN items i ON i.id = g.item_id WHERE i.slug = ? AND g.active = 1', [$slug]);
     if (!$g) return false;
@@ -75,9 +73,8 @@ foreach ($want as $code => [$a, $b, $t]) {
     ok("$code: $a and $b grow in a zone of the region", $grows($code, $a) && $grows($code, $b), ($grows($code, $a) ? '' : $a) . ' ' . ($grows($code, $b) ? '' : $b));
     ok("$code: a plank log grows there", (bool)array_filter(['pine-log', 'birch-log', 'driftwood', 'palm-trunk'], fn($s) => $grows($code, $s)));
 }
-ok('EA {b} is river-clay (slate-shard does not grow there)', repair_locals('EA')['b'] === 'river-clay' && !$grows('EA', 'slate-shard'));
 
-$cb = $vil('CB'); $na = $vil('NA'); $oc = $vil('OC');
+$cb = $vil('CB'); $na = $vil('NA');
 $haven = q_one("SELECT * FROM locations WHERE kind = 'haven' ORDER BY id LIMIT 1");
 $market = q_one("SELECT * FROM locations WHERE kind = 'market' ORDER BY id LIMIT 1");
 if (!q_val('SELECT 1 FROM stop_stamps WHERE user_id = ? AND location_id = ?', [$uid, (int)$cb['id']])) db_insert('stop_stamps', ['user_id' => $uid, 'location_id' => (int)$cb['id'], 'first_at' => now(), 'visits' => 1]);
@@ -88,7 +85,6 @@ echo "== plans\n";
 $p = repair_plan($uid, $cb);
 ok('CB village: tier 3, gates 34 / 67 / 100, a:4 at 34', $p['tier'] === 3 && array_keys($p['gates']) === [34, 67, 100] && $p['gates'][34] === [['a', 4]] && !$p['t1']);
 ok('NA village: tier 1 row, gate 100 only', repair_plan($uid, $na)['t1'] && array_keys(repair_plan($uid, $na)['gates']) === [100]);
-ok('OC village: the R rows (a:8 at 34)', repair_plan($uid, $oc)['gates'][34] === [['a', 8]]);
 q('UPDATE users SET home_village_id = ? WHERE id = ?', [(int)$cb['id'], $uid]);
 $hp = repair_plan($uid, $cb);
 ok('home village in any region: tier 1 row with that region\'s {a} (CB: 3 Driftwood at 100)', $hp['tier'] === 1 && $hp['home'] && array_keys($hp['gates']) === [100] && repair_needs_text($hp['gates'][100], 'CB') === '3 Driftwood', json_encode($hp));

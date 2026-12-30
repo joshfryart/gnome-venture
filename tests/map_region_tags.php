@@ -19,7 +19,7 @@ map_v2_flush();
 $u = q_one("SELECT * FROM users WHERE username = 'sprout'");
 ok('player sprout', (bool)$u);
 $checked = 0; $tagged = 0;
-foreach (['NA', 'CA', 'CSA', 'SEA'] as $code) {
+foreach (['NA', 'NWE', 'CA', 'CB', 'SA'] as $code) {
     $rid = (int)q_val('SELECT id FROM regions WHERE code = ?', [$code]);
     $name = (string)q_val('SELECT gnomish_name FROM regions WHERE id = ?', [$rid]);
     $M = map2_model($u, $rid, 0, 0, 0);

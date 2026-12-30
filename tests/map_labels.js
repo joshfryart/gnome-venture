@@ -9,7 +9,7 @@ const { execFileSync } = require('child_process');
 const path = require('path');
 const [base, game] = process.argv.slice(2);
 const SHOTS = process.env.SHOTS || '', TAG = process.env.TAG || 'run';
-const CODES = (process.env.CODES || 'NA CSA MENA SEA').split(/\s+/).filter(Boolean);
+const CODES = (process.env.CODES || 'NA NWE CB SA').split(/\s+/).filter(Boolean);
 const SIZES = [[430, 900, true], [915, 412, true], [844, 390, true], [1280, 800, false]];
 let fails = 0;
 const ck = (what, cond, extra) => { if (cond) console.log('ok   ' + what); else { console.log('FAIL ' + what + (extra !== undefined ? '  ' + JSON.stringify(extra) : '')); fails++; } };

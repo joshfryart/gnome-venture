@@ -51,10 +51,10 @@ mark_held($uid, true); mkf_cache_reset();
 $p0 = map_notes_parts($u(), $rid);
 ok('no World-map flag held: no notes box, no strip', $p0['box'] === '' && $p0['top'] === '' && map_notes_box($p0, false) === '');
 
-// the five World-map flags
+// the World-map flags of the five regions (three more belonged to closed ones: star_counters_chart with its Last visit column, steppe_beacon_chain, thar_she_blows)
 $cat = mark_catalogue();
 $fake = 900000;
-foreach (['answered_beacon', 'counted_from_the_top', 'star_counters_chart', 'steppe_beacon_chain', 'thar_she_blows'] as $key) {
+foreach (['answered_beacon', 'counted_from_the_top'] as $key) {
     $p = $cat[$key] ?? null;
     if (!$p) { ok("catalogue has $key", false); continue; }
     db_insert('stop_marks', ['user_id' => $uid, 'location_id' => $p['loc_id'] ?: ++$fake, 'bar' => $p['bar'], 'perk_key' => $key, 'filled_on' => gclock_my_date(), 'latched_at' => now(), 'kept' => 0]);
@@ -87,12 +87,11 @@ $P = map_notes_parts($u(), $rid);
 $box = map_notes_box($P, true);
 ok('the box keeps its hooks (section.mkf-notes, data-mkf="answered_beacon")', str_contains($box, 'class="box mkf-notes"') && str_contains($box, 'data-mkf="answered_beacon"'));
 ok('the per-stop table is in a "Notes" fold, closed by default', (bool)preg_match('/<details class="fold mvn-fold"><summary>📜 Notes/u', $box) && !str_contains($box, 'mvn-fold" open'));
-ok('the table has a header row of labels (Stop, Repairs, Larder, Cheer, Last visit)', (bool)preg_match('/<thead><tr><th scope="col">Stop<\/th>.*Repairs.*Larder.*Cheer.*Last visit.*<\/tr><\/thead>/su', $box));
+ok('the table has a header row of labels (Stop, Repairs, Larder, Cheer)', (bool)preg_match('/<thead><tr><th scope="col">Stop<\/th>.*Repairs.*Larder.*Cheer.*<\/tr><\/thead>/su', $box));
 ok('one row per stop, each with its id and numbers', substr_count($box, '<tr class="mvn-row') === count($sids) && str_contains($box, 'data-stop="' . $stop . '"') && str_contains($box, 'data-b="14 20 10" data-f="0 0 0"'));
 $zero = $sids; $zero = array_values(array_diff($zero, [$stop, array_keys($set)[1], $fullAt]));
 $zrow = $zero[0] ?? 0;
 ok('a stop with nothing yet is greyed (class zero), one with bars is not', $zrow && (bool)preg_match('/<tr class="mvn-row zero" data-stop="' . $zrow . '"/', $box) && (bool)preg_match('/<tr class="mvn-row" data-stop="' . $stop . '"/', $box));
-ok('the one-line notes stay outside the fold (wind, the weather where you hold a mark)', (bool)preg_match('/data-mkf="thar_she_blows".*<details/su', $box) && !preg_match('/<details.*data-mkf="thar_she_blows"/su', $box));
 ok('the per-stop lines are not printed twice (no "Your bars:" or "Last visit:" lines in the box)', !str_contains($box, '🗼 Your bars:') && !str_contains($box, 'Last visit:'));
 ok('the strip: "Your bars" with each bar\'s full count', str_contains($P['top'], '<b>Your bars</b>') && str_contains($P['top'], 'Cheer <b>1</b>/' . count($sids) . ' full') && str_contains($P['top'], 'Repairs <b>0</b>/'));
 ok('the toggle row: Repairs, Larder, Cheer, Done, Off; Off pressed; hidden until mapv2.js shows it', substr_count($P['top'], 'class="btn small alt mvn-lay"') === 5 && str_contains($P['top'], 'data-layer="off" aria-pressed="true"') && str_contains($P['top'], 'class="mvn-tog" role="group" aria-label="Numbers on the map" hidden'));

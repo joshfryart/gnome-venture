@@ -227,7 +227,7 @@ try { db_insert('region_visits', ['user_id' => $uid, 'region_id' => $NA, 'first_
 $ch1 = 'maplewold-1-first-lamp';
 $nBeats = fn(string $p) => (int)q_val('SELECT COUNT(*) FROM stop_prog WHERE user_id = ? AND location_id = ? AND k LIKE ?', [$uid, (int)$town['id'], 'lead:' . $p . ':%']);
 $h1 = lead_part_html($uid, $NA, $ch1);
-ok('first talk: beat 1 (what broke), linked townsfolk name', str_contains($h1, e($L["NA|$ch1|1"] ?? $L['NA|*|1'])) && str_contains($h1, 'villagers.php?id=' . $cl) && str_contains($h1, 'Clover Puddlejump'), $h1);
+ok('the lead: a linked townsfolk name and a line', str_contains($h1, 'villagers.php?id=' . $cl) && str_contains($h1, 'Clover Puddlejump') && str_contains($h1, '“'), $h1);   // which line comes first: tests/seams5.php, on an app save (the chapter counts mended places, and only the app mends)
 lead_beat($uid, $NA, $ch1); lead_beat($uid, $NA, $ch1);
 ok('a beat is kept once (1 row after 3 talks)', $nBeats($ch1) === 1);
 // beat 2 names what the next stage needs: of the new chapters only the finale has a stage

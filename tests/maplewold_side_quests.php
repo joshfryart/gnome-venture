@@ -1,6 +1,6 @@
 <?php
 // 2.8.101 Maplewold side quests (claude/PROPOSAL-HOLLOW-MASTER.md 17, claude/maplewold-side-quests-notes.md; includes/village_quests.php):
-// the 17 village errands of data/journey_errands_villages.txt load, every step can be done in this world, the rewards are real, every seed a
+// the 15 village errands of data/journey_errands_villages.txt load, every step can be done in this world, the rewards are real, every seed a
 // step asks for is on a start shelf (the seed ladder), one quest is walked from start to reward, the creature quest's three ways, nothing on
 // the main line needs them, the off-road village list is section 17's, the Almanac pages are made once (old saves keep everything), and
 // setting maplewold_side_quests_open = 0 hides them all.
@@ -32,7 +32,7 @@ ok('player sprout exists', $uid > 0);
 $U = fn() => q_one('SELECT * FROM users WHERE id = ?', [$uid]);
 $R = []; foreach (q('SELECT id, code FROM regions')->fetchAll() as $r) $R[$r['code']] = (int)$r['id'];
 $SECTION_17 = ['Acornby', 'Birchhollow', 'Mossgate', 'Shellhollow', 'Pebblestead', 'Iciclecrest', 'Snowcombe', 'Frondthorpe', 'Orchiddell', 'Stonethorpe',
-    'Flintcove', 'Fernden', 'Hazelmere', 'Froststead', 'Sleetford', 'Brambleburrow', 'Sprayholt'];
+    'Flintcove', 'Fernden', 'Hazelmere', 'Froststead', 'Sleetford'];   // Brambleburrow and Sprayholt left the map with the rework
 $clean = function () use ($uid) { try { q('DELETE FROM user_village_quests WHERE user_id = ?', [$uid]); } catch (Throwable $e) {} };
 
 echo "== the setting\n";
@@ -43,11 +43,11 @@ $acornby = q_one("SELECT * FROM locations WHERE slug = 'v-na-2-1'");
 ok('off: no quests, no card, no errand rows', village_quests() === [] && village_quest_card_html($U(), $acornby) === '' && village_quests_errands_html($U()) === '');
 setg('maplewold_side_quests_open', '1');
 
-echo "== the 17 load\n";
+echo "== the 15 load\n";
 $Q = village_quests();
 $fileQ = count(array_filter(catalog_lines('journey_errands_villages.txt'), fn($r) => $r[0] === 'Q'));
 $fileS = count(array_filter(catalog_lines('journey_errands_villages.txt'), fn($r) => $r[0] === 'S'));
-ok('17 quests, 85 steps, every row of the file parsed', count($Q) === 17 && $fileQ === 17 && $fileS === 85 && array_sum(array_map(fn($q) => count($q['steps']), $Q)) === 85, count($Q) . '/' . $fileS);
+ok('15 quests, 75 steps, every row of the file parsed', count($Q) === 15 && $fileQ === 15 && $fileS === 75 && array_sum(array_map(fn($q) => count($q['steps']), $Q)) === 75, count($Q) . '/' . $fileS);
 ok('5 steps each, a title, intro and outro, repeat once', !array_filter($Q, fn($q) => count($q['steps']) !== 5 || $q['title'] === '' || $q['intro'] === '' || $q['outro'] === '' || $q['repeat'] !== 'once'));
 $bad = []; $names = [];
 foreach ($Q as $id => $q) {
@@ -59,12 +59,12 @@ foreach ($Q as $id => $q) {
 }
 ok('each quest names one village of its area and zone, one quest a village', !$bad, implode('; ', $bad));
 require_once APP_ROOT . '/includes/roads.php';
-ok('the villages are section 17\'s 17 off-road villages, none on a road, none a story village', $names === $SECTION_17 && !array_filter($names, fn($n) => on_road((int)q_val("SELECT id FROM locations WHERE name = ? AND kind = 'village'", [$n]))), implode(',', $names));
+ok('the villages are section 17\'s off-road villages, none on a road, none a story village', $names === $SECTION_17 && !array_filter($names, fn($n) => on_road((int)q_val("SELECT id FROM locations WHERE name = ? AND kind = 'village'", [$n]))), implode(',', $names));
 $doc = dirname(APP_ROOT) . '/claude/PROPOSAL-HOLLOW-MASTER.md';
 if (is_file($doc) && preg_match('/19 off the road \(([^)]*)/', (string)file_get_contents($doc), $m)) {
     $docList = array_map('trim', explode(',', preg_replace('/, plus the two story villages.*$/', '', $m[1])));
     $docList = array_values(array_filter($docList, fn($n) => $n !== '' && $n !== '...'));
-    ok('section 17 of the master doc lists the same 17, in the same order', $docList === $SECTION_17, implode(',', $docList));
+    ok('section 17 of the master doc lists the same villages, in the same order', array_values(array_diff($docList, ['Brambleburrow', 'Sprayholt'])) === $SECTION_17, implode(',', $docList));
 }
 
 echo "== every step can be done here\n";
@@ -109,7 +109,7 @@ foreach ($Q as $id => $q) {
     }
 }
 ok('every reward and first-time extra is something the game can give (pages, seeds, items, titles, a map mark)', !$bad, implode('; ', $bad));
-ok('17 Almanac pages, each given by one quest', count($extras['PAGE']) === 17 && count(array_unique(array_map(fn($q) => preg_replace('/^.*page=([a-z0-9-]+).*$/', '$1', $q['extra']), $Q))) === 17);
+ok('15 Almanac pages, each given by one quest', count($extras['PAGE']) === 15 && count(array_unique(array_map(fn($q) => preg_replace('/^.*page=([a-z0-9-]+).*$/', '$1', $q['extra']), $Q))) === 15);
 
 echo "== the seed ladder: every crop or flower asked for is on a start shelf of Twigg's or the quest's area\n";
 $start = seed_ladder_start_slugs();
@@ -224,7 +224,7 @@ foreach ($Q as $id => $qq) if ($qq['area'] === 'NA') db_insert('user_village_que
 ok('7 done in the Maplewold count 2 errands for Standing, never more', village_quests_standing_errands($uid, $R['NA']) <= 2 && village_quests_standing_errands($uid, $R['NA']) >= 1);
 $pages = fn() => (int)q_val("SELECT COUNT(*) FROM encyclopedia_entries WHERE unlock_key LIKE 'vquest:%'");
 village_quests_ensure_pages(); village_quests_ensure_pages();
-ok('17 Almanac pages, made once (ensure is safe to run again)', $pages() === 17, (string)$pages());
+ok('15 Almanac pages, made once (ensure is safe to run again)', $pages() === 15, (string)$pages());
 setg('maplewold_side_quests_open', '0');
 ok('off: hidden, and the Standing row ignores them', village_quests() === [] && village_quests_standing_errands($uid, $R['NA']) === 0 && village_quest_card_html($U(), $acornby) === '');
 setg('maplewold_side_quests_open', '1');
