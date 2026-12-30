@@ -376,7 +376,8 @@ function journey_now_between(array $u): string
     $where = preg_replace('/^The /', 'the ', (string)$ch['region']);
     $h = '<div class="s5left">' . journey_story_scene($ch) . journey_story_face($next ? 'wren-thimblewick' : (string)$ch['npc_slug']) . '<h2>' . ($next ? '<small>Next</small>' . e((string)$ch['region']) : '<small>The last page</small>' . e((string)$ch['title'])) . '</h2></div><div class="s5right"><p class="say">';
     if (!$next) return $h . 'All five lamps are lit and everybody has a chair.</p><a class="b5 go" href="' . e(journey_story_url('out', (int)$ch['id'])) . '">Read the last page</a></div>';
-    return $h . 'The road to ' . e($where) . ' is open. Wren has gone on ahead with the book.</p><a class="b5 go" href="' . e(url('world.php')) . '">Open the map</a></div>';
+    return $h . 'The road to ' . e($where) . ' is open. Wren has gone on ahead with the book.</p>'
+        . (($t = mend_town(mend_code((int)$ch['region_id']))) ? '<a class="b5 go" href="' . e(url('world.php?go=' . (int)$t['id'])) . '">Walk to ' . e($where) . '</a>' : '<a class="b5 go" href="' . e(url('world.php')) . '">Open the map</a>') . '</div>';
 }
 
 // ------------------------------------------------------------------ for the Here page and the markets

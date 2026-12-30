@@ -83,7 +83,7 @@ function world5_card_html(array $u, array $node, int $rid, bool $onMap): string
     $h .= '<div class="tr5-card w5-places">' . world5_places_html($u, $node, $code) . '</div>';
     $see = 'world.php?r=' . $rid;
     if ($here) return $h . ($onMap ? '' : '<div class="tr5-main"><a class="btn" href="' . e(url($see)) . '">🗺️ Open the map</a></div>');
-    if (!can_fast_travel($u, $rid)) return $h . '<div class="tr5-main"><p class="trailnoway">Walk there once. After that you can hop back any time.</p></div>' . ($onMap ? '' : world5_see_html($see));
+    if (!can_fast_travel($u, $rid)) return $h . '<div class="tr5-main">' . (($t = mend_town($code)) ? '<a class="btn" href="' . e(url('world.php?go=' . (int)$t['id'])) . '">Walk there</a>' : '<p class="trailnoway">Walk there once. After that you can hop back any time.</p>') . '</div>' . ($onMap ? '' : world5_see_html($see));
     $cost = seek_travel_cost($u, $rid);
     return $h . '<div class="tr5-main"><form method="post" action="' . e(url('world.php')) . '">' . csrf_field() . '<input type="hidden" name="do" value="travel"><input type="hidden" name="region_id" value="' . $rid . '"><button class="btn">🧭 Travel · '
         . ($cost > 0 ? money($cost) : 'free') . '</button></form></div>' . ($onMap ? '' : world5_see_html($see));

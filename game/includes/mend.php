@@ -198,6 +198,19 @@ function mend_region_open(int $uid, string $code): bool
     return $i === 0 || mend_lamp_lit($uid, R5[$i - 1]);
 }
 
+/** The town of a region. */
+function mend_town(string $code): ?array
+{
+    return q_one("SELECT l.* FROM locations l JOIN regions r ON r.id = l.region_id WHERE r.code = ? AND l.kind = 'market' ORDER BY l.id LIMIT 1", [$code]) ?: null;
+}
+
+/** The region whose road is open and where the gnome has never been, or ''. */
+function mend_new_region(int $uid): string
+{
+    foreach (R5 as $code) if (mend_region_open($uid, $code) && !q_val('SELECT 1 FROM region_visits v JOIN regions r ON r.id = v.region_id WHERE v.user_id = ? AND r.code = ?', [$uid, $code])) return $code;
+    return '';
+}
+
 /** Work blocks left this game day. */
 function mend_blocks_left(int $uid): int
 {
