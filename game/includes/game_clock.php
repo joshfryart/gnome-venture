@@ -9,6 +9,20 @@
 const GAME_WAKE_MINUTE = 360;    // 06:00
 const GAME_TIRED_MINUTE = 1320;  // 22:00
 
+// The rework's day (design.md section 13; each rule only counts with rw_on()).
+const GAME_NIGHT_END = 1560;     // 02:00: the gnome falls asleep where they stand
+const GAME_TIRED_CAP = 40;       // the most a tired hour adds to an energy cost, in percent
+const GAME_ROUGH_PCT = 50;       // energy after a night on a bench, at a camp or asleep on their feet
+const GAME_NAP_PCT = [40, 20];   // the two naps of a day
+const GAME_NAP_BETTER = 50;      // the first nap once the level gate is passed
+const GAME_FOOD_PCT = ['snack' => 10, 'preserve' => 10, 'meal' => 25, 'feast' => 50];   // home cooking, in percent of the bar
+const GAME_FOOD_BOUGHT_PCT = 5;  // shop-bought food
+const GAME_FILLING_A_DAY = 3;    // meals and feasts a game day
+/** Keys of LEVEL_UNLOCKS (levels.php) this part of the game asks for. */
+const GAME_LEVEL_KEYS = ['pals' => 'pal_jobs', 'pal_slot' => 'pal_jobs_more', 'nap' => 'nap_better', 'nap2' => 'nap_full', 'food' => 'energy_food', 'rough' => 'sleep_anywhere'];
+/** Energy of an action by region (R5 order). Mend blocks are not here: setting mend_energy. */
+const GAME_ENERGY_COSTS = ['gather' => [1, 1, 2, 2, 3], 'walk' => [1, 1, 2, 2, 3], 'wander' => [1, 1, 1, 1, 1], 'delve' => [2, 2, 2, 2, 2], 'lair' => [4, 4, 4, 4, 4]];
+
 /** Schema pieces for schema.php (same shape as here_schema()). */
 function game_clock_schema(string $PK, string $ID, string $END): array
 {
@@ -27,6 +41,7 @@ function game_clock_schema(string $PK, string $ID, string $END): array
         ['users', 'crew_morning', 'INT NULL'],  // the game day of the last 06:00 the garden crew has worked (pcrew_mornings): one pass per morning, slept or stayed up
         ['news', 'kind', "VARCHAR(10) NOT NULL DEFAULT 'news'"],   // 'news' (hand-written) or 'notes' (release notes posted per version)
         ['users', 'camp_naps', 'INT NOT NULL DEFAULT 0'],   // naps taken on the gear now in use (2 per gear)
+        ['users', 'meal_day', 'INT NULL'], ['users', 'meal_count', 'INT NOT NULL DEFAULT 0'],   // rework: filling meals eaten on game day meal_day
         ['users', 'nap_day', 'INT NULL'], ['users', 'nap_count', 'INT NOT NULL DEFAULT 0'],   // 3.0.01 shrinking naps: naps taken on game day nap_day (another game_day = none yet today; hovel, bench and camp naps share it)
         ['shops', 'open_minute', 'INT NULL'], ['shops', 'close_minute', 'INT NULL'],          // closing hours (decision 41); NULL = default_open/close_minute
         ['locations', 'open_minute', 'INT NULL'], ['locations', 'close_minute', 'INT NULL'],
@@ -52,7 +67,7 @@ function gclock_state(array $u): array
     return [
         'day' => $day, 'minute' => $min, 'tick' => $day * 1440 + $min, 'date' => $date,
         'hour' => intdiv($min, 60) % 24, 'dow' => (int)gmdate('w', hollow_day_number($date) * 86400),
-        'tired' => $min >= GAME_TIRED_MINUTE,
+        'tired' => $min >= GAME_TIRED_MINUTE && $min >= game_tired_from($u),
     ];
 }
 
@@ -82,13 +97,22 @@ function game_is_tired(array $u): bool
     return gclock_state($u)['tired'];
 }
 
+/** The minute the tired surcharge begins: 22:00, or midnight for a gnome who lit the Maplewold's lamp (lamp power "Lantern light"). $u may be a bare clock row: then the signed-in gnome counts. */
+function game_tired_from(array $u): int
+{
+    if (!rw_on() || (int)($u['game_minute'] ?? 0) < GAME_TIRED_MINUTE) return GAME_TIRED_MINUTE;
+    $uid = (int)($u['id'] ?? $GLOBALS['CURRENT_USER']['id'] ?? 0);
+    return $uid > 0 && rw_fn('lamp_power') && lamp_power($uid, 'NA') ? 1440 : GAME_TIRED_MINUTE;
+}
+
 /** Tired surcharge in percent: +tired_surcharge_pct_per_hour (default 10) per game hour past 22:00 (decision 34). */
 function game_surcharge_pct(array $u): int
 {
-    $over = gclock_state($u)['minute'] - GAME_TIRED_MINUTE;
+    $over = max(0, (int)($u['game_minute'] ?? GAME_WAKE_MINUTE)) - game_tired_from($u);
     if ($over < 0) return 0;
     $per = setting('tired_surcharge_pct_per_hour');
-    return ((int)floor($over / 60) + 1) * ($per === '' ? 10 : max(0, (int)$per));   // 22:00-22:59 = 1 step, 23:00-23:59 = 2 ...
+    $pct = ((int)floor($over / 60) + 1) * ($per === '' ? 10 : max(0, (int)$per));   // 22:00-22:59 = 1 step, 23:00-23:59 = 2 ...
+    return rw_on() ? min(GAME_TIRED_CAP, $pct) : $pct;
 }
 
 /** Energy cost with the tired surcharge (rounded up, never below the base). */
@@ -96,6 +120,23 @@ function game_energy_cost(array $u, int $base): int
 {
     if ($base <= 0) return $base;
     return (int)ceil($base * (100 + game_surcharge_pct($u)) / 100);
+}
+
+/** The region code of the place the gnome is at, or set out from ('' = the hub). */
+function game_here_code(int $uid): string
+{
+    return (string)(q_val('SELECT g.code FROM users u JOIN locations l ON l.id = u.location_id JOIN regions g ON g.id = l.region_id WHERE u.id = ?', [$uid]) ?: '');
+}
+
+/**
+ * Base energy of 'gather', 'walk' (one road), 'wander', 'delve' or 'lair' in a region: later regions cost more. A gathering tool one tier above the
+ * region takes 1 off, never under 1. The tired surcharge is not in it: spend_energy() adds that.
+ */
+function game_action_energy(string $what, ?string $code, int $toolTier = 0): int
+{
+    $tier = rw_tier($code);
+    $n = GAME_ENERGY_COSTS[$what][$tier - 1] ?? 1;
+    return $what === 'gather' && $toolTier > $tier ? max(1, $n - 1) : $n;
 }
 
 /**
@@ -147,6 +188,7 @@ function gclock_sleep_share(int $minute): int
 function gclock_sleep_pct(int $minute, int $placePct = 100): int
 {
     $placePct = max(0, min(100, $placePct));
+    if (rw_on()) return $placePct;   // the place decides, not the hour: 02:00 ends every night anyway
     $full = gclock_setting_int('sleep_full_hours', 6) * 60;
     if ($full <= 0) return $placePct;
     $left = $minute < GAME_WAKE_MINUTE ? GAME_WAKE_MINUTE - $minute : 1440 + GAME_WAKE_MINUTE - $minute;   // game minutes until the next 06:00 (a clock set before 06:00 by hand: until that 06:00)
@@ -167,10 +209,59 @@ function gclock_sleep_note(int $minute, int $placePct = 100): string
 /** The true result line after a sleep. $res = what game_sleep returned, $full = the text of a full night, $where = 'in bed', 'on the bench' ... for a short one. */
 function gclock_sleep_text(array $res, string $full, string $where): string
 {
+    if (rw_on() && (int)($res['pct'] ?? 100) < 100) return 'You slept ' . $where . '. A new day, and at least ' . (int)$res['pct'] . '% of your energy.';
     if ((int)($res['share'] ?? 100) >= 100) return $full;
     $pct = (int)($res['pct'] ?? 0);
     if ($pct <= 0) return 'You lay down ' . $where . ' with no night left. A new day, but no energy or health back.';
     return 'A short night ' . $where . '. A new day, with about ' . $pct . '% of a full rest.';
+}
+
+/** Percent of a full rest a night away from a bed gives (bench, camp). */
+function gclock_rough_pct(array $u): int
+{
+    if (!rw_on()) return gclock_setting_int('bench_sleep_energy_pct', 30);
+    return level_has_key($u, 'rough') ? 100 : GAME_ROUGH_PCT;
+}
+
+/** Is a gate of GAME_LEVEL_KEYS open for this gnome? */
+function level_has_key(array $u, string $k): bool
+{
+    return rw_fn('level_has') && level_has($u, GAME_LEVEL_KEYS[$k]);
+}
+
+/** The level a gate of GAME_LEVEL_KEYS first opens at, $default while the table has no such row. */
+function level_of_key(string $k, int $default): int
+{
+    rw_fn('level_has');
+    foreach (LEVEL_UNLOCKS as $lv => $rows) foreach ($rows as $row) if ($row[0] === GAME_LEVEL_KEYS[$k]) return (int)$lv;
+    return $default;
+}
+
+/** Food and town boosts end with the day: a sleep clears them. Those tied to a walk or a delve keep their own end. */
+function gclock_end_boosts(int $uid): void
+{
+    q('UPDATE users SET buff = NULL, buff_until = NULL, buff2 = NULL, buff2_until = NULL, town_stat = NULL, town_amt = 0, town_until = NULL, ev_gather_until = NULL, ev_sale_until = NULL WHERE id = ?', [$uid]);
+    q("UPDATE users SET ev_stat = NULL, ev_amt = 0, ev_until = NULL, ev_day = NULL WHERE id = ? AND COALESCE(ev_scope, '') = ''", [$uid]);
+    try { q("UPDATE users SET ev2_stat = NULL, ev2_amt = 0, ev2_until = NULL, ev2_day = NULL WHERE id = ? AND COALESCE(ev2_scope, '') = ''", [$uid]); } catch (PDOException $e) { /* the second slot is made on first use */ }
+}
+
+/** The stored end of a boost: with the rework far away (the next sleep ends it), else $minutes real minutes from now. */
+function gclock_boost_until(int $minutes): string
+{
+    return gmdate('Y-m-d H:i:s', time() + (rw_on() ? 20 * 365 * 86400 : $minutes * 60));
+}
+
+/** How long that is, in words. */
+function gclock_boost_text(int $minutes): string
+{
+    return rw_on() ? 'until you sleep' : 'for ' . $minutes . ' minutes';
+}
+
+/** The gnome's own time as UNIX seconds (one game day = one day), for stamps that are only compared with each other. The real time without a gnome. */
+function gclock_vnow(): int
+{
+    $s = rw_one_clock() ? gclock_me() : null;
+    return $s ? hollow_day_number(hollow_season_epoch()) * 86400 + $s['tick'] * 60 : time();
 }
 
 /**
@@ -187,14 +278,78 @@ function game_sleep(int $uid, int $energyPct = 100): ?array
     $pct = gclock_sleep_pct((int)$u['game_minute'], $energyPct);
     $new = $pct >= 100 ? $max : max((int)$u['energy'], (int)floor($max * max(0, $pct) / 100));   // a weak rest never lowers energy
     $carry = max(0, (int)($u['carry_minutes'] ?? 0));   // unfinished work resumes first thing in the morning
+    $wake = GAME_WAKE_MINUTE + $carry;
+    if (rw_on()) $wake = max($wake, (int)$u['game_minute'] - 1440);   // up past 06:00: the clock never goes back
     $n = q('UPDATE users SET game_day = game_day + 1, game_minute = ?, carry_minutes = 0, energy = ? WHERE id = ? AND game_day = ? AND game_minute = ?',
-        [GAME_WAKE_MINUTE + $carry, $new, $uid, (int)$u['game_day'], (int)$u['game_minute']])->rowCount();
+        [$wake, $new, $uid, (int)$u['game_day'], (int)$u['game_minute']])->rowCount();
     if ($n !== 1) return null;
     gclock_plot_clock(0, true);
+    if (rw_on()) gclock_end_boosts($uid);
     game_new_day($uid);
     gclock_heal($u, $pct);   // a night's sleep heals as much as it restores energy (a bench or a short night heals less)
     if (function_exists('tour_after_sleep')) tour_after_sleep($uid);   // Wren's tour: one sleep ripens the radish and ends the sleep step (the dock's Rest piece posts the same form)
-    return ['game_day' => (int)$u['game_day'] + 1, 'game_minute' => GAME_WAKE_MINUTE + $carry, 'share' => $share, 'pct' => $pct];
+    $res = ['game_day' => (int)$u['game_day'] + 1, 'game_minute' => $wake, 'share' => $share, 'pct' => $pct];
+    return rw_on() ? rw_hook('slept', $res, $uid) : $res;
+}
+
+/**
+ * 02:00: a gnome still up falls asleep where they are and wakes at 06:00 with half their energy; nothing is lost. Runs at the start of every page
+ * (gclock_crew_mornings), so an action that ends later than 02:00 is finished first. Waits while a creature stands in the way. True when they slept.
+ */
+function gclock_night_end(array $u): bool
+{
+    if (!rw_on() || !gclock_on() || empty($u['id']) || (int)($u['game_minute'] ?? 0) < GAME_NIGHT_END) return false;
+    $uid = (int)$u['id'];
+    if (gclock_in_encounter($uid)) return false;
+    $pct = gclock_rough_pct($u);
+    if (!game_sleep($uid, $pct)) return false;
+    flash('🌙 At two in the night your eyes simply closed. You wake where you dropped, ' . ($pct >= 100 ? 'fully rested' : 'with half your energy') . '. Nothing is lost.', 'ok');
+    return true;
+}
+
+/** Is something standing in the gnome's way on a walk or in a delve? */
+function gclock_in_encounter(int $uid): bool
+{
+    return (bool)q_val("SELECT 1 FROM expeditions WHERE user_id = ? AND status = 'active' AND encounter IS NOT NULL AND encounter <> '' LIMIT 1", [$uid]);
+}
+
+/** Filling meals (meal or feast) eaten this game day. */
+function gclock_meals_today(array $u): int
+{
+    $d = $u['meal_day'] ?? null;
+    return $d !== null && $d !== '' && (int)$d === (int)($u['game_day'] ?? 0) ? max(0, (int)($u['meal_count'] ?? 0)) : 0;
+}
+
+/** What kind of food this is for the energy rule: snack, meal, feast, preserve, 'bought', or '' (a raw crop, a find or a potion: its own small number counts). */
+function gclock_food_kind(array $item): string
+{
+    if (str_starts_with((string)($item['slug'] ?? ''), 'bought-')) return 'bought';
+    $t = ($item['category'] ?? '') === 'food' ? home_dish_tier((int)($item['id'] ?? 0)) : '';
+    return isset(GAME_FOOD_PCT[$t]) ? $t : '';
+}
+
+/** Energy a food gives this gnome, a share of their bar: snack 10%, meal 25%, feast 50%, shop-bought 5% (two level gates add a tenth each). $flat = the item's own number, used for a raw crop or find. */
+function gclock_food_energy(array $u, array $item, int $flat): int
+{
+    $k = gclock_food_kind($item);
+    if ($k === '' || $flat <= 0) return max(0, $flat);
+    $pct = $k === 'bought' ? GAME_FOOD_BOUGHT_PCT : GAME_FOOD_PCT[$k];
+    $more = rw_fn('level_count') ? 10 * level_count($u, GAME_LEVEL_KEYS['food']) : 0;
+    return max(1, (int)round(max_energy($u) * $pct * (100 + $more) / 10000));
+}
+
+/** Why this food must wait ('' = it can be eaten): three filling meals a game day. */
+function gclock_food_full(array $u, array $item): string
+{
+    if (!in_array(gclock_food_kind($item), ['meal', 'feast'], true) || gclock_meals_today($u) < GAME_FILLING_A_DAY) return '';
+    return 'You are full: ' . GAME_FILLING_A_DAY . ' big meals today. A snack still fits, and tomorrow there is room again.';
+}
+
+/** Count a filling meal, in the same transaction that takes the food. */
+function gclock_food_eaten(array $u, array $item): void
+{
+    if (!in_array(gclock_food_kind($item), ['meal', 'feast'], true)) return;
+    q('UPDATE users SET meal_count = CASE WHEN meal_day = game_day THEN meal_count + 1 ELSE 1 END, meal_day = game_day WHERE id = ?', [(int)$u['id']]);
 }
 
 /**
@@ -248,6 +403,10 @@ function gclock_nap_limit_msg(): string
 /** % of max energy (and of health) the gnome's NEXT nap gives: nap_energy_pct (default 40) times the step for that nap of the day (40, 20, 10, 10 ... by default). */
 function gclock_nap_pct(array $u): int
 {
+    if (rw_on()) {
+        $first = level_has_key($u, 'nap') ? GAME_NAP_BETTER : GAME_NAP_PCT[0];
+        return gclock_naps_today($u) < 1 || level_has_key($u, 'nap2') ? $first : GAME_NAP_PCT[1];
+    }
     $base = setting('nap_energy_pct') === '' ? 40 : max(0, min(100, (int)setting('nap_energy_pct')));
     $steps = gclock_nap_steps();
     $step = $steps[min(gclock_naps_today($u), count($steps) - 1)];
@@ -257,6 +416,10 @@ function gclock_nap_pct(array $u): int
 /** The nap rule in words, from the settings: "40% of your energy bar for the first nap of a day, then 20%, then 10% for each nap after that" (or one number when naps do not shrink). */
 function gclock_nap_ladder_text(): string
 {
+    if (rw_on() && ($me = current_user())) {
+        [$a, $b] = [gclock_nap_pct(['nap_count' => 0] + $me), gclock_nap_pct(['nap_count' => 1, 'nap_day' => $me['game_day']] + $me)];
+        return $a . '% of your energy bar' . ($a === $b ? '' : ' for the first nap of a day, then ' . $b . '%') . '. At most ' . gclock_nap_limit() . ' naps a day';
+    }
     $base = setting('nap_energy_pct') === '' ? 40 : max(0, min(100, (int)setting('nap_energy_pct')));
     $p = array_map(fn(int $st): int => (int)round($base * $st / 100), gclock_nap_steps());
     $lim = gclock_nap_limit();   // 3.0.04: only that many naps a day, so the ladder stops there
@@ -445,7 +608,7 @@ function gclock_ensure_camping(): void
     }
     $done = true;
     $gear = (int)item_id_by_slug('camping-gear');
-    if (!$gear) return;
+    if (!$gear || rw_on()) return;   // rework: a camp on the road is free, so no shop sells the gear
     $price = gclock_setting_int('camping_gear_price', 100);
     foreach (q("SELECT id FROM shops WHERE open = 1 AND shop_type = 'decor'")->fetchAll(PDO::FETCH_COLUMN) as $shopId) {
         if (q_val('SELECT 1 FROM shop_stock WHERE shop_id = ? AND item_id = ?', [$shopId, $gear])) continue;
@@ -464,7 +627,7 @@ function gclock_rest_options(array $u): array
     $nap = gclock_setting_int('nap_minutes', 120) / 60;
     $napPct = gclock_nap_pct($u);   // 3.0.01 shrinking naps: what the NEXT nap gives (40, 20, 10 ... through a game day)
     $min = (int)($u['game_minute'] ?? GAME_WAKE_MINUTE);
-    $benchPct = gclock_setting_int('bench_sleep_energy_pct', 30);
+    $benchPct = gclock_rough_pct($u);
     $chore = gclock_setting_int('inn_chore_minutes', GCLOCK_INN_CHORE_MINUTES);
     $napNote = gclock_naps_today($u) > 0 && $napPct < gclock_nap_pct(['nap_count' => 0] + $u) ? 'Nap ' . (gclock_naps_today($u) + 1) . ' today: each nap gives less until you sleep.' : '';
     // 'note': what the player must know before confirming ('' = nothing): a short night gives less than a full rest (3.0.01), a later nap gives less. 'pct': % of max energy it gives.
@@ -473,10 +636,17 @@ function gclock_rest_options(array $u): array
     $opt = function (string $key, string $label, string $kind, string $cost, bool $ok = true, string $why = '') use (&$out, $min, $benchPct, $chore, $napPct, $napNote, $napFull) {
         if ($kind === 'nap' && $napFull) { $ok = false; $why = gclock_nap_limit_msg(); }
         $bed = $min + ($key === 'inn_chores' ? $chore : 0);   // the chores come first, so the night is shorter by them
-        $place = $key === 'bench' ? $benchPct : 100;
+        $place = $key === 'bench' || ($key === 'camp_sleep' && rw_on()) ? $benchPct : 100;
         $out[] = ['key' => $key, 'label' => $label, 'kind' => $kind, 'cost' => $cost, 'ok' => $ok, 'why' => $why,
             'note' => $kind === 'nap' ? $napNote : gclock_sleep_note($bed, $place), 'pct' => $kind === 'nap' ? $napPct : gclock_sleep_pct($bed, $place)];
     };
+    if (rw_on() && gclock_camps_here($u)) {   // on the road, at a wonder, a haven or a lair: a camp, free
+        $free = !gclock_in_encounter($uid);
+        $why = $free ? '' : 'Deal with what is in front of you first.';
+        $opt('camp_sleep', 'Camp for the night', 'sleep', 'free, ' . ($benchPct >= 100 ? 'all' : $benchPct . '%') . ' of your energy back', $free, $why);
+        $opt('camp_nap', 'Nap at camp (' . $nap . ' h, +' . $napPct . '% energy)', 'nap', 'free', $free, $why);
+        return $out;
+    }
     if (function_exists('active_expedition') && active_expedition($uid)) {
         $gear = gclock_gear_item_id();
         $have = (int)q_val('SELECT qty FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, $gear]);
@@ -494,7 +664,7 @@ function gclock_rest_options(array $u): array
     $fee = gclock_inn_fee($uid);
     $opt('inn_pay', 'Rent a room at the inn', 'sleep', $fee . ' ' . setting('currency_name'), (int)$u['coins'] >= $fee, 'Not enough ' . setting('currency_name') . '.');
     $opt('inn_chores', 'Help around the inn for a bed', 'sleep', ($chore / 60) . ' game hours of chores');
-    $opt('bench', 'Sleep on a bench in the park', 'sleep', 'free, only ' . gclock_sleep_pct($min, $benchPct) . '% energy back');
+    $opt('bench', 'Sleep on a bench in the park', 'sleep', $benchPct >= 100 ? 'free' : 'free, only ' . gclock_sleep_pct($min, $benchPct) . '% energy back');
     $opt('bench_nap', 'Nap on a bench (' . $nap . ' h, +' . $napPct . '% energy)', 'nap', 'free');
     $need = gclock_setting_int('villager_sleep_friend_level', 4);
     $host = null;
@@ -504,6 +674,15 @@ function gclock_rest_options(array $u): array
     }
     $opt('villager', $host ? 'Stay with ' . $host : 'Stay with a friendly villager', 'sleep', 'free', $host !== null, 'A villager here must be a ' . (FRIEND_LEVELS[$need][1] ?? 'closer friend') . ' first.');
     return $out;
+}
+
+/** Is a camp the only bed here? On a walk or in a delve, and at any place without an inn (wonder, haven, lair). Their own home village is never one. */
+function gclock_camps_here(array $u): bool
+{
+    if (q_val("SELECT 1 FROM expeditions WHERE user_id = ? AND status = 'active' LIMIT 1", [(int)$u['id']])) return true;
+    $loc = (int)($u['location_id'] ?? 0);
+    if ($loc === 0 || $loc === (int)($u['home_village_id'] ?? 0)) return false;
+    return !in_array((string)q_val('SELECT kind FROM locations WHERE id = ?', [$loc]), ['village', 'market', 'hub'], true);
 }
 
 /** The inn's price for this gnome (2.7.00: a Trail Sight can take a share off for a while). */
@@ -567,7 +746,7 @@ function gclock_rest_do(int $uid, string $key, array $u): array
             if (gclock_rested($u)) return [false, GCLOCK_RESTED_MSG];
             return ($r = game_nap($uid)) ? [true, gclock_nap_text($r, 'You nap a while')] : $stir;
         case 'bench':
-            return ($r = game_sleep($uid, gclock_setting_int('bench_sleep_energy_pct', 30))) ? [true, gclock_sleep_text($r, 'A stiff night on the bench. A new day, a little rested.', 'on the bench')] : $stir;
+            return ($r = game_sleep($uid, gclock_rough_pct($u))) ? [true, gclock_sleep_text($r, rw_on() ? 'A night on the bench, and you slept like a stone. A new day: energy full.' : 'A stiff night on the bench. A new day, a little rested.', 'on the bench')] : $stir;
         case 'inn_pay':
             $fee = gclock_inn_fee($uid);
             if (q('UPDATE users SET coins = coins - ? WHERE id = ? AND coins >= ?', [$fee, $uid, $fee])->rowCount() !== 1) return [false, 'Not enough ' . setting('currency_name') . '.'];
@@ -579,6 +758,10 @@ function gclock_rest_do(int $uid, string $key, array $u): array
         case 'camp_sleep': case 'camp_nap':
             if ($key === 'camp_nap' && gclock_nap_full($u)) return [false, gclock_nap_limit_msg()];   // 3.0.04, before the gear is taken
             if ($key === 'camp_nap' && gclock_rested($u)) return [false, GCLOCK_RESTED_MSG];   // before the gear is taken
+            if (rw_on()) {
+                if ($key === 'camp_nap') return ($r = game_nap($uid)) ? [true, gclock_nap_text($r, 'You nap at camp')] : $stir;
+                return ($r = game_sleep($uid, gclock_rough_pct($u))) ? [true, gclock_sleep_text($r, 'You camp under the stars. A new day: energy full.', 'under the stars')] : $stir;
+            }
             $gear = gclock_gear_item_id();
             if (!give_item($uid, $gear, -1)) return [false, 'You need camping gear.'];   // taken now; a nap with a charge left gives it back below
             if ($key === 'camp_sleep') {
@@ -707,6 +890,7 @@ function gclock_freeze_pals(int $uid): void
 function gclock_crew_mornings(array $u): bool
 {
     if (!gclock_on() || !empty($u['guest']) || empty($u['id'])) return false;
+    if (gclock_night_end($u)) return true;   // the sleep has done the crew's morning too
     if (!array_key_exists('crew_morning', $u)) { require_once __DIR__ . '/pal_crew.php'; pcrew_boot(); return false; }   // the column comes with "Upgrade database"; pcrew_boot adds it
     if ($u['crew_morning'] !== null && $u['crew_morning'] !== '' && gclock_crew_day($u) <= (int)$u['crew_morning']) return false;
     require_once __DIR__ . '/pal_crew.php';
@@ -757,7 +941,7 @@ function gclock_freeze_pals_real(int $uid): void
     $t = time();
     if ($last === null || $last === false || $last === '') { q('UPDATE users SET pal_real_at = ? WHERE id = ? AND pal_real_at IS NULL', [$t, $uid]); return; }
     $d = $t - (int)$last;
-    if ($d < 1) return;
+    if ($d === 0) return;   // under 0: the phone's clock was set back; the pal clocks go back with it, so the work left stays the same
     if (q('UPDATE users SET pal_real_at = ? WHERE id = ? AND pal_real_at = ?', [$t, $uid, (int)$last])->rowCount() !== 1) return;   // another tab got it
     gclock_shift_pal_clocks($uid, -$d);
 }
@@ -845,11 +1029,15 @@ function gclock_town_key(array $a): ?string
     return $e === 0 ? 'town_lo' : ($e <= 4 ? 'town_mid' : 'town_hi');
 }
 
+/** Minutes the rework changes, unless the setting was changed by hand: a work block or a shift is two hours. */
+const GCLOCK_TIME_RW = ['repair' => 120, 'shift' => 120];
+
 /** Game minutes one unit of an action costs (0 = free). */
 function gclock_time_cost(string $key): int
 {
     if (str_starts_with($key, 'act_') && isset(GCLOCK_ACT_PCT[substr($key, 4)])) return gclock_act_minutes(substr($key, 4));   // 2.9.90: stop act by kind
     $v = setting('time_' . $key);
+    if (isset(GCLOCK_TIME_RW[$key]) && rw_on() && ($v === '' || (int)$v === GCLOCK_TIME_DEFAULTS[$key])) return GCLOCK_TIME_RW[$key];
     return $v === '' ? (GCLOCK_TIME_DEFAULTS[$key] ?? 0) : max(0, (int)$v);
 }
 
@@ -860,7 +1048,7 @@ function gclock_charge(int $uid, string $key, int $units = 1): void
     $m = gclock_time_cost($key) * max(1, $units);
     if ($m <= 0) return;
     gclock_ledger_snap($uid);
-    if (in_array($key, GCLOCK_SPLIT_KEYS, true)) { gclock_charge_split($uid, $m); return; }
+    if (in_array($key, GCLOCK_SPLIT_KEYS, true) && !rw_on()) { gclock_charge_split($uid, $m); return; }   // rework: a two-hour block just runs late, nothing waits for the morning
     game_spend($uid, $m);
 }
 
@@ -919,6 +1107,7 @@ function gclock_closed_reason(array $u, ?array $row, int $minutes = 0, bool $may
     $now = gclock_state($u)['minute'];
     $fmt = fn(int $m): string => sprintf('%02d:%02d', intdiv($m, 60) % 24, $m % 60);
     if ($now < $open) return 'Closed for now. It opens at ' . $fmt($open) . '.';
+    if ($now >= $close && rw_on()) return 'It is ' . $fmt($now) . ': closed for the night. It opens at ' . $fmt($open) . ', after you sleep.';
     if ($now >= $close) return 'Closed for the day. Come back after you sleep (it opens at ' . $fmt($open) . ').';
     if (!$mayRunLate && $minutes > 0 && $now + $minutes > $close) return 'Too late to start that here: it closes at ' . $fmt($close) . '.';
     return null;
@@ -1107,6 +1296,7 @@ function gclock_plot_now(int $plotId): int
 /** "about 1 sleep" / "3 sleeps" for a span of game minutes (1440 = one sleep), for labels that used to say minutes. */
 function gclock_sleeps_text(int $minutes): string
 {
+    if (rw_on() && $minutes < 1440) return $minutes < 240 ? gclock_span_text($minutes) : '1 sleep';
     if ($minutes < 1440) return $minutes . ' game min';
     $n = (int)ceil($minutes / 1440);
     return $n . ' sleep' . ($n === 1 ? '' : 's');
@@ -1164,6 +1354,7 @@ function gclock_ledger_flush(): void
 function gclock_span_text(int $minutes): string
 {
     if ($minutes <= 0) return 'no time';
+    if ($minutes === 1440 && rw_on()) return 'one day';
     if ($minutes < 60) return $minutes . ' min';
     $h = intdiv($minutes, 60);
     return $h . ' h' . ($minutes % 60 ? ' ' . ($minutes % 60) . ' min' : '');
@@ -1194,19 +1385,23 @@ function gclock_cost_guide(?array $u = null): array
     $t = fn(string $k, int $units = 1): string => gclock_time_cost($k) > 0 ? gclock_span_text(gclock_time_cost($k) * $units) : 'none';
     $e = fn(int $n): string => $n > 0 ? (string)($u ? game_energy_cost($u, $n) : $n) : 'none';
     $nap = gclock_setting_int('nap_minutes', 120);
-    $napPct = gclock_setting_int('nap_energy_pct', 40);
+    $napPct = rw_on() && $u ? gclock_nap_pct($u) : gclock_setting_int('nap_energy_pct', 40);
+    $code = rw_on() && !empty($u['id']) ? game_here_code((int)$u['id']) : null;
+    $a = fn(string $what, int $old): string => $e($code === null ? $old : game_action_energy($what, $code));   // rework: by region
+    $late = rw_on() ? '' : ' (anything past 22:00 waits for tomorrow, and you cannot start another timed job until you sleep)';
     return [
         ['Walk one trail section', 'shown on the walk button', $t('travel') . ' per section'],
-        ['Wander off the path', $e(1), $t('wander')],
-        ['Gather', $e(1), $t('gather')],
+        ['Wander off the path', $a('wander', 1), $t('wander')],
+        ['Gather', $a('gather', 1), $t('gather')],
         ['Craft', 'shown on the recipe', $t('craft') . ' per item'],
         ['Arrange flowers', $e(max(0, (int)setting('arrange_energy'))), $t('arrange')],
         ['Pack a seed packet', 'none', $t('seed')],
         ['Use a Trail Sight (a big set piece on a map)', 'shown on the button', $t('sight')],
-        ['Florist shift', $e(max(0, (int)setting('florist_energy'))), $t('shift') . ' (anything past 22:00 waits for tomorrow, and you cannot start another timed job until you sleep)'],
-        ['Work on a landmark repair', 'shown on the button', $t('repair') . ' (same rule as a shift)'],
+        ['Florist shift', $e(max(0, (int)setting('florist_energy'))), $t('shift') . $late],
+        ['Work on a landmark repair', 'shown on the button', $t('repair') . ($late === '' ? '' : ' (same rule as a shift)')],
         ['Visit a landmark', $e(1), $t('landmark')],
-        ['Enter a lair', $e(2), $t('lair')],
+        ...($code !== null ? [['Go down a delve', $a('delve', 1), $t('landmark')]] : []),
+        ['Enter a lair', $a('lair', 2), $t('lair')],
         ['Rest-stop activity', 'shown on the activity', gclock_act_time_on()   // 2.9.90: by kind (section 3)
             ? 'by kind: buying ' . $t('act_buy') . ', a quick go ' . $t('act_quick') . ', a round ' . $t('act_round') . ', a long sit ' . $t('act_sit') . ', work ' . $t('act_work_e0') . ' to ' . $t('act_work_e3') . ' by its energy'
             : $t('stop')],
@@ -1217,7 +1412,7 @@ function gclock_cost_guide(?array $u = null): array
         ['Water a friend’s plot', 'shown on the button', $t('water_other')],
         ['Garden taps: till, plant, water, weed, harvest', 'shown on the button', 'none (the crops move on when you sleep)'],
         ['Nap (needs a seat or bed)', 'gives +' . $napPct . '% energy and health', gclock_span_text($nap)],
-        ['Sleep', 'refills energy and health (a bench gives ' . gclock_setting_int('bench_sleep_energy_pct', 30) . '%)', 'jumps to 06:00 of the next day'],
+        ['Sleep', 'refills energy and health (a bench' . ($late === '' ? ' or a camp' : '') . ' gives ' . ($u ? gclock_rough_pct($u) : GAME_ROUGH_PCT) . '%)', 'jumps to 06:00 of the next day'],
     ];
 }
 
@@ -1236,7 +1431,7 @@ function gclock_option_effect(array $u, array $o): string
     }
     $key = (string)($o['key'] ?? '');
     $bed = $s['minute'] + ($key === 'inn_chores' ? gclock_setting_int('inn_chore_minutes', GCLOCK_INN_CHORE_MINUTES) : 0);
-    $pct = (int)($o['pct'] ?? gclock_sleep_pct($bed, $key === 'bench' ? gclock_setting_int('bench_sleep_energy_pct', 30) : 100));   // 3.0.01: the place's share times the night's share (a late bedtime gives less)
+    $pct = (int)($o['pct'] ?? gclock_sleep_pct($bed, $key === 'bench' ? gclock_rough_pct($u) : 100));   // 3.0.01: the place's share times the night's share (a late bedtime gives less)
     $new = $pct >= 100 ? $max : max($en, (int)floor($max * $pct / 100));
     $extra = $key === 'inn_chores' ? ' · the chores take ' . gclock_span_text(gclock_setting_int('inn_chore_minutes', GCLOCK_INN_CHORE_MINUTES)) . ' first' : '';
     return 'clock ' . $fmt($s['minute']) . ' → 06:00 next day (+' . gclock_span_text(max(0, 1440 - $s['minute'] + GAME_WAKE_MINUTE)) . ') · energy ' . $en . ' → ' . $new . ' (+' . ($new - $en) . ')' . $extra;

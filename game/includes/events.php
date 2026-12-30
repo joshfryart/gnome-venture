@@ -61,6 +61,12 @@ function apply_event_effect(array $u, string $effect): array
                 break;
             case 'energy':
                 $n = (int)($p[1] ?? 5);
+                if (rw_on()) {   // energy only comes from sleep, naps, food and a new level: a warm fire or a kind word mends health instead
+                    require_once __DIR__ . '/health.php';
+                    $got = hp_heal_pct($u, 5 * $n);
+                    if ($got > 0) $lines[] = '❤️ +' . $got . ' health';
+                    break;
+                }
                 $cap = max_energy($u);   // CASE works on both MySQL and SQLite (no scalar MIN in MySQL)
                 // whole numbers written into the SQL (both are ints), so the comparison is numeric on every database
                 q('UPDATE users SET energy = CASE WHEN energy + ' . (int)$n . ' > ' . (int)$cap . ' THEN ' . (int)$cap . ' ELSE energy + ' . (int)$n . ' END WHERE id = ? AND energy < ' . (int)$cap, [$uid]);
@@ -88,8 +94,8 @@ function apply_event_effect(array $u, string $effect): array
                         $lines[] = $bl[1] . ' +' . (int)($p[2] ?? 1) . ' ' . $bl[0] . ' until you sleep';
                         break;
                     }
-                    q('UPDATE users SET ev_stat = ?, ev_amt = ?, ev_until = ?, ev_day = NULL, ev_scope = NULL WHERE id = ?', [$p[1], (int)($p[2] ?? 1), gmdate('Y-m-d H:i:s', time() + (int)($p[3] ?? 60) * 60), $uid]);
-                    $lines[] = $bl[1] . ' +' . (int)($p[2] ?? 1) . ' ' . $bl[0] . ' for ' . (int)($p[3] ?? 60) . ' minutes';
+                    q('UPDATE users SET ev_stat = ?, ev_amt = ?, ev_until = ?, ev_day = NULL, ev_scope = NULL WHERE id = ?', [$p[1], (int)($p[2] ?? 1), gclock_boost_until((int)($p[3] ?? 60)), $uid]);
+                    $lines[] = $bl[1] . ' +' . (int)($p[2] ?? 1) . ' ' . $bl[0] . ' ' . gclock_boost_text((int)($p[3] ?? 60));
                 }
                 break;
             case 'buff2':   // 2.7.08 third pass A: a SECOND lucky moment (users.ev2_*), so two buffs can run at once
@@ -127,12 +133,12 @@ function apply_event_effect(array $u, string $effect): array
                 $lines[] = $n ? '🌙 ' . $n . ' plant' . ($n === 1 ? '' : 's') . ' grew 15 minutes' : 'Nothing was growing, but it was a lovely moon';
                 break;
             case 'rainbow':
-                q('UPDATE users SET ev_gather_until = ? WHERE id = ?', [gmdate('Y-m-d H:i:s', time() + 3600), $uid]);
-                $lines[] = '🌈 Double gathering for an hour';
+                q('UPDATE users SET ev_gather_until = ? WHERE id = ?', [gclock_boost_until(60), $uid]);
+                $lines[] = '🌈 Double gathering ' . (rw_on() ? gclock_boost_text(60) : 'for an hour');
                 break;
             case 'sale':
-                q('UPDATE users SET ev_sale_until = ? WHERE id = ?', [gmdate('Y-m-d H:i:s', time() + 1800), $uid]);
-                $lines[] = '🐓 20% off in every shop for 30 minutes';
+                q('UPDATE users SET ev_sale_until = ? WHERE id = ?', [gclock_boost_until(30), $uid]);
+                $lines[] = '🐓 20% off in every shop ' . gclock_boost_text(30);
                 break;
             case 'caterpillar':
                 require_once __DIR__ . '/garden_logic.php';
@@ -141,8 +147,8 @@ function apply_event_effect(array $u, string $effect): array
                 break;
             case 'tbuff':   // a town outing's boost: its own slot, so it doesn't replace a random event's
                 if (isset(GNOME_STATS[$p[1] ?? ''])) {
-                    q('UPDATE users SET town_stat = ?, town_amt = ?, town_until = ? WHERE id = ?', [$p[1], (int)($p[2] ?? 1), gmdate('Y-m-d H:i:s', time() + (int)($p[3] ?? 60) * 60), $uid]);
-                    $lines[] = GNOME_STATS[$p[1]][1] . ' +' . (int)($p[2] ?? 1) . ' ' . GNOME_STATS[$p[1]][0] . ' for ' . (int)($p[3] ?? 60) . ' minutes';
+                    q('UPDATE users SET town_stat = ?, town_amt = ?, town_until = ? WHERE id = ?', [$p[1], (int)($p[2] ?? 1), gclock_boost_until((int)($p[3] ?? 60)), $uid]);
+                    $lines[] = GNOME_STATS[$p[1]][1] . ' +' . (int)($p[2] ?? 1) . ' ' . GNOME_STATS[$p[1]][0] . ' ' . gclock_boost_text((int)($p[3] ?? 60));
                 }
                 break;
             case 'water':
@@ -187,6 +193,7 @@ function apply_event_effect(array $u, string $effect): array
                 break;
             case 'community':
                 $n = (int)($p[2] ?? 5);
+                if (rw_on()) { $lines = array_merge($lines, apply_event_effect($u, 'energy:' . $n)); break; }   // one gnome, no energy from thin air
                 $cap = '(' . (int)setting('max_energy') . ' + ' . (int)setting('energy_per_level') . ' * (level - 1))';   // each gnome's own max (before Hardiness)
                 q('UPDATE users SET energy = CASE WHEN energy + ' . (int)$n . ' > ' . $cap . ' THEN ' . $cap . ' ELSE energy + ' . (int)$n . ' END WHERE last_seen > ? AND banned = 0 AND energy < ' . $cap,
                     [gmdate('Y-m-d H:i:s', time() - 900)]);
