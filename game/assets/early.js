@@ -131,3 +131,9 @@ window.gvFx = {
     if (t) [t.ready, t.finished].forEach(function (p) { if (p && p.catch) p.catch(function () {}); });
   });
 });
+
+/* Rework: the level-up card lets taps through to the page under it. The first tap beside its button puts the card away, so the next tap cannot land on "Spend them" by mistake. */
+document.addEventListener('pointerdown', function (ev) {
+  var card = document.querySelector('.lvlup');
+  if (card && performance.now() > 900 && !(ev.target.closest && ev.target.closest('.lvlup-go'))) card.remove();
+}, true);
