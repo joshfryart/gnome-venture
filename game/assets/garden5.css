@@ -1,0 +1,235 @@
+/* The garden scene of the rework (includes/garden_scene.php, assets/garden5.js). Everything is measured in --cell, so one rule fits every screen. */
+.g5 {
+  --rail: 60px; --wood: #6b4426; --wood2: #8a5a33; --edge: #2a1a10; --paper: #fff3c8; --ink: #2a1a10; --gold: #f5cf6a;
+  --cell: min(calc((100vw - var(--rail-l, 0px) - var(--rail)) / 12), calc((100dvh - var(--dock-h, 0px) - 8px) / 6), 64px);
+  position: fixed; left: var(--rail-l, 0px); right: 0; top: 0; bottom: calc(var(--dock-h, 0px) + env(safe-area-inset-bottom, 0px)); z-index: 5; overflow: hidden;
+  background: #4f9a45; color: var(--ink); font-size: 14px; line-height: 1.25; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
+@supports (width: round(1.5px, 1px)) {
+  .g5 { --cell: min(round(calc((100vw - var(--rail-l, 0px) - var(--rail)) / 12), 1px), round(down, calc((100dvh - var(--dock-h, 0px) - 8px) / 6), 1px), 64px); }
+}
+body:has(.g5) footer { display: none; }
+html:has(.g5), body:has(.g5) { overflow: hidden; overscroll-behavior: none; }
+.g5 img { image-rendering: pixelated; pointer-events: none; -webkit-user-drag: none; }
+.g5 [hidden] { display: none !important; }
+.g5 button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+.g5 button:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+
+/* ---- the ground ---- */
+.g5 .scene { position: absolute; inset: 0 var(--rail) 0 0; overflow: hidden; touch-action: none;
+  background: linear-gradient(rgba(98, 158, 72, .38), rgba(98, 158, 72, .38)), url(img/ph/tile-turf-big.png) 0 0 / calc(var(--cell) * 4) auto; image-rendering: pixelated; }
+.g5.sweeping .scene { pointer-events: none; }
+.g5 .world { position: absolute; inset: 0; display: flex; transition: transform .45s cubic-bezier(.3, .9, .3, 1); }
+.g5 .g5page { flex: 0 0 100%; display: flex; justify-content: center; align-items: center; }
+.g5 .g5plot { position: relative; flex: none; width: calc(var(--cell) * 6); height: calc(var(--cell) * 6); }
+.g5 .cx0{--cx:0}.g5 .cy0{--cy:0}.g5 .cx1{--cx:1}.g5 .cy1{--cy:1}.g5 .cx2{--cx:2}.g5 .cy2{--cy:2}.g5 .cx3{--cx:3}.g5 .cy3{--cy:3}.g5 .cx4{--cx:4}.g5 .cy4{--cy:4}.g5 .cx5{--cx:5}.g5 .cy5{--cy:5}.g5 .cw1{--cw:1}.g5 .ch1{--ch:1}.g5 .cw2{--cw:2}.g5 .ch2{--ch:2}.g5 .cw3{--cw:3}.g5 .ch3{--ch:3}.g5 .cw4{--cw:4}.g5 .ch4{--ch:4}.g5 .cw5{--cw:5}.g5 .ch5{--ch:5}.g5 .cw6{--cw:6}.g5 .ch6{--ch:6}
+.g5 .bed, .g5 .obj, .g5 .gr, .g5 .wildthing { position: absolute; left: calc(var(--cx) * var(--cell)); top: calc(var(--cy) * var(--cell)); width: var(--cell); height: var(--cell); }
+.g5 .gr { image-rendering: pixelated; }
+
+/* ---- beds ---- */
+.g5 .bed { display: block; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; border-radius: 0; transform: none; min-width: 0; min-height: 0; }
+.g5 .bed .earth, .g5 .bed .earth img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.g5 .bed .soil { position: absolute; inset: 5%; border-radius: 16%; background: url(img/ph/tile-tilled.png) center / 100% 100%; image-rendering: pixelated;
+  box-shadow: inset 0 3px 0 rgba(20, 8, 0, .45), inset 0 -2px 0 rgba(255, 214, 150, .22), 0 2px 0 rgba(30, 14, 4, .5); }
+.g5 .bed.is-planted .soil, .g5 .bed.is-pest .soil, .g5 .bed.is-ripe .soil { background-image: url(img/ph/tile-soil-planted.png); }
+.g5 .bed.is-dry .soil { background-image: url(img/ph/tile-soil-thirsty.png); }
+.g5 .bed.is-rubble .soil { display: none; }
+.g5 .bed .crop, .g5 .bed .junk, .g5 .bed .fruit { position: absolute; left: 4%; bottom: 6%; width: 92%; height: 92%; transform-origin: 50% 92%; }
+.g5 .bed .junk { height: auto; bottom: 8%; }
+.g5 .bed .crop.s1 { transform: scale(.72); }
+.g5 .bed .crop.s2 { transform: scale(.88); }
+.g5 .bed .crop.s4 { transform: scale(1.12); }
+.g5 .bed .fruit { width: 52%; height: 52%; left: auto; right: 0; bottom: 0; }
+.g5 .bed .mark { position: absolute; right: 2%; top: 0; width: 38%; height: 38%; background: url(img/ico/ico-droplet.png) center / contain no-repeat; image-rendering: pixelated; }
+.g5 .bed .mark.pest { background-image: url(img/animals/snail.png); width: 46%; height: 46%; top: 30%; }
+.g5 .bed .flag { position: absolute; left: 6%; top: 2%; width: 28%; height: 34%; background: linear-gradient(90deg, var(--edge) 0 3px, #d6322b 3px); clip-path: polygon(0 0, 100% 28%, 3px 56%, 3px 100%, 0 100%); }
+.g5 .bed .goldglow { position: absolute; inset: 4%; border-radius: 16%; box-shadow: inset 0 0 0 3px #ffe27a, 0 0 0 2px #b07a10; }
+.g5 .bed .glint { position: absolute; right: 0; top: 0; width: 34%; height: 34%; background: url(img/ico/ico-sparkle.png) center / contain no-repeat; image-rendering: pixelated; }
+.g5 .bed.sel .soil, .g5 .bed.on .soil { outline: 3px solid var(--gold); outline-offset: -1px; }
+.g5 .bed.sel.is-rubble::after { content: ''; position: absolute; inset: 5%; border-radius: 16%; border: 3px dashed var(--gold); }
+/* a tool in the hand: beds it can work on stand out, the rest steps back */
+.g5 .bed.can .soil { box-shadow: inset 0 0 0 3px rgba(255, 240, 170, .95), 0 2px 0 rgba(30, 14, 4, .5); }
+.g5 .bed.can.is-rubble::after { content: ''; position: absolute; inset: 5%; border-radius: 16%; border: 3px dashed rgba(255, 240, 170, .9); }
+.g5 .bed.link::before { content: attr(data-fx); position: absolute; z-index: 3; left: 50%; top: 2%; transform: translateX(-50%); padding: 1px 5px; background: #2f5a2a; color: #fff; font: 700 12px/1.3 inherit; font-size: 12px; white-space: nowrap; border: 1px solid #a9e08a; border-radius: 3px; }
+.g5 .bed .hearts { display: none; }
+.g5 .hearts { display: inline-flex; gap: 1px; vertical-align: middle; }
+.g5 .hearts i { width: 14px; height: 14px; background: url(img/ico/ico-heart-red.png) center / contain no-repeat; image-rendering: pixelated; filter: grayscale(1) brightness(.6); opacity: .5; }
+.g5 .hearts i.on { filter: none; opacity: 1; }
+.g5[data-tool="care"] .bed:not(.is-rubble)::after { content: ''; position: absolute; z-index: 2; left: 6%; bottom: 3%; height: 11px; width: calc(var(--h) * 11px); background: url(img/ico/ico-heart-red.png) 0 0 / 11px 11px repeat-x; image-rendering: pixelated; filter: drop-shadow(0 0 1px #2a1a10) drop-shadow(0 0 1px #2a1a10); }
+.g5 .h1 { --h: 1; } .g5 .h2 { --h: 2; } .g5 .h3 { --h: 3; } .g5 .h4 { --h: 4; } .g5 .h5 { --h: 5; }
+
+/* ---- buildings, decor ---- */
+.g5 .obj { width: calc(var(--cw) * var(--cell)); height: calc(var(--ch) * var(--cell)); margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.g5 .obj > img, .g5 .obj > .oi { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
+.g5 .b-kitchen{--sw:3.200}.g5 .b-greenhouse{--sw:2.400}.g5 .b-tool_shed{--sw:2.400}.g5 .b-tailor{--sw:2.133}.g5 .b-root_cellar{--sw:2.400}.g5 .b-frog_pond{--sw:2.400}.g5 .b-tortoise_run{--sw:2.133}.g5 .b-quail_coop{--sw:2.133}.g5 .b-compost_bin{--sw:2.133}.g5 .b-beehive{--sw:1.867}.g5 .b-rain_barrel{--sw:1.867}.g5 .b-worm_farm{--sw:1.867}.g5 .b-ladybird_lodge{--sw:1.867}.g5 .b-silk_shelf{--sw:2.133}.g5 .b-snail_jar{--sw:1.867}.g5 .b-butterfly_bush{--sw:2.133}
+.g5 .building > img { left: 50%; bottom: 3%; height: auto; width: calc(var(--sw) * var(--cell)); transform: translateX(-50%); }
+.g5 .obj.flat { pointer-events: none; }
+.g5 .obj.ra90 > img { transform: rotate(90deg); } .g5 .obj.ra180 > img { transform: rotate(180deg); } .g5 .obj.ra270 > img { transform: rotate(270deg); }
+.g5 .bang { position: absolute; right: 8%; top: -6%; width: 22px; height: 24px; background: var(--gold); border: 2px solid var(--edge); border-radius: 4px; font: 800 16px/20px inherit; font-size: 16px; text-align: center; font-style: normal; }
+
+/* ---- the overgrown side ---- */
+.g5 .wild .gr, .g5 .wildthing { filter: saturate(.8) brightness(.88); }
+.g5 .wildthing { height: auto; top: auto; bottom: calc((5 - var(--cy)) * var(--cell)); }
+.g5 .wildthing.big { width: calc(var(--cell) * 1.5); left: calc((var(--cx) - .25) * var(--cell)); }
+.g5 .wildsign { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 210px; padding: 9px 14px 11px; color: #fff3c8; text-align: center;
+  background: repeating-linear-gradient(180deg, #8a5a33 0 22px, #7a4d2a 22px 24px); border: 3px solid var(--edge); border-radius: 4px; box-shadow: inset 0 2px 0 #b98350, 0 4px 0 rgba(20, 10, 0, .45); }
+.g5 .wildsign::before, .g5 .wildsign::after { content: ''; position: absolute; z-index: -1; top: calc(100% + 3px); width: 12px; height: 22px; background: #6b4426; border: solid var(--edge); border-width: 0 3px 3px; }
+.g5 .wildsign::before { left: 34px; } .g5 .wildsign::after { right: 34px; }
+.g5 .wildsign b { display: block; font-size: 16px; } .g5 .wildsign span { font-size: 13px; }
+
+/* ---- hedges that close the garden at the back and the front ---- */
+.g5 .hedge { position: absolute; left: 0; right: 0; height: calc((100% - var(--cell) * 6) / 2 + 3px); image-rendering: pixelated; filter: brightness(.9);
+  background: url(img/trail/obj/bush-1.png) 0 0 / 56px auto repeat-x, url(img/trail/obj/x-berry-2.png) 30px 0 / 60px auto repeat-x, linear-gradient(#3b7a37, #3b7a37); }
+.g5 .hedge.top { top: 0; background-position: 0 calc(100% + 5px), 30px calc(100% + 7px); }
+.g5 .hedge.bottom { bottom: 0; background-position: 0 -47px, 30px -51px, 0 12px; background-repeat: repeat-x, repeat-x, no-repeat; }
+
+/* ---- weather and light ---- */
+.g5 .tint, .g5 .weather, .g5 .fx { position: absolute; inset: 0; pointer-events: none; }
+.g5 .fx { z-index: 6; }
+.g5 .tint { mix-blend-mode: multiply; }
+.g5.sky-dusk .tint { background: linear-gradient(180deg, #ffd2a6, #d9b8e6); }
+.g5.sky-night .tint { background: #a0a6e4; }
+.g5.sky-dawn .tint { background: linear-gradient(180deg, #ffe3e6, #fff6dc); }
+.g5 .weather::before, .g5 .weather::after { content: ''; position: absolute; inset: -160px -60px 0 0; display: none; background: repeating-linear-gradient(172deg, transparent 0 62px, #dff1fa 62px 76px, transparent 76px 80px); -webkit-mask: repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 37px, #000 37px 38px, transparent 38px 113px, #000 113px 115px, transparent 115px 149px); mask: repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 37px, #000 37px 38px, transparent 38px 113px, #000 113px 115px, transparent 115px 149px); opacity: .5; }
+.g5 .weather::after { background: repeating-linear-gradient(11deg, transparent 0 66px, #dff1fa 66px 76px, transparent 76px 80px); -webkit-mask-position: 23px 0; mask-position: 23px 0; opacity: .35; }
+.g5.wx-rain .weather, .g5.wx-storm .weather { background: rgba(37, 60, 90, .14); }
+.g5.wx-rain .weather::before, .g5.wx-rain .weather::after, .g5.wx-storm .weather::before, .g5.wx-storm .weather::after { display: block; }
+.g5 .flutter { position: absolute; left: 0; top: 0; width: calc(var(--cell) * .42); height: auto; z-index: 4; pointer-events: none; }
+.g5.sky-night .flutter, .g5.wx-rain .flutter, .g5.wx-storm .flutter { display: none; }
+
+/* ---- the gnome ---- */
+.g5 .gnomo { position: absolute; left: 0; top: 0; z-index: 3; width: calc(var(--cell) * .92); height: calc(var(--cell) * 1.15); overflow: hidden; pointer-events: none; transition: transform var(--walk, 0s) linear; }
+.g5 .gnomo img { position: absolute; left: 0; top: 0; width: 800%; max-width: none; height: 100%; }
+.g5 .gnomo .side, .g5 .gnomo.walks .front { visibility: hidden; } .g5 .gnomo.walks .side { visibility: visible; }
+.g5 .gnomo.left .side { scale: -1 1; transform-origin: 6.25% 50%; }
+
+/* ---- chips ---- */
+.g5 .chip { position: absolute; z-index: 8; top: 4px; left: 6px; height: 26px; display: flex; align-items: center; gap: 6px; margin: 0; padding: 0 8px; border: 2px solid var(--edge); border-radius: 4px; background: var(--paper); color: var(--ink); box-shadow: 0 2px 0 rgba(20, 10, 0, .4); font-weight: 700; font-size: 13px; white-space: nowrap; }
+.g5 .chip.name { max-width: 200px; min-height: 0; }
+.g5 .chip.name::after { content: ''; position: absolute; inset: -6px -4px -14px -8px; }
+.g5 .chip.name span { overflow: hidden; text-overflow: ellipsis; }
+.g5 i { font-style: normal; }
+.g5 .chip .charm { display: inline-flex; gap: 1px; }
+.g5 .chip .charm s { width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle, #f5cf6a 0 28%, #c9b183 30% 100%); opacity: .45; }
+.g5 .chip .charm s.on { background: radial-gradient(circle, #f5cf6a 0 28%, #e46a9b 30% 100%); opacity: 1; }
+.g5 .chip.status { left: 212px; pointer-events: none; background: rgba(42, 26, 16, .82); color: #fff3c8; border-color: transparent; box-shadow: none; }
+.g5 .chip.status:empty { display: none; }
+.g5 .arrow { position: absolute; z-index: 7; top: calc(50% - 22px); width: 44px; height: 44px; padding: 0; border: 2px solid var(--edge); border-radius: 50%; background: var(--paper); box-shadow: 0 3px 0 rgba(20, 10, 0, .4); }
+.g5 .arrow.prev { left: 4px; } .g5 .arrow.next { right: calc(var(--rail) + 4px); }
+.g5 .arrow::before { content: ''; display: block; width: 12px; height: 12px; margin: auto; border: solid var(--ink); border-width: 0 4px 4px 0; transform: translateX(-3px) rotate(-45deg); }
+.g5 .arrow.prev::before { transform: translateX(3px) rotate(135deg); }
+
+/* ---- tool rail ---- */
+.g5 .tools { position: absolute; z-index: 12; right: 0; top: 0; bottom: 0; width: var(--rail); display: flex; flex-direction: column; justify-content: center; gap: 6px; align-items: center;
+  background: repeating-linear-gradient(90deg, #7a4d2a 0 19px, #6b4426 19px 20px); border-left: 3px solid var(--edge); box-shadow: inset 3px 0 0 #a5713f; }
+.g5 .tool { position: relative; width: 52px; height: 56px; flex: 0 1 56px; min-height: 44px; margin: 0; padding: 0; border: 2px solid var(--edge); border-radius: 6px; background: #d9b27c; box-shadow: inset 0 2px 0 #f0d3a4, 0 2px 0 rgba(20, 10, 0, .5); text-align: center; }
+.g5 .tool img { display: block; width: 34px; height: 34px; margin: 1px auto -3px; }
+.g5 .tool span { display: block; font: 700 12px/16px inherit; font-size: 12px; font-weight: 700; line-height: 16px; }
+.g5 .tool.on { background: #fff3c8; box-shadow: inset 0 0 0 2px var(--gold), 0 0 0 2px var(--gold); transform: translateX(-4px); }
+.g5 .tool .all { position: absolute; left: -12px; top: -5px; padding: 0 6px; background: #2f7a35; color: #fff; border: 2px solid var(--edge); border-radius: 4px; font: 800 12px/16px inherit; font-size: 12px; line-height: 16px; font-weight: 800; }
+.g5 .tool .n { position: absolute; right: -3px; top: -5px; min-width: 18px; padding: 0 3px; background: #c0392b; color: #fff; border: 2px solid var(--edge); border-radius: 9px; font-size: 12px; line-height: 15px; font-weight: 800; }
+
+/* ---- hint line, morning round, messages ---- */
+.g5 .hint { position: absolute; z-index: 9; left: 6px; bottom: 6px; max-width: 470px; min-height: 40px; display: flex; align-items: center; gap: 8px; padding: 2px 12px 2px 4px; background: rgba(42, 26, 16, .88); color: #fff3c8; border: 2px solid var(--edge); border-radius: 6px; font-size: 14px; pointer-events: none; }
+.g5 .hint .held { display: flex; align-items: center; gap: 6px; height: 40px; min-height: 40px; margin: 0; padding: 0 10px 0 4px; border: 2px solid var(--edge); border-radius: 4px; background: var(--paper); color: var(--ink); font-weight: 700; pointer-events: auto; box-shadow: none; }
+.g5 .hint .held img { width: 32px; height: 32px; }
+.g5 .round { position: absolute; z-index: 9; right: calc(var(--rail) + 8px); bottom: 6px; min-width: 216px; height: 46px; margin: 0; padding: 0 16px 0 8px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 3px solid var(--edge); border-radius: 8px; background: linear-gradient(180deg, #ffe27a 0 45%, #f5b83a 45%); box-shadow: inset 0 2px 0 #fff6cf, 0 4px 0 rgba(20, 10, 0, .5); font-size: 17px; font-weight: 800; }
+.g5 .round img { width: 32px; height: 32px; }
+.g5 .round:active { transform: translateY(3px); box-shadow: inset 0 2px 0 #fff6cf, 0 1px 0 rgba(20, 10, 0, .5); }
+.g5 .says { position: absolute; z-index: 20; left: 0; right: var(--rail); bottom: 58px; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; }
+.g5:has(.drawer:not([hidden])) .says { right: calc(var(--rail) + 300px); }
+.g5 .says p { margin: 0; max-width: 440px; padding: 7px 14px; background: rgba(42, 26, 16, .93); color: #fff3c8; border: 2px solid #b07a10; border-radius: 6px; font-weight: 600; text-align: center; }
+.g5 .says p.err { border-color: #e4572e; } .g5 .says p.new { background: #2f5a2a; border-color: #a9e08a; }
+
+/* ---- drawers, bubble, card ---- */
+.g5 .drawer { position: absolute; z-index: 11; right: var(--rail); top: 0; bottom: 0; width: 300px; display: flex; flex-direction: column; background: var(--paper); border-left: 3px solid var(--edge); box-shadow: -4px 0 0 rgba(20, 10, 0, .25); }
+.g5 .drawer header { flex: none; display: flex; align-items: center; justify-content: space-between; height: 44px; padding: 0 0 0 12px; background: #e8cf9a; border-bottom: 2px solid var(--edge); font-size: 16px; }
+.g5 .x { width: 48px; line-height: 40px; height: 42px; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--ink); font-size: 28px; font-weight: 700; }
+.g5 .dbody { flex: 1; overflow: auto; overscroll-behavior: contain; padding: 8px 10px 14px; touch-action: pan-y; }
+.g5 .dbody h3 { margin: 12px 0 4px; font-size: 14px; color: #74462a; } .g5 .dbody p { margin: 0 0 6px; } .g5 .dbody .note { font-size: 13px; color: #5b4028; }
+.g5 .seeds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.g5 .seed { position: relative; min-width: 0; height: 80px; margin: 0; padding: 0; border: 2px solid #74462a; border-radius: 6px; background: #fffaf0; box-shadow: 0 2px 0 rgba(116, 70, 42, .4); color: var(--ink); }
+.g5 .seed img { display: block; width: 44px; height: 44px; margin: 2px auto 0; }
+.g5 .seed b { display: block; padding: 0 2px; font-size: 12px; line-height: 13px; max-height: 26px; overflow: hidden; }
+.g5 .seed .q { position: absolute; right: 2px; top: 1px; font-size: 12px; font-weight: 800; background: #fffaf0; padding: 0 2px; }
+.g5 .seed .z { position: absolute; left: 3px; top: 1px; font-size: 12px; font-weight: 700; color: #4e3a8a; }
+.g5 .seed.off { background: #eadfc6; } .g5 .seed.on { border-color: #b07a10; background: #ffe9a3; }
+.g5 .line { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; margin: 0 0 6px; padding: 4px 8px; border: 2px solid #74462a; border-radius: 6px; background: #fffaf0; box-shadow: 0 2px 0 rgba(116, 70, 42, .4); text-align: left; color: var(--ink); }
+.g5 .line img { flex: none; width: 36px; height: 36px; object-fit: contain; } .g5 .line span { flex: 1; min-width: 0; } .g5 .line b { display: block; } .g5 .line small { font-size: 12px; color: #5b4028; display: block; line-height: 1.2; } .g5 .line em { flex: none; font-style: normal; font-weight: 800; }
+.g5 .line.on { background: #ffe9a3; border-color: #b07a10; } .g5 .line:disabled { opacity: .6; }
+.g5 .gbtn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; margin: 0; padding: 0 14px; border: 2px solid var(--edge); border-radius: 6px; background: linear-gradient(180deg, #5da352 0 50%, #4f9145 50%); color: #fff; box-shadow: inset 0 2px 0 #92cf83, 0 3px 0 rgba(20, 10, 0, .4); font-weight: 800; font-size: 15px; text-shadow: 0 1px 0 #1d3f19; }
+.g5 .gbtn.alt { background: #e8cf9a; color: var(--ink); text-shadow: none; box-shadow: inset 0 2px 0 #fff3c8, 0 3px 0 rgba(20, 10, 0, .4); }
+.g5 .soilkey, .g5 .pairs { list-style: none; margin: 0 0 6px; padding: 0; font-size: 13px; } .g5 .soilkey li { margin: 0 0 3px; }
+.g5 .pairs li { display: flex; align-items: center; gap: 6px; min-height: 32px; border-bottom: 1px dashed #c9a96e; } .g5 .pairs img { width: 28px; height: 28px; } .g5 .pairs span { flex: 1; } .g5 .pairs em { font-style: normal; font-weight: 700; color: #2f5a2a; }
+.g5 .g5name { display: flex; gap: 6px; } .g5 .g5name input[name=name] { flex: 1; min-width: 0; height: 44px; margin: 0; }
+.g5 .row progress { width: 100%; height: 12px; accent-color: #4f9a45; }
+.g5 .bubble { position: absolute; z-index: 10; width: 200px; padding: 8px 10px 10px; background: var(--paper); border: 3px solid var(--edge); border-radius: 8px; box-shadow: 0 4px 0 rgba(20, 10, 0, .4); }
+.g5 .bubble b { font-size: 15px; } .g5 .bubble p { margin: 1px 0 6px; font-size: 13px; }
+.g5 .bubble .acts { display: flex; gap: 6px; } .g5 .acts .gbtn { width: auto; white-space: nowrap; } .g5 .bubble .gbtn { flex: 1 1 auto; padding: 0 10px; }
+.g5 .bubble::after { content: ''; position: absolute; left: var(--tip, 50%); width: 14px; height: 14px; margin-left: -7px; background: var(--paper); border: solid var(--edge); border-width: 0 3px 3px 0; bottom: -9px; transform: rotate(45deg); }
+.g5 .bubble.below::after { bottom: auto; top: -9px; transform: rotate(225deg); }
+.g5 .sheet { position: absolute; z-index: 15; inset: 0; display: grid; place-items: center; background: rgba(20, 10, 0, .5); }
+.g5 .sheet .card { width: min(480px, calc(100% - 24px)); max-height: calc(100% - 16px); overflow: auto; padding: 12px 16px 14px; background: var(--paper); border: 3px solid var(--edge); border-radius: 10px; box-shadow: inset 0 0 0 2px #e8cf9a, 0 6px 0 rgba(20, 10, 0, .5); }
+.g5 .sheet h2 { margin: 0 0 8px; font-size: 20px; text-align: center; color: var(--ink); }
+.g5 .got { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 4px 12px; margin: 0 0 8px; padding: 0; list-style: none; }
+.g5 .got li { display: flex; align-items: center; gap: 8px; } .g5 .got img { width: 42px; height: 42px; } .g5 .got b { font-size: 16px; } .g5 .got small { display: block; font-size: 12px; line-height: 1.2; color: #5b4028; }
+.g5 .sheet .acts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.g5 .sheet .gbtn small { font-size: 12px; font-weight: 600; }
+.g5 .sheet .also { margin: 0 0 8px; text-align: center; font-size: 13px; }
+
+/* ---- things flying about (garden5.js) ---- */
+.g5 .fx > * { position: absolute; left: 0; top: 0; image-rendering: pixelated; will-change: transform; }
+.g5 .fx .plus { font-weight: 800; font-size: 18px; color: #fff; text-shadow: 0 2px 0 var(--edge), 2px 0 0 var(--edge), -2px 0 0 var(--edge), 0 -2px 0 var(--edge); white-space: nowrap; }
+.g5 .fx .grain { width: 6px; height: 6px; background: #f1d08a; border: 1px solid #4a2c1a; }
+.g5 .fx .drop { width: 5px; height: 9px; background: #a9d6ea; border-bottom: 3px solid #3f8fb0; }
+.g5 .fx .dust { width: 10px; height: 10px; background: #c9a96e; border: 2px solid #9a6b3f; }
+
+/* ---- movement ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .g5 .bed .crop { animation: g5sway 3.6s ease-in-out infinite alternate; }
+  .g5 .bed .crop.s1 { --s: .72; } .g5 .bed .crop.s2 { --s: .88; } .g5 .bed .crop.s4 { --s: 1.12; }
+  .g5 .cx1 .crop, .g5 .cx4 .crop { animation-delay: -1.3s; } .g5 .cx2 .crop, .g5 .cx5 .crop { animation-delay: -2.4s; }
+  .g5.wx-wind .bed .crop, .g5.wx-storm .bed .crop { animation-duration: 1.4s; }
+  .g5 .bed .crop.ripe { animation: g5ripe 1.9s ease-in-out infinite; }
+  .g5 .bed .glint { animation: g5glint 2.2s steps(4) infinite; }
+  .g5 .cx1 .glint, .g5 .cx4 .glint { animation-delay: .7s; } .g5 .cx2 .glint, .g5 .cx5 .glint { animation-delay: 1.4s; }
+  .g5 .bed .mark { animation: g5bob 1.4s ease-in-out infinite alternate; }
+  .g5 .bang { animation: g5bob .6s ease-in-out infinite alternate; }
+  .g5 .weather::before { animation: g5rain .5s linear infinite; } .g5 .weather::after { animation: g5rain .7s linear infinite; }
+  .g5 .flutter { animation: g5fly 26s linear infinite, g5flap .3s steps(2) infinite; }
+  .g5 .gnomo .front { animation: g5stand 1.3s steps(2) infinite; }
+  .g5 .gnomo.walks .side { animation: g5walk .55s steps(6) infinite; }
+  .g5 .drawer { animation: g5drawer .2s ease-out; }
+  .g5 .bubble { animation: g5pop .16s ease-out; }
+  .g5 .sheet .card { animation: g5pop .22s ease-out; }
+  .g5 .round { animation: g5call 3.4s ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) { .g5 .world { transition: none; } .g5 .flutter { left: 70%; top: 12%; } }
+@keyframes g5stand { to { transform: translateX(-25%); } }
+@keyframes g5walk { from { transform: translateX(-25%); } to { transform: translateX(-100%); } }
+@keyframes g5sway { from { transform: scale(var(--s, 1)) rotate(-2.2deg); } to { transform: scale(var(--s, 1)) rotate(2.2deg); } }
+@keyframes g5ripe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.05, .95); } 70% { transform: scale(.98, 1.07) translateY(-2%); } }
+@keyframes g5glint { 0%, 55%, 100% { opacity: 0; transform: scale(.4); } 75% { opacity: 1; transform: scale(1); } }
+@keyframes g5bob { to { transform: translateY(-3px); } }
+@keyframes g5rain { to { transform: translateY(80px); } }
+@keyframes g5flap { 50% { scale: .55 1; } }
+@keyframes g5fly { 0% { translate: 12vw 60vh; } 15% { translate: 24vw 34vh; } 30% { translate: 38vw 52vh; } 48% { translate: 55vw 18vh; } 62% { translate: 70vw 42vh; } 80% { translate: 46vw 70vh; } 100% { translate: 12vw 60vh; } }
+@keyframes g5drawer { from { transform: translateX(60px); opacity: 0; } }
+@keyframes g5pop { from { transform: scale(.85); opacity: 0; } }
+@keyframes g5call { 0%, 86%, 100% { translate: 0 0; } 90% { translate: 0 -4px; } 94% { translate: 0 0; } 97% { translate: 0 -2px; } }
+
+/* ---- upright: two plots on top of each other, tools in a row, drawers from below ---- */
+@media (orientation: portrait) {
+  .g5 { --cell: min(calc(100vw / 6), calc((100dvh - var(--dock-h, 0px) - 57px) / 12), 64px); }
+  @supports (width: round(1.5px, 1px)) { .g5 { --cell: min(round(down, calc(100vw / 6), 1px), round(down, calc((100dvh - var(--dock-h, 0px) - 57px) / 12), 1px), 64px); } }
+  .g5 .scene { inset: 0 0 56px 0; }
+  .g5 .g5page { flex-direction: column; }
+  .g5 .tools { left: 0; top: auto; width: auto; height: 56px; flex-direction: row; border-left: 0; border-top: 3px solid var(--edge); box-shadow: inset 0 3px 0 #a5713f; }
+  .g5 .tool { flex: 1 1 0; max-width: 66px; height: 48px; margin-top: 3px; } .g5 .tool img { width: 28px; height: 28px; margin-bottom: -2px; }
+  .g5 .tool.on { transform: translateY(-4px); }
+  .g5 .hedge, .g5 .wildthing.big.cy0 { display: none; }
+  .g5 .arrow.next { right: 4px; }
+  .g5 .hint { bottom: 62px; right: 6px; } .g5 .round { left: 8px; right: 8px; bottom: 62px; } .g5 .says, .g5:has(.drawer:not([hidden])) .says { right: 0; bottom: 116px; } .g5 .says p { max-width: calc(100vw - 24px); }
+  .g5 .drawer { left: 0; right: 0; top: auto; bottom: 56px; width: auto; height: min(420px, 62%); border-left: 0; border-top: 3px solid var(--edge); }
+  .g5 .seeds { grid-template-columns: repeat(5, 1fr); }
+}

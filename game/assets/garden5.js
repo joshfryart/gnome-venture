@@ -1,0 +1,567 @@
+/* The garden scene of the rework: tools first, then tap or drag over the beds; one request when the finger lifts (garden_api.php).
+ * The page and its first picture come from includes/garden_scene.php; bedHtml() here is the twin of g5_bed_html() there.
+ * window.G5 is what garden5-build.js (placing things) hooks into: G5.tools.build, G5.api, G5.redraw, G5.say, G5.fx, G5.cellAt. */
+(function () {
+  'use strict';
+  var root = document.getElementById('g5');
+  if (!root) { document.addEventListener('DOMContentLoaded', start); return; }
+  start();
+
+  function start() {
+    root = document.getElementById('g5');
+    if (!root) return;
+    var D = JSON.parse(document.getElementById('g5data').textContent);
+    var S = D.state;
+    var $ = function (sel) { return root.querySelector(sel); };
+    var world = $('.world'), scene = $('.scene'), fxBox = $('.fx'), hint = $('.hint'), bubble = $('.bubble'), says = $('.says'), sheet = $('.sheet');
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var tiles = {}, tool = 'hand', seed = 0, compost = 0, careDo = 'compost', page = 0, busy = false, queue = [], stroke = null, wish = null;
+    var RUB = 'rubble';
+
+    // ---------- small helpers ----------
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function img(src, cls) { return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="' + esc(src) + '" alt="" draggable="false">'; }
+    function key(t) { return t.x + '-' + t.y; }
+    function el(sq) { return world.querySelector('.bed[data-sq="' + sq + '"]'); }
+    function crop(t) { return t && t.crop ? D.crops[t.crop] || { name: t.crop, art: ['', '', '', ''], own: '' } : null; }
+    function all(state) { return Object.keys(tiles).filter(function (k) { return tiles[k].state === state; }); }
+    function sleeps(n) { return n + (n === 1 ? ' sleep' : ' sleeps'); }
+    function hearts(n) { for (var h = '', i = 1; i <= 5; i++) h += '<i' + (i <= n ? ' class="on"' : '') + '></i>'; return '<span class="hearts" aria-label="Soil ' + n + ' of 5">' + h + '</span>'; }
+    function say(text, kind) {
+      var p = document.createElement('p');
+      p.className = kind || 'ok'; p.textContent = text;
+      while (says.children.length > 2) says.firstChild.remove();
+      says.appendChild(p);
+      setTimeout(function () { p.remove(); }, 3200);
+    }
+
+    // ---------- the server ----------
+    function api(what, data) {
+      return new Promise(function (done) { queue.push([what, data || {}, done]); next(); });
+    }
+    function next() {
+      if (busy || !queue.length) return;
+      busy = true;
+      var job = queue.shift(), body = new FormData();
+      body.append('csrf', D.csrf); body.append('do', job[0]);
+      Object.keys(job[1]).forEach(function (k) { [].concat(job[1][k]).forEach(function (v) { body.append(Array.isArray(job[1][k]) ? k + '[]' : k, v); }); });
+      fetch(D.api, { method: 'POST', body: body, credentials: 'same-origin', headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.json(); })
+        .catch(function () { return { ok: false, msgs: [{ t: 'err', text: 'That did not go through. Try once more.' }], tiles: [], lost: true }; })
+        .then(function (r) { busy = false; take(r); job[2](r); next(); });
+    }
+    /** Take over what a reply changed. */
+    function take(r) {
+      (r.msgs || []).forEach(function (m) { say(m.text, m.t); });
+      if (r.lost) return;
+      ['energy', 'petals', 'glevel', 'plots', 'charm', 'undo'].forEach(function (k) { if (r[k] !== undefined && r[k] !== null) S[k] = r[k]; });
+      if (r.seeds && !Array.isArray(r.seeds)) S.seeds = r.seeds;
+      var fresh = false;
+      (r.tiles || []).forEach(function (t) {
+        var k = key(t), old = tiles[k];
+        if (!old || (old.state === RUB) !== (t.state === RUB) || (t.crop && !D.crops[t.crop])) fresh = true;
+        tiles[k] = t;
+        draw(k);
+      });
+      (r.objs || []).forEach(function () { fresh = true; });
+      if (fresh) redraw();
+      tidy();
+      document.dispatchEvent(new CustomEvent('gv:garden', { detail: r }));
+    }
+    /** The ground itself changed: let the server draw it again. */
+    function redraw() {
+      return fetch(D.page + '?part=scene', { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (h) {
+        if (h.indexOf('class="g5plot') < 0) return;
+        world.innerHTML = h; paintCan(); turn(page);
+      }).catch(function () {});
+    }
+
+    // ---------- drawing ----------
+    function bedHtml(t) {   // twin of g5_bed_html()
+      var c = crop(t), h = '', n = Math.max(1, Math.min(3, t.stage || 1));
+      if (c && t.state === 'ripe') h = (c.tree ? img(c.art[3], 'crop s4') : '') + img(c.own, c.tree ? 'fruit' : 'crop ripe') + '<i class="glint"></i>';
+      else if (c) h = img(c.art[n - 1], 'crop s' + n);
+      if (t.state === 'dry') h += '<i class="mark dry"></i>';
+      if (t.state === 'pest') h += '<i class="mark pest"></i>';
+      if (t.gold) h += '<i class="goldglow"></i>';
+      if (t.flag) h += '<i class="flag"></i>';
+      return h;
+    }
+    function draw(k) {
+      var b = el(k), t = tiles[k];
+      if (!b || t.state === RUB) return;
+      b.className = b.className.replace(/\bis-\w+/, 'is-' + t.state).replace(/\bh\d\b/, 'h' + t.hearts);
+      var soil = b.querySelector('.soil');
+      while (soil.nextSibling) soil.nextSibling.remove();
+      soil.insertAdjacentHTML('afterend', bedHtml(t));
+      b.setAttribute('aria-label', (t.crop ? crop(t).name + ', ' : '') + ({ ready: 'empty bed', planted: 'growing, ' + sleeps(t.sleeps) + ' to go', dry: 'dry', ripe: 'ripe', pest: 'pests' }[t.state] || t.state));
+    }
+    /** Everything around the beds that depends on the state. */
+    function tidy() {
+      var ripe = all('ripe').length, dry = all('dry').length, pest = all('pest').length, waiting = (S.objs || []).filter(function (o) { return o.ready; }).length;
+      var words = [];
+      if (ripe) words.push(ripe + ' ripe');
+      if (dry) words.push(dry + ' dry');
+      if (pest) words.push(pest + (pest === 1 ? ' pest' : ' pests'));
+      if (!words.length) words.push(all('ready').length ? all('ready').length + ' empty' : 'All is well');
+      $('.status').textContent = words.join(', ');
+      $('.round').hidden = tool !== 'hand' || !(ripe || dry || pest || waiting) || !sheet.hidden;
+      badge('water', dry); badge('harvest', ripe);
+      paintCan(); showHint();
+    }
+    function badge(name, n) {
+      var b = $('.tool[data-tool="' + name + '"]'), s = b.querySelector('.n');
+      if (!s) { s = document.createElement('i'); s.className = 'n'; b.appendChild(s); }
+      s.textContent = n; s.hidden = !n || tool === name;
+    }
+
+    // ---------- tools ----------
+    /** Can the held tool do something on this bed? */
+    function can(t) {
+      if (!t) return false;
+      if (tool === 'plant') return t.state === 'ready' && seed > 0;
+      if (tool === 'water') return t.state === 'dry';
+      if (tool === 'harvest') return t.state === 'ripe';
+      if (tool === 'care') return careDo === 'compost' ? t.state !== RUB && t.hearts < 5 && compost > 0 : (careDo === 'pick' ? t.state === 'pest' : !!t.crop && t.state !== RUB);
+      return false;
+    }
+    function paintCan() {
+      Object.keys(tiles).forEach(function (k) {
+        var b = el(k); if (!b) return;
+        b.classList.toggle('can', tool !== 'hand' && tool !== 'build' && can(tiles[k]) && !(stroke && stroke.done[k]));
+        var fx = tool === 'plant' && seed ? linkAt(tiles[k]) : '';
+        b.classList.toggle('link', !!fx);
+        if (fx) b.dataset.fx = fx; else delete b.dataset.fx;
+      });
+    }
+    /** What the held seed would give or get on this empty bed from the crops beside it. */
+    function linkAt(t) {
+      if (t.state !== 'ready' || !D.seedinfo[seed]) return '';
+      var me = D.seedinfo[seed].crop, got = [];
+      [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(function (d) {
+        var nx = t.x + d[0], o = tiles[nx + '-' + (t.y + d[1])];
+        if (!o || !o.crop || Math.floor(nx / 6) !== Math.floor(t.x / 6)) return;
+        var fx = D.pairs[o.crop + '|' + me] || D.pairs[me + '|' + o.crop] || D.pairs[me + '|*'] || D.pairs[o.crop + '|*'];
+        if (fx) got.push(fx);
+      });
+      return got.slice(0, 2).join(', ');
+    }
+    function setTool(name) {
+      tool = name; root.dataset.tool = name; wish = null;
+      root.querySelectorAll('.tool').forEach(function (b) {
+        var on = b.dataset.tool === name;
+        b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        var tag = b.querySelector('.all');
+        if (tag) tag.remove();
+        if (on && (name === 'water' || name === 'harvest')) b.insertAdjacentHTML('beforeend', '<i class="all">All</i>');
+      });
+      closeBubble(); drawers(null); tidy();
+    }
+    function tapTool(name) {
+      var again = tool === name;
+      if (name === 'hand') return setTool('hand');
+      if (again && (name === 'water' || name === 'harvest')) return doAll(name);
+      if (again && !root.querySelector('#g5-' + name + '[hidden]')) return drawers(null);
+      if (!again) setTool(name);
+      if (name === 'plant' || name === 'care' || name === 'build') drawers(name);
+    }
+    function doAll(name) {
+      var sq = all(name === 'water' ? 'dry' : 'ripe');
+      if (!sq.length) return say(name === 'water' ? 'Nothing is dry.' : 'Nothing is ripe yet.');
+      var s = newStroke();
+      s.list = sq; busyScene(true);
+      sweep(name, sq, function () { busyScene(false); stroke = s; send(); });
+    }
+    /** The same thing on many beds, one after the other, in at most 0.7 s; then `done`. */
+    function sweep(what, sq, done) {
+      var step = calm.matches ? 0 : Math.min(55, 700 / Math.max(1, sq.length));
+      sq.forEach(function (k, i) { setTimeout(function () { touchFx(what, k); }, i * step); });
+      setTimeout(done, sq.length * step);
+    }
+    function busyScene(on) { root.classList.toggle('sweeping', on); }
+
+    // ---------- one stroke of the finger ----------
+    function newStroke() { return { tool: tool, done: {}, list: [] }; }
+    function cellAt(x, y) {
+      var plots = world.querySelectorAll('.g5plot:not(.wild)');
+      for (var i = 0; i < plots.length; i++) {
+        var r = plots[i].getBoundingClientRect();
+        if (x >= r.left && x < r.right && y >= r.top && y < r.bottom) return { x: (plots[i].dataset.plot - 1) * 6 + Math.floor((x - r.left) / r.width * 6), y: Math.floor((y - r.top) / r.height * 6) };
+      }
+      return null;
+    }
+    function brush(x, y) {
+      var c = cellAt(x, y), k = c && c.x + '-' + c.y;
+      if (!k || stroke.done[k] || !can(tiles[k])) return;
+      if (tool === 'plant' && stroke.list.length >= (S.seeds[seed] || 0)) { if (!stroke.out) say('That was the last ' + name(seed) + ' seed.'); stroke.out = true; return; }
+      if (tool === 'care' && careDo === 'compost' && stroke.list.length >= bag().qty) { stroke.out = true; return; }
+      stroke.done[k] = true; stroke.list.push(k);
+      touchFx(tool === 'care' ? careDo : tool, k);
+      showHint();
+    }
+    function name(id) { var s = D.seedinfo[id]; return s ? D.crops[s.crop].name : ''; }
+    function bag() { return D.compost.filter(function (c) { return c.id === compost; })[0] || { qty: 0 }; }
+    /** Send the stroke, then show what came of it. */
+    function send() {
+      var s = stroke, sq = s.list; stroke = null;
+      if (!sq.length) { paintCan(); return; }
+      var what = s.tool === 'care' ? careDo : s.tool;
+      api('tend', { tool: what, sq: sq, item_id: what === 'plant' ? seed : (what === 'compost' ? compost : 0) }).then(function (r) {
+        if (what === 'compost' && r.ok) { bag().qty -= sq.length; if (tool === 'care') careDrawer(); }
+        sq.forEach(function (k) { var b = el(k); if (b) b.classList.remove('busy', 'gone'); if (!r.ok) draw(k); });
+        if (r.harvest) harvested(r.harvest, sq);
+        if (what === 'plant' && !(S.seeds[seed] > 0)) { seed = 0; if (tool === 'plant') { tidy(); drawers('plant'); } }
+      });
+    }
+
+    // ---------- things that fly ----------
+    function spot(node) { var a = node.getBoundingClientRect(), b = scene.getBoundingClientRect(); return { x: a.left - b.left + a.width / 2, y: a.top - b.top + a.height / 2, w: a.width }; }
+    function bit(cls, frames, ms, delay, html) {
+      if (calm.matches || !fxBox.animate) return;
+      var n = document.createElement('span');
+      n.className = cls; if (html) n.innerHTML = html;
+      fxBox.appendChild(n);
+      var a = n.animate(frames, { duration: ms, delay: delay || 0, fill: 'both', easing: 'cubic-bezier(.3,.6,.5,1)' });
+      a.onfinish = a.oncancel = function () { n.remove(); };
+    }
+    function at(x, y, more) { return 'translate(' + x + 'px,' + y + 'px)' + (more || ''); }
+    function shake(b) { if (b.animate && !calm.matches) b.animate([{ transform: 'scale(1)' }, { transform: 'scale(.9)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: 260 }); }
+    /** What a bed does the moment the finger is on it. The truth comes with the reply. */
+    function touchFx(what, k) {
+      var b = el(k); if (!b) return;
+      var p = spot(b), i, r = function (n) { return (Math.random() - .5) * n; };
+      b.classList.add('busy'); b.classList.remove('can'); shake(b); walk(p);
+      if (what === 'plant') {
+        for (i = 0; i < 5; i++) { var x = p.x + r(p.w * .6); bit('grain', [{ transform: at(x, p.y - p.w * .8 + r(12)), opacity: 1 }, { transform: at(x + r(6), p.y + r(p.w * .4)), opacity: 1, offset: .75 }, { transform: at(x, p.y + p.w * .2), opacity: 0 }], 420, i * 35); }
+        var c = D.crops[D.seedinfo[seed].crop];
+        while (b.querySelector('.soil').nextSibling) b.querySelector('.soil').nextSibling.remove();
+        b.insertAdjacentHTML('beforeend', img(c.art[0], 'crop s1'));
+        if (!calm.matches && b.animate) b.querySelector('.crop').animate([{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(0)', opacity: 1, offset: .45 }, { transform: 'scale(.9)' , offset: .8 }, { transform: 'scale(.72)' }], { duration: 620, easing: 'ease-out' });
+      } else if (what === 'water') {
+        for (i = 0; i < 9; i++) { var dx = p.x + r(p.w * .8); bit('drop', [{ transform: at(dx + 8, p.y - p.w * .7 + r(10)), opacity: 1 }, { transform: at(dx, p.y + r(p.w * .5)), opacity: 1, offset: .8 }, { transform: at(dx, p.y + p.w * .3, ' scale(1.8,.3)'), opacity: 0 }], 380, i * 28); }
+        for (i = 0; i < 2; i++) bit('spark', [{ transform: at(p.x - 11 + r(p.w * .7), p.y - 11 + r(p.w * .5), ' scale(0)') }, { transform: at(p.x - 11 + r(p.w * .7), p.y - 16, ' scale(1)') }, { transform: at(p.x - 11, p.y - 26, ' scale(0)') }], 520, 280 + i * 120, img(D.img + 'ico/ico-sparkle.png'));
+        b.classList.replace('is-dry', 'is-planted');
+        var m = b.querySelector('.mark.dry'); if (m) m.remove();
+      } else if (what === 'harvest') {
+        flyHome(crop(tiles[k]).own, p); puff(p, 4);
+        b.querySelectorAll('.crop, .glint, .fruit, .goldglow').forEach(function (n) { n.remove(); });
+      } else if (what === 'compost') { puff(p, 7); }
+      else if (what === 'pick') { var s = b.querySelector('.mark.pest'); if (s) s.remove(); bit('bug', [{ transform: at(p.x - 14, p.y - 14) }, { transform: at(p.x + p.w, p.y - p.w * 1.2, ' rotate(220deg)'), offset: .6 }, { transform: at(p.x + p.w * 2, p.y - p.w * .2, ' rotate(400deg)'), opacity: 0 }], 620, 0, img(D.img + 'animals/snail.png')); }
+      else puff(p, 6);
+    }
+    function puff(p, n) { for (var i = 0; i < n; i++) { var a = Math.PI * 2 * i / n; bit('dust', [{ transform: at(p.x - 5, p.y + 8), opacity: 1 }, { transform: at(p.x - 5 + Math.cos(a) * p.w * .6, p.y + 4 + Math.sin(a) * p.w * .3, ' scale(.3)'), opacity: 0 }], 420); } }
+    /** A crop jumps out of its bed and into the basket on the tool rail. */
+    function flyHome(src, p) {
+      var to = spot($('.tool[data-tool="harvest"]')), w = Math.min(56, p.w);
+      bit('gift', [{ transform: at(p.x - w / 2, p.y - w / 2), easing: 'cubic-bezier(.2,.8,.4,1)' }, { transform: at(p.x - w / 2, p.y - w * 1.5, ' scale(1.35) rotate(-10deg)'), offset: .35, easing: 'cubic-bezier(.6,0,.9,.6)' }, { transform: at(to.x - w / 2, to.y - w / 2, ' scale(.45) rotate(24deg)') }], 760, 0, img(src));
+      setTimeout(function () { shake($('.tool[data-tool="harvest"]')); }, calm.matches ? 0 : 740);
+    }
+    /** Numbers over the beds and one line with the reasons. */
+    function harvested(list, sq) {
+      var p = sq.length && el(sq[sq.length - 1]) ? spot(el(sq[sq.length - 1])) : null;
+      list.forEach(function (h, i) {
+        var c = D.crops[h.crop] || { name: h.crop, own: '' };
+        if (p) bit('plus', [{ transform: at(p.x - 20, p.y - 10 - i * 22), opacity: 0 }, { transform: at(p.x - 20, p.y - 34 - i * 22), opacity: 1, offset: .2 }, { transform: at(p.x - 20, p.y - 64 - i * 22), opacity: 0 }], 1500, 300, '+' + h.n + ' ' + esc(c.name));
+      });
+      if (list.length === 1) say(D.crops[list[0].crop].name + ' x' + list[0].n + ': ' + why(list[0].why));
+      else say(list.map(function (h) { return ((D.crops[h.crop] || {}).name || h.crop) + ' x' + h.n; }).join(', '));
+    }
+    function why(rows) { return (rows || []).map(function (w, i) { return (i ? '+' : '') + w[1] + ' ' + w[0]; }).join(', '); }
+
+    // ---------- the gnome ----------
+    var gno = $('.gnomo'), here = null, resting = 0;
+    /** Walk to the left side of a spot, never faster than the eye, never slower than the finger. */
+    function walk(p, stroll) {
+      if (!gno) return;
+      var c = parseFloat(getComputedStyle(gno).width) || 50, x = Math.max(0, Math.min(scene.clientWidth - c, p.x - c * 1.05)), y = p.y - c * .85;
+      if (p.x < c) x = p.x + c * .4;
+      var far = here ? Math.hypot(x - here.x, y - here.y) : 0, t = calm.matches || !here ? 0 : Math.min(stroll ? 4 : .7, far / (stroll ? 45 : 420));
+      gno.hidden = false;
+      gno.style.setProperty('--walk', t + 's');
+      gno.style.transform = at(x, y);
+      gno.classList.toggle('left', !!here && x < here.x); gno.classList.toggle('walks', t > .05);
+      here = { x: x, y: y };
+      clearTimeout(resting);
+      resting = setTimeout(function () { gno.classList.remove('walks'); clearTimeout(resting); resting = setTimeout(wander, 7000 + Math.random() * 8000); }, t * 1000);
+    }
+    /** Nothing to do: a little stroll over the grass. */
+    function wander() {
+      var w = scene.clientWidth, h = scene.clientHeight, tall = h > w;
+      if (calm.matches || document.hidden || openDrawer() || !bubble.hidden) { resting = setTimeout(wander, 9000); return; }
+      walk({ x: w * (tall ? .3 + Math.random() * .6 : .3 + Math.random() * .18), y: h * (tall ? .3 + Math.random() * .15 : .3 + Math.random() * .5) }, true);
+    }
+
+    // ---------- the hint line ----------
+    function showHint() {
+      var n = stroke ? stroke.list.length : 0, h = '';
+      if (tool === 'plant' && seed) {
+        var s = D.seedinfo[seed], left = (S.seeds[seed] || 0) - n;
+        h = '<button type="button" class="held" data-open="g5-plant">' + img(D.crops[s.crop].own) + esc(name(seed)) + ' x' + left + '</button><span>' + (n ? n + (n === 1 ? ' bed' : ' beds') + ', ' + Math.ceil(n / 2) + ' of ' + S.energy[0] + ' energy' : 'Draw over the empty beds. ' + sleeps(s.sleeps) + '.') + '</span>';
+      } else if (tool === 'water') h = '<span>&nbsp;Draw over dry beds, or tap Water again for all.</span>';
+      else if (tool === 'harvest') h = '<span>&nbsp;Draw over ripe crops, or tap Harvest again for all.</span>';
+      else if (tool === 'care' && !openDrawer()) h = '<span>&nbsp;' + (careDo === 'compost' ? 'Feed beds with fewer than 5 hearts. ' + bag().qty + ' left.' : (careDo === 'pick' ? 'Tap the beds with pests.' : 'Tap a crop to dig it up. It is gone for good.')) + '</span>';
+      hint.innerHTML = h; hint.hidden = !h || (!!openDrawer() && root.clientWidth < 700);
+    }
+
+    // ---------- drawers ----------
+    function openDrawer() { return root.querySelector('.drawer:not([hidden])'); }
+    function drawers(which) {
+      root.querySelectorAll('.drawer').forEach(function (d) { d.hidden = d.id !== 'g5-' + which; });
+      closeBubble();
+      if (which === 'plant') plantDrawer();
+      if (which === 'care') careDrawer();
+      if (which === 'build') buildDrawer();
+      showHint();
+    }
+    function shell(id, title, body) { $('#' + id).innerHTML = '<header><b>' + esc(title) + '</b><button type="button" class="x" data-close aria-label="Close">×</button></header><div class="dbody">' + body + '</div>'; }
+    function plantDrawer() {
+      var last = +(localStorage.getItem('g5seed') || 0);
+      var ids = Object.keys(S.seeds).map(Number).filter(function (id) { return S.seeds[id] > 0 && D.seedinfo[id]; });
+      ids.sort(function (a, b) { var A = D.seedinfo[a], B = D.seedinfo[b]; return (B.in - A.in) || ((b === last) - (a === last)) || (A.sleeps - B.sleeps) || name(a).localeCompare(name(b)); });
+      shell('g5-plant', wish ? 'What goes in here?' : 'Pick a seed', ids.length ? '<div class="seeds">' + ids.map(function (id) {
+        var s = D.seedinfo[id];
+        return '<button type="button" class="seed' + (id === seed ? ' on' : '') + (s.in ? '' : ' off') + '" data-seed="' + id + '" aria-label="' + esc(name(id) + ', ' + S.seeds[id] + ' seeds, ' + sleeps(s.sleeps) + (s.in ? '' : ', out of season')) + '">' + img(D.crops[s.crop].own) + '<i class="z">' + s.sleeps + 'z</i><i class="q">x' + S.seeds[id] + '</i><b>' + esc(name(id)) + '</b></button>';
+      }).join('') + '</div><p class="note">z = sleeps until it is ripe. Grey = out of season, one sleep longer.</p>'
+        : '<p>Your seed pouch is empty.</p><a class="gbtn" href="' + esc(D.shopUrl) + '">To the shops</a>');
+    }
+    function careDrawer() {
+      var h = '<p class="note">The hearts show how rich each bed is.</p>';
+      D.compost.forEach(function (c) { h += '<button type="button" class="line' + (careDo === 'compost' && compost === c.id ? ' on' : '') + '" data-compost="' + c.id + '"' + (c.qty > 0 ? '' : ' disabled') + '>' + img(c.img) + '<span><b>' + esc(c.name) + '</b><small>Feeds a bed. One a day for each bed.</small></span><em>x' + c.qty + '</em></button>'; });
+      if (!D.compost.length) h += '<p>No compost in your satchel. A compost bin makes some each day.</p>';
+      var pests = all('pest').length;
+      h += '<button type="button" class="line' + (careDo === 'pick' ? ' on' : '') + '" data-care="pick"' + (pests ? '' : ' disabled') + '>' + img(D.img + 'animals/snail.png') + '<span><b>Pick pests</b><small>' + (pests ? 'They hold a crop up until you do.' : 'None about today.') + '</small></span><em>' + (pests || '') + '</em></button>';
+      h += '<button type="button" class="line' + (careDo === 'dig' ? ' on' : '') + '" data-care="dig">' + img(D.img + 'ph/worn-trowel.png') + '<span><b>Dig up</b><small>Takes a crop out for good.</small></span></button>';
+      shell('g5-care', 'Care for the soil', h);
+    }
+    /** Until garden5-build.js is here: clear rubble and set up a building on the first free spot. */
+    function buildDrawer() {
+      if (window.G5.build) return window.G5.build();
+      var rub = all(RUB).length, h = '';
+      if (rub) h += '<button type="button" class="line" data-clear="1">' + img(D.img + 'trail/obj/x-boulder-0-1.png') + '<span><b>Clear rubble</b><small>Two more beds. ' + rub + ' still under stones.</small></span></button>';
+      h += D.shop.map(function (b) {
+        var no = S.glevel[0] < b.need ? 'Garden level ' + b.need : '';
+        return '<button type="button" class="line" data-buy="' + b.ref + '"' + (no ? ' disabled' : '') + '>' + img(b.img) + '<span><b>' + esc(b.name) + '</b><small>' + esc(no || b.what) + '</small></span><em>' + b.cost + '</em></button>';
+      }).join('');
+      shell('g5-build', 'Build', h);
+    }
+
+    // ---------- the bubble by a bed ----------
+    function closeBubble() { bubble.hidden = true; root.querySelectorAll('.bed.sel').forEach(function (b) { b.classList.remove('sel'); }); }
+    function bubbleAt(k, html, also) {
+      closeBubble();
+      var b = el(k), p = spot(b), W = scene.clientWidth;
+      b.classList.add('sel'); if (also && el(also)) el(also).classList.add('sel');
+      bubble.innerHTML = html; bubble.hidden = false;
+      var w = bubble.offsetWidth, h = bubble.offsetHeight, x = Math.max(6, Math.min(W - w - 6, p.x - w / 2)), under = p.y - p.w / 2 - h - 12 < 4;
+      bubble.style.left = x + 'px';
+      bubble.style.top = (under ? Math.min(scene.clientHeight - h - 4, p.y + p.w / 2 + 12) : p.y - p.w / 2 - h - 12) + 'px';
+      bubble.style.setProperty('--tip', (p.x - x) + 'px'); bubble.classList.toggle('below', under);
+    }
+    function btn(act, label, k, alt) { return '<button type="button" class="gbtn' + (alt ? ' alt' : '') + '" data-act="' + act + '" data-k="' + k + '">' + label + '</button>'; }
+    function bedBubble(k, more) {
+      var t = tiles[k], c = crop(t), h;
+      if (t.state === RUB) {
+        var pal = mate(k), cost = S.plots && S.plots.clear;
+        h = '<b>Under the rubble</b><p>' + (cost ? (cost.free ? 'Burdock helps with the first two. Free.' : cost.petals + ' Petals and ' + cost.planks + (cost.planks === 1 ? ' plank' : ' planks') + ' for two beds.') : 'Good earth, two beds of it.') + '</p><div class="acts">' + btn('clear', 'Clear two', k) + '</div>';
+        return bubbleAt(k, h, pal);
+      }
+      if (t.state === 'ready') h = '<b>Empty bed</b><p>' + hearts(t.hearts) + '</p><div class="acts">' + btn('plant', 'Plant', k) + (D.compost.length && t.hearts < 5 ? btn('compost', 'Feed', k, 1) : '') + '</div>';
+      else {
+        h = '<b>' + esc(c.name) + '</b><p>' + (t.state === 'dry' ? 'Dry. It waits for water.' : (t.state === 'pest' ? 'Something is nibbling at it.' : (t.state === 'ripe' ? 'Ripe.' : sleeps(t.sleeps) + ' to go.'))) + '<br>' + hearts(t.hearts)
+          + (t.links || []).slice(0, 2).map(function (l) { var o = crop(tiles[l.to]); return '<br>' + esc(l.fx) + (o ? ' from the ' + esc(o.name.toLowerCase()) : ''); }).join('') + '</p><div class="acts">'
+          + (t.state === 'dry' ? btn('water', 'Water', k) : (t.state === 'pest' ? btn('pick', 'Pick it off', k) : (t.state === 'ripe' ? btn('harvest', 'Harvest', k) : (D.compost.length && t.hearts < 5 ? btn('compost', 'Feed', k) : btn('close', 'Good', k)))))
+          + (more ? btn('dig', 'Dig up', k, 1) : btn('more', 'More', k, 1)) + '</div>';
+      }
+      bubbleAt(k, h);
+    }
+    /** The second bed of a pair of rubble beds: the nearest one. */
+    function mate(k) {
+      var a = tiles[k], best = null, d = 99;
+      all(RUB).forEach(function (o) { var t = tiles[o], n = Math.abs(t.x - a.x) + Math.abs(t.y - a.y); if (o !== k && n < d) { d = n; best = o; } });
+      return best;
+    }
+    function clear(k) {
+      var sq = [k, mate(k)].filter(Boolean);
+      closeBubble();
+      sq.forEach(function (q) { var b = el(q); if (b) { shake(b); puff(spot(b), 9); } });
+      api('clear', { sq: sq }).then(function (r) { if (r.ok) sq.forEach(function (q) { setTimeout(function () { var b = el(q); if (b) puff(spot(b), 8); }, 250); }); });
+    }
+    /** One bed, one action, without holding a tool. */
+    function once(what, k) {
+      var was = tool; closeBubble();
+      if (what === 'compost') compost = compost || (D.compost[0] || {}).id;
+      tool = what === 'compost' || what === 'pick' || what === 'dig' ? 'care' : what;
+      if (tool === 'care') careDo = what;
+      stroke = newStroke(); stroke.list.push(k); stroke.done[k] = true;
+      touchFx(what, k); send();
+      tool = was; tidy();
+    }
+
+    // ---------- Morning round ----------
+    function round(replant) {
+      var ripe = all('ripe'), dry = all('dry');
+      sheet.hidden = true; $('.round').hidden = true;
+      if (replant) return askRound(replant);
+      busyScene(true);
+      sweep('water', dry, function () { sweep('pick', all('pest'), function () { sweep('harvest', ripe, function () { busyScene(false); askRound(0); }); }); });
+    }
+    function askRound(replant) {
+      api('round', { replant: replant || 0 }).then(function (r) {
+        Object.keys(tiles).forEach(function (k) { var b = el(k); if (b && b.classList.contains('busy')) { b.classList.remove('busy'); draw(k); } });
+        if (r.ok && (r.harvest || r.replant)) setTimeout(function () { roundCard(r); }, calm.matches || replant ? 0 : 750);
+        else tidy();
+      });
+    }
+    function roundCard(r) {
+      var xp = 0, h = '<div class="card" role="dialog" aria-modal="true" aria-label="Morning round"><h2>Morning round</h2>';
+      if (r.harvest && r.harvest.length) h += '<ul class="got">' + r.harvest.map(function (g) { xp += g.xp || 0; var c = D.crops[g.crop] || { name: g.crop, own: '' }; return '<li>' + img(c.own) + '<span><b>' + esc(c.name) + ' x' + g.n + '</b><small>' + esc(why(g.why)) + '</small></span></li>'; }).join('') + '</ul>' + (xp ? '<p class="also">+' + xp + ' XP</p>' : '');
+      if (r.replant) {
+        h += '<p class="also"><b>Plant the empty beds?</b></p><div class="acts">'
+          + (r.replant.same ? '<button type="button" class="gbtn alt" data-replant="same"><span>Same again<br><small>costs ' + r.replant.same.hearts + ' soil hearts</small></span></button>' : '')
+          + (r.replant.turn ? '<button type="button" class="gbtn alt" data-replant="turn"><span>Turn the beds<br><small>' + (r.replant.turn.links >= 0 ? '+' : '') + r.replant.turn.links + ' good neighbours</small></span></button>' : '')
+          + '<button type="button" class="gbtn alt" data-done>Not now</button></div>';
+      } else h += '<div class="acts"><button type="button" class="gbtn" data-done>Lovely</button></div>';
+      sheet.innerHTML = h + '</div>'; sheet.hidden = false; tidy();
+      sheet.querySelector('button').focus({ preventScroll: true });
+    }
+
+    // ---------- plots ----------
+    function pages() { return world.querySelectorAll('.g5page').length; }
+    function turn(n) {
+      page = Math.max(0, Math.min(pages() - 1, n));
+      world.style.transform = page ? 'translateX(' + -100 * page + '%)' : '';
+      $('.prev').hidden = page < 1; $('.next').hidden = page >= pages() - 1;
+      closeBubble();
+    }
+
+    // ---------- fingers ----------
+    var down = null;
+    scene.addEventListener('pointerdown', function (ev) {
+      if (ev.button || !ev.isPrimary) return;
+      down = { x: ev.clientX, y: ev.clientY, target: ev.target, moved: false };
+      if (openDrawer()) { down.closing = true; return; }
+      if (['plant', 'water', 'harvest', 'care'].indexOf(tool) >= 0 && ev.clientX - root.getBoundingClientRect().left >= (ev.pointerType === 'touch' ? 24 : 0)) {
+        if (stroke) return;
+        stroke = newStroke(); brush(ev.clientX, ev.clientY);
+        try { scene.setPointerCapture(ev.pointerId); } catch (e) {}
+      }
+    });
+    scene.addEventListener('pointermove', function (ev) {
+      if (!down || !ev.isPrimary) return;
+      if (Math.abs(ev.clientX - down.x) + Math.abs(ev.clientY - down.y) > 12) down.moved = true;
+      if (!stroke) return;
+      (ev.getCoalescedEvents ? ev.getCoalescedEvents() : [ev]).concat(ev).forEach(function (e) { brush(e.clientX, e.clientY); });
+    });
+    scene.addEventListener('pointerup', function (ev) {
+      if (!down || !ev.isPrimary) return;
+      var d = down, dx = ev.clientX - d.x; down = null;
+      if (d.closing) return drawers(null);
+      if (stroke) { var some = stroke.list.length; send(); if (!some && !d.moved) missed(d); tidy(); return; }
+      if (tool === 'hand' && d.moved) { if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(ev.clientY - d.y)) turn(page + (dx < 0 ? 1 : -1)); return; }
+      if (!d.moved) tap(d);
+    });
+    scene.addEventListener('pointercancel', function () { down = null; if (stroke) send(); });
+    /** A tap with a tool on a bed it can do nothing for. */
+    function missed(d) {
+      var c = cellAt(d.x, d.y), t = c && tiles[c.x + '-' + c.y];
+      if (!t) return;
+      if (tool === 'plant' && !seed) return drawers('plant');
+      if (t.state === 'ripe') return once('harvest', key(t));   // a ripe crop always comes when it is tapped
+      if (t.state === RUB) return bedBubble(key(t));
+      say({ plant: 'Something grows here already.', water: t.crop ? 'Still damp. No need.' : 'Nothing to water yet.', harvest: t.crop ? sleeps(t.sleeps) + ' to go.' : 'Nothing grows here yet.', care: careDo === 'compost' ? (compost ? 'This bed is as rich as it gets.' : 'Pick a compost first.') : 'Nothing to do here.' }[tool]);
+    }
+    function tap(d) {
+      if (d.target.closest('[data-wild]')) return;
+      var o = d.target.closest('.building');
+      if (o && tool === 'hand') return card(o.dataset.ref);
+      if (tool === 'build') { if (window.G5.tap) window.G5.tap(d); return; }
+      var c = cellAt(d.x, d.y), k = c && c.x + '-' + c.y, t = tiles[k];
+      if (!t) return closeBubble();
+      if (t.state === 'ripe') return once('harvest', k);
+      if (t.state === 'pest') return once('pick', k);
+      if (!bubble.hidden && el(k).classList.contains('sel')) return closeBubble();
+      bedBubble(k);
+    }
+    function card(ref) {
+      var d = document.getElementById('gypop-' + ref);
+      if (d && !d.open) { if (window.gvOpenDlg) window.gvOpenDlg(d); else d.showModal(); }
+    }
+    document.addEventListener('click', function (ev) {
+      var d = ev.target.closest && ev.target.closest('dialog.gycard');
+      if (d && (ev.target === d || ev.target.closest('[data-pop-close]'))) { ev.preventDefault(); if (window.gvCloseDlg) window.gvCloseDlg(d); else d.close(); }
+    });
+    // keyboard: a bed that has the focus answers to Enter
+    scene.addEventListener('click', function (ev) {
+      if (ev.detail) return;
+      var b = ev.target.closest('.bed, .building'); if (!b) return;
+      var r = b.getBoundingClientRect(), p = { x: r.left + r.width / 2, y: r.top + r.height / 2, target: b };
+      if (tool === 'hand' || tool === 'build') tap(p); else { stroke = newStroke(); brush(p.x, p.y); if (stroke.list.length) send(); else { stroke = null; missed(p); } }
+    });
+
+    var hold = null;
+    $('.tools').addEventListener('pointerdown', function (ev) {   // a long press on Water or Harvest = all
+      var b = ev.target.closest('.tool'), n = b && b.dataset.tool;
+      if (n !== 'water' && n !== 'harvest') return;
+      hold = { t: setTimeout(function () { hold = { did: true }; if (tool !== n) setTool(n); doAll(n); }, 550) };
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { $('.tools').addEventListener(n, function () { if (hold && hold.t) { clearTimeout(hold.t); hold = null; } }); });
+    root.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
+
+    root.addEventListener('click', function (ev) {
+      var t = ev.target, b;
+      if ((b = t.closest('.tool'))) { if (hold && hold.did) { hold = null; return; } return tapTool(b.dataset.tool); }
+      if (t.closest('[data-close]')) return drawers(null);
+      if ((b = t.closest('[data-open]'))) return drawers(b.dataset.open.slice(3));
+      if (t.closest('.prev')) return turn(page - 1);
+      if (t.closest('.next')) return turn(page + 1);
+      if (t.closest('.round')) return round();
+      if ((b = t.closest('[data-replant]'))) return round(b.dataset.replant);
+      if (t.closest('[data-done]') || t === sheet) { sheet.hidden = true; return tidy(); }
+      if ((b = t.closest('[data-seed]'))) {
+        seed = +b.dataset.seed; try { localStorage.setItem('g5seed', seed); } catch (e) {}
+        var to = wish; tool === 'plant' || setTool('plant'); drawers(null); tidy();
+        if (to) { wish = null; stroke = newStroke(); stroke.list.push(to); stroke.done[to] = true; touchFx('plant', to); send(); tidy(); }
+        return;
+      }
+      if ((b = t.closest('[data-compost]'))) { compost = +b.dataset.compost; careDo = 'compost'; drawers(null); return tidy(); }
+      if ((b = t.closest('[data-care]'))) { careDo = b.dataset.care; drawers(null); return tidy(); }
+      if (t.closest('[data-clear]')) { drawers(null); return bedBubble(all(RUB)[0]); }
+      if ((b = t.closest('[data-buy]'))) return buy(b.dataset.buy);
+      if ((b = t.closest('[data-act]'))) {
+        var k = b.dataset.k, a = b.dataset.act;
+        if (a === 'close') return closeBubble();
+        if (a === 'more') return bedBubble(k, true);
+        if (a === 'clear') return clear(k);
+        if (a === 'plant') { setTool('plant'); wish = k; return drawers('plant'); }
+        return once(a, k);
+      }
+    });
+    function buy(ref) {
+      var f = D.foot[ref] || [1, 1], used = {};
+      Object.keys(tiles).forEach(function (k) { used[k] = 1; });
+      (S.objs || []).forEach(function (o) { for (var i = 0; i < o.w; i++) for (var j = 0; j < o.h; j++) used[(o.x + i) + '-' + (o.y + j)] = 1; });
+      for (var p = 0; p < (S.plots.open || 1); p++) for (var y = 0; y <= 6 - f[1]; y++) for (var x = p * 6; x <= p * 6 + 6 - f[0]; x++) {
+        var ok = true;
+        for (var a = 0; a < f[0]; a++) for (var c = 0; c < f[1]; c++) if (used[(x + a) + '-' + (y + c)]) ok = false;
+        if (ok) return api('place', { kind: 'building', ref: ref, x: x, y: y, rot: 0 }).then(function (r) { if (r.ok) location.href = D.page; });
+      }
+      say('No room for it. Move something first.', 'err');
+    }
+
+    // ---------- go ----------
+    function fit() {   // whole pixels, for sharp soil lines
+      var tall = matchMedia('(orientation: portrait)').matches, W = scene.clientWidth, H = scene.clientHeight;
+      var c = tall ? Math.min(Math.floor(W / 6), Math.floor(H / 12), 64) : Math.min(Math.round(W / 12), Math.floor((H - 8) / 6), 64);
+      if (c > 20) root.style.setProperty('--cell', c + 'px');
+      closeBubble();
+    }
+    S.tiles.forEach(function (t) { tiles[key(t)] = t; });
+    if (Array.isArray(S.seeds)) S.seeds = {};
+    window.G5 = { data: D, state: S, tiles: tiles, api: api, redraw: redraw, say: say, setTool: setTool, drawer: drawers, shell: shell, cellAt: cellAt, puff: puff, spot: spot, el: el };
+    addEventListener('resize', fit);
+    fit(); turn(0); tidy();
+    walk({ x: scene.clientWidth * (scene.clientHeight > scene.clientWidth ? .9 : .43), y: scene.clientHeight * (scene.clientHeight > scene.clientWidth ? .33 : .5) });
+    if (D.card) card(D.card);
+    if (D.build) tapTool('build');
+  }
+})();

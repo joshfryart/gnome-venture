@@ -236,6 +236,14 @@ if (!$plot) {   // no garden yet (e.g. the welcome flow was skipped in Admin): s
     redirect('welcome.php');
 }
 critter_ready_map((int)$plot['id']); critter_flush_news();   // v1.0.0: bring the animals up to date (a tadpole may have grown up) before the page starts
+// The rework: one full-screen scene. The old pages stay for a building's extras (?bld=, ?t=bld&bld=), the animals (?t=an) and the crew (?t=help).
+if (rw_on() && setting('garden5_on') === '1' && !isset($_GET['bld']) && !isset($_GET['an']) && !in_array($_GET['t'] ?? '', ['an', 'help'], true)) {
+    require_once __DIR__ . '/includes/gyard.php';
+    require_once __DIR__ . '/includes/garden_scene.php';
+    rw_load_modules();
+    g5_page($u, (string)($_GET['o'] ?? ''), isset($_GET['build']) || ($_GET['t'] ?? '') === 'bld');
+    exit;
+}
 $known = known_plants($u);
 $hasKit = tool_power($uid, 'soiltest') > 0;
 $canNoTill = (int)$u['level'] >= (int)setting('notill_level');
