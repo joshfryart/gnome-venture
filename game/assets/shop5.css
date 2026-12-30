@@ -133,3 +133,4 @@ body.dock-on .sh5 dialog.isheet:not(.dosheet) :is(.helpfold, .help, .sdesc p) { 
 }
 
 body[data-area] main .sh5 .sh5-head > h1:first-child { padding-left: 10px; }   /* a counter with nobody at it */
+.sh5 .sh5-room .stile.is-want > .itm { outline: 3px solid #f0b429; outline-offset: 1px; }   /* what the mending sheet sent them for */

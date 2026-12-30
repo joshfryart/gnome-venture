@@ -357,14 +357,14 @@ function dock_now(array $u): array
             if (stop_art_on()) {
                 $st = stop_art_state_here($uid, $loc);
                 $row['pill'] = stop_art_steps()[$st][1] ?? ''; $row['tone'] = $st;
-                if ($kind === 'village' && !isset(mark_latched($uid, (int)$loc['id'])['repairs']) && ($rp = mark_bar_get($uid, (int)$loc['id'], 'repairs')) > 0) $bits[] = 'Repairs ' . $rp;   // no "0": a row part with nothing to show is left out
+                if ($kind === 'village' && !isset(mark_latched($uid, (int)$loc['id'])['repairs']) && ($rp = mark_bar_get($uid, (int)$loc['id'], 'repairs')) > 0) { if (!rw_on()) $bits[] = 'Repairs ' . $rp; }   // no "0": a row part with nothing to show is left out
             }
         }
         if (empty($row['pill'])) unset($row['pill'], $row['tone']);
         if ((int)($loc['region_id'] ?? 0) > 0) {
             require_once __DIR__ . '/trail_sights.php'; require_once __DIR__ . '/trail_sights_v2.php';
             if (sights_v2_on()) { [$have, $tot] = sights_v2_area_count($uid, (int)$loc['region_id']); if ($tot > 0 && $have > 0) $bits[] = 'Sights ' . $have . '/' . $tot; }
-            if (setting('area_rebuild_on') === '1' && rb_fn('area_rebuild', 'area_rb_figure') && ($rbf = area_rb_figure($uid, (int)$loc['region_id'])) !== '') $bits[] = 'Rebuilt ' . $rbf;   // 2.9.90 rebuild the area: one figure on the Now tab (never on the plate)
+            if (setting('area_rebuild_on') === '1' && rb_fn('area_rebuild', 'area_rb_figure') && ($rbf = area_rb_figure($uid, (int)$loc['region_id'])) !== '') $bits[] = (rw_on() ? 'Region mended ' : 'Rebuilt ') . $rbf;   // 2.9.90 rebuild the area: one figure on the Now tab (never on the plate)
         }
         $row['sub'] = implode(' · ', $bits);
         $here[] = $row;
@@ -845,8 +845,14 @@ function dock_sleep(array $u): ?array
     try {
         foreach (gclock_rest_options($u) as $o) if ($o['ok'] && !isset($out[$o['kind']])) $out[$o['kind']] = [(string)$o['key'], $o['kind'] === 'nap' ? 'Nap' : 'Sleep', (string)$o['cost'], (string)$o['note'], (string)$o['label']];
     } catch (Throwable $e) { error_log('dock sleep: ' . $e->getMessage()); }
+    if (isset($out['sleep']) && in_array($out['sleep'][0], ['inn_pay', 'inn_chores'], true)) {   // a bed that costs Petals or hours: its name and price, and the free one beside it
+        $chore = $out['sleep'][0] === 'inn_chores';
+        $out['sleep'][1] = $chore ? 'Chores' : 'Inn';
+        if ($chore) $out['sleep'][2] = gclock_setting_int('inn_chore_minutes', GCLOCK_INN_CHORE_MINUTES) / 60 . ' h';
+        foreach (gclock_rest_options($u) as $o) if ($o['key'] === 'bench' && $o['ok']) $out = ['sleep' => $out['sleep'], 'bench' => ['bench', 'Bench', 'free', '', $o['label'] . ', ' . $o['cost']]] + $out;
+    }
     require_once __DIR__ . '/home_slim.php';
-    if (isset($out['sleep']) && ($wet = home_slim_wet_sleep($u, ['key' => $out['sleep'][0], 'kind' => 'sleep', 'ok' => true]))) $out['sleep'] = [$wet[0], $wet[1], $wet[2], $out['sleep'][3], $wet[1]];   // rework: dry beds get their water first
+    if (isset($out['sleep']) && ($wet = home_slim_wet_sleep($u, ['key' => $out['sleep'][0], 'kind' => 'sleep', 'ok' => true]))) $out['sleep'] = [$wet[0], $wet[1], (isset($out['bench']) ? $out['sleep'][2] . ' · ' : '') . $wet[2], $out['sleep'][3], $wet[1]];   // rework: dry beds get their water first
     return $out ? ['url' => url('hovel.php?t=sleep'), 'day' => (int)$u['game_day'], 'opts' => array_values($out)] : null;
 }
 

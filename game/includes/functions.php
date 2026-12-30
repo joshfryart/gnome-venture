@@ -182,7 +182,7 @@ function take_flashes(): array
 {
     gclock_ledger_flush();   // sleep-days: what this page's actions cost in energy and game time
     $f = $_SESSION['flash'] ?? [];
-    unset($_SESSION['flash']);
+    if (!fetched_from_away()) unset($_SESSION['flash']);
     return $f;
 }
 
@@ -314,6 +314,15 @@ function csrf_check(): void
             exit;
         }
     }
+}
+
+/**
+ * The Here page asked for by a script of another page (a fight that is over): site.js throws this answer away and opens the page itself,
+ * so whatever is said once (a flash, the show of a mended place) must wait for that second visit.
+ */
+function fetched_from_away(): bool
+{
+    return ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'fetch' && basename((string)($_SERVER['SCRIPT_NAME'] ?? '')) === 'here.php' && basename((string)parse_url(post_back_url(), PHP_URL_PATH)) !== 'here.php';
 }
 
 /** The page a posted form was on (v2.3.94): same-site Referer only, else this very URL (query string kept). */

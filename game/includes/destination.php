@@ -279,7 +279,7 @@ function dest_chain_after_arrival(int $uid): ?array
     dest_trail_save($uid, array_merge(dest_trail($u), [(int)$here['id']]));   // v0.9.5: remember we passed here
     // v2.5.63: the GPS always stops at every stop (towns, rest stops and every pass-through place); the player taps Set off to go on.
     // The old keep-walking / pause-at-towns options are gone (the columns stay in the schema, written but no longer read).
-    return [false, '🧭 Stopped at ' . $here['name'] . '. Look around, then tap Set off to go on.'];
+    return [false, '🧭 Stopped at ' . $here['name'] . (rw_on() ? '. Look around, then go on when you like.' : '. Look around, then tap Set off to go on.')];
 }
 
 /** For the Today page and the World page: [location, stops left] while heading somewhere, else null (and clears it on arrival). */

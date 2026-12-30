@@ -23,7 +23,7 @@ low|Eager|I’ve got a hammer! I’ve had it ready for years! I don’t know whi
 low|Warm|Sit by me, it’s the dry bit. We take turns at it, and it’s yours.
 
 held|any|We can go on once there’s {item}. I’d fetch it, but I’d have to stop holding this up.
-held|any|Ladder’s ready. Hands are ready. {item} is not, yet.
+held|any|Ladder’s ready. Hands are ready. Still to come: {item}.
 held|Grumpy|{item}. Not much to ask. I asked anyway.
 held|Chatty|All it wants is {item}, and I’ve told everybody, and they all said oh yes, and then we talked about soup.
 held|Shy|If you happened to have {item}… no, it’s all right. But if you did.

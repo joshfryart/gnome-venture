@@ -231,9 +231,10 @@ function shop5_buy_tile(array $u, array $shop, array $r, array $ctx): string
     $info = $line . ($own ? '<p class="help">👜 You have ' . $own . '.</p>' : '') . ($why ? '<p class="help">🔒 ' . e($why) . '</p>' : '')
         . ($gone ? '<p class="help">Sold out. New stock comes in the morning.</p>' : '') . ($backPrice !== $price ? '<p class="help">🚪 ' . (int)$r['back'] . ' of them from the back room, at ' . money($backPrice) . ' each.</p>' : '')
         . implode('', $fx['line']);
-    return shop_tile(['id' => (int)$r['id'], 'item' => $item, 'icon' => $icon, 'piece' => shop5_wear_piece((string)$r['slug']), 'price' => $price, 'max' => (int)$r['have'],
+    $tile = shop_tile(['id' => (int)$r['id'], 'item' => $item, 'icon' => $icon, 'piece' => shop5_wear_piece((string)$r['slug']), 'price' => $price, 'max' => (int)$r['have'],
         'mini' => trim(shop_mini(market_buy_chip($iid)) . ' ' . $chip), 'tags' => array_merge($tags, $fx['tag']), 'info' => $info, 'dim' => $gone || $why, 'offNote' => $why ? 'Locked' : ($gone ? 'Sold out' : ''),
         'mode' => 'buy', 'action' => $ctx['action'], 'open' => $ctx['open'] && !$why, 'basket' => true, 'coins' => $ctx['open'] ? $ctx['coins'] : null]);
+    return ($_GET['want'] ?? '') === (string)$r['slug'] ? str_replace('class="btile stile itmcell', 'class="btile stile itmcell is-want', $tile) : $tile;   // the thing a mending sheet sent them for
 }
 
 /** The puzzle piece a wearable gives, for its card. */
@@ -404,6 +405,7 @@ function shop5_html(array $u, array $shop, bool $sell, bool $reachable, array $s
     $want = !$sell && is_scalar($_GET['want'] ?? null) ? (int)q_val('SELECT id FROM shop_stock WHERE shop_id = ? AND item_id = ?', [$sid, (int)$_GET['want']]) : 0;   // somebody sent the gnome for this one: its shelf is open and it has a ring
     if ($want > 0) foreach ($shelves as $key => &$s) foreach ($s['tiles'] as &$t) if (str_contains($t, ' data-id="' . $want . '"')) { $on = (string)$key; $t = preg_replace('/itmcell/', 'itmcell sh5-want', $t, 1); }
     unset($s, $t);
+    if ($on === '' && isset($_GET['want'])) foreach ($shelves as $key => $s) if (str_contains(implode('', $s['tiles']), 'itmcell is-want')) $on = (string)$key;
     if (!isset($shelves[$on])) $on = (string)array_key_first($shelves);
 
     $nav = $tiles = $lines = '';

@@ -378,6 +378,16 @@ function gather_card_html(string $art, string $label, array $meta, string $attrs
         . '<span class="gcard__ribbon"><span class="gcard__label">' . e($label) . '</span></span><span class="gcard__meta">' . $m . '</span></button>';
 }
 
+/** What the places in mending still lack that this land has: tool => "Birch Log for Cloverholt". */
+function gather_wanted(int $uid, string $land): array
+{
+    require_once __DIR__ . '/mend.php';
+    if (!mend_on() || !($lack = mend_wanted($uid, game_here_code($uid)))) return [];
+    $out = [];
+    foreach (gather_candidates($land) as $g) if (isset($lack[$g['slug']])) $out[(string)$g['tool']] ??= $g['name'] . ' for ' . $lack[$g['slug']];
+    return $out;
+}
+
 /**
  * v2.0.67: the Gather box as the satchel scene (approved mockup claude/art-variants/mockup2): the scene hero with the
  * last find inside the open satchel (once, CSS-only), a rarity banner, the tool belt, one felt card per tool that finds
@@ -445,15 +455,17 @@ function gather_scene_html(array $u, string $land, string $action, string $hidde
         $h .= '<p class="belt__now"><b>' . e((string)$best['name']) . '</b> · ' . e(TOOL_TIERS[tool_tier($uid, $active)] ?? '') . ($left !== '' ? ' · ' . e($left) : '') . '</p>';
     }
 
-    // one felt card per tool that finds something here
+    // one felt card per tool that finds something here, the one that finds what a place in mending needs in gold
     $cards = '';
+    if ($fold) usort($tools, fn(array $a, array $b): int => $b['has'] <=> $a['has']);
+    $cost = fn(string $tool): int => rw_on() ? game_action_energy('gather', game_here_code($uid), tool_tier($uid, $tool)) : 1;
+    $want = $fold && rw_on() ? gather_wanted($uid, $land) : [];
     foreach ($tools as $t) {
         $tool = $t['tool'];
         $art = gather_ui_img('vig-' . $tool . '.png', 144, 108);
         if ($t['has']) {
-            $meta = ['⚡' . (rw_on() ? game_action_energy('gather', game_here_code($uid), tool_tier($uid, $tool)) : 1)];
-            if (($left = tool_left_text($uid, $tool)) !== '') $meta[] = $left;
-            $cards .= gather_card_html($art, $t['label'], $meta, 'type="submit" class="gcard" name="tool" value="' . e($tool) . '"' . ($tool === $picked ? ' aria-pressed="true"' : ''));
+            $meta = array_values(array_filter(['⚡' . $cost($tool), tool_left_text($uid, $tool)], 'strlen'));
+            $cards .= gather_card_html($art, $t['label'], $meta, 'type="submit" class="gcard" name="tool" value="' . e($tool) . '"' . (($want ? isset($want[$tool]) : $tool === $picked) ? ' aria-pressed="true"' : ''));
         } else {
             $why = $t['carried'] ? 'Needs ' . (TOOL_TIERS[$t['least']] ?? 'better') : 'Needs ' . an(GATHER_TOOL_NOUN[$tool]);
             $cards .= gather_card_html($art, $t['label'], [[$why, 'gx-why-' . $tool]], 'type="button" class="gcard" aria-disabled="true" aria-describedby="gx-why-' . e($tool) . '"');
@@ -461,7 +473,7 @@ function gather_scene_html(array $u, string $land, string $action, string $hidde
     }
     $h .= '<h3 class="gx-h">Gather here <span class="gx-h__sub">' . (rw_on() ? 'each try gives 2 or 3' : '⚡1 a try') . '</span></h3>'
         . '<form method="post" action="' . e($action) . '" class="gx-form" id="gx-gather-form">' . csrf_field() . '<input type="hidden" name="do" value="gather">' . $hiddenHtml
-        . '<div class="gcards">' . $cards . '</div></form>';
+        . ($want ? '<p class="gx-want">🔨 ' . e('Still needed: ' . implode(', ', $want)) . '</p>' : '') . '<div class="gcards">' . $cards . '</div></form>';
 
     // what's here: every find in this land, ??? until it is in the Almanac
     $known = array_flip(q("SELECT en.unlock_key FROM user_encyclopedia ue JOIN encyclopedia_entries en ON en.id = ue.entry_id WHERE ue.user_id = ? AND en.unlock_key LIKE 'gather:%'", [$uid])->fetchAll(PDO::FETCH_COLUMN));

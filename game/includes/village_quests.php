@@ -586,6 +586,7 @@ function village_quest_card_html(array $u, array $loc, string $back = 'here.php'
     if (!$q) return '';
     village_quests_ensure_pages();
     $st = village_quest_state($u, $q);
+    if (rw_on() && in_array($st['state'], ['open', 'locked'], true) && ($p = mend_place($loc)) && !in_array('build', mend_done((int)$u['id'], $loc, $p), true)) return '';   // nobody asks for a seat by the fire while the roof is down
     $title = '<h3>📜 ' . e($q['title']) . '</h3>';
     $form = fn(string $do, string $label, string $extra = '') => '<form method="post" action="' . e(url('sidequest.php')) . '" class="inline">' . csrf_field()
         . '<input type="hidden" name="do" value="' . e($do) . '"><input type="hidden" name="quest" value="' . e($q['id']) . '"><input type="hidden" name="back" value="' . e($back) . '">' . $extra

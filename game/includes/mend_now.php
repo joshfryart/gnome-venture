@@ -37,7 +37,7 @@ function mend_now_word(array $m, array $loc): string
         if ($k === 'home') $w[] = $s['to'] ? 'fetch ' . explode(' ', mend_home($loc)['name'])[0] . ' from ' . $s['to'][2] : ($s['needs'] && !$s['ready'] ? 'look for what ' . explode(' ', mend_home($loc)['name'])[0] . ' misses' : 'bring ' . explode(' ', mend_home($loc)['name'])[0] . ' home');
         else $w[] = $k === 'clear' ? 'clear the rubble' : ($s['ready'] ? ($k === 'build' ? 'ready to build' : 'ready to stock') : ($k === 'build' ? 'gather for the build' : 'fill the larder'));
     }
-    return ucfirst(implode(' and ', $w));
+    return ucfirst(implode(', or ', $w));
 }
 
 /** What is still missing at a place, as small chips: the thing and how many. */
@@ -72,7 +72,7 @@ function mend_now_first(array $u, array $r, bool $here): string
     ['loc' => $loc, 'p' => $p, 'm' => $m] = $r;
     $uid = (int)$u['id'];
     [$href, $label, $cls] = $here ? ['here.php?mend=1', $m['open'] ? (isset($m['next']['stage']) ? $m['next']['title'] : (count($m['open']) > 1 && !$m['next']['ready'] ? 'See what it needs' : ($m['next']['key'] === 'home' ? $m['next']['title'] : MEND_VERB[$m['next']['key']]))) : 'Have a look', '']
-        : ['world.php?go=' . (int)$loc['id'], 'Walk to ' . $loc['name'], ' mbtn--road'];
+        : ['world.php?go=' . (int)$loc['id'], 'Walk to ' . mend_the((string)$loc['name']), ' mbtn--road'];
     if (active_expedition($uid)) [$href, $label, $cls] = ['adventure.php', 'Back to the walk', ' mbtn--road'];
     return '<section class="mnow-here">' . '<div class="mnow-pic">' . mend_pic_svg($uid, $loc, $p) . '<div class="ms-plank"><small>' . ($here ? 'You are here' : 'Next') . '</small><b>' . e((string)$loc['name']) . '</b></div></div>'
         . '<div class="mnow-do">' . mend_lanterns($m, $p) . '<p>' . e(mend_now_word($m, $loc)) . mend_now_missing($u, $m) . '</p><a class="mbtn' . $cls . '" href="' . e(url($href)) . '"><span>' . e($label) . '</span></a></div></section>';
@@ -140,10 +140,11 @@ function mend_now_html(array $u): string
         $m = mend_view_state($uid, $at, $p);
         if ($m['open']) { $first = ['loc' => $at, 'p' => $p, 'm' => $m]; $here = true; }
     }
-    if (!$first && mend_great_open($uid, $code) && !mend_lamp_lit($uid, $code) && !$rows) {
+    if (!$first && mend_great_open($uid, $code) && !mend_lamp_lit($uid, $code)) {
         $g = q_one('SELECT * FROM locations WHERE name = ? LIMIT 1', [R5_GREAT[$code]]);
         if ($g) $first = ['loc' => $g, 'p' => mend_place($g), 'm' => mend_view_state($uid, $g, mend_place($g))];
     }
+    if (!$first && $rows && ($n = mend_next_place($u, $code))) $first = array_values(array_filter($rows, fn(array $r): bool => (int)$r['loc']['id'] === (int)$n['id']))[0] ?? null;   // the same place that "On to ..." names
     $first ??= $rows[0] ?? null;
     $rest = array_values(array_filter($rows, fn(array $r): bool => !$first || $r['loc']['id'] !== $first['loc']['id']));
     $h = '<div class="heremend mnow"><h1 class="vh">Mending now</h1>';
