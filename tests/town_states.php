@@ -299,8 +299,9 @@ $latch($home); $meter($others[0], 40); $fresh(); $pW = $prices();
 db_insert('region_seals', ['user_id' => $uid, 'region_id' => $na, 'earned_at' => now()]); $fresh(); $pF = $prices(); $cF = $caps();
 ok('shelf prices are the same off, Run low, Mending and Thriving', $pOff === $pR && $pR === $pW && $pW === $pF);
 ok('what a shop pays and the buy-back floor are the same in every state', $cOff === $cR && $cR === $cF);
-$flo = q_one("SELECT st.*, i.* , st.id AS sid FROM shop_stock st JOIN items i ON i.id = st.item_id JOIN shops s ON s.id = st.shop_id WHERE s.shop_type = 'florist' AND s.location_id <> (SELECT id FROM locations WHERE kind = 'hub') LIMIT 1");
-ok('a florist flower from the back room always costs more than a shop pays for it', $flo && $backPrice($flo) >= sell_price(q_one('SELECT * FROM items WHERE id = ?', [(int)$flo['item_id']]), $U()));
+// no florists in the five regions (flowers come from the garden): the same rule on every rare or staple row the back room can hold
+$bad = array_filter($rows, fn($r) => in_array(town_backroom_class(town_backroom_row((int)$r['id'])), ['rare', 'staple'], true) && $backPrice($r) < sell_price(q_one('SELECT * FROM items WHERE id = ?', [(int)$r['item_id']]), $U()));
+ok('no town florist sells anything, and a back-room ware always costs more than a shop pays for it', !q_val("SELECT 1 FROM shops s JOIN shop_stock st ON st.shop_id = s.id JOIN locations l ON l.id = s.location_id WHERE s.shop_type = 'florist' AND l.kind <> 'hub'") && !$bad, json_encode(array_column($bad, 'item_id')));
 
 echo "== the far shelf (shop_stock.min_town_state)\n";
 ok('the column is there, every shipped row 0', (int)q_val('SELECT COUNT(*) FROM shop_stock WHERE min_town_state <> 0') === 0);

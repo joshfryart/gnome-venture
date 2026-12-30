@@ -38,7 +38,7 @@
 
 /* the left column */
 #pff-you { left: 8px; top: 8px; width: var(--cl); height: 72px; display: flex; align-items: center; gap: 6px; padding: 5px 10px 5px 6px; }
-#pff-you .who { width: 54px; height: 60px; } #pff-you .line { font-size: 13px; }
+#pff-you .who { width: 54px; height: 60px; }  #pff-you .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #pff-you .col { min-width: 0; } #pff-you .line { font-size: 13px; }
 #pff-coach { left: 8px; top: 88px; width: var(--cl); height: calc(100cqh - 234px); }
 #pfight.pf-flat #pff-coach .tap { align-items: flex-start; padding: 10px 12px; overflow: hidden; } #pff-coach .in { display: block; font-size: 14px; line-height: 1.3; } #pff-coach .in b { display: block; font-size: 16px; color: var(--bright); margin-bottom: 2px; }
 #pff-coach.warn { background: #7a2a1c; } #pff-coach.warn .in b { color: #ffd9a8; } #pff-coach.chain { background: #6b4a10; } #pff-coach.play .in { font-size: 15px; font-weight: 700; }

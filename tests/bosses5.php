@@ -35,6 +35,19 @@ $x = $mk($enc, 'lair'); ok('not in its lair', !fight_back_away($x) && $x['encoun
 $x = $mk($enc + ['pf' => ['turn' => 1]]); ok('not once the fight runs', !fight_back_away($x));
 $x = $mk(['id' => (int)q_val("SELECT id FROM creatures WHERE slug = 'garden-snail'")] + $enc); ok('an ordinary creature: no need', !fight_back_away($x));
 
+// ---- the deck page: the first three fights, bosses, lairs; else straight to the table
+$snail = q_one("SELECT * FROM creatures WHERE slug = 'garden-snail'"); $me = rw_app_user($uid); $w = ['kind' => 'walk'];
+$n = function (int $k) use ($uid) { q('DELETE FROM pf_learn WHERE user_id = ?', [$uid]); db_insert('pf_learn', ['user_id' => $uid, 'fights' => $k, 'stage' => 0]); };
+$n(2); $a = pf_page_first($me, $w, $snail); $n(3);
+ok('the deck page opens for three fights, then only for bosses and lairs', $a && !pf_page_first($me, $w, $snail) && pf_page_first($me, $w, $boss) && pf_page_first($me, ['kind' => 'lair'], $snail));
+ok('the log tells of a change', str_contains(pfight_line(['note' => 'phasenext', 'txt' => 'It is wary.', 'by' => 'foe'], 'Owl'), 'After the next round: it is wary.') && str_contains(pfight_line(['note' => 'phasenow', 'txt' => 'It is wary.', 'by' => 'foe'], 'Owl'), 'The Owl changes. It is wary.'));
+
+// ---- the opening piece fires
+$s = pfb_new(['hp' => 40, 'max_hp' => 40, 'stats' => ['level' => 3], 'deck' => pfd_start_fight($me, ['level' => 3] + array_fill_keys(['grit', 'nimble', 'hardiness', 'charm', 'lore', 'luck', 'sense'], 0), [], true), 'luck' => 0], pfd_foe_row($snail, 'NA'), 7, ['blank' => true, 'v1' => true]);
+$i = array_key_first(array_filter($s['me']['hand'], fn($t) => in_array($t['t'], ['hurt', 'charm'], true))); $b = $s['pcs'][1]; $mv = [[$i, $b['x'], $b['y'] - 1]];
+$dry = pfb_play($s, $mv, $s['turn'], null, true); $still = !empty($s['start']) && count($s['pcs']) === 1; $r = pfb_play($s, $mv, $s['turn']);
+ok('it takes Temper at once, as the preview said, and costs no health', $still && !$r['err'] && empty($s['start']) && $s['fh']['now'] + $s['bar']['now'] > 0 && pf_round($s['fh']['now'], 1) === $dry['fh'] && pf_round($s['bar']['now'], 1) === $dry['bar'] && $s['me']['hp'] === 40, json_encode([$r['err'], $s['fh'], $s['bar'], $s['me']['hp']]));
+
 // ---- drops
 ok('rare drops: more of them from 69', [creature_drop_chance(['level' => 68], ['chance' => 3]), creature_drop_chance(['level' => 69], ['chance' => 3]), creature_drop_chance(['level' => 69], ['chance' => 30])] === [3, 9, 30]);
 $g = ['88' => 0, '89' => 0]; foreach ($g as $lv => $_) for ($i = 0; $i < 3000; $i++) if (gold_drop(['level' => (int)$lv])) $g[$lv]++;
