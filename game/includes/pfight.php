@@ -139,7 +139,7 @@ const PF_MODS_V1 = [
     'sticky'   => 'Stays on the board one more round',
     'swift'    => 'Does not count towards a four-tile chain',
     'soft'     => 'Also soothes 2: its next hits do 2 less',
-    'finisher' => '+3 once its Yield bar is past 60%',
+    'finisher' => '+3 once the creature is more than 60% of the way to giving in',
     'steady'   => 'Heavy can go anywhere in a chain (old fights only)',
 ];
 

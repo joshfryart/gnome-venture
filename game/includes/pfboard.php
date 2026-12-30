@@ -382,7 +382,7 @@ function pfb_yield_max(array $c): int
     return (int)pf_round(pf_round(pf_round($base * $cfg['bar'], 1) * PFB_V1_ONEBAR_BAR, 1));
 }
 /** 'Yield bar 52': the almanac's words for a creature that is not in a fight. */
-function pf_yield_phrase(array $c): string { return PF_YIELD . ' bar ' . pfb_yield_max($c); }
+function pf_yield_phrase(array $c): string { return (pf5() ? 'Temper ' : PF_YIELD . ' bar ') . pfb_yield_max($c); }
 /** The almanac's numbers line for a creature: under the new rules (puzzle fights v1) its Yield bar, never its old HP; else the old words (health). */
 function pf_foe_numbers(array $c, bool $newRules): string
 {

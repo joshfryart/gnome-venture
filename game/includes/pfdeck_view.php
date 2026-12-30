@@ -15,7 +15,7 @@ const PFV_CLASS_ICON = ['Critter' => '🐛', 'Bird' => '🐦', 'Beast' => '🐾'
 const PFV_SRC_ICON = ['basic' => '🧩', 'knack' => '🧩', 'calling' => '🎩', 'crop' => '🌾', 'legend' => '👑', 'craft' => '🛠️', 'region' => '🗺️', 'tool' => '🔧', 'pal' => '🐾', 'wear' => '🧵'];
 /** What a creature's tag does to you (the player's own tags read PF_TAGS). */
 const PFV_FOE_TAG = ['quick' => 'Quick: it plays one more piece this turn', 'evade' => 'Evade: your next hit on it misses', 'bash' => 'Bash: adds its guard to its next hit', 'poison' => 'Poison: 2 ticks on your health',
-    'trip' => 'Trip: you draw 1 fewer next round', 'heal' => 'Heal: empties some of its Yield bar', 'thorns' => 'Thorns: hitting its guard pricks you', 'hold' => 'Hold: this guard lasts a turn longer', 'pierce' => 'Pierce: ignores your guard'];
+    'trip' => 'Trip: you draw 1 fewer next round', 'heal' => 'Heal: undoes some of your work on it', 'thorns' => 'Thorns: hitting its guard pricks you', 'hold' => 'Hold: this guard lasts a turn longer', 'pierce' => 'Pierce: ignores your guard'];
 
 /** The v1 pages are on for this gnome. */
 function pfv_on(array $u): bool
@@ -476,11 +476,11 @@ function pfv_box_html(array $u, string $tab = 'kit'): string
 
 // ================================================================= 3. the pre-fight screen
 
-/** What a creature piece $p plays for on the board (as pfb_new makes it). */
-function pfv_foe_v(array $c, array $p): int
+/** What a creature piece $p plays for on the board (as pfb_new makes it). $x: the softer first fights (pf_stage_cfg foe_x). */
+function pfv_foe_v(array $c, array $p, float $x = 1.0): int
 {
     $size = (string)($c['size'] ?? 'small');
-    if (pf5()) return max(1, (int)pf_round(pf_foe_mul($c, $p) * pf_foe_unit($size, max(1, (int)($c['level'] ?? 1)), pf_foe_soft($p))));
+    if (pf5()) return max(1, (int)pf_round(pf_foe_mul($c, $p) * pf_foe_unit($size, max(1, (int)($c['level'] ?? 1)), pf_foe_soft($p)) * $x));
     return max(1, (int)pf_round((int)$p['v'] * (PFB_V1_FOE_MULT[$size] ?? 1.0) * ($size === 'boss' ? PFB_BOSS_MULT : 1.0) * (PFB_FOE_FIRES > 0 ? PFB_FOE_FIRE_MULT : 1.0)));
 }
 
@@ -514,7 +514,7 @@ function pfv_foe_card(array $c, string $region): string
  * 2.8.78 the creature's side of the pre-fight screen in parts (Face-off layout): ['img', 'name', 'lv', 'chips', 'rule', 'tally', 'cells'].
  * The same data as pfv_foe_card, split so the page can put the creature beside the gnome and its pieces in their own tab.
  */
-function pfv_foe_parts(array $c, string $region): array
+function pfv_foe_parts(array $c, string $region, float $x = 1.0): array
 {
     require_once __DIR__ . '/items.php';
     $row = pfd_foe_row($c, $region); $size = (string)($c['size'] ?? 'small'); $dims = PFB_SIZE[$size] ?? [5, 5]; $cl = (string)$row['class'];
@@ -523,7 +523,7 @@ function pfv_foe_parts(array $c, string $region): array
     $rn = $region !== '' ? (string)(q_val('SELECT gnomish_name FROM regions WHERE code = ?', [$region]) ?: $region) : '';
     $by = []; $cells = ''; $lean = (string)$row['lean'];
     foreach (pfd_foe_pieces($c, $region) as $p) {
-        $by[$p['layer']] = ($by[$p['layer']] ?? 0) + 1; $v = pfv_foe_v($c, $p);
+        $by[$p['layer']] = ($by[$p['layer']] ?? 0) + 1; $v = pfv_foe_v($c, $p, $x);
         $q = ['n' => $p['n'], 't' => $p['t'], 'v' => $v, 'tag' => $p['tag'], 'life' => $p['life'], 'src' => 'creature', 'ik' => (string)($p['ik'] ?? ''), 'e' => pfb_author_edges(['t' => $p['t'], 'r' => $p['r']], (string)$p['col'])];
         $d = (PFV_TYPE[$p['t']] ?? $p['t']) . ' ' . $v . ' · ' . PFD_LAYERS[$p['layer']] . ' · stays ' . PFB_LIFE . ' rounds · plays ×' . PFB_FOE_FIRES . (isset(PFV_FOE_TAG[$p['tag']]) ? '. ' . PFV_FOE_TAG[$p['tag']] : '') . '.';
         $cells .= pfv_pc($q, ['owner' => 'foe', 'cls' => 'L-' . $p['layer'], 'a' => 'info', 'd' => $d, 'x' => ' data-info="pfv-cinfo"']);
@@ -534,7 +534,7 @@ function pfv_foe_parts(array $c, string $region): array
     $chips = '<span class="chip">' . (PFV_CLASS_ICON[$cl] ?? '🐾') . ' ' . e($cl) . '</span>' . ($rn !== '' ? '<span class="chip">' . e($rn) . '</span>' : '') . '<span class="chip"><i class="szd ' . e($size) . '"></i>' . e($size) . ' · ' . $dims[0] . '×' . $dims[1] . '</span><span class="chip">' . $charm . '</span><span class="chip">leans ' . e($lean) . '</span>';
     $kr = PFB_KIND_TEXT[pfb_kind_of(['class' => $cl], $size)] ?? null;
     $rule = ($kr && !empty(pfb_v1_cfg($size, [], max(1, (int)($c['level'] ?? 1)))['kinds'])) ? '<p class="foerule"><b>' . e($kr[0]) . ':</b> ' . e($kr[1]) . '</p>' : '';
-    return ['img' => $img, 'name' => (string)$c['name'], 'lv' => (int)$c['level'], 'chips' => $chips, 'rule' => $rule, 'tally' => $tally, 'cells' => $cells, 'n' => array_sum($by)];
+    return ['img' => $img, 'name' => (string)$c['name'], 'lv' => (int)$c['level'], 'temper' => pf_foe_temper($size, max(1, (int)$c['level'])), 'chips' => $chips, 'rule' => $rule, 'tally' => $tally, 'cells' => $cells, 'n' => array_sum($by)];
 }
 
 /**
@@ -550,14 +550,15 @@ function pfv_prefight_html(array $u, array $exp, array $c): string
         if ($p['on'] && $p['out'] === '') { $n++; $deck .= pfv_pc($p, $auto ? ['cls' => 'fixed lock', 'a' => 'info', 'd' => pfv_desc($p, 'locked (Auto deck)')] : ['a' => $p['gear'] ? 'info' : 'tog', 'd' => pfv_desc($p, $p['gear'] ? 'gear: change it in the box' : ''), 'x' => ' data-on="1"']); }
         elseif (!$p['gear'] && !$auto) $bench .= pfv_pc($p, ['a' => 'tog', 'd' => pfv_desc($p, $p['out'] !== '' ? 'over the rarity cap' : ''), 'x' => ' data-on="' . ($p['on'] ? '1' : '0') . '"', 'cls' => $p['out'] !== '' ? 'out' : '']);
     }
-    $F = pfv_foe_parts($c, $region);
+    $F = pfv_foe_parts($c, $region, (float)(pf_stage_cfg(pf_stage($u))['foe_x'] ?? 1.0));
     $hp = max(1, (int)$exp['hp']); $mx = max(1, (int)$exp['max_hp']);
     $go = '<div class="actrow pfv-act"><a class="btn ghost" href="' . e(url('puzzlebox.php')) . '">🧩 Box</a><form method="post" class="grow pfv-gof">' . csrf_field() . '<input type="hidden" name="do" value="pfv_go"><button class="btn primary" id="pfv-go">⚔️ Let’s fight</button></form></div>';
     $me = '<div class="pfb2-side pfb2-me"><div class="pfb2-pic">' . gnome_avatar_pals($u, 64) . '</div><div class="pfb2-nm"><small>You</small><b>' . e(gnome_name($u)) . '</b></div>'
         . '<div class="pfb2-meter"><span>Health <b>' . $hp . '/' . $mx . '</b></span><span class="pfb2-bar hp" role="img" aria-label="Health ' . $hp . ' of ' . $mx . '"><i data-w="' . (int)pf_round(100 * $hp / $mx) . '"></i></span></div>'
         . '<p class="pfb2-sub">' . $n . ' piece' . ($n === 1 ? '' : 's') . ' packed' . ($auto ? ' · Auto deck' : '') . '</p></div>';
     $foe = '<div class="pfb2-side pfb2-foe"><div class="pfb2-pic">' . $F['img'] . '</div><div class="pfb2-nm"><small>lv ' . (int)$F['lv'] . '</small><b>' . e($F['name']) . '</b></div>'
-        . '<div class="pfb2-meter"><span>Yield bar <b>empty</b></span><span class="pfb2-bar yd" role="img" aria-label="Yield bar: empty. Hurt and charm fill it"><i data-w="0"></i></span></div>'
+        . (pf5() ? '<div class="pfb2-meter"><span>Temper <b>' . $F['temper'] . '</b></span><span class="pfb2-bar yd" role="img" aria-label="Temper ' . $F['temper'] . '. Hurt and charm both empty it"><i data-w="100"></i></span></div>'
+            : '<div class="pfb2-meter"><span>Yield bar <b>empty</b></span><span class="pfb2-bar yd" role="img" aria-label="Yield bar: empty. Hurt and charm fill it"><i data-w="0"></i></span></div>')
         . '<div class="chips small pfb2-chips">' . $F['chips'] . '</div></div>';
     $vs = '<div class="pfb2-vs">' . $me . '<div class="pfb2-vsmark" aria-hidden="true">VS</div>' . $foe . '</div>';
     $tabs = '<div class="pfb2-tabs" role="tablist" aria-label="Before the fight">'
@@ -578,7 +579,7 @@ function pfv_prefight_html(array $u, array $exp, array $c): string
     // pane 1: its pieces; pane 2: the rules in four lines
     $p1 = '<div class="chips small pfb2-nchips">' . $F['chips'] . '</div><div class="sl">Its pieces <span>each plays up to ' . PFB_FOE_FIRES . ' times</span></div><div class="tally" role="img" aria-label="' . (int)$F['n'] . ' pieces in layers">' . $F['tally'] . '</div><ul class="pcg c5" data-pico="' . e(url('assets/img/pfight/pieces/')) . '">' . $F['cells'] . '</ul>'
         . '<div class="pinfo" id="pfv-cinfo" aria-live="polite"><span>Tap one of its pieces to see what it does.</span></div>';
-    $p2 = '<div class="sl">How the fight works</div><ul class="pfb2-rules"><li>Take turns placing pieces. Edges that fit make a chain, and the chain fires.</li><li>Hurt and charm fill its Yield bar. Full bar wins; more charm than hurt wins it over.</li><li>Its guard soaks your hits first. Weather pieces change what a chain does.</li><li>Your deck is locked once the fight starts.</li></ul>' . $F['rule']
+    $p2 = '<div class="sl">How the fight works</div><ul class="pfb2-rules"><li>Take turns placing pieces. Edges that fit make a chain, and the chain fires.</li><li>' . (pf5() ? 'Hurt and charm both empty its Temper. At 0 you win; more charm than hurt and it is Calmed, which pays better.' : 'Hurt and charm fill its Yield bar. Full bar wins; more charm than hurt wins it over.') . '</li><li>Its guard soaks your hits first. Weather pieces change what a chain does.</li><li>Your deck is locked once the fight starts.</li></ul>' . $F['rule']
         . '<p class="pfb2-more"><button type="button" class="btn ghost" data-pfintro="1">Full guide</button></p>';
     $h = '<div class="box pfv pfb2" id="pfv-pre"><div class="pfb2-in">' . $vs . $tabs
         . '<section class="pfb2-pane pfb2-p0 on" id="pfb2-p0" role="tabpanel" aria-labelledby="pfb2-t0" data-pane="0">' . $p0 . '</section>'
