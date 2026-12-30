@@ -82,3 +82,5 @@ html:has(.mnow), body:has(.mnow) { overflow: hidden; overscroll-behavior: none; 
   dialog.hubpop:has(.r5ways) .pickbox { width: min(740px, 100%); max-width: none; }
   .r5ways:has(> .rmapbox) { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 12px; align-items: start; } .r5ways .rmapbox { position: sticky; top: 0; }
 }
+/* sideways the card's own button already says where the trip goes on: no second strip under the picture */
+@media (orientation: landscape) { body:has(.mbtn--road) .destresume { display: none; } }

@@ -276,7 +276,7 @@ function here_routes_card(array $u, array $node, string $back): string
     }
     usort($rows, fn($a, $b) => [$a[0], $a[1]] <=> [$b[0], $b[1]]);
     $map = here_routes_map($u, $node, array_map(fn($r) => $r[2], $rows));
-    if (rw_on()) return here_routes_rows($map, array_column($rows, 2));
+    if (rw_on()) return here_routes_rows($map, array_column($rows, 2), here_routes_next($u));
     $h = $map . '<p class="muted">Tap a place on the map, or a row. One tap travels.</p><ul class="trows">';
     $first = true;
     foreach ($rows as [, , $i]) {
@@ -287,9 +287,20 @@ function here_routes_card(array $u, array $node, string $back): string
     return $h . '</ul>';
 }
 
-/** The Routes list of the rework: the little map, and beside it a row for each way out. The next leg, or else the first open way, has its button out. */
-function here_routes_rows(string $map, array $ways): string
+/** The road out of here that leads to the next place to mend (0 = none, or the tour points at its own). */
+function here_routes_next(array $u): int
 {
+    $here = q_one('SELECT * FROM locations WHERE id = ?', [(int)$u['location_id']]);
+    if (!$here || (int)($u['tour_step'] ?? 0) || !($code = mend_code((int)$here['region_id']))) return 0;
+    require_once __DIR__ . '/mend_view.php';
+    $next = mend_next_place($u, $code);
+    return $next ? (int)(dest_path((int)$u['id'], (int)$here['id'], (int)$next['id'])[0]['id'] ?? 0) : 0;
+}
+
+/** The Routes list of the rework: the little map, and beside it a row for each way out. The next leg, or else the first open way, has its button out. */
+function here_routes_rows(string $map, array $ways, int $first = 0): string
+{
+    if ($first) usort($ways, fn(array $a, array $b): int => ((int)$b['rid'] === $first) <=> ((int)$a['rid'] === $first));
     $open = array_search(false, array_map(fn(array $i): bool => $i['closed'] || $i['locked'], $ways), true);
     $h = '<div class="r5ways">' . $map . '<ul class="trows">';
     foreach ($ways as $k => $i) {

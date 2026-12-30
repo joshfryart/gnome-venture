@@ -529,7 +529,7 @@ function journey_next_hint(array $u, array $ch, array $st): ?array
             return [preg_replace('/\s*\(.*\)$/', '', (string)$t['label']) . ($goal > 1 ? ' (' . $now . ' of ' . $goal . ' so far)' : '') . '. ' . $how, $t['kind'] === 'grow' ? 'garden.php' : ($t['kind'] === 'friend' ? 'town.php?view=villagers' : 'world.php')];
         }
     }
-    if ($st['complete']) return ['Everything is built. Finish the chapter and read Wren’s letter.', $book];
+    if ($st['complete']) return [rw_on() ? 'A new page to read. Finish the chapter first.' : 'Everything is built. Finish the chapter and read Wren’s letter.', $book];
     if ($stage = $st['next_stage']) {
         $missing = [];
         foreach (journey_need_status($u, (string)$stage['spec']) as [$label, $need, $have]) if ($have < $need) $missing[] = ($need - $have) . ' more ' . $label;

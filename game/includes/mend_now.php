@@ -35,9 +35,9 @@ function mend_now_word(array $m, array $loc): string
     $w = [];
     foreach ($m['steps'] as $k => $s) {
         if ($k === 'home') $w[] = $s['to'] ? 'fetch ' . explode(' ', mend_home($loc)['name'])[0] . ' from ' . $s['to'][2] : ($s['needs'] && !$s['ready'] ? 'look for what ' . explode(' ', mend_home($loc)['name'])[0] . ' misses' : 'bring ' . explode(' ', mend_home($loc)['name'])[0] . ' home');
-        else $w[] = $k === 'clear' ? 'clear the rubble' : ($s['ready'] ? ($k === 'build' ? 'ready to build' : 'ready to stock') : ($k === 'build' ? 'to build' : 'to stock'));
+        else $w[] = $k === 'clear' ? 'clear the rubble' : ($s['ready'] ? ($k === 'build' ? 'ready to build' : 'ready to stock') : ($k === 'build' ? 'build it up' : 'fill the larder'));
     }
-    return ucfirst(implode(', ', $w));
+    return ucfirst(implode(', or ', $w));
 }
 
 /** What is still missing at a place, as small chips: the thing and how many. */

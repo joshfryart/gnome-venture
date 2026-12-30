@@ -889,7 +889,7 @@ function mend_opens(int $uid, array $loc, array $p, string $key): array
 {
     $service = array_search((string)$loc['slug'], R5_SERVICE[$p['code']], true);
     $plain = match (true) {
-        $key === 'clear' => ['scaffolds, and a look under the rubble'],
+        $key === 'clear' => ['the building work'],
         $key === 'build' => [$service ? MEND_SERVICE_LINE[$service] : 'a warm haven and its shop'],
         $key === 'stock' => ['the next crop to grow, with 6 seeds'],
         default => ['a neighbour, back at their own table'],

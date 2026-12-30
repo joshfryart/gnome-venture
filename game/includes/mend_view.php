@@ -296,7 +296,7 @@ function mend_way_to(int $uid, string $slug): ?array
     $name = (string)(array_values(array_filter(TOOL_ITEMS, fn(array $i): bool => $i[0] === $g['tool'] && $i[1] === $need))[0][2] ?? 'better tool');
     if (tool_tier($uid, (string)$g['tool']) < $need) return $c[$slug] = ['line' => 'Needs ' . an($name) . ' from Twigg', 'go' => $twigg('To Twigg’s for ' . an($name))];
     $to = mend_trail_to($uid, array_map('trim', explode(',', (string)$g['landscapes'])));
-    return $c[$slug] = $to ? ['line' => 'Gather it on the walk to ' . $to[1], 'go' => ['world.php?go=' . $to[0], 'Set off to ' . $to[1]]] : null;
+    return $c[$slug] = $to ? ['line' => 'On the walk to ' . $to[1], 'go' => ['world.php?go=' . $to[0], 'Set off to ' . $to[1]]] : null;
 }
 
 /** The needs, each with what is in the satchel and where to get it: where it grows, and who drops it. */
@@ -355,8 +355,15 @@ function mend_btn(string $label, string $cost, string $why = ''): string
 function mend_block_cost(array $u, int $energy): array
 {
     $cost = game_energy_cost($u, $energy); $left = mend_blocks_left((int)$u['id']);
-    $why = $left < 1 ? 'That is all the heavy work a gnome has in a day. Sleep on it.' : ((int)$u['energy'] < $cost ? 'This takes ⚡' . $cost . ' and you have ⚡' . (int)$u['energy'] . '. Eat something, or sleep.' : '');
+    $why = $left < 1 ? 'That is all the heavy work for today. Sleep on it.' : ((int)$u['energy'] < $cost ? 'This takes ⚡' . $cost . ' and you have ⚡' . (int)$u['energy'] . '. Eat something, or sleep.' : '');
     return ['⚡' . $cost . ' · 🕐' . (MEND_MINUTES / 60) . ' h', $why];
+}
+
+/** No more heavy work today, or too tired for it: why, and the way to a bed. '' while the gnome can work. */
+function mend_bed_btn(array $u, int $energy): string
+{
+    [, $why] = mend_block_cost($u, $energy);
+    return $why === '' ? '' : '<p class="ms-why">' . e($why) . '</p><a class="mbtn" href="' . e(url('gnome.php?thing=bed#hp-bed')) . '"><span>Find a bed</span></a>';
 }
 
 /** The way to a place, from anywhere: its card on the map. */
@@ -424,7 +431,9 @@ function mend_sheet_work(array $u, array $loc, array $p, array $s): array
     if ((int)$u['location_id'] !== (int)$loc['id']) return [$body, mend_walk_btn((int)$loc['id'], (string)$loc['name'])];
     $go = $kind === 'calm' && $state === 0 ? 'Face the ' . $s['kind']['foe']['name'] : MEND_VERB[$s['key']];
     if ($short) return [$body, mend_get_btn((int)$u['id'], $s['needs'], 'Then: ' . $cost)];
+    if (($bed = mend_bed_btn($u, $s['energy'])) !== '' && $s['ready']) return ['<h3 class="ms-t">' . e(stop_say($s['title'], $loc, null)) . '</h3>' . mend_needs_html($s['needs'], (int)$u['id']), $bed];
     if (!$sure && !$first) $cost .= ' · ⚡' . MEND_MISS[rw_tier($p['code']) - 1] . ' more if it goes wrong';
+    if (($left = mend_blocks_left((int)$u['id'])) < 3) $cost .= ' · ' . $left . ' left today';
     return [str_replace('name="opt"', 'name="opt" form="' . $form . '"', $body), str_replace('<form ', '<form id="' . $form . '" ', mend_form((int)$loc['id'], 'work', mend_btn($go, $cost, $why)))];
 }
 
@@ -491,8 +500,8 @@ function mend_sheet_great(array $u, array $loc, array $s): array
     } else $body .= '<small>The jar is full</small>';
     $body .= '</div></div>';
     if ($of && $did < $of) {
-        [$cost, $why] = mend_block_cost($u, $s['energy']);
-        return [$body, mend_form($lid, 'work', mend_btn('Put in a go', $cost, $why))];
+        if (($bed = mend_bed_btn($u, $s['energy'])) !== '') return [$body, $bed];
+        return [$body, mend_form($lid, 'work', mend_btn('Put in a go', mend_block_cost($u, $s['energy'])[0] . ' · ' . mend_blocks_left((int)$u['id']) . ' left today'))];
     }
     $jar = $can < 1 ? '<p class="ms-why">Now the jar: ' . money($left) . ' to go.</p><a class="mbtn mbtn--road" href="' . e(url('world.php?tab=markets')) . '"><span>Sell something</span></a>'
         : mend_form($lid, 'jar', mend_btn($can === $left ? 'Fill the jar' : 'Put in ' . number_format($put = min($can, max(20, (int)(round($price / 20) * 10)))), $can === $left ? money($left) : money($left) . ' to go'), $can === $left ? $left : $put);
@@ -569,14 +578,22 @@ function mend_card_place(array $u, array $node, array $p, string $guests): strin
     return mend_card_wrap((string)$node['name'], $word, $body, '<a class="mbtn" id="mendopen" href="' . e(url('here.php?mend=1')) . '"><span>' . e($verb) . '</span></a>', $guests);
 }
 
-/** "On to Honeybrook": where the gnome is headed, or else the next place to mend. A neighbour opens the ways out, a place further off its way on the map. */
-function mend_routes_btn(int $uid, string $code): string
+/** Where to go from here: the trip's own end, else the open Great Repair, else the next place that wants mending. null when all is done. */
+function mend_next_place(array $u, string $code): ?array
 {
     require_once __DIR__ . '/destination.php';
-    $u = q_one('SELECT * FROM users WHERE id = ?', [$uid]);
+    $uid = (int)$u['id'];
     $next = dest_status($u)[0] ?? null;
     if (!$next && mend_great_open($uid, $code) && !mend_lamp_lit($uid, $code)) $next = q_one('SELECT * FROM locations WHERE slug = ?', [mend_great_lm($code)['loc_slug'] ?? '']);
     if (!$next) foreach (mend_places_of($code) as $l) if ((int)$l['id'] !== (int)$u['location_id'] && count(mend_done($uid, $l, mend_place($l))) < mend_place($l)['steps']) { $next = $l; break; }
+    return $next ?: null;
+}
+
+/** "On to Honeybrook": where the gnome is headed, or else the next place to mend. A neighbour opens the ways out, a place further off its way on the map. */
+function mend_routes_btn(int $uid, string $code): string
+{
+    $u = q_one('SELECT * FROM users WHERE id = ?', [$uid]);
+    $next = mend_next_place($u, $code);
     $far = $next && !(int)($u['tour_step'] ?? 0) && (int)$next['id'] !== (int)$u['location_id'] && !isset(dest_edges($uid, (int)$u['location_id'])[(int)$next['id']]);
     return '<a class="mbtn mbtn--road" href="' . e(url($far ? 'world.php?go=' . (int)$next['id'] : 'here.php?o=routes')) . '"' . ($far ? '' : ' data-pop="hubpop-routes"') . '><span>' . e($next ? 'On to ' . $next['name'] : 'Set off') . '</span></a>';
 }
