@@ -60,7 +60,7 @@ body.dock-side .dockroot .dockfb { display: none !important; }
 .dockroot.dk-side .dk-pc.dk-plate progress { height: 6px; width: auto; margin: 0 6px 1px; flex: none; }
 .dockroot.dk-side .dk-pc.dk-plate svg.dk-dial, .dockroot.dk-side .dk-plate img.dk-pt { width: 12px; height: 12px; }
 .dockroot.dk-side .dk-plate .dk-tag { font-size: 12px; background: none; border: 0; padding: 0; color: #ffcf6a; }
-.dockroot.dk-side .dk-plate .dk-badge { top: -2px; right: auto; left: -3px; }   /* over the bolt, never over the number */
+.dockroot.dk-side .dk-plate .dk-badge { top: -2px; right: auto; left: -3px; width: max-content; }   /* over the bolt, never over the number */
 
 /* a very low window: smaller pictures so the names fit */
 .dockroot.dk-side.dk-low .dock .dk-pc .dk-in { padding-top: 3px; }

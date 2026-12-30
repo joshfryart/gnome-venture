@@ -130,3 +130,5 @@ body.game .pztier :is(img, svg, .ico, .emo) { display: none; }
 body.game .gx-note:not(#_) { min-width: 42px; min-height: 42px; }
 @media (orientation: landscape) and (max-width: 780px) { body.game .w5-sign .tr5-chips { gap: 2px 8px; font-size: 12px; } body.game .w5-sign .tr5-chips span { font-size: 12px; } }
 @media (orientation: landscape) and (max-width: 780px) { body.game .tr5 .w5-sign { gap: 4px; padding-inline: 5px 18px; } }
+@media (orientation: portrait) and (max-width: 599px) { body:has(.dockroot.dk-has) :is(.hstabs, .f5tabs) { padding-right: 56px !important; } }   /* the bell sits there */
+@media (max-width: 400px) { main nav.tabs.hstabs.hs4 { grid-template-columns: repeat(4, auto); gap: 4px; } main nav.tabs.hstabs.hs4 a { font-size: 13px; min-width: 0; } }
