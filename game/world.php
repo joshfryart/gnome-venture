@@ -55,11 +55,12 @@ function world5_bar_html(array $u, array $node): string
     if (can_wander_from((int)$node['id']) && ts($u['community_shift_until'] ?? null) <= time()) $o .= '<form method="post" action="' . e(url('adventure.php')) . '">' . csrf_field() . '<input type="hidden" name="do" value="explore"><button class="btn"><i>🌿</i>Wander</button></form>';
     $o .= $tile('world.php?tab=gather', '🧺', 'Gather') . $tile('world.php?tab=markets', '🏪', 'Shops');
     $letter = letters_box($u);
-    if ($letter !== '' && !str_contains($letter, 'letter-find')) $o .= $tile('letters.php', '📬', 'Letter');
+    if (str_contains($letter, 'letter-find')) $o .= '<form method="post" action="' . e(url('letters.php')) . '">' . csrf_field() . '<input type="hidden" name="do" value="look"><button class="btn gold"><i>📬</i>Lift the stone</button></form>';
+    elseif ($letter !== '') $o .= $tile('letters.php', '📬', 'Letter');
     $ds = dest_status($u);
     return '<div class="w5-bar"><p class="w5-you">🎩 <a href="' . e(url('here.php')) . '">' . e((string)$node['name']) . '</a>'
         . ($ds ? ' <a class="w5-dest" href="' . e(url('world.php?go=' . (int)$ds[0]['id'])) . '">🏁 ' . e(dest_name((int)$u['id'], $ds[0])) . '</a>' : '') . '</p>'
-        . (str_contains($letter, 'letter-find') ? $letter : '') . '<div class="tr5-acts">' . $o . '</div></div>';
+        . '<div class="tr5-acts">' . $o . '</div></div>';
 }
 
 /** The card of one region: its lamp in the ring of what is mended, its places with their steps, one main button. */
@@ -72,7 +73,7 @@ function world5_card_html(array $u, array $node, int $rid, bool $onMap): string
     $here = (int)($node['region_id'] ?? 0) === $rid;
     $ring = '<svg class="w5-ring" viewBox="-26 -26 52 52" role="img" aria-label="' . $m['pct'] . '% mended"><circle r="21" fill="#1d130a" stroke="#4a3018" stroke-width="6"/>'
         . ($m['pct'] > 0 ? '<circle r="21" fill="none" stroke="#a8dc5f" stroke-width="6" pathLength="100" stroke-dasharray="' . $m['pct'] . ' 100" transform="rotate(-90)"/>' : '') . map2_lamp_shape($m['lit']) . '</svg>';
-    $h = '<header class="tr5-sign w5-sign">' . $ring . '<div><h1>' . e((string)$reg['gnomish_name']) . '</h1><p class="tr5-chips"><span>Folk here are about level ' . (R5_FLOOR[(string)$reg['code']] ?? 1) . '</span>'
+    $h = '<header class="tr5-sign w5-sign">' . $ring . '<div><h1>' . e((string)$reg['gnomish_name']) . '</h1><p class="tr5-chips"><span>Folk about level ' . (R5_FLOOR[(string)$reg['code']] ?? 1) . '</span>'
         . ($m['open'] ? '<span>' . $m['pct'] . '% mended</span>' : '') . '</p></div></header>';
     $shut = region_closed($u, $rid);
     if (!$m['open'] || $shut) {

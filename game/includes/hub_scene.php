@@ -84,8 +84,9 @@ function hub_sprite(array $s, array $L): string
     if (!empty($s['quest'])) $g .= '<text class="mark" x="' . ($x - intdiv($w, 3)) . '" y="' . ($y - $h + 8) . '" font-size="12" aria-hidden="true">❗</text>';
     if (($s['mark'] ?? '') !== '') $g .= '<text class="mark" x="' . ($x + intdiv($w, 3)) . '" y="' . ($y - $h + 8) . '" font-size="12" aria-hidden="true">' . e((string)$s['mark']) . '</text>';
     $hit = '<rect class="hit" x="' . ($x - max(22, intdiv($w, 2))) . '" y="' . ($y - max(44, $h)) . '" width="' . (2 * max(22, intdiv($w, 2))) . '" height="' . max(44, $h) . '"/>';
-    if ($href === '') return '<g class="hsp" data-z="' . $p['z'] . '">' . $g . '</g>';
-    return '<a class="hsp" id="sp-' . $id . '" href="' . e($href) . '" aria-label="' . e($name) . '"' . (($s['card'] ?? '') !== '' ? ' data-pop="hubpop-' . $id . '" aria-haspopup="dialog"' : '') . '><title>' . e($name) . '</title>' . $hit . $g . '</a>';
+    $cls = 'hsp' . (($s['cls'] ?? '') !== '' ? ' ' . e((string)$s['cls']) : '');
+    if ($href === '') return '<g class="' . $cls . '" data-z="' . $p['z'] . '">' . $g . '</g>';
+    return '<a class="' . $cls . '" id="sp-' . $id . '" href="' . e($href) . '" aria-label="' . e($name) . '"' . (($s['card'] ?? '') !== '' ? ' data-pop="hubpop-' . $id . '" aria-haspopup="dialog"' : '') . '><title>' . e($name) . '</title>' . $hit . $g . '</a>';
 }
 
 /**
@@ -330,7 +331,7 @@ function hub_street(array $sprites): string
         $w = (int)($s['w'] ?? 64); $h = (int)($s['h'] ?? 96);
         $fw = (int)($s['fw'] ?? $w); $fh = (int)($s['fh'] ?? $h);
         $img = ((string)($s['src'] ?? '') !== '') ? '<svg class="stp" viewBox="0 0 ' . $fw . ' ' . $fh . '" width="' . $w . '" height="' . $h . '" aria-hidden="true" overflow="hidden"><image href="' . e((string)$s['src']) . '" x="0" y="0" width="' . ($fw * max(1, (int)($s['frames'] ?? 1))) . '" height="' . $fh . '" image-rendering="pixelated"/></svg>' : '<span class="stp stemo" aria-hidden="true">' . e((string)($s['emoji'] ?? '🙂')) . '</span>';
-        $o .= '<li><a class="hubst' . (!empty($s['quest']) ? ' hasq' : '') . '" id="sp-' . $id . '" href="' . e((string)$s['href']) . '"' . (($s['card'] ?? '') !== '' ? ' data-pop="hubpop-' . $id . '" aria-haspopup="dialog"' : '') . '>' . (!empty($s['quest']) ? '<span class="stq" title="Has a request you can hand in" aria-label="Has a request you can hand in">!</span>' : '') . $img . '<span class="stn">' . e(hub_pill_text((string)($s['name'] ?? ''))) . ((string)($s['mark'] ?? '') !== '' ? ' ' . e((string)$s['mark']) : '') . '</span></a></li>';
+        $o .= '<li><a class="hubst' . (!empty($s['quest']) ? ' hasq' : '') . (($s['cls'] ?? '') !== '' ? ' ' . e((string)$s['cls']) : '') . '" id="sp-' . $id . '" href="' . e((string)$s['href']) . '"' . (($s['card'] ?? '') !== '' ? ' data-pop="hubpop-' . $id . '" aria-haspopup="dialog"' : '') . '>' . (!empty($s['quest']) ? '<span class="stq" title="Has a request you can hand in" aria-label="Has a request you can hand in">!</span>' : '') . $img . '<span class="stn">' . e(hub_pill_text((string)($s['name'] ?? ''))) . ((string)($s['mark'] ?? '') !== '' ? ' ' . e((string)$s['mark']) : '') . '</span></a></li>';
     }
     return $o === '' ? '' : '<ul class="hubstreet" aria-label="People here">' . $o . '</ul>';
 }

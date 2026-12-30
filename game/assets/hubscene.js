@@ -63,6 +63,11 @@
     try { d.removeAttribute('open'); d.showModal(); } catch (e) { d.setAttribute('open', ''); }
   }
   document.addEventListener('DOMContentLoaded', sgPromote);
+  /* the rework's Here page: a card that arrives open (here.php?o=...) would lie half under the card beside the picture, so it opens as a real pop-up */
+  document.addEventListener('DOMContentLoaded', function () {
+    var d = document.querySelector('.heremend dialog.hubpop[open]');
+    if (d && d.showModal && !d.matches(':modal') && !document.querySelector('dialog:modal')) { d.removeAttribute('open'); d.showModal(); lazyLoad(d); }
+  });
   document.addEventListener('gv:swapped', sgPromote);
   document.addEventListener('gv:walked', sgPromote);
   /* The encounter on a Trail walk is a popover that cannot be dismissed until it is settled: open it as a real modal on load and after an in-place page swap. */

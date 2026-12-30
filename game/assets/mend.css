@@ -221,3 +221,11 @@ body.dock-side dialog.mendfx:modal { left: 0; width: 100vw; max-width: none; }
 @media (prefers-reduced-motion: reduce) {
   .mendfx *, .mendfx.is-new .mf-new, .mlan *, .mglow, .mbulb-g { animation: none !important; transition: none !important; } .mr-list li { opacity: 1; } .mf-cam { transform: none; }
 }
+
+/* folk in the picture: grey until their place is on the mend (folk_state) */
+:is(.hsp, .hubst).fst-0 :is(.pix, .stp), :is(.hsp, .hubst).fst-1 :is(.pix, .stp) { filter: grayscale(.7) brightness(.9); }
+/* the story's button on the card; the ring makes room for a guest on a low screen */
+.mc-foot form { margin: 0; } .mc-foot .btn.jhere { display: block; width: 100%; min-height: 46px; margin: 0; padding: 5px 12px; font: inherit; font-weight: 800; font-size: 16px; border: 2px solid #5a3208; border-radius: 10px; background: linear-gradient(#ffd878, #f0a92b); color: #2f1a06; box-shadow: inset 0 2px 0 #ffe9ad, 0 3px 0 #5a3208; text-shadow: none; }
+@media (orientation: landscape) and (max-height: 430px) { .mcard:has(.mguest) .mregion { display: none; } }
+/* what a Build opened, first in the line under the picture */
+.heremend .hubst.svc { background: #6d4a22; box-shadow: inset 0 0 0 2px #e2a81e; border-radius: 6px; }

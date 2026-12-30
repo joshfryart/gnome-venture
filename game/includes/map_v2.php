@@ -418,7 +418,7 @@ function map2_region_state(array $u, array $reg): array
     $open = $rw ? mend_region_open($uid, $code) : can_fast_travel($u, $rid) || in_array($rid, visited_regions($uid), true);
     $lit = $rw && mend_lamp_lit($uid, $code);
     $pct = $rw ? max(0, min(100, mend_region_pct($uid, $code))) : 0;
-    $line = 'Level ' . map2_level_words($reg);
+    $line = rw_on() ? 'About level ' . (R5_FLOOR[$code] ?? 1) : 'Level ' . map2_level_words($reg);
     if ($lit) $line = 'Lamp lit · ' . $pct . '% mended';
     elseif ($pct > 0) $line .= ' · ' . $pct . '% mended';
     return ['open' => $open, 'lit' => $lit, 'pct' => $pct, 'line' => $line];

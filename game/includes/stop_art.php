@@ -282,10 +282,23 @@ function stop_art_tag_html(int $uid, array $loc): string
 {
     if (!stop_art_on() || !in_array((string)($loc['kind'] ?? ''), ['village', 'haven'], true)) return '';
     $st = stop_art_state($uid, $loc);
-    return '<span class="sart-tag sart-tag-' . $st . '">' . e(trim(($st === 'unknown' ? '❔' : stop_art_steps()[$st][0]) . ' ' . stop_art_word($st))) . '</span>';
+    return '<span class="sart-tag sart-tag-' . $st . '">' . e(trim(($st === 'unknown' ? '❔' : stop_art_steps()[$st][0]) . ' ' . stop_art_word_at($uid, $loc, $st))) . '</span>';
 }
 
 // ---------------------------------------------------------------- the banner and the caption
+
+/** Mending: are all the steps of this place done? (true for a place without steps) */
+function stop_art_all_done(int $uid, array $node): bool
+{
+    $p = mend_place($node);
+    return !$p || count(mend_done($uid, $node, $p)) >= $p['steps'];
+}
+
+/** The word for how a place stands: like stop_art_word(), but "Mended" only when nothing is left to do. */
+function stop_art_word_at(int $uid, array $node, string $st): string
+{
+    return mend_on() && $st === 'fixed' && !stop_art_all_done($uid, $node) ? stop_art_word('work') : stop_art_word($st);
+}
 
 /** The stop's state array for town_state_banner_html: the ladder, what the Larder and Cheer latches add, the next step with the real Repairs numbers. */
 function stop_art_info(int $uid, array $node): array
@@ -309,6 +322,7 @@ function stop_art_info(int $uid, array $node): array
     else $next = 'Raise Repairs to ' . STOP_ART_WORK_AT . ' to get the scaffolding up (Repairs ' . $rep . ' of ' . STOP_ART_WORK_AT . ').';
     $steps = [];
     foreach (stop_art_steps() as $k => [$i, $w]) $steps[$k] = [$i, $w];
+    $steps[$st][1] = stop_art_word_at($uid, $node, $st);   // the picture stands from the Build on; the word waits for the last step
     return ['key' => $st, 'steps' => $steps, 'kicker' => 'Stop state', 'means' => $means, 'next' => $next];
 }
 
@@ -332,7 +346,7 @@ function stop_art_mend_card(int $uid, array $node): string
     $pips = '';
     for ($i = 1; $i <= ($m['of'] ?? 0); $i++) $pips .= '<i class="' . ($i <= $m['done'] ? 'on' : ($i === $m['done'] + 1 ? 'now' : '')) . '"></i>';
     $h = '<div class="sart-cap sartcard sart-cap-' . $st . '" data-sart-lid="' . (int)$node['id'] . '" data-sart-now="' . ($m['done'] ?? 0) . '" data-sart-max="' . ($m['of'] ?? 0) . '" data-sart-state="' . $st . '">'
-        . '<p class="sartc-top"><b class="sartc-word">' . stop_art_steps()[$st][0] . ' ' . e(stop_art_word($st)) . '</b>'
+        . '<p class="sartc-top"><b class="sartc-word">' . stop_art_steps()[$st][0] . ' ' . e(stop_art_word_at($uid, $node, $st)) . '</b>'
         . ($m ? ' <span class="sartc-num">' . ($m['finished'] ? 'all ' . $m['of'] . ' steps done' : 'Step ' . ($m['done'] + 1) . ' of ' . $m['of']) . '</span> <span class="jobp-pips" aria-hidden="true">' . $pips . '</span>' : '') . '</p>';
     $rid = (int)($node['region_id'] ?? 0);
     if (setting('area_rebuild_on') === '1' && rb_fn('area_rebuild', 'area_rb_row_html') && ($rb = area_rb_row_html($uid, $rid)) !== '') $h .= '<div class="sartc-rb">' . $rb . '</div>';
@@ -415,7 +429,7 @@ function stop_art_card_html(int $uid, array $node, array $layers = []): string
     [$now, $max, $lab, $mark] = stop_art_card_nums($uid, $node, $st);
     $num = $max > 0 ? $lab . ' ' . $now . ' of ' . $max : '';
     $h = '<div class="sart-cap sartcard sart-cap-' . $st . '" data-sart-lid="' . $lid . '" data-sart-now="' . $now . '" data-sart-max="' . $max . '" data-sart-state="' . $st . '">'
-        . '<p class="sartc-top"><b class="sartc-word">' . stop_art_steps()[$st][0] . ' ' . e(stop_art_word($st)) . '</b>'
+        . '<p class="sartc-top"><b class="sartc-word">' . stop_art_steps()[$st][0] . ' ' . e(stop_art_word_at($uid, $node, $st)) . '</b>'
         . ($num !== '' ? ' <span class="sartc-num">' . e($num) . '</span>' : '') . '</p>';
     if ($max > 0) {
         $h .= '<div class="sartc-bar" role="progressbar" aria-label="' . e($haven ? 'Repair stages' : 'Repairs') . '" aria-valuemin="0" aria-valuemax="' . $max . '" aria-valuenow="' . $now . '" aria-valuetext="' . e(!empty($gate[2]) ? $now . ' of ' . $max . ', held until the crate is handed in' : $num . ': ' . stop_art_word($st)) . '">'

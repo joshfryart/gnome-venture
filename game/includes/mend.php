@@ -1104,6 +1104,7 @@ function mend_find(int $uid, array $loc, array $p): array
     if ($kind === 'page' && preg_match('/^letter-(\d+)-([ab])$/', $slug, $m)) {
         $out['letter'] = mend_letter_add($uid, (int)$m[1], $m[2]);
         $out['lines'][] = ($out['letter']['whole'] ? '📜 The two halves fit: “' : '📜 It says: “') . $out['letter']['text'] . '”';
+        if (!$out['letter']['whole'] && ($far = mend_letter_far($p['code'], (int)$m[1], $m[2] === 'a' ? 'b' : 'a')) !== '') $out['lines'][] = $far;
         return $out;
     }
     if ($kind === 'polish' && mend_polish($uid, (string)$loc['slug'])) { $out['lines'][] = '✨ You found a polish. Use it at the piece stall.'; return $out; }
@@ -1130,6 +1131,16 @@ function mend_letter_add(int $uid, int $n, string $half): array
 {
     stop_prog_set($uid, 0, 'mend:letter:' . $n, stop_prog_get($uid, 0, 'mend:letter:' . $n)[0] | ($half === 'a' ? 1 : 2));
     return mend_letters($uid)[$n];
+}
+
+/** Where the other half of a letter lies when that is not in this region: a promise that takes the whole game to keep. */
+function mend_letter_far(string $code, int $n, string $half): string
+{
+    foreach (mend_rows('mend_finds.txt') as $slug => $f) {
+        if ($f[1] !== "page:letter-$n-$half" || !($to = mend_place(q_one('SELECT * FROM locations WHERE slug = ?', [$slug]) ?: [])) || $to['code'] === $code) continue;
+        return '📜 The other half is far ' . (rw_tier($to['code']) > rw_tier($code) ? 'south' : 'north') . '.';
+    }
+    return '';
 }
 
 /** The letters from before the Shrug that the gnome has: number => ['a' => bool, 'b' => bool, 'whole' => bool, 'text']. One half shows its torn edge as dots. */
