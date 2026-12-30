@@ -236,8 +236,44 @@ function mend_form(int $lid, string $act, string $inner, int $opt = 0, string $c
         . ($opt ? '<input type="hidden" name="opt" value="' . $opt . '">' : '') . $inner . '</form>';
 }
 
-/** The needs, each with what is in the satchel and where to get it. */
-function mend_needs_html(array $needs): string
+/** Where a creature (its row) walks in a region: ["Acornby way", the place's id], or ["forest roads", 0]. */
+function mend_creature_way(int $uid, array $c, string $code): array
+{
+    $lands = array_map('trim', explode(',', (string)$c['landscapes']));
+    $at = [];
+    foreach (q("SELECT l.* FROM locations l JOIN regions g ON g.id = l.region_id WHERE g.code = ? AND l.kind IN ('village', 'haven')", [$code])->fetchAll() as $l) {
+        $d = (int)$c['level'] - rw_place_level((int)$l['id']);   // pick_creature_region(): at the most 6 below the road and 2 above it, and the nearer the more often
+        if ($d < -6 || $d > 2 || (!in_array('any', $lands, true) && !in_array((string)$l['landscape'], $lands, true))) continue;
+        $at[] = [place_known($uid, $l) ? 0 : 1, abs($d), (string)$l['name'], (int)$l['id']];
+    }
+    sort($at);
+    return $at ? [$at[0][2] . ' way', $at[0][3]] : [($lands[0] === 'any' ? 'any road' : str_replace('_', ' ', $lands[0]) . ' roads'), 0];
+}
+
+/**
+ * Who drops this thing and where they walk: "Beaver Foreman, Acornby way"; '' when no creature of an open region does. Of several the one nearest
+ * to the gnome's own level; the place is one of its region whose roads suit it, a place already known first.
+ */
+function mend_drop_line(int $uid, string $slug): string
+{
+    static $c = [];
+    if (isset($c[$slug])) return $c[$slug];
+    $id = item_id_by_slug($slug);
+    if (!$id) return $c[$slug] = '';
+    require_once __DIR__ . '/pfdeck.php';
+    $lv = (int)q_val('SELECT level FROM users WHERE id = ?', [$uid]);
+    $best = null;
+    foreach (q("SELECT c.name, c.slug, c.level, c.landscapes FROM creature_drops d JOIN creatures c ON c.id = d.creature_id WHERE d.item_id = ? AND c.active = 1 AND c.size <> 'boss' ORDER BY c.level", [$id])->fetchAll() as $r) {
+        $code = (string)(pfd_roster()[$r['slug']]['region'] ?? '');
+        if (!in_array($code, R5, true) || !mend_region_open($uid, $code)) continue;
+        if (!$best || abs((int)$r['level'] - $lv) < abs((int)$best['level'] - $lv)) $best = $r + ['code' => $code];
+    }
+    if (!$best) return $c[$slug] = '';
+    return $c[$slug] = $best['name'] . ', ' . mend_creature_way($uid, $best, $best['code'])[0];
+}
+
+/** The needs, each with what is in the satchel and where to get it: where it grows, and who drops it. */
+function mend_needs_html(array $needs, int $uid = 0): string
 {
     require_once __DIR__ . '/items.php';
     $h = '';
@@ -245,7 +281,7 @@ function mend_needs_html(array $needs): string
         $it = q_one('SELECT * FROM items WHERE slug = ?', [$slug]);
         $ok = $have >= $n;
         $h .= '<li class="' . ($ok ? 'ok' : 'short') . '"><span class="mn-i">' . ($it ? item_icon($it, 'md') : '<span class="mu-e">' . (['meal' => '🍲', 'built' => '🧱', 'deco' => '🪴'][$slug] ?? '✨') . '</span>') . '</span>'
-            . '<span class="mn-t"><b>' . e($it ? (string)$it['name'] : ucfirst(mend_need_name($slug))) . '</b><small>' . ($ok ? 'In your satchel' : e(ucfirst($where))) . '</small></span>'
+            . '<span class="mn-t"><b>' . e($it ? (string)$it['name'] : ucfirst(mend_need_name($slug))) . '</b><small>' . ($ok ? 'In your satchel' : e(ucfirst($where)) . ($uid && $it && ($by = mend_drop_line($uid, $slug)) !== '' ? '<br>Or ' . e($by) : '')) . '</small></span>'
             . '<b class="mn-n">' . ($ok ? '✔ ' : '') . min($have, 999) . '/' . $n . '</b></li>';
     }
     return $h === '' ? '' : '<ul class="mneeds">' . $h . '</ul>';
@@ -263,7 +299,8 @@ function mend_sheet_html(array $u, array $loc): string
     $h = '<div class="ms-pic">' . mend_pic_svg($uid, $loc, $p) . '<div class="ms-plank"><b>' . e((string)$loc['name']) . '</b></div></div>'
         . '<div class="ms-panel"><header class="ms-head">' . mend_lanterns($m, $p) . '<button type="button" class="ms-x" data-mend-close aria-label="Close">✕</button></header>';
     $say = mend_say_html(mend_speaker($uid, $loc, $p, $m));
-    if (!$m['steps']) return $h . '<div class="ms-body">' . $say . '<p class="mnote">' . e($m['finished'] ? $loc['name'] . ' is mended, for good.' : $m['why']) . '</p></div></div>';
+    if (!$m['steps']) return $h . '<div class="ms-step"><div class="ms-body">' . $say . '<p class="mnote">' . e($m['finished'] ? $loc['name'] . ' is mended, for good.' : $m['why']) . '</p>' . mend_ring_row($uid, $p['code']) . '</div>'
+        . '<div class="ms-foot"><a class="mbtn mbtn--road" href="' . e(url('mending.php')) . '"><span>What else needs mending</span></a></div></div></div>';
     $many = count($m['steps']) > 1;
     $sel = $many ? (string)$m['next']['key'] : '';
     if ($many && isset($m['steps']['home']) && (int)$u['location_id'] !== (int)$loc['id']) $sel = 'home';   // seen from where somebody waits
@@ -294,6 +331,52 @@ function mend_block_cost(array $u, int $energy): array
     return ['⚡' . $cost . ' · 🕐' . (MEND_MINUTES / 60) . ' h', $why];
 }
 
+/** The way to a place, from anywhere: its card on the map. */
+function mend_walk_btn(int $lid, string $name): string
+{
+    return '<a class="mbtn mbtn--road" href="' . e(url('world.php?go=' . $lid)) . '"><span>Walk to ' . e($name) . '</span></a>';
+}
+
+/** Something is missing: the button that goes and gets it ($needs = rows of a step), with what the step itself costs above it. */
+function mend_get_btn(array $needs, string $why): string
+{
+    require_once __DIR__ . '/here_schema.php';
+    $go = ['here.php?o=routes', 'Go and look for it'];
+    foreach ($needs as [$slug, $n, $have, $where]) {
+        if ($have >= $n) continue;
+        $go = match (true) {
+            str_starts_with($where, 'grow') => [url('garden.php'), 'To the garden'],
+            str_starts_with($where, 'cook') => [craft_url('cooking'), 'To the kitchen'],
+            str_starts_with($where, 'craft') => [url('workshop.php'), 'To the workshop'],
+            str_starts_with($where, 'look in') => [url('world.php?tab=markets'), 'To the shops'],
+            default => [url('here.php?o=routes'), 'Set off to find it'],
+        };
+        break;
+    }
+    return ($why !== '' ? '<p class="ms-why">' . $why . '</p>' : '') . '<a class="mbtn mbtn--road" href="' . e($go[0]) . '"' . (str_contains($go[0], 'o=routes') ? ' data-mend-routes' : '') . '><span>' . e($go[1]) . '</span></a>';
+}
+
+/** What is special about this step: who or what is in the way, and the region's rule. */
+function mend_kind_note(array $s): string
+{
+    $l = array_values(array_filter(array_merge([(string)$s['line'], (string)($s['note'] ?? '')], $s['notes'])));
+    return $l ? '<p class="mnote mkind">' . e(implode(' ', $l)) . '</p>' : '';
+}
+
+/** Ways to go about it, side by side; a single one is a plain row. $sure = nothing can go wrong, $first = the first one is no throw. */
+function mend_ways_html(array $ways, int $best, bool $sure = false, bool $first = false): string
+{
+    if (count($ways) === 1 && $first) return '';   // the button says it
+    $h = '';
+    foreach ($ways as $i => [$stat, $label, $pct, $extra]) {
+        $st = GNOME_STATS[$stat] ?? [$stat, '🎲'];
+        $plain = $sure || ($first && $i === 0);
+        $h .= '<label class="mway"><input type="radio" class="vh" name="opt" value="' . $i . '"' . ($i === $best ? ' checked' : '') . '><span class="mway-i" aria-hidden="true">' . e((string)$st[1]) . '</span><span class="mway-t"><b>' . e($label) . '</b></span>'
+            . ($plain ? '' : '<small>' . e((string)$st[0]) . ' <b class="mway-p">' . $pct . '%</b></small>') . ($extra !== '' ? '<small class="mway-x">' . e($extra) . '</small>' : '') . '</label>';
+    }
+    return '<div class="mways' . (count($ways) === 1 ? ' is-one' : (count($ways) === 4 ? ' is-four' : '')) . '" role="radiogroup" aria-label="How will you go about it?">' . $h . '</div>';
+}
+
 /** Clear and Build: what goes in, and three ways to go about it. */
 function mend_sheet_work(array $u, array $loc, array $p, array $s): array
 {
@@ -303,20 +386,23 @@ function mend_sheet_work(array $u, array $loc, array $p, array $s): array
     if (!$s['ready']) $why = (int)$u['coins'] < $s['petals'] && !array_filter($s['needs'], fn(array $n): bool => $n[2] < $n[1]) ? 'It costs ' . money($s['petals']) . '. You have ' . money((int)$u['coins']) . '.' : 'Some of it is still missing.';
     $best = 0;
     foreach ($s['ways'] as $i => $w) if ($w[2] > $s['ways'][$best][2]) $best = $i;
-    $ways = '';
-    foreach ($s['ways'] as $i => [$stat, $label, $pct]) {
-        $st = GNOME_STATS[$stat] ?? [$stat, '🎲'];
-        $ways .= '<label class="mway"><input type="radio" class="vh" name="opt" value="' . $i . '"' . ($i === $best ? ' checked' : '') . '><span class="mway-i" aria-hidden="true">' . e((string)$st[1]) . '</span><span class="mway-t"><b>' . e($label) . '</b></span><small>' . e((string)$st[0]) . ($sure ? '' : ' <b class="mway-p">' . $pct . '%</b>') . '</small></label>';
-    }
-    $body = '<h3 class="ms-t">' . e(stop_say($s['title'], $loc, null)) . '</h3>' . ($s['key'] === 'build' && !$s['needs'] && !$s['petals'] ? '<p class="mnote">Everything is here already. Wren paid.</p>' : '') . mend_needs_html($s['needs']) . ($s['ready'] ? '<div class="mways" role="radiogroup" aria-label="How will you go about it?">' . $ways . '</div>' : '');
+    $kind = $s['kind']['kind']; $state = $s['kind']['state'];
+    $first = in_array($kind, ['calm', 'barrel'], true) && $state !== MEND_LOST;   // the first way is a fight, a puzzle, or the way they left open: no throw
+    $body = '<h3 class="ms-t">' . e(stop_say($s['title'], $loc, null)) . '</h3>' . ($s['key'] === 'build' && !$s['needs'] && !$s['petals'] ? '<p class="mnote">Everything is here already. Wren paid.</p>' : '') . mend_kind_note($s) . mend_needs_html($s['needs'], (int)$u['id']) . ($s['ready'] ? mend_ways_html($s['ways'], $best, $sure, $first) : '');
     $form = 'mf-' . $s['key'];
-    return [str_replace('name="opt"', 'name="opt" form="' . $form . '"', $body), str_replace('<form ', '<form id="' . $form . '" ', mend_form((int)$loc['id'], 'work', mend_btn(MEND_VERB[$s['key']], $cost, $why)))];
+    $short = (bool)array_filter($s['needs'], fn(array $n): bool => $n[2] < $n[1]);
+    if ((int)$u['location_id'] !== (int)$loc['id']) return [$body, mend_walk_btn((int)$loc['id'], (string)$loc['name'])];
+    $go = $kind === 'calm' && $state === 0 ? 'Face the ' . $s['kind']['foe']['name'] : MEND_VERB[$s['key']];
+    if ($short) return [$body, mend_get_btn($s['needs'], 'Then: ' . $cost)];
+    return [str_replace('name="opt"', 'name="opt" form="' . $form . '"', $body), str_replace('<form ', '<form id="' . $form . '" ', mend_form((int)$loc['id'], 'work', mend_btn($go, $cost, $why)))];
 }
 
 function mend_sheet_stock(array $u, array $loc, array $s): array
 {
     $here = (int)$u['location_id'] === (int)$loc['id'];
-    return [mend_needs_html($s['needs']), mend_form((int)$loc['id'], 'bring', mend_btn('Hand it over', '', !$here ? 'You need to be at ' . $loc['name'] . '.' : ($s['ready'] ? '' : 'Not all of it is in your satchel yet.')), 3)];
+    if (!$here) return [mend_kind_note($s) . mend_needs_html($s['needs'], (int)$u['id']), mend_walk_btn((int)$loc['id'], (string)$loc['name'])];
+    if (!$s['ready']) return [mend_kind_note($s) . mend_needs_html($s['needs'], (int)$u['id']), mend_get_btn($s['needs'], '')];
+    return [mend_kind_note($s) . mend_needs_html($s['needs'], (int)$u['id']), mend_form((int)$loc['id'], 'bring', mend_btn('Hand it over', ''), 3)];
 }
 
 /** Bring them home: who, where they are, what they would like. */
@@ -326,13 +412,23 @@ function mend_sheet_home(array $u, array $loc, array $s): array
     $at = $s['to'][0] ?? $lid; $there = (int)$u['location_id'] === $at;
     $first = explode(' ', $h['name'])[0];
     $body = '<div class="mlost' . ($there ? ' is-here' : '') . '"><span class="mface">' . mend_folk_pic($h['art'], $h['name']) . '</span><p><b>' . e($h['name']) . '</b>' . e(ucfirst(trim($h['who']))) . ($h['where'] !== '' ? '. ' . e(ucfirst($h['where'])) : '') . '.</p></div>'
-        . (isset($s['note']) ? '<p class="mnote">' . e($s['note']) . '</p>' : '') . mend_needs_html($s['needs']);
+        . mend_kind_note($s) . ($s['ways'] && !$s['ready'] ? '' : mend_needs_html($s['needs']));   // what they miss is at their own place, no creature has it; a game says it in its note
     if (isset($s['go'])) return [$body, '<a class="mbtn" href="' . e(url($s['go'][0])) . '"><span>' . e($s['go'][1]) . '</span></a>'];
     if ($s['needs'] && !$s['ready']) {
-        if ((int)$u['location_id'] === $lid) return [$body, mend_form($lid, 'search', mend_btn('Look for it here', '⚡' . game_energy_cost($u, MEND_SEARCH[0]) . ' · 🕐' . MEND_SEARCH[1] . ' min', (int)$u['energy'] < game_energy_cost($u, MEND_SEARCH[0]) ? 'Too tired to look. Eat something, or sleep.' : ''))];
-        return [$body, mend_form($lid, 'bring', mend_btn('Take ' . $first . ' home', '', 'Look for it in ' . $loc['name'] . '.'), 4)];
+        if ((int)$u['location_id'] !== $lid) return [$body, ($there ? '<p class="ms-why">Not without that. ' . e($s['ways'] ? 'Play for it, or look about, in ' : 'It may still lie about in ') . e((string)$loc['name']) . '.</p>' : '') . mend_walk_btn($lid, (string)$loc['name'])];
+        $tired = (int)$u['energy'] < game_energy_cost($u, MEND_SEARCH[0]);
+        $look = fn(string $label, string $cls): string => mend_form($lid, 'search', str_replace('class="mbtn"', 'class="mbtn' . $cls . '"', mend_btn($label, '⚡' . game_energy_cost($u, MEND_SEARCH[0]) . ' · 🕐' . MEND_SEARCH[1] . ' min', $tired ? 'Too tired to look. Eat something, or sleep.' : '')));
+        if ($s['ways']) {   // the place's own game, or the plain way round it
+            $best = 0;
+            foreach ($s['ways'] as $i => $w) if ($w[2] > $s['ways'][$best][2]) $best = $i;
+            return [$body . str_replace('name="opt"', 'name="opt" form="mf-game"', mend_ways_html($s['ways'], $best)),
+                '<div class="ms-two">' . str_replace('<form ', '<form id="mf-game" ', mend_form($lid, 'game', mend_btn('Play for ' . $first, '1 go a day'))) . $look('Look about', ' is-plain') . '</div>'];
+        }
+        if ($s['kind']['kind'] === 'supper') return [$body, '<div class="ms-two"><a class="mbtn" href="' . e(craft_url('cooking')) . '"><span>Cook something</span></a>' . $look('Look for leftovers', ' is-plain') . '</div>'];
+        return [$body, $look('Look for it here', '')];
     }
-    if (!$there) return [$body, '<a class="mbtn" href="' . e(url('here.php?o=routes')) . '" data-mend-routes><span>Walk to ' . e($s['to'][2] ?? $loc['name']) . '</span></a>'];
+    if (!$there) return [$body, mend_walk_btn($at, (string)($s['to'][2] ?? $loc['name']))];
+    if ($s['kind']['kind'] === 'calm' && $s['kind']['state'] === 0) return [$body, mend_form($lid, 'bring', mend_btn('Face the ' . $s['kind']['foe']['name'], ''), 4)];
     return [$body, mend_form($lid, 'bring', mend_btn('Take ' . $first . ' home', ''), 4)];
 }
 
@@ -349,7 +445,7 @@ function mend_sheet_great(array $u, array $loc, array $s): array
     $lid = (int)$loc['id'];
     [$in, $price] = $s['jar']; [$did, $of] = $s['blocks'];
     $left = $price - $in; $can = min($left, (int)$u['coins']);
-    $body = '<h3 class="ms-t">' . e($s['title']) . '</h3><div class="mgreat"><div class="mg-goods">' . mend_needs_html($s['needs']);
+    $body = '<h3 class="ms-t">' . e($s['title']) . '</h3><div class="mgreat"><div class="mg-goods">' . mend_needs_html($s['needs'], (int)$u['id']);
     if ($of) {
         $body .= '<ul class="mblocks" aria-label="' . $did . ' of ' . $of . ' work blocks done">';
         for ($i = 0; $i < $of; $i++) $body .= '<li class="' . ($i < $did ? 'on' : '') . '">🔨</li>';
@@ -367,9 +463,13 @@ function mend_sheet_great(array $u, array $loc, array $s): array
         [$cost, $why] = mend_block_cost($u, $s['energy']);
         return [$body, mend_form($lid, 'work', mend_btn('Put in a go', $cost, $why))];
     }
-    if ($of) return [$body, '<p class="ms-why">Now the jar. ' . money($left) . ' to go.</p>'];
+    $jar = $can < 1 ? '<p class="ms-why">Now the jar: ' . money($left) . ' to go.</p><a class="mbtn mbtn--road" href="' . e(url('world.php?tab=markets')) . '"><span>Sell something</span></a>'
+        : mend_form($lid, 'jar', mend_btn($can === $left ? 'Fill the jar' : 'Put in ' . number_format($put = min($can, max(20, (int)(round($price / 20) * 10)))), $can === $left ? money($left) : money($left) . ' to go'), $can === $left ? $left : $put);
+    if ($of) return [$body, $jar];
     $short = (bool)array_filter($s['needs'], fn(array $n): bool => $n[2] < $n[1]);
-    return [$body, mend_form($lid, 'bring', mend_btn($s['stage'] === 4 ? 'Light the lamp' : 'Hand it over', '', $short ? 'Some of it is still missing.' : ($left > 0 ? 'The jar still needs ' . money($left) . '.' : '')))];
+    if ($short) return [$body, mend_get_btn($s['needs'], 'Some of it is still missing.')];
+    if ($left > 0) return [$body, $jar];
+    return [$body, mend_form($lid, 'bring', mend_btn($s['stage'] === 4 ? 'Light the lamp' : 'Hand it over', ''))];
 }
 
 /** The jar, filled to a part of 0-1. */
@@ -522,6 +622,18 @@ function mend_post(array $u): never
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode($out, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
     exit;
+}
+
+/** The moment of a step that a fight or a puzzle finished elsewhere, for the next Here page (assets/mend.js plays it), or ''. */
+function mend_moment_html(array $u): string
+{
+    $lid = (int)array_key_first($_SESSION['mend_result'] ?? []);
+    if (!$lid || ($_SESSION['mend_result'][$lid]['step'] ?? '') === '' || !isset($_SESSION['mend_result'][$lid]['was'])) { unset($_SESSION['mend_result']); return ''; }   // a lost one: its flash says it
+    $r = mend_result_take($lid);
+    $loc = q_one('SELECT * FROM locations WHERE id = ?', [$lid]);
+    $p = $loc ? mend_place($loc) : null;
+    if (!$p) return '';
+    return '<script type="application/json" id="mendmoment">' . json_encode(mend_change($u, $loc, $p, $r, $r['was'][0], $r['was'][1]), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) . '</script>';
 }
 
 /** What the change moment needs: both pictures, the first words at the door, and the list of what it brought. */

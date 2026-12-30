@@ -719,6 +719,7 @@
     var here = D.here === m.k, open = slip === m.k, b = menuBadge(m);
     base.en = m.k; base.ring = here; base.lamp = here; base.dis = selOn; base.cls = 'menu' + (here ? ' here' : '') + (open ? ' open' : '');
     base.attrs = 'data-m="' + m.k + '" aria-expanded="' + open + '" aria-haspopup="true" aria-label="' + esc(m.name) + ' menu"' + (selOn ? ' disabled' : '');   // the menus wait while squares are being picked
+    if (m.href && !selOn) { base.tag = 'a'; base.attrs = 'data-m="' + m.k + '" href="' + esc(m.href) + '"' + (here ? ' aria-current="page"' : ''); }   // the Mend button is a page of its own
     base.inner = ic(m.icon || m.k) + '<span class="lb">' + esc(m.name) + '</span>' + (b ? '<b class="badge">' + esc(b) + '</b>' : '');
     return pc(base);
   }
@@ -1110,6 +1111,7 @@
     }
     var rm = e.target.closest('[data-rem]');
     if (rm && !rm.disabled) { if (remoteGo(REM[parseInt(rm.getAttribute('data-rem'), 10)]) !== 'keep' && !selOn) slip = null; render(); return; }   // a piece that works a control on the page
+    if (m && m.href) return;
     if (m) { open(m.getAttribute('data-m')); return; }
     if (p) { if (SIDE && slip !== 'status') popTab = unseen() && !D.foe ? 'msgs' : 'now'; open('status'); if (SIDE) msgSeen(); return; }
     if (a && !a.disabled) {
