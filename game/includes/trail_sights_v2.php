@@ -217,7 +217,7 @@ function sights_v2_card_html(array $u, array $sc, array $m, array $loc, bool $ne
     $label = sights_v2_button_label($row, $name);
     if ($m['left'] < 1) $act = '<p class="sgrest">' . e(sights_v2_rest_line(sights_v2_rest_sleeps($u, $sc, $row))) . '</p>';
     elseif ($row['when'] !== '-' && !trail_sight_cond_ok((string)$row['when'], $now)) $act = '<p class="sgrest">' . e(sights_v2_gate_line($row)) . '</p>';
-    elseif (!$near) $act = '<form method="post" class="inline sgv2do">' . csrf_field() . '<input type="hidden" name="do" value="trail_go"><button class="btn" name="gosg" value="' . e($slug) . '">' . e($row['icon']) . ' ' . e($label) . ' <small>walk there</small></button></form>';
+    elseif (!$near) $act = '<form method="post" class="inline sgv2do">' . csrf_field() . '<input type="hidden" name="do" value="trail_go">' . (rw_on() ? '<input type="hidden" name="then" value="1">' : '') . '<button class="btn" name="gosg" value="' . e($slug) . '">' . e($row['icon']) . ' ' . e($label) . ' <small>' . (rw_on() && (int)$row['energy'] > 0 ? '⚡' . (int)$row['energy'] . ' · ' : '') . 'walk there</small></button></form>';
     else {
         $pk = trail_sight_pick_info($row); $ch = trail_sight_choose_info($row);
         $cost = (int)$row['energy'] > 0 ? '⚡' . (int)$row['energy'] : 'free';

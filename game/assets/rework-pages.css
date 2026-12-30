@@ -158,3 +158,13 @@ main:has(> .tday) :is(.gcard__label, .pchip, .mtabs__badge) { font-size: 12px; }
   dialog.hubpop:is(.sgres, #hubpop-tsights) .sgcards { gap: 6px; }
   .sgres .sgcards > p { margin: 0; line-height: 1.3; } .sgres .sgcards > .actrow { margin-top: 4px; }
 }
+
+/* Gather while something is sought: one row with the button that goes on; sideways the picture leaves room for the spots under it */
+.seekrow { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; padding: 4px 4px 4px 10px; background: #f7e8c0; color: #2a1a10; box-shadow: 0 0 0 2px #5c3420; border-radius: 6px; }
+.seekrow p { flex: 1; margin: 0; font-size: 14px; line-height: 1.25; color: #2a1a10; }
+.seekrow .btn { min-height: 44px; white-space: nowrap; }
+.seekrow .seekx { display: grid; place-items: center; width: 40px; height: 44px; text-decoration: none; flex: none; }
+@media (orientation: landscape) and (max-height: 520px) {
+  body.dock-on main > .gx.gatherbox, body.dock-on main .tabpanel > .gx.gatherbox { grid-template-columns: minmax(0, calc((100dvh - 200px) * 1.78)) minmax(0, 1fr); }
+  body.dock-on main .gx.gatherbox .gcard__art { height: 58px; }
+}

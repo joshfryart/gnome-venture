@@ -61,6 +61,11 @@
     if (document.querySelector('.tilemap.tmplay, .tilemap[data-walk]:not([data-played])')) return;   /* the walk is playing: gv:walked comes back here */
     var d = document.querySelector('dialog.sgpromote[open]');
     if (!d || !d.showModal || d.matches(':modal') || document.querySelector('dialog:modal')) return;
+    /* "Picnic, walk there" was tapped and the gnome is there now: a thing with nothing to choose (the button named its energy) is done at once, not asked twice */
+    var f = d.querySelectorAll('form.sgv2do'), one = f.length === 1 && f[0].querySelectorAll('button').length === 1 && f[0].querySelector('[name="do"][value="sight"]');
+    if (one && /[?&]then=1/.test(location.search) && !f[0].getAttribute('data-went') && f[0].requestSubmit) {
+      f[0].setAttribute('data-went', '1'); try { history.replaceState(history.state, '', location.pathname); } catch (e) {} d.removeAttribute('open'); f[0].requestSubmit(); return;
+    }
     try { d.removeAttribute('open'); d.showModal(); d.tabIndex = -1; d.focus({ preventScroll: true }); } catch (e) { d.setAttribute('open', ''); }
   }
   document.addEventListener('DOMContentLoaded', sgPromote);

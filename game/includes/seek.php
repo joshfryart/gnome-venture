@@ -117,7 +117,7 @@ function seek_current(int $uid): ?array
 /** Display name: the real name once found, else "??? (a rock pick find)". */
 function seek_name(array $g): string
 {
-    return $g['known'] ? (string)$g['name'] : '??? (a ' . (GATHER_TOOL_NOUN[$g['tool']] ?? 'tool') . ' find)';
+    return $g['known'] || rw_on() ? (string)$g['name'] : '??? (a ' . (GATHER_TOOL_NOUN[$g['tool']] ?? 'tool') . ' find)';
 }
 
 /** Does the gnome's tool reach it? [ok, text] */

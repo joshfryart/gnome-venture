@@ -378,10 +378,10 @@ $GL = LANDSCAPES[$gatherLand] ?? ['🌱', ucfirst($gatherLand)]; ?>
     $cat = seek_catalog((int)$u['id']);
     $sg = seek_current((int)$u['id']);
     $shifting = ts($u['community_shift_until'] ?? null) > time(); ?>
-  <?= seek_chip($u) ?>
+  <?php if ($sgHere = rw_on() && $sg && !$shifting && (in_array('any', $sg['lands'], true) || in_array($gLand, $sg['lands'], true))): require_once __DIR__ . '/includes/mend_view.php'; ?><?= mend_seek_row($u, $node, $sg) ?><?php else: ?><?= seek_chip($u) ?><?php endif; ?>
   <?php if ($shifting): ?><p class="box notice">🧑‍🌾 You’re on a tending shift at the community garden. Finish it before you gather.</p>
   <?php else: ?>
-    <?php if ($sg && (in_array('any', $sg['lands'], true) || in_array($gLand, $sg['lands'], true))): ?><p class="flash ok">🎯 <?= e(seek_name($sg)) ?> can be gathered right here.</p><?php endif; ?>
+    <?php if (!$sgHere && $sg && (in_array('any', $sg['lands'], true) || in_array($gLand, $sg['lands'], true))): ?><p class="flash ok">🎯 <?= e(seek_name($sg)) ?> can be gathered right here.</p><?php endif; ?>
     <?= gather_scene_html($u, $gLand, url('gather.php'), '<input type="hidden" name="back" value="world.php?tab=gather">', $sg ? (string)$sg['tool'] : '') /* v2.0.67: satchel scene */ ?>
     <?= gather_satchel_picker_html($u, url('gather.php'), '<input type="hidden" name="back" value="world.php?tab=gather">') ?>
   <?php endif; ?>

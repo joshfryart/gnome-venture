@@ -351,6 +351,33 @@ function mend_seed_btn(int $uid, string $slug): ?array
     return null;
 }
 
+/** A find of the wild that is missing: [link, words] to the Gather page, which is set to seek it; it is found here, or the page says where. A tool that is missing comes first. */
+function mend_seek_btn(int $uid, string $slug): ?array
+{
+    require_once __DIR__ . '/seek.php';
+    $g = seek_catalog($uid)[$slug] ?? null;
+    if (!$g) return null;
+    if (!seek_tool_check($uid, $g)[0]) return [url('world.php?tab=gather&seek=' . $slug), 'See what it takes'];
+    $land = (string)(player_node(q_one('SELECT * FROM users WHERE id = ?', [$uid]))['landscape'] ?? '') ?: 'grassland';
+    $here = in_array('any', $g['lands'], true) || in_array($land, $g['lands'], true);
+    return [url('world.php?tab=gather&seek=' . $slug), $here ? 'Gather it here' : 'See where it grows'];
+}
+
+/** The Gather page while something is sought that is found right here: what for, how many, and the one button that goes on. $g = a seek_catalog() row. */
+function mend_seek_row(array $u, array $node, array $g): string
+{
+    $uid = (int)$u['id'];
+    $have = (int)q_val('SELECT qty FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, (int)$g['item_id']]);
+    $need = 0;
+    foreach (mend_state($uid, (int)$node['id'])['steps'] as $s) foreach ($s['needs'] as $n) if ($n[0] === $g['slug']) $need = max($need, (int)$n[1]);
+    $img = gather_item_img(gather_art_path((int)$g['item_id'], (string)$g['slug']), 40, 'aimg aimg-md');
+    $say = '<b>' . e((string)$g['name']) . ($need ? ' ' . min($have, $need) . '/' . $need : '') . '</b> ' . ($need && $have >= $need ? 'That is all ' . e((string)$node['name']) . ' asked for.' : ($need ? 'For ' . e((string)$node['name']) . '. It is found right here.' : 'It is found right here. You have ' . $have . '.'));
+    if ($need && $have >= $need) $btn = '<a class="btn" href="' . e(url('here.php?mend=1')) . '">Back to mending</a>';
+    elseif (!seek_tool_check($uid, $g)[0]) $btn = '<span class="muted">' . e(seek_tool_check($uid, $g)[1]) . '</span>';
+    else $btn = '<button class="btn" type="submit" form="gx-gather-form" name="tool" value="' . e((string)$g['tool']) . '">Look for it <small>⚡' . game_action_energy('gather', game_here_code($uid), tool_tier($uid, (string)$g['tool'])) . '</small></button>';
+    return '<div class="seekrow">' . $img . '<p>' . $say . '</p>' . $btn . '<a class="seekx" href="' . e(url('world.php?tab=gather&seek=off')) . '" aria-label="Stop looking for it">✖</a></div>';
+}
+
 /** Something is missing: the button that goes and gets it ($needs = rows of a step), with what the step itself costs above it. */
 function mend_get_btn(array $needs, string $why): string
 {
@@ -364,7 +391,7 @@ function mend_get_btn(array $needs, string $why): string
             str_starts_with($where, 'cook') => [craft_url('cooking'), 'To the kitchen'],
             str_starts_with($where, 'craft') => [url('workshop.php'), 'To the workshop'],
             str_starts_with($where, 'look in') => [url('world.php?tab=markets'), 'To the shops'],
-            default => [url('here.php?o=routes'), 'Set off to find it'],
+            default => mend_seek_btn($uid, (string)$slug) ?? [url('here.php?o=routes'), 'Set off to find it'],
         };
         break;
     }
