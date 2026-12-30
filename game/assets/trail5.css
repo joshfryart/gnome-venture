@@ -13,7 +13,7 @@
 .tr5-side { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 8px 10px 10px; background: repeating-linear-gradient(90deg, #0000 0 62px, #1a0f0855 62px 64px), linear-gradient(#33221699, #1d120a99), #38261a; }
 
 /* the signpost */
-.tr5-sign.trailstrip { position: relative; display: block; margin: 0; padding: 7px 22px 7px 12px; border: 0; border-radius: 6px; background: linear-gradient(#a2713c, #7d5128); color: #fff6dc; filter: drop-shadow(0 3px 0 var(--tr-ol)); clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%); }
+.tr5 .tr5-sign { position: relative; display: block; margin: 0; padding: 7px 22px 7px 12px; border: 0; border-radius: 6px; background: linear-gradient(#a2713c, #7d5128); color: #fff6dc; filter: drop-shadow(0 3px 0 var(--tr-ol)); clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%); }
 .tr5-sign h1::after, .tr5-sign h1::before { content: none; }
 .tr5 .tr5-sign h1 { padding: 0; border: 0; background: none; font-size: 17px; line-height: 1.15; font-weight: 800; color: #fff6dc; text-shadow: 0 1px 0 #3a210c; }
 .tr5-sign h1 small { font-size: 13px; font-weight: 700; color: #f7dfa9; }
@@ -72,7 +72,7 @@
 .tr5 .tr5-main .btn:active { transform: translateY(3px); box-shadow: inset 0 2px 0 #a5d86c, 0 1px 0 #1f3a0c; }
 .tr5 .tr5-main .btn small { display: none; }
 .tr5-main .trailnoway { font-size: 14px; padding: 10px 12px; }
-.tr5-acts.trailfoot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 6px; margin: 0; height: 104px; }
+.tr5 .tr5-acts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 6px; margin: 0; height: 104px; }
 .tr5-acts.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
 .tr5-acts.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 .tr5-acts.c1 { grid-template-columns: minmax(0, 1fr) !important; }
@@ -82,8 +82,51 @@
 .tr5-acts .btn .n { position: absolute; right: 3px; top: 3px; min-width: 16px; padding: 0 4px; border-radius: 8px; font-size: 12px; line-height: 16px; color: #2c1a0b; background: var(--tr-gold); }
 .tr5 .tr5-acts .btn:not(.stanceon):is(:hover, :focus) { background: var(--tr-wood2) !important; }   /* a tap must not leave the tile green */
 .tr5 .tr5-acts .btn.stanceon, .tr5 .tr5-acts .btn.stanceon:hover { color: #2c1a0b; background: var(--tr-gold); outline: 0; box-shadow: inset 0 2px 5px #7a5a12; }
-.tr5-acts.trailfoot:has(> :only-child) { height: 48px; }
+.tr5 .tr5-acts:has(> :only-child) { height: 48px; }
 .tr5-more.trailfoot { margin: 0; }
+
+/* the World page (world5_html in world.php): map and bar, region card */
+.w5 .tr5-map { display: flex; flex-direction: column; background: #0e0f09; }
+.w5-world :is(.w5-map, svg.worldmap) { width: 100%; max-width: none; margin: 0; border: 0; border-radius: 0; box-shadow: none; }
+.w5 .w5-world svg.worldmap { --zs: 1.7; display: block; min-width: 0; height: auto; aspect-ratio: 1000 / 560; }
+.w5-world :is(.lod2, .lod3) { display: none; }
+.w5-world .mk.me { filter: drop-shadow(0 0 3px #000); }
+.w5-bar { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; gap: 6px; padding: 6px 10px 8px; background: linear-gradient(#4a2f1c, #33200f); border-top: 3px solid var(--tr-ol); box-shadow: inset 0 2px 0 #8a6236; }
+.w5-you { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; white-space: nowrap; }
+.w5 .w5-you a { color: var(--tr-ink); text-decoration: none; }
+.w5 .w5-you .w5-dest { margin-left: auto; overflow: hidden; text-overflow: ellipsis; font-size: 13px; color: var(--tr-gold); }
+.w5-bar .tr5-acts { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); height: auto; }
+.w5-bar .letterbox { display: flex; align-items: center; gap: 8px; margin: 0; padding: 4px 8px; }
+.w5-bar .letterbox .letter-seal { display: none; }
+.tr5 .w5-sign { display: flex; align-items: center; gap: 10px; }
+.w5-ring { flex: none; width: 50px; height: 50px; }
+.w5-sign .tr5-chips { margin-top: 3px; }
+.w5 .w5-places { flex: 1 1 auto; justify-content: flex-start; padding: 4px 10px; }
+.w5-places ul { list-style: none; margin: 0; padding: 0; flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(44px, auto); align-content: space-between; gap: 0 10px; }
+.w5-places li { display: flex; min-width: 0; border-bottom: 1px solid #c9a56488; }
+.w5-places li:nth-last-child(-n+2) { border: 0; }
+.w5 .w5-places a { flex: 1; min-width: 0; padding: 3px 0; display: grid; grid-template-columns: 24px 1fr; align-content: center; align-items: center; gap: 3px 5px; color: #35200f; font-size: 14px; line-height: 1.15; text-decoration: none; }
+.w5-places i { grid-row: 1 / span 2; font-size: 20px; font-style: normal; text-align: center; }
+.w5-places b { font-weight: 600; }
+.w5-places .here b { font-weight: 800; }
+.w5-places .far :is(b, i) { opacity: .7; }
+.w5-dots { display: flex; gap: 3px; }
+.w5-dots s { width: 9px; height: 9px; border-radius: 50%; background: #cbb07a; box-shadow: inset 0 0 0 1.5px #8a6636; }
+.w5-dots .on { background: #6fae2e; box-shadow: inset 0 0 0 1.5px #2f5413; }
+.w5-dark { text-align: center; align-items: center; gap: 6px; background: linear-gradient(#5a4732, #3c2d1e); color: var(--tr-ink); }
+.w5 .w5-dark :is(h3, p) { text-align: center; color: var(--tr-ink); }
+.w5-lamp svg { width: 72px; height: 72px; }
+.w5 .w5-back { width: 100%; min-height: 44px; margin: 0; gap: 6px; font-size: 14px; font-weight: 700; color: var(--tr-ink); background: var(--tr-wood2); border: 2px solid var(--tr-ol); border-radius: 8px; box-shadow: inset 0 1px 0 #8a6236, 0 2px 0 var(--tr-ol); }
+.w5-back i { font-style: normal; }
+.w5-bar .tr5-acts > form .btn { height: 100%; }
+.w5-region .mv2-stops, .w5-region .mv2-legend { display: none; }
+.w5 .destpanel { flex: 1 0 auto; margin: 0; padding: 10px 12px; border: 0; border-radius: 4px; background: linear-gradient(#f7ebcb, #ecd9ac); color: #35200f; box-shadow: 0 3px 0 var(--tr-ol), inset 0 0 0 1px #c9a564; }
+.w5 .destpanel :is(.dpkick, .dpsub, .dpplan summary, small, .muted) { color: #6b4a2a; }
+.w5 .destpanel :is(.dppill, .rplv) { color: #35200f; background: #fffaf0; border: 1px solid #c49a4a; border-radius: 6px; }
+.w5 .destpanel :is(.dpopts, .dpopts *) { color: #6b4a2a; background: none; border: 0; box-shadow: none; }
+.w5 .destpanel .dptitle { display: block; font-size: 18px; }
+.w5 .destpanel .dpset { width: 100%; min-height: 54px; font-size: 16px; font-weight: 800; color: #fff; background: linear-gradient(#6aa53c, #47801f); border: 2px solid #1f3a0c; border-radius: 10px; box-shadow: inset 0 2px 0 #a5d86c, 0 4px 0 #1f3a0c; }
+.w5 .destpanel .dpset.isclosed { background: #8d7a5c; border-color: #4a3a22; box-shadow: none; }
 
 @media (orientation: landscape) and (max-height: 520px) {
   .tr5 { --mw: calc((100vw - var(--rail-l, 0px)) * .57); position: fixed; z-index: 1; left: var(--rail-l, 0px); right: 0; top: 0; bottom: var(--dock-h, 0px); display: flex; }
@@ -93,6 +136,8 @@
   .tr5-map .tilemap .tmstage { margin: calc((100dvh - var(--dock-h, 0px) - var(--mw)) / 2) 0; }
   .tr5.asking { --mw: max(100dvh, calc((100vw - var(--rail-l, 0px)) * .5)); }
   .asking .tr5-sign :is(.tr5-dots, .tr5-chips) { display: none; }
+  .w5 { --mw: calc((100vw - var(--rail-l, 0px)) * .6); }
+  .w5-region, .w5-region :is(.mv2, .mv2-vp.mv2-vp) { width: 100%; height: 100%; max-width: none; margin: 0; border-radius: 0; }
   .tr5-side { flex: 1; min-width: 0; overflow-y: auto; box-shadow: -4px 0 0 var(--tr-ol), -10px 0 14px #0007; z-index: 1; }
 }
 @media (orientation: landscape) and (max-height: 375px) {
@@ -103,11 +148,13 @@
   .asking .tr5-card { padding: 6px 8px; }
   .asking .tr5-card .choicelist { margin-top: 6px; gap: 5px; }
   .asking .tr5-card :is(.choice, a.choice) { min-height: 44px; padding-block: 3px; }
+  .w5 .w5-places { padding-block: 2px; }
+  .w5 .w5-places b { font-size: 13px; line-height: 1.1; }
   .tr5-side { gap: 6px; padding-block: 6px; }
   .tr5-sign .tr5-dots { margin: 3px 0 2px; }
   .tr5-card { padding: 7px 10px; font-size: 13px; line-height: 1.3; }
   .tr5 .tr5-main .btn { min-height: 48px; }
-  .tr5-acts.trailfoot { height: 94px; }
+  .tr5 .tr5-acts { height: 94px; }
   .tr5 .tr5-acts .btn { min-height: 44px; }
 }
 @media (orientation: portrait) {

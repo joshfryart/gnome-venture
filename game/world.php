@@ -7,6 +7,94 @@ require_once __DIR__ . '/includes/roads.php';
 require_once __DIR__ . '/includes/maps.php';
 require_once __DIR__ . '/includes/place_ui.php';
 require_once __DIR__ . '/includes/closed_roads.php';   // 2.9.8: region_closed(), closed_tag_html()
+/** Rework: the World page is one screen: a painted map on the left (above when upright), one card on the right. $r: that region's own map; $goId: the way to a place; $card: the region the card is about. */
+function world5_html(array $u, array $node, ?int $r, int $goId, int $card): string
+{
+    $go = $goId ? q_one('SELECT id, region_id FROM locations WHERE id = ?', [$goId]) : null;
+    $mapOf = $go ? (int)$go['region_id'] : $r;
+    if ($mapOf) {
+        $map = region_map_block($u, $mapOf, $goId, $goId > 0, (int)($_GET['near'] ?? 0), (int)($_GET['at'] ?? 0));
+        $left = '<div class="w5-region" id="regionmap">' . $map . '</div>';
+        $side = ($go ? dest_panel($u, $goId) : world5_card_html($u, $node, $mapOf, true)) . '<a class="btn w5-back" href="' . e(url('world.php?c=' . $mapOf)) . '"><i>🌍</i> The whole world</a>';
+    } else {
+        $left = '<div class="w5-world" id="worldmap">' . str_replace(['world.php?tab=map&amp;r=', 'class="mapzoom"'], ['world.php?c=', 'class="w5-map"'], world_map_svg($u, $card))   /* the whole world fits: no zoom, and a region opens its card */ . '</div>' . world5_bar_html($u, $node);
+        $side = world5_card_html($u, $node, $card, false);
+    }
+    return '<div class="tr5 w5"><div class="tr5-map">' . $left . '</div><section class="tr5-side">' . $side . '</section></div>';
+}
+
+/** Under the world map: where you stand and what to do from here. */
+function world5_bar_html(array $u, array $node): string
+{
+    require_once __DIR__ . '/includes/letters.php';
+    $tile = fn(string $url, string $icon, string $label): string => '<a class="btn" href="' . e(url($url)) . '"><i>' . $icon . '</i>' . $label . '</a>';
+    $o = '';
+    if (can_wander_from((int)$node['id']) && ts($u['community_shift_until'] ?? null) <= time()) $o .= '<form method="post" action="' . e(url('adventure.php')) . '">' . csrf_field() . '<input type="hidden" name="do" value="explore"><button class="btn"><i>🌿</i>Wander</button></form>';
+    $o .= $tile('world.php?tab=gather', '🧺', 'Gather') . $tile('world.php?tab=markets', '🏪', 'Shops');
+    $letter = letters_box($u);
+    if ($letter !== '' && !str_contains($letter, 'letter-find')) $o .= $tile('letters.php', '📬', 'Letter');
+    $ds = dest_status($u);
+    return '<div class="w5-bar"><p class="w5-you">🎩 <a href="' . e(url('here.php')) . '">' . e((string)$node['name']) . '</a>'
+        . ($ds ? ' <a class="w5-dest" href="' . e(url('world.php?go=' . (int)$ds[0]['id'])) . '">🏁 ' . e(dest_name((int)$u['id'], $ds[0])) . '</a>' : '') . '</p>'
+        . (str_contains($letter, 'letter-find') ? $letter : '') . '<div class="tr5-acts">' . $o . '</div></div>';
+}
+
+/** The card of one region: its lamp in the ring of what is mended, its places with their steps, one main button. */
+function world5_card_html(array $u, array $node, int $rid, bool $onMap): string
+{
+    $reg = q_one('SELECT * FROM regions WHERE id = ?', [$rid]);
+    if (!$reg) return '';
+    $code = (string)$reg['code'];
+    $m = map2_region_state($u, $reg);
+    $here = (int)($node['region_id'] ?? 0) === $rid;
+    $ring = '<svg class="w5-ring" viewBox="-26 -26 52 52" role="img" aria-label="' . $m['pct'] . '% mended"><circle r="21" fill="#1d130a" stroke="#4a3018" stroke-width="6"/>'
+        . ($m['pct'] > 0 ? '<circle r="21" fill="none" stroke="#a8dc5f" stroke-width="6" pathLength="100" stroke-dasharray="' . $m['pct'] . ' 100" transform="rotate(-90)"/>' : '') . map2_lamp_shape($m['lit']) . '</svg>';
+    $h = '<header class="tr5-sign w5-sign">' . $ring . '<div><h1>' . e((string)$reg['gnomish_name']) . '</h1><p class="tr5-chips"><span>Level ' . map2_level_words($reg) . '</span>'
+        . ($m['open'] ? '<span>' . $m['pct'] . '% mended</span>' : '') . '</p></div></header>';
+    $shut = region_closed($u, $rid);
+    if (!$m['open'] || $shut) {
+        $words = $shut ? $shut['short'] : mend_dark_line($code);
+        return $h . '<div class="tr5-card w5-dark"><p class="w5-lamp">' . '<svg viewBox="-16 -16 32 32" aria-hidden="true">' . map2_lamp_shape(false) . '</svg></p><h3>The road there is dark.</h3><p>' . e($words) . '.</p></div>';
+    }
+    $h .= '<div class="tr5-card w5-places">' . world5_places_html($u, $node, $code) . '</div>';
+    $see = 'world.php?r=' . $rid;
+    if ($here) return $h . ($onMap ? '' : '<div class="tr5-main"><a class="btn" href="' . e(url($see)) . '">🗺️ Open the map</a></div>');
+    if (!can_fast_travel($u, $rid)) return $h . '<div class="tr5-main"><p class="trailnoway">Walk there once. After that you can hop back any time.</p></div>' . ($onMap ? '' : world5_see_html($see));
+    $cost = seek_travel_cost($u, $rid);
+    return $h . '<div class="tr5-main"><form method="post" action="' . e(url('world.php')) . '">' . csrf_field() . '<input type="hidden" name="do" value="travel"><input type="hidden" name="region_id" value="' . $rid . '"><button class="btn">🧭 Travel · '
+        . ($cost > 0 ? money($cost) : 'free') . '</button></form></div>' . ($onMap ? '' : world5_see_html($see));
+}
+
+function world5_see_html(string $see): string
+{
+    return '<a class="btn w5-back" href="' . e(url($see)) . '"><i>🗺️</i> Open the map</a>';
+}
+
+/** The places to mend in a region, each with its steps as dots; a tap shows the way there. */
+function world5_places_html(array $u, array $node, string $code): string
+{
+    $uid = (int)$u['id'];
+    $places = mend_places_of($code);
+    $done = mend_done_map($uid, array_keys($places));
+    $h = '';
+    foreach ($places as $id => $l) {
+        $of = (int)mend_place($l)['steps']; $n = min($of, count($done[$id] ?? []));
+        $h .= world5_place_html($node, $id, (string)$l['name'], $n, $of, place_known($uid, $l), $l['kind'] === 'haven' ? '🏕️' : '🏡');
+    }
+    if ($lm = mend_great_lm($code)) {
+        $lit = mend_lamp_lit($uid, $code);
+        $h .= world5_place_html($node, (int)$lm['location_id'], (string)$lm['name'], $lit ? 1 : 0, 1, mend_great_open($uid, $code) || $lit, '🏮');
+    }
+    return '<ul>' . $h . '</ul>';
+}
+
+function world5_place_html(array $node, int $id, string $name, int $n, int $of, bool $known, string $icon): string
+{
+    $here = (int)$node['id'] === $id;
+    $body = '<i>' . ($here ? '🎩' : $icon) . '</i><b>' . e($name) . '</b><span class="w5-dots" role="img" aria-label="' . $n . ' of ' . $of . ' mended">' . str_repeat('<s class="on"></s>', $n) . str_repeat('<s></s>', $of - $n) . '</span>';
+    return '<li class="' . ($known ? '' : 'far') . ($here ? ' here' : '') . '"><a href="' . e(url($here ? 'here.php' : 'world.php?go=' . $id)) . '">' . $body . '</a></li>';
+}
+
 $u = require_login();
 
 if (is_post()) {
@@ -84,6 +172,12 @@ $badge = function (int $min, int $max = 0) use ($lvl): string {
 };
 
 page_header('World');
+if (rw_on()) echo '<link rel="stylesheet" href="' . e(url('assets/trail5.css?v=' . APP_VERSION)) . '">';
+if (rw_on() && $gn && $home && map_v2_world_on() && ($tab === 'map' || $tab === 'go')) {
+    echo world5_html($u, $node, isset($_GET['r']) ? $selRegion : null, $goId, (int)($_GET['c'] ?? 0) ?: ((int)($node['region_id'] ?? 0) ?: (int)$home['id']));
+    page_footer();
+    exit;
+}
 ?>
 <?php if (!$gn): ?>
 <?= place_switcher_html($node, 'world') ?>
