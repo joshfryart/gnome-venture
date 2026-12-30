@@ -169,7 +169,7 @@ $gift = item_id_by_slug('quinoa');
 ok('a gift of quinoa: 3% chance of +1 friendship', $gift > 0 && $off === 0 && $on === 3, "$off $on");
 [, $on] = $both(['passed_the_gourd'], fn() => mark_fx($uid, 'friend', mark_ctx_here($uid) + mark_ctx_item((int)q_val("SELECT id FROM items WHERE category = 'tool' LIMIT 1"))));
 ok('a gift of a tool: 0', $on === 0);
-[$off] = $both(['passed_the_gourd'], function () use ($uid, $soup) { $n = 0; for ($i = 0; $i < 300; $i++) $n += mark_friend_extra($uid, mark_ctx_item($gift)); return $n; });
+[$off] = $both(['passed_the_gourd'], function () use ($uid, $gift) { $n = 0; for ($i = 0; $i < 300; $i++) $n += mark_friend_extra($uid, mark_ctx_item($gift)); return $n; });
 ok('off: never an extra point', $off === 0);
 [$off, $on] = $both(['fireside_regular'], fn() => mark_fx($uid, 'check', ['at' => $naTown, 'kind' => 'check']));
 ok('stop checks 1% kinder', $off === 0 && $on === 1);

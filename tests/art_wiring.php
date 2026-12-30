@@ -20,9 +20,7 @@ function ok(string $what, bool $cond, string $extra = ''): void { global $fails;
 $u = q_one("SELECT * FROM users WHERE username = 'sprout'"); $uid = (int)$u['id'];
 $GLOBALS['CURRENT_USER'] = $u;
 
-const AW_PERKS = ['hammock_between_two_limes' => 'yard', 'whittled_snow_leopard' => 'room', 'woven_basket_lid' => 'room', 'flower_behind_the_ear' => 'avatar',
-    'hush_under_the_cedars' => 'today', 'hornbill_overhead' => 'map', 'star_tile_floor' => 'stop'];
-const AW_SCENE = 'aw-spring';   // the stop scene key the probe uses (star_tile_floor-<scene>.png)
+const AW_PERKS = ['hammock_between_two_limes' => 'yard', 'knitted_while_you_waited' => 'avatar', 'otters_ride_along' => 'map'];   // the looks of the five regions, one per host that still has one
 const AW_ICO = ['olive-badge' => 16, 'spider-web' => 16, 'never-done' => 10, 'tea-price' => 16, 'reed-sprig' => 16, 'guinea-fowl' => 12, 'night-flower' => 12, 'sundial' => 12, 'songline-dot' => 8];
 const AW_AREAS = ['na', 'ca', 'nwe', 'cb', 'se', 'sa', 'ee', 'mena', 'csa', 'wca', 'esa', 'ea', 'sea', 'oc'];
 
@@ -45,7 +43,7 @@ function aw_files(): array
     $f['assets/img/scenes/here-stop-dress-banner-coast_driftwood-2x.png'] = [24, 26, false];
     foreach (AW_PERKS as $k => $host) {
         $row = mark_looks_reg()[$k];
-        $f['assets/img/perks/' . $k . ($k === 'star_tile_floor' ? '-' . AW_SCENE : '') . '.png'] = [max(8, (int)$row['box'][2]), max(8, (int)$row['box'][3]), false];
+        $f['assets/img/perks/' . $k . '.png'] = [max(8, (int)$row['box'][2]), max(8, (int)$row['box'][3]), false];
     }
     return $f;
 }
@@ -81,7 +79,7 @@ if ($cmd === 'drop' || $cmd === 'clean' || $cmd === 'list') {
 }
 
 if ($cmd === 'arrange') {
-    foreach (['stop_marks_open' => '1', 'act_fx_on' => '1', 'area_rebuild_on' => '1', 'weather_force' => 'sun'] as $k => $v) set_setting($k, $v);
+    foreach (['stop_marks_open' => '1', 'act_fx_on' => '1', 'area_rebuild_on' => '1', 'weather_force' => 'snow'] as $k => $v) set_setting($k, $v);
     foreach (['delve_v2', 'dv_moods'] as $k) q('DELETE FROM settings WHERE name = ?', [$k]);
     setting('__reload__');
     q('UPDATE users SET level = 40, energy = 500, tour_step = 0, onboarded = 1, game_minute = 600 WHERE id = ?', [$uid]);
@@ -116,7 +114,7 @@ if ($cmd === 'render') {
     $sec = [];
     // delve floors (the real dv2_floor_html / dv2_party_html on authored floors, as tests/delve_moods.php plays them)
     $exp = fn() => q_one('SELECT * FROM expeditions WHERE user_id = ? ORDER BY id DESC LIMIT 1', [$uid]);
-    foreach (['grotto' => ['Jaguar Root Caves', 'jaguar-root-caves/root_hollow'], 'mine' => ['Snowleopard Ledges', 'snowleopard-ledges/ice_ledge'],
+    foreach (['grotto' => ['Jaguar Root Caves', 'jaguar-root-caves/root_hollow'],   // no delve with rails is left in the five regions
         'roamer' => ['Mangrove Root Maze', 'mangrove-root-maze/root_tangle']] as $mood => [$name, $key]) {
         $lm = q_one("SELECT * FROM landmarks WHERE kind = 'delve' AND name = ?", [$name]);
         if (!$lm) { $sec['delve-' . $mood] = '<p>no ' . e($name) . '</p>'; continue; }
@@ -150,14 +148,10 @@ if ($cmd === 'render') {
     $L = ['w' => 480, 'h' => 270, 'spots' => [['k' => 'do', 'box' => [160, 90, 320, 200]]]];
     $sec['stop'] = '<svg class="aw-scene" viewBox="0 0 480 270" width="480" height="270">' . hub_dress_svg(stop_art_dress($L, ['hearth', 'hearthcart'], 'coast')) . '</svg>'
         . '<p class="aw-flag">' . stop_art_hearth_mark(['landscape' => 'coast'], 'sart-hflag-chip') . ' Hearth</p>';
-    // perk looks on the two hosts that need a walk or a stop page
+    // the perk look on the host that needs a walk
     $naLoc = (int)q_val("SELECT l.id FROM locations l JOIN regions r ON r.id = l.region_id WHERE r.code = 'SA' LIMIT 1");
     $mm = mark_looks_map($uu, ['kind' => 'delve', 'from_id' => $naLoc, 'level' => 1], 'rainforest', ['x0' => 0, 'y0' => 0], ['x' => 4, 'y' => 4], null);
     $sec['perk-map'] = $mm['css'] . '<div class="aw-box">' . $mm['svg'] . '</div>';
-    $css = '';
-    $node = q_one("SELECT * FROM locations WHERE kind = 'village' AND stop_type = 'spring' ORDER BY id LIMIT 1");   // a hot spring: star_tile_floor fits (type=spring)
-    $cb = mark_looks_stop_cb($uu, $node, AW_SCENE, $css, ['type' => 'spring']);
-    $sec['perk-stop'] = '<svg class="aw-scene" viewBox="0 0 480 270" width="480" height="270">' . ($cb ? $cb(480, 270, '') : '') . '</svg>' . $css;
     // lasting-marks info icons (s6a / s6b A5): the helper every flag uses
     $h = '<ul class="aw-ico">';
     foreach (AW_ICO as $n => $px) $h .= '<li data-n="' . e($n) . '">' . ($n === 'never-done' ? art_drop_img('assets/img/ico/ico-never-done.png', 10, 10, 'mkf-ico') ?: '•' : ico_drop($n, '★', $px)) . '</li>';

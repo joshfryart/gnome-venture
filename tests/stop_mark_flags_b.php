@@ -74,7 +74,8 @@ foreach ($ALL as $k) {
     $row = MARK_FLAG_FX_B[$k];
     if (($cat[$k]['class'] ?? 'F') !== 'F' || (!in_array($row[0], ['own'], true) && !function_exists($row[1])) || isset(MARK_FLAG_FX[$k])) $miss[] = $k;
 }
-ok('9 flags of the five regions', $KEEP == ['answered_beacon', 'cartographers_corrections', 'counted_from_the_top', 'counts_the_shadows', 'five_roads_worth_of_gossip', 'reads_the_weave', 'sized_up_the_condor', 'the_waterfall_carries_a_tune', 'three_roads_and_a_long_way'] && !$miss, json_encode([$miss, $KEEP]));
+sort($KEEP);
+ok('9 flags of the five regions', $KEEP === ['answered_beacon', 'cartographers_corrections', 'counted_from_the_top', 'counts_the_shadows', 'five_roads_worth_of_gossip', 'reads_the_weave', 'sized_up_the_condor', 'the_waterfall_carries_a_tune', 'three_roads_and_a_long_way'] && !$miss, json_encode([$miss, $KEEP]));
 ok('MARK_FLAG_PAGES: world.php has the route menu, town.php the passport', in_array('route_menu', MARK_FLAG_PAGES['world.php'], true) && in_array('passport', MARK_FLAG_PAGES['town.php'], true) && in_array('kitchen_recipes_tea', MARK_FLAG_PAGES['inventory.php'], true));
 
 echo "== 3. lasting marks off: nothing, no rows\n";
@@ -205,7 +206,9 @@ ok('reads_the_weave: a seed names the region of its crop', (bool)array_filter($f
 $tl = q("SELECT * FROM items WHERE category = 'tool' ORDER BY id LIMIT 1")->fetch();
 ok('reads_the_weave: a tool names none', !array_filter(mark_flag_fx($uid, 'satchel_item', ['u' => $u(), 'item' => $tl, 'IL' => $IL, 'node' => $node, 'wear' => 0])['text'], fn($t) => str_contains($t, '🌍')));
 $hi = $get('inventory.php');
-ok('the satchel page: the mark reaches the real page', str_contains($hi, '🌍') || str_contains($hi, 'data-mkf="reads_the_weave"'));
+$nm = trim(str_replace('🌍', '', array_values(array_filter($fxs['text'], fn($t) => str_contains($t, '🌍')))[0] ?? ''));
+$reset(); $hi0 = $get('inventory.php'); $latch('reads_the_weave');
+ok("the satchel page: more tiles name a region with the perk than without ($nm)", $nm !== '' && substr_count($hi, e($nm)) > substr_count($hi0, e($nm)), substr_count($hi, e($nm)) . ' / ' . substr_count($hi0, e($nm)));
 
 echo "== 9. the World map notes\n";
 $reset();
