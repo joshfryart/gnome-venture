@@ -534,13 +534,25 @@ function mend_card_place(array $u, array $node, array $p, string $guests): strin
     }
     $n = $m['next'];
     $verb = isset($n['stage']) ? $n['title'] : ($n['key'] === 'home' ? $n['title'] : MEND_VERB[$n['key']]);
-    if (count($m['open']) > 1 && !$n['ready']) $verb = 'Stock, or bring someone home';
-    return mend_card_wrap((string)$node['name'], $word, $body, '<a class="mbtn" id="mendopen" href="' . e(url('here.php?mend=1')) . '"><span>' . e($verb) . '</span></a>', $guests);
+    if (count($m['open']) > 1 && !$n['ready']) $verb = 'Keep mending here';
+    return mend_card_wrap((string)$node['name'], $word, $body, '<a class="mbtn" id="mendopen" href="' . e(url('here.php?mend=1')) . '"><span>' . e($verb) . '</span></a>' . mend_heading_btn($u), $guests);
 }
 
-/** "Next: Honeybrook": opens the ways out. */
+/** "On to Cloverholt": carries on to the place the gnome is heading for, in one tap. '' = heading nowhere, or the first road is shut. */
+function mend_heading_btn(array $u): string
+{
+    require_once __DIR__ . '/destination.php';
+    $ds = dest_status($u);
+    if (!$ds || active_expedition((int)$u['id']) || (dest_plan($u, (int)$ds[0]['id'])['closed_at'] ?? null) === 0) return '';
+    return '<form method="post" action="' . e(url('adventure.php')) . '">' . csrf_field() . '<input type="hidden" name="do" value="start"><input type="hidden" name="dest" value="' . (int)$ds[0]['id'] . '">'
+        . ((int)($u['dest_auto'] ?? 1) ? '<input type="hidden" name="dest_auto" value="1">' : '') . ((int)($u['dest_pause_towns'] ?? 0) ? '<input type="hidden" name="dest_pause" value="1">' : '')
+        . '<button class="mbtn mbtn--road"><span>On to ' . e(dest_name((int)$u['id'], $ds[0])) . '</span></button></form>';
+}
+
+/** "Next: Honeybrook": opens the ways out; or the road to where the gnome is heading already. */
 function mend_routes_btn(int $uid, string $code): string
 {
+    if (($on = mend_heading_btn(q_one('SELECT * FROM users WHERE id = ?', [$uid]))) !== '') return $on;
     $next = '';
     foreach (mend_places_of($code) as $l) if (count(mend_done($uid, $l, mend_place($l))) < mend_place($l)['steps']) { $next = (string)$l['name']; break; }
     if (mend_great_open($uid, $code) && !mend_lamp_lit($uid, $code)) $next = R5_GREAT[$code];

@@ -1074,7 +1074,7 @@ function mend_work(array $u, array $loc, array $p, string $key, int $opt): array
     else {
         $more = min((int)$u['energy'], MEND_MISS[rw_tier($p['code']) - 1]);
         if ($more > 0) mend_tire($uid, $more);
-        $msgs[] = '🔨 ' . $title . ': done, the hard way' . ($more > 0 ? ' (⚡' . $more . ' more)' : '') . '.';
+        $msgs[] = '🔨 ' . $title . ': done, the hard way.' . ($more > 0 ? ' It took ' . $more . ' more energy.' : '');
     }
     stop_job_log($u, $lid, 'job_work', $stat . ($win ? ' ok' : ' miss'));
     $find = $key === 'clear' ? mend_find($uid, $loc, $p) : null;

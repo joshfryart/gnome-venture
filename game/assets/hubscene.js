@@ -52,15 +52,16 @@
   document.addEventListener('close', function (ev) {   // 'close' does not bubble: capture phase
     if (ev.target.classList && ev.target.classList.contains('hubpop') && back) { back.classList.remove('on'); try { back.focus(); } catch (e) {} back = null; }
   }, true);
+  /* The rework's road fills the screen (.tr5): there the panel is always a pop-up, sideways too, or it would lie unseen under the picture. */
   /* 2.8.99 Sights v2: the Sights panel and the result card arrive open in the page (?sg=1, after a use). On a computer they stay there, under the Trail buttons;
      on a phone they become a real pop-up (modal), after the gnome's walk has played. Without this script they still show, as before. */
-  function sgWide() { return !!(window.matchMedia && window.matchMedia('(min-width: 721px)').matches); }
+  function sgWide() { return !document.querySelector('.tr5-acts, .tr5-main') && !!(window.matchMedia && window.matchMedia('(min-width: 721px)').matches); }
   function sgPromote() {
     if (sgWide()) return;
     if (document.querySelector('.tilemap.tmplay, .tilemap[data-walk]:not([data-played])')) return;   /* the walk is playing: gv:walked comes back here */
     var d = document.querySelector('dialog.sgpromote[open]');
     if (!d || !d.showModal || d.matches(':modal') || document.querySelector('dialog:modal')) return;
-    try { d.removeAttribute('open'); d.showModal(); } catch (e) { d.setAttribute('open', ''); }
+    try { d.removeAttribute('open'); d.showModal(); d.tabIndex = -1; d.focus({ preventScroll: true }); } catch (e) { d.setAttribute('open', ''); }
   }
   document.addEventListener('DOMContentLoaded', sgPromote);
   /* the rework's Here page: a card that arrives open (here.php?o=...) would lie half under the card beside the picture, so it opens as a real pop-up */
