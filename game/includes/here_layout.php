@@ -131,6 +131,9 @@ function here_layout_find(array $all, string $kind, string $landscape = '', stri
         $looks = [];   // any look of this type + landscape (another region's style) beats a plain template: stable pick by the slug
         foreach (array_keys($all) as $k) if (str_starts_with((string)$k, 'stop-' . $type . '-' . $landscape . '_')) $looks[] = (string)$k;
         sort($looks);
+        // a region's own picture painted over a shared look (data/stop_looks.php): no layout of its own, it stands on the shared one
+        $own = 'stop-' . $type . '-' . $landscape . '_' . $style;
+        if ($looks && !isset($all['slug:' . $slug]) && !isset($all[$own]) && preg_match('/^[a-z0-9]+$/', $style) && is_file(dirname(__DIR__) . '/assets/img/scenes/here-' . $own . '.png')) return [$own, $all[$looks[0]]];
         if ($looks) $tries[] = $looks[crc32($slug . '|' . $type) % count($looks)];
         $tries[] = 'stop-' . $type . '-' . $landscape;
     }
