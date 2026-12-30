@@ -12,20 +12,20 @@ declare(strict_types=1);
 /** key => [kind, words (12 at most), page, link, [what to ring, most specific first: selector or [selector, its own words, only while fewer than this many are chosen]]]. Scenes only have the kind; their words are in tour5_scene(). */
 const TOUR5_MEND = ['#mendsheet[open] .ms-foot .mbtn', '#mendopen', '.jobp-btn', '#hubpop-s-do .btn'];
 const TOUR5_STOCK = [['#mendsheet[open] [data-mtab=stock]:not([aria-selected=true])', 'Radishes first. Tap Stock.'], ...TOUR5_MEND];
-const TOUR5_WATER = [['.tool[data-tool=water]:not(.on)', 'Dry as biscuits. Tap Water.'], '.tool[data-tool=water]'];
+const TOUR5_WATER = [['.tool[data-tool=water]:not(.on)', 'Dry as biscuits. Tap "Water".'], '.tool[data-tool=water]'];
 const TOUR5_SLEEP = [['main button[name=do][value=home_sleep]', 'Press Sleep.'], ['main button[name=do][value=camp_sleep], main button[name=do][value=villager], main button[name=do][value=bench]', 'Not your own bed. It’ll do for a night.'], ['main button[name=do][value=inn_chores], main button[name=do][value=inn_pay]', 'Not your own bed. It’ll do for a night.'], ['#dockroot [aria-label=Sleep]', 'Now Sleep.'], '#dockroot button[aria-label=Rest]:not([disabled])'];
-const TOUR5_ANY = ['.seeds:not(:has(.seed.on)) .seed', 'Any of these will do.'];
+const TOUR5_ANY = ['.seeds:not(:has(.seed.on)) .seed', 'any of these open plots will do'];
 const TOUR5_PACKED = ['#pfv-go', 'Your pieces are packed. Off you go.'];   // the page before a fight
 const TOUR5_WALK = 'Pick things up as you go, or just walk on.';
 const TOUR5_ON = ['.trailwalkon, form:has([value=trail_next], [value=trail_arrive]) .btn', TOUR5_WALK];
 const TOUR5 = [
     'door'     => ['scene'],
-    'clear'    => ['do', 'First, clear the rubble. Any way you like. They all work.', 'here.php', 'here.php?mend=1&o=s-do', TOUR5_MEND],
+    'clear'    => ['do', 'First, clear the rubble. Any way you like.', 'here.php', 'here.php?mend=1&o=s-do', TOUR5_MEND],
     'larder'   => ['scene'],
     'plant'    => ['do', 'Drag along the six beds. One seed drops in each.',  'garden.php', 'garden.php', [['.seeds .seed[aria-label^="Radish"]', 'Pick the radish. It’s quick.'], TOUR5_ANY, ['.tool[data-tool=plant]:not(.on)', 'Six radish seeds, six empty beds. Tap Plant.'], '.bed.is-ready']],
-    'water'    => ['do', 'Tap Water again. It does the lot. Try to look modest.', 'garden.php', 'garden.php', TOUR5_WATER],
+    'water'    => ['do', 'Tap Water twice and it does the lot.', 'garden.php', 'garden.php', TOUR5_WATER],
     'sleep'    => ['do', 'Radishes grow while you sleep. So do most things.', 'gnome.php', 'gnome.php?tab=today', TOUR5_SLEEP],
-    'harvest'  => ['do', 'Radishes. The first anybody has grown here in years.', 'garden.php', 'garden.php', ['.round', '.tool[data-tool=harvest]', '.bed.is-ripe']],
+    'harvest'  => ['do', 'Radishes. The first anybody has grown here in years! You\'ve got a green thumb for sure.', 'garden.php', 'garden.php', ['.round', '.tool[data-tool=harvest]', '.bed.is-ripe']],
     'build'    => ['do', 'Now the roof. Wren’s jar of savings pays for this one.', 'here.php', 'here.php?mend=1&o=s-do', TOUR5_MEND],
     'stock'    => ['do', 'Four radishes for Moss’s larder. Keep the rest. You’ve earned a crunch.', 'here.php', 'here.php?mend=1&o=s-do', TOUR5_STOCK],
     'bracken'  => ['scene'],
@@ -39,7 +39,7 @@ const TOUR5 = [
     'chair'    => ['scene'],
     'sell'     => ['do', 'This is Twigg’s shop. Twigg buys radishes. Tap yours.', 'shop.php', 'shop.php?id={twigg}&tab=sell', [['.stile[data-name="Radish"] .isheet[open] .sgo', 'Sell the lot, or keep a few to crunch.'], '.stile[data-name="Radish"] [data-sheet]', '.sellcrops .btn']],
     'pea'      => ['do', 'We’ll need soup later. It starts with pea seeds. Tap them.', 'shop.php', 'shop.php?id={twigg}', [['.stile[data-name="Pea Seeds"] .isheet[open] .qbtn[data-q="1"]', 'Three of them.', 3], ['.stile[data-name="Pea Seeds"] .isheet[open] .sgo', 'That’s three. Buy.'], '.stile[data-name="Pea Seeds"] [data-sheet]']],
-    'onion'    => ['do', 'You have peas. Soup insists on an onion.', 'shop.php', 'shop.php?id={twigg}', [['.stile[data-name="Onion Seeds"] .isheet[open] .sgo', 'One will do. Buy.'], '.stile[data-name="Onion Seeds"] [data-sheet]']],
+    'onion'    => ['do', 'You have peas. Soup needs one onion.', 'shop.php', 'shop.php?id={twigg}', [['.stile[data-name="Onion Seeds"] .isheet[open] .sgo', 'One will do. Buy.'], '.stile[data-name="Onion Seeds"] [data-sheet]']],
     'rubble'   => ['do', 'Your neighbour Burdock brought a spade. Tap some rubble.', 'garden.php', 'garden.php', [['[data-act=clear]', 'Two at a time. Clear them.'], '.bed.is-rubble']],
     'plant2'   => ['do', 'Plant the peas and the onion. Then anything you like.', 'garden.php', 'garden.php', [['.seeds .seed[aria-label^="Pea"]', 'Peas first. Three of them.'], ['.seeds .seed[aria-label^="Onion"]', 'Now the onion.'], TOUR5_ANY, ['.tool[data-tool=plant]:not(.on)', 'Peas and an onion. Tap Plant.'], '.bed.is-ready']],
     'water2'   => ['do', 'Tap it again. In they go.', 'garden.php', 'garden.php', TOUR5_WATER],
@@ -394,15 +394,15 @@ function tour5_scene(int $uid, string $key): array
     $s = match ($key) {
         'door' => ['pic' => $pic($poppy, 'ruin'), 'who' => $moss, 'say' => ['“Hello! I’m Moss, and this was Poppyburrow’s best house until the quake. Try not to look at the roof.”'], 'btn' => [['', 'Look at the roof']]],
         'larder' => ['pic' => $pic($poppy, 'work'), 'who' => $moss, 'say' => ['“The stove works again! There’s nothing to put on it, mind. Could you grow us some radishes?”'], 'btn' => [['', 'Plant something']], 'gift' => [['radish-seed', '6 radish seeds, in your satchel']]],
-        'bracken' => ['pic' => $pic($poppy, 'fixed'), 'who' => $moss, 'say' => ['“My brother Bracken went to guard some planks until help came. That was after the quake. He’s still there. Could you fetch him?”'], 'btn' => [['', 'Set off']]],
+        'bracken' => ['pic' => $pic($poppy, 'fixed'), 'who' => $moss, 'say' => ['“My brother Bracken went to guard some trees until help came. He’s still there. Could you fetch him?”'], 'btn' => [['', 'Set off']]],
         'find' => ['pic' => $path, 'who' => null, 'say' => ['A birch log lies across the path, chewed at one end. It’s good wood, and roofs need wood.'], 'btn' => [['', 'Take it']], 'gift' => [['birch-log', '1 birch log']], 'at' => 1],
         'choice' => ['pic' => 'assets/img/scenes/stage-forest.png', 'who' => null, 'say' => ['The path splits round a puddle. There’s a dry way and a quick way.'], 'btn' => [['dry', 'Dry'], ['quick', 'Quick']], 'at' => 2],
         'snail' => ['pic' => $pond, 'who' => ['assets/img/ph/creature-garden-snail.png', 'Garden Snail'], 'say' => ['A snail is sitting on Bracken’s planks. The quake gave it a fright, and it never got over it.'], 'btn' => [['', 'Calm it']], 'at' => 3],
         'fight' => ['pic' => $pond, 'who' => ['assets/img/ph/creature-garden-snail.png', 'Garden Snail'], 'say' => ['The snail is still on the planks. It has all day. So have you.'], 'btn' => [['', 'Try again']], 'at' => 3],
         'after' => ['pic' => $pond, 'who' => ['assets/img/ph/creature-garden-snail.png', 'Garden Snail'], 'say' => ['The snail puts its horns out, one at a time, and looks at the sky as though somebody had just switched it on.'], 'btn' => [['', 'Find Bracken']]],
-        'hatchet' => ['pic' => 'assets/img/scenes/stage-forest-v2.png', 'who' => $brack, 'say' => ['“Has help come? Good. My legs have gone to sleep. Have my hatchet. I only ever leaned on it.”'], 'btn' => [['', 'Walk home together']], 'gift' => [['hatchet', 'Bracken’s hatchet']]],
-        'home' => ['pic' => $pic($poppy, 'fixed'), 'who' => $brack, 'say' => ['“You kept my chair.”'], 'btn' => [['', 'Let them talk']], 'cls' => 't5-quiet t5-bunting'],
-        'chair' => ['pic' => $pic($poppy, 'fixed'), 'who' => $wren, 'say' => ['“Poppyburrow is mended! The Hollow’s Long Table has thirty-six chairs, one for everybody who got lost. Bracken’s is filled. Thirty-five to go.”'], 'btn' => [['', 'What’s next?']], 'gift' => tour5_place_piece(), 'cls' => 't5-bunting'],
+        'hatchet' => ['pic' => 'assets/img/scenes/stage-forest-v2.png', 'who' => $brack, 'say' => ['“Has help come? Good. My legs have gone to sleep. Have my trusty hatchet. I only ever leaned on it.”'], 'btn' => [['', 'Walk home together']], 'gift' => [['hatchet', 'Bracken’s hatchet']]],
+        'home' => ['pic' => $pic($poppy, 'fixed'), 'who' => $brack, 'say' => ['“You kept my chair, good. I like sitting on it”'], 'btn' => [['', 'Let them talk']], 'cls' => 't5-quiet t5-bunting'],
+        'chair' => ['pic' => $pic($poppy, 'fixed'), 'who' => $wren, 'say' => ['“Poppyburrow is mended! The Hollow’s Long Table has thirty-six chairs, one for everybody who got lost. Bracken’s is filled. Thirty-five more folk to find!”'], 'btn' => [['', 'What’s next?']], 'gift' => tour5_place_piece(), 'cls' => 't5-bunting'],
         'dark' => ['pic' => $pic($honey, 'ruin'), 'who' => $wren, 'say' => ['“Next is Honeybrook. The inn there has been dark since the quake. The road goes through the Market.”'], 'btn' => [['', 'Take the road']]],
         'clover' => ['pic' => 'assets/img/scenes/here-town-na-work.png', 'who' => [tour5_npc_pic('clover-puddlejump'), 'Clover'], 'say' => ['“You’re the one with the trowel. Hm. Thought you’d be taller. Honeybrook’s that way.”'], 'btn' => [['', 'That way']]],
         'birch' => ['pic' => 'assets/img/scenes/stage-forest-v2.png', 'who' => null, 'say' => ['A birch is leaning on Honeybrook’s fence. It has been meaning to lie down for years. You have a hatchet.'], 'btn' => [['', 'Chop it up']], 'gift' => [['birch-log', '3 birch logs']]],

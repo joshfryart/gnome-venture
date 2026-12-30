@@ -18,6 +18,7 @@ The rework ("Gnome Mend"), asked for by Josh on 2026-12-29. It runs behind the s
 - **Gather off the path opens on top again** (Josh, build 9): off the path Gather and the Journal, and on the road Gather right after a gather, opened under the map and could not be tapped. They are real pop-ups now (`hubscene.js`), Gather off the path fills the screen like the road's, and the Latest piece keeps clear of the Hidden near here tag. New test with a finger: `tests/offpath5_ui.sh`.
 - **Wren's name page says Josh's own words** (Josh, build 10), and a name can have 25 letters (was 24), so the name Wren offers fits. The page is tighter on a phone held sideways: nothing to scroll.
 - **Three village errands could not be finished** (build 10): The Conker Final, Ash for the Beds and One Runner have a step in another village, and its button was not shown there. It is now, and the errand list says where to go. The miller waits at Windburrow, as the step says.
+- **Fourteen more lines in Josh's own words** (Josh, build 11), all in the first hour: Moss on the roof and on Bracken, two ways to clear the rubble, the jam jar, Bracken's hatchet and chair, Wren's Long Table and six of Wren's planks.
 - Found late and fixed: the guard against double taps also ate taps on the words beside tick boxes.
 
 ## 3.0.10 (2026-12-22)

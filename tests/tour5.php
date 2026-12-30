@@ -25,7 +25,7 @@ ok('starts at the first step', $at() === 'door', $at());
 echo "== the words\n";
 $bad = [];
 foreach (TOUR5 as $k => $s) {
-    if ($s[0] === 'do') { if (count(preg_split('/\s+/', $s[1])) > 13) $bad[] = "$k is long"; foreach ($s[4] as $t) if (is_array($t) && count(preg_split('/\s+/', $t[1])) > 13) $bad[] = "$k: $t[1]"; if (json_decode(tour5_targets($k), true) === null) $bad[] = "$k targets"; }
+    if ($s[0] === 'do') { if (count(preg_split('/\s+/', $s[1])) > 16) $bad[] = "$k is long"; foreach ($s[4] as $t) if (is_array($t) && count(preg_split('/\s+/', $t[1])) > 16) $bad[] = "$k: $t[1]"; if (json_decode(tour5_targets($k), true) === null) $bad[] = "$k targets"; }   // 16 words: Josh's own harvest line is that long and fits two rows at 740x360 and 412x915
     else { $sc = tour5_scene($uid, $k); if (!is_file(APP_ROOT . '/' . $sc['pic'])) $bad[] = "$k has no picture"; if ($sc['who'] && !is_file(APP_ROOT . '/' . $sc['who'][0])) $bad[] = "$k has no face"; $s[1] = implode(' ', $sc['say']); }
     if (preg_match('/\b(quest|hero|chosen|destiny|curse|doom|saving|fourteen)\b|—|!!/iu', $s[1])) $bad[] = "$k: banned word";
 }

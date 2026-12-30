@@ -9,7 +9,7 @@
 # Each text is at most 110 characters. A missing row falls back to the Cheer text of stop_jobs2.txt.
 #
 # ---- The Maplewold: families, mostly
-v-na-1-1|search|scripted|Bracken|folk-hare-1|Moss’s brother|by the fallen timber, minding planks nobody came for|“You kept my chair.”|Don’t look at the roof. I don’t.|I keep looking at the roof.
+v-na-1-1|search|scripted|Bracken|folk-hare-1|Moss’s brother|by the fallen timber, minding planks nobody came for|“You kept my chair.”|That roof keeps falling in on us!|I keep looking at the roof.
 v-na-1-2|walk|meadowsweet:2 > v-na-1-1|Plum Pennywhistle|folk-ladybird-2|Alder’s great-aunt|in Poppyburrow, on a weekend visit that got out of hand|“I said Sunday. I never said which.”|I tell the bees everything. They’ve started pretending to be out.|I tell Great-aunt Plum everything. The bees sent a card.
 v-na-1-3|supper|nettle:2 > v-na-1-2|Rusk|folk-tortoise-2|the miller, and the slow half of Nettle’s band|in Honeybrook, quite sure it all broke because he forgot to grease the wheel|“Does it still squeak on the fourth turn?”|No wheel, no miller, no beat. I’ve been playing louder. It doesn’t help.|Still squeaks on the fourth turn. I’ve written a part for it.
 v-na-2-1|calm|wild-strawberries:3 > v-na-1-1|Button|folk-shrew-3|Rue’s apprentice, who was small at the time|in Poppyburrow, with an aunt who kept saying next spring|“My apron doesn’t fit.”|I keep the small hammer oiled. Somebody short might want it.|The small hammer’s too small now. I’m making a bigger one. I’m not hurrying.
