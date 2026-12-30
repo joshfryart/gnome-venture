@@ -92,7 +92,7 @@ dialog.hubpop:not(.trailpop) :is(.pickhead, .gyhd) { background: var(--plank); c
 dialog.hubpop:not(.trailpop) :is(.pickhead h3, .gyhd b, .pickx, .gyx) { color: var(--plank-ink); text-shadow: 0 2px 0 #3a210f; }
 dialog.hubpop:not(.trailpop) :is(.pickx, .gyx) { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; box-shadow: none; }
 .gycard .gypill { background: #fff3c8; color: #4a2c1a; border: 1px solid #4a2c18; border-radius: 9px; } .gycard .gypill.g { background: #f5cf6a; color: #2a1a10; }
-.gycard .gyt { border-radius: 8px; }
+.gycard .gyt { border-radius: 8px; } .gycard .gyacts :is(a.btn, form) { flex: 1 1 28%; width: auto; min-width: max-content; } .gycard .gyuse { order: -1; flex: 1 0 100%; margin: 0; font-size: 14px; }
 .gycard .gystrip { background: #fffaf0; border: 2px solid #d3b277; border-radius: 7px; } .gycard .gystrip.alert { background: #ffe9b0; border-color: #e8a317; }
 .gycard .gyslot { background: #fffaf0; border: 2px solid #d3b277; border-radius: 7px; }
 
@@ -102,11 +102,15 @@ dialog.hubpop:not(.trailpop) :is(.pickx, .gyx) { min-width: 44px; min-height: 44
 @media (orientation: landscape) { .roadback { left: calc(var(--rail-l, 0px) + 8px); transform: none; max-width: calc(58vw - var(--rail-l, 0px)); } }
 .roadback p { margin: 0; font-size: 15px; line-height: 1.25; } .roadback .btn { color: #2a1a10 !important; flex: none; min-height: 44px; margin: 0; }
 @media (orientation: landscape) and (max-height: 519px) {   /* a building's card, sideways: everything on one screen */
-  dialog.gycard .pickbox { width: min(560px, calc(100vw - var(--rail-l, 0px) - 28px)); }
+  dialog.gycard .pickbox { width: min(560px, calc(100vw - var(--rail-l, 0px) - 28px)); max-width: none; }
   .gycard .gyhd { padding: 4px 6px 4px 10px; } .gycard .gyt { zoom: .56; }
-  .gycard .gybd { padding: 10px 12px 14px; gap: 8px; } .gycard .gystrip { min-height: 40px; }
+  .gycard .gybd { padding: 8px 12px 10px; gap: 7px; } .gycard .gystrip { min-height: 36px; padding: 4px 8px; }
+  .gycard .gyhd .gyt { zoom: .44; } .gycard .gytt { flex-direction: row; align-items: center; gap: 12px; } .gycard .gychips { flex: none; width: auto; margin: 0; } .gycard .gyhd .gytt b { flex: none; width: auto; }
+  .gycard .gybd.home { flex-direction: row; flex-wrap: wrap; } .gycard .gybd.home > * { flex: 1 0 100%; } .gycard .gybd.home > .gywelcome { flex: 3 1 260px; min-width: 0; } .gycard .gybd.home > .gyacts { flex: 1 1 130px; margin: 0; } .gycard .gywelcome input { height: 44px; min-height: 0; margin: 0; }
+  .gycard .gyslot { flex-direction: row; flex-wrap: wrap; min-height: 44px; padding: 2px; column-gap: 4px; } .gycard .gyslot .cimg { width: 28px; height: 28px; } .gycard .gyslot small { flex: 1 0 100%; }
 }
 
+body.dock-side.game dialog.hubpop[open]:not(:modal) { padding-left: calc(var(--rail-l, 0px) + 12px); box-sizing: border-box; }   /* opened by its address: beside the posts, not under them */
 main.paper .pztier { min-height: 46px; padding-block: 3px 5px; line-height: 1.15; } main.paper .pztier small { color: #eef7dc; }
 body.dock-side main.paper > .crumbs:has(+ h1) { display: none; }   /* the post says where you are */
 main.paper .jb-per.on .s { color: #4a2c1a; opacity: 1; }

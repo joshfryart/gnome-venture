@@ -101,7 +101,8 @@
     function drop() {
       held = null; drag = null;
       world.querySelectorAll('.lifted').forEach(function (n) { n.classList.remove('lifted'); });
-      layer.hidden = menu.hidden = true;
+      layer.hidden = menu.hidden = ring.hidden = true;
+      ghost.innerHTML = cells.innerHTML = '';   // a path drawn next shows this layer again
       root.classList.remove('holding', 'dragging');
       paint();
     }
@@ -153,7 +154,7 @@
     function key(act, icon, label, cls) { return '<button type="button" class="mk ' + (cls || '') + '" data-b="' + act + '" aria-label="' + label + '">' + ico(icon) + '</button>'; }
     function showMenu(why, to, beds, x0, x1, y0) {
       var p = held, cost = price(p, 1), r = rectOf(p.x, p.y), poor = cost > S.petals;
-      var line = why || (poor ? 'You need ' + n0(cost - S.petals) + ' more Petals.' : (to ? to[1] + (beds ? ': ' + beds + (beds === 1 ? ' bed' : ' beds') : '. No bed near enough') + '.' : (p.kind === 'bed' && p.crop ? 'Crop and all.' : '')));
+      var line = why || (poor ? 'You need ' + n0(cost - S.petals) + ' more Petals.' : (to ? to[1] + (beds ? ': ' + beds + (beds === 1 ? ' bed' : ' beds') : '. No bed near enough') + '.' : (p.id && p.x === p.from.x && p.y === p.from.y ? 'Tap its new place.' : (p.kind !== 'bed' ? '' : (tiles[p.x + '-' + p.y] ? 'They swap places.' : (p.crop ? 'Crop and all.' : ''))))));
       menu.innerHTML = '<p><b>' + esc(p.name) + '</b>' + (line ? ' <span' + (why || poor ? ' class="no"' : '') + '>' + esc(line) + '</span>' : '') + '</p><div class="keys">'
         + (p.kind !== 'bed' && p.fam !== 'pave' && !(p.id && FAMS.indexOf(p.fam) >= 0) && p.ref !== 'well' ? key('turn', 'refresh', 'Turn') : '')
         + (!p.id && FAMS.indexOf(p.fam) >= 0 ? key('form', 'shuffle', 'Shape') : '')
@@ -303,7 +304,7 @@
         G.say(clash(held, held.x, held.y), 'err');
         return drop();
       }
-      if (was.other) return hold(was.other);
+      if (was.other && !(held.kind === 'bed' && was.other.kind === 'bed')) return hold(was.other);   // a bed on a bed: they swap
       if (held) { drag = was; follow(ev); drag = null; return paint(); }
       if (was.open) { G.drawer(null); if (!was.item) return; }
       if (was.item) return hold(was.item);
@@ -332,10 +333,11 @@
     new MutationObserver(function () { if (root.dataset.tool !== 'build' && held) drop(); else paintBar(); }).observe(root, { attributes: true, attributeFilter: ['data-tool'] });
     document.addEventListener('gv:garden', function () { if (!busy) paintBar(); });
     root.addEventListener('click', function (ev) {
-      var b = ev.target.closest('[data-b], [data-tab], [data-take], [data-close]');
+      var b = ev.target.closest('[data-b], [data-tab], [data-take], [data-card], [data-close]');
       if (!b) return;
       if (b.dataset.b) return act(b.dataset.b);
       if (b.dataset.tab) { tab = b.dataset.tab; return G.build(); }
+      if (b.dataset.card) { G.setTool('hand'); return G.card(b.dataset.card); }
       if (b.dataset.take) return take(b.dataset.take);
       paintBar();
     });
@@ -371,6 +373,14 @@
       return (own.length ? '<h3>In your satchel</h3><div class="pieces">' + own.map(tile).join('') + '</div>' : '')
         + '<h3>' + (open ? 'Hedge &amp; Hearth delivers' : 'Hedge &amp; Hearth delivers from garden level ' + D.decorlv + ': ' + G.harvests(D.decorxp)) + '</h3><div class="pieces">' + sold.map(tile).join('') + '</div>';
     }
+    /** The buildings that stand here: a tap opens the card. */
+    function standing() {
+      var l = S.objs.filter(function (o) { return o.kind === 'building' && document.getElementById('gypop-' + o.ref); });
+      return l.length ? '<h3>In your garden</h3>' + l.map(function (o) {
+        var p = fromObj(o);
+        return '<button type="button" class="line" data-card="' + o.ref + '">' + img(p.img) + '<span><b>' + esc(p.name) + '</b></span><em>' + (o.ready ? 'Ready' : 'Level ' + o.lvl) + '</em></button>';
+      }).join('') : '';
+    }
     G.build = function () {
       var rub = Object.keys(tiles).filter(function (k) { return tiles[k].state === 'rubble'; }), c = S.plots.clear, h = '', well = D.shop.filter(function (b) { return b.ref === 'well'; });
       if (!tab) tab = rub.length ? 'beds' : 'house';
@@ -379,7 +389,7 @@
         h += well.map(row).join('');
         if (S.plots.next) h += '<div class="line shopline off">' + img(D.img + 'ico/ico-lantern.png') + '<span><b>Another plot</b><small>' + esc(S.plots.next.needs) + '.</small></span></div>';
         h += '<p class="note">Any bed can move, crop and all. Drag it. Drop it on another bed and they swap.</p>';
-      } else if (tab === 'house') h = D.shop.filter(function (b) { return b.ref !== 'well'; }).sort(function (a, b) { return a.need - b.need || a.cost - b.cost; }).map(row).join('') || '<p>Every building stands. Well done.</p>';
+      } else if (tab === 'house') h = D.shop.filter(function (b) { return b.ref !== 'well'; }).sort(function (a, b) { return a.need - b.need || a.cost - b.cost; }).map(row).join('') + standing();
       else if (tab === 'decor') h = '<p class="note">Charm brings visitors: five different pieces, a path or fence of four, three kinds of flower, water, a light.</p>' + shelf(LINED, true);
       else h = '<p class="note">Pick one, then draw it over the grass.</p>' + shelf(LINED, false);
       var box = root.querySelector('#g5-build'), top = box.dataset.shows === tab && box.querySelector('.dbody') ? box.querySelector('.dbody').scrollTop : 0;

@@ -86,7 +86,7 @@ function g5_boot(): void
 function g5_reply(bool $ok, string $msg = ''): array
 {
     return ['ok' => $ok, 'msgs' => $msg === '' ? [] : [['t' => $ok ? 'ok' : 'err', 'text' => $msg]], 'tiles' => [], 'objs' => [], 'seeds' => [], 'energy' => [0, 0], 'petals' => 0,
-        'glevel' => [1, 0, 0], 'harvest' => null, 'undo' => false, 'plots' => ['open' => 1, 'next' => null], 'charm' => ['flowers' => 0, 'friend' => null, 'list' => []], 'replant' => null, 'flags' => [], 'wants' => []];
+        'glevel' => [1, 0, 0], 'harvest' => null, 'undo' => false, 'plots' => ['open' => 1, 'next' => null], 'charm' => ['flowers' => 0, 'friend' => null, 'list' => []], 'replant' => null, 'flags' => [], 'wants' => [], 'cellar' => null];
 }
 
 // ======================= What a garden holds =======================
@@ -1562,7 +1562,7 @@ function g5_bed_row(array $g, array $t): array
     $state = !(int)$t['tilled'] && !$p ? 'rubble' : (!$p ? 'ready' : ($i['ready'] ? 'ripe' : (!empty($t['pest']) ? 'pest' : ($i['thirsty'] ? 'dry' : 'planted'))));
     return ['x' => (int)$t['x'], 'y' => (int)$t['y'], 'state' => $state, 'crop' => $p ? (string)$p['slug'] : null, 'stage' => !$p ? 1 : ($i['ready'] ? 4 : 1 + (int)floor($i['progress'] * 3)),
         'sleeps' => $i['left'] ?? 0, 'hearts' => g5_hearts($t), 'fam' => $p ? g5_crop($p)['family'] : ((int)$t['soil_quality'] && ($l = g5_plant((int)$t['soil_quality'])) ? g5_crop($l)['family'] : ''),
-        'links' => $p ? g5_bed_links($t) : [], 'bug' => $state === 'pest' ? (string)(pest_defs()[(string)$t['pest']]['name'] ?? '') : '', 'gold' => $p && g5_is_gold($t), 'flag' => $p ? (g5_wanted((int)$t['user_id'])[(int)$p['produce_item_id']][0] ?? null) : null];
+        'links' => $p ? g5_bed_links($t) : [], 'bug' => $state === 'pest' ? (string)(pest_defs()[(string)$t['pest']]['name'] ?? '') : '', 'gold' => $p && g5_is_gold($t), 'gives' => $p ? array_sum(array_column(g5_yield($t), 1)) : 0, 'flag' => $p ? (g5_wanted((int)$t['user_id'])[(int)$p['produce_item_id']][0] ?? null) : null];
 }
 
 /** Things as the page wants them. ref = building key, or the decor's item slug; kind 'path' for path pieces. */
@@ -1598,9 +1598,11 @@ function g5_picture(int $uid, int $plotId): array
     $r['charm'] = g5_charm_row($uid, $plotId);
     $r['flags'] = array_column($want = g5_wanted($uid), 1, 0);
     if ($want) foreach (q('SELECT slug, produce_item_id FROM plants WHERE produce_item_id IN (' . implode(',', array_map('intval', array_keys($want))) . ')')->fetchAll() as $p) $r['wants'][(string)$p['slug']] = $want[(int)$p['produce_item_id']][0];
+    if (isset($g['lv']['root_cellar'])) $r['cellar'] = ['max' => cellar_slots($plotId), 'cost' => $g['lv']['root_cellar'] >= 3 ? 0 : (int)setting('cellar_store_cost'),
+        'in' => q('SELECT c.id, p.slug AS crop FROM cellar_plants c JOIN plants p ON p.id = c.plant_id WHERE c.plot_id = ? ORDER BY c.id', [$plotId])->fetchAll()];
     $open = intdiv((int)$g['plot']['width'], G5_CELLS);
     $code = array_search($open + 1, G5_PLOT_LAMPS, true);
-    $r['plots'] = ['open' => $open, 'next' => $code === false ? null : ['needs' => 'Light the ' . G5_LAMP_NAMES[$code] . '’s lamp']];
+    $r['plots'] = ['open' => $open, 'next' => $code === false ? null : ['needs' => 'Light the ' . G5_LAMP_NAMES[$code] . ' lamp']];
     if (array_filter($r['tiles'], fn($t) => $t['state'] === 'rubble')) {
         [$petals, $planks] = g5_clear_cost($g['plot'], $uid);
         $r['plots']['clear'] = ['free' => $petals === 0, 'petals' => $petals, 'planks' => $planks];
@@ -1651,7 +1653,7 @@ function g5_run(int $uid, callable $act, bool $layout = false): array
     $out['tiles'] = $news ? $out['tiles'] : g5_changed($before['tiles'], $out['tiles'], fn($t) => $t['x'] . '-' . $t['y']);
     $out['objs'] = g5_changed($before['objs'], $out['objs'], fn($o) => $o['id']);
     foreach ($news as $n) $out['msgs'][] = ['t' => 'new', 'text' => $n];
-    foreach ($r['lines'] as [$t, $text]) $out['msgs'][] = ['t' => $t, 'text' => $text];
+    foreach ($r['lines'] as [$t, $text]) $out['msgs'][] = ['t' => $t, 'text' => preg_replace(['/(?!\x{1F3C6})[\p{So}\x{FE0F}\x{200D}]+ (?=Your? )/u', '/(\d) × /u'], ['', '$1 '], (string)$text)];
     $out['harvest'] = $r['harvest'];
     $out['replant'] = $r['replant'] ?? null;
     return $out;
@@ -1743,6 +1745,17 @@ function g5_move(int $uid, string $id, int $x, int $y, int $rot = 0): array
 function g5_away(int $uid, string $id): array
 {
     return g5_run($uid, fn(int $plotId): array => g5_do_away($uid, $plotId, $id), true);
+}
+
+/** Into the Root Cellar with the plant of a bed, or ($cellarId) out of it again into an empty one. */
+function g5_cellar(int $uid, string $sq, int $cellarId = 0): array
+{
+    return g5_run($uid, function () use ($uid, $sq, $cellarId): array {
+        [$x, $y] = array_map('intval', explode('-', $sq . '-'));
+        [$ok, $msg] = $cellarId ? cellar_replant($uid, $cellarId, $x, $y) : cellar_store($uid, $x, $y);
+        if (!$ok) throw new UserError($msg);
+        return [['ok', preg_replace('/^\p{So}+ /u', '', $msg)]];
+    });
 }
 
 /** Clear two rubble beds. */
