@@ -210,7 +210,7 @@
   function drawAfter() {
     const a = ui.plan ? ui.plan.after : D.after, n = z('after'); n.classList.toggle('wait', !!ui.plan && !a);
     const num = (v, good) => '<b class="' + (v === 0 ? 'z' : (v > 0) === good ? 'good' : 'bad') + '">' + (v === 0 ? '0' : signed(v)) + '</b>';
-    n.innerHTML = '<small>' + (busy ? 'This turn' : D.start ? 'Nothing fires yet' : 'If you end the turn now') + '</small><span class="two">' + (D.start ? '<span>You 0</span><span>It 0</span>' : a ? (a.end ? '<span class="fin ' + a.end + '">' + (a.end === 'won' ? 'You win!' : 'You are out') + '</span>' : '<span>You ' + num(a.me, true) + '</span><span>It ' + num(a.foe, false) + '</span>') : '<span>…</span>') + '</span>';
+    n.innerHTML = '<small>' + (busy ? 'This turn' : D.start ? 'If you start here' : 'If you end the turn now') + '</small><span class="two">' + (D.start && !ui.plan ? '<span>You 0</span><span>It 0</span>' : a ? (a.end ? '<span class="fin ' + a.end + '">' + (a.end === 'won' ? 'You win!' : 'You are out') + '</span>' : '<span>You ' + num(a.me, true) + '</span><span>It ' + num(a.foe, false) + '</span>') : '<span>…</span>') + '</span>';
   }
   function drawTools() {
     const h = ui.held !== null ? D.hand[ui.held] : null, b = (act, ic, w, off, cls) => '<button type="button" class="pff-b ' + (cls || '') + '" data-act="' + act + '"' + (off ? ' disabled' : '') + '><span class="g">' + ic + '</span>' + w + '</button>';
@@ -255,7 +255,7 @@
       const n = spots(h.e).length, f = h.canflip && spots(turned(h.e)).length;
       return say('piece', h.n, h.txt + ' ' + (h.nouse ? 'You have no use for a snack now.' : n ? (f && D.turn < 4 ? 'Tap it again to flip it.' : '') : f ? 'Fits nowhere this way up: tap it again to flip it.' : 'It fits nowhere now.'), D.redraws > 0 ? '<button type="button" class="pff-b re" data-act="redraw">Swap it (' + D.redraws + ')</button>' : '');
     }
-    if (D.start) return say('tip', 'You begin', 'Pick a piece, then a side of the star. Nothing fires yet.');
+    if (D.start) return say('tip', 'You begin', 'Pick a piece, then a side of the star. It fires at once, and the creature only puts a piece down.');
     if (D.tripped) return say('tip', 'Tripped', 'You drew one piece fewer this turn.');
     if (!D.hand.some(usable)) return say('tip', 'Nothing fits', 'Pass this turn. You get new pieces next round.');
     if (D.aim && D.aim.piece.type === 'hurt' && D.turn % 2 === 0) return say('tip', 'See the ghost?', 'Its ' + D.aim.piece.name + ' lands there. Put a piece on that spot to block it.');
@@ -383,7 +383,7 @@
     const i = ui.held, t = D.hand[i]; if (busy || i === null) return;
     const from = mid(z('hand').children[i], cell), n = nums[i], q = n ? ((n.flip === t.flip ? n.cells : n.flipped) || {})[x + ',' + y] : null, p = ui.plan = { i: i, x: x, y: y, q: q, after: null, flying: true };
     const sync = ui.sync; ui.held = null; ui.hint = null; redraw(); act('you', 'throw');
-    if (!D.start) (sync || Promise.resolve()).then(() => post({ do: 'pfb_preview', moves: i + ',' + x + ',' + y }, true)).then(j => { if (ui.plan !== p) return; if (j.ok) p.after = j.after; else ui.note = j.err; if (!busy) { drawAfter(); coach(); if (!p.flying) drawMarks(); } }).catch(() => {});
+    (sync || Promise.resolve()).then(() => post({ do: 'pfb_preview', moves: i + ',' + x + ',' + y }, true)).then(j => { if (ui.plan !== p) return; if (j.ok) p.after = j.after; else ui.note = j.err; if (!busy) { drawAfter(); coach(); if (!p.flying) drawMarks(); } }).catch(() => {});
     if (!q && !D.start) post({ do: 'pfb_cells', i: i }, true).then(j => { if (ui.plan === p && j.ok) { p.q = j.cells[x + ',' + y]; if (!busy) { drawGo(); coach(); } } }).catch(() => {});
     const to = await throwPiece(t, from, x, y, 560, 1); p.flying = false; if (ui.plan !== p) return;
     if (busy) return; drawMarks(); slam(document.getElementById('pff-plan'), to);
@@ -415,7 +415,6 @@
   async function replay(n, p) {
     layer('marks').innerHTML = layer('lits').innerHTML = ''; const o = layer('over'), all = {}; n.pcs.concat(n.gone).forEach(q => { all[q.id] = q; });
     const ev = n.replay.slice(), cur = { hp: D.me.hp, g: D.me.guard, fg: D.foe.guard, y: D.foe.temper[1] - D.foe.temper[0] }; let turn = 'you', charm = D.foe.lean.charm, hurt = D.foe.lean.hurt;
-    if (n.start !== D.start || D.start) { o.innerHTML = ''; const add = n.pcs.filter(q => !P[q.id]); for (const q of add) { if (q.by === 'foe') { act('foe', 'throw'); const to = await throwPiece(q, mid(z('foe').querySelector('.who'), cell), q.x, q.y, 620, -1); slam(addPiece(q), to); await wait(300); } else addPiece(q); } return; }
     if (p) {   // your piece already stands on the table: it gets its number from the server
       const me = ev.find(e => e.ta === 'me' && e.cs), id = me ? me.rid : null, plan = document.getElementById('pff-plan'); if (plan) plan.remove();
       if (id !== null) { const q = Object.assign({}, D.hand[p.i], { id: id, by: 'me', x: p.x, y: p.y }); all[id] = all[id] || q; addPiece(q); }
@@ -451,6 +450,7 @@
     }
     const end = usedBy(turn === 'foe' ? 'foe' : 'me').concat(n.gone.filter(g => g.used && P[g.id]).map(g => g.id)).filter((x, i, a) => a.indexOf(x) === i);
     if (end.length) { coach(end.length > 2 ? 'Chain of ' + end.length + '! Used up.' : 'Used up.'); await wait(150); burst(end); await wait(420); }
+    if (D.start) for (const q of n.pcs.filter(q => !P[q.id])) { coach('The ' + D.foe.name + ' puts down ' + q.n + '.'); act('foe', 'throw'); const to = await throwPiece(q, mid(z('foe').querySelector('.who'), cell), q.x, q.y, 620, -1); slam(addPiece(q), to); await wait(300); }   // the opening: its first piece only lies there
     const old = n.gone.filter(g => P[g.id]); if (old.length) { old.forEach(g => { const x = P[g.id]; delete P[g.id]; anim(x, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(8px) scale(.9)' }], { duration: 320, fill: 'forwards' }).then(() => x.remove()); }); await wait(320); }
     if (n.over === 'charmed' || n.over === 'seen_off') await cheer(n.over === 'charmed'); else if (n.over) await wait(350);
   }

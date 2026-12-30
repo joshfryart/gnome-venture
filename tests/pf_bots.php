@@ -208,7 +208,7 @@ function pb5_player(string $deck, int $lv): array
         if ($lv >= 25 && $deck === 'expected' && $up < 4 && $t['t'] === 'hurt' && empty($t['m'])) $t['m'] = ['leech', 'finisher'][$up++ % 2];   // a few upgrades by then
         $out[] = $t;
     }
-    $max = (defined('PB5_HP') ? PB5_HP : 20) + 3 * $lv + 5 * $m;
+    $max = (defined('PB5_HP') ? PB5_HP : 30) + 3 * $lv + 5 * $m;
     return ['hp' => $max, 'max_hp' => $max, 'stats' => $st, 'deck' => $out, 'luck' => $m];
 }
 
