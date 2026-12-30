@@ -156,7 +156,7 @@ function g5_build_info(array $u, array $plot, array $st): array
 {
     $built = [];
     foreach (q('SELECT * FROM garden_buildings WHERE plot_id = ?', [$plot['id']])->fetchAll() as $b) $built[$b['building']] = $b;
-    return ['shop' => g5_shop_rows($u, $plot, $built, $st['objs']), 'decor' => g5_decor_list((int)$u['id']), 'crew' => g5_crew_info($u, (int)$plot['id']), 'html' => g5_cards_html($u, $plot, $built) . g5_friend_card($u, $plot, $st)];
+    return ['shop' => g5_shop_rows($u, $plot, $built, $st['objs']), 'decor' => g5_decor_list((int)$u['id']), 'crew' => g5_crew_info($u, (int)$plot['id']), 'html' => g5_cards_html($u, $plot, $built)];
 }
 
 /** Villages by slug, for the little flags on wanted crops. */
@@ -183,20 +183,8 @@ function g5_friend_html(array $st): string
     foreach ($st['tiles'] as $t) $used[$t['x'] . '-' . $t['y']] = 1;
     foreach ($st['objs'] as $o) for ($i = 0; $i < $o['w']; $i++) for ($j = 0; $j < $o['h']; $j++) $used[($o['x'] + $i) . '-' . ($o['y'] + $j)] = 1;
     foreach ([5, 1, 2, 0, 3, 4] as $y) for ($x = 5; $x >= 0; $x--) if (!isset($used["$x-$y"]))
-        return '<button type="button" class="friend cx' . $x . ' cy' . $y . '" data-friend aria-label="' . e($f['name']) . ' has come to visit"><img src="' . e(g5_friend_img((string)$f['slug'])) . '" alt="" draggable="false"><i class="bang">!</i></button>';
+        return '<button type="button" class="friend cx' . $x . ' cy' . $y . '" data-friend aria-label="' . e($f['name']) . ' has come to visit"><img src="' . e(g5_friend_img((string)$f['slug'])) . '" alt="" draggable="false">' . (empty($f['done']) ? '<i class="bang">!</i>' : '') . '</button>';
     return '';
-}
-
-/** Their card: the trade of Biddy, Clementine and Percy, or a word about a calmed creature. */
-function g5_friend_card(array $u, array $plot, array $st): string
-{
-    if (!$f = $st['charm']['friend'] ?? null) return '';
-    require_once __DIR__ . '/animals120.php';
-    $slug = (string)$f['slug'];
-    $h = $slug === 'biddy' ? biddy_html($u, $plot) : (isset(ANIMALS120_NEIGHBOURS[$slug]) ? animals120_neighbours($u, $plot)['html'] : '');
-    $h = $h !== '' ? str_replace('<form method="post"', '<form method="post" data-noajax="1"', gyard_stay($h)) : '<p class="gynow">' . e($f['name']) . ' likes it here. All those flowers, and nobody shouting.</p>';
-    return '<dialog class="picker hubpop gycard" id="gypop-friend" aria-labelledby="gypop-friend-t"><div class="pickbox">' . gyard_head('gypop-friend', (string)$f['name'], '<img class="g5face" src="' . e(g5_friend_img($slug)) . '" alt="">', '<span class="gypill g">Visiting today</span>')
-        . '<div class="gybd fence">' . $h . '</div></div></dialog>';
 }
 
 // ======================= Drawing =======================
@@ -352,6 +340,7 @@ function g5_spot_html(array $u, array $plot, array $st): string
     return '<section class="drawer" id="g5-spot" hidden aria-label="About this garden"><header><b>' . eu((string)$plot['garden_name']) . '</b><button type="button" class="x" data-close aria-label="Close">×</button></header><div class="dbody">'
         . '<p class="row"><b>Garden level ' . (int)$lv . '</b>' . ((int)$next > 0 ? '<progress max="' . (int)$next . '" value="' . (int)$xp . '"></progress>' : '') . '</p>'
         . '<p class="row"><span>' . $season[0] . ' <b>' . e($season[1]) . '.</b> ' . e($season[3]) . '</span></p><p class="row"><span>' . $wx[0] . ' <b>' . e($wx[1]) . '.</b> ' . e((string)($wx[3] ?? '')) . '</span></p>'
+        . '<h3>Charm</h3><ul class="charmlist"></ul><p class="note">Each flower may bring a visitor to the fence in the morning.</p>'
         . '<h3>Soil</h3><ul class="soilkey"><li>' . $hearts(2) . ' tired: nothing extra</li><li>' . $hearts(4) . ' good: +1 crop</li><li>' . $hearts(5) . ' rich: +2 crops</li></ul>'
         . '<p class="note">The same family twice tires a bed. Beans, peas and clover heal it. Compost feeds it.</p>'
         . ($pairs !== '' ? '<h3>Good neighbours</h3><ul class="pairs">' . $pairs . '</ul>' : '')

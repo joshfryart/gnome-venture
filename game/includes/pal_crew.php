@@ -300,7 +300,7 @@ function pcrew_work_plot(array $owner, array $plot, array $roles, int $D): array
             $r2 = $raw;
             tile_write_guarded($r2, fn() => save_growth($keep));   // a lost race just skips this square tonight
         }
-        if ($p && $p['kind'] !== 'cover' && $works('harvest', (int)$t['id']) && tile_info($t, $p)['ready']) {
+        if ($p && $p['kind'] !== 'cover' && $works('harvest', (int)$t['id']) && tile_info($t, $p)['ready'] && !(g5_on() && function_exists('g5_is_gold') && g5_is_gold($t))) {   // the golden one waits for the gnome's own hand
             db()->beginTransaction();
             try {
                 do_harvest($owner, $t, $p, $names['harvest'], 0, true);

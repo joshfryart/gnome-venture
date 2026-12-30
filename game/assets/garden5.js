@@ -58,13 +58,13 @@
       if (what === 'undo') { S.objs = []; Object.keys(tiles).forEach(function (k) { delete tiles[k]; }); }
       if (what === 'move' && String(data.obj).indexOf('-') > 0) delete tiles[data.obj];
       if (what === 'away') S.objs = S.objs.filter(function (o) { return o.id !== +data.obj; });
-      if (['undo', 'move', 'away', 'g5_set'].indexOf(what) >= 0) r.ground = true;
+      if (['undo', 'move', 'away', 'g5_set', 'friend'].indexOf(what) >= 0) r.ground = true;
     }
     /** Take over what a reply changed. */
     function take(r) {
       if (!r.quiet) (r.msgs || []).forEach(function (m) { if (!(m.t === 'ok' && r.harvest && r.harvest.length)) say(m.text, m.t); });
       if (r.lost) return;
-      ['energy', 'petals', 'glevel', 'plots', 'charm', 'undo'].forEach(function (k) { if (r[k] !== undefined && r[k] !== null) S[k] = r[k]; });
+      ['energy', 'petals', 'glevel', 'plots', 'charm', 'flags', 'undo'].forEach(function (k) { if (r[k] !== undefined && r[k] !== null) S[k] = r[k]; });
       if (r.seeds && !Array.isArray(r.seeds)) S.seeds = r.seeds;
       var fresh = !!r.ground;
       (r.tiles || []).forEach(function (t) {
@@ -297,7 +297,7 @@
       return sum;
     }
     function seedsBack(msgs) { var m = (msgs || []).map(function (q) { return q.text; }).join(' ').match(/Seeds back: ([^.]+)/); return m ? 'Seeds back: ' + m[1] : ''; }
-    function why(rows) { return (rows || []).map(function (w, i) { return (i ? '+' : '') + w[1] + ' ' + w[0]; }).join(', '); }
+    function why(rows) { return (rows || []).length === 1 && rows[0][0] === 'base' ? '' : (rows || []).map(function (w, i) { return (i ? '+' : '') + w[1] + ' ' + w[0]; }).join(', '); }
 
     // ---------- the gnome ----------
     var gno = $('.gnomo'), here = null, resting = 0;
@@ -363,6 +363,7 @@
       if (which === 'care') careDrawer();
       if (which === 'build') window.G5 && window.G5.build && window.G5.build();
       if (which === 'crew') crewDrawer();
+      if (which === 'spot') charmList();
       showHint();
     }
     function shell(id, title, body) { $('#' + id).innerHTML = '<header><b>' + esc(title) + '</b><button type="button" class="x" data-close aria-label="Close">×</button></header><div class="dbody">' + body + '</div>'; }
@@ -392,7 +393,7 @@
       if (pick) {
         var job = c.roles.filter(function (q) { return q.role === pick; })[0];
         c.pals.forEach(function (p) { who += '<button type="button" class="pal" data-crew="' + pick + '" data-pal="' + p.uid + '"' + (p.rest ? ' disabled' : '') + '>' + img(p.img) + '<b>' + esc(p.name) + '</b>' + (p.rest || p.party ? '<small>' + (p.rest ? 'resting' : 'with you') + '</small>' : '') + '</button>'; });
-        h = '<p>' + esc(job.what) + '</p>' + (who ? '<div class="pals">' + who + '</div>' : '<p>Every pal is out. Call one home first.</p>') + '<button type="button" class="gbtn alt" data-crewjob="">Back</button>';
+        h = '<p>' + esc(job.what) + '</p>' + (who ? '<div class="pals">' + who + '</div>' : '<p>' + (c.n ? 'Every pal is busy. Call one home first.' : 'No pal is free. Finish a puzzle and a new pal comes along.') + '</p>') + '<button type="button" class="gbtn alt" data-crewjob="">Back</button>';
         return shell('g5-crew', job.label + ': who?', h);
       }
       c.roles.forEach(function (q) {
@@ -427,7 +428,7 @@
       else {
         h = '<b>' + esc(c.name) + '</b><p>' + (t.state === 'dry' ? 'Dry. It waits for water.' : (t.state === 'pest' ? 'Something is nibbling at it.' : (t.state === 'ripe' ? 'Ripe.' : sleeps(t.sleeps) + ' to go.'))) + '<br>' + hearts(t.hearts)
           + (t.links || []).slice(0, 2).map(function (l) { var o = crop(tiles[l.to]); return '<br>' + esc(l.fx) + (o ? ' from the ' + esc(o.name.toLowerCase()) : ''); }).join('')
-          + (t.gold ? '<br><b class="au">Golden: 3 more by hand</b>' : '') + (t.flag ? '<br>Wanted in ' + esc(D.places[t.flag] || 'a village') : '') + '</p><div class="acts">'
+          + (t.gold ? '<br><b class="au">Golden: 3 more by hand</b>' : '') + (t.flag ? '<br>Wanted in ' + esc((S.flags || {})[t.flag] || D.places[t.flag] || 'a village') : '') + '</p><div class="acts">'
           + (t.state === 'dry' ? btn('water', 'Water', k) : (t.state === 'pest' ? btn('pick', 'Pick it off', k) : (t.state === 'ripe' ? btn('harvest', 'Harvest', k) : (D.compost.length && t.hearts < 5 ? btn('compost', 'Feed', k) : btn('close', 'Good', k)))))
           + (more ? btn('dig', 'Dig up', k, 1) : btn('more', 'More', k, 1)) + '</div>';
       }
@@ -471,20 +472,47 @@
         else tidy();
       });
     }
+    /** One of the two answers, with its price in soil. */
+    function chip(act, label, o, first) { return o ? '<button type="button" class="gbtn alt chip2" data-replant="' + act + '"><span>' + label + '<small>' + first + (o.hearts ? 'costs ' + o.hearts + (o.hearts === 1 ? ' soil heart' : ' soil hearts') : 'the soil can take it') + '</small></span></button>' : ''; }
     function roundCard(r) {
       var xp = 0, h = '<div class="card" role="dialog" aria-modal="true" aria-label="Morning round"><h2>Morning round</h2>';
       var sum = tally(r.harvest);
-      if (sum.length) h += '<ul class="got">' + sum.map(function (g) { xp += g.xp || 0; var c = D.crops[g.crop] || { name: g.crop, own: '' }; return '<li>' + img(c.own) + '<span><b>' + esc(c.name) + ' x' + g.n + '</b><small>' + esc(why(g.why)) + '</small></span></li>'; }).join('') + '</ul>' + (xp ? '<p class="also">+' + xp + ' XP</p>' : '');
+      if (sum.length) h += '<ul class="got">' + sum.map(function (g) { xp += g.xp || 0; var c = D.crops[g.crop] || { name: g.crop, own: '' }; return '<li>' + img(c.own) + '<span><b>' + esc(c.name) + ' x' + g.n + '</b><small>' + esc(why(g.why)) + '</small></span></li>'; }).join('') + '</ul>';
+      if (xp) h = h.replace('</h2>', ' <small>+' + xp + ' XP</small></h2>');
       var back = seedsBack(r.msgs), tell = (back ? [{ text: back + '.' }] : []).concat((r.msgs || []).filter(function (m) { return !/^You picked/.test(m.text); }));
+      var pages = [], NEW = /^\W*New Almanac page: (.+?)!$/;   // eight new pages are one line
+      tell = tell.filter(function (m) { var q = NEW.exec(m.text); if (q) pages.push(q[1]); return !q; });
+      if (pages.length) tell.push({ text: (pages.length > 1 ? 'New Almanac pages: ' : 'New Almanac page: ') + pages.join(', ') + '.' });
+      tell.sort(function (a, b) { return /^\ud83c\udfc6/.test(a.text) - /^\ud83c\udfc6/.test(b.text); });   // prizes after what the garden did
       if (tell.length) h += '<ul class="news">' + tell.map(function (m) { return '<li>' + esc(m.text) + '</li>'; }).join('') + '</ul>';
       if (r.replant) {
-        h += '<p class="also"><b>Plant the empty beds?</b> Same family twice tires the soil.</p><div class="acts">'
-          + (r.replant.same ? '<button type="button" class="gbtn alt chip2" data-replant="same"><span>Same again<small>' + (r.replant.same.hearts ? 'costs ' + r.replant.same.hearts + (r.replant.same.hearts === 1 ? ' soil heart' : ' soil hearts') : 'the soil can take it') + '</small></span></button>' : '')
-          + (r.replant.turn ? '<button type="button" class="gbtn alt chip2" data-replant="turn"><span>Turn the beds<small>' + (r.replant.turn.links ? (r.replant.turn.links > 0 ? '+' : '') + r.replant.turn.links + (Math.abs(r.replant.turn.links) === 1 ? ' good neighbour' : ' good neighbours') : 'saves the soil') + '</small></span></button>' : '')
+        h += '<div class="acts"><p class="also"><b>Plant the empty beds?</b> Same family twice tires the soil.</p>'
+          + chip('same', 'Same again', r.replant.same, '') + chip('turn', 'Turn the beds', r.replant.turn, r.replant.turn && r.replant.turn.links ? (r.replant.turn.links > 0 ? '+' : '') + r.replant.turn.links + ' good neighbour' + (Math.abs(r.replant.turn.links) === 1 ? '' : 's') + ', ' : '')
           + '<button type="button" class="later" data-done>Not now</button></div>';
       } else h += '<div class="acts"><button type="button" class="gbtn" data-done>Lovely</button></div>';
       sheet.innerHTML = h + '</div>'; sheet.hidden = false; tidy();
       var c = sheet.querySelector('.card'); c.tabIndex = -1; c.focus({ preventScroll: true });   // on the card: neither answer is chosen for them
+    }
+
+    // ---------- the visitor at the fence ----------
+    /** Who came, what they say and the one thing to do: give scraps, give Percy seeds of a kind, or greet a creature that was calmed. */
+    function friendCard() {
+      var f = (S.charm || {}).friend, w = f && f.want, h, ids;
+      if (!f) return;
+      h = '<div class="card visit" role="dialog" aria-modal="true" aria-label="' + esc(f.name) + '"><div class="who">' + img(world.querySelector('.friend img').src) + '<div><h2>' + esc(f.name) + '</h2><p>' + esc(f.done ? 'You have met today. ' + f.name + ' stays until evening.' : f.line || 'Here for a visit.') + '</p></div></div>';
+      if (f.done) h += '<div class="acts"><button type="button" class="gbtn" data-done>See you</button></div>';
+      else if (w && w.kind === 'seeds') {
+        ids = Object.keys(S.seeds).map(Number).filter(function (id) { return S.seeds[id] >= w.n && D.seedinfo[id]; });
+        h += '<p class="also">' + (ids.length ? 'Give ' + w.n + ' seeds of one kind. A new kind comes back.' : esc(f.name) + ' swaps ' + w.n + ' seeds of one kind for a new kind. You have too few just now.') + '</p>'
+          + (ids.length ? '<div class="seeds">' + ids.map(function (id) { return '<button type="button" class="seed" data-give="' + id + '">' + img(D.crops[D.seedinfo[id].crop].own) + '<i class="q">x' + S.seeds[id] + '</i><b>' + esc(name(id)) + '</b></button>'; }).join('') + '</div>' : '')
+          + '<div class="acts"><button type="button" class="later" data-done>Not now</button></div>';
+      } else h += '<div class="acts"><button type="button" class="gbtn" data-give="0">' + (w ? 'Give Food Scraps<small>' + (w.max > w.n ? w.n + ' to ' + w.max : w.n) + '</small>' : 'Say hello') + '</button><button type="button" class="later" data-done>Not now</button></div>';
+      sheet.innerHTML = h + '</div>'; sheet.hidden = false; tidy();
+      var c = sheet.querySelector('.card'); c.tabIndex = -1; c.focus({ preventScroll: true });
+    }
+    function charmList() {
+      var l = (S.charm || {}).list || [];
+      root.querySelector('.charmlist').innerHTML = l.map(function (f) { var ok = f[2] >= f[3]; return '<li class="' + (ok ? 'on' : '') + '"><s></s><span>' + esc(f[1].charAt(0).toUpperCase() + f[1].slice(1)) + '</span>' + (f[3] > 1 ? '<em>' + Math.min(f[2], f[3]) + ' of ' + f[3] + '</em>' : '') + '</li>'; }).join('');
     }
 
     // ---------- plots ----------
@@ -556,7 +584,7 @@
     var due = '';   // a card opens on the click that follows the tap; sooner, that click would land beside the card and close it
     function tap(d) {
       if (d.target.closest('[data-wild]')) return;
-      if (d.target.closest('[data-friend]') && tool === 'hand') { if (d.key) card('friend'); else due = 'friend'; return; }
+      if (d.target.closest('[data-friend]') && tool === 'hand') { if (d.key) friendCard(); else due = 'friend'; return; }
       var o = d.target.closest('.building');
       if (o && tool === 'hand') { if (d.key) card(o.dataset.ref); else due = o.dataset.ref; return; }
       var c = cellAt(d.x, d.y), k = c && c.x + '-' + c.y, t = tiles[k];
@@ -595,7 +623,7 @@
     root.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
 
     root.addEventListener('click', function (ev) {
-      if (due) { card(due); due = ''; return; }
+      if (due) { var go = due; due = ''; return go === 'friend' ? friendCard() : card(go); }
       if (ev.detail && ev.target.closest('.chip.name') && ev.clientY > ev.target.closest('.chip.name').getBoundingClientRect().bottom + 2) {   // a finger just under the name means the building there
         var under = document.elementsFromPoint(ev.clientX, ev.clientY).filter(function (n) { return n.classList.contains('building'); })[0];
         if (under && tool === 'hand') return card(under.dataset.ref);
@@ -607,6 +635,7 @@
       if (t.closest('.prev')) return turn(page - 1);
       if (t.closest('.next')) return turn(page + 1);
       if (t.closest('.round')) return round();
+      if ((b = t.closest('[data-give]'))) { sheet.hidden = true; tidy(); return api('friend', { give: b.dataset.give }).then(function () { more(); }); }
       if ((b = t.closest('[data-replant]'))) return round(b.dataset.replant);
       if (t.closest('[data-done]') || t === sheet) { sheet.hidden = true; return tidy(); }
       if ((b = t.closest('[data-seed]'))) {
