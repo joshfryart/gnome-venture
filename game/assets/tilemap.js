@@ -199,6 +199,14 @@
     try { document.dispatchEvent(new Event('gv:walked')); } catch (e) {}   /* 2.8.99: a Sights v2 card waits for the walk (assets/hubscene.js) */
   };
 
+  /* "Walk on" goes over the way on: the next button presses itself once the gnome is there, unless something asks a question */
+  document.addEventListener('gv:walked', function () {
+    setTimeout(function () {
+      var b = document.querySelector('.tr5-auto');
+      if (b && !document.querySelector('dialog:modal, .tilemap.tmplay')) { b.classList.remove('tr5-auto'); b.click(); }
+    }, 350);
+  });
+
   function scan() {
     var boxes = document.querySelectorAll('.tilemap');
     for (var i = 0; i < boxes.length; i++) wirePreview(boxes[i]);

@@ -511,8 +511,9 @@ function mend_post(array $u): never
     $r = mend_do($u, (int)$loc['id'], (string)($_POST['mend_act'] ?? ''), max(0, (int)($_POST['opt'] ?? 0)));
     if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') !== 'fetch') {
         foreach ($r['msgs'] as $x) flash($x, $r['ok'] ? 'ok' : 'err');
-        redirect('here.php' . ($r['step'] === '' ? '?mend=1' : ''));
+        redirect(($r['go'] ?? '') !== '' ? $r['go'] : 'here.php' . ($r['step'] === '' ? '?mend=1' : ''));
     }
+    if (($r['go'] ?? '') !== '') { header('Content-Type: application/json; charset=utf-8'); echo json_encode(['ok' => true, 'step' => '', 'go' => url($r['go'])], JSON_THROW_ON_ERROR); exit; }   // a fight or a puzzle first
     $u = q_one('SELECT * FROM users WHERE id = ?', [$uid]);
     $out = ['ok' => $r['ok'], 'msg' => implode(' ', $r['msgs']), 'step' => $r['step']];
     $out += $r['step'] === '' ? ['html' => mend_sheet_html($u, $loc)] : mend_change($u, $loc, $p, $r, $from, $pct);

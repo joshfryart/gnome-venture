@@ -112,6 +112,8 @@
       var one = Array.isArray(list[i]) ? list[i] : [list[i], ''];   // [selector, its own words]
       try { all = document.querySelectorAll(one[0]); } catch (e) { continue; }
       for (var j = 0; j < all.length; j++) if (shown(all[j]) && !(one[2] && enough(all[j], one[2]))) { words = one[1]; return all[j]; }
+      var tile = all[0] && all[0].closest('.stile.catoff[data-cat]'), shelf = tile && document.querySelector('.shopcats button[data-cat="' + tile.dataset.cat + '"]');
+      if (shelf && shown(shelf)) { words = 'It’s on this shelf.'; return shelf; }   // the shop has it, one shelf over
     }
     return null;
   }
