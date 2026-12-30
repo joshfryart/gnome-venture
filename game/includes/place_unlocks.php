@@ -465,6 +465,12 @@ function place_travel_list(array $u): array
     return $out;
 }
 
+/** The words on its button: "🐎 Cart · free", "🗿 Stones · 40 Petals". */
+function place_travel_label(array $t): string
+{
+    return ($t['by'] === 'inn' ? '🐎 Cart' : '🗿 Stones') . ' · ' . ($t['cost'] > 0 ? money((int)$t['cost']) : 'free') . ($t['energy'] > 0 ? ' · ⚡' . (int)$t['energy'] : '');
+}
+
 /** Go to one of them. [ok, message]. */
 function place_travel_to(array $u, int $locId): array
 {

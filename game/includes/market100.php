@@ -431,9 +431,9 @@ function goods_open(int $uid, int $itemId, int $depth = 0): bool
     if (isset($s['lands'][$itemId])) return (bool)array_intersect($s['lands'][$itemId], [...open_lands($uid), 'any']);
     $made = sell_recipes($itemId);
     if (!$made || $depth > 3) return true;
-    foreach ($made as [$ing]) {
-        $ok = true;
-        foreach (array_keys($ing) as $slug) $ok = $ok && (bool)array_filter(sell_ingredient_ids((string)$slug), fn($id) => goods_open($uid, (int)$id, $depth + 1));
+    foreach ($made as [$ing, , , $slug]) {
+        $ok = !rw_on() || place_open($uid, 'recipe', $slug);   // flour and bread wait for a mill
+        foreach (array_keys($ing) as $need) $ok = $ok && (bool)array_filter(sell_ingredient_ids((string)$need), fn($id) => goods_open($uid, (int)$id, $depth + 1));
         if ($ok) return true;
     }
     return false;
@@ -740,13 +740,22 @@ function order_deliver(array $u, int $npcId, string $town): array
     return [true, ''];
 }
 
+/** When the next orders go up: "in 3 sleeps"; before the rework a date. */
+function orders_next_words(array $cy): string
+{
+    $next = hollow_date_add($cy['end'], 1);
+    if (!rw_on()) return date('D j M', strtotime($next . ' UTC'));
+    $n = max(1, hollow_day_number($next) - hollow_day_number(gclock_my_date()));
+    return 'in ' . $n . ($n === 1 ? ' sleep' : ' sleeps');
+}
+
 /** The order board, drawn as a box (Notice Board and the Quests tab). $sid = spot id (0 from the Quests tab). */
 function orders_board_box(int $uid, string $town, bool $hub, int $sid): void
 {
     $board = orders_board($town);
     $cy = orders_cycle(); ?>
     <div class="box favours orders" id="orders"><h3>📜 Orders from the townsfolk</h3>
-      <p class="help">Fill an order before its deadline. <?= rw_on() ? 'It pays half again what the goods are worth.' : 'Harder orders (a higher quality bar) pay more.' ?> New orders every <?= (int)$cy['len'] ?> days; next round <?= e(date('D j M', strtotime(hollow_date_add($cy['end'], 1) . ' UTC'))) ?>.</p>
+      <p class="help">Fill an order before its deadline. <?= rw_on() ? 'It pays half again what the goods are worth.' : 'Harder orders (a higher quality bar) pay more.' ?> New orders every <?= (int)$cy['len'] ?> days; next round <?= e(orders_next_words($cy)) ?>.</p>
       <?php foreach ($board as ['npc' => $n, 'o' => $o]):
           $done = order_done($uid, (int)$n['id'], $o['cycle']);
           $c = $done ? null : order_check($uid, $o); ?>
@@ -764,7 +773,7 @@ function orders_board_box(int $uid, string $town, bool $hub, int $sid): void
             <button class="btn small" <?= $c['enough'] ? '' : 'disabled' ?>>Deliver</button></form><?php endif; ?>
         </div>
       <?php endforeach; ?>
-      <?php if (!$board): ?><p class="muted">No open orders in <?= e($town) ?> right now. The next round is pinned on <?= e(date('D j M', strtotime(hollow_date_add($cy['end'], 1) . ' UTC'))) ?>.</p><?php endif; ?>
+      <?php if (!$board): ?><p class="muted">No open orders in <?= e($town) ?> right now. The next round is pinned <?= e((rw_on() ? '' : 'on ') . orders_next_words($cy)) ?>.</p><?php endif; ?>
     </div>
 <?php
 }
@@ -789,6 +798,15 @@ function market_day_on(?string $date = null): bool
 {
     if (setting('market_on') !== '1') return false;
     return mk_weekday(mk_date($date)) === mk_market_dow();
+}
+
+/** Market day in this town: the hub always has one; the rework's towns once their region is 75% mended (place_unlocks.txt). */
+function market_day_in(string $town): bool
+{
+    if (!market_day_on()) return false;
+    if (!rw_on() || $town === HUB_REGION) return true;
+    $code = mend_code((int)q_val('SELECT id FROM regions WHERE gnomish_name = ?', [$town]));
+    return $code !== '' && place_open((int)(current_user()['id'] ?? 0), 'market', $code);
 }
 
 /** Days until the next market day (0 = today). -1 when markets are off. */
@@ -863,7 +881,7 @@ function market_bought_today(int $uid, int $npcId, int $itemId, ?string $date = 
 function market_stall_buy(array $u, string $town, int $npcId, int $itemId, int $qty): array
 {
     $uid = (int)$u['id'];
-    if (!market_day_on()) return [false, 'There’s no market today.'];
+    if (!market_day_in($town)) return [false, 'There’s no market today.'];
     if (!can_reach($u, $town)) return [false, 'You need to be in ' . $town . ' to shop at its market.'];
     $qty = max(1, min(99, $qty));
     $found = null;
@@ -960,7 +978,7 @@ function basket_entry(int $uid, ?string $date = null): ?array
 function basket_enter(array $u, string $town, array $itemIds): array
 {
     $uid = (int)$u['id'];
-    if (setting('basket_on') !== '1' || !market_day_on()) return [false, 'There’s no judging today.'];
+    if (setting('basket_on') !== '1' || !market_day_in($town)) return [false, 'There’s no judging today.'];
     if (!can_reach($u, $town)) return [false, 'You need to be in ' . $town . '.'];
     if (basket_entry($uid)) return [false, 'You’ve already shown a basket today.'];
     $ids = array_slice(array_values(array_unique(array_filter(array_map('intval', $itemIds), fn($i) => $i > 0))), 0, 5);
@@ -994,7 +1012,7 @@ function basket_enter(array $u, string $town, array $itemIds): array
 /** Sell wanted goods to the market buyers at today's prices. Returns [ok, message]. */
 function market_sell_wanted(array $u, string $town, int $itemId, int $qty): array
 {
-    if (!market_day_on()) return [false, 'There’s no market today.'];
+    if (!market_day_in($town)) return [false, 'There’s no market today.'];
     if (!can_reach($u, $town)) return [false, 'You need to be in ' . $town . '.'];
     if (!market_is_wanted($itemId)) return [false, 'The market buyers only want this week’s wanted goods.'];
     $r = sell_to_shop($u, $itemId, $qty, 0);

@@ -927,7 +927,7 @@ function map2_role_tag(array $M, int $id): string
 {
     $role = (string)($M['L']['slots'][$id]['role'] ?? '');
     if (!$M['tags'] || !$M['seen'][$id] || $role === '') return '';
-    return $role === 'main' ? ' <span class="tag">Main line</span>' : ' <span class="tag alt">Side quest</span>';
+    return $role === 'main' ? ' <span class="tag">Main line</span>' : ' <span class="tag alt">' . (rw_on() ? 'Side path' : 'Side quest') . '</span>';
 }
 
 /**

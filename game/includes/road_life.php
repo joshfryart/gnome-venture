@@ -547,13 +547,14 @@ function road_neighbours(int $locId): array
  */
 function road_meet_candidates(array $scene, ?int $ts = null): array
 {
+    $mine = rw_on() && $ts === null;   // the gnome's own day and hour, not the phone's
     $ts ??= time();
     $from = (array)($scene['from'] ?? []);
     $to = (array)($scene['to'] ?? []);
     if (!$from || !$to) return [];
     require_once __DIR__ . '/stop_folk.php';   // also loads npc_life.php (travellers)
-    $day = hollow_date('Y-m-d', $ts);
-    $blk = intdiv((int)hollow_date('G', $ts), 3);
+    $day = $mine ? gclock_my_date() : hollow_date('Y-m-d', $ts);
+    $blk = intdiv($mine ? gclock_my_hour() : (int)hollow_date('G', $ts), 3);
     $out = [];
     foreach ([[$from, $to], [$to, $from]] as [$home, $dest]) {
         if (($home['kind'] ?? '') !== 'village') continue;

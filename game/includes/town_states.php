@@ -161,7 +161,7 @@ function town_state_lines(int $uid, int $rid, ?int $left = null): array
     return match ($st) {
         'ruin' => ['The shelves are thin but the door is open.', 'No cart has come up the road in a long while. Mend a village and one might.', 'What you see is what there is. Nothing in the back.'],
         'work' => ['Carts are getting through again.', $p['f'] . ' of ' . $p['n'] . (mend_on() ? ' places' : ' villages') . ' mended. The square is waking up.',
-            'Shelf bare? Ask. The keeper holds a few staples back for you.' . ($left !== null ? ' (' . $left . ' left today)' : '')],
+            !town_backroom_open($uid, $rid) ? 'What you see is what there is. The back room opens when the region is half mended.' : 'Shelf bare? Ask. The keeper holds a few staples back for you.' . ($left !== null ? ' (' . $left . ' left today)' : '')],
         default => ['Every stall is up and the lamps are all lit.', 'The roads of ' . $region . ' carry goods again. You did that.',
             'The back room is full. Staples, rarer seeds, and a guide kept under the counter for you.'],
     };
@@ -277,9 +277,10 @@ function town_state_info(int $uid, int $rid): array
     $region = (string)q_val('SELECT gnomish_name FROM regions WHERE id = ?', [$rid]);
     $steps = [];
     foreach (town_state_names() as $k => $name) $steps[$k] = [TOWN_STATE_ICONS[$k], $name];
-    $back = match ($st) {
-        'ruin' => 'empty for now.',
-        'work' => TOWN_BACKROOM['work']['staple'] . ' staple seeds a day kept for you.',
+    $back = match (true) {
+        !town_backroom_open($uid, $rid) => 'opens at 50%.',
+        $st === 'ruin' => 'empty for now.',
+        $st === 'work' => TOWN_BACKROOM['work']['staple'] . ' staple seeds a day kept for you.',
         default => TOWN_BACKROOM['fixed']['staple'] . ' staple seeds and ' . TOWN_BACKROOM['fixed']['rare'] . ' rarer seeds a day, and one guide, kept for you.',
     };
     if ($st === 'fixed') $next = mend_on() && $p['r'] < 100 ? 'The town is mended. The region stands at ' . $p['r'] . '%.' : 'The whole region is mended.';
@@ -398,6 +399,12 @@ function town_backroom_price(array $row): int
     return max(1, (int)round((int)$row['price_max'] * (100 + max(0, (int)($row['markup_percent'] ?? 0))) / 100));
 }
 
+/** Mending: the back room opens when the region is half mended (place_unlocks.txt). Before the rework: always. */
+function town_backroom_open(int $uid, int $rid): bool
+{
+    return !mend_on() || place_open($uid, 'backroom', mend_code($rid));
+}
+
 /** How many the back room still holds for this gnome today (0 when off, Run low, not a town shop row, or a guide already read or taken). */
 function town_backroom_left(array $u, int $stockId): int
 {
@@ -408,6 +415,7 @@ function town_backroom_left(array $u, int $stockId): int
     $uid = (int)$u['id'];
     $st = town_state($uid, (int)$row['region_id']);
     $cap = TOWN_BACKROOM[$st][$cls] ?? 0;
+    if (!town_backroom_open($uid, (int)$row['region_id'])) return 0;
     if ($cap < 1 || !town_far_ok($uid, (int)$row['region_id'], (int)($row['min_town_state'] ?? 0))) return 0;
     try {
         if ($cls === 'guide') {

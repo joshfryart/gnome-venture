@@ -220,7 +220,7 @@ function hub_pill_layout(array $hotspots, array $L): array
     foreach ($hotspots as $k => $h) {
         if (!empty($h['nopill'])) continue;   // a plain tag instead (Shop Street 'To let' shutters)
         [$x0, $y0, $x1, $y1] = here_hit_box($h, $L);
-        $max = max(6, min(22, (int)floor(($x1 - $x0 - 14) / 6.3)));   // the pill stays about the box's width
+        $max = rw_on() ? 24 : max(6, min(22, (int)floor(($x1 - $x0 - 14) / 6.3)));   // the pill stays about the box's width; the rework: every name in full, moved where it would touch another
         $text = hub_pill_text((string)($h['label'] ?? ''), $max);
         $w = (int)ceil(hub_text_units($text) * 6.3) + 14;
         $cx = max(intdiv($w, 2) + 3, min($W - intdiv($w, 2) - 3, intdiv($x0 + $x1, 2)));

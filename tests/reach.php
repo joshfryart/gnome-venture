@@ -152,7 +152,7 @@ foreach (R5 as $i => $code) {
                 $no = isset($at[$id]) ? [] : ['cannot walk there'];
                 $h = $key === 'home' ? mend_home($loc) : null;
                 if ($h && $h['to'] && !isset($at[(int)$h['to']['id']])) $no[] = 'cannot walk to ' . $h['to']['name'];
-                $needs = match ($key) { 'build' => mend_build_needs($loc, $p)[0], 'stock' => mend_stock_needs($uid, $loc, $p), 'home' => $h['find'], default => [] };
+                $needs = match ($key) { 'build' => mend_build_needs($uid, $loc, $p)[0], 'stock' => mend_stock_needs($uid, $loc, $p), 'home' => $h['find'], default => [] };
                 foreach ($needs as [$slug]) $no[] = need($slug, $code, $w);
                 if ($no = array_filter($no)) $why[] = $loc['name'] . " $key: " . implode(', ', $no);
                 else $can[] = [$loc, $key];

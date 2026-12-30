@@ -608,13 +608,14 @@ function local_folk_card(array $u, array $loc, array $folk, array $deliver): str
     $pts = stop_friend_points($uid, (int)$folk['id']);
     $lvl = stop_friend_level($pts);
     $talked = (string)q_val('SELECT last_talk FROM stop_friend WHERE user_id = ? AND folk_id = ?', [$uid, (int)$folk['id']]) === gclock_my_date();
-    $hearts = str_repeat('💛', $lvl['index']) . str_repeat('🤍', 3 - $lvl['index']);
+    require_once __DIR__ . '/friends.php';
+    $hearts = rw_on() ? hearts_html(friend_hearts($pts, STOP_FRIEND_HEARTS)) : str_repeat('💛', $lvl['index']) . str_repeat('🤍', 3 - $lvl['index']);
     // v2.0.77: the button opens the overlay (chat, gift, errand without a reload); without JavaScript it is still the old chat form
     $act = local_form('_chat', '<input type="hidden" name="folk" value="' . (int)$folk['id'] . '"><button class="fbtn" data-folk-stop="' . (int)$folk['id'] . '">💬 ' . ($talked ? 'Chat again' : 'Say hello') . '</button>');
     $h = local_folk_errands($u, $loc, $folk, $deliver, fn(string $k, string $inner) => local_form($k, $inner));   // errand parts: folded under the shared villager row (v2.0.65)
     return villager_row_html(npc_icon($folk['species']), e($folk['name']),
         [e($folk['role']) . ' · ' . e($folk['species']) . ' · ' . e($folk['personality']),
-         '<span title="' . e($lvl['name']) . '">' . $hearts . ' ' . e($lvl['name']) . ($lvl['next'] !== null ? ' <span class="muted">(' . $pts . '/' . $lvl['next'] . ')</span>' : '') . '</span>'],
+         '<span title="' . e($lvl['name']) . '">' . $hearts . ' ' . e($lvl['name']) . ($lvl['next'] !== null && !rw_on() ? ' <span class="muted">(' . $pts . '/' . $lvl['next'] . ')</span>' : '') . '</span>'],
         $act, $h, '📜 Errand', $h !== '');
 }
 
@@ -646,15 +647,16 @@ function stop_folk_panel(array $u, array $loc, int $folkId, string $msg = '', bo
     if (!$folk || gclock_npc_away('s' . $folkId)) return '';   // 2.6.28: away today: nobody to talk to
     $pts = stop_friend_points($uid, $folkId);
     $lvl = stop_friend_level($pts);
+    require_once __DIR__ . '/friends.php';
     $today = gclock_my_date();
     $row = q_one('SELECT last_talk, last_gift FROM stop_friend WHERE user_id = ? AND folk_id = ?', [$uid, $folkId]) ?: ['last_talk' => null, 'last_gift' => null];
-    $hearts = str_repeat('💛', $lvl['index']) . str_repeat('🤍', 3 - $lvl['index']);
+    $hearts = rw_on() ? hearts_html(friend_hearts($pts, STOP_FRIEND_HEARTS)) : str_repeat('💛', $lvl['index']) . str_repeat('🤍', 3 - $lvl['index']);
     $f = fn(string $k, string $inner) => '<form method="post" action="' . e(url('stopfolk.php')) . '" class="vact" data-sform="1">' . csrf_field() . '<input type="hidden" name="folk" value="' . $folkId . '"><input type="hidden" name="do" value="' . e($k) . '">' . $inner . '</form>';
     $h = '<div class="vpanel box" data-folk="' . $folkId . '">';
     if ($msg !== '') $h .= '<p class="vmsg ' . ($ok ? 'ok' : 'err') . '" role="status">' . e($msg) . '</p>';
     $h .= '<div class="npchead"><div class="npcpic">' . stop_folk_img($folk) . '</div><div class="npcid"><h2>' . e($folk['name']) . '</h2>'
         . '<p class="muted">' . e($folk['role']) . ' · ' . e($folk['species']) . ' · ' . e($folk['personality']) . '</p>'
-        . '<p>' . $hearts . ' ' . e($lvl['name']) . ($lvl['next'] !== null ? ' <span class="muted">(' . $pts . '/' . $lvl['next'] . ')</span>' : '') . '</p>'
+        . '<p>' . $hearts . ' ' . e($lvl['name']) . ($lvl['next'] !== null && !rw_on() ? ' <span class="muted">(' . $pts . '/' . $lvl['next'] . ')</span>' : '') . '</p>'
         . '<p>📍 ' . e($loc['name']) . '</p></div></div>';
     if (!empty($folk['bio'])) $h .= '<p>' . e((string)$folk['bio']) . '</p>';
     $h .= $f('chat', '<button class="btn"' . ($row['last_talk'] === $today ? ' disabled' : '') . '>💬 ' . ($row['last_talk'] === $today ? 'Chatted today' : 'Say hello') . '</button>');

@@ -107,11 +107,11 @@ $r = $do($hon, 'work');
 $exp = active_expedition($uid);
 ok('it starts the fight, and costs nothing yet', $r['ok'] && $r['go'] === 'adventure.php' && $r['step'] === '' && $exp && (int)json_decode($exp['encounter'], true)['id'] === (int)$n['kind']['foe']['id'] && mend_blocks_left($uid) === 1, $say($r));
 ok('nothing to settle while it runs, no work meanwhile', mend_try_settle($uid) === null && !$do($hon, 'work')['ok']);
-$pts = fn(): int => (int)q_val('SELECT SUM(points) FROM stop_friend WHERE user_id = ?', [$uid]);
+$pts = fn(): int => (int)q_val('SELECT SUM(f.points) FROM stop_friend f JOIN stop_folk s ON s.id = f.folk_id WHERE f.user_id = ? AND s.location_id = ?', [$uid, $hon['id']]);
 $p0 = $pts();
 $r = $fight('win');
 ok('the win clears it: third block of the day', $r && $r['ok'] && $r['step'] === 'clear' && mend_blocks_left($uid) === 0 && !active_expedition($uid) && in_array('v-na-1-2:clear', $heard, true), $r ? $say($r) : 'null');
-ok('...with a heart, half a letter, and what the fight gave', $pts() === $p0 + 1 && str_contains($say($r), '+1 heart with') && $r['find']['kind'] === 'page' && !$r['find']['letter']['whole'] && str_contains($say($r), 'marry you …') && str_contains($say($r), 'From the '), $say($r));
+ok('...with two hearts (the step and the charm of it), half a letter, and what the fight gave', $pts() === STOP_FRIEND_HEARTS[1] && $p0 === 0 && str_contains($say($r), '+1 heart with') && $r['find']['kind'] === 'page' && !$r['find']['letter']['whole'] && str_contains($say($r), 'marry you …') && str_contains($say($r), 'From the '), $say($r));
 ok('the result waits for the page, once', (mend_result_take((int)$hon['id'])['step'] ?? '') === 'clear' && mend_result_take((int)$hon['id']) === null && empty($_SESSION['flash']));
 $give([['birch-log', 3]]);
 $b = $coins();
@@ -145,7 +145,7 @@ $n = mend_state($uid, (int)$hon['id'])['next'];
 $give($n['needs']);
 $r = $do($hon, 'bring');
 ok('8 steps = 31%, no beat twice', $r['ok'] && mend_region_pct($uid, 'NA') === 31 && $r['xp'] === share_xp(0.12, $lv) && count(array_keys($heard, 'v-na-1-2:beat:25')) === 1, $r['xp'] . ' ' . $say($r));
-ok('Wren wrote', (bool)q_val("SELECT 1 FROM notices WHERE user_id = ? AND text LIKE '%first since the Big Shrug%'", [$uid]));
+ok('Wren wrote', (bool)q_val("SELECT 1 FROM notices WHERE user_id = ? AND text LIKE '%six people in it and one pie%'", [$uid]));
 $ham = q_one("SELECT * FROM locations WHERE region_id = ? AND kind = 'village' AND slug NOT IN ('" . implode("','", R5_MEND['NA'][0]) . "') LIMIT 1", [$pop['region_id']]);
 stop_art_reset(); q('INSERT INTO stop_stamps (user_id, location_id, first_at) SELECT ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM stop_stamps WHERE user_id = ? AND location_id = ?)', [$uid, $ham['id'], now(), $uid, $ham['id']]);
 ok('a hamlet has no job and looks like its region', stop_job_state(rw_app_user($uid), $ham) === null && mend_state($uid, (int)$ham['id'])['of'] === 0 && stop_art_state($uid, $ham) === 'work' && town_state($uid, (int)$pop['region_id']) === 'work', stop_art_state($uid, $ham));
@@ -277,7 +277,7 @@ ok('...a barrel that is only started is not enough', mend_try_settle($uid) === n
 q("UPDATE puzzle_runs SET status = 'done' WHERE token = ?", [$tok]);
 $offers = count(pfight_offers($uid));
 $r = mend_try_settle($uid);
-ok('...a solved one is: the step, a seed, and a free Polish', $r && $r['step'] === 'clear' && mend_blocks_left($uid) === 2 && str_contains($say($r), 'eed') && count(pfight_offers($uid)) === $offers + 1 && str_contains($say($r), 'free Polish'), $r ? $say($r) : 'null');
+ok('...a solved one is: the step, a seed, and a polish', $r && $r['step'] === 'clear' && mend_blocks_left($uid) === 2 && str_contains($say($r), 'eed') && count(pfight_offers($uid)) === $offers + 1 && str_contains($say($r), 'You found a polish'), $r ? $say($r) : 'null');
 $fresh($rue);
 $do($rue, 'work', 0);
 $r = $do($rue, 'work', 2);
@@ -347,7 +347,7 @@ ok('...without it, the plain find', $do($fen, 'bring', 4)['step'] === 'home');
 echo "== under the rubble of the Maplewold\n";
 $bad = [];
 foreach (mend_places_of('NA') as $l) if (mend_place($l)['kind'] === 'village') {
-    $fresh($l); mend_kind_set($uid, (int)$l['id'], 'clear', MEND_LOST);
+    $fresh($l); mend_kind_set($uid, (int)$l['id'], 'clear', MEND_LOST); q('DELETE FROM user_poffer WHERE user_id = ?', [$uid]);   // cleared before, above: its polish is given once
     $row = mend_rows('mend_finds.txt')[$l['slug']]; [$w, $slug] = explode(':', $row[1]);
     $n0 = in_array($w, ['item', 'decor'], true) ? $has($slug) : 0;
     $r = $do($l, 'work', 1);
@@ -360,6 +360,7 @@ ok('no place has nothing under it, and all six letters are whole', !$bad && coun
 
 echo "== traces\n";
 $p = mend_place($clo);
+q('DELETE FROM stop_friend WHERE user_id = ?', [$uid]);   // with five hearts already, charm leaves material
 ok('grit leaves material, sense a seed, charm a heart', mend_trace($uid, $clo, $p, 'clear', 'grit')[1] === mend_material($uid, $clo, $p) && q_val("SELECT category FROM items WHERE slug = ?", [mend_trace($uid, $clo, $p, 'clear', 'sense')[1]]) === 'seed' && mend_trace($uid, $clo, $p, 'clear', 'charm')[0] === 'heart',
     json_encode([mend_trace($uid, $clo, $p, 'clear', 'grit'), mend_trace($uid, $clo, $p, 'clear', 'sense'), mend_trace($uid, $clo, $p, 'clear', 'charm')]));
 foreach ([1, 0] as $roll) {

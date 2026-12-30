@@ -25,7 +25,8 @@ if (is_post()) {   // v1.0.0 wave 2b: the weekly market (stalls, wanted goods, b
     redirect($self);
 }
 
-$on = market_day_on();
+$on = market_day_in($town);
+$early = !$on && market_day_on();   // it is market day, but not here yet
 $until = market_days_until();
 $u = q_one('SELECT * FROM users WHERE id = ?', [$uid]);
 $reach = can_reach($u, $town);
@@ -33,7 +34,7 @@ page_header('Market day');
 ?>
 <p class="crumbs">🏘️ <a href="<?= e(url('town.php' . ($hub ? '?hub=1' : ''))) ?>"><?= e($town) ?> square</a> › <b>Market day</b></p>
 <h1>🧺 Market day in <?= e($town) ?></h1>
-<p class="status shopintro"><?= $on ? '🎪 <b>The market is open today.</b>' : ($until > 0 ? '🗓️ Next market day: <b>' . e(MARKET_WEEKDAYS[mk_market_dow()]) . '</b>, in ' . $until . ' day' . ($until === 1 ? '' : 's') . '.' : ($until < 0 ? 'The market is switched off.' : '')) ?>
+<p class="status shopintro"><?= $on ? '🎪 <b>The market is open today.</b>' : ($early ? 'No stalls here yet. Market day comes back when the region is 75% mended.' : ($until > 0 ? '🗓️ Next market day: <b>' . e(MARKET_WEEKDAYS[mk_market_dow()]) . '</b>, in ' . $until . ' day' . ($until === 1 ? '' : 's') . '.' : ($until < 0 ? 'The market is switched off.' : ''))) ?>
   · You have <b class="mycoins" data-coins="<?= (int)$u['coins'] ?>"><?= money((int)$u['coins']) ?></b></p>
 <?php if (!$reach): ?><div class="flash err">🧭 This market is in <b><?= e($town) ?></b>. You need to be there to buy, sell or show a basket. <a href="<?= e(url('world.php')) ?>">Where to next →</a></div><?php endif; ?>
 

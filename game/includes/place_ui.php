@@ -72,9 +72,9 @@ function go_panel_html(array $u, array $node, string $here, callable $badge, arr
               <span class="pchip"><?= (int)$r['steps'] ?> steps</span>
               <?php $rcost = (int)(gclock_on() ? game_energy_cost($u, route_energy($u, $r)) : route_energy($u, $r)); ?>
               <span class="pchip">⚡<?= $rcost ?></span>
-              <?php if (gclock_on()): ?><span class="pchip" title="Game time: <?= (int)gclock_time_cost('travel') ?> min per section">🕐 <?= e(gclock_span_text(gclock_time_cost('travel') * max(1, function_exists('trail_sections') ? trail_sections($r) : (int)$r['steps']))) ?></span><?php endif; ?>
+              <?php if (gclock_on()): ?><span class="pchip" title="How much of the day it takes">🕐 <?= e(gclock_span_text(gclock_time_cost('travel') * max(1, function_exists('trail_sections') ? trail_sections($r) : (int)$r['steps']))) ?></span><?php endif; ?>
               <?php require_once __DIR__ . '/road_kinds.php'; if ($rkc = rk_of((int)$r['id'])): ?><span class="pchip pchip--kind" title="<?= e(rk_text($rkc['kind'], $rkc['tier'])) ?>"><?= e(rk_label($rkc)) ?></span><?php endif; /* 2.7.00 road kinds */ ?>
-              <?php if (!empty($r['quick'])): ?><span class="pchip">💨 <?= e(nice_time((int)$r['walk_min'] * 60)) ?></span><?php endif; ?>
+              <?php if (!empty($r['quick']) && !rw_on()): ?><span class="pchip">💨 <?= e(nice_time((int)$r['walk_min'] * 60)) ?></span><?php endif; ?>
 
               <?php foreach (mark_flag_fx((int)$u['id'], 'route', ['u' => $u, 'r' => $r, 'from' => (int)$node['id'], 'surface' => 'world', 'cost' => $rcost])['tag'] as $mkTag): /* lasting marks s6b: the route-menu flags */ ?><span class="pchip"><?= $mkTag ?></span><?php endforeach; ?>
               <?= go_level_chip($lvl, $dMin, $dMax) ?>
@@ -569,7 +569,7 @@ function shop_street_list(array $u, string $region): array
     $rows = q('SELECT s.*, l.name AS loc_name, l.id AS loc_id, l.region AS loc_region FROM shops s JOIN locations l ON l.id = s.location_id
                WHERE l.region = ? AND s.open = 1 ORDER BY s.name', [$region])->fetchAll();
     require_once __DIR__ . '/wearables.php';
-    $rows = array_values(array_filter($rows, fn($r) => !wear_shop_hidden($r, $u)));   // the regional outfitter shows only where the wearables are switched on
+    $rows = array_values(array_filter($rows, fn($r) => !wear_shop_hidden($r, $u) && !shop_gone($r)));   // the regional outfitter shows only where the wearables are switched on
     foreach ($rows as &$r) $r['st'] = shop_state($u, $r);
     return $rows;
 }
@@ -695,10 +695,10 @@ function town_orders_html(int $uid, string $town, bool $hub): string
     require_once __DIR__ . '/friends.php';
     $board = orders_board($town);
     $cy = orders_cycle();
-    $next = date('D j M', strtotime(hollow_date_add($cy['end'], 1) . ' UTC'));
+    $next = orders_next_words($cy);
     $h = '<h3 class="gx-h" id="orders">📜 Orders from the townsfolk</h3>'
-        . '<p class="gx-note gx-note--top">Fill an order before its deadline. Harder orders (a higher quality bar) pay more. New orders every ' . (int)$cy['len'] . ' days; next round ' . e($next) . '.</p>';
-    if (!$board) return $h . '<p class="gx-note">No open orders in ' . e($town) . ' right now. The next round is pinned on ' . e($next) . '.</p>';
+        . '<p class="gx-note gx-note--top">Fill an order before its deadline. ' . (rw_on() ? 'It pays half again what the goods are worth.' : 'Harder orders (a higher quality bar) pay more.') . ' New orders every ' . (int)$cy['len'] . ' days; next round ' . e($next) . '.</p>';
+    if (!$board) return $h . '<p class="gx-note">No open orders in ' . e($town) . ' right now. The next round is pinned ' . (rw_on() ? '' : 'on ') . e($next) . '.</p>';
     $h .= '<ul class="ocards">';
     foreach ($board as ['npc' => $n, 'o' => $o]) {
         $done = order_done($uid, (int)$n['id'], $o['cycle']);

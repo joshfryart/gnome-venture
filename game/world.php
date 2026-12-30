@@ -15,7 +15,7 @@ function world5_html(array $u, array $node, ?int $r, int $goId, int $card): stri
     if ($mapOf) {
         $map = region_map_block($u, $mapOf, $goId, $goId > 0, (int)($_GET['near'] ?? 0), (int)($_GET['at'] ?? 0));
         $left = '<div class="w5-region" id="regionmap">' . $map . '</div>';
-        $side = ($go ? world5_unfound_html($u, $node, $goId) ?: dest_panel($u, $goId) : world5_card_html($u, $node, $mapOf, true)) . '<a class="btn w5-back" href="' . e(url('world.php?c=' . $mapOf)) . '"><i>🌍</i> The whole world</a>';
+        $side = ($go ? world5_unfound_html($u, $node, $goId) ?: world5_quick_html($u, $goId) . dest_panel($u, $goId) : world5_card_html($u, $node, $mapOf, true)) . '<a class="btn w5-back" href="' . e(url('world.php?c=' . $mapOf)) . '"><i>🌍</i> The whole world</a>';
     } else {
         $left = '<div class="w5-world" id="worldmap">' . str_replace(['world.php?tab=map&amp;r=', 'class="mapzoom"'], ['world.php?c=', 'class="w5-map"'], world_map_svg($u, $card))   /* the whole world fits: no zoom, and a region opens its card */ . '</div>' . world5_bar_html($u, $node);
         $side = world5_card_html($u, $node, $card, false);
@@ -35,6 +35,15 @@ function world5_unfound_html(array $u, array $node, int $id): string
         . '<div class="tr5-main">' . ($here && can_wander_from((int)$node['id'])
             ? '<form method="post" action="' . e(url('adventure.php')) . '">' . csrf_field() . '<input type="hidden" name="do" value="explore"><button class="btn">🌿 Wander · ⚡1</button></form>'
             : '<a class="btn" href="' . e(url('world.php?go=' . (int)$from['id'])) . '">🧭 To ' . e((string)$from['name']) . '</a>') . '</div>';
+}
+
+/** The quick way to a place, when there is one: the inn's cart, the Standing Stones. */
+function world5_quick_html(array $u, int $id): string
+{
+    foreach (place_travel_list($u) as $t) if ((int)$t['loc']['id'] === $id) {
+        return '<div class="tr5-main"><form method="post" action="' . e(url('world.php')) . '">' . csrf_field() . '<input type="hidden" name="do" value="quick"><input type="hidden" name="loc" value="' . $id . '"><button class="btn">' . e(place_travel_label($t)) . '</button></form></div>';
+    }
+    return '';
 }
 
 /** Under the world map: where you stand and what to do from here. */
@@ -63,7 +72,7 @@ function world5_card_html(array $u, array $node, int $rid, bool $onMap): string
     $here = (int)($node['region_id'] ?? 0) === $rid;
     $ring = '<svg class="w5-ring" viewBox="-26 -26 52 52" role="img" aria-label="' . $m['pct'] . '% mended"><circle r="21" fill="#1d130a" stroke="#4a3018" stroke-width="6"/>'
         . ($m['pct'] > 0 ? '<circle r="21" fill="none" stroke="#a8dc5f" stroke-width="6" pathLength="100" stroke-dasharray="' . $m['pct'] . ' 100" transform="rotate(-90)"/>' : '') . map2_lamp_shape($m['lit']) . '</svg>';
-    $h = '<header class="tr5-sign w5-sign">' . $ring . '<div><h1>' . e((string)$reg['gnomish_name']) . '</h1><p class="tr5-chips"><span>Level ' . map2_level_words($reg) . '</span>'
+    $h = '<header class="tr5-sign w5-sign">' . $ring . '<div><h1>' . e((string)$reg['gnomish_name']) . '</h1><p class="tr5-chips"><span>Folk here are about level ' . (R5_FLOOR[(string)$reg['code']] ?? 1) . '</span>'
         . ($m['open'] ? '<span>' . $m['pct'] . '% mended</span>' : '') . '</p></div></header>';
     $shut = region_closed($u, $rid);
     if (!$m['open'] || $shut) {
@@ -119,6 +128,10 @@ if (is_post()) {
         [$ok, $msg] = travel_to($u, (int)($_POST['region_id'] ?? 0));
         flash($msg, $ok ? 'ok' : 'err');
         if ($ok) redirect('here.php');   // landed: show the place you arrived in
+    } elseif ($do === 'quick') {   // the inn's cart, or the stones
+        [$ok, $msg] = place_travel_to($u, (int)($_POST['loc'] ?? 0));
+        flash($msg, $ok ? 'ok' : 'err');
+        if ($ok) redirect('here.php');
     } elseif ($do === 'deed') {
         [$ok, $msg] = buy_land_deed($u, player_node($u));
         flash($msg, $ok ? 'ok' : 'err');

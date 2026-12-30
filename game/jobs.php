@@ -108,6 +108,7 @@ $tq = $hub ? '&hub=1' : '';
   <?php endforeach; ?>
 </nav>
 <?php if ($T === 'journey'): tasks_quests($u); page_footer(); return; endif;
+if ($solo && $T === 'requests') echo '<p><a class="btn small" href="' . e(url('villagers.php?view=need&tab=' . (mend_code((int)(player_node($u)['region_id'] ?? 0)) ?: 'MB'))) . '">🧺 Folk need: the whole region</a></p>';
 if ($T === 'requests'): tasks_requests($u, $hub); page_footer(); return; endif; ?>
 <?php
 require_once __DIR__ . '/includes/rebuild.php';

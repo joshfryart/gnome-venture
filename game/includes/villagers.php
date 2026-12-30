@@ -120,8 +120,9 @@ function villager_panel(array $u, int $nid, string $msg = '', bool $ok = true): 
     $h = '<div class="vpanel box" data-nid="' . $nid . '">';
     if ($msg !== '') $h .= '<p class="vmsg ' . ($ok ? 'ok' : 'err') . '" role="status">' . e($msg) . '</p>';
     $h .= '<div class="npchead"><div class="npcpic">' . npc_portrait($npc)
-        . '<div class="fondbar"><div class="fbtrack"><span class="fbfill w' . (int)(round($bar / 5) * 5) . '"></span></div><small>💛 <b>' . e($lvl['name']) . '</b>'
-        . ($lvl['next'] ? ' · ' . (int)$f['points'] . '/' . (int)$lvl['next'][0] . ' to ' . e($lvl['next'][1]) : ' · best of friends') . ($lvl['discount'] ? ' · 🏷️ ' . (int)$lvl['discount'] . '% off' : '') . '</small></div></div>'
+        . '<div class="fondbar">' . (rw_on() ? hearts_html(friend_hearts((int)$f['points'])) . '<small><b>' . e($lvl['name']) . '</b>'
+            : '<div class="fbtrack"><span class="fbfill w' . (int)(round($bar / 5) * 5) . '"></span></div><small>💛 <b>' . e($lvl['name']) . '</b>')
+        . (rw_on() ? '' : ($lvl['next'] ? ' · ' . (int)$f['points'] . '/' . (int)$lvl['next'][0] . ' to ' . e($lvl['next'][1]) : ' · best of friends')) . ($lvl['discount'] ? ' · 🏷️ ' . (int)$lvl['discount'] . '% off' : '') . '</small></div></div>'
         . '<div class="npcid"><h2>' . npc_icon($npc['species']) . ' ' . e($npc['name']) . ($bday ? ' 🎂' : '') . '</h2>'
         . '<p class="muted">' . e(trim($npc['personality'] . ' ' . strtolower((string)$npc['species']))) . '</p>'
         . '<p>📍 ' . e($now['what']) . (!empty($now['home']) && $now['town'] ? ' in ' . e($now['town']) : '')
@@ -168,7 +169,8 @@ function villager_panel(array $u, int $nid, string $msg = '', bool $ok = true): 
     if ($here) $h = str_replace('<div class="npchead">', npc_home_scene($u, $npc, $now) . '<div class="npchead">', $h);   // v2.0.46: at home with you: the home interior
     if ($bday) $h .= '<p class="bday">🎂 It’s ' . e($npc['name']) . '’s birthday today! A gift counts three times as much.</p>';
     if ($npc['bio']) $h .= '<p>' . e($npc['bio']) . '</p>';
-    $work = q('SELECT DISTINCT sh.id, sh.name FROM npc_schedules s JOIN shops sh ON sh.id = s.shop_id WHERE s.npc_id = ?', [$nid])->fetchAll();
+    $work = q('SELECT DISTINCT sh.id, sh.name, sh.slug FROM npc_schedules s JOIN shops sh ON sh.id = s.shop_id WHERE s.npc_id = ? AND sh.open = 1', [$nid])->fetchAll();
+    $work = array_filter($work, fn($w) => !shop_gone($w));
     if ($work) $h .= '<p>🏪 Works at ' . implode(', ', array_map(fn($w) => '<a href="' . e(url('shop.php?id=' . (int)$w['id'])) . '">' . e($w['name']) . '</a>', $work)) . '</p>';
     if ($hm = npc_home($npc)) $h .= '<p>🏡 Lives at ' . e($hm['name']) . ' in ' . e($hm['region']) . '. Usually home ' . e(npc_home_hours($npc)) . '.</p>';
     $h .= $lvl['index'] >= 1 ? '<p>🎂 Birthday: ' . e(npc_birthday_text($npc)) . '</p>' : '<p class="help">🎂 Birthday: get to know them better to find out.</p>';

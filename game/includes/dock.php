@@ -749,7 +749,8 @@ function dock_page_spec_all(string $page): array
                     dock_remote('Gather', '🧺', ['sel' => '.ws-rail [data-pop="hubpop-wgather"]']), dock_remote('To the road', '🛣️', ['doForm' => 'return']),
                 ], '', '', 'Wander')];
             }
-            $R = $enc
+            $foe = $enc && (string)((json_decode((string)$exA['encounter'], true) ?: [])['type'] ?? '') === 'creature';
+            $R = $foe
                 ? dock_action('Fight', '⚔️', '', [dock_remote('Creature', '🔍', ['foe' => 1]), dock_remote('Run away', '🏃', ['sel' => '.pf-runf button, form:has(input[name="do"][value="flee"]) button'])], '', '', 'In a fight')
                 : dock_action('Trail', '🥾', '', [
                     dock_remote('Sights', '🔎', ['sel' => '.trailfoot .trailsights']),

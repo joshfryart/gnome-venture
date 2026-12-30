@@ -129,6 +129,7 @@ function dest_route_ids(array $u): array
 /** v2.5.63: the GPS always stops at every stop, so there is nothing to choose any more: just say so. */
 function dest_opts_html(array $u): string
 {
+    if (rw_on()) return '<span class="destopt">⏸️ You stop at every place on the way. Set off to go on.</span>';
     return '<span class="destopt">⏸️ The GPS stops at every stop. Tap Set off to go on.</span>';
 }
 

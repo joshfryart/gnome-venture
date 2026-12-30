@@ -394,9 +394,11 @@ function mend_here_card(array $u, array $node, array $spots = []): string
     $uid = (int)$u['id'];
     $p = mend_place($node);
     $code = $p['code'] ?? mend_code((int)($node['region_id'] ?? 0));
-    if (($node['kind'] ?? '') === 'hub') return mend_card_wrap((string)$node['name'], 'The road starts here', mend_lamps_html($uid), mend_routes_btn($uid, array_values(array_filter(R5, fn(string $c): bool => mend_region_open($uid, $c) && !mend_lamp_lit($uid, $c)))[0] ?? R5[0]));
+    require_once __DIR__ . '/journey_view.php';
+    $story = journey_here_html($u, $node, 'here.php');   // say hello, hand over a dish
+    if (($node['kind'] ?? '') === 'hub') return mend_card_wrap((string)$node['name'], 'The road starts here', mend_lamps_html($uid), mend_routes_btn($uid, array_values(array_filter(R5, fn(string $c): bool => mend_region_open($uid, $c) && !mend_lamp_lit($uid, $c)))[0] ?? R5[0]), $story);
     if ($code === '') return mend_card_wrap((string)$node['name'], '', '', '');
-    $guests = mend_guests_html($uid, $node, $code);
+    $guests = $story . mend_guests_html($uid, $node, $code);
     if ($p) return mend_card_place($u, $node, $p, $guests);
     $ring = mend_ring_row($uid, $code);
     if (($node['kind'] ?? '') === 'market') return mend_card_wrap((string)$node['name'], ucfirst(mend_region_name($code)), mend_ring_row($uid, $code) . mend_places_html($uid, $code), mend_routes_btn($uid, $code), $guests);

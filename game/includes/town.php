@@ -61,7 +61,7 @@ function festival_town_r5(string $date): string
     if ((int)gmdate('N', $day * 86400) !== 7) return '';
     $uid = (int)(current_user()['id'] ?? 0);
     $towns = ['Mossbottom'];
-    foreach (TOWN_FESTIVAL_R5 as $code => $town) if (!rw_fn('mend_region_open') || mend_region_open($uid, $code)) $towns[] = $town;
+    foreach (TOWN_FESTIVAL_R5 as $code => $town) if (place_open($uid, 'market', $code)) $towns[] = $town;
     return $towns[intdiv($day, 7) % count($towns)];
 }
 
