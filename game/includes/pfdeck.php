@@ -1423,6 +1423,7 @@ function rwh_mend_step__pfdeck(array $value, int $uid, array $loc, string $key):
 /** The fight page's hand: each piece's source as 'src' => ['kind', 'icon' (assets/img/...), 'where']. */
 function rwh_pf_view__pfdeck(array $v, array $s): array
 {
+    if (setting('pf_flat') !== '1') return $v;   // the old table reads the plain source word
     require_once __DIR__ . '/pfdeck_view.php';
     foreach ($v['hand'] ?? [] as $i => $t) {
         $kind = (string)($s['me']['hand'][$i]['src'] ?? 'basic'); $k = (string)($s['me']['hand'][$i]['k'] ?? '');

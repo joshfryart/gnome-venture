@@ -10,7 +10,7 @@
    PFAnim.cancel() on skip / rewind, PFAnim.attach(world, ctx) after each render (the board is rebuilt every render). */
 (function () {
   'use strict';
-  var VER = '1fec8a49b0';
+  var VER = '188f4e7c98';
   if (window.PFAnim && window.PFAnim.ver === VER) return;   // data-rerun (a swapped page runs the script again): keep the running engine
   if (window.PFAnim && window.PFAnim.cancel) { try { window.PFAnim.cancel(); } catch (e) {} }
   var BW = 56, BH = 47, TAB = 13, MG = 26, PAD = TAB + MG, PW = 82, PH = 73;   // art pixels: cell pitch (= body), knob margin, the canvas' extra margin outside the board art, piece image

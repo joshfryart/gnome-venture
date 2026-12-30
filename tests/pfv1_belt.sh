@@ -26,6 +26,7 @@ RID=$(db "SELECT id FROM regions WHERE code='NA'")
 VID=$(db "SELECT l.id FROM locations l WHERE l.region_id=$RID AND l.kind='village' AND EXISTS (SELECT 1 FROM routes r WHERE r.kind='road' AND (r.a_id=l.id OR r.b_id=l.id)) ORDER BY l.sort_order LIMIT 1 OFFSET 1")
 post welcome.php -d do=place -d village_id=$VID >/dev/null
 get 'welcome.php?step=garden' >/dev/null; post welcome.php -d do=finish -d 'garden_name=Test Patch' >/dev/null
+db "INSERT OR REPLACE INTO settings (name,value) VALUES ('pfight_intro','0')" >/dev/null   # the intro card would cover the page
 echo "onboarded: $(db "SELECT onboarded FROM users WHERE username='sprout'")"
 db "UPDATE users SET energy=100 WHERE username='sprout'" >/dev/null
 OUT=${SHOT:-$(mktemp -d)}; mkdir -p "$OUT"

@@ -234,7 +234,7 @@ function pfcx_sheet(array $c, int $st, array $seen, string $size = 'all', ?array
     $deck = [];
     if ($st) foreach (pfd_foe_row($ov, '')['deck'] as $p) {
         $n = (string)$p['n']; if (isset($deck[$n])) continue;
-        $deck[$n] = ['t' => (string)$p['t'], 'v' => pfv_foe_v($ov, (int)$p['v']), 'tag' => (string)$p['tag'], 'ik' => (string)($p['ik'] ?? ''), 'e' => pfb_author_edges(['t' => $p['t'], 'r' => $p['r']], (string)$p['col'])];
+        $deck[$n] = ['t' => (string)$p['t'], 'v' => pfv_foe_v($ov, $p), 'tag' => (string)$p['tag'], 'ik' => (string)($p['ik'] ?? ''), 'e' => pfb_author_edges(['t' => $p['t'], 'r' => $p['r']], (string)$p['col'])];
     }
     $extra = array_diff_key($seen, $deck);
     $nAll = count($deck) + count($extra);

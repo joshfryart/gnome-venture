@@ -10,7 +10,7 @@
                 "🏆 The Aphid Swarm is defeated! +5 XP, +1 Petals",
                 "📖 New Almanac page: Aphid Swarm!",
                 "🎁 Loot: Honeydew",
-                "🎁 Loot: Cut Sweet Pea"
+                "🎁 Loot: Dandelion Root"
             ],
             "next": 996562799
         },
@@ -30,15 +30,13 @@
         "aphid-swarm:attack:2": {
             "hp": 24,
             "status": "active",
-            "foe": null,
+            "foe": 4,
             "log": [
                 "🧪 Poison stings the Aphid Swarm for 2.",
-                "⚔️ You hit the Aphid Swarm for 7.",
-                "🏆 The Aphid Swarm is defeated! +5 XP, +1 Petals",
-                "📖 New Almanac page: Aphid Swarm!",
-                "🎁 Loot: Honeydew"
+                "⚔️ You miss (rolled 3).",
+                "🛡️ The Aphid Swarm misses you."
             ],
-            "next": 1205986928
+            "next": 724355490
         },
         "aphid-swarm:ability:0": {
             "hp": 3,
@@ -77,13 +75,15 @@
             "next": 1484926728
         },
         "aphid-swarm:flee:0": {
-            "hp": 3,
-            "status": "active",
+            "hp": 2,
+            "status": "ko",
             "foe": null,
             "log": [
-                "🏃 You slip away from the Aphid Swarm."
+                "🏃 You try to run, but the Aphid Swarm cuts you off!",
+                "💥 The Aphid Swarm hits you for 3.",
+                "💫 The Aphid Swarm knocks you flat. You wake up back in Honeybrook, a bit sore but with all your things."
             ],
-            "next": 1476890059
+            "next": 2028558261
         },
         "aphid-swarm:flee:1": {
             "hp": 16,
@@ -130,7 +130,7 @@
                 "📖 New Almanac page: Aphid Swarm!",
                 "🎁 Loot: Honeydew",
                 "🎁 Loot: Aphid Wings",
-                "🎁 Loot: Cut Sweet Pea"
+                "🎁 Loot: Dandelion Root"
             ],
             "next": 77235642
         },
@@ -264,14 +264,14 @@
             "next": 1749409046
         },
         "garden-snail:flee:1": {
-            "hp": 16,
+            "hp": 12,
             "status": "active",
             "foe": 6,
             "log": [
                 "🏃 You try to run, but the Garden Snail cuts you off!",
-                "🛡️ The Garden Snail misses you."
+                "💥 The Garden Snail hits you for 4."
             ],
-            "next": 231238671
+            "next": 916816327
         },
         "garden-snail:flee:2": {
             "hp": 24,
@@ -457,16 +457,17 @@
             "next": 1964493436
         },
         "ant-scouts:fighton:0": {
-            "hp": 3,
+            "hp": 1,
             "status": "active",
-            "foe": null,
+            "foe": 5,
             "log": [
-                "⚔️ You hit the Ant Scouts for 10.",
-                "🏆 The Ant Scouts is defeated! +10 XP, +1 Petals",
-                "📖 New Almanac page: Ant Scouts!",
-                "🎁 Loot: Amber Seed"
+                "⚔️ You miss (rolled 3).",
+                "🛡️ The Ant Scouts misses you.",
+                "⚔️ You hit the Ant Scouts for 4.",
+                "💥 The Ant Scouts hits you for 2.",
+                "⏩ You stop fighting on: you’re under half health (1/3)."
             ],
-            "next": 212832872
+            "next": 1882527855
         },
         "ant-scouts:fighton:1": {
             "hp": 16,
@@ -490,14 +491,16 @@
                 "⚔️ You miss (rolled 1).",
                 "💥 The Ant Scouts hits you for 4.",
                 "🧪 Poison stings the Ant Scouts for 2.",
-                "⚔️ You hit the Ant Scouts for 7.",
+                "⚔️ You miss (rolled 3).",
+                "🛡️ The Ant Scouts misses you.",
+                "🧪 Poison stings the Ant Scouts for 2.",
+                "⚔️ You hit the Ant Scouts for 4.",
                 "🏆 The Ant Scouts is defeated! +10 XP, +2 Petals",
                 "📖 New Almanac page: Ant Scouts!",
                 "🎁 Loot: Ant Chitin",
-                "🎁 Loot: Forager's Crumb",
-                "🎁 Loot: Hazelnuts"
+                "🌱 You find some Apple Seedling and tuck them into your satchel."
             ],
-            "next": 1126189656
+            "next": 1133099490
         },
         "ant-scouts:auto:0": {
             "hp": 3,
@@ -592,15 +595,15 @@
             "next": 862511100
         },
         "gnat-cloud:ability:2": {
-            "hp": 24,
+            "hp": 20,
             "status": "active",
             "foe": 1,
             "log": [
                 "🧪 Poison stings the Gnat Cloud for 2.",
                 "🧪 Bitter Brew splashes for 6 and keeps burning.",
-                "🛡️ The Gnat Cloud misses you."
+                "💥 The Gnat Cloud hits you for 4."
             ],
-            "next": 1986226441
+            "next": 525193070
         },
         "gnat-cloud:flee:0": {
             "hp": 3,
@@ -698,15 +701,15 @@
             "next": 727773732
         },
         "gnat-cloud:auto:2": {
-            "hp": 24,
+            "hp": 23,
             "status": "active",
             "foe": 2,
             "log": [
                 "🧪 Poison stings the Gnat Cloud for 2.",
                 "⚔️ You hit the Gnat Cloud for 5.",
-                "🛡️ The Gnat Cloud misses you."
+                "💥 The Gnat Cloud hits you for 1."
             ],
-            "next": 296916604
+            "next": 2040981010
         },
         "leopard-slug:attack:0": {
             "hp": 3,
@@ -722,14 +725,14 @@
             "next": 1109595212
         },
         "leopard-slug:attack:1": {
-            "hp": 16,
+            "hp": 12,
             "status": "active",
             "foe": 9,
             "log": [
                 "⚔️ You miss (rolled 2).",
-                "🛡️ The Leopard Slug misses you."
+                "💥 The Leopard Slug hits you for 4."
             ],
-            "next": 1845619031
+            "next": 1125994966
         },
         "leopard-slug:attack:2": {
             "hp": 22,
@@ -868,18 +871,15 @@
             "next": 490942096
         },
         "leopard-slug:auto:2": {
-            "hp": 24,
+            "hp": 23,
             "status": "active",
-            "foe": null,
+            "foe": 7,
             "log": [
                 "🧪 Poison stings the Leopard Slug for 2.",
-                "⚔️ You hit the Leopard Slug for 8.",
-                "🏆 The Leopard Slug is defeated! +10 XP, +2 Petals",
-                "📖 New Almanac page: Leopard Slug!",
-                "🎁 Loot: Slug Slime",
-                "🎁 Loot: Fiddlehead Ferns"
+                "⚔️ You miss (rolled 3).",
+                "💥 The Leopard Slug hits you for 1."
             ],
-            "next": 1222312147
+            "next": 1523473194
         },
         "sand-fleas:attack:0": {
             "hp": 2,
@@ -957,14 +957,14 @@
             "next": 439558307
         },
         "sand-fleas:flee:1": {
-            "hp": 16,
+            "hp": 12,
             "status": "active",
             "foe": 11,
             "log": [
                 "🏃 You try to run, but the Sand Flea Pack cuts you off!",
-                "🛡️ The Sand Flea Pack misses you."
+                "💥 The Sand Flea Pack hits you for 4."
             ],
-            "next": 876475019
+            "next": 932629424
         },
         "sand-fleas:flee:2": {
             "hp": 24,
@@ -1032,14 +1032,14 @@
             "next": 656693112
         },
         "sand-fleas:auto:1": {
-            "hp": 16,
+            "hp": 14,
             "status": "active",
             "foe": 11,
             "log": [
                 "⚔️ You miss (rolled 3).",
-                "🛡️ The Sand Flea Pack misses you."
+                "💥 The Sand Flea Pack hits you for 2."
             ],
-            "next": 1113269732
+            "next": 846633437
         },
         "sand-fleas:auto:2": {
             "hp": 24,
@@ -1063,14 +1063,14 @@
             "next": 1483676126
         },
         "dusk-moth:attack:1": {
-            "hp": 16,
+            "hp": 14,
             "status": "active",
             "foe": 1,
             "log": [
                 "⚔️ You hit the Dusk Moth for 10 (critical!).",
-                "🛡️ The Dusk Moth misses you."
+                "💥 The Dusk Moth hits you for 2."
             ],
-            "next": 1751395576
+            "next": 546113104
         },
         "dusk-moth:attack:2": {
             "hp": 24,
@@ -1265,10 +1265,10 @@
         "dung-beetle:ability:0": {
             "hp": 3,
             "status": "active",
-            "foe": 7,
+            "foe": 1,
             "log": [
-                "🗡️ Thorn Flurry hits for 4.",
                 "🗡️ Thorn Flurry misses.",
+                "🗡️ Thorn Flurry hits for 10.",
                 "🛡️ The Dung Beetle misses you."
             ],
             "next": 756290132
@@ -1348,7 +1348,7 @@
                 "🛡️ The Dung Beetle misses you.",
                 "⚔️ You miss (rolled 1).",
                 "💥 The Dung Beetle hits you for 2.",
-                "⏩ You stop fighting on: you’re under half health (7\/16)."
+                "⏩ You stop fighting on: you’re under half health (7/16)."
             ],
             "next": 553327075
         },

@@ -375,7 +375,7 @@ function pfight_state(array $u, array &$exp, array &$enc, array $c): array
         if ($learn) $exp['hp'] = (int)$exp['max_hp'];
         if ($v1 && $stage < 2) $v1 = pf_stage_cfg($stage);   // 2.7.01 learner rules: the first fights (and they start at full health; pfight_html saves it)
         if ($v1) { require_once __DIR__ . '/pfdeck.php'; $c = pfd_foe_row($c, $first ? '' : pfd_exp_region($exp)); }   // the creature's layered deck: 4 base (class) + region + size extras + 3 unique (the fixed first fight: no region piece)
-        $enc['pf'] = $new(pfight_me($u, $exp, $enc, $first), $c, $first ? pf_first_seed() : random_int(1, 0x7FFFFFFE), ['v1' => $v1, 'blank' => $first || setting('pfight_blank') !== '0', 'can_pluck' => (int)q_val('SELECT COUNT(*) FROM creature_drops WHERE creature_id = ? AND item_id IS NOT NULL', [$c['id']]) > 0]);
+        $enc['pf'] = $new(pfight_me($u, $exp, $enc, $first), $c, $first ? pf_first_seed() : random_int(1, 0x7FFFFFFE), ['v1' => $v1, 'mended' => pf5() && ($c['region'] ?? '') !== '' && mend_region_pct((int)$u['id'], (string)$c['region']) >= 75, 'blank' => $first || setting('pfight_blank') !== '0', 'can_pluck' => (int)q_val('SELECT COUNT(*) FROM creature_drops WHERE creature_id = ? AND item_id IS NOT NULL', [$c['id']]) > 0]);
         if ($learn) $enc['pf']['learn'] = 1;
         if ($first) $enc['pf']['first'] = 1;
         $enc['hp0'] = (int)$exp['hp'];   // 2.7.01: your health when the fight was dealt (a free retry starts there again)
@@ -545,7 +545,7 @@ function pfight_do(array $u, array &$exp, string $do): bool
     if (!empty($s['v1']) && ($s['mode'] ?? '') === 'board' && in_array($s['over'], ['defeat', 'stall'], true)) {   // 2.6.78: a fight that is lost (or runs out of turns) waits like a won one: the page replays its last turn, THEN shows the result card with a Continue button (pf_finish)
         $enc['lost'] = $s['over']; $exp['encounter'] = json_encode($enc); return true;
     }
-    if (!empty($s['v1']) && in_array($s['over'], ['defeat', 'run', 'stall'], true)) {   // v1 (stage C): the result card of a fight that was lost or left is shown on the next page (the encounter is gone by then)
+    if (!empty($s['v1']) && in_array($s['over'], ['defeat', 'run', 'stall'], true) && !($s['over'] === 'run' && pfight_flat_on($s))) {   // (the flat table asked before you ran: no card after it) v1 (stage C): the result card of a fight that was lost or left is shown on the next page (the encounter is gone by then)
         require_once __DIR__ . '/pfdeck_view.php';
         $_SESSION['pfv_res'] = ['how' => (string)$s['over'], 'name' => (string)$c['name'], 'slug' => (string)($c['slug'] ?? ''), 'size' => (string)($c['size'] ?? 'small'), 'hp' => $s['over'] === 'defeat' ? 0 : (int)$s['me']['hp'], 'max' => (int)$s['me']['max'], 'turns' => (int)$s['turn'], 'wear' => pfv_wear_rows($u, $s), 'at' => time()];
     }
@@ -994,7 +994,7 @@ function pfight_flat_data(array $u, array $enc, array $c, array $s): array
     foreach ($v['hand'] as $t) $hand[] = $piece($t) + ['flip' => !empty($t['flip']), 'canflip' => !empty($t['canflip']), 'src' => $t['src'], 'useful' => $t['useful'] ?? null, 'nouse' => ($t['tag'] ?? '') === 'snack' && !$snack];
     return ['turn' => (int)$v['turn'], 'cap' => PF_TURN_CAP, 'start' => !empty($s['start']), 'w' => (int)$v['w'], 'h' => (int)$v['h'], 'useup' => (int)($s['v1']['limit'] ?? PFB_USEUP),
         'me' => ['name' => gnome_name($u), 'img' => function_exists('gnome25_url') ? gnome25_url($u, 'side') : '', 'hp' => (int)$v['hp'], 'max' => (int)$v['max'], 'guard' => (int)$v['block'], 'poison' => (int)($v['status']['poison'] ?? 0)],
-        'foe' => ['name' => (string)$c['name'], 'level' => (int)$c['level'], 'boss' => !empty($s['boss']), 'gentle' => $s['temper'] === 'gentle', 'img' => $cim !== '' && art_path($cim) !== '' ? url($cim) : '', 'guard' => (int)($v['foe']['block'] ?? 0)] + $v['foe'],
+        'foe' => ['name' => (string)$c['name'], 'level' => (int)$c['level'], 'boss' => !empty($s['boss']), 'gentle' => $s['temper'] === 'gentle', 'img' => $cim !== '' && art_path($cim) !== '' ? url($cim) : '', 'icon' => creature_icon((string)$c['name'], (string)$c['size']), 'guard' => (int)($v['foe']['block'] ?? 0)] + $v['foe'],
         'pcs' => array_map($piece, $v['pcs']), 'gone' => array_map($piece, $v['gone']), 'hand' => $hand,
         'aim' => $v['aim'] ?? null, 'track' => $v['track'], 'after' => $v['after'], 'boss' => $v['boss'] ?? null, 'ven' => array_map(fn($q) => [(int)$q['x'], (int)$q['y']], $v['ven'] ?? []),
         'guide' => $v['guide'], 'result' => $v['result'], 'over' => $ended, 'retry' => $ended === 'defeat' && pf_retry_ok($uid), 'learn' => !empty($s['learn']), 'recap' => $ended === 'defeat' ? pf_loss_line((array)($enc['loss'] ?? []), (string)$c['name']) : '',
@@ -1301,7 +1301,7 @@ function pfight_offer_choices(array $u, int $rarity): array
     $out = []; $seen = [];
     for ($try = 0; $try < 60 && count($out) < 3; $try++) {
         $roll = random_int(1, 100); $r = $roll <= $weights[0] ? 0 : ($roll <= $weights[0] + $weights[1] ? 1 : 2);
-        $mods = array_keys(array_filter(PF_MODS, fn($m) => $m[3] === $r));
+        $mods = array_keys(array_filter(PF_MODS, fn($m, $k) => $m[3] === $r && !(pf5() && in_array($k, ['swift', 'steady'], true)), ARRAY_FILTER_USE_BOTH));   // rework: Swift and Steady do nothing on the board
         $mod = $mods[random_int(0, count($mods) - 1)];
         $tiles = array_values(array_filter($own, fn($k) => pfight_mod_fits($mod, pf_tiles()[$k]['t']) && ($have[$k] ?? '') !== $mod && ($mod !== 'steady' || (pf_tiles()[$k]['tag'] ?? '') === 'heavy')));
         if (!$tiles) continue;

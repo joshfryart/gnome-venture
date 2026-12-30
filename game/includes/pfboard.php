@@ -382,7 +382,7 @@ function pfb_yield_max(array $c): int
     return (int)pf_round(pf_round(pf_round($base * $cfg['bar'], 1) * PFB_V1_ONEBAR_BAR, 1));
 }
 /** 'Yield bar 52': the almanac's words for a creature that is not in a fight. */
-function pf_yield_phrase(array $c): string { return PF_YIELD . ' bar ' . pfb_yield_max($c); }
+function pf_yield_phrase(array $c): string { return (pf5() ? 'Temper ' : PF_YIELD . ' bar ') . pfb_yield_max($c); }
 /** The almanac's numbers line for a creature: under the new rules (puzzle fights v1) its Yield bar, never its old HP; else the old words (health). */
 function pf_foe_numbers(array $c, bool $newRules): string
 {
@@ -2367,7 +2367,7 @@ function pfb_new(array $me, array $c, int $seed, array $opt = []): array
             $s['me'] += ['wblk' => [], 'wmiss' => [], 'wmend' => [], 'wk1' => 0, 'wmore' => 0]; $s['foe'] += ['wnx' => 0, 'whf' => 0, 'wsk' => 0];
         }
         if (!empty($c['ab']) && pfb_v1r($s, 'abil') === 1) pfb_ab_init($s, $c);   // 2.7.01 abilities (an E id replaces the class rule)
-        if (pfb_v1r($s, 'aoe') === 1 && $s['size'] === 'boss') { $s['aoed'] = PFB_AOE[(string)($c['slug'] ?? '')] ?? PFB_AOE_DEFAULT; $s['aoe'] = null; }   // 2.7.55 boss AOE: its shape, effect, number and name (kept in the state)
+        if (pfb_v1r($s, 'aoe') === 1 && $s['size'] === 'boss') { $s['aoed'] = $c['aoe'] ?? PFB_AOE[(string)($c['slug'] ?? '')] ?? PFB_AOE_DEFAULT; $s['aoe'] = null; }   // 2.7.55 boss AOE: its shape, effect, number and name (kept in the state)
         if (pfb_v1r($s, 'style') === 1 && !empty($c['ai']) && isset(PFB_AI[(string)$c['ai']])) { $s['foe']['aid'] = (string)$c['ai']; if ($ai = pfb_ai_make((string)$c['ai'], (array)($c['aip'] ?? []))) $s['foe']['ai'] = $ai; }   // 2.7.01 play style
     }
     if (!empty($opt['blank'])) {   // variant: a blank wild piece in the centre; both sides put a start piece next to it, hidden (see pfb_start)

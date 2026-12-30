@@ -70,7 +70,7 @@ if echo "$OUT" | grep -q "FORECAST on the board as it stands BEFORE your move"; 
 if echo "$OUT" | grep -q "your pieces it fires deal"; then bad "(j) the old 'your pieces it fires deal N to it' wording is gone"; else ok "(j) the old 'your pieces it fires deal N to it' wording is gone"; fi
 if echo "$OUT" | grep "^TURN" | grep -q "BAR [0-9.]*/[0-9.]* (damage [0-9.]* + charm [0-9.]*;" && ! echo "$OUT" | grep "^TURN" | grep -q "DAMAGE "; then ok "(j) the TURN line calls the shared bar BAR (damage + charm)"; else bad "(j) the TURN line calls the shared bar BAR (damage + charm)"; fi
 php "$HERE/pf_play.php" start "$T/t.json" 4 L >/dev/null 2>&1
-OUT=$(php "$HERE/pf_play.php" place "$T/t.json" 3 1 0 2>&1)
+OUT=$(php "$HERE/pf_play.php" place "$T/t.json" 0 1 1 2>&1)
 if echo "$OUT" | grep -q "damage bar +12.0"; then ok "(j) WHAT HAPPENED says 'damage bar +N' when your damage raises the bar"; else bad "(j) WHAT HAPPENED says 'damage bar +N' when your damage raises the bar"; fi
 if echo "$OUT" | grep -q "creature health"; then bad "(j) no 'creature health +N' wording left"; else ok "(j) no 'creature health +N' wording left"; fi
 if echo "$OUT" | grep "YOUR HAND" -A6 | grep -q "d[0-9-]* c[0-9]* h-[0-9]* n[0-9]* a-[0-9]"; then ok "(j) lit cells carry the exact reply a-N"; else bad "(j) lit cells carry the exact reply a-N"; fi

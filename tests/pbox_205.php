@@ -61,9 +61,9 @@ if ($bossBase && isset(pfd_uniques()[$bossBase['slug']])) {
     q("DELETE FROM creatures WHERE slug = 'boss-t205'");
     $cid = db_insert('creatures', ['slug' => 'boss-t205', 'name' => 'Test Keeper', 'size' => 'boss', 'landscapes' => (string)$bossBase['landscapes'], 'level' => 20, 'hp' => 100, 'attack' => 5, 'defense' => 12, 'dmg_die' => 10, 'dmg_bonus' => 3, 'xp' => 50, 'description' => 't', 'active' => 0]);
     $row = q_one('SELECT * FROM creatures WHERE id = ?', [$cid]);
-    $uq = pfd_unique_of($row); chk('a guardian with no row of its own gets the unique 3 of a boss', is_array($uq) && count($uq['P'] ?? []) === 3, $uq);
+    $uq = pfd_unique_of($row); chk('a guardian with no row of its own gets the unique 4 of a boss (3 and the one of creature_plus)', is_array($uq) && count($uq['P'] ?? []) === 4, $uq);
     chk('it is the same pick every time', pfd_unique_of($row) === $uq);
-    $layers = array_count_values(array_column(pfd_foe_pieces($row, ''), 'layer')); chk('its deck has 3 unique pieces', ($layers['uni'] ?? 0) === 3, $layers);
+    $layers = array_count_values(array_column(pfd_foe_pieces($row, ''), 'layer')); chk('its deck has 4 unique pieces', ($layers['uni'] ?? 0) === 4, $layers);
     chk('a small ordinary creature without a row gets none', pfd_unique_of(['slug' => 'not-a-creature', 'size' => 'small']) === null);
     q('DELETE FROM creatures WHERE id = ?', [$cid]);
 } else echo "skip: no base boss with unique pieces\n";
@@ -73,7 +73,7 @@ $s = ['ter' => ['1,1' => 'sun', '2,2' => 'sun'], 'v1' => ['nsun' => 2, 'nbr' => 
 chk('a third sunny patch drops the oldest one and says which', pfb_ground_set($s, 3, 3, 'sun') === '1,1' && array_keys($s['ter']) === ['2,2', '3,3'], $s);
 $s2 = ['ter' => ['1,1' => 'sun'], 'v1' => ['nsun' => 2, 'nbr' => 1, 'nmud' => 1]];
 chk('room to spare: nothing fades', pfb_ground_set($s2, 3, 3, 'sun') === null && count($s2['ter']) === 2);
-$ev = pfb_env_events(['envlog' => [['k' => 'sunbeam', 'x' => 3, 'y' => 3, 'me' => 0, 'foe' => 0.0, 'drop' => '1,1']], 'bar' => ['now' => 0], 'fh' => ['now' => 0], 'me' => ['hp' => 5, 'block' => 0]]);
+$ev = pfb_env_events(['envlog' => [['k' => 'sunbeam', 'x' => 3, 'y' => 3, 'me' => 0, 'foe' => 0.0, 'drop' => '1,1']], 'bar' => ['now' => 0], 'fh' => ['now' => 0], 'me' => ['hp' => 5, 'block' => 0], 'foe' => ['block' => 0]]);
 chk('the replay event carries the faded cell', ($ev[0]['drop'] ?? '') === '1,1', $ev);
 q('DELETE FROM pf_deck_pieces WHERE user_id = ?', [$uid]); q('UPDATE pf_decks SET starter = 0 WHERE user_id = ?', [$uid]);
 echo $bad ? "\n$bad FAILED\n" : "\n2.7.05 checks: all ok\n"; exit($bad ? 1 : 0);
