@@ -24,6 +24,7 @@ function today_social_html(array $u, string $part = 'all'): string
     require_once __DIR__ . '/welcome_back.php';
     require_once __DIR__ . '/festival.php';
     require_once __DIR__ . '/tour.php';
+    if (rw_solo() && ($part === 'line' || $part === 'hollow')) return '';   // jars and who is about: other gnomes
     $uid = (int)$u['id'];
     if ($part === 'line') {   // next version: the home page's TODAY tab: one line (jar %, festival %, who is about) with an Open link
         $bits = [];
@@ -63,6 +64,7 @@ function today_social_html(array $u, string $part = 'all'): string
         }
     }
     if ($part === 'home') {
+        if (rw_solo()) return $rows !== '' ? '<div class="box hollowtoday">' . $rows . '</div>' : '';
         // v1.7.1: the jar and the Pulse are one line on Home; the full views live on the Hollow tab and hollow.php
         $bits = [];
         foreach (hollow_goals_active() as $g) {
@@ -74,6 +76,7 @@ function today_social_html(array $u, string $part = 'all'): string
         $line = '<a class="htrow htline" href="' . e(url('community.php?t=jar')) . '"><span class="htt">' . implode(' · ', $bits) . '</span><span class="tgo">Open →</span></a>';
         return '<div class="box hollowtoday">' . $line . $rows . '</div>';
     }
+    if (rw_solo()) return $rows !== '' ? '<div class="box hollowtoday">' . $rows . '</div>' : '';
     // Pulse: who is about + at most 2 news lines
     $p = hollow_pulse($u);
     $a = $p['about'];

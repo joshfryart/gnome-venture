@@ -400,6 +400,7 @@ function home_slim_news(int $uid): array
 {
     static $memo = [];
     if (isset($memo[$uid])) return $memo[$uid];
+    if (rw_solo()) return $memo[$uid] = ['post' => null, 'unread' => false];
     $p = null;
     try { $p = q_one('SELECT title, kind, created_at FROM news WHERE published = 1 ORDER BY created_at DESC, id DESC LIMIT 1'); } catch (Throwable $e) {}
     $unread = false;
@@ -766,6 +767,7 @@ function home_slim_tabs_html(string $cur, array $b): string
 /** The news row on TODAY: unread = paper with a gold "!", read = quiet felt. */
 function home_slim_news_html(int $uid): string
 {
+    if (rw_solo()) return '';
     $n = home_slim_news($uid);
     $p = $n['post'];
     if (!$p) return '<p class="hs-newsl"><a href="' . e(url('index.php?news=all#news')) . '">News &amp; release notes →</a></p>';
@@ -865,7 +867,8 @@ function home_slim_today_html(array $u, array $needs): string
     }
     $h .= home_slim_news_html($uid) . '</div>';
     require_once __DIR__ . '/today_social.php';
-    return $h . '<aside class="hs-rail" aria-label="The Hollow">' . today_social_html($u, 'line') . '</aside></div>';
+    $side = today_social_html($u, 'line');
+    return $h . ($side !== '' ? '<aside class="hs-rail" aria-label="The Hollow">' . $side . '</aside>' : '') . '</div>';
 }
 
 /** The Cosiness meter: n of max as pips. */

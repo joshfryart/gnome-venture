@@ -14,7 +14,7 @@ require_once __DIR__ . '/flowers.php';   // dry_ready_count
 
 function welcome_back_due(?array $u): bool
 {
-    return $u && !empty($u['away_from']) && (int)($u['onboarded'] ?? 1) === 1;   // v1.7.0: being away already means the first session is over
+    return $u && !rw_solo() && !empty($u['away_from']) && (int)($u['onboarded'] ?? 1) === 1;   // v1.7.0: being away already means the first session is over
 }
 
 /** Everything the summary page shows. */
@@ -94,21 +94,21 @@ function daily_card(array $u): ?array
     if (pantry_ready_count($uid) > 0) {
         $opts[] = ['jar', '🫙', 'A jar in your Pantry has finished. Take a look.', 'inventory.php?tab=craft&c=pantry', 'To the Pantry'];
     }
-    if (q_val("SELECT 1 FROM player_friends WHERE friend_id = ? AND status = 'pending' LIMIT 1", [$uid])) {
+    if (!rw_solo() && q_val("SELECT 1 FROM player_friends WHERE friend_id = ? AND status = 'pending' LIMIT 1", [$uid])) {
         $opts[] = ['req', '🤝', 'A gnome would like to be your friend.', 'pals.php?tab=requests', 'See who'];
     }
-    if (hollow_goals_on()) {
+    if (!rw_solo() && hollow_goals_on()) {
         require_once __DIR__ . '/hollow_goals.php';
         $ag = hollow_goals_active();
         if ($ag && !hollow_goal_share((int)$ag[0]['id'], $uid)) $opts[] = ['jar2', $ag[0]['icon'], 'The Hollow’s jar this week: ' . $ag[0]['title'] . '. Whatever you do anyway counts.', 'community.php?t=jar', 'See the jar'];
     }
-    if (!q_val("SELECT 1 FROM user_jobs WHERE user_id = ? AND period = 'daily' AND status = 'active' LIMIT 1", [$uid])) {
+    if ((!rw_solo() || isset(solo_tiles_open($u)['tasks'])) && !q_val("SELECT 1 FROM user_jobs WHERE user_id = ? AND period = 'daily' AND status = 'active' LIMIT 1", [$uid])) {
         $opts[] = ['job', '📋', 'There’s no daily job on your list. Pick a small one.', 'jobs.php', 'Job Board'];
     }
     if (!q_val('SELECT 1 FROM npc_friends WHERE user_id = ? AND last_talk = ? LIMIT 1', [$uid, $day])) {
         $opts[] = ['talk', '💬', 'Say hello to one of the townsfolk. A chat a day makes friends.', gnav_on() ? 'here.php' : 'town.php?view=villagers', 'Villagers'];
     }
-    $opts[] = ['stamp', '🌸', 'Visit a garden and sign its guestbook.', 'gotm.php', 'Wander the lanes'];
+    if (!rw_solo()) $opts[] = ['stamp', '🌸', 'Visit a garden and sign its guestbook.', 'gotm.php', 'Wander the lanes'];
     $opts[] = ['walk', '🥾', 'Take a short walk to a stop you haven’t been to.', 'world.php', 'Out and about'];
     if (function_exists('festival_active') && ($f = festival_active())) {
         $opts[] = ['fest', $f['icon'], $f['name'] . ' is on. Take a look at the stalls.', 'festival.php', 'Festival'];

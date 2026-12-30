@@ -61,7 +61,16 @@ function workshop_view(array $u, string $open = ''): string
         $todo = !$f['locked'] && (int)preg_match('/\b(ready|done)\b/i', (string)$f['badge']);   // something to make or collect
         hubp_add($hot, $L, $k, ['mark' => $todo ? '!' : '', 'label' => $label, 'emoji' => $emo[$k] ?? $icon, 'chip' => hubp_chip('Make', $chip), 'cls' => 'ghost' . ($f['locked'] ? ' locked' : ''), 'href' => url('workshop.php?o=' . $k), 'card' => $body]);
     }
-    return hub_scene($akey, $hot, [], ['layout' => $L, 'art' => $art, 'alt' => 'The crafting workshop', 'open' => $open, 'close_href' => url('workshop.php'), 'title' => 'List of crafting areas', 'twin_open' => false, 'nav' => hubp_nav('workshop'), 'navbar' => true]);   // v2.5.49: compass, globe and Fast travel under the picture
+    return hub_scene($akey, $hot, [], ['layout' => $L, 'art' => $art, 'alt' => 'The crafting workshop', 'open' => $open, 'close_href' => url('workshop.php'), 'title' => 'List of crafting areas', 'twin_open' => false, 'nav' => hubp_nav('workshop'), 'navbar' => true]) . workshop_benches_html($u);   // v2.5.49: compass, globe and Fast travel under the picture
+}
+
+/** The app: benches that are not in the picture and have no menu tile of their own (Arranging, and the Tailor once there is one). */
+function workshop_benches_html(array $u): string
+{
+    if (!rw_solo()) return '';
+    $h = '<a class="btn alt" href="' . e(url('inventory.php?tab=arrange')) . '">💐 Arrange flowers</a>';
+    try { require_once __DIR__ . '/wearables.php'; if (wear_live($u) && tailor_has((int)$u['id'])) $h .= ' <a class="btn alt" href="' . e(url('tailor.php')) . '">🧵 Tailor</a>'; } catch (Throwable $e) {}
+    return '<p class="heretools">' . $h . '</p>';
 }
 
 // ------------------------------------------------------------------ shared chrome: compass + globe cards
@@ -89,7 +98,12 @@ function treehouse_rooms(): array
     static $r = null;
     if ($r !== null) return $r;
     $f = __DIR__ . '/data/treehouse_rooms.php';
-    return $r = is_file($f) ? (require $f) : [];
+    $r = is_file($f) ? (require $f) : [];
+    if (rw_solo()) {
+        require_once __DIR__ . '/games.php';
+        foreach ($r as $id => $room) $r[$id][2] = array_values(array_filter($room[2], fn($k) => isset(GAMES[$k]) && !solo_hide(GAMES[$k][2])));
+    }
+    return $r;
 }
 
 /** Does this gnome keep the list version of the games page? (remembered per gnome: games.php?view=list / view=tree) */
@@ -181,17 +195,18 @@ function treehouse_view(array $u, string $open = ''): string
     }
     // Puzzle Room: Jeff's puzzles, behind puzzles_open (closed shutters and the reason when it is not open yet)
     $pzOpen = setting('puzzles_open') === '1' || is_admin();
-    hubp_add($hot, $L, 'puzzles', ['label' => 'Puzzle Room', 'emoji' => '🧩', 'chip' => 'Play', 'cls' => $pzOpen ? '' : 'locked', 'href' => url('treehouse.php?o=puzzles'),
-        'card' => $pzOpen ? '<p>Jeff’s puzzle games: GIFsaw moving jigsaws, Jigsaw and more. Just for fun, no daily limit.</p><p><a class="btn" href="' . e(url('puzzles.php?from=treehouse')) . '">Go in</a></p>'
+    if ($pzOpen || !rw_solo()) hubp_add($hot, $L, 'puzzles', ['label' => 'Puzzle Room', 'emoji' => '🧩', 'chip' => 'Play', 'cls' => $pzOpen ? '' : 'locked', 'href' => url('treehouse.php?o=puzzles'),
+        'card' => $pzOpen ? '<p>' . (rw_solo() ? 'Jeff’s puzzles: Jigsaws, the Rain Barrel, Gnome Beds and more. A finished jigsaw can bring you a pal.' : 'Jeff’s puzzle games: GIFsaw moving jigsaws, Jigsaw and more. Just for fun, no daily limit.') . '</p><p><a class="btn" href="' . e(url('puzzles.php?from=treehouse')) . '">Go in</a></p>'
                           : '<p class="muted">🔒 The Puzzle Room is still being tidied. It opens soon.</p>']);
     $cfOpen = catfish_open();
-    hubp_add($hot, $L, 'catfish', ['label' => 'Cat Fish nook', 'emoji' => '🐱', 'chip' => 'Play', 'cls' => $cfOpen ? '' : 'locked', 'href' => url('treehouse.php?o=catfish'),
+    if ($cfOpen || !rw_solo()) hubp_add($hot, $L, 'catfish', ['label' => 'Cat Fish nook', 'emoji' => '🐱', 'chip' => 'Play', 'cls' => $cfOpen ? '' : 'locked', 'href' => url('treehouse.php?o=catfish'),
         'card' => $cfOpen ? '<p>Adopt a cat and dangle a toy fishing rod. Upgrade it and the cat keeps catching fish, even while you are away.</p><p><a class="btn" href="' . e(url('catfish.php?from=treehouse')) . '">Visit the nook</a></p>'
                           : '<p class="muted">🔒 The Cat Fish nook is shuttered for now. It opens soon.</p>']);
     // Contest hall and trophy shelf: this week's high scores (game_top), the Contests tab, Expert trophies
     $top = '';
     $medals = ['🥇', '🥈', '🥉'];
-    foreach (GAMES as $gk => [$gn, $gi]) {
+    foreach (GAMES as $gk => [$gn, $gi, $gp]) {
+        if (rw_solo() && solo_hide($gp)) continue;
         $rows = game_top($gk, 3);
         if (!$rows) continue;
         $mine = game_best($uid, $gk);
@@ -200,6 +215,7 @@ function treehouse_view(array $u, string $open = ''): string
         $top .= '</ol></section>';
     }
     require_once __DIR__ . '/contests.php';
+    if (rw_solo()) { require_once __DIR__ . '/fair.php'; settle_shows(); settle_fair(); }   // the old games page did this; the app never opens it
     $squares = '<div class="chsqs">';
     foreach (contests_hub_rows($u) as $r) {   // one square per contest: picture, name, when it closes, whether you are in
         [$ci, $cn, , $cs, $cin, $cp, $cb] = $r;
@@ -214,11 +230,11 @@ function treehouse_view(array $u, string $open = ''): string
         try { if ((int)q_val("SELECT s.user_id FROM game_scores s JOIN users x ON x.id = s.user_id WHERE s.game = ? AND s.week = ? AND x.banned = 0 GROUP BY s.user_id ORDER BY MAX(s.score) DESC, MIN(s.id) LIMIT 1", [$gk, job_period_key('weekly')]) === $uid) $topGames++; } catch (Throwable $e) {}
     }
     hubp_add($hot, $L, 'contests', ['label' => 'Contest hall', 'emoji' => '🏆', 'chip' => 'Read', 'href' => url('treehouse.php?o=contests'),
-        'card' => '<nav class="chtabs" role="tablist" aria-label="Contest hall"><button type="button" role="tab" class="on" aria-selected="true" data-chtab="contests">🏆 Contests</button><button type="button" role="tab" aria-selected="false" data-chtab="boards">🏅 Leaderboards</button></nav>'
+        'card' => '<nav class="chtabs" role="tablist" aria-label="Contest hall"><button type="button" role="tab" class="on" aria-selected="true" data-chtab="contests">🏆 Contests</button><button type="button" role="tab" aria-selected="false" data-chtab="boards">🏅 ' . (rw_solo() ? 'Your scores' : 'Leaderboards') . '</button></nav>'
             . '<div class="chpanel" data-chpanel="contests">' . $squares . '<p class="help">Tap a contest to enter or see how it is going.</p></div>'
             . '<div class="chpanel" data-chpanel="boards" hidden>'
             . ($trophies > 0 || $topGames > 0 ? '<p class="chtroph">🏆 ' . ($trophies > 0 ? '<span class="tag">' . $trophies . ' Expert jigsaw trophy' . ($trophies === 1 ? '' : ' trophies') . '</span>' : '') . ($topGames > 0 ? '<span class="tag">Top score in ' . $topGames . ' game' . ($topGames === 1 ? '' : 's') . '</span>' : '') . '</p>' : '')
-            . ($top !== '' ? '<div class="chall">' . $top . '</div>' : '<p class="muted">Nobody has scored yet this week.</p>') . '<p class="help">Top three per game. Scores reset every week.</p></div>']);
+            . ($top !== '' ? '<div class="chall">' . $top . '</div>' : '<p class="muted">' . (rw_solo() ? 'No scores yet this week. The first one is easy to beat.' : 'Nobody has scored yet this week.') . '</p>') . '<p class="help">' . (rw_solo() ? 'Your best this week, per game. The board is wiped every 7 sleeps.' : 'Top three per game. Scores reset every week.') . '</p></div>']);
     $sprites = [];
     $more = null;
     $dress = [];
