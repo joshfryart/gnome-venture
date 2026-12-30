@@ -66,13 +66,13 @@ function almanac_after_harvest(int $uid, int $plantId): array
         $prog = region_tier_progress($uid, $rid);
         $slug = strtolower($r['code']);
         if ($prog['bronze'] && unlock_entries($uid, 'region:' . $slug . ':bronze')) {
-            $msgs[] = '🥉 ' . $r['gnomish_name'] . ' — Bronze tier reached!';
+            $msgs[] = '🥉 ' . $r['gnomish_name'] . ': Bronze!';
         }
         if ($prog['silver'] && unlock_entries($uid, 'region:' . $slug . ':silver')) {
-            $msgs[] = '🥈 ' . $r['gnomish_name'] . ' — Silver tier reached!';
+            $msgs[] = '🥈 ' . $r['gnomish_name'] . ': Silver!';
         }
         if ($prog['gold'] && unlock_entries($uid, 'region:' . $slug . ':gold')) {
-            $msgs[] = '🥇 ' . $r['gnomish_name'] . ' — Gold tier reached!';
+            $msgs[] = '🥇 ' . $r['gnomish_name'] . ': Gold!';
             // Full region unlock too (so the "every region" milestone works)
             unlock_entries($uid, 'region:' . $slug);
         }
@@ -113,7 +113,7 @@ function check_milestones(int $uid): array
         $rewards = [];
         if ((int)$m['reward_coins'] > 0) {
             give_petals((int)$uid, (int)$m['reward_coins']);
-            $rewards[] = number_format((int)$m['reward_coins']) . ' ' . setting('currency_name');
+            $rewards[] = '+' . number_format((int)$m['reward_coins']) . ' ' . setting('currency_name');
         }
         if ($m['reward_item_id'] && (int)$m['reward_qty'] > 0) {
             give_item($uid, (int)$m['reward_item_id'], (int)$m['reward_qty']);
@@ -121,9 +121,9 @@ function check_milestones(int $uid): array
         }
         if ($m['reward_title']) {
             q("UPDATE users SET title = ? WHERE id = ? AND (title IS NULL OR title = '')", [$m['reward_title'], $uid]);
-            $rewards[] = 'the title "' . $m['reward_title'] . '" (choose your title in the Almanac)';
+            $rewards[] = 'a title';   // which one: the Milestones page says it
         }
-        $msgs[] = '🏆 Milestone: ' . $m['name'] . ($rewards ? ' — you earned ' . implode(', ', $rewards) : '') . '!';
+        $msgs[] = '🏆 ' . $m['name'] . ($rewards ? ': ' . implode(', ', $rewards) : '!');   // about 70 characters at most: it is a toast
     }
     return $msgs;
 }

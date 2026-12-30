@@ -1156,7 +1156,7 @@ function region_select(string $name, int $selected = 0): string
     $html = '<select name="' . e($name) . '" required><option value="">— choose —</option>';
     require_once __DIR__ . '/climate.php';
     foreach (q('SELECT id, gnomish_name, real_name, climate_trait FROM regions ORDER BY sort_order, gnomish_name')->fetchAll() as $r) {
-        $label = $r['gnomish_name'] . ' — ' . $r['real_name'];
+        $label = $r['gnomish_name'] . ((string)$r['real_name'] !== '' ? ' — ' . $r['real_name'] : '');
         $html .= '<option value="' . (int)$r['id'] . '" title="' . e(climate_text($r)) . '"'
             . ((int)$r['id'] === $selected ? ' selected' : '') . '>' . e($label) . '</option>';
     }

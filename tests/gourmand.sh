@@ -118,18 +118,18 @@ chk "  the feast was taken once" "$(held feast-maplewold-table)" 1
 chk "  one grandpay row, one grand row served once" "$(db "SELECT COUNT(*) FROM gourmand_ledger WHERE user_id=$SU AND course='grandpay'")/$(db "SELECT served FROM gourmand_ledger WHERE user_id=$SU AND region='NA' AND course='grand'")" "1/1"
 chk "a second Grand this month" "$(pg -d do=serve -d course=grand)" 302
 chk "  pays nothing more" "$(db "SELECT coins FROM users WHERE id=$SU")/$(held feast-maplewold-table)" "200/1"
-get 'gourmand.php?t=journal' >/dev/null; grep -q 'Grand 1/8' $H && echo "ok   the journal counts Grand 1/8"
-echo "-- the Grand Diner title is granted by the engine test (gourmand_titles); here, seven more grandpay rows"
-for rc in CA CB NWE SE EE MENA CSA; do dbx "INSERT INTO gourmand_ledger (user_id, region, course, paid, served, first_at, last_at) VALUES ($SU, '$rc', 'grandpay', 1, 0, datetime('now'), datetime('now'))"; done
-echo "== the Home Plate over HTTP: 10 Tastes, a home-crop dish, once, a double tap"
+get 'gourmand.php?t=journal' >/dev/null; grep -q 'Grand 1/5' $H && echo "ok   the journal counts Grand 1/5"
+echo "-- the Grand Diner title is granted by the engine test (gourmand_titles); here, four more grandpay rows"
+for rc in CA CB NWE SA; do dbx "INSERT INTO gourmand_ledger (user_id, region, course, paid, served, first_at, last_at) VALUES ($SU, '$rc', 'grandpay', 1, 0, datetime('now'), datetime('now'))"; done
+echo "== the Home Plate over HTTP: 4 Tastes, a home-crop dish, once, a double tap"
 dbx "DELETE FROM traveller_deals WHERE npc_id=$POM; UPDATE users SET coins=0, location='Mossbottom' WHERE id=$SU"
 give wild-rice-hotdish 3 70; give falafel 1 70
-chk "Home Plate before 10 Tastes (1 so far)" "$(pg -d do=home -d dish=wild-rice-hotdish)" 302
+chk "Home Plate before 4 Tastes (1 so far)" "$(pg -d do=home -d dish=wild-rice-hotdish)" 302
 chk "  refused: nothing taken, no HOME row" "$(held wild-rice-hotdish)/$(db "SELECT COUNT(*) FROM gourmand_ledger WHERE user_id=$SU AND region='HOME'")/$(db "SELECT coins FROM users WHERE id=$SU")" "3/0/0"
-for rc in CA CB SA NWE SE EE MENA WCA; do dbx "INSERT OR IGNORE INTO gourmand_ledger (user_id, region, course, paid, served, first_at, last_at) VALUES ($SU, '$rc', 'table', 1, 0, datetime('now'), datetime('now'))"; done
-chk "9 Tastes before OC" "$(db "SELECT COUNT(*) FROM gourmand_ledger WHERE user_id=$SU AND course='table'")" 9
-dbx "INSERT OR IGNORE INTO gourmand_ledger (user_id, region, course, paid, served, first_at, last_at) VALUES ($SU, 'OC', 'table', 1, 0, datetime('now'), datetime('now'))"
-get gourmand.php >/dev/null; grep -q 'The Home Plate' $H && echo "ok   the Home Plate shows from Mossbottom at 10 Tastes"; grep -q 'value="wild-rice-hotdish"' $H && echo "ok   it lists the home dish"; grep -q 'value="falafel"' $H && { echo "FAIL it lists a dish with no home crop"; RC=1; }
+for rc in CA CB; do dbx "INSERT OR IGNORE INTO gourmand_ledger (user_id, region, course, paid, served, first_at, last_at) VALUES ($SU, '$rc', 'table', 1, 0, datetime('now'), datetime('now'))"; done
+chk "3 Tastes before Mistmoor" "$(db "SELECT COUNT(*) FROM gourmand_ledger WHERE user_id=$SU AND course='table'")" 3
+dbx "INSERT OR IGNORE INTO gourmand_ledger (user_id, region, course, paid, served, first_at, last_at) VALUES ($SU, 'NWE', 'table', 1, 0, datetime('now'), datetime('now'))"
+get gourmand.php >/dev/null; grep -q 'The Home Plate' $H && echo "ok   the Home Plate shows from Mossbottom at 4 Tastes"; grep -q 'value="wild-rice-hotdish"' $H && echo "ok   it lists the home dish"; grep -q 'value="falafel"' $H && { echo "FAIL it lists a dish with no home crop"; RC=1; }
 chk "the wrong dish (falafel)" "$(pg -d do=home -d dish=falafel)" 302
 chk "  refused: nothing taken, no HOME row, nothing paid" "$(held falafel)/$(db "SELECT COUNT(*) FROM gourmand_ledger WHERE user_id=$SU AND region='HOME'")/$(db "SELECT coins FROM users WHERE id=$SU")" "1/0/0"
 get gourmand.php >/dev/null; TOK=$(csrf $H)
@@ -143,7 +143,7 @@ kitchen 0; dbx "DELETE FROM traveller_deals WHERE npc_id=$POM; DELETE FROM gourm
 echo "== the Long Table seat over HTTP"
 dbx "UPDATE settings SET value='2026-11-01' WHERE name='gourmand_force_date'"; dbx "UPDATE users SET location='Mossbottom' WHERE id=$SU"
 get gourmand.php >/dev/null; grep -q 'Long Table' $H && echo "ok   the Long Table shows on day 1"
-for i in 1 2 3 4 5 6 7; do dbx "INSERT INTO traveller_deals (user_id,npc_id,stop,at) VALUES ($SU,$POM,'2026-10|NA|x$i',datetime('now'))"; done
+for i in 1 2 3 4 5; do dbx "INSERT INTO traveller_deals (user_id,npc_id,stop,at) VALUES ($SU,$POM,'2026-10|NA|x$i',datetime('now'))"; done
 dbx "UPDATE users SET coins=0 WHERE id=$SU"
 get gourmand.php >/dev/null; TOK=$(csrf $H)
 PIDS=""; for i in 1 2 3; do curl -s -b $C -c $C -X POST $BASE/gourmand.php --data-urlencode "csrf=$TOK" -d do=seat -o /dev/null & PIDS="$PIDS $!"; done; wait $PIDS

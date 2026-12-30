@@ -1,7 +1,7 @@
 <?php
 // 2026-11-28 Quest content of Wren's Journey v2: journey_v2_open off = none of it (no chapter, errand, thread, extra or line); on = the loaders parse
-// every row, the counts are the quests doc's (28 main chapters, 80 side quests = 63 errands + 17 area threads, 20 cast threads, 14 happening acts),
-// chapter XP is 40% of each band, and every slug named anywhere (townsfolk, items, crops, flowers, creatures, places, zones, stop types,
+// every row, the counts are the quests doc's (35 side quests = 27 errands + 8 area threads, 12 cast threads, 5 happening acts: the five regions' part of the first 80),
+// the main chapters are the rework's story (16: three in each of five regions and the finale), chapter XP is 30, 30 and 40% of one level, and every slug named anywhere (townsfolk, items, crops, flowers, creatures, places, zones, stop types,
 // happenings, chapters, extras) is in a real install with the v2 world. Every chapter's steps are read for a gnome who has reached every area.
 // Run by quest_data.sh on a walk.sh install: php tests/quest_data.php GAME
 $_SERVER['SCRIPT_NAME'] = '/index.php';
@@ -48,7 +48,9 @@ echo "== main chapters (data/journey_chapters.txt)\n";
 $data = journey_v2_data();
 $chs = journey_chapters();
 $bySlug = array_column($chs, null, 'slug');
-ok('28 chapters in the file, 28 in play, every one v2 (all 14 old ones replaced)', count($data['C']) === 28 && count($chs) === 28 && count(array_filter($chs, 'journey_is_v2')) === 28, count($data['C']) . '/' . count($chs));
+$v2 = array_filter($chs, 'journey_is_v2');   // the rework does not replace the old chapters one by one: world5_prune deletes them (checked at the end of this file)
+ok('16 chapters in the file: three in each of the five regions, and the finale; all in play', count($data['C']) === 16 && count($v2) === 16
+    && array_count_values(array_column(array_slice($data['C'], 0, 15), 'area')) === ['NA' => 3, 'NWE' => 3, 'CA' => 3, 'CB' => 3, 'SA' => 3] && array_key_last($data['C']) === 'the-long-table', count($data['C']) . '/' . count($v2));
 $tRows = []; foreach ($data['T'] as $t) $tRows[$t['chapter']][] = $t;
 ok('every T row belongs to a chapter and every row of the file parsed', !array_diff(array_keys($tRows), array_keys($data['C']))
     && count($data['T']) === count(array_filter(catalog_lines('journey_chapters.txt'), fn($r) => $r[0] === 'T')));
@@ -62,8 +64,7 @@ foreach ($data['C'] as $slug => $c) {
     if ($c['item'] !== '-' && !$has('items', $c['item'])) $bad[] = "$slug item {$c['item']}";
     if ($c['replaces'] !== '-' && !$has('quest_chapters', $c['replaces'])) $bad[] = "$slug replaces {$c['replaces']}";
     foreach (array_filter(explode('/', $c['needs'] === '-' ? '' : $c['needs'])) as $n) if (!isset($data['C'][$n])) $bad[] = "$slug needs $n";
-    $counting = array_values(array_filter($tasks, fn($t) => !(int)$t['opt']));
-    if (!$counting || end($counting)['kind'] !== 'seal') $bad[] = "$slug does not end in a seal step";
+    if (!array_filter($tasks, fn($t) => $t['kind'] === 'mend')) $bad[] = "$slug has no mend step";
     foreach ($tasks as $t) {
         foreach (array_filter([[$t['kind'], (string)$t['spec']], ($a = journey_v2_alt($t)) ? [$a[0], $a[1]] : null]) as [$kind, $spec]) {
             $sp = $specOf($spec);
@@ -81,32 +82,35 @@ foreach ($data['C'] as $slug => $c) {
         if ($t['kind'] === 'defeat' && !journey_v2_alt($t)) $bad[] = "$slug has a defeat step with no peaceful way";
     }
 }
-ok('every giver, item, creature, zone, place, crop, flower, errand and chapter named by a chapter exists; each ends in a seal step; no fight without an alt', !$bad, implode('; ', array_slice($bad, 0, 12)));
-$bandOf = fn(array $c) => $c['slug'] === 'the-last-page' ? 5 : ($c['slug'] === 'the-crossing' ? 2 : QUEST_BANDS[array_search((int)$c['region_id'], $R, true)]);
-$xp = [1 => 0, 0, 0, 0, 0];
-foreach ($chs as $c) $xp[$bandOf($c)] += journey_paid_xp($c);
-$want = []; foreach ([1 => [1, 15], [15, 25], [25, 35], [35, 45], [45, 55]] as $b => [$lo, $hi]) $want[$b] = (int)round(0.4 * (xp_for_level($hi) - xp_for_level($lo)));
-ok('chapter XP is 40% of each band (7,350 / 31,650 / 74,050 / 134,450 / 212,850)', $xp === $want && $xp === [1 => 7350, 31650, 74050, 134450, 212850], json_encode($xp));
-ok('the last page pays 10,000 Petals and the title Roundwalker', (int)$bySlug['the-last-page']['reward_coins'] === 10000 && $bySlug['the-last-page']['reward_title'] === 'Roundwalker');
-$seals = array_filter($chs, fn($c) => str_contains((string)$c['outro'], '{hearth}'));
-ok('14 Seal letters (one an area), each with its benefit', count($seals) === 14 && count(array_unique(array_column($seals, 'region_id'))) === 14 && !array_filter($seals, fn($c) => (string)$c['benefit'] === ''));
-ok('no letter mentions Tansy or the Hollowheart', !array_filter($chs, fn($c) => preg_match('/Tansy|Hollowheart/', $c['intro'] . $c['outro'])));
+ok('every giver, item, creature, zone, place, crop, flower, errand and chapter named by a chapter exists; each has a mend step; no fight without an alt', !$bad, implode('; ', array_slice($bad, 0, 12)));
+$lv = fn(int $l) => 50 + 25 * $l + 3 * $l * $l;   // xp_step of the rework (design section 4), written out: this save runs without it
+$bad = []; $n = 0;
+foreach (['NA', 'NWE', 'CA', 'CB', 'SA'] as $b => $code) foreach (array_values(array_filter($data['C'], fn($c) => $c['area'] === $code && $c['slug'] !== 'the-long-table')) as $k => $c) {
+    $want = (int)round([0.3, 0.3, 0.4][$k] * $lv(20 * $b + [3, 10, 18][$k]));
+    if ((int)$bySlug[$c['slug']]['reward_xp'] !== $want) $bad[] = "{$c['slug']} pays {$bySlug[$c['slug']]['reward_xp']}, not $want";
+}
+ok('chapter XP is 30, 30 and 40% of one level, at levels 3, 10 and 18 of the region', !$bad, implode('; ', $bad));
+ok('only the first chapter pays Petals', array_keys(array_filter(array_map(fn($c) => (int)$bySlug[$c['slug']]['reward_coins'], $data['C']))) === ['maplewold-1-first-lamp']);
+$bad = [];
+foreach ($data['C'] as $slug => $c) if (trim((string)$bySlug[$slug]['intro']) === '' || trim((string)$bySlug[$slug]['outro']) === '') $bad[] = $slug;
+ok('every chapter has an opening and a closing letter', !$bad, implode(' ', $bad));
+ok('no letter has an old word', !array_filter($v2, fn($c) => preg_match('/Tansy|Hollowheart|Seal\b|{hearth}|—/u', $c['intro'] . $c['outro'])));
 
 echo "== every chapter's steps read without error for a gnome who has been everywhere\n";
 q('DELETE FROM user_quest_steps WHERE user_id = ?', [$uid]);
 q('DELETE FROM user_quests WHERE user_id = ?', [$uid]);
 foreach ($R as $rid) if (!q_val('SELECT 1 FROM region_visits WHERE user_id = ? AND region_id = ?', [$uid, $rid])) db_insert('region_visits', ['user_id' => $uid, 'region_id' => $rid, 'first_at' => now()]);
 $started = 0; $shown = 0;
-foreach ($chs as $c) {
+foreach ($v2 as $c) {
     $st = journey_status($u(), $c);
     if ($st['row']) $started++;
     foreach ($st['tasks'] as $t) { $shown++; journey_v2_alt_text($c, $t[0]); journey_v2_action($u(), $c, $t[0], null); }
 }
-ok('26 chapters start on arrival; The Crossing and The Last Page wait for the chapters they need', $started === 26 && !journey_row($uid, $bySlug['the-crossing']) && !journey_row($uid, $bySlug['the-last-page']), (string)$started);
+$first = array_keys(array_filter($data['C'], fn($c) => $c['needs'] === '-'));
+ok('a chapter waits for the ones it needs', $started === count($first) && $first === ['maplewold-1-first-lamp'] && !journey_row($uid, $bySlug['the-long-table']), $started . ' of ' . implode(' ', $first));
 ok('every step of every chapter was shown', $shown === count($data['T']), "$shown of " . count($data['T']));
-[$cr, $crSt] = [$bySlug['maizehollow-c1-the-granary'], journey_status($u(), $bySlug['maizehollow-c1-the-granary'])];
-ok('a new chapter is open, its visit step done, not complete', $crSt['row'] && $crSt['tasks'][0][3] && !$crSt['complete']);
-ok('the Granary chapter took the old chapter\'s lock', (string)$cr['locks'] === (string)q_val("SELECT locks FROM quest_chapters WHERE slug = 'maizehollow-granary'"));
+$crSt = journey_status($u(), $bySlug['maplewold-1-first-lamp']);
+ok('the first chapter is open, its visit step done, not complete', $crSt['row'] && $crSt['tasks'][0][3] && !$crSt['complete']);
 
 echo "== errands (data/journey_errands.txt)\n";
 $errands = journey_errands();
@@ -114,8 +118,8 @@ $fileQ = count(array_filter(catalog_lines('journey_errands.txt'), fn($r) => $r[0
 $fileS = count(array_filter(catalog_lines('journey_errands.txt'), fn($r) => $r[0] === 'S'));
 ok('every Q and S row parsed', count($errands) === $fileQ && array_sum(array_map(fn($q) => count($q['steps']), $errands)) === $fileS, count($errands) . " of $fileQ");
 $kinds = array_count_values(array_column($errands, 'kind'));
-ok('63 errands that are side quests, 14 happening acts, 2 helpers', count(journey_side_errands()) === 63 && ($kinds['happening'] ?? 0) === 14 && ($kinds['helper'] ?? 0) === 2, json_encode($kinds));
-ok('15 repeatable errands', count(array_filter($errands, fn($q) => $q['repeat'] === 'regular')) === 15);
+ok('27 errands that are side quests, 5 happening acts (one a region), 2 helpers', count(journey_side_errands()) === 27 && ($kinds['happening'] ?? 0) === 5 && ($kinds['helper'] ?? 0) === 2, json_encode($kinds));
+ok('7 repeatable errands', count(array_filter($errands, fn($q) => $q['repeat'] === 'regular')) === 7);
 $extras = journey_extras();
 $unlockTable = ['place' => 'PLACE', 'theme' => 'THEME', 'recipe' => 'RECIPE', 'tea' => 'TEA', 'shop' => 'SHOP'];
 $given = [];
@@ -156,6 +160,7 @@ foreach ($errands as $id => $q) {
         if ($s['kind'] === 'defeat' && $s['alt'] === '-') $bad[] = "$id fight without a peaceful way";
     }
     foreach (explode(',', $q['trigger']) as $part) {
+        if (preg_match('/^stage>=\d+@(.+)$/', $part, $m) && !isset($data['C'][$m[1]])) $bad[] = "$id trigger $part";
         if (str_starts_with($part, 'chapter=') && !isset($data['C'][substr($part, 8)])) $bad[] = "$id trigger $part";
         if (str_starts_with($part, 'found=') && !q_val('SELECT 1 FROM locations WHERE region_id = ? AND slug = ?', [$R[$q['area']], substr($part, 6)])
             && !in_array(substr($part, 6), array_map('slugify', array_column(q('SELECT name FROM locations WHERE region_id = ?', [$R[$q['area']]])->fetchAll(), 'name')), true)) $bad[] = "$id trigger $part";
@@ -163,13 +168,13 @@ foreach ($errands as $id => $q) {
 }
 ok('every area, zone, item, creature, place, chapter and extra named by an errand exists', !$bad, implode('; ', array_slice($bad, 0, 12)));
 
-echo "== village errands (data/journey_errands_villages.txt, the 17 Maplewold side quests; includes/village_quests.php)\n";
+echo "== village errands (data/journey_errands_villages.txt, the side quests of the villages; includes/village_quests.php)\n";
 require_once APP_ROOT . '/includes/village_quests.php';
 setg('maplewold_side_quests_open', '1');
 $vq = village_quests();
 $vx = village_quest_extras();
 $fileVQ = count(array_filter(catalog_lines('journey_errands_villages.txt'), fn($r) => $r[0] === 'Q'));
-ok('17 village errands, all side quests, every row parsed, no id shared with journey_errands.txt', count($vq) === 17 && $fileVQ === 17 && !array_diff(array_column($vq, 'kind'), QUEST_SIDE_KINDS) && !array_intersect_key($vq, $errands));
+ok('15 village errands, all side quests, every row parsed, no id shared with journey_errands.txt', count($vq) === 15 && $fileVQ === 15 && !array_diff(array_column($vq, 'kind'), QUEST_SIDE_KINDS) && !array_intersect_key($vq, $errands));
 $bad = []; $vGiven = [];
 foreach ($vq as $id => $q) {
     if (!isset($R[$q['area']]) || !q_val('SELECT 1 FROM zones WHERE region_id = ? AND zone_num = ?', [$R[$q['area']], (int)$q['zone']])) $bad[] = "$id area/zone";
@@ -200,13 +205,15 @@ echo "== threads (data/stop_threads_v2.txt through stop_threads())\n";
 $threads = stop_threads();
 $v2Threads = array_filter($threads, fn($t) => isset(array_column(stops_file_rows('stop_threads_v2.txt'), null, 0)[$t['id']]));
 $area = array_filter($v2Threads, fn($t) => !str_starts_with($t['id'], 'cast-'));
-ok('37 more threads while on: 17 area threads + 20 cast threads', count($threads) === $oldThreads + 37 && count($v2Threads) === 37 && count($area) === 17, (string)count($threads));
-ok('80 side quests: 63 errands + 17 area threads', count(journey_side_errands()) + count($area) === 80);
+ok('20 more threads while on: 8 area threads + 12 cast threads', count($threads) === $oldThreads + 20 && count($v2Threads) === 20 && count($area) === 8, (string)count($threads));
+ok('35 side quests: 27 errands + 8 area threads', count(journey_side_errands()) + count($area) === 35);
 $bad = [];
+$trig = array_column(stops_file_rows('stop_threads_v2.txt'), 7, 0);
 foreach ($v2Threads as $id => $t) {
     if (count($t['beats']) < 4 || count($t['beats']) > 6 || array_filter($t['beats'], fn($b) => $b['title'] === '' || $b['text'] === '')) $bad[] = "$id beats";
     if (!$t['regions'] || array_diff($t['regions'], array_keys($R))) $bad[] = "$id regions";
     if ($t['types'] !== 'any' && array_diff(explode(',', $t['types']), $stopTypes)) $bad[] = "$id types";
+    if (preg_match_all('/chapter=([a-z0-9-]+)/', (string)($trig[$id] ?? ''), $m)) foreach ($m[1] as $c) if (!isset($data['C'][$c])) $bad[] = "$id trigger chapter $c";
     foreach ($extraBad($t['extra']) as $b) $bad[] = "$id $b";
     foreach ($itemsOf(str_replace('=', ':', $t['reward'])) as $i) if (!$has('items', $i)) $bad[] = "$id reward $i";
 }
@@ -216,7 +223,7 @@ $fit = array_filter($v2Threads, fn($t) => in_array('NWE', $t['regions'], true) &
 ok('a Mistmoor inn has v2 threads to offer (the tearoom cup among them)', $inn && isset($fit['nwe-s02']) && count($fit) >= 3, (string)count($fit));
 
 echo "== extras (data/journey_extras.txt)\n";
-ok('13 places, 16 themes, 13 recipes, 4 teas, 11 stall lines', array_map('count', array_intersect_key($extras, $unlockTable + ['PLACE' => 1, 'THEME' => 1, 'RECIPE' => 1, 'TEA' => 1, 'SHOP' => 1])) === ['PLACE' => 13, 'THEME' => 16, 'RECIPE' => 13, 'TEA' => 4, 'SHOP' => 11],
+ok('6 places, 7 themes, 5 recipes, 2 teas, 5 stall lines', array_map('count', array_intersect_key($extras, $unlockTable + ['PLACE' => 1, 'THEME' => 1, 'RECIPE' => 1, 'TEA' => 1, 'SHOP' => 1])) === ['PLACE' => 6, 'THEME' => 7, 'RECIPE' => 5, 'TEA' => 2, 'SHOP' => 5],
     json_encode(array_map('count', $extras)));
 $bad = [];
 foreach ($extras as $type => $rows) foreach ($rows as $slug => $r) {

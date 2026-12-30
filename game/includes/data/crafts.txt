@@ -146,10 +146,6 @@ bird-box-magpie|Bird Box (magpie)|decor|bird-box:1|stolen-trinket:1,timber-plank
 paper-comb-candles|Beeswax Candles (paper comb)|decor|beeswax-candles:1|paper-comb:2,rope:1|1|Candles in a clay dish, rolled from wasps’ Paper Comb and passed off as beeswax. {rest}
 fang-wind-chime|Scute Wind Chime (fangs)|decor|scute-wind-chime:1|rat-tooth:2,snake-fang:1,spider-fang:1,silk-thread:1|2|Teeth and fangs strung on silk thread where the scutes would go. {rest}
 moth-wing-lantern|Wing Scale Lantern (moth wings)|decor|wing-scale-lantern:1|moth-wing:3,wing-dust:2,silk-thread:1|2|A little lantern lined with moth wings and a dusting of wing dust. {rest}
-# B3 trek parts (Trek chapters II and III): a use outside the Trek
-grand-healing-elixir-newt|Grand Healing Elixir (newt tail)|potions|grand-healing-elixir:1|strong-healing-potion:2,newt-tail:1|3|Thick and golden, with a Newt Tail where the mountain flower would go. {rest}
-quartz-wind-chime|Scute Wind Chime (quartz)|decor|scute-wind-chime:1|quartz-shell:2,pale-scale:1,silk-thread:1|2|Quartz shells and a pale scale strung on silk thread where the scutes would go. {rest}
-silverfish-lantern|Wing Scale Lantern (silverfish)|decor|wing-scale-lantern:1|silverfish-scales:3,silk-thread:1|2|A little lantern lined with silverfish scales, which shimmer just as well as a butterfly’s. {rest}
 # 2.7.58 item review group B: R3 the cut flower counts as edelweiss (a gatherable and a flower both exist); EC4 the Opening Day Bunting has a source outside the festival stall (insert-only)
 rock-garden-cut|Rock Garden (cut edelweiss)|decor|rock-garden:1|building-stone:1,cut-edelweiss:1,flint:2|2|Stones set just so, with a Cut Edelweiss tucked in between. {rest}
 grand-healing-elixir-cut|Grand Healing Elixir (cut edelweiss)|potions|grand-healing-elixir:1|strong-healing-potion:2,cut-edelweiss:1|3|Thick, golden and smelling of the Cut Edelweiss that went into it. {rest}

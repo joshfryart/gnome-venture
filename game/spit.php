@@ -28,7 +28,7 @@ $P = SPIT_PHYS;
 <?php if (game_tab() === 'rules'):   // v1.4.1
     $aim = setting('spit_game_on') === '1';
     echo game_rules_html([
-        ['🎯', 'Goal.', 'Spit a melon seed as far as you can. Your best distance counts on the weekly board.'],
+        ['🎯', 'Goal.', 'Spit a seed as far as you can. Your best distance counts on the weekly board.'],
         $aim ? ['🏹', 'Aim.', 'Drag back from the gnome like a slingshot, then let go. Or use the angle and power sliders.'] : null,
         $aim ? ['💨', 'Wind.', 'You see the wind before you spit. A tailwind helps, a headwind slows you. A lucky gust (about 1 in 20) is a strong tailwind.'] : null,
         $aim ? ['🪶', 'Quick spit.', 'No aiming: a random distance, helped by your Grit and Nimble. It uses a go too.'] : null,
@@ -41,13 +41,13 @@ $P = SPIT_PHYS;
     echo '<p><a href="' . e(url('games.php')) . '">← All games</a></p>';
     page_footer(); return;
 endif; ?>
-<p class="gtagline">Pucker up and spit a melon seed as far as you can.</p>
+<p class="gtagline">Pucker up and spit a seed as far as you can.</p>
 <div class="box spitbox">
 <?php if ($s): $w = (int)$s['wind']; ?>
   <div class="spitgame" data-wind="<?= $w ?>" data-gust="<?= !empty($s['gust']) ? 1 : 0 ?>" data-grit="<?= (int)$s['grit'] ?>" data-nim="<?= (int)$s['nim'] ?>"
        data-phys="<?= e(json_encode($P)) ?>" data-minms="<?= max(0, (int)setting('spit_min_ms')) ?>"
        data-sheet="<?= e(gnome_rig_url($u) ?: url('assets/img/fight/rig-gnome.png')) ?>" data-sheet0="<?= e(url('assets/img/fight/rig-gnome.png')) ?>" data-wmax="<?= max(1, (int)round((int)setting('spit_wind_max') * 1.5)) ?>">
-    <p class="spitwind"><b>💨 Wind:</b> <?= $w === 0 ? 'calm' : abs($w) . ' cm/s ' . ($w > 0 ? 'blowing towards the melon →' : '← blowing against you') ?><?= !empty($s['gust']) ? ' · a lucky gust!' : '' ?></p>
+    <p class="spitwind"><b>💨 Wind:</b> <?= $w === 0 ? 'calm' : abs($w) . ' cm/s ' . ($w > 0 ? 'blowing your way →' : '← blowing against you') ?><?= !empty($s['gust']) ? ' · a lucky gust!' : '' ?></p>
     <form method="post" class="spitform"><?= csrf_field() ?><input type="hidden" name="do" value="fire"><input type="hidden" name="tok" value="<?= e((string)$s['tok']) ?>">
       <label>Angle <input type="range" name="angle" min="<?= $P['amin'] ?>" max="<?= $P['amax'] ?>" value="40"> <output>40°</output></label>
       <label>Power <input type="range" name="power" min="0" max="100" value="75"> <output>75%</output></label>

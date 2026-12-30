@@ -152,7 +152,7 @@ $sRegions = q('SELECT code, gnomish_name AS name, real_name FROM regions ORDER B
   <h3>Around the world today</h3>
   <table class="wxtable">
   <?php foreach ($sRegions as $r): $w = hollow_weather_info(hollow_weather($r['code']), 'day'); ?>
-    <tr><td><?= e($r['name']) ?> <small class="muted">(<?= e($r['real_name']) ?>)</small></td><td><?= $w['emoji'] ?> <?= e($w['label']) ?></td></tr>
+    <tr><td><?= e($r['name']) ?> <?php if ((string)$r['real_name'] !== ''): ?><small class="muted">(<?= e($r['real_name']) ?>)</small><?php endif; ?></td><td><?= $w['emoji'] ?> <?= e($w['label']) ?></td></tr>
   <?php endforeach; ?>
   </table>
   <?php if (is_admin()): ?><p class="help"><a href="<?= e(url('admin/settings.php#s-seasons-weather')) ?>">Admin: seasons &amp; weather settings and overrides</a></p><?php endif; ?>

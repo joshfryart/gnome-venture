@@ -34,20 +34,20 @@ for ($y = 2026; $y <= 2028; $y++) for ($m = 1; $m <= 12; $m++) {
     if (count(array_filter($cover, fn($c) => $c !== 1))) $errs[] = "$ym: a day is covered 0 or 2 times";
     if ($win[0]['town'] !== 'Mossbottom' || $win[0]['to'] !== 1) $errs[] = "$ym: day 1 is not Mossbottom";
     $last = $win[count($win) - 1];
-    if ($last['town'] !== 'The Coralscatter' || $last['from'] !== 28 || $last['to'] !== $dim) $errs[] = "$ym: OC does not run 28 to the end";
-    foreach ($win as $w) if ($w['town'] !== 'The Coralscatter' && $w['to'] !== $fests[$w['town']]) $errs[] = "$ym: {$w['town']} does not end on its festival";
+    if (count($win) !== 11 || $last['to'] !== $dim) $errs[] = "$ym: not 6 stops, then 5 more to the end";
+    foreach (array_slice($win, 0, 6) as $w) if ($w['to'] !== $fests[$w['town']]) $errs[] = "$ym: {$w['town']} does not end on its festival";
+    if (array_column(array_slice($win, 6), 'town') !== array_column(array_slice($win, 1, 5), 'town')) $errs[] = "$ym: the second round has another order";
+    foreach (array_slice($win, 6) as $w) if ($w['to'] - $w['from'] < 2 || $w['to'] - $w['from'] > 3) $errs[] = "$ym: {$w['town']} stays " . ($w['to'] - $w['from'] + 1) . ' days';
     $wend = gourmand_schedule(hollow_date('Y-m', $last['ends']))[0];
     if ($wend['starts'] !== $last['ends']) $errs[] = "$ym: the month does not hand over to the next";
 }
-ok('2026-2028: every day one stop, windows chain, 24h per day (+-1h at DST), day 1 Mossbottom, OC 28 to the end' . ($errs ? ' [' . implode('; ', array_slice($errs, 0, 4)) . ']' : ''), !$errs);
+ok('2026-2028: every day one stop, windows chain, 24h per day (+-1h at DST), day 1 Mossbottom, the five festivals, then a second round of 3 or 4 days each' . ($errs ? ' [' . implode('; ', array_slice($errs, 0, 4)) . ']' : ''), !$errs);
 ok('a DST change was seen in 2026-2028 (47 or 49 h windows)', count($dst) >= 2, implode(',', $dst));
-$oc = fn(string $ym) => array_values(array_filter(gourmand_schedule($ym), fn($w) => $w['town'] === 'The Coralscatter'))[0];
-ok('February 2027 gives OC 1 day, February 2028 gives 2', $oc('2027-02')['to'] - $oc('2027-02')['from'] + 1 === 1 && $oc('2028-02')['to'] - $oc('2028-02')['from'] + 1 === 2);
 $moved = $fests; $moved['Spicepeak'] = 20;
 $w = array_column(gourmand_schedule('2026-10', $moved), null, 'town');
 ok('moving a festival day moves the windows (Spicepeak to 20 pulls Thornacre and Blossomreach with it)', [$w['Spicepeak']['from'], $w['Spicepeak']['to'], $w['Thornacre Savanna']['from'], $w['Thornacre Savanna']['to'], $w['Blossomreach']['from']] === [20, 20, 21, 21, 22]);
-$w = array_column(gourmand_schedule('2026-10'), null, 'town');
-ok('default windows: Maplewold 2-3, Mistmoor 10-11, Spicepeak 22-23', [$w['The Maplewold']['from'], $w['The Maplewold']['to'], $w['Mistmoor']['from'], $w['Mistmoor']['to'], $w['Spicepeak']['from'], $w['Spicepeak']['to']] === [2, 3, 10, 11, 22, 23]);
+$w = array_column(array_slice(gourmand_schedule('2026-10'), 0, 6), null, 'town'); $w2 = array_column(gourmand_schedule('2026-10'), null, 'town');
+ok('default windows: Maplewold 2-3 and 12-15, Mistmoor 10-11 and 28-31, no closed region', [$w['The Maplewold']['from'], $w['The Maplewold']['to'], $w2['The Maplewold']['from'], $w2['The Maplewold']['to'], $w['Mistmoor']['from'], $w['Mistmoor']['to'], $w2['Mistmoor']['from'], $w2['Mistmoor']['to']] === [2, 3, 12, 15, 10, 11, 28, 31] && count($w2) === 6);
 
 echo "== gourmand_stop\n";
 $at = fn(string $d, string $t = '12:00:00') => (new DateTimeImmutable("$d $t", hollow_tz()))->getTimestamp();
@@ -58,17 +58,17 @@ ok('day 2: the Maplewold camp, not yet its festival', $s['code'] === 'NA' && $s[
 $s = gourmand_stop($at('2026-10-03'));
 ok('day 3: festival true, next is Maizehollow', $s['festival'] && $s['code'] === 'NA' && $s['next']['code'] === 'CA' && $s['next']['starts'] === $s['ends']);
 $s = gourmand_stop($at('2026-10-28')); $e = gourmand_stop($at('2026-10-31', '23:59:00'));
-ok('day 28: OC with its festival, still OC on the 31st', $s['code'] === 'OC' && $s['festival'] && $e['code'] === 'OC' && !$e['festival'] && $e['next']['code'] === 'MB' && $e['next']['starts'] === $e['ends']);
+ok('day 28: Mistmoor again, no festival, still there on the 31st, then Mossbottom', $s['code'] === 'NWE' && !$s['festival'] && $e['code'] === 'NWE' && !$e['festival'] && $e['next']['code'] === 'MB' && $e['next']['starts'] === $e['ends']);
 $s = gourmand_stop($at('2026-10-06', '00:00:00')); $p = gourmand_stop($at('2026-10-05', '23:59:59'));
 ok('midnight switches the camp', $p['code'] === 'CA' && $s['code'] === 'CB' && $p['ends'] === $s['starts'] && $s['starts'] === $at('2026-10-06', '00:00:00'));
 cfg(['gourmand_force_date' => '2026-10-17']);
-ok('gourmand_force_date moves him (noon)', gourmand_now() === $at('2026-10-17') && gourmand_stop()['code'] === 'MENA');
+ok('gourmand_force_date moves him (noon)', gourmand_now() === $at('2026-10-17') && gourmand_stop()['code'] === 'CA');
 cfg(['gourmand_force_date' => '']);
 ok('no force date = the clock', abs(gourmand_now() - time()) <= 2);
 
 echo "== data lint: gourmand.txt\n";
 $rows = gourmand_rows();
-$codes = array_map(fn($r) => $r[0], stops_file_rows('regions.txt'));
+$codes = ['NA', 'NWE', 'CA', 'CB', 'SA'];   // the five regions of the rework
 $errs = [];
 foreach (array_merge($codes, ['MB']) as $c) if (empty($rows['R'][$c])) $errs[] = "no R row for $c";
 foreach ($rows['R'] as $c => $r) {
@@ -76,7 +76,7 @@ foreach ($rows['R'] as $c => $r) {
     if (!q_val('SELECT 1 FROM town_spots WHERE slug = ?', [$r['camp']])) $errs[] = "{$c}: camp spot {$r['camp']} missing";
     if (mb_strlen($r['line']) > 140) $errs[] = "$c: camp line too long";
 }
-ok('every region and Mossbottom has one R row with a real camp spot', !$errs && count($rows['R']) === 15, implode('; ', array_slice($errs, 0, 4)));
+ok('every region and Mossbottom has one R row with a real camp spot', !$errs && count($rows['R']) === 6, implode('; ', array_slice($errs, 0, 4)));
 $errs = []; $jarOk = [];
 $crops = [];
 foreach (stops_file_rows('region_crops.txt') as $r) if (in_array($r[1] ?? '', ['staple', 'uncommon'], true)) foreach (explode(',', $r[2]) as $cr) $crops[$r[0]][] = trim($cr);
@@ -114,16 +114,17 @@ foreach ($codes as $c) {
 }
 ok('every region has plate, pot and jar rows that are real items of the right kind, two pots, and every jar ask able to reach 3 spoons at Kitchen III with max luck and roll (except hummus-jar and pickled-okra)', !$errs, implode('; ', array_slice($errs, 0, 4)));
 foreach ($rows['M'] as $c => $x) foreach ($x as $course => $vars) if (!in_array($course, ['plate', 'pot', 'jar', 'grand'], true)) $errs[] = "$c: course $course";
-$t0 = gourmand_menu('EE', '2026-10'); $t1 = gourmand_menu('EE', '2026-11'); $t2 = gourmand_menu('EE', '2026-12');
+$t0 = gourmand_menu('NA', '2026-10'); $t1 = gourmand_menu('NA', '2026-11'); $t2 = gourmand_menu('NA', '2026-12');
 ok('menus rotate monthly through the jar variants', $t0['jar']['variant'] !== $t1['jar']['variant'] && $t1['jar']['variant'] !== $t2['jar']['variant'] && gourmand_menu('NA', '2026-10')['plate']['item'] === 'wild-rice');
-ok('itinerary lists every stop with its camp', count(gourmand_itinerary('2026-10')) === 15 && array_filter(gourmand_itinerary('2026-10'), fn($w) => $w['camp'] === '') === []);
+ok('itinerary lists every stop with its camp', count(gourmand_itinerary('2026-10')) === 6 && array_column(gourmand_itinerary('2026-10'), 'again', 'code')['NA'] === [12, 15] && array_filter(gourmand_itinerary('2026-10'), fn($w) => $w['camp'] === '') === []);
 $errs = [];
-$grandRegions = ['NA', 'CA', 'CB', 'NWE', 'SE', 'EE', 'MENA', 'CSA'];
-foreach (stops_file_rows('regions.txt') as $r) { $t = gourmand_menu($r[0], '2026-10'); if (count($t) !== (in_array($r[0], $grandRegions, true) ? 4 : 3) || isset($t['grand']) !== in_array($r[0], $grandRegions, true)) $errs[] = $r[0]; }
-ok('each region serves plate, pot and jar in a tour, and the 8 feast regions also a Grand', !$errs, implode(',', $errs));
+$grandRegions = $codes;
+foreach ($codes as $c) { $t = gourmand_menu($c, '2026-10'); if (count($t) !== 4 || !isset($t['grand'])) $errs[] = $c; }
+foreach (array_diff(array_keys($rows['M']), $codes) as $c) $errs[] = "menu for closed $c";
+ok('each region serves plate, pot, jar and a Grand in a tour, and no closed region has a menu', !$errs, implode(',', $errs));
 $errs = [];
 foreach ($grandRegions as $c) { $g = $rows['M'][$c]['grand'][1]['item'] ?? ''; if (!preg_match('/^feast-/', $g)) $errs[] = "$c grand $g"; }
-ok('the 8 Grand courses are the regional feasts, one each, all distinct', !$errs && count(array_unique(array_map(fn($c) => $rows['M'][$c]['grand'][1]['item'], $grandRegions))) === 8, implode(',', $errs));
+ok('the 5 Grand courses are the regional feasts, one each, all distinct', !$errs && count(array_unique(array_map(fn($c) => $rows['M'][$c]['grand'][1]['item'], $grandRegions))) === 5, implode(',', $errs));
 // P2 recipes: 14 regional dishes + chicha + poi, every ingredient a real item, pots in the Pot tiers, the two jars preserves
 $newPots = ['wild-rice-hotdish', 'bean-tamales', 'rice-and-peas', 'quinoa-soup', 'colcannon', 'artichoke-fava-stew', 'buckwheat-kasha', 'falafel', 'egusi-soup', 'sukuma-wiki', 'khichdi', 'red-bean-buns', 'kangkong-stir-fry', 'palusami'];
 $errs = [];
@@ -134,8 +135,9 @@ foreach (array_merge($newPots, ['chicha', 'poi']) as $slug) {
     foreach (array_keys(json_decode($rec['ingredients'], true) ?: []) as $ing) if (!q_val('SELECT 1 FROM items WHERE slug = ?', [$ing])) $errs[] = "$slug: ingredient $ing missing";
 }
 ok('the 16 P2 recipes exist with real ingredients and the right tiers', !$errs, implode('; ', array_slice($errs, 0, 4)));
-$pots2 = array_filter(array_map(fn($x) => $x['pot'][2]['item'] ?? '', $rows['M'])); sort($pots2); $np = $newPots; sort($np);
-ok('the v2 Pot rows are exactly the 14 new dishes, and SA and OC have chicha and poi as jars', $pots2 == $np && ($rows['M']['SA']['jar'][3]['item'] ?? '') === 'chicha' && ($rows['M']['OC']['jar'][2]['item'] ?? '') === 'poi');
+$np = ['wild-rice-hotdish', 'bean-tamales', 'rice-and-peas', 'quinoa-soup', 'colcannon'];
+$pots2 = array_filter(array_map(fn($x) => $x['pot'][2]['item'] ?? '', $rows['M'])); sort($pots2); sort($np);
+ok('the v2 Pot rows are the new dishes of the five regions, and SA has chicha as a jar', $pots2 == $np && ($rows['M']['SA']['jar'][3]['item'] ?? '') === 'chicha');
 // jar reachability at Kitchen III with no luck and no wobble: 38 + min(20, 2 days) + 9 + 3 kinds must reach the 62 bar. Hummus and okra land on it exactly (hard by design)
 $jarBase = function (string $slug): int {
     $r = q_one('SELECT cook_minutes, ingredients FROM recipes WHERE slug = ?', [$slug]);
@@ -143,17 +145,16 @@ $jarBase = function (string $slug): int {
 };
 ok('chicha and poi clear the 3-spoon jar bar at Kitchen III with room to spare', $jarBase('chicha') > GOURMAND_BARS['jar'][2] && $jarBase('poi') > GOURMAND_BARS['jar'][2]);
 ok('hummus-jar and pickled-okra land exactly on the bar (a -3 wobble costs the third spoon), by design', $jarBase('hummus-jar') === GOURMAND_BARS['jar'][2] && $jarBase('pickled-okra') === GOURMAND_BARS['jar'][2]);
-foreach (['plum-jam', 'raspberry-jam', 'lingonberry-jam', 'guava-jam'] as $jam) {
+foreach (['plum-jam', 'raspberry-jam', 'lingonberry-jam'] as $jam) {
     $maxQ = $jarBase($jam) + 4 + 3; $lowQ = $jarBase($jam) - 3;   // Kitchen III: max luck + best roll, and no luck + worst roll
     ok("$jam (quick jar) reaches 3 spoons only with a decent roll: max $maxQ >= 55, low roll $lowQ does not", $maxQ >= 55 && gourmand_spoons('jar', $maxQ, $jam) === 3 && gourmand_spoons('jar', $lowQ, $jam) < 3 && gourmand_bars('jar', $jam) === [42, 49, 55]);
 }
 ok('hummus-jar and pickled-okra stay on the normal 62 bar and stay hard (no-luck best roll lands only on it, a -3 wobble misses)', gourmand_bars('jar', 'hummus-jar') === [45, 52, 62] && gourmand_bars('jar', 'pickled-okra') === [45, 52, 62] && gourmand_spoons('jar', $jarBase('hummus-jar') - 3, 'hummus-jar') < 3);
-ok('MENA and WCA each also have an easier jar, so the hard one is a choice', $jarBase('pomegranate-molasses') > GOURMAND_BARS['jar'][2] && $jarBase('hibiscus-cordial') > GOURMAND_BARS['jar'][2]);
-ok('sauerkraut (EE/2 ask) still reaches 3 spoons at Kitchen III after its ingredients rose to 6 cabbage (same kinds, same timer)', $jarBase('sauerkraut') >= GOURMAND_BARS['jar'][2] && array_keys(json_decode((string)q_val("SELECT ingredients FROM recipes WHERE slug = 'sauerkraut'"), true)) === ['cabbage']);
+ok('sauerkraut still reaches 3 spoons at Kitchen III after its ingredients rose to 6 cabbage (same kinds, same timer)', $jarBase('sauerkraut') >= GOURMAND_BARS['jar'][2] && array_keys(json_decode((string)q_val("SELECT ingredients FROM recipes WHERE slug = 'sauerkraut'"), true)) === ['cabbage']);
 ok('fermented-carrots is no longer a copy of pickled-carrots and gains a third kind (+3 jar score)', array_keys(json_decode((string)q_val("SELECT ingredients FROM recipes WHERE slug = 'fermented-carrots'"), true)) === ['carrot', 'ginger', 'garlic']);
 $errs = [];
 foreach ($rows['B'] as $k => $b) { if (str_contains($b['text'], "'")) $errs[] = "$k apostrophe"; if (mb_strlen($b['text']) > 400) $errs[] = "$k long"; }
-ok('beats hello first four mid home finale, in order of tastes needed, no straight apostrophes', array_keys($rows['B']) === ['hello', 'first', 'four', 'mid', 'home', 'finale'] && array_column($rows['B'], 'tastes') === [0, 1, 4, 7, 10, 14] && !$errs, implode(',', $errs));
+ok('beats hello first four mid home finale, in order of tastes needed, no straight apostrophes', array_keys($rows['B']) === ['hello', 'first', 'four', 'mid', 'home', 'finale'] && array_column($rows['B'], 'tastes') === [0, 1, 2, 3, 4, 5] && !$errs, implode(',', $errs));
 $raw = file_get_contents($argv[1] . '/includes/data/gourmand.txt');
 ok('no straight apostrophes in any data line', !array_filter(preg_split('/\R/', $raw), fn($l) => $l !== '' && $l[0] !== '#' && str_contains($l, "'")));
 
@@ -228,7 +229,7 @@ ok('off again: inactive and gone from the lists', (int)q_val("SELECT active FROM
 cfg(['gourmand_open' => '1']); gourmand_sync_active();
 
 echo "== serving: gates and the plain-stack guard\n";
-$day('2026-10-14');   // a day in nobody's window for the Maplewold: serving is always open
+$day('2026-10-17');   // a day in nobody's window for the Maplewold: serving is always open
 $at('The Maplewold');
 ok('title and region: standing in the Maplewold is region NA, Mossbottom has no courses', gourmand_here($U()) === 'NA');
 $row = gourmand_menu('NA', '2026-10')['plate'];
@@ -321,9 +322,9 @@ ok('then 3 spoons: 120', $coins() - $c0 === 120 && (int)$led('CB', 'plate')['pai
 $day('2027-01-14'); $c0 = $coins();
 $serve('CB', 'plate', 45, '2027-01');
 ok('a worse serve later is a tip, and the best quality and spoons stay', $coins() - $c0 === 25 && (int)$led('CB', 'plate')['spoons'] === 3 && (int)$led('CB', 'plate')['best_q'] === 70);
-$day('2026-11-14'); $at('Thornacre Savanna'); $c0 = $coins();
-$serve('ESA', 'plate', 20, '2026-11');
-ok('quality 20 is under the bar: refused', $coins() === $c0 && !$led('ESA', 'plate'));
+$day('2026-11-14'); $at('Mistmoor'); $c0 = $coins();
+$serve('NWE', 'plate', 20, '2026-11');
+ok('quality 20 is under the bar: refused', $coins() === $c0 && !$led('NWE', 'plate'));
 
 echo "== festival day: friendship doubles, Petals and first-time XP do not, tip XP doubles; no need to be at the camp\n";
 $at('The Maplewold'); $day('2026-12-03');
@@ -340,28 +341,27 @@ echo "== the Long Table seat\n";
 q("DELETE FROM traveller_deals WHERE user_id = ? AND npc_id = ? AND stop LIKE '2026-11|%'", [$uid, $pom]);
 $day('2026-12-01');
 ok('day 1 is the Long Table', gourmand_stop()['long_table'] && gourmand_stop()['code'] === 'MB');
-for ($i = 0; $i < 6; $i++) q('INSERT INTO traveller_deals (user_id, npc_id, stop, at) VALUES (?, ?, ?, ?)', [$uid, $pom, '2026-11|NA|f' . $i, now()]);
+for ($i = 0; $i < 4; $i++) q('INSERT INTO traveller_deals (user_id, npc_id, stop, at) VALUES (?, ?, ?, ?)', [$uid, $pom, '2026-11|NA|f' . $i, now()]);
 $c0 = $coins();
 [$okk, $m] = gourmand_seat($U());
-ok('6 courses last tour is not enough', !$okk && str_contains($m, '6') && $coins() === $c0, $m);
+ok('4 courses last tour is not enough', !$okk && str_contains($m, '4') && $coins() === $c0, $m);
 q('INSERT INTO traveller_deals (user_id, npc_id, stop, at) VALUES (?, ?, ?, ?)', [$uid, $pom, '2026-11|NA|f6', now()]);
 [$okk, $m] = gourmand_seat($U());
-ok('7 courses earns the seat: 50 Petals and the charm boost', $okk && $coins() - $c0 === 50 && (bool)q_val("SELECT 1 FROM traveller_deals WHERE user_id = ? AND npc_id = ? AND stop = '2026-11|LT|seat'", [$uid, $pom]), $m);
+ok('5 courses earns the seat: 50 Petals and the charm boost', $okk && $coins() - $c0 === 50 && (bool)q_val("SELECT 1 FROM traveller_deals WHERE user_id = ? AND npc_id = ? AND stop = '2026-11|LT|seat'", [$uid, $pom]), $m);
 $c0 = $coins();
 ok('a second try is refused and pays nothing', !gourmand_seat($U())[0] && $coins() === $c0);
 $day('2026-12-02');
 ok('the seat is only for day 1', !gourmand_seat($U())[0]);
 $day('2026-12-14');
 
-echo "== the finale: the next meeting after the 14th Taste, once\n";
-$codes = array_map(fn($r) => $r[0], stops_file_rows('regions.txt'));
-foreach ($codes as $c) if ($c !== 'EA') gourmand_claim($uid, $c, 'table');
-foreach (['plate', 'pot'] as $co) q('INSERT OR REPLACE INTO gourmand_ledger (user_id, region, course, best_q, spoons, paid, served, first_at, last_at) VALUES (?, ?, ?, 70, 3, 3, 1, ?, ?)', [$uid, 'EA', $co, now(), now()]);
-ok('13 Tastes so far, no finale yet', gourmand_tastes($uid) === 13 && count(gourmand_beats($U())) >= 4 && !$led('ALL', 'finale'));
-$at('Blossomreach'); $c0 = $coins();
+echo "== the finale: the next meeting after the fifth Taste, once\n";
+foreach ($codes as $c) if ($c !== 'SA') gourmand_claim($uid, $c, 'table');
+foreach (['plate', 'pot'] as $co) q('INSERT OR REPLACE INTO gourmand_ledger (user_id, region, course, best_q, spoons, paid, served, first_at, last_at) VALUES (?, ?, ?, 70, 3, 3, 1, ?, ?)', [$uid, 'SA', $co, now(), now()]);
+ok('4 Tastes so far, no finale yet', gourmand_tastes($uid) === 4 && count(gourmand_beats($U())) >= 4 && !$led('ALL', 'finale'));
+$at('The Rainroot Reaches'); $c0 = $coins();
 unset($_SESSION['gourmand_hold']);
-[$okk, $m] = $serve('EA', 'jar', 70, '2026-12');
-ok('the 14th serve earns the 14th Taste and pays the table and the golden table (EA plate and pot were already 3 spoons), but not the finale', $okk && gourmand_tastes($uid) === 14 && !$led('ALL', 'finale') && $coins() - $c0 === 240 + 150 + 300, (string)($coins() - $c0));
+[$okk, $m] = $serve('SA', 'jar', 70, '2026-12');
+ok('the fifth region\'s jar earns the fifth Taste and pays the table and the golden table (SA plate and pot were already 3 spoons), but not the finale', $okk && gourmand_tastes($uid) === 5 && !$led('ALL', 'finale') && $coins() - $c0 === 240 + 150 + 300, (string)($coins() - $c0));
 ok('and it tells the gnome to come back', str_contains(json_encode($_SESSION['prizes'] ?? []), 'Come back and sit down') && !empty($_SESSION['gourmand_hold']));
 $c0 = $coins(); gourmand_beats($U());
 ok('the page we land on straight after it does not play the finale', !$led('ALL', 'finale') && $coins() === $c0 && empty($_SESSION['gourmand_hold']));
@@ -371,7 +371,7 @@ ok('the second spoon is a non-tradable decoration, made when first needed, not i
     $i = q_one("SELECT * FROM items WHERE slug = 'second-spoon'");
     return $i && (int)$i['tradable'] === 0 && $i['category'] === 'decor' && !in_array('second-spoon', array_keys(defined('DECOR') ? DECOR : []), true);
 })());
-ok('the finale and Home Plate beats show in the story at 14 Tastes', in_array('finale', array_column($b, 'key'), true) && in_array('home', array_column($b, 'key'), true));
+ok('the finale and Home Plate beats show in the story at 5 Tastes', in_array('finale', array_column($b, 'key'), true) && in_array('home', array_column($b, 'key'), true));
 $c0 = $coins(); gourmand_beats($U()); gourmand_beats($U());
 ok('and never plays again', $coins() === $c0 && $held('second-spoon') === 1 && (int)q_val("SELECT COUNT(*) FROM gourmand_ledger WHERE user_id = ? AND course = 'finale'", [$uid]) === 1);
 
@@ -383,46 +383,46 @@ $kitchen = function (int $lvl) use ($plot): void {
     q("DELETE FROM garden_buildings WHERE plot_id = ? AND building = 'kitchen'", [$plot]);
     if ($lvl > 0) q("INSERT INTO garden_buildings (plot_id, building, level, built_at, last_collect) VALUES (?, 'kitchen', ?, ?, ?)", [$plot, $lvl, now(), now()]);
 };
-$day('2027-01-14'); $at('Spicepeak');
-$grow = gourmand_menu('CSA', '2027-01')['grand'];
-ok('the Grand menu rows exist for the 8 feast regions only, and each is a feast recipe', gourmand_grand_regions() === 8 && $grow['item'] === 'feast-spicepeak-thali' && !isset(gourmand_menu('SA', '2027-01')['grand']));
+$day('2027-01-14'); $at('The Rainroot Reaches');
+$grow = gourmand_menu('SA', '2027-01')['grand'];
+ok('the Grand menu rows exist for the five regions, and each is a feast recipe', gourmand_grand_regions() === 5 && $grow['item'] === 'feast-spicepeak-thali');
 $kitchen(2); $stock($grow['item'], 1, 70); $d0 = $deals(); $c0 = $coins();
 [$okk, $m] = gourmand_serve($U(), 'grand');
-ok('Grand is refused below Kitchen III: nothing taken, nothing paid, no claim', !$okk && str_contains($m, 'Kitchen') && $held($grow['item']) === 1 && $coins() === $c0 && $deals() === $d0 && !$led('CSA', 'grand'), $m);
+ok('Grand is refused below Kitchen III: nothing taken, nothing paid, no claim', !$okk && str_contains($m, 'Kitchen') && $held($grow['item']) === 1 && $coins() === $c0 && $deals() === $d0 && !$led('SA', 'grand'), $m);
 $kitchen(0);
 ok('and with no Kitchen at all', !gourmand_serve($U(), 'grand')[0] && $held($grow['item']) === 1);
 $kitchen(3);
-q("DELETE FROM gourmand_ledger WHERE user_id = ? AND region = 'CSA' AND course = 'table'", [$uid]);
+q("DELETE FROM gourmand_ledger WHERE user_id = ? AND region = 'SA' AND course = 'table'", [$uid]);
 [$okk, $m] = gourmand_serve($U(), 'grand');
-ok('Grand is refused before that region\'s first Taste: nothing taken, nothing paid, no claim', !$okk && str_contains($m, 'Taste') && $held($grow['item']) === 1 && $coins() === $c0 && $deals() === $d0 && !$led('CSA', 'grand') && !$led('CSA', 'grandpay'), $m);
-gourmand_claim($uid, 'CSA', 'table');
+ok('Grand is refused before that region\'s first Taste: nothing taken, nothing paid, no claim', !$okk && str_contains($m, 'Taste') && $held($grow['item']) === 1 && $coins() === $c0 && $deals() === $d0 && !$led('SA', 'grand') && !$led('SA', 'grandpay'), $m);
+gourmand_claim($uid, 'SA', 'table');
 $stock($grow['item'], 1, 20);
 [$okk, $m] = gourmand_serve($U(), 'grand');
-ok('a poor feast (quality 20) earns no spoon: refused, nothing taken', !$okk && str_contains($m, 'not enough for a spoon') && $held($grow['item']) === 1 && !$led('CSA', 'grandpay'), $m);
+ok('a poor feast (quality 20) earns no spoon: refused, nothing taken', !$okk && str_contains($m, 'not enough for a spoon') && $held($grow['item']) === 1 && !$led('SA', 'grandpay'), $m);
 $stock($grow['item'], 1, 70); $c0 = $coins(); $x0 = $xp(); $f0 = $friend(); $d0 = $deals();
 [$okk, $m] = gourmand_serve($U(), 'grand');
-$L = $led('CSA', 'grand');
+$L = $led('SA', 'grand');
 ok('Kitchen III and a Taste: 70 serves 3 spoons ("Splendid"), the feast is taken', $okk && str_contains($m, 'Splendid') && (int)$L['spoons'] === 3 && $held($grow['item']) === 0, $m);
-ok('it pays the grandpay once: 200 Petals and 40 XP (not the spoon ladder), friendship +10, one claim row Y-m|CSA|grand', $coins() - $c0 === GOURMAND_GRAND_PAY[0] && $xp() - $x0 >= 40 && $xp() - $x0 < 80 && $friend() - $f0 === 10 && $deals() === $d0 + 1 && (bool)$led('CSA', 'grandpay') && (bool)q_val("SELECT 1 FROM traveller_deals WHERE user_id = ? AND npc_id = ? AND stop = '2027-01|CSA|grand'", [$uid, $pom]), $coins() - $c0 . '/' . ($xp() - $x0));
-ok('Grand does not count toward Tastes or Spoons (3 courses only)', gourmand_tastes($uid) === 14 && gourmand_progress($uid)['grand'] === 1 && !in_array('Grand Diner', gourmand_titles($uid), true));
+ok('it pays the grandpay once: 200 Petals and 40 XP (not the spoon ladder), friendship +10, one claim row Y-m|SA|grand', $coins() - $c0 === GOURMAND_GRAND_PAY[0] && $xp() - $x0 >= 40 && $xp() - $x0 < 80 && $friend() - $f0 === 10 && $deals() === $d0 + 1 && (bool)$led('SA', 'grandpay') && (bool)q_val("SELECT 1 FROM traveller_deals WHERE user_id = ? AND npc_id = ? AND stop = '2027-01|SA|grand'", [$uid, $pom]), $coins() - $c0 . '/' . ($xp() - $x0));
+ok('Grand does not count toward Tastes or Spoons (3 courses only)', gourmand_tastes($uid) === 5 && gourmand_progress($uid)['grand'] === 1 && !in_array('Grand Diner', gourmand_titles($uid), true));
 $stock($grow['item'], 1, 70); $c0 = $coins();
 [$okk, $m] = gourmand_serve($U(), 'grand');
 ok('a second Grand in the same tour is refused, nothing taken or paid', !$okk && str_contains($m, 'Already served') && $held($grow['item']) === 1 && $coins() === $c0, $m);
-ok('a duplicate grandpay claim is refused (the UNIQUE row is the backstop)', gourmand_claim($uid, 'CSA', 'grandpay') === false);
+ok('a duplicate grandpay claim is refused (the UNIQUE row is the backstop)', gourmand_claim($uid, 'SA', 'grandpay') === false);
 $day('2027-02-14');
-$stock(gourmand_menu('CSA', '2027-02')['grand']['item'], 1, 70); $c0 = $coins();
+$stock(gourmand_menu('SA', '2027-02')['grand']['item'], 1, 70); $c0 = $coins();
 [$okk, $m] = gourmand_serve($U(), 'grand');
-ok('next month it tips 25 Petals and never pays the grandpay again', $okk && $coins() - $c0 === 25 && (int)q_val("SELECT COUNT(*) FROM gourmand_ledger WHERE user_id = ? AND region = 'CSA' AND course = 'grandpay'", [$uid]) === 1 && (int)$led('CSA', 'grand')['served'] === 2, (string)($coins() - $c0));
-echo "-- the Grand Diner: all eight\n";
-foreach (['CA', 'CB', 'NWE', 'SE', 'EE', 'MENA'] as $gc) gourmand_claim($uid, $gc, 'grandpay');
-ok('7 of 8 is not the title', gourmand_progress($uid)['grand'] === 7 && !in_array('Grand Diner', gourmand_titles($uid), true));
+ok('next month it tips 25 Petals and never pays the grandpay again', $okk && $coins() - $c0 === 25 && (int)q_val("SELECT COUNT(*) FROM gourmand_ledger WHERE user_id = ? AND region = 'SA' AND course = 'grandpay'", [$uid]) === 1 && (int)$led('SA', 'grand')['served'] === 2, (string)($coins() - $c0));
+echo "-- the Grand Diner: all five\n";
+foreach (['CA', 'CB', 'NWE'] as $gc) gourmand_claim($uid, $gc, 'grandpay');
+ok('4 of 5 is not the title', gourmand_progress($uid)['grand'] === 4 && !in_array('Grand Diner', gourmand_titles($uid), true));
 $at('The Maplewold'); $day('2027-03-14'); $c0 = $coins();
 [$okk, $m] = $serve('NA', 'grand', 70, '2027-03');
-ok('the eighth feast (the Maplewold) pays its grandpay and says so', $okk && $coins() - $c0 === GOURMAND_GRAND_PAY[0] && gourmand_progress($uid)['grand'] === 8 && str_contains(json_encode($_SESSION['prizes'] ?? [], JSON_UNESCAPED_UNICODE), 'Grand Diner'), $m);
+ok('the fifth feast (the Maplewold) pays its grandpay and says so', $okk && $coins() - $c0 === GOURMAND_GRAND_PAY[0] && gourmand_progress($uid)['grand'] === 5 && str_contains(json_encode($_SESSION['prizes'] ?? [], JSON_UNESCAPED_UNICODE), 'Grand Diner'), $m);
 ok('title: Grand Diner is granted (and the earlier titles stay)', in_array('Grand Diner', gourmand_titles($uid), true) && in_array('Second Spoon', gourmand_titles($uid), true));
 ok('book.php hands titles to the picker through gourmand_titles (Grand Diner can be chosen)', str_contains((string)file_get_contents($argv[1] . '/book.php'), 'gourmand_titles($uid)'));
 
-echo "== the Home Plate: 10 Tastes, a Pot dish with a home crop at 2 spoons, once, from anywhere\n";
+echo "== the Home Plate: 4 Tastes, a Pot dish with a home crop at 2 spoons, once, from anywhere\n";
 $hv = (int)q_val("SELECT id FROM locations WHERE region = 'The Maplewold' AND kind = 'village' ORDER BY id LIMIT 1");
 q('UPDATE users SET home_village_id = ? WHERE id = ?', [$hv, $uid]);
 ok('the home region is NA', gourmand_home_code($U()) === 'NA');
@@ -430,12 +430,12 @@ ok('wild-rice-hotdish and apple-crumble use a Maplewold crop, falafel does not, 
     gourmand_home_dish('NA', 'wild-rice-hotdish') !== null && gourmand_home_dish('NA', 'apple-crumble') !== null && gourmand_home_dish('NA', 'falafel') === null && gourmand_home_dish('NA', 'chicha') === null && gourmand_home_dish('NA', 'feast-maplewold-table') === null);
 $at('Mossbottom');   // anywhere, even the Green
 $stock('wild-rice-hotdish', 2, 70); $c0 = $coins(); $d0 = $deals();
-$saved = q('SELECT region FROM gourmand_ledger WHERE user_id = ? AND course = ? AND region IN (?, ?, ?, ?, ?)', [$uid, 'table', 'EA', 'SEA', 'OC', 'ESA', 'WCA'])->fetchAll(PDO::FETCH_COLUMN);
-q("DELETE FROM gourmand_ledger WHERE user_id = ? AND course = 'table' AND region IN ('EA', 'SEA', 'OC', 'ESA', 'WCA')", [$uid]);
+$saved = q('SELECT region FROM gourmand_ledger WHERE user_id = ? AND course = ? AND region IN (?, ?)', [$uid, 'table', 'CB', 'NWE'])->fetchAll(PDO::FETCH_COLUMN);
+q("DELETE FROM gourmand_ledger WHERE user_id = ? AND course = 'table' AND region IN ('CB', 'NWE')", [$uid]);
 [$okk, $m] = gourmand_serve_home($U(), 'wild-rice-hotdish');
-ok('refused below 10 Tastes (9 here): nothing taken or paid, no HOME row', gourmand_tastes($uid) === 9 && !$okk && $held('wild-rice-hotdish') === 2 && $coins() === $c0 && !$led('HOME', 'home'), $m);
+ok('refused below 4 Tastes (3 here): nothing taken or paid, no HOME row', gourmand_tastes($uid) === 3 && !$okk && $held('wild-rice-hotdish') === 2 && $coins() === $c0 && !$led('HOME', 'home'), $m);
 foreach ($saved as $rc) gourmand_claim($uid, $rc, 'table');
-ok('14 Tastes again', gourmand_tastes($uid) === 14);
+ok('5 Tastes again', gourmand_tastes($uid) === 5);
 $stock('falafel', 1, 70);
 [$okk, $m] = gourmand_serve_home($U(), 'falafel');
 ok('the wrong dish (no Maplewold crop) is refused, nothing taken', !$okk && str_contains($m, 'crop of The Maplewold') && $held('falafel') === 1 && !$led('HOME', 'home'), $m);
@@ -457,12 +457,12 @@ $c0 = $coins();
 ok('a second Home Plate is refused: nothing taken, nothing paid, one row', !$okk && str_contains($m, 'already') && $held('wild-rice-hotdish') === 1 && $coins() === $c0 && (int)q_val("SELECT COUNT(*) FROM gourmand_ledger WHERE user_id = ? AND course = 'home'", [$uid]) === 1, $m);
 ok('and the refused second one fired nothing', $jobN() === $evBefore + 1);
 ok('and gourmand_claim on HOME/home is refused too', gourmand_claim($uid, 'HOME', 'home') === false);
-ok('the Home Plate does not change Tastes or the Spoon totals', gourmand_tastes($uid) === 14 && gourmand_progress($uid)['spoons'] === (int)q_val("SELECT COALESCE(SUM(spoons), 0) FROM gourmand_ledger WHERE user_id = ? AND course IN ('plate', 'pot', 'jar')", [$uid]));
+ok('the Home Plate does not change Tastes or the Spoon totals', gourmand_tastes($uid) === 5 && gourmand_progress($uid)['spoons'] === (int)q_val("SELECT COALESCE(SUM(spoons), 0) FROM gourmand_ledger WHERE user_id = ? AND course IN ('plate', 'pot', 'jar')", [$uid]));
 echo "-- the off switch also shuts the new courses\n";
 cfg(['gourmand_open' => '0']); gourmand_sync_active();
-$at('Spicepeak'); $day('2027-04-14'); $kitchen(3);
-$stock(gourmand_menu('CSA', '2027-04')['grand']['item'], 1, 70); $c0 = $coins();
-ok('off: Grand is refused for a player, nothing taken or paid', !gourmand_serve($U(), 'grand')[0] && $coins() === $c0 && (int)$led('CSA', 'grand')['served'] === 2);
+$at('The Rainroot Reaches'); $day('2027-04-14'); $kitchen(3);
+$stock(gourmand_menu('SA', '2027-04')['grand']['item'], 1, 70); $c0 = $coins();
+ok('off: Grand is refused for a player, nothing taken or paid', !gourmand_serve($U(), 'grand')[0] && $coins() === $c0 && (int)$led('SA', 'grand')['served'] === 2);
 ok('off: the Home Plate is refused (and the beat data never shows him)', !gourmand_serve_home($U(), 'wild-rice-hotdish')[0] && $held('wild-rice-hotdish') === 1);
 cfg(['gourmand_open' => '1']); gourmand_sync_active();
 

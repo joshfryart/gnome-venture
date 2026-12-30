@@ -19,7 +19,7 @@ const BUILDINGS = [
     'ladybird_lodge' => ['Ladybird Lodge', '🐞', 5, 1200, 'A bug hotel. Its ladybirds keep aphids off beds within 2 squares and leave lucky Ladybird Charms. Two homes.'],
     'frog_pond' => ['Frog Pond', '🐸', 6, 1800, 'A little pond. Its frogs keep slugs, snails and gnats off beds within 3 squares, make the yard prettier, and lay frogspawn that hatches into tadpoles. Two homes.'],
     'quail_coop' => ['Quail Coop', '🐦', 5, 1400, 'A snug coop. Its quail eat Food Scraps and leave tiny Quail Eggs. Two homes.'],   // v1.2.0: more animals
-    'silk_shelf' => ['Silkworm Shelf', '🐛', 7, 2000, 'Leafy trays for silkworms. They eat Mulberry Leaves (from a mulberry tree or Twigg’s shop) and leave empty Silk Cocoons: peace silk. Two homes.'],
+    'silk_shelf' => ['Silkworm Shelf', '🐛', 7, 2000, 'Leafy trays for silkworms. They eat Mulberry Leaves (from Twigg’s shop) and leave empty Silk Cocoons: peace silk. Two homes.'],
     'tortoise_run' => ['Tortoise Run', '🐢', 8, 2800, 'A grassy run for a slow tortoise. It grazes leafy greens, sheds a Tortoise Scute now and then, and makes the yard prettier. One home.'],
     'snail_jar' => ['Snail Jar', '🐌', 3, 300, 'A glass jar of damp soil for rescued snails. Pick slugs and snails off your beds and one may ask to stay. They eat Food Scraps or lettuce and leave Snail Trail Glaze. Three homes.'],   // v1.4.0: more animals
     'tailor' => ['Tailor', '🧵', 6, 1800, 'A little workshop for wearables. You need one in at least one garden to make Flood Boots, Work Gloves and a Travel Cloak, to line a wearable, and to re-cut one. Every level of every Tailor you own makes a lining likelier to take. Open it from the Crafting page or the Tailor page.'],   // 2.7.00 wearables (includes/wearables.php)
@@ -167,10 +167,10 @@ const BUILDING_NOW = [
     'quail_coop' => [1 => 'Two homes for quail. Feed them Food Scraps; they leave tiny Quail Eggs, which wait for you a few at a time. They like herbs and flowers nearby.',
                      2 => 'Three homes, and eggs 15% faster.',
                      3 => 'Four homes, and eggs 30% faster.'],
-    'silk_shelf' => [1 => 'Two homes for silkworm trays. Feed them Mulberry Leaves (harvest a mulberry tree for them); they leave empty Silk Cocoons for you to spin into thread.',
+    'silk_shelf' => [1 => 'Two homes for silkworm trays. Feed them Mulberry Leaves (Twigg’s sells them); they leave empty Silk Cocoons for you to spin into thread.',
                      2 => 'Three homes, and cocoons 15% faster.',
                      3 => 'Four homes, and cocoons 30% faster.'],
-    'tortoise_run' => [1 => 'One home for a tortoise. It grazes lettuce, spinach, kale or bok choy, sheds a Tortoise Scute very slowly, and adds curb appeal.',
+    'tortoise_run' => [1 => 'One home for a tortoise. It grazes lettuce, spinach, kale or cabbage, sheds a Tortoise Scute very slowly, and adds curb appeal.',
                        2 => 'Two homes, and scutes 15% faster.',
                        3 => 'Three homes, and scutes 30% faster.'],
     'snail_jar' => [1 => 'Three homes for rescued snails. Pick slugs and snails off your beds by hand and now and then one asks to stay. They eat Food Scraps or lettuce and leave Snail Trail Glaze.',

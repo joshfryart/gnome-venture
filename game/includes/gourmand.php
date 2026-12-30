@@ -80,13 +80,15 @@ function gourmand_now(): int
 /**
  * The windows of one Hollow month, pure: [[town, from day, to day, starts, ends], ...] in order, covering every day once.
  * Each town's window runs from the day after the previous festival through its own festival day; the last town stays to the month's end.
- * $fests is a town => festival day map (default TOWN_FESTIVALS); $ym is "Y-m".
+ * $fests is a town => festival day map; $ym is "Y-m". By default it is TOWN_FESTIVALS of the towns he has a camp in (the R rows), and
+ * the days left after the last of those festivals (12 to the end) are a second round of the regions in the same order, about four days each.
  */
 function gourmand_schedule(string $ym, ?array $fests = null): array
 {
+    $again = $fests === null;
     if ($fests === null) {
         require_once __DIR__ . '/town.php';
-        $fests = array_map(fn($f) => $f[2], TOWN_FESTIVALS);
+        $fests = array_filter(array_map(fn($f) => $f[2], TOWN_FESTIVALS), fn($town) => isset(gourmand_rows()['R'][gourmand_code((string)$town)]), ARRAY_FILTER_USE_KEY);
     }
     asort($fests);
     $tz = hollow_tz();
@@ -96,10 +98,19 @@ function gourmand_schedule(string $ym, ?array $fests = null): array
     $out = []; $from = 1; $i = 0; $last = count($fests);
     foreach ($fests as $town => $day) {
         $i++;
-        $to = $i === $last ? $dim : max($from, min($dim, (int)$day));
+        $to = $i === $last && !$again ? $dim : max($from, min($dim, (int)$day));
         $out[] = ['town' => (string)$town, 'from' => $from, 'to' => $to, 'starts' => $at($from), 'ends' => $at($to + 1)];
         $from = $to + 1;
         if ($from > $dim) break;
+    }
+    if ($again && $from <= $dim) {
+        $towns = array_values(array_filter(array_keys($fests), fn($t) => $t !== HUB_REGION));
+        $left = $dim - $from + 1; $n = count($towns); $start = $from;
+        foreach ($towns as $k => $town) {
+            $to = $start + intdiv($left * ($k + 1), $n) - 1;
+            $out[] = ['town' => (string)$town, 'from' => $from, 'to' => $to, 'starts' => $at($from), 'ends' => $at($to + 1)];
+            $from = $to + 1;
+        }
     }
     return $out;
 }
@@ -175,9 +186,10 @@ function gourmand_itinerary(string $tour): array
     $out = [];
     foreach (gourmand_schedule($tour) as $w) {
         $code = gourmand_code($w['town']);
-        $out[] = $w + ['code' => $code, 'camp' => gourmand_rows()['R'][$code]['camp'] ?? ''];
+        if (isset($out[$code])) { $out[$code]['again'] = [$w['from'], $w['to']]; continue; }   // his second stay this month
+        $out[$code] = $w + ['code' => $code, 'camp' => gourmand_rows()['R'][$code]['camp'] ?? '', 'again' => null];
     }
-    return $out;
+    return array_values($out);
 }
 
 /** The three spoon bars for a course. For a jar, pass the item slug: quick preserves (cook_minutes <= 1440) use the lower quick-jar bars. */

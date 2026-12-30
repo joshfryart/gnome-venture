@@ -31,7 +31,7 @@ hasnt() { if grep -q -- "$2" $H; then echo "  FAIL $1 (found '$2')"; FAILS=$((FA
 noerr() { if grep -qiE 'fatal error|warning:|notice:|deprecated:' $H; then echo "  FAIL $1 has a PHP error"; FAILS=$((FAILS+1)); fi; }
 SID=$(dbv "SELECT id FROM users WHERE username='sprout'")
 dbx "UPDATE users SET tour_step = 0, tour_ask = 0, tea = NULL, tea_day = NULL, tea_name = NULL, kettle = 0, coins = 500 WHERE id = $SID; DELETE FROM user_tea_journal WHERE user_id = $SID"
-for s in tea mint cardamom cinnamon ginger lemon; do dbx "DELETE FROM user_items WHERE user_id = $SID AND item_id = (SELECT id FROM items WHERE slug = '$s'); INSERT INTO user_items (user_id, item_id, qty) SELECT $SID, id, 3 FROM items WHERE slug = '$s'"; done
+for s in tea mint cinnamon ginger lemon; do dbx "DELETE FROM user_items WHERE user_id = $SID AND item_id = (SELECT id FROM items WHERE slug = '$s'); INSERT INTO user_items (user_id, item_id, qty) SELECT $SID, id, 3 FROM items WHERE slug = '$s'"; done
 set_ home_slim 1; set_ game_clock_on 1
 dbx "DELETE FROM settings WHERE name = 'tea_open'"
 get login.php >/dev/null; post login.php -d username=sprout -d 'password=TestPass123!' >/dev/null
@@ -61,9 +61,9 @@ has "...a 64 x 64 hit box" '<rect class="hd-hit" x="312" y="142" width="64" heig
 has "the room is a group now (the link is reachable)" 'role="group" aria-label="Your hovel'
 has "the popover on Today, closed" '<dialog class="hpick htea" id="htea" aria-labelledby="htea-h"><div'
 has "the tea script" 'assets/tea.js'; has "the plain link on Today" 'class="hs-newsl hs-teal"'
-has "cards from the satchel" 'data-tea-ing="cardamom"'; hasnt "...only what is held" 'data-tea-ing="rooibos"'
+has "cards from the satchel" 'data-tea-ing="cinnamon"'; hasnt "...only what is held" 'data-tea-ing="turmeric"'
 has "Brew posts to hovel.php" 'name="do" value="brew" data-tea-brew'
-has "the kettle line" 'Dented Tin Kettle'; has "the journal with hidden names" 'Tea Journal · 0 of 20 found'
+has "the kettle line" 'Dented Tin Kettle'; has "the journal with hidden names" 'Tea Journal · 0 of 15 found'
 chk "no inline style in the popover" "$(grep -o '<dialog class="hpick htea".*</dialog>' $H | grep -c 'style=')" 0
 get 'gnome.php?tab=furnish' >/dev/null; has "Furnish: the kettle link in the whole room too" 'hd-kettle'; has "...beside the decor pickers" 'data-hdlg="hpick-rug"'
 get 'gnome.php?tab=gnome' >/dev/null; has "Gnome tab: the banner kettle is a plain link to Today" 'href="/gnome.php?tea=1#htea"'; hasnt "...no popover on this tab" 'id="htea"'
@@ -71,7 +71,7 @@ chk "hovel.php?t=tea -> the popover on Today" "$(to 'hovel.php?t=tea')" "302 $BA
 get 'gnome.php?tea=1' >/dev/null; has "?tea=1: the popover is drawn open in the page (no script)" 'id="htea" aria-labelledby="htea-h" open>'
 echo "== a real browser (tests/tea_page.js; skipped without playwright)"
 stock() { dbx "UPDATE users SET tea = NULL, tea_day = NULL, tea_name = NULL, kettle = 0, coins = 500 WHERE id = $SID; DELETE FROM user_tea_journal WHERE user_id = $SID"
-  for s in tea mint cardamom cinnamon ginger lemon; do dbx "DELETE FROM user_items WHERE user_id = $SID AND item_id = (SELECT id FROM items WHERE slug = '$s'); INSERT INTO user_items (user_id, item_id, qty) SELECT $SID, id, 3 FROM items WHERE slug = '$s'"; done; }
+  for s in tea mint cinnamon ginger lemon; do dbx "DELETE FROM user_items WHERE user_id = $SID AND item_id = (SELECT id FROM items WHERE slug = '$s'); INSERT INTO user_items (user_id, item_id, qty) SELECT $SID, id, 3 FROM items WHERE slug = '$s'"; done; }
 NP=${NODE_PATH:-$(npm root -g 2>/dev/null)}
 if command -v node >/dev/null && NODE_PATH=$NP node -e "require('playwright')" 2>/dev/null; then
   POUT=$(SHOTS=${TEASHOTS:-} NODE_PATH=$NP node "$HERE/tea_page.js" "$BASE" 2>&1); echo "$POUT"
@@ -80,18 +80,18 @@ if command -v node >/dev/null && NODE_PATH=$NP node -e "require('playwright')" 2
 else echo "  ok   browser pass: skipped (no playwright)"; fi
 stock
 echo "== no script: Show the cup, then Brew"
-chk "Show the cup -> the page with the cup in the address" "$(post hovel.php -d do=tea_preview -d base=tea -d 'c[]=tea' -d 'c[]=cardamom' -d 'c[]=cinnamon' -d 'c[]=ginger')" "302 $BASE/gnome.php?tea=1&base=tea&c=ginger%2Ccardamom%2Ccinnamon#htea"
-get 'gnome.php?tea=1&base=tea&c=ginger%2Ccardamom%2Ccinnamon' >/dev/null; noerr preview
+chk "Show the cup -> the page with the cup in the address" "$(post hovel.php -d do=tea_preview -d base=tea -d 'c[]=tea' -d 'c[]=cinnamon' -d 'c[]=ginger')" "302 $BASE/gnome.php?tea=1&base=tea&c=ginger%2Ccinnamon#htea"
+get 'gnome.php?tea=1&base=tea&c=ginger%2Ccinnamon' >/dev/null; noerr preview
 has "...the preview names the tea" '<b>Masala Chai</b> <span class="tea-stamp">named tea · +1 steep</span>'; has "...and its sum" 'Lore: steep 5 × 4 ÷ 8 = 2, cap 1'
 chk "...nothing spent by looking" "$(dbv "SELECT qty FROM user_items WHERE user_id = $SID AND item_id = (SELECT id FROM items WHERE slug = 'tea')")" 3
 chk "no CSRF, no brew" "$(curl -s -c $C -b $C -X POST "$BASE/hovel.php" -d do=brew -d base=mint -d 'c[]=mint' -o /dev/null -w '%{http_code}')" 400
-chk "Brew" "$(post hovel.php -d do=brew -d base=tea -d 'c[]=tea' -d 'c[]=cardamom' -d 'c[]=cinnamon' -d 'c[]=ginger')" "302 $BASE/gnome.php?tea=1#htea"
-chk "...the cup is in its slot" "$(dbv "SELECT tea_name || ' ' || tea || ' ' || (tea_day = CAST(game_day AS TEXT)) FROM users WHERE id = $SID")" 'Masala Chai {"lore":1,"charm":1} 1'
-chk "...one of each spent" "$(dbv "SELECT GROUP_CONCAT(qty) FROM (SELECT ui.qty FROM user_items ui JOIN items i ON i.id = ui.item_id WHERE ui.user_id = $SID AND i.slug IN ('tea', 'cardamom', 'cinnamon', 'ginger') ORDER BY i.slug)")" "2,2,2,2"
+chk "Brew" "$(post hovel.php -d do=brew -d base=tea -d 'c[]=tea' -d 'c[]=cinnamon' -d 'c[]=ginger')" "302 $BASE/gnome.php?tea=1#htea"
+chk "...the cup is in its slot" "$(dbv "SELECT tea_name || ' ' || tea || ' ' || (tea_day = CAST(game_day AS TEXT)) FROM users WHERE id = $SID")" 'Masala Chai {"lore":1,"nimble":1} 1'
+chk "...one of each spent" "$(dbv "SELECT GROUP_CONCAT(qty) FROM (SELECT ui.qty FROM user_items ui JOIN items i ON i.id = ui.item_id WHERE ui.user_id = $SID AND i.slug IN ('tea', 'cinnamon', 'ginger') ORDER BY i.slug)")" "2,2,2"
 chk "...stamped in the journal" "$(dbv "SELECT tea_slug || ':' || times FROM user_tea_journal WHERE user_id = $SID")" "masala-chai:1"
 get 'gnome.php?tea=1' >/dev/null; noerr "after a brew"
-has "today's cup shows (the side tie goes to Charm)" 'Today’s cup: Masala Chai</b> · Lore +1, Charm +1 · until you sleep'; has "...the journal has it" '<span class="tx"><b>Masala Chai</b><span>Spice first'; has "...the kettle line on Today names it" 'Today’s cup: Masala Chai · Lore +1, Charm +1'
-get 'gnome.php?tab=stats&s=lore' >/dev/null; has "Stats: the tea in Active effects" '<b>Tea:</b> Lore +1, Charm +1 · until you sleep</li>'
+has "today's cup shows (the side tie goes to Nimble)" 'Today’s cup: Masala Chai</b> · Lore +1, Nimble +1 · until you sleep'; has "...the journal has it" '<span class="tx"><b>Masala Chai</b><span>Spice first'; has "...the kettle line on Today names it" 'Today’s cup: Masala Chai · Lore +1, Nimble +1'
+get 'gnome.php?tab=stats&s=lore' >/dev/null; has "Stats: the tea in Active effects" '<b>Tea:</b> Lore +1, Nimble +1 · until you sleep</li>'
 get 'gnome.php?tea=1' >/dev/null
 chk "a second brew without the confirm is refused (the cup stays in the address)" "$(post hovel.php -d do=brew -d base=mint -d 'c[]=mint')" "302 $BASE/gnome.php?tea=1&base=mint&c=#htea"
 chk "...the first cup stays" "$(dbv "SELECT tea_name FROM users WHERE id = $SID")" "Masala Chai"
@@ -100,9 +100,9 @@ chk "with the confirm it replaces the first" "$(post hovel.php -d do=brew -d bas
 echo "== the Copper Kettle, and a sleep"
 get 'gnome.php?tea=1' >/dev/null
 chk "buy the Copper Kettle" "$(post hovel.php -d do=kettle_buy; dbv "SELECT kettle || ':' || coins FROM users WHERE id = $SID")" "302 $BASE/gnome.php?tea=1#htea1:350"
-get 'gnome.php?tea=1' >/dev/null; has "the kettle line: Copper, next Cast-Iron at 8 teas" '<p class="tea-pg"><b>Cast-Iron at 8 teas</b><span>2/8</span></p>'; has "...and the sub line" 'Copper · Cast-Iron at 8 teas (2/8)'
+get 'gnome.php?tea=1' >/dev/null; has "the kettle line: Copper, next Cast-Iron at 6 teas" '<p class="tea-pg"><b>Cast-Iron at 6 teas</b><span>2/6</span></p>'; has "...and the sub line" 'Copper · Cast-Iron at 6 teas (2/6)'
 chk "a sleep" "$(post hovel.php -d do=home_sleep -d back=today)" "302 $BASE/gnome.php?tab=today"
-get 'gnome.php?tea=1' >/dev/null; hasnt "after the sleep: no cup today" 'Today’s cup'; hasnt "...no confirm box" 'name="confirm"'; has "...the journal keeps both teas" 'Tea Journal · 2 of 20 found'
+get 'gnome.php?tea=1' >/dev/null; hasnt "after the sleep: no cup today" 'Today’s cup'; hasnt "...no confirm box" 'name="confirm"'; has "...the journal keeps both teas" 'Tea Journal · 2 of 15 found'
 get 'gnome.php?tab=stats&s=lore' >/dev/null; hasnt "...and no tea in Active effects" '<b>Tea:</b>'
 echo "== without the slim home: the kettle is a page"
 set_ home_slim 0

@@ -16,7 +16,7 @@ declare(strict_types=1);
  * The tea has its own slot: users.tea (JSON stat => points), users.tea_day (the day it was drunk), users.tea_name.
  * It lasts until the next sleep: tea_day is users.game_day while the game clock is on, else the Hollow date 'Y-m-d'
  * (gnome_tea_day() in gnome.php, read by eff_stat() and active_effects()). One brew a day; a second one replaces the first.
- * Kettles: users.kettle 0..3, a straight ladder: 0 Dented Tin (everyone), 1 Copper (bought), 2 Cast-Iron (8 named teas), 3 Samovar (16).
+ * Kettles: users.kettle 0..3, a straight ladder: 0 Dented Tin (everyone), 1 Copper (bought), 2 Cast-Iron (6 named teas), 3 Samovar (12).
  */
 
 /** [name, K, main cap, side cap] by tier. */
@@ -27,7 +27,7 @@ const TEA_KETTLES = [
     ['Silver Samovar', 7, 3, 2],
 ];
 const TEA_COPPER_PRICE = 150;          // Petals for the Copper Kettle
-const TEA_KETTLE_NEED = [2 => 8, 3 => 16];   // distinct named teas in the journal for tiers 2 and 3
+const TEA_KETTLE_NEED = [2 => 6, 3 => 12];   // distinct named teas in the journal for tiers 2 and 3 (15 teas in the five regions; 8 and 16 while there were 20)
 const TEA_MAX_PARTS = 4;
 /** kind => role. steep = may be the base; add = extra only. */
 const TEA_KINDS = ['leaf' => 'steep', 'herb' => 'steep', 'flower' => 'steep', 'spice' => 'add', 'fruit' => 'add', 'sweet' => 'sweet', 'milk' => 'milk'];
@@ -294,7 +294,7 @@ function tea_journal_stamp(int $uid, string $slug, string $day): bool
 }
 
 /**
- * Move the kettle up the ladder where the journal allows: Copper -> Cast-Iron at 8 named teas, Cast-Iron -> Samovar at 16.
+ * Move the kettle up the ladder where the journal allows: Copper -> Cast-Iron at 6 named teas, Cast-Iron -> Samovar at 12.
  * (The Copper Kettle is bought: tea_kettle_buy.) Returns the names of the kettles unlocked just now.
  */
 function tea_kettle_unlocks(int $uid): array
@@ -462,7 +462,7 @@ function tea_stamps(array $found): array
     return $o;
 }
 
-/** The popover's sub line: "Copper · Cast-Iron at 8 teas (5/8)", "Tin · Copper for 150 Petals", "Samovar · the finest kettle". */
+/** The popover's sub line: "Copper · Cast-Iron at 6 teas (5/6)", "Tin · Copper for 150 Petals", "Samovar · the finest kettle". */
 function tea_kettle_sub(int $tier, int $have): string
 {
     $tier = max(0, min(3, $tier));

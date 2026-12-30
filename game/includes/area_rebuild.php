@@ -41,7 +41,7 @@ const AREA_RB_BEAT_LETTERS = [
     100 => 'A letter from Wren: “{area} is mended, all of it. I wrote your name at the foot of the page, where the builders go.”',
 ];
 /** The journey chapters that are not a part of any one area's rebuild. */
-const AREA_RB_SKIP_CHAPTERS = ['the-crossing', 'the-last-page'];
+const AREA_RB_SKIP_CHAPTERS = ['the-crossing', 'the-last-page', 'the-long-table'];
 
 function area_rb_on(): bool
 {

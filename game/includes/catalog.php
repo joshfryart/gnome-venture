@@ -23,7 +23,7 @@ function catalog_market_blurb(string $gnomish, string $realName, int $regionId, 
     require_once __DIR__ . '/climate.php';
     $reg = q_one('SELECT id, climate_trait FROM regions WHERE id = ?', [$regionId]);
     $climate = $reg ? climate_text($reg) : $climateName . '.';
-    return "The seed market at the heart of $gnomish ($realName)." . ($climate !== '' && $climate !== '.' ? ' ' . $climate . (str_ends_with($climate, '.') ? '' : '.') : '');
+    return "The seed market at the heart of $gnomish" . ($realName !== '' ? " ($realName)" : '') . '.' . ($climate !== '' && $climate !== '.' ? ' ' . $climate . (str_ends_with($climate, '.') ? '' : '.') : '');
 }
 
 /** Hungry crops that drain soil fertility faster. */
@@ -109,7 +109,7 @@ function import_catalog(?array $onlyCrops = null): array
         'rhubarb' => 'Rhubarb Crown', 'strawberry' => 'Strawberry Runners', 'mint' => 'Mint Cutting', 'lemongrass' => 'Lemongrass Stalk',
         'banana' => 'Banana Sucker', 'pineapple' => 'Pineapple Crown', 'vanilla' => 'Vanilla Cutting', 'nopal' => 'Cactus Pad',
         'bamboo-shoot' => 'Bamboo Rhizome', 'grape' => 'Grape Vine Cutting', 'kava' => 'Kava Cutting',
-        'dutch-tulip' => 'Dutch Tulip Bulbs', 'bluebell' => 'Bluebell Bulbs', 'dahlia' => 'Dahlia Tuber',
+        'dutch-tulip' => 'Striped Tulip Bulbs', 'bluebell' => 'Bluebell Bulbs', 'dahlia' => 'Dahlia Tuber',
     ];
     $produceNames = [
         'date' => 'Dates', 'pandanus' => 'Pandanus Fruit', 'tea' => 'Tea Leaves', 'coffee' => 'Coffee Cherries', 'cacao' => 'Cacao Pods',
@@ -138,7 +138,7 @@ function import_catalog(?array $onlyCrops = null): array
                 $id = db_insert('regions', [
                     'code' => $code, 'gnomish_name' => $gnomish, 'real_name' => $realName,
                     'climate_trait' => $climate, 'soil_type' => $soil,
-                    'description' => "Also known as $realName. Merged from: $merged.",
+                    'description' => ($realName !== '' ? "Also known as $realName. " : '') . ($merged !== '' ? "Merged from: $merged." : ''),
                     'sort_order' => $i,
                 ]);
                 $stats['regions']++;
@@ -263,7 +263,7 @@ function import_catalog(?array $onlyCrops = null): array
             if (!q_val('SELECT 1 FROM encyclopedia_entries WHERE unlock_key = ?', ['plant:' . $slug])) {
                 if ($isFlower) {
                     $r = $regionById[$regionIds[$c['region_code']] ?? 0] ?? null;
-                    $whereText = $r ? "\n\n[b]At home in:[/b] " . $r['gnomish_name'] . " (" . preg_replace('/\s*\((.*)\)\s*$/', ', $1', (string)$r['real_name']) . ")." : '';
+                    $whereText = $r ? "\n\n[b]At home in:[/b] " . $r['gnomish_name'] . ((string)$r['real_name'] !== '' ? ' (' . preg_replace('/\s*\((.*)\)\s*$/', ', $1', (string)$r['real_name']) . ')' : '') . '.' : '';
                 } elseif ($kind === 'cover') {
                     $whereText = "\n\n[b]Cover crop:[/b] dig it in instead of harvesting to feed your soil.";
                 } else {
@@ -305,7 +305,7 @@ function import_catalog(?array $onlyCrops = null): array
             [$code, $gnomish, $realName, $merged, $climate, $soil] = $row;
             $key = 'region:' . strtolower($code);
             if (q_val('SELECT 1 FROM encyclopedia_entries WHERE unlock_key = ?', [$key])) continue;
-            $prose = trim((string)($row[6] ?? '')) ?: "$gnomish is a full region of the Hollow. In the human world it is called $realName.";
+            $prose = trim((string)($row[6] ?? '')) ?: "$gnomish is a full region of the Hollow." . ($realName !== '' ? " In the human world it is called $realName." : '');
             $reg = q_one('SELECT id, climate_trait FROM regions WHERE code = ?', [$code]);
             db_insert('encyclopedia_entries', [
                 'chapter' => 'Regions', 'category' => 'Regions',
@@ -357,9 +357,10 @@ function import_catalog(?array $onlyCrops = null): array
             foreach ($regions as $row) {
                 if (count($row) < 2) continue;
                 [$code, $gnomish] = $row;
-                $m("$gnomish — Bronze", 'key', 0, 'region:' . strtolower($code) . ':bronze', 200, $loam, 3, 'Visitor of ' . $gnomish);
-                $m("$gnomish — Silver", 'key', 0, 'region:' . strtolower($code) . ':silver', 500, $loam, 6, 'Friend of ' . $gnomish);
-                $m("$gnomish — Gold",   'key', 0, 'region:' . strtolower($code) . ':gold',   1500, $loam, 12, 'Keeper of ' . $gnomish);
+                $the = preg_replace('/^The /', 'the ', $gnomish);
+                $m("$gnomish: Bronze", 'key', 0, 'region:' . strtolower($code) . ':bronze', 200, $loam, 3, 'Visitor of ' . $the);
+                $m("$gnomish: Silver", 'key', 0, 'region:' . strtolower($code) . ':silver', 500, $loam, 6, 'Friend of ' . $the);
+                $m("$gnomish: Gold",   'key', 0, 'region:' . strtolower($code) . ':gold',   1500, $loam, 12, 'Keeper of ' . $the);
             }
         }
         if ($own) db()->commit();

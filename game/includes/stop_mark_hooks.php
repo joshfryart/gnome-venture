@@ -137,7 +137,7 @@ const MARK_NAME_GROUPS = [   // whole words in an item's slug (plural s allowed)
     'sweet' => 'sweet|candy|fudge|toffee|cake|tart|pie|cookie|biscuit|jam|pudding|honey|custard|brittle|halva|mochi|baklava|syrup|treat|cobbler|crumble',
     'egg' => 'egg|omelette|omelet|frittata|quiche',
     'dried' => 'dried|smoked|jerky|cured|salted',
-    'grain' => 'porridge|oat|oatcake|bread|loaf|bun|scone|muffin|cake|biscuit|cracker|rice|noodle|pasta|barley|wheat|millet|maize|corn|bannock|flatbread',
+    'grain' => 'porridge|oat|oatcake|bread|loaf|bun|scone|muffin|cake|biscuit|cracker|rice|noodle|pasta|barley|wheat|maize|corn|bannock|flatbread',
     'preserve' => 'jam|pickle|pickled|preserve|chutney|jelly|marmalade|relish|kimchi|sauerkraut',
     'fish' => 'fish|trout|carp|perch|minnow|salmon|eel|cod|herring|sardine|tuna|catfish|pike|mackerel',
 ];

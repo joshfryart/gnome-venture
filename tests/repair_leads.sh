@@ -44,8 +44,11 @@ setg repair_leads_on 0
 R=$(chat)
 ck 'switch off: the usual chat line' "$(echo "$R" | grep -q '"ok":true' && ! echo "$R" | grep -qF "$(echo "$WANT" | cut -c1-30)" && echo 1)" 1
 setg repair_leads_on 1
-M3=$(gphp "echo (int)q_val('SELECT id FROM quest_chapters WHERE slug = ?', ['maplewold-m3-lost-lantern']);")
+M3=$(gphp "echo (int)q_val('SELECT id FROM quest_chapters WHERE slug = ?', ['maplewold-3-lost-lantern']);")
 gphp "try { db_insert('region_visits', ['user_id' => (int)\$GLOBALS['CURRENT_USER']['id'], 'region_id' => (int)q_val(\"SELECT id FROM regions WHERE code = 'NA'\"), 'first_at' => now()]); } catch (Throwable \$e) {}"
+# every chapter has a townsfolk giver now; a villager only leads a chapter that names nobody
+gphp "q('UPDATE quest_chapters SET npc_slug = NULL WHERE id = ?', [$M3]);"
+gphp "try { db_insert('user_quests', ['user_id' => (int)\$GLOBALS['CURRENT_USER']['id'], 'chapter_id' => $M3, 'started_at' => now()]); } catch (Throwable \$e) {}"
 ck 'Journey M3 renders' "$(page "book.php?ch=Journey&j=$M3")" 200
 ck 'Journey M3: Ask <villager>' "$(grep -c 'class="help jlead"' $TD/p.html)" 1
 setg repair_leads_on 0

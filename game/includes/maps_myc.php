@@ -1255,7 +1255,7 @@ function myc_world_svg(array $u, ?int $sel = null): string
             $lab .= '<g transform="translate(0 ' . myc_f($ly2 - 5) . ')"><rect x="-' . myc_f(strlen($lv) * 3.4 + 8) . '" y="-9" width="' . myc_f(strlen($lv) * 6.8 + 16) . '" height="17" rx="8.5" class="mlv ' . ($min > $lvl ? 'hi' : '') . '"/><text y="4" text-anchor="middle" class="mlvt">' . e($lv) . '</text></g>';
             $gd = in_array($id, $guides, true) ? '<text x="-26" y="-12" text-anchor="middle" class="mbadge">📗</text>' : '';
             $seek = isset($GLOBALS['gv_seek_regions'][$id]) ? '<ellipse rx="' . ($rx + 13) . '" ry="' . ($ry + 13) . '" class="mseek"/>' : '';
-            $title = $r['gnomish_name'] . (rw_on() ? '' : ' (' . $r['real_name'] . ')') . ', level ' . $min . ', about ' . $g['depth'] . ' roots down' . ($isHere ? ', you are here' : '');
+            $title = $r['gnomish_name'] . (!rw_on() && (string)$r['real_name'] !== '' ? ' (' . $r['real_name'] . ')' : '') . ', level ' . $min . ', about ' . $g['depth'] . ' roots down' . ($isHere ? ', you are here' : '');
             if (isset($prc[$id])) $title .= ', ' . $prc[$id]['n'] . ' Puzzle Pal' . ($prc[$id]['n'] > 1 ? 's' : '') . ' waiting';
             $nodes .= '<g class="mn mk-region ' . $state . '" transform="translate(' . myc_f($x) . ' ' . myc_f($y) . ')"><a href="' . e(url('world.php?tab=map&r=' . $id . '#regionmap')) . '" aria-label="' . e($title) . '"><title>' . e($title) . '</title>'
                 . '<ellipse rx="' . myc_f(max(40.0, $g['bw'] / 2)) . '" ry="' . myc_f($g['bh'] / 2 - 6) . '" cy="' . myc_f($g['bh'] / 2 - 26) . '" class="mhit"/>' . $seek . $body . $gd . (isset($prc[$id]) ? ppal_region_badge($prc[$id], '-32 10') : '') . $lab . '</a></g>';

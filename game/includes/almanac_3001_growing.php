@@ -140,7 +140,7 @@ function almanac_3001_growing(): void
         // the region market's description ended with the same frozen climate sentence
         q('UPDATE locations SET description = ? WHERE slug = ? AND description = ?', [
             catalog_market_blurb((string)$reg['gnomish_name'], (string)$reg['real_name'], (int)$reg['id'], ''), 'market-' . strtolower($code),
-            'The seed market at the heart of ' . $reg['gnomish_name'] . ' (' . $reg['real_name'] . '). ' . $wasClimate . '.']);
+            'The seed market at the heart of ' . $reg['gnomish_name'] . ((string)$reg['real_name'] !== '' ? ' (' . $reg['real_name'] . ')' : '') . '. ' . $wasClimate . '.']);
         $soil = $soils[$code] ?? null;
         if ($soil !== null) q('UPDATE regions SET soil_type = ? WHERE id = ? AND soil_type = ?', [$soil, $reg['id'], $wasSoil]);
         foreach (q('SELECT id, body FROM encyclopedia_entries WHERE unlock_key = ?', ['region:' . strtolower($code)])->fetchAll() as $row) {

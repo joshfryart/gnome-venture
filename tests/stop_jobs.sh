@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Stop jobs (claude/plan-stop-jobs.md):
-#  1. tests/stop_jobs.php: the rules of includes/stop_jobs.php (the 166 stops and their fixed pool, bring, work, the latch, bars, havens, old worlds, switch off)
+#  1. tests/stop_jobs.php: the rules of includes/stop_jobs.php (the 61 stops and their fixed pool, bring, work, the latch, bars, havens, old worlds, switch off)
 #  2. HTTP: the bring through game/crate.php and through town.php (do=local, kind=_job_bring), a work session through town.php (kind=_job_work);
 #     posts at once from two sessions take the items once, pay once, charge once and never skip a stage
 # Usage: stop_jobs.sh GAME PORT ROUTER (a walk.sh install with the DEFAULT settings: ci_suites.sh lists it in HOLLOW_ON_SUITES; player "sprout")

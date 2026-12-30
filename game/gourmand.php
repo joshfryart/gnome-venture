@@ -26,7 +26,7 @@ if (is_post()) {
     redirect('gourmand.php?t=now');
 }
 $npc = q_one("SELECT * FROM npcs WHERE traveller = 'gourmand'");
-$beats = gourmand_beats($u);   // plays the finale once, at the first meeting after the 14th Taste
+$beats = gourmand_beats($u);   // plays the finale once, at the first meeting after the last Taste
 $stop = gourmand_stop();
 $tour = $stop['tour'];
 $day = (int)hollow_date('j', gourmand_now());
@@ -131,7 +131,7 @@ page_header('The Gourmand');
 <section class="box">
   <h2>📓 Pomeroy’s journal</h2>
   <p><b>Tastes <?= (int)$prog['tastes'] ?>/14</b> · Spoons <?= (int)$prog['spoons'] ?>/<?= (int)$prog['spoons_max'] ?> · Golden tables <?= (int)$prog['gold'] ?> · Grand <?= (int)$prog['grand'] ?>/<?= (int)$prog['grand_max'] ?></p>
-  <p class="help">A Taste is a region where you have served him a plate, a pot and a jar. Fourteen Tastes finish his story.</p>
+  <p class="help">A Taste is a region where you have served him a plate, a pot and a jar. Five Tastes finish his story.</p>
   <?php foreach ($beats as $b): ?><p class="story"><b><?= e($b['title']) ?></b><br><?= e(str_replace('{gnome}', (string)($u['gnome_name'] ?: $u['username']), $b['text'])) ?></p><?php endforeach; ?>
   <?php if ($beats && (int)$prog['tastes'] >= 7): ?><p class="story">🥄 A second spoon is laid at his table now.</p><?php endif; ?>
 </section>
@@ -160,7 +160,7 @@ page_header('The Gourmand');
     <?php foreach (gourmand_itinerary($tr) as $w): $town = $w['town']; $mc = $w['code']; $menu = gourmand_menu($mc, $tr); if (!$menu) { ?>
       <p>🪑 <b><?= e($town) ?></b> · day <?= (int)$w['from'] ?>: the Long Table (a seat for gnomes who fed him <?= GOURMAND_SEAT_MIN ?>+ courses last month).</p>
       <?php continue; } $nm = $names($menu); ?>
-      <p><?= TOWN_FESTIVALS[$town][1] ?? '' ?> <b><?= e($town) ?></b> · camp days <?= (int)$w['from'] ?>–<?= (int)$w['to'] ?>
+      <p><?= TOWN_FESTIVALS[$town][1] ?? '' ?> <b><?= e($town) ?></b> · camp days <?= (int)$w['from'] ?>–<?= (int)$w['to'] ?><?= $w['again'] ? ' and ' . (int)$w['again'][0] . '–' . (int)$w['again'][1] : '' ?>
         <br><small>
         <?php foreach (GOURMAND_COURSES + ['grand' => GOURMAND_GRAND] as $course => [$ic]): if (empty($menu[$course])) continue; ?><?= $ic ?> <?= (int)$menu[$course]['qty'] ?> × <?= e($nm[$menu[$course]['item']] ?? $menu[$course]['item']) ?> &nbsp;<?php endforeach; ?></small></p>
     <?php endforeach; ?>
@@ -170,7 +170,7 @@ page_header('The Gourmand');
 <?php else: ?>
 <section class="box">
   <h2>❓ How it works</h2>
-  <p>Pomeroy Crumbworth is a dormouse food writer who lost his sense of taste in fourteen pieces, one to every region. Feed him and it comes back.</p>
+  <p>Pomeroy Crumbworth is a dormouse food writer who lost his sense of taste in five pieces, one to every region. Feed him and it comes back.</p>
   <ul>
     <li><b>Three courses a region.</b> A <b>Plate</b> is a raw crop (judged by its harvest quality), a <b>Pot</b> is a cooked dish (judged by how well it was cooked) and a <b>Jar</b> is a Pantry preserve. He names what he wants each month.</li>
     <li><b>Anywhere in the region, any day.</b> Stand in the region and serve it here. He moves to a new camp with each festival, but his table is always open. From level <?= GOURMAND_LEVEL ?>.</li>
@@ -178,10 +178,10 @@ page_header('The Gourmand');
     <li><b>Once a month per course.</b> The first time you earn each spoon on a course you are paid (<?= GOURMAND_FIRST[1][0] ?> / <?= GOURMAND_FIRST[2][0] ?> / <?= GOURMAND_FIRST[3][0] ?> Petals). Serving it again in a later month earns a <?= GOURMAND_TIP[0] ?> Petal tip.</li>
     <li><b>A Taste</b> is a region with all three courses served: <?= GOURMAND_TABLE ?> Petals and two seeds of its plate crop. Three splendid courses in one region make a golden table: <?= GOURMAND_GOLD ?> Petals and a rare seed.</li>
     <li><b>Festival day.</b> On a region’s festival day, a serve there doubles your friendship with Pomeroy and his tip experience. You do not need to be at his camp.</li>
-    <li><b>The Grand course.</b> Eight regions have a feast. With a Kitchen at level III and your first Taste of the region, you can serve him its feast (judged like a pot): <?= money(GOURMAND_GRAND_PAY[0]) ?> and <?= GOURMAND_GRAND_PAY[1] ?> XP the first time, a tip after. All eight earns the title Grand Diner.</li>
+    <li><b>The Grand course.</b> Every region has a feast. With a Kitchen at level III and your first Taste of the region, you can serve him its feast (judged like a pot): <?= money(GOURMAND_GRAND_PAY[0]) ?> and <?= GOURMAND_GRAND_PAY[1] ?> XP the first time, a tip after. All five earn the title Grand Diner.</li>
     <li><b>The Home Plate.</b> At <?= GOURMAND_HOME_TASTES ?> Tastes he asks for the cooking of your home: one cooked dish made with a crop of your home region, at two spoons or better, served from anywhere. Once only.</li>
     <li><b>The Long Table.</b> On the first of the month, a gnome who served <?= GOURMAND_SEAT_MIN ?> courses or more last month can take a seat for <?= money(50) ?> and a charm boost.</li>
-    <li><b>Fourteen Tastes</b> finish his story. Come back and sit down when you get there.</li>
+    <li><b>Five Tastes</b> finish his story. Come back and sit down when you get there.</li>
   </ul>
   <p class="help">Your Journal tab keeps every spoon you have earned.</p>
 </section>
