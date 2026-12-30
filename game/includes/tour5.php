@@ -522,13 +522,28 @@ function tour5_road(int $uid, string $key): void
 {
     if (basename((string)($_SERVER['SCRIPT_NAME'] ?? '')) !== 'adventure.php' || is_post()) return;
     if (in_array($key, ['market', 'honey'], true)) {
-        if (tour5_toll($uid)) redirect('adventure.php');
+        if (tour5_toll($uid) | tour5_shy($uid, $key)) redirect('adventure.php');
     } elseif (in_array($key, ['fight', 'after'], true)) {
         $won = !empty($_SESSION['t5_won']);
         unset($_SESSION['t5_won']);
         $exp = active_expedition($uid);
         if (!$won && (!$exp || empty($exp['encounter']))) redirect('tour.php');
     }
+}
+
+/** Nothing jumps out on the first road, and one thing at most on the second. True when something was sent away. */
+function tour5_shy(int $uid, string $key): bool
+{
+    $exp = q_one("SELECT id, encounter FROM expeditions WHERE user_id = ? AND status = 'active'", [$uid]);
+    $enc = $exp ? json_decode((string)$exp['encounter'], true) : null;
+    if (!is_array($enc) || ($enc['type'] ?? '') !== 'creature' || !empty($enc['t5'])) return false;
+    if ($key === 'market' || stop_prog_get($uid, 0, 'tour:met')[0]) {
+        q('UPDATE expeditions SET encounter = NULL WHERE id = ?', [(int)$exp['id']]);
+        return true;
+    }
+    stop_prog_set($uid, 0, 'tour:met', 1);
+    q('UPDATE expeditions SET encounter = ? WHERE id = ?', [json_encode(['t5' => 1] + $enc), (int)$exp['id']]);
+    return false;
 }
 
 /** The toll keeper waves a gnome on the first errand through. */

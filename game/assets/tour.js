@@ -147,12 +147,12 @@
     var card = document.querySelector('.acts [data-done]');   // the garden's Morning round is up: read it first
     box.classList.toggle('w5-hide', !!(fight && fight.getClientRects().length || card && shown(card)));
     try { list = JSON.parse(box.getAttribute('data-targets') || '[]'); } catch (e) { list = []; }
-    el = box.classList.contains('w5-here') ? find(list) : null;
+    el = card && shown(card) ? card : box.classList.contains('w5-here') ? find(list) || find(['dialog:modal [data-pop-close]', 'dialog:modal .sheetx']) : null;   // something else is open: close it first
     var line = box.querySelector('.w5-t');
     if (line && el) { if (!line.dataset.w) line.dataset.w = line.textContent; var say = words || line.dataset.w; if (line.textContent !== say) line.textContent = say; }
     if (el !== hl) { if (hl) hl.classList.remove('w5hl'); hl = el; if (hl) { hl.classList.add('w5hl'); var r = hl.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight - 4) hl.scrollIntoView({ block: 'center' }); } }
     else if (hl && !hl.classList.contains('w5hl')) hl.classList.add('w5hl');
-    box.classList.toggle('w5-lost', !hl && box.classList.contains('w5-here') && !(location.pathname + location.search).endsWith(new URL(box.querySelector('.w5-go').href).search || '?'));
+    box.classList.toggle('w5-lost', !hl && box.classList.contains('w5-here'));
     settle(box);
   }
   function soon(ms) { clearTimeout(t); t = setTimeout(aim, ms || 80); }
