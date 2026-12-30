@@ -460,6 +460,64 @@ function fight_back_away(array &$exp): bool
     return true;
 }
 
+// ----------------------------------------------------------------- the five regions: small fry
+
+/** This many levels under the gnome a creature is small fry: one tap shoos it. */
+const SHOO_GAP = 5;
+
+/** May the gnome shoo this creature instead of fighting it? Only on a road or off the path, before the fight, never a boss, never the one a mend is about. */
+function fight_can_shoo(array $u, array $exp, array $enc): bool
+{
+    if (!rw_on() || ($enc['type'] ?? '') !== 'creature' || !empty($enc['pf']) || !empty($enc['pfgo']) || !empty($enc['stand']) || !in_array($exp['kind'] ?? 'walk', ['walk', 'explore'], true)) return false;
+    $c = encounter_creature($enc);
+    if (!$c || $c['size'] === 'boss' || (int)$c['level'] > (int)$u['level'] - SHOO_GAP) return false;
+    require_once __DIR__ . '/stops.php';
+    [$lid, $d] = stop_prog_get((int)$u['id'], 0, 'mend:try');
+    return !$lid || (int)($d['exp'] ?? 0) !== (int)$exp['id'];
+}
+
+/** Has this gnome never calmed this species? (Only creatures that count for the trophies: that list remembers them.) */
+function creature_first_calm(int $uid, array $c): bool
+{
+    if (!rw_on()) return false;
+    require_once __DIR__ . '/pfdeck.php';
+    return pfd_trophy_kind($c) !== '' && !isset(pfd_grants($uid)['calm:' . $c['slug']]);
+}
+
+/** Shoo: the creature drops what it carries and runs. No XP, no Petals, nothing for trophies, jobs or lists. */
+function fight_shoo(array $u, array &$exp): bool
+{
+    $enc = json_decode((string)($exp['encounter'] ?? ''), true);
+    if (!is_array($enc) || !fight_can_shoo($u, $exp, $enc)) return false;
+    $c = encounter_creature($enc);
+    exp_log($exp, '👋 “Shoo!” The ' . $c['name'] . ' is off through the grass.');
+    $ps = ppal_boons_on() ? ppal_skills($u) : [];
+    creature_loot($u, $exp, $c, false, (int)($ps['spoils'] ?? 0));
+    unlock_entries((int)$u['id'], 'creature:' . $c['slug']);
+    $exp['encounter'] = null;
+    return true;
+}
+
+/** The gnome wants the fight after all: the card is done with, the fight opens as usual. */
+function fight_stand(array $u, array &$exp): bool
+{
+    $enc = json_decode((string)($exp['encounter'] ?? ''), true);
+    if (!is_array($enc) || !fight_can_shoo($u, $exp, $enc)) return false;
+    $enc['stand'] = 1; $exp['encounter'] = json_encode($enc);
+    return true;
+}
+
+/** The card for small fry: who it is, and two answers. $choice = the page's answer row (act_choice). */
+function fight_shoo_html(array $u, array $enc, callable $choice): string
+{
+    require_once __DIR__ . '/items.php';
+    $c = encounter_creature($enc); $n = (string)$c['name']; $img = creature_image((string)$c['slug'], true);
+    return '<div class="shoocard"><span class="shoo-pic">' . ($img !== '' ? art_img($img, 'lg', $n) : '<span class="bigfoe">' . creature_icon($n, (string)$c['size']) . '</span>') . '</span>'
+        . '<div><h3>' . (preg_match('/^[AEIOU]/i', $n) ? 'An ' : 'A ') . e($n) . ' in the way</h3><p>Level ' . (int)$c['level'] . '. It looks up at you. It looks up a long way.</p></div></div>'
+        . '<div class="choicelist">' . $choice('shoo', '👋', 'Shoo', 'It drops what it carries. No XP.', '', 'primary')
+        . $choice('stand', '🧩', 'Fight', creature_first_calm((int)$u['id'], $c) ? 'First one you calm: twice the XP' : 'The puzzle table, for XP and Petals') . '</div>';
+}
+
 /** pick_creature on a given list of creature rows (the region has already been applied). $strict: null when no creature of the list is in the level band (the caller then picks from the whole list). */
 function pick_creature_from(array $all, string $land, int $level, bool $allowBoss, bool $full, int $cap, bool $strict = false, bool $bossRolled = false): ?array
 {
@@ -1121,6 +1179,41 @@ function creature_win_xp(array $c): int
     return $r ? (int)round((int)$c['xp'] * (float)$r['expm']) : (int)$c['xp'];
 }
 
+/** The creature's own drops, rolled and given: [[name, qty, img], ...]. $calmed: only the special ones (seed, Gardening Guide); the gift comes on top. $spoils = percent points from pals. */
+function creature_loot(array $u, array &$exp, array $c, bool $calmed, int $spoils = 0): array
+{
+    $uid = (int)$u['id']; $loot = [];
+    $scene = exp_scene($exp);
+    $luckBonus = max(0, luck_mod($u)) * 2;
+    $dropReg = scene_region_code($scene);   // 2.7.01: @reg and @lv gates are checked before the roll
+    foreach (q('SELECT * FROM creature_drops WHERE creature_id = ?', [$c['id']])->fetchAll() as $dr) {
+        if (!creature_drop_open($dr, $dropReg, (int)$c['level'])) continue;
+        if ($calmed && !in_array($dr['special'], ['seed', 'guide'], true)) continue;
+        if (random_int(1, 100) > min(100, creature_drop_chance($u, $dr) + $luckBonus + $spoils)) continue;
+        if ($dr['special'] === 'seed') {
+            unset($GLOBALS['gv_last_seed_id']);
+            $sLog = give_local_seed($u, $scene);
+            exp_log($exp, $sLog ?? give_find($u, $scene));
+            $sid = (int)($GLOBALS['gv_last_seed_id'] ?? 0);   // the local seed that was found: its packet picture (a plain find has none)
+            $loot[] = ['name' => 'a seed', 'qty' => 1, 'img' => $sid ? (string)(item_art_map()['id'][$sid] ?? '') : ''];
+        } elseif ($dr['special'] === 'guide') {
+            $rCode = $scene['region_id'] ? (string)q_val('SELECT code FROM regions WHERE id = ?', [$scene['region_id']]) : '';
+            $gid = $rCode ? item_id_by_slug(guide_item_slug($rCode)) : 0;
+            if ($gid) {
+                give_item($uid, $gid, 1);
+                exp_log($exp, '📗 The ' . $c['name'] . ' was guarding a Gardening Guide!');
+                $loot[] = ['name' => 'Gardening Guide', 'qty' => 1, 'img' => (string)(item_art_map()['id'][$gid] ?? '')];
+            }
+        } elseif ($dr['item_id']) {
+            $qty = calling_perk($u, 'drop_double') > 0 ? 2 : 1;   // v0.9.1: Master Thornblades get double drops
+            give_item($uid, (int)$dr['item_id'], $qty);
+            exp_log($exp, '🎁 Loot: ' . ($qty > 1 ? $qty . ' × ' : '') . q_val('SELECT name FROM items WHERE id = ?', [$dr['item_id']]));
+            $loot[] = ['name' => (string)q_val('SELECT name FROM items WHERE id = ?', [$dr['item_id']]), 'qty' => (int)$qty, 'img' => (string)(item_art_map()['id'][(int)$dr['item_id']] ?? '')];
+        }
+    }
+    return $loot;
+}
+
 function win_fight(array $u, array &$exp, array $c, bool $peaceful, bool $full = false, array $stolen = []): void   // $full (puzzle combat Charm): full XP and a gift instead of drops
 {
     $exp['_won'] = true;   // this request won a fight (not saved): the lair check in adventure.php reads it instead of counting on the log
@@ -1135,6 +1228,8 @@ function win_fight(array $u, array &$exp, array $c, bool $peaceful, bool $full =
     $petals = $pMax > 0 ? random_int($pMin, $pMax) : 0;
     if ($full && $peaceful) $petals = intdiv($petals * 125 + 99, 100);
     if ($petals > 0) { if ($peaceful && !$full) $petals = max(1, intdiv($petals, 2)); give_petals($uid, outlevel_scale($petals, $pct), 'creature'); $petals = outlevel_scale($petals, $pct); }
+    $first = $full && $peaceful && creature_first_calm($uid, $c);
+    if ($first) $xp *= 2;
     if (!empty($ps['lesson'])) $xp = intdiv($xp * (100 + (int)$ps['lesson']), 100);
     if (rw_on()) $lvl = add_xp($uid, $xp, 'Fighting');   // creature XP grows with the creature's level already
     else [$xp, $lvl] = add_action_xp($uid, $xp, 'Fighting', (int)$u['level']);   // v0.9.7: action XP grows with the gnome's level (after the outgrown-area cut)
@@ -1143,41 +1238,13 @@ function win_fight(array $u, array &$exp, array $c, bool $peaceful, bool $full =
     job_event($uid, 'defeat', (string)$c['slug'], 1, $fx);   // v0.9.4 N9: creature slug + size (defeat counts befriended too; peaceful=0 for fights only)
     if ($peaceful) calling_event($uid, 'befriend', (string)$c['slug'], 1, $fx);
     exp_log($exp, ($peaceful ? '🌸' : '🏆') . ' The ' . $c['name'] . ' is ' . ($peaceful ? 'befriended' : 'defeated') . '! +' . $xp . ' XP' . ($petals > 0 ? ', +' . $petals . ' Petals' : '') . outlevel_note($pct));
+    if ($first) exp_log($exp, '🌸 The first ' . $c['name'] . ' you ever calmed: twice the XP.');
     if ($lvl) exp_log($exp, rw_on() ? level_up_line($u, (int)$u['level'], $lvl) : '🎉 Gnome level ' . $lvl . '! New stat points to spend.');
     if (unlock_entries($uid, 'creature:' . $c['slug'])) {
         exp_log($exp, '📖 New Almanac page: ' . $c['name'] . '!');
     }
     $loot = $stolen;   // for the end scene: what dropped (name, qty, picture), starting with anything lifted with Pluck
-    if (!$peaceful || $full) {   // 2.6.63: a puzzle Charm ($full) also rolls the species' special drops (seed, Gardening Guide), which the gift alone skipped; ordinary drops stay for a win
-        $scene = exp_scene($exp);
-        $luckBonus = max(0, luck_mod($u)) * 2;
-        $dropReg = scene_region_code($scene);   // 2.7.01: @reg and @lv gates are checked before the roll
-        foreach (q('SELECT * FROM creature_drops WHERE creature_id = ?', [$c['id']])->fetchAll() as $dr) {
-            if (!creature_drop_open($dr, $dropReg, (int)$c['level'])) continue;
-            if ($peaceful && !in_array($dr['special'], ['seed', 'guide'], true)) continue;
-            if (random_int(1, 100) > min(100, creature_drop_chance($u, $dr) + $luckBonus + (int)($ps['spoils'] ?? 0))) continue;
-            if ($dr['special'] === 'seed') {
-                unset($GLOBALS['gv_last_seed_id']);
-                $sLog = give_local_seed($u, $scene);
-                exp_log($exp, $sLog ?? give_find($u, $scene));
-                $sid = (int)($GLOBALS['gv_last_seed_id'] ?? 0);   // the local seed that was found: its packet picture (a plain find has none)
-                $loot[] = ['name' => 'a seed', 'qty' => 1, 'img' => $sid ? (string)(item_art_map()['id'][$sid] ?? '') : ''];
-            } elseif ($dr['special'] === 'guide') {
-                $rCode = $scene['region_id'] ? (string)q_val('SELECT code FROM regions WHERE id = ?', [$scene['region_id']]) : '';
-                $gid = $rCode ? item_id_by_slug(guide_item_slug($rCode)) : 0;
-                if ($gid) {
-                    give_item($uid, $gid, 1);
-                    exp_log($exp, '📗 The ' . $c['name'] . ' was guarding a Gardening Guide!');
-                    $loot[] = ['name' => 'Gardening Guide', 'qty' => 1, 'img' => (string)(item_art_map()['id'][$gid] ?? '')];
-                }
-            } elseif ($dr['item_id']) {
-                $qty = calling_perk($u, 'drop_double') > 0 ? 2 : 1;   // v0.9.1: Master Thornblades get double drops
-                give_item($uid, (int)$dr['item_id'], $qty);
-                exp_log($exp, '🎁 Loot: ' . ($qty > 1 ? $qty . ' × ' : '') . q_val('SELECT name FROM items WHERE id = ?', [$dr['item_id']]));
-                $loot[] = ['name' => (string)q_val('SELECT name FROM items WHERE id = ?', [$dr['item_id']]), 'qty' => (int)$qty, 'img' => (string)(item_art_map()['id'][(int)$dr['item_id']] ?? '')];
-            }
-        }
-    }
+    if (!$peaceful || $full) $loot = array_merge($loot, creature_loot($u, $exp, $c, $peaceful, (int)($ps['spoils'] ?? 0)));   // 2.6.63: a puzzle Charm ($full) also rolls the species' special drops (seed, Gardening Guide), which the gift alone skipped; ordinary drops stay for a win
     if (!$peaceful && $pct >= 100 && ($gid = gold_drop($u))) {
         $gname = (string)q_val('SELECT name FROM items WHERE id = ?', [$gid]);
         give_item($uid, $gid, 1);
@@ -1201,7 +1268,7 @@ function win_fight(array $u, array &$exp, array $c, bool $peaceful, bool $full =
         $exp['hp'] = (int)$exp['max_hp'];
         exp_log($exp, '🗡️ You shake it off: full health.');
     }
-    if (rw_on()) win_fight_after($exp, $c, $peaceful, ['xp' => (int)$xp, 'petals' => $petals, 'drops' => $loot, 'level' => (int)$lvl]);
+    if (rw_on()) win_fight_after($exp, $c, $peaceful, ['xp' => (int)$xp, 'petals' => $petals, 'drops' => $loot, 'level' => (int)$lvl, 'first' => $first]);
     fight_ev(['__merge' => ['xp' => (int)$xp, 'lvl' => $lvl ? (int)$lvl : 0, 'loot' => $loot]]);   // the end scene shows these
     $exp['encounter'] = null;
 }

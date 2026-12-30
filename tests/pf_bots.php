@@ -7,6 +7,7 @@
 //   env V1='{"firex":0}' = pfb_v1_cfg overrides for every fight (a rule off, a number changed)
 //   php tests/pf_bots.php edge      the edge cases (empty deck, tiny and huge boards, level mismatch +/-8, every size and ability, aim re-roll): exit 1 on any broken invariant
 //   php tests/pf_bots.php r5 [expected,starter] [greedy,newbie] [levels] [sizes] [fights=60]   the rework's table: roster creatures and guardians against the targets of its design
+//   php tests/pf_bots.php r5check   bosses change as announced;   php tests/pf_bots.php r5soft [fights=2000]   no dead hand, no stuck fight (decks also: worn = with what the gnome wears, two = two strong pieces and guard)
 //   php tests/pf_bots.php agg < json lines of several shards   the report: win rate and turns by bot, build, size and offset, plus the creatures furthest from the target
 // The bots mirror a kind of player, not a solver: random (any legal placement), greedy (most damage and charm this turn), defensive (guard and health first), charm (only the charm bar),
 // newbie (the chain bot that plays a random move 30% of the time and never flips), plus the tuner's chain (always the longest chain) and look (best state after the whole round).
@@ -188,6 +189,8 @@ const PB5_DECK = [
     50 => 'swing.2 jab.2 pierce.2 smash.2 c:tree.3 t:axe.3 thorn.2 pal:Samara:hurt:body.2 offer.2 hum.2 bond.2 t:staff.3 r:NA.2 brace.2 c:nut.2 k:garden.2',
     75 => 'swing.2 jab.2 pierce.2 smash.2 g:almond.3 c:tree.3 t:axe.4 t:till.2 thorn.2 pal:Samara:hurt:body.2 offer.2 k:decor.2 brace.2 bond.2 t:staff.3 r:NA.2',
     100 => 'swing.2 pierce.2 smash.2 g:walnut.2 g:macadamia.3 t:axe.4 c:tree.3 k:garden.2 thorn.2 pal:Samara:hurt:body.2 offer.2 k:decor.2 g:vanilla.2 t:staff.3 r:NA.2 brace.2'];
+/** What a gnome wears by a level (three slots): the last pieces of the expected deck make room for them (deck 'worn'). Worn at rank I to level 24, II to 74, then III. */
+const PB5_WORN = [1 => 'na-sugarbush-snow-boots', 10 => 'na-sugarbush-snow-boots na-prairie-stitch-boots', 25 => 'na-prairie-stitch-boots na-loon-down-slippers na-lakeland-snowshoe'];
 /** Win % and health lost % aimed for: [deck, bot, size] => [win lo, win hi, lost lo, lost hi]; null = not asked. */
 const PB5_AIM = [
     'expected greedy small' => [98, 100, 20, 40], 'expected greedy medium' => [96, 100, 35, 50], 'expected greedy large' => [88, 100, 45, 60], 'expected greedy boss' => [60, 78, 70, 85],
@@ -205,11 +208,23 @@ function pb5_player(string $deck, int $lv): array
         if (str_starts_with($x, 'pal:')) { [, $n, $t, $r] = explode(':', $q[1]); $o = ['n' => $n, 't' => $t, 'v' => 5 + intdiv($lv, 25), 'r' => $r, 'tag' => 'pal', 'src' => 'pal', 'rank' => $rank]; $key = 'pal:' . $n; }
         else { $p = pfd_piece($q[1]); $o = ['rank' => $rank] + array_intersect_key($p, array_flip(['n', 't', 'v', 'r', 'tag', 'src', 'col', 'up', 'mod', 'cnt'])); $key = $p['k']; }
         $t = pf_make_tile($key, $st, 0, $o);
-        if ($lv >= 25 && $deck === 'expected' && $up < 4 && $t['t'] === 'hurt' && empty($t['m'])) $t['m'] = ['leech', 'finisher'][$up++ % 2];   // a few upgrades by then
+        if ($lv >= 25 && $deck !== 'starter' && $up < 4 && $t['t'] === 'hurt' && empty($t['m'])) $t['m'] = ['leech', 'finisher'][$up++ % 2];   // a few upgrades by then
         $out[] = $t;
     }
+    if ($deck === 'worn') { $w = pb5_worn($lv, $st); array_splice($out, -count($w), count($w), $w); }
+    if ($deck === 'two') $out = array_merge(array_slice(array_values(array_filter($out, fn($t) => $t['t'] === 'hurt')), 0, 2), array_fill(0, PFD_KIT_MIN - 2, pf_make_tile('brace', $st, 0, ['rank' => 2] + array_intersect_key(pfd_piece('brace'), array_flip(['n', 't', 'v', 'r', 'tag', 'src', 'col'])))));   // two strong Hurt pieces and nothing but guard: must not beat a real deck
     $max = (defined('PB5_HP') ? PB5_HP : 30) + 3 * $lv + 5 * $m;
     return ['hp' => $max, 'max_hp' => $max, 'stats' => $st, 'deck' => $out, 'luck' => $m];
+}
+
+/** The tiles of what the gnome wears at this level (PB5_WORN), with their effects. */
+function pb5_worn(int $lv, array $st): array
+{
+    require_once __DIR__ . '/../game/includes/wearables.php';
+    $k = 1; foreach (PB5_WORN as $at => $_) if ($at <= $lv) $k = $at;
+    $r = $lv >= 75 ? 3 : ($lv >= 25 ? 2 : 1); $e = [];
+    foreach (wear_pieces(array_fill_keys(array_map(fn($s) => wear_slug($s, 'a', $r), explode(' ', PB5_WORN[$k])), 1)) as $p) $e[] = ['tool' => '', 'life' => 0] + $p;
+    return pfd_tiles($e, $st);
 }
 
 /** The creatures for a cell of the table: the guardian whose level it is, else the 6 of that size nearest in level, all brought to level $lv. */
@@ -242,7 +257,7 @@ function pb5_fight(array $c, int $lv, string $deck, string $bot, int $seed, ?cal
     foreach ($s['me']['hand'] as $i => $t) if ($t['t'] === 'hurt' && $t['v'] > $s['me']['hand'][$bi]['v']) $bi = $i;
     pfb_start($s, $bi, ['L', 'R', 'T', 'B'][$seed % 4]);
     for ($t = 0; !$s['over'] && $t < 40; $t++) {
-        $pl = tv_places($s); $a = $bot === 'newbie' && $pl && mt_rand(0, 99) < 30 ? $pl[mt_rand(0, count($pl) - 1)] : pb5_greedy($s, $pl, $d);
+        $pl = tv_places($s); $a = $pl && ($bot === 'random' || $bot === 'newbie' && mt_rand(0, 99) < 30) ? $pl[mt_rand(0, count($pl) - 1)] : pb5_greedy($s, $pl, $d);
         $r = tv_act($s, $a); if ($r['err']) $r = pfb_pass($s, $s['turn']);
         if ($r['err']) break;
         if ($watch) $watch($s, $r['ev']);
@@ -264,6 +279,33 @@ function pb5_table(array $av): void
             printf("%-8s %-6s %-6s L%-3d win %3.0f  lost %3.0f  rounds %4.1f  %s\n", $deck, $bot, $size, $lv, $w, $h, $t / $n, $off);
         }
     }
+}
+
+/**
+ * php tests/pf_bots.php r5soft [fights=2000]: no hand is ever dead. Fights of every size, level, deck and bot; after every turn the hand is looked at:
+ * it holds two pieces that lower Temper, one of them fits, a pass is allowed, and the fight ends before the turn cap.
+ */
+function pb5_soft(int $n): int
+{
+    pb5_on(); $c = ['fights' => 0, 'hands' => 0, 'nothing fits' => 0, 'under two' => 0, 'none fits' => 0, 'pass refused' => 0, 'stuck' => 0, 'capped' => 0, 'smooth' => 0];
+    $sizes = ['small' => [1, 5, 15, 40, 80], 'medium' => [3, 10, 30, 60, 100], 'large' => [8, 20, 50, 75, 100], 'boss' => [20, 40, 60, 80, 100]];
+    for ($i = 0; $i < $n; $i++) {
+        $size = array_keys($sizes)[$i % 10 < 5 ? 0 : ($i % 10 < 8 ? 1 : ($i % 10 < 9 ? 2 : 3))]; $lv = $sizes[$size][intdiv($i, 10) % 5]; $foes = pb5_foes($size, $lv); $last = null;
+        pb5_fight($foes[$i % count($foes)], $lv, ['starter', 'expected', 'worn'][$i % 3], $i % 4 ? 'newbie' : 'random', 9000 + 17 * $i, function (array $s) use (&$c, &$last) {
+            $last = $s; if ($s['over']) return;
+            $t = array_filter($s['me']['hand'], fn($t) => in_array($t['t'], PFB_TEMPER_T, true)); $c['hands']++;
+            if (count($t) < PFB_DEAL_MIN) $c['under two']++;
+            if (!tv_places($s)) $c['nothing fits']++;
+            if (!array_filter(array_keys($t), fn($k) => pfb_fits_any($s, $k))) $c['none fits']++;
+            if (isset($s['me']['smooth'])) $c['smooth']++;
+            $w = $s; if (pfb_pass($w, $w['turn'])['err']) $c['pass refused']++;
+        });
+        $c['fights']++; if (!$last || !$last['over']) $c['stuck']++; elseif ($last['over'] === 'stall') $c['capped']++;
+    }
+    foreach ($c as $k => $v) echo "$k $v\n";
+    $bad = $c['nothing fits'] + $c['under two'] + $c['none fits'] + $c['pass refused'] + $c['stuck'];
+    echo $bad ? "FAIL $bad dead hands or stuck fights\n" : "ok   no dead hand and no stuck fight\n";
+    return $bad ? 1 : 0;
 }
 
 /** php tests/pf_bots.php r5check: the five guardians change as announced (one whole turn between the word and the change), area attacks never land two rounds in a row. */
@@ -299,6 +341,7 @@ if (PHP_SAPI !== 'cli' || !isset($argv) || realpath($argv[0]) !== __FILE__) retu
 if (($argv[1] ?? '') === 'edge') exit(pb_edge());
 if (($argv[1] ?? '') === 'r5') { pb5_table($argv); return; }
 if (($argv[1] ?? '') === 'r5check') exit(pb5_check());
+if (($argv[1] ?? '') === 'r5soft') exit(pb5_soft((int)($argv[2] ?? 2000)));
 if (($argv[1] ?? '') === 'agg') { pb_report(); return; }
 $bots = ($argv[1] ?? 'all') === 'all' ? PB_BOTS : array_values(array_intersect(explode(',', $argv[1]), PB_BOTS));
 $offs = array_map('intval', explode(',', $argv[2] ?? '0')); $seeds = max(1, (int)($argv[3] ?? 1));

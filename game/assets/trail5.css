@@ -65,6 +65,17 @@
 :root .tr5 .tr5-card .rr-sub { font-size: 13px; color: #6b4a2a; }
 @keyframes tr5pop { 0% { transform: scale(.2) rotate(-20deg); } }
 
+/* small fry in the way: Shoo or Fight (fight_shoo_html in includes/adventure.php) */
+.tr5-card .shoocard { display: flex; align-items: center; gap: 14px; }
+.tr5-card .shoo-pic { flex: none; display: grid; place-items: center; width: 104px; height: 104px; border-radius: 50%; background: radial-gradient(#fffaf0 30%, #e3cc93 72%, #e3cc9300 74%); animation: tr5shoo 2.2s ease-in-out infinite; }
+.tr5 .tr5-card .shoo-pic img { width: 84px; height: 84px; margin: 0; object-fit: contain; image-rendering: pixelated; }
+.tr5-card .shoo-pic .bigfoe { font-size: 52px; }
+.tr5-card .shoocard h3 { font-size: 18px; }
+.tr5-card .shoocard p { font-size: 14px; line-height: 1.35; color: #5b3d20; }
+@keyframes tr5shoo { 50% { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .tr5-card .shoo-pic { animation: none; } }
+@media (orientation: landscape) { .tr5-card .shoocard + .choicelist .choice { min-height: 56px; } .tr5-card .shoocard + .choicelist .choice-title { font-size: 16px; } }
+
 /* the buttons */
 .tr5-main { margin: 0; display: block; }
 .tr5-main form { width: 100%; }

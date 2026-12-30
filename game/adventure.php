@@ -73,6 +73,8 @@ if (is_post()) {
         road_bind($u, $exp);   // v1.9.3: the recent-picks memory, read after the lock above and written (road_flush) before the commit below
         $enc = $exp['encounter'] ? json_decode((string)$exp['encounter'], true) : null;
         if ($enc && $enc['type'] === 'creature' && pfight_on($u)) {   // puzzle combat: only its own actions count (an old attack button from a stale page does nothing)
+            if ($do === 'shoo') fight_shoo($u, $exp);   // small fry: off it goes, or let us fight
+            if ($do === 'stand') fight_stand($u, $exp);
             if ($do === 'pfb_preview') pfight_preview_out($u, $exp);   // read only; answers JSON and exits
             if ($do === 'pfb_cells') pfight_cells_out($u, $exp);   // read only: the numbers for each lit spot
             if ($do === 'pfb_flip' && ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'pfflip') pfight_flip_out($u, $exp);   // 2.6.75: the flip without a page load (saves, answers JSON and exits)
@@ -223,6 +225,7 @@ if (($last['kind'] ?? 'walk') === 'walk' && ($qr = q_one('SELECT * FROM routes W
 $log = json_decode((string)$last['log'], true) ?: [];
 road_bind($u, $last);   // v1.9.3: read-only on a page view (road_flush is never called here), so the line above the button is the one the next step will log
 $enc = $exp && $exp['encounter'] ? json_decode((string)$exp['encounter'], true) : null;
+$small = $enc && fight_can_shoo($u, $exp, $enc);   // five levels or more under the gnome: a card on the walk with Shoo and Fight, not a fight
 $gc = gnome_combat($u, true);
 $L = LANDSCAPES[$scene['land']] ?? ['🌱', 'Wilds', ''];
 $dmScene = ($exp && dm_on()) ? dm_scene($exp) : null;   // v2.0.6: a delve or lair that has a map (the list still works for it)
@@ -246,6 +249,7 @@ function act_choice(string $do, string $icon, string $title, string $sub = '', $
 /** What stands in front of the gnome that is no fight: the question (a choice, a meeting, a problem) and its answers. */
 function road_answers_html(array $u, array $exp, array $enc): string
 {
+    if ($enc['type'] === 'creature') return fight_shoo_html($u, $enc, 'act_choice');
     ob_start(); ?>
   <?php if ($enc['type'] === 'choice'):
     $ch = road_event_get($enc) ?? road_events()['ev'][array_key_first(road_events()['ev'])];
@@ -388,7 +392,7 @@ $wanderView = null;
 if ($exp && ($exp['kind'] ?? '') === 'explore' && ($snap = trail_snapshot($u))) $wanderView = trail_snapshot_view($u, $snap, $exp);
 if ($wanderView && !$enc) $wanderView = null;   // 2.9.88: wandering off from the middle of a route shows the wander scroll like any other wander; the Trail map behind is only for something in front of you (a fight, a choice)
 if ($pfRes !== '') { if (($trailSc || $wanderView || ($exp && ($exp['kind'] ?? '') === 'explore')) && pfight_stage_on($u)) $pfStageRes = $pfRes; else echo $pfRes; }   // pfight_stage: on a Trail map, behind a wander off the Trail, or off the road with no map, the card of a fight that was run from is shown over the map's place (below), not above it
-if (rw_on() && $exp && ($exp['kind'] ?? '') === 'explore' && $enc && ($enc['type'] ?? '') !== 'creature') {   // the rework: something asks off the path: the scroll left, the question and its answers right
+if (rw_on() && $exp && ($exp['kind'] ?? '') === 'explore' && $enc && ($small || ($enc['type'] ?? '') !== 'creature')) {   // the rework: something asks off the path: the scroll left, the question and its answers right
     require_once __DIR__ . '/includes/wander_scroll.php';
     if ($pfStageRes !== '') echo '<dialog class="picker hubpop trailpop pfdlg pfst" open aria-label="Fight result"><div class="pickbox"><div class="hubcard trailui pfst-res">' . $pfStageRes . '<p class="actrow pfst-act"><button type="button" class="btn primary" data-pfst-dismiss>Back to the map</button></p></div></div></dialog>';
     echo '<div class="tr5 tr5-wander asking"><div class="tr5-map">' . wander_scroll_html($u, $exp, ['mini' => true]) . '</div><section class="tr5-side"><header class="tr5-sign"><h1><small>Off the path by</small> ' . e((string)$from['name']) . '</h1></header>'
@@ -449,7 +453,7 @@ if (($last['kind'] ?? '') === 'explore' && !$wanderView && !$enc && ($exp || ($l
     page_footer();
     exit;
 }
-if (rw_on() && $trailSc && ($enc['type'] ?? '') !== 'creature') {   // the rework's walk: map left, question above answers right
+if (rw_on() && $trailSc && ($small || ($enc['type'] ?? '') !== 'creature')) {   // the rework's walk: map left, question above answers right
     if ($pfStageRes !== '') echo '<dialog class="picker hubpop trailpop pfdlg pfst" open aria-label="Fight result"><div class="pickbox"><div class="hubcard trailui pfst-res">' . $pfStageRes . '<p class="actrow pfst-act"><button type="button" class="btn primary" data-pfst-dismiss>Back to the map</button></p></div></div></dialog>';
     echo trail5_html($u, $exp, $trailSc, $log, $enc ? road_answers_html($u, $exp, $enc) : '');
     page_footer();
