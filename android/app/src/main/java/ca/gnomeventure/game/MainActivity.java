@@ -15,9 +15,12 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.DocumentsContract;
 import android.util.Log;
+import android.view.DisplayCutout;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
@@ -76,13 +79,19 @@ public class MainActivity extends Activity {
         saves = new Saves(server);
         root = new FrameLayout(this);
         root.setBackgroundColor(getColor(R.color.bark));
-        root.setOnApplyWindowInsetsListener((v, in) -> {   // keep the game clear of the status bar, camera hole, gesture bar and keyboard
+        WindowManager.LayoutParams lp = getWindow().getAttributes();   // the window reaches under the camera hole on either short side; the padding below keeps the game out of it
+        lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+        getWindow().setAttributes(lp);
+        root.setOnApplyWindowInsetsListener((v, in) -> {   // full screen: only the camera hole and the keyboard take room; bars swiped in lie over the game for a moment
             if (Build.VERSION.SDK_INT >= 30) {
-                android.graphics.Insets i = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                android.graphics.Insets i = in.getInsets(WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
                 v.setPadding(i.left, i.top, i.right, i.bottom);
                 return WindowInsets.CONSUMED;
             }
-            v.setPadding(in.getSystemWindowInsetLeft(), in.getSystemWindowInsetTop(), in.getSystemWindowInsetRight(), in.getSystemWindowInsetBottom());
+            DisplayCutout c = in.getDisplayCutout();
+            int low = in.getSystemWindowInsetBottom();   // before Android 11 the keyboard and the button bar share this number: more than the bar's own height is the keyboard
+            v.setPadding(c == null ? 0 : c.getSafeInsetLeft(), c == null ? 0 : c.getSafeInsetTop(), c == null ? 0 : c.getSafeInsetRight(),
+                    low > in.getStableInsetBottom() ? low : c == null ? 0 : c.getSafeInsetBottom());
             return in.consumeSystemWindowInsets();
         });
         note = new TextView(this);
@@ -92,6 +101,7 @@ public class MainActivity extends Activity {
         note.setPadding(48, 48, 48, 48);
         note.setTextIsSelectable(true);
         setContentView(root);
+        fullScreen();
         makeWeb();
         shortcuts();
         begin();
@@ -166,6 +176,25 @@ public class MainActivity extends Activity {
             forget = true;   // back must not lead into the page before
             cm.setCookie(GameServer.base(), "gvapp=" + GameServer.token() + "; Path=/; HttpOnly; SameSite=Strict", ok -> web.loadUrl(GameServer.base() + "/app-enter"));
         });
+    }
+
+    /** Hide the status bar and the navigation bar; a swipe from the edge brings them back for a moment. */
+    private void fullScreen() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            getWindow().setDecorFitsSystemWindows(false);
+            WindowInsetsController c = getWindow().getInsetsController();   // there once the content view is set
+            if (c == null) return;
+            c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            c.hide(WindowInsets.Type.systemBars());
+            return;
+        }
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+    }
+
+    @Override public void onWindowFocusChanged(boolean has) {   // a dialog, the keyboard, a call or the recent apps bring the bars back
+        super.onWindowFocusChanged(has);
+        if (has) fullScreen();
     }
 
     @Override protected void onResume() {
