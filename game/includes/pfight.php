@@ -301,6 +301,10 @@ function pf_player_deck(array $stats, string $calling = '', int $tier = 1, array
 function pf_unlocks(int $level): array
 {
     $out = [];
+    if (pf5() && function_exists('level_has')) {   // rework: the gate table (levels.php) says when; a starter piece has no gate
+        foreach (array_keys(pf_tiles()) as $k) if (!in_array($k, [...PF_BASE_KEYS, ...PF_CALLING_TILE, 'breather'], true) && level_has(['level' => $level], 'knack:' . $k)) $out[] = $k;
+        return $out;
+    }
     foreach ([['soothe', 4], ['jab', 5], ['brace', 6], ['hum', 6], ['pluck', 7], ['pierce', 8], ['roll', 9], ['taunt', 10], ['lull', 10], ['trip', 11], ['offer', 12], ['thornhide', 12],
               ['sting', 13], ['bond', 13], ['bash', 14], ['mending', 15], ['smash', 16]] as [$k, $lv]) if ($level >= $lv) $out[] = $k;
     return $out;

@@ -36,7 +36,7 @@ chk('an old row not seen again keeps pd NULL', q_val("SELECT pd FROM pf_codex WH
 $h = pfcx_html($u, $a);
 chk('met creature sheet shows its piece and hides the description', str_contains($h, 'Test Nip') && str_contains($h, 'Win a fight against it'));
 chk('a seen piece outside the deck is drawn (data-p with its value and the creature tint)', (bool)preg_match('/<li class="cx-pc f-body" aria-label="Test Nip, Hurt 7[^"]*"><span class="cx-art"><i class="cxp" data-p="[^"]*&quot;v&quot;:7,&quot;tint&quot;:' . (crc32($a) % 360) . '/', $h), substr($h, (int)strpos($h, 'Test Nip') - 200, 600));
-$v0 = pfv_foe_v($ovA, (int)$p0['v']);
+$v0 = pfv_foe_v($ovA, $p0);
 chk('a standard deck piece shows the deck value (as on the pre-fight card), not the board number', str_contains($h, 'aria-label="' . htmlspecialchars((string)$p0['n'], ENT_QUOTES) . ', ' . PFV_TYPE[$p0['t']] . ' ' . $v0), $v0);
 $blanks = substr_count($h, '<li class="cx-pc cx-q"'); $deckN = count(array_unique(array_column($deckA, 'n')));
 chk('unseen deck pieces are dashed blanks', $blanks === $deckN - 1, [$blanks, $deckN]);

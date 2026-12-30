@@ -2367,7 +2367,7 @@ function pfb_new(array $me, array $c, int $seed, array $opt = []): array
             $s['me'] += ['wblk' => [], 'wmiss' => [], 'wmend' => [], 'wk1' => 0, 'wmore' => 0]; $s['foe'] += ['wnx' => 0, 'whf' => 0, 'wsk' => 0];
         }
         if (!empty($c['ab']) && pfb_v1r($s, 'abil') === 1) pfb_ab_init($s, $c);   // 2.7.01 abilities (an E id replaces the class rule)
-        if (pfb_v1r($s, 'aoe') === 1 && $s['size'] === 'boss') { $s['aoed'] = PFB_AOE[(string)($c['slug'] ?? '')] ?? PFB_AOE_DEFAULT; $s['aoe'] = null; }   // 2.7.55 boss AOE: its shape, effect, number and name (kept in the state)
+        if (pfb_v1r($s, 'aoe') === 1 && $s['size'] === 'boss') { $s['aoed'] = $c['aoe'] ?? PFB_AOE[(string)($c['slug'] ?? '')] ?? PFB_AOE_DEFAULT; $s['aoe'] = null; }   // 2.7.55 boss AOE: its shape, effect, number and name (kept in the state)
         if (pfb_v1r($s, 'style') === 1 && !empty($c['ai']) && isset(PFB_AI[(string)$c['ai']])) { $s['foe']['aid'] = (string)$c['ai']; if ($ai = pfb_ai_make((string)$c['ai'], (array)($c['aip'] ?? []))) $s['foe']['ai'] = $ai; }   // 2.7.01 play style
     }
     if (!empty($opt['blank'])) {   // variant: a blank wild piece in the centre; both sides put a start piece next to it, hidden (see pfb_start)

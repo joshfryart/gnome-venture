@@ -375,7 +375,7 @@ function pfight_state(array $u, array &$exp, array &$enc, array $c): array
         if ($learn) $exp['hp'] = (int)$exp['max_hp'];
         if ($v1 && $stage < 2) $v1 = pf_stage_cfg($stage);   // 2.7.01 learner rules: the first fights (and they start at full health; pfight_html saves it)
         if ($v1) { require_once __DIR__ . '/pfdeck.php'; $c = pfd_foe_row($c, $first ? '' : pfd_exp_region($exp)); }   // the creature's layered deck: 4 base (class) + region + size extras + 3 unique (the fixed first fight: no region piece)
-        $enc['pf'] = $new(pfight_me($u, $exp, $enc, $first), $c, $first ? pf_first_seed() : random_int(1, 0x7FFFFFFE), ['v1' => $v1, 'blank' => $first || setting('pfight_blank') !== '0', 'can_pluck' => (int)q_val('SELECT COUNT(*) FROM creature_drops WHERE creature_id = ? AND item_id IS NOT NULL', [$c['id']]) > 0]);
+        $enc['pf'] = $new(pfight_me($u, $exp, $enc, $first), $c, $first ? pf_first_seed() : random_int(1, 0x7FFFFFFE), ['v1' => $v1, 'mended' => pf5() && ($c['region'] ?? '') !== '' && mend_region_pct((int)$u['id'], (string)$c['region']) >= 75, 'blank' => $first || setting('pfight_blank') !== '0', 'can_pluck' => (int)q_val('SELECT COUNT(*) FROM creature_drops WHERE creature_id = ? AND item_id IS NOT NULL', [$c['id']]) > 0]);
         if ($learn) $enc['pf']['learn'] = 1;
         if ($first) $enc['pf']['first'] = 1;
         $enc['hp0'] = (int)$exp['hp'];   // 2.7.01: your health when the fight was dealt (a free retry starts there again)
@@ -1301,7 +1301,7 @@ function pfight_offer_choices(array $u, int $rarity): array
     $out = []; $seen = [];
     for ($try = 0; $try < 60 && count($out) < 3; $try++) {
         $roll = random_int(1, 100); $r = $roll <= $weights[0] ? 0 : ($roll <= $weights[0] + $weights[1] ? 1 : 2);
-        $mods = array_keys(array_filter(PF_MODS, fn($m) => $m[3] === $r));
+        $mods = array_keys(array_filter(PF_MODS, fn($m, $k) => $m[3] === $r && !(pf5() && in_array($k, ['swift', 'steady'], true)), ARRAY_FILTER_USE_BOTH));   // rework: Swift and Steady do nothing on the board
         $mod = $mods[random_int(0, count($mods) - 1)];
         $tiles = array_values(array_filter($own, fn($k) => pfight_mod_fits($mod, pf_tiles()[$k]['t']) && ($have[$k] ?? '') !== $mod && ($mod !== 'steady' || (pf_tiles()[$k]['tag'] ?? '') === 'heavy')));
         if (!$tiles) continue;

@@ -476,11 +476,12 @@ function pfv_box_html(array $u, string $tab = 'kit'): string
 
 // ================================================================= 3. the pre-fight screen
 
-/** What a creature piece plays for on the board (the board's per-size factors: pfb_new). */
-function pfv_foe_v(array $c, int $v): int
+/** What a creature piece $p plays for on the board (as pfb_new makes it). */
+function pfv_foe_v(array $c, array $p): int
 {
     $size = (string)($c['size'] ?? 'small');
-    return max(1, (int)pf_round($v * (PFB_V1_FOE_MULT[$size] ?? 1.0) * ($size === 'boss' ? PFB_BOSS_MULT : 1.0) * (PFB_FOE_FIRES > 0 ? PFB_FOE_FIRE_MULT : 1.0)));
+    if (pf5()) return max(1, (int)pf_round(pf_foe_mul($c, $p) * pf_foe_unit($size, max(1, (int)($c['level'] ?? 1)), pf_foe_soft($p))));
+    return max(1, (int)pf_round((int)$p['v'] * (PFB_V1_FOE_MULT[$size] ?? 1.0) * ($size === 'boss' ? PFB_BOSS_MULT : 1.0) * (PFB_FOE_FIRES > 0 ? PFB_FOE_FIRE_MULT : 1.0)));
 }
 
 /** The creature card: picture, class, region, size and board, temper; its pieces by layer (4 base / region / size or boss / 3 unique). */
@@ -493,14 +494,14 @@ function pfv_foe_card(array $c, string $region): string
     $rn = $region !== '' ? (string)(q_val('SELECT gnomish_name FROM regions WHERE code = ?', [$region]) ?: $region) : '';
     $by = []; $cells = ''; $lean = (string)$row['lean'];
     foreach (pfd_foe_pieces($c, $region) as $p) {   // in layer order (a boss plays them in its own order)
-        $by[$p['layer']] = ($by[$p['layer']] ?? 0) + 1; $v = pfv_foe_v($c, (int)$p['v']);
+        $by[$p['layer']] = ($by[$p['layer']] ?? 0) + 1; $v = pfv_foe_v($c, $p);
         $q = ['n' => $p['n'], 't' => $p['t'], 'v' => $v, 'tag' => $p['tag'], 'life' => $p['life'], 'src' => 'creature', 'ik' => (string)($p['ik'] ?? ''), 'e' => pfb_author_edges(['t' => $p['t'], 'r' => $p['r']], (string)$p['col'])];
         $d = (PFV_TYPE[$p['t']] ?? $p['t']) . ' ' . $v . ' · ' . PFD_LAYERS[$p['layer']] . ' · stays ' . PFB_LIFE . ' rounds · plays ×' . PFB_FOE_FIRES . (isset(PFV_FOE_TAG[$p['tag']]) ? '. ' . PFV_FOE_TAG[$p['tag']] : '') . '.';
         $cells .= pfv_pc($q, ['owner' => 'foe', 'cls' => 'L-' . $p['layer'], 'a' => 'info', 'd' => $d, 'x' => ' data-info="pfv-cinfo"']);
     }
     $tally = '';
     foreach (PFD_LAYERS as $L => $name) if (!empty($by[$L])) $tally .= '<span class="L-' . $L . '" data-f="' . $by[$L] . '" title="' . e($name) . ' ' . $by[$L] . '">' . ($by[$L] < 2 ? '+' . $by[$L] : e(explode(' ', $name)[0]) . ' ' . $by[$L]) . '</span>';
-    $charm = $size === 'boss' ? 'cannot be charmed' : (pf_temper($c) === 'gentle' ? 'gentle' : 'wary');
+    $charm = $size === 'boss' && !pf5() ? 'cannot be charmed' : (pf_temper($c) === 'gentle' ? 'gentle' : 'wary');
     return '<div class="foecard"><div class="pic">' . $img . '</div><div class="fx"><h3>' . e((string)$c['name']) . ' <small>lv ' . (int)$c['level'] . '</small></h3>'
         . '<div class="chips small"><span class="chip">' . (PFV_CLASS_ICON[$cl] ?? '🐾') . ' ' . e($cl) . '</span>' . ($rn !== '' ? '<span class="chip">' . e($rn) . '</span>' : '') . '<span class="chip"><i class="szd ' . e($size) . '"></i>' . e($size) . ' · ' . $dims[0] . '×' . $dims[1] . '</span><span class="chip">' . $charm . '</span><span class="chip">leans ' . e($lean) . '</span></div></div></div>'
         . (($kr = PFB_KIND_TEXT[pfb_kind_of(['class' => $cl], $size)] ?? null) && !empty(pfb_v1_cfg($size, [], max(1, (int)($c['level'] ?? 1)))['kinds']) ? '<p class="foerule"><b>' . e($kr[0]) . ':</b> ' . e($kr[1]) . '</p>' : '')   // 2.6.98: the class rule, when the fight will use it
@@ -522,14 +523,14 @@ function pfv_foe_parts(array $c, string $region): array
     $rn = $region !== '' ? (string)(q_val('SELECT gnomish_name FROM regions WHERE code = ?', [$region]) ?: $region) : '';
     $by = []; $cells = ''; $lean = (string)$row['lean'];
     foreach (pfd_foe_pieces($c, $region) as $p) {
-        $by[$p['layer']] = ($by[$p['layer']] ?? 0) + 1; $v = pfv_foe_v($c, (int)$p['v']);
+        $by[$p['layer']] = ($by[$p['layer']] ?? 0) + 1; $v = pfv_foe_v($c, $p);
         $q = ['n' => $p['n'], 't' => $p['t'], 'v' => $v, 'tag' => $p['tag'], 'life' => $p['life'], 'src' => 'creature', 'ik' => (string)($p['ik'] ?? ''), 'e' => pfb_author_edges(['t' => $p['t'], 'r' => $p['r']], (string)$p['col'])];
         $d = (PFV_TYPE[$p['t']] ?? $p['t']) . ' ' . $v . ' · ' . PFD_LAYERS[$p['layer']] . ' · stays ' . PFB_LIFE . ' rounds · plays ×' . PFB_FOE_FIRES . (isset(PFV_FOE_TAG[$p['tag']]) ? '. ' . PFV_FOE_TAG[$p['tag']] : '') . '.';
         $cells .= pfv_pc($q, ['owner' => 'foe', 'cls' => 'L-' . $p['layer'], 'a' => 'info', 'd' => $d, 'x' => ' data-info="pfv-cinfo"']);
     }
     $tally = '';
     foreach (PFD_LAYERS as $L => $name) if (!empty($by[$L])) $tally .= '<span class="L-' . $L . '" data-f="' . $by[$L] . '" title="' . e($name) . ' ' . $by[$L] . '">' . ($by[$L] < 2 ? '+' . $by[$L] : e(explode(' ', $name)[0]) . ' ' . $by[$L]) . '</span>';
-    $charm = $size === 'boss' ? 'cannot be charmed' : (pf_temper($c) === 'gentle' ? 'gentle' : 'wary');
+    $charm = $size === 'boss' && !pf5() ? 'cannot be charmed' : (pf_temper($c) === 'gentle' ? 'gentle' : 'wary');
     $chips = '<span class="chip">' . (PFV_CLASS_ICON[$cl] ?? '🐾') . ' ' . e($cl) . '</span>' . ($rn !== '' ? '<span class="chip">' . e($rn) . '</span>' : '') . '<span class="chip"><i class="szd ' . e($size) . '"></i>' . e($size) . ' · ' . $dims[0] . '×' . $dims[1] . '</span><span class="chip">' . $charm . '</span><span class="chip">leans ' . e($lean) . '</span>';
     $kr = PFB_KIND_TEXT[pfb_kind_of(['class' => $cl], $size)] ?? null;
     $rule = ($kr && !empty(pfb_v1_cfg($size, [], max(1, (int)($c['level'] ?? 1)))['kinds'])) ? '<p class="foerule"><b>' . e($kr[0]) . ':</b> ' . e($kr[1]) . '</p>' : '';
