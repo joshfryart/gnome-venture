@@ -214,7 +214,10 @@ public class MainActivity extends Activity {
 
     @SuppressWarnings("deprecation")
     @Override public void onBackPressed() {
-        if (web.canGoBack()) web.goBack(); else moveTaskToBack(true);
+        web.evaluateJavascript("!!(window.gvBack&&gvBack())", shut -> {   // first what is open on the page: a card, a menu, the fight's own menu
+            if ("true".equals(shut) || web == null) return;
+            if (web.canGoBack()) web.goBack(); else moveTaskToBack(true);
+        });
     }
 
     @Override protected void onDestroy() {

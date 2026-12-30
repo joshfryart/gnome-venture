@@ -51,6 +51,42 @@ window.addEventListener('submit', function (ev) {
   f.setAttribute('data-sent', String(Date.now()));
 });
 
+/* Fast taps: a page or a card that comes up under a finger that is still tapping must not take that tap (Walk on, Walk on: a creature steps out and the second tap shoos it).
+   Only a different button at the very same spot within half a second is held back; the same button, and another place, always work. */
+(function () {
+  var K = 'gvtap', last = null, D = document;
+  try { last = JSON.parse(sessionStorage.getItem(K)); sessionStorage.removeItem(K); } catch (e) { /* no store: only this page counts */ }
+  function hit(ev) { return ev.target && ev.target.closest ? ev.target.closest('a,button,summary,label,input') : null; }
+  function words(b) { return b ? b.textContent.replace(/[\d\s]+/g, '') : ''; }   // Water 6, Water 5: the same button
+  D.addEventListener('click', function (ev) {
+    if (!ev.isTrusted || !ev.detail) return;   // a script or the keyboard
+    var b = hit(ev), t = Date.now();
+    if (b && b.closest('#pfight, #g5')) { last = null; return; }   // the puzzle table and the garden count their own taps
+    if (last && b && b !== last.b && words(b) !== last.w && t - last.t < 500 && Math.abs(ev.clientX - last.x) < 24 && Math.abs(ev.clientY - last.y) < 24) {
+      ev.preventDefault(); ev.stopImmediatePropagation(); last.t = t; return;
+    }
+    last = { b: b, w: words(b), t: t, x: ev.clientX, y: ev.clientY };
+  }, true);
+  window.addEventListener('pagehide', function () { try { if (last) sessionStorage.setItem(K, JSON.stringify({ w: last.w, t: last.t, x: last.x, y: last.y })); } catch (e) { /* as above */ } });
+})();
+
+/* The phone's Back button (MainActivity asks this first): true = something was open on this page and Back put it away; false = Back goes a page back. */
+window.gvBack = function () {
+  var table = document.querySelector('#pfight.pf-flat'), st = table && window.PFFlat && window.PFFlat.state();
+  if (st && st.busy) return true;   // a turn is playing
+  var tops = document.querySelectorAll('dialog:modal'), top = tops[tops.length - 1];
+  var open = [].filter.call((top || document).querySelectorAll('button[aria-label^="Close"],a[aria-label^="Close"]'), function (x) {
+    var r = x.getBoundingClientRect(), on = r.width && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return on && x.contains(on);
+  });
+  if (open.length) { open[open.length - 1].click(); return true; }
+  if (top && !(table && top.contains(table))) { if (top.dispatchEvent(new Event('cancel', { cancelable: true }))) top.close(); return true; }
+  var tray = function () { return !top && document.querySelector('.dockroot [aria-expanded="true"]'); };   // a menu of the rail or the dock; the strip that is pinned open stays
+  if (tray()) { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); if (!tray()) return true; }
+  if (st && st.D && !st.D.over) { table.querySelector('[data-act="menu"]').click(); return true; }   // the fight waits; its menu has the way out
+  return false;
+};
+
 /* Helpers the small game scripts share (memory, mushroom, worms, marrow, race). Non-deferred, so window.gvFx exists before any of them run. */
 window.gvFx = {
   rmq: window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false },

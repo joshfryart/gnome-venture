@@ -541,6 +541,7 @@
     if ((R.wear || []).length) o.push(row('wear', '', R.wear.map(w => w.broke ? '<b class="bad">' + esc(w.name) + ' is worn out</b>' : esc(w.name) + ': ' + w.left + ' left').join(' · ')));
     return o.join('');
   }
+  let resAt = 0;   // when the card came up: a finger that was still skipping the show must not press its button
   function result() {
     closeSheet(); if (offered) store.set('pfv2x', '1'); const f = D.foe, R = D.result || {}, k = D.over, win = k === 'charmed' || k === 'seen_off', B = R.bar;
     const T = { charmed: ['Calmed', 'The ' + f.name + ' settles down. You two are fine now.'], seen_off: ['Seen off', 'The ' + f.name + ' has had enough and trots off.'], defeat: ['Worn out', D.learn ? 'The ' + f.name + ' wins this one and wanders off. You feel yourself again.' : 'You need a sit down. You wake up back where you set out, a bit sore, with all your things.'], stall: ['It wandered off', 'Nobody won. The ' + f.name + ' got bored first.'] }[k] || ['Over', ''];
@@ -548,7 +549,7 @@
     const go = win ? 'Walk on' : k === 'defeat' && !D.learn ? 'Go and rest' : 'Walk on';
     const s = el('div', 'pff-sheet res ' + (k === 'charmed' ? 'calm' : win ? 'win' : 'lose'), '<div class="pff-card" role="dialog" aria-modal="true" aria-label="' + T[0] + '"><div class="pic">' + (win ? '<i class="rays" aria-hidden="true"></i>' : '') + '<span class="cr">' + (f.img ? '<img src="' + esc(f.img) + '" alt="">' : '<span class="noart">' + (f.icon || '🐾') + '</span>') + '</span><h2>' + T[0] + (win ? '!' : '') + '</h2></div><div class="bd">' + (R.level ? '' : '<p>' + esc(T[1]) + '</p>') + (!win && D.recap ? '<p class="why">' + esc(D.recap.replace('the environment', 'the sky').replace('a Thornburst', 'Thorns')) + '</p>' : '') + xp + (win ? '<ul class="gain">' + gains(R) + '</ul>' : '')
       + '<div class="acts' + (D.retry ? ' two' : '') + '">' + (D.retry ? '<button type="button" class="pff-b" data-act="collect">' + go + '</button><button type="button" class="pff-go ready" data-act="retry"><b>Try again</b></button>' : '<button type="button" class="pff-go ready" data-act="collect"><b>' + go + '</b></button>') + '</div></div></div>');
-    s.id = 'pff-sheet'; root.appendChild(s); s.querySelectorAll('[data-np]').forEach(n => { const p = R.piece[+n.dataset.np]; if (p.e) n.appendChild(pieceEl(p, 34)); });
+    s.id = 'pff-sheet'; root.appendChild(s); resAt = Date.now(); s.querySelectorAll('[data-np]').forEach(n => { const p = R.piece[+n.dataset.np]; if (p.e) n.appendChild(pieceEl(p, 34)); });
     const card = s.firstChild; anim(card, [{ transform: 'translateY(40px) scale(.92)', opacity: 0 }, { transform: 'translateY(-4px) scale(1.02)', opacity: 1, offset: .7 }, { transform: 'none' }], { duration: 380, easing: 'ease-out' });
     if (win) { anim(s.querySelector('.cr'), [{ transform: 'scale(.5)' }, { transform: 'scale(1.14)', offset: .6 }, { transform: 'none' }], { duration: 520, delay: 160, easing: 'ease-out', fill: 'backwards' }); setTimeout(() => { if (s.isConnected) { const m = mid(s.querySelector('.cr')); confetti(s, m.x, m.y, k === 'charmed', 26); } }, 320); }
     if (B) fillXp(s, B, R.level);
@@ -577,6 +578,7 @@
   function tap(ev) {
     const b = ev.target.closest('[data-act]'), h = ev.target.closest('.pff-h'), l = ev.target.closest('.lit'), pc = ev.target.closest('.pff-pcs .pp');
     if (ev.target.id === 'pff-sheet' && !ev.target.classList.contains('res')) return closeSheet();
+    if (D.over && Date.now() - resAt < 500) return;
     if (busy) { if (b && b.dataset.act === 'speed') ACT.speed(); else skipNow(); return; }
     if (b) { if (ACT[b.dataset.act]) ACT[b.dataset.act](); return; }
     if (h) return dragged ? undefined : pick(+h.dataset.i);
@@ -609,7 +611,8 @@
     r.addEventListener('click', tap); r.addEventListener('pointerdown', down); r.addEventListener('pointermove', move); r.addEventListener('pointerup', up); r.addEventListener('pointercancel', up);
     loadArt().then(() => {
       if (!r.isConnected) return; shape(); draw(true); r.classList.add('ready'); if (D.over) result();
-      if (window.ResizeObserver) new ResizeObserver(() => { if (root === r && r.isConnected && !busy && shape()) draw(); }).observe(r);
+      if (window.ResizeObserver) new ResizeObserver(turned).observe(r);
+      function turned() { if (root !== r || !r.isConnected) return; if (busy) { if (last !== r.clientWidth + 'x' + r.clientHeight) skipNow(); return void setTimeout(turned, 200); } if (shape()) draw(); }   // turned while a turn plays: the rest of the turn is cut short
     });
   }
   let last = '';
