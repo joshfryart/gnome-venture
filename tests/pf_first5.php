@@ -35,7 +35,7 @@ for ($t = 1; $t <= 3; $t++) {
     ok("turn $t: few words", str_word_count($g['text']) <= 14 && str_word_count($g['put']) <= 8, $g['text'] . ' / ' . $g['put']);
     $do($exp, 'pfb_play', ['moves' => '0,' . implode(',', $g['cell'])]); $hits[] = $hp - $view($exp)['me']['hp'];
     $fell = $was - $view($exp)['foe']['temper'][0];
-    if ($d['hand'][0]['type'] !== 'guard') ok("turn $t: the lit cell says how far its Temper drops", $fell > 0 && $cp['off'] === $fell && $lit['v'] === $fell, "$fell {$cp['off']} {$lit['v']}");
+    if ($d['hand'][0]['t'] !== 'guard') ok("turn $t: the lit cell says how far its Temper drops", $fell > 0 && $cp['off'] === $fell && $lit['v'] === $fell, "$fell {$cp['off']} {$lit['v']}");
     ok("turn $t: what the page promised is what happened", $a['me'] === -end($hits), $a['me'] . ' ' . end($hits));
 }
 ok('turn 2 links two pieces', $links === [1, 2, 1], json_encode($links));
