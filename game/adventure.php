@@ -274,7 +274,8 @@ function road_answers_html(array $u, array $exp, array $enc): string
           if ($pp[0] === 'take' && isset($pp[1])) {
               $need = max(1, (int)($pp[2] ?? 1));
               $haveN = (int)q_val('SELECT COALESCE(SUM(ui.qty), 0) FROM user_items ui JOIN items it ON it.id = ui.item_id WHERE ui.user_id = ? AND it.slug = ?', [(int)$u['id'], $pp[1]]);
-              $sub .= ($sub !== '' && !rw_on() ? ' · ' : '') . 'give ' . $need . ' × ' . (string)(q_val('SELECT name FROM items WHERE slug = ?', [$pp[1]]) ?: $pp[1]) . ' (you have ' . $haveN . ')';
+              if (rw_on()) $sub .= ($sub !== '' ? ' · ' : '') . 'you have ' . $haveN;   // the label already says what it wants
+              else $sub .= ($sub !== '' ? ' · ' : '') . 'give ' . $need . ' × ' . (string)(q_val('SELECT name FROM items WHERE slug = ?', [$pp[1]]) ?: $pp[1]) . ' (you have ' . $haveN . ')';
               if ($haveN < $need) $off = ' disabled';
           }
       } ?>
