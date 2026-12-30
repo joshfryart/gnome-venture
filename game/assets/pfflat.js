@@ -189,6 +189,7 @@
     z('foe').querySelector('.fg').innerHTML = guard > 0 ? ico('guard') + guard : '';
     const n = l.parentNode, cs = [...n.querySelectorAll('.chip:not(.more)')]; let more = n.querySelector('.more'), cut = more ? +more.dataset.n : 0;   // one line of chips: what does not fit is behind the tap
     while (n.scrollWidth > n.clientWidth + 1 && cs.length) { cs.pop().remove(); more = more || n.appendChild(el('span', 'chip more')); more.dataset.n = ++cut; more.textContent = '+' + cut; }
+    if (more && n.scrollWidth > n.clientWidth + 1) more.remove();
   }
   function drawTrack(live) {
     const t = z('track'), T = D.track, who = { you: 0, foe: 1, sky: 2 }[live || T.live] || 0, nx = D.aim && !blocked() ? T.foe : '';
@@ -304,7 +305,7 @@
     if (busy) return;
     if (D.aim) {
       const b = blocked(); if (!b) ghost(m, D.aim, 'aim');
-      if (D.aim.alt && !at(D.aim.alt.cell[0], D.aim.alt.cell[1])) ghost(m, D.aim.alt, b ? 'aim jump' : 'alt');
+      if (D.aim.alt && !at(D.aim.alt.cell[0], D.aim.alt.cell[1]) && !(ui.plan && ui.plan.x === D.aim.alt.cell[0] && ui.plan.y === D.aim.alt.cell[1])) ghost(m, D.aim.alt, b ? 'aim jump' : 'alt');
       if (D.aim.quick && D.aim.quick.cell) { const q = mark(m, 'quick', D.aim.quick.cell); q.textContent = 'then here'; }
     }
     if (ui.held !== null) lits(l);

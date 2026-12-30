@@ -562,6 +562,8 @@ function pfv_prefight_html(array $u, array $exp, array $c): string
         . (pf5() ? '<div class="pfb2-meter"><span>Temper <b>' . $F['temper'] . '</b></span><span class="pfb2-bar yd" role="img" aria-label="Temper ' . $F['temper'] . '. Hurt and charm both empty it"><i data-w="100"></i></span></div>'
             : '<div class="pfb2-meter"><span>Yield bar <b>empty</b></span><span class="pfb2-bar yd" role="img" aria-label="Yield bar: empty. Hurt and charm fill it"><i data-w="0"></i></span></div>')
         . '<div class="chips small pfb2-chips">' . $F['chips'] . '</div></div>';
+    $flat = pf5() && setting('pf_flat') === '1';   // rework: the look of the table (assets/pfflat.css, last block), and what is special about this one said beside its picture
+    if ($flat) $foe = str_replace('<div class="chips small pfb2-chips">', '<div class="pff-tr">' . $F['rule'] . (($c['size'] ?? '') === 'boss' ? '<p>It changes at 2/3 and at 1/3 of its Temper.</p>' : '') . '</div><div class="chips small pfb2-chips">', $foe);
     $vs = '<div class="pfb2-vs">' . $me . '<div class="pfb2-vsmark" aria-hidden="true">VS</div>' . $foe . '</div>';
     $tabs = '<div class="pfb2-tabs" role="tablist" aria-label="Before the fight">'
         . '<button type="button" role="tab" id="pfb2-t0" aria-selected="true" aria-controls="pfb2-p0" data-pfb2-tab="0">Your deck</button>'
@@ -583,7 +585,7 @@ function pfv_prefight_html(array $u, array $exp, array $c): string
         . '<div class="pinfo" id="pfv-cinfo" aria-live="polite"><span>Tap one of its pieces to see what it does.</span></div>';
     $p2 = '<div class="sl">How the fight works</div><ul class="pfb2-rules"><li>Take turns placing pieces. Edges that fit make a chain, and the chain fires.</li><li>' . (pf5() ? 'Hurt and charm both empty its Temper. At 0 you win; more charm than hurt and it is Calmed, which pays better.' : 'Hurt and charm fill its Yield bar. Full bar wins; more charm than hurt wins it over.') . '</li><li>Its guard soaks your hits first. Weather pieces change what a chain does.</li><li>Your deck is locked once the fight starts.</li></ul>' . $F['rule']
         . '<p class="pfb2-more"><button type="button" class="btn ghost" data-pfintro="1">Full guide</button></p>';
-    $h = '<div class="box pfv pfb2" id="pfv-pre"><div class="pfb2-in">' . $vs . $tabs
+    $h = ($flat ? '<link rel="stylesheet" href="' . e(pfight_flat_file('pfflat.css')) . '">' : '') . '<div class="box pfv pfb2' . ($flat ? ' pff-pre' : '') . '" id="pfv-pre"><div class="pfb2-in">' . $vs . $tabs
         . '<section class="pfb2-pane pfb2-p0 on" id="pfb2-p0" role="tabpanel" aria-labelledby="pfb2-t0" data-pane="0">' . $p0 . '</section>'
         . '<section class="pfb2-pane pfb2-p1" id="pfb2-p1" role="tabpanel" aria-labelledby="pfb2-t1" data-pane="1">' . $p1 . '</section>'
         . '<section class="pfb2-pane pfb2-p2" id="pfb2-p2" role="tabpanel" aria-labelledby="pfb2-t2" data-pane="2">' . $p2 . '</section>'
