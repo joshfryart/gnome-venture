@@ -601,7 +601,7 @@ function pfight_preview_out(array $u, array $exp): void
     if ($r['err']) $out(['ok' => false, 'err' => (string)$r['err']]);
     $lines = [];
     foreach ($r['ev'] as $e) $lines[] = isset($e['pluck']) ? '🤏 Pluck: a small chance to lift something.' : pfight_line($e, (string)$c['name']);
-    $out(['ok' => true, 'lines' => $lines, 'bar' => [$before, $r['bar'], $r['max']], 'fh' => [$fh0, $r['fh'] + ($one ? $r['bar'] : 0.0), $r['fhmax']], 'over' => $r['over'] ?: null] + (array_key_exists('aim', $r) ? ['aim' => $r['aim']] : []));
+    $out(['ok' => true, 'lines' => $lines, 'bar' => [$before, $r['bar'], $r['max']], 'fh' => [$fh0, $r['fh'] + ($one ? $r['bar'] : 0.0), $r['fhmax']], 'over' => $r['over'] ?: null] + (array_key_exists('aim', $r) ? ['aim' => $r['aim']] : []) + (pfight_flat_on($s) ? ['after' => pfight_flat_after($s, $moves)] : []));
 }
 
 /**
@@ -894,6 +894,130 @@ function pfight_backfill_ik(array $s): array
     return $s;
 }
 
+// ======================= The flat table (rework, setting pf_flat): assets/pfflat.js draws everything from #pfjson =======================
+
+function pfight_flat_on(array $s): bool
+{
+    return !empty($s['v1']) && rw_on() && setting('pf_flat') === '1';
+}
+
+const PFF_TYPE_TEXT = ['hurt' => 'Hits it for #.', 'guard' => 'Blocks # until your next turn.', 'heal' => 'Heals you #.', 'charm' => 'Charms it for #.', 'soothe' => 'Takes up to # off its next hits.', 'trick' => 'Adds # to a Hurt or Guard that fires right after it.', 'item' => 'A snack. Heals you #.'];
+/** The creature's own pieces, read from your side of the table. */
+const PFF_FOE_TEXT = ['hurt' => 'hits you for #', 'guard' => 'guards it for #', 'heal' => 'calms it back by #', 'soothe' => 'takes # off your next hits', 'charm' => 'charms for #', 'trick' => 'boosts its next piece by #', 'item' => 'heals it for #'];
+/** What a sky piece does, short enough for the line under the Turn track, and in full for the card. */
+const PFF_SKY = [
+    'sun' => ['Sun', 'doubles a chain', 'Link it into a chain and that chain counts double, for whoever fires it.'],
+    'bramble' => ['Bramble', 'pricks the rival', 'Link it into a chain and the other side gets pricked. Guard does not help.'],
+    'rain' => ['Rain', 'guards who links it', 'Whoever fires it in a chain gets guard.'],
+    'wind' => ['Wind', 'shoves a piece', 'When it fires, the piece its arrow points at slides one cell.'],
+    'mud' => ['Mud', 'weakens neighbours', 'Nothing links to it, and pieces next to it count for less.'],
+    'thorn' => ['Thorns', 'hurt who links it', 'Whoever fires it in a chain gets hurt. Link around it.'],
+    'quake' => ['Tremor', 'drops rival pieces', 'When it fires, pieces of the other side that touch it fall off the board.'],
+    'spring' => ['Spring', 'heals who links it', 'Whoever fires it in a chain feels better.'],
+];
+
+/** One sentence for a piece: what it does, then its trick. */
+function pfight_flat_text(array $t, bool $foe = false): string
+{
+    if (!$foe && !empty($t['fx'])) return (string)$t['fx'];
+    $x = str_replace('#', (string)(int)$t['v'], ($foe ? PFF_FOE_TEXT : PFF_TYPE_TEXT)[$t['t']] ?? '');
+    if ($foe) return ucfirst($x) . '.';
+    $tg = PF_TAGS_V1[(string)($t['tag'] ?? '')][1] ?? '';
+    $md = PF_MODS[(string)($t['m'] ?? '')] ?? null;
+    return $x . ($tg !== '' ? ' ' . $tg . '.' : '') . ($md ? ' ' . $md[0] . ': ' . (PF_MODS_V1[(string)$t['m']] ?? $md[2]) . '.' : '');
+}
+
+/**
+ * What the whole turn would do if it ended now: the real turn played on a copy, so the number on the page is the number that happens.
+ * $moves null = nothing placed (a pass). chain = the cells your placement fires, use = that chain is used up.
+ */
+function pfight_flat_after(array $s, ?array $moves): ?array
+{
+    if (!empty($s['over']) || !empty($s['start'])) return null;
+    $w = $s; $turn = (int)$s['turn'];
+    $left = fn(array $q) => (int)ceil(max(0.0, (float)$q['fh']['max'] - (float)$q['fh']['now'] - (float)$q['bar']['now']) - 0.001);   // the same rounding as the bar
+    $r = $moves === null ? pfb_pass($w, $turn) : pfb_play($w, $moves, $turn);
+    if ($r['err']) return null;
+    $at = []; foreach ($s['pcs'] as $p) $at[(int)$p['id']] = [(int)$p['x'], (int)$p['y']];
+    $chain = []; $use = false;
+    foreach ($r['ev'] as $e) {
+        if (($e['ta'] ?? '') !== 'me' || !isset($e['id'])) continue;
+        if (!empty($e['used'])) $use = true;
+        $chain[(int)$e['id']] = $at[(int)$e['id']] ?? ($moves ? [(int)$moves[0][1], (int)$moves[0][2]] : null);
+    }
+    $lost = in_array($w['over'], ['defeat', 'stall'], true);
+    return ['me' => (int)$w['me']['hp'] - (int)$s['me']['hp'], 'foe' => $left($w) - $left($s), 'end' => $w['over'] ? ($lost ? 'lost' : 'won') : null, 'chain' => array_values(array_filter($chain)), 'use' => $use];
+}
+
+/** The view keys of design section 9 that an older engine does not give yet, made from what it does give. */
+function pfight_flat_fill(array $v, array $s, array $c): array
+{
+    $left = max(0.0, (float)$v['fh']['max'] - (float)$v['fh']['now'] - (float)$v['bar']['now']);
+    $v['foe'] += ['temper' => [(int)ceil($left - 0.001), (int)ceil((float)$v['fh']['max'])], 'lean' => ['charm' => (float)$v['bar']['now'], 'hurt' => (float)$v['fh']['now']]];
+    if (!isset($v['foe']['chips'])) {
+        $v['foe']['chips'] = [];
+        if (!empty($v['kind']) && isset(PFB_KIND_TEXT[$v['kind']])) $v['foe']['chips'][] = ['k' => 'kind', 'name' => PFB_KIND_TEXT[$v['kind']][0], 'text' => PFB_KIND_TEXT[$v['kind']][1]];
+        foreach ((array)($v['abil'] ?? []) as $a) $v['foe']['chips'][] = ['k' => (string)$a['id'], 'name' => (string)$a['n'], 'text' => (string)$a['t']];
+        $v['foe']['chips'] = array_values(array_column($v['foe']['chips'], null, 'name'));
+    }
+    $a = $v['aim'] ?? null;
+    if ($a && !isset($a['piece'])) $v['aim'] = ['piece' => ['id' => $a['k'], 'name' => $a['n'], 'type' => $a['t'], 'v' => (int)$a['v']], 'cell' => [(int)$a['x'], (int)$a['y']], 'total' => (int)($a['tot']['hp'] ?? 0),
+        'alt' => !empty($a['alt']) ? ['piece' => ['id' => $a['alt']['k'], 'name' => $a['alt']['n'], 'type' => $a['alt']['t'], 'v' => (int)$a['alt']['v']], 'cell' => [(int)$a['alt']['x'], (int)$a['alt']['y']]] : null, 'quick' => null];
+    foreach (['aim', 'alt'] as $k) {   // the ghost is drawn as the real piece: its edges and its own icon
+        if ($k === 'aim') { if (empty($v['aim'])) break; $p = &$v['aim']['piece']; } else { if (empty($v['aim']['alt']['piece'])) break; $p = &$v['aim']['alt']['piece']; }
+        foreach ($s['foe']['hand'] as $h) if ($h['k'] === $p['id']) { $p += ['e' => pfb_edges($h), 'ik' => (string)($h['ik'] ?? '')]; $p['text'] = $p['text'] ?? pfight_flat_text($h, true); break; }
+        unset($p);
+    }
+    $nx = $v['env']['next'][0] ?? null; $sky = $nx ? (PFF_SKY[$nx['kind']] ?? null) : null;
+    $v += ['track' => ['live' => 'you', 'foe' => (string)($v['aim']['piece']['name'] ?? ''), 'sky' => $sky ? ['name' => $sky[0], 'text' => $sky[1]] : null], 'guide' => null, 'result' => null];
+    $v['after'] = pfight_flat_after($s, null);   // as changes (you -9, it -11), not as what is left
+    if ($sky) $v['track']['sky'] = ['name' => $sky[0], 'text' => $sky[1]];   // these words fit the line under the track
+    if (!isset($v['boss']) && !empty($v['aoe'])) $v['boss'] = ['phase' => 0, 'next' => null, 'aoe' => ['name' => (string)$v['aoe']['n'], 'cells' => $v['aoe']['cells'], 'in' => (int)$v['aoe']['in']]];
+    require_once __DIR__ . '/pfdeck_view.php';
+    foreach ($v['hand'] as $i => $t) {
+        $src = $t['src'] ?? 'basic'; $w = is_array($src) ? $src : ['kind' => (string)$src];
+        $g = pfv_src_group((string)($w['kind'] ?? 'basic'));
+        $v['hand'][$i]['src'] = ['kind' => $g, 'icon' => 'assets/img/' . PFV_SRC_META[$g][1], 'where' => (string)($w['where'] ?? PFV_SRC_META[$g][2])];   // the page draws a picture, whatever the view sends
+    }
+    return $v;
+}
+
+/** Everything the page may know, for assets/pfflat.js. */
+function pfight_flat_data(array $u, array $enc, array $c, array $s): array
+{
+    $v = pfight_flat_fill(pfb_view($s), $s, $c); $uid = (int)$u['id'];
+    $piece = fn(array $p) => array_intersect_key($p, array_flip(['id', 'by', 'x', 'y', 'n', 't', 'v', 'tag', 'm', 'ik', 'st', 'e', 'left', 'life', 'kind', 'dir', 'used', 'fell', 'fnew'])) + ['txt' => ($p['by'] ?? 'me') === 'env' ? (PFF_SKY[$p['kind'] ?? ''][2] ?? '') : (($p['by'] ?? '') === 'none' ? 'Anything links to it.' : pfight_flat_text($p, ($p['by'] ?? 'me') === 'foe'))];
+    $cim = creature_image((string)($c['slug'] ?? ''), true);
+    $ended = $s['over'] ?: null;
+    $snack = (int)$s['me']['hp'] < (int)$s['me']['max'] && min(snacks_left($u, $enc), array_sum(array_column(fight_snacks($u), 'qty'))) > 0;
+    $hand = [];
+    foreach ($v['hand'] as $t) $hand[] = $piece($t) + ['flip' => !empty($t['flip']), 'canflip' => !empty($t['canflip']), 'src' => $t['src'], 'useful' => $t['useful'] ?? null, 'nouse' => ($t['tag'] ?? '') === 'snack' && !$snack];
+    return ['turn' => (int)$v['turn'], 'cap' => PF_TURN_CAP, 'start' => !empty($s['start']), 'w' => (int)$v['w'], 'h' => (int)$v['h'], 'useup' => (int)($s['v1']['limit'] ?? PFB_USEUP),
+        'me' => ['name' => gnome_name($u), 'img' => function_exists('gnome25_url') ? gnome25_url($u, 'side') : '', 'hp' => (int)$v['hp'], 'max' => (int)$v['max'], 'guard' => (int)$v['block'], 'poison' => (int)($v['status']['poison'] ?? 0)],
+        'foe' => ['name' => (string)$c['name'], 'level' => (int)$c['level'], 'boss' => !empty($s['boss']), 'gentle' => $s['temper'] === 'gentle', 'img' => $cim !== '' && art_path($cim) !== '' ? url($cim) : '', 'guard' => (int)($v['foe']['block'] ?? 0)] + $v['foe'],
+        'pcs' => array_map($piece, $v['pcs']), 'gone' => array_map($piece, $v['gone']), 'hand' => $hand,
+        'aim' => $v['aim'] ?? null, 'track' => $v['track'], 'after' => $v['after'], 'boss' => $v['boss'] ?? null, 'ven' => array_map(fn($q) => [(int)$q['x'], (int)$q['y']], $v['ven'] ?? []),
+        'guide' => $v['guide'], 'result' => $v['result'], 'over' => $ended, 'retry' => $ended === 'defeat' && pf_retry_ok($uid), 'learn' => !empty($s['learn']), 'recap' => $ended === 'defeat' ? pf_loss_line((array)($enc['loss'] ?? []), (string)$c['name']) : '',
+        'replay' => $enc['replay'] ?? [], 'log' => array_values(array_filter(array_map(fn($q) => (string)($q['ln'] ?? ''), (array)($enc['hist'] ?? [])))), 'note' => (string)($enc['note'] ?? ''),
+        'hints' => max(0, pf_hint_n() - (int)($enc['hints'] ?? 0)), 'redraws' => (int)$v['redraws'], 'run' => !empty($v['can_run']), 'tripped' => (int)($s['me']['tripped'] ?? 0), 'coach' => pf_guide_on($uid),
+        'track_on' => pfight_track_on($u), 'chips' => (array)($v['chips'] ?? []), 'art' => url('assets/img/pfight/'), 'root' => url('')];
+}
+
+/** The page: a frame of zones and one JSON block. pfflat.js fills the zones and plays the turns in place. */
+function pfight_flat_html(array $u, array $enc, array $c, array $s): string
+{
+    $v = '?v=' . APP_VERSION . '-';
+    $file = fn(string $f) => e(url('assets/' . $f . $v . (int)@filemtime(dirname(__DIR__) . '/assets/' . $f)));
+    $z = fn(string $k, string $attr = '') => '<div class="pff-z" id="pff-' . $k . '"' . $attr . '></div>';
+    return '<link rel="stylesheet" href="' . $file('pfflat.css') . '"><div class="pf-flat pf-v1" id="pfight" tabindex="-1" autofocus data-turn="' . (int)$s['turn'] . '"><div class="pff" id="pff">'
+        . $z('you') . $z('coach', ' role="status" aria-live="polite"') . $z('track', ' role="group" aria-label="Whose turn it is"') . $z('small') . $z('board', ' role="group" aria-label="The board"') . $z('hand', ' role="group" aria-label="Your pieces"')
+        . $z('foe') . $z('next') . $z('after') . $z('tools') . $z('go') . '</div>'
+        . '<form method="post" class="pf-form" id="pf-form" hidden>' . csrf_field() . '<input type="hidden" name="do" value="pfb_play"><input type="hidden" name="nonce" value="' . e((string)$s['nonce']) . '"><input type="hidden" name="turn" value="' . (int)$s['turn'] . '"><input type="hidden" name="moves" value=""></form>'
+        . '<noscript><p class="pff-nojs">The fight needs scripts to be on.</p></noscript>'
+        . '<script type="application/json" id="pfjson">' . json_encode(pfight_flat_data($u, $enc, $c, $s), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE) . '</script></div>'
+        . '<script src="' . $file('pfflat.js') . '" data-rerun defer></script>';
+}
+
 /**
  * The board screen (mode 'board'). The server draws the board and the hand; assets/pfboard.js lets the player plan up to 4 placements (click a piece, click a cell,
  * or drag), shows where a piece fits, and posts them all once on End turn. Pieces are drawn with CSS until the four-sided piece art lands (parts atlas).
@@ -901,6 +1025,7 @@ function pfight_backfill_ik(array $s): array
 function pfight_board_html(array $u, array &$enc, array $c, array $s): string
 {
     $s = pfight_backfill_ik($s);   // 2.8.64: a fight that began before 2.8.61 has stat tiles without their icon key
+    if (pfight_flat_on($s)) return pfight_flat_html($u, $enc, $c, $s);   // the rework's own screen
     $v = pfb_view($s);
     $nonce = e((string)$s['nonce']);
     $sm = fn(string $t) => ($i = pfight_art('ico-' . $t . '-s.png')) ? '<img class="pfh-ico" src="' . e($i) . '" alt="">' : '<span class="pfh-emo" aria-hidden="true">' . e(pfight_icon($t)) . '</span>';
