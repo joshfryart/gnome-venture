@@ -15,7 +15,7 @@ daily|gather|Bits and bobs|{npc} collects curiosities. Gather {qty} things on an
 daily|cook|Lunch for the workers|{npc} is feeding a work crew. Cook {qty} meal.|1|1|1|80|25|-
 daily|craft|Handy gnome|{npc} needs a hand at the workbench. Craft {qty} things (any tab).|1|2|1|70|25|-
 daily|deliver_part|Hides for the tanner|{npc} is short of hides. Bring {qty} {item}, whichever you have.|2|4|1|90|25|-|any-hide
-daily|defeat|Pests on the path|Creatures are bothering travellers. Defeat or befriend {qty} on an adventure.|2|4|1|80|30|-
+daily|defeat|Pests on the path|Creatures are bothering travellers. Calm or beat {qty} on the road.|2|4|1|80|30|-
 
 weekly|harvest_crop|Bulk order|{npc} is stocking up on {item} for the week. Harvest {qty}.|30|60|1|450|120|rich-loam:2
 weekly|deliver_crop|The big shop|{npc} is putting on a feast and needs {qty} {item}.|20|40|1|550|130|worm-castings:3
@@ -25,7 +25,7 @@ weekly|deliver_part|Fine feathers|{npc} is making a feather cloak and wants {qty
 weekly|deliver_dish|Feast day|{npc} is hosting a feast. Bring {qty} {item}.|3|5|1|600|140|@treasure-seed:1
 weekly|gather|Field notes|Wren wants specimens. Gather {qty} things on adventures this week.|15|25|1|500|140|@rare-gather:1
 weekly|cook|Week of suppers|{npc} is laid up and needs feeding. Cook {qty} meals this week.|5|8|1|450|120|kelp-meal:2
-weekly|defeat|Clear the roads|The mycelium threads are getting dangerous. Defeat or befriend {qty} creatures.|15|25|1|600|160|@rare-material:1
+weekly|defeat|Clear the roads|{npc} would like the carts to run on time for once. Calm or beat {qty} creatures this week.|8|14|1|600|160|@rare-material:1
 weekly|grade|Good soil|{npc} wants to see what no-till can do. Raise a bed to soil grade C.|4|4|1|500|150|rock-dust:2
 
 monthly|harvest_crop|Harvest Festival order|The Harvest Festival needs {qty} {item}, grown by you after taking this job. {npc} will pay at every stage.|250|350|5|4000|800|@treasure-seed:2

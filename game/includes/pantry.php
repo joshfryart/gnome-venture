@@ -21,6 +21,47 @@ function pantry_parse_mats(string $s): array
     return $mats;
 }
 
+// ======================= Supper (rework) =======================
+
+const SUPPER_FROM = 1080;   // 18:00
+const SUPPER_PCT = 10;      // of the energy bar, on top of the night's rest
+
+/** Something home-cooked was eaten: after 18:00 it is supper, and the next morning remembers it. */
+function pantry_supper_eaten(int $uid): void
+{
+    $u = rw_on() && gclock_on() ? q_one('SELECT game_day, game_minute FROM users WHERE id = ?', [$uid]) : null;
+    if (!$u || (int)$u['game_minute'] < SUPPER_FROM) return;
+    require_once __DIR__ . '/stops.php';
+    stop_prog_set($uid, 0, 'supper', 1, ['day' => (int)$u['game_day']]);
+}
+
+/** Did the gnome have supper on this game day (null = today)? For the Sleep sheet. */
+function pantry_supper_had(int $uid, ?int $day = null): bool
+{
+    require_once __DIR__ . '/stops.php';
+    [$n, $d] = stop_prog_get($uid, 0, 'supper');
+    return $n > 0 && (int)($d['day'] ?? -1) === ($day ?? (int)q_val('SELECT game_day FROM users WHERE id = ?', [$uid]));
+}
+
+/** Energy a supper adds to the morning. */
+function pantry_supper_energy(array $u): int
+{
+    return max(1, (int)round(max_energy($u) * SUPPER_PCT / 100));
+}
+
+/** After a sleep: a supper of the evening before gives a tenth of the bar more, over the full bar too. 'supper' in the answer = that energy. */
+function rwh_slept__pantry(mixed $result, int $uid = 0): mixed
+{
+    if (is_array($result) && $uid > 0) { require_once __DIR__ . '/jobs.php'; job_slept($uid, (int)$result['game_day']); }
+    if (!is_array($result) || $uid < 1 || !pantry_supper_had($uid, (int)$result['game_day'] - 1)) return $result;
+    stop_prog_set($uid, 0, 'supper', 0);   // once
+    $n = pantry_supper_energy(q_one('SELECT * FROM users WHERE id = ?', [$uid]));
+    q('UPDATE users SET energy = energy + ? WHERE id = ?', [$n, $uid]);
+    return ['supper' => $n] + $result;
+}
+
+// ======================= The Pantry =======================
+
 /** What the add-on costs: [petals, [slug => qty]] */
 function pantry_cost(): array
 {

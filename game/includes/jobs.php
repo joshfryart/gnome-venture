@@ -8,6 +8,7 @@ declare(strict_types=1);
  * - Progress comes from job_event() calls in the game (harvest, water, gather, cook, craft, defeat, grade);
  *   delivery jobs are handed in on the board.
  * - Player-posted jobs share the same table and slots.
+ * - Rework: the three dailies come from a village that is being mended: its next crop, its road, its materials (job_mend_offers).
  */
 
 require_once __DIR__ . '/player_jobs.php';
@@ -17,6 +18,7 @@ const JOB_PERIODS = ['daily' => ['Daily', '☀️', 3], 'weekly' => ['Weekly', '
 const JOB_XP_SHARE = ['daily' => 0.10, 'weekly' => 0.50];   // rework: of the level the gnome is in
 const JOB_REWARD_RW = ['kelp-meal' => 'rich-loam', 'rock-dust' => 'rich-loam', 'worm-castings' => 'rich-loam', '@guide' => '@treasure-seed'];   // rework: things the garden no longer uses
 const JOB_KINDS = ['harvest', 'harvest_crop', 'deliver_crop', 'deliver_gather', 'deliver_part', 'deliver_dish', 'water', 'gather', 'cook', 'craft', 'defeat', 'grade', 'rebuild'];
+// 'gather_item' (find n of one thing, and keep it) and 'plant_crop' (plant n beds of a crop today) are made by job_mend_offers() alone: they have no template of their own
 
 /** Period key for now. v1.2.2: the day turns over at midnight Hollow time (game_timezone), not a fixed UTC hour. Same key formats as before. */
 function job_period_key(string $period, ?int $at = null): string
@@ -161,11 +163,11 @@ function job_context(array $u): array
                  JOIN items i ON i.id = r.output_item_id WHERE ur.user_id = ? AND r.category = 'cooking'", [$uid])->fetchAll();
     $kitchen = (bool)q_val("SELECT 1 FROM garden_buildings gb JOIN plots p ON p.id = gb.plot_id WHERE p.user_id = ? AND gb.building = 'kitchen'", [$uid]);
     $tiles = (int)q_val('SELECT COUNT(*) FROM plot_tiles WHERE user_id = ?', [$uid]);
-    $npcs = q('SELECT name FROM npcs WHERE active = 1 ORDER BY id')->fetchAll(PDO::FETCH_COLUMN) ?: ['Wren'];
+    $npcs = (rw_on() ? job_askers($u) : []) ?: (q('SELECT name FROM npcs WHERE active = 1 ORDER BY id')->fetchAll(PDO::FETCH_COLUMN) ?: ['Wren']);
     require_once __DIR__ . '/rebuild.php';
     require_once __DIR__ . '/crafting.php';
     return $cache[$uid] = [
-        'uid' => $uid,
+        'uid' => $uid, 'level' => (int)$u['level'],
         'seen' => collected_slugs($uid),   // 2.7.58: the part families a gnome has met (deliver_part)
         'ruins' => [],   // v0.7.77 repairs replaced the monthly rebuild job: no new offers (an empty pool skips the template)
         'crops' => $crops, 'gathers' => $gathers, 'dishes' => $dishes, 'kitchen' => $kitchen || inn_hearths($uid), 'npcs' => $npcs,
@@ -174,6 +176,139 @@ function job_context(array $u): array
         'scale' => rw_on() ? max(0.5, min(1.0, job_beds($uid) / 24)) : min(2.5, max(1.0, sqrt(max(16, $tiles) / 16))),
         'early' => (int)$u['level'] < 4,   // v0.7.48: smaller jobs for a gnome's first days
     ];
+}
+
+/** Rework: what a job pays at a gnome's level. The list was written for level 6; at 100 a job pays about eight times that. */
+function job_petals(int $listed, int $level): int
+{
+    return 5 * (int)round($listed * (40 + 5 * max(1, $level)) / 70 / 5);
+}
+
+/** Rework: the region whose villages ask today: where the gnome stands, else the newest one with work left. '' = everything is mended. */
+function job_mend_code(array $u): string
+{
+    if (!rw_fn('mend_on') || !mend_on()) return '';
+    require_once __DIR__ . '/adventure.php';
+    $uid = (int)$u['id'];
+    $here = mend_code((int)(player_node($u)['region_id'] ?? 0));
+    foreach (array_unique([$here, ...array_reverse(R5)]) as $code) {
+        if ($code !== '' && mend_region_open($uid, $code) && mend_region_pct($uid, $code) < 100) return $code;
+    }
+    return '';
+}
+
+/** Rework: the villages of a region that still have steps left, the ones in work first: [[locations row, finished steps, place], ...]. */
+function job_mend_villages(int $uid, string $code): array
+{
+    $out = [];
+    foreach (mend_places_of($code) as $loc) {
+        $p = mend_place($loc);
+        $done = mend_done($uid, $loc, $p);
+        if ($p['kind'] === 'village' && count($done) < $p['steps']) $out[] = [$loc, $done, $p];
+    }
+    usort($out, fn(array $a, array $b): int => count($b[1]) <=> count($a[1]));   // stable: the region's own order among equals
+    return $out;
+}
+
+/** Rework: who asks for the other jobs: the menders of the region. */
+function job_askers(array $u): array
+{
+    if (($code = job_mend_code($u)) === '') return [];
+    require_once __DIR__ . '/stop_jobs.php';
+    return array_values(array_filter(array_map(fn(array $l): string => (string)(stop_job_mender((int)$l['id'])['name'] ?? ''), mend_places_of($code))));
+}
+
+/**
+ * Rework: the dailies that help a mend. One is always "calm a creature"; the others are the next crop of a village's shelves and a find it needs,
+ * as far as they are open and not in the satchel yet. What is grown or found stays with the gnome, for the mend itself. A re-roll asks the next village.
+ */
+function job_mend_offers(array $u, array $tpls): array
+{
+    if (($code = job_mend_code($u)) === '' || !($villages = job_mend_villages((int)$u['id'], $code))) return [];
+    mend_load();
+    $uid = (int)$u['id'];
+    if (job_rerolled($uid, 'daily')) $villages[] = array_shift($villages);
+    $tpl = array_column($tpls, null, 'kind');
+    $offer = function (string $kind, string $as, array $loc, int $qty, string $title, string $text, string $slug = '') use ($tpl, $u): ?array {
+        if (!$t = $tpl[$as] ?? null) return null;
+        $item = $slug === '' ? null : q_one('SELECT id, name FROM items WHERE slug = ?', [$slug]);
+        $who = (string)(stop_job_mender((int)$loc['id'])['name'] ?? '') ?: 'Wren';
+        $say = ['{npc}' => $who, '{place}' => (string)$loc['name'], '{item}' => (string)($item['name'] ?? ''), '{qty}' => (string)$qty];
+        return ['template_id' => (int)$t['id'], 'period' => 'daily', 'kind' => $kind, 'title' => mb_substr(strtr($title, $say), 0, 80), 'text' => strtr($text, $say), 'npc' => $who,
+            'target' => $slug, 'target_item_id' => (int)($item['id'] ?? 0), 'target_name' => (string)($item['name'] ?? ''), 'qty' => $qty, 'stages' => 1,
+            'reward_coins' => job_petals((int)$t['reward_coins'], (int)$u['level']), 'reward_xp' => 0, 'reward_item' => ''];
+    };
+    $out = [];
+    foreach ($villages as [$loc, $done, $p]) {
+        if (!isset($out['crop']) && !in_array('stock', $done, true)) foreach (mend_stock_needs($uid, $loc, $p) as [$slug, $n]) {
+            if (!job_can_grow($uid, $slug) || ($need = $n - job_has($uid, $slug)) < 1) continue;
+            $g = job_garden($uid);   // a daily ends with the day, so it asks for what can be done today: pick what is ripe, else plant what is missing
+            if ($ripe = $g['ripe'][$slug] ?? 0) {
+                $out['crop'] = $offer('harvest_crop', 'harvest_crop', $loc, min($need, $ripe), '{item} for {place}', '{npc} is dusting the shelves at {place}, and your {item} is ripe. Pick {qty}. Keep them: the shelves will ask for them.', $slug);
+                break;
+            }
+            $beds = min($g['free'], (int)ceil($need / 2) - ($g['growing'][$slug] ?? 0));   // a bed gives two or more
+            if ($beds < 1) continue;
+            $out['crop'] = $offer('plant_crop', 'harvest_crop', $loc, $beds, '{item} for {place}', '{npc} is dusting the shelves at {place}, and they will want {item}. Plant {qty} ' . ($beds === 1 ? 'bed' : 'beds') . ' of it today.', $slug);
+            break;
+        }
+        if (!isset($out['find'])) foreach (job_mend_finds($uid, $loc, $done, $p) as [$slug, $n]) {
+            if (!job_can_find($uid, $slug) || job_has($uid, $slug) >= $n) continue;
+            $out['find'] = $offer('gather_item', 'gather', $loc, $n, '{item} for {place}', '{npc} needs {qty} × {item} at {place}. Find them on a walk, and keep them until you mend there.', $slug);
+            break;
+        }
+    }
+    $out['calm'] = $offer('defeat', 'defeat', $villages[0][0], 1, 'The road to {place}', 'The carts will not take the road to {place}. {npc} asks you to calm one creature, or beat it. Any creature counts.');
+    return array_values(array_filter($out));
+}
+
+/** Rework: the finds a village will ask for next: the materials of its Build, then what brings its neighbour home. */
+function job_mend_finds(int $uid, array $loc, array $done, array $p): array
+{
+    if (in_array('home', $done, true)) return [];
+    if (in_array('build', $done, true)) return mend_home($loc)['find'];
+    $local = repair_locals((string)$p['code']);
+    return array_map(fn(array $n): array => [(string)($local[$n[0]] ?? $n[0]), (int)$n[1]], mend_build_needs($uid, $loc, $p)[0]);
+}
+
+function job_has(int $uid, string $slug): int
+{
+    return (int)q_val('SELECT ui.qty FROM user_items ui JOIN items i ON i.id = ui.item_id WHERE ui.user_id = ? AND i.slug = ?', [$uid, $slug]);
+}
+
+/** A crop whose seed is open. */
+function job_can_grow(int $uid, string $slug): bool
+{
+    return crop5($slug) !== null && crop5_open($uid, $slug);
+}
+
+/** Something the gnome's tools can gather. */
+function job_can_find(int $uid, string $slug): bool
+{
+    require_once __DIR__ . '/gathering.php';
+    require_once __DIR__ . '/tools.php';
+    $g = q_one('SELECT g.tool, g.rarity FROM gatherables g JOIN items i ON i.id = g.item_id WHERE i.slug = ? AND g.active = 1', [$slug]);
+    return $g && tool_tier($uid, (string)$g['tool']) >= (GATHER_RARITY[$g['rarity']][0] ?? 1);
+}
+
+/** Rework: the beds as they are now: ['ripe' => [produce slug => crops they give], 'beds' => ripe beds, 'growing' => [produce slug => beds], 'dry' => beds to water, 'free' => empty ready beds]. */
+function job_garden(int $uid): array
+{
+    $out = ['ripe' => [], 'beds' => 0, 'growing' => [], 'dry' => 0, 'free' => 0];
+    if (!rw_fn('g5_on') || !g5_on()) return $out;
+    foreach (q('SELECT id FROM plots WHERE user_id = ?', [$uid])->fetchAll(PDO::FETCH_COLUMN) as $plot) {
+        $g = g5_garden((int)$plot);
+        foreach ($g['beds'] as $t) {
+            if (!$p = g5_bed_plant($g, $t)) { $out['free'] += (int)$t['tilled'] ? 1 : 0; continue; }
+            $i = g5_info($t, $p);
+            if ($i['ready'] && $p['produce_item_id']) {
+                $out['beds']++;
+                $out['ripe'][$p['slug']] = ($out['ripe'][$p['slug']] ?? 0) + array_sum(array_column(g5_yield($t), 1));
+            } elseif (!$i['ready']) $out['growing'][$p['slug']] = ($out['growing'][$p['slug']] ?? 0) + 1;
+            if ($i['thirsty']) $out['dry']++;
+        }
+    }
+    return $out;
 }
 
 /** Beds the gnome can plant. */
@@ -186,11 +321,20 @@ function job_beds(int $uid): int
 function job_from_template(array $tpl, array $ctx, JobRng $rng): ?array
 {
     $item = null;
+    $most = null;   // rework, a daily: no more than the garden can give today
+    if (rw_on() && $tpl['period'] === 'daily' && in_array($tpl['kind'], ['harvest', 'harvest_crop', 'deliver_crop', 'water'], true)) {
+        $g = job_garden((int)$ctx['uid']);
+        $give = fn(array $c): int => ($g['ripe'][$c['slug']] ?? 0) + ($tpl['kind'] === 'deliver_crop' ? job_has((int)$ctx['uid'], (string)$c['slug']) : 0);
+        $ctx['crops'] = array_values(array_filter($ctx['crops'], fn(array $c): bool => $give($c) >= 2));
+        $most = $tpl['kind'] === 'harvest' ? $g['beds'] : ($tpl['kind'] === 'water' ? $g['dry'] : null);
+        if ($most === 0) return null;
+    }
     switch ($tpl['kind']) {
         case 'harvest_crop':
         case 'deliver_crop':
             $item = $rng->pick($ctx['crops']);
             if (!$item) return null;
+            if (isset($give)) $most = $give($item);
             break;
         case 'deliver_gather':
             $item = $rng->pick($ctx['gathers']);
@@ -226,7 +370,8 @@ function job_from_template(array $tpl, array $ctx, JobRng $rng): ?array
     if (in_array($tpl['kind'], ['harvest', 'harvest_crop', 'deliver_crop'], true)) $qty = (int)round($qty * $ctx['scale']);
     if (!empty($ctx['early']) && in_array($tpl['kind'], ['harvest', 'harvest_crop', 'deliver_crop', 'water', 'gather', 'deliver_gather', 'deliver_part', 'defeat'], true)) $qty = max(1, (int)ceil($qty / 2));
     if (rw_on() && $tpl['kind'] === 'water') $qty = min($qty, job_beds((int)$ctx['uid']));   // once round the garden is enough
-    $coins = (int)$tpl['reward_coins'];
+    if ($most !== null) $qty = min($qty, $most);
+    $coins = rw_on() ? job_petals((int)$tpl['reward_coins'], (int)$ctx['level']) : (int)$tpl['reward_coins'];
     if (rw_on() && in_array($tpl['kind'], ['deliver_crop', 'deliver_dish', 'deliver_gather'], true)) $coins = max($coins, (int)round(1.2 * $qty * (int)q_val('SELECT base_price FROM items WHERE id = ?', [$item['item_id']])));   // never less than a shop would give
     $npc = (string)$rng->pick($ctx['npcs']);
     $name = $item['item_name'] ?? '';
@@ -266,9 +411,11 @@ function job_offers(array $u, string $period): array
         $j = $rng->int(0, $i);
         [$tpls[$i], $tpls[$j]] = [$tpls[$j], $tpls[$i]];
     }
-    $out = [];
+    $out = rw_on() && $period === 'daily' ? job_mend_offers($u, $tpls) : [];
+    $used = array_column($out, 'template_id');
     foreach ($tpls as $tpl) {
         if (count($out) >= JOB_PERIODS[$period][2]) break;
+        if (in_array((int)$tpl['id'], $used, true)) continue;
         $job = job_from_template($tpl, $ctx, $rng);
         if ($job) $out[] = $job;
     }
@@ -281,9 +428,34 @@ function current_job(int $uid, string $period): ?array
     // NPC jobs end at the reset; player jobs run to their own deadline (settled in player_jobs.php)
     q("UPDATE user_jobs SET status = 'expired' WHERE user_id = ? AND period = ? AND status = 'active' AND period_key <> ? AND player_job_id IS NULL",
         [$uid, $period, job_board_key($period, $uid)]);
-    return q_one("SELECT * FROM user_jobs WHERE user_id = ? AND period = ?
+    $job = q_one("SELECT * FROM user_jobs WHERE user_id = ? AND period = ?
                   AND ((period_key = ? AND status IN ('active', 'done')) OR (player_job_id IS NOT NULL AND status = 'active'))
                   ORDER BY id DESC LIMIT 1", [$uid, $period, job_board_key($period, $uid)]) ?: null;
+    if (($job['kind'] ?? '') === 'plant_crop' && $job['status'] === 'active' && ($n = job_planted($uid, (string)$job['target'])) > (int)$job['progress']) {   // read off the beds: planting sends no job event
+        $job['progress'] = min((int)$job['qty'], $n);
+        q('UPDATE user_jobs SET progress = ? WHERE id = ?', [$job['progress'], $job['id']]);
+        job_pay($uid, $job);
+        $job = q_one('SELECT * FROM user_jobs WHERE id = ?', [$job['id']]);
+    }
+    return $job;
+}
+
+/** Beds of a crop that were planted since the morning of this game day (null = today). */
+function job_planted(int $uid, string $slug, ?int $day = null): int
+{
+    $day ??= (int)q_val('SELECT game_day FROM users WHERE id = ?', [$uid]);
+    $from = gmdate('Y-m-d H:i:s', (int)strtotime(hollow_season_epoch() . ' 00:00:00 UTC') + $day * 86400 + GAME_WAKE_MINUTE * 60);   // as gclock_plot_vnow()
+    return (int)q_val('SELECT COUNT(*) FROM plot_tiles t JOIN plants p ON p.id = t.plant_id WHERE t.user_id = ? AND p.slug = ? AND t.planted_at >= ?', [$uid, $slug, $from]);
+}
+
+/** After a sleep: a planting job that was done, but not looked at before bed, still pays. */
+function job_slept(int $uid, int $day): void
+{
+    foreach (q("SELECT * FROM user_jobs WHERE user_id = ? AND kind = 'plant_crop' AND status = 'active' AND period_key = ?", [$uid, 'g' . ($day - 1)])->fetchAll() as $job) {
+        if (job_planted($uid, (string)$job['target'], $day - 1) < (int)$job['qty']) continue;
+        q('UPDATE user_jobs SET progress = qty WHERE id = ?', [$job['id']]);
+        job_pay($uid, ['progress' => (int)$job['qty']] + $job);
+    }
 }
 
 /**
@@ -302,8 +474,8 @@ function take_job(array $u, string $period, int $templateId, string $target = ''
     if (!$job) return [false, 'That job board changed. Here’s the new one.'];
     // v0.7.85: giving a job up keeps its row, so taking the same job again in the same period resumes it.
     // Progress and the stages already paid are carried over: a stage is never paid twice.
-    $prev = q_one("SELECT progress, stages_paid FROM user_jobs WHERE user_id = ? AND template_id = ? AND period_key = ?
-                   AND status = 'abandoned' AND player_job_id IS NULL ORDER BY id DESC LIMIT 1", [$uid, $templateId, job_board_key($period, (int)$u['id'])]);
+    $prev = q_one("SELECT progress, stages_paid FROM user_jobs WHERE user_id = ? AND template_id = ? AND target = ? AND period_key = ?
+                   AND status = 'abandoned' AND player_job_id IS NULL ORDER BY id DESC LIMIT 1", [$uid, $templateId, $target, job_board_key($period, (int)$u['id'])]);
     $progress = $prev ? (int)$prev['progress'] : ($job['kind'] === 'grade' ? -1 : 0);
     $paid = $prev ? (int)$prev['stages_paid'] : 0;
     [$rewardItemId, $rewardQty] = resolve_job_reward($job['reward_item'], $uid . '|' . job_board_key($period, (int)$u['id']));
@@ -396,11 +568,13 @@ function best_bed_grade(int $uid): int
  */
 function job_event(int $uid, string $kind, string $target, int $n, array $ctx = []): void   // v0.9.4: $ctx (eat: homecooked, tier; cook: tier)
 {
+    if ($kind === 'eat' && !empty($ctx['homecooked'])) { require_once __DIR__ . '/pantry.php'; pantry_supper_eaten($uid); }
     calling_event($uid, $kind, $target, $n, $ctx);   // v0.9.4: the calling questline listens to every job event too
     if ($kind === 'cook' && ($ctx['tier'] ?? '') !== 'preserve') unlock_entries($uid, 'pots');   // v0.9.5: the Almanac's Pots page opens when you collect your first pot (one 'cook' event per pot)
     if ($n <= 0 && $kind !== 'grade') return;
     $kinds = match ($kind) {
         'harvest' => ['harvest', 'harvest_crop'],
+        'gather' => ['gather', 'gather_item'],
         'cook' => in_array($ctx['tier'] ?? 'meal', ['snack', 'preserve'], true) ? ['craft'] : ['cook', 'craft'],   // v0.9.4: "cook N meals" counts Meal and Feast makes only; a snack or a Pantry preserve is still a craft
         default => [$kind],
     };
@@ -408,7 +582,7 @@ function job_event(int $uid, string $kind, string $target, int $n, array $ctx = 
     $jobs = q("SELECT * FROM user_jobs WHERE user_id = ? AND status = 'active' AND kind IN ($in)", array_merge([$uid], $kinds))->fetchAll();
     foreach ($jobs as $job) {
         if ($job['period_key'] !== job_board_key($job['period'], $uid)) continue;   // expired; tidied up on the board
-        if ($job['kind'] === 'harvest_crop' && $job['target'] !== $target) continue;
+        if (in_array($job['kind'], ['harvest_crop', 'gather_item'], true) && $job['target'] !== $target) continue;
         $add = $job['kind'] === 'harvest' ? 1 : $n;   // "harvest N crops" counts plants, not produce
         $progress = $job['kind'] === 'grade' ? max((int)$job['progress'], $n) : min((int)$job['qty'], (int)$job['progress'] + $add);
         if ($progress === (int)$job['progress']) continue;
@@ -519,15 +693,17 @@ function job_progress_text(array $job): string
 function job_hint(array $job): string
 {
     return match ((string)$job['kind']) {
-        'harvest', 'harvest_crop' => '🌱 Grow it in your garden. Seeds are sold at the seed market in town.',
+        'harvest', 'harvest_crop' => '🌱 Grow it in your garden. ' . (rw_on() ? 'What you pick is yours to keep.' : 'Seeds are sold at the seed market in town.'),
+        'plant_crop' => '🌱 Plant it in your garden before you sleep. The seeds are on the seed shelves.',
         'deliver_crop' => rw_solo() ? '🌱 Grow it.' : '🌱 Grow it, or buy it at the Trading Post.',
         'deliver_part' => '🦴 Creature parts drop from creatures on the roads and in the wilds. Any part of the family counts, cheapest first.',
+        'gather_item' => rw_fn('mend_where') ? '🔍 ' . ucfirst(mend_where((string)$job['target'])) . '.' : '',
         'deliver_gather', 'gather' => '🔍 Found while wandering off the road (a foraging tool helps).',
         'deliver_dish' => '🍳 Cook it in Crafting → Cooking (needs a Kitchen in your garden' . (rw_on() ? ', or the hearth of a mended inn' : '') . ').',
         'cook' => '🍳 Cook meals or feasts in Crafting → Cooking (snacks don’t count). A dish counts when you collect it from the pot.',   // v0.9.4
         'craft' => '🔨 Anything from the Crafting page counts.',
         'water' => '💧 Every square you water counts, in any of your gardens.',
-        'defeat' => '⚔️ Creatures wait on the roads and in the wilds.',
+        'defeat' => '⚔️ Creatures wait on the roads and in the wilds.' . (rw_on() ? ' Charm counts as much as a win.' : ''),
         'grade' => '🍂 Raise a no-till bed’s soil grade.',
         'rebuild' => '🧱 Building materials come from Crafting → Building.',
         default => '',

@@ -186,6 +186,72 @@ q("UPDATE user_jobs SET progress = qty WHERE user_id = ? AND period = 'daily'", 
 job_pay($uid, q_one("SELECT * FROM user_jobs WHERE user_id = ? AND period = 'daily' ORDER BY id DESC LIMIT 1", [$uid]));
 ok('a finished daily job pays its share', $take[0] && (int)q_val('SELECT xp FROM users WHERE id = ?', [$uid]) - $xp0 === share_xp(.10, $L), $take[1]);
 
+// the dailies help a mend: a crop of the shelves, one creature, a find of the Build; asked by that village's mender
+require_once APP_ROOT . '/includes/mend.php';
+$job = static fn(string $kind): ?array => array_values(array_filter(job_offers(rw_app_user(), 'daily'), fn($o) => $o['kind'] === $kind))[0] ?? null;
+$menders = job_askers(rw_app_user());
+ok('no find is asked for without the tool for it', $job('gather_item') === null);
+give_item($uid, (int)q_val("SELECT id FROM items WHERE slug = 'hatchet'"), 1);
+tool_cache_reset();
+$calm = $job('defeat'); $crop = $job('plant_crop'); $find = $job('gather_item');
+ok('three dailies, one of them "calm one creature"', count(job_offers(rw_app_user(), 'daily')) === 3 && $calm && $calm['qty'] === 1);
+ok('a crop for the shelves and a find for the Build', $crop && $crop['target'] !== '' && crop5_open($uid, $crop['target']) && $find && job_can_find($uid, $find['target']), json_encode([$crop['title'] ?? '', $find['title'] ?? '']));
+// a daily ends with the day: it asks to plant what is missing, and to pick only what is ripe
+$plot = (int)q_val('SELECT id FROM plots WHERE user_id = ?', [$uid]);
+$crow = q_one('SELECT * FROM plants WHERE slug = ?', [$crop['target']]);
+$bed = static fn(): array => q('SELECT * FROM plot_tiles WHERE plot_id = ? AND tilled = 1 AND plant_id IS NULL ORDER BY id', [$plot])->fetchAll();
+q("UPDATE user_jobs SET period_key = 'old' WHERE user_id = ?", [$uid]);
+[$o] = take_job(rw_app_user(), 'daily', (int)$crop['template_id'], (string)$crop['target']);
+$n0 = (int)current_job($uid, 'daily')['progress'];
+$pairs = array_map(fn($t) => [$t['x'] . '-' . $t['y'], (int)$crow['seed_item_id']], array_slice($bed(), 0, (int)$crop['qty']));
+give_item($uid, (int)$crow['seed_item_id'], count($pairs));
+g5_do_plant($uid, $plot, $pairs);
+$j = current_job($uid, 'daily');
+ok('the crop job is done by planting that crop today', $o && $n0 === 0 && count($pairs) === (int)$crop['qty'] && $j['status'] === 'done', json_encode([$o, $n0, $j['progress'], $crop['qty']]));
+q("UPDATE user_jobs SET status = 'active', progress = 0, stages_paid = 0 WHERE id = ?", [$j['id']]);   // the same job, not looked at before bed
+$night = q_one('SELECT * FROM users WHERE id = ?', [$uid]);
+q('UPDATE users SET game_day = game_day + 1, game_minute = 360 WHERE id = ?', [$uid]);
+rwh_slept__pantry(['game_day' => (int)$night['game_day'] + 1], $uid);
+ok('planted but not looked at before bed: it still pays in the morning', q_val('SELECT status FROM user_jobs WHERE id = ?', [$j['id']]) === 'done');
+q('UPDATE users SET game_day = ?, game_minute = ? WHERE id = ?', [$night['game_day'], $night['game_minute'], $uid]); gclock_plot_clock(0, true);
+ok('enough of it is growing: it is not asked for again', ($job('plant_crop')['target'] ?? '') !== $crop['target']);
+for ($i = 0; $i < (int)$crow['sleeps'] + 2; $i++) { q('UPDATE plot_tiles SET moisture = 100, pest = NULL WHERE plot_id = ?', [$plot]); g5_do_water($uid, $plot, []); game_sleep($uid); }
+ok('beds of other days do not count as planted today', job_planted($uid, $crop['target']) === 0, (string)job_planted($uid, $crop['target']));
+$g = job_garden($uid); $pick = $job('harvest_crop');
+ok('ripe now: the job is to pick it, no more than the beds hold', ($g['ripe'][$crop['target']] ?? 0) >= 2 && $pick && $pick['target'] === $crop['target'] && $pick['qty'] <= $g['ripe'][$crop['target']], json_encode([$g, $pick]));
+$can = true;
+for ($i = 0; $i < 12; $i++) { $g = job_garden($uid); foreach (job_offers(rw_app_user(), 'daily') as $o) {
+    if ($o['kind'] === 'harvest_crop' && $o['qty'] > ($g['ripe'][$o['target']] ?? 0) || $o['kind'] === 'harvest' && $o['qty'] > $g['beds'] || $o['kind'] === 'water' && $o['qty'] > $g['dry']
+        || $o['kind'] === 'deliver_crop' && $o['qty'] > ($g['ripe'][$o['target']] ?? 0) + job_has($uid, $o['target'])) $can = false;
+} q('UPDATE users SET game_day = game_day + 1 WHERE id = ?', [$uid]); gclock_plot_clock(0, true); g5_forget(); }
+ok('no daily asks the garden for more than it can give that day', $can);
+ok('a mender asks, for a village of the region', $menders && !array_filter(array_merge(job_offers(rw_app_user(), 'daily'), job_offers(rw_app_user(), 'weekly')), fn($o) => !in_array($o['npc'], $menders, true)));
+give_item($uid, (int)$find['target_item_id'], (int)$find['qty']);
+ok('a find already in the satchel is not asked for', ($job('gather_item')['target'] ?? '') !== $find['target']);
+give_item($uid, (int)$find['target_item_id'], -(int)$find['qty']);
+q("UPDATE user_jobs SET period_key = 'old' WHERE user_id = ?", [$uid]);
+[$o] = take_job(rw_app_user(), 'daily', (int)$find['template_id'], (string)$find['target']);
+job_event($uid, 'gather', 'no-such-thing', 5); $n0 = (int)current_job($uid, 'daily')['progress'];
+job_event($uid, 'gather', (string)$find['target'], (int)$find['qty']);
+ok('only that find counts, and it finishes the job', $o && $n0 === 0 && current_job($uid, 'daily')['status'] === 'done');
+$pay = static function (int $lv) use ($uid): int { q('UPDATE users SET level = ? WHERE id = ?', [$lv, $uid]); return array_values(array_filter(job_offers(rw_app_user(), 'daily'), fn($o) => $o['kind'] === 'defeat'))[0]['reward_coins']; };
+ok('jobs pay by level', [$pay(1), $pay(50), $pay(100)] === [job_petals(80, 1), job_petals(80, 50), job_petals(80, 100)] && $pay(100) > 8 * $pay(1), $pay(1) . ' ' . $pay(100));
+foreach (R5 as $k => $code) {
+    mend_debug_set($uid, $code, 26, true);
+    $left = job_mend_code(rw_app_user());
+    if ($k < 4 && $left !== R5[$k + 1]) ok("$code mended: the next region asks", false, $left);
+}
+ok('with everything mended the board still has three dailies', job_mend_code(rw_app_user()) === '' && count(job_offers(rw_app_user(), 'daily')) === 3);
+
+// ---- supper: home cooking after 18:00 gives a tenth of the bar more in the morning, once
+$sleep = static function () use ($uid): array { $r = game_sleep($uid); return isset($r['supper']) || in_array('pantry', RW_MODULES, true) ? $r : rwh_slept__pantry($r, $uid); };
+$eat = static function (int $minute) use ($uid): void { q('UPDATE users SET game_minute = ?, energy = 5 WHERE id = ?', [$minute, $uid]); job_event($uid, 'eat', 'green-pea-soup', 1, ['homecooked' => true, 'tier' => 'snack']); };
+$bar = static fn(): array => [(int)q_val('SELECT energy FROM users WHERE id = ?', [$uid]), max_energy(q_one('SELECT * FROM users WHERE id = ?', [$uid]))];
+$eat(1000); $a = $sleep(); [$e1, $m1] = $bar();
+$eat(1100); $had = pantry_supper_had($uid); $b = $sleep(); [$e2, $m2] = $bar();
+$c = $sleep(); [$e3, $m3] = $bar();
+ok('lunch is not supper, supper is, and it counts once', !isset($a['supper']) && $e1 === $m1 && $had && $b['supper'] === (int)round($m2 / 10) && $e2 === $m2 + $b['supper'] && !isset($c['supper']) && $e3 === $m3, "$e1/$m1 $e2/$m2 $e3/$m3");
+
 // ---- hybrids
 $h = q_one('SELECT * FROM hybrids WHERE enabled = 1 LIMIT 1');
 $chance = static function (int $lv) use ($uid, $plot, $h): int { q('UPDATE users SET level = ? WHERE id = ?', [$lv, $uid]); return breeding110_chance($plot, $h); };
