@@ -412,9 +412,19 @@ function journey_finish(array $u, int $chapterId): array
         $started = journey_row($uid, $nx);
         $lines[] = '🧭 Next chapter: ' . $nx['region'] . ($started ? '.' : '. Wren’s letter says how to get there.');
     }
+    if (rw_on()) {   // rework: no popup, the page opens on Wren's page with the rewards at its end
+        if ($nx === null || (int)$nx['region_id'] !== (int)$ch['region_id']) journey_region_piece($uid, (int)$ch['region_id']);
+        return [true, ''];
+    }
     if (setting('seals_open') === '1') { require_once __DIR__ . '/seals.php'; if (region_seal_check($uid, (int)$ch['region_id'])) $lines[] = '🔏 The ' . seal_area_name((int)$ch['region_id']) . ' Seal is yours!'; }   // 2.8.85
     prize('🧭', 'Chapter complete: ' . $ch['title'], 'Wren has written to you. Read the letter in your Almanac → Journey.', $lines);
     return [true, ''];
+}
+
+/** The last chapter of a region makes sure of its puzzle piece (the lamp gives it as well; nobody gets it twice). */
+function journey_region_piece(int $uid, int $regionId): void
+{
+    if (rw_fn('pfd_grant')) pfd_grant($uid, 'r:' . (string)q_val('SELECT code FROM regions WHERE id = ?', [$regionId]), 'mend');
 }
 
 /** The XP a chapter pays: v0.9.1 old chapters pay journey_xp_percent of the listed XP; v2 chapters list what they pay (40% of the band, master doc 16). */

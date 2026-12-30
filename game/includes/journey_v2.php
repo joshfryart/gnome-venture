@@ -27,7 +27,10 @@ declare(strict_types=1);
  *   puzzle   pic:slug,tier:advanced|expert  that jigsaw finished at that tier or better (hook: ppal_on_solve)
  *   seal     leaf | standing:P | seals:A/B | seals:N   all earlier steps / Standing (awards the Seal) / those Seals / N Seals
  *   act      slug                   (as an alt) that rest stop act done on N different game days
+ *   mend     places:N | built:N | pct:P | great | lamps:N   rework (mend.php), read live: N places of the area mended all the way / N with their Build
+ *            step done / the area's Mended % / its Great Repair done / N of the five lamps lit. The number is in the spec, the qty stays 1.
  *   sight    slug | area | kind:K   2.8.101 (Sights v2 on): that Sight used, ever / N different Sights of the area / N Sights of that kind (crossing ...)
+ * A deliver step with only a `to` hands nothing over: it is a hello, done with its button there or by chatting with the chapter's giver.
  * WHERE: a place name, "stop" (a village of the chapter's zone), "hearth" (a village you adopted or founded), "off" (any place off the road);
  * a named place this world does not have counts as anywhere in the area. A step whose places do not exist here (or whose feature is closed)
  * is shown as done, without latching.
@@ -112,6 +115,7 @@ function journey_v2_seed(): void
     $data = journey_v2_data();
     $complete = true;
     foreach ($data['C'] as $slug => $c) {
+        if (!rw_code_kept($c['area'])) continue;   // an area the rework closed: its chapter never comes, and the seeding still counts as complete
         $rid = (int)q_val('SELECT id FROM regions WHERE code = ?', [$c['area']]);
         if (!$rid) { $complete = false; continue; }
         if (q_val('SELECT 1 FROM quest_chapters WHERE slug = ?', [$slug])) continue;
@@ -312,6 +316,8 @@ function journey_v2_eval(array $u, array $ch, ?array $row, string $kind, string 
             return journey_v2_seal_eval($uid, $rid, $sp, $before);
         case 'act':
             return [(int)q_val('SELECT COUNT(DISTINCT day) FROM stop_log WHERE user_id = ? AND act = ?', [$uid, $spec]), $qty];
+        case 'mend':
+            return journey_v2_mend_eval($uid, $rid, $sp);
         case 'sight':   // 2.8.101 Sights v2: a Sight used (ever), N Sights of the area, N of a kind; read live, so earlier uses count
             if (setting('sights_v2_open') !== '1') return [0, 0];
             require_once __DIR__ . '/trail_sights.php';
@@ -319,6 +325,22 @@ function journey_v2_eval(array $u, array $ch, ?array $row, string $kind, string 
         default:   // deliver, escort: only their button finishes them
             return [0, $qty];
     }
+}
+
+/** A mend step: [now, goal]; [0, 0] while mending is off or the area is not one of the five. */
+function journey_v2_mend_eval(int $uid, int $rid, array $sp): array
+{
+    if (!rw_fn('mend_on') || !mend_on()) return [0, 0];
+    if (isset($sp['lamps'])) return [count(array_filter(R5, fn(string $c): bool => mend_lamp_lit($uid, $c))), min((int)$sp['lamps'], count(R5))];
+    $code = mend_code($rid);
+    if ($code === '') return [0, 0];
+    if (isset($sp['great'])) return [mend_lamp_lit($uid, $code) ? 1 : 0, 1];
+    if (isset($sp['pct'])) return [mend_region_pct($uid, $code), (int)$sp['pct']];
+    $places = mend_places_of($code);
+    $done = mend_done_map($uid, array_keys($places));
+    $built = isset($sp['built']);
+    $n = count(array_filter($done, fn(array $keys, int $id): bool => $built ? in_array('build', $keys, true) : count($keys) >= mend_place($places[$id])['steps'], ARRAY_FILTER_USE_BOTH));
+    return [$n, min((int)($sp['built'] ?? $sp['places'] ?? 1), count($places))];
 }
 
 /** A jigsaw finished at a tier or better: [0|1, 1], or [0, 0] when jigsaws or Puzzle Pals are closed or the gnome is a guest (master doc 9). */
@@ -453,9 +475,10 @@ function journey_v2_event_matches(string $kind, string $evKind, string $spec, st
     return $kind === 'defeat' && $evKind === 'defeat' && (journey_v2_spec($spec)['creature'] ?? '') === $target;
 }
 
-/** calling_event() passes every game event here (while v2 is on): harvests and fights (beaten or befriended) count for plant and defeat steps. */
+/** calling_event() passes every game event here (while v2 is on): harvests and fights (beaten or befriended) count for plant and defeat steps, a chat with the giver for a hello. */
 function journey_v2_event(int $uid, string $kind, string $target, int $n): void
 {
+    if ($kind === 'talk') { journey_v2_said_hello($uid, $target); return; }
     $step = ['harvest' => 'plant', 'defeat' => 'defeat'][$kind] ?? '';
     if ($step === '' || $n <= 0 || $uid < 1) return;
     foreach (journey_v2_open_tasks($uid, [$step]) as $t) {
@@ -464,6 +487,21 @@ function journey_v2_event(int $uid, string $kind, string $target, int $n): void
         if ($col === '') continue;
         journey_v2_touch($uid, (int)$t['id']);
         q("UPDATE user_quest_steps SET $col = $col + ? WHERE user_id = ? AND task_id = ?", [$n, $uid, (int)$t['id']]);
+    }
+}
+
+/** Is this deliver step only a hello (nothing to hand over)? */
+function journey_v2_is_hello(string $kind, string $spec): bool
+{
+    return $kind === 'deliver' && !journey_needs($spec);
+}
+
+/** A chat with a chapter's giver finishes its hello. */
+function journey_v2_said_hello(int $uid, string $npcSlug): void
+{
+    foreach (journey_v2_open_tasks($uid, ['deliver']) as $t) {
+        if (journey_v2_is_hello((string)$t['kind'], (string)$t['spec'])
+            && q_val('SELECT 1 FROM quest_chapters WHERE id = ? AND npc_slug = ?', [(int)$t['chapter_id'], $npcSlug])) journey_v2_latch($uid, (int)$t['id'], 'main');
     }
 }
 
@@ -517,6 +555,10 @@ function journey_v2_action(array $u, array $ch, array $t, ?array $p): ?array
             'button' => journey_v2_at($u, $ch, $to) ? '🏡 Walk ' . $who . ' in' : '', 'why' => 'Walk there first.'];
     }
     $to = (string)($sp['to'] ?? '');
+    if (journey_v2_is_hello($kind, $spec)) {
+        $who = strtok((string)q_val('SELECT name FROM npcs WHERE slug = ?', [(string)$ch['npc_slug']]) ?: 'them', ' ');
+        return ['text' => '👋 ' . $who . ' is at ' . journey_v2_where_text($ch, $to) . '.', 'button' => journey_v2_at($u, $ch, $to) ? '👋 Say hello to ' . $who : '', 'why' => 'Go there first.'];
+    }
     $have = !array_filter(journey_need_status($u, $spec), fn($x) => $x[2] < $x[1]);
     $here = journey_v2_at($u, $ch, $to);
     return ['text' => '📦 Bring ' . journey_v2_deliver_text($ch, $spec) . '.', 'button' => $here && $have ? '🤲 Hand over' : '',
@@ -604,9 +646,10 @@ function journey_v2_how(array $t): array
         'adopt' => ['Do three things at the stop, then adopt it from its card (your first adoption in an area is free).', 'world.php'],
         'raise' => ['Hand in materials on the stop’s card to build its next tier.', 'world.php'],
         'regular' => ['Do three things at the village (its acts, chat, errands) to become a Regular.', 'world.php'],
+        'mend' => ['Pick a place on the map and mend it step by step.', 'world.php'],
         'plant' => ['Plant and harvest it in any garden.', 'garden.php'],
-        'deliver', 'escort' => ['Walk there, then use the button on this page.', 'world.php'],
-        'defeat' => ['Beat it or charm it on an adventure; the peaceful way is below.', 'world.php'],
+        'deliver', 'escort' => [journey_v2_is_hello((string)$t['kind'], (string)$t['spec']) ? 'Walk there and say hello.' : 'Walk there, then use the button on this page.', 'world.php'],
+        'defeat' => [rw_on() ? 'You meet it on the road there. A friendly end counts too.' : 'Beat it or charm it on an adventure; the peaceful way is below.', 'world.php'],
         'help' => ['Villagers at the stops ask for errands.', 'world.php'],
         'puzzle' => ['Games → Jigsaw: finish the picture on Advanced or Expert.', 'jigsaw.php'],
         'seal' => ['Keep going: Wren binds the page when everything above is done.', 'book.php?ch=Journey'],

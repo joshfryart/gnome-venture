@@ -24,7 +24,7 @@ require_once __DIR__ . '/world.php';   // HUB_REGION, can_reach (2.8.99c: the me
 
 const CALLING_EVENT_KINDS = ['harvest', 'water', 'gather', 'cook', 'craft', 'defeat', 'befriend', 'page', 'arrive', 'walk', 'depth',
     'wonder', 'haven', 'travel', 'eat', 'sell', 'talk', 'gift', 'tend', 'seed_saved', 'townact', 'serve'];
-const CALLING_STATE_KINDS = ['grade', 'beds', 'regions', 'places', 'clears', 'friends', 'mastered', 'known', 'guides', 'recipes', 'roads'];
+const CALLING_STATE_KINDS = ['hearts', 'grade', 'beds', 'regions', 'places', 'clears', 'friends', 'mastered', 'known', 'guides', 'recipes', 'roads'];
 const CALLING_MAX_KINDS = ['depth', 'grade'];   // events that keep the highest value instead of adding up
 
 // ------------------------------------------------------------------ content import and migration
@@ -99,7 +99,7 @@ function calling_add_serve_tasks(array $tasks): void
  * the old lodge rows), the lodge is their corner of the hall. The old lodge spots in the region towns are kept, switched off, so old links resolve.
  */
 const CALLING_MENTORS = [
-    'rootwarden' => ['Burdock Deepdelve', 'burdock-deepdelve', 'Mole', 'Warm', 'A broad, patient mole who judges every garden by the smell of its soil. Keeps the Root Cellar corner of the Mentors’ Hall in Mossbottom for the Rootwardens, and still smells of Birchbramble Steppe.',
+    'rootwarden' => ['Burdock Deepdelve', 'burdock-deepdelve', 'Mole', 'Warm', 'A broad, patient mole who judges every garden by the smell of its soil. Keeps the Root Cellar corner of the Mentors’ Hall in Mossbottom for the Rootwardens, and smells of good earth and cold tea.',
         'EE', 'bb-rootcellar', '🕳️', 'The Root Cellar', 'A cool cellar under the market, shelves of jars, barrels of black earth, and a mole who is always sniffing something. Rootwardens come here to learn their trade.'],
     'bloomcaller' => ['Zinnia Fuzzbottom', 'zinnia-fuzzbottom', 'Bumblebee', 'Cheerful', 'A round, busy bumblebee who has never met a flower she did not like. Runs the Marigold Stall and mentors Bloomcallers.',
         'CA', 'ma-marigold', '🌼', 'The Marigold Stall', 'Buckets of orange marigolds, ribbons, and a faint hum. Bloomcallers come to share flowers and learn their craft.'],
@@ -351,6 +351,9 @@ function calling_task_value(array $u, array $t): array
     $goal = max(1, (int)$t['qty']);
     $spec = (string)$t['spec'];
     switch ($t['kind']) {
+        case 'hearts':   // rework: qty garden beds whose soil has spec hearts or more (a heart per 20 of fertility)
+            $now = (int)q_val('SELECT COUNT(*) FROM plot_tiles WHERE user_id = ? AND tilled = 1 AND fertility > ?', [$uid, 20 * (max(1, (int)$spec) - 1)]);
+            return [min($now, $goal), $goal];
         case 'grade':   // the best no-till bed has reached grade index qty (4 = C, 8 = A, 10 = S)
             require_once __DIR__ . '/jobs.php';
             $now = max(0, best_bed_grade($uid)) ;
