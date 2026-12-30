@@ -312,7 +312,7 @@ function pfd_foe_pieces(array $c, string $region = ''): array
     $ikSlug = isset(pfd_uniques()[$slug]) ? $slug : '';   // 2.7.44: a creature's own 3 pieces carry the key of their hand-drawn icon (assets/img/pfight/pieces/ico-<ik>[-s].png); a lair guardian borrowing a boss's pieces keeps the type emoji
     $add = function (string $layer, array $q) use (&$out, &$n, $v, $lean, $ikSlug) {
         $i = count($out); $n[$layer] = ($n[$layer] ?? -1) + 1;
-        $out[] = ['k' => 'f:' . ['base' => 'b', 'reg' => 'g', 'rar' => 'x', 'uni' => 'u'][$layer] . $n[$layer], 'n' => $q['n'], 't' => $q['t'], 'v' => max(1, (int)pf_round($q['m'] * $v)), 'r' => $q['r'], 'tag' => $q['tag'], 'life' => $q['life'],
+        $out[] = ['k' => 'f:' . ['base' => 'b', 'reg' => 'g', 'rar' => 'x', 'uni' => 'u'][$layer] . $n[$layer], 'n' => $q['n'], 't' => $q['t'], 'v' => max(1, (int)pf_round($q['m'] * $v)), 'mul' => $q['m'], 'r' => $q['r'], 'tag' => $q['tag'], 'life' => $q['life'],
             'ik' => $layer === 'uni' && $ikSlug !== '' ? pfd_piece_icon_key($ikSlug, (string)$q['n']) : '',
             'col' => $i % 5 < 3 ? $lean : (PF_HOLE[$q['t']] ?? 'body'), 'layer' => $layer];
     };
@@ -563,6 +563,7 @@ function pfd_tiles(array $entries, array $stats, array $typeBonus = [], string $
         if ($e['src'] === 'calling') $b += max(0, $ctier - 1) * 2;
         if ($e['src'] !== 'pal' && !(pfd_rw() && defined('PF_RANK_MUL'))) $b += PFD_RANK_BONUS[(int)$e['rank']] ?? 0;
         $over = ['n' => $e['n'], 't' => $t, 'v' => (int)$e['v'], 'r' => $e['r'], 'tag' => (string)$e['tag'], 'src' => $e['src'], 'life' => (int)$e['life'], 'rank' => (int)$e['rank']];
+        if (pfd_rw()) $over['plus'] = $b;   // the rework multiplies by rank; the calling's extra comes on top
         foreach (['col', 'up', 'mod', 'cnt', 'fx', 'fa', 'fb', 'st', 'sm', 'edges', 'ik'] as $f) if (isset($e[$f])) $over[$f] = $e[$f];
         if ($e['tool'] !== '') $over['tool'] = $e['tool'];
         $tile = pf_make_tile($k, $stats, $b, $over);
@@ -1180,7 +1181,7 @@ function pfd_foe_six(array $c): array
     $lean = pfd_foe_lean($c); $out = []; $n = [];
     foreach ($q as $i => [$layer, $p]) {
         $n[$layer] = ($n[$layer] ?? -1) + 1;
-        $out[] = ['k' => 'f:' . ['base' => 'b', 'reg' => 'g', 'uni' => 'u'][$layer] . $n[$layer], 'n' => $p['n'], 't' => $p['t'], 'v' => max(1, (int)pf_round($p['m'] * $v)), 'm' => $p['m'], 'r' => $p['r'], 'tag' => $p['tag'], 'life' => $p['life'],
+        $out[] = ['k' => 'f:' . ['base' => 'b', 'reg' => 'g', 'uni' => 'u'][$layer] . $n[$layer], 'n' => $p['n'], 't' => $p['t'], 'v' => max(1, (int)pf_round($p['m'] * $v)), 'mul' => $p['m'], 'r' => $p['r'], 'tag' => $p['tag'], 'life' => $p['life'],
             'ik' => $layer === 'uni' ? pfd_piece_icon_key($slug, $p['n']) : '', 'col' => $i % 5 < 3 ? $lean : (PF_HOLE[$p['t']] ?? 'body'), 'layer' => $layer];
     }
     return $out;
