@@ -280,6 +280,7 @@ function mend_needs_html(array $needs, int $uid = 0): string
     foreach ($needs as [$slug, $n, $have, $where]) {
         $it = q_one('SELECT * FROM items WHERE slug = ?', [$slug]);
         $ok = $have >= $n;
+        if (!$ok && $uid && $it && $where === 'grow it' && ($beds = (int)q_val('SELECT COUNT(*) FROM plot_tiles t JOIN plants p ON p.id = t.plant_id WHERE t.user_id = ? AND p.produce_item_id = ?', [$uid, (int)$it['id']]))) $where = 'growing in ' . $beds . ($beds === 1 ? ' bed' : ' beds');
         $h .= '<li class="' . ($ok ? 'ok' : 'short') . '"><span class="mn-i">' . ($it ? item_icon($it, 'md') : '<span class="mu-e">' . (['meal' => '🍲', 'built' => '🧱', 'deco' => '🪴'][$slug] ?? '✨') . '</span>') . '</span>'
             . '<span class="mn-t"><b>' . e($it ? (string)$it['name'] : ucfirst(mend_need_name($slug))) . '</b><small>' . ($ok ? 'In your satchel' : e(ucfirst($where)) . ($uid && $it && ($by = mend_drop_line($uid, $slug)) !== '' ? '<br>Or ' . e($by) : '')) . '</small></span>'
             . '<b class="mn-n">' . ($ok ? '✔ ' : '') . min($have, 999) . '/' . $n . '</b></li>';

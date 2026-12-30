@@ -432,7 +432,7 @@ function morning_chips(array $u, array $gd, array $note): string
     if (($to = (int)($note['to'] ?? 0)) > ($from = (int)($note['from'] ?? $to))) {
         $rows = [];
         foreach (level_unlocks_between($from, $to) as $l) foreach ($l as $r) $rows[] = [level_row_icon((string)$r[0]), level_row_text($r, $u)];
-        $h .= count($rows) === 1 ? morning_chip($ico($rows[0][0]), $rows[0][1], 'new') : morning_chip($ico('✨'), 'Level ' . $to . ($rows ? ': ' . count($rows) . ' new things' : ''), 'new', url('gnome.php?tab=gnome'));
+        $h .= count($rows) === 1 ? morning_chip($ico($rows[0][0]), $rows[0][1], 'new', $rows[0][1] === 'You can choose a calling' ? url('gnome.php?tab=calling') : '') : morning_chip($ico('✨'), 'Level ' . $to . ($rows ? ': ' . count($rows) . ' new things' : ''), 'new', url('gnome.php?tab=gnome'));
     }
     return $h === '' ? '' : '<ul class="mc-chips">' . $h . '</ul>';
 }
