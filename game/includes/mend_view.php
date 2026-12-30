@@ -538,24 +538,33 @@ function mend_card_place(array $u, array $node, array $p, string $guests): strin
     return mend_card_wrap((string)$node['name'], $word, $body, '<a class="mbtn" id="mendopen" href="' . e(url('here.php?mend=1')) . '"><span>' . e($verb) . '</span></a>' . mend_heading_btn($u), $guests);
 }
 
-/** "On to Cloverholt": carries on to the place the gnome is heading for, in one tap. '' = heading nowhere, or the first road is shut. */
+/** "On to Cloverholt": sets off to a place in one tap; the walk stops at every place on the way. '' = no way there, or the first road is shut. */
+function mend_go_btn(array $u, array $loc): string
+{
+    $plan = active_expedition((int)$u['id']) ? null : dest_plan($u, (int)$loc['id']);
+    if (!$plan || !$plan['stops'] || $plan['closed_at'] === 0) return '';
+    $first = $plan['stops'][0];
+    return '<form method="post" action="' . e(url('adventure.php')) . '">' . csrf_field() . '<input type="hidden" name="do" value="start"><input type="hidden" name="dest" value="' . (int)$loc['id'] . '"><input type="hidden" name="dest_auto" value="1">'
+        . '<button class="mbtn mbtn--road"><span>On to ' . e(dest_name((int)$u['id'], $loc)) . '</span><small>' . (count($plan['stops']) > 1 ? 'via ' . e(dest_name((int)$u['id'], $first['loc'])) . ' · ' : '') . '⚡' . (int)$first['energy'] . '</small></button></form>';
+}
+
+/** The road to where the gnome is heading already, '' = nowhere. */
 function mend_heading_btn(array $u): string
 {
     require_once __DIR__ . '/destination.php';
     $ds = dest_status($u);
-    if (!$ds || active_expedition((int)$u['id']) || (dest_plan($u, (int)$ds[0]['id'])['closed_at'] ?? null) === 0) return '';
-    return '<form method="post" action="' . e(url('adventure.php')) . '">' . csrf_field() . '<input type="hidden" name="do" value="start"><input type="hidden" name="dest" value="' . (int)$ds[0]['id'] . '">'
-        . ((int)($u['dest_auto'] ?? 1) ? '<input type="hidden" name="dest_auto" value="1">' : '') . ((int)($u['dest_pause_towns'] ?? 0) ? '<input type="hidden" name="dest_pause" value="1">' : '')
-        . '<button class="mbtn mbtn--road"><span>On to ' . e(dest_name((int)$u['id'], $ds[0])) . '</span></button></form>';
+    return $ds ? mend_go_btn($u, $ds[0]) : '';
 }
 
-/** "Next: Honeybrook": opens the ways out; or the road to where the gnome is heading already. */
+/** "On to Honeybrook": where the gnome is heading, or else the next place to mend. No straight way there: opens the ways out. */
 function mend_routes_btn(int $uid, string $code): string
 {
-    if (($on = mend_heading_btn(q_one('SELECT * FROM users WHERE id = ?', [$uid]))) !== '') return $on;
+    $u = q_one('SELECT * FROM users WHERE id = ?', [$uid]);
+    if (($on = mend_heading_btn($u)) !== '') return $on;
     $next = '';
     foreach (mend_places_of($code) as $l) if (count(mend_done($uid, $l, mend_place($l))) < mend_place($l)['steps']) { $next = (string)$l['name']; break; }
     if (mend_great_open($uid, $code) && !mend_lamp_lit($uid, $code)) $next = R5_GREAT[$code];
+    if ($next !== '' && ($to = q_one('SELECT * FROM locations WHERE name = ?', [$next])) && ($on = mend_go_btn($u, $to)) !== '') return $on;
     return '<a class="mbtn mbtn--road" href="' . e(url('here.php?o=routes')) . '" data-pop="hubpop-routes"><span>' . e($next !== '' ? 'On to ' . $next : 'Set off') . '</span></a>';
 }
 
