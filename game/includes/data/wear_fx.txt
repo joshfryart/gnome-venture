@@ -116,43 +116,7 @@ rare|CB:footwear|skip ; clen:3 shrink:a|Trip: the creature skips its next turn. 
 rare|CB:backpack|heal:b ; !hand:guard:1 plenty:6 ; hand:guard:1 plenty:7|Heal {b}. Next round pick from 6 pieces, or from 7 if you hold a Guard in your hand.
 rare|CB:coat|guard:b ; @block heal:a ; @block charm:a|Gain {b} guard. When this guard soaks a Hurt, heal {a} and add {a} Charm.
 rare|CB:cloak|charm:b ; links:2 skip|Add {b} Charm. If it is linked to 2 or more pieces, the creature skips its next turn.
-rare|SE:footwear|dmg:b ; heal:a*ctype:guard|Deal {b} extra damage and heal {a} for each Guard in its chain.
-rare|SE:backpack|heal:b ; soothe:a ; fguard charm:a|Heal {b} and cut the creature's hits by {a} this round. If the creature has guard up, add {a} Charm too.
-rare|SE:coat|guard:b ; @block bar:b ; @block full kill|Gain {b} guard. Each hit it blocks adds {b} to the bar; a Hurt that is fully blocked is removed from the board.
-rare|SE:cloak|charm:b ; cmine:charm:1:1 skip|Add {b} Charm. If it is the only Charm in your chain, the creature skips its next turn.
 rare|SA:footwear|skip ; clen:3 dmg:b|Trip: the creature skips its next turn. If its chain has 3 or more pieces, deal {b} extra damage.
 rare|SA:backpack|heal:b ; heal:1*disc2^a ; plenty:6|Heal {b}, plus 1 for every 2 pieces in your discard pile (up to {a} extra). Next round pick from 6 pieces.
 rare|SA:coat|keep ; guard:b ; kept:1 guard:b|Keeper. Gain {b} guard; if it stayed in your hand through a round, gain {b} more.
 rare|SA:cloak|charm:b ; soothe:a ; ygt:0.5 skip|Add {b} Charm and cut the creature's hits by {a} this round. If its Yield bar is past half, the creature skips its next turn.
-rare|EE:footwear|!lastturn:hurt dmg:b ; !lastturn:hurt next:hurt:1:a|If you played no Hurt last turn, deal {b} extra damage and the next Hurt you place gets +{a}.
-rare|EE:backpack|heal:b ; recycle:a|Heal {b} and shuffle {a} pieces from your discard pile back into your draw pile.
-rare|EE:coat|guard:b ; @block bar:a ; @block fpcs:3 bar:a|Gain {b} guard. Each hit it blocks adds {a} to the bar, and {a} more while the creature has 3 or more pieces on the board.
-rare|EE:cloak|pluck:x2 ; boost:a|Pluck with twice the usual chance (once a fight). The piece it links to gets +{a}.
-rare|MENA:footwear|poison:a:3 ; link:guard soothe:a|Poison {a} for 3 turns. If it is linked to a Guard, also cut the creature's hits by {a} this round.
-rare|MENA:backpack|heal:b ; charm:b ; ygt:0.5 skip|Heal {b} and add {b} Charm. If its Yield bar is past half, the creature skips its next turn.
-rare|MENA:coat|keep ; guard:b ; kept:1 hold|Keeper. Gain {b} guard; if it was kept through a round, it also stays up one more turn.
-rare|MENA:cloak|charm:b ; skip ; fskip shrink:a|Add {b} Charm; the creature skips its next turn. If it skipped one earlier this fight, its strongest piece also loses {a}.
-rare|EA:footwear|skip ; link:trick dmg:b ; link:trick hand:1|Trip: the creature skips its next turn. If it is linked to a Trick, deal {b} extra damage and your next hand has 1 extra piece.
-rare|EA:backpack|heal:b ; heal:a*ctype:heal/item|Heal {b}. Each other Heal or Item in its chain heals {a} more.
-rare|EA:coat|guard:b ; @block first heal:a|Gain {b} guard. The first hit it blocks each round also heals you {a}.
-rare|EA:cloak|charm:b ; next:charm:2:a|Add {b} Charm. The next two Charm pieces you place this fight add {a} more each.
-rare|CSA:footwear|guard:b ; evade ; @miss bar:a|Gain {b} guard; the creature's next Hurt misses and the missed Hurt adds {a} to the bar.
-rare|CSA:backpack|heal:b ; mend:a:3|Heal {b} now and {a} at the start of each of your next 3 turns.
-rare|CSA:coat|keep ; guard:b ; heal:a*hand|Keeper. Gain {b} guard and heal {a} for each piece left in your hand.
-rare|CSA:cloak|charm:b ; fguard fstrip:b|Add {b} Charm. If the creature has guard up, its guard drops by {b}.
-rare|SEA:footwear|skip ; shrinkall:a|Trip: the creature skips its next turn. Every creature piece on the board also loses {a} once.
-rare|SEA:backpack|heal:b ; !lastturn:heal plenty:6 ; lastturn:heal plenty:7|Heal {b}. Next round pick from 6 pieces, or from 7 if you placed a Heal last round.
-rare|SEA:coat|guard:b ; evade ; fpcs:0:0 fnext:a|Gain {b} guard; the creature's next Hurt misses. If the creature has no pieces on the board, its next piece loses {a}.
-rare|SEA:cloak|charm:b ; fhalf:2|Add {b} Charm. The creature's next two Hurts do half damage.
-rare|WCA:footwear|dmg:b ; link:hurt boost:a:hurt|Deal {b} extra damage. If it is linked to another Hurt (Double Swing), that Hurt gets +{a} more.
-rare|WCA:backpack|heal:b ; mend:a:2 ; hand:1|Heal {b} now and {a} at the start of each of your next 2 turns. Your next hand has 1 extra piece.
-rare|WCA:coat|keep ; guard:b ; guard:a*kept|Keeper. Gain {b} guard, +{a} for each round it stayed in your hand.
-rare|WCA:cloak|guard:b ; guard:a*ctype:charm|Gain {b} guard, +{a} for each Charm in its chain.
-rare|ESA:footwear|dmg:b*chain ; knock|Deal {b} extra damage for each piece in its chain and remove the creature's weakest piece from the board.
-rare|ESA:backpack|heal:b ; plenty:6 ; next:hurt:99:a:r|Heal {b} and next round pick from 6 pieces; each Hurt you place that round gets +{a}.
-rare|ESA:coat|guard:b ; guard:a*types|Gain {b} guard, +{a} for each other piece type in its chain.
-rare|ESA:cloak|boost:a ; tgt:charm more:b|The piece it links to gets +{a}. If that piece is a Charm, it adds {b} more.
-rare|OC:footwear|dmg:b ; ygt:0.5 skip|Deal {b} extra damage. If its Yield bar is past half, the creature also skips its next turn.
-rare|OC:backpack|heal:b ; plenty:6 ; keep1|Heal {b}. Next round pick from 6 pieces, and at the end of that round your strongest unplayed piece stays in your hand.
-rare|OC:coat|keep ; guard:b ; kept:2 hold ; kept:2 @block bar:a|Keeper. Gain {b} guard; after two rounds in your hand it also stays up one more turn and each hit it blocks adds {a} to the bar.
-rare|OC:cloak|pluck:sure ; shrink:b ; hand:1|Pluck, sure to work. The creature's strongest piece loses {b} and your next hand has 1 extra piece.

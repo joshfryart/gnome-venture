@@ -21,17 +21,15 @@ const GOURMAND_FIRST = [1 => [60, 20], 2 => [60, 20], 3 => [120, 40]];   // [Pet
 const GOURMAND_TIP = [25, 8];                               // [Petals, XP] for a repeat serve (once per course each tour); XP doubles on the festival day
 const GOURMAND_TABLE = 150;                                 // a Taste (plate, pot and jar all served): Petals, plus 2 seeds of the plate crop
 const GOURMAND_GOLD = 300;                                  // a Golden table (all three at 3 spoons): Petals, plus one region treasure seed
-const GOURMAND_SEAT_MIN = 7;                                // courses served last tour to earn a seat at the Long Table
-const GOURMAND_FINALE = 1000;                               // Petals for his own cooking, at 14 Tastes
-const GOURMAND_GOLD_SEEDS = [
-    'NA' => 'pecan-seed', 'CA' => 'cacao-seed', 'CB' => 'nutmeg-seed', 'SA' => 'brazil-nut-seed', 'NWE' => 'cloudberry-seed', 'SE' => 'caper-seed', 'EE' => 'sea-buckthorn-seed',
-    'MENA' => 'saffron-seed', 'WCA' => 'grains-of-paradise-seed', 'ESA' => 'coffee-seed', 'CSA' => 'black-pepper-seed', 'EA' => 'yuzu-seed', 'SEA' => 'mangosteen-seed', 'OC' => 'macadamia-seed',
-];
+const GOURMAND_SEAT_MIN = 5;                                // courses served last tour to earn a seat at the Long Table
+const GOURMAND_FINALE = 1000;                               // Petals for his own cooking, at the last Taste
+const GOURMAND_REGIONS = 5;                                 // the feast regions since 3.1.0
+const GOURMAND_GOLD_SEEDS = ['NA' => 'pecan-seed', 'NWE' => 'cloudberry-seed', 'CA' => 'cacao-seed', 'CB' => 'macadamia-seed', 'SA' => 'cinnamon-seed'];
 const GOURMAND_COURSES = ['plate' => ['🥗', 'Plate', 'a raw crop'], 'pot' => ['🍲', 'Pot', 'a cooked dish'], 'jar' => ['🫙', 'Jar', 'a Pantry preserve']];
-const GOURMAND_GRAND = ['🍽️', 'Grand', 'a regional feast'];   // the fourth course of the eight feast regions: Kitchen III, after that region's first Taste, pot bars
+const GOURMAND_GRAND = ['🍽️', 'Grand', 'a regional feast'];   // the fourth course of the feast regions: Kitchen III, after that region's first Taste, pot bars
 const GOURMAND_GRAND_PAY = [200, 40];                       // [Petals, XP] for a first 🥄 or better on a region's Grand course (the grandpay claim), once in a lifetime per region
 const GOURMAND_HOME_PAY = [200, 40];                        // [Petals, XP] for the Home Plate (HOME/home), once in a lifetime
-const GOURMAND_HOME_TASTES = 10;                            // Tastes that open the Home Plate (the `home` beat)
+const GOURMAND_HOME_TASTES = 4;                             // Tastes that open the Home Plate (the `home` beat)
 
 /** Is the feature on for this viewer? Admins always see it; players only while the setting is On. */
 function gourmand_open(): bool
@@ -293,17 +291,17 @@ function gourmand_tastes(int $uid): int
     return (int)q_val("SELECT COUNT(*) FROM gourmand_ledger WHERE user_id = ? AND course = 'table'", [$uid]);
 }
 
-/** How many regions have a Grand course (the menu rows with course grand): 8. */
+/** How many regions have a Grand course (the menu rows with course grand). */
 function gourmand_grand_regions(): int
 {
     return count(array_filter(gourmand_rows()['M'], fn($c) => isset($c['grand'])));
 }
 
-/** Journal totals: tastes x/14, spoons x/126 (3 courses in 14 regions at 3 spoons), golden tables, Grand courses x/8. */
+/** Journal totals: tastes x/5, spoons x/45 (3 courses in 5 regions at 3 spoons), golden tables, Grand courses x/5. */
 function gourmand_progress(int $uid): array
 {
-    return ['tastes' => gourmand_tastes($uid), 'tastes_max' => 14,
-        'spoons' => (int)q_val("SELECT COALESCE(SUM(spoons), 0) FROM gourmand_ledger WHERE user_id = ? AND course IN ('plate', 'pot', 'jar')", [$uid]), 'spoons_max' => 126,
+    return ['tastes' => gourmand_tastes($uid), 'tastes_max' => GOURMAND_REGIONS,
+        'spoons' => (int)q_val("SELECT COALESCE(SUM(spoons), 0) FROM gourmand_ledger WHERE user_id = ? AND course IN ('plate', 'pot', 'jar')", [$uid]), 'spoons_max' => GOURMAND_REGIONS * 9,
         'gold' => (int)q_val("SELECT COUNT(*) FROM gourmand_ledger WHERE user_id = ? AND course = 'gold'", [$uid]),
         'grand' => (int)q_val("SELECT COUNT(*) FROM gourmand_ledger WHERE user_id = ? AND course = 'grandpay'", [$uid]), 'grand_max' => gourmand_grand_regions()];
 }
@@ -314,9 +312,9 @@ function gourmand_titles(int $uid): array
     $out = [];
     $p = gourmand_progress($uid);
     if ($p['tastes'] >= 1) $out[] = 'Guest of the Gourmand';
-    if ($p['tastes'] >= 7) $out[] = 'Well Fed';
+    if ($p['tastes'] >= 3) $out[] = 'Well Fed';
     if (q_val("SELECT 1 FROM gourmand_ledger WHERE user_id = ? AND region = 'ALL' AND course = 'finale'", [$uid])) $out[] = 'Second Spoon';
-    if ((int)q_val("SELECT COUNT(*) FROM gourmand_ledger WHERE user_id = ? AND course IN ('plate', 'pot', 'jar') AND spoons >= 3", [$uid]) >= 42) $out[] = 'Golden Palate';
+    if ((int)q_val("SELECT COUNT(*) FROM gourmand_ledger WHERE user_id = ? AND course IN ('plate', 'pot', 'jar') AND spoons >= 3", [$uid]) >= GOURMAND_REGIONS * 3) $out[] = 'Golden Palate';
     $gm = gourmand_grand_regions();
     if ($gm > 0 && (int)q_val("SELECT COUNT(*) FROM gourmand_ledger WHERE user_id = ? AND course = 'grandpay'", [$uid]) >= $gm) $out[] = 'Grand Diner';
     return $out;
@@ -458,7 +456,7 @@ function gourmand_serve(array $u, string $course): array
         $crop = (string)(gourmand_rows()['M'][$code]['plate'][1]['item'] ?? '');
         $seed = $crop !== '' ? q_one('SELECT id, name FROM items WHERE slug = ?', [$crop . '-seed']) : null;
         if ($seed) { give_item($uid, (int)$seed['id'], 2); $lines[] = '+2 × ' . $seed['name']; }
-        $lines[] = '🍽️ A full table: ' . (gourmand_rows()['R'][$code]['taste'] ?? 'a Taste') . '! Pomeroy has one of his fourteen tastes back.';
+        $lines[] = '🍽️ A full table: ' . (gourmand_rows()['R'][$code]['taste'] ?? 'a Taste') . '! Pomeroy has one of his five tastes back.';
     }
     if (count($three) === 3 && min(array_map('intval', $three)) >= 3 && gourmand_claim($uid, $code, 'gold')) {
         $petals += GOURMAND_GOLD;
@@ -473,7 +471,7 @@ function gourmand_serve(array $u, string $course): array
     db()->commit();
     gourmand_fire($uid, $code, $course, $spoons);
     $tastes = gourmand_tastes($uid);
-    if ($tastes >= 14 && $tastesBefore < 14) {
+    if ($tastes >= GOURMAND_REGIONS && $tastesBefore < GOURMAND_REGIONS) {
         $_SESSION['gourmand_hold'] = 1;   // the finale waits for the next meeting
         $lines[] = 'Come back and sit down. I have something for you.';
     }
@@ -618,14 +616,14 @@ function gourmand_serve_home(array $u, string $slug): array
 // ---------------------------------------------------------------- the story
 
 /**
- * The beats unlocked so far, in order of play (hello, first, four, mid, home, finale; the Home Plate beat shows at 10 Tastes).
- * Plays the finale once, at the first meeting after the 14th Taste: the first load of his page or his folk card. Returns [beat rows].
+ * The beats unlocked so far, in order of play (hello, first, four, mid, home, finale; the Home Plate beat shows at 4 Tastes).
+ * Plays the finale once, at the first meeting after the last Taste: the first load of his page or his folk card. Returns [beat rows].
  */
 function gourmand_beats(array $u): array
 {
     $uid = (int)$u['id'];
     $tastes = gourmand_tastes($uid);
-    if ($tastes >= 14 && !is_guest_uid($uid)) {
+    if ($tastes >= GOURMAND_REGIONS && !is_guest_uid($uid)) {
         if (!empty($_SESSION['gourmand_hold'])) unset($_SESSION['gourmand_hold']);   // the page we land on straight after the last serve: let him finish his napkin first
         else gourmand_finale($u);
     }
