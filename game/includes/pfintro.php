@@ -5,6 +5,7 @@ declare(strict_types=1);
  * and the same text on the Puzzle box's "How it works" tab. Seen flag per player on the server: table pf_intro (made on first use, SQLite and MySQL).
  * No inline script or style (CSP): assets/pfintro.js steps through the card and sends the "seen" form; without script the steps show one under the other
  * and the form posts to puzzlebox.php (do=pfi_seen). CSS: the .pfi block in assets/pfv1.css.
+ * In the five regions no card comes before the board: the first fight itself is the lesson (the script at the end of this file) and the card only opens from Help.
  */
 
 function pfi_ensure(): bool
@@ -31,6 +32,7 @@ function pfi_mark(int $uid): void
 /** The four steps: [key, title, icon (assets/img/...), lines]. Plain words, short sentences. */
 function pfi_steps(): array
 {
+    if (rw_on()) return pfi_steps5();
     return [
         ['box', 'Your Puzzle box', 'ico/ico-jigsaw-box.png', [
             'The Puzzle box holds the pieces you take into a fight.',
@@ -82,7 +84,7 @@ function pfi_steps_html(bool $card): string
 function pfi_card_html(array $u, string $back = 'puzzlebox', bool $keep = false): string
 {
     if (is_guest($u)) return '';
-    $seen = setting('pfight_intro') === '0' || pfi_seen((int)$u['id']);   // the admin switch: Off = it never opens by itself
+    $seen = rw_on() || setting('pfight_intro') === '0' || pfi_seen((int)$u['id']);   // the admin switch: Off = it never opens by itself
     if ($seen && !$keep) return '';   // $keep: a fight page carries the card hidden, so the help sheet can open it again in place
     $n = count(pfi_steps());
     return '<div class="pfi" id="pfi" data-n="' . $n . '"' . ($seen ? ' data-seen="1" hidden' : '') . '><div class="pfi-bg" data-pfi-x="1" aria-hidden="true"></div>'
@@ -100,4 +102,113 @@ function pfi_card_html(array $u, string $back = 'puzzlebox', bool $keep = false)
 function pfi_tab_html(): string
 {
     return '<section class="pfi-page" aria-labelledby="pfi-th"><h3 id="pfi-th" class="pfi-title">How puzzle combat works</h3><ol class="pfi-steps pfi-all">' . pfi_steps_html(false) . '</ol></section>';
+}
+
+/** The same four steps in the rules of the five regions. */
+function pfi_steps5(): array
+{
+    return [
+        ['fight', 'How a fight works', 'ico/ico-link.png', [
+            'You place one piece a turn. Then it goes. Then the sky.',
+            'A knob clicks into a hole of the same shape. Linked pieces fire together.',
+            'Three or more in a chain hit harder. Then they are used up.',
+            'The ghost shows its next move. Fill that spot to block it.',
+            'Hurt and Charm both empty its Temper. At 0 you win.',
+            'More Charm than Hurt and it is Calmed, which pays better.',
+        ]],
+        ['box', 'Your Puzzle box', 'ico/ico-jigsaw-box.png', [
+            'Kit: your own pieces. You choose which ones come along.',
+            'Belt: tools you carry. Each adds a piece and wears as you play it.',
+            'Pals: friends who come with you. Each adds a piece of its own.',
+        ]],
+        ['deck', 'Change your deck', 'ico/ico-pencil.png', [
+            'Tap a piece to pack it or take it out.',
+            'New pieces come from mended places and from creatures you calm.',
+            'Your deck is locked while a fight is on.',
+        ]],
+        ['codex', 'The Creature Codex', 'ico/ico-book-open.png', [
+            'It lists every creature you have met.',
+            'Its pieces fill in as it plays them on the board.',
+        ]],
+    ];
+}
+
+/* ---------------- the scripted first fight: the puzzle, taught one idea a turn ---------------- */
+
+/**
+ * The lesson, turn by turn: the hand, the cell your piece goes to, the words before and after it is placed, and where the creature's Nip lands next (its answer when that cell is taken).
+ * It runs on the real rules and the real edges; only the draw and the creature's choices are fixed. A turn with no cell is the player's own.
+ */
+const PFI_SCRIPT = [
+    1 => ['hand' => ['Swing'], 'cell' => [1, 1], 'text' => 'Tap Swing. Put it here.', 'put' => 'Good. Now end your turn.', 'foe' => [0, 1]],
+    2 => ['hand' => ['Charm'], 'cell' => [2, 1], 'text' => 'Purple knob, purple hole. Link them and both fire.', 'put' => 'Click! Both will fire.', 'foe' => [1, 0]],
+    3 => ['hand' => ['Dodge'], 'cell' => [0, 0], 'text' => 'See its ghost? Its next Nip lands there. Put Dodge on it.', 'put' => 'Blocked! It has to think again.', 'foe' => [0, 0], 'alt' => [0, 2]],
+    4 => ['hand' => ['Charm', 'Swing', 'Rest', 'Dodge', 'Jab'], 'cell' => null, 'text' => 'Your turn, all yours. Link three! Charm calms it, Swing sees it off.', 'put' => '', 'foe' => [2, 2]],
+];
+const PFI_NIP = 2;          // what the snail's Nip takes in the first fight
+const PFI_HP_FLOOR = 10;    // your health never goes under this in the first fight
+const PFI_TEMPER = 30;      // so the first chain of three ends it, whichever way
+
+/** Set the table for the lesson: called once, on the new state of the fixed first fight. */
+function pfi_script_deal(array &$s): void
+{
+    $s['script'] = 1;
+    foreach ($s['pcs'] as $p) pfb_discard($s, $p);   // an empty table: the first piece is yours
+    $s['pcs'] = []; $s['cell'] = [];
+    $s['pool'] = [];   // one of each piece of the first kit, the right way up: the lesson deals from these
+    foreach (['hand', 'draw', 'discard'] as $z) foreach ($s['me'][$z] as $t) $s['pool'][(string)$t['n']] ??= $t;
+    foreach (['Swing', 'Charm'] as $n) if (isset($s['pool'][$n])) $s['pool'][$n] = ['v' => 6, 'life' => PFB_LIFE_MAX] + $s['pool'][$n];   // the same for every gnome, and on the table until the last lesson
+    $s['fh']['max'] = $s['bar']['max'] = (float)PFI_TEMPER;
+    $s['w'] = $s['h'] = 3; $s['ter'] = []; $s['v1']['life'] = 1;   // life: a piece may have its own number of rounds
+    $flat = ['L' => ['flat', null], 'R' => ['flat', null], 'T' => ['flat', null], 'B' => ['flat', null]];
+    foreach (['hand', 'draw', 'discard'] as $z) foreach ($s['foe'][$z] as $i => $t) {
+        if ($t['t'] === 'hurt') $s['foe'][$z][$i]['v'] = PFI_NIP;
+        $s['foe'][$z][$i] = ['ed' => $flat, 'tag' => ''] + $s['foe'][$z][$i];   // flat sides fit anywhere and never join your chain
+    }
+    pfi_script_turn($s);
+}
+
+/** Deal the hand of this step and set what the creature will do. False when the kit has not got the pieces (then the fight just goes on). */
+function pfi_script_turn(array &$s): bool
+{
+    $st = PFI_SCRIPT[(int)$s['script']]; $hand = [];
+    foreach ($st['hand'] as $n) if (isset($s['pool'][$n])) $hand[] = $s['pool'][$n];
+    if (!$hand || $hand[0]['n'] !== $st['hand'][0]) return false;
+    $s['me']['draw'] = array_merge($s['me']['draw'], $s['me']['hand']); $s['me']['hand'] = $hand;
+    $all = array_merge($s['foe']['hand'], $s['foe']['draw'], $s['foe']['discard']); $s['foe']['discard'] = []; $nip = $alt = null;
+    foreach ($all as $i => $t) { if ($nip === null && $t['t'] === 'hurt') $nip = $i; elseif ($alt === null && $t['t'] !== 'hurt') $alt = $i; }
+    if ($nip === null) return false;
+    $aim = fn(array $t, array $at) => array_intersect_key($t, ['k' => 1, 'n' => 1, 't' => 1, 'v' => 1, 'tag' => 1]) + ['x' => $at[0], 'y' => $at[1]];
+    $s['foe']['hand'] = [$all[$nip]]; $s['foe']['plan'] = $aim($all[$nip], $st['foe']); $s['foe']['intent'] = 'hurt';
+    if (isset($st['alt']) && $alt !== null) { $s['foe']['hand'][] = $all[$alt]; $s['foe']['plan']['alt'] = $aim($all[$alt], $st['alt']); }
+    unset($all[$nip], $all[$alt ?? -1]); $s['foe']['draw'] = array_values($all);
+    $s['foe']['plan']['tot'] = pfb_aim_total($s);
+    return true;
+}
+
+/** After a turn of the first fight: the next lesson, or free play when the player went their own way. It cannot be lost. $move: [hand index, x, y] or null (a pass). */
+function pfi_script_next(array &$s, ?array $move, string $piece): void
+{
+    if (in_array($s['over'], ['defeat', 'stall'], true)) $s['over'] = 'seen_off';
+    $s['me']['hp'] = max(min(PFI_HP_FLOOR, (int)$s['me']['max']), (int)$s['me']['hp']);
+    if (empty($s['script'])) return;
+    $st = PFI_SCRIPT[(int)$s['script']]; $ok = !$s['over'] && $st['cell'] && $move && [(int)$move[1], (int)$move[2]] === $st['cell'] && $piece === $st['hand'][0];
+    if ($ok) { $s['script']++; if (pfi_script_turn($s)) return; }
+    unset($s['script'], $s['pool']);
+}
+
+/** The coaching of this turn for the page ({text, put, i, cell, step}), or null. A turn of the player's own has text only. */
+function pfi_script_guide(array $s): ?array
+{
+    if (empty($s['script']) || !empty($s['over'])) return null;
+    $st = PFI_SCRIPT[(int)$s['script']];
+    return ['step' => (int)$s['script'], 'of' => count(PFI_SCRIPT), 'text' => $st['text'], 'put' => $st['put'], 'cell' => $st['cell'], 'i' => $st['cell'] ? 0 : null];
+}
+
+/** Fights 2 to 6: one new idea each, said on the first turn ('' = nothing new). */
+function pfi_tip(int $fights, int $turn): string
+{
+    if ($turn > 1) return '';
+    return [1 => 'The star links to anything. Build out from it.', 2 => 'Tap a piece twice to flip it. Top and bottom swap.', 3 => 'It hits at full strength now. Block the ghost when it is a big one.',
+        4 => 'Link the sun into your chain and it counts double.', 5 => 'Used up means free cells. Time a chain of three for when the board is full.'][$fights] ?? '';
 }

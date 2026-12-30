@@ -129,6 +129,7 @@ function fight_hatform_html(array $enc): string
 /** Is there an end scene waiting (a fight that just finished on this walk)? Looks, does not consume. */
 function fight_finale_pending(array $exp): bool
 {
+    if (rw_on() && setting('pf_flat') === '1') return false;   // the flat puzzle table shows its own end
     $r = $_SESSION['fight_ev'] ?? null;
     if (!is_array($r) || (int)($r['exp'] ?? 0) !== (int)$exp['id'] || time() - (int)($r['t'] ?? 0) > 30 || empty($r['ev'])) return false;
     $last = end($r['ev']);
@@ -142,7 +143,7 @@ function fight_finale_pending(array $exp): bool
 function fight_finale_html(array $u, array $exp, ?array $over): string
 {
     $take = fight_ev_take((int)$exp['id']);
-    if (!$take) return '';
+    if (!$take || (rw_on() && setting('pf_flat') === '1')) return '';
     $last = end($take['ev']);
     $slug = (string)($take['start']['foe']['slug'] ?? '');
     $loot = [];

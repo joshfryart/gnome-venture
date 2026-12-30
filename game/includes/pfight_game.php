@@ -145,7 +145,18 @@ function pf_learner_creature(array $u, ?array $c, string $land, int $level, stri
     if (!$c || ($c['size'] ?? '') === 'boss' || !pfight_on($u) || !pfight_v1_on($u) || is_guest($u)) return $c;
     if (pf_first_due($u) && ($snail = q_one('SELECT * FROM creatures WHERE slug = ?', [PF_FIRST_CREATURE]))) return $snail;
     $cap = max(1, (int)$u['level']);
+    if (rw_on()) return pf_learn_fights((int)$u['id']) < PF_EASY_FIGHTS && (int)$c['level'] > $cap + 3 ? pick_creature($land, $level, false, false, $cap + 2, $region) ?? $c : $c;   // the fight itself brings it down to your level (pf_ease)
     if (pf_learner_left((int)$u['id']) && (int)$c['level'] > $cap) return pick_creature($land, $level, false, false, $cap, $region) ?? $c;
+    return $c;
+}
+
+/** Rework: in a gnome's first fights no creature is above the gnome's own level: a young one of its kind comes out. Fixed when the fight is dealt (state key flv), so a level-up in between changes nothing. */
+const PF_EASY_FIGHTS = 10;
+function pf_ease(array $u, array $c, ?array $s = null): array
+{
+    if (!rw_on() || ($c['size'] ?? '') === 'boss') return $c;
+    $cap = $s ? (int)($s['flv'] ?? 0) : (pf_learn_fights((int)$u['id']) < PF_EASY_FIGHTS ? max(1, (int)$u['level']) : 0);
+    if ($cap > 0) $c['level'] = min($cap, (int)$c['level']);
     return $c;
 }
 
@@ -374,10 +385,15 @@ function pfight_state(array $u, array &$exp, array &$enc, array $c): array
         $stage = $v1 ? pf_stage($u) : 2;   // 2.7.06 staged rules
         if ($learn) $exp['hp'] = (int)$exp['max_hp'];
         if ($v1 && $stage < 2) $v1 = pf_stage_cfg($stage);   // 2.7.01 learner rules: the first fights (and they start at full health; pfight_html saves it)
+        $lesson = $first && pf5();   // rework: the first fight is a scripted lesson (pfintro.php): no sky, no star, an empty table
+        if ($lesson && is_array($v1)) $v1['env'] = 0;
         if ($v1) { require_once __DIR__ . '/pfdeck.php'; $c = pfd_foe_row($c, $first ? '' : pfd_exp_region($exp)); }   // the creature's layered deck: 4 base (class) + region + size extras + 3 unique (the fixed first fight: no region piece)
-        $enc['pf'] = $new(pfight_me($u, $exp, $enc, $first), $c, $first ? pf_first_seed() : random_int(1, 0x7FFFFFFE), ['v1' => $v1, 'mended' => pf5() && ($c['region'] ?? '') !== '' && mend_region_pct((int)$u['id'], (string)$c['region']) >= 75, 'blank' => $first || setting('pfight_blank') !== '0', 'can_pluck' => (int)q_val('SELECT COUNT(*) FROM creature_drops WHERE creature_id = ? AND item_id IS NOT NULL', [$c['id']]) > 0]);
+        $enc['pf'] = $new(pfight_me($u, $exp, $enc, $first), $c, $first ? pf_first_seed() : random_int(1, 0x7FFFFFFE), ['v1' => $v1, 'mended' => pf5() && ($c['region'] ?? '') !== '' && mend_region_pct((int)$u['id'], (string)$c['region']) >= 75, 'blank' => !$lesson && ($first || setting('pfight_blank') !== '0'), 'can_pluck' => (int)q_val('SELECT COUNT(*) FROM creature_drops WHERE creature_id = ? AND item_id IS NOT NULL', [$c['id']]) > 0]);
         if ($learn) $enc['pf']['learn'] = 1;
         if ($first) $enc['pf']['first'] = 1;
+        if ($lesson) { require_once __DIR__ . '/pfintro.php'; pfi_script_deal($enc['pf']); }
+        elseif (rw_on()) $enc['pf']['nth'] = pf_learn_fights((int)$u['id']);   // which of the first fights this is, for its one tip
+        if (rw_on() && pf_learn_fights((int)$u['id']) < PF_EASY_FIGHTS) $enc['pf']['flv'] = (int)$c['level'];
         $enc['hp0'] = (int)$exp['hp'];   // 2.7.01: your health when the fight was dealt (a free retry starts there again)
         if ($v1 && ($nt = pf_new_today((int)$u['id'], $stage))) { $enc['pf']['newt'] = $nt; pf_stage_mark((int)$u['id'], $stage); }   // 2.7.01: the first fight after the learner fights says what is new
     }
@@ -404,6 +420,7 @@ function pfight_do(array $u, array &$exp, string $do): bool
     $enc = json_decode((string)$exp['encounter'], true);
     $c = encounter_creature($enc);
     if (!$c) return false;
+    $c = pf_ease($u, $c, $enc['pf'] ?? null);
     $s = pfight_state($u, $exp, $enc, $c);
     if (!hash_equals((string)$s['nonce'], (string)($_POST['nonce'] ?? ''))) { flash('That page is from another fight. Here is the current one.', 'err'); $exp['encounter'] = json_encode($enc); return false; }   // a stale page can never play into a different fight
     $s['me']['hp'] = min((int)$s['me']['max'], max(1, (int)$exp['hp']));   // the expedition's health is the truth (the flag may have been flipped mid-fight)
@@ -439,6 +456,7 @@ function pfight_do(array $u, array &$exp, string $do): bool
     }
     if ($do === 'pf_finish') {   // the fight was won on an earlier turn and the page waited for this button: now the reward
         if (($s['mode'] ?? '') !== 'board' || !in_array($s['over'], ['seen_off', 'charmed'], true) || empty($enc['won'])) return false;
+        if (isset($enc['res'])) return pfight_paid_end($exp, $enc);   // the flat table paid on the winning turn
         $charm = $s['over'] === 'charmed';
         fight_ev(['end' => $charm ? 'peace' : 'win']);   // the end scene: the foe falls, the chest opens, the loot is drawn in
         win_fight($u, $exp, $c, $charm, $charm, (array)($enc['stolen'] ?? []));
@@ -448,6 +466,7 @@ function pfight_do(array $u, array &$exp, string $do): bool
     $rp0 = ['bar' => pf_round((float)$s['bar']['now'], 1), 'fh' => pf_round((float)$s['fh']['now'] + ($one ? (float)$s['bar']['now'] : 0.0), 1), 'hp' => (int)$s['me']['hp'], 'g' => (int)$s['me']['block'], 'fg' => (int)$s['foe']['block']];   // where the bar and your health stood before this turn (the board page plays the turn back from here)
     $won = false;
     $prev = !empty($s['v1']) ? ['ter' => (object)($s['ter'] ?? []), 'envs' => $s['envs'] ?? [], 'aim' => $s['foe']['plan'] ?? null] + (!empty($s['v1']['env']) ? ['env' => pfb_view($s)['env']] : []) + (!empty($s['aoed']) ? ['aoe' => pfb_view($s)['aoe']] : []) + (!empty($s['snr']) ? ['snares' => pfb_view($s)['snares'] ?? []] : []) : null;   // 2.7.55: the boss's marked AOE   // 2.6.75: plus the environment's face-up piece   // v1 (stage C): the ground, the forecast and the aim as they stood before this turn (the page plays the turn back from there)
+    if ($do === 'pf_run' && !empty($s['first']) && pf5()) { flash('Stay a minute. It is only a snail.', 'err'); return false; }
     if ($do === 'pf_run') {
         if (!pf_run($s)) { flash('You cannot run from this one.', 'err'); return false; }
     } elseif ($do === 'pfb_flip') {   // v1: flip a hand piece (free, once a turn; POST hand = its index, turn). Nothing else changes: no creature turn, the replay of the last turn stays
@@ -482,16 +501,19 @@ function pfight_do(array $u, array &$exp, string $do): bool
             if (++$want > min($left, $have)) return 'You have no snack to eat' . ($left <= 0 ? ' (snack limit reached this fight).' : '.');
             return null;
         };
+        $played = '';
         if ($do === 'pfb_pass') $r = pfb_pass($s, (int)($_POST['turn'] ?? -1), function (array $t) use ($left, $have, $s) {   // 3.0.08: a Snack you may not eat (not hurt, none left) does not block a pass on the old board
             if ($t['tag'] !== 'snack') return null;
             return ((int)$s['me']['hp'] >= (int)$s['me']['max'] || min($left, $have) <= 0) ? 'no' : null;
         });
         elseif ($board) {   // moves arrive as "handIndex,x,y;handIndex,x,y"
             $moves = pfight_parse_moves((string)($_POST['moves'] ?? ''));
+            $played = (string)($s['me']['hand'][$moves[0][0] ?? -1]['n'] ?? '');
             $r = $moves === null ? ['ev' => [], 'err' => 'Those moves are not valid.'] : pfb_play($s, $moves, (int)($_POST['turn'] ?? -1), $guard);
         } else $r = pf_play($s, $idx, (int)($_POST['turn'] ?? -1), $guard);
         if ($r['err'] === 'stale') { flash('That turn has already passed.', 'err'); $exp['encounter'] = json_encode($enc); return false; }   // double tap or an old page: nothing happens
         if ($r['err']) { flash($r['err'], 'err'); return false; }
+        if (!empty($s['first']) && pf5()) { require_once __DIR__ . '/pfintro.php'; pfi_script_next($s, $board && $do === 'pfb_play' ? $moves[0] : null, $played); }
         $ate = 0;   // a snack is eaten only for a Snack tile that really resolved (the fight can end mid-chain), cheapest first
         foreach ($r['ev'] as $e) if ($e['by'] === 'me' && ($e['tag'] ?? '') === 'snack' && ($e['root'] ?? true)) $ate++;
         $snacks = fight_snacks($u);
@@ -551,7 +573,7 @@ function pfight_do(array $u, array &$exp, string $do): bool
     }
     switch ($s['over']) {
         case 'seen_off': case 'charmed':
-            if (($s['mode'] ?? '') === 'board') { $enc['won'] = $s['over']; $exp['encounter'] = json_encode($enc); return true; }   // the board waits for the End fight button (after its replay)
+            if (($s['mode'] ?? '') === 'board') { $enc['won'] = $s['over']; if (pfight_flat_on($s)) pfight_pay($u, $exp, $c, $s, $enc); $exp['encounter'] = json_encode($enc); return true; }   // the board waits for the End fight button (after its replay)
             $charm = $s['over'] === 'charmed';
             fight_ev(['end' => $charm ? 'peace' : 'win']);
             win_fight($u, $exp, $c, $charm, $charm, (array)($enc['stolen'] ?? []));
@@ -560,6 +582,69 @@ function pfight_do(array $u, array &$exp, string $do): bool
             return pfight_lost_end($u, $exp, $c, $s, $enc);
     }
     return false;
+}
+
+/**
+ * The flat table pays on the winning turn, so the result card can show what you really got: win_fight() runs here, its answer is kept in the encounter ($enc['res'])
+ * and the card's button only closes the fight (pfight_paid_end).
+ */
+function pfight_pay(array $u, array &$exp, array $c, array $s, array &$enc): void
+{
+    $uid = (int)$u['id']; $calm = $s['over'] === 'charmed'; $xp0 = (int)q_val('SELECT xp FROM users WHERE id = ?', [$uid]);
+    win_fight($u, $exp, $c, $calm, $calm, (array)($enc['stolen'] ?? []));
+    $w = fight_result_take((int)$exp['id']) ?? [];
+    $enc['res'] = pfight_result($u, $exp, $c, $s, $w, $xp0);
+    if (!empty($_SESSION['lvlup'])) { $enc['lvlup'] = $_SESSION['lvlup']; unset($_SESSION['lvlup']); }   // the level-up card waits until the fight is closed: a page read in the background would use it up
+}
+function pfight_paid_end(array &$exp, array $enc): bool
+{
+    if (!empty($enc['lvlup'])) $_SESSION['lvlup'] = $enc['lvlup'];
+    $exp['_won'] = true; $exp['encounter'] = null;   // _won: the lair check in adventure.php
+    return true;
+}
+
+/** The result card's facts: {xp, petals, heal, bar: [level, from %, to %, level after], level, unlocks, drops: [{name, qty, pic}], piece, trophy, need, wear}. */
+function pfight_result(array $u, array $exp, array $c, array $s, array $w, int $xp0): array
+{
+    require_once __DIR__ . '/pfdeck_view.php'; require_once __DIR__ . '/levels.php';
+    $uid = (int)$u['id']; $more = (array)($w['more'] ?? []); $me = q_one('SELECT * FROM users WHERE id = ?', [$uid]) ?: $u; $l0 = (int)$u['level']; $l1 = (int)$me['level'];
+    $pct = fn(int $xp, int $l) => (int)max(0, min(100, round(100 * ($xp - xp_for_level($l)) / max(1, xp_for_level($l + 1) - xp_for_level($l)))));
+    require_once __DIR__ . '/items.php';
+    $drops = [];   // one row a thing, however it came; pic is markup (a picture, a drawn flower or an emoji, as in the Satchel)
+    foreach ((array)($w['drops'] ?? []) as $d) { $k = (string)$d['name']; $i = q_one('SELECT * FROM items WHERE name = ?', [$k]); $img = (string)($d['img'] ?? ''); $drops[$k] ??= ['name' => $k, 'qty' => 0, 'pic' => $i ? item_icon($i, 'md') : ($img !== '' ? art_img($img, 'md') : '')]; $drops[$k]['qty'] += (int)($d['qty'] ?? 1); }
+    $pieces = [];
+    foreach ((array)($more['pieces'] ?? []) as $p) if (is_array($p) && ($p[0] ?? '') === 'piece') $pieces[] = pfight_new_piece((string)$p[1], (string)$p[2]);
+    $kind = pfd_trophy_kind($c); $tro = $more['trophy'] ?? ($kind !== '' ? pfd_trophy_state($kind, pfd_calmed($uid, $kind)) : null);
+    $wear = array_map(fn($r) => ['name' => (string)$r['n'], 'cost' => (int)$r['cost'], 'left' => (int)$r['left'], 'broke' => !empty($r['broke'])], array_values(array_filter(pfv_wear_rows($u, $s), fn($r) => (int)$r['cost'] > 0)));
+    return ['xp' => (int)($w['xp'] ?? 0), 'petals' => (int)($w['petals'] ?? 0), 'heal' => (int)($w['heal'] ?? 0), 'bar' => [$l0, $pct($xp0, $l0), $pct((int)$me['xp'], $l1), $l1], 'level' => $l1 > $l0 ? $l1 : 0,
+        'unlocks' => $l1 > $l0 ? array_slice(array_values(array_unique(array_map(fn($r) => level_row_text($r, $me), array_merge(...array_values(level_unlocks_between($l0, $l1)))))), 0, 2) : [],
+        'drops' => array_values($drops), 'piece' => $pieces, 'trophy' => $tro ? ['have' => (int)$tro['have'], 'need' => (int)$tro['need'], 'line' => (string)$tro['line'], 'name' => (string)$tro['name'], 'new' => !empty($more['trophy'])] : null,
+        'need' => pfight_need_rows($uid, scene_region_code(exp_scene($exp)), array_keys($drops)), 'wear' => $wear];
+}
+
+/** A piece you just got, with what the page needs to draw it. */
+function pfight_new_piece(string $key, string $line): array
+{
+    $p = pfd_place_pieces()[$key] ?? pfd_catalog()[$key] ?? null;
+    $o = ['name' => trim((string)preg_replace('/^New puzzle piece:\s*/', '', $line))];
+    if (!$p) return $o;
+    $t = pfb_v1_tile(['k' => $key, 'n' => $o['name'], 't' => (string)$p['t'], 'v' => (int)$p['v'], 'r' => $p['r'] ?? null, 'tag' => (string)($p['tag'] ?? '')] + (isset($p['col']) ? ['col' => $p['col']] : []), ['life' => 0, 'edges' => 1]);
+    return $o + ['by' => 'me', 't' => $t['t'], 'v' => $t['v'], 'tag' => $t['tag'], 'ik' => (string)($p['ik'] ?? ''), 'e' => pfb_edges($t)];
+}
+
+/** Which of these things a place of this region still waits for: [{name, have, qty, where}], two at most. */
+function pfight_need_rows(int $uid, string $code, array $names): array
+{
+    if ($code === '' || !$names || !function_exists('mend_places_of')) return [];
+    $rows = []; $slugs = [];
+    foreach ($names as $n) $slugs[(string)q_val('SELECT slug FROM items WHERE name = ?', [$n])] = $n;
+    unset($slugs['']);
+    foreach (mend_places_of($code) as $id => $loc) {
+        $st = mend_state($uid, (int)$id);
+        foreach ((array)($st['open'] ?? []) as $key) foreach ((array)($st['steps'][$key]['needs'] ?? []) as [$slug, $qty, $have])
+            if (isset($slugs[$slug])) $rows[$slug] ??= ['name' => $slugs[$slug], 'have' => min((int)$have, (int)$qty), 'qty' => (int)$qty, 'where' => (string)$loc['name']];
+    }
+    return array_slice(array_values($rows), 0, 2);
 }
 
 /** A fight that did not end in a win: you are knocked out, you slip away, or it loses interest. (2.6.78: a v1 board fight gets here from the Continue button, after its last turn has been replayed.) */
@@ -573,7 +658,7 @@ function pfight_lost_end(array $u, array &$exp, array $c, array $s, array $enc):
         return true;
     }
     if ($s['over'] === 'defeat') {
-        fight_ev(['end' => 'ko']);
+        if (!pfight_flat_on($s)) fight_ev(['end' => 'ko']);   // the flat table has shown its own card
         knock_out($u, $exp, $c);
         return true;
     }
@@ -807,13 +892,14 @@ const PF_TAG_ICON = ['quick' => 'jab', 'heavy' => 'smash', 'pierce' => 'pierce',
 function pfight_html(array $u, array $exp, array &$enc, array $c): string
 {
     $fresh = empty($enc['pf']);
+    $c = pf_ease($u, $c, $enc['pf'] ?? null);
     if ($fresh && pfight_v1_on($u) && !is_guest($u)) {   // 2.6.74 v1 (stage C): nothing is dealt until the gnome has packed a first box and pressed Let's fight on the pre-fight screen
         require_once __DIR__ . '/pfdeck_view.php';
         $first = pf_first_fight($u, $c) || !empty($enc['retry']);   // 2.7.01 fixed first fight: fight first, box later (no box, no pre-fight screen; the box is offered from the next fight); a free retry goes straight back in too
         if (!$first && !pfd_deck($u)['starter']) pfd_ensure_starter($u);   // 2.7.01: the same starter box for everyone, packed here when the gnome has none
         require_once __DIR__ . '/pfintro.php';   // 2.7.57: the 4-step intro, the first time (it does not hold the fight up)
         if (!$first && !pfd_deck($u)['starter']) return pfv_starter_html($u, pfd_deck($u), true) . pfv_assets() . pfi_card_html($u, 'adventure');
-        if (!$first && empty($enc['pfgo'])) return pfv_prefight_html($u, $exp, $c) . pfi_card_html($u, 'adventure');
+        if (!$first && empty($enc['pfgo'])) return pfv_prefight_html($u, $exp, $c) . pfi_card_html($u, 'adventure') . pfight_flat_preload();
     }
     $s = pfight_state($u, $exp, $enc, $c);
     if ($fresh) {   // the hand you see must be the hand the server plays: write it only if the row is still exactly what this page read (compare-and-swap)
@@ -988,26 +1074,49 @@ function pfight_flat_data(array $u, array $enc, array $c, array $s): array
     $v = pfight_flat_fill(pfb_view($s), $s, $c); $uid = (int)$u['id'];
     $piece = fn(array $p) => array_intersect_key($p, array_flip(['id', 'by', 'x', 'y', 'n', 't', 'v', 'tag', 'm', 'ik', 'st', 'e', 'left', 'life', 'kind', 'dir', 'used', 'fell', 'fnew'])) + ['txt' => ($p['by'] ?? 'me') === 'env' ? (PFF_SKY[$p['kind'] ?? ''][2] ?? '') : (($p['by'] ?? '') === 'none' ? 'Anything links to it.' : pfight_flat_text($p, ($p['by'] ?? 'me') === 'foe'))];
     $cim = creature_image((string)($c['slug'] ?? ''), true);
-    $ended = $s['over'] ?: null;
+    $ended = $s['over'] ?: null; $guide = pfight_guide($s) ?? $v['guide']; $led = !empty($guide['cell']); $lesson = !empty($s['first']) && pf5();
     $snack = (int)$s['me']['hp'] < (int)$s['me']['max'] && min(snacks_left($u, $enc), array_sum(array_column(fight_snacks($u), 'qty'))) > 0;
     $hand = [];
-    foreach ($v['hand'] as $t) $hand[] = $piece($t) + ['flip' => !empty($t['flip']), 'canflip' => !empty($t['canflip']), 'src' => $t['src'], 'useful' => $t['useful'] ?? null, 'nouse' => ($t['tag'] ?? '') === 'snack' && !$snack];
+    foreach ($v['hand'] as $t) $hand[] = $piece($t) + ['flip' => !empty($t['flip']), 'canflip' => !$led && !empty($t['canflip']), 'src' => $t['src'], 'useful' => $t['useful'] ?? null, 'nouse' => ($t['tag'] ?? '') === 'snack' && !$snack];
     return ['turn' => (int)$v['turn'], 'cap' => PF_TURN_CAP, 'start' => !empty($s['start']), 'w' => (int)$v['w'], 'h' => (int)$v['h'], 'useup' => (int)($s['v1']['limit'] ?? PFB_USEUP),
         'me' => ['name' => gnome_name($u), 'img' => function_exists('gnome25_url') ? gnome25_url($u, 'side') : '', 'hp' => (int)$v['hp'], 'max' => (int)$v['max'], 'guard' => (int)$v['block'], 'poison' => (int)($v['status']['poison'] ?? 0)],
         'foe' => ['name' => (string)$c['name'], 'level' => (int)$c['level'], 'boss' => !empty($s['boss']), 'gentle' => $s['temper'] === 'gentle', 'img' => $cim !== '' && art_path($cim) !== '' ? url($cim) : '', 'icon' => creature_icon((string)$c['name'], (string)$c['size']), 'guard' => (int)($v['foe']['block'] ?? 0)] + $v['foe'],
         'pcs' => array_map($piece, $v['pcs']), 'gone' => array_map($piece, $v['gone']), 'hand' => $hand,
         'aim' => $v['aim'] ?? null, 'track' => $v['track'], 'after' => $v['after'], 'boss' => $v['boss'] ?? null, 'ven' => array_map(fn($q) => [(int)$q['x'], (int)$q['y']], $v['ven'] ?? []),
-        'guide' => $v['guide'], 'result' => $v['result'], 'over' => $ended, 'retry' => $ended === 'defeat' && pf_retry_ok($uid), 'learn' => !empty($s['learn']), 'recap' => $ended === 'defeat' ? pf_loss_line((array)($enc['loss'] ?? []), (string)$c['name']) : '',
+        'guide' => $guide, 'result' => $enc['res'] ?? $v['result'], 'over' => $ended, 'retry' => $ended === 'defeat' && pf_retry_ok($uid), 'learn' => !empty($s['learn']), 'recap' => $ended === 'defeat' ? pf_loss_line((array)($enc['loss'] ?? []), (string)$c['name']) : '',
         'replay' => $enc['replay'] ?? [], 'log' => array_values(array_filter(array_map(fn($q) => (string)($q['ln'] ?? ''), (array)($enc['hist'] ?? [])))), 'note' => (string)($enc['note'] ?? ''),
-        'hints' => max(0, pf_hint_n() - (int)($enc['hints'] ?? 0)), 'redraws' => (int)$v['redraws'], 'run' => !empty($v['can_run']), 'tripped' => (int)($s['me']['tripped'] ?? 0), 'coach' => pf_guide_on($uid),
+        'hints' => $led ? 0 : max(0, pf_hint_n() - (int)($enc['hints'] ?? 0)), 'redraws' => $led ? 0 : (int)$v['redraws'], 'run' => !$lesson && !empty($v['can_run']), 'lesson' => $lesson, 'home' => gnav_on() ? url('here.php') : '', 'tripped' => (int)($s['me']['tripped'] ?? 0), 'coach' => pf_guide_on($uid),
         'track_on' => pfight_track_on($u), 'chips' => (array)($v['chips'] ?? []), 'art' => url('assets/img/pfight/'), 'root' => url('')];
+}
+
+/** The coaching line of this turn: the lesson of the first fight, or one new idea in the next few. */
+function pfight_guide(array $s): ?array
+{
+    if (!rw_on()) return null;
+    require_once __DIR__ . '/pfintro.php';
+    if ($g = pfi_script_guide($s)) return $g;
+    $tip = isset($s['nth']) && empty($s['over']) ? pfi_tip((int)$s['nth'], (int)$s['turn']) : '';
+    return $tip !== '' ? ['text' => $tip, 'cell' => null, 'step' => 0] : null;
+}
+
+/** On the pre-fight page: the table's script, style and piece sheets come in while you choose, so the board is there at once. */
+function pfight_flat_preload(): string
+{
+    if (!rw_on() || setting('pf_flat') !== '1') return '';
+    $h = '';
+    foreach (['pfflat.css' => 'style', 'pfflat.js' => 'script'] as $f => $as) $h .= '<link rel="preload" as="' . $as . '" href="' . e(pfight_flat_file($f)) . '">';
+    foreach (['tiles', 'foetile', 'foeglyphs', 'glyphs', 'envtiles', 'envglyphs', 'socks'] as $f) $h .= '<link rel="prefetch" as="image" href="' . e(url('assets/img/pfight/parts48/' . $f . '-hand.png')) . '">';
+    return $h;
+}
+function pfight_flat_file(string $f): string
+{
+    return url('assets/' . $f . '?v=' . APP_VERSION . '-' . (int)@filemtime(dirname(__DIR__) . '/assets/' . $f));
 }
 
 /** The page: a frame of zones and one JSON block. pfflat.js fills the zones and plays the turns in place. */
 function pfight_flat_html(array $u, array $enc, array $c, array $s): string
 {
-    $v = '?v=' . APP_VERSION . '-';
-    $file = fn(string $f) => e(url('assets/' . $f . $v . (int)@filemtime(dirname(__DIR__) . '/assets/' . $f)));
+    $file = fn(string $f) => e(pfight_flat_file($f));
     $z = fn(string $k, string $attr = '') => '<div class="pff-z" id="pff-' . $k . '"' . $attr . '></div>';
     return '<link rel="stylesheet" href="' . $file('pfflat.css') . '"><div class="pf-flat pf-v1" id="pfight" tabindex="-1" autofocus data-turn="' . (int)$s['turn'] . '"><div class="pff" id="pff">'
         . $z('you') . $z('coach', ' role="status" aria-live="polite"') . $z('track', ' role="group" aria-label="Whose turn it is"') . $z('small') . $z('board', ' role="group" aria-label="The board"') . $z('hand', ' role="group" aria-label="Your pieces"')
