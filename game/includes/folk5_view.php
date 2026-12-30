@@ -57,7 +57,7 @@ function folk5_card(string $key, string $name, string $img, int $state, int $hea
 function folk5_short(string $name): string
 {
     $first = explode(' ', $name)[0];
-    return in_array($first, ['Captain', 'Old', 'Lantern', 'Mister', 'Mrs', 'Aunt', 'Uncle', 'Granny', 'Mother', 'Miller', 'Grandpa', 'The'], true) ? $name : $first;
+    return in_array($first, ['Captain', 'Sir', 'Old', 'Lantern', 'Mister', 'Mrs', 'Aunt', 'Uncle', 'Granny', 'Mother', 'Miller', 'Grandpa', 'The'], true) ? $name : $first;
 }
 
 function folk5_npc_img(array $n): string

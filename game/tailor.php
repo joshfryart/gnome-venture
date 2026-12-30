@@ -33,7 +33,9 @@ $owned = wear_owned($uid); $linedSet = wear_lined_set($uid);
 page_header('Tailor');
 ?>
 <h1>🧵 Tailor</h1>
-<?php if (!$has): ?>
+<?php if (!$has && rw_on()): require_once __DIR__ . '/includes/games.php'; ?>
+  <?= game_start_html('scenes/craft-workshop.png', 'No Tailor in your gardens yet.', 'It needs garden level ' . (int)BUILDINGS['tailor'][2] . ' and ' . money((int)BUILDINGS['tailor'][3]) . '. Then you can sew coats, boots and packs here.', '<a class="btn" href="' . e(url('garden.php')) . '">To the garden</a>') ?>
+<?php elseif (!$has): ?>
   <p class="help">You need a <b>Tailor</b> built in at least one of your gardens (garden level <?= (int)BUILDINGS['tailor'][2] ?>, <?= money((int)BUILDINGS['tailor'][3]) ?>). Then you can make wearables here, line them and re-cut them. <a href="<?= e(url('garden.php')) ?>">Go to your garden</a></p>
 <?php endif; ?>
 <?php if ($has): ?>

@@ -20,7 +20,7 @@ $data = ['api' => url('puzzle_game_api.php'), 'csrf' => csrf_token(), 'hintMs' =
 page_header('Rain Barrel');
 ?>
 <div id="pz" class="rb">
-  <h1>🚰 Rain Barrel</h1>
+  <h1><?= rw_on() ? "🪣" : "🚰" ?> Rain Barrel</h1>
   <div class="pzhost box">
     <?= puzzle_cast('jeff-water', 'Jeff with a watering can', 'pzface') ?>
     <div>

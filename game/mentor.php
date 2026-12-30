@@ -81,7 +81,7 @@ page_header($npc['name']);
 </div>
 
 <?php if (!$mine): ?>
-  <div class="box notice"><p><?= e($npc['name']) ?> only teaches the <b><?= e($name) ?></b> calling.<?= !empty($u['calling']) ? ' Yours is ' . e(CALLINGS[$u['calling']][0] ?? '') . '.' : ' You have not chosen a calling yet (My Gnome → Calling).' ?></p></div>
+  <div class="box notice"><p><?= e($npc['name']) ?> only teaches the <b><?= e($name) ?></b> calling.<?= !empty($u['calling']) ? ' Yours is ' . e(CALLINGS[$u['calling']][0] ?? '') . '.' : ' You have not picked a calling yet. You can do that on the Calling page of your gnome.' ?></p></div>
 <?php elseif (setting('calling_quests') !== '1'): ?>
   <div class="box notice"><p>Calling chapters are switched off for now.</p></div>
 <?php else: ?>
