@@ -247,7 +247,7 @@ function journey_story_form(int $chapterId, string $do, int $task, string $label
 
 function journey_goal_html(array $ch, array $g): string
 {
-    $count = !$g['done'] && $g['goal'] > 1 ? '<span class="cnt"><progress max="' . $g['goal'] . '" value="' . $g['now'] . '"></progress><b>' . $g['now'] . ($g['unit'] !== '' ? '' : ' of ' . $g['goal']) . $g['unit'] . '</b></span>' : '';
+    $count = !$g['done'] && $g['goal'] > 1 ? '<span class="cnt"><progress max="' . $g['goal'] . '" value="' . $g['now'] . '"></progress><b>' . $g['now'] . ' of ' . $g['goal'] . $g['unit'] . '</b></span>' : '';
     $in = '<span class="tick" role="img" aria-label="' . ($g['done'] ? 'Done' : 'To do') . '"></span><span class="what"><b>' . e($g['label']) . '</b>' . ($g['sub'] !== '' ? '<small>' . e($g['sub']) . '</small>' : '') . $count . '</span>';
     if ($g['done']) return '<li class="goal done">' . $in . '</li>';
     if ($g['do']) return '<li class="goal can">' . $in . journey_story_form((int)$ch['id'], $g['do'][0], $g['id'], $g['do'][1], 'b5 small') . '</li>';
@@ -279,7 +279,7 @@ function journey_lamps_html(array $u): string
         $lit = mend_lamp_lit($uid, $code);
         $pips = '';
         foreach (journey_chapters() as $c) if ((int)$c['region_id'] === (int)$r['id'] && $c['slug'] !== 'the-long-table') $pips .= '<i' . ((journey_row($uid, $c)['done_at'] ?? null) ? ' class="on"' : '') . '></i>';
-        $name = $seen ? (string)preg_replace('/^The /', '', (string)$r['gnomish_name']) : 'Dark';
+        $name = $seen ? (string)preg_replace('/^.* /', '', (string)$r['gnomish_name']) : 'Dark';
         $h .= '<span class="lamp' . ($lit ? ' lit' : '') . ($seen ? '' : ' far') . '"><img src="' . e(url('assets/img/ph/tin-lantern.png')) . '" alt="' . ($lit ? 'Lit' : 'Not lit') . '" width="32" height="32"><span><b>' . e($name) . '</b><span class="pips">' . $pips . '</span></span></span>';
     }
     return $h . '</div>';
