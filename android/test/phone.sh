@@ -17,7 +17,7 @@ IMG="system-images;android-34;google_apis;x86_64"
 yes | sdkmanager --licenses >/dev/null 2>&1; sdkmanager --install "$IMG" emulator platform-tools >/dev/null || exit 1
 echo no | avdmanager create avd -n t -k "$IMG" -d pixel_6 --force >/dev/null || exit 1
 printf 'hw.ramSize=4096\nhw.cpu.ncore=4\ndisk.dataPartition.size=6G\n' >> "$ANDROID_AVD_HOME/t.avd/config.ini" || exit 1
-"$ANDROID_HOME/emulator/emulator" -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu ${GV_GPU:-swiftshader_indirect} -accel on >"$OUT/emulator.txt" 2>&1 & EMU=$!
+"$ANDROID_HOME/emulator/emulator" -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu ${GV_GPU:-guest} -accel on >"$OUT/emulator.txt" 2>&1 & EMU=$!
 timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done' || { tail "$OUT/emulator.txt"; exit 1; }
 # A fresh phone updates Google Play services within minutes, and Android then closes every app that has borrowed a font from it, web pages' process owners
 # included (exit reason DEPENDENCY DIED, seen twice on 2026-12-29). moves.sh tests being closed halfway on purpose, so keep the accident out of every other step.
@@ -62,7 +62,7 @@ pic() { adb exec-out screencap -p > "$OUT/$1.png"; }
 menu() { adb shell am start -n $PKG/ca.gnomeventure.game.MainActivity -a ca.gnomeventure.game.MENU >/dev/null; sleep 1; }
 inside() { adb shell run-as $PKG "$@"; }
 devtools() {
-  S=; for _ in $(seq 60); do S=$(adb shell cat /proc/net/unix | grep -oE 'webview_devtools_remote_[0-9]+' | tail -1); [ -n "$S" ] && break; sleep 0.5; done
+  S=; for _ in $(seq 60); do for P in $(adb shell pidof $PKG); do S=$(adb shell cat /proc/net/unix | grep -oE "webview_devtools_remote_$P\b" | tail -1); [ -n "$S" ] && break; done; [ -n "$S" ] && break; sleep 0.5; done   # by process: the test phone lets every app be looked into, the release build too
   [ -n "$S" ] || stop "the app shows no web page"
   adb forward --remove-all; adb forward tcp:9222 localabstract:$S >/dev/null
 }

@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.1.0 (2026-12-30, branch `claude/android-rework`, test app only: not merged, not on the website)
+The rework ("Gnome Mend"), asked for by Josh on 2026-12-29. It runs behind the setting `rework_on` (on in the app). A fresh gnome only: no old save is moved over.
+- **Five regions** instead of the old spread: the Maplewold (levels 1 to 20), Mistmoor (21 to 40), Maizehollow (41 to 60), Sunsprinkle (61 to 80), Rainroot (81 to 100), around Mossbottom.
+- **A story about mending.** After the Big Shrug every lamp went out and folk left. Prologue, 16 chapters, an ending. Each place is mended in four steps: clear, build, stock, bring them home. At 70% a region's Great Repair opens; its lamp opens the next region.
+- **Level cap 100**, with something new listed for every level.
+- **Puzzle combat:** one flat board, a Temper bar, the turn track, the creature's next move shown, coins and prices from one table, 88 creatures and 5 guardians with their own pieces, a real floor under fight XP, Shoo for small fry.
+- **Crops:** 109 crops, 43 flowers and 9 crosses, 25 to 28 new kinds per region, unlocked by repairs.
+- **Garden:** one full screen scene. Pick a thing, tap where it goes, move or put it away; the tabs are drawers. Morning round, helpers, animals with names.
+- **Almanac is now the Mending Book:** opens on what to mend next, then crops, folk, creatures and the story.
+- **New players:** a guided first hour, more buttons as you level.
+- **Phone held sideways first**, upright works too; the Back button closes what is open.
+- **After the end:** a villager's wish each day, a gift at every seventh, a guardian to meet again.
+- Found late and fixed: the guard against double taps also ate taps on the words beside tick boxes.
+
 ## 3.0.10 (2026-12-22)
 - **Puzzle combat: the turn banner no longer crosses the board** (phone held upright, Turn track on). Looks only: no rule or timing changes.
   - "Your turn" and "Red Fox's turn" are not drawn any more: the lit box in the track says it. Screen readers still get them.

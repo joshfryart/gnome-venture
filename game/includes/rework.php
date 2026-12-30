@@ -212,6 +212,8 @@ function rework_settings_schema(): array
         'share_steps'     => $txt('XP of Clear, Build, Stock, Bring home, in percent of a level', 'share_steps', '8,15,12,15'),
         'share_haven'     => $txt('XP of the two haven steps, in percent of a level', 'share_haven', '10,13'),
         'share_great'     => $int('XP of one Great Repair stage, in percent of a level', 'share_great', 30, 0, 1000),
+        'share_fight'     => $txt('Least XP of a won fight, in percent of a level: seen off, calmed', 'share_fight', '6,10'),
+        'share_fight_top' => $txt('The same at level 100', 'share_fight_top', '2,3'),
         'share_beats'     => $txt('XP of the 25, 50, 75, 100% beats, in percent of a level', 'share_beats', '20,30,40,60'),
     ];
 }

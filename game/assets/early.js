@@ -61,6 +61,7 @@ window.addEventListener('submit', function (ev) {
   D.addEventListener('click', function (ev) {
     if (!ev.isTrusted || !ev.detail) return;   // a script or the keyboard
     var b = hit(ev), t = Date.now();
+    if (b && last && last.b && b.labels && [].indexOf.call(b.labels, last.b) >= 0) return;   // a tap on a label: the browser taps its box by itself right after
     if (b && b.closest('#pfight, #g5')) { last = null; return; }   // the puzzle table and the garden count their own taps
     if (last && b && b !== last.b && words(b) !== last.w && t - last.t < 500 && Math.abs(ev.clientX - last.x) < 24 && Math.abs(ev.clientY - last.y) < 24) {
       ev.preventDefault(); ev.stopImmediatePropagation(); last.t = t; return;

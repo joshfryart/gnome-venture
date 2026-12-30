@@ -211,7 +211,7 @@ jobs:
           timeout -k 30 24m bash android/test/emulator.sh test-1.apk test-2.apk release.apk shots && exit 0
           [ -f shots/emulator-died ] || exit 1   # a crash of the emulator is not the app's: once more, drawing another way
           mkdir -p shots/first-try; mv shots/*.txt shots/*.png shots/first-try/ 2>/dev/null; rm -f shots/emulator-died
-          GV_GPU=guest timeout -k 30 24m bash android/test/emulator.sh test-1.apk test-2.apk release.apk shots
+          GV_GPU=swiftshader_indirect timeout -k 30 24m bash android/test/emulator.sh test-1.apk test-2.apk release.apk shots
       - if: always()
         run: pip install -q --break-system-packages pillow; python3 android/test/sheet.py shots
       - if: always()

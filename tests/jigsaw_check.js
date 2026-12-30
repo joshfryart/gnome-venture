@@ -21,6 +21,7 @@ const { chromium } = require('playwright');
     say(await p.locator('#grid select').count() === 0, `${tag}: no piece-count picker on a card`);
     for (const [k, n] of [['easy', 24], ['advanced', 96], ['expert', 216]]) {
       await p.goto(base + '/jigsaw.php');
+      await p.waitForTimeout(600);   // early.js holds back a second tap at the same spot within half a second
       const t0 = Date.now();
       await p.locator('#grid .pzcard').first().locator(`button[data-tier="${k}"]`).click();
       await p.waitForFunction(m => document.querySelectorAll('#field .piece').length === m, n, { timeout: 15000 }).catch(() => {});
@@ -34,6 +35,7 @@ const { chromium } = require('playwright');
     }
     if (cards > 3) {   // a Places picture (exact 360 x 240 cut): Advanced is 96 pieces too
       await p.goto(base + '/jigsaw.php');
+      await p.waitForTimeout(600);
       await p.locator('#grid .pzcard').last().locator('button[data-tier="advanced"]').click();
       await p.waitForFunction(() => document.querySelectorAll('#field .piece').length === 96, null, { timeout: 15000 }).catch(() => {});
       say(await p.locator('#field .piece').count() === 96, `${tag}: a Places picture has 96 pieces on Advanced`);
