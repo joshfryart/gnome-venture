@@ -2,11 +2,13 @@
 declare(strict_types=1);
 
 /** Almanac progress: plant, flower, village, landmark and region pages, plus milestone rewards. */
+require_once __DIR__ . '/almanac_goals.php';
 
 function almanac_counts(int $uid): array
 {
     // v2.6.68: the Trail Sights pages (unlock keys sight:* and sightpage:*, chapter "Sights") are a collection of their own: they do not count toward the page counts and percentages
     $skip = "NOT (e.unlock_key LIKE 'sight:%' OR e.unlock_key LIKE 'sightpage:%')";
+    if (rw_on()) { almanac5_boot(); $skip .= " AND e.chapter NOT IN ('General', 'Callings', 'Treks')"; }   // help is free: it counts for nothing
     $total = (int)q_val("SELECT COUNT(*) FROM encyclopedia_entries e WHERE $skip");
     $have = (int)q_val("SELECT COUNT(*) FROM user_encyclopedia ue JOIN encyclopedia_entries e ON e.id = ue.entry_id WHERE ue.user_id = ? AND $skip", [$uid]);
     return [$have, $total];
@@ -58,32 +60,13 @@ function almanac_after_harvest(int $uid, int $plantId): array
         $msgs[] = '📖 New Almanac page: ' . $plant['name'] . '!';
     }
 
-    // Which regions does this plant touch? Check their tier progress.
-    $regions = q('SELECT pr.region_id, r.code, r.gnomish_name FROM plant_regions pr
-                  JOIN regions r ON r.id = pr.region_id WHERE pr.plant_id = ?', [$plantId])->fetchAll();
-    foreach ($regions as $r) {
-        $rid = (int)$r['region_id'];
-        $prog = region_tier_progress($uid, $rid);
-        $slug = strtolower($r['code']);
-        if ($prog['bronze'] && unlock_entries($uid, 'region:' . $slug . ':bronze')) {
-            $msgs[] = '🥉 ' . $r['gnomish_name'] . ': Bronze!';
-        }
-        if ($prog['silver'] && unlock_entries($uid, 'region:' . $slug . ':silver')) {
-            $msgs[] = '🥈 ' . $r['gnomish_name'] . ': Silver!';
-        }
-        if ($prog['gold'] && unlock_entries($uid, 'region:' . $slug . ':gold')) {
-            $msgs[] = '🥇 ' . $r['gnomish_name'] . ': Gold!';
-            // Full region unlock too (so the "every region" milestone works)
-            unlock_entries($uid, 'region:' . $slug);
-        }
-    }
-
     return array_merge($msgs, check_milestones($uid));
 }
 
 /** Award any milestones the player has newly reached. */
 function check_milestones(int $uid): array
 {
+    if (rw_on()) return almanac5_check($uid);
     $msgs = [];
     [$have, $total] = almanac_counts($uid);
     $rows = q('SELECT m.* FROM almanac_milestones m
@@ -95,6 +78,11 @@ function check_milestones(int $uid): array
             $reached = $have >= (int)$m['threshold'];
         } elseif ($m['kind'] === 'percent') {
             $reached = $total > 0 && $have * 100 >= (int)$m['threshold'] * $total;
+        } elseif (preg_match('/^region:([a-z]+):(bronze|silver|gold)$/', (string)$m['unlock_key'], $mm)) {   // a medal has no page of its own
+            $r = region_by_slug($mm[1]);
+            $reached = $r && region_tier_progress($uid, (int)$r['id'])[$mm[2]];
+        } elseif ($m['unlock_key'] === 'region:*') {
+            foreach (q('SELECT region_id FROM region_visits WHERE user_id = ?', [$uid])->fetchAll(PDO::FETCH_COLUMN) as $rid) $reached = $reached || region_tier_progress($uid, (int)$rid)['bronze'];
         } elseif ($m['kind'] === 'key' && $m['unlock_key']) {
             $key = (string)$m['unlock_key'];
             $sql = 'SELECT 1 FROM encyclopedia_entries e JOIN user_encyclopedia ue ON ue.entry_id = e.id AND ue.user_id = ? WHERE e.unlock_key ';
@@ -102,30 +90,33 @@ function check_milestones(int $uid): array
                 ? (bool)q_val($sql . 'LIKE ?', [$uid, substr($key, 0, -1) . '%'])
                 : (bool)q_val($sql . '= ?', [$uid, $key]);
         }
-        if (!$reached) {
-            continue;
-        }
-        try {
-            db_insert('user_milestones', ['user_id' => $uid, 'milestone_id' => $m['id'], 'achieved_at' => now()]);
-        } catch (PDOException $e) {
-            continue;
-        }
-        $rewards = [];
-        if ((int)$m['reward_coins'] > 0) {
-            give_petals((int)$uid, (int)$m['reward_coins']);
-            $rewards[] = '+' . number_format((int)$m['reward_coins']) . ' ' . setting('currency_name');
-        }
-        if ($m['reward_item_id'] && (int)$m['reward_qty'] > 0) {
-            give_item($uid, (int)$m['reward_item_id'], (int)$m['reward_qty']);
-            $rewards[] = (int)$m['reward_qty'] . ' × ' . q_val('SELECT name FROM items WHERE id = ?', [$m['reward_item_id']]);
-        }
-        if ($m['reward_title']) {
-            q("UPDATE users SET title = ? WHERE id = ? AND (title IS NULL OR title = '')", [$m['reward_title'], $uid]);
-            $rewards[] = 'a title';   // which one: the Milestones page says it
-        }
-        $msgs[] = '🏆 ' . $m['name'] . ($rewards ? ': ' . implode(', ', $rewards) : '!');   // about 70 characters at most: it is a toast
+        if ($reached && ($line = almanac_pay_milestone($uid, $m)) !== '') $msgs[] = $line;
     }
     return $msgs;
+}
+
+/** Note a milestone as earned and pay it, once. The toast line, '' when it was earned before. $m = an almanac_milestones row. */
+function almanac_pay_milestone(int $uid, array $m): string
+{
+    try {
+        db_insert('user_milestones', ['user_id' => $uid, 'milestone_id' => $m['id'], 'achieved_at' => now()]);
+    } catch (PDOException $e) {
+        return '';
+    }
+    $rewards = [];
+    if ((int)$m['reward_coins'] > 0) {
+        give_petals($uid, (int)$m['reward_coins']);
+        $rewards[] = '+' . number_format((int)$m['reward_coins']) . ' ' . setting('currency_name');
+    }
+    if ($m['reward_item_id'] && (int)$m['reward_qty'] > 0) {
+        give_item($uid, (int)$m['reward_item_id'], (int)$m['reward_qty']);
+        $rewards[] = (int)$m['reward_qty'] . ' × ' . q_val('SELECT name FROM items WHERE id = ?', [$m['reward_item_id']]);
+    }
+    if ($m['reward_title']) {
+        q("UPDATE users SET title = ? WHERE id = ? AND (title IS NULL OR title = '')", [$m['reward_title'], $uid]);
+        $rewards[] = 'a title';   // which one: the Goals page says it
+    }
+    return '🏆 ' . $m['name'] . ($rewards ? ': ' . implode(', ', $rewards) : '!');   // about 70 characters at most: it is a toast
 }
 
 /** v0.7.61: which block of the Milestones page a milestone belongs to. */
