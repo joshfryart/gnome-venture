@@ -969,13 +969,15 @@ function pfight_flat_fill(array $v, array $s, array $c): array
         unset($p);
     }
     $nx = $v['env']['next'][0] ?? null; $sky = $nx ? (PFF_SKY[$nx['kind']] ?? null) : null;
-    $v += ['track' => ['live' => 'you', 'foe' => (string)($v['aim']['piece']['name'] ?? ''), 'sky' => $sky ? ['name' => $sky[0], 'text' => $sky[1]] : null], 'after' => pfight_flat_after($s, null), 'guide' => null, 'result' => null];
+    $v += ['track' => ['live' => 'you', 'foe' => (string)($v['aim']['piece']['name'] ?? ''), 'sky' => $sky ? ['name' => $sky[0], 'text' => $sky[1]] : null], 'guide' => null, 'result' => null];
+    $v['after'] = pfight_flat_after($s, null);   // as changes (you -9, it -11), not as what is left
+    if ($sky) $v['track']['sky'] = ['name' => $sky[0], 'text' => $sky[1]];   // these words fit the line under the track
     if (!isset($v['boss']) && !empty($v['aoe'])) $v['boss'] = ['phase' => 0, 'next' => null, 'aoe' => ['name' => (string)$v['aoe']['n'], 'cells' => $v['aoe']['cells'], 'in' => (int)$v['aoe']['in']]];
     require_once __DIR__ . '/pfdeck_view.php';
     foreach ($v['hand'] as $i => $t) {
-        if (is_array($t['src'] ?? null)) continue;
-        $g = pfv_src_group((string)($t['src'] ?? 'basic'));
-        $v['hand'][$i]['src'] = ['kind' => $g, 'icon' => 'assets/img/' . PFV_SRC_META[$g][1], 'where' => PFV_SRC_META[$g][2]];
+        $src = $t['src'] ?? 'basic'; $w = is_array($src) ? $src : ['kind' => (string)$src];
+        $g = pfv_src_group((string)($w['kind'] ?? 'basic'));
+        $v['hand'][$i]['src'] = ['kind' => $g, 'icon' => 'assets/img/' . PFV_SRC_META[$g][1], 'where' => (string)($w['where'] ?? PFV_SRC_META[$g][2])];   // the page draws a picture, whatever the view sends
     }
     return $v;
 }
