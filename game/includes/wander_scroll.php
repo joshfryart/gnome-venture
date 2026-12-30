@@ -298,6 +298,7 @@ function wander_scroll_html(array $u, array $exp, array $opt = []): string
         $ico = in_array($land, ['coast', 'island', 'wetland'], true) ? wander_img('ico/ico-wave.png', 'pix') : '';
         $tico = wander_img('ico/wander-tier-' . (['gentle' => 'gentle', 'medium' => 'wild', 'hard' => 'dangerous', 'wild' => 'dangerous', 'deep' => 'deep'][$tierKey] ?? 'gentle') . '.png', 'pix');
         $chip = $ico . e($L[1]) . ' · <b>' . $d . '</b> step' . ($d === 1 ? '' : 's') . ' out · ' . $tico . e($tierName) . ' · danger level ' . (int)$exp['level'];
+        if (rw_on()) $chip = '<b>' . $d . '</b> step' . ($d === 1 ? '' : 's') . ' out · ' . $tico . e($tierName) . ' · level ' . (int)$exp['level'];
         $title = 'Off the path near ' . e($spot);
     } else {
         $chip = wander_img('ico/ico-signpost.png', 'pix') . ($active ? 'At the edge of the road at' : 'On the road at') . ' <b>' . e($spot) . '</b>';
@@ -343,14 +344,15 @@ function wander_scroll_html(array $u, array $exp, array $opt = []): string
 
     // the rail, in map order: road, back, keep exploring, deeper; then Gather and More
     $tn = fn(int $c): string => $c <= 0 ? 'The road' : explore_tier($c)[0];
+    $at = fn(int $c): string => rw_on() ? 'level ' . $lvl($c) : $tn($c) . ' · danger ' . $lvl($c);
     $o .= '<nav class="ws-rail" aria-label="Wander moves">';
     if ($active) {
-        $o .= wander_rail_form('return', 'wander-return.png', 'Head to the road', 'keep everything', 'free', 'road');
-        $o .= wander_rail_form('back', 'wander-back.png', 'Step back', $d <= 1 ? 'next is the road' : $tn($d - 1) . ' · danger ' . $lvl($d - 1), $d <= 1 ? '' : '1', 'back', $d <= 1);
-        $o .= wander_rail_form('roam', 'wander-roam.png', 'Keep exploring', $d < 1 ? 'step off first' : $tn($d) . ' · danger ' . $lvl($d), $d < 1 ? '' : '1', 'roam', $d < 1);
-        $o .= wander_rail_form('deeper', 'wander-deeper.png', 'Go deeper', $tn($d + 1) . ' · danger ' . $lvl($d + 1), '1', 'primary deeper');
-        $o .= $d >= 1 ? '<a class="ws-b stack gather" data-pop="hubpop-wgather" href="' . e(url('adventure.php?g=1')) . '">' . wander_img('ico/ico-basket.png', 'ws-ic pix') . '<b>Gather here</b></a>'
-            : '<span class="ws-b stack gather" aria-disabled="true">' . wander_img('ico/ico-basket.png', 'ws-ic pix') . '<b>Gather here</b></span>';
+        $o .= wander_rail_form('return', 'wander-return.png', rw_on() ? 'To the road' : 'Head to the road', 'keep everything', 'free', 'road');
+        $o .= wander_rail_form('back', 'wander-back.png', 'Step back', $d <= 1 ? 'next is the road' : $at($d - 1), $d <= 1 ? '' : '1', 'back', $d <= 1);
+        $o .= wander_rail_form('roam', 'wander-roam.png', 'Keep exploring', $d < 1 ? 'step off first' : $at($d), $d < 1 ? '' : '1', 'roam', $d < 1);
+        $o .= wander_rail_form('deeper', 'wander-deeper.png', 'Go deeper', $at($d + 1), '1', 'primary deeper');
+        $o .= $d >= 1 ? '<a class="ws-b stack gather" data-pop="hubpop-wgather" href="' . e(url('adventure.php?g=1')) . '">' . wander_img('ico/ico-basket.png', 'ws-ic pix') . '<b>' . (rw_on() ? 'Gather' : 'Gather here') . '</b></a>'
+            : '<span class="ws-b stack gather" aria-disabled="true">' . wander_img('ico/ico-basket.png', 'ws-ic pix') . '<b>' . (rw_on() ? 'Gather' : 'Gather here') . '</b></span>';
     } else {
         $o .= wander_rail_form('return', 'wander-return.png', 'Head to the road', 'you’re on the road', '', 'road', true);
         $o .= wander_rail_form('back', 'wander-back.png', 'Step back', 'on the road', '', 'back', true);
@@ -358,7 +360,7 @@ function wander_scroll_html(array $u, array $exp, array $opt = []): string
         $o .= wander_rail_form('explore', 'wander-deeper.png', 'Wander off', $tn(1) . ' · danger ' . explore_level($u, 1, ['from_id' => $from['id']]), '1', 'primary deeper');
         $o .= '<a class="ws-b stack gather" href="' . e(url('world.php')) . '">' . wander_img('ico/ico-compass.png', 'ws-ic pix') . '<b>Look around</b></a>';
     }
-    $o .= '<a class="ws-b stack more" data-pop="hubpop-wmore" href="' . e(url('adventure.php?m=1')) . '">' . wander_img('ico/ico-book-open.png', 'ws-ic pix') . '<b>More</b></a>';
+    $o .= '<a class="ws-b stack more" data-pop="hubpop-wmore" href="' . e(url('adventure.php?m=1')) . '">' . wander_img('ico/ico-book-open.png', 'ws-ic pix') . '<b>' . (rw_on() ? 'Journal' : 'More') . '</b></a>';
     $o .= '</nav>';
     return $o . '</section>';
 }

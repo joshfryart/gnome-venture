@@ -388,6 +388,14 @@ $wanderView = null;
 if ($exp && ($exp['kind'] ?? '') === 'explore' && ($snap = trail_snapshot($u))) $wanderView = trail_snapshot_view($u, $snap, $exp);
 if ($wanderView && !$enc) $wanderView = null;   // 2.9.88: wandering off from the middle of a route shows the wander scroll like any other wander; the Trail map behind is only for something in front of you (a fight, a choice)
 if ($pfRes !== '') { if (($trailSc || $wanderView || ($exp && ($exp['kind'] ?? '') === 'explore')) && pfight_stage_on($u)) $pfStageRes = $pfRes; else echo $pfRes; }   // pfight_stage: on a Trail map, behind a wander off the Trail, or off the road with no map, the card of a fight that was run from is shown over the map's place (below), not above it
+if (rw_on() && $exp && ($exp['kind'] ?? '') === 'explore' && $enc && ($enc['type'] ?? '') !== 'creature') {   // the rework: something asks off the path: the scroll left, the question and its answers right
+    require_once __DIR__ . '/includes/wander_scroll.php';
+    if ($pfStageRes !== '') echo '<dialog class="picker hubpop trailpop pfdlg pfst" open aria-label="Fight result"><div class="pickbox"><div class="hubcard trailui pfst-res">' . $pfStageRes . '<p class="actrow pfst-act"><button type="button" class="btn primary" data-pfst-dismiss>Back to the map</button></p></div></div></dialog>';
+    echo '<div class="tr5 tr5-wander asking"><div class="tr5-map">' . wander_scroll_html($u, $exp, ['mini' => true]) . '</div><section class="tr5-side"><header class="tr5-sign"><h1><small>Off the path by</small> ' . e((string)$from['name']) . '</h1></header>'
+        . '<div class="tr5-card">' . road_answers_html($u, $exp, $enc) . '</div></section></div>';
+    page_footer();
+    exit;
+}
 if ($wanderView) {
     $wOver = $exp && fight_scene_on() && (($enc && ($enc['type'] ?? '') === 'creature' && !pfight_on($u)) || fight_finale_pending($exp));   // (a puzzle fight never draws the old stage)   // a fight off the Trail still plays on the map behind it
     echo '<div class="wanderbehind">' . trail_view_html($u, $wanderView[0], $wanderView[1], true, $wOver, $exp) . '</div>';
@@ -421,6 +429,10 @@ if (($last['kind'] ?? '') === 'explore' && !$wanderView && !$enc && ($exp || ($l
             . ($outPct < 100 ? '<p class="help">🌱 You’ve outgrown these parts: XP and Petals here are ' . $outPct . '%. Items are the same. Head for the deep wilds (step ' . $deepAt . ') for a real challenge.</p>' : '');
     }
     $wsNotes .= '<p class="help">If you’re knocked out, you wake up on the road with all your things.</p><p class="help">Every place near a road stop is found for good: the tag on the scroll counts the ones still hidden near here.</p>';
+    if (rw_on()) {   // the More box: one line, then the journal
+        $wsNotes = $exp && $dep > 0 && $outPct < 100 ? '<p class="help">🌱 You have outgrown these parts: XP and Petals here are ' . $outPct . '%.</p>' : '';
+        $wsNotes .= '<ul class="journal">' . implode('', array_map(fn($l): string => '<li>' . e((string)$l) . '</li>', array_reverse(array_slice($log, -25)))) . '</ul>';
+    }
     $wsLatest = $log ? trim(preg_replace('/\s+/u', ' ', (string)end($log))) : '';
     if ($pfStageRes !== '') echo '<dialog class="picker hubpop trailpop pfdlg pfst" id="trailpop" open aria-label="Fight result"><div class="pickbox"><div class="hubcard trailui pfst-res">' . $pfStageRes . '<p class="actrow pfst-act"><button type="button" class="btn primary" data-pfst-dismiss>Back to the map</button></p></div></div></dialog>';
     if ($exp && fight_scene_on() && fight_finale_pending($exp)) echo fight_finale_html($u, $exp, null);   // a fight off the path just ended: its end scene plays first
@@ -429,7 +441,8 @@ if (($last['kind'] ?? '') === 'explore' && !$wanderView && !$enc && ($exp || ($l
         . '<a class="pickx" href="' . e(url('adventure.php')) . '" data-pop-close aria-label="Close">✕</a></div><div class="hubcard">' . $body . '</div></div></dialog>';
     $gOpen = !empty($_GET['g']) || !empty($_SESSION['gather_reveal']);
     if ($exp && $dep >= 1) echo $pop('hubpop-wgather', '🧺 Gather here', gather_here_box($u, explore_land($exp), url('adventure.php'), ''), $gOpen);   // v0.7.80 (v2.1.11: open when a find has just come in)
-    echo $pop('hubpop-wmore', 'More', $wsNotes, !empty($_GET['m']));
+    echo $pop('hubpop-wmore', rw_on() ? 'Journal' : 'More', $wsNotes, !empty($_GET['m']));
+    if (rw_on()) { page_footer(); exit; }
     echo '<div class="gardenwrap"><details class="panel box advjournal"' . ($exp ? '' : ' open') . '><summary><b>Journal</b> <small class="muted">(' . count($log) . ')</small>' . ($log ? '<span class="jpeek">' . e((string)end($log)) . '</span>' : '') . '</summary><ul class="journal">';
     foreach (array_reverse(array_slice($log, -25)) as $line) echo '<li>' . e($line) . '</li>';
     echo '</ul></details></div><p class="tmlinks worldlink"><a href="' . e(url('world.php?tab=map#regionmap')) . '">🗺️ Region map →</a></p>';

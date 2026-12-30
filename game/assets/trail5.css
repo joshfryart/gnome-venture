@@ -131,6 +131,9 @@
 
 main > .gx .belt.belt { flex-wrap: wrap; overflow: hidden; }   /* Gather tab: every tool in sight */
 
+.tr5-wander .wscroll.mini .ws-head { display: none; }
+.wscroll .ws-kp { display: none; }
+
 @media (orientation: landscape) and (max-height: 520px) {
   .tr5 { --mw: calc((100vw - var(--rail-l, 0px)) * .57); position: fixed; z-index: 1; left: var(--rail-l, 0px); right: 0; top: 0; bottom: var(--dock-h, 0px); display: flex; }
   .tr5-map { flex: none; width: var(--mw); height: 100%; overflow: hidden; background: #05040a; }
@@ -141,6 +144,10 @@ main > .gx .belt.belt { flex-wrap: wrap; overflow: hidden; }   /* Gather tab: ev
   .asking .tr5-sign :is(.tr5-dots, .tr5-chips) { display: none; }
   .w5 { --mw: calc((100vw - var(--rail-l, 0px)) * .6); }
   .w5-region, .w5-region :is(.mv2, .mv2-vp.mv2-vp) { width: 100%; height: 100%; max-width: none; margin: 0; border-radius: 0; }
+  /* off the path: the scroll fills the screen; beside a question it fills the left */
+  main .wscroll:not(.mini) { --mh: calc(100dvh - 116px); --gy0: calc(var(--mh) * .71 - 390px); position: fixed; z-index: 1; left: var(--rail-l, 0px); right: 0; top: 0; bottom: 0; max-width: none; margin: 0; padding: 3px 10px 6px; }
+  .tr5-wander .tr5-map { background: #2a1a10; }
+  .tr5-wander .wscroll.mini { --sw: 200px; --mh: calc(100dvh - 42px); --rw: 26px; --ML: 30px; --gyf: .71; --gk: .85; --gy0: calc(var(--mh) * .71 - 390px); width: 100%; max-width: none; margin: 0; padding: 0 6px; }
   .tr5-side { flex: 1; min-width: 0; overflow-y: auto; box-shadow: -4px 0 0 var(--tr-ol), -10px 0 14px #0007; z-index: 1; }
 }
 @media (orientation: landscape) and (max-height: 375px) {
