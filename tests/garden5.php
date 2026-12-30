@@ -50,7 +50,7 @@ $six = ['0-3', '1-3', '2-3', '0-4', '1-4', '2-4'];
 $r = g5_state($uid);
 $count = array_count_values(array_column($r['tiles'], 'state'));
 ok('a new garden: 6 ready beds, 6 under rubble', ($count['ready'] ?? 0) === 6 && ($count['rubble'] ?? 0) === 6, json_encode($count));
-ok('one plot of 6 x 6, the next needs the Maplewold lamp', $r['plots'] === ['open' => 1, 'next' => ['needs' => 'Light the Maplewold’s lamp'], 'clear' => ['free' => true, 'petals' => 0, 'planks' => 0]], json_encode($r['plots']));
+ok('one plot of 6 x 6, the next needs the Maplewold lamp', $r['plots'] === ['open' => 1, 'next' => ['needs' => 'Light the Maplewold lamp'], 'clear' => ['free' => true, 'petals' => 0, 'planks' => 0]], json_encode($r['plots']));
 ok('every key of the contract is there', !array_diff(['ok', 'msgs', 'tiles', 'objs', 'seeds', 'energy', 'petals', 'glevel', 'harvest', 'undo', 'plots', 'charm', 'replant', 'flags'], array_keys($r)));
 ok('new soil has 4 hearts', $r['tiles'][0]['hearts'] === 4);
 $refs = array_count_values(array_column($r['objs'], 'ref'));

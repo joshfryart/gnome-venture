@@ -1653,7 +1653,7 @@ function g5_run(int $uid, callable $act, bool $layout = false): array
     $out['tiles'] = $news ? $out['tiles'] : g5_changed($before['tiles'], $out['tiles'], fn($t) => $t['x'] . '-' . $t['y']);
     $out['objs'] = g5_changed($before['objs'], $out['objs'], fn($o) => $o['id']);
     foreach ($news as $n) $out['msgs'][] = ['t' => 'new', 'text' => $n];
-    foreach ($r['lines'] as [$t, $text]) $out['msgs'][] = ['t' => $t, 'text' => preg_replace(['/^[\p{So}\x{FE0F}\x{200D}]+ (?=(You|Your) )/u', '/(\d) × /u'], ['', '$1 '], (string)$text)];
+    foreach ($r['lines'] as [$t, $text]) $out['msgs'][] = ['t' => $t, 'text' => preg_replace(['/(?!\x{1F3C6})[\p{So}\x{FE0F}\x{200D}]+ (?=Your? )/u', '/(\d) × /u'], ['', '$1 '], (string)$text)];
     $out['harvest'] = $r['harvest'];
     $out['replant'] = $r['replant'] ?? null;
     return $out;

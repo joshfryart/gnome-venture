@@ -101,7 +101,8 @@
     function drop() {
       held = null; drag = null;
       world.querySelectorAll('.lifted').forEach(function (n) { n.classList.remove('lifted'); });
-      layer.hidden = menu.hidden = true;
+      layer.hidden = menu.hidden = ring.hidden = true;
+      ghost.innerHTML = cells.innerHTML = '';   // a path drawn next shows this layer again
       root.classList.remove('holding', 'dragging');
       paint();
     }
@@ -153,7 +154,7 @@
     function key(act, icon, label, cls) { return '<button type="button" class="mk ' + (cls || '') + '" data-b="' + act + '" aria-label="' + label + '">' + ico(icon) + '</button>'; }
     function showMenu(why, to, beds, x0, x1, y0) {
       var p = held, cost = price(p, 1), r = rectOf(p.x, p.y), poor = cost > S.petals;
-      var line = why || (poor ? 'You need ' + n0(cost - S.petals) + ' more Petals.' : (to ? to[1] + (beds ? ': ' + beds + (beds === 1 ? ' bed' : ' beds') : '. No bed near enough') + '.' : (p.kind === 'bed' && p.crop ? 'Crop and all.' : '')));
+      var line = why || (poor ? 'You need ' + n0(cost - S.petals) + ' more Petals.' : (to ? to[1] + (beds ? ': ' + beds + (beds === 1 ? ' bed' : ' beds') : '. No bed near enough') + '.' : (p.id && p.x === p.from.x && p.y === p.from.y ? 'Tap its new place.' : (p.kind !== 'bed' ? '' : (tiles[p.x + '-' + p.y] ? 'They swap places.' : (p.crop ? 'Crop and all.' : ''))))));
       menu.innerHTML = '<p><b>' + esc(p.name) + '</b>' + (line ? ' <span' + (why || poor ? ' class="no"' : '') + '>' + esc(line) + '</span>' : '') + '</p><div class="keys">'
         + (p.kind !== 'bed' && p.fam !== 'pave' && !(p.id && FAMS.indexOf(p.fam) >= 0) && p.ref !== 'well' ? key('turn', 'refresh', 'Turn') : '')
         + (!p.id && FAMS.indexOf(p.fam) >= 0 ? key('form', 'shuffle', 'Shape') : '')
@@ -303,7 +304,7 @@
         G.say(clash(held, held.x, held.y), 'err');
         return drop();
       }
-      if (was.other) return hold(was.other);
+      if (was.other && !(held.kind === 'bed' && was.other.kind === 'bed')) return hold(was.other);   // a bed on a bed: they swap
       if (held) { drag = was; follow(ev); drag = null; return paint(); }
       if (was.open) { G.drawer(null); if (!was.item) return; }
       if (was.item) return hold(was.item);

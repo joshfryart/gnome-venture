@@ -341,6 +341,7 @@ function g5_spot_html(array $u, array $plot, array $st): string
         . '<h3>Charm</h3><ul class="charmlist"></ul><p class="note">Each flower may bring a visitor to the fence in the morning.</p>'
         . '<h3>Soil</h3><ul class="soilkey"><li>' . $hearts(2) . ' tired: nothing extra</li><li>' . $hearts(4) . ' good: +1 crop</li><li>' . $hearts(5) . ' rich: +2 crops</li></ul>'
         . '<p class="note">The same family twice tires a bed. Beans, peas and clover heal it. Compost feeds it.</p>'
+        . ((int)setting('hybrid_on') && (int)$u['level'] >= breeding110_min_level() ? '<h3>New crops</h3><p class="note">Two crops you know well, side by side, may cross and leave you a seed of something new. The Almanac keeps the hints.</p>' : '')
         . ($pairs !== '' ? '<h3>Good neighbours</h3><ul class="pairs">' . $pairs . '</ul>' : '')
         . '<h3>Name</h3><form method="post" action="' . e(url('garden.php')) . '" data-noajax="1" class="g5name">' . csrf_field() . '<input type="hidden" name="do" value="rename"><input name="name" maxlength="40" value="' . e((string)$plot['garden_name']) . '" aria-label="Garden name"><button class="gbtn">Save</button></form>'
         . '</div></section>';
