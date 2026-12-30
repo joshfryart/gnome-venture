@@ -71,7 +71,7 @@ ck "T12 flip is free any number of times: no 'once a turn' on the button" "$(gre
 ck "page data (2.6.75): the environment's two face-up pieces (a list), no ground cells, no forecast" "$(grep -c '"env":true.*"ter":{}.*"envs":\[\].*"env":{"next":\[{"k":"e:[a-z]*","n":"[A-Za-z]*","kind":"[a-z]*","life":[23],"e":{' $H)" "1"
 ck "page (2.6.75): the legend row is the environment strip (no terrain legend)" "$(grep -c 'id="pfv-legend" role="group" aria-label="The environment: its next pieces"' $H) $(grep -c 'aria-label="Terrain legend"' $H)" "1 0"
 ck "page data: the board size of the creature (large here: 5x5 since 2.7.55; 4x4 for every size 2.6.94-2.7.54)" "$(encq '$s["size"] . " " . $s["w"] . "x" . $s["h"]')" "large 5x5"; ck "page data carries that size" "$(grep -c '"w":5,"h":5' $H)" "1"
-ck "page data: hand pieces carry life, source, flip" "$(grep -c '"life":[234],"src":{[^{}]*},"flip":false,"canflip":true' $H | awk '{print ($1>=1)?"yes":"no"}')" "yes"
+ck "page data: hand pieces carry life, source, flip" "$(grep -c '"life":[234],"src":"[a-z]*","flip":false,"canflip":true' $H | awk '{print ($1>=1)?"yes":"no"}')" "yes"
 ck "no draw pile or seed in the page" "$(grep -c '"rng"\|"draw"' $H)" "0"
 BL=$(encq '$s["pcs"][1]["x"] . "," . $s["pcs"][1]["y"]'); BX=${BL%,*}; BY=${BL#*,}
 ck "the blank starts on an inner cell (2.6.981), not only the centre" "$(( BX >= 1 && BX <= 3 && BY >= 1 && BY <= 3 ))" "1"
