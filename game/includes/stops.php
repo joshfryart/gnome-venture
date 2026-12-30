@@ -16,6 +16,7 @@ require_once __DIR__ . '/garden_logic.php';   // UserError, spend_energy
 require_once __DIR__ . '/hollow_clock.php';
 require_once __DIR__ . '/events.php';   // apply_event_effect (energy, buffs)
 
+require_once __DIR__ . '/folk_names.php';   // the rework: no two folk of a region with one first name
 require_once __DIR__ . '/stop_living.php';
 require_once __DIR__ . '/stop_marks.php';   // lasting marks, behind stop_marks_open
 require_once __DIR__ . '/stop_mark_hooks.php';
@@ -241,7 +242,7 @@ function stops_file_rows(string $file): array
     $out = [];
     $path = __DIR__ . '/data/' . $file;
     if (!is_file($path)) return $out;
-    foreach (file($path, FILE_IGNORE_NEW_LINES) as $line) {
+    foreach (folk_new_lines(file($path, FILE_IGNORE_NEW_LINES)) as $line) {
         $line = trim($line);
         if ($line === '' || $line[0] === '#') continue;
         $out[] = array_map('trim', explode('|', $line));
