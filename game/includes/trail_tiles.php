@@ -417,7 +417,7 @@ function trail_leg_base(array $sc): ?float
     [$ex, $ey] = $sc['map']['spots']['9'];
     [$sx, $sy] = $sc['map']['entry'];
     $n = max(4, count(tm_path($sc['map'], $sx, $sy, (int)$ex, (int)$ey) ?: []) - 5);   // the first and last tiles are always quiet
-    $p = min(.6, 1.1 / max(1, (int)$sc['st']['S'])) / (empty($sc['st']['legf']) ? 1 : 4);
+    $p = min(.6, .75 / max(1, (int)$sc['st']['S'])) / (empty($sc['st']['legf']) ? 1 : 4);
     return 100 * (1 - (1 - $p) ** (1 / $n)) * ($base ?? (float)setting('trail_enc_pct')) / 3;
 }
 
