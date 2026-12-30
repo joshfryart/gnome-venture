@@ -61,7 +61,7 @@ $e = (int)q_val('SELECT energy FROM users WHERE id = ?', [$uid]);
 $have = (int)q_val('SELECT qty FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, seed('radish')]);
 $r = g5_tend($uid, 'plant', $six, seed('radish'));
 ok('six radishes go in', $r['ok'] && count(array_filter($r['tiles'], fn($t) => $t['crop'] === 'radish')) === 6, said($r));
-ok('for 3 energy and 6 seeds', $e - (int)q_val('SELECT energy FROM users WHERE id = ?', [$uid]) === game_energy_cost(rw_app_user($uid), 3) && $r['seeds'][seed('radish')] === $have - 6);
+ok('for no energy and 6 seeds', $e === (int)q_val('SELECT energy FROM users WHERE id = ?', [$uid]) && $r['seeds'][seed('radish')] === $have - 6);
 ok('nothing can be planted under rubble', !g5_tend($uid, 'plant', ['4-3'], seed('radish'))['ok']);
 g5_tend($uid, 'water', []);
 ok('a second watering finds nothing dry', !g5_tend($uid, 'water', [])['ok']);

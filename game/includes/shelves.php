@@ -70,7 +70,7 @@ function sh_bag_entries(array $u, array $items, string $hid): array
     $cookInto = [];   // v0.7.45: raw grains, beans and roots can't be eaten as they are; say what to cook them into
     foreach (q("SELECT r.ingredients, i.name FROM recipes r JOIN items i ON i.id = r.output_item_id WHERE r.category = 'cooking' ORDER BY i.name")->fetchAll() as $r)
         foreach (array_keys(json_decode((string)$r['ingredients'], true) ?: []) as $slug) $cookInto[$slug][] = $r['name'];
-    $hasKitchen = (bool)q_val("SELECT 1 FROM garden_buildings gb JOIN plots p ON p.id = gb.plot_id WHERE p.user_id = ? AND gb.building = 'kitchen'", [$uid]);   // v0.7.48
+    $hasKitchen = kitchen_level($uid) > 0;
     $inUse = [];   // the tool of each job the gnome uses now
     foreach (array_keys(TOOL_TYPES) as $tt) if ($bt = best_tool($uid, $tt)) $inUse[(int)$bt['id']] = true;
     $newSince = gmdate('Y-m-d H:i:s', time() - 3600);   // "New": got in the last hour
@@ -107,7 +107,7 @@ function sh_bag_entries(array $u, array $items, string $hid): array
             $dishes = array_values(array_unique($cookInto[$i['slug']] ?? []));
             $b .= '<p class="help shnote">🍳 Can’t be eaten as it is' . ($i['category'] === 'flower' ? '' : ': it needs cooking first') . '.'
                 . ($dishes ? ' Cook it into ' . e(implode(', ', array_slice($dishes, 0, 4))) . (count($dishes) > 4 ? ' and more' : '') . '.' : '') . '</p>';
-            if ($dishes && !$hasKitchen) $b .= '<p class="help shnote">🔒 Cooking needs a <b>Kitchen</b> in your garden: build one on the garden page once your garden reaches level 2 (every harvest helps).</p>';
+            if ($dishes && !$hasKitchen) $b .= '<p class="help shnote">🔒 ' . e(kitchen_need_text()) . '</p>';
             elseif ($dishes) $acts[] = '<a class="btn alt" href="' . e(url('inventory.php?tab=craft&c=cooking&q=' . rawurlencode((string)$i['name']))) . '">🍳 Cook in Crafting</a>';
         }
         if ($i['category'] === 'arrangement' && ($comp = arrangement_of($i))) {
@@ -203,11 +203,12 @@ function sh_craft_entries(array $u, string $tab, array $recipes, array $stations
         $fee = $tier === 'feast' ? max(0, (int)setting('feast_petal_fee')) : 0;
         $chunk = $tab === 'cooking' ? cook_chunk($u, $r) : max(1, (int)$r['batch_max']);
         $secs = $tier ? cook_seconds($u, $r) : 0;
-        $timeTxt = $tier ? ($secs > 0 ? cook_time_text($secs) : 'instant') : '';
+        $timeTxt = $tier ? ($secs > 0 ? cook_time_text($secs) : 'ready at once') : '';
         // the make block: the old card's rules, in the same order
-        $acts = '';
+        $acts = $shut = '';
         if (!$known) $acts = '<p class="muted p2note">Collect everything above to discover it.</p>';
         elseif ($feast && !$kitchen3) $acts = '<p class="muted p2note">🔒 Needs a level 3 Kitchen.</p>';
+        elseif (($shut = recipe_shut_text($uid, (string)$r['slug'])) !== '') $acts = '<p class="muted p2note">🔒 ' . e($shut) . '</p>';
         elseif (!$r['can']) $acts = '<p class="ccneed p2note">Need ' . e(implode(', ', array_map(fn($i) => ($i['qty'] - $i['have']) . ' ' . $i['name'], array_filter($r['ings'], fn($i) => $i['have'] < $i['qty'])))) . '</p>';
         elseif ($stations[$tab] === 0) { $bl = BUILDINGS[CRAFT_CATEGORIES[$tab][2]] ?? null; $acts = '<p class="muted p2note">🔒 Needs a ' . e($bl ? $bl[1] . ' ' . $bl[0] : 'building') . ' (see above).</p>'; }
         else {
@@ -218,7 +219,7 @@ function sh_craft_entries(array $u, string $tab, array $recipes, array $stations
                 $acts = '<form method="post" action="' . e(url('crafting.php?c=' . $tab)) . '" class="ccbtns p2make">' . csrf_field() . '<input type="hidden" name="recipe_id" value="' . (int)$r['id'] . '">';
                 if ($potsOn && $chunk > 1) for ($n = 1; $n <= min($fit, $chunk); $n++) $acts .= '<button class="btn' . ($n > 1 ? ' alt' : '') . '" name="qty" value="' . $n . '">' . ($n === 1 ? $verb . ' ' : '') . '×' . $n . '</button>';
                 else {
-                    $acts .= '<button class="btn" name="qty" value="1">' . $verb . ' ×1' . ($cost > 0 ? ' <span class="cbcost">⚡' . $cost . '</span>' : '') . (gclock_on() ? ' <span class="cbcost">' . e($tab === 'cooking' ? ' · ready in ' . gclock_span_text(gclock_pot_minutes((int)($r['cook_minutes'] ?? 0) * 60)) : trim(gclock_cost_tag(null, null, 'craft'), ' ·')) . '</span>' : '') . '</button>';
+                    $acts .= '<button class="btn" name="qty" value="1">' . $verb . ' ×1' . ($cost > 0 ? ' <span class="cbcost">⚡' . $cost . '</span>' : '') . (gclock_on() ? ' <span class="cbcost">' . e($tab === 'cooking' ? ($secs === 0 ? ' · ready at once' : ' · ready in ' . gclock_span_text(gclock_pot_minutes((int)($r['cook_minutes'] ?? 0) * 60))) : trim(gclock_cost_tag(null, null, 'craft'), ' ·')) . '</span>' : '') . '</button>';
                     $tt = fn(int $n): string => gclock_on() && $tab !== 'cooking' ? ' <span class="cbcost">· 🕐 ' . e(gclock_span_text(gclock_time_cost('craft') * $n)) . ' total</span>' : '';   // sleep-days: how long the whole batch takes
                     if ($fit >= 5) $acts .= '<button class="btn alt" name="qty" value="5">×5' . $tt(5) . '</button>'; elseif ($fit >= 2) $acts .= '<button class="btn alt" name="qty" value="2">×2' . $tt(2) . '</button>';
                     if ($fit >= 3) $acts .= '<button class="btn alt" name="qty" value="all">All ' . $fit . $tt($fit) . '</button>';
@@ -233,7 +234,7 @@ function sh_craft_entries(array $u, string $tab, array $recipes, array $stations
         $status = !$known ? 'unk' : ($canNow ? 'ok' : 'miss');
         $why = '';   // one plain reason for the Missing tab
         if ($known && !$canNow) {
-            if (!$r['can']) $why = implode(', ', array_map(fn($i) => $i['name'] . ' ' . (int)$i['have'] . '/' . (int)$i['qty'], array_filter($r['ings'], fn($i) => $i['have'] < $i['qty'])));
+            if ($shut === '' && !$r['can']) $why = implode(', ', array_map(fn($i) => $i['name'] . ' ' . (int)$i['have'] . '/' . (int)$i['qty'], array_filter($r['ings'], fn($i) => $i['have'] < $i['qty'])));
             else $why = trim(html_entity_decode(strip_tags($acts)));
         }
         $tw = $tier ? SH_TIERS[$tier] : null;

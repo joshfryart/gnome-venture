@@ -1399,7 +1399,7 @@ function gclock_cost_guide(?array $u = null): array
         ['Arrange flowers', $e(max(0, (int)setting('arrange_energy'))), $t('arrange')],
         ['Pack a seed packet', 'none', $t('seed')],
         ['Use a Trail Sight (a big set piece on a map)', 'shown on the button', $t('sight')],
-        ['Florist shift', $e(max(0, (int)setting('florist_energy'))), $t('shift') . $late],
+        ...(rw_on() ? [] : [['Florist shift', $e(max(0, (int)setting('florist_energy'))), $t('shift') . $late]]),
         ['Work on a landmark repair', 'shown on the button', $t('repair') . ($late === '' ? '' : ' (same rule as a shift)')],
         ['Visit a landmark', $e(1), $t('landmark')],
         ...($code !== null ? [['Go down a delve', $a('delve', 1), $t('landmark')]] : []),

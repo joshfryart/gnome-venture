@@ -57,6 +57,7 @@ function craft_map_ready(int $uid, ?array $u = null): array
         if (!$r['known'] || !$r['can']) continue;
         $cat = (string)$r['category'];
         $slug = (string)($r['slug'] ?? '');
+        if (recipe_shut_text($uid, $slug) !== '') continue;
         if (str_starts_with($slug, 'feast-')) {
             $feastsOk ??= (bool)user_building_bonus($uid, 'kitchen')['feasts'];
             if (!$feastsOk) continue;

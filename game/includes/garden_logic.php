@@ -740,7 +740,7 @@ function garden_replant_beds(int $uid, int $plotId): array
 function garden_replant_cost(int $uid, array $beds): int
 {
     $c = 0;
-    if (g5_on()) return g5_plant_energy($uid, count($beds));
+    if (g5_on()) return 0;
     foreach ($beds as [, , $need]) $c += action_cost($uid, 'plant') + ($need ? action_cost($uid, 'till') : 0);
     return $c;
 }
@@ -839,6 +839,7 @@ function perennial_life_text(array $t, array $p): string
 /** v0.7.65: is this crop unstudied for this gnome (no guide, questline, home or mastery for it)? Cover crops never are. */
 function plant_unstudied(array $u, array $p): bool
 {
+    if (g5_on()) return false;   // rework: every seed on a shelf grows the same
     if (($p['kind'] ?? '') === 'cover' || empty($u['id'])) return false;
     require_once __DIR__ . '/world.php';
     return !isset(known_plants($u)[(int)$p['id']]);
