@@ -1,0 +1,89 @@
+# What mending opens (includes/place_unlocks.php), besides crops (the G rows of seed_ladder.txt), paths (the side routes) and what other modules add.
+#
+# place or code:event | step | kind | ref | the line in the result | the same before it is done (as "This opens: ...")
+#   place = the slug of a village or haven, or service:<name> for whichever village of a region has that service (R5_SERVICE); a row of the place itself comes first
+#   step = build, stock, home, mended; events: arrive, beat:25, beat:50, beat:75, beat:100, lamp; code * = any region
+#   kind = shop, road, travel, recipe, bed, page, perk, power, way. ref of a perk = its key in stop_perks.txt (only 5% or more, or something new to do)
+#   {place} {region} {town} {next} {great}: names
+
+# The services, by the Build of their village
+service:shelf | build | shop | shelf | {place} has a seed shelf again: every seed you know, and a counter that buys your crops. | a seed shelf here
+service:mill | build | shop | mill | The mill at {place} turns again: flour, bread and porridge can be made, and it buys your crops. | the mill: grain recipes, flour, a counter
+service:inn | build | travel | inn | The inn at {place} is open: a bed, a lit hearth, and a cart to {town}. | the inn: a bed, a hearth, a cart to town
+service:road | build | road | road | The roads of {region} are mended for good: no toll, no fare, dry feet. | safe roads: no toll, no fare, dry feet
+service:tailor | build | shop | tailor | The tailor at {place} has the clothes of {region} on the shelf. | the tailor, with the clothes of {region}
+v-na-2-1 | build | shop | tools:2 | The workshop at Acornby is open: Twigg can sell tools of tier 2. | the workshop: tools of tier 2
+v-ca-2-1 | build | shop | tools:3 | The workshop at Jadedell is open: Twigg can sell tools of tier 3. | the workshop: tools of tier 3
+v-sa-2-2 | build | shop | tools:4 | The workshop at Highcove is open: Twigg can sell tools of tier 4. | the workshop: tools of tier 4
+v-nwe-2-1 | build | shop | workshop | The workshop at Hollowknoll is open: make tools without a shed of your own, and upgrades cost 25% less. | the workshop: tools without a shed, upgrades 25% off
+v-cb-2-1 | build | shop | workshop | The workshop at Sandpipergate is open: make tools without a shed of your own, and upgrades cost 25% less. | the workshop: tools without a shed, upgrades 25% off
+
+# Havens
+lm-na-1-haven-the-sugar-shack | build | shop | haven | The Sugar Shack is warm again: a good rest, and something hot over the counter. | a good rest, and its little shop
+lm-na-1-haven-the-sugar-shack | build | recipe | maple-flapjacks | A recipe on the back of a syrup label: Maple Flapjacks. | a recipe
+lm-nwe-1-haven-thatchtop-tearoom | build | shop | haven | Thatchtop Tearoom is warm again: a good rest, and something hot over the counter. | a good rest, and its little shop
+lm-nwe-1-haven-thatchtop-tearoom | build | recipe | potato-leek-soup | A recipe, folded under a teapot: Potato and Leek Soup. | a recipe
+lm-ca-1-haven-market-of-a-thousand-chilies | build | shop | haven | The Market of a Thousand Chilies is warm again: a good rest, and something hot over the counter. | a good rest, and its little shop
+lm-ca-1-haven-market-of-a-thousand-chilies | build | recipe | bean-tamales | A recipe, with one chilli crossed out: Bean Tamales. | a recipe
+lm-cb-1-haven-driftwood-tavern | build | shop | haven | The Driftwood Tavern is warm again: a good rest, and something hot over the counter. | a good rest, and its little shop
+lm-cb-1-haven-driftwood-tavern | build | recipe | taro-leaf-parcels | A recipe, scratched into the bar: Taro Leaf Parcels. | a recipe
+lm-sa-1-haven-gaucho-gnome-ranch | build | shop | haven | The Gaucho Gnome Ranch is warm again: a good rest, and something hot over the counter. | a good rest, and its little shop
+lm-sa-1-haven-gaucho-gnome-ranch | build | recipe | quinoa-soup | A recipe, told round the fire: Quinoa Soup. | a recipe
+
+# A lasting perk, when all four steps are done
+v-na-1-1 | mended | perk | second_breakfast
+v-na-1-3 | mended | perk | oatcake_for_the_road
+v-na-4-1 | mended | perk | beacon_basket_refilled
+v-nwe-1-1 | mended | perk | signallers_ration
+v-nwe-1-2 | mended | perk | bakers_peel
+v-nwe-3-1 | mended | perk | storm_lantern_rehung
+v-ca-1-2 | mended | perk | first_off_the_griddle
+v-ca-3-1 | mended | perk | nopal_off_the_parapet
+v-cb-1-1 | mended | perk | fried_plantain_at_the_landing
+v-cb-4-1 | mended | perk | cane_juice_by_the_cup
+v-cb-3-1 | mended | perk | tree_frogs_at_bath_time
+v-sa-1-1 | mended | perk | flatbread_for_the_pocket
+v-sa-2-1 | mended | perk | watchers_trail_mix
+v-sa-2-2 | mended | perk | recut_stone_tubs
+v-sa-3-1 | mended | perk | one_for_the_picker
+
+# A region as a whole
+*:beat:50 | - | shop | backroom | The shops of {town} open their back rooms: a little more of what runs out.
+*:beat:75 | - | shop | market | Market day is back in {town}.
+*:lamp | - | road | next | The lamp of {region} is lit. The road to {next} is open.
+SA:lamp | - | road | next | The last lamp is lit. Every road is open.
+NA:lamp | - | power | NA | Lantern light: you do not tire before midnight, anywhere, for good.
+NWE:lamp | - | power | NWE | The stones carry you: travel straight to any village you have mended.
+CA:lamp | - | power | CA | The temple remembers: crops you have mastered always give their seed back.
+CB:lamp | - | power | CB | A fair wind: fast travel is free on rainy days, and always between the coast towns.
+SA:lamp | - | power | SA | The sky listens: once every 7 sleeps you choose tomorrow’s weather.
+NA:lamp | - | bed | plot | There is light on a new plot of your garden.
+NWE:lamp | - | bed | plot | There is light on a new plot of your garden.
+CB:lamp | - | bed | plot | There is light on a new plot of your garden.
+CA:lamp | - | bed | clear | Two rubble patches in your garden can be cleared for nothing.
+SA:lamp | - | bed | clear | Two rubble patches in your garden can be cleared for nothing.
+*:beat:100 | - | page | title | You have a new title: Mender of {region}.
+*:beat:100 | - | page | festival | The flags are out at {town}, for you. Go and look.
+NA:beat:100 | - | page | hybrid | A hint, chalked on a gate: a potato and a tomato, side by side.
+NWE:beat:100 | - | page | hybrid | A hint, chalked on a gate: plum beside apricot.
+CA:beat:100 | - | page | hybrid | A hint, chalked on a gate: wheat beside rye.
+CB:beat:100 | - | page | hybrid | A hint, chalked on a gate: kale beside brussels sprouts.
+SA:beat:100 | - | page | hybrid | A hint, chalked on a gate: cloudberry beside raspberry.
+
+# The counters of the villages and havens: they stand when their Build is done. keepers = npcs: with two, one can be away
+# counter:service:code | name | keepers | what it sells ("seeds", or item slugs) | description
+counter:shelf:NA | The Poppyburrow Shelf | poppy-puddlejump,bramble-sunpatch | seeds | Seeds on one shelf, buttons on the other. Poppy knows which is which.
+counter:shelf:NWE | The Windbottom Shelf | fern-sunpatch,moss-petalwing | seeds | Seeds in jars, out of the wet.
+counter:shelf:CA | The Larkbrook Shelf | sage-dewberry,clover-thornwhistle | seeds | Seeds by the scoop, weighed twice.
+counter:shelf:CB | The Shoreford Shelf | reed-hollowell,pebble-leafwhisker | seeds | Seeds that came by boat, and dried out nicely.
+counter:shelf:SA | The Barleyglen Shelf | maple-leafwhisker,juniper-burrowman | seeds | Seeds from both sides of the river.
+counter:mill:NA | Cloverholt Mill | oakley-mossfoot,quill-rootstock | flour | Flour by the sack. The wheel squeaks on the fourth turn.
+counter:mill:NWE | Windburrow Mill | dew-dewberry,cricket-hollowell | flour | Flour by the sack. It is foggy, but only outside.
+counter:mill:CA | Poppynook Mill | ember-seedwell,fennick-barkley | flour | Flour by the sack, with the sacks counted.
+counter:mill:CB | Heronholt Mill | kestrel-petalwing,burdock-puddlejump | flour | Flour by the sack, and a bird who watches.
+counter:mill:SA | Windwell Mill | ginger-thornwhistle,hazel-brambleby | flour | Flour by the sack. Hold on to your hat.
+counter:haven:NA | The Sugar Shack Counter | nutmeg-rootstock | bought-garden-vegetable-soup,maple-syrup | Something hot, and something sweet.
+counter:haven:NWE | The Tearoom Counter | jasper-burrowman | bought-garden-vegetable-soup,maple-syrup | Something hot, and a spare chair.
+counter:haven:CA | The Chili Market Counter | lark-fernsway | bought-garden-vegetable-soup,maple-syrup | Something hot. Ask how hot.
+counter:haven:CB | The Tavern Counter | ivy-brambleby | bought-garden-vegetable-soup,maple-syrup | Something hot, and a view of the water.
+counter:haven:SA | The Ranch Counter | holly-barkley | bought-garden-vegetable-soup,maple-syrup | Something hot, from the big pot.

@@ -77,6 +77,10 @@ function record_region_visit(int $uid, ?int $regionId): bool
     try {
         db_insert('region_visits', ['user_id' => $uid, 'region_id' => $regionId, 'first_at' => now()]);
         try { q('UPDATE users SET ppal_spawn_day = NULL WHERE id = ?', [$uid]); } catch (Throwable) {}   // a new region is open: Puzzle Pals get topped up on the next page
+        if (rw_on() && rw_fn('place_arrival')) {   // its guide and its first seeds; the first region needs no news, the tour is talking
+            $news = place_arrival($uid, $regionId);
+            if ($regionId !== start_region_id()) foreach ($news as $n) flash('🌱 ' . $n[2]);
+        }
         return true;
     } catch (Throwable) {
         return false;   // a double click got there first
