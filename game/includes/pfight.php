@@ -79,15 +79,15 @@ const PF_TAGS_V1 = [
     'quick'  => ['⚡', 'Quick: fires first in its chain (so a later Hurt of yours gets Double Swing)'],   // 2.7.06 (was: no effect on this board)
     'heavy'  => ['🪨', 'Heavy: fires last in its chain, then falls away'],   // 2.7.06 (was: nothing extra on this board; PF_TAGS is the strip game)
     'pierce' => ['📌', 'Pierce: ignores the creature\'s guard'],
-    'poison' => ['🧪', 'Poison: hits again each of the next 2 turns'],
-    'trip'   => ['🪢', 'Trip: the creature skips its next turn'],   // pfb_foe_len = 1 - slow: on the board it plays one piece a turn, so one fewer is none
+    'poison' => ['🧪', 'Poison: a part of the hit works again on each of the next 2 turns'],
+    'trip'   => ['🪢', 'Trip: when you place it, the creature skips its next turn'],   // pfb_foe_len = 1 - slow: on the board it plays one piece a turn, so one fewer is none
     'bash'   => ['🛡️', 'Bash: adds your guard to the hit, using it up'],
     'hold'   => ['⚓', 'Hold: this guard stays up one more turn'],
     'thorns' => ['🌵', 'Thorns: a hit this guard blocks pricks the creature'],
     'evade'  => ['💨', 'Evade: its first hit misses and poison ticks do nothing'],
     'mend'   => ['🩹', 'Mend: heals you 2 as well'],
     'hum'    => ['🎵', 'Hum: also cuts its next hits by 2'],
-    'lull'   => ['🌙', 'Lull: the creature skips its next turn'],
+    'lull'   => ['🌙', 'Lull: when you place it, the creature skips its next turn'],
     'bond'   => ['🤝', 'Bond: your Charm fills 10% more, up to 3 times'],
     'pluck'  => ['🤏', 'Pluck: small chance to lift its item, once a fight'],
 ];
@@ -110,10 +110,13 @@ const PF_TYPE_TEXT = [
     'item'   => 'Heals you #',
 ];
 
+/** Rework: the bar is the creature's Temper and it empties. */
+const PF_TYPE_TEXT5 = ['hurt' => 'Takes # off its Temper', 'charm' => 'Takes # off its Temper, the kind way'];
+
 /** The sentence for a type with its number put in ("Soothe 4: ..." reads "Cuts up to 4 damage from the creature next turn, then wears off"); with no number the # becomes "its number". */
 function pf_type_text(string $t, ?int $v = null): string
 {
-    return str_replace('#', $v === null ? 'its number' : (string)$v, PF_TYPE_TEXT[$t] ?? '');
+    return str_replace('#', $v === null ? 'its number' : (string)$v, (pf5() ? PF_TYPE_TEXT5[$t] ?? null : null) ?? PF_TYPE_TEXT[$t] ?? '');
 }
 
 /** Upgrades (secondary effects) a tile can be given by completing puzzles: key => [name, glyph, description, rarity 0-2, tile types it fits]. One per tile; permanent until removed. */
@@ -133,6 +136,7 @@ const PF_MODS = [
 
 /** 2.6.96: the upgrade words the v1 pages use where the old ones name a rule that is gone or a bar that is renamed (Soothe 2, the creature's resolve, Heavy's place in a chain). */
 const PF_MODS_V1 = [
+    'sticky'   => 'Stays on the board one more round',
     'swift'    => 'Does not count towards a four-tile chain',
     'soft'     => 'Also soothes 2: its next hits do 2 less',
     'finisher' => '+3 once its Yield bar is past 60%',
@@ -230,14 +234,35 @@ function pf_shuffle(array &$s, array $a): array
     return $a;
 }
 
+/** Rework (design section 9): the stat modifier in a piece counts at most this + level / 10; the rank multiplies the piece (I to IV). */
+const PF_STAT_CAP = 3;
+const PF_RANK_MUL = [0 => 1.0, 1 => 1.0, 2 => 1.35, 3 => 1.75, 4 => 2.2];
+/** The rework's fight rules for pieces and fights made now ($GLOBALS['PF5'] = tests and sims, no DB). A fight under way reads its own rule 'rw5'. */
+function pf5(): bool
+{
+    return (bool)($GLOBALS['PF5'] ?? (function_exists('rw_on') && rw_on()));
+}
+
+/** Trip, Lull and skip counters. Rework: only the piece just placed ($root) does it; a boss, or a creature that lost its last turn, plays its next piece at half instead. */
+function pf_skip(array &$s, bool $root): void
+{
+    if (empty($s['v1']['rw5'])) { $s['foe']['slow'] = 1; return; }
+    if (!$root) return;
+    if (!empty($s['boss']) || !empty($s['foe']['sklast'])) $s['foe']['half'] = 1;
+    else $s['foe']['slow'] = 1;
+}
+
 /** A tile instance as stored in a deck/hand: ['k' => key, 'v' => final value, 't', 'r', 'n', 'tag']. Built once per fight. */
 function pf_make_tile(string $key, array $stats, int $bonus = 0, array $over = []): array
 {
     $d = (pf_tiles()[$key] ?? pf_tiles()['swing']) + ['tag' => ''];
     $d = $over + $d;
     $stat = max(0, (int)(isset($d['st']) ? ($stats[$d['st']] ?? $d['sm'] ?? 0) : ($stats[PF_STAT[$d['t']]] ?? 0)));   // a stat piece (field st) counts its OWN stat's modifier, not the type's (PF_STAT)
-    $lvl = intdiv(max(1, (int)($stats['level'] ?? 1)), 3);
-    $t = ['k' => $key, 'n' => $d['n'], 't' => $d['t'], 'v' => max(1, (int)$d['v'] + $stat + $lvl + $bonus), 'r' => $d['r'], 'tag' => (string)$d['tag'], 'm' => ''];
+    $lvl = intdiv(max(1, (int)($stats['level'] ?? 1)), pf5() ? 10 : 3);
+    if (pf5()) { $stat = min($stat, PF_STAT_CAP + $lvl); if (isset($d['rank'])) $bonus = (int)($d['plus'] ?? 0); }   // rework: the stat has a cap, a deck piece's rank multiplies ('plus' = a flat extra on top, never the old rank bonus)
+    $val = (int)$d['v'] + $stat + $lvl;
+    if (pf5()) $val = (int)pf_round($val * (PF_RANK_MUL[(int)($d['rank'] ?? 1)] ?? 1.0));
+    $t = ['k' => $key, 'n' => $d['n'], 't' => $d['t'], 'v' => max(1, $val + $bonus), 'r' => $d['r'], 'tag' => (string)$d['tag'], 'm' => ''];
     if (!empty($d['mod'])) $t['m'] = (string)$d['mod'];   // 2.6.990: a built-in knack (a legendary crop piece)
     foreach (['src', 'life', 'col', 'up', 'edges', 'rank', 'tool', 'cnt', 'st'] as $k) if (isset($d[$k])) $t[$k] = $d[$k];   // cnt (2.7.08): a counter piece's creature class   // 2.6.74 (v1 board rules, see pfb_v1_tile): where the piece comes from, its life in rounds, its authored edges. No tile carries them yet
     return $t;
@@ -483,8 +508,8 @@ function pf_apply(array &$s, string $who, array $tile, int $val, bool $fit, ?str
                 $add = $dmg * $s['hm'];
                 $s['fh']['now'] += $add;
                 $e['dmg'] = $dmg; $e['blocked'] = $abs; $e['fh'] = pf_round($add, 1);
-                if ($tile['tag'] === 'poison') { $s['foe']['poison'] = 2; $s['foe']['poison_v'] = max((int)$s['foe']['poison_v'], max(1, (int)ceil((!empty($s['v1']) ? (int)$tile['v'] : $val) / 2))); }
-                if ($tile['tag'] === 'trip') $s['foe']['slow'] = 1;
+                if ($tile['tag'] === 'poison') { $s['foe']['poison'] = 2; $s['foe']['poison_v'] = max((int)$s['foe']['poison_v'], max(1, (int)ceil((!empty($s['v1']) ? (int)$tile['v'] : $val) / (empty($s['v1']['rw5']) ? 2 : 3)))); }
+                if ($tile['tag'] === 'trip') pf_skip($s, $root);
                 if ($root && $tile['tag'] === 'quick') { pf_draw($s, 'me', min(PF_HAND_CAP, count($s['me']['hand']) + 1)); $e['drew'] = 1; }
                 if ($m === 'leech' && $dmg > 0) { $mine['hp'] = min($mine['max'], $mine['hp'] + 1 + intdiv($val, 6)); $e['leeched'] = 1; }
                 if ($m === 'warm' && $dmg > 0) { $w = 0.25 * $dmg * $s['cm']; $s['bar']['now'] += $w; $s['bar']['charm'] += $w; }
@@ -516,7 +541,7 @@ function pf_apply(array &$s, string $who, array $tile, int $val, bool $fit, ?str
                 $add = $val * $s['cm']; if (!empty($s['foe']['ab']) && ($wy = pfb_ab($s, 'wary'))) $add *= (float)$wy['mult'];   // 2.7.01 Wary
                 $s['bar']['now'] += $add; $s['bar']['charm'] += $add; $e['bar'] = pf_round($add, 1);
                 if ($tile['tag'] === 'hum') $s['foe']['agg'] += 2;
-                if ($tile['tag'] === 'lull') $s['foe']['slow'] = 1;
+                if ($tile['tag'] === 'lull') pf_skip($s, $root);
                 if ($tile['tag'] === 'bond' && $s['cm'] > 0 && $s['bond'] < 3) { $s['bond']++; $s['cm'] = min(1.0, $s['cm'] + 0.1); $e['bonded'] = 1; }
                 if ($m === 'soft') $s['foe']['agg'] += 2;
             }
@@ -547,7 +572,7 @@ function pf_apply(array &$s, string $who, array $tile, int $val, bool $fit, ?str
             break;
     }
     if ($root && $who === 'me' && $ft) { if ($tile['tag'] === 'plenty') $mine['more'] = 1; if ($tile['tag'] === 'simmer') $mine['regen'] = 2; }   // 2.6.990: Plenty (next round you hold 6 pieces), Simmer (heals 2 as each of your next 2 turns starts)
-    if ($root && $who === 'me' && $m === 'sticky' && $fit) pf_draw($s, 'me', min(PF_HAND_CAP, count($s['me']['hand']) + 1));
+    if ($root && $who === 'me' && $m === 'sticky' && $fit && empty($s['v1']['rw5'])) pf_draw($s, 'me', min(PF_HAND_CAP, count($s['me']['hand']) + 1));
     if ($root && $who === 'me' && $m === 'lucky' && empty($s['lucky_used'][$tile['k']])) { $s['lucky_used'][$tile['k']] = 1; $mine['redraws'] = min(3, $mine['redraws'] + 1); }
     if (!empty($ck) && !empty(PF_COMBOS[$ck]['barPct']) && $who === 'me') {   // Win Over: a slice of bar
         $add = $val * PF_COMBOS[$ck]['barPct'] / 100 * $s['cm']; if (!empty($s['foe']['ab']) && ($wy = pfb_ab($s, 'wary'))) $add *= (float)$wy['mult']; $s['bar']['now'] += $add; $s['bar']['charm'] += $add; $e['bar'] = pf_round(($e['bar'] ?? 0) + $add, 1);
@@ -584,7 +609,7 @@ function pf_check_end(array &$s): bool
     // 2.6.78 (v1): the bars are compared as they are SHOWN (one decimal, like the replay's barnow / fhnow and the page), so a bar that reads full always ends the fight (Josh: "the charm bar fills but the game does not end until you play another charm")
     $v1 = !empty($s['v1']); $fn = $v1 ? pf_round((float)$s['fh']['now'], 1) : $s['fh']['now']; $bn = $v1 ? pf_round((float)$s['bar']['now'], 1) : $s['bar']['now'];
     if ($v1 && !empty($s['v1']['onebar'])) {   // 2.6.95 (one shared bar): Hurt and Charm fill the same bar; the larger share names the ending (bosses are always seen off)
-        if (pf_round((float)$s['fh']['now'] + (float)$s['bar']['now'], 1) >= $s['fh']['max']) { $s['over'] = ($s['cm'] > 0 && empty($s['boss']) && $s['bar']['now'] > $s['fh']['now']) ? 'charmed' : 'seen_off'; return true; }
+        if (pf_round((float)$s['fh']['now'] + (float)$s['bar']['now'], 1) >= $s['fh']['max']) { $s['over'] = ($s['cm'] > 0 && (empty($s['boss']) || !empty($s['v1']['rw5'])) && $s['bar']['now'] > $s['fh']['now']) ? 'charmed' : 'seen_off'; return true; }
         if ($s['me']['hp'] <= 0) { $s['over'] = 'defeat'; return true; }
         return false;
     }
