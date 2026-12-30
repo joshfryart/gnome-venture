@@ -10,7 +10,7 @@
 
 /* ---- Today: the room and the Morning card ---- */
 .rwhome .day2 { display: grid; gap: 10px; }
-.day-room { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.day-room { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start; min-width: 0; }
 .day-room .hs-pic { box-shadow: 0 0 0 2px var(--thread), 0 0 0 4px var(--ol); border: 0; }
 .day-room .hs-tag { font-size: 13px; }
 .day-rest { display: flex; gap: 6px; margin: 0; }
@@ -115,7 +115,8 @@ a.mc-chip { min-height: 44px; }
   .rwhome.hs-tab-gnome .gvtiles .gvtl { overflow-wrap: normal; }
   .rwhome .day-card .mc-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 8px; }
   .rwhome .day-card .mc-chips li:only-child { grid-column: 1 / -1; }
-  .rwhome .day-card .mc-goal { grid-template-columns: 116px minmax(0, 1fr); padding: 6px; }
+  .rwhome .day-card .mc-goal:has(.mc-pic) { grid-template-columns: 116px minmax(0, 1fr); }
+  .rwhome .day-card .mc-goal { padding: 6px; }
   .rwhome .day-card .mc-chip { display: flex; line-height: 1.15; min-height: 34px; font-size: 13px; padding-right: 8px; }
   .rwhome .day-card .mc-chip img { width: 26px; height: 26px; }
   .rwhome .day-card a.mc-chip { min-height: 40px; }
@@ -123,3 +124,21 @@ a.mc-chip { min-height: 44px; }
   .rwhome.hs-tab-gnome .hs-main > :is(.palpick, .pjnotice) { grid-column: 1 / -1; }
   .rwhome.hs-tab-gnome .gvhead { display: none; }
 }
+
+/* ---- My Gnome and the town: words and taps big enough for a thumb ---- */
+.rwhome .palhead a, .rwhome .gpalhow a { display: inline-flex; align-items: center; min-height: 40px; min-width: 44px; }
+main:has(> .tday) :is(.gcard__label, .pchip, .mtabs__badge) { font-size: 12px; }
+
+/* the town square, sideways: the menus say where you are, so the page starts with the square */
+@media (orientation: landscape) and (max-height: 519px) {
+  body.dock-side main:has(> .tday) > .crumbs { display: none; }
+  body.dock-side main:has(> .tday) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; }
+  body.dock-side main:has(> .tday) > * { grid-column: 1 / -1; margin: 0; min-width: 0; }
+  body.dock-side main:has(> .tday) > .hubmaplink { grid-column: 2; }
+  body.dock-side main:has(> .tday) > .ph:has(+ .hubmaplink) { grid-column: 1; }
+  body.dock-side main:has(> .tday) > .ph { min-height: 0; }
+  body.dock-side main:has(> .tday) > .ph .ph-art, body.dock-side main:has(> .tday) > .ph .ph-art img { height: 64px; min-height: 0; object-fit: cover; }
+  body.dock-side main:has(> .tday) > .tday { padding: 4px 10px; }
+}
+.day-rest:has(.small + .small) .btn:not(.small) { font-size: 14px; gap: 3px; }
+.day-rest:has(.small + .small) .btn.small { flex-basis: 44px; }

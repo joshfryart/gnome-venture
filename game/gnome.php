@@ -407,12 +407,14 @@ endif; ?>
   <?php if (!$u['calling']): ?>
     <div class="flash ok">🎩 You’re ready to choose your calling! Choose well: changing it later costs Petals (<?= (int)setting('calling_change_cost') ?> the first time, doubling each time).</div>
   <?php else: ?>
-    <p>You are a <b><?= e(calling_tier_name($myTier)) ?> <?= e(CALLINGS[$u['calling']][0]) ?></b>.
+    <p>You are <?= preg_match('/^[AEIOU]/', calling_tier_name($myTier)) ? 'an' : 'a' ?> <b><?= e(calling_tier_name($myTier)) ?> <?= e(CALLINGS[$u['calling']][0]) ?></b>.
       <?= $myTier < 3 ? 'Your calling grows stronger at gnome level ' . ($myTier < 2 ? $t2 : $t3) . ' once you finish ' . ($myTier < 2 ? 'its Journeyman' : 'its Master') . ' chapter with your calling’s mentor.' : 'You’ve mastered your calling.' ?>
       <?= $changeCost > 0 ? 'Changing your calling costs ' . $changeCost . ' Petals.' : 'You have one free change.' ?></p>
     <?php require_once __DIR__ . '/includes/calling_view.php'; echo calling_gnome_line($u);   // v0.9.4: mentor and chapter ?>
   <?php endif; ?>
+<?php if (rw_on()): ?><p class="help">Pick the life that suits you. Each one grows with your level.</p><?php else: ?>
   <p class="help">Each calling has three tiers: 🎩 Apprentice (level <?= $callingLevel ?>), 🎗️ Journeyman (level <?= $t2 ?> and a chapter) and ⭐ Master (level <?= $t3 ?> and a chapter). Each chapter is a set of tasks for your calling’s mentor. Each tier keeps what the one before gave. All six mentors live in <a href="<?php require_once __DIR__ . '/includes/calling_quests.php'; echo e(url(calling_hall_url())); ?>">the Mentors’ Hall in Mossbottom</a>, reachable from anywhere.</p>
+  <?php endif; ?>
   <div class="callings">
     <?php $foldOpen = false; $list = CALLINGS;
     if ($u['calling'] && isset($list[$u['calling']])) $list = [$u['calling'] => $list[$u['calling']]] + $list;   // v0.9.1a: yours first

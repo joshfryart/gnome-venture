@@ -151,7 +151,7 @@ function morning_goal(array $u): array
     require_once __DIR__ . '/adventure.php';
     $uid = (int)$u['id'];
     $code = morning_region($uid);
-    if ($code === '') return morning_goal_row('Every place is mended', 'The Hollow can look after itself for a morning. So can you.', [['To the garden', url('garden.php'), null]]);
+    if ($code === '') return morning_goal_row('Every place is mended', 'The Hollow can look after itself for a morning. So can you.', [['To the garden', url('garden.php'), null]], morning_scene($uid, array_values(mend_places_of(R5[0]))[0]));
     $places = mend_places_of($code);
     $done = mend_done_map($uid, array_keys($places));
     $going = $fresh = [];
@@ -178,7 +178,7 @@ function morning_goal(array $u): array
         if ($s = mend_state($uid, $ids[0])['next']) return morning_goal_step($u, $fresh[$ids[0]], $s);
     }
     foreach ($states as [$loc, $s]) if ($s['next'] && !$s['next']['ready']) return morning_goal_goods($u, $loc, $s['next']);
-    return morning_goal_row('That’s three good goes today', 'The hammer’s hot. Put it down till morning.', [['To the garden', url('garden.php'), null]]);
+    return morning_goal_row('That’s three good goes today', 'The hammer’s hot. Put it down till morning.', [['To the garden', url('garden.php'), null]], morning_scene($uid, array_values($going ?: $places)[0]));
 }
 
 function morning_goal_row(string $title, string $line, array $btns, array $more = []): array
@@ -340,7 +340,7 @@ function rwh_fight_won__morning(array $value, int $uid = 0, array $creature = []
 function morning_day_line(array $u, int $add = 0): array
 {
     $d = morning_weekday($add);
-    if ($d === 7) return ['🎪', $add ? 'market and show' : 'Market and show at Mossbottom today'];
+    if ($d === 7) return ['🎪', $add ? 'market and show' : 'Market day and the show today'];
     if ($add) return match ($d) { 3 => ['🧺', 'somebody will ask for a crop'], 5 => ['🔭', 'Wren goes looking for a creature'], default => [] };
     if ($d === 3 && ($a = morning_ask($u))) return ['🧺', strtok((string)$a['npc']['name'], ' ') . ' is asking for a crop today'];
     if ($d === 5 && ($s = morning_sighting($u))) return ['🔭', (preg_match('/^[aeiou]/i', $s['name']) ? 'An ' : 'A ') . $s['name'] . ' was seen ' . ($s['near'] !== '' ? 'near ' . $s['near'] : 'on a ' . $s['land'] . ' trail') . '. Double XP today.'];
@@ -389,8 +389,7 @@ function morning_wren(int $uid, int $day, array $c): string
     if ($turn === 1 && !empty($c['ripe'])) return MORNING_WREN['ripe'][0];
     if ($turn === 3 && isset(MORNING_WREN[$c['w']])) return MORNING_WREN[$c['w']][0];
     if ($turn === 5 && ($c['goods'] ?? '') !== '' && ($c['place'] ?? '') !== '') return sprintf(MORNING_WREN['goods'][0], $c['place'], $c['goods']);
-    $n = count(MORNING_WREN['any']);
-    return MORNING_WREN['any'][($day + intdiv($day, 7)) % $n];
+    return MORNING_WREN['any'][$day % count(MORNING_WREN['any'])];
 }
 
 /** One button of the card: a link, or a small form when it does something. */

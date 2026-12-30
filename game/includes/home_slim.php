@@ -845,7 +845,7 @@ function home_slim_day_html(array $u): string
 /** What the big rest button says, by the bed on offer: Sleep, or where. */
 function home_slim_bed_label(array $o): string
 {
-    return match ($o['key']) { 'home_sleep' => '🌙 Sleep', 'inn_pay' => '🌙 Inn, ' . (int)$o['cost'] . ' Petals', default => '🌙 ' . $o['label'] };
+    return match ($o['key']) { 'home_sleep' => '🌙 Sleep', 'inn_pay' => '🛏️ Inn · ' . (int)$o['cost'], 'inn_chores' => '🧹 Inn, for chores', 'bench' => '🌙 Bench', 'camp_sleep' => '⛺ Camp', 'villager' => '🌙 A friend’s', default => '🌙 Sleep' };
 }
 
 function home_slim_today_html(array $u, array $needs): string
