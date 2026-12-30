@@ -1,7 +1,7 @@
 # v1.1.0 crop breeding. slug | Name | parent A (plant slug) | parent B (plant slug) | kind | trait | description | icon
 # Only crosses where BOTH parents exist in the game are imported. Adds missing rows only; never overwrites what an admin edited.
-pluot|Pluot|plum|apricot|tree|Sweet and juicy: sells for more|A plum-apricot cross bred in California: smooth-skinned like a plum and remarkably sweet.|🍑
-nessberry|Nessberry|cloudberry|raspberry|fruit|Golden, tart berries|The first nessberry was a Texan dewberry cross. The gnomes' own marries cloudberry and raspberry, and keeps the cloudberry's honeyed amber colour.|🍓
+pluot|Pluot|plum|apricot|tree|Sweet and juicy: sells for more|A plum and apricot cross: smooth-skinned like a plum and remarkably sweet.|🍑
+nessberry|Nessberry|cloudberry|raspberry|fruit|Golden, tart berries|The gnomes' own cross of cloudberry and raspberry. It keeps the cloudberry's honeyed amber colour.|🍓
 pomato|Pomato|potato|tomato|vegetable|A curious garden graft|Potato and tomato are close kin, and a graft really can grow both.|🍅
 kalette|Kalette|kale|brussels-sprouts|vegetable|Sweet little frilly sprouts|Kale and Brussels sprouts: tiny frilled rosettes, nutty and sweet.|🥬
 raphanobrassica|Radish-Cabbage|radish|cabbage|vegetable|Strange but sturdy|A famous oddity: a radish crossed with a cabbage. Its breeder hoped for cabbage tops on radish roots and got rather the reverse.|🥬

@@ -1,44 +1,44 @@
 # slug | Name | Region code | tier | perennial | pollinator | flavour  (in the order they open: 2 when you arrive, the rest at 25, 50 and 75% mended)
 goldenrod|Goldenrod|NA|3|1|bee|Late-summer gold that feeds the prairie's bees.
-trillium|Trillium|NA|4|1|beetle|Three petals on a woodland floor; Ontario's emblem.
-bee-balm|Bee Balm|NA|3|1|bee|Shaggy red heads once brewed as Oswego tea.
+trillium|Trillium|NA|4|1|beetle|Three leaves, three petals, one flower. It keeps things tidy on the woodland floor.
+bee-balm|Bee Balm|NA|3|1|bee|Shaggy red heads, once brewed into a sharp, minty tea.
 milkweed|Butterfly Milkweed|NA|3|1|butterfly|The plant monarch caterpillars cannot do without. No milkweed, no monarchs.
-lupine|Lupine|NA|3|1|bee|Tall spires that line the roadsides of New Brunswick and Maine.
+lupine|Lupine|NA|3|1|bee|Tall spires that line the roadsides and leave the soil better than they found it.
 coneflower|Purple Coneflower|NA|3|1|butterfly|A prairie favourite. Goldfinches eat the seeds in autumn.
-black-eyed-susan|Black-eyed Susan|NA|2|0|butterfly|A cheerful roadside wildflower found right across North America, nodding at everyone who passes.
-blue-violet|Common Blue Violet|NA|2|1|bee|A woodland violet. A purple violet is New Brunswick's provincial flower.
+black-eyed-susan|Black-eyed Susan|NA|2|0|butterfly|A cheerful roadside flower, nodding at everyone who passes.
+blue-violet|Common Blue Violet|NA|2|1|bee|A small woodland violet. It hides under its own leaves and then smells wonderful, so it can't really mean it.
 heather|Heather|NWE|4|1|bee|Turns moors purple in late summer. Bees make dark heather honey from it.
-lavender|Lavender|NWE|4|1|bee|Turns Mediterranean hillsides purple and sets them humming with bees.
-damask-rose|Damask Rose|NWE|4|1|bee|Grown by the field in Morocco's Valley of Roses for rosewater and perfume.
+lavender|Lavender|NWE|4|1|bee|Turns whole hillsides purple and sets them humming with bees.
+damask-rose|Damask Rose|NWE|4|1|bee|Grown by the field for rosewater. Pick at dawn, before the sun gets the scent.
 chamomile|Chamomile|NWE|2|0|bee|Little daisies that make a calming tea, just the thing after a long day of weeding.
-edelweiss|Edelweiss|NWE|4|1|bee|A woolly white star of high Alpine rocks.
-bluebell|Bluebell|NWE|3|1|bee|Paints British woodlands blue each spring.
-dutch-tulip|Dutch Tulip|NWE|3|1|bee|Tulips travelled west to the Netherlands and caused a "tulip mania" there. Sensible gnomes still shake their heads about it.
-lily-of-the-valley|Lily of the Valley|NWE|3|1|bee|Finland's national flower. Tiny scented bells, but poisonous.
-cornflower|Cornflower|NWE|2|0|bee|Estonia's national flower, once a weed of every grain field.
+edelweiss|Edelweiss|NWE|4|1|bee|A woolly white star from the high rocks.
+bluebell|Bluebell|NWE|3|1|bee|Turns the woods blue each spring, all at once, as if by arrangement.
+dutch-tulip|Striped Tulip|NWE|3|1|bee|Folk once swapped a house for a single bulb. Sensible gnomes still shake their heads about it.
+lily-of-the-valley|Lily of the Valley|NWE|3|1|bee|Tiny scented bells, but poisonous. Look, sniff, leave.
+cornflower|Cornflower|NWE|2|0|bee|Once a weed of every grain field. Nobody minded much.
 corn-poppy|Corn Poppy|NWE|2|0|bee|A red field poppy and a symbol of remembrance.
 forget-me-not|Forget-me-not|NWE|2|0|bee|Tiny sky-blue flowers that love damp ground.
-marigold|Marigold|CA|2|0|butterfly|Cempasúchil, the orange path-flower of Mexico's Day of the Dead.
-cosmos|Cosmos|CA|2|0|butterfly|Airy pink daisies from the Mexican highlands that sway at the slightest excuse.
+marigold|Marigold|CA|2|0|butterfly|The orange path-flower. Its petals show the way home on the night the villages remember their own.
+cosmos|Cosmos|CA|2|0|butterfly|Airy pink daisies that sway at the slightest excuse.
 chocolate-cosmos|Chocolate Cosmos|CA|4|1|butterfly|Deep maroon flowers that smell of cocoa. Not for eating, whatever the nose says.
-dahlia|Dahlia|CA|3|1|bee|Mexico's national flower, bred into thousands of forms.
+dahlia|Dahlia|CA|3|1|bee|One flower, thousands of shapes, and a dinner plate among them.
 poinsettia|Poinsettia|CA|5|1|butterfly|Its red "petals" are really leaves. The true flowers are tiny.
-guaria-morada|Guaria Morada|CA|4|1|bee|A purple orchid and Costa Rica's national flower.
-monja-blanca|Monja Blanca|CA|5|1|bee|The rare white nun orchid, national flower of Guatemala.
-zinnia|Zinnia|CA|2|0|butterfly|Bright, sturdy blooms first grown by the Aztecs.
-frangipani|Frangipani|CB|5|1|moth|Plumeria: waxy, sweet flowers of island lei and temples.
-red-hibiscus|Red Hibiscus|CB|3|1|bird|The classic tropical hibiscus with a long red tongue. An old traveller from Asia, now at home on every island.
-pride-of-barbados|Pride of Barbados|CB|5|1|butterfly|Barbados's national flower, a fiery shrub loved by butterflies.
-lignum-vitae|Lignum Vitae|CB|6|1|bee|Jamaica's national flower: blue blossoms on one of the hardest woods on Earth.
-bayahibe-rose|Bayahibe Rose|CB|5|1|bee|A rare pink-flowered cactus, national flower of the Dominican Republic.
-chaconia|Chaconia|CB|5|1|bird|Trinidad and Tobago's national flower, red as a flame.
-ixora|Ixora|CB|3|1|butterfly|Clusters of tiny red stars, clipped into hedges on every island. It sailed in from southern Asia long ago and never left.
-allamanda|Allamanda|CB|4|1|bee|A golden trumpet vine from Brazil that has made itself thoroughly at home on sunny Caribbean walls.
+guaria-morada|Guaria Morada|CA|4|1|bee|A purple orchid that grows on roof tiles and looks pleased about it.
+monja-blanca|Monja Blanca|CA|5|1|bee|The rare white orchid of the cloud woods. It looks like somebody small in a hood.
+zinnia|Zinnia|CA|2|0|butterfly|Bright, sturdy blooms. Cut one and two come back.
+frangipani|Frangipani|CB|5|1|moth|Waxy, sweet flowers for garlands, strongest after dark.
+red-hibiscus|Red Hibiscus|CB|3|1|bird|The classic tropical hibiscus with a long red tongue. Each bloom lasts one day and makes the most of it.
+pride-of-barbados|Peacock Flower|CB|5|1|butterfly|A fiery shrub, orange at the edges, loved by butterflies.
+lignum-vitae|Lignum Vitae|CB|6|1|bee|Blue blossoms on some of the hardest wood there is. It sinks.
+bayahibe-rose|Cactus Rose|CB|5|1|bee|A rare pink flower on a very prickly cactus. Admire from where you are.
+chaconia|Chaconia|CB|5|1|bird|Long red sprays, bright as a flame in the wet woods.
+ixora|Ixora|CB|3|1|butterfly|Clusters of tiny red stars, clipped into hedges on every island.
+allamanda|Allamanda|CB|4|1|bee|A golden trumpet vine that has made itself thoroughly at home on sunny walls.
 passionflower|Passionflower|SA|4|1|bee|An intricate, crown-like flower that sets passion fruit.
-nasturtium|Nasturtium|SA|2|0|bee|Peppery, edible flowers first carried from Peru.
-bougainvillea|Bougainvillea|SA|5|1|butterfly|Papery bracts in hot pink and purple. Native to Brazil.
-alstroemeria|Peruvian Lily|SA|3|1|bee|Striped, long-lasting flowers from the Andes.
-cantuta|Cantuta|SA|5|1|bird|The sacred flower of the Inca and national flower of Peru and Bolivia.
-copihue|Copihue|SA|5|1|bird|Chile's national flower, a waxy red bell on a forest vine.
+nasturtium|Nasturtium|SA|2|0|bee|Peppery, edible flowers. The leaves too. Plant it near something the caterpillars like better.
+bougainvillea|Bougainvillea|SA|5|1|butterfly|Papery bracts in hot pink and purple. The real flower is the tiny white bit in the middle.
+alstroemeria|Alstroemeria|SA|3|1|bee|Striped, long-lasting flowers from the high meadows.
+cantuta|Cantuta|SA|5|1|bird|Red and yellow bells from the high terraces, hung over doors on feast days.
+copihue|Copihue|SA|5|1|bird|A waxy red bell on a forest vine, in no hurry to open.
 heliconia|Heliconia|SA|5|1|bird|Bracts like a string of lobster claws in red and yellow. Happily, they do not pinch.
-fuchsia|Fuchsia|SA|3|1|bird|Dangling ballerina flowers from the Andes.
+fuchsia|Fuchsia|SA|3|1|bird|Dangling ballerina flowers from the cloud slopes.

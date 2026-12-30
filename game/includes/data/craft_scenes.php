@@ -6,22 +6,22 @@
 // all use slugs ending in -tea, so a glob would file a new one under the Stove or the watering can. A new snack tea or fertiliser tea is added here by its slug.
 return [
   'cooking' => ['alt' => "Kitchen scene", 'hot' => [
-    ["oven", "Bread oven", 1.33, 5.00, 30.00, 45.00, ["*bread*", "*-buns", "*-toast", "feast-*-pie", "feast-*-bake", "feast-*-roast", "roasted-roots", "*-quiche", "stuffed-peppers-*", "bean-tamales"]],
+    ["oven", "Bread oven", 1.33, 5.00, 30.00, 45.00, ["*bread*", "*-buns", "*-toast", "feast-*-pie", "feast-*-bake", "feast-*-roast", "roasted-roots", "*-quiche", "stuffed-peppers-*", "bean-tamales", "windmill-loaf"]],
     ["produce", "Produce barrel", 4.00, 50.50, 24.00, 45.50, ["*salad*", "*-fruit-bowl", "*-sorbet", "sunflower-snack", "ramson-pesto", "pickled-radishes", "fiery-pickled-cabbage", "devilled-eggs"]],
-    ["stove", "Stove", 33.33, 15.00, 32.67, 74.00, ["*soup*", "*stew*", "*broth", "*-dal", "*curry", "khichdi", "*kasha", "*porridge", "*risotto", "*rice*", "colcannon", "palusami", "sukuma-wiki", "mint-tea", "meadowsweet-tea", "desert-sage-tea", "hot-cocoa", "*-cordial", "feast-*-pot", "feast-*-pilaf", "feast-*-mole", "feast-*-thali", "feast-*-supper"]],
-    ["rack", "Pan rack", 68.00, 5.00, 30.67, 26.00, ["*fry*", "*fritters", "falafel", "scrambled-eggs", "*tortilla", "*frittata", "shakshuka", "grilled-*", "smoked-*", "scotch-*", "golden-carp-feast", "pancakes"]],
-    ["table", "Worktable", 67.33, 36.00, 32.00, 53.00, ["*-cake", "*-tart", "*crumble*", "feast-*-table", "wild-berry-jam"]],
+    ["stove", "Stove", 33.33, 15.00, 32.67, 74.00, ["*soup*", "*stew*", "*broth", "*-dal", "*curry", "khichdi", "*kasha", "*porridge", "*risotto", "*rice*", "colcannon", "palusami", "taro-leaf-parcels", "sukuma-wiki", "mint-tea", "meadowsweet-tea", "desert-sage-tea", "maple-sap-tea", "hot-cocoa", "*-cordial", "feast-*-pot", "feast-*-pilaf", "feast-*-mole", "feast-*-thali", "feast-*-supper"]],
+    ["rack", "Pan rack", 68.00, 5.00, 30.67, 26.00, ["*fry*", "*fritters", "falafel", "scrambled-eggs", "*tortilla", "*frittata", "shakshuka", "grilled-*", "maple-flapjacks", "smoked-*", "scotch-*", "golden-carp-feast", "pancakes"]],
+    ["table", "Worktable", 67.33, 36.00, 32.00, 53.00, ["*-cake", "*-tart", "*crumble*", "feast-*-table", "wild-berry-jam", "buckwheat-plum-cakes", "sesame-date-sweets", "toffee-apple"]],
   ]],
   'pantry' => ['alt' => "Pantry scene", 'hot' => [
-    ["jams", "Jam cupboard", 0.67, 6.00, 41.33, 78.00, ["*-jam", "*-marmalade", "*-curd", "*-butter", "quince-paste", "cranberry-sauce", "dried-*", "raisins", "prunes", "banana-chips", "candied-*", "marzipan", "halva", "hazelnut-spread"]],
+    ["jams", "Jam cupboard", 0.67, 6.00, 41.33, 78.00, ["*-jam", "*-marmalade", "*-curd", "*-butter", "cranberry-sauce", "dried-*", "raisins", "prunes", "banana-chips", "candied-*", "marzipan", "halva", "hazelnut-spread"]],
     ["cheese", "Hanging cheese", 42.00, 7.00, 19.33, 36.00, ["*cheese*", "yogurt", "salted-eggs", "sourdough-starter", "chai-blend", "curry-paste", "dukkah", "garam-masala", "smoked-paprika", "chili-flakes"]],
-    ["cordials", "Cordial bottles", 64.00, 10.00, 35.33, 41.00, ["*-cordial", "*-syrup", "*-juice", "*-drink", "*-concentrate", "*-cider", "ginger-beer", "kombucha", "kvass", "chicha", "tepache", "cold-brew-coffee", "vanilla-extract", "pomegranate-molasses", "*hot-sauce", "soy-sauce"]],
+    ["cordials", "Cordial bottles", 64.00, 10.00, 35.33, 41.00, ["*-cordial", "*-syrup", "*-concentrate", "*-cider", "ginger-beer", "kombucha", "kvass", "chicha", "tepache", "cold-brew-coffee", "vanilla-extract", "pomegranate-molasses", "*hot-sauce", "soy-sauce"]],
     ["crock", "Pickle crock", 42.00, 45.00, 22.00, 51.00, ["pickled-*", "*-pickles", "*-chutney", "*-relish", "piccalilli", "preserved-lemons", "cured-olives", "olive-tapenade", "salsa-verde", "*-pesto", "harissa", "tomato-passata", "hummus-jar", "tahini"]],
-    ["kraut", "Sauerkraut tub", 65.33, 51.00, 34.67, 48.00, ["sauerkraut", "*kimchi", "fermented-carrots", "miso", "doenjang", "gochujang", "tempeh", "poi"]],
+    ["kraut", "Sauerkraut tub", 65.33, 51.00, 34.67, 48.00, ["sauerkraut", "*kimchi", "fermented-carrots", "miso", "gochujang", "poi"]],
   ]],
   'tools' => ['alt' => "Tool shed scene", 'hot' => [
     ["rack", "Tool rack", 0.67, 3.00, 29.33, 37.00, ["*staff", "fine-mesh-net", "gathering-basket", "copper-watering-can", "masterwork-rain-wand"]],
-    ["bench", "Workbench", 0.67, 40.00, 29.33, 54.00, ["garden-hoe", "soil-probe", "masterwork-gnome-seeder", "masterwork-barrow", "masterwork-harvest-cart"]],
+    ["bench", "Workbench", 0.67, 40.00, 29.33, 54.00, ["garden-hoe", "soil-probe", "*-satchel", "masterwork-gnome-seeder", "masterwork-barrow", "masterwork-harvest-cart"]],
     ["anvil", "Anvil", 30.00, 11.00, 41.33, 83.00, ["masterwork-*"]],
     ["toolbox", "Toolbox", 71.33, 6.00, 28.00, 38.00, ["*lantern", "soil-probe", "masterwork-secateurs"]],
     ["grindstone", "Grindstone", 71.33, 44.00, 28.00, 50.00, ["*pick", "garden-hoe", "masterwork-*-hoe", "masterwork-secateurs"]],

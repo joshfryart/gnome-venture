@@ -180,12 +180,12 @@ O|Take a cutting|luck|12|rand:uncommon@15+xp:3|One of them holds more than flowe
 # ---------------------------------------------------------------- Maizehollow (CA)
 E|ca-tortilla-stand|-|any|CA|road|🫓|A tortilla stand by the road: a griddle, a stack of warm cloths and a very patient grandmother.
 O|Buy a warm stack (5 Petals)||0|pay:5+heal:6+xp:2|Hot, soft and folded around beans. You walk taller.||
-O|Offer to pat a few|nimble|11|xp:5+coins:{c}|Round as moons. She tips you for the help.|xp:1|Yours come out shaped like Australia. She laughs kindly.
+O|Offer to pat a few|nimble|11|xp:5+coins:{c}|Round as moons. She tips you for the help.|xp:1|Yours come out shaped like a boot. She laughs kindly.
 E|ca-milpa-three|-|any|CA|both|🌽|Corn, beans and squash grow together in one patch, each holding up the others.
 O|Study how they fit|lore|11|xp:6+buff:lore:1:30|Tall one climbs, vine twines, leaf shades. Of course.|xp:1|You count the leaves and lose count.
 O|Pick a ripe squash flower||0|rand:food@15+xp:3|Golden and delicate. A fine thing for a fritter.||
 E|ca-xolo-dog|-|any|CA|road|🐕|A hairless dog naps on a warm stone, and opens one eye at you.
-O|Share your shade|charm|10|xp:4+buff:charm:1:30|It leans against your leg. You are chosen.|xp:1|It sighs and rolls the other way.
+O|Share your shade|charm|10|xp:4+buff:charm:1:30|It leans against your leg. You have a dog now, for a minute.|xp:1|It sighs and rolls the other way.
 O|Scratch behind its ears||0|heal:5+xp:2|The sun is warm and the dog is warmer.||
 E|ca-papel-picado|-|any|CA|road|🎏|Paper banners in every colour flutter across the road, cut with lace-fine patterns.
 O|Straighten a tangled one|nimble|10|xp:4+coins:{c}|A shopkeeper waves thanks and presses a coin into your palm.|xp:1|You tear a corner. It is, honestly, still pretty.

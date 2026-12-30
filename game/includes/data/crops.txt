@@ -1,58 +1,58 @@
 # slug | Name | kind | tier (1 fast - 6 slow) | perennial (1 = keeps producing) | short description
 # kinds: vegetable, tuber, legume, grain, fruit, tree, nut, herb, spice
-tomato|Tomato|vegetable|3|0|Botanically a fruit, though no gnome has ever put one in the fruit bowl. First tamed in Mesoamerica, now grown almost everywhere.
-potato|Potato|tuber|3|0|Domesticated in the Andes thousands of years ago. Grown from seed potatoes.
-onion|Onion|vegetable|3|0|One of the oldest vegetables in the garden. It was already a favourite in ancient Egypt and has been making cooks weep ever since.
+tomato|Tomato|vegetable|3|0|Botanically a fruit, though no gnome has ever put one in the fruit bowl.
+potato|Potato|tuber|3|0|Grown from seed potatoes: plant one, dig up eight, act surprised every time.
+onion|Onion|vegetable|3|0|One of the oldest vegetables in the garden, and it has been making cooks weep ever since.
 garlic|Garlic|vegetable|4|0|Planted clove by clove. Each clove becomes a whole new bulb.
-carrot|Carrot|vegetable|2|0|Early carrots were purple and yellow. Orange ones became popular later in Europe.
+carrot|Carrot|vegetable|2|0|Early carrots were purple and yellow. The orange ones came later and got all the attention.
 cabbage|Cabbage|vegetable|3|0|A hardy leafy head that stores for months, pickled into sauerkraut and more.
-lettuce|Lettuce|vegetable|1|0|A quick, crisp salad leaf. The ancient Egyptians grew it too, so you are in old company.
+lettuce|Lettuce|vegetable|1|0|A quick, crisp salad leaf. Pick the outside and the middle keeps going.
 radish|Radish|vegetable|1|0|One of the quickest crops there is. Perfect for impatient gardeners.
 spinach|Spinach|vegetable|1|0|Tender leaves that like a cool morning and sulk in the heat.
-cucumber|Cucumber|vegetable|2|0|A climbing vine, first grown in South Asia. Mostly water and very refreshing.
-pumpkin|Pumpkin|vegetable|4|0|A sprawling vine from the Americas. It will take the whole bed if you let it, then pay you back in huge fruits.
-eggplant|Eggplant|vegetable|3|0|Aubergine to some, brinjal to others. First tamed in Asia, and handsome enough to grow for looks alone.
+cucumber|Cucumber|vegetable|2|0|A climbing vine. Mostly water and very refreshing.
+pumpkin|Pumpkin|vegetable|4|0|A sprawling vine. It will take the whole bed if you let it, then pay you back in huge fruits.
+eggplant|Eggplant|vegetable|3|0|Glossy, purple and a little proud of itself. Handsome enough to grow for looks alone.
 bell-pepper|Bell Pepper|vegetable|3|0|A sweet, mild pepper. Dried and ground, some varieties become paprika.
-chili-pepper|Chili Pepper|vegetable|3|0|Its fire comes from capsaicin. It set out from the Americas and has been warming kitchens round the world ever since.
+chili-pepper|Chili Pepper|vegetable|3|0|Small, red and louder than it looks. One is plenty. Two is a story.
 okra|Okra|vegetable|2|0|Heat-loving pods used to thicken stews like gumbo.
-sweet-potato|Sweet Potato|tuber|3|0|Sweet roots and edible leaves. Called kumara in New Zealand.
-yam|Yam|tuber|5|0|Large starchy tubers, central to West African cooking and festivals.
-taro|Taro|tuber|4|0|Grown in wet fields for its corms and leaves. Called dalo, kalo and dasheen.
-beet|Beetroot|vegetable|2|0|Deep red roots that stain fingers, aprons and soup. The heart of borscht.
-leek|Leek|vegetable|3|0|A mild cousin of the onion and a national emblem of Wales.
-kale|Kale|vegetable|2|0|Tough, frost-sweetened leaves. Key to Portugal's caldo verde soup.
-napa-cabbage|Napa Cabbage|vegetable|2|0|Tall, pale Chinese cabbage, the heart of kimchi.
-daikon|Daikon|vegetable|2|0|A long, mild white radish central to Japanese and Korean cooking.
-brussels-sprouts|Brussels Sprouts|vegetable|4|0|Tiny cabbages up a tall stalk, named after Brussels.
+sweet-potato|Sweet Potato|tuber|3|0|Sweet roots below, edible leaves above. Nothing wasted.
+yam|Yam|tuber|5|0|Large starchy tubers with a festival or two to their name.
+taro|Taro|tuber|4|0|Grown in wet ground for its corms and leaves. Cook both well first.
+beet|Beetroot|vegetable|2|0|Deep red roots that stain fingers, aprons and soup.
+leek|Leek|vegetable|3|0|A mild cousin of the onion, happiest standing about in the rain.
+kale|Kale|vegetable|2|0|Tough leaves that turn sweeter after a frost.
+napa-cabbage|Napa Cabbage|vegetable|2|0|A tall, pale cabbage, the heart of a good crock of kimchi.
+daikon|Daikon|vegetable|2|0|A long, mild white radish. Pulling one up takes two hands and some faith.
+brussels-sprouts|Brussels Sprouts|vegetable|4|0|Tiny cabbages up a tall stalk. Better after the first frost, whatever children say.
 rhubarb|Rhubarb|vegetable|4|1|Tart pink stalks for crumbles and pies. Eat the stalks only: the leaves are toxic.
 kangkong|Water Spinach|vegetable|1|0|Hollow-stemmed greens that grow with their feet in the water, and almost fast enough to watch.
-amaranth|Amaranth|vegetable|2|0|Grown for both leaves and grain. Called callaloo in Jamaica.
+amaranth|Amaranth|vegetable|2|0|Grown for both leaves and grain, and for the red tassels nobody can walk past.
 bamboo-shoot|Bamboo Shoot|vegetable|5|1|Young bamboo, harvested as it bursts from the ground.
 green-bean|Green Bean|legume|2|0|Tender young pods eaten whole. Long beans look much the same, but they are really a kind of cowpea.
 pea|Pea|legume|2|0|A cool-season climber. Gregor Mendel counted his way through thousands of pea plants to work out how traits are passed on.
-chickpea|Chickpea|legume|3|0|The base of hummus, falafel and chana masala.
-lentil|Lentil|legume|3|0|One of the first crops ever domesticated, in the Fertile Crescent.
-fava-bean|Fava Bean|legume|3|0|Broad beans. In Egypt they become ful medames.
-black-bean|Black Bean|legume|3|0|A shiny bean central to Cuban, Brazilian and Venezuelan cooking.
+chickpea|Chickpea|legume|3|0|The base of hummus and falafel, and very good at keeping quiet in a sack.
+lentil|Lentil|legume|3|0|One of the first crops anybody ever sowed. Small, flat and dependable.
+fava-bean|Fava Bean|legume|3|0|Broad beans in furry pods. The blossom smells better than it has any right to.
+black-bean|Black Bean|legume|3|0|A shiny bean that turns any pot into supper.
 peanut|Peanut|legume|4|0|Flowers above ground, then pushes its pods into the soil to ripen.
 mung-bean|Mung Bean|legume|2|0|Small green beans, often sprouted on a windowsill into crisp white shoots.
-corn|Maize|grain|4|0|Domesticated in Mexico from a wild grass called teosinte.
-rice|Rice|grain|4|0|Feeds more people than any other crop. Usually grown in flooded paddies.
-wheat|Wheat|grain|4|0|The grain behind bread and pasta, first farmed in the Fertile Crescent.
+corn|Maize|grain|4|0|Tall, rustling and full of gossip. Every silk thread is one kernel.
+rice|Rice|grain|4|0|Usually grown with its feet in the water. Feeds more folk than any other crop.
+wheat|Wheat|grain|4|0|The grain behind bread, buns and pasta. It needs a mill that turns.
 barley|Barley|grain|4|0|An ancient grain used for bread, soups and malting.
 rye|Rye|grain|4|0|Thrives in cold, poor soil. Makes dark northern breads.
 oats|Oats|grain|4|0|Loves cool, damp climates. Porridge's best friend.
-quinoa|Quinoa|grain|4|0|A seed crop from the high Andes, happy in thin air where little else will grow.
-buckwheat|Buckwheat|grain|2|0|Not actually wheat. Used for soba, kasha and buckwheat pancakes.
+quinoa|Quinoa|grain|4|0|A seed crop from high ground, happy in thin air where little else will grow.
+buckwheat|Buckwheat|grain|2|0|Not actually wheat. Used for noodles, kasha and very good pancakes.
 sesame|Sesame|grain|3|0|One of the oldest oilseed crops. Pods burst open when ripe.
 sunflower|Sunflower|grain|3|0|Young heads follow the sun. Grown for oil and snacking seeds.
 strawberry|Strawberry|fruit|3|0|Spreads by runners, producing berries year after year.
 grape|Grape|fruit|5|1|Vines can live for over a century. Eaten fresh, dried or made into wine.
-pineapple|Pineapple|fruit|5|1|A South American native that takes well over a year to fruit. Worth the wait, most gnomes agree.
-blueberry|Blueberry|fruit|5|1|North American bushes that love sour, acidic soil and repay it with sweet berries.
+pineapple|Pineapple|fruit|5|1|Takes its time to fruit. Worth the wait, most gnomes agree.
+blueberry|Blueberry|fruit|5|1|Bushes that love sour, acidic soil and repay it with sweet berries.
 raspberry|Raspberry|fruit|4|1|Each cane grows one year, fruits the next, then makes way for the new ones coming up.
-lingonberry|Lingonberry|fruit|5|1|Tart red berries from Nordic forests, served with meatballs.
-cloudberry|Cloudberry|fruit|5|1|A rare amber berry of Arctic bogs. Hard to cultivate.
+lingonberry|Lingonberry|fruit|5|1|Tart red berries from the cold woods, served with nearly everything.
+cloudberry|Cloudberry|fruit|5|1|A rare amber berry of the northern bogs. Hard to grow, easy to eat.
 blackcurrant|Blackcurrant|fruit|5|1|Small, dark and very tart, with more vitamin C than seems fair for its size.
 cranberry|Cranberry|fruit|5|1|Grown in bogs that are flooded for harvest.
 passion-fruit|Passion Fruit|fruit|5|1|A climbing vine with wrinkly fruit full of fragrant pulp.
@@ -61,13 +61,13 @@ papaya|Papaya|fruit|5|1|A fast-growing tree-like plant that fruits within a year
 banana|Banana|fruit|6|1|Technically a giant herb. Each stem fruits once, then a sucker from the same root takes its place, so the clump keeps giving.
 nopal|Prickly Pear Cactus|fruit|5|1|A cactus that feeds you twice: the pads as a vegetable, the fruit as a sweet. Mind the spines.
 coconut|Coconut|tree|6|1|A palm that gives water, meat, oil and fibre.
-date|Date Palm|tree|6|1|Grown in desert oases for at least 6,000 years.
-pandanus|Pandanus|tree|6|1|Screwpine fruit and leaves, a lifeline on coral atolls.
+date|Date Palm|tree|6|1|A desert palm. It wants its head in the sun and its feet in water.
+pandanus|Pandanus|tree|6|1|Screwpine: long leaves for weaving and a fruit like a green pineapple.
 breadfruit|Breadfruit|tree|6|1|One tree can produce hundreds of starchy fruits a season.
-mango|Mango|tree|6|1|Grown in South Asia for thousands of years, and argued over for just as long: everyone knows which variety is best.
-lime|Lime|tree|6|1|Sour citrus. Dried limes are a staple in Gulf cooking.
+mango|Mango|tree|6|1|Argued over for as long as it has been grown: everyone knows which variety is best.
+lime|Lime|tree|6|1|Sour, green and useful. Dried ones keep all winter in a jar.
 lemon|Lemon|tree|6|1|A citrus that can carry blossom and fruit at the same time, all year round.
-apple|Apple|tree|6|1|The wild ancestor still grows in the forests of Kazakhstan.
+apple|Apple|tree|6|1|Plant a pip and you get a surprise. Plant a graft and you get an apple you know.
 pear|Pear|tree|6|1|Best picked firm and ripened indoors. Left on the tree, a pear goes mealy from the inside out.
 plum|Plum|tree|6|1|Eaten fresh, dried into prunes, or distilled into brandy.
 cherry|Cherry|tree|6|1|Comes sweet for eating and sour for pies, and puts on a famous show of blossom every spring.
@@ -75,39 +75,39 @@ apricot|Apricot|tree|6|1|A golden fruit that thrives in dry mountain valleys, wh
 fig|Fig|tree|6|1|What looks like a fruit is really an inside-out cluster of flowers.
 pomegranate|Pomegranate|tree|6|1|Hundreds of jewel-like seeds inside a leathery skin.
 olive|Olive|tree|6|1|Olive trees can live and fruit for over a thousand years.
-persimmon|Persimmon|tree|6|1|Bright orange fruit, often dried in Japan and Korea.
-kiwi|Kiwifruit|fruit|6|1|A vine from China, renamed and made famous by New Zealand.
-rambutan|Rambutan|tree|6|1|A hairy red fruit. Its name comes from the Malay word for hair.
+persimmon|Persimmon|tree|6|1|Bright orange fruit, often dried on strings along the eaves.
+kiwi|Kiwifruit|fruit|6|1|A vine with small furry fruit, green all the way through.
+rambutan|Rambutan|tree|6|1|A hairy red fruit with a sweet white middle. It means no harm.
 durian|Durian|tree|6|1|The famously pungent "king of fruits". Adored by some, kept well outside the house by others.
 cacao|Cacao|tree|6|1|Pods grow straight from the trunk. Their beans become chocolate.
-coffee|Coffee|tree|6|1|Red "cherries" hold the beans. It originated in Ethiopia.
-tea|Tea|tree|5|1|All true teas come from one plant, Camellia sinensis.
-kava|Kava|tree|6|1|A pepper plant whose root makes a calming ceremonial Pacific drink.
+coffee|Coffee|tree|6|1|Red "cherries" hold the beans. Goats are said to have found it first.
+tea|Tea|tree|5|1|All true teas come from this one bush. The rest is what you do with the leaves.
+kava|Kava|tree|6|1|A pepper plant whose root makes a calm, slightly numbing evening drink.
 sugarcane|Sugarcane|grain|5|1|A giant grass full of sweet juice. Cut it down and it simply grows back.
 almond|Almond|nut|6|1|A close cousin of the peach, eaten the other way round: we leave the fruit and keep the seed.
-walnut|Walnut|nut|6|1|Walnut forests still grow wild in Kyrgyzstan.
-hazelnut|Hazelnut|nut|6|1|Small round nuts from a hedgerow tree. Turkey grows most of the world's supply.
+walnut|Walnut|nut|6|1|A big slow tree. Whoever plants it is being kind to somebody else.
+hazelnut|Hazelnut|nut|6|1|Small round nuts from a hedgerow tree. Squirrels keep their own accounts.
 pistachio|Pistachio|nut|6|1|Shells split open naturally as the nuts ripen.
-chestnut|Chestnut|nut|6|1|Roasted in autumn streets across Europe.
-macadamia|Macadamia|nut|6|1|Native to Australian rainforests. Very hard shells.
-pecan|Pecan|nut|6|1|A North American hickory with rich, buttery nuts, born to be baked in a pie.
+chestnut|Chestnut|nut|6|1|Roasted in autumn, eaten too hot, every single year.
+macadamia|Macadamia|nut|6|1|Round, buttery and locked in a very hard shell.
+pecan|Pecan|nut|6|1|A hickory with rich, buttery nuts, born to be baked in a pie.
 vanilla|Vanilla|spice|6|1|An orchid. On most farms every single flower is pollinated by hand.
 cinnamon|Cinnamon|spice|6|1|The inner bark of a tree, rolled into quills.
 ginger|Ginger|spice|4|0|A knobbly rhizome, grown from a piece of itself.
 turmeric|Turmeric|spice|4|0|A golden rhizome that colours curries, fingers and anything else it touches.
 saffron|Saffron Crocus|spice|4|1|Each flower gives just three red threads, picked by hand.
 cumin|Cumin|spice|3|0|The warm, earthy seeds of a small plant in the parsley family.
-basil|Basil|herb|2|0|Sweet basil makes pesto. Holy basil is sacred in India.
+basil|Basil|herb|2|0|Sweet basil makes pesto, and keeps the flies off the tomatoes.
 mint|Mint|herb|2|0|Spreads everywhere if you let it.
-dill|Dill|herb|2|0|Feathery leaves that flavour Nordic and Baltic dishes.
-oregano|Oregano|herb|3|0|A sun-loving Mediterranean herb, at its best on a hot, stony hillside.
+dill|Dill|herb|2|0|Feathery leaves for fish, potatoes and every pickle jar in the Hollow.
+oregano|Oregano|herb|3|0|A sun-loving herb, at its best on a hot, stony hillside.
 thyme|Thyme|herb|3|0|A tiny-leaved herb loved by bees.
-lemongrass|Lemongrass|herb|3|0|A citrus-scented grass central to Southeast Asian cooking.
+lemongrass|Lemongrass|herb|3|0|A citrus-scented grass. Bend a stalk and the whole bed smells of lemon.
 # Cover crops: grown to feed the soil. Digging them in adds fertility and soil life instead of a harvest.
 white-clover|White Clover|cover|2|0|A low clover that pulls nitrogen from the air into the soil. Bees adore it.
 # Added v0.7 to even out regions
 wild-rice|Wild Rice|grain|4|0|A water grass of northern lakes, harvested by canoe.
 elderberry|Elderberry|fruit|5|1|Dark berry clusters for syrups and cordials.
 sorrel|Sorrel|herb|2|1|Lemony leaves for a sharp green soup.
-warrigal-greens|Warrigal Greens|vegetable|2|1|A sprawling coastal spinach of the southern Pacific.
-finger-lime|Finger Lime|tree|6|1|A thorny Australian lime whose slim pods burst with tiny citrus pearls.
+warrigal-greens|Warrigal Greens|vegetable|2|1|A sprawling coastal spinach that does not mind salt.
+finger-lime|Finger Lime|tree|6|1|A thorny little lime whose slim pods burst with tiny citrus pearls.

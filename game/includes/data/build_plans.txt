@@ -54,7 +54,7 @@ P|Turtle Nesting Beach|4|feed|A beach supper|item:coconut-curry:1,item:tropical-
 P|The Sugar Shack|1|haul|Stack the firewood|item:birch-log:4,item:hatchet:2|The sugarhouse boiler has gone cold and the woodpile is a sad little heap. Every gnome here swears maple sap boils faster with birch.
 P|The Sugar Shack|2|gather|Fill the syrup tins|item:clay-pot:3,item:sea-salt:2|The tins are empty and the sap buckets are overflowing. Someone has to be the link between the two.
 P|The Sugar Shack|3|feed|Pancakes for the tappers|item:pancakes:4|Tappers will not tap on an empty stomach. Pancakes, then syrup on the pancakes, then more tapping.
-P|The Sugar Shack|4|light|Hang the steam lamps|item:tin-lantern:2,item:tallow-wax:3|Steam fogs every window in the shack. Lamps in the rafters will cut through it, mostly.
+P|The Sugar Shack|4|light|Hang the steam lamps|item:tin-lantern:2,item:beeswax:3|Steam fogs every window in the shack. Lamps in the rafters will cut through it, mostly.
 P|Thousand Rings Stump|1|clear|Sweep the old bark|days:3:2|A thousand years of moss and acorn caps lie on top of the rings. Brush gently, the stump is very proud.
 P|Thousand Rings Stump|2|haul|Prop the crumbling edge|item:oak-log:4,item:rope:3|The rim is flaking away like old pastry. Props and rope will hold it till the rings can be read.
 P|Thousand Rings Stump|3|gather|Collect the lore seeds|item:acorn-cap:6,item:hazelnut:4|Squirrels buried old seeds in every crack. The stump keeper wants them back before the squirrels remember.
@@ -104,11 +104,11 @@ P|The Standing Stones|4|gather|Gather the old offerings|item:meadowsweet:3,item:
 P|Fairy-ring Clearing|1|gather|Collect the ring mushrooms|item:morel:5,item:chanterelle:5|The ring grows by dew and by being politely asked. Gather gently and leave the biggest ones.
 P|Fairy-ring Clearing|2|clear|Tidy the ring floor|days:2:3|Fallen leaves have marched into the ring. Sweep them out before the fairies arrive and have opinions.
 P|Fairy-ring Clearing|3|feed|Honey cakes for the guests|item:feast-berry-honey-cake:1,item:garden-honey:2|The fairies are fond of anything sweet. A good host never lets the plate go empty.
-P|Fairy-ring Clearing|4|light|Hang the firefly lanterns|item:firefly-glow:5,item:glass-thread:3|Fireflies keep the ring lit if you give them somewhere cosy to stay.
+P|Fairy-ring Clearing|4|light|Hang the firefly lanterns|item:firefly-glow:5,item:silk-thread:3|Fireflies keep the ring lit if you give them somewhere cosy to stay.
 P|Sea-cave Smugglers' Run|1|haul|Shore up the cave mouth|item:timber-plank:5,item:driftwood:5|The cave mouth has more rubble than room. Smugglers have always been bad at carpentry.
 P|Sea-cave Smugglers' Run|2|feed|Feed the crew|item:fishermans-stew:3,item:smoked-trout:3|Smugglers are hard folk, but a bowl of stew makes them go soft quickly.
 P|Sea-cave Smugglers' Run|3|clear|Clear the tide-line junk|days:3:3|The tide has left junk in every corner. Sort it, and see what the sea thought was worth keeping.
-P|Sea-cave Smugglers' Run|4|light|Mark the secret way|item:tin-lantern:3,item:tallow-wax:5,coins:275|A hidden path is no use if you cannot find it. A few dim lanterns, well hidden, do the trick.
+P|Sea-cave Smugglers' Run|4|light|Mark the secret way|item:tin-lantern:3,item:beeswax:5,coins:275|A hidden path is no use if you cannot find it. A few dim lanterns, well hidden, do the trick.
 P|Northern Lights Sauna|1|light|Fire the stove|item:birch-log:6,item:wood-ash:2|A sauna without heat is just a damp wooden box. Fire up the stove and be patient.
 P|Northern Lights Sauna|2|haul|Mend the cedar benches|item:timber-plank:6,item:pine-resin:3|Splinters in a sauna are a lesson nobody wants. Plane the planks and seal them tight.
 P|Northern Lights Sauna|3|gather|Gather the birch whisks|item:bilberries:5,item:meadowsweet:3|Gnomes beat themselves with birch twigs and call it relaxing. The twigs need a berry or two to be a proper whisk.
