@@ -136,7 +136,7 @@ function stop_stamp(int $uid, array $loc): array
     $_SESSION['stop_seen'][(int)$loc['id']] = $visit;
     $msgs = [];
     if ($new) {
-        $msgs[] = '🛂 New stamp for your passport!';
+        if (!rw_on()) $msgs[] = '🛂 New stamp for your passport!';   // the passport page is closed in the rework
         foreach (stop_sets_check($uid) as $m) $msgs[] = $m;
         calling_event($uid, 'page', 'stop:' . $loc['slug'], 1);
     }

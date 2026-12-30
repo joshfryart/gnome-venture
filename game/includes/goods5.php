@@ -24,6 +24,7 @@ const GOODS5_SOIL = [
 
 /** Other texts that spoke of the old garden or of closed regions. */
 const GOODS5_TEXT = [
+    'tanzanite-chip' => 'A violet-blue chip of stone from a mountain nobody here has seen. It changes colour when you turn it.',
     'straw-mulch' => 'A bundle of clean straw. Thatchers want it, and leaf mould starts with it.',
     'wood-chips' => 'A log chipped small. Pressed into planks, or burned for ash.',
     'cardboard-sheet' => 'Flat, brown and out of work. Good for sitting on.',

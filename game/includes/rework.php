@@ -109,7 +109,7 @@ function rw_place_level(int $locId): int
 
 /** includes/<name>.php files that may answer hooks, in calling order. A missing file is skipped. They hold only const and function definitions. */
 const RW_MODULES = ['levels', 'mend', 'crops5', 'garden5', 'solo', 'world5', 'place_unlocks', 'pfdeck', 'puzzle_pals', 'folk_state', 'morning', 'piece_stall',
-    'crop_art', 'creatures_v2', 'onboard', 'tour'];
+    'pantry', 'crop_art', 'creatures_v2', 'onboard', 'tour'];
 
 /** Load every module that exists, once. */
 function rw_load_modules(): void
