@@ -39,6 +39,7 @@ function trail_sections(array $route): int
 function trail_base_cost(array $u, array $route): int
 {
     if (($route['kind'] ?? 'road') === 'road' && calling_perk($u, 'free_walks') > 0) return 0;
+    if (rw_on()) return game_action_energy('walk', game_here_code((int)$u['id']));
     return max(0, (int)setting('gnav_enter_energy'));
 }
 

@@ -55,7 +55,7 @@ function sights3a_buff2_apply(int $uid, array $p): array
         $ok = sights3a_ev2_write('ev2_stat = ?, ev2_amt = ?, ev2_until = ?, ev2_day = game_day, ev2_scope = NULL', [$stat, $amt, $far, $uid]); $txt = 'until you sleep';
     } else {
         $min = ctype_digit($len) && (int)$len > 0 ? (int)$len : 60;
-        $ok = sights3a_ev2_write('ev2_stat = ?, ev2_amt = ?, ev2_until = ?, ev2_day = NULL, ev2_scope = NULL', [$stat, $amt, gmdate('Y-m-d H:i:s', time() + $min * 60), $uid]); $txt = 'for ' . $min . ' minutes';
+        $ok = sights3a_ev2_write('ev2_stat = ?, ev2_amt = ?, ev2_until = ?, ev2_day = NULL, ev2_scope = NULL', [$stat, $amt, gclock_boost_until($min), $uid]); $txt = gclock_boost_text($min);
     }
     return $ok ? [$bl[1] . ' +' . $amt . ' ' . $bl[0] . ' ' . $txt] : [];
 }

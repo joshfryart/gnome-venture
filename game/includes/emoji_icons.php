@@ -102,6 +102,28 @@ function emoji_swap(string $html): string
     return $out;
 }
 
+/** A JSON answer with pieces of page in it gets the same icons as the page had, or they would turn into plain emoji after a tap. Only strings that are markup. */
+function emoji_swap_json(string $buf): string
+{
+    if (!str_contains($buf, '"html":"')) return $buf;
+    $o = json_decode($buf);   // as objects, so an empty {} stays {}
+    if (!is_object($o)) return $buf;
+    $n = 0;
+    $walk = function (&$v) use (&$walk, &$n): void {
+        if (is_string($v)) {
+            if (!preg_match('/<\/?[a-z]/i', $v)) return;
+            $new = emoji_swap($v);
+            if ($new !== $v) { $v = $new; $n++; }
+        } elseif (is_array($v) || is_object($v)) {
+            foreach ($v as &$x) $walk($x);
+        }
+    };
+    $walk($o);
+    if ($n === 0) return $buf;
+    $j = json_encode($o, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION);
+    return $j === false ? $buf : $j;
+}
+
 /** The output-buffer callback: only HTML pages (and the in-place fragments, which are full HTML pages). */
 function emoji_swap_buffer(string $buf, int $phase = 0): string
 {
@@ -109,6 +131,7 @@ function emoji_swap_buffer(string $buf, int $phase = 0): string
     $code = http_response_code();
     if (is_int($code) && ($code === 204 || $code === 304 || ($code >= 300 && $code < 400))) return $buf;
     foreach (headers_list() as $h) {
+        if (stripos($h, 'content-type:') === 0 && stripos($h, 'json') !== false && rw_on()) return emoji_swap_json($buf);
         if (stripos($h, 'content-type:') === 0 && stripos($h, 'text/html') === false) return $buf;
         if (stripos($h, 'location:') === 0 || stripos($h, 'content-disposition:') === 0) return $buf;
     }

@@ -87,27 +87,6 @@ function g5_composts(int $uid): array
     return $out;
 }
 
-/** A made-up garden, only for the time g5_state() is not built. */
-function g5_fixture(int $uid): array
-{
-    $st = array_merge(g5_reply(true), ['petals' => (int)q_val('SELECT coins FROM users WHERE id = ?', [$uid]), 'glevel' => [2, 40, 120], 'fixture' => true]);
-    $st['energy'] = [28, 31];
-    $rows = [[0, 'ripe', 'radish', 4, 0], [1, 'planted', 'lettuce', 2, 1], [2, 'dry', 'carrot', 1, 2], [3, 'ready', null, 0, 0], [4, 'pest', 'tomato', 3, 1], [5, 'ripe', 'pumpkin', 4, 0]];
-    foreach ($rows as [$i, $s, $c, $g, $n])
-        $st['tiles'][] = ['x' => 1 + $i % 3, 'y' => 1 + intdiv($i, 3), 'state' => $s, 'crop' => $c, 'stage' => $g, 'sleeps' => $n, 'hearts' => 1 + $i % 5, 'fam' => '', 'links' => [], 'gold' => false, 'flag' => null];
-    for ($i = 0; $i < 6; $i++) $st['tiles'][] = ['x' => 1 + $i % 3, 'y' => 3 + intdiv($i, 3), 'state' => 'rubble', 'crop' => null, 'stage' => 0, 'sleeps' => 0, 'hearts' => 3, 'fam' => '', 'links' => [], 'gold' => false, 'flag' => null];
-    foreach (yard_objects(active_plot_id($uid)) as $o) if ((int)$o['x'] >= 0) $st['objs'][] = ['id' => (int)$o['id'], 'kind' => $o['kind'], 'ref' => (string)$o['ref'], 'x' => (int)$o['x'], 'y' => (int)$o['y'], 'w' => (int)$o['w'], 'h' => (int)$o['h'], 'rot' => (int)$o['rot'], 'lvl' => $o['kind'] === 'building' ? building_level((int)$o['plot_id'], (string)$o['ref']) : 0, 'ready' => $o['ref'] === 'beehive'];
-    foreach (q('SELECT p.seed_item_id, ui.qty FROM user_items ui JOIN plants p ON p.seed_item_id = ui.item_id WHERE ui.user_id = ? AND ui.qty > 0', [$uid])->fetchAll() as $r) $st['seeds'][(int)$r['seed_item_id']] = (int)$r['qty'];
-    return $st;
-}
-
-/** The full state, or the made-up one. */
-function g5_page_state(int $uid): array
-{
-    $st = g5_state($uid);
-    return $st['ok'] ? $st : g5_fixture($uid);
-}
-
 // ======================= Drawing =======================
 
 /** One bed: soil, crop and marks. Twin: bedHtml() in garden5.js. */
@@ -167,6 +146,12 @@ function g5_wild_html(int $n, bool $next): string
     return $h . '<button type="button" class="wildsign" data-wild="' . $n . '"><b>Overgrown</b><span>' . ($next ? 'Light the ' . e($lamp) . ' lamp and there is room for something nice.' : 'One garden at a time. The ' . e($lamp) . ' lamp comes first.') . '</span></button>';
 }
 
+/** Picture of a building under assets/img. */
+function g5_house_img(string $ref, int $lvl = 1): string
+{
+    return $ref === 'well' ? 'ph/wishing-well.png' : 'gyard/' . $ref . '-l' . max(1, min(3, $lvl)) . '.png';
+}
+
 /** One building or piece of decor. $row = its yard_objects() row, $join = its yard_join_info(). */
 function g5_obj_html(array $o, ?array $row, ?array $join): string
 {
@@ -174,10 +159,10 @@ function g5_obj_html(array $o, ?array $row, ?array $join): string
     $ref = (string)$o['ref'];
     $pos = ' cx' . ((int)$o['x'] % G5_SIDE) . ' cy' . (int)$o['y'] . ' cw' . (int)$o['w'] . ' ch' . (int)$o['h'];
     if ($kind === 'building') {
-        $name = BUILDINGS[$ref][0] ?? $ref;
+        $name = $ref === 'well' ? G5_WELL[0] : (BUILDINGS[$ref][0] ?? $ref);
         $ready = !empty($o['ready']);
         return '<button type="button" class="obj building b-' . e($ref) . ($ready ? ' ready' : '') . $pos . '" data-id="' . (int)$o['id'] . '" data-ref="' . e($ref) . '" aria-label="' . e($name . ($ready ? ', ready' : '')) . '">'
-            . g5_img('gyard/' . $ref . '-l' . max(1, min(3, (int)$o['lvl'])) . '.png') . ($ready ? '<i class="bang">!</i>' : '') . '</button>';
+            . g5_img(g5_house_img($ref, (int)$o['lvl'])) . ($ready ? '<i class="bang">!</i>' : '') . '</button>';
     }
     $cls = $row ? ' d-' . e((string)$row['look']) . ' t-' . e((string)$row['type']) : '';
     if ($row && $join) { [$in, $more] = yard_join_inner($row, $join); $cls .= $more . (($join['fam'] ?? '') === 'pave' ? ' flat' : ''); }
@@ -259,13 +244,17 @@ function g5_spot_html(array $u, array $plot, array $st): string
         . '</div></section>';
 }
 
-/** Unbuilt buildings for the Build drawer. */
-function g5_shop_rows(array $u, array $plot, array $built): array
+/** Unbuilt buildings for the Build drawer, the well first. $objs = the things that stand in the garden. */
+function g5_shop_rows(array $u, array $plot, array $built, array $objs): array
 {
     $out = [];
+    if (!in_array('well', array_column($objs, 'ref'), true)) {
+        [$name, , $need, $cost, $what] = G5_WELL;
+        $out[] = ['ref' => 'well', 'name' => $name, 'cost' => $cost, 'need' => $need, 'what' => $what, 'img' => url('assets/img/' . g5_house_img('well')), 'w' => 1, 'h' => 1];
+    }
     foreach (BUILDINGS as $key => [$name, , $need, $cost, $desc]) {
         if (isset($built[$key]) || !gyard_listed($u, $plot, $built, $key)) continue;
-        $out[] = ['ref' => $key, 'name' => $name, 'cost' => (int)$cost, 'need' => (int)$need, 'what' => BUILDING_SHORT[$key] ?? $desc, 'img' => url('assets/img/gyard/' . $key . '-l1.png'), 'w' => G5_FOOT[$key][0] ?? 1, 'h' => G5_FOOT[$key][1] ?? 1];
+        $out[] = ['ref' => $key, 'name' => $name, 'cost' => (int)$cost, 'need' => (int)$need, 'what' => building_words($key) ?: $desc, 'img' => url('assets/img/' . g5_house_img($key)), 'w' => G5_FOOT[$key][0] ?? 1, 'h' => G5_FOOT[$key][1] ?? 1];
     }
     return $out;
 }
@@ -275,7 +264,7 @@ function g5_page(array $u, string $open = '', bool $build = false): void
 {
     $uid = (int)$u['id'];
     $plot = q_one('SELECT * FROM plots WHERE id = ?', [active_plot_id($uid)]);
-    $st = g5_page_state($uid);
+    $st = g5_state($uid);
     $cat = g5_catalogue($st);
     $built = [];
     foreach (q('SELECT * FROM garden_buildings WHERE plot_id = ?', [$plot['id']])->fetchAll() as $b) $built[$b['building']] = $b;
@@ -287,7 +276,7 @@ function g5_page(array $u, string $open = '', bool $build = false): void
     $wx = HOLLOW_WEATHER[$wxKey] ?? ['', ''];
     $flowers = (int)($st['charm']['flowers'] ?? 0);
     $tools = [['hand', 'Hand', 'ico/ico-hand-stop.png'], ['plant', 'Plant', 'ph/radish-seed.png'], ['water', 'Water', 'ph/tin-watering-can.png'], ['harvest', 'Harvest', 'ph/gathering-basket.png'], ['care', 'Care', 'ph/plain-compost.png'], ['build', 'Build', 'ico/ico-hammer.png']];
-    $data = ['state' => $st, 'crops' => $cat['crops'], 'seedinfo' => $cat['seeds'], 'pairs' => g5_pair_list(), 'compost' => g5_composts($uid), 'shop' => g5_shop_rows($u, $plot, $built), 'csrf' => csrf_token(),
+    $data = ['state' => $st, 'crops' => $cat['crops'], 'seedinfo' => $cat['seeds'], 'pairs' => g5_pair_list(), 'compost' => g5_composts($uid), 'shop' => g5_shop_rows($u, $plot, $built, $st['objs']), 'csrf' => csrf_token(),
         'api' => url('garden_api.php'), 'page' => url('garden.php'), 'img' => url('assets/img/'), 'shopUrl' => url('shop.php'), 'card' => $open, 'build' => $build, 'foot' => G5_FOOT];
     page_header('My Garden');
     echo '<link rel="stylesheet" href="' . e(url('assets/gyard.css?v=' . APP_VERSION)) . '">'

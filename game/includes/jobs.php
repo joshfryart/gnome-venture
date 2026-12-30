@@ -482,7 +482,7 @@ function job_hint(array $job): string
 {
     return match ((string)$job['kind']) {
         'harvest', 'harvest_crop' => '🌱 Grow it in your garden. Seeds are sold at the seed market in town.',
-        'deliver_crop' => '🌱 Grow it, or buy it at the Trading Post.',
+        'deliver_crop' => rw_solo() ? '🌱 Grow it.' : '🌱 Grow it, or buy it at the Trading Post.',
         'deliver_part' => '🦴 Creature parts drop from creatures on the roads and in the wilds. Any part of the family counts, cheapest first.',
         'deliver_gather', 'gather' => '🔍 Found while wandering off the road (a foraging tool helps).',
         'deliver_dish' => '🍳 Cook it in Crafting → Cooking (needs a Kitchen in your garden).',

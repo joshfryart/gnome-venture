@@ -59,7 +59,7 @@
 .afx-fadein.afx-n2 { transition-delay: .12s; } .afx-fadein.afx-n3 { transition-delay: .24s; } .afx-fadein.afx-n4 { transition-delay: .36s; }
 
 /* the milestone banner (a second effect): under the header, rises in (dkrise), petals fall from it */
-.afx-ban { position: fixed; left: 0; right: 0; top: 0; z-index: 66; width: max-content; max-width: calc(100vw - 32px); margin: 0 auto; padding: 6px 14px; pointer-events: none; overflow: visible;
+.afx-ban { position: fixed; left: var(--rail-l, 0px); right: 0; top: 0; z-index: 66; width: max-content; max-width: calc(100vw - var(--rail-l, 0px) - 32px); margin: 0 auto; padding: 6px 14px; pointer-events: none; overflow: visible;
   font: 800 15px/1.25 system-ui, sans-serif; color: #2a1a10; background: #f2e4c0; border: 3px solid #2a1a10; border-radius: 6px; box-shadow: 0 4px 14px rgba(0, 0, 0, .3);
   animation: dkrise .45s ease-out both; text-align: center; white-space: normal; }
 .afx-ban .afx-i { top: 100%; font-size: 18px; }

@@ -74,7 +74,7 @@ function gyard_body(array $u, array $plot, array $built, string $key, int $ready
     $more = '<a class="btn alt gymore" href="' . e(url('garden.php?t=bld&bld=' . $key . '#b-' . $key)) . '" title="More options: details, skins and extras">More</a>';
     if (!isset($built[$key])) {
         $up2 = BUILDING_UPGRADES[$key][2] ?? '';
-        $h = '<div class="gybd"><p class="gynow">' . e(BUILDING_SHORT[$key] ?? $desc) . '</p>';
+        $h = '<div class="gybd"><p class="gynow">' . e(building_words($key) ?: $desc) . '</p>';
         if ((int)$plot['garden_level'] >= $needLv) {
             $h .= '<p class="gystrip">' . ($up2 !== '' ? 'Next: ' . e($up2) : 'Costs ' . money($cost) . '.') . '</p>'
                 . '<div class="gyacts"><form method="post" data-confirm="Build a ' . e($name) . ' for ' . number_format($cost) . '?"><input type="hidden" name="do" value="build">' . $post
@@ -138,10 +138,10 @@ function gyard_body(array $u, array $plot, array $built, string $key, int $ready
                 . '<button class="btn">' . e((string)$main['icon']) . ' Welcome · ' . money((int)$main['welcome_cost']) . '</button></form>';
         }
         if ($ready <= 0) $strip = e($hint);
-        return '<div class="gybd home"><p class="gynow">' . e(BUILDING_NOW[$key][$lvl] ?? $desc) . '</p>' . $slots . '<p class="gystrip' . ($ready > 0 ? ' alert' : '') . '">' . $strip . '</p>'
+        return '<div class="gybd home"><p class="gynow">' . e(building_words($key, 'now', $lvl) ?: $desc) . '</p>' . $slots . '<p class="gystrip' . ($ready > 0 ? ' alert' : '') . '">' . $strip . '</p>'
             . $welcome . '<div class="gyacts">' . $acts . $more . '</div></div>';
     }
-    return '<div class="gybd"><p class="gynow">' . e(BUILDING_NOW[$key][$lvl] ?? $desc) . '</p><p class="gystrip' . ($ready > 0 ? ' alert' : '') . '">' . $strip . '</p><div class="gyacts">' . $acts . $more . '</div></div>';
+    return '<div class="gybd"><p class="gynow">' . e(building_words($key, 'now', $lvl) ?: $desc) . '</p><p class="gystrip' . ($ready > 0 ? ' alert' : '') . '">' . $strip . '</p><div class="gyacts">' . $acts . $more . '</div></div>';
 }
 
 /**

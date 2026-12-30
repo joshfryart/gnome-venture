@@ -32,9 +32,9 @@ function harvest(int $plot, int $x, int $y, string $slug): array { global $uid; 
 
 echo "== import\n";
 $n = (int)q_val('SELECT COUNT(*) FROM hybrids');
-ok("hybrids imported ($n)", $n >= 20);
+ok("the 7 hybrids of the five regions are imported ($n)", $n === 7);
 ok('every hybrid has plant + seed + produce', (int)q_val('SELECT COUNT(*) FROM hybrids h JOIN plants p ON p.id = h.plant_id JOIN items s ON s.id = p.seed_item_id JOIN items pr ON pr.id = p.produce_item_id') === $n);
-ok('at least 3 flower hybrids', (int)q_val("SELECT COUNT(*) FROM hybrids h JOIN plants p ON p.id = h.plant_id WHERE p.kind = 'flower'") >= 3);
+ok('no flower hybrid is left (their parents went with the closed regions)', (int)q_val("SELECT COUNT(*) FROM hybrids h JOIN plants p ON p.id = h.plant_id WHERE p.kind = 'flower'") === 0);
 $pom = plant('pomato'); $pt = plant('potato'); $tm = plant('tomato');
 ok('stats: grow = avg x 0.85', (int)$pom['grow_minutes'] === (int)round(((int)$pt['grow_minutes'] + (int)$tm['grow_minutes']) / 2 * 0.85), (string)$pom['grow_minutes']);
 ok('stats: yield max = max parent + 1', (int)$pom['yield_max'] === max((int)$pt['yield_max'], (int)$tm['yield_max']) + 1);

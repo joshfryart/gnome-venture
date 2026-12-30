@@ -496,11 +496,18 @@ function flat_sell_value(array $item, array $L): int
     if (($item['category'] ?? '') === 'arrangement') return $base;
     require_once __DIR__ . '/items.php';
     [$r] = item_rarity($item, $L);
-    $mult = ['C' => 100, 'U' => (int)setting('sell_mult_uncommon'), 'R' => (int)setting('sell_mult_rare'), 'L' => (int)setting('sell_mult_legendary')][$r] ?? 100;
+    $mult = sell_rarity_pct($item, $r);
     $base = max(1, (int)round($base * max(1, $mult) / 100));
     $sr = shop_stock_rows((int)($item['id'] ?? 0));
     if ($sr) $base = min($base, max(1, (int)floor(min(array_map(fn($x) => (int)$x['p'], $sr)) * $pct / 100)));
     return $base;
+}
+
+/** The rarity multiplier of a shop's price, percent. A crop of the rework has its rarity in its price already. */
+function sell_rarity_pct(array $item, string $r): int
+{
+    if (rw_on() && crop5((string)($item['slug'] ?? ''))) return 100;
+    return ['C' => 100, 'U' => mk_int('sell_mult_uncommon', 130), 'R' => mk_int('sell_mult_rare', 180), 'L' => mk_int('sell_mult_legendary', 250)][$r] ?? 100;
 }
 
 /** 2.7.58 EC1: a Seed Packet sells for at most its seeds' flat value (seed base x seeds x the sell share): seeds cannot be sold, so the packet used to turn them into Petals at a profit. */
@@ -525,7 +532,7 @@ function sell_price(array $item, ?array $u = null): int
     require_once __DIR__ . '/items.php';
     $L ??= item_lookups();
     [$r] = item_rarity($item, $L);
-    $mult = ['C' => 100, 'U' => (int)setting('sell_mult_uncommon'), 'R' => (int)setting('sell_mult_rare'), 'L' => (int)setting('sell_mult_legendary')][$r] ?? 100;
+    $mult = sell_rarity_pct($item, $r);
     $base = max(1, (int)round($base * max(1, $mult) / 100));
     // v0.7.27: never sell anything back for more than the sell % of the cheapest a shop sells it for (v1.0.0: the drifted %, so it never beats buying)
     $shopMin = ($sr = shop_stock_rows((int)($item['id'] ?? 0))) ? min(array_map(fn($r) => (int)$r['p'], $sr)) : 0;

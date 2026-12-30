@@ -138,8 +138,6 @@ $mapRegion = $selRegion ?? ((int)($node['region_id'] ?? 0) ?: (int)($regionList[
   <div class="worldprimary" id="worldmap">
     <div class="mapwrap<?= myc_on() && world_art_path() === '' ? ' mycwrap' : '' ?>"><?= world_map_svg($u, $mapRegion) ?></div>
     <p class="help maphelp">Tap a region to open its map. 🎩 you · 🍄 Mossbottom is reachable from anywhere.</p>
-<?php if (map_v2_world_on()): ?>    <p class="help maphelp">Deeper caverns are for higher levels: the ruler on the left shows the band.</p>
-<?php endif; ?>
   </div>
   <?= $youpill . $wnav ?>
   <?php require_once __DIR__ . '/includes/letters.php'; echo letters_box($u) . landmark_panel($u, $node);   // v2.5.49: the Lost Letter and the place's own panel were only on the old Go stack ?>

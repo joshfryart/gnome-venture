@@ -497,6 +497,10 @@ function seed_ladder_lint(): array
 function seed_ladder_row_open(array $u, array $row, bool $asNew = false): bool
 {
     if (!seed_ladder_on()) return true;
+    if (rw_on()) {   // the rework: what a gnome has mended opens a seed, at every counter alike
+        $p = seed_ladder_plants()['item'][(int)$row['item_id']] ?? null;
+        return !$p || crop5_open((int)($u['id'] ?? 0), $p['slug']);
+    }
     $gate = (string)($row['ladder_gate'] ?? '');
     if ($gate === '') return true;
     $ctx = seed_ladder_shop_ctx((int)$row['shop_id']);
@@ -577,13 +581,14 @@ function seed_ladder_gate_line(array $u, int $shopId, string $gate): string
 function seed_ladder_buy_block(array $u, array $row): string
 {
     if (seed_ladder_row_open($u, $row)) return '';
+    if (rw_on()) return 'That one is not on the shelf yet. ' . crop5_unlock_line(seed_ladder_plants()['item'][(int)$row['item_id']]['slug'] ?? '') . '.';
     return 'That one is not on your shelf yet. ' . seed_ladder_gate_line($u, (int)$row['shop_id'], (string)$row['ladder_gate']);
 }
 
 /** The town page sentence of a region's seed shop for this gnome ('' when off). */
 function seed_ladder_town_line(array $u, int $rid): string
 {
-    if (!seed_ladder_on() || $rid < 1) return '';
+    if (!seed_ladder_on() || rw_on() || $rid < 1) return '';
     $shop = q_one("SELECT s.id, s.name FROM shops s JOIN locations l ON l.id = s.location_id WHERE l.region_id = ? AND l.kind = 'market' AND s.shop_type = 'seeds' ORDER BY s.id LIMIT 1", [$rid]);
     if (!$shop) return '';
     seed_ladder_ensure();
@@ -630,7 +635,7 @@ function seed_ladder_new_lines(array $u, ?int $shopId = null, bool $markSeen = f
 function seed_ladder_wren_html(array $u, int $shopId): string
 {
     $ctx = seed_ladder_shop_ctx($shopId);
-    if (!seed_ladder_on() || !$ctx || $ctx['kind'] === '' || ($u['role'] ?? '') === 'admin') return '';
+    if (!seed_ladder_on() || rw_on() || !$ctx || $ctx['kind'] === '' || ($u['role'] ?? '') === 'admin') return '';
     foreach (SEED_LADDER_GATES[$ctx['kind']] as $g) if (isset(seed_ladder_latched((int)$u['id'])[$shopId][$g])) return '';
     return '<p class="sl-wren">✉️ <b>Wren:</b> “' . e(SEED_LADDER_WREN[$ctx['kind']]) . '”</p>';
 }
@@ -654,7 +659,7 @@ function seed_ladder_drawer_left(array $u, int $stockId): int
 /** Special orders left today (0 or 1). */
 function seed_ladder_order_left(array $u): int
 {
-    if (!seed_ladder_on()) return 0;
+    if (!seed_ladder_on() || rw_on()) return 0;
     seed_ladder_tables();
     require_once __DIR__ . '/town_states.php';
     try { return q_val('SELECT 1 FROM seed_ladder_orders WHERE user_id = ? AND day = ?', [(int)$u['id'], town_backroom_day((int)$u['id'])]) ? 0 : 1; }
@@ -671,7 +676,7 @@ function seed_ladder_order_price(array $u, array $row): int
 /** S5: a special order of a locked seed: 3 seeds at 2 x price_max, one a game day; never off the shelf. Returns [ok, message, cost]. */
 function seed_ladder_order(array $u, int $stockId): array
 {
-    if (!seed_ladder_on()) return [false, 'There are no special orders here.', 0];
+    if (!seed_ladder_on() || rw_on()) return [false, 'There are no special orders here.', 0];
     $s = q_one('SELECT st.*, sh.open, sh.open_minute, sh.close_minute, sh.id AS sid, sh.location_id, i.name, i.category FROM shop_stock st
                 JOIN shops sh ON sh.id = st.shop_id JOIN items i ON i.id = st.item_id WHERE st.id = ?', [$stockId]);
     if (!$s || !(int)$s['open']) return [false, 'That shop is closed.', 0];
@@ -699,10 +704,27 @@ function seed_ladder_order(array $u, int $stockId): array
     return [true, '📦 Special order: ' . $n . ' × ' . $s['name'] . ' for ' . number_format($cost) . ' ' . setting('currency_name') . '. Grow it once and the keeper puts it on your shelf for good.' . ($mkLine !== '' ? ' ' . $mkLine . '.' : ''), $cost];
 }
 
+/** The rework's folded list: the seeds still to come in the regions that are open, by what opens them, soonest first (no more than five lines). */
+function seed_ladder_locked5_html(array $locked): string
+{
+    $by = [];
+    $uid = (int)(current_user()['id'] ?? 0);
+    foreach (array_merge(...array_values($locked)) as $r) {
+        $p = seed_ladder_plants()['item'][(int)($r['iid'] ?? $r['item_id'])] ?? null;
+        $home = $p ? (plant5($p['slug'])['home'] ?? 'ALL') : 'ALL';
+        if ($p && ($home === 'ALL' || mend_region_open($uid, $home))) $by[crop5_unlock_line($p['slug'])][] = $p['name'];
+    }
+    if (!$by) return '';
+    $h = '<details class="sl-locked"><summary>🔒 Not on the shelf yet (' . array_sum(array_map('count', $by)) . ')</summary><ul>';
+    foreach (array_slice($by, 0, 5) as $line => $names) $h .= '<li><b>' . e(implode(', ', $names)) . '</b><br><small class="muted">' . e($line) . '</small></li>';
+    return $h . (count($by) > 5 ? '<li class="muted">The rest comes with more mending.</li>' : '') . '</ul></details>';
+}
+
 /** The folded "Not on the shelf yet" list under a shop's stock: one hint per gate, the seeds by name, a Special order button each. */
 function seed_ladder_locked_html(array $u, array $shop, array $locked, bool $open, bool $leaf = false): string
 {
     if (!$locked) return '';
+    if (rw_on()) return seed_ladder_locked5_html($locked);
     $sid = (int)$shop['id'];
     $left = $open ? seed_ladder_order_left($u) : 0;
     $n = array_sum(array_map('count', $locked));

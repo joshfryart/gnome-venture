@@ -499,7 +499,7 @@ function wear_line_mats_for(int $uid, int $fromRank): array
 /** Why a gnome cannot make this Tailor wearable yet (region level, Tailor level), or null. Not the materials, energy or Petals. */
 function tailor_gate(array $u, array $d, ?array $levels = null): ?string
 {
-    $need = (int)(REGION_LEVELS[$d['region'] ?? ''] ?? 1);
+    $need = region_level((string)($d['region'] ?? ''));
     if ((int)($u['level'] ?? 1) < $need) return 'Reach level ' . $need . ' first (the region of this wearable).';
     $levels ??= tailor_levels((int)$u['id']);
     if ($levels === []) return 'You need a Tailor built in one of your gardens first.';
@@ -671,6 +671,6 @@ function wear_shop_block(array $u, string $slug): ?string
     $d = $p ? (wear_defs()[$p[0]] ?? null) : null;
     if (!$d || ($d['get'] ?? '') !== 'tailor') return null;
     if (!wear_live($u)) return 'That is not on the shelf.';
-    $need = (int)(REGION_LEVELS[$d['region'] ?? ''] ?? 1);
+    $need = region_level((string)($d['region'] ?? ''));
     return (int)($u['level'] ?? 1) < $need ? 'That needs gnome level ' . $need . ' (the level of its region).' : null;
 }

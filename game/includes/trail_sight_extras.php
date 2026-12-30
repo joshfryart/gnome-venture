@@ -702,10 +702,10 @@ function trail_sight_disc_set(int $uid, string $kind, int $pct, int $minutes, st
     try {
         $cur = json_decode((string)q_val('SELECT ev_disc FROM users WHERE id = ?', [$uid]), true); $cur = is_array($cur) ? $cur : [];
         $old = $cur[$kindKey] ?? null;
-        if (!$old || (int)$old[1] < time() || (int)$old[0] <= $pct) $cur[$kindKey] = [min(60, $pct), time() + $minutes * 60];
+        if (!$old || (int)$old[1] < time() || (int)$old[0] <= $pct) $cur[$kindKey] = [min(60, $pct), rw_on() ? ts(gclock_boost_until($minutes)) : time() + $minutes * 60]   /* the rework: until the next sleep, which clears it */;
         q('UPDATE users SET ev_disc = ? WHERE id = ?', [json_encode($cur), $uid]);
     } catch (Throwable $e) { return ''; }
-    return '🏷️ ' . $pct . '% off ' . ($kind === 'rest' ? 'a room at the inn' : ($scope !== '' ? (SIGHTS5_DISC_SCOPES[$scope] ?? (string)q_val('SELECT name FROM items WHERE slug = ?', [$scope])) . ' in the shops' : 'in the shops')) . ' for ' . ($minutes >= 60 ? round($minutes / 60, 1) . ' hours' : $minutes . ' minutes');
+    return '🏷️ ' . $pct . '% off ' . ($kind === 'rest' ? 'a room at the inn' : ($scope !== '' ? (SIGHTS5_DISC_SCOPES[$scope] ?? (string)q_val('SELECT name FROM items WHERE slug = ?', [$scope])) . ' in the shops' : 'in the shops')) . ' ' . (rw_on() ? gclock_boost_text($minutes) : 'for ' . ($minutes >= 60 ? round($minutes / 60, 1) . ' hours' : $minutes . ' minutes'));
 }
 
 /** The discount percent (0 if none or run out) of a kind for a gnome. */

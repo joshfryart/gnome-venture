@@ -16,6 +16,10 @@ require_once APP_ROOT . '/includes/festival.php';
 require_once APP_ROOT . '/includes/today_social.php';
 $_SERVER['HTTP_HOST'] = '127.0.0.1';
 
+// The five regions have no pet shop left. One is put in here, so the rule that would shut it stays tested.
+ok('no pet shop in the world of the app', !q_val("SELECT 1 FROM shops WHERE slug LIKE '%-pet-shop'"));
+$petShop = db_insert('shops', ['name' => 'Test Pets', 'slug' => 'test-pet-shop', 'location_id' => (int)q_val("SELECT id FROM locations WHERE slug = 'v-na-1-1'")]);
+
 // ---- where hidden pages lead: never to another hidden page
 $bad = [];
 foreach (SOLO_PAGES as $p => $to) {
@@ -94,7 +98,8 @@ foreach (SOLO_PAGES as $p => $to) {
     foreach ([null, ['do' => 'x']] as $post) { [$st, $loc] = $get('/' . $p, $post); if ($st !== 302 || !str_ends_with($loc, $to)) $wrong[] = "$p $st $loc"; }
 }
 ok('over the web: each hidden page (GET and POST) leads to its place', !$wrong, implode(' | ', $wrong));
-ok('news and pet shop addresses lead back too', str_ends_with($get('/index.php?news=all')[1], 'gnome.php') && str_ends_with($get('/shop.php?id=' . solo_pet_shops()[0])[1], 'tab=markets'));
+ok('news and pet shop addresses lead back too', str_ends_with($get('/index.php?news=all')[1], 'gnome.php') && str_ends_with($get('/shop.php?id=' . $petShop)[1], 'tab=markets'));
+q('DELETE FROM shops WHERE id = ?', [$petShop]);
 ok('coming back after days away does not silence the tour', q_val('SELECT away_from FROM users WHERE id = ?', [$uid]) === null);
 $set = $get('/account.php')[2];
 ok('Settings has no email, password or delete', str_contains($set, 'Settings') && !preg_match('~type="(password|email)"|Delete my account~', $set) && str_contains($set, 'Easy roads'));

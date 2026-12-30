@@ -443,7 +443,7 @@ function catfish_pet_panel_html(int $uid, array $v, array $meta): string
     $ready = 0; foreach ($d['slots'] as $r) if ($r['use'] && $r['use']['can']) $ready++;
     $openN = 0; foreach ($d['slots'] as $r) if ($r['open']) $openN++;
     $h = '<section class="cfpanel box" id="cf-p-pets" data-icon="🪴" data-title="Room things" data-status="' . count($owned) . ' owned" data-badge="' . $ready . '"><h3>🪴 Room things · ' . $openN . ' of ' . count(CATFISH_PET_SLOTS) . ' spots open</h3>'
-        . '<p class="help">Pet shops in regions from the Sunsprinkle Isles on sell things for your room, for Petals. Place them in a spot below; swapping is free. Some are just pretty, some add a little Kibble, and some can be tapped once a day or so. '
+        . '<p class="help">' . (rw_solo() ? '' : 'Pet shops in regions from the Sunsprinkle Isles on sell things for your room, for Petals. ') . 'Place them in a spot below; swapping is free. Some are just pretty, some add a little Kibble, and some can be tapped once a day or so. '
         . 'A thing you tap must sit in its spot for an hour first. Up to ' . $maxUses . ' taps and ' . $popMax . ' minutes of Kibble a day from all of them.</p>';
     $h .= '<p>Today: <b>' . $d['day']['n'] . ' of ' . $maxUses . '</b> taps used · <b>' . $d['day']['kmin'] . ' of ' . $popMax . '</b> minutes of Kibble found.</p>';
     foreach ($d['slots'] as $r) {
@@ -488,6 +488,7 @@ function catfish_pet_panel_html(int $uid, array $v, array $meta): string
         }
         $h .= '</div></div>';
     }
+    if (rw_solo()) return $h . '</section>';   // the app's world has no pet shops
     $h .= '<details class="cfgroup"><summary><b>🏪 Pet shops</b></summary><ul class="cfpshops">';
     foreach (CATFISH_PET_SHOPS as $code => $sh) {
         $id = (int)q_val('SELECT id FROM shops WHERE slug = ?', [petshop_slug($code)]);

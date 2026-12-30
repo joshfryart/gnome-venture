@@ -2229,3 +2229,12 @@ body.dock-on .dockroot.dk-small .dk-pc .dk-chip { white-space: nowrap; padding: 
   .dockroot.dk-port .dk-stab:not(.dk-sx) { flex: 1 1 auto; justify-content: center; padding: 0 6px; white-space: normal; text-align: center; }
 }
 @media (prefers-reduced-motion: reduce) { .dockroot.dk-port .dockslip .dk-tray { animation: none; } }
+
+/* rework: Here beside the side rail. The picture leaves at least 160 px for the villagers, one under the other, names wrap. */
+@media (orientation: landscape) and (max-height: 520px) {
+  body.dock-on.dock-side .hubscene:has(> .hubstreet) > .hubstage { width: min(calc(var(--hereimg, var(--imgh, 300px)) * 1.769), calc(100vw - var(--rail-l, 0px) - 200px)); }
+  body.dock-on.dock-side .hubscene > .hubstreet,
+  body.dock-on.dock-side .hubscene > .hubstreet:not(:has(> li + li)) { grid-template-columns: minmax(0, 1fr); justify-self: stretch; }
+  body.dock-on.dock-side .hubstreet .hubst .stn { min-width: 0; overflow-wrap: anywhere; }
+}
+.sartcard .jobp-pips i.on { background: #7cc46a; }   /* the done steps of the state card: --brand is as dark as the card itself */
