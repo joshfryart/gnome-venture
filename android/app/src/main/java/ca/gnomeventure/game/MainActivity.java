@@ -313,29 +313,33 @@ public class MainActivity extends Activity {
 
     private void tell(String title, String text) { show(new AlertDialog.Builder(this).setTitle(title).setMessage(text).setPositiveButton("OK", null)); }
 
+    private static final String MOVE = "Bring my garden from gnomeventure.ca";
+
     private void firstScreen() {
         say("");
-        String[] a = {"Plant a new garden", "Bring my garden from gnomeventure.ca", "Open a backup"};
-        String title = server.cutOff ? "That was cut off. Nothing is lost, please try again." : "Welcome to Gnome Venture";
+        List<String> a = new ArrayList<>(Arrays.asList("Plant a new garden", "Open a backup"));
+        if (BuildConfig.WEBSITE_MOVE) a.add(1, MOVE);
+        String title = server.cutOff ? "That was cut off. Nothing is lost, please try again." : "Welcome to " + getString(R.string.app_name);
         server.cutOff = false;
-        show(new AlertDialog.Builder(this).setTitle(title).setCancelable(false).setItems(a, (d, w) -> {
+        show(new AlertDialog.Builder(this).setTitle(title).setCancelable(false).setItems(a.toArray(new String[0]), (d, w) -> {
             if (w == 0) job("Planting the garden", () -> { saves.fresh(this::say); server.start(this::say); enter(); });
-            else if (w == 1) liveSteps();
+            else if (MOVE.equals(a.get(w))) liveSteps();
             else pick(open(), RESTORE);
         }));
     }
 
     private void menu() {
-        List<String> a = new ArrayList<>(Arrays.asList("Save a backup", "Open a backup", "Earlier saves on this phone", "Bring my garden from gnomeventure.ca", getString(R.string.speed)));
+        List<String> a = new ArrayList<>(Arrays.asList("Save a backup", "Open a backup", "Earlier saves on this phone", getString(R.string.speed)));
+        if (BuildConfig.WEBSITE_MOVE) a.add(3, MOVE);
         if (Updates.on()) a.add("Check for an update");
-        show(new AlertDialog.Builder(this).setTitle("Gnome Venture " + BuildConfig.VERSION_NAME).setNegativeButton("Close", null).setItems(a.toArray(new String[0]), (d, w) -> {
+        show(new AlertDialog.Builder(this).setTitle(getString(R.string.app_name) + " " + BuildConfig.VERSION_NAME).setNegativeButton("Close", null).setItems(a.toArray(new String[0]), (d, w) -> {
             if (w == 0) {
                 String day = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new Date());
-                pick(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/zip").putExtra(Intent.EXTRA_TITLE, "Gnome Venture backup " + day + ".zip"), BACKUP);
+                pick(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/zip").putExtra(Intent.EXTRA_TITLE, getString(R.string.app_name) + " backup " + day + ".zip"), BACKUP);
             } else if (w == 1) pick(open(), RESTORE);
             else if (w == 2) earlier();
-            else if (w == 3) liveSteps();
-            else if (w == 4) speedReport();
+            else if (MOVE.equals(a.get(w))) liveSteps();
+            else if (a.get(w).equals(getString(R.string.speed))) speedReport();
             else lookForUpdate(true);
         }));
     }

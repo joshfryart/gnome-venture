@@ -42,6 +42,7 @@ try {
     }
     if ($db->query('PRAGMA integrity_check')->fetchColumn() !== 'ok') throw new RuntimeException('That save is damaged.');
     if ($db->query("SELECT COUNT(*) FROM sqlite_master WHERE type IN ('trigger', 'view')")->fetchColumn()) throw new RuntimeException('That save holds things the game never makes.');
+    if (is_file($gvRoot . '/includes/world5.php') && $db->query("SELECT value FROM settings WHERE name = 'world5_done'")->fetchColumn() !== '1') throw new RuntimeException('That garden is from the Gnome Venture app. This app has a world of its own.');
     $r = who($db, $gvRoot);
     if (version_compare($r['version'], $r['app'], '>')) throw new RuntimeException('That save is from version ' . $r['version'] . ', newer than this app (' . $r['app'] . '). Update the app first.');
     out($r);
