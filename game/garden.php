@@ -50,19 +50,22 @@ if (is_post()) {
     } elseif ($do === 'pantry_buy') {   // v0.9.8: the Pantry, a Kitchen add-on
         [$ok, $msg] = pantry_buy($u, active_plot_id($uid));
         flash($msg, $ok ? 'ok' : 'err');
-        redirect('garden.php?bld=kitchen#b-kitchen');
+        redirect($picBack('kitchen', 'garden.php?bld=kitchen#b-kitchen'));
     } elseif ($do === 'collect_all') {   // v0.7.99
         [$ok, $msg] = collect_all_buildings($u, active_plot_id($uid));
         flash($msg, $ok ? 'ok' : 'err');
     } elseif ($do === 'add_scraps') {   // v0.9.4: Food Scraps from the satchel onto the compost heap
         [$ok, $msg] = add_food_scraps($u, active_plot_id($uid), 'all');
         flash($msg, $ok ? 'ok' : 'err');
+        if ($fromPic) redirect($picBack('compost_bin', $back));
     } elseif ($do === 'add_parts') {   // 2.7.58: creature parts onto the heap (the excess banks); Plate parts go to Shell Meal
         [$ok, $msg] = add_parts_to_heap($u, active_plot_id($uid), heap_parts_held($uid));
         flash($msg, $ok ? 'ok' : 'err');
+        if ($fromPic) redirect($picBack('compost_bin', $back));
     } elseif ($do === 'heap_out') {   // v0.9.4: what the heap makes
         [$ok, $msg] = set_heap_output($u, active_plot_id($uid), (string)($_POST['out'] ?? ''));
         flash($msg, $ok ? 'ok' : 'err');
+        if ($fromPic) redirect($picBack('compost_bin', $back));
     } elseif (in_array($do, ['skin_buy', 'skin_use'], true)) {   // v0.9.7: building looks
         $bk = (string)($_POST['building'] ?? '');
         [$ok, $msg] = $do === 'skin_buy' ? skin_buy($u, active_plot_id($uid), $bk, (string)($_POST['skin'] ?? ''))
@@ -245,12 +248,12 @@ if (!$plot) {   // no garden yet (e.g. the welcome flow was skipped in Admin): s
     redirect('welcome.php');
 }
 critter_ready_map((int)$plot['id']); critter_flush_news();   // v1.0.0: bring the animals up to date (a tadpole may have grown up) before the page starts
-// The rework: one full-screen scene. The old pages stay for a building's extras (?bld=, ?t=bld&bld=), the animals (?t=an) the crew (?t=help) is a drawer of the scene.
-if (rw_on() && setting('garden5_on') === '1' && !isset($_GET['bld']) && !isset($_GET['an']) && !($_GET['t'] ?? '') !== 'an') {
+// The rework: one full-screen scene. A building (?bld=, ?o=) is a card in it, the crew (?t=help) a drawer; ?an= still opens the old page of the animals.
+if (rw_on() && setting('garden5_on') === '1' && !isset($_GET['an'])) {
     require_once __DIR__ . '/includes/gyard.php';
     require_once __DIR__ . '/includes/garden_scene.php';
     rw_load_modules();
-    g5_page($u, (string)($_GET['o'] ?? ''), isset($_GET['build']) || ($_GET['t'] ?? '') === 'bld', ($_GET['t'] ?? '') === 'help');
+    g5_page($u, (string)($_GET['o'] ?? $_GET['bld'] ?? ''), isset($_GET['build']) || (($_GET['t'] ?? '') === 'bld' && !isset($_GET['bld'])), ($_GET['t'] ?? '') === 'help');
     exit;
 }
 $known = known_plants($u);

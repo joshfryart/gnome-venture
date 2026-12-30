@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 // The garden scene (rework): POST only, field csrf, always JSON in the shape of g5_reply() in includes/garden5.php.
-// do = state | tend (tool, sq[], item_id) | round (replant 0, same or turn) | clear (sq[]) | place (kind, ref, x, y, rot, shape) | move, away (obj, x, y, rot) | undo | crew (role, pal) | friend (give: Food Scraps, or Percy's seed item)
+// do = state | tend (tool, sq[], item_id) | round (replant 0, same or turn) | clear (sq[]) | place (kind, ref, x, y, rot, shape) | move, away (obj, x, y, rot) | undo | crew (role, pal) | friend (give: Food Scraps, or Percy's seed item) | cellar (sq[], and cellar_id to bring a plant back)
 require __DIR__ . '/includes/bootstrap.php';
 require_once __DIR__ . '/includes/gardens.php';
 g5_boot();
@@ -39,6 +39,7 @@ try {
         'move' => g5_move($uid, $obj, $int('x'), $int('y'), $int('rot')),
         'away' => g5_away($uid, $obj),
         'undo' => g5_undo($uid),
+        'cellar' => g5_cellar($uid, $sq[0] ?? '', $int('cellar_id')),
         'crew' => g5_crew($uid, $str('role'), $str('pal')),
         'friend' => g5_meet($uid, max(0, $int('give'))),
         default => g5_refuse($uid, 'That is not something the garden knows.'),

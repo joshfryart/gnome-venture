@@ -185,13 +185,19 @@ const BUILDING_NOW = [
 const BUILDING_WORDS5 = [
     'rain_barrel' => ['Beds in its plot stay wet for 3 sleeps.', 'Every bed in its plot stays wet for 3 sleeps.', 'Every bed in its plot stays wet for 4 sleeps.', 'Every bed in its plot stays wet for 5 sleeps.'],
     'tool_shed' => ['Craft tools. Clearing rubble takes less energy.', 'Craft tools here. Clearing two beds takes 1 energy less, and the first mend each day is free.', 'Clearing two beds takes no energy, and tools used here wear 15% slower.', 'As level 2, tools wear 30% slower, and you get 2 free mends a day.'],
-    'compost_bin' => ['Turns scraps into Plain Compost.', 'Makes 1 Plain Compost a day (holds 5). Harvests and dug-up plants add scraps; every 8 scraps make another.'],
+    'kitchen' => ['Cook snacks and meals in pots.', 'Cook snacks and meals here. You have 2 pots, so a quick snack and a slow meal can cook together.'],
+    'tailor' => ['Garments for your gnome, cut and re-cut.', 'Cut garments here and sew linings into them.', 'Linings take 8% better, and a re-cut costs no Thread.', 'Linings take 8% better again, and the first craft each day costs no energy.'],
+    'compost_bin' => ['Turns scraps into Plain Compost.', 'Makes 1 Plain Compost a day (holds 5). Harvests and dug-up plants add scraps; every 8 scraps make another.',
+        'The heap needs only 6 scraps for a Plain Compost, or you have it make Leaf Mould (12) or Worm Castings (20).', 'As level 2, and the heap can make Rich Loam (40 scraps).'],
     'beehive' => ['Good neighbours reach the corners, and daily honey.', 'Beds within 2 cells share their good neighbours at the corners too. Bees make 1 Garden Honey a day (holds 5).', 'Reaches 3 cells. Bees make 1 Garden Honey a day (holds 10).', 'Reaches 4 cells. Bees make 1 Garden Honey (holds 10) and 1 Beeswax a day.'],
     'greenhouse' => ['No crop is out of season in its plot.', 'No crop is out of season in its plot.', 'No crop is out of season in its plot, and slow crops (4 sleeps or more) take 1 sleep less.', 'As level 2, and plants that stay live 10 days longer.'],
-    'root_cellar' => ['Safe storage for up to 5 plants that stay.', 'Keeps up to 5 plants that stay while you need their beds. Dig one up into the cellar and replant it later, just as grown.'],
+    'root_cellar' => ['Safe storage for up to 5 plants that stay.', 'Keeps up to 5 plants that stay while you need their beds. Dig one up into the cellar and replant it later, just as grown.',
+        'Keeps up to 10 plants that stay, each just as grown as it was.', 'Keeps up to 15 plants that stay, and storing one is free.'],
     'ladybird_lodge' => ['Ladybirds keep pests off nearby beds.', 'Two homes for ladybirds. With one living there, no pests come within 2 cells. Pleased ladybirds leave a Ladybird Charm now and then.'],
     'frog_pond' => ['Frogs keep pests off nearby beds.', 'Two homes for frogs and tadpoles. With one living there, no pests come within 3 cells. Frogs lay Frogspawn, which hatches into tadpoles.'],
-    'butterfly_bush' => ['Butterflies: more flowers nearby, Wing Scales.', 'Homes for butterflies. With one living there, flowers within 2 cells give 1 more.'],
+    'butterfly_bush' => ['Butterflies: more flowers nearby, Wing Scales.', 'Two homes for butterflies. With one living there, flowers within 2 cells give 1 more.',
+        'Three homes for butterflies, and Wing Scales come 15% faster.', 'Four homes for butterflies, and Wing Scales come 30% faster.'],
+    'tortoise_run' => ['A slow tortoise that sheds scutes.', 'One home for a tortoise. It grazes lettuce, spinach, kale or cabbage and sheds a Tortoise Scute very slowly.'],
 ];
 
 /** The words for a building: 'short' (one line) or 'now' (what it does at $lvl). */
@@ -201,6 +207,12 @@ function building_words(string $key, string $what = 'short', int $lvl = 1): stri
     return $new ?? ($what === 'short' ? BUILDING_SHORT[$key] ?? '' : BUILDING_NOW[$key][$lvl] ?? BUILDINGS[$key][4] ?? '');
 }
 
+/** What a building gains at level $lvl, '' when there is no such level. */
+function building_next(string $key, int $lvl): string
+{
+    if (!isset(BUILDING_UPGRADES[$key][$lvl])) return '';
+    return g5_on() ? building_words($key, 'now', $lvl) : BUILDING_UPGRADES[$key][$lvl];
+}
 
 /** The level of a building in a garden (0 = not built). */
 function building_level(int $plotId, string $b): int

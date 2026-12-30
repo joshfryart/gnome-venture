@@ -45,13 +45,13 @@ function g5_crop_info(array $p): array
     for ($n = 1; $n <= 4; $n++) $art[] = url(crop_art($slug, $n) ?: 'assets/img/ph/stage-vegetable-' . $n . '.png');
     $own = ph_path($slug);
     $tree = in_array((string)$p['kind'], ['tree', 'nut', 'cover'], true);
-    return ['name' => (string)$p['name'], 'art' => $art, 'own' => $own !== '' ? url($own) : $art[3], 'tree' => $tree ? 1 : 0];
+    return ['name' => (string)$p['name'], 'art' => $art, 'own' => $own !== '' ? url($own) : $art[3], 'tree' => $tree ? 1 : 0, 'stays' => (int)$p['perennial'] && $p['kind'] !== 'cover' ? 1 : 0];
 }
 
 /** Every crop and seed the page may have to draw: ['crops' => [slug => info], 'seeds' => [itemId => info]]. */
 function g5_catalogue(array $st): array
 {
-    $grown = array_filter(array_unique(array_column($st['tiles'], 'crop')));
+    $grown = array_filter(array_unique([...array_column($st['tiles'], 'crop'), ...array_column($st['cellar']['in'] ?? [], 'crop')]));
     $season = hollow_season();
     $crops = $seeds = [];
     foreach (q('SELECT p.*, i.base_price AS seed_price FROM plants p LEFT JOIN items i ON i.id = p.seed_item_id')->fetchAll() as $p) {
@@ -65,7 +65,7 @@ function g5_catalogue(array $st): array
         $min = (int)$p['grow_minutes'];
         $in = trim((string)$p['seasons']) === '' || in_array($season, array_map('trim', explode(',', (string)$p['seasons'])), true);
         $seeds[$sid] = ['crop' => $slug, 'sleeps' => ($c5['sleeps'] ?? ($min <= 20 ? 1 : ($min <= 45 ? 2 : ($min <= 90 ? 3 : ($min <= 180 ? 4 : 6))))) + ($in ? 0 : 1),
-            'in' => $in ? 1 : 0, 'fam' => (string)($c5['family'] ?? ''), 'price' => (int)$p['seed_price']];
+            'in' => $in ? 1 : 0, 'fam' => g5_crop($p)['family'], 'home' => (string)($c5['home'] ?? '')];
     }
     return ['crops' => $crops, 'seeds' => $seeds];
 }

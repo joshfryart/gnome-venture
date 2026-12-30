@@ -71,9 +71,9 @@ function gyard_body(array $u, array $plot, array $built, string $key, int $ready
 {
     [$name, , $needLv, $cost, $desc] = BUILDINGS[$key];
     $post = csrf_field() . '<input type="hidden" name="t" value="pic"><input type="hidden" name="building" value="' . e($key) . '">';
-    $more = '<a class="btn alt gymore" href="' . e(url('garden.php?t=bld&bld=' . $key . '#b-' . $key)) . '" title="More options: details, skins and extras">More</a>';
+    $more = g5_on() ? '' : '<a class="btn alt gymore" href="' . e(url('garden.php?t=bld&bld=' . $key . '#b-' . $key)) . '" title="More options: details, skins and extras">More</a>';
     if (!isset($built[$key])) {
-        $up2 = BUILDING_UPGRADES[$key][2] ?? '';
+        $up2 = building_next($key, 2);
         $h = '<div class="gybd"><p class="gynow">' . e(building_words($key) ?: $desc) . '</p>';
         if ((int)$plot['garden_level'] >= $needLv) {
             $h .= '<p class="gystrip">' . ($up2 !== '' ? 'Next: ' . e($up2) : 'Costs ' . money($cost) . '.') . '</p>'
@@ -85,7 +85,7 @@ function gyard_body(array $u, array $plot, array $built, string $key, int $ready
         return $h;
     }
     $lvl = max(1, (int)$built[$key]['level']);
-    $next = BUILDING_UPGRADES[$key][$lvl + 1] ?? null;
+    $next = building_next($key, $lvl + 1) ?: null;
     $acts = '';
     if ($ready > 0) $acts .= '<form method="post"><input type="hidden" name="do" value="collect">' . $post . '<button class="btn">Collect ' . $ready . '</button></form>';
     $strip = '';
@@ -101,6 +101,7 @@ function gyard_body(array $u, array $plot, array $built, string $key, int $ready
     } else {
         $strip = 'Fully upgraded. Nothing more to unlock here.';
     }
+    if (g5_on()) $acts = gyard_uses($u, $plot, $built[$key], $key, $post) . $acts;
     if ($ready > 0) $strip = '<i>!</i>' . e(GYARD_READY[$key] ?? ($ready . ' waiting.'));
     if (critter_is_home($key)) {
         $pid = (int)$plot['id'];
@@ -130,7 +131,7 @@ function gyard_body(array $u, array $plot, array $built, string $key, int $ready
             $spawn = (int)q_val("SELECT ui.qty FROM user_items ui JOIN items i ON i.id = ui.item_id WHERE ui.user_id = ? AND i.slug = 'frogspawn'", [(int)$u['id']]);
             if ($spawn > 0) $acts .= '<form method="post"><input type="hidden" name="do" value="critter_hatch">' . $post . '<button class="btn alt">🫧 Hatch (' . $spawn . ')</button></form>';
         }
-        $hint = count($list) . ' of ' . $homes . ' homes. ' . ($main['quirk'] ?? '');
+        $hint = (g5_on() && !$list ? 'Nobody lives here yet. ' : count($list) . ' of ' . $homes . ' homes. ') . ($main['quirk'] ?? '');
         $welcome = '';
         if ($main && count($list) < $homes && $key !== 'snail_jar') {
             $welcome = '<form method="post" class="gywelcome"><input type="hidden" name="do" value="critter_welcome">' . $post
@@ -142,6 +143,34 @@ function gyard_body(array $u, array $plot, array $built, string $key, int $ready
             . $welcome . '<div class="gyacts">' . $acts . $more . '</div></div>';
     }
     return '<div class="gybd"><p class="gynow">' . e(building_words($key, 'now', $lvl) ?: $desc) . '</p><p class="gystrip' . ($ready > 0 ? ' alert' : '') . '">' . $strip . '</p><div class="gyacts">' . $acts . $more . '</div></div>';
+}
+
+/** What a building of the reworked garden is there to be used for: its buttons, before Collect and the next level. */
+function gyard_uses(array $u, array $plot, array $row, string $key, string $post): string
+{
+    $go = fn(string $to, string $label): string => '<a class="btn" href="' . e($to) . '">' . $label . '</a>';
+    $do = fn(string $what, string $label, string $more = '', string $ask = ''): string => '<form method="post"' . ($ask !== '' ? ' data-confirm="' . e($ask) . '"' : '') . '><input type="hidden" name="do" value="' . $what . '">' . $post . $more . '<button class="btn alt">' . $label . '</button></form>';
+    if ($key === 'tool_shed') return $go(craft_url('tools'), 'Make tools');
+    if ($key === 'tailor') return $go(url('tailor.php'), 'To the cutting table');
+    if ($key === 'kitchen') {
+        if (!empty($row['pantry'])) return $go(craft_url('cooking'), 'Cook') . $go(craft_url('pantry'), 'Pantry');
+        [$cost, $mats] = pantry_cost();
+        return $go(craft_url('cooking'), 'Cook') . $do('pantry_buy', 'Add a Pantry · ' . number_format($cost), '', 'Add a Pantry for ' . number_format($cost) . ' Petals' . ($mats ? ' and ' . upgrade_mats_text($mats) : '') . '? Its jars keep jam, pickles and cordial.');
+    }
+    if ($key === 'root_cellar') {
+        $in = array_column(cellar_plants((int)$plot['id']), 'name');
+        return '<p class="gyuse"><b>' . count($in) . ' of ' . cellar_slots((int)$plot['id']) . ' inside' . ($in ? ':</b> ' . e(implode(', ', $in)) . '. Plant them from the seed drawer.' : '.</b> Tap a tree or bush in its bed, then More, to bring it here.') . '</p>';
+    }
+    if ($key !== 'compost_bin') return '';
+    $lvl = max(1, (int)$row['level']);
+    $out = heap_output($row);
+    $need = heap_need($lvl, $out);
+    $h = '<p class="gyuse"><b>' . e(HEAP_OUTPUTS[$out][0]) . ':</b> ' . ((int)$row['scraps'] % $need) . ' of ' . $need . ' scraps towards the next.</p>';
+    if ($lvl >= 2) foreach (HEAP_OUTPUTS as $slug => [$name, $min]) if ($slug !== $out && $lvl >= $min) $h .= $do('heap_out', 'Make ' . e($name), '<input type="hidden" name="out" value="' . $slug . '">');
+    $scraps = (int)q_val("SELECT ui.qty FROM user_items ui JOIN items i ON i.id = ui.item_id WHERE ui.user_id = ? AND i.slug = 'food-scrap'", [(int)$u['id']]);
+    if ($scraps > 0) $h .= $do('add_scraps', 'Add scraps · ' . $scraps);
+    if ($parts = array_sum(heap_parts_held((int)$u['id']))) $h .= $do('add_parts', 'Add parts · ' . $parts, '', 'Put all your hides, wings, silk and ooze on the heap?');
+    return $h;
 }
 
 /**
