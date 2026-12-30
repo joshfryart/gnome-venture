@@ -316,7 +316,10 @@ function rwh_mend_opens__place_unlocks(array $lines, int $uid, array $loc, strin
     }
     if ($key === 'stage:4') {
         $power = array_filter(place_event_rows($p['code'], 'lamp'), fn(array $r): bool => in_array($r[0], ['road', 'power'], true));
-        return array_values(array_map(fn(array $r): string => place_text($r[2], $loc, $p['code']), $power));
+        return array_values(array_map(function (array $r) use ($loc, $p): string {   // half a sentence each, they stand after "Opens"
+            $t = place_text($r[2], $loc, $p['code']);
+            return $r[0] === 'road' ? (preg_match('/The road to (.+) is open/', $t, $m) ? 'the road to ' . $m[1] : 'every road') : lcfirst(rtrim($t, '.'));
+        }, $power));
     }
     $next = place_next_crop($uid, $p['code'], $key);
     $name = $next === '' ? '' : strtolower(seed_ladder_plants()['item'][seed_ladder_plants()['slug'][$next]]['name']);

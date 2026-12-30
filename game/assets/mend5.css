@@ -84,3 +84,7 @@ html:has(.mnow), body:has(.mnow) { overflow: hidden; overscroll-behavior: none; 
 }
 /* sideways the strip was cut off under the picture; the Now card and the map hold the trip */
 @media (orientation: landscape) { body:has(.mstep, .mbtn) .destresume { display: none; } }
+/* a mended wonder, haven or delve opened from its picture: on the popup's own paper, the picture small beside the choices */
+.hubpop .lmpanel:is(.lm-wonder, .lm-haven, .lm-delve) { background: none; border: 0; box-shadow: none; padding: 0; }
+.hubpop .lmpanel .wonderintro { margin: 0 0 8px; font-style: normal; text-align: left; }
+.hubpop .lmpanel > p { text-align: left; margin: 0 0 6px; }

@@ -846,7 +846,7 @@ function landmark_panel(array $u, array $node, string $back = ''): string   // $
     if (in_array($lm['kind'], ['haven', 'wonder', 'delve'], true)) {
         require_once __DIR__ . '/rebuild.php';
         if (landmark_rebuilt_by($lm, $uid)) {   // v0.7.88: you made it safe: the plaque and your own extras
-            $h .= '<p class="restored">' . e(restored_line($lm)) . ' ' . ['haven' => 'Its fire is warmer and its pantry fuller.', 'wonder' => 'It gives up its secrets a little more easily.', 'delve' => 'Its chest holds more.'][$lm['kind']] . '</p>';
+            if (!rw_on()) $h .= '<p class="restored">' . e(restored_line($lm)) . ' ' . ['haven' => 'Its fire is warmer and its pantry fuller.', 'wonder' => 'It gives up its secrets a little more easily.', 'delve' => 'Its chest holds more.'][$lm['kind']] . '</p>';
         } elseif (!empty($lm['ruined'])) {   // v0.7.88: ruins are per gnome: closed for you until you make it safe
             if ($note = landmark_safe_note($lm)) $h .= '<p class="help">' . e($note) . '</p>';
             if ($mine = q_one('SELECT id, stage, plan, prog, prog_day FROM landmark_repairs WHERE user_id = ? AND landmark_id = ? AND done_at IS NULL AND dropped_at IS NULL', [$uid, $id])) {   // v0.7.77 your own repair here
@@ -890,14 +890,15 @@ function landmark_panel(array $u, array $node, string $back = ''): string   // $
         case 'wonder':
             $done = landmark_done_today($uid, $id, 'wonder');
             [, $mood] = wonder_mood($lm);   // v1.9.4: its own intro and today's mood
-            $h .= '<h3>✨ ' . e($lm['name']) . '</h3>' . (($wi = wonder_text($lm, 'intro')) !== '' ? '<p class="wonderintro">' . e($wi) . '</p>' : '')
+            if (rw_on()) $h .= '<p class="wonderintro">' . (landmark_rebuilt_by($lm, $uid) ? 'It stands again, and it still has a secret or two.' : e(wonder_text($lm, 'intro'))) . ($mood !== '' ? ' ' . e($mood) : '') . '</p>';
+            else $h .= '<h3>✨ ' . e($lm['name']) . '</h3>' . (($wi = wonder_text($lm, 'intro')) !== '' ? '<p class="wonderintro">' . e($wi) . '</p>' : '')
                 . ($mood !== '' ? '<p class="help wondermood">' . e($mood) . '</p>' : '')
                 . '<p>How will you investigate? <small class="muted">d20 + the stat must reach the number.</small></p>';
             foreach (wonder_approaches($lm, $uid) as $stat => [$icon, $label, $dc]) {
                 $mod = eff_mod($u, $stat);
                 $chance = max(5, min(100, (21 - ($dc - $mod)) * 5));
                 // v1.4.8: one compact row per approach, like the problems on the road (label + stat line, chance badge)
-                $h .= $form('wonder', '<span class="optl">' . $icon . ' ' . e($label) . '<small>' . e(GNOME_STATS[$stat][0]) . ' ' . ($mod >= 0 ? '+' : '') . $mod . ' vs ' . $dc . '</small></span>'
+                $h .= $form('wonder', '<span class="optl">' . $icon . ' ' . e($label) . '<small>' . e(GNOME_STATS[$stat][0]) . ' ' . ($mod >= 0 ? '+' : '') . $mod . (rw_on() ? '' : ' vs ' . $dc) . '</small></span>'
                     . '<b class="optpct' . ($chance >= 60 ? ' good' : ($chance < 35 ? ' poor' : '')) . '">' . $chance . '%</b>',
                     '<input type="hidden" name="stat" value="' . e($stat) . '">', $done, 'btn alt optbtn', 'option');
             }

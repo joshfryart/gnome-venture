@@ -1309,7 +1309,7 @@ function mend_great_act(array $u, array $loc, string $code, string $act, int $op
         if ($done >= $days) throw new UserError('The work is done. The jar still needs ' . money($price - $jar) . '.');
         $u = mend_block($u, $code);
         q('UPDATE landmark_repairs SET prog = ? WHERE id = ?', [++$done, (int)$r['id']]);
-        $msg = '🔨 ' . $def['name'] . ': ' . $done . ' of ' . $days . ' blocks done.';
+        $msg = '🔨 ' . $def['name'] . ': ' . $done . ' of ' . $days . ' goes done.';
         if ($done < $days || $jar < $price) return mend_result([$msg . ($done >= $days ? ' The jar still needs ' . money($price - $jar) . '.' : '')]);
     } elseif ($act === 'bring' && !$days) {
         $pick = mend_pick_great($u, $def);
