@@ -32,6 +32,7 @@ main.paper > :last-child { margin-bottom: 0; }
 /* ---- the wooden header row ----
    A row of tabs lies on a wooden band; a name on its own is the band. */
 main.paper { position: relative; isolation: isolate; }
+main.paper:has(.t5, .st5-pro, .tea-jm) { isolation: auto; }   /* a full-screen scene inside the page lies over the dock */
 main.paper:has(> nav.tabs, > .homepage > .hstabs)::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: 59px; background: var(--plank); box-shadow: inset 0 -3px 0 #4a2c18, inset 0 2px 0 #b07c4e; }
 main.paper > nav.tabs:first-of-type { margin-top: 0; }
 main.paper > nav.tabs:first-of-type { margin-bottom: 11px !important; } main.paper > .homepage > .hstabs + * { margin-top: 11px; }
