@@ -939,8 +939,7 @@
       + '<div><h4>About</h4>' + (f.text ? '<p>' + esc(f.text) + '</p>' : '') + (f.book ? srow({ icon: '📖', title: 'Almanac page', href: f.book }) : '') + '</div></div>';
   }
   function sheetTabs() {
-    var t = [['now', 'Now'], ['rail', 'Pots, boosts, tasks'], ['more', 'More']];
-    if (SIDE) t.splice(2, 0, ['msgs', 'Messages']);   // the rail has no bell: the list lives here
+    var t = SIDE ? [['now', 'Now'], ['rail', 'On the go'], ['msgs', 'What happened'], ['more', 'Settings']] : [['now', 'Now'], ['rail', 'Pots, boosts, tasks'], ['more', 'More']];   // the rail has no bell: the list lives here
     if (D.foe) t.unshift(['foe', 'Creature']);
     return t;
   }

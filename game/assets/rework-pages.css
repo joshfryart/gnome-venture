@@ -146,7 +146,7 @@ main:has(> .tday) :is(.gcard__label, .pchip, .mtabs__badge) { font-size: 12px; }
 @media (orientation: landscape) and (max-width: 800px) { .day-rest:has(.small + .small) { gap: 4px; } .day-rest:has(.small + .small) .btn:not(.small) { font-size: 12px; padding: 4px 3px; flex: 1 1 auto; } .day-rest:has(.small + .small) .btn.small { flex-basis: 40px; } }
 /* today's lost letter: the stone lies on the picture of the place, not under the fold (letters_box() through the here_extra hook) */
 .heremend .hm-left { position: relative; }
-.heremend .hm-more .letter-find { position: absolute; left: 10px; top: 10px; z-index: 5; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.heremend .hm-more .letter-find { position: absolute; right: 10px; bottom: 10px; z-index: 5; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
 .heremend .hm-more .letter-find > p { display: none; }
 .heremend .hm-more .letter-find .btn { min-height: 44px; padding: 0 12px; font-size: 14px; }
 .heremend .hm-more .letter-find .btn::before { content: "📬"; margin-right: 6px; }

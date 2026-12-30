@@ -159,7 +159,7 @@ function mend_now_html(array $u): string
     $rest = array_values(array_filter($rows, fn(array $r): bool => !$first || $r['loc']['id'] !== $first['loc']['id']));
     $h = '<div class="heremend mnow"><h1 class="vh">Mending now</h1>';
     $h .= $first ? mend_now_first($u, $first, $here) : '<section class="mnow-here"><p class="mnow-all">Every place you know is mended. Put your feet up.</p></section>';
-    $h .= '<div class="mnow-side">' . mend_ring_row($uid, $code) . '<ul class="mnow-list">' . mend_now_road($uid) . implode('', array_map(fn(array $r): string => mend_now_row($u, $r), $rest)) . mend_now_whole($u, $code) . '</ul>'
+    $h .= '<div class="mnow-side">' . mend_ring_row($uid, $first ? $first['p']['code'] : $code) . '<ul class="mnow-list">' . mend_now_road($uid) . implode('', array_map(fn(array $r): string => mend_now_row($u, $r), $rest)) . mend_now_whole($u, $code) . '</ul>'
         . ($first && $first['p']['kind'] === 'great' ? '' : mend_now_great($u, $code)) . mend_now_tiles($u) . '</div>';
     return $h . '</div>';
 }

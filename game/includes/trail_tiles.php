@@ -1018,9 +1018,10 @@ function trail5_acts_html(array $u, array $exp, array $sc, array $marks): string
         $o .= '<a class="btn" data-pop="hubpop-tgather" href="' . e(url('adventure.php?g=1')) . '"><i>🧺</i>Gather</a>';
         if ($marks) $o .= '<a class="btn trailsights" data-pop="hubpop-tsights" href="' . e(url('adventure.php?sg=1')) . '"><i>🔎</i>Look<b class="n">' . count($marks) . '</b></a>';
         if (trail_fish_here($sc)) $o .= $form('gather', '🎣', 'Fish', '<input type="hidden" name="tool" value="rod">', 'trailfish');
-        if (on_road((int)$exp['from_id'])) $o .= '<a class="btn" data-pop="hubpop-twander" href="' . e(url('adventure.php?w=1')) . '"><i>🌿</i>Wander</a>';
+        $new = rw_on() && (int)$u['level'] < 5;   // a new gnome has four things to choose from
+        if (!$new && on_road((int)$exp['from_id'])) $o .= '<a class="btn" data-pop="hubpop-twander" href="' . e(url('adventure.php?w=1')) . '"><i>🌿</i>Wander</a>';
         $now = (string)($sc['st']['stance'] ?? '');
-        foreach (['sneak' => ['🤫', 'Sneak'], 'hunt' => ['🏹', 'Hunt']] as $k => [$ic, $lab])
+        foreach ($new ? [] : ['sneak' => ['🤫', 'Sneak'], 'hunt' => ['🏹', 'Hunt']] as $k => [$ic, $lab])
             $o .= $form('trail_stance', $ic, $lab, '<input type="hidden" name="mode" value="' . $k . '">', $now === $k ? 'stanceon' : '', ' aria-pressed="' . ($now === $k ? 'true' : 'false') . '" title="' . ($k === 'sneak' ? 'Meet fewer creatures' : 'Meet more creatures') . '"');
         if ((int)$sc['st']['sec'] > 0 && $sc['x'] === (int)$sc['map']['entry'][0] && $sc['y'] === (int)$sc['map']['entry'][1]) $o .= $form('trail_prev', '👈', 'Last bend');
     }

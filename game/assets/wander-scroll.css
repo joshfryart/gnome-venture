@@ -186,7 +186,7 @@ body[data-area] main .wscroll h1.ws-ttl, main .wscroll h1.ws-ttl, main .wscroll 
 .wscroll .ws-tick { width: 14px; height: 14px; vertical-align: -2px; }
 .wscroll .ws-allf { color: #2f6b3a; font-weight: 700; }
 /* the Latest slip and the gold card of the place found */
-.wscroll .ws-slip { order: 5; z-index: 6; background: #f3e6c4; border: 1px solid #7a4a1f; padding: 3px 6px; box-shadow: 2px 2px 0 rgba(58,28,8,.35); font: italic 12px/15px Georgia, "Times New Roman", serif; color: var(--mapink, #4a2a12); }
+.wscroll .ws-slip { order: 5; z-index: 6; background: #f3e6c4; border: 1px solid #7a4a1f; padding: 3px 6px; box-shadow: 2px 2px 0 rgba(58,28,8,.35); font: italic 13px/16px Georgia, "Times New Roman", serif; color: var(--mapink, #4a2a12); }
 .wscroll .ws-slip b { color: #7a2a12; }
 .wscroll .ws-slip img { width: 14px; height: 14px; vertical-align: -2px; margin-right: 2px; }
 .wscroll .ws-warn { display: block; font-style: normal; font-size: 11px; color: #8a2a10; }
@@ -257,7 +257,7 @@ body[data-area] main .wscroll h1.ws-ttl, main .wscroll h1.ws-ttl, main .wscroll 
     --slw: 158px; --sll: min(calc(50% - 30px), calc(100% - var(--ML) - var(--tw) - var(--slw) - 14px)); }
   .wscroll .ws-head { position: absolute; z-index: 6; left: calc(var(--ML) + 6px); top: calc(var(--MT) + 9px); max-width: calc(var(--sll) - var(--ML) - 14px); padding: 3px 8px 5px; background: rgba(42,26,16,.94); border: 2px solid var(--line); border-radius: 4px; box-shadow: 2px 3px 0 rgba(20,10,4,.45); }
   .wscroll .ws-chip { background: transparent; }
-  .wscroll .ws-slip { position: absolute; left: var(--sll); top: calc(var(--MT) + 14px); width: var(--slw); overflow: hidden; transform: rotate(-.8deg); font-size: 11.5px; line-height: 14px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; }
+  .wscroll .ws-slip { position: absolute; left: var(--sll); top: calc(var(--MT) + 14px); width: var(--slw); overflow: hidden; transform: rotate(-.8deg); font-size: 13px; line-height: 16px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; }
   .wscroll .ws-card { position: absolute; left: calc(var(--ML) + 4px); top: calc(5px + var(--MT) + var(--mh) - 58px); width: 330px; max-width: calc(50% - var(--ML) - 4px); height: 54px; box-sizing: border-box; }
   .wscroll .ws-rail { grid-template-columns: minmax(0, 170fr) minmax(0, 185fr) minmax(0, 186fr) minmax(0, 186fr) minmax(0, 78fr) minmax(0, 60fr); margin-top: 7px; }
   .wscroll .ws-rail > * { order: 0; }
@@ -299,7 +299,7 @@ body[data-area] main .wscroll h1.ws-ttl, main .wscroll h1.ws-ttl, main .wscroll 
 @media (min-width: 1100px) and (min-height: 700px) {
   .wscroll { --sw: 200px; --mh: 330px; --rw: 48px; --gk: .95; --fh: 64px; --fdx: 210px; --fup: -14px; --gy0: -151px; --tw: 270px; --slw: 200px; }
   .wscroll .ws-gn { transform: scale(1.25); transform-origin: 50% 100%; }
-  .wscroll .ws-slip { top: calc(var(--MT) + 24px); font-size: 12.5px; line-height: 16px; }
+  .wscroll .ws-slip { top: calc(var(--MT) + 24px); font-size: 13px; line-height: 16px; }
   .wscroll .ws-b { min-height: 54px; }
 }
 /* off the path with something in front of you (an event card): the scroll is small, beside the card; no rail, tag or slips */

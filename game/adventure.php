@@ -217,6 +217,7 @@ refresh_energy($u);   // v2.3.94: a GET showed the energy from the last POST ("t
 // Show the last finished expedition's log if there's no active one
 $last = $exp ?: q_one('SELECT * FROM expeditions WHERE user_id = ? ORDER BY id DESC LIMIT 1', [$uid]);
 if (!$last) redirect('world.php');
+if (rw_on() && !$exp && ($last['kind'] ?? 'walk') === 'walk' && $last['status'] === 'done' && empty($_SESSION['pfv_res'])) redirect('here.php');   // Back after a walk: where you are, not "You have arrived" again
 $from = q_one('SELECT * FROM locations WHERE id = ?', [$last['from_id']]);
 $to = q_one('SELECT * FROM locations WHERE id = ?', [$last['to_id']]);
 $scene = exp_scene($last);
@@ -358,7 +359,7 @@ function wander_card_html(array $u, array $exp, array $last, array $log, array $
         [$cls, $ico, $title, $sub] = road_result_parts($lastLine);
         $res = '<div class="wc-res ' . e($cls) . '" aria-live="polite"><span class="wc-ico" aria-hidden="true">' . e($ico) . '</span><span><b>' . e($title) . '</b>' . ($sub !== '' ? '<small>' . e($sub) . '</small>' : '') . '</span></div>';
     } else {
-        $res = '<div class="wc-res"><span>The wild mycelium stretches away from the road…</span></div>';
+        $res = '<div class="wc-res"><span>The long grass stretches away from the road…</span></div>';
     }
     $btn = fn(string $do, string $ico, string $title, string $sub, string $cost, string $cls = '', string $extra = '') =>
         '<form method="post" class="wc-b">' . csrf_field() . '<input type="hidden" name="do" value="' . e($do) . '">' . $extra
@@ -587,7 +588,7 @@ if ($trailPop): ?><dialog class="picker hubpop trailpop<?= $pfAct ? ' pfdlg' : '
     <?php if (fight_scene_on()) echo fight_finale_html($u, $last, null);   // the knock-out plays on the stage first (nothing is shown if the record is gone) ?>
     <h3>💫 Knocked out!</h3><p>You woke up back in <?= e($from['name']) ?>. Nothing was lost except a little energy and pride.</p>
   <?php endif; ?>
-  <p><a class="btn" href="<?= e(url('world.php')) ?>">Look around</a></p>
+  <p><a class="btn" href="<?= e(url(rw_on() ? 'here.php' : 'world.php')) ?>">Look around</a></p>
 
 <?php elseif ($enc && $enc['type'] === 'creature' && pfight_on($u)):
     $c = encounter_creature($enc); fight_prep($enc, $c); ?>

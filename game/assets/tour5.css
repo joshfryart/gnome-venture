@@ -33,6 +33,9 @@ body:has(#w5strip.w5-away) .mc-btns.main, body:has(#w5strip.w5-scene) .mc-btns.m
 .t5-quiet .t5-shade { background: linear-gradient(rgba(20,10,4,.05) 40%, rgba(20,10,4,.6)); }
 .t5-low { position: absolute; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: min(800px, calc(100% - 28px)); display: flex; align-items: center; gap: 14px; box-sizing: border-box;
   padding: 12px 14px; color: #3a2412; background: linear-gradient(#f3d9a4, #dfb873 60%, #cfa05a); border: 3px solid #5c3617; border-radius: 12px; box-shadow: 0 4px 0 #3b210c, 0 10px 26px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.5); animation: t5up .45s .15s ease-out backwards; }
+body.rail-on.dock-side .t5:not(.t5-region) .t5-low { left: calc(50% + 32px); width: min(800px, calc(100% - 92px)); }   /* the rail lies over the left edge */
+.t5-name { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); margin: 0; padding: 6px 22px; border: 3px solid #5c3617; border-radius: 10px; background: #f3d9a4; color: #3a2412; font-size: 24px; line-height: 1.2; white-space: nowrap; box-shadow: 0 4px 0 #3b210c; }
+.t5-region .t5-say p + p { margin-top: 4px; font-style: italic; }
 .t5-who { flex: none; margin: -46px 0 0; width: 92px; text-align: center; }
 .t5-who img { width: 80px; height: 100px; object-fit: contain; image-rendering: pixelated; background: radial-gradient(#ffe9b8, #c98f4a); border: 3px solid #5c3617; border-radius: 10px; box-shadow: 0 3px 0 #3b210c; }
 .t5-who figcaption { margin-top: 2px; font-size: 13px; font-weight: 800; }

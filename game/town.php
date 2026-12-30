@@ -78,6 +78,7 @@ if ($viewReq === 'folk') $viewReq = 'villagers';
 if ($viewReq === 'stop') $viewReq = 'passport';   // v2.0.61: the Stop tab (Passport, Orders link, Seasons, Land)   // v2.0.4 menu folds: old name of the Villagers tab
 if ($viewReq === 'villagers' && !$hub && !in_array(player_node($u)['kind'], ['market', 'hub'], true)) redirect('villagers.php' . (isset($_GET['q']) && $_GET['q'] !== '' ? '?q=' . urlencode((string)$_GET['q']) : ''));   // v2.0.39: the Villagers page; v2.0.60: main stops (market/hub) show who is in town inline
 $nodeNow = player_node($u);
+if (rw_on() && gnav_on() && !$ajax && !$_GET && empty($_SESSION['town_quiz'])) redirect('here.php');   // the rework: the picture is the place
 $inTown = $hub || in_array($nodeNow['kind'], ['market', 'hub'], true);
 if (!$inTown && $viewReq === 'shops') redirect('world.php?tab=markets');   // v2.0.67: Shops and Orders are town views; away from a town the old pages show them
 if (!$inTown && $viewReq === 'orders') redirect('jobs.php?t=requests');

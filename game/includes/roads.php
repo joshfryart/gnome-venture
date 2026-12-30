@@ -43,7 +43,7 @@ const ROADS_ALMANAC = "🛣️ [b]Roads[/b] run between the towns of neighbourin
     . "further along it sits at the level of the region the road leads into, and nothing too big.\n\n"
     . "🌱 [b]Easy roads[/b] (in Account, on for new gnomes) keep everything next to home a few levels below you, with no legendary creatures. Switch it off whenever you want a real fight.\n\n"
     . "💨 A road that is far below your level is a [b]quick walk[/b]: it takes half the time.\n\n"
-    . "🌿 [b]Off the path[/b]: from any town or road village you can wander off into the wild mycelium. "
+    . "🌿 [b]Off the path[/b]: from any town or road village you can wander off into the long grass. "
     . "Each step out costs 1 energy and starts as easy as the road you left, then gets a little harder. [b]Wild country[/b], "
     . "where bosses roam, starts at step 7; from step 9 on lie the deep wilds, always a match for your own level. The further you go, the better the finds. Turning back to the road is always free, and if you’re knocked out "
     . "you wake up on the road with all your things.\n\n"

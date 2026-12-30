@@ -134,7 +134,7 @@ function dest_route_ids(array $u): array
 function dest_opts_html(array $u): string
 {
     if (rw_on()) return '<span class="destopt">⏸️ You stop at every place on the way. Set off to go on.</span>';
-    return '<span class="destopt">⏸️ The GPS stops at every stop. Tap Set off to go on.</span>';
+    return '<span class="destopt">⏸️ The guide line stops at every place. Tap Set off to go on.</span>';
 }
 
 /**
@@ -210,7 +210,7 @@ function dest_panel(array $u, int $toId, bool $continue = false): string
         $legFrom = $shut === 0 ? $here : $stops[$shut - 1]['loc'];
         $h .= '<div class="box notice gatenote closednote dpclosed">' . closed_tag_html($sc) . '<p class="dpclosedwhere">'
             . ($shut === 0 ? 'The first road, to ' . e(dest_name($uid, $stops[0]['loc'])) . ', is closed.'
-                : 'The way is closed between ' . e(dest_name($uid, $legFrom)) . ' and ' . e(dest_name($uid, $stops[$shut]['loc'])) . ' (leg ' . ($shut + 1) . ' of ' . $n . '). The GPS can take you as far as ' . e(dest_name($uid, $legFrom)) . '.')
+                : 'The way is closed between ' . e(dest_name($uid, $legFrom)) . ' and ' . e(dest_name($uid, $stops[$shut]['loc'])) . ' (leg ' . ($shut + 1) . ' of ' . $n . '). You can follow it as far as ' . e(dest_name($uid, $legFrom)) . '.')
             . '</p>' . $sc['html'] . '</div>';
     }
     if ($busy) return $h . $fast . '<p class="muted">Finish the walk you’re on first.</p></div>';
