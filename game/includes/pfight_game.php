@@ -907,11 +907,11 @@ const PFF_FOE_TEXT = ['hurt' => 'hits you for #', 'guard' => 'guards it for #', 
 /** What a sky piece does, short enough for the line under the Turn track, and in full for the card. */
 const PFF_SKY = [
     'sun' => ['Sun', 'doubles a chain', 'Link it into a chain and that chain counts double, for whoever fires it.'],
-    'bramble' => ['Bramble', 'pricks the other side', 'Link it into a chain and the other side gets pricked. Guard does not help.'],
+    'bramble' => ['Bramble', 'pricks the rival', 'Link it into a chain and the other side gets pricked. Guard does not help.'],
     'rain' => ['Rain', 'guards who links it', 'Whoever fires it in a chain gets guard.'],
     'wind' => ['Wind', 'shoves a piece', 'When it fires, the piece its arrow points at slides one cell.'],
-    'mud' => ['Mud', 'weakens its neighbours', 'Nothing links to it, and pieces next to it count for less.'],
-    'thorn' => ['Thorns', 'hurt who links them', 'Whoever fires it in a chain gets hurt. Link around it.'],
+    'mud' => ['Mud', 'weakens neighbours', 'Nothing links to it, and pieces next to it count for less.'],
+    'thorn' => ['Thorns', 'hurt who links it', 'Whoever fires it in a chain gets hurt. Link around it.'],
     'quake' => ['Tremor', 'drops rival pieces', 'When it fires, pieces of the other side that touch it fall off the board.'],
     'spring' => ['Spring', 'heals who links it', 'Whoever fires it in a chain feels better.'],
 ];
@@ -935,7 +935,7 @@ function pfight_flat_after(array $s, ?array $moves): ?array
 {
     if (!empty($s['over']) || !empty($s['start'])) return null;
     $w = $s; $turn = (int)$s['turn'];
-    $bar = fn(array $q) => (float)$q['fh']['now'] + (float)$q['bar']['now'];
+    $left = fn(array $q) => (int)ceil(max(0.0, (float)$q['fh']['max'] - (float)$q['fh']['now'] - (float)$q['bar']['now']) - 0.001);   // the same rounding as the bar
     $r = $moves === null ? pfb_pass($w, $turn) : pfb_play($w, $moves, $turn);
     if ($r['err']) return null;
     $at = []; foreach ($s['pcs'] as $p) $at[(int)$p['id']] = [(int)$p['x'], (int)$p['y']];
@@ -946,7 +946,7 @@ function pfight_flat_after(array $s, ?array $moves): ?array
         $chain[(int)$e['id']] = $at[(int)$e['id']] ?? ($moves ? [(int)$moves[0][1], (int)$moves[0][2]] : null);
     }
     $lost = in_array($w['over'], ['defeat', 'stall'], true);
-    return ['me' => (int)$w['me']['hp'] - (int)$s['me']['hp'], 'foe' => -(int)pf_round($bar($w) - $bar($s)), 'end' => $w['over'] ? ($lost ? 'lost' : 'won') : null, 'chain' => array_values(array_filter($chain)), 'use' => $use];
+    return ['me' => (int)$w['me']['hp'] - (int)$s['me']['hp'], 'foe' => $left($w) - $left($s), 'end' => $w['over'] ? ($lost ? 'lost' : 'won') : null, 'chain' => array_values(array_filter($chain)), 'use' => $use];
 }
 
 /** The view keys of design section 9 that an older engine does not give yet, made from what it does give. */
@@ -1007,7 +1007,7 @@ function pfight_flat_html(array $u, array $enc, array $c, array $s): string
     $v = '?v=' . APP_VERSION . '-';
     $file = fn(string $f) => e(url('assets/' . $f . $v . (int)@filemtime(dirname(__DIR__) . '/assets/' . $f)));
     $z = fn(string $k, string $attr = '') => '<div class="pff-z" id="pff-' . $k . '"' . $attr . '></div>';
-    return '<link rel="stylesheet" href="' . $file('pfflat.css') . '"><div class="pf-flat pf-v1" id="pfight" data-turn="' . (int)$s['turn'] . '"><div class="pff" id="pff">'
+    return '<link rel="stylesheet" href="' . $file('pfflat.css') . '"><div class="pf-flat pf-v1" id="pfight" tabindex="-1" autofocus data-turn="' . (int)$s['turn'] . '"><div class="pff" id="pff">'
         . $z('you') . $z('coach', ' role="status" aria-live="polite"') . $z('track', ' role="group" aria-label="Whose turn it is"') . $z('small') . $z('board', ' role="group" aria-label="The board"') . $z('hand', ' role="group" aria-label="Your pieces"')
         . $z('foe') . $z('next') . $z('after') . $z('tools') . $z('go') . '</div>'
         . '<form method="post" class="pf-form" id="pf-form" hidden>' . csrf_field() . '<input type="hidden" name="do" value="pfb_play"><input type="hidden" name="nonce" value="' . e((string)$s['nonce']) . '"><input type="hidden" name="turn" value="' . (int)$s['turn'] . '"><input type="hidden" name="moves" value=""></form>'

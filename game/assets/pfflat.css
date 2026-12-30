@@ -1,7 +1,7 @@
 /* pfflat: the flat puzzle table (rework). Zones and sizes are section 9 of the rework design; sideways first, upright below. All sizes are container units of .pff, so any phone works. */
-#pfight.pf-flat { position: fixed !important; inset: 0 !important; z-index: 3000 !important; display: block !important; width: auto !important; height: auto !important; max-width: none !important; max-height: none !important; transform: none !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+#pfight.pf-flat { position: fixed !important; inset: 0 !important; z-index: 3000 !important; display: block !important; width: auto !important; height: auto !important; max-width: none !important; max-height: none !important; transform: none !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) !important; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
   --felt: #3d2a1c; --felt-2: #4a2c1a; --ink: #f6ead0; --mut: #d9bf8b; --thread: #e8a317; --bright: #f5cf6a; --hurt: #e2553f; --charm: #e77fae; --heal: #7cc36a; --guard: #8fb4d8;
-  color: var(--ink); font-size: 14px; line-height: 1.25; text-align: left;
+  color: var(--ink); font-size: 14px; line-height: 1.25; text-align: left !important; outline: 0;
   background: linear-gradient(#1b2c36, #22403f 40%, #24391f 40%, #1c2f1a) !important; }
 #pfight.pf-flat::before { content: ''; position: absolute; inset: 0 0 60%; background: #132416; clip-path: polygon(0 70%, 4% 52%, 8% 68%, 13% 38%, 18% 64%, 23% 48%, 29% 72%, 35% 44%, 40% 62%, 46% 36%, 52% 66%, 58% 50%, 63% 70%, 69% 40%, 75% 64%, 80% 46%, 86% 70%, 92% 42%, 97% 62%, 100% 50%, 100% 88%, 0 88%); }
 #pfight.pf-flat::after { content: ''; position: absolute; inset: 35% 0 0; background: repeating-linear-gradient(90deg, #ffffff09 0 44px, transparent 44px 88px); pointer-events: none; }
@@ -34,6 +34,8 @@
 .pf-flat .who img, .pf-flat .tp img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
 .pf-flat .pff-gn { overflow: hidden; } .pf-flat .pff-gn img { object-fit: cover; object-position: 0 50%; }
 
+#pfight.pf-flat :is(.col > *, .in, .in *, .bd p, .bd li, #pff-track p) { text-align: left; }
+
 /* the left column */
 #pff-you { left: 8px; top: 8px; width: var(--cl); height: 72px; display: flex; align-items: center; gap: 6px; padding: 5px 10px 5px 6px; }
 #pff-you .who { width: 54px; height: 60px; } #pff-you .line { font-size: 13px; }
@@ -48,7 +50,7 @@
 #pff-track li.on { transform: translateY(-6px); z-index: 2; color: #fff; } #pff-track .on .f { fill: #5b8d38; stroke: var(--bright); } #pff-track .on > svg { filter: drop-shadow(0 0 5px #f5cf6aaa); } #pff-track li.was .f { fill: #38241a; }
 #pff-track .tp { display: block; height: 22px; width: 24px; margin: 0 auto; overflow: hidden; } #pff-track .tp .pff-gn { display: block; height: 100%; } #pff-track .skyp canvas { width: 24px; height: 24px; display: block; margin-top: -1px; }
 #pff-track b { display: block; font-size: 12px; line-height: 14px; white-space: nowrap; overflow: hidden; }
-#pff-track p { margin: 6px 0 0; font-size: 12px; line-height: 15px; color: var(--ink); text-shadow: 0 1px 2px #000; }
+#pff-track p { white-space: nowrap; overflow: hidden; margin: 6px 0 0; font-size: 12px; line-height: 15px; color: var(--ink); text-shadow: 0 1px 2px #000; }
 #pff-small { left: 8px; bottom: 8px; width: 156px; height: 48px; display: flex; gap: 4px; }
 #pff-small > *, #pff-tools > * { flex: 1; min-width: 0; }
 
@@ -56,13 +58,13 @@
 #pfight.pf-flat .pff-b { position: relative; z-index: 0; height: 48px; padding: 4px 6px; font-size: 13px; font-weight: 700; line-height: 16px; text-align: center; background: var(--felt-2); border-radius: 9px; box-shadow: inset 0 0 0 1px #c9a96e66, 0 3px 0 #1a0f08; }
 #pfight.pf-flat .pff-b .g { display: block; font-size: 17px; line-height: 20px; color: var(--bright); }
 #pfight.pf-flat .pff-b:active, #pfight.pf-flat .pff-go:active { transform: translateY(2px); }
-#pfight.pf-flat .pff-b:disabled { filter: grayscale(.6) brightness(.72); }
+#pfight.pf-flat .pff-b:disabled { opacity: 1; filter: grayscale(.6) brightness(.72); }
 #pfight.pf-flat .pff-b.red { background: #8a2f20; } #pfight.pf-flat .pff-b.re { height: 40px; padding: 4px 12px; }
 #pfight.pf-flat .pff-go { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 100%; height: 100%; min-height: 56px; text-align: center; border-radius: 12px; background: #5b4630; box-shadow: inset 0 0 0 2px #c9a96e77, inset 0 -5px 0 #0003, 0 4px 0 #1a0f08; transition: background .2s; }
 .pff-go b { font-size: 20px; line-height: 1.15; } #pfight.pf-flat .pff-go small { color: #fff3d6; font-size: 13px; }
 #pfight.pf-flat .pff-go.ready { background: linear-gradient(#6fa544, #4d7f2e); box-shadow: inset 0 0 0 2px #cdeb9c99, inset 0 -5px 0 #0003, 0 4px 0 #1f3812; }
 #pfight.pf-flat .pff-go.cost { background: linear-gradient(#d27a24, #a9541a); } #pfight.pf-flat .pff-go.busy { background: #35556a; }
-#pfight.pf-flat .pff-go:disabled { color: #e3cfa4; }
+#pfight.pf-flat .pff-go:disabled { opacity: 1; color: #e3cfa4; }
 
 /* the board: wood rim, felt squares */
 #pff-board { left: var(--bx); top: 8px; width: var(--bd); height: var(--bd); padding: 6px; display: grid; place-items: center; background: #5a3620; border-radius: 8px; box-shadow: inset 0 2px 0 #7d5232, inset 0 0 0 2px #3a2012, 0 5px 0 #2a1a10, 0 9px 14px #0007; }
@@ -77,15 +79,15 @@
 .pff-pcs .old canvas { opacity: .62; } .pff-pcs .slide { transition: left .35s, top .35s; }
 .pf-flat .mk { position: absolute; font-size: 12px; font-style: normal; font-weight: 700; display: flex; align-items: flex-end; justify-content: center; text-shadow: 0 1px 2px #000; pointer-events: none; }
 .pf-flat .mk.ven { background: #8fae2c44; } .pf-flat .mk.aoe { background: repeating-linear-gradient(45deg, #d9442f55 0 7px, transparent 7px 14px); } .pf-flat .mk.quick { border: 2px dotted #ff8a72; border-radius: 6px; }
-.pf-flat .gh { position: absolute; } .pf-flat .gh .pp { position: absolute; opacity: .46; } .pf-flat .gh .pp-n { display: none; }
+.pf-flat .gh { position: absolute; } .pf-flat .gh .pp { position: absolute; opacity: .46; } .pf-flat .gh .pp-n { display: none; } .pf-flat .gh.lab { pointer-events: none; }
 .pf-flat .gh.aim { border: 2px dashed #ff7a62; border-radius: 6px; background: #d9442f26; animation: pffghost 1.8s ease-in-out infinite; } .pf-flat .gh.aim .pp { left: -2px; top: -2px; } .pf-flat .gh.alt .pp { opacity: .2; filter: grayscale(1); }
 .pf-flat .gl { position: absolute; left: 1px; right: 1px; bottom: 1px; text-align: center; } .pf-flat .gl b { display: block; margin: 0 1px; padding: 0 1px; border-radius: 5px; font-size: 12px; line-height: 17px; white-space: nowrap; overflow: hidden; background: #6d1424ee; color: #fff; } .pf-flat .gh.alt .gl b { background: #2a1a10bb; font-weight: 400; }
 @keyframes pffghost { 50% { background: #d9442f4d; } }
 .pff-lits { z-index: 5; }
 #pfight.pf-flat .lit { position: absolute; pointer-events: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 7px; background: #f5cf6a2e; box-shadow: inset 0 0 0 3px var(--bright); }
-#pfight.pf-flat .lit.best { animation: pffbest 1.1s ease-in-out infinite; } #pfight.pf-flat .lit.over { background: #f5cf6a88; }
-@keyframes pffbest { 50% { background: #f5cf6a66; box-shadow: inset 0 0 0 5px #fff1b8, 0 0 12px var(--bright); } }
-.pf-flat .lit .v { font-size: 14px; line-height: 19px; padding: 0 6px; border-radius: 7px; background: #2a1a10ee; color: #fff; white-space: nowrap; } .pf-flat .lit .v.hu { background: #9c3323; } .pf-flat .lit .v.ch { background: #a3406f; } .pf-flat .lit .v.win { background: #4d7f2e; } .pf-flat .lit .v.lk { font-size: 12px; line-height: 16px; color: var(--bright); } .pf-flat .lit .v.bad { font-size: 12px; line-height: 16px; background: #d9442f; }
+#pfight.pf-flat .lit.best { background: #f5cf6a55; box-shadow: inset 0 0 0 4px #fff1b8, 0 0 12px var(--bright); animation: pffbest 1.1s ease-in-out infinite; } #pfight.pf-flat .lit.over { background: #f5cf6a88; }
+@keyframes pffbest { 50% { background: #f5cf6a99; box-shadow: inset 0 0 0 6px #fff1b8, 0 0 20px 3px var(--bright); } }
+.pf-flat .lit .v { font-size: 14px; line-height: 19px; padding: 0 6px; border-radius: 7px; background: #2a1a10ee; color: #fff; white-space: nowrap; } .pf-flat .lit .v.hu { background: #9c3323; } .pf-flat .lit .v.ch { background: #5e1d3f; } .pf-flat .lit .v.win { background: #4d7f2e; } .pf-flat .lit .v.lk { font-size: 12px; line-height: 16px; color: var(--bright); } .pf-flat .lit .v.bad { font-size: 12px; line-height: 16px; background: #d9442f; }
 .pff-chain { position: absolute; left: 0; top: 0; z-index: 3; } .pff-chain path { fill: none; stroke-linecap: round; } .pff-chain .a { stroke: #3a2410; stroke-width: 9; opacity: .7; } .pff-chain .b { stroke: var(--bright); stroke-width: 5; stroke-dasharray: 9 7; animation: pffrun .7s linear infinite; } .pff-chain circle { fill: #fff1b8; stroke: #3a2410; stroke-width: 2; } .pff-chain.use .b { stroke-width: 7; stroke: #ffe28a; }
 @keyframes pffrun { to { stroke-dashoffset: -16; } }
 
@@ -131,6 +133,9 @@
   #pfight.pf-flat #pff-coach .tap { padding: 8px 10px; } #pff-coach .in { line-height: 1.24; }
   #pff-foe .who { width: 60px; } #pff-tools { gap: 6px; }
 }
+@container (orientation: landscape) and (max-height: 375px) {
+  #pff-foe { height: 80px; } #pff-foe .bar { height: 16px; } #pff-foe .bar span { line-height: 16px; } #pff-foe .line { font-size: 12px; line-height: 15px; } #pff-foe .chip { line-height: 15px; } #pff-next { top: 93px; height: 60px; } #pff-after { top: 158px; height: 54px; padding: 3px 10px; } #pff-tools { top: 218px; } #pff-go { top: 274px; }
+}
 /* low windows: the browser bar may eat height */
 @container (orientation: landscape) and (max-height: 350px) {
   #pff-foe { top: 4px; height: 74px; } #pff-next { top: 82px; height: 58px; } #pff-after { top: 144px; height: 54px; } #pff-after small { line-height: 14px; } #pff-tools { top: 203px; height: 44px; } #pff-go { top: 254px; bottom: 6px; } #pfight.pf-flat .pff-go { min-height: 44px; } #pfight.pf-flat #pff-tools .pff-b { height: 44px; padding: 2px; }
@@ -141,13 +146,12 @@
   .pff-z { --bd: min(100cqw - 16px, 100cqh - 496px); }
   #pff-foe { left: 8px; right: 50%; margin-right: 3px; top: 8px; height: 100px; } #pff-next { left: 50%; margin-left: 3px; right: 8px; top: 8px; height: 100px; }
   #pff-foe .who { width: 48px; height: 60px; } #pfight.pf-flat #pff-foe .tap, #pfight.pf-flat #pff-next .tap { padding: 5px 7px; gap: 5px; } #pff-foe .nm { font-size: 14px; } #pff-foe .chip:nth-of-type(n+4) { display: none; } #pff-next .pc { width: 52px; }
-  #pff-track { left: 8px; right: 8px; width: auto; top: 114px; bottom: auto; height: 34px; display: flex; align-items: center; gap: 10px; } #pff-track ol { flex: 0 0 62%; height: 34px; } #pff-track li { height: 32px; display: flex; align-items: center; justify-content: center; gap: 3px; padding: 0 4px; } #pff-track .s2, #pff-track .s3 { padding-left: 11px; } #pff-track .tp { flex: none; margin: 0; } #pff-track b { flex: 0 1 auto; min-width: 0; } #pff-track p { margin: 0; line-height: 14px; }
+  #pff-track { left: 8px; right: 8px; width: auto; top: 114px; bottom: auto; height: 34px; display: flex; align-items: center; gap: 10px; } #pff-track ol { flex: 0 0 62%; height: 34px; } #pff-track li { height: 32px; display: flex; align-items: center; justify-content: center; gap: 3px; padding: 0 4px; } #pff-track .s2, #pff-track .s3 { padding-left: 11px; } #pff-track .tp { flex: none; margin: 0; } #pff-track b { flex: 0 1 auto; min-width: 0; } #pff-track p { flex: 1; min-width: 0; white-space: normal; margin: 0; line-height: 14px; }
   #pff-track li.on { transform: translateY(-3px); }
   #pff-board { left: calc((100cqw - var(--bd)) / 2); top: 152px; }
-  #pff-you { left: 8px; top: calc(var(--bd) + 162px); width: 168px; height: 68px; } #pff-after { left: 8px; right: auto; width: 168px; top: calc(var(--bd) + 234px); height: 54px; padding: 4px 8px; } #pff-you .who { width: 44px; height: 52px; }
+  #pff-you { left: 8px; top: calc(var(--bd) + 162px); width: 168px; height: 68px; } #pff-you .col { gap: 2px; } #pff-after { left: 8px; right: auto; width: 168px; top: calc(var(--bd) + 234px); height: 54px; padding: 4px 8px; } #pff-you .who { width: 44px; height: 52px; }
   #pff-coach { left: 184px; width: auto; right: 8px; top: calc(var(--bd) + 162px); height: 126px; }
   #pff-hand { left: 8px; right: 8px; width: auto; top: calc(var(--bd) + 296px); bottom: auto; height: 72px; }
   #pff-small { top: auto; bottom: 72px; width: calc(50% - 11px); } #pff-tools { left: 50%; margin-left: 3px; right: 8px; top: auto; bottom: 72px; gap: 4px; } #pff-go { left: 8px; right: 8px; top: auto; bottom: 8px; height: 58px; }
-  .pff-sheet.res .pff-card { flex-direction: column; } .pff-sheet.res .pic { width: 100%; height: 190px; } .pff-sheet.res .pic img { max-height: 160px; }
 }
 @media (prefers-reduced-motion: reduce) { #pfight.pf-flat * { animation: none !important; transition: none !important; } }

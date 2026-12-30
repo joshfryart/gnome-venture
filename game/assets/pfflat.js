@@ -182,7 +182,7 @@
     t.hidden = !D.track_on; root.classList.toggle('no-track', !D.track_on);
     const sky = T.sky, step = (i, cls, pic, words, say) => '<li class="' + cls + (i === who ? ' on' : i < who ? ' was' : '') + '" aria-label="' + esc(say) + (i === who ? ', now' : '') + '"><span class="tp">' + pic + '</span><b data-fit="' + esc(words.join('|')) + '"></b></li>';
     t.innerHTML = '<ol>' + step(0, 's1', D.me.img ? '<span class="pff-gn"><img src="' + esc(D.me.img) + '" alt=""></span>' : '', ['You'], 'You') + step(1, 's2', D.foe.img ? '<img src="' + esc(D.foe.img) + '" alt="">' : '', [nx, 'Its turn', 'It'].filter(Boolean), 'The ' + D.foe.name + (nx ? ', ' + nx : ''))
-      + step(2, 's3', '<span class="skyp"></span>', [sky ? sky.name : 'Sky', 'Sky'], 'The sky' + (sky ? ', ' + sky.name : '')) + '</ol><p>' + (sky ? esc(sky.name + ': ' + sky.text) : 'The sky is quiet.') + '</p>';
+      + step(2, 's3', '<span class="skyp"></span>', [sky ? sky.name : 'Sky', 'Sky'], 'The sky' + (sky ? ', ' + sky.name : '')) + '</ol><p data-fit="' + (sky ? esc(sky.name + ': ' + sky.text + '|' + sky.text) : 'The sky is quiet.') + '"></p>';
     const k = sky && Object.keys(SKYK).find(n => SKYK[n] === sky.name); if (k) { const c = canvas(44, 44); icon(c.getContext('2d'), { by: 'env', kind: k }, 22, 22, 34); t.querySelector('.skyp').appendChild(c); }
     t.querySelectorAll('li').forEach((l, i) => stepShape(l, i, i === who)); fitWords(t);
   }
@@ -200,10 +200,11 @@
   function drawNext() {
     const n = z('next'), a = aimNow(), b = blocked(); n.innerHTML = '';
     const bt = el('button', 'tap'); bt.type = 'button'; bt.dataset.act = 'next'; n.appendChild(bt);
-    if (!a) { bt.innerHTML = '<span class="qm">' + (b ? '✋' : '?') + '</span><span class="col"><small>Its next move</small><b>' + (b ? 'Blocked!' : 'No plan yet') + '</b><span>' + (b ? 'It has to pick another spot.' : 'It decides after you.') + '</span></span>'; return; }
+    if (!a) { bt.innerHTML = '<span class="qm">' + (b ? '✋' : '?') + '</span><span class="col"><small>Its next move</small><b>' + (b ? 'Blocked!' : 'No plan yet') + '</b><span>' + (b ? 'It picks another spot.' : 'It decides after you.') + '</span></span>'; return; }
     const p = Object.assign({ by: 'foe', t: a.piece.type, n: a.piece.name }, a.piece), hold = el('span', 'pc'); hold.appendChild(pieceEl(p, 42)); bt.appendChild(hold);
     const does = p.type === 'hurt' ? 'hits you for ' + (b ? p.v : D.aim.total || p.v) : plain(p.text || '').replace(/\.$/, '').replace(/^./, c => c.toLowerCase());
     bt.appendChild(el('span', 'col', '<small>' + (b ? 'Blocked! So instead' : 'Its next move') + '</small><b>' + esc(p.name) + '</b><span>' + esc(does || 'a trick') + '</span>'));
+    const c = bt.querySelector('.col'); if (c.scrollHeight > n.clientHeight - 8) c.firstChild.remove();   // a long line gets the room of the label
   }
   function drawAfter() {
     const a = ui.plan ? ui.plan.after : D.after, n = z('after'); n.classList.toggle('wait', !!ui.plan && !a);
@@ -216,7 +217,7 @@
     z('small').innerHTML = b('help', '?', 'Help') + b('speed', speed + '×', 'Speed') + b('menu', '☰', 'Menu');
   }
   function drawGo() {
-    const g = z('go'), p = ui.plan, cost = p && p.q ? p.q.hp : 0, st = busy ? 'busy' : p ? (cost > 0 ? 'cost' : 'ready') : 'pass';
+    const g = z('go'), p = ui.plan, cost = p && p.q ? p.q.hp : 0, st = busy ? 'busy' : p ? (cost > 0 ? 'cost' : 'ready') : D.start || D.hand.some(usable) ? 'pass' : 'ready';
     g.innerHTML = '<button type="button" class="pff-go ' + st + '" data-act="' + (busy ? 'skip' : 'end') + '"' + (D.start && !p && !busy ? ' disabled' : '') + '><b>' + (busy ? 'Tap to skip' : D.start ? (p ? 'Start here' : 'Place a piece') : p ? (cost > 0 ? 'End turn anyway' : 'End turn') : 'Pass') + '</b>'
       + (busy ? '' : !p && !D.start ? '<small>place nothing this turn</small>' : cost > 0 ? '<small>your chain costs you ' + cost + ' health</small>' : '') + '</button>';
   }
@@ -231,7 +232,7 @@
       if (deal) anim(b, [{ transform: 'translateY(60px) rotate(8deg)', opacity: 0 }, { transform: 'translateY(-6px)', opacity: 1, offset: .7 }, { transform: 'none' }], { duration: 320, delay: i * 55, easing: 'ease-out', fill: 'backwards' });
     });
   }
-  const handBody = () => Math.min(root.classList.contains('up') ? 54 : 44, Math.floor(z('hand').clientWidth / Math.max(5, D.hand.length) * .66));
+  const handBody = () => Math.min(root.classList.contains('up') ? 58 : 46, Math.floor(z('hand').clientWidth / Math.max(5, D.hand.length) * (root.classList.contains('up') ? .74 : .66)));
   function useful(t) {   // it does something for you this turn
     if (t.t === 'hurt' || t.t === 'charm') return true;
     if (t.t === 'heal' || t.t === 'item') return D.me.hp < D.me.max;
@@ -240,24 +241,24 @@
 
   /* one text at a time: the replay, a cost, the guide, the hint, a chain, the piece you hold, a tip */
   function coach(line) {
-    const c = z('coach'), p = ui.plan, h = ui.held !== null ? D.hand[ui.held] : null, say = (cls, head, text, more) => { c.className = 'pff-z ' + cls; c.innerHTML = '<button type="button" class="tap" data-act="log"><span class="in">' + (head ? '<b>' + esc(head) + '</b>' : '') + '<span class="tx">' + esc(text) + '</span></span></button>' + (more || ''); };
+    const c = z('coach'), p = ui.plan, h = ui.held !== null ? D.hand[ui.held] : null, say = (cls, head, text, more) => { c.className = 'pff-z ' + cls; c.innerHTML = '<button type="button" class="tap" data-act="log"><span class="in">' + (head ? '<b>' + esc(head) + '</b>' : '') + '<span class="tx">' + esc(text) + '</span></span></button>' + (more || ''); const t = c.querySelector('.in'); for (let f = 14; f > 11 && t.offsetHeight > c.clientHeight - 18 - (more ? 42 : 0); f--) t.style.fontSize = f + 'px'; };
     if (line) return say('play', '', line);
     if (ui.note) return say('warn', '', ui.note);
     if (p && p.q && p.q.hp > 0) return say('warn', 'This costs you ' + p.q.hp, 'Your chain runs through ' + (p.q.hw && p.q.hw[0] ? (p.q.hw[0][1] === 'foe' ? 'its ' : '') + p.q.hw[0][0] : 'something sharp') + ', and that hits you. Undo to look for a kinder spot.');
     if (ui.peek) return say('piece', ui.peek.n, ui.peek.txt + (ui.peek.left === 1 && ui.peek.by !== 'none' ? ' Leaves after this round.' : ''));
     if (D.guide && D.guide.text && !p) return say('tip', '', D.guide.text);
-    if (p && p.after && p.after.use) return say('chain', 'Chain of ' + p.after.chain.length + '!', 'All of them fire, and then they are used up. The board clears.');
+    if (p && p.after && p.after.use) return say('chain', 'Chain of ' + p.after.chain.length + '!', 'All of them fire at once. Then they are used up and leave the board.');
     if (ui.hint) return say('tip', 'Try this', ui.hint.why);
     if (p) return say('tip', D.hand[p.i].n, p.after && p.after.chain.length === 2 ? 'Linked: both pieces fire.' : 'End the turn, or tap another piece to change your mind.');
     if (h) {
       const n = spots(h.e).length, f = h.canflip && spots(turned(h.e)).length;
-      return say('piece', h.n, h.txt + ' ' + (h.nouse ? 'You have no use for a snack now.' : n ? (f ? 'Tap it again to flip it.' : '') : f ? 'Fits nowhere this way up: tap it again to flip it.' : 'It fits nowhere now.'), D.redraws > 0 ? '<button type="button" class="pff-b re" data-act="redraw">Swap it (' + D.redraws + ')</button>' : '');
+      return say('piece', h.n, h.txt + ' ' + (h.nouse ? 'You have no use for a snack now.' : n ? (f && D.turn < 4 ? 'Tap it again to flip it.' : '') : f ? 'Fits nowhere this way up: tap it again to flip it.' : 'It fits nowhere now.'), D.redraws > 0 ? '<button type="button" class="pff-b re" data-act="redraw">Swap it (' + D.redraws + ')</button>' : '');
     }
     if (D.start) return say('tip', 'You begin', 'Pick a piece, then a side of the star. Nothing fires yet.');
     if (D.tripped) return say('tip', 'Tripped', 'You drew one piece fewer this turn.');
     if (!D.hand.some(usable)) return say('tip', 'Nothing fits', 'Pass this turn. You get new pieces next round.');
     if (D.aim && D.aim.piece.type === 'hurt' && D.turn % 2 === 0) return say('tip', 'See the ghost?', 'Its ' + D.aim.piece.name + ' lands there. Put a piece on that spot to block it.');
-    say('tip', 'Your turn', D.turn < 4 ? 'Pick a piece. A knob clicks into a hole of the same shape, and linked pieces fire together.' : 'Pick a piece. Three or more in a chain hit harder, then clear the board.');
+    say('tip', 'Your turn', D.turn < 4 ? 'Pick a piece. A knob clicks into a hole of the same shape, and linked pieces fire together.' : 'Pick a piece. Three or more in a chain hit harder, and then they are used up.');
   }
 
   /* ---------------- the board ---------------- */
@@ -291,7 +292,7 @@
   function ghost(m, a, cls) {
     const p = Object.assign({ by: 'foe', t: a.piece.type }, a.piece), e = el('div', 'gh ' + cls); e.style.width = e.style.height = cell + 'px'; xy(e, a.cell[0], a.cell[1]);
     e.appendChild(pieceEl(p, cell)); const alt = cls === 'alt';
-    e.appendChild(el('span', 'gl', '<b data-fit="' + esc(alt ? 'if you block|if blocked|2nd' : p.name + ' ' + p.v + '|' + p.v) + '"></b>')); m.appendChild(e); fitWords(e);
+    const g = el('div', 'gh lab ' + (alt ? 'alt' : 'aim2')); g.style.width = g.style.height = cell + 'px'; xy(g, a.cell[0], a.cell[1]); g.appendChild(el('span', 'gl', '<b data-fit="' + esc(alt ? 'if you block|if blocked|2nd' : p.name + ' ' + p.v + '|' + p.v) + '"></b>')); m.appendChild(e); layer('over').appendChild(g); fitWords(g);   // the label lies on top, so no knob hides it
   }
   function lits(l) {
     const t = D.hand[ui.held], S = spots(t.e), n = nums[ui.held], q = n ? (n.flip === t.flip ? n.cells : n.flipped) || {} : {}, score = c => { const v = q[c.join()]; return v ? v.dmg + v.ch + v.n * .5 - v.hp * 1.2 + (v.end ? 999 : 0) + (D.aim && D.aim.piece.type === 'hurt' && D.aim.cell.join() === c.join() ? D.aim.total * .4 : 0) : -99; };
@@ -341,7 +342,7 @@
     anim(z('board'), [{ transform: 'none' }, { transform: 'translate(0,5px)' }, { transform: 'translate(-3px,-2px)' }, { transform: 'translate(2px,2px)' }, { transform: 'none' }], { duration: 260 });
     for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; puff('pff-dust', to.x, to.y + cell * .2, [{ transform: 'translate(0,0) scale(.8)', opacity: .95 }, { transform: 'translate(' + Math.cos(a) * cell * .7 + 'px,' + Math.sin(a) * cell * .4 + 'px) scale(1.8)', opacity: 0 }], 520); }
   }
-  function puff(cls, x, y, frames, ms, text) { const d = el('div', cls); if (text !== undefined) d.innerHTML = text; d.style.left = x + 'px'; d.style.top = y + 'px'; root.appendChild(d); anim(d, frames, { duration: ms, easing: 'ease-out', fill: 'forwards' }).then(() => d.remove()); }
+  function puff(cls, x, y, frames, ms, text) { const d = el('div', cls); if (text !== undefined) d.innerHTML = text; d.style.left = x + 'px'; d.style.top = y + 'px'; root.appendChild(d); if (text !== undefined) d.style.left = Math.max(d.offsetWidth / 2 + 4, Math.min(root.clientWidth - d.offsetWidth / 2 - 4, x)) + 'px'; anim(d, frames, { duration: ms, easing: 'ease-out', fill: 'forwards' }).then(() => d.remove()); }
   function pop(zone, html, cls) { if (skip) return; const m = mid(zone.classList.contains('pff-z') ? zone.querySelector('.who') : zone); puff('pff-pop ' + cls, m.x, m.y, [{ transform: 'translate(-50%,-20%) scale(.5)', opacity: 0 }, { transform: 'translate(-50%,-70%) scale(1.25)', opacity: 1, offset: .2 }, { transform: 'translate(-50%,-90%) scale(1)', opacity: 1, offset: .75 }, { transform: 'translate(-50%,-140%) scale(1)', opacity: 0 }], 950, html); }
   function act(who, what) {   // the gnome and the creature react
     const e = z(who).querySelector('.who > span'), s = who === 'you' ? 1 : -1; if (!e) return;
@@ -453,8 +454,8 @@
   }
   function tell(e, w, dy, dh, dg, df) {   // one short line for one thing that happened
     if (!e.n || e.env || e.note) return plain(e.ln);
-    const who = (w === 'foe' ? 'Its ' : w === 'you' ? 'Your ' : '') + e.n, o = [];
-    if (dy > .05) o.push(e.t === 'charm' ? 'charms it for ' + shown(dy) : 'hits it for ' + shown(dy)); if (dy < -.05) o.push('winds it up again by ' + shown(-dy));
+    const who = (e.by === 'foe' ? 'Its ' : e.by === 'me' ? 'Your ' : 'The ') + e.n, o = [];
+    if (dy > .05) o.push(e.t === 'charm' ? 'calms it by ' + shown(dy) : 'hits it for ' + shown(dy)); if (dy < -.05) o.push('winds it up again by ' + shown(-dy));
     if (dh < 0) o.push((w === 'you' ? 'costs you ' : 'hits you for ') + -dh); if (dh > 0) o.push('heals you ' + dh);
     if (dg > 0) o.push('guards you for ' + dg); if (dg < 0 && dh >= 0) o.push('meets your guard'); if (df > 0) o.push('guards it for ' + df); if (df < 0 && dy <= .05) o.push('meets its guard');
     return o.length ? who + ' ' + o.join(' and ') + '.' : plain(e.ln);
@@ -465,7 +466,7 @@
   function sheet(title, body, cls) { closeSheet(); const s = el('div', 'pff-sheet ' + (cls || ''), '<div class="pff-card" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><header><b>' + esc(title) + '</b><button type="button" class="pff-b x" data-act="close" aria-label="Close">✕</button></header><div class="bd">' + body + '</div></div>'); s.id = 'pff-sheet'; root.appendChild(s); return s; }
   function closeSheet() { const s = document.getElementById('pff-sheet'); if (s) s.remove(); }
   function help() {
-    const s = sheet('How the table works', '<ul class="how"><li><b>One piece a turn.</b> Tap a piece, then a lit spot. Tap the piece again to flip it.</li><li><b>Edges.</b> <span class="edges"></span> A knob clicks into a hole of the same shape and colour. Flat sides fit anything but never link.</li><li><b>Linked pieces fire together.</b> A chain of ' + D.useup + ' or more hits harder, then clears off the board.</li><li><b>The ghost</b> is where its next piece lands. Fill that spot to block it.</li><li><b>Its Temper empties</b> with Hurt and with Charm. At 0 you win. More Charm than Hurt and it is Calmed, which pays better.</li><li><b>You, it, the sky.</b> That is the order, every round.</li></ul>');
+    const s = sheet('How the table works', '<ul class="how"><li><b>One piece a turn.</b> Tap a piece, then a lit spot. Tap the piece again to flip it.</li><li><b>Edges.</b> <span class="edges"></span> A knob clicks into a hole of the same shape and colour. Flat sides fit anything but never link.</li><li><b>Linked pieces fire together.</b> A chain of ' + D.useup + ' or more hits harder, then it is used up.</li><li><b>The ghost</b> is where its next piece lands. Fill that spot to block it.</li><li><b>Its Temper empties</b> with Hurt and with Charm. At 0 you win. More Charm than Hurt and it is Calmed, which pays better.</li><li><b>You, it, the sky.</b> That is the order, every round.</li></ul>');
     const box = s.querySelector('.edges'); ['body', 'mind', 'craft'].forEach((f, i) => { const k = pieceEl({ by: 'me', t: ['hurt', 'charm', 'item'][i], v: '', e: { L: ['hole', f], R: ['knob', f], T: ['flat'], B: ['flat'] } }, 30); box.appendChild(k); });
   }
   function menu() { sheet('Menu', '<div class="acts"><button type="button" class="pff-b" data-act="log">What happened so far</button><button type="button" class="pff-b" data-act="help">How the table works</button>' + (D.run ? '<button type="button" class="pff-b" data-act="run">Run away</button>' : '<p>You cannot run from this one.</p>') + '</div>', 'small'); }
@@ -476,7 +477,7 @@
     closeSheet(); const f = D.foe, R = D.result || {}, k = D.over, win = k === 'charmed' || k === 'seen_off';
     const T = { charmed: ['Calmed', 'The ' + f.name + ' settles down. You two are fine now.'], seen_off: ['Seen off', 'The ' + f.name + ' has had enough and shuffles off.'], defeat: ['Worn out', D.learn ? 'The ' + f.name + ' wins this one and wanders off. No harm done.' : 'You need a sit down. Home is not far.'], stall: ['It wandered off', 'Nobody won. The ' + f.name + ' got bored first.'] }[k] || ['Over', ''];
     const rows = (R.xp ? '<li><b>+' + R.xp + '</b> XP</li>' : '') + (R.petals ? '<li><b>+' + R.petals + '</b> Petals</li>' : '') + (R.drops || []).map(d => '<li>' + (d.img ? '<img src="' + esc(d.img) + '" alt="">' : '') + (d.qty > 1 ? d.qty + ' ' : '') + esc(d.name) + '</li>').join('') + ['piece', 'trophy', 'need'].map(q => R[q] ? '<li class="wide">' + esc(typeof R[q] === 'string' ? R[q] : R[q].text || R[q].name || '') + '</li>' : '').join('');
-    const s = el('div', 'pff-sheet res ' + (k === 'charmed' ? 'calm' : win ? 'win' : 'lose'), '<div class="pff-card" role="dialog" aria-modal="true" aria-label="' + T[0] + '"><div class="pic">' + (f.img ? '<img src="' + esc(f.img) + '" alt="">' : '') + '</div><div class="bd"><h2>' + T[0] + '</h2><p>' + esc(T[1]) + '</p>' + (D.recap ? '<p class="dim">' + esc(D.recap) + '</p>' : '') + (rows ? '<ul class="gain">' + rows + '</ul>' : '<p class="dim">' + D.turn + ' turn' + (D.turn === 1 ? '' : 's') + ', ' + D.me.hp + '/' + D.me.max + ' health left</p>')
+    const s = el('div', 'pff-sheet res ' + (k === 'charmed' ? 'calm' : win ? 'win' : 'lose'), '<div class="pff-card" role="dialog" aria-modal="true" aria-label="' + T[0] + '"><div class="pic">' + (f.img ? '<img src="' + esc(f.img) + '" alt="">' : '') + '</div><div class="bd"><h2>' + T[0] + '</h2><p>' + esc(T[1]) + '</p>' + (D.recap ? '<p class="dim">' + esc(D.recap.replace('the environment', 'the sky')) + '</p>' : '') + (rows ? '<ul class="gain">' + rows + '</ul>' : '<p class="dim">' + D.turn + ' turn' + (D.turn === 1 ? '' : 's') + ', ' + D.me.hp + '/' + D.me.max + ' health left</p>')
       + '<div class="acts' + (D.retry ? ' two' : '') + '">' + (D.retry ? '<button type="button" class="pff-b" data-act="collect">' + (D.learn ? 'Walk on' : 'Go home to rest') + '</button><button type="button" class="pff-go ready" data-act="retry"><b>Try again</b></button>' : '<button type="button" class="pff-go ready" data-act="collect"><b>' + (win ? 'Collect the reward' : k === 'defeat' && !D.learn ? 'Go home to rest' : 'Walk on') + '</b></button>') + '</div></div></div>');
     s.id = 'pff-sheet'; root.appendChild(s); anim(s.firstChild, [{ transform: 'translateY(40px) scale(.92)', opacity: 0 }, { transform: 'translateY(-4px) scale(1.02)', opacity: 1, offset: .7 }, { transform: 'none' }], { duration: 380, easing: 'ease-out' });
   }
