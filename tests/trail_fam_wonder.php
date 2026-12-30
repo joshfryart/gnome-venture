@@ -86,10 +86,10 @@ $tally = fn() => (trail_sight_tallies((int)$u['id'])['wonder-looks'] ?? 0);
 $sc = trail_scene(active_expedition((int)$u['id']));
 $right = trail_sight_pick_right($u, $sc, trail_sights_all()[$base['slug']]);
 $wrong = ($right + 1) % 3;
-[$a, $m] = $use($wrong); ok('the wrong detail: the lose line, no look counted', $tally() === 0 && !str_contains(json_encode($m), 'Choose one'), json_encode([$a, $m, $tally()]));
+[$a, $m] = $use($wrong); ok('the wrong detail: half a share under Sights v2, so it is a look too', $a && $tally() === 1 && !str_contains(json_encode($m), 'Choose one'), json_encode([$a, $m, $tally()]));
 $sc = trail_scene(active_expedition((int)$u['id']));
 $right = trail_sight_pick_right($u, $sc, trail_sights_all()[$base['slug']]);
-[$a, $m] = $use($right); ok('the right detail: it works and counts a close look', $a && $tally() === 1, json_encode([$a, $m, $tally(), $right]));
+[$a, $m] = $use($right); ok('the right detail: it works and counts a close look', $a && $tally() === 2, json_encode([$a, $m, $tally(), $right]));
 $stuck = trail_fam_wonder_found((int)$u['id']);
 ok('(the test row stands on a clover patch tile, so the sticker is checked by direct use below)', is_array($stuck));
 db_insert('trail_sight_uses', ['user_id' => (int)$u['id'], 'route_id' => 1, 'sec' => 0, 'slug' => $mountain, 'n' => 1, 'got_at' => time(), 'got_tick' => null]);
@@ -111,7 +111,7 @@ set_setting('npc_clockwork', '1'); setting('__reload__');
 
 echo "== Wren's Gate Rubbings: Postcards\n";
 $qs = trail_sight_quests()['wonder-postcards'] ?? null;
-ok('the line exists with 5 beats and 2 or more npc= beats', $qs && count($qs['beats']) === 5 && count(array_filter($qs['beats'], fn($b) => str_starts_with($b[3], 'npc='))) >= 2);
+ok('the line exists with 5 beats and an npc= beat', $qs && count($qs['beats']) === 5 && count(array_filter($qs['beats'], fn($b) => str_starts_with($b[3], 'npc='))) >= 1);
 ok('it passes the quest lint', $qs && !trail_sight_quest_lint($qs, $all, trail_sight_quests()), json_encode($qs ? trail_sight_quest_lint($qs, $all, trail_sight_quests()) : null));
 $names = array_map(fn($b) => substr($b[3], 4), array_filter($qs['beats'], fn($b) => str_starts_with($b[3], 'npc=')));
 ok('Wren (a traveller) and mentors are not npc= beats', !in_array('Wren Thimblewick', $names, true) && !array_filter($names, fn($n) => in_array($n, npc_cw_fixed_names(), true)));
@@ -125,8 +125,8 @@ q('DELETE FROM user_sight_quests WHERE user_id = ?', [$u['id']]);
 $loc = q_one('SELECT * FROM locations WHERE id = ?', [(int)$r['a_id']]);
 $hook = function (string $slug, string $dp) use (&$u, $loc) { $u = q_one('SELECT * FROM users WHERE id = ?', [$u['id']]); return implode(' | ', trail_sight_quest_hook($u, $slug, $loc, ['dp' => $dp, 'tl' => [], 'gd' => 10])); };
 $base_t = [3, 8.0, 20000]; $GLOBALS['gv_cw_time'] = $base_t;
-$o = $hook($forest, 'day');
-ok('beat 1: the line begins', str_contains($o, 'A quest begins') && str_contains($o, '1 of 5'), $o);
+$o = $hook($qs['beats'][0][0], 'day');
+ok('beat 1: the line begins', str_contains($o, 'A new errand') && str_contains($o, '1 of 5'), $o);
 $step = function (int $nth, string $slug, string $who, string $dp) use (&$base_t, $hook) {
     $GLOBALS['gv_cw_time'] = $base_t;
     $f = npc_cw_forecast($who, $slug);
@@ -143,16 +143,12 @@ $o = $hook($mountain, 'day');
 ok('beat 3 does not count by day (it needs dawn)', !str_contains($o, ' of 5)'), $o);
 $o = $hook($mountain, 'dawn');
 ok('beat 3 at dawn counts', str_contains($o, '(3 of 5)'), $o);
-$step(4, $wet, 'Tuck Bumbleby', 'day');
-$GLOBALS['gv_cw_time'] = $base_t;
-$f = npc_cw_forecast('Juniper Honeycomb', $island);
-ok('beat 5: forecast for Juniper', (bool)$f);
-if ($f) {
-    if (empty($f['now'])) { $o = $hook($island, 'dusk'); ok('beat 5: Juniper not there, says when he is next', str_contains($o, 'Juniper Honeycomb is not here now. Next: ') && !str_contains($o, 'is done'), $o); }
-    $GLOBALS['gv_cw_time'] = [$f['dow'], $f['from'] + 0.2, $base_t[2] + $f['in']];
-    $o = $hook($island, 'dusk');
-    ok('beat 5: Juniper is there, the line is done', str_contains($o, "Wren's Gate Rubbings: Postcards is done"), $o);
-}
+$o = $hook('end-wonder-2-coast', 'day');
+ok('beat 4 by day counts', str_contains($o, '(4 of 5)'), $o);
+$o = $hook('end-wonder-2-desert', 'day');
+ok('beat 5 does not count by day (it needs dusk)', !str_contains($o, 'Postcards is done'), $o);
+$o = $hook('end-wonder-2-desert', 'dusk');
+ok('beat 5 at dusk: the line is done', str_contains($o, "Wren's Gate Rubbings: Postcards is done"), $o);
 ok('the line is finished, paid once', (bool)q_val('SELECT done_at FROM user_sight_quests WHERE user_id = ? AND quest = ?', [$u['id'], 'wonder-postcards']));
 unset($GLOBALS['gv_cw_time']);
 echo $fails ? "$fails FAILED\n" : "ok\n";

@@ -100,10 +100,10 @@ for ($i = 0; $i < 8; $i++) {
     $pickN = $i % 2 === 0 ? $right : ($right + 1) % 3;
     $a = trail_sight_do($u, $exp, $base['slug'], ['pick' => $pickN]); save_exp($exp);
     $after = $tally();
-    if ($i % 2 === 0) { $wins += $after === $before + 1 ? 1 : 0; } else { $losses += $after === $before ? 1 : 0; }
+    if ($i % 2 === 0) { $wins += $after === $before + 1 ? 1 : 0; } else { $losses += $after === $before + 1 ? 1 : 0; }
 }
 ok('the right rhythm counts a cheeky echo (4 of 4)', $wins === 4, (string)$wins);
-ok('a wrong rhythm counts nothing (4 of 4)', $losses === 4, (string)$losses);
+ok('a wrong rhythm pays half a share under Sights v2, so it counts too (4 of 4)', $losses === 4, (string)$losses);
 unset($GLOBALS['gv_cw_time']);
 
 echo "== The Goat Ledge Census\n";
@@ -121,7 +121,7 @@ q('DELETE FROM user_sight_quests WHERE user_id = ?', [$u['id']]);
 $loc = q_one('SELECT * FROM locations WHERE id = ?', [(int)$r['a_id']]);
 $hook = function (string $slug, string $dp) use (&$u, $loc) { $u = q_one('SELECT * FROM users WHERE id = ?', [$u['id']]); return implode(' | ', trail_sight_quest_hook($u, $slug, $loc, ['dp' => $dp, 'tl' => [], 'gd' => 10])); };
 $GLOBALS['gv_cw_time'] = [3, 8.0, 20000];
-$o = $hook($goat, 'day'); ok('beat 1 (goat ledge): the line begins', str_contains($o, 'A quest begins') && str_contains($o, '1 of 5'), $o);
+$o = $hook($goat, 'day'); ok('beat 1 (goat ledge): the line begins', str_contains($o, 'A new errand') && str_contains($o, '1 of 5'), $o);
 $o = $hook($wall, 'day'); ok('beat 2 (echo wall) counts', str_contains($o, '(2 of 5)'), $o);
 $o = $hook($eagle, 'day'); ok('beat 3 (eagle ledge) counts', str_contains($o, '(3 of 5)'), $o);
 $base_t = [3, 8.0, 20000];

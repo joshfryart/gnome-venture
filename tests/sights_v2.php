@@ -265,10 +265,10 @@ t('Lasting marks on Sights: gather-extra and stop-check perks of the road (mark_
 });
 
 echo "== slice 8: the garden Sight\n";
-t('one garden Sight per area: 14 rows, each a Sight of that area, each flower with a seed', function () {
+t('one garden Sight in each of the five regions, each a Sight of that area, each flower with a seed', function () {
     $g = sights_v2_garden_rows(); $bad = [];
     foreach ($g as $code => [$slug, $fl]) { $rid = (int)q_val('SELECT id FROM regions WHERE code = ?', [$code]); if (!$rid || !isset(sights_v2_area_slugs($rid)[$slug]) || !(int)q_val('SELECT seed_item_id FROM plants WHERE slug = ?', [$fl])) $bad[] = "$code:$slug:$fl"; }
-    return count($g) === 14 && !$bad && ($g['NA'][0] ?? '') === '236-wildflowers' ? true : count($g) . ' ' . implode(' ', $bad);
+    return count($g) === 5 && !$bad && ($g['NA'][0] ?? '') === '236-wildflowers' ? true : count($g) . ' ' . implode(' ', $bad);
 });
 t('the first visit in its area gives 1 seed of the native flower (give_item), once', function () use ($uid, $fresh, $put, $std, $use, $rid240, $base) {
     $code = (string)q_val('SELECT code FROM regions WHERE id = ?', [$rid240]);

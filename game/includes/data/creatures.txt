@@ -43,14 +43,14 @@ tide-crab-knight|Tide Crab Knight|large|coast,island|19|Tide Shell:50,Pearl:10|W
 moss-golem|Moss Golem|large|forest,rainforest,mountain|20|Living Moss:70,Golem Pebble:30,*seed:10|A boulder that woke up covered in moss and opinions.
 bramble-wolf|Bramble Wolf|large|forest|22|Bramble Pelt:50,Thorn Fang:30|Woven from thorny vines, it hunts by the smell of fresh soil.
 coconut-crab-titan|Coconut Crab Titan|boss|island|26|Titan Claw:60,Coconut Husk:50,*seed:30|Cracks coconuts like eggs. Cracks gnomes like coconuts.
-great-hawk|Great Hawk|boss|grassland|28|Hawk Feather:70,Sky Talon:30,*guide:5|A shadow that crosses the meadow, and the meadow goes quiet.
-ancient-snapper|Ancient Snapping Turtle|boss|wetland|28|Turtle Scute:60,Mossy Shell:40,*guide:5|Older than the marsh itself, and it has not approved of a single change since.
-reef-leviathan|Reef Leviathan|boss|coast|29|Eel Skin:60,Sea Glass:50,Pearl:20,*guide:5|An eel as long as a village street, with teeth where the last house ought to be.
-old-bramblehorn|Old Bramblehorn|boss|forest|30|Antler Shard:60,Elder Pelt:40,*guide:5|A great stag crowned with living branches. Robins nest in them, and he has never once objected.
-dune-wyrm|Dune Wyrm|boss|desert|30|Wyrm Scale:60,Wyrm Fang:30,Desert Gem:10,*guide:5|The sand ripples. Then the sand stands up.
-snow-owl-monarch|Snow Owl Monarch|boss|tundra,mountain|30|Snowy Plume:60,Frost Crystal:40,*guide:5|Ruler of the white silence.
-storm-eagle|Storm Eagle|boss|mountain|32|Storm Feather:60,Golden Talon:20,*guide:5|Rides the thunder above the peaks.
-jade-jaguar|Jade Jaguar Spirit|boss|rainforest|32|Spotted Pelt:60,Jade Eye:15,*guide:5|A spirit of the deep jungle with eyes like polished jade. It has been watching you since the last bend in the path.
+great-hawk|Great Hawk|boss|grassland|28|Hawk Feather:70,Sky Talon:30|A shadow that crosses the meadow, and the meadow goes quiet.
+ancient-snapper|Ancient Snapping Turtle|boss|wetland|28|Turtle Scute:60,Mossy Shell:40|Older than the marsh itself, and it has not approved of a single change since.
+reef-leviathan|Reef Leviathan|boss|coast|29|Eel Skin:60,Sea Glass:50,Pearl:20|An eel as long as a village street, with teeth where the last house ought to be.
+old-bramblehorn|Old Bramblehorn|boss|forest|30|Antler Shard:60,Elder Pelt:40|A great stag crowned with living branches. Robins nest in them, and he has never once objected.
+dune-wyrm|Dune Wyrm|boss|desert|30|Wyrm Scale:60,Wyrm Fang:30,Desert Gem:10|The sand ripples. Then the sand stands up.
+snow-owl-monarch|Snow Owl Monarch|boss|tundra,mountain|30|Snowy Plume:60,Frost Crystal:40|Ruler of the white silence.
+storm-eagle|Storm Eagle|boss|mountain|32|Storm Feather:60,Golden Talon:20|Rides the thunder above the peaks.
+jade-jaguar|Jade Jaguar Spirit|boss|rainforest|32|Spotted Pelt:60,Jade Eye:15|A spirit of the deep jungle with eyes like polished jade. It has been watching you since the last bend in the path.
 # v0.9.7: for regions 23-35 (Spicepeak, the Monsoon Tangle, the Greatcanopy, Thornacre Savanna, the Coralscatter); levels 24-37, so those regions stop meeting scaled wolves
 delta-gharial|Delta Gharial|large|wetland|24|Mire Hide:55,Eel Skin:30,*seed:8|A river-bank log with a very long nose and no sense of humour about gnomes on its mud.
 emerald-python|Emerald Python|large|rainforest,wetland|25|Snake Skin:60,Snake Fang:30,Jade Eye:4|Hangs from the canopy like a green rope. It is the sort of rope that hugs back.

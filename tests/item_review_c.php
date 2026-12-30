@@ -146,7 +146,7 @@ q('DELETE FROM stall_listings WHERE seller_id = ? AND item_id = ?', [$uid, $sb])
 echo "== group C: R14 kettle keys\n";
 $named = tea_named();
 ok('no kettle tea key is a kitchen recipe or item slug', !array_filter(array_keys($named), fn($s) => q_val('SELECT 1 FROM recipes WHERE slug = ?', [$s]) || q_val('SELECT 1 FROM items WHERE slug = ?', [$s])));
-ok('the three renamed keys exist, the old ones do not', isset($named['kettle-mint-tea'], $named['kettle-meadowsweet-tea'], $named['kettle-desert-sage-tea']) && !isset($named['mint-tea']) && !isset($named['meadowsweet-tea']) && !isset($named['desert-sage-tea']) && count($named) === 20);
+ok('the three renamed keys exist, the old ones do not', isset($named['kettle-mint-tea'], $named['kettle-meadowsweet-tea'], $named['kettle-desert-sage-tea']) && !isset($named['mint-tea']) && !isset($named['meadowsweet-tea']) && !isset($named['desert-sage-tea']) && count($named) === 15);   // 20 before the closed regions
 $u2 = (int)q_val("SELECT id FROM users WHERE username <> 'sprout' ORDER BY id LIMIT 1") ?: $uid;
 q('DELETE FROM user_tea_journal WHERE user_id IN (?, ?)', [$uid, $u2]);
 q('INSERT INTO user_tea_journal (user_id, tea_slug, first_day, times) VALUES (?, ?, ?, ?)', [$uid, 'mint-tea', '2026-03-01', 4]);
@@ -163,7 +163,7 @@ ok('the journal shows them found', isset($f['found']['kettle-mint-tea']) && $f['
 q('DELETE FROM user_tea_journal WHERE user_id = ?', [$uid]);
 
 echo "== group C: B6 stop acts, H4 note\n";
-foreach ([['r_ea_perilla_pickled_leaves', 'perilla', 'EA'], ['r_sa_tamarillo_chutney', 'tamarillo', 'SA'], ['r_sa_naranjilla_cordial', 'naranjilla', 'SA'], ['r_oc_noni_juice', 'noni', 'OC']] as [$slug, $crop, $reg]) {
+foreach ([['r_sa_tamarillo_chutney', 'tomato', 'SA'], ['r_sa_naranjilla_cordial', 'lemongrass', 'SA']] as [$slug, $crop, $reg]) {   // tamarillo and naranjilla left the crop list; the East Asia and Oceania acts closed with their regions
     stops_import_regional();
     $a = q_one('SELECT spec, region, kind FROM stop_acts WHERE slug = ?', [$slug]);
     ok("$slug is a craft that takes $crop", $a && $a['kind'] === 'craft' && str_starts_with((string)$a['spec'], $crop . ':') && $a['region'] === $reg, json_encode($a));

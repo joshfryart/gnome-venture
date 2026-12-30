@@ -50,9 +50,9 @@ ok('cond text: "on Lyra Fiddlewing\'s birthday"', trail_sight_cond_text('bd=lyra
 
 echo "== letters: letter=<key>\n";
 q("DELETE FROM user_items WHERE user_id = ? AND item_id = (SELECT id FROM items WHERE slug = 'letter-stork-post')", [$uid]);
-$l1 = trail_sight_pay($u, $loc, 'fp=1,letter=stork-post', 'Tuck Bumbleby', $now);
+$l1 = trail_sight_pay($u, $loc, 'fp=1,letter=stork-post', 'Wick Nettlebed', $now);
 $desc = (string)q_val("SELECT description FROM items WHERE slug = 'letter-stork-post'");
-ok('the villager hands over a letter: a satchel item with the text', $have('letter-stork-post') === 1 && str_contains($desc, 'steady hands') && (bool)array_filter($l1, fn($l) => str_contains($l, 'A letter from Tuck Bumbleby')), json_encode($l1));
+ok('the villager hands over a letter: a satchel item with the text', $have('letter-stork-post') === 1 && str_contains($desc, 'steady hands') && (bool)array_filter($l1, fn($l) => str_contains($l, 'A letter from Wick Nettlebed')), json_encode($l1));
 trail_sight_pay($u, $loc, 'letter=stork-post', '', $now);
 ok('a second time no second copy', $have('letter-stork-post') === 1);
 ok('a letter cannot be sold or given (tradable 0)', (int)q_val("SELECT tradable FROM items WHERE slug = 'letter-stork-post'") === 0);

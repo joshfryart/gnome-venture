@@ -202,7 +202,7 @@ ok('the gulls of end-delve-2-island: Grit 11 or a sardine', $A['end-delve-2-isla
 ok('the caravan at end-wonder-2-grassland swaps figs for any seed', str_contains($folkRow('end-wonder-2-grassland', 'Orla Cobblefield')['rewards'], 'give=any-seed:1'));
 ok('the scarecrow takes any crop or flower, the hay wagon any seed', str_contains($A['scarecrow']['rewards'], 'take=any-produce+flower:1') && str_contains($A['236-haywagon']['rewards'], 'take=any-seed:1') && !str_contains($A['scarecrow']['win'], 'carrot'));
 ok('Tobias\'s discounts are for seeds only (crossroads, kettle tree, switchback)', str_contains($folkRow('232-crossroads', 'Tobias Trundle')['rewards'], 'disc=shop:20:60:seed') && str_contains($folkRow('316-kettletree', 'Tobias Trundle')['rewards'], ':seed') && str_contains($folkRow('mountain-the-switchback-bend', 'Tobias Trundle')['rewards'], 'disc=shop:20:60:seed'));
-ok('Keeper Loamwick tips the next fishing Sight, the lily-pad frog the next crossing', (bool)array_filter($F['coast-the-lighthouse-shadow'] ?? [], fn($f) => $f['who'] === 'Keeper Loamwick' && str_contains($f['rewards'], 'nextkind=fishing:fish=1')) && str_contains($folkRow('wetland-the-lily-pad-ford', 'Wick Rushworth')['rewards'], 'nextkind=crossing:+2'));
+ok('Keeper Loamwick tips the next fishing Sight, the lily-pad frog the next crossing', (bool)array_filter($F['coast-the-lighthouse-shadow'] ?? [], fn($f) => $f['who'] === 'Keeper Loamwick' && str_contains($f['rewards'], 'nextkind=fishing:fish=1')) && str_contains($folkRow('wetland-the-lily-pad-ford', 'Perrin Acorncap@v-sa-4-2')['rewards'], 'nextkind=crossing:+2'));
 ok('the new data lints clean', !sights5_lint_kinds($A));
 
 q('DELETE FROM trail_sight_rows WHERE slug = ?', [$base['slug']]);

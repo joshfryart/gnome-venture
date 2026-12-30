@@ -95,7 +95,7 @@ ok('the last beat does not start the line', !array_filter($o, fn($x) => str_cont
 $o = trail_sight_quest_hook($u, $slugs[1], $locq, $nowq());
 ok('a middle beat does not start it either', !array_filter($o, fn($x) => str_contains($x, 'First and Last')), json_encode($o));
 $o = trail_sight_quest_hook($u, $slugs[0], $locq, $nowq());
-ok('the first beat starts it', (bool)array_filter($o, fn($x) => str_contains($x, 'A quest begins: First and Last')), json_encode($o));
+ok('the first beat starts it', (bool)array_filter($o, fn($x) => str_contains($x, 'A new errand: First and Last')), json_encode($o));
 $o = trail_sight_quest_hook($u, $slugs[1], $locq, $nowq());
 ok('the gift beat counts and hands its item over', (bool)array_filter($o, fn($x) => str_contains($x, 'middle a') && str_contains($x, 'Garden Honey')) && (int)q_val('SELECT qty FROM user_items WHERE user_id = ? AND item_id = ?', [$u['id'], $hid]) === 1, json_encode($o));
 ok('qd= is false before the line is done', !trail_sight_cond_ok('qd=zz-fl-quest', trail_sight_now($locq, null, $u)));

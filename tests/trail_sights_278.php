@@ -117,8 +117,8 @@ foreach (['forest-the-glow-moss-grotto', 'mountain-the-echo-wall', 'desert-the-m
     $condLines = $rw ? preg_match_all('/(^| \/\/ )\{[^}]+\}/', $rw['win']) : 0;
     ok("$sl: at least three of streak / tally / title / hint / buff, and {cond} win lines", $rw && $extras >= 3 && $condLines >= 2 && !trail_sight_lint($rw), json_encode([$kinds, $condLines, $rw ? trail_sight_lint($rw) : 'missing']));
 }
-foreach (['end-wonder-2-forest' => 5, 'end-haven-2-grassland' => 5, 'end-lair-1-mountain' => 2] as $sl => $n)
-    ok("$sl has a line for each of its $n destinations", preg_match_all('/\{to=lm-[a-z0-9-]+\}/', $all[$sl]['win']) >= $n);
+foreach (['end-wonder-2-forest' => 1, 'end-haven-2-grassland' => 2, 'end-lair-1-mountain' => 1] as $sl => $n)
+    ok("$sl has a line for each of its $n destinations in the five regions", preg_match_all('/\{to=lm-[a-z0-9-]+\}/', $all[$sl]['win']) >= $n);
 
 echo $fails ? "$fails FAILED\n" : "ok\n";
 exit($fails ? 1 : 0);

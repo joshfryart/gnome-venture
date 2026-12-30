@@ -60,12 +60,12 @@ $items0 = $n('items');
 creatures_v2_boot();
 ok('the boot ran once (creatures_v2_done)', setting('creatures_v2_done') === '1');
 ok('all 60 creatures are in the world, active', (int)q_val("SELECT COUNT(*) FROM creatures WHERE active = 1 AND slug IN ({$inList($slugs)})") === 60);
-ok('exactly the 5 new items were made (no item made by a misspelt drop)', $n('items') - $items0 === 5, (string)($n('items') - $items0));
+ok('exactly 6 items were made: the 5 new ones and Kola Nut, whose crop the rework cut (no item made by a misspelt drop)', $n('items') - $items0 === 6, (string)($n('items') - $items0));
 $bad = [];
 foreach (CREATURES_V2_ITEMS as $name => [$desc]) { $i = q_one('SELECT * FROM items WHERE name = ?', [$name]); if (!$i || $i['category'] !== 'part' || $i['description'] !== $desc || !ph_path((string)$i['slug'])) $bad[] = $name; }
 ok('each new item is a part with its own description and a placeholder picture', !$bad, implode(',', $bad));
 $dropCat = fn(string $slug, string $item) => (string)q_val('SELECT i.category FROM creature_drops d JOIN items i ON i.id = d.item_id JOIN creatures c ON c.id = d.creature_id WHERE c.slug = ? AND i.id = ?', [$slug, pfc_item_for_drop($item)]);
-ok('Kola Nut and Silk Cocoon bind to the items that exist (the crop, the Silkworm Shelf part)', $dropCat('okapi', 'Kola Nut') !== '' && $dropCat('okapi', 'Kola Nut') !== 'part' && $dropCat('great-panda', 'Silk Cocoon') === 'part' && (string)q_val('SELECT slug FROM items WHERE id = ?', [pfc_item_for_drop('Silk Cocoon')]) === 'silk-cocoon', $dropCat('okapi', 'Kola Nut'));
+ok('Kola Nut is a part now, and Silk Cocoon binds to the Silkworm Shelf part', $dropCat('okapi', 'Kola Nut') === 'part' && $dropCat('great-panda', 'Silk Cocoon') === 'part' && (string)q_val('SELECT slug FROM items WHERE id = ?', [pfc_item_for_drop('Silk Cocoon')]) === 'silk-cocoon', $dropCat('okapi', 'Kola Nut'));
 $rh = q_one("SELECT * FROM creatures WHERE slug = 'acacia-giraffe'");
 ok('stats from size and level above 40 (large Lv 45: 224 hp, attack 18, defence 26, d8+11, 432 xp)', [(int)$rh['hp'], (int)$rh['attack'], (int)$rh['defense'], (int)$rh['dmg_die'], (int)$rh['dmg_bonus'], (int)$rh['xp']] === [224, 18, 26, 8, 11, 432], json_encode($rh));
 ok('an Almanac page for each', (int)q_val("SELECT COUNT(*) FROM encyclopedia_entries WHERE unlock_key IN (" . $inList(array_map(fn($s) => 'creature:' . $s, $slugs)) . ')') === 60);

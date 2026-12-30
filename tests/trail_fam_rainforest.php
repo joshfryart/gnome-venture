@@ -47,7 +47,7 @@ $new = null; for ($d = 0; $d < 28; $d++) if (moon_phase($d)['key'] === 'new') { 
 ok('mo=full holds only at full moon', trail_sight_cond_ok('dp=night/mo=full', ['dp' => 'night', 'mo' => 'full']) && !trail_sight_cond_ok('dp=night/mo=full', ['dp' => 'night', 'mo' => 'new']) && !trail_sight_cond_ok('dp=night/mo=full', ['dp' => 'day', 'mo' => 'full']));
 
 echo "== appointment chip (next-appointment from the clockwork)\n";
-$who = 'Posy Marrowby';
+$who = 'Linden Tumblethorn';
 $GLOBALS['gv_cw_time'] = [3, 8.0, 20000];   // pin the clockwork clock: the forecast's day index must be the one the checks below set (20000 + in), not today's real date
 $f = npc_cw_forecast($who, $lantern, 'dp=night');   // 2.7.06: the forecast honours the folk row's when, as the layer's chip does
 ok("$who has a forecast at the lantern fruit", $f !== null);
@@ -71,7 +71,7 @@ foreach (TRAIL_FAM_RAINFOREST_POOLS as $s) {
     $lint = array_filter(trail_sight_lint($all[$s]), fn($p) => !str_starts_with($p, 'no landmark picture'));
     ok("$s lints clean", !$lint, json_encode(array_values($lint)));
 }
-ok('full moon bonuses on the night rows (pool, orchid tree, lantern fruit)', in_array('item=dew-pearl:1@20?dp=night/mo=full', $tokens($pool), true) && in_array('item=cut-moth-orchid:1@30?dp=night/mo=full', $tokens($orchid), true) && in_array('buff=sense:1:240?dp=night/mo=full', $tokens($lantern), true));
+ok('full moon bonuses on the night rows (pool, orchid tree, lantern fruit)', in_array('item=dew-pearl:1@20?dp=night/mo=full', $tokens($pool), true) && in_array('item=cut-guaria-morada:1@30?dp=night/mo=full', $tokens($orchid), true) && in_array('buff=sense:1:240?dp=night/mo=full', $tokens($lantern), true));
 foreach ([$orchid, $lantern] as $s) { $lint = array_filter(trail_sight_lint($all[$s]), fn($p) => !str_starts_with($p, 'no landmark picture')); ok("$s lints clean", !$lint, json_encode(array_values($lint))); }
 
 echo "== play: a pool row's tally and the title\n";
@@ -108,7 +108,7 @@ $qs = trail_sight_quests()['orchid-that-opens-at-night'] ?? null;
 ok('the line exists with 5 beats, every beat at night, at least 2 npc= beats', $qs && count($qs['beats']) === 5 && count(array_filter($qs['beats'], fn($b) => $b[2] === 'dp=night')) === 5 && count(array_filter($qs['beats'], fn($b) => str_starts_with($b[3], 'npc='))) >= 2);
 ok('it passes the quest lint', $qs && !trail_sight_quest_lint($qs, $all, trail_sight_quests()), json_encode($qs ? trail_sight_quest_lint($qs, $all, trail_sight_quests()) : null));
 ok('no mentor is used', !array_filter(array_map(fn($b) => substr($b[3], 4), array_filter($qs['beats'], fn($b) => str_starts_with($b[3], 'npc='))), fn($n) => in_array($n, npc_cw_fixed_names(), true)));
-$npcs = ['Posy Marrowby' => $lantern, 'Juniper Puddlefoot' => $giant, 'Quill Thistledown' => $orchid];
+$npcs = ['Linden Tumblethorn' => $lantern, 'Tuck Fiddlewood' => $giant, 'Gorse Kettleby' => $orchid];
 foreach ($npcs as $n => $s) ok("$n is a free villager (the clockwork moves them)", npc_cw_profile(npc_cw_who_key($n))['mode'] === 'free');
 foreach ([[20000, 0], [20003, 2], [20009, 5], [20015, 6]] as [$di, $dow]) {
     $GLOBALS['gv_cw_time'] = [$dow, 8.0, $di];
@@ -121,9 +121,9 @@ $hook = function (string $slug, string $dp) use (&$u, $loc) { $u = q_one('SELECT
 $base_t = [3, 8.0, 20000];
 $GLOBALS['gv_cw_time'] = $base_t;
 $o = $hook($fern, 'day');
-ok('beat 1 by day does not start the line (it is a night line)', !str_contains($o, 'A quest begins'), $o);
+ok('beat 1 by day does not start the line (it is a night line)', !str_contains($o, 'A new errand'), $o);
 $o = $hook($fern, 'night');
-ok('beat 1 (fern glade) at night: the line begins', str_contains($o, 'A quest begins') && str_contains($o, '1 of 5'), $o);
+ok('beat 1 (fern glade) at night: the line begins', str_contains($o, 'A new errand') && str_contains($o, '1 of 5'), $o);
 $step = function (int $nth, string $slug, string $who, string $mark = '') use (&$base_t, $hook) {
     $GLOBALS['gv_cw_time'] = $base_t;
     $f = npc_cw_forecast($who, $slug);
@@ -137,14 +137,14 @@ $step = function (int $nth, string $slug, string $who, string $mark = '') use (&
     $base_t = [$f['dow'], $f['to'] + 0.5, $base_t[2] + $f['in']];
     return true;
 };
-$step(2, $lantern, 'Posy Marrowby');
+$step(2, $lantern, 'Linden Tumblethorn');
 $GLOBALS['gv_cw_time'] = $base_t;
 $o = $hook($pool, 'day');
 ok('beat 3 (mist pool) does not count by day', !str_contains($o, '(3 of 5)'), $o);
 $o = $hook($pool, 'night');
 ok('beat 3: at night the bud shows in the mist', str_contains($o, '(3 of 5)'), $o);
-$step(4, $giant, 'Juniper Puddlefoot');
-$step(5, $orchid, 'Quill Thistledown', 'The Orchid That Opens at Night is done');
+$step(4, $giant, 'Tuck Fiddlewood');
+$step(5, $orchid, 'Gorse Kettleby', 'The Orchid That Opens at Night is done');
 ok('the finale paid: the line is done', (bool)q_val('SELECT done_at FROM user_sight_quests WHERE user_id = ? AND quest = ?', [$u['id'], 'orchid-that-opens-at-night']));
 ok('nothing more counts afterwards', $hook($orchid, 'night') === '');
 unset($GLOBALS['gv_cw_time']);

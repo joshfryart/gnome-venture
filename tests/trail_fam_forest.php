@@ -106,8 +106,8 @@ $dpnow = ['dusk' => ['dp' => 'dusk', 'tl' => []], 'night' => ['dp' => 'night', '
 $hook = function (string $slug, string $dp) use (&$u, $loc, $dpnow) { $u = q_one('SELECT * FROM users WHERE id = ?', [$u['id']]); return implode(' | ', trail_sight_quest_hook($u, $slug, $loc, $dpnow[$dp])); };
 $GLOBALS['gv_cw_time'] = [3, 8.0, 20000];
 $o = $hook('forest-the-mossy-stair', 'dusk');
-ok('beat 1 (no villager): the line begins', str_contains($o, 'A quest begins') && str_contains($o, '1 of 5'), $o);
-$beats = [[$branch, 'dusk'], [$bough, 'night'], [$grotto, 'night'], [$branch, 'dusk']];
+ok('beat 1 (no villager): the line begins', str_contains($o, 'A new errand') && str_contains($o, '1 of 5'), $o);
+$beats = array_map(fn($b) => [$b[0], str_contains($b[2], 'night') ? 'night' : 'dusk'], array_slice($qs['beats'], 1));   // as the data has them
 $base_t = [3, 8.0, 20000]; $nth = 1;
 foreach ($beats as [$slug, $dp]) {
     $nth++;

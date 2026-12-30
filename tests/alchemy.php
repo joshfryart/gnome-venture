@@ -22,7 +22,7 @@ foreach (ALCHEMY_ITEMS as $slug => [$name, $cat, , $price]) {
     ok("$slug recipe in potions", q_val('SELECT category FROM recipes WHERE slug = ?', [$slug]) === 'potions');
 }
 $n = (int)q_val("SELECT COUNT(*) FROM recipes WHERE category = 'potions'");
-ok('21 potion recipes (8 + 6 alt rows from 2.7.58 + 7 augments)', $n === 21, (string)$n);
+ok('20 potion recipes (8 + 5 alt rows + 7 augments)', $n === 20, (string)$n);
 // value check: every potion sells for more than its ingredients cost, and less than twice
 foreach (q("SELECT r.slug, r.ingredients, r.output_qty, i.base_price FROM recipes r JOIN items i ON i.id = r.output_item_id WHERE r.category = 'potions'")->fetchAll() as $r) {
     if (str_starts_with((string)$r['slug'], 'aug-')) { ok("augment {$r['slug']} is priced under its ingredients", (int)$r['base_price'] > 0); continue; }   // any-/rare- part keys have no slug to price
