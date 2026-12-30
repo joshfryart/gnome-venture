@@ -1,0 +1,46 @@
+# Under the rubble (rework section 4): what the Clear step of each mend village turns up. Shown in the result, never listed beforehand. Read by includes/mend.php.
+# loc slug | what | one dry line | letter half (page rows only)
+# what: item:slug:qty (into the satchel) · decor:slug (one piece for the yard) · polish:1 (Ffej asleep in a crate: one free Polish) · page:letter-N-a or page:letter-N-b
+# Six letters from before the Shrug, torn in half, two villages each. Half b always changes what half a seemed to say. Whichever is found first is shown alone,
+# with the torn edge; with both, they are read as one letter. Letter 6 has one half in the first region and one in the last.
+# The line: at most 120 characters. The letter half: at most 220. A half opens or closes in the middle of its sentence on purpose.
+#
+# ---- The Maplewold
+v-na-1-1|item:raspberry-jam:1|A jar of raspberry jam, still good. The lid says SUMMER. It doesn’t say which.
+v-na-1-2|page:letter-1-a|Half a letter, stuck to the bottom of a hive. The bees had kept it dry.|Dear Fennel, I have thought about it all week, I have walked round the pond with it, and I can’t marry you
+v-na-1-3|decor:wind-chime|A wind chime made of spoons. That’s where the spoons went, then.
+v-na-2-1|polish:1|A crate, with Ffej asleep in it. Ffej would like it known that somebody has to test the crates.
+v-na-3-2|page:letter-1-b|The other half of something. Fennel read it once and went to look at the river.|in my old hat. It fell in when I was practising how to ask. Could you lend me yours for Saturday? Your Oats
+v-na-4-1|page:letter-6-a|Half a letter, folded very small. No name on it, and nobody up here knows the hand.|My dears. I have gone as far as the road goes, to see what was at the end of it, and I am not coming back
+#
+# ---- Mistmoor
+v-nwe-1-1|decor:stone-lantern|A stone lantern, on its side, with a snail living in it. The snail has been asked. The snail will move.
+v-nwe-1-2|page:letter-2-a|Half a letter, in a hand that pressed hard enough to go through.|To Willa. I know it was you who cut my hedge. I watched you do it, from the window, the whole evening, and I want you to know
+v-nwe-1-3|item:blackcurrant-jam:1|A jar of blackcurrant jam labelled NOT FOR YOU. Everybody here is sure it means somebody else.
+v-nwe-2-1|page:letter-2-b|A half with a teacup ring on it. It had been written, read over, and not sent.|it has never looked better. I never had the eye for it. Come in for soup next time, instead of standing out in the wet. G. Thole
+v-nwe-3-1|polish:1|A lobster pot, with Ffej in it. Ffej went in to see how it worked. It works.
+v-nwe-4-1|decor:icicle-chime|A string of icicles that never melted. The children have named them all. One is called Gerald.
+#
+# ---- Maizehollow
+v-ca-1-1|item:chili-jam:1|Chili jam. Three warnings on the label, each in a different hand.
+v-ca-1-2|page:letter-3-a|A torn page from somebody’s ledger. Everything in it adds up, which narrows it down.|STOCK-TAKING. Sacks, 40. Bells, 1. Trumpets, 2. Beans, enough. Friends, none
+v-ca-1-3|decor:sundial|A sundial, face down. Under there it has been ten past four for years.
+v-ca-2-1|polish:1|Ffej, asleep in the offering bowl. Two pilgrims had left Ffej a biscuit.
+v-ca-3-1|decor:gazing-ball|A gazing ball. Look into it and you can see somebody with rubble in their hair.
+v-ca-4-1|page:letter-3-b|The bottom of a page. Hazel went quiet, then checked the figures.|missing. All present, all fed, one asleep on the beans. I went round twice because I liked it. Best count of the year. H. D.
+#
+# ---- The Sunsprinkle Isles
+v-cb-1-1|decor:hammock|A hammock, still tied to both posts. The posts were what fell down.
+v-cb-1-2|page:letter-4-a|Half a letter, washed soft. Three islands have each been frightened by it.|Dear Nettle, I don’t want you to worry, but the ship is going down, everybody aboard is singing, and I don’t think anyone has noticed
+v-cb-1-3|item:pineapple-chutney:1|Pineapple chutney, sealed with candle wax and what looks like a second, more worried layer of wax.
+v-cb-2-1|page:letter-4-b|A soft, sandy half. Nettle says it is the spray.|that it is nearly bedtime. I shall pull the plug in a minute. Six children, one bath, one ship. Home Thursday, bring towels. Your sister
+v-cb-3-1|decor:beach-ball|A beach ball, still blown up after all this time. Somebody had tremendous lungs.
+v-cb-4-1|polish:1|A crate marked THIS WAY UP. Ffej was in it, and wasn’t.
+#
+# ---- The Rainroot Reaches
+v-sa-1-1|item:cane-syrup:1|Cane syrup, so thick that there is a spoon standing up in it. Nobody will own to the spoon.
+v-sa-1-2|page:letter-5-a|Half a letter, all in capitals. It must have been windy.|HELLO. IT IS ME, ON THE OTHER ROCK. I HAVE SHOUTED ACROSS TO YOU EVERY MORNING FOR A MONTH AND YOU HAVE NEVER ONCE ANSWERED
+v-sa-2-1|decor:wind-harp|A wind harp. It plays one note, but it means it.
+v-sa-2-2|page:letter-5-b|The other half. Hazel says it is not theirs, and has put it in a safe place.|SO TODAY I CLIMBED DOWN AND KNOCKED. YOU WERE OUT. THEY SAY YOU ARE UP ON YOUR ROCK, SHOUTING ACROSS TO ME. SUPPER AT SIX? ADZE
+v-sa-3-1|decor:bird-box|A letterbox with a bird living in it. The bird has read everything.
+v-sa-4-2|page:letter-6-b|Half a letter, folded very small. Wren read it twice, then went for a walk.|to fetch my good spoon, as there isn’t time. There is a table here as long as the road. Shut the door, bring a coat, and come. All of you
