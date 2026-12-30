@@ -20,8 +20,6 @@ function journey_story(array $u): void
     $ch = journey_story_chapter((int)($_GET['j'] ?? 0));
     $row = $ch ? journey_row((int)$u['id'], $ch) : null;
     if ($l === '' && $row && $row['done_at']) $l = 'out';
-    $css = 'assets/journey5.css';
-    echo '<link rel="stylesheet" href="' . e(url($css . '?v=' . APP_VERSION . '-' . filemtime(APP_ROOT . '/' . $css))) . '">';
     if ($l === 'all') echo journey_letters_html($u);
     elseif ($l === 'p' || ($l === 'in' && $row) || ($l === 'out' && $row && $row['done_at'])) echo journey_reader_html($u, $l, $l === 'p' ? null : $ch);
     else echo journey_now_html($u);
