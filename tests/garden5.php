@@ -245,6 +245,30 @@ ok('the crop pauses', (int)row($k)['owed_days'] === $was);
 ok('picking is free', g5_tend($uid, 'pick', [])['ok'] && !(int)q_val('SELECT COUNT(*) FROM plot_tiles WHERE plot_id = ? AND pest IS NOT NULL', [$pid]));
 sw('pests_on', '0');
 
+// ---- pals at work: one morning of the crew
+clean();
+require_once APP_ROOT . '/includes/game_clock.php';
+g5_place($uid, 'building', 'compost_bin', 0, 0);
+ok('the crew opens with the first building', pcrew_open(rw_app_user($uid)));
+ok('nobody weeds here, and an unknown pal is refused', !g5_crew($uid, 'weed', 'nobody')['ok'] && !g5_crew($uid, 'water', 'nobody')['ok']);
+q('UPDATE user_items SET qty = 9 WHERE user_id = ? AND item_id = ?', [$uid, seed('radish')]);
+put('0-3', 'radish'); ripe('0-3');
+put('1-3', 'pumpkin', ['pest' => 'aphids']);
+put('2-3', 'pumpkin');
+foreach (['0-3', '1-3', '2-3'] as $k) pcrew_remember((int)row($k)['id'], (int)row($k)['plant_id']);
+$roles = array_fill_keys(['water', 'pests', 'harvest', 'plant'], ['pal_uid' => 'nobody', 'done' => 0, 'seeds' => '']);
+$d = gclock_plot_day($pid);
+$w = pcrew_work_plot(rw_app_user($uid), q_one('SELECT * FROM plots WHERE id = ?', [$pid]), $roles, $d);
+g5_forget();
+ok('the pals harvest, plant the same again and pick pests', $w['harvest'] === 1 && $w['plant'] >= 1 && $w['pests'] === 1 && (int)row('0-3')['plant_id'] === pid('radish') && !(int)row('0-3')['owed_days'] && !row('1-3')['pest'], json_encode($w));
+ok('and nothing is dry after them', !array_filter(g5_state($uid)['tiles'], fn($t) => $t['state'] === 'dry'), json_encode($w));
+
+// ---- one whole sleep
+clean();
+put('0-3', 'radish'); put2('0-3', ['water_day' => gclock_plot_day($pid)]);
+ok('game_sleep() runs with these beds', game_sleep($uid) !== null);
+ok('and the radish is ripe in the morning', tile(g5_state($uid), '0-3')['state'] === 'ripe', json_encode(row('0-3')));
+
 // ---- the older forms of garden.php
 clean();
 give_item($uid, seed('radish'), 5);

@@ -19,12 +19,12 @@ $int = fn(string $k): int => (int)$str($k);
 $obj = $str('obj') ?: ($str('id') ?: $str('bed'));   // a thing's id, or a bed's "x-y"
 
 if (!is_post()) $out(g5_reply(false, 'POST only.'), 405);
-if (!hash_equals(csrf_token(), $str('csrf'))) $out(g5_reply(false, 'Your page is old. Open the garden again.'), 400);
 $u = current_user();
 if (!$u) $out(g5_reply(false, 'Please log in first.'), 403);
 if (!g5_on()) $out(g5_reply(false, 'This garden is closed for now.'), 403);
-refresh_energy($u);
 $uid = (int)$u['id'];
+if (!hash_equals(csrf_token(), $str('csrf'))) $out(g5_refuse($uid, 'Your page is old. Open the garden again.'), 400);
+refresh_energy($u);
 $sq = is_array($_POST['sq'] ?? null) ? $_POST['sq'] : explode(',', $str('sq'));
 $sq = array_slice(array_values(array_unique(array_filter($sq, fn($k) => is_string($k) && preg_match('/^\d{1,2}-\d$/', $k)))), 0, 48);
 
@@ -39,11 +39,12 @@ try {
         'away' => g5_away($uid, $obj),
         'undo' => g5_undo($uid),
         'crew' => g5_crew($uid, $str('role'), $str('pal')),
-        default => g5_reply(false, 'That is not something the garden knows.'),
+        default => g5_refuse($uid, 'That is not something the garden knows.'),
     };
 } catch (Throwable $e) {
     if (db()->inTransaction()) db()->rollBack();
     error_log('garden_api: ' . get_class($e) . ': ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
-    $r = g5_reply(false, 'Something went wrong there. Try again.');
+    g5_forget();
+    $r = g5_refuse($uid, 'Something went wrong there. Try again.');
 }
 $out($r);

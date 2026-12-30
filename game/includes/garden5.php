@@ -682,7 +682,7 @@ function g5_do_plant(int $uid, int $plotId, array $pairs): array
         }
     });
     foreach ($todo as [, $item]) calling_event($uid, 'tend', 'plant', 1, ['kind' => (string)$seed[$item]['kind'], 'plant' => (string)$seed[$item]['slug']]);
-    tour_event($uid, 'plant');
+    foreach (['till', 'soil', 'plant'] as $step) tour_event($uid, $step);   // nothing to till here: planting settles those steps too
     $out = [['ok', 'Planted ' . g5_list($done) . '.']];
     if (count($todo) < $all) $out[] = ['err', 'You ran out of energy for the rest.'];
     elseif ($why !== '' && count($pairs) > $all) $out[] = ['err', $why];
@@ -1161,6 +1161,13 @@ function g5_picture(int $uid, int $plotId): array
     $code = array_search($open + 1, G5_PLOT_LAMPS, true);
     $r['plots'] = ['open' => $open, 'next' => $code === false ? null : ['needs' => 'Light the ' . G5_LAMP_NAMES[$code] . '’s lamp']];
     return $r;
+}
+
+/** A refusal that still tells the gnome's true energy, Petals and seeds, so a page may take them over. */
+function g5_refuse(int $uid, string $msg): array
+{
+    $plotId = active_plot_id($uid);
+    return ($plotId ? ['tiles' => [], 'objs' => []] + array_intersect_key(g5_reply(false, $msg), ['ok' => 1, 'msgs' => 1]) + g5_picture($uid, $plotId) : g5_reply(false, $msg));
 }
 
 /** Only the rows that are new or different. */
