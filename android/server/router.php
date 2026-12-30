@@ -31,4 +31,9 @@ if (in_array($gvPath, ['/login.php', '/logout.php', '/register.php', '/guest.php
     header('Location: /app-enter');
     exit;
 }
+// A page that is not there (an old link): the front door, not a bare "Not Found". Files a page asks for by itself still say 404.
+if (!is_file($_SERVER['DOCUMENT_ROOT'] . $gvPath) && !is_file(rtrim($_SERVER['DOCUMENT_ROOT'] . $gvPath, '/') . '/index.php') && preg_match('~(\.php|/[^./]*)$~', $gvPath)) {
+    header('Location: /');
+    exit;
+}
 return false;

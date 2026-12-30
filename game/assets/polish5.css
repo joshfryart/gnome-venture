@@ -112,7 +112,7 @@ body.dock-side main.paper p:last-child:has(> a[href$="puzzles.php"]:only-child) 
   body.dock-side .homepanel section.box:has(> .statsplit) > :is(.palhead, p.help, .statsel, #effects):not(#_) { grid-column: 1; grid-row: auto; }
   body.dock-side .homepanel section.box:has(> .statsplit) > .palhead:not(#_) { grid-row: 1; }
   body.dock-side .homepanel section.box:has(> .statsplit) > .palhead + p.help:not(#_) { display: none; }
-  body.dock-side .homepanel .statsplit > .radar:not(#_) { grid-column: 1; grid-row: 2; width: 230px; max-height: 200px; margin: 0 auto; }
+  body.dock-side .homepanel .statsplit > .radar:not(#_) { grid-column: 1; grid-row: 2; width: 282px; max-height: 200px; margin: 0 auto; }
   body.dock-side .homepanel .statsplit > .statlist:not(#_) { grid-column: 2; grid-row: 1 / span 6; width: 100%; max-width: none; margin: 0; }
   body.dock-side .homepanel .statsplit > .statlist > li { max-width: none; }
 }
@@ -124,3 +124,24 @@ body.dock-side main.paper p:last-child:has(> a[href$="puzzles.php"]:only-child) 
 @media (orientation: landscape) and (max-height: 519px) {
   main.paper .marketwanted .itm__win:not(#_) { height: 78px; }
 }
+
+/* ---- the stat wheel: names you can read ---- */
+main.paper .homepanel .radar:not(#_) { width: 300px; margin: 0 auto; }
+main.paper .homepanel .radar .rlab:not(#_) { font-size: 16.5px; font-weight: 700; }
+main.paper .homepanel .radar .rlab.on:not(#_) { font-weight: 800; }
+
+/* ---- three figures of energy and a count on the bolt: the figures move over ---- */
+.dockroot.dk-side .dk-plate:has(.dk-badge) .dk-in > .dk-sr:first-child { justify-content: flex-end; }
+
+/* ---- an animal's card: tap the animal for a new name ---- */
+.gyname { width: 100%; min-width: 0; }
+.gyname > summary { display: flex; flex-flow: row wrap; align-items: center; justify-content: center; column-gap: 4px; min-height: 40px; list-style: none; cursor: pointer; }
+.gyname > summary::-webkit-details-marker { display: none; }
+.gyname > summary > b { text-decoration: underline dotted 1px; text-underline-offset: 3px; }
+.gyname > summary > small { flex: 1 0 100%; }
+.gyslot:has(> .gyname[open]) { grid-column: 1 / -1; }
+.gyname[open] { display: flex; align-items: center; gap: 10px; }
+.gyname[open] > .gywelcome { padding: 4px 6px 6px; }
+
+/* ---- the satchel's signs beside the kitchen picture: words before pictures on a small phone ---- */
+@media (orientation: landscape) and (max-width: 800px) { body.dock-side main.paper > nav.bagtabs.tabs4 a > [aria-hidden] { display: none; } }

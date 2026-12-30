@@ -20,7 +20,7 @@ const MORNING_WREN = [
     'goods' => ['%s asked after you. Well, they asked after %s. But they asked nicely.'],
 ];
 /** What a finished step looks like the morning after. %s = the place. */
-const MORNING_MENDED = ['clear' => '%s: way in is clear', 'build' => '%s: roof is back on', 'stock' => '%s: shelves are full', 'home' => '%s: a neighbour is home'];
+const MORNING_MENDED = ['clear' => '%s: way in is clear', 'build' => '%s: roof is back on', 'stock' => '%s: larder is full', 'home' => '%s: a neighbour is home'];
 const MORNING_SERVICE = ['shelf' => 'the seed shelf is open', 'mill' => 'the mill turns', 'inn' => 'the inn has its hearth lit', 'workshop' => 'the workshop is open', 'road' => 'the road is safer', 'tailor' => 'the tailor is back'];
 /** The button that takes the gnome to a service place, while more than one is asking. */
 const MORNING_ASK = ['shelf' => 'The seed shelf', 'mill' => 'The mill', 'inn' => 'The inn', 'workshop' => 'The workshop', 'road' => 'The road', 'tailor' => 'The tailor'];
@@ -247,7 +247,7 @@ function morning_goal_step(array $u, array $loc, array $s): array
     return morning_goal_row($loc['name'] . ': ' . lcfirst_plain((string)$s['title']), $line . $way . '.', [$btn], ['needs' => $s['needs'], 'loc' => (int)$loc['id']] + morning_scene($uid, $loc));
 }
 
-/** "Fill the shelves" inside a sentence: "fill the shelves". */
+/** "Fill the larder" inside a sentence: "fill the larder". */
 function lcfirst_plain(string $s): string
 {
     return mb_strtolower(mb_substr($s, 0, 1)) . mb_substr($s, 1);
@@ -444,7 +444,7 @@ function morning_chips(array $u, array $gd, array $note): string
         $pics = ''; $says = [];
         foreach (array_slice($gd['ripe'], 0, 3) as $slug => $n) {
             if (($art = crop_art((string)$slug, 4)) !== '') $pics .= '<img src="' . e(url($art)) . '" alt="" width="32" height="32">';
-            $says[] = $n . ' ' . q_val('SELECT name FROM plants WHERE slug = ?', [$slug]);
+            $says[] = $n . ' ' . g5_many((string)q_val('SELECT name FROM plants WHERE slug = ?', [$slug]), $n);
         }
         $h .= morning_chip($pics ?: $ico('🌱'), implode(', ', $says) . (count($gd['ripe']) > 3 ? ' and more' : '') . ' ripe', 'grew');
     }
@@ -471,7 +471,7 @@ function morning_round_html(int $uid, int $day): string
     $h = '';
     foreach (array_slice((array)$r['harvest'], 0, 4) as $row) {
         $slug = (string)($row['crop'] ?? ''); $art = crop_art($slug, 4);
-        $h .= morning_chip($art !== '' ? '<img src="' . e(url($art)) . '" alt="" width="32" height="32">' : '', '+' . (int)($row['n'] ?? 0) . ' ' . (string)(q_val('SELECT name FROM plants WHERE slug = ?', [$slug]) ?: $slug), 'grew');
+        $h .= morning_chip($art !== '' ? '<img src="' . e(url($art)) . '" alt="" width="32" height="32">' : '', '+' . (int)($row['n'] ?? 0) . ' ' . g5_many((string)(q_val('SELECT name FROM plants WHERE slug = ?', [$slug]) ?: $slug), (int)($row['n'] ?? 0)), 'grew');
     }
     $h = $h === '' ? '' : '<ul class="mc-chips">' . $h . '</ul>';
     foreach (array_slice((array)$r['msgs'], 0, 3) as $m) $h .= '<p>' . e((string)$m) . '</p>';

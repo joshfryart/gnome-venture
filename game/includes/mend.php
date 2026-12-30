@@ -879,7 +879,7 @@ function mend_step(array $u, array $loc, array $p, string $key): array
         if (!stop_job_raw($uid, (int)$loc['id'])['brought']) [$needs, $s['petals']] = mend_build_needs($uid, $loc, $p);
     } elseif ($key === 'stock') {
         $needs = mend_stock_needs($uid, $loc, $p);
-        $s['title'] = 'Fill the shelves';
+        $s['title'] = 'Fill the larder';
     } else {
         $h = mend_home($loc);
         $needs = mend_home_needs($uid, $loc, $s['kind']);

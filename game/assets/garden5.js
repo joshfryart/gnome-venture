@@ -41,12 +41,14 @@
       setTimeout(function () { p.remove(); if (news.length && kind === 'new') say(news.shift(), 'new'); }, kind === 'new' ? 2600 + text.length * 14 : 3000);
     }
     var news = [];
-    /** Bed after bed is one story: "Planted 2 Radish." and "Planted 1 Radish." become "Planted 3 Radish.". '' when the two have nothing in common. */
+    /** The word for several of a crop, from the word for one or several. */
+    function many(w) { var s = Object.keys(D.crops).filter(function (k) { return D.crops[k].name === w; })[0]; return s ? D.crops[s].many : w; }
+    /** Bed after bed is one story: "Planted 2 Radishes." and "Planted 1 Radish." become "Planted 3 Radishes.". '' when the two have nothing in common. */
     function join(a, b) {
       var A = /^(Planted|Watered) (\d+) ([^,]+?)\.$/.exec(a), B = /^(Planted|Watered) (\d+) ([^,]+?)\.$/.exec(b);
       if (!A || !B || A[1] !== B[1] || / and /.test(A[3] + B[3])) return '';
       if (A[1] === 'Watered') return 'Watered ' + (+A[2] + +B[2]) + ' beds.';
-      return A[3] === B[3] ? 'Planted ' + (+A[2] + +B[2]) + ' ' + A[3] + '.' : '';
+      return many(A[3]) === many(B[3]) ? 'Planted ' + (+A[2] + +B[2]) + ' ' + many(A[3]) + '.' : '';
     }
     /** "about 12 more harvests", from now to a sum of garden XP. */
     function harvests(xp) { var n = Math.max(1, Math.ceil((xp - S.glevel[1]) / D.pickxp)); return n + ' more harvest' + (n === 1 ? '' : 's'); }

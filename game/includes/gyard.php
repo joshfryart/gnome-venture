@@ -113,7 +113,9 @@ function gyard_body(array $u, array $plot, array $built, string $key, int $ready
             if (isset($list[$i])) {
                 $c = $list[$i];
                 [$word, $face] = critter_mood_word((int)$c['mood']);
-                $slots .= '<li class="gyslot">' . critter_img((string)$c['kind']) . '<b>' . eu($c['name']) . '</b><small>' . $face . ' ' . e($word) . '</small></li>';
+                $slots .= '<li class="gyslot"><details class="gyname"><summary aria-label="' . e($c['name']) . ', ' . e($word) . '. Tap for a new name.">' . critter_img((string)$c['kind']) . '<b>' . eu($c['name']) . '</b><small>' . $face . ' ' . e($word) . '</small></summary>'
+                    . '<form method="post" class="gywelcome"><input type="hidden" name="do" value="critter_rename"><input type="hidden" name="critter" value="' . (int)$c['id'] . '">' . $post
+                    . '<input name="name" value="' . e($c['name']) . '" maxlength="20" required aria-label="A new name"><button class="btn">Rename</button></form></details></li>';
             } else {
                 $slots .= '<li class="gyslot free"><b>+</b><small>Open</small></li>';
             }

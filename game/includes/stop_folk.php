@@ -186,7 +186,7 @@ function stop_chat_line(array $u, array $loc, array $folk): string
     if (!$fit) return '“Hello, ' . $u['gnome_name'] . '.”';
     $best = max(array_column($fit, 0));
     $top = array_values(array_filter($fit, fn($f) => $f[0] >= $best - ($best > 0 ? 1 : 0)));
-    $pick = $top[crc32($u['id'] . '|' . $folk['id'] . '|' . gclock_my_date() . '|' . $now['dp']) % count($top)][1];
+    $pick = $top[(crc32($u['id'] . '|' . ($loc['id'] ?? 0) . '|' . gclock_my_date() . '|' . $now['dp']) + (int)$folk['id']) % count($top)][1];   // neighbours have ids in a row: each their own line
     return str_replace(['{name}', '{folk}', '{place}'], [(string)($u['gnome_name'] ?: $u['username']), $folk['name'], $loc['name']], $pick);
 }
 
