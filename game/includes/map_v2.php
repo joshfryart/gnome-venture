@@ -434,7 +434,7 @@ function map2_level_words(array $reg): string
 /** A region's name plate, drawn round (0, 0): its lamp in a ring of how much is mended, its name, one line under it. */
 function map2_region_plate(string $name, array $m): string
 {
-    $w = max(mb_strlen($name) * 9.9, mb_strlen($m['line']) * 7.6) + 36; $x = -$w / 2 - 6;
+    $w = max(mb_strlen($name) * 9.9, mb_strlen($m['line']) * 8) + 36; $x = -$w / 2 - 6;
     return '<rect x="' . round($x, 1) . '" y="-22" width="' . round($w + 6, 1) . '" height="44" rx="7" fill="#0e0f09" fill-opacity="0.88"/>'
         . '<text x="' . round($x + 40, 1) . '" y="-3" font-size="17" font-weight="700" fill="#f4ead0">' . e($name) . '</text>'
         . '<text x="' . round($x + 40, 1) . '" y="15" font-size="14.5" font-weight="700" fill="' . ($m['lit'] ? '#ffd76a' : ($m['open'] ? '#cfe8a8' : '#c9bda3')) . '">' . e($m['line']) . '</text>'
