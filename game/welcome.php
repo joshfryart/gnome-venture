@@ -15,8 +15,9 @@ require_once __DIR__ . '/includes/onboard.php';   // v2.0.75: village_welcome_pa
 $u = require_login();
 $uid = (int)$u['id'];
 if ((int)($u['onboarded'] ?? 1) === 1) {
-    redirect('garden.php');
+    redirect(rw_on() ? ((int)$u['tour_step'] > 0 ? 'tour.php' : 'here.php') : 'garden.php');
 }
+if (rw_on()) { welcome5($u); exit; }   // the rework: one opening picture and one screen (includes/onboard.php)
 
 $STEPS = ['gnome' => 'Your gnome', 'place' => 'Village', 'garden' => 'First garden'];
 $wf = $_SESSION['welcome'] ?? [];
@@ -229,7 +230,7 @@ page_header('Welcome to the Hollow');
         ['pack-basket', e($vname) . ' basket', village_welcome_pack((int)$wf['village_id']), 'A welcome basket from ' . e($vname) . '.'],
         ['pack-kit', 'Everyday kit', $kit, 'Everyday seeds and tools every new gnome gets.'],
     ];
-    $more = '<p>' . LANDSCAPES[$village['landscape'] ?? '']['0'] . ' ' . e($village['name'] ?? '') . ', ' . e($village['zone'] ?? '') . ' in <b>' . e($region['gnomish_name']) . '</b> <span class="muted">(' . e($region['real_name']) . ')</span>.</p>'
+    $more = '<p>' . LANDSCAPES[$village['landscape'] ?? '']['0'] . ' ' . e($village['name'] ?? '') . ', ' . e($village['zone'] ?? '') . ' in <b>' . e($region['gnomish_name']) . '</b>' . ((string)$region['real_name'] !== '' ? ' <span class="muted">(' . e($region['real_name']) . ')</span>' : '') . '.</p>'
         . '<p>Plus ' . money((int)setting('starting_coins')) . ', your Almanac, and a ' . $plot . '×' . $plot . ' garden plot.</p>'
         . '<p>⚡ ' . (int)setting('max_energy') . ' energy to start, then ' . e(energy_rate_text()) . '. Gardening spends it; eating food gives it back.</p>'; ?>
   <?= welcome_wren(e($vname) . ' it is! The villagers have set aside a little <b>' . $plot . '×' . $plot . '</b> patch of ground for you. Every good garden needs a name.', $more) ?>

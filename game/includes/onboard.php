@@ -10,6 +10,15 @@ require_once __DIR__ . '/catalog.php';
 require_once __DIR__ . '/world.php';
 require_once __DIR__ . '/items.php';
 
+const ONBOARD_SNACK = 'toffee';
+
+/** Names Wren suggests (the dice): any first with any last. */
+const ONBOARD_FIRST = ['Pip', 'Bramble', 'Tuck', 'Hazel', 'Fennel', 'Dilly', 'Posy', 'Thimble', 'Nutmeg', 'Barley', 'Sorrel', 'Cobb', 'Tansy', 'Quill', 'Rowan', 'Biscuit', 'Clem', 'Juniper', 'Button', 'Wick'];
+const ONBOARD_LAST = ['Muddyknees', 'Puddlefoot', 'Mossgrove', 'Crumblewick', 'Thistledown', 'Teaspoon', 'Kettleby', 'Acorncap', 'Bumbleby', 'Dewdrop', 'Oakenpot', 'Lanternby', 'Snailwick', 'Honeycomb', 'Wheelbarrow', 'Turnipseed'];
+
+/** The three lines on the dark picture before anybody is awake. */
+const WELCOME_OPENING = ['One night the ground shrugged, and every lamp in the Hollow went out.', 'Folk put a bucket under it and carried on. That was years ago.', 'This morning, something is moving in the toadstool.'];
+
 /** Make the gnome, garden and starter basket for an account that has none. Returns true when this call did it. $tourStep 0 = no Wren tour (guests). */
 function onboard_create(int $uid, string $name, string $hat, string $beard, int $regionId, int $villageId, string $garden, int $tourStep): bool
 {
@@ -18,10 +27,12 @@ function onboard_create(int $uid, string $name, string $hat, string $beard, int 
     try {
         // Only once: the WHERE onboarded = 0 stops a double click making two gardens.
         $claimed = q('UPDATE users SET gnome_name = ?, hat_color = ?, beard_color = ?, region_id = ?, onboarded = 1, tour_step = ?, tour_ask = ?
-                      WHERE id = ? AND onboarded = 0', [$name, $hat, $beard, $regionId, $tourStep, $tourStep > 0 ? 1 : 0, $uid])->rowCount() === 1;
+                      WHERE id = ? AND onboarded = 0', [$name, $hat, $beard, $regionId, $tourStep, $tourStep > 0 && !rw_on() ? 1 : 0, $uid])->rowCount() === 1;
         if ($claimed) {
             setup_new_player($uid, $villageId, $garden);
-            foreach (village_welcome_pack($villageId) as [$itemId, , $qty]) {
+            if (rw_on()) {   // the basket of the rework is the starter_items setting and one snack, nothing else
+                if (!str_contains(setting('starter_items'), ONBOARD_SNACK) && ($snack = item_id_by_slug(ONBOARD_SNACK))) give_item($uid, $snack, 1);
+            } else foreach (village_welcome_pack($villageId) as [$itemId, , $qty]) {
                 give_item($uid, $itemId, $qty);
             }
             $vslug = (string)q_val('SELECT slug FROM locations WHERE id = ?', [$villageId]);
@@ -124,3 +135,69 @@ function swatch(string $color, int $r = 11): string
         . '<circle cx="' . $r . '" cy="' . $r . '" r="' . ($r - 1) . '" fill="' . e($color) . '" stroke="#4a2c1a" stroke-width="1"/></svg>';
 }
 
+
+/** The rework's welcome: the opening picture, then one screen. Everything is filled in already, so "Off we go" always works. */
+function welcome5(array $u): void
+{
+    $uid = (int)$u['id'];
+    $hat = (string)array_key_first(HAT_COLORS); $beard = (string)array_key_first(BEARD_COLORS);
+    $name = ONBOARD_FIRST[random_int(0, count(ONBOARD_FIRST) - 1)] . ' ' . ONBOARD_LAST[random_int(0, count(ONBOARD_LAST) - 1)];
+    $err = '';
+    if (is_post()) {
+        csrf_check();
+        $name = trim((string)preg_replace('/\s+/u', ' ', (string)($_POST['gnome_name'] ?? '')));
+        if (isset(HAT_COLORS[(string)($_POST['hat'] ?? '')])) $hat = (string)$_POST['hat'];
+        if (isset(BEARD_COLORS[(string)($_POST['beard'] ?? '')])) $beard = (string)$_POST['beard'];
+        require_once __DIR__ . '/moderation.php';
+        if ($name === '') $err = 'I have to put something. “Muddy Knees” is free.';
+        elseif (!preg_match("/^\\p{L}[\\p{L} '’.-]{0,23}$/u", $name)) $err = 'Letters, please, and no more than 24. My pen is small.';
+        elseif (blocked_word($name)) $err = 'I’m not writing that. Try another.';
+        if ($err === '') {
+            $village = (int)q_val("SELECT id FROM locations WHERE slug = 'v-na-1-1'") ?: (int)first_village(start_region_id());
+            onboard_create($uid, $name, $hat, $beard, start_region_id(), $village, $name . '’s Garden', 1);
+            unset($_SESSION['welcome']);
+            if (($_POST['do'] ?? '') === 'known') {
+                $GLOBALS['CURRENT_USER'] = q_one('SELECT * FROM users WHERE id = ?', [$uid]);
+                tour_skip($uid);
+                redirect('here.php');
+            }
+            redirect('tour.php');
+        }
+    }
+    $css = '<link rel="stylesheet" href="' . e(url('assets/tour5.css?v=' . APP_VERSION . '-' . (int)@filemtime(APP_ROOT . '/assets/tour5.css'))) . '">';
+    $pic = '<img class="t5-pic" src="' . e(url(tour5_place_pic(tour5_loc('v-na-1-1'), 'ruin'))) . '" alt="">';
+    page_header('Welcome to the Hollow');
+    echo $css;
+    if (!is_post() && !isset($_GET['up'])) { ?>
+<div class="w5w w5dark"><?= $pic ?>
+  <svg class="w5thread" viewBox="0 0 844 390" preserveAspectRatio="none" aria-hidden="true"><path d="M-10 352 C 120 300 170 372 290 340 S 470 296 560 330 S 740 372 860 312"/></svg>
+  <a class="w5open" href="<?= e(url('welcome.php?up=1')) ?>"><?php foreach (WELCOME_OPENING as $l): ?><p><?= e($l) ?></p><?php endforeach; ?><span class="t5-btn">Tap to wake</span></a>
+</div>
+<?php   page_footer();
+        return;
+    }
+    require_once __DIR__ . '/gnome25.php';
+    $me = ['hat_color' => $hat, 'beard_color' => $beard, 'gnome_name' => $name, 'username' => $u['username']];
+    $dots = function (string $field, string $title, array $all, string $on): string {
+        $h = '<fieldset class="w5dots" aria-label="' . e($title) . '"><b aria-hidden="true">' . e($title) . '</b>';
+        foreach ($all as $c => $label) $h .= '<label title="' . e($label) . '"><input type="radio" name="' . $field . '" value="' . e($c) . '" data-part="' . $field . '" aria-label="' . e($label . ' ' . strtolower($title)) . '"' . ($c === $on ? ' checked' : '') . '><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="' . e($c) . '"/></svg></label>';
+        return $h . '</fieldset>';
+    }; ?>
+<div class="w5w"><?= $pic ?><i class="t5-shade" aria-hidden="true"></i>
+  <form method="post" action="<?= e(url('welcome.php')) ?>" class="w5form" data-gnome-preview>
+    <?= csrf_field() ?>
+    <div class="w5gnome"><?= gnome25_avatar($me, 264) ?: gnome_avatar($me, 264) ?></div>
+    <div class="w5panel">
+      <div class="w5wren"><img src="<?= e(url('assets/img/welcome/wren-portrait.png')) ?>" width="56" height="56" alt="Wren"><div>
+        <p>“You’re up! Nobody has come out of that toadstool for years. I’d started keeping hats in it.”</p><p>“I’m Wren. I write things down. What shall I put?”</p></div></div>
+      <?php if ($err !== ''): ?><p class="w5err" role="alert"><?= e($err) ?></p><?php endif; ?>
+      <div class="w5name"><input name="gnome_name" value="<?= e($name) ?>" maxlength="24" aria-label="Your name" autocomplete="off" spellcheck="false" enterkeyhint="done">
+        <button type="button" id="w5dice" aria-label="Pick one for me" title="Pick one for me" data-first="<?= e((string)json_encode(ONBOARD_FIRST)) ?>" data-last="<?= e((string)json_encode(ONBOARD_LAST)) ?>">🎲</button></div>
+      <?= $dots('hat', 'Hat', HAT_COLORS, $hat) . $dots('beard', 'Beard', BEARD_COLORS, $beard) ?>
+      <div class="w5end"><button class="t5-btn" name="do" value="new">Off we go</button><button class="w5skip" name="do" value="known" title="Starts you on day 2, with the first roof mended and a hatchet.">I know my way around</button></div>
+    </div>
+  </form>
+</div>
+<script src="<?= e(url('assets/welcome5.js?v=' . APP_VERSION)) ?>"></script>
+<?php page_footer();
+}
