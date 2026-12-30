@@ -7,7 +7,7 @@
     "skip": ["a.w5open", "form.w5form button[value=known]"],
     "most": 4
   },
-  "play": { "until": "sell", "secs": 300, "pictures": { "sleep": "four/garden", "fight": "four/fight" } },
+  "play": { "until": "sell", "secs": 420, "pictures": { "sleep": "four/garden", "fight": "four/fight" } },
   "name_on": "gnome.php",
   "post": [],
   "four": { "here.php": "here", "world.php": "world" },

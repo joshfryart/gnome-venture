@@ -50,7 +50,7 @@ $check('people in the folk panel', $rows('SELECT * FROM npcs WHERE active = 1'),
 trail_sights_ensure_newfolk();   // the few made for a Sight
 $folk = $rows('SELECT * FROM stop_folk WHERE active = 1');
 ok('every villager has a face, their own or one that stands in', !array_filter($folk, fn(array $f) => (folk5_folk_card($uid, $f, ['id' => 0, 'name' => ''])['img'] ?? '') === ''));
-$folk = array_diff_key($folk, $waiting);
+$folk = $folk;
 $check('villagers, face', $folk, fn(array $f) => stop_folk_art($f, 'portrait'));
 $check('villagers, figure', $folk, fn(array $f) => stop_folk_art($f, 'sprite'));
 echo "== the Sights\n";
