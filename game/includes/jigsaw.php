@@ -248,7 +248,7 @@ function jigsaw_practice_start(array $u, string $slug, string $tier): array
     $p = q_one("SELECT * FROM puzzle_pics WHERE slug = ? AND kind = 'still' AND active = 1 AND reserved = 0", [$slug]);
     $uid = (int)$u['id'];
     if (!$p || !jigsaw_can_play($uid, $p)) return [false, 'That picture wasn’t found.', []];
-    $day = gmdate('Y-m-d');
+    $day = rw_one_clock() ? hollow_date('Y-m-d') : gmdate('Y-m-d');   // in the app a day is a sleep
     if ((int)q_val("SELECT COUNT(*) FROM puzzle_runs WHERE user_id = ? AND game = 'jigsaw' AND day = ?", [$uid, $day]) >= JIGSAW_PRACTICE_STARTS) return [false, 'That’s plenty of puzzles for today! Come back tomorrow.', []];
     q("UPDATE puzzle_runs SET status = 'void' WHERE user_id = ? AND game = 'jigsaw' AND status = 'open'", [$uid]);
     $token = bin2hex(random_bytes(16));

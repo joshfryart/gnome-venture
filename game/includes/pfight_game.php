@@ -1465,7 +1465,7 @@ function pfight_puzzle_reward(array $u, string $ref, int $rarity): string
     $choices = pfight_offer_choices($u, $rarity);
     if (count($choices) < 1) return '';
     try { q('INSERT INTO user_poffer (user_id, ref, rarity, choices, created_at) VALUES (?, ?, ?, ?, ?)', [$uid, $ref, $rarity, json_encode($choices), now()]); } catch (Throwable $e) { return ''; }
-    $day = date('Y-m-d');
+    $day = pfight_offer_day();
     if (!q('UPDATE user_pgrant SET n = n + 1 WHERE user_id = ? AND day = ?', [$uid, $day])->rowCount()) { try { q('INSERT INTO user_pgrant (user_id, day, n) VALUES (?, ?, 1)', [$uid, $day]); } catch (Throwable $e) {} }
     pfight_pages(); unlock_entries($uid, 'pfight:mods');
     return ' 🧩 You earned a Puzzle upgrade! (' . ($n + 1) . ' of ' . $cap . ' today) Open your Puzzle box to choose one of three.';

@@ -300,7 +300,7 @@ function start_expedition(array $u, int $routeId): array
         'user_id' => $u['id'], 'from_id' => $here['id'], 'to_id' => $to, 'route_id' => $route['id'],
         'steps_total' => $route['steps'], 'step' => 0, 'hp' => hp_start($u, (int)$gc['max_hp']), 'max_hp' => $gc['max_hp'],
         'log' => json_encode(['🍄 You step onto the mycelium thread at ' . $here['name'] . '.' . ($quickWalk ? ' 💨 A quick walk: you know this road well.' : '')]),
-        'started_at' => now(), 'arrive_at' => gmdate('Y-m-d H:i:s', time() + ($quick ? 0 : $mins * 60)),
+        'started_at' => now(), 'arrive_at' => gmdate('Y-m-d H:i:s', time() + ($quick || rw_one_clock() ? 0 : $mins * 60)),
     ]);
     // v2.3.94: two walks started in the same instant (two tabs): keep the first, drop this one and give the energy back
     if ((int)q_val("SELECT COUNT(*) FROM expeditions WHERE user_id = ? AND status = 'active'", [$u['id']]) > 1

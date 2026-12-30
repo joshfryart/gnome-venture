@@ -29,10 +29,120 @@ const SHOW_QUIET_XP = 10;
 function show_crop(?string $week = null): string
 {
     $week ??= job_period_key('weekly');
+    if (rw_solo() && ($uid = (int)(current_user()['id'] ?? 0)) && $week === job_period_key('weekly')) return show_crop_solo($uid, $week);
     $keys = array_keys(SHOW_CROPS);
     $available = array_values(array_filter($keys, fn($k) => (bool)q_val('SELECT 1 FROM plants WHERE slug = ?', [$k])));
     $list = $available ?: $keys;
     return $list[crc32('show|' . $week) % count($list)];
+}
+
+// ---------------- One gnome and the townsfolk (the app) ----------------
+
+/** Petals for 1st, 2nd, 3rd and for taking part, in the first region. show_prizes_solo() scales them. */
+const SHOW_SOLO_PETALS = [1 => 150, 2 => 90, 3 => 50, 4 => 15];
+const SHOW_SOLO_XP = [1 => 30, 2 => 20, 3 => 10, 4 => 5];
+const SHOW_SOLO_EXTRA = [1 => '@treasure-seed:3', 2 => 'rich-loam:3', 3 => 'rich-loam:1'];   // the crop class only
+const SHOW_SOLO_CUP = 100;   // first in both classes
+
+/** The furthest region this gnome can walk to. */
+function show_region(int $uid): string
+{
+    require_once __DIR__ . '/market100.php';
+    $open = open_regions($uid);
+    return (string)(end($open) ?: R5[0]);
+}
+
+/** [1 => Petals, 2 =>, 3 =>, 4 => for taking part, 'cup' => both classes]: worth about the same work in every region. */
+function show_prizes_solo(int $uid): array
+{
+    $t = rw_by_region('price_t', show_region($uid));
+    return array_map(fn(int $n): int => (int)round($n * $t), SHOW_SOLO_PETALS + ['cup' => SHOW_SOLO_CUP]);
+}
+
+/** The crop of the week: one this gnome can grow by now, never last week's again. Written down, so a crop that opens in the middle of the week does not change it. */
+function show_crop_solo(int $uid, string $week): string
+{
+    $was = (array)json_decode((string)q_val("SELECT value FROM settings WHERE name = 'show_pick'"), true);   // not setting(): that one remembers the start of the request
+    if (($was['week'] ?? '') === $week && isset(SHOW_CROPS[$was['crop'] ?? ''])) return (string)$was['crop'];
+    rw_load_modules();
+    $open = array_values(array_filter(array_keys(SHOW_CROPS), fn(string $k): bool => plant5($k) !== null && crop5_open($uid, $k) && (bool)q_val('SELECT 1 FROM plants WHERE slug = ?', [$k])));
+    if (count($open) > 1) $open = array_values(array_diff($open, [(string)($was['crop'] ?? '')]));
+    $crop = $open ? $open[crc32('show|' . $week) % count($open)] : 'radish';
+    set_setting('show_pick', (string)json_encode(['week' => $week, 'crop' => $crop]));
+    return $crop;
+}
+
+/** The town that holds the show: the one of the region the gnome is in. */
+function show_town(array $u): string
+{
+    $rid = (int)q_val('SELECT region_id FROM locations WHERE id = ?', [(int)($u['location_id'] ?? 0)]) ?: (int)q_val('SELECT id FROM regions WHERE code = ?', [show_region((int)$u['id'])]);
+    return (string)(q_val("SELECT name FROM locations WHERE kind = 'market' AND region_id = ? ORDER BY id LIMIT 1", [$rid]) ?: 'the market');
+}
+
+/** The townsfolk to beat. In later regions they know more about soil. */
+function show_folk(int $uid, string $week, string $crop): array
+{
+    require_once __DIR__ . '/townsfolk.php';
+    $up = 1 + 0.05 * (rw_tier(show_region($uid)) - 1);
+    return array_map(fn(array $f): array => ['size' => round((float)$f['size'] * $up, SHOW_CROPS[$crop][3])] + $f, townsfolk_show($week, $crop));
+}
+
+/** The week before this one, in the gnome's own days. */
+function show_week_before(): string
+{
+    return rw_one_clock() ? gmdate('o-\WW', strtotime(hollow_date_add(gclock_my_date(), -7) . ' 12:00:00 UTC')) : job_period_key('weekly', time() - 7 * 86400);
+}
+
+/** Judge every finished week: this gnome against the townsfolk. Each entry is paid once. */
+function settle_shows_solo(int $uid): void
+{
+    $now = job_period_key('weekly');
+    $weeks = q('SELECT week FROM show_entries WHERE user_id = ? AND placed IS NULL AND week <> ? UNION SELECT week FROM arrangement_entries WHERE user_id = ? AND placed IS NULL AND week <> ?', [$uid, $now, $uid, $now])->fetchAll(PDO::FETCH_COLUMN);
+    if (!$weeks) return;
+    require_once __DIR__ . '/townsfolk.php';
+    require_once __DIR__ . '/jobs.php';
+    require_once __DIR__ . '/rewards.php';
+    $pay = show_prizes_solo($uid);
+    $rank = fn(array $folk, string $k, float $mine): int => 1 + count(array_filter($folk, fn(array $f): bool => (float)$f[$k] > $mine));
+    foreach ($weeks as $week) {
+        db_tx(function () use ($uid, $week, $pay, $rank): void {
+            $won = [];
+            foreach (['show_entries', 'arrangement_entries'] as $table) {
+                $r = q_one("SELECT * FROM $table WHERE week = ? AND user_id = ? AND placed IS NULL", [$week, $uid]);
+                if (!$r) continue;
+                $crop = $table === 'show_entries';
+                $n = $crop ? $rank(show_folk($uid, $week, (string)$r['crop']), 'size', (float)$r['size']) : $rank(townsfolk_arrangements($week), 'score', (float)$r['score']);
+                if (q("UPDATE $table SET placed = ? WHERE id = ? AND placed IS NULL", [$n, $r['id']])->rowCount() !== 1) continue;
+                give_petals($uid, $pay[min($n, 4)], 'show');
+                if ($n <= 3) q('UPDATE users SET ribbons = ribbons + 1 WHERE id = ?', [$uid]);
+                add_xp($uid, SHOW_SOLO_XP[min($n, 4)], 'Village Show');
+                if ($crop && isset(SHOW_SOLO_EXTRA[$n])) {
+                    [$item, $qty] = resolve_job_reward(SHOW_SOLO_EXTRA[$n], 'show|' . $week . '|' . $uid);
+                    if ($item) give_item($uid, $item, $qty);
+                }
+                if ($n === 1) $won[] = $table;
+            }
+            if (count($won) === 2) give_petals($uid, $pay['cup'], 'show');
+        });
+    }
+}
+
+/** What the judges said about last week, for the first morning of a new one: '' when nothing was entered. */
+function show_result_line(int $uid): string
+{
+    $week = show_week_before();
+    $pay = show_prizes_solo($uid);
+    $sum = 0; $say = []; $first = 0;
+    foreach (['show_entries' => fn(array $r): string => 'your ' . mb_strtolower((string)q_val('SELECT name FROM plants WHERE slug = ?', [$r['crop']])), 'arrangement_entries' => fn(array $r): string => '“' . $r['title'] . '”'] as $table => $name) {
+        $r = q_one("SELECT * FROM $table WHERE week = ? AND user_id = ? AND placed > 0", [$week, $uid]);
+        if (!$r) continue;
+        $n = (int)$r['placed'];
+        $sum += $pay[min($n, 4)];
+        $first += $n === 1 ? 1 : 0;
+        $say[] = $name($r) . ' came ' . (['', 'first', 'second', 'third'][$n] ?? 'number ' . $n);
+    }
+    if (!$say) return '';
+    return 'The show: ' . implode(', ', $say) . '. ' . ($first === 2 ? 'Both cups are yours. ' : '') . money($sum + ($first === 2 ? $pay['cup'] : 0)) . ' in the tin.';
 }
 
 function show_size_text(string $crop, float $size): string
@@ -71,6 +181,7 @@ function show_measure(int $uid, array $t, array $p, array $u): ?string
 /** Give out prizes for any finished week. Safe to call often. */
 function settle_shows(): void
 {
+    if (rw_solo()) { if ($uid = (int)(current_user()['id'] ?? 0)) settle_shows_solo($uid); return; }
     $now = job_period_key('weekly');
     require_once __DIR__ . '/trade.php';
     foreach (q('SELECT DISTINCT week FROM show_entries WHERE week <> ? AND placed IS NULL', [$now])->fetchAll(PDO::FETCH_COLUMN) as $week) {
@@ -232,11 +343,11 @@ function contests_hub_rows(array $u): array
         [job_period_key('weekly'), $uid, job_period_key('weekly'), $uid]);   // T2.1: the Arrangements class is on the same page
     $rows[] = ['🏅', 'Village Show', 'This week: ' . SHOW_CROPS[$crop][0] . ', and flower arrangements.',
         contest_closes('weekly'), $in, 'show.php', $in ? 'View' : 'Enter'];
+    if (rw_solo()) return $rows;   // one show, once a week; the Fair's prizes are in it, and the others are decided by votes
     // Grand Harvest Fair (monthly)
     $n = (int)q_val('SELECT COUNT(*) FROM fair_entries WHERE user_id = ? AND month = ?', [$uid, job_period_key('monthly')]);
     $rows[] = ['🏆', 'Grand Harvest Fair', 'Enter your best crop in each class.',
         contest_closes('monthly'), $n > 0, 'fair.php', $n > 0 ? 'View' : 'Enter', $n > 0 ? $n . ' class' . ($n === 1 ? '' : 'es') : ''];
-    if (rw_solo()) return $rows;   // the other two are decided by votes
     // Garden of the Month
     $in = (bool)q_val('SELECT 1 FROM gotm_entries WHERE user_id = ? AND month = ?', [$uid, hollow_date('Y-m')]);
     $d = (int)hollow_date('t') - (int)hollow_date('j');

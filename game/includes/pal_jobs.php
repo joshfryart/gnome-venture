@@ -472,7 +472,7 @@ function pj_garden_close(array $job): void
 function pj_job_frac(array $j): float
 {
     $t0 = pj_ts((string)$j['started_at']); $t1 = pj_ts((string)$j['ends_at']);
-    return max(0.0, min(1.0, (time() - $t0) / max(1, $t1 - $t0)));
+    return max(0.0, min(1.0, ((!empty($j['user_id']) ? gclock_pal_now((int)$j['user_id']) : time()) - $t0) / max(1, $t1 - $t0)));
 }
 
 /** Below this share of its time a trip, delve or old shift cannot be called home (the scaled haul would be nothing). */

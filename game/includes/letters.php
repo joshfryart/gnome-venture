@@ -69,6 +69,48 @@ const LETTER_NOTES = [
 ];
 const LETTER_SENDERS = ['Tansy', 'Old Hobb', 'Marigold', 'Dunstan', 'Fennel', 'Oriel', 'Pippa', 'Sorrel'];
 
+/** In the app: post that went astray when the lamps went out. No dash in front of the name, and the sender lives there. */
+const LETTER_NOTES_SOLO = [
+    'I wrote this the week the lamps went out and there was nobody to carry it. If the kettle still works, so do I. Yours, {who}, {place}.',
+    'I owe you a loaf from before the Big Shrug. It is not the same loaf. Come anyway. {who}, {place}.',
+    'If you are reading this, the stone held. Good stone. Tell nobody, they will all want one. {who}, {place}.',
+    'It is very quiet in {place}. I have started talking to the beans. The beans have opinions. Write back. {who}.',
+    'I am well, the roof is not. If you see a gnome with a hammer, point this way. {who}, {place}.',
+    'I lent you a ladder. I would not mention it, but I am writing this from the roof. {who}, {place}.',
+    'The goose has the front bench now. We are in talks. It is a long letter, but the goose ate the middle. {who}, {place}.',
+    'Forgive the smudges. I was laughing at a frog, and then the frog was laughing at me. {who}, {place}.',
+    'I put the good jam behind the bad jam. If I forget, somebody ought to know. {who}, {place}.',
+    'This is my third letter about the draught. The first two blew away. {who}, {place}.',
+];
+
+/** Is it the app's letter: open regions only, Petals by region, "after a sleep"? */
+function letters_solo(): bool
+{
+    return rw_solo();
+}
+
+/** When the next one comes, in words. */
+function letters_next_text(): string
+{
+    return rw_one_clock() ? 'after a sleep' : 'after the daily reset';
+}
+
+/** Petals for this letter. In the app a letter further out pays by what things cost there. */
+function letters_petals(bool $hint, int $locId): int
+{
+    $n = game_petals($hint ? LETTER_HINT_PETALS : LETTER_PETALS);
+    if (!letters_solo()) return $n;
+    return (int)round($n * rw_by_region('price_t', (string)q_val('SELECT r.code FROM locations l JOIN regions r ON r.id = l.region_id WHERE l.id = ?', [$locId])));
+}
+
+/** Who wrote it: somebody who lives there. */
+function letters_sender(int $locId): string
+{
+    if (!letters_solo()) return LETTER_SENDERS[random_int(0, count(LETTER_SENDERS) - 1)];
+    $names = q('SELECT name FROM npcs WHERE home_location_id = ? AND active = 1 UNION SELECT name FROM stop_folk WHERE location_id = ? AND active = 1', [$locId, $locId])->fetchAll(PDO::FETCH_COLUMN);
+    return $names ? (string)strtok((string)$names[random_int(0, count($names) - 1)], ' ') : 'a neighbour';
+}
+
 /** Pick one entry, stable for the same seed and salt. */
 function letters_pick(array $list, int $seed, string $salt): string
 {
@@ -112,6 +154,16 @@ function letters_pick_target(array $u): ?int
 {
     $uid = (int)$u['id'];
     $level = (int)($u['level'] ?? 1);
+    if (letters_solo()) {   // the regions this gnome can walk to; not the place they stand in this morning
+        require_once __DIR__ . '/market100.php';
+        $codes = open_regions($uid) ?: [R5[0]];
+        $rows = q("SELECT l.* FROM locations l JOIN regions r ON r.id = l.region_id WHERE l.kind IN ('village', 'market') AND r.code IN (" . implode(',', array_fill(0, count($codes), '?')) . ') ORDER BY l.id', $codes)->fetchAll();
+        $stops = array_map(fn(array $l): int => (int)$l['id'], array_filter($rows, fn(array $l): bool => $l['kind'] === 'market' || mend_place($l)));   // places the World card names
+        $stops = array_values(array_filter($stops, fn(int $id): bool => $id !== (int)($u['location_id'] ?? 0)));
+        $was = (int)(game_state($uid, 'letters')['target'] ?? 0);
+        if (count($stops) > 1) $stops = array_values(array_diff($stops, [$was]));   // not under yesterday's stone
+        return $stops ? $stops[(int)floor(hollow_unit('letter|' . $uid . '|' . game_day()) * count($stops))] : null;
+    }
     $regions = q('SELECT id, min_level FROM regions WHERE gnomish_name <> ? ORDER BY sort_order, id', [HUB_REGION])->fetchAll();
     $reach = array_values(array_filter($regions, fn($r) => (int)$r['min_level'] <= $level));   // v0.9.1a: locked regions never
     if (!$reach && $regions) {
@@ -162,7 +214,7 @@ function letters_hint(array $u): array
 {
     $uid = (int)$u['id'];
     $s = letters_today($u);
-    if (!$s) return [false, 'The post is quiet today. Come back after the daily reset.'];
+    if (!$s) return [false, 'The post is quiet today. Come back ' . letters_next_text() . '.'];
     if ($s['found']) return [false, 'You already have today’s letter.'];
     if ($s['hint']) return [false, 'You’ve already read the postmark.'];
     $s['hint'] = true;
@@ -178,20 +230,21 @@ function letters_look(array $u): array
 {
     $uid = (int)$u['id'];
     $s = letters_today($u);
-    if (!$s) return [false, 'The post is quiet today. Come back after the daily reset.'];
-    if ($s['found']) return [false, 'You’ve already read today’s letter. Another one comes tomorrow.'];
+    if (!$s) return [false, 'The post is quiet today. Come back ' . letters_next_text() . '.'];
+    if ($s['found']) return [false, 'You’ve already read today’s letter. Another one comes ' . letters_next_text() . '.'];
     $here = player_node($u);
     if ((int)$here['id'] !== (int)$s['target']) {
         $info = letters_info($u);
         return [false, 'Not here. The letter mentions ' . ($info['region']['gnomish_name'] ?? 'the Hollow') . ', so keep looking.'];
     }
     // The open letter is saved as a game_state row, which game_plays_left would count as a play, so count finished letters directly.
-    if (letters_left($uid) <= 0) return [false, 'You’ve already had today’s letter. Another one comes after the daily reset.'];
+    if (letters_left($uid) <= 0) return [false, 'You’ve already had today’s letter. Another one comes ' . letters_next_text() . '.'];
 
     $loc = q_one('SELECT name FROM locations WHERE id = ?', [(int)$s['target']]);
     $place = (string)($loc['name'] ?? 'the Hollow');
-    $note = str_replace(['{who}', '{place}'], [LETTER_SENDERS[random_int(0, count(LETTER_SENDERS) - 1)], $place], LETTER_NOTES[random_int(0, count(LETTER_NOTES) - 1)]);
-    $petals = game_petals($s['hint'] ? LETTER_HINT_PETALS : LETTER_PETALS);
+    $notes = letters_solo() ? LETTER_NOTES_SOLO : LETTER_NOTES;
+    $note = str_replace(['{who}', '{place}'], [letters_sender((int)$s['target']), $place], $notes[random_int(0, count($notes) - 1)]);
+    $petals = letters_petals((bool)$s['hint'], (int)$s['target']);
     $xp = (string)setting('games_give_xp') === '1' ? LETTER_XP : 0;   // v0.9.1: game XP only when games_give_xp is on
 
     db()->beginTransaction();
@@ -234,7 +287,16 @@ function letters_box(array $u): string
             . '<input type="hidden" name="do" value="look"><button class="btn small">Lift the stone</button></form>'
             . '</div>';
     }
+    if (letters_solo()) return '';   // the Morning card tells of it
     return '<p class="box letter-reminder">📬 A Lost Letter is still waiting somewhere in the Hollow. <a href="' . $url . '">Read today’s riddle</a>.</p>';
+}
+
+/** The Morning card's line: a letter is out there today. '' before the World tile, and once it is found. */
+function letters_morning(array $u): string
+{
+    if ((int)($u['game_day'] ?? 1) < 3 || !($i = letters_info($u)) || $i['state']['found']) return '';
+    $at = (int)$i['loc']['id'] === (int)($u['location_id'] ?? 0);
+    return $at ? 'A lost letter is under a stone right here.' : 'A lost letter lies somewhere in ' . $i['region']['gnomish_name'] . '. ' . money(letters_petals((bool)$i['state']['hint'], (int)$i['loc']['id'])) . ' to whoever finds it.';
 }
 
 /**

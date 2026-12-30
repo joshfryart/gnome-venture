@@ -120,7 +120,7 @@ function pest_start(array $u): array
     db()->beginTransaction();
     q('UPDATE users SET id = id WHERE id = ?', [$uid]);
     if (game_state($uid, 'pest')) { db()->rollBack(); return [true, 'Your patrol is still on. Back to the leaves!']; }
-    if (game_plays_left($uid, 'pest') <= 0) { db()->rollBack(); return [false, 'The pests have gone quiet for today. Come back after the daily reset.']; }
+    if (game_plays_left($uid, 'pest') <= 0) { db()->rollBack(); return [false, 'The pests have gone quiet for today. Come back ' . (rw_one_clock() ? 'after a sleep' : 'after the daily reset') . '.']; }
     game_save($uid, 'pest', pest_new_round($uid));
     db()->commit();
     return [true, ''];

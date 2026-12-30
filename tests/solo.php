@@ -73,6 +73,69 @@ ok('no news row, no jar line', home_slim_news_html($uid) === '' && today_social_
 $probe = stream_socket_server('tcp://127.0.0.1:0'); $port = (int)substr(strrchr(stream_socket_get_name($probe, false), ':'), 1); fclose($probe);   // any free port
 $root = dirname(APP_ROOT);
 @mkdir($root . '/server'); copy(dirname(__DIR__) . '/android/server/router.php', $root . '/server/router.php');
+// ---- one show every seventh day, judged against the townsfolk
+require_once APP_ROOT . '/includes/contests.php';
+require_once APP_ROOT . '/includes/letters.php';
+require_once APP_ROOT . '/includes/morning.php';
+require_once APP_ROOT . '/includes/flowers.php';
+$rows = contests_hub_rows(rw_app_user());
+ok('the contest hall holds the Village Show alone', count($rows) === 1 && $rows[0][5] === 'show.php', json_encode($rows));
+ok('the Fair leads to the show', solo_target('fair.php') === 'show.php' && solo_hide('fair.php'));
+q('UPDATE users SET game_day = 0, game_minute = 400 WHERE id = ?', [$uid]); rw_app_user();   // first day of a week
+set_setting('show_pick', '');
+$crops = $shut = $moved = $twice = []; $last = '';
+for ($w = 0; $w < 6; $w++) {
+    $c = show_crop();
+    if (!crop5_open($uid, $c)) $shut[] = $c;
+    if ($c === $last) $twice[] = $c;
+    $last = $crops[] = $c;
+    for ($i = 0; $i < 7; $i++) { if (show_crop() !== $c) $moved[] = "$w/$i"; game_sleep($uid); rw_app_user(); }
+}
+ok('the crop of the week is one the gnome can grow', !$shut, implode(' ', $shut));
+ok('it stays for seven sleeps and is never the same twice running', !$moved && !$twice, implode(' ', [...$moved, ...$twice]));
+$week = job_period_key('weekly'); $crop = show_crop();
+$size = fn(float $s) => [q('DELETE FROM show_entries WHERE user_id = ?', [$uid]), db_insert('show_entries', ['week' => $GLOBALS['week'], 'user_id' => $uid, 'crop' => $GLOBALS['crop'], 'size' => $s, 'entered_at' => now()])];
+$pay = show_prizes_solo($uid);
+$folk = array_column(show_folk($uid, $week, $crop), 'size'); rsort($folk);
+$size($folk[0] + 1);
+$was = rw_app_user();
+for ($i = 0; $i < 6; $i++) game_sleep($uid);
+ok('six sleeps: not judged yet', q_val('SELECT placed FROM show_entries WHERE user_id = ?', [$uid]) === null && rw_app_user()['coins'] === $was['coins']);
+game_sleep($uid); $now = rw_app_user();
+ok('the seventh sleep judges it, with no page opened: first, prize and ribbon', (int)q_val('SELECT placed FROM show_entries WHERE user_id = ?', [$uid]) === 1 && (int)$now['coins'] === (int)$was['coins'] + $pay[1] && (int)$now['ribbons'] === (int)$was['ribbons'] + 1, $was['coins'] . ' to ' . $now['coins']);
+ok('the Morning card says so', str_contains(solo_morning_rows($now), 'came first') && str_contains(morning_card($uid), 'came first'));
+settle_shows(); settle_arrangements();
+ok('paid once', rw_app_user()['coins'] === $now['coins']);
+$week = job_period_key('weekly'); $crop = show_crop();
+$folk = array_column(show_folk($uid, $week, $crop), 'size');
+$size(0.1); $was = rw_app_user();
+for ($i = 0; $i < 7; $i++) game_sleep($uid);
+$now = rw_app_user();
+ok('the smallest one loses to every townsfolk and still gets a little', (int)q_val('SELECT placed FROM show_entries WHERE user_id = ?', [$uid]) === count($folk) + 1 && (int)$now['coins'] === (int)$was['coins'] + $pay[min(4, count($folk) + 1)] && count($folk) >= 3);
+
+// ---- lost letters: the game day, open regions, not on the World page
+$open = open_regions($uid); $bad = $seen = []; $before = 0;
+for ($i = 0; $i < 12; $i++) {
+    $l = letters_info(rw_app_user());
+    $code = (string)q_val('SELECT code FROM regions WHERE id = ?', [(int)$l['loc']['region_id']]);
+    if (!in_array($code, $open, true) || (int)$l['loc']['id'] === $before || letters_info(rw_app_user())['loc']['id'] !== $l['loc']['id']) $bad[] = $l['loc']['name'];
+    $seen[$before = (int)$l['loc']['id']] = 1;
+    game_sleep($uid);
+}
+ok('a new letter after each sleep, always in an open region', !$bad && count($seen) > 2, implode(', ', $bad));
+$u = rw_app_user(); $l = letters_info($u); $t = (int)$l['loc']['id'];
+ok('elsewhere: the Morning card tells, the World page does not', letters_box($u) === '' && str_contains(morning_card($uid), 'letters.php'));
+q('UPDATE users SET location_id = ? WHERE id = ?', [$t, $uid]); $u = rw_app_user();
+ok('at the place: the stone is under its picture', str_contains(rw_hook('here_extra', '', $u, $l['loc']), 'Lift the stone'));
+$c = (int)$u['coins']; [$won] = letters_look($u); [$again] = letters_look(rw_app_user());
+$u = rw_app_user();
+$note = (string)letters_info($u)['state']['letter'];
+ok('one letter, paid once', $won && !$again && (int)$u['coins'] === $c + letters_petals(false, $t) && letters_petals(false, $t) === 48, (string)((int)$u['coins'] - $c));
+ok('the note is plain: no long dash, no empty name', $note !== '' && !preg_match('/—|\{/u', implode('', LETTER_NOTES_SOLO) === '' ? '—' : $note) && !str_contains(implode('', LETTER_NOTES_SOLO), '—'), $note);
+ok('found: no row, no stone', !str_contains(solo_morning_rows($u), 'letters.php') && letters_box($u) === '');
+$far = (int)q_val("SELECT l.id FROM locations l JOIN regions r ON r.id = l.region_id WHERE r.code = ? AND l.kind = 'village' LIMIT 1", [R5[4]]);
+ok('a letter far out pays by the prices there', letters_petals(false, $far) === (int)round(48 * rw_by_region('price_t', R5[4])));
+
 q('UPDATE users SET game_day = 3 WHERE id = ?', [$uid]);
 q("UPDATE users SET away_from = '2026-01-01 00:00:00' WHERE id = ?", [$uid]);
 $srv = proc_open([PHP_BINARY, '-S', '127.0.0.1:' . $port, '-t', APP_ROOT, $root . '/server/router.php'], [1 => ['file', '/dev/null', 'w'], 2 => ['file', $root . '/srv.log', 'w']], $pipes, APP_ROOT, ['GV_TOKEN' => 'abc123'] + getenv());

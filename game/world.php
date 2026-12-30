@@ -56,7 +56,7 @@ function world5_bar_html(array $u, array $node): string
     $o .= $tile('world.php?tab=gather', '🧺', 'Gather') . $tile('world.php?tab=markets', '🏪', 'Shops');
     $letter = letters_box($u);
     if (str_contains($letter, 'letter-find')) $o .= '<form method="post" action="' . e(url('letters.php')) . '">' . csrf_field() . '<input type="hidden" name="do" value="look"><button class="btn gold"><i>📬</i>Lift the stone</button></form>';
-    elseif ($letter !== '') $o .= $tile('letters.php', '📬', 'Letter');
+    elseif ($letter !== '') $o .= $tile('letters.php', '📬', 'Letter');   // '' in the app: the Morning card tells of it
     $ds = dest_status($u);
     return '<div class="w5-bar"><p class="w5-you">🎩 <a href="' . e(url('here.php')) . '">' . e((string)$node['name']) . '</a>'
         . ($ds ? ' <a class="w5-dest" href="' . e(url('world.php?go=' . (int)$ds[0]['id'])) . '">🏁 ' . e(dest_name((int)$u['id'], $ds[0])) . '</a>' : '') . '</p>'

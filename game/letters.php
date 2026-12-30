@@ -32,10 +32,10 @@ page_header('Lost Letters');
         game_energy_rule('every letter you find'),   // v1.4.7
         ['🎯', 'Goal.', 'A letter goes astray each day and turns up at a town or village in the Hollow. Find it.'],
         ['🧩', 'The riddle.', 'Two clues tell you the region and what the place is like.'],
-        ['📮', 'Postmark.', 'Read it for a third clue and the first letter of the name. The prize drops from ' . money(game_petals(LETTER_PETALS)) . ' to ' . money(game_petals(LETTER_HINT_PETALS)) . '.'],
-        ['🚶', 'Go there.', 'Travel to the place, then press “Lift the stone”. The World page shows the stone when you are there.'],
-        ['🪙', 'Prize.', money(game_petals(LETTER_PETALS)) . ' and a kind note from the sender.'],
-        ['🔁', 'Daily limit.', (int)setting('letters_per_day') . ' letter a day. A new one comes after the daily reset.'],
+        ['📮', 'Postmark.', 'Read it for a third clue and the first letter of the name. The prize drops by half.'],
+        ['🚶', 'Go there.', 'Travel to the place, then press “Lift the stone”. ' . (letters_solo() ? 'The place itself shows the stone when you are there.' : 'The World page shows the stone when you are there.')],
+        ['🪙', 'Prize.', money(game_petals(LETTER_PETALS)) . (letters_solo() ? ' in ' . q_val('SELECT gnomish_name FROM regions WHERE code = ?', [R5[0]]) . ', more in lands further out, and a note from the sender.' : ' and a kind note from the sender.')],
+        ['🔁', 'Daily limit.', (int)setting('letters_per_day') . ' letter a day. A new one comes ' . letters_next_text() . '.'],
         ['💡', 'Tip.', 'Looking in the wrong place costs nothing.'],
     ]);
     echo '<p><a href="' . e(url('games.php')) . '">← All games</a></p>';
@@ -45,14 +45,14 @@ endif; ?>
 <?php /* v1.4.7: postbag look. Envelope art is inline SVG (includes/letters.php), the opening animation is in assets/letters.js. The server still decides every hint and find. */ ?>
 
 <?php if (!$info): ?>
-  <div class="box"><p class="muted">The post is quiet today. Try again after the daily reset.</p></div>
+  <div class="box"><p class="muted">The post is quiet today. Try again <?= letters_next_text() ?>.</p></div>
 <?php else:
     $s = $info['state'];
     $loc = $info['loc'];
     $c = $info['clues'];
     $atTarget = (int)$here['id'] === (int)$s['target'];
     $clues = ($s['hint'] || $s['found']) ? 3 : 2;
-    $prize = game_petals($s['hint'] ? LETTER_HINT_PETALS : LETTER_PETALS);
+    $prize = letters_petals((bool)$s['hint'], (int)$s['target']);
 ?>
   <div class="gmchips" role="status">
     <span class="gmchip gold">🪙 Prize <b><?= money($prize) ?></b></span>
@@ -74,7 +74,7 @@ endif; ?>
       <?php if ($s['hint']): ?>
         <p class="letter-post postmarkline">📮 The postmark begins with “<b><?= e(letters_initial((string)$loc['name'])) ?></b>”.</p>
       <?php elseif (!$s['found']): ?>
-        <form method="post" class="inline letterform"><?= csrf_field() ?><input type="hidden" name="do" value="hint"><button class="btn alt small">Read the postmark</button> <small class="help">(an extra clue, but the reward drops from <?= money(game_petals(LETTER_PETALS)) ?> to <?= money(game_petals(LETTER_HINT_PETALS)) ?>)</small></form>
+        <form method="post" class="inline letterform"><?= csrf_field() ?><input type="hidden" name="do" value="hint"><button class="btn alt small">Read the postmark</button> <small class="help">(an extra clue, but the reward drops from <?= money(letters_petals(false, (int)$s['target'])) ?> to <?= money(letters_petals(true, (int)$s['target'])) ?>)</small></form>
       <?php endif; ?>
       <p class="letter-sign">Yours, from the post.</p>
     </div>
@@ -85,7 +85,7 @@ endif; ?>
       <h3>📬 You found it!</h3>
       <p class="gmchips left"><span class="gmchip gold">🪙 <b>+<?= money($prize) ?></b></span><span class="gmchip">📍 <b><?= e((string)$loc['name']) ?></b></span></p>
       <p class="letter-note"><?= e((string)$s['letter']) ?></p>
-      <p class="muted">Found at <?= e((string)$loc['name']) ?>. Come back tomorrow for another letter.</p>
+      <p class="muted">Found at <?= e((string)$loc['name']) ?>. Another one comes <?= letters_next_text() ?>.</p>
     </div>
   <?php else: ?>
     <div class="box wherecard<?= $atTarget ? ' here' : '' ?>">

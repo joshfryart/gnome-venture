@@ -171,7 +171,7 @@ $jbAct = e(url('jobs.php?t=jobs&p=' . $tab));
   <section class="jb-card jb-side">
   <?php if ($isDone): ?>
     <h3>Next <?= e(strtolower($label)) ?> job</h3>
-    <p class="jb-txt">Come back after the reset for a new <?= e(strtolower($label)) ?> job.</p>
+    <p class="jb-txt">Come back after <?= rw_one_clock() ? 'a sleep' : 'the reset' ?> for a new <?= e(strtolower($label)) ?> job.</p>
     <p class="jb-reset">⏳ <?= e($jbPeriodLeft($period)) ?></p>
   <?php elseif ($job['kind'] === 'rebuild'): $st = rebuild_stage_status($u, $stage); $ready = !array_filter($st, fn($x) => $x[2] < $x[1]); ?>
     <h3>Stage <?= $stage ?>: <?= e(REBUILD_STAGES[$stage][0]) ?> needs</h3>

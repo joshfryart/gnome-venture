@@ -507,10 +507,11 @@ function home_slim_overnight(array $u): array
         require_once __DIR__ . '/pal_jobs.php';
         if (pj_open($u)) {
             $list = function_exists('pj_station_list') ? pj_station_list() : [];
-            $left = function (string $ends): string {
+            $pnow = gclock_pal_now($uid);   // pals work on the gnome's own time
+            $left = function (string $ends) use ($pnow): string {
                 $t = strtotime($ends);
-                if (!$t || $t - time() > 86400 * 365) return 'full time';
-                return $t <= time() ? 'time is up' : pj_ago($t - time()) . ' left';
+                if (!$t || $t - $pnow > 86400 * 365) return 'full time';
+                return $t <= $pnow ? 'time is up' : pj_ago($t - $pnow) . ' left';
             };
             foreach (q("SELECT * FROM ppal_jobs WHERE user_id = ? AND state = 'active' AND kind IN ('station','trip','delve') ORDER BY id", [$uid])->fetchAll() as $j) {
                 $pal = pj_pal($uid, (string)$j['pal_uid']);
@@ -527,8 +528,8 @@ function home_slim_overnight(array $u): array
                         $isJars ? url('inventory.php?tab=craft&c=pantry') : ($cook ? url('inventory.php?tab=craft&c=cooking') : url('paljobs.php'))];
                 } else {
                     $t = strtotime((string)$j['ends_at']); $t0 = strtotime((string)$j['started_at']);
-                    $pct = $t && $t0 && $t > $t0 ? (int)max(0, min(100, round((time() - $t0) * 100 / ($t - $t0)))) : 0;
-                    $o['out'][] = [$j['kind'] === 'delve' ? '⛏️' : '🌲', $name . ' · ' . ($j['kind'] === 'delve' ? 'delve' : 'trip'), $t && $t > time() ? 'Back in ' . pj_ago($t - time()) : 'Back any moment', url('paljobs.php'), $pct];
+                    $pct = $t && $t0 && $t > $t0 ? (int)max(0, min(100, round(($pnow - $t0) * 100 / ($t - $t0)))) : 0;
+                    $o['out'][] = [$j['kind'] === 'delve' ? '⛏️' : '🌲', $name . ' · ' . ($j['kind'] === 'delve' ? 'delve' : 'trip'), $t && $t > $pnow ? 'Back in ' . pj_ago($t - $pnow) : 'Back any moment', url('paljobs.php'), $pct];
                 }
             }
         }

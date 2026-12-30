@@ -794,7 +794,7 @@ function here_sprites(array $u, array $node, array $L, string $kind): array
         $pal = ppal_map_spawns($u)[(int)$node['id']] ?? null;
         if ($pal) $palSlot = array_shift($stand);
     }
-    [$pairs, $over] = here_place_npcs($stand, $npcs, intdiv(time(), 3600));
+    [$pairs, $over] = here_place_npcs($stand, $npcs, intdiv(gclock_vnow(), 3600));
     $out = [];
     if ($pal && $palSlot) {
         $pk = $pal['pal'];

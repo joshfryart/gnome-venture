@@ -548,7 +548,7 @@ function road_neighbours(int $locId): array
 function road_meet_candidates(array $scene, ?int $ts = null): array
 {
     $mine = rw_on() && $ts === null;   // the gnome's own day and hour, not the phone's
-    $ts ??= time();
+    $ts ??= $mine ? gclock_vnow() : time();
     $from = (array)($scene['from'] ?? []);
     $to = (array)($scene['to'] ?? []);
     if (!$from || !$to) return [];

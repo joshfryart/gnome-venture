@@ -34,7 +34,7 @@ page_header('Worm Hunting');
         ['🐚', 'Deep finds.', 'Fossils and crystals need two taps: the first loosens (that is your dig), the second pulls it out free. A Fine pick can turn up geodes.'],
         ['⭐', 'Points.', 'Earthworm ' . $wf('worm') . ', nightcrawler ' . $wf('night') . ' (it is three worms), fossil ' . $wf('fossil') . ', crystal ' . $wf('gem') . ', geode ' . $wf('geode') . '. Every 10 points pay ' . money(game_petals((int)setting('worm_coins_per_point') * 10)) . '.'],
         ['🎒', 'Keep your finds.', 'Everything you dig up goes in your bag. You can climb out early and keep it all.'],
-        ['🔁', 'Daily limit.', (int)setting('worm_rounds_per_day') . ' goes a day, back at the daily reset.'],
+        ['🔁', 'Daily limit.', (int)setting('worm_rounds_per_day') . ' goes a day, back ' . (rw_one_clock() ? 'after a sleep' : 'at the daily reset') . '.'],
         game_energy_rule('for 10 points or more'),
     ]);
     echo '<p><a href="' . e(url('games.php')) . '">← All games</a></p>';

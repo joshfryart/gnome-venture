@@ -153,6 +153,21 @@ function treehouse_pal_pic(array $p, bool $perch = false): array
     return ['sil' => true];
 }
 
+/** When a pal comes home, in words: the app counts sleeps, for pals work on the gnome's own time. */
+function hubp_pal_back(array $u, array $job): string
+{
+    $left = max(0, pj_ts((string)$job['ends_at']) - gclock_pal_now((int)$u['id']));
+    if (!rw_one_clock()) return pj_ago($left) . ' from now (' . puzzle_local((string)$job['ends_at'], 'H:i') . ')';
+    return hubp_sleeps($left);
+}
+
+/** A stretch of pal time as sleeps: a night moves a job on by the setting pal_hours_per_sleep. */
+function hubp_sleeps(int $left): string
+{
+    $n = (int)ceil($left / (max(1, gclock_setting_int('pal_hours_per_sleep', 8)) * 3600));
+    return $n <= 1 ? 'after a sleep' : 'after ' . $n . ' sleeps';
+}
+
 /** The popover of one pal: name, rarity, level, times found, Take along / Send home (the Pal Book's own POST), Send on a job. */
 function treehouse_pal_card(array $u, array $p, array $found, ?array $job, string $back): string
 {
@@ -162,7 +177,7 @@ function treehouse_pal_card(array $u, array $p, array $found, ?array $job, strin
         . '<dt>Found</dt><dd>' . max(1, (int)($found['times'] ?? 1)) . ' time' . ((int)($found['times'] ?? 1) > 1 ? 's' : '') . '</dd>'
         . '<dt>HP</dt><dd>' . (int)$p['hp'] . ' / ' . (int)$p['max'] . '</dd></dl>';
     if ($away) {
-        $h .= '<p>🧳 Away on a job' . ($job ? ', back ' . e(pj_ago(max(0, pj_ts((string)$job['ends_at']) - time())) . ' from now (' . puzzle_local((string)$job['ends_at'], 'H:i') . ')') : '') . '.</p>';
+        $h .= '<p>🧳 Away on a job' . ($job ? ', back ' . e(hubp_pal_back($u, $job)) : '') . '.</p>';
     } elseif (ppal_party_on() && ppal_can_party($u)) {
         $h .= '<form method="post" action="' . e(url('puzzlepals.php')) . '">' . csrf_field() . '<input type="hidden" name="pal" value="' . e((string)$p['key']) . '"><input type="hidden" name="back" value="treehouse">'
             . ($p['active'] ? '<button class="btn" name="do" value="off">Send home</button>' : '<button class="btn" name="do" value="on">Take along</button>') . '</form>';
@@ -215,7 +230,7 @@ function treehouse_view(array $u, string $open = ''): string
         $top .= '</ol></section>';
     }
     require_once __DIR__ . '/contests.php';
-    if (rw_solo()) { require_once __DIR__ . '/fair.php'; settle_shows(); settle_fair(); }   // the old games page did this; the app never opens it
+    if (rw_solo()) settle_shows();   // the old games page did this; the app never opens it
     $squares = '<div class="chsqs">';
     foreach (contests_hub_rows($u) as $r) {   // one square per contest: picture, name, when it closes, whether you are in
         [$ci, $cn, , $cs, $cin, $cp, $cb] = $r;
@@ -275,7 +290,7 @@ function treehouse_view(array $u, string $open = ''): string
             $sp = ['id' => 'p' . substr($p['uid'], 0, 8), 'x' => (int)$slot['x'], 'y' => (int)$slot['y'] + 10, 'w' => 36, 'h' => 36, 'name' => (string)$p['name'] . ($away ? ' (away)' : ''),
                    'href' => url('treehouse.php?o=p' . substr($p['uid'], 0, 8)), 'card' => treehouse_pal_card($u, $p, $fi, $job, 'treehouse'), 'new' => $isNew, 'mark' => $p['active'] ? '🎒' : ''];
             $sp['label'] = $p['name'];
-            if ($away) $sp += ['away' => 'away ' . ($job ? pj_ago(max(0, pj_ts((string)$job['ends_at']) - time())) : '')];
+            if ($away) $sp += ['away' => trim('away ' . ($job && !rw_one_clock() ? pj_ago(max(0, pj_ts((string)$job['ends_at']) - time())) : ''))];
             else $sp += treehouse_pal_pic($p, true);   // a perch: the 36 px perch picture when the pal has one
             $sprites[] = $sp;
         }
@@ -336,7 +351,7 @@ function yard_view(array $u, string $open = ''): string
     $used = [];
     $stand = array_slice($L['stand'] ?? [], 0, 5);
     $si = 0;
-    $now = time();
+    $now = gclock_pal_now((int)$u['id']);   // pals work on the gnome's own time
     foreach ($pals as $p) {
         $card = '<div class="palcard"><p><b>' . e((string)$p['name']) . '</b> <span class="muted">' . e(ucfirst((string)($p['pal']['rarity'] ?? ''))) . '</span></p><p class="muted">HP ' . (int)$p['hp'] . ' / ' . (int)$p['max'] . ' · Gardening ' . (int)$p['g'] . ' · Adventuring ' . (int)$p['a'] . '</p>';
         $j = $at[$p['uid']] ?? null;
@@ -350,7 +365,7 @@ function yard_view(array $u, string $open = ''): string
             $t0 = pj_ts((string)$j['started_at']); $t1 = pj_ts((string)$j['ends_at']);
             $sp['bar'] = $ready ? 100 : max(2, min(100, (int)round(100 * ($now - $t0) / max(1, $t1 - $t0))));
             if ($ready) { $sp['collect'] = 'Collect'; $card .= '<p>Done: collect it in the Ledger.</p><p><a class="btn" href="' . e(url('palyard.php?o=board')) . '">Open the Ledger</a></p>'; }
-            else $card .= '<p>Working here, back in ' . e(pj_ago(max(0, $t1 - $now))) . '.</p><p><a class="btn alt" href="' . e(url('palyard.php?o=board')) . '">Open the Ledger</a></p>';
+            else $card .= '<p>Working here, back ' . e(rw_one_clock() ? hubp_sleeps(max(0, $t1 - $now)) : 'in ' . pj_ago(max(0, $t1 - $now))) . '.</p><p><a class="btn alt" href="' . e(url('palyard.php?o=board')) . '">Open the Ledger</a></p>';
         } else {
             if (!isset($stand[$si])) continue;
             $sp['x'] = (int)$stand[$si]['x']; $sp['y'] = (int)$stand[$si]['y']; $si++;

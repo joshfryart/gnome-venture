@@ -378,6 +378,7 @@ function arrangement_enter(array $u, int $itemId): array
 /** Judge any finished week: ranked by score, ties to the earlier entry. Prizes and ribbons are paid once per entry. */
 function settle_arrangements(): void
 {
+    if (rw_solo()) { require_once __DIR__ . '/contests.php'; settle_shows(); return; }   // one gnome: both classes are judged together, against the townsfolk
     $now = job_period_key('weekly');
     $weeks = q('SELECT DISTINCT week FROM arrangement_entries WHERE placed IS NULL AND week <> ?', [$now])->fetchAll(PDO::FETCH_COLUMN);
     if (!$weeks) return;
