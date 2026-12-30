@@ -519,10 +519,13 @@
       if (sum.length) h += '<ul class="got">' + sum.map(function (g) { xp += g.xp || 0; var c = D.crops[g.crop] || { name: g.crop, own: '' }; return '<li>' + img(c.own) + '<span><b>' + esc(c.name) + ' x' + g.n + '</b><small>' + esc(why(g.why)) + '</small></span></li>'; }).join('') + '</ul>';
       if (xp) h = h.replace('</h2>', ' <small>+' + xp + ' XP</small></h2>');
       var back = seedsBack(r.msgs), tell = (back ? [{ text: back + '.' }] : []).concat((r.msgs || []).filter(function (m) { return !/^You picked/.test(m.text); }));
+      var LV = /^You are level (\d+) now!$/, lv = 0;   // a new level stands first, with a hat
+      tell = tell.filter(function (m) { var q = LV.exec(m.text); if (q) lv = Math.max(lv, +q[1]); return !q; });
       var pages = [], NEW = /^\W*New Almanac page: (.+?)!$/;   // eight new pages are one line
       tell = tell.filter(function (m) { var q = NEW.exec(m.text); if (q) pages.push(q[1]); return !q; });
       if (pages.length) tell.push({ text: (pages.length > 1 ? 'New Almanac pages: ' : 'New Almanac page: ') + pages.join(', ') + '.' });
       tell.sort(function (a, b) { return /^\ud83c\udfc6/.test(a.text) - /^\ud83c\udfc6/.test(b.text); });   // prizes after what the garden did
+      if (lv) h = h.replace('</h2>', '</h2><p class="lvup">' + img(D.img + 'ph/hat-bloomcaller.png') + '<b>You are level ' + lv + ' now!</b></p>');
       if (tell.length) h += '<ul class="news">' + tell.map(function (m) { return '<li>' + esc(m.text) + '</li>'; }).join('') + '</ul>';
       if (r.replant) {
         h += '<div class="acts"><p class="also"><b>Plant the empty beds?</b> Same family twice tires the soil.</p>'

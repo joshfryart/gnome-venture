@@ -55,7 +55,7 @@ const G5_FIXED = [
     'lamp-sa' => ['Rainroot lamp', '🏮', 1, 1, 'gyard/lamp-sa-l1.png', 'The Rainroot lamp, in small. Moths approve.'],
 ];
 /** What the folk of the region set down beside their lamp in the garden: decor slug. The gnome's to move or put away, like any other. */
-const G5_LAMP_TUBS = ['NA' => 'flower-pot', 'NWE' => 'lavender-border', 'CA' => 'rock-garden', 'CB' => 'glazed-garden-pot', 'SA' => 'toadstool-ring'];
+const G5_LAMP_TUBS = ['NA' => 'flower-pot', 'NWE' => 'birdbath', 'CA' => 'rock-garden', 'CB' => 'rose-arch', 'SA' => 'toadstool-ring'];
 /** Where a lamp post would like to stand: region code => cells, the first free one wins. */
 const G5_LAMP_SPOTS = ['NA' => [[2, 1], [2, 0]], 'NWE' => [[17, 2], [12, 2]], 'CA' => [[11, 2], [11, 5]], 'CB' => [[18, 2], [23, 2]], 'SA' => [[6, 2], [6, 5]]];
 /** What stands round the beds of a new garden, by hand or by foot: [decor slug, x, y, shape]. All of it is the gnome's to move or put away. */
@@ -556,7 +556,7 @@ function g5_lamp_posts(int $plotId, int $uid): void
     }
 }
 
-/** Flowers left and right of a new lamp post, where the grass is free. */
+/** Flowers or a birdbath left and right of a new lamp post, where the grass is free. */
 function g5_lamp_tubs(int $plotId, string $ref, string $slug): void
 {
     $at = q_one("SELECT x, y FROM garden_objects WHERE plot_id = ? AND kind = 'building' AND ref = ? AND x >= 0", [$plotId, $ref]);

@@ -81,6 +81,36 @@ ok('one ask, one sighting, one festival in seven sleeps', $asks === 1 && $seen =
 $open = array_merge(['Mossbottom'], array_values(TOWN_FESTIVAL_R5));
 ok('only festivals of towns that are there', !array_filter(upcoming_festivals(6), fn($f) => !in_array($f[0], $open, true)));
 
+echo "== names for several\n";
+$many = ['Radish' => 'Radishes', 'Cherry' => 'Cherries', 'Tomato' => 'Tomatoes', 'Pea' => 'Peas', 'Kale' => 'Kale', 'Oats' => 'Oats', 'Wild Rice' => 'Wild Rice', 'Beetroot' => 'Beetroots', 'Cut Ixora' => 'Cut Ixora'];
+ok('one Radish, three Radishes, three Kale', !array_filter($many, fn($m, $n) => g5_many($n, 3) !== $m || g5_many($n, 1) !== $n, ARRAY_FILTER_USE_BOTH));
+
+echo "== nothing left to mend: a wish a day and a guardian\n";
+foreach (R5 as $code) mend_debug_set($uid, $code, 26, true);
+ok('every place is mended', morning_region($uid) === '', morning_region($uid));
+foreach (['radish', 'pea'] as $crop) give_item($uid, (int)q_val('SELECT produce_item_id FROM plants WHERE slug = ?', [$crop]), 20);
+q('UPDATE users SET game_day = game_day + 1 WHERE id = ?', [$uid]);
+$got = [];
+for ($i = 1; $i <= MORNING_WISH_EVERY; $i++) {
+    $u = rw_app_user($uid);
+    $a = morning_ask($u); $g = morning_goal_after($u);
+    if (!$a || empty($g['wish']) || $a['have'] < 1) { $got[] = 'no wish on day ' . $u['game_day']; break; }
+    $r = morning_ask_post($u);
+    if (!$r[0] || morning_ask(rw_app_user($uid)) || morning_wishes($uid) !== $i || str_contains($r[1], 'came back') !== ($i === MORNING_WISH_EVERY)) $got[] = $i . ': ' . $r[1];
+    q('UPDATE users SET game_day = game_day + 1 WHERE id = ?', [$uid]);
+}
+ok('a wish every day, a thank-you at the seventh', !$got, implode(' | ', $got));
+ok('the thank-you is in the satchel', (int)q_val('SELECT COALESCE(SUM(qty), 0) FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, item_id_by_slug(MORNING_WISH_GIFTS[0])]) === 1);
+ok('every thank-you exists', !array_filter(MORNING_WISH_GIFTS, fn($s) => !item_id_by_slug($s) || !isset((DECOR + CURIO_DECOR)[$s])));
+$lairs = [];
+foreach (R5_BOSS as $boss) {
+    $at = (int)q_val('SELECT id FROM locations WHERE slug = ?', [substr($boss, 5)]);
+    q('UPDATE users SET location_id = ? WHERE id = ?', [$at, $uid]);
+    for ($i = 0; $i < 5; $i++) { $r = morning_rematch(rw_app_user($uid)); if ($r && (int)$r['loc']['id'] === $at) $lairs[$boss] = $r['btn'][0]; q('UPDATE users SET game_day = game_day + 1 WHERE id = ?', [$uid]); }
+}
+ok('each guardian gets its day', count($lairs) === count(R5_BOSS), json_encode($lairs));
+ok('flowers stand by the lamps', g5_ready((int)active_plot_id($uid), $uid) !== null && (int)q_val("SELECT COUNT(*) FROM garden_objects WHERE plot_id = ? AND item_id = ? AND x >= 0", [active_plot_id($uid), item_id_by_slug('rose-arch')]) >= 1);
+
 echo "== the weather pick\n";
 ok('not before the last lamp', !lamp_power($uid, 'SA') ? !morning_pick_post(rw_app_user($uid), 'rain')[0] : true);
 rw_app_end();

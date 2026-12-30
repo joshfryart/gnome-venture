@@ -182,6 +182,7 @@ html:has(.g5), body:has(.g5) { overflow: hidden; overscroll-behavior: none; }
 .g5 .sheet h2 { margin: 0 0 8px; font-size: 20px; text-align: center; color: var(--ink); }
 .g5 .got { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 4px 12px; margin: 0 0 8px; padding: 0; list-style: none; }
 .g5 .got li { display: flex; align-items: center; gap: 8px; } .g5 .got img { width: 42px; height: 42px; } .g5 .got b { font-size: 16px; } .g5 .got small { display: block; font-size: 12px; line-height: 1.2; color: #5b4028; }
+.g5 .sheet .lvup { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 8px; padding: 4px 10px; background: #ffe08a; border: 2px solid #b07a10; border-radius: 8px; font-size: 17px; } .g5 .sheet .lvup img { width: 34px; height: 34px; }
 .g5 .sheet .news { margin: 0 0 10px; padding: 6px 10px; list-style: none; background: #f3e2b4; border-radius: 6px; font-size: 13px; line-height: 1.35; } .g5 .sheet .news li + li { margin-top: 3px; }
 .g5:has(.drawer:not([hidden])) .says .new, .g5:has(.sheet:not([hidden])) .says { display: none; }
 .g5 .sheet .acts { position: sticky; bottom: -14px; margin: 0 -16px -14px; padding: 8px 16px 12px; background: var(--paper); display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }

@@ -131,7 +131,7 @@ main.paper .homepanel .radar .rlab:not(#_) { font-size: 16.5px; font-weight: 700
 main.paper .homepanel .radar .rlab.on:not(#_) { font-weight: 800; }
 
 /* ---- three figures of energy and a count on the bolt: the figures move over ---- */
-.dockroot.dk-side .dk-plate:has(.dk-badge) .dk-in > .dk-sr:first-child { justify-content: flex-end; }
+.dockroot.dk-side .dk-plate:has(.dk-badge) .dk-in > .dk-sr:first-child { justify-content: flex-end; padding-right: 3px; }
 
 /* ---- an animal's card: tap the animal for a new name ---- */
 .gyname { width: 100%; min-width: 0; }
@@ -145,3 +145,10 @@ main.paper .homepanel .radar .rlab.on:not(#_) { font-weight: 800; }
 
 /* ---- the satchel's signs beside the kitchen picture: words before pictures on a small phone ---- */
 @media (orientation: landscape) and (max-width: 800px) { body.dock-side main.paper > nav.bagtabs.tabs4 a > [aria-hidden] { display: none; } }
+
+/* ---- the Morning card on the lowest screens: the goal's words stay above its button ---- */
+@media (orientation: landscape) and (max-height: 374px) {
+  .rwhome .day-card .mc-say:not(#_) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rwhome .day-card .mc-wx > small:not(#_) { display: none; }
+  .rwhome .day-card .mc-pic:not(#_) { width: 96px; height: 60px; }
+}
