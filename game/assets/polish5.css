@@ -1,7 +1,7 @@
 /* The last coat: the pages that still looked like a website, sideways first. Loaded last (RW_ASSETS '*'), so plain selectors win. */
 
 /* ---- the post beside the page: the numbers keep inside their plate ---- */
-.dockroot.dk-side .dk-pc.dk-plate .dk-in > .dk-sr { letter-spacing: -.8px; gap: 1px; font-size: 12px; }
+.dockroot.dk-side .dk-pc.dk-plate .dk-in > .dk-sr { letter-spacing: -1px; gap: 0; font-size: 12px; }
 .dockroot.dk-side .dk-plate :is(b, .dk-tag) { font-size: 12px; }
 
 /* ---- a small game before it starts: its picture, one line, the button ---- */
@@ -73,7 +73,7 @@ main.paper .ppalslots .ppalme svg { width: 72px; height: 90px; }
 body.dock-on #pz.ppalbook #lib > p:last-child { display: none; }
 
 /* ---- market day: big cards, the wanted mark in its corner ---- */
-main.paper .marketwanted .itms { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 12px; }
+main.paper .marketwanted .itms { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 10px; }
 main.paper .marketwanted .btile, main.paper .marketwanted .itm { width: 100%; max-width: none; }
 main.paper .marketwanted .itm__want { display: none; }   /* they are all wanted: the heading says so */
 
@@ -120,4 +120,7 @@ body.dock-side main.paper p:last-child:has(> a[href$="puzzles.php"]:only-child) 
   main.paper > .mtabs:not(#_) { gap: 4px; }
   main.paper > .mtabs > .mtabs__a:not(#_) { flex-direction: column; gap: 1px; padding: 4px 2px; }
   main.paper > .mtabs .mtabs__t { font-size: 12px; }
+}
+@media (orientation: landscape) and (max-height: 519px) {
+  main.paper .marketwanted .itm__win:not(#_) { height: 78px; }
 }
