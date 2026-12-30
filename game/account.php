@@ -75,7 +75,7 @@ if ($solo) {   // the app: one row a setting, one tap to change it
     if (gnav_on()) $h .= $row('startpage', '🏁', 'Start on', 'What you see when the game opens.', $seg('start_page', 'start_page', ['here' => 'The place', 'home' => 'Home'], ($u['start_page'] ?? null) === 'home' ? 'home' : 'here'));
     if (dock_on($u)) $h .= $row('dockport', '📱', 'Menu when upright', 'Sideways it is always on the left.', $seg('dock_port', 'dock_port', ['on' => 'At the bottom', 'off' => 'At the top'], dock_port_on($u) ? 'on' : 'off'));
     $easy = easy_roads_on($u);
-    $h .= $row('easyroads', '🛣️', 'Roads near home', $easy ? 'Creatures there stay a few levels below you.' : 'Creatures there match your level.', $seg('easy_roads', 'easy_roads', ['1' => 'Easy', '0' => 'Tough'], $easy ? '1' : '0'));
+    $h .= $row('easyroads', '🛣️', 'Easy roads', $easy ? 'Creatures near home stay a few levels below you.' : 'Creatures near home match your level.', $seg('easy_roads', 'easy_roads', ['1' => 'On', '0' => 'Off'], $easy ? '1' : '0'));
     echo $h . '</ul>';
     page_footer();
     exit;
