@@ -1278,11 +1278,19 @@
   var mBtn = null, mPop = null, recent = [], noteEl = null, noteT = 0, glowT = 0;   // v2.8.68: pop-ups with the dock go to the bell: it glows and the newest shows beside it for a few seconds
   function unseen() { var n = 0, s = ''; try { s = sessionStorage.getItem('dkmsg') || ''; } catch (x) {} recent.forEach(function (r) { if (!r.seen) n++; }); return n + (msgLi().length && msgSeenKey() !== s && !n ? 1 : 0); }
   function msgSeen() { if (slip !== 'status' || popTab !== 'msgs') return; recent.forEach(function (r) { r.seen = true; }); try { sessionStorage.setItem('dkmsg', msgSeenKey()); } catch (x) {} render(); }
-  function sideToast(texts) {   // the rail: a small wooden sign at the bottom of the page for three seconds; taps go through it
+  var noteQ = [];
+  function sideToast(texts) {   // the rail: a small wooden sign at the bottom of the page, one line of news at a time (three at most, the rest is in the sheet); taps go through it
+    noteQ = noteQ.concat(texts).slice(-3);
+    if (!noteT) nextSign();
+  }
+  function nextSign() {
+    if (!SIDE) { noteQ = []; noteT = 0; return; }   // turned upright: the bell has the news
     if (!noteEl) { noteEl = document.createElement('div'); noteEl.className = 'dk-sign'; noteEl.setAttribute('role', 'status'); root.appendChild(noteEl); }
-    noteEl.innerHTML = texts.slice(-3).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('');
-    noteEl.classList.remove('dk-in'); void noteEl.offsetWidth; noteEl.classList.add('dk-in');
-    clearTimeout(noteT); noteT = setTimeout(function () { noteEl.classList.remove('dk-in'); }, 3000);
+    noteEl.classList.remove('dk-in');
+    if (!noteQ.length) { noteT = 0; return; }
+    noteEl.innerHTML = '<span>' + esc(noteQ.shift()) + '</span>';
+    void noteEl.offsetWidth; noteEl.classList.add('dk-in');
+    noteT = setTimeout(nextSign, noteQ.length ? 2000 : 3000);
   }
   window.gvDockNote = function (nodes) {   // returns true when it took the messages (landscape dock + desktop); the caller keeps errors and prizes as pop-ups
     if (!D || !dockOn()) return false;
@@ -1304,7 +1312,7 @@
     clearTimeout(glowT); glowT = setTimeout(function () { mBtn.classList.remove('dk-glow'); }, 6000);
     if (!noteEl) { noteEl = document.createElement('button'); noteEl.type = 'button'; noteEl.className = 'dk-note'; noteEl.setAttribute('role', 'status'); root.appendChild(noteEl); noteEl.addEventListener('click', function () { noteEl.classList.remove('dk-in'); mBtn.click(); }); }
     noteEl.textContent = last; noteEl.classList.remove('dk-in'); void noteEl.offsetWidth; noteEl.classList.add('dk-in');
-    clearTimeout(noteT); noteT = setTimeout(function () { noteEl.classList.remove('dk-in'); }, 5000);
+    clearTimeout(noteT); noteT = setTimeout(function () { noteT = 0; if (noteEl) noteEl.classList.remove('dk-in'); }, 5000);
     return true;
   };
   function msgLi() { return [].slice.call(document.querySelectorAll('.msglog.top .mllist li')).filter(function (l) { return !l.classList.contains('mlempty'); }); }

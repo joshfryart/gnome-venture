@@ -8,7 +8,7 @@ require_once __DIR__ . '/includes/residential.php';
 $u = require_login();
 if (!gnav_on() && !is_admin()) redirect('town.php');
 refresh_energy($u);
-if (active_expedition((int)$u['id'])) { flash('You’re still on the road.', 'err'); redirect('adventure.php'); }
+if (active_expedition((int)$u['id'])) road_bounce();
 $node = player_node($u);
 if ((int)($_GET['loc'] ?? $node['id']) !== (int)$node['id'] || !npcs_homed_at((int)$node['id'])) redirect('here.php');   // you must be there; no homes, no street
 $open = preg_match('/^[A-Za-z0-9_-]{1,40}$/', (string)($_GET['o'] ?? '')) ? (string)$_GET['o'] : '';

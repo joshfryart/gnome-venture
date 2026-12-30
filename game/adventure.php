@@ -384,6 +384,7 @@ function wander_card_html(array $u, array $exp, array $last, array $log, array $
 }
 
 page_header('On the mycelium');
+echo road_bounce_html($uid, $exp);
 $pfStageRes = '';
 $pfRes = '';
 if (!empty($_SESSION['pfv_res'])) { require_once __DIR__ . '/includes/pfdeck_view.php'; $pfRes = pfv_result_take($exp ?: null); }   // 2.6.74 v1: the result card of a puzzle fight that was lost or left (never set with pfight_v1 off); shown below, over the map's place when pfight_stage is on (a Trail map, the map behind a wander off the Trail, or a wander with no map: the window)

@@ -156,9 +156,7 @@ if (is_post()) {
 require_once __DIR__ . '/includes/items.php';   // v1.5.2: ph_or_emoji
 
 refresh_energy($u);
-if (active_expedition((int)$u['id'])) {
-    redirect('adventure.php');
-}
+if (active_expedition((int)$u['id'])) road_bounce();
 $node = player_node($u);
 $u = q_one('SELECT * FROM users WHERE id = ?', [$u['id']]);
 unlock_entries((int)$u['id'], 'village:' . $node['slug']);

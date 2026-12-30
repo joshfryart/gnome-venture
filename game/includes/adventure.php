@@ -121,6 +121,28 @@ function active_expedition(int $uid): ?array
     return q_one("SELECT * FROM expeditions WHERE user_id = ? AND status = 'active' ORDER BY id DESC LIMIT 1", [$uid]);
 }
 
+/** A page that has to wait for the end of a walk: go to the walk, which then says so with a button to turn back (road_bounce_html()). */
+function road_bounce(): never
+{
+    if (rw_on()) $_SESSION['road_bounce'] = 1;
+    else flash('You’re still on the road.', 'err');
+    redirect('adventure.php');
+}
+
+/** That one line on the walk page, once; '' when nobody was sent here. */
+function road_bounce_html(int $uid, ?array $exp): string
+{
+    if (empty($_SESSION['road_bounce'])) return '';
+    unset($_SESSION['road_bounce']);
+    if (!$exp || !empty($exp['encounter'])) return '';
+    require_once __DIR__ . '/destination.php';
+    $wild = ($exp['kind'] ?? '') === 'explore';
+    $to = $wild ? null : q_one('SELECT * FROM locations WHERE id = ?', [(int)$exp['to_id']]);
+    $name = $to ? dest_name($uid, $to) : '';
+    return '<form method="post" class="roadback" role="status">' . csrf_field() . '<input type="hidden" name="do" value="' . ($wild ? 'return' : 'trail_back') . '"><p>'
+        . ($wild ? 'You are off the path.' : 'You are on the road' . ($name !== '' && $name !== '???' ? ' to <b>' . e($name) . '</b>' : '') . '.') . '</p><button class="btn alt">' . ($wild ? 'To the road' : 'Turn back') . '</button></form>';
+}
+
 /** Safe bases: markets, the hub, and any village where this gnome owns a garden. */
 function is_safe_base(array $u, int $locId): bool
 {

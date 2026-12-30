@@ -185,7 +185,7 @@ if ($u && !$admin && !$onboarding && !in_array($page, ['adventure.php', 'world.p
 <?= $logSide ?>
 </nav>
 <label for="navtoggle" class="navbackdrop" aria-hidden="true"></label>
-<main id="main" tabindex="-1">
+<main id="main"<?= !$admin && $u && !$onboarding ? layout_paper($page) : '' ?> tabindex="-1">
 <?= $eventHtml ?>
 <?php if (!empty($_SESSION['lvlup'])): $lv = $_SESSION['lvlup']; unset($_SESSION['lvlup']);   // v2.7.42: a little burst when the gnome levels up (CSS only; see .lvlup in style.css)
     if ($u && (int)$lv['uid'] === (int)$u['id']): ?>
@@ -222,6 +222,16 @@ if ($u && !$admin && !$onboarding && !in_array($page, ['adventure.php', 'world.p
 <?php endif;
     if ($u && !$admin && !$onboarding && setting('stop_marks_open') === '1') { require_once __DIR__ . '/stop_mark_hooks.php'; echo mark_flags_html((int)$u['id'], $page); }   // A5/A6 lasting marks held for this page
     if (!$admin && !$onboarding && $tourStep > 0) echo tour_box($tourStep, $tourAsk, $tourArrived);
+}
+
+/** The pages of the rework that have a look of their own: a painted scene, a book, a fight. Every other page is a sheet of paper on the wood (rework-pages.css, main.paper). */
+const LAYOUT_OWN_LOOK = ['adventure.php', 'book.php', 'catfish.php', 'garden.php', 'here.php', 'mending.php', 'puzzlebox.php', 'shop.php', 'villagers.php', 'welcome.php'];
+
+/** The class of <main> on a paper page: ' class="paper"' or ''. */
+function layout_paper(string $page): string
+{
+    if (!rw_on() || in_array($page, LAYOUT_OWN_LOOK, true) || ($page === 'world.php' && ($_GET['tab'] ?? '') !== 'markets')) return '';
+    return ' class="paper"';
 }
 
 /**
