@@ -158,6 +158,41 @@ function collected_slugs(int $uid): array
     return $s;
 }
 
+/** Rework: ids of the inn villages this gnome has mended as far as Build. The hearth there works as a level 1 Kitchen. */
+function inn_hearths(int $uid): array
+{
+    if (!rw_on() || $uid < 1) return [];
+    rw_load_modules();
+    if (!mend_on()) return [];
+    static $inns = null;
+    if ($inns === null) {
+        $slugs = array_column(R5_SERVICE, 'inn');
+        $inns = array_map('intval', q('SELECT id FROM locations WHERE slug IN (' . implode(',', array_fill(0, count($slugs), '?')) . ')', $slugs)->fetchAll(PDO::FETCH_COLUMN));
+    }
+    return array_keys(array_filter(mend_done_map($uid, $inns), fn(array $done) => in_array('build', $done, true)));
+}
+
+/** Is the gnome standing at such a hearth now? */
+function inn_hearth(int $uid): bool
+{
+    $at = inn_hearths($uid);
+    return $at && in_array((int)q_val('SELECT location_id FROM users WHERE id = ?', [$uid]), $at, true);
+}
+
+/** The best Kitchen this gnome can cook in right now: 1-3, the hearth of a mended inn counts as 1, 0 = none. */
+function kitchen_level(int $uid): int
+{
+    require_once __DIR__ . '/gardens.php';
+    return user_building_bonus($uid, 'kitchen')['best'] ?: (int)inn_hearth($uid);
+}
+
+/** What to do without a Kitchen. */
+function kitchen_need_text(): string
+{
+    $b = BUILDINGS['kitchen'];
+    return 'You need a ' . $b[0] . ' in one of your gardens for that (garden level ' . $b[2] . ').' . (rw_on() ? ' Or stand at the hearth of an inn you have mended, like the one in Honeybrook.' : '');
+}
+
 /** Which building (if any) the player has for each category: category => plot id (0 = none needed / missing). */
 function craft_stations(int $uid): array
 {
@@ -166,6 +201,7 @@ function craft_stations(int $uid): array
         $out[$cat] = $b === null ? -1 : (int)q_val('SELECT gb.plot_id FROM garden_buildings gb JOIN plots p ON p.id = gb.plot_id
                      WHERE p.user_id = ? AND gb.building = ? ORDER BY gb.plot_id LIMIT 1', [$uid, $b]);
     }
+    if ($out['cooking'] === 0 && inn_hearth($uid)) $out['cooking'] = -1;
     return $out;   // -1 = no building needed, 0 = missing, >0 = the garden that has it
 }
 
@@ -326,6 +362,7 @@ function craft(array &$u, int $recipeId, int|string $want = 1): array
     $cat = isset(CRAFT_CATEGORIES[$r['category']]) ? $r['category'] : 'cooking';
     $station = craft_stations($uid)[$cat];
     if ($station === 0) {
+        if ($cat === 'cooking') return [false, kitchen_need_text()];
         $b = BUILDINGS[CRAFT_CATEGORIES[$cat][2]];
         return [false, 'You need a ' . $b[0] . ' in one of your gardens for that (garden level ' . $b[2] . ').'];
     }
@@ -411,7 +448,7 @@ function cook_pot_limit(array $u): int
 {
     require_once __DIR__ . '/gardens.php';
     $kb = user_building_bonus((int)$u['id'], 'kitchen');   // v0.9.5: best kitchen, plus 1 per extra Kitchen III (max 2)
-    $kl = $kb['best'];
+    $kl = kitchen_level((int)$u['id']);
     if ($kl < 1) return 0;
     $v = array_values(array_filter(array_map('trim', explode(',', (string)setting('kitchen_pots'))), fn($x) => $x !== ''));
     $v = $v ? array_map('intval', $v) : [2, 3, 4];
@@ -425,7 +462,7 @@ function cook_chunk(array $u, array $r): int
     $key = ['meal' => 'meal_batch_kitchen', 'feast' => 'feast_batch_kitchen'][(string)($r['tier'] ?? '')] ?? '';
     if ($key === '') return $chunk;
     require_once __DIR__ . '/gardens.php';
-    $kl = user_building_bonus((int)$u['id'], 'kitchen')['best'];
+    $kl = kitchen_level((int)$u['id']);
     $v = array_values(array_filter(array_map('trim', explode(',', (string)setting($key))), fn($x) => $x !== ''));
     if ($kl < 1 || !$v) return $chunk;
     return max($chunk, (int)$v[min($kl, count($v)) - 1]);
@@ -522,6 +559,7 @@ function cook_seconds(array $u, array $r): int
     $min = (int)$r['cook_minutes'];
     if ($min <= 0) $min = tier_setting('cook_minutes_tiers', [3, 15, 45])[(string)($r['tier'] ?: 'meal')] ?? 0;
     $uid = (int)($u['id'] ?? 0);
+    if (inn_hearth($uid) && !q_val('SELECT 1 FROM cook_pots WHERE user_id = ? LIMIT 1', [$uid])) return 0;   // rework: the very first dish at a mended hearth is ready at once
     [$old, $mk] = mark_vs_old($uid, 'cook', mark_ctx_here($uid) + mark_ctx_item((int)($r['output_item_id'] ?? 0)), 'slow_simmer', 'perk_slow_simmer');   // F06 lasting marks: the larger of the two
     $pct = min(100, max(0, calling_perk($u, 'cook_time_pct') + $old));   // 2.6.33
     return mark_less((int)round($min * 60 * (100 - $pct) / 100), $mk);

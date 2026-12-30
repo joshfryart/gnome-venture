@@ -14,6 +14,8 @@ require_once __DIR__ . '/player_jobs.php';
 require_once __DIR__ . '/calling_quests.php';   // v0.9.4: job_event() forwards to calling_event()
 
 const JOB_PERIODS = ['daily' => ['Daily', '☀️', 3], 'weekly' => ['Weekly', '📅', 3], 'monthly' => ['Monthly', '🌕', 2]];   // [label, icon, offers shown]; T2.2: 3/3/2 (was 5/5/3)
+const JOB_XP_SHARE = ['daily' => 0.10, 'weekly' => 0.50];   // rework: of the level the gnome is in
+const JOB_REWARD_RW = ['kelp-meal' => 'rich-loam', 'rock-dust' => 'rich-loam', 'worm-castings' => 'rich-loam', '@guide' => '@treasure-seed'];   // rework: things the garden no longer uses
 const JOB_KINDS = ['harvest', 'harvest_crop', 'deliver_crop', 'deliver_gather', 'deliver_part', 'deliver_dish', 'water', 'gather', 'cook', 'craft', 'defeat', 'grade', 'rebuild'];
 
 /** Period key for now. v1.2.2: the day turns over at midnight Hollow time (game_timezone), not a fixed UTC hour. Same key formats as before. */
@@ -109,7 +111,7 @@ function ensure_jobs(): int
             'body' => "Gnomes all over the Hollow need a hand. The [b]Job Board[/b] has fresh work every day.\n\n"
                 . "☀️ [b]Daily:[/b] pick one of " . $n('daily') . " small jobs. A new one after each sleep.\n"
                 . "📅 [b]Weekly:[/b] one of " . $n('weekly') . " bigger jobs a week, with better rewards.\n"
-                . "🌕 [b]Monthly:[/b] one of " . $n('monthly') . " big projects a month. They pay at every stage, with something rare at the end.\n\n"
+                . (rw_on() ? "\n" : "🌕 [b]Monthly:[/b] one of " . $n('monthly') . " big projects a month. They pay at every stage, with something rare at the end.\n\n")
                 . "You can hold one of each at a time. Don’t like the offers? Re-roll the daily and weekly offers once each period. "
                 . "Every " . (int)setting('job_streak_every') . " dailies you finish earn a bonus, and missing a day never resets the count.",
             'unlock_key' => 'start', 'hint' => '', 'sort_order' => 4]);
@@ -155,14 +157,21 @@ function job_context(array $u): array
     require_once __DIR__ . '/rebuild.php';
     require_once __DIR__ . '/crafting.php';
     return $cache[$uid] = [
+        'uid' => $uid,
         'seen' => collected_slugs($uid),   // 2.7.58: the part families a gnome has met (deliver_part)
         'ruins' => [],   // v0.7.77 repairs replaced the monthly rebuild job: no new offers (an empty pool skips the template)
-        'crops' => $crops, 'gathers' => $gathers, 'dishes' => $dishes, 'kitchen' => $kitchen, 'npcs' => $npcs,
-        'notill' => (int)$u['level'] >= (int)setting('notill_level'),
+        'crops' => $crops, 'gathers' => $gathers, 'dishes' => $dishes, 'kitchen' => $kitchen || inn_hearths($uid), 'npcs' => $npcs,
+        'notill' => !rw_on() && (int)$u['level'] >= (int)setting('notill_level'),
         'gather_tool' => (bool)array_filter(['forage', 'pick', 'net', 'bucket', 'axe', 'rod'], fn($t) => tool_tier($uid, $t) > 0),   // axe, rod: v0.7.81
-        'scale' => min(2.5, max(1.0, sqrt(max(16, $tiles) / 16))),
+        'scale' => rw_on() ? max(0.5, min(1.0, job_beds($uid) / 24)) : min(2.5, max(1.0, sqrt(max(16, $tiles) / 16))),
         'early' => (int)$u['level'] < 4,   // v0.7.48: smaller jobs for a gnome's first days
     ];
+}
+
+/** Beds the gnome can plant. */
+function job_beds(int $uid): int
+{
+    return max(6, (int)q_val('SELECT COUNT(*) FROM plot_tiles WHERE user_id = ? AND tilled = 1', [$uid]));
 }
 
 /** Build one concrete offer from a template, or null if this player can't do it yet. */
@@ -208,6 +217,9 @@ function job_from_template(array $tpl, array $ctx, JobRng $rng): ?array
     $qty = $rng->int((int)$tpl['qty_min'], (int)$tpl['qty_max']);
     if (in_array($tpl['kind'], ['harvest', 'harvest_crop', 'deliver_crop'], true)) $qty = (int)round($qty * $ctx['scale']);
     if (!empty($ctx['early']) && in_array($tpl['kind'], ['harvest', 'harvest_crop', 'deliver_crop', 'water', 'gather', 'deliver_gather', 'deliver_part', 'defeat'], true)) $qty = max(1, (int)ceil($qty / 2));
+    if (rw_on() && $tpl['kind'] === 'water') $qty = min($qty, job_beds((int)$ctx['uid']));   // once round the garden is enough
+    $coins = (int)$tpl['reward_coins'];
+    if (rw_on() && in_array($tpl['kind'], ['deliver_crop', 'deliver_dish', 'deliver_gather'], true)) $coins = max($coins, (int)round(1.2 * $qty * (int)q_val('SELECT base_price FROM items WHERE id = ?', [$item['item_id']])));   // never less than a shop would give
     $npc = (string)$rng->pick($ctx['npcs']);
     $name = $item['item_name'] ?? '';
     $text = str_replace('{qty} {item}', '{qty} × {item}', (string)$tpl['text']);
@@ -218,7 +230,7 @@ function job_from_template(array $tpl, array $ctx, JobRng $rng): ?array
     return ['template_id' => (int)$tpl['id'], 'period' => $tpl['period'], 'kind' => $tpl['kind'], 'title' => mb_substr(strtr((string)$tpl['title'], ['{item}' => $name]), 0, 80),
         'text' => $text, 'npc' => $npc, 'target' => $item['slug'] ?? '', 'target_item_id' => (int)($item['item_id'] ?? 0),
         'target_name' => $name, 'qty' => max(1, $qty), 'stages' => max(1, (int)$tpl['stages']),
-        'reward_coins' => (int)$tpl['reward_coins'], 'reward_xp' => (int)$tpl['reward_xp'], 'reward_item' => (string)($tpl['reward_item'] ?? '')];
+        'reward_coins' => $coins, 'reward_xp' => (int)$tpl['reward_xp'], 'reward_item' => (string)($tpl['reward_item'] ?? '')];
 }
 
 /** Rerolls used this period (0 or 1). */
@@ -227,10 +239,17 @@ function job_rerolled(int $uid, string $period): bool
     return (bool)q_val('SELECT 1 FROM job_rerolls WHERE user_id = ? AND period = ? AND period_key = ?', [$uid, $period, job_board_key($period, $uid)]);
 }
 
+/** The periods the board has: in the rework there are no monthly jobs. */
+function job_periods(): array
+{
+    return rw_on() ? array_diff_key(JOB_PERIODS, ['monthly' => 1]) : JOB_PERIODS;
+}
+
 /** The offers for this player and period: 3 / 3 / 2 (JOB_PERIODS), all different templates. */
 function job_offers(array $u, string $period): array
 {
     $uid = (int)$u['id'];
+    if (!isset(job_periods()[$period])) return [];
     $ctx = job_context($u);
     $rng = new JobRng($uid . '|' . $period . '|' . job_board_key($period, (int)$u['id']) . '|' . (job_rerolled($uid, $period) ? 'r' : ''));
     $tpls = q('SELECT * FROM job_templates WHERE period = ? AND active = 1 ORDER BY id', [$period])->fetchAll();
@@ -266,7 +285,7 @@ function current_job(int $uid, string $period): ?array
 function take_job(array $u, string $period, int $templateId, string $target = ''): array
 {
     $uid = (int)$u['id'];
-    if (!isset(JOB_PERIODS[$period])) return [false, 'Unknown job.'];
+    if (!isset(job_periods()[$period])) return [false, 'Unknown job.'];
     if (current_job($uid, $period)) return [false, 'You already have a ' . strtolower(JOB_PERIODS[$period][0]) . ' job ' . job_period_phrase($period) . '.'];
     $job = null;
     foreach (job_offers($u, $period) as $o) {
@@ -309,11 +328,19 @@ function job_period_word(string $period): string
     return ['daily' => 'day', 'weekly' => 'week', 'monthly' => 'month'][$period] ?? 'period';
 }
 
+/** Rework: the dearest seeds this gnome may plant by now: the upper third of the open crops. */
+function job_seed_pool(int $uid): array
+{
+    $rows = array_filter(q('SELECT s.id, p.slug FROM plants p JOIN items s ON s.id = p.seed_item_id ORDER BY s.base_price DESC, s.id')->fetchAll(), fn($r) => crop5((string)$r['slug']) && crop5_open($uid, (string)$r['slug']));
+    return array_column(array_slice(array_values($rows), 0, max(3, intdiv(count($rows), 3))), 'id');
+}
+
 /** "@treasure-seed:2" style rewards become a real item now, so the board can show it. */
 function resolve_job_reward(string $spec, string $seed): array
 {
     if ($spec === '') return [0, 0];
     [$slug, $qty] = array_map('trim', explode(':', $spec) + [1 => 1]);
+    if (rw_on()) $slug = JOB_REWARD_RW[$slug] ?? $slug;
     $rng = new JobRng($seed . $slug);
     $pool = match ($slug) {
         '@treasure-seed' => q("SELECT DISTINCT p.seed_item_id FROM plant_regions pr JOIN plants p ON p.id = pr.plant_id WHERE pr.tier = 'treasure' AND p.seed_item_id IS NOT NULL")->fetchAll(PDO::FETCH_COLUMN),
@@ -323,6 +350,8 @@ function resolve_job_reward(string $spec, string $seed): array
         default => [q_val('SELECT id FROM items WHERE slug = ?', [$slug])],
     };
     $pool = array_values(array_filter($pool));
+    if ($slug === '@treasure-seed' && ($uid = mk_uid())) $pool = job_seed_pool($uid);
+    elseif ($uid = mk_uid()) $pool = array_values(array_filter($pool, fn($id) => goods_open($uid, (int)$id)));
     return $pool ? [(int)$rng->pick($pool), max(1, (int)$qty)] : [0, 0];
 }
 
@@ -416,6 +445,7 @@ function deliver_job(int $uid, string $period): array
 function job_xp_paid(array $job): int
 {
     $xp = (int)($job['reward_xp'] ?? 0);
+    if (rw_on() && empty($job['player_job_id'])) return share_xp(JOB_XP_SHARE[$job['period'] ?? ''] ?? 0, (int)(q_val('SELECT level FROM users WHERE id = ?', [(int)($job['user_id'] ?? $GLOBALS['CURRENT_USER']['id'] ?? 0)]) ?: 1));
     return ($job['period'] ?? '') === 'monthly' ? (int)round($xp * (int)setting('job_xp_monthly_percent') / 100) : $xp;
 }
 
@@ -485,7 +515,7 @@ function job_hint(array $job): string
         'deliver_crop' => rw_solo() ? '🌱 Grow it.' : '🌱 Grow it, or buy it at the Trading Post.',
         'deliver_part' => '🦴 Creature parts drop from creatures on the roads and in the wilds. Any part of the family counts, cheapest first.',
         'deliver_gather', 'gather' => '🔍 Found while wandering off the road (a foraging tool helps).',
-        'deliver_dish' => '🍳 Cook it in Crafting → Cooking (needs a Kitchen in your garden).',
+        'deliver_dish' => '🍳 Cook it in Crafting → Cooking (needs a Kitchen in your garden' . (rw_on() ? ', or the hearth of a mended inn' : '') . ').',
         'cook' => '🍳 Cook meals or feasts in Crafting → Cooking (snacks don’t count). A dish counts when you collect it from the pot.',   // v0.9.4
         'craft' => '🔨 Anything from the Crafting page counts.',
         'water' => '💧 Every square you water counts, in any of your gardens.',

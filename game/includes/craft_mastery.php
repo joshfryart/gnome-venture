@@ -6,6 +6,7 @@ declare(strict_types=1);
 // each ingredient never below 1 and never below 50% of the base.
 // Per category: all makes of every recipe in the category. Tiers at category_mastery_tiers (default 100,500,2000), each tier:
 // +5% yield (mastery_yield_pct), -5% energy (mastery_energy_pct), and on food and potions +5% buff time (mastery_buff_pct, see buff_minutes()).
+// Rework: materials -25% at most.
 // Bonuses are fixed by these caps (materials -50%, energy -15%, yield +15% at the defaults), so they cannot stack past the cap with calling_perk boons.
 
 function craft_mastery_list(string $setting, array $default): array
@@ -43,7 +44,7 @@ function craft_mastery_cut_pct(int $tier): int
 {
     if ($tier < 1) return 0;
     $cuts = craft_mastery_list('mastery_material_cuts', [10, 25, 50]);
-    return min(50, $cuts[min($tier, count($cuts)) - 1]);
+    return min(rw_on() ? 25 : 50, $cuts[min($tier, count($cuts)) - 1]);   // rework: 25% at most
 }
 
 /** The ingredient quantity per make after the recipe's mastery cut: never below 1, never below half the base. */
@@ -80,8 +81,8 @@ function craft_mastery_line(int $uid, array $r): string
     $made = (int)q_val('SELECT made FROM user_recipes WHERE user_id = ? AND recipe_id = ?', [$uid, (int)$r['id']]);
     $marks = craft_mastery_list('mastery_tiers', [10, 50, 200]);
     $t = craft_mastery_tier_of($made, $marks);
-    $next = $marks[$t] ?? null;
     $cut = craft_mastery_cut_pct($t);
+    $next = craft_mastery_cut_pct($t + 1) > $cut ? $marks[$t] ?? null : null;
     return 'Made ' . $made . ' times' . ($cut > 0 ? ' · materials −' . $cut . '%' : '') . ($next !== null ? ' · next lighter materials at ' . $next : ' · fully mastered');
 }
 

@@ -613,8 +613,14 @@ function preserve_price(array $ing, int $cookMin, int $outQty, array $L): ?int
         if (!$it) return null;
         $value += flat_sell_value($it, $L) * (int)$n;
     }
-    $mult = 1.0 + 0.8 * (max(1, $cookMin / 1440) ** 0.6);   // 1 day = 1.8 (jams), 14 days = 4.8
-    return max(20, (int)ceil($value * $mult / max(1, $outQty) / 0.6));
+    $mult = rw_on() ? preserve_mult_rw((int)round($cookMin / 1440)) : 1.0 + 0.8 * (max(1, $cookMin / 1440) ** 0.6);   // 1 day = 1.8 (jams), 14 days = 4.8
+    return max(rw_on() ? 1 : 20, (int)ceil($value * $mult / max(1, $outQty) / 0.6));
+}
+
+/** Rework: what the jar adds to its crops' value, by days in the jar (1 = x1.3, 3 = x1.4, 7 = x1.5). */
+function preserve_mult_rw(int $days): float
+{
+    return $days >= 7 ? 1.5 : ($days >= 5 ? 1.45 : ($days >= 3 ? 1.4 : ($days >= 2 ? 1.35 : 1.3)));
 }
 
 /** 2.7.58 E5: what a cooked dish's items.base_price is: the ingredients' flat shop value (rarity multiplier included, as preserve_price) x a tier factor, at the 60% shop share. null if an ingredient does not exist. */
@@ -627,7 +633,7 @@ function dish_price(array $ing, string $tier, array $L): ?int
         if (!$it) return null;
         $value += flat_sell_value($it, $L) * (int)$n;
     }
-    return max(20, (int)ceil($value * (DISH_PRICE_FACTOR[$tier] ?? 1.6) / 0.6));
+    return max(rw_on() ? 1 : 20, (int)ceil($value * (DISH_PRICE_FACTOR[$tier] ?? 1.6) / 0.6));
 }
 
 /** Dishes from includes/data/recipes.txt. Adds only recipes whose dish doesn't exist yet. v0.9.4: energy column is the real number; tier and cook minutes columns. */
@@ -649,6 +655,7 @@ function import_recipes(array &$stats): int
         $tier = in_array($r[7] ?? '', ['snack', 'meal', 'feast', 'preserve'], true) ? $r[7] : recipe_tier_default($slug);
         $pre = $tier === 'preserve';   // v0.9.8: Pantry preserves: cook minutes = real minutes in the jar, column 10 = items per batch
         $cookMin = isset($r[8]) && $r[8] !== '' ? max(0, (int)$r[8]) : ['snack' => 3, 'meal' => 15, 'feast' => 45, 'preserve' => 1440][$tier];
+        if ($pre && rw_on()) $cookMin = min($cookMin, 7 * 1440);   // rework: the longest jar is one week
         if (q_val('SELECT 1 FROM items WHERE slug = ?', [$slug])) continue;
         $temp = [];
         foreach (explode(',', $buffs) as $b) {

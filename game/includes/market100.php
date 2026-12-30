@@ -21,6 +21,7 @@ const MARKET_GRADES = [[88, 'S'], [75, 'A'], [60, 'B'], [45, 'C'], [30, 'D'], [0
 /** Seasons a crop is "in season" when the plant row has none set (Admin → Plants → Seasons overrides this). */
 const MARKET_KIND_SEASONS = ['vegetable' => 'summer,autumn', 'tuber' => 'autumn,winter', 'legume' => 'spring,summer', 'grain' => 'summer,autumn',
     'fruit' => 'summer,autumn', 'tree' => 'autumn', 'nut' => 'autumn,winter', 'herb' => 'spring,summer', 'spice' => 'summer'];
+const MARKET_STALL_PCT_RW = 200;   // rework: a stall is the dear way to get what no shelf has
 const MARKET_WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 function market100_settings(): array
@@ -256,6 +257,12 @@ function market_volume_add(int $itemId, int $qty): void
     market_vol_rows(false, [$itemId, $new, $t]);
 }
 
+/** The row that counts sales of an item: every arrangement is an item of its own, so in the rework they share row 0. */
+function market_vol_key(array $item): int
+{
+    return rw_on() && ($item['category'] ?? '') === 'arrangement' ? 0 : (int)$item['id'];
+}
+
 /** The wanted-this-week goods: [item id => true]. Same for everyone. */
 function market_wanted(?string $date = null): array
 {
@@ -264,6 +271,7 @@ function market_wanted(?string $date = null): array
     if (isset($cache[$week])) return $cache[$week];
     $n = mk_int('price_wanted_count', 6);
     $out = [];
+    $uid = mk_uid();
     if ($n > 0) {
         // v1.0.0: worked out once a week and kept in a settings row (the same for everyone), so a page doesn't hash every item
         $key = 'market_wanted_' . $week;
@@ -272,6 +280,7 @@ function market_wanted(?string $date = null): array
             foreach (array_filter(array_map('intval', explode(',', substr($saved, strlen((string)$n) + 1)))) as $id) $out[$id] = true;
         } else {
             $ids = q("SELECT id FROM items WHERE category IN ('produce','flower','food','forage') AND tradable = 1 AND NOT (category = 'flower' AND slug LIKE 'dried-%') ORDER BY id")->fetchAll(PDO::FETCH_COLUMN);
+            if ($uid) $ids = array_values(array_filter($ids, fn($id) => goods_open($uid, (int)$id)));   // rework: only what this gnome can have by now
             $h = [];
             foreach ($ids as $id) $h[(int)$id] = mk_h("want|$week|$id");
             usort($ids, fn($a, $b) => $h[(int)$a] <=> $h[(int)$b]);
@@ -309,7 +318,7 @@ function market_price_parts(array $item, ?string $date = null): array
     $swing = mk_int('price_season_swing', 6);
     $wanted = market_is_wanted($id, $date);
     $market = $wanted && market_day_on($date);
-    $vol = (int)min(mk_int('price_vol_max', 12), floor(market_volume($id) / max(1, mk_int('price_vol_units', 8))));
+    $vol = (int)min(mk_int('price_vol_max', 12), floor(market_volume(market_vol_key($item)) / max(1, mk_int('price_vol_units', 8))));
     $pct = $base + $noise + $season * $swing + ($wanted ? mk_int('price_wanted_bonus', 12) : 0) + ($market ? mk_int('price_market_bonus', 8) : 0) - $vol;
     $pct = max($lo, min($hi, $pct));
     return ['pct' => $pct, 'base' => $base, 'noise' => $noise, 'season' => $season, 'wanted' => $wanted, 'market' => $market, 'vol' => $vol,
@@ -399,6 +408,91 @@ function market_note_harvest(array $u, array $t, array $p, int $added): void
     } catch (Throwable $e) { error_log('market quality: ' . $e->getMessage()); }
 }
 
+// ======================================================================= what a gnome can have by now (rework)
+
+/** The signed-in gnome in the rework; 0 on the website (one market for everyone) or with nobody signed in. */
+function mk_uid(): int
+{
+    return rw_solo() ? (int)($GLOBALS['CURRENT_USER']['id'] ?? 0) : 0;
+}
+
+/** Codes of the regions this gnome may go to. */
+function open_regions(int $uid): array
+{
+    rw_load_modules();
+    return array_values(array_filter(R5, fn(string $c) => mend_region_open($uid, $c)));
+}
+
+/** Can this gnome have the item by now? A crop or flower must be open, a find must lie in an open region's land, a dish needs all its ingredients. */
+function goods_open(int $uid, int $itemId, int $depth = 0): bool
+{
+    $s = goods_sources();
+    if (isset($s['plant'][$itemId])) return plant5($s['plant'][$itemId]) !== null && crop5_open($uid, $s['plant'][$itemId]);
+    if (isset($s['lands'][$itemId])) return (bool)array_intersect($s['lands'][$itemId], [...open_lands($uid), 'any']);
+    $made = sell_recipes($itemId);
+    if (!$made || $depth > 3) return true;
+    foreach ($made as [$ing]) {
+        $ok = true;
+        foreach (array_keys($ing) as $slug) $ok = $ok && (bool)array_filter(sell_ingredient_ids((string)$slug), fn($id) => goods_open($uid, (int)$id, $depth + 1));
+        if ($ok) return true;
+    }
+    return false;
+}
+
+/** ['plant' => [item id => plant slug], 'lands' => [item id => landscapes]] of what is grown and what is found. */
+function goods_sources(): array
+{
+    static $s = null;
+    if ($s !== null) return $s;
+    $s = ['plant' => q('SELECT produce_item_id, slug FROM plants WHERE produce_item_id IS NOT NULL')->fetchAll(PDO::FETCH_KEY_PAIR), 'lands' => []];
+    foreach (q('SELECT item_id, landscapes FROM gatherables WHERE active = 1')->fetchAll() as $g) $s['lands'][(int)$g['item_id']] = array_map('trim', explode(',', (string)$g['landscapes']));
+    return $s;
+}
+
+/** Landscapes of the open regions' places. */
+function open_lands(int $uid): array
+{
+    static $by = null;
+    if ($by === null) {
+        $by = [];
+        foreach (q('SELECT DISTINCT r.code, l.landscape FROM locations l JOIN regions r ON r.id = l.region_id WHERE l.landscape IS NOT NULL')->fetchAll() as $x) $by[(string)$x['code']][] = (string)$x['landscape'];
+    }
+    return array_merge([], ...array_map(fn(string $c) => $by[$c] ?? [], open_regions($uid)));
+}
+
+/**
+ * What the orders of one round may ask this gnome for: pool => item ids, plus 'regions'. Kept for the whole round, so an order never changes while you work on it.
+ * Dishes need a hearth or Kitchen, feasts a Kitchen III, preserves a Pantry.
+ */
+function orders_open_goods(int $uid, int $cycle): array
+{
+    static $mem = [];
+    if (isset($mem["$uid:$cycle"])) return $mem["$uid:$cycle"];
+    $saved = json_decode((string)setting('orders_goods'), true) ?: [];
+    if (($saved['k'] ?? '') === "$uid:$cycle") return $mem["$uid:$cycle"] = $saved;
+    require_once __DIR__ . '/crafting.php';
+    require_once __DIR__ . '/gardens.php';
+    require_once __DIR__ . '/pantry.php';
+    $kitchen = max(user_building_bonus($uid, 'kitchen')['best'], (int)(bool)inn_hearths($uid));
+    $may = ['crop' => true, 'flower' => true, 'preserve' => pantry_jar_limit($uid) > 0, 'meal' => $kitchen > 0, 'feast' => $kitchen > 2];
+    $out = ['k' => "$uid:$cycle", 'regions' => open_regions($uid)];
+    foreach ($may as $pool => $ok) $out[$pool] = $ok ? array_values(array_filter(array_map('intval', array_column(orders_pools()[$pool], 'id')), fn(int $id) => goods_open($uid, $id))) : [];
+    if ($cycle === orders_cycle()['cycle']) {
+        try { set_setting('orders_goods', (string)json_encode($out)); setting('__reload__'); } catch (Throwable $e) { /* a kept list is never worth a broken page */ }
+    }
+    return $mem["$uid:$cycle"] = $out;
+}
+
+/** orders_pools() cut to what this gnome can have in this round. */
+function orders_pools_for(int $uid, int $cycle): array
+{
+    $P = orders_pools();
+    $open = orders_open_goods($uid, $cycle);
+    foreach (['crop', 'preserve', 'meal', 'feast', 'flower'] as $k) $P[$k] = array_values(array_filter($P[$k], fn($i) => in_array((int)$i['id'], $open[$k], true)));
+    $P['seed'] = $P['crop'] ? q('SELECT s.id, s.name FROM plants p JOIN items s ON s.id = p.seed_item_id WHERE p.produce_item_id IN (' . implode(',', array_column($P['crop'], 'id')) . ') ORDER BY s.base_price DESC, s.id LIMIT 12')->fetchAll() : [];
+    return $P;
+}
+
 // ======================================================================= orders
 
 /** The current round of orders: ['cycle' => n, 'start' => date, 'end' => date, 'len' => days]. */
@@ -418,7 +512,7 @@ function orders_pools(): array
     if ($P !== null) return $P;
     $P = ['crop' => [], 'preserve' => [], 'meal' => [], 'feast' => [], 'flower' => [], 'seed' => []];
     $P['crop'] = q("SELECT DISTINCT i.id, i.name, i.base_price FROM plants p JOIN items i ON i.id = p.produce_item_id
-                    WHERE p.kind NOT IN ('flower','cover') AND i.tradable = 1 AND (p.common = 1 OR p.id IN (SELECT plant_id FROM plant_regions WHERE tier = 'staple')) ORDER BY i.id")->fetchAll();
+                    WHERE p.kind NOT IN ('flower','cover') AND i.tradable = 1 AND (" . (rw_on() ? '1 = 1 OR ' : '') . "p.common = 1 OR p.id IN (SELECT plant_id FROM plant_regions WHERE tier = 'staple')) ORDER BY i.id")->fetchAll();
     foreach (['preserve' => 'pantry', 'meal' => 'cooking', 'feast' => 'cooking'] as $tier => $cat) {   // dishes and preserves only (tools and decor are recipes too)
         $P[$tier] = q("SELECT DISTINCT i.id, i.name, i.base_price FROM recipes r JOIN items i ON i.id = r.output_item_id WHERE r.tier = ? AND r.category = ? ORDER BY i.id", [$tier, $cat])->fetchAll();
     }
@@ -442,12 +536,13 @@ function npc_order(array $npc, ?string $date = null): ?array
     $nid = (int)$npc['id'];
     $seed = "ord|$nid|{$cy['cycle']}";
     $h = fn(string $k): int => mk_h("$seed|$k");
-    $P = orders_pools();
+    $uid = mk_uid();
+    $P = $uid ? orders_pools_for($uid, $cy['cycle']) : orders_pools();
 
     // what is asked for
     $roll = $h('kind') % 100;
     $kinds = [['crop', 38], ['preserve', 16], ['arrangement', 14], ['dish', 12], ['feast', 4], ['dried', 16]];
-    $avail = ['crop' => (bool)$P['crop'], 'preserve' => (bool)$P['preserve'], 'arrangement' => true, 'dish' => (bool)$P['meal'], 'feast' => (bool)$P['feast'], 'dried' => (bool)$P['flower']];
+    $avail = ['crop' => (bool)$P['crop'], 'preserve' => (bool)$P['preserve'], 'arrangement' => (bool)$P['flower'], 'dish' => (bool)$P['meal'], 'feast' => (bool)$P['feast'], 'dried' => (bool)$P['flower']];
     $kinds = array_values(array_filter($kinds, fn($k) => $avail[$k[0]]));
     if (!$kinds) return null;
     $tot = array_sum(array_column($kinds, 1));
@@ -456,7 +551,7 @@ function npc_order(array $npc, ?string $date = null): ?array
     foreach ($kinds as [$k, $w]) { if ($pick < $w) { $kind = $k; break; } $pick -= $w; }
 
     $far = null;   // 3.0.04: some orders ask for a good only another area's shops sell
-    if (trade_on() && $h('far') % 100 < mk_int('trade_far_order_pct', 30) && ($fp = trade_far_pool(trade_npc_town($npc)))) { $far = $fp[$h('faritem') % count($fp)]; $kind = 'far'; }
+    if (trade_on() && $h('far') % 100 < mk_int('trade_far_order_pct', 30) && ($fp = trade_far_pool(trade_npc_town($npc), $uid ? orders_open_goods($uid, $cy['cycle']) : null))) { $far = $fp[$h('faritem') % count($fp)]; $kind = 'far'; }
     $itemId = 0; $name = ''; $qty = 1; $minq = 0; $diff = 1; $unit = 20; $text = '';
     $r = $h('bar') % 100;
     $foodQ = (string)setting('orders_food_quality') === '1';   // v1.7.6
@@ -489,13 +584,18 @@ function npc_order(array $npc, ?string $date = null): ?array
             break;
         case 'dish':
             $it = $P['meal'][$h('item') % count($P['meal'])];
-            $qty = 2 + $h('qty') % 3; $diff = 1;
+            $qty = $uid ? 1 + $h('qty') % 2 : 2 + $h('qty') % 3; $diff = 1;   // rework: fewer, a dish is worth a lot
             $itemId = (int)$it['id']; $name = $it['name']; $unit = max(30, (int)$it['base_price']);
             $text = 'We are hungry: ' . $qty . ' × ' . $name . ', please.';
             break;
         case 'feast':
             $qty = 1; $diff = 3; $name = 'a feast'; $unit = 200;
             $text = 'I’m hosting! I need a feast (any feast dish).';
+            if ($uid) {   // rework: a feast by name, so it can pay what that feast is worth
+                $it = $P['feast'][$h('item') % count($P['feast'])];
+                $itemId = (int)$it['id']; $name = $it['name']; $unit = (int)$it['base_price'];
+                $text = 'I’m hosting! I need ' . $name . '.';
+            }
             break;
         default:   // dried
             $fl = $P['flower'][$h('item') % count($P['flower'])];
@@ -507,6 +607,7 @@ function npc_order(array $npc, ?string $date = null): ?array
     }
     // deadline
     $minD = max(1, min($cy['len'], mk_int('orders_min_days', 3)));
+    if ($uid && $kind === 'crop') $minD = max($minD, min($cy['len'], (crop5(goods_sources()['plant'][$itemId])['sleeps'] ?? 1) + 2));   // time to grow it
     $dd = $minD + $h('dl') % ($cy['len'] - $minD + 1);
     $deadline = hollow_date_add($cy['start'], $dd - 1);
     if ($date > $deadline) return null;
@@ -514,16 +615,25 @@ function npc_order(array $npc, ?string $date = null): ?array
 
     $coins = max(40, (int)round($unit * $qty * mk_int('orders_pay_percent', 150) / 100 * [1.0, 1.25, 1.6][$diff - 1]));
     if ($kind === 'far') $coins = max(40, (int)round($unit * $qty * mk_int('trade_far_pay_pct', 160) / 100));   // 3.0.04: the shelf price plus a premium
+    if ($uid) $coins = order_pay_rw($kind, $itemId, $qty, $minq);
     $reward = null;
     if ($diff === 3 && $P['seed']) { $s = $P['seed'][$h('rw') % count($P['seed'])]; $reward = ['id' => (int)$s['id'], 'name' => $s['name'], 'qty' => 1]; }
     elseif ($diff === 2 && $h('rw') % 100 < 45) {
-        $sl = ['worm-castings', 'rich-loam'][$h('rw2') % 2];
+        $sl = $uid ? 'rich-loam' : ['worm-castings', 'rich-loam'][$h('rw2') % 2];
         $row = q_one('SELECT id, name FROM items WHERE slug = ?', [$sl]);
         if ($row) $reward = ['id' => (int)$row['id'], 'name' => $row['name'], 'qty' => 1];
     }
     return ['npc_id' => $nid, 'cycle' => $cy['cycle'], 'kind' => $kind, 'item_id' => $itemId, 'item_name' => $name, 'qty' => $qty, 'minq' => $minq, 'diff' => $diff,
-        'deadline' => $deadline, 'days_left' => $daysLeft, 'coins' => $coins, 'friend' => 5 * $diff, 'xp' => 8 * $diff, 'reward_item' => $reward, 'text' => $text, 'from' => $far['from'] ?? '',
+        'deadline' => $deadline, 'days_left' => $daysLeft, 'coins' => $coins, 'friend' => 5 * $diff, 'xp' => $uid ? share_xp(0.03 * $diff, (int)$GLOBALS['CURRENT_USER']['level']) : 8 * $diff, 'reward_item' => $reward, 'text' => $text, 'from' => $far['from'] ?? '',
         'bar' => $minq > 0 ? market_bar_label($minq) : ''];
+}
+
+/** Rework: an order pays the base price x1.5 (orders_pay_percent), whatever it asks for. An arrangement counts its score as its price. */
+function order_pay_rw(string $kind, int $itemId, int $qty, int $minq): int
+{
+    $unit = $kind === 'arrangement' ? $minq : (int)q_val('SELECT base_price FROM items WHERE id = ?', [$itemId]);
+    if ($kind === 'dried' && $unit < 1) $unit = 12;   // that flower was never dried before, so its item is not made yet
+    return max(1, (int)round($unit * $qty * mk_int('orders_pay_percent', 150) / 100));
 }
 
 /** The orders on a town's board right now (those whose deadline has not passed), nicest first. Each: ['npc' => row, 'o' => order]. */
@@ -554,7 +664,7 @@ function order_check(int $uid, array $o): array
 {
     $need = (int)$o['qty'];
     $res = ['takes' => [], 'enough' => false, 'have' => 0, 'quality' => null, 'note' => ''];
-    switch ($o['kind']) {
+    switch ($o['kind'] === 'feast' && $o['item_id'] > 0 ? 'dish' : $o['kind']) {
         case 'crop': case 'preserve': case 'dish': case 'dried': case 'far':
             if ($o['item_id'] <= 0) { $res['note'] = 'You have none yet.'; return $res; }
             $have = (int)q_val('SELECT qty FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, $o['item_id']]);
@@ -636,7 +746,7 @@ function orders_board_box(int $uid, string $town, bool $hub, int $sid): void
     $board = orders_board($town);
     $cy = orders_cycle(); ?>
     <div class="box favours orders" id="orders"><h3>📜 Orders from the townsfolk</h3>
-      <p class="help">Fill an order before its deadline. Harder orders (a higher quality bar) pay more. New orders every <?= (int)$cy['len'] ?> days; next round <?= e(date('D j M', strtotime(hollow_date_add($cy['end'], 1) . ' UTC'))) ?>.</p>
+      <p class="help">Fill an order before its deadline. <?= rw_on() ? 'It pays half again what the goods are worth.' : 'Harder orders (a higher quality bar) pay more.' ?> New orders every <?= (int)$cy['len'] ?> days; next round <?= e(date('D j M', strtotime(hollow_date_add($cy['end'], 1) . ' UTC'))) ?>.</p>
       <?php foreach ($board as ['npc' => $n, 'o' => $o]):
           $done = order_done($uid, (int)$n['id'], $o['cycle']);
           $c = $done ? null : order_check($uid, $o); ?>
@@ -700,7 +810,23 @@ function market_stall_price(array $it, int $wobble, ?array $L = null): int
     require_once __DIR__ . '/items.php';
     $L ??= ($RL ??= item_lookups());
     $mult = sell_rarity_pct($it, item_rarity($it, $L)[0]);
-    return max(1, (int)round((int)$it['base_price'] * mk_int('market_stall_markup', 115) / 100 * $wobble / 100 * max(1, $mult) / 100));
+    $markup = rw_on() ? MARKET_STALL_PCT_RW : mk_int('market_stall_markup', 115);
+    return max(1, (int)round((int)$it['base_price'] * $markup / 100 * $wobble / 100 * max(1, $mult) / 100));
+}
+
+/** Goods the stalls of the rework may sell, by item id: what no shelf has, no seeds and no dried flowers. */
+function market_stall_goods(): array
+{
+    static $pool = null;
+    return $pool ??= array_column(q("SELECT id, name, slug, category, base_price, rarity, image FROM items i WHERE category IN ('produce','flower','food','forage') AND tradable = 1 AND base_price > 0
+        AND NOT (category = 'flower' AND slug LIKE 'dried-%') AND NOT EXISTS (SELECT 1 FROM shop_stock s WHERE s.item_id = i.id) ORDER BY id")->fetchAll(), null, 'id');
+}
+
+/** Rework: the least a stall ever asks for an item; null when stalls never have it. */
+function market_stall_floor(int $itemId): ?int
+{
+    $it = rw_on() ? market_stall_goods()[$itemId] ?? null : null;
+    return $it ? market_stall_price($it, 90) : null;
 }
 
 /** The stalls in a town's square today: [['npc' => row, 'goods' => [['item' => row, 'price' => int], ...]], ...]. Same for everyone. */
@@ -712,9 +838,11 @@ function market_stalls(string $town, ?string $date = null): array
     usort($folk, fn($a, $b) => mk_h("stall|$date|$town|{$a['id']}") <=> mk_h("stall|$date|$town|{$b['id']}"));
     static $pool = null;
     $pool ??= q("SELECT id, name, slug, category, base_price, rarity, image FROM items WHERE category IN ('seed','produce','flower','food','forage','soil') AND tradable = 1 AND base_price > 0 AND NOT (category = 'flower' AND slug LIKE 'dried-%') ORDER BY id")->fetchAll();
+    static $open = [];   // rework: only goods of open regions, for this gnome
+    if ($uid = mk_uid()) $open["$uid:$date"] ??= array_values(array_filter(market_stall_goods(), fn($i) => goods_open($uid, (int)$i['id'])));
     $out = [];
     foreach (array_slice($folk, 0, max(1, mk_int('market_stalls', 4))) as $n) {
-        $items = $pool;
+        $items = $uid ? $open["$uid:$date"] : $pool;
         usort($items, fn($a, $b) => mk_h("stk|$date|{$n['id']}|{$a['id']}") <=> mk_h("stk|$date|{$n['id']}|{$b['id']}"));
         $goods = [];
         foreach (array_slice($items, 0, max(1, mk_int('market_stall_stock', 4))) as $it) {
