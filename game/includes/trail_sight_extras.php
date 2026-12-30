@@ -416,7 +416,7 @@ function trail_sight_quest_hook(array $u, string $slug, array $loc, array $now):
         $need = trail_sight_beat_need($q['beats'][$idx]);
         $new = array_merge($done, [$idx]); $oldJson = $row ? (string)$row['beats'] : '[]'; $newJson = trail_sight_quest_store($q, $new);
         try {
-            if (!$row) { try { db_insert('user_sight_quests', ['user_id' => $uid, 'quest' => $q['slug'], 'beats' => '[]', 'started_at' => now(), 'done_at' => null]); $out[] = '📜 A quest begins: ' . $q['title'] . '. ' . $q['intro'] . (($q['limit'] ?? 0) > 0 ? ' (You have ' . (int)$q['limit'] . ' game days.)' : ''); if (($q['limit'] ?? 0) > 0) trail_sight_tally_set($uid, 'qstart#' . $q['slug'], max(1, $gdq)); } catch (Throwable $e) { /* made by another request a moment ago */ } $oldJson = '[]'; }
+            if (!$row) { try { db_insert('user_sight_quests', ['user_id' => $uid, 'quest' => $q['slug'], 'beats' => '[]', 'started_at' => now(), 'done_at' => null]); $out[] = '📜 A new errand: ' . $q['title'] . '. ' . $q['intro'] . (($q['limit'] ?? 0) > 0 ? ' (You have ' . (int)$q['limit'] . ' game days.)' : ''); if (($q['limit'] ?? 0) > 0) trail_sight_tally_set($uid, 'qstart#' . $q['slug'], max(1, $gdq)); } catch (Throwable $e) { /* made by another request a moment ago */ } $oldJson = '[]'; }
             if (q('UPDATE user_sight_quests SET beats = ? WHERE user_id = ? AND quest = ? AND beats = ? AND done_at IS NULL', [$newJson, $uid, $q['slug'], $oldJson])->rowCount() !== 1) continue;   // another request moved this line: not counted twice
         } catch (Throwable $e) { continue; }
         $needLine = '';

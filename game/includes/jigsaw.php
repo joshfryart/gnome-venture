@@ -17,21 +17,12 @@ const JIGSAW_TIERS = [
 /** Free-play practice goes started per gnome per day (a looser cap than a tournament; stops a token flood). */
 const JIGSAW_PRACTICE_STARTS = 120;
 /** Built-in pictures: slug => [title, category, file in assets/img/jigsaw/ (thumb = <slug>-thumb.jpg)]. */
-const JIGSAWS = [   // the 14 region scenes, made with the 3-pass method (claude/jigsaw-art-process.md); scripts aseprite-source/scenes-pil/jigsaw_<slug>.py
+const JIGSAWS = [   // the scenes of the five regions, made with the 3-pass method (claude/jigsaw-art-process.md); scripts aseprite-source/scenes-pil/jigsaw_<slug>.py
     'maplewold' => ['The Maplewold', 'Regions', 'maplewold.jpg'],
     'maizehollow' => ['Maizehollow', 'Regions', 'maizehollow.jpg'],
     'sunsprinkle' => ['The Sunsprinkle Isles', 'Regions', 'sunsprinkle.jpg'],
     'rainroot' => ['The Rainroot Reaches', 'Regions', 'rainroot.jpg'],
     'mistmoor' => ['Mistmoor', 'Regions', 'mistmoor.jpg'],
-    'olivewhistle' => ['Olivewhistle Shore', 'Regions', 'olivewhistle.jpg'],
-    'birchbramble' => ['Birchbramble Steppe', 'Regions', 'birchbramble.jpg'],
-    'dunewhisper' => ['The Dunewhisper', 'Regions', 'dunewhisper.jpg'],
-    'greatcanopy' => ['The Greatcanopy', 'Regions', 'greatcanopy.jpg'],
-    'thornacre' => ['Thornacre Savanna', 'Regions', 'thornacre.jpg'],
-    'spicepeak' => ['Spicepeak', 'Regions', 'spicepeak.jpg'],
-    'blossomreach' => ['Blossomreach', 'Regions', 'blossomreach.jpg'],
-    'monsoontangle' => ['The Monsoon Tangle', 'Regions', 'monsoontangle.jpg'],
-    'coralscatter' => ['The Coralscatter', 'Regions', 'coralscatter.jpg'],
 ];
 const JIGSAW_CATS = ['Regions', 'Seasons', 'Critters', 'Cosy rooms'];
 const JIGSAW_W = 1800;
@@ -117,7 +108,6 @@ function jigsaw_ensure(): bool
         $have = q("SELECT slug, title FROM puzzle_pics WHERE kind = 'still' AND source = 'builtin'")->fetchAll(PDO::FETCH_KEY_PAIR);
         $n = 0;
         foreach (JIGSAWS as $slug => [$title, $cat, $file]) {
-            if ($cat === 'Regions' && rw_on() && !in_array($slug, ['maplewold', 'mistmoor', 'maizehollow', 'sunsprinkle', 'rainroot'], true)) continue;   // the closed regions
             $n++;
             if (isset($have['jig-' . $slug])) {   // stored as 'jig-<slug>'; rename an early-build placeholder title; an admin's own title is never touched
                 if (str_ends_with($have['jig-' . $slug], '(placeholder)') && $have['jig-' . $slug] !== $title) q('UPDATE puzzle_pics SET title = ? WHERE slug = ?', [$title, 'jig-' . $slug]);
