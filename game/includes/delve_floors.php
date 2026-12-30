@@ -31,6 +31,7 @@ const DV_HAZARD = [
     'rose-red-canyon-city' => ['🏺', 'Cistern water', '#3c6a7a'], 'the-canopy-bridges' => ['🪵', 'Rotten planks', '#6b4a2b'],
     'fynbos-fire-trails' => ['🔥', 'Embers', '#8a3b1e'], 'snowleopard-ledges' => ['🧊', 'Ice patch', '#9cc7d9'],
     'the-long-wall-walk' => ['🪨', 'Loose stones', '#7a6f62'], 'the-red-rock-songlines' => ['🏜️', 'Soft sand', '#c29a5b'],
+    'hollow-peak' => ['💧', 'Meltwater', '#5f8ba3'],
 ];
 const DV_HAZARD_ANY = ['💧', 'Water', '#3f6f8c'];
 /**
@@ -52,6 +53,7 @@ const DV_HAZARD_FX = [
     'snowleopard-ledges' => ['hp', 1, '🧊 You slip on the ice and land hard.'],
     'the-long-wall-walk' => ['hp', 1, '🪨 Loose stones roll under you. You stumble.'],
     'the-red-rock-songlines' => ['torch', 3, '🏜️ Soft sand drags at every step.'],
+    'hollow-peak' => ['torch', 2, '💧 Meltwater drips down the shaft and spits at your torch.'],
 ];
 const DV_HAZARD_FX_ANY = ['torch', 2, '💧 Water splashes at your torch.'];
 
@@ -64,7 +66,7 @@ const DV_MOOD = [
     'sea-cave-smugglers-run' => 'flooded', 'pirate-gull-grottoes' => 'grotto', 'salt-mine-galleries' => 'mine', 'rose-red-canyon-city' => 'roamer',
     'the-canopy-bridges' => 'roamer', 'fynbos-fire-trails' => 'plain', 'snowleopard-ledges' => 'mine', 'the-long-wall-walk' => 'roamer',
     'firefly-caves' => 'grotto', 'the-red-rock-songlines' => 'plain',
-    'hollow-peak' => 'mine',   // World v2's fifteenth delve: no authored floors yet (generated floors get its rails)
+    'hollow-peak' => 'mine',   // World v2's fifteenth delve (its floors are the salt mine's plans, mirrored)
 ];
 /** What a mood is: [icon, chip name, the rule in one line]. */
 const DV_MOOD_INFO = [

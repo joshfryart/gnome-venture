@@ -1,5 +1,5 @@
 # Delve floors (v2.3.1, the delve redo). Format and characters: see the top of includes/delve_floors.php. Check with: php tools/lint_delve_floors.php
-# A block: "@delve-slug/floor_name", then tier:, rule:, sig:, for:, optional title:, then the rows. 2.9.89: all 14 delves have floors. Mood tiles (only in a delve of that mood, DV_MOOD): G glowcaps, = rails, R + r a prowler's beat.
+# A block: "@delve-slug/floor_name", then tier:, rule:, sig:, for:, optional title:, then the rows. 2.9.89: all 15 delves have floors. Mood tiles (only in a delve of that mood, DV_MOOD): G glowcaps, = rails, R + r a prowler's beat.
 
 # Beaverdam Tunnels: 10 floors (4 small, 4 standard, 1 large, 1 boss). DRAFT names, titles and rule lines: waiting for Joshua.
 # Drafted by Haiku (claude/drafts/delve_floors_beaverdam.txt); dam_wall and log_jam redrawn in review (straight corridor, 3 dead rows).
@@ -2094,4 +2094,150 @@ title: The Ancestor Rock
 #.#W##.##W#.#
 #...........#
 #1.T..W....2#
+#############
+
+# Hollow Peak: 8 floors, the Salt Mine Galleries’ plans mirrored, under its own names (that delve is off the map in the rework).
+
+@hollow-peak/old_siding
+tier: small
+rule: The miners’ first siding. Ride the rails round to the way down; the back room hides a chest.
+sig: no
+for: fight,treasure
+title: The Old Siding
+#########
+#======S#
+#=#####.#
+#=#..1#.#
+#=C.F.#.#
+#=##,,#.#
+#=#.T.W.#
+#E#.....#
+#########
+
+@hollow-peak/tool_store
+tier: small
+rule: A locked tool store off a wet cut. The key lies in the rubble by the way in.
+sig: no
+for: mystery,puzzle
+title: The Tool Store
+#########
+#...#,.S#
+#.2.#,..#
+#.T.D.WW#
+#...#.WW#
+#####.K.#
+#E1..,..#
+#.......#
+#########
+
+@hollow-peak/roof_pillars
+tier: small
+rule: A room of stone pillars left to hold the peak up. Something waits between them.
+sig: no
+for: fight,mystery
+title: The Roof Pillars
+#########
+#...,..S#
+#.#.#.#.#
+#.1..F..#
+#.#.#.#.#
+#...T.,.#
+#.#.#.#.#
+#E.....2#
+#########
+
+@hollow-peak/fallen_ladder
+tier: small
+rule: The ladders gave up here. Climb the rubble for the chest; the way down is past the lower seam.
+sig: no
+for: treasure,puzzle
+title: The Fallen Ladder
+#########
+#C..#,,S#
+#.#.#,#.#
+#.#,,,#.#
+#.##.##.#
+#T.....1#
+#####.###
+#2..,..E#
+#########
+
+@hollow-peak/echo_gallery
+tier: standard
+rule: Two long rail lines round the old weigh room. Every step comes back twice.
+sig: yes
+for: fight,treasure
+title: The Echo Gallery
+#############
+#..........S#
+#=#########=#
+#=#,,,1,,,#=#
+#=#.#####.#=#
+#=..#.C.#..=#
+###.#...#.###
+#...#.F.#...#
+#.#.##.##.#.#
+#.#,,,2,,,#.#
+#.#########.#
+#E....T.....#
+#############
+
+@hollow-peak/drowned_shaft
+tier: standard
+rule: Rain filled the east shafts. The key to the lake door is in the west ones.
+sig: no
+for: mystery,puzzle
+title: The Drowned Shaft
+#############
+#......#...S#
+#..WWW.#..,.#
+#3.WWW.#.1..#
+#...WW.D....#
+#...W..##.###
+#.....#..T..#
+#####.#.#K#.#
+#.....#.#.#.#
+#..M..#.#...#
+#.#####.###.#
+#E...#F..,..#
+#############
+
+@hollow-peak/miners_chapel
+tier: standard
+rule: The miners cut a chapel in the rock. The shrine sits in the middle, four halls around it.
+sig: no
+for: fight,mystery
+title: The Miners’ Chapel
+#############
+#...#...#..S#
+#.F.#.1.#...#
+#,#...#...#,#
+#...#####...#
+##.##,M,##.##
+#.....,.....#
+##.##,,,##.##
+#...#####...#
+#,#...#...#,#
+#...#.2.#.T.#
+#E..#...#...#
+#############
+
+@hollow-peak/foremans_chair
+tier: standard
+rule: The guardian sits in the foreman’s chair in the deepest room. The chest is right behind it.
+sig: no
+for: boss
+title: The Foreman’s Chair
+#############
+#.....#....S#
+#..1..#..##.#
+#.#.......#.#
+#.#.#####.#.#
+#...#,,,#...#
+###.#,B,#.###
+#...#,C,#...#
+#.#.##.##.#.#
+#.#.......#.#
+#.#....T.##.#
+#.....#.....#
 #############
