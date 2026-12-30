@@ -194,6 +194,12 @@ function mend_speaker(int $uid, array $loc, array $p, array $m): array
     return ['name' => (string)($npc['name'] ?? ''), 'img' => $npc ? npc_portrait($npc) : '', 'line' => $text];
 }
 
+/** "2 Birch Logs", "1 Kale", "3 Meadowsweet": only a thing that can be counted gets its s. */
+function mend_count_name(int $n, string $name): string
+{
+    return $n . ' ' . $name . ($n > 1 && preg_match('/(Log|Plank|Stone|Branch|Shell|Egg|Feather|Acorn|Seed|Rope|Brick|Cone|Nail|Tile|Pumpkin|Beetroot|Carrot|Onion)$/i', $name, $m) ? (strcasecmp($m[1], 'Branch') === 0 ? 'es' : 's') : '');
+}
+
 /** What the mender says now: their own lines before and after, and one about the work while it is going on. */
 function mend_line(int $uid, array $loc, array $folk, array $m): string
 {
@@ -204,7 +210,7 @@ function mend_line(int $uid, array $loc, array $folk, array $m): string
     $state = $build ? ($build['ready'] ? 'paid' : 'held') : 'done';
     $rows = array_values(array_filter(lead_stop_lines(), fn(array $r): bool => $r[0] === $state && in_array($r[1], ['any', (string)$folk['personality']], true)));
     if (!$rows) return $h['before'];
-    $lack = array_map(fn(array $n): string => ($n[1] - $n[2]) . ' ' . mend_need_name($n[0]), array_filter($build['needs'] ?? [], fn(array $n): bool => $n[2] < $n[1]));
+    $lack = array_map(fn(array $n): string => mend_count_name($n[1] - $n[2], mend_need_name($n[0])), array_filter($build['needs'] ?? [], fn(array $n): bool => $n[2] < $n[1]));
     return strtr(ucfirst($rows[crc32($loc['slug'] . '|' . $m['done']) % count($rows)][2]), ['{place}' => (string)$loc['name'], '{item}' => $lack ? implode(' and ', $lack) : 'the Petals', '{folk}' => (string)$folk['name']]);
 }
 
@@ -684,6 +690,7 @@ function mend_post(array $u): never
 /** The moment of a step that a fight or a puzzle finished elsewhere, for the next Here page (assets/mend.js plays it), or ''. */
 function mend_moment_html(array $u): string
 {
+    if (fetched_from_away()) return '';   // nobody sees this answer
     $lid = (int)array_key_first($_SESSION['mend_result'] ?? []);
     if (!$lid || ($_SESSION['mend_result'][$lid]['step'] ?? '') === '' || !isset($_SESSION['mend_result'][$lid]['was'])) { unset($_SESSION['mend_result']); return ''; }   // a lost one: its flash says it
     $r = mend_result_take($lid);
