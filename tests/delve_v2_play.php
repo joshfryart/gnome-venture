@@ -118,7 +118,7 @@ if ($cmd === 'check') {
         ok('the Glim spots a trap 3 tiles away in the dark, not the way down', tm_seen_get($sc['seen'], $sc['map']['w'], $sc['map']['h'], 4, 3) && !tm_seen_get($sc['seen'], $sc['map']['w'], $sc['map']['h'], 7, 4));
         [$sok] = delve_start($q, $lmId); $e = $exp();
         ok('the party strip names the floor skills', str_contains(dv2_party_html($q, $e, dv2_scene($e)), '+1 light') && str_contains(dv2_party_html($q, $e, dv2_scene($e)), 'spots traps'));
-    } elseif (!q_val("SELECT COUNT(*) FROM puzzle_pics WHERE slug IN ('jig-dunewhisper', 'jig-coralscatter')")) echo "  skip pal skills: this world has no Dunewhisper / Coralscatter picture (World v2 off); tests/delve2.sh runs this check on a default install\n";
+    } elseif (!q_val("SELECT COUNT(*) FROM puzzle_pics WHERE slug IN ('jig-dunewhisper', 'jig-coralscatter')")) echo "  skip pal skills: the Dunewhisper and the Coralscatter are closed, and with them the Lantern Lark and the Grotto Glim\n";
     else ok('two pals taken along for the check', false, json_encode($eq));
     q('DELETE FROM ppal_found WHERE user_id = ?', [$uid]); q("DELETE FROM settings WHERE name IN ('ppal_open', 'ppal_party', 'puzzles_open', 'jigsaw_open')"); setting('__reload__');
     echo "== a v2 delve running when the owner switches the redo off again finishes as v2\n";

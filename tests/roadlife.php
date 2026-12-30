@@ -165,7 +165,7 @@ $E = $ev['ev']; $SI = $ev['sights'];
 $generic = array_filter($E, fn($e) => $e['region'] === ['any']);
 ok('events load: ' . count($E) . ' scenes (' . count($generic) . ' generic)', count($generic) >= 30);
 ok('region pack NWE has 8 old scenes + 25 of the v2.0.80 kinds', count(array_filter($E, fn($e) => $e['region'] === ['NWE'])) === 33);
-foreach (['MENA' => 31, 'EA' => 33, 'CB' => 31, 'SA' => 31, 'SE' => 31, 'EE' => 31, 'WCA' => 31, 'ESA' => 31, 'CSA' => 31, 'SEA' => 31, 'OC' => 31] as $rc => $n) ok("region pack $rc has its old scenes + 25 of the v2.0.80 kinds", count(array_filter($E, fn($e) => $e['region'] === [$rc])) === $n, (string)count(array_filter($E, fn($e) => $e['region'] === [$rc])));
+foreach (['CB' => 31, 'SA' => 31] as $rc => $n) ok("region pack $rc has its old scenes + 25 of the v2.0.80 kinds", count(array_filter($E, fn($e) => $e['region'] === [$rc])) === $n, (string)count(array_filter($E, fn($e) => $e['region'] === [$rc])));
 foreach (['NA', 'CA'] as $rc) ok("region pack $rc has 8 old scenes + 24 of the v2.0.79 kinds", count(array_filter($E, fn($e) => $e['region'] === [$rc])) === ($rc === 'NA' ? 32 : 30), (string)count(array_filter($E, fn($e) => $e['region'] === [$rc])));
 ok('12 sights, all wild-only', count($SI) === 12 && count(array_filter($SI, fn($x) => $x['where'] === 'wild')) === 12);
 ok('first 14 keep the old numbers (bee-log first, carved-boulder 14th)', array_keys($E)[0] === 'bee-log' && array_keys($E)[13] === 'carved-boulder');
@@ -455,6 +455,7 @@ ok('village_blurbs.txt lint, 4+ extra sentences for each of the 9 landscapes' . 
 echo "== v1.9.5 content fill\n";
 $dd = $argv[1] . '/includes/data/';
 $regs = []; foreach (file($dd . 'regions.txt', FILE_IGNORE_NEW_LINES) as $l) { if ($l === '' || $l[0] === '#') continue; $regs[] = explode('|', $l)[0]; }
+$regs = array_values(array_intersect($regs, ['NA', 'NWE', 'CA', 'CB', 'SA']));   // regions.txt keeps all 14 rows; only the five have road texts
 $evReg = []; $evIds = []; $evBad = [];
 foreach (file($dd . 'road_events.txt', FILE_IGNORE_NEW_LINES) as $i => $l) {
     if ($l === '' || $l[0] === '#') continue;

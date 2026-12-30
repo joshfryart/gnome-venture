@@ -195,10 +195,16 @@ q("DELETE FROM expeditions WHERE user_id = ?", [$uid]);
 q('UPDATE users SET dest_id = NULL WHERE id = ?', [$uid]);
 $fold = $exp ? route_fold_html($u(), $exp, null) : '';
 ok('...with no GPS goal there is no Closed mark in the fold', $fold !== '' && ntags($fold) === 0);
-$fen = $loc('Fenmead');
+$fen = null;   // the first stop of the world with no places off the road (it was Fenmead, now in a closed region)
+foreach (q("SELECT * FROM locations WHERE kind IN ('village', 'market') ORDER BY id")->fetchAll() as $l) {
+    $at((int)$l['id']); $M = map2_model($u(), (int)$l['region_id'], 0, 0, 0);
+    if ($M && isset($M['L']['slots'][(int)$l['id']]) && empty($M['groups'][(int)$l['id']])) { $fen = $l; break; }
+}
+ok('the world has a stop with no places off the road', $fen !== null);
+$fen = $fen ?? $loc('Honeythorpe');
 $at((int)$fen['id']);
 $M = map2_model($u(), (int)$fen['region_id'], 0, 0, 0);
-ok('map list standing at Fenmead (a stop with no places off the road): the map selects Fenmead itself, not nothing (the browser then reopened Cloverbottom)', $M && (int)$M['sel'] === (int)$fen['id'] && str_contains(map2_sheet_html($M), 'Near Fenmead') && str_contains(map2_sheet_html($M), 'No places off the road here'), json_encode($M['sel'] ?? null));
+ok('map list standing at a stop with no places off the road: the map selects that stop itself, not nothing (the browser then reopened Cloverbottom)', $M && (int)$M['sel'] === (int)$fen['id'] && str_contains(map2_sheet_html($M), 'Near ' . e($fen['name'])) && str_contains(map2_sheet_html($M), 'No places off the road here'), json_encode($M['sel'] ?? null));
 $at($naTown);
 
 echo "== doors open: the marks go\n";

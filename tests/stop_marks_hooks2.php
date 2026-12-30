@@ -164,8 +164,8 @@ echo "== A3 first harvest of a named crop: scope items fit\n";
 $reset(); $latch('two_from_one_stone');
 $tomP = q_one("SELECT * FROM plants WHERE slug = 'tomato'");
 ok('a tomato harvest: no', mark_charges_fire($uid, 'first_harvest_of_a_named_crop', mark_ctx_crop($tomP)) === []);
-ok('an avocado harvest: yes, once', count(mark_charges_fire($uid, 'first_harvest_of_a_named_crop', ['items' => ['avocado']])) === 1
-    && mark_charges_fire($uid, 'first_harvest_of_a_named_crop', ['items' => ['avocado']]) === []);
+ok('a date harvest: yes, once', count(mark_charges_fire($uid, 'first_harvest_of_a_named_crop', ['items' => ['date']])) === 1
+    && mark_charges_fire($uid, 'first_harvest_of_a_named_crop', ['items' => ['date']]) === []);
 
 echo "== A2 tool wear skipped (tool_use), A2 wonder re-roll in the perk's region and stat\n";
 $reset(); $latch('birch_bark_patch');
@@ -187,11 +187,10 @@ ok("a failed Grit check in $hr: no; a Lore check elsewhere: no; a Lore check in 
     && mark_charges_fire($uid, 'failed_check_at_a_wonder', ['kind' => 'lore', 'region' => 'NA']) === []
     && count(mark_charges_fire($uid, 'failed_check_at_a_wonder', ['kind' => 'lore', 'region' => $hr])) === 1);
 
-echo "== the six former todo perks have their hooks (plan s4)\n";
-$reset(); $latch('bakers_peel'); $latch('fire_watch_basket');
+echo "== bread only: the baker's peel (plan s4)\n";
+$reset(); $latch('bakers_peel');
 ok('bakers_peel: ready for a bread cook, not for a dish with rye', count(mark_charges_ready($uid, 'first_dish_cooked', ['group' => ['bread', 'dish']])) === 1
     && mark_charges_ready($uid, 'first_dish_cooked', ['group' => ['dish'], 'items' => ['rye']]) === []);
-ok('fire_watch_basket: ready for a step in the Fynbos Fire Trails', count(mark_charges_ready($uid, 'torch_step_in_a_named_delve', ['delve' => ['fynbos_fire_trails'], 'region' => $cat['fire_watch_basket']['region']])) === 1);
 
 echo "== flags: the strip on its pages only\n";
 $reset(); $latch('known_at_the_stalls'); $latch('the_bees_know_you');

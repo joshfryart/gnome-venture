@@ -31,41 +31,13 @@ setg('stop_marks_open', '1');
 $reset();
 $acts = stop_acts();
 
-echo "== F15 festival days (fest)\n";
-$k = 'drum_skins_pulled_tight';
-$with([$k]);
-$base = $at($k) + ['group' => ['energy'], 'kind' => 'check'];
-ok('no festival: 0', mark_pct($uid, 'stopcoin', $base + ['fest' => []]) === 0);
-ok('festival day: 4 (2.9.89: raised from 3)', mark_pct($uid, 'stopcoin', $base + ['fest' => ['1']]) === 4);
-ok('fest not passed: 0', mark_pct($uid, 'stopcoin', $base) === 0);
-ok('twice gives the same number', mark_pct($uid, 'stopcoin', $base + ['fest' => ['1']]) === mark_pct($uid, 'stopcoin', $base + ['fest' => ['1']]));
-
-echo "== F15 fishing and gathering acts (tag)\n";
-$k = 'pandanus_rope_rails';
-$with([$k]);
-$base = $at($k) + ['group' => ['energy'], 'kind' => 'collect'];
-ok('fish act: 4 (2.9.89: raised from 3)', mark_pct($uid, 'stopcoin', $base + ['tag' => ['fish']]) === 4);
-ok('gather act: 4', mark_pct($uid, 'stopcoin', $base + ['tag' => ['gather']]) === 4);
-ok('play act: 0', mark_pct($uid, 'stopcoin', $base + ['tag' => ['play']]) === 0);
-
-echo "== F16 craft and trade checks (stop_jobs_on 0: the rows as stop_perks.txt has them)\n";
-setg('stop_jobs_on', '0');   // 3.0.01 stop jobs: with the switch on these two read differently (data/stop_perks_jobs.txt, next block); the kind + tag condition is the path with the switch off
-foreach (['one_very_small_brush' => 'craft', 'roof_cloth_stretched_tight' => 'trade'] as $k => $tag) {
-    $with([$k]);
-    $b = $at($k) + ['group' => ['energy']];
-    ok("$k: check + $tag = 3", mark_pct($uid, 'check', $b + ['kind' => 'check', 'tag' => [$tag]]) === 3);
-    ok("$k: a craft act that is not a check = 0", mark_pct($uid, 'check', $b + ['kind' => 'craft', 'tag' => [$tag]]) === 0);
-    ok("$k: check with another tag = 0", mark_pct($uid, 'check', $b + ['kind' => 'check', 'tag' => ['fix']]) === 0);
-}
-setg('stop_jobs_on', '1');
-echo "== F16 on the stop's own act (stop_jobs_on 1, the default: slot=signature; the full cover is tests/stop_jobs.php)\n";
-foreach (['one_very_small_brush' => 'craft', 'roof_cloth_stretched_tight' => 'trade'] as $k => $tag) {
-    $with([$k]);
-    $b = $at($k) + ['group' => ['energy']];
-    ok("$k: the signature act = 3 (a place mark that names its slot: mark_slot_pct too)", mark_pct($uid, 'check', $b + ['kind' => 'pick', 'slot' => ['signature']]) === 3 && mark_slot_pct($uid, 'check', $b + ['kind' => 'pick', 'slot' => ['signature']]) === 3);
-    ok("$k: a check + $tag without a slot = 0 now", mark_pct($uid, 'check', $b + ['kind' => 'check', 'tag' => [$tag]]) === 0 && mark_slot_pct($uid, 'check', $b + ['kind' => 'check', 'tag' => [$tag]]) === 0);
-    ok("$k: the special or a service = 0", mark_pct($uid, 'check', $b + ['kind' => 'check', 'slot' => ['special']]) === 0);
-}
+echo "== scope words no kept perk uses alone (festival, act tag, act kind, job slot): the rule itself\n";
+$fits = fn(array $scope, array $ctx) => mark_scope_fits(['key' => 'test', 'loc_id' => 1, 'region' => 'NA', 'family' => 'F15', 'class' => 'P', 'scope' => $scope], ['at' => 1] + $ctx);
+ok('fest: on a festival day only', $fits(['fest' => ['1']], ['fest' => ['1']]) && !$fits(['fest' => ['1']], ['fest' => []]) && !$fits(['fest' => ['1']], []));
+ok('tag: any of its tags, no other', $fits(['tag' => ['fish', 'gather']], ['tag' => ['fish']]) && $fits(['tag' => ['fish', 'gather']], ['tag' => ['gather']]) && !$fits(['tag' => ['fish', 'gather']], ['tag' => ['play']]));
+ok('kind + tag: both must hold', $fits(['kind' => ['check'], 'tag' => ['craft']], ['kind' => 'check', 'tag' => ['craft']]) && !$fits(['kind' => ['check'], 'tag' => ['craft']], ['kind' => 'craft', 'tag' => ['craft']])
+    && !$fits(['kind' => ['check'], 'tag' => ['craft']], ['kind' => 'check', 'tag' => ['fix']]));
+ok('slot: the signature act only', $fits(['slot' => ['signature']], ['kind' => 'pick', 'slot' => ['signature']]) && !$fits(['slot' => ['signature']], ['kind' => 'check', 'slot' => ['special']]) && !$fits(['slot' => ['signature']], ['kind' => 'check']));
 
 echo "== F22 rest energy: weather, season, day part\n";
 $restCase = function (string $k, array $ctxAdd, int $want, string $what) use ($with, $at, $uid, $cat): void {
@@ -73,68 +45,62 @@ $restCase = function (string $k, array $ctxAdd, int $want, string $what) use ($w
     $got = mark_fx($uid, 'restenergy', $at($k) + ['type' => $cat[$k]['type'], 'kind' => 'rest', 'group' => ['energy']] + $ctxAdd);
     ok("$k $what -> $want", $got === $want, "got $got");
 };
-foreach (['snow' => 1, 'frost' => 1, 'storm' => 1, 'rain' => 1, 'sun' => 0] as $we => $w) $restCase('steam_up_to_the_chin', ['we' => $we], $w, "we=$we");
-$restCase('capped_bore_no_leaks', ['we' => 'cloud'], 1, 'we=cloud');
-$restCase('capped_bore_no_leaks', ['we' => 'rain'], 0, 'we=rain');
-$restCase('rooftop_bed_under_the_stars', ['we' => 'sun'], 1, 'we=sun');
-$restCase('rooftop_bed_under_the_stars', ['we' => 'rain'], 0, 'we=rain');
-$restCase('dry_bedding_in_the_wet', ['we' => 'sun'], 0, 'we=sun');
-$restCase('dry_bedding_in_the_wet', ['we' => 'cloud'], 1, 'we=cloud');
-$restCase('dry_bedding_in_the_wet', ['we' => 'heat'], 1, 'we=heat');
-$restCase('mossy_pool_lip_scrubbed', ['se' => 'autumn'], 1, 'se=autumn');
-$restCase('mossy_pool_lip_scrubbed', ['se' => 'spring'], 0, 'se=spring');
-$restCase('stew_for_whoever_comes', ['dp' => 'day'], 1, 'dp=day');
-$restCase('stew_for_whoever_comes', ['dp' => 'dusk'], 1, 'dp=dusk');
-$restCase('stew_for_whoever_comes', ['dp' => 'dawn'], 0, 'dp=dawn');
-$restCase('relined_rift_pool', ['dp' => 'dawn'], 1, 'dp=dawn');
-$restCase('relined_rift_pool', ['dp' => 'day'], 0, 'dp=day');
+foreach (['cloud' => 1, 'fog' => 1, 'storm' => 1, 'rain' => 1, 'sun' => 0] as $we => $w) $restCase('tree_frogs_at_bath_time', ['we' => $we], $w, "we=$we");
+$restCase('restrung_hammocks', ['se' => 'spring'], 1, 'se=spring');
+$restCase('restrung_hammocks', ['se' => 'autumn'], 0, 'se=autumn');
+$restCase('split_birch_for_the_stove', ['se' => 'winter'], 1, 'se=winter');
+$restCase('split_birch_for_the_stove', ['se' => 'summer'], 0, 'se=summer');
+$restCase('recut_stone_tubs', ['dp' => 'dawn'], 1, 'dp=dawn');
+$restCase('recut_stone_tubs', ['dp' => 'day'], 1, 'dp=day');
+$restCase('recut_stone_tubs', ['dp' => 'dusk'], 0, 'dp=dusk');
 
 echo "== F22 stacking (world + place, cap 2)\n";
-$with(['steam_up_to_the_chin', 'scrubbed_pools']);
-$c = $at('steam_up_to_the_chin') + ['type' => 'spring', 'kind' => 'rest', 'group' => ['energy']];
-$snow = mark_fx($uid, 'restenergy', $c + ['we' => 'snow']);
+$with(['tree_frogs_at_bath_time', 'scrubbed_pools']);
+$c = $at('tree_frogs_at_bath_time') + ['type' => 'spring', 'kind' => 'rest', 'group' => ['energy']];
+$wet = mark_fx($uid, 'restenergy', $c + ['we' => 'rain']);
 $sun = mark_fx($uid, 'restenergy', $c + ['we' => 'sun']);
-ok('world pool perk + steam perk in snow: 2 (cap)', $snow === 2, "got $snow");
+ok('world pool perk + tree frogs in rain: 2 (cap)', $wet === 2, "got $wet");
 ok('world pool perk alone in sun: 1', $sun === 1, "got $sun");
-$with(['steam_up_to_the_chin', 'capped_bore_no_leaks']);
-$two = mark_fx($uid, 'restenergy', $c + ['we' => 'snow']);
-ok('steam + capped bore (other stop) at Cragholt in snow: 1', $two === 1, "got $two");
+$with(['tree_frogs_at_bath_time', 'recut_stone_tubs']);
+$two = mark_fx($uid, 'restenergy', $c + ['we' => 'rain']);
+ok('tree frogs + stone tubs (another stop) at Lianacombe in rain: 1', $two === 1, "got $two");
 
 echo "== mark_ctx_act: the stop's own clock and tags\n";
-$cragholt = q_one('SELECT * FROM locations WHERE id = ?', [$cat['steam_up_to_the_chin']['loc_id']]);
-$with(['steam_up_to_the_chin']);
+$liana = q_one('SELECT * FROM locations WHERE id = ?', [$cat['tree_frogs_at_bath_time']['loc_id']]);
+$with(['tree_frogs_at_bath_time']);
 $soak = $acts['soak'] ?? null;
 ok('soak act exists', is_array($soak));
 if ($soak) {
-    setg('weather_force', 'snow');
-    $x = mark_ctx_act($cragholt, $soak, 5);
-    ok('ctx we = snow and the rest perk gives 1', ($x['we'] ?? '') === 'snow' && mark_fx($uid, 'restenergy', $x) === 1, json_encode($x));
+    setg('weather_force', 'rain');
+    $x = mark_ctx_act($liana, $soak, 5);
+    ok('ctx we = rain and the rest perk gives 1', ($x['we'] ?? '') === 'rain' && mark_fx($uid, 'restenergy', $x) === 1, json_encode($x));
     setg('weather_force', 'sun');
-    $x = mark_ctx_act($cragholt, $soak, 5);
+    $x = mark_ctx_act($liana, $soak, 5);
     ok('ctx we = sun and the rest perk gives 0', ($x['we'] ?? '') === 'sun' && mark_fx($uid, 'restenergy', $x) === 0, json_encode($x));
     setg('weather_force', '');
     setg('stop_daypart_force', 'dawn');
-    $x = mark_ctx_act($cragholt, $soak, 5);
+    $x = mark_ctx_act($liana, $soak, 5);
     ok('ctx dp follows stop_daypart_force', ($x['dp'] ?? '') === 'dawn', json_encode($x));
     setg('stop_daypart_force', '');
     setg('stop_marks_open', '0');
-    ok('marks off: ctx is empty', mark_ctx_act($cragholt, $soak, 5) === []);
+    ok('marks off: ctx is empty', mark_ctx_act($liana, $soak, 5) === []);
     setg('stop_marks_open', '1');
 }
 
 echo "== act tags\n";
 $tg = fn(string $s) => isset($acts[$s]) ? mark_act_tags($acts[$s]) : null;
 ok('w3_landing_net is fish', in_array('fish', $tg('w3_landing_net') ?? [], true), json_encode($tg('w3_landing_net')));
-ok('r_oc_reef_flat is gather', in_array('gather', $tg('r_oc_reef_flat') ?? [], true), json_encode($tg('r_oc_reef_flat')));
+$ga = array_key_first(array_filter($acts, fn($a) => in_array('gather', mark_act_tags($a), true)));
+ok('an act of the five regions is gather (' . $ga . ')', $ga !== null);
 ok('cast_a_line is fish', in_array('fish', $tg('cast_a_line') ?? [], true), json_encode($tg('cast_a_line')));
 ok('ringtoss is neither', ($t = $tg('ringtoss')) !== null && !array_intersect(['fish', 'gather'], $t), json_encode($t));
 
 echo "== festival ctx is date-proof\n";
-$drumLoc = q_one('SELECT * FROM locations WHERE id = ?', [$cat['drum_skins_pulled_tight']['loc_id']]);
+$festLoc = q_one('SELECT * FROM locations WHERE id = ?', [$cat['tree_frogs_at_bath_time']['loc_id']]);
 $kettle = $acts['kettle'] ?? ['kind' => 'rest', 'name' => 'Kettle', 'win' => '', 'lose' => ''];
-$expect = stop_cal_event($drumLoc, gclock_my_date()) !== null;
-ok('ctx fest matches the calendar', (mark_ctx_act($drumLoc, $kettle, 0)['fest'] === ['1']) === $expect);
-ok('stop_fest_today matches the calendar', stop_fest_today($drumLoc) === $expect);
+$expect = stop_cal_event($festLoc, gclock_my_date()) !== null;
+ok('ctx fest matches the calendar', (mark_ctx_act($festLoc, $kettle, 0)['fest'] === ['1']) === $expect);
+ok('stop_fest_today matches the calendar', stop_fest_today($festLoc) === $expect);
 
 echo "== F21 torch: named delves\n";
 $fuel = function (string $name, array $keys) use ($with, $uid): array {
@@ -145,12 +111,12 @@ $fuel = function (string $name, array $keys) use ($with, $uid): array {
     setg('stop_marks_open', '1'); $on = dv2_fuel($uid, 'small', $lm);
     return [$off, $on];
 };
-$all = ['wall_walkers_lamp', 'bridge_walkers_lamp', 'storm_lantern_rehung'];
-foreach (['The Long Wall Walk', 'The Canopy Bridges', "Sea-cave Smugglers' Run"] as $n) {
+$all = ['storm_lantern_rehung'];
+foreach (["Sea-cave Smugglers' Run"] as $n) {
     [$off, $on] = $fuel($n, $all);
     ok("$n: +1 torch step", $off !== null && $on - $off === 1, json_encode([$off, $on]));
 }
-$other = (string)q_val("SELECT name FROM locations WHERE kind IN ('delve', 'lair', 'wonder') AND name NOT IN ('The Long Wall Walk', 'The Canopy Bridges', \"Sea-cave Smugglers' Run\") ORDER BY id LIMIT 1");
+$other = (string)q_val("SELECT name FROM locations WHERE kind IN ('delve', 'lair', 'wonder') AND name <> \"Sea-cave Smugglers' Run\" ORDER BY id LIMIT 1");
 [$off, $on] = $fuel($other, $all);
 ok("another delve ($other): nothing", $off !== null && $on - $off === 0, json_encode([$off, $on]));
 foreach (['root_lantern_rehung' => 'mangrove_root_maze', 'reblown_lamp_glass' => 'anaconda_hollows'] as $k => $slug) {

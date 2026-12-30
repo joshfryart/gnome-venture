@@ -11,36 +11,38 @@ $U = fn() => q_one('SELECT * FROM users WHERE id = ?', [$uid]);
 $set = function (string $k, string $v) { set_setting($k, $v); setting('__reload__'); };
 
 echo "== data\n";
-$F = q_one("SELECT i.* FROM items i WHERE i.slug LIKE 'cut-%' AND i.id IN (SELECT st.item_id FROM shop_stock st JOIN shops s ON s.id = st.shop_id JOIN locations l ON l.id = s.location_id WHERE l.region = 'Blossomreach') AND i.id NOT IN (SELECT st.item_id FROM shop_stock st JOIN shops s ON s.id = st.shop_id JOIN locations l ON l.id = s.location_id WHERE l.region <> 'Blossomreach') ORDER BY i.id LIMIT 1");
-ok('a cut flower only Blossomreach sells', (bool)$F);
+// $F: a crop only the Sunsprinkle Isles sell (before the rework: a cut flower of Blossomreach, now closed)
+$F = q_one("SELECT i.* FROM items i WHERE i.category = 'produce' AND i.id IN (SELECT st.item_id FROM shop_stock st JOIN shops s ON s.id = st.shop_id JOIN locations l ON l.id = s.location_id WHERE l.region = 'The Sunsprinkle Isles') AND i.id NOT IN (SELECT st.item_id FROM shop_stock st JOIN shops s ON s.id = st.shop_id JOIN locations l ON l.id = s.location_id WHERE l.region <> 'The Sunsprinkle Isles') ORDER BY i.id LIMIT 1");
+ok('a crop only the Sunsprinkle Isles sell', (bool)$F);
 $S = (int)q_val("SELECT s.id FROM shops s JOIN locations l ON l.id = s.location_id WHERE l.region = 'Maizehollow' LIMIT 1");   // another area's shop
-$B = (int)q_val("SELECT s.id FROM shops s JOIN locations l ON l.id = s.location_id WHERE l.region = 'Blossomreach' LIMIT 1");   // its home shop
+$B = (int)q_val("SELECT s.id FROM shops s JOIN locations l ON l.id = s.location_id WHERE l.region = 'The Sunsprinkle Isles' LIMIT 1");   // its home shop
 $H = (int)q_val("SELECT s.id FROM shops s JOIN locations l ON l.id = s.location_id WHERE l.region = 'Mossbottom' LIMIT 1");
 ok('shops found', $S > 0 && $B > 0 && $H > 0);
 ok('settings exist', setting('trade_far_buyback_pct') === '25' && setting('trade_rank_step_pct') === '10' && setting('trade_far_pay_pct') === '160');
-ok('flower is far from Maizehollow and Mossbottom, not from Blossomreach', trade_is_far((int)$F['id'], 'Maizehollow') && trade_is_far((int)$F['id'], 'Mossbottom') && !trade_is_far((int)$F['id'], 'Blossomreach'));
+ok('it is far from Maizehollow and Mossbottom, not from The Sunsprinkle Isles', trade_is_far((int)$F['id'], 'Maizehollow') && trade_is_far((int)$F['id'], 'Mossbottom') && !trade_is_far((int)$F['id'], 'The Sunsprinkle Isles'));
 $hubItem = (int)q_val("SELECT st.item_id FROM shop_stock st WHERE st.shop_id = $H LIMIT 1");
 ok('a Mossbottom good is never far', !trade_is_far($hubItem, 'Maizehollow'));
 
-echo "== area goods: 4-5 per area, only that area's shops\n";
+echo "== area goods: 5 per area, only that area's shops\n";
 $areas = q("SELECT DISTINCT region FROM locations WHERE kind = 'market' ORDER BY region")->fetchAll(PDO::FETCH_COLUMN);
-ok('14 areas have a market', count($areas) === 14, (string)count($areas));
+$areas = array_values(array_intersect($areas, ['The Maplewold', 'Mistmoor', 'Maizehollow', 'The Sunsprinkle Isles', 'The Rainroot Reaches']));   // a walk.sh world still lists the closed ones
+ok('the five areas have a market', count($areas) === 5, (string)count($areas));
 $homes = trade_homes(true);
 $all = [];
 foreach ($areas as $a) {
     $mine = [];
     foreach ($homes as $iid => $h) {
         if (isset($h['hub']) || count($h) !== 1 || !isset($h[$a])) continue;
-        if (!q_val("SELECT 1 FROM items WHERE id = ? AND category IN ('produce','food','part','forage')", [$iid])) continue;   // goods; seeds, guides and cut flowers (Blossomreach florist) come on top
+        if (!q_val("SELECT 1 FROM items WHERE id = ? AND category IN ('produce','food','part','forage')", [$iid])) continue;   // goods; seeds, guides and cut flowers (The Sunsprinkle Isles florist) come on top
         $mine[] = $iid;
     }
     $all = array_merge($all, $mine);
-    ok("$a: 4-5 area-only goods (" . count($mine) . ')', count($mine) >= 4 && count($mine) <= 5);
+    ok("$a: 5 area-only goods (" . count($mine) . ')', count($mine) === 5);
     $poolIds = array_column(trade_far_pool('Mossbottom'), 'id');
     ok("$a: its goods are far orders from other towns, none for its own", !array_diff($mine, $poolIds) && !array_intersect($mine, array_column(trade_far_pool($a), 'id')));
 }
 ok('no area-only good is sold in Mossbottom', !array_filter($all, fn($i) => isset($homes[$i]['hub'])));
-ok('70 area-only goods in all', count($all) === 70, (string)count($all));
+ok('25 area-only goods in all', count($all) === 25, (string)count($all));
 ok('area-only goods cost at least 2x base on the shelf (dear on purpose: buying does not replace growing)', $all && !array_filter($all, fn($i) => (int)q_val('SELECT MIN(price_min) FROM shop_stock WHERE item_id = ?', [$i]) < 2 * (int)q_val('SELECT base_price FROM items WHERE id = ?', [$i])));
 $before = (int)q_val('SELECT COUNT(*) FROM shop_stock');
 ok('the boot step data is idempotent (adds nothing twice)', trade_area_goods_ensure() === 0 && (int)q_val('SELECT COUNT(*) FROM shop_stock') === $before);
@@ -99,12 +101,12 @@ ok('buy then sell can never make money', sell_price_with_bonus($F, $U(), 0, $S) 
 echo "== 1 far orders\n";
 $mk(0);
 $set('trade_far_order_pct', '100');
-$town = (string)q_val("SELECT region FROM town_spots WHERE region NOT IN ('Blossomreach') AND region <> 'Mossbottom' LIMIT 1");
+$town = (string)q_val("SELECT region FROM town_spots WHERE region NOT IN ('The Sunsprinkle Isles') AND region <> 'Mossbottom' LIMIT 1");
 $pool = trade_far_pool($town);
-ok("the pool for $town holds the Blossomreach flowers", count($pool) >= 12 && in_array((int)$F['id'], array_column($pool, 'id'), true));
+ok("the pool for $town holds the Sunsprinkle goods", count($pool) >= 5 && in_array((int)$F['id'], array_column($pool, 'id'), true));
 $fromAreas = []; foreach ($pool as $g) foreach (explode(', ', $g['from']) as $a) $fromAreas[$a] = true;
-ok('the pool for ' . $town . ' reaches goods of several areas (' . count($fromAreas) . ')', count($fromAreas) >= 10 && count($pool) >= 12 + 50, count($pool) . ' goods');
-ok('the pool for Blossomreach has none of them', !in_array((int)$F['id'], array_column(trade_far_pool('Blossomreach'), 'id'), true));
+ok('the pool for ' . $town . ' reaches goods of several areas (' . count($fromAreas) . ')', count($fromAreas) >= 4 && count($pool) >= 20, count($pool) . ' goods');
+ok('the pool for The Sunsprinkle Isles has none of them', !in_array((int)$F['id'], array_column(trade_far_pool('The Sunsprinkle Isles'), 'id'), true));
 require_once APP_ROOT . '/includes/town_social.php';
 $board = orders_board($town);
 ok('the board has orders, all for far goods at 100%', $board && count(array_filter($board, fn($b) => $b['o']['kind'] === 'far')) === count($board));

@@ -158,7 +158,7 @@ foreach ($sigs as $sl => $a) {
     if (!isset($onMenu[$sl])) $nobar[] = "$sl (on no menu)";
     elseif (empty($barRows[$sl]) || array_filter($barRows[$sl], fn($row) => !in_array($row[0], ['larder', 'cheer'], true))) $nobar[] = "$sl: " . json_encode($barRows[$sl] ?? null);
 }
-ok('every signature act of stop jobs (' . count($sigs) . ') is on a menu and has a row in stop_act_bars.txt whose first bar is Larder or Cheer', count($sigs) === 130 && $nobar === [], implode('; ', array_slice($nobar, 0, 6)));
+ok('every signature act of stop jobs (' . count($sigs) . ') is on a menu and has a row in stop_act_bars.txt whose first bar is Larder or Cheer', count($sigs) === 42 && $nobar === [], implode('; ', array_slice($nobar, 0, 6)));
 ok('no signature act is ever in the pool with Lasting marks off (the old meters)', (function () use ($sigs) {
     $was = setting('stop_marks_open');
     cfg(['stop_marks_open' => 0]);
@@ -173,7 +173,7 @@ ok('a circle shows once a meter has moved, with the meter list', str_contains($c
 stop_meter_add($lu, $lid, 'cheer', 120);
 $chip = stop_perk_chip(me(), $lkLoc);
 ok('the circle lists the perks and counts them', str_contains($chip, 'pkdot on">1<') && str_contains($chip, 'Cheer is full'));
-ok('the round Perks button is offered with a perk, next to the others', ($pn = stop_perk_nav(me(), $lkLoc)) && $pn['id'] === 'perks' && $pn['label'] === 'Perks' && is_file(__DIR__ . '/../game/assets/img/ico/' . $pn['icon']));
+ok('the round Perks button is offered with a perk, next to the others', ($pn = stop_perk_nav(me(), $lkLoc)) && $pn['id'] === 'perks' && $pn['label'] === 'Perks' && is_file(APP_ROOT . '/assets/img/ico/' . $pn['icon']));
 ok('and the perk card has the list', str_contains(stop_perk_body(me(), $lkLoc), 'Cheer is full') && str_contains(stop_perk_body(me(), $lkLoc), 'Meters'));
 ok('no round button off a stop', stop_perk_nav(me(), ['kind' => 'wonder', 'id' => $lid, 'name' => 'x']) === null);
 ok('no circle off a stop', stop_perk_chip(me(), ['kind' => 'wonder', 'id' => $lid, 'name' => 'x']) === '');

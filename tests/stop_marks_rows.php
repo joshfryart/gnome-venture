@@ -51,8 +51,8 @@ $catOn = mark_catalogue(true); $catOff = mark_catalogue(false);
 $cat = $catOn;
 $rows = array_filter($cat, fn($p) => preg_match('/^F\d\d$/', $p['family']) === 1);
 $rowsOff = array_filter(array_intersect_key($catOff, mark_catalogue_jobs()), fn($p) => preg_match('/^F\d\d$/', $p['family']) === 1);   // the same perks as stop_perks.txt has them (stop_jobs_on 0)
-ok('stop jobs: 2 number rows read differently while stop_jobs_on is 1 (one_very_small_brush, roof_cloth_stretched_tight); they are tested both ways', array_keys($rowsOff) == ['one_very_small_brush', 'roof_cloth_stretched_tight'] && setting('stop_jobs_on') === '1', implode(',', array_keys($rowsOff)));
-ok('311 number rows (families F01-F23)', count($rows) === 311, (string)count($rows));
+ok('stop jobs: no number row reads differently while stop_jobs_on is 1 (the two that did went with their regions)', $rowsOff === [] && setting('stop_jobs_on') === '1', implode(',', array_keys($rowsOff)));
+ok('120 number rows (families F01-F23)', count($rows) === 120, (string)count($rows));
 $fake = 900000;
 $latch = function (string $key) use ($uid, &$cat, &$fake): void {
     $p = $cat[$key];

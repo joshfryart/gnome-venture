@@ -31,7 +31,7 @@ get "inventory.php?cat=flower"
 chk "flower icons are inline SVG" "$(grep -c 'class="flsvg flsvg-\(md\|lg\)"' $T/p.html | awk '{print ($1>5)?"yes":"no"}')" yes
 chk "no script or handlers in svg files" "$(grep -il '<script\|onload\|onclick' $GAME/assets/img/flowers/*.svg | wc -l)" 0
 chk "12 heads + 3 vessels + 3 sprigs + packet" "$(ls $GAME/assets/img/flowers/*.svg | wc -l)" 19
-chk "168 flowers have a look" "$(grep -vc '^#' $GAME/includes/data/flower_looks.txt)" 168
+chk "43 flowers have a look" "$(grep -vc '^#' $GAME/includes/data/flower_looks.txt)" 43
 
 echo "== preview score is deterministic and order-independent"
 P1=$(curl -s -b $S "$BASE/inventory.php?tab=arrange&t=preview&v=vase&s=0:$R,1:$D,2:$C,5:$L,6:$D")

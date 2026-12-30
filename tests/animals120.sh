@@ -98,11 +98,11 @@ chk "quail still hungry (no token)" "$(db "SELECT meals FROM garden_critters WHE
 echo "-- someone else cannot feed or welcome in my coop (ownership): other user's plot is not mine"
 chk "welcome at a home I haven't built" "$(post garden.php garden.php -d do=critter_welcome -d building=worm_farm -d name=X; db "SELECT COUNT(*) FROM garden_critters WHERE plot_id=$P AND building='worm_farm'")" 0
 
-echo "== mulberry leaves from a harvest"
-give mulberry-leaf 0; dbx "DELETE FROM user_items WHERE user_id=$UID_ AND item_id=(SELECT id FROM items WHERE slug='mulberry-leaf')"
-M=$(PHPB '$u=q_one("SELECT * FROM users WHERE id='$UID_'"); $p=q_one("SELECT * FROM plants WHERE slug=\"mulberry\""); echo count(animals120_on_harvest($u,$p)); $p2=q_one("SELECT * FROM plants WHERE slug=\"tomato\""); echo count(animals120_on_harvest($u,$p2));')
-chk "mulberry gives a message, tomato none" "$M" "10"
-chk "3 leaves given" "$(qty mulberry-leaf)" 3
+echo "== mulberry leaves: the tree is no crop of the rework, Twigg's sells the leaves"
+chk "no mulberry to grow" "$(db "SELECT COUNT(*) FROM plants WHERE slug='mulberry'")" 0
+chk "Twigg's has them for sale" "$(db "SELECT COUNT(*) FROM shop_stock st JOIN shops h ON h.id=st.shop_id JOIN items i ON i.id=st.item_id WHERE i.slug='mulberry-leaf' AND h.name LIKE 'Twigg%'")" 1
+M=$(PHPB '$u=q_one("SELECT * FROM users WHERE id='$UID_'"); $p2=q_one("SELECT * FROM plants WHERE slug=\"tomato\""); echo count(animals120_on_harvest($u,$p2));')
+chk "a tomato gives no leaves" "$M" 0
 grep -q "animals120_on_harvest" $GAME/includes/garden_logic.php && echo "ok   do_harvest calls the hook" || echo "FAIL hook"
 
 echo "== Clementine (force her presence)"
@@ -175,11 +175,11 @@ dbx "REPLACE INTO settings (name,value) VALUES ('percy_on','1')"
 chk "Percy page opened" "$(db "SELECT COUNT(*) FROM user_encyclopedia ue JOIN encyclopedia_entries e ON e.id=ue.entry_id WHERE ue.user_id=$UID_ AND e.unlock_key='critter:percy'")" 1
 
 echo "== recipes: discovery and cooking"
-dbx "DELETE FROM user_items WHERE user_id=$UID_ AND item_id IN (SELECT id FROM items WHERE slug IN ('quail-egg','goat-milk','goat-cheese','wheat','parsley','oats'))"
+dbx "DELETE FROM user_items WHERE user_id=$UID_ AND item_id IN (SELECT id FROM items WHERE slug IN ('quail-egg','goat-milk','goat-cheese','wheat','dill','oats'))"
 RT=$(db "SELECT id FROM recipes WHERE slug='quail-egg-toast'"); RP=$(db "SELECT id FROM recipes WHERE slug='goat-milk-porridge'")
 page "inventory.php?tab=craft&c=cooking"
 chk "toast unknown without ingredients" "$(db "SELECT COUNT(*) FROM user_recipes WHERE user_id=$UID_ AND recipe_id=$RT")" 0
-give wheat 4; give parsley 2; give oats 4
+give wheat 4; give dill 2; give oats 4
 php -r '$_SERVER["SCRIPT_NAME"]="/gnome.php"; require "'$GAME'/includes/bootstrap.php"; foreach (["quail-egg"=>8,"goat-milk"=>4] as $s=>$n) give_item('$UID_',(int)q_val("SELECT id FROM items WHERE slug=?",[$s]),$n);' >/dev/null 2>&1
 page "inventory.php?tab=craft&c=cooking"
 has "kitchen lists Quail Egg Toast" "Quail Egg Toast"; has "...Goat Milk Porridge" "Goat Milk Porridge"
@@ -187,7 +187,7 @@ chk "toast discovered" "$(db "SELECT COUNT(*) FROM user_recipes WHERE user_id=$U
 chk "porridge discovered" "$(db "SELECT COUNT(*) FROM user_recipes WHERE user_id=$UID_ AND recipe_id=$RP")" 1
 post crafting.php "inventory.php?tab=craft&c=cooking" -d recipe_id=$RT -d qty=1
 chk "Quail Egg Toast +1" "$(qty quail-egg-toast)" 1
-chk "4 eggs + wheat + parsley used" "$(qty quail-egg) $(qty wheat) $(qty parsley)" "4 3 1"
+chk "4 eggs + wheat + dill used" "$(qty quail-egg) $(qty wheat) $(qty dill)" "4 3 1"
 post crafting.php "inventory.php?tab=craft&c=cooking" -d recipe_id=$RP -d qty=1
 chk "Goat Milk Porridge made" "$(qty goat-milk-porridge)" 1
 echo "-- used-up eggs and milk still count as found"

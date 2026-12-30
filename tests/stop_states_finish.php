@@ -148,7 +148,7 @@ setg('stop_art_states_open', '1'); $fresh();
 echo "== (3) Wren's letters by event\n";
 $clean(); $relatch();
 $sent = stop_art_wren_check($uid, $pop);
-ok('first time in the area: the arrival letter (the cover note)', $sent === ['arrive'] && count($notes()) === 1 && str_contains($notes()[0], 'Every roof you see sagging') && str_contains($notes()[0], (string)q_val('SELECT gnomish_name FROM regions WHERE id = ?', [$na])), json_encode([$sent, $notes()]));
+ok('first time in the area: the arrival letter (the cover note)', $sent === ['arrive'] && count($notes()) === 1 && str_contains($notes()[0], 'None of these is anybody’s fault') && str_contains($notes()[0], (string)q_val('SELECT gnomish_name FROM regions WHERE id = ?', [$na])), json_encode([$sent, $notes()]));
 ok('...once: a second look sends nothing', stop_art_wren_check($uid, $pop) === [] && stop_art_wren_check($uid, $clo) === [] && count($notes()) === 1);
 $latch((int)$clo['id']); $fresh();
 ok('the area reaches Mending (one village mended + home under repair = 15%): the Mending letter', town_state($uid, $na) === 'work' && ($s = stop_art_wren_check($uid, $pop)) === ['mending'] && str_contains($lastNote(), (string)$town['name']) && str_contains($lastNote(), 'is mending'), json_encode([$s ?? null, $notes()]));
@@ -156,7 +156,7 @@ $fresh();
 ok('...once', stop_art_wren_check($uid, $pop) === [] && count($notes()) === 2);
 foreach (array_slice($naVillages, 0, 5) as $v) if (!isset(mark_latched($uid, $v)['repairs'])) $latch($v);
 $fresh();
-ok('the area reaches Thriving: the Thriving letter', town_state($uid, $na) === 'fixed' && stop_art_wren_check($uid, $pop) === ['thriving'] && str_contains($lastNote(), 'is thriving'), json_encode($notes()));
+ok('the area reaches Thriving: the Thriving letter', town_state($uid, $na) === 'fixed' && stop_art_wren_check($uid, $pop) === ['thriving'] && str_contains($lastNote(), 'didn’t need my lantern'), json_encode($notes()));
 $fresh();
 ok('...once; three letters in all', stop_art_wren_check($uid, $pop) === [] && count($notes()) === 3);
 $clean(); $relatch();
@@ -207,7 +207,7 @@ if (is_file(APP_ROOT . '/includes/area_rebuild.php') && setting('area_rebuild_on
     foreach (stop_acts() as $a) if (mark_act_bars($a, stop_type_of($lv))[0] === 'repairs' && mark_base_points($a) >= 4) { $act2 = $a; break; }
     $lines = mark_after($U(), $lv, $act2, '', false);
     $new = array_slice($notes(), $k0);
-    $want = array_merge(['is thriving'], $b15 ? [] : ['first cart'], ['Scaffolds', 'half mended', 'Market day']);
+    $want = array_merge(['need my lantern'], $b15 ? [] : ['first cart'], ['Scaffolds', 'half mended', 'Market day']);
     $pos = array_map(function ($w) use ($new) { foreach ($new as $i => $t) if (str_contains($t, $w)) return $i; return -1; }, $want);
     ok('2.9.90: an act that passes 34 and 75: Thriving first, then the 34, 50 and 75 letters in order', !in_array(-1, $pos, true) && $pos === range(0, count($want) - 1) && count($new) === count($want), json_encode([$new, area_rb_tenths($uid, $na)]));
 }

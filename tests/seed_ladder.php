@@ -461,7 +461,7 @@ if ($PORT > 0) {
     ok('Twigg\'s page: 12 seed tiles (+ the show crop when gated)', count($mm[0]) === count($expHub), (string)count($mm[0]));
     ok('...and "Not on the shelf yet" with the 10 others and their hints', str_contains($s, 'Not on the shelf yet') && str_contains($s, 'Kitchen row') && substr_count($s, 'class="sl-lrow') === 22 - count($expHub), (string)substr_count($s, 'class="sl-lrow'));
     ok('...a locked row has no price and a Special order button', str_contains($s, 'Special order'));
-    ok('...Wren\'s Twigg line at the start', str_contains($s, 'Fourteen jars. It was a hundred once. Grow what’s here and Twigg will find the rest.'));
+    ok('...Wren\'s Twigg line at the start', str_contains($s, 'A short shelf. It was a hundred once. Grow what’s here and Twigg will find the rest.'));
     $n = $get('shop.php?id=' . (int)$naShop['id']);
     preg_match_all('/<div class="btile stile[^"]*" data-cat="seed"/', $n, $mm);
     ok('Maple & Furrow page: 7 seed tiles and the guide', count($mm[0]) === 7 && str_contains($n, 'data-cat="guide"'), (string)count($mm[0]));

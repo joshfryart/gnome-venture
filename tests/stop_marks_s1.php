@@ -112,12 +112,13 @@ ok('at dawn: 0', $trail('dawn') === 0);
 ok('a rest act at Stoneden at night: 0', mark_fx($uid, 'heal', mark_ctx_loc($st) + ['kind' => 'rest', 'heal' => 'rest', 'dp' => 'night']) === 0);
 setg('stop_marks_open', '0');
 
-echo "== 6. F09 quiet_as_low_tide: rest acts at Turtleburrow at dawn\n";
-$reset(); $latch('quiet_as_low_tide'); setg('stop_marks_open', '1');
-$tb = (int)$cat['quiet_as_low_tide']['loc_id'];
-ok('a rest act at dawn: 3', mark_fx($uid, 'heal', mark_ctx_loc($tb) + ['kind' => 'rest', 'heal' => 'rest', 'dp' => 'dawn']) === 3);
-ok('a trail rest from it at dawn: 0', mark_fx($uid, 'heal', mark_ctx_walk($tb, $naTown) + ['group' => 'trail', 'heal' => 'trail', 'dp' => 'dawn']) === 0);
-ok('eating there at dawn: 0', mark_fx($uid, 'heal', mark_ctx_loc($tb) + ['heal' => 'eat', 'dp' => 'dawn']) === 0);
+echo "== 6. F09 patched_dugouts: trail rests on walks that end at Canopyglen, in rain\n";
+$reset(); $latch('patched_dugouts'); setg('stop_marks_open', '1');
+$cg = (int)$cat['patched_dugouts']['loc_id'];
+$tr = fn(int $a, int $b, string $we) => mark_fx($uid, 'heal', ['we' => $we, 'group' => 'trail', 'heal' => 'trail'] + mark_ctx_walk($a, $b));
+ok('a trail rest on the way to it in rain: 3', $cg > 0 && $tr($naTown, $cg, 'rain') === 3);
+ok('in sun: 0', $tr($naTown, $cg, 'sun') === 0);
+ok('on a walk that starts there: 0', $tr($cg, $naTown, 'rain') === 0);
 setg('stop_marks_open', '0');
 
 echo "== 7. F09 region rest row (trimmed_wicks): rest act and trail rest, not eating\n";
@@ -129,45 +130,31 @@ ok('trail rest from it: 2', $nwe > 0 && mark_fx($uid, 'heal', mark_ctx_walk($lk,
 ok('eating: 0', mark_fx($uid, 'heal', mark_ctx_loc($lk) + ['heal' => 'eat']) === 0);
 setg('stop_marks_open', '0');
 
-echo "== 8. F11 shrimp_paste_jar: gathering on a coast walk that ends at Sandpiperglen\n";
-$reset(); $latch('shrimp_paste_jar');
-$sp = (int)$cat['shrimp_paste_jar']['loc_id'];
-$route = q_one("SELECT * FROM routes WHERE kind = 'road' AND (a_id = ? OR b_id = ?) LIMIT 1", [$sp, $sp]);
-$from = (int)$route['a_id'] === $sp ? (int)$route['b_id'] : (int)$route['a_id'];
-$walk = function (int $to) use ($uid, $from, $route): int {
-    return db_insert('expeditions', ['user_id' => $uid, 'from_id' => $from, 'to_id' => $to, 'route_id' => $route['id'], 'steps_total' => 3, 'step' => 1, 'hp' => 10, 'max_hp' => 10,
-        'log' => '[]', 'status' => 'active', 'started_at' => now(), 'arrive_at' => now()]);
-};
-q('UPDATE users SET location_id = ? WHERE id = ?', [$from, $uid]);
+echo "== 8. F11 berries_under_the_snow: gathering at Sleetford itself\n";
+$reset(); $latch('berries_under_the_snow');
+$sp = (int)$cat['berries_under_the_snow']['loc_id'];
 setg('stop_marks_open', '1');
-$gather = fn() => mark_fx($uid, 'gather', mark_ctx_gather($uid, 'coast'));
-ok('no walk: 0', $gather() === 0);
-$ex = $walk($sp);
-ok('a walk ending at Sandpiperglen: 3', $gather() === 3);
-q('DELETE FROM expeditions WHERE id = ?', [$ex]);
-ok('after the walk: 0', $gather() === 0);
-$ex = $walk($naTown);
-ok('a walk ending elsewhere: 0', $gather() === 0);
-q('DELETE FROM expeditions WHERE id = ?', [$ex]);
+$gather = function (int $at) use ($uid): int { q('UPDATE users SET location_id = ? WHERE id = ?', [$at, $uid]); return mark_fx($uid, 'gather', mark_ctx_gather($uid, 'coast')); };
+ok('at Sleetford: 3', $sp > 0 && $gather($sp) === 3);
+ok('at the Maplewold town: 0', $gather($naTown) === 0);
 setg('stop_marks_open', '0');
 q('UPDATE users SET location_id = ? WHERE id = ?', [$naTown, $uid]);
 
-echo "== 9. F14 dice_on_a_saddle_blanket: chats at night, not gifts\n";
-$reset(); $latch('dice_on_a_saddle_blanket'); setg('stop_marks_open', '1');
-$pp = (int)$cat['dice_on_a_saddle_blanket']['loc_id'];
-ok('a chat at night: 3', mark_fx($uid, 'friend', mark_ctx_loc($pp) + ['dp' => 'night', 'kind' => 'chat']) === 3);
-ok('a gift at night: 0', mark_fx($uid, 'friend', mark_ctx_loc($pp) + ['dp' => 'night', 'kind' => 'gift']) === 0);
-ok('a chat by day: 0', mark_fx($uid, 'friend', mark_ctx_loc($pp) + ['dp' => 'day', 'kind' => 'chat']) === 0);
+echo "== 9. F14 sundowner_on_the_planks: chats and gifts in the Isles' coast and island zones\n";
+$reset(); $latch('sundowner_on_the_planks'); setg('stop_marks_open', '1');
+$pp = (int)q_val("SELECT l.id FROM locations l JOIN regions r ON r.id = l.region_id WHERE r.code = 'CB' AND l.kind = 'village' AND l.landscape IN ('coast', 'island') ORDER BY l.id LIMIT 1");
+ok('a chat there: 2, a gift there: 2', $pp > 0 && mark_fx($uid, 'friend', mark_ctx_loc($pp) + ['kind' => 'chat']) === 2 && mark_fx($uid, 'friend', mark_ctx_loc($pp) + ['kind' => 'gift']) === 2);
+ok('a chat in the Maplewold: 0', mark_fx($uid, 'friend', mark_ctx_loc($naTown) + ['kind' => 'chat']) === 0);
 setg('stop_marks_open', '0');
 
-echo "== 10. F20 wolf_watch_rail: the road to the lair only\n";
-$reset(); $latch('wolf_watch_rail'); setg('stop_marks_open', '1');
-$tg = (int)$cat['wolf_watch_rail']['loc_id'];
-$lair = $loc('Lair of the Grey Wolf King');
+echo "== 10. F20 re_roped_crag_path: the road to the lair only\n";
+$reset(); $latch('re_roped_crag_path'); setg('stop_marks_open', '1');
+$tg = (int)$cat['re_roped_crag_path']['loc_id'];
+$lair = $loc("Condor's Crag");
 $vill = (int)q_val("SELECT CASE WHEN r.a_id = ? THEN r.b_id ELSE r.a_id END FROM routes r JOIN locations l ON l.id = (CASE WHEN r.a_id = ? THEN r.b_id ELSE r.a_id END) WHERE r.kind = 'road' AND (r.a_id = ? OR r.b_id = ?) AND l.kind = 'village' LIMIT 1", [$tg, $tg, $tg, $tg]);
-ok('Tussockgate to the lair: 1', $lair > 0 && mark_fx($uid, 'hp', mark_ctx_walk($tg, $lair)) === 1);
-ok('Tussockgate to its road village: 0', $vill > 0 && mark_fx($uid, 'hp', mark_ctx_walk($tg, $vill)) === 0);
-ok('the lair back to Tussockgate: 0', mark_fx($uid, 'hp', mark_ctx_walk($lair, $tg)) === 0);
+ok('Flintburrow to the lair: 1', $lair > 0 && mark_fx($uid, 'hp', mark_ctx_walk($tg, $lair)) === 1);
+ok('Flintburrow to its road village: 0', $vill > 0 && mark_fx($uid, 'hp', mark_ctx_walk($tg, $vill)) === 0);
+ok('the lair back to Flintburrow: 0', mark_fx($uid, 'hp', mark_ctx_walk($lair, $tg)) === 0);
 setg('stop_marks_open', '0');
 
 echo "== 11. A1: the first walk from the stop is not spent on a walk that is already free\n";

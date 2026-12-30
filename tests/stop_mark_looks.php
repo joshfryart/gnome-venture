@@ -51,7 +51,7 @@ $a6 = array_keys(array_filter($cat, fn($p) => $p['family'] === 'A6'));
 sort($a6);
 $rk = array_keys($reg);
 sort($rk);
-ok('78 rows, one per A6 key', count($reg) === 78 && $a6 === $rk, count($reg) . ' rows, ' . count($a6) . ' perks');
+ok('26 looks perks, each with its row', count($a6) === 26 && !array_diff($a6, $rk), count($reg) . ' rows, ' . count($a6) . ' perks');
 $hosts = ['yard' => [480, 270], 'room' => [480, 270], 'avatar' => [64, 80], 'perks' => [0, 0], 'today' => [0, 0], 'map' => [0, 0], 'delve' => [0, 0], 'stop' => [0, 0], 'satchel' => [0, 0], 'passport' => [0, 0], 'kitchen' => [900, 600]];
 $bad = [];
 foreach ($reg as $k => $r) {
@@ -67,7 +67,7 @@ ok('hosts known, reuse files exist, boxes inside their canvas, tokens parse: ' .
 
 echo "== W5.3 marks off: nothing renders\n";
 $reset();
-foreach (array_keys($reg) as $k) $latch($k);
+foreach ($a6 as $k) $latch($k);
 $yardAll = $yard();
 setg('stop_marks_open', '0');
 $yardOff = $yard();
@@ -132,21 +132,10 @@ file_put_contents($dir4 . '/poppies_on_the_sill.png', $png);
 ok('the perks file overrides the reuse picture', str_contains(mark_look_src('poppies_on_the_sill', 'flowers/poppy.png'), 'perks/poppies_on_the_sill.png'));
 unset($GLOBALS['gv_perk_img_dir']);
 
-echo "== W5.6 hovel room\n";
-$reset(); $latch('re_papered_lanterns'); $latch('egg_on_the_windowsill');
-$envN = mark_look_env($uid, 'room', ['dp' => 'night', 'se' => 'autumn']);
-$envD = mark_look_env($uid, 'room', ['dp' => 'day', 'se' => 'autumn']);
-$svgN = mark_looks_svg($uid, 'room', $envN);
-$svgD = mark_looks_svg($uid, 'room', $envD);
-ok('night: lanterns and egg', str_contains($svgN, 'data-mkl="re_papered_lanterns"') && str_contains($svgN, 'data-mkl="egg_on_the_windowsill"'));
-ok('day: only the egg', !str_contains($svgD, 're_papered_lanterns') && str_contains($svgD, 'egg_on_the_windowsill'));
-ok('the egg is its drawn autumn picture, else wears the season class', str_contains($svgD, 'egg_on_the_windowsill-autumn') ? !str_contains($svgD, 'se-autumn') : str_contains($svgD, 'se-autumn'));
+echo "== W5.6 hovel room\n";   // the room's own looks (lanterns, egg, bead, blue door) went with their regions: the room must stay plain with every kept look held
+$reset(); foreach ($a6 as $k) $latch($k);
 require_once APP_ROOT . '/includes/home_slim.php';
-$room = hovel_room_svg($u(), [], 'full', ['things' => []]);
-ok('hovel_room_svg carries the egg (wiring proof)', str_contains($room, 'data-mkl="egg_on_the_windowsill"'));
-$reset(); $latch('amber_bead_on_a_string'); $latch('blue_door_fresh_paint');
-$sv = mark_looks_svg($uid, 'room', mark_look_env($uid, 'room', ['dp' => 'dusk']));
-ok('amber bead glows at dusk, the blue door is its picture (else a tint)', str_contains($sv, 'mkl-bead glow') && (str_contains($sv, 'perks/blue_door_fresh_paint') || str_contains($sv, 'mkl-bluedoor')));
+ok('no kept look draws in the hovel room', mark_looks_svg($uid, 'room', mark_look_env($uid, 'room', ['dp' => 'night', 'se' => 'autumn'])) === '' && !str_contains(hovel_room_svg($u(), [], 'full', ['things' => []]), 'data-mkl='));
 
 echo "== W5.7 avatar\n";
 $dirA = $dir . 'e'; @mkdir($dirA); file_put_contents($dirA . '/knitted_while_you_waited.png', $png);
@@ -164,56 +153,27 @@ setg('weather_force', '');
 unset($GLOBALS['gv_perk_img_dir']);
 
 echo "== W5.8 map and delve\n";
-$reset(); $latch('longtail_wake'); $latch('gull_proof_hat'); $latch('salt_on_the_rim');
+$reset(); $latch('otters_ride_along'); $latch('paw_prints_in_the_mud');
 $mx = ['gx' => 100, 'gy' => 100, 'W' => 378, 'H' => 378, 'dx' => 0.0, 'dy' => 1.0];
-$mc = mark_looks_svg($uid, 'map', mark_look_env($uid, 'map', ['land' => 'coast'] + $mx));
-ok('coast: wake and two gulls', str_contains($mc, 'data-mkl="longtail_wake"') && str_contains($mc, 'data-mkl="gull_proof_hat"') && substr_count($mc, 'ico-bird.png') + substr_count($mc, 'perks/gull_proof_hat') === 2 && str_contains($mc, 'mkl-orbit'));
-ok('forest: nothing', mark_looks_svg($uid, 'map', mark_look_env($uid, 'map', ['land' => 'forest'] + $mx)) === '');
-ok('the salt rim is a class of the map wrapper', array_values(mark_looks_classes($uid, 'map', ['land' => 'coast'])) === ['mkl-salt']);
-$reset(); $latch('glow_moss_in_the_pocket'); $latch('glow_in_the_gully'); $latch('followed_home_by_fireflies');
+$mapSvg = fn(array $env) => mark_looks_svg($uid, 'map', mark_look_env($uid, 'map', $env + $mx));
+$dry = ['we' => 'sun', 'we_prev' => 'sun'];
+$ot = $mapSvg(['land' => 'rainforest', 'region' => 'SA'] + $dry);
+ok('a rainforest walk in the Reaches: the otter, no paw prints on a dry day', str_contains($ot, 'data-mkl="otters_ride_along"') && !str_contains($ot, 'paw_prints_in_the_mud'));
+$pw = $mapSvg(['land' => 'rainforest', 'region' => 'CA', 'we' => 'rain', 'we_prev' => 'sun']);
+ok('a rainforest walk in Maizehollow after rain: the paw prints, no otter', str_contains($pw, 'data-mkl="paw_prints_in_the_mud"') && !str_contains($pw, 'otters_ride_along'));
+ok('forest: nothing', $mapSvg(['land' => 'forest', 'region' => 'SA'] + $dry) === '');
+$reset(); $latch('glow_moss_in_the_pocket');
 $map = ['w' => 3, 'h' => 3, 't' => ['###', '#S#', '###']];
 $render = fn(string $glow) => tm_render_svg($map, 'forest', ['px' => 1, 'py' => 1, 'seen' => '', 'x0' => 0, 'y0' => 0, 'cols' => 3, 'rows' => 3] + ($glow !== '' ? ['glow' => $glow] : []));
 ok('tm_render_svg uses a glow colour when given', str_contains($render('#7be07b'), '#7be07b') && !str_contains($render(''), '#7be07b'));
-$ocLoc = (int)q_val("SELECT l.id FROM locations l JOIN regions r ON r.id = l.region_id WHERE r.code = 'OC' LIMIT 1");
 $naLoc = (int)q_val("SELECT l.id FROM locations l JOIN regions r ON r.id = l.region_id WHERE r.code = 'NA' LIMIT 1");
 $win = ['x0' => 0, 'y0' => 0];
-if ($ocLoc > 0) {
-    $d1 = mark_looks_delve($u(), ['kind' => 'delve', 'from_id' => $ocLoc, 'level' => 1], 5, 'some-delve', $win, 1, 1);
-    ok('Coralscatter (OC) with a torch: the blue-green glow', $d1['glow'] === '#3fd6c0', $d1['glow']);
-    $d2 = mark_looks_delve($u(), ['kind' => 'delve', 'from_id' => $ocLoc, 'level' => 1], 0, 'some-delve', $win, 1, 1);
-    ok('torch out + OC: the moss wins', $d2['glow'] === '#7be07b', $d2['glow']);
-} else ok('an OC place exists', false);
-$d3 = mark_looks_delve($u(), ['kind' => 'delve', 'from_id' => $naLoc, 'level' => 1], 5, 'firefly-caves', $win, 1, 1);
-ok('Firefly Caves: three fireflies, no glow colour in NA', $d3['glow'] === '' && substr_count($d3['svg'], 'mkl-fly') === 3, json_encode($d3));
+$d2 = mark_looks_delve($u(), ['kind' => 'delve', 'from_id' => $naLoc, 'level' => 1], 0, 'some-delve', $win, 1, 1);
+ok('torch out: the moss glows', $d2['glow'] === '#7be07b', $d2['glow']);
 $d4 = mark_looks_delve($u(), ['kind' => 'delve', 'from_id' => $naLoc, 'level' => 1], 5, 'other-cave', $win, 1, 1);
-ok('another delve: nothing', $d4['glow'] === '' && $d4['svg'] === '');
+ok('torch lit: nothing', $d4['glow'] === '' && $d4['svg'] === '');
 
-echo "== W5.9 stop page\n";
-$reset();
-$cloverLoc = (int)$cat['oatcake_for_the_road']['loc_id'];
-$node = q_one('SELECT * FROM locations WHERE id = ?', [$cloverLoc]);
-$latch('piazza_lamps');
-$css = '';
-$cb = mark_looks_stop_cb($u(), $node, 'x', $css, ['dp' => 'night']);
-ok('the stop callback exists with the perk held', $cb instanceof Closure);
-ok('full3 false: no lamps', $cb && !str_contains($cb(800, 450, ''), 'mkl-lampglow'));
-foreach ($cat as $p) if ($p['loc_id'] === $cloverLoc) db_insert('stop_marks', ['user_id' => $uid, 'location_id' => $cloverLoc, 'bar' => $p['bar'], 'perk_key' => '', 'filled_on' => gclock_my_date(), 'latched_at' => now(), 'kept' => 0]);
-mark_latched($uid, $cloverLoc, true);
-$dbg = $cb ? $cb(800, 450, '') : '';
-ok('full3 fact holds with three bars: ' . count(mark_latched($uid, $cloverLoc)) . ' latched', count(mark_latched($uid, $cloverLoc)) === 3);
-ok('three bars latched here, night: nine lamps', $cb && substr_count($cb(800, 450, ''), 'mkl-lampglow') === 9);
-$cbDay = mark_looks_stop_cb($u(), $node, 'x', $css, ['dp' => 'day']);
-ok('daytime: no lamps', $cbDay && !str_contains($cbDay(800, 450, ''), 'mkl-lampglow'));
-$reset(); $latch('garland_round_the_plaque');
-$csaLoc = (int)q_val("SELECT l.id FROM locations l JOIN regions r ON r.id = l.region_id WHERE r.code = 'CSA' AND l.kind = 'village' LIMIT 1");
-foreach ([$csaLoc => true, $cloverLoc => false] as $lid => $want) {
-    if ($lid < 1) { ok('a place in that region exists', false); continue; }
-    db_insert('stop_marks', ['user_id' => $uid, 'location_id' => $lid, 'bar' => 'cheer', 'perk_key' => '', 'filled_on' => gclock_my_date(), 'latched_at' => now(), 'kept' => 0]);
-    mark_latched($uid, $lid, true);
-    ok('garland class only in a CSA stop: ' . ($want ? 'CSA' : 'not CSA'), str_contains(mark_bars_html($uid, $lid), 'mkl-garland') === $want);
-}
-q('DELETE FROM stop_marks WHERE user_id = ?', [$uid]);
-foreach ([$csaLoc, $cloverLoc] as $l) mark_latched($uid, $l, true);
+// W5.9 (looks on the stop page) had only looks of the closed regions: tests/RETIRED.md
 
 echo "== W5.10 the passport and kitchen chips\n";
 $reset(); $latch('jade_in_the_ink');
@@ -232,24 +192,12 @@ ok('the passport carries the sandpiper class', str_contains($pass, 'mkl-sandpipe
 $tile = stop_stamp_tile(['name' => 'X', 'type' => 'inn'], ['first_at' => '2026-01-01'], '', 'mkl-jade');
 ok('a stamp tile takes the jade class', str_contains($tile, 'st-stamp has mkl-jade'));
 
-echo "== W5.11 satchel wax, order and dedupe\n";
+echo "== W5.11 order and dedupe\n";
 $reset();
-$latch('wax_print_awnings');
-$band0 = mark_looks_satchel($u());
-$wcaN = count(array_filter(mark_held($uid), fn($p) => $p['region'] === 'WCA'));
-ok('wax band class matches the WCA count mod 6', str_contains($band0, 'mkl-wax-' . ($wcaN % 6)), $band0);
-$reset();
-$wcaKeys = array_keys(array_filter($cat, fn($p) => $p['region'] === 'WCA' && $p['family'] !== 'A6'));
-$latch('wax_print_awnings');
-$wcaA6 = array_filter($cat, fn($p) => $p['region'] === 'WCA' && $p['key'] !== 'wax_print_awnings');
-$one = array_key_first($wcaA6);
-$latch($one);
-ok('one more WCA mark: the wax pattern changes (mkl-wax-' . ((count(array_filter(mark_held($uid), fn($p) => $p['region'] === 'WCA'))) % 6) . ')', str_contains(mark_looks_satchel($u()), 'mkl-wax-' . (count(array_filter(mark_held($uid), fn($p) => $p['region'] === 'WCA')) % 6)) && $wcaN % 6 !== (count(array_filter(mark_held($uid), fn($p) => $p['region'] === 'WCA')) % 6));
-$reset();
-$latch('poppies_on_the_sill'); $latch('raked_hatchling_run');
+$latch('poppies_on_the_sill'); $latch('tin_windmill_on_the_fence');
 $svg2 = mark_looks_svg($uid, 'yard', mark_look_env($uid, 'yard'));
 $order = array_keys($cat);
-ok('two keys on one host: both, in catalogue order', preg_match_all('/data-mkl="([a-z_]+)"/', $svg2, $mm) && $mm[1] === (array_values(array_filter($order, fn($k) => in_array($k, ['poppies_on_the_sill', 'raked_hatchling_run'], true)))), json_encode($mm[1] ?? []));
+ok('two keys on one host: both, in catalogue order', preg_match_all('/data-mkl="([a-z_]+)"/', $svg2, $mm) && $mm[1] === (array_values(array_filter($order, fn($k) => in_array($k, ['poppies_on_the_sill', 'tin_windmill_on_the_fence'], true)))), json_encode($mm[1] ?? []));
 db_insert('stop_marks', ['user_id' => $uid, 'location_id' => ++$fake, 'bar' => 'cheer', 'perk_key' => 'poppies_on_the_sill', 'filled_on' => gclock_my_date(), 'latched_at' => now(), 'kept' => 0]);
 mark_held($uid, true);
 ok('latched twice: shown once', substr_count(mark_looks_svg($uid, 'yard', mark_look_env($uid, 'yard')), 'data-mkl="poppies_on_the_sill"') === 1);

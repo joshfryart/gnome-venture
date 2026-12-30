@@ -42,9 +42,9 @@ q('DELETE FROM stop_prog WHERE user_id = ?', [$uid]);
 
 echo "== the catalogue\n";
 $cat = mark_catalogue();
-ok('540 perks load', count($cat) === 540, (string)count($cat));
+ok('198 perks load (five regions)', count($cat) === 198, (string)count($cat));
 ok('every perk has a class W/P/D/F, a family and a bar', !array_filter($cat, fn($p) => !in_array($p['class'], ['W', 'P', 'D', 'F'], true) || !isset(MARK_BARS[$p['bar']]) || ($p['family'][0] !== 'F' && $p['family'][0] !== 'A')));
-ok('180 stops x 3 bars', count(array_unique(array_map(fn($p) => $p['stop'] . '|' . $p['bar'], $cat))) === 540 && count(array_unique(array_column($cat, 'stop'))) === 180);
+ok('66 stops x 3 bars', count(array_unique(array_map(fn($p) => $p['stop'] . '|' . $p['bar'], $cat))) === 198 && count(array_unique(array_column($cat, 'stop'))) === 66);
 $un = array_values(array_unique(array_column(array_filter($cat, fn($p) => $p['loc_id'] === 0), 'stop')));
 echo '   unmatched stops (not in this world yet): ' . (implode(', ', $un) ?: 'none') . "\n";
 ok('only the two new Maplewold villages can be unmatched', !array_diff($un, ['Cattailmere', 'Granitegate']), implode(', ', $un));

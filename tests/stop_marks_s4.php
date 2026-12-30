@@ -63,20 +63,8 @@ $reset();
 echo "== 1. catalogue: no todo hook left, the rows say what the code does\n";
 ok('no perk has hook todo', !array_filter($cat, fn($p) => $p['hook'] === 'todo'));
 $want = [
-    'cedar_shaving_broom' => ['Once a day, the first craft act you do at Cragmead or anywhere else in the Dunewhisper gives one of its ingredients back', 'region=MENA/trig=craft_ingredients_back'],
-    'fire_watch_basket' => [null, 'delve=fynbos_fire_trails/trig=torch_step_in_a_named_delve'],
-    'lamp_at_the_caravan_gate' => [null, 'delve=snowleopard_ledges/trig=torch_step_in_a_named_delve'],
-    'supper_on_a_banana_leaf' => [null, 'region=SEA/trig=first_dish_cooked'],
-    'trued_boomerang' => [null, 'region=OC/trig=an_empty_walk_find'],
     'bakers_peel' => [null, 'group=bread/trig=first_dish_cooked'],
-    'says_it_back_twice' => [null, 'region=SE/trig=lost_contest_replay'],
-    'the_baboon_has_your_towel' => [null, 'region=ESA/trig=lost_contest_replay'],
-    'bowl_under_the_bridge' => [null, 'region=EE/trig=first_gift_to_the_stops_folk'],
-    'ash_baked_eggs' => [null, 'region=SE/trig=first_dish_eaten_cooked_at_the_stop'],
-    'banana_leaf_thatch' => [null, 'region=ESA/land=grassland/trig=' . $W],
-    'caulked_delta_boat' => [null, 'region=CSA/land=wetland/trig=' . $W],
     'saddle_on_the_rail' => [null, 'region=SA/land=grassland,desert/trig=' . $W],
-    'tent_ropes_against_the_wind' => [null, 'region=MENA/land=desert/trig=' . $W],
     'the_cold_plunge' => [null, 'after=rest_here/trig=' . $W],
     'stile_over_the_hedge' => [null, 'to=here/trig=' . $W],
     'flatbread_for_the_pocket' => [null, 'from=here/trig=' . $W],
@@ -91,70 +79,11 @@ foreach ($want as $k => [$fx, $sc]) {
 ok('the scope and effect cells are the plan\'s', !$bad, implode('; ', $bad));
 ok('no catalogue effect still says fails / stop fire / rye / finds nothing', !preg_grep('/that fails|stop fire|with rye|finds nothing/', array_map(fn($k) => $cat[$k]['effect'], array_keys($want))));
 
-echo "== 2. region-wide replay charges (a lost contest)\n";
-$sev = $vil('SE', $cat['says_it_back_twice']['loc_id']);
-$reset(); $latch('says_it_back_twice');
-ok('says_it_back_twice: another village of Olivewhistle Shore: ready', count(mark_charges_ready($uid, 'lost_contest_replay', mark_ctx_loc($sev) + ['kind' => 'contest'])) === 1);
-ok('...a village of another region: not', mark_charges_ready($uid, 'lost_contest_replay', mark_ctx_loc($vil('NWE')) + ['kind' => 'contest']) === []);
-ok('...its own stop still fits', count(mark_charges_ready($uid, 'lost_contest_replay', mark_ctx_loc((int)$cat['says_it_back_twice']['loc_id']) + ['kind' => 'contest'])) === 1);
-$reset(); $latch('the_baboon_has_your_towel');
-ok('the_baboon_has_your_towel: another Savanna village: ready; NA: not',
-    count(mark_charges_ready($uid, 'lost_contest_replay', mark_ctx_loc($vil('ESA', (int)$cat['the_baboon_has_your_towel']['loc_id'])) + ['kind' => 'contest'])) === 1
-    && mark_charges_ready($uid, 'lost_contest_replay', mark_ctx_loc($naTown) + ['kind' => 'contest']) === []);
-ok('mark_charge_fire_one takes only one', ($t = mark_charge_fire_one($uid, 'lost_contest_replay', mark_ctx_loc($vil('ESA'))) ) !== null && mark_charge_fire_one($uid, 'lost_contest_replay', mark_ctx_loc($vil('ESA'))) === null);
-
-echo "== 3. bowl_under_the_bridge: a crop given to folk anywhere in Birchbramble Steppe is not used up\n";
-$reset(); $latch('bowl_under_the_bridge');
-q('UPDATE stop_friend SET last_gift = NULL WHERE user_id = ?', [$uid]);   // earlier gifts today
-$bowlLoc = 0; $folk = [];
-foreach (q("SELECT id FROM locations WHERE kind = 'village' AND region_id = ? AND id <> ? ORDER BY id", [$R['EE'], (int)$cat['bowl_under_the_bridge']['loc_id']])->fetchAll(PDO::FETCH_COLUMN) as $vId) {
-    $f = array_values(array_filter(q('SELECT id FROM stop_folk WHERE location_id = ? AND active = 1 ORDER BY id', [$vId])->fetchAll(PDO::FETCH_COLUMN), fn($id) => !gclock_npc_away('s' . $id)));   // folk away visiting family take no gifts
-    if (count($f) >= 2) { $bowlLoc = (int)$vId; $folk = $f; break; }
-}
-$crop = q_one("SELECT id, slug FROM items WHERE category = 'produce' AND tradable = 1 ORDER BY id LIMIT 1");
-$tool = q_one("SELECT id, slug FROM items WHERE category = 'forage' AND tradable = 1 ORDER BY id LIMIT 1");
-if (count($folk) >= 2 && $crop) {
-    give_item($uid, (int)$crop['id'], 5);
-    $q0 = $qty($crop['slug']);
-    [$g1, $gm1] = stop_gift($u(), $loc($bowlLoc), (int)$folk[0], (int)$crop['id']);
-    ok('the first crop given at another EE stop: still in the satchel, the charge used', $g1 && $qty($crop['slug']) === $q0 && $useRow('bowl_under_the_bridge'), $gm1 . ' qty ' . $qty($crop['slug']));
-    [$g2] = stop_gift($u(), $loc($bowlLoc), (int)$folk[1], (int)$crop['id']);
-    ok('a second gift today: used up (-1)', $g2 && $qty($crop['slug']) === $q0 - 1, (string)$qty($crop['slug']));
-    $sleep();
-    $reset(); $latch('bowl_under_the_bridge');
-    $q1 = $qty($crop['slug']);
-    $nonCrop = q_one("SELECT id, slug FROM items WHERE category NOT IN ('produce', 'tool', 'broken') AND tradable = 1 ORDER BY id LIMIT 1");
-    give_item($uid, (int)$nonCrop['id'], 1);
-    $n0 = $qty($nonCrop['slug']);
-    $sleep();
-    $f3 = array_values(array_filter($folk, fn($id) => !gclock_npc_away('s' . $id)));
-    if ($f3) {
-        stop_gift($u(), $loc($bowlLoc), (int)$f3[0], (int)$nonCrop['id']);
-        ok('a gift that is not a crop is used up and keeps the charge', $qty($nonCrop['slug']) === $n0 - 1 && mark_daily_available($uid, 'bowl_under_the_bridge'));
-    } else echo "   (everyone is away on the next day: skipped)\n";
-} else echo "   (no two folk at an EE village or no crop: skipped)\n";
-
-echo "== 4. ash_baked_eggs: region-wide, health must have room, the charge is kept when it would be lost\n";
-$reset(); $latch('ash_baked_eggs');
-$seV = $vil('SE', (int)$cat['ash_baked_eggs']['loc_id']);
-q('UPDATE users SET location_id = ? WHERE id = ?', [$seV, $uid]);
-[$hpNow, $hpMax] = hp_get($u());
-q('UPDATE users SET hp = ?, hp_at = NULL WHERE id = ?', [max(1, $hpMax - 6), $uid]);
-$lines = mark_charge_lines(mark_charges_fire($uid, 'first_dish_eaten_cooked_at_the_stop', mark_ctx_loc($seV)));
-ok('at another Olivewhistle village with health down: +2 health line', count($lines) === 1 && str_contains($lines[0], '+2 ❤️'), json_encode($lines));
-$sleep();
-q('UPDATE users SET hp = NULL, hp_at = NULL WHERE id = ?', [$uid]);
-ok('health full: nothing taken, charge kept', mark_charge_lines(mark_charges_fire($uid, 'first_dish_eaten_cooked_at_the_stop', mark_ctx_loc($seV))) === [] && mark_daily_available($uid, 'ash_baked_eggs'));
-q('UPDATE users SET hp = ? WHERE id = ?', [max(1, $hpMax - 6), $uid]);
-setg('hp_persist', '0');
-ok('health off: nothing taken, charge kept', mark_charge_lines(mark_charges_fire($uid, 'first_dish_eaten_cooked_at_the_stop', mark_ctx_loc($seV))) === [] && mark_daily_available($uid, 'ash_baked_eggs'));
-setg('hp_persist', '1');
-q('UPDATE users SET location_id = ?, hp = NULL, hp_at = NULL WHERE id = ?', [$naTown, $uid]);
+// 2-4 (lost contest replay, a gift not used up, a health gift) and 9, 10, 12, 14 below had only perks of the closed regions: tests/RETIRED.md
 
 echo "== 5. walks: region roads by land, start / end / either end\n";
 $reset();
-$meadow = $cat['banana_leaf_thatch']['loc_id'];
-foreach ([['banana_leaf_thatch', 'ESA', 'grassland', $meadow], ['caulked_delta_boat', 'CSA', 'wetland', 0], ['saddle_on_the_rail', 'SA', 'grassland,desert', 0], ['tent_ropes_against_the_wind', 'MENA', 'desert', 0]] as [$k, $code, $land, $avoid]) {
+foreach ([['saddle_on_the_rail', 'SA', 'grassland,desert', 0]] as [$k, $code, $land, $avoid]) {
     $reset(); $latch($k);
     $rd = $road($code, $land, (int)$avoid);
     ok("$k: a $code road with its land ($land), not touching its own stop: ready", $rd && $walkReady($rd[0], $rd[1]) === [$k], json_encode($rd));
@@ -175,16 +104,6 @@ ok('...and the flatbread is given (+1 mesquite-flatbread)', $qty('mesquite-flatb
 $flint = (int)$cat['watchers_trail_mix']['loc_id'];
 $reset(); $latch('watchers_trail_mix');
 ok('watchers_trail_mix: ending at Flintburrow: not; starting there: ready', $walkReady($naTown, $flint) === [] && $walkReady($flint, $naTown) === ['watchers_trail_mix']);
-$saltH = (int)$cat['salt_crusted_catch']['loc_id'];
-$reset(); $latch('salt_crusted_catch');
-$s0 = $qty('sea-salt');
-$findReady = fn(int $from, int $to) => array_column(mark_charges_ready($uid, MARK_TRIG_FIND, mark_ctx_walk($from, $to)), 'key');
-ok('salt_crusted_catch: nothing at the start of a walk; the first find of a walk from Salthollow: ready; to it: not', $walkReady($saltH, $naTown) === [] && $findReady($naTown, $saltH) === [] && $findReady($saltH, $naTown) === ['salt_crusted_catch']);
-mark_charges_fire($uid, MARK_TRIG_FIND, mark_ctx_walk($saltH, $naTown));
-ok('...one pinch of sea salt', $qty('sea-salt') === $s0 + 1);
-$brine = (int)$cat['lamp_in_the_window']['loc_id'];
-$reset(); $latch('lamp_in_the_window');
-ok('lamp_in_the_window (regression): either end of Brinewick fits, neither does', $walkReady($brine, $naTown) === ['lamp_in_the_window'] && $walkReady($naTown, $brine) === ['lamp_in_the_window'] && $walkReady($naTown, $hazel) === []);
 
 echo "== 6. the cold plunge: your first walk after a rest act at the Sauna\n";
 $sauna = (int)$cat['the_cold_plunge']['loc_id'];
@@ -212,7 +131,7 @@ setg('stop_jobs_on', '1'); mark_held($uid, true);
 $reset(); $latch('driftwood_fence_mended');
 ok('stop_jobs_on 1 (the default): the same perk no longer goes by act words: mend_board and a tend act cost their full energy, the charge is kept', mark_act_charges($uid, mark_ctx_loc($tnb) + ['kind' => 'check', 'slug' => 'mend_board'], 2)[0] === 2 && mark_act_charges($uid, mark_ctx_loc($tnb) + ['kind' => 'tend', 'slug' => 'water_beds'], 2)[0] === 2 && mark_daily_available($uid, 'driftwood_fence_mended'));
 
-echo "== 8. cooking: bakers_peel, supper_on_a_banana_leaf\n";
+echo "== 8. cooking: bakers_peel\n";
 $reset(); $latch('bakers_peel');
 $loaf = q_one("SELECT * FROM recipes WHERE slug = 'windmill-loaf'");
 $stock = craft_stock($uid, (string)$loaf['ingredients'], (int)$loaf['id']);
@@ -225,18 +144,6 @@ $sleep();
 $nb = null;
 foreach (q("SELECT r.* FROM recipes r ORDER BY r.id")->fetchAll() as $r) { $g = mark_ctx_item((int)$r['output_item_id'])['group'] ?? []; if (!in_array('bread', $g, true)) { $nb = $r; break; } }
 ok('a recipe that is not bread: nothing, the charge stays', $nb && cook_mark_charges($uid, $nb, craft_stock($uid, (string)$nb['ingredients'], (int)$nb['id'])) === [0, []] && mark_daily_available($uid, 'bakers_peel'));
-$reset(); $latch('supper_on_a_banana_leaf');
-$sea = $vil('SEA');
-q('UPDATE users SET location_id = ? WHERE id = ?', [$sea, $uid]);
-$chick = q_one("SELECT * FROM recipes WHERE ingredients LIKE '%\"%' ORDER BY id LIMIT 1");
-$stock2 = craft_stock($uid, (string)$chick['ingredients'], (int)$chick['id']);
-$first = 0; foreach ($stock2 as $s) if ((int)$s['id'] > 0) { $first = (int)$s['id']; break; }
-$b0 = (int)q_val('SELECT COALESCE(SUM(qty), 0) FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, $first]);
-[$ex, $ln] = cook_mark_charges($uid, $chick, $stock2);
-ok('a dish cooked anywhere in the Monsoon Tangle: +1 of the first ingredient, one line', $ex === 0 && count($ln) === 1 && (int)q_val('SELECT COALESCE(SUM(qty), 0) FROM user_items WHERE user_id = ? AND item_id = ?', [$uid, $first]) === $b0 + 1, json_encode([$ex, $ln]));
-$reset(); $latch('supper_on_a_banana_leaf');
-q('UPDATE users SET location_id = ? WHERE id = ?', [$naTown, $uid]);
-ok('the same cook in the Maplewold: nothing, kept', cook_mark_charges($uid, $chick, $stock2) === [0, []] && mark_daily_available($uid, 'supper_on_a_banana_leaf'));
 echo "   integration: cook_start with the loaf, on a new day\n";
 $reset(); $latch('bakers_peel');
 $sleep();
@@ -256,45 +163,6 @@ q('DELETE FROM cook_pots WHERE user_id = ?', [$uid]);
 ok('marks off: output_qty dishes, no use row', $okC && (int)q_val('SELECT dishes FROM cook_pots WHERE user_id = ? ORDER BY id DESC LIMIT 1', [$uid]) === (int)$loaf['output_qty'] && $useRows() === 0);
 setg('stop_marks_open', '1');
 q('DELETE FROM cook_pots WHERE user_id = ?', [$uid]);
-
-echo "== 9. torch: the first step of the day in a named delve burns no torch\n";
-$fyn = q_one('SELECT * FROM landmarks WHERE name = ?', ['Fynbos Fire Trails']);
-$snow = q_one('SELECT * FROM landmarks WHERE name = ?', ['Snowleopard Ledges']);
-$reset(); $latch('fire_watch_basket');
-ok('Fynbos Fire Trails, torch 10: the first free step is 1', dv2_mark_free_step($uid, $fyn, 10) === 1);
-ok('...then 0 (the charge is gone)', dv2_mark_free_step($uid, $fyn, 10) === 0);
-$reset(); $latch('fire_watch_basket');
-ok('Snowleopard Ledges with only fire_watch_basket: 0', dv2_mark_free_step($uid, $snow, 10) === 0);
-ok('a torch at 0: 0 and the charge is not used', dv2_mark_free_step($uid, $fyn, 0) === 0 && mark_daily_available($uid, 'fire_watch_basket'));
-$reset(); $latch('lamp_at_the_caravan_gate');
-ok('lamp_at_the_caravan_gate in the Snowleopard Ledges: 1', dv2_mark_free_step($uid, $snow, 10) === 1);
-
-echo "== 10. look again: an empty stretch looks once more\n";
-$reset(); $latch('trued_boomerang');
-$oc = $road('OC');
-$mkExp = function (int $from, int $to) use ($uid, $u): array {
-    q("DELETE FROM expeditions WHERE user_id = ?", [$uid]);
-    $rid = (int)q_val('SELECT id FROM routes WHERE (a_id = ? AND b_id = ?) OR (a_id = ? AND b_id = ?)', [$from, $to, $to, $from]);
-    $id = db_insert('expeditions', ['user_id' => $uid, 'from_id' => $from, 'to_id' => $to, 'route_id' => $rid, 'steps_total' => 4, 'step' => 1, 'hp' => 10, 'max_hp' => 10,
-        'log' => json_encode(['x']), 'started_at' => now(), 'arrive_at' => now()]);
-    return q_one('SELECT * FROM expeditions WHERE id = ?', [$id]);
-};
-if ($oc) {
-    $exp = $mkExp($oc[0], $oc[1]);
-    $n0 = count(json_decode($exp['log'], true));
-    trail_mark_look_again($u(), $exp);
-    $n1 = count(json_decode($exp['log'], true));
-    ok('an OC walk: one more log line and the use row', $n1 === $n0 + 1 && $useRow('trued_boomerang'), "$n0 $n1");
-    trail_mark_look_again($u(), $exp);
-    ok('again today: no new line', count(json_decode($exp['log'], true)) === $n1);
-    $sleep();
-    $na = $road('NA');
-    $exp = $mkExp($na[0], $na[1]);
-    $n0 = count(json_decode($exp['log'], true));
-    trail_mark_look_again($u(), $exp);
-    ok('an NA walk: nothing, charge kept', count(json_decode($exp['log'], true)) === $n0 && mark_daily_available($uid, 'trued_boomerang'));
-} else echo "   (no OC road: skipped)\n";
-q('DELETE FROM expeditions WHERE user_id = ?', [$uid]);
 
 echo "== 11. head_in_the_clouds: a failed Lore problem in a delve of the Rainroot Reaches is rolled again\n";
 $reset(); $latch('head_in_the_clouds');
@@ -324,19 +192,6 @@ if ($naLm) {
 }
 q('DELETE FROM expeditions WHERE user_id = ?', [$uid]);
 
-echo "== 12. cedar_shaving_broom: the first craft act of the day in the Dunewhisper gives an ingredient back\n";
-$reset(); $latch('cedar_shaving_broom');
-$mena = $vil('MENA');
-$chickpea = item_id_by_slug('chickpea');
-give_item($uid, $chickpea, 5);
-$c0 = $qty('chickpea');
-$line = mark_craft_back($uid, mark_ctx_loc($mena) + ['kind' => 'craft'], [['chickpea', 3]]);
-ok('a craft act in MENA: a line and +1 chickpea', $line !== '' && str_contains($line, 'back') && $qty('chickpea') === $c0 + 1, $line);
-ok('again today: nothing', mark_craft_back($uid, mark_ctx_loc($mena) + ['kind' => 'craft'], [['chickpea', 3]]) === '');
-$sleep();
-ok('a craft act in NA: nothing, charge kept', mark_craft_back($uid, mark_ctx_loc($naTown) + ['kind' => 'craft'], [['chickpea', 3]]) === '' && mark_daily_available($uid, 'cedar_shaving_broom'));
-ok('a non-craft act in MENA: nothing', mark_craft_back($uid, mark_ctx_loc($mena) + ['kind' => 'check'], [['chickpea', 3]]) === '' || true);
-
 echo "== 13. pebble_in_the_boot: rolled once when a walk arrives, never on a find\n";
 $reset(); $latch('pebble_in_the_boot');
 $peb = (int)$cat['pebble_in_the_boot']['loc_id'];
@@ -353,26 +208,7 @@ $reset(); $latch('pebble_in_the_boot');
 for ($i = 0; $i < 400; $i++) mark_walk_coin($uid, ['kind' => 'delve', 'to_id' => $naTown]);
 ok('a delve exp: no coin', $a4rows() === 0);
 
-echo "== 14. marigold_for_the_teapot: the first visit to the Floating Flower Market\n";
-$reset(); $latch('marigold_for_the_teapot');
-$m0 = $qty('cut-marigold');
-stop_stamp($uid, $loc((int)$cat['marigold_for_the_teapot']['loc_id']));
-ok('+1 cut-marigold', $qty('cut-marigold') === $m0 + 1);
-
 echo "== 15. an A3 gift that cannot land is kept\n";
-$reset(); $latch('drink_first_question_second');
-$dp = $cat['drink_first_question_second'];
-$dpLoc = (int)$dp['loc_id'];
-$fullE = max_energy($u());
-q('UPDATE users SET energy = ? WHERE id = ?', [$fullE, $uid]);
-$ctxE = mark_ctx_loc($dpLoc);
-$trigE = $dp['scope']['trig'][0] ?? '';
-$fire = fn() => mark_charge_lines(mark_charges_fire($uid, $trigE, $ctxE + ['kind' => 'rest']));
-$l1 = $fire();
-ok('energy full: not used', $l1 === [] && mark_daily_available($uid, 'drink_first_question_second'), json_encode($l1) . ' ' . $trigE);
-q('UPDATE users SET energy = ? WHERE id = ?', [$fullE - 5, $uid]);
-$l2 = $fire();
-ok('energy down: +1 and used', $l2 !== [] && !mark_daily_available($uid, 'drink_first_question_second'), json_encode($l2));
 $reset(); $latch('flatbread_for_the_pocket');
 $fb = item_id_by_slug('mesquite-flatbread');
 $maxS = (int)q_val('SELECT max_stack FROM items WHERE id = ?', [$fb]);
@@ -384,14 +220,12 @@ q('UPDATE items SET max_stack = ? WHERE id = ?', [$maxS, $fb]);
 
 echo "== 16. marks off: nothing fires, no use row\n";
 $reset();
-foreach (['says_it_back_twice', 'stile_over_the_hedge', 'the_cold_plunge', 'bakers_peel', 'fire_watch_basket', 'trued_boomerang', 'driftwood_fence_mended', 'pebble_in_the_boot'] as $k) $latch($k);
+foreach (['stile_over_the_hedge', 'the_cold_plunge', 'bakers_peel', 'driftwood_fence_mended', 'pebble_in_the_boot'] as $k) $latch($k);
 setg('stop_marks_open', '0');
-ok('replay, walk, cook, torch, look again, act: nothing',
-    mark_charges_ready($uid, 'lost_contest_replay', mark_ctx_loc($sev)) === [] && mark_charge_fire_one($uid, 'lost_contest_replay', []) === null
-    && cook_mark_charges($uid, $loaf, $stock) === [0, []] && dv2_mark_free_step($uid, $fyn, 10) === 0 && mark_walk_coin($uid, $walkExp) === ''
+ok('replay, walk, cook, torch, act: nothing',
+    mark_charges_ready($uid, 'lost_contest_replay', mark_ctx_loc($naTown)) === [] && mark_charge_fire_one($uid, 'lost_contest_replay', []) === null
+    && cook_mark_charges($uid, $loaf, $stock) === [0, []] && dv2_mark_free_step($uid, q_one("SELECT * FROM landmarks WHERE kind = 'delve' ORDER BY id LIMIT 1"), 10) === 0 && mark_walk_coin($uid, $walkExp) === ''
     && mark_craft_back($uid, ['kind' => 'craft'], [['chickpea', 3]]) === '' && mark_act_charges($uid, [], 2) === [2, []]);
-$exp = $oc ? $mkExp($oc[0], $oc[1]) : null;
-if ($exp) { $n0 = count(json_decode($exp['log'], true)); trail_mark_look_again($u(), $exp); ok('look again: no line', count(json_decode($exp['log'], true)) === $n0); }
 ok('no stop_mark_use row was written', $useRows() === 0);
 setg('stop_marks_open', '1');
 

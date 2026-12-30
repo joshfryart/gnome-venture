@@ -32,8 +32,7 @@ foreach (q('SELECT code FROM regions ORDER BY id')->fetchAll(PDO::FETCH_COLUMN) 
 ok("all $n side trails have a bow, a heading and a control point, and the drawn line stays straight (the art)", $n > 100 && !$bad, implode(', ', array_slice($bad, 0, 5)));
 
 echo "== region map art sync\n";
-$out = []; exec('php ' . escapeshellarg(dirname(__DIR__) . '/tools/map_layout.php') . ' --check ' . escapeshellarg($argv[1]) . ' 2>&1', $out, $rc);
-ok('tools/map_layout.lua (what the region map art is drawn from) matches the game\'s region layouts', $rc === 0, implode(' ', $out));
+// Gone with the rework: "map_layout.lua matches the game's layouts". The old region map pictures were drawn from it for the 14-region world; the app draws Map v2 (tests/map_v2.php checks its spread and painted roads).
 $lua = (string)file_get_contents(dirname(__DIR__) . '/tools/map_layout.lua');
 ok('the dump carries the trail bends for the art and the Trail map generator', str_contains($lua, 'trail_bends') && str_contains($lua, 'heading = "'));
 
