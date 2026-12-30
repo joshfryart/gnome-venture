@@ -7,7 +7,7 @@
 #   {place} {region} {town} {next} {great}: names
 
 # The services, by the Build of their village
-service:shelf | build | shop | shelf | {place} has a seed shelf again: every seed you know, and a counter that buys your crops. | a seed shelf here
+service:shelf | build | shop | shelf | {place} has a seed shelf again: every seed you have opened that grows in {region}, and a counter that buys your crops. | a seed shelf here
 service:mill | build | shop | mill | The mill at {place} turns again: flour, bread and porridge can be made, and it buys your crops. | the mill: grain recipes, flour, a counter
 service:inn | build | travel | inn | The inn at {place} is open: a bed, a lit hearth, and a cart to {town}. | the inn: a bed, a hearth, a cart to town
 service:road | build | road | road | The roads of {region} are mended for good: no toll, no fare, dry feet. | safe roads: no toll, no fare, dry feet

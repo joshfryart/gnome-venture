@@ -179,6 +179,8 @@ foreach (R5 as $i => $code) {
     ok('every crop and flower of the region is on the shelf', !$left, implode(', ', $left));
     $shut = array_filter(['shelf', 'mill', 'inn', 'workshop', 'road', 'tailor', 'haven', 'backroom', 'market'], fn($k) => !place_open($uid, $k, $code));
     ok('every service is open', !$shut, implode(', ', $shut));
+    $shelf = seed_ladder_shop_ctx((int)q_val('SELECT id FROM shops WHERE slug = ?', [place_shop_slug('shelf', $code)]));
+    ok('its seed shelf keeps back what is still to come, as Twigg does', ($shelf['kind'] ?? '') === 'town');
     foreach (['shelf', 'mill', 'haven', 'tailor'] as $s) {
         $shop = q_one('SELECT s.*, l.slug AS at FROM shops s JOIN locations l ON l.id = s.location_id WHERE s.slug = ?', [place_shop_slug($s, $code)]);
         ok("the $s has a counter in its place, people for it, and goods", $shop && (int)$shop['open'] === 1 && $shop['at'] === place_service_slug($s, $code)

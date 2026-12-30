@@ -29,8 +29,6 @@ const SEED_LADDER_HUB_AREA = 'NA';    // "the Maplewold" of the hub's road ways
 const SEED_LADDER_WREN = [
     'hub' => 'Fourteen jars. It was a hundred once. Grow what’s here and Twigg will find the rest.',
     'town' => 'I asked them to keep five things back for you. They’re what this place needs first.',
-    'hub5' => 'Twelve jars. It was a hundred once. Grow what’s here and Twigg will find the rest.',
-    'town5' => 'I asked them to keep a few things back for you. They’re what this place needs first.',
     'full' => 'Every hook has a packet on it again. That was you.',
 ];
 
@@ -128,14 +126,14 @@ function seed_ladder_start_slugs(): array
     return $out;
 }
 
-/** A shop as the ladder sees it: kind 'hub' (Twigg's), 'town' (a region town's seed shop) or '' (not in the ladder). Cached. */
+/** A shop as the ladder sees it: kind 'hub' (Twigg's), 'town' (a region town's seed shop; in the rework a village's seed shelf too) or '' (not in the ladder). Cached. */
 function seed_ladder_shop_ctx(int $shopId): ?array
 {
     $c = &seed_ladder_cache();
     if (!array_key_exists('shop' . $shopId, $c)) {
         $s = q_one('SELECT s.id, s.name, s.shop_type, l.id AS loc_id, l.name AS loc_name, l.kind AS loc_kind, l.region_id, r.code, r.gnomish_name
                     FROM shops s LEFT JOIN locations l ON l.id = s.location_id LEFT JOIN regions r ON r.id = l.region_id WHERE s.id = ?', [$shopId]) ?: null;
-        if ($s) $s['kind'] = ($s['shop_type'] ?? '') !== 'seeds' ? '' : (($s['loc_kind'] ?? '') === 'hub' ? 'hub' : (($s['loc_kind'] ?? '') === 'market' && (int)$s['region_id'] > 0 ? 'town' : ''));
+        if ($s) $s['kind'] = ($s['shop_type'] ?? '') !== 'seeds' ? '' : (($s['loc_kind'] ?? '') === 'hub' ? 'hub' : ((in_array($s['loc_kind'] ?? '', rw_on() ? ['market', 'village'] : ['market'], true) && (int)$s['region_id'] > 0) ? 'town' : ''));
         $c['shop' . $shopId] = $s;
     }
     return $c['shop' . $shopId];
@@ -653,7 +651,7 @@ function seed_ladder_wren_html(array $u, int $shopId): string
     $ctx = seed_ladder_shop_ctx($shopId);
     if (!seed_ladder_on() || rw_on() || !$ctx || $ctx['kind'] === '' || ($u['role'] ?? '') === 'admin') return '';
     foreach (SEED_LADDER_GATES[$ctx['kind']] as $g) if (isset(seed_ladder_latched((int)$u['id'])[$shopId][$g])) return '';
-    return '<p class="sl-wren">✉️ <b>Wren:</b> “' . e((rw_on() ? SEED_LADDER_WREN[$ctx['kind'] . '5'] ?? null : null) ?? SEED_LADDER_WREN[$ctx['kind']]) . '”</p>';
+    return '<p class="sl-wren">✉️ <b>Wren:</b> “' . e(SEED_LADDER_WREN[$ctx['kind']]) . '”</p>';
 }
 
 // ---------------------------------------------------------------- the bottom drawer (S4) and the special order (S5)
@@ -723,18 +721,22 @@ function seed_ladder_order(array $u, int $stockId): array
 /** The rework's folded list: the better tools and the seeds still to come in the regions that are open, by what opens them, soonest first (no more than five lines of seeds). */
 function seed_ladder_locked5_html(array $locked): string
 {
-    $by = $tiers = [];
+    $by = $tiers = $soon = [];
     $uid = (int)(current_user()['id'] ?? 0);
     foreach (array_merge(...array_values($locked)) as $r) {
         $item = (int)($r['iid'] ?? $r['item_id']);
         $p = seed_ladder_plants()['item'][$item] ?? null;
         if (!$p && ($tier = seed_ladder_tool_tier($item))) $tiers[$tier][] = $r['name'];
         $home = $p ? (plant5($p['slug'])['home'] ?? 'ALL') : 'ALL';
-        if ($p && ($home === 'ALL' || mend_region_open($uid, $home))) $by[crop5_unlock_line($p['slug'])][] = $p['name'];
+        if (!$p || ($home !== 'ALL' && !mend_region_open($uid, $home))) continue;
+        $line = crop5_unlock_line($p['slug']);
+        $by[$line][] = $p['name'];
+        $soon[$line] = crop5_gate($p['slug'])[1] ?: PHP_INT_MAX;
     }
     if (!$by && !$tiers) return '';
     $h = '<details class="sl-locked"><summary>🔒 Not on the shelf yet (' . array_sum(array_map('count', $by + $tiers)) . ')</summary><ul>';
     ksort($tiers);
+    uksort($by, fn($a, $b) => $soon[$a] <=> $soon[$b]);
     if ($tiers) $h .= '<li><b>Tools of tier ' . array_key_first($tiers) . '</b><br><small class="muted">' . e(place_tool_line((int)array_key_first($tiers))) . '</small></li>';
     foreach (array_slice($by, 0, 5) as $line => $names) $h .= '<li><b>' . e(implode(', ', $names)) . '</b><br><small class="muted">' . e($line) . '</small></li>';
     return $h . (count($by) > 5 ? '<li class="muted">The rest comes with more mending.</li>' : '') . '</ul></details>';

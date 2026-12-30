@@ -286,7 +286,7 @@ function place_show_great(int $uid, string $code): array
     $l = q_one('SELECT * FROM locations WHERE id = ?', [(int)(mend_great_lm($code)['location_id'] ?? 0)]);
     if (!$l || place_known($uid, $l)) return [];
     place_show($uid, $l);
-    return [['way', (string)$l['slug'], $l['name'] . ' is on your map. It is time.']];
+    return [['way', (string)$l['slug'], 'Now on your map: ' . $l['name'] . '. It is time.']];
 }
 
 // ----------------------- Arrival
