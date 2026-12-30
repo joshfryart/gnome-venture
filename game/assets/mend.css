@@ -109,6 +109,23 @@ body.dock-side .heremend .hubscene { display: block; margin: 0; padding: 0; bord
 @keyframes mflick { 0%, 100% { opacity: .85; } 40% { opacity: 1; } 55% { opacity: .7; } }
 .hubsvg .mlit, .mpic .mlit { pointer-events: none; }
 
+/* each region hangs its own flags and lamps in a mended village (its pictures: includes/data/stop_looks.php) */
+/* the maple country: rust, gold and pine */
+.here-NA .mflags path:nth-child(4n+1) { fill: #d9482b; } .here-NA .mflags path:nth-child(4n+2) { fill: #f2c14e; } .here-NA .mflags path:nth-child(4n+3) { fill: #3f8f6b; } .here-NA .mflags path:nth-child(4n+4) { fill: #f2e4c0; }
+.here-NA .mbulb { fill: #ffe08a; } .here-NA [data-dress="mend-light"] stop:nth-child(1) { stop-color: #ffd87a; } .here-NA [data-dress="mend-light"] stop:nth-child(2) { stop-color: #ffb347; } .here-NA [data-dress="mend-light"] stop:nth-child(3) { stop-color: #ff9a2e; }
+/* the moor: heather, slate, wool and moss; paler lamps, rain light */
+.here-NWE .mflags path:nth-child(4n+1) { fill: #a878b8; } .here-NWE .mflags path:nth-child(4n+2) { fill: #f2ead2; } .here-NWE .mflags path:nth-child(4n+3) { fill: #4f8f86; } .here-NWE .mflags path:nth-child(4n+4) { fill: #6c7fae; }
+.here-NWE .mbulb { fill: #fff0b8; } .here-NWE [data-dress="mend-light"] stop:nth-child(1) { stop-color: #ffe9b0; } .here-NWE [data-dress="mend-light"] stop:nth-child(2) { stop-color: #ffcf86; } .here-NWE [data-dress="mend-light"] stop:nth-child(3) { stop-color: #c9a0d8; }
+/* the maize country: paper flags, a warm evening */
+.here-CA .mflags path:nth-child(4n+1) { fill: #f0489a; } .here-CA .mflags path:nth-child(4n+2) { fill: #28b8b0; } .here-CA .mflags path:nth-child(4n+3) { fill: #ffb52e; } .here-CA .mflags path:nth-child(4n+4) { fill: #5a8ee8; }
+.here-CA .mbulb { fill: #ffd05e; } .here-CA [data-dress="mend-light"] stop:nth-child(1) { stop-color: #ffdc7a; } .here-CA [data-dress="mend-light"] stop:nth-child(2) { stop-color: #ff9f4a; } .here-CA [data-dress="mend-light"] stop:nth-child(3) { stop-color: #ff5a6a; }
+/* the islands: sea, coral, sun and lime */
+.here-CB .mflags path:nth-child(4n+1) { fill: #ff6f61; } .here-CB .mflags path:nth-child(4n+2) { fill: #2ec4b6; } .here-CB .mflags path:nth-child(4n+3) { fill: #ffd23f; } .here-CB .mflags path:nth-child(4n+4) { fill: #7ccf5a; }
+.here-CB .mbulb { fill: #fff3a0; } .here-CB [data-dress="mend-light"] stop:nth-child(1) { stop-color: #fff0a0; } .here-CB [data-dress="mend-light"] stop:nth-child(2) { stop-color: #ffc65a; } .here-CB [data-dress="mend-light"] stop:nth-child(3) { stop-color: #ff8f6a; }
+/* the high valleys: woven red, blue, gold and leaf */
+.here-SA .mflags path:nth-child(4n+1) { fill: #d62f45; } .here-SA .mflags path:nth-child(4n+2) { fill: #2f7fc0; } .here-SA .mflags path:nth-child(4n+3) { fill: #f2b632; } .here-SA .mflags path:nth-child(4n+4) { fill: #3f9a58; }
+.here-SA .mbulb { fill: #ffdc80; } .here-SA [data-dress="mend-light"] stop:nth-child(1) { stop-color: #ffd98a; } .here-SA [data-dress="mend-light"] stop:nth-child(2) { stop-color: #ffab52; } .here-SA [data-dress="mend-light"] stop:nth-child(3) { stop-color: #e8674a; }
+
 /* ---- the sheet ---- */
 dialog.mendsheet { outline: 0; -webkit-tap-highlight-color: transparent; border: 0; padding: 0; margin: 0; color: var(--mi); background: var(--mw3); }
 dialog.mendsheet[open] { display: grid; grid-template-columns: minmax(0, 1fr); }

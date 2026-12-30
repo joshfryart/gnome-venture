@@ -67,7 +67,7 @@ function mend_scene(int $uid, array $loc, array $p): array
     $own = mend_own_pic($loc);
     if ($p['kind'] !== 'village' && $own !== '') {
         $box = array_values(MEND_OWN_SPOTS[slugify((string)$loc['name'])])[0];
-        return ['src' => $own, 'cls' => 'mp-own mp-' . $p['kind'] . ' mp-n' . ($p['kind'] === 'great' ? $l['n'] : $l['n'] * 2), 'dress' => $l['n'] >= $p['steps'] ? mend_lights($box, false) : [], 'box' => $box];
+        return ['src' => $own, 'cls' => 'mp-own mp-' . $p['kind'] . ' mp-n' . ($p['kind'] === 'great' ? $l['n'] : $l['n'] * 2) . ' here-' . $p['code'], 'dress' => $l['n'] >= $p['steps'] ? mend_lights($box, false) : [], 'box' => $box];
     }
     $kind = here_kind($loc);
     [$key, $L] = here_layout_find(here_layouts_all(), $kind, (string)($loc['landscape'] ?? ''), (string)$loc['slug'], here_layout_ctx($loc, $kind)) ?: ['generic', []];
@@ -77,7 +77,7 @@ function mend_scene(int $uid, array $loc, array $p): array
     $dress = [];
     if (in_array('stock', $l['keys'], true)) $dress = mend_crates($box, (string)($loc['landscape'] ?? ''));
     if ($home) $dress = array_merge($dress, mend_lights($box, true));
-    return ['src' => 'assets/img/scenes/' . $file, 'cls' => 'sart-' . $l['look'] . ($l['look'] !== 'fixed' && !stop_art_is_twin($file, $l['look']) ? ' mp-filter' : '') . ($home ? ' mp-home' : ''), 'dress' => $dress, 'box' => $box];
+    return ['src' => 'assets/img/scenes/' . $file, 'cls' => 'sart-' . $l['look'] . ($l['look'] !== 'fixed' && !stop_art_is_twin($file, $l['look']) ? ' mp-filter' : '') . ($home ? ' mp-home' : '') . ' here-' . $p['code'], 'dress' => $dress, 'box' => $box];
 }
 
 /** Crates and sacks along the foot of the house. */
