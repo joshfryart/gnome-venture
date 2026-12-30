@@ -1,3 +1,3 @@
 # Wetland family folk rows (2.7.01, claude/sights/family-wetland.md). sight|villager|when|chance|line|rewards
 # The Dragonfly Bend Count finale: Quill Marrowby rates the list at dusk only.
-wetland-the-dragonfly-bend|Quill Marrowby|dp=dusk|100|Quill Marrowby has lit a reed-lamp and is ruling lines in a very small notebook. They read your count aloud, tut at one comma, and rate it with a grunt that is, for Quill, a standing ovation.|fp=2
+wetland-the-dragonfly-bend|Quill Marrowby|dp=dusk|100|Quill Marrowby has lit a reed-lamp and is ruling lines in a very small notebook. They read your count aloud, tut at one comma, and give a pleased grunt. From Quill, that is high praise.|fp=2

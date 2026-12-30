@@ -10,13 +10,13 @@ declare(strict_types=1);
 /** What Wren says on the card. A line comes round again after every other one of its kind. */
 const MORNING_WREN = [
     'any' => ['I sharpened the pencil. That’s me done till lunch.', 'Somebody left a pie on my cart. No note. I’ve eaten the evidence.', 'I measured the plank at Mossbottom. It’s a very good plank. I’ll be sorry to see it go.',
-        'A snail overtook me. I was drawing. It was not.', 'I counted eleven chimneys from the hill and eight had smoke. Last month I’d have written that the other way round.', 'You were up before the birds. I asked them. They’re a bit put out.'],
-    'rain' => ['It’s raining on the garden for you. I’d have a biscuit.'],
-    'fog' => ['Fog. I’ve drawn it. It took no time at all.'],
-    'snow' => ['Snow. Two sets of boots going to the mill, one set coming back. I’m told that’s good news.'],
+        'A snail overtook me while I was drawing. It never even looked.', 'I counted eleven chimneys from the hill and eight had smoke. Last month most of them were cold.', 'You were up before the birds. I asked them. They’re a bit put out.'],
+    'rain' => ['It’s raining on the garden for you. Stay in and have a biscuit.'],
+    'fog' => ['Fog today. I drew it, and the page is still blank.'],
+    'snow' => ['Snow. Two sets of boot prints go to the mill and one comes back. Somebody stayed for a visit!'],
     'sun' => ['Sun. Everybody’s put their blankets out at once. It looks like a very soft invasion.'],
     'ripe' => ['Something’s ripe. I could smell it from the road, and I’ve got a cold.'],
-    'home' => ['There was a light in %s until very late. Nobody was working. They were just up.'],
+    'home' => ['There was a light in %s until very late. Nobody was working. They had a lot to catch up on.'],
     'goods' => ['%s asked after you. Well, they asked after %s. But they asked nicely.'],
 ];
 /** What a finished step looks like the morning after. %s = the place. */
@@ -182,7 +182,7 @@ function morning_goal(array $u): array
         if ($s = mend_state($uid, $ids[0])['next']) return morning_goal_step($u, $fresh[$ids[0]], $s);
     }
     foreach ($states as [$loc, $s]) if ($s['next'] && !$s['next']['ready']) return morning_goal_goods($u, $loc, $s['next']);
-    return morning_goal_row('That’s three good goes today', 'The hammer’s hot. Put it down till morning.', [['To the garden', url('garden.php'), null]], morning_scene($uid, array_values($going ?: $places)[0]));
+    return morning_goal_row('Three good goes at the heavy work', 'You’ve worked hard. Put the hammer down till morning.', [['To the garden', url('garden.php'), null]], morning_scene($uid, array_values($going ?: $places)[0]));
 }
 
 /** All five lamps burn and the last supper has not been held: that comes before the odds and ends. */
@@ -210,8 +210,8 @@ function morning_goal_after(array $u): array
         return morning_goal_row($who . '’s wish: ' . $crop, ($left === 1 ? 'After this one' : 'After ' . $left . ' wishes') . ' a gift comes back for your garden.',
             [$a['have'] ? ['Send one with Wren', url('gnome.php'), ['do' => 'mc_ask']] : ['To the garden', url('garden.php'), null]], ['wish' => true] + morning_scene($uid, $home));
     }
-    if ($g = morning_rematch($u)) return morning_goal_row('The ' . $g['name'] . ' wants another game', 'Nothing hangs on it now. ' . ucfirst($g['way']) . '.', [$g['btn']], ['rematch' => true] + morning_scene($uid, $g['loc']));
-    return morning_goal_row('Every place is mended', 'The Hollow can look after itself till tomorrow. So can you.', [['To the garden', url('garden.php'), null]], morning_scene($uid, array_values(mend_places_of(R5[0]))[0]));
+    if ($g = morning_rematch($u)) return morning_goal_row('The ' . $g['name'] . ' wants another game', 'It’s just for fun now. ' . ucfirst($g['way']) . '.', [$g['btn']], ['rematch' => true] + morning_scene($uid, $g['loc']));
+    return morning_goal_row('Every place is mended', 'The Hollow can look after itself till tomorrow. Have a good rest.', [['To the garden', url('garden.php'), null]], morning_scene($uid, array_values(mend_places_of(R5[0]))[0]));
 }
 
 /** Wishes sent since all was mended. */
@@ -315,18 +315,18 @@ function morning_goal_goods(array $u, array $loc, array $s): array
     $title = $loc['name'] . ': ' . lcfirst_plain((string)$s['title']);
     if (!$miss) {
         $short = max(0, (int)$s['petals'] - (int)($s['jar'][0] ?? $u['coins']));
-        return morning_goal_row($title, $short . ' Petals more and it can go ahead. Crops sell well.', [['To the garden', url('garden.php'), null], $way], ['loc' => (int)$loc['id'], 'goods' => 'Petals'] + morning_scene($uid, $loc));
+        return morning_goal_row($title, 'You need ' . $short . ' more Petals before it can go ahead. Crops sell well.', [['To the garden', url('garden.php'), null], $way], ['loc' => (int)$loc['id'], 'goods' => 'Petals'] + morning_scene($uid, $loc));
     }
     [$slug, $qty, $have, $where] = $miss;
     $name = mend_need_name($slug); $n = $qty - $have;
     require_once __DIR__ . '/here_schema.php';
     require_once __DIR__ . '/mend_view.php';
     [$line, $btn] = match (true) {
-        str_starts_with($where, 'grow') => ['It waits for ' . $n . ' ' . $name . '. That is a job for a bed or two.', ($sd = mend_seed_btn($uid, $slug)) ? [$sd[1], $sd[0], null] : ['To the garden', url('garden.php'), null]],
-        str_starts_with($where, 'cook') => ['It waits for something warm to eat. Any hearth will do.', ['Cook', craft_url('cooking'), null]],
-        str_starts_with($where, 'craft') => ['It waits for ' . $n . ' ' . $name . '. You can make it.', ['To the workbench', craft_url(), null]],
-        str_contains($where, 'trail') => ['It waits for ' . $n . ' ' . $name . '. Look on ' . (string)preg_replace('/^an? (uncommon|rare) find of the trail/', 'any trail', $where) . '.', ['Go and gather', url('world.php?tab=gather'), null]],
-        default => ['It waits for ' . $n . ' ' . $name . '. A shop may have it.', ['To the shops', url('world.php?tab=markets'), null]],
+        str_starts_with($where, 'grow') => ['It still needs ' . $n . ' ' . $name . '. Plant a bed or two.', ($sd = mend_seed_btn($uid, $slug)) ? [$sd[1], $sd[0], null] : ['To the garden', url('garden.php'), null]],
+        str_starts_with($where, 'cook') => ['All it needs is something warm to eat. Cook at any hearth.', ['Cook', craft_url('cooking'), null]],
+        str_starts_with($where, 'craft') => ['You need ' . $n . ' ' . $name . ' for this. You can make it yourself.', ['To the workbench', craft_url(), null]],
+        str_contains($where, 'trail') => ['It needs ' . $n . ' ' . $name . '. Have a look on ' . (string)preg_replace('/^an? (uncommon|rare) find of the trail/', 'any trail', $where) . '.', ['Go and gather', url('world.php?tab=gather'), null]],
+        default => ['You’re short of ' . $n . ' ' . $name . '. A shop may have it.', ['To the shops', url('world.php?tab=markets'), null]],
     };
     return morning_goal_row($title, $line, [$btn, $way], ['needs' => $s['needs'], 'loc' => (int)$loc['id'], 'goods' => $name] + morning_scene($uid, $loc));
 }
@@ -343,7 +343,7 @@ function morning_goal_two(array $u, array $a, array $b): ?array
         $btns[] = [MORNING_ASK[$service], $btn[1], $btn[2]];
         $says[] = $loc['name'] . ' has ' . lcfirst_plain(MORNING_ASK[$service]) . '.';
     }
-    return morning_goal_row('Two more places are asking', implode(' ', $says) . ' The other one says it will wait. It’s good at that.', $btns, ['loc' => (int)$a['id'], 'two' => true] + morning_scene($uid, $a));
+    return morning_goal_row('Two more places need your help', implode(' ', $says) . ' The other one is happy to wait for you.', $btns, ['loc' => (int)$a['id'], 'two' => true] + morning_scene($uid, $a));
 }
 
 // ======================= The week =======================
@@ -394,7 +394,7 @@ function morning_ask_post(array $u): array
     require_once __DIR__ . '/friends.php';
     return db_tx(function () use ($u, $uid): array {
         q('UPDATE users SET game_day = game_day WHERE id = ?', [$uid]);   // two taps wait for each other here
-        if (!$a = morning_ask($u)) return [false, 'Wren has gone on with the cart.'];
+        if (!$a = morning_ask($u)) return [false, 'Too late, Wren has already left with the cart.'];
         if (!give_item($uid, (int)$a['item']['id'], -1)) return [false, 'You have no ' . $a['item']['name'] . ' to send.'];
         friend_add($uid, (int)$a['npc']['id'], MORNING_ASK_HEARTS);
         morning_note_add($uid, (int)$u['game_day'], ['asked' => true]);
@@ -427,7 +427,7 @@ function rwh_fight_won__morning(array $value, int $uid = 0, array $creature = []
         if ($u && ($s = morning_sighting($u)) && $s['slug'] === ($creature['slug'] ?? '') && empty(morning_note($uid, (int)$u['game_day'])['seen']) && ($xp = (int)($creature['xp'] ?? 0)) > 0) {
             morning_note_add($uid, (int)$u['game_day'], ['seen' => true]);
             give_xp($uid, $xp, 'sighting');
-            flash('Wren had asked about this one. +' . $xp . ' XP more.');
+            flash('Wren was hoping you’d meet this one. +' . $xp . ' XP more.');
         }
     } catch (Throwable $e) { error_log('morning: ' . $e->getMessage()); }
     return $value;
@@ -465,7 +465,7 @@ function morning_pick_post(array $u, string $w): array
 {
     if (!isset(MORNING_PICKS[$w]) || morning_pick_wait($u) !== 0) return [false, 'The clouds are busy. Ask again another morning.'];
     set_setting('morning_pick', (string)json_encode(['day' => (int)$u['game_day'] + 1, 'w' => $w, 'at' => (int)$u['game_day'], 'on' => false, 'date' => hollow_date_add(gclock_my_date(), 1)]));
-    return [true, 'The clouds have been told. Tomorrow: ' . strtolower((string)hollow_weather_info($w)['label']) . '.'];
+    return [true, 'Done. The clouds know what to bring. Tomorrow: ' . strtolower((string)hollow_weather_info($w)['label']) . '.'];
 }
 
 /** A new day: the picked weather comes, or goes again. */

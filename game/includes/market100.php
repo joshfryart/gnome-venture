@@ -736,7 +736,7 @@ function order_deliver(array $u, int $npcId, string $town): array
     if ($rk > 0) $lines[] = '🧺 Trader rank ' . $rk . ': shops pay ' . ($rk * max(0, mk_int('trade_rank_step_pct', 10))) . '% more';
     if ($o['reward_item']) { give_item($uid, $o['reward_item']['id'], $o['reward_item']['qty']); $lines[] = '🎁 +' . $o['reward_item']['qty'] . ' × ' . $o['reward_item']['name']; }
     db()->commit();
-    prize(npc_icon($npc['species']), $npc['name'] . ' is delighted!', '“' . ['Just what I needed.', 'Oh, lovely work.', 'Now that is quality!'][$o['diff'] - 1] . '”', $lines);
+    prize(npc_icon($npc['species']), $npc['name'] . ' is delighted!', '“' . ['Just what I needed, thank you.', 'Oh, lovely work.', 'Now that is quality!'][$o['diff'] - 1] . '”', $lines);
     return [true, ''];
 }
 

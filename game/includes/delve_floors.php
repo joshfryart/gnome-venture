@@ -72,7 +72,7 @@ const DV_MOOD = [
 const DV_MOOD_INFO = [
     'grotto' => ['🍄', 'Glowcaps', 'Glowcaps light the ground around them: steps next to a glowcap burn no torch.'],
     'mine' => ['🛤️', 'Rails', 'Old cart rails: a step from rail to rail rides the cart and burns no torch.'],
-    'roamer' => ['🐾', 'Prowler', 'A prowler from the lair next door walks its beat. Get next to it and it catches you; slip past for a bonus.'],
+    'roamer' => ['🐾', 'Prowler', 'A prowler from the lair next door is walking about. Get next to it and it catches you; slip past for a bonus.'],
     'flooded' => ['💧', 'Flooded', 'Water lies everywhere down here: wading costs extra.'],
     'plain' => ['⛰️', 'Rough going', 'Only the ground itself fights you here.'],
 ];

@@ -38,7 +38,7 @@ title: The Gnawed Loop
 
 @beaverdam-tunnels/flooded_pool
 tier: small
-rule: A flooded pool with dry ledges. The chest sits on the east ledge, and wading costs extra torch.
+rule: A flooded pool with dry ledges. The chest sits on the east ledge, and wading burns up more of your torch.
 sig: no
 for: fight,treasure
 title: The Flooded Pool
@@ -54,7 +54,7 @@ title: The Flooded Pool
 
 @beaverdam-tunnels/twin_chambers
 tier: small
-rule: Two chambers joined by a gap. The shrine waits in one corner and a trap in the west room.
+rule: Two chambers joined by a gap. The shrine is in one corner. Watch out for the trap in the west room.
 sig: no
 for: fight,puzzle
 title: Twin Chambers
@@ -110,7 +110,7 @@ title: The Lodge
 
 @beaverdam-tunnels/log_jam
 tier: standard
-rule: A jam of gnawed logs: crooked lanes, dead-end branches, and wet logs that cost extra torch.
+rule: A jam of gnawed logs: crooked lanes, dead-end branches, and wet logs that wear your torch down faster.
 sig: no
 for: fight,puzzle
 title: The Log Jam
@@ -130,7 +130,7 @@ title: The Log Jam
 
 @beaverdam-tunnels/key_storehouse
 tier: standard
-rule: The key hides in the west hall, far from the storehouse door. Behind the door: a chest and finds.
+rule: The key hides in the west hall, far from the storehouse door. Behind that door are a chest and other finds.
 sig: no
 for: puzzle,mystery
 title: The Key Storehouse
@@ -150,7 +150,7 @@ title: The Key Storehouse
 
 @beaverdam-tunnels/lumber_store
 tier: large
-rule: The old lumber store: log stacks in two halves, the chest in the east yard, a foe by the north gap.
+rule: The old lumber store, with log stacks in two halves. The chest is in the east yard, and a foe waits by the north gap.
 sig: no
 for: treasure
 title: The Lumber Store
@@ -172,7 +172,7 @@ title: The Lumber Store
 
 @beaverdam-tunnels/guardian_hall
 tier: standard
-rule: The guardian sleeps in the pillared hall, and the chest lies right beside it. Wake it, then loot.
+rule: The guardian sleeps in the pillared hall, right beside the chest. You’ll have to wake it before you can loot.
 sig: no
 for: boss
 title: The Guardian Hall
@@ -504,7 +504,7 @@ title: The Root Hollow
 
 @jaguar-root-caves/vine_cellar
 tier: small
-rule: A cellar of hanging vines. The chest sits behind the glowcap, the drip pool by the way down.
+rule: A cellar of hanging vines. The chest sits behind the glowcap, and the drip pool is by the way down.
 sig: no
 for: treasure,puzzle
 title: The Vine Cellar
@@ -612,7 +612,7 @@ title: The Den Trail
 
 @jaguar-root-caves/root_throne
 tier: standard
-rule: The guardian sleeps on a throne of roots, its chest at its back.
+rule: The guardian sleeps on a throne of roots, with its chest right behind it.
 sig: no
 for: boss
 title: The Root Throne
@@ -798,7 +798,7 @@ title: The Root Tangle
 
 @mangrove-root-maze/mud_flats
 tier: small
-rule: Open mud flats. One find sits in the deep mud, the chest on a root.
+rule: Open mud flats. One find sits in the deep mud, and the chest is up on a root.
 sig: no
 for: treasure,puzzle
 title: The Mud Flats
@@ -1198,7 +1198,7 @@ title: The Echo Tunnels
 
 @sea-cave-smugglers-run/smugglers_vault
 tier: standard
-rule: The smugglers' vault. Its guardian never left.
+rule: The smugglers' vault. Its guardian is still down here.
 sig: no
 for: boss
 title: The Smugglers' Vault
@@ -2116,7 +2116,7 @@ title: The Old Siding
 
 @hollow-peak/tool_store
 tier: small
-rule: A locked tool store off a wet cut. The key lies in the rubble by the way in.
+rule: A locked tool store beside a wet tunnel. The key lies in the rubble by the way in.
 sig: no
 for: mystery,puzzle
 title: The Tool Store
@@ -2148,7 +2148,7 @@ title: The Roof Pillars
 
 @hollow-peak/fallen_ladder
 tier: small
-rule: The ladders gave up here. Climb the rubble for the chest; the way down is past the lower seam.
+rule: The ladders have fallen down here. Climb the rubble for the chest; the way down is past the lower seam.
 sig: no
 for: treasure,puzzle
 title: The Fallen Ladder
@@ -2164,7 +2164,7 @@ title: The Fallen Ladder
 
 @hollow-peak/echo_gallery
 tier: standard
-rule: Two long rail lines round the old weigh room. Every step comes back twice.
+rule: Two long rail lines round the old weigh room. Every step you take echoes twice.
 sig: yes
 for: fight,treasure
 title: The Echo Gallery
@@ -2184,7 +2184,7 @@ title: The Echo Gallery
 
 @hollow-peak/drowned_shaft
 tier: standard
-rule: Rain filled the east shafts. The key to the lake door is in the west ones.
+rule: Rain filled the east shafts. The key to the lake door is in the west shafts.
 sig: no
 for: mystery,puzzle
 title: The Drowned Shaft

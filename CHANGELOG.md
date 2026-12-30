@@ -19,6 +19,7 @@ The rework ("Gnome Mend"), asked for by Josh on 2026-12-29. It runs behind the s
 - **Wren's name page says Josh's own words** (Josh, build 10), and a name can have 25 letters (was 24), so the name Wren offers fits. The page is tighter on a phone held sideways: nothing to scroll.
 - **Three village errands could not be finished** (build 10): The Conker Final, Ash for the Beds and One Runner have a step in another village, and its button was not shown there. It is now, and the errand list says where to go. The miller waits at Windburrow, as the step says.
 - **Fourteen more lines in Josh's own words** (Josh, build 11), all in the first hour: Moss on the roof and on Bracken, two ways to clear the rubble, the jam jar, Bracken's hatchet and chair, Wren's Long Table and six of Wren's planks.
+- **The rest of the text in Josh's style** (Josh, build 12): 1,320 lines of speech, scenes, letters, trail events, jobs, quests and almanac. Bracken's planks are trees everywhere in that scene, and the lit seeds are called seeds. Text already stored in a saved game is brought over once at start (`includes/voice_saves.php`).
 - Found late and fixed: the guard against double taps also ate taps on the words beside tick boxes.
 
 ## 3.0.10 (2026-12-22)

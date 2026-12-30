@@ -1275,7 +1275,7 @@ function ensure_yards(): void
         }
         $meadow = (int)q_val("SELECT id FROM locations WHERE slug = 'whispering-meadow'") ?: $hub;
         $burrows = (int)q_val("SELECT id FROM locations WHERE slug = 'rootling-burrows'") ?: $hub;
-        $staff = [['Bramble Thornwick', 'Hedgehog', 'Fussy', 'Clips every hedge in the Hollow by eye. Has opinions about edging.'],
+        $staff = [['Bramble Thornwick', 'Hedgehog', 'Fussy', 'Clips every hedge in the Hollow by eye. Loves a neat edge.'],
             ['Clementine Moss', 'Snail', 'Patient', 'Lays paths one flagstone at a time. They are always perfectly level.'],
             ['Gloam', 'Bat', 'Quiet', 'Works nights, hanging lanterns. Says a garden is best seen by firefly light.']];
         foreach ($staff as $k => [$name, $species, $pers, $bio]) {

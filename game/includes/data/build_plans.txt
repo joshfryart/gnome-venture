@@ -17,7 +17,7 @@ P|Market of a Thousand Chilies|2|gather|Fill the spice sacks|item:chili-pepper:6
 P|Market of a Thousand Chilies|3|feed|Feed the stallholders|item:hot-cocoa:3,item:cornbread:3|A market runs on cocoa and cornbread. Hungry stallholders will not haggle.
 P|Market of a Thousand Chilies|4|light|Hang the lantern strings|item:beeswax:2,coins:265|Dusk is the best hour for a market, if there is something to see by.
 P|The Stepped Seed Temple|1|clear|Clear the terraces|days:3:3|Roots and vines have crept over every step. Take one terrace per day and the old gnome stones show through.
-P|The Stepped Seed Temple|2|haul|Reset the steps|item:building-stone:9|Whole steps have slid down the hill. Dressed stone, set back where they belong.
+P|The Stepped Seed Temple|2|haul|Reset the steps|item:building-stone:9|Whole steps have slid down the hill. We need dressed stone to set them back where they belong.
 P|The Stepped Seed Temple|3|gather|Colour the carvings|item:red-ochre:3,item:laterite-clay:3|The riddles carved in the stone were once painted red. The keeper wants the old colours back.
 P|The Stepped Seed Temple|4|feed|A feast for the keepers|meal:4|The temple keepers have not had a proper meal since the roof fell in. Four home-cooked ones, they say, would be a feast.
 P|Cenote of Echoes|1|gather|Rig the descent|item:rope:4,item:coir-fibre:4|You cannot dive what you cannot climb down to. Strong rope and woven coir, and a good knot.
@@ -36,7 +36,7 @@ P|Driftwood Tavern|4|light|Hang the glass lanterns|item:beeswax:2,coins:285|Soft
 P|Sunken Gnome Galleon|1|gather|Scrape the barnacles|item:spiral-shell:5,item:sea-salt:5|Crusty with barnacles and coral. Scrape, scour, and bring the shells for the diving bell’s weights.
 P|Sunken Gnome Galleon|2|haul|Raise a new mast|item:timber-plank:7,item:rope:5|The old mast is long gone. A new one gives the divers something to tie to.
 P|Sunken Gnome Galleon|3|clear|Dive and clear the hold|days:3:3|Sand, silt and a very surprised crab. Clear the hold one bucket at a time.
-P|Sunken Gnome Galleon|4|gather|Salvage the seed chests|fine:2|Treasure that was meant for a garden. Bring something fine to trade for the lock-keeper’s blessing.
+P|Sunken Gnome Galleon|4|gather|Salvage the seed chests|fine:2|The treasure is seeds, meant for a garden. Bring something fine to trade for the lock-keeper’s blessing.
 P|The Singing Waterfall|1|clear|Clear the climbing path|days:2:3|The path behind the falls is slick with moss. Cut it back, a bit each day.
 P|The Singing Waterfall|2|haul|Fix the steps|item:rope:5,item:building-stone:5|Stone steps and a rope rail, so a gnome can climb behind the falls without a bath.
 P|The Singing Waterfall|3|gather|Plant the ledges|item:fiddleheads:5,item:bromeliad-seeds:2|Ferns and bromeliads on every ledge. The rare flowers follow where the green goes.
@@ -60,9 +60,9 @@ P|Thousand Rings Stump|2|haul|Prop the crumbling edge|item:oak-log:4,item:rope:3
 P|Thousand Rings Stump|3|gather|Collect the lore seeds|item:acorn-cap:6,item:hazelnut:4|Squirrels buried old seeds in every crack. The stump keeper wants them back before the squirrels remember.
 P|Thousand Rings Stump|4|feed|Tea for the ring-readers|item:apple-crumble:3,item:hot-cocoa:2|Reading rings is slow work. Crumble and cocoa make the centuries go by faster.
 P|Lighthouse of the Lost Lantern|1|gather|Find the lost lantern parts|item:spiral-shell:5,item:driftwood:4|The keeper dropped his lantern in a storm, and a tide of small odd things carried the pieces off. Shells and driftwood will do for the frame. Check the beach.
-P|Lighthouse of the Lost Lantern|2|haul|Patch the tower stairs|item:building-stone:6,item:timber-plank:4|Eighty-one steps, nine of them missing. The keeper has been hopping.
+P|Lighthouse of the Lost Lantern|2|haul|Patch the tower stairs|item:building-stone:6,item:timber-plank:4|Eighty-one steps, and nine are missing. The keeper has been hopping over the gaps.
 P|Lighthouse of the Lost Lantern|3|clear|Scrub the salt crust|days:2:3|Years of sea spray have frosted every window white. A gnome with a brush and a bad attitude can fix that.
-P|Lighthouse of the Lost Lantern|4|light|Relight the great lamp|item:pine-resin:4,item:tin-lantern:2|The keeper holds the taper and does not dare. Hand him the resin and look away, he is going to cry.
+P|Lighthouse of the Lost Lantern|4|light|Relight the great lamp|item:pine-resin:4,item:tin-lantern:2|The keeper is holding the taper but doesn’t dare light the lamp. Hand him the resin and look away, he is going to cry.
 P|Beaverdam Tunnels|1|clear|Bail the flooded passage|days:3:3|The tunnels are mostly water and partly beaver opinion. Bail until you can see the floor.
 P|Beaverdam Tunnels|2|gather|Rescue the lost lodge tools|item:river-clay:5,item:birch-log:3|The beavers keep their best stuff in the deepest lodge. They will trade it if you fetch the soggy bits.
 P|Beaverdam Tunnels|3|haul|Brace the sagging tunnels|item:pine-log:5,item:rope:3|A tunnel ceiling sags like a tired hammock. Logs and rope, and do not tell the beavers it was their fault.
@@ -76,7 +76,7 @@ P|Gaucho Gnome Ranch|1|haul|Mend the corral|item:timber-plank:6,item:rope:4|The 
 P|Gaucho Gnome Ranch|2|feed|Asado for the riders|item:stuffed-peppers-goat:4,item:herb-flatbread:4|Riders eat loudly and expect to be fed on time. Fire the grill, fire the flatbread.
 P|Gaucho Gnome Ranch|3|gather|Gather the tea harvest|item:tea:6,item:mint:4|The cups sit empty by the door. Tea does not pick itself, although it has tried.
 P|Gaucho Gnome Ranch|4|light|Hang the fireside lanterns|item:tin-lantern:2,coins:255|Stars are free but the fire needs company. Lanterns along the porch make guests stay.
-P|The Sky City Ruins|1|clear|Clear the cloud-stairs|days:4:3|The old stairs vanish into the mist and also into vines. Cut back the green so the climbers can find their feet.
+P|The Sky City Ruins|1|clear|Clear the cloud-stairs|days:4:3|The old stairs are lost in the mist and the vines. Cut back the green so the climbers can find their feet.
 P|The Sky City Ruins|2|haul|Reset the fallen walls|item:building-stone:15,item:rope:5|Whole walls have tumbled down the mountain. Haul them back up, one grumbling stone at a time.
 P|The Sky City Ruins|3|gather|Collect the cloud-garden seeds|item:quinoa:6,item:potato:5|The city once grew its own supper on its own rooftops. Seeds are the first step to dinner.
 P|The Sky City Ruins|4|light|Relight the sun-temple lamps|item:pine-resin:5,item:tin-lantern:4|The old gnomes lit these lamps to say hello to the sun. Say hello back.
@@ -99,7 +99,7 @@ P|Thatchtop Tearoom|3|light|Light the window candles|item:beeswax-candles:2,item
 P|Thatchtop Tearoom|4|feed|Pancakes and jam for opening day|item:pancakes:3,item:raspberry-jam:3|Opening day means jam, cream and polite queueing. Mind the jam.
 P|The Standing Stones|1|clear|Clear the heather|days:3:3|Heather has wrapped every stone like a scarf. Peel it back and let the old stones breathe.
 P|The Standing Stones|2|haul|Right the fallen stones|item:building-stone:9,item:rope:5|One stone has lain down for a nap and refuses to get up. Rope and muscle will persuade it.
-P|The Standing Stones|3|light|Light the solstice fires|item:birch-log:4,item:pine-resin:3|The stones were set to catch the midwinter sun. Fires remind the sun where to look.
+P|The Standing Stones|3|light|Light the solstice fires|item:birch-log:4,item:pine-resin:3|The stones were set to catch the midwinter sun. Light the fires to help it find them again.
 P|The Standing Stones|4|gather|Gather the old offerings|item:meadowsweet:3,item:cottongrass:5|Every stone has a little hollow for gifts. Fill them with something pretty and not too sticky.
 P|Fairy-ring Clearing|1|gather|Collect the ring mushrooms|item:morel:5,item:chanterelle:5|The ring grows by dew and by being politely asked. Gather gently and leave the biggest ones.
 P|Fairy-ring Clearing|2|clear|Tidy the ring floor|days:2:3|Fallen leaves have marched into the ring. Sweep them out before the fairies arrive and have opinions.

@@ -980,7 +980,7 @@ function trail5_card_html(array $u, array $exp, array $sc, array $log): string
             . $row('trail_camp', '💤', 'Take a nap', gclock_nap_full($u) ? 'No more naps today' : '+' . gclock_nap_pct($u) . '% energy', $rest('nap'), gclock_nap_full($u) ? 'disabled' : '') . '</div>';
     }
     $cap = trim((string)($sc['map']['art']['caption'] ?? ''));
-    return trail5_news_html($log) ?: '<p class="tr5-look">' . e($cap !== '' ? $cap : 'A quiet stretch. Something rustles, then thinks better of it.') . '</p>';
+    return trail5_news_html($log) ?: '<p class="tr5-look">' . e($cap !== '' ? $cap : 'A quiet stretch. Something rustles in the grass, then goes still.') . '</p>';
 }
 
 /** The last thing that happened on this walk as a small card, or '' when it was only a line of weather and scenery. */

@@ -175,14 +175,14 @@ return array (
     0 => 'creature:boss-lm-ca-4-lair-smokecap-caldera',
     1 => 'Guardian of Smokecap Caldera',
     2 => 'The legendary keeper of Smokecap Caldera. Boss lair. A fire salamander sleeps in the crater.',
-    3 => 'The legendary keeper of Smokecap Caldera: a fire salamander asleep in the crater, and far better left that way.',
+    3 => 'The legendary keeper of Smokecap Caldera: a fire salamander asleep in the crater. It’s best not to wake it.',
   ),
   25 => 
   array (
     0 => 'creature:boss-lm-nwe-4-lair-barrow-of-the-frost-toad',
     1 => 'Frost Toad',
     2 => 'The legendary keeper of Barrow of the Frost Toad. Boss lair. A great cold toad in an old mound.',
-    3 => 'The legendary keeper of the Barrow of the Frost Toad: a great cold toad in an old mound, who has not been warm in living memory.',
+    3 => 'The legendary keeper of the Barrow of the Frost Toad: a great cold toad in an old mound, who has not been warm for as long as anybody can remember.',
   ),
   26 => 
   array (
@@ -1527,28 +1527,28 @@ You can hold one of each at a time. Don’t like the offers? Re-roll the daily a
     0 => 'sight:end-haven-1-wetland',
     1 => 'Haven path, wetland',
     2 => 'A smell of something warm drifts down the path from the place ahead.',
-    3 => 'The path meets the water here, and the boats going by look like the waving sort.',
+    3 => 'The path meets the water here, and the folk on the boats going by look ready to wave hello.',
   ),
   213 => 
   array (
     0 => 'sight:end-haven-2-grassland',
     1 => 'Haven sign, grassland',
     2 => 'A little sign, hand-painted: \'Rest Here\'.',
-    3 => 'A little hand-painted sign says \'Rest Here\'. The back of it has rather more to say.',
+    3 => 'A little hand-painted sign says \'Rest Here\'. There is more written on the back.',
   ),
   214 => 
   array (
     0 => 'sight:end-haven-2-coast',
     1 => 'Haven sign, coastal',
     2 => 'A little sign, hand-painted: \'Rest Here\'.',
-    3 => 'A little hand-painted sign says \'Rest Here\'. The sea wind has pushed it over to say so sideways.',
+    3 => 'A little hand-painted sign says \'Rest Here\'. The sea wind has knocked it over on its side.',
   ),
   215 => 
   array (
     0 => 'sight:end-haven-2-island',
     1 => 'Haven sign, island',
     2 => 'A little sign, hand-painted: \'Rest Here\'.',
-    3 => 'A little hand-painted sign says \'Rest Here\', and a conch waits beside it for anyone who would like to be expected.',
+    3 => 'A little hand-painted sign says \'Rest Here\', with a conch beside it to blow, so the tavern knows you are coming.',
   ),
   216 => 
   array (
@@ -1597,28 +1597,28 @@ You can hold one of each at a time. Don’t like the offers? Re-roll the daily a
     0 => 'sight:end-wonder-1-rainforest',
     1 => 'Wonder gates, rainforest',
     2 => 'Something wonderful is close. You can feel it in your shoes.',
-    3 => 'The gate ahead is covered in old carvings, the sort that come up nicely in a rubbing.',
+    3 => 'The gate ahead is covered in old carvings, just right for making a rubbing.',
   ),
   223 => 
   array (
     0 => 'sight:end-wonder-1-wetland',
     1 => 'Wonder gates, wetland',
     2 => 'Something wonderful is close. You can feel it in your shoes.',
-    3 => 'By the gate ahead, the done thing seems to be standing very still on one leg.',
+    3 => 'By the gate ahead, everybody seems to be standing very still on one leg.',
   ),
   224 => 
   array (
     0 => 'sight:end-wonder-2-coast',
     1 => 'Wonder hush, coastal',
     2 => 'The air goes quiet, as if the place ahead were about to speak.',
-    3 => 'The air goes quiet, and the shells along the path look as if they know why.',
+    3 => 'The air goes quiet, and the shells along the path seem to be whispering.',
   ),
   225 => 
   array (
     0 => 'sight:end-wonder-2-desert',
     1 => 'Wonder hush, desert',
     2 => 'The air goes quiet, as if the place ahead were about to speak.',
-    3 => 'The air goes quiet and the warm wind waits, as if it were expecting a question.',
+    3 => 'The air goes quiet and the warm wind drops, as if it were waiting for you to ask it something.',
   ),
   226 => 
   array (
@@ -1653,7 +1653,7 @@ You can hold one of each at a time. Don’t like the offers? Re-roll the daily a
     0 => 'sight:end-wonder-2-rainforest',
     1 => 'Wonder hush, rainforest',
     2 => 'The air goes quiet, as if the place ahead were about to speak.',
-    3 => 'Even the drips go quiet here, as if the place ahead were about to speak. It rewards a good long sit.',
+    3 => 'Even the drips go quiet here, as if the place ahead were about to speak. Sit still a while and you might hear it.',
   ),
   231 => 
   array (
@@ -1667,7 +1667,7 @@ You can hold one of each at a time. Don’t like the offers? Re-roll the daily a
     0 => 'sight:end-delve-1-coast',
     1 => 'Mine mouth, coastal',
     2 => 'The mouth of the place ahead breathes cool air and a hint of old echoes.',
-    3 => 'The mouth of the place ahead is wet at the edges, with a tide line on the rock for those who can read one.',
+    3 => 'The mouth of the place ahead is wet at the edges. A tide line on the rock shows how high the sea comes.',
   ),
   233 => 
   array (
@@ -1681,7 +1681,7 @@ You can hold one of each at a time. Don’t like the offers? Re-roll the daily a
     0 => 'sight:end-delve-1-mountain',
     1 => 'Mine mouth, mountain',
     2 => 'The mouth of the place ahead breathes cool air and a hint of old echoes.',
-    3 => 'The way ahead drops off into the dark and a long, patient echo. A pebble would know how far.',
+    3 => 'The way ahead drops off into the dark, with a long, slow echo. Drop a pebble to hear how deep it goes.',
   ),
   235 => 
   array (
@@ -1702,14 +1702,14 @@ You can hold one of each at a time. Don’t like the offers? Re-roll the daily a
     0 => 'sight:end-delve-2-wetland',
     1 => 'Lantern line, wetland',
     2 => 'A line of old lanterns leads to the place ahead. Please bring your own light.',
-    3 => 'A line of old lanterns stops at the water\'s edge. From here on, a light would have to float.',
+    3 => 'A line of old lanterns stops at the water\'s edge. From here on, you would need a light that floats.',
   ),
   238 => 
   array (
     0 => 'sight:end-delve-2-rainforest',
     1 => 'Lantern line, rainforest',
     2 => 'A line of old lanterns leads to the place ahead. Please bring your own light.',
-    3 => 'A line of old lanterns leads to the place ahead, all of them empty. The fireflies nearby have noticed.',
+    3 => 'A line of old lanterns leads to the place ahead, all of them empty. The fireflies nearby are looking them over.',
   ),
   239 => 
   array (
@@ -1744,7 +1744,7 @@ You can hold one of each at a time. Don’t like the offers? Re-roll the daily a
     0 => 'sight:end-lair-1-mountain',
     1 => 'Lair approach, mountain',
     2 => 'The grass goes silent. Something big is thinking about you from the place ahead.',
-    3 => 'The ridge goes silent. Something big is on the other side of it, thinking about you.',
+    3 => 'The ridge goes silent. Something big is on the other side of it, and it knows you’re here.',
   ),
   244 => 
   array (
@@ -1800,14 +1800,14 @@ You can hold one of each at a time. Don’t like the offers? Re-roll the daily a
     0 => 'sight:scarecrow',
     1 => 'The pleased scarecrow',
     2 => 'He looks very pleased with himself.',
-    3 => 'A scarecrow in his best coat, looking very pleased with himself. He would not say no to a buttonhole.',
+    3 => 'A scarecrow in his best coat, looking very pleased with himself. He would love something for his buttonhole.',
   ),
   252 => 
   array (
     0 => 'sight:232-beehive',
     1 => 'The beehive meadow',
     2 => 'A no-visitors sign they can\'t spell.',
-    3 => 'A meadow of beehives, with a no-visitors sign the bees can\'t spell.',
+    3 => 'A meadow of beehives, with a no-visitors sign the bees have spelled wrong.',
   ),
   253 => 
   array (
@@ -1884,7 +1884,7 @@ You can hold one of each at a time. Don’t like the offers? Re-roll the daily a
     0 => 'sight:308-kelpline',
     1 => 'The kelp line',
     2 => 'To be admired and politely not eaten.',
-    3 => 'A long line of kelp laid out by the tide, to be admired and politely not eaten.',
+    3 => 'A long line of kelp laid out by the tide. It’s lovely to look at, but please don’t eat it.',
   ),
   264 => 
   array (
@@ -1926,7 +1926,7 @@ You can hold one of each at a time. Don’t like the offers? Re-roll the daily a
     0 => 'sight:312-ringlog',
     1 => 'The ring log',
     2 => 'Count them. Then lose count. Start again.',
-    3 => 'A cut log with more rings than seems reasonable. Count them. Then lose count. Start again.',
+    3 => 'A cut log with so many rings that everybody loses count. How old do you think it is?',
   ),
   270 => 
   array (
@@ -1954,7 +1954,7 @@ You can hold one of each at a time. Don’t like the offers? Re-roll the daily a
     0 => 'sight:314-shellpile',
     1 => 'The spiral shell pile',
     2 => 'Sorted by someone with very strong feelings about spirals.',
-    3 => 'A pile of shells with every spiral turning the same way. A hermit crab sees to that.',
+    3 => 'A pile of shells with every spiral turning the same way. A hermit crab keeps them that tidy.',
   ),
   274 => 
   array (
@@ -1968,7 +1968,7 @@ You can hold one of each at a time. Don’t like the offers? Re-roll the daily a
     0 => 'sight:314-lanternrocks',
     1 => 'The humming lantern rocks',
     2 => 'Lit by something that sounds like humming.',
-    3 => 'Rocks with a glow about them, lit by something that sounds like humming.',
+    3 => 'Glowing rocks, and they sound as if they’re humming.',
   ),
   276 => 
   array (
@@ -1982,21 +1982,21 @@ You can hold one of each at a time. Don’t like the offers? Re-roll the daily a
     0 => 'sight:315-stream',
     1 => 'The glassy stream',
     2 => 'A stream gone to glass.',
-    3 => 'A stream gone to glass, with the fish carrying on as usual underneath.',
+    3 => 'The stream has frozen clear as glass, and the fish still swim about underneath.',
   ),
   278 => 
   array (
     0 => 'sight:315-bridge',
     1 => 'The sturdy bridge',
     2 => 'Sturdier than it looks.',
-    3 => 'A snow bridge that is sturdier than it looks. It would still rather you checked.',
+    3 => 'A snow bridge that is sturdier than it looks. It’s still a good idea to check first.',
   ),
   279 => 
   array (
     0 => 'sight:315-cairns',
     1 => 'The feather cairns',
     2 => 'Each topped with a feather. Someone has been very patient.',
-    3 => 'Little cairns up the hill, each topped with a feather. Someone has been very patient.',
+    3 => 'Little cairns up the hill, each topped with a feather. It must have taken someone a long time.',
   ),
   280 => 
   array (
@@ -2010,7 +2010,7 @@ You can hold one of each at a time. Don’t like the offers? Re-roll the daily a
     0 => 'sight:forest-the-mossy-stair',
     1 => 'The mossy stair',
     2 => 'Steps of root and moss, worn smooth by many small boots.',
-    3 => 'Steps of root and moss going up through the trees, soft underfoot and always due a sweep.',
+    3 => 'Steps of root and moss going up through the trees, soft underfoot and in need of a sweep.',
   ),
   282 => 
   array (
@@ -2031,7 +2031,7 @@ You can hold one of each at a time. Don’t like the offers? Re-roll the daily a
     0 => 'sight:island-the-shell-bell-tree',
     1 => 'The shell-bell tree',
     2 => 'A tree hung with shells that chime like bells.',
-    3 => 'A tree hung with shells that chime like bells. There is a right one to start with, and the tree knows which.',
+    3 => 'A tree hung with shells that chime like bells. One of them is the right one to start the tune.',
   ),
   285 => 
   array (

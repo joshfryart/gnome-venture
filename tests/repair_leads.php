@@ -50,10 +50,10 @@ foreach ($rows as [$st, $pers, $line]) {
 }
 foreach (LEAD_STATES as $st) ok("state $st has an 'any' line", (bool)array_filter($rows, fn($r) => $r[0] === $st && $r[1] === 'any'));
 ok('{item} only in held, and every held line has it', !array_filter($rows, fn($r) => ($r[0] === 'held') !== str_contains($r[2], '{item}')));
-foreach (['low' => "We sweep round the hole. It’s a tidy hole, as holes go.", 'held' => "We can go on once there’s {item}. I’d fetch it, but I’d have to stop holding this up.",
-          'paid' => "That’ll do it. Stand back. No, further.", 'work' => "Scaffold’s up. First time {place} has had a ladder in years.", 'done' => "Mended. I keep looking up at it. Habit."] as $st => $l)
+foreach (['low' => "We sweep round the hole every day. At least it’s a tidy hole.", 'held' => "We can go on once there’s {item}. I’d fetch it, but I’d have to stop holding this up.",
+          'paid' => "That’s everything we need. Stand back. No, further.", 'work' => "Scaffold’s up. First time {place} has had a ladder in years.", 'done' => "It’s mended. I keep looking up at it, just to be sure."] as $st => $l)
     ok("spec line for $st is there", (bool)array_filter($rows, fn($r) => $r[0] === $st && $r[1] === 'any' && $r[2] === $l));
-ok('spec Grumpy held and Proud done lines', (bool)array_filter($rows, fn($r) => $r[0] === 'held' && $r[1] === 'Grumpy' && $r[2] === '{item}. Not much to ask. I asked anyway.')
+ok('spec Grumpy held and Proud done lines', (bool)array_filter($rows, fn($r) => $r[0] === 'held' && $r[1] === 'Grumpy' && $r[2] === '{item}. That’s all I need. Not much to ask, is it?')
     && (bool)array_filter($rows, fn($r) => $r[0] === 'done' && $r[1] === 'Proud' && $r[2] === 'Best roof on the road. Tell them at the next stop.'));
 
 echo "== data/area_leads.txt\n";
@@ -76,7 +76,7 @@ foreach ($L as $k => $line) {
     if ($beat === '5' && preg_match('/\b(' . implode('|', array_map(fn($r) => preg_quote((string)$r, '/'), q('SELECT gnomish_name FROM regions')->fetchAll(PDO::FETCH_COLUMN))) . ')\b/', $line)) ok("$tag: beat 5 names no area", false);
 }
 foreach ($AREAS as $a) for ($b = 1; $b <= 5; $b++) ok("$a has a * beat $b line", isset($L["$a|*|$b"]));
-$B1 = ['NA' => 'The roof went the night of the Quake.', 'NWE' => 'It’s a bridge on one side, that’s the trouble,', 'CA' => 'One granary, no door.', 'CB' => 'The jetty was perfectly straight.', 'SA' => 'Jetty goes halfway. So do the canoes.'];
+$B1 = ['NA' => 'The roof went the night of the Quake.', 'NWE' => 'It’s only half a bridge, that’s the trouble,', 'CA' => 'One granary, no door.', 'CB' => 'The jetty was perfectly straight.', 'SA' => 'The jetty only goes halfway, and so do the canoes.'];
 foreach ($B1 as $a => $l) ok("$a beat 1 is the spec line", str_starts_with($L["$a|*|1"] ?? '', $l));
 foreach (journey_v2_data()['C'] as $p => $c) if ($p !== 'the-long-table') ok("$p has beat 1 and beat 4", isset($L["{$c['area']}|$p|1"], $L["{$c['area']}|$p|4"]));
 foreach ($AREAS as $a) foreach (['town', 'haven'] as $p) ok("$a $p has beat 1 and beat 4", isset($L["$a|$p|1"], $L["$a|$p|4"]));

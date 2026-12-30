@@ -254,7 +254,7 @@ function mend_notes(int $uid, array $p, string $key): array
     if (isset($t['wet'][$key]) && in_array($w = gclock_my_weather($p['code']), MEND_WET, true)) $out[] = ($w === 'fog' ? 'Fog' : 'Rain') . ' today: ' . abs($t['wet'][$key]) . ($t['wet'][$key] > 0 ? ' more' : ' less') . ' energy.';
     if ($key === 'stock' && !empty($t['barter'])) $out[] = $t['line'];
     if ($key === 'clear' && !empty($t['salvage'])) $out[] = $t['line'];
-    if ($key === 'build' && ($pair = mend_pair($p))) $out[] = mend_pair_done($uid, $p) ? $pair['name'] . ' is mended, so the ropes are up: half the Petals.' : 'Mend ' . $pair['name'] . ' first and this costs half the Petals.';
+    if ($key === 'build' && ($pair = mend_pair($p))) $out[] = mend_pair_done($uid, $p) ? $pair['name'] . ' is mended and the ropes are up, so this costs half the Petals.' : 'Mend ' . $pair['name'] . ' first and this costs half the Petals.';
     return $out;
 }
 
@@ -585,8 +585,8 @@ function mend_game(array $u, array $loc, array $p, int $opt): array
     if (str_contains($msg, stop_say((string)$act['line_win'], $loc, null))) {   // stop_do() says how it went in words only
         mend_kind_set($uid, (int)$loc['id'], 'home', MEND_WON);
         $h = mend_home($loc);
-        $r['msgs'][] = 'Word gets round. ' . $h['name'] . ' has heard' . ($h['to'] ? ', in ' . $h['to']['name'] : '') . '. Go and fetch them.';
-    } else $r['msgs'][] = 'Not this time. Try again tomorrow, or bring what they miss.';
+        $r['msgs'][] = 'Word gets round. ' . ($h['to'] ? 'In ' . $h['to']['name'] . ', ' : '') . $h['name'] . ' has heard that you won. Go and fetch them.';
+    } else $r['msgs'][] = 'Not this time. Try again tomorrow, or bring the thing they miss from home.';
     return $r;
 }
 
@@ -618,8 +618,8 @@ function mend_kind_line(array $loc, array $k): string
     $foe = $k['foe']['name'] ?? '';
     $open = $k['state'] === 0;
     return match (true) {
-        $k['kind'] === 'calm' && $open => 'In the way: the ' . $foe . '. One fight, to see them off or charm them.',
-        $k['kind'] === 'calm' && $k['state'] === MEND_LOST => 'The ' . $foe . ' won that one. No matter: there is a way round them.',
+        $k['kind'] === 'calm' && $open => 'The ' . $foe . ' is in the way. Win one fight to see them off or charm them.',
+        $k['kind'] === 'calm' && $k['state'] === MEND_LOST => 'The ' . $foe . ' won that one. Don’t worry, there is a way round them.',
         $k['kind'] === 'calm' => 'The ' . $foe . ' moved on.',
         $k['kind'] === 'barrel' => 'It is flooded. Turn the gutters and let it run off, or wade in and work.',
         $k['kind'] === 'walk' => 'Nothing to bring. Just go and fetch them.',
@@ -702,7 +702,7 @@ function mend_fight(array $u, array $loc, array $p, string $key, array $k): arra
         'started_at' => now(), 'arrive_at' => now()]);
     $exp = (int)q_val("SELECT MAX(id) FROM expeditions WHERE user_id = ? AND status = 'active'", [$uid]);
     stop_prog_set($uid, 0, 'mend:try', (int)$loc['id'], ['key' => $key, 'kind' => 'calm', 'exp' => $exp, 'energy' => (int)$u['energy'], 'hp' => $hp, 'max' => (int)$gc['max_hp']]);
-    return ['go' => 'adventure.php'] + mend_result(['The ' . $foe['name'] . ' won’t budge. Go and have a word.']);
+    return ['go' => 'adventure.php'] + mend_result(['The ' . $foe['name'] . ' won’t budge. Time to charm them or see them off.']);
 }
 
 /** Open the Rain Barrel for a flooded place: any barrel solved from now on counts. */
@@ -758,7 +758,7 @@ function mend_try_settle(int $uid): ?array
     $loc = q_one('SELECT * FROM locations WHERE id = ?', [$lid]); $p = $loc ? mend_place($loc) : null;
     $was = $won && $p ? [mend_pic_svg($uid, $loc, $p), mend_region_pct($uid, $p['code'])] : null;   // how it looked, for the change moment
     if ($won) $r = mend_do(q_one('SELECT * FROM users WHERE id = ?', [$uid]), $lid, $d['key'] === 'clear' ? 'work' : 'bring', $d['key'] === 'clear' ? 0 : 4);
-    else $r = mend_result([$d['key'] === 'clear' ? 'They would not budge, so you go round. The plain work is still there to do.' : 'They would not budge. Bring what is missed at home instead, and there is another way round.']);
+    else $r = mend_result([$d['key'] === 'clear' ? 'They would not budge, so you go round them. You can still do the plain work here.' : 'They would not budge. There is another way round: bring the thing your villager misses from home.']);
     if ($loot !== '') $r['msgs'][] = $loot;
     $text = mend_result_text($r);
     flash($text, $r['ok'] ? 'ok' : 'err');
@@ -1087,7 +1087,7 @@ function mend_build_pay(array $u, array $loc, array $p): string
 function mend_block_check(array $u, string $code, string $key = ''): int
 {
     $uid = (int)$u['id'];
-    if (mend_blocks_left($uid) < 1) throw new UserError('That is all the heavy work a gnome has in a day. Sleep on it.');
+    if (mend_blocks_left($uid) < 1) throw new UserError('That is all the heavy work a gnome can do in one day. Sleep on it.');
     if (gclock_busy_minutes($uid) > 0) throw new UserError('You are still busy with a long job. Sleep, and finish it in the morning.');
     $energy = mend_energy($code, $key);
     $cost = game_energy_cost($u, $energy);
@@ -1202,7 +1202,7 @@ function mend_letter_far(string $code, int $n, string $half): string
 {
     foreach (mend_rows('mend_finds.txt') as $slug => $f) {
         if ($f[1] !== "page:letter-$n-$half" || !($to = mend_place(q_one('SELECT * FROM locations WHERE slug = ?', [$slug]) ?: [])) || $to['code'] === $code) continue;
-        return '📜 The other half is far ' . (rw_tier($to['code']) > rw_tier($code) ? 'south' : 'north') . '.';
+        return '📜 The other half of it is far ' . (rw_tier($to['code']) > rw_tier($code) ? 'south' : 'north') . '.';
     }
     return '';
 }

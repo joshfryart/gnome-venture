@@ -3,5 +3,5 @@
 Sir Barnaby|Scarecrow|Proud|Scarecrow|The lonely scarecrow of the grass roads, very proud of his hat, and of the crows, who like him. He has come to Poppyburrow for a sit-down.|v-na-1-1
 Old Marrowby|Tortoise|Generous|Retired trader|Tobias Trundle's old teacher, who left a note saying "back soon" a very long time ago and is now happily retired on a farm past the grass.|v-ca-1-3
 Pinchwell|Crab|Shy|Pen pal|A crab who lives in a hammock and writes very short, very warm letters to anybody who writes back.|v-cb-1-3
-Keeper Loamwick|Mole|Generous|Lighthouse keeper|A mole who keeps the lighthouse lamp, cannot see it very well himself, and knows exactly where the fish are anyway.|v-nwe-3-2
-Granny Tapewell|Field Mouse|Fussy|Retired seamstress|A grandmother with a tape measure who has kept the daisy ring perfectly round for sixty years, and would like it noticed.|v-nwe-1-1
+Keeper Loamwick|Mole|Generous|Lighthouse keeper|A mole who keeps the lighthouse lamp. He cannot see it very well himself, but he always knows exactly where the fish are.|v-nwe-3-2
+Granny Tapewell|Field Mouse|Fussy|Retired seamstress|A grandmother with a tape measure who has kept the daisy ring perfectly round for sixty years, and would love you to notice.|v-nwe-1-1

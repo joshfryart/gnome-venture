@@ -180,7 +180,7 @@ function journey_torn_html(array $u, int $n): string
 {
     $h = mend_letters((int)$u['id'])[$n];
     journey_read_mark((int)$u['id'], 'half:' . $n . ($h['whole'] ? ':2' : ''));
-    $text = $h['text'] . ($h['whole'] ? '' : "\n\n[i]The other half is still under somebody’s roof.[/i]");
+    $text = $h['text'] . ($h['whole'] ? '' : "\n\n[i]Somebody still has the other half at home.[/i]");
     return journey_sheet_html('<img class="scene" src="' . e(url('assets/img/scenes/banner-NA.png')) . '" alt="">', 'From before the Quake', $h['whole'] ? 'Whole again' : 'Half a letter', journey_reader_pages($text, false), [], [journey_story_url('all'), 'Back to the letters'], false);
 }
 
@@ -210,8 +210,8 @@ function journey_prologue_cards(): array
 {
     return [
         ['town', 'The Big Quake', 'Ages ago something bellowed in the depths, and an earthquake tore through every region. Roofs came down, towns scattered, and every lamp went out.'],
-        ['thread', 'The Long Quiet', 'Under every road runs a glowing thread. That night it snapped. Folk stopped visiting, and got used to eating on their own, which is the worst thing I can say.'],
-        ['trowel', 'A clean page', 'This morning a new gnome woke up in the toadstool, with mud on both knees and a trowel. I have sharpened the pencil, which I admit was hopeful.'],
+        ['thread', 'The Long Quiet', 'Under every road runs a glowing thread. That night it snapped. Folk stopped visiting, and got used to eating on their own, which is the saddest part of all.'],
+        ['trowel', 'A clean page', 'This morning a new gnome woke up in the toadstool, with mud on both knees and a trowel. I have sharpened my pencil, because I feel hopeful again.'],
     ];
 }
 
@@ -285,7 +285,7 @@ function journey_goal(array $u, array $ch, array $task, ?array $p): array
         [$way, $to] = mend_creature_way((int)$u['id'], $c, mend_code((int)$ch['region_id']));
         if ($to) $g['go'] = [url('world.php?go=' . $to), 'Look ' . $way];
     }
-    if ($t['kind'] === 'defeat' && journey_v2_alt($t)) $g['sub'] = $g['do'] ? 'Your dishes would do it too' : 'Or bring ' . journey_goal_alt($ch, $t);
+    if ($t['kind'] === 'defeat' && journey_v2_alt($t)) $g['sub'] = $g['do'] ? 'You can use your dishes for this instead' : 'Or bring ' . journey_goal_alt($ch, $t);
     return $g;
 }
 
@@ -386,7 +386,7 @@ function journey_now_between(array $u): string
     if (!$next) {
         $dark = 0;
         foreach (R5 as $code) foreach (mend_places_of($code) as $id => $loc) if (count(mend_done_map((int)$u['id'], [$id])[$id] ?? []) < mend_place($loc)['steps']) $dark++;
-        return $h . 'All five lamps are lit and everybody has a chair. ' . ($dark ? ($dark === 1 ? 'One place still wants' : $dark . ' places still want') . ' a bit of mending. There is no hurry now.' : 'Every last place is mended. You can put the hammer down.') . '</p>'
+        return $h . 'All five lamps are lit and everybody has a chair. ' . ($dark ? ($dark === 1 ? 'One place still wants' : $dark . ' places still want') . ' a bit of mending. There is no hurry now.' : 'Every last place is mended. You can put the hammer down and have a rest.') . '</p>'
             . '<a class="b5" href="' . e(url('villagers.php?tab=table')) . '">Sit down at the Long Table</a><a class="b5 plain" href="' . e(journey_story_url('out', (int)$ch['id'])) . '">Read the last page again</a></div>';
     }
     return $h . 'The road to ' . e($where) . ' is open. Wren has gone on ahead with the book.</p>'

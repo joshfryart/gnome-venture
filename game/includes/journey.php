@@ -340,7 +340,7 @@ function journey_hand_in(array $u, int $chapterId): array
     if (setting('seals_open') === '1') { require_once __DIR__ . '/seals.php'; region_seal_check($uid, (int)$ch['region_id']); }   // 2.8.85: a stage moves the Repair row of Standing
     $nextSt = journey_status(q_one('SELECT * FROM users WHERE id = ?', [$uid]) ?: $u, $ch);   // v1.0.0: say what comes next
     $tail = $nextSt['complete'] ? ' Everything is built: finish the chapter!' : ($nextSt['next_stage'] ? ' Next: ' . preg_replace('/\s*\(.*\)$/', '', (string)$nextSt['next_stage']['label']) . '.' : '');
-    if ($ch['slug'] === 'the-long-table' && $nextSt['complete']) return [true, 'Five dishes on the table. Everybody shuffles up.'];
+    if ($ch['slug'] === 'the-long-table' && $nextSt['complete']) return [true, 'Five dishes on the table. Everybody shuffles up to make room.'];
     return [true, $ch['project_icon'] . ' ' . preg_replace('/\s*\(.*\)$/', '', (string)$stage['label']) . ': done!' . $tail];
 }
 
@@ -565,7 +565,7 @@ function ensure_guide_price(): void
  */
 const JOURNEY_SPOTS = [
     'maplewold-sugar-shack' => 'na-sugarshack',
-    'maizehollow-granary' => ['ma-granary', '🌽', 'The Granary', 'A round stone granary with a fresh thatched roof, full to the rafters with corn. The mice are furious.',
+    'maizehollow-granary' => ['ma-granary', '🌽', 'The Granary', 'A round stone granary with a fresh thatched roof, full to the rafters with corn. The mice are furious that they can’t get in.',
         ['ma-weigh', 'Help weigh the harvest', 'coins:20-40+xp:6', 100, '', 2, 'You heave sacks onto the big brass scales. The granary-keeper pays you in Petals and roasted corn.', '']],
     'mistmoor-footbridge' => ['mm-footbridge', '🌉', 'The Footbridge', 'A sturdy new footbridge over the peat stream, with a little bench in the middle for watching the mist roll by.',
         ['mm-sticks', 'Race sticks off the bridge', 'rand:forage+xp:5', 60, 'luck', 2, 'Your stick wins by a whisker, and something shiny bobs up after it!', 'Your stick gets stuck in the reeds. Next time.']],

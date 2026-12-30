@@ -72,14 +72,14 @@ const LETTER_SENDERS = ['Tansy', 'Old Hobb', 'Marigold', 'Dunstan', 'Fennel', 'O
 /** In the app: post that went astray when the lamps went out. No dash in front of the name, and the sender lives there. */
 const LETTER_NOTES_SOLO = [
     'I wrote this the week the lamps went out and there was nobody to carry it. If the kettle still works, so do I. Yours, {who}, {place}.',
-    'I owe you a loaf from before the Big Quake. It is not the same loaf. Come anyway. {who}, {place}.',
-    'If you are reading this, the stone held. Good stone. Tell nobody, they will all want one. {who}, {place}.',
-    'It is very quiet in {place}. I have started talking to the beans. The beans have opinions. Write back. {who}.',
-    'I am well, the roof is not. If you see a gnome with a hammer, point this way. {who}, {place}.',
+    'I owe you a loaf from before the Big Quake. It will not be the same loaf, but please come anyway. {who}, {place}.',
+    'If you are reading this, the stone kept my letter safe. Good stone. Tell nobody, or they will all want one. {who}, {place}.',
+    'It is very quiet in {place}. I have started talking to the beans, but I would rather talk to you. Please write back. {who}.',
+    'I am well, but the roof is not. If you see a gnome with a hammer, please send them this way. {who}, {place}.',
     'I lent you a ladder. I would not mention it, but I am writing this from the roof. {who}, {place}.',
-    'The goose has the front bench now. We are in talks. It is a long letter, but the goose ate the middle. {who}, {place}.',
+    'The goose has taken the front bench and will not give it back. This letter was longer, but the goose ate the middle. {who}, {place}.',
     'Forgive the smudges. I was laughing at a frog, and then the frog was laughing at me. {who}, {place}.',
-    'I put the good jam behind the bad jam. If I forget, somebody ought to know. {who}, {place}.',
+    'I put the good jam behind the bad jam. I am telling you in case I forget. {who}, {place}.',
     'This is my third letter about the draught. The first two blew away. {who}, {place}.',
 ];
 

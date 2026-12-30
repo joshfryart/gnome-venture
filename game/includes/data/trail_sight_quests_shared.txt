@@ -7,15 +7,15 @@ B|runaway-kite|grassland-the-wind-combed-meadow|Wind the trailing kite string|-
 B|runaway-kite|mountain-the-wind-notch|Fly a ribbon to catch the tail|we=wind
 B|runaway-kite|coast-the-dune-grass-sweep|Curtsy and find the paper bow|-
 B|runaway-kite|rainforest-the-parrot-perch|Swap the parrot a bright feather for the kite's eye|-|take=bright-feather:1
-B|runaway-kite|island-the-palm-lean|Shin up and free the kite|-
+B|runaway-kite|island-the-palm-lean|Climb up and free the kite|-
 Q|sunday-hat|Sir Barnaby's Sunday Hat|Moss Windlass|🎩|seq|xp=60,item=hatters-thimble:1,item=shiny-trinket:1,c=40,fp=2,fpto=Sir Barnaby:3|Moss cannot bear the lonely scarecrow's tiny hat a moment longer, especially now the crows have borrowed his Sunday one.|Moss stitches every piece back together right there in the field, and Sir Barnaby has never stood so straight.
 B|sunday-hat|grassland-the-lonely-scarecrow|Tip your hat and hear what the crows did|-
 B|sunday-hat|304-owloak|Trade the owl a hen feather for the hatband|dp=night|take=hen-feather:1
-B|sunday-hat|coast-the-rope-and-net-rack|Relieve the gull of the crown|-
-B|sunday-hat|desert-the-cactus-garden|Water the cactus for the feather|-
+B|sunday-hat|coast-the-rope-and-net-rack|Get the crown back from the gull|-
+B|sunday-hat|desert-the-cactus-garden|Water the cactus to get the feather|-
 B|sunday-hat|grassland-the-lonely-scarecrow|Bring the pieces back to Sir Barnaby|-
-Q|bridgewarden|The Bridgewarden's Rounds|Sorrel Rushworth|🌉|seq|xp=70,item=bridgewardens-badge:1,buff=nimble:2:240,c=50,fp=2,title=Bridgewarden|Sorrel has inspected every bridge in the Hollow except the ones he hasn't, and he would like you to do those.|Every bridge stands a little taller now, and so, somehow, does Sorrel. He pins his own badge on you.
-B|bridgewarden|grassland-the-plank-footbridge|Praise the plank footbridge|-
+Q|bridgewarden|The Bridgewarden's Rounds|Sorrel Rushworth|🌉|seq|xp=70,item=bridgewardens-badge:1,buff=nimble:2:240,c=50,fp=2,title=Bridgewarden|Sorrel has inspected every bridge in the Hollow except the ones he hasn't, and he would like you to do those.|Every bridge stands a little taller now, and so does Sorrel. He is so pleased that he pins his own badge on you.
+B|bridgewarden|grassland-the-plank-footbridge|Say something kind to the plank footbridge|-
 B|bridgewarden|forest-the-fallen-log-bridge|Bow back to the wobbly log|-
 B|bridgewarden|wetland-the-boardwalk-gap|Fit a timber plank in the gap|-|take=timber-plank:1
 B|bridgewarden|mountain-the-rope-bridge|Retie the third knot with rope|-|take=rope:1
@@ -32,12 +32,12 @@ B|star-wheel|tundra-the-aurora-rise|Lie back and match the green|dp=night
 B|star-wheel|mountain-the-eagle-s-rest|Find the Thimble from the eagle's rock|dp=night/we=sun,cloud,rain,storm,frost,heat,wind,snow
 B|star-wheel|desert-the-mirage-pool|Find the evening star twice, once in the pool|dp=dusk
 B|star-wheel|coast-the-lighthouse-shadow|Signal the keeper for a lens|dp=night
-Q|picnic-for-everyone|The Picnic for Everyone|Yarrow Mossgrove@v-na-3-1|🧺|seq|xp=70,item=patchwork-picnic-blanket:1,item=garden-honey:2,c=40,fp=3,fpall=10,title=Picnic Host|Yarrow wants the whole town on one blanket, which is a big blanket and a bigger picnic.|Everything is laid out on the knoll, everyone squeezes on, and Yarrow beams like a teapot. The blanket is yours to keep.
+Q|picnic-for-everyone|The Picnic for Everyone|Yarrow Mossgrove@v-na-3-1|🧺|seq|xp=70,item=patchwork-picnic-blanket:1,item=garden-honey:2,c=40,fp=3,fpall=10,title=Picnic Host|Yarrow wants the whole town on one blanket, which is a big blanket and a bigger picnic.|Everything is laid out on the knoll, everyone squeezes on, and Yarrow beams at the lot of you. The blanket is yours to keep.
 B|picnic-for-everyone|grassland-the-picnic-knoll|Spread a cloth to measure the dent|-
 B|picnic-for-everyone|grassland-the-sleepy-windmill|Wind up the mill for picnic flour|-
 B|picnic-for-everyone|forest-the-hollow-oak|Pour tea and borrow six acorn teacups|-
 B|picnic-for-everyone|desert-the-well-and-its-rope|Lower the bucket for well-cold lemonade water|-
-B|picnic-for-everyone|island-the-coconut-grove|Stare down the guiltiest coconut|-
+B|picnic-for-everyone|island-the-coconut-grove|Stare down the coconut that looks guilty|-
 B|picnic-for-everyone|grassland-the-picnic-knoll|Spread it all out, with a bag of flour for the cakes|-|take=flour:1
 Q|hollow-round|Lyra's Hollow Round|Lyra Fiddlewing|🎶|seq|xp=60,item=hollow-round-song-sheet:1,buff=nimble:1:240,c=40,fp=2,page=hollow-round|Lyra is writing a new song and needs five sounds from five very different places.|Lyra plays the Hollow Round from start to finish, and the last note is the cheeky echo you found. She writes you out a copy.
 B|hollow-round|wetland-the-frog-choir|Conduct until the low note returns|-

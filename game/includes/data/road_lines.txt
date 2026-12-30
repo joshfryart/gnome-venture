@@ -8,9 +8,9 @@ dp=dawn|forest|any|Mushrooms steam gently on a stump, as if they had just got ou
 dp=day|forest|any|A fallen branch bridges the path like a green hill. You climb it simply because it is there.
 dp=day|forest|any|Dappled light shifts over the road, and every leaf seems to be waving at you.
 dp=dusk|forest|any|Fireflies wake in the ferns, one slow blink at a time.
-dp=night|forest|any|An owl far above asks its one question again, and nobody answers.
+dp=night|forest|any|An owl far above asks “Who?” again, and nobody answers.
 we=rain|forest|any|Raindrops gather on the leaves overhead, then fall one fat drop at a time. Plip.
-we=fog|forest|any|Fog threads through the trunks, and the path ahead is only a rumour.
+we=fog|forest|any|Fog threads through the trunks, and you can hardly see the path ahead.
 we=wind|forest|any|The canopy sighs and sways, and a flurry of tiny seeds spins down like helicopters.
 we=snow|forest|any|Snow settles on the pine needles and turns every footstep into a whisper.
 we=frost|forest|any|Each fallen leaf wears a crisp white edge, and crunches politely as you pass.
@@ -27,11 +27,11 @@ we=heat|grassland|any|The air shimmers above the dry stalks, and grasshoppers cl
 we=frost|grassland|any|Frost has furred every seed head, and the whole meadow looks sugared.
 # --- COAST ---
 dp=dawn|coast|any|The tide has left a neat line of shells, and the gulls are inspecting each one.
-dp=day|coast|any|A hermit crab marches past with its whole house on its back and not a care.
+dp=day|coast|any|A hermit crab marches past with its whole house on its back and not a care in the world.
 dp=dusk|coast|any|The sea goes copper, and the waves fold over with a long, lazy hush.
 dp=night|coast|any|The tide whispers in the dark, and the foam glows faintly where it meets the sand.
 we=storm|coast|any|Big waves slap the rocks and fling spray high, so you keep to the landward side.
-we=fog|coast|any|A foghorn moans somewhere out at sea, patient and slightly sorry about it.
+we=fog|coast|any|A foghorn moans somewhere out at sea, helping the boats find their way.
 we=wind|coast|any|The wind tugs at your hat and sends a strand of kelp cartwheeling across the road.
 we=sun|coast|any|Sunlight sparkles on the water so brightly that you walk with one eye shut.
 we=rain|coast|any|Rain freckles the sand, and the rock pools quietly fill up to the brim.
@@ -42,7 +42,7 @@ dp=dusk|mountain|any|Shadows slide down the mountainside, and the rocks hold the
 dp=night|mountain|any|Stars crowd so close above the pass that you could nearly tuck one in your pocket.
 we=snow|mountain|any|Fat flakes drift down the pass, and the road becomes a soft white page.
 we=wind|mountain|any|A thin wind whistles through the rocks, playing the same three notes over and over.
-we=fog|mountain|any|Cloud has wandered down onto the road, and the cliffs appear and vanish like shy relatives.
+we=fog|mountain|any|Cloud has drifted down onto the road, and the cliffs keep peeking out and hiding again, as if they were shy.
 we=storm|mountain|any|Thunder bounces from peak to peak until it sounds like furniture being moved by giants.
 we=frost|mountain|any|Every rock has grown a little white beard overnight.
 # --- DESERT ---
@@ -50,7 +50,7 @@ dp=dawn|desert|any|The sand is cool and blue, and every pebble casts a shadow tw
 dp=day|desert|any|Heat hums over the dunes, and a lizard does press-ups on a hot rock.
 dp=dusk|desert|any|The dunes glow like warm bread, and the first cool breath slips down the road.
 dp=night|desert|any|The desert is wide and hushed, under a sky so full of stars it looks sprinkled.
-we=heat|desert|any|The air wobbles ahead of you, and the road seems to be made of water. It is not.
+we=heat|desert|any|The air wobbles ahead of you, and the road seems to be made of water. It’s only the heat.
 we=wind|desert|any|Sand skitters along the road in little curling streams, and you pull your scarf up.
 we=sun|desert|any|Not a cloud anywhere. Your shadow trots beside you like a small dark dog.
 we=storm|desert|any|Rare thunder rumbles over the dunes, and the whole sky smells of hot stone and far-off rain.
@@ -70,7 +70,7 @@ dp=day|wetland|any|Dragonflies stitch the air above the pools, bright as dropped
 dp=dusk|wetland|any|The frogs begin their evening choir, none of them quite agreeing on the key.
 dp=night|wetland|any|The marsh breathes softly in the dark, with a plink here and a ripple there.
 we=rain|wetland|any|Rain pocks the pond into a thousand tiny rings, and the frogs are delighted.
-we=fog|wetland|any|Fog sits on the water like a lid, and the boardwalk creaks away into nothing.
+we=fog|wetland|any|Fog sits on the water like a lid, and the far end of the boardwalk disappears into it.
 we=wind|wetland|any|The cattails bob and rustle together, as though the whole marsh were nodding along.
 we=frost|wetland|any|Each reed wears a rim of white, and the puddles have gone crisp as biscuits.
 we=heat|wetland|any|Midges dance in golden clouds, and the mud smells rich and warm.
@@ -78,7 +78,7 @@ we=heat|wetland|any|Midges dance in golden clouds, and the mud smells rich and w
 dp=dawn|tundra|any|The sky goes pale lilac over the open ground, and tiny flowers lift their faces.
 dp=day|tundra|any|Lichen paints the stones orange and green, and a hare sits up to study you.
 dp=dusk|tundra|any|Long low light turns the heather rust and gold, and the wind finally settles.
-dp=night|tundra|any|Ribbons of green light drift across the sky, slow and silent and wonderfully rude to the stars.
+dp=night|tundra|any|Ribbons of green light drift across the sky, slow and silent and brighter than the stars.
 we=snow|tundra|any|Snow blows in thin, glittering curtains, and the only sound is your own boots.
 we=frost|tundra|any|The ground rings faintly underfoot, and every pebble is dressed in ice.
 we=wind|tundra|any|A brisk wind combs the low heather flat and sends your scarf out like a flag.
@@ -91,16 +91,16 @@ dp=dusk|island|any|Fishing boats rock home across the bay, small and slow in the
 dp=night|island|any|Waves hush on every side at once, as though the island were being rocked to sleep.
 we=rain|island|any|Rain drifts across the bay in grey curtains, and the sea and sky blur into one.
 we=storm|island|any|Waves thump the far rocks, and the wind hums in every wire and branch.
-we=wind|island|any|A salt wind pushes you along the road, and every tree leans the same polite way.
+we=wind|island|any|A salt wind pushes you along the road, and every tree leans the same way you’re going.
 we=sun|island|any|The shallows glow turquoise, and tiny fish flicker through them like thrown confetti.
 we=fog|island|any|Sea mist wraps the island up, and a bell somewhere out there tolls softly.
 # --- SPRING ---
 se=spring|any|any|Fresh green shoots push up through last year’s leaves, looking very pleased with themselves.
 se=spring|forest,grassland,mountain|any|Blossom petals drift down the road like slow pink snow.
 se=spring|any|any|Everything smells of wet soil and new beginnings.
-se=spring|forest,grassland,wetland,coast|any|Tadpoles wriggle in a puddle by the verge, wholly unaware of their grand futures.
+se=spring|forest,grassland,wetland,coast|any|Tadpoles wriggle in a puddle by the verge, with no idea that they’ll be frogs one day.
 se=spring|any|any|A bee bumbles past, loud and lost and thoroughly delighted about it.
-se=spring|any|any|A sparrow eyes the fluff on your scarf with a builder’s gleam.
+se=spring|any|any|A sparrow eyes the fluff on your scarf. It would look good in a nest.
 # --- SUMMER ---
 se=summer|any|any|The air is warm and drowsy, and the road dust is soft as flour underfoot.
 se=summer|forest,grassland|any|Bees hum in the clover, a steady note that makes you want to nap.
@@ -128,14 +128,14 @@ se=winter|any|any|Somewhere ahead, someone has a fire going. You can smell it on
 -|any|CA|Somewhere nearby, tortillas are being patted out by hand, and the smell drifts down the road.
 -|any|CA|Tall corn rustles beside the road, with bean vines twining up every stalk.
 -|any|CB|The sea breeze carries sweet fruit and salt, and a lazy drumbeat from a faraway porch.
--|any|CB|A hummingbird hovers at a scarlet hibiscus, a tiny jewel with a very busy engine.
+-|any|CB|A hummingbird hovers at a scarlet hibiscus, a tiny jewel with very busy wings.
 -|any|SA|Potatoes of a dozen colours are being dug nearby, purple, red and gold in the earth.
--|any|SA|A llama gazes over a stone wall with calm, expert disapproval.
+-|any|SA|A llama gazes at you over a stone wall. It does not look impressed.
 -|any|NWE|The soft air smells of peat smoke and baking oats.
 -|any|NWE|A blackbird sings from a hawthorn hedge, rich and unhurried.
 -|any|CA|Strings of dried chillies hang from a doorway, red as sunsets and twice as warm.
 dp=dusk|any|CA|Church bells and distant guitars drift down from a hillside town.
-we=rain|any|CA|The rain smells of hot stone and wet earth, and the whole road breathes out.
+we=rain|any|CA|The rain smells of hot stone and wet earth, and the whole road cools down.
 se=autumn|any|CA|Marigolds line the path in orange drifts, put out to guide someone home.
 -|any|CB|A little lizard does push-ups on a sun-baked wall, very serious about it.
 dp=day|any|CB|Laughter and a radio playing from a verandah, and the smell of something frying sweetly.
@@ -149,7 +149,7 @@ we=rain|any|SA|Rain drums on broad leaves, and the whole forest speaks at once.
 -|any|any|A snail ahead is holding up traffic. Everyone waits, quite politely.
 -|any|any|You pass a signpost so old that its arrows point mostly at each other.
 -|any|any|A beetle trundles by, looking important and carrying nothing at all.
--|any|any|Your footsteps settle into a rhythm, and for a while the road simply happens.
+-|any|any|Your footsteps settle into a rhythm, and for a while the walking feels easy.
 -|any|any|A dandelion clock sheds one seed at a time, as if it were counting.
 -|any|any|The road bends here for no reason that anyone has ever explained.
 -|any|any|A stray feather lies in the dust, larger than you, and wonderfully soft.
@@ -158,16 +158,16 @@ we=rain|any|SA|Rain drums on broad leaves, and the whole forest speaks at once.
 -|any|any|The road is wide, the pack is light, and nobody is hurrying you.
 -|any|any|A tiny cobweb sparkles across the path. You duck under it with a nod of respect.
 -|any|any|Someone has left a neat stack of pebbles on a stone, balanced just so.
--|any|any|A ladybird lands on your sleeve, takes a look around, and decides you will do.
--|any|any|The wheel ruts here are deep and old, and full of tiny, busy lives.
+-|any|any|A ladybird lands on your sleeve, takes a look around, and decides it likes you.
+-|any|any|The wheel ruts here are deep and old, and full of tiny, busy bugs.
 -|any|any|You stop to retie a bootlace and stay a moment to enjoy the view.
--|any|any|A worm surfaces, considers the weather, and thinks better of it.
+-|any|any|A worm pops up, checks the weather, and goes straight back down.
 -|any|any|A clump of moss on the verge is so plump and green it begs to be patted.
 -|any|any|Somewhere nearby a kettle is whistling, though there is no house in sight.
--|any|any|A pebble in your boot becomes a topic of deep thought, then is shaken out.
+-|any|any|There’s a pebble in your boot. You stop and shake it out. Much better.
 -|any|any|A slow breeze brings the faint scent of bread from somewhere ahead.
 -|any|any|A wasp bumbles by, looks fierce, then forgets what it was cross about.
 -|any|any|A gossipy crowd of sparrows quiets down as you pass, then starts up twice as loud.
 -|any|any|The path is dotted with small bright pebbles. You pocket none, but you admire each one.
--|any|any|A thread of spider silk catches the light across the road, then lets you through.
+-|any|any|A thread of spider silk catches the light across the road, and you step past it carefully.
 -|any|any|The road hums with small, sensible, everyday sounds, and you hum along.

@@ -8,8 +8,8 @@ haybales|Posy Thistledown@v-na-1-1|se=summer/dp=day|50|Posy Thistledown is fast 
 haybales|Posy Thistledown@v-na-1-1|se=autumn,winter,spring|35|Posy Thistledown is looking for something in the hay. "A red mitten, with a bell on. Have you seen it?"|give=lost-mitten:1,fp=3,buff=charm:1:120
 ford|Dorrit Snailwick@v-na-1-1|dp=dawn|50|Dorrit Snailwick was waiting for someone to hop with, so you hop the stones together: one, two, wheee.|nocheck,fp=1,xp=3
 pondmill|Fennick Hollowell|se=summer/dp=dusk|50|Fennick Hollowell races his leaf boat against yours, loses on purpose, and whispers which shop has a sale tomorrow.|fp=1,xp=3
-apple|Moss Sedgemoor@v-na-1-1|se=autumn|50|Moss Sedgemoor pops out from behind the tree. "Leave a bit of white clover and I MIGHT let you have one." He might.|give=white-clover-sprig:1,fp=1,item=apple:1
-hedgerow|Clover Puddlejump|dp=dawn|35|Clover Puddlejump inspects your trimming, sniffs, and decides it will do. High praise indeed.|fp=1,c=5
+apple|Moss Sedgemoor@v-na-1-1|se=autumn|50|Moss Sedgemoor pops out from behind the tree. "Leave a bit of white clover and I MIGHT let you have an apple." He is smiling as he says it.|give=white-clover-sprig:1,fp=1,item=apple:1
+hedgerow|Clover Puddlejump|dp=dawn|35|Clover Puddlejump inspects your trimming, sniffs, and decides it will do. From Clover, that is high praise.|fp=1,c=5
 232-beehive|Mabel Pennywhistle@v-na-1-2|we=sun/se=spring,summer|50|Mabel Pennywhistle is visiting her cousins the bees, hums to them so you can peek in peace, and fixes the spelling on their sign.|nocheck,fp=1,page=bee-sign
 232-beehive|Mabel Pennywhistle@v-na-1-2|se=spring,summer,autumn|35|Mabel Pennywhistle says her cousins would swap a bit of wax for some meadowsweet, if you have any.|give=meadowsweet:1,fp=1,item=beeswax:1
 232-berrypatch|Alder Pennywhistle@v-na-1-2|dp=dawn|50|Alder Pennywhistle is buying berries for his stall: three raspberries for a punnet's worth of Petals.|give=raspberry:3,fp=1,c=110
@@ -31,7 +31,7 @@ hedgerow|Clover Puddlejump|dp=dawn|35|Clover Puddlejump inspects your trimming, 
 306-mosslog|Nettle Cobblefield@v-na-2-3|dp=dawn|50|Nettle Cobblefield of Mossgate is waiting on the log for her post, a bit damp and very cheerful. "Is that one for me? The OTHER me?"|give=mixed-up-letter:1,fp=2,c=10
 306-dripgrotto|Lyra Fiddlewing|we=rain|25|The drips play a whole tune today, and Lyra Fiddlewing pops in to teach it to you.|fp=1,xp=4,page=grotto-waltz
 306-dripgrotto|Rue Wickerby@v-na-2-1|-|30|Rue Wickerby is building a clock that runs on drips, and gives you a part he no longer needs.|fp=1,item=glowing-bead:1@30
-306-mossgate|Nettle Cobblefield@v-na-2-3|dp=dusk|40|Nettle Cobblefield of Mossgate tends the gateposts after her shrine shift, and you ask the moss together. It blesses you both.|fp=1,buff=luck:1:240
+306-mossgate|Nettle Cobblefield@v-na-2-3|dp=dusk|40|Nettle Cobblefield of Mossgate tends the gateposts after her shrine shift. You ask the moss for a blessing together, and it blesses you both.|fp=1,buff=luck:1:240
 306-mossgate|Posy Mossgrove@v-na-2-3|dp=dawn,day|35|Posy Mossgrove has reached the shrine gate at last, after only three weeks, and asks it to bless you both.|fp=1,item=cut-trillium:1@20
 307-barnacles|Yarrow Mossgrove@v-na-3-1|dp=dawn|45|Yarrow Mossgrove is picking mussels for the inn and hands you a warm bowl of stew.|fp=1,item=fishermans-stew:1@30
 307-shellhollow|Willa Gillyflower@v-na-3-1|dp=dusk|45|Willa Gillyflower is collecting echoes in a jar and tells you the next bit of a very long story.|fp=1,xp=4
@@ -57,10 +57,10 @@ hedgerow|Clover Puddlejump|dp=dawn|35|Clover Puddlejump inspects your trimming, 
 314-lanternrocks|Keeper Marram@v-na-3-2|dp=dusk|50|Keeper Marram hums here every dusk, and the two of you hum the lanterns bright together.|fp=2,item=glowing-bead:1@30
 315-lamps|Wick Kettleby@v-na-3-2|se=winter/dp=dusk|50|Wick Kettleby is lighting the lamps for the Owl ("she's practically family"), and you light one together.|fp=2,item=beeswax-candles:1@30
 315-slope|Dorrit Thistledown@v-na-1-3|se=autumn,winter/dp=day|45|Dorrit Thistledown is gathering resin. You tickle a tree, the snow goes fwump on her, and she laughs for ages.|fp=2,item=pine-resin:1@30
-315-fort|Barnaby Nettlebed@v-na-4-2|se=winter|40|Barnaby Nettlebed inspects the snow fort's joinery and calls it "adequate". You glow.|fp=1,xp=3
+315-fort|Barnaby Nettlebed@v-na-4-2|se=winter|40|Barnaby Nettlebed inspects the snow fort's joinery and calls it "adequate". He means very good!|fp=1,xp=3
 315-stream|Sorrel Fiddlewood@v-na-4-1|se=winter|40|Sorrel Fiddlewood is ice-fishing and lets you dangle a line in her hole for a bit.|fp=1,item=arctic-char:1@30
-316-skyhill|Fennick Hollowell|se=winter/dp=night|50|Fennick Hollowell is lying in the snow counting nothing, and tells you a wish he made years ago.|fp=2,page=fennicks-wish
+316-skyhill|Fennick Hollowell|se=winter/dp=night|50|Fennick Hollowell is lying in the snow looking up at the stars, and tells you a wish he made years ago.|fp=2,page=fennicks-wish
 316-auroracamp|Lyra Fiddlewing|dp=night|35|Lyra Fiddlewing plays a little song by the fire, for free, because the sky is showing off.|fp=1,buff=charm:1:60
-316-kettletree|Tobias Trundle|-|25|Tobias Trundle is having his tea break, so you brew him a cup and he gives you a seed for it, and knocks a little off his seeds for the day.|fp=1,seed=1,disc=shop:10:180:seed
-316-kettletree|Tobias Trundle|-|25|Tobias Trundle spots the tea you are carrying, says that is the good stuff and swaps you a seed for it, with a little off his seeds besides.|give=any-tea:1,fp=2,seed=1,disc=shop:10:180:seed
+316-kettletree|Tobias Trundle|-|25|Tobias Trundle is having his tea break, so you brew him a cup. He gives you a seed for it, and makes his seeds a little cheaper for you today.|fp=1,seed=1,disc=shop:10:180:seed
+316-kettletree|Tobias Trundle|-|25|Tobias Trundle spots the tea you are carrying and says that is the good stuff. He swaps you a seed for it, and takes a little off the price of his others too.|give=any-tea:1,fp=2,seed=1,disc=shop:10:180:seed
 316-kettletree|Sorrel Fiddlewood@v-na-4-1|-|40|Sorrel Fiddlewood is warming her paws at the kettles. She presses a thick letter into your mitten: "for the Owl, if you're going that way".|fp=1,item=owl-letter:1

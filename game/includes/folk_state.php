@@ -103,7 +103,7 @@ function rwh_mend_step__folk_state(array $unlocks, int $uid, array $loc, string 
         if ($key === 'home') {
             require_once __DIR__ . '/folk5_view.php';
             $n = long_table_count($uid);
-            $unlocks[] = ['folk', 'chair:' . $n, $n < 35 ? 'A chair at the Long Table is taken. ' . (35 - $n + 1) . ' to go' : 'One chair left at the Long Table. No, that one’s taken'];
+            $unlocks[] = ['folk', 'chair:' . $n, $n < 35 ? 'A chair at the Long Table is taken. ' . (35 - $n + 1) . ' to go' : 'One chair is left at the Long Table, but it’s saved for someone'];
         }
         if ($key === 'home' && ($h = folk_homecomer($loc, $uid))) $unlocks[] = ['folk', 'home:s' . (int)$h['id'], $h['name'] . ' lives here again, and the neighbours are back'];
     }

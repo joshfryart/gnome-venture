@@ -17,10 +17,10 @@ const MEND_CHANGED = ['clear' => 'The way in is clear', 'build' => 'It stands ag
 const MEND_BEAT_WORD = [25 => 'the town wakes up', 50 => 'half mended', 70 => 'the Great Repair', 75 => 'market day is back', 100 => 'all of it mended'];
 /** The first look at a region: what the gnome sees, and what its lead says. */
 const MEND_ARRIVE = [
-    'NWE' => ['Hedges, bog, and a wet sort of quiet. The lamps are out as far as you can see, which is not very far.', '“Mind the third step, there isn’t one. Come in, you’re only damp. Now, who sent you, was it my cousin?”'],
-    'CA' => ['Cornfields, cactus, and two volcanoes puffing at each other. Somebody is counting out loud in an empty plaza.', '“Four hundred and six. And one of you. That makes four hundred and seven. See? Better already.”'],
-    'CB' => ['Bright water, and a great deal of it. On every island somebody is waving, with both arms.', '“Mind the spray. It gets in the sandwiches. The boats used to touch, right across. We’d like that back.”'],
-    'SA' => ['Grass, then trees, then stairs, then cloud. From two valleys off, somebody shouts good morning.', '“Shout back! It’s only manners. The high road slid away, but the voices still get through.”'],
+    'NWE' => ['Hedges, bog, and a wet sort of quiet. The fog is thick, and every lamp you can see is out.', '“Mind the third step, there isn’t one. Come in, you’re only damp. Now, who sent you, was it my cousin?”'],
+    'CA' => ['Cornfields, cactus, and two volcanoes puffing at each other. Somebody is counting out loud in an empty plaza.', '“Four hundred and six. And one of you. That makes four hundred and seven. See? Better already, and I’m glad you came!”'],
+    'CB' => ['Bright water, as far as you can see. On every island somebody is waving at you, with both arms.', '“Mind the spray, it gets in the sandwiches. There used to be boats side by side, right across the water. We’d love that back.”'],
+    'SA' => ['The land climbs from grass to trees, then stairs, then cloud. From two valleys away, somebody shouts good morning.', '“Shout back! It’s only manners. The high road slid away, but the voices still get through.”'],
 ];
 /** Where the doors are in a place's own picture (480 x 270): [behaviour => box]. The havens and the five Great Repairs have a picture each. */
 const MEND_OWN_SPOTS = [
@@ -194,7 +194,7 @@ function mend_speaker(int $uid, array $loc, array $p, array $m): array
         return ['name' => (string)$folk['name'], 'img' => $img, 'line' => mend_line($uid, $loc, $folk, $m)];
     }
     $npc = q_one('SELECT * FROM npcs WHERE slug = ?', [R5_LEAD[$p['code']]]);
-    $text = $p['kind'] !== 'great' ? '' : (string)($m['next']['text'] ?? ($m['finished'] ? 'Lit, and staying lit. Go on, have a look at it.' : ''));
+    $text = $p['kind'] !== 'great' ? '' : (string)($m['next']['text'] ?? ($m['finished'] ? 'The lamp is lit, and it’s staying lit. Go on, have a look at it.' : ''));
     if ($text === '') {
         $beat = $m['finished'] ? 4 : ($m['done'] > 0 ? 3 : 1);
         $text = str_replace(['{need}', '{place}'], ['a pair of hands', (string)$loc['name']], lead_beat_text($p['code'], $p['kind'] === 'great' ? R5_LEAD[$p['code']] : '*', 'haven', $beat));
@@ -388,7 +388,7 @@ function mend_sheet_html(array $u, array $loc): string
     return $h . '</div>';
 }
 
-const MEND_TIRED = 'That is all the heavy work a gnome has in a day.';
+const MEND_TIRED = 'That is all the heavy work a gnome can do in one day. Well done.';
 /** What a step opens: things in a row, or (a lamp) whole sentences. */
 function mend_opens_html(array $opens): string
 {
@@ -638,7 +638,7 @@ function mend_here_card(array $u, array $node, array $spots = []): string
     if ($p) return mend_card_place($u, $node, $p, $guests);
     $ring = mend_ring_row($uid, $code);
     if (($node['kind'] ?? '') === 'market') return mend_card_wrap((string)$node['name'], ucfirst(mend_region_name($code)), mend_ring_row($uid, $code) . mend_places_html($uid, $code), mend_routes_btn($uid, $code), $guests);
-    $lines = ['village' => 'A small place. It picks up as the region does.', 'delve' => 'It goes down. Nobody has said how far.', 'lair' => 'Somebody large lives here, and is not at their best.', 'wonder' => 'Worth a proper look.', 'haven' => 'A fire, a bench and a pantry.'];
+    $lines = ['village' => 'A small place. It gets better as the region is mended.', 'delve' => 'It goes deep underground. Nobody knows how far.', 'lair' => 'Somebody large lives here, and they are in a very bad mood.', 'wonder' => 'Stop here and have a proper look.', 'haven' => 'A warm fire, a bench and a pantry for you.'];
     $k = loc_real_kind($node);
     $foot = mend_routes_btn($uid, $code);
     foreach ($spots as $s) if (in_array(rtrim(substr((string)$s['id'], 2), '-0123456789'), ['mouth', 'investigate', 'fire'], true) && ($s['card'] ?? '') !== '') {

@@ -14,7 +14,7 @@ const TOUR5_MEND = ['#mendsheet[open] .ms-foot .mbtn', '#mendopen', '.jobp-btn',
 const TOUR5_STOCK = [['#mendsheet[open] [data-mtab=stock]:not([aria-selected=true])', 'Radishes first. Tap Stock.'], ...TOUR5_MEND];
 const TOUR5_WATER = [['.tool[data-tool=water]:not(.on)', 'Dry as biscuits. Tap "Water".'], '.tool[data-tool=water]'];
 const TOUR5_SLEEP = [['main button[name=do][value=home_sleep]', 'Press Sleep.'], ['main button[name=do][value=camp_sleep], main button[name=do][value=villager], main button[name=do][value=bench]', 'Not your own bed. It’ll do for a night.'], ['main button[name=do][value=inn_chores], main button[name=do][value=inn_pay]', 'Not your own bed. It’ll do for a night.'], ['#dockroot [aria-label=Sleep]', 'Now Sleep.'], '#dockroot button[aria-label=Rest]:not([disabled])'];
-const TOUR5_ANY = ['.seeds:not(:has(.seed.on)) .seed', 'any of these open plots will do'];
+const TOUR5_ANY = ['.seeds:not(:has(.seed.on)) .seed', 'any of these seeds will do'];
 const TOUR5_PACKED = ['#pfv-go', 'Your pieces are packed. Off you go.'];   // the page before a fight
 const TOUR5_WALK = 'Pick things up as you go, or just walk on.';
 const TOUR5_ON = ['.trailwalkon, form:has([value=trail_next], [value=trail_arrive]) .btn', TOUR5_WALK];
@@ -359,13 +359,13 @@ function tour5_strip(int $step): string
     $road = isset(TOUR5_PLACE[$k]) && active_expedition_any($uid) && !($k === 'clear2' && tour5_foe($uid));   // out walking in the middle of a mend
     $snag = tour5_snag($uid, $k);
     if ($k === 'honey' && $page === 'adventure.php' && ($berry = tour5_berries($uid))) $aims = (string)json_encode([...$berry, ...json_decode($aims, true)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-    if ($road) { $words = 'Finish this walk. The work will wait. It’s good at that.'; $aims = (string)json_encode([TOUR5_ON, ['.ws-f-return .ws-b', 'The road is just over there. Back to it.']]); }
+    if ($road) { $words = 'Finish this walk first. The work will still be there.'; $aims = (string)json_encode([TOUR5_ON, ['.ws-f-return .ws-b', 'The road is just over there. Back to it.']]); }
     if (!$snag && !$road && in_array($k, TOUR5_HEAVY, true) && mend_blocks_left($uid) < 1) {   // the heavy work of the day went into another place
         $words = 'That’s all the heavy work for today. Sleep on it.'; $aims = (string)json_encode(TOUR5_SLEEP, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         [$tpage, $link] = [TOUR5['sleep'][2], TOUR5['sleep'][3]];
     }
-    if ($snag === 'tired') $words = 'You’re worn out. Wren has a sandwich.';
-    if ($snag === 'lost') $words = 'This isn’t ' . tour5_loc(TOUR5_PLACE[$k])['name'] . '. Wren knows a short way back.';
+    if ($snag === 'tired') $words = 'You’re worn out. I’ve got a sandwich for you.';
+    if ($snag === 'lost') $words = 'This isn’t ' . tour5_loc(TOUR5_PLACE[$k])['name'] . '. I know a short way back.';
     $here = !$snag && !$scene && ($page === $tpage || ($page === 'adventure.php' && ($road || in_array($k, ['market', 'honey', 'clear2'], true))));
     if ($road && $page !== 'adventure.php') $here = false;
     if (!empty($GLOBALS['t5_scene'])) return '';
@@ -397,22 +397,22 @@ function tour5_scene(int $uid, string $key): array
         'bracken' => ['pic' => $pic($poppy, 'fixed'), 'who' => $moss, 'say' => ['“My brother Bracken went to guard some trees until help came. He’s still there. Could you fetch him?”'], 'btn' => [['', 'Set off']]],
         'find' => ['pic' => $path, 'who' => null, 'say' => ['A birch log lies across the path, chewed at one end. It’s good wood, and roofs need wood.'], 'btn' => [['', 'Take it']], 'gift' => [['birch-log', '1 birch log']], 'at' => 1],
         'choice' => ['pic' => 'assets/img/scenes/stage-forest.png', 'who' => null, 'say' => ['The path splits round a puddle. There’s a dry way and a quick way.'], 'btn' => [['dry', 'Dry'], ['quick', 'Quick']], 'at' => 2],
-        'snail' => ['pic' => $pond, 'who' => ['assets/img/ph/creature-garden-snail.png', 'Garden Snail'], 'say' => ['A snail is sitting on Bracken’s planks. The quake gave it a fright, and it never got over it.'], 'btn' => [['', 'Calm it']], 'at' => 3],
-        'fight' => ['pic' => $pond, 'who' => ['assets/img/ph/creature-garden-snail.png', 'Garden Snail'], 'say' => ['The snail is still on the planks. It has all day. So have you.'], 'btn' => [['', 'Try again']], 'at' => 3],
+        'snail' => ['pic' => $pond, 'who' => ['assets/img/ph/creature-garden-snail.png', 'Garden Snail'], 'say' => ['A snail is sitting on one of Bracken’s trees. The quake gave it a fright, and it never got over it.'], 'btn' => [['', 'Calm it']], 'at' => 3],
+        'fight' => ['pic' => $pond, 'who' => ['assets/img/ph/creature-garden-snail.png', 'Garden Snail'], 'say' => ['The snail is still on the tree. It has all day. So have you.'], 'btn' => [['', 'Try again']], 'at' => 3],
         'after' => ['pic' => $pond, 'who' => ['assets/img/ph/creature-garden-snail.png', 'Garden Snail'], 'say' => ['The snail puts its horns out, one at a time, and looks at the sky as though somebody had just switched it on.'], 'btn' => [['', 'Find Bracken']]],
         'hatchet' => ['pic' => 'assets/img/scenes/stage-forest-v2.png', 'who' => $brack, 'say' => ['“Has help come? Good. My legs have gone to sleep. Have my trusty hatchet. I only ever leaned on it.”'], 'btn' => [['', 'Walk home together']], 'gift' => [['hatchet', 'Bracken’s hatchet']]],
         'home' => ['pic' => $pic($poppy, 'fixed'), 'who' => $brack, 'say' => ['“You kept my chair, good. I like sitting on it”'], 'btn' => [['', 'Let them talk']], 'cls' => 't5-quiet t5-bunting'],
         'chair' => ['pic' => $pic($poppy, 'fixed'), 'who' => $wren, 'say' => ['“Poppyburrow is mended! The Hollow’s Long Table has thirty-six chairs, one for everybody who got lost. Bracken’s is filled. Thirty-five more folk to find!”'], 'btn' => [['', 'What’s next?']], 'gift' => tour5_place_piece(), 'cls' => 't5-bunting'],
         'dark' => ['pic' => $pic($honey, 'ruin'), 'who' => $wren, 'say' => ['“Next is Honeybrook. The inn there has been dark since the quake. The road goes through the Market.”'], 'btn' => [['', 'Take the road']]],
         'clover' => ['pic' => 'assets/img/scenes/here-town-na-work.png', 'who' => [tour5_npc_pic('clover-puddlejump'), 'Clover'], 'say' => ['“You’re the one with the trowel. Hm. Thought you’d be taller. Honeybrook’s that way.”'], 'btn' => [['', 'That way']]],
-        'birch' => ['pic' => 'assets/img/scenes/stage-forest-v2.png', 'who' => null, 'say' => ['A birch is leaning on Honeybrook’s fence. It has been meaning to lie down for years. You have a hatchet.'], 'btn' => [['', 'Chop it up']], 'gift' => [['birch-log', '3 birch logs']]],
-        'lit' => ['pic' => $pic($honey, 'fixed'), 'who' => null, 'say' => ['The inn has a fire again. Three people have come in to look at it. One has brought a chair.'], 'btn' => [['', 'Make soup']], 'cls' => 't5-quiet'],
-        'cook' => ['pic' => $pot, 'who' => null, 'say' => ['Three peas, one onion, somebody else’s pot.'], 'btn' => [['', 'Stir it']], 'gift' => [['green-pea-soup', '1 Green Pea Soup']]],
-        'eat' => (int)$u['energy'] >= max_energy($u) ? ['pic' => $pot, 'who' => $alder, 'say' => ['“It’s very green. Take it along. You look full of beans already.”'], 'btn' => [['', 'Keep it for the road']], 'gift' => [['green-pea-soup', 'It’s in your satchel, for a tired day']]] : ['pic' => $pot, 'who' => $alder, 'say' => ['“It’s very green. No, sit. You cooked it.”'], 'btn' => [['', 'Eat it']], 'gift' => [['⚡', (int)$u['energy'] . ' of ' . max_energy($u) . ' energy']]],
-        'page' => ['pic' => $pic($poppy, 'fixed'), 'who' => $wren, 'say' => ['“That’s page one of my book. Two more villages need you. Cloverholt wants its mill back, Acornby its workshop. Which first?”'],
+        'birch' => ['pic' => 'assets/img/scenes/stage-forest-v2.png', 'who' => null, 'say' => ['A birch is leaning on Honeybrook’s fence, ready to fall. You have a hatchet, so you can help it down.'], 'btn' => [['', 'Chop it up']], 'gift' => [['birch-log', '3 birch logs']]],
+        'lit' => ['pic' => $pic($honey, 'fixed'), 'who' => null, 'say' => ['The inn has a fire again! Three people have come in to warm up, and one has brought a chair.'], 'btn' => [['', 'Make soup']], 'cls' => 't5-quiet'],
+        'cook' => ['pic' => $pot, 'who' => null, 'say' => ['Three peas and one onion, in a borrowed pot.'], 'btn' => [['', 'Stir it']], 'gift' => [['green-pea-soup', '1 Green Pea Soup']]],
+        'eat' => (int)$u['energy'] >= max_energy($u) ? ['pic' => $pot, 'who' => $alder, 'say' => ['“It’s very green. Take it along for later. You look full already.”'], 'btn' => [['', 'Keep it for the road']], 'gift' => [['green-pea-soup', 'It’s in your satchel, for a tired day']]] : ['pic' => $pot, 'who' => $alder, 'say' => ['“It’s very green. No, sit and have some. You cooked it.”'], 'btn' => [['', 'Eat it']], 'gift' => [['⚡', (int)$u['energy'] . ' of ' . max_energy($u) . ' energy']]],
+        'page' => ['pic' => $pic($poppy, 'fixed'), 'who' => $wren, 'say' => ['“That’s page one of the book I’m writing about mending the Hollow! Two more villages need you. Cloverholt wants its mill back, Acornby its workshop. Which first?”'],
             'btn' => [['mill', 'The mill'], ['workshop', 'The workshop']], 'gift' => array_merge([['🌸', TOUR5_GIFT . ' Petals, from Wren’s jar']], isset($_SESSION['t5_ate']) ? [['⚡', 'Soup: ' . $_SESSION['t5_ate']]] : []), 'pair' => [$pic($poppy, 'ruin'), $pic($poppy, 'fixed')]],
-        'lost' => ['pic' => $path, 'who' => $wren, 'say' => ['“I know a short way back. It’s mostly hedge.”'], 'btn' => [['', 'Follow Wren']]],
-        'tired' => ['pic' => $path, 'who' => $wren, 'say' => ['“Sit. It’s cheese. I made two, and I only ever eat one and a half.”'], 'btn' => [['', 'Eat the sandwich']], 'gift' => [['⚡', TOUR5_SANDWICH . ' energy']]],
+        'lost' => ['pic' => $path, 'who' => $wren, 'say' => ['“I know a short way back, through a gap in the hedge.”'], 'btn' => [['', 'Follow Wren']]],
+        'tired' => ['pic' => $path, 'who' => $wren, 'say' => ['“Sit down, have a rest. It’s cheese. I made two, and I only ever eat one and a half.”'], 'btn' => [['', 'Eat the sandwich']], 'gift' => [['⚡', TOUR5_SANDWICH . ' energy']]],
         default => ['pic' => $path, 'who' => null, 'say' => [''], 'btn' => [['', 'Go on']]],
     };
     return $s + ['gift' => [], 'cls' => '', 'at' => 0, 'pair' => []];
@@ -509,7 +509,7 @@ function tour5_press(int $uid, string $key, string $pick = ''): string
             $slug = R5_SERVICE['NA'][$pick === 'workshop' ? 'workshop' : 'mill'] ?? '';
             if ($slug !== '' && ($l = tour5_loc($slug))) dest_set($uid, (int)$l['id']);
             tour5_go($uid, count(TOUR5) + 1);
-            flash('The other one says it will wait. It’s good at that.');
+            flash('The other one is happy to wait for you.');
             return 'here.php';
     }
     $to = tour5_no($key) + 1;

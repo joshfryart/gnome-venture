@@ -30,9 +30,9 @@ const STOP_SPECIES = [
 ];
 const STOP_BIOS = [
     'Chatty' => 'Knows everyone’s business and shares most of it.', 'Cheerful' => 'Smiles at the weather, whatever it is doing.', 'Warm' => 'Has a kind word and usually a biscuit.',
-    'Generous' => 'Will give you the last of anything, then deny it.', 'Eager' => 'Is always keen to be of use, sometimes before being asked.', 'Grumpy' => 'Grumbles a lot but is secretly soft.',
+    'Generous' => 'Will give you the last of anything, then say they weren’t hungry.', 'Eager' => 'Is always keen to be of use, sometimes before being asked.', 'Grumpy' => 'Grumbles a lot but is secretly soft.',
     'Shy' => 'Speaks quietly and notices everything.', 'Fussy' => 'Likes things done properly, which means their way.', 'Proud' => 'Is very fond of this place, and will tell you why.',
-    'Curious' => 'Asks you all about the road and writes it down.', 'Dreamy' => 'Is usually thinking of somewhere else, often something lovely.', 'Sleepy' => 'Yawns a lot, but is rarely out of bed late.',
+    'Curious' => 'Asks you all about the road and writes it down.', 'Dreamy' => 'Is usually thinking of somewhere else, often something lovely.', 'Sleepy' => 'Yawns a lot, but is usually up on time.',
 ];
 const STOP_FRIEND_LEVELS = [[0, 'Stranger'], [3, 'Familiar face'], [8, 'Friend'], [15, 'Dear friend']];
 /** Hearts, 0 to 5: the points where each is full. The levels above end at heart 3. */
@@ -322,7 +322,7 @@ function stop_errand_offer(array $u, array $loc, array $folk): ?array
     $mult = $kind === 'escort' ? 1.4 : 1.0;
     return ['kind' => $kind, 'target' => $target, 'target_place' => $toLoc['name'], 'dist' => $dist,
         'coins' => (int)round((16 + 6 * $dist + 2 * $lvl) * $mult), 'xp' => (int)round((5 + 2 * $dist) * $mult), 'fp' => 2,
-        'thing' => $kind === 'escort' ? ['a nervous duckling', 'a lost snail-child', 'an old uncle who insists on walking', 'a goose who has opinions'][intdiv($h, 17) % 4]
+        'thing' => $kind === 'escort' ? ['a nervous duckling', 'a lost snail-child', 'an old uncle who insists on walking', 'a very bossy goose'][intdiv($h, 17) % 4]
                                       : ['a parcel of seed cakes', 'a sealed letter', 'a jar of honey', 'a bundle of mended socks'][intdiv($h, 17) % 4]];
 }
 

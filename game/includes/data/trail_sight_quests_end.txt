@@ -45,8 +45,8 @@ B|rest-here-repainted|desert-the-sun-bleached-bones|Sit on the old fish and pick
 B|rest-here-repainted|end-haven-2-grassland|Read the sign's back and repaint it with red ochre|-|take=red-ochre:1
 B|rest-here-repainted|end-haven-2-coast|Straighten and repaint the sign with red ochre|-|take=red-ochre:1
 B|rest-here-repainted|end-haven-2-island|Blow the conch for Tobias|-
-Q|echo-map|The Echo Map|Tumble Waymarsh|📣|seq|xp=80,item=hiking-staff:1,c=50,fp=2,fpto=Burdock Deepdelve,title=Echo Reader,page=echo-map|Tumble maps delves by ear and needs someone to listen at four mine mouths for him.|The last echo answers in Tumble's own voice, because of course he was already inside.
+Q|echo-map|The Echo Map|Tumble Waymarsh|📣|seq|xp=80,item=hiking-staff:1,c=50,fp=2,fpto=Burdock Deepdelve,title=Echo Reader,page=echo-map|Tumble maps delves by ear and needs someone to listen at four mine mouths for him.|The last echo answers in Tumble's own voice. He was already inside, waiting for you!
 B|echo-map|end-delve-1-coast|Read the tide line at the mouth|-
-B|echo-map|end-delve-2-wetland|Wet a finger for the draught|-
+B|echo-map|end-delve-2-wetland|Wet a finger to feel for the draught|-
 B|echo-map|end-delve-1-mountain|Drop a pebble and count|-
 B|echo-map|end-delve-1-rainforest|Shout hello into the dark|-

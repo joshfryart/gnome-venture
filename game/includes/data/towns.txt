@@ -70,15 +70,15 @@ S|Mossbottom|hub-burrows|🕳️|Rootling Burrows|||A maze of cosy tunnels where
 A|hub-burrows|hub-dig|Help the rootlings dig|effect|rand:soil|0||5|100||1|The rootlings thank you with a bucket of their best earth.|
 
 L|The Maplewold|The Big Quake came on bath night. Eleven Maplewolders were in the tub, and all eleven will tell you theirs went the furthest downhill.
-L|The Maplewold|After the Big Quake the Maplewold had one dry roof between six villages. They took turns, by candle, and nobody has ever quite stopped calling it “our week”.
-L|The Maplewold|The beavers’ dam held through the Quake. They don’t like to go on about it. There is a small sign.
+L|The Maplewold|After the Big Quake the Maplewold had one dry roof between six villages. They took turns under it by candlelight, a week each, and folk still talk about “our week”.
+L|The Maplewold|The beavers’ dam held through the Quake. They say they don’t like to brag about it, but they did put up a small sign.
 L|Maizehollow|The plaza bell was cast from a hundred thimbles, one for each family. It cracked in the Big Quake, and ninety-eight families still say it wasn’t theirs.
-L|Maizehollow|On the night of the Quake, the Maizehollow band played on until they noticed the roof had gone. The second verse is said to have been much better for it.
-L|Maizehollow|Old gnomes here keep one cocoa bean in a pocket, from when they were money. After the Quake they put them all in one pot. It made a cup each, small, with a biscuit.
+L|Maizehollow|On the night of the Quake, the Maizehollow band played on until they noticed the roof had gone. People say the second verse sounded much better without it.
+L|Maizehollow|Old gnomes here keep one cocoa bean in a pocket, from when beans were used as money. After the Quake they put them all in one pot. It made everybody a small cup of cocoa, with a biscuit.
 L|The Sunsprinkle Isles|Every island has its own drum rhythm, so sailors can find it in the dark. After the Quake there were no sailors. They kept drumming, a little louder.
-L|The Sunsprinkle Isles|The crabs of Sandpiper Beach were halfway through their full moon parade when the Big Quake came. They stopped, waited, and carried on. They do not discuss it.
-L|The Sunsprinkle Isles|An island saying: plant a coconut and you plant for your grandchildren. A newer one, since the Quake: tie it to something.
-L|The Rainroot Reaches|Spiders built the Canopy Bridge and gnomes finished it. In the Big Quake the gnomes’ half fell off. The spiders still charge one fly a year, and now they charge it smugly.
+L|The Sunsprinkle Isles|The crabs of Sandpiper Beach were halfway through their full moon parade when the Big Quake came. They stopped, waited, and then marched on to the end.
+L|The Sunsprinkle Isles|An island saying: plant a coconut and you plant for your grandchildren. Since the Quake we add: tie it to something, just in case.
+L|The Rainroot Reaches|Spiders built the Canopy Bridge and gnomes finished it. In the Big Quake the gnomes’ half fell off. The spiders still charge one fly a year, and they are very proud that their half stayed up.
 L|The Rainroot Reaches|Highland gnomes say there is a potato for every day of the year. On the night of the Quake the whole store rolled downhill, and the forest has been finding them ever since.
 L|The Rainroot Reaches|The echo above Highcove used to answer at once. Since the Quake it takes a moment first, as if it were checking who’s asking.
 L|Mistmoor|For a week after the Big Quake, half of Mistmoor thought it was the other half moving furniture. Two letters of complaint survive.
@@ -111,6 +111,6 @@ L|The Monsoon Tangle|Every lantern on Lantern Bridge carries a wish. The ones th
 L|The Coralscatter|In the Coralscatter, island time is a real thing: every walk takes longer, but you come home with fuller pockets.
 L|The Coralscatter|The surfing beetles of Breaker Beach once rode a single wave for a whole afternoon.
 L|The Coralscatter|Coralscatter gnomes greet each other by touching noses, so they always know who’s had garlic for lunch.
-L|Mossbottom|Every thread in the Hollow meets under Mossbottom, so this is where the Big Quake broke them. You can see down the crack, if you lift the plank. People do, and then put it back.
-L|Mossbottom|Old Twigg slept through the Quake standing up, in the window, among the bean poles. Three customers thanked him for holding still.
-L|Mossbottom|The rootlings of the Burrows were here before the gnomes. The morning after the Quake they came up with cake. Nobody had known they could make cake.
+L|Mossbottom|Every thread in the Hollow meets under Mossbottom, so this is where the Big Quake broke them. You can see down the crack, if you lift the plank. Most people take one look and put it back.
+L|Mossbottom|Old Twigg slept through the Quake standing up, in the window, among the bean poles. Three customers thanked him for being so patient.
+L|Mossbottom|The rootlings of the Burrows were here before the gnomes. The morning after the Quake they came up with cake. Nobody had known they could bake.

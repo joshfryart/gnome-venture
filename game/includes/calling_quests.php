@@ -109,7 +109,7 @@ const CALLING_MENTORS = [
         'SE', 'ow-seedlib', '📚', 'The Seed Library', 'Drawers upon drawers of labelled seeds, and a ladder that goes up further than you can see. Seedkeepers study here.'],
     'wayfinder' => ['Tumble Waymarsh', 'tumble-waymarsh', 'Hare', 'Curious', 'A long-legged hare who knows every crossroads and half the shortcuts. Keeps the Trailmarker’s Hut and mentors Wayfinders.',
         'SA', 'rr-hut', '🧭', 'The Trailmarker’s Hut', 'A little hut papered with maps, with a signpost outside that points in far too many directions. Wayfinders gather here.'],
-    'brewroot' => ['Juniper Kettleby', 'juniper-kettleby', 'Hedgehog', 'Chatty', 'A cheerful hedgehog with a permanent apron and opinions about gravy. Runs the Brewhouse and mentors Brewroots.',
+    'brewroot' => ['Juniper Kettleby', 'juniper-kettleby', 'Hedgehog', 'Chatty', 'A cheerful hedgehog with a permanent apron, who takes gravy very seriously. Runs the Brewhouse and mentors Brewroots.',
         'CB', 'ss-brewhouse', '🍲', 'The Brewhouse', 'Copper kettles, hanging herbs and the smell of something good. Brewroots come to cook and compare recipes.'],
 ];
 

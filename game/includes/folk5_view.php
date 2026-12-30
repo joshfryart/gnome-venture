@@ -21,16 +21,16 @@ require_once __DIR__ . '/town_social.php';
 const FOLK5_TABS = ['MB' => 'Mossbottom', 'NA' => 'Maplewold', 'NWE' => 'Mistmoor', 'CA' => 'Maizehollow', 'CB' => 'Sunsprinkle', 'SA' => 'Rainroot'];
 /** Words Wren writes when that many chairs are taken. */
 const LONG_TABLE_WREN = [
-    0 => 'A table with thirty-six chairs, on the square, over the crack. Marigold wipes it down every evening. There’s a bowl out. It’s only the one.',
-    5 => '“Five. Marigold has got out the big ladle. I hadn’t known there was a big ladle. I don’t think Marigold wanted to bring it up.”',
+    0 => 'A table with thirty-six chairs, on the square, over the crack. Marigold wipes it down every evening. There’s just one bowl out so far.',
+    5 => '“Five! Marigold has got out the big ladle. I hadn’t known there was a big ladle. I think Marigold was saving it for a full table.”',
     15 => '“Fifteen, and somebody has asked for the salt from the far end. It took four people to pass it. I’ve been waiting years to see that.”',
-    25 => '“Twenty-five. You can’t hear one conversation any more, only all of it. I shut my notebook. I thought I’d just sit.”',
+    25 => '“Twenty-five. Everybody is talking at once and I can’t write it all down. I shut my notebook. I just want to sit and listen.”',
     35 => '“One left. No, that one’s taken. Go and wash your hands.”',
     36 => '“Thirty-six. Nobody has said anything for a while. It’s the good kind of quiet. Pass the potatoes.”',
 ];
 const LONG_TABLE_LEAD = [
-    'NA' => '“I’ll sit by the door. In case of weather.”', 'NWE' => '“I’ll just perch. I’m not stopping.” That was three hours ago.', 'CA' => '“Thirty-six. I came early to check.”',
-    'CB' => '“Who laid these forks? No, leave them. Leave them. I’ll do it.”', 'SA' => '“I shall take the head of the table! It’s round at this end? Then I shall take that!”',
+    'NA' => '“I’ll sit by the door, so I can watch the weather.”', 'NWE' => '“I’ll just perch. I’m not stopping.” That was three hours ago.', 'CA' => '“Thirty-six chairs. I came early to count them.”',
+    'CB' => '“Who laid these forks like this? No, leave them. I’ll put them right.”', 'SA' => '“I shall take the head of the table! It’s round at this end? Then I shall take the round end!”',
 ];
 
 // ======================= The people =======================
@@ -365,7 +365,7 @@ function long_table(int $uid, bool $full = false): array
             $h = mend_home($loc);
             $in = $full || in_array('home', $done[$id] ?? [], true);
             $rel = 'assets/img/folk/portrait/' . $h['art'] . '.png';
-            $out[] = ['code' => $code, 'name' => $h['name'], 'who' => $loc['name'], 'img' => $h['art'] !== '' && is_file(APP_ROOT . '/' . $rel) ? url($rel) : '', 'taken' => $in, 'say' => $in ? $h['name'] . ', ' . $h['who'] . '. ' . $h['door'] : 'Nobody yet.'];
+            $out[] = ['code' => $code, 'name' => $h['name'], 'who' => $loc['name'], 'img' => $h['art'] !== '' && is_file(APP_ROOT . '/' . $rel) ? url($rel) : '', 'taken' => $in, 'say' => $in ? $h['name'] . ', ' . $h['who'] . '. ' . $h['door'] : 'Nobody sits here yet.'];
         }
         $n = q_one('SELECT * FROM npcs WHERE slug = ?', [R5_LEAD[$code]]);
         $in = $n && ($full || mend_lamp_lit($uid, $code));
@@ -394,7 +394,7 @@ function long_table_line(int $n): string
 {
     $l = '';
     foreach (LONG_TABLE_WREN as $at => $t) if ($n >= $at) $l = $t;
-    return $n > 0 && $n < 5 ? 'Marigold has put out ' . ($n === 1 ? 'a second bowl' : 'more bowls') . '. There is still a lot of table.' : $l;
+    return $n > 0 && $n < 5 ? 'Marigold has put out ' . ($n === 1 ? 'a second bowl. There is still plenty of room.' : 'more bowls. There are still a lot of empty chairs.') : $l;
 }
 
 /** The table, 9 chairs in a row, two rows on each side. */

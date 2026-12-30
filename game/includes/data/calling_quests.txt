@@ -18,7 +18,7 @@
 #             guides | recipes | roads (spec = part of a road name)
 # mode give:  kind is give; spec = item:slug:N,coins:N,meal:N,fine:N  (handed in at the mentor, in order, once everything else is done)
 
-C|rootwarden-1|rootwarden|2|Deep Roots|burdock-deepdelve|1500|6100|rich-loam|3|Soil Tender|Burdock Deepdelve sniffs a handful of soil, sighs happily, and sniffs another.\n\n"Good earth is patient, little gnome. Show me you can grow it slowly and keep it. Feed it, plant it, harvest from it, and bring me the dust and compost that a proper bed is made of."|Burdock presses a fist of black earth into your palm.\n\n"Deep roots, steady hands. You have the look of someone who listens to the ground. The Rootwardens would call you a Journeyman and a Soil Tender, and so do I."
+C|rootwarden-1|rootwarden|2|Deep Roots|burdock-deepdelve|1500|6100|rich-loam|3|Soil Tender|Burdock Deepdelve sniffs a handful of soil, sighs happily, and sniffs another.\n\n"Good earth is patient, little gnome. Show me you can grow it slowly and look after it. Feed it, plant it, harvest from it, and bring me the dust and compost that a proper bed is made of."|Burdock presses a fist of black earth into your palm.\n\n"Deep roots, steady hands. You have the look of someone who listens to the ground. The Rootwardens would call you a Journeyman and a Soil Tender, and so do I."
 T|rootwarden-1|state|hearts|4|3|Bring the soil of 3 beds to 4 hearts
 T|rootwarden-1|event|tend|slug=plant|15|Plant 15 seeds
 T|rootwarden-1|event|harvest||30|Harvest 30 crops
@@ -28,7 +28,7 @@ T|rootwarden-1|state|friends|1@Mistmoor|1|Get to know somebody in Mistmoor (Acqu
 T|rootwarden-1|give|give|item:rock-dust:4,item:plain-compost:3|1|Bring Burdock the makings of a good bed (4 Rock Dust, 3 Plain Compost)
 
 # ---- Rootwarden, chapter 2 (Master)
-C|rootwarden-2|rootwarden|3|Heartwood|burdock-deepdelve|3000|11800|worm-castings|5|Warden of the Deep|Burdock Deepdelve is waiting by the Root Cellar door, one paw resting on a barrel of black earth.\n\n"A Journeyman grows good soil. A Master grows soil that remembers. Build me a bed that glows like an old oak's heart, and show me the dark places under the hills where the roots go."|Burdock bows so low his whiskers brush the floor.\n\n"Heartwood, little gnome. The ground will know your name now. Go gently, Warden of the Deep."
+C|rootwarden-2|rootwarden|3|Heartwood|burdock-deepdelve|3000|11800|worm-castings|5|Warden of the Deep|Burdock Deepdelve is waiting by the Root Cellar door, one paw resting on a barrel of black earth.\n\n"A Journeyman grows good soil. A Master grows soil that stays good for years. Build me a bed that glows like an old oak's heart, and show me the dark places under the hills where the roots go."|Burdock bows so low his whiskers brush the floor.\n\n"Heartwood, little gnome. You make me proud. The ground will know your name now, Warden of the Deep."
 T|rootwarden-2|state|hearts|5|1|Bring the soil of a bed to 5 hearts
 T|rootwarden-2|state|hearts|4|8|Keep 8 beds at 4 hearts or better
 T|rootwarden-2|event|tend|slug=plant|40|Plant 40 seeds
@@ -47,7 +47,7 @@ T|bloomcaller-1|event|sell|cat=flower|10|Sell 10 cut flowers
 T|bloomcaller-1|event|townact|slug$=-picnic|2|Have a picnic in a town twice
 T|bloomcaller-1|give|give|item:beeswax-candles:2|1|Bring Zinnia 2 Beeswax Candles
 
-C|bloomcaller-2|bloomcaller|3|The Honey Year|zinnia-fuzzbottom|3000|11800|rich-loam|5|Keeper of Blooms|Zinnia is sitting very still, for her, on the edge of a honey jar.\n\n"A whole year of flowers, that's what a Master carries. Grow them by the hundred, save their seeds, and go and see how far away gardens bloom. Then come and tell me everything."|Zinnia dabs her eyes with a petal.\n\n"The Hollow has never smelled so sweet. Keeper of Blooms, the honey is yours whenever you like."
+C|bloomcaller-2|bloomcaller|3|The Honey Year|zinnia-fuzzbottom|3000|11800|rich-loam|5|Keeper of Blooms|Zinnia is sitting very still, for her, on the edge of a honey jar.\n\n"A whole year of flowers, that's what it takes to be a Master. Grow them by the hundred, save their seeds, and go and see how far away gardens bloom. Then come and tell me everything."|Zinnia dabs her eyes with a petal.\n\n"The Hollow has never smelled so sweet. Keeper of Blooms, the honey is yours whenever you like."
 T|bloomcaller-2|event|harvest|kind=flower|60|Harvest 60 flowers
 T|bloomcaller-2|state|known|flower|15|Harvest 15 different flowers
 T|bloomcaller-2|event|seed_saved|kind=flower|10|Save 10 flower seeds
@@ -66,17 +66,17 @@ T|thornblade-1|event|page|slug^=creature:|5|Meet 5 new kinds of creature
 T|thornblade-1|event|craft|slug=wattle-fence|2|Craft Wattle Fences twice
 T|thornblade-1|give|give|item:flint:6,item:timber-plank:2|1|Bring the Captain 6 Flint and 2 Timber Planks
 
-C|thornblade-2|thornblade|3|Thorn Master|bracken-spurwing|3000|11800|rich-loam|5|Hedge Knight|Captain Bracken Spurwing is polishing a very old badge.\n\n"The great beasts, the deep lairs, the far corners nobody maps. That's the Master's road. Prove you can hold a line when it matters, and fence your own beds well while you do."|The Captain stands to full height, which is quite tall for a beetle.\n\n"Hedge Knight. I'd follow you into any bramble. Wear the title well."
+C|thornblade-2|thornblade|3|Thorn Master|bracken-spurwing|3000|11800|rich-loam|5|Hedge Knight|Captain Bracken Spurwing is polishing a very old badge.\n\n"The Master's road goes to the great beasts, the deep lairs and the far corners nobody maps. Show me you can stand your ground when it matters, and fence your own beds well while you do."|The Captain stands up as tall as a beetle can.\n\n"Hedge Knight. I'd follow you into any bramble. Wear the title proudly, you've earned it."
 T|thornblade-2|event|defeat||60|Calm or see off 60 creatures
 T|thornblade-2|event|defeat|size=boss|2|Calm or see off 2 of the biggest
 T|thornblade-2|state|clears|delve|3|Clear 3 different delves
-T|thornblade-2|state|clears|lair|1|Settle things with the guardian of a lair
+T|thornblade-2|state|clears|lair|1|Calm or see off the guardian of a lair
 T|thornblade-2|event|depth||5|Reach 5 steps off the road
 T|thornblade-2|event|craft|slug=wattle-fence|6|Craft Wattle Fences 6 times
 T|thornblade-2|give|give|fine:3|1|Bring the Captain 3 uncommon or rare finds
 
 # ---- Seedkeeper
-C|seedkeeper-1|seedkeeper|2|The Seed Library|sorrel-inkcap|1500|6100|worm-castings|3|Seed Scribe|Sorrel Inkcap peers over a very large book, one eyestalk on the page and one on you.\n\n"Ah. A Seedkeeper. Every seed is a story, and most are unfinished. Learn your plants properly, save their seeds, read the old histories. Slowly, mind. We are in no hurry here."|Sorrel closes the book with great care.\n\n"Well read, well grown. Your name goes in the margin now, Seed Scribe. Not in pencil."
+C|seedkeeper-1|seedkeeper|2|The Seed Library|sorrel-inkcap|1500|6100|worm-castings|3|Seed Scribe|Sorrel Inkcap peers over a very large book, one eyestalk on the page and one on you.\n\n"Ah. A Seedkeeper. Every seed is a story, and most are unfinished. Learn your plants properly, save their seeds, read the old histories. Slowly, mind. We are in no hurry here."|Sorrel closes the book with great care.\n\n"Well read, well grown. Your name goes in the margin now, Seed Scribe. In ink, so it stays."
 T|seedkeeper-1|state|mastered||3|Master 3 plants (full knowledge)
 T|seedkeeper-1|event|seed_saved||10|Save 10 seeds
 T|seedkeeper-1|state|known||12|Harvest 12 different plants
@@ -95,7 +95,7 @@ T|seedkeeper-2|state|known||40|Harvest 40 different plants
 T|seedkeeper-2|give|give|item:seed-pearl:2|1|Bring Sorrel 2 Seed Pearls
 
 # ---- Wayfinder
-C|wayfinder-1|wayfinder|2|The Trailmarker|tumble-waymarsh|1500|6100|timber-plank|3|Trailwise|Tumble Waymarsh pops out of the Trailmarker's Hut with a map in each paw and a third under one ear.\n\n"There you are! Roads are just gardens that go sideways. Come on, walk a few, find the hidden corners, learn the crossroads. I'll be right here when you're done."|Tumble tosses a map in the air and catches it.\n\n"Trailwise! You read a road like a book now. The next one's longer, you know."
+C|wayfinder-1|wayfinder|2|The Trailmarker|tumble-waymarsh|1500|6100|timber-plank|3|Trailwise|Tumble Waymarsh pops out of the Trailmarker's Hut with a map in each paw and a third under one ear.\n\n"There you are! Roads are just long, thin gardens. Come on, walk a few, find the hidden corners, learn the crossroads. I'll be right here when you're done."|Tumble tosses a map in the air and catches it.\n\n"Trailwise! You read a road like a book now. Come and see me when you want a longer one."
 T|wayfinder-1|state|regions||2|Visit 2 regions
 T|wayfinder-1|state|places|any|4|Find 4 hidden places
 T|wayfinder-1|event|gather||20|Gather 20 things on your adventures
@@ -115,7 +115,7 @@ T|wayfinder-2|event|haven||3|Use 3 havens (rest or stay)
 T|wayfinder-2|give|give|item:wayfarer-s-staff:1|1|Bring Tumble a Wayfarer's Staff
 
 # ---- Brewroot
-C|brewroot-1|brewroot|2|The Brewhouse|juniper-kettleby|1500|6100|rich-loam|2|Kettle Hand|Juniper Kettleby is stirring something that smells wonderful and slightly dangerous.\n\n"A Brewroot! Come in, mind the steam. Real cooking is meals, not snacks: proper dishes with patience in them. Cook, taste, forage, and see how many recipes you can find."|Juniper tastes your last dish and says nothing for a long moment.\n\n"...Again. Please. Kettle Hand, the Brewhouse has a hook with your name on it."
+C|brewroot-1|brewroot|2|The Brewhouse|juniper-kettleby|1500|6100|rich-loam|2|Kettle Hand|Juniper Kettleby is stirring something that smells wonderful and slightly dangerous.\n\n"A Brewroot! Come in, mind the steam. Real cooking is meals, not snacks: proper dishes that take their time. Cook, taste, forage, and see how many recipes you can find."|Juniper tastes your last dish and says nothing for a long moment.\n\n"That was lovely. Please make it again! Kettle Hand, the Brewhouse has a hook with your name on it."
 T|brewroot-1|event|cook|tier=meal/feast|10|Cook 10 meals (Meal or Feast dishes)
 T|brewroot-1|event|cook|tier=meal/feast,distinct=1|4|Cook 4 different Meal or Feast dishes
 T|brewroot-1|event|page|slug^=recipe:|4|Discover 4 new recipes
@@ -124,7 +124,7 @@ T|brewroot-1|event|gather||12|Gather 12 things (forage for the pot)
 T|brewroot-1|event|townact|slug$=-drink|2|Order a drink at a teahouse twice
 T|brewroot-1|give|give|meal:3|1|Bring Juniper 3 home-cooked meals
 
-C|brewroot-2|brewroot|3|Master Brewer|juniper-kettleby|3000|11800|rich-loam|5|Master Brewer|Juniper Kettleby has put on a clean apron, which is a first.\n\n"Thirty meals, a dozen dishes, two feasts, and a taste of faraway spices. That is the Master's test. Feed people. Feed them well."|Juniper hangs a small copper ladle on your belt.\n\n"Master Brewer. There is nothing left to teach you, so I shall simply ask you to cook for me every Sunday."
+C|brewroot-2|brewroot|3|Master Brewer|juniper-kettleby|3000|11800|rich-loam|5|Master Brewer|Juniper Kettleby has put on a clean apron for the very first time.\n\n"Thirty meals, a dozen dishes, two feasts, and a taste of faraway spices. That is the Master's test. Feed people well and send them home happy."|Juniper hangs a small copper ladle on your belt.\n\n"Master Brewer. There is nothing left to teach you, so I shall simply ask you to cook for me every Sunday."
 T|brewroot-2|event|cook|tier=meal/feast|30|Cook 30 meals (Meal or Feast dishes)
 T|brewroot-2|event|cook|tier=meal/feast,distinct=1|12|Cook 12 different Meal or Feast dishes
 T|brewroot-2|event|cook|tier=feast|2|Cook 2 feasts (needs Kitchen III)

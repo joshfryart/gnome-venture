@@ -7,7 +7,7 @@
 # {qty} {item} {npc} are filled in. Amounts for harvest/deliver jobs grow a little with your garden size.
 # Monthly jobs pay part of the reward at every stage, and the rest plus the item at the end.
 
-daily|harvest|A busy morning|{npc} would like to see somebody carrying a full basket. Pick {qty} crops, any kind.|4|8|1|60|20|-
+daily|harvest|A busy morning|{npc} would love to see a full basket again. Pick {qty} crops, any kind.|4|8|1|60|20|-
 daily|harvest_crop|Fresh for the stall|{npc} has customers asking for {item}. Harvest {qty}.|5|12|1|70|25|-
 daily|deliver_crop|Market basket|{npc} is short of {item} at the market. Bring {qty}.|4|10|1|90|25|plain-compost:1
 daily|water|Thirsty weather|It hasn’t rained in days. Water plants {qty} times.|8|16|1|50|20|-
@@ -15,7 +15,7 @@ daily|gather|Bits and bobs|{npc} collects curiosities. Gather {qty} things on an
 daily|cook|Lunch for the workers|{npc} is feeding a work crew. Cook {qty} meal.|1|1|1|80|25|-
 daily|craft|Handy gnome|{npc} has the glue out and nothing to stick. Make {qty} things, any kind.|1|2|1|70|25|-
 daily|deliver_part|Hides for the tanner|{npc} is short of hides. Bring {qty} {item}, whichever you have.|2|4|1|90|25|-|any-hide
-daily|defeat|Pests on the path|Travellers are being looked at. Calm {qty} creatures on the road, or see them off.|2|4|1|80|30|-
+daily|defeat|Pests on the path|Travellers are being frightened. Calm {qty} creatures on the road, or see them off.|2|4|1|80|30|-
 
 weekly|harvest_crop|Bulk order|{npc} is stocking up on {item} for the week. Harvest {qty}.|30|60|1|450|120|rich-loam:2
 weekly|deliver_crop|The big shop|{npc} is putting on a feast and needs {qty} {item}.|20|40|1|550|130|worm-castings:3
@@ -24,7 +24,7 @@ weekly|deliver_part|Plates for the smith|{npc} is mending armour and wants {qty}
 weekly|deliver_part|Fine feathers|{npc} is making a feather cloak and wants {qty} {item}.|1|2|1|550|140|@treasure-seed:1|rare-wing
 weekly|deliver_dish|Feast day|{npc} is hosting a feast. Bring {qty} {item}.|3|5|1|600|140|@treasure-seed:1
 weekly|gather|Field notes|Wren wants specimens. Gather {qty} things on adventures this week.|15|25|1|500|140|@rare-gather:1
-weekly|cook|Week of suppers|{npc} is laid up and needs feeding. Cook {qty} meals this week.|5|8|1|450|120|kelp-meal:2
+weekly|cook|Week of suppers|{npc} is stuck in bed and needs feeding. Cook {qty} meals this week.|5|8|1|450|120|kelp-meal:2
 weekly|defeat|Clear the roads|{npc} would like the carts to run on time for once. Calm or beat {qty} creatures this week.|8|14|1|600|160|@rare-material:1
 weekly|grade|Good soil|{npc} wants to see what no-till can do. Raise a bed to soil grade C.|4|4|1|500|150|rock-dust:2
 

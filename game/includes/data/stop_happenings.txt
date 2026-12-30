@@ -5,23 +5,23 @@
 quiet_day|🍃|A quiet day|Nothing much is happening at {place} today. A good day to sit, mend and chat.|any|-|rest,lore,tend|5
 market_day|🧺|Market day|Stalls are out at {place} today, and everyone has something to sell or swap.|market,mill,inn,orchard,ferry|dp=dawn,day|trade,cook,play|4
 traveller|🎒|A traveller in town|A traveller has stopped at {place} with news from the road and a pack full of curiosities.|any|-|trade,lore,play|3
-lost_thing|🔎|Something is missing|Somebody has lost something at {place}, and the whole stop is looking for it.|any|dp=dawn,day,dusk|gather,fix,play|3
-cosy_weather|☔|A day for staying in|The weather has everyone indoors at {place}: kettles on, stories out.|any|we=rain,storm,snow,frost,fog|cook,lore,rest|5
+lost_thing|🔎|Something is missing|Somebody has lost something at {place}, and everyone is helping to look for it.|any|dp=dawn,day,dusk|gather,fix,play|3
+cosy_weather|☔|A day for staying in|The weather has everyone indoors at {place}, with the kettles on and stories to tell.|any|we=rain,storm,snow,frost,fog|cook,lore,rest|5
 harvest_glut|🍎|Too much harvest|{place} has more harvest than it can eat. Everyone is picking, cooking and giving it away.|market,mill,inn,orchard,herb,camp|se=autumn|gather,cook,trade|4
-repairs|🔨|Repair day|The weather has been hard on {place}. Fences, roofs and ropes need hands.|any|se=autumn,winter,spring|fix,craft,tend|3
+repairs|🔨|Repair day|The weather has been hard on {place}. Fences, roofs and ropes all need fixing.|any|se=autumn,winter,spring|fix,craft,tend|3
 night_watch|🌙|A still night|{place} is quiet and the sky is full. Folk have come out to watch and tell tales.|any|dp=dusk,night|lore,rest,play|3
 fog_morning|🌫️|A fog on the water|The fog is so thick at {place} that everyone is talking in whispers and walking into things.|any|we=fog|lore,rest,play|3
-first_frost|🧊|The first frost|Every puddle at {place} has a lid on it this morning, and the children are skating on them in boots.|any|we=frost,snow|play,cook,rest|3
+first_frost|🧊|The first frost|Every puddle at {place} has a lid of ice on it this morning, and the children are skating on them in boots.|any|we=frost,snow|play,cook,rest|3
 storm_aftermath|🌩️|After the storm|Branches and tiles are everywhere at {place}. Folk are out with brooms and ladders.|any|we=storm,wind|fix,tend,gather|3
-bake_day|🥖|Bake day|The big oven at {place} is lit, and the whole stop smells of crust and woodsmoke.|market,mill,inn,camp|dp=dawn,day|cook,trade,rest|4
+bake_day|🥖|Bake day|The big oven at {place} is lit, and everything smells of crust and woodsmoke.|market,mill,inn,camp|dp=dawn,day|cook,trade,rest|4
 berry_rush|🫐|Berries are ripe|The bushes around {place} are heavy and everybody has purple fingers.|orchard,herb,camp,spring,market|se=summer,autumn|gather,cook,trade|4
 spring_clean|🧹|Spring clean|Doors and windows at {place} are flung open, and rugs hang over every rail.|any|se=spring|tend,fix,craft|3
 snow_day|⛄|A snow day|Snow has shut {place} in. Nobody is going anywhere, so everybody is making something.|any|we=snow|craft,cook,play|3
 market_dusk|🕯️|Lamplit stalls|The stalls at {place} stay open after dark, lit by lanterns, selling the odds and ends.|market,inn,jetty,ferry|dp=dusk,night|trade,lore,cook|3
 ferry_late|⛴️|The ferry is late|The ferry has not come and the whole queue at {place} has decided to make the best of it.|ferry,jetty|dp=dawn,day,dusk|play,lore,cook|3
 shrine_day|🕊️|A quiet pilgrimage|Walkers in grey cloaks have come to {place}. They leave small gifts and do not say why.|shrine,spring,tower|dp=dawn,day|lore,rest,tend|3
-mill_busy|🌾|The wheel is turning|The mill at {place} is grinding flat out, and flour hangs in the air like a mild snow.|mill,market|se=autumn,winter|cook,trade,craft|3
-fiddler|🎻|A fiddler passes through|A fiddler has settled on a barrel at {place} and cannot be persuaded to stop.|any|dp=dusk,night|play,cook,lore|3
+mill_busy|🌾|The wheel is turning|The mill at {place} is grinding flat out, and flour hangs in the air like light snow.|mill,market|se=autumn,winter|cook,trade,craft|3
+fiddler|🎻|A fiddler passes through|A fiddler has settled on a barrel at {place} and is having too much fun to stop.|any|dp=dusk,night|play,cook,lore|3
 swarm|🐝|A swarm of bees|A swarm has settled on a gatepost at {place}. Everyone is being very calm and very far away.|orchard,herb,camp,market,spring|se=spring,summer|gather,tend,lore|2
 bread_day|🥖|Bread day|Every oven at {place} is lit at once, and the whole lane smells of warm crust.|any|dp=dawn,day|cook,trade,rest|3
 kite_wind|🪁|A kite wind|A steady wind has come to {place}, and every child (and a few grown gnomes) has a kite up.|any|we=wind,cloud,sun|play,craft,rest|3
@@ -30,4 +30,4 @@ swap_shelf|📚|The swap shelf is full|Someone has stocked the swap shelf at {pl
 bee_swarm|🐝|A swarm of bees|A swarm has landed on a fence post at {place}. Everyone is being very calm about it, from a distance.|any|se=spring,summer|tend,gather,lore|2
 mushroom_rain|🍄|Mushroom morning|After the rain the edges of {place} are dotted with mushrooms, and baskets are out.|any|we=rain,fog/dp=dawn,day|gather,cook,tend|3
 snow_gnome|⛄|Snow-gnome contest|Snow has fallen on {place}, and a snow-gnome building contest has broken out in the lane.|any|we=snow,frost|play,craft,cook|3
-lantern_walk|🏮|A lantern walk|After dark, folk at {place} walk the lanes with paper lanterns and no particular destination.|any|dp=dusk,night|lore,rest,play|3
+lantern_walk|🏮|A lantern walk|After dark, folk at {place} walk the lanes with paper lanterns, just for the pleasure of it.|any|dp=dusk,night|lore,rest,play|3

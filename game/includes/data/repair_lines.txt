@@ -6,48 +6,48 @@
 # A personality’s own lines win over the “any” lines of the same state. Tags: {folk} the mender, {place} the stop, {item} what is needed (held only, and always there).
 # Max 140 characters, no em dash. Shown in curly quotes, like data/stop_chat.txt.
 
-low|any|We sweep round the hole. It’s a tidy hole, as holes go.
-low|any|Somebody will fix it, they said. That was years ago. I think they meant you.
-low|any|It was all over before the kettle boiled. The kettle’s fine. It’s more or less everything round the kettle.
+low|any|We sweep round the hole every day. At least it’s a tidy hole.
+low|any|They told us somebody would come and fix it. That was years ago. I’m so glad it’s you!
+low|any|It was all over before the kettle boiled. The kettle’s fine. It’s everything round the kettle that needs mending.
 low|Cheerful|Look at it this way: you can see the stars from the kitchen now! And the kitchen from the stars!
-low|Grumpy|The ground bellowed. I bellowed back. That’s as far as it’s got.
+low|Grumpy|The ground bellowed. I bellowed back. It didn’t fix anything.
 low|Dreamy|There used to be a wall there. I still go round by the door.
 low|Chatty|Everyone on the road has a theory about that roof. None of them involve a hammer.
 low|Shy|It’s… you might want to… not lean on that.
 low|Curious|Is that a trowel? Does it do walls? Has it ever done walls? Would it like to?
 low|Fussy|Mind the rubble. It’s in order. That’s the large, that’s the small, and that’s the sofa.
-low|Generous|It isn’t much, but come in. Well. You are in. That was the front of it.
+low|Generous|It isn’t much, but come in. Oh, you are in. That used to be the front of the house.
 low|Sleepy|I slept through the Quake. I woke up and thought, that’s draughty.
-low|Proud|Finest ruin on this road. People used to say house.
-low|Eager|I’ve got a hammer! I’ve had it ready for years! I don’t know which end you’d like!
-low|Warm|Sit by me, it’s the dry bit. We take turns at it, and it’s yours.
+low|Proud|Finest ruin on this road. It was the finest house, before.
+low|Eager|I’ve got a hammer! I’ve had it ready for years! I just don’t know which end to hold!
+low|Warm|Sit by me, it’s the dry bit. We take turns here, and now it’s your turn.
 
 held|any|We can go on once there’s {item}. I’d fetch it, but I’d have to stop holding this up.
-held|any|Ladder’s ready. Hands are ready. Still to come: {item}.
-held|Grumpy|{item}. Not much to ask. I asked anyway.
+held|any|Ladder’s ready. Hands are ready. Now all we need is {item}.
+held|Grumpy|{item}. That’s all I need. Not much to ask, is it?
 held|Chatty|All it wants is {item}, and I’ve told everybody, and they all said oh yes, and then we talked about soup.
-held|Shy|If you happened to have {item}… no, it’s all right. But if you did.
-held|Fussy|{item}, and the good sort. I’ll know.
+held|Shy|If you happened to have {item}… no, it’s all right. But if you did, it would help.
+held|Fussy|{item}, and the good sort, please. I can always tell.
 held|Generous|I’d give you the {item} myself, only I gave it to someone. I forget who. They looked cold.
 held|Proud|I require {item}. Please. I require it please.
 
-paid|any|That’ll do it. Stand back. No, further.
-paid|any|It’s all here. The hammering starts after tea. Possibly during.
+paid|any|That’s everything we need. Stand back. No, further.
+paid|any|It’s all here. The hammering starts after tea. Or during tea, if we can’t wait.
 paid|Curious|So that goes there, and that goes there, and what’s this one? Is it lunch?
 paid|Eager|It’s here! It’s all here! I’ve already dropped some! It’s still here!
 paid|Warm|You carried all that? Put it down. No, put yourself down. I’ll do the crates.
 
 work|any|Scaffold’s up. First time {place} has had a ladder in years.
-work|any|Nearly there, I said. I say it every day. One of these days it’ll slip out true.
+work|any|Nearly there, I said. I say it every day. One of these days I’ll be right.
 work|Shy|It’s coming along. I put a nail in. Just the one. It’s a good nail.
 work|Sleepy|All that hammering. It’s lovely. I drop straight off.
 work|Dreamy|I went round by the door today, and there was a wall. I said hello to it.
-work|Fussy|It’s going up very nicely. Half an inch to the left. It’s you or the house, I don’t mind which.
-work|Cheerful|Can’t see the stars from the kitchen any more! Oh, well! Soup!
+work|Fussy|It’s going up very nicely. Half an inch to the left, please. You or the house, I don’t mind which.
+work|Cheerful|Can’t see the stars from the kitchen any more! Oh, well! No rain in the soup!
 
-done|any|Mended. I keep looking up at it. Habit.
+done|any|It’s mended. I keep looking up at it, just to be sure.
 done|any|Rain came last night. It stayed outside. Lovely.
 done|Proud|Best roof on the road. Tell them at the next stop.
 done|Chatty|I’ve had eleven people in to look at the ceiling. We just stand there. It’s the most we’ve talked in years.
-done|Generous|There’s a spare bed now. I made it up. I don’t know who for. That’s what’s so nice about it.
-done|Curious|What did we do about draughts before? I mean, I know. We had them. But what did we do?
+done|Generous|There’s a spare bed now. I made it up for whoever needs it next. It’s nice to have room again.
+done|Curious|What did we do about draughts before? I mean, I know. We had them. But how did we ever get warm?

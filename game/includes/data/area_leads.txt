@@ -10,10 +10,10 @@
 # ---- The Maplewold (NA): Clover, Grumpy
 NA|*|1|The roof went the night of the Quake. The sap doesn’t know that. It’s running anyway.
 NA|*|2|Next it wants {need}. I’d help, but I’m holding the bucket.
-NA|*|3|Better. Drip’s slower. I’ve started counting it, which is no way to live.
+NA|*|3|That’s better. The drip’s slower now. I’ve started counting the drips, so please hurry.
 NA|*|4|Done. All of Maplewold smells of syrup and nobody is complaining. I’ve checked.
 NA|*|5|Wren’s on the road, on the lit side, walking slowly. She waved at a lamp.
-NA|maplewold-1-first-lamp|1|You’re the one with the trowel. Good. I’ve got a list. It’s a short list. It says roofs.
+NA|maplewold-1-first-lamp|1|You’re the one with the trowel. Good. I’ve got a short list of what needs mending, and it’s all roofs.
 NA|maplewold-1-first-lamp|4|Two roofs. It rained on both and I went and stood under them. Dry. Dull, almost. Do some more.
 NA|maplewold-2-halfway-home|1|They’re not lost. I know where they all are. They’re just not here, and it’s been years.
 NA|maplewold-2-halfway-home|4|Had to cut more bread this week. Had to find the other knife.
@@ -25,10 +25,10 @@ NA|haven|1|Sugar Shack’s cold. The sap’s going in the snow. The snow’s del
 NA|haven|4|Pan’s on at the Shack. Go in, sit down, get stuck to something.
 
 # ---- Mistmoor (NWE): Willow, Chatty
-NWE|*|1|It’s a bridge on one side, that’s the trouble, we’ve ever so much of this side. It’s the other side we need.
+NWE|*|1|It’s only half a bridge, that’s the trouble, we’ve ever so much of this side. It’s the other side we need to reach.
 NWE|*|2|Now they were saying {need}. Well, I was saying it. They were nodding. You could tell from the hats.
 NWE|*|3|Halfway! I stood in the middle and had a chat with nobody. I’ve had worse chats.
-NWE|*|4|Dry feet. I’d forgotten. My toes have come up lovely. Do you want to see? No. Well, they have.
+NWE|*|4|Dry feet! I’d forgotten how nice they are. My toes have come up lovely. Do you want to see? No? Well, they have.
 NWE|*|5|Wren came out of the fog with her handcart, only there wasn’t any fog, so we just saw her. For miles. It was awkward.
 NWE|mistmoor-1-first-lamp|1|Sit, sit. Six villages and not one’s speaking, and I should know, I’ve told each of them what the others didn’t say.
 NWE|mistmoor-1-first-lamp|4|Two lamps, and each asked me, ever so casual, whether the other’s was brighter. That’s how it starts, you know. Friendship.
@@ -42,12 +42,12 @@ NWE|haven|1|The Tearoom’s range went cold and then the scones did, and there�
 NWE|haven|4|Kettle’s on at the Thatchtop. I only popped in. That was yesterday.
 
 # ---- Maizehollow (CA): Hazel, Chatty, counts
-CA|*|1|One granary, no door. Nine mice on Monday, thirty on Friday. They bring friends.
+CA|*|1|One granary, no door. Nine mice on Monday, thirty by Friday. They keep bringing their friends.
 CA|*|2|It wants {need}. I’ve written it down twice, so we’re only looking for half of what it says.
 CA|*|3|Halfway. The mice have filed a complaint. It’s in very small writing, but there are four pages.
-CA|*|4|Sacks in, door on. First full count since the Quiet. I counted it twice. The second time was for fun.
+CA|*|4|The sacks are in and the door is on. My first full count since the Quiet! I counted twice, the second time for fun.
 CA|*|5|Wren’s cart came up the Flats this morning. Two wheels, one wren, four hundred pages. I didn’t mean to count. I did.
-CA|maizehollow-1-first-lamp|1|That’s one gnome, one trowel, one hat. Good. I’ve been short of all three.
+CA|maizehollow-1-first-lamp|1|That’s one gnome, one trowel, one hat. Good! I’ve been needing all three.
 CA|maizehollow-1-first-lamp|4|Two mended, four to go, and I wrote it in ink. I haven’t used ink for years.
 CA|maizehollow-2-half-a-pot|1|Nine to lift the pot, and I can get four. We tried it with four. We’ve got a dent and a story.
 CA|maizehollow-2-half-a-pot|4|How many came? Plenty. Don’t look at me like that. It’s a number. It’s the one after enough.
@@ -59,12 +59,12 @@ CA|haven|1|The Market of a Thousand Chilies. I make it eleven. Two of those are 
 CA|haven|4|A thousand and six. I’ve told them. They’re keeping the sign. They say it’s friendlier.
 
 # ---- The Sunsprinkle Isles (CB): Nettle, Fussy
-CB|*|1|The jetty was perfectly straight. I want that written down. It was straight, and then it wasn’t there.
+CB|*|1|The jetty was perfectly straight. Please write that down. Then the Quake came, and it was gone.
 CB|*|2|{need}, please. Dry, sorted, and not left on the step. I know who leaves things on the step.
-CB|*|3|It is half up, and one plank is upside down. I have said nothing. I have put a small flag on it.
-CB|*|4|Light’s on. The supply boats came in after dark and nobody hit anything. I had a form ready. I shan’t need the form.
+CB|*|3|It is half up, and looking well. One plank is upside down. I did not like to say, so I have put a small flag on it.
+CB|*|4|The light’s on. The supply boats came in after dark and nobody hit anything! I had a form ready, and I’m glad I shan’t need it.
 CB|*|5|Wren’s boat came in by the new light and tied up correctly. I went to tell her so. There was a great deal of spray.
-CB|sunsprinkle-1-first-lamp|1|You may stand there. No, there. Thank you. We are managing. As you can see, we are managing without a harbour.
+CB|sunsprinkle-1-first-lamp|1|You may stand there. No, there. Thank you. We are managing very well, considering we have no harbour.
 CB|sunsprinkle-1-first-lamp|4|Nine passengers and a goat. The goat had no ticket. I have written it one. It seemed to matter to the goat.
 CB|sunsprinkle-2-half-the-boats|1|Twenty-two boats. I can give you the names in order. I can give you them in my sleep. I’m told I do.
 CB|sunsprinkle-2-half-the-boats|4|The columns are even. I have checked the chalk. It is good chalk. It gets in one’s eyes.
@@ -76,10 +76,10 @@ CB|haven|1|The Driftwood has half a mast and a full crew of empty chairs. One wi
 CB|haven|4|They were singing at the Driftwood until two in the morning. I went over to complain. I know the second verse now.
 
 # ---- The Rainroot Reaches (SA): Rowan, Proud, in a canoe
-SA|*|1|Jetty goes halfway. So do the canoes. A lesser pilot would call it a problem.
+SA|*|1|The jetty only goes halfway, and so do the canoes. A lesser pilot would call it a problem.
 SA|*|2|I’ve sent for {need}. By which I mean I’m telling you now, in a firm voice.
-SA|*|3|Three quarters! I supervised. You may have seen me going past. And past.
-SA|*|4|All the way up. I’d have finished it myself, but I didn’t want to take it from you.
+SA|*|3|Three quarters done! I supervised. You may have seen me going past, round and round.
+SA|*|4|It’s mended, all the way up! I’d have finished it myself, but I didn’t want to take it from you.
 SA|*|5|Wren came in by canoe. I steered. She’s only a little damp, and she asked for a rope of her own accord.
 SA|rainroot-1-first-lamp|1|Behold! The high road! Well, that’s where it was. Behold where it was!
 SA|rainroot-1-first-lamp|4|Two lights, and I can tell you which is which. The top one’s higher.

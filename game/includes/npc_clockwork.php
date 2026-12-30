@@ -23,7 +23,7 @@ const NPC_CW_DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 /** kind => [icon, label with {dest}]: what each doing is called on the card. */
 const NPC_CW_KINDS = [
     'stroll' => ['🚶', 'Takes a stroll round {place}'], 'gossip' => ['☕', 'Sits out with the neighbours'], 'tend' => ['🌱', 'Tends a patch'],
-    'errand' => ['🎒', 'Walks over to {dest}'], 'market' => ['🛒', 'Goes to market in {dest}'], 'sight' => ['🔎', 'Goes to {dest}'], 'teach' => ['📚', 'Holds court at their post'],
+    'errand' => ['🎒', 'Walks over to {dest}'], 'market' => ['🛒', 'Goes to market in {dest}'], 'sight' => ['🔎', 'Goes to {dest}'], 'teach' => ['📚', 'Chats to everyone from their post'],
 ];
 const NPC_CW_LOCAL = ['stroll', 'gossip', 'tend'];
 /** [start hour, dwell hours]: slots a doing can start in (an away doing adds 2 hours of walking). */

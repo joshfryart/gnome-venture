@@ -535,7 +535,7 @@ function fight_shoo_html(array $u, array $enc, callable $choice): string
     require_once __DIR__ . '/items.php';
     $c = encounter_creature($enc); $n = (string)$c['name']; $img = creature_image((string)$c['slug'], true);
     return '<div class="shoocard"><span class="shoo-pic">' . ($img !== '' ? art_img($img, 'lg', $n) : '<span class="bigfoe">' . creature_icon($n, (string)$c['size']) . '</span>') . '</span>'
-        . '<div><h3>' . (preg_match('/^[AEIOU]/i', $n) ? 'An ' : 'A ') . e($n) . ' in the way</h3><p>Level ' . (int)$c['level'] . '. It looks up at you. It looks up a long way.</p></div></div>'
+        . '<div><h3>' . (preg_match('/^[AEIOU]/i', $n) ? 'An ' : 'A ') . e($n) . ' in the way</h3><p>Level ' . (int)$c['level'] . '. It looks up at you. You must seem very tall to it.</p></div></div>'
         . '<div class="choicelist">' . $choice('shoo', '👋', 'Shoo', 'It drops what it carries. No XP.', '', 'primary')
         . $choice('stand', '🧩', 'Fight', creature_first_calm((int)$u['id'], $c) ? 'First one you calm: twice the XP' : 'The puzzle table, for XP and Petals') . '</div>';
 }

@@ -31,7 +31,7 @@ creature|-|mountain|Pebbles trickle down the wall, and something large shifts in
 creature|-|mountain|A ledge, a gleam of teeth, and an echo that arrives before the sound.
 problem|-|mountain|The tunnel narrows to a ledge, and the stones below do not look entirely settled.
 find|-|mountain|Crystals glitter in the lantern light, and a few have come loose from the wall.
-chest|-|mountain|A stone door swings aside, and a chest sits on a ledge like a quiet guest.
+chest|-|mountain|A stone door swings aside, and there on a ledge sits a chest, waiting for you.
 # --- DESERT ---
 entry|-|desert|A staircase of sandstone leads down, each step worn into a shallow bowl by long-ago feet.
 creature|-|desert|Dry sand hisses across the floor, and something rattles ahead.
@@ -68,7 +68,7 @@ problem|-|island|Loose coral sand covers the floor, and it has been moved about 
 find|-|island|A smuggler’s niche lies in the rock, with a few things left behind.
 chest|-|island|The tunnel opens onto a hidden cove inside the rock, and a salt-white chest sits in the sand.
 # --- any land: extra variety ---
-entry|-|any|Cool air breathes out of the dark, and the first step down is a very old one.
+entry|-|any|Cool air breathes out of the dark, and the first step down is old and worn.
 entry|se=winter|any|Frost on the threshold, and a little warmth leaking up from below.
 creature|-|any|Your lantern flame dips, and something in the dark shifts to face you.
 creature|-|any|A scrape of claws on stone, a pause, and then another scrape closer.
@@ -80,4 +80,4 @@ find|-|any|A forgotten pack lies against the wall, and it is not entirely empty.
 find|-|any|Something catches the lantern light from a crack in the floor.
 find|-|any|A neat little stash behind a loose stone. Whoever hid it did not come back.
 chest|-|any|The last room is round and quiet, and in the middle, a chest sits as if it was expecting you.
-chest|-|any|At the end of the passage, a heavy chest. The lock has rusted open, mostly.
+chest|-|any|At the end of the passage, a heavy chest. Luckily the lock has rusted open.

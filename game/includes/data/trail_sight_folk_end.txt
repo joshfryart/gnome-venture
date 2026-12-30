@@ -5,19 +5,19 @@
 # ---- End pieces (claude/sights/ideas-end-pieces.md). "A Chatty local" -> a real villager of that kind from the destination's region.
 end-haven-1-grassland|Tilly Puddlefoot|dp=dusk|40|Tilly Puddlefoot is walking home from the tearoom and tells you what is on the shelf today.|fp=1,xp=3
 end-haven-1-grassland|Pomeroy Crumbworth|dp=dusk,day|20|Pomeroy Crumbworth is sniffing the same breeze with his eyes shut, and writes your guess down in his little book.|fp=1,xp=4
-end-haven-1-coast|Linden Kettleby|dp=dawn|45|Linden Kettleby is running to open the stall, presses a free cup of mint tea on you, and points out the right alley with it.|nocheck,fp=1,item=mint-tea:1@50
+end-haven-1-coast|Linden Kettleby|dp=dawn|45|Linden Kettleby is running to open the stall, but stops to give you a free cup of mint tea and point out the right alley.|nocheck,fp=1,item=mint-tea:1@50
 end-haven-1-island|Juniper Gillyflower|dp=night/we=sun,cloud|45|Juniper Gillyflower is walking to the kava circle under the stars and tells you a story on the way.|fp=1,xp=3
-end-haven-1-tundra|Ferrin Pennywhistle|we=snow|45|Ferrin Pennywhistle trudges to the sauna through the snow, grumbling, and grumbles you a mug of cocoa.|fp=1,item=hot-cocoa:1@40
+end-haven-1-tundra|Ferrin Pennywhistle|we=snow|45|Ferrin Pennywhistle trudges to the sauna through the snow, grumbling all the way, but still stops to give you a mug of cocoa.|fp=1,item=hot-cocoa:1@40
 end-haven-1-tundra|Pomeroy Crumbworth|-|25|Pomeroy Crumbworth is waiting by the sauna with a napkin tucked in, hoping somebody will let him taste a sauna bun.|give=sauna-bun:1,fp=2,xp=6,c=10
 end-haven-1-wetland|Pip Teaspoon|dp=dawn|45|Pip Teaspoon poles past on the way to market and waves so hard the boat wobbles.|fp=1,xp=3,nxt=skip
-end-haven-2-grassland|Alder Snailwick|dp=day/we=sun|45|Alder Snailwick is napping against the sign post, with a very peaceful face and a very empty stomach. Let them sleep, or wake them with something warm? // You tiptoe past. Alder mumbles thank you, smiles in their sleep, and a small luck settles on your shoulders. // You wave a warm cornbread under their nose. Alder wakes with a snort, eats it in three bites and is very grateful, and also slightly embarrassed.|choose=Let them sleep~fp=1+buff=luck:1:60;Wake them with cornbread~take=cornbread:1+fp=2+xp=6+c=8
-end-haven-2-coast|Fig Windlass|dp=dawn|45|Fig Windlass holds the sign steady with one hand and a tiny spirit level with the other. It is level, so you get a lemon.|nocheck,fp=1,item=lemon:1@50
+end-haven-2-grassland|Alder Snailwick|dp=day/we=sun|45|Alder Snailwick is napping against the sign post, with a very peaceful face and a very empty stomach. Let them sleep, or wake them with something warm? // You tiptoe past. Alder mumbles thank you, smiles in their sleep, and a bit of good luck settles on your shoulders. // You wave a warm cornbread under their nose. Alder wakes with a snort, eats it in three bites and is very grateful, and also slightly embarrassed.|choose=Let them sleep~fp=1+buff=luck:1:60;Wake them with cornbread~take=cornbread:1+fp=2+xp=6+c=8
+end-haven-2-coast|Fig Windlass|dp=dawn|45|Fig Windlass holds the sign steady with one hand and a tiny spirit level with the other. The sign is level, so Fig gives you a lemon to celebrate.|nocheck,fp=1,item=lemon:1@50
 end-haven-2-island|Lyra Fiddlewing|-|30|Lyra Fiddlewing stops on her way to the tavern and plays you a song right there on the path.|fp=1,xp=3
 end-haven-2-island|Tobias Trundle|-|25|Tobias Trundle is resting on the tavern step with a pot of red paint and asks how his signs are looking these days.|fp=1,xp=4
 end-wonder-1-coast|Linden Pennywhistle|dp=night|40|Linden Pennywhistle comes to watch the glimmers and whispers how to catch fireflies in a jar.|fp=1,item=firefly-glow:1@30
-end-wonder-1-desert|Marigold Nettlebed|-|35|Marigold Nettlebed is measuring the reflection with a stick and would swap a squint along it for a piece of desert glass.|give=desert-glass:1,buff=sense:1:120,fp=1,xp=3
+end-wonder-1-desert|Marigold Nettlebed|-|35|Marigold Nettlebed is measuring the reflection with a stick, and will let you have a look in return for a piece of desert glass.|give=desert-glass:1,buff=sense:1:120,fp=1,xp=3
 end-wonder-1-forest|Tansy Oakenpot|se=spring|45|Tansy Oakenpot has a spade far too big for them, so you help carry it and they share the resin they dug.|fp=1,item=pine-resin:2@50
-end-wonder-1-grassland|Wren Thimblewick|se=autumn/dp=dusk|50|Wren Thimblewick is reading the gate's old rubbings and swaps you a seed for holding the paper.|fp=1,seed=1
+end-wonder-1-grassland|Wren Thimblewick|se=autumn/dp=dusk|50|Wren Thimblewick is reading the gate's old rubbings and gives you a seed for helping to hold the paper.|fp=1,seed=1
 end-wonder-1-island|Perrin Hollowell|-|35|Perrin Hollowell, who has solved the maze forty times, says you traced it wrong. You did not, but you nod politely.|fp=1,xp=3
 end-wonder-1-mountain|Fennel Fiddlewood|se=autumn|45|Fennel Fiddlewood comes down from the vines with a basket for helpers and gives you some grapes.|fp=1,item=grape:2@50
 end-wonder-1-rainforest|Juniper Oakenpot|dp=dawn|45|Juniper Oakenpot is sweeping the temple gate, asks you to wipe your feet, then whispers a riddle hint.|fp=1,xp=4
@@ -31,13 +31,13 @@ end-wonder-2-island|Posy Teaspoon|dp=dusk|45|Posy Teaspoon paddles in at dusk, p
 end-wonder-2-mountain|Hazel Acorncap|dp=dawn|45|Hazel Acorncap walks down at dawn with a flask of cold coffee and pours you a cup.|fp=1,item=cold-brew-coffee:1@40
 end-wonder-2-rainforest|Thimble Cobblefield|we=rain/dp=dawn|45|Thimble Cobblefield brings fruit to the glade on rainy mornings, and you help carry the basket.|fp=1,item=mango:1@40
 end-wonder-2-wetland|Wick Nettlebed|dp=day|40|Wick Nettlebed is waiting for the stork with the post and lets you hold the letter bag.|fp=1,xp=3,letter=stork-post
-end-delve-1-coast|Gaffer Brineworth|dp=dusk|40|Gaffer Brineworth, a retired smuggler on a barrel, grumbles the tide times at you and swears his rope is perfectly honest now, and knocks half off a coil for you to prove it.|nocheck,fp=1,item=rope:1@30,disc=shop:50:120:rope
+end-delve-1-coast|Gaffer Brineworth|dp=dusk|40|Gaffer Brineworth, a retired smuggler on a barrel, grumbles the tide times at you. He swears his rope is perfectly honest now, and knocks half off a coil for you to prove it.|nocheck,fp=1,item=rope:1@30,disc=shop:50:120:rope
 end-delve-1-desert|Tuck Mossgrove|dp=dawn|40|Tuck Mossgrove hums a songline at dawn and teaches you one verse of it.|fp=1,xp=4
 end-delve-1-mountain|Tansy Lanternby@v-sa-2-2|-|35|Tansy Lanternby, a proud mountain guide, will walk the first ledge with you for a bit of goat cheese, and points out every good foothold.|give=goat-cheese:1,buff=nimble:1:120,fp=2
 end-delve-1-rainforest|Tilly Barleycorn|dp=dawn|40|Tilly Barleycorn climbs up at dawn to mend the bridges and could really use a coil of rope carried up.|give=rope:1,xp=10,fp=2
 end-delve-2-forest|Rue Cobblefield|dp=dusk|40|Rue Cobblefield comes out of the mine at dusk to sit by your lantern and leaves you a pinch of rock dust.|fp=1,item=rock-dust:1@40
-end-delve-2-wetland|Ulric Bumbleby|-|35|Ulric Bumbleby collects the floated candles at the far side and paddles back a wick, saying it is a lucky one.|fp=1,item=lucky-wick:1@40
-end-delve-2-rainforest|Perrin Barleycorn|dp=night|45|Perrin Barleycorn is counting fireflies, calls one over for your lantern, and lets you name it. You name it Perrin, which they love.|nocheck,fp=2
+end-delve-2-wetland|Ulric Bumbleby|-|35|Ulric Bumbleby collects the floated candles at the far side and paddles back with a wick for you, saying it is a lucky one.|fp=1,item=lucky-wick:1@40
+end-delve-2-rainforest|Perrin Barleycorn|dp=night|45|Perrin Barleycorn is counting fireflies, calls one over for your lantern, and lets you name it. You name it Perrin, and Perrin loves that.|nocheck,fp=2
 end-delve-2-desert|Willa Nettlebed|dp=dusk|45|Willa Nettlebed inspects your wick trimming and gives it three flames out of three.|fp=1,c=10
 end-lair-1-mountain|Orla Wickerby|-|35|Orla Wickerby lost a sock to the wolf and is very cross about it. You find it under a rock.|fp=1,item=wild-honeycomb:1@30
 end-lair-2-coast|Thimble Crumblewick|dp=dusk|40|Thimble Crumblewick, the reef warden, warns you about the jellies, then gives you samphire for courage.|fp=1,item=samphire:1@50

@@ -48,11 +48,11 @@ v-sa-2-2 | mended | perk | recut_stone_tubs
 v-sa-3-1 | mended | perk | one_for_the_picker
 
 # A region as a whole
-*:beat:50 | - | shop | backroom | The shops of {town} open their back rooms: a little more of what runs out.
+*:beat:50 | - | shop | backroom | The shops of {town} open their back rooms, so they have a little more of what runs out.
 *:beat:75 | - | shop | market | Market day is back in {town}.
 *:lamp | - | road | next | The lamp of {region} is lit. The road to {next} is open.
 SA:lamp | - | road | next | The last lamp is lit. Every road is open.
-NA:lamp | - | power | NA | Lantern light: you do not tire before midnight, anywhere, for good.
+NA:lamp | - | power | NA | Lantern light: from now on you won’t get tired before midnight, wherever you are.
 NWE:lamp | - | power | NWE | The stones carry you: travel straight to any village you have mended.
 CA:lamp | - | power | CA | The temple remembers: crops you have mastered always give their seed back.
 CB:lamp | - | power | CB | A fair wind: fast travel is free on rainy days, and always between the coast towns.
@@ -60,15 +60,15 @@ SA:lamp | - | power | SA | The sky listens: once every 7 sleeps you choose tomor
 NA:lamp | - | bed | plot | There is light on a new plot of your garden.
 NWE:lamp | - | bed | plot | There is light on a new plot of your garden.
 CB:lamp | - | bed | plot | There is light on a new plot of your garden.
-CA:lamp | - | bed | clear | Two rubble patches in your garden can be cleared for nothing.
-SA:lamp | - | bed | clear | Two rubble patches in your garden can be cleared for nothing.
+CA:lamp | - | bed | clear | Two rubble patches in your garden can now be cleared for free.
+SA:lamp | - | bed | clear | Two rubble patches in your garden can now be cleared for free.
 *:beat:100 | - | page | title | You have a new title: Mender of {region}.
 *:beat:100 | - | page | festival | The flags are out at {town}, for you. Go and look.
-NA:beat:100 | - | page | hybrid | A hint, chalked on a gate: a potato and a tomato, side by side.
-NWE:beat:100 | - | page | hybrid | A hint, chalked on a gate: plum beside apricot.
-CA:beat:100 | - | page | hybrid | A hint, chalked on a gate: wheat beside rye.
-CB:beat:100 | - | page | hybrid | A hint, chalked on a gate: kale beside brussels sprouts.
-SA:beat:100 | - | page | hybrid | A hint, chalked on a gate: cloudberry beside raspberry.
+NA:beat:100 | - | page | hybrid | A hint, chalked on a gate: plant a potato and a tomato side by side.
+NWE:beat:100 | - | page | hybrid | A hint, chalked on a gate: plant plum beside apricot.
+CA:beat:100 | - | page | hybrid | A hint, chalked on a gate: plant wheat beside rye.
+CB:beat:100 | - | page | hybrid | A hint, chalked on a gate: plant kale beside brussels sprouts.
+SA:beat:100 | - | page | hybrid | A hint, chalked on a gate: plant cloudberry beside raspberry.
 
 # The counters of the villages and havens: they stand when their Build is done. keepers = npcs: with two, one can be away
 # counter:service:code | name | keepers | what it sells ("seeds", or item slugs) | description

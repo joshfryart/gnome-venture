@@ -216,6 +216,6 @@ function pfi_script_guide(array $s): ?array
 function pfi_tip(int $fights, int $turn): string
 {
     if ($turn > 1) return '';
-    return [1 => 'The star links to anything. Put a piece on any side of it.', 2 => 'Tap a piece twice to flip it. Top and bottom swap.', 3 => 'It hits at full strength now. Block the ghost when it is a big one.',
-        4 => 'Link the sun into your chain and it counts double.', 5 => 'Used up means free cells. Time a chain of three for when the board is full.'][$fights] ?? '';
+    return [1 => 'The star links to anything. Put a piece on any side of it.', 2 => 'Tap a piece twice to flip it. Top and bottom swap.', 3 => 'It hits at full strength now. Block the ghost when its number is big.',
+        4 => 'Link the sun into your chain and it counts double.', 5 => 'Used-up pieces leave their cells free. Save a chain of three for when the board is full.'][$fights] ?? '';
 }

@@ -30,24 +30,24 @@
 #   journal:ID (stamp a Road Journal page; ID is the sketch card's own id).   Lint a draft: python3 tools/lint_road_events.py DRAFT.txt ITEM_SLUGS.txt
 # ---------------------------------------------------------------- the original 14
 E|bee-log|-|any|any|both|🐝|A hollow log hums with wild bees. Honey glistens inside.
-O|Reach in for honey|nimble|12|item:garden-honey:1|Sticky fingers, sweet reward!|hp:-4|Ouch! Stung, twice.
+O|Reach in for honey|nimble|12|item:garden-honey:1|Sticky fingers, sweet reward!|hp:-4|Ouch! The bees stung you twice.
 O|Hum to the bees|charm|10|xp:4+buff:charm:1:30|The bees hum back. You feel rather charming.|xp:1|They ignore you. Rude.
-O|Leave them be||0||You tiptoe past.||
+O|Leave them be||0||You tiptoe past the busy bees.||
 E|lost-hedgehog|-|any|any|wild|🦔|A tiny hedgehog is lost, sniffling under a fern.
 O|Help it home||0|xp:6+coins:{c}|Its grateful mother presses a shiny thing into your hand.||
-O|Ask it the way|sense|11|landmark|Between sniffles, it points somewhere interesting.|xp:1|It just sniffles. Fair enough.
+O|Ask it the way|sense|11|landmark|Between sniffles, it points somewhere interesting.|xp:1|It just sniffles. It’s too upset to say.
 E|glow-mushrooms|-|any|any|both|🍄|A patch of mushrooms glows softly in the gloom.
 O|Pick a few||0|rand:forage+rand:forage|Into the bag they go.||
 O|Taste one|luck|12|energy:3|Fizzy! You feel full of beans.|hp:-3|Your tummy disagrees.
 E|rope-bridge|-|any|any|both|🌉|A rickety rope bridge sways over a ravine. Something glints on the far side.
-O|Cross carefully|nimble|11|xp:5+rand:uncommon|You make it across and pocket the glint.|hp:-3|A plank snaps. You scramble back, scraped.
-O|Go the long way||0|xp:2|Slow and steady.||
+O|Cross carefully|nimble|11|xp:5+rand:uncommon|You make it across and pocket the shiny thing.|hp:-3|A plank snaps. You scramble back, scraped.
+O|Go the long way||0|xp:2|Slow and steady gets you there.||
 E|frog-choir|-|any|any|both|🐸|A frog choir is in full voice around a puddle.
-O|Join in|charm|11|buff:charm:2:30+xp:3|They make you an honorary frog.|xp:1|They stop singing and stare.
+O|Join in|charm|11|buff:charm:2:30+xp:3|They make you an honorary frog.|xp:1|They stop singing and stare at you. Oops.
 O|Just listen||0|heal:4+xp:2|Lovely. You feel rested.||
 E|mole-peddler|-|any|any|both|🧳|A travelling mole peddler blinks at you from a burrow.
-O|Buy a mystery parcel (15 Petals)||0|pay:15+rand:uncommon|“No refunds,” it says. Worth it.||
-O|Haggle for a freebie|charm|13|rand:forage|It sighs and hands you a little something.||“Cheeky,” it says, and vanishes underground.
+O|Buy a mystery parcel (15 Petals)||0|pay:15+rand:uncommon|“No refunds,” says the mole. It was worth it!||
+O|Ask for something free|charm|13|rand:forage|It sighs and hands you a little something.||“Cheeky,” it says, and vanishes underground.
 E|wishing-well|-|any|any|both|⛲|An old wishing well, mossy and deep.
 O|Toss in 5 Petals|luck|12|pay:5+coins:20-40|The well coughs back more than you gave!|pay:5|Plink. Nothing. It was a nice wish, though.
 O|Peer down|sense|12|rand:uncommon|You spot something on a ledge and fish it out.||Just your own face looking back.
@@ -65,61 +65,61 @@ O|Climb up and put it back|nimble|11|xp:8+item:pretty-feather:1|A grateful bird 
 O|Find someone taller||0|xp:3|A passing heron helps out.||
 E|downpour|!we=rain,storm|any|any|both|🌧️|A sudden downpour drums on the leaves.
 O|Shelter under a mushroom||0|heal:5|Cosy and dry.||
-O|Dance in the rain|hardiness|10|buff:hardiness:2:60+xp:2|Soaked and grinning, you feel tough.|hp:-1|Atchoo!
+O|Dance in the rain|hardiness|10|buff:hardiness:2:60+xp:2|Soaked and grinning, you feel tough.|hp:-1|Atchoo! You got too wet.
 E|stuck-caterpillar|-|any|any|both|🐛|A caterpillar is stuck on its back, legs waving.
 O|Flip it over||0|xp:3|It wriggles off happily. Good deed done.||
-O|Ask it a riddle|lore|12|xp:6+coins:{c}|It answers, then pays you in shiny beetle-wing coins.|xp:1|It doesn’t do riddles.
+O|Ask it a riddle|lore|12|xp:6+coins:{c}|It answers, then pays you in shiny beetle-wing coins.|xp:1|It has no idea. Riddles are hard.
 E|carved-boulder|-|any|any|both|🪨|A boulder with old carvings. One stone in the pattern is loose.
 O|Pull the loose stone|grit|12|rand:uncommon+xp:4|A hidden cubby! Something’s inside.|hp:-2|It won’t budge, and you pinch a finger.
-O|Copy the carvings|lore|11|xp:6|You sketch them for your Almanac margins.|xp:1|They’re too worn to make out.
+O|Copy the carvings|lore|11|xp:6|You sketch them in the margins of your Almanac.|xp:1|They’re too worn to make out.
 #
 # ---------------------------------------------------------------- generic scenes, anywhere
 E|dandelion-clock|se=spring,summer|any|any|both|🌼|A dandelion clock stands taller than you, its seed head perfectly round.
-O|Blow on it and wish|luck|11|xp:4+buff:luck:1:30|The seeds sail off like a thousand tiny parachutes. You feel hopeful.|xp:1|It gives a polite little puff and nothing else.
+O|Blow on it and wish|luck|11|xp:4+buff:luck:1:30|The seeds sail off like a thousand tiny parachutes. You feel hopeful.|xp:1|It gives one polite little puff and that’s all. Never mind.
 O|Collect a few seeds||0|xp:2+rand:forage@15|You fill your pockets with fluff.||
 E|snail-ferry|-|any|any|both|🐌|A very large snail offers you a ride. It does not look like it is in a hurry.
 O|Climb aboard||0|heal:4+xp:2|Slow, steady and surprisingly smooth.||
 O|Race it|nimble|10|xp:5|You win by a whole afternoon. The snail is gracious about it.|xp:1|You trip over your own bootlace. The snail waits politely.
-E|puddle-mirror|we=rain|any|any|both|💧|A puddle lies so still that the sky is in it. A cloud drifts across the bottom.
-O|Peer closely|sense|11|xp:5+coins:{c}|There, under the cloud, a glint on the bottom. You fish it out.|xp:1|Only your own nose, wobbling back at you.
-O|Jump in|hardiness|10|buff:hardiness:1:30+xp:2|Splash! You feel gloriously awake.|hp:-1|Colder than it looked. Brr.
+E|puddle-mirror|we=rain|any|any|both|💧|A puddle lies so still that you can see the sky in it. A cloud drifts across the bottom.
+O|Peer closely|sense|11|xp:5+coins:{c}|There is something shiny on the bottom, under the cloud. You fish it out.|xp:1|Only your own nose, wobbling back at you.
+O|Jump in|hardiness|10|buff:hardiness:1:30+xp:2|Splash! You feel gloriously awake.|hp:-1|Brr! The water is colder than it looked.
 E|lost-button|-|any|any|both|🔘|A button as big as a cartwheel lies in the path, with four holes and a bit of thread.
-O|Carry it to the lost and found||0|xp:5|Some far-off coat sighs with relief.||
-O|Pocket it quietly|luck|12|coins:{c}|A button this size is worth something to a collector.|xp:1|Your conscience is heavier than the button. You put it back.
+O|Carry it to the lost and found||0|xp:5|Somewhere, a big coat will be glad to have it back.||
+O|Pocket it quietly|luck|12|coins:{c}|A button this size is worth something to a collector.|xp:1|Your conscience feels heavier than the button, so you put it back.
 E|many-arrows|-|any|any|road|🪧|A signpost with far too many arrows. One just says “Ish”.
 O|Read every arrow|lore|11|xp:6|Turns out “Ish” is a real place, and a lovely one.|xp:1|You get dizzy and turn back to the first arrow.
-O|Follow the silliest one|luck|10|coins:{c}|It leads to a tin of toffees at the foot of the post.|xp:2|It leads in a circle. A quite pleasant one.
+O|Follow the silliest one|luck|10|coins:{c}|It leads to a tin of toffees at the foot of the post.|xp:2|It leads you in a circle, but it was a nice walk.
 E|humming-stone|-|any|any|both|🪨|A smooth grey stone hums softly when the wind blows across it.
-O|Hum back|charm|11|buff:charm:1:30+xp:3|The stone and you settle on a note. You feel lighter.|xp:1|You hit the wrong note. The stone sulks.
-O|Press your ear to it|sense|12|xp:5+rand:forage@15|You hear a faraway river, and something shiny in a crack beneath.|xp:1|Just your own pulse. Quite a lively one, mind.
+O|Hum back|charm|11|buff:charm:1:30+xp:3|You and the stone find the same note. You feel lighter.|xp:1|You hit the wrong note. The stone sulks.
+O|Press your ear to it|sense|12|xp:5+rand:forage@15|You hear a faraway river, and something shiny in a crack beneath.|xp:1|You only hear your own heartbeat. It’s a strong one!
 E|mossy-bench|-|any|any|both|🪑|A mossy bench sits at the best view on the road, as if someone had planned it.
-O|Sit a while||0|heal:6+xp:2|The view does most of the work.||
+O|Sit a while||0|heal:6+xp:2|You rest your legs and enjoy the view.||
 O|Leave a crumb for the sparrows||0|xp:3+buff:luck:1:30|A sparrow tips its head in thanks.||
 E|dew-web|-|any|any|both|🕸️|A spider’s web hangs across the road, strung with dew like a necklace.
-O|Duck underneath|nimble|10|xp:4|Not a bead disturbed. The spider nods.|hp:-1|Tangled! The spider is far too polite to say anything.
+O|Duck underneath|nimble|10|xp:4|You don’t spill a single drop of dew. The spider nods.|hp:-1|Tangled! The spider is far too polite to say anything.
 O|Admire the pattern|sense|11|xp:5+rand:forage@15|Every thread in its place. You notice a lost trinket caught at the edge.|xp:1|It is very pretty. You stand there rather a long time.
 E|acorn-fall|-|any|any|both|🌰|Squirrels in the branches are dropping acorns with great enthusiasm.
 O|Catch them|nimble|12|xp:3+item:acorn-cap:2@20|You catch a hatful. The squirrels cheer.|hp:-2|One lands square on your head. Bonk.
-O|Shout “heads up!”|charm|10|xp:4|The squirrels salute and aim at someone else.|xp:1|They think you are cheering. More acorns.
+O|Shout “heads up!”|charm|10|xp:4|The squirrels salute and aim at someone else.|xp:1|They think you are cheering and drop even more acorns.
 E|leaf-boat|se=autumn|any|any|both|🍂|A leaf has landed in the stream and is sailing off with great dignity.
 O|Launch a message on it||0|xp:3|You scribble “hello” and wave it off.||
-O|Hop aboard|nimble|12|xp:6|A brief, glorious voyage to the next bend.|hp:-2|The leaf is smaller than it looked. Splosh.
+O|Hop aboard|nimble|12|xp:6|You sail all the way to the next bend. What a ride!|hp:-2|The leaf is smaller than it looked. Splosh.
 E|old-boot|-|any|any|both|🥾|An old boot lies on its side, with a curl of smoke coming out of the toe.
-O|Knock on the tongue|charm|10|xp:4+coins:{c}|A family of mice invites you in for tea, and presses a coin on you.|xp:1|“Not today, thank you!” says a squeaky voice.
-O|Peek in the top|sense|11|xp:3+rand:uncommon@15|Cosy. You spot something useful by the door.|xp:1|Too many mice staring back. You back away.
+O|Knock on the tongue of the boot|charm|10|xp:4+coins:{c}|A family of mice invites you in for tea, and gives you a coin to take home.|xp:1|“Not today, thank you!” says a squeaky voice.
+O|Peek in the top|sense|11|xp:3+rand:uncommon@15|It’s cosy in there. You spot something useful by the door.|xp:1|A crowd of mice stares back. You say sorry and step away.
 E|lamp-moths|!dp=dusk,night|any|any|both|🪔|A little lamp has been left burning on a stump, with moths circling like tiny dancers.
 O|Sit by its light||0|heal:5+xp:2|A warm glow, and good company.||
-O|Read by the lamplight|lore|11|xp:6|A scrap of book left by the lamp. It is a very good bit.|xp:1|The moths keep landing on the page.
+O|Read by the lamplight|lore|11|xp:6|Somebody left a scrap of a book by the lamp. It’s a really good bit.|xp:1|The moths keep landing on the page. You give up.
 E|ant-parade|-|any|any|both|🐜|A line of ants marches by, each carrying a crumb ten times its size.
 O|Wait for them to pass||0|xp:2+heal:3|You count to four hundred and ninety-one.||
-O|Help carry a crumb|grit|10|xp:5+coins:{c}|The ants salute and slip you a shiny pebble in thanks.|xp:1|It is heavier than it looks. They are very forgiving.
+O|Help carry a crumb|grit|10|xp:5+coins:{c}|The ants salute and slip you a shiny pebble in thanks.|xp:1|It is heavier than it looks and you drop it. The ants don’t mind.
 E|spoon-chimes|we=wind|any|any|both|🎐|Spoons and forks hang from a branch, ringing like a tiny orchestra.
 O|Play a tune|charm|11|buff:charm:2:30+xp:2|Not Mozart, but the birds join in.|xp:1|It sounds like a drawer falling down stairs.
 O|Untangle a string|nimble|11|xp:5|The chimes ring clearer, and a bell hums its thanks.|xp:1|You tangle it worse. They ring crossly.
 E|toll-toad|-|any|any|road|🐸|A toad sits on a plank across a ditch, wearing a very small hat. “Toll,” it says.
 O|Pay the toll (3 Petals)||0|pay:3+xp:3|“Pleasure doing business,” it croaks.||
-O|Haggle|charm|13|xp:6+coins:{c}|It lets you through free, and tips you for the entertainment.|pay:3|You pay anyway. It is smug about it.
-O|Hop over the ditch|nimble|12|xp:5|The toad is outraged and impressed in equal measure.|hp:-2|Your foot lands in the ditch. “Told you,” says the toad.
+O|Haggle|charm|13|xp:6+coins:{c}|The toad laughs, lets you through free, and even gives you a tip.|pay:3|You pay anyway. The toad looks very pleased.
+O|Hop over the ditch|nimble|12|xp:5|The toad is cross with you, but a little impressed too.|hp:-2|Your foot lands in the ditch. “Told you,” says the toad.
 E|cloud-watching|we=sun,cloud|any|any|both|☁️|The grass is soft, the sky is wide, and one cloud looks just like a teapot.
 O|Lie back and watch||0|heal:5+xp:2|The teapot turns into a rabbit. You feel better.||
 O|Find the shapes|sense|10|xp:4+buff:luck:1:30|A teapot, a rabbit, a very smug hat. You feel lucky.|xp:1|They all just look like clouds today.
@@ -132,10 +132,10 @@ E|na-loon-lake|-|any|NA|both|🦆|A loon calls from a still lake, long and waver
 O|Call back|charm|12|buff:charm:2:30+xp:3|Both loons hush to listen. You have a gift.|xp:1|Your call comes out as a squeak. The loons look away, embarrassed.
 O|Just listen||0|heal:5+xp:2|The sound drifts over the water like a blanket.||
 E|na-beaver-dam|-|any|NA|both|🦫|A beaver dam backs up a pond. One stick looks loose, and a beaver is frowning at it.
-O|Wedge the stick back|grit|11|xp:6+rand:forage@15|The beaver gives a slap of the tail. A pleased one.|hp:-2|The stick pops out and so do you. Into the pond.
-O|Offer advice|lore|12|xp:5+coins:{c}|It takes your sketch, nods, and pays you in cut-glass pond pebbles.|xp:1|It has engineered dams since before you were born.
+O|Wedge the stick back|grit|11|xp:6+rand:forage@15|The beaver gives a pleased slap of its tail.|hp:-2|The stick pops out, and you fall into the pond with a splash.
+O|Offer advice|lore|12|xp:5+coins:{c}|It takes your sketch, nods, and pays you in cut-glass pond pebbles.|xp:1|The beaver was building dams before you were born. It knows best.
 E|na-covered-bridge|-|any|NA|road|🌉|A little red covered bridge. Names are carved all over the beams.
-O|Carve yours in||0|xp:4|G.V. was here. It is in good company.||
+O|Carve your name in||0|xp:4|G.V. was here. You are in good company.||
 O|Listen for the echo|sense|11|xp:5+buff:luck:1:30|Your own voice comes back, and with it a wish.|xp:1|The echo only says “…ho”.
 E|na-pie-sill|-|any|NA|road|🥧|A blueberry pie cools on a windowsill. Nobody is in sight.
 O|Leave a coin and take a slice (5 Petals)||0|pay:5+heal:6+xp:2|It tastes like summer. A thank-you note flutters down.||
@@ -144,98 +144,98 @@ E|na-campfire-sing|dp=dusk,night|any|NA|both|🔥|A campfire and a ring of woodl
 O|Join the chorus|charm|11|buff:charm:2:30+xp:4|By verse nineteen you are practically family.|xp:1|You know only the chorus. You sing it with feeling.
 O|Toast a marshmallow||0|heal:6+xp:2|Golden outside, gooey in. Perfect.||
 E|na-snow-fort|se=winter|any|NA|both|⛄|A snow fort with a flag on top. “Defend the pass!” cries a small voice.
-O|Join the defence|grit|11|xp:6|A wild snowball battle. You win by being the last one standing.|hp:-2|You are buried in a snowdrift. Fair play.
+O|Join the defence|grit|11|xp:6|A wild snowball battle. You win by being the last one standing.|hp:-2|You end up buried in a snowdrift, laughing.
 O|Build a new tower|nimble|11|xp:5+coins:{c}|Your tower is so tall it gets its own flag. They pay you in marbles.|xp:1|It collapses in a gentle puff.
 E|na-raccoon-lantern|dp=dusk,night|any|NA|both|🦝|A raccoon in a tiny waistcoat sits on a crate, selling lanterns “by the half-dozen”.
 O|Buy a lantern (6 Petals)||0|pay:6+buff:sense:2:60|Warm light, and you can see everything. Even the toadstool you nearly stepped on.||
-O|Ask where it got them|sense|12|xp:5+rand:uncommon@15|“Found them,” it says, looking very pointedly elsewhere.|xp:1|It tidies its crates and says nothing.
+O|Ask where it got them|sense|12|xp:5+rand:uncommon@15|“Found them,” it says, looking anywhere but at you.|xp:1|It tidies its crates and says nothing.
 #
 # ---------------------------------------------------------------- Mistmoor (NWE)
-E|nwe-sheep-wall|-|any|NWE|both|🐑|A dry-stone wall runs over the hill, and a very wooly sheep is looking at you through a gap.
+E|nwe-sheep-wall|-|any|NWE|both|🐑|A dry-stone wall runs over the hill, and a very woolly sheep is looking at you through a gap.
 O|Pat the sheep|charm|10|xp:4+buff:charm:1:30|It is warm and smells of rain. You feel looked after.|xp:1|It nibbles your hat instead.
 O|Mend the gap in the wall|grit|11|xp:6+coins:{c}|A farmer leaves a few coins under a stone for you.|hp:-1|A stone drops on your toe. The sheep escapes.
 E|nwe-bramble-hedge|se=summer,autumn|any|NWE|both|🫐|A hedgerow heavy with blackberries, all at the very top.
-O|Climb for the best ones|nimble|12|xp:4+rand:food@20|Purple-fingered and proud.|hp:-2|Brambles grab at your sleeves. They win.
-O|Pick the low ones||0|xp:3+heal:3|Not the best, but far from the worst.||
+O|Climb for the best ones|nimble|12|xp:4+rand:food@20|You climb down proud, with purple fingers.|hp:-2|Brambles grab at your sleeves. They win.
+O|Pick the low ones||0|xp:3+heal:3|Not the biggest, but they taste lovely.||
 E|nwe-post-box|-|any|NWE|road|📮|A little red post box stands by the road, with a letter wedged in the slot.
-O|Post the letter for them||0|xp:5|Somewhere, someone will be very happy to hear from someone.||
+O|Post the letter for them||0|xp:5|Somebody is going to be very happy to get that letter.||
 O|Read the address|lore|12|xp:6+coins:{c}|It is for a village up ahead. You are tipped when you pass it on.|xp:1|The ink has run. Let’s hope it is not urgent.
 E|nwe-heather-hill|-|any|NWE|both|🌸|A hill in full purple heather, humming with bees.
 O|Climb to the top|hardiness|11|xp:5+buff:sense:1:30|You can see for miles, and every mile is lovely.|hp:-1|The wind pushes back. You sit and get your breath back.
 O|Lie among the bees||0|heal:6+xp:2|They hum a lullaby and you almost sleep.||
 E|nwe-moor-mist|we=fog,rain|any|NWE|both|🌫️|The moor mist rolls in, thick as porridge. Somewhere ahead, a bell tolls softly.
-O|Follow the bell|sense|12|xp:6+coins:{c}|It leads to a shepherd’s hut and a hot cup of something.|hp:-1|It was a goat. Not a bell. A goat with a bell.
-O|Wait it out||0|heal:5+xp:2|It lifts after a cup of tea and a long sit.||
+O|Follow the bell|sense|12|xp:6+coins:{c}|It leads to a shepherd’s hut, and there is a hot drink for you.|hp:-1|It was only a goat with a bell round its neck. Hello, goat!
+O|Wait it out||0|heal:5+xp:2|The mist lifts after a cup of tea and a long sit.||
 E|nwe-stepping-stones|-|any|NWE|road|🪨|Stepping stones cross a brown peaty stream. Some wobble and some do not.
-O|Hop across|nimble|11|xp:5+rand:forage@15|Across, dry-footed, with a pocketful of pebbles.|hp:-2|Splash! The stream was colder than it looked.
-O|Wade through|hardiness|10|xp:4|Brr, but quick, and the far bank is welcoming.|hp:-1|Your boots are full of stream.
+O|Hop across|nimble|11|xp:5+rand:forage@15|You get across with dry feet and a pocketful of pebbles.|hp:-2|Splash! The stream was colder than it looked.
+O|Wade through|hardiness|10|xp:4|Brr! That was cold, but it was quick, and you are across.|hp:-1|Your boots are full of stream.
 E|nwe-lone-cairn|-|any|NWE|both|🗿|A cairn stands alone on a bare ridge, every stone added by a traveller.
 O|Add a stone||0|xp:4+buff:luck:1:30|The cairn is a little taller. So are you, somehow.||
-O|Read the marks on the stones|lore|12|xp:6|Names, dates, a small joke from 412 years ago.|xp:1|Too weathered. They keep their stories.
+O|Read the marks on the stones|lore|12|xp:6|You find names, dates, and a small joke from 412 years ago.|xp:1|The marks are too worn to read. What a pity.
 E|nwe-wellie-planter|-|any|NWE|road|👢|A row of old wellington boots by a gate, each one full of flowers.
 O|Water them|charm|10|xp:4+coins:{c}|The owner waves from the window and drops you a coin.|xp:1|You spill more than you pour. The flowers are delighted.
-O|Take a cutting|luck|12|rand:uncommon@15+xp:3|One of them holds more than flowers.|xp:1|You feel you were being watched. You put it back.
+O|Take a cutting|luck|12|rand:uncommon@15+xp:3|One of the boots has something extra tucked inside!|xp:1|You feel somebody watching you, so you put it back.
 #
 #
 # ---------------------------------------------------------------- Maizehollow (CA)
 E|ca-tortilla-stand|-|any|CA|road|🫓|A tortilla stand by the road: a griddle, a stack of warm cloths and a very patient grandmother.
-O|Buy a warm stack (5 Petals)||0|pay:5+heal:6+xp:2|Hot, soft and folded around beans. You walk taller.||
-O|Offer to pat a few|nimble|11|xp:5+coins:{c}|Round as moons. She tips you for the help.|xp:1|Yours come out shaped like a boot. She laughs kindly.
+O|Buy a warm stack (5 Petals)||0|pay:5+heal:6+xp:2|Hot, soft and folded around beans. You walk on, happy and full.||
+O|Offer to help pat a few into shape|nimble|11|xp:5+coins:{c}|Yours are as round as moons. She tips you for the help.|xp:1|Yours come out shaped like a boot. She laughs kindly.
 E|ca-milpa-three|-|any|CA|both|🌽|Corn, beans and squash grow together in one patch, each holding up the others.
-O|Study how they fit|lore|11|xp:6+buff:lore:1:30|Tall one climbs, vine twines, leaf shades. Of course.|xp:1|You count the leaves and lose count.
+O|Study how they fit|lore|11|xp:6+buff:lore:1:30|Tall corn to climb, beans to twine, big leaves for shade. Clever!|xp:1|You try to count the leaves, and lose count.
 O|Pick a ripe squash flower||0|rand:food@15+xp:3|Golden and delicate. A fine thing for a fritter.||
 E|ca-xolo-dog|-|any|CA|road|🐕|A hairless dog naps on a warm stone, and opens one eye at you.
-O|Share your shade|charm|10|xp:4+buff:charm:1:30|It leans against your leg. You have a dog now, for a minute.|xp:1|It sighs and rolls the other way.
+O|Share your shade with the dog|charm|10|xp:4+buff:charm:1:30|It leans against your leg. You have a dog now, for a minute.|xp:1|It sighs and rolls the other way.
 O|Scratch behind its ears||0|heal:5+xp:2|The sun is warm and the dog is warmer.||
 E|ca-papel-picado|-|any|CA|road|🎏|Paper banners in every colour flutter across the road, cut with lace-fine patterns.
-O|Straighten a tangled one|nimble|10|xp:4+coins:{c}|A shopkeeper waves thanks and presses a coin into your palm.|xp:1|You tear a corner. It is, honestly, still pretty.
-O|Walk beneath them||0|xp:3+buff:luck:1:30|Every colour on your shoulders. You feel lucky.||
+O|Straighten a tangled one|nimble|10|xp:4+coins:{c}|A shopkeeper waves thanks and presses a coin into your palm.|xp:1|You tear a corner by accident. It’s still pretty.
+O|Walk beneath them||0|xp:3+buff:luck:1:30|The light paints every colour on your shoulders. You feel lucky.||
 E|ca-volcano-warm|se=autumn,winter|any|CA|both|🌋|The soil is warm here, and a thread of steam curls from a crack beside the path.
 O|Warm your hands||0|heal:6+xp:2|Toasty fingers all the way to the next stop.||
-O|Dig for something|grit|12|xp:5+rand:forage@15|Black soil, rich as chocolate cake. Something small turns up.|hp:-2|The ground bites back, a little hot.
+O|Dig for something|grit|12|xp:5+rand:forage@15|Black soil, rich as chocolate cake. You find something small buried in it.|hp:-2|Ouch! The ground is hotter than it looks.
 E|ca-cacao-grove|-|any|CA|both|🍫|Pods of cacao hang from a trunk like red-gold lanterns. A parrot is guarding them.
-O|Ask the parrot nicely|charm|12|xp:5+rand:food@15|It lets you take one. You sniff it. Wonderful.|xp:1|It squawks something rude and turns its back.
-O|Admire from afar||0|xp:3+heal:3|They look even better from here.||
+O|Ask the parrot nicely|charm|12|xp:5+rand:food@15|It lets you take one. You sniff it, and it smells wonderful.|xp:1|It squawks something rude and turns its back.
+O|Admire them from afar||0|xp:3+heal:3|They look lovely, and the parrot is happy.||
 #
 # ---------------------------------------------------------------- The Sunsprinkle Isles (CB)
 E|cb-steel-drum|-|any|CB|both|🥁|Somewhere close, a steel drum is playing, and your feet are keeping time without you.
-O|Dance along|nimble|10|xp:5+buff:nimble:1:30|Light on your feet, and you stay that way.|xp:1|You trip over your own rhythm. Nobody minds.
-O|Find the player|sense|11|xp:5+coins:{c}|A small crab on a bucket, hammering away. You tip the hat.|xp:1|The sound bounces off every palm and you find nothing.
+O|Dance along|nimble|10|xp:5+buff:nimble:1:30|You are light on your feet, and you stay that way.|xp:1|You trip over your own rhythm. Nobody minds.
+O|Find who is playing|sense|11|xp:5+coins:{c}|A small crab on a bucket, hammering away. You tip your hat to it.|xp:1|The sound bounces off every palm, and you can’t find who is playing.
 E|cb-mango-tree|se=spring,summer|any|CB|both|🥭|A mango tree leans over the road, heavy with fruit, one mango just out of reach.
-O|Shake the trunk|grit|11|xp:4+rand:food@20|Thud. Sticky, sweet and absolutely worth it.|hp:-2|A mango lands on your head. Fair.
-O|Wait for the next to fall||0|heal:4+xp:3|It does. Eventually.||
+O|Shake the trunk|grit|11|xp:4+rand:food@20|Thud. Sticky, sweet and absolutely worth it.|hp:-2|A mango lands on your head. You did ask for one.
+O|Wait for the next to fall||0|heal:4+xp:3|It takes a while, but one does fall.||
 E|cb-hammock|-|any|CB|road|🏝️|A hammock hangs between two palms, with a note: “Back soon. Rest if you like.”
-O|Rest a while||0|heal:8+energy:1|You wake with a coconut’s worth of calm.||
-O|Leave a thank-you note|charm|10|xp:5+coins:{c}|When you pass later, a coin is tucked under a stone.|xp:1|Your spelling is a bit adventurous. They will work it out.
+O|Rest a while||0|heal:8+energy:1|You wake up as calm as a coconut.||
+O|Leave a thank-you note|charm|10|xp:5+coins:{c}|When you pass later, a coin is tucked under a stone for you.|xp:1|Your spelling is a bit adventurous. They will work it out.
 E|cb-sugarcane-press|-|any|CB|road|🎋|A press squeezes sugarcane into a bright green drink. A queue of dragonflies waits.
-O|Turn the crank|grit|10|xp:4+buff:grit:1:30|Hard going, but the first cup is yours.|xp:1|You turn it backwards. Nothing happens, loudly.
+O|Turn the crank|grit|10|xp:4+buff:grit:1:30|Hard going, but the first cup is yours.|xp:1|You turn it backwards. It makes a lot of noise and no juice.
 O|Buy a cup (4 Petals)||0|pay:4+energy:2+xp:2|Sweet, cold and a little grassy.||
 E|cb-conch-call|-|any|CB|both|🐚|A big conch lies on the sand. When you lift it, you hear someone laughing, far away.
-O|Blow it|hardiness|11|xp:5+buff:charm:1:30|A deep note rolls across the water. Somewhere, boats turn.|xp:1|Only a rude noise. A gull takes offence.
-O|Listen to the sea inside||0|heal:5+xp:2|It tells you very little, very soothingly.||
-E|cb-hummingbird-feeder|-|any|CB|both|🐦|A red feeder hangs empty by a hibiscus, and a hummingbird hovers there, giving you a look.
-O|Fill it with sugar water||0|xp:4+buff:sense:1:30|It sips, whirrs round your head, and approves.||
+O|Blow into the shell|hardiness|11|xp:5+buff:charm:1:30|A deep note rolls across the water. Far out, the boats turn towards you.|xp:1|Only a rude noise. A gull takes offence.
+O|Listen to the sea inside||0|heal:5+xp:2|It sounds like slow waves, and it is very soothing.||
+E|cb-hummingbird-feeder|-|any|CB|both|🐦|A red feeder hangs empty by a hibiscus, and a hummingbird hovers there, giving you a hungry look.
+O|Fill it with sugar water||0|xp:4+buff:sense:1:30|It sips, then whirrs round your head to say thank you.||
 O|Hold very still|nimble|12|xp:6+rand:forage@15|It lands on your finger for a heartbeat. You feel enormous.|xp:1|You sneeze. It leaves in a huff.
 #
 # ---------------------------------------------------------------- The Rainroot Reaches (SA)
 E|sa-rope-bridge|-|any|SA|road|🌉|A rope bridge sways over a green gorge. The planks are mostly there.
-O|Cross carefully|nimble|12|xp:6+buff:nimble:1:30|Step, step, hold, step. You make it, feeling very brave.|hp:-2|A plank gives. You catch a rope, but your pride falls.
-O|Look for a way round|sense|11|xp:5+coins:{c}|A goat track, and a lost coin on it.|xp:1|The only way round is the bridge. You go back.
+O|Cross carefully|nimble|12|xp:6+buff:nimble:1:30|Step, step, hold, step. You make it, feeling very brave.|hp:-2|A plank snaps! You catch a rope just in time. What a fright.
+O|Look for a way round|sense|11|xp:5+coins:{c}|You find a goat track, with a lost coin lying on it.|xp:1|There is no other way round. You go back to the bridge.
 E|sa-llama-herd|-|any|SA|both|🦙|A llama herd blocks the track, each with a bright tassel in its ear. They are in no hurry.
-O|Wait for them|charm|10|xp:4+heal:3|The leader nods and the herd drifts on. You nod back.|xp:1|One spits, politely, near your boots.
-O|Admire the tassels||0|xp:3+buff:charm:1:30|Pink, yellow and green. You feel properly dressed.||
+O|Wait for them|charm|10|xp:4+heal:3|The leader nods and the herd drifts on. You nod back.|xp:1|One of them spits, and just misses your boots.
+O|Admire the tassels||0|xp:3+buff:charm:1:30|Pink, yellow and green. You wish you had one too.||
 E|sa-potato-dig|-|any|SA|both|🥔|A family digs potatoes in every colour, and holds up a purple one in greeting.
-O|Help dig|grit|10|xp:5+coins:{c}|By noon you are filthy and paid in coins and a warm roast one.|xp:1|You dig up mostly worms. The worms are fine.
-O|Ask how many kinds there are|lore|12|xp:6|“Thousands,” says the grandmother. “Sit down, sit down.”|xp:1|You lose count at nine.
+O|Help dig|grit|10|xp:5+coins:{c}|By noon you are filthy, and they pay you in coins and a warm roast potato.|xp:1|You dig up mostly worms, and tuck them safely back in.
+O|Ask how many kinds there are|lore|12|xp:6|“Thousands,” says the grandmother. “Sit down, sit down.”|xp:1|So many! You lose count at nine.
 E|sa-cloud-forest|we=fog,rain|any|SA|both|☁️|The cloud has come down into the trees, and the orchids on every branch drip like tiny lamps.
-O|Follow the dripping|sense|11|xp:6+rand:forage@15|It leads to a mossy hollow. Something precious is tucked in.|hp:-1|You slip on the moss. The orchids look away.
-O|Stand in the mist||0|heal:6+xp:2|Cool, soft and quiet.||
+O|Follow the sound of dripping|sense|11|xp:6+rand:forage@15|It leads to a mossy hollow. Something precious is tucked in.|hp:-1|You slip on the moss and sit down hard. No harm done.
+O|Stand in the mist||0|heal:6+xp:2|It is cool, soft and quiet in here.||
 E|sa-pan-pipes|-|any|SA|road|🎶|Someone is playing a panpipe tune on a ridge, and every bird has stopped to hear.
-O|Whistle the second part|charm|11|xp:5+buff:charm:2:30|You find the harmony. The ridge-top player bows to you.|xp:1|You find the wrong harmony. Everyone hears it.
-O|Sit and listen||0|heal:5+xp:3|It goes all the way into your boots.||
+O|Whistle along in harmony|charm|11|xp:5+buff:charm:2:30|You find the harmony. The ridge-top player bows to you.|xp:1|You find the wrong harmony. Everyone hears it.
+O|Sit and listen||0|heal:5+xp:3|It is so lovely you feel it down to your boots.||
 E|sa-quinoa-terrace|-|any|SA|both|🌾|A stone terrace of quinoa, red and gold. A small farmer is arguing gently with a vicuña.
-O|Mediate|charm|11|xp:5+coins:{c}|You settle it with a compromise and half a bun.|xp:1|You make both sides cross. Well done.
-O|Admire the stonework|lore|11|xp:6+buff:lore:1:30|Not one gap you could slip a leaf into.|xp:1|It is stone. You are impressed by stone.
+O|Help them settle it|charm|11|xp:5+coins:{c}|You settle it with a compromise and half a bun.|xp:1|Now they are both cross with you. Well, you tried.
+O|Admire the stonework|lore|11|xp:6+buff:lore:1:30|You couldn’t slip even a leaf between the stones.|xp:1|You look for a long while. It is still just a wall.
 #
 #
 #
@@ -260,14 +260,14 @@ S|scratched-map|-|any|any|wild|📜|A stone scratched with an old map.|landmark
 S|giant-snail|-|any|any|wild|🐌|A giant snail trundles past and leaves a trail of shiny things.|rand:forage+coins:{c}
 # ---------------------------------------------------------------- v2.0.79 new kinds: The Maplewold (NA), 24 cards
 E|na-fork-beaver-tunnel|-|forest,wetland|NA|road|🦫|The road bends a long way round a beaver pond. In the bank, a neat round tunnel has a sign scratched beside it: “Beaverdam Tunnels. Staff Only. (Mostly.)”|fork|
-O|Squeeze through the tunnel|nimble|11|skip:1+xp:3|Damp, dark and quick. You pop out on the far side smelling faintly of pond.|hp:-3|You stick at the hips, and a beaver has to push you back out the way you came.
+O|Squeeze through the tunnel|nimble|11|skip:1+xp:3|Damp, dark and quick. You pop out on the far side smelling faintly of pond.|hp:-3|You get stuck at the hips, and a beaver has to push you back out the way you came.
 O|Walk the long way round||0|xp:2|A pleasant mile of reeds, dragonflies and one very bossy heron.||
 O|Tip the staff 2 oats||0|take:oats:2+skip:1+xp:2|A beaver pockets the oats, puts on a very serious face and leads you through by the light of a jar of fireflies.||
 E|na-fork-frozen-lake|-|tundra|NA|road|🧊|The road skirts a great frozen lake, and the far shore looks close enough to touch. The ice creaks and booms like a giant turning over in bed.|fork|
-O|Slide straight across|nimble|12|skip:1+xp:4|You glide the whole way on your boot soles, arms out like wings.|hp:-4|Whump! You spin, sit down hard, and shuffle back to shore with your dignity mislaid.
-O|Keep to the shore road||0|xp:2|Longer, but the ground does not talk back.||
-O|Read the ice like an old hand|lore|13|skip:1+xp:5|Clear black ice is strong, milky white is weak: you pick a dark path all the way over.|xp:1|You cannot tell one ice from another, and sensibly take the shore after all.
-E|na-lost-lantern|dp=dusk,night|coast|NA|road|🏮|The Lighthouse of the Lost Lantern stands dark. Its keeper, a stout gnome in a knitted cap, paces the rocks. “Wandered off again,” she sighs. Down the shore, a small light is bobbing away.|chain|
+O|Slide straight across|nimble|12|skip:1+xp:4|You glide the whole way on your boot soles, arms out like wings.|hp:-4|Whump! You spin, sit down hard, and shuffle back to shore feeling a bit silly.
+O|Keep to the shore road||0|xp:2|It takes longer, but the ground here doesn’t creak.||
+O|Look for the strongest ice|lore|13|skip:1+xp:5|Clear black ice is strong, milky white is weak: you pick a dark path all the way over.|xp:1|You cannot tell one ice from another, and sensibly take the shore after all.
+E|na-lost-lantern|dp=dusk,night|coast|NA|road|🏮|The Lighthouse of the Lost Lantern stands dark. Its keeper, a stout gnome in a knitted cap, paces the rocks. “My lantern’s wandered off again,” she sighs. Down the shore, a small light is bobbing away.|chain|
 O|Follow the bobbing light||0|xp:2+next:chain-na-lantern-shore|You pick your way over the wet rocks after it.||
 O|Hold your own light up for her|luck|11|xp:4+coins:{c}|A passing boat blinks back its thanks. The keeper is touched and pays you for your trouble.|xp:1|Your little light is not much against the whole dark sea. She pats your arm anyway.
 E|chain-na-lantern-shore|-|coast|NA|road|🦭|Behind a rock, a seal pup has the lighthouse lantern balanced on its nose and is rolling its eyes up at it, enormously pleased with itself.|chain|
@@ -278,9 +278,9 @@ O|Deliver it yourself||0|xp:2+next:chain-na-owl-raven|You tuck it in your coat a
 O|Hold it up for the wind to take|luck|12|xp:3|A gust takes it politely and carries it on its way.|xp:1+next:chain-na-owl-raven|The wind drops it back on your head. Hint taken: north you go.
 E|chain-na-owl-raven|-|tundra,forest|NA|road|🐦‍⬛|The path splits at a cairn of three stones. A raven sits on top, eyeing your letter. “I know the way to the Den,” it says. “I also like shiny things.”|chain|
 O|Pay the raven a shiny quartz||0|take:shiny-quartz:1+xp:4+next:chain-na-owl-den|It tucks the quartz under a wing and flaps ahead, tutting at your speed.||
-O|Follow the owl feathers instead|sense|12|xp:4+next:chain-na-owl-den|Every few steps, a white feather on a twig, like a trail of breadcrumbs.|hp:-2+next:chain-na-owl-den|You follow one feather straight into a snowdrift, then find the trail again.
-E|chain-na-owl-den|-|tundra,forest|NA|road|🦉|In a hollow spruce as wide as a cottage blink two great golden eyes: the Great White Owl herself. She reads the letter and gives a soft, delighted hoot. “From my cousin in the south! I thought she had forgotten me.”|chain|
-O|Hand over the letter and bow||0|xp:8+coins:{c}+item:pretty-feather:1@20|She presses a feather and a few Petals on you, and reads the letter twice more, very slowly.||
+O|Follow the owl feathers instead|sense|12|xp:4+next:chain-na-owl-den|Every few steps you find a white feather on a twig, like a trail of breadcrumbs.|hp:-2+next:chain-na-owl-den|You follow one feather straight into a snowdrift, then find the trail again.
+E|chain-na-owl-den|-|tundra,forest|NA|road|🦉|Two great golden eyes blink in a hollow spruce as wide as a cottage. It’s the Great White Owl herself! She reads the letter and gives a soft, delighted hoot. “From my cousin in the south! I thought she had forgotten me.”|chain|
+O|Hand over the letter and bow||0|xp:8+coins:{c}+item:pretty-feather:1@20|She gives you a feather and a few Petals, then reads the letter twice more, very slowly.||
 O|Stay while she writes a reply||0|xp:9+item:hot-cocoa:1@20|She writes three pages, then sends you off with a flask of cocoa for the road, and the reply to post.||
 E|na-riddle-berry-sacks|-|grassland,forest|NA|road|🫐|A berry seller has three sacks marked Blueberries, Cranberries and Mixed. “Every label is wrong,” she grins. “Pull one berry from one sack, no peeking, then name all three.” Which sack do you pick from?|riddle|
 O|The sack marked Mixed||0|xp:6+coins:{c}|It cannot be mixed, so your one berry tells you what it really holds, and the other two fall into place. She laughs and pays up.||
@@ -292,19 +292,19 @@ O|Toward the little prints|!|0|||xp:1|You follow the hare’s whole route backwa
 O|Up. It clearly flew.|!|0|||hp:-2|You stare at the sky for clues and walk into a spruce. Snow slides off it, onto you.
 E|na-trade-cranberry-bog|se=autumn|coast,wetland|NA|road|🔴|A bog has been flooded, and floating cranberries have turned it into a crimson lake. A gnome in waders leans on her rake. “Fancy a swap? I am sick of the colour red.”|trade|
 O|Swap 3 oats for cranberries||0|take:oats:3+item:cranberry:1|She scoops a dripping handful into your bag and admires the oats, which are lovely and beige.||
-O|Swap 2 apples for cranberry seeds||0|take:apple:2+item:cranberry-seed:1|“Grow your own bog,” she says. “Bring wellies.”||
-O|Decline||0||She goes back to raking the red sea, humming.||
+O|Swap 2 apples for cranberry seeds||0|take:apple:2+item:cranberry-seed:1|“You can grow your own bog now,” she says. “Wear wellies.”||
+O|Say no thank you||0||She goes back to raking the red sea, humming.||
 E|na-trade-hop-yard|-|grassland|NA|road|🌿|By a prairie farmhouse, raspberry canes lean on strings higher than the barn door, and a gnome on stilts picks the top row. “Got any beans?” he calls down. “I am making a chili the size of a bathtub.”|trade|
 O|Hand up 3 green beans||0|take:green-bean:3+item:raspberry:1|He drops a leaf full of raspberries into your arms. Most of them are still warm from the sun.||
 O|Hand up 3 lentils||0|take:lentil:3+item:raspberry-seed:1|“Lentils in chili? Bold.” He tosses down a knobbly raspberry root anyway.||
-O|Decline||0||He wobbles off on his stilts to ask the cows.||
+O|Say no thank you||0||He wobbles off on his stilts to ask the cows.||
 E|na-fog-foghorn|!we=fog|coast|NA|road|📯|Fog rolls in off Foghorn Shallows, so thick you could lean on it. Every minute the horn at the point goes BWAAAMP, and the gulls go quiet out of respect.|choice|
 O|Walk toward the horn|sense|11|xp:5+rand:forage@15|You keep your bearings between blasts, and stumble onto a beach strewn with washed-up treasures.|hp:-3|You walk into a stack of lobster pots. Several lobsters are unimpressed.
 O|Sit tight and count blasts||0|heal:5+xp:1|You count horn blasts like sheep. The fog lifts at forty-one.||
 O|Hum along with the horn|charm|10|buff:charm:1:30+xp:3|You find its note exactly. Somewhere in the fog, someone hums back.|xp:1|You are a little flat, and the horn seems to notice.
 E|na-prairie-wind|!we=wind|grassland|NA|road|🌾|A big prairie wind sets the grass rolling in waves, a green sea with no shore at all, and lifts your hat clean off your head.|choice|
 O|Chase the hat|nimble|11|xp:4+coins:{c}|You catch it a field away. It has picked up a few Petals on its travels.|hp:-2|You trip in a gopher hole and the hat waves goodbye from the horizon.
-O|Let the wind have it||0|xp:2+buff:hardiness:1:30|Bare-headed, the wind combs your hair into something heroic.||
+O|Let the wind have it||0|xp:2+buff:hardiness:1:30|With your hat gone, the wind combs your hair into something heroic.||
 O|Lie flat in the grass and listen||0|heal:4+xp:2|The whole prairie hisses and sighs over you like the sea.||
 E|na-sketch-aurora|!dp=night|tundra|NA|road|🌌|Above Aurora Camp, green light ripples across the sky like a curtain someone is shaking out very slowly. Even the snow at your feet glows faintly green.|sketch|Aurora over the Camp
 O|Sketch it in your journal||0|xp:2+journal:na-sketch-aurora|You wear your green pencil to a stub, and the sky changes before you finish, every time.||
@@ -315,7 +315,7 @@ O|Sketch it in your journal||0|xp:2+journal:na-sketch-monarchs|One lands on your
 E|na-sketch-bison|dp=dawn|grassland|NA|road|🦬|A bison stands chest-deep in the prairie grass, steaming gently in the cold morning, shaggy as a hearthrug and quite unbothered by you.|sketch|Bison at Dawn
 O|Sketch it in your journal||0|xp:2+journal:na-sketch-bison|You draw the great dark hump against the pink sky. It chews, and blinks, and lets you.||
 E|na-sketch-puffins|-|coast|NA|road|🐧|On a sea stack off the shallows, a row of puffins stands in their best black coats, beaks striped like boiled sweets, all facing into the wind.|sketch|Puffins on the Stack
-O|Sketch it in your journal||0|xp:2+journal:na-sketch-puffins|You give each one a slightly different worried eyebrow, which is true to life.||
+O|Sketch it in your journal||0|xp:2+journal:na-sketch-puffins|You give each one a slightly different worried eyebrow, because that’s how they look.||
 E|na-sketch-maple-blaze|!se=autumn|forest|NA|road|🍁|Old Maplewood is on fire without a wisp of smoke: every leaf scarlet, orange or gold. One drifts down and settles on your open journal.|sketch|Maplewood in Scarlet
 O|Sketch it in your journal||0|xp:2+journal:na-sketch-maple-blaze|You trace round the leaf that landed and press it between the pages, still warm from the sun.||
 E|na-pancake-flip|-|forest|NA|road|🥞|At the Sugar Shack, the cook flips pancakes so high they brush the rafters. One is coming down rather near you.|choice|
@@ -328,11 +328,11 @@ E|na-prairie-dogs|-|grassland|NA|road|🐿️|A prairie dog town: a hundred litt
 O|Try the jump-yip yourself|nimble|10|xp:5+buff:luck:1:30|Arms up, yip, bottom down. The whole town approves.|xp:1|You forget to yip. They watch you in puzzled silence.
 O|Count the sentries|sense|12|xp:5+rand:forage@15|Eighty-seven, and a shiny something by burrow number forty.|xp:1|They keep ducking down. You lose count at eleven.
 E|na-ice-fishing|-|tundra|NA|road|🎣|A tiny hut sits out on the frozen lake, its stovepipe puffing. Inside, a gnome in three scarves holds a line through a hole in the ice. “Caught a kettle Tuesday,” he says. “Very good kettle.”|choice|
-O|Take a turn on the line|luck|12|xp:5+item:arctic-char:1@20|A tug! A silver-pink char flips onto the ice. He is thrilled for you, and only a little jealous.|xp:1|Nothing bites. You do catch a deep, cold-nosed sort of calm.
+O|Take a turn on the line|luck|12|xp:5+item:arctic-char:1@20|A tug! A silver-pink char flips onto the ice. He is thrilled for you, and only a little jealous.|xp:1|Nothing bites, but it’s peaceful out here, even with a cold nose.
 O|Warm up by his stove||0|heal:6+xp:2|He shares his cocoa and the story of the one that got away. It grows a foot with every telling.||
 E|na-canoe-portage|-|forest,wetland|NA|road|🛶|An upside-down canoe is walking along the road on twelve little legs. Underneath, a family of chipmunks is carrying it from one lake to the next.|choice|
 O|Lend a shoulder|grit|11|xp:6+coins:{c}|With you at the front, they reach the next lake before lunch and tip you a few Petals from a tin.|hp:-2|The canoe tips, and you all end up under it in a giggling heap.
-O|Walk ahead and call out roots||0|xp:4|“Root! Rock! Very big root!” Nobody trips, and the chipmunks sing your praises.||
+O|Walk ahead and call out when you see roots||0|xp:4|“Root! Rock! Very big root!” Nobody trips, and the chipmunks sing your praises.||
 # ---------------------------------------------------------------- v2.0.79 new kinds: Maizehollow (CA), 24 cards
 # ---------------------------------------------------------------- Maizehollow (CA): road cards v2.0.79
 # forks
@@ -341,12 +341,12 @@ O|Slip straight through the rows|sense|11|skip:1+xp:3|You keep the sun on your l
 O|Follow the road round the edge||0|xp:2|A long, rustling walk. The corn whispers the whole way.||
 O|Pay the crow a cob to lead you||0|take:corn:1+skip:1+xp:4|The crow hops ahead row by row, cawing at every turn. It eats the cob in one victorious go.||
 E|ca-fork-lava-crust|-|mountain|CA|road|🌋|An old lava flow has cooled across the path into black crust that crunches like burnt toast. The switchback trail climbs patiently around it.|fork|
-O|Crunch straight across the crust|hardiness|12|skip:1+xp:4|Crackle, crackle, done. Your boots smell faintly of a bonfire.|hp:-4|A crust bubble gives way under your heel. You hop the rest of the way, stinging.
+O|Crunch straight across the crust|hardiness|12|skip:1+xp:4|Crackle, crackle, and you’re across. Your boots smell faintly of a bonfire.|hp:-4|A crust bubble gives way under your heel. You hop the rest of the way, stinging.
 O|Take the switchbacks||0|xp:3|Up, round, up, round. A pleasant lizard keeps you company for three bends.||
 # chain A (2 cards)
-E|ca-hummingbird-letter|-|rainforest|CA|road|🐦|A hummingbird zips past and drops a leaf-wrapped letter at your feet, too heavy for it by half. It is addressed, in very small writing, to “The Echo, Cenote, Maizehollow”.|chain|
+E|ca-hummingbird-letter|-|rainforest|CA|road|🐦|A hummingbird zips past and drops a leaf-wrapped letter at your feet. It was far too heavy for such a small bird. It is addressed, in very small writing, to “The Echo, Cenote, Maizehollow”.|chain|
 O|Carry the letter on to the cenote||0|xp:2+next:chain-ca-cenote-letter|The hummingbird hovers, chirps twice and zips off, much relieved.||
-O|Prop it on a leaf for the next bird||0|xp:2|You leave it where the light will find it. Someone will fly by.||
+O|Prop it on a leaf for the next bird||0|xp:2|You leave it where it’s easy to see. Another bird will fly by soon.||
 E|chain-ca-cenote-letter|-|rainforest|CA|road|🕳️|The road skirts the Cenote of Echoes, a round blue pool far below a ring of hanging roots. Whatever you whisper comes back a moment later, a little kinder.|chain|
 O|Read the letter aloud into the cenote|lore|11|xp:8+coins:{c}+item:echo-stone:1@20|“Dear Echo, thank you for always answering.” The cenote repeats every word, then adds a soft “you’re welcome.” A smooth stone rolls to your boot.|xp:6+coins:{c}|The handwriting is tiny and you stumble over it. The echo kindly reads it back properly.
 O|Drop it gently into the water||0|xp:6+coins:{c}|The letter sails down in slow spirals. From far below comes a single delighted “oh!”||
@@ -363,8 +363,8 @@ O|Watch the valley with her a while||0|xp:8+coins:{c}+item:amaranth:1@20|The who
 # riddles
 E|ca-riddle-crow-ear|-|grassland|CA|road|🐦‍⬛|A grandmother crow on a scarecrow’s hat blocks the gate. “Green coat, silk hair, rows and rows of yellow teeth, and an ear that cannot hear,” she caws. “Name me, and pass.”|riddle|
 O|“An ear of maize”||0|xp:5+coins:{c}|“Hah! Clever sprout.” She drops a kernel-shaped token in your palm and flaps aside.||
-O|“A very quiet parrot”|!|0|||xp:1|“Parrots hear everything,” she says. “Especially rude guesses.”
-O|“A chili pepper in a hat”|!|0|||xp:1|“Chilies have no teeth, only opinions.” She does not move an inch.
+O|“A very quiet parrot”|!|0|||xp:1|“No, parrots hear everything,” she says. “Especially rude guesses.”
+O|“A chili pepper in a hat”|!|0|||xp:1|“Chilies bite, but they have no teeth.” She does not move an inch.
 E|ca-riddle-gecko-gourds|-|desert|CA|road|🦎|A gecko guards three gourds; one holds cool water. “The full gourd’s label tells the truth. The others fib.” Red says “Not the blue.” Blue says “Me!” Yellow says “It is the red.”|riddle|
 O|Lift the blue gourd||0|xp:6+energy:2|Cool, sweet water. The gecko clicks its tongue in approval and lets you finish it.||
 O|Lift the red gourd|!|0|||hp:-2|Sand. Hot sand, all down your front. The gecko chirps with glee.
@@ -372,49 +372,49 @@ O|Lift the yellow gourd|!|0|||xp:1|Empty, except for a very surprised beetle who
 # trades
 E|ca-trade-coati-cacao|-|rainforest|CA|road|🦝|A coati with a basket on its back and its striped tail held high like a flag sniffs your pack. “Chilies?” it asks hopefully. “I have cacao. Lots of cacao.”|trade|
 O|Swap three chilies for a cacao pod||0|take:chili-pepper:3+item:cacao:1|The coati bites one chili, goes bright pink, and is overjoyed.||
-O|Swap two papayas for a cacao pod||0|take:papaya:2+item:cacao:1|“Not spicy, but juicy,” says the coati, and shakes on it.||
-O|Decline||0||You keep your goods. The coati shrugs its whole tail.||
-E|ca-trade-packrat-glass|-|desert|CA|road|🐀|A packrat sits on a mound of treasures in the Barrens: bottle tops, a spoon, a perfect sliver of sand-glass. It wants something round. Desperately round.|trade|
+O|Swap two papayas for a cacao pod||0|take:papaya:2+item:cacao:1|“Not spicy, but juicy,” says the coati, and happily shakes on it.||
+O|Say no thank you||0||You keep your goods. The coati shrugs, right down to its tail.||
+E|ca-trade-packrat-glass|-|desert|CA|road|🐀|A packrat sits on a mound of treasures in the Barrens: bottle tops, a spoon, a perfect sliver of sand-glass. The one thing it doesn’t have is something round, and it would dearly love one.|trade|
 O|Offer a papaya for the sand-glass||0|take:papaya:1+item:desert-glass:1|It hugs the papaya like a long-lost friend and hands over the glass without looking.||
 O|Offer three tomatoes for a desert rose||0|take:tomato:3+item:desert-rose-stone:1|It lines the tomatoes up by size and nods. A petal-shaped stone is yours.||
-O|Decline||0||The packrat goes back to rearranging its spoon.||
+O|Say no thank you||0||The packrat goes back to rearranging its spoon.||
 # weather
 E|ca-heat-rolled-leaves|!we=heat|grassland|CA|road|☀️|It is so hot that the corn has rolled its leaves up tight to save water, and the whole field looks like rows of green umbrellas folded for later. A seedling by the road droops.|choice|
 O|Share your water with the seedling||0|xp:5+buff:charm:1:60|It perks up before you can screw the lid back on. The field rustles, grateful.||
-O|Rest in the stripe of shade by the stalks||0|heal:6+xp:1|A thin shade, but a cool one. You doze for exactly one minute.||
-O|Push on through the heat|hardiness|12|xp:6|Hot, dusty, done. You feel like toasted bread, in a good way.|hp:-3|Dry spells do not forgive. You stop, panting, and sip far too fast.
+O|Rest in the stripe of shade by the stalks||0|heal:6+xp:1|It’s a thin strip of shade, but a cool one. You doze for exactly one minute.||
+O|Push on through the heat|hardiness|12|xp:6|Hot and dusty, but you made it. You feel like toasted bread, in a good way.|hp:-3|It’s too hot to hurry. You stop, panting, and sip your water far too fast.
 E|ca-wind-dust-devil|!we=wind|desert|CA|road|🌪️|A dust devil spins across the Cactusbristle Barrens, picking up tumbleweeds, a lost straw hat and a very annoyed beetle, and is heading your way at a jaunty angle.|choice|
-O|Snatch the hat as it spins past|nimble|12|xp:5+coins:{c}|Got it! Inside the brim, someone has tucked a few Petals for safekeeping.|hp:-2|The devil swats you with a tumbleweed and dances off with the hat.
-O|Crouch behind a barrel cactus||0|xp:2+heal:2|It whirls past, sprinkling you lightly with sand and beetle.||
+O|Snatch the hat as it spins past|nimble|12|xp:5+coins:{c}|Got it! Inside the brim, someone has tucked a few Petals for safekeeping.|hp:-2|The dust devil swats you with a tumbleweed and dances off with the hat.
+O|Crouch behind a barrel cactus||0|xp:2+heal:2|It whirls past and leaves you with a light sprinkle of sand, and one beetle.||
 # sketches
 E|ca-sketch-quetzal|-|rainforest|CA|road|🦜|High in the Quetzal Tangle, a bird of shining green and scarlet sits on a branch, and its tail feathers stream down three times as long as the bird itself.|sketch|Long-Tailed Quetzal
-O|Sketch it in your journal||0|xp:2+journal:ca-sketch-quetzal|It flies, and the tail follows like a green ribbon waved goodbye.||
+O|Sketch it in your journal||0|xp:2+journal:ca-sketch-quetzal|It flies off, and the long tail follows like a green ribbon waving goodbye.||
 E|ca-sketch-seed-temple-dawn|dp=dawn|grassland|CA|road|🏛️|The first sun climbs the Stepped Seed Temple one step at a time, lighting each row of clay seed pots in turn, as if waking them.|sketch|Temple at Sunrise
-O|Sketch it in your journal||0|xp:2+journal:ca-sketch-seed-temple-dawn|By the time your pencil reaches the top step, the whole temple glows like a loaf.||
+O|Sketch it in your journal||0|xp:2+journal:ca-sketch-seed-temple-dawn|By the time your pencil reaches the top step, the whole temple glows like a fresh loaf.||
 E|ca-sketch-moon-cactus|!dp=night|desert|CA|road|🌵|A ragged cactus that looks dead by day has opened one enormous white flower for the night, and a moth the size of your hand is drinking from it.|sketch|Night-Blooming Cactus
-O|Sketch it in your journal||0|xp:2+journal:ca-sketch-moon-cactus|Pale as a plate, scented like vanilla. By dawn it will have closed for a year.||
+O|Sketch it in your journal||0|xp:2+journal:ca-sketch-moon-cactus|Pale as a plate, and it smells of vanilla. It will close at dawn for a whole year.||
 E|ca-sketch-caldera-glow|dp=dusk|mountain|CA|road|🌋|At dusk the rim of the Smokecap Caldera glows a sleepy orange, and its plume of smoke turns pink, gold and then lavender against the sky.|sketch|Caldera at Dusk
-O|Sketch it in your journal||0|xp:2+journal:ca-sketch-caldera-glow|You need every crayon you own, and still the sky has one colour more.||
+O|Sketch it in your journal||0|xp:2+journal:ca-sketch-caldera-glow|You use every crayon you own, and the sky still has one more colour.||
 E|ca-sketch-butterfly-roost|se=winter|mountain|CA|road|🦋|A grove of firs on the Smokecap slopes is not orange with leaves, you realise, but with butterflies, thousands, hung in heavy clusters to wait out the cold.|sketch|Butterfly Winter Roost
-O|Sketch it in your journal||0|xp:2+journal:ca-sketch-butterfly-roost|The sun touches one branch and it bursts into a slow orange snowfall upwards.||
-E|ca-sketch-amaranth-plumes|se=summer,autumn|grassland|CA|road|🌾|A field of amaranth on Cornrow Flats has gone to plume, crimson tassels nodding taller than any gnome, every one heavy with seeds as fine as sand.|sketch|Crimson Amaranth
-O|Sketch it in your journal||0|xp:2+journal:ca-sketch-amaranth-plumes|You run out of red long before you run out of field.||
+O|Sketch it in your journal||0|xp:2+journal:ca-sketch-butterfly-roost|The sun touches one branch, and its butterflies lift off like orange snow falling upwards.||
+E|ca-sketch-amaranth-plumes|se=summer,autumn|grassland|CA|road|🌾|A field of amaranth on Cornrow Flats is in full flower, its crimson tassels nodding taller than any gnome, every one heavy with seeds as fine as sand.|sketch|Crimson Amaranth
+O|Sketch it in your journal||0|xp:2+journal:ca-sketch-amaranth-plumes|You run out of red crayon long before you run out of field.||
 # ordinary choices
 E|ca-chili-ristra|-|grassland|CA|road|🌶️|A long string of red chilies has slipped off a porch hook and lies coiled on the step like a sleepy dragon. The house is quiet; the cat on the windowsill is watching.|choice|
 O|Hang it back on its hook|nimble|10|xp:4+coins:{c}|Back up it goes. A voice inside calls “thank you!” and a coin rolls out under the door.|xp:1|You hang it upside down. The cat sighs heavily.
-O|Take a good sniff|hardiness|11|buff:hardiness:1:60+xp:2|Your eyes water, your nose roars, and you feel fearless.|hp:-2|The sneeze knocks your hat off and sends the cat running.
+O|Take a good sniff|hardiness|11|buff:hardiness:1:60+xp:2|Your eyes water, your nose burns, and you feel brave enough for anything.|hp:-2|The sneeze knocks your hat off and sends the cat running.
 E|ca-agouti-gardener|-|rainforest|CA|road|🐾|An agouti is burying papaya seeds all along the roadside, one per hole, then forgetting each one immediately. Behind it, little papaya trees mark last year’s work.|choice|
 O|Help it dig a few holes||0|xp:4+heal:2|You plant a whole row. Somewhere, in twenty years, someone will thank you both.||
-O|Find one it forgot to bury|sense|12|xp:3+item:papaya:1@20|A ripe papaya, still whole. The agouti looks at it, then at you, and gives up its claim.|xp:1|You find only holes, and the agouti, looking very busy.
+O|Find one it forgot to bury|sense|12|xp:3+item:papaya:1@20|A ripe papaya, still whole. The agouti looks at it, then at you, and lets you have it.|xp:1|You find only empty holes, and an agouti too busy to help.
 E|ca-roadrunner-dare|-|desert|CA|road|🐦|A roadrunner skids to a halt in front of you, looks you up and down, and taps the dirt twice with one foot. In roadrunner, this is a formal challenge.|choice|
 O|Race it to the next cactus|nimble|13|xp:7+buff:nimble:1:60|You tie. The roadrunner is astonished and bows deeply.|xp:1|It is at the cactus before you have finished saying “go”.
 O|Politely decline the challenge|charm|10|xp:3|It respects your honesty and runs off to frighten a tumbleweed.|xp:1|It runs three circles round you anyway, just to make a point.
 E|ca-jaguar-root-breath|-|rainforest|CA|road|🐆|A cave mouth yawns beside the road, its roots dappled gold and black like a big cat’s coat. Cool air breathes out of the Jaguar Root Caves with a sound remarkably like a purr.|choice|
 O|Stand in the cool breath||0|heal:6+xp:2|The heat of the day lifts off you like a coat. Something deep inside purrs on.||
-O|Follow the spotted roots inside|lore|12|xp:6+rand:forage@20|The spots spell out a path, if you know how to read them. It leads to a little hoard by the wall.|hp:-2|The roots all look like spots after a while. You bump your head and back out.
+O|Follow the spotted roots inside|lore|12|xp:6+rand:forage@20|The spots mark out a path, if you follow them slowly. It leads to a little hoard by the wall.|hp:-2|The roots all look like spots after a while. You bump your head and back out.
 E|ca-pumice-skipping|-|mountain|CA|road|🪨|A still crater pool on the Smokecap slopes is ringed with grey pebbles so light they barely feel real. A small gnome is trying to skip one and is getting very cross.|choice|
-O|Show her how it is done|luck|12|xp:5+coins:{c}|Your stone does not skip at all, it just floats away like a little boat. She shrieks with joy and pays you in marbles.|xp:1|Plop. It floats. Hers floats too. You agree it is a fine day for floating.
-O|Explain why the stones float|lore|11|xp:5|Volcano stone, full of tiny bubbles. She builds a pebble fleet at once.|xp:1|You explain it wrong, confidently. She believes every word.
+O|Show her how it is done|luck|12|xp:5+coins:{c}|Your stone does not skip at all, it just floats away like a little boat. She shrieks with joy and pays you in marbles.|xp:1|Plop. It floats. Hers floats too. You both agree that floating is just as good as skipping.
+O|Explain why the stones float|lore|11|xp:5|Volcano stone, full of tiny bubbles. She builds a pebble fleet at once.|xp:1|You get it all wrong, but you sound very sure. She believes every word.
 
 # ---------------------------------------------------------------- v2.0.80 waves 2-6: CB SA NWE SE EE WCA ESA CSA SEA OC, 25 cards each
 E|cb-sketch-frigatebirds|se=winter,spring|coast,wetland|CB|road|🐦‍⬛|In the mangrove tops by the shore, black frigatebirds sit puffing out bright red throat pouches as big as balloons, wobbling them at the sky and hoping someone up there is impressed.|sketch|Frigatebirds Showing Off
@@ -426,7 +426,7 @@ O|Sketch it in your journal||0|xp:2+journal:cb-sketch-twin-spires|You draw the t
 E|cb-sketch-gingerbread-houses|dp=day|island,coast|CB|road|🏠|A lane of little wooden houses painted mint, lemon, coral and sky blue, every porch edged with lacy carved trim, every shutter flung open to the breeze, and a cat asleep on every step.|sketch|The Painted Lane
 O|Sketch it in your journal||0|xp:2+journal:cb-sketch-gingerbread-houses|You draw every curl of the porch trim. It takes all afternoon. The cats do not move once, which helps.||
 E|cb-sketch-manatee|-|wetland|CB|road|🦭|In a clear mangrove channel, a manatee grazes on the seagrass like a slow grey cow, whiskers twitching. Every so often it rises, takes a lazy breath through its nose, and sinks back to lunch.|sketch|Manatee at Lunch
-O|Sketch it in your journal||0|xp:2+journal:cb-sketch-manatee|It drifts so slowly you could draw it twice over. You give it a contented smile. It already had one.||
+O|Sketch it in your journal||0|xp:2+journal:cb-sketch-manatee|It drifts so slowly you could draw it twice over. You give it a contented smile, just like the one it has.||
 E|cb-sketch-green-flash|!dp=dusk|coast,island|CB|road|🌅|The sun slides down into a flat sea, orange, then red, then gone, and in the very last blink a spark of bright green winks on the horizon. On the beach, several gnomes cheer.|sketch|The Green Flash
 O|Sketch it in your journal||0|xp:2+journal:cb-sketch-green-flash|You draw a whole sunset for one tiny green dot. It is the best dot you have ever drawn.||
 E|cb-fork-low-tide-spit|-|island,coast|CB|road|🏖️|The road goes all the way round the bay by the bridge. At low tide, though, a pale sand spit shows through the turquoise water, running straight across to the next cay. The tide is on its way back.|fork|
@@ -448,11 +448,11 @@ O|“One”|!|0|||xp:1|“One? Then the tide went the wrong way.” She pats you
 E|cb-trade-cocoa-house|-|rainforest|CB|road|🍫|Beside a cocoa farm stands a drying shed with a roof on rollers. A gnome is rolling it back to let the sun at the beans, and stirring them with her bare feet in a slow shuffling dance. “Anything to swap?”|trade|
 O|Swap 2 bananas for cacao pods||0|take:banana:2+item:cacao:1|She hands you a pod as yellow as a lantern. “Crack it, taste the sweet white pulp, and thank the beans.”||
 O|Swap 3 maize for a cacao seedling||0|take:corn:3+item:cacao-seed:1|“Give it shade, give it rain, give it seven years’ patience,” she says, and dances back to her beans.||
-O|Decline||0||She rolls the roof back a little further and carries on shuffling.||
-E|cb-trade-christmas-sorrel|!se=winter|island,coast|CB|road|🌺|On a porch, a grandmother is stirring ginger and lime into a big pot for the winter feast. The whole lane smells of it. “I am short of ginger,” she says, “and long on limes.”|trade|
+O|Say no thank you||0||She rolls the roof back a little further and carries on shuffling.||
+E|cb-trade-christmas-sorrel|!se=winter|island,coast|CB|road|🌺|On a porch, a grandmother is stirring ginger and lime into a big pot for the winter feast. The whole lane smells of it. “I am short of ginger,” she says, “and I have far too many limes.”|trade|
 O|Swap 2 ginger for a lime||0|take:ginger:2+item:lime:1|She picks you the greenest one and pours you a little cup to taste. It is tart, spicy and good for the knees.||
 O|Swap 2 coconuts for lime seeds||0|take:coconut:2+item:lime-seed:1|“Plant them when the rains come,” she says, “and you will have your own by the next feast.”||
-O|Decline||0||She waves you on with her big wooden spoon and a merry “Mind the step!”||
+O|Say no thank you||0||She waves you on with her big wooden spoon and a merry “Mind the step!”||
 E|cb-carnival-feathers|we=wind|island,coast|CB|road|🎭|On a verandah, a costume-maker is sewing a carnival headdress three times her own height, all sequins and bright feathers. A gust whips through, and a flurry of feathers sails off over the rooftops.|chain|
 O|Chase the feathers||0|xp:2+next:chain-cb-carnival-parrot|You run after them down the lane. She shouts directions, most of them helpful.||
 O|Catch them as they fly|nimble|12|xp:5+coins:{c}|You snatch five out of the air in one leap. She claps and pays you in Petals and sequins.|xp:1+next:chain-cb-carnival-parrot|You catch one. The rest sail on, and you run after them.
@@ -464,12 +464,12 @@ O|Dance along behind her|nimble|11|xp:9+coins:{c}+item:pretty-feather:1@20|You f
 O|Cheer from the roadside||0|xp:8+heal:4|You wave until your arm aches. Her headdress glints all the way down the street.||
 E|cb-fish-fry|dp=dusk|coast|CB|road|🐟|At a beach fish fry, a cook stands over a sizzling pan with a mountain of fresh fish and a long face. “No green seasoning,” she groans. “Thyme, chives, shado beni. No seasoning, no fish fry.”|chain|
 O|Offer to fetch the herbs||0|xp:2+next:chain-cb-fishfry-garden|“Old Mister Ambrose up the hill grows everything,” she says. “Tell him it is for the fry.”||
-O|Sniff out a wild herb patch|sense|12|xp:5+coins:{c}|You find thyme growing behind the beach shack. She is so pleased she pays you twice.|xp:1+next:chain-cb-fishfry-garden|You find only seaweed. “Mister Ambrose,” she says. “Up the hill.”
-E|chain-cb-fishfry-garden|-|coast,island|CB|road|🌿|Up the hill, Mister Ambrose is leaning on his hoe among neat rows of thyme, chives, scallions and peppers. “For the fry? Of course,” he says. “Though these weeds would love a word with you first.”|chain|
+O|Sniff out a wild herb patch|sense|12|xp:5+coins:{c}|You find thyme growing behind the beach shack. She is so pleased she pays you twice.|xp:1+next:chain-cb-fishfry-garden|You find only seaweed. “Try Mister Ambrose,” she says. “He lives up the hill.”
+E|chain-cb-fishfry-garden|-|coast,island|CB|road|🌿|Up the hill, Mister Ambrose is leaning on his hoe among neat rows of thyme, chives, scallions and peppers. “For the fry? Of course,” he says. “Though I could use some help with these weeds first.”|chain|
 O|Weed a row for him|grit|11|xp:4+next:chain-cb-fishfry-goat|Pull, shake, toss. He nods and cuts you a fat green bundle that smells wonderful.|hp:-1+next:chain-cb-fishfry-goat|You pull out a chive by mistake. He laughs, cuts you a bundle anyway, and keeps the chive.
-O|Listen to his gardening stories||0|xp:4+next:chain-cb-fishfry-goat|Forty years of rain, rows and rascally goats. He cuts your bundle with great ceremony.||
+O|Listen to his gardening stories||0|xp:4+next:chain-cb-fishfry-goat|He tells you about forty years of rain, rows and rascally goats, then cuts your bundle with great ceremony.||
 E|chain-cb-fishfry-goat|-|coast,island|CB|road|🐐|Halfway down the hill, a goat steps out into the path, looks at your bundle of herbs, and smiles a long, slow goat smile. It has clearly heard about the fish fry too.|chain|
-O|Step smartly round it|nimble|11|xp:4+next:chain-cb-fishfry-feast|A sidestep, a skip, and you are past. The goat chews a hibiscus, pretending it meant to all along.|hp:-1+next:chain-cb-fishfry-feast|It nibbles the end of your bundle. Only a little end. You hurry on.
+O|Step quickly round it|nimble|11|xp:4+next:chain-cb-fishfry-feast|A sidestep, a skip, and you are past. The goat chews a hibiscus, pretending it meant to all along.|hp:-1+next:chain-cb-fishfry-feast|It nibbles the end of your bundle, but there is plenty left. You hurry on.
 O|Give it one sprig and a kind word||0|xp:4+next:chain-cb-fishfry-feast|It takes the sprig like a gift and stands aside, chewing thoughtfully.||
 E|chain-cb-fishfry-feast|-|coast|CB|road|🔥|The cook pounds your herbs with garlic and lime, rubs the fish all over and drops it in the pan. The smell carries down the whole beach, and folk come running from every direction with plates.|chain|
 O|Help her serve the queue||0|xp:9+coins:{c}+item:fishermans-stew:1@20|Plate after plate goes out golden and fragrant. She saves you the best piece, and pays you from the tin.||
@@ -478,7 +478,7 @@ E|cb-dominoes|dp=day,dusk|island,coast|CB|road|🌳|Under a big shady tree, four
 O|Take the empty chair|luck|11|xp:5+coins:{c}|You lay your last tile with a slap that makes them all cheer. They pay you a Petal each and shuffle again.|xp:1|You are left holding a fistful of tiles. They laugh kindly and teach you a trick or two.
 O|Watch and learn||0|xp:3+buff:lore:1:30|They explain every move to you, loudly, all at once, and somehow you follow most of it.||
 E|cb-iguana-road|dp=day|island,coast,rainforest|CB|road|🦎|A big green iguana is sprawled right across the road, soaking up the sun on the warm stones. It is longer than you are tall and shows no sign of wanting to be anywhere else today.|choice|
-O|Ask it politely to shift|charm|11|xp:5+buff:charm:1:30|It opens one eye, considers you, and shuffles aside exactly enough. You feel very honoured.|xp:1|It closes its eye again. You climb carefully over its tail.
+O|Ask it politely to move|charm|11|xp:5+buff:charm:1:30|It opens one eye, considers you, and shuffles aside just enough to let you by. You feel very honoured.|xp:1|It closes its eye again. You climb carefully over its tail.
 O|Sit down and sun yourself too||0|heal:6+xp:2|You both lie there a while. When it finally ambles off, you are warm right through.||
 E|cb-hermit-crab-queue|-|coast,island|CB|road|🦀|On the beach, a line of hermit crabs waits beside an empty shell, sorted smallest to biggest. When the right one moves in, each crab behind steps up into the shell just left. It is a very orderly house move.|choice|
 O|Help sort the queue by size|sense|11|xp:5+rand:forage@15|You nudge one crab two places up the line. Every shell finds its owner, and one leaves you a little gift.|xp:1|You put two in the wrong order. They sort it out themselves, a little huffily.
@@ -490,7 +490,7 @@ E|cb-painted-boats|dp=dawn|coast|CB|road|⛵|The fishing boats come in at dawn, 
 O|Lend a hand with the rollers|grit|11|xp:5+coins:{c}|Heave, roll, heave. “Patience” slides up the beach, and the fisher presses a few Petals on you.|hp:-2|A roller squirts out sideways and you sit in the shallows. The fishers haul you up next.
 O|Buy fresh fish off the boat (3 Petals)||0|pay:3+xp:2+item:reef-fish:1@20|She picks out a bright one, wraps it in a sea-grape leaf, and tells you exactly how to cook it.||
 E|cb-river-pool|-|rainforest|CB|road|🌊|Deep in the Greenmist forest, a river pours into a clear green pool, and a vine rope hangs from a tree over the water. A crowd of children takes turns swinging out and dropping in with a shriek.|choice|
-O|Swing out and let go|nimble|11|xp:5+buff:nimble:1:30|A perfect swing and a splendid splash. The children give you a seven out of ten.|hp:-1|You let go too early and land in the shallows with a bump. The children give you a two, kindly.
+O|Swing out and let go|nimble|11|xp:5+buff:nimble:1:30|A perfect swing and a splendid splash. The children give you a seven out of ten.|hp:-1|You let go too early and land in the shallows with a bump. The children give you a kind two out of ten.
 O|Paddle at the cool edge||0|heal:6+xp:2|Little fish nibble your toes. The water is cool and the forest hums all round.||
 E|sa-fork-stone-stairway|-|mountain|SA|road|⛰️|The road zigzags up the Cloudstair Heights in long, lazy loops. Straight up the middle runs an old stone stairway, every step laid by hand long ago and still perfectly level.|fork|
 O|Climb the old stairway|grit|12|skip:1+xp:4|Step after step after step. At the top you lean on the wall, puffing, with the clouds below you.|hp:-3|Halfway up, your legs turn to porridge. You sit on a step for a long while before you finish.
@@ -503,8 +503,8 @@ E|sa-paddle-adrift|-|rainforest,wetland|SA|road|🛶|A boy on a river landing is
 O|Run along the bank after it||0|xp:2+next:chain-sa-dolphin-pools|You follow it past trees standing knee-deep in the flood, and round a bend into still water.||
 O|Promise to keep an eye out for it||0|xp:1|He thanks you and runs off to fetch his aunt, who is a very fast swimmer.||
 E|chain-sa-dolphin-pools|-|rainforest,wetland|SA|road|🐬|The paddle has drifted into the Pink River Dolphin Pools, and a pink river dolphin has found it. It is nosing it round and round in a circle, very pleased, like a dog with a stick.|chain|
-O|Ask nicely for it back|charm|11|xp:4+next:chain-sa-dolphin-landing|It nudges the paddle to your feet with its long beak and blows a puff of spray that smells of river.|xp:1+next:chain-sa-dolphin-landing|It swims off with it, has a good long think, and brings it back eventually.
-O|Toss in a stick to swap||0|xp:3+next:chain-sa-dolphin-landing|The dolphin weighs up the deal, drops the paddle and takes the stick. It is, you agree, a better stick.||
+O|Ask nicely for it back|charm|11|xp:4+next:chain-sa-dolphin-landing|It nudges the paddle to your feet with its long beak and blows a puff of spray that smells of river.|xp:1+next:chain-sa-dolphin-landing|It swims off with the paddle, has a good long think, and brings it back in the end.
+O|Toss in a stick to swap||0|xp:3+next:chain-sa-dolphin-landing|The dolphin thinks it over, drops the paddle and takes the stick. You are both very happy with the swap.||
 E|chain-sa-dolphin-landing|-|rainforest,wetland|SA|road|🍲|Back at the landing, the boy hugs the paddle, then you, then the paddle again. His grandmother comes down the steps with a pot of fish broth and a plate of fried banana.|chain|
 O|Stay for broth and banana||0|xp:9+heal:4+item:banana:1@20|Lime, dill and a spoon as big as your head. She tucks a banana in your bag for later.||
 O|Tell them about the dolphin’s stick||0|xp:8+coins:{c}|The grandmother laughs till she has to sit down. “That one always wants to trade,” she says, and pays you for the story.||
@@ -516,7 +516,7 @@ O|Take it to the first tree|sense|11|xp:4+next:chain-sa-sloth-climb|Right first 
 O|Let it decide in its own time||0|xp:3+heal:2+next:chain-sa-sloth-climb|You sit on a root for ten minutes while it thinks. It picks the first one. You knew it would.||
 E|chain-sa-sloth-climb|-|rainforest|SA|road|🦥|It reaches for the trunk and begins to climb. One claw. A pause. Another claw. A longer pause. A tiny green moth flutters out of its fur, looks at you, and goes back in.|chain|
 O|Stay and watch it all the way up||0|xp:4+heal:4+next:chain-sa-sloth-gift|The sun moves. The tree grows, slightly. The sloth reaches the first branch, and you clap.||
-O|Give it a gentle boost|grit|11|xp:4+next:chain-sa-sloth-gift|You lift it to the low branch. It hooks on and hangs there, content as washing on a line.|hp:-1+next:chain-sa-sloth-gift|It is heavier than it looks, and all of it is hugging. It gets there, with a kind look at your arms.
+O|Give it a gentle boost|grit|11|xp:4+next:chain-sa-sloth-gift|You lift it to the low branch. It hooks on and hangs there, content as washing on a line.|hp:-1+next:chain-sa-sloth-gift|It is heavier than it looks, and it won’t stop hugging you. You get it up there in the end, with aching arms.
 E|chain-sa-sloth-gift|-|rainforest|SA|road|🍈|High in the cecropia, the sloth settles into a fork and shuts its eyes. A moment later, something drops past your nose: a ripe passion fruit, knocked loose from the vine by its last slow stretch.|chain|
 O|Pick up the fruit and wave goodbye||0|xp:9+heal:3+item:passion-fruit:1@20|You wave. Some time later, one long arm waves back. The fruit smells of sunshine.||
 O|Tell a passing ranger where it lives||0|xp:8+coins:{c}|She marks the tree in her notebook with a little smiling sloth, and pays you a few Petals from the reserve tin.||
@@ -527,16 +527,16 @@ O|“A quinoa seed”|!|0|||xp:1|“One seed, one plant, and not a single eye,�
 E|sa-riddle-poncho-stripes|-|mountain|SA|road|🧶|A weaver at a hillside market has a poncho half-done on her loom. “The stripes go red, yellow, blue, then red, yellow, blue again, and on,” she says. “I am about to weave the twentieth. Which colour?”|riddle|
 O|“Yellow”||0|xp:6+coins:{c}|“Six whole rounds make eighteen, then red, then yellow.” She ties the yellow on and pays you for your sharp eye.||
 O|“Red”|!|0|||xp:1|“Red would be the nineteenth,” she says kindly. “You were nearly there.”
-O|“Blue”|!|0|||xp:1|“Blue lands on the eighteenth and the twenty-first,” she says. “Not today.”
-E|sa-trade-nut-gatherer|-|rainforest|SA|road|🥥|In the Deep Rainroot, a gatherer in a sturdy hat sits under a persimmon tree so heavy that it creaks, sorting the fruit into soft, softer and too late. “Too many persimmons,” she says. “Not enough anything else.”|trade|
+O|“Blue”|!|0|||xp:1|“Blue lands on the eighteenth and the twenty-first,” she says. “It was a good try.”
+E|sa-trade-nut-gatherer|-|rainforest|SA|road|🥥|In the Deep Rainroot, a gatherer in a sturdy hat sits under a persimmon tree so heavy that it creaks, sorting the fruit into soft, softer and too late. “I have far too many persimmons,” she says, “and not enough of anything else.”|trade|
 O|Swap 2 daikon for a persimmon||0|take:daikon:2+item:persimmon:1|She picks you one from the soft row. “Never sit under the tree in a wind,” she adds, tapping her hat.||
-O|Swap 3 bananas for a dragon fruit||0|take:banana:3+item:dragon-fruit:1|She peels a banana at once and hands over something pink with green scales.||
-O|Decline||0||Somewhere above, a persimmon lets go and lands with a splat. She does not even look up.||
+O|Swap 3 bananas for a dragon fruit||0|take:banana:3+item:dragon-fruit:1|She peels a banana at once and hands you a bright pink fruit with green scales.||
+O|Say no thank you||0||Somewhere above, a persimmon lets go and lands with a splat. She does not even look up.||
 E|sa-trade-mate-gourd|-|grassland|SA|road|🧉|At the gate of the Gaucho Gnome Ranch, an old rancher sips tea through a silver straw from a round gourd, and tops it up from a kettle that never seems to empty. “Corn for the horses?” he asks. “I can swap.”|trade|
 O|Swap 2 maize for tea leaves||0|take:corn:2+item:tea:1|He fills a twist of paper with green leaves. “Hot water, never boiling,” he says, wagging a finger.||
-O|Swap 2 peanuts for a tea seedling||0|take:peanut:2+item:tea-seed:1|“Shade and patience,” he says, handing it over in a tin cup. “It likes both.”||
-O|Decline||0||He offers you a sip anyway, as is only right, and refills the gourd for whoever comes next.||
-E|sa-sketch-salt-mirror|we=rain|desert|SA|road|🪞|After the rain, a thin skin of water lies over the Mirror Salt Flat, and the sky has come down to lie on it. Clouds float above you and below you, and the horizon has quietly gone missing.|sketch|The Sky on the Salt
+O|Swap 2 peanuts for a tea seedling||0|take:peanut:2+item:tea-seed:1|“Keep it in the shade,” he says, handing it over in a tin cup. “And be patient with it.”||
+O|Say no thank you||0||He offers you a sip anyway, to be friendly, and refills the gourd for whoever comes next.||
+E|sa-sketch-salt-mirror|we=rain|desert|SA|road|🪞|After the rain, a thin skin of water lies over the Mirror Salt Flat, and the whole sky is reflected in it. Clouds float above you and below you, and you can’t tell where the ground stops and the sky starts.|sketch|The Sky on the Salt
 O|Sketch it in your journal||0|xp:2+journal:sa-sketch-salt-mirror|You draw one cloud, then draw it again upside down. It is the easiest page you have ever done.||
 E|sa-sketch-sky-city|dp=dawn|mountain|SA|road|🏛️|At dawn, the cloud slides off the ridge like a blanket, and there are the Sky City Ruins: grey stone walls and terraces fitted so tightly to the peak that the mountain seems to have grown them.|sketch|Sky City at Dawn
 O|Sketch it in your journal||0|xp:2+journal:sa-sketch-sky-city|You draw every terrace. By the last one, the cloud has tucked the city back in to sleep.||
@@ -549,23 +549,23 @@ O|Sketch it in your journal||0|xp:2+journal:sa-sketch-capybaras|They hold perfec
 E|sa-sketch-thunder-falls|-|rainforest|SA|road|💦|Ahead, a river falls off the edge of the world in a horseshoe of a hundred waterfalls, roaring white, with a rainbow sitting in the spray and swifts darting straight through the curtain to their nests behind.|sketch|The Thundering Falls
 O|Sketch it in your journal||0|xp:2+journal:sa-sketch-thunder-falls|Your page gets soaked by the spray, which makes the falls look even better.||
 E|sa-rhea-father|-|grassland|SA|road|🐦|A rhea strides across the Pampas Breeze with nineteen striped chicks behind him in a wobbly line. He is their dad, and he looks as though he has not sat down since spring.|choice|
-O|Shoo a straggler back into line|nimble|11|xp:5+coins:{c}|You herd it back with your hat. Under the grass where it was dawdling, someone’s lost Petals.|xp:1|The chick runs rings round you, then rejoins the line on its own, looking smug.
-O|Nod to a fellow hard worker|charm|10|xp:4+buff:charm:1:30|He gives you one long, tired look of perfect understanding, and marches on.|xp:1|He does not have time for nods. Nineteen chicks, after all.
+O|Shoo a straggler back into line|nimble|11|xp:5+coins:{c}|You herd it back with your hat, and find some lost Petals in the grass where it was dawdling.|xp:1|The chick runs rings round you, then rejoins the line on its own, looking smug.
+O|Nod to a fellow hard worker|charm|10|xp:4+buff:charm:1:30|He gives you one long, tired look of perfect understanding, and marches on.|xp:1|He is too busy to nod back. He has nineteen chicks to look after.
 E|sa-leafcutter-road|-|rainforest|SA|road|🐜|A highway of leafcutter ants crosses the road, each one carrying a slice of leaf over its head like a little green sail. The column has no plans to stop for anyone, least of all you.|choice|
 O|Wait politely for a gap||0|xp:3+heal:2|There is no gap. There is never a gap. Eventually you just enjoy the parade.||
-O|Follow them to see where it goes|lore|12|xp:6+buff:lore:1:30|They do not eat the leaves, they grow a garden of fungus on them. Fellow farmers, then.|xp:1|You follow the wrong column and find a different column. It is ants all the way down.
+O|Follow them to see where it goes|lore|12|xp:6+buff:lore:1:30|They do not eat the leaves, they grow a garden of fungus on them. They are farmers, just like you!|xp:1|You follow the wrong line of ants, and it only leads you to more ants.
 E|sa-macaw-clay-cliff|dp=dawn|rainforest|SA|road|🦜|At dawn, an orange clay cliff above the river turns red, blue and gold as a hundred macaws land on it at once, nibbling the clay and shouting the morning news to each other.|choice|
 O|Sit on the far bank and watch||0|heal:5+xp:3|The noise is glorious. After a while you start to understand some of the gossip.||
 O|Look along the shore for a feather|sense|11|xp:4+item:pretty-feather:1@20|A long scarlet feather, tipped with blue, lies on a stone as if set out for you.|xp:1|Plenty of footprints, plenty of clay, and not a single feather.
 E|sa-frost-highland|!we=frost|mountain|SA|road|❄️|Frost has silvered the high grassland, and the drinking trough has a lid of ice. An alpaca herder in a striped poncho stamps her feet beside it, a steaming mug in one hand.|choice|
-O|Help her crack the trough ice|grit|11|xp:5+coins:{c}|Crack! The alpacas crowd in to drink. She presses a few Petals into your cold hand.|hp:-1|The ice wins the first round. Your knuckles tingle all the way to lunch.
+O|Help her crack the trough ice|grit|11|xp:5+coins:{c}|Crack! The alpacas crowd in to drink. She presses a few Petals into your cold hand.|hp:-1|The ice is too thick to crack this time. Your knuckles tingle all the way to lunch.
 O|Accept a mug of hot purple corn||0|heal:6+energy:2|Thick, sweet and spiced with cinnamon. Your fingers come back to life one by one.||
 E|sa-blue-frog|!we=rain|rainforest|SA|road|🐸|In the rain, a frog smaller than your thumbnail, bright blue with black spots, hops along a branch with a tadpole riding on its back. It is looking for a tiny pond in the cup of a bromeliad leaf.|choice|
-O|Point out a bromeliad full of rain|sense|11|xp:6|You spot a perfect cup of water. The frog hops in, and the tadpole slides off for a swim.|xp:1|Your bromeliad turns out to be a bucket. The frog finds its own, and sniffs at you.
-O|Keep your hands to yourself and admire||0|xp:3+heal:2|Colours like that mean look, do not touch. You look. It is well worth it.||
+O|Point out a bromeliad full of rain|sense|11|xp:6|You spot a perfect cup of water. The frog hops in, and the tadpole slides off for a swim.|xp:1|Your bromeliad turns out to be a bucket. Luckily the frog finds a real one by itself.
+O|Look closely, but don’t touch||0|xp:3+heal:2|Colours that bright mean it isn’t safe to touch. You just look, and it is well worth it.||
 E|sa-coffee-patio|-|mountain|SA|road|☕|On a steep hillside farm, coffee cherries lie drying across a stone patio, red as beads. A grandfather rakes them into long rows with a wooden rake, one eye on a rain cloud drifting closer.|choice|
 O|Help rake them under the roof|grit|11|xp:5+coins:{c}|You rake, he sweeps, and the last row is in as the first drop falls. He pays you with a grin.|xp:1|You rake one row into a heap and the heap into your boots. He laughs and fetches a broom.
-O|Breathe in the roasting pan||0|energy:3+xp:2|His wife is roasting a batch over the fire. One sniff and your whole head wakes up.||
+O|Smell the coffee roasting||0|energy:3+xp:2|His wife is roasting a batch over the fire. One sniff and your whole head wakes up.||
 E|nwe-fork-tidal-causeway|-|coast|NWE|road|🌊|At low tide, a causeway of wet sand and old marker posts runs straight over the bay to the next village. The road goes all the way round. A board by the posts gives the tide times, in very small print.|fork|
 O|Hurry over before the tide turns|sense|11|skip:1+xp:4|You keep to the posts and reach the far side as the first ripples come creeping in behind you.|hp:-2|The tide sneaks round your ankles halfway. You squelch back to the road, wiser and wetter.
 O|Take the road round the bay||0|xp:2|A long, breezy mile of salt marsh, curlews and one very nosy seal.||
@@ -582,18 +582,18 @@ O|“A tea towel”||0|xp:5+heal:3|“Got it in one.” She hands over the scone
 O|“The teapot”|!|0|||xp:1|“The teapot just gets emptier,” she says, and pours you a cup to prove it.
 O|“The rain”|!|0|||xp:1|“Rain never dries, round here,” she says, glancing out of the window. “Have a think over your tea.”
 E|nwe-trade-cloudberry-bog|se=summer|tundra,wetland|NWE|road|🟠|On a far northern bog, a forager kneels among orange cloudberries, each one sitting in its own little leaf like an egg in a cup. “Rare as sunshine,” she says. “But I could spare a few, for baking things.”|trade|
-O|Swap 3 rye for cloudberries||0|take:rye:3+item:cloudberry:1|“Rye bread with cloudberry jam,” she says, eyes closed. “Now that is a summer.” She tips a soft handful into your bag.||
+O|Swap 3 rye for cloudberries||0|take:rye:3+item:cloudberry:1|“Rye bread with cloudberry jam,” she says, eyes closed. “Now that tastes like summer.” She tips a soft handful into your bag.||
 O|Swap 2 oats for lingonberries||0|take:oats:2+item:lingonberry:1|She gives you a scoop of little red berries. “For porridge,” she says. “Or for everything, really.”||
-O|Decline||0||She goes back to picking, one berry at a time, and the bog cotton nods along.||
+O|Say no thank you||0||She goes back to picking, one berry at a time, and the bog cotton nods along.||
 E|nwe-trade-allotment|-|grassland|NWE|road|🥬|Behind a row of houses, the allotments are all bean poles, water butts and leaning sheds. A gnome in a flat cap rests on his spade by a jungle of rhubarb. “Grown too much,” he says. “Always do. Fancy a swap?”|trade|
 O|Swap 2 strawberries for a rhubarb crown||0|take:strawberry:2+item:rhubarb-seed:1|“Strawberries and rhubarb,” he sighs happily. “That is a crumble, that is.” He digs you up a knobbly crown.||
 O|Swap 3 carrots for seed potatoes||0|take:carrot:3+item:potato-seed:1|He hands over a paper bag of sprouting spuds. “Earth them up,” he says, “and they will never let you down.”||
-O|Decline||0||He nods and goes back to his shed, where a kettle has been whistling for some time.||
+O|Say no thank you||0||He nods and goes back to his shed, where a kettle has been whistling for some time.||
 E|nwe-birthday-cake|-|coast|NWE|road|🎂|A fisher-gnome hurries up the harbour steps with a cake tin. “Grandad’s birthday, over in the next cove,” she whispers. “Could you carry it round by the sea caves, so he does not see it coming?”|chain|
 O|Take the tin and go by the caves||0|xp:2+next:chain-nwe-cake-tide|The tin is heavy, warm and smells of ginger. You set off along the rocks.||
 O|Say you are walking inland today||0|xp:1|She thanks you anyway and hides the tin under her jumper, which does not hide it at all.||
 E|chain-nwe-cake-tide|-|coast|NWE|road|🌊|Inside the Sea-cave Smugglers’ Run, the tide is coming in, slap by slap. Your path is a narrow ledge above the water, and the cake tin rattles every time a wave booms.|chain|
-O|Dash along the ledge|nimble|12|xp:4+next:chain-nwe-cake-cove|Quick feet, tin held high, and out into the daylight before the next big wave.|hp:-2+next:chain-nwe-cake-cove|You slip and soak a boot, but hold the tin up like a lantern. The cake is fine.
+O|Dash along the ledge|nimble|12|xp:4+next:chain-nwe-cake-cove|You run with the tin held high, and come out into the daylight before the next big wave.|hp:-2+next:chain-nwe-cake-cove|You slip and soak a boot, but hold the tin up like a lantern. The cake is fine.
 O|Wait for the waves to settle||0|xp:3+heal:2+next:chain-nwe-cake-cove|You count to the seventh wave, the big one, then stroll along after it as calm as you like.||
 E|chain-nwe-cake-cove|-|coast|NWE|road|⛵|In the next cove, an old gnome in a cable-knit jumper is mending nets on an upturned boat, trying very hard to look like he has no idea what day it is.|chain|
 O|Sing him happy birthday||0|xp:9+coins:{c}|He pretends to be astonished, then truly is when he opens the tin. He shares a slice and presses Petals on you.||
@@ -606,7 +606,7 @@ O|Call the pup to heel|charm|11|xp:4+next:chain-nwe-pup-stile|It flops, wags, an
 O|Walk off and let it follow||0|xp:3+next:chain-nwe-pup-stile|No sheepdog can bear anybody wandering off unherded. It is at your heels in a moment.||
 E|chain-nwe-pup-stile|-|grassland,mountain|NWE|road|🪜|Halfway back up the fell, a ladder stile climbs over a dry-stone wall. You go up easily. The pup sits at the bottom and looks at you as if you have done something very clever and very unfair.|chain|
 O|Lift it over the top|grit|11|xp:4+next:chain-nwe-pup-fold|Up, over and down, with a warm wriggling pup licking your ear the whole way.|hp:-1+next:chain-nwe-pup-fold|It wriggles at the top, and you both slide down the far side in a giggling heap.
-O|Look for a dog gate in the wall|sense|11|xp:4+next:chain-nwe-pup-fold|A little wooden hatch at the bottom, just pup-sized. Through it pops, tail first.|xp:1+next:chain-nwe-pup-fold|You search the whole wall. The pup finds the hatch first and waits for you, smug.
+O|Look for a dog gate in the wall|sense|11|xp:4+next:chain-nwe-pup-fold|There is a little wooden hatch at the bottom, just pup-sized. The pup pops through, tail first.|xp:1+next:chain-nwe-pup-fold|You search the whole wall. The pup finds the hatch first and waits for you, smug.
 E|chain-nwe-pup-fold|-|grassland,mountain|NWE|road|🐑|Back at the farm, the shepherd’s face lights up. The pup races off, and five minutes later every sheep on the fell is in the fold, looking mildly surprised about it.|chain|
 O|Stay for tea in the farm kitchen||0|xp:10+coins:{c}+item:oats:1@20|He cuts you a thick slab of fruit loaf by the stove and sends you off with Petals and a twist of oats.||
 O|Ask what the pup is called||0|xp:9+coins:{c}|“Ducky,” he says, “as of today.” He pays you, and the pup sees you all the way to the gate.||
@@ -624,16 +624,16 @@ E|nwe-sketch-bluebell-wood|se=spring|forest|NWE|road|🔵|Under the beech trees,
 O|Sketch it in your journal||0|xp:2+journal:nwe-sketch-bluebell-wood|You smudge your blue pencil into a soft haze under the trees, and the page smells faintly of spring.||
 E|nwe-smokehouse|-|coast|NWE|road|🐟|On the harbour wall, a tarred wooden smokehouse puffs out oak smoke. Inside, rows of golden kippers hang like curtains, and the smoker is short of one pair of hands.|choice|
 O|Help hang the next rack|grit|11|xp:6+coins:{c}|You hold the rack steady while she hooks on the fish. She pays you, and you smell of oak for a week.|hp:-1|The rack tips, and you catch a kipper with your face. She laughs until she has to sit down.
-O|Lean on the warm wall outside||0|heal:5+xp:2|The tarry boards are warm as a stove. Gulls sit along the roof, hoping, as gulls do.||
+O|Lean on the warm wall outside||0|heal:5+xp:2|The tarry boards are warm as a stove. Gulls sit along the roof, hoping for a kipper.||
 E|nwe-fika-table|-|forest|NWE|road|☕|Outside a red wooden cottage with white corners, a gnome has laid a table with coffee and cinnamon buns. “Fika,” she says firmly, pointing at the spare chair. Nobody walks past fika.|choice|
-O|Sit down and have a bun||0|heal:5+energy:2+xp:2|The bun is sticky, the coffee strong, and nobody mentions the time once. Lovely.||
+O|Sit down and have a bun||0|heal:5+energy:2+xp:2|The bun is sticky, the coffee is strong, and nobody is in a hurry. Lovely.||
 O|Help twist the next batch|nimble|12|xp:6+rand:food@20|You knot the dough just as she shows you. She bakes yours and wraps it up for the road.|xp:1|Your bun comes out as more of a puddle. She eats it at once, declaring it delicious.
 E|nwe-phone-box-library|!we=rain|grassland|NWE|road|☎️|Rain is coming down sideways. By the road stands an old red telephone box, and inside, instead of a telephone, are three shelves of books and a sign: “Take one, leave one.”|choice|
 O|Squeeze in and read a while||0|heal:4+buff:lore:1:30+xp:2|The rain drums on the roof. You read half a book about bees and feel much the wiser.||
 O|Write a story to leave behind|lore|11|xp:6|You write a page about the road so far and slot it between two cookbooks for the next gnome.|xp:1|Your story trails off at the exciting bit. You leave it anyway, as a mystery.
 E|nwe-polder-windmill|we=wind|grassland,wetland|NWE|road|🌬️|A windmill on the polder is whirling so fast its sails whistle. The miller is out on the wooden gallery, waving both arms: the wind has turned, and the cap must turn with it.|choice|
 O|Help push the tail pole round|grit|12|xp:6+coins:{c}|You both heave, the cap creaks round, and the sails settle into a happy hum. The miller pays you in Petals.|hp:-2|The pole swings back and sits you down in a ditch. The miller fishes you out, very kindly.
-O|Sit in the lee and watch the sails||0|heal:4+xp:2|Round and round, steady as a clock. You could watch them all afternoon, and nearly do.||
+O|Sit out of the wind and watch the sails||0|heal:4+xp:2|Round and round, steady as a clock. You could watch them all afternoon, and nearly do.||
 E|nwe-kicksled|!we=snow|tundra,forest|NWE|road|🛷|A kicksled leans on a gatepost, a sign tied to its handle: “Borrow me. Leave me at the next gate.” The lane ahead runs gently downhill under a coat of fresh snow.|choice|
 O|Kick off down the lane|nimble|11|xp:5+energy:2|Kick, glide, kick, glide. You arrive at the next gate pink-cheeked and grinning.|hp:-2|You kick too hard, the sled goes left, and you go right, into a soft drift.
 O|Push a grandmother to the shop||0|xp:4+coins:{c}|She sits on the seat with her basket and gives directions. At the shop she buys you a sweet bun.||
@@ -642,26 +642,26 @@ O|Join the next reel|nimble|11|xp:5+buff:charm:1:30|You spin, swap partners and 
 O|Clap along from a hay bale||0|heal:4+xp:3|Somebody passes you a cup of something warm. The fiddler winks at you on every chorus.||
 E|toll-plank-bridge|-|wetland,coast,island|any|road|🪙|A plank bridge crosses a creek, and a small gnome with a very large ledger sits at the end of it. “Toll’s ten Petals,” she says, not looking up. “Or you can wade, if you like cold feet.”|toll|
 O|Pay the toll||0|pay:10+xp:3|She ticks the ledger and waves you over, dry-footed.||
-O|Wade the creek|hardiness|10|xp:3|Brr! But it is free, and you feel hearty.|hp:-3|Cold water, colder pride.
-O|Haggle|charm|12|xp:4|“Oh, go on then,” she sighs, and lifts the rope for you.|pay:10|She will not be moved. You pay up and say nothing.
+O|Wade the creek|hardiness|10|xp:3|Brr! But it is free, and you feel hearty.|hp:-3|The water is freezing. Your poor toes!
+O|Haggle|charm|12|xp:4|“Oh, go on then,” she sighs, and lifts the rope for you.|pay:10|She won’t change her mind, so you pay the toll.
 E|toll-hill-gate|-|grassland,forest,mountain|any|road|🚧|A striped pole bars the lane, and a gnome in a hat too big for them taps a tin box. “Eight Petals for the road upkeep. Potholes don’t fill themselves.”|toll|
 O|Pay the eight Petals||0|pay:8+xp:3|The pole swings up. Behind you, someone starts, very slowly, to fill a pothole.||
-O|Duck under the pole|nimble|11|xp:4|You roll under it and are gone before the hat can say a word.|hp:-2|The pole catches your hat, and your dignity.
+O|Duck under the pole|nimble|11|xp:4|You roll under it and are gone before the gnome in the hat can say a word.|hp:-2|The pole catches your hat. How embarrassing!
 O|Turn back and go round||0|skip:0|You take the long way, kicking pebbles.||
 E|rain-puddle-road|!we=rain,storm|any|any|road|🌧️|The rain has turned the lane into a string of brown puddles, and every one has a frog sitting in it looking smug.|weather|
 O|Splash straight through||0|xp:3|Splish, splash. The frogs are impressed.||
 O|Hop from puddle to puddle|nimble|11|xp:5+buff:nimble:1:30|You dance across without a drop on you. The frogs applaud.|hp:-2|You miss one. The frogs applaud that too.
-O|Wait for the rain to ease||0||You sit under a dock leaf until it does.||
+O|Wait for the rain to ease||0||You sit under a dock leaf until the rain slows down.||
 E|fog-lantern-road|!we=fog|any|any|road|🌫️|The fog is thick as porridge. Somewhere ahead a small lantern bobs, and a voice calls, “Is that the road? Anyone? Is that the road?”|weather|
 O|Call back and guide them||0|xp:5+coins:{c}|A grateful traveller finds you by the lantern light and presses a few Petals into your hand.||
-O|Listen for their footsteps|sense|11|xp:5|You pick them out of the fog and lead them to the lane.|xp:1|The fog swallows every sound. You wait it out.
+O|Listen for their footsteps|sense|11|xp:5|You pick them out of the fog and lead them to the lane.|xp:1|The fog swallows every sound, so you wait for it to lift.
 O|Keep walking||0||You walk on, and the voice fades behind you.||
-E|beat-tune-whistle|-|grassland,forest|any|road|🎶|Somewhere up the lane, someone is whistling the first half of a tune. They stop at the exact bit where the tune turns.|beat|
+E|beat-tune-whistle|-|grassland,forest|any|road|🎶|Somewhere up the lane, someone is whistling the first half of a tune. They stop right before the best part.|beat|
 O|Whistle the next bit||0|xp:2+next:chain-beat-tune-2|The whistling starts again, delighted.||
-O|Walk on||0||You leave the tune hanging, which is rude, but quiet.||
+O|Walk on||0||You walk on and leave the tune unfinished.||
 E|chain-beat-tune-2|-|grassland,forest|any|road|🎵|A gnome on a fence post grins at you and whistles the tune back, with a flourish. “Know the ending, do you?”|beat|
 O|Whistle the ending||0|xp:2+next:chain-beat-tune-3|They nod along, and tap a boot on the post.||
-O|Hum something else|charm|11|xp:3+next:chain-beat-tune-3|They laugh and join in anyway.|xp:1|It does not fit. They nod politely.
+O|Hum something else|charm|11|xp:3+next:chain-beat-tune-3|They laugh and join in anyway.|xp:1|Your tune does not fit, but they nod politely.
 E|chain-beat-tune-3|-|grassland,forest|any|road|🥁|The gnome pulls a drum from behind the post, and the three of you finish the tune together, badly and wonderfully. “Take this,” they say. “For next time.”|beat|
 O|Take the prize and wave||0|xp:6+coins:{c}+item:garden-honey:1@15|A little honey and a few Petals, and a tune stuck in your head for the rest of the day.||
 O|Bow and leave them the prize||0|xp:8|You bow. They bow. The drum gets one last thump, and the tune follows you down the road.||

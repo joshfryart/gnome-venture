@@ -388,7 +388,7 @@ function dv2_touch(array $u, array &$exp, array &$sc, string $t, int $x, int $y)
         if (dv2_roamer($sc)) {   // 2.9.89: slipped past the prowler without being caught
             $slug = dv2_slug((array)$sc['lm']);
             dv2_found($u, $exp, function () use ($u, $exp, $slug, $uid) {
-                $l = ['🐾 You slipped past the prowler unseen. Something it dropped: ' . give_find($u, exp_scene($exp))];
+                $l = ['🐾 You slipped past the prowler unseen. It dropped something: ' . give_find($u, exp_scene($exp))];
                 if ($dl = dv_loot_give($uid, $slug, dv_loot_pct())) $l[] = '🏺 Only found here: ' . $dl['name'] . '!';
                 return $l;
             }, 'Slipped past!', 'It dropped…', true);

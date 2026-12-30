@@ -2,9 +2,9 @@
 # when (- = always; same format as activities: dp= se= we=) | personalities (or any) | line
 -|any|“Good to see you again, {name}.”
 -|any|“{name}! Pull up a stool. Tell me where you’ve been.”
--|any|“Mind the third step, {name}. Everyone does.”
+-|any|“Mind the third step, {name}. Everyone trips on it.”
 -|Chatty|“Did you hear? {place} has had three visitors today already. Three!”
--|Chatty|“I told them you’d be back, {name}. I did say.”
+-|Chatty|“I told them you’d be back, {name}. I’m glad I was right.”
 -|Shy|“Oh. Hello, {name}. I was just… yes. Hello.”
 -|Grumpy|“Hmph. You again, {name}. Fine. Welcome.”
 -|Curious|“{name}, have you ever wondered why the road bends here? I have. I’ve been wondering for years.”
@@ -15,19 +15,19 @@
 dp=dawn|any|“Early start, {name}! The dew’s still on everything.”
 dp=day|any|“Busy afternoon, {name}. Everybody’s about.”
 dp=dusk|any|“The light is lovely just now. Stay a while, {name}.”
-dp=night|any|“You walk late, {name}. Come in from the dark.”
+dp=night|any|“You’re out late, {name}. Come in from the dark.”
 dp=night|Sleepy|“Shh… it’s the quiet hour, {name}.”
 we=rain|any|“Terrible weather for the road, {name}. Lovely for the moss.”
 we=rain|Cheerful|“Rain! Splendid! Jump in a puddle with me, {name}.”
 we=rain|any|“I’ve put every pot out under the gutter, {name}. It’s nearly a tune.”
 we=rain|any|“The ducks are pleased, {name}. Somebody ought to be.”
-we=storm|any|“That was a big one, {name}. I counted to three. I usually get to five.”
+we=storm|any|“That thunder was close, {name}. I only counted to three. I usually get to five.”
 we=storm|any|“Hear that thunder, {name}? Stay put until it passes.”
 we=snow|any|“It’s gone very quiet out there, {name}. Snow does that. I like it.”
-we=snow|any|“Snow on the road, {name}. Boots dry by the fire.”
-we=frost|any|“The puddles have gone crunchy, {name}. I’ve done all of mine.”
+we=snow|any|“Snow on the road, {name}. Come and dry your boots by the fire.”
+we=frost|any|“The puddles have gone crunchy, {name}. I’ve jumped on all of mine.”
 we=frost|any|“Frost on the gate this morning, {name}. Keep your ears covered.”
-we=sun|any|“I’ve moved my chair twice to stay in the sun, {name}. Third time’s after lunch.”
+we=sun|any|“I’ve moved my chair twice to stay in the sun, {name}. I’ll move it again after lunch.”
 we=sun|any|“Sunny, {name}! Everything grows a bit faster today.”
 we=heat|any|“Too hot to argue, {name}. You win. Whatever it was.”
 we=heat|any|“Hot enough to bake a loaf on the path, {name}.”
@@ -54,26 +54,26 @@ we=sun|Eager|“Sunshine! A perfect day for anything at all, {name}! Pick someth
 se=spring|Eager|“Everything is starting, {name}! Seeds, buds, birds! I can hardly stand it!”
 -|Fussy|“Wipe your boots, {name}. Properly. The mat is there for a reason.”
 -|Fussy|“Mind the shelf, {name}. It’s sorted by height, then by colour, then by mood.”
--|Fussy|“Ah, {name}. Punctual, at least. Do sit up straight.”
+-|Fussy|“Ah, {name}. Right on time, I do like that. Now sit up straight.”
 we=rain|Fussy|“Mud, {name}. Everywhere. I have just done that floor.”
 dp=night|Fussy|“It is very late, {name}. Everything has a time, and this is not it. Come in, though.”
 se=autumn|Fussy|“Leaves on the step again, {name}. I swept it this morning. And this afternoon.”
--|Dreamy|“Oh, {name}. I was just thinking about a very small cloud. It had opinions.”
+-|Dreamy|“Oh, {name}. I was just thinking about a very small cloud. It looked so pleased with itself.”
 -|Dreamy|“Have you noticed the way the road hums, {name}? Only on Tuesdays, I think.”
 -|Dreamy|“I dreamed of {place} last night, {name}. It had wings. Rather nice ones.”
 dp=night|Dreamy|“The moon is very close tonight, {name}. I almost waved.”
-we=fog|Dreamy|“Fog, {name}. The world is just thinking out loud.”
+we=fog|Dreamy|“Fog, {name}. It’s like walking about inside a cloud.”
 dp=dusk|Dreamy|“That sky, {name}. Someone has spilled all the colours again.”
 -|Generous|“Here, {name}. Take the good end of the loaf. I insist.”
 -|Generous|“There’s always a bit extra at {place} for a traveller.”
 dp=night|Generous|“Cold night, {name}. Have a blanket. Keep it, even.”
 we=rain|Generous|“Dry socks, {name}? I have a whole drawer of them.”
--|Grumpy|“Don’t mind me, {name}. I’m like this with everyone. It’s a gift.”
--|Grumpy|“Wipe your boots. No, the other boots. Hmph. Good.”
+-|Grumpy|“Don’t mind me, {name}. I’m like this with everyone. I’m glad you came.”
+-|Grumpy|“Wipe your boots. No, both of them. Hmph. Good.”
 dp=dawn|Grumpy|“Too early for talking, {name}. Sit. Be quiet. Welcome.”
 we=rain|Grumpy|“Rain. Of course it’s rain. Come in before you drip on everything.”
 -|Shy|“Oh! You came back. I… um. I’m glad. That’s all.”
--|Shy|“I made too much tea, {name}. If you wanted some. No pressure.”
+-|Shy|“I made too much tea, {name}. You could have some, if you like.”
 dp=night|Shy|“It’s nicer at night. Fewer people. Hello, {name}.”
 -|Proud|“Have you seen the garden at {place}, {name}? I did most of it myself.”
 -|Proud|“Folk come from three valleys over to see this place. Just so you know.”
@@ -89,11 +89,11 @@ dp=dusk|Cheerful|“What a lovely end to the day. Isn’t it, {name}?”
 dp=day|Sleepy|“Is it afternoon already? Nap time, nearly. Stay if you like, {name}.”
 hp=market_day|any|“Market day, {name}! Take a look at the stalls before the good things go.”
 hp=market_day|Chatty|“Everyone’s out today, {name}. I’ve sold three pies and heard five rumours.”
-hp=traveller|any|“Did you see the traveller, {name}? Pack bigger than they are.”
-hp=lost_thing|any|“Seen a lost thing anywhere, {name}? Half of {place} is looking.”
+hp=traveller|any|“Did you see the traveller, {name}? That pack is bigger than they are!”
+hp=lost_thing|any|“Somebody’s lost something, {name}. Half of {place} is out looking for it.”
 hp=repairs|any|“Mind the ladder, {name}. We’re mending everything at once.”
 hp=repairs|Grumpy|“Hmph. If you’re standing there, you can hold the other end.”
 hp=cosy_weather|any|“Come in out of that, {name}. The kettle’s on and there’s room by the fire.”
-hp=harvest_glut|any|“Take some, {name}. Please. We have more apples than sense.”
+hp=harvest_glut|any|“Take some, {name}. Please. We have more apples than we can eat.”
 hp=night_watch|any|“Quiet one tonight, {name}. Sit with us and look up.”
 hp=quiet_day|any|“Nothing’s happening today, {name}, and I’m rather enjoying it.”

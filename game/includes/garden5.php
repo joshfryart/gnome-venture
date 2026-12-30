@@ -41,7 +41,7 @@ const G5_FRIEND_PCT = 12;       // a flower of charm
 /** Who may lean on the fence: slug => [name, picture, line]. The place in this list + 1 is what the day's row keeps. */
 const G5_FENCE = [
     'biddy'      => ['Biddy', 'assets/img/animals/hen.png', 'Biddy is at the fence, looking for scraps.'],
-    'clementine' => ['Clementine', 'assets/img/animals/goat.png', 'Clementine leans over the fence, chewing on nothing yet.'],
+    'clementine' => ['Clementine', 'assets/img/animals/goat.png', 'Clementine leans over the fence, hoping for something to chew.'],
     'percy'      => ['Percy', 'assets/img/animals/pigeon.png', 'Percy sits on the fence with an empty post bag.'],
 ];
 /** What is the gnome's own from the start or from a lamp: free, movable, never put away. ref => [name, icon, width, height, picture, what a tap says]. */

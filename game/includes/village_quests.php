@@ -445,7 +445,7 @@ function village_quest_start(array $u, string $id): array
     } catch (PDOException $e) {
         return [false, 'You have already taken this one on.'];
     }
-    return [true, '📜 ' . $q['title'] . ': taken on. It is in your errand list.'];
+    return [true, '📜 You’ve taken on ' . $q['title'] . '. It is in your errand list.'];
 }
 
 /** Press the button of the step the gnome is on ($which: main or alt). [ok, message] */
@@ -465,7 +465,7 @@ function village_quest_do(array $u, string $id, string $which = 'main'): array
     $done = '✅ ' . preg_replace('/^(.*?[.!])\s.*$/s', '$1', (string)$s['label']);
     if ($kind === 'escort' && $row['state'] !== 'met') {
         q("UPDATE user_village_quests SET state = 'met' WHERE user_id = ? AND quest = ? AND step = ?", [$uid, $id, (int)$row['step']]);
-        return [true, '👋 ' . village_quest_who((string)(journey_v2_spec($spec)['who'] ?? 'They')) . ' comes along. No hurry: they wait wherever you stop.'];
+        return [true, '👋 ' . village_quest_who((string)(journey_v2_spec($spec)['who'] ?? 'They')) . ' comes along. Take your time. They’ll wait wherever you stop.'];
     }
     if ($kind === 'deliver') {
         db()->beginTransaction();

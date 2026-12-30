@@ -198,7 +198,7 @@ function ensure_towns(): void
         $addAction($k . '-green', ['slug' => $k . '-birds', 'label' => 'Feed the birds', 'effect' => 'rand:forage+xp:2', 'cost_item' => 'anyseed',
             'chance' => 50, 'stat' => 'sense', 'daily' => 3, 'sort_order' => 2,
             'success_text' => 'The birds flutter round you, and one leaves a little present at your feet.',
-            'fail_text' => 'They gobble every crumb and fly off. Sweet, though.']);
+            'fail_text' => 'They gobble every crumb and fly off. They were sweet, though.']);
         $addAction($k . '-green', ['slug' => $k . '-picnic', 'label' => 'Have a picnic', 'effect' => 'energy:12+xp:3', 'cost_item' => 'anyfood', 'sort_order' => 3,
             'success_text' => 'Food always tastes better outside, on a blanket, in the sun.']);
         $addSpot(['slug' => $k . '-tea', 'region' => $town, 'kind' => 'teahouse', 'icon' => '☕', 'name' => $tea, 'sort_order' => 2,

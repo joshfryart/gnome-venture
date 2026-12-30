@@ -245,12 +245,12 @@ function job_mend_offers(array $u, array $tpls): array
             if (!job_can_grow($uid, $slug) || ($need = $n - job_has($uid, $slug)) < 1) continue;
             $g = job_garden($uid);   // a daily ends with the day, so it asks for what can be done today: pick what is ripe, else plant what is missing
             if ($ripe = $g['ripe'][$slug] ?? 0) {
-                $out['crop'] = $offer('harvest_crop', 'harvest_crop', $loc, min($need, $ripe), '{item} for {place}', '{npc} has dusted a shelf in {place}, and your {item} is ripe. Pick {qty}, and hold on to it. The shelf will ask.', $slug);
+                $out['crop'] = $offer('harvest_crop', 'harvest_crop', $loc, min($need, $ripe), '{item} for {place}', '{npc} has cleared a shelf in {place}, and your {item} is ripe. Pick {qty}, and keep it for when you mend there.', $slug);
                 break;
             }
             $beds = min($g['free'], (int)ceil($need / 2) - ($g['growing'][$slug] ?? 0));   // a bed gives two or more
             if ($beds < 1) continue;
-            $out['crop'] = $offer('plant_crop', 'harvest_crop', $loc, $beds, '{item} for {place}', '{npc} has dusted a shelf in {place}, and then stood looking at it. Plant {qty} ' . ($beds === 1 ? 'bed' : 'beds') . ' of {item} today.', $slug);
+            $out['crop'] = $offer('plant_crop', 'harvest_crop', $loc, $beds, '{item} for {place}', '{npc} has an empty shelf to fill in {place}. Plant {qty} ' . ($beds === 1 ? 'bed' : 'beds') . ' of {item} today.', $slug);
             break;
         }
         if (!isset($out['find'])) foreach (job_mend_finds($uid, $loc, $done, $p) as [$slug, $n]) {
@@ -259,7 +259,7 @@ function job_mend_offers(array $u, array $tpls): array
             break;
         }
     }
-    $out['calm'] = $offer('defeat', 'defeat', $villages[0][0], 1, 'The road to {place}', 'The carts won’t go to {place}. Something looked at them. Calm one creature for {npc}, or see it off. Any one will do.');
+    $out['calm'] = $offer('defeat', 'defeat', $villages[0][0], 1, 'The road to {place}', 'The carts won’t go to {place}, because a creature scared them. Calm one creature for {npc}, or see it off. Any one will do.');
     return array_values(array_filter($out));
 }
 

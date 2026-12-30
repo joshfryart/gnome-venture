@@ -51,7 +51,7 @@ $logN = count(json_decode((string)q_val('SELECT log FROM expeditions WHERE id = 
 [$ok1, $m1] = trail_sight_do($u, $exp, 'grassland-the-clover-patch'); save_exp($exp);   // adventure.php saves the walk after the action
 ok('first use works', $ok1, (string)$m1);
 ok('it cost 1 energy', (int)q_val('SELECT energy FROM users WHERE id = ?', [$u['id']]) === $e0 - 1);
-ok('the walk log has the Pick line', str_contains(json_encode($exp['log'] ?? ''), 'Somebody was thorough') || str_contains((string)q_val('SELECT log FROM expeditions WHERE id = ?', [$exp['id']]), 'thorough'));
+ok('the walk log has the Pick line', str_contains(json_encode($exp['log'] ?? ''), 'Somebody was thorough') || str_contains((string)q_val('SELECT log FROM expeditions WHERE id = ?', [$exp['id']]), 'thorough') || str_contains((string)q_val('SELECT log FROM expeditions WHERE id = ?', [$exp['id']]), 'every leaf') || str_contains((string)q_val('SELECT log FROM expeditions WHERE id = ?', [$exp['id']]), 'already looked there'));
 ok('the line shows the XP it paid', (bool)preg_match('/\\+\\d+ XP/', (string)q_val('SELECT log FROM expeditions WHERE id = ?', [$exp['id']])));
 $u = q_one('SELECT * FROM users WHERE id = ?', [$u['id']]); $exp = active_expedition((int)$u['id']);
 [$ok2] = trail_sight_do($u, $exp, 'grassland-the-clover-patch'); save_exp($exp); ok('second use works', $ok2);
