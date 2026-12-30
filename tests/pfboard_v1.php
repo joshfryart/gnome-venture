@@ -460,7 +460,7 @@ $s = pfb_new(v1_me(), v1_foe('medium'), 5, ['v1' => true]);
 foreach (array_keys(PFB_V1_PRE) as $k) unset($s['v1'][$k]);
 $s = json_decode(json_encode($s), true);
 $bad16 = []; foreach (PFB_V1_PRE as $k => $d) if (pfb_v1r($s, $k) !== $d) $bad16[] = $k;
-chk('a 2.6.94 state with none of the new keys resolves every key to PRE (26 keys: nothorn added in 2.7.01, abil and style for the creature pass, cset, envopen and tagfx in 2.7.06, paltgt in 2.7.08, firex in 2.7.31, aoe, envmax, envonce in 2.7.55)', !$bad16 && count(PFB_V1_PRE) === 26, $bad16);
+chk('a 2.6.94 state with none of the new keys resolves every key to PRE (26 keys: nothorn added in 2.7.01, abil and style for the creature pass, cset, envopen and tagfx in 2.7.06, paltgt in 2.7.08, firex in 2.7.31, aoe, envmax, envonce in 2.7.55; rw5 of the rework is no old key)', !$bad16 && count(PFB_V1_PRE) === 26, $bad16);
 $v = pfb_view($s)['v1']; $bad16 = []; foreach (PFB_V1_PRE as $k => $d) if (!array_key_exists($k, $v) || (int)$v[$k] !== $d) $bad16[] = $k;
 chk('its view emits every key resolved to PRE', !$bad16, $bad16);
 $n = pfb_new(v1_me(), v1_foe('medium'), 5, ['v1' => true]); $bad16 = []; foreach (PFB_V1_PRE as $k => $d) if (pfb_v1r($n, $k) !== $d) $bad16[] = $k;
@@ -649,6 +649,49 @@ chk('a fight saved before ids (plan.tot without ids) still plays and its view ca
 chk('a new fight has aimtot 1, V1_294 has aimtot 0, and the status line carries foe_block', pfb_v1r($n, 'aimtot') === 1 && pfb_v1r($o, 'aimtot') === 0 && ($n['v1']['tags'] ? array_key_exists('foe_block', pfb_view($n)['status'] ?? []) : true), pfb_view($n)['status'] ?? null);
 $j = json_decode(json_encode($o), true); unset($j['v1']['aimtot']); $dj = pfb_play($j, [[0, 0, 0]], $j['turn'], null, true, true);
 chk('a saved 2.6.94 state (no aimtot key) never computes a total', !isset($j['foe']['plan']['tot']) && !isset($dj['aim']['tot']) && !isset($dj['aim']['hp']), $dj['aim'] ?? null);
+
+echo "== 23. the rework's rules (rule rw5, design section 9)\n";
+$GLOBALS['PF5'] = 1;
+chk('curve: level 1 small hits 3 with Temper 36; level 50 medium 13 and 214; level 100 large 22 and 539', [pf_foe_value('small', 1), pf_foe_temper('small', 1), pf_foe_value('medium', 50), pf_foe_temper('medium', 50), pf_foe_value('large', 100), pf_foe_temper('large', 100)] === [3, 36, 13, 214, 22, 539]);
+$p5 = fn(int $rank, int $grit, int $lv) => pf_make_tile('swing', ['grit' => $grit, 'level' => $lv], 5, ['rank' => $rank])['v'];
+chk('piece value: (6 + stat + level / 10) x rank, the stat counts at most 3 + level / 10, the old rank bonus does not', [$p5(1, 2, 1), $p5(2, 2, 1), $p5(1, 9, 1), $p5(4, 9, 50)] === [8, 11, 9, 42], [$p5(1, 2, 1), $p5(2, 2, 1), $p5(1, 9, 1), $p5(4, 9, 50)]);
+$n5 = fn(string $size = 'medium', int $seed = 5, array $o = []) => pfb_new(v1_me(), v1_foe($size), $seed, ['v1' => true] + $o);
+$s = $n5(); $lv = (int)v1_foe('medium')['level'];
+chk('a new fight carries the rule and the Temper of the curve', pfb_v1r($s, 'rw5') === 1 && (int)$s['fh']['max'] === pf_foe_temper('medium', $lv) && pfb_v1_cfg('medium', [], $lv)['foe'] === pf_foe_unit('medium', $lv));
+$trip = $wt($s, 'trip5', 'hurt', 4); $trip['tag'] = 'trip';
+$fire5 = function (array $s, bool $root) use ($trip): array { $e = []; pf_apply($s, 'me', $trip, 4, false, null, null, null, $e, $root, false); return $s; };
+$t = $fire5($s, false); chk('Trip in a later chain does nothing', (int)$t['foe']['slow'] === 0 && empty($t['foe']['half']));
+$t = $fire5($s, true); chk('Trip just placed: the creature loses its turn', (int)$t['foe']['slow'] === 1);
+$t = $fire5(['foe' => ['sklast' => 1] + $s['foe']] + $s, true); chk('Trip after a lost turn: its piece counts half', (int)$t['foe']['slow'] === 0 && $t['foe']['half'] === 1);
+$bs = $n5('boss'); $t = $fire5($bs, true); chk('Trip on a boss: its piece counts half', (int)$t['foe']['slow'] === 0 && $t['foe']['half'] === 1);
+$h1 = pfb_aim_total($bs)['hp'] ?? 0; $h2 = pfb_aim_total($t)['hp'] ?? 0; chk('... and the aim says so at once', $h2 <= $h1 && in_array('half: it was kept waiting', pfb_aim_total($t)['why'] ?? [], true), [$h1, $h2]);
+$t = $s; $t['foe']['slow'] = 1; pfb_foe_turn($t, 0); chk('the lost turn is remembered for one turn', $t['foe']['sklast'] === 1 && (function ($t) { pfb_foe_turn($t, 0); return $t['foe']['sklast']; })($t) === 0);
+$r = $s; $r['round'] = 7; $r8 = $s; $r8['round'] = 9; chk('Restless starts at round 8 (medium) and grows 10% a round', pfb_restless($r) === 0 && pfb_restless($r8) === 2);
+$t = $bs; $t['bar']['now'] = $t['bar']['max'] + 1; pf_check_end($t); chk('a boss can be calmed', $t['over'] === 'charmed');
+$t = $s; $t['fh']['now'] = $t['fh']['max']; $t['me']['hp'] = 0; pf_check_end($t); chk('both at 0 at once: you win', $t['over'] === 'seen_off');
+chk('a mended region: a wary creature takes Charm in full, a boss does not', $n5('medium', 5, ['mended' => true])['cm'] === 1.0 && $n5('boss', 5, ['mended' => true])['cm'] < 1.0);
+$t = $s; $t['pcs'] = []; $t['cell'] = []; $t['foe']['ab'] = null;   // four plain Hurt pieces of yours from one source in a row: x1.2 for the two past the second
+foreach ([0, 1, 2, 3] as $x) { $q = $wt($t, 'c' . $x, 'hurt', 10); $q['src'] = 'wear'; foreach (['L', 'R', 'T', 'B'] as $sd) $q['ed'][$sd] = ['wild', null]; $t['pcs'][$x + 1] = ['id' => $x + 1, 'by' => 'me', 'tile' => $q, 'x' => $x, 'y' => 0, 'born' => 1, 'seq' => $x + 1]; $t['cell']["$x,0"] = $x + 1; }
+$ev = pfb_fire($t, 1); $w3 = $t; chk('chain bonus: 4 pieces fire, each +20%', count($ev) === 4 && $ev[0]['chb'] === 20 && $ev[0]['v'] === (int)pf_round(10 * 1.2), $ev[0]);
+$seen = ['alt' => 0, 'n' => 0]; $keys = ['after', 'lit', 'chain', 'chainUse', 'track', 'boss', 'guide', 'result']; $okv = true; $ends = 0; $worst = '';
+foreach (['small', 'medium', 'large', 'boss'] as $z) for ($sd = 1; $sd <= 6; $sd++) {
+    $f = $n5($z, $sd);
+    for ($i = 0; $i < 30 && !$f['over']; $i++) {
+        $v = pfb_view($f);
+        foreach ($keys as $k) if (!array_key_exists($k, $v)) { $okv = false; $worst = $k; }
+        if ($v['foe']['temper'][0] < 1 || !isset($v['foe']['lean']['charm'], $v['foe']['chips'], $v['hand'][0]['src']['where'], $v['hand'][0]['useful']) || $v['guide'] !== null || $v['result'] !== null) { $okv = false; $worst = "$z $sd round $i"; }
+        if ($v['aim']) { $seen['n']++; if ($v['aim']['alt']) $seen['alt']++; if (!isset($v['aim']['piece']['name'], $v['aim']['cell'][1], $v['aim']['total'], $v['aim']['tot'])) { $okv = false; $worst = 'aim'; } }
+        $go = null; foreach ($v['hand'] as $hi => $ht) foreach ($ht['lit'] as $l) if ($l['best'] && $go === null) $go = [$hi, $l['cell'][0], $l['cell'][1]];
+        if ($go) { $c5 = pfb_cell_preview($f, $go[0])[$go[1] . ',' . $go[2]]; $r = pfb_play($f, [$go], $f['turn']); $end = end($r['ev']);
+            if ($r['err'] || (!$f['over'] && $c5['after']['foe'] < pfb_temper_left($f) - 0.25 * $f['fh']['max'])) { $okv = false; $worst = 'after'; } }
+        else pfb_pass($f, $f['turn']);
+    }
+    if ($f['over']) { $ends++; if (in_array($f['over'], ['seen_off', 'charmed'], true) && pfb_temper_left($f) !== 0) { $okv = false; $worst = 'left at the end'; } }
+}
+chk('24 whole fights: every contract key is there, Temper is 0 exactly when it yields', $okv && $ends === 24, [$worst, $ends]);
+chk('nearly every aim has a backup', $seen['alt'] >= 0.8 * $seen['n'], $seen);
+unset($GLOBALS['PF5']);
+chk('with the switch off a new fight has none of it', pfb_v1r($n5(), 'rw5') === 0 && !isset(pfb_view($n5())['after']) && pf_make_tile('swing', ['grit' => 2, 'level' => 9], 1)['v'] === 12);
 
 chk('no PHP warning or notice anywhere in this run', !$warn, array_slice($warn, 0, 3));
 echo $bad ? "$bad FAILED\n" : "all ok\n";

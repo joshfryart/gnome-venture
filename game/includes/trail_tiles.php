@@ -425,7 +425,8 @@ function trail_go(array $u, array &$exp, int $tx, int $ty): array
     [$path, $tx, $ty, $why] = trail_plan($u, $exp, $sc, $tx, $ty);
     if (!$path) return [false, $why];
     $t = tm_tile($map, $tx, $ty);
-    [$stop, $sc['st']['quiet'], $sc['st']['fights']] = trail_encounter_index($map, $path, (int)($sc['st']['quiet'] ?? 0), (int)($sc['st']['fights'] ?? 0), null, (string)($sc['st']['stance'] ?? ''), rk_enc_base($sc['st']));   // 2.7.00: a paid toll road halves the chance
+    [$stop, $sc['st']['quiet'], $sc['st']['fights']] = trail_encounter_index($map, $path, (int)($sc['st']['quiet'] ?? 0), trail_fights_had($u, $sc), null, (string)($sc['st']['stance'] ?? ''), rk_enc_base($sc['st']));   // 2.7.00: a paid toll road halves the chance
+    if ($stop === null && $t === '9') trail_clear_note($u, $sc);
     if ($stop !== null) {   // something rustles: the walk stops on that tile and a random fight starts
         $path = array_slice($path, 0, $stop + 1);
         [$tx, $ty] = end($path);

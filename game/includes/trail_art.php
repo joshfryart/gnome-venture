@@ -299,12 +299,13 @@ function trail_map_authored(array $art): array
 
 /**
  * Which tile of a walked path (start left out) a random fight stops the walk on, if any. One roll per tile entered, never in the first
- * 3 tiles of the section or within 2 tiles of the exit. No cap per section: it is a plain chance per tile. Base chance = setting trail_enc_pct
+ * 3 tiles of the section or within 2 tiles of the exit. A plain chance per tile; in the rework at most one fight a stretch ($fights counts it). Base chance = setting trail_enc_pct
  * (default 3%) on floor, 2.5x that on rough floor. $stance scales the base: 'sneak' to 40%, 'hunt' to 250%.
  * $roll(float $percent): bool is the dice (tests pass their own). $quiet and $fights are only counted (kept for the saved scene). Returns [index or null, quiet, fights].
  */
 function trail_encounter_index(array $map, array $path, int $quiet, int $fights, ?callable $roll = null, string $stance = '', ?float $base = null): array
 {
+    if ($fights >= 1 && function_exists('rw_on') && rw_on()) return [null, $quiet, $fights];
     $mult = ['sneak' => 40, 'hunt' => 250][$stance] ?? 100;
     $base ??= function_exists('setting') ? (float)setting('trail_enc_pct') : 3.0;
     $roll ??= fn(float $pct): bool => random_int(1, 1000) <= (int)round($pct * 10);
@@ -317,6 +318,29 @@ function trail_encounter_index(array $map, array $path, int $quiet, int $fights,
         $quiet++;
     }
     return [null, $quiet, $fights];
+}
+
+/** Rework: how many random fights this stretch has had, for trail_encounter_index: a stretch the gnome walked to its end today counts as done (kept in trail_pickups, section 1000 + the stretch). */
+function trail_fights_had(array $u, array $sc): int
+{
+    $had = (int)($sc['st']['fights'] ?? 0);
+    if ($had >= 1 || !rw_on() || !gclock_on()) return $had;
+    [$rid, $sec] = trail_clear_key($sc);
+    $tick = q_val('SELECT got_tick FROM trail_pickups WHERE user_id = ? AND route_id = ? AND sec = ? ORDER BY id DESC LIMIT 1', [$u['id'], $rid, $sec]);
+    return is_numeric($tick) && intdiv((int)$tick, 1440) === gclock_state($u)['day'] ? 1 : 0;
+}
+/** Rework: the walk reached the way on: no random fight on this stretch until the next day. */
+function trail_clear_note(array $u, array $sc): void
+{
+    if (!rw_on() || !gclock_on()) return;
+    [$rid, $sec] = trail_clear_key($sc);
+    q('DELETE FROM trail_pickups WHERE user_id = ? AND route_id = ? AND sec = ?', [$u['id'], $rid, $sec]);
+    db_insert('trail_pickups', ['user_id' => (int)$u['id'], 'route_id' => $rid, 'sec' => $sec, 'n' => 0, 'got_at' => (int)strtotime(now()), 'got_tick' => gclock_state($u)['tick']]);
+}
+function trail_clear_key(array $sc): array
+{
+    $rid = (int)substr((string)$sc['row']['map_key'], 6);
+    return [$rid, 1000 + trail_phys_sec($rid, (int)$sc['st']['sec'], $sc['st'])];
 }
 
 /** Picture size [w, h] of a raised thing. Landmarks (lm-*) have their own sizes, read from the PNG; everything else is the 64 x 96 frame. */
