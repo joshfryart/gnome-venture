@@ -60,7 +60,7 @@ frost-window-pane|Frost Window Pane|misc|20|18|0|A flake of clear ice that never
 squeaky-ice-chip|Squeaky Ice Chip|misc|12|6|0|A chip of ice that squeaks in your satchel at the very worst moments.
 stargazers-chalk|Stargazer's Chalk|misc|14|10|0|A stub of pale chalk for marking the stones where you saw a nice star.
 # End pieces
-sauna-bun|Sauna Bun|food|10|10|1|A soft cardamom bun warm from the sauna stove, best eaten wrapped in a towel.|{"temp":{"hardiness":1,"minutes":120}}
+sauna-bun|Sauna Bun|food|10|10|1|A soft cinnamon bun warm from the sauna stove, best eaten wrapped in a towel.|{"temp":{"hardiness":1,"minutes":120}}
 mirror-salt-crystal|Mirror Salt Crystal|forage|22|24|0|A salt crystal so flat and bright it shows the sky twice after rain.|{"decor":{"type":"ornament","w":1,"h":1,"icon":"💎","appeal":3,"bonus":""}}
 amber-seed|Amber Seed|misc|26|34|0|An old-world seed asleep in a bead of amber, dreaming of a very long spring.|{"decor":{"type":"ornament","w":1,"h":1,"icon":"🟠","appeal":4,"bonus":""}}
 flamingo-feather|Flamingo Feather|part|18|18|0|A pink feather from a flamingo who stood on one leg with you, out of politeness.

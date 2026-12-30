@@ -67,4 +67,4 @@ dp=dawn|gourmand|“Breakfast, {name}! The only meal that happens before the wor
 dp=night|gourmand|“Forgive the whiskers, {name}. I walk off my supper in the dark, so the dark won’t mind my chewing.”
 we=rain|gourmand|“Rain on the road, {name}. Nothing makes a pocket of biscuit taste better. Don’t ask which pocket.”
 se=autumn|gourmand|“Windfalls, {name}! A pocket of apples is a pocket well spent. Cider for the road, if you’ve any.”
--|gourmand|“Fourteen regions, one sneeze, and a long way to go, {name}. Keep a spoon handy. I do.”
+-|gourmand|“Five regions, one sneeze, and a long way to go, {name}. Keep a spoon handy. I do.”

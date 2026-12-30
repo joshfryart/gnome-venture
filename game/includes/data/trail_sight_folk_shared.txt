@@ -68,7 +68,7 @@ desert-the-trader-s-tent-poles|Old Marrowby|gd=7:0/qd=trader-went-home|100|Old M
 desert-the-well-and-its-rope|Tilly Wickerby|we=heat/dp=day|45|Tilly Wickerby hauls up a cold bucket and shares the well water with you.|fp=1,en=1
 rainforest-the-stepping-roots|Thimble Fiddlewood|we=rain|40|Thimble Fiddlewood, a very quick gecko, shows you which roots are grippy. You climb straight up behind them.|nocheck,fp=2
 rainforest-the-giant-fern-glade|Ferrin Sedgemoor|dp=day|40|Ferrin Sedgemoor is playing hide and seek in the giant ferns and is very bad at hiding.|fp=2
-rainforest-the-orchid-tree|Quill Thistledown|se=spring/dp=dawn|45|Quill Thistledown asks which orchid is best. You answer honestly and get a cutting.|fp=1,item=cut-moth-orchid:1@30
+rainforest-the-orchid-tree|Quill Thistledown|se=spring/dp=dawn|45|Quill Thistledown asks which orchid is best. You answer honestly and get a cutting.|fp=1,item=cut-guaria-morada:1@30
 rainforest-the-canopy-gap|Wick Marrowby|we=sun/dp=day|40|Wick Marrowby is lying in the sunbeam and scoots over to share it.|fp=2
 rainforest-the-vine-bridge|Lyra Fiddlewing|we=wind|40|Lyra Fiddlewing plays along with the creaking vine bridge, and you cross in time to the tune without a wobble.|nocheck,fp=1,xp=3
 rainforest-the-fallen-giant|Juniper Puddlefoot|dp=dusk|40|Juniper Puddlefoot is sitting on the fallen trunk at dusk and pats the spot beside them.|fp=2

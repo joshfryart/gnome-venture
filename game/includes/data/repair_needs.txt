@@ -16,6 +16,3 @@ T|4|100|built:3,fine:2,meal:1
 T|5|34|a:6
 T|5|67|built:8,b:4,fine:1
 T|5|100|built:4,rare:1,fine:2,meal:2
-R|OC|34|a:8
-R|OC|67|built:11,b:5,fine:2
-R|OC|100|built:5,rare:2,fine:3,meal:3
