@@ -20,6 +20,7 @@ require_once __DIR__ . '/npc_life.php';
 require_once __DIR__ . '/items.php';
 require_once __DIR__ . '/place_ui.php';   // go_level_chip
 require_once __DIR__ . '/residential.php';   // npcs_homed_at
+require_once __DIR__ . '/mend_view.php';   // the card, the sheet and a mended place's picture
 
 /**
  * Energy to step onto a path from a place. THE one place that works this out: the Here exit chips show it, and for the timer walk it is
@@ -401,6 +402,7 @@ function here_do_fronts(array $u, array $node, string $back, int $fronts, bool $
     $visit = stop_visit_key($u);
     $done = stop_done_today((int)$u['id'], (int)$node['id']);   // 2.8.64: each activity once a game day here
     $out = [];
+    if (here_mend_open($u, $node)) { $out[] = ['Mend', '🔨', '', false, url('here.php?mend=1')]; $fronts--; }   // the first front is the mend sheet
     $offer = here_do_offer($u, $node, $skipStall);   // v2.5.49: the stalls have their own front (here_stall_fronts); stop jobs: the repair job first
     foreach (array_slice($offer, 0, $fronts) as $a) {
         if ((string)$a['kind'] === '_job') {   // stop jobs: the repair job's card (bring, work), posted in place like an activity
@@ -411,6 +413,12 @@ function here_do_fronts(array $u, array $node, string $back, int $fronts, bool $
         $out[] = [(string)$a['name'], (string)$a['icon'], '<div class="doblock" data-slug="' . e((string)$a['slug']) . '" data-post="' . e(url('town.php')) . '">' . here_do_block($u, $node, $back, $a, $isDone) . '</div>', $isDone];   // 2.8.64: [3] = done today (the spot is drawn dim, chip "Done")
     }
     return $out;
+}
+
+/** Is there a step to do at this place's mend sheet? */
+function here_mend_open(array $u, array $node): bool
+{
+    return mend_on() && mend_place($node) !== null && mend_state((int)$u['id'], (int)$node['id'])['open'] !== [];
 }
 
 /**
@@ -424,6 +432,7 @@ function here_do_offer(array $u, array $node, bool $skipStall = false): array
     $offer = stop_pool($node, null, (int)$u['id'])['offer'];
     if ($skipStall) $offer = array_values(array_filter($offer, fn($a) => !in_array((string)$a['kind'], ['buy', 'snack'], true)));
     $jobs = local_jobs($u, $node);
+    if (mend_stop($node)) $jobs = array_values(array_filter($jobs, fn(array $js): bool => isset($js['svc']) && $js['svc'] !== 'deliver'));   // the mend sheet has the steps
     if (!$jobs) return $offer;
     $row = fn(array $js) => ['slug' => isset($js['svc']) ? (string)$js['job'] : '_job_' . $js['job'], 'kind' => '_job', 'name' => (string)$js['name'], 'icon' => (string)$js['icon'], 'energy' => (int)($js['energy'] ?? 0), 'job' => $js];
     $out = [];
@@ -614,12 +623,13 @@ function here_spots(array $u, array $node, array $L, string $back, string $kind)
             if (is_array($label)) {   // v2.5.28: one entry per front, [label, emoji, card] (the town's shops); a front with no entry is left out
                 if (!isset($label[$n])) continue;
                 [$lab, $emo, $crd] = $label[$n];
+                $go = $label[$n][4] ?? $href;
                 $doneF = !empty($label[$n][3]);   // 2.8.64: a Do front done today (each activity once a game day): dim spot, chip "Done"
-            } else { $lab = $label; $emo = $emoji; $crd = $card; $doneF = false; }
+            } else { $lab = $label; $emo = $emoji; $crd = $card; $doneF = false; $go = $href; }
             $verb = $doneF ? 'Done' : ($chip !== '' ? $chip : (HERE_VERBS[$k] ?? ''));   // v2.5.40: the verb chip (Shop, Talk, Rest...) in the list of places
             $id = 's-' . $k . ($n > 0 ? '-' . ($n + 1) : '');   // the id follows the behaviour (stable links), a second front with the same behaviour gets -2, -3
             $h = ['id' => $id, 'x' => (int)$sp['x'], 'y' => (int)$sp['y'], 'label' => $lab, 'emoji' => $emo, 'chip' => $verb, 'cls' => trim($cls . ($doneF ? ' dim is-done' : '')),
-                  'href' => $crd !== '' ? url(here_o_href($back, $id)) : $href, 'card' => $crd];
+                  'href' => $crd !== '' ? url(here_o_href($back, $id)) : $go, 'card' => $crd];
             if (isset($sp['box'])) $h['box'] = $sp['box'];
             $hot[] = $h;
         }
@@ -641,7 +651,7 @@ function here_spots(array $u, array $node, array $L, string $back, string $kind)
         $add('people', 'Villagers', '👥', url('town.php?t=folk'));
         foreach ($hot as &$hp) if (str_starts_with((string)$hp['id'], 's-people')) $hp['hl'] = 'street';   // v2.5.39: tapping it lights up the villagers standing under the picture
         unset($hp);
-        $add('stop', 'Rest stop', '🪧', url('town.php?view=passport'), here_lazy_card(url('town.php?view=passport&frag=1'), url('town.php'), '', '') . '<p class="vmore"><a href="' . e(url('town.php?view=passport')) . '">Full passport ›</a></p>');
+        $add('stop', here_mend_card_on($node) ? 'Sign' : 'Rest stop', '🪧', url('town.php?view=passport'), here_lazy_card(url('town.php?view=passport&frag=1'), url('town.php'), '', '') . '<p class="vmore"><a href="' . e(url('town.php?view=passport')) . '">Full passport ›</a></p>');
         if (npcs_homed_at((int)$node['id'])) { $hm = npcs_homed_at((int)$node['id']); $add('homes', 'Homes', '🏠', url('residential.php?loc=' . (int)$node['id']), here_homes_card($hm, (int)$node['id'])); }
         if ((int)($u['home_village_id'] ?? 0) === (int)$node['id']) $add('garden', 'Your garden', '🌱', url('garden.php'));
     } elseif (in_array($kind, ['haven', 'wonder', 'delve', 'lair'], true)) {
@@ -651,7 +661,9 @@ function here_spots(array $u, array $node, array $L, string $back, string $kind)
         $lmId = $lm ? (int)$lm['id'] : 0;
         $note = $lock ? journey_lock_note($lock, (string)$node['name']) : ($ruin ? '<p class="box notice">🏚️ In ruins. Make it safe first on the <a href="' . e(url('world.php')) . '">World page</a>.</p>' : '');
         $f = ['lm' => $lmId, 'back' => $back];
-        if ($lm && $kind === 'haven') {
+        if ($ruin && here_mend_open($u, $node)) {   // still broken: its door is the mend sheet
+            $add($kind === 'haven' ? 'fire' : 'investigate', 'Mend', '🔨', url('here.php?mend=1'), '', 'Mend');
+        } elseif ($lm && $kind === 'haven') {
             $card = $note ?: landmark_panel($u, $node, $back);   // the World page panel: rest, stay and today's pantry; its buttons come back to this page
             $add('fire', (string)$node['name'], '🔥', url('world.php'), $card, '', $lock ? 'locked' : ($ruin ? 'ruin' : ''));
             $add('shop', 'Haven shop', '🧺', url('world.php'), $lock || $ruin ? ($note ?: '') : here_haven_shop_card($u, $lm, $back));   // v2.5.49: the pantry in a popover
@@ -667,7 +679,7 @@ function here_spots(array $u, array $node, array $L, string $back, string $kind)
     // a wild trail: wander off the Trail from any place on a road (the existing Wander: adventure.php do=explore)
     if (isset($want['wild']) && can_wander_from((int)$node['id'])) {
         $card = '<p>Leave the Trail and wander the wilds. Each step costs energy; you can come back.</p>' . here_form('adventure.php', ['do' => 'explore'], '🌿 Wander off the Trail');
-        $add('wild', 'Wander off the Trail', '🌿', url('world.php'), $card);
+        $add('wild', here_mend_card_on($node) ? 'Wander' : 'Wander off the Trail', '🌿', url('world.php'), $card);
     }
     return $hot;
 }
@@ -841,6 +853,7 @@ function here_view(array $u, array $node, bool $debug = false, string $open = ''
         return '<p class="muted">No picture for this place yet. Use the list below.</p>' . here_text_list($u, $node);
     }
     [$key, $L] = $found;
+    if (!$peek && mend_on() && mend_own_pic($node) !== '') $L = mend_own_layout($node, $L);
     $gate = ($L['view'] ?? '') === 'gate';   // a gate-view picture: no exits painted on it; the compass opens the Routes list, the globe the World map
     if ($gate) { $exits = []; $more = []; } else [$exits, $more] = here_exits($u, $node, $L, $back);
     $spots = here_spots($u, $node, $L, $back, $kind);
@@ -859,6 +872,7 @@ function here_view(array $u, array $node, bool $debug = false, string $open = ''
     if ($gate && ($gurl = (function () use ($u): string { require_once __DIR__ . '/gnome25.php'; return gnome25_url($u); })()) !== '') {   // you stand in the street line too, in your own colours (the 2.5D gnome rig)
         array_unshift($sprites, ['id' => 'you', 'x' => 0, 'y' => 0, 'name' => 'You', 'href' => url('gnome.php'), 'src' => $gurl, 'w' => 64, 'h' => 80, 'fw' => 64, 'fh' => 80, 'frames' => 8, 'emoji' => '🧙']);
     }
+    if (!$peek && mend_on()) $sprites = array_merge($sprites, mend_folk_sprites((int)$u['id'], $node));   // the one who mends the place, and who came home
     $opts = ['layout' => $L, 'alt' => 'Where you are: ' . $node['name'], 'open' => $open, 'debug' => $debug, 'close_href' => url($back), 'title' => 'List view'];
     $canWander = !$peek && can_wander_from((int)$node['id']) && ts($u['community_shift_until'] ?? null) <= time();   // v2.6.72: Wander is a round button under the picture, like Fast travel and GPS
     if ($gate) {
@@ -900,8 +914,13 @@ function here_view(array $u, array $node, bool $debug = false, string $open = ''
             $tsCap .= stop_art_caption_html((int)$u['id'], $node, $saLayers);
         }
     }
+    $mendP = !$peek && mend_on() ? mend_place($node) : null;
+    if ($mendP) {   // the same picture as in the mend sheet
+        $ms = mend_scene((int)$u['id'], $node, $mendP);
+        $opts = ['src' => $ms['src'], 'cls' => $ms['cls'], 'dress' => $ms['dress']] + $opts;
+    } elseif (!$peek && mend_on() && ($own = mend_own_pic($node)) !== '') $opts['src'] = $own;
     if (!$peek && setting('stop_art_states_open') === '1' && (int)($node['region_id'] ?? 0) > 0) { require_once __DIR__ . '/stop_art.php'; stop_art_wren_check((int)$u['id'], $node); }   // 2.9.89 Wren's letters: arriving in an area, the area Mending or Thriving (once each)
-    if (!$peek) { require_once __DIR__ . '/destination.php'; $tsCap = dest_resume_html($u) . $tsCap; }   // 2.9.86: the 'Heading to ...' strip sits down with the villagers (it was a big box above the picture)
+    if (!$peek) { require_once __DIR__ . '/destination.php'; $tsCap = dest_resume_html($u) . (here_mend_card_on($node) ? '' : $tsCap); }   // 2.9.86: the 'Heading to ...' strip sits down with the villagers (it was a big box above the picture)
     if ($tsCap !== '') $opts['side'] = $tsCap;
     $mkCss = '';
     if (!$peek && mark_hooks_on() && stop_is_place($node)) {   // A6 looks (lasting marks): still mere, piazza lamps, star-tile floor
@@ -914,6 +933,12 @@ function here_view(array $u, array $node, bool $debug = false, string $open = ''
     if ($more) $h .= '<p><a class="btn alt" href="' . e($more['href']) . '">' . e($more['label']) . '</a></p>';
     if ((int)($u['home_village_id'] ?? 0) === (int)$node['id']) $h .= '<p class="herehovel"><a class="btn alt" href="' . e(url('hovel.php')) . '">🏠 Hovel</a></p>';   // your home village: the way into your hovel
     return $h . here_extra_do($u, $node, $back, $spots, $kind, $L, $peek);   // 2.9.89: every doable thing the picture does not show
+}
+
+/** Does the Here page of this place have the card beside its picture (mend_here_card)? The five regions and Mossbottom, with the rework on. */
+function here_mend_card_on(array $node): bool
+{
+    return mend_on() && (($node['kind'] ?? '') === 'hub' || mend_code((int)($node['region_id'] ?? 0)) !== '');
 }
 
 /**
@@ -934,6 +959,7 @@ function here_extra_list(array $u, array $node, array $spots, string $kind, arra
         $fronts = 0; $stall = false;
         foreach ($spots as $sp) { if (preg_match('/^s-do(-\d+)?$/', (string)$sp['id'])) $fronts++; elseif (str_starts_with((string)$sp['id'], 's-shops')) $stall = true; }
         $done = stop_done_today((int)$u['id'], (int)$node['id']);   // 2.8.64: each activity once a game day here
+        if ($fronts > 0 && here_mend_open($u, $node)) $fronts--;   // the mend sheet's front is no act
         $offer = here_do_offer($u, $node, $stall);   // the stall front shows the stalls; stop jobs: the repair job first (here_do_offer)
         $todo = $later = [];
         foreach (array_slice($offer, $fronts) as $a) {
