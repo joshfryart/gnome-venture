@@ -331,12 +331,12 @@ function yard_objects(int $plotId): array
     foreach (q('SELECT o.*, i.name AS item_name, i.slug AS item_slug, i.effects, i.image AS item_image FROM garden_objects o
                 LEFT JOIN items i ON i.id = o.item_id WHERE o.plot_id = ? ORDER BY o.id', [$plotId])->fetchAll() as $o) {
         if ($o['kind'] === 'building') {
-            $def = BUILDINGS[$o['ref']] ?? ($o['ref'] === 'well' ? G5_WELL : null);
+            $def = BUILDINGS[$o['ref']] ?? ($o['ref'] === 'well' ? G5_WELL : (g5_on() ? G5_FIXED[$o['ref']] ?? null : null));
             if (!$def) continue;
             [$bw, $bh, $bonus] = YARD_BUILDINGS[$o['ref']] ?? [1, 1, ''];
             if (g5_on()) [$bw, $bh] = g5_footprint((string)$o['ref']);
             $o += ['name' => $def[0], 'icon' => $def[1], 'type' => 'building', 'look' => $o['ref'],
-                'bonus' => $bonus, 'appeal' => 2, 'bw' => $bw, 'bh' => $bh, 'skin' => $skins[$o['ref']] ?? ''];
+                'bonus' => $bonus, 'appeal' => isset(G5_FIXED[$o['ref']]) ? 0 : 2, 'bw' => $bw, 'bh' => $bh, 'skin' => $skins[$o['ref']] ?? ''];
         } else {
             $def = decor_def($o) ?? ['type' => 'ornament', 'w' => 1, 'h' => 1, 'icon' => '❔', 'appeal' => 0, 'bonus' => ''];
             $o += ['name' => (string)($o['item_name'] ?? 'Ornament'), 'icon' => $def['icon'], 'type' => $def['type'],

@@ -18,7 +18,7 @@ declare(strict_types=1);
 
 const G5_CELLS = 6;
 const G5_BEDS = 12;             // beds in one plot
-const G5_NEW_SOIL = 60;
+const G5_NEW_SOIL = 80;         // 4 hearts
 const G5_HEAL = 15;
 const G5_XP = [1 => 15, 2 => 34, 3 => 55, 4 => 76, 5 => 100, 6 => 125];
 const G5_REGROW_XP = 60;        // percent
@@ -44,6 +44,21 @@ const G5_FENCE = [
     'clementine' => ['Clementine', 'assets/img/animals/goat.png', 'Clementine leans over the fence, chewing on nothing yet.'],
     'percy'      => ['Percy', 'assets/img/animals/pigeon.png', 'Percy sits on the fence with an empty post bag.'],
 ];
+/** What is the gnome's own from the start or from a lamp: free, movable, never put away. ref => [name, icon, width, height, picture, what a tap says]. */
+const G5_FIXED = [
+    'hovel' => ['Your hovel', '🏠', 2, 2, 'gyard/hovel-l1.png', ''],
+    'barrow' => ['Burdock’s barrow', '🛒', 1, 1, 'ph/wheelbarrow.png', 'Burdock’s barrow. He says he will come back for it.'],
+    'lamp-na' => ['Maplewold lamp', '🏮', 1, 1, 'gyard/lamp-na-l1.png', 'The Maplewold lamp, in small. You lit the big one.'],
+    'lamp-nwe' => ['Mistmoor lamp', '🏮', 1, 1, 'gyard/lamp-nwe-l1.png', 'The Mistmoor lamp, in small. It likes fog.'],
+    'lamp-ca' => ['Maizehollow lamp', '🏮', 1, 1, 'gyard/lamp-ca-l1.png', 'The Maizehollow lamp, in small. Still warm.'],
+    'lamp-cb' => ['Sunsprinkle lamp', '🏮', 1, 1, 'gyard/lamp-cb-l1.png', 'The Sunsprinkle lamp, in small. It smells of salt.'],
+    'lamp-sa' => ['Rainroot lamp', '🏮', 1, 1, 'gyard/lamp-sa-l1.png', 'The Rainroot lamp, in small. Moths approve.'],
+];
+/** Where a lamp post would like to stand: region code => cells, the first free one wins. */
+const G5_LAMP_SPOTS = ['NA' => [[2, 1], [2, 0]], 'NWE' => [[17, 2], [12, 2]], 'CA' => [[11, 2], [11, 5]], 'CB' => [[18, 2], [23, 2]], 'SA' => [[6, 2], [6, 5]]];
+/** What stands round the beds of a new garden, by hand or by foot: [decor slug, x, y, shape]. All of it is the gnome's to move or put away. */
+const G5_HOME = [['stepping-stones', 0, 2, null], ['stepping-stones', 1, 2, null], ['stepping-stones', 2, 2, null],
+    ['picket-fence', 0, 5, 'straight'], ['garden-gate', 1, 5, null], ['picket-fence', 2, 5, 'straight'], ['picket-fence', 3, 5, 'straight']];
 const G5_WELL = ['Well', '🪣', 1, 300, 'Mended, it keeps every bed wet for 2 sleeps.'];
 /** Sleeps that do not follow from grow_minutes, and families that do not follow from the kind: used for crops that data/crops5.txt does not name. */
 const G5_SLEEPS = ['kale' => 1, 'taro' => 1, 'coconut' => 3, 'kangkong' => 1, 'leek' => 1, 'lime' => 2];
@@ -71,7 +86,7 @@ function g5_boot(): void
 function g5_reply(bool $ok, string $msg = ''): array
 {
     return ['ok' => $ok, 'msgs' => $msg === '' ? [] : [['t' => $ok ? 'ok' : 'err', 'text' => $msg]], 'tiles' => [], 'objs' => [], 'seeds' => [], 'energy' => [0, 0], 'petals' => 0,
-        'glevel' => [1, 0, 0], 'harvest' => null, 'undo' => false, 'plots' => ['open' => 1, 'next' => null], 'charm' => ['flowers' => 0, 'friend' => null, 'list' => []], 'replant' => null, 'flags' => []];
+        'glevel' => [1, 0, 0], 'harvest' => null, 'undo' => false, 'plots' => ['open' => 1, 'next' => null], 'charm' => ['flowers' => 0, 'friend' => null, 'list' => []], 'replant' => null, 'flags' => [], 'wants' => []];
 }
 
 // ======================= What a garden holds =======================
@@ -497,10 +512,44 @@ function rwh_garden_create__garden5(mixed $plotId, int $uid = 0): mixed
         q('DELETE FROM plot_tiles WHERE plot_id = ? AND x >= 1000', [$id]);
         q('UPDATE plots SET width = ?, height = ?, bed_adds = 0, yard_xw = 0, yard_xh = 0 WHERE id = ?', [G5_CELLS, G5_CELLS, $id]);
         q('UPDATE garden_objects SET x = -1, y = -1 WHERE plot_id = ?', [$id]);
+        g5_lay_home($id);
         g5_decor_words();
     });
     g5_forget();
     return $plotId;
+}
+
+/** The hovel, a bit of path, a fence with a gate and Burdock's barrow: somebody lives here. Whatever finds its cell taken stays away. */
+function g5_lay_home(int $plotId): void
+{
+    foreach (['hovel' => [0, 0], 'barrow' => [5, 5]] as $ref => [$x, $y]) g5_lay_fixed($plotId, $ref, [[$x, $y]]);
+    foreach (G5_HOME as [$slug, $x, $y, $shape]) {
+        $item = (int)item_id_by_slug($slug);
+        g5_forget();
+        if ($item && g5_fits(g5_garden($plotId), $x, $y, 1, 1, DECOR[$slug][2])) g5_insert_obj($plotId, 'decor', null, $item, $x, $y, 1, 1, 0, $shape);
+    }
+}
+
+/** One of G5_FIXED on the first of these cells that is free, else anywhere. */
+function g5_lay_fixed(int $plotId, string $ref, array $cells): void
+{
+    g5_forget();
+    $g = g5_garden($plotId);
+    [$w, $h] = g5_footprint($ref);
+    $at = null;
+    foreach ($cells as [$x, $y]) if (!$at && g5_fits($g, $x, $y, $w, $h, 'building')) $at = [$x, $y];
+    if ($at ??= g5_free_spot($g, $w, $h)) g5_insert_obj($plotId, 'building', $ref, null, $at[0], $at[1], $w, $h, 0, null);
+}
+
+/** A lamp post in the garden for every lamp that burns. */
+function g5_lamp_posts(int $plotId, int $uid): void
+{
+    $have = null;
+    foreach (G5_LAMP_SPOTS as $code => $cells) {
+        if (!mend_lamp_lit($uid, $code)) continue;
+        $have ??= q("SELECT ref FROM garden_objects WHERE plot_id = ? AND kind = 'building'", [$plotId])->fetchAll(PDO::FETCH_COLUMN);
+        if (!in_array($ref = 'lamp-' . strtolower($code), $have, true)) g5_lay_fixed($plotId, $ref, $cells);
+    }
 }
 
 /** The 12 bed cells of plot $n (0-3): two rows, the first $ready columns are ready: [[x, y, ready], ...], ready ones first. */
@@ -568,6 +617,7 @@ function g5_ready(int $plotId, int $uid): array
         if ($won) $news[] = 'The ' . G5_LAMP_NAMES[$code] . '’s lamp is lit, and it shines on a new plot. There is room for something nice.';
     }
     g5_stand_up($plotId);
+    g5_lamp_posts($plotId, $uid);
     if ($news) g5_forget();
     return $news;
 }
@@ -666,11 +716,12 @@ function g5_sow(array $t, array $p, int $day, bool $sapling = false): bool
 {
     $g = g5_garden((int)$t['plot_id']);
     $date = hollow_date_add(hollow_season_epoch(), $day);
+    $wet = tour_waiting_for((int)$t['user_id'], 'plant') ? null : gclock_plot_day((int)$t['plot_id']);   // a seed goes in with a splash; the first beds of all stay dry, to learn the can on
     $off = plant_season_state($p, $date, g5_plot_building($g, (int)$t['x'], 'greenhouse') > 0) === 'off' ? 1 : 0;
     $head = $sapling ? intdiv((int)$p['grow_minutes'] * 60 * (int)setting('sapling_head_start'), 100) : 0;
     $ok = q('UPDATE plot_tiles SET plant_id = ?, planted_at = ?, growth_seconds = ?, growth_updated_at = ?, owed_days = 0, grow_day = ?, checkpoint = ?, moisture = 0, harvests = 0, nipped = 0, bonus_yield = 0,
-             pest = NULL, pest_at = NULL, pest_check = ? WHERE id = ? AND plant_id IS NULL AND tilled = 1',
-        [$p['id'], gclock_maint_now((int)$t['plot_id']), $head, now(), $day, $off, $date, $t['id']])->rowCount() === 1;
+             water_day = COALESCE(?, water_day), pest = NULL, pest_at = NULL, pest_check = ? WHERE id = ? AND plant_id IS NULL AND tilled = 1',
+        [$p['id'], gclock_maint_now((int)$t['plot_id']), $head, now(), $day, $off, $wet, $date, $t['id']])->rowCount() === 1;
     if ($ok) pcrew_remember((int)$t['id'], (int)$p['id']);
     g5_forget();
     return $ok;
@@ -1032,7 +1083,7 @@ function g5_charm(int $plotId): array
         if ($o['kind'] === 'decor' && !in_array($o['type'], ['path', 'fence'], true)) $decor[$look] = true;   // those count by their length
         if ($line !== '') for ($i = 0; $i < (int)$o['w']; $i++) for ($j = 0; $j < (int)$o['h']; $j++) $cells[$line][((int)$o['x'] + $i) . '-' . ((int)$o['y'] + $j)] = true;
         if ($look === 'well' || preg_match('/well$|pond$|fountain|cascade/', $look)) $water = true;
-        if ($o['type'] === 'light' || $look === 'lantern-tree') $light = true;
+        if ($o['type'] === 'light' || $look === 'lantern-tree' || str_starts_with($look, 'lamp-')) $light = true;
     }
     $flowers = [];
     foreach ($g['beds'] as $t) if ($t['plant_id'] && ($p = g5_bed_plant($g, $t))['kind'] === 'flower') $flowers[(int)$p['id']] = true;
@@ -1282,7 +1333,7 @@ function g5_morning_news(int $uid): array
 /** [w, h] of a building. */
 function g5_footprint(string $key, int $rot = 0): array
 {
-    [$w, $h] = $key === 'well' ? [1, 1] : (YARD_FOOT5[$key] ?? [1, 1]);
+    [$w, $h] = isset(G5_FIXED[$key]) ? [G5_FIXED[$key][2], G5_FIXED[$key][3]] : ($key === 'well' ? [1, 1] : (YARD_FOOT5[$key] ?? [1, 1]));
     return $rot % 180 ? [$h, $w] : [$w, $h];
 }
 
@@ -1473,6 +1524,7 @@ function g5_do_undo(int $uid, int $plotId): array
 /** Part of Undo: a thing that was not there before goes back. */
 function g5_take_down(int $uid, int $plotId, array $o, int $day): void
 {
+    if (isset(G5_FIXED[(string)$o['ref']])) return;   // a lamp lit since then stays
     if ($o['kind'] === 'building') {
         $key = (string)$o['ref'];
         $used = g5_garden($plotId)['home'][$key] ?? 0;
@@ -1501,7 +1553,7 @@ function g5_bed_row(array $g, array $t): array
     $state = !(int)$t['tilled'] && !$p ? 'rubble' : (!$p ? 'ready' : ($i['ready'] ? 'ripe' : (!empty($t['pest']) ? 'pest' : ($i['thirsty'] ? 'dry' : 'planted'))));
     return ['x' => (int)$t['x'], 'y' => (int)$t['y'], 'state' => $state, 'crop' => $p ? (string)$p['slug'] : null, 'stage' => !$p ? 1 : ($i['ready'] ? 4 : 1 + (int)floor($i['progress'] * 3)),
         'sleeps' => $i['left'] ?? 0, 'hearts' => g5_hearts($t), 'fam' => $p ? g5_crop($p)['family'] : ((int)$t['soil_quality'] && ($l = g5_plant((int)$t['soil_quality'])) ? g5_crop($l)['family'] : ''),
-        'links' => $p ? g5_bed_links($t) : [], 'gold' => $p && g5_is_gold($t), 'flag' => $p ? (g5_wanted((int)$t['user_id'])[(int)$p['produce_item_id']][0] ?? null) : null];
+        'links' => $p ? g5_bed_links($t) : [], 'bug' => $state === 'pest' ? (string)(pest_defs()[(string)$t['pest']]['name'] ?? '') : '', 'gold' => $p && g5_is_gold($t), 'flag' => $p ? (g5_wanted((int)$t['user_id'])[(int)$p['produce_item_id']][0] ?? null) : null];
 }
 
 /** Things as the page wants them. ref = building key, or the decor's item slug; kind 'path' for path pieces. */
@@ -1535,7 +1587,8 @@ function g5_picture(int $uid, int $plotId): array
     $r['glevel'] = [$lv, (int)$g['plot']['garden_xp'], garden_xp_for_level($lv + 1)];
     $r['undo'] = yard_history_count($plotId) > 0;
     $r['charm'] = g5_charm_row($uid, $plotId);
-    $r['flags'] = array_column(g5_wanted($uid), 1, 0);
+    $r['flags'] = array_column($want = g5_wanted($uid), 1, 0);
+    if ($want) foreach (q('SELECT slug, produce_item_id FROM plants WHERE produce_item_id IN (' . implode(',', array_map('intval', array_keys($want))) . ')')->fetchAll() as $p) $r['wants'][(string)$p['slug']] = $want[(int)$p['produce_item_id']][0];
     $open = intdiv((int)$g['plot']['width'], G5_CELLS);
     $code = array_search($open + 1, G5_PLOT_LAMPS, true);
     $r['plots'] = ['open' => $open, 'next' => $code === false ? null : ['needs' => 'Light the ' . G5_LAMP_NAMES[$code] . '’s lamp']];
