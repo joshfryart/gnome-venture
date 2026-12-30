@@ -173,4 +173,8 @@
       stop: function (k) { on[k] = false; }
     };
   }
+
+  /* a step that a fight or a puzzle finished on another page: its moment plays here */
+  var kept = document.getElementById('mendmoment');
+  if (kept) { kept.remove(); try { moment(JSON.parse(kept.textContent)); } catch (e) {} }
 }());

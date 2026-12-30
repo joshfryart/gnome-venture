@@ -564,7 +564,7 @@ function mend_kind_line(array $loc, array $k): string
         $k['kind'] === 'barrel' => 'It is flooded. Turn the gutters and let it run off, or wade in and work.',
         $k['kind'] === 'walk' => 'Nothing to bring. Just go and fetch them.',
         $k['kind'] === 'supper' => 'It is a long way home on an empty stomach. Bring something you cooked.',
-        $k['kind'] === 'game' && $open => 'Win “' . $k['act']['name'] . '” once at ' . $loc['name'] . ', and the word gets round. Or bring what they miss.',
+        $k['kind'] === 'game' && $open => 'Win “' . $k['act']['name'] . '” once, or find ' . implode(' and ', array_map(fn(array $n): string => $n[1] . ' ' . mend_need_name($n[0]), mend_home($loc)['find'])) . ' somewhere in ' . $loc['name'] . '.',
         $k['kind'] === 'game' => 'Everybody has heard who won at ' . $loc['name'] . '.',
         default => '',
     };
@@ -694,12 +694,15 @@ function mend_try_settle(int $uid): ?array
     $won = $d['kind'] === 'barrel' || !empty($d['won']);
     mend_kind_set($uid, $lid, $d['key'], $won ? MEND_WON : MEND_LOST);
     $loot = $won && $d['kind'] === 'calm' ? mend_loot((int)$d['exp']) : '';
+    require_once __DIR__ . '/mend_view.php';
+    $loc = q_one('SELECT * FROM locations WHERE id = ?', [$lid]); $p = $loc ? mend_place($loc) : null;
+    $was = $won && $p ? [mend_pic_svg($uid, $loc, $p), mend_region_pct($uid, $p['code'])] : null;   // how it looked, for the change moment
     if ($won) $r = mend_do(q_one('SELECT * FROM users WHERE id = ?', [$uid]), $lid, $d['key'] === 'clear' ? 'work' : 'bring', $d['key'] === 'clear' ? 0 : 4);
     else $r = mend_result([$d['key'] === 'clear' ? 'They would not budge, so you go round. The plain work is still there to do.' : 'They would not budge. Bring what is missed at home instead, and there is another way round.']);
     if ($loot !== '') $r['msgs'][] = $loot;
     $text = mend_result_text($r);
     flash($text, $r['ok'] ? 'ok' : 'err');
-    $_SESSION['mend_result'] = [$lid => $r + ['flash' => $text]];
+    $_SESSION['mend_result'] = [$lid => $r + ['flash' => $text] + ($was ? ['was' => $was] : [])];
     return $r;
 }
 
@@ -826,6 +829,7 @@ function mend_step(array $u, array $loc, array $p, string $key): array
     }
     $pick = $key === 'stock' ? mend_pick_stock($uid, $needs, $p['code']) : mend_pick($uid, $needs ?? [], $p['code']);
     $s['needs'] = $pick['rows'];
+    if ($key === 'home') foreach ($s['needs'] as $i => $n) if ($n[0] !== 'supper') $s['needs'][$i][3] = 'lying about somewhere in ' . $loc['name'];   // act 'search' finds it
     $s['ready'] = !$pick['short'] && (int)$u['coins'] >= $s['petals'];
     return $s;
 }

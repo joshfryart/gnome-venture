@@ -222,10 +222,11 @@ function dock_menus(array $u, string $page): array
         if ($k === 'out' && !$five) { $at = 0; foreach ($tiles as $i => $t) if ($t['label'] === 'Villagers') $at = $i + 1; array_splice($tiles, $at, 0, [$mk('world.php?tab=markets', 'Shops', 'shops', '')]); }   // the shops list (the world page's Shops tab)
         if ($k === 'you' && !$five) $tiles[] = $mk('account.php', 'Account', 'account', '');   // Account sits last under You (the menu sheet has it under the groups)
         if ($five && !$tiles) continue;   // nothing in it yet (the first morning)
-        $menus[] = ['k' => $k, 'name' => $name, 'icon' => $five ? DOCK_RAIL_MENUS[$k][1] : $k, 'tiles' => $tiles];
+        $menus[] = ['k' => $k, 'name' => $name, 'icon' => $five ? DOCK_RAIL_MENUS[$k][1] : $k, 'tiles' => $tiles] + ($five && $k === 'tog' ? ['href' => url('mending.php')] : []);   // Mend opens its page (mending.php), which has these tiles at its foot
     }
     $here = '';
     foreach ($menus as $m) foreach ($m['tiles'] as $t) if (!empty($t['on'])) $here = $m['k'];
+    if ($five && $page === 'mending.php') $here = 'tog';
     if ($here === '') $here = ['garden' => 'hobby', 'world' => 'out', 'kitchen' => 'you', 'book' => 'you', 'market' => 'tog', 'community' => 'tog'][page_area($page)] ?? '';
     return [$menus, $here];
 }

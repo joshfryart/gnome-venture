@@ -26,9 +26,11 @@ if (!empty($_GET['xdo']) && ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'fetch
 }
 $open = preg_match('/^[A-Za-z0-9_-]{1,40}$/', (string)($_GET['o'] ?? '')) ? (string)$_GET['o'] : '';
 $debug = is_admin() && !empty($_GET['debug']);
+$mendCard = !$peek && here_mend_card_on($node);
+$moment = $mendCard ? mend_moment_html($u) : '';   // before the header: it takes the step's flash with it
 page_header($node['name']);
-if (!$peek && here_mend_card_on($node)) {   // the rework: the picture on the left, a card with one main button on the right
-    echo mend_here_page($u, $node, $debug, $open);
+if ($mendCard) {   // the rework: the picture on the left, a card with one main button on the right
+    echo mend_here_page($u, $node, $debug, $open) . $moment;
     page_footer();
     exit;
 }
