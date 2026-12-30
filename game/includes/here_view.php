@@ -305,7 +305,7 @@ function here_routes_rows(string $map, array $ways, int $first = 0): string
     $h = '<div class="r5ways">' . $map . '<ul class="trows">';
     foreach ($ways as $k => $i) {
         $h .= '<li class="trow' . ($i['closed'] ? ' closed' : '') . '"><details id="hroute-' . (int)$i['rid'] . '" class="hroute"' . ($k === (int)$open ? ' open' : '') . '><summary><b>' . ($i['goal'] ? '🧭 ' : '') . e($i['name'] === '???' ? 'Not been there yet' : $i['name']) . '</b><small>'
-            . ($i['closed'] ? closed_tag_html($i['closed']) : e($i['steps'] . ' steps') . $i['danger'] . ($i['ruin'] ? ', in ruins' : '')) . '</small></summary>' . $i['card'] . '</details></li>';
+            . ($i['closed'] ? closed_tag_html($i['closed']) : e($i['steps'] . ' steps') . $i['danger'] . ($i['ruin'] ? ' · in ruins' : '')) . '</small></summary>' . $i['card'] . '</details></li>';
     }
     return $h . '</ul></div>';
 }

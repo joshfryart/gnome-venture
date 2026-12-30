@@ -347,6 +347,10 @@ function mend_wanted(int $uid, string $code): array
         if (in_array('stock', $open, true)) $needs = mend_stock_needs($uid, $loc, $p);
         foreach ($needs ? mend_pick($uid, $needs, $code)['rows'] : [] as [$slug, $n, $have]) if ($have < $n) $out[$slug] ??= (string)$loc['name'];
     }
+    require_once __DIR__ . '/mend_view.php';
+    if (mend_great_open($uid, $code) && !mend_lamp_lit($uid, $code) && ($l = q_one('SELECT * FROM locations WHERE slug = ?', [mend_great_lm($code)['loc_slug'] ?? ''])))
+        foreach (mend_view_state($uid, $l, mend_place($l))['next']['needs'] ?? [] as [$slug, $n, $have]) if ($have < $n) $out[$slug] ??= mend_the((string)$l['name']);
+    foreach ($out as $slug => $for) foreach (mend_way_to($uid, (string)$slug)['lack'] ?? [] as $in) $out[$in] ??= $for;   // a thing that is made: what it is made of
     return $out;
 }
 
