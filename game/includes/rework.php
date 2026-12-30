@@ -244,6 +244,7 @@ const RW_ASSETS = [
     'adventure.php' => ['pfflat.css', 'pfflat.js', 'trail5.css'],
     'here.php' => ['mend.css', 'mend5.css', 'mend.js'],
     'mending.php' => ['mend.css', 'mend5.css'],
+    'rainbarrel.php' => ['mend5.css', 'mendbarrel.js'],
     'book.php' => ['book5.css', 'journey5.css'],
     'world.php' => ['trail5.css'],
     'shop.php' => ['shop5.css'],

@@ -157,3 +157,4 @@ body:has(.st5) footer { display: none; }
 @media (orientation: portrait) { .st5-pro .cap { flex-direction: column; align-items: stretch; gap: 12px; } .st5-pro .nx { flex-direction: row; justify-content: space-between; } .st5-pro .thr { inset: 20% 0 auto 0; height: 60%; } }
 @media (prefers-reduced-motion: reduce) { .st5-pro .reel { scroll-behavior: auto; } .st5-pro .thr * { animation: none !important; } }
 .st5 .lamp { font-size: 14px; } .st5 .b5 em, .st5 .let em { font-size: 14px; }
+@media (orientation: portrait) { .st5 .turn .b5 { padding-inline: 10px; font-size: 15px; white-space: nowrap; } }

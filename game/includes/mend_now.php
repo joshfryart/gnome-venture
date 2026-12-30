@@ -88,6 +88,18 @@ function mend_now_row(array $u, array $r): string
         . '<span class="mnow-t"><b>' . e((string)$loc['name']) . '</b><small' . ($shut !== '' ? ' class="shut"' : '') . '>' . e($shut !== '' ? 'The road: ' . lcfirst($shut) : mend_now_word($m, $loc)) . '</small></span><span class="mnow-n">' . mend_now_pips($m) . mend_now_missing($u, $m) . '</span></a></li>';
 }
 
+/** The places of a region that stand again, as small pictures. */
+function mend_now_whole(array $u, string $code): string
+{
+    $h = '';
+    foreach (mend_places_of($code) as $loc) {
+        $p = mend_place($loc);
+        if (!mend_view_state((int)$u['id'], $loc, $p)['finished']) continue;
+        $h .= '<a href="' . e(url('world.php?go=' . (int)$loc['id'])) . '">' . mend_pic_svg((int)$u['id'], $loc, $p) . '<b>' . e((string)$loc['name']) . '</b></a>';
+    }
+    return $h === '' ? '' : '<li class="mnow-whole" role="group" aria-label="Standing again">' . $h . '</li>';
+}
+
 /** The Great Repair of a region: its jar while it is in work, what it waits for before that. */
 function mend_now_great(array $u, string $code): string
 {
@@ -136,7 +148,7 @@ function mend_now_html(array $u): string
     $rest = array_values(array_filter($rows, fn(array $r): bool => !$first || $r['loc']['id'] !== $first['loc']['id']));
     $h = '<div class="heremend mnow"><h1 class="vh">Mending now</h1>';
     $h .= $first ? mend_now_first($u, $first, $here) : '<section class="mnow-here"><p class="mnow-all">Every place you know is mended. Put your feet up.</p></section>';
-    $h .= '<div class="mnow-side">' . mend_ring_row($uid, $code) . '<ul class="mnow-list">' . implode('', array_map(fn(array $r): string => mend_now_row($u, $r), $rest)) . '</ul>'
+    $h .= '<div class="mnow-side">' . mend_ring_row($uid, $code) . '<ul class="mnow-list">' . implode('', array_map(fn(array $r): string => mend_now_row($u, $r), $rest)) . mend_now_whole($u, $code) . '</ul>'
         . ($first && $first['p']['kind'] === 'great' ? '' : mend_now_great($u, $code)) . mend_now_tiles($u) . '</div>';
     return $h . '</div>';
 }

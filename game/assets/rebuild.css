@@ -3,7 +3,7 @@
    the bar width is a step class rbw0 .. rbw100 (5% steps). Colours come from the theme tokens, so dark mode follows. No transition, no
    animation here (reduced motion needs nothing). Text never under 12 px; the fold summary is a 44 px target. */
 
-.rbbar { display: block; position: relative; height: 6px; min-width: 60px; margin: 4px 0 2px; border-radius: 3px; overflow: hidden;
+span.rbbar { display: block; position: relative; height: 6px; min-width: 60px; margin: 4px 0 2px; border-radius: 3px; overflow: hidden;
   background: var(--line); box-shadow: inset 0 0 0 1px var(--line-2); }
 .rbfill { display: block; height: 100%; border-radius: 3px; background: var(--brand-fill, var(--brand)); }
 .rbw0 { width: 0%; } .rbw5 { width: 5%; } .rbw10 { width: 10%; } .rbw15 { width: 15%; } .rbw20 { width: 20%; } .rbw25 { width: 25%; }
