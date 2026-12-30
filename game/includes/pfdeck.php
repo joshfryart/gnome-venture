@@ -535,7 +535,7 @@ function pfd_validate(array $counts): ?string
 {
     $c = $counts['counts'] ?? $counts;
     if ((int)$c['kit'] < PFD_KIT_MIN) return 'Pack at least ' . PFD_KIT_MIN . ' kit pieces.';
-    if ((int)$c['hurt'] < 1) return rw_on() ? 'Pack at least one Hurt piece.' : 'Bring at least one Hurt piece (the great creatures cannot be charmed).';
+    if ((int)$c['hurt'] < 1) return function_exists('rw_on') && rw_on() ? 'Pack at least one Hurt piece.' : 'Bring at least one Hurt piece (the great creatures cannot be charmed).';
     if ((int)$c['rare'] > PFD_RARE_CAP) return 'At most ' . PFD_RARE_CAP . ' Rare pieces a deck. Take one out first.';
     if ((int)$c['mw'] > PFD_MW_CAP) return 'At most ' . PFD_MW_CAP . ' Masterwork piece a deck. Take the other one out first.';
     if ((int)($c['larder'] ?? 0) > (int)($c['larder_max'] ?? 99)) return 'Your Larder holds ' . (int)$c['larder_max'] . ' crop pieces. Take one out first.';
