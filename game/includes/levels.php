@@ -234,10 +234,10 @@ function calling_step_perk(array $u, string $key, int $t, int $default): int
     return level_has($u, $step[0]) ? $step[1] : $of($tier - 1);
 }
 
-/** On every page of the app: the settings that other pages read for the calling levels follow the table. */
+/** On every page of the app: the settings that other pages read for the calling levels and the Thornburst rule follow the table. */
 function rwh_boot__levels(mixed $value): mixed
 {
-    foreach (['calling_level' => 'calling1', 'calling_tier2_level' => 'calling2', 'calling_tier3_level' => 'calling3'] as $name => $key) {
+    foreach (['calling_level' => 'calling1', 'calling_tier2_level' => 'calling2', 'calling_tier3_level' => 'calling3', 'pfight_thorn_level' => 'thornburst'] as $name => $key) {
         $lv = (string)(level_of($key)[0] ?? '');
         if ($lv === '' || setting($name) === $lv) continue;
         set_setting($name, $lv);
