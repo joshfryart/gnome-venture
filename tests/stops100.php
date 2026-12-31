@@ -580,15 +580,15 @@ function ukroll(int $id): void { stop_upkeep_settle(ukrow($id)); }   // stop_ado
 ukroll((int)$uk['id']); $a = ukrow((int)$uk['id']);
 ok('first look starts the clock with no penalty', (int)$a['tier'] === $top && $a['upkeep_month'] === stop_upkeep_month(), json_encode([$a['tier'], $a['upkeep_month'] ?? null]));
 // a whole month with nothing paid costs one tier
-q('UPDATE stop_adoptions SET upkeep_month = ?, upkeep_pool = ? WHERE location_id = ?', [gmdate('Y-m', strtotime('-1 month')), '{}', $uk['id']]);
+q('UPDATE stop_adoptions SET upkeep_month = ?, upkeep_pool = ? WHERE location_id = ?', [gmdate('Y-m', strtotime('first day of last month')), '{}', $uk['id']]);
 ukroll((int)$uk['id']);
 ok('a month left unpaid costs one tier', (int)stop_tier((int)$uk['id']) === $top - 1, (string)stop_tier((int)$uk['id']));
 // a month paid in full costs nothing
-q('UPDATE stop_adoptions SET tier = ?, upkeep_month = ?, upkeep_pool = ? WHERE location_id = ?', [$top, gmdate('Y-m', strtotime('-1 month')), json_encode(array_column($needs, 1, 0)), $uk['id']]);
+q('UPDATE stop_adoptions SET tier = ?, upkeep_month = ?, upkeep_pool = ? WHERE location_id = ?', [$top, gmdate('Y-m', strtotime('first day of last month')), json_encode(array_column($needs, 1, 0)), $uk['id']]);
 ukroll((int)$uk['id']);
 ok('a month paid in full keeps the tier', (int)stop_tier((int)$uk['id']) === $top, (string)stop_tier((int)$uk['id']));
 // two months unpaid costs two tiers
-q('UPDATE stop_adoptions SET tier = ?, upkeep_month = ?, upkeep_pool = ? WHERE location_id = ?', [$top, gmdate('Y-m', strtotime('-2 month')), '{}', $uk['id']]);
+q('UPDATE stop_adoptions SET tier = ?, upkeep_month = ?, upkeep_pool = ? WHERE location_id = ?', [$top, gmdate('Y-m', strtotime('first day of -2 month')), '{}', $uk['id']]);
 ukroll((int)$uk['id']);
 ok('two months unpaid cost two tiers', (int)stop_tier((int)$uk['id']) === max(0, $top - 2), (string)stop_tier((int)$uk['id']));
 // handing in: any gnome, no stamp; coins when the stop asks for them
