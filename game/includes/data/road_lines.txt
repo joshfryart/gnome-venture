@@ -133,7 +133,7 @@ se=winter|any|any|Somewhere ahead, someone has a fire going. You can smell it on
 -|any|SA|A llama gazes at you over a stone wall. It does not look impressed.
 -|any|NWE|The soft air smells of peat smoke and baking oats.
 -|any|NWE|A blackbird sings from a hawthorn hedge, rich and unhurried.
--|any|CA|Strings of dried chillies hang from a doorway, red as sunsets and twice as warm.
+-|any|CA|Strings of dried chilies hang from a doorway, red as sunsets and twice as warm.
 dp=dusk|any|CA|Church bells and distant guitars drift down from a hillside town.
 we=rain|any|CA|The rain smells of hot stone and wet earth, and the whole road cools down.
 se=autumn|any|CA|Marigolds line the path in orange drifts, put out to guide someone home.

@@ -36,5 +36,5 @@ function voice_saves_boot(): void
             }
         }
     }
-    set_setting('voice_saves_v', '1');
+    set_setting('voice_saves_v', '2');
 }

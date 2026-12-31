@@ -197,7 +197,7 @@ function mend_speaker(int $uid, array $loc, array $p, array $m): array
     $text = $p['kind'] !== 'great' ? '' : (string)($m['next']['text'] ?? ($m['finished'] ? 'The lamp is lit, and it’s staying lit. Go on, have a look at it.' : ''));
     if ($text === '') {
         $beat = $m['finished'] ? 4 : ($m['done'] > 0 ? 3 : 1);
-        $text = str_replace(['{need}', '{place}'], ['a pair of hands', (string)$loc['name']], lead_beat_text($p['code'], $p['kind'] === 'great' ? R5_LEAD[$p['code']] : '*', 'haven', $beat));
+        $text = str_replace(['{need}', '{place}'], ['a pair of hands', (string)$loc['name']], lead_beat_text($p['code'], $p['kind'] === 'great' ? '*' : 'haven', 'haven', $beat));
     }
     return ['name' => (string)($npc['name'] ?? ''), 'img' => $npc ? npc_portrait($npc) : '', 'line' => $text];
 }

@@ -105,7 +105,7 @@ function townsfolk_show(string $week, string $crop): array
 
 // ---------------- Grand Harvest Fair ----------------
 
-const TOWNSFOLK_JARS = ['Dill Pickles', 'Plum Jam', 'Pickled Beets', 'Sauerkraut', 'Apple Butter', 'Chilli Relish', 'Bean Kimchi', 'Rhubarb Chutney'];
+const TOWNSFOLK_JARS = ['Dill Pickles', 'Plum Jam', 'Pickled Beets', 'Sauerkraut', 'Apple Butter', 'Chili Relish', 'Bean Kimchi', 'Rhubarb Chutney'];
 
 /** Townsfolk entries in one fair class this month: [['npc' => 1, 'gname', 'crop', 'score']]. */
 function townsfolk_fair(string $month, string $cat): array

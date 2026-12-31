@@ -24,7 +24,7 @@ lm-na-1-haven-the-sugar-shack | build | recipe | maple-flapjacks | A recipe on t
 lm-nwe-1-haven-thatchtop-tearoom | build | shop | haven | Thatchtop Tearoom is warm again: a good rest, and something hot over the counter. | a good rest, and its little shop
 lm-nwe-1-haven-thatchtop-tearoom | build | recipe | potato-leek-soup | A recipe, folded under a teapot: Potato and Leek Soup. | a recipe
 lm-ca-1-haven-market-of-a-thousand-chilies | build | shop | haven | The Market of a Thousand Chilies is warm again: a good rest, and something hot over the counter. | a good rest, and its little shop
-lm-ca-1-haven-market-of-a-thousand-chilies | build | recipe | bean-tamales | A recipe, with one chilli crossed out: Bean Tamales. | a recipe
+lm-ca-1-haven-market-of-a-thousand-chilies | build | recipe | bean-tamales | A recipe, with one chili crossed out: Bean Tamales. | a recipe
 lm-cb-1-haven-driftwood-tavern | build | shop | haven | The Driftwood Tavern is warm again: a good rest, and something hot over the counter. | a good rest, and its little shop
 lm-cb-1-haven-driftwood-tavern | build | recipe | taro-leaf-parcels | A recipe, scratched into the bar: Taro Leaf Parcels. | a recipe
 lm-sa-1-haven-gaucho-gnome-ranch | build | shop | haven | The Gaucho Gnome Ranch is warm again: a good rest, and something hot over the counter. | a good rest, and its little shop

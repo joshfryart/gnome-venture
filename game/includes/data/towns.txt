@@ -48,7 +48,7 @@ S|Thornacre Savanna|ts-lookout|🔭|The Waterhole Lookout|||A wooden platform ab
 A|ts-lookout|ts-watch|Watch the animals|effect|xp:6+coins:5-15|0||2|100|sense|2|A herd of elephants splashes about. You sketch them for the Almanac and sell a copy to a tourist.|
 S|Thornacre Savanna|ts-kopje|🌅|Sunset Rock|17-20||A great rounded rock rising out of the grass. From the top, the sunset goes on for ever.
 A|ts-kopje|ts-sunset|Watch the sunset|effect|energy:8+tbuff:luck:2:60|0||0|100||1|The whole sky turns orange. You feel very lucky to be here.|
-S|Spicepeak|sp-grind|🌶️|The Spice Grinders|||Rows of stone mortars where cardamom, cumin and chilli are ground by hand. Your eyes water just walking past.
+S|Spicepeak|sp-grind|🌶️|The Spice Grinders|||Rows of stone mortars where cardamom, cumin and chili are ground by hand. Your eyes water just walking past.
 A|sp-grind|sp-help|Grind spices|effect|coins:15-30+xp:3|0||6|100||2|Pound, pound, pound. You’re paid, and you smell amazing.|
 S|Spicepeak|sp-monastery|🏔️|The Cloud Monastery|||High on the mountain, prayer flags snap in the wind. The monks welcome anyone who comes to sit quietly.
 A|sp-monastery|sp-meditate|Meditate|effect|energy:12+tbuff:lore:2:90|0||0|100||1|Your mind goes still and clear, like a mountain lake.|
