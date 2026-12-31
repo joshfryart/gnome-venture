@@ -59,10 +59,10 @@ P|Thousand Rings Stump|1|clear|Sweep the old bark|days:3:2|A thousand years of m
 P|Thousand Rings Stump|2|haul|Prop the crumbling edge|item:oak-log:4,item:rope:3|The rim is flaking away like old pastry. Props and rope will hold it till the rings can be read.
 P|Thousand Rings Stump|3|gather|Collect the lore seeds|item:acorn-cap:6,item:hazelnut:4|Squirrels buried old seeds in every crack. The stump keeper wants them back before the squirrels remember.
 P|Thousand Rings Stump|4|feed|Tea for the ring-readers|item:apple-crumble:3,item:hot-cocoa:2|Reading rings is slow work. Crumble and cocoa make the centuries go by faster.
-P|Lighthouse of the Lost Lantern|1|gather|Find the lost lantern parts|item:spiral-shell:5,item:driftwood:4|The keeper dropped his lantern in a storm, and a tide of small odd things carried the pieces off. Shells and driftwood will do for the frame. Check the beach.
+P|Lighthouse of the Lost Lantern|1|gather|Find the lost lantern parts|item:spiral-shell:5,item:driftwood:4|The keeper dropped her lantern in a storm, and a tide of small odd things carried the pieces off. Shells and driftwood will do for the frame. Check the beach.
 P|Lighthouse of the Lost Lantern|2|haul|Patch the tower stairs|item:building-stone:6,item:timber-plank:4|Eighty-one steps, and nine are missing. The keeper has been hopping over the gaps.
 P|Lighthouse of the Lost Lantern|3|clear|Scrub the salt crust|days:2:3|Years of sea spray have frosted every window white. A gnome with a brush and a bad attitude can fix that.
-P|Lighthouse of the Lost Lantern|4|light|Relight the great lamp|item:pine-resin:4,item:tin-lantern:2|The keeper is holding the taper but doesn’t dare light the lamp. Hand him the resin and look away, he is going to cry.
+P|Lighthouse of the Lost Lantern|4|light|Relight the great lamp|item:pine-resin:4,item:tin-lantern:2|The keeper is holding the taper but doesn’t dare light the lamp. Hand her the resin and look away, she is going to cry.
 P|Beaverdam Tunnels|1|clear|Bail the flooded passage|days:3:3|The tunnels are mostly water and partly beaver opinion. Bail until you can see the floor.
 P|Beaverdam Tunnels|2|gather|Rescue the lost lodge tools|item:river-clay:5,item:birch-log:3|The beavers keep their best stuff in the deepest lodge. They will trade it if you fetch the soggy bits.
 P|Beaverdam Tunnels|3|haul|Brace the sagging tunnels|item:pine-log:5,item:rope:3|A tunnel ceiling sags like a tired hammock. Logs and rope, and do not tell the beavers it was their fault.

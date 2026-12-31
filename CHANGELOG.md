@@ -20,7 +20,8 @@ The rework ("Gnome Mend"), asked for by Josh on 2026-12-29. It runs behind the s
 - **Three village errands could not be finished** (build 10): The Conker Final, Ash for the Beds and One Runner have a step in another village, and its button was not shown there. It is now, and the errand list says where to go. The miller waits at Windburrow, as the step says.
 - **Fourteen more lines in Josh's own words** (Josh, build 11), all in the first hour: Moss on the roof and on Bracken, two ways to clear the rubble, the jam jar, Bracken's hatchet and chair, Wren's Long Table and six of Wren's planks.
 - **The rest of the text in Josh's style** (Josh, build 12): 1,320 lines of speech, scenes, letters, trail events, jobs, quests and almanac. Bracken's planks are trees everywhere in that scene, and the lit seeds are called seeds. Text already stored in a saved game is brought over once at start (`includes/voice_saves.php`).
-- **Small text slips** (for the build after 12): three folk were called by an old name (Ada, Cora, Winnie), the lantern job talked of bunting, chilli is chili everywhere, and each haven's mending sheet now says its own lines (the Ranch had the jetty's).
+- **The keeper of the Lighthouse of the Lost Lantern is she everywhere** (Josh, build 13): the repair job and the oil errand said he. The box about a lit lamp in the Mending Book is 2 px shorter on a small phone, so its page fits.
+- **Small text slips** (build 13): three folk were called by an old name (Ada, Cora, Winnie), the lantern job talked of bunting, chilli is chili everywhere, and each haven's mending sheet now says its own lines (the Ranch had the jetty's).
 - Found late and fixed: the guard against double taps also ate taps on the words beside tick boxes.
 
 ## 3.0.10 (2026-12-22)
